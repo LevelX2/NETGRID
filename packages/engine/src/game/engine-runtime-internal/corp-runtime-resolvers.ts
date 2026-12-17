@@ -1,3 +1,4 @@
+import { corpTrashableInstalledRunnerResourceIds } from "../install/runner-corp-trash-prohibition";
 import { corpOperationSurcharge } from "../payment/corp-operation-surcharge";
 import { isRunnerAccessTrashCounterTarget } from "../access/access-trash-counter-target";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
@@ -352,11 +353,7 @@ export function createCorpRuntimeResolvers(
         );
       return;
     }
-    const resourceIds = state.runner.rig.resources.filter(
-      (id) =>
-        state.cardInstances[id]?.controller === "runner" &&
-        definitionFor(state, id).type === "resource",
-    );
+    const resourceIds = corpTrashableInstalledRunnerResourceIds(state);
     if (resourceIds.length < minimumTargets)
       throw new Error("Nicht genügend legale Runner-Ressourcen.");
     const boundedMaximum = Math.min(maximumTargets, resourceIds.length);
@@ -558,11 +555,7 @@ export function createCorpRuntimeResolvers(
             ? state.runner.rig.programs.filter((cardId) =>
                 definitionFor(state, cardId).subtypes.includes("daemon"),
               )
-            : state.runner.rig.resources.filter(
-                (id) =>
-                  state.cardInstances[id]?.controller === "runner" &&
-                  definitionFor(state, id).type === "resource",
-              ),
+            : corpTrashableInstalledRunnerResourceIds(state),
     );
     const counter = continuation.accessTargetCounter;
     if (counter) {

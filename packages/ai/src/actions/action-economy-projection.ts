@@ -162,7 +162,14 @@ export function actionEconomyProjectionFor(
       ? 1
       : undefined;
   const cardsDrawn = payloadCardsDrawn ?? basicActionCardsDrawn ?? 0;
+  const fromHeap =
+    action.side === "runner" &&
+    (action.type === "play_event" || action.type === "install_card") &&
+    typeof action.payload?.runnerHeapTopPlayGrantSourceId === "string" &&
+    typeof action.payload.runnerHeapTopPlayGrantDefinitionId === "number" &&
+    action.payload.cardId === action.source;
   const cardsConsumed =
+    (fromHeap ? 0 : undefined) ??
     recycleProjection?.sourceConsumption ??
     (handSetAside === "guaranteed" ? 1 : undefined) ??
     corpZoneProjection?.sourceHqConsumptionCount ??

@@ -489,6 +489,15 @@ export function validateRunState(errors: string[], state: GameState): void {
       errors.push("Breach is only valid during access.");
     if (state.run.breach.serverId !== effectiveAccessServerId)
       errors.push("Breach server must match effective access server.");
+    const shunt = state.run.centralPileShunt;
+    if (shunt && (shunt.from !== effectiveAccessServerId ||
+        !((shunt.from === "rd" && shunt.to === "hq") ||
+          (shunt.from === "hq" && shunt.to === "rd")) ||
+        state.run.breach.pileServerId !== shunt.to))
+      errors.push("Central pile shunt must bind the original and actual access piles.");
+    if (!shunt && state.run.breach.pileServerId)
+      errors.push("A distinct access pile requires a central pile shunt.");
+
     if (
       !state.run.breach.completed &&
       (state.run.breach.currentIndex < 0 ||
@@ -505,7 +514,8 @@ export function validateRunState(errors: string[], state: GameState): void {
         errors.push(
           `Breach references missing CardInstance ${entry.cardInstanceId}.`,
         );
-      if (entry.serverId !== effectiveAccessServerId)
+      const expected = shunt && entry.zone !== "remote_root" ? shunt.to : effectiveAccessServerId;
+      if (entry.serverId !== expected || (shunt && entry.zone !== "remote_root" && entry.zone !== shunt.to))
         errors.push("Breach entry server must match effective access server.");
     }
     const currentEntry = state.run.breach.queue[state.run.breach.currentIndex];

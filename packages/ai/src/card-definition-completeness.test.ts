@@ -225,7 +225,8 @@ function numericContractErrors(card: CatalogCard): object[] {
     type === "ice" ||
     (type === "program" &&
       (card.subtypes.includes("icebreaker") ||
-        strengthConsumer?.kind === "strength_bound_stealth_bypass"));
+        (strengthConsumer?.kind === "strength_bound_stealth_bypass" ||
+          strengthConsumer?.kind === "strength_bound_die_bypass")));
   if (strengthRelevant) {
     if (
       card.strengthModel.kind === "not_applicable" ||

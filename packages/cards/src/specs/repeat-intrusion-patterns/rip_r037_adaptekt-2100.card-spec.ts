@@ -4,7 +4,7 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(1214),
-    title: "Adaptekt™ 2100",
+    title: "Adaptek™ 2100",
     side: "runner",
     cardType: "hardware",
   },

@@ -28,7 +28,9 @@ function nativeCorp(state: GameState, label: string) {
   expect(a?.type).toBe("resolve_choice");
   return {
     ai,
-    selected: ai.selectedChoices?.selectedOptionIds[0],
+    selected: Array.isArray(ai.selectedChoices?.selectedOptionIds)
+      ? ai.selectedChoices.selectedOptionIds[0]
+      : undefined,
     state: apply(state, a!, ai.selectedChoices),
   };
 }

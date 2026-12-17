@@ -1,3 +1,4 @@
+import { runnerTrashBlockedInFort } from "../run/fort-trash-protection";
 import type {
   CardDefinitionId,
   CardInstanceId,
@@ -73,6 +74,7 @@ export function currentCyberpunkBreachTrash(state: GameState) {
     !breach ||
     !entry ||
     !targetId ||
+    runnerTrashBlockedInFort(state, targetId) ||
     (grant.freeTrashesRemaining ?? 0) <= 0 ||
     !run.successful ||
     run.attackedServerId !== grant.serverId ||

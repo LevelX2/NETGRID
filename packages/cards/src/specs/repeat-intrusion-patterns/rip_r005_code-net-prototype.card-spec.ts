@@ -14,9 +14,9 @@ export const cardSpec = {
       "[0]: Prevent one of your programs from being trashed, and return Code-Net™ Prototype to your hand.\n\nGain [1] when you install Code-Net™ Prototype.",
     localizations: {
       de: {
-        title: "Code-Net™ Prototype",
+        title: "Code-Net™-Prototyp",
         rulesText:
-          "[0]: Verhindere, dass eines deiner Programme zerstört wird, und nimm Code-Net™ Prototype auf deine Hand zurück.\n\nWenn du Code-Net™ Prototype installierst, erhältst du [1].",
+          "[0]: Verhindere, dass eines deiner Programme zerstört wird, und nimm Code-Net™-Prototyp auf deine Hand zurück.\n\nWenn du Code-Net™-Prototyp installierst, erhältst du [1].",
       },
     },
   },

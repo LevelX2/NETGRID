@@ -14,7 +14,7 @@ export const cardSpec = {
       "[1]: Break code gate subroutine.\n\n[1]: Base link 2.\n\n[2]: +1 to link.\n\nUse only one base link card for each trace attempt made against you.",
     localizations: {
       de: {
-        title: "Encryption Algorithm",
+        title: "Verschlüsselungsalgorithmus",
         rulesText:
           "[1]: Schalte 1 Code-Gate-Subroutine aus.\n\n[1]: Basisverbindung 2.\n\n[2]: +1 Verbindung.\n\nVerwende bei jedem Aufspürversuch gegen dich nur eine Basisverbindungskarte.",
         capabilityText: [

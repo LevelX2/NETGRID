@@ -959,6 +959,36 @@ import { cardSpec as cardSpec954 } from "../specs/repeat-intrusion-patterns/rip_
 import { cardSpec as cardSpec955 } from "../specs/repeat-intrusion-patterns/rip_r059_infocomp-license.card-spec";
 import { cardSpec as cardSpec956 } from "../specs/repeat-intrusion-patterns/rip_r064_microtech-license.card-spec";
 import { cardSpec as cardSpec957 } from "../specs/repeat-intrusion-patterns/rip_r076_worldsat-license.card-spec";
+import { cardSpec as cardSpec958 } from "../specs/repeat-intrusion-patterns/rip_c047_corporate-payoff.card-spec";
+import { cardSpec as cardSpec959 } from "../specs/repeat-intrusion-patterns/rip_c046_corporate-bribery.card-spec";
+import { cardSpec as cardSpec960 } from "../specs/repeat-intrusion-patterns/rip_c051_public-knowledge.card-spec";
+import { cardSpec as cardSpec961 } from "../specs/repeat-intrusion-patterns/rip_r026_hidden-information.card-spec";
+import { cardSpec as cardSpec962 } from "../specs/repeat-intrusion-patterns/rip_r031_retraction-offer.card-spec";
+import { cardSpec as cardSpec963 } from "../specs/repeat-intrusion-patterns/rip_r029_insider-negotiations.card-spec";
+import { cardSpec as cardSpec964 } from "../specs/repeat-intrusion-patterns/rip_r075_wns-license.card-spec";
+import { cardSpec as cardSpec965 } from "../specs/repeat-intrusion-patterns/rip_r058_hollow-victory.card-spec";
+import { cardSpec as cardSpec966 } from "../specs/repeat-intrusion-patterns/rip_c052_selective-recall.card-spec";
+import { cardSpec as cardSpec967 } from "../specs/repeat-intrusion-patterns/rip_c057_damage-control-center.card-spec";
+import { cardSpec as cardSpec968 } from "../specs/repeat-intrusion-patterns/rip_r063_lylewood-private-operator.card-spec";
+import { cardSpec as cardSpec969 } from "../specs/repeat-intrusion-patterns/rip_r065_nash-nomad-scout.card-spec";
+import { cardSpec as cardSpec970 } from "../specs/repeat-intrusion-patterns/rip_r055_ebm-license.card-spec";
+import { cardSpec as cardSpec971 } from "../specs/repeat-intrusion-patterns/rip_r062_linc-patchman.card-spec";
+import { cardSpec as cardSpec972 } from "../specs/repeat-intrusion-patterns/rip_r068_sev-lotrim-crime-boss.card-spec";
+import { cardSpec as cardSpec973 } from "../specs/repeat-intrusion-patterns/rip_r014_perpetual-access.card-spec";
+import { cardSpec as cardSpec974 } from "../specs/repeat-intrusion-patterns/rip_c061_insidious-software-house.card-spec";
+import { cardSpec as cardSpec975 } from "../specs/repeat-intrusion-patterns/rip_c065_murphy.card-spec";
+import { cardSpec as cardSpec976 } from "../specs/repeat-intrusion-patterns/rip_c068_resource-control.card-spec";
+import { cardSpec as cardSpec977 } from "../specs/repeat-intrusion-patterns/rip_c074_roanoke-city-grid.card-spec";
+import { cardSpec as cardSpec978 } from "../specs/repeat-intrusion-patterns/rip_r040_hq-access-shunt.card-spec";
+import { cardSpec as cardSpec979 } from "../specs/repeat-intrusion-patterns/rip_r042_rd-access-shunt.card-spec";
+import { cardSpec as cardSpec980 } from "../specs/repeat-intrusion-patterns/rip_c048_cyber-psychosis.card-spec";
+import { cardSpec as cardSpec981 } from "../specs/repeat-intrusion-patterns/rip_c076_shanghai-city-grid.card-spec";
+import { cardSpec as cardSpec982 } from "../specs/repeat-intrusion-patterns/rip_c075_scalper-mattison.card-spec";
+import { cardSpec as cardSpec983 } from "../specs/repeat-intrusion-patterns/rip_c012_arena.card-spec";
+import { cardSpec as cardSpec984 } from "../specs/repeat-intrusion-patterns/rip_c022_house-of-mirrors.card-spec";
+import { cardSpec as cardSpec985 } from "../specs/repeat-intrusion-patterns/rip_r016_rifle.card-spec";
+import { cardSpec as cardSpec986 } from "../specs/repeat-intrusion-patterns/rip_r060_inside-information.card-spec";
+import { cardSpec as cardSpec987 } from "../specs/repeat-intrusion-patterns/rip_r067_roberto-obvious-hacker.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -1927,6 +1957,36 @@ export const GENERATED_CARD_SPECS = [
   cardSpec955,
   cardSpec956,
   cardSpec957,
+  cardSpec958,
+  cardSpec959,
+  cardSpec960,
+  cardSpec961,
+  cardSpec962,
+  cardSpec963,
+  cardSpec964,
+  cardSpec965,
+  cardSpec966,
+  cardSpec967,
+  cardSpec968,
+  cardSpec969,
+  cardSpec970,
+  cardSpec971,
+  cardSpec972,
+  cardSpec973,
+  cardSpec974,
+  cardSpec975,
+  cardSpec976,
+  cardSpec977,
+  cardSpec978,
+  cardSpec979,
+  cardSpec980,
+  cardSpec981,
+  cardSpec982,
+  cardSpec983,
+  cardSpec984,
+  cardSpec985,
+  cardSpec986,
+  cardSpec987,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -6709,6 +6769,156 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1285,
     sourcePath:
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_r076_worldsat-license.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1286,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c047_corporate-payoff.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1287,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c046_corporate-bribery.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1288,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c051_public-knowledge.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1289,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r026_hidden-information.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1290,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r031_retraction-offer.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1291,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r029_insider-negotiations.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1292,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r075_wns-license.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1293,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r058_hollow-victory.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1294,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c052_selective-recall.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1295,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c057_damage-control-center.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1296,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r063_lylewood-private-operator.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1297,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r065_nash-nomad-scout.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1298,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r055_ebm-license.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1299,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r062_linc-patchman.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1300,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r068_sev-lotrim-crime-boss.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1301,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r014_perpetual-access.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1302,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c061_insidious-software-house.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1303,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c065_murphy.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1304,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c068_resource-control.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1305,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c074_roanoke-city-grid.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1306,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r040_hq-access-shunt.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1307,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r042_rd-access-shunt.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1308,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c048_cyber-psychosis.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1309,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c076_shanghai-city-grid.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1310,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c075_scalper-mattison.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1311,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c012_arena.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1312,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_c022_house-of-mirrors.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1313,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r016_rifle.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1314,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r060_inside-information.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1315,
+    sourcePath:
+      "packages/cards/src/specs/repeat-intrusion-patterns/rip_r067_roberto-obvious-hacker.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [

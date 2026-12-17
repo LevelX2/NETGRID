@@ -264,6 +264,7 @@ export function shouldSuppressChronicleEventItem(
     typeof payload.tagShieldWindowDefinitionId === "number" ||
     typeof payload.tagShieldDefinitionId === "number" ||
     typeof payload.damagePreventionCostSourceDefinitionId === "number" ||
+    typeof payload.runnerHeapTopPlayGrantDefinitionId === "number" ||
     typeof payload.scoredRunStartTollStatus === "string" ||
     typeof payload.corpHardwareDamageStage === "string" ||
     typeof payload.runnerRunQuotaStage === "string" ||
@@ -321,7 +322,11 @@ export function shouldSuppressChronicleEventItem(
   if (actionType === "resolve_choice") {
     if (typeof payload.iceTrashAttemptResult === "string") return false;
     if (typeof payload.scoredAgendaHostedOperationStage === "string") return false;
-    if (typeof payload.licenseBreakerTrashDecision === "string") return false;
+    if (
+      typeof payload.licenseBreakerTrashDecision === "string" ||
+      typeof payload.licenseFreeHardwareInstallDecision === "string"
+    )
+      return false;
     if (
       typeof payload.licenseRunnerDrawStage === "string" ||
       typeof payload.licenseArchivesShuffleStage === "string"

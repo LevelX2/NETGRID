@@ -108,6 +108,7 @@ export function currentRunnerLicenseEncounterVictory(
   input: AiDecisionInput,
   action: LegalAction | undefined,
 ) {
+  if (input.playerView.runnerAgendaWinBlocked) return;
   const q = currentRunnerLicenseEncounterEffect(input, action);
   return q?.terminal ? q : undefined;
 }

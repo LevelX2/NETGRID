@@ -10,6 +10,7 @@ import { exactCurrentChoiceAction } from "../../runtime/plan-bound-choice-contra
 import { discardOptionInstanceId } from "../../runtime/discard-choice-option";
 import {
   selectedDiscardChoiceOptionIds,
+  isResourceControlDiscardChoice,
   type DiscardChoiceKeepScore,
 } from "../../runtime/discard-choice-selection";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -33,7 +34,7 @@ export function runnerDiscardChoicePlanBinding(params: {
   if (
     input.side !== "runner" ||
     choice?.kind !== "select_cards" ||
-    choice.source !== "discard_phase"
+    (choice.source !== "discard_phase" && !isResourceControlDiscardChoice(choice.source))
   ) {
     return undefined;
   }

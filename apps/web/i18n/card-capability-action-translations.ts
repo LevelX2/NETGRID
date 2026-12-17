@@ -17,15 +17,22 @@ export type CardCapabilityActionTranslationCatalog = Readonly<
 >;
 
 const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
-  1159: "Dem getaggten Runner 1 Tag geben",
-  1158: "Eine verborgene Ressource exponieren",
-  1164: "Drei aufeinanderfolgende Programminstallationsaktionen erhalten",
-  1162: "Für den Basis-Link würfeln",
-  1153: "Wasserspeier an Fort mit gerezzter Wall verschieben",
-  1133: "Eine Ressource trashen und ICE passieren",
-  1145: "Passiertes ICE zu Code Gate ändern",
-  1149: "Schlüsselwort gerezzten ICEs wählen",
-  1139: "Hardware-Zusatzaktion kaufen",
+  1146: "Zum Passieren würfeln oder Stärke erhöhen",
+  1147: "Subroutine verhindern",
+  1148: "Roberto trashen",
+  1141: "Programm mit Softwaremarker trashen",
+  1143: "In diesem Fort installieren und würfeln",
+  1134: "Drei Karten installieren",
+  1135: "Runner einen Virusmarker wählen lassen",
+  1182: "Dem getaggten Runner 1 Tag geben",
+  1181: "Eine verborgene Ressource exponieren",
+  1187: "Drei aufeinanderfolgende Programminstallationsaktionen erhalten",
+  1185: "Für den Basis-Link würfeln",
+  1176: "Wasserspeier an Fort mit gerezzter Wall verschieben",
+  1156: "Eine Ressource trashen und ICE passieren",
+  1168: "Passiertes ICE zu Code Gate ändern",
+  1172: "Schlüsselwort gerezzten ICEs wählen",
+  1162: "Hardware-Zusatzaktion kaufen",
   1123: "Run mit −1 Stärke für begegnetes ICE",
   1124: "Run mit Grundstärke 0 für den gewählten ICE-Typ",
   1125: "Alle Tags entfernen",
@@ -218,15 +225,22 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
-  1159: "Give the tagged Runner 1 tag",
-  1158: "Expose a hidden resource",
-  1164: "Gain three consecutive program installation actions",
-  1162: "Roll a die for Base Link",
-  1153: "Move Gargoyle to a fort with a rezzed Wall",
-  1133: "Trash a resource to pass the ICE",
-  1145: "Convert the passed ICE to Code Gate",
-  1149: "Choose a keyword on rezzed ICE",
-  1139: "Buy hardware install action",
+  1146: "Roll to pass the ice, or boost strength",
+  1147: "Prevent a subroutine",
+  1148: "Trash Roberto",
+  1141: "Trash a program with a software counter",
+  1143: "Install in this fort and roll",
+  1134: "Install three cards",
+  1135: "Have the Runner choose a virus counter",
+  1182: "Give the tagged Runner 1 tag",
+  1181: "Expose a hidden resource",
+  1187: "Gain three consecutive program installation actions",
+  1185: "Roll a die for Base Link",
+  1176: "Move Gargoyle to a fort with a rezzed Wall",
+  1156: "Trash a resource to pass the ICE",
+  1168: "Convert the passed ICE to Code Gate",
+  1172: "Choose a keyword on rezzed ICE",
+  1162: "Buy hardware install action",
   1123: "Run with encountered ICE at −1 strength",
   1124: "Run with chosen ICE type at base strength 0",
   1125: "Remove all tags",
@@ -343,15 +357,22 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
-  1159: "Donner 1 tag au Runner déjà marqué",
-  1158: "Exposer une ressource cachée",
-  1164: "Gagner trois actions consécutives d’installation de programme",
-  1162: "Lancer le dé pour la liaison de base",
-  1153: "Déplacer la Gargouille vers un fort doté d'un Mur activé",
-  1133: "Effacer une ressource pour franchir la glace",
-  1145: "Transformer la glace franchie en Verrou",
-  1149: "Choisir un mot-clé sur une glace activée",
-  1139: "Acheter une action d'installation de matériel",
+  1146: "Lancer le dé pour franchir la glace ou augmenter la force",
+  1147: "Neutraliser une sous-routine",
+  1148: "Effacer Roberto",
+  1141: "Détruire un programme portant un marqueur logiciel",
+  1143: "Installer dans ce fort et lancer le dé",
+  1134: "Installer trois cartes",
+  1135: "Laisser le Runner choisir un marqueur virus",
+  1182: "Donner 1 tag au Runner déjà marqué",
+  1181: "Exposer une ressource cachée",
+  1187: "Gagner trois actions consécutives d’installation de programme",
+  1185: "Lancer le dé pour la liaison de base",
+  1176: "Déplacer la Gargouille vers un fort doté d'un Mur activé",
+  1156: "Effacer une ressource pour franchir la glace",
+  1168: "Transformer la glace franchie en Verrou",
+  1172: "Choisir un mot-clé sur une glace activée",
+  1162: "Acheter une action d'installation de matériel",
   1123: "Pirater avec −1 en force pour les glaces rencontrées",
   1124: "Pirater avec une force de base de 0 pour le type de glace choisi",
   1125: "Retirer tous les tags",
@@ -525,6 +546,21 @@ export function localizedCardCapabilityActionLabel(
   locale: AppLocale,
   context: "action" | "card" = "action",
 ): string | null {
+  const runnerAbility = action.payload?.runnerAbility;
+  if (action.type === "trigger_ability") {
+    if (runnerAbility === "hidden_prevent_encountered_subroutine") {
+      const index = action.payload?.insideInformationSubroutineIndex;
+      if (typeof index !== "number" || !Number.isSafeInteger(index) || index < 0)
+        throw Error("card_action_invalid_prevented_subroutine_index");
+      return actionPresentationText(locale, "actionPreventIceSubroutine", {
+        number: index + 1,
+      });
+    }
+    if (runnerAbility === "paid_strength_bound_die_pass")
+      return actionPresentationText(locale, "actionRifleRollToPass");
+    if (runnerAbility === "paid_strength_bound_die_boost")
+      return actionPresentationText(locale, "actionRifleBoostStrength");
+  }
   if (
     action.type === "activated_card_ability" &&
     (action.payload?.cardImplementationSourceCounterType === "quality" ||

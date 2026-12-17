@@ -1000,9 +1000,12 @@ export function corpResourceTrashOperationProfile(
   if (
     card?.side !== "corp" ||
     card.cardType !== "operation" ||
-    utility?.kind !== "trash_runner_resources"
+    (utility?.kind !== "trash_runner_resources" &&
+      utility?.kind !== "trash_runner_resources_if_tagged")
   )
     return undefined;
+  const minimumRunsLastTurn =
+    utility.kind === "trash_runner_resources" ? utility.minimumRunsLastTurn : 0;
   if (
     !Number.isSafeInteger(utility.min) ||
     utility.min < 0 ||
@@ -1011,8 +1014,8 @@ export function corpResourceTrashOperationProfile(
     utility.max < utility.min ||
     utility.selectionOrdering !== "unordered" ||
     utility.visibility !== "public" ||
-    !Number.isSafeInteger(utility.minimumRunsLastTurn) ||
-    utility.minimumRunsLastTurn < 0
+    !Number.isSafeInteger(minimumRunsLastTurn) ||
+    minimumRunsLastTurn < 0
   )
     throw new Error("card_spec_invalid_resource_trash_parameters");
   return {
@@ -1021,7 +1024,10 @@ export function corpResourceTrashOperationProfile(
       card.cardDefinitionId,
       utility.capabilityKey,
     ),
-    minimumRunsLastTurn: utility.minimumRunsLastTurn,
+    minimumRunsLastTurn,
+    ...(utility.kind === "trash_runner_resources_if_tagged"
+      ? { runnerTagRequired: true }
+      : {}),
     min: utility.min,
     max: utility.max,
   };

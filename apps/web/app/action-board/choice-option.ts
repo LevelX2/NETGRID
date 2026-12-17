@@ -95,6 +95,253 @@ function specificOptionLabel(data: OptionContext): string | undefined {
     });
   }
   switch (choice.presentationKey) {
+    case "corp_program_install_software_marker": {
+      if (option.id === "pass")
+        return actionPresentationText(locale, "choiceProgramSoftwareMarkDecline");
+      if (option.id !== "mark" || typeof metadata?.creditCost !== "number" ||
+          !isCardDefinitionId(metadata.targetDefinitionId))
+        throw Error("software_marker_option_presentation_unbound");
+      const card = requirePublicCardTitle(
+        metadata.targetDefinitionId,
+        cardPresentationsById,
+        normalizedLocale === "de" ? "de" : "en",
+      );
+      return actionPresentationText(locale, "choiceProgramSoftwareMarkPay", {
+        card, amount: metadata.creditCost,
+      });
+    }
+    case "negotiated_exchange_amount": {
+      if (
+        typeof option.value !== "number" ||
+        !Number.isSafeInteger(option.value)
+      )
+        throw Error("negotiation_amount_presentation_unbound");
+      return actionPresentationText(locale, "choiceNegotiationCredits", {
+        amount: option.value,
+      });
+    }
+    case "negotiated_exchange_exposure_targets":
+    case "negotiated_exchange_agenda_targets":
+    case "negotiated_exchange_targets":
+      return (
+        cardTitle ??
+        actionPresentationText(locale, "choiceNegotiationHiddenTarget")
+      );
+    case "negotiated_exchange_scored_amount": {
+      if (
+        typeof option.value !== "number" ||
+        !Number.isSafeInteger(option.value)
+      )
+        throw Error("negotiation_scored_amount_unbound");
+      return actionPresentationText(locale, "choiceNegotiationScoredOffer", {
+        amount: option.value,
+      });
+    }
+    case "local_install_then_die_advance":
+      return actionPresentationText(locale, option.id === "advance" ? "choicePlaceLocalDieAdvance" : "choicePass");
+    case "damage_control_virus_choice":
+      return actionPresentationText(locale, "choiceDamageControlVirus", {
+        location:
+          metadata?.targetTitle === "Korp"
+            ? actionPresentationText(locale, "choiceNegotiationLocationCorp")
+            : (metadata?.targetTitle ?? option.label),
+        counter: metadata?.optionKind ?? "virus",
+      });
+    case "damage_control_ice_trash":
+      if (option.id === "pass")
+        return actionPresentationText(locale, "choiceDamageControlIcePass");
+      return actionPresentationText(locale, "choiceDamageControlIcePay", {
+        card: cardTitle ?? option.label,
+        amount: metadata?.amount ?? 4,
+      });
+    case "damage_control_bad_publicity":
+      return actionPresentationText(locale, "choiceDamageControlPublicity", {
+        amount: typeof option.value === "number" ? option.value : 0,
+      });
+    case "local_install_then_die_install":
+    case "corp_install_hq_in_sequence":
+      return actionPresentationText(locale, metadata?.secondaryAmount !== undefined ? "choiceLocalInstallDieIce" : "choiceDamageControlInstall", {
+        position: metadata?.secondaryAmount ?? 0,
+        card: cardTitle ?? option.label,
+        fort: metadata?.targetServerId
+          ? localizedServerDisplayLabel(
+              metadata.targetServerId,
+              normalizedLocale,
+            )
+          : option.label,
+        cost: metadata?.creditCost ?? 0,
+      });
+    case "runner_stack_recall": {
+      const stack = metadata?.amount;
+      const installed = metadata?.secondaryAmount;
+      if (stack === undefined || installed === undefined)
+        throw Error("stack_recall_option_presentation_unbound");
+      return actionPresentationText(locale, "choiceStackRecallTarget", {
+        card: cardTitle ?? option.label,
+        stack,
+        installed,
+      });
+    }
+    case "scored_agenda_runner_response":
+      return option.id === "pass"
+        ? actionPresentationText(locale, "choiceScoreBonusPass")
+        : actionPresentationText(locale, "choiceScoreBonusPrevent", {
+            card: cardTitle ?? option.label,
+            amount: metadata?.amount ?? 6,
+          });
+    case "negotiated_exchange_scored_response": {
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choiceDecline");
+      if (option.value !== "accept" || !Number.isSafeInteger(metadata?.amount))
+        throw Error("negotiation_scored_offer_unbound");
+      return actionPresentationText(locale, "choiceNegotiationScoredAccept", {
+        amount: metadata!.amount!,
+      });
+    }
+    case "negotiated_exchange_publicity_response": {
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choiceDecline");
+      if (option.value !== "accept" || !Number.isSafeInteger(metadata?.amount))
+        throw Error("negotiation_publicity_offer_unbound");
+      return actionPresentationText(
+        locale,
+        "choiceNegotiationPublicityAccept",
+        { amount: metadata!.amount! },
+      );
+    }
+    case "negotiated_exchange_publicity_amount":
+    case "negotiated_exchange_virus_amount": {
+      if (
+        typeof option.value !== "number" ||
+        !Number.isSafeInteger(option.value)
+      )
+        throw Error("negotiation_virus_price_unbound");
+      return actionPresentationText(locale, "choiceNegotiationVirusPrice", {
+        amount: option.value,
+      });
+    }
+    case "negotiated_exchange_virus_targets": {
+      if (!metadata?.optionKind || !metadata.secondaryAmount)
+        return option.label;
+      const location = metadata.targetServerId
+        ? metadata.targetIcePosition
+          ? actionPresentationText(locale, "choiceNegotiationExposureIce", {
+              server: localizedServerDisplayLabel(
+                metadata.targetServerId,
+                normalizedLocale,
+              ),
+              position: metadata.targetIcePosition,
+            })
+          : localizedServerDisplayLabel(
+              metadata.targetServerId,
+              normalizedLocale,
+            )
+        : actionPresentationText(locale, "choiceNegotiationLocationCorp");
+      return actionPresentationText(locale, "choiceNegotiationVirusTarget", {
+        location,
+        counter: metadata.optionKind,
+        ordinal: metadata.secondaryAmount,
+      });
+    }
+    case "negotiated_exchange_virus_response": {
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choiceDecline");
+      const terms = choice.negotiatedVirusOffer;
+      if (option.value !== "accept" || !terms)
+        throw Error("negotiation_virus_offer_unbound");
+      const places = terms.counters.map(({ type, scope }) => {
+        const location =
+          scope.kind === "installed_corp_card"
+            ? actionPresentationText(locale, "choiceNegotiationExposureIce", {
+                server: localizedServerDisplayLabel(
+                  scope.serverId,
+                  normalizedLocale,
+                ),
+                position: Number(scope.positionKey.split(":")[1]) + 1,
+              })
+            : scope.kind === "server"
+              ? localizedServerDisplayLabel(scope.serverId, normalizedLocale)
+              : actionPresentationText(locale, "choiceNegotiationLocationCorp");
+        return `${location}: ${type}`;
+      });
+      return places.length
+        ? actionPresentationText(locale, "choiceNegotiationVirusAccept", {
+            amount: terms.price,
+            counters: places.join(", "),
+          })
+        : actionPresentationText(locale, "choiceNegotiationVirusAcceptNone", {
+            amount: terms.price,
+          });
+    }
+    case "negotiated_exchange_exposure_response": {
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choiceDecline");
+      const terms = choice.negotiatedExposureOffer;
+      if (option.value !== "accept" || !terms)
+        throw Error("negotiation_exposure_offer_unbound");
+      if (terms.positions.length === 0)
+        return actionPresentationText(
+          locale,
+          "choiceNegotiationExposureAcceptNone",
+        );
+      const positions = terms.positions
+        .map((pos) =>
+          actionPresentationText(
+            locale,
+            pos.area === "ice"
+              ? "choiceNegotiationExposureIce"
+              : "choiceNegotiationExposureRoot",
+            {
+              server: localizedServerDisplayLabel(
+                pos.serverId,
+                normalizedLocale,
+              ),
+              position: pos.index + 1,
+            },
+          ),
+        )
+        .join(", ");
+      return actionPresentationText(locale, "choiceNegotiationExposureAccept", {
+        positions,
+        amount: terms.creditsPerExposure,
+      });
+    }
+    case "negotiated_exchange_agenda_response": {
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choiceDecline");
+      const terms = choice.negotiatedAgendaOffer;
+      if (option.value !== "accept" || !terms)
+        throw Error("negotiation_agenda_offer_unbound");
+      const knownCards = terms.knownTargets.map(({ definitionId }) =>
+        requirePublicCardTitle(
+          definitionId,
+          cardPresentationsById,
+          normalizedLocale,
+        ),
+      );
+      return knownCards.length
+        ? actionPresentationText(locale, "choiceNegotiationAgendaAcceptKnown", {
+            count: terms.targetCount,
+            cards: knownCards.join(", "),
+          })
+        : actionPresentationText(locale, "choiceNegotiationAgendaAccept", {
+            count: terms.targetCount,
+          });
+    }
+    case "negotiated_exchange_response": {
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choiceDecline");
+      if (option.value !== "accept" || !Number.isSafeInteger(metadata?.amount))
+        throw Error("negotiation_response_presentation_unbound");
+      return cardTitle
+        ? actionPresentationText(locale, "choiceNegotiationAcceptKnown", {
+            amount: metadata!.amount!,
+            card: cardTitle,
+          })
+        : actionPresentationText(locale, "choiceNegotiationAccept", {
+            amount: metadata!.amount!,
+          });
+    }
     case "runner_license_archives_shuffle":
       return actionPresentationText(
         locale,
@@ -102,6 +349,20 @@ function specificOptionLabel(data: OptionContext): string | undefined {
           ? "choiceLicenseShuffleArchives"
           : "choiceLicenseKeepArchives",
       );
+    case "runner_license_hardware_install": {
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choiceLicenseHardwareDecline");
+      const id = metadata?.licenseFreeHardwareDefinitionId;
+      if (!id || !isCardDefinitionId(id))
+        throw Error("license_hardware_install_presentation_unbound");
+      return actionPresentationText(locale, "choiceLicenseHardwareTarget", {
+        card: requirePublicCardTitle(
+          id,
+          cardPresentationsById,
+          normalizedLocale,
+        ),
+      });
+    }
     case "runner_license_breaker_trash": {
       if (option.value === "decline")
         return actionPresentationText(locale, "choiceLicenseBreakerDecline");
@@ -512,6 +773,14 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       if (optionPresentation(option) === "decline")
         return actionPresentationText(locale, "choiceNormalMaintenanceDecline");
       return undefined;
+    case "encounter_profile_copy":
+      if (option.id === "decline")
+        return actionPresentationText(locale, "choiceEncounterProfileDecline");
+      return actionPresentationText(locale, "choiceEncounterProfileCopy", {
+        card: option.label,
+        strength: Number(metadata?.strength),
+        cost: Number(metadata?.creditCost),
+      });
     case "encounter_strength_copy":
       if (option.id === "decline")
         return actionPresentationText(locale, "choiceEncounterCopyDecline");

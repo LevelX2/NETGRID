@@ -1,4 +1,9 @@
 import { openPaidBreakerCountertrace } from "../run/paid-break-countertrace";
+import { breakRestrictedByRunnerResources } from "../run/runner-trace-subroutine-restriction";
+import {
+  subroutineIsUnavailable,
+  trodeSetIgnoresSubroutine,
+} from "../run/trode-set";
 import {
   type CardDefinition,
   type CardDefinitionId,
@@ -228,6 +233,10 @@ export function createCardRuntimeDepsHosts(
       subroutineIndex
     ];
     if (!subroutine) throw new Error("Subroutine existiert nicht mehr.");
+    if (breakRestrictedByRunnerResources(state, subroutine))
+      throw new Error(
+        "Eine installierte Runner-Ressource verbietet diesen Trace-Bruch.",
+      );
     const expectedSubroutineId =
       typeof legalAction.payload?.subroutineId === "string"
         ? legalAction.payload.subroutineId
@@ -341,8 +350,9 @@ export function createCardRuntimeDepsHosts(
               iceDefinition,
             ),
           ) &&
-          !run.brokenSubroutineIndexes.includes(index) &&
-          !run.resolvedSubroutineIndexes.includes(index),
+          !subroutineIsUnavailable(run, index) &&
+          !trodeSetIgnoresSubroutine(state, iceDefinition, subroutine) &&
+          !breakRestrictedByRunnerResources(state, subroutine),
       )
       .map(({ index }) => index);
     const maxSelectableCount = ability.breakAllMatchingSubroutines
@@ -380,8 +390,9 @@ export function createCardRuntimeDepsHosts(
       )
         throw new Error("Multi-Break kann diese Subroutine nicht brechen.");
       if (
-        run.brokenSubroutineIndexes.includes(subroutineIndex) ||
-        run.resolvedSubroutineIndexes.includes(subroutineIndex)
+        subroutineIsUnavailable(run, subroutineIndex) ||
+        trodeSetIgnoresSubroutine(state, iceDefinition, subroutine) ||
+        breakRestrictedByRunnerResources(state, subroutine)
       ) {
         throw new Error(
           "Multi-Break zielt auf eine bereits erledigte Subroutine.",

@@ -3,6 +3,7 @@ import {
   runDurationPaymentHost,
   spendRunnerRunCredits,
 } from "./run-duration-payment";
+import { breakRestrictedByRunnerResources } from "./runner-trace-subroutine-restriction";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import type {
   CardDefinitionId,
@@ -52,7 +53,7 @@ export function licenseEncounterBreakFacts(
   const indexes = subroutines.flatMap((sub, index) =>
     sub && !subroutineIsUnavailable(run, index) ? [index] : [],
   );
-  if (!indexes.length) return;
+  if (!indexes.length || indexes.some((index) => breakRestrictedByRunnerResources(state, subroutines[index]!))) return;
   return {
     sourceDefinitionId: instance.definitionId,
     targetIceId: run.encounteredIceId,

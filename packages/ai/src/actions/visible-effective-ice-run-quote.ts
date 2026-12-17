@@ -122,6 +122,8 @@ const TRACE_COUNTER_TYPES = {
   quality: true,
   ldl: true,
   bug: true,
+  software: true,
+  murphy: true,
   strain: true,
   puzzle: true,
   acid: true,
@@ -433,6 +435,8 @@ export function sanitizeVisibleEffectiveSubroutine(
       (value.type !== "do_damage" || value.endRunAfterDamage !== true)) ||
     (value.preventable !== undefined &&
       typeof value.preventable !== "boolean") ||
+    (value.runnerBreakProhibited !== undefined &&
+      (value.type !== "initiate_trace" || value.runnerBreakProhibited !== true)) ||
     (value.additionalBreakCost !== undefined &&
       (!isNonNegativeSafeInteger(value.additionalBreakCost) ||
         value.additionalBreakCost === 0)) ||
@@ -468,6 +472,7 @@ export function sanitizeVisibleEffectiveSubroutine(
   return {
     id: value.id,
     type: value.type,
+    ...(value.runnerBreakProhibited === true ? { runnerBreakProhibited: true as const } : {}),
     ...(typeof value.randomEndRunSuccesses === "number"
       ? { randomEndRunSuccesses: value.randomEndRunSuccesses }
       : {}),

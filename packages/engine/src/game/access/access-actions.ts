@@ -1,4 +1,5 @@
 import { runnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
+import { runnerTrashBlockedInFort } from "../run/fort-trash-protection";
 import { canonicalCapabilityId } from "@netgrid/cards/engine";
 import { currentRunnerCorpTrashReward } from "../economy/runner-corp-trash-reward";
 import { currentCyberpunkBreachTrash } from "./cyberpunk-breach";
@@ -243,10 +244,11 @@ function buildOrdinaryRunnerAccessActions(
     run,
     definition,
   );
-  const freeTrashEnabled = freeTrashSource.enabled;
+  const canTrash = !runnerTrashBlockedInFort(host.state, run.accessedCardId);
+  const freeTrashEnabled = canTrash && freeTrashSource.enabled;
   const accessedFromArchives = isCurrentAccessFromArchives(host, run);
   if (definition.type === "agenda") {
-    const freeTrashAction = freeTrashSource.enabled
+    const freeTrashAction = freeTrashEnabled
       ? [
           host.actions.buildLegalAction(
             "runner",
@@ -466,7 +468,7 @@ function buildOrdinaryRunnerAccessActions(
         ),
       );
     } else if (
-      availableRunnerAccessTrashCredits(host, run.accessedCardId) +
+      canTrash && availableRunnerAccessTrashCredits(host, run.accessedCardId) +
         runnerCostPenaltySupportCreditCapacity(host.state) >=
       trashCost.totalCost
     ) {
@@ -598,7 +600,7 @@ export function quoteUnscorableAgendaTrash(host: RunnerAccessActionHost) {
   const state = host.state;
   const run = state.run;
   const targetId = run?.accessedCardId;
-  if (!run || !targetId || isCurrentAccessFromArchives(host, run)) return;
+  if (!run || !targetId || runnerTrashBlockedInFort(state, targetId) || isCurrentAccessFromArchives(host, run)) return;
   const definition = host.cards.definitionFor(targetId);
   if (definition.type !== "agenda") return;
   const replacement = agendaAccessReplacementForDefinition(definition);
@@ -678,6 +680,16 @@ function hiddenResourceCurrentAccessTrashActions(
 ): LegalAction[] {
   const accessedCardId = run.accessedCardId;
   if (!accessedCardId) return [];
+  const breach = run.breach;
+  const ids = breach ? breach.queue.slice(0, breach.currentIndex + 1)
+    .filter((entry) => entry.status === "accessed" || entry.status === "declined")
+    .map((entry) => entry.cardInstanceId) : [accessedCardId];
+  if (!ids.some((id) => {
+    const card = host.state.cardInstances[id];
+    return card?.zone.side === "corp" && card.zone.zone !== "archives" &&
+      !(card.zone.zone === "hq" && breach?.queue.some((entry) => entry.cardInstanceId === id && entry.zone === "remote_root")) &&
+      !runnerTrashBlockedInFort(host.state, id);
+  })) return [];
   return affordableHiddenResourceAccessTrashSources(host).map(
     ({ sourceCardId, sourceDefinition, credits }) =>
       host.actions.buildLegalAction(
@@ -726,6 +738,7 @@ export function canFreeTrashCurrentAccessCard(
   run: ActiveRun,
   definition: CardDefinition,
 ): boolean {
+  if (run.accessedCardId && runnerTrashBlockedInFort(host.state, run.accessedCardId)) return false;
   return (
     runnerMayTrashCorpCards(host.state) &&
     (currentCyberpunkBreachTrash(host.state) !== undefined ||

@@ -931,7 +931,7 @@ function pendingFreeBreakAssessment(
   subroutines: readonly VisibleEffectiveSubroutine[],
   additionalBreakCostPerSubroutine: number,
 ): BreakAssessment | undefined {
-  if (!ice.definitionId || subroutines.length === 0) return undefined;
+  if (!ice.definitionId || subroutines.length === 0 || subroutines.some((s) => s.runnerBreakProhibited)) return undefined;
   const iceSubtypes = ice.subtypes ?? [];
   if (!hasSubtype(iceSubtypes, "sentry")) return undefined;
   const pending = pendingFreeBreaks.find(

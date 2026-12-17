@@ -153,6 +153,11 @@ export function executeOnPlayCardImplementationAbility(
         Boolean(state.pendingCorpCreditGainReplacement),
       startMatchedHandDiscard: (maximum) =>
         startMatchedHandDiscard(state, legalAction, cardId, maximum),
+      startNegotiatedExchange: (effect) => {
+        if (!deps.startNegotiatedExchange)
+          throw Error("negotiated_exchange_owner_missing");
+        deps.startNegotiatedExchange(state, legalAction, cardId, effect);
+      },
       discardFromGrip: (amount) =>
         startCardEffectDiscard(state, legalAction, cardId, amount),
       drawCards: (side, amount, deckEnd) => {

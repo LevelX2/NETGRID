@@ -69,11 +69,21 @@ export function cardHasNormalizedSubtype(
  * replaces its printed subtype set once rezzed; board selectors must use this
  * helper instead of reading CardDefinition.subtypes directly.
  */
+export function copiedEncounterIceSubtypes(
+  state: GameState, cardId: CardInstanceId,
+): string[] | undefined {
+  const copy = state.run?.encounterIceProfileCopy;
+  if (copy?.sourceIceId === cardId && state.run?.encounteredIceId === cardId)
+    return [...copy.subtypes];
+}
+
 export function effectiveSubtypesForCard(
   state: GameState,
   cardId: CardInstanceId,
   definition = cardDefinitionForInstance(state, cardId),
 ): string[] {
+  const copied = copiedEncounterIceSubtypes(state, cardId);
+  if (copied) return copied;
   return [
     ...new Set(
       projectedIceSubtypeSet(definition, cardInstanceFor(state, cardId)).map(

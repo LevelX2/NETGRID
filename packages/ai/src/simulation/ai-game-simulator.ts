@@ -315,16 +315,22 @@ export function createAiGameSimulator(
             corpStrategyExperiment.actionIndex >=
               (config.maxActions ?? 120))) ||
         (corpStrategyExperiment.mode === "evaluate" &&
-          (((corpStrategyExperiment.continuation !== undefined ||
-            corpStrategyExperiment.purposeCredits !== undefined) &&
-            (corpStrategyExperiment.positionPlanning !== true ||
-              corpStrategyExperiment.actionIndex !== undefined ||
-              (corpStrategyExperiment.continuation !== undefined &&
-                !["observe", "bind"].includes(
-                  corpStrategyExperiment.continuation,
-                )) ||
-              (corpStrategyExperiment.purposeCredits !== undefined &&
-                corpStrategyExperiment.purposeCredits !== true))) ||
+          (((corpStrategyExperiment.followUpOffers !== undefined ||
+            corpStrategyExperiment.resolveTies !== undefined) &&
+            (corpStrategyExperiment.continuation !== "bind" ||
+              corpStrategyExperiment.followUpOffers !== true ||
+              (corpStrategyExperiment.resolveTies !== undefined &&
+                corpStrategyExperiment.resolveTies !== true))) ||
+            ((corpStrategyExperiment.continuation !== undefined ||
+              corpStrategyExperiment.purposeCredits !== undefined) &&
+              (corpStrategyExperiment.positionPlanning !== true ||
+                corpStrategyExperiment.actionIndex !== undefined ||
+                (corpStrategyExperiment.continuation !== undefined &&
+                  !["observe", "bind"].includes(
+                    corpStrategyExperiment.continuation,
+                  )) ||
+                (corpStrategyExperiment.purposeCredits !== undefined &&
+                  corpStrategyExperiment.purposeCredits !== true))) ||
             (corpStrategyExperiment.positionPlanning &&
               corpStrategyExperiment.scope !== "portfolio") ||
             typeof corpStrategyExperiment.evaluate !== "function" ||
@@ -589,6 +595,12 @@ export function createAiGameSimulator(
                             ...strategyRequest,
                             forecast: createCorpTurnForecast(state),
                             ...(positionPlan ? { plan: positionPlan } : {}),
+                            ...(corpStrategyExperiment.followUpOffers
+                              ? { followUpOffers: true as const }
+                              : {}),
+                            ...(corpStrategyExperiment.resolveTies
+                              ? { resolveTies: true as const }
+                              : {}),
                             ...(corpStrategyExperiment.purposeCredits
                               ? { purposeCredits: true as const }
                               : {}),

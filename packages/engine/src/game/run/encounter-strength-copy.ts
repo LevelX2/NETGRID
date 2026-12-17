@@ -1,3 +1,6 @@
+import { printedIceRezCost } from "../payment/corp-rez-cost";
+import { effectiveIceRunSubroutines } from "./effective-ice-run-subroutines";
+import { effectiveSubtypesForCard } from "../../ability-engine/card-implementation-modifiers";
 import type {
   CardInstanceId,
   GameState,
@@ -20,10 +23,12 @@ export const ENCOUNTER_STRENGTH_COPY_SOURCE =
 function profileFor(state: GameState, id: CardInstanceId) {
   const card = state.cardInstances[id];
   if (!card) return undefined;
-  const profile = cardImplementationForDefinitionId(
-    card.definitionId,
-  )?.iceEncounter;
-  if (profile?.kind !== "copy_current_rezzed_ice_strength") return undefined;
+  const implementation = cardImplementationForDefinitionId(card.definitionId);
+  const profile = implementation?.iceEncounter;
+  const copyProfile = implementation?.corpEncounterProfileCopy?.kind ===
+    "copy_current_rezzed_ice_profile_for_half_rez";
+  if (!copyProfile && profile?.kind !== "copy_current_rezzed_ice_strength") return undefined;
+  const fixedCost = profile?.kind === "copy_current_rezzed_ice_strength" ? profile.credits : 0;
   const run = state.run;
   if (
     !card ||
@@ -39,11 +44,11 @@ function profileFor(state: GameState, id: CardInstanceId) {
       card.zone.zone === "serverIce"
     ) &&
       !isCurrentTemporaryIceEncounter(state, id)) ||
-    !Number.isSafeInteger(profile.credits) ||
-    profile.credits < 0
+    !Number.isSafeInteger(fixedCost) ||
+    fixedCost < 0
   )
     throw Error("encounter_strength_copy_binding_invalid");
-  return { card, run, profile };
+  return { card, run, copyProfile, fixedCost };
 }
 
 function targets(state: GameState) {
@@ -56,6 +61,16 @@ function targets(state: GameState) {
     )
     .sort((a, b) => a.localeCompare(b));
 }
+function copyCost(state: GameState, target: CardInstanceId, copyProfile: boolean, fixedCost: number) {
+  return copyProfile ? Math.floor(printedIceRezCost(state, target) / 2) : fixedCost;
+}
+function publicPositionLabel(state: GameState, id: CardInstanceId) {
+  for (const server of state.corp.servers) {
+    const index = server.ice.indexOf(id);
+    if (index >= 0) return `${server.label} · ICE ${index + 1}`;
+  }
+  throw Error("encounter_strength_copy_position_missing");
+}
 function optionId(id: CardInstanceId) {
   return `copy_ice_${id}`;
 }
@@ -66,8 +81,8 @@ export function openEncounterStrengthCopy(
   action?: LegalAction,
 ): boolean {
   const f = profileFor(state, id);
-  if (!f || f.profile.credits > state.corp.credits) return false;
-  const possible = targets(state);
+  if (!f) return false;
+  const possible = targets(state).filter((target) => copyCost(state, target, f.copyProfile, f.fixedCost) <= state.corp.credits);
   if (!possible.length) return false;
   if (state.pendingChoice || state.trace)
     throw Error("encounter_strength_copy_window_occupied");
@@ -78,10 +93,11 @@ export function openEncounterStrengthCopy(
     sourceCardInstanceId: id,
     sourceCardDefinitionId: f.card.definitionId,
     side: "corp",
-    presentationKey: "encounter_strength_copy",
+    presentationKey: f.copyProfile ? "encounter_profile_copy" : "encounter_strength_copy",
     kind: "select_option",
-    prompt:
-      "Gerezztes ICE wählen, dessen Stärke für diese Begegnung übernommen wird",
+    prompt: f.copyProfile
+      ? "Gerezztes ICE wählen: Stärke, Schlüsselwörter und Subroutinen kopieren"
+      : "Gerezztes ICE wählen, dessen Stärke für diese Begegnung übernommen wird",
     minSelections: 1,
     maxSelections: 1,
     stateVersion: version,
@@ -93,16 +109,16 @@ export function openEncounterStrengthCopy(
         return {
           id: optionId(target),
           value: target,
-          label: definition.title,
+          label: f.copyProfile ? `${definition.title} · ${publicPositionLabel(state, target)}` : definition.title,
           metadata: {
             targetCardInstanceId: target,
             targetDefinitionId: definition.id,
-            creditCost: f.profile.credits,
+            creditCost: copyCost(state, target, f.copyProfile, f.fixedCost),
             strength,
           },
         };
       }),
-      { id: "decline", value: "decline", label: "Stärke nicht übernehmen" },
+      { id: "decline", value: "decline", label: f.copyProfile ? "Profil nicht übernehmen" : "Stärke nicht übernehmen" },
     ],
   };
   state.activeSide = "corp";
@@ -119,9 +135,9 @@ export function openEncounterStrengthCopy(
         kind: "ice_strength_copy",
         visibility: "public",
         side: "corp",
-        amount: f.profile.credits,
+        ...(f.copyProfile ? {} : { amount: f.fixedCost }),
         sourceDefinitionId: f.card.definitionId,
-        reason: "copy_offered",
+        reason: f.copyProfile ? "profile_copy_offered" : "copy_offered",
       },
     ];
   }
@@ -169,7 +185,7 @@ export function resolveEncounterStrengthCopy(
         side: "corp",
         amount: currentEffectiveIceStrength(state, source),
         sourceDefinitionId: f.card.definitionId,
-        reason: "copy_declined",
+        reason: f.copyProfile ? "profile_copy_declined" : "copy_declined",
       },
     ];
   } else {
@@ -177,22 +193,31 @@ export function resolveEncounterStrengthCopy(
     if (
       typeof target !== "string" ||
       optionId(target) !== selection.id ||
-      !targets(state).includes(target) ||
-      f.profile.credits > state.corp.credits
+      !targets(state).includes(target)
     )
       throw Error("encounter_strength_copy_target_or_funds_changed");
     const targetDefinition = definitionFor(state, target);
     const strength = currentEffectiveIceStrength(state, target);
+    const cost = copyCost(state, target, f.copyProfile, f.fixedCost);
+    if (cost > state.corp.credits) throw Error("encounter_strength_copy_target_or_funds_changed");
     if (
       selection.metadata?.strength !== strength ||
-      selection.metadata.creditCost !== f.profile.credits ||
+      selection.metadata.creditCost !== cost ||
       selection.metadata.targetCardInstanceId !== target ||
       selection.metadata.targetDefinitionId !== targetDefinition.id
     )
       throw Error("encounter_strength_copy_quote_changed");
+    if (f.copyProfile) {
+      f.run.encounterIceProfileCopy = {
+        sourceIceId: source,
+        targetDefinitionId: targetDefinition.id,
+        subtypes: effectiveSubtypesForCard(state, target, targetDefinition),
+        subroutines: structuredClone(effectiveIceRunSubroutines(state, target, targetDefinition)),
+      };
+    }
     const before = currentEffectiveIceStrength(state, source);
     const delta = strength - before;
-    state.corp.credits -= f.profile.credits;
+    state.corp.credits -= cost;
     if (delta !== 0)
       addEncounterIceStrengthBonus(
         state,
@@ -204,7 +229,7 @@ export function resolveEncounterStrengthCopy(
     action.payload = {
       ...action.payload,
       sourceDefinitionId: f.card.definitionId,
-      encounterStrengthCopyPaid: f.profile.credits,
+      encounterStrengthCopyPaid: cost,
       encounterStrengthCopyTargetDefinitionId: targetDefinition.id,
       encounterStrengthCopiedValue: strength,
     };
@@ -216,10 +241,10 @@ export function resolveEncounterStrengthCopy(
         visibility: "public",
         side: "corp",
         amount: strength,
-        paidCredits: f.profile.credits,
+        paidCredits: cost,
         sourceDefinitionId: f.card.definitionId,
         cardDefinitionId: targetDefinition.id,
-        reason: "encounter_end",
+        reason: f.copyProfile ? "profile_copy_resolved" : "encounter_end",
       },
     ];
   }

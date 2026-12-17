@@ -2,6 +2,7 @@ import { addRunnerCausedBadPublicity } from "../../mechanics/runner-bad-publicit
 import { settleRunnerRunCreditRepayments } from "./run-end-credit-repayment";
 import { queueHackCounterDecayForRunEnd } from "./hack-counter-run-end";
 import { markUsedIcebreakersAfterEncounter } from "../../mechanics/encounter-icebreaker-counter";
+import { ripCounterSinkRunEndThreshold } from "../../mechanics/runner-program-rip-counter-sink";
 import { expireNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { expirePreparedIceEncounters } from "../../ability-engine/prepared-ice-encounters";
 import type {
@@ -290,7 +291,13 @@ export function applyRunEndTrashUsedBreakers(
   deferActionDebtConsumption = false,
 ): RunDurationCleanupResult {
   const usedBreakerIds = run.runEndTrashUsedBreakerIdsThisRun ?? [];
-  if (usedBreakerIds.length === 0) return { handled: false };
+  const ripThresholdIds = host.state.runner.rig.programs.filter(
+    (source) =>
+      !usedBreakerIds.includes(source) &&
+      ripCounterSinkRunEndThreshold(host.state, source) !== undefined,
+  );
+  if (usedBreakerIds.length + ripThresholdIds.length === 0)
+    return { handled: false };
   if (!legalAction)
     throw new Error(
       "Run-End-Programmtrash benötigt eine LegalAction für Prevention und Replay.",
@@ -298,7 +305,7 @@ export function applyRunEndTrashUsedBreakers(
   host.state.pendingRunEndTrashContinuation ??= {
     runId: run.runId,
     deferActionDebtConsumption,
-    remainingSourceCardIds: [...usedBreakerIds],
+    remainingSourceCardIds: [...usedBreakerIds, ...ripThresholdIds],
     effectCount: usedBreakerIds.length,
     preventedOrReplacedCount: 0,
     trashedDefinitionIds: [],
@@ -330,46 +337,60 @@ function continueRunEndTrashUsedBreakers(
   if (!continuation || !run || continuation.runId !== run.runId)
     throw new Error("Run-End-Programmtrash-Fortsetzung passt nicht zum Run.");
 
-  recordCompletedRunEndTrashEffect(host, continuation);
+  recordCompletedRunEndTrashEffect(host, continuation, legalAction);
   while (continuation.remainingSourceCardIds.length > 0) {
     const breakerId = continuation.remainingSourceCardIds.shift();
     if (!breakerId) break;
     if (!host.state.runner.rig.programs.includes(breakerId)) continue;
+    const ripThresholdCount = ripCounterSinkRunEndThreshold(
+      host.state,
+      breakerId,
+    );
     if (
+      ripThresholdCount === undefined &&
       !host.ice.icebreakerHasSpecial(breakerId, "run_end_trash_source_if_used")
     )
       continue;
     const definitionId = host.cards.definitionFor(breakerId).id;
     continuation.activeSourceCardId = breakerId;
     continuation.activeSourceDefinitionId = definitionId;
+    if (ripThresholdCount !== undefined)
+      continuation.activeRipThresholdCount = ripThresholdCount;
     const resolution = host.cleanup.resolveRunnerInstalledProgramTrash(
       breakerId,
-      `run_end_trash_source_if_used:${breakerId}`,
+      ripThresholdCount === undefined
+        ? `run_end_trash_source_if_used:${breakerId}`
+        : `run_end_rip_counter_threshold:${breakerId}`,
       legalAction,
     );
     if (resolution.suspended) {
-      legalAction.payload = {
-        ...(legalAction.payload ?? {}),
-        v1922RunnerProgramAbility: "run_end_trash_used_breaker",
-        runEndTrashEffectCount: continuation.effectCount,
-        runEndTrashEffectsRemaining:
-          continuation.remainingSourceCardIds.length + 1,
-      };
+      if (ripThresholdCount === undefined)
+        legalAction.payload = {
+          ...(legalAction.payload ?? {}),
+          v1922RunnerProgramAbility: "run_end_trash_used_breaker",
+          runEndTrashEffectCount: continuation.effectCount,
+          runEndTrashEffectsRemaining:
+            continuation.remainingSourceCardIds.filter((id) =>
+              (run.runEndTrashUsedBreakerIdsThisRun ?? []).includes(id),
+            ).length + 1,
+        };
       return { handled: true, suspended: true };
     }
-    recordCompletedRunEndTrashEffect(host, continuation);
+    recordCompletedRunEndTrashEffect(host, continuation, legalAction);
   }
 
   const trashedDefinitionIds = continuation.trashedDefinitionIds;
-  legalAction.payload = {
-    ...(legalAction.payload ?? {}),
-    v1922RunnerProgramAbility: "run_end_trash_used_breaker",
-    runEndTrashEffectCount: continuation.effectCount,
-    runEndTrashPreventedOrReplacedCount: continuation.preventedOrReplacedCount,
-    trashedCount: trashedDefinitionIds.length,
-    trashedCardDefinitionId: trashedDefinitionIds[0] ?? "",
-    publicRevealDefinitionIds: trashedDefinitionIds.join(","),
-  };
+  if (continuation.effectCount > 0)
+    legalAction.payload = {
+      ...(legalAction.payload ?? {}),
+      v1922RunnerProgramAbility: "run_end_trash_used_breaker",
+      runEndTrashEffectCount: continuation.effectCount,
+      runEndTrashPreventedOrReplacedCount:
+        continuation.preventedOrReplacedCount,
+      trashedCount: trashedDefinitionIds.length,
+      trashedCardDefinitionId: trashedDefinitionIds[0] ?? "",
+      publicRevealDefinitionIds: trashedDefinitionIds.join(","),
+    };
   const deferred = continuation.deferActionDebtConsumption;
   delete host.state.pendingRunEndTrashContinuation;
   finalizeRunEndCleanup(host, deferred, legalAction);
@@ -379,13 +400,38 @@ function continueRunEndTrashUsedBreakers(
 function recordCompletedRunEndTrashEffect(
   host: RunEndCleanupHost,
   continuation: NonNullable<GameState["pendingRunEndTrashContinuation"]>,
+  legalAction: LegalAction,
 ): void {
   const sourceCardId = continuation.activeSourceCardId;
   const sourceDefinitionId = continuation.activeSourceDefinitionId;
   if (!sourceCardId || !sourceDefinitionId) return;
-  if ((host.state.runner.heap ?? []).includes(sourceCardId))
+  const trashed = (host.state.runner.heap ?? []).includes(sourceCardId);
+  const ripThresholdCount = continuation.activeRipThresholdCount;
+  if (ripThresholdCount !== undefined) {
+    const sourceTitle = host.cards.definitionFor(sourceCardId).title;
+    legalAction.resolvedEffects = [
+      ...(legalAction.resolvedEffects ?? []),
+      {
+        effectId: `run_end_rip_counter_threshold:${sourceCardId}`,
+        kind: "trash_card",
+        visibility: "public",
+        side: "runner",
+        reason: "run_end_rip_counter_threshold",
+        sourceDefinitionId,
+        sourceTitle,
+        cardDefinitionId: sourceDefinitionId,
+        cardTitle: sourceTitle,
+        sourceTrashed: trashed,
+        cardsTrashed: trashed ? 1 : 0,
+        amount: ripThresholdCount,
+      },
+    ];
+    delete continuation.activeRipThresholdCount;
+  } else if (trashed) {
     continuation.trashedDefinitionIds.push(sourceDefinitionId);
-  else continuation.preventedOrReplacedCount += 1;
+  } else {
+    continuation.preventedOrReplacedCount += 1;
+  }
   delete continuation.activeSourceCardId;
   delete continuation.activeSourceDefinitionId;
 }

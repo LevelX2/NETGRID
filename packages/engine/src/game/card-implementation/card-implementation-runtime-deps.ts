@@ -1,3 +1,5 @@
+import { startNegotiatedExchange } from "../choices/negotiated-exchange";
+import { startDamageControlVirusChoice } from "../corp/damage-control-virus-choice";
 import { startRunnerTemporaryConnectionChoice } from "../choices/runner-stack-connection-choice";
 import { startRunnerUninstallForStackInstall } from "../choices/runner-uninstall-for-stack-install";
 import { startBadPublicityTrade } from "../choices/bad-publicity-trade";
@@ -71,6 +73,8 @@ export function createGameCardImplementationRuntimeDeps(
 
   const result: CardImplementationRuntimeDependencies = {
     cloneStateForQuote: cloneGameStateForAction,
+    startNegotiatedExchange,
+    startDamageControlVirusChoice,
     bindCorpDrawZoneQuote: (state, paid, action, amount) => {
       const source = state.cardInstances[action.source];
       if (!source) throw Error("corp_activated_draw_source_missing");

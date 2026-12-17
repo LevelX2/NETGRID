@@ -1,3 +1,4 @@
+import { RunnerCyberPsychosisBadge } from "./RunnerCyberPsychosisBadge";
 import { Brain, Building2, Fingerprint, Goal } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Side, VisibleCard } from "@netgrid/shared";
@@ -55,6 +56,9 @@ export function OpponentPanel({
           ) : null}
           <ScoreAreaStat
             points={showResourceStats ? view.opponent.agendaPoints : undefined}
+            winBlocked={
+              side === "runner" && view.runnerAgendaWinBlocked === true
+            }
             target={agendaPointsToWin}
             open={scoreAreaOpen}
             highlighted={scoreAreaHighlighted}
@@ -71,6 +75,9 @@ export function OpponentPanel({
           ) : null}
           {showResourceStats && side === "runner" ? (
             <RunnerRunQuotaBadge status={view.opponent.runnerRunQuota} />
+          ) : null}
+          {showResourceStats && side === "runner" ? (
+            <RunnerCyberPsychosisBadge markers={view.opponent.runnerCyberPsychosis?.markers} />
           ) : null}
           {showResourceStats && side === "runner" ? (
             <Stat
@@ -133,6 +140,9 @@ export function PlayerPanel({
           ) : null}
           <ScoreAreaStat
             points={showResourceStats ? view.own.agendaPoints : undefined}
+            winBlocked={
+              view.side === "runner" && view.runnerAgendaWinBlocked === true
+            }
             target={agendaPointsToWin}
             open={scoreAreaOpen}
             highlighted={scoreAreaHighlighted}
@@ -149,6 +159,9 @@ export function PlayerPanel({
           ) : null}
           {showResourceStats && view.side === "runner" ? (
             <RunnerRunQuotaBadge status={view.own.runnerRunQuota} />
+          ) : null}
+          {showResourceStats && view.side === "runner" ? (
+            <RunnerCyberPsychosisBadge markers={view.own.runnerCyberPsychosis?.markers} />
           ) : null}
           {showResourceStats && view.side === "runner" ? (
             <Stat

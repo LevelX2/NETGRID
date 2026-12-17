@@ -2,6 +2,7 @@ import {
   assertRunnerMayTrashCorpCards,
   runnerMayTrashCorpCards,
 } from "../../ability-engine/runner-corp-trash-prohibition";
+import { orderFortTrashProtectionSourceLast, runnerTrashBlockedInFort } from "./fort-trash-protection";
 import { spendCorpInstallRezCredits } from "../payment/corp-install-rez-payment";
 import {
   activeCorpIceReserve,
@@ -600,11 +601,13 @@ export function resolveHiddenSuccessfulRunTrashRemoteFortEffect(
 ): SuccessfulRunFollowupExecutionResult {
   const run = mustRun(host);
   const server = host.servers.mustServer(serverId);
-  const targets = server.root.slice().sort();
+  const targets = orderFortTrashProtectionSourceLast(host.state, server.root
+    .filter((id) => !runnerTrashBlockedInFort(host.state, id)).sort());
   if (targets.length === 0)
     throw new Error("Death from Above braucht ein nicht-leeres Remote-Fort.");
   const trashedDefinitionIds: CardDefinitionId[] = [];
   for (const targetId of targets) {
+    if (!server.root.includes(targetId)) continue;
     trashedDefinitionIds.push(host.cards.definitionFor(targetId).id);
     host.zones.trashCorpInstalledCardToArchives(targetId, legalAction);
   }

@@ -33,7 +33,39 @@ export type InstallHqUpgradesThenDrawEffectImplementation = {
   visibility: "hidden_info_barrier";
 };
 
+/** An offer binds its exact consideration before the other side responds. */
+export type NegotiatedExchangeEffectImplementation = {
+  kind: "negotiated_exchange";
+  minimumTargets: number;
+  maximumTargets: number;
+  visibility: "hidden_info_barrier";
+} & (
+  | {
+      transfer:
+        | "initiator_credits_to_responder"
+        | "initiator_agenda_point_to_responder";
+      consideration: "remove_installed_non_agenda";
+    }
+  | {
+      transfer: "bank_credits_per_exposure_to_initiator";
+      consideration: "expose_installed_corp_cards";
+      creditsPerExposure: number;
+    }
+  | {
+      transfer: "counterparty_credits_to_initiator";
+      consideration:
+        | "remove_bound_corp_virus_counters"
+        | "remove_one_corp_bad_publicity";
+    }
+  | {
+      transfer: "initiator_scored_points_to_responder";
+      consideration: "trash_top_corp_rd_facedown";
+      maximumTrash: number;
+    }
+);
+
 export type CardEffectImplementation =
+  | NegotiatedExchangeEffectImplementation
   | InstallHqUpgradesThenDrawEffectImplementation
   | CorpHandArchiveEffectImplementation
   | RepairMaintainedCardsEffectImplementation
@@ -92,6 +124,19 @@ export type CardEffectImplementation =
     }
   | AddCorpPurgeableRunnerVirusCounterEffectImplementation
   | { kind: "remove_one_public_virus_counter"; visibility: "public" }
+  | { kind: "runner_choose_public_virus_counter"; visibility: "public" }
+  | {
+      kind: "corp_install_hq_in_sequence";
+      count: 3;
+      sameFortThenRoll?: never;
+      visibility: "hidden_info_barrier";
+    }
+  | {
+      kind: "corp_install_hq_in_sequence";
+      count: 1;
+      sameFortThenRoll: true;
+      visibility: "hidden_info_barrier";
+    }
   | DamageEffectImplementation
   | TraceEffectImplementation
   | MakeRunEffectImplementation

@@ -120,6 +120,11 @@ export type CardCorpUtilityImplementation = (
       visibility: "public";
     }
   | {
+      kind: "recall_runner_stack_definition";
+      badPublicity: 3;
+      visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
+    }
+  | {
       kind: "trash_up_to_from_rd_gain_credits";
       maximum: number;
       creditsPerCard: number;
@@ -201,6 +206,12 @@ export type CardCorpUtilityImplementation = (
       minimumRunnerTags: 1;
       minimumRunsLastTurn: 2;
       damageAmount: 1;
+      removalClickCost: 1;
+      visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
+      kind: "grant_runner_cyber_psychosis";
+      minimumRunnerTags: 1;
       removalClickCost: 1;
       visibility: Extract<EventVisibilityClass, "public">;
     }
@@ -426,6 +437,15 @@ export type CardRunnerUtilityLongtailImplementation =
       strengthGain: number;
       visibility: "public";
     })
+  | (AddressableCapabilityContract & {
+      kind: "strength_bound_die_bypass";
+      passCost: 2;
+      strengthCost: 3;
+      strengthGain: 1;
+      passOnOrBelow: 4;
+      failureCoreDamage: 1;
+      visibility: "public";
+    })
   | {
       kind: "replace_installed_program_trash_with_host_on_source";
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
@@ -583,6 +603,16 @@ export type CardRunnerUtilityLongtailImplementation =
       kind: "access_point_subroutine_modifier";
       visibility: Extract<EventVisibilityClass, "public">;
     }
+  | (AddressableCapabilityContract & {
+      kind: "reduce_runner_base_link_and_prohibit_trace_break";
+      baseLinkReduction: 2;
+      visibility: "public";
+    })
+  | (AddressableCapabilityContract & {
+      kind: "hidden_resource_prevent_encountered_subroutine";
+      creditCost: 2;
+      visibility: "public";
+    })
   | {
       kind: "hidden_resource_current_access_free_trash";
       cost: { kind: "credit_and_trash_source"; amount: number };
@@ -669,6 +699,7 @@ export type CardAccessEffectStepImplementation =
       amount: number;
       visibility: "public";
     }
+  | { kind: "choose_installed_runner_program_murphy_counter"; amount: 1; visibility: "public" }
   | {
       kind: "choose_installed_icebreaker_counter";
       chooser: "corp";

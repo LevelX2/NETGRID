@@ -1,3 +1,9 @@
+import {
+  inspectInstallation,
+  type InstallationReview,
+} from "./corp-installation-review";
+import type { PlanSchedulerContext } from "./plan-scheduler";
+import { compareTurnEnds, preferEqualTurn } from "./corp-position-tie";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import {
   positionContinuation,
@@ -24,6 +30,7 @@ type Intent = {
 type ReviewReason =
   | "continued"
   | "better_line"
+  | "safer_tie"
   | "protected"
   | "not_offered"
   | "not_legal"
@@ -56,12 +63,14 @@ export type CorpPlanReview = {
   reason: ReviewReason;
   matched: boolean;
   reopened: boolean;
+  installation?: InstallationReview;
 };
 
 type Candidate = {
   action: LegalAction;
   role: string;
   outlook: CorpPositionOutlook;
+  cover?: ReturnType<typeof import("./corp-position-tie").centralCover>;
 };
 type Verdict = {
   offered: number | null;
@@ -207,6 +216,17 @@ export class CorpPositionPlan {
   readonly reviews: CorpPlanReview[] = [];
   constructor(private readonly bind: boolean) {}
   private reopened = false;
+  installation?: InstallationReview;
+  inspect(context: PlanSchedulerContext) {
+    const { input } = context;
+    const id = this.requested(input);
+    if (!id) return;
+    const action = input.legalActions.find((a) => a.actionId === id)!;
+    if (action.type !== "install_card") return;
+    const provider = this.pending!.path[0]!.provider;
+    if (!provider) throw Error("corp_position:unknown_installation_provider");
+    this.installation = inspectInstallation(context, action, provider);
+  }
   markReopened() {
     this.reopened = true;
   }
@@ -231,6 +251,7 @@ export class CorpPositionPlan {
     candidates: Candidate[],
     values: number[],
     fresh: number,
+    resolveTies = false,
   ) {
     if (this.staged) throw Error("corp_position:duplicate_choice");
     const complete = candidates.every(
@@ -238,6 +259,7 @@ export class CorpPositionPlan {
         o.stop === "game_over" ||
         (o.stop === "turn_complete" && o.after.attack),
     );
+    if (resolveTies) fresh = preferEqualTurn(candidates, values, fresh);
     const verdict = this.pending
       ? compareContinuation(
           this.pending,
@@ -249,6 +271,16 @@ export class CorpPositionPlan {
           complete,
         )
       : undefined;
+    if (
+      resolveTies &&
+      verdict?.reason === "continued" &&
+      verdict.advantage === 0 &&
+      verdict.selected !== fresh &&
+      compareTurnEnds(candidates[fresh]!, candidates[verdict.selected]!) > 0
+    ) {
+      verdict.selected = fresh;
+      verdict.reason = "safer_tie";
+    }
     const selected = verdict?.selected ?? fresh,
       c = candidates[selected]!;
     const v = input.playerView;
@@ -274,6 +306,8 @@ export class CorpPositionPlan {
   ) {
     const stage = this.staged,
       p = this.pending;
+    const installation = this.installation;
+    delete this.installation;
     const reopened = this.reopened;
     this.reopened = false;
     if (reopened && (!p || !stage?.verdict))
@@ -317,6 +351,7 @@ export class CorpPositionPlan {
       if (v?.reason === "continued" && !exact)
         throw Error("corp_position:wrong_continuation");
       this.reviews.push({
+        ...(installation ? { installation } : {}),
         reopened,
         origin: p.origin,
         offset: p.offset,

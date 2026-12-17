@@ -159,11 +159,10 @@ werden nicht als eigene Illustrationen übernommen.
 
 ## Chrysalid Matrix
 
-Alle 15 übernommenen Karten verwenden eigene Illustrationen
+Alle 45 übernommenen Karten verwenden eigene Illustrationen
 für die NETGRID-Fassung. Das [Illustrationsmanifest](../../data/card-assets/chrysalid-matrix/art/manifest.json)
 enthält den genauen Erzeugungsprompt, die Bildprüfsumme und die Printing-ID.
-Zehn Illustrationen tragen ihre Studio-Fassungsbindung. Die fünf nachträglich
-illustrierten Originalimporte sind direkt an ihre registrierte Printing-ID
+Zehn Illustrationen tragen ihre Studio-Fassungsbindung. Die 35 weiteren Originalimporte sind direkt an ihre registrierte Printing-ID
 und aktuelle CardSpec gebunden.
 
 `corepack pnpm assets:render chrysalid-matrix` erzeugt die deutsche und
@@ -172,11 +171,17 @@ Der gemeinsame Studio-Renderer liest Titel, Werte und Regeln aus den
 registrierten CardSpecs. Karten mit laufender Umsetzung erhalten ihre
 Studioansichten aus der freigegebenen Fassung. Der Spielekatalog übernimmt
 Vollkarten erst mit vorhandener CardSpec und bestätigter Quellenbindung.
-Alle 15 haben deutsche und englische NETGRID-Vollbilder in 756 × 1056
+Alle 45 haben deutsche und englische NETGRID-Vollbilder in 756 × 1056
 Pixeln. Übersetzbare deutsche Titel werden in der CardSpec gepflegt, etwa
 „Chinesische Fingerfalle“, „Säurewand“ und „Geduld“. Juniper Samurai und
 TENEBRUM™ Runabout führen ihre Eigennamen; Snowball trägt den Zusatz „(Beta)“.
-Die englischen Originale sind lokal über die
+Der Vollkartensatz prüft vor der Messung und am sichtbaren SVG-Titel die
+tatsächlich verwendeten Impact-Glyphen. Bei fünf Sprachfassungen von
+CM-R023, CM-R026, CM-R035 und CM-R036 steht der vollständige Name auf
+zwei Zeilen im Standardfeld. Hekates Rahmen folgt dem Grundtyp Code Gate
+aus der CardSpec. Der gedruckte Typ bleibt X / Zufall.
+
+Die englischen Originale der bisherigen 15 Karten sind lokal über die
 [persönliche Bildsammlung](card-images/personal-card-image-import.md#bevorzugte-bildquelle)
 verfügbar.
 
@@ -202,7 +207,7 @@ bereits auf die aktuellen Dateinamen.
 
 ## Repeat Intrusion Patterns
 
-Die 124 spielbaren Karten des Zusatzsets verwenden eigene Illustrationen
+Die 154 spielbaren Karten des Zusatzsets verwenden eigene Illustrationen
 mit grellen Farbakzenten, starken Silhouetten und reduzierter Umgebung. Die
 Bildrichtung greift Eigenschaften der illustrierten Limited- und Proteus-Drucke
 von 1996 auf. Motiv, Farbauftrag und Komposition sind für jede RIP-Karte
@@ -211,7 +216,7 @@ Bildplatzhalter; die [Erweiterungsquellenbibliothek](../runbooks/netrunner-expan
 führt die Originale.
 
 Der [Illustrationsbestand](../../data/card-assets/repeat-intrusion-patterns/art/manifest.json)
-bindet die 124 PNG-Quellen mit ihrer tatsächlichen Erzeugungsbeschreibung und
+bindet die 154 PNG-Quellen mit ihrer tatsächlichen Erzeugungsbeschreibung und
 Inhaltshash. Die breiten Motive bleiben beim seitlichen Zuschnitt im
 Typfenster lesbar, Padlock verwendet das schmale Code-Gate-Fenster. Die
 Hauptmotive liegen unter Titel- und Kostenfeldern. Beide Sprachfassungen
@@ -221,8 +226,37 @@ CardSpec-Regeln. Preps verwenden den Prep-Rahmen, Derek den Ressourcenrahmen
 mit seinen Untertypen Cyberpunk und Solo.
 
 `corepack pnpm assets:render repeat-intrusion-patterns` erzeugt und prüft
-alle 248 verlustfreien WebP-Vollkarten und aktiviert ihr
+alle 308 verlustfreien WebP-Vollkarten und aktiviert ihr
 [Manifest](../../data/card-assets/repeat-intrusion-patterns/cards.images.json).
+
+Der RIP-Titelsatz verlangt lokal installiertes, lizenziertes **Impact**. Der
+Renderer prüft in Chromium die tatsächlich verwendete Plattformschrift aller
+zu produzierenden Titel vor der Textmessung, einschließlich Umlauten, ß und ™.
+Der sichtbare SVG-Titel nennt nur Impact; seine benutzten Glyphen werden
+vor der WebP-Ausgabe noch einmal geprüft. `RIP_IMPACT_REQUIRED` meldet
+bei fehlender Schrift oder einzelnen Ersatzglyphen deren tatsächliche
+Plattformschrift. Keine Schriftdatei einchecken und keine Ersatzschrift als
+Impact ausgeben. Regeltext, Kostenfelder und andere Bildfamilien behalten
+ihren jeweiligen Satz. Für eine Änderung aller RIP-Titel ist ein
+Vollrender erforderlich. `--only-new` bindet vorhandene Vollkarten nur
+unverändert, wenn der Satz, die Druckspezifikation und der Originalhash samt Zuschnitt jeder
+übernommenen Illustration nachweislich unverändert sind. Bei fehlender alter
+Illustrationsbindung ist einmal ein Vollrender nötig. Mit
+`node scripts/lib/rip-existing-faces.mjs` können vorhandene Bildbytes ohne
+Schriftinstallation geprüft werden; der Modus bestätigt keine aktuelle
+Quellenbindung. Der strengere Renderer-Modus `--check` prüft zusätzlich
+Satzquellen, Druckspezifikationen und die aktuellen Illustrationsbindungen.
+Die Vollkarten und die Aktivierung erst als abgeschlossen melden, wenn
+eine Agenda, ein Sentry, ein Code-Gate sowie eine Runner-Karte als Probe
+und anschließend beide Sprachfassungen jedes Titels sichtbar geprüft wurden.
+
+Für die [Nacharbeit am 124er-Bestand](../set-design/repeat-intrusion-patterns-124-nacharbeit/README.md)
+wurden alle 248 Vollkarten aus den Quellen mit Impact neu erzeugt und
+nach Sichtprüfung über `corepack pnpm assets:activate` eingebunden. Die
+früheren Teilrender und ihre Adapter sind damit im aktuellen RIP-Manifest
+abgelöst.
+
+### Frühere Teilrender
 
 Die sechs DE/EN-Fassungen von Remote Research Center, Long Island City Grid
 und Teamwork wurden mit den gemeinsamen Layout-/SVG-Rahmen in Headless

@@ -30,6 +30,19 @@ export type CardSpecCardImplementation = {
   | "runnerHardwareCollateralOnTrash"
   | "runnerLicenseCorpTrash"
   | "runnerAgendaSubtypeLicense"
+  | "runnerAgendaScoreLicense"
+  | "runnerScoreBonusInterrupt"
+  | "runnerInstalledCorpTrashProhibition"
+  | "runnerHardwareTrashReplacement"
+  | "runnerProgramRipCounterSink"
+  | "runnerPlayTopOfHeap"
+  | "corpFortLastIceLoop"
+  | "corpEncounterRdExchange"
+  | "corpEncounterProfileCopy"
+  | "corpFortTrashProtection"
+  | "runnerCentralPileShunt"
+  | "corpRunnerDrawDie"
+  | "corpDamageControl"
   | "runnerRdTopTrashAfterSuccess"
   | "runnerLicenseEncounterBreak"
   | "runnerRunCreditAdvance"
@@ -40,6 +53,7 @@ export type CardSpecCardImplementation = {
   | "runnerCoreDamageRepair"
   | "runnerDiscardPriceInspection"
   | "runnerCorpOperationSurcharge"
+  | "corpProgramInstallMarker"
   | "corpTrashInstalledRunnerSource"
   | "corpBadPublicityDefense"
   | "corpUtility"
@@ -232,6 +246,19 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "runnerHardwareCollateralOnTrash",
   "runnerLicenseCorpTrash",
   "runnerAgendaSubtypeLicense",
+  "runnerAgendaScoreLicense",
+  "runnerScoreBonusInterrupt",
+  "runnerInstalledCorpTrashProhibition",
+  "runnerHardwareTrashReplacement",
+  "runnerProgramRipCounterSink",
+  "runnerPlayTopOfHeap",
+  "corpFortLastIceLoop",
+  "corpEncounterRdExchange",
+  "corpEncounterProfileCopy",
+  "corpFortTrashProtection",
+  "runnerCentralPileShunt",
+  "corpRunnerDrawDie",
+  "corpDamageControl",
   "runnerRdTopTrashAfterSuccess",
   "runnerLicenseEncounterBreak",
   "runnerRunCreditAdvance",
@@ -242,6 +269,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "runnerCoreDamageRepair",
   "runnerDiscardPriceInspection",
   "runnerCorpOperationSurcharge",
+  "corpProgramInstallMarker",
   "corpTrashInstalledRunnerSource",
   "corpBadPublicityDefense",
   "corpUtility",

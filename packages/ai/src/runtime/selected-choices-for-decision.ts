@@ -20,6 +20,11 @@ import {
 } from "../corp/defense/installed-ice-trash-protection";
 import { boundCorpPaidBreakCountertraceOption } from "../corp/defense/paid-break-countertrace";
 import { selectedTemporaryNamedIceRez } from "../corp/defense/temporary-named-ice-rez";
+import { selectLocalDieAdvance } from "../corp/punish/local-install-die";
+import { isResourceControlDiscardChoice } from "./discard-choice-selection";
+import { selectMurphyMarkerTarget, selectProgramInstallMarkerChoice } from "../corp/punish/marked-program";
+import { selectDamageControlChoice } from "../corp/punish/damage-control-center";
+import { selectedRunnerRecallProtection } from "../runner/defense-recovery/stack-recall-protection";
 import { selectEndProgramReturn } from "./runner-program-install-sequence";
 import { traceBaseLinkDieSelection } from "./trace-base-link-die-choice";
 import { planningCardByDefinitionId as territoryPlanningCard } from "@netgrid/cards/planning";
@@ -71,6 +76,17 @@ import { selectedOptionalGripInstall } from "../runner/hand-development/optional
 import { selectedCorpLiquidGainOption } from "../corp/economy/liquid-gain-continuation";
 import { selectedReserveWithdrawal } from "../corp/hosted-credit-withdrawal-choice";
 import { selectedOptionalTrace } from "../corp/punish/optional-trace";
+import { selectedCorpNegotiatedChoice } from "../corp/punish/negotiated-exchange";
+import {
+  selectedRunnerScoreBonusResponse,
+  scoreBonusResponseSource,
+} from "../runner/defense-recovery/score-bonus-response";
+import { selectedRunnerNegotiatedResponse } from "../runner/defense-recovery/negotiated-response";
+import {
+  runnerStackRecallChoice,
+  selectedRunnerStackRecallChoice,
+} from "../corp/punish/runner-stack-recall";
+import { isNegotiatedExchangeChoice } from "../actions/negotiated-choice-facts";
 import { selectedCorpStartTagRoll } from "../corp/punish/start-tag-roll";
 import { selectedNormalAdvanceChoice } from "../corp/normal-advance-choice";
 import { selectedCorpSubroutineModeOptionIds } from "./corp-subroutine-mode-choice";
@@ -925,6 +941,56 @@ export function selectedChoicesForDecision(
   )
     return resolved(["done"], "runner_start_private_inspection_ack");
   if (
+    input.side === "runner" &&
+    choice.source.startsWith("runner_license.free_hardware:")
+  ) {
+    const installedDeck = input.playerView.own.rig?.find(
+      (card) =>
+        card.known &&
+        card.definitionId !== undefined &&
+        territoryPlanningCard(card.definitionId)?.engine.hardwareDeck === true,
+    );
+    const options = selectableOptions
+      .flatMap((option) => {
+        if (option.id === "decline") return [];
+        const card = input.playerView.own.gripOrHq.find(
+          (c) =>
+            c.known &&
+            c.type === "hardware" &&
+            c.instanceId === option.value &&
+            c.definitionId ===
+              option.metadata?.licenseFreeHardwareDefinitionId &&
+            option.id === `install:${c.instanceId}`,
+        );
+        if (!card || card.definitionId === undefined)
+          throw unresolvedChoiceFailure(
+            input,
+            action,
+            "Free hardware must be an exact current private Grip option.",
+          );
+        const engine = territoryPlanningCard(card.definitionId)?.engine;
+        const replacesDeck = engine?.hardwareDeck && installedDeck;
+        const value =
+          2 +
+          (card.installCost ?? 0) +
+          (card.memoryLimitBonus ?? 0) * 2 -
+          (replacesDeck
+            ? 4 +
+              (installedDeck.installCost ?? 0) +
+              (installedDeck.memoryLimitBonus ?? 0) * 2
+            : 0);
+        return value > 0 ? [{ id: option.id, value }] : [];
+      })
+      .sort(
+        (left, right) =>
+          right.value - left.value || left.id.localeCompare(right.id),
+      );
+    return resolved(
+      [options[0]?.id ?? "decline"],
+      "runner_license_use_bound_free_hardware",
+    );
+  }
+  if (
     input.side === "corp" &&
     choice.source.startsWith("runner_license.archives_shuffle:")
   ) {
@@ -1166,6 +1232,32 @@ export function selectedChoicesForDecision(
     return resolved(
       selectedNormalMaintenanceDraw(input, action, currentPortfolio),
       "resident_normal_maintenance_draw",
+    );
+  if (input.side === "runner" && choice.source === scoreBonusResponseSource)
+    return resolved(
+      selectedRunnerScoreBonusResponse(input, action, currentPortfolio),
+      "resident_scored_agenda_bonus_response",
+    );
+  const murphy = selectMurphyMarkerTarget(input, action);
+  if (murphy) return resolved(murphy, "bound_murphy_program_target");
+  const programMarker = selectProgramInstallMarkerChoice(input, action);
+  if (programMarker) return resolved(programMarker, "bound_installed_program_software_marker");
+  const localAdvance = selectLocalDieAdvance(input, action);
+  if (localAdvance) return resolved(localAdvance, "bound_local_install_die_advance");
+  const damageControl = selectDamageControlChoice(input, action);
+  if (damageControl)
+    return resolved(damageControl, "bound_damage_control_choice");
+  if (input.side === "corp" && choice.source === runnerStackRecallChoice)
+    return resolved(
+      selectedRunnerStackRecallChoice(input, action, currentPortfolio),
+      "resident_runner_stack_recall",
+    );
+  if (isNegotiatedExchangeChoice(choice.source))
+    return resolved(
+      input.side === "corp"
+        ? selectedCorpNegotiatedChoice(input, action, currentPortfolio)
+        : selectedRunnerNegotiatedResponse(input, action, currentPortfolio),
+      "resident_negotiated_exchange",
     );
   if (input.side === "corp" && choice.source === "card_effect.optional_trace")
     return resolved(
@@ -1547,6 +1639,7 @@ export function selectedChoicesForDecision(
   if (
     choice.kind === "select_cards" &&
     (choice.source === "discard_phase" ||
+      (input.side === "runner" && isResourceControlDiscardChoice(choice.source)) ||
       (input.side === "corp" &&
         (choice.source === "corp.root_departure_discard" ||
           choice.source === matchedCorpDiscardSource)))
@@ -2757,6 +2850,9 @@ export function selectedChoicesForDecision(
     );
   }
   if (input.side === "runner") {
+    const recallProtection = selectedRunnerRecallProtection(input, action);
+    if (recallProtection)
+      return resolved(recallProtection, "runner_bound_stack_recall_protection");
     if (isMaintenancePreventionChoice(input))
       return resolved(
         selectedMaintenancePreventionOption(input, action, currentPortfolio),

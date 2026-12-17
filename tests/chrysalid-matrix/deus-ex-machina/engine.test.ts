@@ -67,7 +67,9 @@ it("binds legal Rez choices to each actual amount and cannot buy one counter or 
   assertReplay(exact.state, after);
 });
 
-it.each([{ seed: "cm-c019", rolls: [6, 2] }])(
+// Purpose IDs on main are stable; use a fixed seed reproducing the original
+// non-stopping die followed by the stopping die under the new purpose 79.
+it.each([{ seed: "cm-c019-main-v2-0", rolls: [6, 2] }])(
   "rolls paid X before the Runner can break and decays the reserve once per encounter ($seed)",
   ({ seed, rolls: expected }) => {
     const f = deusExMachina({ credits: 2, seed });

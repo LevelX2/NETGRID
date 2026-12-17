@@ -64,6 +64,12 @@ export function validateTurnState(errors: string[], state: GameState): void {
       }))
   )
     errors.push("temporary_named_ice_derez_state_invalid");
+
+  const cyber = state.runnerCyberPsychosis;
+  if (cyber && (!Number.isSafeInteger(cyber.sourceDefinitionId) || cyber.sourceDefinitionId < 1 ||
+      !Number.isSafeInteger(cyber.markers) || cyber.markers < 1))
+    errors.push("runner_cyber_psychosis_state_invalid");
+
   const quota = state.runnerRunQuota;
   if (
     quota &&
@@ -439,10 +445,13 @@ export function validateTurnState(errors: string[], state: GameState): void {
     if (!Number.isInteger(obligations) || obligations < 0)
       errors.push("activeObligationDebtCount must be a non-negative integer.");
   }
-  if (state.corpBonusAgendaPoints !== undefined) {
-    const points = state.corpBonusAgendaPoints;
-    if (!Number.isInteger(points) || points < 0)
-      errors.push("corpBonusAgendaPoints must be a non-negative integer.");
+  for (const pool of [
+    "corpBonusAgendaPoints",
+    "runnerBonusAgendaPoints",
+  ] as const) {
+    const points = state[pool];
+    if (points !== undefined && (!Number.isSafeInteger(points) || points < 0))
+      errors.push(`${pool} must be a non-negative integer.`);
   }
   if (
     state.runnerTurnFlags?.valuPakTemporaryProgramInstallCredits !== undefined

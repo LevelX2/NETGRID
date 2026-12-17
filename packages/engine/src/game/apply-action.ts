@@ -1,5 +1,10 @@
 import { resumeRunnerDeckHostSwitchChoice } from "./install/runner-deck-host-switch";
 import { advanceRunnerBadPublicityResponse } from "./choices/runner-bad-publicity-prevention";
+import { appendResourceControlDrawReceipts } from "./corp/resource-control-draw";
+import { capturePotentialMurphyProgramPayment, recordCompletedMurphyProgramPayment, resumePaidMurphyProgramChecks } from "../mechanics/murphy-program-markers";
+import { resumeCorpProgramInstallMarker } from "./install/corp-program-install-marker";
+import { resumeCorpHqInstallSequence } from "./install/corp-hq-install-sequence";
+import { openNextDamageControlReaction } from "./corp/damage-control-reactions";
 import { advanceCorpRootDepartures } from "./install/corp-root-departure";
 import {
   beginRunnerDepartureJournal,
@@ -11,6 +16,7 @@ import { resumeCorpMaintenanceRewards } from "./turn/corp-maintenance-rewards";
 import {
   configureActionQuoteProjector,
   withDamageCaptureForQuote,
+  withActionQuoteTransition,
 } from "./action-quote-projection";
 import { withDeferredTagDamageQuote } from "./damage/tag-damage-reactions";
 import { resumeRunnerDrawInstall } from "./install/runner-draw-install";
@@ -110,14 +116,17 @@ export function configureApplyActionCoreHost(
               next,
               projectedAction,
               submission,
+              true,
             );
           const project = () =>
             options?.deferTagDamage
               ? withDeferredTagDamageQuote(next, transition)
               : transition();
-          if (options?.captureDamage)
-            withDamageCaptureForQuote(next, options.captureDamage, project);
-          else project();
+          withActionQuoteTransition(next, () => {
+            if (options?.captureDamage)
+              withDamageCaptureForQuote(next, options.captureDamage, project);
+            else project();
+          });
           return { state: next, action: projectedAction };
         }
       : undefined,
@@ -214,6 +223,7 @@ function performLegalActionTransition(
   next: GameState,
   legalAction: LegalAction,
   playerAction: PlayerAction,
+  quoteOnly = false,
 ): void {
   const before = next.stateVersion;
   beginRunnerDepartureJournal(next);
@@ -225,7 +235,9 @@ function performLegalActionTransition(
       }
       if (legalAction.side === "runner" && next.run?.phase === "encounter_ice")
         delete next.run.encounterStartSources;
+      const murphyPayment = capturePotentialMurphyProgramPayment(next, legalAction);
       host.actions.performAction(next, legalAction, playerAction);
+      recordCompletedMurphyProgramPayment(next, legalAction, murphyPayment);
       const resumedChoice = resolveMaintenanceEntryCreditRewards(
         next,
         legalAction,
@@ -251,9 +263,11 @@ function performLegalActionTransition(
       cleanupUninstalledMaintenance(next);
       finishPreEncounterInstallation(next);
       resolveRunEndCreditRewards(next, legalAction);
+      if (!quoteOnly) resumePaidMurphyProgramChecks(next, legalAction);
       resolveRunnerDepartureReactions(next, legalAction);
       host.actions.afterRunnerDepartureReactions?.(next, legalAction);
       resumeRunnerDeckHostSwitchChoice(next, legalAction);
+      appendResourceControlDrawReceipts(next, legalAction);
     });
   } finally {
     endRunnerDepartureJournal(next);
@@ -262,6 +276,9 @@ function performLegalActionTransition(
   checkWinConditions(next);
   resumeHackCounterDecayAfterRun(next, legalAction);
   advanceCorpRootDepartures(next, legalAction);
+  openNextDamageControlReaction(next);
+  resumeCorpHqInstallSequence(next);
+  resumeCorpProgramInstallMarker(next, legalAction);
   next.stateVersion = before + 1;
   const choiceOrigin = next.choiceContinuationOriginAction ?? legalAction;
   delete next.choiceContinuationOriginAction;

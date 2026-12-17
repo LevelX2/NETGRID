@@ -1,4 +1,7 @@
-import { runnerIcebreakerCounterConditionMet } from "../../mechanics/encounter-icebreaker-counter";
+import {
+  mutatePublicIcebreakerCounter,
+  runnerIcebreakerCounterConditionMet,
+} from "../../mechanics/encounter-icebreaker-counter";
 import { visibleRunnerIcebreaker } from "../../ability-engine/public-runner-icebreaker-counters";
 import {
   installedBreakerCounterSource,
@@ -236,19 +239,46 @@ export function resolveInstalledBreakerCounterChoice(
     !breakerCounterTargets(state, counterType).includes(targetId)
   )
     throw Error("installed_breaker_counter_target_changed");
+  if (counterType === "rip") {
+    const placement = mutatePublicIcebreakerCounter(
+      state,
+      targetId,
+      counterType,
+      context.amount,
+      definition.id,
+      `breaker_counter_result_${context.subroutineIndex}`,
+      "installed_breaker_counter_result",
+    );
+    action.payload = {
+      ...action.payload,
+      cardId: context.sourceIceId,
+      sourceDefinitionId: definition.id,
+    };
+    action.resolvedEffects = [
+      ...(action.resolvedEffects ?? []),
+      {
+        ...placement,
+        subroutineIndex: context.subroutineIndex,
+        subroutineType: subroutine.type,
+        sourceCardInstanceId: context.sourceIceId,
+        targetCardInstanceId:
+          placement.counterMutation?.scope.kind === "public_card"
+            ? placement.counterMutation.scope.cardInstanceId
+            : targetId,
+        targetCardDefinitionId: placement.cardDefinitionId!,
+      },
+    ];
+    delete state.pendingChoice;
+    state.activeSide = "runner";
+    return;
+  }
   const targetDefinition =
     CARD_DEFINITIONS_BY_ID[state.cardInstances[targetId]!.definitionId]!;
-  const mutation = (() => {
-    if (counterType === "breaker_strength_penalty")
-      return addInstalledBreakerStrengthCounters(
-        state,
-        targetId,
-        context.amount,
-      );
-    const before = cardCounter(state, targetId, counterType);
-    addCardCounter(state, targetId, counterType, context.amount);
-    return { before, after: cardCounter(state, targetId, counterType) };
-  })();
+  const mutation = addInstalledBreakerStrengthCounters(
+    state,
+    targetId,
+    context.amount,
+  );
   const counterMutation = publicCounterMutation({
     operation: "add",
     counterType,

@@ -1,3 +1,4 @@
+import { RUNNER_STACK_RECALL_TRASH } from "../state/runner-stack-recall";
 import type {
   CardInstanceId,
   ChoiceRequest,
@@ -446,6 +447,15 @@ export function eventModificationChoice(
             publicLabel: "Event Modification",
             metadata: {
               ...currentMaintenancePreventionMetadata(state, stageCandidate),
+              ...(event.payload.source === RUNNER_STACK_RECALL_TRASH &&
+              event.eventType === "runner_installed_trash" &&
+              stageCandidate.kind === "prevent" &&
+              stageCandidate.preventedTrashTargetIds?.length
+                ? {
+                    runnerRecallProtectTargetIds:
+                      stageCandidate.preventedTrashTargetIds,
+                  }
+                : {}),
               ...preventionSurchargeChoiceMetadata(
                 state,
                 stageCandidate,
@@ -942,6 +952,9 @@ export function resolveEventModificationChoice(
         metadata: {
           ...currentMaintenancePreventionMetadata(state, candidate),
           optionKind: "protect_installed_card",
+          ...(event.payload.source === RUNNER_STACK_RECALL_TRASH
+            ? { runnerRecallProtectTargetIds: [cardId] }
+            : {}),
           targetCardInstanceId: cardId,
           amount: 1,
         },

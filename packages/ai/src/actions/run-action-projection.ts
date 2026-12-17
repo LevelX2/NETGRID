@@ -83,6 +83,18 @@ export function runnerRunProjectionPreservesNormalAccess(
   );
 }
 
+export function runnerCentralPileShuntDestination(
+  input: AiDecisionInput,
+  physicalServerId: string,
+): "hq" | "rd" | undefined {
+  for (const card of input.playerView.own.rig ?? []) {
+    if (card.definitionId === undefined || !card.known || !card.rezzed || card.maintenance) continue;
+    const shunt = planningCardByDefinitionId(card.definitionId)?.engine.runnerCentralPileShunt;
+    if (shunt?.from === physicalServerId) return shunt.to;
+  }
+  return undefined;
+}
+
 export type InternalRunActionProjection = RunActionProjection & {
   action: LegalAction;
 };
@@ -355,11 +367,11 @@ export function projectInternalRunnerRunActions(
     for (const targetServerId of targetServerIds) {
       const targetKind = targetKindForServerId(targetServerId);
       if (!targetKind) continue;
-      const accessServerId = accessServerIdForRunAction(
-        action,
-        signals,
-        targetServerId,
-      );
+      const printedAccessServer = accessServerIdForRunAction(action, signals, targetServerId);
+      const accessServerId = printedAccessServer ??
+        (action.type === "start_run" && action.source === "basic_action" && !action.abilityRef
+          ? runnerCentralPileShuntDestination(params.input, targetServerId)
+          : undefined);
       const accessKind = accessServerId
         ? targetKindForServerId(accessServerId)
         : undefined;

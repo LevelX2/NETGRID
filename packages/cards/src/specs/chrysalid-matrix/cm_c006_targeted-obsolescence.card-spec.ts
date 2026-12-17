@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When Runner accesses Targeted Obsolescence, you may pay [2] to give Runner an Obsolescence counter, even if Targeted Obsolescence is not installed. Ignore this effect if Runner accesses Targeted Obsolescence from the Archives. If Targeted Obsolescence is accessed from R&D, Runner must show it to you. Every two Obsolescence counters reduce Runner’s MU by 1. The Runner may take an action to pay [4] to remove an Obsolescence counter.",
+      "On access, even if uninstalled, you may pay [2] to give Runner 1 Obsolescence counter. Ignore this in Archives. On access from R&D, Runner must show you this card.\nRunner loses 1 MU per pair of Obsolescence counters.\nRunner, 1 action + [4]: Remove 1 Obsolescence counter.",
     localizations: {
       de: {
         title: "Gezielte Obsoleszenz",
         rulesText:
-          "Greift der Runner auf diese Karte zu, darfst du [2] zahlen, um ihm einen Obsoleszenzmarker zu geben, auch wenn diese Karte nicht installiert ist. Ignoriere diesen Effekt bei Zugriffen aus dem Archiv. Greift der Runner aus F&E auf diese Karte zu, muss er sie dir zeigen.\nJe zwei Obsoleszenzmarker verringern die MU des Runners um 1. Der Runner darf eine Aktion ausgeben und [4] zahlen, um einen Obsoleszenzmarker zu entfernen.",
+          "Beim Zugriff darfst du dem Runner für [2] 1 Obsoleszenzmarker geben, auch wenn diese Karte nicht installiert ist. Kein Effekt im Archiv. Bei Zugriff aus F&E muss er sie dir zeigen.\nJe 2 Obsoleszenzmarker hat der Runner 1 MU weniger.\nRunner, 1 Aktion + [4]: Entferne 1 Obsoleszenzmarker.",
       },
     },
   },

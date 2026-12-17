@@ -1,5 +1,6 @@
 import { isCorpIceProtectionOrRecoveryChoice } from "../../corp/defense/installed-ice-trash-protection";
 import { PAID_BREAK_COUNTERTRACE_SOURCE } from "@netgrid/shared";
+import { isResourceControlDiscardChoice } from "../discard-choice-selection";
 import {
   matchedCorpDiscardSource,
   matchedRunnerDiscardSource,
@@ -10,6 +11,9 @@ import type {
 } from "../../plans/plan-scheduler";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { automaticRunIncomeFacts } from "../../corp/economy/automatic-run-income-choice";
+import { runnerStackRecallChoice } from "../../corp/punish/runner-stack-recall";
+import { scoreBonusResponseSource } from "../../runner/defense-recovery/score-bonus-response";
+import { isNegotiatedExchangeChoice } from "../../actions/negotiated-choice-facts";
 import { isCorpHqRetainPaymentChoice } from "../corp-hq-retain-payment-facts";
 import { isRunnerInstalledExposureChoice } from "../../runner/expose-information/expose-installed-choice-plan";
 import { isPaidLocalAdvancementChoice } from "../../corp/score/score-paid-advancement-choice";
@@ -47,6 +51,15 @@ export function resolveEngineWindow(
   if (
     context.input.playerView.pendingChoice?.source ===
     PAID_BREAK_COUNTERTRACE_SOURCE
+  )
+    return undefined;
+  if (
+    isNegotiatedExchangeChoice(
+      context.input.playerView.pendingChoice?.source,
+    ) ||
+    context.input.playerView.pendingChoice?.source ===
+      scoreBonusResponseSource ||
+    context.input.playerView.pendingChoice?.source === runnerStackRecallChoice
   )
     return undefined;
   if (isCorpHqRetainPaymentChoice(context.input)) return undefined;
@@ -162,7 +175,8 @@ export function resolveEngineWindow(
   if (
     context.input.side === "runner" &&
     context.input.playerView.pendingChoice?.kind === "select_cards" &&
-    context.input.playerView.pendingChoice.source === "discard_phase"
+    (context.input.playerView.pendingChoice.source === "discard_phase" ||
+      isResourceControlDiscardChoice(context.input.playerView.pendingChoice.source))
   ) {
     return undefined;
   }

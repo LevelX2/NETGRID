@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Märtyrer",
         rulesText:
-          "[2]: Brich eine Sentry-Subroutine.\n[1]: +1 Stärke.\n[1]: Verhindere bis zu 1 Hirnschaden. Nutze diese Fähigkeit nur während eines Runs. Nutzt du sie in diesem Run mindestens einmal, lege am Ende des Runs einen −1-Stärkemarker auf Märtyrer.\nT: Verhindere, dass ein anderer installierter Icebreaker getrasht wird. Nutze diese Fähigkeit nur während einer Begegnung mit einem ICE.",
+          "[2]: Brich eine Sentry-Subroutine.\n[1]: +1 Stärke.\n[1]: Verhindere im Run bis zu 1 Hirnschaden. Bei Nutzung erhält Märtyrer am Runende genau 1 −1-Stärkemarker pro Run.\nT: Verhindere während einer ICE-Begegnung den Trash eines anderen installierten Icebreakers.",
       },
     },
   },

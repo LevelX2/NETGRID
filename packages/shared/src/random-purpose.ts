@@ -77,20 +77,32 @@ export const RandomPurposeCode = {
   CorpShuffleAfterRunnerRdInspection: 67,
   RunnerPileShuffle: 68,
   CorpLicenseArchivesShuffle: 69,
-  TraceBaseLinkDie: 70,
-  PaidRezEncounterRunEndDie: 72,
-  RunnerEndProgramReturnDie: 71,
-  PrintedRandomOtherFort: 77,
+  RunnerStackRecallShuffle: 70,
+  MurphyProgramDie: 71,
+  ResourceControlDrawDie: 72,
+  LocalInstallDie: 73,
+  CyberPsychosisRunDie: 74,
+  FortLastIceLoopDie: 75,
+  RunnerStrengthBoundPassDie: 76,
+  TraceBaseLinkDie: 77,
+  RunnerEndProgramReturnDie: 78,
+  PaidRezEncounterRunEndDie: 79,
+  PrintedRandomOtherFort: 80,
 } as const;
 
 type SideCode = 0 | 1;
 
 type RandomPurposeArguments = {
-  72: [
+  [RandomPurposeCode.PaidRezEncounterRunEndDie]: [
     definitionId: CardDefinitionId,
     runId: RunId,
     iceId: CardInstanceId,
     rollIndex: number,
+  ];
+  [RandomPurposeCode.PrintedRandomOtherFort]: [
+    runId: RunId,
+    iceId: CardInstanceId,
+    subroutineIndex: number,
   ];
   1: [];
   2: [];
@@ -123,17 +135,23 @@ type RandomPurposeArguments = {
   ];
   16: [runId: RunId, iceId: CardInstanceId, subroutineIndex: number];
   63: [runId: RunId, iceId: CardInstanceId, subroutineIndex: number];
-  77: [runId: RunId, iceId: CardInstanceId, subroutineIndex: number];
   66: [runId: RunId, iceId: CardInstanceId, subroutineIndex: number];
   67: [sourceDefinitionId: CardDefinitionId, stateVersion: number];
   68: [sourceDefinitionId: CardDefinitionId, stateVersion: number, pile: 0 | 1];
   69: [sourceDefinitionId: CardDefinitionId, stateVersion: number];
-  71: [
+  70: [sourceDefinitionId: CardDefinitionId, stateVersion: number];
+  71: [programId: CardInstanceId, stateVersion: number, counterOrdinal: number];
+  72: [sourceId: CardInstanceId, drawSequenceId: number, drawOrdinal: number];
+  73: [sourceId: CardInstanceId, installedCardId: CardInstanceId, stateVersion: number];
+  74: [sourceDefinitionId: CardDefinitionId, runId: number];
+  75: [sourceId: CardInstanceId, runId: number, passageNumber: number];
+  76: [sourceId: CardInstanceId, runId: RunId, iceId: CardInstanceId, stateVersion: number];
+  78: [
     sourceDefinitionId: CardDefinitionId,
     stateVersion: number,
     sourceCardId: CardInstanceId,
   ];
-  70: [
+  77: [
     traceId: TraceId,
     sourceDefinitionId: CardDefinitionId,
     sourceCardId: CardInstanceId,
@@ -262,7 +280,13 @@ type ArgumentKind =
   | "fingerprint"
   | "damage";
 const shapes = {
-  72: ["positive", "positive", "card", "integer"],
+  [RandomPurposeCode.PaidRezEncounterRunEndDie]: [
+    "positive",
+    "positive",
+    "card",
+    "integer",
+  ],
+  [RandomPurposeCode.PrintedRandomOtherFort]: ["positive", "card", "integer"],
   1: [],
   2: [],
   3: [],
@@ -281,12 +305,18 @@ const shapes = {
   16: ["positive", "card", "integer"],
   63: ["positive", "card", "integer"],
   66: ["positive", "card", "integer"],
-  77: ["positive", "card", "integer"],
   67: ["positive", "integer"],
   68: ["positive", "integer", "side"],
   69: ["positive", "integer"],
-  70: ["positive", "positive", "card"],
-  71: ["positive", "integer", "card"],
+  70: ["positive", "integer"],
+  71: ["card", "integer", "integer"],
+  72: ["card", "integer", "integer"],
+  73: ["card", "card", "integer"],
+  74: ["positive", "integer"],
+  75: ["card", "integer", "positive"],
+  76: ["card", "positive", "card", "integer"],
+  77: ["positive", "positive", "card"],
+  78: ["positive", "integer", "card"],
   17: ["positive", "card"],
   18: ["positive", "positive", "card", "card"],
   19: ["positive", "positive", "card", "card"],

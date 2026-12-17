@@ -1,3 +1,5 @@
+import { runnerHardwareTrashReplacement } from "../install/runner-hardware-trash-replacement";
+import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
 import { bindCardEffectEventSource } from "./card-effect-event-source";
 import { captureDamageForQuote } from "../action-quote-projection";
 import type {
@@ -18,6 +20,7 @@ import {
   openPdcaDamageReplacementChoice,
   resolveAddTagImminentEvent,
   resolveDamageImminentEvent,
+  resolveRunnerInstalledTrashImminentEvent,
   setDamagePayload,
 } from "./damage-event-resolution";
 import { openEventModificationWindow } from "./prevention-window";
@@ -211,7 +214,20 @@ export function openRunnerInstalledTrashPreventionWindow(
       legalAction.payload.accessTrashUsesAdvancement;
   if (legalAction.payload?.accessTrashRequiresRipCounter === true)
     event.payload.accessTrashRequiresRipCounter = true;
-  return openEventModificationWindow(state, event, legalAction);
+  if (openEventModificationWindow(state, event, legalAction)) return true;
+  if (
+    installedTargets.some(
+      (id) =>
+        runnerCorpTrashProhibition(state, id, event.controller) ||
+        runnerHardwareTrashReplacement(state, id),
+    )
+  ) {
+    // The existing immediate path assumes every selected card was trashed.
+    // Use the canonical event result instead when a restriction changes it.
+    resolveRunnerInstalledTrashImminentEvent(state, event, legalAction, []);
+    return true;
+  }
+  return false;
 }
 
 export {

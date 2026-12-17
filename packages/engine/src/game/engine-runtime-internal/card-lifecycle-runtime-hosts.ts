@@ -1,5 +1,7 @@
 import { openInstalledIceTrashAttempt } from "../run/installed-ice-trash-protection";
 import { resolveNamedIceDerez } from "../play/named-ice-derez-event";
+import { runnerTrashBlockedInFort } from "../run/fort-trash-protection";
+import { runnerHeapTopPlayBinding } from "../play/runner-heap-top-play";
 import { mutatePublicIcebreakerCounter } from "../../mechanics/encounter-icebreaker-counter";
 import { openReserveTrade } from "../install/reserve-trade";
 import { captureRunnerInstallationOrigin } from "../install/runner-installation-origin";
@@ -275,9 +277,15 @@ export function createCardLifecycleRuntimeHosts(
         rollDeterministicDie: (purpose) => rollDeterministicDie(state, purpose),
       },
       lifecycle: {
-        executeOnLeavePlay: (legalAction, cardId) => executeCardImplementationLifecycleEffects(
-          deps.cardImplementationRuntimeDeps, state, legalAction, definitionFor(state, cardId), cardId, "on_leave_play",
-        ),
+        executeOnLeavePlay: (legalAction, cardId) =>
+          executeCardImplementationLifecycleEffects(
+            deps.cardImplementationRuntimeDeps,
+            state,
+            legalAction,
+            definitionFor(state, cardId),
+            cardId,
+            "on_leave_play",
+          ),
         executeOnInstall: (legalAction, definition, cardId) => {
           if (
             cardImplementationForDefinitionId(definition.id)?.rezTargetBinding
@@ -487,7 +495,9 @@ export function createCardLifecycleRuntimeHosts(
       const server = mustServer(state, serverId);
       const trashedDefinitionIds: CardDefinitionId[] = [];
       const targets = server.ice.filter(
-        (id) => mustInstance(state.cardInstances, id).rezzed === true,
+        (id) =>
+          mustInstance(state.cardInstances, id).rezzed === true &&
+          !runnerTrashBlockedInFort(state, id),
       );
       for (const [index, iceId] of targets.entries()) {
         if (
@@ -502,8 +512,9 @@ export function createCardLifecycleRuntimeHosts(
           )
         )
           return;
-        trashedDefinitionIds.push(definitionFor(state, iceId).id);
         deps.trashCorpInstalledCardToArchives(state, iceId, legalAction);
+        if (state.corp.archives.includes(iceId))
+          trashedDefinitionIds.push(definitionFor(state, iceId).id);
       }
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
@@ -726,6 +737,13 @@ export function createCardLifecycleRuntimeHosts(
       sourceCardDefinitionId: definition.id,
       continuation: {
         family: "runner_program_trash_before_install",
+        ...(typeof legalAction.payload?.runnerHeapTopPlayGrantSourceId ===
+        "string"
+          ? {
+              heapTopPlayGrantSourceId:
+                legalAction.payload.runnerHeapTopPlayGrantSourceId,
+            }
+          : {}),
         ...(hostOnCardId ? { hostOnCardId } : {}),
         ...(programReserveBinding(state, sourceCardId)
           ? { programReserve: programReserveBinding(state, sourceCardId)! }
@@ -784,10 +802,20 @@ export function createCardLifecycleRuntimeHosts(
         "Die Programmtrash-Installationsfortsetzung ist ungültig.",
       );
     const sourceCardId = continuation.sourceCardInstanceId;
+    const heapPlay = continuation.heapTopPlayGrantSourceId
+      ? runnerHeapTopPlayBinding(state)
+      : undefined;
+    if (
+      continuation.heapTopPlayGrantSourceId &&
+      (heapPlay?.source.instanceId !== continuation.heapTopPlayGrantSourceId ||
+        heapPlay.cardId !== sourceCardId)
+    )
+      throw Error("runner_heap_top_memory_install_binding_changed");
     if (
       !sourceCardId ||
       (!state.runner.grip.includes(sourceCardId) &&
-        !programReserveReady(state, sourceCardId))
+        !programReserveReady(state, sourceCardId) &&
+        !heapPlay)
     )
       throw new Error(
         "Die Programmquelle liegt nicht in einer verfügbaren Installationszone.",
@@ -924,6 +952,12 @@ export function createCardLifecycleRuntimeHosts(
         ? { v1922ValuPakInstallAction: true }
         : {}),
       cardId: sourceCardId,
+      ...(heapPlay
+        ? {
+            runnerHeapTopPlayGrantSourceId: heapPlay.source.instanceId,
+            runnerHeapTopPlayGrantDefinitionId: heapPlay.source.definitionId,
+          }
+        : {}),
       ...(hostOnCardId ? { hostOnCardId } : {}),
       ...(continuation.selectedCardId
         ? { selectedCardId: continuation.selectedCardId }

@@ -188,6 +188,13 @@ export function canResolveActivatedCardImplementationAbility(
   if (breakerCounter)
     return runnerIcebreakerCounterTargets(state, breakerCounter).length > 0;
   return ability.effects.every((effect) => {
+    if (effect.kind === "runner_choose_public_virus_counter")
+      return singleVirusCounterTargets(state).length > 0;
+    if (effect.kind === "corp_install_hq_in_sequence")
+      return (!effect.sameFortThenRoll || sourceCardId !== undefined) &&
+        deps.canStartCorpHqInstallSequence?.(
+          effectLegalityState, effect.count, effect.sameFortThenRoll ? sourceCardId : undefined,
+        ) === true;
     if (effect.kind === "expose_concealed_runner_resource")
       return concealedRunnerResourceExposureSlots(state).length > 0;
     if (effect.kind === "grant_runner_hardware_install_action")

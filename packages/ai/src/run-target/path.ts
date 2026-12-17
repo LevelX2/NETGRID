@@ -1,7 +1,9 @@
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { visibleIceCannotRez } from "../runtime/visible-bug-rez-lock";
 import {
   type InternalRunActionProjection,
   runnerRunProjectionPreservesNormalAccess,
+  runnerCentralPileShuntDestination,
   publicRunActionProjection,
 } from "../actions/run-action-projection";
 import {
@@ -123,7 +125,7 @@ export function evaluateRunnerRunTarget(
         key,
         evaluateRunnerIceDeflectionPath(
           withCorpRedirectPayment(params, option.costCredits),
-          retargetRunProjection(projection, option.targetServerId, makeRun),
+          retargetRunProjection(projection, option.targetServerId, makeRun, params.input),
           economy,
           riskModel,
         ),
@@ -256,6 +258,7 @@ function retargetRunProjection(
   projection: InternalRunActionProjection,
   destination: string,
   makeRun: ReturnType<typeof boundMakeRunEffect>,
+  input: EvaluateRunnerRunTargetsParams["input"],
 ): InternalRunActionProjection {
   if (destination === projection.targetServerId) return projection;
   const fixedFort =
@@ -273,8 +276,15 @@ function retargetRunProjection(
     targetServerId: destination,
     targetKind,
   };
-  if (fixedFort || projection.accessServerId === projection.targetServerId)
+  if (projection.action.type === "start_run" && projection.action.source === "basic_action" &&
+      !projection.action.abilityRef) {
+    // A public shunt follows the eventual successful central fort, not a bypassed route.
+    const pile = runnerCentralPileShuntDestination(input, destination);
+    if (pile) redirectedProjection.accessServerId = pile;
+    else delete redirectedProjection.accessServerId;
+  } else if (fixedFort || projection.accessServerId === projection.targetServerId) {
     redirectedProjection.accessServerId = destination;
+  }
   if (fixedFort) {
     redirectedProjection.accessPayoffSignals = [];
     delete redirectedProjection.accessReplacement;
@@ -441,7 +451,7 @@ function evaluateRunnerIceDeflectionPath(
         iceDeflectionPrefixCost: prefixCost,
       },
       {
-        ...retargetRunProjection(projection, serverId, makeRun),
+        ...retargetRunProjection(projection, serverId, makeRun, params.input),
         bypassFirstIce: false,
       },
       economy,
@@ -1707,8 +1717,19 @@ function evaluateRunnerRunPath(
     runnerMatchpointCentralAccess,
     rawRouteScore,
   });
-  const score =
-    consumableRunOpportunityQuote?.effectiveRouteScore ?? rawRouteScore;
+  const nuisance = params.input.playerView.own.runnerCyberPsychosis?.markers;
+  const routeValue = consumableRunOpportunityQuote?.effectiveRouteScore ?? rawRouteScore;
+  // Three die faces keep the route, two may redirect, and one always ends it.
+  // Never claim a random alternate pile as an assured payoff.
+  const cyberPsychosisRoutePenalty = nuisance ? 18 + Math.floor(Math.max(0, routeValue) / 3) : 0;
+  const visibleLoop = projectedServerIce.length > 0 && params.input.playerView.servers
+    .find((server) => server.id === targetServerId)?.root.some((card) =>
+      card.known && card.rezzed && !card.maintenance && card.definitionId !== undefined &&
+      planningCardByDefinitionId(card.definitionId)?.engine.corpFortLastIceLoop !== undefined,
+    );
+  // Public risk only; the engine owns the independent roll after the last pass.
+  const shanghaiRisk = visibleLoop ? 8 + Math.min(42, Math.ceil(routeQuote.guaranteedKnownCost * 2)) : 0;
+  const score = routeValue - cyberPsychosisRoutePenalty - shanghaiRisk;
   const publicProjection = publicRunActionProjection(projection);
   return {
     schemaVersion: RUNNER_RUN_TARGET_EVALUATION_SCHEMA_VERSION,
@@ -1806,6 +1827,8 @@ function evaluateRunnerRunPath(
     score,
     evidence: [
       `target:${targetServerId}`,
+      ...(nuisance ? [`cyber_psychosis_random_route_penalty:${cyberPsychosisRoutePenalty}`] : []),
+      ...(visibleLoop ? [`visible_fort_last_ice_loop_penalty:${shanghaiRisk}`] : []),
       `target_kind:${targetKind}`,
       `access_server:${accessServerId}`,
       `access_target_kind:${accessTargetKind}`,

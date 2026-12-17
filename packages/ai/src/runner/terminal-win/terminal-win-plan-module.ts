@@ -131,7 +131,10 @@ function terminalWinCandidates(
             actionsById.get(candidate.actionId),
           ) !== undefined
         );
-      if (signal.terminalCondition !== "runner_immediate_agenda_point")
+      if (
+        signal.terminalCondition !== "runner_immediate_agenda_point" ||
+        context.input.playerView.runnerAgendaWinBlocked
+      )
         return false;
       const gain = runnerImmediateAgendaPointGain(candidate, context.input);
       return (

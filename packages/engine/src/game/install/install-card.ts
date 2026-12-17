@@ -1,3 +1,4 @@
+import { assertRunnerHeapTopPlay } from "../play/runner-heap-top-play";
 import {
   acceptsOrderedHostedProgram,
   prepareOrderedProgramInstallation,
@@ -239,6 +240,8 @@ export function installCard(
   heapDiscount?: number,
 ): void {
   const cardId = String(legalAction.payload?.cardId) as CardInstanceId;
+  if (legalAction.payload?.runnerProgramTrashBeforeInstallCostsPrepaid !== true)
+    assertRunnerHeapTopPlay(host.state, legalAction, cardId);
   const definition = host.cards.definitionFor(cardId);
   if (
     legalAction.side === "runner" &&
@@ -438,6 +441,25 @@ export function installFreeStackHardware(
   );
 }
 
+/** Used only by the validated immediate licence choice. The normal install
+ * lifecycle is preserved, but neither a click nor the printed credit cost is paid. */
+export function installFreeGripHardwareFromLicense(
+  host: InstallCardHost,
+  action: LegalAction,
+  id: CardInstanceId,
+): void {
+  const definition = host.cards.definitionFor(id);
+  if (
+    action.side !== "runner" ||
+    action.payload?.licenseFreeHardwareInstallDecision !== "install" ||
+    !host.state.runner.grip.includes(id) ||
+    definition.type !== "hardware" ||
+    definition.installCost == null
+  )
+    throw Error("free_grip_hardware_install_unbound");
+  installRunnerCard(host, action, id, definition, undefined, 0, () => {});
+}
+
 /** Actor-validated Stack choice supplies one temporary Connection and no click/credit payment. */
 export function installFreeStackConnection(
   host: InstallCardHost,
@@ -473,7 +495,7 @@ function installRunnerCard(
   definition: CardDefinition,
   paidOrigin?: RunnerInstallationOrigin,
   heapDiscount = 0,
-  freeStackInstall?: () => void,
+  freeInstall?: () => void,
 ): void {
   const { state } = host;
   const requestedDeckHost = typeof legalAction.payload?.deckHostId === "string" ? legalAction.payload.deckHostId : undefined;
@@ -620,10 +642,10 @@ function installRunnerCard(
     legalAction.payload?.runnerProgramTrashBeforeInstallCostsPrepaid !== true
   ) {
     const hardware =
-      !freeStackInstall && definition.type === "hardware"
+      !freeInstall && definition.type === "hardware"
         ? runnerHardwareInstallCreditQuote(state, cardId, definition)
         : undefined;
-    const cost = freeStackInstall
+    const cost = freeInstall
       ? 0
       : Math.max(
           0,
@@ -759,7 +781,7 @@ function installRunnerCard(
       programReserveTargetDefinitionId: definition.id,
     };
   recordRunnerReinstallation(state, cardId, definition, installationOrigin);
-  freeStackInstall?.();
+  freeInstall?.();
   if (deckInstallHost) {
     legalAction.payload = {
       ...legalAction.payload,
@@ -800,8 +822,10 @@ function installRunnerHardware(
         )
       )
         continue;
-      trashedDeckDefinitionIds.push(host.cards.definitionFor(oldDeckId).id);
+      const oldDeckDefinitionId = host.cards.definitionFor(oldDeckId).id;
       host.zones.trashRunnerInstalledCardToHeap(oldDeckId, legalAction);
+      if (state.runner.heap.includes(oldDeckId))
+        trashedDeckDefinitionIds.push(oldDeckDefinitionId);
     }
   }
   state.runner.rig.hardware.push(cardId);

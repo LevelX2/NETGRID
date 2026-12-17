@@ -260,7 +260,11 @@ export function deriveRoles(
         roles.add("tag_ice");
     }
     if (subroutine.kind === "damage") roles.add("damage_ice");
-    if (subroutine.kind === "end_the_run") roles.add("etr_ice");
+    if (
+      subroutine.kind === "end_the_run" ||
+      (subroutine.kind === "damage" && subroutine.endRunAfterDamage === true)
+    )
+      roles.add("etr_ice");
     if (subroutine.kind === "give_runner_tag") roles.add("tag_ice");
     if (
       subroutine.kind === "runner_lose_credits" ||

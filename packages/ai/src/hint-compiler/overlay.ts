@@ -1,4 +1,5 @@
 import type { PlanningEntry, GenericTypedHintOverlay } from "./types";
+import { appendConditionalRuleHints } from "./conditional-rules";
 import {
   canonicalCapabilityId,
   isCorpVirusRezCostRule,
@@ -35,6 +36,7 @@ export function deriveGenericTypedHintOverlay(
     targetProfiles: [],
   };
   const engine = entry.planning.engine;
+  appendConditionalRuleHints(entry, overlay);
   for (const followup of engine.successfulRunFollowups ?? []) {
     if (followup.kind === "optional_tags_for_credits") {
       overlay.effects.push({
@@ -1324,6 +1326,11 @@ export function deriveGenericTypedHintOverlay(
       repeatable: source.limit?.kind === "per_turn",
     });
     overlay.functionSignals.push("defense.damage_prevention");
+    if (source.leaveFirstDamagePointEachTurn) {
+      // The shield can protect a packet containing the first point, but that
+      // point itself still goes through. The per-turn limit is not per packet.
+      overlay.functionSignals.push("defense.leaves_first_damage_point_each_turn");
+    }
   }
   if (engine.runnerDeckHost) {
     overlay.effects.push({

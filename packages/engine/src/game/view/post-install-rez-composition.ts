@@ -85,6 +85,20 @@ const FAMILIES = {
   runnerHardwareCollateralOnTrash: "global",
   runnerLicenseCorpTrash: "global",
   runnerAgendaSubtypeLicense: "global",
+  runnerAgendaScoreLicense: "global",
+  runnerScoreBonusInterrupt: "local",
+  runnerInstalledCorpTrashProhibition: "local",
+  runnerHardwareTrashReplacement: "global",
+  runnerProgramRipCounterSink: "global",
+  runnerPlayTopOfHeap: "global",
+  corpRunnerDrawDie: "global",
+  runnerCentralPileShunt: "global",
+  corpFortLastIceLoop: "local",
+  corpEncounterRdExchange: "local",
+  corpEncounterProfileCopy: "local",
+  // This protection governs a Runner trash, not the rez of another card.
+  corpFortTrashProtection: "static",
+  corpDamageControl: "global",
   runnerRdTopTrashAfterSuccess: "global",
   runnerLicenseEncounterBreak: "global",
   runnerRunCreditAdvance: "local",
@@ -160,6 +174,7 @@ const FAMILIES = {
   virusCounter: "global",
   scoredAgenda: "scored_trigger",
   corpUtility: "global",
+  corpProgramInstallMarker: "global",
   corpTrashInstalledRunnerSource: "local",
   hiddenReplacementLongtail: "delayed_install",
   runnerUtilityLongtail: "prep_credit_bonus",
@@ -343,6 +358,7 @@ const NO_BREAK_VISIBLE_FIELDS = {
   endRunAfterDamage: false,
   traceLimit: false,
   additionalBreakCost: false,
+  runnerBreakProhibited: false,
   runFutureStrengthCancelPaymentAmount: false,
   traceSuccessEffect: false,
   deflectorTarget: false,
@@ -835,6 +851,10 @@ function implementationRefusal(
               controller: true,
             }) ||
               implementation.unique!.kind !== "unique_by_title")) ||
+          (key === "corpFortTrashProtection" &&
+            (!onlyKnownFields(implementation.corpFortTrashProtection!, { kind: true }) ||
+              implementation.corpFortTrashProtection!.kind !==
+                "other_cards_and_return_advanced_root_on_runner_trash")) ||
           (key === "hardwareDeck" && value !== true)
         )
           return "unmodeled_card_mechanics";

@@ -158,6 +158,33 @@ export type CardMechanicalDefinition = {
     credits: number;
     visibility: "public";
   };
+  corpProgramInstallMarker?: {
+    kind: "mark_installed_program_then_trash_when_tagged";
+    markCredits: number;
+    trashCost: { clicks: number; credits: number };
+    visibility: "public";
+  };
+  corpFortLastIceLoop?: { hit: 1; extraJackOutCredits: 4 };
+  corpEncounterRdExchange?: { kind: "reveal_top_and_replace_installed_source_with_rezzed_ice" };
+  corpEncounterProfileCopy?: { kind: "copy_current_rezzed_ice_profile_for_half_rez" };
+  corpFortTrashProtection?: { kind: "other_cards_and_return_advanced_root_on_runner_trash" };
+  runnerCentralPileShunt?: { from: "rd"; to: "hq" } | { from: "hq"; to: "rd" };
+  corpRunnerDrawDie?: { kind: "gain_one_or_tagged_discard_per_runner_draw" };
+  corpDamageControl?: {
+    preventRunnerIceTrashCredits: 4;
+    runnerTrashBadPublicityLimit: 4;
+  };
+  runnerInstalledCorpTrashProhibition?: {
+    kind: "protect_installed_runner_hardware" | "protect_other_installed_runner_resources";
+  };
+  runnerScoreBonusInterrupt?: {
+    kind: "prevent_scored_agenda_bonus";
+    creditCost: 6;
+  };
+  runnerAgendaScoreLicense?: {
+    kind: "bad_publicity_on_score_no_runner_agenda_win";
+    scoreBadPublicity: 1;
+  };
   runnerAgendaSubtypeLicense?: {
     kind: "bonus_for_stealing_chosen_agenda_subtype";
     choices: readonly ("black_ops" | "gray_ops" | "research")[];
@@ -175,7 +202,15 @@ export type CardMechanicalDefinition = {
     | { kind: "corp_may_trash_two_icebreakers" }
     | { kind: "corp_may_shuffle_archives_into_rd" }
     | { kind: "runner_forgo_actions"; amount: 2 }
-    | { kind: "runner_draw_cards"; count: number };
+    | { kind: "runner_draw_cards"; count: number }
+    | { kind: "runner_may_install_hardware_from_grip_free" }
+    | { kind: "remove_corp_bad_publicity"; count: 3 };
+  runnerProgramRipCounterSink?: {
+    kind: "redirect_rip_counter_then_trash_at_run_end";
+    trashThreshold: number;
+  };
+  runnerPlayTopOfHeap?: { kind: "play_top_as_from_grip_exile_prep" };
+  runnerHardwareTrashReplacement?: { kind: "return_hardware_to_grip" };
   runnerHardwareCollateralOnTrash?: {
     kind: "trash_decks_and_non_cybernetic_hardware";
   };
@@ -533,6 +568,7 @@ type AddressableMechanicalFamilyKey =
   | "accessHooks"
   | "agendaAccessReplacement"
   | "corpTrashInstalledRunnerSource"
+  | "corpProgramInstallMarker"
   | "corpUtility"
   | "runnerDamageDeferral"
   | "orderedRunnerProgramHost"
@@ -678,6 +714,19 @@ type CanonicalMechanicalFamilies = Omit<
     | "runnerHardwareCollateralOnTrash"
     | "runnerLicenseCorpTrash"
     | "runnerAgendaSubtypeLicense"
+    | "runnerAgendaScoreLicense"
+    | "runnerScoreBonusInterrupt"
+    | "runnerInstalledCorpTrashProhibition"
+    | "runnerHardwareTrashReplacement"
+    | "runnerProgramRipCounterSink"
+    | "runnerPlayTopOfHeap"
+    | "corpFortLastIceLoop"
+    | "corpEncounterRdExchange"
+    | "corpEncounterProfileCopy"
+    | "corpFortTrashProtection"
+    | "runnerCentralPileShunt"
+    | "corpRunnerDrawDie"
+    | "corpDamageControl"
     | "runnerRdTopTrashAfterSuccess"
     | "runnerLicenseEncounterBreak"
     | "runnerRunCreditAdvance"
