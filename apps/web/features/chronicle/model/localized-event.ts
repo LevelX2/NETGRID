@@ -1,4 +1,5 @@
 import { runnerTitleRecallChronicle } from "./chronicle-runner-title-recall";
+import { hostedOperationChronicle } from "./chronicle-hosted-operations";
 import { runnerBadPublicityChronicle } from "./chronicle-runner-bad-publicity";
 import { installedIceProtectionChronicle } from "./chronicle-installed-ice-protection";
 import { paidBreakCountertraceChronicle } from "./chronicle-paid-break-countertrace";
@@ -1010,6 +1011,9 @@ export function formatSemanticChronicleEvent(
   const countertrace = paidBreakCountertraceChronicle(event, context);
   if (countertrace.title) result.title = countertrace.title;
   if (countertrace.cleanup) result.title += " " + countertrace.cleanup;
+  const hostedOperation = hostedOperationChronicle(event,context);
+  if (hostedOperation.title) result.title = hostedOperation.title;
+  if (hostedOperation.cleanup.length) result.title += " " + hostedOperation.cleanup.join(" ");
 
   const paidHqReview = discardPriceHqChronicle(event, context);
   if (paidHqReview) result.title = paidHqReview;

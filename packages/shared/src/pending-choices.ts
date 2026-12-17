@@ -52,6 +52,7 @@ export const SUCCESSFUL_RUN_HQ_OPERATION_REVIEW =
 export type ChoicePresentationKey =
   | "paid_break_countertrace"
   | "installed_ice_trash_protection"
+  | "scored_agenda_host_operations"
   | "corp_run_start_self_move"
   | "corp_swapped_ice_rez"
   | "corp_printed_fort_advance"
@@ -419,6 +420,15 @@ export type ChoiceRequest = {
     originDefinitionId: CardDefinitionId;
     after: "none" | "continue_encounter" | "finish_successful_run";
     printedTagAfter?: number;
+  };
+  /** Scoring-time authority for the private Operation search. */
+  scoredAgendaHostOperations?: {
+    agendaId: CardInstanceId;
+    agendaDefinitionId: CardDefinitionId;
+    scoreVersion: number;
+    scoreDifficulty: number;
+    advancementCounters: number;
+    maximum: number;
   };
   privateHqOperationReview?: {
     runId: RunId;

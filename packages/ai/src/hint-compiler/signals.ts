@@ -1011,6 +1011,10 @@ export function derivedTacticSignals(
       if (subroutine.kind === "prohibit_break_next_ice")
         signals.add("corp_ice.run_lock");
     }
+    if (engine.scoredAgenda?.kind === "score_host_operations_per_excess_advancement") {
+      signals.add("archives.corp_recovery");
+      signals.add("corp.score_host_operations");
+    }
     if (
       engine.corpUtility?.kind === "corp_archives_to_hq" &&
       engine.corpUtility.filter?.cardType === "ice"

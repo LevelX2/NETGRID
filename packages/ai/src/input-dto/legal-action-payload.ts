@@ -1,3 +1,4 @@
+import { isCardDefinitionId } from "@netgrid/shared";
 import { validateEncounterStrengthPreparationQuote } from "../corp/defense/encounter-strength-preparation-quote";
 import { validateRunnerTrashCostReductionQuote } from "../actions/runner-trash-cost-reduction-facts";
 import { corpRunnerWindowProjectionIsBound } from "../corp/defense/corp-action-risk-projection";
@@ -85,6 +86,23 @@ export function sanitizeLegalActionPayload(
   const result: NonNullable<LegalAction["payload"]> = {
     ...sanitizeAllowedPrimitiveRecord(payload, LEGAL_ACTION_PAYLOAD_KEYS),
   };
+  if (payload.corpOperationOrigin !== undefined) {
+    if (action.side !== "corp" || action.type !== "play_operation" ||
+        payload.corpOperationOrigin !== "scored_agenda_hosted" ||
+        typeof payload.corpOperationHostId !== "string" ||
+        !isCardDefinitionId(payload.corpOperationHostDefinitionId) ||
+        action.source !== payload.cardId)
+      throw Error("invalid_hosted_operation_action_origin");
+    result.corpOperationOrigin = payload.corpOperationOrigin;
+    result.corpOperationHostId = payload.corpOperationHostId;
+    result.corpOperationHostDefinitionId = payload.corpOperationHostDefinitionId;
+  }
+  if (payload.scoreHostedOperationAllowance !== undefined) {
+    if (action.type !== "score_agenda" || action.side !== "corp" ||
+        !isNonNegativeSafeInteger(payload.scoreHostedOperationAllowance))
+      throw Error("invalid_hosted_operation_score_allowance");
+    result.scoreHostedOperationAllowance = payload.scoreHostedOperationAllowance;
+  }
   if (
     payload.cardImplementationEffectKind ===
     "temporarily_derez_rezzed_ice_by_title"

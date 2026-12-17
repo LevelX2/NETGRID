@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 56 registriert · 18 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 57 registriert · 17 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -12,7 +12,7 @@ Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nu
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 32 von 37 Karten registriert
+[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 33 von 37 Karten registriert
 
 ### Agenda
 
@@ -36,7 +36,7 @@ Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nu
 
 #### CM-C003 · Tresor für Notfallpläne / Contingency Plans Storage Vault
 
-**Agenda – Asset** · Entwicklungsbedarf 4 · Agendapunkte 2 · Uncommon · **Nur Quelle** · PDF S. 1 · Zeile 1 · Spalte 3
+**Agenda – Asset** · Entwicklungsbedarf 4 · Agendapunkte 2 · Uncommon · [ID 1003](../../packages/cards/src/specs/chrysalid-matrix/cm_c003_contingency-plans-storage-vault.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 1 · Zeile 1 · Spalte 3
 
 **DE** Wenn du diese Agenda wertest, darfst du für jeden Entwicklungsmarker über ihrem Entwicklungsbedarf das Archiv nach einer Operation durchsuchen oder eine Operation aus dem HQ wählen. Zeige dem Runner die jeweilige Operation und lege sie verdeckt auf diese Agenda. Du darfst jede darauf liegende Operation spielen, als wäre sie im HQ gespeichert.
 

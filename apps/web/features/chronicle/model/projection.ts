@@ -315,6 +315,7 @@ export function shouldSuppressChronicleEventItem(
   }
   if (actionType === "resolve_choice") {
     if (typeof payload.iceTrashAttemptResult === "string") return false;
+    if (typeof payload.scoredAgendaHostedOperationStage === "string") return false;
     if (typeof payload.licenseBreakerTrashDecision === "string") return false;
     if (
       typeof payload.licenseRunnerDrawStage === "string" ||

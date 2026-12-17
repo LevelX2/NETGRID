@@ -103,6 +103,42 @@ export function publicContextForAction(
       context[key] = value;
   }
 
+  const scoredVault = legalAction.payload;
+  if (scoredVault?.scoredAgendaHostedOperationStage === "offered" ||
+      scoredVault?.scoredAgendaHostedOperationStage === "stored" ||
+      scoredVault?.scoredAgendaHostedOperationStage === "declined") {
+    const host = scoredVault.scoredAgendaHostedOperationHostDefinitionId;
+    if (typeof host !== "number" || !Number.isSafeInteger(host))
+      throw Error("public_scored_agenda_operation_host_unbound");
+    context.scoredAgendaHostedOperationHostDefinitionId = host;
+    context.scoredAgendaHostedOperationStage = scoredVault.scoredAgendaHostedOperationStage;
+    if (scoredVault.scoredAgendaHostedOperationStage === "offered") {
+      const amount = scoredVault.scoredAgendaHostedOperationMaximum;
+      if (typeof amount !== "number" || !Number.isSafeInteger(amount) || amount <= 0)
+        throw Error("public_scored_agenda_operation_host_allowance_unbound");
+      context.scoredAgendaHostedOperationMaximum = amount;
+    } else {
+      const count = scoredVault.scoredAgendaHostedOperationCount;
+      const ids = scoredVault.scoredAgendaHostedOperationDefinitionIds;
+      if (typeof count !== "number" || !Number.isSafeInteger(count) || count < 0 ||
+          typeof ids !== "string" || !/^(?:[1-9]\d*(?:,[1-9]\d*)*)?$/.test(ids) ||
+          (ids ? ids.split(",").length : 0) !== count)
+        throw Error("public_scored_agenda_operation_host_result_unbound");
+      context.scoredAgendaHostedOperationCount = count;
+      context.scoredAgendaHostedOperationDefinitionIds = ids;
+    }
+  }
+  if (scoredVault?.corpOperationOrigin === "scored_agenda_hosted" &&
+      typeof scoredVault.corpOperationHostDefinitionId === "number") {
+    context.corpOperationHostDefinitionId = scoredVault.corpOperationHostDefinitionId;
+    context.corpOperationOrigin = scoredVault.corpOperationOrigin;
+    context.corpOperationHostPlayCredits = legalAction.type === "play_operation"
+      ? legalAction.costs.reduce((sum,c)=>sum+(c.credits ?? 0),0)
+      : Number(scoredVault.paidBreakerCountertracePlayCredits ?? 0);
+    context.corpOperationHostPlayActions = legalAction.type === "play_operation"
+      ? legalAction.costs.reduce((sum,c)=>sum+(c.clicks ?? 0),0)
+      : 0;
+  }
   const iceTrashResult = legalAction.payload?.iceTrashAttemptResult;
   const iceTrashServer = legalAction.payload?.iceTrashAttemptServerId;
   if (

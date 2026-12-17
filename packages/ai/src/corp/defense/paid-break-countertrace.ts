@@ -38,9 +38,14 @@ function boundOffers(input: AiDecisionInput, action: LegalAction, choice: Pendin
       quote.runId !== run!.runId || quote.iceId !== iceId ||
       quote.traceProfile !== view.traceRulesProfile ||
       quote.sourceId !== option.id || quote.sourceId !== option.value ||
-      !view.own.gripOrHq.some((card) =>
-        card.known && card.instanceId === quote.sourceId && card.definitionId === quote.sourceDefinitionId && card.type === "operation",
-      ) ||
+      !(quote.hostedAgenda
+        ? view.own.scoreArea.some(card=>card.known && card.instanceId===quote.hostedAgenda?.cardId &&
+            card.definitionId===quote.hostedAgenda?.definitionId) &&
+          view.specialZones?.setAside.some(card=>card.known && card.instanceId===quote.sourceId &&
+            card.definitionId===quote.sourceDefinitionId && card.hostedOn===quote.hostedAgenda?.cardId &&
+            card.type==="operation")
+        : view.own.gripOrHq.some(card=>card.known && card.instanceId===quote.sourceId &&
+            card.definitionId===quote.sourceDefinitionId && card.type==="operation")) ||
       !planningCardByDefinitionId(quote.sourceDefinitionId)?.engine.runEncounterInterventions?.some(
         (effect) => effect.kind === "paid_break_prevention_trace",
       )

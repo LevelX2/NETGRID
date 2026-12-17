@@ -1826,6 +1826,21 @@ export function assertCardSpecContract(spec: CardSpec): void {
         );
     }
   }
+  const scoredHost = engine.scoredAgenda as Record<string, unknown> | undefined;
+  if (scoredHost?.kind === "score_host_operations_per_excess_advancement") {
+    const path = "$cardSpec.engine.scoredAgenda";
+    closedObject(scoredHost, new Set(["kind", "capabilityKey", "addressability",
+      "perExcessAdvancementCounters", "sourceZones", "revealWhenHosted",
+      "playAsStoredInHq", "visibility"]), path);
+    if (identity.side !== "corp" || identity.cardType !== "agenda" ||
+        typeof scoredHost.perExcessAdvancementCounters !== "number" ||
+        !Number.isSafeInteger(scoredHost.perExcessAdvancementCounters) ||
+        scoredHost.perExcessAdvancementCounters <= 0 ||
+        !Array.isArray(scoredHost.sourceZones) || scoredHost.sourceZones.join(",") !== "hq,archives" ||
+        scoredHost.revealWhenHosted !== true || scoredHost.playAsStoredInHq !== true ||
+        scoredHost.visibility !== "hidden_info_barrier")
+      invalid(path,"requires a Corp scored agenda, positive overadvance ratio, typed private zones and public revelation");
+  }
   const chooser = engine.icebreakerSubtypeChange as
     | Record<string, unknown>
     | undefined;

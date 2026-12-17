@@ -1,3 +1,4 @@
+import { scoreOperationHostingBinding } from "./score-host-operations";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type { AiDecisionInput, CanonicalCapabilityId } from "@netgrid/shared";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
@@ -65,6 +66,7 @@ export function bindSelectedCorpScoreChoiceContinuation(
           iceMarkChoiceBinding?: unknown;
           hqAgendaShuffleChoiceBinding?: unknown;
           scoreDrawChoiceBinding?: unknown;
+          scoreOperationHostingBinding?: unknown;
         };
       }
     | undefined;
@@ -182,12 +184,15 @@ export function bindSelectedCorpScoreChoiceContinuation(
     moduleState.signal?.terminalScore !== true
       ? corpScoreDrawBinding(input, sourceDefinitionId, selectedAction)
       : undefined;
+  const hostingBinding = continuationFamily === "corp_scored_agenda_on_score"
+    ? scoreOperationHostingBinding(input, sourceDefinitionId, selectedAction) : undefined;
   moduleState.choiceContinuation = {
     family: continuationFamily,
     selectedActionId: result.route.head.actionId,
     selectedAtStateVersion: input.playerView.stateVersion,
     targetCardId,
     ...(scoreDrawChoiceBinding ? { scoreDrawChoiceBinding } : {}),
+    ...(hostingBinding ? { scoreOperationHostingBinding: hostingBinding } : {}),
     ...(continuationFamily === "corp_advancement_counter"
       ? { originSourceCardId: selectedAction!.source }
       : {}),

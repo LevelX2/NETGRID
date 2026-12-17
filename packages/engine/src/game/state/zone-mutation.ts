@@ -94,8 +94,47 @@ export function moveCorpCardToArchivesFaceup(
   card.zone = { side: "corp", zone: "archives" };
 }
 
+export function hostOperationOnScoredAgenda(
+  state: GameState,
+  cardId: CardInstanceId,
+  agendaId: CardInstanceId,
+): void {
+  removeFromAllZones(state, cardId);
+  ensureSpecialZones(state).setAside.push(cardId);
+  state.cardInstances[cardId] = {
+    ...mustInstance(state.cardInstances, cardId),
+    zone: {
+      side: "special",
+      zone: "set_aside",
+      visibility: "side_private",
+      visibilitySide: "corp",
+    },
+    faceup: false,
+    rezzed: false,
+    scoredAgendaHostedOperation: true,
+  };
+  setHostedOn(state, cardId, agendaId);
+}
+
+export function retireScoredAgendaHostedOperations(
+  state: GameState,
+  agendaId: CardInstanceId,
+): void {
+  if (!state.corp.scoreArea.includes(agendaId)) return;
+  for (const id of state.specialZones?.setAside.slice() ?? []) {
+    const card = state.cardInstances[id];
+    if (card?.scoredAgendaHostedOperation && card.hostedOn === agendaId)
+      moveCorpCardToArchivesFaceup(state, id);
+  }
+}
+
 export function removeFromAllZones(state: GameState, cardId: string): void {
   const instanceBeforeMove = state.cardInstances[cardId];
+  if (instanceBeforeMove?.scoredAgendaHostedOperation) {
+    delete instanceBeforeMove.scoredAgendaHostedOperation;
+    delete instanceBeforeMove.hostedOn;
+  }
+  retireScoredAgendaHostedOperations(state, cardId);
   if (state.run?.rezLockedIceId === cardId) delete state.run.rezLockedIceId;
   noteRunnerInstallationDeparture(state, cardId);
   forgetTurnDerezTarget(state, cardId);

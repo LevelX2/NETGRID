@@ -481,6 +481,10 @@ export function choicePromptPresentationLabel(
         "choicePromptEncounterAugmentation",
         { amount: encounterAugmentationAmount(choice) },
       );
+    case "scored_agenda_host_operations":
+      return actionPresentationText(locale,"choicePromptScoredAgendaHostOperations",{
+        amount:choice.maxSelections,
+      });
     case "installed_ice_trash_protection":
       return actionPresentationText(
         locale,

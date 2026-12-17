@@ -1936,6 +1936,7 @@
       "badge": "Hosted"
     },
     "specialZones": {
+      "hostedOperations": "Operations on {host}",
       "title": "Special zones",
       "setAside": "Set aside",
       "removed": "Removed from the game"
@@ -3062,6 +3063,11 @@
       "installedArchivesRecoveryOpen": "{source}: paid {actions} action and {credits} credits to search Archives.",
       "installedArchivesRecoveryResolved": "{source}: revealed {target} and moved it from Archives to HQ.",
       "temporaryIceTrashTarget": "Encountered ICE · {card}",
+      "scoreHostOperationsOffered": "{host}: Corp may reveal and host up to {maximum} Operations from HQ or Archives.",
+      "scoreHostOperationsStored": "{host}: revealed {cards} and hosted them face down.",
+      "scoreHostOperationsDeclined": "{host}: Corp did not store any Operations.",
+      "scoreHostOperationsPlayed": "{card} played from {host} for {actions, plural, one {# action} other {# actions}} and {credits} credits.",
+      "scoreHostOperationsRetired": "{host} left play; {cards} went to Archives face up.",
       "paidBreakCountertraceWindow": "Paid {credits} credits for the icebreaker. Corp may respond.",
       "paidBreakCountertraceDeclined": "Corp passes. Resolve the paid break.",
       "paidBreakCountertracePlayed": "Played {card} for {credits} credits against {ice}. Trace {trace}.",

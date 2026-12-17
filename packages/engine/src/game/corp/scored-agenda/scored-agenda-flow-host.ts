@@ -41,6 +41,10 @@ export type ScoredAgendaFlowHost = {
     effectiveHasSubtype: (cardId: CardInstanceId, subtype: string) => boolean;
   };
   zones: {
+    hostOperationOnScoredAgenda: (
+      cardId: CardInstanceId,
+      agendaId: CardInstanceId,
+    ) => void;
     removeFromAllZones: (cardId: CardInstanceId) => void;
     cleanupEmptyRemotes: () => void;
     corpInstalledCardIds: () => CardInstanceId[];

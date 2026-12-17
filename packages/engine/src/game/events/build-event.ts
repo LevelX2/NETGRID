@@ -104,6 +104,17 @@ export function buildEventWithHost(
     legalAction,
     host.publicContext.deps,
   );
+  const retiredAgendaOperations = (previousState.specialZones?.setAside ?? []).flatMap(id => {
+    const before = previousState.cardInstances[id], after = state.cardInstances[id];
+    const hostId = before?.scoredAgendaHostedOperation ? before.hostedOn : undefined;
+    const agenda = hostId ? previousState.cardInstances[hostId] : undefined;
+    const currentHost = hostId ? state.cardInstances[hostId] : undefined;
+    if (!hostId || !before || !agenda || !after?.faceup || !state.corp.archives.includes(id) ||
+        (state.corp.scoreArea.includes(hostId) && currentHost?.controller === "corp")) return [];
+    return [{ agendaDefinitionId: agenda.definitionId, operationDefinitionId: before.definitionId }];
+  });
+  if (retiredAgendaOperations.length)
+    actionContext.retiredAgendaHostedOperations = retiredAgendaOperations;
   const turnStartOrderResolved = publicResolvedTurnStartOrder(
     previousState,
     legalAction,

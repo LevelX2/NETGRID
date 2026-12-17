@@ -49,6 +49,7 @@ import {
   cleanupEmptyRemotes,
   createRemote,
   removeFromAllZones,
+  hostOperationOnScoredAgenda,
 } from "../state/zone-mutation";
 import { buildLegalAction as action } from "../turn/action-builders";
 import { corpNewDataFortCreationLocked } from "../turn/corp-data-fort-lock";
@@ -769,6 +770,8 @@ export function createScoredEconomyRuntimeHosts(
           ),
       },
       zones: {
+        hostOperationOnScoredAgenda: (cardId, agendaId) =>
+          hostOperationOnScoredAgenda(state, cardId, agendaId),
         removeFromAllZones: (cardId) => removeFromAllZones(state, cardId),
         cleanupEmptyRemotes: () => cleanupEmptyRemotes(state),
         corpInstalledCardIds: () => corpInstalledCardIds(state),

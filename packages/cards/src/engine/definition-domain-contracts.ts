@@ -1445,6 +1445,14 @@ export type CardVirusCounterImplementation = {
 
 export type CardScoredAgendaImplementation =
   | {
+      kind: "score_host_operations_per_excess_advancement";
+      perExcessAdvancementCounters: number;
+      sourceZones: readonly ["hq", "archives"];
+      revealWhenHosted: true;
+      playAsStoredInHq: true;
+      visibility: "hidden_info_barrier";
+    }
+  | {
       kind: "score_draw_or_install_hq_non_agenda";
       drawCount: number;
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;

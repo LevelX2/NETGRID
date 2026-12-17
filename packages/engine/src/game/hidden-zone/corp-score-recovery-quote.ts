@@ -1,3 +1,4 @@
+import { corpOperationOrigin } from "../../mechanics/corp-operation-origin";
 import type {
   CardDefinition,
   CorpScoreRecoveryQuote,
@@ -20,7 +21,7 @@ export function quoteCorpScoreRecovery(
     action.type !== "play_operation" ||
     action.expiresAtStateVersion !== state.stateVersion ||
     !action.source ||
-    !state.corp.hq.includes(action.source) ||
+    !corpOperationOrigin(state,action.source) ||
     utility?.kind !== "corp_archives_to_hq" ||
     (utility.maxSelections !== undefined && utility.maxSelections !== 1) ||
     utility.filter !== undefined

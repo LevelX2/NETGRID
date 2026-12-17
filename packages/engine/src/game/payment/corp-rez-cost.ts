@@ -1,3 +1,4 @@
+import { corpOperationOrigin } from "../../mechanics/corp-operation-origin";
 import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
 import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
 import { corpMayRezWithPrintedRestriction } from "../rez/corp-printed-rez-restrictions";
@@ -107,10 +108,9 @@ export function operationIceRezCreditReduction(
   if (
     !source ||
     source.controller !== "corp" ||
-    source.zone.side !== "corp" ||
     !(
-      (source.zone.zone === "hq" && state.corp.hq.includes(sourceId)) ||
-      (source.zone.zone === "archives" &&
+      corpOperationOrigin(state,sourceId) ||
+      (source.zone.side === "corp" && source.zone.zone === "archives" &&
         state.corp.archives.includes(sourceId))
     ) ||
     definitionFor(state, sourceId).type !== "operation"

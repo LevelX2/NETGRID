@@ -1269,4 +1269,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1008, "installed_ice_trash_protection_and_recovery"],
   [1010, "corp_sysop_root_support"],
   [1036, "corp_return_installed_runner_title_copies"],
+  [1003, "score_host_operations_per_excess_advancement"],
 ];

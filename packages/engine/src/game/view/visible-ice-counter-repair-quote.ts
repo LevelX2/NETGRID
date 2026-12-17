@@ -1,3 +1,4 @@
+import { corpOperationOrigin } from "../../mechanics/corp-operation-origin";
 import {
   boundOperationIceRepair,
   maintenanceRepairOperationEffects,
@@ -48,7 +49,7 @@ export function visibleIceCounterRepairQuote(
       if (
         !onPlay ||
         !sequence ||
-        !state.corp.hq.includes(action.source) ||
+        !corpOperationOrigin(state,action.source) ||
         action.abilityRef?.sourceAbilityId !== onPlay.sourceAbilityId
       )
         throw Error("operation_ice_repair_binding_invalid");

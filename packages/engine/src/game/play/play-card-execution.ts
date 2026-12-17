@@ -1,4 +1,5 @@
 import { assertRunnerTitleRecallOffer } from "./corp-operation-runner-title-recall";
+import { assertCorpOperationPlayOrigin } from "../../mechanics/corp-operation-origin";
 import { boundNamedIceDerezPrice } from "./named-ice-derez-event";
 import { assertPartitionCounterOperationOffer } from "./corp-operation-partition-counters";
 import { assertCorpOperationSurchargeOffer } from "../payment/corp-operation-surcharge";
@@ -266,6 +267,7 @@ function executePlayOperationAction(
 ): void {
   if (!legalAction.payload?.cardId)
     throw new Error("Die Operation hat keine gueltige Karte.");
+  assertCorpOperationPlayOrigin(host.state,legalAction,String(legalAction.payload.cardId));
   const operationCreditCost = requiredCreditCost(
     legalAction,
     "Die Operation hat keine gueltigen Credit-Kosten.",
