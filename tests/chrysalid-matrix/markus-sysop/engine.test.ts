@@ -26,7 +26,7 @@ it.each(["hq", "rd"] as const)(
     f.state.runner.clicks = 0;
     f.state.corp.credits = 0;
     expect(cardSpec.text.rulesText).toContain(
-      "The Corp must install and rez that ice",
+      "The Corp must install it outermost on that fort and rez it, both free.",
     );
     expect(
       getLegalActions(f.state, "runner")

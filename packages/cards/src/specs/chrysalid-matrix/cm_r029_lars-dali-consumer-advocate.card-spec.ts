@@ -15,7 +15,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "At the start of each of your turns, lose [2] and forgo your next action. If you have one or more tags at the end of any of your turns, trash Lars Dali, Consumer Advocate. That trashing cannot be prevented. If the Corp has already scored any agenda of a particular name, all agendas with that name get +2 difficulty.\n\nOnly one unique card of a particular name can be in play at a time. If for some reason more than one is in play, trash all but one.",
+      "At the start of your turn, lose [2] and forgo your next action. If tagged at the end of your turn, trash Lars Dali. This cannot be prevented.\nAgendas with a title the Corp has already scored have +2 difficulty.\nOnly one unique card per title may be in play. Trash all extra copies.",
     capabilityText: [
       {
         capabilityKey: taggedDeparture,
@@ -26,7 +26,7 @@ export const cardSpec = {
       de: {
         title: "Lars Dali, Verbraucherschützer",
         rulesText:
-          "Verliere zu Beginn jedes deiner Züge [2] und verzichte auf deine nächste Aktion. Hast du am Ende deines Zuges mindestens einen Tag, trashe Lars Dali. Dieser Trash kann nicht verhindert werden.\n\nHat die Korp bereits eine Agenda eines bestimmten Namens gewertet, erhöht sich der Entwicklungsbedarf aller Agenden dieses Namens um 2.\n\nEs darf jeweils nur eine einzigartige Karte desselben Namens im Spiel sein. Sind mehrere im Spiel, trashe alle bis auf eine.",
+          "Zu Beginn deines Zuges verliere [2] und verzichte auf deine nächste Aktion. Hast du bei Zugende einen Tag oder mehr, trashe Lars Dali unverhinderbar.\nVon der Korp bereits gewertete Agendatitel haben +2 Entwicklungsbedarf.\nNur eine einzigartige Karte je Titel im Spiel. Trashe alle überzähligen Kopien.",
         capabilityText: [
           {
             capabilityKey: taggedDeparture,

@@ -5,7 +5,7 @@ export const cardSpec={
   identity:{cardDefinitionId:cardDefinitionId(1061),title:"Headmaster, Wilson Memorial Academy",side:"runner",cardType:"resource"},
   text:{
     schemaVersion:"canonical-card-text-v1",
-    rulesText:"At the start of each of your turns, either trash an installed connection or the Corp gives you a tag. Then, gain [1] for every two installed connections.\nA, A, [1]: Gain three actions which you must use to make three runs on three different forts. Use this ability only once per turn.\nT: Prevent any amount of meat damage.\nOnly one unique card of a particular name can be in play at a time. If for some reason more than one is in play, trash all but one.",
+    rulesText:"At the start of your turn, trash an installed Connection or take a tag from the Corp. Then gain [1] per two installed Connections.\nA, A, [1]: Gain three actions. You must use them to run three different forts. Once per turn.\nT: Prevent any amount of meat damage.\nOnly one unique card per title may be in play. Trash all extra copies.",
     capabilityText:[
       {capabilityKey:capabilityKey("connection_upkeep_distinct_fort_runs"),actionLabel:"Run on three different forts"},
       {capabilityKey:capabilityKey("damage_prevention_sources_damage_prevention"),actionLabel:"Trash to prevent all meat damage"},
@@ -13,7 +13,7 @@ export const cardSpec={
     localizations:{
       de:{
         title:"Schulleiter der Wilson Memorial Academy",
-        rulesText:"Trashe zu Beginn jedes deiner Züge einen installierten Kontakt oder die Korp gibt dir einen Tag. Erhalte dann [1] je zwei installierte Kontakte.\nA, A, [1]: Erhalte drei Aktionen, mit denen du drei Runs auf drei verschiedene Forts durchführen musst. Nutze diese Fähigkeit nur einmal pro Zug.\nT: Verhindere beliebig viel Fleischschaden.\nEs darf jeweils nur eine einzigartige Karte desselben Namens im Spiel sein. Sind mehrere im Spiel, trashe alle bis auf eine.",
+        rulesText:"Bei deinem Zugbeginn trashe einen installierten Kontakt oder die Korp gibt dir einen Tag. Dann erhalte [1] je zwei installierte Kontakte.\nA, A, [1]: Einmal pro Zug drei Aktionen erhalten. Führe damit Runs auf drei verschiedene Forts durch.\nT: Verhindere beliebig viel Fleischschaden.\nNur eine einzigartige Karte je Titel im Spiel. Trashe alle überzähligen Kopien.",
         capabilityText:[
           {capabilityKey:capabilityKey("connection_upkeep_distinct_fort_runs"),actionLabel:"Drei verschiedene Forts angreifen"},
           {capabilityKey:capabilityKey("damage_prevention_sources_damage_prevention"),actionLabel:"Trashen, um sämtlichen Fleischschaden zu verhindern"},

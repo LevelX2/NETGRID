@@ -5,16 +5,14 @@ Branchbasis war der geprüfte Paket-1-Stand
 [zweisprachige Spoiler](../../../spoiler/chrysalid-matrix.md) ist die im
 Checkout verfügbare Transkription. Die verlinkten privaten Original-PDFs
 wurden nicht eingesehen. Die Illustrationen sind neu erzeugte native
-Originale; aktive Bildfamilien und Druckfassungen bleiben unberührt.
-**Lokaler Vollkartensatz durch Codex ausstehend.**
-
+Originale. Die 29 Karten sind mit deutschen und englischen Vollbildern aktiv.
 
 Nach der unabhängigen Integration von Paket 1 wurde dieser Arbeitsbranch
 mit `origin/main` (`01a67aa3fe9f7a5da70b8ebcd36f55e7beaadea5`) abgeglichen.
 Die dort bereits aktiven 45 zweisprachigen Chrysalid-Familien und
 die bestehenden RIP-Vollkarten wurden unverändert übernommen. Der anschließende reine Dokumentationsstand von main
 (`fb59cf3134d90b26a3cd7360dc7ba7acb604b23f`) ist ebenfalls
-enthalten. Die neuen Abbildungen bleiben reine Bildquellen. Bestehende Zufallszwecke behalten
+enthalten. Bestehende Zufallszwecke behalten
 ihre Wire-IDs; die neuen Würfelzwecke für Deus/Sprachbox verwenden
 separate IDs 79 und 80.
 
@@ -388,7 +386,10 @@ mit Bleed und Ausschnittmaske. Die Prüfübersicht
 (SHA-256 `541bb0e10d94e130593619d35ae68242816cf5d2b8c2cb852e276917dbfc270d`)
 enthält keine gerenderten Vollkarten. Die tatsächliche
 Render-Zuordnung bestätigt 74 Printings, Quell-IDs, Titel, Maße
-und Dateihashes. Die 45 vorhandenen Manifestbestände, WebPs,
-Aktivierungszähler und Anzeige-Registrierungen wurden nicht
-verändert. Erst lokal sind die 58 DE/EN-Vollkarten mit Impact
-zu setzen, zu sichten und regulär zu aktivieren.
+und Dateihashes. Die 90 bisherigen Vollkarten sind laut Hashvergleich unverändert.
+
+Für den lokalen Satz wurden die Regeltexte von 23 Karten in Deutsch oder
+Englisch gestrafft. CM-C035 (DE) und CM-R024 (DE/EN) nutzen zwei Titelzeilen.
+Die Schriftprüfung hat Impact für alle 148 Titel bestätigt. Nach Sichtprüfung
+der 58 neuen Vollkarten und Manifestprüfung sind alle 74 Karten mit je einer
+deutschen und englischen Fassung in 756 × 1056 Pixeln aktiv.

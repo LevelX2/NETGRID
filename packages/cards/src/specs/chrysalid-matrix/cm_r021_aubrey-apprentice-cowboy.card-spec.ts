@@ -13,7 +13,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "At the start of each of your turns, put [1] from the bank on Aubrey, Apprentice Cowboy.\n\nA: Take all the bits from Aubrey.\n\n[2]: Make two consecutive runs. If both these runs are successful, forgo your next action; otherwise, forgo your next two actions. Use this ability only once per turn and only at the end of your turn.\n\nOnly one unique card of a particular name can be in play at a time. If for some reason more than one is in play, trash all but one.",
+      "At the start of your turn, put [1] from the bank on Aubrey.\nA: Take all credits from Aubrey.\n[2]: Once at the end of your turn, make two consecutive runs. If both succeed, forgo your next action. Otherwise forgo your next two.\nOnly one unique card per title may be in play. Trash all extra copies.",
     capabilityText: [
       { capabilityKey: withdraw, actionLabel: "Take all hosted credits" },
       {
@@ -26,7 +26,7 @@ export const cardSpec = {
       de: {
         title: "Aubrey, Cowboy in Ausbildung",
         rulesText:
-          "Lege zu Beginn jedes deiner Züge [1] aus der Bank auf Aubrey.\n\nA: Nimm alle Credits von Aubrey.\n\n[2]: Führe zwei Runs hintereinander durch. Sind beide erfolgreich, verzichte auf deine nächste Aktion. Andernfalls verzichte auf deine nächsten zwei Aktionen. Nutze diese Fähigkeit nur einmal pro Zug und nur am Ende deines Zuges.\n\nEs darf jeweils nur eine einzigartige Karte desselben Namens im Spiel sein. Sind mehrere im Spiel, trashe alle bis auf eine.",
+          "Lege zu Beginn deines Zuges [1] aus der Bank auf Aubrey.\nA: Nimm alle Credits von Aubrey.\n[2]: Einmal am Ende deines Zuges zwei Runs in Folge durchführen. Verzichte bei zwei Erfolgen auf deine nächste Aktion, sonst auf die nächsten zwei.\nNur eine einzigartige Karte je Titel im Spiel. Trashe alle überzähligen Kopien.",
         capabilityText: [
           {
             capabilityKey: withdraw,

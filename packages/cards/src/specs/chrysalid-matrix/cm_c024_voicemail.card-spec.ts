@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "→ If you pay [1], Runner must jack out, or approach the outermost piece of ice on another random data fort instead of passing Voicemail. The run is now considered to be a run on that data fort. If there is no ice on that fort, Runner is considered to have passed the last piece of ice on that fort.\n→ If you pay [1], end the run.\n→ End the run.\nWhen you rez Voicemail, gain 1 Bad Publicity point.",
+      "→ If you pay [1], Runner must jack out or approach the outermost ice on another random fort instead of passing Voicemail. The run now targets that fort. If it has no ice, Runner is considered to have passed its last ice.\n→ If you pay [1], end the run.\n→ End the run.\nOn rez, gain 1 Bad Publicity point.",
     localizations: {
       de: {
         title: "Sprachbox",
         rulesText:
-          "→ Wenn du [1] zahlst, muss der Runner ausstöpseln oder sich dem äußersten ICE eines zufällig bestimmten anderen Datenforts nähern, anstatt die Sprachbox zu passieren. Der Run gilt jetzt als Run auf dieses Datenfort. Ist dort kein ICE installiert, gilt das letzte ICE an diesem Fort als passiert.\n→ Wenn du [1] zahlst, beende den Run.\n→ Beende den Run.\nBeim Rezzen der Sprachbox erhältst du 1 Punkt schlechte Publicity.",
+          "→ Zahlst du [1], muss der Runner ausstöpseln oder statt der Passage das äußerste ICE eines anderen zufälligen Forts ansteuern. Der Run gilt nun diesem Fort. Ohne ICE gilt dort das letzte ICE als passiert.\n→ Zahlst du [1], endet der Run.\n→ Beende den Run.\nBeim Rezzen erhältst du 1 Punkt schlechte Publicity.",
       },
     },
   },

@@ -92,6 +92,11 @@ export function normalCardGeometry(cardDefinitionId, family, iceKind = "wall", l
   // Normal cards retain their type's standard picture and text windows.
   // Longer rules need editing in the canonical CardSpec, never a larger box.
   const result = geometry(family, iceKind);
+  // Voicemail carries three printed subtypes in the narrow wall strip.
+  if (cardDefinitionId === 1024 && locale === "de") {
+    if (family !== "ice" || iceKind !== "wall") throw Error("Voicemail requires the wall frame.");
+    result.type.fontFamily = '"Arial Narrow",Arial,sans-serif';
+  }
   // The Sysop's four clauses use the compact rule type, in the standard window.
   if (cardDefinitionId === 1016) {
     if (family !== "upgrade") throw new Error("lady@butterfield.bm requires the Upgrade frame.");

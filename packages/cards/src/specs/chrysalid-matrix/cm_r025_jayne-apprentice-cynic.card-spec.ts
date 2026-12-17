@@ -34,7 +34,7 @@ export const cardSpec = {
       de: {
         title: "Jayne, angehende Zynikerin",
         rulesText:
-          "Trashe eine installierte Ressource: Erhalte eine Aktion, die du nur für einen Run auf ein Neben-Datenfort nutzen darfst. Während dieses Runs darfst du keine Karten trashen, auf die du zugreifst. Nutze diese Fähigkeit nur in deinem Zug und nur einmal pro Zug.\nT: Verhindere beliebig viel Fleischschaden.\nA, [2]: Sieh dir alle im HQ gespeicherten Karten an. Nutze diese Fähigkeit nur, wenn du in diesem Zug einen erfolgreichen Run auf HQ durchgeführt hast.",
+          "Trashe eine installierte Ressource: Einmal im eigenen Zug eine Aktion nur für einen Run auf ein Nebenfort erhalten. Trashe dabei keine Karte, auf die du zugreifst.\nT: Verhindere beliebig viel Fleischschaden.\nA, [2]: Sieh dir alle Karten im HQ an. Nur nach einem erfolgreichen Run auf HQ in diesem Zug.",
         capabilityText: [
           {
             capabilityKey: run,

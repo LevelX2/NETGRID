@@ -7,6 +7,17 @@ import type { ArtifactRevision } from "./set-project.ts";
 import { readPrintedCardSpecBinding } from "./reference-cards.ts";
 import { ensure } from "./validation.ts";
 
+// A translated CardSpec can have more locales than its published image family.
+export function chrysalidImageLanguages(repository: string): ("de" | "en")[] {
+  const { families } = JSON.parse(readFileSync(
+    path.join(repository, "scripts/card-image-manifests.json"), "utf8",
+  ));
+  const entries = families.filter((family: { id: string }) => family.id === "chrysalid-matrix");
+  if (entries.length !== 1 || !isDeepStrictEqual(entries[0].languages, ["de", "en"]))
+    throw Error("Chrysalid Matrix requires German and English full cards.");
+  return entries[0].languages;
+}
+
 const setId = "maintenance-window";
 const indexPath = "packages/cards/src/generated/card-spec-import-index.ts";
 type CurrentRevision = Pick<

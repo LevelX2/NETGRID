@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "All ice is encountered with its strength reduced by 2. You may not trash any of the Corp’s cards, even if an effect would allow you to trash cards that may not normally be trashed. On all icebreakers, the cost to use any subroutine that breaks one or more subroutines on a single piece of ice is increased by [X]. If the number of your installed icebreakers with different names is 1, then X=2; if it is 2, then X=1; otherwise, X=0.",
+      "Encounter each piece of ice at −2 strength. You may never trash Corp cards, even if an effect lets you trash normally untrashable cards. Each use of a breaker routine to break one or more subroutines on a single piece of ice costs an extra [X]. Count distinct installed icebreaker names. For 1 name X = 2, for 2 names X = 1, otherwise X = 0.",
     localizations: {
       de: {
         title: "Unendlicher Spaß",
         rulesText:
-          "Bei jeder Begegnung ist die Stärke des ICE um 2 verringert. Du darfst keine Karten der Korp trashen, selbst wenn ein Effekt dir erlaubt, Karten zu trashen, die normalerweise nicht getrasht werden können. Bei allen Icebreakern steigen die Kosten für den Einsatz jeder Subroutine, die mindestens eine Subroutine eines einzelnen ICE bricht, um [X]. Zähle die verschiedenen Namen deiner installierten Icebreaker. Bei 1 Namen gilt X = 2, bei 2 Namen gilt X = 1, sonst X = 0.",
+          "Begegnetes ICE hat −2 Stärke. Du darfst nie Korp-Karten trashen, auch wenn ein Effekt es sonst ausdrücklich erlaubt. Jede Icebreaker-Subroutine, die eine oder mehrere Subroutinen eines ICE bricht, kostet zusätzlich [X]. Bei 1 bzw. 2 verschiedenen installierten Icebreaker-Namen ist X = 2 bzw. 1, sonst 0.",
       },
     },
   },

@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "A: Make a run on the Archives. If run is successful, and if there are no cards in the Archives, put an Service counter in the Archives and the Corp gives you a tag. Each Service counter forces the Corp, whenever it is about to trash a card, to trash that card face-up, and you gain [1]. The Corp may remove an Service counter by taking an action to pay [1].\nOnly one unique card of a particular name can be in play at a time. If for some reason more than one is in play, trash all but one.",
+      "A: Run Archives. On success, if Archives is empty, place a Service counter there and take a tag from the Corp.\nWith Service counters, the Corp must trash cards face up. Gain [1] per counter for each card it trashes.\nCorp, A, [1]: Remove a Service counter.\nOnly one unique card per title may be in play. Trash all extra copies.",
     capabilityText: [{capabilityKey:capabilityKey("run_empty_archives_add_service_counter"),actionLabel:"Run the Archives for a Service counter"}],
     localizations: {
       de: {
         title:"Archivierungsdienst",
-        rulesText:"A: Führe einen Run auf das Archiv durch. Ist der Run erfolgreich und das Archiv leer, lege einen Dienstmarker ins Archiv und die Korp gibt dir einen Tag.\nJeder Dienstmarker zwingt die Korp, jede Karte, die sie trashen will, offen zu trashen, und bringt dir dabei [1].\nDie Korp darf eine Aktion ausgeben und [1] zahlen, um einen Dienstmarker zu entfernen.\nEs darf jeweils nur eine einzigartige Karte desselben Namens im Spiel sein. Sind mehrere im Spiel, trashe alle bis auf eine.",
+        rulesText:"A: Run auf das Archiv. Bei Erfolg und leerem Archiv lege dort einen Dienstmarker ab. Die Korp gibt dir dann einen Tag.\nMit Dienstmarkern muss die Korp jede Karte offen trashen. Du erhältst dabei [1] je Marker und Karte.\nKorp, A, [1]: Entferne einen Dienstmarker.\nNur eine einzigartige Karte je Titel im Spiel. Trashe alle überzähligen Kopien.",
         capabilityText:[{capabilityKey:capabilityKey("run_empty_archives_add_service_counter"),actionLabel:"Run aufs Archiv für einen Dienstmarker"}],
       },
       fr: {

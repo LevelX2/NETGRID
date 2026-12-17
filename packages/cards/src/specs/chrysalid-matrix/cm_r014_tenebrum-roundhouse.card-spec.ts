@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "You cannot install any deck, unless you install it in Tenebrum Roundhouse. You cannot install more than two decks in Tenebrum Roundhouse. A deck installed in Tenebrum Roundhouse is considered either to be in play if it is face-up, or out of play if it is face-down. If Tenebrum Roundhouse leaves play, trash all decks in it. All decks get –[2] installation cost.\nA: Flip face-down the current face-up deck installed in Tenebrum Roundhouse. Then, either install from your hand a new deck face-up in Tenebrum Roundhouse, or flip a face-down deck face-up.",
+      "Install decks only here, up to two. All decks cost [2] less to install. Only face-up decks here are in play. If Roundhouse leaves play, trash all decks in it.\nA: Turn the face-up deck face down. Then install a new deck from your hand face up here or turn a face-down deck face up.",
     localizations: {
       de: {
         title: "TENEBRUM™ Ringlokschuppen",
         rulesText:
-          "Du kannst Decks nur im TENEBRUM Ringlokschuppen installieren. Du kannst darin höchstens zwei Decks installieren. Ein dort installiertes Deck ist im Spiel, solange es offen liegt. Liegt es verdeckt, gilt es als außerhalb des Spiels. Verlässt der Ringlokschuppen das Spiel, trashe alle Decks darin. Die Installationskosten aller Decks sinken um [2].\nA: Drehe das derzeit offen im Ringlokschuppen installierte Deck auf die verdeckte Seite. Installiere dann entweder ein neues Deck von deiner Hand offen im Ringlokschuppen oder drehe ein verdecktes Deck auf die offene Seite.",
+          "Installiere Decks nur hier, höchstens zwei. Alle Decks kosten [2] weniger. Nur offene Decks hier sind im Spiel. Verlässt der Ringlokschuppen das Spiel, trashe alle Decks darin.\nA: Verdecke das offene Deck. Installiere dann ein neues Deck von der Hand offen hier oder decke ein verdecktes auf.",
       },
     },
   },

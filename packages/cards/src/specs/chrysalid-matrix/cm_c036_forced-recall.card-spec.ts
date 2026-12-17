@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play only if Runner has two or more tags and only if he or she has made at least two runs during this game. Choose an installed non-stealth non-daemon program or a non-cybernetics non-chip piece of hardware. If Runner has more than one copy of that card in play, pay [1] for each installed copy of that card, including the original chosen, to uninstall all of those cards and force Runner to bring them back into his or her hand.",
+      "Play only if Runner has at least 2 tags and has made at least 2 runs this game. Choose an installed program (neither stealth nor daemon) or installed hardware (neither cybernetics nor chip). If multiple copies are in play, pay [1] per installed copy, including the chosen one, to uninstall them all and return them to Runner’s hand.",
     localizations: {
       de: {
         title: "Erzwungener Rückruf",
         rulesText:
-          "Spiele diese Karte nur, wenn der Runner mindestens zwei Tags hat und in dieser Partie mindestens zwei Runs durchgeführt hat. Wähle ein installiertes Programm ohne die Untertypen Tarnung und Daemon oder eine installierte Hardware ohne die Untertypen Kybernetik und Chip. Hat der Runner mehr als eine Kopie dieser Karte im Spiel, zahle [1] für jede installierte Kopie einschließlich der gewählten Karte, um alle diese Karten zu deinstallieren und den Runner zu zwingen, sie auf die Hand zu nehmen.",
+          "Nur bei mindestens 2 Tags und 2 bisherigen Runs des Runners. Wähle ein installiertes Programm (weder Tarnung noch Daemon) oder installierte Hardware (weder Kybernetik noch Chip). Bei mehreren Kopien zahle [1] je installierter Kopie, die gewählte mitgezählt. Gib dann alle auf die Hand des Runners zurück.",
       },
     },
   },

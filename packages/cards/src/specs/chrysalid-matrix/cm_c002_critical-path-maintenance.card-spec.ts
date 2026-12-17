@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "A or [4], [2], 1 agenda point, Discard a card at random, –1 hand size: Search your R&D for a card and bring it into HQ. Shuffle your R&D afterwards. Use this ability only if your hand size if 1 or more.",
+      "Spend an action or pay [4]. Also pay [2] and 1 agenda point, discard a random card from HQ and permanently reduce your hand size by 1. Search R&D for a card, put it in HQ and shuffle R&D. Use only if your hand size is at least 1.",
     localizations: {
       de: {
         title: "Wartung am kritischen Pfad",
         rulesText:
-          "A oder [4], [2], 1 Agendapunkt, wirf eine zufällige Karte ab, −1 Handkartenlimit: Durchsuche F&E nach einer Karte und nimm sie ins HQ. Mische danach F&E. Nutze diese Fähigkeit nur, wenn dein Handkartenlimit mindestens 1 beträgt.",
+          "Zahle eine Aktion oder [4]. Zahle zusätzlich [2] und 1 Agendapunkt, wirf eine zufällige HQ-Karte ab und senke dein Handkartenlimit dauerhaft um 1. Suche in F&E eine Karte, nimm sie ins HQ und mische F&E. Nur bei einem Handkartenlimit von mindestens 1.",
       },
     },
   },

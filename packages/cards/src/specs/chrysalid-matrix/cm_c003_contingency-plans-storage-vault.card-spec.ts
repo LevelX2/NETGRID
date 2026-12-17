@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "For each advancement counter over Contingency Plans Storage Vault’s difficulty that is on Contingency Plans Storage Vault when you score it, you may search the Archives for an operation, or choose one from HQ. Show that operation to Runner and put it face down on Contingency Plans Storage Vault. You may play any operation card that is on Contingency Plans Storage Vault as though it were stored in HQ.",
+      "When you score this agenda, for each excess advancement counter you may search Archives for an operation or choose one from HQ. Show it to Runner and place it face down here. You may play operations on this agenda as if stored in HQ.",
     localizations: {
       de: {
         title: "Tresor für Notfallpläne",
         rulesText:
-          "Wenn du diese Agenda wertest, darfst du für jeden Entwicklungsmarker über ihrem Entwicklungsbedarf das Archiv nach einer Operation durchsuchen oder eine Operation aus dem HQ wählen. Zeige dem Runner die jeweilige Operation und lege sie verdeckt auf diese Agenda. Du darfst jede darauf liegende Operation spielen, als wäre sie im HQ gespeichert.",
+          "Beim Werten darfst du je überschüssigem Entwicklungsmarker eine Operation im Archiv suchen oder aus dem HQ wählen. Zeige sie dem Runner und lege sie verdeckt hier ab. Spiele hier abgelegte Operationen wie aus dem HQ.",
       },
       fr: {
         title: "Coffre des plans d’urgence",
