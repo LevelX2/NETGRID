@@ -173,7 +173,10 @@ it("can spend the reserved action on HQ, and the next turn may pay another exact
   expect(next.runner.permanentHandSizeLoss).toBe(2);
   next = bank(next);
   expect(getPlayerView(next, "runner").own.maxHandSize).toBe(1);
-  next = nextRunnerTurn(next);
+  expect(
+    getLegalActions(next, "runner").some((act) => act.type === "end_turn"),
+  ).toBe(false);
+  next = nextRunnerTurn(finishFistRun(spend(next, "hq")));
   expect(getPlayerView(next, "runner").own.maxHandSize).toBe(1);
   expect(
     getLegalActions(next, "runner").some(
