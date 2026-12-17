@@ -337,6 +337,11 @@ export type PublicEventPayload = Partial<AccessProgress> & {
     iceDefinitionId: CardDefinitionId;
     serverId: Exclude<ServerId, "new_remote">;
     rezzed: boolean;
+    additionalCosts?: {
+      installCredits: number;
+      rezCredits: number;
+      agendaPoints: number;
+    };
   };
   /** Completed credit replacement and/or the next still-open gain; no ICE targets. */
   creditGainReplacement?: {

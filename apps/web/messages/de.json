@@ -3849,6 +3849,7 @@
       "strengthMarkerCentralRunSpent": "{source}: Verwendet die vorbereitete Aktion für einen Run auf {server} ohne Stehlen oder Trash.",
       "negativeInstalledBreakerTrashed": "{source}: {breaker} wurde wegen negativer Stärke getrasht.",
       "accessedIceInstallationRezzed": "{source}: Die Korp installiert und rezzt {ice} gratis ganz außen auf {server}.",
+      "accessedIceInstallationAdditionalCosts": "{source}: Die Korp installiert und rezzt {ice} ganz außen auf {server}. Grundkosten entfallen; Zusatzkosten: {installCredits, plural, one {# Credit} other {# Credits}} für die Installation, {rezCredits, plural, one {# Credit} other {# Credits}} fürs Rezzen und {agendaPoints, plural, one {# Agendapunkt} other {# Agendapunkte}}.",
       "accessedIceInstallationNotRezzed": "{source}: {ice} wurde auf {server} installiert, aber nicht gerezzt.",
       "camCounterGained": "{source}: Nach dem erfolgreichen Archiv-Run hat die Korp {amount} Kameramarker erhalten ({total} insgesamt).",
       "camDiscardThresholdActive": "Ab drei Kameramarkern werden neue HQ-Abwürfe offen abgelegt.",

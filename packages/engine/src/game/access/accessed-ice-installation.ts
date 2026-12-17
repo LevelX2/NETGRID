@@ -13,7 +13,14 @@ import {
   finalizeCorpIceInstallAfterExternalPayment,
   type InstallCardHost,
 } from "../install/install-card";
-import { quoteCorpRezCost } from "../payment/corp-rez-cost";
+import {
+  quoteCorpIceInstallCost,
+  quoteCorpRezCost,
+} from "../payment/corp-rez-cost";
+import { corpAutomaticIceRezCreditsAvailable } from "../payment/corp-ice-rez-payment";
+import { fortVirusCounterEffectCount } from "../../mechanics/fort-virus-counter-effects";
+import { corpAgendaPointTotal } from "../damage/damage-runtime-context";
+import { spendCredits } from "../state/economy-mutation";
 import { corpMayRezWithPrintedRestriction } from "../rez/corp-printed-rez-restrictions";
 import {
   effectDrivenCorpIceRezAgendaPointCost,
@@ -73,24 +80,43 @@ function installOptions(state: GameState) {
       isTurnDerezLocked(state, id) ||
       iceIsBugRezLocked(instance) ||
       run.rezLockedIceId === id ||
-      !corpMayRezWithPrintedRestriction(state, definition.id) ||
-      effectDrivenCorpIceRezAgendaPointCost(definition) !== 0
+      !corpMayRezWithPrintedRestriction(state, definition.id)
     )
       return [];
-    const variant = effectDrivenCorpIceRezVariants(definition, 0).find(
-      (candidate) => candidate.additionalCreditCost === 0,
-    );
-    if (!variant) return [];
+    const agendaPointCost = effectDrivenCorpIceRezAgendaPointCost(definition);
+    if (agendaPointCost > 0 && corpAgendaPointTotal(state) < agendaPointCost)
+      return [];
     return forts.flatMap(({ id: fortId, fort }, fortIndex) => {
-      if (
-        !canInstallCorpIceInServer(definition, fort) ||
-        quoteCorpRezCost(state, id, {
-          waiveBaseCreditCost: true,
-          projectedServerId: fort.id,
-          additionalCreditCost: 0,
-        }).finalCredits !== 0
+      if (!canInstallCorpIceInServer(definition, fort)) return [];
+      // The ordinary install/rez prices are waived, not outside taxes or a
+      // separate mandatory card-text cost (Security Purge / Glacier ruling).
+      const installQuote = quoteCorpIceInstallCost(state, id, fort, {
+        additionalCredits: fortVirusCounterEffectCount(
+          state.poxCountersByServer?.[fort.id] ?? 0,
+        ),
+      });
+      const installCredits = Number(
+        installQuote.publicPayload.iceInstallAdditionalCost ?? 0,
+      );
+      if (state.corp.credits < installCredits) return [];
+      const availableRezCredits =
+        state.corp.credits -
+        installCredits +
+        corpAutomaticIceRezCreditsAvailable(state);
+      const variant = effectDrivenCorpIceRezVariants(
+        definition,
+        availableRezCredits,
       )
-        return [];
+        .sort((a, b) => a.additionalCreditCost - b.additionalCreditCost)
+        .find(
+          (candidate) =>
+            quoteCorpRezCost(state, id, {
+              waiveBaseCreditCost: true,
+              projectedServerId: fort.id,
+              additionalCreditCost: candidate.additionalCreditCost,
+            }).finalCredits <= availableRezCredits,
+        );
+      if (!variant) return [];
       const option: ChoiceOption = {
         id: `install:${iceIndex}:${fortIndex}`,
         value: id,
@@ -104,7 +130,17 @@ function installOptions(state: GameState) {
           creditCost: 0,
         },
       };
-      return [{ option, id, fortId, definition, variant }];
+      return [
+        {
+          option,
+          id,
+          fortId,
+          definition,
+          variant,
+          installCredits,
+          agendaPointCost,
+        },
+      ];
     });
   });
 }
@@ -184,9 +220,10 @@ export function resolveAccessedIceInstallation(
       ...action.payload,
       cardId: live.id,
       serverId: server.id,
-      installCostPaid: 0,
+      installCostPaid: live.installCredits,
     },
   };
+  spendCredits(state, "corp", live.installCredits);
   finalizeCorpIceInstallAfterExternalPayment(
     install,
     live.id,
@@ -199,6 +236,9 @@ export function resolveAccessedIceInstallation(
       ...corpAction.payload,
       ...live.variant.payload,
       cardId: live.id,
+      ...(live.agendaPointCost > 0
+        ? { agendaPointCost: live.agendaPointCost }
+        : {}),
     };
     rezCard(rezHost(), live.id, false, corpAction, {
       waiveBaseCreditCost: true,
@@ -228,12 +268,18 @@ export function publicAccessedIceInstallationResult(
     return {};
   const card = state.cardInstances[p.accessedIceInstallationObjectId];
   if (!card?.faceup) return {};
+  const installCredits = Number(p.installCostPaid ?? 0);
+  const rezCredits = card.rezzed ? Number(p.rezCostPaid ?? 0) : 0;
+  const agendaPoints = card.rezzed ? Number(p.agendaPointCostPaid ?? 0) : 0;
   return {
     accessedIceInstallation: {
       sourceDefinitionId: Number(p.accessedIceInstallationSourceDefinitionId),
       iceDefinitionId: card.definitionId,
       serverId: p.accessedIceInstallationServerId as Destination,
       rezzed: card.rezzed,
+      ...(installCredits || rezCredits || agendaPoints
+        ? { additionalCosts: { installCredits, rezCredits, agendaPoints } }
+        : {}),
     },
   };
 }

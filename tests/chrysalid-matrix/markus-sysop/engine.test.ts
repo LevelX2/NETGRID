@@ -249,3 +249,38 @@ it("banks the printed restricted action immediately, keeps it across an unrelate
   expect(started.run?.accessedIceInstallation?.sourceDefinitionId).toBe(1059);
   assertReplay(f.state, started);
 });
+
+it.each([false, true])(
+  "waives base costs but requires real Corp resources for Glacier's mandatory Agenda Point and the fort's Pox tax (funded: %s)",
+  (funded) => {
+    const f = markusFixture({ glacier: true });
+    f.state.corpBonusAgendaPoints = funded ? 1 : 0;
+    f.state.corp.credits = funded ? 1 : 0;
+    f.state.poxCountersByServer = { archives: 2 };
+    const existing = putCorpIceOnServer(f.state, "archives", 446);
+    const opened = throughMarkusAccess(markusRun(f.state, f.markus, f.breaker));
+    if (!funded) {
+      expect(opened.pendingChoice).toBeUndefined();
+      expect(opened.corp.rd).toContain(f.targetIce);
+      expect(opened.cardInstances[f.targetIce]?.rezzed).toBe(false);
+      assertReplay(f.state, opened);
+      return;
+    }
+    expect(getPlayerView(opened, "corp").pendingChoice).toBeUndefined();
+    const option = opened.pendingChoice!.options.find(
+      (o) => o.metadata?.targetServerId === "archives",
+    )!;
+    const after = choose(opened, option.id);
+    expect(after.corp.credits).toBe(0);
+    expect(after.corpBonusAgendaPoints).toBe(0);
+    expect(after.corp.servers.find(({ id }) => id === "archives")?.ice).toEqual(
+      [existing, f.targetIce],
+    );
+    expect(after.cardInstances[f.targetIce]?.rezzed).toBe(true);
+    expect(
+      getPlayerView(after, "corp").publicEvents.at(-1)?.publicPayload
+        .accessedIceInstallation?.additionalCosts,
+    ).toEqual({ installCredits: 1, rezCredits: 0, agendaPoints: 1 });
+    assertReplay(f.state, after);
+  },
+);

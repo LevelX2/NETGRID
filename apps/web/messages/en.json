@@ -3849,6 +3849,7 @@
       "strengthMarkerCentralRunSpent": "{source}: Uses the banked action to run {server} without stealing or trashing accessed cards.",
       "negativeInstalledBreakerTrashed": "{source}: {breaker} was trashed for having negative strength.",
       "accessedIceInstallationRezzed": "{source}: The Corp installed and rezzed {ice} for free in the outermost position on {server}.",
+      "accessedIceInstallationAdditionalCosts": "{source}: The Corp installed and rezzed {ice} in the outermost position on {server}. Base costs waived; additional costs: {installCredits, plural, one {# install credit} other {# install credits}}, {rezCredits, plural, one {# rez credit} other {# rez credits}}, {agendaPoints, plural, one {# agenda point} other {# agenda points}}.",
       "accessedIceInstallationNotRezzed": "{source}: {ice} was installed on {server}, but was not rezzed.",
       "camCounterGained": "{source}: After the successful Archives run, the Corp received {amount} Cam counter(s) ({total} total).",
       "camDiscardThresholdActive": "With at least three Cam counters, future HQ discards go to Archives face up.",
