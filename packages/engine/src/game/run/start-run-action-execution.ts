@@ -227,11 +227,7 @@ export function executeStartRunAction(
       serverId,
       runStartLossCredits,
     );
-  host.run.startRun(
-    serverId,
-    legalAction,
-    Object.keys(startRunOptions).length ? startRunOptions : undefined,
-  );
+  host.run.startRun(serverId, legalAction, startRunOptions);
   if (runStartLossCredits > 0 && !payScoredToll)
     applyRunStartCreditLoss(
       host.state,
