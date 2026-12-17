@@ -38,6 +38,34 @@ export function deriveHintEffects(
           amountKind: "dynamic",
           finite: true,
         });
+      if (
+        effect.kind === "trade_bad_publicity" &&
+        effect.mode === "runner_gain_credits"
+      )
+        effects.push({
+          kind: "economy",
+          scope: "runner",
+          timing: "action",
+          resource: "credits",
+          target: "economy.burst_credit",
+          amountKind: "dynamic",
+          finite: true,
+        });
+      if (
+        effect.kind === "uninstall_programs_search_stack_install" ||
+        effect.kind === "install_temporary_stack_connection"
+      )
+        effects.push({
+          kind: "search",
+          scope: "stack",
+          timing: "action",
+          resource: "cards",
+          target:
+            effect.kind === "uninstall_programs_search_stack_install"
+              ? "program"
+              : "connection",
+          finite: true,
+        });
       if (effect.kind === "gain_credits")
         effects.push({
           kind: "economy",
