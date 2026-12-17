@@ -118,11 +118,32 @@ Der Spielserver vertraut den von nginx gesetzten Clientadressen zur
 Begrenzung von Anfragen. Beide internen Ports bleiben auf Loopback.
 Die Firewall erlaubt SSH, HTTP und HTTPS.
 
+Für die Spiel-Datenbank einen einzigen Spielserver betreiben. Der
+[Multiplayer-Dienst](../../apps/server/src/multiplayer.ts) verarbeitet mit
+`withMatchLock` die Aktionen einer Partie nacheinander. Diese Sperre gilt
+nur im laufenden Prozess. Auch beim Versionswechsel dürfen alte und neue
+Instanz daher keine Aktionen für dieselbe Partie gleichzeitig annehmen.
+Die [Aktionspersistenz](../architecture/maintenance/action-persistence-contract.md)
+beschreibt die atomare Speicherung von Zustand und Historie.
+
 Für den öffentlichen Zugang `scripts/linux/private-access/contabo.conf`
 als `/etc/netgrid/nginx.conf` installieren. Die Datei `nginx.conf` im
 Quellverzeichnis beschreibt den früheren Tunnelbetrieb. HTML, CSS und JS
 liegen unter `/opt/netgrid/private-access/`. Die Startseite und die
 Codeeinlösung sind öffentlich. Die Spieloberfläche braucht eine Anmeldung.
+
+Bei Änderungen an der [nginx-Konfiguration](../../scripts/linux/private-access/contabo.conf)
+die Zuordnung in `map $uri $target` prüfen. Selbst unter `/api/decks/`
+bedienen beide Dienste unterschiedliche Pfade. `/api/decks/validate` geht
+an Next.js, `/api/decks/standards` an den Spielserver. Für `/ws` muss nginx
+das WebSocket-Upgrade an den Spielserver weiterreichen.
+
+Für die Zugriffslimits setzt nginx `X-Forwarded-For` und `X-Real-IP` auf
+`$remote_addr` und entfernt den eingehenden `Forwarded`-Header. Das
+Zugriffsprotokoll ist deaktiviert. Auch bei der Fehlersuche keine vollständigen
+Anfrage-URLs, Cookies, `Referer`- oder `Authorization`-Header protokollieren.
+Einmalcodes können im Pfad stehen, das
+[Reconnect-Token](../../apps/web/lib/session-url.ts) in der Abfragezeichenfolge.
 
 Certbot nutzt den Webroot `/var/www/netgrid-acme` und `certbot.timer`.
 Der ausführbare Hook `/etc/letsencrypt/renewal-hooks/deploy/50-netgrid-nginx`
@@ -226,6 +247,23 @@ Im isolierten Testbetrieb zusätzlich Kontotrennung, Deckformate und
 WebSocket-Verbindungen testen. Läuft ein separater nginx-Testprozess als
 anderer Benutzer, braucht er für große Deckanfragen einen eigenen
 beschreibbaren `client_body_temp_path`.
+
+Nach Änderungen an Proxy, Anmeldung oder Spielserver im isolierten
+Testbetrieb den Weg über die gemeinsame HTTPS-Adresse prüfen.
+
+1. Zwei Testkonten in getrennten Firefox-Profilen anmelden. Ein Standarddeck
+   laden und im Deckeditor prüfen. Persönliche Decks dürfen nur für das
+   jeweilige Konto sichtbar sein. Für die gemeinsame Gastbibliothek
+   (`/api/decks/library`) und `ai-decision-debug` muss nginx auch mit
+   gültiger Spielersitzung HTTP 403 liefern.
+2. Eine Partie zwischen den Konten und eine gegen die KI spielen. Nach
+   einer bestätigten Aktion die Verbindung trennen und wiederherstellen.
+   Beide Seiten müssen denselben Spielstand erreichen. Verdeckte Karten
+   der Gegenseite bleiben verborgen. Die bestätigte Aktion darf nur einmal
+   in der Chronik stehen.
+3. Den Testserver nach dem Speichern neu starten. Die Partie erneut laden
+   und den StateHash des wiederhergestellten Stands mit dem Replay bis
+   zur selben Aktion vergleichen.
 
 ### Auslastung und gleichzeitige Partien
 
