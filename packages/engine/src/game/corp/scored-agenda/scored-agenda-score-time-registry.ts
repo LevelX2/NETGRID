@@ -1,3 +1,4 @@
+import { startScoredAgendaHostOperations } from "./score-host-operations";
 import type { CardScoredAgendaImplementation } from "../../../ability-engine/definition-types";
 import { startScoredRezzedIceMarkModifierChoice } from "./scored-rezzed-ice-mark-modifier-sequence";
 import { resolveScoredFortIceStrengthBonusOnScore } from "./scored-fort-ice-strength-bonus-sequence";
@@ -10,6 +11,25 @@ import { startScoredAgendaScoreDrawChoice } from "./scored-agenda-score-draw-seq
 
 export const SCORED_AGENDA_SCORE_TIME_RESOLVERS: readonly ScoredAgendaScoreTimeResolver[] =
   [
+    {
+      id: "host_operations_per_excess_advancement_score",
+      kind: "score_host_operations_per_excess_advancement",
+      mode: "choice_start",
+      resolveOnScore: ({
+        host,
+        cardId,
+        instanceBefore,
+        requiredDifficulty,
+        legalAction,
+      }) =>
+        startScoredAgendaHostOperations(
+          host,
+          cardId,
+          requiredDifficulty,
+          instanceBefore.advancementCounters,
+          legalAction,
+        ),
+    },
     {
       id: "distinct_fort_ice_install_score_start",
       kind: "score_install_hq_ice_on_distinct_forts",

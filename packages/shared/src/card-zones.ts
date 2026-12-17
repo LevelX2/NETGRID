@@ -55,6 +55,8 @@ export type CardInstance = {
   maintenance?: true;
   tapped?: boolean;
   hostedOn?: CardInstanceId;
+  /** A face-down Operation playable only while its exact Corp scored agenda is current. */
+  scoredAgendaHostedOperation?: true;
   /** Public, non-installed ICE; leaves this binding on deployment or source departure. */
   iceReserve?: { sourceCardId: CardInstanceId; preparedTurnSerial?: number };
   /** Public identity retained for this installation, without rezzing or turning face up. */

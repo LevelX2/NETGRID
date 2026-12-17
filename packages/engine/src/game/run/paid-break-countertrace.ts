@@ -1,3 +1,4 @@
+import { corpOperationOrigin, corpOperationOriginPayload, scoredAgendaHostedOperationIds } from "../../mechanics/corp-operation-origin";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import { corpOperationSurcharge } from "../payment/corp-operation-surcharge";
 import { spendCredits } from "../state/economy-mutation";
@@ -63,15 +64,12 @@ function optionsFor(state: GameState) {
   if (!run?.encounteredIceId) return [];
   const surcharge = corpOperationSurcharge(state);
   const available = corpGeneralCreditAvailability(state);
-  return state.corp.hq.flatMap((id, index) => {
+  const hosted = scoredAgendaHostedOperationIds(state);
+  return [...state.corp.hq,...hosted].flatMap((id, index) => {
     const card = state.cardInstances[id];
-    if (
-      card?.zone.side !== "corp" ||
-      card.zone.zone !== "hq" ||
-      card.owner !== "corp" ||
-      card.controller !== "corp"
-    )
-      return [];
+    const origin = corpOperationOrigin(state,id);
+    if (!card || !origin) return [];
+    const slot = origin.kind === "hq" ? index : hosted.indexOf(id);
     const contract = printedRule(card.definitionId);
     if (!contract || contract.cost + surcharge.amount > available) return [];
     const definition = definitionFor(state, id);
@@ -79,7 +77,8 @@ function optionsFor(state: GameState) {
     return [
       {
         id,
-        index,
+        index: slot,
+        origin,
         definition,
         rule: contract.rule,
         cost: contract.cost + surcharge.amount,
@@ -205,7 +204,7 @@ export function openPaidBreakerCountertrace(
     prompt: "Auf den bezahlten Icebreaker-Einsatz reagieren?",
     presentationKey: "paid_break_countertrace",
     options: [
-      ...options.map(({ id, index, definition, cost, rule }) => {
+      ...options.map(({ id, index, origin, definition, cost, rule }) => {
         const traceLimit = strength * rule.traceStrengthMultiplier;
         const traceBase =
           rules.corpBaseStrengthMode === "printed_trace" ? traceLimit : 0;
@@ -229,6 +228,9 @@ export function openPaidBreakerCountertrace(
           iceDefinitionId: iceDefinition.id,
           sourceId: id,
           sourceDefinitionId: definition.id,
+          ...(origin.kind === "scored_agenda_hosted" ? {
+            hostedAgenda: { cardId:origin.agendaId, definitionId:origin.agendaDefinitionId },
+          } : {}),
           traceProfile: rules.profile,
           traceLimit,
           firstIndex,
@@ -243,7 +245,7 @@ export function openPaidBreakerCountertrace(
         return {
           id,
           value: id,
-          label: `${definition.title} (HQ ${index + 1}; ${cost} Credits)`,
+          label: `${definition.title} (${origin.kind === "hq" ? "HQ" : "Agenda"} ${index + 1}; ${cost} Credits)`,
           paidBreakCountertraceQuote,
           metadata: { amount: index + 1, creditCost: cost },
         };
@@ -304,7 +306,14 @@ export function resolvePaidBreakerCountertraceChoice(
     return;
   }
   const picked = optionsFor(state).find((option) => option.id === id);
-  if (!picked) throw new Error("unbound_paid_break_countertrace_operation");
+  const boundQuote = choice.options.find(o=>o.id===id)?.paidBreakCountertraceQuote;
+  const quotedHost = boundQuote?.hostedAgenda;
+  if (!picked || !boundQuote || boundQuote.sourceId !== id ||
+      (picked.origin.kind === "scored_agenda_hosted"
+        ? quotedHost?.cardId !== picked.origin.agendaId || quotedHost.definitionId !== picked.origin.agendaDefinitionId
+        : quotedHost !== undefined))
+    throw new Error("unbound_paid_break_countertrace_operation");
+  const originPayload = corpOperationOriginPayload(state,picked.id);
   const ice = definitionFor(state, receipt.iceId);
   const traceBase =
     Math.max(0, currentEffectiveIceStrength(state, receipt.iceId)) *
@@ -338,6 +347,7 @@ export function resolvePaidBreakerCountertraceChoice(
     publicRevealDefinitionId: picked.definition.id,
     paidBreakerCountertraceSourceDefinitionId: picked.definition.id,
     paidBreakerCountertracePlayed: true,
+    ...originPayload,
     paidBreakerCountertraceCapabilityId: canonicalCapabilityId(
       picked.definition.id,
       picked.rule.capabilityKey,

@@ -1,3 +1,5 @@
+import { scoredAgendaHostedOperationIds } from "../../mechanics/corp-operation-origin";
+import { scoredAgendaHostOperationAllowancePayload } from "../corp/scored-agenda/score-host-operations";
 import { mainRootSupportActions } from "../install/corp-sysop-root-support";
 import { paidFortIceStrengthEndTurnActions } from "../corp/scored-agenda/paid-fort-ice-strength";
 import { isRunnerTerritory } from "./runner-territory";
@@ -457,6 +459,7 @@ export function buildCorpMainActions(
               [],
               {
                 cardId: id,
+                ...scoredAgendaHostOperationAllowancePayload(state,id,effectiveAgendaDifficulty(state,id)),
                 ...corpScoreMandatoryDrawHorizonPayload(state, id),
                 ...corpScoreCreditOutcomeQuotePayload(state, id),
                 ...corpScoreBadPublicityOutcomePayload(state, id),
@@ -662,7 +665,7 @@ export function buildCorpMainActions(
   }
   actions.push(...buildCorpTrashNewDataFortCreationLockActions(state));
   const newDataFortCreationLocked = corpNewDataFortCreationLocked(state);
-  for (const id of state.corp.hq) {
+  for (const id of [...state.corp.hq, ...scoredAgendaHostedOperationIds(state)]) {
     const definition = definitionFor(state, id);
     const operationMinimumPlayCost =
       definition.type === "operation"

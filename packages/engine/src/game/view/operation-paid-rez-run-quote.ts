@@ -1,3 +1,4 @@
+import { corpOperationOrigin } from "../../mechanics/corp-operation-origin";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import {
   operationIceRezCreditReduction,
@@ -25,10 +26,7 @@ export function operationPaidRezRunQuotePayload(
     targetId = action.payload.targetCardId;
   if (
     !source ||
-    source.controller !== "corp" ||
-    source.zone.side !== "corp" ||
-    source.zone.zone !== "hq" ||
-    !state.corp.hq.includes(action.source) ||
+    !corpOperationOrigin(state,action.source) ||
     action.side !== "corp" ||
     action.expiresAtStateVersion !== state.stateVersion ||
     action.timingPoint !== state.timingPoint ||

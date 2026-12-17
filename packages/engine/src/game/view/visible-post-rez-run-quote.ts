@@ -1,3 +1,4 @@
+import { corpOperationOrigin } from "../../mechanics/corp-operation-origin";
 import { loadCounterReserveOnRez } from "../../mechanics/ice-counter-reserve";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
@@ -644,10 +645,7 @@ export function operationFreeRezRunQuotePayload(
     action.expiresAtStateVersion !== state.stateVersion ||
     action.timingPoint !== state.timingPoint ||
     !source ||
-    source.controller !== "corp" ||
-    source.zone.side !== "corp" ||
-    source.zone.zone !== "hq" ||
-    !state.corp.hq.includes(source.instanceId) ||
+    !corpOperationOrigin(state,source.instanceId) ||
     typeof targetId !== "string"
   )
     return undefined;

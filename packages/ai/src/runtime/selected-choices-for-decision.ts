@@ -1,3 +1,4 @@
+import { SCORED_AGENDA_HOST_OPERATIONS, boundScoredAgendaOperationHostingChoices } from "../corp/score/score-host-operations";
 import { boundRunnerBadPublicityResponse } from "../corp/defense/runner-bad-publicity-response";
 import { RUNNER_BAD_PUBLICITY_RESPONSE } from "@netgrid/shared";
 import { AUTOMATIC_TAG_AVOIDANCE_CHOICE } from "@netgrid/shared";
@@ -1443,6 +1444,9 @@ export function selectedChoicesForDecision(
         : "resident_corp_ambush_program_bounce",
     );
   }
+  if (input.side === "corp" && choice.source === SCORED_AGENDA_HOST_OPERATIONS)
+    return resolved(boundScoredAgendaOperationHostingChoices(input,action,choice,currentPortfolio),
+      "corp_score_host_operations");
   if (isCorpIceProtectionOrRecoveryChoice(input, choice))
     return resolved(
       boundCorpIceProtectionOrRecoveryOption(

@@ -144,6 +144,7 @@ Hauptangebote und die jeweilige Folgewahl tatsächlich ausgeführt.
 
 | Quellkennung | App-ID | Printing-ID | Titel | Illustration |
 | --- | ---: | --- | --- | --- |
+| CM-C003 | 1003 | `chrysalid_matrix_cm-c003` | Tresor für Notfallpläne / Contingency Plans Storage Vault | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c003.png) |
 | CM-C036 | 1036 | `chrysalid_matrix_cm-c036` | Erzwungener Rückruf / Forced Recall | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c036.png) |
 
 CM-C036: Zählt alle tatsächlichen Runversuche der Partie, nicht nur
@@ -154,3 +155,13 @@ Bei einer installierten Kopie werden nur die 5 Spielcredits bezahlt,
 ohne Rückgabe. Zwei bzw. drei Kopien benötigen vor dem Spiel insgesamt
 7 bzw. 8 Credits; bei unzureichendem Budget wird die teurere
 Titelwahl nicht angeboten.
+
+CM-C003: Überschüssige Fortschrittsmarker begrenzen beim Werten die
+freiwillige Auswahl. Operationen aus HQ und Archiv werden jeweils
+gezeigt und verdeckt an die gewertete Agenda gebunden. Sie zählen
+weder zu HQ noch zu Archiv; das Ausspielen verwendet die normalen
+Preise und Bedingungen. CM-C037 ist auch aus dem Tresor nach einem
+bezahlten Bruch spielbar. CM-C036 verlangt unverändert 7 Credits bei
+zwei Kopien, und die gespielte Operation landet einmalig im Archiv.
+Verlässt die Agenda die Wertungszone, werden übrige Operationen
+regelkonform ins Archiv abgelegt.

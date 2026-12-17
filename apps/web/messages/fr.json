@@ -1936,6 +1936,7 @@
       "badge": "Hébergé"
     },
     "specialZones": {
+      "hostedOperations": "Opérations sur {host}",
       "title": "Zones spéciales",
       "setAside": "Mettre de côté",
       "removed": "Supprimé du jeu"
@@ -3062,6 +3063,11 @@
       "installedArchivesRecoveryOpen": "{source} : {actions} action et {credits} crédit payés pour chercher dans les Archives.",
       "installedArchivesRecoveryResolved": "{source} : {target} révélée et déplacée des Archives vers le QG.",
       "temporaryIceTrashTarget": "Glace rencontrée · {card}",
+      "scoreHostOperationsOffered": "{host} : la Corpo peut révéler et héberger jusqu’à {maximum} opérations du QG ou des Archives.",
+      "scoreHostOperationsStored": "{host} : {cards} révélées puis hébergées face cachée.",
+      "scoreHostOperationsDeclined": "{host} : la Corpo n’a stocké aucune opération.",
+      "scoreHostOperationsPlayed": "{card} jouée depuis {host} pour {actions, plural, one {# action} other {# actions}} et {credits} crédits.",
+      "scoreHostOperationsRetired": "{host} a quitté la zone de score ; {cards} ont rejoint les Archives face visible.",
       "paidBreakCountertraceWindow": "{credits} crédits payés pour le brise-glace. La Corpo peut réagir.",
       "paidBreakCountertraceDeclined": "La Corpo passe. Résolution de la neutralisation payée.",
       "paidBreakCountertracePlayed": "{card} jouée contre {ice} pour {credits} crédits. Traque {trace}.",

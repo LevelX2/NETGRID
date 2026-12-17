@@ -217,7 +217,7 @@ export type CorpEconomyImmediateOperationSignal = CorpEconomySignalBase & {
     grossLiquidCreditGain: number;
     netLiquidCreditGain: number;
     cardsDrawn: number;
-    cardsConsumed: 1;
+    cardsConsumed: 0 | 1;
     netHandDelta: number;
     payoutMode: "fixed";
     reliability: "guaranteed";

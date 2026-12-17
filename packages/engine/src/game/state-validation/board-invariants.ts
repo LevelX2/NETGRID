@@ -1,3 +1,4 @@
+import { scoredAgendaHostedOperationOrigin } from "../../mechanics/corp-operation-origin";
 import { cardReserveBinding } from "../../ability-engine/card-reserve-facts";
 import { corpIceReserveBinding } from "../install/corp-ice-reserve";
 import type { CardInstance, CardInstanceId, GameState } from "@netgrid/shared";
@@ -213,6 +214,8 @@ export function validateRigAndCounters(
           `Counter ${counterType} on ${id} must be a non-negative integer.`,
         );
     }
+    if (instance.scoredAgendaHostedOperation && !scoredAgendaHostedOperationOrigin(state,id))
+      errors.push(`CardInstance ${id} has an invalid scored-agenda hosted Operation.`);
     if (instance.hostedOn) {
       if (instance.hostedOn === id)
         errors.push(`CardInstance ${id} cannot host itself.`);

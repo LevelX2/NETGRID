@@ -1936,6 +1936,7 @@
       "badge": "Gehostet"
     },
     "specialZones": {
+      "hostedOperations": "Operationen auf {host}",
       "title": "Spezialzonen",
       "setAside": "Beiseitegelegt",
       "removed": "Aus dem Spiel entfernt"
@@ -3062,6 +3063,11 @@
       "installedArchivesRecoveryOpen": "{source}: {actions} Aktion und {credits} Credit für die Suche im Archiv bezahlt.",
       "installedArchivesRecoveryResolved": "{source}: {target} gezeigt und aus dem Archiv ins HQ genommen.",
       "temporaryIceTrashTarget": "Begegnetes ICE · {card}",
+      "scoreHostOperationsOffered": "{host}: Die Korp darf bis zu {maximum} Operationen aus HQ oder Archiv zeigen und hosten.",
+      "scoreHostOperationsStored": "{host}: {cards} gezeigt und verdeckt gehostet.",
+      "scoreHostOperationsDeclined": "{host}: Die Korp legte keine Operation ab.",
+      "scoreHostOperationsPlayed": "{card} von {host} gespielt: {actions, plural, one {# Aktion} other {# Aktionen}} und {credits} Credits.",
+      "scoreHostOperationsRetired": "{host} verließ den Wertungsbereich; {cards} kamen offen ins Archiv.",
       "paidBreakCountertraceWindow": "{credits} Credits für den Icebreaker bezahlt. Die Korp kann reagieren.",
       "paidBreakCountertraceDeclined": "Die Korp verzichtet. Der bezahlte Bruch wird ausgeführt.",
       "paidBreakCountertracePlayed": "{card} für {credits} Credits gegen {ice} gespielt. Trace {trace}.",

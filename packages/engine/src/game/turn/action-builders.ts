@@ -1,3 +1,4 @@
+import { corpOperationOriginPayload } from "../../mechanics/corp-operation-origin";
 import { actionAmountParameterKey } from "@netgrid/shared";
 import type {
   AbilityPayloadDiscriminatorField,
@@ -114,6 +115,8 @@ export function buildLegalAction(
     (side === "runner" && type === "install_card")
       ? "public"
       : "private_to_actor";
+  if (type === "play_operation" && side === "corp")
+    payload = { ...payload, ...corpOperationOriginPayload(state,source) };
   const payloadFields: Pick<LegalAction, "payload"> | Record<string, never> =
     payload
       ? { payload: stableLegalActionPayload(type, payload, visibility) }

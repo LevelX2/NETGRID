@@ -28,6 +28,8 @@ export function sanitizePaidBreakCountertraceChoiceQuote(
     q.sourceId !== option.id || option.value !== q.sourceId ||
     !isNonEmptyString(q.iceId) || !isCardDefinitionId(q.iceDefinitionId) ||
     !isCardDefinitionId(q.sourceDefinitionId) ||
+    (q.hostedAgenda !== undefined &&
+      (!isNonEmptyString(q.hostedAgenda.cardId) || !isCardDefinitionId(q.hostedAgenda.definitionId))) ||
     !["modern_open", "classic_blind", "classic_blind_corp_ties"].includes(q.traceProfile) ||
     ![q.traceLimit, q.firstIndex, q.retryAdditionalCreditCost, q.actionDebt, q.playCredits].every(isNonNegativeSafeInteger) ||
     typeof q.firstSubroutineEndsRun !== "boolean" ||
@@ -41,6 +43,7 @@ export function sanitizePaidBreakCountertraceChoiceQuote(
     iceDefinitionId: q.iceDefinitionId,
     sourceId: q.sourceId,
     sourceDefinitionId: q.sourceDefinitionId,
+    ...(q.hostedAgenda ? { hostedAgenda:{ cardId:q.hostedAgenda.cardId,definitionId:q.hostedAgenda.definitionId } } : {}),
     traceProfile: q.traceProfile,
     traceLimit: q.traceLimit,
     firstIndex: q.firstIndex,

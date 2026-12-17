@@ -90,6 +90,7 @@ export function scoreAgenda(
     cardId,
     definition,
     instanceBefore,
+    requiredDifficulty,
     scoredAgenda,
     scoredAgendaSubtypesBefore,
   );
@@ -127,6 +128,7 @@ function startScoreTimeChoices(
   cardId: CardInstanceId,
   definition: CardDefinition,
   instanceBefore: CardInstance,
+  requiredDifficulty: number,
   scoredAgenda: CardScoredAgendaImplementation | undefined,
   scoredAgendaSubtypesBefore: readonly string[],
 ): void {
@@ -139,6 +141,7 @@ function startScoreTimeChoices(
       cardId,
       definition,
       instanceBefore,
+      requiredDifficulty,
       scoredAgendaSubtypesBefore,
       legalAction,
       scoredAgenda,

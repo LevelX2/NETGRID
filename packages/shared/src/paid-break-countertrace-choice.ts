@@ -10,6 +10,7 @@ export type PaidBreakCountertraceChoiceQuote = Readonly<{
   iceDefinitionId: CardDefinitionId;
   sourceId: CardInstanceId;
   sourceDefinitionId: CardDefinitionId;
+  hostedAgenda?: Readonly<{ cardId: CardInstanceId; definitionId: CardDefinitionId }>;
   traceProfile: TraceRulesProfile;
   traceLimit: number;
   firstIndex: number;

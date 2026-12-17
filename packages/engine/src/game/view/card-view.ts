@@ -1651,6 +1651,9 @@ function visibleSpecialZoneCard(
   return {
     instanceId: hiddenVisibleCardId(state, id),
     known: false,
+    // Association with a public scored agenda is already shown at storage;
+    // it does not disclose the face-down Operation's instance or definition.
+    ...(instance.scoredAgendaHostedOperation && instance.hostedOn ? { hostedOn:instance.hostedOn } : {}),
   };
 }
 

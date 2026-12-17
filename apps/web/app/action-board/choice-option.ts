@@ -505,6 +505,17 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       return undefined;
     case "encounter_counter_subroutine":
       return encounterCounterSubroutineOption(data);
+    case "scored_agenda_host_operations": {
+      const zone = metadata?.optionKind;
+      const position = metadata?.amount;
+      const name = cardTitle ?? (isCardDefinitionId(metadata?.targetDefinitionId)
+        ? requirePublicCardTitle(metadata.targetDefinitionId,cardPresentationsById,normalizedLocale) : undefined);
+      if (!name || (zone !== "hq" && zone !== "archives") || typeof position !== "number")
+        throw Error("scored_agenda_operation_option_unbound");
+      return actionPresentationText(locale,"choiceScoredAgendaHostOperation",{
+        card:name,location:localizedServerDisplayLabel(zone,normalizedLocale),position,
+      });
+    }
     case "installed_ice_trash_protection": {
       if (option.id === "decline")
         return actionPresentationText(locale, "choiceInstalledIceTrashAllow");
@@ -565,6 +576,14 @@ function specificOptionLabel(data: OptionContext): string | undefined {
     case "paid_break_countertrace":
       if (option.id === "decline")
         return actionPresentationText(locale, "choicePass");
+      if (option.paidBreakCountertraceQuote?.hostedAgenda && cardTitle)
+        return actionPresentationText(locale,"choiceHostedCountertrace",{
+          card:cardTitle,
+          host:requirePublicCardTitle(option.paidBreakCountertraceQuote.hostedAgenda.definitionId,cardPresentationsById,normalizedLocale),
+          position:Number(metadata?.amount),
+          trace:option.paidBreakCountertraceQuote.traceLimit,
+          credits:option.paidBreakCountertraceQuote.playCredits,
+        });
       if (option.paidBreakCountertraceQuote && cardTitle)
         return actionPresentationText(
           locale,

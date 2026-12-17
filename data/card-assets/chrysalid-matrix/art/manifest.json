@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 40,
+  "setRevision": 41,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -59,7 +59,8 @@
     "chrysalid_matrix_cm-r017",
     "chrysalid_matrix_cm-c008",
     "chrysalid_matrix_cm-c010",
-    "chrysalid_matrix_cm-c036"
+    "chrysalid_matrix_cm-c036",
+    "chrysalid_matrix_cm-c003"
   ],
   "assets": [
     {
@@ -911,6 +912,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "Generate one standalone original full-bleed WIDESCREEN 16:9 illustration (ideally 1672×941 native PNG) for a world seen through an eccentric mid-1990s copy-shop zine. Three indistinguishable thick handheld electronic gadgets, each with a slotted corner and spare knob, all spring home toward the open deep charcoal trench-coat pocket of an alarmed adult runner. One hand draws open the pocket, three gadgets of the same model fly in from different directions, clutch uncertainty, don’t show a centered face portrait. Torn paper silhouettes and crude photocopy textures, hand-rubbed black charcoal, aggressive fluorescent red wax direction streaks against old gray ivory. Lurching tilted split diagonal collage, dramatic foreshortening; use tactile ordinary electronics and no digital HUD. Three devices, edge of pocket and glove make one readable silhouette in the center x28–72%, y34–76% of 16:9, with readable red traces only as curved motion marks, not arrows or annotations. The room naturally continues toward edges and into the title-overlay's upper quarter as blank scattered backing materials and architectural shadows, not an empty panel. No printed marks, magazines with text, subject labels, actual words or microprint, numerals, logos, panel layout, watermark, or border. Do not copy any existing cards or art."
+    },
+    {
+      "id": "cm-c003",
+      "cardId": "card:cm-c003",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c003",
+      "title": {
+        "de": "Tresor für Notfallpläne",
+        "en": "Contingency Plans Storage Vault"
+      },
+      "file": "chrysalid_matrix_cm-c003.png",
+      "sha256": "5e95f815cee844aa8269277cdfa6e57e42af9ddd2cfd8bdb417cfff0a691bf7d",
+      "width": 1672,
+      "height": 941,
+      "prompt": "ONE original WIDESCREEN 16:9 horizontal landscape illustration (native render approximately 1672 by 941), full-bleed source art for a fictional 1996 cyberpunk board game. In a superhumanly long vault room, the open halves of a chunky circular safety door expose a single revolving carousel of translucent, boxed contingency packets. A weary archivist's cuff and hand appear from behind a rail, sliding exactly one orange-lit packet into its slot; dark unselected packets remain stacked above and below. Door edges, hand, transparent envelope and slot make one readable image in the middle half of the width, centered vertically below the top quarter, important elements clear at small print size. Dramatic forced perspective with floor rails converging in lower distance, textured sepia aquatint, softly bitten dark plum and charcoal, one concentrated amber highlight, no smooth computer effects. The warehouse's pipework and bracing recede naturally all the way to the upper corners without a stripe, abandonable environment at far left and right for a centered card-art crop. Packet surfaces completely blank. No typography or microprint, diagrams, symbols, numbers, labels, logo, borders, captions, cost symbols, stamped seals, watermark, or card layout. Original invented illustration, not a reconstruction."
     }
   ]
 }

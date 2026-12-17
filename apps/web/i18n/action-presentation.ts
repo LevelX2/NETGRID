@@ -765,6 +765,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionRunnerTitleRecall: "Recall {target} ({count})",
   actionRecoverUpgradeFromArchives: "Recover an upgrade from Archives",
   choiceTemporaryEncounterIce: "Encountered ICE · {card}",
+  choicePromptScoredAgendaHostOperations: "Host up to {amount} Operations from HQ or Archives",
+  choiceScoredAgendaHostOperation: "{card} ({location}, position {position})",
+  choiceHostedCountertrace: "Play {card} from {host} (position {position}, {credits} credits), trace {trace}",
   choicePromptPaidBreakCountertrace:
     "Respond to the paid icebreaker activation?",
   choicePaidBreakCountertracePlay:
@@ -1700,6 +1703,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionRunnerTitleRecall: "{target} zurückrufen ({count})",
   actionRecoverUpgradeFromArchives: "Upgrade aus dem Archiv ins HQ nehmen",
   choiceTemporaryEncounterIce: "Begegnetes ICE · {card}",
+  choicePromptScoredAgendaHostOperations: "Bis zu {amount} Operationen aus HQ oder Archiv hosten",
+  choiceScoredAgendaHostOperation: "{card} ({location}, Position {position})",
+  choiceHostedCountertrace: "{card} von {host} spielen (Position {position}, {credits} Credits), Trace {trace}",
   choicePromptPaidBreakCountertrace:
     "Auf den bezahlten Icebreaker-Einsatz reagieren?",
   choicePaidBreakCountertracePlay:
@@ -2656,6 +2662,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionRunnerTitleRecall: "Rappeler {target} ({count})",
   actionRecoverUpgradeFromArchives: "Récupérer une extension des Archives",
   choiceTemporaryEncounterIce: "Glace rencontrée · {card}",
+  choicePromptScoredAgendaHostOperations: "Héberger jusqu’à {amount} opérations du QG ou des Archives",
+  choiceScoredAgendaHostOperation: "{card} ({location}, position {position})",
+  choiceHostedCountertrace: "Jouer {card} depuis {host} (position {position}, {credits} crédits), traque {trace}",
   choicePromptPaidBreakCountertrace:
     "Réagir à l’activation payée du brise-glace ?",
   choicePaidBreakCountertracePlay:
