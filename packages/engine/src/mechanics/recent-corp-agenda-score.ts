@@ -11,6 +11,15 @@ export function lastCorpTurnScoring(state: GameState) {
     if (event.turnSerial === undefined) continue;
     if (event.turnSerial < previous) break;
     if (
+      event.turnSerial === previous &&
+      event.type === "resolve_choice" &&
+      event.publicPayload.actor === "runner"
+    ) {
+      const bonus = event.publicPayload.corpDeferredScoreBonus;
+      if (typeof bonus === "number" && Number.isSafeInteger(bonus) && bonus > 0)
+        points += bonus;
+    }
+    if (
       event.turnSerial !== previous ||
       event.type !== "score_agenda" ||
       event.publicPayload.actor !== "corp"

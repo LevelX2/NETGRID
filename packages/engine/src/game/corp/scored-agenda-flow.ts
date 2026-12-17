@@ -54,7 +54,6 @@ export function scoreAgenda(
     };
   }
   const wasAsset = host.cards.effectiveHasSubtype(cardId, "asset");
-  const bonusPoolBefore = state.corpBonusAgendaPoints ?? 0;
   const scoredAgendaSubtypesBefore = [
     ...new Set(
       state.corp.scoreArea.flatMap((id) => {
@@ -76,6 +75,20 @@ export function scoreAgenda(
   if (host.cards.hasSubtype(definition, "black_ops")) {
     host.flags.markScoredBlackOpsAgendaThisTurn();
   }
+  // The printed points are earned even if the Runner cancels the bonus.
+  if (
+    onCorpTurn &&
+    legalAction?.type === "score_agenda" &&
+    legalAction.side === "corp"
+  )
+    legalAction.payload = {
+      ...legalAction.payload,
+      corpScoredAssetAgenda: wasAsset,
+      corpAgendaPointsAtScore: remainingScoredAgendaPoints(
+        definition.agendaPoints,
+        host.cards.mustInstance(cardId),
+      ),
+    };
   if (
     legalAction &&
     offerRunnerScoreBonusResponse(host, {
@@ -112,6 +125,7 @@ function finishScoreBonus(
   scoredAgendaSubtypesBefore: readonly string[],
 ): ScoredAgendaFlowResult {
   const { state, legalAction } = host;
+  const bonusPoolBefore = state.corpBonusAgendaPoints ?? 0;
   const scoredAgenda = host.cards.scoredAgendaForDefinition(definition);
   const directEffectResult = applyScoredAgendaDirectEffects({
     host,
@@ -133,20 +147,12 @@ function finishScoreBonus(
     scoredAgenda,
     scoredAgendaSubtypesBefore,
   );
-  if (
-    legalAction?.type === "score_agenda" &&
-    legalAction.side === "corp" &&
-    onCorpTurn
-  )
-    legalAction.payload = {
-      ...legalAction.payload,
-      corpScoredAssetAgenda: wasAsset,
-      corpAgendaPointsAtScore:
-        remainingScoredAgendaPoints(
-          definition.agendaPoints,
-          host.cards.mustInstance(cardId),
-        ) + Math.max(0, (state.corpBonusAgendaPoints ?? 0) - bonusPoolBefore),
-    };
+  if (typeof legalAction?.payload?.corpAgendaPointsAtScore === "number")
+    legalAction.payload.corpAgendaPointsAtScore =
+      remainingScoredAgendaPoints(
+        definition.agendaPoints,
+        host.cards.mustInstance(cardId),
+      ) + Math.max(0, (state.corpBonusAgendaPoints ?? 0) - bonusPoolBefore);
   host.zones.cleanupEmptyRemotes();
   const result: ScoredAgendaFlowResult = {
     handled: true,
@@ -197,6 +203,7 @@ export function handleScoredAgendaFlowChoice(
       const agenda = receipt.agendaBefore.instanceId;
       const originAction: import("@netgrid/shared").LegalAction = {
         ...receipt.scoreAction,
+        payload: { ...receipt.scoreAction.payload },
         resolvedEffects: [],
       };
       if (!host.continueScoreWithAction)
@@ -213,6 +220,16 @@ export function handleScoredAgendaFlowChoice(
         host.legalAction.payload = {
           ...host.legalAction.payload,
           ...originAction.payload,
+          ...(typeof originAction.payload?.corpAgendaPointsAtScore ===
+            "number" &&
+          typeof receipt.scoreAction.payload?.corpAgendaPointsAtScore ===
+            "number"
+            ? {
+                corpDeferredScoreBonus:
+                  originAction.payload.corpAgendaPointsAtScore -
+                  receipt.scoreAction.payload.corpAgendaPointsAtScore,
+              }
+            : {}),
         };
         (host.legalAction.resolvedEffects ??= []).push(
           ...(originAction.resolvedEffects ?? []),
