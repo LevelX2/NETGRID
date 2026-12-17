@@ -747,3 +747,5 @@ export {
 export * from "./bad-publicity-response";
 
 export type { RestrictedRunGrantTarget, RunnerRestrictedRunGrant } from "./restricted-run-grant";
+
+export { nontraceSubroutineDealsDamage } from "./subroutine-damage";

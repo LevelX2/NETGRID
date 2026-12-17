@@ -287,14 +287,13 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 
 [Paket 1](../set-design/sets/chrysalid-matrix/paket-01.md) dokumentiert die 30 weiteren spielbaren Karten.
 
-### Chrysalid Matrix: 1 offen
+### Chrysalid Matrix: 0 offen
 
-73 von 74 Karten sind registriert. Die aktive Vollkartenfamilie wird getrennt geführt.
+74 von 74 Karten sind registriert. Die aktive Vollkartenfamilie wird getrennt geführt.
 [Quelltexte und Registerstand](../spoiler/chrysalid-matrix.md) · [Umsetzung Paket 2](../set-design/sets/chrysalid-matrix/paket-02.md)
 
 | Quelle  | Karte                                 | Klasse | Fehlender Anschluss                                                                                                      |
 | ------- | ------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------ |
-| CM-R027 | Mateo, Apprentice Incompetent         | E      | Hardware als Runpreis und gezieltes Verbot von Schaden-Subroutinenbrüchen; Leavetrigger mit zwei Schadensarten.          |
 
 ## Umgesetztes RIP-Folgepaket: 30 Karten
 

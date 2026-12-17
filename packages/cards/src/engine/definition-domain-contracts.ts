@@ -45,6 +45,11 @@ export type CardLifecycleImplementation = {
     discardPerAdvancementOnRunnerTrash: number;
     visibility: "public";
   };
+  /** Preventable packets bound at the source's physical departure from the Runner rig. */
+  on_own_runner_installation_departure_damage?: {
+    packets: readonly { damageType: DamageType; amount: number }[];
+    visibility: "public";
+  };
   /** A currently installed source reacts to another permanent leaving the Runner rig. */
   on_other_runner_installation_leaves?: {
     watchedTypes: readonly ("program" | "hardware" | "resource")[];
@@ -598,6 +603,12 @@ export type CardRunnerUtilityLongtailImplementation =
       limit: "once_per_turn_per_source";
       visibility: Extract<EventVisibilityClass, "public">;
     }
+  | (AddressableCapabilityContract & {
+      kind: "hardware_trash_restricted_run";
+      restriction: "cannot_break_nontrace_damage_subroutines";
+      limit: "once_during_own_turn";
+      visibility: "public";
+    })
   | {
       kind: "end_turn_consecutive_run_pair";
       price: 2;

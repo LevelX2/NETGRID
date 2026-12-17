@@ -1867,6 +1867,35 @@ export function assertCardSpecContract(spec: CardSpec): void {
     });
   }
   assertVirusCounterScope(engine.virusCounter);
+  const hardwareTrashRun = engine.runnerUtilityLongtail as Record<string, unknown> | undefined;
+  if (hardwareTrashRun?.kind === "hardware_trash_restricted_run") {
+    const path = "$cardSpec.engine.runnerUtilityLongtail";
+    const rule = closedObject(hardwareTrashRun,
+      new Set(["kind", "capabilityKey", "addressability", "restriction", "limit", "visibility"]),
+      path,
+    );
+    if (identity.side !== "runner" || identity.cardType !== "resource" ||
+      rule.restriction !== "cannot_break_nontrace_damage_subroutines" ||
+      rule.limit !== "once_during_own_turn" || rule.visibility !== "public")
+      invalid(path, "requires a once-per-own-turn Runner resource restricted run");
+  }
+  const installedDepartureDamage = (engine.lifecycle as Record<string, unknown> | undefined)
+    ?.on_own_runner_installation_departure_damage;
+  if (installedDepartureDamage !== undefined) {
+    const path = "$cardSpec.engine.lifecycle.on_own_runner_installation_departure_damage";
+    const rule = closedObject(installedDepartureDamage, new Set(["packets", "visibility"]), path);
+    if (identity.side !== "runner" || rule.visibility !== "public")
+      invalid(path, "requires a public Runner installation departure");
+    const packets = denseArray(rule.packets, `${path}.packets`);
+    if (packets.length === 0) invalid(path, "requires at least one damage packet");
+    packets.forEach((value, index) => {
+      const name = `${path}.packets[${index}]`;
+      const packet = closedObject(value, new Set(["damageType", "amount"]), name);
+      if (!["core", "net", "meat"].includes(String(packet.damageType)) ||
+        !Number.isSafeInteger(packet.amount) || Number(packet.amount) <= 0)
+        invalid(name, "requires a known damage type and a positive amount");
+    });
+  }
   assertAccessTrashCounterBindings(engine.accessEffects);
   assertPersistentFortRunLockBindings(engine.accessEffects, identity.side, identity.cardType);
   assertBreakSubroutineCostBindings(

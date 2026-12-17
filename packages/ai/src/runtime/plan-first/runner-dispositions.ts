@@ -216,6 +216,9 @@ export function runnerActionDispositions(
       add(action.actionId, "runner.pressure_central", "runner_can_bind_strength_marker_cost_to_actual_run_instead_of_prepaying");
     if (action.payload?.runnerAbility === "bank_resource_sacrifice_remote_run")
       add(action.actionId, "runner.contest_remote", "runner_can_bind_resource_sacrifice_to_actual_remote_run_instead_of_prepaying");
+    if (action.payload?.runnerAbility === "bank_hardware_trash_restricted_run" &&
+      !domain.centralPressure.some((s) => s.preparationActionIds?.includes(action.actionId)))
+      add(action.actionId, "runner.pressure_central", "runner_hardware_sacrifice_has_no_proven_conversion");
   }
   addRunnerCoverageMemoryDispositions(domain, add);
   const remoteIncomePreparation = new Set(

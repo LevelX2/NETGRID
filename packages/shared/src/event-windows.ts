@@ -34,6 +34,8 @@ export type ReplacementEventType = ImminentEventType | "prevent_damage";
 export type ImminentEvent = {
   /** Repayment is ordinary preventable damage but cannot itself be deferred. */
   deferredDamageRepayment?: true;
+  /** A sequential damage packet from a physically departed Runner installation. */
+  runnerDepartureDamage?: true;
   eventId: string;
   eventType: ImminentEventType;
   source: {

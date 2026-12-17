@@ -1,3 +1,4 @@
+import { boundRunnerHardwareTrashRun } from "../actions/runner-hardware-trash-run-facts";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { runnerRunProjectionPreservesNormalAccess } from "../actions/run-action-projection";
@@ -19,7 +20,8 @@ export function runnerVisibleArchivesWinningRun(
   if (
     evaluation.targetServerId !== "archives" ||
     evaluation.accessServerId !== "archives" ||
-    evaluation.runActionProjection.sourceKind !== "basic_action" ||
+    (evaluation.runActionProjection.sourceKind !== "basic_action" &&
+      !boundRunnerHardwareTrashRun(input, input.legalActions.find((a) => a.actionId === evaluation.actionId), "spend")) ||
     !runnerRunProjectionPreservesNormalAccess(
       input,
       evaluation.runActionProjection,
@@ -40,11 +42,20 @@ export function runnerVisibleArchivesWinningRun(
   )
     return false;
 
+  return visibleWinningArchivesAccess(input, evaluation.creditsAfterRun);
+}
+
+export function visibleWinningArchivesAccess(
+  input: AiDecisionInput,
+  creditsAfterRun: number,
+): boolean {
+  const view = input.playerView;
   const archives = view.servers.find((server) => server.id === "archives");
   const pointsNeeded = view.agendaPointsToWin - view.own.agendaPoints;
   if (
     !archives ||
     archives.ice.length !== 0 ||
+    (archives.archivesInstalledRoot?.length ?? 0) !== 0 ||
     archives.root.length !== view.opponent.discardCount ||
     pointsNeeded <= 0 ||
     archives.root.some((card) => {
@@ -77,7 +88,7 @@ export function runnerVisibleArchivesWinningRun(
       quote.stateVersion === view.stateVersion &&
       Number.isSafeInteger(quote.creditCost) &&
       quote.creditCost >= 0 &&
-      quote.creditCost <= evaluation.creditsAfterRun
+      quote.creditCost <= creditsAfterRun
     );
   });
 }

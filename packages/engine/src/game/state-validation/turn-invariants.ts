@@ -1,3 +1,4 @@
+import { canonicalCapabilityId, engineCardByDefinitionId } from "@netgrid/cards/engine";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import type { GameState, RestrictedActionGrantBucket } from "@netgrid/shared";
 import { validateNormalAdvanceState } from "./normal-advance-invariants";
@@ -65,6 +66,27 @@ export function validateTurnState(errors: string[], state: GameState): void {
   )
     errors.push("temporary_named_ice_derez_state_invalid");
 
+  const damageBreakRestriction = state.run?.nontraceDamageBreakRestriction;
+  if (damageBreakRestriction) {
+    const { sourceDefinitionId, sourceAbilityId } = damageBreakRestriction;
+    const rule = engineCardByDefinitionId(sourceDefinitionId)?.engine.runnerUtilityLongtail;
+    if (rule?.kind !== "hardware_trash_restricted_run" ||
+        canonicalCapabilityId(sourceDefinitionId, rule.capabilityKey) !== sourceAbilityId)
+      errors.push("nontrace_damage_break_restriction_unbound");
+  }
+  const departureDamage = state.pendingRunnerOwnDepartureDamage;
+  if (departureDamage && (
+    state.winner || departureDamage.length === 0 ||
+    new Set(departureDamage.map(({ sourceCardId }) => sourceCardId)).size !== departureDamage.length ||
+    departureDamage.some((row) => {
+      const rule = cardImplementationForDefinitionId(row.sourceDefinitionId)
+        ?.lifecycle?.on_own_runner_installation_departure_damage;
+      return state.cardInstances[row.sourceCardId]?.definitionId !== row.sourceDefinitionId ||
+        !rule || !Number.isSafeInteger(row.nextPacket) || row.nextPacket < 0 ||
+        row.nextPacket >= rule.packets.length;
+    })
+  ))
+    errors.push("runner_departure_damage_queue_invalid");
   const cyber = state.runnerCyberPsychosis;
   if (cyber && (!Number.isSafeInteger(cyber.sourceDefinitionId) || cyber.sourceDefinitionId < 1 ||
       !Number.isSafeInteger(cyber.markers) || cyber.markers < 1))

@@ -83,6 +83,20 @@ export function actionButtonLabel(
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
+  if (action.payload?.runnerAbility === "bank_hardware_trash_restricted_run") {
+    const target = action.payload.targetDefinitionId;
+    const hardware = publicCardTitle(typeof target === "number" ? target : undefined,
+      cardPresentationsById, locale);
+    return actionPresentationText(locale, "actionBankHardwareTrashRun", {
+      hardware: hardware ?? actionPresentationText(locale, "actionHardwareCostTarget"),
+    });
+  }
+  if (action.payload?.runnerAbility === "spend_hardware_trash_restricted_run") {
+    const server = serverTargetIdForAction(action);
+    if (server) return actionPresentationText(locale, "actionSpendHardwareTrashRun", {
+      server: localizedServerDisplayLabel(server, locale),
+    });
+  }
   if (action.payload?.mandatoryRunOnlyAction===true) {
     const target=serverTargetIdForAction(action);
     const id=action.payload.mandatoryRunSourceDefinitionId;

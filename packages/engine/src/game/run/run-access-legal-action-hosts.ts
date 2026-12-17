@@ -1,5 +1,6 @@
 import { resourceSacrificeRemoteRunPreparationActions } from "./resource-sacrifice-remote-run";
 import { storedAccessTrashAbilities } from "./stored-access-trash-run";
+import { hardwareTrashRunPreparationActions } from "./hardware-trash-restricted-run";
 import { strengthMarkerPreparationActions } from "./strength-marker-central-run";
 import { buildLegalAction } from "../turn/action-builders";
 import type { GameState } from "@netgrid/shared";
@@ -141,6 +142,7 @@ export function createRunAccessLegalActionHostComposition(
           buildLegalAction,
         ),
         ...storedAccessTrashAbilities(state, buildLegalAction),
+        ...hardwareTrashRunPreparationActions(state, buildLegalAction),
       ],
       corpDuringRunCardImplementationLegalActions: (state) =>
         buildCorpDuringRunCardImplementationActions(
@@ -210,6 +212,7 @@ export function createRunAccessLegalActionHostComposition(
           buildLegalAction,
         ),
         ...storedAccessTrashAbilities(state, buildLegalAction),
+        ...hardwareTrashRunPreparationActions(state, buildLegalAction),
       ],
       hiddenStackInstallRunActions: (state, activeRun) =>
         buildRevealedStackProgramInstallRunActions(

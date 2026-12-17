@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 73 registriert · 1 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 74 registriert · 0 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -404,7 +404,7 @@ Trace X – If trace is successful, prevent the first of these subroutines from 
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 36 von 37 Karten registriert
+[Original-PDF · Runner](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Runner.pdf) · 37 von 37 Karten registriert
 
 ### Programm
 
@@ -707,7 +707,7 @@ Verwende bei jedem Trace-Versuch gegen dich nur eine Basis-Link-Karte.
 
 #### CM-R027 · Mateo, angehender Versager / Mateo, Apprentice Incompetent
 
-**Ressource – Connection** · Installation 5 · Rare · **Nur Quelle** · PDF S. 3 · Zeile 3 · Spalte 3
+**Ressource – Connection** · Installation 5 · Rare · [ID 1064](../../packages/cards/src/specs/chrysalid-matrix/cm_r027_mateo-apprentice-incompetent.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 3 · Zeile 3 · Spalte 3
 
 **DE** Erhalte zu Beginn jedes deiner Züge [1]. Verlässt Mateo das Spiel, erleide 1 Hirnschaden und 1 Fleischschaden.<br>
 Trashe eine Hardwarekarte: Erhalte eine Aktion für einen Run. Während dieses Runs kannst du keine Subroutinen brechen, die als Teil ihres Effekts Schaden verursachen. Trace-Subroutinen sind davon ausgenommen. Nutze diese Fähigkeit nur in deinem Zug und nur einmal pro Zug.

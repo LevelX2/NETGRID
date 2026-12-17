@@ -325,6 +325,7 @@ offengelegt. Weder Agenden noch Nicht-ICE sind legale Ziele.
 | Quellkennung | App-ID | Printing-ID | Titel | Illustration |
 | --- | ---: | --- | --- | --- |
 | CM-R025 | 1062 | `chrysalid_matrix_cm-r025` | Jayne, angehende Zynikerin / Jayne, Apprentice Cynic | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r025.png) |
+| CM-R027 | 1064 | `chrysalid_matrix_cm-r027` | Mateo, angehender Versager / Mateo, Apprentice Incompetent | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r027.png) |
 | CM-R028 | 1065 | `chrysalid_matrix_cm-r028` | Rusty, angehender Vandale / Rusty, Apprentice Vandal | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r028.png) |
 | CM-R029 | 1066 | `chrysalid_matrix_cm-r029` | Lars Dali, Verbraucherschützer / Lars Dali, Consumer Advocate | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r029.png) |
 
@@ -359,3 +360,13 @@ R003s absolutes Verbot und andere wirksame Zugriff-Trashverbote
 bleiben maßgeblich. Das getrennte Mischen kostet eine Aktion und
 zwei Credits; der verdeckte Stack wird reproduzierbar gemischt
 und danach werden zwei Karten regulär gezogen.
+
+CM-R027: Die aufbewahrbare Run-Aktion kostet tatsächlich eine
+installierte Hardware. Nur echte schadensverursachende
+Nicht-Trace-Subroutinen sind in diesem Run unbrechbar, auch
+in einer nur vorübergehenden ICE-Begegnung. Andere Subroutinen
+und Trace-Subroutinen bleiben regulär brechbar. Beim eigenen
+Zugbeginn zahlt Mateo einen Credit. Jede echte Entfernung
+aus der Installation führt erst zu einem Hirn-, dann zu
+einem Fleischschaden. Beide Präventionsfenster bleiben
+getrennt; nach Spielende wird kein zweiter Schaden ausgeführt.
