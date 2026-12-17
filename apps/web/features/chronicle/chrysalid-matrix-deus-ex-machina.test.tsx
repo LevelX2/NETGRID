@@ -75,6 +75,13 @@ it.each(
     expect(html).toContain("6,2");
     expect(html).toContain(
       {
+        de: "1 Deus-Marker entfernt",
+        en: "Removed 1 Deus counter",
+        fr: "1 marqueur Deus retiré",
+      }[locale],
+    );
+    expect(html).toContain(
+      {
         de: "unverhinderbar getrasht",
         en: "cannot be saved",
         fr: "sans prévention possible",
