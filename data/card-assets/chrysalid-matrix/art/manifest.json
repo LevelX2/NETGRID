@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 34,
+  "setRevision": 35,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -53,7 +53,8 @@
     "chrysalid_matrix_cm-c024",
     "chrysalid_matrix_cm-c019",
     "chrysalid_matrix_cm-c037",
-    "chrysalid_matrix_cm-r033"
+    "chrysalid_matrix_cm-r033",
+    "chrysalid_matrix_cm-c014"
   ],
   "assets": [
     {
@@ -815,6 +816,21 @@
       "width": 1672,
       "height": 941,
       "prompt": "One original full-bleed 16:9 landscape illustration ONLY, a light strange vision of how 1996 imagined network equipment. In a dry unstaffed exchange room, an enormous delicately bowed tuning fork stands before exactly three IDENTICAL ceramic relay chambers compressed tightly behind it. Each chamber's ribbed leaves gracefully bow at the same moment; transparent pale ripple painted as wash from the tuning fork passes visibly through them. Far silhouettes of other equipment are distinct and unmoving. Place the end of the tuning fork and repetitions wholly inside middle x27–73%, y37–72%; important scene kept out of upper quarter, actual 676×528 print crops lateral margins and overlays a title there. Wide low side-on camera on a horizontal ledge, continental mid-century transparent watercolor on off-white rag paper with winding indigo colored-pencil ribs, pale citron light and restrained rust only, generous breath and quality of unpainted paper within forms. Upper area is one continuous scene of disappearing ceiling joists and analog railings, no empty stripe. No people, electric gradients, graphic UI, labels, drawn symbols resembling text, logos, borders, numbers, title or watermark. Invent the artwork without replicating existing illustrations."
+    },
+    {
+      "id": "cm-c014",
+      "cardId": "card:cm-c014",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-c014",
+      "title": {
+        "de": "Abteilung für glaubhafte Dementis",
+        "en": "Department of Plausible Deniability"
+      },
+      "file": "chrysalid_matrix_cm-c014.png",
+      "sha256": "333f887165b62bd51a852e25ac5f3e6eb2f5c5ba8681a7e4fa0aeca9696b492b",
+      "width": 1672,
+      "height": 941,
+      "prompt": "Create a single 16:9 landscape artwork, original nonviolent black-comedy mid-1990s cyberpunk collage. In a dry bureaucratic intake cell, a skinny clerk feeds the blank torn edge of an unmistakably empty scrap into a corp pneumatic suction coil while a ludicrous hollow executive mannequin waves the matter away with an empty flat palm. Scraps are blank cut-out triangular and rounded shapes, not a depiction of a document with letters. The tube mouth, scrap and hands make a tight triangular composition inside the middle x29–71%, y36–74%, signifying a corporate denial machine rather than a portrait. Visibly assembled cut-paper editorial collage with rough scissor and deckle edges, newsprint beige PAPER TEXTURE only, cracked purple-black card stock, bilious green tubing and a peach flash. Tilted dollhouse cross section with a chunky monochrome monitor turned away from camera. The unimportant pipes and wildly angled ceiling recede to the very top of the image; no blank/artificial band. The card's 676×528 cover crop trims sides, top is under a future title, art itself carries no lettering, numbers, labels, logo, ink text, office signage, watermark, UI or frame. No emulation of existing card art.\n\nNative ImageGen outpaint prompt used for the selected original PNG: Return one true widescreen 16:9 full-bleed illustration (approximately 1672 by 941 pixels). Naturally extend this 1990s cut-paper artwork on both sides; keep the sharp central angle of the worker feeding a blank scrap into the hollow pipe while a hollow executive waves away responsibility. Keep central composition and material contrast, continue industrial roof, angled city window and office furniture at both new side edges. IMPORTANT: Convert any newsprint flecks, traces of lettering, printing or lines that look like columns to plain colored rag-paper fiber texture; absolutely no recognizable writing, even faint or microprint, anywhere. Preserve haphazard scissor edges and subtle fibers; no captions or border. Art file only. Do not change the overall look: deep mauve and tan with olive tubing and warm coral sky."
     }
   ]
 }

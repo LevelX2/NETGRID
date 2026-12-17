@@ -49,6 +49,16 @@ export function publicContextForAction(
   }
   const context: Record<string, unknown> = {};
   for (const key of [
+    "runnerBadPublicityResponseOffered",
+    "runnerBadPublicityAttempted",
+    "runnerBadPublicityPreventedTotal",
+    "runnerBadPublicityApplied",
+    "badPublicityResponseRezDefinitionId",
+    "badPublicityResponseRezCredits",
+    "badPublicityPreventionDefinitionId",
+    "badPublicityPreventionSysopDefinitionId",
+    "badPublicityPreventionCredits",
+    "badPublicityPreventedByResponse",
     "paidBreakerReactionWindow",
     "paidBreakerReactionDeclined",
     "paidBreakerContinued",

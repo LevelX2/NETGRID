@@ -286,9 +286,9 @@ Die [Originalquellen und Quellenprüfung](netrunner-expansion-sources.md) sowie
 die [vollständige lokale Matrix](../source/PrivateScans/expansions/implementation-review-20261205/card-matrix.json)
 enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 
-### Chrysalid Matrix: 24 offen
+### Chrysalid Matrix: 23 offen
 
-50 von 74 Karten sind registriert. Die aktive Vollkartenfamilie wird getrennt geführt.
+51 von 74 Karten sind registriert. Die aktive Vollkartenfamilie wird getrennt geführt.
 [Quelltexte und Registerstand](../spoiler/chrysalid-matrix.md) · [Umsetzung Paket 2](../set-design/sets/chrysalid-matrix/paket-02.md)
 
 | Quelle  | Karte                                 | Klasse | Fehlender Anschluss                                                                                                      |
@@ -298,7 +298,6 @@ enthalten die Seitenpositionen und den Vergleich mit eigenen Karten.
 | CM-C008 | Golden Master Security                | G      | Korp-Rez-/Prevention-Fenster beim ICE-Trash; Schutz eigener ICE statt vorhandener Runner-Prevention.                     |
 | CM-C010 | Figure in the Shadows                 | G      | Sysop aus HQ bei Runbeginn installieren und rezzen; anderes Sysop derezzen, bewegen und optional neu rezzen.             |
 | CM-C011 | A Fist in the Jar                     | E      | Fortmarker erzwingt künftige Runziele bis zu einem Erfolg auf genau diesem Fort.                                         |
-| CM-C014 | Department of Plausible Deniability   | G      | Bad-Publicity-Rezfenster mit Sonderpreis und Prevention gegen gewähltes gerezztes Sysop als Preis.                       |
 | CM-C031 | Quick and Dirty Media Wipe            | G      | Bis zwei einzelne Virusmarker; alternativer Operationsspielpfad bei Zugbeginn ohne Aktion gegen 6 Credits.               |
 | CM-C035 | Outsourced Multicompile               | G      | Bis fünf gleichnamige HQ-Karten mit vollständiger Installations-/Rez-Zahlbarkeit als zusammenhängende Sequenz.           |
 | CM-C036 | Forced Recall                         | E      | Titelgebundene Mehrfachrückgabe von Programmen/Hardware mit Ausschlussfiltern, Variablenpreis und Spielhistorie.         |

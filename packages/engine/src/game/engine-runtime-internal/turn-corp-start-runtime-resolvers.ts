@@ -1,3 +1,4 @@
+import { addRunnerCausedBadPublicity } from "../../mechanics/runner-bad-publicity";
 import { quoteCorpTermPayment } from "../corp/term-payment";
 import { CORP_BASE_TURN_ACTIONS } from "../turn/corp-future-action-budget";
 import {
@@ -1081,13 +1082,14 @@ export function createTurnCorpStartRuntimeResolvers(
             index,
           ];
           const dieRoll = rollDeterministicDie(state, randomPurpose);
-          const badPublicityAdded = start.successDieValues.includes(
+          const badPublicityAttempted = start.successDieValues.includes(
             dieRoll as 5 | 6,
           )
             ? start.amountPerSuccess
             : 0;
-          if (badPublicityAdded > 0)
-            state.corp.badPublicity += badPublicityAdded;
+          const badPublicityAdded = badPublicityAttempted > 0
+            ? addRunnerCausedBadPublicity(state, badPublicityAttempted, sourceDefinitionId)
+            : 0;
           effects?.push({
             effectId: `corp.start.virus.${sourceDefinitionId}.${index}`,
             kind:

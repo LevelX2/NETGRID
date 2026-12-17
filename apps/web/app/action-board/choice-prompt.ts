@@ -480,6 +480,8 @@ export function choicePromptPresentationLabel(
         "choicePromptPrintedSubroutineMode",
         { number: printedSubroutineModeNumber(choice) },
       );
+    case "runner_bad_publicity_response":
+      return actionPresentationText(locale, "choicePromptRunnerBadPublicity");
     case "corp_paid_run_subroutine":
       return actionPresentationText(
         locale,

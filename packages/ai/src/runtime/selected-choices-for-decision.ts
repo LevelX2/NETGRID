@@ -1,3 +1,5 @@
+import { boundRunnerBadPublicityResponse } from "../corp/defense/runner-bad-publicity-response";
+import { RUNNER_BAD_PUBLICITY_RESPONSE } from "@netgrid/shared";
 import { selectedRunnerRandomFortOptions } from "../runner/run-window/run-window-random-fort";
 import { selectedCorpPaidRunSubroutineOptions } from "./corp-paid-run-subroutine-choice";
 import { PAID_BREAK_COUNTERTRACE_SOURCE } from "@netgrid/shared";
@@ -2157,6 +2159,11 @@ export function selectedChoicesForDecision(
     return resolved(
       selectedCorpPaidRunSubroutineOptions(input, action, currentPortfolio),
       "corp_paid_run_subroutine",
+    );
+  if (input.side === "corp" && choice.source === RUNNER_BAD_PUBLICITY_RESPONSE)
+    return resolved(
+      boundRunnerBadPublicityResponse(input, action, currentPortfolio),
+      "corp_runner_bad_publicity_response",
     );
   if (input.side === "corp" && choice.source === PAID_BREAK_COUNTERTRACE_SOURCE)
     return resolved(

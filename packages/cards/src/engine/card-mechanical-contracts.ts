@@ -236,6 +236,14 @@ export type CardMechanicalDefinition = {
     visibility: "public";
   };
   /** Restricts Corp scoring only; accessing and stealing remain independent. */
+  /** Public Corp response to impending Runner-caused bad publicity. */
+  corpBadPublicityDefense?: {
+    kind: "prevent_runner_bad_publicity_with_rezzed_sysop";
+    responseRezCredits: number;
+    preventionCredits: number;
+    preventedPoints: number;
+    visibility: "public";
+  };
   scoreRestriction?: {
     kind: "not_installed_this_turn";
   };
@@ -573,6 +581,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "creditLossRecovery"
     | "advanceable"
     | "rezRestriction"
+    | "corpBadPublicityDefense"
     | "scoreRestriction"
     | "printedSubroutines"
     | "selfRezCostModifiers"

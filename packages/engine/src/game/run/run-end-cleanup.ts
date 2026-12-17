@@ -1,3 +1,4 @@
+import { addRunnerCausedBadPublicity } from "../../mechanics/runner-bad-publicity";
 import { settleRunnerRunCreditRepayments } from "./run-end-credit-repayment";
 import { queueHackCounterDecayForRunEnd } from "./hack-counter-run-end";
 import { markUsedIcebreakersAfterEncounter } from "../../mechanics/encounter-icebreaker-counter";
@@ -526,7 +527,8 @@ export function applyBadPublicityRunAftermath(
   }
   if (badPublicityAdded <= 0) return false;
   const before = host.state.corp.badPublicity;
-  host.state.corp.badPublicity += badPublicityAdded;
+  badPublicityAdded = addRunnerCausedBadPublicity(host.state, badPublicityAdded, aftermath.sourceDefinitionId);
+  if (badPublicityAdded === 0) return false;
   if (legalAction) {
     legalAction.payload = {
       ...(legalAction.payload ?? {}),

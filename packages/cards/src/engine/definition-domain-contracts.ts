@@ -134,10 +134,12 @@ export type CardCorpUtilityImplementation = (
   | {
       kind: "corp_archives_to_hq";
       filter?: {
-        cardType: Extract<CardType, "ice">;
+        cardType: Extract<CardType, "ice" | "upgrade">;
       };
       maxSelections?: 1 | "all";
       revealToRunner?: true;
+      activatedRecovery?: { actions: number; credits: number };
+      installedIceTrashProtection?: { credits: number; mayRezOnAttempt: true };
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
     }
   | {

@@ -100,6 +100,7 @@ export type PendingChoiceResolutionHost = {
     resolveFortHqReplacementChoice: ResolveChoice;
   };
   corp: {
+    resolveRunnerBadPublicityResponse?: ResolveChoice;
     resolveInstalledIceSwapChoice?: ResolveChoice;
     resumeInstalledIceSwapRez?: ResumeChoice;
     resolveRezSubtypeChoice?: ResolveChoice;

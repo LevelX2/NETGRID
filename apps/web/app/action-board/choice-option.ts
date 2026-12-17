@@ -521,6 +521,27 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       if (optionPresentation(option) === "maintenance")
         return actionPresentationText(locale, "choicePrintedMaintenanceMode");
       return undefined;
+    case "runner_bad_publicity_response": {
+      if (option.id === "decline")
+        return actionPresentationText(locale, "choiceDecline");
+      if (
+        !isCardDefinitionId(metadata?.targetDefinitionId) ||
+        typeof metadata.creditCost !== "number" ||
+        !metadata.targetServerId
+      ) throw Error("bad_publicity_response_presentation_missing");
+      const source = requirePublicCardTitle(metadata.targetDefinitionId, cardPresentationsById, normalizedLocale === "de" ? "de" : "en");
+      const cost = { amount: metadata.creditCost, credits: creditLabel(metadata.creditCost) };
+      if (metadata.optionKind === "bad_publicity_response_rez")
+        return actionPresentationText(locale, "choiceRunnerBadPublicityRez", {
+          ...cost, card: source, server: localizedServerDisplayLabel(metadata.targetServerId, normalizedLocale),
+        });
+      if (metadata.optionKind !== "bad_publicity_response_prevent" ||
+          !isCardDefinitionId(metadata.sourceDefinitionId))
+        throw Error("bad_publicity_sysop_presentation_missing");
+      return actionPresentationText(locale, "choiceRunnerBadPublicityPrevent", {
+        ...cost, sysop: requirePublicCardTitle(metadata.sourceDefinitionId, cardPresentationsById, normalizedLocale === "de" ? "de" : "en"),
+      });
+    }
     case "corp_paid_run_subroutine":
       if (option.id === "decline")
         return actionPresentationText(locale, "choiceDecline");

@@ -1,5 +1,6 @@
 import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 import {
+  BAD_PUBLICITY_LOSS_THRESHOLD,
   type CardInstanceId,
   type CounterType,
   type GameState,
@@ -7,7 +8,7 @@ import {
   type Winner,
 } from "@netgrid/shared";
 
-export const BAD_PUBLICITY_LOSS_THRESHOLD = 7;
+export { BAD_PUBLICITY_LOSS_THRESHOLD } from "@netgrid/shared";
 
 export function checkWinConditions(state: GameState): Winner | null {
   if (state.corp.badPublicity >= BAD_PUBLICITY_LOSS_THRESHOLD) {
@@ -16,6 +17,7 @@ export function checkWinConditions(state: GameState): Winner | null {
     state.phase = "game_over";
     state.timingPoint = "game.checkpoint";
     delete state.pendingChoice;
+    delete state.runnerBadPublicityAttempts;
     delete state.run;
     return state.winner;
   }
@@ -24,6 +26,7 @@ export function checkWinConditions(state: GameState): Winner | null {
     state.timingPoint = "game.checkpoint";
     state.gameEndReason ??= "unknown";
     delete state.pendingChoice;
+    delete state.runnerBadPublicityAttempts;
     return state.winner;
   }
   const runnerPoints = agendaPoints(state, "runner");
@@ -40,6 +43,7 @@ export function checkWinConditions(state: GameState): Winner | null {
     state.phase = "game_over";
     state.timingPoint = "game.checkpoint";
     delete state.pendingChoice;
+    delete state.runnerBadPublicityAttempts;
   }
   return state.winner;
 }
@@ -77,7 +81,10 @@ function cardCounter(
   return state.cardInstances[cardId]?.counters?.[counterType] ?? 0;
 }
 
-function definitionFor(state: Pick<GameState, "cardInstances">, id: CardInstanceId) {
+function definitionFor(
+  state: Pick<GameState, "cardInstances">,
+  id: CardInstanceId,
+) {
   const instance = state.cardInstances[id];
   if (!instance) throw new Error(`CardInstance fehlt: ${id}`);
   const definition = CARD_DEFINITIONS_BY_ID[instance.definitionId];

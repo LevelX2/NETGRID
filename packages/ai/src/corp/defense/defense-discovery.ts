@@ -1,3 +1,4 @@
+import { runnerBadPublicityDefenseSignal } from "./runner-bad-publicity-response";
 import { corpPaidBreakCountertraceSignals } from "./paid-break-countertrace";
 import { temporaryNamedIceRezSignal } from "./temporary-named-ice-rez";
 import { partitionTrashProtectionSignal } from "./partition-trash-protection";
@@ -1006,6 +1007,7 @@ export function buildCorpDefenseNeeds({
       ...corpSubroutineModeDefenseSignals(input, candidates),
       ...corpPaidRunSubroutineDefenseSignals(input, candidates),
       ...corpPaidBreakCountertraceSignals(input, candidates),
+      ...runnerBadPublicityDefenseSignal(input, candidates),
       ...corpScoredIceInstallDefenseSignals(input, candidates),
     ]);
   const genuineCurrentDefenseThreat = mergedDefenseNeeds.some(

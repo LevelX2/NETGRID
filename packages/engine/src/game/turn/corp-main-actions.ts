@@ -256,6 +256,7 @@ function corpOperationCapabilityBinding(
   };
 }
 
+import { installedArchivesRecoveryActions } from "../hidden-zone/installed-archives-recovery";
 import { maintenanceRepairActions } from "../access/maintenance-access-protection";
 
 export function buildCorpMainActions(
@@ -408,7 +409,7 @@ export function buildCorpMainActions(
     if (edgerunnerTempsInstallActionsRemaining(state) > 0) return [];
     return filterActionsForRestrictedExtraActions(state, "corp", [rez]);
   }
-  actions.push(...corpIceReservePrepareActions(state));
+  actions.push(...corpIceReservePrepareActions(state), ...installedArchivesRecoveryActions(state));
   for (const server of state.corp.servers) {
     for (const id of server.root) {
       const definition = definitionFor(state, id);

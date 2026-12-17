@@ -183,7 +183,9 @@ export function startCorpArchivesToHqChoice(
     prompt:
       utility?.filter?.cardType === "ice"
         ? "ICE-Karten aus Archives nach HQ nehmen"
-        : "Archives-Karte nach HQ nehmen",
+        : utility?.filter?.cardType === "upgrade"
+          ? "Upgrade aus Archives nach HQ nehmen"
+          : "Archives-Karte nach HQ nehmen",
     kind: "select_cards",
     options: archiveCards.map((cardId) => {
       const definition = host.cards.definitionFor(cardId);
@@ -198,6 +200,7 @@ export function startCorpArchivesToHqChoice(
     ...(host.legalAction.payload ?? {}),
     hiddenZoneBarrier: true,
     hiddenZoneAction: "v1922_corp_archives_to_hq",
+    sourceDefinitionId: host.cards.definitionFor(sourceCardId).id,
     eligibleCount: archiveCards.length,
   };
 }
@@ -1284,9 +1287,7 @@ function corpArchivesToHqFilterMatches(
   cardId: CardInstanceId,
   utility: CorpArchivesToHqUtility | undefined,
 ): boolean {
-  if (utility?.filter?.cardType === "ice")
-    return host.cards.definitionFor(cardId).type === "ice";
-  return true;
+  return !utility?.filter || host.cards.definitionFor(cardId).type === utility.filter.cardType;
 }
 
 function selectedChoiceCardIds(

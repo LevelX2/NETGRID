@@ -685,6 +685,7 @@ export function genericDefensePhase(
     value === "resolve_hardware_trash" ||
     value === "resolve_subroutine_mode" ||
     value === "resolve_paid_break_countertrace" ||
+    value === "resolve_runner_bad_publicity" ||
     value === "resolve_scored_ice_install" ||
     value === "resolve_post_pass_ice_lifecycle" ||
     value === "resolve_strength_counter_transfer" ||
@@ -1571,6 +1572,15 @@ function validDefenseChoiceResolution(
             isCardDefinitionId(s.definitionId) &&
             knownNonNegativeInteger(s.credits)))
       );
+    }
+    case "resolve_runner_bad_publicity": {
+      const r = defenseRecord(resolution);
+      return !!r &&
+        r.kind === "runner_bad_publicity" &&
+        hasOnlyKeys(r, new Set(["kind", "choiceId", "sourceStateVersion", "selectedOptionId"])) &&
+        [r.choiceId, r.selectedOptionId].every(nonEmptyString) &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
+        Array.isArray(signal.actionIds) && signal.actionIds.length === 1;
     }
     case "resolve_paid_break_countertrace": {
       const r = defenseRecord(resolution);

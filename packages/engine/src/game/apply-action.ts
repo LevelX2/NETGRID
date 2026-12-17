@@ -1,3 +1,4 @@
+import { advanceRunnerBadPublicityResponse } from "./choices/runner-bad-publicity-prevention";
 import { advanceCorpRootDepartures } from "./install/corp-root-departure";
 import {
   beginRunnerDepartureJournal,
@@ -254,6 +255,7 @@ function performLegalActionTransition(
   } finally {
     endRunnerDepartureJournal(next);
   }
+  advanceRunnerBadPublicityResponse(next, legalAction);
   checkWinConditions(next);
   resumeHackCounterDecayAfterRun(next, legalAction);
   advanceCorpRootDepartures(next, legalAction);

@@ -133,6 +133,7 @@ export type PerformActionExecutionDependencies = {
     ) => CreditEconomyExecutionHost;
   };
   abilities: {
+    executeInstalledArchivesRecovery?: (state: GameState, action: LegalAction) => boolean;
     triggerAbilityExecutionHost: (
       state: GameState,
     ) => TriggerAbilityExecutionHost;
@@ -228,11 +229,13 @@ export function createPerformActionExecutorFromDependencies(
         ),
     },
     abilities: {
-      handleTriggerAbilityExecution: (legalAction) =>
+      handleTriggerAbilityExecution: (legalAction) => {
+        if (dependencies.abilities.executeInstalledArchivesRecovery?.(state, legalAction)) return;
         handleTriggerAbilityExecution(
           dependencies.abilities.triggerAbilityExecutionHost(state),
           legalAction,
-        ),
+        );
+      },
     },
     cardImplementation: {
       handleActivatedCardImplementationAction: (legalAction) => {
