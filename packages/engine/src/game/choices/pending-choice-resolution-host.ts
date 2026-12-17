@@ -27,6 +27,7 @@ export type PendingChoiceResolutionHost = {
       legalAction: LegalAction,
     ) => void;
     resolveFortCapacityCleanupChoice: ResolveChoice;
+    resolveInstalledIceTrashAttempt?: ResolveChoice;
   };
   setup: {
     resolveSetupMulliganChoice: ResolveChoice;

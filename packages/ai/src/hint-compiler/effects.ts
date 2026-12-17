@@ -1285,6 +1285,20 @@ function appendClosedCorpUtilityEffects(
         finite: true,
       },
     );
+  if (
+    utility?.kind === "corp_archives_to_hq" &&
+    utility.installedIceTrashProtection
+  ) {
+    effects.push({
+      kind: "prevention_replacement",
+      scope: "installed_card",
+      timing: "prevention_window",
+      resource: "cards",
+      target: "defense.installed_card_trash_prevention",
+      amount: 1,
+      repeatable: true,
+    });
+  }
   if (utility?.kind === "corp_archives_to_hq")
     effects.push(
       {

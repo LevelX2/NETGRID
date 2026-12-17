@@ -14,6 +14,11 @@ export function corpFunctions(
   const add = (...ids: string[]) => {
     for (const id of ids) signals.add(id);
   };
+  if (
+    e.corpUtility?.kind === "corp_archives_to_hq" &&
+    e.corpUtility.installedIceTrashProtection
+  )
+    add("defense.installed_card_trash_prevention", "corp.remote_protection");
   for (const p of capacity ?? []) {
     if (p.recipient !== "corp" || p.restriction !== "unrestricted") continue;
     if (p.class === "finite_bank") {

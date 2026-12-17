@@ -831,8 +831,8 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
               amount,
             )
           : host.payment.spendCredits(state, side, amount),
-      trashCorpInstalledCard: (cardId) =>
-        host.zones.trashCorpInstalledCardToArchives(state, cardId),
+      trashCorpInstalledCard: (cardId, action) =>
+        host.zones.trashCorpInstalledCardToArchives(state, cardId, action),
       trashRunnerInstalledCardToHeap: (cardId, legalAction) =>
         host.zones.trashRunnerInstalledCardToHeap(state, cardId, legalAction),
     });

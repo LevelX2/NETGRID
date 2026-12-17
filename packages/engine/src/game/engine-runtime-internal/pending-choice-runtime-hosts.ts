@@ -1,4 +1,6 @@
 import { resolveRunnerBadPublicityResponse } from "../choices/runner-bad-publicity-prevention";
+import { resolveInstalledIceTrashAttempt } from "../run/installed-ice-trash-protection";
+import { trashTemporaryEncounterIce } from "../run/successful-run-followups";
 import { cleanupDelayedSuccessfulRunTemporaryIce } from "../run/successful-run-interventions";
 import { resolvePaidBreakerCountertraceChoice } from "../run/paid-break-countertrace";
 import { startTraceFromOperation } from "../trace/trace-orchestration-core";
@@ -893,6 +895,86 @@ export function createPendingChoiceRuntimeHosts(
     return {
       lifecycle: {
         trashCorpInstalledCardToArchives,
+        resolveInstalledIceTrashAttempt: (state, action, player) =>
+          resolveInstalledIceTrashAttempt(state, action, player, {
+            rez: (id, rezAction) =>
+              rezCard(deps.rezCardHost(state), id, true, rezAction, {
+                runContinuation: "none",
+              }),
+            trash: (id, trashAction, temporary) => {
+              if (temporary) {
+                if (
+                  !trashTemporaryEncounterIce(
+                    {
+                      state,
+                      zones: {
+                        removeFromAllZones: (cardId) =>
+                          deps.removeFromAllZones(state, cardId),
+                      },
+                    },
+                    id,
+                    trashAction,
+                  )
+                )
+                  throw Error("ice_trash_attempt_temporary_target_changed");
+                return;
+              }
+              const attributedAction = {
+                ...trashAction,
+                side: "runner" as const,
+              };
+              trashCorpInstalledCardToArchives(state, id, attributedAction);
+              if (attributedAction.payload)
+                trashAction.payload = attributedAction.payload;
+              if (attributedAction.resolvedEffects)
+                trashAction.resolvedEffects = attributedAction.resolvedEffects;
+            },
+            complete: (receipt, trashed) => {
+              if (receipt.after === "continue_encounter" && trashed) {
+                const continuation = {
+                  ...action,
+                  side: "runner" as const,
+                  type: "trigger_ability" as const,
+                  payload: {
+                    ...action.payload,
+                    removedEncounteredIceId: receipt.targetId,
+                  },
+                };
+                resumeRunAfterPrintedFortAdvance(
+                  deps.runFlow.runContinuationExecutionHost(state),
+                  continuation,
+                  true,
+                );
+                action.payload = continuation.payload;
+                if (continuation.resolvedEffects)
+                  action.resolvedEffects = continuation.resolvedEffects;
+              }
+              if (receipt.after === "finish_successful_run")
+                deps.runAccessTransitionHost(state).run.finishRun(true, action);
+              if (receipt.printedTagAfter !== undefined) {
+                state.pendingAddTagContinuation = {
+                  kind: "terminal",
+                  sourceDefinitionId: receipt.originDefinitionId,
+                };
+                const before = state.runner.tags;
+                if (
+                  !addRunnerTagsWithPrevention(
+                    state,
+                    action,
+                    receipt.printedTagAfter,
+                    receipt.originDefinitionId,
+                  )
+                ) {
+                  delete state.pendingAddTagContinuation;
+                  action.payload = {
+                    ...action.payload,
+                    tagsAdded: Math.max(0, state.runner.tags - before),
+                    runnerTagsAfter: state.runner.tags,
+                  };
+                }
+              }
+            },
+          }),
         resolveFortCapacityCleanupChoice: (state, action, playerAction) => {
           const continuation = state.pendingChoice?.continuation;
           const paid =
@@ -1055,7 +1137,11 @@ export function createPendingChoiceRuntimeHosts(
         resolveRunnerBadPublicityResponse: (state, legalAction, playerAction) =>
           resolveRunnerBadPublicityResponse(state, legalAction, playerAction, {
             rez: (cardId, action) =>
-              finalizeCorpRezAfterExternalPayment(deps.rezCardHost(state), cardId, action),
+              finalizeCorpRezAfterExternalPayment(
+                deps.rezCardHost(state),
+                cardId,
+                action,
+              ),
             trashSysop: (cardId, action) =>
               trashCorpInstalledCardToArchives(state, cardId, action),
           }),

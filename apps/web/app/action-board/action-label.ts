@@ -83,6 +83,13 @@ export function actionButtonLabel(
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
+  if (action.payload?.installedArchivesRecovery === true)
+    return actionPresentationText(
+      locale,
+      action.payload.installedArchivesRecoveryTargetType === "upgrade"
+        ? "actionRecoverUpgradeFromArchives"
+        : "actionRecoverIceFromArchives",
+    );
   if (
     action.type === "install_card" &&
     action.payload?.runnerHardwareInstallReservePayment === true

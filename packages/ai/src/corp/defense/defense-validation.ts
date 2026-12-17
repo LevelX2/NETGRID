@@ -686,6 +686,8 @@ export function genericDefensePhase(
     value === "resolve_subroutine_mode" ||
     value === "resolve_paid_break_countertrace" ||
     value === "resolve_runner_bad_publicity" ||
+    value === "resolve_ice_protection_or_recovery" ||
+    value === "recover_defense_card_from_archives" ||
     value === "resolve_scored_ice_install" ||
     value === "resolve_post_pass_ice_lifecycle" ||
     value === "resolve_strength_counter_transfer" ||
@@ -1575,29 +1577,89 @@ function validDefenseChoiceResolution(
     }
     case "resolve_runner_bad_publicity": {
       const r = defenseRecord(resolution);
-      return !!r &&
+      return (
+        !!r &&
         r.kind === "runner_bad_publicity" &&
-        hasOnlyKeys(r, new Set(["kind", "choiceId", "sourceStateVersion", "selectedOptionId"])) &&
+        hasOnlyKeys(
+          r,
+          new Set([
+            "kind",
+            "choiceId",
+            "sourceStateVersion",
+            "selectedOptionId",
+          ]),
+        ) &&
         [r.choiceId, r.selectedOptionId].every(nonEmptyString) &&
         knownNonNegativeInteger(r.sourceStateVersion) &&
-        Array.isArray(signal.actionIds) && signal.actionIds.length === 1;
+        Array.isArray(signal.actionIds) &&
+        signal.actionIds.length === 1
+      );
+    }
+    case "resolve_ice_protection_or_recovery": {
+      const r = defenseRecord(resolution);
+      return (
+        !!r &&
+        r.kind === "ice_protection_or_recovery" &&
+        hasOnlyKeys(
+          r,
+          new Set([
+            "kind",
+            "choiceId",
+            "sourceStateVersion",
+            "selectedOptionId",
+          ]),
+        ) &&
+        [r.choiceId, r.selectedOptionId].every(nonEmptyString) &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
+        Array.isArray(signal.actionIds) &&
+        signal.actionIds.length === 1
+      );
     }
     case "resolve_paid_break_countertrace": {
       const r = defenseRecord(resolution);
-      if (!r || r.kind !== "paid_break_countertrace" ||
-        !hasOnlyKeys(r, new Set(["kind", "choiceId", "sourceStateVersion", "runId", "iceId", "selectedOptionId", "played"])) ||
+      if (
+        !r ||
+        r.kind !== "paid_break_countertrace" ||
+        !hasOnlyKeys(
+          r,
+          new Set([
+            "kind",
+            "choiceId",
+            "sourceStateVersion",
+            "runId",
+            "iceId",
+            "selectedOptionId",
+            "played",
+          ]),
+        ) ||
         ![r.choiceId, r.iceId, r.selectedOptionId].every(nonEmptyString) ||
-        !knownNonNegativeInteger(r.sourceStateVersion) || !isRunId(r.runId) ||
-        !Array.isArray(signal.actionIds) || signal.actionIds.length !== 1)
+        !knownNonNegativeInteger(r.sourceStateVersion) ||
+        !isRunId(r.runId) ||
+        !Array.isArray(signal.actionIds) ||
+        signal.actionIds.length !== 1
+      )
         return false;
       if (r.played === undefined) return r.selectedOptionId === "decline";
       const paid = defenseRecord(r.played);
-      return !!paid && r.selectedOptionId !== "decline" &&
-        hasOnlyKeys(paid, new Set(["sourceDefinitionId", "bidCredits", "traceLimit", "traceProfile"])) &&
+      return (
+        !!paid &&
+        r.selectedOptionId !== "decline" &&
+        hasOnlyKeys(
+          paid,
+          new Set([
+            "sourceDefinitionId",
+            "bidCredits",
+            "traceLimit",
+            "traceProfile",
+          ]),
+        ) &&
         isCardDefinitionId(paid.sourceDefinitionId) &&
         knownNonNegativeInteger(paid.bidCredits) &&
         knownNonNegativeInteger(paid.traceLimit) &&
-        ["modern_open", "classic_blind", "classic_blind_corp_ties"].includes(String(paid.traceProfile));
+        ["modern_open", "classic_blind", "classic_blind_corp_ties"].includes(
+          String(paid.traceProfile),
+        )
+      );
     }
     case "resolve_subroutine_mode": {
       const r = defenseRecord(resolution);

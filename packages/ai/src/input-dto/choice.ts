@@ -1,3 +1,4 @@
+import { sanitizeCorpIceTrashResponseMetadata } from "./installed-ice-trash-protection";
 import { sanitizePaidBreakCountertraceChoiceQuote } from "./paid-break-countertrace-choice";
 import {
   isCardDefinitionId,
@@ -151,14 +152,27 @@ export function sanitizeVisibleChoiceRequest(
             )
           : undefined;
       const value = sanitizePrimitive(option.value);
-      const paidBreakCountertraceQuote = sanitizePaidBreakCountertraceChoiceQuote(
-        playerViewSide, playerViewStateVersion, choice, option, run,
-      );
+      const paidBreakCountertraceQuote =
+        sanitizePaidBreakCountertraceChoiceQuote(
+          playerViewSide,
+          playerViewStateVersion,
+          choice,
+          option,
+          run,
+        );
       let metadata = sanitizeChoiceOptionMetadata(
         option.metadata,
         ownRig,
         servers,
       );
+      const iceProtection = sanitizeCorpIceTrashResponseMetadata(
+        playerViewSide,
+        choice,
+        option,
+        servers,
+        run,
+      );
+      if (iceProtection) metadata = iceProtection;
       const declineOutcome = option.metadata?.corpPaidRunDeclineOutcome;
       const paidRoutineKind = option.metadata?.optionKind;
       if (

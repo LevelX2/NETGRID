@@ -7,6 +7,7 @@ import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-en
 import { definitionFor } from "../state/card-server-lookup";
 import { removeFromAllZones } from "../state/zone-mutation";
 import { buildLegalAction } from "../turn/action-builders";
+import { openInstalledIceTrashAttempt } from "./installed-ice-trash-protection";
 import { trashTemporaryEncounterIce } from "./successful-run-followups";
 
 export const STRENGTH_BOUND_STEALTH_TRASH = "paid_strength_bound_stealth_trash";
@@ -154,6 +155,19 @@ export function resolveStrengthBoundStealthTrash(
   callbacks.trashRunner(id, action);
   if (!state.runner.heap.includes(id))
     throw Error("strength_bound_stealth_trash_cost_not_paid");
+  if (
+    openInstalledIceTrashAttempt(
+      state,
+      action,
+      f.iceId,
+      f.breaker.id,
+      "continue_encounter",
+      [],
+      undefined,
+      f.temporary,
+    )
+  )
+    return true;
   if (f.temporary) {
     if (
       !trashTemporaryEncounterIce(

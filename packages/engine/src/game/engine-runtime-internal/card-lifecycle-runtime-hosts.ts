@@ -1,3 +1,4 @@
+import { openInstalledIceTrashAttempt } from "../run/installed-ice-trash-protection";
 import { resolveNamedIceDerez } from "../play/named-ice-derez-event";
 import { mutatePublicIcebreakerCounter } from "../../mechanics/encounter-icebreaker-counter";
 import { openReserveTrade } from "../install/reserve-trade";
@@ -482,8 +483,22 @@ export function createCardLifecycleRuntimeHosts(
         throw new Error("Es gibt keinen erfolgreichen Run-Fort in diesem Zug.");
       const server = mustServer(state, serverId);
       const trashedDefinitionIds: CardDefinitionId[] = [];
-      for (const iceId of server.ice.slice()) {
-        if (mustInstance(state.cardInstances, iceId).rezzed !== true) continue;
+      const targets = server.ice.filter(
+        (id) => mustInstance(state.cardInstances, id).rezzed === true,
+      );
+      for (const [index, iceId] of targets.entries()) {
+        if (
+          openInstalledIceTrashAttempt(
+            state,
+            legalAction,
+            iceId,
+            definition.id,
+            "none",
+            targets.slice(index + 1),
+            tagAmount,
+          )
+        )
+          return;
         trashedDefinitionIds.push(definitionFor(state, iceId).id);
         deps.trashCorpInstalledCardToArchives(state, iceId, legalAction);
       }

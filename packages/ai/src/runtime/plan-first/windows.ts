@@ -1,3 +1,4 @@
+import { isCorpIceProtectionOrRecoveryChoice } from "../../corp/defense/installed-ice-trash-protection";
 import { PAID_BREAK_COUNTERTRACE_SOURCE } from "@netgrid/shared";
 import {
   matchedCorpDiscardSource,
@@ -37,7 +38,17 @@ export function resolveEngineWindow(
   previous: ResidentPlanPortfolio | undefined,
 ): EngineWindowResolution | undefined {
   if (automaticRunIncomeFacts(context.input)) return undefined;
-  if (context.input.playerView.pendingChoice?.source === PAID_BREAK_COUNTERTRACE_SOURCE) return undefined;
+  const protectionChoice = context.input.playerView.pendingChoice;
+  if (
+    protectionChoice &&
+    isCorpIceProtectionOrRecoveryChoice(context.input, protectionChoice)
+  )
+    return undefined;
+  if (
+    context.input.playerView.pendingChoice?.source ===
+    PAID_BREAK_COUNTERTRACE_SOURCE
+  )
+    return undefined;
   if (isCorpHqRetainPaymentChoice(context.input)) return undefined;
   if (
     isRunnerInstalledExposureChoice(context.input) &&

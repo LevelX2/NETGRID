@@ -1266,4 +1266,5 @@ export const CARD_CAPABILITY_IDS: readonly (
   [1049, "residual_runner_damage_turn_end_deferral"],
   [1054, "automatic_tag_avoidance_corp_buythrough"],
   [1054, "connection_and_tap_net_prevention"],
+  [1008, "installed_ice_trash_protection_and_recovery"],
 ];

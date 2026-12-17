@@ -97,6 +97,7 @@ Gegenversuch erkannt und rückgängig gemacht.
 
 | Quellkennung | App-ID | Printing-ID | Titel | Illustration |
 | --- | ---: | --- | --- | --- |
+| CM-C008 | 1008 | `chrysalid_matrix_cm-c008` | Golden-Master-Sicherung / Golden Master Security | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c008.png) |
 | CM-C014 | 1014 | `chrysalid_matrix_cm-c014` | Abteilung für glaubhafte Dementis / Department of Plausible Deniability | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c014.png) |
 | CM-R012 | 1049 | `chrysalid_matrix_cm-r012` | Überspannungsschutz / Surge Suppressor | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r012.png) |
 | CM-R017 | 1054 | `chrysalid_matrix_cm-r017` | TENEBRUM™ Beiwagen / TENEBRUM™ Sidecar | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r017.png) |
@@ -122,3 +123,11 @@ installierte Connection geopfert werden. Aus 3 Netzschaden werden nach
 dem bezahlten Schutz 2 verhinderte plus 1 gestundeter Punkt; bei später
 Zahlung im Rückzahlungsfenster bleibt genau 1 Punkt, der nicht erneut
 gestundet wird.
+
+CM-C008: Nur ein drohender, tatsächlich verhinderbarer Trash von
+installiertem eigenem ICE öffnet das Reaktionsfenster. Der kostenfreie
+Rez der Sicherung erfordert anschließend noch 3 Credits für den Schutz;
+bei 2 Credits verzichtet die native KI. Der unverhinderbare C037-Trash
+und eine nur vorübergehende Dr.-Dreff-Begegnung öffnen kein Angebot.
+Die separate Archive-Fähigkeit bindet und bezahlt genau ein ICE und
+macht den Fund sichtbar.

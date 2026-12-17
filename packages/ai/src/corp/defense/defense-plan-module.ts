@@ -704,6 +704,7 @@ function bindDefenseCandidates(
       signal.phase === "resolve_subroutine_mode" ||
       signal.phase === "resolve_paid_break_countertrace" ||
       signal.phase === "resolve_runner_bad_publicity" ||
+      signal.phase === "resolve_ice_protection_or_recovery" ||
       signal.phase === "resolve_scored_ice_install" ||
       signal.phase === "resolve_hardware_trash") &&
     signal.choiceResolution
@@ -923,6 +924,15 @@ function bindDefenseCandidates(
             )?.defenseId === signal.defenseId
           : candidate.semanticActionType === "install.card" &&
               candidateTargetIds(candidate).includes(signal.serverId);
+      if (signal.phase === "recover_defense_card_from_archives")
+        return context.input.legalActions.some(
+          (a) =>
+            a.actionId === candidate.actionId &&
+            a.type === "trigger_ability" &&
+            a.payload?.installedArchivesRecovery === true &&
+            a.side === "corp" &&
+            a.expiresAtStateVersion === context.input.playerView.stateVersion,
+        );
       if (signal.phase === "draw_for_ice")
         return corpDefenseCandidateProjectsCardDraw(candidate);
       if (signal.phase === "pass_encounter")

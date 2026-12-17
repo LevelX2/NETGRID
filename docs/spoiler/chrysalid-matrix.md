@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 53 registriert · 21 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 54 registriert · 20 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -12,7 +12,7 @@ Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nu
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 29 von 37 Karten registriert
+[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 30 von 37 Karten registriert
 
 ### Agenda
 
@@ -85,7 +85,7 @@ A: Expose a hidden resource.
 
 #### CM-C008 · Golden-Master-Sicherung / Golden Master Security
 
-**Node – Asset** · Rez 0 · Trashkosten 2 · Common · **Nur Quelle** · PDF S. 1 · Zeile 3 · Spalte 2
+**Node – Asset** · Rez 0 · Trashkosten 2 · Common · [ID 1008](../../packages/cards/src/specs/chrysalid-matrix/cm_c008_golden-master-security.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 1 · Zeile 3 · Spalte 2
 
 **DE** Du darfst diese Karte rezzen, wenn der Runner versucht, ein ICE zu trashen.<br>
 [3]: Verhindere, dass ein installiertes ICE getrasht wird. Nutze diese Fähigkeit nur im Zug des Runners, nur wenn er versucht, dieses ICE zu trashen, und nur einmal pro Versuch.<br>

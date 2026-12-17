@@ -5,6 +5,10 @@ import { selectedAutomaticTagAvoidanceCounterpayment } from "./automatic-tag-avo
 import { selectedRunnerRandomFortOptions } from "../runner/run-window/run-window-random-fort";
 import { selectedCorpPaidRunSubroutineOptions } from "./corp-paid-run-subroutine-choice";
 import { PAID_BREAK_COUNTERTRACE_SOURCE } from "@netgrid/shared";
+import {
+  boundCorpIceProtectionOrRecoveryOption,
+  isCorpIceProtectionOrRecoveryChoice,
+} from "../corp/defense/installed-ice-trash-protection";
 import { boundCorpPaidBreakCountertraceOption } from "../corp/defense/paid-break-countertrace";
 import { selectedTemporaryNamedIceRez } from "../corp/defense/temporary-named-ice-rez";
 import { selectEndProgramReturn } from "./runner-program-install-sequence";
@@ -1438,6 +1442,16 @@ export function selectedChoicesForDecision(
         : "resident_corp_ambush_program_bounce",
     );
   }
+  if (isCorpIceProtectionOrRecoveryChoice(input, choice))
+    return resolved(
+      boundCorpIceProtectionOrRecoveryOption(
+        input,
+        action,
+        choice,
+        currentPortfolio,
+      ),
+      "corp_ice_protection_or_archives_recovery",
+    );
   if (
     input.side === "corp" &&
     choice.kind === "select_cards" &&
