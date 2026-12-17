@@ -310,6 +310,42 @@ function runScopedEncounterStrengthContribution(
   return 0;
 }
 
+function runnerInstalledIceStrengthContribution(
+  state: GameState,
+  iceId: CardInstanceId,
+  iceDefinition: CardDefinition,
+  encounteredIceId: CardInstanceId | undefined,
+  temporaryEncounter = false,
+): number {
+  let bonus = 0;
+  for (const match of activeCardImplementationModifiersForRunnerInstalled(
+    state,
+    "ice_strength",
+  )) {
+    if (
+      (temporaryEncounter && !match.modifier.duringBoundTemporaryEncounter) ||
+      !iceStrengthModifierAppliesToIce(
+        state,
+        match.modifier,
+        match.sourceCardInstanceId,
+        iceId,
+        iceDefinition,
+        encounteredIceId,
+      )
+    )
+      continue;
+    bonus += currentStrengthContribution(
+      state,
+      iceId,
+      match.sourceCardInstanceId,
+      match.modifier.operation === "reduce"
+        ? -match.modifier.amount
+        : match.modifier.amount,
+    );
+  }
+  return bonus;
+}
+
 export function iceStrengthModifierBonusFor(
   state: GameState,
   iceId: CardInstanceId,
@@ -351,6 +387,13 @@ export function iceStrengthModifierBonusFor(
         );
       }
     }
+    bonus += runnerInstalledIceStrengthContribution(
+      state,
+      iceId,
+      definition,
+      encounteredIceId,
+      true,
+    );
     return (
       bonus +
       runScopedEncounterStrengthContribution(
@@ -430,30 +473,12 @@ export function iceStrengthModifierBonusFor(
       match.modifier.operation === "reduce" ? -amount : amount,
     );
   }
-  for (const match of activeCardImplementationModifiersForRunnerInstalled(
+  bonus += runnerInstalledIceStrengthContribution(
     state,
-    "ice_strength",
-  )) {
-    if (
-      !iceStrengthModifierAppliesToIce(
-        state,
-        match.modifier,
-        match.sourceCardInstanceId,
-        iceId,
-        iceDefinition,
-        encounteredIceId,
-      )
-    )
-      continue;
-    bonus += currentStrengthContribution(
-      state,
-      iceId,
-      match.sourceCardInstanceId,
-      match.modifier.operation === "reduce"
-        ? -match.modifier.amount
-        : match.modifier.amount,
-    );
-  }
+    iceId,
+    iceDefinition,
+    encounteredIceId,
+  );
   for (const match of activeCardImplementationModifiersForScoredCorpAgendas(
     state,
     "ice_strength",

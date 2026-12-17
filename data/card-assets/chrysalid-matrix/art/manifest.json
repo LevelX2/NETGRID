@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-chrysalid-artwork-v1",
   "setId": "chrysalid-matrix",
-  "setRevision": 29,
+  "setRevision": 30,
   "generatedWith": "OpenAI ImageGen",
   "publishedPrintings": [
     "chrysalid_matrix_cm-c001",
@@ -48,7 +48,8 @@
     "chrysalid_matrix_cm-r032",
     "chrysalid_matrix_cm-r034",
     "chrysalid_matrix_cm-r035",
-    "chrysalid_matrix_cm-r036"
+    "chrysalid_matrix_cm-r036",
+    "chrysalid_matrix_cm-r003"
   ],
   "assets": [
     {
@@ -735,6 +736,21 @@
       "width": 1419,
       "height": 1108,
       "prompt": "One original unlettered 1.28:1 landscape illustration for a fictional 1990s cyberpunk card game. Friend of a Friend of a Friend: moody large-format staged photograph with heavy imperfect silver-grain black-and-white shadows, a little lime sodium light and faded violet highlights. Nighttime noodle bar inside an elevated rail station, an anonymous contact in a worn pale coat briefly steps out of a passing train, two separate intermediaries visible through successive window frames leave quietly in opposite directions; one discreetly slides a small metal data token under a saucer toward a waiting hand. The coat, hand and token are clear hero shapes, low in central 70% of picture, top fifth dark awning. No signage or lettering, no words, dates, symbols resembling text, logo, watermark, UI, black outer border or framing."
+    },
+    {
+      "id": "cm-r003",
+      "cardId": "card:cm-r003",
+      "source": "card-spec",
+      "printingId": "chrysalid_matrix_cm-r003",
+      "title": {
+        "de": "Unendlicher Spaß",
+        "en": "Infinity Jest"
+      },
+      "file": "chrysalid_matrix_cm-r003.png",
+      "sha256": "8ba30c99d5ac97f8afbb0e1ad8a82801e1f71b4ff388d1d6ed912aa307b48b8a",
+      "width": 1672,
+      "height": 941,
+      "prompt": "Make ONE original full-bleed landscape 16:9 illustration for a fictional collectible-card game whose world imagines the future in 1996. Art only. A rubber-hose jester program in enormous bendy gloves is physically warping a thick, ordinarily rigid striped office data grille into a Möbius toy, lounging in its springy loop as a breaker passes. Absurd, exuberant, anarchic. One hand visibly pulls the twisted grille while a single compact unit of character plus bent grille dominates the middle 44% of the width, center to lower-center, one unmistakable shape at small print size. Impossible three-quarter low view. Five-spot-ink brush comic / riso, broad chunky ultramarine outlines, banana yellow on the jester, sour lilac and orange on the office machine grid, chunky controlled halftone. Ribbed analog terminals, cable bundles, natural architectural perspective continue to upper picture edge, but the jester face, hands and grille kink are substantially below the upper 22%; no quiet stripe or artificial bar. Edge details are disposable (actual art window crops to central 72% of 16:9), do not put any important part outside center x28–72%, y30–76%. No lettering, symbols used as writing, signage, labels, numbers, logos, card layout, border, watermark, UI or copy of existing art."
     }
   ]
 }

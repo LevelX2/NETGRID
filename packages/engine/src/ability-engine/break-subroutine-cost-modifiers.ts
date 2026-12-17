@@ -14,6 +14,9 @@ import type {
 } from "@netgrid/shared";
 import {
   activeCardImplementationModifiersForCorpRoot,
+  activeCardImplementationModifiersForRunnerInstalled,
+  runnerInstalledCardIds,
+  isPublicRunnerInstalledModifier,
   cardDefinitionForInstance,
   cardHasNormalizedSubtype,
   cardDefinitionMatchesModifierAppliesTo,
@@ -59,6 +62,7 @@ function breakSubroutineCostModifierAppliesToIce(
 ): boolean {
   if (
     modifier.operation !== "increase" ||
+    modifier.sourceZone !== "corp_root" ||
     modifier.side !== "corp" ||
     !isPublicRezzedCorpRootModifier(modifier)
   )
@@ -200,6 +204,7 @@ export function quoteBreakSubroutineCostModifiers(
     "break_ability_use_cost",
   )) {
     if (
+      match.modifier.sourceZone !== "corp_root" ||
       !breakSubroutineCostModifierAppliesToIce(
         state,
         match.modifier,
@@ -216,6 +221,46 @@ export function quoteBreakSubroutineCostModifiers(
       sourceTitle: match.sourceDefinition.title,
       amount: match.modifier.amount,
     });
+  }
+  const runnerAbilityUseModifiers =
+    activeCardImplementationModifiersForRunnerInstalled(
+      state,
+      "break_ability_use_cost",
+    );
+  if (iceDefinition.type === "ice" && runnerAbilityUseModifiers.length > 0) {
+    const distinctBreakerTitles = new Set(
+      runnerInstalledCardIds(state)
+        .map((id) => cardDefinitionForInstance(state, id))
+        .filter(
+          (definition) =>
+            definition.type === "program" &&
+            cardHasNormalizedSubtype(definition, "icebreaker"),
+        )
+        .map((definition) => definition.title),
+    ).size;
+    for (const match of runnerAbilityUseModifiers) {
+      const modifier = match.modifier;
+      if (
+        modifier.sourceZone !== "runner_installed" ||
+        !isPublicRunnerInstalledModifier(modifier)
+      )
+        continue;
+      const amounts = modifier.amountsByDistinctInstalledBreakerTitleCount;
+      if (
+        amounts.length === 0 ||
+        amounts.some((amount) => !Number.isSafeInteger(amount) || amount < 0)
+      )
+        throw new Error("INVALID_DISTINCT_BREAKER_TITLE_COST_SCHEDULE");
+      if (distinctBreakerTitles >= amounts.length) continue;
+      const amount = amounts[distinctBreakerTitles]!;
+      if (amount === 0) continue;
+      abilityUseModifiers.push({
+        sourceCardInstanceId: match.sourceCardInstanceId,
+        sourceDefinitionId: match.sourceDefinitionId,
+        sourceTitle: match.sourceDefinition.title,
+        amount,
+      });
+    }
   }
   modifiers.sort((left, right) =>
     `${left.sourceDefinitionId}:${left.sourceCardInstanceId}`.localeCompare(

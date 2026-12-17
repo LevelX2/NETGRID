@@ -1,3 +1,4 @@
+import { assertRunnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
 import { captureRunnerInstallationOrigin } from "../install/runner-installation-origin";
 import { recordRunnerReinstallation } from "../../mechanics/runner-installation-history";
 import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
@@ -204,6 +205,7 @@ export function createHiddenZoneNonSearchRuntime(
     legalAction: LegalAction,
     playerAction: PlayerAction,
   ): void {
+    assertRunnerMayTrashCorpCards(state);
     const choice = state.pendingChoice;
     if (
       !choice ||
@@ -552,6 +554,7 @@ export function createHiddenZoneNonSearchRuntime(
     legalAction: LegalAction,
     playerAction: PlayerAction,
   ): void {
+    assertRunnerMayTrashCorpCards(state);
     const choice = state.pendingChoice;
     if (
       !choice ||

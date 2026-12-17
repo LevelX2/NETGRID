@@ -466,6 +466,8 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
             state,
             cardId,
             legalAction,
+            undefined,
+            "rule",
           ),
         canReplaceFortCardsFromHq: (serverId) =>
           host.cards.canReplaceFortCardsFromHq(state, serverId),

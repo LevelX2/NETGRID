@@ -633,6 +633,28 @@ export function formatSemanticChronicleEvent(
           },
         );
     }
+    const abilityUseSurcharge = numberValue(
+      payload.breakAbilityUseAdditionalCost,
+    );
+    if (abilityUseSurcharge !== undefined && abilityUseSurcharge > 0) {
+      const ids = stringValue(payload.breakAbilityUseCostSourceDefinitionIds)
+        ?.split(",")
+        .map(Number);
+      const sources = ids?.map((id) =>
+        publicCardTitle(
+          cardDefinitionIdValue(id),
+          context.cardPresentationsById,
+        ),
+      );
+      if (!sources?.length || sources.some((source) => !source))
+        throw Error("chronicle_break_ability_use_surcharge_sources_unbound");
+      explicitTitle +=
+        " " +
+        translate("details.breakAbilityUseSurcharge", {
+          amount: abilityUseSurcharge,
+          source: sources.join(", "),
+        });
+    }
     if (payload.breakerTrashedAsCost === true) {
       if (!explicitTitle || !boundBreakerTitle)
         throw new Error("chronicle_breaker_trash_result_missing");

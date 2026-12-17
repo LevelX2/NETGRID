@@ -303,6 +303,8 @@ export function applyPublicSubroutineBreakContext(
       "breakSubroutineBaseCost",
       "breakSubroutineAdditionalCost",
       "breakSubroutineTotalCost",
+      "breakAbilityUseAdditionalCost",
+      "breakAbilityUseCostSourceDefinitionIds",
       "breakSubroutineSelectedAdditionalCost",
       "breakSubroutineSelectedCostSourceDefinitionIds",
       "breakAllMatchingSubroutines",

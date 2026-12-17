@@ -223,7 +223,7 @@ export function createTurnEndRuntimeResolvers(
       )
         continue;
       trashedDefinitionIds.push(definitionFor(state, cardId).id);
-      deps.trashCorpInstalledCardToArchives(state, cardId, legalAction);
+      deps.trashCorpInstalledCardToArchives(state, cardId, legalAction, undefined, "rule");
     }
     if (trashedDefinitionIds.length === 0) return;
     legalAction.payload = {
