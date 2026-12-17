@@ -298,6 +298,12 @@ export function shouldSuppressChronicleEventItem(
       payload.imminentEventType === "add_tag")
   )
     return false;
+  // Generic continuation events can carry the only public reserve receipt.
+  if (
+    isCardDefinitionId(payload.counterReserveEncounterDefinitionId) ||
+    isCardDefinitionId(payload.counterReserveDecayDefinitionId)
+  )
+    return false;
   if (typeof payload.runRepaymentCreditsDue === "number") return false;
   if (payload.accessReplacementDecision === "offered") return true;
   if (
