@@ -120,7 +120,7 @@ it("still wins by Bad Publicity or deckout, and does not suppress the Corp's age
   });
   const f = position();
   const licensed = install(f);
-  trashCorpRdTopFacedown(licensed, licensed.corp.rd.length);
+  trashCorpRdTopFacedown(licensed, licensed.corp.rd.length, "system");
   let corp = toCorpTurnFromRunnerMain(licensed);
   if (
     !corp.winner &&

@@ -11,6 +11,9 @@ import type {
 type DamageControlReaction = NonNullable<
   GameState["damageControlReactions"]
 >[number];
+type GoldenMasterReceipt = NonNullable<
+  ChoiceRequest["installedIceTrashAttempt"]
+>;
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import { definitionFor } from "../state/card-server-lookup";
@@ -45,7 +48,11 @@ export function queueDamageControlIceTrash(
   target: CardInstanceId,
   action: LegalAction,
   visibility?: "overwrite" | "preserve",
-  continuation?: { temporary?: boolean; continueEncounterAfterTrash?: boolean },
+  continuation?: {
+    temporary?: boolean;
+    continueEncounterAfterTrash?: boolean;
+    afterGoldenMaster?: GoldenMasterReceipt;
+  },
 ): boolean {
   const instance = state.cardInstances[target];
   const targetIsInstalledIce =
@@ -62,6 +69,14 @@ export function queueDamageControlIceTrash(
     !activeProtectionSources(state).length
   )
     return false;
+  const receipt = continuation?.afterGoldenMaster;
+  if (
+    receipt &&
+    (receipt.targetId !== target ||
+      (receipt.temporary === true) !== targetIsTemporary ||
+      continuation?.continueEncounterAfterTrash)
+  )
+    throw Error("damage_control_golden_master_origin_unbound");
   const queue = (state.damageControlReactions ??= []);
   if (
     !queue.some(
@@ -71,6 +86,14 @@ export function queueDamageControlIceTrash(
   ) {
     queue.push({
       kind: "runner_ice_trash_attempt",
+      ...(receipt
+        ? {
+            afterGoldenMaster: {
+              ...receipt,
+              remainingIds: receipt.remainingIds.slice(),
+            },
+          }
+        : {}),
       iceId: target,
       operation: {
         ...action,
@@ -218,6 +241,12 @@ export function resolveDamageControlReaction(
     visibility?: "overwrite" | "preserve",
   ) => void,
   resumeEncounter?: (state: GameState, action: LegalAction) => void,
+  resumeGoldenMaster?: (
+    state: GameState,
+    receipt: GoldenMasterReceipt,
+    trashed: boolean,
+    action: LegalAction,
+  ) => void,
 ): boolean {
   const choice = state.pendingChoice;
   if (choice?.source !== iceChoice && choice?.source !== publicityChoice)
@@ -270,6 +299,17 @@ export function resolveDamageControlReaction(
   const ice = state.cardInstances[entry.iceId];
   if (!ice || !stillAvailableIce(state, entry.iceId, entry.temporary))
     throw Error("damage_control_ice_trash_stale");
+  const goldenMaster = entry.afterGoldenMaster;
+  if (
+    goldenMaster &&
+    (!resumeGoldenMaster ||
+      goldenMaster.targetId !== entry.iceId ||
+      goldenMaster.temporary !== entry.temporary ||
+      goldenMaster.turnSerial !== (state.turnSerial ?? 0) ||
+      goldenMaster.actor !== state.activeSide ||
+      goldenMaster.runId !== state.run?.runId)
+  )
+    throw Error("damage_control_golden_master_continuation_unbound");
   if (selected.id === "pass") {
     const resumed: LegalAction = {
       ...entry.operation,
@@ -296,6 +336,8 @@ export function resolveDamageControlReaction(
     } else {
       trash(state, entry.iceId, resumed, entry.visibility);
     }
+    if (!state.corp.archives.includes(entry.iceId))
+      throw Error("damage_control_ice_trash_not_completed");
     if (entry.continueEncounterAfterTrash) {
       if (!resumeEncounter)
         throw Error("damage_control_encounter_owner_missing");
@@ -317,6 +359,7 @@ export function resolveDamageControlReaction(
           }
         : {}),
     });
+    if (goldenMaster) resumeGoldenMaster!(state, goldenMaster, true, action);
     return true;
   }
   const source = activeProtectionSources(state).find(
@@ -337,5 +380,6 @@ export function resolveDamageControlReaction(
       ? { targetCardDefinitionId: ice.definitionId }
       : {}),
   });
+  if (goldenMaster) resumeGoldenMaster!(state, goldenMaster, false, action);
   return true;
 }

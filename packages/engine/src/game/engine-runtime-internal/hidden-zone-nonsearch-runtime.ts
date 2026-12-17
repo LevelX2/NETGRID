@@ -1,3 +1,6 @@
+import { discardHandCard } from "../state/zone-mutation";
+import { openInstalledIceTrashAttempt } from "../run/installed-ice-trash-protection";
+import { assertRunnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
 import { runnerTrashBlockedInFort } from "../run/fort-trash-protection";
 import { isPlayedRunnerPrepSource } from "../play/runner-heap-top-play";
 import { captureRunnerInstallationOrigin } from "../install/runner-installation-origin";
@@ -73,6 +76,7 @@ export function createHiddenZoneNonSearchRuntime(
         },
       },
       zones: {
+        discardCorpHqCard: (cardId) => discardHandCard(state, "corp", cardId),
         removeFromAllZones: (cardId) => deps.removeFromAllZones(state, cardId),
         trashRunnerInstalledCardToHeap: (cardId) =>
           deps.trashRunnerInstalledCardToHeap(state, cardId, legalAction),
@@ -174,7 +178,9 @@ export function createHiddenZoneNonSearchRuntime(
   ): void {
     if (state.pendingChoice)
       throw new Error("Es ist bereits eine Choice offen.");
-    const targets = deps.affordableRezzedInstalledIceIdsForRunner(state).filter((id) => !runnerTrashBlockedInFort(state, id));
+    const targets = deps
+      .affordableRezzedInstalledIceIdsForRunner(state)
+      .filter((id) => !runnerTrashBlockedInFort(state, id));
     if (targets.length === 0)
       throw new Error("Keine bezahlbare gerezzte ICE als Ziel.");
     state.pendingChoice = {
@@ -206,6 +212,7 @@ export function createHiddenZoneNonSearchRuntime(
     legalAction: LegalAction,
     playerAction: PlayerAction,
   ): void {
+    assertRunnerMayTrashCorpCards(state);
     const choice = state.pendingChoice;
     if (
       !choice ||
@@ -219,7 +226,11 @@ export function createHiddenZoneNonSearchRuntime(
         "Diese Choice benoetigt einen erfolgreichen HQ-Run in diesem Zug.",
       );
     const selectedId = selectedChoiceCardIds(choice, playerAction)[0];
-    if (!selectedId || !deps.rezzedInstalledIceIds(state).includes(selectedId) || runnerTrashBlockedInFort(state, selectedId))
+    if (
+      !selectedId ||
+      !deps.rezzedInstalledIceIds(state).includes(selectedId) ||
+      runnerTrashBlockedInFort(state, selectedId)
+    )
       throw new Error("Das Ziel ist keine gerezzte installierte ICE.");
     const rezCost = deps.rezCostForCard(state, selectedId);
     if (state.runner.credits < rezCost)
@@ -232,15 +243,25 @@ export function createHiddenZoneNonSearchRuntime(
     const icePositionLabel =
       publicIcePositionLabelForCard(state, selectedId) ?? serverLabel;
     deps.spendCredits(state, "runner", rezCost);
-    deps.trashCorpInstalledCardToArchives(state, selectedId);
     delete state.pendingChoice;
+    const originId = choice.source.split(":")[1];
+    if (!originId) throw Error("ice_trash_attempt_origin_missing");
+    const suspended = openInstalledIceTrashAttempt(
+      state,
+      legalAction,
+      selectedId,
+      deps.definitionFor(state, originId).id,
+    );
+    if (!suspended)
+      deps.trashCorpInstalledCardToArchives(state, selectedId, legalAction);
+    const trashed = state.corp.archives.includes(selectedId);
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       v1922RunnerEventAbility:
         "successful_hq_run_pay_rez_cost_trash_rezzed_ice",
       rezCostPaid: rezCost,
       runnerCreditsAfter: state.runner.credits,
-      trashedCount: 1,
+      trashedCount: trashed ? 1 : 0,
       targetCardDefinitionId: definition.id,
       targetServerLabel: serverLabel,
       targetIcePositionLabel: icePositionLabel,
@@ -523,7 +544,9 @@ export function createHiddenZoneNonSearchRuntime(
   ): void {
     if (state.pendingChoice)
       throw new Error("Es ist bereits eine Choice offen.");
-    const targets = deps.unrezzedInstalledIceIds(state).filter((id) => !runnerTrashBlockedInFort(state, id));
+    const targets = deps
+      .unrezzedInstalledIceIds(state)
+      .filter((id) => !runnerTrashBlockedInFort(state, id));
     if (targets.length === 0) throw new Error("Keine unrezzte ICE als Ziel.");
     state.pendingChoice = {
       choiceId: `card_implementation_trash_unrezzed_ice_${state.stateVersion + 1}`,
@@ -554,6 +577,7 @@ export function createHiddenZoneNonSearchRuntime(
     legalAction: LegalAction,
     playerAction: PlayerAction,
   ): void {
+    assertRunnerMayTrashCorpCards(state);
     const choice = state.pendingChoice;
     if (
       !choice ||
@@ -567,21 +591,32 @@ export function createHiddenZoneNonSearchRuntime(
     const selectedId = selectedChoiceCardIds(choice, playerAction)[0];
     if (
       !selectedId ||
-      !deps.unrezzedInstalledIceIds(state).includes(selectedId) || runnerTrashBlockedInFort(state, selectedId)
+      !deps.unrezzedInstalledIceIds(state).includes(selectedId) ||
+      runnerTrashBlockedInFort(state, selectedId)
     )
       throw new Error("Das Ziel ist keine unrezzte installierte ICE.");
     const definition = deps.definitionFor(state, selectedId);
     const serverLabel =
       deps.publicServerLabelForCard(state, selectedId) ?? "Server";
-    deps.trashCorpInstalledCardToArchives(state, selectedId);
     delete state.pendingChoice;
+    const originId = choice.source.split(":")[1];
+    if (!originId) throw Error("ice_trash_attempt_origin_missing");
+    const suspended = openInstalledIceTrashAttempt(
+      state,
+      legalAction,
+      selectedId,
+      deps.definitionFor(state, originId).id,
+    );
+    if (!suspended)
+      deps.trashCorpInstalledCardToArchives(state, selectedId, legalAction);
+    const trashed = state.corp.archives.includes(selectedId);
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       v1922RunnerEventAbility: "successful_hq_run_trash_unrezzed_ice",
       targetVisibility: "installed_ice_position",
       targetServerLabel: serverLabel,
-      trashedCount: 1,
-      targetCardDefinitionId: definition.id,
+      trashedCount: trashed ? 1 : 0,
+      ...(trashed ? { targetCardDefinitionId: definition.id } : {}),
     };
   }
 

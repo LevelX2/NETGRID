@@ -446,7 +446,7 @@ it("declines the expensive one-point retraction rather than exhausting the Corp 
 it("plans Insider Negotiations from hand to shorten R&D and offers a physical scored point", () => {
   const f = insiderNegotiationFixture();
   f.start.runnerBonusAgendaPoints = 1;
-  trashCorpRdTopFacedown(f.start, f.start.corp.rd.length - 10);
+  trashCorpRdTopFacedown(f.start, f.start.corp.rd.length - 10, "system");
   for (const id of f.start.runner.grip.filter((id) => id !== f.source)) {
     f.start.runner.stack.push(id);
     f.start.cardInstances[id]!.zone = { side: "runner", zone: "stack" };
@@ -490,7 +490,7 @@ it("plans Insider Negotiations from hand to shorten R&D and offers a physical sc
 
 it("declines the same scored point at a deckout threat except when it wins on resolution", () => {
   const f = insiderNegotiationFixture();
-  trashCorpRdTopFacedown(f.start, f.start.corp.rd.length - 4);
+  trashCorpRdTopFacedown(f.start, f.start.corp.rd.length - 4, "system");
   const offer = chooseExchangeValue(playRunnerNegotiation(f), 1);
   const denied = take(offer, "corp", corp, "insider-deny", insiderNegotiations);
   expect(denied.state.corp.rd).toHaveLength(4);

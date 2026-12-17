@@ -18,6 +18,7 @@ import {
   cardImplementationTagPreventionSourceForCandidate,
   collectRuntimeTagPreventionCandidates,
 } from "../damage/prevention-sources";
+import { automaticTagAvoidanceCandidate } from "../damage/automatic-tag-avoidance";
 import { applyPrintedTraceCreditLoss } from "../run/encounter-printed-effects";
 import {
   remainingPublicTraceCredits,
@@ -147,7 +148,16 @@ export function projectTraceEffects(
     }
     return true;
   };
-  return visit(seed, tags, [], 0, 0) ? result : undefined;
+  const shield = automaticTagAvoidanceCandidate(
+    seed,
+    createAddTagImminentEvent(seed, tags, "printed_trace_quote"),
+  );
+  // The trace certificate cannot choose a later independent Corp decision.
+  if (shield && state.corp.credits >= shield.tagAvoidanceBypassCostPerTag)
+    return;
+  if (!visit(seed, shield ? 0 : tags, [], 0, 0)) return;
+  if (shield) for (const branch of result) branch.tagsBefore = tags;
+  return result;
 }
 
 export function traceResponseFact(

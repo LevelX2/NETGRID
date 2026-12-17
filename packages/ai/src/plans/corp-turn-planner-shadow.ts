@@ -3513,9 +3513,20 @@ function planBoundCorpDefenseChoices(
         (s.phase === "resolve_breaker_counter" &&
           s.choiceResolution?.kind === "breaker_counter") ||
         (s.phase === "resolve_subroutine_mode" &&
-          s.choiceResolution?.kind === "subroutine_mode") ||
+          (s.choiceResolution?.kind === "subroutine_mode" ||
+            s.choiceResolution?.kind === "corp_paid_run_subroutine")) ||
+        (s.phase === "resolve_runner_bad_publicity" &&
+          s.choiceResolution?.kind === "runner_bad_publicity") ||
+        (s.phase === "resolve_ice_protection_or_recovery" &&
+          s.choiceResolution?.kind === "ice_protection_or_recovery") ||
+        (s.phase === "resolve_paid_break_countertrace" &&
+          s.choiceResolution?.kind === "paid_break_countertrace") ||
         (s.phase === "resolve_hardware_trash" &&
           s.choiceResolution?.kind === "trace_hardware_trash") ||
+        (s.phase === "resolve_critical_path" && s.choiceResolution?.kind === "corp_paid_rd_maintenance") ||
+        (s.phase === "resolve_multicompile" && s.choiceResolution?.kind === "corp_paid_multicompile") ||
+        (s.phase === "resolve_sysop_root_support" &&
+          s.choiceResolution?.kind === "corp_sysop_root_support") ||
         (s.phase === "resolve_archives_root_rez" &&
           s.choiceResolution?.kind === "archives_root_rez")) &&
       Array.isArray(s.actionIds) &&

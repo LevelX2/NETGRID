@@ -51,6 +51,16 @@ export function noteRunnerInstallationDeparture(
     (!departed.faceup && departedType !== "resource")
   )
     return;
+  if (
+    departed.faceup &&
+    !departed.maintenance &&
+    cardImplementationForDefinitionId(departed.definitionId)
+      ?.lifecycle?.on_own_runner_installation_departure_damage
+  ) {
+    const rows = (state.pendingRunnerOwnDepartureDamage ??= []);
+    if (!rows.some((row) => row.sourceCardId === id))
+      rows.push({ sourceCardId: id, sourceDefinitionId: departed.definitionId, nextPacket: 0 });
+  }
   for (const watcherId of [
     ...state.runner.rig.hardware,
     ...state.runner.rig.resources,

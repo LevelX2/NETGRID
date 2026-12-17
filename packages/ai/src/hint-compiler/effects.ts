@@ -12,13 +12,172 @@ import type { PlanningEntry } from "./types";
 import { creditGainHintAmount } from "./credit-gain";
 import { runRezSurchargeHint } from "./run-rez-surcharge";
 
+type PrintedSubroutine = NonNullable<
+  PlanningEntry["planning"]["engine"]["printedSubroutines"]
+>[number];
+
+function addCorpPaidRunSubroutineEffect(
+  effects: NonNullable<AiCardHint["effects"]>,
+  subroutine: PrintedSubroutine,
+): void {
+  if (
+    subroutine.kind !== "corp_pay_to_end_run" &&
+    subroutine.kind !== "corp_pay_to_redirect_or_jack_out"
+  )
+    return;
+  const endRun = subroutine.kind === "corp_pay_to_end_run";
+  effects.push({
+    kind: endRun ? "etr" : "future_run_effect",
+    scope: "run_path",
+    timing: "encounter_resolution",
+    target: endRun ? "corp_ice.conditional_end_run" : "run.corp_redirect",
+    resource: "credits",
+    amount: subroutine.amount,
+    finite: true,
+  });
+}
+
+function addBadPublicityDefenseEffect(
+  effects: NonNullable<AiCardHint["effects"]>,
+  engine: PlanningEntry["planning"]["engine"],
+): void {
+  if (!engine.corpBadPublicityDefense) return;
+  effects.push({
+    kind: "prevention_replacement",
+    scope: "corp",
+    timing: "persistent",
+    target: "bad_publicity.prevent_runner_award",
+    amount: engine.corpBadPublicityDefense.preventedPoints,
+    repeatable: true,
+  });
+}
+
 export function deriveHintEffects(
   entry: ReturnType<typeof listPlanningCardsWithFacts>[number],
 ): NonNullable<AiCardHint["effects"]> {
-  if (usesClosedExtendedMechanicalProfile(entry))
-    return deriveClosedExtendedHintEffects(entry);
   const engine = entry.planning.engine;
-  const effects: NonNullable<AiCardHint["effects"]> = [];
+  if (engine.scoredAgenda?.kind === "paid_rd_search_with_persistent_hand_size_cost") {
+    const rule = engine.scoredAgenda;
+    return [
+      { kind: "search", scope: "rnd", timing: "payment_window", target: "paid_rd_search_to_hq", amount: 1 },
+      { kind: "zone_shuffle", scope: "rnd", timing: "payment_window", target: "shuffle_rd_after_private_tutor" },
+      { kind: "discard", scope: "hq", timing: "payment_window", target: "random_hq_discard_cost", amount: rule.randomHqDiscardCount },
+      { kind: "hand_size_modifier", scope: "corp", timing: "persistent", target: "persistent_hand_limit_cost", amount: -rule.handSizeReduction },
+      { kind: "scored_agenda_action", scope: "corp", timing: "action", target: "rd_search_click_alternative_credit_cost", resource: "credits", amount: rule.baseCreditCost },
+      { kind: "scored_agenda_action", scope: "corp", timing: "payment_window", target: "rd_search_all_credit_alternative_cost", resource: "credits", amount: rule.baseCreditCost + rule.alternativeCreditCost },
+      { kind: "scored_agenda_action", scope: "score_area", timing: "payment_window", target: "rd_search_agenda_point_cost", amount: rule.agendaPointCost },
+    ];
+  }
+
+  const countertraceEffects: NonNullable<AiCardHint["effects"]> = [];
+  for (const effect of engine.runEncounterInterventions ?? []) {
+    if (effect.kind !== "paid_break_prevention_trace") continue;
+    countertraceEffects.push(
+      {
+        kind: "trace",
+        scope: "runner",
+        timing: "during_ice_encounter",
+        amountKind: "dynamic",
+        target: "paid_break_prevention_trace",
+      },
+      {
+        kind: "run_tax",
+        scope: "runner",
+        timing: "trace_success",
+        resource: "credits",
+        amount: effect.retryAdditionalCreditCost,
+        target: "prevented_subroutine_retry",
+      },
+      {
+        kind: "ice_trash",
+        scope: "ice",
+        timing: "encounter_resolution",
+        amount: 1,
+        target: "trace_success_encountered_ice",
+      },
+      {
+        kind: "action_penalty",
+        scope: "corp",
+        timing: "encounter_resolution",
+        amount: effect.corpActionDebt,
+        target: "trace_success_next_corp_action",
+      },
+    );
+  }
+  if (engine.runnerDamageDeferral) {
+    const { damageType, incomingController, timing } =
+      engine.runnerDamageDeferral;
+    countertraceEffects.push(
+      {
+        kind: "global_modifier",
+        scope: "runner",
+        timing: "prevention_window",
+        resource: hintDamageResource(damageType),
+        amountKind: "dynamic",
+        target: `defer_preventable_${incomingController}_damage_after_prevention`,
+        repeatable: true,
+      },
+      {
+        kind: "damage",
+        scope: "runner",
+        timing,
+        resource: hintDamageResource(damageType),
+        amountKind: "dynamic",
+        target: "repay_accumulated_runner_damage_from_own_source",
+      },
+    );
+  }
+  if(engine.modifiers?.some(m=>m.kind==="runner_mandatory_run_action"))
+    countertraceEffects.push({kind:"extra_action",scope:"runner",timing:"start_of_turn",resource:"actions",amount:1,target:"mandatory_run_only_action",repeatable:true});
+  if(engine.modifiers?.some(m=>m.kind==="runner_corp_trash_prohibition"&&m.accessOnly===true))
+    countertraceEffects.push({kind:"global_modifier",scope:"runner",timing:"during_run",target:"cannot_trash_corp_cards_actually_accessed",repeatable:true});
+  if (engine.corpUtility?.kind === "selective_virus_counter_removal") {
+    const rule=engine.corpUtility;
+    countertraceEffects.push(
+      {kind:"global_modifier",scope:"runner",timing:"action",resource:"counters",amount:rule.maximum,target:"remove_up_to_individual_virus_counters"},
+      {kind:"global_modifier",scope:"corp",timing:"start_of_turn",resource:"credits",amount:rule.turnStartCredits,target:"optional_virus_removal_without_action"},
+    );
+  }
+  if (engine.corpUtility?.kind === "return_installed_runner_title_copies")
+    countertraceEffects.push({
+      kind: "return_installed_cards_to_grip",
+      scope: "runner",
+      timing: "action",
+      amountKind: "dynamic",
+      target: "all_installed_copies_of_one_eligible_title_if_multiple",
+      resource: "cards",
+    });
+  if (engine.orderedRunnerProgramHost) {
+    const host = engine.orderedRunnerProgramHost;
+    countertraceEffects.push(
+      {
+        kind: "global_modifier",
+        scope: "runner",
+        timing: "persistent",
+        target: "ordered_non_icebreaker_programs_only_top_in_play",
+        repeatable: true,
+      },
+      {
+        kind: "global_modifier",
+        scope: "runner",
+        timing: "start_of_turn",
+        resource: "credits",
+        amount: host.upkeepCredits,
+        target: "retain_top_or_rotate_hosted_program",
+      },
+      {
+        kind: "global_modifier",
+        scope: "runner",
+        timing: "action",
+        resource: "credits",
+        amount: host.rotateCredits,
+        target: "rotate_top_program_to_bottom",
+      },
+    );
+  }
+  if (usesClosedExtendedMechanicalProfile(entry))
+    return [...countertraceEffects, ...deriveClosedExtendedHintEffects(entry)];
+  const effects: NonNullable<AiCardHint["effects"]> = countertraceEffects;
   if (engine.corpRootRezCreditOutcome !== undefined)
     effects.push({
       kind: "economy",
@@ -197,6 +356,7 @@ export function deriveHintEffects(
         target: "run.corp_server_lock",
       });
   for (const subroutine of engine.printedSubroutines ?? []) {
+    addCorpPaidRunSubroutineEffect(effects, subroutine);
     if (subroutine.kind === "damage")
       effects.push({
         kind: "damage",
@@ -327,6 +487,19 @@ export function deriveHintEffects(
           amountKind: "dynamic",
           repeatable: true,
         });
+      else if (
+        lifecycle.mandatory &&
+        lifecycle.condition?.kind === "runner_is_tagged" &&
+        effect.kind === "trash_source" &&
+        effect.preventable === false
+      )
+        effects.push({
+          kind: "delayed_penalty",
+          scope: "runner",
+          timing: "end_of_turn",
+          target: "risk.tagged_unpreventable_source_trash",
+          finite: true,
+        });
   for (const effect of engine.lifecycle?.on_install ?? [])
     if (effect.kind === "make_run") {
       effects.push({
@@ -425,6 +598,7 @@ function deriveClosedExtendedHintEffects(
 ): NonNullable<AiCardHint["effects"]> {
   const engine = entry.planning.engine;
   const effects: NonNullable<AiCardHint["effects"]> = [];
+  addBadPublicityDefenseEffect(effects, engine);
   const relativeDynamicDamage = engine.relativeIce?.dynamicDamageSubroutine;
   const variableRunLockTrace = engine.printedSubroutines?.find(
     (subroutine) =>
@@ -673,6 +847,25 @@ function deriveClosedExtendedHintEffects(
             target: replacement,
             finite: true,
           });
+          if (replacement === "successful_run_counter_sabotage")
+            effects.push(
+              {
+                kind: "persistent_counter_effect",
+                scope: "server",
+                timing: "successful_run",
+                resource: "counters",
+                target: "paid_rezzed_ice_counter_removal",
+                finite: true,
+              },
+              {
+                kind: "persistent_counter_effect",
+                scope: "server",
+                timing: "successful_run",
+                resource: "counters",
+                target: "corp_chosen_advancement_movement_or_paid_removal",
+                finite: true,
+              },
+            );
           if (replacement === "reveal_rd_until_agenda_store_in_hq")
             effects.push({
               kind: "topdeck_info",
@@ -759,6 +952,14 @@ function deriveClosedExtendedHintEffects(
     }
   }
 
+  if (engine.iceEncounter?.kind === "roll_paid_rez_value_dice_to_end_run")
+    effects.push({
+      kind: "etr",
+      scope: "run_path",
+      timing: "encounter",
+      target: "corp_ice.random_encounter_end_run",
+      amountKind: "dynamic",
+    });
   if (
     engine.iceEncounter?.kind ===
     "installed_card_count_strength_and_subroutines"
@@ -882,6 +1083,7 @@ function deriveClosedExtendedHintEffects(
         target: "corp_ice.end_run",
         ...(relativeDynamicDamage === undefined ? { finite: true } : {}),
       });
+    addCorpPaidRunSubroutineEffect(effects, subroutine);
     if (subroutine.kind === "prohibit_break_next_ice")
       effects.push({
         kind: "future_encounter_effect",
@@ -1123,6 +1325,50 @@ function appendClosedCorpUtilityEffects(
     typeof listPlanningCardsWithFacts
   >[number]["planning"]["engine"]["corpUtility"],
 ): void {
+  if (utility?.kind === "pay_for_same_title_hq_install_then_rez")
+    effects.push(
+      { kind: "install", scope: "hq", timing: "action", target: "same_title_hq_copies_with_bound_full_payment",
+        amount: utility.maximumCopies, amountKind: "dynamic", installCost: "normal", finite: true },
+      { kind: "rez", scope: "fort", timing: "action", target: "installed_same_title_hq_copies_with_bound_full_payment",
+        amount: utility.maximumCopies, amountKind: "dynamic", finite: true },
+    );
+  if (utility?.kind === "corp_sysop_root_support")
+    effects.push(
+      {
+        kind: "install",
+        scope: "hq",
+        timing: "action",
+        target: `sysop_from_hq`,
+        amount: 1,
+        finite: true,
+        installCost: "normal",
+      },
+      {
+        kind: "install",
+        scope: "hq",
+        timing: "start_of_run",
+        target: `sysop_from_hq`,
+        amount: 1,
+        finite: true,
+        installCost: "normal",
+      },
+      {
+        kind: "rez",
+        scope: "fort",
+        timing: "start_of_run",
+        target: `installed_sysop_from_hq`,
+        amount: 1,
+        finite: true,
+      },
+      {
+        kind: "remote_protection",
+        scope: "fort",
+        timing: "action",
+        target: `move_other_rezzed_sysop_then_optional_rez`,
+        amount: 1,
+        repeatable: true,
+      },
+    );
   if (utility?.kind === "draw_corp_cards_then_order_hq_on_rd")
     effects.push({
       kind: "draw",
@@ -1191,6 +1437,20 @@ function appendClosedCorpUtilityEffects(
         finite: true,
       },
     );
+  if (
+    utility?.kind === "corp_archives_to_hq" &&
+    utility.installedIceTrashProtection
+  ) {
+    effects.push({
+      kind: "prevention_replacement",
+      scope: "installed_card",
+      timing: "prevention_window",
+      resource: "cards",
+      target: "defense.installed_card_trash_prevention",
+      amount: 1,
+      repeatable: true,
+    });
+  }
   if (utility?.kind === "corp_archives_to_hq")
     effects.push(
       {
@@ -1731,7 +1991,9 @@ function appendClosedHardwareEffects(
         ...(modifier.kind === "break_subroutine_cost" &&
         modifier.repeat !== undefined
           ? {}
-          : { amount: modifier.amount }),
+          : modifier.amount === undefined
+            ? { amountKind: "dynamic" as const }
+            : { amount: modifier.amount }),
         repeatable: true,
       });
   }

@@ -1,3 +1,12 @@
+import { publicResourceSacrificeRemoteRunResult } from "../run/resource-sacrifice-remote-run";
+import { storedAccessTrashPublicContext } from "./public-stored-access-trash-context";
+import { runnerConnectionProgrammePublicContext } from "./public-runner-connection-programme";
+import { publicAccessedIceInstallationResult } from "../access/accessed-ice-installation";
+import { strengthMarkerRunPublicResult } from "../run/strength-marker-central-run";
+import { archiveServicePublicEvent } from "../state/archive-service";
+import { publicCorpHqDiscardReceipts } from "../counters/faceup-corp-hq-discards";
+import { orderedProgramDepartureEffects } from "./public-ordered-program-host";
+import { publicRunnerDeckHostContext } from "./public-runner-deck-host";
 import { publicMaintenanceCompletion } from "./public-maintenance-completion";
 import { publicNextApproachRezDiscountChanges } from "./public-next-approach-rez-discount-context";
 import { publicIceReserveChanges } from "./public-ice-reserve-context";
@@ -104,6 +113,39 @@ export function buildEventWithHost(
     legalAction,
     host.publicContext.deps,
   );
+  const retiredAgendaOperations = (
+    previousState.specialZones?.setAside ?? []
+  ).flatMap((id) => {
+    const before = previousState.cardInstances[id],
+      after = state.cardInstances[id];
+    const hostId = before?.scoredAgendaHostedOperation
+      ? before.hostedOn
+      : undefined;
+    const agenda = hostId ? previousState.cardInstances[hostId] : undefined;
+    const currentHost = hostId ? state.cardInstances[hostId] : undefined;
+    if (
+      !hostId ||
+      !before ||
+      !agenda ||
+      !after?.faceup ||
+      !state.corp.archives.includes(id) ||
+      (state.corp.scoreArea.includes(hostId) &&
+        currentHost?.controller === "corp")
+    )
+      return [];
+    return [
+      {
+        agendaDefinitionId: agenda.definitionId,
+        operationDefinitionId: before.definitionId,
+      },
+    ];
+  });
+  if (retiredAgendaOperations.length)
+    actionContext.retiredAgendaHostedOperations = retiredAgendaOperations;
+  Object.assign(
+    actionContext,
+    publicRunnerDeckHostContext(previousState, state, legalAction),
+  );
   const turnStartOrderResolved = publicResolvedTurnStartOrder(
     previousState,
     legalAction,
@@ -196,6 +238,10 @@ export function buildEventWithHost(
       ...effect,
       effectId,
     }));
+  for (const effect of orderedProgramDepartureEffects(previousState, state)) {
+    resolvedEffects ??= [];
+    resolvedEffects.push({ ...effect, effectId: resolvedEffects.length });
+  }
   for (const change of publicIcebreakerStrengthChanges(previousState, state)) {
     resolvedEffects ??= [];
     resolvedEffects.push({ ...change, effectId: resolvedEffects.length });
@@ -286,6 +332,13 @@ export function buildEventWithHost(
     ...actionUseContext,
     ...runnerCostPenaltySupportEventContext(state, legalAction),
     ...actionContext,
+    ...runnerConnectionProgrammePublicContext(legalAction),
+    ...archiveServicePublicEvent(previousState, state, legalAction),
+    ...publicCorpHqDiscardReceipts(state),
+    ...strengthMarkerRunPublicResult(legalAction),
+    ...publicResourceSacrificeRemoteRunResult(legalAction),
+    ...storedAccessTrashPublicContext(legalAction),
+    ...publicAccessedIceInstallationResult(state, legalAction),
     ...publicCreditGainContext(previousState, state, legalAction),
     ...publicHostedCreditWithdrawalContext(previousState, state, legalAction),
     ...installedPositionContext,

@@ -1,3 +1,4 @@
+import { runnerDeckHostDevelopments } from "./deck-host-development";
 import { runnerHeapShuffleRecoveryDevelopments } from "./heap-shuffle-recovery";
 import { runnerDeckCreditDevelopments } from "./deck-credit-development";
 import { runnerFragileHardwareDevelopments } from "./fragile-hardware-development";
@@ -143,6 +144,7 @@ export function buildRunnerCardDevelopmentSignals({
   ).filter(
     (signal) => !signal.actionIds.some((id) => coverageOwnedActionIds.has(id)),
   );
+  const deckHostSwitches = runnerDeckHostDevelopments(input);
   const programSwaps = runnerProgramSwapDevelopments(input).filter(
     (signal) => !signal.actionIds.some((id) => coverageOwnedActionIds.has(id)),
   );
@@ -151,6 +153,7 @@ export function buildRunnerCardDevelopmentSignals({
       .filter((action) => currentRunnerReserveTradePreparation(input, action))
       .map((action) => action.actionId),
     ...sparePartMemory.flatMap((signal) => signal.actionIds),
+    ...deckHostSwitches.flatMap((signal) => signal.actionIds),
     ...programSwaps.flatMap((signal) => signal.actionIds),
     ...creditBanks.flatMap((signal) => [
       ...signal.actionIds,
@@ -873,6 +876,7 @@ export function buildRunnerCardDevelopmentSignals({
     ...runnerCyberpunkSearchDevelopments(input),
     ...programSwaps,
     ...sparePartMemory,
+    ...deckHostSwitches,
     ...reserveTrades,
     ...handCardDevelopments,
     ...installedRecoveryDevelopments,

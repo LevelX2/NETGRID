@@ -1,3 +1,4 @@
+import { definitionFor } from "../state/card-server-lookup";
 import { syntheticCardDefinitionId } from "../../test-fixtures/synthetic-card-definition-id";
 import type {
   CardDefinition,
@@ -344,12 +345,12 @@ describe("corp during-run CardImplementation actions", () => {
     ];
     state.cardInstances.agenda_a = instance(
       "agenda_a" as CardInstanceId,
-      244256607,
+      588,
       { zone: { side: "corp", zone: "scoreArea" } },
     );
     state.cardInstances.agenda_b = instance(
       "agenda_b" as CardInstanceId,
-      47955012,
+      638,
       { zone: { side: "corp", zone: "scoreArea" } },
     );
     const calls: string[] = [];
@@ -357,11 +358,7 @@ describe("corp during-run CardImplementation actions", () => {
       state,
       cards: {
         cardInstanceFor: (cardId) => state.cardInstances[cardId],
-        definitionFor: (cardId) =>
-          definition(
-            syntheticCardDefinitionId(`${cardId}_definition`),
-            `Scored ${cardId}`,
-          ),
+        definitionFor: (cardId) => definitionFor(state, cardId),
         runnerInstalledCardIds: () => [],
       },
       runtime: {
@@ -387,8 +384,8 @@ describe("corp during-run CardImplementation actions", () => {
     const result = buildCorpDuringRunCardImplementationActions(host);
 
     expect(calls).toEqual([
-      "corp:agenda_a:244256607:corp_during_run,corp_paid",
-      "corp:agenda_b:47955012:corp_during_run,corp_paid",
+      "corp:agenda_a:588:corp_during_run,corp_paid",
+      "corp:agenda_b:638:corp_during_run,corp_paid",
     ]);
     expect(
       result.legalActions.map((legalAction) => legalAction.source),

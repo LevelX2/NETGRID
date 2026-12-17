@@ -1,6 +1,7 @@
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import {
   isRunId,
+  PAID_BREAK_COUNTERTRACE_SOURCE,
   isSubroutineProvenance,
   type GameState,
 } from "@netgrid/shared";
@@ -10,6 +11,62 @@ import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-en
 
 export function validateRunState(errors: string[], state: GameState): void {
   validateMaintenanceAccessState(errors, state);
+  const reserve = state.run?.encounterReserveDecay;
+  if (reserve) {
+    const source = state.cardInstances[reserve.sourceId];
+    if (
+      state.run?.phase !== "encounter_ice" ||
+      state.run.encounteredIceId !== reserve.sourceId ||
+      source?.definitionId !== reserve.definitionId ||
+      engineCardByDefinitionId(reserve.definitionId)?.engine.iceEncounter
+        ?.kind !== "roll_paid_rez_value_dice_to_end_run" ||
+      reserve.temporary !==
+        isCurrentTemporaryIceEncounter(state, reserve.sourceId)
+    )
+      errors.push("ice_reserve_encounter_binding_invalid");
+  }
+  const run = state.run;
+  const paidBreak = run?.paidBreakerTraceInterruption;
+  const prevented = run?.paidBreakerTracePrevention;
+  const operationTrace = state.trace?.successEffect.type === "prevent_first_paid_break" ? state.trace : undefined;
+  if (paidBreak) {
+    const selected = paidBreak.playedSource;
+    const source = selected && state.cardInstances[selected.cardId];
+    const validWindow = selected
+      ? operationTrace?.sourceCardInstanceId === selected.cardId &&
+        operationTrace.sourceDefinitionId === selected.definitionId &&
+        operationTrace.sourceRunId === run?.runId &&
+        source?.definitionId === selected.definitionId &&
+        state.corp.archives.includes(selected.cardId)
+      : state.pendingChoice?.source === PAID_BREAK_COUNTERTRACE_SOURCE &&
+        state.pendingChoice.side === "corp" &&
+        state.pendingChoice.stateVersion === paidBreak.openedAtStateVersion;
+    if (!validWindow || run?.phase !== "encounter_ice" ||
+      paidBreak.iceId !== run.encounteredIceId ||
+      paidBreak.openedAtStateVersion > state.stateVersion ||
+      paidBreak.originalAction.type !== "break_subroutine" ||
+      paidBreak.originalAction.side !== "runner" ||
+      paidBreak.indexes.length === 0 ||
+      new Set(paidBreak.indexes).size !== paidBreak.indexes.length ||
+      paidBreak.indexes.some((index) => !Number.isSafeInteger(index) || index < 0))
+      errors.push("paid_break_countertrace_interruption_unbound");
+  } else if (operationTrace || state.pendingChoice?.source === PAID_BREAK_COUNTERTRACE_SOURCE)
+    errors.push("paid_break_countertrace_missing_interruption_receipt");
+  if (prevented) {
+    const source = state.cardInstances[prevented.sourceCardId];
+    const rule = source && engineCardByDefinitionId(source.definitionId)?.engine.runEncounterInterventions?.find(
+      (intervention) => intervention.kind === "paid_break_prevention_trace",
+    );
+    if (run?.phase !== "encounter_ice" ||
+      prevented.iceId !== run.encounteredIceId ||
+      source?.definitionId !== prevented.sourceDefinitionId ||
+      !state.corp.archives.includes(prevented.sourceCardId) ||
+      !Number.isSafeInteger(prevented.preventedIndex) || prevented.preventedIndex < 0 ||
+      rule?.corpActionDebt !== prevented.corpActionDebt ||
+      rule.retryAdditionalCreditCost !== prevented.retryAdditionalCreditCost)
+      errors.push("paid_break_countertrace_prevention_unbound");
+  }
+
   const corpRunCounterWindow = state.run?.corpRunStartCounterRezWindow;
   if (
     corpRunCounterWindow &&

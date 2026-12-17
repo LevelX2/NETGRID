@@ -173,6 +173,7 @@ export function actionEconomyProjectionFor(
     recycleProjection?.sourceConsumption ??
     (handSetAside === "guaranteed" ? 1 : undefined) ??
     corpZoneProjection?.sourceHqConsumptionCount ??
+    (action.type === "play_operation" && action.payload?.corpOperationOrigin === "scored_agenda_hosted" ? 0 : undefined) ??
     (action.type === "play_event" ||
     action.type === "play_operation" ||
     (action.type === "install_card" &&

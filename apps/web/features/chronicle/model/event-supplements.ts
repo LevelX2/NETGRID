@@ -1,3 +1,7 @@
+import { chronicleResourceSacrificeRemoteRun } from "./resource-sacrifice-remote-run";
+import { chronicleAccessedIceInstallation } from "./accessed-ice-installation";
+import { chronicleFaceupCorpHqDiscards } from "./faceup-corp-hq-discards";
+import { chronicleOrderedProgramHostOutcome } from "./ordered-program-host-outcome";
 import { encounterRdExchangeChronicleText } from "./encounter-rd-exchange-receipt";
 import { fortTrashProtectionChronicleText } from "./fort-trash-protection-receipt";
 import { fortLastIceLoopChronicleText } from "./fort-last-ice-loop-receipt";
@@ -62,6 +66,35 @@ export function chronicleEventSupplement(
       ),
     );
   const outcomes: string[] = trashProtectionOutcomes(p, context);
+  for (const effect of p.resolvedEffects ?? []) {
+    const ordered = chronicleOrderedProgramHostOutcome(
+      effect,
+      t,
+      context.cardPresentationsById,
+    );
+    if (ordered) outcomes.push(ordered);
+  }
+  for (const effect of p.resolvedEffects ?? []) {
+    const key =
+      effect.reason === "damage_deferred_until_turn_end"
+        ? "deferredRunnerDamage"
+        : effect.reason === "deferred_damage_due"
+          ? "deferredRunnerDamageDue"
+          : effect.reason === "deferred_damage_settled"
+            ? "deferredRunnerDamageSettled"
+            : undefined;
+    if (!key || effect.amount === undefined || !effect.damageType) continue;
+    const source = name(effect.sourceDefinitionId) ?? effect.sourceTitle;
+    if (!source) throw Error("chronicle_deferred_damage_source_missing");
+    outcomes.push(
+      t(`details.${key}`, {
+        source,
+        amount: effect.amount,
+        damageType: effect.damageType,
+      }),
+    );
+  }
+
   if (!p.hostedCreditWithdrawal) {
     for (const effect of p.resolvedEffects ?? []) {
       if (
@@ -75,7 +108,11 @@ export function chronicleEventSupplement(
       }
     }
   }
-  let hasCompactOutcomes = false;
+  const discardOutcomes = chronicleFaceupCorpHqDiscards(p, context);
+  const accessedIceOutcomes = chronicleAccessedIceInstallation(p, context);
+  const sacrificeRunOutcomes = chronicleResourceSacrificeRemoteRun(p, context);
+  outcomes.push(...discardOutcomes, ...accessedIceOutcomes, ...sacrificeRunOutcomes);
+  let hasCompactOutcomes = discardOutcomes.length > 0 || accessedIceOutcomes.length > 0 || sacrificeRunOutcomes.length > 0;
   if (typeof p.runnerTemporaryConnectionReturnsJson === "string") {
     const rows = JSON.parse(p.runnerTemporaryConnectionReturnsJson) as {
       sourceDefinitionId: number;
@@ -815,6 +852,48 @@ export function chronicleEventSupplement(
       outcomes.push(t("details.runCreditRepaymentDamage", { amount: meat }));
     hasCompactOutcomes = true;
   }
+  const reserveRollSource = firstDefinitionId(p, [
+    "counterReserveEncounterDefinitionId",
+  ]);
+  if (reserveRollSource !== undefined) {
+    const source = name(reserveRollSource);
+    const dice = n("counterReserveDiceCount");
+    const rollText = s("counterReserveDiceResults");
+    if (
+      !source ||
+      dice === undefined ||
+      !Number.isSafeInteger(dice) ||
+      dice < 0
+    )
+      throw Error("chronicle_ice_reserve_roll_invalid");
+    outcomes.push(
+      dice === 0
+        ? t("details.iceReserveNoDice", { source })
+        : t(
+            p.counterReserveDiceEndedRun === true
+              ? "details.iceReserveRollEndsRun"
+              : "details.iceReserveRollContinues",
+            { source, dice, rolls: rollText ?? "" },
+          ),
+    );
+    hasCompactOutcomes = true;
+  }
+  const reserveDecaySource = firstDefinitionId(p, [
+    "counterReserveDecayDefinitionId",
+  ]);
+  if (reserveDecaySource !== undefined) {
+    const source = name(reserveDecaySource);
+    const count = n("counterReserveDecayRemoved");
+    const remaining = n("counterReserveDecayRemaining");
+    if (!source || count === undefined || remaining === undefined)
+      throw Error("chronicle_ice_reserve_decay_invalid");
+    outcomes.push(
+      p.counterReserveDecayTrashed === true
+        ? t("details.iceReserveExhausted", { source })
+        : t("details.iceReserveDecayed", { source, count, remaining }),
+    );
+    hasCompactOutcomes = true;
+  }
   const fortDebuffSource = firstDefinitionId(p, [
     "fortIceStrengthTurnSourceDefinitionId",
   ]);
@@ -1297,7 +1376,9 @@ export function chronicleEventSupplement(
       amount: n("breakSubroutineTotalCost", "breakSubroutineCreditCost")!,
     });
     const selective = n("breakSubroutineSelectedAdditionalCost") ?? 0;
-    const remainder = (n("breakSubroutineAdditionalCost") ?? 0) - selective;
+    const abilityUse = n("breakAbilityUseAdditionalCost") ?? 0;
+    const remainder =
+      (n("breakSubroutineAdditionalCost") ?? 0) - selective - abilityUse;
     if (remainder > 0) add("breakSurcharge", { amount: remainder });
     if (selective > 0) {
       const ids = cardDefinitionIdsFromCsv(

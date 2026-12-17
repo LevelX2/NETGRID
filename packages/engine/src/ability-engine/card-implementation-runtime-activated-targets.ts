@@ -539,6 +539,9 @@ function makeRunLegalActionProjectionPayload(
           successfulRunAccessReplacement: effect.successfulRunAccessReplacement,
         }
       : {}),
+    ...(effect.successfulRunArchiveService
+      ? { successfulRunArchiveService: true, archiveServiceOnEmptyArchives: true }
+      : {}),
     ...(effect.successfulRunBeforeAccessCreditGain !== undefined
       ? {
           successfulRunBeforeAccessCreditGain:

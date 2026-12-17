@@ -65,7 +65,6 @@ export function visibleEffectiveIceRunQuote(
     encounterState.run?.encounteredIceId === iceId
       ? encounterState.run.encounterInstalledCardSnapshot
       : undefined;
-  let selectiveTraceCost: number | undefined;
   const protectedRun =
     prospectiveRunEffect?.ignoreApSubroutinesAndNetCoreDamage === true ||
     (encounterState.run?.ignoreApSubroutinesAndNetCoreDamage === true &&
@@ -78,37 +77,42 @@ export function visibleEffectiveIceRunQuote(
     definition,
   )
     .filter(() => !protectedRun || !isAccessPointIce(definition))
-    .map((subroutine) => ({
-      ...visibleEffectiveSubroutine(subroutine, {
-        definitionId,
-        title: definition.title,
-        state,
-        iceId,
-      }),
-      ...(protectedRun &&
-      (subroutine.type === "do_damage" ||
-        subroutine.type === "random_damage") &&
-      (subroutine.damageType ?? "net") !== "meat"
-        ? { amount: 0 }
-        : {}),
-      ...(subroutine.type === "initiate_trace" &&
-      (selectiveTraceCost ??= quoteBreakSubroutineCostModifiers(
-        state,
-        iceId,
-        1,
-        undefined,
-        ["initiate_trace"],
-      ).selectedSubroutineAdditionalCost) > 0
-        ? { additionalBreakCost: selectiveTraceCost }
-        : {}),
-      ...(subroutine.programTarget === "faceup_runner_controlled_programs"
-        ? {
-            programTarget: subroutine.programTarget,
-            eligibleProgramTargetCount:
-              faceupRunnerControlledProgramIds(state).length,
-          }
-        : {}),
-    }));
+    .map((subroutine, index) => {
+      const additionalBreakCost =
+        subroutine.type === "initiate_trace" ||
+        encounterState.run?.paidBreakerTracePrevention?.iceId === iceId
+          ? quoteBreakSubroutineCostModifiers(
+              encounterState,
+              iceId,
+              1,
+              undefined,
+              [subroutine.type],
+              [index],
+            ).selectedSubroutineAdditionalCost
+          : 0;
+      return {
+        ...visibleEffectiveSubroutine(subroutine, {
+          definitionId,
+          title: definition.title,
+          state,
+          iceId,
+        }),
+        ...(protectedRun &&
+        (subroutine.type === "do_damage" ||
+          subroutine.type === "random_damage") &&
+        (subroutine.damageType ?? "net") !== "meat"
+          ? { amount: 0 }
+          : {}),
+        ...(additionalBreakCost > 0 ? { additionalBreakCost } : {}),
+        ...(subroutine.programTarget === "faceup_runner_controlled_programs"
+          ? {
+              programTarget: subroutine.programTarget,
+              eligibleProgramTargetCount:
+                faceupRunnerControlledProgramIds(state).length,
+            }
+          : {}),
+      };
+    });
   const breakCostQuote = quoteBreakSubroutineCostModifiers(state, iceId, 1);
   const runBreakCost = iceIsOnCurrentRunServer(state, iceId)
     ? Math.max(0, Math.floor(state.run?.breakSubroutineAdditionalCost ?? 0))
@@ -125,6 +129,22 @@ export function visibleEffectiveIceRunQuote(
       state.run?.phase !== "encounter_ice" ||
       state.run.encounteredIceId !== iceId,
   );
+  const paidRoll =
+    cardImplementationForDefinitionId(definitionId)?.iceEncounter;
+  const paidReserve = state.cardInstances[iceId]?.variableIceState;
+  if (
+    paidRoll?.kind === "roll_paid_rez_value_dice_to_end_run" &&
+    paidReserve?.family === "x_counters" &&
+    paidReserve.value > 0 &&
+    (state.run?.phase !== "encounter_ice" ||
+      state.run.encounteredIceId !== iceId)
+  )
+    conditionalEncounterEffects.push({
+      kind: "random_encounter_run_end",
+      diceCount: paidReserve.value,
+      dieFaces: paidRoll.dieFaces,
+      endingFaceCount: paidRoll.runEndingResults.length,
+    });
   const conditionalStrength = conditionalIcebreakerStrengthQuote(state, iceId);
 
   return {

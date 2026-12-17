@@ -1,3 +1,4 @@
+import { canRunOnFort } from "../run/run-destination-lock";
 import { runStartRedirectCostForDefinition } from "../run/run-start-redirect-facts";
 import {
   recordRunStartOtherFortIceMoveWindow,
@@ -363,6 +364,7 @@ export function configureFlowRuntimeBootstrap() {
     state: GameState,
     serverId: Exclude<ServerId, "new_remote">,
   ): boolean {
+    if (!canRunOnFort(state, serverId)) return false;
     if (
       isActivityGatedFortRunBlocked(
         runtimePorts.fortRunSideFamiliesHostForState(state),
@@ -1074,10 +1076,11 @@ export function configureFlowRuntimeBootstrap() {
               ...rezAction.payload,
             };
           },
-          resumePaidRunnerBreakerAction: (state, legalAction) =>
+          resumePaidRunnerBreakerAction: (state, legalAction, countertrace) =>
             resumePaidRunnerBreakerAction(
               runtimePorts.runnerBreakerActionExecutionHost(state),
               legalAction,
+              countertrace,
             ),
           installedRevealHelperCount: (state) =>
             runtimePorts.v1915InstalledRevealHelperIds(state).length,

@@ -24,6 +24,7 @@ import {
   setDamagePayload,
 } from "./damage-event-resolution";
 import { openEventModificationWindow } from "./prevention-window";
+import { automaticTagAvoidanceCandidate } from "./automatic-tag-avoidance";
 import { simultaneousInstalledProgramTrashIds } from "../state/microtech-backup";
 import { openReplacementWindow } from "./damage-replacement";
 import { runnerInstalledCardIds } from "./damage-runtime-context";
@@ -131,8 +132,21 @@ export function addRunnerTagsWithPrevention(
   legalAction: LegalAction,
   amount: number,
   source: string | CardDefinitionId,
+  issuer: "corp" | "runner" = "corp",
 ): boolean {
   if (amount <= 0) return false;
+  const event = createAddTagImminentEvent(
+    state,
+    amount,
+    String(source),
+    addTagPublicContextFromPayload(legalAction.payload),
+  );
+  event.controller = issuer;
+  if (automaticTagAvoidanceCandidate(state, event)) {
+    if (openEventModificationWindow(state, event, legalAction)) return true;
+    resolveAddTagImminentEvent(state, event, legalAction);
+    return resumeTagDamageReactions(state, legalAction);
+  }
   const oneShotAvoidance = Math.max(
     0,
     Math.floor(state.runnerTagAvoidanceCredits ?? 0),
@@ -157,17 +171,12 @@ export function addRunnerTagsWithPrevention(
       String(source),
       addTagPublicContextFromPayload(legalAction.payload),
     );
+    remainingEvent.controller = issuer;
     if (openEventModificationWindow(state, remainingEvent, legalAction))
       return true;
     resolveAddTagImminentEvent(state, remainingEvent, legalAction);
     return resumeTagDamageReactions(state, legalAction);
   }
-  const event = createAddTagImminentEvent(
-    state,
-    amount,
-    String(source),
-    addTagPublicContextFromPayload(legalAction.payload),
-  );
   if (openEventModificationWindow(state, event, legalAction)) return true;
   resolveAddTagImminentEvent(state, event, legalAction);
   return resumeTagDamageReactions(state, legalAction);

@@ -1,0 +1,110 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { expect, it } from "vitest";
+import { getPlayerView } from "../../../../packages/engine/src/index";
+import {
+  choose,
+  dualDecks,
+  switchDeck,
+} from "../../../../tests/chrysalid-matrix/tenebrum-roundhouse/fixture";
+import { choicePromptPresentationLabel } from "../../app/action-board/choice-prompt";
+import { choiceOptionPresentationLabel } from "../../app/action-board/choice-option";
+import { RunnerHostedCardCluster } from "../game-board/RunnerHostedCardCluster";
+import { ChroniclePanel } from "./ChroniclePanel";
+import de from "../../messages/de.json";
+import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
+const messages = { de, en, fr };
+const presentations = {
+  1051: {
+    title: "TENEBRUM™ Roundhouse",
+    type: "hardware",
+    localizations: {
+      de: { title: "TENEBRUM™ Ringlokschuppen", rulesText: "" },
+    },
+  },
+  1053: { title: "TENEBRUM™ Runabout", type: "hardware" },
+  1054: {
+    title: "TENEBRUM™ Sidecar",
+    type: "hardware",
+    localizations: { de: { title: "TENEBRUM™ Beiwagen", rulesText: "" } },
+  },
+};
+it.each(
+  (["de", "en", "fr"] as const).flatMap((locale) =>
+    (["corp", "runner"] as const).map((side) => ({ locale, side })),
+  ),
+)(
+  "shows the actual paid switch, result and public slot count for $side in $locale",
+  ({ locale, side }) => {
+    const f = dualDecks();
+    const again = switchDeck(f.state, f.source);
+    const end = choose(again, `restore:${f.first}`);
+    const view = getPlayerView(end, side);
+    const cards = (side === "runner" ? view.own.rig : view.opponent.rig) ?? [];
+    const host = cards.find((c) => c.instanceId === f.source)!;
+    const html = renderToStaticMarkup(
+      <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
+        <ChroniclePanel
+          events={view.publicEvents}
+          side={side}
+          cardDetailsById={{}}
+          cardPresentationsById={presentations}
+          cardLanguage={locale === "de" ? "de" : "en"}
+          displayMode="text-card"
+          detailMode="simple"
+          onFocusCard={() => {}}
+        />
+        <RunnerHostedCardCluster
+          hostCard={host}
+          rig={cards}
+          renderCard={(card) => <span>{card.title}</span>}
+        />
+      </IntlProvider>,
+    );
+    expect(html).toContain(
+      locale === "de" ? "TENEBRUM™ Ringlokschuppen" : "TENEBRUM™ Roundhouse",
+    );
+    expect(html).toContain(
+      {
+        de: "muss jetzt für",
+        en: "has to choose an active Deck",
+        fr: "doit maintenant choisir",
+      }[locale],
+    );
+    expect(html).toContain(
+      {
+        de: "kostenlos aufgedeckt",
+        en: "face up at no cost",
+        fr: "face visible gratuitement",
+      }[locale],
+    );
+    expect(html).toContain('data-credit-amount="5"');
+    expect(html).toContain('data-testid="deck-host-slots"');
+    expect(html).toContain(
+      {
+        de: "geparkt (Platz für 2)",
+        en: "parked (capacity 2)",
+        fr: "en réserve (capacité : 2)",
+      }[locale],
+    );
+    expect(view.specialZones?.setAside[0]?.known).toBe(side === "runner");
+  },
+);
+
+it("localizes the mandatory switch and distinguishes the paid new Deck from the free restore", () => {
+  const f = dualDecks();
+  const view = getPlayerView(f.opened, "runner");
+  const choice = view.pendingChoice!;
+  expect(choicePromptPresentationLabel(choice, "de", presentations)).toContain(
+    "TENEBRUM™ Ringlokschuppen",
+  );
+  const restore = choice.options.find((o) => o.id === `restore:${f.first}`)!;
+  expect(
+    choiceOptionPresentationLabel(choice, restore, "fr", presentations, view),
+  ).toContain("gratuit");
+  const add = choice.options.find((o) => o.id === `install:${f.second}`)!;
+  expect(
+    choiceOptionPresentationLabel(choice, add, "en", presentations, view),
+  ).toContain("5 credits");
+});

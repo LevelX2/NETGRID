@@ -1,5 +1,6 @@
 import { runnerAgendaSubtypeLicensePreparationSignals } from "./agenda-subtype-license-preparation";
 import { runnerProtectedRunInstallationSignals } from "./protected-run-installation";
+import { emptyFortRunDestinationRelease } from "./fort-run-destination-release";
 import { prepareRemoteIncomeRun } from "./remote-income-run";
 import { isRemoteServerId } from "@netgrid/shared";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
@@ -97,7 +98,42 @@ function runnerTargetedIceTrashRemotePreparationSignals(
     .sort((left, right) => left.actionId.localeCompare(right.actionId))
     .flatMap((candidate) => {
       const targetIceState = runnerTargetedIceTrashState(candidate);
-      const planTargets = eligiblePlans.flatMap((signal) => {
+      // A blocked known-agenda route has no direct certified run draft.
+      // Give a title-derez preparation the exact public agenda as an
+      // owner-local goal; the post-payment route must still be certified.
+      const blockedAgendaTargets =
+        targetIceState === "temporarily_derez_title"
+          ? input.playerView.servers.flatMap(
+              (server): RunnerRemoteContestSignalDraft[] => {
+                if (
+                  !isRemoteServerId(server.id) ||
+                  eligiblePlans.some(
+                    (signal) => signal.serverId === server.id,
+                  ) ||
+                  !visibleKnownAgendaOnServer(input, server.id) ||
+                  runnerKnownRemoteAccessDamageAmbushAssessment(
+                    input,
+                    server.id,
+                  )
+                )
+                  return [];
+                return [
+                  {
+                    contestId: `remote:${server.id}`,
+                    serverId: server.id,
+                    purpose: "contest",
+                    knownAgendaThreat: true,
+                    reachable: false,
+                    marginalValue: 1_000,
+                    evidenceCode:
+                      "runner_public_agenda_requires_temporary_ice_disruption",
+                  },
+                ];
+              },
+            )
+          : [];
+      const availablePlans = [...eligiblePlans, ...blockedAgendaTargets];
+      const planTargets = availablePlans.flatMap((signal) => {
         const payoffValue = Math.max(
           signal.knownAgendaThreat || signal.terminalPatternThreat ? 1_000 : 0,
           runnerTargetedIceTrashPayoffValue(
@@ -136,7 +172,7 @@ function runnerTargetedIceTrashRemotePreparationSignals(
         planTargets,
       });
       if (!commitment) return [];
-      const owner = eligiblePlans.find(
+      const owner = availablePlans.find(
         (signal) => signal.contestId === commitment.ownerDedupeKey,
       );
       if (!owner) return [];
@@ -1064,6 +1100,9 @@ export function buildRunnerRemoteContestSignals({
           terminalContestThreat,
           runTargets,
         );
+  const fortLockRelease = forgoUnsafeRunCapacity || recentSafetyAbort
+    ? undefined
+    : emptyFortRunDestinationRelease(input, runTargets);
   const remoteContestDrafts: RunnerRemoteContestSignalDraft[] = [
     ...baseRemoteContestDrafts,
     ...(bypassSearch ? [bypassSearch] : []),
@@ -1117,6 +1156,7 @@ export function buildRunnerRemoteContestSignals({
           runActionDeferralEvidenceCode: evidenceCode,
         };
       }),
+    ...(fortLockRelease ? [fortLockRelease] : []),
   ];
   const protectedRunInstallations = runnerProtectedRunInstallationSignals(
     input,

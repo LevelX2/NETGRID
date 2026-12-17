@@ -32,7 +32,12 @@ function runnerRunHistoryEndTurnIncome(state: GameState) {
       const definition = definitionFor(state, cardId);
       return endOfRunnerTurnAbilityBindingsForDefinition(definition).flatMap(
         ({ ability, sourceAbilityId }) => {
-          if (!ability.mandatory) return [];
+          if (
+            !ability.mandatory ||
+            !ability.effects.some((effect) =>
+              effect.kind === "gain_credits_per_runner_run_this_turn",
+            )
+          ) return [];
           const effect = ability.effects[0];
           if (
             ability.condition ||

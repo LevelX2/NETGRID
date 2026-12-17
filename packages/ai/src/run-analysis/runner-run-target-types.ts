@@ -37,6 +37,8 @@ export type RunnerAccessPayoff =
 export type RunnerInstalledRunPayoff = {
   immediateAccessValue: number;
   futureSetupValue: number;
+  /** Live successful-run progress would reach public future HQ discards, not an access payoff. */
+  opensPublicHqDiscardInformation?: true;
   purgeTaxValue: number;
   economyValue: number;
   riskPenalty: number;
@@ -128,6 +130,7 @@ export type RunActionProjection = {
   successfulRunSelfTags?: number;
   successfulRunRunnerCreditGain?: number;
   successfulRunHardwareInstallMaxCost?: number;
+  successfulRunArchiveService?: import("@netgrid/shared").ArchiveServiceRule;
   successfulRunBeforeAccessCreditGain?: number;
   successfulRunRunnerCreditGainRequiresOpponentCredits?: boolean;
   conditionalAccessBonus?: {

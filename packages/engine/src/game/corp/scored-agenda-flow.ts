@@ -53,6 +53,18 @@ export function scoreAgenda(
       scoredFromServerId: instanceBefore.zone.serverId,
     };
   }
+  if (legalAction?.type === "score_agenda" && legalAction.side === "corp") {
+    const titleDifficulty = host.cards.quoteSameTitleScoreDifficulty(definition);
+    if (titleDifficulty)
+      legalAction.payload = {
+        ...(legalAction.payload ?? {}),
+        sameTitleScoreDifficultySourceDefinitionIds:
+          titleDifficulty.sourceDefinitionIds.join(","),
+        sameTitleScoreDifficultyIncrease: titleDifficulty.increase,
+        sameTitleScorePreviouslyScored: titleDifficulty.previouslyScored,
+        sameTitleScoreActualRequirement: requiredDifficulty,
+      };
+  }
   const wasAsset = host.cards.effectiveHasSubtype(cardId, "asset");
   const scoredAgendaSubtypesBefore = [
     ...new Set(
@@ -144,6 +156,7 @@ function finishScoreBonus(
     cardId,
     definition,
     instanceBefore,
+    requiredDifficulty,
     scoredAgenda,
     scoredAgendaSubtypesBefore,
   );
@@ -173,6 +186,7 @@ function startScoreTimeChoices(
   cardId: CardInstanceId,
   definition: CardDefinition,
   instanceBefore: CardInstance,
+  requiredDifficulty: number,
   scoredAgenda: CardScoredAgendaImplementation | undefined,
   scoredAgendaSubtypesBefore: readonly string[],
 ): void {
@@ -185,6 +199,7 @@ function startScoreTimeChoices(
       cardId,
       definition,
       instanceBefore,
+      requiredDifficulty,
       scoredAgendaSubtypesBefore,
       legalAction,
       scoredAgenda,

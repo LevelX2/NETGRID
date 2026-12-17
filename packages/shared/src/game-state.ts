@@ -67,7 +67,19 @@ import type {
 import type { RunState, MultiServerSuccessSequenceState } from "./run-state";
 import type { TraceState } from "./trace-state";
 
+import type { ArchiveServiceState } from "./archive-service";
+
 export type GameState = {
+  archiveService?: ArchiveServiceState;
+  /** Private queue of independent Runner-caused bad-publicity receipts. */
+  runnerBadPublicityAttempts?: {
+    attempts: Array<{
+      amount: number;
+      remaining: number;
+      sourceDefinitionId?: CardDefinitionId;
+    }>;
+    response?: { resumeSide: Side; choiceId: string };
+  };
   /** Engine-private reactions ordered by the actual Runner trash events. */
   corpHqInstallSequence?: {
     sourceId: CardInstanceId;
@@ -162,6 +174,14 @@ export type GameState = {
       amount: number;
     };
   };
+  /** A public fort counter, not an installed source or a turn flag. */
+  runnerRunDestinationLock?: {
+    serverId: Exclude<ServerId, "new_remote">;
+    sourceDefinitionId: CardDefinitionId;
+    sourceAbilityId: string;
+    counterType: Extract<CounterType, "jar">;
+    placedDuringRunId: RunId;
+  };
   /** Paid/resolved fort restrictions survive their source, but never their turn. */
   turnServerRunRestrictions?: Array<{
     turnSerial: number;
@@ -172,6 +192,17 @@ export type GameState = {
   }>;
   /** First maintenance entry is tracked even before a reward agenda is scored. */
   maintenanceEntryThisTurn?: { turnSerial: number; controllers: Side[] };
+  /** Damage already prevented, due as separate Runner-owned packets this turn. */
+  deferredRunnerDamage?: {
+    turnSerial: number;
+    debts: Array<{
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      damageType: DamageType;
+      amount: number;
+    }>;
+    endingSide?: Side;
+  };
   /** First actual damage event, including turns without an active reward source. */
   firstRunnerDamageThisTurn?: { turnSerial: number; damageId: string };
   /** Private engine history for cards that distinguish the first point by damage type. */
@@ -260,6 +291,14 @@ export type GameState = {
     installAction?: LegalAction;
   };
   /** Optional hand installations without another action, following acquisition or a printed bundle grant. */
+  /** Paid Deck host switch. The parked Deck is out of play even during an intervening response. */
+  pendingRunnerDeckHostSwitch?: {
+    hostId: CardInstanceId;
+    parkedId: CardInstanceId;
+    memoryLimitBefore: number;
+    stage: "choosing" | "installing";
+    selectedId?: CardInstanceId;
+  };
   pendingRunnerDrawInstall?: {
     sourceCardId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
@@ -288,6 +327,11 @@ export type GameState = {
   pendingRunnerHardwareTrashCollateral?: Array<{
     sourceId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
+  }>;
+  pendingRunnerOwnDepartureDamage?: Array<{
+    sourceCardId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    nextPacket: number;
   }>;
   pendingRunnerDepartureReactions?: Array<{
     watcherId: CardInstanceId;
@@ -696,6 +740,15 @@ export type GameState = {
     revealed: CardInstanceId[];
     current?: CardInstanceId;
   };
+  pendingCorpMulticompile?: {
+    sourceId: CardInstanceId;
+    rows: import("./pending-choices").CorpMulticompileStep[];
+    nextIndex: number;
+    subtypeCardId: CardInstanceId;
+    executed: { definitionId: CardDefinitionId; serverId: ServerId; installCredits: number; rezCredits: number }[];
+    chargedInstallCredits: number;
+    interrupted?: true;
+  };
   pendingSwappedIceRez?: {
     sourceId: CardInstanceId;
     currentlyResolving?: CardInstanceId;
@@ -786,6 +839,8 @@ export type GameState = {
     >
   >;
   runnerTurnFlags?: {
+    /** Pause remaining start effects until an ordered-program MU checkpoint clears. */
+    orderedProgramStartMemoryPending?: true;
     stoleAgendaThisTurn: boolean;
     stoleAgendaLastTurn: boolean;
     stolenAgendaIdsThisTurn?: CardInstanceId[];
@@ -805,7 +860,20 @@ export type GameState = {
     trashedNodeLastTurn?: boolean;
     trashedAdvertisementThisTurn?: boolean;
     trashedTransactionsThisTurn?: boolean;
+    distinctFortRunSequence?: import("./run-state").RunnerDistinctFortRunSequence;
+    distinctFortRunSequenceUsedDefinitions?: CardDefinitionId[];
     pendingSequences?: MultiServerSuccessSequenceState[];
+    /** Receipt for two consecutive no-click runs already paid for at this turn's end. */
+    runnerEndRunPair?: {
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      sourceAbilityId: CanonicalCapabilityId;
+      turnSerial: number;
+      outcomes: [boolean] | [boolean, boolean] | [];
+      activeRunId?: RunId;
+    };
+    runnerEndRunPairUsedTurnSerial?: number;
+
     installedResourceIdsThisTurn?: CardInstanceId[];
     installedResourceIdsLastTurn?: CardInstanceId[];
     successfulHqRunThisTurn?: boolean;
@@ -821,6 +889,14 @@ export type GameState = {
     lastDamageRunnerActionOrdinal?: number;
     abilityUsedSourceIdsByLimitKey?: Record<string, CardInstanceId[]>;
     restrictedActionGrants?: RestrictedActionGrantBucket;
+    strengthMarkerCentralRunUsedSourceIds?: CardInstanceId[];
+    resourceSacrificeRemoteRunUsedSourceIds?: CardInstanceId[];
+    storedAccessTrashRunUsedDefinitionIds?: CardDefinitionId[];
+    hardwareTrashRestrictedRunUsed?: {
+      turnSerial: number;
+      sourceIds: CardInstanceId[];
+    };
+    restrictedRunGrants?: import("./restricted-run-grant").RunnerRestrictedRunGrant[];
     startOfTurnFloatingCreditsApplied?: boolean;
     incubatorPendingTransforms?: number;
     bonusRunPending?: boolean;
@@ -836,6 +912,7 @@ export type GameState = {
       sourceDefinitionId: CardDefinitionId;
       amount: number;
       precedingActions: number;
+      reason?: "start_of_turn";
     }>;
     runLockActionsPending?: number;
     runnerRunLockCreditCost?: number;
@@ -843,6 +920,11 @@ export type GameState = {
     valuPakTemporaryProgramInstallCredits?: number;
     delayedInstallStartTurnResolvedSourceIds?: CardInstanceId[];
     runnerStartOfTurnResolvedSourceIds?: CardInstanceId[];
+    temporaryNamedIceDerez?: {
+      target: CardInstanceId;
+      targetDefinitionId: CardDefinitionId;
+      sourceDefinitionId: CardDefinitionId;
+    }[];
     runnerEndProgramRollResolvedSourceIds?: CardInstanceId[];
     privateRdPreview?: {
       cardIds: CardInstanceId[];

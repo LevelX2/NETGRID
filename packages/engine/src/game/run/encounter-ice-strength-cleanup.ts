@@ -1,4 +1,6 @@
+import { finishPaidBreakerCountertraceEncounter } from "./paid-break-countertrace";
 import type {
+  CardInstanceId,
   GameState,
   LegalAction,
   PublicCounterMutationScope,
@@ -15,10 +17,18 @@ import {
 export function cleanupEncounterIceStrength(
   state: GameState,
   action?: LegalAction,
+  trashEncounteredCorpIceForCountertrace?: (id: CardInstanceId) => void,
 ): void {
   const bonuses = state.run?.encounterIceStrengthBonuses ?? [];
   const changes = clearEncounterIceStrengthBonuses(state);
-  if (!action) return;
+  if (!action) {
+    finishPaidBreakerCountertraceEncounter(
+      state,
+      action,
+      trashEncounteredCorpIceForCountertrace,
+    );
+    return;
+  }
   for (const [index, change] of changes.entries()) {
     const scope: PublicCounterMutationScope | undefined =
       isCurrentTemporaryIceEncounter(state, change.targetIceId)
@@ -64,4 +74,9 @@ export function cleanupEncounterIceStrength(
       },
     ];
   }
+  finishPaidBreakerCountertraceEncounter(
+    state,
+    action,
+    trashEncounteredCorpIceForCountertrace,
+  );
 }

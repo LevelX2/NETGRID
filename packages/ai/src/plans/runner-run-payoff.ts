@@ -123,6 +123,9 @@ export function runnerCardRunHasVisibleDifferentialPayoff(
         route.creditsAfterRun > ordinary.creditsAfterRun)
     );
   }
+  if (route?.runActionProjection.accessReplacement === "successful_run_counter_sabotage")
+    return route.pathPassability === "reachable" && route.knownAccessState === "known_payoff" &&
+      route.accessPayoff === "access_bonus";
   const rezLockPosition = route?.runActionProjection.rezLockTargetPosition;
   if (route && rezLockPosition !== undefined) {
     const locked = server.ice[rezLockPosition - 1];

@@ -106,6 +106,7 @@ export type CardEffectImplementation =
       visibility: "hidden_info_barrier";
     }
   | LoseCreditsEffectImplementation
+  | { kind: "forgo_runner_actions"; amount: number; visibility: "public" }
   | {
       kind: "trade_bad_publicity";
       mode: "corp_agenda_points" | "runner_gain_credits";
@@ -916,6 +917,7 @@ export type MakeRunEffectImplementation = {
   accessServerOverride?: Extract<ServerId, "hq" | "rd" | "archives">;
   successfulRunServerOverride?: Extract<ServerId, "hq" | "rd" | "archives">;
   successfulRunAccessReplacement?:
+    | "successful_run_counter_sabotage"
     | "optional_runner_gain_credits"
     | "corp_lose_credits"
     | "runner_spend_corp_lose_credits"
@@ -944,6 +946,7 @@ export type MakeRunEffectImplementation = {
   successfulRunRunnerTagGain?: number;
   successfulRunRunnerCreditGain?: number;
   /** Independent, once-only reward before constructing the breach. */
+  successfulRunArchiveService?: import("@netgrid/shared").ArchiveServiceRule;
   successfulRunBeforeAccessCreditGain?: number;
   /** Optional free install from the stack before access, capped at the printed hardware price. */
   successfulRunHardwareInstallMaxCost?: number;
@@ -1124,6 +1127,8 @@ export type GainActionsEffectImplementation = {
 
 export type TrashSourceEffectImplementation = {
   kind: "trash_source";
+  /** Explicit rules trash, never a preventable/card-trash offer. */
+  preventable?: false;
   visibility: EventVisibilityClass;
 };
 

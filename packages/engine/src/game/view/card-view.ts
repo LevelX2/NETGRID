@@ -1,3 +1,4 @@
+import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
 import { copiedEncounterIceSubtypes } from "../../ability-engine/card-implementation-modifiers";
 import { isConcealedRunnerResource } from "../../mechanics/concealed-runner-resource-state";
 export {
@@ -1103,6 +1104,7 @@ function specialCounterDisplays(
       [
         ["term", "Term-Marker", "status_marker"],
         ["kludge", "Kludge-Marker", "status_marker"],
+        ["deus", "Deus-Marker", "status_marker"],
         ["drip", "Drip-Counter", "status_marker"],
         ["quality", "Qualitätsmarker", "spendable"],
         ["ldl", "LDL-Marker", "spendable"],
@@ -1253,6 +1255,23 @@ export function agendaCostCounterDisplaysForServer(
   ];
 }
 
+export function runDestinationLockCounterDisplaysForServer(
+  state: GameState,
+  serverId: Exclude<ServerId, "new_remote">,
+): VisibleCard["counterDisplays"] {
+  const lock = state.runnerRunDestinationLock;
+  if (lock?.serverId !== serverId) return undefined;
+  return [{
+    id: lock.counterType,
+    amount: 1,
+    displayKind: "generic_counter",
+    label: "Jar counter",
+    ariaLabel: "1 Jar counter on this fort",
+    counterType: lock.counterType,
+    usageHint: "status_marker",
+  }];
+}
+
 export function spyCounterDisplaysForServer(
   state: GameState,
   serverId: Exclude<ServerId, "new_remote">,
@@ -1382,7 +1401,24 @@ export function visibleRunnerRigCardForViewer(
   viewer: Side,
 ): VisibleCard {
   if (viewer !== "corp" || !isConcealedRunnerResource(state, id))
-    return visibleKnownCardWithReferenceViewer(state, id, viewer);
+    return {
+      ...visibleKnownCardWithReferenceViewer(state, id, viewer),
+      ...(state.cardInstances[id]?.orderedHostedProgramIds?.length
+        ? {
+            orderedHostedPrograms: state.cardInstances[
+              id
+            ]!.orderedHostedProgramIds!.map((cardId, index) => {
+              const definition = definitionFor(state, cardId);
+              return {
+                instanceId: cardId,
+                definitionId: definition.id,
+                title: definition.title,
+                inPlay: index === 0,
+              };
+            }),
+          }
+        : {}),
+    };
   const instance = mustInstance(state.cardInstances, id);
   return {
     instanceId: hiddenRunnerResourceSlotId(state, id),
@@ -1527,12 +1563,14 @@ export function visibleCorpCard(
     state.run?.attackedServerId === "rd" &&
     instance.zone.side === "corp" &&
     instance.zone.zone === "rd";
+  const temporaryTurnRezLocked = area === "ice" && isTurnDerezLocked(state, id);
   const visible =
     (viewer === "corp" && corpViewerCanSeeCorpCard(state, id, instance)) ||
     (!privateRunnerRdAccess &&
       (instance.faceup ||
         instance.rezzed ||
         instance.publiclyKnownInstallation ||
+        temporaryTurnRezLocked ||
         exposedBySpyCounter)) ||
     (viewer === "runner" && accessed) ||
     accessedInstalledRootDuringBreach ||
@@ -1584,6 +1622,10 @@ export function visibleCorpCard(
       : 0;
   return {
     ...visibleCard,
+    ...(temporaryTurnRezLocked
+      ? { temporaryTurnRezLocked: true as const }
+      : {}),
+
     ...(() => {
       const q = viewer === "corp" ? corpStartIncomeQuote(state, id) : undefined;
       return q ? { corpStartIncomeQuote: q } : {};
@@ -1637,14 +1679,15 @@ export function visibleSpecialZones(
   viewer: Side,
 ): NonNullable<PlayerView["specialZones"]> {
   const zones = state.specialZones ?? { setAside: [], removedFromGame: [] };
+  const setAside = zones.setAside.filter(
+    (id) => !state.cardInstances[id]?.inactiveOrderedProgramHost,
+  );
   return {
-    setAside: zones.setAside.map((id) =>
-      visibleSpecialZoneCard(state, id, viewer),
-    ),
+    setAside: setAside.map((id) => visibleSpecialZoneCard(state, id, viewer)),
     removedFromGame: zones.removedFromGame.map((id) =>
       visibleSpecialZoneCard(state, id, viewer),
     ),
-    setAsideCount: zones.setAside.length,
+    setAsideCount: setAside.length,
     removedFromGameCount: zones.removedFromGame.length,
   };
 }
@@ -1660,6 +1703,9 @@ function visibleSpecialZoneCard(
   return {
     instanceId: hiddenVisibleCardId(state, id),
     known: false,
+    // Association with a public scored agenda is already shown at storage;
+    // it does not disclose the face-down Operation's instance or definition.
+    ...(instance.scoredAgendaHostedOperation && instance.hostedOn ? { hostedOn:instance.hostedOn } : {}),
   };
 }
 

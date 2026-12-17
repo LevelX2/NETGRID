@@ -1,3 +1,8 @@
+import { mandatoryRunOnlyAction } from "../../runner/run-window/mandatory-run-only-action";
+import { aubreyRunPairWindow } from "../../runner/run-window/aubrey-run-pair";
+import { selectiveVirusStartAction } from "../../corp/defense/selective-virus-removal";
+import { isCorpIceProtectionOrRecoveryChoice } from "../../corp/defense/installed-ice-trash-protection";
+import { PAID_BREAK_COUNTERTRACE_SOURCE } from "@netgrid/shared";
 import { isResourceControlDiscardChoice } from "../discard-choice-selection";
 import {
   matchedCorpDiscardSource,
@@ -40,6 +45,50 @@ export function resolveEngineWindow(
   previous: ResidentPlanPortfolio | undefined,
 ): EngineWindowResolution | undefined {
   if (automaticRunIncomeFacts(context.input)) return undefined;
+  const endRunPair = aubreyRunPairWindow(context);
+  if (endRunPair) return endRunPair;
+  const startVirusDecision = selectiveVirusStartAction(context.input);
+  if (startVirusDecision)
+    return {
+      actionId: startVirusDecision.action.actionId,
+      reasonCode: startVirusDecision.reason,
+      origin: {
+        rootPlanInstanceId: "rules",
+        leafPlanInstanceId: "rules.window_resolution",
+        side: "corp",
+        windowKind: "automatic_resolution",
+        windowId: `${context.input.playerView.timingPoint}:${context.input.playerView.stateVersion}`,
+        stateVersion: context.input.playerView.stateVersion,
+        timingPoint: context.input.playerView.timingPoint,
+      },
+    };
+
+  const mandatory = mandatoryRunOnlyAction(context.input);
+  if (mandatory)
+    return {
+      actionId: mandatory.actionId,
+      reasonCode: "runner_mandatory_run_capacity_minimal_visible_risk",
+      origin: {
+        rootPlanInstanceId: "rules",
+        leafPlanInstanceId: "rules.window_resolution",
+        side: "runner",
+        windowKind: "run",
+        windowId: `${context.input.playerView.timingPoint}:${context.input.playerView.stateVersion}`,
+        stateVersion: context.input.playerView.stateVersion,
+        timingPoint: context.input.playerView.timingPoint,
+      },
+    };
+  const protectionChoice = context.input.playerView.pendingChoice;
+  if (
+    protectionChoice &&
+    isCorpIceProtectionOrRecoveryChoice(context.input, protectionChoice)
+  )
+    return undefined;
+  if (
+    context.input.playerView.pendingChoice?.source ===
+    PAID_BREAK_COUNTERTRACE_SOURCE
+  )
+    return undefined;
   if (
     isNegotiatedExchangeChoice(
       context.input.playerView.pendingChoice?.source,
@@ -113,9 +162,17 @@ export function resolveEngineWindow(
   )
     return undefined;
   if (
-    ["printed_subroutine.mode", "printed_subroutine.payment"].includes(
-      context.input.playerView.pendingChoice?.source ?? "",
-    )
+    [
+      "printed_subroutine.mode",
+      "printed_subroutine.payment",
+      "printed_subroutine.corp_paid_run",
+      "corp.runner_bad_publicity_prevention",
+      "corp.root_support_install",
+      "corp.paid_same_title_multicompile",
+      "corp.paid_rd_maintenance_search",
+      "corp.root_support_rez",
+      "printed_subroutine.random_fort_or_jack_out",
+    ].includes(context.input.playerView.pendingChoice?.source ?? "")
   )
     return undefined;
   if (
@@ -156,7 +213,9 @@ export function resolveEngineWindow(
     context.input.side === "runner" &&
     context.input.playerView.pendingChoice?.kind === "select_cards" &&
     (context.input.playerView.pendingChoice.source === "discard_phase" ||
-      isResourceControlDiscardChoice(context.input.playerView.pendingChoice.source))
+      isResourceControlDiscardChoice(
+        context.input.playerView.pendingChoice.source,
+      ))
   ) {
     return undefined;
   }
@@ -215,6 +274,8 @@ export function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source.startsWith(
       "corp.start_of_run_redirect:",
     ) ||
+    context.input.playerView.pendingChoice?.source ===
+      "runner_end.rez_temporarily_derezzed_ice" ||
     context.input.playerView.pendingChoice?.source.startsWith(
       "card_implementation.corp_choice_rez_or_trash_ice_decision:",
     ) ||

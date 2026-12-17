@@ -63,8 +63,22 @@ export function SpecialZonesStrip({
       (action) =>
         card.controller === view.side && action.source === card.instanceId,
     );
+  const [selectedSourceId, setSelectedSourceId] = useState<string>();
+  const cardActionContextFor = (card: VisibleCard) => {
+    if (!onAction || actionDisabled || actionsFor(card).length === 0) return {};
+    const toggle = () =>
+      setSelectedSourceId((previous) =>
+        previous === card.instanceId ? undefined : card.instanceId,
+      );
+    return {
+      selected: selectedSourceId === card.instanceId,
+      onSelect: toggle,
+      onActionContextSelect: toggle,
+    };
+  };
   const actionProps = {
     actionsFor,
+    cardActionContextFor,
     actionLabelForAction,
     actionDisabled: actionDisabled || !onAction,
     ...(onAction ? { onAction } : {}),
@@ -74,14 +88,41 @@ export function SpecialZonesStrip({
   if (!zones || (zones.setAsideCount === 0 && zones.removedFromGameCount === 0))
     return null;
   const attached = new Set(attachedSpareParts(view));
+  const scored =
+    view.side === "corp" ? view.own.scoreArea : view.opponent.scoreArea;
+  const hosts = scored.flatMap((agenda) => {
+    const cards = zones.setAside.filter(
+      (card) => card.hostedOn === agenda.instanceId && !attached.has(card),
+    );
+    return cards.length
+      ? [
+          {
+            key: `operations:${agenda.instanceId}`,
+            label: t("hostedOperations", { host: agenda.title ?? "" }),
+            count: cards.length,
+            cards,
+          },
+        ]
+      : [];
+  });
+  const unboundAside = zones.setAside.filter(
+    (card) =>
+      !attached.has(card) && !hosts.some((host) => host.cards.includes(card)),
+  );
   const groups = [
     {
-      key: "setAside" as const,
-      count: zones.setAsideCount - attached.size,
-      cards: zones.setAside.filter((card) => !attached.has(card)),
+      key: "setAside",
+      label: t("setAside"),
+      count:
+        zones.setAsideCount -
+        attached.size -
+        hosts.reduce((n, host) => n + host.cards.length, 0),
+      cards: unboundAside,
     },
+    ...hosts,
     {
-      key: "removed" as const,
+      key: "removed",
+      label: t("removed"),
       count: zones.removedFromGameCount,
       cards: zones.removedFromGame,
     },
@@ -101,7 +142,7 @@ export function SpecialZonesStrip({
         {groups.map((group) => (
           <div className="specialZoneGroup" key={group.key}>
             <div className="specialZoneHead">
-              <strong>{t(group.key)}</strong>
+              <strong>{group.label}</strong>
               <span>{group.count}</span>
             </div>
             {compact ? (
@@ -125,6 +166,7 @@ export function SpecialZonesStrip({
                       displayMode={displayMode}
                       {...actionProps}
                       actions={actionsFor(card)}
+                      {...cardActionContextFor(card)}
                       {...(onFocus ? { onFocus } : {})}
                     />
                   );
@@ -145,6 +187,7 @@ function SpecialZoneOverlapRow({
   scalePercent,
   onFocus,
   actionsFor,
+  cardActionContextFor,
   actionLabelForAction,
   actionDisabled,
   onAction,
@@ -154,6 +197,11 @@ function SpecialZoneOverlapRow({
   displayMode: CardDisplayMode;
   scalePercent: number;
   actionsFor(card: VisibleCard): LegalAction[];
+  cardActionContextFor(card: VisibleCard): {
+    selected?: boolean;
+    onSelect?(): void;
+    onActionContextSelect?(): void;
+  };
   actionLabelForAction(action: LegalAction): string;
   actionDisabled: boolean;
   onAction?(action: LegalAction): void;
@@ -228,6 +276,7 @@ function SpecialZoneOverlapRow({
             compact
             displayMode={displayMode}
             actions={actionsFor(card)}
+            {...cardActionContextFor(card)}
             actionLabelForAction={actionLabelForAction}
             actionDisabled={actionDisabled}
             {...(onAction ? { onAction } : {})}

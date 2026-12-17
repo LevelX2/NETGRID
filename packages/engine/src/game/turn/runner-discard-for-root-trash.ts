@@ -1,4 +1,8 @@
 import {
+  assertRunnerMayTrashCorpCards,
+  runnerMayTrashCorpCards,
+} from "../../ability-engine/runner-corp-trash-prohibition";
+import {
   canonicalCapabilityId,
   engineCardByDefinitionId,
 } from "@netgrid/cards/engine";
@@ -88,6 +92,7 @@ export function runnerDiscardForRootTrashActions(
   build: typeof buildLegalAction,
 ) {
   if (
+    !runnerMayTrashCorpCards(state) ||
     state.activeSide !== "runner" ||
     state.phase !== "runner_action_phase" ||
     state.runner.clicks < 1
@@ -148,6 +153,7 @@ export function resolveRunnerDiscardForRootTrash(
   trash: (state: GameState, id: CardInstanceId, action: LegalAction) => void,
 ) {
   const p = action.payload;
+  assertRunnerMayTrashCorpCards(state);
   const spec = sourceBinding(state, action.source);
   const blackIce = spec?.kind === "discard_grip_then_trash_public_black_ice";
   const target = (

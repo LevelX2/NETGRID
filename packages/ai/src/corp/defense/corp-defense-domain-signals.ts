@@ -253,7 +253,9 @@ export function corpIceInstallDefenseProfile(
     hasImmediateStop:
       profile.hasImmediateStop ||
       quote.conditionalEncounterEffects?.some(
-        (effect) => effect.kind === "corp_paid_add_end_the_run_subroutine",
+        (effect) =>
+          effect.kind === "corp_paid_add_end_the_run_subroutine" ||
+          effect.kind === "random_encounter_run_end",
       ) === true,
   };
 }

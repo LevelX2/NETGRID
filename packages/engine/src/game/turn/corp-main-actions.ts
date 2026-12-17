@@ -1,3 +1,7 @@
+import { archiveServiceMarkerCount, ARCHIVE_SERVICE_REMOVAL } from "../state/archive-service";
+import { scoredAgendaHostedOperationIds } from "../../mechanics/corp-operation-origin";
+import { scoredAgendaHostOperationAllowancePayload } from "../corp/scored-agenda/score-host-operations";
+import { mainRootSupportActions } from "../install/corp-sysop-root-support";
 import { quoteCorpProgramInstallMarkerTrash } from "../install/corp-program-install-marker";
 import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
 import { paidFortIceStrengthEndTurnActions } from "../corp/scored-agenda/paid-fort-ice-strength";
@@ -259,6 +263,7 @@ function corpOperationCapabilityBinding(
   };
 }
 
+import { installedArchivesRecoveryActions } from "../hidden-zone/installed-archives-recovery";
 import { maintenanceRepairActions } from "../access/maintenance-access-protection";
 
 /** Shared HQ install destinations and prices. The appropriate caller pays any action cost. */
@@ -610,7 +615,7 @@ export function buildCorpMainActions(
     if (edgerunnerTempsInstallActionsRemaining(state) > 0) return [];
     return filterActionsForRestrictedExtraActions(state, "corp", [rez]);
   }
-  actions.push(...corpIceReservePrepareActions(state));
+  actions.push(...corpIceReservePrepareActions(state), ...installedArchivesRecoveryActions(state));
   for (const server of state.corp.servers) {
     for (const id of server.root) {
       const definition = definitionFor(state, id);
@@ -657,6 +662,7 @@ export function buildCorpMainActions(
               [],
               {
                 cardId: id,
+                ...scoredAgendaHostOperationAllowancePayload(state,id,effectiveAgendaDifficulty(state,id)),
                 ...corpScoreMandatoryDrawHorizonPayload(state, id),
                 ...corpScoreCreditOutcomeQuotePayload(state, id),
                 ...corpScoreBadPublicityOutcomePayload(state, id),
@@ -728,6 +734,15 @@ export function buildCorpMainActions(
         ),
       );
     }
+  }
+  const service = state.archiveService;
+  if (service && archiveServiceMarkerCount(state) > 0 &&
+      state.corp.clicks >= service.rule.corpRemovalClicks &&
+      corpGeneralCreditAvailability(state) >= service.rule.corpRemovalCredits) {
+    actions.push(action(state, "corp", "trigger_ability", "Dienstmarker im Archiv entfernen", "game_rule",
+      [{clicks:service.rule.corpRemovalClicks,credits:service.rule.corpRemovalCredits}],
+      {corpAbility:ARCHIVE_SERVICE_REMOVAL,serverId:"archives",archiveServiceMarkersBefore:service.markers,sourceDefinitionId:service.sourceDefinitionId},
+    ));
   }
   actions.push(buildCorpGainCreditAction(state));
   if (
@@ -867,7 +882,7 @@ export function buildCorpMainActions(
     );
   }
   actions.push(...buildCorpTrashNewDataFortCreationLockActions(state));
-  for (const id of state.corp.hq) {
+  for (const id of [...state.corp.hq, ...scoredAgendaHostedOperationIds(state)]) {
     const definition = definitionFor(state, id);
     const operationMinimumPlayCost =
       definition.type === "operation"
@@ -954,7 +969,8 @@ export function buildCorpMainActions(
         operationAction.corpScoreRecoveryQuote = scoreRecoveryQuote;
       actions.push(operationAction);
     }
-    actions.push(...buildCorpHqInstallActions(host, id));
+    if (state.corp.hq.includes(id))
+      actions.push(...buildCorpHqInstallActions(host, id));
   }
   const advanceQuote = basicAdvanceQuote(state);
   for (const server of state.corp.servers) {
@@ -1115,6 +1131,7 @@ function appendCorpInstalledAbilityActions(
     | undefined;
   for (const assetId of rezzedRootIds.sort()) {
     const definition = definitionFor(state, assetId);
+    actions.push(...mainRootSupportActions(state, assetId));
     for (const target of state.runner.rig.programs) {
       const quote = quoteCorpProgramInstallMarkerTrash(state, assetId, target);
       if (!quote || runnerCorpTrashProhibition(state, target, "corp")) continue;

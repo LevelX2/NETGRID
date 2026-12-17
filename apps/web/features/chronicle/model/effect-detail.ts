@@ -1,3 +1,4 @@
+import { chronicleOrderedProgramHostOutcome } from "./ordered-program-host-outcome";
 import { encounterRdExchangeChronicleText } from "./encounter-rd-exchange-receipt";
 import { fortTrashProtectionChronicleText } from "./fort-trash-protection-receipt";
 import { fortLastIceLoopChronicleText } from "./fort-last-ice-loop-receipt";
@@ -36,6 +37,36 @@ export function chronicleEffectDetail(
   t: ChronicleTranslate,
   catalog?: PublicCardPresentationsById,
 ): Partial<ChronicleItem> | undefined {
+  if (
+    base.visibility === "public" &&
+    ["restricted_run_hardware_cost", "restricted_run_nontrace_damage_started", "runner_own_departure_damage"].includes(effect.reason ?? "")
+  ) {
+    const source = publicCardTitle(effect.sourceDefinitionId, catalog) ?? effect.sourceTitle;
+    if (!source) throw Error("chronicle_hardware_run_or_departure_source_missing");
+    if (effect.reason === "restricted_run_hardware_cost") {
+      const hardware = publicCardTitle(effect.targetCardDefinitionId, catalog) ?? effect.cardTitle;
+      if (!hardware || effect.amount !== 1) throw Error("chronicle_hardware_run_cost_missing");
+      return { title: t("details.hardwareTrashRunBanked", { source, hardware }), category: "run" };
+    }
+    if (effect.reason === "restricted_run_nontrace_damage_started") {
+      if (!effect.serverId) throw Error("chronicle_hardware_run_fort_missing");
+      return {
+        title: t("details.hardwareTrashRunStarted", { source, server: chronicleServerLabel(effect.serverId, t) }),
+        category: "run",
+      };
+    }
+    if (!effect.damageType || typeof effect.amount !== "number" || !Number.isSafeInteger(effect.amount) || effect.amount < 0)
+      throw Error("chronicle_runner_departure_damage_amount_missing");
+    const damage = t(`damageType.${effect.damageType}`);
+    return {
+      title: effect.amount === 0
+        ? t("details.runnerDepartureDamagePrevented", { source, damage })
+        : t("details.runnerDepartureDamageResolved", { source, damage, amount: effect.amount }),
+      category: "danger",
+    };
+  }
+  const orderedProgram = chronicleOrderedProgramHostOutcome(effect, t, catalog);
+  if (orderedProgram) return { title: orderedProgram, category: "card" };
   const software = softwareMarkerChronicleText(effect, catalog, t);
   if (software) return { title: software, category: "card" };
   const rdExchange = encounterRdExchangeChronicleText(effect, catalog, t);
@@ -877,7 +908,11 @@ export function chronicleEffectDetail(
     effect.kind === "trash_source"
   )
     return say(
-      effect.reason === "run_start" ? "sourceTrashedRunStart" : "sourceTrashed",
+      effect.reason === "run_start"
+        ? "sourceTrashedRunStart"
+        : effect.reason === "tagged_end_turn_unpreventable_self_trash"
+          ? "sourceTrashedTaggedTurnEndUnpreventably"
+          : "sourceTrashed",
     );
   if (effect.kind === "pay_credits_or_lose_game")
     return {
@@ -1068,6 +1103,15 @@ export function chronicleEffectDetail(
       category: "economy",
     };
   }
+  if (
+    base.visibility === "public" &&
+    effect.kind === "counter_change" &&
+    effect.counterType === "jar" &&
+    effect.counterMutation &&
+    (effect.reason === "run_destination_lock_placed" ||
+      effect.reason === "run_destination_lock_released")
+  )
+    return { description: chronicleCounterMutationResult(effect, catalog, t) };
   if (effect.kind === "counter_change" || effect.kind === "purge_counters") {
     if (effect.counterMutation)
       return say("counterMutationResult", {
@@ -1156,6 +1200,35 @@ export function chronicleEffectDetail(
         : n("subroutineIndex")! + 1;
     const dieRoll = n("dieRoll");
     const damageType = s("damageType");
+    if (
+      subtype === "corp_pay_to_end_run" ||
+      subtype === "corp_pay_to_redirect_or_jack_out"
+    ) {
+      const paid = known(
+        n("paidCredits") ?? en("paidCredits", "corpPaidRunSubroutinePrice"),
+      );
+      if (boolean(ep, "randomFortRedirected") === true)
+        return say(
+          "randomFortRedirected",
+          {
+            number,
+            server:
+              firstString(ep, ["selectedServerLabel", "selectedServerId"]) ??
+              t("server.newRemote"),
+            hasIce: boolean(ep, "randomFortHasIce") === true ? "yes" : "no",
+          },
+          "run",
+        );
+      if (boolean(ep, "randomFortRunnerJackOutChosen") === true)
+        return say("randomFortJackOut", { number }, "run");
+      if (boolean(ep, "randomFortRunnerChoiceOpened") === true)
+        return say("randomFortRunnerChoice", { number, paid }, "run");
+      if (boolean(ep, "corpPaidRunSubroutineOpened") === true)
+        return say("corpPaidRunChoice", { number, paid }, "run");
+      if (boolean(ep, "endedRun") === true || effect.endedRun === true)
+        return say("corpPaidRunEnd", { number, paid }, "run");
+      return say("corpPaidRunDeclined", { number }, "run");
+    }
     if (subtype === "deflect_run") {
       const redirected = boolean(ep, "deflectedRun") === true;
       const opened = boolean(ep, "deflectorChoiceOpened") === true;

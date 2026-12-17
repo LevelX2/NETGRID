@@ -1,6 +1,38 @@
+import { ACCESSED_ICE_INSTALLATION } from "@netgrid/shared";
+import { chooseAccessedIcePlacement } from "../runner/run-window/accessed-ice-installation";
+import { SELECTIVE_VIRUS_REMOVAL_CHOICE } from "@netgrid/shared";
+import { selectiveVirusMarkers } from "../corp/defense/selective-virus-removal";
+import { COUNTER_SABOTAGE_CHOICES } from "@netgrid/shared";
+import { selectCounterSabotageOption } from "../runner/run-window/counter-sabotage";
+import {
+  SCORED_AGENDA_HOST_OPERATIONS,
+  boundScoredAgendaOperationHostingChoices,
+} from "../corp/score/score-host-operations";
+import { chooseOrderedProgramUpkeep } from "../runner/hand-development/ordered-program-upkeep";
+import { DECK_HOST_SWITCH_CHOICE } from "@netgrid/shared";
+import { selectedRunnerDeckHostSwitch } from "../runner/hand-development/deck-host-development";
+import { boundRunnerBadPublicityResponse } from "../corp/defense/runner-bad-publicity-response";
+import { RUNNER_BAD_PUBLICITY_RESPONSE } from "@netgrid/shared";
+import { AUTOMATIC_TAG_AVOIDANCE_CHOICE } from "@netgrid/shared";
+import { selectedAutomaticTagAvoidanceCounterpayment } from "./automatic-tag-avoidance-choice";
+import { selectedRunnerRandomFortOptions } from "../runner/run-window/run-window-random-fort";
+import { selectedCorpCriticalPathOptions } from "./corp-critical-path-choice";
+import { selectedCorpMulticompileOptions } from "./corp-multicompile-choice";
+import { selectedCorpSysopRootSupportOptions } from "./corp-root-support-choice";
+import { selectedCorpPaidRunSubroutineOptions } from "./corp-paid-run-subroutine-choice";
+import { PAID_BREAK_COUNTERTRACE_SOURCE } from "@netgrid/shared";
+import {
+  boundCorpIceProtectionOrRecoveryOption,
+  isCorpIceProtectionOrRecoveryChoice,
+} from "../corp/defense/installed-ice-trash-protection";
+import { boundCorpPaidBreakCountertraceOption } from "../corp/defense/paid-break-countertrace";
+import { selectedTemporaryNamedIceRez } from "../corp/defense/temporary-named-ice-rez";
 import { selectLocalDieAdvance } from "../corp/punish/local-install-die";
 import { isResourceControlDiscardChoice } from "./discard-choice-selection";
-import { selectMurphyMarkerTarget, selectProgramInstallMarkerChoice } from "../corp/punish/marked-program";
+import {
+  selectMurphyMarkerTarget,
+  selectProgramInstallMarkerChoice,
+} from "../corp/punish/marked-program";
 import { selectDamageControlChoice } from "../corp/punish/damage-control-center";
 import { selectedRunnerRecallProtection } from "../runner/defense-recovery/stack-recall-protection";
 import { selectEndProgramReturn } from "./runner-program-install-sequence";
@@ -577,6 +609,124 @@ export function selectedChoicesForDecision(
   }
   currentPortfolio ??= residentPlanPortfolioSnapshot(input);
   const selectableOptions = selectableChoiceOptions(choice.options);
+  if (choice.source === SELECTIVE_VIRUS_REMOVAL_CHOICE && input.side === "corp")
+    return validatedChoiceSelection(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      selectiveVirusMarkers(input, selectableOptions, choice.maxSelections),
+      "corp_selective_virus_removal",
+    );
+
+  if (
+    Object.values(COUNTER_SABOTAGE_CHOICES).some(
+      (source) => source === choice.source,
+    )
+  ) {
+    const option = selectCounterSabotageOption(
+      input,
+      choice,
+      selectableOptions,
+    );
+    if (!option)
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "Counter sabotage requires a bound choice for the current actor.",
+      );
+    return validatedChoiceSelection(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      [option.id],
+      "bound_counter_sabotage",
+    );
+  }
+  if (
+    input.side === "runner" &&
+    choice.source === "runner_start.connection_upkeep"
+  ) {
+    const tag = selectableOptions.find(
+      (o) =>
+        o.id === "take_tag" &&
+        o.metadata?.optionKind === "take_tag" &&
+        o.metadata.amount === 1,
+    );
+    const known = input.playerView.own.rig ?? [];
+    const connections = selectableOptions
+      .flatMap((o) => {
+        const target = known.find(
+          (c) =>
+            c.instanceId === o.value &&
+            c.known &&
+            c.type === "resource" &&
+            c.subtypes?.includes("connection") &&
+            c.definitionId === o.metadata?.targetDefinitionId,
+        );
+        return target &&
+          o.id === `trash:${target.instanceId}` &&
+          o.metadata?.optionKind === "trash_connection"
+          ? [{ option: o, target }]
+          : [];
+      })
+      .sort(
+        (a, b) =>
+          (a.target.cost ?? 0) - (b.target.cost ?? 0) ||
+          a.option.id.localeCompare(b.option.id),
+      );
+    if (!tag || connections.length + 1 !== selectableOptions.length)
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "Bind the public tag and exact installed Connections.",
+      );
+    const preferTrash =
+      input.playerView.own.tags === 0 && input.playerView.opponent.credits >= 2;
+    return validatedChoiceSelection(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      [preferTrash && connections[0] ? connections[0].option.id : tag.id],
+      "runner_connection_upkeep_bound",
+    );
+  }
+  if (choice.source === ACCESSED_ICE_INSTALLATION) {
+    const option = chooseAccessedIcePlacement(input, selectableOptions);
+    if (!option)
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "Select an accessed ICE and a legal least-useful Corp fort.",
+      );
+    return validatedChoiceSelection(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      [option.id],
+      "runner_accessed_ice_installation",
+    );
+  }
+  if (choice.source === "runner_start.ordered_program_upkeep") {
+    const option = chooseOrderedProgramUpkeep(input, selectableOptions);
+    if (!option)
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "Ordered-program upkeep lacks its exact public program and cost binding.",
+      );
+    return validatedChoiceSelection(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      [option],
+      "runner_ordered_program_upkeep",
+    );
+  }
   if (
     input.side === "runner" &&
     choice.source === "runner_start.hardware_reserve_roll"
@@ -1202,9 +1352,11 @@ export function selectedChoicesForDecision(
   const murphy = selectMurphyMarkerTarget(input, action);
   if (murphy) return resolved(murphy, "bound_murphy_program_target");
   const programMarker = selectProgramInstallMarkerChoice(input, action);
-  if (programMarker) return resolved(programMarker, "bound_installed_program_software_marker");
+  if (programMarker)
+    return resolved(programMarker, "bound_installed_program_software_marker");
   const localAdvance = selectLocalDieAdvance(input, action);
-  if (localAdvance) return resolved(localAdvance, "bound_local_install_die_advance");
+  if (localAdvance)
+    return resolved(localAdvance, "bound_local_install_die_advance");
   const damageControl = selectDamageControlChoice(input, action);
   if (damageControl)
     return resolved(damageControl, "bound_damage_control_choice");
@@ -1521,6 +1673,26 @@ export function selectedChoicesForDecision(
         : "resident_corp_ambush_program_bounce",
     );
   }
+  if (input.side === "corp" && choice.source === SCORED_AGENDA_HOST_OPERATIONS)
+    return resolved(
+      boundScoredAgendaOperationHostingChoices(
+        input,
+        action,
+        choice,
+        currentPortfolio,
+      ),
+      "corp_score_host_operations",
+    );
+  if (isCorpIceProtectionOrRecoveryChoice(input, choice))
+    return resolved(
+      boundCorpIceProtectionOrRecoveryOption(
+        input,
+        action,
+        choice,
+        currentPortfolio,
+      ),
+      "corp_ice_protection_or_archives_recovery",
+    );
   if (
     input.side === "corp" &&
     choice.kind === "select_cards" &&
@@ -1580,7 +1752,8 @@ export function selectedChoicesForDecision(
   if (
     choice.kind === "select_cards" &&
     (choice.source === "discard_phase" ||
-      (input.side === "runner" && isResourceControlDiscardChoice(choice.source)) ||
+      (input.side === "runner" &&
+        isResourceControlDiscardChoice(choice.source)) ||
       (input.side === "corp" &&
         (choice.source === "corp.root_departure_discard" ||
           choice.source === matchedCorpDiscardSource)))
@@ -2238,6 +2411,54 @@ export function selectedChoicesForDecision(
       "corp_operation_optional_swapped_ice_rez",
     );
   }
+  if (
+    input.side === "corp" &&
+    choice.source === "corp.paid_rd_maintenance_search"
+  )
+    return resolved(
+      selectedCorpCriticalPathOptions(input, action, currentPortfolio),
+      "corp_paid_rd_maintenance",
+    );
+  if (
+    input.side === "corp" &&
+    choice.source === "corp.paid_same_title_multicompile"
+  )
+    return resolved(
+      selectedCorpMulticompileOptions(input, action, currentPortfolio),
+      "corp_paid_multicompile",
+    );
+  if (
+    input.side === "corp" &&
+    (choice.source === "corp.root_support_install" ||
+      choice.source === "corp.root_support_rez")
+  )
+    return resolved(
+      selectedCorpSysopRootSupportOptions(input, action, currentPortfolio),
+      "corp_sysop_root_support",
+    );
+  if (
+    input.side === "corp" &&
+    choice.source === "printed_subroutine.corp_paid_run"
+  )
+    return resolved(
+      selectedCorpPaidRunSubroutineOptions(input, action, currentPortfolio),
+      "corp_paid_run_subroutine",
+    );
+  if (input.side === "corp" && choice.source === RUNNER_BAD_PUBLICITY_RESPONSE)
+    return resolved(
+      boundRunnerBadPublicityResponse(input, action, currentPortfolio),
+      "corp_runner_bad_publicity_response",
+    );
+  if (input.side === "corp" && choice.source === PAID_BREAK_COUNTERTRACE_SOURCE)
+    return resolved(
+      boundCorpPaidBreakCountertraceOption(
+        input,
+        action,
+        choice,
+        currentPortfolio,
+      ),
+      "corp_paid_break_countertrace",
+    );
   if (input.side === "corp" && choice.source === "printed_subroutine.mode")
     return resolved(
       selectedCorpSubroutineModeOptionIds(
@@ -2248,6 +2469,14 @@ export function selectedChoicesForDecision(
         currentPortfolio,
       ),
       "corp_printed_subroutine_mode",
+    );
+  if (
+    input.side === "runner" &&
+    choice.source === "printed_subroutine.random_fort_or_jack_out"
+  )
+    return resolved(
+      selectedRunnerRandomFortOptions(input, action, choice, currentPortfolio),
+      "runner_random_fort_response",
     );
   if (input.side === "runner" && choice.source === "printed_subroutine.payment")
     return resolved(
@@ -2290,6 +2519,20 @@ export function selectedChoicesForDecision(
       "hq_to_new_remote_install_rez",
     );
   }
+  if (
+    input.side === "corp" &&
+    choice.source === "runner_end.rez_temporarily_derezzed_ice"
+  )
+    return resolved(
+      selectedTemporaryNamedIceRez(
+        input,
+        action,
+        choice,
+        selectableOptions,
+        currentPortfolio,
+      ),
+      "corp_defense_temporary_named_ice_rez",
+    );
   if (
     input.side === "corp" &&
     choice.kind === "select_option" &&
@@ -2681,6 +2924,23 @@ export function selectedChoicesForDecision(
       "runner_draw_tax",
     );
   }
+  if (input.side === "runner" && choice.source === DECK_HOST_SWITCH_CHOICE)
+    return resolved(
+      selectedRunnerDeckHostSwitch(input, action, choice, selectableOptions),
+      "mandatory_deck_host_destination",
+    );
+  if (input.side === "corp" && choice.source === AUTOMATIC_TAG_AVOIDANCE_CHOICE)
+    return resolved(
+      [
+        selectedAutomaticTagAvoidanceCounterpayment(
+          input,
+          action,
+          choice,
+          selectableOptions,
+        ),
+      ],
+      "corp_automatic_tag_avoidance_counterpayment",
+    );
   if (choice.source.startsWith("runner_draw.draw_tax_rez:")) {
     const selectedOptionId =
       selectableOptions.find((option) => option.id.startsWith("rez_"))?.id ??

@@ -109,12 +109,15 @@ const cardCounterMessages: Partial<
   >
 > = {
   term: ["badgeTerm", "tooltipTerm"],
+  cam: ["badgeCam", "tooltipCam"],
+  deus: ["badgeDeus", "tooltipDeus"],
   kludge: ["badgeKludge", "tooltipKludge"],
   drip: ["badgeDrip", "tooltipDrip"],
   quality: ["badgeQuality", "tooltipQuality"],
   ldl: ["badgeLdl", "tooltipLdl"],
   bug: ["badgeBug", "tooltipBug"],
   boon: ["badgeBoon", "tooltipBoon"],
+  jar: ["badgeJar", "tooltipJar"],
   pdca: ["badgePdca", "tooltipPdca"],
   franchise: ["badgeFranchise", "tooltipFranchise"],
   rebuild: ["badgeRebuild", "tooltipRebuild"],
@@ -351,12 +354,15 @@ export function serverCounterChipsForDisplays(
     )
     .map((display) => {
       const tooltip = counterDisplayTooltipText(display, locale);
+      const isJar = display.counterType === "jar";
       return {
         key: display.id,
         amount: safeCounterDisplayAmount(display.amount),
-        label: serverCounterChipLabel(display),
+        label: serverCounterChipLabel(
+          isJar ? localizedCardCounterDisplay(display, locale) : display,
+        ),
         ariaLabel:
-          normalizeActionPresentationLocale(locale) === "de"
+          !isJar && normalizeActionPresentationLocale(locale) === "de"
             ? display.ariaLabel
             : tooltip,
         tooltip,

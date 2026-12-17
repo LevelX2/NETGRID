@@ -17,5 +17,6 @@ export type CardStrengthCostRuntimePort = {
     subroutineCount?: number,
     breakerId?: CardInstanceId,
     subroutineTypes?: readonly import("@netgrid/shared").SubroutineType[],
+    subroutineIndexes?: readonly number[],
   ) => BreakSubroutineCostBreakdown;
 };

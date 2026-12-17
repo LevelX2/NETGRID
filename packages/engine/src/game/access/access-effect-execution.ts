@@ -5,6 +5,7 @@ import { isRunnerAccessTrashCounterTarget } from "./access-trash-counter-target"
 import { mutatePublicIcebreakerCounter } from "../../mechanics/encounter-icebreaker-counter";
 import { visibleRunnerIcebreaker } from "../../ability-engine/public-runner-icebreaker-counters";
 import { isRemoteServerId } from "@netgrid/shared";
+import { placeAccessedFortRunDestinationLock } from "../run/run-destination-lock";
 import { prohibitServerRunsUntilTurnEnd } from "../run/server-run-start-restrictions";
 import type {
   CardDefinition,
@@ -637,6 +638,20 @@ export function executeCardImplementationAccessEffectStep(
         sourceDefinitionId: definition.id,
         sourceTitle: definition.title,
       });
+      return;
+    }
+    case "lock_runs_to_accessed_fort_until_success": {
+      if (!("capabilityKey" in effect) || typeof effect.capabilityKey !== "string")
+        throw Error("run_destination_lock_access_capability_missing");
+      const result = placeAccessedFortRunDestinationLock(
+        host.state,
+        cardId,
+        definition.id,
+        effect.capabilityKey,
+        step.counterType,
+        `${definition.id}.access_effect.${effectIndex}.${index}.${step.kind}`,
+      );
+      if (result) resolvedEffects.push(result);
       return;
     }
     case "prohibit_accessed_fort_runs_until_turn_end": {

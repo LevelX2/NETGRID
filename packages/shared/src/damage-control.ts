@@ -1,3 +1,4 @@
+import type { InstalledIceTrashAttempt } from "./installed-ice-trash-attempt";
 import type { CardInstanceId } from "./identifiers";
 import type { LegalAction } from "./legal-actions";
 
@@ -9,5 +10,7 @@ export type DamageControlReaction =
       operation: LegalAction;
       temporary?: true;
       continueEncounterAfterTrash?: true;
+      /** Golden Master already offered this attempt; resume only once DCC settles. */
+      afterGoldenMaster?: InstalledIceTrashAttempt;
       visibility?: "overwrite" | "preserve";
     };

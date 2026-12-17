@@ -1,6 +1,7 @@
 import { sanitizeConditionalIcebreakerStrengthQuote } from "./conditional-icebreaker-strength-quote";
 import {
   isCardDefinitionId,
+  nontraceSubroutineDealsDamage,
   type VisibleEffectiveIceRunQuote,
   type VisibleCard,
   type VisibleEffectiveSubroutine,
@@ -22,6 +23,8 @@ const VISIBLE_EFFECTIVE_SUBROUTINE_TYPES = {
   choose_mode: true,
   end_the_run: true,
   end_the_run_unless_runner_pays: true,
+  corp_pay_to_end_run: true,
+  corp_pay_to_redirect_or_jack_out: true,
   corp_gain_credit: true,
   runner_lose_credits: true,
   runner_lose_actions: true,
@@ -113,6 +116,7 @@ const TRACE_COUNTER_TYPES = {
   pdca: true,
   franchise: true,
   remap: true,
+  deus: true,
   kludge: true,
   term: true,
   drip: true,
@@ -130,6 +134,8 @@ const TRACE_COUNTER_TYPES = {
   tangle: true,
   obsolescence: true,
   partition: true,
+  cam: true,
+  jar: true,
 } satisfies Record<CounterType, true>;
 
 export function sanitizeVisibleIceRunQuoteUnavailable(
@@ -433,10 +439,14 @@ export function sanitizeVisibleEffectiveSubroutine(
     (value.preventable !== undefined &&
       typeof value.preventable !== "boolean") ||
     (value.runnerBreakProhibited !== undefined &&
-      (value.type !== "initiate_trace" || value.runnerBreakProhibited !== true)) ||
+      (value.runnerBreakProhibited !== true ||
+        (value.type !== "initiate_trace" &&
+          !nontraceSubroutineDealsDamage({
+            type: value.type,
+            ...(modes ? { modes } : {}),
+          })))) ||
     (value.additionalBreakCost !== undefined &&
-      (value.type !== "initiate_trace" ||
-        !isNonNegativeSafeInteger(value.additionalBreakCost) ||
+      (!isNonNegativeSafeInteger(value.additionalBreakCost) ||
         value.additionalBreakCost === 0)) ||
     (value.traceLimit !== undefined &&
       !isNonNegativeSafeInteger(value.traceLimit)) ||
@@ -470,7 +480,9 @@ export function sanitizeVisibleEffectiveSubroutine(
   return {
     id: value.id,
     type: value.type,
-    ...(value.runnerBreakProhibited === true ? { runnerBreakProhibited: true as const } : {}),
+    ...(value.runnerBreakProhibited === true
+      ? { runnerBreakProhibited: true as const }
+      : {}),
     ...(typeof value.randomEndRunSuccesses === "number"
       ? { randomEndRunSuccesses: value.randomEndRunSuccesses }
       : {}),
@@ -747,6 +759,21 @@ function sanitizeVisibleConditionalEncounterEffects(
         ? {
             kind: "corp_paid_add_end_the_run_subroutine" as const,
             creditCost: effect.creditCost,
+          }
+        : undefined;
+    }
+    if (effect.kind === "random_encounter_run_end") {
+      return effect.dieFaces === 6 &&
+        isNonNegativeSafeInteger(effect.diceCount) &&
+        effect.diceCount > 0 &&
+        isNonNegativeSafeInteger(effect.endingFaceCount) &&
+        effect.endingFaceCount > 0 &&
+        effect.endingFaceCount <= 6
+        ? {
+            kind: "random_encounter_run_end" as const,
+            diceCount: effect.diceCount,
+            dieFaces: 6 as const,
+            endingFaceCount: effect.endingFaceCount,
           }
         : undefined;
     }

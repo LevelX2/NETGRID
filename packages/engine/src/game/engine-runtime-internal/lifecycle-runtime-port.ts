@@ -58,6 +58,7 @@ export type LifecycleRuntimePort = {
     cardId: CardInstanceId,
     legalAction?: LegalAction,
     visibility?: "preserve" | "overwrite",
+    attribution?: "direct" | "rule",
   ) => void;
   cleanupCorpRootAgendaOrNodeCapacityAfterLeavePlay: (
     state: GameState,

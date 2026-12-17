@@ -10,6 +10,7 @@ import { damageControlActionSignal } from "./damage-control-center";
 import { removingAgendaLockWouldGiveRunnerVictory } from "./agenda-lock-removal";
 import { runnerRunQuotaPressureSignal } from "./runner-run-quota-pressure";
 import { runnerStartAdvancementDebitSignal } from "./runner-start-advancement-debit";
+import { runnerTitleRecallSignal } from "./runner-title-recall";
 import {
   runnerStackRecallChoiceSignal,
   runnerStackRecallPlaySignal,
@@ -815,6 +816,8 @@ function preparationAndResourceTrashSignals(
       legalAction,
     );
     if (publicZone) return [publicZone];
+    const titleRecall = runnerTitleRecallSignal(input, candidate, legalAction);
+    if (titleRecall) return [titleRecall];
     const negotiated = negotiatedPunishPlaySignal(
       input,
       candidate,

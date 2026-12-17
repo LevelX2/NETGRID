@@ -1,3 +1,4 @@
+import { canRunOnFort } from "../run/run-destination-lock";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import type {
   GameState,
@@ -67,7 +68,7 @@ export function runnerClassicDeflectionQuote(
       const costCredits = classicDeflectorCreditCost(subroutine);
       if (corpGeneralCreditAvailability(before) < costCredits) continue;
       const targets = before.corp.servers.filter(({ id }) =>
-        classicDeflectorCanTarget(target, id),
+        classicDeflectorCanTarget(target, id) && canRunOnFort(before, id),
       );
       if (!targets.length) continue;
       return {

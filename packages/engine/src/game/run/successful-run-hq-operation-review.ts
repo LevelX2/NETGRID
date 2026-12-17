@@ -1,3 +1,4 @@
+import { runnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
 import { isPlayedRunnerPrepSource } from "../play/runner-heap-top-play";
 import type {
   CardInstanceId,
@@ -60,6 +61,7 @@ function optionsFor(
   hq: readonly CardInstanceId[],
   credits: number,
 ): ChoiceRequest["options"] {
+  const mayTrash = runnerMayTrashCorpCards(state);
   return hq.map((id, index) => {
     const definition = definitionFor(state, id);
     const operation = definition.type === "operation";
@@ -68,8 +70,8 @@ function optionsFor(
       label: definition.title,
       publicLabel: "Handkarte",
       value: id,
-      selectable: operation && credits > 0,
-      ...(operation ? { metadata: { creditCost: 1 } } : {}),
+      selectable: mayTrash && operation && credits > 0,
+      ...(mayTrash && operation ? { metadata: { creditCost: 1 } } : {}),
     };
   });
 }

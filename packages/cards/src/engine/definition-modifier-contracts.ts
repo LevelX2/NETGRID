@@ -300,6 +300,8 @@ export type CardAgendaDifficultyModifierImplementation = {
     cardType: Extract<CardType, "agenda">;
     subtype?: string;
     sameServerAsSource?: boolean;
+    /** A real, previously completed Corp score of this exact agenda title. */
+    corpScoredSameTitle?: true;
   };
 };
 
@@ -383,19 +385,49 @@ export type CardBreakSubroutineCostModifierImplementation = {
 export type CardBreakAbilityUseCostModifierImplementation = {
   kind: "break_ability_use_cost";
   operation: "increase";
-  amount: number;
-  activeWhile: "rezzed";
-  sourceZone: "corp_root";
-  side: "corp";
+  appliesTo: { cardType: Extract<CardType, "ice"> };
   visibility: EventVisibilityClass;
-  appliesTo: {
-    cardType: Extract<CardType, "ice">;
-  };
-  appliesToRunner?: {
-    cardType: Extract<CardType, "program">;
-    subtype: string;
-  };
-  sameServerAsSource: true;
+} & (
+  | {
+      amount: number;
+      activeWhile: "rezzed";
+      sourceZone: "corp_root";
+      side: "corp";
+      appliesToRunner?: {
+        cardType: Extract<CardType, "program">;
+        subtype: string;
+      };
+      sameServerAsSource: true;
+    }
+  | {
+      activeWhile: "installed";
+      sourceZone: "runner_installed";
+      side: "runner";
+      /** Cost by the number of distinct installed breaker titles. */
+      amountsByDistinctInstalledBreakerTitleCount: readonly number[];
+      amount?: never;
+      appliesToRunner?: never;
+      sameServerAsSource?: never;
+    }
+);
+
+/** An absolute prohibition on direct Runner trash of Corp-owned cards. */
+export type CardRunnerCorpTrashProhibition = {
+  kind: "runner_corp_trash_prohibition";
+  accessOnly?: true;
+  activeWhile: "installed";
+  sourceZone: "runner_installed";
+  side: "runner";
+  visibility: "public";
+};
+
+/** Once each Runner turn, a compulsory but otherwise normal run action. */
+export type CardRunnerMandatoryRunAction = {
+  kind: "runner_mandatory_run_action";
+  activeWhile: "installed";
+  sourceZone: "runner_installed";
+  side: "runner";
+  visibility: "public";
 };
 
 export type CardAccessCountModifierImplementation = {
@@ -566,6 +598,12 @@ export type CardInstallAdditionalCostImplementation = {
   amount: number;
 };
 
+export type CardAutomaticTagAvoidanceImplementation = {
+  kind: "automatic_tag_avoidance";
+  corpCostPerTag: number;
+  visibility: Extract<EventVisibilityClass, "public">;
+};
+
 export type CardDamagePreventionSourceImplementation = {
   kind: "damage_prevention";
   /** A public, free per-turn shield applies before optional prevention. */
@@ -614,6 +652,9 @@ export type CardDamagePreventionSourceImplementation = {
       }
     | {
         kind: "tap_source";
+      }
+    | {
+        kind: "trash_connection_and_tap_source";
       }
     | {
         kind: "credit_and_tap_source";
@@ -790,6 +831,10 @@ export type CardResolvedPrintedSubroutineImplementation =
   | {
       kind: "end_the_run_and_trash_source_at_end_of_turn";
       text: string;
+    }
+  | {
+      kind: "corp_pay_to_end_run" | "corp_pay_to_redirect_or_jack_out";
+      amount: number;
     }
   | {
       kind: "end_the_run_unless_runner_pays";
@@ -1029,6 +1074,17 @@ export type CardIceEncounterImplementation =
       usableFor: "this_ice_printed_trace_subroutines";
       returnUnusedAtEncounterEnd: true;
       visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
+      kind: "roll_paid_rez_value_dice_to_end_run";
+      dieFaces: 6;
+      runEndingResults: readonly number[];
+      afterEncounter: {
+        counterType: "deus";
+        amount: number;
+        ifInsufficient: "unpreventable_trash";
+      };
+      visibility: "public";
     }
   | {
       kind: "roll_die_set_ice_subtype";

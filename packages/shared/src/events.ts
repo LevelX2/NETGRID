@@ -58,6 +58,7 @@ export type ResolvedGameEffectKind =
   | "bad_publicity"
   | "damage"
   | "damage_pending"
+  | "ordered_runner_program_host"
   | "add_hosted_credits"
   | "take_hosted_credits"
   | "trash_source_when_empty"
@@ -319,6 +320,35 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   /** Public progress of a turn-start ordering; contains no private source identities. */
   turnStartOrderOpened?: { side: Side; stateVersion: number };
   turnStartOrderResolved?: { side: Side; stateVersion: number };
+  /** Actual HQ discards made publicly face up by a shared Corp virus pool.
+   * Never populated for undisclosed selections or other moves to Archives. */
+  faceupCorpHqDiscards?: Array<{
+    sourceDefinitionId: CardDefinitionId;
+    discardedDefinitionId: CardDefinitionId;
+  }>;
+  resourceSacrificeRemoteRun?: {
+    sourceDefinitionId: CardDefinitionId;
+    paidResourceDefinitionId: CardDefinitionId;
+    stage: "banked" | "spent" | "direct";
+    serverId?: import("./server-ids").RemoteServerId;
+  };
+  strengthMarkerCentralRun?: {
+    sourceDefinitionId: CardDefinitionId;
+    breakerDefinitionId: CardDefinitionId;
+    serverId?: "hq" | "rd";
+    stage?: "banked" | "spent";
+  };
+  accessedIceInstallation?: {
+    sourceDefinitionId: CardDefinitionId;
+    iceDefinitionId: CardDefinitionId;
+    serverId: Exclude<ServerId, "new_remote">;
+    rezzed: boolean;
+    additionalCosts?: {
+      installCredits: number;
+      rezCredits: number;
+      agendaPoints: number;
+    };
+  };
   /** Completed credit replacement and/or the next still-open gain; no ICE targets. */
   creditGainReplacement?: {
     opened?: PublicCreditGainWindow;

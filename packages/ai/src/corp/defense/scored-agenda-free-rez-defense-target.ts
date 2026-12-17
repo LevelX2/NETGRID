@@ -133,6 +133,14 @@ function corpScoredAgendaFreeRezVariantId(
       ? "alternate_subtype:alternate"
       : "alternate_subtype:base";
   }
+  if (parameter.kind === "x_counters") {
+    const minAdditionalCredits =
+      parameter.minValueFinalCredits - quote.finalCredits;
+    return isFiniteNonNegativeInteger(minAdditionalCredits) &&
+      minAdditionalCredits <= input.playerView.own.credits
+      ? `x_counters:${parameter.minValue}`
+      : undefined;
+  }
   if (parameter.kind === "paid_end_the_run_subroutines") {
     const minimumAdditionalCost =
       parameter.minSubroutinesFinalCredits - quote.finalCredits;
@@ -235,7 +243,8 @@ export function currentScoredAgendaServerDefenseNeeds(
       if (!loss)
         missingDefenseNeed(
           input,
-          "current central access, inventory or visible run-path facts for " + id,
+          "current central access, inventory or visible run-path facts for " +
+            id,
         );
       needs.set(id, loss);
       continue;

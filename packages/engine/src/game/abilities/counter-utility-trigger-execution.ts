@@ -1,3 +1,4 @@
+import { archiveServiceMarkerCount, ARCHIVE_SERVICE_REMOVAL, assertArchiveServiceRule } from "../state/archive-service";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -112,6 +113,28 @@ export function handleCounterUtilityTriggerExecution(
     "optional_extra_action_with_delayed_damage"
   ) {
     resolveOptionalExtraActionWithDelayedDamage(host, legalAction);
+    return handled(legalAction);
+  }
+  if (legalAction.payload?.corpAbility === ARCHIVE_SERVICE_REMOVAL) {
+    const { state } = host;
+    const service = state.archiveService;
+    const markers = archiveServiceMarkerCount(state);
+    if (!service || !markers || legalAction.side !== "corp" || legalAction.source !== "game_rule" ||
+        state.timingPoint !== "corp_action.main" || state.activeSide !== "corp" ||
+        legalAction.payload.serverId !== "archives" ||
+        legalAction.payload.archiveServiceMarkersBefore !== markers ||
+        legalAction.payload.sourceDefinitionId !== service.sourceDefinitionId ||
+        legalAction.costs.length !== 1 ||
+        legalAction.costs[0]?.clicks !== service.rule.corpRemovalClicks ||
+        legalAction.costs[0]?.credits !== service.rule.corpRemovalCredits ||
+        state.corp.clicks < service.rule.corpRemovalClicks ||
+        corpGeneralCreditAvailability(state) < service.rule.corpRemovalCredits)
+      throw Error("archive_service_remove_unbound");
+    assertArchiveServiceRule(service.rule);
+    host.actions.spendClicks(state,"corp",service.rule.corpRemovalClicks);
+    host.credits.spend(state,"corp",service.rule.corpRemovalCredits);
+    if (markers === 1) delete state.archiveService;
+    else service.markers--;
     return handled(legalAction);
   }
   if (legalAction.payload?.corpAbility === "remove_spy_counter") {

@@ -1,3 +1,7 @@
+import {
+  isCorpScoredTitleDifficultySource,
+  corpHasScoredAgendaTitle,
+} from "../mechanics/corp-scored-agenda-history";
 import { sparePartMemoryBonus } from "./card-reserve-facts";
 /**
  * Calculates effective game values derived from CardImplementation modifiers.
@@ -116,14 +120,15 @@ export function maxHandSize(state: GameState, side: Side): number {
   if (side === "corp")
     return Math.max(
       0,
-      state.corp.maxHandSize +
+      state.corp.maxHandSize - (state.corp.permanentHandSizeLoss ?? 0) +
         cardImplementationHandSizeModifier(state, "corp") -
         cardImplementationCorpHandSizeVirusReduction(state),
     );
   return (
     state.runner.maxHandSize +
     cardImplementationHandSizeModifier(state, "runner") -
-    state.runner.coreDamage
+    state.runner.coreDamage -
+    (state.runner.permanentHandSizeLoss ?? 0)
   );
 }
 
@@ -347,6 +352,7 @@ function cardImplementationAgendaDifficultyModifier(
       (modifier.operation === "reduce" ? -modifier.amount : modifier.amount)
     );
   }, 0);
+  let previouslyScored: boolean | undefined;
   const runnerInstalledModifier =
     activeCardImplementationModifiersForRunnerInstalled(
       state,
@@ -362,6 +368,11 @@ function cardImplementationAgendaDifficultyModifier(
         )
       )
         return sum;
+      if (modifier.appliesTo.corpScoredSameTitle) {
+        if (!isCorpScoredTitleDifficultySource(state, active)) return sum;
+        previouslyScored ??= corpHasScoredAgendaTitle(state, agendaDefinition);
+        if (!previouslyScored) return sum;
+      }
       if (
         typeof modifier.amount !== "number" ||
         !Number.isInteger(modifier.amount) ||

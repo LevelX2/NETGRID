@@ -86,11 +86,29 @@ export const RandomPurposeCode = {
   RunnerStrengthBoundPassDie: 76,
   TraceBaseLinkDie: 77,
   RunnerEndProgramReturnDie: 78,
+  PaidRezEncounterRunEndDie: 79,
+  PrintedRandomOtherFort: 80,
+  PaidMaintenanceHqDiscard: 81,
+  PaidMaintenanceRdShuffle: 82,
+  StoredAccessTrashGripRedraw: 83,
 } as const;
 
 type SideCode = 0 | 1;
 
 type RandomPurposeArguments = {
+  [RandomPurposeCode.PaidMaintenanceHqDiscard]: [CardDefinitionId, CardInstanceId, number];
+  [RandomPurposeCode.PaidMaintenanceRdShuffle]: [CardDefinitionId, CardInstanceId, number];
+  [RandomPurposeCode.PaidRezEncounterRunEndDie]: [
+    definitionId: CardDefinitionId,
+    runId: RunId,
+    iceId: CardInstanceId,
+    rollIndex: number,
+  ];
+  [RandomPurposeCode.PrintedRandomOtherFort]: [
+    runId: RunId,
+    iceId: CardInstanceId,
+    subroutineIndex: number,
+  ];
   1: [];
   2: [];
   3: [];
@@ -144,6 +162,7 @@ type RandomPurposeArguments = {
     sourceCardId: CardInstanceId,
   ];
   64: [sourceCardId: CardInstanceId, stateVersion: number];
+  [RandomPurposeCode.StoredAccessTrashGripRedraw]: [sourceCardId: CardInstanceId, stateVersion: number];
   65: [
     runId: RunId,
     sourceCardId: CardInstanceId,
@@ -267,6 +286,15 @@ type ArgumentKind =
   | "fingerprint"
   | "damage";
 const shapes = {
+  [RandomPurposeCode.PaidMaintenanceHqDiscard]: ["positive", "card", "integer"],
+  [RandomPurposeCode.PaidMaintenanceRdShuffle]: ["positive", "card", "integer"],
+  [RandomPurposeCode.PaidRezEncounterRunEndDie]: [
+    "positive",
+    "positive",
+    "card",
+    "integer",
+  ],
+  [RandomPurposeCode.PrintedRandomOtherFort]: ["positive", "card", "integer"],
   1: [],
   2: [],
   3: [],
@@ -338,6 +366,7 @@ const shapes = {
   55: ["integer", "integer"],
   56: ["positive", "card", "integer"],
   64: ["card", "integer"],
+  [RandomPurposeCode.StoredAccessTrashGripRedraw]: ["card", "integer"],
   65: ["positive", "card", "card"],
   60: ["side", "integer", "fingerprint"],
   61: ["integer", "fingerprint"],

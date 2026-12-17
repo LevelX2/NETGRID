@@ -18,6 +18,20 @@ export function derivedFunctionSignals(
 ): string[] {
   const engine = entry.planning.engine;
   const signals = new Set<string>();
+  if (engine.orderedRunnerProgramHost) {
+    signals.add("rig.ordered_runner_program_host");
+    signals.add("risk.program_upkeep_rotation");
+  }
+  if (engine.runnerDamageDeferral) {
+    signals.add("defense.damage_deferral");
+    signals.add("risk.deferred_turn_end_damage");
+  }
+  if (
+    engine.runEncounterInterventions?.some(
+      (effect) => effect.kind === "paid_break_prevention_trace",
+    )
+  )
+    signals.add("run.break_cost_penalty");
   if (engine.corpFortLastIceLoop) signals.add("ice.future_pressure");
   if (engine.corpEncounterRdExchange) signals.add("ice.future_pressure");
   if (engine.corpEncounterProfileCopy) signals.add("ice.future_pressure");
@@ -329,6 +343,15 @@ export function derivedFunctionSignals(
     if (subroutine.kind === "trash_program")
       signals.add("corp_ice.program_trash");
     if (subroutine.kind === "deflect_run") signals.add("run.corp_redirect");
+    if (subroutine.kind === "corp_pay_to_end_run")
+      signals.add("corp_ice.conditional_end_run");
+    if (subroutine.kind === "corp_pay_to_redirect_or_jack_out")
+      for (const signal of [
+        "run.corp_redirect",
+        "corp_ice.random_or_guessing",
+        "risk.random_outcome",
+      ])
+        signals.add(signal);
     if (subroutine.kind === "end_the_run_and_trash_source_at_end_of_turn")
       for (const signal of [
         "corp_ice.end_run",
@@ -533,6 +556,13 @@ export function derivedFunctionSignals(
   )
     signals.add("breaker.self_trash_risk");
   const runnerUtilityKind = engine.runnerUtilityLongtail?.kind;
+  if (runnerUtilityKind === "hardware_trash_restricted_run")
+    signals.add("run.break_cost_penalty");
+  if (runnerUtilityKind === "end_turn_consecutive_run_pair") {
+    signals.add("run.end_turn_pair");
+    signals.add("risk.future_action_debt");
+  }
+
   if (runnerUtilityKind === "hq_access_expose_all_installed_corp_cards")
     for (const signal of ["info.expose", "info.expose_installed_card"])
       signals.add(signal);
@@ -610,6 +640,10 @@ export function derivedFunctionSignals(
           signals.add("economy.corp_credit_denial");
         if (replacement === "archives_faceup_to_rd")
           signals.add("archives.corp_recovery");
+        if (replacement === "successful_run_counter_sabotage") {
+          signals.add("ice.counter_denial");
+          signals.add("advance.counter_disruption");
+        }
         if (replacement === "trash_rezzed_ice_on_fort_and_tag_runner")
           signals.add("ice.trash_rezzed");
         if (replacement === "runner_gain_agenda_point")
@@ -715,6 +749,8 @@ export function derivedFunctionSignals(
           if (damageType === "core")
             signals.add("defense.brain_damage_prevention");
         }
+    if (engine.automaticTagAvoidance !== undefined)
+      signals.add("defense.tag_prevention");
     for (const source of engine.tagPreventionSources ?? []) {
       signals.add("defense.tag_prevention");
       if (source.cost.kind === "credit_and_forgo_next_action")
