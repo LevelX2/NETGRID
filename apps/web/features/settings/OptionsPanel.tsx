@@ -1,5 +1,6 @@
 import { AUDIO_GROUPS, type AudioMix } from "../../lib/audio-mix";
 import { BoardLayoutSettings } from "../game-board/BoardLayout";
+import { useProfileStorage } from "./ProfilePreferences";
 import { useCardScaleSettings } from "../cards/card-display-settings";
 import {
   Activity,
@@ -217,6 +218,7 @@ export function OptionsPanel({
   onDiscardLocalSession?: (() => void) | undefined;
 }) {
   const t = useTranslations("Settings");
+  const profile = useProfileStorage();
   const [activeTab, setActiveTab] = useState<"flow" | "display" | "system">(
     "flow",
   );
@@ -247,6 +249,15 @@ export function OptionsPanel({
           />
         </div>
       ) : null}
+      <p className="meta">
+        {t(
+          profile === undefined
+            ? "storage.guestHint"
+            : profile === null
+              ? "storage.pendingHint"
+              : "storage.profileHint",
+        )}
+      </p>
       <div className="optionsTabs" role="tablist" aria-label={t("tabs.label")}>
         {tabs.map((tab, index) => (
           <button
@@ -1740,7 +1751,9 @@ function AudioSettings({
         {t("title")}
       </button>
       <label>
-        <span>{t("volume")} · {Math.round(volume * 100)} %</span>
+        <span>
+          {t("volume")} · {Math.round(volume * 100)} %
+        </span>
         <input
           type="range"
           min={0}

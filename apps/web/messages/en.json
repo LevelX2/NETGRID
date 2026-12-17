@@ -143,7 +143,7 @@
     },
     "tooltip": {
       "title": "Tooltip display",
-      "localHelp": "Changes hover previews only; saved locally and does not affect the match",
+      "localHelp": "Changes hover previews without affecting the match",
       "mode": "Mode",
       "simple": "Compact",
       "enhanced": "Text card",
@@ -193,7 +193,7 @@
       "on": "On",
       "off": "Off",
       "optionHelp": {
-        "highlightPlayableHandCards": "Adds a subtle green outline to cards in your hand that you can currently play or install. The highlight follows the actions currently offered and the setting is saved locally.",
+        "highlightPlayableHandCards": "Adds a subtle green outline to cards in your hand that you can currently play or install. The highlight follows the actions currently offered.",
         "corpDraw": "Confirms the Corp's mandatory start-of-turn draw automatically once no other Corp action is open. This is local and changes no rule.",
         "autoEndTurn": "Ends your turn automatically when End turn is the only legal action left. This is local; other decisions are never skipped.",
         "autoDiscard": "Confirms a discard selection once exactly the required number of cards is selected. You still choose every card yourself.",
@@ -256,12 +256,16 @@
       "enable": "Enable audio effects · test sound"
     },
     "storage": {
+      "guestHint": "Guest settings are saved in this browser.",
+      "profileHint": "Game settings are saved to your profile. Window positions and diagnostics stay on this device.",
+      "pendingHint": "Profile settings are not yet available.",
       "title": "Settings could not be saved or loaded",
       "readFailed": "{setting}: The saved settings could not be read.",
       "parseFailed": "{setting}: The saved settings are invalid.",
       "writeFailed": "{setting}: The change could not be saved. Previously saved values are unchanged.",
       "retry": "Try again",
       "areas": {
+        "profile": "Player profile",
         "gameplay": "Gameplay",
         "actionPanelPosition": "Action panel position",
         "debugPosition": "AI diagnostics position",
@@ -308,7 +312,7 @@
       "decksHelp": "Create, edit, and validate your Runner and Corp decks.",
       "gamesHelp": "Find public games or join an open lobby.",
       "recentHelp": "Open your recently played games, replays, and gamebooks.",
-      "optionsHelp": "Adjust language, display, tooltips, audio, and local convenience settings.",
+      "optionsHelp": "Adjust language, display, tooltips, audio, and convenience settings.",
       "ariaLabel": "Active game and tools",
       "startAriaLabel": "Start sections",
       "play": "Play",

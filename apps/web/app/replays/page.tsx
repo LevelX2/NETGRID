@@ -22,6 +22,13 @@ import {
   CardScaleSettingsContext,
   CardTooltipSettingsContext,
 } from "../../features/cards/card-display-settings";
+import { useAccountSession } from "../../features/account/useAccountSession";
+import {
+  useProfileIssues,
+  ProfilePreferences,
+  useProfileStorage,
+} from "../../features/settings/ProfilePreferences";
+import { profileGroup } from "../../features/settings/profile-storage";
 import { usePersistentCardScaleSettings } from "../../features/cards/usePersistentCardScaleSettings";
 import { PreferenceStorageNotice } from "../../features/settings/PreferenceStorageNotice";
 import type { PreferenceStorageFailure } from "../../features/settings/preference-storage";
@@ -94,6 +101,16 @@ type ReplayView = {
 };
 
 export default function ReplayPage() {
+  const session = useAccountSession();
+  return (
+    <ProfilePreferences session={session}>
+      <ReplayContent />
+    </ProfilePreferences>
+  );
+}
+function ReplayContent() {
+  const profileIssues = useProfileIssues();
+  const profile = useProfileStorage();
   const phone = usePhoneBoard();
   const runFortRef = useRef<HTMLElement>(null);
   const t = useTranslations("Replay");
@@ -135,11 +152,18 @@ export default function ReplayPage() {
   const [boardSettingsIssue, setBoardSettingsIssue] =
     useState<PreferenceStorageFailure | null>(null);
   const reloadBoardSettings = useCallback(() => {
+    if (profile === null) {
+      setBoardSettingsLoaded(false);
+      return false;
+    }
     let failedKey = "";
     try {
       const settings = loadReplayBoardSettings((key) => {
         failedKey = key;
-        return readLocalStorage(key);
+        if (!profile) return readLocalStorage(key);
+        const group = profileGroup(key);
+        if (!group) throw new Error("unknown_replay_preference");
+        return profile.values[group] ?? null;
       });
       setBoardSettings(settings);
       setBoardSettingsLoaded(true);
@@ -154,7 +178,7 @@ export default function ReplayPage() {
       });
       return false;
     }
-  }, []);
+  }, [profile]);
 
   useEffect(() => {
     reloadBoardSettings();
@@ -436,6 +460,7 @@ export default function ReplayPage() {
       ) : null}
       <PreferenceStorageNotice
         issues={[
+          ...profileIssues,
           ...cardScaleSettings.storageIssues,
           ...(boardSettingsIssue
             ? [{ ...boardSettingsIssue, retry: reloadBoardSettings }]
