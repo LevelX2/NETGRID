@@ -329,9 +329,9 @@ werden sichtbar übersprungen. Pfade außerhalb der ausdrücklich gebundenen
 Verzeichnisse und Reparse-Points in Artefaktpfaden werden abgewiesen.
 
 Lokale Branches bleiben standardmäßig erhalten. Optional ergänzt
-`-IncludeBranches` die Löschung der geprüften Branches. Es gelten weiterhin
-Ancestor-Prüfung, unveränderter Commit, mindestens drei Tage seit der letzten
-protokollierten Git-Nutzung, kein ausgecheckter Worktree und kein Upstream.
+`-IncludeBranches` die Löschung der geprüften Branches ohne Wartefrist.
+Der geprüfte Commit muss unverändert und vollständig in `main` enthalten sein.
+Der Branch darf in keinem Worktree ausgecheckt sein und keinen Upstream haben.
 Ein gleichnamiger Remote-Branch verhindert die Löschung; Remote-Branches
 werden nie gelöscht. Diese Option liest die aktuellen Branchköpfe von
 `origin` und benötigt dessen Erreichbarkeit.
