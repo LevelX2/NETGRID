@@ -259,6 +259,7 @@ vor dem Entfernen. Keine Variante gibt danach noch einen Zugriff.
 | --- | ---: | --- | --- | --- |
 | CM-C011 | 1011 | `chrysalid_matrix_cm-c011` | Die Faust im Glas / A Fist in the Jar | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c011.png) |
 | CM-R013 | 1050 | `chrysalid_matrix_cm-r013` | Fest verdrahtet / Hardwired Customization | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r013.png) |
+| CM-R021 | 1058 | `chrysalid_matrix_cm-r021` | Aubrey, Cowboy in Ausbildung / Aubrey, Apprentice Cowboy | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r021.png) |
 
 CM-R013: Eine zusätzliche, an die installierte Quelle gebundene
 Run-Aktion je Runner-Zug. Sie hat kein eigenes Ausgabenlimit und
@@ -278,3 +279,12 @@ erfolgreiche Run auf diesem Fort entfernt ihn. Alle normalen und
 erzwungenen Ziele sowie Weiterleitungen sind an dieselbe
 Zielprüfung gebunden. Die Runner-KI verwendet nur den
 öffentlichen Marker, keine verdeckte Kartendefinition.
+
+CM-R021: Solange Aubrey installiert ist, erhält die Karte ihren
+Bankcredit je eigenem Zug; die Abhebung kostet eine Aktion.
+Zwei Credits am Zugende lösen zwei echte aufeinanderfolgende
+Runs aus. Bei einem oder zwei Fehlschlägen entstehen exakt eine
+oder zwei zukünftige Aktionsschulden. Nach einem spielentscheidenden
+ersten Run wird kein zweiter gestartet. Run-Steuer und -Sperren
+werden pro Run neu geprüft. Eine noch mögliche R013-Pflichtaktion
+liegt vor dem Aubrey-Zugendfenster.

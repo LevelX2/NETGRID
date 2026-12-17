@@ -1,5 +1,9 @@
 import { unusedMandatoryRunnerRunSources } from "../../ability-engine/runner-mandatory-run-action";
 import {
+  bindRunnerEndRunPairRun,
+  markRunnerEndRunPairRunStarted,
+} from "./runner-end-run-pair";
+import {
   isCardDefinitionId,
   type CardInstanceId,
   type GameState,
@@ -59,6 +63,11 @@ export function executeStartRunAction(
   >;
   assertRunStartEligible(host.state, serverId);
   const flags = host.turn.ensureRunnerTurnFlags();
+  const endTurnRunPair = bindRunnerEndRunPairRun(
+    host.state,
+    legalAction,
+    serverId,
+  );
   const requiredInstallRun = verifyRequiredInstallRunAction(
     host.state,
     legalAction,
@@ -66,7 +75,7 @@ export function executeStartRunAction(
   const pendingSequence = nextMultiServerSuccessSequence(flags);
   const nextSequenceServerId = pendingSequence?.pendingServerIds[0];
   const bodyweightExtraRunPending = flags.successfulRunExtraRunPending === true;
-  if (!requiredInstallRun && bodyweightExtraRunPending) {
+  if (!endTurnRunPair && !requiredInstallRun && bodyweightExtraRunPending) {
     if (
       legalAction.payload?.bonusRunNoClick !== true ||
       !isCardDefinitionId(legalAction.payload?.bonusRunSource) ||
@@ -75,7 +84,12 @@ export function executeStartRunAction(
       throw new Error(
         "Das unmittelbare Bodyweight-Fenster erlaubt nur den angebotenen Bonus-Run.",
       );
-  } else if (!requiredInstallRun && pendingSequence && nextSequenceServerId) {
+  } else if (
+    !endTurnRunPair &&
+    !requiredInstallRun &&
+    pendingSequence &&
+    nextSequenceServerId
+  ) {
     if (
       legalAction.payload?.multiServerSuccessSequenceRun !== true ||
       legalAction.payload?.bonusRunNoClick !== true
@@ -137,7 +151,9 @@ export function executeStartRunAction(
     ].sort();
     host.state.runner.clicks += 1;
   }
-  if (requiredInstallRun) {
+  if (endTurnRunPair) {
+    markRunnerEndRunPairRunStarted(host.state, endTurnRunPair, legalAction);
+  } else if (requiredInstallRun) {
     completeRequiredInstallRun(host.state);
   } else if (legalAction.payload?.bonusRunNoClick === true) {
     if (legalAction.payload?.multiServerSuccessSequenceRun !== true) {

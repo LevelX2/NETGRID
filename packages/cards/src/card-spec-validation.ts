@@ -2117,6 +2117,18 @@ export function assertCardSpecContract(spec: CardSpec): void {
       );
   }
   if (
+    bypass?.kind === "end_turn_consecutive_run_pair" &&
+    (identity.side !== "runner" ||
+      identity.cardType !== "resource" ||
+      bypass.price !== 2 ||
+      bypass.runCount !== 2 ||
+      bypass.debtIfBothSuccessful !== 1 ||
+      bypass.debtOtherwise !== 2 ||
+      bypass.limit !== "once_per_turn" ||
+      bypass.visibility !== "public")
+  )
+    invalid("$cardSpec.engine.runnerUtilityLongtail", "requires the exact paid Runner end-turn pair and 1/2 action debt");
+  if (
     bypass?.kind === "end_turn_die_return_installed_program" &&
     (identity.side !== "runner" ||
       identity.cardType !== "resource" ||

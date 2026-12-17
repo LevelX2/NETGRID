@@ -1,4 +1,5 @@
 import { releaseRunDestinationLockOnSuccess } from "./run-destination-lock";
+import { recordRunnerEndRunPairResult } from "./runner-end-run-pair";
 import { addRunnerCausedBadPublicity } from "../../mechanics/runner-bad-publicity";
 import { settleRunnerRunCreditRepayments } from "./run-end-credit-repayment";
 import { queueHackCounterDecayForRunEnd } from "./hack-counter-run-end";
@@ -118,7 +119,12 @@ export function handleRunEndCleanup(
     applyV181SuccessfulRunCounterTriggers(host, run, legalAction);
   if (!resumeAfterTag && run && successful)
     host.followups.applySuccessfulRunEndCreditTriggers(legalAction);
-  if (!resumeAfterTag && run && successful)
+  if (
+    !resumeAfterTag &&
+    run &&
+    successful &&
+    !host.state.runnerTurnFlags?.runnerEndRunPair
+  )
     host.followups.applySuccessfulRunExtraRunFollowup(legalAction);
   if (!resumeAfterTag && run)
     applyRunEndVirusAccessTrashCounterRemoval(host, run, legalAction);
@@ -156,6 +162,9 @@ export function handleRunEndCleanup(
       stateChanged: true,
     };
   }
+  const endTurnRunPair = run
+    ? recordRunnerEndRunPairResult(host.state, run, successful, legalAction)
+    : false;
   const sequenceRun = run
     ? applyMultiServerSuccessSequenceRunResult(
         host,
@@ -195,13 +204,13 @@ export function handleRunEndCleanup(
         host,
         run,
         legalAction,
-        sequenceRun.deferActionDebtConsumption === true,
+        endTurnRunPair || sequenceRun.deferActionDebtConsumption === true,
       )
     : { handled: false };
   if (!runEndTrash.handled)
     finalizeRunEndCleanup(
       host,
-      sequenceRun.deferActionDebtConsumption === true,
+      endTurnRunPair || sequenceRun.deferActionDebtConsumption === true,
       legalAction,
     );
   return {
@@ -577,7 +586,11 @@ export function applyBadPublicityRunAftermath(
   }
   if (badPublicityAdded <= 0) return false;
   const before = host.state.corp.badPublicity;
-  badPublicityAdded = addRunnerCausedBadPublicity(host.state, badPublicityAdded, aftermath.sourceDefinitionId);
+  badPublicityAdded = addRunnerCausedBadPublicity(
+    host.state,
+    badPublicityAdded,
+    aftermath.sourceDefinitionId,
+  );
   if (badPublicityAdded === 0) return false;
   if (legalAction) {
     legalAction.payload = {
