@@ -695,6 +695,12 @@ export type KnownHintActionCapacityExpiration =
   (typeof KNOWN_HINT_ACTION_CAPACITY_EXPIRATIONS)[number];
 
 export type AiHintStructuredEffect = {
+  runDestinationLock?: {
+    counterType: "jar";
+    activation: "installed_access_only";
+    limit: "one_global_counter";
+    expiresOn: "successful_run_on_marked_fort";
+  };
   searchToGrip?: {
     optional: boolean;
     revealToCorp: boolean;
@@ -1454,6 +1460,27 @@ function validateEffects(
       `${effectPath}.withdrawalMaximum`,
       issues,
     );
+    if (effect.runDestinationLock !== undefined) {
+      const lock = effect.runDestinationLock;
+      if (
+        !isRecord(lock) ||
+        lock.counterType !== "jar" ||
+        lock.activation !== "installed_access_only" ||
+        lock.limit !== "one_global_counter" ||
+        lock.expiresOn !== "successful_run_on_marked_fort" ||
+        effect.kind !== "remote_protection" ||
+        effect.scope !== "fort" ||
+        effect.timing !== "on_access" ||
+        effect.target !== "run.lock_to_accessed_fort"
+      )
+        addIssue(
+          issues,
+          "error",
+          "invalid_shape",
+          `${effectPath}.runDestinationLock`,
+          "Expected a globally unique fort marker applied on installed access and cleared by a successful run there.",
+        );
+    }
     if (effect.installedCardSacrifice !== undefined) {
       const cost = effect.installedCardSacrifice;
       if (

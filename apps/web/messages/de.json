@@ -2735,6 +2735,8 @@
       "actionResolved": "{subject}: Aktion ausgeführt."
     },
     "effect": {
+      "fortRunDestinationLocked": "{source}: Glasmarker auf {server}. Nur auf dieses Fort sind Runs erlaubt, bis dort ein Run erfolgreich ist.",
+      "fortRunDestinationReleased": "{source}: Der erfolgreiche Run auf {server} entfernt den Glasmarker. Die Fort-Sperre endet.",
       "serverRunProhibitedUntilTurnEnd": "{source}: Bis Zugende sind keine neuen Runs auf {server} erlaubt. Der laufende Run geht weiter.",
       "icebreakerSelfStrengthAdded": "{card} erhält +{amount} Stärke.",
       "icebreakerSelfStrengthEnded": "{card} verliert ihren Stärkebonus (−{amount}).",
@@ -3666,6 +3668,7 @@
       "cyberPsychosisRemoved": "{source}: Der Runner trasht {target} und entfernt einen Marker (noch {total}).",
       "cyberPsychosisRedirect": "{source} würfelt eine {die}: Der Run wird auf {fort} umgeleitet.",
       "cyberPsychosisJackOut": "{source} würfelt eine {die}: Der Runner stöpselt vor Begegnung oder Zugriff aus.",
+      "cyberPsychosisRedirectProhibited": "{source}: Wurf {die}. Der Glasmarker verhindert die Umleitung; der Run auf {fort} geht weiter.",
       "cyberPsychosisContinues": "{source} würfelt eine {die}: Der Run setzt sich auf {fort} fort.",
       "centralPileShuntToHq": "{source}: Karten aus dem HQ statt aus F&E; installierte F&E-Upgrades bleiben zugänglich.",
       "centralPileShuntToRd": "{source}: Karten aus F&E statt aus dem HQ; installierte HQ-Upgrades bleiben zugänglich.",
@@ -3909,6 +3912,7 @@
       "counter_tax": "Tax-Counter",
       "counter_vienna": "Vienna-Counter",
       "counter_pipe": "Pipe-Counter",
+      "counter_jar": "Glasmarker",
       "counter_spy": "Spy-Counter",
       "counter_bit": "Bit-Counter",
       "counter_partition": "Partitionsmarker",

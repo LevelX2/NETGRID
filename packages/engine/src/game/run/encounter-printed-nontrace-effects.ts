@@ -1,3 +1,4 @@
+import { canRunOnFort } from "./run-destination-lock";
 import { finishCounterReserveEncounter } from "../../mechanics/ice-counter-reserve";
 import { resolveStealthLossPerSource } from "./stealth-loss-per-source";
 import { runnerIcebreakerCounterConditionMet } from "../../mechanics/encounter-icebreaker-counter";
@@ -840,6 +841,8 @@ export function prepareClassicDeflectorRedirect(
   legalAction?: LegalAction,
   callbacks?: EncounterPrintedNonTraceHost["callbacks"],
 ) {
+  if (!canRunOnFort(state, targetServerId))
+    throw Error("deflector_run_destination_locked");
   const server = mustServer(state, targetServerId);
   cleanupEncounterDurationMarkers({ state }, legalAction);
   finishCounterReserveEncounter(
@@ -866,7 +869,7 @@ function eligibleClassicDeflectorTargets(
   target: DeflectorTarget,
 ): CorpServer[] {
   return host.state.corp.servers.filter((server) =>
-    classicDeflectorCanTarget(target, server.id),
+    classicDeflectorCanTarget(target, server.id) && canRunOnFort(host.state, server.id),
   );
 }
 

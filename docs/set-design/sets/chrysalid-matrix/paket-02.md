@@ -257,6 +257,7 @@ vor dem Entfernen. Keine Variante gibt danach noch einen Zugriff.
 
 | Quellkennung | App-ID | Printing-ID | Titel | Illustration |
 | --- | ---: | --- | --- | --- |
+| CM-C011 | 1011 | `chrysalid_matrix_cm-c011` | Die Faust im Glas / A Fist in the Jar | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c011.png) |
 | CM-R013 | 1050 | `chrysalid_matrix_cm-r013` | Fest verdrahtet / Hardwired Customization | [Original-PNG](../../../../data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r013.png) |
 
 CM-R013: Eine zusätzliche, an die installierte Quelle gebundene
@@ -267,3 +268,13 @@ Entsprechend der Classic-Errata kann die Aktion eine erzwungene
 Aktionsschuld erfüllen. Das Trash-Verbot schränkt nur Korp-Karten
 ein, auf die der Runner während eines Runs zugreift; es schränkt
 keine anderen Trash-Effekte ein.
+
+
+CM-C011: Installierter Zugriff setzt den öffentlichen Glasmarker
+bei rezzter wie bei ungerezzter Karte, genau einmal. Er überlebt
+den Karten-Trash. Der Run, der ihn beim Zugriff erst platziert,
+hebt ihn nicht rückwirkend auf. Der nächste tatsächlich
+erfolgreiche Run auf diesem Fort entfernt ihn. Alle normalen und
+erzwungenen Ziele sowie Weiterleitungen sind an dieselbe
+Zielprüfung gebunden. Die Runner-KI verwendet nur den
+öffentlichen Marker, keine verdeckte Kartendefinition.

@@ -1,3 +1,4 @@
+import { releaseRunDestinationLockOnSuccess } from "./run-destination-lock";
 import { settleSuccessfulRunArchiveService } from "./successful-run-archive-service";
 import {
   COUNTER_SABOTAGE,
@@ -235,6 +236,7 @@ export function enterAccessFromSuccessfulRun(
   )
     run.runnerMaintenanceEntryAtSuccess =
       run.runnerMaintenanceEntryThisRun === true;
+  releaseRunDestinationLockOnSuccess(host.state, run, legalAction);
   captureSuccessfulRunTagCredits(host.state);
   recordSuccessfulRunnerTurnRun(host.state, successfulRunServerId(run));
   captureSuccessfulRunTagTolls(host.state);

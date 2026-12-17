@@ -1,3 +1,4 @@
+import { canRunOnFort } from "../run/run-destination-lock";
 import { resolveSuccessfulRunCounterSabotage } from "../run/successful-run-counter-sabotage";
 import { resolveRunnerDeckHostSwitchChoice } from "../install/runner-deck-host-switch";
 import { installCard as executeDeckHostInstallCard } from "../install/install-card";
@@ -523,6 +524,7 @@ export function createPendingChoiceRuntimeHosts(
         !intervention ||
         !targetServerId ||
         targetServerId !== intervention.targetServerId ||
+        !canRunOnFort(state, targetServerId) ||
         source.rezzed !== true ||
         deps.corpUtilityImplementationForCard(state, sourceCardId)?.kind !==
           "start_run_redirect_to_source_fort"

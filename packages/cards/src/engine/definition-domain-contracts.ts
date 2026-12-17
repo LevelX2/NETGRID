@@ -715,6 +715,11 @@ export type CardAccessEffectStepImplementation =
       visibility: "public";
     }
   | {
+      kind: "lock_runs_to_accessed_fort_until_success";
+      counterType: Extract<CounterType, "jar">;
+      visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
+    }
+  | {
       kind: "prohibit_accessed_fort_runs_until_turn_end";
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
     }

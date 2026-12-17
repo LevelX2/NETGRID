@@ -129,6 +129,26 @@ export function validateTurnState(errors: string[], state: GameState): void {
       receiptSerial > state.turnSerial!)
   )
     errors.push("runner_tag_receipt_turn_serial_invalid");
+  const destination = state.runnerRunDestinationLock;
+  if (
+    destination !== undefined &&
+    (!destination ||
+      destination.counterType !== "jar" ||
+      !Number.isSafeInteger(destination.placedDuringRunId) ||
+      destination.placedDuringRunId <= 0 ||
+      destination.placedDuringRunId > state.stateVersion + 1 ||
+      !state.corp.servers.some((server) => server.id === destination.serverId) ||
+      !cardImplementationForDefinitionId(destination.sourceDefinitionId)
+        ?.accessEffects?.some((effect) =>
+          "capabilityKey" in effect &&
+          effect.capabilityKey === destination.sourceAbilityId &&
+          effect.effects.some((step) =>
+            step.kind === "lock_runs_to_accessed_fort_until_success" &&
+            step.counterType === destination.counterType,
+          ),
+        ))
+  )
+    errors.push("runner_run_destination_lock_invalid");
   const runRestrictions = state.turnServerRunRestrictions;
   if (
     runRestrictions &&

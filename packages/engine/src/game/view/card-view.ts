@@ -1255,6 +1255,23 @@ export function agendaCostCounterDisplaysForServer(
   ];
 }
 
+export function runDestinationLockCounterDisplaysForServer(
+  state: GameState,
+  serverId: Exclude<ServerId, "new_remote">,
+): VisibleCard["counterDisplays"] {
+  const lock = state.runnerRunDestinationLock;
+  if (lock?.serverId !== serverId) return undefined;
+  return [{
+    id: lock.counterType,
+    amount: 1,
+    displayKind: "generic_counter",
+    label: "Jar counter",
+    ariaLabel: "1 Jar counter on this fort",
+    counterType: lock.counterType,
+    usageHint: "status_marker",
+  }];
+}
+
 export function spyCounterDisplaysForServer(
   state: GameState,
   serverId: Exclude<ServerId, "new_remote">,

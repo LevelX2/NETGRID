@@ -174,6 +174,14 @@ export type GameState = {
       amount: number;
     };
   };
+  /** A public fort counter, not an installed source or a turn flag. */
+  runnerRunDestinationLock?: {
+    serverId: Exclude<ServerId, "new_remote">;
+    sourceDefinitionId: CardDefinitionId;
+    sourceAbilityId: string;
+    counterType: Extract<CounterType, "jar">;
+    placedDuringRunId: RunId;
+  };
   /** Paid/resolved fort restrictions survive their source, but never their turn. */
   turnServerRunRestrictions?: Array<{
     turnSerial: number;

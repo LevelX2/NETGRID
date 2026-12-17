@@ -425,6 +425,9 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   tooltipVariableSubtypeAria: "{card} is currently rezzed as {current}",
   tooltipVariableSubtype:
     "{card} is currently rezzed as {current}. Printed subtypes: {printed}.",
+  statusRunProhibitedByDestinationLock: "{source}: The Runner may only run on the fort with the Jar counter.",
+  badgeJar: "Jar",
+  tooltipJar: "Jar counter: only this fort may be run until a successful run here.",
   statusRunProhibitedUntilTurnEnd:
     "{source}: No new runs on this fort until the end of this turn. The current run continues.",
   statusRunProhibited:
@@ -1476,6 +1479,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipVariableSubtypeAria: "{card} ist aktuell als {current} gerezzt",
   tooltipVariableSubtype:
     "{card} ist aktuell als {current} gerezzt. Gedruckte Subtypen: {printed}.",
+  statusRunProhibitedByDestinationLock: "{source}: Der Runner darf nur auf das Fort mit dem Glasmarker einen Run machen.",
+  badgeJar: "Glas",
+  tooltipJar: "Glasmarker: Nur auf dieses Fort sind Runs erlaubt, bis dort ein Run erfolgreich ist.",
   statusRunProhibitedUntilTurnEnd:
     "{source}: Bis Zugende sind keine neuen Runs auf dieses Fort erlaubt. Der laufende Run geht weiter.",
   statusRunProhibited:
@@ -2553,6 +2559,9 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "{card} est actuellement activée en tant que {current}",
   tooltipVariableSubtype:
     "{card} est actuellement activée en tant que {current}. Sous-types imprimés : {printed}.",
+  statusRunProhibitedByDestinationLock: "{source} : le Runner ne peut pirater que le fort qui porte le marqueur Bocal.",
+  badgeJar: "Bocal",
+  tooltipJar: "Marqueur Bocal : seul ce fort peut être piraté jusqu’à un piratage réussi ici.",
   statusRunProhibitedUntilTurnEnd:
     "{source} : aucun nouveau piratage de ce fort jusqu’à la fin du tour. Le piratage en cours continue.",
   statusRunProhibited:

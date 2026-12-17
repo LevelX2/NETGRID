@@ -460,6 +460,7 @@ export function cleanupEmptyRemotes(state: GameState): void {
       server.ice.length > 0 ||
       server.root.length > 0 ||
       state.run?.attackedServerId === server.id ||
+      state.runnerRunDestinationLock?.serverId === server.id ||
       (state.corpUpgradeExchange?.stage === "install" &&
         state.corpUpgradeExchange.serverId === server.id),
   );

@@ -33,6 +33,7 @@ const COUNTER_TYPES = new Set([
   "vienna",
   "pipe",
   "spy",
+  "jar",
   "bit",
   "virus",
   "power",

@@ -1,3 +1,4 @@
+import { canRunOnFort } from "./run-destination-lock";
 import {
   RandomPurposeCode,
   type CardInstanceId,
@@ -44,7 +45,7 @@ type Callbacks = {
 
 function otherForts(state: GameState, receipt: Receipt) {
   return state.corp.servers
-    .filter((server) => server.id !== receipt.fortId)
+    .filter((server) => server.id !== receipt.fortId && canRunOnFort(state, server.id))
     .sort((a, b) => a.id.localeCompare(b.id));
 }
 

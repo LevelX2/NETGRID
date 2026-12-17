@@ -1,6 +1,6 @@
 # Chrysalid Matrix · Spoilerliste
 
-[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 66 registriert · 8 nur in der Quelle
+[Alle Sets](README.md) · [Legende](README.md#legende) · 74 Karten · 67 registriert · 7 nur in der Quelle
 
 Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nummern entsprechen den aufgedruckten Nummern der Korp- und Runner-Karten.
 
@@ -12,7 +12,7 @@ Chrysalid Matrix v1.1e2 von Skipper Pickle, 1998–2003, korrigiert 2011. Die Nu
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 36 von 37 Karten registriert
+[Original-PDF · Korp](../source/PrivateScans/expansions/chrysalid-matrix/originals/Netrunner-1_1e2-Chrysalid-Matrix-VO-Corpo.pdf) · 37 von 37 Karten registriert
 
 ### Agenda
 
@@ -116,7 +116,7 @@ A, [2]: Choose a rezzed sysop, derez it, and move it to any other existing fort 
 
 #### CM-C011 · Die Faust im Glas / A fist in the Jar
 
-**Node – Ambush / Unique** · Rez 2 · Trashkosten 0 · Rare · **Nur Quelle** · PDF S. 2 · Zeile 1 · Spalte 2
+**Node – Ambush / Unique** · Rez 2 · Trashkosten 0 · Rare · [ID 1011](../../packages/cards/src/specs/chrysalid-matrix/chrysalid_matrix_cm-c011_a-fist-in-the-jar.card-spec.ts) · **Spielbar** · Vollkartensatz ausstehend · PDF S. 2 · Zeile 1 · Spalte 2
 
 **DE** Greift der Runner auf diese installierte Karte zu und liegt noch in keinem Fort ein Glasmarker, lege einen Glasmarker in dieses Fort. Der Runner kann nur Runs auf das Fort mit dem Glasmarker durchführen. Sobald er einen erfolgreichen Run auf dieses Fort durchführt, entferne alle Glasmarker aus dem Spiel.<br>
 Es darf jeweils nur eine einzigartige Karte desselben Namens im Spiel sein. Sind mehrere im Spiel, trashe alle bis auf eine.

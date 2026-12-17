@@ -1853,6 +1853,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
   }
   assertVirusCounterScope(engine.virusCounter);
   assertAccessTrashCounterBindings(engine.accessEffects);
+  assertPersistentFortRunLockBindings(engine.accessEffects, identity.side, identity.cardType);
   assertBreakSubroutineCostBindings(
     engine.modifiers,
     identity.side,
@@ -4367,6 +4368,34 @@ function assertIcebreakerStrengthModifiers(
         "requires active installed Runner icebreakers and a supported installation or encountered ICE condition",
       );
   });
+}
+
+function assertPersistentFortRunLockBindings(
+  value: unknown, side: unknown, cardType: unknown,
+): void {
+  if (!Array.isArray(value)) return;
+  for (const [effectIndex, effect] of value.entries()) {
+    if (!Array.isArray(effect?.effects)) continue;
+    for (const [index, raw] of effect.effects.entries()) {
+      if (raw?.kind !== "lock_runs_to_accessed_fort_until_success") continue;
+      const path = `$cardSpec.engine.accessEffects[${effectIndex}].effects[${index}]`;
+      const step = closedObject(raw, new Set(["kind", "counterType", "visibility"]), path);
+      if (
+        side !== "corp" ||
+        !["asset", "upgrade", "agenda"].includes(String(cardType)) ||
+        effect.kind !== "on_access" ||
+        effect.installedSourceActivation !== "any_rez_state" ||
+        !Array.isArray(effect.sourceZones) ||
+        effect.sourceZones.length !== 1 ||
+        effect.sourceZones[0] !== "installed" ||
+        effect.cost !== undefined ||
+        effect.optional === true ||
+        step.counterType !== "jar" ||
+        step.visibility !== "hidden_info_barrier"
+      )
+        invalid(path, "requires mandatory installed access and one persistent Jar counter");
+    }
+  }
 }
 
 function assertAccessTrashCounterBindings(value: unknown): void {

@@ -1039,6 +1039,7 @@ export function deriveGenericTypedHintOverlay(
       [
         "add_runner_counter",
         "prohibit_accessed_fort_runs_until_turn_end",
+        "lock_runs_to_accessed_fort_until_success",
         "damage",
         "damage_from_source_advancement_counters",
         "trace",
@@ -1057,6 +1058,22 @@ export function deriveGenericTypedHintOverlay(
       overlay.functionSignals.push("access.punish", "remote.ambush");
     }
     for (const effect of access.effects) {
+      if (effect.kind === "lock_runs_to_accessed_fort_until_success") {
+        overlay.effects.push({
+          kind: "remote_protection",
+          scope: "fort",
+          timing: "on_access",
+          target: "run.lock_to_accessed_fort",
+          finite: true,
+          sameServerAsSource: true,
+          runDestinationLock: {
+            counterType: effect.counterType,
+            activation: "installed_access_only",
+            limit: "one_global_counter",
+            expiresOn: "successful_run_on_marked_fort",
+          },
+        });
+      }
       if (effect.kind === "reduce_current_access_queue") {
         overlay.effects.push({
           kind: "remote_protection",
