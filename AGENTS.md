@@ -177,7 +177,11 @@ Umfang auf den aktuellen Stand bringen. Erforderliche Nachweise erhalten.
   bleiben bis zum Abschluss ihres Auftrags an ihrem bisherigen Ort.
 - Andere Threads dürfen bereits eigene Commit-Stände haben; wir richten den Fokus auf Konflikte gezielt im Integrationspunkt (`main`) aus.
 
-- Push, Pull Request und Remote-Integration brauchen eine ausdrückliche Freigabe.
+- Push, Pull Request und Remote-Integration benötigen einen ausdrücklichen Auftrag.
+  Ein direkter Auftrag wie „Git push“ oder „GitHub push“ ist bereits
+  die vollständige Freigabe für den normalen Push auf den konfigurierten
+  Upstream. Keine erneute Bestätigung einholen.
+  Force-Push und abweichende Remote-Ziele benötigen eine eigene Freigabe.
 - Lokale Laufzeitdaten, SQLite-Dateien, temporäre Daten, Builds, Caches und Secrets bleiben unversioniert.
 
 ### Bereinigung
