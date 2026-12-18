@@ -59,7 +59,7 @@ function selectorBlock(selector: string): string {
 describe("run window layering", () => {
   it("renders engine-owned single-choice actions directly in the run window", () => {
     expect(runTimelineOverlaySource).toContain(
-      'action.type === "resolve_choice"',
+      "isRunWindowChoice(view, action)",
     );
     expect(runTimelineOverlaySource).toContain(
       'data-testid="run-choice-action-bar"',
