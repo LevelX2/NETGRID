@@ -79,8 +79,8 @@ describe("account match-start preferences HTTP API", () => {
       expect(preflight.headers.get("access-control-allow-methods")).toContain(
         "DELETE",
       );
-      const standards = accountDecks.listStandards();
-      const runner = standards.find((deck) => deck.side === "runner")!;
+      // King of the Road is legal in the Original Set pool used below.
+      const runner = accountDecks.getStandard("standard_runner_adb10896");
       const corp = accountDecks.getStandard("standard_corp_original_speed_v10");
       const copiedCorp = await accountDecks.copyStandard(
         alpha.accountId,

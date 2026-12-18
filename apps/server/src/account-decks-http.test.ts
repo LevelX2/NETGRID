@@ -124,7 +124,10 @@ describe("account deck HTTP API", () => {
 
       const alpha = await login(baseUrl, "alpha", PASSWORD_A);
       const beta = await login(baseUrl, "beta", PASSWORD_B);
-      const standard = standardsPayload.catalog.decks[0]!;
+      const standard = accountDecks.getStandard("standard_runner_adb10896");
+      expect(standardsPayload.catalog.decks).toContainEqual(
+        expect.objectContaining({ standardDeckId: standard.standardDeckId }),
+      );
       const copied = await fetch(`${baseUrl}/api/account/decks/copy-standard`, {
         method: "POST",
         headers: authHeaders(alpha),
@@ -285,9 +288,9 @@ describe("account deck HTTP API", () => {
     );
     const baseUrl = await listen(handle);
     try {
-      const standards = accountDecks.listStandards();
-      const runner = standards.find((deck) => deck.side === "runner")!;
-      const corp = standards.find((deck) => deck.side === "corp")!;
+      // King of the Road and Original Speed both fit the requested pool.
+      const runner = accountDecks.getStandard("standard_runner_adb10896");
+      const corp = accountDecks.getStandard("standard_corp_original_speed_v10");
       const runnerSnapshot = (
         (await (
           await fetch(
