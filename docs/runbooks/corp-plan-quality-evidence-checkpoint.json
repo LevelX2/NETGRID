@@ -1,0 +1,1435 @@
+{
+  "base": "5ef49173bd4cbbbfe69d236dffa0b014e066dfbb",
+  "boundCounterproofs": {
+    "attemptedOrigins": 209,
+    "byCorpDeck": {
+      "standard_classic_corp_remote_lab_deflection_2026_07_01": {
+        "attempts": 17,
+        "confirmedCompletedGames": 34,
+        "status:pair": 17,
+        "winnerDelta:0": 13,
+        "winnerDelta:1": 4
+      },
+      "standard_classic_corp_superserum_control_grid_2026_07_01": {
+        "attempts": 20,
+        "confirmedCompletedGames": 40,
+        "status:pair": 20,
+        "winnerDelta:-1": 1,
+        "winnerDelta:0": 17,
+        "winnerDelta:1": 2
+      },
+      "standard_corp_chrome_rush_bureau": {
+        "attempts": 18,
+        "confirmedCompletedGames": 34,
+        "status:counterfactual-rejected": 1,
+        "status:no-pair": 1,
+        "status:pair": 16,
+        "winnerDelta:-1": 2,
+        "winnerDelta:0": 13,
+        "winnerDelta:1": 1
+      },
+      "standard_corp_ivory_bastion": {
+        "attempts": 19,
+        "confirmedCompletedGames": 38,
+        "status:pair": 19,
+        "winnerDelta:-1": 1,
+        "winnerDelta:0": 18
+      },
+      "standard_corp_original_speed_v10": {
+        "attempts": 16,
+        "confirmedCompletedGames": 32,
+        "status:pair": 16,
+        "winnerDelta:-1": 1,
+        "winnerDelta:0": 15
+      },
+      "standard_corp_rent_to_own_war_engine": {
+        "attempts": 17,
+        "confirmedCompletedGames": 34,
+        "status:pair": 17,
+        "winnerDelta:-1": 2,
+        "winnerDelta:0": 14,
+        "winnerDelta:1": 1
+      },
+      "standard_corp_shadoe_tag_bag": {
+        "attempts": 13,
+        "confirmedCompletedGames": 26,
+        "status:pair": 13,
+        "winnerDelta:-1": 1,
+        "winnerDelta:0": 11,
+        "winnerDelta:1": 1
+      },
+      "standard_corp_trq10_a3_2": {
+        "attempts": 18,
+        "confirmedCompletedGames": 36,
+        "status:pair": 18,
+        "winnerDelta:-1": 2,
+        "winnerDelta:0": 15,
+        "winnerDelta:1": 1
+      },
+      "standard_corp_tycho_ice_stack": {
+        "attempts": 20,
+        "confirmedCompletedGames": 40,
+        "status:pair": 20,
+        "winnerDelta:-1": 3,
+        "winnerDelta:0": 16,
+        "winnerDelta:1": 1
+      },
+      "standard_corp_universal_fast_advance": {
+        "attempts": 16,
+        "confirmedCompletedGames": 32,
+        "status:pair": 16,
+        "winnerDelta:-1": 1,
+        "winnerDelta:0": 14,
+        "winnerDelta:1": 1
+      },
+      "standard_proteus_corp_hidden_node_control_2026_05_25": {
+        "attempts": 18,
+        "confirmedCompletedGames": 34,
+        "status:pair": 17,
+        "status:worker_timeout": 1,
+        "winnerDelta:0": 16,
+        "winnerDelta:1": 1
+      },
+      "standard_proteus_corp_variable_ice_gauntlet_2026_05_25": {
+        "attempts": 17,
+        "confirmedCompletedGames": 32,
+        "status:pair": 16,
+        "status:worker_timeout": 1,
+        "winnerDelta:0": 16
+      }
+    },
+    "confirmedCompletedGames": 412,
+    "exclusionClasses": {
+      "action_limit": 1,
+      "no-pair": 1,
+      "worker_timeout_progress_unknown": 2
+    },
+    "roleContrastAndWinnerDelta": [
+      {
+        "alternative": "economy",
+        "pairs": 3,
+        "reference": "ambush",
+        "winnerDelta": 0
+      },
+      {
+        "alternative": "hand",
+        "pairs": 1,
+        "reference": "ambush",
+        "winnerDelta": 0
+      },
+      {
+        "alternative": "economy",
+        "pairs": 3,
+        "reference": "defense",
+        "winnerDelta": -1
+      },
+      {
+        "alternative": "economy",
+        "pairs": 21,
+        "reference": "defense",
+        "winnerDelta": 0
+      },
+      {
+        "alternative": "economy",
+        "pairs": 1,
+        "reference": "defense",
+        "winnerDelta": 1
+      },
+      {
+        "alternative": "score",
+        "pairs": 1,
+        "reference": "defense",
+        "winnerDelta": 0
+      },
+      {
+        "alternative": "defense",
+        "pairs": 20,
+        "reference": "economy",
+        "winnerDelta": 0
+      },
+      {
+        "alternative": "defense",
+        "pairs": 2,
+        "reference": "economy",
+        "winnerDelta": 1
+      },
+      {
+        "alternative": "economy",
+        "pairs": 2,
+        "reference": "economy",
+        "winnerDelta": -1
+      },
+      {
+        "alternative": "economy",
+        "pairs": 11,
+        "reference": "economy",
+        "winnerDelta": 0
+      },
+      {
+        "alternative": "hand",
+        "pairs": 1,
+        "reference": "economy",
+        "winnerDelta": 0
+      },
+      {
+        "alternative": "hand",
+        "pairs": 1,
+        "reference": "economy",
+        "winnerDelta": 1
+      },
+      {
+        "alternative": "remote",
+        "pairs": 7,
+        "reference": "economy",
+        "winnerDelta": 0
+      },
+      {
+        "alternative": "score",
+        "pairs": 3,
+        "reference": "economy",
+        "winnerDelta": -1
+      },
+      {
+        "alternative": "score",
+        "pairs": 22,
+        "reference": "economy",
+        "winnerDelta": 0
+      },
+      {
+        "alternative": "score",
+        "pairs": 2,
+        "reference": "economy",
+        "winnerDelta": 1
+      },
+      {
+        "alternative": "economy",
+        "pairs": 4,
+        "reference": "hand",
+        "winnerDelta": 0
+      },
+      {
+        "alternative": "remote",
+        "pairs": 1,
+        "reference": "hand",
+        "winnerDelta": 0
+      },
+      {
+        "alternative": "score",
+        "pairs": 1,
+        "reference": "hand",
+        "winnerDelta": 0
+      },
+      {
+        "alternative": "economy",
+        "pairs": 1,
+        "reference": "remote",
+        "winnerDelta": -1
+      },
+      {
+        "alternative": "economy",
+        "pairs": 3,
+        "reference": "remote",
+        "winnerDelta": 0
+      },
+      {
+        "alternative": "defense",
+        "pairs": 6,
+        "reference": "score",
+        "winnerDelta": 0
+      },
+      {
+        "alternative": "economy",
+        "pairs": 5,
+        "reference": "score",
+        "winnerDelta": -1
+      },
+      {
+        "alternative": "economy",
+        "pairs": 76,
+        "reference": "score",
+        "winnerDelta": 0
+      },
+      {
+        "alternative": "economy",
+        "pairs": 7,
+        "reference": "score",
+        "winnerDelta": 1
+      }
+    ],
+    "scope": "Targeted same-prefix alternatives already offered by B. Not tests of excluded ICE starts.",
+    "statuses": {
+      "counterfactual-rejected": 1,
+      "no-pair": 1,
+      "pair": 205,
+      "worker_timeout": 2
+    },
+    "terminalCorpPointDeltaHistogram": {
+      "-1": 8,
+      "-2": 3,
+      "-3": 3,
+      "-4": 3,
+      "-5": 4,
+      "-7": 2,
+      "-8": 1,
+      "0": 149,
+      "1": 11,
+      "2": 9,
+      "3": 3,
+      "4": 1,
+      "5": 2,
+      "6": 1,
+      "7": 2,
+      "8": 3
+    },
+    "validPairs": 205,
+    "winnerChanges": {
+      "-1": 14,
+      "0": 178,
+      "1": 13
+    },
+    "workerWallSeconds": 43002.49669936598
+  },
+  "broadExclusionClasses": {
+    "A:action_limit": 1,
+    "A:runner_coverage_encounter_ice": 1,
+    "B:action_limit": 1,
+    "B:runner_coverage_encounter_ice": 2
+  },
+  "illustrativeBoundPairs": [
+    {
+      "CorpWinnerDelta": -1,
+      "alternative": {
+        "actions": 310,
+        "points": {
+          "corp": 0,
+          "runner": 7
+        },
+        "scoringWindows": 0,
+        "winner": "runner"
+      },
+      "decision": {
+        "a": {
+          "action": "install_card",
+          "corpPointsBefore": 0,
+          "nextCorpScore": 224,
+          "projectedCorpScore": 0,
+          "role": "defense",
+          "runnerPoints": 3,
+          "site": "hq",
+          "turn": 11
+        },
+        "b": {
+          "action": "gain_credit",
+          "corpPointsBefore": 0,
+          "nextCorpScore": -1,
+          "projectedCorpScore": 0,
+          "role": "economy",
+          "runnerPoints": 3,
+          "site": null,
+          "turn": 11
+        },
+        "index": 87
+      },
+      "origin": "quality-broad-008",
+      "reference": {
+        "actions": 366,
+        "points": {
+          "corp": 8,
+          "runner": 3
+        },
+        "scoringWindows": 3,
+        "winner": "corp"
+      }
+    },
+    {
+      "CorpWinnerDelta": -1,
+      "alternative": {
+        "actions": 153,
+        "points": {
+          "corp": 3,
+          "runner": 7
+        },
+        "scoringWindows": 2,
+        "winner": "runner"
+      },
+      "decision": {
+        "a": {
+          "action": "install_card",
+          "corpPointsBefore": 2,
+          "nextCorpScore": 34,
+          "projectedCorpScore": 2,
+          "role": "remote",
+          "runnerPoints": 5,
+          "site": "new",
+          "turn": 11
+        },
+        "b": {
+          "action": "gain_credit",
+          "corpPointsBefore": 2,
+          "nextCorpScore": 34,
+          "projectedCorpScore": 2,
+          "role": "economy",
+          "runnerPoints": 5,
+          "site": null,
+          "turn": 11
+        },
+        "index": 74
+      },
+      "origin": "quality-broad-027",
+      "reference": {
+        "actions": 211,
+        "points": {
+          "corp": 8,
+          "runner": 5
+        },
+        "scoringWindows": 4,
+        "winner": "corp"
+      }
+    },
+    {
+      "CorpWinnerDelta": 1,
+      "alternative": {
+        "actions": 163,
+        "points": {
+          "corp": 8,
+          "runner": 4
+        },
+        "scoringWindows": 4,
+        "winner": "corp"
+      },
+      "decision": {
+        "a": {
+          "action": "gain_credit",
+          "corpPointsBefore": 0,
+          "nextCorpScore": 27,
+          "projectedCorpScore": 0,
+          "role": "economy",
+          "runnerPoints": 0,
+          "site": null,
+          "turn": 3
+        },
+        "b": {
+          "action": "install_card",
+          "corpPointsBefore": 0,
+          "nextCorpScore": 27,
+          "projectedCorpScore": 0,
+          "role": "defense",
+          "runnerPoints": 0,
+          "site": "hq",
+          "turn": 3
+        },
+        "index": 17
+      },
+      "origin": "quality-broad-032",
+      "reference": {
+        "actions": 135,
+        "points": {
+          "corp": 6,
+          "runner": 7
+        },
+        "scoringWindows": 3,
+        "winner": "runner"
+      }
+    },
+    {
+      "CorpWinnerDelta": -1,
+      "alternative": {
+        "actions": 271,
+        "points": {
+          "corp": 3,
+          "runner": 7
+        },
+        "scoringWindows": 1,
+        "winner": "runner"
+      },
+      "decision": {
+        "a": {
+          "action": "advance_card",
+          "corpPointsBefore": 0,
+          "nextCorpScore": 11,
+          "projectedCorpScore": 0,
+          "role": "score",
+          "runnerPoints": 3,
+          "site": "remote",
+          "turn": 23
+        },
+        "b": {
+          "action": "gain_credit",
+          "corpPointsBefore": 0,
+          "nextCorpScore": 24,
+          "projectedCorpScore": 0,
+          "role": "economy",
+          "runnerPoints": 3,
+          "site": null,
+          "turn": 23
+        },
+        "index": 180
+      },
+      "origin": "quality-broad-042",
+      "reference": {
+        "actions": 355,
+        "points": {
+          "corp": 7,
+          "runner": 6
+        },
+        "scoringWindows": 4,
+        "winner": "corp"
+      }
+    },
+    {
+      "CorpWinnerDelta": 1,
+      "alternative": {
+        "actions": 362,
+        "points": {
+          "corp": 8,
+          "runner": 5
+        },
+        "scoringWindows": 3,
+        "winner": "corp"
+      },
+      "decision": {
+        "a": {
+          "action": "activated_card_ability",
+          "corpPointsBefore": 0,
+          "nextCorpScore": -1,
+          "projectedCorpScore": 0,
+          "role": "economy",
+          "runnerPoints": 1,
+          "site": null,
+          "turn": 11
+        },
+        "b": {
+          "action": "install_card",
+          "corpPointsBefore": 0,
+          "nextCorpScore": 170,
+          "projectedCorpScore": 0,
+          "role": "hand",
+          "runnerPoints": 1,
+          "site": "remote",
+          "turn": 11
+        },
+        "index": 79
+      },
+      "origin": "quality-broad-043",
+      "reference": {
+        "actions": 152,
+        "points": {
+          "corp": 0,
+          "runner": 7
+        },
+        "scoringWindows": 0,
+        "winner": "runner"
+      }
+    },
+    {
+      "CorpWinnerDelta": -1,
+      "alternative": {
+        "actions": 246,
+        "points": {
+          "corp": 0,
+          "runner": 8
+        },
+        "scoringWindows": 0,
+        "winner": "runner"
+      },
+      "decision": {
+        "a": {
+          "action": "install_card",
+          "corpPointsBefore": 0,
+          "nextCorpScore": 71,
+          "projectedCorpScore": 0,
+          "role": "defense",
+          "runnerPoints": 2,
+          "site": "remote",
+          "turn": 19
+        },
+        "b": {
+          "action": "gain_credit",
+          "corpPointsBefore": 0,
+          "nextCorpScore": -1,
+          "projectedCorpScore": 0,
+          "role": "economy",
+          "runnerPoints": 2,
+          "site": null,
+          "turn": 19
+        },
+        "index": 175
+      },
+      "origin": "quality-broad-045",
+      "reference": {
+        "actions": 393,
+        "points": {
+          "corp": 7,
+          "runner": 6
+        },
+        "scoringWindows": 2,
+        "winner": "corp"
+      }
+    },
+    {
+      "CorpWinnerDelta": -1,
+      "alternative": {
+        "actions": 329,
+        "points": {
+          "corp": 2,
+          "runner": 8
+        },
+        "scoringWindows": 2,
+        "winner": "runner"
+      },
+      "decision": {
+        "a": {
+          "action": "install_card",
+          "corpPointsBefore": 0,
+          "nextCorpScore": 15,
+          "projectedCorpScore": 0,
+          "role": "score",
+          "runnerPoints": 2,
+          "site": "remote",
+          "turn": 5
+        },
+        "b": {
+          "action": "gain_credit",
+          "corpPointsBefore": 0,
+          "nextCorpScore": 16,
+          "projectedCorpScore": 0,
+          "role": "economy",
+          "runnerPoints": 2,
+          "site": null,
+          "turn": 5
+        },
+        "index": 30
+      },
+      "origin": "quality-broad-072",
+      "reference": {
+        "actions": 125,
+        "points": {
+          "corp": 1,
+          "runner": 5
+        },
+        "scoringWindows": 1,
+        "winner": "corp"
+      }
+    },
+    {
+      "CorpWinnerDelta": 1,
+      "alternative": {
+        "actions": 189,
+        "points": {
+          "corp": 2,
+          "runner": 1
+        },
+        "scoringWindows": 1,
+        "winner": "corp"
+      },
+      "decision": {
+        "a": {
+          "action": "install_card",
+          "corpPointsBefore": 2,
+          "nextCorpScore": 105,
+          "projectedCorpScore": 2,
+          "role": "score",
+          "runnerPoints": 0,
+          "site": "remote",
+          "turn": 21
+        },
+        "b": {
+          "action": "gain_credit",
+          "corpPointsBefore": 2,
+          "nextCorpScore": -1,
+          "projectedCorpScore": 2,
+          "role": "economy",
+          "runnerPoints": 0,
+          "site": null,
+          "turn": 21
+        },
+        "index": 143
+      },
+      "origin": "quality-broad-073",
+      "reference": {
+        "actions": 495,
+        "points": {
+          "corp": 5,
+          "runner": 8
+        },
+        "scoringWindows": 3,
+        "winner": "runner"
+      }
+    },
+    {
+      "CorpWinnerDelta": -1,
+      "alternative": {
+        "actions": 334,
+        "points": {
+          "corp": 4,
+          "runner": 9
+        },
+        "scoringWindows": 1,
+        "winner": "runner"
+      },
+      "decision": {
+        "a": {
+          "action": "gain_credit",
+          "corpPointsBefore": 0,
+          "nextCorpScore": 78,
+          "projectedCorpScore": 0,
+          "role": "economy",
+          "runnerPoints": 3,
+          "site": null,
+          "turn": 3
+        },
+        "b": {
+          "action": "install_card",
+          "corpPointsBefore": 0,
+          "nextCorpScore": 91,
+          "projectedCorpScore": 0,
+          "role": "score",
+          "runnerPoints": 3,
+          "site": "new",
+          "turn": 3
+        },
+        "index": 21
+      },
+      "origin": "quality-broad-084",
+      "reference": {
+        "actions": 256,
+        "points": {
+          "corp": 7,
+          "runner": 6
+        },
+        "scoringWindows": 2,
+        "winner": "corp"
+      }
+    },
+    {
+      "CorpWinnerDelta": 1,
+      "alternative": {
+        "actions": 177,
+        "points": {
+          "corp": 7,
+          "runner": 0
+        },
+        "scoringWindows": 3,
+        "winner": "corp"
+      },
+      "decision": {
+        "a": {
+          "action": "install_card",
+          "corpPointsBefore": 0,
+          "nextCorpScore": 29,
+          "projectedCorpScore": 0,
+          "role": "score",
+          "runnerPoints": 0,
+          "site": "new",
+          "turn": 1
+        },
+        "b": {
+          "action": "gain_credit",
+          "corpPointsBefore": 0,
+          "nextCorpScore": 41,
+          "projectedCorpScore": 0,
+          "role": "economy",
+          "runnerPoints": 0,
+          "site": null,
+          "turn": 1
+        },
+        "index": 3
+      },
+      "origin": "quality-broad-108",
+      "reference": {
+        "actions": 213,
+        "points": {
+          "corp": 4,
+          "runner": 7
+        },
+        "scoringWindows": 2,
+        "winner": "runner"
+      }
+    },
+    {
+      "CorpWinnerDelta": -1,
+      "alternative": {
+        "actions": 217,
+        "points": {
+          "corp": 6,
+          "runner": 8
+        },
+        "scoringWindows": 2,
+        "winner": "runner"
+      },
+      "decision": {
+        "a": {
+          "action": "install_card",
+          "corpPointsBefore": 0,
+          "nextCorpScore": 24,
+          "projectedCorpScore": 0,
+          "role": "defense",
+          "runnerPoints": 0,
+          "site": "rd",
+          "turn": 5
+        },
+        "b": {
+          "action": "gain_credit",
+          "corpPointsBefore": 0,
+          "nextCorpScore": 98,
+          "projectedCorpScore": 0,
+          "role": "economy",
+          "runnerPoints": 0,
+          "site": null,
+          "turn": 5
+        },
+        "index": 31
+      },
+      "origin": "quality-broad-110",
+      "reference": {
+        "actions": 170,
+        "points": {
+          "corp": 7,
+          "runner": 0
+        },
+        "scoringWindows": 3,
+        "winner": "corp"
+      }
+    },
+    {
+      "CorpWinnerDelta": -1,
+      "alternative": {
+        "actions": 43,
+        "points": {
+          "corp": 3,
+          "runner": 9
+        },
+        "scoringWindows": 1,
+        "winner": "runner"
+      },
+      "decision": {
+        "a": {
+          "action": "play_operation",
+          "corpPointsBefore": 3,
+          "nextCorpScore": 55,
+          "projectedCorpScore": 3,
+          "role": "economy",
+          "runnerPoints": 3,
+          "site": null,
+          "turn": 5
+        },
+        "b": {
+          "action": "gain_credit",
+          "corpPointsBefore": 3,
+          "nextCorpScore": -1,
+          "projectedCorpScore": 3,
+          "role": "economy",
+          "runnerPoints": 3,
+          "site": null,
+          "turn": 5
+        },
+        "index": 33
+      },
+      "origin": "quality-broad-119",
+      "reference": {
+        "actions": 101,
+        "points": {
+          "corp": 7,
+          "runner": 6
+        },
+        "scoringWindows": 3,
+        "winner": "corp"
+      }
+    }
+  ],
+  "illustrativeNativeWindows": [
+    {
+      "actualAction": "gain_credit",
+      "actualClicks": [
+        1,
+        0
+      ],
+      "actualCorpPoints": [
+        3,
+        3
+      ],
+      "actualCredits": [
+        4,
+        5
+      ],
+      "extraScoringPaths": 0,
+      "index": 34,
+      "legalIceStartsMissing": 0,
+      "origin": "quality-broad-118",
+      "primary": "continuation",
+      "runnerPointsAtChoice": null,
+      "selectedRole": "economy"
+    },
+    {
+      "actualAction": "play_operation",
+      "actualClicks": [
+        2,
+        1
+      ],
+      "actualCorpPoints": [
+        5,
+        5
+      ],
+      "actualCredits": [
+        5,
+        9
+      ],
+      "extraScoringPaths": 0,
+      "index": 120,
+      "legalIceStartsMissing": 0,
+      "origin": "quality-broad-031",
+      "primary": "economy_defense",
+      "runnerPointsAtChoice": 1,
+      "selectedRole": "economy"
+    },
+    {
+      "actualAction": "gain_credit",
+      "actualClicks": [
+        3,
+        2
+      ],
+      "actualCorpPoints": [
+        4,
+        4
+      ],
+      "actualCredits": [
+        1,
+        2
+      ],
+      "extraScoringPaths": 0,
+      "index": 166,
+      "legalIceStartsMissing": 0,
+      "origin": "quality-broad-110",
+      "primary": "ice_remote",
+      "runnerPointsAtChoice": null,
+      "selectedRole": "score"
+    },
+    {
+      "actualAction": "trash_resource",
+      "actualClicks": [
+        3,
+        2
+      ],
+      "actualCorpPoints": [
+        0,
+        0
+      ],
+      "actualCredits": [
+        11,
+        9
+      ],
+      "extraScoringPaths": 0,
+      "index": 113,
+      "legalIceStartsMissing": 1,
+      "origin": "quality-broad-187",
+      "primary": "rare_or_critical",
+      "runnerPointsAtChoice": 0,
+      "selectedRole": "punish"
+    },
+    {
+      "actualAction": "install_card",
+      "actualClicks": [
+        1,
+        0
+      ],
+      "actualCorpPoints": [
+        2,
+        2
+      ],
+      "actualCredits": [
+        7,
+        7
+      ],
+      "extraScoringPaths": 0,
+      "index": 95,
+      "legalIceStartsMissing": 11,
+      "origin": "quality-broad-047",
+      "primary": "runner_near_win",
+      "runnerPointsAtChoice": 5,
+      "selectedRole": "remote"
+    },
+    {
+      "actualAction": "gain_credit",
+      "actualClicks": [
+        2,
+        1
+      ],
+      "actualCorpPoints": [
+        0,
+        0
+      ],
+      "actualCredits": [
+        3,
+        4
+      ],
+      "extraScoringPaths": 0,
+      "index": 18,
+      "legalIceStartsMissing": 5,
+      "origin": "quality-broad-170",
+      "primary": "score_defense",
+      "runnerPointsAtChoice": 0,
+      "selectedRole": "score"
+    },
+    {
+      "actualAction": "install_card",
+      "actualClicks": [
+        2,
+        1
+      ],
+      "actualCorpPoints": [
+        1,
+        1
+      ],
+      "actualCredits": [
+        12,
+        12
+      ],
+      "extraScoringPaths": 0,
+      "index": 149,
+      "legalIceStartsMissing": 3,
+      "origin": "quality-broad-005",
+      "primary": "score_economy",
+      "runnerPointsAtChoice": 0,
+      "selectedRole": "score"
+    },
+    {
+      "actualAction": "gain_credit",
+      "actualClicks": [
+        1,
+        0
+      ],
+      "actualCorpPoints": [
+        3,
+        3
+      ],
+      "actualCredits": [
+        19,
+        20
+      ],
+      "extraScoringPaths": 0,
+      "index": 103,
+      "legalIceStartsMissing": 0,
+      "origin": "quality-broad-079",
+      "primary": "tight_resources",
+      "runnerPointsAtChoice": 0,
+      "selectedRole": "economy"
+    },
+    {
+      "actualAction": "gain_credit",
+      "actualClicks": [
+        2,
+        1
+      ],
+      "actualCorpPoints": [
+        0,
+        0
+      ],
+      "actualCredits": [
+        41,
+        42
+      ],
+      "extraScoringPaths": 0,
+      "index": 382,
+      "legalIceStartsMissing": 0,
+      "origin": "quality-broad-127",
+      "primary": "continuation",
+      "runnerPointsAtChoice": null,
+      "selectedRole": "economy"
+    },
+    {
+      "actualAction": "draw_card",
+      "actualClicks": [
+        2,
+        1
+      ],
+      "actualCorpPoints": [
+        0,
+        0
+      ],
+      "actualCredits": [
+        9,
+        9
+      ],
+      "extraScoringPaths": 0,
+      "index": 48,
+      "legalIceStartsMissing": 3,
+      "origin": "quality-broad-044",
+      "primary": "economy_defense",
+      "runnerPointsAtChoice": 0,
+      "selectedRole": "hand"
+    },
+    {
+      "actualAction": "gain_credit",
+      "actualClicks": [
+        3,
+        2
+      ],
+      "actualCorpPoints": [
+        0,
+        0
+      ],
+      "actualCredits": [
+        6,
+        7
+      ],
+      "extraScoringPaths": 0,
+      "index": 178,
+      "legalIceStartsMissing": 0,
+      "origin": "quality-broad-096",
+      "primary": "ice_remote",
+      "runnerPointsAtChoice": null,
+      "selectedRole": "economy"
+    },
+    {
+      "actualAction": "draw_card",
+      "actualClicks": [
+        2,
+        1
+      ],
+      "actualCorpPoints": [
+        0,
+        0
+      ],
+      "actualCredits": [
+        8,
+        8
+      ],
+      "extraScoringPaths": 0,
+      "index": 45,
+      "legalIceStartsMissing": 0,
+      "origin": "quality-broad-054",
+      "primary": "rare_or_critical",
+      "runnerPointsAtChoice": 0,
+      "selectedRole": "score"
+    }
+  ],
+  "independentSearch": {
+    "iceLimit": "Legal installation entry only; no downstream rez/protection/net strategic value established.",
+    "initial": {
+      "bounds": {
+        "depth": 232,
+        "node_budget": 55,
+        "unknown_information": 70,
+        "unsupported_action_family": 1048
+      },
+      "distinctFollowEvents": {
+        "continued": 3,
+        "current_step_not_legal": 1,
+        "material_choice_drift": 10,
+        "material_outcome_deviation": 3,
+        "phase_entry_invalid": 11,
+        "route_completed": 56,
+        "route_unavailable": 12,
+        "scheduled_information_boundary": 81,
+        "successor": 10,
+        "turn_changed": 29
+      },
+      "followEventScope": "Only occurrence windows at selection through index +3, deduplicated per origin/range/event; not all forecasts.",
+      "missingLegalIceStarts": 204,
+      "nativeEdgesAttempted": 1250,
+      "originsWithVerifiedPositions": 39,
+      "positionsVerified": 100,
+      "positionsWithMissingLegalIceStarts": 41,
+      "positionsWithMissingNativeScoreLine": 0,
+      "strata": {
+        "continuation": 10,
+        "economy_defense": 25,
+        "ice_remote": 10,
+        "rare_or_critical": 1,
+        "runner_near_win": 9,
+        "score_defense": 17,
+        "score_economy": 16,
+        "tight_resources": 12
+      }
+    },
+    "originsAttempted": 100,
+    "scoreLimit": "Bounded observed action families and information limits; zero is not a completeness proof.",
+    "status": {
+      "verified": 100
+    },
+    "supplement": {
+      "bounds": {
+        "depth": 293,
+        "node_budget": 65,
+        "unsupported_action_family": 875
+      },
+      "distinctFollowEvents": {
+        "higher_priority_plan_available": 1,
+        "material_choice_drift": 1,
+        "material_outcome_deviation": 1,
+        "phase_entry_invalid": 4,
+        "route_completed": 42,
+        "route_unavailable": 5,
+        "scheduled_information_boundary": 66,
+        "successor": 8,
+        "turn_changed": 36,
+        "urgent_interrupt": 3
+      },
+      "followEventScope": "Only occurrence windows at selection through index +3, deduplicated per origin/range/event; not all forecasts.",
+      "missingLegalIceStarts": 133,
+      "nativeEdgesAttempted": 1098,
+      "originsWithVerifiedPositions": 61,
+      "positionsVerified": 70,
+      "positionsWithMissingLegalIceStarts": 32,
+      "positionsWithMissingNativeScoreLine": 0,
+      "strata": {
+        "continuation": 12,
+        "economy_defense": 11,
+        "ice_remote": 9,
+        "rare_or_critical": 6,
+        "runner_near_win": 7,
+        "score_defense": 8,
+        "score_economy": 9,
+        "tight_resources": 8
+      }
+    },
+    "supplementalByCorpDeck": {
+      "standard_classic_corp_remote_lab_deflection_2026_07_01": {
+        "additionalScoreLines": 0,
+        "attemptedNotVerified": 0,
+        "ineligibleBaseline": 0,
+        "missingIceEntries": 16,
+        "pending": 0,
+        "selected": 8,
+        "verified": 8
+      },
+      "standard_classic_corp_superserum_control_grid_2026_07_01": {
+        "additionalScoreLines": 0,
+        "attemptedNotVerified": 0,
+        "ineligibleBaseline": 0,
+        "missingIceEntries": 11,
+        "pending": 0,
+        "selected": 8,
+        "verified": 8
+      },
+      "standard_corp_chrome_rush_bureau": {
+        "additionalScoreLines": 0,
+        "attemptedNotVerified": 0,
+        "ineligibleBaseline": 0,
+        "missingIceEntries": 13,
+        "pending": 0,
+        "selected": 8,
+        "verified": 8
+      },
+      "standard_corp_ivory_bastion": {
+        "additionalScoreLines": 0,
+        "attemptedNotVerified": 0,
+        "ineligibleBaseline": 0,
+        "missingIceEntries": 3,
+        "pending": 0,
+        "selected": 8,
+        "verified": 8
+      },
+      "standard_corp_shadoe_tag_bag": {
+        "additionalScoreLines": 0,
+        "attemptedNotVerified": 0,
+        "ineligibleBaseline": 0,
+        "missingIceEntries": 3,
+        "pending": 0,
+        "selected": 8,
+        "verified": 8
+      },
+      "standard_corp_trq10_a3_2": {
+        "additionalScoreLines": 0,
+        "attemptedNotVerified": 0,
+        "ineligibleBaseline": 0,
+        "missingIceEntries": 8,
+        "pending": 0,
+        "selected": 8,
+        "verified": 8
+      },
+      "standard_corp_tycho_ice_stack": {
+        "additionalScoreLines": 0,
+        "attemptedNotVerified": 0,
+        "ineligibleBaseline": 0,
+        "missingIceEntries": 30,
+        "pending": 0,
+        "selected": 8,
+        "verified": 8
+      },
+      "standard_proteus_corp_hidden_node_control_2026_05_25": {
+        "additionalScoreLines": 0,
+        "attemptedNotVerified": 0,
+        "ineligible:action_limit": 2,
+        "ineligibleBaseline": 2,
+        "missingIceEntries": 12,
+        "pending": 0,
+        "selected": 8,
+        "verified": 6
+      },
+      "standard_proteus_corp_variable_ice_gauntlet_2026_05_25": {
+        "additionalScoreLines": 0,
+        "attemptedNotVerified": 0,
+        "ineligibleBaseline": 0,
+        "missingIceEntries": 37,
+        "pending": 0,
+        "selected": 8,
+        "verified": 8
+      }
+    },
+    "workerWallSeconds": 9189.089184958011
+  },
+  "observationalDepthPanel": {
+    "byPrimary": {
+      "continuation": {
+        "atLeastTwoDistinctStrategicRoles": 0,
+        "atLeastTwoFullBoundOffers": 0,
+        "finalPortfolioUnobserved": 16,
+        "free": 0,
+        "hasFinalScoringClaim": 33,
+        "hasNativeExclusions": 40,
+        "hasNativeIceEntry": 40,
+        "hasNativeLayer": 50,
+        "hasProtectionClaim": 0,
+        "path:A": 16,
+        "path:B": 34,
+        "portfolio:0": 0,
+        "portfolio:1": 34,
+        "portfolio:2+": 0,
+        "positions": 50,
+        "terminallyUnscored": 1
+      },
+      "economy_defense": {
+        "atLeastTwoDistinctStrategicRoles": 75,
+        "atLeastTwoFullBoundOffers": 43,
+        "finalPortfolioUnobserved": 0,
+        "free": 58,
+        "hasFinalScoringClaim": 34,
+        "hasNativeExclusions": 47,
+        "hasNativeIceEntry": 47,
+        "hasNativeLayer": 75,
+        "hasProtectionClaim": 0,
+        "path:B": 75,
+        "portfolio:0": 0,
+        "portfolio:1": 0,
+        "portfolio:2+": 75,
+        "positions": 75,
+        "terminallyUnscored": 1
+      },
+      "ice_remote": {
+        "atLeastTwoDistinctStrategicRoles": 1,
+        "atLeastTwoFullBoundOffers": 2,
+        "finalPortfolioUnobserved": 31,
+        "free": 6,
+        "hasFinalScoringClaim": 75,
+        "hasNativeExclusions": 75,
+        "hasNativeIceEntry": 75,
+        "hasNativeLayer": 75,
+        "hasProtectionClaim": 2,
+        "path:A": 31,
+        "path:B": 44,
+        "portfolio:0": 0,
+        "portfolio:1": 38,
+        "portfolio:2+": 6,
+        "positions": 75,
+        "terminallyUnscored": 0
+      },
+      "rare_or_critical": {
+        "atLeastTwoDistinctStrategicRoles": 33,
+        "atLeastTwoFullBoundOffers": 15,
+        "finalPortfolioUnobserved": 0,
+        "free": 24,
+        "hasFinalScoringClaim": 29,
+        "hasNativeExclusions": 25,
+        "hasNativeIceEntry": 25,
+        "hasNativeLayer": 50,
+        "hasProtectionClaim": 2,
+        "path:B": 50,
+        "portfolio:0": 0,
+        "portfolio:1": 17,
+        "portfolio:2+": 33,
+        "positions": 50,
+        "terminallyUnscored": 0
+      },
+      "runner_near_win": {
+        "atLeastTwoDistinctStrategicRoles": 41,
+        "atLeastTwoFullBoundOffers": 37,
+        "finalPortfolioUnobserved": 0,
+        "free": 44,
+        "hasFinalScoringClaim": 27,
+        "hasNativeExclusions": 34,
+        "hasNativeIceEntry": 34,
+        "hasNativeLayer": 50,
+        "hasProtectionClaim": 3,
+        "path:B": 50,
+        "portfolio:0": 0,
+        "portfolio:1": 0,
+        "portfolio:2+": 50,
+        "positions": 50,
+        "terminallyUnscored": 0
+      },
+      "score_defense": {
+        "atLeastTwoDistinctStrategicRoles": 75,
+        "atLeastTwoFullBoundOffers": 54,
+        "finalPortfolioUnobserved": 0,
+        "free": 72,
+        "hasFinalScoringClaim": 75,
+        "hasNativeExclusions": 59,
+        "hasNativeIceEntry": 59,
+        "hasNativeLayer": 75,
+        "hasProtectionClaim": 5,
+        "path:B": 75,
+        "portfolio:0": 0,
+        "portfolio:1": 0,
+        "portfolio:2+": 75,
+        "positions": 75,
+        "terminallyUnscored": 0
+      },
+      "score_economy": {
+        "atLeastTwoDistinctStrategicRoles": 75,
+        "atLeastTwoFullBoundOffers": 34,
+        "finalPortfolioUnobserved": 0,
+        "free": 60,
+        "hasFinalScoringClaim": 75,
+        "hasNativeExclusions": 53,
+        "hasNativeIceEntry": 53,
+        "hasNativeLayer": 75,
+        "hasProtectionClaim": 11,
+        "path:B": 75,
+        "portfolio:0": 0,
+        "portfolio:1": 0,
+        "portfolio:2+": 75,
+        "positions": 75,
+        "terminallyUnscored": 0
+      },
+      "tight_resources": {
+        "atLeastTwoDistinctStrategicRoles": 29,
+        "atLeastTwoFullBoundOffers": 26,
+        "finalPortfolioUnobserved": 0,
+        "free": 42,
+        "hasFinalScoringClaim": 28,
+        "hasNativeExclusions": 39,
+        "hasNativeIceEntry": 39,
+        "hasNativeLayer": 50,
+        "hasProtectionClaim": 2,
+        "path:B": 50,
+        "portfolio:0": 0,
+        "portfolio:1": 0,
+        "portfolio:2+": 50,
+        "positions": 50,
+        "terminallyUnscored": 0
+      }
+    },
+    "distinctOriginPaths": 217,
+    "positions": 500,
+    "scope": "Same frozen, outcome-blind sample; observational analysis for all selected positions. Only the two independent native panels apply extra legal actions."
+  },
+  "resourceAccounting": {
+    "counterproofPeakRssKiB": 741928,
+    "maximumTotalWorkerSeconds": 144000,
+    "measuredWorkerWallSeconds": 90059.26732634296,
+    "measuredWorkerWallSecondsByPhase": {
+      "benchmark": 259.0659127800004,
+      "broad": 34318.034192196974,
+      "counterproof": 43002.49669936598,
+      "nativeDeepCombined": 9189.089184958011,
+      "pilot": 3290.581337042,
+      "rare": 0
+    },
+    "remainingAfterConservativeReservationsSeconds": 50160.73267365704,
+    "reservedButNotMeasuredSeconds": 3780,
+    "timeUnit": "seconds",
+    "twoWorkerBenchmarkSummedPeakRssKiB": 897776,
+    "twoWorkerBenchmarkWallSeconds": 164.86655467699984
+  }
+}

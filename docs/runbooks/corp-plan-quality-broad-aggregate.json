@@ -1,0 +1,1323 @@
+{
+  "lanes": {
+    "A": {
+      "capturedNativeLayerWindows": 17031,
+      "nativeLayerPlanOfferCounts": {
+        "corp.defend_servers": 83707,
+        "corp.economy": 19124,
+        "corp.score_agenda": 51160,
+        "corp.establish_scoring_remote": 46467
+      },
+      "nativeLayerSearchHeadCounts": {
+        "corp.defend_servers": 3639,
+        "corp.economy": 14738,
+        "corp.complete_turn": 4056,
+        "corp.score_agenda": 7132,
+        "corp.hand_and_agenda_management": 1383,
+        "corp.establish_scoring_remote": 184,
+        "corp.ambush_and_bluff": 653,
+        "corp.punish_campaign": 329,
+        "corp.respond_to_virus_pressure": 116
+      },
+      "nativeLayerExecutorCounts": {
+        "corp.defend_servers": 4786,
+        "corp.economy": 17573,
+        "corp.complete_turn": 4056,
+        "corp.score_agenda": 3324,
+        "corp.hand_and_agenda_management": 1434,
+        "corp.ambush_and_bluff": 622,
+        "corp.punish_campaign": 250,
+        "corp.respond_to_virus_pressure": 116,
+        "corp.execute_punish_sequence": 69
+      },
+      "nativeLayerSearchedHeadCounts": {
+        "corp.defend_servers": 3299,
+        "corp.complete_turn": 4056,
+        "corp.score_agenda": 6169,
+        "corp.economy": 9884,
+        "corp.hand_and_agenda_management": 477,
+        "corp.establish_scoring_remote": 174,
+        "corp.ambush_and_bluff": 397,
+        "corp.punish_campaign": 182,
+        "corp.respond_to_virus_pressure": 70
+      },
+      "nativeLayerExclusions": {
+        "no_install_projection": 99184,
+        "score_precedes_layer": 936,
+        "score_precedes_capacity": 290,
+        "priority_obligation_violated": 100
+      },
+      "nativeLayerContentionWindows": 13252,
+      "attempts": 240,
+      "valid": 238,
+      "failures": {
+        "worker_error": 1,
+        "action_limit": 1
+      },
+      "corpWins": 88,
+      "windowKinds": {
+        "priority": 3698,
+        "committed": 2803,
+        "turn_end": 4056,
+        "plan": 6447,
+        "engine_window": 89,
+        "randomized": 27
+      },
+      "freeWindows": null,
+      "non_free_or_unobserved": 17120,
+      "missingChoiceReceipt": 17120,
+      "freeOfferCount": {},
+      "freeDistinctActions": {},
+      "freeOfferRoles": {},
+      "completeOffers": null,
+      "competingGoals": null,
+      "verifiedControls": 0,
+      "controlsCompared": 0,
+      "workerWallSeconds": 16034.831336295978,
+      "maximumRssKiB": 757700,
+      "cpuMicroseconds": 21740521443
+    },
+    "B": {
+      "capturedNativeLayerWindows": 16275,
+      "nativeLayerPlanOfferCounts": {
+        "corp.defend_servers": 76763,
+        "corp.economy": 18625,
+        "corp.score_agenda": 49810,
+        "corp.establish_scoring_remote": 47664
+      },
+      "nativeLayerSearchHeadCounts": {
+        "corp.defend_servers": 3592,
+        "corp.economy": 14139,
+        "corp.complete_turn": 3884,
+        "corp.score_agenda": 7631,
+        "corp.hand_and_agenda_management": 1726,
+        "corp.establish_scoring_remote": 337,
+        "corp.punish_campaign": 351,
+        "corp.ambush_and_bluff": 616,
+        "corp.respond_to_virus_pressure": 120
+      },
+      "nativeLayerExecutorCounts": {
+        "corp.defend_servers": 5033,
+        "corp.economy": 17134,
+        "corp.complete_turn": 3884,
+        "corp.score_agenda": 3511,
+        "corp.hand_and_agenda_management": 1783,
+        "corp.punish_campaign": 271,
+        "corp.ambush_and_bluff": 587,
+        "corp.respond_to_virus_pressure": 120,
+        "corp.execute_punish_sequence": 73
+      },
+      "nativeLayerSearchedHeadCounts": {
+        "corp.defend_servers": 3183,
+        "corp.complete_turn": 3884,
+        "corp.score_agenda": 6465,
+        "corp.economy": 9436,
+        "corp.hand_and_agenda_management": 486,
+        "corp.establish_scoring_remote": 323,
+        "corp.punish_campaign": 199,
+        "corp.ambush_and_bluff": 376,
+        "corp.respond_to_virus_pressure": 64
+      },
+      "nativeLayerExclusions": {
+        "no_install_projection": 87968,
+        "score_precedes_layer": 1046,
+        "score_precedes_capacity": 272,
+        "priority_obligation_violated": 109
+      },
+      "nativeLayerContentionWindows": 12553,
+      "attempts": 240,
+      "valid": 237,
+      "failures": {
+        "action_limit": 1,
+        "worker_error": 2
+      },
+      "corpWins": 87,
+      "windowKinds": {
+        "priority": 3610,
+        "committed": 2478,
+        "turn_end": 3884,
+        "plan": 6277,
+        "engine_window": 98,
+        "randomized": 26
+      },
+      "freeWindows": 3228,
+      "non_free_or_unobserved": 13145,
+      "missingChoiceReceipt": 98,
+      "freeOfferCount": {
+        "2": 1899,
+        "3": 777,
+        "4": 279,
+        "5": 126,
+        "7": 42,
+        "6": 51,
+        "14": 4,
+        "15": 5,
+        "16": 3,
+        "8": 12,
+        "9": 11,
+        "13": 1,
+        "10": 5,
+        "12": 6,
+        "11": 6,
+        "19": 1
+      },
+      "freeDistinctActions": {
+        "2": 1899,
+        "3": 777,
+        "4": 279,
+        "5": 126,
+        "7": 42,
+        "6": 51,
+        "14": 4,
+        "15": 5,
+        "16": 3,
+        "8": 12,
+        "9": 11,
+        "13": 1,
+        "10": 5,
+        "12": 6,
+        "11": 6,
+        "19": 1
+      },
+      "freeOfferRoles": {
+        "economy": 4048,
+        "score": 1554,
+        "hand": 925,
+        "remote": 1437,
+        "defense": 859,
+        "ambush": 135,
+        "punish": 83,
+        "purge": 28
+      },
+      "completeOffers": 6097,
+      "competingGoals": {
+        "economy / score": 1104,
+        "economy / hand": 381,
+        "economy / remote": 759,
+        "defense / economy": 616,
+        "defense / score": 121,
+        "ambush / economy": 110,
+        "ambush / defense": 17,
+        "economy / punish": 68,
+        "hand / score": 54,
+        "punish / score": 22,
+        "ambush / score": 37,
+        "hand / punish": 6,
+        "hand / remote": 142,
+        "defense / hand": 87,
+        "defense / remote": 136,
+        "defense / punish": 11,
+        "remote / score": 18,
+        "ambush / punish": 6,
+        "ambush / remote": 5,
+        "ambush / hand": 8,
+        "economy / purge": 23,
+        "purge / score": 8,
+        "hand / purge": 2,
+        "purge / remote": 4,
+        "punish / remote": 6,
+        "defense / purge": 1,
+        "punish / purge": 2
+      },
+      "verifiedControls": 0,
+      "controlsCompared": 0,
+      "workerWallSeconds": 18283.202855901,
+      "maximumRssKiB": 686180,
+      "cpuMicroseconds": 24448248751
+    }
+  },
+  "validPairs": 236,
+  "pairedActionProof": {
+    "changed_proof": 160,
+    "equal_proof": 76
+  },
+  "pairedCommands": {
+    "different": 157,
+    "equal": 79
+  },
+  "pairedNativeVisibility": {
+    "commonCommandPrefixA": 7989,
+    "commonCommandPrefixB": 7989,
+    "samePrefixWithBothNativeLayers": 7957,
+    "postSplitA": 8941,
+    "postSplitB": 8297
+  },
+  "firstDifferentCommandIndexMedian": 59,
+  "pairWinner": {
+    "corp/runner": 13,
+    "runner/runner": 136,
+    "runner/corp": 12,
+    "corp/corp": 75
+  },
+  "pairedUncertainty": {
+    "startBootstrap95": [
+      -0.046610169491525424,
+      0.038135593220338986
+    ],
+    "corpDeckBootstrap95": [
+      -0.047149122807017545,
+      0.03793859649122807
+    ],
+    "deckGroups": 12
+  },
+  "byCorpDeck": {
+    "standard_classic_corp_superserum_control_grid_2026_07_01": {
+      "BAttempts": 20,
+      "BValid": 20,
+      "BCorpWins": 3,
+      "AAttempts": 20,
+      "AValid": 19,
+      "ACorpWins": 2
+    },
+    "standard_corp_chrome_rush_bureau": {
+      "BAttempts": 20,
+      "BValid": 20,
+      "BCorpWins": 11,
+      "AAttempts": 20,
+      "AValid": 20,
+      "ACorpWins": 10
+    },
+    "standard_proteus_corp_variable_ice_gauntlet_2026_05_25": {
+      "BAttempts": 20,
+      "BValid": 20,
+      "BCorpWins": 3,
+      "AAttempts": 20,
+      "AValid": 20,
+      "ACorpWins": 3
+    },
+    "standard_corp_tycho_ice_stack": {
+      "BAttempts": 20,
+      "BValid": 20,
+      "BCorpWins": 11,
+      "AAttempts": 20,
+      "AValid": 20,
+      "ACorpWins": 12
+    },
+    "standard_proteus_corp_hidden_node_control_2026_05_25": {
+      "BAttempts": 20,
+      "BValid": 19,
+      "BCorpWins": 1,
+      "AAttempts": 20,
+      "AValid": 19,
+      "ACorpWins": 4
+    },
+    "standard_classic_corp_remote_lab_deflection_2026_07_01": {
+      "BAttempts": 20,
+      "BValid": 18,
+      "BCorpWins": 1,
+      "AAttempts": 20,
+      "AValid": 20,
+      "ACorpWins": 1
+    },
+    "standard_corp_trq10_a3_2": {
+      "BAttempts": 20,
+      "BValid": 20,
+      "BCorpWins": 13,
+      "AAttempts": 20,
+      "AValid": 20,
+      "ACorpWins": 14
+    },
+    "standard_corp_ivory_bastion": {
+      "BAttempts": 20,
+      "BValid": 20,
+      "BCorpWins": 4,
+      "AAttempts": 20,
+      "AValid": 20,
+      "ACorpWins": 4
+    },
+    "standard_corp_shadoe_tag_bag": {
+      "AAttempts": 20,
+      "AValid": 20,
+      "ACorpWins": 12,
+      "BAttempts": 20,
+      "BValid": 20,
+      "BCorpWins": 12
+    },
+    "standard_corp_rent_to_own_war_engine": {
+      "BAttempts": 20,
+      "BValid": 20,
+      "BCorpWins": 14,
+      "AAttempts": 20,
+      "AValid": 20,
+      "ACorpWins": 13
+    },
+    "standard_corp_universal_fast_advance": {
+      "AAttempts": 20,
+      "AValid": 20,
+      "ACorpWins": 8,
+      "BAttempts": 20,
+      "BValid": 20,
+      "BCorpWins": 11
+    },
+    "standard_corp_original_speed_v10": {
+      "BAttempts": 20,
+      "BValid": 20,
+      "BCorpWins": 3,
+      "AAttempts": 20,
+      "AValid": 20,
+      "ACorpWins": 5
+    }
+  },
+  "byDeckPair": {
+    "standard_classic_corp_superserum_control_grid_2026_07_01/standard_runner_trq25_p2r_1": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1
+    },
+    "standard_classic_corp_superserum_control_grid_2026_07_01/standard_runner_trq15_a3_3": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_classic_corp_superserum_control_grid_2026_07_01/standard_runner_stealth_interface_starter": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_classic_corp_superserum_control_grid_2026_07_01/standard_proteus_runner_breaker_lab_2026_05_25": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1
+    },
+    "standard_classic_corp_superserum_control_grid_2026_07_01/standard_classic_runner_cybernetics_risk_rig_2026_07_01": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 1,
+      "ACorpWins": 0
+    },
+    "standard_classic_corp_superserum_control_grid_2026_07_01/standard_runner_blink_pressure_rig": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_classic_corp_superserum_control_grid_2026_07_01/standard_classic_runner_prep_economy_pressure_2026_07_01": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_classic_corp_superserum_control_grid_2026_07_01/standard_runner_ice_destruction_runner": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_classic_corp_superserum_control_grid_2026_07_01/standard_runner_bit_denial_lock": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_classic_corp_superserum_control_grid_2026_07_01/standard_runner_rd_express": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_corp_chrome_rush_bureau/standard_runner_trq25_p2r_1": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1
+    },
+    "standard_corp_chrome_rush_bureau/standard_runner_trq15_a3_3": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 2,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2
+    },
+    "standard_corp_chrome_rush_bureau/standard_runner_stealth_interface_starter": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1
+    },
+    "standard_corp_chrome_rush_bureau/standard_proteus_runner_breaker_lab_2026_05_25": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_corp_chrome_rush_bureau/standard_classic_runner_cybernetics_risk_rig_2026_07_01": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1
+    },
+    "standard_corp_chrome_rush_bureau/standard_runner_blink_pressure_rig": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 2,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2
+    },
+    "standard_corp_chrome_rush_bureau/standard_classic_runner_prep_economy_pressure_2026_07_01": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_corp_chrome_rush_bureau/standard_runner_ice_destruction_runner": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 2,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2
+    },
+    "standard_corp_chrome_rush_bureau/standard_runner_bit_denial_lock": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1
+    },
+    "standard_corp_chrome_rush_bureau/standard_runner_rd_express": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_proteus_corp_variable_ice_gauntlet_2026_05_25/standard_runner_trq25_p2r_1": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1
+    },
+    "standard_proteus_corp_variable_ice_gauntlet_2026_05_25/standard_runner_trq15_a3_3": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_proteus_corp_variable_ice_gauntlet_2026_05_25/standard_runner_stealth_interface_starter": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_proteus_corp_variable_ice_gauntlet_2026_05_25/standard_proteus_runner_breaker_lab_2026_05_25": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0
+    },
+    "standard_proteus_corp_variable_ice_gauntlet_2026_05_25/standard_classic_runner_cybernetics_risk_rig_2026_07_01": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_proteus_corp_variable_ice_gauntlet_2026_05_25/standard_runner_blink_pressure_rig": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_proteus_corp_variable_ice_gauntlet_2026_05_25/standard_classic_runner_prep_economy_pressure_2026_07_01": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0
+    },
+    "standard_proteus_corp_variable_ice_gauntlet_2026_05_25/standard_runner_ice_destruction_runner": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_proteus_corp_variable_ice_gauntlet_2026_05_25/standard_runner_bit_denial_lock": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 2,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2
+    },
+    "standard_proteus_corp_variable_ice_gauntlet_2026_05_25/standard_runner_rd_express": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_corp_tycho_ice_stack/standard_runner_trq25_p2r_1": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 2,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2
+    },
+    "standard_corp_tycho_ice_stack/standard_runner_trq15_a3_3": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 2
+    },
+    "standard_corp_tycho_ice_stack/standard_runner_stealth_interface_starter": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 2,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2
+    },
+    "standard_corp_tycho_ice_stack/standard_proteus_runner_breaker_lab_2026_05_25": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_corp_tycho_ice_stack/standard_classic_runner_cybernetics_risk_rig_2026_07_01": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1
+    },
+    "standard_corp_tycho_ice_stack/standard_runner_blink_pressure_rig": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 2
+    },
+    "standard_corp_tycho_ice_stack/standard_classic_runner_prep_economy_pressure_2026_07_01": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2
+    },
+    "standard_corp_tycho_ice_stack/standard_runner_ice_destruction_runner": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_corp_tycho_ice_stack/standard_runner_bit_denial_lock": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1
+    },
+    "standard_corp_tycho_ice_stack/standard_runner_rd_express": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_proteus_corp_hidden_node_control_2026_05_25/standard_runner_trq25_p2r_1": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1
+    },
+    "standard_proteus_corp_hidden_node_control_2026_05_25/standard_runner_trq15_a3_3": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1
+    },
+    "standard_proteus_corp_hidden_node_control_2026_05_25/standard_runner_stealth_interface_starter": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_proteus_corp_hidden_node_control_2026_05_25/standard_proteus_runner_breaker_lab_2026_05_25": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1
+    },
+    "standard_proteus_corp_hidden_node_control_2026_05_25/standard_classic_runner_cybernetics_risk_rig_2026_07_01": {
+      "BAttempts": 2,
+      "AAttempts": 2,
+      "BValid": 1,
+      "BCorpWins": 0,
+      "AValid": 1,
+      "ACorpWins": 0
+    },
+    "standard_proteus_corp_hidden_node_control_2026_05_25/standard_runner_blink_pressure_rig": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0
+    },
+    "standard_proteus_corp_hidden_node_control_2026_05_25/standard_classic_runner_prep_economy_pressure_2026_07_01": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_proteus_corp_hidden_node_control_2026_05_25/standard_runner_ice_destruction_runner": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_proteus_corp_hidden_node_control_2026_05_25/standard_runner_bit_denial_lock": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_proteus_corp_hidden_node_control_2026_05_25/standard_runner_rd_express": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_classic_corp_remote_lab_deflection_2026_07_01/standard_runner_trq25_p2r_1": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_classic_corp_remote_lab_deflection_2026_07_01/standard_runner_trq15_a3_3": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_classic_corp_remote_lab_deflection_2026_07_01/standard_runner_stealth_interface_starter": {
+      "BAttempts": 2,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0,
+      "BValid": 1,
+      "BCorpWins": 0
+    },
+    "standard_classic_corp_remote_lab_deflection_2026_07_01/standard_proteus_runner_breaker_lab_2026_05_25": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0
+    },
+    "standard_classic_corp_remote_lab_deflection_2026_07_01/standard_classic_runner_cybernetics_risk_rig_2026_07_01": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_classic_corp_remote_lab_deflection_2026_07_01/standard_runner_blink_pressure_rig": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1
+    },
+    "standard_classic_corp_remote_lab_deflection_2026_07_01/standard_classic_runner_prep_economy_pressure_2026_07_01": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_classic_corp_remote_lab_deflection_2026_07_01/standard_runner_ice_destruction_runner": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0
+    },
+    "standard_classic_corp_remote_lab_deflection_2026_07_01/standard_runner_bit_denial_lock": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0,
+      "BAttempts": 2,
+      "BValid": 1,
+      "BCorpWins": 0
+    },
+    "standard_classic_corp_remote_lab_deflection_2026_07_01/standard_runner_rd_express": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0
+    },
+    "standard_corp_trq10_a3_2/standard_runner_trq25_p2r_1": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 2,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2
+    },
+    "standard_corp_trq10_a3_2/standard_runner_trq15_a3_3": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1
+    },
+    "standard_corp_trq10_a3_2/standard_runner_stealth_interface_starter": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1
+    },
+    "standard_corp_trq10_a3_2/standard_proteus_runner_breaker_lab_2026_05_25": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1
+    },
+    "standard_corp_trq10_a3_2/standard_classic_runner_cybernetics_risk_rig_2026_07_01": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 2,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2
+    },
+    "standard_corp_trq10_a3_2/standard_runner_blink_pressure_rig": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 2
+    },
+    "standard_corp_trq10_a3_2/standard_classic_runner_prep_economy_pressure_2026_07_01": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0
+    },
+    "standard_corp_trq10_a3_2/standard_runner_ice_destruction_runner": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 2,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2
+    },
+    "standard_corp_trq10_a3_2/standard_runner_bit_denial_lock": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 2,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2
+    },
+    "standard_corp_trq10_a3_2/standard_runner_rd_express": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_corp_ivory_bastion/standard_runner_trq25_p2r_1": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_corp_ivory_bastion/standard_runner_trq15_a3_3": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_corp_ivory_bastion/standard_runner_stealth_interface_starter": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0
+    },
+    "standard_corp_ivory_bastion/standard_proteus_runner_breaker_lab_2026_05_25": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0
+    },
+    "standard_corp_ivory_bastion/standard_classic_runner_cybernetics_risk_rig_2026_07_01": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0
+    },
+    "standard_corp_ivory_bastion/standard_runner_blink_pressure_rig": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1
+    },
+    "standard_corp_ivory_bastion/standard_classic_runner_prep_economy_pressure_2026_07_01": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_corp_ivory_bastion/standard_runner_ice_destruction_runner": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 2,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2
+    },
+    "standard_corp_ivory_bastion/standard_runner_bit_denial_lock": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1
+    },
+    "standard_corp_ivory_bastion/standard_runner_rd_express": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_corp_shadoe_tag_bag/standard_runner_trq25_p2r_1": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 2
+    },
+    "standard_corp_shadoe_tag_bag/standard_runner_trq15_a3_3": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1
+    },
+    "standard_corp_shadoe_tag_bag/standard_runner_stealth_interface_starter": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 2,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2
+    },
+    "standard_corp_shadoe_tag_bag/standard_proteus_runner_breaker_lab_2026_05_25": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1
+    },
+    "standard_corp_shadoe_tag_bag/standard_classic_runner_cybernetics_risk_rig_2026_07_01": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1
+    },
+    "standard_corp_shadoe_tag_bag/standard_runner_blink_pressure_rig": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 2
+    },
+    "standard_corp_shadoe_tag_bag/standard_classic_runner_prep_economy_pressure_2026_07_01": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1
+    },
+    "standard_corp_shadoe_tag_bag/standard_runner_ice_destruction_runner": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 2,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2
+    },
+    "standard_corp_shadoe_tag_bag/standard_runner_bit_denial_lock": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_corp_shadoe_tag_bag/standard_runner_rd_express": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0
+    },
+    "standard_corp_rent_to_own_war_engine/standard_runner_trq25_p2r_1": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 2,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2
+    },
+    "standard_corp_rent_to_own_war_engine/standard_runner_trq15_a3_3": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1
+    },
+    "standard_corp_rent_to_own_war_engine/standard_runner_stealth_interface_starter": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 2
+    },
+    "standard_corp_rent_to_own_war_engine/standard_proteus_runner_breaker_lab_2026_05_25": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1
+    },
+    "standard_corp_rent_to_own_war_engine/standard_classic_runner_cybernetics_risk_rig_2026_07_01": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0
+    },
+    "standard_corp_rent_to_own_war_engine/standard_runner_blink_pressure_rig": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 2,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2
+    },
+    "standard_corp_rent_to_own_war_engine/standard_classic_runner_prep_economy_pressure_2026_07_01": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 2,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2
+    },
+    "standard_corp_rent_to_own_war_engine/standard_runner_ice_destruction_runner": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1
+    },
+    "standard_corp_rent_to_own_war_engine/standard_runner_bit_denial_lock": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1
+    },
+    "standard_corp_rent_to_own_war_engine/standard_runner_rd_express": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 2,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1
+    },
+    "standard_corp_universal_fast_advance/standard_runner_trq25_p2r_1": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1
+    },
+    "standard_corp_universal_fast_advance/standard_runner_trq15_a3_3": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 2
+    },
+    "standard_corp_universal_fast_advance/standard_runner_stealth_interface_starter": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 2,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1
+    },
+    "standard_corp_universal_fast_advance/standard_proteus_runner_breaker_lab_2026_05_25": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_corp_universal_fast_advance/standard_classic_runner_cybernetics_risk_rig_2026_07_01": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1
+    },
+    "standard_corp_universal_fast_advance/standard_runner_blink_pressure_rig": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 2
+    },
+    "standard_corp_universal_fast_advance/standard_classic_runner_prep_economy_pressure_2026_07_01": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_corp_universal_fast_advance/standard_runner_ice_destruction_runner": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_corp_universal_fast_advance/standard_runner_bit_denial_lock": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1
+    },
+    "standard_corp_universal_fast_advance/standard_runner_rd_express": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_corp_original_speed_v10/standard_runner_trq25_p2r_1": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1
+    },
+    "standard_corp_original_speed_v10/standard_runner_trq15_a3_3": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_corp_original_speed_v10/standard_runner_stealth_interface_starter": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_corp_original_speed_v10/standard_proteus_runner_breaker_lab_2026_05_25": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_corp_original_speed_v10/standard_classic_runner_cybernetics_risk_rig_2026_07_01": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_corp_original_speed_v10/standard_runner_blink_pressure_rig": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 2
+    },
+    "standard_corp_original_speed_v10/standard_classic_runner_prep_economy_pressure_2026_07_01": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 1,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1
+    },
+    "standard_corp_original_speed_v10/standard_runner_ice_destruction_runner": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0
+    },
+    "standard_corp_original_speed_v10/standard_runner_bit_denial_lock": {
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0,
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 0
+    },
+    "standard_corp_original_speed_v10/standard_runner_rd_express": {
+      "AAttempts": 2,
+      "AValid": 2,
+      "ACorpWins": 1,
+      "BAttempts": 2,
+      "BValid": 2,
+      "BCorpWins": 0
+    }
+  }
+}

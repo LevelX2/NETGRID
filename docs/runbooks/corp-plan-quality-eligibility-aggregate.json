@@ -1,0 +1,82 @@
+{
+  "observedFunnel": {
+    "attempts": 240,
+    "validGames": 237,
+    "corpWindowsCaptured": 16373,
+    "windowBlockedOrUnobserved": 13145,
+    "block:priority": 3636,
+    "block:retained": 2478,
+    "block:outside_midgame": 4170,
+    "block:single_purpose": 2758,
+    "free": 3228,
+    "freeAtLeast2Offers": 3228,
+    "freeAtLeast3Offers": 1329,
+    "freeAtLeast4Offers": 552,
+    "challengersBeforeActionAndProjectionChecks": 2924,
+    "eligibleAlternatives": 2367,
+    "eligibleRunnerFive": 191,
+    "eligibleRunnerSix": 164,
+    "eligibleTightCredits": 351,
+    "eligibleTightClicks": 462,
+    "eligibleProjectedScoreProxy": 0,
+    "eligibleSixPointProtectionMaxLowerBound": 0,
+    "eligibleWindows": 1422,
+    "incompleteIncumbent": 1150,
+    "incompleteAlternative": 557,
+    "boundOrNonplan": 485,
+    "block:locked_sequence": 5
+  },
+  "yield": {
+    "origins": 240,
+    "corpGroups": 12,
+    "eligibleReceiptOrigins": 208,
+    "eligibleWindowsPerNativeGame": 6.0,
+    "eligibleWindowsPerWorkerHour": 279.99470554185484,
+    "eligibleAlternativesPerWorkerHour": 466.06713643992293,
+    "sameDeckMixExtrapolation": {
+      "1000": {
+        "atLeastOneEligibleReceiptEstimate": 866.6666666666667,
+        "pairedStartBootstrap95": [
+          825.0,
+          908.3333333333334
+        ],
+        "corpDeckBootstrap95": [
+          808.3333333333333,
+          912.5
+        ],
+        "eligibleWindowsEstimate": 5925.0
+      },
+      "2500": {
+        "atLeastOneEligibleReceiptEstimate": 2166.6666666666665,
+        "pairedStartBootstrap95": [
+          2062.5,
+          2270.8333333333335
+        ],
+        "corpDeckBootstrap95": [
+          2020.833333333333,
+          2281.25
+        ],
+        "eligibleWindowsEstimate": 14812.5
+      },
+      "5000": {
+        "atLeastOneEligibleReceiptEstimate": 4333.333333333333,
+        "pairedStartBootstrap95": [
+          4125.0,
+          4541.666666666667
+        ],
+        "corpDeckBootstrap95": [
+          4041.666666666666,
+          4562.5
+        ],
+        "eligibleWindowsEstimate": 29625.0
+      }
+    },
+    "notes": "Observed eligibility only. Native counterfactual success and independent future groups are not forecast by this count."
+  },
+  "scope": "valid B native planning windows; not all Corp legal responses",
+  "projectionNotes": {
+    "eligibleProjectedScoreProxy": "forecast before/after points; not an actual executed score",
+    "eligibleSixPointProtectionMaxLowerBound": "max attack reduction only; terminality alone not measured",
+    "sameCommandDifferentObservedIntent": "role/site/horizon grouping, not a complete semantic equivalence proof"
+  }
+}

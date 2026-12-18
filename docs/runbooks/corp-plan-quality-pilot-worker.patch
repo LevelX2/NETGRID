@@ -1,0 +1,403 @@
+diff --git a/scripts/corp-plan-quality-decks.mts b/scripts/corp-plan-quality-decks.mts
+index b7ff5138e3..9cc8715e6a 100644
+--- a/scripts/corp-plan-quality-decks.mts
++++ b/scripts/corp-plan-quality-decks.mts
+@@ -1,18 +1,2 @@
+-import { prepare } from "./corp-paired-decks.mts";
+-import fs from "node:fs";
+-for (const id of JSON.parse(fs.readFileSync(process.argv[2]!, "utf8"))) {
+-  try {
+-    const p = prepare(id);
+-    console.log(
+-      JSON.stringify({
+-        id,
+-        side: p.side,
+-        contentHash: p.contentHash,
+-        native: p.snapshot.deckHash,
+-      }),
+-    );
+-  } catch (e) {
+-    console.log(JSON.stringify({ id, error: (e as Error).message }));
+-    process.exitCode = 1;
+-  }
+-}
++import { prepare } from "./corp-paired-decks.mts"; import fs from "node:fs";
++for (const id of JSON.parse(fs.readFileSync(process.argv[2]!,"utf8"))) { try { const p=prepare(id); console.log(JSON.stringify({id,side:p.side,contentHash:p.contentHash,native:p.snapshot.deckHash})); } catch(e) { console.log(JSON.stringify({id,error:(e as Error).message})); process.exitCode=1; } }
+diff --git a/scripts/corp-plan-quality-search.mts b/scripts/corp-plan-quality-search.mts
+deleted file mode 100644
+index ca910f9ff2..0000000000
+--- a/scripts/corp-plan-quality-search.mts
++++ /dev/null
+@@ -1,120 +0,0 @@
+-import {
+-  applyAction,
+-  getLegalActions,
+-  getPlayerView,
+-  hashState,
+-} from "../packages/engine/src/index";
+-import type { GameState } from "../packages/shared/src/index";
+-import { hash } from "./corp-paired-decks.mts";
+-
+-const kinds = [
+-  "score_agenda",
+-  "install_card",
+-  "advance_card",
+-  "gain_credit",
+-] as const;
+-// Intentionally conservative first probe. Unknown choices, cards drawn, random
+-// outcomes, changed priority, and other action families cannot be searched here.
+-export function boundedNativeProbe(start: GameState) {
+-  const effects: {
+-    first: string;
+-    kinds: string[];
+-    credits: number;
+-    points: number;
+-    end: "same_window" | "game_over";
+-    iceFirst: boolean;
+-  }[] = [];
+-  const limits: Record<string, number> = {};
+-  const bump = (s: string) => {
+-    limits[s] = (limits[s] ?? 0) + 1;
+-  };
+-  const v0 = getPlayerView(start, "corp");
+-  let attempted = 0;
+-  const visit = (
+-    s: GameState,
+-    line: string[],
+-    first: string | null,
+-    iceFirst = false,
+-  ) => {
+-    if (line.length >= 3) {
+-      bump("depth");
+-      return;
+-    }
+-    const legal = getLegalActions(s, "corp"),
+-      old = getPlayerView(s, "corp");
+-    const ice = new Set(
+-      old.own.gripOrHq
+-        .filter((c) => c.known && c.type === "ice")
+-        .map((c) => c.instanceId),
+-    );
+-    const offers = kinds.flatMap((k) =>
+-      legal
+-        .filter(
+-          (x) =>
+-            x.type === k &&
+-            (k !== "install_card" || ice.has(String(x.payload?.cardId))),
+-        )
+-        .sort((a, b) => a.actionId.localeCompare(b.actionId)),
+-    );
+-    if (legal.length > offers.length) bump("unsupported_action_family");
+-    for (const a of offers) {
+-      if (attempted >= 24) {
+-        bump("node_budget");
+-        return;
+-      }
+-      if (a.choiceRequirements?.length) {
+-        bump("unknown_choice");
+-        continue;
+-      }
+-      attempted++;
+-      const r = applyAction(s, {
+-        matchId: s.matchId,
+-        side: "corp",
+-        actionId: a.actionId,
+-        clientKnownStateVersion: s.stateVersion,
+-        idempotencyKey: "study-" + hash([line, a.actionId]),
+-      });
+-      if (!r.ok) {
+-        bump("native_rejected");
+-        continue;
+-      }
+-      const next = r.state,
+-        v = getPlayerView(next, "corp");
+-      const expectedHand =
+-        a.type === "install_card"
+-          ? old.own.gripOrHq.filter((c) => c.instanceId !== a.payload?.cardId)
+-          : old.own.gripOrHq;
+-      if (
+-        next.randomCounter !== s.randomCounter ||
+-        hash(v.own.gripOrHq) !== hash(expectedHand) ||
+-        v.own.stackOrRdCount !== old.own.stackOrRdCount ||
+-        v.opponent.handCount !== old.opponent.handCount
+-      ) {
+-        bump("unknown_information");
+-        continue;
+-      }
+-      // Even legal run/trigger/paid windows are not resolved speculatively.
+-      if (next.timingPoint !== "corp_action.main") {
+-        bump("different_timing_or_end");
+-        continue;
+-      }
+-      const t = [...line, a.type],
+-        f = first ?? hash(a.actionId);
+-      const iceBranch = first === null ? a.type === "install_card" : iceFirst;
+-      effects.push({
+-        iceFirst: iceBranch,
+-        first: f,
+-        kinds: t,
+-        credits: v.own.credits - v0.own.credits,
+-        points: v.own.agendaPoints - v0.own.agendaPoints,
+-        end: "same_window",
+-      });
+-      visit(next, t, f, iceBranch);
+-    }
+-  };
+-  const before = hashState(start);
+-  if (start.timingPoint === "corp_action.main") visit(start, [], null);
+-  if (hashState(start) !== before)
+-    throw Error("diagnostic mutated original state");
+-  return { attempted, effects, limits };
+-}
+diff --git a/scripts/corp-plan-quality-worker.mts b/scripts/corp-plan-quality-worker.mts
+index e1b50e32a6..0cf99e55c6 100644
+--- a/scripts/corp-plan-quality-worker.mts
++++ b/scripts/corp-plan-quality-worker.mts
+@@ -1,218 +1,36 @@
+ import assert from "node:assert/strict";
+-import {
+-  simulateAiGame,
+-  evaluateDeterministicCorpStrategy,
+-  assertAiInputIsSideSafe,
+-  type CorpStrategyBatch,
+-} from "../packages/ai/src/simulation";
++import { simulateAiGame, evaluateDeterministicCorpStrategy, assertAiInputIsSideSafe, type CorpStrategyBatch } from "../packages/ai/src/simulation";
+ import { hash, prepare } from "./corp-paired-decks.mts";
+-import { getPlayerView } from "../packages/engine/src/index";
+-import { boundedNativeProbe } from "./corp-plan-quality-search.mts";
+ import { reference } from "./corp-paired-native.mts";
+-type Job = {
+-  id: string;
+-  corp: string;
+-  runner: string;
+-  seed: string;
+-  rng: string;
+-  path: "A" | "B";
+-  extended: boolean;
+-  probeIndices?: number[];
+-};
+-const j = JSON.parse(process.argv[2]!) as Job;
+-const begin = performance.now();
++type Job={id:string,corp:string,runner:string,seed:string,rng:string,path:"A"|"B",extended:boolean};
++const j=JSON.parse(process.argv[2]!) as Job;
++const begin=performance.now();
+ let batch: CorpStrategyBatch | undefined;
+-const actions: unknown[] = [];
+-const commandProofs: string[] = [];
+-const probes: Record<number, ReturnType<typeof boundedNativeProbe>> = {};
+-const actual: Record<
+-  number,
+-  {
+-    action: string;
+-    creditsBefore: number;
+-    creditsAfter: number;
+-    clicksBefore: number;
+-    clicksAfter: number;
+-    pointsBefore: number;
+-    pointsAfter: number;
+-    side: string;
+-    serial?: number;
+-  }
+-> = {};
+-const requested = new Set(j.probeIndices ?? []);
+-assert(requested.size <= 20, "diagnostic sample limit");
+-const sim = simulateAiGame({
+-  seed: j.seed,
+-  simulationRngSeed: j.rng,
+-  matchId: j.id,
+-  maxActions: 600,
+-  agendaPointsToWin: 7,
+-  rulesFormatId: "unlimited",
+-  corpDifficulty: "hard",
+-  runnerDifficulty: "hard",
+-  deckSnapshots: {
+-    corp: prepare(j.corp).snapshot,
+-    runner: prepare(j.runner).snapshot,
+-  },
+-  ...(j.extended || j.path === "B"
+-    ? {
+-        corpStrategyCapture: (b: CorpStrategyBatch) => {
+-          if (j.extended) batch = b;
+-        },
+-      }
+-    : {}),
+-  ...(j.path === "B"
+-    ? {
+-        corpStrategyExperiment: {
+-          ...reference,
+-          evaluate: evaluateDeterministicCorpStrategy,
+-        },
+-      }
+-    : {}),
+-  diagnosticAppliedActionCapture(c) {
+-    assert(assertAiInputIsSideSafe(c.input), "unsafe actor input");
+-    assert(
+-      !c.decision.fallbackUsed && !c.decision.timeoutUsed,
+-      "fallback or timeout",
+-    );
+-    assert(
+-      c.input.legalActions.some((a) => a.actionId === c.legalAction.actionId),
+-      "action not offered",
+-    );
+-    commandProofs.push(hash(c.application));
+-    if (requested.has(c.actionIndex) && c.side === "corp")
+-      probes[c.actionIndex] = boundedNativeProbe(c.stateBefore);
+-    if (
+-      [...requested].some(
+-        (i) => c.actionIndex >= i && c.actionIndex <= i + 3,
+-      ) &&
+-      c.side === "corp"
+-    ) {
+-      const f = c.input.playerView.own,
+-        t = getPlayerView(c.stateAfter, "corp");
+-      actual[c.actionIndex] = {
+-        action: c.legalAction.type,
+-        side: c.side,
+-        serial: c.input.playerView.turnSerial,
+-        creditsBefore: f.credits,
+-        creditsAfter: t.own.credits,
+-        clicksBefore: f.clicks,
+-        clicksAfter: t.own.clicks,
+-        pointsBefore: f.agendaPoints,
+-        pointsAfter: t.own.agendaPoints,
+-      };
+-    }
+-    actions.push(
+-      hash([
+-        c.application,
+-        c.decision.decisionDebug?.planFirstDecision ?? null,
+-        c.input,
+-        c.stateBefore.randomCounter,
+-        c.stateAfter.randomCounter,
+-        c.stateAfter.randomDrawRecords,
+-      ]),
+-    );
++const actions: unknown[]=[];
++const sim=simulateAiGame({
++  seed:j.seed, simulationRngSeed:j.rng, matchId:j.id, maxActions:600,
++  agendaPointsToWin:7, rulesFormatId:"unlimited", corpDifficulty:"hard",runnerDifficulty:"hard",
++  deckSnapshots:{corp:prepare(j.corp).snapshot,runner:prepare(j.runner).snapshot},
++  ...((j.extended||j.path==="B")?{corpStrategyCapture:(b: CorpStrategyBatch)=>{if(j.extended)batch=b;}}:{}),
++  ...(j.path==="B"?{corpStrategyExperiment:{...reference,evaluate:evaluateDeterministicCorpStrategy}}:{}),
++  diagnosticAppliedActionCapture(c){
++    assert(assertAiInputIsSideSafe(c.input),"unsafe actor input");
++    assert(!c.decision.fallbackUsed&&!c.decision.timeoutUsed,"fallback or timeout");
++    assert(c.input.legalActions.some(a=>a.actionId===c.legalAction.actionId),"action not offered");
++    actions.push(hash([c.application,c.decision.decisionDebug?.planFirstDecision??null,c.input,c.stateBefore.randomCounter,c.stateAfter.randomCounter,c.stateAfter.randomDrawRecords]));
+   },
+ });
+-const equivalent = hash([
+-  actions,
+-  sim.actionSequence,
+-  sim.finalStateHash,
+-  sim.winner,
+-  sim.terminationKind,
+-]);
+-const reg =
+-  sim.replayOk &&
+-  !sim.errors.length &&
+-  !sim.replayErrors.length &&
+-  sim.terminationKind === "game_result";
+-const windows = (batch?.windows ?? []).map((w) => {
+-  const c = w.domain?.search.strategicChoice;
+-  const options =
+-    c?.options.map((o, i) => ({
+-      role: o.role,
+-      provider: o.provider,
+-      site: o.site,
+-      horizon: o.horizon,
+-      full:
+-        o.outlook?.stop === "game_over" ||
+-        (o.outlook?.stop === "turn_complete" && !!o.outlook.after.attack),
+-      action: c.bindings[i]?.action ?? null,
+-      pointsBefore: o.outlook?.before.points ?? null,
+-      pointsAfter: o.outlook?.after.points ?? null,
+-      runnerPoints: o.outlook?.before.runnerPoints ?? null,
+-      free: o.outlook?.before.free ?? null,
+-      clicks: o.outlook?.before.clicks ?? null,
+-      attackBefore: o.outlook?.before.attack?.maximum ?? null,
+-      attackAfter: o.outlook?.after.attack?.maximum ?? null,
+-    })) ?? [];
+-  const domain = w.domain;
+-  const trace = w.planOffers;
+-  const layer = domain
+-    ? {
+-        legalIce: domain.legalIce.length,
+-        protectionClaims: domain.protection.length,
+-        finalScoreClaims: domain.final.length,
+-        front: domain.search.heads.map((h) => ({
+-          root: h.root,
+-          module: h.module,
+-          searched: h.searched,
+-          action: hash(h.actionId),
+-          priority: h.priority,
+-        })),
+-        offers:
+-          trace?.offers.map((o, i) => ({
+-            module: o.purpose.module,
+-            beneficiary: o.beneficiary,
+-            deadline: o.deadline,
+-            risk: o.risk,
+-            conditions: o.conditions,
+-            step: o.step,
+-            destination: o.destination,
+-            creditGap: o.budget.creditGap,
+-            clickGap: o.budget.clickGap,
+-            deckGoals: o.deckGoals,
+-            binding: hash(trace.bindings[i] ?? null),
+-          })) ?? [],
+-        sharedResources: trace?.competingUses.length ?? null,
+-        exclusions: domain.exclusions.map((e) => e.reason),
+-        searchExclusions: domain.search.exclusions.map((e) => e.reason),
+-      }
+-    : null;
+-  return {
+-    index: w.index,
+-    kind: w.kind,
+-    layer,
+-    free: c ? c.block == null : null,
+-    block: c?.block ?? null,
+-    selected: c?.selected ?? null,
+-    options,
+-    rejected: c?.rejected.length ?? null,
+-  };
++const equivalent=hash([actions,sim.actionSequence,sim.finalStateHash,sim.winner,sim.terminationKind]);
++const reg=sim.replayOk&&!sim.errors.length&&!sim.replayErrors.length&&sim.terminationKind==="game_result";
++const windows=(batch?.windows??[]).map(w=>{
++  const c=w.domain?.search.strategicChoice;
++  const options=c?.options.map((o,i)=>({role:o.role,provider:o.provider,site:o.site,horizon:o.horizon,
++    full:o.outlook?.stop==="game_over"||(o.outlook?.stop==="turn_complete"&&!!o.outlook.after.attack),
++    action:c.bindings[i]?.action??null, pointsBefore:o.outlook?.before.points??null, pointsAfter:o.outlook?.after.points??null,
++    runnerPoints:o.outlook?.before.runnerPoints??null,free:o.outlook?.before.free??null,clicks:o.outlook?.before.clicks??null,
++    attackBefore:o.outlook?.before.attack?.maximum??null,attackAfter:o.outlook?.after.attack?.maximum??null}))??[];
++  return {index:w.index,kind:w.kind, free:c?c.block==null:null,block:c?.block??null, selected:c?.selected??null,options, rejected:c?.rejected.length??null};
+ });
+-console.log(
+-  JSON.stringify({
+-    job: j,
+-    valid: reg,
+-    replay: sim.replayOk,
+-    termination: sim.terminationKind,
+-    final: sim.finalStateHash,
+-    winner: reg ? sim.winner : null,
+-    points: sim.finalAgendaPoints,
+-    actionCount: actions.length,
+-    equivalent,
+-    actionProofs: actions,
+-    commandProofs,
+-    probes,
+-    actual,
+-    links: requested.size ? (batch?.links ?? []) : [],
+-    windows,
+-    positionReviews: (batch?.positionReviews ?? []).map((x) => ({
+-      index: x.index,
+-      reason: x.reason,
+-      matched: x.matched,
+-    })),
+-    elapsedSeconds: (performance.now() - begin) / 1000,
+-    usage: process.resourceUsage(),
+-  }),
+-);
++console.log(JSON.stringify({job:j,valid:reg,replay:sim.replayOk,termination:sim.terminationKind,final:sim.finalStateHash,winner:reg?sim.winner:null,points:sim.finalAgendaPoints,
++  actionCount:actions.length,equivalent,actionProofs:actions,windows,positionReviews:(batch?.positionReviews??[]).map(x=>({index:x.index,reason:x.reason,matched:x.matched})),
++  elapsedSeconds:(performance.now()-begin)/1000,usage:process.resourceUsage()}));

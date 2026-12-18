@@ -1,0 +1,160 @@
+{
+  "base": "5ef49173bd4cbbbfe69d236dffa0b014e066dfbb",
+  "pilot": {
+    "lanes": {
+      "A": {
+        "capturedNativeLayerWindows": 0,
+        "nativeLayerPlanOfferCounts": null,
+        "nativeLayerSearchHeadCounts": null,
+        "nativeLayerSearchedHeadCounts": null,
+        "nativeLayerExclusions": null,
+        "nativeLayerContentionWindows": null,
+        "attempts": 12,
+        "valid": 12,
+        "failures": {},
+        "corpWins": 6,
+        "windowKinds": {
+          "plan": 318,
+          "priority": 214,
+          "turn_end": 202,
+          "committed": 123,
+          "engine_window": 3,
+          "randomized": 1
+        },
+        "freeWindows": null,
+        "non_free_or_unobserved": 861,
+        "missingChoiceReceipt": 861,
+        "freeOfferCount": {},
+        "freeDistinctActions": {},
+        "freeOfferRoles": {},
+        "completeOffers": 0,
+        "competingGoals": null,
+        "verifiedControls": 4,
+        "controlsCompared": 4,
+        "workerWallSeconds": 1612.7382208920005,
+        "maximumRssKiB": 528356,
+        "cpuMicroseconds": 2115281493
+      },
+      "B": {
+        "capturedNativeLayerWindows": 0,
+        "nativeLayerPlanOfferCounts": null,
+        "nativeLayerSearchHeadCounts": null,
+        "nativeLayerSearchedHeadCounts": null,
+        "nativeLayerExclusions": null,
+        "nativeLayerContentionWindows": null,
+        "attempts": 12,
+        "valid": 12,
+        "failures": {},
+        "corpWins": 7,
+        "windowKinds": {
+          "plan": 309,
+          "priority": 197,
+          "turn_end": 185,
+          "committed": 100,
+          "engine_window": 3,
+          "randomized": 1
+        },
+        "freeWindows": 181,
+        "non_free_or_unobserved": 614,
+        "missingChoiceReceipt": 3,
+        "freeOfferCount": {
+          "4": 18,
+          "2": 95,
+          "3": 48,
+          "5": 11,
+          "8": 2,
+          "6": 4,
+          "7": 3
+        },
+        "freeDistinctActions": {
+          "4": 18,
+          "2": 95,
+          "3": 48,
+          "5": 11,
+          "8": 2,
+          "6": 4,
+          "7": 3
+        },
+        "freeOfferRoles": {
+          "defense": 51,
+          "economy": 217,
+          "punish": 1,
+          "score": 99,
+          "hand": 35,
+          "ambush": 12,
+          "remote": 101,
+          "purge": 6
+        },
+        "completeOffers": 373,
+        "competingGoals": {
+          "defense / economy": 37,
+          "economy / punish": 1,
+          "economy / score": 67,
+          "economy / hand": 24,
+          "ambush / economy": 8,
+          "defense / score": 10,
+          "defense / remote": 13,
+          "economy / remote": 51,
+          "defense / hand": 4,
+          "defense / purge": 1,
+          "economy / purge": 6,
+          "hand / purge": 5,
+          "hand / remote": 12,
+          "purge / remote": 6,
+          "ambush / score": 6,
+          "hand / score": 3,
+          "remote / score": 1,
+          "ambush / hand": 1
+        },
+        "verifiedControls": 4,
+        "controlsCompared": 4,
+        "workerWallSeconds": 1677.8431161499998,
+        "maximumRssKiB": 484804,
+        "cpuMicroseconds": 2217374742
+      }
+    },
+    "validPairs": 12,
+    "pairedActionProof": {
+      "equal_proof": 2,
+      "changed_proof": 10
+    },
+    "pairedCommands": null,
+    "pairWinner": {
+      "runner/runner": 5,
+      "corp/corp": 6,
+      "runner/corp": 1
+    }
+  },
+  "benchmark": {
+    "admissible": true,
+    "lanes": [
+      {
+        "capturedNativeLayers": 88,
+        "diagnosticProof": {},
+        "lane": "A",
+        "rss": 416528,
+        "same": true,
+        "wallSeconds": 94.28948844100023
+      },
+      {
+        "capturedNativeLayers": 101,
+        "diagnosticProof": {
+          "46": {
+            "attempted": 3,
+            "effects": 3,
+            "limits": {
+              "depth": 1,
+              "unsupported_action_family": 3
+            }
+          }
+        },
+        "lane": "B",
+        "rss": 481248,
+        "same": true,
+        "wallSeconds": 164.7764243390002
+      }
+    ],
+    "wallSeconds": 164.86655467699984,
+    "workerSha256": "92e8459e877f98d44f399ec19a7702cdff56acc1d586f1cce3a215b3cd03568d"
+  }
+}
