@@ -59,6 +59,13 @@ const additionalRules = await readJson(
   throw e;
 });
 const unusedRules = new Set(Object.keys(additionalRules));
+const profiles = await readJson(
+  `docs/ui-designsets/french-card-shells/${setId}/render-profiles.json`,
+).catch((e) => {
+  if (e.code === "ENOENT") return {};
+  throw e;
+});
+const unusedProfiles = new Set(Object.keys(profiles));
 const artPaths = execFileSync(
   "git",
   [
@@ -88,16 +95,48 @@ for (const name of (await readdir(workingSpecDir))
   const localized = spec.text.localizations?.fr;
   const newText = additionalRules[printingId];
   if (newText !== undefined) {
+    const { rulesText, flavorText, ...extra } = newText;
+    assert.deepEqual(
+      Object.keys(extra),
+      [],
+      `Unexpected French fields: ${printingId}`,
+    );
     assert.ok(
-      !localized?.rulesText && !catalog[cardDefinitionId],
-      `Refusing to overwrite French: ${printingId}`,
+      rulesText?.trim() || flavorText?.trim(),
+      `Empty translation: ${printingId}`,
     );
-    assert.equal(
-      typeof newText.rulesText,
-      "string",
-      `Malformed French text: ${printingId}`,
-    );
+    if (rulesText !== undefined)
+      assert.ok(
+        !localized?.rulesText && !catalog[cardDefinitionId],
+        `Refusing to overwrite French: ${printingId}`,
+      );
+    if (flavorText !== undefined)
+      assert.ok(
+        !localized?.flavorText && spec.text.flavorText,
+        `Invalid new French flavor source: ${printingId}`,
+      );
     unusedRules.delete(printingId);
+  }
+  const profile = profiles[printingId];
+  if (profile !== undefined) {
+    const { compactType, lineHeight, art, ...extra } = profile;
+    assert.deepEqual(
+      Object.keys(extra),
+      [],
+      `Unexpected layout fields: ${printingId}`,
+    );
+    assert.ok(compactType === undefined || compactType === true);
+    assert.ok(
+      lineHeight === undefined ||
+        (Number.isFinite(lineHeight) &&
+          lineHeight >= 0.87 &&
+          lineHeight <= 1.15),
+    );
+    assert.ok(
+      art === undefined || artPaths.includes(art),
+      `Untracked original illustration: ${printingId}`,
+    );
+    unusedProfiles.delete(printingId);
   }
   const french =
     localized?.rulesText ?? catalog[cardDefinitionId] ?? newText?.rulesText;
@@ -177,17 +216,21 @@ for (const name of (await readdir(workingSpecDir))
       ? strength.value
       : strength.kind === "not_applicable"
         ? null
-        : strength.kind === "paid_x" || strength.kind === "random_die"
+        : strength.kind === "paid_x"
           ? "X"
-          : undefined;
+          : strength.kind === "random_die" &&
+              Number.isSafeInteger(strength.dieSides) &&
+              strength.dieSides > 0
+            ? `D${strength.dieSides}`
+            : undefined;
   assert.notEqual(
     printedStrength,
     undefined,
     `Unbound printed strength: ${printingId}`,
   );
-  const candidates = artPaths.filter(
-    (file) => path.basename(file) === `${printingId}.png`,
-  );
+  const candidates = profile?.art
+    ? [profile.art]
+    : artPaths.filter((file) => path.basename(file) === `${printingId}.png`);
   assert.equal(
     candidates.length,
     1,
@@ -212,11 +255,14 @@ for (const name of (await readdir(workingSpecDir))
       ? { kind: "region", text: paragraphs.at(-1) }
       : undefined;
   const frame = normalCardGeometry(cardDefinitionId, family, iceKind, "fr");
+  if (profile?.compactType)
+    frame.type.fontFamily =
+      '"Barlow Condensed","Arial Narrow",Arial,sans-serif';
   // French rules use a compact locally installed face and keep the original
   // window and minimum sizes. No font files are copied into the repository.
   frame.rules.fontFamily = '"Barlow Condensed","Arial Narrow",Arial,sans-serif';
   frame.rules.lineHeight = Math.min(frame.rules.lineHeight, 1.04);
-  if (printingId === "onr_classic_014_trapdoor") frame.rules.lineHeight = 0.87;
+  if (profile?.lineHeight) frame.rules.lineHeight = profile.lineHeight;
   const record = {
     cardDefinitionId,
     printingId,
@@ -270,6 +316,7 @@ for (const name of (await readdir(workingSpecDir))
   });
 }
 assert.deepEqual([...unusedRules], [], "Unbound French translations");
+assert.deepEqual([...unusedProfiles], [], "Unbound layout profile");
 targets.sort((a, b) =>
   a.record.collectorNumber.localeCompare(b.record.collectorNumber, "en"),
 );
