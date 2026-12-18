@@ -341,7 +341,7 @@ function trashCommitment(
   };
 }
 
-function knownRemoteTrashCreditSupport(
+export function knownRemoteTrashCreditSupport(
   input: AiDecisionInput,
   rootType: string,
 ): { dedicatedCredits: number; evidence: string[] } {

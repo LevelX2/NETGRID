@@ -948,6 +948,25 @@ Die für die aktuelle Entscheidung neu berechnete Planungsidentität lebt
 auf der Eingabe dieser Entscheidung. Der vom Aufrufer gelieferte Stand
 bleibt als Vergleichspunkt für Replay und Diagnose erhalten.
 
+Für HQ und F&E bewertet `runner.pressure_central` die nach dem Zugriff auf
+installierte Upgrades verbleibenden Karten. Die Engine liefert über
+`runnerHqAccessBonus` und `runnerRdAccessBonus` die aktuellen Boni aus
+installierten Quellen und Zählern. Die Zugriffszahl der Aktion und der Bonus werden
+zuerst auf den sichtbaren Bestand begrenzt. Jedes aktive, bekannte Upgrade
+mit zwingender Reduktion überspringt danach die entsprechenden noch
+ausstehenden Karten. Bei F&E beginnt die bekannte Folge weiter hinten.
+Bei HQ zählt die verbleibende Zahl zufälliger Zugriffe. Ohne verbleibende
+Karte entfällt auch die Chance auf eine zuvor im HQ gesehene Agenda.
+
+Installierte Ziele behalten ihren eigenen Wert. Vor dem Run und im
+Zugriffsfenster bewertet dieselbe Trash-Logik die Wirkung und die nach
+dem ICE-Pfad verfügbaren Mittel. Ein Trash eröffnet künftige Zugriffe.
+Die im laufenden Run übersprungene Karte bleibt übersprungen.
+Zugriffsersatz und unabhängige Erfolgswirkungen behalten ihre eigene
+Bewertung. Die Runner-Eingaben der VPS-Partie `match_0141ab70b1cc9b0f`
+vor den Aktionen aus Version 154 und 175 sichern die freie Planwahl in
+`runner/central-pressure/central-access-reduction.test.ts`.
+
 Ein HQ-Zugriff ohne belegten Zugriffsertrag und ein noch zu finanzierender
 R&D-Zugriff ohne belegten Zugriffsertrag behalten ihren Informationszweck.
 Mehr liquide Credits ändern weder den Zweck noch die Pfadkostengrenze der

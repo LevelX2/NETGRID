@@ -215,6 +215,12 @@ export function projectPlayers(
       view.own.runnerHqAccessBonus >= 0
         ? { runnerHqAccessBonus: view.own.runnerHqAccessBonus }
         : {}),
+      ...(view.side === "runner" &&
+      typeof view.own.runnerRdAccessBonus === "number" &&
+      Number.isSafeInteger(view.own.runnerRdAccessBonus) &&
+      view.own.runnerRdAccessBonus >= 0
+        ? { runnerRdAccessBonus: view.own.runnerRdAccessBonus }
+        : {}),
       ...(view.side === "runner" && view.own.runnerRdPreview
         ? { runnerRdPreview: view.own.runnerRdPreview.map(sanitizeVisibleCard) }
         : {}),

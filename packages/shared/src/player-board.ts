@@ -90,6 +90,8 @@ export type OwnPlayerView = {
   runnerTraceSupportQuote?: VisibleRunnerTraceSupportQuote;
   /** Runner view of the current installed and counter bonus to ordinary HQ access. */
   runnerHqAccessBonus?: number;
+  /** Same scope as the HQ bonus, for ordinary R&D access. */
+  runnerRdAccessBonus?: number;
   /** Exact Runner-private peek for the decision immediately following acknowledgment. */
   runnerStackPreview?: readonly VisibleCard[];
   runnerRdPreview?: readonly VisibleCard[];

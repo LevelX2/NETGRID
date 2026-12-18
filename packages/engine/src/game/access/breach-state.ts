@@ -160,14 +160,14 @@ export function installedAccessBonusForServer(
   host: BreachStateHost,
   serverId: Exclude<ServerId, "new_remote">,
 ): number {
-  const installedBonus = installedAccessBonusSourceDefinitionIdsForServer(
-    host,
-    serverId,
-  ).length;
-  if (serverId !== "rd") return installedBonus;
+  return serverId === "rd" ? runnerRdAccessBonusForState(host.state) : 0;
+}
+
+export function runnerRdAccessBonusForState(state: GameState): number {
+  const installedBonus = quoteAccessCountModifiers(state, "rd").amount;
   const highlighterCounters = Math.max(
     0,
-    Math.floor(host.state.purgeableRunnerVirusCounters?.corp?.highlighter ?? 0),
+    Math.floor(state.purgeableRunnerVirusCounters?.corp?.highlighter ?? 0),
   );
   return installedBonus + Math.max(0, highlighterCounters - 1);
 }
