@@ -1,0 +1,412 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { chromium } from "@playwright/test";
+import {
+  cardSvg,
+  normalCardGeometry,
+  HEIGHT,
+  WIDTH,
+} from "../docs/ui-designsets/maintenance-window/frames.mjs";
+import { validateFullCardImage } from "../packages/card-images/src/full-card-encoding.ts";
+import { layoutCardFaces } from "./lib/card-face-layout.mjs";
+import { ruleTextGroups } from "./lib/card-rule-symbols.mjs";
+import { writeCardFace } from "./lib/corp-card-renderer.mjs";
+import { runnerConsoleKindForCardSpec } from "./lib/runner-card-frame.mjs";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const setLabels = {
+  classic: "CLASSIC",
+  proteus: "PROTEUS",
+  "originalset-v1": "ORIGINALSET",
+  "chrysalid-matrix": "CHRYSALID MATRIX",
+  "repeat-intrusion-patterns": "REPEAT INTRUSION PATTERNS",
+  "maintenance-window": "FENÊTRE DE MAINTENANCE",
+};
+const [setId, mode] = process.argv.slice(2);
+assert.ok(
+  Object.hasOwn(setLabels, setId) &&
+    ["--render", "--check"].includes(mode) &&
+    process.argv.length === 4,
+  "Usage: node --import tsx scripts/render-french-card-shells.mjs <set> --render|--check",
+);
+const out = path.join(root, "docs/ui-designsets/french-card-shells", setId);
+const manifestFile = path.join(out, "manifest.json");
+const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const readJson = async (relative) =>
+  JSON.parse(await readFile(path.join(root, relative), "utf8"));
+const classification = (await readJson("apps/web/messages/fr.json")).Cards
+  .classification;
+const setManifest = await readJson(
+  `data/card-assets/${setId}/cards.images.json`,
+).catch((e) => {
+  if (e.code === "ENOENT") return null;
+  throw e;
+});
+const alreadyPublished = new Set(
+  setManifest?.cards.filter((c) => c.fr).map((c) => c.printingId),
+);
+const catalog = ["originalset-v1", "classic", "proteus"].includes(setId)
+  ? await readJson(`apps/web/i18n/card-rule-translations/${setId}.fr.json`)
+  : {};
+const additionalRules = await readJson(
+  `docs/ui-designsets/french-card-shells/${setId}/rules.fr.json`,
+).catch((e) => {
+  if (e.code === "ENOENT") return {};
+  throw e;
+});
+const unusedRules = new Set(Object.keys(additionalRules));
+const artPaths = execFileSync(
+  "git",
+  [
+    "ls-files",
+    "-z",
+    "--",
+    "data/card-assets",
+    "docs/ui-designsets/maintenance-window-studio/art",
+  ],
+  { cwd: root, encoding: "utf8" },
+)
+  .split("\0")
+  .filter((file) => file.endsWith(".png") && file.includes("/art/"));
+const workingSpecDir = path.join(root, "packages/cards/src/specs", setId);
+const targets = [];
+for (const name of (await readdir(workingSpecDir))
+  .filter((file) => file.endsWith(".card-spec.ts"))
+  .sort()) {
+  const specPath = path.join(workingSpecDir, name);
+  const { cardSpec: spec } = await import(pathToFileURL(specPath).href);
+  const printings = spec.printings.filter((p) => p.setId === setId);
+  assert.equal(printings.length, 1, `Invalid printing binding: ${name}`);
+  const [{ printingId, collectorNumber }] = printings;
+  assert.match(printingId, /^[a-z0-9_-]+$/u);
+  if (alreadyPublished.has(printingId)) continue;
+  const { cardDefinitionId, cardType, title } = spec.identity;
+  const localized = spec.text.localizations?.fr;
+  const newText = additionalRules[printingId];
+  if (newText !== undefined) {
+    assert.ok(
+      !localized?.rulesText && !catalog[cardDefinitionId],
+      `Refusing to overwrite French: ${printingId}`,
+    );
+    assert.equal(
+      typeof newText.rulesText,
+      "string",
+      `Malformed French text: ${printingId}`,
+    );
+    unusedRules.delete(printingId);
+  }
+  const french =
+    localized?.rulesText ?? catalog[cardDefinitionId] ?? newText?.rulesText;
+  const printTitle = localized?.title ?? title;
+  assert.ok(
+    french?.trim() && printTitle?.trim(),
+    `Missing French rules or title: ${printingId}`,
+  );
+  assert.ok(
+    !spec.text.flavorText ||
+      localized?.flavorText?.trim() ||
+      newText?.flavorText?.trim(),
+    `Missing printed French flavor text: ${printingId}`,
+  );
+  const { subtypes, numeric, strength, playCost } = spec.engine.characteristics;
+  const family =
+    { asset: "node", event: "prep" }[cardType] ??
+    (cardType === "program" && subtypes.includes("icebreaker")
+      ? "icebreaker"
+      : cardType);
+  const iceKind = subtypes.includes("x")
+    ? spec.engine.iceEncounter?.defaultSubtype
+    : subtypes.find((v) => ["wall", "code_gate", "sentry"].includes(v));
+  if (family === "ice") assert.ok(iceKind, `Unbound ICE type: ${printingId}`);
+  const unique =
+    subtypes.includes("unique") ||
+    numeric.unique === true ||
+    spec.engine.characteristics.unique === true;
+  const subtypeNames = subtypes
+    .filter(
+      (s) =>
+        !(family === "node" && s === "node") &&
+        !(family === "icebreaker" && s === "icebreaker") &&
+        s !== "unique",
+    )
+    .map((s) => {
+      const label = classification.subtype[s.replace(/[ -]/gu, "_")];
+      assert.ok(label, `No French subtype: ${printingId}/${s}`);
+      return label;
+    });
+  const primary =
+    {
+      prep: "Préparation",
+      icebreaker: "Programme – Brise-glace",
+      upgrade: "Extension",
+    }[family] ?? classification.type[cardType];
+  assert.ok(primary, `No French type: ${printingId}/${cardType}`);
+  const typeLabel = [
+    primary +
+      (family === "ice" && subtypeNames.length
+        ? "-" + subtypeNames.join(" / ")
+        : ""),
+    ...(family === "ice" ? [] : subtypeNames),
+    ...(["program", "icebreaker"].includes(family)
+      ? [`${numeric.memoryCost} MU`]
+      : []),
+    ...(unique ? ["Unique"] : []),
+  ].join(" – ");
+  const cost =
+    family === "agenda"
+      ? numeric.advancementRequirement
+      : ["ice", "node", "upgrade"].includes(family)
+        ? numeric.rezCost
+        : ["operation", "prep"].includes(family)
+          ? playCost?.kind === "fixed"
+            ? playCost.credits
+            : playCost?.kind === "variable_x"
+              ? "X"
+              : undefined
+          : numeric.installCost;
+  assert.ok(
+    Number.isSafeInteger(cost) || cost === "X",
+    `Unbound printed cost: ${printingId}`,
+  );
+  const printedStrength =
+    strength.kind === "fixed"
+      ? strength.value
+      : strength.kind === "not_applicable"
+        ? null
+        : strength.kind === "paid_x" || strength.kind === "random_die"
+          ? "X"
+          : undefined;
+  assert.notEqual(
+    printedStrength,
+    undefined,
+    `Unbound printed strength: ${printingId}`,
+  );
+  const candidates = artPaths.filter(
+    (file) => path.basename(file) === `${printingId}.png`,
+  );
+  assert.equal(
+    candidates.length,
+    1,
+    `Missing or ambiguous original art: ${printingId}`,
+  );
+  const artPath = candidates[0];
+  const artSHA256 = hash(await readFile(path.join(root, artPath)));
+  // Older published French catalogues use inline asterisks for ICE routines.
+  // Break before each marker for the shared symbol renderer, without editing the catalogue.
+  const printedRules =
+    family === "ice" && !localized
+      ? french.replace(/(?:^|[ \t]+)\*(?=\S)/gu, (marker, offset) =>
+          offset ? "\n*" : "*",
+        )
+      : french;
+  const paragraphs = printedRules.split(/\n\s*\n/u);
+  const reminder =
+    family === "upgrade" &&
+    subtypes.includes("region") &&
+    paragraphs.length > 1 &&
+    /^Rezzez une Région\b/iu.test(paragraphs.at(-1))
+      ? { kind: "region", text: paragraphs.at(-1) }
+      : undefined;
+  const frame = normalCardGeometry(cardDefinitionId, family, iceKind, "fr");
+  // French rules use a compact locally installed face and keep the original
+  // window and minimum sizes. No font files are copied into the repository.
+  frame.rules.fontFamily = '"Barlow Condensed","Arial Narrow",Arial,sans-serif';
+  frame.rules.lineHeight = Math.min(frame.rules.lineHeight, 1.04);
+  if (printingId === "onr_classic_014_trapdoor") frame.rules.lineHeight = 0.87;
+  const record = {
+    cardDefinitionId,
+    printingId,
+    collectorNumber,
+    title: printTitle,
+    art: artPath,
+    artSHA256,
+    frenchRulesSHA256: hash(french),
+    printedSpecSHA256: hash(await readFile(specPath)),
+    file: `${printingId}-fr-sans-titre.webp`,
+  };
+  targets.push({
+    record,
+    card: {
+      id: printingId,
+      title: "",
+      rulesText: printedRules,
+      locale: "fr",
+      family,
+      side: spec.identity.side,
+      iceKind,
+      cost,
+      typeLabel,
+      ...(cardType === "program"
+        ? { consoleKind: runnerConsoleKindForCardSpec(spec) }
+        : {}),
+      costLabel:
+        family === "agenda"
+          ? "ADV"
+          : ["ice", "node", "upgrade"].includes(family)
+            ? "REZ"
+            : "COÛT",
+      strength: printedStrength,
+      points: numeric.agendaPoints,
+      pointsLabel: "POINTS",
+      trash: numeric.trashCost,
+      footer: `${setLabels[setId]} / ${collectorNumber}`,
+      paragraphs: paragraphs.map((p) => p.replace(/\n/gu, " ")),
+      ...(reminder ? { ruleNote: reminder } : {}),
+      ruleGroups: paragraphs.map((p) =>
+        ruleTextGroups(p, { cardTitle: printTitle, cardType }),
+      ),
+      geometry: frame,
+      ...((localized?.flavorText ?? newText?.flavorText)
+        ? {
+            flavorText: localized?.flavorText ?? newText.flavorText,
+            fitPrintedFlavor: true,
+          }
+        : {}),
+    },
+  });
+}
+assert.deepEqual([...unusedRules], [], "Unbound French translations");
+targets.sort((a, b) =>
+  a.record.collectorNumber.localeCompare(b.record.collectorNumber, "en"),
+);
+assert.ok(targets.length > 0);
+assert.equal(
+  new Set(targets.map(({ record }) => record.printingId)).size,
+  targets.length,
+);
+const common = {
+  schemaVersion: "french-titleless-card-shells-v1",
+  setId,
+  locale: "fr",
+  width: WIDTH,
+  height: HEIGHT,
+  activated: false,
+  titleRendered: false,
+  publishedFrenchPrintingsPreserved: [...alreadyPublished].sort(),
+};
+if (mode === "--check") {
+  const manifest = JSON.parse(await readFile(manifestFile, "utf8"));
+  assert.deepEqual(
+    Object.fromEntries(
+      Object.entries(manifest).filter(([key]) => key !== "cards"),
+    ),
+    common,
+  );
+  assert.equal(manifest.cards.length, targets.length);
+  assert.deepEqual(
+    (await readdir(out)).filter((f) => f.endsWith(".webp")).sort(),
+    targets.map(({ record }) => record.file).sort(),
+  );
+  for (const [i, { record, card }] of targets.entries()) {
+    const { sha256, ruleFont, ...source } = manifest.cards[i];
+    assert.deepEqual(source, record);
+    assert.ok(
+      ruleFont >= card.geometry.rules.min,
+      `Unreadable rule text: ${record.printingId}`,
+    );
+    const bytes = await readFile(path.join(out, record.file));
+    assert.equal(hash(bytes), sha256);
+    await validateFullCardImage(bytes, record.file);
+  }
+  console.log(
+    `Verified ${targets.length} ${setId} FR titleless lossless WebP files and source bindings.`,
+  );
+} else {
+  await mkdir(out, { recursive: true });
+  const browser = await chromium.launch({
+    headless: true,
+    ...(process.env.NETGRID_CARD_CHROMIUM
+      ? { executablePath: process.env.NETGRID_CARD_CHROMIUM }
+      : {}),
+  });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: WIDTH, height: HEIGHT },
+      deviceScaleFactor: 1,
+    });
+    await page.setContent("<html><body></body></html>");
+    const layouts = await layoutCardFaces(
+      page,
+      targets.map(({ card }) => card),
+    );
+    const overflow = targets.filter(
+      ({ card }) => layouts[card.id].belowProfileMinimum,
+    );
+    assert.deepEqual(
+      overflow.map(({ card }) => [card.id, layouts[card.id].ruleFont]),
+      [],
+      "FR rule text does not fit",
+    );
+    const rows = [];
+    for (const { record, card } of targets) {
+      const art = await readFile(path.join(root, record.art));
+      assert.equal(hash(art), record.artSHA256);
+      const layout = layouts[card.id];
+      let svg = cardSvg(card, layout, {
+        illustration: "generated",
+        artDataUrl: `data:image/png;base64,${art.toString("base64")}`,
+      });
+      // The Sentry writer currently hard-wires its rule font instead of
+      // reading card.geometry. Bind the measured FR font in its rule group
+      // only; all original shared frame sources remain byte-identical.
+      if (card.iceKind === "sentry") {
+        const ruleGroup =
+          /(-field-rules" data-field="rules"[^>]*font-family=")[^"]+(")/u;
+        assert.match(svg, ruleGroup, `Sentry rule group missing: ${card.id}`);
+        svg = svg.replace(
+          ruleGroup,
+          (_, prefix, suffix) =>
+            prefix +
+            card.geometry.rules.fontFamily.replaceAll('"', "&quot;") +
+            suffix,
+        );
+      }
+      assert.match(
+        svg,
+        /-field-title"><text[^>]*><\/text><\/g>/u,
+        `Title must be empty: ${record.printingId}`,
+      );
+      for (const field of ["cost", "type", "rules"])
+        assert.ok(
+          svg.includes(`-field-${field}"`),
+          `Missing ${field}: ${record.printingId}`,
+        );
+      const file = path.join(out, record.file);
+      await writeCardFace(page, { svg, width: WIDTH, height: HEIGHT }, file);
+      const overlaps = await page.evaluate(() => {
+        const group = document.querySelector('g[id$="-field-rules"]');
+        const baselines = new Map();
+        for (const node of group.querySelectorAll(":scope > text")) {
+          const y = node.getAttribute("y");
+          if (!baselines.has(y)) baselines.set(y, []);
+          baselines.get(y).push(node.getBBox());
+        }
+        let count = 0;
+        for (const boxes of baselines.values()) {
+          boxes.sort((a, b) => a.x - b.x);
+          for (let i = 1; i < boxes.length; i++)
+            if (boxes[i - 1].x + boxes[i - 1].width > boxes[i].x + 1) count++;
+        }
+        return count;
+      });
+      assert.equal(overlaps, 0, `Printed rules overlap: ${record.printingId}`);
+      const bytes = await readFile(file);
+      await validateFullCardImage(bytes, record.file);
+      rows.push({ ...record, sha256: hash(bytes), ruleFont: layout.ruleFont });
+      console.log(record.printingId, `${layout.ruleFont}px`);
+    }
+    await writeFile(
+      manifestFile,
+      JSON.stringify({ ...common, cards: rows }, null, 2) + "\n",
+    );
+    console.log(
+      `Rendered ${rows.length} ${setId} shells without titles; no activation.`,
+    );
+  } finally {
+    await browser.close();
+  }
+}
