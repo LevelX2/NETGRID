@@ -38,7 +38,7 @@ nur im laufenden Spiel zur Verfügung.
 - `features/decks/useStandardDeckCatalog.ts` lädt Standarddecks und Snapshots gemeinsam. Der zuletzt gestartete Abruf hat Vorrang.
 - `features/game-board/useBoardChoices.ts` gleicht die lokale Auswahl mit dem aktuellen Angebot ab. Bei einem Wechsel der Auswahl bleiben keine vorherigen Markierungen erhalten. `useBoardCardStyles.ts` berechnet die Größen für Hand, Rig, Zonen und Forts.
 - In `features/settings/` verwalten `useAudioPreferences`, `useCardPreferences`, `useActionCuePreferences` und `useGameplayPreferences` die jeweiligen Einstellungen einschließlich lokaler Speicherung.
-- `useMenuMusic` spielt nach der ersten Eingabe im Startbereich ohne Sitzung den Loop `beyond-the-firewall.ogg`. Die Gruppe `menuMusic` regelt ihn separat von Spielbeginn, Zugwechsel und Ergebnis. Das Audio-Labor bleibt frei von Hintergrundmusik.
+- `useMenuMusic` spielt nach der ersten Eingabe außerhalb des sichtbaren Spielbretts (auch bei gespeicherter Sitzung und in den Arbeitsbereichen) den Loop `beyond-the-firewall.ogg`. Die Gruppe `menuMusic` regelt ihn separat von Spielbeginn, Zugwechsel und Ergebnis. Das Audio-Labor bleibt frei von Hintergrundmusik.
 
 ## Fachliche Zuständigkeiten und Ladegrenzen
 
@@ -1356,7 +1356,7 @@ und hält bis dahin die automatische KI-Fortsetzung an.
 - Spielbrett-/Ressourcenanzeige: `features/game-board/`.
 - Action-Buttons, Kostenchips, Floating-/Dock-Controls: `features/actions/`.
 - Kartenbild-Overlays und Regelntext-Segmente: `features/cards/`.
-- Letzte Spiele: `features/recent/`.
+- Meine Spiele: `features/recent/` zeigt laufende Kontopartien vor den Ergebnissen. `features/games/ContinueGames.tsx` verwendet dafür und für den Schnellzugriff im Startbereich die aktiven öffentlichen Partien mit bestätigter Kontobindung, zuletzt aktualisierte zuerst. Nur die öffentliche Übersicht filtert standardmäßig auf Mensch gegen Mensch.
 - Storage-Key oder LocalStorage-Legacy-Pfad: `lib/storage-keys.ts` oder `lib/local-storage.ts`.
 - Globale Farben, Z-Index und Theme-Tokens: `app/styles/tokens.css`.
 
@@ -1387,6 +1387,7 @@ Meldungen an die folgenden Module.
 
 - `match-entry.ts` bereitet Deckauswahl, Erstellen, Beitritt und Rückkehr über das Konto vor. `match-entry-request.ts` bindet genau einen laufenden Einstieg an Sitzung und Accountkontext; `useMatchEntryRequests.ts` verbindet diese Sperre mit der sichtbaren Ladeanzeige.
 - `match-transitions.ts` eröffnet neue Sitzungen und führt eingehende Sichten durch `match-session-state.ts`. Eine ausstehende Deckübergabe führt in die Lobby. Erst mit der Spieleransicht öffnet sich das Brett. Das gilt auch bei Neuerstellung und beim nächsten Spiel einer Serie.
+- Der Startbereich zeigt die Kontoanmeldung unabhängig von der Spielverbindung. Nur ein fehlgeschlagener Serverkontakt meldet Unerreichbarkeit. Bei einer unterbrochenen Spielverbindung bleibt die Wiederherstellung verfügbar. Lehnt der Server die aktuelle lokale Sitzung mit `invalid_token` oder `not_found` ab, löst der Client nur diese Sitzung mit ihren bisherigen Verbindungsdaten. Das Fortsetzen über das Konto bleibt unabhängig davon möglich.
 - `match-recovery.ts` verarbeitet Wiederverbindungslinks vor Einladungen. Eine Einladung zur bereits gespeicherten Partie öffnet deren Sitzung. Eine andere Einladung befüllt das Beitrittsformular. Nach einem Sitzungswechsel dürfen verspätete Antworten der vorherigen Wiederherstellung keine Ansicht mehr öffnen. Dafür aktualisiert `usePlayerSession` die Sitzungsreferenz bereits beim Setzen der Sitzung.
 - `match-lifecycle.ts` steuert Abbruch, Verlassen, Aufgabe, Aufbewahrung, Neuerstellung und Serienfortsetzung. Die lokale Anzeige verarbeitet beim Abschluss nur die Antwort für die handelnde Seite. Bei der Rückkehr zur Einrichtung bleibt eine fortsetzbare Serie verfügbar.
 

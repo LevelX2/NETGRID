@@ -649,3 +649,32 @@
   font-size: 11px;
   padding: 2px 6px;
 }
+
+.continueGames {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--active-control-border);
+  border-radius: 8px;
+  background: var(--panel);
+  overflow-wrap: anywhere;
+}
+.continueGames > button {
+  justify-self: start;
+}
+.continueGames h3,
+.continueGames p {
+  margin: 0;
+}
+.continueGame {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.continueGame + .continueGame {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}

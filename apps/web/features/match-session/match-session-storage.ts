@@ -28,11 +28,13 @@ type Request =
   | { kind: "update"; session: SessionInfo; summary: Summary }
   | {
       kind: "clear";
+      expected?: SessionInfo;
       session: Identity | undefined;
       revision: number;
     }
   | {
       kind: "remove";
+      expected?: SessionInfo;
       session: Identity;
       revision: number;
     }
@@ -153,10 +155,14 @@ export function createMatchSessionStorage(sessionState: MatchSessionState) {
         result = updateSessionRecovery(request.session, request.summary);
         break;
       case "clear":
-        result = clearStoredSession(request.session);
+        result = request.expected
+          ? clearStoredSession(request.session, request.expected)
+          : clearStoredSession(request.session);
         break;
       case "remove":
-        result = removeRecentSession(request.session);
+        result = request.expected
+          ? removeRecentSession(request.session, request.expected)
+          : removeRecentSession(request.session);
         break;
     }
     record(request, result);
@@ -196,7 +202,7 @@ export function createMatchSessionStorage(sessionState: MatchSessionState) {
     supersede((request) => request.kind === "update");
     return run({ kind: "update", session, summary });
   }
-  function clear(session?: Identity) {
+  function clear(session?: Identity, expected?: SessionInfo) {
     supersede(
       (request) =>
         (request.kind === "persist" || request.kind === "update") &&
@@ -204,11 +210,12 @@ export function createMatchSessionStorage(sessionState: MatchSessionState) {
     );
     return run({
       kind: "clear",
+      ...(expected ? { expected } : {}),
       session,
       revision: sessionState.getSnapshot().revision,
     });
   }
-  function removeRecent(session: Identity) {
+  function removeRecent(session: Identity, expected?: SessionInfo) {
     supersede(
       (request) =>
         (request.kind === "persist" || request.kind === "update") &&
@@ -216,6 +223,7 @@ export function createMatchSessionStorage(sessionState: MatchSessionState) {
     );
     return run({
       kind: "remove",
+      ...(expected ? { expected } : {}),
       session,
       revision: sessionState.getSnapshot().revision,
     });

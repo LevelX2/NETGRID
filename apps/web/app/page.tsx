@@ -274,6 +274,11 @@ import {
 } from "../features/game-board/SideStatusPanels";
 import { SpecialZonesStrip } from "../features/game-board/SpecialZonesStrip";
 import { PublicGamesPanel } from "../features/games/PublicGamesPanel";
+import { ContinueGames } from "../features/games/ContinueGames";
+import {
+  menuMusicAllowed,
+  sessionStatus,
+} from "../features/app-shell/session-presentation";
 import { RecentGamesPanel } from "../features/recent/RecentGamesPanel";
 import { GameOverModal } from "../features/results/GameOverModal";
 import { type AiPacingMode } from "../features/settings/settings-model";
@@ -974,8 +979,12 @@ function GamePage({
 
   const activeView = payload?.playerView;
   useMenuMusic(
-    audioLoaded && audioEnabled && audioMix.menuMusic > 0 &&
-      !audioLabEnabled && !session && !matchStartLogoMatchId &&
+    audioLoaded &&
+      audioEnabled &&
+      audioMix.menuMusic > 0 &&
+      !audioLabEnabled &&
+      menuMusicAllowed(Boolean(activeView), activeMatchIsGame) &&
+      !matchStartLogoMatchId &&
       (!accountSession.required || Boolean(accountSession.account)),
     audioVolume,
   );
@@ -1057,6 +1066,8 @@ function GamePage({
     openLanLoading,
     openLanError,
     openLanUpdatedAt,
+    activeGamesError,
+    serverUnavailable,
     accountRejoinableMatchIds,
     recentGameResults,
     recentGameResultsLoading,
@@ -1066,6 +1077,7 @@ function GamePage({
   } = useMatchLists({
     accountId: accountSession.account?.accountId,
     matchId: session?.matchId,
+    disconnected: Boolean(session && connection === "offline"),
     hasActivePlayerView: Boolean(session && payload && activeView),
     entryTab,
     activeMatchWorkspace,
@@ -2677,12 +2689,13 @@ function GamePage({
     });
   }
 
-  const statusText = useMemo(() => {
-    if (!session) return gameT("noMatch");
-    if (connection === "online") return gameT("connected");
-    if (connection === "connecting") return gameT("connecting");
-    return gameT("offline");
-  }, [connection, gameT, session]);
+  const badge = sessionStatus(
+    Boolean(accountSession.account),
+    Boolean(session),
+    connection,
+    serverUnavailable,
+  );
+  const statusText = badge ? gameT(badge.label) : "";
 
   const showingSessionRecovery = Boolean(session && !payload && !lobby);
   const canResumeRecentSession = Boolean(
@@ -2830,7 +2843,7 @@ function GamePage({
   const publicGamesPanelProps = {
     matches: openLanMatches,
     loading: openLanLoading,
-    error: openLanError,
+    error: openLanError || activeGamesError || "",
     updatedAt: openLanUpdatedAt,
     rejoinableMatchIds: practice ? [] : accountRejoinableMatchIds,
     rejoiningMatchId: accountRejoiningMatchId,
@@ -2881,13 +2894,38 @@ function GamePage({
     onCloseStandardDeckPreview: closeStandardDeckTablePreview,
     onStandardDeckPreviewCopied: finishStandardDeckTablePreviewCopy,
   } satisfies Omit<ComponentProps<typeof DeckEditorPanel>, "onUseForMatch">;
+  const ownedIds = new Set(publicGamesPanelProps.rejoinableMatchIds);
+  const continueGames = (latest: boolean) =>
+    accountSession.account && !practice ? (
+      <ContinueGames
+        matches={openLanMatches}
+        ownedIds={ownedIds}
+        pending={accountRejoiningMatchId}
+        loading={openLanLoading}
+        error={openLanError || activeGamesError}
+        onResume={(entry) => {
+          if (
+            entry.matchId === session?.matchId &&
+            payload &&
+            connection === "online"
+          )
+            setActiveMatchWorkspace("game");
+          else void rejoinAccountPublicGame(entry);
+        }}
+        onAll={latest ? () => setEntryTab("recent") : undefined}
+      />
+    ) : null;
   const recentGamesPanelProps = {
+    activeGames: continueGames(false),
     results: recentGameResults,
     loading: recentGameResultsLoading,
     error: recentGameResultsError,
     updatedAt: recentGameResultsUpdatedAt,
     accountMode: Boolean(accountSession.account),
-    onRefresh: refreshRecentGameResults,
+    onRefresh: () => {
+      void refreshRecentGameResults();
+      void refreshOpenLanMatches();
+    },
   } satisfies ComponentProps<typeof RecentGamesPanel>;
   const optionsPanelProps = {
     actionCueAutoDismissMs,
@@ -3014,6 +3052,7 @@ function GamePage({
         statusLabel={APP_STATUS_LABEL}
         statusText={statusText}
         connection={connection}
+        badgeState={badge?.state ?? connection}
         audioLab={audioLab}
         notice={notice}
         lobbyProps={
@@ -3040,7 +3079,12 @@ function GamePage({
               mode={mode}
               recoverySelected={recoveryTabSelected}
               selectStartTab={selectStartTab}
-              hasRecentSession={Boolean(recentSession)}
+              latest={continueGames(true)}
+              hasRecentSession={Boolean(
+                recentSession &&
+                  (!accountSession.account || canResumeRecentSession) &&
+                  !ownedIds.has(recentSession.matchId),
+              )}
               showingSessionRecovery={showingSessionRecovery}
               formatError={formatComparison.error}
               preferencesLoadFailed={preferencesLoadFailed}
@@ -3491,6 +3535,7 @@ function GamePage({
               appWordmarkSrc={APP_WORDMARK_SRC}
               statusText={statusText}
               connection={connection}
+              badgeState={badge?.state ?? connection}
               workspace={activeMatchWorkspace}
               activeMatchIsGame={activeMatchIsGame}
               undoPanelOpen={undoPanelOpen}

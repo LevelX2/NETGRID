@@ -52,7 +52,7 @@ export function ConnectionBadge({
   state,
 }: {
   text: string;
-  state: ConnectionState;
+  state: ConnectionState | "interrupted";
 }) {
   return <span className={`connection ${state}`}>{text}</span>;
 }

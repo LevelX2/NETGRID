@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ApiRecentResultEntry } from "@netgrid/shared";
 import {
   fetchPublicMatches,
+  ServerConnectionError,
   fetchPersonalRecentGameResults,
   type PublicMatchEntry,
 } from "../../lib/client-api";
@@ -11,12 +12,14 @@ import { shouldRefreshPublicGames } from "./public-games-model";
 import { loadAccountActivePublicMatchIds } from "../account/account-client";
 
 export function useMatchLists({
+  disconnected,
   accountId,
   matchId,
   hasActivePlayerView,
   entryTab,
   activeMatchWorkspace,
 }: {
+  disconnected: boolean;
   accountId: string | undefined;
   matchId: string | undefined;
   hasActivePlayerView: boolean;
@@ -24,14 +27,22 @@ export function useMatchLists({
   activeMatchWorkspace: string;
 }) {
   const noticeT = useTranslations("Notices");
-  const accountIdRef = useRef<string | null>(null);
+  const resultsRequest = useRef(0);
   const [openLanMatches, setOpenLanMatches] = useState<PublicMatchEntry[]>([]);
   const [openLanLoading, setOpenLanLoading] = useState(false);
+  const [serverUnavailable, setServerUnavailable] = useState(false);
   const [openLanError, setOpenLanError] = useState("");
   const [openLanUpdatedAt, setOpenLanUpdatedAt] = useState<string | null>(null);
-  const [accountRejoinableMatchIds, setAccountRejoinableMatchIds] = useState<
-    string[]
-  >([]);
+  const [owned, setOwned] = useState<{
+    accountId: string;
+    ids: string[];
+    error?: string;
+  }>();
+  const accountRejoinableMatchIds =
+    owned?.accountId === accountId ? (owned?.ids ?? []) : [];
+  const activeGamesError =
+    owned?.accountId === accountId ? owned?.error : undefined;
+  const requestId = useRef(0);
   const [recentGameResults, setRecentGameResults] = useState<
     ApiRecentResultEntry[]
   >([]);
@@ -41,24 +52,27 @@ export function useMatchLists({
   const [recentGameResultsUpdatedAt, setRecentGameResultsUpdatedAt] = useState<
     string | null
   >(null);
-  const refreshAccountRejoinablePublicMatchIds = async () => {
-    if (!accountId) {
-      setAccountRejoinableMatchIds([]);
-      return;
-    }
-    try {
-      const response = await loadAccountActivePublicMatchIds();
-      if (accountIdRef.current !== accountId) return;
-      setAccountRejoinableMatchIds(response.matchIds);
-    } catch {
-      if (accountIdRef.current === accountId) setAccountRejoinableMatchIds([]);
-    }
-  };
   const refreshOpenLanMatches = async (silent = false) => {
+    const id = ++requestId.current;
     if (!silent) setOpenLanLoading(true);
     setOpenLanError("");
     try {
-      const response = await fetchPublicMatches();
+      const [response, personal] = await Promise.all([
+        fetchPublicMatches(),
+        accountId
+          ? loadAccountActivePublicMatchIds().then(
+              ({ matchIds }) => ({ accountId, ids: matchIds }),
+              () => ({
+                accountId,
+                ids: [],
+                error: noticeT("publicGamesLoadFailed"),
+              }),
+            )
+          : undefined,
+      ]);
+      if (id !== requestId.current) return;
+      setServerUnavailable(false);
+      setOwned(personal);
       if (response.error) {
         setOpenLanMatches([]);
         setOpenLanError(noticeT("publicGamesLoadFailed"));
@@ -67,13 +81,14 @@ export function useMatchLists({
       }
       setOpenLanMatches(response.matches ?? []);
       setOpenLanUpdatedAt(new Date().toISOString());
-      void refreshAccountRejoinablePublicMatchIds();
-    } catch {
+    } catch (error) {
+      if (id !== requestId.current) return;
+      setServerUnavailable(error instanceof ServerConnectionError);
       setOpenLanMatches([]);
       setOpenLanError(noticeT("publicGamesLoadFailed"));
       setOpenLanUpdatedAt(new Date().toISOString());
     } finally {
-      if (!silent) setOpenLanLoading(false);
+      if (id === requestId.current) setOpenLanLoading(false);
     }
   };
   const refreshRecentGameResults = async () => {
@@ -83,10 +98,12 @@ export function useMatchLists({
       setRecentGameResultsUpdatedAt(null);
       return;
     }
+    const id = ++resultsRequest.current;
     setRecentGameResultsLoading(true);
     setRecentGameResultsError("");
     try {
       const response = await fetchPersonalRecentGameResults();
+      if (id !== resultsRequest.current) return;
       if (response.error) {
         setRecentGameResults([]);
         setRecentGameResultsError(noticeT("recentGamesLoadFailed"));
@@ -96,16 +113,22 @@ export function useMatchLists({
       setRecentGameResults(response.results ?? []);
       setRecentGameResultsUpdatedAt(new Date().toISOString());
     } catch {
+      if (id !== resultsRequest.current) return;
       setRecentGameResults([]);
       setRecentGameResultsError(noticeT("recentGamesLoadFailed"));
       setRecentGameResultsUpdatedAt(new Date().toISOString());
     } finally {
-      setRecentGameResultsLoading(false);
+      if (id === resultsRequest.current) setRecentGameResultsLoading(false);
     }
   };
   useEffect(() => {
-    accountIdRef.current = accountId ?? null;
-    if (!accountIdRef.current) setAccountRejoinableMatchIds([]);
+    resultsRequest.current++;
+    setRecentGameResults([]);
+    setRecentGameResultsError("");
+    setRecentGameResultsUpdatedAt(null);
+    setServerUnavailable(false);
+    setOwned(undefined);
+    requestId.current++;
   }, [accountId]);
   useEffect(() => {
     const visible = shouldRefreshPublicGames({
@@ -113,29 +136,60 @@ export function useMatchLists({
       entryTab,
       activeMatchWorkspace,
     });
-    if (!visible) return;
+    const tab = hasActivePlayerView ? activeMatchWorkspace : entryTab;
+    const checkConnection = disconnected || serverUnavailable;
+    if (
+      !visible &&
+      !checkConnection &&
+      !(
+        accountId &&
+        (tab === "recent" || (!hasActivePlayerView && tab === "play"))
+      )
+    )
+      return;
     void refreshOpenLanMatches();
+    if (!visible && !checkConnection && tab === "play") {
+      const refresh = () => void refreshOpenLanMatches(true);
+      window.addEventListener("focus", refresh);
+      return () => window.removeEventListener("focus", refresh);
+    }
     const timer = window.setInterval(() => {
       void refreshOpenLanMatches(true);
     }, 7000);
     return () => {
       window.clearInterval(timer);
     };
-  }, [activeMatchWorkspace, hasActivePlayerView, entryTab, matchId, accountId]);
+  }, [
+    activeMatchWorkspace,
+    hasActivePlayerView,
+    entryTab,
+    matchId,
+    accountId,
+    disconnected,
+    serverUnavailable,
+  ]);
   useEffect(() => {
-    if (entryTab !== "recent" || matchId || !accountId) return;
+    if (entryTab !== "recent" || hasActivePlayerView || !accountId) return;
     void refreshRecentGameResults();
-  }, [entryTab, matchId, accountId]);
+  }, [entryTab, hasActivePlayerView, matchId, accountId]);
   useEffect(() => {
-    if (activeMatchWorkspace !== "recent" || !matchId || !accountId) return;
+    if (
+      activeMatchWorkspace !== "recent" ||
+      !hasActivePlayerView ||
+      !matchId ||
+      !accountId
+    )
+      return;
     void refreshRecentGameResults();
-  }, [activeMatchWorkspace, matchId, accountId]);
+  }, [activeMatchWorkspace, hasActivePlayerView, matchId, accountId]);
   return {
     openLanMatches,
     refreshOpenLanMatches,
     openLanLoading,
     openLanError,
     openLanUpdatedAt,
+    serverUnavailable,
+    activeGamesError,
     accountRejoinableMatchIds,
     recentGameResults,
     recentGameResultsLoading,

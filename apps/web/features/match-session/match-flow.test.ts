@@ -477,6 +477,24 @@ describe("ending and continuing a match", () => {
 });
 
 describe("recovery and lobby outcomes", () => {
+  it.each(["invalid_token", "not_found"])(
+    "releases only the rejected local session for %s",
+    async (code) => {
+      const ui = setup();
+      io.postJson.mockResolvedValue({ error: { code } });
+      await ui.recovery.reconnect();
+      expect(ui.sessionState.getSnapshot().session).toBeNull();
+      expect(io.clearStoredSession).toHaveBeenCalledWith(session, session);
+      expect(io.removeRecentSession).toHaveBeenCalledWith(session, session);
+    },
+  );
+  it("keeps recovery available after network failure", async () => {
+    const ui = setup();
+    io.postJson.mockRejectedValue(new TypeError("fetch failed"));
+    await ui.recovery.reconnect();
+    expect(ui.sessionState.getSnapshot().session).toEqual(session);
+    expect(io.clearStoredSession).not.toHaveBeenCalled();
+  });
   it("keeps a rejected reconnect offline and clears the previous view", async () => {
     const ui = setup();
     io.postJson.mockResolvedValue({ error: { code: "rejected" } });

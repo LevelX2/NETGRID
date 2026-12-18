@@ -375,3 +375,30 @@ function resultSnapshot(
     finalStateHash: "hash",
   };
 }
+
+it("combines status with both human vs AI sides independently of public defaults", () => {
+  const game = entry("human", "active", "2026-07-01");
+  const games: ApiPublicMatchListEntry[] = [
+    game,
+    { ...game, matchId: "corp", matchMode: "human_corp_vs_runner_ai" },
+    { ...game, matchId: "runner", matchMode: "human_runner_vs_corp_ai" },
+    { ...game, matchId: "ai", matchMode: "ai_vs_ai" },
+    {
+      ...game,
+      matchId: "ended",
+      status: "finished",
+      matchMode: "human_runner_vs_corp_ai",
+    },
+  ];
+  expect(
+    filterAndSortPublicMatches(games, "active", "mixed").map((x) => x.matchId),
+  ).toEqual(["corp", "runner"]);
+  expect(filterAndSortPublicMatches(games, "all", "human_vs_human")).toEqual([
+    game,
+  ]);
+  expect(
+    filterAndSortPublicMatches(games, "active", "ai_vs_ai").map(
+      (x) => x.matchId,
+    ),
+  ).toEqual(["ai"]);
+});

@@ -5,6 +5,7 @@ import type {
 } from "@netgrid/shared";
 
 export type PublicGamesFilter = "all" | "open" | "active" | "finished";
+export type GameKind = "all" | "human_vs_human" | "mixed" | "ai_vs_ai";
 export type PublicGamesViewMode = "detailed" | "compact";
 
 export type PublicMatchResultScore = {
@@ -33,9 +34,18 @@ const STATUS_PRIORITY: Record<ApiPublicMatchListEntry["status"], number> = {
 export function filterAndSortPublicMatches(
   entries: readonly ApiPublicMatchListEntry[],
   filter: PublicGamesFilter,
+  kind: GameKind = "all",
 ): ApiPublicMatchListEntry[] {
   return entries
     .filter((entry) => filter === "all" || entry.status === filter)
+    .filter(
+      ({ matchMode }) =>
+        kind === "all" ||
+        (kind === "mixed"
+          ? matchMode === "human_runner_vs_corp_ai" ||
+            matchMode === "human_corp_vs_runner_ai"
+          : matchMode === kind),
+    )
     .slice()
     .sort(
       (left, right) =>
