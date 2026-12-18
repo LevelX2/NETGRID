@@ -53,7 +53,9 @@ it("Lazarus IX spends a native counter on the chosen installed program and accou
     pending,
     "runner.convert_run_window",
   );
-  const selection = result.selectedChoices?.selectedOptionIds?.[0];
+  const ids = result.selectedChoices?.selectedOptionIds;
+  if (!Array.isArray(ids) || ids.length !== 1) throw Error("missing protection selection");
+  const selection = ids[0];
   const options = view.playerView.pendingChoice!.options;
   expect(selection).not.toBe("pass");
   const protection = options.find(
@@ -143,8 +145,10 @@ it("Die zweite Wirbelsäule uses a paid click-free install and binds its separat
   expect(getPlayerView(state, "corp").pendingChoice).toBeUndefined();
   const first = decision(state, "runner.develop_board_and_hand");
   const choice = first.view.playerView.pendingChoice!;
+  const ids = first.result.selectedChoices?.selectedOptionIds;
+  if (!Array.isArray(ids) || ids.length !== 1) throw Error("missing installation selection");
   const selected = choice.options.find(
-    (o) => o.id === first.result.selectedChoices?.selectedOptionIds?.[0],
+    (o) => o.id === ids[0],
   )!;
   expect(selected.card?.instanceId).toBe(target);
   const paid = selected.runnerInstallAction!.costs.reduce(

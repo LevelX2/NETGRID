@@ -181,6 +181,10 @@ const FAMILIES = {
   hiddenReplacementLongtail: "delayed_install",
   runnerUtilityLongtail: "prep_credit_bonus",
   runnerEventLongtail: "local",
+  runnerRunCounterBypass: "local",
+  corpArchivesIceHost: "local",
+  corpStartIceConvoy: "local",
+  encounterCompletionIceCounters: "local",
   uniqueDirectLongtail: "global",
   remainingReplacementLongtail: "draw_replacement",
   hardwareDeck: "static",
@@ -202,6 +206,10 @@ const LIFECYCLE = {
   start_of_runner_turn: true,
   end_of_runner_turn: true,
   on_runner_run_start: true,
+  on_corp_start_optional_strain_repair: true,
+  on_runner_start_corp_fort_income_bank: true,
+  on_runner_normal_maintenance: true,
+  on_runner_run_tag_receipt: true,
   can_rez_at_start_of_corp_turn: true,
 } as const satisfies Record<keyof CardLifecycleImplementation, true>;
 
@@ -300,8 +308,7 @@ const NUMERIC_FIELDS = {
 const FIXED_ROUTINE_FIELDS = {
   runnerIcebreakerCounter: false,
   programTarget: true,
-  firstOutermostRewindAvailable: false,
-  publicHostedIceForProgramTrash: false,
+  corpCreditsOnOtherResults: false,
   runnerSelectedTrashTargetType: false,
   trashCountByRunnerIcebreakerCounter: false,
   id: true,
@@ -351,6 +358,8 @@ const FIXED_ROUTINE_TYPES: ReadonlySet<SubroutineDefinition["type"]> = new Set([
 ]);
 const NO_BREAK_VISIBLE_FIELDS = {
   runnerIcebreakerCounterConditionMet: false,
+  firstOutermostRewindAvailable: false,
+  publicHostedIceForProgramTrash: false,
   randomEndRunSuccesses: false,
   lastPassageCondition: false,
   dieReward: false,

@@ -57,16 +57,15 @@ export function executeCardImplementationLifecycleEffects(
   >,
 ): void {
   if (lifecycle === "on_rez" && !continuation) {
-    const added = refillBasicAdvanceCreditBank(state, cardId);
-    if (added && legalAction)
+    const refill = refillBasicAdvanceCreditBank(state, cardId);
+    if (refill && legalAction)
       (legalAction.resolvedEffects ??= []).push({
         effectId: `advance-credit-bank-rez:${legalAction.actionId}:${cardId}`,
         kind: "counter_change",
         visibility: "public",
         side: "corp",
         counterType: "bit",
-        addedCounterAmount: added,
-        remainingCounters: state.cardInstances[cardId]?.counters?.bit,
+        ...refill,
         sourceDefinitionId: definition.id,
         sourceCardInstanceId: cardId,
       });

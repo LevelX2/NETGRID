@@ -28,7 +28,7 @@ it.each(["de", "en", "fr"] as const)(
     const cards = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
-        { title: c.title, localizations: c.localizations },
+        { title: c.title, ...(c.localizations && { localizations: c.localizations }) },
       ]),
     );
     const f = fixture();

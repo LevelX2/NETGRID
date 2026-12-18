@@ -928,7 +928,7 @@ export function createCardLifecycleRuntimeHosts(
           // Declining MU sacrifice keeps the explicit three-way delivery choice.
           delete state.pendingRunnerReserveTrade;
           openReserveTrade(state, trade.sourceCardId, deps);
-        } else if (granted?.installThenRun) {
+        } else if (state.pendingRunnerDrawInstall?.installThenRun) {
           granted.stage = "drawing";
           delete granted.installAction;
           delete granted.normalInstallActionId;

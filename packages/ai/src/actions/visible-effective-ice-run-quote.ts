@@ -124,6 +124,7 @@ const TRACE_COUNTER_TYPES = {
   term: true,
   drip: true,
   quality: true,
+  emergency_power: true,
   ldl: true,
   bug: true,
   software: true,

@@ -13,7 +13,7 @@ type CorpHandPlanSignal = {
   handSize: number;
   maximumHandSize: number;
   concretePurposeCode: string;
-  priorityClass?: "P2" | "P3" | "P5" | "P6";
+  priorityClass?: "P2" | "P3" | "P4" | "P5" | "P6";
   routeAllowed?: boolean;
   value: number;
   evidenceCode: string;

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { selectedByLiveCorp } from "../test-fixtures/mw-live-corp-choice";
+import { selectedByLiveCorp } from "../test-fixtures/mw-live-corp-choice.test-support";
 import { getLegalActions, getPlayerView } from "@netgrid/engine";
 import {
   apply,
@@ -17,6 +17,8 @@ it("loads exact Archives offers, then pays a genuinely hosted card to trash the 
     return selectedCorpArchivesIceHost(
       {
         matchId: state.matchId,
+        eventTail: [], difficulty: "hard", seed: state.seed,
+        actionNumber: state.stateVersion, profileId: "maintenance-window-native",
         decisionId: `scrap-eater:${state.stateVersion}`,
         side: "corp",
         playerView: getPlayerView(state, "corp"),

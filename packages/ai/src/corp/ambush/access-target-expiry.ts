@@ -34,7 +34,8 @@ export function currentPaidAccessEffect(
     choice.sourceCardDefinitionId,
   )?.accessEffects?.[Number(index)];
   if (
-    !(effect?.cost?.kind === "corp_may_pay_credits"
+    !effect ||
+    !(effect.cost?.kind === "corp_may_pay_credits"
       ? effect.cost.amount === creditCost
       : effect?.cost?.kind === "remove_all_source_advancement" && creditCost === 0) ||
     !effect.sourceZones.some((sourceZone) => sourceZone === zone) ||

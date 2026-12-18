@@ -1,9 +1,10 @@
 # Wartungsfenster 166: lokale DE-/EN-Vollkarten
 
-Diese Übergabe bereitet ausschließlich Renderquellen vor. Der bisherige aktive
-Bildsatz mit 154 Drucken und der Browser-Bildindex ändern sich dadurch nicht.
-Die zwölf neuen Karten werden hier nicht mit Platzhaltern aktiviert. Die
-bestehenden Rohbilder und historischen Studio-Dateinamen bleiben erhalten.
+Die Cloud-Übergabe enthielt die Renderquellen für 74 Drucke. Die
+[lokale Abnahme](../../set-design/sets/maintenance-window/implementation-report-166.md#lokale-abnahme-am-18122026)
+ist abgeschlossen. Alle 148 deutschen und englischen Vollkarten sind im
+Bildsatz mit 166 Drucken und im Browser-Bildindex aktiv. Die bestehenden
+Rohbilder und historischen Studio-Dateinamen bleiben erhalten.
 
 ## Welche Motive werden eingesetzt?
 

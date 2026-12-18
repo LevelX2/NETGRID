@@ -46,7 +46,7 @@ export function awardActualRunnerCorpTrash(
     side: "runner",
     baseAmount: reward.credits,
     source: {
-      kind: "card_effect",
+      kind: "rule_effect",
       sourceDefinitionIds: [
         ...new Set(reward.sources.map((source) => source.definitionId)),
       ],

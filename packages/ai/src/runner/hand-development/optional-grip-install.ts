@@ -514,7 +514,7 @@ export function selectedOptionalGripInstall(
     binding.sourceCardId !== f.choice.sourceCardInstanceId ||
     !current.signal.actionIds.includes(action.actionId) ||
     binding.selectedOptionIds.length > 1 ||
-    ((f.trade || f.required) && binding.selectedOptionIds.length !== 1) ||
+    (binding.selectedOptionIds.length < f.choice.minSelections) ||
     binding.selectedOptionIds.some(
       (id) => !f.choice.options.some((o) => o.id === id),
     )

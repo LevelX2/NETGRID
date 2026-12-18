@@ -87,7 +87,7 @@ export function openCorpStartOverloadAdvance(
       ...offer.targets.map((id) => {
         const card = definitionFor(state, id);
         const position = installedCorpPosition(state, id);
-        if (!position || position.area !== "root")
+        if (position?.kind !== "installed_corp_card" || position.area !== "root")
           throw Error("corp_start_overload_advance_target_position_missing");
         return {
           id,

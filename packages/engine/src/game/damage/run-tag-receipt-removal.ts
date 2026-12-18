@@ -26,7 +26,7 @@ export function resumeRunTagReceiptRemoval(state: GameState): boolean {
   if (state.pendingChoice || state.eventModificationWindow) return true;
   while (frame.remaining[0] && !eligible(state, frame.remaining[0])) frame.remaining.shift();
   const id = frame.remaining[0], source = id ? eligible(state, id) : undefined;
-  if (!source || state.winner || frame.runId !== state.run?.runId || state.runner.tags < 1) {
+  if (!id || !source || state.winner || frame.runId !== state.run?.runId || state.runner.tags < 1) {
     if (frame.returnActiveSide && !state.winner) state.activeSide = frame.returnActiveSide;
     delete state.pendingRunTagReceiptRemoval;
     return false;

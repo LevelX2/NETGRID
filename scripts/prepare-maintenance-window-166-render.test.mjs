@@ -96,6 +96,26 @@ test("Altes Rohbild historisch verifizieren und als neuen CardSpec-Snapshot bind
   });
 });
 
+test("Neusatz nach Umbenennung bindet das historische Motiv an Slot, Druck und Prüfsumme", () => {
+  const input = fixture();
+  const previous = input.activeCards[0];
+  const original = input.art[0];
+  previous.title = input.printings[0].title;
+  previous.artworkSHA256 = original.sha256;
+  original.cardId = "card:mw-c16";
+  original.printingId = previous.printingId;
+  assert.deepEqual(selectSources(input).unresolved, []);
+  for (const change of [
+    { cardId: "card:mw-c17" },
+    { printingId: "another_printing" },
+    { sha256: hash("f") },
+  ]) {
+    const invalid = structuredClone(input);
+    Object.assign(invalid.art[0], change);
+    assert.match(selectSources(invalid).unresolved[0], /MW-C16/);
+  }
+});
+
 test("Rohbild fehlt, ist mehrdeutig oder explizit falsch: nicht still durch Ersatz ersetzen", () => {
   const input = fixture();
   input.art.push({ ...input.art[0], id: "second-old-byte-source" });

@@ -556,7 +556,15 @@ function makeRunLegalActionProjectionPayload(
       : {}),
     ...(effect.lockSparePartOnRun ? { lockSparePartOnRun: true as const } : {}),
     ...(effect.successfulRunReturnSparePart !== undefined
-      ? { successfulRunReturnSparePart: effect.successfulRunReturnSparePart }
+      ? {
+          successfulRunReturnSparePart: true,
+          ...(typeof effect.successfulRunReturnSparePart === "object"
+            ? {
+                successfulRunSparePartKind: effect.successfulRunReturnSparePart.kind,
+                successfulRunSparePartCredits: effect.successfulRunReturnSparePart.credits,
+              }
+            : {}),
+        }
       : {}),
     ...(effect.successfulRunPrivateLookCount !== undefined
       ? { successfulRunPrivateLookCount: effect.successfulRunPrivateLookCount }

@@ -43,7 +43,8 @@ export function assertGripHardwareRevealChoice(state: GameState): void {
       choice.minSelections !== 1 || choice.maxSelections !== 1 ||
       choice.options.length !== eligible.length + 1 ||
       choice.options.slice(0, -1).some((o, i) =>
-        o.id !== eligible[i]!.instanceId || o.cardId !== o.id || o.value !== o.id,
+        o.id !== eligible[i]!.instanceId || o.metadata?.targetCardInstanceId !== o.id ||
+        o.metadata.targetDefinitionId !== eligible[i]!.definitionId || o.value !== o.id,
       ) ||
       choice.options.at(-1)?.id !== "decline")
     throw Error("on_play_hardware_reveal_choice_invalid");
@@ -73,10 +74,9 @@ export function resumeGripHardwareReveal(
       options: [
         ...eligible.map((card) => ({
           id: card.instanceId,
-          cardId: card.instanceId,
           value: card.instanceId,
           label: CARD_DEFINITIONS_BY_ID[card.definitionId]!.title,
-          metadata: { amount: effect.drawCount, creditAmount: effect.credits },
+          metadata: { targetCardInstanceId: card.instanceId, targetDefinitionId: card.definitionId, amount: effect.drawCount, creditAmount: effect.credits },
           runnerDrawProjection: {
             schemaVersion: RUNNER_DRAW_PROJECTION_SCHEMA_VERSION,
             projectedGrossDrawCount: quote.projectedGrossDrawCount,

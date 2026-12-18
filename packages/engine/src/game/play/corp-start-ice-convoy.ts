@@ -7,6 +7,7 @@ import {
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { addInstalledIceCounters } from "../../ability-engine/installed-ice-counters";
+import { selectedChoiceIds } from "../choices/choice-validation";
 import { definitionFor } from "../state/card-server-lookup";
 
 export const CORP_START_ICE_CONVOY = "corp.start_ice_convoy";
@@ -112,7 +113,7 @@ export function resolveCorpStartIceConvoy(
   player: PlayerAction,
 ) {
   const choice = state.pendingChoice;
-  const ids = player.selectedChoices?.selectedOptionIds ?? [];
+  const ids = selectedChoiceIds(player.selectedChoices);
   const id = choice?.sourceCardInstanceId;
   if (
     choice?.source !== CORP_START_ICE_CONVOY ||

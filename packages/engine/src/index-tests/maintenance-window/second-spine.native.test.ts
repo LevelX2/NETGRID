@@ -59,13 +59,13 @@ it.each(["decline-install", "install-only", "overload"] as const)(
       );
       if (mode === "overload") {
         const repair = getLegalActions(state, "runner").find(
-          (a) => a.type === "repair_maintenance" && a.source === source,
+          (a) => a.type === "repair_card" && a.source === source,
         );
-        if (repair) {
-          state = apply(state, repair);
-          expect(state.pendingChoice).toBeUndefined();
-          expect(state.pendingRunnerStartGripInstall).toBeUndefined();
-        }
+        expect(repair).toBeDefined();
+        state = apply(state, repair!);
+        expect(state.cardInstances[source]!.maintenance).toBeUndefined();
+        expect(state.pendingChoice).toBeUndefined();
+        expect(state.pendingRunnerStartGripInstall).toBeUndefined();
       }
     }
     expect(validateGameState(state).ok).toBe(true);

@@ -240,43 +240,8 @@ export async function layoutCardFaces(page, cards) {
           }
           return null;
         };
-        let ruleFont = g.rules.max,
-          measured = wrap(ruleFont),
-          printed = fitPrintedReminder(ruleFont, measured.bottom);
-        // An explicit compact STUDY setting retains all canonical text. It never
-        // claims original-size readability; below-profile sizes are reported.
-        while (
-          !g.rules.fixedSize &&
-          (measured.bottom > g.rules.bottom ||
-            measured.wordOverflow ||
-            (printedReminder && !printed)) &&
-          ruleFont > 12
-        ) {
-          ruleFont -= 0.5;
-          measured = wrap(ruleFont);
-          printed = fitPrintedReminder(ruleFont, measured.bottom);
-        }
-        if (
-          measured.bottom > g.rules.bottom ||
-          measured.wordOverflow ||
-          (printedReminder && !printed)
-        )
-          throw Error(
-            g.rules.fixedSize
-              ? `Complete rules do not fit the fixed-size profile: ${card.id}`
-              : `Complete rules do not fit even the compact study: ${card.id}`,
-          );
-        if (
-          [
-            ...measured.lines.map((line) => line.text),
-            ...(printedReminder ? [printedReminder] : []),
-          ]
-            .join(" ")
-            .replace(/\s+/g, "") !== card.rulesText.replace(/\s+/g, "")
-        )
-          throw Error(`Canonical rules changed during typesetting: ${card.id}`);
-        let flavor = null;
-        if (card.flavorText !== undefined) {
+        const fitFlavor = (ruleFont, measured, printed) => {
+          if (card.flavorText === undefined || (printedReminder && !printed)) return null;
           if (typeof card.flavorText !== "string" || !card.flavorText.trim())
             throw Error(`Invalid flavor text: ${card.id}`);
           const font = Math.min(26, ruleFont * 0.76);
@@ -316,18 +281,56 @@ export async function layoutCardFaces(page, cards) {
               });
             }
             if (!words.length) {
-              flavor = {
+              return {
                 font,
                 fontFamily,
                 lines,
                 bottom: lines.at(-1).y + font * 0.24,
               };
-              break;
             }
           }
-          if (!flavor)
-            throw Error(`Complete flavor text does not fit: ${card.id}`);
+          return null;
+        };
+        let ruleFont = g.rules.max,
+          measured = wrap(ruleFont),
+          printed = fitPrintedReminder(ruleFont, measured.bottom),
+          flavor = fitFlavor(ruleFont, measured, printed);
+        // An explicit compact STUDY setting retains all canonical text. It never
+        // claims original-size readability; below-profile sizes are reported.
+        while (
+          !g.rules.fixedSize &&
+          (measured.bottom > g.rules.bottom ||
+            measured.wordOverflow ||
+            (printedReminder && !printed) ||
+            (card.fitPrintedFlavor && card.flavorText !== undefined && !flavor)) &&
+          ruleFont > 12
+        ) {
+          ruleFont -= 0.5;
+          measured = wrap(ruleFont);
+          printed = fitPrintedReminder(ruleFont, measured.bottom);
+          flavor = fitFlavor(ruleFont, measured, printed);
         }
+        if (
+          measured.bottom > g.rules.bottom ||
+          measured.wordOverflow ||
+          (printedReminder && !printed)
+        )
+          throw Error(
+            g.rules.fixedSize
+              ? `Complete rules do not fit the fixed-size profile: ${card.id}`
+              : `Complete rules do not fit even the compact study: ${card.id}`,
+          );
+        if (
+          [
+            ...measured.lines.map((line) => line.text),
+            ...(printedReminder ? [printedReminder] : []),
+          ]
+            .join(" ")
+            .replace(/\s+/g, "") !== card.rulesText.replace(/\s+/g, "")
+        )
+          throw Error(`Canonical rules changed during typesetting: ${card.id}`);
+        if (card.flavorText !== undefined && !flavor)
+          throw Error(`Complete flavor text does not fit: ${card.id}`);
         let reminder = printed;
         if (card.unique && !printedReminder) {
           const texts = {

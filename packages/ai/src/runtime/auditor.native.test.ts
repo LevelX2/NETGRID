@@ -300,7 +300,11 @@ it.each([false, true])(
     const stopped: Array<number | undefined> = [];
     for (let n = 0; n < 6 && s.run?.phase === "encounter_ice"; n++) {
       const d = decide(s, "runner", "runner.convert_run_window");
-      if (d.action.type === "break_subroutine") stopped.push(d.action.payload?.subroutineIndex);
+      if (d.action.type === "break_subroutine") {
+        const index = d.action.payload?.subroutineIndex;
+        if (typeof index !== "number") throw Error("missing subroutine index");
+        stopped.push(index);
+      }
       s = d.after;
       expect(s.pendingChoice).toBeUndefined();
     }

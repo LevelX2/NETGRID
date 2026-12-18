@@ -425,16 +425,15 @@ export function createTurnCorpStartRuntimeResolvers(
     state.corp.clicks = CORP_BASE_TURN_ACTIONS;
     state.runner.clicks = 0;
     for (const id of deps.rezzedCorpRootCardIds(state)) {
-      const added = refillBasicAdvanceCreditBank(state, id);
-      if (added)
+      const refill = refillBasicAdvanceCreditBank(state, id);
+      if (refill)
         effects?.push({
           effectId: `corp-start-advance-bank:${state.turnSerial}:${id}`,
           kind: "counter_change",
           visibility: "public",
           side: "corp",
           counterType: "bit",
-          addedCounterAmount: added,
-          remainingCounters: state.cardInstances[id]?.counters?.bit,
+          ...refill,
           sourceDefinitionId: definitionFor(state, id).id,
           sourceCardInstanceId: id,
         });

@@ -17,9 +17,9 @@ Vor der Bildproduktion für Chrysalid Matrix umfasste der reguläre Bestand
 Argus-Fassung. Diese **1421 WebP-Vollkarten** haben **756 × 1056 px** und
 belegen **744051398 Byte**.
 
-Die zwölf aktiven Bildfamilien umfassen **964 Karten**. Für jede Karte liegt
+Die zwölf aktiven Bildfamilien umfassen **976 Karten**. Für jede Karte liegt
 eine deutsche und eine englische Fassung vor, für Argus zusätzlich eine
-französische. Das ergibt **1929 WebP-Vollkarten**.
+französische. Das ergibt **1953 WebP-Vollkarten**.
 `assets:activate` prüft die Bildmanifeste.
 
 Bei der Umstellung am 06.12.2026 umfasste der Bestand 689 Karten mit 1379
@@ -192,9 +192,11 @@ verfügbar.
 
 ## Wartungsfenster
 
-Die 120 Karten verwenden je eine eigene Illustration aus dem
-[Studiomanifest](../ui-designsets/maintenance-window-studio/art/manifest.json).
-Die sieben Mauern und fünf Code-Tore nutzen direkt ein Hochformat.
+Das Set umfasst 166 Karten. Für die 74 neu gesetzten Drucke sind 20 neue
+und 54 wiederverwendete Illustrationen im
+[Studiomanifest](../ui-designsets/maintenance-window-studio/art/manifest.json)
+nachgewiesen. Die [Renderübergabe](../ui-designsets/maintenance-window-studio/maintenance-window-166-render-handoff.md)
+benennt fünf unveränderte Drucke ohne gebundenes Original im Rohbildmanifest.
 Das zusätzliche Manifest unter `type-variants/` bleibt für den gemeinsamen
 Renderer vorhanden und enthält derzeit keine weiteren Varianten.
 Karte, Fassungsbindung, Motiv, Bilddatei, Prüfsumme und tatsächlich
@@ -203,7 +205,7 @@ verwendeter Prompt gehören zusammen.
 Der [gemeinsame Satz](../ui-designsets/maintenance-window-studio/type-card-previews.md#erzeugung-und-studioanzeige)
 verwendet `--normal-card-images` und die regulären CardSpecs. Das
 [Bildmanifest](../../data/card-assets/maintenance-window/cards.images.json)
-enthält 120 deutsche und 120 englische WebP-Bilder sowie Argus auf
+enthält 166 deutsche und 166 englische WebP-Bilder sowie Argus auf
 Französisch. Nach der Veröffentlichung aktualisiert
 `node --import tsx scripts/build-runner-frame-gallery.mjs` die
 [Runner-Galerie](../ui-designsets/runner-frames/gallery.html) und die

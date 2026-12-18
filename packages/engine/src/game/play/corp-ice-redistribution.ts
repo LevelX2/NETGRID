@@ -313,6 +313,7 @@ export function resolveCorpIceRedistribution(
     if (
       !geometry?.sourceCardInstanceId ||
       !geometry.targetServerId ||
+      geometry.targetServerId === "new_remote" ||
       typeof geometry.targetIcePosition !== "number" ||
       JSON.stringify(geometry) !== JSON.stringify(offered?.metadata)
     )

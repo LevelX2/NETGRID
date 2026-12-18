@@ -42,7 +42,7 @@ it("binds the real free maintenance choice to Development and restores its exact
     matchId: state.matchId,
     side: "runner",
     actionId: result.actionId!,
-    selectedChoices: result.selectedChoices,
+    selectedChoices: result.selectedChoices!,
     clientKnownStateVersion: state.stateVersion,
   });
   expect(after.ok).toBe(true);

@@ -2,7 +2,7 @@ import { buildNeutralActionSemanticCandidate } from "../action-semantic-candidat
 import { iceRedistributionOperationSignal } from "../corp/defense/ice-redistribution-operation";
 import { addInstalledIceCounters } from "../../../engine/src/ability-engine/installed-ice-counters";
 import { expect, it } from "vitest";
-import { selectedByLiveCorp } from "../test-fixtures/mw-live-corp-choice";
+import { selectedByLiveCorp } from "../test-fixtures/mw-live-corp-choice.test-support";
 import { getLegalActions, getPlayerView } from "@netgrid/engine";
 import {
   apply,
@@ -23,6 +23,8 @@ it("binds two real repairs, each legal placement, and the optional discounted re
     return selectedCorpIceRedistribution(
       {
         matchId: state.matchId,
+        eventTail: [], difficulty: "hard", seed: state.seed,
+        actionNumber: state.stateVersion, profileId: "maintenance-window-native",
         decisionId: `rebuild:${state.stateVersion}`,
         side: "corp",
         playerView: getPlayerView(state, "corp"),
@@ -55,6 +57,8 @@ it("advertises the expensive operation to Defense only when existing wear makes 
     return iceRedistributionOperationSignal(
       {
         matchId: f.state.matchId,
+        eventTail: [], difficulty: "hard", seed: f.state.seed,
+        actionNumber: f.state.stateVersion, profileId: "maintenance-window-native",
         decisionId: `rebuild-read:${f.state.stateVersion}`,
         side: "corp",
         playerView: getPlayerView(f.state, "corp"),

@@ -199,6 +199,9 @@ const subtypeLabels = {
   chip: "Chip",
   "base link": {de:"Basislink",en:"Base Link"},
   sabotage: "Sabotage",
+  double: { de: "Doppel", en: "Double" },
+  cybernetics: { de: "Cybernetik", en: "Cybernetics" },
+  deflector: "Deflector",
   transactions: { de: "Transaktionen", en: "Transactions" },
   ambush: { de: "Hinterhalt", en: "Ambush" },
   sysop: "Sysop",
@@ -217,7 +220,7 @@ const subtypeLabels = {
   fracter: "Fracter",
   decoder: "Decoder",
   detection: "Detection",
-  connection: "Connection",
+  connection: { de: "Kontakt", en: "Connection" },
   hidden: { de: "Verdeckt", en: "Hidden" },
   deck: "Deck",
   stealth: { de: "Tarnung", en: "Stealth" },
@@ -225,7 +228,6 @@ const subtypeLabels = {
 const subtypeLabel = (value, locale) => {
   if (value === "gray-ops" || value === "gray ops") value = "gray_ops";
   if (setId === "chrysalid-matrix" && locale === "de") {
-    if (value === "connection") return "Kontakt";
     if (value === "detection") return "Erkennung";
   }
   if (
@@ -424,6 +426,7 @@ for (const revision of revisions) {
           }
         : {}),
       ...(text.flavorText !== undefined ? { flavorText: text.flavorText } : {}),
+      fitPrintedFlavor: normalCardImages && setId === "maintenance-window",
       ruleGroups: text.rulesText.split(/\n\s*\n/).map((p) =>
         ruleTextGroups(p, {
           cardTitle: text.title,
@@ -492,7 +495,7 @@ try {
   });
   const layouts = await layoutCardFaces(page, measuredCards);
   const overflows = cards.filter((card) => layouts[card.id].belowProfileMinimum);
-  if (!measureOnly && overflows.length)
+  if (overflows.length)
     throw Error(`RULE_TEXT_EXCEEDS_FRAME: ${overflows.map(({ id }) => id + " " + layouts[id].ruleFont + "px").join(", ")}`);
   // Keep the approved frame. Text that does not fit needs editorial work.
   for (const card of cards) {
