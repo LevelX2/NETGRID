@@ -9,7 +9,11 @@ import { cardImplementationForDefinitionId } from "../card-implementations/regis
 import { runnerDirectDrawProjectionPayload } from "./runner-draw-projection";
 import { runnerOrderedHandProjection } from "./ordered-hand-projection";
 import { onPlayDamageCost } from "./on-play-damage-cost";
-import { projectedCreditGain } from "./installed-unrezzed-ice-condition";
+import {
+  controllerHasInstalledUnrezzedIce,
+  projectedCreditGain,
+} from "./installed-unrezzed-ice-condition";
+import { projectedDrawAmount } from "./corp-installed-draw-condition";
 import { stateDependentCreditEffect } from "@netgrid/cards/engine";
 import { sourceFortHadNoSuccessfulRunLastRunnerTurn } from "../mechanics/runner-turn-run-history";
 import { runnerInstalledProgramOrHardwareThisTurn } from "../mechanics/runner-installation-history";
@@ -104,7 +108,10 @@ export function deterministicOnPlayResourcePayload(
   // The ordered quote pays actual costs and resolves each preceding gain/loss.
   // A pre-cost nominal sum cannot represent a current-state formula.
   const orderedCreditFormula = effects.some(
-    (effect) => stateDependentCreditEffect(effect) !== undefined,
+    (effect) =>
+      stateDependentCreditEffect(effect) !== undefined &&
+      effect.kind === "gain_credits" &&
+      effect.condition?.kind !== "controller_has_installed_unrezzed_ice",
   );
   const conditionalGainIndex = effects.findIndex(
     (effect) =>
@@ -166,8 +173,11 @@ export function deterministicOnPlayResourcePayload(
             ? Math.max(0, effect.transactionsAmount)
             : 0;
     } else if (effect.kind === "draw_cards") {
-      drawCardsAmount += Math.max(0, effect.amount);
-      directDrawAmounts.push(Math.max(0, effect.amount));
+      const drawAmount = projectedDrawAmount(state, controller, effect);
+      if (drawAmount > 0) {
+        drawCardsAmount += drawAmount;
+        directDrawAmounts.push(drawAmount);
+      }
     }
   }
 
@@ -409,6 +419,16 @@ export function cardImplementationConditionMet(
   switch (condition.kind) {
     case "source_fort_no_successful_run_last_runner_turn":
       return sourceFortHadNoSuccessfulRunLastRunnerTurn(state, sourceCardId);
+    case "corp_has_installed_unrezzed_ice":
+      return controllerHasInstalledUnrezzedIce(state, "corp");
+    case "corp_has_installed_ice_with_strain":
+      return state.corp.servers.some((server) =>
+        server.ice.some(
+          (id) =>
+            deps.mustInstance(state.cardInstances, id).controller === "corp" &&
+            deps.cardCounter(state, id, "strain") > 0,
+        ),
+      );
     case "corp_installed_ice_last_turn":
       if (typeof state.corpTurnFlags?.installedIceLastTurn !== "boolean")
         throw Object.assign(new Error("Die Installationshistorie fehlt."), {
@@ -455,6 +475,12 @@ export function cardImplementationConditionMet(
       return deps.corpGeneralCreditAvailability(state) <= condition.amount;
     case "runner_is_tagged":
       return state.runner.tags > 0;
+    case "source_has_no_hosted_credits":
+      return Boolean(
+        sourceCardId &&
+        state.cardInstances[sourceCardId] &&
+        deps.cardCounter(state, sourceCardId, "bit") === 0,
+      );
     case "source_has_hosted_credits":
       return Boolean(
         sourceCardId &&

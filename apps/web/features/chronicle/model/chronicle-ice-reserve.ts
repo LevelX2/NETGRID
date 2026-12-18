@@ -24,6 +24,8 @@ export function iceReserveDetail(
       "lock_opened",
       "lock_declined",
       "success_reward",
+      "salvage_opened",
+      "salvage_declined",
       "sabotage_opened",
       "sabotage_declined",
       "preparation_opened",
@@ -36,9 +38,12 @@ export function iceReserveDetail(
       "lock_declined",
       "locked",
       "success_reward",
+      "salvage_opened",
+      "salvage_declined",
       "sabotage_opened",
       "sabotage_declined",
       "sabotaged",
+      "salvaged",
       "opened",
       "declined",
       "installed",
@@ -47,7 +52,9 @@ export function iceReserveDetail(
     if (!source || (!noTarget && !target) || (needsServer && !change.serverId))
       throw Error("ice_reserve_chronicle_binding_missing");
     if (
-      (change.status === "installed" || change.status === "turn_installed") &&
+      (change.status === "installed" ||
+        change.status === "turn_installed" ||
+        change.status === "salvaged") &&
       (!Number.isSafeInteger(change.credits) || change.credits! < 0)
     )
       throw Error("ice_reserve_chronicle_price_missing");

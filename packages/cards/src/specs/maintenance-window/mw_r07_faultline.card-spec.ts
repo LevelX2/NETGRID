@@ -13,11 +13,11 @@ export const cardSpec = {
     capabilityText: [
       {
         capabilityKey: capabilityKey("reduce_current_encounter_ice_strength"),
-        actionLabel: "Faultline: −3 ice strength for this encounter",
+        actionLabel: "Faultline: −2 ice strength for this encounter",
       },
     ],
     rulesText:
-      "Trash Faultline: The ice you are currently encountering gets −3 strength until the end of this encounter.",
+      "Trash Faultline: The ice you are currently encountering gets −2 strength until the end of this encounter.",
     flavorText: "You did not have to push. You had to find the right spot.",
     localizations: {
       de: {
@@ -26,12 +26,12 @@ export const cardSpec = {
             capabilityKey: capabilityKey(
               "reduce_current_encounter_ice_strength",
             ),
-            actionLabel: "Bruchlinie: −3 ICE-Stärke für diese Begegnung",
+            actionLabel: "Bruchlinie: −2 ICE-Stärke für diese Begegnung",
           },
         ],
         title: "Bruchlinie",
         rulesText:
-          "Trashe Bruchlinie: Das ICE, dem du gerade begegnest, erhält bis zum Ende dieser Begegnung −3 Stärke.",
+          "Trashe Bruchlinie: Das ICE, dem du gerade begegnest, erhält bis zum Ende dieser Begegnung −2 Stärke.",
         flavorText: "Du musstest nicht drücken. Du musstest die richtige Stelle finden.",
       },
     },
@@ -60,7 +60,7 @@ export const cardSpec = {
       faction: "neutral_demo",
       subtypes: [],
       numeric: {
-        installCost: 2,
+        installCost: 0,
         memoryCost: 1,
         rezCost: null,
         trashCost: null,
@@ -91,7 +91,7 @@ export const cardSpec = {
           {
             kind: "add_current_encounter_ice_strength",
             target: "encountered_ice",
-            amount: -3,
+            amount: -2,
             expires: "encounter_end",
             visibility: "public",
           },

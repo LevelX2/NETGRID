@@ -28,10 +28,14 @@ export function visibleCorpInstalledDrawQuotes(
         ability.kind !== "activated" ||
         ability.timing !== "corp_main" ||
         ability.condition ||
-        ability.limit ||
+        (ability.limit && effect?.kind !== "corp_discard_then_gain_draw") ||
         ability.effects.length !== 1 ||
         (effect?.kind !== "corp_draw_then_discard" &&
-          effect?.kind !== "corp_rd_top_reorder_then_draw")
+          effect?.kind !== "corp_rd_top_reorder_then_draw" &&
+          !(
+            effect?.kind === "corp_discard_then_gain_draw" &&
+            effect.drawCount > 0
+          ))
       )
         return [];
       let assumed = state;

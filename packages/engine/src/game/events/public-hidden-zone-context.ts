@@ -22,6 +22,17 @@ export function applyPublicHandArchiveChoiceContext(
     context.sourceDefinitionId = sequence.sourceDefinitionId;
   }
   if (
+    sequence?.kind === "discard_gain_draw" &&
+    choice?.source ===
+      `corp_hand_archive.discard_gain_draw:${sequence.sourceId}` &&
+    choice.stateVersion === state.stateVersion
+  ) {
+    context.corpDiscardSelectionStarted = true;
+    context.corpDiscardDrawnCount = 0;
+    context.corpDiscardSelectionCount = 1;
+    context.sourceDefinitionId = sequence.sourceDefinitionId;
+  }
+  if (
     sequence?.kind === "access_recovery" &&
     choice?.source ===
       `corp_hand_archive.access_recovery:${sequence.sourceId}` &&
@@ -245,7 +256,10 @@ export function applyPublicHiddenZoneContext(
       if (legalAction.payload.shufflePerformed === true)
         context.shufflePerformed = true;
     }
-    if (legalAction.payload.hiddenZoneAction === "draw_discard") {
+    if (
+      legalAction.payload.hiddenZoneAction === "draw_discard" ||
+      legalAction.payload.hiddenZoneAction === "discard_gain_draw"
+    ) {
       if (
         !Number.isSafeInteger(legalAction.payload.sourceDefinitionId) ||
         !Number.isSafeInteger(legalAction.payload.corpDiscardCreditsGained) ||

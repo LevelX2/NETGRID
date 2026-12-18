@@ -59,6 +59,7 @@ export type CardSpecCardImplementation = {
   | "corpBadPublicityDefense"
   | "corpUtility"
   | "corpRootRezCreditOutcome"
+  | "encounterCompletionIceCounters"
   | "creditLossRecovery"
   | "runnerDamageDeferral"
   | "damagePreventionSources"
@@ -276,6 +277,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "corpBadPublicityDefense",
   "corpUtility",
   "corpRootRezCreditOutcome",
+  "encounterCompletionIceCounters",
   "creditLossRecovery",
   "runnerDamageDeferral",
   "damagePreventionSources",

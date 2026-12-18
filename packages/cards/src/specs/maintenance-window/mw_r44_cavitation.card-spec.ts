@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Once per run: Immediately after you pass a piece of rezzed ice with at least 1 subroutine, if you broke all its subroutines during that encounter, you may pay 2 credits. If you do, put 2 wear counters on that ice.",
+      "Once per run: Immediately after you pass a piece of rezzed ice with at least 1 subroutine, if you broke all its subroutines during that encounter, you may put 2 wear counters on that ice.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("strain_fully_broken_passed_ice"),
@@ -22,7 +22,7 @@ export const cardSpec = {
       de: {
         title: "Kavitation",
         rulesText:
-          "Einmal pro Run: Unmittelbar nachdem du ein gerezztes ICE mit mindestens 1 Subroutine passiert und in dieser Begegnung alle seine Subroutinen gebrochen hast, darfst du 2 Credits bezahlen. Lege dann 2 Verschleißmarker auf dieses ICE.",
+          "Einmal pro Run: Unmittelbar nachdem du ein gerezztes ICE mit mindestens 1 Subroutine passiert und in dieser Begegnung alle seine Subroutinen gebrochen hast, darfst du 2 Verschleißmarker auf dieses ICE legen.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("strain_fully_broken_passed_ice"),
@@ -49,7 +49,7 @@ export const cardSpec = {
       faction: "neutral_demo",
       subtypes: [],
       numeric: {
-        installCost: 3,
+        installCost: 5,
         memoryCost: 1,
         rezCost: null,
         trashCost: null,
@@ -63,7 +63,7 @@ export const cardSpec = {
       capabilityKey: capabilityKey("strain_fully_broken_passed_ice"),
       addressability: ["plan", "action", "quote", "debug"],
       kind: "add_counters_to_fully_broken_passed_ice",
-      cost: { kind: "credit", amount: 2 },
+      cost: { kind: "credit", amount: 0 },
       timing: "after_passing_fully_broken_ice",
       target: "that_ice",
       limit: "once_per_run_per_source",

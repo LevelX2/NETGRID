@@ -404,7 +404,10 @@ export type PublicEventPayload = Partial<AccessProgress> & {
       | "locked"
       | "sabotage_opened"
       | "sabotage_declined"
-      | "sabotaged";
+      | "sabotaged"
+      | "salvage_opened"
+      | "salvage_declined"
+      | "salvaged";
     sourceDefinitionId: CardDefinitionId;
     targetDefinitionId?: CardDefinitionId;
     serverId?: Exclude<ServerId, "new_remote">;

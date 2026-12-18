@@ -43,7 +43,7 @@ export const cardSpec = {
         advancementRequirement: null,
         agendaPoints: null,
       },
-      playCost: { kind: "fixed", credits: 1 },
+      playCost: { kind: "fixed", credits: 0 },
       strength: { kind: "not_applicable" },
     },
     corpUtility: {

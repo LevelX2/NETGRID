@@ -1665,6 +1665,19 @@ function appendClosedRunnerLongtailEffects(
     typeof listPlanningCardsWithFacts
   >[number]["planning"]["engine"],
 ): void {
+  const award = engine.encounterCompletionIceCounters;
+  if (award)
+    effects.push({
+      kind: "persistent_counter_effect",
+      scope: "ice",
+      timing: "encounter_resolution",
+      resource: "strength",
+      target: award.when === "all_subroutines_broken_by_source"
+        ? "ice.same_breaker_full_break_strain"
+        : "ice.all_subroutines_broken_strain",
+      amountKind: "dynamic",
+      finite: false,
+    });
   const utility = engine.runnerUtilityLongtail;
   if (utility?.kind === "add_counters_to_fully_broken_passed_ice")
     effects.push({

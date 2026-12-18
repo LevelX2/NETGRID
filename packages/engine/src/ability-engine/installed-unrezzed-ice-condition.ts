@@ -51,7 +51,13 @@ export function projectedCreditGain(
         : amount;
     }
     case "controller_has_installed_unrezzed_ice":
-      return controllerHasInstalledUnrezzedIce(state, controller) ? amount : 0;
+      return condition.amountIfMet !== undefined
+        ? controllerHasInstalledUnrezzedIce(state, controller)
+          ? condition.amountIfMet
+          : amount
+        : controllerHasInstalledUnrezzedIce(state, controller)
+          ? amount
+          : 0;
     default:
       throw Error("unsupported_credit_gain_condition");
   }

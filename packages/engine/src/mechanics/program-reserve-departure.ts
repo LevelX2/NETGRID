@@ -8,19 +8,29 @@ export function returnProgramReserveOnSourceDeparture(
 ): void {
   for (const card of Object.values(state.cardInstances)) {
     if (card.programReserve?.sourceCardId !== sourceId) continue;
-    if (
-      card.zone.side !== "special" ||
-      card.zone.zone !== "set_aside" ||
-      !state.specialZones?.setAside.includes(card.instanceId)
-    )
-      throw Error("program_reserve_departure_unbound");
-    state.specialZones.setAside = state.specialZones.setAside.filter(
-      (id) => id !== card.instanceId,
-    );
-    delete card.programReserve;
-    state.runner.heap.unshift(card.instanceId);
-    card.faceup = true;
-    card.rezzed = false;
-    card.zone = { side: "runner", zone: "heap" };
+    moveProgramReserveToHeap(state, card.instanceId);
   }
+}
+
+export function moveProgramReserveToHeap(
+  state: GameState,
+  targetId: CardInstanceId,
+): void {
+  const card = state.cardInstances[targetId];
+  if (!card || card.owner !== "runner" || !card.programReserve)
+    throw Error("program_reserve_departure_unbound");
+  if (
+    card.zone.side !== "special" ||
+    card.zone.zone !== "set_aside" ||
+    !state.specialZones?.setAside.includes(card.instanceId)
+  )
+    throw Error("program_reserve_departure_unbound");
+  state.specialZones.setAside = state.specialZones.setAside.filter(
+    (id) => id !== card.instanceId,
+  );
+  delete card.programReserve;
+  state.runner.heap.unshift(card.instanceId);
+  card.faceup = true;
+  card.rezzed = false;
+  card.zone = { side: "runner", zone: "heap" };
 }

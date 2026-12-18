@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "2 credits: Break a sentry subroutine.\n\n1 credit: +1 strength for this encounter.\n\nOverload: 1 credit: Break a sentry subroutine, ignoring strength.\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
+      "1 credit: Break a sentry subroutine.\n\n1 credit: +1 strength for this encounter.\n\nOverload: 1 credit: Break up to 2 sentry subroutines, ignoring strength.\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
     localizations: {
       de: {
         title: "Nachtschwalbe",
         rulesText:
-          "2 Credits: Brich eine Wächter-Subroutine.\n\n1 Credit: +1 Stärke für diese Begegnung.\n\nÜberlastung: 1 Credit: Brich eine Wächter-Subroutine ohne Stärkevergleich.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
+          "1 Credit: Brich 1 Wächter-Subroutine.\n\n1 Credit: +1 Stärke für diese Begegnung.\n\nÜberlastung: 1 Credit: Brich bis zu 2 Wächter-Subroutinen ohne Stärkevergleich.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
       },
     },
   },
@@ -40,7 +40,7 @@ export const cardSpec = {
       faction: "neutral_demo",
       subtypes: ["icebreaker", "killer"],
       numeric: {
-        installCost: 3,
+        installCost: 6,
         memoryCost: 1,
         rezCost: null,
         trashCost: null,
@@ -60,7 +60,7 @@ export const cardSpec = {
         kind: "break_subroutine",
         cost: {
           kind: "credit",
-          amount: 2,
+          amount: 1,
         },
         matches: {
           kind: "ice_subtype",
@@ -96,6 +96,7 @@ export const cardSpec = {
         },
         visibility: "public",
         strengthRequirement: "ignore",
+        count: 2,
         additionalCost: {
           kind: "enter_maintenance",
           amount: 1,
