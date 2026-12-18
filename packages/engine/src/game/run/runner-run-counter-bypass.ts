@@ -1,4 +1,4 @@
-import { canonicalCapabilityId } from "@netgrid/cards/engine";
+import { canonicalCapabilityId, engineCardByDefinitionId } from "@netgrid/cards/engine";
 import {
   RUNNER_RUN_COUNTER_BYPASS_ALLOCATE,
   RUNNER_RUN_COUNTER_BYPASS_APPROACH,
@@ -14,7 +14,6 @@ import type {
   PlayerAction,
 } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
-import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { publicCounterMutation } from "../../mechanics/public-counter-mutations";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { publicServerLabel } from "../view/server-view";
@@ -45,9 +44,7 @@ function sourceRule(state: GameState, id: CardInstanceId) {
     !state.runner.rig.programs.includes(id)
   )
     return;
-  const rule = cardImplementationForDefinitionId(
-    instance.definitionId,
-  )?.runnerRunCounterBypass;
+  const rule = engineCardByDefinitionId(instance.definitionId)?.engine.runnerRunCounterBypass;
   if (rule) return { instance, rule };
 }
 

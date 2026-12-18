@@ -206,6 +206,8 @@ export type ChoicePresentationKey =
   | "runner_hardware_install_bundle"
   | "runner_start_install_overload"
   | "runner_draw_install"
+  | "runner_grip_install_required"
+  | "runner_install_then_central_run"
   | "on_play_remove_tags"
   | "on_play_free_maintenance"
   | "run_tag_receipt_removal"

@@ -65,8 +65,10 @@ it("takes the paid mandatory install and re-evaluates the post-install central c
   expect(
     decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
   ).toBe("runner.develop_board_and_hand");
+  const ids = decision.selectedChoices?.selectedOptionIds;
+  if (!Array.isArray(ids)) throw Error("missing install selection");
   const selected = offer.playerView.pendingChoice!.options.find(
-    (o) => o.id === decision.selectedChoices!.selectedOptionIds![0],
+    (o) => o.id === ids[0],
   )!.card!.instanceId;
   const installed = execute(played.state, decision);
   expect([

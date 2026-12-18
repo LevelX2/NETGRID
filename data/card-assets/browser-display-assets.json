@@ -2639,12 +2639,12 @@
               "en": "Boreas"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c06-en-441794e623c1cefd.webp",
-              "sha256": "441794e623c1cefd730ff09541c6f9a5c33eab9c69997ea8e8d6ed84062359e7"
+              "file": "generated-maintenance-window/maintenance_window_mw-c06-en-34ed74774131f71a.webp",
+              "sha256": "34ed74774131f71a3f0935f8d6c605364ad3d25279cb1f0285a6cc42e5fcab7b"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c06-de-2a7dd22493a7ba7f.webp",
-              "sha256": "2a7dd22493a7ba7fe65085ec536e7905b870016252c1a07d595b3c255dbe5571"
+              "file": "generated-maintenance-window/maintenance_window_mw-c06-de-5b84c0fc061373c9.webp",
+              "sha256": "5b84c0fc061373c9ee07b04ac8a8c306522081c69c9eeeaed2a9e412e990f65e"
             }
           },
           {
@@ -2671,12 +2671,12 @@
               "en": "A Few Good Clients"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_pilot_005_service-retainer-en-69b6120ac12294d8.webp",
-              "sha256": "69b6120ac12294d88f9b7fa996092f9b5ae643867d6a39fcf96828ba9e1629cd"
+              "file": "generated-maintenance-window/maintenance_window_pilot_005_service-retainer-en-77d1b9ece9e547cf.webp",
+              "sha256": "77d1b9ece9e547cf734b6dacc03c97f211a96d8a98dd35ff4c49ddae56a0e548"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_pilot_005_service-retainer-de-c6d954f31ab09a45.webp",
-              "sha256": "c6d954f31ab09a4547957e5b09b85845635304afd608e78773701c8dd2c279c1"
+              "file": "generated-maintenance-window/maintenance_window_pilot_005_service-retainer-de-af686838dbc6afd3.webp",
+              "sha256": "af686838dbc6afd39a6f0b26dad0df4e5c67045a4c349974b790978670097ee9"
             }
           },
           {
@@ -2687,12 +2687,12 @@
               "en": "Security Zone"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_pilot_006_floodgate-en-a002163fa7b8be83.webp",
-              "sha256": "a002163fa7b8be834637654ecd6347189be54a74b3e38eadbc67ff9921634d98"
+              "file": "generated-maintenance-window/maintenance_window_pilot_006_floodgate-en-85667c42738b3e21.webp",
+              "sha256": "85667c42738b3e2174d6b1c894dafd6fb3a245e9c317a8da7fa85564d0d12f7b"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_pilot_006_floodgate-de-8459f637b231c9ff.webp",
-              "sha256": "8459f637b231c9ffcf57195e0c5a710b2d07e752a38d85458a25bee94d546c99"
+              "file": "generated-maintenance-window/maintenance_window_pilot_006_floodgate-de-59c03670ddd30e91.webp",
+              "sha256": "59c03670ddd30e917c6b6ed169964a7e8d5310a366f1e8d98fa5a2dded989cc0"
             }
           },
           {
@@ -2715,16 +2715,16 @@
             "cardId": 628,
             "printingId": "maintenance_window_628",
             "title": {
-              "de": "Nachschub für die Nachtschicht",
-              "en": "Night-Shift Supplies"
+              "de": "Wir brauchen Verstärkung",
+              "en": "Send Backup"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_628-en-7706609dd95c4327.webp",
-              "sha256": "7706609dd95c4327ef7c171cadfa533fbfa09f9b1a779a72be7fed3f6573105f"
+              "file": "generated-maintenance-window/maintenance_window_628-en-f16698c0929bc9f5.webp",
+              "sha256": "f16698c0929bc9f55912d86009093f6affca8f5fc6cc23d1b803f65e697bf866"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_628-de-aba85bc4b9a90ea9.webp",
-              "sha256": "aba85bc4b9a90ea9017baa59c6bba54e82d1fd26c3df5cb9c08cf74e2f355ead"
+              "file": "generated-maintenance-window/maintenance_window_628-de-84638bd7dede1931.webp",
+              "sha256": "84638bd7dede1931aa923962d2627762f75123b34ec6b6f0c29ea037bc0b61da"
             }
           },
           {
@@ -2795,16 +2795,16 @@
             "cardId": 633,
             "printingId": "maintenance_window_mw-r26",
             "title": {
-              "de": "Paket ohne Absender",
-              "en": "No Return Address"
+              "de": "Unter der Ladentheke",
+              "en": "Under the Counter"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r26-en-116814205a1eaea9.webp",
-              "sha256": "116814205a1eaea98b271f14eeab6a05d10904d53e15d3e672919f810172803a"
+              "file": "generated-maintenance-window/maintenance_window_mw-r26-en-b86a42c8826e0d4f.webp",
+              "sha256": "b86a42c8826e0d4febfc2a1a231fe3f71edf983554082323b96d7feaee4b9a7c"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r26-de-edbc792e1f2f53f8.webp",
-              "sha256": "edbc792e1f2f53f81eff1dcff108062e2a661359af39e37aee2848ab14b814d1"
+              "file": "generated-maintenance-window/maintenance_window_mw-r26-de-0dba9c7b9ea99695.webp",
+              "sha256": "0dba9c7b9ea99695899d4424ebf2211f77f3375ce69c0dbe02b3f7e94c8ff451"
             }
           },
           {
@@ -2927,12 +2927,12 @@
               "en": "Vesper H-4"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r14-en-56c2fbdc102c886c.webp",
-              "sha256": "56c2fbdc102c886c7c870960d813e3479c30a7f76772c14074dbba751a001f7f"
+              "file": "generated-maintenance-window/maintenance_window_mw-r14-en-4e1e8392affeb0b9.webp",
+              "sha256": "4e1e8392affeb0b93a34304eb09fe8aee40ee335033ed101275fc0964613d0c1"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r14-de-d62fa7678846e249.webp",
-              "sha256": "d62fa7678846e24911cc6f031f4dde68aedc99988279504f96e7862107a21328"
+              "file": "generated-maintenance-window/maintenance_window_mw-r14-de-7d1f5cd3c7f7f6ad.webp",
+              "sha256": "7d1f5cd3c7f7f6add7602dd91356867bb01841be3703399acaa4e25c9d183aca"
             }
           },
           {
@@ -2959,12 +2959,12 @@
               "en": "Cover Your Tracks"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r27-en-1d9d3094acee956c.webp",
-              "sha256": "1d9d3094acee956c8d1d1e83af614d3c3aade3aec9c66d113ff2a7ca789aae2d"
+              "file": "generated-maintenance-window/maintenance_window_mw-r27-en-6a43f937663f9230.webp",
+              "sha256": "6a43f937663f92309763d25c3f399a0ffdc929e3a29170b36a4c6c7e51e6aa7b"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r27-de-4476ca42a67ccaa6.webp",
-              "sha256": "4476ca42a67ccaa6175f8bce2c9258eb46a6ff236c79aebf7d964d938659a2a3"
+              "file": "generated-maintenance-window/maintenance_window_mw-r27-de-a0096a7cad466b4c.webp",
+              "sha256": "a0096a7cad466b4c37bc05a041c3648250366f0636e37e00e588bfa8189d156f"
             }
           },
           {
@@ -3023,12 +3023,12 @@
               "en": "Dr. Imani’s Backstreet Workshop"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r19-en-5be221a6394ad4cd.webp",
-              "sha256": "5be221a6394ad4cd8f120188d33b0def3e9680265d375205685657a80e22630c"
+              "file": "generated-maintenance-window/maintenance_window_mw-r19-en-68e2d48983bc8b1e.webp",
+              "sha256": "68e2d48983bc8b1e221500661b1312c667451d8508b5f440ca302b5cfd378ff2"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r19-de-ce51a1d142df85e7.webp",
-              "sha256": "ce51a1d142df85e7de91507ecf2581082fa596e08d5382994c7ea32b53e638aa"
+              "file": "generated-maintenance-window/maintenance_window_mw-r19-de-c5c30e09a355ce8f.webp",
+              "sha256": "c5c30e09a355ce8f849d647646468fd1f668ecd19c08e0c79bbe07a459a59414"
             }
           },
           {
@@ -3071,12 +3071,12 @@
               "en": "Hot-Plug Bay"
             },
             "en": {
-              "file": "generated-maintenance-window/mw_r15_hot_plug_bay-en-19b9722759588155.webp",
-              "sha256": "19b97227595881557ffa35a1e11998db1fa0627fd40ff52677eadbbec2030b88"
+              "file": "generated-maintenance-window/mw_r15_hot_plug_bay-en-8ee4b4f0cc98e895.webp",
+              "sha256": "8ee4b4f0cc98e8954bc7bb2ca3626e91a034deb78a1a75ec5d584ef1ff5a9d63"
             },
             "de": {
-              "file": "generated-maintenance-window/mw_r15_hot_plug_bay-de-241cad4aae94d7ce.webp",
-              "sha256": "241cad4aae94d7ce52528f1658c47e52ea95b33cbaa7fb53b3c1a9938b24766c"
+              "file": "generated-maintenance-window/mw_r15_hot_plug_bay-de-83ae6e9af4a7784d.webp",
+              "sha256": "83ae6e9af4a7784d4bd1f2b83c56393e9329cf656a83afd8dbbd93905258b68a"
             }
           },
           {
@@ -3103,12 +3103,12 @@
               "en": "Switchyard"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c23-en-e60b84303250dec8.webp",
-              "sha256": "e60b84303250dec869f3d465b22460c43f1958e1db16d223eb5aacbbf6cee935"
+              "file": "generated-maintenance-window/maintenance_window_mw-c23-en-a7706a6a8dbea603.webp",
+              "sha256": "a7706a6a8dbea603b34ad5f0cba0e5ed806962a488473d49fcdbd3fb808a46df"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c23-de-e3e529450cfa11fc.webp",
-              "sha256": "e3e529450cfa11fc14c087fc6834cfa691ac1dc7a519afe692bb4600b6119ac0"
+              "file": "generated-maintenance-window/maintenance_window_mw-c23-de-dfdad5c5349eee44.webp",
+              "sha256": "dfdad5c5349eee44dc9850a06b3c61aa111ea665eeb86f256c07afeb36dcf5d0"
             }
           },
           {
@@ -3179,16 +3179,16 @@
             "cardId": 657,
             "printingId": "maintenance_window_mw-c16",
             "title": {
-              "de": "Reservestation",
-              "en": "Reserve Substation"
+              "de": "Altes Serverrack",
+              "en": "Old Server Rack"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c16-en-287ae747729366ca.webp",
-              "sha256": "287ae747729366ca2398c6af94af34bf8cba65cf6d627e7192b205530b7e45dc"
+              "file": "generated-maintenance-window/maintenance_window_mw-c16-en-320707a3db50c2ea.webp",
+              "sha256": "320707a3db50c2ea785a1c9e9f8ad06a692fea1dd5d4391827b48f6323bc8334"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c16-de-fdd29a5371f36f5b.webp",
-              "sha256": "fdd29a5371f36f5b482d68077ce337d92bef131b6dfd90ae4882df65eb2f1df2"
+              "file": "generated-maintenance-window/maintenance_window_mw-c16-de-ca20f054dd6df7a1.webp",
+              "sha256": "ca20f054dd6df7a11bd2ec136b776771c09bfdb1e69553b5837807bfda9d64ca"
             }
           },
           {
@@ -3236,12 +3236,12 @@
               "en": "Nightjar"
             },
             "en": {
-              "file": "generated-maintenance-window/mw_r04_nightjar-en-e9a4140efeb21f2e.webp",
-              "sha256": "e9a4140efeb21f2e6284092b4d223e95b8dd83e841ce28f7906d0944e7421380"
+              "file": "generated-maintenance-window/mw_r04_nightjar-en-fe9c867cb4da7d0b.webp",
+              "sha256": "fe9c867cb4da7d0b71480bd5207baf66350cd023aac6edc732c5ab755cf77140"
             },
             "de": {
-              "file": "generated-maintenance-window/mw_r04_nightjar-de-f056f2d01be2cda1.webp",
-              "sha256": "f056f2d01be2cda1e9fe003df4159a4cb00f8af2361dc8cac8691f271fb6ebea"
+              "file": "generated-maintenance-window/mw_r04_nightjar-de-9ed83389214babed.webp",
+              "sha256": "9ed83389214babed64716aaf939e07d15b0c679644f0309c17371813922d80ef"
             }
           },
           {
@@ -3284,12 +3284,12 @@
               "en": "We Know Your Friends"
             },
             "en": {
-              "file": "generated-maintenance-window/mw_c30_forced_divestment-en-de53124784059e56.webp",
-              "sha256": "de53124784059e5655aa2057e67a81bfd4a9d349d49a942908167648b1091372"
+              "file": "generated-maintenance-window/mw_c30_forced_divestment-en-ebafb4438ff4b7ff.webp",
+              "sha256": "ebafb4438ff4b7ff81622379bf6a75042dd2045b024ec45c59447f51f80e9c43"
             },
             "de": {
-              "file": "generated-maintenance-window/mw_c30_forced_divestment-de-73a13846931dd8db.webp",
-              "sha256": "73a13846931dd8db0f66bf62e3c52f885681b156f6503b8f0970056229c44f77"
+              "file": "generated-maintenance-window/mw_c30_forced_divestment-de-dd1f1812e704b47c.webp",
+              "sha256": "dd1f1812e704b47c4d55c3974199da3c22e83ff58b6cee6565ab611978b3cf1d"
             }
           },
           {
@@ -3332,12 +3332,12 @@
               "en": "Faultline"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r07-en-f483dd7533ba757f.webp",
-              "sha256": "f483dd7533ba757f01f82357bf11a825351976858c343e8a681da011f920330f"
+              "file": "generated-maintenance-window/maintenance_window_mw-r07-en-ea52cf95212c7de7.webp",
+              "sha256": "ea52cf95212c7de7d150c41db2c4e98a71fc4dca6aa7b2d627e84658d5072044"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r07-de-86e1136be36c1979.webp",
-              "sha256": "86e1136be36c1979c97677703ca8044275c37cfea0d5a33c169441106a90339f"
+              "file": "generated-maintenance-window/maintenance_window_mw-r07-de-3c7483196214165a.webp",
+              "sha256": "3c7483196214165ac9e64c44c9e5f90c7090736ee655464723d5fd9b4b7f7ab5"
             }
           },
           {
@@ -3412,12 +3412,12 @@
               "en": "Helix R-4"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c18-en-45781eca257d150b.webp",
-              "sha256": "45781eca257d150b34cb9b4e7c67d2dc5b8be18d7f5046bbd40298aa2a576e0b"
+              "file": "generated-maintenance-window/maintenance_window_mw-c18-en-ed6036493eab88c4.webp",
+              "sha256": "ed6036493eab88c4013ae4deff9080d1fd630f4b05d9ec5c64bff4e24333c818"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c18-de-901f5cce4347a041.webp",
-              "sha256": "901f5cce4347a041376110e8ecd1a80a1bdd97773d0e49263f8dba355cc780f0"
+              "file": "generated-maintenance-window/maintenance_window_mw-c18-de-7f9ac089f222daf1.webp",
+              "sha256": "7f9ac089f222daf1f59667013f133aaeebf5db8ef4b236384ce61327df59e3c2"
             }
           },
           {
@@ -3428,12 +3428,12 @@
               "en": "Calibration Station"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c24-en-44847c6ca487a6dc.webp",
-              "sha256": "44847c6ca487a6dc7805811811bf65c5a6fab55f35534740aaa3decfe7c55999"
+              "file": "generated-maintenance-window/maintenance_window_mw-c24-en-5124a4a2021c5318.webp",
+              "sha256": "5124a4a2021c53186bd28f794b4ae6457ea4a6c7af09cd7d57d58fc9ecdbaf51"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c24-de-5f12fe96e9dad1cd.webp",
-              "sha256": "5f12fe96e9dad1cd07f31d6f2c771c6706b5425bda085358b1ee0a16824596d5"
+              "file": "generated-maintenance-window/maintenance_window_mw-c24-de-5c9440ecac89bfb6.webp",
+              "sha256": "5c9440ecac89bfb6a4b1e429faf66c8df47b1e444f06c9a89a0500f442ffb284"
             }
           },
           {
@@ -3444,12 +3444,12 @@
               "en": "Flanking Run"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r30-en-10ac9f077b7f6e04.webp",
-              "sha256": "10ac9f077b7f6e045c838f5134635bc41bee83dba70ec0eebf802ab7e88b95bc"
+              "file": "generated-maintenance-window/maintenance_window_mw-r30-en-8c2d8c7d8dfa5673.webp",
+              "sha256": "8c2d8c7d8dfa56735b1d4fff33a11103d5fd67e051fe36cce6213657e3aa71d8"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r30-de-0d2f648ab293fc8a.webp",
-              "sha256": "0d2f648ab293fc8a46b79f60dc0b446be63a5c515b7cbf27cf80602f6b40ef99"
+              "file": "generated-maintenance-window/maintenance_window_mw-r30-de-dacc5f811c082344.webp",
+              "sha256": "dacc5f811c08234433f4cc87f990cc6e6158775cbdfc6dea764ace9098737c93"
             }
           },
           {
@@ -3460,12 +3460,12 @@
               "en": "Records Vault"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c19-en-d3b15399554c670c.webp",
-              "sha256": "d3b15399554c670c4637b74344fa3ca2c26e18fb1258f466da19474e89e00de1"
+              "file": "generated-maintenance-window/maintenance_window_mw-c19-en-98de80afe3e7b4e2.webp",
+              "sha256": "98de80afe3e7b4e2cf72ab93db8ecd8164f7a6c52fb2f8904dd0f277d0e6bf49"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c19-de-c534125e26e6716c.webp",
-              "sha256": "c534125e26e6716cfbdaa9995cdb62ace8ccd56724abe3b166a307c963d0a5bd"
+              "file": "generated-maintenance-window/maintenance_window_mw-c19-de-f964f3a1fd3c68f5.webp",
+              "sha256": "f964f3a1fd3c68f5399780df3da95f6a013bd52def0474abd73720cddf33f579"
             }
           },
           {
@@ -3476,12 +3476,12 @@
               "en": "Cold Storage"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c20-en-fe4ef831823c2bed.webp",
-              "sha256": "fe4ef831823c2bed4b458020283af1c114b474faa731662c29e2fadf54b26808"
+              "file": "generated-maintenance-window/maintenance_window_mw-c20-en-aac072aad9d06e5a.webp",
+              "sha256": "aac072aad9d06e5a21e16969d92fc47331f00e1f993c70ee59ab29b31508a4cb"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c20-de-7366b5bd100d89c5.webp",
-              "sha256": "7366b5bd100d89c5c8e3e0f66ce048d70c6d895c43bd90e75393478c77e445b1"
+              "file": "generated-maintenance-window/maintenance_window_mw-c20-de-f2374df2814b558f.webp",
+              "sha256": "f2374df2814b558f9052ccb6de228e87036e7cb27951940c4dc686a708633e2f"
             }
           },
           {
@@ -3524,12 +3524,12 @@
               "en": "You Were Never Here"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r22-en-136ecb5f3ad973a2.webp",
-              "sha256": "136ecb5f3ad973a22d14f7704084560fa7f0e368386e98741ec6228bd99c874f"
+              "file": "generated-maintenance-window/maintenance_window_mw-r22-en-752728ad3d0ccc75.webp",
+              "sha256": "752728ad3d0ccc7538349a50c29bd09ae85d1cab03664fcb621c59eace4f441b"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r22-de-fa2811eb29b4b63a.webp",
-              "sha256": "fa2811eb29b4b63a619a95fb8707b2620e8f6223f33f41701ea7343c58936edb"
+              "file": "generated-maintenance-window/maintenance_window_mw-r22-de-1e8ad86040488e30.webp",
+              "sha256": "1e8ad86040488e30a1e0fce3a5e6a989c5fc97fcbfc8265a7c734cbe71c4f025"
             }
           },
           {
@@ -3572,12 +3572,12 @@
               "en": "Cashout"
             },
             "en": {
-              "file": "generated-maintenance-window/mw_r24_cashout-en-a94cb3ec0a3463e7.webp",
-              "sha256": "a94cb3ec0a3463e71a7fbb492bcf9e53d970ecd2000c4b9fa9737c0096600dd5"
+              "file": "generated-maintenance-window/mw_r24_cashout-en-86f4a4162e2887f2.webp",
+              "sha256": "86f4a4162e2887f243fe414bf873118ee0fd55f9fc9bafc3aa4ccf38173e2448"
             },
             "de": {
-              "file": "generated-maintenance-window/mw_r24_cashout-de-b3e376c9b54f2035.webp",
-              "sha256": "b3e376c9b54f203508bbd21ea43e2e12d842ce937cf24da983fd1df54db10a92"
+              "file": "generated-maintenance-window/mw_r24_cashout-de-8d8903568b82fa96.webp",
+              "sha256": "8d8903568b82fa96dc8a7db8ce16ff9624e471f96c2de8ec2cfbb1963905af55"
             }
           },
           {
@@ -3604,12 +3604,12 @@
               "en": "Tessa Ried, Dispatch"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c31-en-36a5223b2ba8a556.webp",
-              "sha256": "36a5223b2ba8a55690cb456bc7d000a1ba9c31ca3eac266e10dc3e7247fc2ffa"
+              "file": "generated-maintenance-window/maintenance_window_mw-c31-en-9919cb31c6030f79.webp",
+              "sha256": "9919cb31c6030f79b9b38b8a5a2433094e8168a9351e4bc00e185d515b372a17"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c31-de-5336678466e26b2e.webp",
-              "sha256": "5336678466e26b2e6eb8fe23076fe2b7a708002f89c6af41027dcb1334368b26"
+              "file": "generated-maintenance-window/maintenance_window_mw-c31-de-1e7ac4ec10c30947.webp",
+              "sha256": "1e7ac4ec10c30947d578191e1fca8521dfe9ea6dcf75c34f84733bb8ec348d44"
             }
           },
           {
@@ -3620,12 +3620,12 @@
               "en": "A Clean Sweep"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c32-en-85564b6864fd1f87.webp",
-              "sha256": "85564b6864fd1f87f48a9db6c2a0ba0339b1398c5bf9c6106d84b10297f79018"
+              "file": "generated-maintenance-window/maintenance_window_mw-c32-en-598e4f0f336a95e4.webp",
+              "sha256": "598e4f0f336a95e40d8efdef70350dda3b304ae7d3393e21507366b6d5bbb645"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c32-de-7d06db091a9e0969.webp",
-              "sha256": "7d06db091a9e0969accd4c337d1842e5d2b0bc6b6ac6b6c1411c8c5ac896ce44"
+              "file": "generated-maintenance-window/maintenance_window_mw-c32-de-799c1e502d34fb03.webp",
+              "sha256": "799c1e502d34fb03dcf66352fbf66913b103a29061f6f25c4e8b9332215cf6cf"
             }
           },
           {
@@ -3700,12 +3700,12 @@
               "en": "Mailbox Zero"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r34-en-de35441540e703b1.webp",
-              "sha256": "de35441540e703b1371a3a001cfe65ae75221556cdd58d87e7c78e7d8c3294ef"
+              "file": "generated-maintenance-window/maintenance_window_mw-r34-en-ebb11b55b7fa22aa.webp",
+              "sha256": "ebb11b55b7fa22aa1b07186dbfacbde69c8eb6326ae66e2d8fb55b2ca8cae54a"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r34-de-872bb290d907427c.webp",
-              "sha256": "872bb290d907427c09f721ae60d5fa12447c7753205c906343ad393e059e3d21"
+              "file": "generated-maintenance-window/maintenance_window_mw-r34-de-c1a547cc772b9d83.webp",
+              "sha256": "c1a547cc772b9d83b92b27954eb1a965fbadb2f9e6e7659015912ee8e91c241e"
             }
           },
           {
@@ -3716,12 +3716,12 @@
               "en": "Security Pays"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c34-en-c1ee0e6ab3951fa2.webp",
-              "sha256": "c1ee0e6ab3951fa2bf59ec323e04da08d3b3991125e95e9f40683ab04a54d3bb"
+              "file": "generated-maintenance-window/maintenance_window_mw-c34-en-945f4ff4b258bcd5.webp",
+              "sha256": "945f4ff4b258bcd51cf2fc33b6bb7270d720b8662d9cab367d95d9fe109b7fbc"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c34-de-98b00fc1fd87684c.webp",
-              "sha256": "98b00fc1fd87684caf1fd6a32432fe77dead9f14912721b90d58ae07335bbbf0"
+              "file": "generated-maintenance-window/maintenance_window_mw-c34-de-1c4ba2d47347dfec.webp",
+              "sha256": "1c4ba2d47347dfec159f301178316976e68620461fe08d9f4e18149af4b8e507"
             }
           },
           {
@@ -3764,12 +3764,12 @@
               "en": "Wrong Address"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r36-en-fff6792139f09481.webp",
-              "sha256": "fff6792139f09481f4a3d6fcc7de312b77b3e2dc45565c11cb6625e21c66e804"
+              "file": "generated-maintenance-window/maintenance_window_mw-r36-en-06ab1c6801555173.webp",
+              "sha256": "06ab1c6801555173e5c768aead5fe22b1d10c678b107ed5530be8de3b34cd731"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r36-de-30830aa9c2c96f9e.webp",
-              "sha256": "30830aa9c2c96f9e011ea1bcc62a516e7d5c56f18af958a7c459fe143bbfbbf0"
+              "file": "generated-maintenance-window/maintenance_window_mw-r36-de-37b8e7c0ea0d9706.webp",
+              "sha256": "37b8e7c0ea0d9706ca05dc0fe62160847610d47cdaa631f305ce12c5e31b86c0"
             }
           },
           {
@@ -3780,28 +3780,28 @@
               "en": "Back Online"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r37-en-16e922f5c16c203c.webp",
-              "sha256": "16e922f5c16c203cc935cc55b6f7d48a5c7ca0f7de32587fda8bbd1a360a4270"
+              "file": "generated-maintenance-window/maintenance_window_mw-r37-en-490eb8297320c322.webp",
+              "sha256": "490eb8297320c32266cd7ea942f58122208cc4e0f5d0f4b294cb228b3175c472"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r37-de-abbdb1d456c5387c.webp",
-              "sha256": "abbdb1d456c5387c05e1dad0db730ec2d64e49e7db39ec1a4055580df9c30178"
+              "file": "generated-maintenance-window/maintenance_window_mw-r37-de-b89a61c4a9eb5eba.webp",
+              "sha256": "b89a61c4a9eb5eba691fc9ddda7f3b91633a6d44dbc7c72c28e6bfcce129950e"
             }
           },
           {
             "cardId": 695,
             "printingId": "maintenance_window_mw-c36",
             "title": {
-              "de": "Danke für Ihren Besuch",
-              "en": "Thanks for Stopping By"
+              "de": "Nemesis-Abwehrzentrale",
+              "en": "Nemesis Defense Center"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c36-en-383a1243103d550a.webp",
-              "sha256": "383a1243103d550a44426faad8d2398b232c9b660f7b5ef14e1f4a7c186f5512"
+              "file": "generated-maintenance-window/maintenance_window_mw-c36-en-a35d37dafb8863dd.webp",
+              "sha256": "a35d37dafb8863dd9cac9fe3e9d99270691862b8483f9f6212985638b0fd5219"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c36-de-beee77be6877cbc6.webp",
-              "sha256": "beee77be6877cbc63fb197ab045e06fd273cae93c4952894b11f3f0a4155b94c"
+              "file": "generated-maintenance-window/maintenance_window_mw-c36-de-7815694f197f3163.webp",
+              "sha256": "7815694f197f3163938559cb5f9da0bb422f9b6195e411f4097e9386340ffec7"
             }
           },
           {
@@ -3812,12 +3812,12 @@
               "en": "While We're at It"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c37-en-9f77586a5207123e.webp",
-              "sha256": "9f77586a5207123e32810cfe28a8cecd6bf56fa68e63565ce7a8b4ff1b046a9c"
+              "file": "generated-maintenance-window/maintenance_window_mw-c37-en-0f977141f481a47f.webp",
+              "sha256": "0f977141f481a47fc9277ecafb57ca1d8da0996b8e2e1d308be47aa3d38911d5"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c37-de-7a26b7f7a94b2898.webp",
-              "sha256": "7a26b7f7a94b2898d055a8e01b20f09ca5a77d741df7ca6ad0672ee29ca7d0c3"
+              "file": "generated-maintenance-window/maintenance_window_mw-c37-de-ca4ceaa228934d3f.webp",
+              "sha256": "ca4ceaa228934d3fac00a0219fddc79c9306b5994d62e90ebb5c3db7c8ecc8bd"
             }
           },
           {
@@ -3844,12 +3844,12 @@
               "en": "The Walls Have Ears"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r38-en-6a25c281f60f4369.webp",
-              "sha256": "6a25c281f60f43690a6f251b8d33ac9191940c2bb105234e3b65003d2347f0a0"
+              "file": "generated-maintenance-window/maintenance_window_mw-r38-en-aef91210453c2aa4.webp",
+              "sha256": "aef91210453c2aa48b93a1c749bc07f0a0f0fe9fdd6f45124a462b2626ebe614"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r38-de-4db623ec744596ce.webp",
-              "sha256": "4db623ec744596cefe4f2081966b9fba4292d9aafe66fc315451970355721a2d"
+              "file": "generated-maintenance-window/maintenance_window_mw-r38-de-6b5784e5ab755dfd.webp",
+              "sha256": "6b5784e5ab755dfd18b70aaf4f3c126779920f58b93629389a43426d9d15c255"
             }
           },
           {
@@ -3860,12 +3860,12 @@
               "en": "Atlas"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c39-en-94226dbc262c505e.webp",
-              "sha256": "94226dbc262c505e050aeac99a567c9369e26fb317ea03ef0484a77a70297838"
+              "file": "generated-maintenance-window/maintenance_window_mw-c39-en-1e6a88cffe35273f.webp",
+              "sha256": "1e6a88cffe35273f7deedb88762e38721853efae127e797e6a3c0abbfb5dd331"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c39-de-e3bce20e887e90ae.webp",
-              "sha256": "e3bce20e887e90aeb9ce296956e7637f45744b493676622ca5429ab5e93e93b0"
+              "file": "generated-maintenance-window/maintenance_window_mw-c39-de-1d5f343fa25121de.webp",
+              "sha256": "1d5f343fa25121de7ceccd0daa05ef4129581dddd20c9e462fb3ffa7c88d0474"
             }
           },
           {
@@ -3956,12 +3956,12 @@
               "en": "Hourglass"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c44-en-0d7b17956925d9aa.webp",
-              "sha256": "0d7b17956925d9aa9367d61974b2f56db874b1ec69fb21443895e52180eff8ad"
+              "file": "generated-maintenance-window/maintenance_window_mw-c44-en-968237e1471c4b89.webp",
+              "sha256": "968237e1471c4b8916b00f74364254d88e1f6813b14ee3c1d7af51244dca8bf0"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c44-de-abe8a31735f20e2e.webp",
-              "sha256": "abe8a31735f20e2e84ffa727e35579eb16bdcfcf8c3e4ab7b6bba7a8747e83a6"
+              "file": "generated-maintenance-window/maintenance_window_mw-c44-de-a76ccc5ae9e60007.webp",
+              "sha256": "a76ccc5ae9e600076f3b6abeeeb5f324cfc612da045167321b5b190c46784d39"
             }
           },
           {
@@ -3972,12 +3972,12 @@
               "en": "Cycles for Lease"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c45-en-250d85b15249cb04.webp",
-              "sha256": "250d85b15249cb041b1106bcbe2036e742dd0392a56b8a51fc1953571aafd2d8"
+              "file": "generated-maintenance-window/maintenance_window_mw-c45-en-cec72d89a36dae00.webp",
+              "sha256": "cec72d89a36dae00679d0cf07c4a2f8c5ae29ab7af2f7b1fe6dc1e85e24738ec"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c45-de-901f93cac1569ff5.webp",
-              "sha256": "901f93cac1569ff53c2cf1b33d5701c0b409b17cd2a4ecf1c66df07a6047de5f"
+              "file": "generated-maintenance-window/maintenance_window_mw-c45-de-3d7c359f8fd9ecdb.webp",
+              "sha256": "3d7c359f8fd9ecdb65d8bae2dfcc43bd0c4d4b1dc6529bb37eb7f0436e49441c"
             }
           },
           {
@@ -4004,12 +4004,12 @@
               "en": "Mara Voss, Field Service"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c47-en-72140574b9031674.webp",
-              "sha256": "72140574b9031674f4a8bc370a6c005b7b2872629fbfa8ff78105347dbc525d7"
+              "file": "generated-maintenance-window/maintenance_window_mw-c47-en-7b118defca54517d.webp",
+              "sha256": "7b118defca54517df8cf0fe32483812aae5a01ee427ff5d6fc7a5fe210bece09"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c47-de-d03e0dae8e488b09.webp",
-              "sha256": "d03e0dae8e488b09891ff88dd696fe5d33d257c7325b91c3b57591ff7ba0ff51"
+              "file": "generated-maintenance-window/maintenance_window_mw-c47-de-957b10ad65df86b2.webp",
+              "sha256": "957b10ad65df86b24857fb282bb5bbbca7b9ef53940b5dc30c31ca5e71574088"
             }
           },
           {
@@ -4020,12 +4020,12 @@
               "en": "Cross Coupling"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c48-en-44f7757913cd5a6b.webp",
-              "sha256": "44f7757913cd5a6be8adac8c6658040b5ca1443876f33a3b37c0b004ffac0730"
+              "file": "generated-maintenance-window/maintenance_window_mw-c48-en-8d0e80ef5a232ede.webp",
+              "sha256": "8d0e80ef5a232ededfefc36298875e198a3377fa3dcdc3b808a6d922394235f8"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c48-de-436c645d0d1954a5.webp",
-              "sha256": "436c645d0d1954a5d982c887b15398778206d4e4af8976ce9d1598dd3c5aa0c1"
+              "file": "generated-maintenance-window/maintenance_window_mw-c48-de-ed3f2d585a6b7ec5.webp",
+              "sha256": "ed3f2d585a6b7ec5c29d84b1863f26bdab749519f03dfe646284e5c7dc1a317a"
             }
           },
           {
@@ -4068,12 +4068,12 @@
               "en": "Bodyguard"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r42-en-2c25f8f5566bf91a.webp",
-              "sha256": "2c25f8f5566bf91aa0c4197948d5c80861af299d69c0aa4bc1e1d051ff7efb25"
+              "file": "generated-maintenance-window/maintenance_window_mw-r42-en-5fa93001f1737c3a.webp",
+              "sha256": "5fa93001f1737c3a91e322a4f2874fb7d699ea09341c818c63444124a908b72a"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r42-de-b1df2f5bb06d70b0.webp",
-              "sha256": "b1df2f5bb06d70b002990c2e5f77d2fe6f273da40cec841f2bebcda63b099239"
+              "file": "generated-maintenance-window/maintenance_window_mw-r42-de-2227ad51da72e8e1.webp",
+              "sha256": "2227ad51da72e8e1a119e381c1f5ff51ac9a6039bc0f00f14ab83097cdbf5d61"
             }
           },
           {
@@ -4084,12 +4084,12 @@
               "en": "Dr. Keen's Diagnosis"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r43-en-669cba8a95964da6.webp",
-              "sha256": "669cba8a95964da63498cadf4b22e93172b2639e1b9014a7b4f704045a865cba"
+              "file": "generated-maintenance-window/maintenance_window_mw-r43-en-24231e16d04922cf.webp",
+              "sha256": "24231e16d04922cfaa3b76fc5f07820577780daf3f8aa409c66657b8d4ab0426"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r43-de-cb5ab78aee721a73.webp",
-              "sha256": "cb5ab78aee721a735888764881581c1de3e7d64a394167443d28c076cd4c5a83"
+              "file": "generated-maintenance-window/maintenance_window_mw-r43-de-52040dd63cdfb67b.webp",
+              "sha256": "52040dd63cdfb67bec51ce408589a7a1983e689f3986d8c889d4a08eea23023d"
             }
           },
           {
@@ -4100,12 +4100,12 @@
               "en": "Cavitation"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r44-en-4440780c4f38c4dc.webp",
-              "sha256": "4440780c4f38c4dc00cb76a4f1879376351cd2eb11e7bbb48d3fb9ea53b17b65"
+              "file": "generated-maintenance-window/maintenance_window_mw-r44-en-a15ba7b8f5823b20.webp",
+              "sha256": "a15ba7b8f5823b201f383f15b4f27f363100ac13d2b204b9325d95a6c035ada9"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r44-de-d5362c09c250ea74.webp",
-              "sha256": "d5362c09c250ea74624ca5ca736a5bf9c1c761e69d21c94008c08d778c814606"
+              "file": "generated-maintenance-window/maintenance_window_mw-r44-de-4366ad02149e4777.webp",
+              "sha256": "4366ad02149e47777e8476fe5439901a565178ad695d8cda9a45de41b30c0551"
             }
           },
           {
@@ -4116,12 +4116,12 @@
               "en": "Just-in-Case Kit"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r45-en-c2d5912b5fc1dad4.webp",
-              "sha256": "c2d5912b5fc1dad42cff89a164ecebce67d44f1d9e16237b0609074f3d1342f0"
+              "file": "generated-maintenance-window/maintenance_window_mw-r45-en-3135618cd2896190.webp",
+              "sha256": "3135618cd2896190eca0f5726aa3055c24bb8e72f94e196b2fab48c1137a8d2a"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r45-de-dba4032b3f34a2de.webp",
-              "sha256": "dba4032b3f34a2ded570408088adcdb2eb4f15fafb3d3dc76464e5548dc46ab2"
+              "file": "generated-maintenance-window/maintenance_window_mw-r45-de-8d4782b9e823e5ae.webp",
+              "sha256": "8d4782b9e823e5aeac8526c9f15efba4af7a13f742d965acfc0a0dd51c8a704a"
             }
           },
           {
@@ -4148,12 +4148,12 @@
               "en": "Lena Pays on Time"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r47-en-723bb429a4ce2384.webp",
-              "sha256": "723bb429a4ce23840b8cc72347978d2a06f6a5ed267170a3d0ffe3b138a3fa14"
+              "file": "generated-maintenance-window/maintenance_window_mw-r47-en-fa94cb8a80dd0f25.webp",
+              "sha256": "fa94cb8a80dd0f25be1b9b7445d3daaff727d6b58a927a9d04ca32985e41495f"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r47-de-b705c7a120a46801.webp",
-              "sha256": "b705c7a120a4680125573a97bab08023390c251ccc5615179e9841a05d666c09"
+              "file": "generated-maintenance-window/maintenance_window_mw-r47-de-3448f6c971ab6197.webp",
+              "sha256": "3448f6c971ab619771a0db3fbbfbcd07d2758785b88773630d6fb95cdb93db00"
             }
           },
           {
@@ -4164,12 +4164,12 @@
               "en": "Just a Small Favor"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r48-en-4a931aea6ea3f563.webp",
-              "sha256": "4a931aea6ea3f5638afb3ef6330a030f8cd63e59720a3483b33da22221d27b4a"
+              "file": "generated-maintenance-window/maintenance_window_mw-r48-en-b80ffedabd00e53a.webp",
+              "sha256": "b80ffedabd00e53a6564061670a6e4f55b9e2186bf6709b583ac2203e24ce265"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r48-de-9926bb0e693da678.webp",
-              "sha256": "9926bb0e693da6780e789d6a6bfa013af160c17b9a5f828eb2b01cf3296af6b2"
+              "file": "generated-maintenance-window/maintenance_window_mw-r48-de-5fe66c071abd1371.webp",
+              "sha256": "5fe66c071abd137186d3aa645766f8a7a186dfd723638c597a38c6b8f6043567"
             }
           },
           {
@@ -4212,12 +4212,12 @@
               "en": "Kern & Sons"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c50-en-304dd7ec34825462.webp",
-              "sha256": "304dd7ec3482546281324d1736fdaa002613bf3f85be5ad1c3123005f8d46ca4"
+              "file": "generated-maintenance-window/maintenance_window_mw-c50-en-b8d36c5be2664b62.webp",
+              "sha256": "b8d36c5be2664b6205bb07b8c3fae6cc5195718f252eba83b801e4d80e40f719"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c50-de-e57ebd27e36aab6b.webp",
-              "sha256": "e57ebd27e36aab6b30b01122abbac0a38b97ead64c193bbf78b2178b3095cee4"
+              "file": "generated-maintenance-window/maintenance_window_mw-c50-de-b08e82ecedf59d2f.webp",
+              "sha256": "b08e82ecedf59d2f7be048a62f7c0fd0e69316d7cf2f3ac29038eb7b263f85e4"
             }
           },
           {
@@ -4324,12 +4324,12 @@
               "en": "Incident Log"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c57-en-d3985faf1eb0e7c6.webp",
-              "sha256": "d3985faf1eb0e7c6bca5ce3755ed5068a1752ef9ec492c267b75161d8222f2bb"
+              "file": "generated-maintenance-window/maintenance_window_mw-c57-en-b3afaca2184968b0.webp",
+              "sha256": "b3afaca2184968b0dd3c3e817c44f9a10666f582e95367f54d4e1f427420839b"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c57-de-1e9f70228326854c.webp",
-              "sha256": "1e9f70228326854c3a6ee83abc676300fca3d32703d7a5ca2299c62cf5cc1a89"
+              "file": "generated-maintenance-window/maintenance_window_mw-c57-de-6dd45e7fe6253c36.webp",
+              "sha256": "6dd45e7fe6253c367fafeb1d9892e40def6068f19a94c2fcdda53fb080062d76"
             }
           },
           {
@@ -4404,12 +4404,12 @@
               "en": "Fragment Catcher"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r53-en-6eee1bf24d1d12aa.webp",
-              "sha256": "6eee1bf24d1d12aa7ab88053aaf38d2d673b4bb190bb8e2757b05b6183553326"
+              "file": "generated-maintenance-window/maintenance_window_mw-r53-en-dfa1dbc26b12ad58.webp",
+              "sha256": "dfa1dbc26b12ad58e89f71dd613c0354aff26b27d17edf402aefe7335310d39d"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r53-de-3e781fd2982a5394.webp",
-              "sha256": "3e781fd2982a5394795b1a7620b8ea3a86cb86a83616c24739dd53eb66d4d018"
+              "file": "generated-maintenance-window/maintenance_window_mw-r53-de-6c8cfe3dddaf1e0d.webp",
+              "sha256": "6c8cfe3dddaf1e0d2d4cc1211e894f5d4ee31f8de426e6112803320b1f0040c0"
             }
           },
           {
@@ -4500,12 +4500,12 @@
               "en": "Dummy Plug"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r58-en-ec4b055d244c9f47.webp",
-              "sha256": "ec4b055d244c9f4778ab5875217016c7214937b2207714cd35222c2171042aaa"
+              "file": "generated-maintenance-window/maintenance_window_mw-r58-en-cdddd89b856250ac.webp",
+              "sha256": "cdddd89b856250ac26a7d5ae7b62af75667fe16a8683fe30cb1b3a22a0a4c7b2"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r58-de-b3a3196f6039704e.webp",
-              "sha256": "b3a3196f6039704e6dd67a244a1f7691a394de2bf97d8e958ec56f5605183823"
+              "file": "generated-maintenance-window/maintenance_window_mw-r58-de-406bd02a57079b99.webp",
+              "sha256": "406bd02a57079b994eac21762b0e43a76d03f22c11a65008793df57d98e520e5"
             }
           },
           {
@@ -4516,12 +4516,12 @@
               "en": "Recovery Thread"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r59-en-853b0297ba505c32.webp",
-              "sha256": "853b0297ba505c32c5fabe1de2892fed724619053f119a7db9cbca4fb4c128f2"
+              "file": "generated-maintenance-window/maintenance_window_mw-r59-en-52807fa12da685bd.webp",
+              "sha256": "52807fa12da685bd70e2368db32aafeae27ef1081376394b64c753dd1c47d7b0"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r59-de-d6ead3ca7248749e.webp",
-              "sha256": "d6ead3ca7248749e0703dbb69de08a64d804c7f4c968dd0df5a8b5e71a2c9bb4"
+              "file": "generated-maintenance-window/maintenance_window_mw-r59-de-17d6a71aea54521f.webp",
+              "sha256": "17d6a71aea54521fbd4f7d7936932c92ce206102823365b60eacddf065bc416c"
             }
           },
           {
@@ -4532,12 +4532,12 @@
               "en": "Workers' Fund"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r60-en-9583511ec8b20da8.webp",
-              "sha256": "9583511ec8b20da8ff11762ece534b0e966d274a815224fd5bce64533307675e"
+              "file": "generated-maintenance-window/maintenance_window_mw-r60-en-869ad3da0b998bec.webp",
+              "sha256": "869ad3da0b998bec17cd2958c773961c4a9655f8a38a531d84e5a2e893d9973f"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r60-de-e14954c939d4ebac.webp",
-              "sha256": "e14954c939d4ebac10f6ac5e3a8aea23086e0483cb0c050ab453d62386891675"
+              "file": "generated-maintenance-window/maintenance_window_mw-r60-de-b9cb47003c81f9e2.webp",
+              "sha256": "b9cb47003c81f9e2329b9f953998dd206c437f4843e2598a673da52ccc43f374"
             }
           },
           {
@@ -4548,12 +4548,12 @@
               "en": "Spot Check"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c60-en-272ced09dadb479b.webp",
-              "sha256": "272ced09dadb479be6a7036b111ccd3878454a0e675b01f3c7093368ff0289cc"
+              "file": "generated-maintenance-window/maintenance_window_mw-c60-en-0a64d3cc93e6329e.webp",
+              "sha256": "0a64d3cc93e6329e558cdf13a3c07f80b401bf24d4fdfaaf8833d13908fa6c9c"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c60-de-d450c2fecd6ce5f6.webp",
-              "sha256": "d450c2fecd6ce5f6fb0491eaa51bbdb77f0179db0015c680c868cfc248f58b6e"
+              "file": "generated-maintenance-window/maintenance_window_mw-c60-de-0c3c704477bf1e63.webp",
+              "sha256": "0c3c704477bf1e636660000f55127b249fc5fff61f0c653bf41a7533cfe05f13"
             }
           },
           {
@@ -4580,28 +4580,28 @@
               "en": "Spindle S-2"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r62-en-764971d6e727994d.webp",
-              "sha256": "764971d6e727994d85b0683c50cf1ea3b81530494ee09df90b1fa103e3f5e0a5"
+              "file": "generated-maintenance-window/maintenance_window_mw-r62-en-ca643f22a98cb5e7.webp",
+              "sha256": "ca643f22a98cb5e7f3bf54cc56ebb85663797640c23aaf4307f629fafaaaf8aa"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r62-de-8bfd95eac2becf08.webp",
-              "sha256": "8bfd95eac2becf08f73dd72265713f04fa0f8afe933dbc97f7ca0ea82ddb5b0c"
+              "file": "generated-maintenance-window/maintenance_window_mw-r62-de-a7411d67e52fab6c.webp",
+              "sha256": "a7411d67e52fab6c282dec2cee2aaaec85989f5a9620db648467b255256afae4"
             }
           },
           {
             "cardId": 1226,
             "printingId": "maintenance_window_mw-r63",
             "title": {
-              "de": "Nicht meine Adresse",
-              "en": "Not My Address"
+              "de": "Reißleine",
+              "en": "Ripcord"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r63-en-43ba03ffaf2f005e.webp",
-              "sha256": "43ba03ffaf2f005ed6ee71ff54d71e3abaa689d1d8a78492ca2bd6c2a00f000a"
+              "file": "generated-maintenance-window/maintenance_window_mw-r63-en-c93afd60f6212993.webp",
+              "sha256": "c93afd60f6212993e1c2f1c3d3fc12d56aff0860ce68d898715d7337deea051a"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r63-de-95a5bb5ef6befc5f.webp",
-              "sha256": "95a5bb5ef6befc5fbdb75489d39c28354f8818fcd921209d8fc9b6c8e16f932c"
+              "file": "generated-maintenance-window/maintenance_window_mw-r63-de-d75b99fa15e288c0.webp",
+              "sha256": "d75b99fa15e288c0bd4b2c59a7c4bf0913dec542869614c56a5fb00faf5ac9dc"
             }
           },
           {
@@ -4644,12 +4644,12 @@
               "en": "Service Bay"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c62-en-3ac5a72f96231dce.webp",
-              "sha256": "3ac5a72f96231dcef20a55724537e6f6f859f0d83c665582d7c8f3ade57e5d0f"
+              "file": "generated-maintenance-window/maintenance_window_mw-c62-en-f5c3c29223200aae.webp",
+              "sha256": "f5c3c29223200aae0c12e0843911b979183bf60d69ca66ff78b6192d70cbc1bf"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c62-de-9e0b82aba970fbed.webp",
-              "sha256": "9e0b82aba970fbed904752f4c6e0dcc2c723a6a5d87094d29138db58e7ffcfd7"
+              "file": "generated-maintenance-window/maintenance_window_mw-c62-de-8ebc2bc9b9d87ed7.webp",
+              "sha256": "8ebc2bc9b9d87ed7c40380e266c65040790f3c8c171fcff24890f0179e1aec4e"
             }
           },
           {
@@ -4660,12 +4660,12 @@
               "en": "Replacement by Parts List"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c63-en-b409efdb68e1110d.webp",
-              "sha256": "b409efdb68e1110d6cb7f8bfb502aef79b8091c1da4266a90660b19473c06165"
+              "file": "generated-maintenance-window/maintenance_window_mw-c63-en-c76993ccbfeb6263.webp",
+              "sha256": "c76993ccbfeb6263be569aede87025562d95f5b6a0b1b8f093b4ecdc9c6a3f84"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c63-de-9c7383907c92337a.webp",
-              "sha256": "9c7383907c92337a08c96ee289f083464d78cace8e147d1fe1b4e261f7ced083"
+              "file": "generated-maintenance-window/maintenance_window_mw-c63-de-f872e88f41d3ef7e.webp",
+              "sha256": "f872e88f41d3ef7e13695a92b693dd4820771e38d7c94fc4210cc85dfaf056a4"
             }
           },
           {
@@ -4692,12 +4692,12 @@
               "en": "Pulse L-2 Logic Analyzer"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r66-en-35f8ea9de10bbfe2.webp",
-              "sha256": "35f8ea9de10bbfe27ff6cd607f2a0bba35ce304dbd4961fa26fdfba24401e2f6"
+              "file": "generated-maintenance-window/maintenance_window_mw-r66-en-da321901ecc1ed52.webp",
+              "sha256": "da321901ecc1ed52c8ff876c924323e31d52b50586e0fe587b125dd79b88eb22"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r66-de-11528e1f08e52560.webp",
-              "sha256": "11528e1f08e52560f2d3c11bcd25d3c4932a5da2faa79285f6ec291e1825f136"
+              "file": "generated-maintenance-window/maintenance_window_mw-r66-de-fe67042488e78f00.webp",
+              "sha256": "fe67042488e78f00209b812de899e8ea1d27b8e00b1bd725be0a87a60f2d7bfc"
             }
           },
           {
@@ -4756,12 +4756,12 @@
               "en": "Pico T-5 Sorting Cartridge"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r67-en-af732c2b129cfb53.webp",
-              "sha256": "af732c2b129cfb5380ab1f017e2b5478b14953e0a03e2c6e01e39ab3e4d51707"
+              "file": "generated-maintenance-window/maintenance_window_mw-r67-en-02ad4d66e44aaa19.webp",
+              "sha256": "02ad4d66e44aaa198dc63dca0432a5ead965b47564e96b2f87adf0cd31cfa389"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r67-de-231b64386b3db11d.webp",
-              "sha256": "231b64386b3db11df2b325c594686b550599d94e3dfb5c2959b4309faca4e56f"
+              "file": "generated-maintenance-window/maintenance_window_mw-r67-de-4c0463d33e1513b6.webp",
+              "sha256": "4c0463d33e1513b6788c991064c0375750b031ed71be3622a186533feca0a745"
             }
           },
           {
@@ -4804,12 +4804,12 @@
               "en": "Recall Container"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c67-en-58ffff8604e916bd.webp",
-              "sha256": "58ffff8604e916bd77eefcb0f463865ff8279c6db750d62ba0e8eb42d2d180e1"
+              "file": "generated-maintenance-window/maintenance_window_mw-c67-en-13eb22ea4b01c958.webp",
+              "sha256": "13eb22ea4b01c958a05240ce6b6190ca53a2ebd30959b24608af4addcd92b04b"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c67-de-fa693369c736c7e0.webp",
-              "sha256": "fa693369c736c7e0c6c8a63c4bff976e1c66462ff286336f0724d601915562ae"
+              "file": "generated-maintenance-window/maintenance_window_mw-c67-de-e73c86327187f4f4.webp",
+              "sha256": "e73c86327187f4f4200a15391153a2ca548559002eae24fa4471c948f611f6ae"
             }
           },
           {
@@ -4820,12 +4820,12 @@
               "en": "Freshly Rigged"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r70-en-fd5e8bf6bbb99730.webp",
-              "sha256": "fd5e8bf6bbb9973088dd26be6c7548f3f1bac031dde97d631b2fc80e94c62ebc"
+              "file": "generated-maintenance-window/maintenance_window_mw-r70-en-cc20f12940565543.webp",
+              "sha256": "cc20f12940565543bc19a3274e1ea5ee4d6e9fd3a6d2c9fc62e6c2b2b10259c3"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r70-de-6019e52233a14e17.webp",
-              "sha256": "6019e52233a14e17305bae36131d9846dd1acce62265b193d83ec3b9c42fd123"
+              "file": "generated-maintenance-window/maintenance_window_mw-r70-de-6deab975b6c18f4a.webp",
+              "sha256": "6deab975b6c18f4a589ce0255ba13250857dc482e9ce2599aa6f8009f8b86280"
             }
           },
           {
@@ -4896,16 +4896,16 @@
             "cardId": 1245,
             "printingId": "maintenance_window_mw-c70",
             "title": {
-              "de": "Mika Noll, Wareneingang",
-              "en": "Mika Noll, Receiving Clerk"
+              "de": "Mika Noll, Pfändungsdienst",
+              "en": "Mika Noll, Repo Agent"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c70-en-53c79ae91d5b49ba.webp",
-              "sha256": "53c79ae91d5b49ba9b35998d449500ccd15fc7040a4b8cde79fea3d4849999f0"
+              "file": "generated-maintenance-window/maintenance_window_mw-c70-en-980ac360426b72c3.webp",
+              "sha256": "980ac360426b72c362ab8da57f22ef19a27de7e13cef5a492cd4547ffebcb26e"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c70-de-95a11f3ca14b508d.webp",
-              "sha256": "95a11f3ca14b508dcd24062235e4003858b2164103bd2f0e095033ab07cad124"
+              "file": "generated-maintenance-window/maintenance_window_mw-c70-de-61cc006d772830e0.webp",
+              "sha256": "61cc006d772830e01bec807ef9be12486043eb00445293853f60528c99d846ce"
             }
           },
           {
@@ -4948,12 +4948,12 @@
               "en": "Where’s the Shipment?"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r74-en-070dddf46cf7c023.webp",
-              "sha256": "070dddf46cf7c0232006ecf86258b9214b024cdd44fd274aff33faafffe40f61"
+              "file": "generated-maintenance-window/maintenance_window_mw-r74-en-24433c54f159cb04.webp",
+              "sha256": "24433c54f159cb040ae30006ef39ac7d2ff893647d23ea95be40a99520c265d7"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r74-de-0d9ba0308ec316f3.webp",
-              "sha256": "0d9ba0308ec316f3801e585cb2275d9be6693b652e74009dab8146cb3189edd5"
+              "file": "generated-maintenance-window/maintenance_window_mw-r74-de-5289388746e29f2d.webp",
+              "sha256": "5289388746e29f2d328bd1439026dcb5fc25c4dafffb00c1ac44eceb7034fa23"
             }
           },
           {
@@ -4980,12 +4980,12 @@
               "en": "Auditor"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c73-en-679fca9b22f017f5.webp",
-              "sha256": "679fca9b22f017f578e54d7932229953de303880c4a265c9fe9159deecae021c"
+              "file": "generated-maintenance-window/maintenance_window_mw-c73-en-2d0f9036f8dda0a1.webp",
+              "sha256": "2d0f9036f8dda0a1b13f39bb8132022d0d14e2545094ab9ea54e08d0389ba8a1"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c73-de-552571f31ec0865a.webp",
-              "sha256": "552571f31ec0865ae7caec50a28968a59ca72dac0dd516de0152056e6fe149e0"
+              "file": "generated-maintenance-window/maintenance_window_mw-c73-de-866fb262bada4b1e.webp",
+              "sha256": "866fb262bada4b1e4d38920b2f4da1ec3dfc7f09412dd42dccf44fe75a99238c"
             }
           },
           {
@@ -5028,12 +5028,12 @@
               "en": "Exchange Depot"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c76-en-87d659e92e01e3a5.webp",
-              "sha256": "87d659e92e01e3a5e31020b14fec613b0e41ec4f2b15497400087fb3b8c40c31"
+              "file": "generated-maintenance-window/maintenance_window_mw-c76-en-587ee50f58dd3540.webp",
+              "sha256": "587ee50f58dd3540bfdd4d3637361a7b8890f6cca7dfe8802b155341b3073d76"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c76-de-e640cf00447ee0a1.webp",
-              "sha256": "e640cf00447ee0a1d033f7a6176bc65766c5e3599f381ec35cfaf7a148fa330f"
+              "file": "generated-maintenance-window/maintenance_window_mw-c76-de-6a1e8110a2fa1284.webp",
+              "sha256": "6a1e8110a2fa128492f85b2dc9de28bbd7a83ae5fc2631c94446ab103a3a077c"
             }
           },
           {
@@ -5056,16 +5056,16 @@
             "cardId": 1255,
             "printingId": "maintenance_window_mw-r75",
             "title": {
-              "de": "Diagnosechip",
-              "en": "Diagnostic Chip"
+              "de": "Sita Linkchip",
+              "en": "Sita Link Chip"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r75-en-8c849a52e29fb2ee.webp",
-              "sha256": "8c849a52e29fb2ee4d4a7ce1ab93eec8707db461f17b195f8cf15d06f08844a1"
+              "file": "generated-maintenance-window/maintenance_window_mw-r75-en-6008e5f9ed96516f.webp",
+              "sha256": "6008e5f9ed96516f81b173d10eadadb50d3fa64edf936da77ecb2fdbba023421"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r75-de-2b24732184bbb8eb.webp",
-              "sha256": "2b24732184bbb8ebfe53212799914b50759b2e2d738d376c85ae262d28d9e8d4"
+              "file": "generated-maintenance-window/maintenance_window_mw-r75-de-f0399f5c300f4297.webp",
+              "sha256": "f0399f5c300f42971d376b12cf954f4aec296a56143cc2033f2c932dd126fd4f"
             }
           },
           {
@@ -5092,12 +5092,204 @@
               "en": "Third-Party Maintenance"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r77-en-b4c30c75f53c676a.webp",
-              "sha256": "b4c30c75f53c676ad691153ab51cf0e505ff68925aeb472f0aff575939d008ee"
+              "file": "generated-maintenance-window/maintenance_window_mw-r77-en-39d5a95c7b930ec8.webp",
+              "sha256": "39d5a95c7b930ec82fbcc46491ee1cabd6617babaecf53a5e8b2dc29918fcea5"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-r77-de-2906ae6ea4b08830.webp",
-              "sha256": "2906ae6ea4b0883048c98b5b33a9b3a508ffedfec86a92fba530cc158c331964"
+              "file": "generated-maintenance-window/maintenance_window_mw-r77-de-a00a2de9f53f967d.webp",
+              "sha256": "a00a2de9f53f967def919277527f82c65bd5dda7bf2b47d4e6e683d44ff76d2c"
+            }
+          },
+          {
+            "cardId": 1316,
+            "printingId": "maintenance_window_mw-c78",
+            "title": {
+              "de": "Jormungand",
+              "en": "Jormungand"
+            },
+            "en": {
+              "file": "generated-maintenance-window/maintenance_window_mw-c78-en-5ba2d71671b4bb65.webp",
+              "sha256": "5ba2d71671b4bb65426d3144687f9957c7ad1a7ac2ca8d343963fe40c9ac7e85"
+            },
+            "de": {
+              "file": "generated-maintenance-window/maintenance_window_mw-c78-de-9c4cfc8eb5348524.webp",
+              "sha256": "9c4cfc8eb53485245147fe197c90d75c63c7198bd8f2bd1e82acfd59b5553dbf"
+            }
+          },
+          {
+            "cardId": 1317,
+            "printingId": "maintenance_window_mw-c79",
+            "title": {
+              "de": "Tribunal",
+              "en": "Tribunal"
+            },
+            "en": {
+              "file": "generated-maintenance-window/maintenance_window_mw-c79-en-3050273fbea8f2e7.webp",
+              "sha256": "3050273fbea8f2e7be06d034c7d3cc171aa3da76c7f3eecf69087ab6c5aff06c"
+            },
+            "de": {
+              "file": "generated-maintenance-window/maintenance_window_mw-c79-de-4391a3dd5ca17fe2.webp",
+              "sha256": "4391a3dd5ca17fe21bb490431f7f8f6babbd54d691218faed7f08c8b742ef16f"
+            }
+          },
+          {
+            "cardId": 1318,
+            "printingId": "maintenance_window_mw-c80",
+            "title": {
+              "de": "Möbius",
+              "en": "Möbius"
+            },
+            "en": {
+              "file": "generated-maintenance-window/maintenance_window_mw-c80-en-3d514e5c97601dde.webp",
+              "sha256": "3d514e5c97601dde61e0e06b7801aa3918d4e480a56ff5d54c57106386fc2477"
+            },
+            "de": {
+              "file": "generated-maintenance-window/maintenance_window_mw-c80-de-e1efbaa29b295d32.webp",
+              "sha256": "e1efbaa29b295d32e4e1e666d8d25217738a0fc277c0f2d45a0b2abf14fd3fc7"
+            }
+          },
+          {
+            "cardId": 1319,
+            "printingId": "maintenance_window_mw-c81",
+            "title": {
+              "de": "Schrottfresser",
+              "en": "Scrap Eater"
+            },
+            "en": {
+              "file": "generated-maintenance-window/maintenance_window_mw-c81-en-555ad5a1fdc7b094.webp",
+              "sha256": "555ad5a1fdc7b0943bdd82c458751f1734544cc96c17aba88744428a31282387"
+            },
+            "de": {
+              "file": "generated-maintenance-window/maintenance_window_mw-c81-de-4bc7f1fbb9dd478a.webp",
+              "sha256": "4bc7f1fbb9dd478a9930cb028db019b5f18855ab6da4451e968d8080888e673b"
+            }
+          },
+          {
+            "cardId": 1320,
+            "printingId": "maintenance_window_mw-c82",
+            "title": {
+              "de": "Wir bauen das Netz neu",
+              "en": "We Rebuild the Net"
+            },
+            "en": {
+              "file": "generated-maintenance-window/maintenance_window_mw-c82-en-ef82a6ff65127589.webp",
+              "sha256": "ef82a6ff6512758902471debe254dd1e80a0025012d0fd1ff67a38f6bae93dbd"
+            },
+            "de": {
+              "file": "generated-maintenance-window/maintenance_window_mw-c82-de-e9bf226e004a32e4.webp",
+              "sha256": "e9bf226e004a32e4d440fa82229f0e1751bd3ceb9fe04183277b39af6f45600c"
+            }
+          },
+          {
+            "cardId": 1321,
+            "printingId": "maintenance_window_mw-c83",
+            "title": {
+              "de": "Restpostenbörse",
+              "en": "Clearance Exchange"
+            },
+            "en": {
+              "file": "generated-maintenance-window/maintenance_window_mw-c83-en-fdb8005989912c74.webp",
+              "sha256": "fdb8005989912c7489011a9285071b03c3380f57bb4ff2256a3b542d3afa7a65"
+            },
+            "de": {
+              "file": "generated-maintenance-window/maintenance_window_mw-c83-de-001c5a14f02b806e.webp",
+              "sha256": "001c5a14f02b806efa66a3b1e3c0de82842f6b4d85073c267871b30eff5b3ebd"
+            }
+          },
+          {
+            "cardId": 1322,
+            "printingId": "maintenance_window_mw-r78",
+            "title": {
+              "de": "Prometheus",
+              "en": "Prometheus"
+            },
+            "en": {
+              "file": "generated-maintenance-window/maintenance_window_mw-r78-en-f9c63ba691998eee.webp",
+              "sha256": "f9c63ba691998eee728926a66cca9fa6c12f6a7d74fdcb0c4d8ae6d30112f7ec"
+            },
+            "de": {
+              "file": "generated-maintenance-window/maintenance_window_mw-r78-de-b0a3c0b1fb247682.webp",
+              "sha256": "b0a3c0b1fb247682dfe20ae3b1a0f99067b32c29c9490c26c1cfafdd31e9cd2e"
+            }
+          },
+          {
+            "cardId": 1323,
+            "printingId": "maintenance_window_mw-r79",
+            "title": {
+              "de": "Geisterstadt",
+              "en": "Ghost Town"
+            },
+            "en": {
+              "file": "generated-maintenance-window/maintenance_window_mw-r79-en-91d9c953c4707be4.webp",
+              "sha256": "91d9c953c4707be4fb5b22d8e3570b1961debc479fd2901bef7eeb6b558043c3"
+            },
+            "de": {
+              "file": "generated-maintenance-window/maintenance_window_mw-r79-de-69d94deb8b237586.webp",
+              "sha256": "69d94deb8b237586be2a7b80b1ac6c23ef41c25814dab3d31e78538fa75c32fd"
+            }
+          },
+          {
+            "cardId": 1324,
+            "printingId": "maintenance_window_mw-r80",
+            "title": {
+              "de": "Elster",
+              "en": "Magpie"
+            },
+            "en": {
+              "file": "generated-maintenance-window/maintenance_window_mw-r80-en-58dc18cacfa3ee67.webp",
+              "sha256": "58dc18cacfa3ee67a3eb2d19424cf353eeaa19aad51c99c0a28524161cb95993"
+            },
+            "de": {
+              "file": "generated-maintenance-window/maintenance_window_mw-r80-de-3605d46f8362a22d.webp",
+              "sha256": "3605d46f8362a22d2e89079e65f401d2e84de83adcd7444c6a2c4b5d58ee4398"
+            }
+          },
+          {
+            "cardId": 1325,
+            "printingId": "maintenance_window_mw-r81",
+            "title": {
+              "de": "Lazarus IX",
+              "en": "Lazarus IX"
+            },
+            "en": {
+              "file": "generated-maintenance-window/maintenance_window_mw-r81-en-378f38aa5f0308e9.webp",
+              "sha256": "378f38aa5f0308e926d61365f162d98e4507380d171cd54a59a7ab84c89c5649"
+            },
+            "de": {
+              "file": "generated-maintenance-window/maintenance_window_mw-r81-de-00d52f73565e3866.webp",
+              "sha256": "00d52f73565e3866a273a30679eef338084f48d257f6364001ae43d92efccc9c"
+            }
+          },
+          {
+            "cardId": 1326,
+            "printingId": "maintenance_window_mw-r82",
+            "title": {
+              "de": "Die zweite Wirbelsäule",
+              "en": "The Second Spine"
+            },
+            "en": {
+              "file": "generated-maintenance-window/maintenance_window_mw-r82-en-c390edbceb5da1e5.webp",
+              "sha256": "c390edbceb5da1e53fa17c83f34e7f504cc0add6e9ef74f98be72c62eb31d031"
+            },
+            "de": {
+              "file": "generated-maintenance-window/maintenance_window_mw-r82-de-bce57e61e44d6465.webp",
+              "sha256": "bce57e61e44d64654fe546d946aeadc561804aef3290448f28c44f940786ec7e"
+            }
+          },
+          {
+            "cardId": 1327,
+            "printingId": "maintenance_window_mw-r83",
+            "title": {
+              "de": "Dreibrücken",
+              "en": "Three Bridges"
+            },
+            "en": {
+              "file": "generated-maintenance-window/maintenance_window_mw-r83-en-8e3347a176b2523f.webp",
+              "sha256": "8e3347a176b2523f8acfbc4ab475cac10fd920922d407975e0d8200652267c43"
+            },
+            "de": {
+              "file": "generated-maintenance-window/maintenance_window_mw-r83-de-1f9f5a83efba13bb.webp",
+              "sha256": "1f9f5a83efba13bb211737052e05cfdb50d63efee160d885d34d6c691e44d960"
             }
           }
         ]

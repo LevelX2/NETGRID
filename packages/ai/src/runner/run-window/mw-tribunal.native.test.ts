@@ -24,6 +24,8 @@ it("assesses both exact Runner-only target offers and applies the lower material
     const selected = runnerInstalledTrashSelection(
       {
         matchId: state.matchId,
+        eventTail: [], difficulty: "hard", seed: state.seed,
+        actionNumber: state.stateVersion, profileId: "maintenance-window-native",
         decisionId: `tribunal:${state.stateVersion}`,
         side: "runner",
         playerView,

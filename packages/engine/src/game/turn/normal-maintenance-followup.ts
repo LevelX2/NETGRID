@@ -114,9 +114,8 @@ export function resumeNormalMaintenanceFollowup(
           value: targetId,
           label: "2 Verschleißmarker auf dieses ICE legen",
           metadata: {
-            cardDefinitionId: state.cardInstances[targetId]!.definitionId,
-            targetIceId: targetId,
-            targetIceDefinitionId: state.cardInstances[targetId]!.definitionId,
+            targetCardInstanceId: targetId,
+            targetDefinitionId: state.cardInstances[targetId]!.definitionId,
           },
         })),
         { id: "decline", value: "decline", label: "Nicht verwenden" },

@@ -75,7 +75,7 @@ export function advancementTargetIds(
 export function refillBasicAdvanceCreditBank(
   state: GameState,
   id: CardInstanceId,
-): number {
+): { addedCounterAmount: number; remainingCounters: number } | undefined {
   const instance = state.cardInstances[id];
   if (
     !instance?.rezzed ||
@@ -83,7 +83,7 @@ export function refillBasicAdvanceCreditBank(
     instance.controller !== "corp" ||
     !state.corp.servers.some((s) => s.root.includes(id))
   )
-    return 0;
+    return;
   const capacity = cardImplementationForDefinitionId(
     instance.definitionId,
   )?.modifiers?.find(
@@ -91,13 +91,14 @@ export function refillBasicAdvanceCreditBank(
       modifier.kind === "basic_advance_cost" &&
       modifier.hostedCreditCapacity !== undefined,
   );
-  if (capacity?.kind !== "basic_advance_cost") return 0;
+  if (capacity?.kind !== "basic_advance_cost") return;
   const limit = capacity.hostedCreditCapacity!;
   if (!Number.isSafeInteger(limit) || limit < 1)
     throw Error("basic_advance_credit_bank_invalid");
   const delta = Math.max(0, limit - cardCounter(state, id, "bit"));
-  if (delta) setCardCounter(state, id, "bit", limit);
-  return delta;
+  if (!delta) return;
+  setCardCounter(state, id, "bit", limit);
+  return { addedCounterAmount: delta, remainingCounters: limit };
 }
 
 export function basicAdvanceQuote(state: GameState, futureActionOffset = 0) {

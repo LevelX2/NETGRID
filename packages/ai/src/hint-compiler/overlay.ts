@@ -56,7 +56,7 @@ export function deriveGenericTypedHintOverlay(
       if (amount === undefined) continue;
       overlay.effects.push({
         kind: "economy",
-        scope: server,
+        scope: server === "rd" ? "rnd" : server,
         timing: "after_successful_run",
         target: "run.central_success_credit_bank",
         resource: "credits",

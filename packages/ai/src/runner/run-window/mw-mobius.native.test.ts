@@ -15,6 +15,8 @@ it.each([
   const legalActions = getLegalActions(state, "runner");
   const selected = runnerOutermostRewindSelection({
     matchId: state.matchId,
+    eventTail: [], difficulty: "hard", seed: state.seed,
+    actionNumber: state.stateVersion, profileId: "maintenance-window-native",
     decisionId: `mobius:${state.stateVersion}`,
     side: "runner",
     playerView,

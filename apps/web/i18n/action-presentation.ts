@@ -1070,6 +1070,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceResolveDiceSeries: "Resolve the dice series",
   choiceContinueFromDesignatedIce: "Continue the run from the designated ICE",
   choiceJackOutWithCost: "Jack out ({amount} {credits})",
+  choiceContinueBeforeOutermostIce: "Continue the run before the outermost ICE",
   choiceJackOut: "Jack out",
   choiceShuffleRunnerGrip: "Shuffle the Runner's grip and draw a new grip",
   choiceSelectIce: "Select {card}",
@@ -2267,6 +2268,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceResolveDiceSeries: "Würfelserie ausführen",
   choiceContinueFromDesignatedIce: "Run vom bestimmten ICE fortsetzen",
   choiceJackOutWithCost: "Ausstöpseln ({amount} {credits})",
+  choiceContinueBeforeOutermostIce: "Run vor dem äußersten ICE fortsetzen",
   choiceJackOut: "Ausjacken",
   choiceShuffleRunnerGrip: "Runner-Hand mischen und nachziehen lassen",
   choiceSelectIce: "{card} wählen",
@@ -3491,6 +3493,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceContinueFromDesignatedIce:
     "Continuer le piratage depuis la glace désignée",
   choiceJackOutWithCost: "Se déconnecter ({amount} {credits})",
+  choiceContinueBeforeOutermostIce: "Reprendre le piratage devant la GLACE la plus extérieure",
   choiceJackOut: "Se déconnecter",
   choiceShuffleRunnerGrip: "Mélanger la main du Runner et repiocher",
   choiceSelectIce: "Choisir {card}",

@@ -230,10 +230,22 @@ export function normalCardGeometry(cardDefinitionId, family, iceKind = "wall", l
     if (family !== "ice" || iceKind !== "code_gate") throw new Error("Emergency Footbridge requires the Code Gate frame.");
     result.rules.symbolScale = 1;
   }
-  // Approved DE/EN Priority Relay print: compact type, full-size illustration.
-  if (cardDefinitionId === 671) {
-    if (family !== "node") throw new Error("Priority Relay requires the Node frame.");
-    Object.assign(result.rules, { max: 23.5, min: 23.5, fixedSize: true });
+  // Long clauses in the 166-card expansion keep the standard art window
+  // and full-size symbols. Both languages use the same condensed profile.
+  if ([626, 650, 671, 672, 674, 695, 696, 1316, 1318].includes(cardDefinitionId)) {
+    Object.assign(result.rules, {
+      fontFamily: '"Agency FB",Arial,sans-serif',
+      lineHeight: 1,
+      symbolScale: 1,
+    });
+  }
+  // Keep the three separate end-run lines in Jormungand's narrow wall column.
+  if (cardDefinitionId === 1316) {
+    Object.assign(result.rules, { paragraphGap: 0.13, lineHeight: 0.97 });
+  }
+  // Keep the new credit, click and trash symbols at the full rule size.
+  if ([652, 660, 675, 681, 699, 1253, 1319, 1320, 1326].includes(cardDefinitionId)) {
+    result.rules.symbolScale = 1;
   }
   return result;
 }

@@ -103,7 +103,11 @@ export function selectSources({
     const candidates = previous
       ? art.filter(
           (asset) =>
-            titlesMatch(asset.title, previous.title) &&
+            (titlesMatch(asset.title, previous.title) ||
+              (asset.cardId === cardId &&
+                titlesMatch(previous.title, printing.title) &&
+                validSha(previous.artworkSHA256) &&
+                (!asset.printingId || asset.printingId === printing.printingId))) &&
             (previous.artworkSHA256
               ? asset.sha256 === previous.artworkSHA256
               : asset.artifactHash === previous.artifactHash),
@@ -439,11 +443,14 @@ async function prepare(repository, output) {
     166,
     "Noch nicht alle 166 CardSpecs registriert",
   );
-  assert.equal(
-    active.cards.length,
-    154,
-    "Aktive Ausgangsfassungen müssen bis zur lokalen Freigabe auf 154 bleiben",
-  );
+  // The initial publication starts with 154 images. Once active, repeated
+  // layout runs must bind the complete set, including all twelve additions.
+  const expected = active.cards.length === printings.length
+    ? printings
+    : printings.filter((p) => Number(p.collectorNumber.slice(4)) < 78);
+  const bindings = (cards) =>
+    cards.map(({ cardId, printingId }) => [cardId, printingId]).sort(([a], [b]) => a - b);
+  assert.deepEqual(bindings(active.cards), bindings(expected), "Aktive Druckbindungen stimmen nicht mit dem Setstand überein");
   const selection = selectSources({
     requested: affectedSlots,
     printings,

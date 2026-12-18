@@ -8,7 +8,44 @@ Karten belegen IDs 1316–1327 und die Slots MW-C78–C83 bzw. MW-R78–R83.
 bytegenau mit der Basis überein. Das prüft nicht jede denkbare Interaktion
 gemeinsamer Mechaniken; dafür gibt es native Regressionen.
 
-## Struktur, Deckbau und lokale Vollkarten
+## Lokale Abnahme am 18.12.2026
+
+Ausgangspunkt war der Dot-Commit `057285fd83befb44a427d0528c109c39059220b5`.
+Die folgenden Ergebnisse gelten für den lokal korrigierten Stand im Branch
+`codex/wartungsfenster-166-lokal`.
+
+- Der Abgleich mit dem Entwurf bestätigt 62 Änderungen und zwölf neue Karten,
+  die unten angegebene Kostenkurve sowie 92 unveränderte Karten und fünf
+  unveränderte Fremdsets. Die [Spoilerliste](../../../spoiler/maintenance-window.md)
+  führt alle 166 Karten mit Katalogwerten und beiden Regeltexten.
+- Für alle 74 Drucke wurden die deutsche und englische Vollkarte mit
+  nachgewiesener Impact-Titelschrift gesetzt und visuell geprüft. Nach
+  Korrekturen an Untertypen, Zeilenumbrüchen und Textabständen reproduzierte
+  der letzte Durchlauf alle 148 geprüften WebP-Dateien bytegleich
+  (756 × 1056 Pixel, Regeltext und Symbole mindestens 28 Pixel).
+- `assets:activate` und `check:display-assets` bestätigen 976 Karten in zwölf
+  Bildfamilien. Die 92 übrigen Drucke und die französische Argus-Fassung
+  blieben erhalten. Die [Runner-Galerie](../../../ui-designsets/runner-frames/gallery.html)
+  enthält 83 Karten in beiden Sprachen.
+- In Firefox wurden im Katalog des lokalen Builds Vorschau und SHA-256 der
+  Vollkarte auf Deutsch und Englisch für Nemesis-Abwehrzentrale, Jormungand,
+  Möbius, Wechselschacht, Geisterstadt, Lazarus IX und Dreibrücken geprüft.
+- Nach Korrekturen an den Bindungen von Engine, KI und Oberfläche liefen
+  `corepack pnpm build` und `corepack pnpm typecheck` einschließlich der
+  E2E-Typprüfung vollständig durch. `check:card-spec-decision-checkpoints`
+  bestand mit 365 Prüfpunkten und 73 Zusagen ohne ungültige Einträge.
+- Die ausgewählten Testdateien bestanden mit 328 Engine-, 189 KI- und
+  73 Webtests. Dazu kamen 21 Skript- und Satztests. Die Strukturprüfungen
+  für Engine und KI, die generierten KI-Hinweise und die Web-Sprachprüfung
+  bestanden ebenfalls. Für die abschließende Zuordnung der Trash-Belohnung
+  als Regeleffekt bestanden 13 gezielte Nachtests, darunter die Auszahlung
+  bei einem Trash außerhalb eines Runs.
+
+Die lokalen Prüfungen umfassen keine neue Spielserie. Die beiden unten
+beschriebenen Stichproben stammen aus der Cloud und erlauben keine
+belastbare Aussage zur Balance des aktualisierten Sets.
+
+## Struktur und Bildquellen bei der Cloud-Übergabe
 
 - 166 Karten: 83 Korp und 83 Runner. 12 Agenden, 154 feste Preise, 39 Nullpreise
   (18 Korp und 21 Runner). Kurve für 0–15 Credits:
@@ -25,7 +62,7 @@ gemeinsamer Mechaniken; dafür gibt es native Regressionen.
   148 DE/EN-Fassungen neu setzen, prüfen und freigeben. Die anderen 92 Drucke
   bleiben samt bisheriger Bilder und positiver Bindungen bestehen.
 
-## Ausgeführte Prüfungen
+## Prüfungen in der Cloud
 
 | Prüfung | Beobachtung |
 |---|---|

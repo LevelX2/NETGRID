@@ -115,6 +115,8 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       const amount = metadata?.amount;
       if (
         !target ||
+        typeof option.id !== "string" ||
+        (!option.id.startsWith("trace:") && !option.id.startsWith("credit:")) ||
         typeof amount !== "number" ||
         !Number.isSafeInteger(amount) ||
         amount < 1
@@ -940,7 +942,7 @@ function specificOptionLabel(data: OptionContext): string | undefined {
           locale,
           "choiceDeclineTrashedProgramReserve",
         );
-      if (!option.id.startsWith("store:") || !cardTitle)
+      if (typeof option.id !== "string" || !option.id.startsWith("store:") || !cardTitle)
         throw Error("trashed_program_reserve_option_binding_invalid");
       return actionPresentationText(locale, "choicePrepareProgramReserve", {
         card: cardTitle,

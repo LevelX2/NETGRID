@@ -35,7 +35,7 @@ it("binds the newly drawn hardware to Development without giving the Corp the ot
   });
   const after = applyAction(state, {
     matchId: state.matchId, side: "runner", actionId: result.actionId!,
-    selectedChoices: result.selectedChoices, clientKnownStateVersion: state.stateVersion,
+    selectedChoices: result.selectedChoices!, clientKnownStateVersion: state.stateVersion,
   });
   expect(after.ok).toBe(true);
   if (!after.ok) throw Error(after.error.message);

@@ -123,6 +123,7 @@ export function resolveHardwareSalvage(
             kind: "card_effect",
             sourceDefinitionId: source.definition.id,
             sourceCardId: action.source,
+            gainOrdinal: 1,
             reason: "runner_hardware_salvage",
           },
         }).creditedAmount;

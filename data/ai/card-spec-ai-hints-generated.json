@@ -76711,7 +76711,7 @@
           },
           {
             "kind": "economy",
-            "scope": "rd",
+            "scope": "rnd",
             "timing": "after_successful_run",
             "target": "run.central_success_credit_bank",
             "resource": "credits",
@@ -76733,7 +76733,7 @@
           "effect:economy",
           "effect_scope:archives",
           "effect_scope:hq",
-          "effect_scope:rd",
+          "effect_scope:rnd",
           "effect_timing:after_successful_run"
         ],
         "costProfile": { "clicks": 1, "credits": 7 },

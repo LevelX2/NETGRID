@@ -70,6 +70,7 @@ export function runnerDrawInstallBinding(state: GameState) {
       ? {
           kind: "draw_then_optional_grip_install" as const,
           drawCount: 0,
+          installPayment: "normal" as const,
           allowedTypes: ["hardware"] as const,
         }
       : search
@@ -94,7 +95,8 @@ export function runnerDrawInstallBinding(state: GameState) {
         effect?.kind !== "search_stack_to_grip" ||
         search.targetCardIds.length > (effect.distinctTitleLimit ?? 1))) ||
     pending.turnSerial !== state.turnSerial ||
-    rule?.kind !== "draw_then_optional_grip_install" ||
+    !rule ||
+    rule.kind !== "draw_then_optional_grip_install" ||
     rule.installPayment !== "normal" ||
     !Number.isSafeInteger(rule.drawCount) ||
     rule.drawCount < (bundle || search || start || pending.installThenRun ? 0 : 1) ||

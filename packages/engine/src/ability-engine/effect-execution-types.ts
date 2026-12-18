@@ -330,6 +330,7 @@ export type CardEffectCounterResult = {
     | "acid"
     | "leech"
     | "quality"
+    | "emergency_power"
     | "pipe"
   >;
   countersAfter: number;

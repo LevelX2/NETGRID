@@ -20,7 +20,7 @@ function currentFreeMaintenance(state: GameState) {
     throw Error("on_play_free_maintenance_effect_invalid");
   // The target quote shares the normal engine primitive, but the normal
   // maintenance action itself is neither offered nor completed.
-  const unblocked = { ...state, pendingChoice: undefined };
+  const { pendingChoice: _choice, ...unblocked } = state;
   const eligible = maintenanceRepairSelections(unblocked, "runner", pending.sourceCardId, {
     kind: "repair_maintained_cards",
     minTargets: 1,
@@ -51,7 +51,7 @@ export function openFreeMaintenanceChoice(state: GameState, action: LegalAction)
     options: [
       ...eligible.map(({ cardInstanceId, definitionId }) => ({
         id: cardInstanceId,
-        cardId: cardInstanceId,
+        metadata: { targetCardInstanceId: cardInstanceId, targetDefinitionId: definitionId },
         value: cardInstanceId,
         label: CARD_DEFINITIONS_BY_ID[definitionId]!.title,
       })),
@@ -82,7 +82,8 @@ export function assertFreeMaintenanceChoice(state: GameState): void {
     choice.options.slice(0, -1).some(
       (option, i) =>
         option.id !== eligible[i]!.cardInstanceId ||
-        option.cardId !== eligible[i]!.cardInstanceId ||
+        option.metadata?.targetCardInstanceId !== eligible[i]!.cardInstanceId ||
+        option.metadata.targetDefinitionId !== eligible[i]!.definitionId ||
         option.value !== eligible[i]!.cardInstanceId,
     ) ||
     choice.options.at(-1)?.id !== "decline"
