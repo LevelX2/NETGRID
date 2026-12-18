@@ -30,6 +30,7 @@ const requiredDeckIds = {
     "standard_runner_modellcup_drei_karten_tief_auf_vorschuss",
     "standard_runner_umweg_uebers_archiv",
     "standard_runner_restwert_express",
+    "standard_runner_gestohlenes_feuer",
   ],
   corp: [
     "standard_corp_geplanter_verschleiss",
@@ -37,6 +38,7 @@ const requiredDeckIds = {
     "standard_corp_modellcup_auftragstakt",
     "standard_corp_noch_eine_tuer",
     "standard_corp_zoll_oder_zunder",
+    "standard_corp_schichtwechsel",
   ],
 };
 const reviewedDeckIds = new Set(Object.values(requiredDeckIds).flat());
@@ -68,10 +70,12 @@ describe("Maintenance Window standard decks", () => {
         const isRevised = deck.formatProfileId === "revised_constructed";
         if (isRevised) expect(deck.cardPoolVersion).toBe("maintenance-window");
         expect(deck.version).toBe(
-          isRevised
-            ? "1.1.0"
-            : isModellcup
-              ? "1.0.0"
+          isModellcup ||
+            deck.standardDeckId === "standard_runner_gestohlenes_feuer" ||
+            deck.standardDeckId === "standard_corp_schichtwechsel"
+            ? "1.0.0"
+            : isRevised
+              ? "1.2.0"
               : isWerkspreis
                 ? "0.4.0"
                 : "0.2.0",
@@ -288,7 +292,7 @@ describe("Maintenance Window standard decks", () => {
         "Barn Owl": 3,
         "Line Nine": 5,
         "Security Pays": 8,
-        "Thanks for Stopping By": 4,
+        "Nemesis Defense Center": 4,
       },
     },
     {
@@ -343,18 +347,26 @@ describe("Maintenance Window standard decks", () => {
   );
 
   it.each([
-    ["standard_runner_umweg_uebers_archiv", [1220, 1221, 698, 1240, 689, 1257]],
+    [
+      "standard_runner_umweg_uebers_archiv",
+      [1220, 1221, 698, 1323, 1324, 1327],
+    ],
     [
       "standard_runner_restwert_express",
-      [1236, 1242, 668, 1224, 1225, 1240, 1247, 1255, 1256, 714],
+      [1236, 1242, 668, 1224, 1225, 1240, 1247, 1255, 1256, 714, 1326],
     ],
     [
       "standard_corp_noch_eine_tuer",
-      [1245, 1229, 1235, 1230, 1243, 1253, 1254, 705],
+      [1245, 1229, 1235, 1230, 1243, 1253, 1254, 705, 1319, 1321],
     ],
     [
       "standard_corp_zoll_oder_zunder",
-      [725, 724, 723, 727, 728, 1239, 1252, 658, 726],
+      [725, 724, 723, 727, 728, 1239, 1252, 658, 726, 695],
+    ],
+    ["standard_runner_gestohlenes_feuer", [1322, 1325, 1222, 632, 701, 733]],
+    [
+      "standard_corp_schichtwechsel",
+      [1246, 722, 721, 657, 1316, 1317, 1318, 1320],
     ],
   ] as const)("keeps %s on its Revised Constructed plan", (id, core) => {
     const deck = service.getStandard(id);

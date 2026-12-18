@@ -24,6 +24,8 @@ const requiredDeckIds = new Set<string>([
   "standard_runner_restwert_express",
   "standard_corp_noch_eine_tuer",
   "standard_corp_zoll_oder_zunder",
+  "standard_runner_gestohlenes_feuer",
+  "standard_corp_schichtwechsel",
 ]);
 
 describe("Maintenance Window standard-deck selection", () => {
@@ -63,6 +65,8 @@ describe("Maintenance Window standard-deck selection", () => {
           "standard_runner_restwert_express",
           "standard_corp_noch_eine_tuer",
           "standard_corp_zoll_oder_zunder",
+          "standard_runner_gestohlenes_feuer",
+          "standard_corp_schichtwechsel",
         ].includes(deck.standardDeckId),
       );
       for (const pool of [

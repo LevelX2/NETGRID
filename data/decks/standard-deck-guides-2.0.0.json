@@ -6317,9 +6317,9 @@
       "standardDeckId": "standard_runner_mobile_werkstatt",
       "sourceDeckVersion": "0.2.0",
       "sourceDeckHash": "standard-deck:55ef2260",
-      "sourceAnalysisHash": "deck-analysis:6bc48770",
+      "sourceAnalysisHash": "deck-analysis:919c4261",
       "sourceAnalysisInputHash": "deck-analysis-input:f1ed52ff",
-      "reviewedAt": "2026-12-08",
+      "reviewedAt": "2026-12-18",
       "analysis": {
         "primaryStrategyIds": [
           "runner.search.breaker",
@@ -6331,17 +6331,17 @@
       "contentByLocale": {
         "en": {
           "summary": "A 45-card workshop with 43 Maintenance Window cards. Cavitation and Dr. Keen's Diagnosis turn worn ICE into cheaper repeat runs; overload and normal maintenance support central multiaccess.",
-          "deckIdea": "Crowbar, Tuning Fork and Bodyguard cover walls, code gates and sentries with two copies each. After fully breaking and passing a rezzed ICE, Cavitation can pay two credits to place two wear counters on it. On later encounters the ICE loses strength and Dr. Keen's Diagnosis adds two strength to every active installed breaker. Panorama 2.0 provides repeatable central multiaccess, with Pit Crew, For the Next Breakdown and Back Online supporting normal maintenance.",
+          "deckIdea": "Break every subroutine and use Cavitation to leave two wear counters. On your next encounter Dr. Keen's Diagnosis also boosts your breakers. Panorama 2.0 enables repeated multiaccess.",
           "gamePlan": {
             "opening": "Establish Lena Pays on Time and Front Money, and use Just a Small Favor for cash and a replacement card. Temple Microcode Outlet finds a missing breaker; Ariadne’s Thread finds non-icebreaker support. Look What Turned Up draws two and can install a program or hardware at normal credit cost without another action. Keep enough cash for the first run instead of spending everything on support.",
-            "midgame": "Build the three-breaker suite, then add Cavitation and Dr. Keen's Diagnosis when the two-credit counter payment leaves enough for the remaining run. Kestrel M-2 raises base memory from four to six, enough for those five programs plus Panorama 2.0; each Buffer Core adds another MU and three finite breaker credits. Use ordinary breaks when overloading Crowbar would leave another wall unanswered.",
-            "endgame": "Use Panorama 2.0 for three stored-card accesses on the chosen HQ or R&D. Maintain it between runs: an active Pit Crew reduces its normal maintenance to one action and one credit, For the Next Breakdown can fund that credit, and Back Online can draw two cards on your first normal maintenance of the turn. Until It Smokes provides another three-access run when a regular ability actually overloads an installed card during that run before success."
+            "midgame": "Kestrel M-2 gives you six MU for three breakers, Cavitation, Diagnosis and Panorama. Aster B-3 adds one MU and three credits for breaker abilities.",
+            "endgame": "Maintain Panorama between runs. Pit Crew cuts the cost to one action and one credit. Just-in-Case Kit can pay that credit. Back Online then offers a run without spending another action."
           },
           "keyCards": [
             {
               "cardId": 714,
               "title": "Cavitation",
-              "role": "Pays two credits once per run after a full break and passage to leave two persistent wear counters on that ICE."
+              "role": "Once per run, place two wear counters after fully breaking and passing a rezzed piece of ice."
             },
             {
               "cardId": 713,
@@ -6366,36 +6366,36 @@
             {
               "cardId": 694,
               "title": "Back Online",
-              "role": "Can draw two cards on the first normal maintenance completed in your own turn."
+              "role": "After your first normal maintenance of the turn, start a run without spending another action."
             }
           ],
           "pilotingTips": [
             "Temple Microcode Outlet searches for any program and puts it in hand; installation still costs an action and credits unless another effect supplies the installation. Ariadne’s Thread cannot find icebreakers.",
             "Lena Pays on Time pays only after a turn in which you began a run, including failed runs. Compare that one-credit income with the actual run cost; Front Money provides two credits per action without requiring a run.",
-            "Cavitation requires every subroutine to have been broken in that encounter. It does not reward bypassing and does not make the first break cheaper. Use its payment on ICE you expect to encounter again; against scored Running on Borrowed Time, that wear can also enable an extra end-the-run subroutine.",
-            "With base memory, three breakers leave room for only one support program. Add Kestrel M-2 or Buffer Core before installing further support; overloaded programs still consume MU. Kestrel’s swaps still pay installation credits.",
+            "Use Cavitation on ice you expect to face again. Bypassing cannot trigger it. Running on Borrowed Time can add another stop.",
+            "With base memory, three breakers leave room for only one support program. Add Kestrel M-2 or Aster B-3 before installing further support; overloaded programs still consume MU. Kestrel’s swaps still pay installation credits.",
             "Crowbar’s overload retains the normal strength comparison and leaves Crowbar inactive; its paid, bound break still resolves. A later wall needs another active breaker. Until It Smokes counts this in-run overload; Panorama 2.0 overloads before its run and cannot satisfy that condition.",
-            "Pit Crew’s batch ability and Kestrel’s swaps are not normal maintenance and do not trigger Back Online. The batch pays full printed maintenance credits, without the passive discount or For the Next Breakdown’s reserve; normal maintenance uses those supports.",
-            "Reserve seven credits before playing For Services Rendered. Not every credit is interchangeable: Buffer Core funds in-run breaker abilities, while For the Next Breakdown funds only normal maintenance. Crash Cart and Cover Your Tracks provide limited damage and tag protection."
+            "Pit Crew’s group ability costs one action and two credits for exactly two other overloaded cards. It does not trigger Back Online.",
+            "Reserve seven credits before playing For Services Rendered. Not every credit is interchangeable: Aster B-3 funds in-run breaker abilities, while Just-in-Case Kit funds only normal maintenance. Crash Cart and Cover Your Tracks provide limited damage and tag protection."
           ],
           "weaknesses": [
-            "Repeated runs need a working economy and enough memory. Installation, the first full break and Cavitation’s payment come before future savings; the Corp can repair the wear.",
+            "You need to pay for the first full break before saving on later runs. The Corp can repair wear.",
             "Until It Smokes is conditional, and overloading a breaker can expose you to another ICE of the same family. Panorama 2.0 is the independent multiaccess route; protection against tags and damage is limited."
           ]
         },
         "de": {
           "summary": "Eine Werkstatt mit 45 Karten, davon 43 aus Wartungsfenster. Kavitation und Dr. Keens Diagnose verbilligen wiederholte Runs gegen verschlissenes ICE; Überlastung und normale Wartung tragen zentrale Mehrfachzugriffe.",
-          "deckIdea": "Brechstange, Stimmgabel und Leibwächter decken Walls, Code Gates und Sentrys mit je zwei Exemplaren ab. Nach vollständigem Brechen und Passieren eines gerezzten ICE legt Kavitation für zwei Credits zwei Verschleißmarker darauf. Bei späteren Begegnungen sinkt dessen Stärke und Dr. Keens Diagnose gibt allen aktiven installierten Breakern zwei zusätzliche Stärke. Panorama 2.0 liefert wiederholbare zentrale Mehrfachzugriffe; Boxenteam, Für den nächsten Ausfall und Wieder am Netz unterstützen die normale Wartung.",
+          "deckIdea": "Brich alle Subroutinen eines ICE und hinterlasse mit Kavitation zwei Verschleißmarker. Bei der nächsten Begegnung profitieren deine Breaker zusätzlich von Dr. Keens Diagnose. Panorama 2.0 eröffnet wiederholte Mehrfachzugriffe.",
           "gamePlan": {
             "opening": "Baue Lena zahlt pünktlich und Vorschuss auf; Nur eine Kleinigkeit liefert Geld und eine Ersatzkarte. Temple Microcode Outlet findet den fehlenden Breaker, Ariadnes Faden ein Hilfsprogramm ohne Icebreaker-Subtyp. Das lag hier noch zieht zwei Karten und kann ein Programm oder eine Hardware zu normalen Creditkosten ohne weitere Aktion installieren. Behalte Geld für den ersten Run, statt alles in Unterstützung zu investieren.",
-            "midgame": "Baue die drei Breaker auf und ergänze Kavitation und Dr. Keens Diagnose, wenn nach der Zwei-Credit-Zahlung genug für den restlichen Run bleibt. Kestrel M-2 erhöht den Grundspeicher von vier auf sechs MU: Das genügt für diese fünf Programme und Panorama 2.0. Jeder Pufferkern ergänzt eine MU und drei endliche Breakercredits. Brich normal, wenn Brechstanges Überlastung einen weiteren Wall unbeantwortet ließe.",
-            "endgame": "Nutze Panorama 2.0 für drei Zugriffe auf gespeicherte Karten im gewählten HQ oder F&E. Warte es zwischen Runs: Ein aktives Boxenteam senkt die normale Wartung auf eine Aktion und einen Credit, Für den nächsten Ausfall kann diesen Credit bezahlen und Wieder am Netz zieht auf Wunsch zwei Karten bei der ersten normalen Wartung deines Zugs. Bis es raucht ermöglicht einen weiteren Run mit drei Zugriffen, wenn eine reguläre Fähigkeit während dieses Runs vor dessen Erfolg eine installierte eigene Karte tatsächlich überlastet."
+            "midgame": "Mit Kestrel M-2 hast du sechs MU für drei Breaker, Kavitation, Diagnose und Panorama. Aster B-3 liefert eine weitere MU und drei Credits für Breakerfähigkeiten.",
+            "endgame": "Warte Panorama zwischen den Runs. Boxenteam reduziert den Preis auf eine Aktion und einen Credit. Koffer für alle Fälle kann diesen Credit bezahlen. Wieder am Netz bietet dir danach einen Run ohne zusätzliche Aktion an."
           },
           "keyCards": [
             {
               "cardId": 714,
               "title": "Cavitation",
-              "role": "Zahlt einmal pro Run nach vollständigem Brechen und Passieren zwei Credits für zwei bleibende Verschleißmarker auf genau diesem ICE."
+              "role": "Lege einmal pro Run nach vollständigem Brechen und Passieren eines gerezzten ICE zwei Verschleißmarker darauf."
             },
             {
               "cardId": 713,
@@ -6420,20 +6420,20 @@
             {
               "cardId": 694,
               "title": "Back Online",
-              "role": "Zieht auf Wunsch zwei Karten bei der ersten abgeschlossenen normalen Wartung im eigenen Zug."
+              "role": "Starte nach der ersten normalen Wartung deines Zugs einen Run ohne zusätzliche Aktion."
             }
           ],
           "pilotingTips": [
             "Temple Microcode Outlet sucht ein beliebiges Programm auf die Hand. Seine Installation kostet weiterhin eine Aktion und Credits, sofern kein anderer Effekt die Installation übernimmt. Ariadnes Faden findet keine Icebreaker.",
             "Lena zahlt pünktlich zahlt nur nach einem Zug mit begonnenem Run; auch fehlgeschlagene Runs zählen. Vergleiche den einen Credit mit den tatsächlichen Runkosten. Vorschuss liefert ohne Runbedingung zwei Credits pro Aktion.",
-            "Kavitation verlangt sämtliche gebrochenen Subroutinen derselben Begegnung. Umgehen genügt nicht; der erste Bruch wird dadurch nicht billiger. Bezahle für ICE, dem du voraussichtlich erneut begegnen wirst. Gegen gewerteten Betrieb auf Verschleiß kann dieser Verschleiß auch eine zusätzliche Runende-Subroutine ermöglichen.",
-            "Mit dem Grundspeicher lassen drei Breaker nur Platz für ein Hilfsprogramm. Installiere vor weiterer Unterstützung Kestrel M-2 oder Pufferkern; überlastete Programme belegen weiterhin MU. Kestrels Wechsel bezahlen weiterhin Installationscredits.",
+            "Nutze Kavitation für ICE, dem du erneut begegnen wirst. Umgehen genügt nicht. Betrieb auf Verschleiß kann einen zusätzlichen Stopp erzeugen.",
+            "Mit dem Grundspeicher lassen drei Breaker nur Platz für ein Hilfsprogramm. Installiere vor weiterer Unterstützung Kestrel M-2 oder Aster B-3; überlastete Programme belegen weiterhin MU. Kestrels Wechsel bezahlen weiterhin Installationscredits.",
             "Brechstanges Überlastung verlangt ausreichende Stärke und schaltet sie ab; der bezahlte gebundene Gesamtbruch wird dennoch aufgelöst. Für einen späteren Wall brauchst du einen weiteren aktiven Breaker. Bis es raucht zählt diese Überlastung im Run; Panorama 2.0 überlastet vor seinem Run und erfüllt die Bedingung nicht.",
-            "Boxenteams Sammelaktion und Kestrels Wechsel sind keine normale Wartung und lösen Wieder am Netz nicht aus. Die Sammelaktion bezahlt volle gedruckte Wartungscredits ohne passiven Rabatt und ohne den Vorrat von Für den nächsten Ausfall. Normale Wartung nutzt diese Unterstützung.",
-            "Halte vor Für geleistete Dienste sieben Credits bereit. Pufferkern bezahlt nur Breakerfähigkeiten in Runs, Für den nächsten Ausfall nur normale Wartung. Notfallwagen und Spurenverwischung bieten begrenzten Schutz gegen Schaden und Tags."
+            "Die Sammelaktion des Boxenteams kostet eine Aktion und zwei Credits für genau zwei andere überlastete Karten. Sie löst Wieder am Netz nicht aus.",
+            "Halte vor Für geleistete Dienste sieben Credits bereit. Aster B-3 bezahlt nur Breakerfähigkeiten in Runs, Koffer für alle Fälle nur normale Wartung. Notfallwagen und Spurenverwischung bieten begrenzten Schutz gegen Schaden und Tags."
           ],
           "weaknesses": [
-            "Wiederholte Runs brauchen Einkommen und genug Speicher. Installation, erster vollständiger Bruch und Kavitationszahlung kommen vor späteren Einsparungen; die Korp kann den Verschleiß reparieren.",
+            "Spätere Runs werden erst nach dem ersten vollständigen Bruch günstiger. Die Korp kann den Verschleiß reparieren.",
             "Bis es raucht bleibt bedingt; ein überlasteter Breaker kann eine Lücke gegen weiteres ICE derselben Sorte öffnen. Panorama 2.0 liefert den unabhängigen Mehrfachzugriff. Tag- und Schadensschutz sind begrenzt."
           ]
         }
@@ -6443,9 +6443,9 @@
       "standardDeckId": "standard_corp_geplanter_verschleiss",
       "sourceDeckVersion": "0.2.0",
       "sourceDeckHash": "standard-deck:d18a309b",
-      "sourceAnalysisHash": "deck-analysis:639d2e55",
+      "sourceAnalysisHash": "deck-analysis:9b149eb8",
       "sourceAnalysisInputHash": "deck-analysis-input:ba1921e6",
-      "reviewedAt": "2026-12-15",
+      "reviewedAt": "2026-12-18",
       "analysis": {
         "primaryStrategyIds": [
           "corp.remote_scoring",
@@ -6458,11 +6458,11 @@
       "contentByLocale": {
         "en": {
           "summary": "A 45-card deck entirely from Maintenance Window, with 15 ICE and 20 agenda points. Wear powers Running on Borrowed Time; useful overloads earn Efficiency income and Overhaul restores the disabled infrastructure.",
-          "deckIdea": "Mule and Sheet Pile provide useful defense while accumulating wear. Scored Running on Borrowed Time continuously adds a final end-the-run subroutine to each rezzed, active worn ICE, including outside encounters. Load Regulator supplies temporary strength, with Mara Voss repairing excessive wear. Hourglass, Atlas, Back Exit and Priority Relay create purposeful overloads; scored We Call It Efficiency pays for the first own overload each turn, and Overhaul restores a needed card cheaply.",
+          "deckIdea": "Mule and Sheet Pile provide useful defense while accumulating wear. Scored Running on Borrowed Time continuously adds a final end-the-run subroutine to each rezzed, active worn ICE, including outside encounters. Load Regulator supplies temporary strength, with Mara Voss repairing excessive wear. Hourglass, Atlas, Back Exit and Helix R-4 create purposeful overloads; scored We Call It Efficiency pays for the first own overload each turn, and Overhaul restores a needed card cheaply.",
           "gamePlan": {
-            "opening": "Use Security Pays for accessible cash and protect HQ, R&D and a scoring remote with affordable ICE such as Sheet Pile, The Tollkeeper and Sibyl. Cycles for Lease provides recurring income on a fort without a successful run in the preceding Runner turn; Priority Relay provides two credits per action. Score Startup Reserve or We Call It Efficiency when a safe window opens; their proceeds support further ICE rezzes and development.",
+            "opening": "Play Security Pays with unrezzed ice for four credits. Secure a scoring fort. Helix R-4 earns three credits per action.",
             "midgame": "Score Running on Borrowed Time behind reliable defense. Mule can take wear at encounter start, gaining its program-trash subroutine before the agenda adds another end-the-run subroutine. Sheet Pile’s wear arrives only at encounter end and then enables the agenda immediately, including outside encounters. Use Load Regulator for important encounters and repair when restored strength is worth losing the agenda’s conditional extra subroutine.",
-            "endgame": "Preserve a functioning scoring fort while choosing Hourglass’s run-ending overload or Atlas’s boost only when it improves the actual defense. Overhaul restores Hourglass, Priority Relay or Back Exit for zero maintenance credits, or Atlas for one, while still using the operation’s action. Made-to-Measure Blueprint draws two or installs a non-agenda from HQ at normal cost, helping finish the build; Back Exit can save a local agenda before access if the Runner gets through."
+            "endgame": "Preserve a functioning scoring fort while choosing Hourglass’s run-ending overload or Atlas’s boost only when it improves the actual defense. Overhaul restores Hourglass, Helix R-4 or Back Exit for zero maintenance credits, or Atlas for one, while still using the operation’s action. Made-to-Measure Blueprint draws two or installs a non-agenda from HQ at normal cost, helping finish the build; Back Exit can save a local agenda before access if the Runner gets through."
           },
           "keyCards": [
             {
@@ -6488,7 +6488,7 @@
             {
               "cardId": 705,
               "title": "Hourglass",
-              "role": "Removes a remaining Runner action or overloads to end the run, then needs restoration before its subroutine works again."
+              "role": "The first subroutine takes a remaining action. The second drains up to two credits or ends the run by overloading."
             },
             {
               "cardId": 669,
@@ -6500,10 +6500,10 @@
             "Wear reduces ICE strength by one per counter without disabling it. Overload disables its source. Repair removes wear; maintenance and Overhaul remove overload. These are separate effects.",
             "Do not automatically repair the last wear counter after scoring Running on Borrowed Time: that removes its extra subroutine for the next encounter. Mara Voss removes all wear from one or two ICE on any forts for one action and two credits; the agenda and Load Regulator provide single-target alternatives.",
             "Efficiency pays only for the first actual own overload per turn and per scored copy. Runner overloads, Mule’s wear and repairs do not pay. Keep ordinary income available before the first score.",
-            "An overloaded Hourglass or Atlas has no active subroutines. Retain an independent run stopper; Atlas needs another ICE on its fort and must already be active at run start. Priority Relay also disables its own income and derezzes a donor on another fort.",
-            "Keep Cycles for Lease away from a scoring fort that the Runner can repeatedly enter successfully. Failed runs do not stop its next payout. Thanks for Stopping By requires a run in the last Runner turn and at least two Runner credits; Security Pays is the unconditional baseline income.",
-            "Cross Coupling swaps two already rezzed ICE across forts at run start for two credits; their wear and overload remain. Calibration Station chooses an ICE family on rez. Startup Reserve pays ICE rez costs before voluntary sources, oldest reserve first.",
-            "While We’re at It restores one or two overloaded cards at their full printed maintenance credit costs and draws one; Overhaul is cheaper for a single two-credit target. System Housekeeping either clears virus counters from one eligible location and draws one, or draws three and puts one HQ card under R&D."
+            "Overload Atlas as the run starts if three extra strength on the other ice here makes it costly to break.",
+            "After a successful run, use Nemesis to wear rezzed ice of at least one strength on the target. Drain two credits or trace 3 for a tag.",
+            "Cross Coupling swaps two rezzed ice between forts at run start for one credit. Spend On Standby credits first on ice rezzes.",
+            "Restoring two cards together can clear one wear counter. Your filtering operation can draw two cards and put one from HQ under R&D."
           ],
           "weaknesses": [
             "The wear agenda needs a five-advancement score; defense and economy must work before then. Excessive wear makes ICE cheap to break, particularly against Dr. Keen's Diagnosis.",
@@ -6512,11 +6512,11 @@
         },
         "de": {
           "summary": "45 Karten vollständig aus Wartungsfenster, mit 15 ICE und 20 Agendapunkten. Verschleiß trägt Betrieb auf Verschleiß; nützliche Überlastungen bringen Effizienzeinkommen und Generalüberholung stellt abgeschaltete Infrastruktur wieder her.",
-          "deckIdea": "Maultier und Spundwand verteidigen und sammeln dabei Verschleiß. Gewerteter Betrieb auf Verschleiß gibt jedem gerezzten, aktiven verschlissenen ICE kontinuierlich eine zusätzliche letzte Runende-Subroutine, auch außerhalb von Begegnungen. Lastregler verstärkt wichtige Begegnungen, Mara Voss repariert zu hohen Verschleiß. Sanduhr, Atlas, Hinterausgang und Vorrangrelais ermöglichen nützliche Überlastungen. Gewertete Wir nennen das Effizienz bezahlt die erste eigene Überlastung jedes Zuges; Generalüberholung stellt eine benötigte Karte günstig wieder her.",
+          "deckIdea": "Maultier und Spundwand verteidigen und sammeln dabei Verschleiß. Gewerteter Betrieb auf Verschleiß gibt jedem gerezzten, aktiven verschlissenen ICE kontinuierlich eine zusätzliche letzte Runende-Subroutine, auch außerhalb von Begegnungen. Lastregler verstärkt wichtige Begegnungen, Mara Voss repariert zu hohen Verschleiß. Sanduhr, Atlas, Hinterausgang und Helix R-4 ermöglichen nützliche Überlastungen. Gewertete Wir nennen das Effizienz bezahlt die erste eigene Überlastung jedes Zuges; Generalüberholung stellt eine benötigte Karte günstig wieder her.",
           "gamePlan": {
-            "opening": "Sicherheit zahlt sich aus liefert leicht zugängliches Geld. Schütze HQ, F&E und einen Wertungsremote mit bezahlbarem ICE wie Spundwand, Der Zöllner und Sibyl. Rechenzeit zu vermieten bringt laufendes Einkommen, wenn auf ihrem Fort im letzten Runnerzug kein Run erfolgreich war; Vorrangrelais liefert zwei Credits pro Aktion. Werte Anlaufreserve oder Wir nennen das Effizienz in einem sicheren Fenster. Die Erträge tragen weitere ICE-Rezzes und Entwicklung.",
+            "opening": "Spiele Sicherheit zahlt sich aus mit ungerezztem ICE für vier Credits. Sichere ein Wertungsfort mit Waran. Helix R-4 bringt drei Credits pro Aktion.",
             "midgame": "Werte Betrieb auf Verschleiß hinter verlässlicher Abwehr. Maultier kann bei Begegnungsbeginn sofort Verschleiß aufnehmen und seine Programmtrash-Subroutine erhalten, bevor die Agenda eine weitere Runende-Subroutine ergänzt. Spundwands Verschleiß entsteht erst am Begegnungsende und aktiviert den Agenda-Bonus dann sofort, auch außerhalb von Begegnungen. Nutze Lastregler für wichtige Begegnungen und repariere, wenn die wiederhergestellte Stärke den Verlust der bedingten Zusatzsubroutine aufwiegt.",
-            "endgame": "Erhalte ein funktionsfähiges Wertungsfort. Wähle Sanduhrs Runende-Überlastung oder Atlas’ Stärkeschub, wenn sie die konkrete Abwehr verbessern. Generalüberholung stellt Sanduhr, Vorrangrelais oder Hinterausgang für null Wartungscredits wieder her, Atlas für einen; das Spielen verbraucht weiterhin eine Aktion. Bauplan nach Maß zieht zwei Karten oder installiert eine Nichtagenda aus HQ zu normalen Kosten. Hinterausgang kann vor dem Zugriff eine örtliche Agenda retten, falls der Runner durchkommt."
+            "endgame": "Erhalte ein funktionsfähiges Wertungsfort. Wähle Sanduhrs Runende-Überlastung oder Atlas’ Stärkeschub, wenn sie die konkrete Abwehr verbessern. Generalüberholung stellt Sanduhr, Helix R-4 oder Hinterausgang für null Wartungscredits wieder her, Atlas für einen; das Spielen verbraucht weiterhin eine Aktion. Bauplan nach Maß zieht zwei Karten oder installiert eine Nichtagenda aus HQ zu normalen Kosten. Hinterausgang kann vor dem Zugriff eine örtliche Agenda retten, falls der Runner durchkommt."
           },
           "keyCards": [
             {
@@ -6542,7 +6542,7 @@
             {
               "cardId": 705,
               "title": "Hourglass",
-              "role": "Nimmt dem Runner eine verbleibende Aktion oder überlastet für direktes Runende; danach muss ihre Subroutine wiederhergestellt werden."
+              "role": "Die erste Subroutine nimmt dem Runner eine verbleibende Aktion. Die zweite kostet ihn bis zu zwei Credits oder beendet durch Überlastung den Run."
             },
             {
               "cardId": 669,
@@ -6554,10 +6554,10 @@
             "Verschleiß senkt die ICE-Stärke um eins je Marker und schaltet nicht ab. Überlastung schaltet ihre Quelle ab. Reparatur entfernt Verschleiß, Wartung und Generalüberholung entfernen Überlastung. Das sind getrennte Wirkungen.",
             "Repariere nach gewertetem Betrieb auf Verschleiß den letzten Verschleißmarker nicht automatisch weg: Dann entfällt die zusätzliche Subroutine der nächsten Begegnung. Mara Voss entfernt für eine Aktion und zwei Credits allen Verschleiß von einem oder zwei ICE auf beliebigen Forts. Die Agenda und Lastregler bieten Einzelzielalternativen.",
             "Effizienz zahlt nur bei der ersten tatsächlichen eigenen Überlastung pro Zug und gewerteter Kopie. Runnerüberlastungen, Maultiers Verschleiß und Reparaturen bringen kein Geld. Die normale Wirtschaft muss schon vor der ersten Wertung tragen.",
-            "Überlastete Sanduhr und überlasteter Atlas haben keine aktiven Subroutinen. Behalte einen unabhängigen Runstopper. Atlas braucht weiteres ICE auf seinem Fort und muss schon bei Runbeginn aktiv sein. Vorrangrelais verliert sein eigenes Einkommen und derezzt einen Spender auf einem anderen Fort.",
-            "Platziere Rechenzeit zu vermieten abseits eines Wertungsforts, das der Runner wiederholt erfolgreich erreicht. Fehlgeschlagene Runs verhindern ihre nächste Auszahlung nicht. Danke für Ihren Besuch verlangt einen Run im letzten Runnerzug und mindestens zwei Runnercredits; Sicherheit zahlt sich aus liefert das unbedingte Grundeinkommen.",
-            "Kreuzkupplung vertauscht bei Runbeginn für zwei Credits zwei bereits gerezzte ICE zwischen Forts; Verschleiß und Überlastung bleiben erhalten. Kalibrierstation wählt ihre ICE-Sorte beim Rez. Anlaufreserve bezahlt ICE-Rezzes vor freiwilligen Quellen, ältere Reserven zuerst.",
-            "In einem Aufwasch stellt ein oder zwei überlastete Karten für volle gedruckte Wartungscredits wieder her und zieht eine Karte. Für ein einzelnes Zwei-Credit-Ziel ist Generalüberholung günstiger. Systempflege entfernt Virusmarker einer zulässigen Stelle und zieht eine Karte oder zieht drei Karten und legt eine HQ-Karte unter F&E."
+            "Überlaste Atlas bei Runbeginn, wenn die anderen ICE dieses Forts durch die drei zusätzlichen Stärkepunkte teuer zu brechen werden.",
+            "Nemesis kann nach erfolgreichem Run Verschleiß auf gerezztes ICE mit mindestens Stärke eins am Ziel legen. Der Runner verliert zwei Credits oder du versuchst mit Aufspüren 3 einen Tag zu vergeben.",
+            "Kreuzkupplung tauscht zu Runbeginn für einen Credit zwei gerezzte ICE zwischen Forts. Auf Abruf bezahlt ICE-Rezzes zuerst.",
+            "In einem Aufwasch kann bei zwei gewarteten Karten zusätzlich einen Verschleißmarker entfernen. Einmal durchwischen kann zwei Karten ziehen und eine aus HQ unter F&E legen."
           ],
           "weaknesses": [
             "Die Verschleißagenda verlangt fünf Entwicklungsschritte. Abwehr und Einkommen müssen vorher funktionieren. Zu viel Verschleiß verbilligt den Bruch, besonders gegen Dr. Keens Diagnose.",
@@ -6570,15 +6570,14 @@
       "standardDeckId": "standard_corp_mauerwerk_zum_werkspreis",
       "sourceDeckVersion": "0.4.0",
       "sourceDeckHash": "standard-deck:40c64b19",
-      "sourceAnalysisHash": "deck-analysis:da1146ff",
+      "sourceAnalysisHash": "deck-analysis:5ae65e71",
       "sourceAnalysisInputHash": "deck-analysis-input:56b19f85",
-      "reviewedAt": "2026-12-15",
+      "reviewedAt": "2026-12-18",
       "analysis": {
         "primaryStrategyIds": [
           "corp.fast_advance",
           "corp.ambush_bluff",
-          "corp.remote_scoring",
-          "corp.rush_score"
+          "corp.remote_scoring"
         ],
         "secondaryStrategyIds": [],
         "reviewStatus": "observe"
@@ -6589,8 +6588,8 @@
           "deckIdea": "Kalibrierstation und Chester Mix bauen günstige Wall-Verteidigung auf. Das gesparte Geld ermöglicht schnelle Agenda-Wertungen: Personalabbau und Der nächste Großauftrag benötigen drei Entwicklungsmarker und können mit Systematischer Stellenabbau noch im Installationszug gewertet werden. Experimentelle KI bedroht den Wallbreaker als angenommener Zugriffsköder. Alle ICE bleiben Walls. Zwei Exemplare von Linie Neun beschleunigen normale Entwicklungen im Wertungsfort. Eine Linie ermöglicht eine 3/x-Agenda aus HQ in drei Aktionen, zwei aktive Linien schaffen sie in zwei Aktionen. Jede Linie kostet vorher drei Rezkredits; jeder Zusatzmarker kostet einen Credit.",
           "gamePlan": {
             "opening": "Wirtschaft und bezahlbare Walls halten. Bedrohte Zentralen zunächst knapp absichern und einen Wertungsfort mit Kalibrierstation oder Chester Mix aufbauen. Sicherheit zahlt sich aus bevorzugt nach einer ungerezzten ICE-Installation spielen; Nachtschicht liefert zwei Credits und eine Karte.",
-            "midgame": "Exemplare von Linie Neun im geschützten Wertungsfort aufbauen und vor dessen erster normaler Entwicklung rezzen. Eine 3/x-Agenda aus HQ benötigt mit einer aktiven Linie drei Aktionen und drei Entwicklungscredits, mit zwei aktiven Linien zwei Aktionen und drei Entwicklungscredits. Zwei Linien ermöglichen auch Anlaufreserve aus HQ für drei Aktionen und vier Entwicklungscredits. Die vorherigen Rezkosten kommen hinzu. Drei Personalabbau erhöhen den Anteil schneller 3/2-Wertungen und können weitere HQ-Agenden für Geld nach R&D zurückmischen. Einen Systematischen Stellenabbau als unabhängigen Beschleuniger behalten. Die örtlichen ICE-Rabatte finanzieren den Aufbau.",
-            "endgame": "Erreichbare Wertungen vor weiterem Ausbau priorisieren. Nach dem Verlust des passenden Runner-Breakers das Wiederaufbaufenster nutzen. Anlaufreserve finanziert Rezzes; Betrieb auf Verschleiß ergänzt Run-Ende-Subroutinen auf verschlissenem ICE. Wiederhergestellte Stärke und den Verlust dieser Zusatzsubroutine beim Reparieren abwägen."
+            "midgame": "Exemplare von Linie Neun im geschützten Wertungsfort aufbauen und vor dessen erster normaler Entwicklung rezzen. Eine 3/x-Agenda aus HQ benötigt mit einer aktiven Linie drei Aktionen und drei Entwicklungscredits, mit zwei aktiven Linien zwei Aktionen und drei Entwicklungscredits. Zwei Linien ermöglichen auch Auf Abruf aus HQ für drei Aktionen und vier Entwicklungscredits. Die vorherigen Rezkosten kommen hinzu. Drei Personalabbau erhöhen den Anteil schneller 3/2-Wertungen und können weitere HQ-Agenden für Geld nach R&D zurückmischen. Einen Systematischen Stellenabbau als unabhängigen Beschleuniger behalten. Die örtlichen ICE-Rabatte finanzieren den Aufbau.",
+            "endgame": "Erreichbare Wertungen vor weiterem Ausbau priorisieren. Nach dem Verlust des passenden Runner-Breakers das Wiederaufbaufenster nutzen. Auf Abruf finanziert Rezzes; Betrieb auf Verschleiß ergänzt Run-Ende-Subroutinen auf verschlissenem ICE. Wiederhergestellte Stärke und den Verlust dieser Zusatzsubroutine beim Reparieren abwägen."
           },
           "keyCards": [
             {
@@ -6625,12 +6624,12 @@
             }
           ],
           "pilotingTips": [
-            "Einzelne Kalibrierstation: Boreas und Spundwand kosten 1, Kristallwall 2 sowie Verbundwall und Feuerwall 3 Credits zum Rezzen. Rabatte sind örtlich und enden bei null.",
+            "Eine Kalibrierstation für Mauern senkt den Rezpreis von Boreas und Bastion auf drei Credits und von Spundwand auf zwei. Der Rabatt gilt nur hier.",
             "Chester Mix spart bei der Installation, bezahlt aber keine Entwicklung, Wartung oder Rezkosten von Upgrades.",
             "Personalabbau plus Systematischer Stellenabbau benötigt ohne weitere Kostenänderungen sechs Credits und drei Aktionen vom HQ bis zur Wertung. Werten kostet keine zusätzliche Aktion.",
             "Boreas gehört nach außen. Spundwands Stärkeschub legt danach Verschleiß auf sie; Reparatur ist eine konkrete Schutzentscheidung.",
             "Experimentelle KI muss installiert, entwickelt, gerezzt und tatsächlich angegriffen werden. Ein Entwicklungsmarker kann den entscheidenden Breaker bedrohen; die Falle ist kein garantiertes Programmtrashen.",
-            "Systempflege als einzelne flexible Nachschub- und Virusantwort behalten. Im Ziehmodus drei Karten ziehen und eine unter R&D legen: Nach Verbrauch der Operation wächst HQ netto um eine Karte. Nur bei konkretem Kartenbedarf, passendem Handplatz und sicherem R&D-Horizont einsetzen. Rechenzeit zu vermieten benötigt rechtzeitiges Rezzen und einen Fort ohne erfolgreichen Run im vorherigen Runnerzug.",
+            "Einmal durchwischen tauscht die Hand um. Ziehe zwei Karten und lege eine HQ-Karte unter F&E. Alternativ entferne Virusmarker und ziehe eine Karte.",
             "Die erste erfolgreiche Grundaktion Entwickeln verbraucht den Anlass pro Fort auch ohne aktive Linie. Späteres Rezzen oder ein Zielwechsel erneuert ihn nicht. Nur benötigte Kopien rezzen; ein günstiger Abschluss kann besser als ein kürzerer sein."
           ],
           "weaknesses": [
@@ -6645,8 +6644,8 @@
           "deckIdea": "Calibration Station and Chester Mix build affordable Wall protection. Savings finance fast scores: Corporate Downsizing and The Next Big Contract require three advancement counters and can be scored on their installation turn with Systematic Layoffs. Experimental AI threatens the Wallbreaker as an access ambush. All ICE remain Walls. Two copies of Line Nine accelerate basic advancement on the scoring fort. One line finishes a 3/x agenda from HQ in three actions; two active lines need two actions. Each line first costs three credits to rez, and each extra counter costs one credit.",
           "gamePlan": {
             "opening": "Keep economy and affordable Walls. Cover pressured centrals lightly and develop a scoring fort with Calibration Station or Chester Mix. Play Security Pays after installing unrezzed ICE when possible; Night Shift provides two credits and one card.",
-            "midgame": "Build copies of Line Nine on the protected scoring fort and rez them before its first basic advancement. A 3/x agenda from HQ needs three actions and three advancement credits with one active line, or two actions and three advancement credits with two active lines. Two lines also finish Startup Reserve from HQ in three actions for four advancement credits. Earlier rez costs are additional. Three Corporate Downsizing increase access to fast 3/2 scores and can shuffle other HQ agendas into R&D for credits. Keep one Systematic Layoffs as independent acceleration. Local ICE discounts fund the setup.",
-            "endgame": "Prioritize reachable scores over further construction. Use the rebuilding window after the Runner loses the relevant breaker. Startup Reserve funds ICE rezzes; Running on Borrowed Time adds stopping subroutines to worn ICE. Balance restored strength against losing that bonus subroutine before repairing."
+            "midgame": "Build copies of Line Nine on the protected scoring fort and rez them before its first basic advancement. A 3/x agenda from HQ needs three actions and three advancement credits with one active line, or two actions and three advancement credits with two active lines. Two lines also finish On Standby from HQ in three actions for four advancement credits. Earlier rez costs are additional. Three Corporate Downsizing increase access to fast 3/2 scores and can shuffle other HQ agendas into R&D for credits. Keep one Systematic Layoffs as independent acceleration. Local ICE discounts fund the setup.",
+            "endgame": "Prioritize reachable scores over further construction. Use the rebuilding window after the Runner loses the relevant breaker. On Standby funds ICE rezzes; Running on Borrowed Time adds stopping subroutines to worn ICE. Balance restored strength against losing that bonus subroutine before repairing."
           },
           "keyCards": [
             {
@@ -6681,12 +6680,12 @@
             }
           ],
           "pilotingTips": [
-            "One Calibration Station makes Boreas and Sheet Pile cost 1, Crystal Wall cost 2, and Composite Wall and Fire Wall cost 3 credits to rez. Discounts are local and stop at zero.",
+            "One Calibration Station set to walls reduces Boreas and Bastion to three credits and Sheet Pile to two. The discount applies only here.",
             "Chester Mix reduces installation costs; it does not pay advancement, maintenance or upgrade rez costs.",
             "Without additional cost modifiers, Corporate Downsizing plus Systematic Layoffs needs six credits and three actions from HQ to scoring. Scoring costs no extra action.",
             "Keep Boreas outermost. Sheet Pile gains wear after its strength boost; repair only for a concrete protection benefit.",
             "Experimental AI must be installed, advanced, rezzed and actually accessed. One counter can threaten the critical breaker; the trap does not guarantee program removal.",
-            "Keep one System Housekeeping as flexible draw and virus response. Draw three and return one to the bottom of R&D: including consumption of the operation, HQ grows by one. Use it for concrete card demand with sufficient hand capacity and a safe R&D horizon. Cycles for Lease requires timely rezzing and no successful run on its fort during the preceding Runner turn.",
+            "Use the filtering operation to draw two cards and put one from HQ under R&D. Alternatively, clear virus counters and draw one.",
             "The first successful basic advancement consumes the trigger per fort even without an active line. Rezzing later or changing targets does not renew it. Rez only the copies needed; a cheaper closeout can be better than a shorter one."
           ],
           "weaknesses": [
@@ -12878,9 +12877,9 @@
       "standardDeckId": "standard_corp_modellcup_auftragstakt",
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:a90a1a56",
-      "sourceAnalysisHash": "deck-analysis:d58664bd",
+      "sourceAnalysisHash": "deck-analysis:29f81f93",
       "sourceAnalysisInputHash": "deck-analysis-input:c624edba",
-      "reviewedAt": "2026-12-15",
+      "reviewedAt": "2026-12-18",
       "analysis": {
         "primaryStrategyIds": [
           "corp.remote_scoring",
@@ -12892,7 +12891,7 @@
       "contentByLocale": {
         "en": {
           "summary": "Score small agendas early, then use their payouts and Line Nine to keep scoring behind affordable ICE.",
-          "deckIdea": "Six The Next Big Contract, four On Standby and two Made-to-Measure Blueprint supply 18 agenda points in 45 cards. Sixteen ICE protect the first scoring fort. Five Line Nine support scoring from HQ; money comes from Security Pays, successful contracts and Thanks for Stopping By.",
+          "deckIdea": "Six small contracts, four On Standby and two Made-to-Measure Blueprint supply 18 points. Five copies of Line Nine accelerate scoring. Nemesis Defense Center makes follow-up runs costly.",
           "gamePlan": {
             "opening": "Protect vulnerable HQ and R&D entrances, keep enough credits to rez a stopper and establish a scoring fort. Score an early small agenda instead of waiting for several support cards.",
             "midgame": "Keep Line Nine in the scoring fort. One already active copy lets you install, advance twice and score a 3/1 agenda in three actions. Pay the additional counter and keep the remaining defense funded.",
@@ -12912,7 +12911,7 @@
             {
               "cardId": 690,
               "title": "Security Pays",
-              "role": "Eight copies finance development and rez reserves, with an extra credit while installed ICE remains unrezzed."
+              "role": "Gain four credits instead of two with installed unrezzed ice."
             },
             {
               "cardId": 656,
@@ -12921,15 +12920,15 @@
             },
             {
               "cardId": 695,
-              "title": "Thanks for Stopping By",
-              "role": "Four zero-credit operations reduce Runner credits and finance the Corp after a qualifying run turn."
+              "title": "Nemesis Defense Center",
+              "role": "After a successful run, wear rezzed ice of strength one or more at the target. Drain two credits or trace 3 for a tag."
             }
           ],
           "pilotingTips": [
             "A scored The Next Big Contract pays two credits per agenda point already in your score area, including its own point. Later contracts can finance the next scoring sequence.",
             "On Standby credits pay ICE rez costs; they are not advancement money.",
-            "Security Pays gives its extra credit only while at least one installed ICE is unrezzed. Keep a rez reserve rather than rezzing merely for appearances.",
-            "Thanks for Stopping By requires a run during the previous Runner turn and at least two current Runner credits."
+            "Play Security Pays before rezzing your last unrezzed ice.",
+            "An unprotected fort cannot trigger Nemesis. Budget two credits for its rez."
           ],
           "weaknesses": [
             "Twelve agenda cards expose many targets to HQ and R&D multiaccess.",
@@ -12939,7 +12938,7 @@
         },
         "de": {
           "summary": "Werte kleine Agenden früh und halte mit ihren Erträgen und Linie Neun den Druck hinter bezahlbarem ICE aufrecht.",
-          "deckIdea": "Sechs Der nächste Großauftrag, vier Auf Abruf und zwei Bauplan nach Maß liefern 18 Agendapunkte bei 45 Karten. Sechzehn ICE schützen das erste Wertungsfort. Fünf Linie Neun unterstützen Wertungen aus HQ; Geld liefern Sicherheit zahlt sich aus, gewertete Großaufträge und Danke für Ihren Besuch.",
+          "deckIdea": "Sechs Der nächste Großauftrag, vier Auf Abruf und zwei Bauplan nach Maß liefern 18 Punkte. Fünf Linie Neun beschleunigen Wertungen. Die Nemesis-Abwehrzentrale erschwert weitere Runs.",
           "gamePlan": {
             "opening": "Schütze gefährdete Zugänge zu HQ und F&E, halte Geld für einen echten Stopp zurück und baue ein Wertungsfort. Werte eine frühe kleine Agenda, statt auf mehrere Unterstützungskarten zu warten.",
             "midgame": "Lege Linie Neun ins Wertungsfort. Mit einer bereits aktiven Kopie lässt sich eine 3/1-Agenda in drei Aktionen installieren, zweimal entwickeln und werten. Bezahle den Zusatzmarker und halte die verbleibende Verteidigung finanziert.",
@@ -12959,7 +12958,7 @@
             {
               "cardId": 690,
               "title": "Security Pays",
-              "role": "Acht Kopien finanzieren Entwicklung und Rezreserve, mit Zusatzcredit bei installiertem ungerezztem ICE."
+              "role": "Mit installiertem ungerezztem ICE erhältst du vier statt zwei Credits."
             },
             {
               "cardId": 656,
@@ -12968,15 +12967,15 @@
             },
             {
               "cardId": 695,
-              "title": "Thanks for Stopping By",
-              "role": "Vier Operationen ohne Spielcreditkosten entziehen nach einem passenden Runzug Runnercredits und finanzieren die Corp."
+              "title": "Nemesis Defense Center",
+              "role": "Lege nach einem erfolgreichen Run Verschleiß auf gerezztes ICE mit mindestens Stärke eins am Ziel. Entziehe zwei Credits oder nutze Aufspüren 3 für einen Tag."
             }
           ],
           "pilotingTips": [
             "Der nächste Großauftrag zahlt bei der Wertung zwei Credits je eigenem Agendapunkt einschließlich seines eigenen Punkts. Spätere Aufträge können die nächste Wertungsfolge finanzieren.",
             "Die Credits auf Auf Abruf bezahlen ICE-Rezkosten, keine Entwicklung.",
-            "Sicherheit zahlt sich aus bringt den Zusatzcredit nur mit mindestens einem installierten ungerezzten ICE. Halte eine Rezreserve, statt ohne aktuellen Zweck zu rezzen.",
-            "Danke für Ihren Besuch verlangt einen begonnenen Run im vorherigen Runnerzug und mindestens zwei aktuelle Runnercredits."
+            "Spiele Sicherheit zahlt sich aus vor dem letzten Rez.",
+            "Ein ungeschütztes Fort kann Nemesis nicht auslösen. Plane die zwei Rezkosten ein."
           ],
           "weaknesses": [
             "Zwölf Agendakarten bieten viele Ziele für Mehrfachzugriffe auf HQ und F&E.",
@@ -12990,9 +12989,9 @@
       "standardDeckId": "standard_runner_modellcup_drei_karten_tief_auf_vorschuss",
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:2c4f7da8",
-      "sourceAnalysisHash": "deck-analysis:e9f93084",
+      "sourceAnalysisHash": "deck-analysis:73ca51fe",
       "sourceAnalysisInputHash": "deck-analysis-input:e692c163",
-      "reviewedAt": "2026-12-09",
+      "reviewedAt": "2026-12-18",
       "analysis": {
         "primaryStrategyIds": [
           "runner.rig_first",
@@ -13014,7 +13013,7 @@
             {
               "cardId": 718,
               "title": "Just a Small Favor",
-              "role": "Eight copies give two credits and replace themselves with one draw."
+              "role": "Gain one credit and draw one card. You may maintain an overloaded card for free."
             },
             {
               "cardId": 719,
@@ -13067,7 +13066,7 @@
             {
               "cardId": 718,
               "title": "Just a Small Favor",
-              "role": "Acht Kopien geben zwei Credits und ersetzen sich durch eine gezogene Karte."
+              "role": "Erhalte einen Credit und ziehe eine Karte. Warte bei Bedarf eine überlastete Karte kostenlos."
             },
             {
               "cardId": 719,
@@ -13112,11 +13111,11 @@
     },
     {
       "standardDeckId": "standard_runner_umweg_uebers_archiv",
-      "sourceDeckVersion": "1.1.0",
-      "sourceDeckHash": "standard-deck:33337689",
-      "sourceAnalysisHash": "deck-analysis:35d20383",
-      "sourceAnalysisInputHash": "deck-analysis-input:b8d15650",
-      "reviewedAt": "2026-12-13",
+      "sourceDeckVersion": "1.2.0",
+      "sourceDeckHash": "standard-deck:a2f0a8c4",
+      "sourceAnalysisHash": "deck-analysis:039c3481",
+      "sourceAnalysisInputHash": "deck-analysis-input:605c08a3",
+      "reviewedAt": "2026-12-18",
       "analysis": {
         "primaryStrategyIds": [
           "runner.hq_pressure",
@@ -13127,114 +13126,110 @@
       },
       "contentByLocale": {
         "en": {
-          "summary": "Take the long way into HQ. Recover a spent Dummy Plug through Archives and use a look at HQ to pick your next target.",
-          "deckIdea": "Dummy Plug breaks the one subroutine your rig cannot handle. It lands in the heap, where Recovery Thread can pick it up after a successful run on Archives. Starting next turn, one action installs it for zero credits and enables Freshly Rigged.",
+          "summary": "Turn lightly defended Archives into a path past the Corp’s strongest ice.",
+          "deckIdea": "Ghost Town earns a counter on each successful Archives run. A pair bypasses one piece of ice elsewhere. Recovery Thread can prepare a spent program on the same visit.",
           "gamePlan": {
-            "opening": "Start with Workers' Fund and install a breaker for an affordable route. Nuri Fenn can put a spare program straight into the heap.",
-            "midgame": "When Archives is cheap, set a program aside. The Walls Have Ears lets you trade all accesses for a look at HQ. Keep R&D in mind because the Corp gets a turn before you can reinstall that program.",
-            "endgame": "Reinstall the spare and use Freshly Rigged to access up to three stored cards. If an agenda is now in reach in a remote, save the plug for that run."
+            "opening": "Start with the Workers' Fund. Use Dummy Plug against a single stop. Use Nuri Fenn to cycle spare programs into the heap for Recovery Thread.",
+            "midgame": "Check memory first. Ghost Town and Magpie take four MU together. Add Aster B-3 or Kestrel M-2 for your breakers. If Archives is open, collect from Three Bridges and scout HQ when useful.",
+            "endgame": "Commit pairs of counters as the run starts. Bypass the most expensive ice and keep Dummy Plug for the last stop. Freshly Rigged needs two actions, one credit and an affordable install from your hand."
           },
           "keyCards": [
             {
-              "cardId": 1220,
-              "title": "Dummy Plug",
-              "role": "Pay 2 credits and trash it to break one subroutine regardless of strength."
+              "cardId": 1323,
+              "title": "Ghost Town",
+              "role": "Each pair of counters buys one bypass at another fort."
             },
             {
               "cardId": 1221,
               "title": "Recovery Thread",
-              "role": "Sets aside a program from the heap. It must be ready before your turn begins to qualify for installation."
+              "role": "Recover a program after a successful Archives run. Starting next turn, install it for an action at a two-credit discount."
+            },
+            {
+              "cardId": 1220,
+              "title": "Dummy Plug",
+              "role": "Pay two credits and trash it to break one subroutine regardless of strength."
             },
             {
               "cardId": 698,
               "title": "The Walls Have Ears",
-              "role": "Trades all accesses on a successful Archives run for a look at HQ."
+              "role": "Forgo all Archives accesses to inspect HQ and gain two credits."
             },
             {
-              "cardId": 1238,
-              "title": "Ring Road Grey Market",
-              "role": "Set aside a program or hardware from your hand. At the start of your next turn, install it at a two-credit discount or sell it for four credits."
+              "cardId": 1327,
+              "title": "Three Bridges",
+              "role": "Each central pays from its own balance. Repeating the same central cannot refill that balance this turn."
             },
             {
-              "cardId": 1257,
-              "title": "Third-Party Maintenance",
-              "role": "After normal maintenance this turn, you may put a wear counter on rezzed ICE as you pass it if you broke all its subroutines, at least one. All copies share a limit of once per turn."
-            },
-            {
-              "cardId": 1240,
-              "title": "Freshly Rigged",
-              "role": "After installing a program or hardware this turn, spend one credit to run HQ or R&D for two extra accesses on success."
+              "cardId": 1324,
+              "title": "Magpie",
+              "role": "Catch another program as it is trashed once per turn. Reinstall one at turn start for three credits less."
             }
           ],
           "pilotingTips": [
-            "Three regular breakers and Recovery Thread fill four MU. Aster B-3 makes room for the plug and supplies three credits for breaker abilities.",
-            "Sell a duplicate at the market for 4 credits if cash matters more than extra accesses. An installation from hand also enables the event.",
-            "Overload Mailbox Zero to draw four cards. Perform maintenance on it before your next run. That turn, Just a Small Favor pays three credits and Third-Party Maintenance can wear down the ICE protecting Archives."
+            "Access normally if Archives may contain an agenda.",
+            "Take a cheap direct access before spending two runs on setup."
           ],
           "weaknesses": [
-            "An expensive Archives route makes the detour unattractive. Use the market to set up instead.",
-            "One plug answers a single dangerous subroutine. Multiple stops need additional answers."
+            "If Archives gets expensive, attack directly. Use the grey market to sell a duplicate or install it at a discount."
           ]
         },
         "de": {
-          "summary": "Der Weg ins HQ führt durchs Archiv. Hole dort deinen Blindstecker zurück und entscheide mit Blick auf die Hand der Korp, wo du als Nächstes zugreifst.",
-          "deckIdea": "Ein Blindstecker bricht genau die Subroutine, für die dir gerade der passende Breaker fehlt. Nach dem Einsatz liegt er im Heap. Rückholfaden legt ihn beim nächsten erfolgreichen Archiv-Run als Ersatzteil bereit. Ab dem nächsten Zug kostet der Einbau eine Aktion und null Credits. Damit ist der Weg für Frisch zusammengesteckt frei.",
+          "summary": "Verwandle ein schwach geschütztes Archiv in einen Weg durch das stärkste ICE der Korp.",
+          "deckIdea": "Geisterstadt sammelt für jeden erfolgreichen Archiv-Run einen Marker. Mit zwei Markern umgehst du auf einem anderen Fort ein ICE. Rückholfaden bereitet gleichzeitig ein verbrauchtes Programm für den nächsten Zug vor.",
           "gamePlan": {
-            "opening": "Beginne mit der Belegschaftskasse und installiere den passenden Breaker für ein günstiges Ziel. Mit Nuri Fenn kannst du ein überzähliges Programm direkt in den Heap legen.",
-            "midgame": "Ist das Archiv billig zu erreichen, bereite ein Programm vor. Mit Die Wände haben Ohren kannst du auf die Zugriffe verzichten und HQ ansehen. Lege auch dann einen Plan für F&E bereit, denn die Korp spielt noch vor deinem nächsten Zug.",
-            "endgame": "Baue das Ersatzteil ein und greife mit Frisch zusammengesteckt auf bis zu drei gespeicherte Karten zu. Ist inzwischen eine Agenda im Außenfort in Reichweite, nutze den Blindstecker lieber dort."
+            "opening": "Starte mit der Belegschaftskasse. Nutze den Blindstecker gegen einen einzelnen Stopp. Halte mit Nuri Fenn die Hand in Bewegung und wirf überzählige Programme für den Rückholfaden ab.",
+            "midgame": "Prüfe zuerst den Speicher. Geisterstadt und Elster brauchen zusammen vier MU. Aster B-3 oder Kestrel M-2 schaffen Platz für Breaker. Ist das Archiv offen, nimm mit Dreibrücken Geld mit und spähe bei Bedarf HQ aus.",
+            "endgame": "Lege zu Runbeginn fest, wie viele Markerpaare du ausgibst. Umgehe das teuerste ICE und spare den Blindstecker für den letzten Stopp. Für Frisch zusammengesteckt brauchst du zwei Aktionen, einen Credit und eine bezahlbare Installation aus der Hand."
           },
           "keyCards": [
             {
-              "cardId": 1220,
-              "title": "Dummy Plug",
-              "role": "Zahle 2 Credits und opfere ihn für eine einzelne Subroutine unabhängig von der ICE-Stärke."
+              "cardId": 1323,
+              "title": "Ghost Town",
+              "role": "Jedes Markerpaar erlaubt auf einem anderen Fort eine Umgehung."
             },
             {
               "cardId": 1221,
               "title": "Recovery Thread",
-              "role": "Reserviert ein Programm aus dem Heap. Für den Einbau muss es schon vor Zugbeginn bereitliegen."
+              "role": "Berge nach einem erfolgreichen Archiv-Run ein Programm. Ab dem nächsten Zug kostet der Einbau eine Aktion und zwei Credits weniger."
+            },
+            {
+              "cardId": 1220,
+              "title": "Dummy Plug",
+              "role": "Für zwei Credits und das Trashen brichst du genau eine Subroutine unabhängig von der Stärke."
             },
             {
               "cardId": 698,
               "title": "The Walls Have Ears",
-              "role": "Tauscht beim erfolgreichen Archiv-Run sämtliche Zugriffe gegen einen Blick ins HQ."
+              "role": "Verzichte im Archiv auf sämtliche Zugriffe, sieh HQ an und erhalte zwei Credits."
             },
             {
-              "cardId": 1238,
-              "title": "Ring Road Grey Market",
-              "role": "Lege ein Programm oder eine Hardwarekarte aus der Hand bereit. Zu Beginn deines nächsten Zuges baust du sie mit zwei Credits Rabatt ein oder verkaufst sie für vier Credits."
+              "cardId": 1327,
+              "title": "Three Bridges",
+              "role": "Jede der drei Zentralen zahlt dir bei Erfolg ihr eigenes Guthaben aus. Wiederholungen am selben Fort bringen im selben Zug kein neues Guthaben."
             },
             {
-              "cardId": 1257,
-              "title": "Third-Party Maintenance",
-              "role": "Nach normaler Wartung darfst du in diesem Zug beim Passieren eines gerezzten ICE einen Verschleißmarker darauf legen. Brich dafür alle Subroutinen, mindestens eine. Das geht einmal pro Zug über alle Exemplare hinweg."
-            },
-            {
-              "cardId": 1240,
-              "title": "Freshly Rigged",
-              "role": "Hast du in diesem Zug ein Programm oder eine Hardwarekarte installiert, kannst du für einen Credit HQ oder F&E angreifen. Bei Erfolg erhältst du zwei zusätzliche Zugriffe."
+              "cardId": 1324,
+              "title": "Magpie",
+              "role": "Fängt einmal pro Zug ein anderes getrashtes eigenes Programm auf und baut zu Zugbeginn eines mit drei Credits Rabatt wieder ein."
             }
           ],
           "pilotingTips": [
-            "Drei reguläre Breaker und Rückholfaden belegen vier MU. Aster B-3 schafft Platz für den Blindstecker und bringt drei Credits für Breakerfähigkeiten mit.",
-            "Verkaufe am Graumarkt eine Dublette für 4 Credits, wenn du das Geld dringender brauchst als den Mehrfachzugriff. Auch ein Einbau aus der Hand schaltet den Mehrfachzugriff frei.",
-            "Überlaste Briefkasten Null, um vier Karten zu ziehen. Warte ihn vor deinem nächsten Run. Im selben Zug bringt Nur eine Kleinigkeit jetzt drei Credits und Fremdwartung kann das ICE am Archiv abnutzen."
+            "Greife im Archiv regulär zu, wenn dort eine Agenda liegen könnte.",
+            "Ein günstiger direkter Zugriff geht vor zwei vorbereitenden Archiv-Runs."
           ],
           "weaknesses": [
-            "Ein teures Archiv macht den Umweg unattraktiv. Dann übernimmt der Graumarkt die Vorbereitung.",
-            "Ein Blindstecker reicht gegen eine einzelne gefährliche Subroutine. Bei mehreren Stopps brauchst du weitere Antworten."
+            "Bei teurem Archiv wechsle auf direkte Angriffe. Nutze den Graumarkt, um eine Dublette zu verkaufen oder günstiger zu installieren."
           ]
         }
       }
     },
     {
       "standardDeckId": "standard_runner_restwert_express",
-      "sourceDeckVersion": "1.1.0",
-      "sourceDeckHash": "standard-deck:0ef87f75",
-      "sourceAnalysisHash": "deck-analysis:bb2e4c14",
-      "sourceAnalysisInputHash": "deck-analysis-input:74c05ba2",
-      "reviewedAt": "2026-12-13",
+      "sourceDeckVersion": "1.2.0",
+      "sourceDeckHash": "standard-deck:460cc17a",
+      "sourceAnalysisHash": "deck-analysis:3d1be8af",
+      "sourceAnalysisInputHash": "deck-analysis-input:b3e839ab",
+      "reviewedAt": "2026-12-18",
       "analysis": {
         "primaryStrategyIds": [
           "runner.rig_first"
@@ -13244,114 +13239,110 @@
       },
       "contentByLocale": {
         "en": {
-          "summary": "Spend the same Aster B-3 twice. Its credits pay for breaking ICE, then its scrap value funds the next attack.",
-          "deckIdea": "Spend Aster’s three credits on breaker abilities, then trash it for Still Worth Something. Use one action to set it aside on Workshop Under Track Four. At the start of your next turn you can reinstall it for free. It gets three fresh credits, boosts Spindle S-2 and enables Freshly Rigged.",
+          "summary": "Sell spent hardware, reinstall it and exploit Spindle’s strength boost for a deep access.",
+          "deckIdea": "Pico finds more hardware. Turn a spent device into four credits and a card, then reinstall it at a discount next turn.",
           "gamePlan": {
-            "opening": "Use Material Sample on an open fort to install Aster or the Pico T-5 Sorting Cartridge for free. Pico lets you inspect the top five cards of the shuffled stack.",
-            "midgame": "Use the workshop for spent hardware in your heap. Material Sample finds a fresh copy in your stack. Save an action for Freshly Rigged if you can afford a second run.",
-            "endgame": "Reinstall Aster at the start of your turn. Spindle S-2 now has strength 4. Play Freshly Rigged for two extra accesses on a successful run on HQ or R&D."
+            "opening": "Search for Aster B-3 and another device. Keep hardware in hand to reveal for extra draw. Fund your first installs with the credit reserve.",
+            "midgame": "Install Spindle S-2 before your devices. Prepare the workshop and follow the reinstall with another piece of hardware from hand. Both installs count toward strength.",
+            "endgame": "Spend two actions and a credit on Freshly Rigged, pay for the install from hand and run HQ or R&D. Pick the central where two extra accesses matter most."
           },
           "keyCards": [
             {
-              "cardId": 1255,
-              "title": "Diagnostic Chip",
-              "role": "Install it for base link 2 against traces. Material Sample can find and install it for free."
-            },
-            {
-              "cardId": 668,
-              "title": "Aster B-3",
-              "role": "Costs two credits and provides one MU and three credits for breaker abilities during runs."
+              "cardId": 1236,
+              "title": "Pico T-5 Sorting Cartridge",
+              "role": "This free cartridge searches the top four cards for hardware. Sell it afterwards."
             },
             {
               "cardId": 1224,
               "title": "Still Worth Something",
-              "role": "Trades installed hardware for 4 credits and a card."
+              "role": "Trash installed hardware as an additional cost to gain four credits and draw a card."
             },
             {
               "cardId": 1242,
               "title": "Workshop Under Track Four",
-              "role": "Spend one action to set aside hardware from your heap. Installing it at turn start saves up to 2 credits and an action."
+              "role": "Spend one action to set aside hardware from your heap. Reinstall it at turn start for two credits less."
             },
             {
               "cardId": 1225,
               "title": "Spindle S-2",
-              "role": "Installing hardware raises its strength from 2 to 4 for the turn."
+              "role": "Each hardware install adds another two strength until the turn ends."
             },
             {
-              "cardId": 1256,
-              "title": "Material Sample",
-              "role": "Run any fort. On success there, you may search the stack for hardware costing at most 2 credits and install it for free before access. Shuffle after searching."
+              "cardId": 1240,
+              "title": "Freshly Rigged",
+              "role": "The prep installs a card from your hand. An earlier installation cannot substitute for it."
+            },
+            {
+              "cardId": 1326,
+              "title": "The Second Spine",
+              "role": "Install from hand at turn start. Overload immediately afterwards for an extra action."
             }
           ],
           "pilotingTips": [
-            "You can delay the workshop installation if the run is still too expensive.",
-            "Aster arrives after you pass the ice. Use its credits on a later run.",
-            "Use Spare Parts Catalogue to find up to two pieces of hardware with different names. You can install one immediately at normal cost and keep the other for later."
+            "Spend Aster’s three breaker credits before selling it if possible. Check that you can spare the MU.",
+            "After a successful run, use the hardware search to install Fragment Catcher for free."
           ],
           "weaknesses": [
-            "The workshop holds one spare. It provides no MU or credits until installed.",
-            "Searching alone does not enable Freshly Rigged. Install hardware with Material Sample or install a program or hardware another way this turn."
+            "The workshop is slow with an empty heap. Buy the missing breaker first."
           ]
         },
         "de": {
-          "summary": "Gib dieselbe Aster B-3 zweimal aus. Erst bezahlt sie deine Breaker, dann finanziert ihr Restwert den nächsten Angriff.",
-          "deckIdea": "Verbrauche die drei Credits der Aster für Brecherfähigkeiten und trashe sie für Hat noch Restwert. Lege sie mit einer Aktion auf die Werkstatt unter Gleis vier. Beim nächsten Zugbeginn kannst du sie kostenlos wieder einbauen. Sie lädt drei neue Credits, stärkt Spindel S-2 und ermöglicht Frisch zusammengesteckt.",
+          "summary": "Verkaufe verbrauchte Hardware, baue sie wieder ein und nutze den Stärkeschub der Spindel für einen tiefen Zugriff.",
+          "deckIdea": "Pico findet weitere Hardware. Hat noch Restwert macht aus einem verbrauchten Gerät vier Credits und eine Karte. Die Werkstatt bringt es im nächsten Zug vergünstigt zurück.",
           "gamePlan": {
-            "opening": "Spiele Materialprobe auf ein offenes Fort, um die Aster oder die Sortierkartusche Pico T-5 kostenlos einzubauen. Mit Pico siehst du die obersten fünf Karten des neu gemischten Stacks.",
-            "midgame": "Die Werkstatt holt verbrauchte Hardware aus deiner Ablage. Materialprobe findet ein neues Exemplar im Stack. Plane eine Aktion für Frisch zusammengesteckt ein, wenn du dir den zweiten Run leisten kannst.",
-            "endgame": "Baue die Aster zu Zugbeginn wieder ein. Spindel S-2 hat jetzt Stärke 4. Spiele Frisch zusammengesteckt für zwei zusätzliche Zugriffe bei einem erfolgreichen Run auf HQ oder F&E."
+            "opening": "Suche mit Ersatzteilkatalog nach Aster B-3 und einem zweiten Gerät. Mit Unter der Ladentheke lohnt es sich, eine Hardware auf der Hand zu behalten. Sichere mit der Belegschaftskasse die ersten Installationen.",
+            "midgame": "Installiere Spindel S-2 vor den Geräten. Bereite die Werkstatt vor und spiele nach dem Wiedereinbau eine weitere Hardware aus der Hand. Beide Installationen zählen für die Stärke.",
+            "endgame": "Spiele Frisch zusammengesteckt für zwei Aktionen und einen Credit, bezahle die Installation aus der Hand und laufe auf HQ oder F&E. Wähle die Zentrale, bei der du von zwei zusätzlichen Zugriffen am meisten hast."
           },
           "keyCards": [
             {
-              "cardId": 1255,
-              "title": "Diagnostic Chip",
-              "role": "Installiere ihn gegen Aufspürversuche für Basislink 2. Mit Materialprobe kannst du ihn kostenlos aus dem Stack installieren."
-            },
-            {
-              "cardId": 668,
-              "title": "Aster B-3",
-              "role": "Kostet zwei Credits und bringt eine MU und drei Credits für Breakerfähigkeiten während Runs."
+              "cardId": 1236,
+              "title": "Pico T-5 Sorting Cartridge",
+              "role": "Die kostenlose Kartusche sucht unter den obersten vier Karten nach Hardware und kann danach verkauft werden."
             },
             {
               "cardId": 1224,
               "title": "Still Worth Something",
-              "role": "Tauscht installierte Hardware gegen 4 Credits und eine Karte."
+              "role": "Trashe installierte Hardware als zusätzliche Kosten. Du erhältst vier Credits und ziehst eine Karte."
             },
             {
               "cardId": 1242,
               "title": "Workshop Under Track Four",
-              "role": "Lege mit einer Aktion eine Hardwarekarte aus der Ablage bereit. Der Einbau zu Zugbeginn spart bis zu 2 Credits und eine Aktion."
+              "role": "Lege für eine Aktion Hardware aus der Ablage bereit. Der Einbau zu Zugbeginn kostet zwei Credits weniger."
             },
             {
               "cardId": 1225,
               "title": "Spindle S-2",
-              "role": "Nach einer Hardwareinstallation steigt die Stärke für den Zug von 2 auf 4."
+              "role": "Jede Hardwareinstallation gibt bis Zugende weitere zwei Stärke."
             },
             {
-              "cardId": 1256,
-              "title": "Material Sample",
-              "role": "Starte einen Run auf ein beliebiges Fort. Bei Erfolg dort darfst du vor dem Zugriff Hardware für höchstens 2 Credits aus deinem Stack suchen und kostenlos installieren. Mische nach der Suche."
+              "cardId": 1240,
+              "title": "Freshly Rigged",
+              "role": "Die Vorbereitung installiert selbst eine Handkarte. Eine frühere Installation genügt dafür nicht."
+            },
+            {
+              "cardId": 1326,
+              "title": "The Second Spine",
+              "role": "Installiere zu Zugbeginn aus der Hand. Überlaste direkt danach für eine zusätzliche Aktion."
             }
           ],
           "pilotingTips": [
-            "Du kannst den Einbau in der Werkstatt verschieben. Warte, falls dir der Run noch zu teuer ist.",
-            "Die Aster kommt erst nach dem Passieren des ICE ins Spiel. Nutze ihre Credits für einen späteren Run.",
-            "Suche mit dem Ersatzteilkatalog bis zu zwei Hardwarekarten mit unterschiedlichen Namen. Eine kannst du sofort zum normalen Preis installieren und die andere für später behalten."
+            "Verbrauche die drei Breakercredits von Aster möglichst vor dem Verkauf. Prüfe, ob du die MU noch brauchst.",
+            "Materialprobe holt nach erfolgreichem Run auch Splitterfänger kostenlos aus dem Stack."
           ],
           "weaknesses": [
-            "In der Werkstatt ist Platz für ein Ersatzteil. Erst nach dem Einbau liefert es MU oder Credits.",
-            "Für Frisch zusammengesteckt zählt der tatsächliche Einbau. Installiere mit Materialprobe Hardware oder baue in diesem Zug auf anderem Weg Hardware oder ein Programm ein."
+            "Ohne Hardware in der Ablage ist die Werkstatt langsam. Investiere zuerst in den fehlenden Breaker."
           ]
         }
       }
     },
     {
       "standardDeckId": "standard_corp_noch_eine_tuer",
-      "sourceDeckVersion": "1.1.0",
-      "sourceDeckHash": "standard-deck:0b1cc027",
-      "sourceAnalysisHash": "deck-analysis:1349df8e",
-      "sourceAnalysisInputHash": "deck-analysis-input:dc6b18b8",
-      "reviewedAt": "2026-12-15",
+      "sourceDeckVersion": "1.2.0",
+      "sourceDeckHash": "standard-deck:0b53e701",
+      "sourceAnalysisHash": "deck-analysis:9fe39284",
+      "sourceAnalysisInputHash": "deck-analysis-input:77e17b3d",
+      "reviewedAt": "2026-12-18",
       "analysis": {
         "primaryStrategyIds": [
           "corp.remote_scoring",
@@ -13362,114 +13353,110 @@
       },
       "contentByLocale": {
         "en": {
-          "summary": "The Runner can see the last door before the run. You decide whether to put it in place once the Runner gets there.",
-          "deckIdea": "Mika Noll discards ICE into Archives. Service Bay holds it face up until the Runner passes the last ICE. Install it innermost and Backstop immediately boosts the new arrival. If the Runner spends time saving up, score behind the threat.",
+          "summary": "Discard ice for cash and bring it back just when the Runner thinks the last defense is behind them.",
+          "deckIdea": "Service Bay adds ice on the inside. The exchange depot adds an outer layer. Scrap Eater uses spare ice for strength and threatens to trash programs.",
           "gamePlan": {
-            "opening": "Cover a central fort with The Tollkeeper or Sheet Pile. Play Security Pays while ICE is unrezzed. Use Mika to find a small agenda and discard affordable ICE.",
-            "midgame": "Equip the scoring fort with Service Bay and keep the rez cost available. Threaten Mule if the Runner lacks a sentry breaker. Even The Tollkeeper is dangerous when money is tight.",
-            "endgame": "Once the spare is installed, play Replacement by Parts List to turn the empty bay into a Backstop from R&D. Use the stronger fort to score again."
+            "opening": "Install affordable ice before playing Security Pays for four credits. Protect a scoring fort with a cheap stopper. Use Mika Noll to cash in surplus ice from HQ.",
+            "midgame": "Stock the bay with ice you can afford to rez. The innermost layer benefits from a two-strength boost with the right upgrade. Stock the depot from HQ before the turn you need it.",
+            "endgame": "Score Delta Reserve Hall with two ice in Archives. Add a layer at turn start and spend your actions on scoring. Save the nine-credit rez for the fort that matters most."
           },
           "keyCards": [
             {
               "cardId": 1245,
-              "title": "Mika Noll, Receiving Clerk",
-              "role": "Draw three and discard two. Discarding ICE earns one credit."
+              "title": "Mika Noll, Repo Agent",
+              "role": "Spend an action to discard ice from HQ and gain three credits."
             },
             {
               "cardId": 1229,
               "title": "Service Bay",
-              "role": "Reserves ICE from Archives and saves up to 2 credits on its later installation."
-            },
-            {
-              "cardId": 1254,
-              "title": "Emergency Mode",
-              "role": "This strength 6 code gate has two end-the-run subroutines. After your first normal maintenance action on your turn, you may remove one wear counter from ICE at this fort."
-            },
-            {
-              "cardId": 1253,
-              "title": "Exchange Depot",
-              "role": "Spend an action to store ICE from HQ face up. At the start of a later turn, you may install it outermost at an existing fort without spending an action, saving up to two credits."
-            },
-            {
-              "cardId": 656,
-              "title": "On Standby",
-              "role": "Sets aside five credits for ICE rez costs when scored."
+              "role": "Prepare ice from Archives. Install it inside after the last pass or as a run starts on an unprotected fort."
             },
             {
               "cardId": 1243,
               "title": "Delta Reserve Hall",
-              "role": "Reserve up to two ICE from Archives when you score it. Install one at the start of each of your turns with a discount of up to two credits."
+              "role": "Store up to two ice from Archives on scoring. Install one at turn start at a discount of up to two credits."
+            },
+            {
+              "cardId": 1319,
+              "title": "Scrap Eater",
+              "role": "Each hosted piece adds one strength. Remove one from the game to trash a program with the first subroutine."
+            },
+            {
+              "cardId": 1321,
+              "title": "Clearance Exchange",
+              "role": "Once per turn, spend an action to discard a card from HQ, gain two credits and draw one."
+            },
+            {
+              "cardId": 1246,
+              "title": "From Prototype to Production",
+              "role": "Three advancements earn two points. Install ice from HQ at normal cost when you score."
             }
           ],
           "pilotingTips": [
-            "Keep the spare for a more important run if you wish. A run on a fort with no ICE can also trigger the bay.",
-            "Budget nine credits to rez Emergency Mode. If On Standby still holds all five credits, you need four of your own. Perform maintenance on an overloaded Hourglass once Emergency Mode is rezzed to remove wear from a Sheet Pile at its fort.",
-            "If Archives is empty, load Exchange Depot from HQ. Discard a second piece of ICE with Mika Noll for Service Bay. You can add an outer layer before the run and an inner one during it."
+            "Leave useful ice in Archives for the bay when rezzing Scrap Eater.",
+            "Trade an empty bay for the inner strength bonus when that changes the cost of the next run."
           ],
           "weaknesses": [
-            "The Runner sees the spare and can find the right breaker or switch targets.",
-            "Replacing a loaded Service Bay sends its spare back to Archives. The bay and Exchange Depot discount installation only. Keep the rez cost available."
+            "Reserves are public. Installation discounts leave the rez cost to pay. On Standby and Old Server Rack can help."
           ]
         },
         "de": {
-          "summary": "Der Runner sieht die letzte Tür schon vor dem Run. Ob du sie wirklich einbaust, entscheidest du erst, wenn er davorsteht.",
-          "deckIdea": "Mika Noll sortiert ICE ins Archiv. In der Servicebucht liegt es offen bereit, bis der Runner das letzte ICE passiert. Dann kannst du es ganz innen einschieben. Ein Gegenlager verstärkt sofort das neue innerste ICE. Spart der Runner deshalb für den Durchbruch, nutze die Zeit zum Werten.",
+          "summary": "Wirf ICE für Geld ab und installiere es aus dem Archiv genau dann, wenn der Runner die letzte Verteidigung hinter sich glaubt.",
+          "deckIdea": "Die Servicebucht bringt ein vorbereitetes ICE ganz nach innen. Das Austauschlager legt eines von außen nach. Der Schrottfresser verwandelt weitere ausrangierte ICE in Stärke und droht, Programme zu trashen.",
           "gamePlan": {
-            "opening": "Sichere eine Zentrale mit dem Zöllner oder der Spundwand. Spiele Sicherheit zahlt sich aus, solange ICE ungerezzt liegt. Suche mit Mika nach einer kleinen Agenda und lege ein bezahlbares ICE ins Archiv.",
-            "midgame": "Rüste das Wertungsfort mit der Servicebucht aus. Halte die Rezkosten des Ersatzteils bereit. Der Runner hat noch keinen passenden Wächterbrecher? Dann drohe mit dem Maultier. Gegen knappe Credits ist auch der Zöllner gefährlich.",
-            "endgame": "Ist das ICE eingebaut und die Bucht leer, tausche sie per Ersatz laut Stückliste gegen ein Gegenlager aus F&E. Nutze das verstärkte Fort gleich für die nächste Agenda."
+            "opening": "Installiere erst ein günstiges ICE, dann spiele Sicherheit zahlt sich aus für vier Credits. Sichere ein Wertungsfort mit Waran oder dem Zöllner. Mika Noll macht ein weiteres ICE aus HQ zu Geld.",
+            "midgame": "Bereite mit der Servicebucht ein ICE vor, dessen Rez du bezahlen kannst. Gegenlager verstärkt das innerste ICE um zwei. Das Austauschlager braucht ein vor Zugbeginn bereitgelegtes ICE aus HQ.",
+            "endgame": "Werte Reservehalle Delta mit zwei ICE im Archiv. Baue dann zu Zugbeginn ohne Aktion eine Schicht auf und verwende die Aktionen zum Werten. Spare Notbetrieb für ein Fort, das neun Credits Rez rechtfertigt."
           },
           "keyCards": [
             {
               "cardId": 1245,
-              "title": "Mika Noll, Receiving Clerk",
-              "role": "Ziehe drei Karten und wirf zwei ab. Ist ICE dabei, bekommst du einen Credit."
+              "title": "Mika Noll, Repo Agent",
+              "role": "Wirf für eine Aktion ein ICE aus HQ ab und erhalte drei Credits."
             },
             {
               "cardId": 1229,
               "title": "Service Bay",
-              "role": "Legt ICE aus dem Archiv bereit. Der spätere Einbau spart bis zu 2 Credits an Installationskosten."
-            },
-            {
-              "cardId": 1254,
-              "title": "Emergency Mode",
-              "role": "Das Code-Tor hat Stärke 6 und zwei Stopps. Nach deiner ersten normalen Wartung im eigenen Zug darfst du einen Verschleißmarker von einem ICE an diesem Fort entfernen."
-            },
-            {
-              "cardId": 1253,
-              "title": "Exchange Depot",
-              "role": "Lagere mit einer Aktion ein ICE aus HQ offen ein. Ab dem nächsten eigenen Zugbeginn kannst du es ohne Aktion ganz außen an einem bestehenden Fort installieren und bis zu zwei Credits sparen."
-            },
-            {
-              "cardId": 656,
-              "title": "On Standby",
-              "role": "Legt nach der Wertung fünf Credits für ICE-Rezkosten bereit."
+              "role": "Lege ein ICE aus dem Archiv bereit. Installiere es innen nach der letzten Passage oder bei Runbeginn auf dem ungeschützten Fort."
             },
             {
               "cardId": 1243,
               "title": "Delta Reserve Hall",
-              "role": "Lege bei der Wertung bis zu zwei ICE aus dem Archiv bereit. Installiere zu Beginn deiner Züge je eines davon mit bis zu zwei Credits Rabatt."
+              "role": "Nimmt bei Wertung bis zu zwei ICE aus dem Archiv auf. Installiere zu Zugbeginn jeweils eines mit bis zu zwei Credits Rabatt."
+            },
+            {
+              "cardId": 1319,
+              "title": "Scrap Eater",
+              "role": "Jedes untergelegte ICE gibt einen Stärkepunkt. Entferne eines aus dem Spiel, um mit der ersten Subroutine ein Programm zu trashen."
+            },
+            {
+              "cardId": 1321,
+              "title": "Clearance Exchange",
+              "role": "Wirf einmal pro Zug für eine Aktion eine HQ-Karte ab, nimm zwei Credits und ziehe eine Karte."
+            },
+            {
+              "cardId": 1246,
+              "title": "From Prototype to Production",
+              "role": "Drei Entwicklungen bringen zwei Punkte. Installiere bei Wertung ein ICE aus HQ zu normalen Kosten."
             }
           ],
           "pilotingTips": [
-            "Du darfst das Ersatzteil für einen wichtigeren Run aufheben. Auch ein Run auf ein Fort ohne ICE kann die Bucht auslösen.",
-            "Für den Rez von Notbetrieb brauchst du neun Credits. Sind auf Auf Abruf noch alle fünf Credits übrig, genügen vier eigene. Warte die überlastete Sanduhr, wenn Notbetrieb bereits gerezzt ist, um etwa die Spundwand an seinem Fort zu entlasten.",
-            "Ist das Archiv leer, fülle das Austauschlager aus HQ. Lege für die Servicebucht mit Mika Noll ein zweites ICE ins Archiv. So kannst du vor dem Run außen und während des Runs innen nachlegen."
+            "Lass ein gutes ICE für die Servicebucht im Archiv, wenn du den Schrottfresser rezzst.",
+            "Tausche eine leere Servicebucht mit Ersatz laut Stückliste gegen Gegenlager aus, wenn die zusätzliche Stärke sofort hilft."
           ],
           "weaknesses": [
-            "Die Reserve liegt offen. Der Runner kann den passenden Breaker besorgen oder eine andere Route wählen.",
-            "Beim Austausch einer gefüllten Servicebucht geht das Ersatzteil zurück ins Archiv. Die Rabatte von Bucht und Austauschlager gelten nur für die Installation. Halte die Rezkosten bereit."
+            "Die Reserven sind sichtbar. Die Installationsrabatte bezahlen keinen Rez. Auf Abruf und Altes Serverrack helfen dabei."
           ]
         }
       }
     },
     {
       "standardDeckId": "standard_corp_zoll_oder_zunder",
-      "sourceDeckVersion": "1.1.0",
-      "sourceDeckHash": "standard-deck:14c5509d",
-      "sourceAnalysisHash": "deck-analysis:5e70cbcb",
-      "sourceAnalysisInputHash": "deck-analysis-input:447a4a19",
-      "reviewedAt": "2026-12-15",
+      "sourceDeckVersion": "1.2.0",
+      "sourceDeckHash": "standard-deck:32edbd7d",
+      "sourceAnalysisHash": "deck-analysis:625e16d5",
+      "sourceAnalysisInputHash": "deck-analysis-input:f529a7fd",
+      "reviewedAt": "2026-12-18",
       "analysis": {
         "primaryStrategyIds": [
           "corp.ambush_bluff",
@@ -13481,103 +13468,99 @@
       },
       "contentByLocale": {
         "en": {
-          "summary": "Two credits or a tag? Make the Runner choose before finding out whether a sealed shipment is waiting inside.",
-          "deckIdea": "Identification, Please forces a decision after a successful run. Once you score Emergency Mandate, the first tag each turn deals two net damage. The next access might reveal an agenda or a Sealed Shipment for three more damage. A cautious Runner who pays has less money for the next run.",
+          "summary": "Make the Runner choose between cash and a tag before access. Turn the result into damage or a safe score.",
+          "deckIdea": "Identification, Please taxes its own fort. Nemesis can intervene at any successfully attacked fort with eligible ice. The wear counter also enables a follow-up trace.",
           "gamePlan": {
-            "opening": "Use cheap ICE to establish a scoring fort. Scoring Night Operations Concession early gives you a lasting money action. Spend Field Operations Budget on income if you need it.",
-            "midgame": "Alternate agendas and shipments behind Identification, Please. Keep two credits ready for the shipment. If the Runner ignores it, spend an action and trash it to draw three cards.",
-            "endgame": "After a turn in which the Runner ran, Incident Log can land a fresh tag. If the Runner is tagged when you play Field Operations Budget, choose three meat damage for two credits. Keep scoring if the Runner plays cautiously."
+            "opening": "Close a central with The Tollkeeper and fund the next piece of ice. Without a tag, spend two credits to gain five. Set a Sealed Shipment facedown when you can retain two credits for the trap.",
+            "midgame": "Score behind damaging or tracing ice. Boost a decisive trace with your trace hub. Keep Argus active when you cannot fund the attempt.",
+            "endgame": "A tag on your turn opens the damage option immediately. If the Runner spent their money paying tolls, take the scoring window."
           },
           "keyCards": [
             {
-              "cardId": 725,
-              "title": "Identification, Please",
-              "role": "Demands two credits or a tag before the first access."
-            },
-            {
               "cardId": 724,
               "title": "Emergency Mandate",
-              "role": "Once scored, the first tag each turn deals two net damage."
+              "role": "Once scored, deal two net damage after the Runner takes their first tag each turn."
             },
             {
-              "cardId": 723,
-              "title": "Sealed Shipment",
-              "role": "Pay two credits on access to deal three net damage, even while unrezzed."
+              "cardId": 725,
+              "title": "Identification, Please",
+              "role": "After a successful run here, the Runner pays two credits or takes a tag before access."
+            },
+            {
+              "cardId": 695,
+              "title": "Nemesis Defense Center",
+              "role": "Wear a rezzed piece of ice of strength one or more at the target. Choose a two-credit loss or trace 3 for a tag."
             },
             {
               "cardId": 728,
               "title": "Incident Log",
-              "role": "Gives income and offers a base 3 trace if the Runner ran last turn."
+              "role": "Gain two credits. With worn ice you can also trace 3 for a tag."
             },
             {
               "cardId": 727,
               "title": "Field Operations Budget",
-              "role": "Take five credits or deal three meat damage to a tagged Runner."
+              "role": "Pay two to gain five credits or to deal three meat damage to a tagged Runner."
             },
             {
-              "cardId": 1252,
-              "title": "Maintenance Reserve",
-              "role": "Advance the reserve before or after rezzing it. Spend an advancement counter during normal maintenance to save up to two credits. You may then draw a card."
+              "cardId": 723,
+              "title": "Sealed Shipment",
+              "role": "Keep two credits for three net damage on access. If ignored, trash it for three cards."
             }
           ],
           "pilotingTips": [
-            "Overload Argus to start a trace and boost its base strength with Direction-Finding Hub if needed. Spend the counter on a rezzed Maintenance Reserve to maintain Argus first. It saves two credits there and only one on the hub.",
-            "A tag on the Runner turn and a new one on the Corp turn can each trigger Emergency Mandate. Keeping a previous tag does not trigger it.",
-            "Recall Container is the second bluff. Pay two credits on access to make the Runner trash an installed piece of hardware of their choice if possible. If Aster is the only one, it has to go."
+            "Budget for the follow-up operation and the next rez before bidding on a trace.",
+            "Advance the maintenance reserve before maintaining an overloaded Argus. One counter saves two credits and can draw a card."
           ],
           "weaknesses": [
-            "Tag avoidance and damage prevention can defuse the attack. Keep a scoring route open.",
-            "The Runner can still steal an agenda and trash One at a Time. Other upgrades become accessible on the next run."
+            "The Runner can clear tags. Keep scoring toward seven even when damage is unlikely."
           ]
         },
         "de": {
-          "summary": "Zwei Credits oder ein Tag? Lass den Runner vor dem Zugriff entscheiden, ob er sich das Risiko einer versiegelten Lieferung leisten kann.",
-          "deckIdea": "Bitte ausweisen verlangt die Entscheidung nach dem Runerfolg. Eine gewertete Notfallvollmacht macht den ersten Tag eines Zugs zu zwei Netzwerkschaden. Dahinter kann eine Agenda liegen oder eine Versiegelte Lieferung, die für weitere drei Schaden sorgt. Wer vorsichtig bezahlt, hat weniger Geld für den nächsten Run.",
+          "summary": "Zwinge den Runner vor dem Zugriff zur Wahl zwischen Geld und einem Tag. Nutze das Ergebnis für Schaden oder eine sichere Wertung.",
+          "deckIdea": "Bitte ausweisen erhebt den Zoll am eigenen Fort. Nemesis kann auf jedem erfolgreich angegriffenen Fort mit geeignetem ICE eingreifen. Ein Verschleißmarker bereitet zugleich das Einsatzprotokoll vor.",
           "gamePlan": {
-            "opening": "Errichte mit billigem ICE ein Wertungsfort. Eine frühe Konzession für den Nachtbetrieb gibt dir dauerhaft eine Geldaktion. Nutze das Außendienstbudget bei Bedarf sofort für die Wirtschaft.",
-            "midgame": "Installiere hinter Bitte ausweisen abwechselnd echte Agenden und Lieferungen. Lege für die Lieferung zwei Credits zurück. Ignoriert der Runner sie, kannst du sie für eine Aktion trashen und drei Karten ziehen.",
-            "endgame": "Nach einem Runnerzug mit Run kann Einsatzprotokoll einen frischen Tag setzen. Hat der Runner beim Ausspielen des Außendienstbudgets noch einen Tag, kannst du für zwei Credits drei Körperschaden wählen. Bleibt der Runner vorsichtig, werte weiter."
+            "opening": "Halte eine Zentrale mit dem Zöllner geschlossen und finanziere das nächste ICE. Außendienstbudget bringt ohne Tag fünf Credits für zwei. Lege eine Versiegelte Lieferung verdeckt aus, wenn zwei Credits für die Falle bleiben.",
+            "midgame": "Werte Notfallvollmacht hinter Glühdraht oder Schleiereule. Mit Peilzentrale kannst du einen entscheidenden Aufspürversuch verstärken. Lasse Argus aktiv, wenn du den Versuch nicht finanzieren kannst.",
+            "endgame": "Ein Tag im eigenen Zug macht den Schadensmodus des Außendienstbudgets sofort verfügbar. Hat der Runner sein Geld für den Zoll ausgegeben, nutze das Zeitfenster für eine Agenda."
           },
           "keyCards": [
             {
-              "cardId": 725,
-              "title": "Identification, Please",
-              "role": "Verlangt vor dem ersten Zugriff zwei Credits oder einen Tag."
-            },
-            {
               "cardId": 724,
               "title": "Emergency Mandate",
-              "role": "Nach der Wertung löst der erste Tag in jedem Zug zwei Netzwerkschaden aus."
+              "role": "Nach dem ersten Tag des Runners in jedem Zug verursacht die gewertete Agenda zwei Netzwerkschaden."
             },
             {
-              "cardId": 723,
-              "title": "Sealed Shipment",
-              "role": "Auch ungerezzt drohen beim Zugriff drei Netzwerkschaden für zwei Credits."
+              "cardId": 725,
+              "title": "Identification, Please",
+              "role": "Nach einem erfolgreichen Run hier zahlt der Runner vor Zugriff zwei Credits oder nimmt einen Tag."
+            },
+            {
+              "cardId": 695,
+              "title": "Nemesis Defense Center",
+              "role": "Lege Verschleiß auf gerezztes ICE mit mindestens Stärke eins am Ziel. Wähle zwei Credits Verlust oder Aufspüren 3 für einen Tag."
             },
             {
               "cardId": 728,
               "title": "Incident Log",
-              "role": "Bringt Geld und erlaubt nach einem Run im letzten Runnerzug einen Aufspürversuch mit Basisstärke 3."
+              "role": "Gibt zwei Credits. Bei eigenem verschlissenem ICE ist zusätzlich Aufspüren 3 für einen Tag möglich."
             },
             {
               "cardId": 727,
               "title": "Field Operations Budget",
-              "role": "Wähle fünf Credits oder gegen einen markierten Runner drei Körperschaden."
+              "role": "Bezahle zwei Credits für fünf Credits oder gegen einen markierten Runner für drei Fleischschaden."
             },
             {
-              "cardId": 1252,
-              "title": "Maintenance Reserve",
-              "role": "Entwickle die Rücklage vor oder nach dem Rez. Gib bei normaler Wartung einen Entwicklungsmarker aus, um bis zu zwei Credits zu sparen. Danach darfst du eine Karte ziehen."
+              "cardId": 723,
+              "title": "Sealed Shipment",
+              "role": "Halte beim Zugriff zwei Credits für drei Netzwerkschaden bereit. Ohne Besuch kannst du sie für drei Karten trashen."
             }
           ],
           "pilotingTips": [
-            "Überlaste Argus für einen Aufspürversuch und erhöhe dessen Basisstärke bei Bedarf mit der Peilzentrale. Gib den Marker der gerezzten Wartungsrücklage bevorzugt für Argus aus. Er spart dort zwei Credits, bei der Peilzentrale nur einen.",
-            "Ein Tag im Runnerzug und ein neuer Tag im Korpzug können die Notfallvollmacht je einmal auslösen. Ein alter Tag allein genügt dafür nicht.",
-            "Der Rückrufcontainer ist der zweite Bluff. Für zwei Credits muss der Runner beim Zugriff eine eigene installierte Hardware seiner Wahl trashen, falls vorhanden. Liegt nur eine Aster aus, trifft es genau sie."
+            "Rechne beim Aufspüren das Geld für die anschließende Operation und den nächsten Rez vorab ab.",
+            "Entwickle die Wartungsrücklage vor der Wartung eines überlasteten Argus. Ein Marker spart zwei Credits und kann eine Karte bringen."
           ],
           "weaknesses": [
-            "Tagvermeidung und Schadensschutz können den ganzen Angriff entschärfen. Halte den Weg zum Punktesieg offen.",
-            "Einzelabfertigung schützt die übrigen Upgrades bis zum Runende. Eine Agenda kann der Runner beim selben Run trotzdem stehlen. Reserviere zwei Credits für eine mögliche Falle."
+            "Der Runner kann Tags entfernen. Sichere die sieben Punkte auch dann, wenn die Schadenslinie ausbleibt."
           ]
         }
       }
@@ -14452,6 +14435,233 @@
           ],
           "weaknesses": [
             "Link, cheap tag removal and avoidance slow this plan. Keep money and secure centrals rather than forcing every trace."
+          ]
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_gestohlenes_feuer",
+      "sourceDeckVersion": "1.0.0",
+      "sourceDeckHash": "standard-deck:bcef0c1c",
+      "sourceAnalysisHash": "deck-analysis:998eaa50",
+      "sourceAnalysisInputHash": "deck-analysis-input:efb0e3cd",
+      "reviewedAt": "2026-12-18",
+      "analysis": {
+        "primaryStrategyIds": [
+          "runner.rig_first"
+        ],
+        "secondaryStrategyIds": [],
+        "reviewStatus": "observe"
+      },
+      "contentByLocale": {
+        "en": {
+          "summary": "Save for Prometheus and attack the same central again after your first breakthrough.",
+          "deckIdea": "Five copies help you find the universal breaker early. One Prometheus covers all three ice types. Break every subroutine to lower the strength you will need next time.",
+          "gamePlan": {
+            "opening": "Install Workers' Fund and take three credits twice. At seven credits, play For Services Rendered. At twelve, you can install Prometheus from hand. Budget for the run as well.",
+            "midgame": "Keep three MU free. Panorama 2.0 fits in the fourth. Add memory before installing another program alongside both. Play Just a Small Favor after overloading Panorama.",
+            "endgame": "Access three cards with Panorama or Through the Sparks. If you can afford a preliminary run, use In This Order to arrange the top of R&D first."
+          },
+          "keyCards": [
+            {
+              "cardId": 1322,
+              "title": "Prometheus",
+              "role": "Pay one credit per subroutine and one for two strength. Breaking everything leaves wear."
+            },
+            {
+              "cardId": 1222,
+              "title": "Workers' Fund",
+              "role": "Eight credits on demand. Take six in two actions and the final two in a third."
+            },
+            {
+              "cardId": 632,
+              "title": "For Services Rendered",
+              "role": "At seven credits this prep takes you to twelve."
+            },
+            {
+              "cardId": 701,
+              "title": "Panorama 2.0",
+              "role": "Overload to run HQ or R&D for two extra accesses."
+            },
+            {
+              "cardId": 733,
+              "title": "Fragment Catcher",
+              "role": "Prevent up to two damage and increase hand size by two."
+            },
+            {
+              "cardId": 1325,
+              "title": "Lazarus IX",
+              "role": "Gain four MU. Spend a counter to save a program or hardware during a run and end that run."
+            }
+          ],
+          "pilotingTips": [
+            "Save the three-credit discount on your first program installed from hand each turn for Prometheus.",
+            "The damage cost of Through the Sparks cannot be prevented. Keep enough cards for the encounters."
+          ],
+          "weaknesses": [
+            "Before setup, Dummy Plug answers a single stop. Losing your only installed breaker can be costly."
+          ]
+        },
+        "de": {
+          "summary": "Spare auf Prometheus und greife nach dem ersten Durchbruch immer wieder dieselbe Zentrale an.",
+          "deckIdea": "Fünf Exemplare erhöhen die Chance auf einen frühen Fund. Ein einziger Prometheus deckt alle drei ICE-Typen ab. Brich sämtliche Subroutinen, damit beim nächsten Run weniger Stärke nötig ist.",
+          "gamePlan": {
+            "opening": "Installiere die Belegschaftskasse und nimm zweimal drei Credits. Bei sieben Credits lohnt sich Für geleistete Dienste. Hast du zwölf, kannst du aus der Hand mit einem Prometheus beginnen. Plane zusätzlich Geld für den ersten Run ein.",
+            "midgame": "Halte drei MU frei. Panorama 2.0 passt in die vierte MU. Für Diagnose oder Blindstecker daneben brauchst du zusätzlichen Speicher. Spiele Nur eine Kleinigkeit nach der Überlastung von Panorama.",
+            "endgame": "Greife mit Panorama oder Durch die Funken auf drei Karten zu. Sortiere vorher mit In dieser Reihenfolge die obersten Karten von F&E, wenn du dir den ersten Run leisten kannst."
+          },
+          "keyCards": [
+            {
+              "cardId": 1322,
+              "title": "Prometheus",
+              "role": "Bricht für einen Credit je Subroutine. Ein weiterer Credit kauft zwei Stärke. Vollständiges Brechen hinterlässt Verschleiß."
+            },
+            {
+              "cardId": 1222,
+              "title": "Workers' Fund",
+              "role": "Acht Credits auf Abruf. Zwei Entnahmen bringen sechs, die letzte zwei."
+            },
+            {
+              "cardId": 632,
+              "title": "For Services Rendered",
+              "role": "Bei sieben Credits bringt diese Vorbereitung den Vorrat auf zwölf."
+            },
+            {
+              "cardId": 701,
+              "title": "Panorama 2.0",
+              "role": "Überlaste für den Run auf HQ oder F&E mit zwei zusätzlichen Zugriffen."
+            },
+            {
+              "cardId": 733,
+              "title": "Fragment Catcher",
+              "role": "Schützt vor bis zu zwei Schaden und erhöht das Handkartenlimit um zwei."
+            },
+            {
+              "cardId": 1325,
+              "title": "Lazarus IX",
+              "role": "Gibt vier MU. Schütze im Run ein Programm oder eine Hardware mit einem Notstrommarker und beende dafür den Run."
+            }
+          ],
+          "pilotingTips": [
+            "Dr. Imanis Hinterhofwerkstatt senkt den Preis des ersten aus der Hand installierten Programms pro Zug um drei. Nutze diesen Rabatt für Prometheus.",
+            "Der Schaden für Durch die Funken ist unverhinderbar. Behalte genug Handkarten für die Begegnungen."
+          ],
+          "weaknesses": [
+            "Vor dem Aufbau bist du angreifbar. Ein Blindstecker beantwortet einen einzelnen Stopp. Der Verlust deines einzigen installierten Breakers ist besonders teuer."
+          ]
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_schichtwechsel",
+      "sourceDeckVersion": "1.0.0",
+      "sourceDeckHash": "standard-deck:5ef09818",
+      "sourceAnalysisHash": "deck-analysis:f9b69c75",
+      "sourceAnalysisInputHash": "deck-analysis-input:2a3f8952",
+      "reviewedAt": "2026-12-18",
+      "analysis": {
+        "primaryStrategyIds": [
+          "corp.remote_scoring",
+          "corp.rush_score"
+        ],
+        "secondaryStrategyIds": [],
+        "reviewStatus": "observe"
+      },
+      "contentByLocale": {
+        "en": {
+          "summary": "Score a 3/2 straight from HQ and shift your most expensive defense to the next threatened fort.",
+          "deckIdea": "Six copies of From Prototype to Production each pay two points for three counters. An active Line Nine cuts the scoring sequence from HQ to three actions. Scoring can also install ice from HQ.",
+          "gamePlan": {
+            "opening": "Start with a cheap stopper. Play Security Pays while ice is unrezzed. North Quay Leasing funds expensive rezzes over the next few turns.",
+            "midgame": "Rez Line Nine on the scoring fort. Install the agenda there, advance with a bonus counter and advance again. Set aside three credits. Kern & Sons can fund the two basic actions.",
+            "endgame": "Move Jormungand to the threatened fort at turn start. We Rebuild the Net can remove wear and discount a rez. Skip the rebuild if you can already score seven."
+          },
+          "keyCards": [
+            {
+              "cardId": 1246,
+              "title": "From Prototype to Production",
+              "role": "Install ice at normal cost when scoring. With a previously scored research agenda, choose any legal position."
+            },
+            {
+              "cardId": 722,
+              "title": "Line Nine",
+              "role": "Pay one extra credit for a bonus counter on your first basic advance here each turn."
+            },
+            {
+              "cardId": 721,
+              "title": "Kern & Sons",
+              "role": "Funds basic advances. Its start-of-turn overload requires a target already installed."
+            },
+            {
+              "cardId": 657,
+              "title": "Old Server Rack",
+              "role": "Rez for free and use the three credits to rez ice."
+            },
+            {
+              "cardId": 1320,
+              "title": "We Rebuild the Net",
+              "role": "Redistribute up to four ice, clear their wear and save up to six credits on one of their rezzes."
+            },
+            {
+              "cardId": 1316,
+              "title": "Jormungand",
+              "role": "Move this wall to the outside of another fort at turn start. Take the next ice along if useful. Each moved piece puts two wear counters on Jormungand."
+            }
+          ],
+          "pilotingTips": [
+            "Keep other ice outside Möbius so that restarting is expensive.",
+            "Tribunal also threatens hardware. Check that you can afford the next score after rezzing it."
+          ],
+          "weaknesses": [
+            "An open HQ is dangerous. The 6/4 takes time and is worth four points if stolen."
+          ]
+        },
+        "de": {
+          "summary": "Werte eine 3/2-Agenda direkt aus HQ und verlege deine teuerste Abwehr dorthin, wo der nächste Angriff droht.",
+          "deckIdea": "Sechs Exemplare von Vom Versuch in die Serie bringen zwei Punkte für drei Entwicklungsmarker. Eine aktive Linie Neun verkürzt die Wertung aus HQ auf drei Aktionen. Beim Werten kannst du gleich ein ICE aus HQ installieren.",
+          "gamePlan": {
+            "opening": "Beginne mit Waran als einzigem ICE oder mit dem Zöllner. Spiele Sicherheit zahlt sich aus, solange ein ICE ungerezzt ist. Nordkai Leasing liefert nach und nach das Geld für große Rezzes.",
+            "midgame": "Rezze Linie Neun am Wertungsfort. Installiere dort die Agenda, entwickle sie einmal mit Zusatzmarker und ein zweites Mal regulär. Halte dafür drei Credits bereit. Kern & Söhne kann die beiden Grundaktionen finanzieren.",
+            "endgame": "Verschiebe Jormungand vor dem entscheidenden Zug an das bedrohte Fort. Mit Wir bauen das Netz neu kannst du Verschleiß entfernen und anschließend ein verlegtes ICE günstiger rezzen. Verzichte auf den Umbau, wenn du schon sieben Punkte erreichen kannst."
+          },
+          "keyCards": [
+            {
+              "cardId": 1246,
+              "title": "From Prototype to Production",
+              "role": "Installiere beim Werten ein ICE zu normalen Kosten. Lag schon eine Forschungsagenda im Punktebereich, darfst du seine Position frei wählen."
+            },
+            {
+              "cardId": 722,
+              "title": "Line Nine",
+              "role": "Zahle bei der ersten Grundaktion Entwickeln hier einen weiteren Credit für einen Zusatzmarker."
+            },
+            {
+              "cardId": 721,
+              "title": "Kern & Sons",
+              "role": "Finanziert Grundaktionen. Die Überlastung zu Zugbeginn setzt ein schon installiertes Ziel voraus."
+            },
+            {
+              "cardId": 657,
+              "title": "Old Server Rack",
+              "role": "Rezze kostenlos und nutze die drei Credits für ICE."
+            },
+            {
+              "cardId": 1320,
+              "title": "We Rebuild the Net",
+              "role": "Verteile bis zu vier ICE, entferne ihren Verschleiß und spare bei einem ihrer Rezzes bis zu sechs Credits."
+            },
+            {
+              "cardId": 1316,
+              "title": "Jormungand",
+              "role": "Verschiebe die Mauer zu Zugbeginn nach außen. Ein direkt dahinterliegendes ICE kann mitkommen. Jede bewegte Karte legt zwei Verschleißmarker auf Jormungand."
+            }
+          ],
+          "pilotingTips": [
+            "Platziere Möbius hinter weiteren ICE, damit ein Neustart teuer wird.",
+            "Bei Tribunal muss der Runner auch seine Hardware schützen. Rechne vorher aus, ob der Rez die nächste Wertung gefährdet."
+          ],
+          "weaknesses": [
+            "Ein offenes HQ ist besonders gefährlich. Die 6/4-Agenda braucht Zeit und bringt dem Runner bei Diebstahl vier Punkte."
           ]
         }
       }

@@ -32,18 +32,28 @@ stellen pro Set zwei Runner- und zwei Korp-Spielweisen vor.
 
 ## Wartungsfenster in Revised Constructed
 
-Die vier Standarddecks in Version `1.1.0` nutzen den Pool
-`maintenance-window` mit 154 Karten. Jedes Deck enthält 45 Karten,
-jede Korp spielt 18 Agendapunkte. Alle sechs neuen Karten sind jeweils
-zweimal im angegebenen Deck enthalten. Die Spielanleitungen sind auf
-Deutsch und Englisch verfügbar.
+Die [sechs Decklisten im Vergleich](maintenance-window-standard-decks.md)
+zeigen die Stückzahlen für drei Runner- und drei Korp-Decks. Jedes enthält
+45 Karten ausschließlich aus `maintenance-window`. Jede Korp spielt
+18 Agendapunkte. [Katalog](../../../data/decks/standard-deck-catalog-1.0.0.json)
+und [DE-/EN-Anleitungen](../../../data/decks/standard-deck-guides-2.0.0.json)
+führen Stückzahlen, Eröffnung, Spielplan und Grenzen.
 
-| Deck | Neue Karten | Entscheidung im Spiel |
-| --- | --- | --- |
-| Umweg übers Archiv | Fremdwartung | Wann lohnt sich die Wartung von Briefkasten Null vor einem Run, um beim Passieren von ICE Verschleiß zu erzeugen? |
-| Restwert-Express | Diagnosechip, Materialprobe | Welche Hardware soll Materialprobe nach einem erfolgreichen Run kostenlos aus dem Stack einbauen? Der Diagnosechip schützt vor Aufspürversuchen, Aster finanziert weitere Runs. Die Werkstatt bringt verbrauchte Hardware aus der Ablage zurück. |
-| Noch eine Tür | Austauschlager, Notbetrieb | Welches ICE soll aus HQ nach außen und welches aus dem Archiv nach innen? Für den Rez von Notbetrieb müssen neun Credits bereitstehen, etwa mit Hilfe von Auf Abruf. |
-| Zoll oder Zunder | Wartungsrücklage | Soll der Entwicklungsmarker die Wartung von Argus um zwei Credits verbilligen oder bei der Wartung der Peilzentrale vor dem nächsten Aufspürversuch einen Credit sparen? |
+| Seite | Deck | Version | Was trägt den Plan? |
+| --- | --- | --- | --- |
+| Runner | Umweg übers Archiv | 1.2.0 | Geisterstadt sammelt bei Archiv-Runs Marker für Umgehungen. Rückholfaden birgt Programme. Dreibrücken bezahlt Besuche verschiedener Zentralen. Elster fängt verbrauchte Programme auf. |
+| Runner | Restwert-Express | 1.2.0 | 13 Hardwarekarten, vier Verkäufe und drei Werkstätten versorgen Spindel S-2. Die zweite Wirbelsäule spart Aktionen. Für Frisch zusammengesteckt bleibt ein eigenes Installationsziel auf der Hand. |
+| Runner | Gestohlenes Feuer | 1.0.0 | Fünf Prometheus, fünf Belegschaftskassen und drei Für geleistete Dienste machen den Universalbrecher zum Kern. Panorama oder Durch die Funken nutzen ein bezahlbares Zugriffsfenster. Lazarus IX schützt die Investition. |
+| Korp | Noch eine Tür | 1.2.0 | 16 ICE. Mika Noll und Restpostenbörse speisen das Archiv. Servicebucht und Schrottfresser konkurrieren um die besten Stücke. Drei 3/2-Agenden schaffen frühe Wertungen. |
+| Korp | Zoll oder Zunder | 1.2.0 | 14 ICE. Zwei Nemesis-Abwehrzentralen ergänzen Bitte ausweisen. Verschleiß bereitet Einsatzprotokoll vor. Vier Außendienstbudgets finanzieren den Aufbau oder bestrafen Tags. |
+| Korp | Schichtwechsel | 1.0.0 | 15 ICE. Sechs 3/2-Agenden und vier Linie Neun ermöglichen schnelle Wertungen. Nordkai Leasing und Altes Serverrack finanzieren die zweite Verteidigungslinie mit Jormungand, Tribunal und Möbius. |
+
+Die sechs Listen zeigen 42 verschiedene Runner- und 46 verschiedene
+Korp-Karten, darunter alle zwölf neuen Karten. Zuvor waren es 27 und 33.
+Sibyl und Bauplan nach Maß bleiben in Unlimited vertreten. Über alle
+Standarddecks steigt die Zahl verschiedener Wartungsfenster-Karten von
+96 auf 113. Die fünf Unlimited-Listen behalten ihre Stückzahlen.
+Die folgenden Messungen beziehen sich auf frühere Fassungen.
 
 ### Messung mit Deckversion 1.1.0
 
