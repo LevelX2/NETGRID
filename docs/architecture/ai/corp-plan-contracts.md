@@ -901,7 +901,7 @@ bleibt beim bestehenden Defense-Dienst und der gebundenen Score-Choice.
 Ein solcher Einzel-ICE-Effekt verlangt keinen erfundenen Fortparameter.
 Fehlende tatsächliche Fortbindungen scheitern weiterhin sichtbar.
 
-Das Deckstrategieprofil `deck-strategy-profile-v4` zählt bei der Corp
+Das Deckstrategieprofil `deck-strategy-profile-v5` zählt bei der Corp
 die Kopien pro Unterstützungsmerkmal. Mehrere passende Signale einer Karte
 erklären den Beitrag, erhöhen aber die Kopienzahl innerhalb desselben
 Merkmals nicht. Verschiedene Verwendungen derselben Karte bleiben sichtbar.
@@ -918,6 +918,9 @@ Merkmals nicht. Verschiedene Verwendungen derselben Karte bleiben sichtbar.
 - Die Wirtschaftsmerkmale unterscheiden Betriebseinnahmen, Erträge beim
   Rezzen und Auszahlungen mit oder ohne Klick. Ein Speicher eigener Credits
   oder ein reines Trace-Budget deckt keine allgemeine Finanzierung.
+  `economy.rd_liquidation` trägt zu Einkommen und Rez-Reserve bei.
+  Die Auszahlung kostet Karten aus F&E. Das Profil beschreibt das Potenzial,
+  die konkrete Nutzung und das Risiko der Deckerschöpfung bewertet der Plan.
 - Die ICE-Dichte verwendet nur ICE. Das Profil erfasst auch bedingte
   Run-Enden und spätere Programmverluste als Potenzial. Eine Sperre oder
   Verzögerung durch ein Upgrade kann das Fort schützen. Ein Effekt auf

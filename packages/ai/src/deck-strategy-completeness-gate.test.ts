@@ -98,6 +98,37 @@ describe("deck strategy completeness gate", () => {
     expect(productiveDeckCount).toBeGreaterThanOrEqual(50);
   });
 
+  it("counts R&D liquidation as potential income and rez support in Musterlabor", () => {
+    const snapshot = standardSnapshot("Musterlabor");
+    const profile = buildDeckStrategyProfile(snapshot);
+    expect(profile.primaryStrategies).toContain("corp.ambush_bluff");
+    // Isolate the source so unrelated ICE cannot fill the evidence limit.
+    const income = buildDeckStrategyProfile({
+      ...snapshot,
+      deckSnapshotId: "technology-sell-off-only",
+      cards: snapshot.cards.filter(({ cardId }) => cardId === 1155),
+    });
+    const reserve = income.strategyScores["corp.economy_rez_reserve"];
+    for (const dimension of ["economy", "rezReserve"]) {
+      expect(reserve?.supportEvidence).toContainEqual(
+        expect.objectContaining({
+          cardId: 1155,
+          signal: "economy.rd_liquidation",
+          reason: `support:${dimension}`,
+        }),
+      );
+    }
+
+    const withoutIncome = buildDeckStrategyProfile({
+      ...snapshot,
+      deckSnapshotId: "musterlabor-without-technology-sell-off",
+      cards: snapshot.cards.filter(({ cardId }) => cardId !== 1155),
+    });
+    expect(
+      withoutIncome.strategyScores["corp.ambush_bluff"]?.runtimeBlockers,
+    ).toContain("hard_support_gap:low_rez_economy");
+  });
+
   it("keeps missing deck support explicit rather than manufacturing productive strategies", () => {
     const runner = buildDeckStrategyProfile(
       standardSnapshot("TRQ 13 – Masochism Rules"),
