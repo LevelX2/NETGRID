@@ -1,6 +1,6 @@
 # Globale Vorgaben für das Setdesign
 
-Stand: 2026-12-12
+Stand: 2026-12-18
 
 Diese Grundlage gilt für neue NETGRID-Sets, soweit ihr Setbrief keine
 spezifische Festlegung trifft. Sie beschreibt die gemeinsame Designrichtung.
@@ -87,6 +87,82 @@ brauchen durch Funktion und Kosten einen lohnenden Einsatzgrund. Das Team
 darf im beauftragten Umfang Kandidaten ändern, ersetzen oder streichen
 und hält das Setgerüst aktuell.
 
+## Kostenkurve, Liquidität und Spielfluss
+
+Zeige beim Setgerüst, bei jeder größeren Erweiterungsrunde und vor der
+Grunddesignfreigabe die Kostenverteilung als Tabelle oder Diagramm. Vergleiche
+Bestand und Entwurf mit passenden bestehenden Sets. Betrachte das Gesamtset,
+Korp und Runner getrennt und prüfe auffällige Kartentypen einzeln.
+
+Zähle jede Karte einmal mit ihren gedruckten Spiel-, Installations- oder
+Rezkosten. Zeige je Kostenwert Anzahl und Anteil an allen Karten mit festen
+Kosten in der jeweiligen Gruppe. Weise Agenden und variable Kosten separat
+aus. Berücksichtige MU, Aktionen, zusätzliche Zahlungen und Folgekosten bei
+der Bewertung der Spielbarkeit.
+
+Für breit angelegte Sets dienen diese Anteile als Orientierung. Begründe
+auffällige Abweichungen anhand von Setthema, Kartentypen und Spielweisen.
+Die Bereiche sind keine festen Quoten.
+
+| Credits | Anteil |
+| ------: | -----: |
+| 0       | 25–35 % |
+| 1       | 10–20 % |
+| 2       | 10–20 % |
+| 3       | 10–15 % |
+| 4–5     | 10–20 % |
+| 6–7     | 7–12 % |
+| ab 8    | 5–10 % |
+
+Prüfe für beide Seiten, welche Karten bei 0 Credits tatsächlich helfen.
+Unterscheide sofort nutzbare Effekte, einen kostenlosen Grundeffekt mit
+optionalen Ausgaben und Karten, die eine bestimmte Spielsituation,
+vorhandene Karten, weitere Finanzierung oder ein erhebliches Opfer verlangen.
+Ein kostenloser Kartenzug mit optionaler Installation hilft auch bei leerer
+Kasse. Ein kostenloser Programmtausch mit bezahlter Installation kann dagegen
+auf der Hand bleiben. Zeige für typische Hände zu Spielbeginn und nach einer
+großen Ausgabe, welche sinnvollen Züge ohne vorherige Geldbeschaffung bleiben.
+
+Gib beiden Seiten genügend kostenlose Möglichkeiten für Finanzierung,
+Kartennachschub, Vorbereitung und Gegenmaßnahmen. Prüfe bei Spezialkarten,
+ob Deckplatz, Bedingungen, Aktionen und Folgekosten den Nutzen bereits
+ausgleichen. Erwäge einen kleineren Effekt für 0 Credits oder eine Senkung
+von 2 auf 1. Vergleiche dabei den Nettovorteil und den Zeitpunkt, zu dem
+das Geld verfügbar sein muss.
+
+Plane auch einzelne teure Karten ein, die eigene Deckideen ermöglichen.
+Benenne für jede große Investition die Finanzierung, den besonderen Ertrag
+und das Gegenspiel. Eine Karte darf außerhalb ihres Deckkonzepts selten
+attraktiv sein. Prüfe, wie sich mehrere teure oder situative Karten auf
+derselben Hand auf den Spielfluss auswirken.
+
+## Setübergreifende Ähnlichkeitsprüfung
+
+Vergleiche vor der Grunddesignfreigabe jede neue und jede mechanisch
+geänderte Karte einschließlich reiner Kostenänderungen mit den aktuellen
+CardSpecs aller anderen regulären Sets. Beziehe auch das eigene Set und die
+übrigen Entwürfe der Runde ein. Suche nach Wirkung und Funktion im Deck,
+auch wenn Titel, Wortlaut oder Kartentyp voneinander abweichen.
+
+1. Stimmen Wirkung, Einsatzbedingungen und Kosten mit einer vorhandenen
+   Karte überein?
+2. Bleibt die Spielentscheidung bei leicht anderen Zahlen praktisch gleich?
+   Vergleiche auch Timing, Ziele, Aktionen, Folgekosten und Wiederholbarkeit.
+3. Macht der Entwurf die bisherige Karte in fast jeder Situation überflüssig?
+   Prüfe auch einen identischen Grundeffekt mit einem kostenlosen Bonus.
+4. In welchem Deck oder welcher Spielsituation lohnt sich welche der beiden
+   Karten? Benenne den konkreten Vorteil und den Preis der Wahl.
+5. Was passiert, wenn beide Karten zusammen ins Deck kommen? Prüfe, wie
+   zusätzliche Kopien desselben Effekts die Verlässlichkeit erhöhen und ob
+   sich Rabatte, Sperren oder wiederholte Nutzungen problematisch verstärken.
+
+Halte beim Entwurf die nächsten Treffer mit Set und Kartenkennung, den
+entscheidenden Unterschied und die Empfehlung fest. Vermerke auch, wenn
+kein naher Treffer vorliegt. Überarbeite unbeabsichtigte Doppelungen und
+prüfe die neue Fassung erneut. Begründe bewusst erhaltene Überschneidungen
+mit ihrer Rolle im Kartenpool. Kennzeichne offene Balancefragen und trenne
+theoretische Vergleiche von beobachteten Partien.
+
 ## Raritätsprofile
 
 Rarität gehört auch ohne zufällige Kartenverteilung zum Setgerüst. Sie
@@ -135,6 +211,32 @@ Strategische Tiefe entsteht durch klare Entscheidungen. Halte die Merklast
 mit wenigen zusammengehörigen Regeln und sichtbaren Zuständen klein. Setze
 komplexe Wechselwirkungen gezielt ein. Neue Mechaniken müssen ihren Aufwand
 spielerisch rechtfertigen.
+
+### Spielbarkeit mit physischen Karten
+
+Entwirf Effekte so, dass beide Seiten sie mit den Karten und gewöhnlichen
+Markern ohne elektronische Ereignishistorie zuverlässig abhandeln können.
+Bevorzuge gegenwärtig sichtbare Bedingungen und unmittelbare Auslöser.
+Prüfe zuerst, ob eine einfachere Voraussetzung oder ein anderer Zeitpunkt
+einen zusätzlichen Marker erspart.
+
+Vermeide rückwirkende Fragen, besonders aus der Hand oder von einer erst
+später gezogenen Karte. Unterscheide einen einzelnen, leicht erinnerlichen
+Vorgang von der Rekonstruktion einer Folge. Ein Runversuch im vorigen Zug
+ist leichter festzustellen als seine Reihenfolge, die Zahl verschiedener
+erfolgreicher Ziele, frühere ICE-Positionen oder die ununterbrochene
+Installationsdauer einer Karte. Behalte einen Rückblick nur bei, wenn sein
+Spielwert die Merklast rechtfertigt und beide Seiten ihn nachvollziehen
+können. Das Festhalten eines Ereignisses darf keine Handkarte verraten.
+
+Spiele bei jeder verzögerten Wirkung gedanklich eine Pause durch. Können
+beide Seiten danach Ziel, Dauer, noch verfügbare Nutzungen und den nächsten
+Auslöser eindeutig bestimmen? Prüfe dabei auch mehrere Exemplare, den
+Wechsel des Ziels und das Verlassen der Quelle. Prüfe abschließend am
+gesamten Set, was gleichzeitig mitgezählt werden müsste. Vereinfache
+problematische Abläufe, bevor du weitere Anzeigen oder Marker vorsiehst.
+
+### Kartentexte und Stärke
 
 Kartentexte nennen Entscheidungen, Bedingungen, Kosten, Ziele und Ausnahmen.
 Nutze gemeinsam definierte Begriffe wie Wartung und Reparatur, ohne ihre

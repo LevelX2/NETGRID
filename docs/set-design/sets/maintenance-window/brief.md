@@ -2,6 +2,17 @@
 
 Stand: 2026-12-05
 
+Der [Entwurf für 166 Karten](cost-curve-draft.md) vom 18.12.2026 bündelt
+56 vorgeschlagene Änderungen und 12 neue Karten zur Prüfung. Bis zur
+Freigabe bleiben die spielbaren CardSpecs maßgeblich.
+
+Die Entwurfsänderungen betreffen ausschließlich Wartungsfenster. Die fünf
+anderen Sets sind abgeschlossene Fremdentwicklungen und dienen als feste
+Vergleichsgrundlage. Deutsche Übersetzungen bleiben davon unberührt.
+Im Entwurf ersetzt die Nemesis-Abwehrzentrale (MW-C36) die bisherige
+Operation „Danke für Ihren Besuch“. Die Transferregel unten beschreibt
+für diese Karte weiterhin den spielbaren Bestand.
+
 Führender Brief für Wartungsfenster und seinen spielbaren Kartenbestand.
 Die 100 aktiven CardSpecs führen die heutigen
 Kartenregeln; ältere Kandidaten sind Anregungen. Der
@@ -169,7 +180,14 @@ verwenden diese Begriffe. Ältere Redline-/Override-Kandidaten belegen keine
 abweichende heutige Schlüsselwortregel. Bestehende Spielnachweise bleiben
 an ihre tatsächlich geprüfte Kartenfassung gebunden.
 
-## Wir kennen deine Freunde als Antwort auf viele Runs
+## Wir kennen deine Freunde (MW-C30)
+
+Im [Entwurf](cost-curve-draft.md) kostet die Graue Operation weiterhin 2 Credits.
+Die Korp trasht wahlweise 1 offen installierten Kontakt oder Cyberpunk des
+Runners oder sieht sich dessen Hand an. Beide Modi sind ohne vorherigen Run
+und ohne Tag verfügbar. Die [Subtypprüfung](subtype-review.md) zeigt die Ziele.
+
+### Spielbarer Bestand
 
 Die bestätigte Überarbeitung ersetzt die bisherige Vier-Ressourcen-Schwelle:
 Wir kennen deine Freunde kostet **2 Credits** und ist nach
