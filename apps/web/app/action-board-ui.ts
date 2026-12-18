@@ -192,6 +192,7 @@ export {
 export { runAwareActionButtonLabel } from "./action-board/run-label";
 export {
   actionButtonTone,
+  isRunWindowChoice,
   runWindowActions,
   splitRunWindowActionsByServer,
 } from "./action-board/run-actions";

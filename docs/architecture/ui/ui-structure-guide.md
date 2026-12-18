@@ -812,6 +812,11 @@ Regelabsätze ohne Marker bleiben Textabsätze; sie erhalten kein erfundenes Sym
 
 ## Run-Stufen und Aktionssymbole
 
+Das Run-Fenster übernimmt nur gebundene Einzelentscheidungen mit genau
+einer Pflichtauswahl ohne eigenes Zahlungsformular. Betragseingaben wie
+die ICE-Rezzahlung sowie optionale und mehrfache Auswahlen bleiben in
+allen Darstellungen im Aktionsbereich verfügbar.
+
 Im Run-Fenster beginnen die Phasennamen links auf derselben Textachse;
 die Phasensymbole stehen rechts. Aktionsbuttons reservieren feste Spalten
 für Aktions- und Serversymbol, auch wenn das Serversymbol fehlt. Ihre
