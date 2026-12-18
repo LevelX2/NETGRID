@@ -337,6 +337,8 @@ export function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source ===
       "runner.draw_then_optional_grip_install" ||
     context.input.playerView.pendingChoice?.source ===
+      "runner.install_then_central_run" ||
+    context.input.playerView.pendingChoice?.source ===
       "runner_start.reserve_trade" ||
     context.input.playerView.pendingChoice?.source ===
       "runner.trashed_program_reserve" ||

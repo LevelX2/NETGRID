@@ -75,6 +75,13 @@ export type RunnerDevelopmentSignal = (
   value: number;
   evidenceCode: string;
   evidenceCodes?: string[];
+  centralRunChoice?: {
+    choiceId: string;
+    actionId: string;
+    stateVersion: number;
+    sourceCardId: string;
+    selectedOptionId: string;
+  };
   startInstallOverloadChoice?: { choiceId: string; actionId: string; stateVersion: number; sourceCardId: string; selectedOptionId: "overload" | "decline" };
   hardwareRevealChoice?: { choiceId: string; actionId: string; stateVersion: number; sourceCardId: string; selectedOptionId: string };
   freeMaintenanceChoice?: {

@@ -1112,6 +1112,20 @@ function catalogMechanicsContradictDirectSubroutines(
 function supportedSubroutine(
   subroutine: CardPlanningSubroutine | VisibleEffectiveSubroutine,
 ): boolean {
+  // Neither Runner-selected trash nor a one-off return to the outermost
+  // ICE guarantees a stop. Give the Runner the intact rig and a direct
+  // passage to the remaining routines, including the eventual hard ETR.
+  if (subroutine.type === "runner_select_installed_trash")
+    return (
+      "runnerSelectedTrashTargetType" in subroutine &&
+      (subroutine.runnerSelectedTrashTargetType === "program" ||
+        subroutine.runnerSelectedTrashTargetType === "hardware")
+    );
+  if (subroutine.type === "first_encounter_outermost_rewind")
+    return (
+      "firstOutermostRewindAvailable" in subroutine &&
+      typeof subroutine.firstOutermostRewindAvailable === "boolean"
+    );
   if (subroutine.type === "choose_mode")
     return readVisiblePrintedModeFamily(subroutine) !== undefined;
   if (subroutine.type === "end_the_run_if_runner_icebreaker_counter")
