@@ -742,6 +742,31 @@ export function runnerRunWindowActionAssessments(
       runRiskReassessment,
     );
   }
+  const deflection = compareCurrentEncounterDeflection(
+    input,
+    (action) => assessments[action.actionId]?.admissible === true,
+  );
+  if (
+    deflection &&
+    assessments[deflection.continueActionId]?.admissible === true
+  ) {
+    const excludedActionIds = deflection.protectTarget
+      ? [...deflection.discountedBreakIds, deflection.continueActionId]
+      : deflection.discountedBreakIds;
+    for (const actionId of excludedActionIds) {
+      const reason = actionId === deflection.continueActionId
+        ? "run_plan_target_preserving_break_available"
+        : "run_plan_redirect_prefer_continuation";
+      assessments[actionId] = {
+        admissible: false,
+        evidenceCodes: [
+          `runner_run_window_action_excluded:${reason}`,
+          ...deflection.evidence,
+        ],
+      };
+    }
+  }
+
   const admittedAccessPreservingContinue = input.legalActions.some(
     (action) =>
       action.type === "continue_run" &&
@@ -2291,33 +2316,10 @@ function runnerRunWindowPlanStepExclusion(
     };
   }
 
-  const deflection = compareCurrentEncounterDeflection(
-    input,
-    (offer) =>
-      dependencies.runnerEncounterActionExclusion(
-        input,
-        offer,
-        runnerRunWindowEncounterRequiredHandFloor(runOrigin, input),
-      ) === undefined,
-  );
-  if (deflection) {
-    if (deflection.discountedBreakIds.has(action.actionId))
-      return {
-        key: "run_plan_redirect_prefer_continuation",
-        label: "Die Umlenkung ist den Breakpreis nicht wert",
-        reason: deflection.evidence.join("|"),
-      };
-    if (
-      action.actionId === deflection.continueActionId &&
-      deflection.protectTarget
-    )
-      return {
-        key: "run_plan_target_preserving_break_available",
-        label: "Der bezahlbare Break erhält den besseren Runpfad",
-        reason: deflection.evidence.join("|"),
-      };
+  // The exact redirect quote is compared across independently admitted
+  // actions after this plan has enforced its current action and budget rules.
+  if (run.phase === "encounter_ice" && run.classicDeflectionQuote)
     return undefined;
-  }
 
   if (
     action.type !== "continue_run" ||

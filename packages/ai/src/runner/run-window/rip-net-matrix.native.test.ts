@@ -7,7 +7,10 @@ import {
 import type { GameState, LegalAction, PlayerAction } from "@netgrid/shared";
 import { expect, it } from "vitest";
 import { netMatrixFixture } from "../../../../../tests/cards/net-matrix-technology/fixture";
-import { apply } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  apply,
+  putCorpRootInRemote,
+} from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -118,4 +121,28 @@ it("does not spend a click starting a known unaffordable basic Run", () => {
   const out = play(f.state, result.action, result.choices);
   expect(out.run).toBeUndefined();
   replay(f.state, out);
+});
+
+it("classifies an offered remote run with a proven unpaid scored toll without spending its click", () => {
+  const f = netMatrixFixture({ copies: 1, tags: 2, credits: 0 });
+  putCorpRootInRemote(f.state, 1103);
+  const remote = (a: LegalAction) =>
+    a.type === "start_run" && a.payload?.serverId === "r1";
+  const blocked = getLegalActions(f.state, "runner").find(remote)!;
+  expect(blocked.payload).toMatchObject({
+    scoredRunStartTollForecastCredits: 2,
+    scoredRunStartTollForecastUnpayable: true,
+  });
+  const result = decide(f.state);
+  expect(result.action.type).not.toBe("start_run");
+  const after = play(f.state, result.action, result.choices);
+  expect(after.run).toBeUndefined();
+  replay(f.state, after);
+
+  const funded = structuredClone(f.state);
+  funded.runner.credits = 2;
+  const offer = getLegalActions(funded, "runner").find(remote)!;
+  expect(offer.payload?.scoredRunStartTollForecastUnpayable).not.toBe(true);
+  const toll = apply(funded, "runner", remote);
+  expect(decide(toll).choices).toMatchObject({ selectedOptionIds: ["pay"] });
 });
