@@ -184,11 +184,11 @@
       "title": "Trapdoor",
       "art": "data/card-assets/localized/de/art/onr_classic_014_trapdoor.png",
       "artSHA256": "4934fb5735114b4508e25980b9d3ae446963d0d80de202f85df8e4fbe8f7f5c9",
-      "frenchRulesSHA256": "a741a2673b03ce3a6570ab74b8a8c5909d8518ad62c7aee5e1d9e7aeeb8be528",
+      "frenchRulesSHA256": "1e392f598a7ff1553ec7e8253a9b3ad121e792ffb4c88a79e9a21f0bbbe58f7d",
       "printedSpecSHA256": "0cfe0b105e84dc1e97b5bfc3fd735d27b398980ba005379c235eda457ad3e779",
       "file": "onr_classic_014_trapdoor-fr-sans-titre.webp",
-      "sha256": "4547039ce26f4a72e78b1b0f5bd3a776e341621361e31a735b2ef6f72246a1e9",
-      "ruleFont": 28
+      "sha256": "58327461cfa182a7e6819d125b1d9456e81a8c65235921999a2f2fe226f1ec0b",
+      "ruleFont": 28.5
     },
     {
       "cardDefinitionId": 19,

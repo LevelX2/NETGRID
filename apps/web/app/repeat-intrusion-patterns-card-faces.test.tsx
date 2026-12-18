@@ -160,8 +160,9 @@ describe("Repeat Intrusion Patterns added card faces", () => {
       expect(entry!.title).toEqual({
         de: view.localizations?.de?.title,
         en: view.title,
+        fr: view.localizations?.fr?.title ?? view.title,
       });
-      for (const locale of ["de", "en"] as const) {
+      for (const locale of ["de", "en", "fr"] as const) {
         expect(cardImageLanguage(cardId, locale)).toBe(locale);
         expect(fullCardImageAsset(cardId, locale)).toEqual({
           printingId: entry!.printingId,
@@ -173,10 +174,8 @@ describe("Repeat Intrusion Patterns added card faces", () => {
           kind,
         );
       }
-      expect(cardImageLanguage(cardId, "fr")).toBe("en");
-      expect(fullCardImageAsset(cardId, "fr")).toBeUndefined();
       expect(localCardImageUrl(cardId, { language: "fr" })).toBe(
-        `/api/card-images/${cardId}?v=${entry!.en.sha256}&source=netgrid`,
+        `/api/card-images/${cardId}?skin=fr&v=${entry!.fr.sha256}&source=netgrid`,
       );
     },
   );

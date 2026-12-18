@@ -57,6 +57,51 @@ export async function validateFullCardImage(
   }
 }
 
+/** Keep the shell's original pixels outside the title, including translucent edges. */
+export async function encodeTitledCard(
+  shell: Buffer,
+  rendered: Buffer,
+): Promise<Buffer> {
+  const raw = {
+    width: FULL_CARD_WIDTH,
+    height: FULL_CARD_HEIGHT,
+    channels: 4 as const,
+  };
+  const decode = async (bytes: Buffer) => {
+    const { data, info } = await sharp(bytes, {
+      failOn: "warning",
+      limitInputPixels: raw.width * raw.height,
+    })
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    if (
+      info.width !== raw.width ||
+      info.height !== raw.height ||
+      info.channels !== 4
+    )
+      throw invalidImage("title");
+    return data;
+  };
+  const [base, face] = await Promise.all([decode(shell), decode(rendered)]);
+  let changed = false;
+  for (let i = 0; i < base.length; i += 4) {
+    const x = (i / 4) % raw.width,
+      y = Math.floor(i / 4 / raw.width);
+    if (x >= 45 && x < 590 && y >= 35 && y < 116) {
+      if (base.readUInt32LE(i) !== face.readUInt32LE(i)) changed = true;
+      base.writeUInt32LE(face.readUInt32LE(i), i);
+    } else if (
+      base[i + 3] !== face[i + 3] ||
+      (base[i + 3] === 255 && base.readUInt32LE(i) !== face.readUInt32LE(i))
+    ) {
+      throw new Error("CARD_TITLE_OUT_OF_BOUNDS");
+    }
+  }
+  if (!changed) throw new Error("CARD_TITLE_MISSING");
+  return encodeFullCardImage(await sharp(base, { raw }).png().toBuffer());
+}
+
 /** Build-time only: preserve every visible RGBA pixel and the full resolution. */
 export async function encodeFullCardImage(png: Buffer): Promise<Buffer> {
   const source = sharp(png, {
