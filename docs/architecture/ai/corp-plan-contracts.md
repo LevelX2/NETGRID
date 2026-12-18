@@ -445,6 +445,42 @@ müssen zusammen übernommen werden. Die Felder `additionalDefense` und
 `alternativeSite` liegen nur im internen Nachweis. Sie kennzeichnen die
 Herkunft eines Angebots und sind keine Merkmale des Bewerters.
 
+#### Vertrag für zusätzliche Planvarianten
+
+Für weitere Module gilt in der gemeinsamen Versuchsauswahl dieselbe
+Schnittstelle. Das Fachmodul liefert über `discover`, `assess` und
+`materialize` ausführbare Wege. Der Planer bildet daraus mit
+[`describeStrategyLine`](../../../packages/ai/src/plans/corp-strategic-offers.ts)
+die bewertbare `option` vom Typ `CorpStrategicOffer` und separat die
+interne `binding` für die Ausführung.
+
+| Teil | Inhalt |
+| --- | --- |
+| Ziel und Ausführung | `role`, `provider`, `site` und `investment` unterscheiden Hauptaufgabe, ausführendes Modul, Ort und ersten Schritt. |
+| Kosten und Folge | `immediate`, bei ICE `installation` und `forecast` beschreiben Kosten, bekannte Folgeschritte, verbleibende Mittel, Reserven und die Grenze der Vorschau. |
+| Interne Bindung | `binding` hält Kandidat, Linie, Auftrag, ausführende Instanz, Bedarf, Aktion, Ort und projizierte Schritte für den Vollzug fest. Diese IDs bleiben außerhalb der Bewertung. |
+
+Ein zusätzlicher Weg durchläuft dieselbe Prioritäts-, Verpflichtungs-
+und Zugrestprüfung. Die bestehende Referenz bleibt separat ausführbar.
+Bei gleichem Erstbefehl bündelt der aktuelle Portfoliovergleich die Wege
+weiterhin. Verschiedene spätere Absichten sind damit nur eingeschränkt
+vergleichbar.
+
+**Verteidigung als erstes Beispiel.** Im Simulator aktiviert
+`defenseVariants: true` bei `mode: "evaluate"`, `scope: "portfolio"` und
+der vollständigen `earlyDefense`-Konfiguration die erweiterte Auswahl.
+Die Referenz prüft in den ersten drei Corp-Zügen den günstigsten
+zusätzlichen Stopp je gefährdeter Zentrale. Die Erweiterung behält
+alle einzeln qualifizierten Stopps für HQ und F&E auch in späteren
+Zügen. Sie verlangt eine bekannte Zuteilung und Hinweise auf Druck
+(erwarteter Agendaverlust, Mehrfachzugriff oder kürzlicher Zugriff).
+Terminale Gefahr bleibt der dringlichen Verteidigung vorbehalten.
+Die [Schichtprüfung](../../../packages/ai/src/corp/defense/ice-layer-review.ts)
+prüft Einbau, Rez-Preis, Wertungsbudget und Eignung der Position.
+Die Beträge gelten je Alternative. Sie belegen weder einen garantierten
+Stopp noch die gleichzeitige Finanzierbarkeit aller Varianten.
+Die Prüfung geplanter Folgeschritte verwendet dieselbe Auswahl.
+
 #### Nutzen eines Geldschritts
 
 Die [Finanzierungsprüfung](../../../packages/ai/src/plans/corp-credit-use.ts)
