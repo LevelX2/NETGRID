@@ -53,6 +53,7 @@ export function visibleCorpAccessDamagePaymentQuote(
     cardImplementationForDefinitionId(sourceDefinitionId)?.accessEffects?.[
       Number(index)
     ];
+  if (effect?.cost?.kind === "remove_all_source_advancement") return undefined;
   if (effect?.cost?.kind !== "corp_may_pay_credits")
     throw Error("corp_access_damage_payment_quote_source_invalid");
   const variable = effect.cost.repeat === "per_damage_increment";

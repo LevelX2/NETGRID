@@ -66,6 +66,13 @@ export type CardCreditGainContinuation =
       creditGainOrdinal: number;
     }
   | {
+      kind: "corp_discard_gain_draw";
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      sourceAbilityId: CanonicalCapabilityId;
+      turnSerial: number;
+    }
+  | {
       kind: "corp_root_rez_obligation";
       sourceCardId: CardInstanceId;
       sourceDefinitionId: CardDefinitionId;
@@ -170,6 +177,7 @@ export type PendingAddTagContinuation =
       serverId: Exclude<ServerId, "new_remote">;
       tags: number;
       runnerTagsBefore: number;
+      receivedTags?: number;
     }
   | {
       kind: "run_end_cleanup";

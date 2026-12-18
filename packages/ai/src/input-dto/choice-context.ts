@@ -13,6 +13,8 @@ export type ChoiceContext = Readonly<{
   ownAgendaPoints: number;
   ownScoreArea: readonly VisibleCard[];
   ownGrip: readonly VisibleCard[];
+  opponentRig?: readonly VisibleCard[];
+  publicSetAside?: readonly VisibleCard[];
   ownRig: readonly VisibleCard[];
   ownHeap?: readonly VisibleCard[];
   servers: readonly PlayerView["servers"][number][];

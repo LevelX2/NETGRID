@@ -381,8 +381,10 @@ export function canPlayCorpUtilityOperation(
       return true;
     case "return_installed_runner_title_copies":
       return canPlayRunnerTitleRecall(host.state, _definition, utility);
+    case "trash_open_runner_resource_or_look_grip":
+      return true;
     case "trash_unique_resource_or_remove_heap_then_bad_publicity":
-      return runnerPublicZoneDisruptionTargets(host.state).length > 0;
+      return runnerPublicZoneDisruptionTargets(host.state, utility).length > 0;
     case "trash_up_to_from_rd_gain_credits":
       return true;
     case "draw_corp_cards_then_order_hq_on_rd":
@@ -508,8 +510,9 @@ export function resolveCorpUtilityOperation(
         host.zones.returnRunnerTitleCopies,
       );
       return;
+    case "trash_open_runner_resource_or_look_grip":
     case "trash_unique_resource_or_remove_heap_then_bad_publicity":
-      resolveRunnerPublicZoneDisruption(host.state, legalAction, definition);
+      resolveRunnerPublicZoneDisruption(host.state, legalAction, definition, utility);
       return;
     case "trash_up_to_from_rd_gain_credits":
       resolveTrashUpToFromRd(host.state, legalAction, definition, utility);
@@ -1009,7 +1012,8 @@ export function cardImplementationOperationLegalActions(
     return [result];
   }
   if (
-    utility?.kind === "trash_unique_resource_or_remove_heap_then_bad_publicity"
+    utility?.kind === "trash_unique_resource_or_remove_heap_then_bad_publicity" ||
+    utility?.kind === "trash_open_runner_resource_or_look_grip"
   )
     return runnerPublicZoneDisruptionActions(
       host.state,

@@ -10,6 +10,7 @@ import {
   toPublicEventForSide,
 } from "../../index";
 import { CARD_DEFINITIONS } from "../../card-definitions";
+import { addCorpCardToHqForTest } from "../../test-fixtures/index-test-helpers";
 import {
   apply,
   putCorpRootInRemote,
@@ -67,7 +68,7 @@ describe("finite hosted ICE rez reserves", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.state.corp.credits).toBe(0);
-    expect(result.state.cardInstances[f.station!]!.counters?.bit).toBe(4);
+    expect(result.state.cardInstances[f.station!]!.counters?.bit).toBe(2);
     const replay = replayEvents(
       initial,
       result.state.eventLog.slice(initial.eventLog.length),
@@ -171,7 +172,7 @@ describe("finite hosted ICE rez reserves", () => {
     expect(
       getLegalActions(f.state, "corp").some((a) => a.type === "rez_ice"),
     ).toBe(false);
-    expect(f.state.cardInstances[f.station!]!.counters?.bit).toBe(5);
+    expect(f.state.cardInstances[f.station!]!.counters?.bit).toBe(3);
   });
   it("retains Switch It On, Please's paid action and real three-credit reduction while its separate rez payment is chosen", () => {
     const f = reserveFixture({
@@ -206,7 +207,7 @@ describe("finite hosted ICE rez reserves", () => {
     expect(state.corp.clicks).toBe(clicks - 1);
     expect(state.corp.credits).toBe(0);
     expect(state.cardInstances[f.ice]!.rezzed).toBe(true);
-    expect(state.cardInstances[f.station!]!.counters?.bit).toBe(2);
+    expect(state.corp.archives).toContain(f.station);
     const replay = replayEvents(
       initial,
       state.eventLog.slice(initial.eventLog.length),
@@ -305,8 +306,8 @@ describe("finite hosted ICE rez reserves", () => {
     );
   });
   it("does not treat the ICE reserve as credits for a root rez, advance, installation or unrelated operation", () => {
-    const f = reserveFixture({ main: true, cash: 0, extraCorpIds: [649] });
-    const node = putCorpRootInRemote(f.state, 657);
+    const f = reserveFixture({ main: true, cash: 0, extraCorpIds: [649, 541] });
+    const node = putCorpRootInRemote(f.state, 541);
     expect(quoteCorpRootRezCost(f.state, node).canPay).toBe(false);
     expect(quoteCorpRezCost(f.state, f.ice).canPay).toBe(true);
     const agenda = putCorpRootInRemote(f.state, 656);
@@ -320,25 +321,35 @@ describe("finite hosted ICE rez reserves", () => {
     expect(f.state.corp.credits).toBe(0);
     expect(f.state.cardInstances[f.agendas[0]!]!.counters?.bit).toBe(5);
   });
-  it("adds five to an existing derezzed station remainder and cannot fund its own rez from that remainder", () => {
-    const f = reserveFixture({ agendas: 0, main: true, cash: 2 });
-    const node = putCorpRootInRemote(f.state, 657);
-    f.state.cardInstances[node]!.counters = { bit: 2 };
-    const initial = structuredClone(f.state),
-      state = apply(
-        f.state,
-        "corp",
-        (a) => a.type === "rez_card" && a.source === node,
-      );
+  it("rezzes both copies at zero credits, adding three to each separate reserve", () => {
+    const f = reserveFixture({ agendas: 0, main: true, cash: 0 });
+    const first = putCorpRootInRemote(f.state, 657);
+    f.state.cardInstances[first]!.counters = { bit: 2 };
+    const second = addCorpCardToHqForTest(f.state, 657, "second_rack");
+    const initial = structuredClone(f.state);
+    let state = apply(
+      f.state,
+      "corp",
+      (a) => a.type === "rez_card" && a.source === first,
+    );
+    state = apply(
+      state,
+      "corp",
+      (a) =>
+        a.type === "install_card" &&
+        a.source === second &&
+        a.payload?.serverId === "new_remote",
+    );
+    state = apply(
+      state,
+      "corp",
+      (a) => a.type === "rez_card" && a.source === second,
+    );
     expect(state.corp.credits).toBe(0);
-    expect(state.cardInstances[node]!.counters?.bit).toBe(7);
-    const noCash = structuredClone(initial);
-    noCash.corp.credits = 0;
-    expect(
-      getLegalActions(noCash, "corp").some(
-        (a) => a.type === "rez_card" && a.source === node,
-      ),
-    ).toBe(false);
+    expect(state.cardInstances[first]!.counters?.bit).toBe(5);
+    expect(state.cardInstances[second]!.counters?.bit).toBe(3);
+    expect(state.cardInstances[first]!.rezzed).toBe(true);
+    expect(state.cardInstances[second]!.rezzed).toBe(true);
     const replay = replayEvents(
       initial,
       state.eventLog.slice(initial.eventLog.length),
@@ -370,7 +381,7 @@ describe("finite hosted ICE rez reserves", () => {
       }).ok,
     ).toBe(false);
     expect(state.cardInstances[f.ice]!.rezzed).toBe(false);
-    expect(state.cardInstances[f.station!]!.counters?.bit).toBe(5);
+    expect(state.cardInstances[f.station!]!.counters?.bit).toBe(3);
   });
   it("loads five on score and automatically pays without a quantity choice", () => {
     const f = reserveFixture();
@@ -404,8 +415,9 @@ describe("finite hosted ICE rez reserves", () => {
     );
     if (!result.ok) return;
     expect(result.state.corp.credits).toBe(0);
-    for (const id of [...f.agendas, f.station!])
+    for (const id of f.agendas)
       expect(result.state.cardInstances[id]!.counters?.bit).toBe(5);
+    expect(result.state.cardInstances[f.station!]!.counters?.bit).toBe(3);
   });
   it("combines chosen partial amounts from several sources and normal credits without draining other sources", () => {
     const f = reserveFixture({ agendas: 2, station: true, cash: 1 });
@@ -424,12 +436,12 @@ describe("finite hosted ICE rez reserves", () => {
     expect(result.state.cardInstances[f.agendas[1]!]!.counters?.bit ?? 0).toBe(
       0,
     );
-    expect(result.state.cardInstances[f.station!]!.counters?.bit).toBe(4);
+    expect(result.state.cardInstances[f.station!]!.counters?.bit).toBe(2);
   });
   it("trashes an exhausted installed source after payment while retaining exhausted scored sources", () => {
-    const f = reserveFixture({ station: true, iceTitle: "Cerberus", cash: 1 });
+    const f = reserveFixture({ station: true, iceTitle: "Cerberus", cash: 3 });
     const state = apply(f.state, "corp", (a) => a.type === "rez_ice");
-    const result = reservePayment(state, [[f.station!, 5]]);
+    const result = reservePayment(state, [[f.station!, 3]]);
     expect(result.ok, !result.ok ? JSON.stringify(result.error) : "").toBe(
       true,
     );
@@ -452,7 +464,7 @@ describe("finite hosted ICE rez reserves", () => {
     ).toBe(false);
     const event = toPublicEventForSide(state.eventLog.at(-1)!, "runner");
     expect(JSON.stringify(event)).not.toContain(f.iceDefinition.title);
-    expect(state.cardInstances[f.station!]!.counters?.bit).toBe(5);
+    expect(state.cardInstances[f.station!]!.counters?.bit).toBe(3);
     const result = reservePayment(state, [[f.station!, 3]]);
     expect(result.ok, !result.ok ? JSON.stringify(result.error) : "").toBe(
       true,

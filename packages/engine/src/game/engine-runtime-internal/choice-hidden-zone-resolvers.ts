@@ -127,7 +127,16 @@ export function createChoiceHiddenZoneResolvers(
     if (!choice || !choice.source.startsWith("p3_33.private_look"))
       throw new Error("Es ist keine private Look-Choice offen.");
     const [, reason, sourceCardId, zone] = choice.source.split(":");
-    if (zone !== "rd" && zone !== "hq" && zone !== "runner_stack")
+    if (zone === "runner_grip") {
+      const currentSource = sourceCardId && state.cardInstances[sourceCardId];
+      if (reason !== "corp_operation" || choice.side !== "corp" || legalAction.side !== "corp" ||
+        !currentSource || !state.corp.archives.includes(currentSource.instanceId) ||
+        choice.sourceCardInstanceId !== currentSource.instanceId ||
+        choice.sourceCardDefinitionId !== currentSource.definitionId ||
+        choice.options.filter((option) => option.selectable === false).some((option) =>
+          typeof option.value !== "string" || !state.runner.grip.includes(option.value)))
+        throw Error("operation_private_grip_look_stale");
+    } else if (zone !== "rd" && zone !== "hq" && zone !== "runner_stack")
       throw new Error("Die private Look-Zone ist ungueltig.");
     const privateLookCount = choice.options.filter((option) =>
       option.id.startsWith("card_"),

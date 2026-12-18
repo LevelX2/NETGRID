@@ -233,7 +233,7 @@ export function resumeSuccessfulRunTagToll(
     continuation,
     "tag",
     0,
-    Math.max(0, state.runner.tags - continuation.runnerTagsBefore),
+    continuation.receivedTags ?? Math.max(0, state.runner.tags - continuation.runnerTagsBefore),
   );
   if (!state.winner) resume();
 }

@@ -250,6 +250,9 @@ export function corpFunctions(
     case "trash_runner_resources_if_tagged":
       add("tag.payoff", "tag.resource_trash");
       break;
+    case "trash_open_runner_resource_or_look_grip":
+      add("resource.trash");
+      break;
     case "trash_unique_resource_or_remove_heap_then_bad_publicity":
       add("resource.trash", "risk.bad_publicity");
       break;
@@ -360,11 +363,19 @@ export function corpFunctions(
       case "next_encounter_unless_fully_break_damage":
         add("ice.future_pressure", "corp_ice.future_damage");
         break;
+      case "corp_burn_hosted_ice_trash_program":
+        add("ice.future_pressure", "corp_ice.conditional_program_trash");
+        break;
+      case "first_encounter_outermost_rewind":
+        add("ice.future_pressure", "tax.ice");
+        break;
       case "random_resume_from_rezzed_ice_back_or_jack_out":
         add("ice.future_pressure", "risk.random_outcome");
         break;
     }
   }
+  if (e.corpStartIceConvoy)
+    add("ice.corp_reorder", "ice.future_pressure");
   if (e.iceEncounter?.kind === "roll_die_set_ice_subtype")
     add("risk.random_outcome", "corp_ice.conditional_end_run");
   if (e.iceEncounter?.kind === "roll_die_strength_or_derez_auto_pass")

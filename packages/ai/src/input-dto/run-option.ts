@@ -1,4 +1,7 @@
-import { isCardDefinitionId } from "@netgrid/shared";
+import {
+  isCardDefinitionId, RUNNER_RUN_COUNTER_BYPASS_ALLOCATE,
+  RUNNER_RUN_COUNTER_BYPASS_APPROACH, type PlayerView,
+} from "@netgrid/shared";
 import { currentRunStartIceMoveTarget } from "../actions/run-start-ice-move-facts";
 import { currentRunStartIceStrengthTarget } from "../actions/run-start-ice-strength-facts";
 import { isNonEmptyString } from "./values";
@@ -23,7 +26,43 @@ export function sanitizeRunMetadata(
   option: ChoiceOption,
   value: OptionValue,
   metadata: OptionMetadata,
+  run?: PlayerView["run"],
 ) {
+  if (
+    choice.source === RUNNER_RUN_COUNTER_BYPASS_ALLOCATE ||
+    choice.source === RUNNER_RUN_COUNTER_BYPASS_APPROACH
+  ) {
+    const isAllocate = choice.source === RUNNER_RUN_COUNTER_BYPASS_ALLOCATE;
+    const stage = isAllocate ? "allocate" : "approach";
+    if (playerViewSide !== "runner" || choice.side !== "runner" ||
+        choice.stateVersion !== playerViewStateVersion || !run ||
+        choice.choiceId !== `run_counter_bypass_${stage}:${run.runId}:${playerViewStateVersion}` ||
+        !isCardDefinitionId(choice.sourceCardDefinitionId) ||
+        !isNonEmptyString(choice.sourceCardInstanceId))
+      throw Error("invalid_run_counter_bypass_option_binding");
+    if (!isAllocate && option.id === "normal" && value === false) return undefined;
+    const m = option.metadata;
+    const fort = servers.find((server) => server.id === run.attackedServerId);
+    const remaining = m?.runCounterBypassUsesRemaining;
+    if (!fort || m?.targetServerId !== fort.id ||
+        typeof remaining !== "number" || !Number.isSafeInteger(remaining) || remaining < 0)
+      throw Error("invalid_run_counter_bypass_option_budget");
+    if (isAllocate) {
+      const amount = m.amount;
+      if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0 ||
+          option.id !== `spend_${value}` || typeof amount !== "number" ||
+          !Number.isSafeInteger(amount) || amount < 0)
+        throw Error("invalid_run_counter_bypass_allocation_option");
+      return { amount, targetServerId: fort.id, runCounterBypassUsesRemaining: remaining };
+    }
+    const position = m.targetIcePosition;
+    if (option.id !== "bypass" || value !== true || remaining === 0 ||
+        run.phase !== "approach_ice" || typeof position !== "number" ||
+        !Number.isSafeInteger(position) || position < 0 || !fort.ice[position])
+      throw Error("invalid_run_counter_bypass_approach_option");
+    return { targetServerId: fort.id, targetIcePosition: position, runCounterBypassUsesRemaining: remaining };
+  }
+
   if (
     playerViewSide === "runner" &&
     choice.side === "runner" &&

@@ -6,10 +6,10 @@ import {
 import type { CardSpec } from "./contracts";
 import { cardSpec } from "./specs/maintenance-window/mw_r70_freshly-rigged.card-spec";
 
-it("preserves reserved identities and closed condition through the canonical contract", () => {
+it("preserves reserved identities and Double event sequence through the canonical contract", () => {
   const spec = finalizeCardSpec(cardSpec);
   expect(JSON.parse(JSON.stringify(spec))).toEqual(cardSpec);
-  expect(Object.isFrozen(spec.engine.abilities![0]!.condition)).toBe(true);
+  expect(Object.isFrozen(spec.engine.runnerEventLongtail)).toBe(true);
   expect(spec.identity).toMatchObject({
     cardDefinitionId: 1240,
     title: "Freshly Rigged",
@@ -32,11 +32,18 @@ it("preserves reserved identities and closed condition through the canonical con
     kind: "fixed",
     credits: 1,
   });
-  expect(spec.engine.characteristics.subtypes).toEqual([]);
+  expect(spec.engine.characteristics.subtypes).toEqual(["double"]);
+  expect(spec.engine.runnerEventLongtail).toMatchObject({
+    kind: "install_grip_then_central_run",
+    additionalClicks: 1,
+    allowedServers: ["hq", "rd"],
+    additionalAccesses: 2,
+    installPayment: "normal",
+  });
 });
 
-it("rejects identity-bearing or unsupported parameters on the historical condition", () => {
+it("rejects identity-bearing or unsupported parameters on the paid install-and-run sequence", () => {
   const spec = JSON.parse(JSON.stringify(cardSpec));
-  spec.engine.abilities[0].condition.cardId = "hidden";
+  spec.engine.runnerEventLongtail.cardId = "hidden";
   expect(() => assertCardSpecContract(spec as CardSpec)).toThrow();
 });

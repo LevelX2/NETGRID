@@ -35,7 +35,7 @@ export function quoteInstalledFixedTagAvoidance(
       consumedSourceIds.has(card.instanceId)
     )
       continue;
-    for (const cost of visibleSingleTagAvoidanceCosts(card)) {
+    for (const cost of visibleSingleTagAvoidanceCosts(card, "during_run_preserving_path")) {
       if (
         cost.kind === "credit" &&
         Number.isSafeInteger(cost.amount) &&

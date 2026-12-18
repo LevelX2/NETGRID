@@ -8,6 +8,10 @@ export type StateDependentCreditEffect = GainCreditsEffectImplementation & {
         amountIfMet: number;
       }
     | {
+        kind: "controller_has_installed_unrezzed_ice";
+        amountIfMet: number;
+      }
+    | {
         kind: "per_installed_runner_resource_subtype";
         subtype: string;
       };
@@ -41,7 +45,11 @@ export function stateDependentCreditEffect(
   const installed =
     effect.kind === "gain_credits" &&
     condition?.kind === "per_installed_runner_resource_subtype";
-  if (!threshold && !installed) return;
+  const unrezzedIceAlternative =
+    effect.kind === "gain_credits" &&
+    condition?.kind === "controller_has_installed_unrezzed_ice" &&
+    Object.hasOwn(condition, "amountIfMet");
+  if (!threshold && !installed && !unrezzedIceAlternative) return;
   const keys = ["kind", "recipient", "amount", "condition", "visibility"];
   if (
     Object.keys(effect).some((key) => !keys.includes(key)) ||
@@ -54,12 +62,18 @@ export function stateDependentCreditEffect(
         Object.keys(condition!).some(
           (key) => !["kind", "maximumCredits", "amountIfMet"].includes(key),
         )
-      : effect.recipient !== "controller" ||
-        typeof condition!.subtype !== "string" ||
-        !/^[a-z][a-z0-9_]*$/u.test(condition!.subtype) ||
-        Object.keys(condition!).some(
-          (key) => !["kind", "subtype"].includes(key),
-        ))
+      : unrezzedIceAlternative
+        ? !nonnegativeInteger(condition!.amountIfMet) ||
+          effect.recipient !== "controller" ||
+          Object.keys(condition!).some(
+            (key) => !["kind", "amountIfMet"].includes(key),
+          )
+        : effect.recipient !== "controller" ||
+          typeof condition!.subtype !== "string" ||
+          !/^[a-z][a-z0-9_]*$/u.test(condition!.subtype) ||
+          Object.keys(condition!).some(
+            (key) => !["kind", "subtype"].includes(key),
+          ))
   )
     throw Error("unsupported_state_dependent_credit_effect");
   return value as StateDependentCreditEffect;

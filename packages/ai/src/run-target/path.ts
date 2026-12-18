@@ -1175,12 +1175,17 @@ function evaluateRunnerRunPath(
     runnerRunProjectionPreservesNormalAccess(params.input, projection),
   );
   const developsArchiveService = archiveServiceDevelopmentValue(params.input,projection) > 0;
+  const bankCredits = installedRunPayoff.centralRunCreditBankCredits ?? 0;
+  const earnsCentralBankIncome =
+    path.canReachAccess &&
+    bankCredits > 0 &&
+    creditsAfterRun + bankCredits > params.input.playerView.own.credits;
   if (
     (accessTargetKind === "hq" &&
       payoff.knownAccessState === "known_no_current_payoff" &&
       combinedRunPayoff.scoreBonus - combinedRunPayoff.immediateAccessValue >
         0) ||
-    ((reservePayoff.value > 0 || developsArchiveService) &&
+    ((reservePayoff.value > 0 || developsArchiveService || earnsCentralBankIncome) &&
       (payoff.knownAccessState === "unknown" ||
         payoff.knownAccessState === "known_no_current_payoff"))
   ) {
@@ -1197,7 +1202,9 @@ function evaluateRunnerRunPath(
           ? "archive_service_run_independent_payoff"
           : reservePayoff.value > 0
             ? "program_reserve_run_independent_payoff"
-            : "hq_run_independent_payoff",
+            : earnsCentralBankIncome
+              ? "central_success_credit_bank_independent_payoff"
+              : "hq_run_independent_payoff",
       ],
     };
   }

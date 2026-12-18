@@ -1,3 +1,4 @@
+import { applyCreditGain } from "./credit-gain";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import type {
   CardDefinition,
@@ -41,7 +42,17 @@ export function awardActualRunnerCorpTrash(
     return;
   const reward = currentRunnerCorpTrashReward(state, definition);
   if (!reward) return;
-  state.runner.credits += reward.credits;
+  const creditGain = applyCreditGain(state, {
+    side: "runner",
+    baseAmount: reward.credits,
+    source: {
+      kind: "rule_effect",
+      sourceDefinitionIds: [
+        ...new Set(reward.sources.map((source) => source.definitionId)),
+      ],
+      reason: "runner_actual_corp_node_or_upgrade_trash",
+    },
+  });
   const p = action.payload;
   const previous = (key: string) =>
     typeof p?.[key] === "number" ? Number(p[key]) : 0;
@@ -58,7 +69,7 @@ export function awardActualRunnerCorpTrash(
       ]),
     ].join(","),
     runnerTrashRewardCreditsGained:
-      previous("runnerTrashRewardCreditsGained") + reward.credits,
+      previous("runnerTrashRewardCreditsGained") + creditGain.creditedAmount,
     runnerTrashRewardTrashCount: previous("runnerTrashRewardTrashCount") + 1,
     runnerTrashRewardTriggerCount:
       previous("runnerTrashRewardTriggerCount") + reward.sources.length,

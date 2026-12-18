@@ -593,10 +593,22 @@ function runnerCanOpenPublicHqDiscardInformation(
   );
 }
 
+export function runnerCanEarnCentralSuccessBank(
+  input: AiDecisionInput,
+  evaluation: RunnerRunTargetEvaluation,
+): boolean {
+  const credits = evaluation.installedRunPayoff.centralRunCreditBankCredits;
+  return !!credits && evaluation.pathPassability === "reachable" &&
+    evaluation.routeQuote?.reachability === "guaranteed_access" &&
+    evaluation.routeQuote.fundingGap === 0 &&
+    evaluation.creditsAfterRun + credits > input.playerView.own.credits;
+}
+
 export function runnerCentralPressureHasMaterialMarginalValue(
   input: AiDecisionInput,
   evaluation: RunnerRunTargetEvaluation,
 ): boolean {
+  if (runnerCanEarnCentralSuccessBank(input, evaluation)) return true;
   if (evaluation.accessTargetKind === "archives") {
     return (
       archiveServiceDevelopmentValue(input, evaluation.runActionProjection) > 0 ||
@@ -1516,17 +1528,19 @@ export function buildRunnerCentralPressureSignals({
             archiveServiceDevelopmentValue(input,evaluation.runActionProjection) > 0;
           const publicHqDiscardInformation =
             runnerCanOpenPublicHqDiscardInformation(evaluation);
+          const bankIncomeAvailable = runnerCanEarnCentralSuccessBank(input, evaluation);
           const concreteRunSetupAvailable =
             publicHqDiscardInformation ||
             hqSuccessWindowRoute !== undefined ||
             lastCounterConversion !== undefined ||
-            serviceDevelopment;
-          const knownNoPayoff =
-            evaluation.knownAccessState === "known_no_current_payoff" ||
-            (evaluation.accessServerId === "archives" &&
+            serviceDevelopment ||
+            bankIncomeAvailable;
+          const knownNoPayoff = !bankIncomeAvailable &&
+            (evaluation.knownAccessState === "known_no_current_payoff" ||
+             (evaluation.accessServerId === "archives" &&
               evaluation.hqInspection === undefined &&
               evaluation.programReserveRecovery === undefined &&
-              archivesIsKnownWithoutAgenda(input));
+              archivesIsKnownWithoutAgenda(input)));
           const lastClickFundedCentralAccess = lastClickRoutes.length > 0;
           const terminalRemoteUnreachableCentralLastChance =
             (noPayableRemotePreparation && lastClickFundedCentralAccess) ||
@@ -1557,6 +1571,7 @@ export function buildRunnerCentralPressureSignals({
                   candidate.actionId === hqSuccessWindowRoute?.actionId ||
                   archiveServiceDevelopmentValue(input,candidate.runActionProjection) > 0 ||
                   runnerCanOpenPublicHqDiscardInformation(candidate) ||
+                  runnerCanEarnCentralSuccessBank(input, candidate) ||
                   runnerLastCentralCounterConversion(input, candidate) !==
                     undefined ||
                   runPurposeForEvaluation(candidate) !== "information"
@@ -1659,6 +1674,7 @@ export function buildRunnerCentralPressureSignals({
             !runnerInformationProbeKnownPathIsAdmitted(evaluation);
           const fundingSupport =
             winningArchivesRun ||
+            bankIncomeAvailable ||
             lastClickFundedCentralAccess ||
             safetyBlocked ||
             !pressureCadence.routeAvailable ||
@@ -1705,7 +1721,7 @@ export function buildRunnerCentralPressureSignals({
           const currentPressureRoute =
             winningArchivesRun !== undefined ||
             ((!knownNoPayoff || concreteRunSetupAvailable) &&
-              pressureCadence.routeAvailable &&
+              (pressureCadence.routeAvailable || bankIncomeAvailable) &&
               (materialMarginalValue ||
                 concreteRunSetupAvailable ||
                 terminalRemoteUnreachableCentralLastChance) &&

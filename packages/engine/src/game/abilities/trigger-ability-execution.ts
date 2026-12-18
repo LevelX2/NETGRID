@@ -510,6 +510,7 @@ export function handleTriggerAbilityExecution(
     )
       throw new Error("Es ist kein optionaler Bonus-Run offen.");
     flags.bonusRunPending = false;
+    delete flags.maintenanceBonusRunSource;
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       optionalBonusRunDecision: "decline",

@@ -1,3 +1,4 @@
+import { openRunnerSelectedTrashChoice } from "./runner-selected-trash-subroutine";
 import { canRunOnFort } from "./run-destination-lock";
 import { finishCounterReserveEncounter } from "../../mechanics/ice-counter-reserve";
 import { resolveStealthLossPerSource } from "./stealth-loss-per-source";
@@ -322,6 +323,16 @@ export function resolveEncounterPrintedNonTraceEffect(
     subroutine.type === "add_icebreaker_counter_if_runner_icebreaker_counter"
   ) {
     const suspended = openInstalledBreakerCounterChoice(
+      host.state,
+      definition,
+      subroutine,
+      subroutineIndex,
+      legalAction,
+    );
+    return { handled: true, ...source, suspended, stateChanged: suspended };
+  }
+  if (subroutine.type === "runner_select_installed_trash") {
+    const suspended = openRunnerSelectedTrashChoice(
       host.state,
       definition,
       subroutine,

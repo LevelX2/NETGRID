@@ -17,7 +17,7 @@ export const cardSpec = {
       },
     ],
     rulesText:
-      "Your first 2 basic advance actions each turn of yours cost 1 credit less each, to a minimum of 0 credits.\nOverload: 1 action + 2 credits: Place 2 advancement counters on 1 card you control that can be advanced and has been continuously installed since the start of your turn.\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: 1 overload counter on this card; no active abilities.)",
+      "When you rez this card and at the start of your turn, refill its pool to 2 credits. Use these credits only to pay for basic advance actions.\nOverload: At the start of your turn, pay 2 credits and forgo your first action to place 2 advancement counters on one of your advanceable cards already installed at the start of this turn.\nMaintenance: 1 action + 2 credits.",
     localizations: {
       de: {
         title: "Kern & Söhne",
@@ -28,7 +28,7 @@ export const cardSpec = {
           },
         ],
         rulesText:
-          "Die ersten 2 Grundaktionen Entwickeln in jedem deiner Züge kosten dich jeweils 1 Credit weniger, mindestens 0 Credits.\nÜberlastung: 1 Aktion + 2 Credits: Lege 2 Entwicklungsmarker auf 1 eigene Karte, die entwickelt werden kann und seit Beginn deines Zuges ununterbrochen installiert ist.\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
+          "Fülle beim Rezzen und zu Beginn deines Zuges das Guthaben dieser Karte auf 2 Credits auf. Du darfst es nur für die Grundaktion Entwickeln verwenden.\nÜberlastung: Zahle zu Beginn deines Zuges 2 Credits und verzichte auf deine erste Aktion. Lege 2 Entwicklungsmarker auf 1 eigene, bereits zu Zugbeginn installierte entwickelbare Karte.\nWartung: 1 Aktion + 2 Credits.",
       },
     },
   },
@@ -68,34 +68,20 @@ export const cardSpec = {
         operation: "reduce",
         amount: 1,
         firstActionsPerTurn: 2,
+        hostedCreditCapacity: 2,
         activeWhile: "rezzed",
         sourceZone: "corp_root",
         visibility: "public",
       },
     ],
-    abilities: [
-      {
-        capabilityKey: capabilityKey("overload_place_advancement"),
-        addressability: ["plan", "action", "quote", "debug"],
-        kind: "activated",
-        timing: "corp_main",
-        costs: [
-          { kind: "action", amount: 1 },
-          { kind: "credit", amount: 2 },
-          { kind: "enter_maintenance", amount: 1 },
-        ],
-        effects: [
-          {
-            kind: "distribute_advancement_counters",
-            amount: 2,
-            target: "installed_advanceable_cards",
-            distribution: "single_target",
-            installedSinceTurnStart: true,
-            visibility: "public",
-          },
-        ],
-      },
-    ],
+    uniqueDirectLongtail: {
+      capabilityKey: capabilityKey("overload_place_advancement"),
+      addressability: ["plan", "choice", "quote", "debug"],
+      kind: "corp_start_overload_advance",
+      creditCost: 2,
+      advancement: 2,
+      visibility: "public",
+    },
     maintenance: {
       repair: { actions: 1, credits: 2, timing: "owner_main_outside_run" },
     },

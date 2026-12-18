@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import {
   applyAction,
-  createGameAfterSetup,
   getLegalActions,
   getPlayerView,
   hashState,
@@ -11,142 +10,18 @@ import {
 } from "../../index";
 import {
   ONR_V1_1_2K_CORP_DECK,
-  ONR_V1_1_2K_RUNNER_DECK,
   apply,
   applyChoice,
-  moveCorpCardToHq,
   removeEverywhere,
-  toRunnerTurnFromCorpMain,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
 import { quoteAccessTrashCost } from "../../ability-engine/trash-cost-modifiers";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { uninstallCorpInstalledCardToHq } from "../../game/state/zone-mutation";
 
-const SECURITY_ZONE = 626;
-const GALVESTON = 574;
-const BANDWIDTH_EXCHANGE = 637;
-
-function prepare(
-  seed: string,
-  options: {
-    sources?: number;
-    rezSource?: boolean;
-    rezTarget?: boolean;
-    targetDefinitionId?: number;
-    extraGrid?: boolean;
-    sourceServer?: "r1" | "hq" | "rd";
-  } = {},
-) {
-  const targetDefinitionId = options.targetDefinitionId ?? BANDWIDTH_EXCHANGE;
-  let state = createGameAfterSetup({
-    seed,
-    runnerDeck: ONR_V1_1_2K_RUNNER_DECK,
-    corpDeck: {
-      ...ONR_V1_1_2K_CORP_DECK,
-      cards: [
-        ...ONR_V1_1_2K_CORP_DECK.cards.filter(
-          (c) => ![SECURITY_ZONE, GALVESTON, targetDefinitionId].includes(c.id),
-        ),
-        { id: SECURITY_ZONE, quantity: options.sources ?? 1 },
-        { id: targetDefinitionId, quantity: 1 },
-        ...(options.extraGrid ? [{ id: GALVESTON, quantity: 1 }] : []),
-      ],
-    },
-  });
-  state = apply(state, "corp", (a) => a.type === "mandatory_draw");
-  state.corp.credits = 50;
-  state.corp.clicks = 12;
-  state.runner.credits = 30;
-  const target = moveCorpCardToHq(state, targetDefinitionId);
-  const sources = Object.keys(state.cardInstances).filter(
-    (id) => state.cardInstances[id]!.definitionId === SECURITY_ZONE,
-  );
-  expect(sources).toHaveLength(options.sources ?? 1);
-  for (const id of sources) {
-    removeEverywhere(state, id);
-    state.corp.hq.push(id);
-    state.cardInstances[id]!.zone = { side: "corp", zone: "hq" };
-  }
-  const grid = options.extraGrid
-    ? moveCorpCardToHq(state, GALVESTON)
-    : undefined;
-  const initial = structuredClone(state);
-  state = apply(
-    state,
-    "corp",
-    (a) =>
-      a.type === "install_card" &&
-      a.source === target &&
-      a.payload?.serverId === "new_remote",
-  );
-  if (options.rezTarget)
-    state = apply(
-      state,
-      "corp",
-      (a) => a.type === "rez_card" && a.source === target,
-    );
-  const beforeProtection = state.corp.credits;
-  for (const source of sources) {
-    state = apply(
-      state,
-      "corp",
-      (a) =>
-        a.type === "install_card" &&
-        a.source === source &&
-        a.payload?.serverId === (options.sourceServer ?? "r1"),
-    );
-    if (options.rezSource !== false) {
-      const cash = state.corp.credits;
-      state = apply(
-        state,
-        "corp",
-        (a) => a.type === "rez_card" && a.source === source,
-      );
-      expect(cash - state.corp.credits).toBe(3);
-    }
-  }
-  if (grid)
-    state = apply(
-      state,
-      "corp",
-      (a) =>
-        a.type === "install_card" &&
-        a.source === grid &&
-        a.payload?.serverId === "r1",
-    );
-  const protectionRezCost = beforeProtection - state.corp.credits;
-  state = toRunnerTurnFromCorpMain(state);
-  return { state, sources, target, grid, initial, protectionRezCost };
-}
-
-function accessTarget(state: GameState, target: string) {
-  if (!state.run)
-    state = apply(
-      state,
-      "runner",
-      (a) => a.type === "start_run" && a.payload?.serverId === "r1",
-    );
-  for (let n = 0; state.timingPoint !== "access.resolve_card" && n < 8; n++) {
-    if (getLegalActions(state, "corp").some((a) => a.type === "decline_rez"))
-      state = apply(state, "corp", (a) => a.type === "decline_rez");
-    else state = apply(state, "runner", (a) => a.type === "continue_run");
-  }
-  // Follow the Engine's ordinary access order, declining earlier cards.
-  for (let n = 0; n < 8; n++) {
-    if (state.pendingChoice) {
-      const choice = state.pendingChoice;
-      const option = choice.options.find(
-        (o) => o.value === target || o.id === target,
-      );
-      if (!option) throw Error("missing target in the Engine access choice");
-      state = applyChoice(state, choice.side, option.id);
-    }
-    state = apply(state, "runner", (a) => a.type === "access_card");
-    if (state.run?.accessedCardId === target) return state;
-    state = apply(state, "runner", (a) => a.type === "decline_trash");
-  }
-  throw Error("target not reached in the Engine access order");
-}
+import {
+  prepareSecurityZone as prepare,
+  accessSecurityZoneTarget as accessTarget,
+} from "../../test-fixtures/security-zone-fixture";
 function quote(state: GameState, target: string) {
   const definition =
     CARD_DEFINITIONS_BY_ID[state.cardInstances[target]!.definitionId]!;
@@ -197,7 +72,7 @@ describe("C22 Security Zone: persistent local access trash protection", () => {
         initial,
         protectionRezCost,
       } = prepare("security-zone-single-" + rezTarget, { rezTarget });
-      expect(protectionRezCost).toBe(3);
+      expect(protectionRezCost).toBe(5);
       expect(quote(state, target)).toMatchObject({
         baseCost: 5,
         modifier: 3,
@@ -224,7 +99,7 @@ describe("C22 Security Zone: persistent local access trash protection", () => {
       initial,
       protectionRezCost,
     } = prepare("security-zone-stacking", { sources: 2 });
-    expect(protectionRezCost).toBe(6);
+    expect(protectionRezCost).toBe(10);
     expect(quote(state, first!).totalCost).toBe(6);
     expect(quote(state, second!).totalCost).toBe(6);
     expect(quote(state, target).totalCost).toBe(11);
@@ -235,6 +110,8 @@ describe("C22 Security Zone: persistent local access trash protection", () => {
     expect(quote(state, second!).totalCost).toBe(3);
     expect(quote(state, target).totalCost).toBe(8);
     expect(state.runner.credits).toBe(cash - 6);
+    expect(state.pendingChoice?.source).toBe("corp.fort_trash_damage");
+    state = applyChoice(state, "corp", "decline");
     state = accessTarget(state, second!);
     expect(trashAction(state).costs).toEqual([{ credits: 3 }]);
     state = apply(state, "runner", (a) => a.type === "trash_accessed_card");
@@ -242,7 +119,7 @@ describe("C22 Security Zone: persistent local access trash protection", () => {
     replay(initial, state);
   });
 
-  it("stacks with New Galveston: 7 rezcredits, trash prices 8/8/10, then 5/7 with no refund", () => {
+  it("stacks with New Galveston: 11 rezcredits, trash prices 8/8/10, then 5/7 with no refund", () => {
     let {
       state,
       sources: [first, second],
@@ -251,7 +128,7 @@ describe("C22 Security Zone: persistent local access trash protection", () => {
       initial,
       protectionRezCost,
     } = prepare("security-zone-galveston", { sources: 2, extraGrid: true });
-    expect(protectionRezCost).toBe(7);
+    expect(protectionRezCost).toBe(11);
     expect(quote(state, first!).totalCost).toBe(8);
     expect(quote(state, second!).totalCost).toBe(8);
     expect(quote(state, grid!).totalCost).toBe(10);
@@ -262,6 +139,12 @@ describe("C22 Security Zone: persistent local access trash protection", () => {
     state = apply(state, "runner", (a) => a.type === "trash_accessed_card");
     expect(quote(state, second!).totalCost).toBe(5);
     expect(quote(state, grid!).totalCost).toBe(7);
+    const beforeDamage = state.runner.grip.length;
+    const beforePayment = state.corp.credits;
+    expect(state.pendingChoice?.source).toBe("corp.fort_trash_damage");
+    state = applyChoice(state, "corp", "pay_damage");
+    expect(state.runner.grip.length).toBe(beforeDamage - 1);
+    expect(state.corp.credits).toBe(beforePayment - 1);
     state = accessTarget(state, grid!);
     expect(trashAction(state).costs).toEqual([{ credits: 7 }]);
     state = apply(state, "runner", (a) => a.type === "trash_accessed_card");
@@ -352,4 +235,37 @@ describe("C22 Security Zone: persistent local access trash protection", () => {
     expect(submit(state, action).ok).toBe(false);
     replay(f.initial, state);
   });
+});
+
+it("resolves the damage choice before an otherwise completed breach ends the run", () => {
+  const f = prepare("security-zone-last-breach-entry");
+  let state = accessTarget(f.state, f.target);
+  // Controlled last access: the installed defense remains, but no other card
+  // is pending in the breach's ordered queue.
+  const breach = state.run!.breach!;
+  breach.queue = [breach.queue[breach.currentIndex]!];
+  breach.currentIndex = 0;
+  const initial = structuredClone(state);
+  const oldHand = state.runner.grip.length;
+  state = apply(state, "runner", (a) => a.type === "trash_accessed_card");
+  expect(state.run?.pendingFortTrashDamage?.finishSuccessful).toBe(true);
+  expect(state.pendingChoice?.source).toBe("corp.fort_trash_damage");
+  state = applyChoice(state, "corp", "pay_damage");
+  expect(state.runner.grip.length).toBe(oldHand - 1);
+  expect(state.run).toBeUndefined();
+  replay(initial, state);
+});
+
+it("does not offer an unaffordable response or let a trashed source retaliate for itself", () => {
+  const f = prepare("security-zone-unaffordable");
+  f.state.corp.credits = 0;
+  let state = accessTarget(f.state, f.target);
+  state = apply(state, "runner", (a) => a.type === "trash_accessed_card");
+  expect(state.pendingChoice?.source).not.toBe("corp.fort_trash_damage");
+
+  const g = prepare("security-zone-source-only");
+  state = accessTarget(g.state, g.sources[0]!);
+  state = apply(state, "runner", (a) => a.type === "trash_accessed_card");
+  expect(state.pendingChoice?.source).not.toBe("corp.fort_trash_damage");
+  replay(g.initial, state);
 });

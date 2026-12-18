@@ -397,8 +397,12 @@ export function appendGenericAbilityEffect(
     if (ability.costs.some((cost) => cost.kind === "trash_source"))
       overlay.functionSignals.push("risk.self_trash");
   }
+  if (effect.kind === "redistribute_installed_corp_ice") {
+    overlay.functionSignals.push("ice.corp_reorder", "defense.corp_hidden_ice");
+  }
   if (
     effect.kind === "remove_all_counters_from_own_same_fort_ice" ||
+      effect.kind ==="remove_all_counters_from_source_ice" ||
     effect.kind === "remove_all_counters_from_own_ice"
   ) {
     if (
@@ -651,7 +655,9 @@ export function appendGenericAbilityEffect(
       timing,
       resource: "cards",
       target: "setup.draw",
-      amount: effect.amount,
+      ...(effect.condition
+        ? { amountKind: "dynamic" as const }
+        : { amount: effect.amount }),
       finite: true,
     });
     overlay.functionSignals.push("setup.draw");
@@ -666,6 +672,19 @@ export function appendGenericAbilityEffect(
       amount: effect.amount,
       finite: true,
     });
+  }
+  if (effect.kind === "corp_discard_then_gain_draw") {
+    overlay.effects.push({
+      kind: "discard",
+      scope: "hq",
+      timing,
+      resource: "cards",
+      target: "corp.hq",
+      amount: 1,
+      finite: true,
+    });
+    overlay.functionSignals.push("economy.generic");
+    if (effect.drawCount > 0) overlay.functionSignals.push("setup.draw");
   }
   if (effect.kind === "corp_random_discard_from_hq") {
     overlay.effects.push({

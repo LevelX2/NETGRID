@@ -23,6 +23,7 @@ export function executeIceStrengthEffect(
 
   if (
     effect.kind === "remove_all_counters_from_own_same_fort_ice" ||
+      effect.kind ==="remove_all_counters_from_source_ice" ||
     effect.kind === "remove_all_counters_from_own_ice"
   ) {
     assertPublicVisibility(effect.kind, effect.visibility);

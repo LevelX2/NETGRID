@@ -19,18 +19,36 @@ export function corpHandArchiveFunction(definitionId: number) {
       a.kind === "activated" &&
       a.timing === "corp_main" &&
       !a.condition &&
-      !a.limit &&
+      (!a.limit ||
+        (a.effects[0]?.kind === "corp_discard_then_gain_draw" &&
+          a.limit.kind === "once_per_turn_per_source")) &&
       a.costs.length === 1 &&
       a.costs[0]?.kind === "action" &&
       a.costs[0].amount === 1 &&
       a.effects.length === 1 &&
       [
         "corp_draw_then_discard",
+        "corp_discard_then_gain_draw",
         "corp_rd_top_reorder_then_draw",
         "corp_faceup_archives_card_to_rd_bottom",
       ].includes(a.effects[0]!.kind),
   );
   return abilities?.length === 1 ? abilities[0] : undefined;
+}
+/** An installed HQ safeguard remains a Hand function even if it has no
+ * activated main action. Its optional repair can restore the next access window. */
+export function corpHqBeforeAccessFunction(definitionId: number) {
+  const card = planningCardByDefinitionId(definitionId);
+  return card?.side === "corp" && card.engine.maintenance?.repair
+    ? card.engine.successfulRunFollowups?.find((followup) =>
+        followup.kind === "corp_hq_bottom_then_draw" &&
+        followup.timing === "after_successful_run_before_first_access" &&
+        followup.server === "hq" && followup.cost.kind === "enter_maintenance",
+      )
+    : undefined;
+}
+function corpHandArchiveRepairTarget(definitionId: number) {
+  return corpHandArchiveFunction(definitionId) || corpHqBeforeAccessFunction(definitionId);
 }
 function currentCorpMain(input: AiDecisionInput, action: LegalAction) {
   return (
@@ -140,12 +158,12 @@ export function currentCorpHandArchiveRestoration(
       ({ card }) =>
         card.rezzed === true &&
         card.definitionId &&
-        corpHandArchiveFunction(card.definitionId),
+        corpHandArchiveRepairTarget(card.definitionId),
     )?.card;
     if (!card) return;
     return card.rezzed === true &&
       card.definitionId &&
-      corpHandArchiveFunction(card.definitionId)
+      corpHandArchiveRepairTarget(card.definitionId)
       ? {
           target: card,
           cost: effect.cost,
@@ -176,7 +194,7 @@ export function currentCorpHandArchiveRestoration(
     target.controller !== "corp" ||
     target.rezzed !== true ||
     target.maintenance !== true ||
-    !corpHandArchiveFunction(target.definitionId) ||
+    !corpHandArchiveRepairTarget(target.definitionId) ||
     !repair ||
     action.payload.serverId !== server!.id ||
     action.costs[0]!.clicks !== repair.actions ||

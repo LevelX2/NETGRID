@@ -1359,6 +1359,7 @@ export function derivedStrategyEvidence(
       add("economy.corp_installed_engine");
     if (
       corpStartCreditProfile(engine) !== undefined ||
+      engine.lifecycle?.on_runner_start_corp_fort_income_bank !== undefined ||
       abilityEffects.some((effect) =>
         [
           "add_hosted_credits",
@@ -1661,7 +1662,9 @@ export function derivedStrategyEvidence(
       }
       if (subroutine.kind === "random_damage")
         add(
-          "corp_ice.brain_damage",
+          subroutine.damageType === "brain"
+            ? "corp_ice.brain_damage"
+            : "corp_ice.net_damage",
           "corp_ice.damage_source",
           "damage.payoff",
           "risk.random_outcome",

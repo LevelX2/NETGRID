@@ -70,6 +70,7 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "advanceable",
   "rezRestriction",
   "runnerStartAdvancementDebit",
+  "runnerCentralRunCreditBanks",
   "runnerStartBoardIncome",
   "runnerStartPrivateInspection",
   "runnerConnectionRunProgramme",
@@ -117,6 +118,9 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "iceEncounter",
   // Conditional post-pass income is not guaranteed funding.
   "multiSubtypeIcePass",
+  "corpArchivesIceHost",
+  "corpStartIceConvoy",
+  "encounterCompletionIceCounters",
   "icebreakerAbilities",
   "icebreakerCreditSourceRestriction",
   "icebreakerEncounterStrengthBonus",
@@ -155,6 +159,7 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "runnerDeckHost",
   "runEncounterInterventions",
   "runnerRunStrengthBoost",
+  "runnerRunCounterBypass",
   "runnerUtilityLongtail",
   "scoredAgenda",
   // Scoring timing is certified by current Engine offers and score quotes.

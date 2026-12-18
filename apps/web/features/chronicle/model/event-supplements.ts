@@ -66,6 +66,24 @@ export function chronicleEventSupplement(
       ),
     );
   const outcomes: string[] = trashProtectionOutcomes(p, context);
+  for (const [field, key] of [
+    ["runnerCentralRunCreditBanksPaidJson", "centralRunBankPaid"],
+    ["runnerCentralRunCreditBanksExpiredJson", "centralRunBankExpired"],
+  ] as const) {
+    const raw = p[field];
+    if (typeof raw !== "string") continue;
+    const records: unknown = JSON.parse(raw);
+    if (!Array.isArray(records)) throw Error("chronicle_central_run_bank_receipt_invalid");
+    for (const { sourceDefinitionId, serverId, amount } of records) {
+      if (!isCardDefinitionId(sourceDefinitionId) ||
+          !["hq", "rd", "archives"].includes(serverId) ||
+          !Number.isSafeInteger(amount) || amount < 0)
+        throw Error("chronicle_central_run_bank_receipt_invalid");
+      const source = name(sourceDefinitionId);
+      if (!source) throw Error("chronicle_central_run_bank_source_missing");
+      outcomes.push(t("details." + key, { source, fort: chronicleServerLabel(serverId, t), amount }));
+    }
+  }
   for (const effect of p.resolvedEffects ?? []) {
     const ordered = chronicleOrderedProgramHostOutcome(
       effect,
@@ -997,6 +1015,69 @@ export function chronicleEventSupplement(
         amount,
       }),
     );
+  }
+  const preventionRunEnd = name(firstDefinitionId(p, ["preventionRunEndSourceDefinitionId"]));
+  if (preventionRunEnd)
+    outcomes.push(t("details.preventionRunEnd", { source: preventionRunEnd }));
+  const maintenanceRun = name(
+    firstDefinitionId(p, ["normalMaintenanceRunSourceDefinitionId"]),
+  );
+  if (maintenanceRun)
+    outcomes.push(
+      t("details.normalMaintenanceRunOffered", { source: maintenanceRun }),
+    );
+  const maintenanceWear = name(
+    firstDefinitionId(p, ["normalMaintenanceWearSourceDefinitionId"]),
+  );
+  if (maintenanceWear) {
+    const target = name(
+      firstDefinitionId(p, ["normalMaintenanceWearTargetDefinitionId"]),
+    );
+    outcomes.push(
+      target
+        ? t("details.normalMaintenanceWearPaid", {
+            source: maintenanceWear,
+            target,
+          })
+        : t("details.normalMaintenanceWearDeclined", {
+            source: maintenanceWear,
+          }),
+    );
+  }
+  const receiptRemoval = name(
+    firstDefinitionId(p, ["runTagReceiptRemovalSourceDefinitionId"]),
+  );
+  if (receiptRemoval)
+    outcomes.push(
+      t(
+        boolean(p, "runTagReceiptRemovalAccepted")
+          ? "details.runTagReceiptRemovalPaid"
+          : "details.runTagReceiptRemovalDeclined",
+        { source: receiptRemoval },
+      ),
+    );
+  const hardwareRevealStatus = s("gripHardwareRevealStatus");
+  if (hardwareRevealStatus) {
+    const source = name(firstDefinitionId(p, ["gripHardwareRevealSourceDefinitionId"])) ?? t("card.unknown");
+    const target = name(firstDefinitionId(p, ["publicRevealDefinitionId"])) ?? t("card.unknown");
+    if (hardwareRevealStatus === "offered")
+      outcomes.push(t("details.gripHardwareRevealOffered", { source }));
+    else if (hardwareRevealStatus === "shown")
+      outcomes.push(t("details.gripHardwareRevealShown", { source, target }));
+    else
+      outcomes.push(t("details.gripHardwareRevealDeclined", { source }));
+  }
+  const freeMaintenanceOpened = boolean(p, "freeMaintenanceOpened");
+  const freeMaintenanceResolved = boolean(p, "freeMaintenanceResolved");
+  if (freeMaintenanceOpened === true || freeMaintenanceResolved !== undefined) {
+    const source = name(firstDefinitionId(p, ["freeMaintenanceSourceDefinitionId"])) ?? t("card.unknown");
+    const target = name(firstDefinitionId(p, ["freeMaintenanceTargetDefinitionId"])) ?? t("card.unknown");
+    if (freeMaintenanceOpened === true)
+      outcomes.push(t("details.freeMaintenanceOpened", { source }));
+    else if (freeMaintenanceResolved)
+      outcomes.push(t("details.freeMaintenanceDone", { source, target }));
+    else
+      outcomes.push(t("details.freeMaintenanceDeclined", { source }));
   }
   if (s("tagRemovalStatus") === "offered") {
     const source = name(firstDefinitionId(p, ["tagRemovalSourceDefinitionId"]));

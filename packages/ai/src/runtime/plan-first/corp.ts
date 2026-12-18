@@ -1,3 +1,4 @@
+import { startOverloadAdvanceScoreSignals } from "../../corp/score/start-overload-advance";
 import { corpResourceIntelligenceSignals } from "../../corp/hand-management/resource-intelligence-signals";
 import { corpRootDepartureDrawSignal } from "../../corp/hand-management/root-departure-draw";
 import {
@@ -810,6 +811,7 @@ function buildCorpDomain(
     ...(protectionOrders ? { protectionOrders } : {}),
     scoreProjects: [
       ...paidAdvancement,
+      ...startOverloadAdvanceScoreSignals(input, candidates),
       ...scoreProjects.filter(
         (project) =>
           ![...paidAdvancement, ...advanceRewards.score].some(

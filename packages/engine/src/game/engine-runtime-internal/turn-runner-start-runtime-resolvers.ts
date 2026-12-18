@@ -1,9 +1,12 @@
+import { startRunnerGripInstallAtTurnStart } from "../install/runner-start-grip-install";
+import { fundCorpInstalledRunIncomeBanks } from "../turn/corp-installed-run-income-bank";
 import { openRunnerConnectionUpkeep } from "../turn/runner-connection-programme";
 import { runnerScoreLicenseEffects } from "../install/runner-agenda-score-license";
 import { openRunnerHardwareReserveRoll } from "../turn/runner-hardware-reserve-roll";
 import { openTerritoryUpkeep } from "../turn/runner-territory";
 import { startRunnerPrivateInspection } from "../turn/runner-start-private-inspection";
 import { applyRunnerStartBoardIncome } from "../turn/runner-start-board-income";
+import { refillCentralRunCreditBanks } from "../turn/runner-central-run-credit-banks";
 import { resolveCorpAdvancementDebitsAtRunnerStart } from "../turn/corp-advancement-debit";
 import { openReserveTrade } from "../install/reserve-trade";
 import type { RandomPurpose } from "@netgrid/shared";
@@ -111,6 +114,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     state.turnSerial = currentTurnSerial(state) + 1;
     delete state.turnServerRunRestrictions;
     returnCorpTemporaryInstallRezCredits(state, effects);
+    fundCorpInstalledRunIncomeBanks(state, effects);
     const corpFlags = state.corpTurnFlags;
     if (typeof corpFlags?.installedIceThisTurn !== "boolean")
       throw Object.assign(new Error("Die Installationshistorie fehlt."), {
@@ -184,6 +188,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     deps.refreshRecurringCredits(state, "runner", effects);
     resolveCorpAdvancementDebitsAtRunnerStart(state, effects);
     untapRunnerCardsAtTurnStart(state);
+    refillCentralRunCreditBanks(state, effects);
     applyRunnerStartOfTurnEffects(state, effects, "begin", legalAction);
   }
 
@@ -338,6 +343,7 @@ export function createTurnRunnerStartRuntimeResolvers(
   ): void {
     if (
       state.pendingChoice ||
+      state.pendingRunnerStartGripInstall ||
       state.runnerTurnFlags?.orderedProgramStartMemoryPending
     )
       return;
@@ -551,7 +557,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     }
     if (!runnerInstalledCardIds(state).includes(sourceId)) return;
     if (openTerritoryUpkeep(state, sourceId)) return;
-    if (openRunnerConnectionUpkeep(state,sourceId)) return;
+    if (openRunnerConnectionUpkeep(state, sourceId)) return;
     if (startRunnerPrivateInspection(state, sourceId)) return;
     applyRunnerStartBoardIncome(state, sourceId, effects);
     executeCardImplementationStartOfRunnerTurnEffects(
@@ -580,6 +586,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     if (openOrderedProgramUpkeep(state, sourceId, effects)) return;
     if (openRunnerHardwareReserveRoll(state, sourceId)) return;
     if (openReserveTrade(state, sourceId, deps)) return;
+    if (startRunnerGripInstallAtTurnStart(state, sourceId)) return;
     const implementation = cardImplementationForDefinitionId(
       definitionFor(state, sourceId).id,
     );

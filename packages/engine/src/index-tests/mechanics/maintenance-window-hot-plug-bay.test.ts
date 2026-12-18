@@ -54,7 +54,8 @@ describe("Hot-Plug Bay normal run-window installation", () => {
     const after = install(f.state, f.program);
     expect(after.runner.clicks).toBe(f.state.runner.clicks);
     expect(after.runner.credits).toBe(
-      f.state.runner.credits - f.programDefinition.installCost!,
+      f.state.runner.credits -
+        Math.max(0, f.programDefinition.installCost! - 3),
     );
     expect(after.cardInstances[f.bay]!.maintenance).toBe(true);
     expect(after.runner.rig.programs).toContain(f.program);
@@ -78,13 +79,13 @@ describe("Hot-Plug Bay normal run-window installation", () => {
     const after = install(f.state, f.program);
     expect(after.runner.credits).toBe(
       f.state.runner.credits -
-        Math.max(0, f.programDefinition.installCost! - 1),
+        Math.max(0, f.programDefinition.installCost! - 6),
     );
   });
   it("does not transfer that discount to Stack or Heap", () => {
     const f = hotPlugFixture(true);
     expect(runnerInstallCreditCost(f.state, f.program)).toBe(
-      f.programDefinition.installCost! - 1,
+      Math.max(0, f.programDefinition.installCost! - 3),
     );
     for (const zone of ["stack", "heap"] as const) {
       const state = structuredClone(f.state);
@@ -115,7 +116,7 @@ describe("Hot-Plug Bay normal run-window installation", () => {
     replay(initial, after);
   });
   it("rejects stale, wrong-side and unaffordable installations without spending the source", () => {
-    const f = openHotPlug(hotPlugFixture());
+    const f = openHotPlug(hotPlugFixture(false, "Hunter", false, "Matador"));
     const offered = getLegalActions(f.state, "runner").find(
       (a) => a.payload?.cardId === f.program && a.type === "install_card",
     )!;
@@ -367,7 +368,7 @@ it("does not inspect or expose the Corp's hidden hand or the other Runner hand c
 });
 
 it("pays normal restricted install credits in the same run window", () => {
-  const f = hotPlugFixture();
+  const f = hotPlugFixture(false, "Hunter", false, "Matador");
   const installer = moveRunnerCardCopyToGrip(f.state, 287);
   f.state = apply(
     f.state,

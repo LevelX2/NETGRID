@@ -1,3 +1,4 @@
+import { temporaryBreakerStrengthBonusUntilEndOfTurn } from "../../game/state/temporary-breaker-strength";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   getLegalActions,
@@ -20,7 +21,6 @@ import { moveDistinctRunnerCardToGrip } from "../../test-fixtures/spare-part-mem
 import { removeFromAllZones } from "../../game/state/zone-mutation";
 import * as registry from "../../card-implementations/registry";
 import type { GameState } from "@netgrid/shared";
-import { icebreakerStrengthModifier } from "../../ability-engine/icebreaker-strength-modifiers";
 import { applyChoices } from "../../test-fixtures/mechanic-smoke-fixtures";
 function fixtureInstall(
   state: GameState,
@@ -397,7 +397,9 @@ describe("next-turn reserve trade", () => {
       fixtureInstall(f.state, 1228, "resources");
       const spindle = fixtureInstall(f.state, 1225, "programs");
       f.state.runner.memoryUsed = 1;
-      expect(icebreakerStrengthModifier(f.state, spindle)).toBe(0);
+      expect(
+        temporaryBreakerStrengthBonusUntilEndOfTurn(f.state, spindle),
+      ).toBe(0);
       let state = nextTradeTurn(f.state);
       const option = state.pendingChoice!.options.find((o) =>
         mode === "install" ? !!o.runnerInstallAction : o.id === mode,
@@ -408,7 +410,9 @@ describe("next-turn reserve trade", () => {
           origin: "spare_parts",
           targetCardId: f.target,
         });
-        expect(icebreakerStrengthModifier(state, spindle)).toBe(2);
+        expect(
+          temporaryBreakerStrengthBonusUntilEndOfTurn(state, spindle),
+        ).toBe(2);
         expect(state.pendingChoice?.source).toBe(
           "installation.first_reinstallation_draw",
         );
@@ -418,7 +422,9 @@ describe("next-turn reserve trade", () => {
         expect(state.pendingRunnerReserveTrade).toBeUndefined();
       } else {
         expect(state.firstRunnerReinstallationThisTurn).toBeUndefined();
-        expect(icebreakerStrengthModifier(state, spindle)).toBe(0);
+        expect(
+          temporaryBreakerStrengthBonusUntilEndOfTurn(state, spindle),
+        ).toBe(0);
         expect(state.pendingChoice).toBeUndefined();
       }
       expect(validateGameState(state)).toEqual({ ok: true, errors: [] });

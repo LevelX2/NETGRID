@@ -23,6 +23,40 @@ export function corpStartIncomeProfile(
     ? (buildActionCardSemanticProfilesByDefinitionId()[card.definitionId]
         ?.functionalEffects ?? [])
     : [];
+  const fortBank = effects.find(
+    (e) => e.target === "economy.corp_fort_income_bank",
+  );
+  if (fortBank) {
+    if (
+      fortBank.kind !== "counter_economy" ||
+      fortBank.scope !== "corp" ||
+      fortBank.timing !== "start_of_turn" ||
+      fortBank.resource !== "credits" ||
+      !Number.isSafeInteger(fortBank.amount) ||
+      Number(fortBank.amount) < 1 ||
+      !effects.some(
+        (e) =>
+          e.kind === "counter_economy" &&
+          e.scope === "corp" &&
+          e.timing === "successful_run" &&
+          e.target === "economy.clear_corp_fort_income_bank" &&
+          e.amountKind === "all_available",
+      )
+    )
+      return fail(
+        "Restore the complete generated Runner-start bank and successful-run clear profile.",
+      );
+    // Unlike the historical eligibility quote, current payout is exactly the
+    // visible bit balance. Future turns project at most the funded increment.
+    const hosted = card.counters?.bit ?? 0;
+    if (!Number.isSafeInteger(hosted) || hosted < 0)
+      return fail(
+        "Require the visible exact hosted-credit balance before pricing payout.",
+      );
+    return currentStart
+      ? { credits: fortBank.amount!, currentStartPayoutCredits: hosted }
+      : { credits: fortBank.amount! };
+  }
   const terms = effects.filter(
     (e) =>
       e.kind === "start_of_turn_economy" ||

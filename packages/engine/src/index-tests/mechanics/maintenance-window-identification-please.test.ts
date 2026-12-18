@@ -123,27 +123,35 @@ it.each([3, 4])(
     assertReplay(f.state, state);
   },
 );
-it("avoids a chosen tag through the native prevention window without a later toll payment", () => {
-  const f = fixture(5, 1, "rd", true);
-  let state = choose(run(f), "take_tag");
-  expect(state.pendingAddTagContinuation?.kind).toBe("successful_run_tag_toll");
-  const option = state.pendingChoice!.options.find((o) =>
-    o.id.startsWith("card_implementation_avoid_tag_"),
-  )!;
-  expect(option).toBeDefined();
-  state = choose(state, option.id);
-  expect(state.runner.tags).toBe(0);
-  expect(state.runner.credits).toBe(5);
-  expect(state.pendingAddTagContinuation).toBeUndefined();
-  expect(state.runner.grip).toHaveLength(f.state.runner.grip.length + 2);
-  expect(
-    state.runner.heap.some(
-      (id) => state.cardInstances[id]!.definitionId === 678,
-    ),
-  ).toBe(true);
-  expect(state.run?.breach).toBeDefined();
-  assertReplay(f.state, state);
-});
+it.each(["remove_1", "remove_0"] as const)(
+  "settles the actual Toll tag before the independent R22 choice (%s)",
+  (option) => {
+    const f = fixture(5, 1, "rd", true);
+    let state = choose(run(f), "take_tag");
+    expect(state.runner.tags).toBe(1);
+    expect(state.pendingAddTagContinuation).toMatchObject({
+      kind: "successful_run_tag_toll", receivedTags: 1,
+    });
+    expect(state.imminentEvent).toBeUndefined();
+    expect(state.eventModificationWindow).toBeUndefined();
+    expect(state.pendingChoice?.source).toBe("runner.post_tag_receipt_remove_one");
+    state = choose(state, option);
+    expect(state.runner.tags).toBe(option === "remove_1" ? 0 : 1);
+    expect(state.runner.credits).toBe(5);
+    expect(state.pendingAddTagContinuation).toBeUndefined();
+    expect(state.pendingRunTagReceiptRemoval).toBeUndefined();
+    expect(state.runner.grip).toEqual(f.state.runner.grip);
+    expect(state.runner.heap.some((id) => state.cardInstances[id]!.definitionId === 678)).toBe(option === "remove_1");
+    expect(state.run?.breach).toBeDefined();
+    for (const side of ["corp", "runner"] as const)
+      expect(getPlayerView(state, side).publicEvents.at(-1)?.publicPayload).toMatchObject({
+        tagTollStatus: "tag", tagTollTagsAdded: 1,
+        runTagReceiptRemovalSourceDefinitionId: 678,
+        runTagReceiptRemovalAccepted: option === "remove_1",
+      });
+    assertReplay(f.state, state);
+  },
+);
 it("rejects stale, foreign and no-longer-funded choices atomically", () => {
   const state = run(fixture(2)),
     action = offer(state, "runner", (a) => a.type === "resolve_choice");
@@ -291,7 +299,7 @@ it.each([
   "preserves independent generic price/tag parameters %s/%s through payment and prevention",
   (creditCost, tags) => {
     for (const decision of ["pay", "take_tag"]) {
-      const f = fixture(5, 1, "rd", true),
+      const f = fixture(5, 1, "rd", true, true, 373),
         captured = run(f);
       // Explicit generic-owner fixture: vary the serialized triggered obligation,
       // leaving the real card registry and its approved values unchanged.

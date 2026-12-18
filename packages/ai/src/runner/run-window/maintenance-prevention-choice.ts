@@ -33,6 +33,7 @@ export function isMaintenancePreventionChoice(input: AiDecisionInput) {
       (option) =>
         option.metadata?.maintenanceSourceCardId !== undefined ||
         option.metadata?.tagAvoidanceDrawAmount !== undefined ||
+        option.metadata?.tagAvoidanceEndsRun === true ||
         option.metadata?.damagePreventionTapsSource === true,
     )
   )
@@ -137,6 +138,7 @@ export function maintenancePreventionRunWindow(
       poolCreditCost: selected.poolCreditCost,
       entersMaintenance: selected.entersMaintenance,
       drawAmount: selected.drawAmount,
+      ...("endsRunOnUse" in selected.quote && selected.quote.endsRunOnUse === true ? { endsRunOnUse: true as const } : {}),
     },
   };
 }
@@ -228,7 +230,8 @@ export function selectedMaintenancePreventionOption(
         o.credits === binding.creditCost &&
         o.poolCreditCost === binding.poolCreditCost &&
         o.entersMaintenance === binding.entersMaintenance &&
-        o.drawAmount === binding.drawAmount,
+        o.drawAmount === binding.drawAmount &&
+        ("endsRunOnUse" in o.quote ? o.quote.endsRunOnUse : undefined) === binding.endsRunOnUse,
     )
   )
     throw unresolvedChoiceFailure(

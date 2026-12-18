@@ -116,82 +116,36 @@ function decide(state: GameState, deck: string) {
   };
   return { action, plan, input, next };
 }
-it.each(["ready", "absent", "spent"] as const)(
-  "admits a resource only with an unused normal maintenance receipt (%s)",
-  (receipt) => {
-    const ready = receipt === "ready";
-    const { state, b } = position(archive);
-    b.withCorpCardInHq(724)
-      .withCorpCredits(0)
-      .withRunnerCredits(14)
-      .withRunnerCardInGrip(1257)
-      .withRunnerCardInGrip(1240)
-      .withRunnerCardInGrip(1221)
-      .withRunnerCardInGrip(1228)
-      .withRunnerCardInGrip(1238)
-      .withRunnerCardInGrip(1217)
-      .withRezzedCorpIceOnServer("rd", 729)
-      .withRezzedCorpIceOnServer("hq", 703);
-    const breaker = installRunnerProgramForTest(state, 712);
-    installRunnerProgramForTest(state, 710);
-    if (receipt !== "absent") state.cardInstances[breaker]!.maintenance = true;
-    const current =
-      receipt !== "absent"
-        ? apply(
-            state,
-            "runner",
-            (a) => a.source === breaker && a.type === "repair_card",
-          )
-        : state;
-    if (receipt === "spent")
-      current.normalMaintenanceThisTurn!.postPassUsedDefinitionIds = [1257];
-    const { plan, action, input, next } = decide(current, archive);
-    const offer = input.legalActions.find(
-      (a) =>
-        a.type === "install_card" &&
-        current.cardInstances[a.source]?.definitionId === 1257,
-    )!;
-    expect(offer).toBeDefined();
-
-    expect(
-      input.playerView.runnerPostPassCounterPreparations?.[0]?.targets.some(
-        (t) => t.serverId === "rd",
-      ),
-    ).toBe(ready);
-    if (!ready) {
-      expect(action.actionId).not.toBe(offer.actionId);
-      return;
-    }
-    expect(action.actionId).toBe(offer.actionId);
-    expect(plan.selectedPlan?.moduleId).toBe("runner.develop_board_and_hand");
-    const installed = next();
-    expect(installed.runner.rig.resources).toContain(offer.source);
-    const run = decide(installed, archive);
-
-    expect(run.action).toMatchObject({
-      type: "start_run",
-      payload: { serverId: "rd" },
-    });
-    let passage = run.next();
-    const target = passage.corp.servers.find((s) => s.id === "rd")!.ice[0]!;
-    for (
-      let i = 0;
-      i < 16 && passage.run && !passage.cardInstances[target]!.counters?.strain;
-      i++
-    ) {
-      const pass = getLegalActions(passage, "corp").find(
-        (a) => a.type === "decline_rez" || a.type === "continue_run",
-      );
-      if (pass)
-        passage = apply(passage, "corp", (a) => a.actionId === pass.actionId);
-      else passage = decide(passage, archive).next();
-    }
-    expect(passage.cardInstances[target]!.counters?.strain).toBe(1);
-    expect(
-      passage.normalMaintenanceThisTurn?.postPassUsedDefinitionIds,
-    ).toContain(1257);
-  },
-);
+it("does not use a historical maintenance receipt to revive the former Fremdwartung post-pass route", () => {
+  const { state, b } = position(archive);
+  b.withRunnerCardInGrip(1257).withRezzedCorpIceOnServer("rd", 729);
+  const target = installRunnerProgramForTest(state, 712);
+  state.cardInstances[target]!.maintenance = true;
+  const repaired = apply(
+    state,
+    "runner",
+    (a) => a.type === "repair_card" && a.source === target,
+  );
+  expect(repaired.normalMaintenanceThisTurn?.controllers).toContain("runner");
+  const source = Object.values(repaired.cardInstances).find(
+    (c) =>
+      c.definitionId === 1257 && repaired.runner.grip.includes(c.instanceId),
+  )!;
+  const installed = apply(
+    repaired,
+    "runner",
+    (a) => a.type === "install_card" && a.source === source.instanceId,
+  );
+  expect(installed.pendingChoice).toBeUndefined();
+  expect(
+    decide(
+      installed,
+      archive,
+    ).input.playerView.runnerPostPassCounterPreparations?.some(
+      (q) => q.sourceCardInstanceId === source.instanceId,
+    ),
+  ).not.toBe(true);
+});
 it.each(["depleted", "charged", "memory", "program"] as const)(
   "sells only a genuinely spare finite pool (%s)",
   (mode) => {
@@ -283,26 +237,24 @@ it.each([
     );
     expect(installed.runner.clicks).toBe(state.runner.clicks - 1);
     expect(installed.firstRunnerReinstallationThisTurn).toBeUndefined();
+    // Freshly Rigged now requires a *new* install and chooses its fort only
+    // after that installation. This fixture must not expose the retired
+    // preselected-HQ/R&D form based on the completed ordinary install.
     expect(
-      getLegalActions(installed, "runner")
-        .filter(
-          (a) =>
-            a.type === "play_event" &&
-            installed.cardInstances[a.source]?.definitionId === 1240,
-        )
-        .map((a) => a.payload?.serverId)
-        .sort(),
-    ).toEqual(["hq", "rd"]);
+      getLegalActions(installed, "runner").some((a) =>
+        a.type === "play_event" &&
+        installed.cardInstances[a.source]?.definitionId === 1240 &&
+        a.payload?.serverId !== undefined),
+    ).toBe(false);
   },
 );
 
 it("prepares a useful heap target without finding a redundant hand chip first", () => {
   const { state, b } = position(rest);
+  // A real optional search remains in hand. Do not rely on Freshly Rigged's
+  // retired trigger from an already-completed Workshop installation.
   b.withRunnerResourceInstalled(1242)
     .withRunnerCardInGrip(1247)
-    .withRunnerCardInGrip(1240)
-    .withRunnerCardInGrip(1256)
-    .withRunnerCardInGrip(1224)
     .withRunnerCardInGrip(1236);
   const pico = state.runner.grip.find(
     (id) => state.cardInstances[id]!.definitionId === 1236,

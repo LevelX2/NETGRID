@@ -30,6 +30,8 @@ export type ZoneRef =
     };
 
 export type CardInstance = {
+  /** Public set-aside Corp ICE used as an installed ICE host resource. */
+  corpHostedArchivesIce?: true;
   /** Public Prep source retained for an already-bound continuation after removal. */
   playedFromHeapTurnSerial?: number;
   instanceId: CardInstanceId;
@@ -48,6 +50,8 @@ export type CardInstance = {
   /** Private receipt for scoring restrictions, reset by each actual installation. */
   installedAtTurnSerial?: number;
   counters?: Partial<Record<CounterType, number>>;
+  /** Public cashable fields tied to this installation, not a payment budget. */
+  runnerCentralRunCreditBanks?: Partial<Record<"hq" | "rd" | "archives", number>>;
   /** Credits actually paid by this installation, due at its next Runner turn start. */
   hostedCreditsSpentSinceRefresh?: number;
   /** Replacements owed for actually spent Corp quality counters on this installation. */

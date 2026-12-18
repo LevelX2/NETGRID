@@ -10,6 +10,7 @@ import {
   removeFromAllZones,
   createRemote,
 } from "../../../packages/engine/src/game/state/zone-mutation";
+import { addCardCounter, cardCounter } from "../../../packages/engine/src/game/state/turn-flags-counters";
 import { cardSpec } from "../../../packages/cards/src/specs/maintenance-window/mw_c45_cycles-for-lease.card-spec";
 import { putCorpIceOnServer } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
@@ -48,10 +49,12 @@ it("binds the approved normal CardSpec and never pays on rez or before the first
 });
 
 it.each(["none", "elsewhere", "local", "abort"] as const)(
-  "pays exactly according to the last Runner turn (%s), then refreshes next turn",
+  "banks at the actual Runner start, clears only on local success (%s), then pays and refreshes",
   (mode) => {
     const f = fixture();
     const before = runnerTurn(f.state);
+    expect(cardCounter(before, f.sources[0]!, "bit")).toBe(2);
+    expect(before.corp.credits).toBe(f.state.corp.credits);
     if (mode === "abort") putCorpIceOnServer(before, f.servers[0]!, 449);
     let state = before;
     if (mode !== "none")
@@ -61,7 +64,9 @@ it.each(["none", "elsewhere", "local", "abort"] as const)(
         mode === "abort",
       );
     const credits = state.corp.credits;
+    expect(cardCounter(state, f.sources[0]!, "bit")).toBe(mode === "local" ? 0 : 2);
     state = endRunnerTurn(state);
+    expect(cardCounter(state, f.sources[0]!, "bit")).toBe(0);
     expect(state.corp.credits).toBe(credits + (mode === "local" ? 0 : 2));
     expect(state.pendingChoice).toBeUndefined();
     expect(state.runnerTurnRunHistory.previous).toEqual(
@@ -92,11 +97,11 @@ it.each(["none", "elsewhere", "local", "abort"] as const)(
   },
 );
 
-it("counts a local success before rez and pays nothing while inactive", () => {
+it("does not retroactively fund a mid-turn rez and pays nothing while inactive", () => {
   const f = fixture([CARD], false);
   const before = runnerTurn(f.state);
-  let state = run(before, f.servers[0]!);
-  state = rez(state, f.sources[0]!);
+  let state = rez(before, f.sources[0]!);
+  expect(cardCounter(state, f.sources[0]!, "bit")).toBe(0);
   const credits = state.corp.credits;
   state = endRunnerTurn(state);
   expect(state.corp.credits).toBe(credits);
@@ -121,6 +126,26 @@ it("counts a local success before rez and pays nothing while inactive", () => {
     ).toBeUndefined();
     assertReplay(next, after);
   }
+});
+
+it("clears every credit on only the reached source fort and pays every surviving credit", () => {
+  const f = fixture([CARD, CARD]);
+  const before = runnerTurn(f.state);
+  addCardCounter(before, f.sources[0]!, "bit", 3);
+  addCardCounter(before, f.sources[1]!, "bit", 2);
+  let state = run(before, f.servers[0]!);
+  expect(cardCounter(state, f.sources[0]!, "bit")).toBe(0);
+  expect(cardCounter(state, f.sources[1]!, "bit")).toBe(4);
+  expect(state.eventLog.slice(before.eventLog.length).some((event) =>
+    event.publicPayload.resolvedEffects?.some((effect) => effect.sourceDefinitionId === CARD &&
+      effect.counterMutation?.scope.kind === "installed_corp_card" &&
+      effect.counterMutation.scope.serverId === f.servers[0] &&
+      effect.counterMutation.before === 5 && effect.counterMutation.after === 0),
+  )).toBe(true);
+  state = endRunnerTurn(state);
+  expect(state.corp.credits).toBe(before.corp.credits + 4);
+  expect(cardCounter(state, f.sources[1]!, "bit")).toBe(0);
+  assertReplay(before, state);
 });
 
 it("automatically resolves independent copies once and keeps income outside Investment Firm replacement", () => {
@@ -151,7 +176,7 @@ it.each([2, 3])(
       const event = getPlayerView(after, side).publicEvents.at(-1)!;
       const incomes = event.publicPayload.resolvedEffects!.filter(
         (effect) =>
-          effect.sourceDefinitionId === CARD && effect.kind === "gain_credits",
+          effect.sourceDefinitionId === CARD && effect.kind === "take_hosted_credits",
       );
       expect(incomes).toHaveLength(count);
       expect(

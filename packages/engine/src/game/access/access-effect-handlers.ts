@@ -112,7 +112,8 @@ export function resolveAccessPaymentChoice(
     throw new Error("Der Access-Payment-Kontext ist nicht mehr gueltig.");
   const priced =
     effect.cost.kind === "corp_may_pay_credits" ? effect.cost : undefined;
-  const useOption = priced ? "pay" : "use";
+  const advancementCost = effect.cost.kind === "remove_all_source_advancement";
+  const useOption = priced || advancementCost ? "pay" : "use";
   const scaled = priced?.repeat === "per_damage_increment";
   const packageOption = scaled
     ? accessDamagePackageOptions(effect, host.state.corp.credits).find(
@@ -141,8 +142,8 @@ export function resolveAccessPaymentChoice(
   setAccessEffectBasePayload(legalAction, definition, accessZone, effect);
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
-    ...(effect.cost.kind === "corp_may_pay_credits"
-      ? { ambushPaymentAmount: effect.cost.amount }
+    ...(priced || advancementCost
+      ? { ambushPaymentAmount: priced?.amount ?? 0 }
       : {}),
   };
   if (selectedOptionId === "decline") {
@@ -188,7 +189,7 @@ export function resolveAccessPaymentChoice(
   }
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
-    ...(effect.cost.kind === "corp_may_pay_credits"
+    ...(priced || advancementCost
       ? {
           ambushPaidCost: paidAmount,
           ...(packageOption

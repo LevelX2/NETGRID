@@ -15,11 +15,11 @@ export const cardSpec = {
         capabilityKey: capabilityKey(
           "abilities_activated_corp_main_gain_credits",
         ),
-        actionLabel: "Gain 4 credits",
+        actionLabel: "Gain 2 credits",
       },
     ],
     rulesText:
-      "When the Runner accesses this installed card and has installed hardware, you may pay 2 credits, even if this card is unrezzed. If you do, the Runner must trash 1 installed hardware of their choice that they control.\n\n1 action + trash this card: Gain 4 credits.",
+      "When the Runner accesses this installed card and has installed hardware, you may pay 2 credits, even if this card is unrezzed. If you do, the Runner must trash 1 installed hardware of their choice that they control.\n\n1 action + trash this card: Gain 2 credits.",
     localizations: {
       de: {
         title: "Rückrufcontainer",
@@ -28,11 +28,11 @@ export const cardSpec = {
             capabilityKey: capabilityKey(
               "abilities_activated_corp_main_gain_credits",
             ),
-            actionLabel: "Erhalte 4 Credits",
+            actionLabel: "Erhalte 2 Credits",
           },
         ],
         rulesText:
-          "Wenn der Runner auf diese installierte Karte zugreift und installierte Hardware hat, darfst du 2 Credits bezahlen, auch wenn diese Karte ungerezzt ist. Falls du bezahlst, muss der Runner 1 eigene installierte Hardware seiner Wahl trashen.\n\n1 Aktion + trashe diese Karte: Erhalte 4 Credits.",
+          "Wenn der Runner auf diese installierte Karte zugreift und installierte Hardware hat, darfst du 2 Credits bezahlen, auch wenn diese Karte ungerezzt ist. Falls du bezahlst, muss der Runner 1 eigene installierte Hardware seiner Wahl trashen.\n\n1 Aktion + trashe diese Karte: Erhalte 2 Credits.",
       },
     },
   },
@@ -54,7 +54,7 @@ export const cardSpec = {
       numeric: {
         installCost: null,
         memoryCost: null,
-        rezCost: 2,
+        rezCost: 0,
         trashCost: 1,
         advancementRequirement: null,
         agendaPoints: null,
@@ -99,7 +99,7 @@ export const cardSpec = {
           {
             kind: "gain_credits",
             recipient: "controller",
-            amount: 4,
+            amount: 2,
             visibility: "public",
           },
         ],

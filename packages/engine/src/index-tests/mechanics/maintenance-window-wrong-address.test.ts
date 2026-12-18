@@ -6,7 +6,6 @@ import {
   getPlayerView,
   hashState,
   replayEvents,
-  validateGameState,
 } from "../../index";
 import {
   apply,
@@ -35,7 +34,7 @@ function replayMatches(initial: GameState, final: GameState) {
   expect(final.randomCounter).toBe(initial.randomCounter);
 }
 
-describe("Wrong Address: fixed transfer after last Corp turn's ICE installation", () => {
+describe("Wrong Address: fixed transfer with present unrezzed ICE", () => {
   it.each(["action", "score_effect"] as const)(
     "records a completed %s installation, transfers exactly two and replays without revealing ICE",
     (mode) => {
@@ -104,35 +103,6 @@ describe("Wrong Address: fixed transfer after last Corp turn's ICE installation"
     },
   );
 
-  it("rejects missing installation history instead of treating it as no installation", () => {
-    const runner = wrongAddressRunnerWindow(2);
-    Reflect.deleteProperty(runner.corpTurnFlags!, "installedIceLastTurn");
-    expect(validateGameState(runner).errors).toContain(
-      "corpTurnFlags.installedIceLastTurn must be a boolean.",
-    );
-    expect(() => getLegalActions(runner, "runner")).toThrow(
-      expect.objectContaining({
-        code: "corp_install_history_missing",
-        path: "corpTurnFlags.installedIceLastTurn",
-      }),
-    );
-
-    const corp = wrongAddressFixture();
-    const endTurn = getLegalActions(corp, "corp").find(
-      (action) => action.type === "end_turn",
-    )!;
-    Reflect.deleteProperty(corp.corpTurnFlags!, "installedIceThisTurn");
-    const before = hashState(corp);
-    const result = applyAction(corp, {
-      matchId: corp.matchId,
-      side: "corp",
-      actionId: endTurn.actionId,
-      clientKnownStateVersion: corp.stateVersion,
-    });
-    expect(result.ok).toBe(false);
-    expect(hashState(corp)).toBe(before);
-  });
-
   it.each([0, 1])("offers no transfer at %i Corp credits", (credits) => {
     const state = wrongAddressRunnerWindow(credits);
     expect(getLegalActions(state, "runner").filter(isWrongAddressPlay)).toEqual(
@@ -186,7 +156,7 @@ describe("Wrong Address: fixed transfer after last Corp turn's ICE installation"
     replayMatches(initial, state);
   });
 
-  it("requires a completed Corp turn with ICE, not just another installed card", () => {
+  it("requires an installed piece of ICE, not just another installed card", () => {
     const noPreviousTurn = wrongAddressFixture();
     noPreviousTurn.activeSide = "runner";
     noPreviousTurn.phase = "runner_action_phase";
@@ -212,9 +182,9 @@ describe("Wrong Address: fixed transfer after last Corp turn's ICE installation"
     );
   });
 
-  it("does not infer history from the board and retains a real installation after the ICE leaves", () => {
+  it("uses current board, independently of installation history, and rejects removed ICE", () => {
     let absent = wrongAddressFixture();
-    // A prepared board position is not an installation event.
+    // A board position without a last-turn installation still qualifies.
     const ice = absent.corp.hq[0]!;
     removeEverywhere(absent, ice);
     absent.corp.servers.find((s) => s.id === "hq")!.ice.push(ice);
@@ -226,7 +196,7 @@ describe("Wrong Address: fixed transfer after last Corp turn's ICE installation"
     absent = finishWrongAddressTurn(absent, "corp");
     expect(
       getLegalActions(absent, "runner").filter(isWrongAddressPlay),
-    ).toEqual([]);
+    ).toHaveLength(3);
 
     let removed = installWrongAddressIce(wrongAddressFixture());
     const installed = removed.corp.servers.find((s) => s.id === "hq")!.ice[0]!;
@@ -236,11 +206,11 @@ describe("Wrong Address: fixed transfer after last Corp turn's ICE installation"
     removed = finishWrongAddressTurn(removed, "corp");
     expect(
       getLegalActions(removed, "runner").filter(isWrongAddressPlay),
-    ).toHaveLength(3);
+    ).toEqual([]);
   });
 
-  it("expires history on the next Corp turn without installation, including after a real rez", () => {
-    let state = wrongAddressRunnerWindow(8);
+  it("does not offer the Prep once the only installed ICE was rezzed", () => {
+    let state = wrongAddressRunnerWindow(9);
     const initial = structuredClone(state);
     state = apply(
       state,

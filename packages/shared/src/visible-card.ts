@@ -147,6 +147,8 @@ export type VisibleCard = {
   trashCost?: number;
   counters?: Partial<Record<CounterType, number>>;
   counterDisplays?: CounterDisplay[];
+  /** Active public funds payable only after success at the matching destination. */
+  runnerCentralRunCreditBanks?: CardInstance["runnerCentralRunCreditBanks"];
   maintenance?: true;
   tapped?: boolean;
   concealed?: boolean;

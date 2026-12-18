@@ -46,6 +46,7 @@ export type CardSpecCardImplementation = {
   | "corpDamageControl"
   | "runnerRdTopTrashAfterSuccess"
   | "runnerLicenseEncounterBreak"
+  | "runnerCentralRunCreditBanks"
   | "runnerRunCreditAdvance"
   | "runnerAgendaStealOptional"
   | "runnerTerritory"
@@ -59,6 +60,9 @@ export type CardSpecCardImplementation = {
   | "corpBadPublicityDefense"
   | "corpUtility"
   | "corpRootRezCreditOutcome"
+  | "corpArchivesIceHost"
+  | "corpStartIceConvoy"
+  | "encounterCompletionIceCounters"
   | "creditLossRecovery"
   | "runnerDamageDeferral"
   | "damagePreventionSources"
@@ -104,6 +108,7 @@ export type CardSpecCardImplementation = {
   | "runnerProgramSwap"
   | "runnerDeckHost"
   | "runnerRunStrengthBoost"
+  | "runnerRunCounterBypass"
   | "runnerUtilityLongtail"
   | "scoredAgenda"
   | "scoreRestriction"
@@ -263,6 +268,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "corpDamageControl",
   "runnerRdTopTrashAfterSuccess",
   "runnerLicenseEncounterBreak",
+  "runnerCentralRunCreditBanks",
   "runnerRunCreditAdvance",
   "runnerAgendaStealOptional",
   "runnerTerritory",
@@ -276,6 +282,9 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "corpBadPublicityDefense",
   "corpUtility",
   "corpRootRezCreditOutcome",
+  "corpArchivesIceHost",
+  "corpStartIceConvoy",
+  "encounterCompletionIceCounters",
   "creditLossRecovery",
   "runnerDamageDeferral",
   "damagePreventionSources",
@@ -321,6 +330,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "runnerProgramSwap",
   "runnerDeckHost",
   "runnerRunStrengthBoost",
+  "runnerRunCounterBypass",
   "runnerUtilityLongtail",
   "scoredAgenda",
   "scoreRestriction",
@@ -527,6 +537,19 @@ export function projectPrintedSubroutines(
           ...(subroutine.programTarget
             ? { programTarget: subroutine.programTarget }
             : {}),
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "corp_burn_hosted_ice_trash_program")
+        return { id: subroutine.capabilityKey, type: subroutine.kind } satisfies SubroutineDefinition;
+      if (subroutine.kind === "first_encounter_outermost_rewind")
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "runner_select_installed_trash")
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          runnerSelectedTrashTargetType: subroutine.targetType,
         } satisfies SubroutineDefinition;
       if (subroutine.kind === "trash_program_unless_runner_pays")
         return {
@@ -778,7 +801,12 @@ export function projectPrintedSubroutines(
           type: "random_damage",
           dieFaces: subroutine.dieFaces,
           damageOnResults: [...subroutine.damageOnResults],
-          damageType: "core",
+          damageType: subroutine.damageType === "brain" ? "core" : "net",
+          ...(subroutine.corpCreditsOnOtherResults === undefined
+            ? {}
+            : {
+                corpCreditsOnOtherResults: subroutine.corpCreditsOnOtherResults,
+              }),
           amount: subroutine.amount,
         } satisfies SubroutineDefinition;
       if (subroutine.kind === "trace")

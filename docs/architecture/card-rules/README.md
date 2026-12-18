@@ -57,6 +57,8 @@ Aktuelle gemeinsame Mechaniken:
   Aufnahmegrenzen und Preise, private Restreihenfolge oder Mischen sowie
   gemeinsame Installations-, Spiel- und Aktivierungseinstiege.
 
+- [Gedeckte Creditfelder nach erfolgreichem Run](central-run-credit-banks.md): getrennte Zentralfortfelder, öffentliche Einnahmen und zuggebundener Verfall.
+
 - [Einkommen nach erfolglosen Runs](unsuccessful-run-income.md): örtlicher Erstnachweis,
   unabhängige Quellen und fortsetzbare Gewinne über den gemeinsamen Credit-Owner.
 - [Vorbereitete ICE-Begegnungen](prepared-ice-encounters.md): quellengebundene

@@ -9,7 +9,6 @@ import {
   applyAction,
   getLegalActions,
   getPlayerView,
-  buildMatchPlayerOffer,
   hashState,
 } from "../../../packages/engine/src/index";
 import { normalHqIceInstallIndex } from "../../../packages/engine/src/game/install/corp-ice-placement";
@@ -18,7 +17,8 @@ import { addRezzedCorpRootForTest } from "../../../packages/engine/src/test-fixt
 import {
   base,
   encounter,
-  rewardFixture,
+  legacyRewardFixture,
+  nativeRewardFixture,
   roll,
   installFixture,
   apply,
@@ -144,7 +144,7 @@ it("offers n+1 exact paid positions and rederives every recipient of the after-i
   ).toHaveLength(1);
 });
 
-it("executes all six deterministic faces once; credits or the exact optional draw precede a separate run end", () => {
+it("executes all six deterministic faces: exactly one branch, then a separate ETR", () => {
   const seen = new Set<number>();
   for (let n = 0; n < 60 && seen.size < 6; n++) {
     const f = encounter(`spot-check-${n}`);
@@ -153,58 +153,40 @@ it("executes all six deterministic faces once; credits or the exact optional dra
     getPlayerView(f.state, "runner");
     getPlayerView(f.state, "corp");
     expect(hashState(f.state)).toBe(beforeHash);
-    let state = roll(f.state);
-    const effects = state.eventLog.at(-1)!.publicPayload.resolvedEffects as {
-      kind: string;
-      dieRoll?: number;
+    const state = roll(f.state);
+    const payload = state.eventLog.at(-1)!.publicPayload;
+    const effects = payload.resolvedEffects as {
       subroutineType?: string;
+      dieRoll?: number;
     }[];
     const die = effects.find(
-      (e) => e.subroutineType === "roll_die_credit_or_optional_draw",
-    )?.dieRoll;
+      (effect) => effect.subroutineType === "random_damage",
+    )!.dieRoll!;
     expect(die).toBeGreaterThanOrEqual(1);
     expect(die).toBeLessThanOrEqual(6);
-    seen.add(die!);
+    seen.add(die);
     expect(
-      effects.filter(
-        (e) => e.subroutineType === "roll_die_credit_or_optional_draw",
-      ),
-    ).toHaveLength(1);
-    const randomAfter = state.randomCounter;
-    if (die! <= 3) {
-      expect(state.corp.credits).toBe(f.state.corp.credits + 2);
-      expect(state.pendingChoice).toBeUndefined();
-      expect(state.run).toBeUndefined();
-    } else {
-      expect(state.pendingChoice?.options.map((o) => o.value)).toEqual([0, 1]);
-      expect(state.run?.resolvedSubroutineIndexes).toEqual([0]);
-      const own = getPlayerView(state, "corp");
-      expect(own.pendingChoice!.options[1]!.corpDrawChoiceQuote).toMatchObject({
-        baseDrawCount: 1,
-      });
-      expect(JSON.stringify(buildMatchPlayerOffer(own))).not.toContain(
-        "corpDrawChoiceQuote",
-      );
-      expect(JSON.stringify(getPlayerView(state, "runner"))).not.toContain(
-        "corpDrawChoiceQuote",
-      );
-      for (const amount of [0, 1]) {
-        const chosen = choose(state, `draw_${amount}`);
-        expect(chosen.corp.hq).toHaveLength(state.corp.hq.length + amount);
-        expect(chosen.randomCounter).toBe(randomAfter);
-        const ended = finishRun(chosen);
-        expect(ended.run).toBeUndefined();
-        expect(ended.randomCounter).toBe(randomAfter);
-        assertReplay(f.before, ended);
-      }
-    }
+      effects.filter((effect) => effect.subroutineType === "random_damage"),
+    ).toEqual([expect.objectContaining({ dieRoll: die })]);
+    expect(effects).toContainEqual(
+      expect.objectContaining({ subroutineType: "end_the_run" }),
+    );
+    expect(state.pendingChoice).toBeUndefined();
+    expect(state.run).toBeUndefined();
+    expect(state.corp.hq).toEqual(f.state.corp.hq);
+    expect(state.corp.credits).toBe(f.state.corp.credits + (die <= 3 ? 2 : 0));
+    expect(state.runner.grip).toHaveLength(
+      f.state.runner.grip.length - (die >= 4 ? 2 : 0),
+    );
+    expect(state.randomCounter).toBeGreaterThan(f.state.randomCounter);
+    if (die <= 3) expect(state.randomCounter).toBe(f.state.randomCounter + 1);
     assertReplay(f.before, state);
   }
   expect([...seen].sort()).toEqual([1, 2, 3, 4, 5, 6]);
 });
 
 it("breaks either routine independently and never rolls for a broken reward", () => {
-  const f = rewardFixture("draw", true);
+  const f = nativeRewardFixture("damage", true);
   let pumped = f.state;
   for (let n = 0; n < 3; n++)
     pumped = apply(pumped, offer(pumped, "runner", "pump_breaker"));
@@ -218,17 +200,16 @@ it("breaks either routine independently and never rolls for a broken reward", ()
         (a) => a.payload?.subroutineIndex === index,
       ),
     );
-    let state = roll(broken);
+    const state = roll(broken);
     if (index === 0) {
       expect(state.randomCounter).toBe(broken.randomCounter);
       expect(state.pendingChoice).toBeUndefined();
       expect(state.run).toBeUndefined();
     } else {
-      expect(state.pendingChoice?.source).toContain(
-        "printed_subroutine.optional_draw",
-      );
-      state = finishRun(choose(state, "draw_0"));
+      expect(state.pendingChoice).toBeUndefined();
+      expect(state.runner.grip).toHaveLength(f.state.runner.grip.length - 2);
       expect(state.run).toBeDefined();
+      expect(state.run!.lastIcePassage?.executedSubroutineCount).toBe(1);
     }
     assertReplay(f.before, state);
   }
@@ -236,7 +217,7 @@ it("breaks either routine independently and never rolls for a broken reward", ()
 
 it("declines safely on empty R&D while an accepted draw loses; replaced drawing reports its actual result", () => {
   for (const amount of [0, 1]) {
-    const f = rewardFixture("draw");
+    const f = legacyRewardFixture("draw");
     f.state.corp.archives.push(...f.state.corp.rd);
     for (const id of f.state.corp.rd)
       f.state.cardInstances[id]!.zone = { side: "corp", zone: "archives" };
@@ -246,7 +227,7 @@ it("declines safely on empty R&D while an accepted draw loses; replaced drawing 
     expect(state.winner).toBe(amount === 1 ? "runner" : null);
     assertReplay(before, state);
   }
-  const f = rewardFixture("draw");
+  const f = legacyRewardFixture("draw");
   addRezzedCorpRootForTest(f.state, 29, "r20", "spot-check-spg");
   let state = choose(roll(f.state), "draw_1");
   expect(state.pendingCorpDraw).toBeDefined();
@@ -267,7 +248,7 @@ it("declines safely on empty R&D while an accepted draw loses; replaced drawing 
 });
 
 it("resumes a replaced credit gain without rolling or gaining again", () => {
-  const f = rewardFixture("credit", false, true);
+  const f = nativeRewardFixture("credit", false, true);
   let state = roll(f.state),
     counter = state.randomCounter;
   expect(state.pendingChoice?.source).not.toContain(
@@ -284,7 +265,7 @@ it("resumes a replaced credit gain without rolling or gaining again", () => {
 });
 
 it("rejects stale, foreign and altered draw decisions without mutation", () => {
-  const f = rewardFixture("draw"),
+  const f = legacyRewardFixture("draw"),
     state = roll(f.state),
     action = offer(state, "corp", "resolve_choice");
   const player = {
@@ -315,7 +296,7 @@ it("rejects stale, foreign and altered draw decisions without mutation", () => {
   for (const drift of ["derez", "broken", "source", "subroutine"]) {
     const changed = structuredClone(state);
     if (drift === "derez") changed.cardInstances[f.source]!.rezzed = false;
-    if (drift === "broken") changed.run!.brokenSubroutineIndexes = [0];
+    if (drift === "broken") changed.run!.brokenSubroutineIndexes = [0, 1];
     if (drift === "source")
       changed.pendingChoice!.sourceCardInstanceId = "foreign";
     if (drift === "subroutine")

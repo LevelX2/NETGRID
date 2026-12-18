@@ -1,0 +1,181 @@
+import { listPublicCardViews } from "@netgrid/cards/server";
+import { getPlayerView } from "@netgrid/engine";
+import { createTranslator } from "use-intl/core";
+import { describe, expect, it } from "vitest";
+import {
+  apply,
+  applyChoice,
+  breakCurrentSubroutine,
+  onrV1Game,
+  toRunnerTurn,
+} from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  addInstalledRunnerProgramForTest,
+  addRezzedCorpIceForTest,
+} from "../../../../packages/engine/src/test-fixtures/index-test-helpers";
+import { choicePromptPresentationLabel } from "../../app/action-board/choice-prompt";
+import { choiceOptionPresentationLabel } from "../../app/action-board/choice-option";
+import de from "../../messages/de.json";
+import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
+import {
+  formatChronicleEffectItems,
+  formatChronicleEvent,
+  type ChronicleTranslate,
+} from "./chronicle";
+
+const messages = { de, en, fr };
+const cards = listPublicCardViews();
+const localeLabels = {
+  de: [
+    "Virusmarker",
+    "2 Virusmarker ausgeben",
+    "Dieses ICE umgehen",
+    "umgeht",
+    "Verschleißmarker",
+  ],
+  en: [
+    "virus counters",
+    "Spend 2 virus counters",
+    "Bypass this ICE",
+    "bypasses",
+    "wear counter",
+  ],
+  fr: [
+    "marqueurs Virus",
+    "Dépenser 2 marqueurs Virus",
+    "Contourner cette glace",
+    "contourne",
+    "marqueur de tension",
+  ],
+};
+function activate() {
+  let s = toRunnerTurn(onrV1Game("ghost-town-chronicle"));
+  const source = addInstalledRunnerProgramForTest(
+    s,
+    1323,
+    "ghost-town-chronicle",
+  );
+  s.cardInstances[source]!.counters = { virus: 2 };
+  s.runner.memoryUsed = 2;
+  const ice = addRezzedCorpIceForTest(
+    s,
+    449,
+    "hq",
+    "ghost-town-hidden-chronicle",
+  );
+  Object.assign(s.cardInstances[ice]!, { rezzed: false, faceup: false });
+  s = apply(
+    s,
+    "runner",
+    (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+  );
+  const allocate = getPlayerView(s, "runner").pendingChoice!;
+  s = applyChoice(s, "runner", "spend_1");
+  const paid = s,
+    approach = getPlayerView(s, "runner").pendingChoice!;
+  s = applyChoice(s, "runner", "bypass");
+  return { allocate, approach, paid, passed: s };
+}
+function exactBreak() {
+  let s = toRunnerTurn(onrV1Game("prometheus-chronicle"));
+  addInstalledRunnerProgramForTest(s, 1322, "prometheus-chronicle");
+  s.runner.memoryUsed = 3;
+  s.runner.credits = 4;
+  addRezzedCorpIceForTest(s, 449, "hq", "prometheus-chronicle-wall");
+  s = apply(
+    s,
+    "runner",
+    (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+  );
+  s = breakCurrentSubroutine(s, 1322, 0);
+  return apply(s, "runner", (a) => a.type === "continue_run");
+}
+
+describe.each(["de", "en", "fr"] as const)(
+  "MW run counter choices and chronicle in %s",
+  (locale) => {
+    const translate = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle",
+      onError: (error) => {
+        throw error;
+      },
+    }) as unknown as ChronicleTranslate;
+    const presentations = Object.fromEntries(
+      cards.map((card) => [
+        card.cardDefinitionId,
+        { title: card.localizations?.[locale]?.title ?? card.title },
+      ]),
+    );
+    const [prompt, payment, bypassAction, bypassWord, strainWord] =
+      localeLabels[locale]!;
+    it("shows authentic allocation, paid counters and the hidden ICE bypass to both viewers", () => {
+      const f = activate();
+      expect(choicePromptPresentationLabel(f.allocate, locale)).toContain(
+        prompt,
+      );
+      expect(
+        choiceOptionPresentationLabel(
+          f.allocate,
+          f.allocate.options[1]!,
+          locale,
+        ),
+      ).toBe(payment);
+      expect(
+        choiceOptionPresentationLabel(
+          f.approach,
+          f.approach.options[1]!,
+          locale,
+        ),
+      ).toBe(bypassAction);
+      for (const viewer of ["runner", "corp"] as const) {
+        for (const [state, needle] of [
+          [f.paid, "2"],
+          [f.passed, bypassWord],
+        ] as const) {
+          const event = getPlayerView(state, viewer).publicEvents.at(-1)!;
+          const main = formatChronicleEvent(event, viewer, {
+            translate,
+            cardPresentationsById: presentations,
+            turnSide: "runner",
+            omitTurnActorPrefix: true,
+          });
+          const effects = formatChronicleEffectItems(
+            event,
+            viewer,
+            presentations,
+            translate,
+          );
+          const text = JSON.stringify([main, ...effects]);
+          expect(text).toContain(presentations[1323]!.title);
+          expect(text).toContain(needle);
+          expect(text).not.toContain(presentations[449]!.title);
+        }
+      }
+    });
+    it("shows the completed Prometheus strain and actual revealed ICE", () => {
+      const state = exactBreak();
+      for (const viewer of ["runner", "corp"] as const) {
+        const event = getPlayerView(state, viewer).publicEvents.at(-1)!;
+        const main = formatChronicleEvent(event, viewer, {
+          translate,
+          cardPresentationsById: presentations,
+          turnSide: "runner",
+          omitTurnActorPrefix: true,
+        });
+        const effects = formatChronicleEffectItems(
+          event,
+          viewer,
+          presentations,
+          translate,
+        );
+        const text = JSON.stringify([main, ...effects]);
+        expect(text).toContain("Prometheus");
+        expect(text).toContain(strainWord);
+        expect(text).toContain(presentations[449]!.title);
+      }
+    });
+  },
+);

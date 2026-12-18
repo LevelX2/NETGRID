@@ -83,12 +83,25 @@ export function executeOnPlayCardImplementationAbility(
       effect.mode === "up_to_amount" &&
       continuation?.selectedTagAmount === undefined,
   );
-  const endEffectIndex =
-    deferredTagIndex < 0 ? ability.effects.length : deferredTagIndex;
+  const deferredOptionalIndex = ability.effects.findIndex(
+    (effect, index) =>
+      index >= startEffectIndex &&
+      (effect.kind === "optional_free_maintenance" ||
+        effect.kind === "optional_reveal_grip_hardware_for_reward"),
+  );
+  if (deferredOptionalIndex >= 0 &&
+      (deferredOptionalIndex < 1 ||
+        deferredOptionalIndex !== ability.effects.length - 1 ||
+        legalAction.side !== "runner"))
+    throw Error("on_play_optional_choice_requires_terminal_runner_effect");
+  const endEffectIndex = Math.min(
+    deferredTagIndex < 0 ? ability.effects.length : deferredTagIndex,
+    deferredOptionalIndex < 0 ? ability.effects.length : deferredOptionalIndex,
+  );
   const suspendRunner = (
     nextEffectIndex: number,
     creditGainOrdinal: number,
-    stage: "effects" | "tag_choice",
+    stage: NonNullable<GameState["pendingRunnerOnPlay"]>["stage"],
   ) => {
     if (
       state.pendingRunnerOnPlay ||
@@ -524,6 +537,9 @@ export function executeOnPlayCardImplementationAbility(
           definition.id,
           input,
         ),
+      ...(deps.startCorpIceRedistribution ? {
+        startCorpIceRedistribution: () => deps.startCorpIceRedistribution!(state, cardId),
+      } : {}),
       rezInstalledIceWithCreditReduction: (reduction) =>
         deps.rezInstalledIceWithCreditReduction(
           state,
@@ -557,6 +573,19 @@ export function executeOnPlayCardImplementationAbility(
   }
   if (result.suspendedAtEffectIndex === undefined && deferredTagIndex >= 0)
     suspendRunner(deferredTagIndex, result.creditGainOrdinal, "tag_choice");
+  if (
+    result.suspendedAtEffectIndex === undefined &&
+    deferredOptionalIndex >= 0 &&
+    endEffectIndex === deferredOptionalIndex &&
+    !state.winner
+  )
+    suspendRunner(
+      deferredOptionalIndex,
+      result.creditGainOrdinal,
+      ability.effects[deferredOptionalIndex]?.kind === "optional_free_maintenance"
+        ? "free_maintenance_choice"
+        : "hardware_reveal_choice",
+    );
   if (result.suspendedAtEffectIndex !== undefined) {
     if (damageSuspended) {
       if (state.pendingOnPlayDamageContinuation)
@@ -574,7 +603,7 @@ export function executeOnPlayCardImplementationAbility(
     }
     if (
       runnerDrawSuspended &&
-      deferredTagIndex >= 0 &&
+      (deferredTagIndex >= 0 || deferredOptionalIndex >= 0) &&
       result.suspendedAtEffectIndex + 1 < ability.effects.length
     ) {
       suspendRunner(

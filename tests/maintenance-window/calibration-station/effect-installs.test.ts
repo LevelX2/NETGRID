@@ -11,7 +11,7 @@ import {
 import { fixture, act, offered, select } from "./fixture";
 
 it.each([false, true])(
-  "calibrates every accepted Data Fort Reclamation rez in order (first rez: %s)",
+  "calibrates the accepted Data Fort Reclamation rez before resuming the sequence (first rez: %s)",
   (firstRez) => {
     let { s } = fixture();
     const agenda = moveCorpCardToHq(s, 409);
@@ -26,14 +26,20 @@ it.each([false, true])(
       ),
     );
     s.cardInstances[agenda]!.advancementCounters = 4;
-    const ids = s.corp.hq
-      .filter((id) => s.cardInstances[id]!.definitionId === 672)
-      .slice(0, 2);
+    const station = s.corp.hq.find((id) => s.cardInstances[id]!.definitionId === 672)!;
+    const second = s.corp.hq.find((id) => s.cardInstances[id]!.definitionId === 672 && id !== station)!;
+    const partner = moveCorpCardToHq(s, 575);
+    const ids = [station, partner];
     s = act(
       s,
       offered(s, (a) => a.type === "score_agenda" && a.source === agenda),
     );
     const before = structuredClone(s);
+    expect(() => act(
+      s, offered(s, (a) => a.type === "resolve_choice"),
+      { choiceId: s.pendingChoice!.choiceId, selectedOptionIds: [station, second].map((id) => "card_" + id) },
+    )).toThrow();
+    expect(hashState(s)).toBe(hashState(before));
     s = act(
       s,
       offered(s, (a) => a.type === "resolve_choice"),
@@ -71,13 +77,11 @@ it.each([false, true])(
         selectedOptionIds: ["card_" + ids[1]],
       },
     );
-    expect(s.pendingChoice?.source).toBe("corp.rez_ice_subtype");
-    s = select(s, "sentry");
     expect(s.pendingChoice).toBeUndefined();
     expect(s.cardInstances[ids[0]!]!.selectedSubtype).toBe(
       firstRez ? "wall" : undefined,
     );
-    expect(s.cardInstances[ids[1]!]!.selectedSubtype).toBe("sentry");
+    expect(s.cardInstances[ids[1]!]!.selectedSubtype).toBeUndefined();
     expect(s.cardInstances[ids[1]!]!.rezzed).toBe(true);
     const replay = replayEvents(
       before,

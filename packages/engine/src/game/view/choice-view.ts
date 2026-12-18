@@ -1,3 +1,5 @@
+import { cardReserveBinding } from "../../ability-engine/card-reserve-facts";
+import { TRASHED_PROGRAM_RESERVE_CHOICE } from "../install/trashed-program-reserve";
 import { isPlayedRunnerPrepSource } from "../play/runner-heap-top-play";
 import {
   NEGOTIATED_EXCHANGE_TARGETS,
@@ -629,16 +631,30 @@ export function visibleChoiceCardForOption(
       throw Error("stack_hardware_view_binding_invalid");
     return visibleOwnCard(state, option.id);
   }
+  if (choice.source === TRASHED_PROGRAM_RESERVE_CHOICE) {
+    if (option.id === "decline") return undefined;
+    const target = state.pendingTrashedProgramReserve?.find(
+      (row) =>
+        row.sourceId === choice.sourceCardInstanceId &&
+        row.targetId === option.value,
+    );
+    if (!target || !state.runner.heap.includes(target.targetId))
+      throw Error("trashed_program_reserve_view_binding_invalid");
+    return visibleOwnCard(state, target.targetId);
+  }
   if (choice.source === "runner_start.reserve_trade") {
     const p = state.pendingRunnerReserveTrade;
+    const targetId =
+      typeof option.value === "string" ? option.value : undefined;
     if (
       !p ||
       p.stage !== "choosing" ||
-      option.value !== p.targetCardId ||
+      !targetId ||
+      cardReserveBinding(state, targetId)?.sourceCardId !== p.sourceCardId ||
       choice.sourceCardInstanceId !== p.sourceCardId
     )
       throw Error("reserve_trade_view_binding_invalid");
-    return visibleOwnCard(state, p.targetCardId);
+    return visibleOwnCard(state, targetId);
   }
   if (choice.presentationKey === "corp_hand_archive_hq") {
     const sequence = state.corpHandArchiveSequence;

@@ -113,6 +113,8 @@ export function sanitizeEventMetadata(
       m.amount! <= 0 ||
       (m.maintenanceSourceCardId !== undefined &&
         m.maintenanceSourceCardId !== m.sourceCardInstanceId) ||
+      (m.tagAvoidanceEndsRun !== undefined &&
+        (m.tagAvoidanceEndsRun !== true || choice.source !== "v120.event_modification.avoid")) ||
       (m.tagAvoidanceDrawAmount !== undefined &&
         (!Number.isSafeInteger(m.tagAvoidanceDrawAmount) ||
           m.tagAvoidanceDrawAmount <= 0))
@@ -142,6 +144,7 @@ export function sanitizeEventMetadata(
       ...(m.maintenanceSourceCardId
         ? { maintenanceSourceCardId: m.maintenanceSourceCardId }
         : {}),
+      ...(m.tagAvoidanceEndsRun === true ? { tagAvoidanceEndsRun: true as const } : {}),
       ...(m.tagAvoidanceDrawAmount !== undefined
         ? { tagAvoidanceDrawAmount: m.tagAvoidanceDrawAmount }
         : {}),

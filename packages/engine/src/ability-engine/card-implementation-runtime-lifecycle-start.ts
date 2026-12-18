@@ -237,8 +237,9 @@ export function executeCardImplementationStartOfCorpTurnEffects(
       }
       const sourceZone = instance.zone;
       const localIncome =
-        ability.condition?.kind ===
-        "source_fort_no_successful_run_last_runner_turn";
+        ability.condition?.kind === "source_fort_no_successful_run_last_runner_turn" ||
+        (ability.condition?.kind === "source_has_hosted_credits" &&
+          lifecycleForDefinition(definition)?.on_runner_start_corp_fort_income_bank !== undefined);
       const localFort =
         localIncome && sourceZone.zone === "serverRoot"
           ? state.corp.servers.find(

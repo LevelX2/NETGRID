@@ -26,6 +26,7 @@ export function buildRunnerReserveTradeActions(
   if (
     !rule ||
     !("saleCredits" in rule) ||
+    rule.timing !== "owner_main_outside_run" ||
     state.activeSide !== "runner" ||
     state.phase !== "runner_action_phase" ||
     state.timingPoint !== "runner_action.main" ||

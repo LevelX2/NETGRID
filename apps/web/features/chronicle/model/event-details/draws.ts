@@ -493,7 +493,7 @@ export function drawAndInstallDetail(
     }
     parts.push(
       t(
-        `details.${b("drawInstallFromSearch") ? "searchInstall" : "drawInstall"}_${status}`,
+        `details.${b("drawInstallThenRun") ? "installThenRun" : b("drawInstallFromSearch") ? "searchInstall" : "drawInstall"}_${status}`,
         {
           source,
           amount,
@@ -644,7 +644,10 @@ export function corpDrawAndRecoveryDetail(
       drawn: known(n("corpDiscardDrawnCount")),
       count: known(n("corpDiscardSelectionCount")),
     });
-  if (hidden === "draw_discard" && action === "resolve_choice")
+  if (
+    (hidden === "draw_discard" || hidden === "discard_gain_draw") &&
+    action === "resolve_choice"
+  )
     return say(
       b("corpDiscardCreditGainPending") === true
         ? "corpDiscardGainPending"

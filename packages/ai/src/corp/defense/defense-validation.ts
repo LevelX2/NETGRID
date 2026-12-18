@@ -673,6 +673,9 @@ export function genericDefensePhase(
     value === "resolve_rez_subtype" ||
     value === "resolve_encounter_augmentation" ||
     value === "resolve_root_to_hq" ||
+    value === "resolve_maintenance_pair_strain_repair" ||
+    value === "resolve_global_ice_strain" ||
+    value === "resolve_start_subtype_strain_repair" ||
     value === "resolve_corp_maintenance" ||
     value === "resolve_ice_reserve" ||
     value === "resolve_archives_root_rez" ||
@@ -1767,6 +1770,46 @@ function validDefenseChoiceResolution(
               : isRunId(r.runId))) &&
         knownNonNegativeInteger(r.sourceStateVersion) &&
         knownNonNegativeInteger(r.paidCredits) &&
+        Array.isArray(signal.actionIds) &&
+        signal.actionIds.length === 1
+      );
+    }
+    case "resolve_maintenance_pair_strain_repair": {
+      const r = defenseRecord(resolution);
+      return (
+        !!r &&
+        hasOnlyKeys(r, new Set(["kind", "choiceId", "choiceSource", "sourceStateVersion", "sourceCardId", "selectedOptionId"])) &&
+        r.kind === "maintenance_pair_strain_repair" &&
+        r.choiceSource === "corp.maintenance_pair_strain_repair" &&
+        [r.choiceId, r.sourceCardId, r.selectedOptionId].every(nonEmptyString) &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
+        Array.isArray(signal.actionIds) &&
+        signal.actionIds.length === 1
+      );
+    }
+    case "resolve_start_subtype_strain_repair": {
+      const r = defenseRecord(resolution);
+      return (
+        !!r &&
+        hasOnlyKeys(r, new Set(["kind", "choiceId", "choiceSource", "sourceStateVersion", "sourceCardId", "selectedOptionId"])) &&
+        r.kind === "start_subtype_strain_repair" &&
+        r.choiceSource === "corp_start.subtype_strain_repair" &&
+        [r.choiceId, r.sourceCardId, r.selectedOptionId].every(nonEmptyString) &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
+        Array.isArray(signal.actionIds) &&
+        signal.actionIds.length === 1
+      );
+    }
+    case "resolve_global_ice_strain": {
+      const r = defenseRecord(resolution);
+      return (
+        !!r &&
+        hasOnlyKeys(r, new Set(["kind", "choiceId", "choiceSource", "sourceStateVersion", "sourceCardId", "runId", "selectedOptionId"])) &&
+        r.kind === "global_ice_strain" &&
+        r.choiceSource === "successful_run.corp_ice_strain" &&
+        [r.choiceId, r.sourceCardId, r.selectedOptionId].every(nonEmptyString) &&
+        isRunId(r.runId) &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
         Array.isArray(signal.actionIds) &&
         signal.actionIds.length === 1
       );

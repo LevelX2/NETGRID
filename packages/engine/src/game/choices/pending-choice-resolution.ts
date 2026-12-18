@@ -1,3 +1,23 @@
+import { CORP_MAINTENANCE_PAIR_STRAIN_REPAIR, resolveMaintenancePairStrainRepair } from "../play/corp-maintenance-pair-strain-repair";
+import {
+  CORP_START_OVERLOAD_ADVANCE,
+  resolveCorpStartOverloadAdvance,
+} from "../turn/corp-start-overload-advance";
+import {
+  resolveRunnerStartGripOverload,
+  RUNNER_START_INSTALL_OVERLOAD,
+} from "../install/runner-start-grip-install";
+import { FORT_TRASH_DAMAGE_CHOICE, resolveFortTrashDamageChoice } from "../run/fort-trash-damage";
+import { isRunnerRunCounterBypassChoice } from "../run/runner-run-counter-bypass";
+import {
+  resolveRunnerSelectedTrashChoice,
+  RUNNER_SELECTED_TRASH_SOURCE,
+} from "../run/runner-selected-trash-subroutine";
+import {
+  TRASHED_PROGRAM_RESERVE_CHOICE,
+  resolveTrashedProgramReserveChoice,
+} from "../install/trashed-program-reserve";
+import { CORP_START_SUBTYPE_STRAIN_REPAIR, resolveCorpStartSubtypeStrainRepair } from "../turn/corp-start-subtype-strain-repair";
 import { ACCESSED_ICE_INSTALLATION } from "../access/accessed-ice-installation";
 import { SELECTIVE_VIRUS_REMOVAL_CHOICE } from "@netgrid/shared";
 import { resolveSelectiveVirusRemoval } from "../play/corp-selective-virus-removal";
@@ -92,6 +112,12 @@ import { INSTALLED_BREAKER_COUNTER_SOURCE } from "@netgrid/shared";
 import { resolveInstalledBreakerCounterChoice } from "../run/installed-breaker-strength-counters";
 import { ON_PLAY_TAG_CHOICE } from "../../ability-engine/runner-onplay-continuation-state";
 import { resolveOnPlayTagChoice } from "./on-play-tag-removal";
+import { resolveGripHardwareReveal } from "./on-play-hardware-reveal";
+import { resolveFreeMaintenanceChoice } from "./on-play-free-maintenance";
+import {
+  ON_PLAY_FREE_MAINTENANCE_CHOICE,
+  ON_PLAY_HARDWARE_REVEAL_CHOICE,
+} from "../../ability-engine/runner-onplay-continuation-state";
 import {
   NORMAL_ADVANCE_REWARD_SOURCE,
   resolveNormalAdvanceReward,
@@ -132,6 +158,11 @@ import {
 import { resumeFirstDamageRewards } from "../damage/first-damage-rewards";
 import { dispatchPendingChoiceToDomains } from "./pending-choice-domain-dispatch";
 import { resumeTagAvoidanceDraws } from "../damage/prevention-window";
+import {
+  RUN_TAG_RECEIPT_REMOVAL_SOURCE,
+  resolveRunTagReceiptRemoval,
+} from "../damage/run-tag-receipt-removal";
+import { MAINTENANCE_WEAR_SOURCE, resolveMaintenanceWearChoice } from "../turn/normal-maintenance-followup";
 import { resumeTagDamageReactions } from "../damage/damage-core";
 export type { PendingChoiceResolutionHost } from "./pending-choice-resolution-host";
 
@@ -254,6 +285,16 @@ function resolvePendingChoiceDomain(
     if (!host.lifecycle.resolveInstalledIceTrashAttempt)
       throw new MissingChoiceResolverError(INSTALLED_ICE_TRASH_PROTECTION);
     host.lifecycle.resolveInstalledIceTrashAttempt(
+      state,
+      legalAction,
+      playerAction,
+    );
+    return;
+  }
+  if (isRunnerRunCounterBypassChoice(state.pendingChoice?.source)) {
+    if (!host.run.resolveRunnerRunCounterBypassChoice)
+      throw new MissingChoiceResolverError(state.pendingChoice!.source);
+    host.run.resolveRunnerRunCounterBypassChoice(
       state,
       legalAction,
       playerAction,
@@ -434,6 +475,18 @@ function resolvePendingChoiceDomain(
     resolveHackCounterDecayChoice(state, legalAction, playerAction);
     return;
   }
+  if (state.pendingChoice.source === ON_PLAY_HARDWARE_REVEAL_CHOICE) {
+    resolveGripHardwareReveal(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice.source === CORP_MAINTENANCE_PAIR_STRAIN_REPAIR) {
+    resolveMaintenancePairStrainRepair(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice.source === ON_PLAY_FREE_MAINTENANCE_CHOICE) {
+    resolveFreeMaintenanceChoice(state, legalAction, playerAction);
+    return;
+  }
   if (state.pendingChoice.source === ON_PLAY_TAG_CHOICE) {
     resolveOnPlayTagChoice(state, legalAction, playerAction);
     return;
@@ -455,10 +508,32 @@ function resolvePendingChoiceDomain(
       host.turn.resumeCorpStartOfTurnOrdering(state, legalAction);
     return;
   }
+  if (state.pendingChoice.source === TRASHED_PROGRAM_RESERVE_CHOICE) {
+    resolveTrashedProgramReserveChoice(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice.source === FORT_TRASH_DAMAGE_CHOICE) {
+    resolveFortTrashDamageChoice(state, legalAction, playerAction);
+    return;
+  }
   if (state.pendingChoice.source === "runner_start.reserve_trade") {
     if (!host.hiddenZone.resolveReserveTrade)
       throw new MissingChoiceResolverError(state.pendingChoice.source);
     host.hiddenZone.resolveReserveTrade(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice.source === RUNNER_START_INSTALL_OVERLOAD) {
+    resolveRunnerStartGripOverload(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice.source === "runner.install_then_central_run") {
+    if (!host.hiddenZone.resolveInstallThenCentralRun)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.hiddenZone.resolveInstallThenCentralRun(
+      state,
+      legalAction,
+      playerAction,
+    );
     return;
   }
   if (state.pendingChoice.source === "runner.draw_then_optional_grip_install") {
@@ -469,6 +544,14 @@ function resolvePendingChoiceDomain(
   }
   if (state.pendingChoice.source === NORMAL_ADVANCE_REWARD_SOURCE) {
     resolveNormalAdvanceReward(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice.source === MAINTENANCE_WEAR_SOURCE) {
+    resolveMaintenanceWearChoice(state, legalAction, playerAction);
+    return;
+  }
+  if (state.pendingChoice.source === RUN_TAG_RECEIPT_REMOVAL_SOURCE) {
+    resolveRunTagReceiptRemoval(state, legalAction, playerAction);
     return;
   }
   if (state.pendingChoice.source === "damage.first_suffered_draw") {
@@ -555,6 +638,16 @@ function resolvePendingChoiceDomain(
     if (!host.access.resolveSuccessfulRunTagCredits)
       throw new MissingChoiceResolverError(state.pendingChoice.source);
     host.access.resolveSuccessfulRunTagCredits(
+      state,
+      legalAction,
+      playerAction,
+    );
+    return;
+  }
+  if (state.pendingChoice.source === "successful_run.corp_ice_strain") {
+    if (!host.hiddenZone.resolveCorpSuccessfulRunIceStrain)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.hiddenZone.resolveCorpSuccessfulRunIceStrain(
       state,
       legalAction,
       playerAction,
@@ -674,6 +767,16 @@ function resolvePendingChoiceDomain(
     resolveReplacementChoiceAndResume(host, legalAction, playerAction);
     return;
   }
+  if (state.pendingChoice.source === CORP_START_OVERLOAD_ADVANCE) {
+    resolveCorpStartOverloadAdvance(state, legalAction, playerAction);
+    host.turn.resumeCorpStartOfTurnOrdering(state, legalAction);
+    return;
+  }
+  if (state.pendingChoice.source === CORP_START_SUBTYPE_STRAIN_REPAIR) {
+    resolveCorpStartSubtypeStrainRepair(state, legalAction, playerAction);
+    host.turn.resumeCorpStartOfTurnOrdering(state, legalAction);
+    return;
+  }
   if (state.pendingChoice.source.startsWith("corp_start.order:")) {
     host.turn.resolveCorpStartOfTurnOrderChoice(
       state,
@@ -751,6 +854,12 @@ function resolvePendingChoiceDomain(
       legalAction,
       playerAction,
     );
+    return;
+  }
+  if (
+    state.pendingChoice.source.startsWith(RUNNER_SELECTED_TRASH_SOURCE + ":")
+  ) {
+    resolveRunnerSelectedTrashChoice(state, legalAction, playerAction);
     return;
   }
   if (
@@ -1167,7 +1276,8 @@ function resolvePendingChoiceDomain(
     state.pendingChoice.source.startsWith(
       "card_implementation.secret_spend_compare",
     ) ||
-    state.pendingChoice.source === "card_implementation.vacuum_link_rewind"
+    state.pendingChoice.source === "card_implementation.vacuum_link_rewind" ||
+    state.pendingChoice.source === "subroutine.first_outermost_rewind"
   ) {
     host.run.resolveSecretSpendCompareChoiceInRunModule(
       state,

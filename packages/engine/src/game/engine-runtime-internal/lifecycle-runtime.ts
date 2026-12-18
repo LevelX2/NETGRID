@@ -1,3 +1,4 @@
+import { noteFortTrashDamage } from "../run/fort-trash-damage";
 import { settleArchiveServiceForTrash } from "../state/archive-service";
 import { discardHandCard } from "../state/zone-mutation";
 import { assertRunnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
@@ -535,6 +536,9 @@ export function createLifecycleRuntime(
       instance.zone.side === "corp" && instance.zone.zone === "serverRoot"
         ? instance.zone.serverId
         : undefined;
+    const trashFort = instance.zone.side === "corp" &&
+      (instance.zone.zone === "serverRoot" || instance.zone.zone === "serverIce")
+      ? instance.zone.serverId : undefined;
     const leavesFortCapacityModifier = deps
       .leavePlayCleanupImplementationsForCard(state, cardId)
       .some(
@@ -573,6 +577,7 @@ export function createLifecycleRuntime(
     if (!wasInArchives)
       settleArchiveServiceForTrash(state,state.cardInstances[cardId],archiveServiceActor);
     if (actualRunnerTrash && legalAction) {
+      if (trashFort) noteFortTrashDamage(state, cardId, trashFort);
       if (fortProtection)
         resolveFortProtectionAfterRunnerTrash(
           state,

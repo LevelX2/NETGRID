@@ -31,7 +31,7 @@ function replayMatches(initial: GameState, final: GameState) {
 
 describe("Just a Small Favor", () => {
   it.each([true, false])(
-    "binds the bonus to this turn's completed normal maintenance (%s)",
+    "keeps its one-credit gain independent of normal maintenance history (%s)",
     (current) => {
       const { state, sources } = fixture({ clicks: 2 });
       state.normalMaintenanceThisTurn = {
@@ -43,9 +43,9 @@ describe("Just a Small Favor", () => {
         (a) => a.source === sources[0] && a.type === "play_event",
       )!;
       const final = play(state, sources[0]!);
-      expect(final.runner.credits).toBe(current ? 3 : 1);
+      expect(final.runner.credits).toBe(1);
       expect(final.runner.grip).toHaveLength(initial.runner.grip.length);
-      expect(offer.payload?.gainCreditsAmount).toBe(current ? 3 : 1);
+      expect(offer.payload?.gainCreditsAmount).toBe(1);
       replayMatches(initial, final);
     },
   );

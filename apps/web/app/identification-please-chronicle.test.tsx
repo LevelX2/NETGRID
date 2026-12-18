@@ -43,7 +43,7 @@ it.each(["de", "en", "fr"] as const)(
     );
     const title = presentations[IDENTIFICATION]!.title;
     for (const mode of ["pay", "tag", "avoid"] as const) {
-      const f = fixture(5, 1, "new_remote", mode === "avoid"),
+      const f = fixture(5, 1, "new_remote", mode === "avoid", true, 373),
         opened = run(f);
       const native = getPlayerView(opened, "runner");
       for (const view of [native, buildMatchPlayerOffer(native)]) {

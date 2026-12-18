@@ -1,4 +1,5 @@
 import { faceupRunnerControlledProgramIds } from "../../mechanics/runner-program-targets";
+import { executeCreditLoss } from "../../ability-engine/credit-loss";
 import { publicCounterMutation } from "../../mechanics/public-counter-mutations";
 import { accessDamagePackageOptions } from "./access-damage-package-options";
 import { isRunnerAccessTrashCounterTarget } from "./access-trash-counter-target";
@@ -352,6 +353,7 @@ export function resolveCardImplementationAccessEffects(
     }
     if (
       effect.cost?.kind === "corp_may_pay_credits" ||
+      effect.cost?.kind === "remove_all_source_advancement" ||
       ((effect.cost?.kind === "tap_source" ||
         effect.cost?.kind === "trash_source") &&
         effect.optional === true)
@@ -433,11 +435,13 @@ export function startCardImplementationAccessPaymentChoice(
   if (host.state.pendingChoice)
     throw new Error("Es ist bereits eine Choice offen.");
   const definition = host.cards.definitionFor(cardId);
+  const advancementCost = cost.kind === "remove_all_source_advancement";
+  const paymentChoice = advancementCost || cost.kind === "corp_may_pay_credits";
   host.state.pendingChoice = {
-    choiceId: `p3_35_${cost.kind === "corp_may_pay_credits" ? "access_payment" : "access_activation"}_${host.state.stateVersion + 1}`,
+    choiceId: `p3_35_${paymentChoice ? "access_payment" : "access_activation"}_${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `p3_35.${cost.kind === "corp_may_pay_credits" ? "access_payment" : "access_activation"}:${cardId}:${effectIndex}:${accessZone}:${host.state.stateVersion + 1}`,
-    ...(cost.kind === "corp_may_pay_credits"
+    source: `p3_35.${paymentChoice ? "access_payment" : "access_activation"}:${cardId}:${effectIndex}:${accessZone}:${host.state.stateVersion + 1}`,
+    ...(paymentChoice
       ? { sourceCardInstanceId: cardId, sourceCardDefinitionId: definition.id }
       : {}),
     prompt: cardImplementationAccessPaymentPrompt(
@@ -453,18 +457,22 @@ export function startCardImplementationAccessPaymentChoice(
         ? accessDamagePackageOptions(effect, host.state.corp.credits)
         : [
             {
-              id: cost.kind === "corp_may_pay_credits" ? "pay" : "use",
+              id: paymentChoice ? "pay" : "use",
               label:
-                cost.kind === "corp_may_pay_credits"
-                  ? `${cost.amount} Credits zahlen`
+                advancementCost
+                  ? "Alle Entwicklungsmarker entfernen"
+                  : cost.kind === "corp_may_pay_credits"
+                    ? `${cost.amount} Credits zahlen`
                   : cost.kind === "trash_source"
                     ? "Fähigkeit nutzen und Quelle trashen"
                     : "Fähigkeit nutzen und Quelle tappen",
               publicLabel: "Access-Ambush nutzen",
-              value: cost.kind === "corp_may_pay_credits" ? "pay" : "use",
+              value: paymentChoice ? "pay" : "use",
               metadata:
-                cost.kind === "corp_may_pay_credits"
-                  ? {
+                advancementCost
+                  ? { creditCost: 0, optionKind: "pay_credits", accessPaymentNoOpCertified: host.state.runner.credits === 0 }
+                  : cost.kind === "corp_may_pay_credits"
+                    ? {
                       creditCost: cost.amount,
                       optionKind: "pay_credits",
                       accessPaymentNoOpCertified:
@@ -503,8 +511,8 @@ export function startCardImplementationAccessPaymentChoice(
     ...(cost.kind === "corp_may_pay_credits" && cost.repeat
       ? { ambushPaymentScaled: true }
       : {}),
-    ...(cost.kind === "corp_may_pay_credits"
-      ? { ambushPaymentAmount: cost.amount }
+    ...(paymentChoice
+      ? { ambushPaymentAmount: advancementCost ? 0 : cost.amount }
       : {
           ...(cost.kind === "tap_source"
             ? { accessEffectTapChoiceOpened: true }
@@ -521,8 +529,10 @@ function cardImplementationAccessPaymentPrompt(
 ): string {
   const costText =
     creditCost === undefined
-      ? effect.cost?.kind === "trash_source"
-        ? "Die Quelle trashen"
+      ? effect.cost?.kind === "remove_all_source_advancement"
+        ? "Alle Entwicklungsmarker entfernen"
+        : effect.cost?.kind === "trash_source"
+          ? "Die Quelle trashen"
         : "Die Quelle tappen"
       : `${creditCost} Credits bezahlen`;
   return `${cardTitle} wurde aus ${accessZoneLabel(accessZone)} accessed. ${costText}, um ${cardImplementationAccessPaymentEffectText(effect)}?`;
@@ -531,6 +541,8 @@ function cardImplementationAccessPaymentPrompt(
 function cardImplementationAccessPaymentEffectText(
   effect: CardAccessEffectImplementation,
 ): string {
+  if (effect.cost?.kind === "remove_all_source_advancement")
+    return "dem Runner Credits zu entziehen";
   const runnerCounter = effect.effects.find(
     (step) => step.kind === "add_runner_counter",
   );
@@ -625,6 +637,49 @@ export function executeCardImplementationAccessEffectStep(
       // Setting up the access publishes only the required reveal. The
       // currently accessed agenda pays when the disposition is resolved.
       return;
+    case "lose_runner_credits_per_removed_source_advancement": {
+      const source = host.cards.mustInstance(cardId);
+      const removed = source.advancementCounters;
+      if (
+        effect.cost?.kind !== "remove_all_source_advancement" ||
+        !Number.isSafeInteger(removed) || removed < 1 ||
+        !Number.isSafeInteger(step.creditsPerCounter) || step.creditsPerCounter < 1
+      )
+        throw Error("access_advancement_credit_loss_unbound");
+      source.advancementCounters = 0;
+      const loss = executeCreditLoss(host.state, "runner", removed * step.creditsPerCounter, {
+        kind: "card_effect",
+        controller: "corp",
+        sourceDefinitionId: definition.id,
+        sourceCardId: cardId,
+      }, undefined);
+      resolvedEffects.push(
+        ...loss.resolvedEffects,
+        {
+          effectId: accessEffectId(definition, cardId, index, "counter_change"),
+          kind: "counter_change",
+          visibility: "public",
+          side: "corp",
+          counterType: "advancement",
+          removedCounterAmount: removed,
+          remainingCounters: 0,
+          sourceDefinitionId: definition.id,
+          sourceCardInstanceId: cardId,
+          reason: "access_effect",
+        },
+        {
+          effectId: accessEffectId(definition, cardId, index, "lose_credits"),
+          kind: "lose_credits",
+          visibility: step.visibility,
+          side: "runner",
+          amount: loss.amount,
+          reason: "access_effect",
+          sourceDefinitionId: definition.id,
+          sourceTitle: definition.title,
+        },
+      );
+      return;
+    }
     case "clear_corp_bad_publicity": {
       const amount = host.state.corp.badPublicity;
       host.state.corp.badPublicity = 0;

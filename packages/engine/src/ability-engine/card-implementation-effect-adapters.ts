@@ -213,7 +213,14 @@ export function createCardImplementationEffectAdapters(
     sourceCardId: CardInstanceId,
     counterType: Extract<
       CounterType,
-      "ablative" | "trauma" | "boon" | "puzzle" | "acid" | "leech" | "quality"
+      | "ablative"
+      | "trauma"
+      | "boon"
+      | "puzzle"
+      | "acid"
+      | "leech"
+      | "quality"
+      | "emergency_power"
     >,
     amount: number,
   ): CardEffectCounterResult {

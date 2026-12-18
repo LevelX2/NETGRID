@@ -290,9 +290,12 @@ function runnerEventClickCost(
   host: RunnerMainActionGenerationHost,
   definition: CardDefinition,
 ): number {
-  const ability = host.cardImplementation
-    .cardImplementationForDefinitionId(definition.id)
-    ?.abilities?.find(isPrintedCostOnPlayAbility);
+  const implementation =
+    host.cardImplementation.cardImplementationForDefinitionId(definition.id);
+  const event = implementation?.runnerEventLongtail;
+  if (event?.kind === "install_grip_then_central_run")
+    return 1 + event.additionalClicks;
+  const ability = implementation?.abilities?.find(isPrintedCostOnPlayAbility);
   return ability ? onPlayCardImplementationClickCost(ability) : 1;
 }
 
@@ -318,7 +321,9 @@ function runnerEventCapabilityBinding(
       ? implementation.runnerEventTargetedEffect
       : undefined) ??
     (implementation?.runnerEventLongtail?.kind ===
-    "draw_then_optional_grip_install"
+      "draw_then_optional_grip_install" ||
+    implementation?.runnerEventLongtail?.kind ===
+      "install_grip_then_central_run"
       ? implementation.runnerEventLongtail
       : undefined);
   if (!capability) return undefined;
@@ -1022,9 +1027,7 @@ export function buildRunnerMainActions(
       const eventAbilityMetadata = eventCapabilityBinding
         ? { abilityRef: eventCapabilityBinding.abilityRef }
         : {};
-      const playEventClickCost = canPlayCardImplementation
-        ? runnerEventClickCost(host, definition)
-        : 1;
+      const playEventClickCost = runnerEventClickCost(host, definition);
       const onPlaySourceDisposition = canPlayCardImplementation
         ? printedCostOnPlayImplementation(definition)?.sourceDisposition
         : undefined;
@@ -1685,7 +1688,7 @@ export function buildRunnerMainActions(
               flags?.successfulRunExtraRunPending === true
                 ? uniqueInstalledSuccessfulRunFollowupOwner(state, host)
                     .definitionId
-                : uniqueOptionalRunOnPlayOwnerDefinitionId(state, host)),
+                : (flags?.maintenanceBonusRunSource ?? uniqueOptionalRunOnPlayOwnerDefinitionId(state, host))),
             restrictedActionGrantActionType: "start_run",
             restrictedActionGrantCostProfile: "no_click",
             restrictedActionGrantRemainingActions: 1,
@@ -1770,6 +1773,7 @@ export function buildRunnerMainActions(
         {
           runnerAbility: "decline_optional_bonus_run",
           optionalBonusRunDecision: "decline",
+          ...(flags?.maintenanceBonusRunSource !== undefined ? { sourceDefinitionId: flags.maintenanceBonusRunSource } : {}),
         },
       ),
     );

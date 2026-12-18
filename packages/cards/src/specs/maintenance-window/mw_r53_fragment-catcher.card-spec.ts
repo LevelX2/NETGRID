@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Your maximum hand size is increased by 2.\n\nOverload: When you would suffer Net or meat damage: Prevent up to 2 damage from that effect.\n\nMaintenance: 1 action + 1 credit.\n\n(Overload counter: no active abilities.)",
+      "+2 maximum hand size.\n\nOverload: When you would suffer Net or meat damage, prevent up to 2 of that damage.\n\nMaintenance: 1 action + 1 credit.",
     localizations: {
       de: {
         title: "Splitterfänger",
         rulesText:
-          "Deine maximale Handgröße ist um 2 erhöht.\n\nÜberlastung: Wenn du Netzwerk- oder Fleischschaden erleiden würdest: Verhindere bis zu 2 Schaden dieses Effekts.\n\nWartung: 1 Aktion + 1 Credit.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
+          "+2 maximale Handgröße.\n\nÜberlastung: Wenn du Netzwerk- oder Fleischschaden erleiden würdest, verhindere bis zu 2 davon.\n\nWartung: 1 Aktion + 1 Credit.",
       },
     },
   },

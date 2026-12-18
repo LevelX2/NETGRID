@@ -169,7 +169,10 @@ function deriveClosedExtendedRiskTags(
     if (subroutine.kind === "prohibit_break_next_ice")
       risks.add("next_encounter_lock");
     if (subroutine.kind === "random_damage")
-      for (const risk of ["deterministic_random", "core_damage"])
+      for (const risk of [
+        "deterministic_random",
+        subroutine.damageType === "brain" ? "core_damage" : "ap_damage",
+      ])
         risks.add(risk);
     if (subroutine.kind === "trash_program") risks.add("program_trash");
     if (subroutine.kind === "deflect_run") {

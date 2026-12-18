@@ -62,8 +62,11 @@ export function counterDisplayBadgeView(
   const maintenancePool =
     display.creditPool?.uses?.length === 1 &&
     display.creditPool.uses[0] === "normal_maintenance";
-  const label = maintenancePool
-    ? actionPresentationText(locale, "counterNormalMaintenanceCredits")
+  const bankServer = centralRunCreditBankServer(display);
+  const label = bankServer
+    ? localizedServerDisplayLabel(bankServer, normalizeActionPresentationLocale(locale))
+    : maintenancePool
+      ? actionPresentationText(locale, "counterNormalMaintenanceCredits")
     : display.counterType === "breaker_strength_penalty"
       ? actionPresentationText(locale, "counterStrengthPenalty")
       : display.counterType === "software"
@@ -75,7 +78,7 @@ export function counterDisplayBadgeView(
     amount,
     label: `${amount} ${label}`,
     ariaLabel:
-      maintenancePool || display.counterType === "breaker_strength_penalty" || display.counterType === "software" || display.counterType === "murphy"
+      bankServer || maintenancePool || display.counterType === "breaker_strength_penalty" || display.counterType === "software" || display.counterType === "murphy"
         ? `${amount} ${label}`
         : display.ariaLabel,
     shortLabel: `${amount} ${counterDisplayShortLabel(label)}`,
@@ -132,10 +135,25 @@ function counterMessages(display: CounterDisplay) {
   return key && cardCounterMessages[key];
 }
 
+function centralRunCreditBankServer(display: CounterDisplay) {
+  switch (display.id) {
+    case "run-success-bank-hq": return "hq";
+    case "run-success-bank-rd": return "rd";
+    case "run-success-bank-archives": return "archives";
+    default: return undefined;
+  }
+}
+
 export function localizedCardCounterDisplay(
   display: CounterDisplay,
   locale: string,
 ): CounterDisplay {
+  const bankServer = centralRunCreditBankServer(display);
+  if (bankServer) return {
+    ...display,
+    label: localizedServerDisplayLabel(bankServer, normalizeActionPresentationLocale(locale)),
+    ariaLabel: counterDisplayTooltipText(display, locale),
+  };
   const messages = counterMessages(display);
   if (!messages) return display;
   return {
@@ -151,6 +169,10 @@ export function counterDisplayTooltipText(
   effectiveSubroutineCount?: number,
 ): string {
   const amount = safeCounterDisplayAmount(display.amount);
+  const bankServer = centralRunCreditBankServer(display);
+  if (bankServer) return actionPresentationText(locale, "tooltipRunSuccessCreditBank", {
+    amount, server: localizedServerDisplayLabel(bankServer, normalizeActionPresentationLocale(locale)),
+  });
   const messages = counterMessages(display);
   if (messages) return actionPresentationText(locale, messages[1], { amount });
   const countLabel = `${amount} ${counterDisplayShortLabel(display.label)}`;

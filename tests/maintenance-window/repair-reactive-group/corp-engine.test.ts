@@ -16,30 +16,7 @@ import {
   toRunner,
 } from "./fixture";
 
-it("Records Vault pays a real action, draws 2 then privately discards exactly 1", () => {
-  const f = corpFixture([674]),
-    source = f.installed[674]![0]!,
-    before = structuredClone(f.state),
-    hand = before.corp.hq.length;
-  let state = apply(
-    before,
-    offer(
-      before,
-      "corp",
-      (a) => a.source === source && a.type === "activated_card_ability",
-    ),
-  );
-  expect(state.corp.clicks).toBe(before.corp.clicks - 1);
-  expect(state.corp.hq).toHaveLength(hand + 2);
-  expect(state.pendingChoice?.minSelections).toBe(1);
-  expect(state.pendingChoice?.maxSelections).toBe(1);
-  const target = state.corp.hq[0]!;
-  state = chooseCards(state, [target]);
-  expect(state.corp.hq).toHaveLength(hand + 1);
-  expect(state.corp.archives).toContain(target);
-  expect(state.cardInstances[source]!.maintenance).toBeUndefined();
-  assertReplay(before, state);
-});
+
 it.each([0, 1, 2])(
   "Records Vault binds %s ordered HQ cards before any first access, pays only when used",
   (count) => {
@@ -100,32 +77,6 @@ it("Records Vault can redraw returned HQ cards from an empty R&D, with no guaran
   for (const id of targets) expect(state.corp.hq).toContain(id);
   expect(state.winner).toBeNull();
   expect(state.cardInstances[source]!.maintenance).toBe(true);
-  assertReplay(before, state);
-});
-it("Records Vault's base draw finishes Strategic Planning Group before its exact discard", () => {
-  const f = corpFixture([674], true),
-    source = f.installed[674]![0]!,
-    before = structuredClone(f.state),
-    hand = before.corp.hq.length;
-  let state = apply(
-    before,
-    offer(
-      before,
-      "corp",
-      (a) => a.source === source && a.type === "activated_card_ability",
-    ),
-  );
-  expect(state.pendingChoice?.source).toContain(
-    "strategic_planning_group_draw",
-  );
-  state = choose(state, state.pendingChoice!.options[0]!.id);
-  expect(state.pendingChoice?.source).toContain(
-    "corp_hand_archive.draw_discard",
-  );
-  expect(state.corp.hq).toHaveLength(hand + 2);
-  state = chooseCards(state, [state.corp.hq[0]!]);
-  expect(state.corp.hq).toHaveLength(hand + 1);
-  expect(state.pendingCorpDraw).toBeUndefined();
   assertReplay(before, state);
 });
 it("Records Vault's paid HQ reaction waits for Strategic Planning Group before creating even root accesses", () => {
@@ -216,7 +167,7 @@ it("Cold Storage rescues exactly a Runner-trashed installed node after payment, 
   state = choose(state, "recover");
   expect(state.corp.hq).toContain(target);
   expect(state.corp.archives).not.toContain(target);
-  expect(state.corp.credits).toBe(credits - 1);
+  expect(state.corp.credits).toBe(credits - 2);
   expect(state.cardInstances[source]!.maintenance).toBe(true);
   expect(state.run).toBeUndefined();
   assertReplay(before, state);

@@ -45,6 +45,7 @@ export type ResolvedGameEffectKind =
   | "ice_strength_copy"
   | "run_unbroken_subroutine_damage"
   | "corp_root_departure"
+  | "fort_trash_damage"
   | "runner_strength_bound_bypass"
   | "runner_breaker_stealth_drain"
   | "runner_strength_bound_ice_trash"
@@ -404,7 +405,10 @@ export type PublicEventPayload = Partial<AccessProgress> & {
       | "locked"
       | "sabotage_opened"
       | "sabotage_declined"
-      | "sabotaged";
+      | "sabotaged"
+      | "salvage_opened"
+      | "salvage_declined"
+      | "salvaged";
     sourceDefinitionId: CardDefinitionId;
     targetDefinitionId?: CardDefinitionId;
     serverId?: Exclude<ServerId, "new_remote">;

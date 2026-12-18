@@ -46,7 +46,14 @@ export function runnerReserveTradeProfile(hint: AiCardHint | undefined) {
     new Set(p.target).size !== p.target.length ||
     p.target.some((t) => t !== "program" && t !== "hardware") ||
     !Number.isSafeInteger(p.actions) ||
-    p.actions < 1 ||
+    p.actions < 0 ||
+    (p.actions === 0 &&
+      (p.fromZone !== "heap" ||
+        p.target.length !== 1 ||
+        p.target[0] !== "program" ||
+        p.saleCredits !== null ||
+        p.decline !== "keep" ||
+        p.trashGripSubtype !== undefined)) ||
     (p.saleCredits !== null &&
       (!Number.isSafeInteger(p.saleCredits) || p.saleCredits < 0)) ||
     (p.fromZone !== "grip" && p.fromZone !== "heap") ||

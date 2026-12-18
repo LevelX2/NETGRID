@@ -16,6 +16,13 @@ export function runIceStrengthBonusFor(
       record.activationStateVersion > state.stateVersion
     )
       throw Error("run_ice_strength_binding_invalid");
-    return sum + (record.targetIceId === iceId ? record.amount : 0);
+    const applies =
+      record.targetFortId !== undefined
+        ? iceId !== record.sourceCardInstanceId &&
+          state.corp.servers
+            .find((s) => s.id === record.targetFortId)
+            ?.ice.includes(iceId)
+        : record.targetIceId === iceId;
+    return sum + (applies ? record.amount : 0);
   }, 0);
 }

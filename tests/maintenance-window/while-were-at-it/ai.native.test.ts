@@ -62,7 +62,7 @@ it.each([1, 2])(
       expect(after.cardInstances[f.second]!.maintenance).toBeUndefined();
     expect(after.corp.clicks).toBe(0);
     expect(after.corp.credits).toBe(4 - count * 2);
-    expect(after.corp.hq).toHaveLength(1);
+    expect(after.corp.hq).toHaveLength(0);
     const replay = replayEvents(
       f.state,
       after.eventLog.slice(f.state.eventLog.length),
@@ -72,37 +72,28 @@ it.each([1, 2])(
   },
 );
 
-it("resolves the ordinary private draw replacement natively after both repairs", () => {
+it("uses the current Corp Defense executor to repair one ICE marker, without starting a draw", () => {
   const f = fixture(true);
-  const action = operations(f).find(
-    (a) => a.payload?.maintenanceRepairSecondTargetId,
-  )!;
+  f.state.cardInstances[f.first]!.counters = { strain: 2 };
+  const action = operations(f).find((a) => a.payload?.maintenanceRepairSecondTargetId)!;
   const after = apply(f.state, action);
-  expect(after.pendingCorpDraw).toMatchObject({
-    baseDrawCount: 1,
-    replacementDrawCount: 1,
-  });
+  expect(after.pendingCorpDraw).toBeUndefined();
   expect(after.cardInstances[f.first]!.maintenance).toBeUndefined();
   expect(after.cardInstances[f.second]!.maintenance).toBeUndefined();
   const input = nativeInput(after, "corp");
   const decision = chooseAiAction(input);
-  const choice = input.legalActions.find(
-    (a) => a.actionId === decision.actionId,
-  )!;
+  const choice = input.legalActions.find((a) => a.actionId === decision.actionId)!;
   expect(choice.type).toBe("resolve_choice");
-  expect(
-    decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
-  ).toBe("corp.hand_and_agenda_management");
+  expect(decision.fallbackUsed).toBe(false);
+  expect(decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe("corp.defend_servers");
   const done = apply(after, choice, decision.selectedChoices);
   expect(done.pendingCorpDraw).toBeUndefined();
   expect(done.pendingChoice).toBeUndefined();
-  expect(done.corp.hq).toHaveLength(1);
+  expect(done.cardInstances[f.first]!.counters?.strain).toBe(1);
+  expect(done.corp.hq).toHaveLength(0);
   expect(done.corp.credits).toBe(6);
   expect(done.corp.clicks).toBe(2);
-  const replay = replayEvents(
-    f.state,
-    done.eventLog.slice(f.state.eventLog.length),
-  );
+  const replay = replayEvents(f.state, done.eventLog.slice(f.state.eventLog.length));
   expect(replay.ok).toBe(true);
   expect(hashState(replay.state)).toBe(hashState(done));
 });

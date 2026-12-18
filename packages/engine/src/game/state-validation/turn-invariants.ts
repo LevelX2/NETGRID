@@ -236,6 +236,35 @@ export function validateTurnState(errors: string[], state: GameState): void {
     errors.push(
       "normalMaintenanceThisTurn must bind a turn and unique controllers.",
     );
+  const followup = state.pendingNormalMaintenanceFollowup;
+  const wearChoice =
+    state.pendingChoice?.source ===
+    "maintenance.normal_completion_optional_ice_wear";
+  if (
+    followup
+      ? followup.turnSerial !== state.turnSerial ||
+        completed?.turnSerial !== followup.turnSerial ||
+        !completed.controllers.includes("runner") ||
+        !!state.run ||
+        (followup.bonusRunSource &&
+          !state.cardInstances[followup.bonusRunSource]) ||
+        new Set(followup.wearSources).size !== followup.wearSources.length ||
+        followup.wearSources.some((id) => !state.cardInstances[id]) ||
+        (wearChoice &&
+          state.pendingChoice?.sourceCardInstanceId !== followup.wearSources[0])
+      : wearChoice
+  )
+    errors.push(
+      "Normal-maintenance followup requires its bound source and paid completion.",
+    );
+  if (
+    state.runnerTurnFlags?.maintenanceBonusRunSource !== undefined &&
+    (state.runnerTurnFlags.bonusRunPending !== true ||
+      !completed?.controllers.includes("runner") ||
+      completed.turnSerial !== state.turnSerial ||
+      !!state.run)
+  )
+    errors.push("Normal-maintenance bonus run must be immediate and unspent.");
   const normalRewards = state.pendingNormalMaintenanceRewards;
   if (normalRewards) {
     const rewards = [

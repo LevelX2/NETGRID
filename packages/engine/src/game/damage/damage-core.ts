@@ -28,13 +28,16 @@ import { automaticTagAvoidanceCandidate } from "./automatic-tag-avoidance";
 import { simultaneousInstalledProgramTrashIds } from "../state/microtech-backup";
 import { openReplacementWindow } from "./damage-replacement";
 import { runnerInstalledCardIds } from "./damage-runtime-context";
+import { resumeRunTagReceiptRemoval } from "./run-tag-receipt-removal";
 import { resolveTagDamageReactions } from "./tag-damage-reactions";
 
 export function resumeTagDamageReactions(
   state: GameState,
   action: LegalAction,
 ): boolean {
-  return resolveTagDamageReactions(state, action, openDamageResolutionWindow);
+  if (resolveTagDamageReactions(state, action, openDamageResolutionWindow))
+    return true;
+  return resumeRunTagReceiptRemoval(state);
 }
 
 export function openDamageResolutionWindow(

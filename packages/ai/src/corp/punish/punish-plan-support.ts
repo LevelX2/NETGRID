@@ -96,6 +96,11 @@ function punishCapability(signal: CorpPunishCampaignSignal) {
       capabilityId: "resolve_negotiated_exchange",
       semanticActionTypes: ["choice.resolve"],
     };
+  if (signal.fortTrashDamageChoice)
+    return {
+      capabilityId: "resolve_fort_trash_damage",
+      semanticActionTypes: ["choice.resolve"],
+    };
   if (signal.optionalTraceChoice)
     return {
       capabilityId: "resolve_optional_trace",

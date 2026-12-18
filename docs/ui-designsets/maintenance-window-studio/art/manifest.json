@@ -2059,6 +2059,326 @@
       "sha256": "7aa79cd06ae9092683ef84aaf4e09b9f7cd7f829805175fb0e117eeaafcc8c30",
       "promptFile": "mw-r77-1996.prompt.txt",
       "brief": "Landscape 3:2. Third party maintenance: a wiry middle-aged male service contractor with curly grey beard and a stained ochre company jumpsuit in a mauve-lit corporate machine room. He watches over his left shoulder while secretly attaching a small red leech-like data coupler to a thick exposed bundle of cables. Taut facial expression, dynamic three-quarter view. Clear readable face and gesture, violet/acid yellow shadows."
-    }
+    },
+      {
+        "id": "mw-c78-166",
+        "cardId": "card:mw-c78",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-c78",
+        "artifactHash": "e2f9044277834f68972b0e3c77d828c7694c31241999902e2185117eabb3e12a",
+        "status": "draft",
+        "file": "mw-c78-166.png",
+        "sha256": "e2f9044277834f68972b0e3c77d828c7694c31241999902e2185117eabb3e12a",
+        "promptFile": "mw-c78-166.prompt.txt",
+        "brief": "Eine mobile Mauer zieht ein gekoppeltes zweites ICE zwischen zwei Datenforts; glühende Bruchkanten zeigen die Belastung.",
+        "title": {
+          "de": "Jormungand",
+          "en": "Jormungand"
+        }
+      },
+      {
+        "id": "mw-c79-166",
+        "cardId": "card:mw-c79",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-c79",
+        "artifactHash": "c4c14cf5cc859004d029d519f94bbd8b420761e7ef81271fad324f7bce1b0ba0",
+        "status": "draft",
+        "file": "mw-c79-166.png",
+        "sha256": "c4c14cf5cc859004d029d519f94bbd8b420761e7ef81271fad324f7bce1b0ba0",
+        "promptFile": "mw-c79-166.prompt.txt",
+        "brief": "Ein dreiköpfiger Wächter zerschlägt Programmchip und Hardwaregehäuse auf einem violetten Netzraster.",
+        "title": {
+          "de": "Tribunal",
+          "en": "Tribunal"
+        }
+      },
+      {
+        "id": "mw-c80-166",
+        "cardId": "card:mw-c80",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-c80",
+        "artifactHash": "40bdb88f937fe6bd0aed84c1e5484a73926b205c379427510be21a14bed87bf1",
+        "status": "draft",
+        "file": "mw-c80-166.png",
+        "sha256": "40bdb88f937fe6bd0aed84c1e5484a73926b205c379427510be21a14bed87bf1",
+        "promptFile": "mw-c80-166.prompt.txt",
+        "brief": "Die goldene Datenspur läuft durch das cyanrote, senkrechte Möbiusband zum Ausgangspunkt zurück.",
+        "title": {
+          "de": "Möbius",
+          "en": "Möbius"
+        }
+      },
+      {
+        "id": "mw-c81-166",
+        "cardId": "card:mw-c81",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-c81",
+        "artifactHash": "e5f54694c56586e30376b03edd6b2a5baa8b9cde06535cf894ba8537302b8a66",
+        "status": "draft",
+        "file": "mw-c81-166.png",
+        "sha256": "e5f54694c56586e30376b03edd6b2a5baa8b9cde06535cf894ba8537302b8a66",
+        "promptFile": "mw-c81-166.prompt.txt",
+        "brief": "Eine aus Schrottmodulen gebaute Fangschrecke verzehrt ein glühendes Programm.",
+        "title": {
+          "de": "Schrottfresser",
+          "en": "Scrap Eater"
+        }
+      },
+      {
+        "id": "mw-c82-166",
+        "cardId": "card:mw-c82",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-c82",
+        "artifactHash": "e396fc261d810610d6f4ba22e2565d5fd0652b9ac7a9b32c83ba8ac7bb26d136",
+        "status": "draft",
+        "file": "mw-c82-166.png",
+        "sha256": "e396fc261d810610d6f4ba22e2565d5fd0652b9ac7a9b32c83ba8ac7bb26d136",
+        "promptFile": "mw-c82-166.prompt.txt",
+        "brief": "Ein Kran setzt einen Verteidigungsblock zwischen zwei Datenforts um; am Ziel beginnen die Reparaturarbeiten.",
+        "title": {
+          "de": "Wir bauen das Netz neu",
+          "en": "We Rebuild the Net"
+        }
+      },
+      {
+        "id": "mw-c83-166",
+        "cardId": "card:mw-c83",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-c83",
+        "artifactHash": "5b0413460d030d44e30970c81066b7067a67bb16feb156f8579f43963286e8b0",
+        "status": "draft",
+        "file": "mw-c83-166.png",
+        "sha256": "5b0413460d030d44e30970c81066b7067a67bb16feb156f8579f43963286e8b0",
+        "promptFile": "mw-c83-166.prompt.txt",
+        "brief": "Ein unmarkiertes Altmodul wandert in die Börse, darunter kommen Creditmarken und ein violettes Modul zum Vorschein.",
+        "title": {
+          "de": "Restpostenbörse",
+          "en": "Clearance Exchange"
+        }
+      },
+      {
+        "id": "mw-c36-166",
+        "cardId": "card:mw-c36",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-c36",
+        "artifactHash": "eda7bb2183f4bd936e3aa8153b13ecbe3aae2e5cd7104139d63742b476536490",
+        "status": "draft",
+        "file": "mw-c36-166.png",
+        "sha256": "eda7bb2183f4bd936e3aa8153b13ecbe3aae2e5cd7104139d63742b476536490",
+        "promptFile": "mw-c36-166.prompt.txt",
+        "brief": "Die installierte Abwehrzentrale markiert einen abziehenden Eindringling; rote Spur und Anordnung der Forts machen ihre Reichweite sichtbar.",
+        "title": {
+          "de": "Nemesis-Abwehrzentrale",
+          "en": "Nemesis Defense Center"
+        }
+      },
+      {
+        "id": "mw-c70-166",
+        "cardId": "card:mw-c70",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-c70",
+        "artifactHash": "6e8e4a904c8f0804d7010be814ee3ee708348ec6fc61db62a53e80db660c71a0",
+        "status": "draft",
+        "file": "mw-c70-166.png",
+        "sha256": "6e8e4a904c8f0804d7010be814ee3ee708348ec6fc61db62a53e80db660c71a0",
+        "promptFile": "mw-c70-166.prompt.txt",
+        "brief": "Der bekannte kahlköpfige Mika mit grauem Schnurrbart hält eine unbeschriftete Kontokarte vor einem versiegelten Pfandgutbehälter.",
+        "title": {
+          "de": "Mika Noll, Pfändungsdienst",
+          "en": "Mika Noll, Repo Agent"
+        }
+      },
+      {
+        "id": "mw-c16-166",
+        "cardId": "card:mw-c16",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-c16",
+        "artifactHash": "f40d22116cec08d032fe9b222785fee622a588d34fb9953f2cece19ada96e67d",
+        "status": "draft",
+        "file": "mw-c16-166.png",
+        "sha256": "f40d22116cec08d032fe9b222785fee622a588d34fb9953f2cece19ada96e67d",
+        "promptFile": "mw-c16-166.prompt.txt",
+        "brief": "Das alte Rack rettet mit seinem letzten intakten Netzteil die Stromversorgung eines ICE-Systems.",
+        "title": {
+          "de": "Altes Serverrack",
+          "en": "Old Server Rack"
+        }
+      },
+      {
+        "id": "mw-c67-166",
+        "cardId": "card:mw-c67",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-c67",
+        "artifactHash": "04166613d117cd3c8a8d8d00e82a736e0e5a14a9d1b1a728ad5562d8a2519876",
+        "status": "draft",
+        "file": "mw-c67-166.png",
+        "sha256": "04166613d117cd3c8a8d8d00e82a736e0e5a14a9d1b1a728ad5562d8a2519876",
+        "promptFile": "mw-c67-166.prompt.txt",
+        "brief": "Ein unscheinbarer Rückrufcontainer greift mit drei Fangarmen nach einem blau leuchtenden Hardwaremodul.",
+        "title": {
+          "de": "Rückrufcontainer",
+          "en": "Recall Container"
+        }
+      },
+      {
+        "id": "mw-c73-166",
+        "cardId": "card:mw-c73",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-c73",
+        "artifactHash": "01c1d0c90f2fdb9b6738b27ad7e0dfa3c85d3602a1c8c85b52668e6bb7d5a3c0",
+        "status": "draft",
+        "file": "mw-c73-166.png",
+        "sha256": "01c1d0c90f2fdb9b6738b27ad7e0dfa3c85d3602a1c8c85b52668e6bb7d5a3c0",
+        "promptFile": "mw-c73-166.prompt.txt",
+        "brief": "Der Revisor stoppt im Durchgang einen Eindringling und hält einen unbeschrifteten bernsteinfarbenen Prüfwafer.",
+        "title": {
+          "de": "Revisor",
+          "en": "Auditor"
+        }
+      },
+      {
+        "id": "mw-r78-1996",
+        "cardId": "card:mw-r78",
+        "title": {
+          "de": "Prometheus",
+          "en": "Prometheus"
+        },
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r78",
+        "artifactHash": "b57f15c688e451073ad759ebd364b4aa0a3656bc204b19df7df9748eb67e0463",
+        "status": "draft",
+        "file": "mw-r78-1996.png",
+        "sha256": "b57f15c688e451073ad759ebd364b4aa0a3656bc204b19df7df9748eb67e0463",
+        "promptFile": "mw-r78-1996.prompt.txt",
+        "brief": "Ein digitaler Feuerträger trennt drei unterschiedlich geschützte Leitungen einer einzigen Barriere; in der Wand bleibt eine Leuchtnarbe."
+      },
+      {
+        "id": "mw-r79-1996",
+        "cardId": "card:mw-r79",
+        "title": {
+          "de": "Geisterstadt",
+          "en": "Ghost Town"
+        },
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r79",
+        "artifactHash": "49bfa146551c6b6aa2ba57b37ef7955670d976bdcef389b134a59594ab362025",
+        "status": "draft",
+        "file": "mw-r79-1996.png",
+        "sha256": "49bfa146551c6b6aa2ba57b37ef7955670d976bdcef389b134a59594ab362025",
+        "promptFile": "mw-r79-1996.prompt.txt",
+        "brief": "Gelbe Datenspuren aus fensterlosen Archivwohnungen öffnen einen Seitenweg um die kalte Sperre."
+      },
+      {
+        "id": "mw-r80-1996",
+        "cardId": "card:mw-r80",
+        "title": {
+          "de": "Elster",
+          "en": "Magpie"
+        },
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r80",
+        "artifactHash": "5b6b3eb198655d55e66f35017a37f5dbe854a7e1237167dd8aca51ae60ec9546",
+        "status": "draft",
+        "file": "mw-r80-1996.png",
+        "sha256": "5b6b3eb198655d55e66f35017a37f5dbe854a7e1237167dd8aca51ae60ec9546",
+        "promptFile": "mw-r80-1996.prompt.txt",
+        "brief": "Ein schwarz-weißer digitaler Werkstattvogel birgt ein gelöstes Programmmodul und trägt es zu einem dreifächrigen Nest."
+      },
+      {
+        "id": "mw-r81-1996",
+        "cardId": "card:mw-r81",
+        "title": {
+          "de": "Lazarus IX",
+          "en": "Lazarus IX"
+        },
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r81",
+        "artifactHash": "455198942ca6a6e186c14bdad694a9908b9065b892c5685673ebc6f2aa88f83c",
+        "status": "draft",
+        "file": "mw-r81-1996.png",
+        "sha256": "455198942ca6a6e186c14bdad694a9908b9065b892c5685673ebc6f2aa88f83c",
+        "promptFile": "mw-r81-1996.prompt.txt",
+        "brief": "Ein rauchendes Deck schirmt ein Steckmodul ab, während die Verbindung abreißt; drei Notstromzellen sitzen im Gehäuse."
+      },
+      {
+        "id": "mw-r82-1996",
+        "cardId": "card:mw-r82",
+        "title": {
+          "de": "Die zweite Wirbelsäule",
+          "en": "The Second Spine"
+        },
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r82",
+        "artifactHash": "3499c16f4512eface33487ad5870656010852607eefae12dfde742c6f61d4ccc",
+        "status": "draft",
+        "file": "mw-r82-1996.png",
+        "sha256": "3499c16f4512eface33487ad5870656010852607eefae12dfde742c6f61d4ccc",
+        "promptFile": "mw-r82-1996.prompt.txt",
+        "brief": "Eine zweite künstliche Wirbelsäule in einer offenen Jacke entfaltet einen Gelenkarm zum schnellen Einsetzen eines Steckmoduls."
+      },
+      {
+        "id": "mw-r83-1996",
+        "cardId": "card:mw-r83",
+        "title": {
+          "de": "Dreibrücken",
+          "en": "Three Bridges"
+        },
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r83",
+        "artifactHash": "384628c3f9488ec472784bd739346140ffea351a72d70b69dbe061461e5057dd",
+        "status": "draft",
+        "file": "mw-r83-1996.png",
+        "sha256": "384628c3f9488ec472784bd739346140ffea351a72d70b69dbe061461e5057dd",
+        "promptFile": "mw-r83-1996.prompt.txt",
+        "brief": "Drei voneinander getrennte Übergänge führen zu drei zentralen Bauten; auf allen wartet eine eigene kleine Lieferung."
+      },
+      {
+        "id": "mw-r26-under-the-counter-166",
+        "cardId": "card:mw-r26",
+        "title": {
+          "de": "Unter der Ladentheke",
+          "en": "Under the Counter"
+        },
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r26",
+        "artifactHash": "aeb1070828b9e2b3575114e6ca35e9a18354e85ec9cb080128b466130c77cadd",
+        "status": "draft",
+        "file": "mw-r26-under-the-counter-166.png",
+        "sha256": "aeb1070828b9e2b3575114e6ca35e9a18354e85ec9cb080128b466130c77cadd",
+        "promptFile": "mw-r26-under-the-counter-166.prompt.txt",
+        "brief": "Ein Händler reicht unter der Theke unauffällig einen tragbaren Hardwarebaustein an eine Runnerin."
+      },
+      {
+        "id": "mw-r63-ripcord-166",
+        "cardId": "card:mw-r63",
+        "title": {
+          "de": "Reißleine",
+          "en": "Ripcord"
+        },
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r63",
+        "artifactHash": "8b6ab2e8010af2d78d0c688e049adaa0c99164faca2277af55d8bab57e5cfe4d",
+        "status": "draft",
+        "file": "mw-r63-ripcord-166.png",
+        "sha256": "8b6ab2e8010af2d78d0c688e049adaa0c99164faca2277af55d8bab57e5cfe4d",
+        "promptFile": "mw-r63-ripcord-166.prompt.txt",
+        "brief": "Eine Runnerin zieht die Nottaste am dicken Datenkabel; eine elektronische Zielmarkierung verlischt beim Abbruch."
+      },
+      {
+        "id": "mw-r74-wheres-the-shipment-166",
+        "cardId": "card:mw-r74",
+        "title": {
+          "de": "Wo ist die Lieferung?",
+          "en": "Where’s the Shipment?"
+        },
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r74",
+        "artifactHash": "70578b60e2c0b493e93a4326df10c542094c30b4c116e0f4361b2dbc6390d806",
+        "status": "draft",
+        "file": "mw-r74-wheres-the-shipment-166.png",
+        "sha256": "70578b60e2c0b493e93a4326df10c542094c30b4c116e0f4361b2dbc6390d806",
+        "promptFile": "mw-r74-wheres-the-shipment-166.prompt.txt",
+        "brief": "Where’s the Shipment?"
+      }
   ]
 }
