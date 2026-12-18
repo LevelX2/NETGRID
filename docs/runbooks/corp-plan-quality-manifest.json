@@ -1,0 +1,110 @@
+{
+  "schema": "netgrid-corp-plan-quality-public-manifest-v1",
+  "runBase": "5ef49173bd4cbbbfe69d236dffa0b014e066dfbb",
+  "config": {
+    "actionsPerGame": 600,
+    "wallSecondsPerSingleWorker": 420,
+    "counterproofBundleWallSeconds": 840,
+    "workerBudgetHours": 40,
+    "pilotWorkerCount": 1,
+    "broadMaxWorkers": 2,
+    "counterproofWorkersActuallyUsed": 1,
+    "supplementMaxWorkers": 2,
+    "node": "24.24.0",
+    "pnpm": "10.33.2",
+    "model": null,
+    "training": false,
+    "portfolio": {
+      "A": "regular-corp",
+      "B": "deterministic-portfolio-reference"
+    },
+    "depth": {
+      "positionsSelected": 500,
+      "independentInitialTarget": 100,
+      "supplementUpToPerDeck": 8,
+      "nativeMaxActionsAhead": 3,
+      "nativeMaxEdges": 24
+    },
+    "rare": {
+      "minDistinctOriginsWithSearchHead": 10,
+      "additionalMaxGames": 80,
+      "pairingIndexesZeroBased": [
+        [
+          3,
+          6
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          0,
+          2
+        ]
+      ]
+    }
+  },
+  "decks": {
+    "corp": [
+      "standard_corp_original_speed_v10",
+      "standard_corp_universal_fast_advance",
+      "standard_corp_rent_to_own_war_engine",
+      "standard_corp_shadoe_tag_bag",
+      "standard_corp_ivory_bastion",
+      "standard_corp_trq10_a3_2",
+      "standard_classic_corp_remote_lab_deflection_2026_07_01",
+      "standard_proteus_corp_hidden_node_control_2026_05_25",
+      "standard_corp_tycho_ice_stack",
+      "standard_proteus_corp_variable_ice_gauntlet_2026_05_25",
+      "standard_corp_chrome_rush_bureau",
+      "standard_classic_corp_superserum_control_grid_2026_07_01"
+    ],
+    "runner": [
+      "standard_runner_rd_express",
+      "standard_runner_bit_denial_lock",
+      "standard_runner_ice_destruction_runner",
+      "standard_classic_runner_prep_economy_pressure_2026_07_01",
+      "standard_runner_blink_pressure_rig",
+      "standard_classic_runner_cybernetics_risk_rig_2026_07_01",
+      "standard_proteus_runner_breaker_lab_2026_05_25",
+      "standard_runner_stealth_interface_starter",
+      "standard_runner_trq15_a3_3",
+      "standard_runner_trq25_p2r_1"
+    ]
+  },
+  "jobs": {
+    "pilotOrigins": 12,
+    "pilotGamesIncludingControls": 32,
+    "broadOrigins": 240,
+    "broadGames": 480,
+    "broadReplications": 2,
+    "pilotControlIndexesZeroBased": [
+      0,
+      3,
+      6,
+      9
+    ],
+    "setupSeed": "sha256(compact_json([runBase, stage, corpDeckId, runnerDeckId, replication, 'setup']))",
+    "simulationSeed": "sha256(compact_json([runBase, stage, corpDeckId, runnerDeckId, replication, 'simulation']))",
+    "implementation": "scripts/corp-plan-quality-run.py:jobs",
+    "frozenJobListSha256": {
+      "pilot": "5c8ae0f4adf71c37d9e9936d2f5f2cd6b571bc2d2bb4b6c9e21a5632ea0c60bc",
+      "broad": "2943e2306205754e2e357ac460552e9ff4e87d7a8a737a8cfe951c68263abdc9",
+      "rare": "4eef16e0c1b1de2aaaf232959824f2646e878e1bab0bfda43e40e587fb4b22ff"
+    }
+  },
+  "workersSha256": {
+    "pilot": "72e8fa02f7dbbbacc526d9ab2dd4ef1c2ff9c21c8a36df51a82e1b3dea59b6f9",
+    "broad": "92e8459e877f98d44f399ec19a7702cdff56acc1d586f1cce3a215b3cd03568d",
+    "independentDeep": "b0564772ae72c2a452d6db104a2588bb33213b51ca331a7f255acb6b5daced3d",
+    "boundCounterproof": "21534b084166dc0094752eeed627343c3bbfbca34e5769b4ed04f246229c6d9e"
+  }
+}

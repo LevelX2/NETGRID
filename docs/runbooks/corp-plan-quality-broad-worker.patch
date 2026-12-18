@@ -1,0 +1,165 @@
+diff --git a/scripts/corp-plan-quality-search.mts b/scripts/corp-plan-quality-search.mts
+index ca910f9ff2..327a32f7b0 100644
+--- a/scripts/corp-plan-quality-search.mts
++++ b/scripts/corp-plan-quality-search.mts
+@@ -7,12 +7,7 @@ import {
+ import type { GameState } from "../packages/shared/src/index";
+ import { hash } from "./corp-paired-decks.mts";
+
+-const kinds = [
+-  "score_agenda",
+-  "install_card",
+-  "advance_card",
+-  "gain_credit",
+-] as const;
++const kinds = ["score_agenda", "advance_card", "gain_credit"] as const;
+ // Intentionally conservative first probe. Unknown choices, cards drawn, random
+ // outcomes, changed priority, and other action families cannot be searched here.
+ export function boundedNativeProbe(start: GameState) {
+@@ -22,7 +17,6 @@ export function boundedNativeProbe(start: GameState) {
+     credits: number;
+     points: number;
+     end: "same_window" | "game_over";
+-    iceFirst: boolean;
+   }[] = [];
+   const limits: Record<string, number> = {};
+   const bump = (s: string) => {
+@@ -30,30 +24,15 @@ export function boundedNativeProbe(start: GameState) {
+   };
+   const v0 = getPlayerView(start, "corp");
+   let attempted = 0;
+-  const visit = (
+-    s: GameState,
+-    line: string[],
+-    first: string | null,
+-    iceFirst = false,
+-  ) => {
++  const visit = (s: GameState, line: string[], first: string | null) => {
+     if (line.length >= 3) {
+       bump("depth");
+       return;
+     }
+-    const legal = getLegalActions(s, "corp"),
+-      old = getPlayerView(s, "corp");
+-    const ice = new Set(
+-      old.own.gripOrHq
+-        .filter((c) => c.known && c.type === "ice")
+-        .map((c) => c.instanceId),
+-    );
++    const legal = getLegalActions(s, "corp");
+     const offers = kinds.flatMap((k) =>
+       legal
+-        .filter(
+-          (x) =>
+-            x.type === k &&
+-            (k !== "install_card" || ice.has(String(x.payload?.cardId))),
+-        )
++        .filter((x) => x.type === k)
+         .sort((a, b) => a.actionId.localeCompare(b.actionId)),
+     );
+     if (legal.length > offers.length) bump("unsupported_action_family");
+@@ -79,14 +58,11 @@ export function boundedNativeProbe(start: GameState) {
+         continue;
+       }
+       const next = r.state,
+-        v = getPlayerView(next, "corp");
+-      const expectedHand =
+-        a.type === "install_card"
+-          ? old.own.gripOrHq.filter((c) => c.instanceId !== a.payload?.cardId)
+-          : old.own.gripOrHq;
++        v = getPlayerView(next, "corp"),
++        old = getPlayerView(s, "corp");
+       if (
+         next.randomCounter !== s.randomCounter ||
+-        hash(v.own.gripOrHq) !== hash(expectedHand) ||
++        v.own.gripOrHq.length !== old.own.gripOrHq.length ||
+         v.own.stackOrRdCount !== old.own.stackOrRdCount ||
+         v.opponent.handCount !== old.opponent.handCount
+       ) {
+@@ -100,16 +76,14 @@ export function boundedNativeProbe(start: GameState) {
+       }
+       const t = [...line, a.type],
+         f = first ?? hash(a.actionId);
+-      const iceBranch = first === null ? a.type === "install_card" : iceFirst;
+       effects.push({
+-        iceFirst: iceBranch,
+         first: f,
+         kinds: t,
+         credits: v.own.credits - v0.own.credits,
+         points: v.own.agendaPoints - v0.own.agendaPoints,
+         end: "same_window",
+       });
+-      visit(next, t, f, iceBranch);
++      visit(next, t, f);
+     }
+   };
+   const before = hashState(start);
+diff --git a/scripts/corp-plan-quality-worker.mts b/scripts/corp-plan-quality-worker.mts
+index e1b50e32a6..d0fde69f00 100644
+--- a/scripts/corp-plan-quality-worker.mts
++++ b/scripts/corp-plan-quality-worker.mts
+@@ -6,7 +6,6 @@ import {
+   type CorpStrategyBatch,
+ } from "../packages/ai/src/simulation";
+ import { hash, prepare } from "./corp-paired-decks.mts";
+-import { getPlayerView } from "../packages/engine/src/index";
+ import { boundedNativeProbe } from "./corp-plan-quality-search.mts";
+ import { reference } from "./corp-paired-native.mts";
+ type Job = {
+@@ -25,20 +24,6 @@ let batch: CorpStrategyBatch | undefined;
+ const actions: unknown[] = [];
+ const commandProofs: string[] = [];
+ const probes: Record<number, ReturnType<typeof boundedNativeProbe>> = {};
+-const actual: Record<
+-  number,
+-  {
+-    action: string;
+-    creditsBefore: number;
+-    creditsAfter: number;
+-    clicksBefore: number;
+-    clicksAfter: number;
+-    pointsBefore: number;
+-    pointsAfter: number;
+-    side: string;
+-    serial?: number;
+-  }
+-> = {};
+ const requested = new Set(j.probeIndices ?? []);
+ assert(requested.size <= 20, "diagnostic sample limit");
+ const sim = simulateAiGame({
+@@ -82,26 +67,6 @@ const sim = simulateAiGame({
+     commandProofs.push(hash(c.application));
+     if (requested.has(c.actionIndex) && c.side === "corp")
+       probes[c.actionIndex] = boundedNativeProbe(c.stateBefore);
+-    if (
+-      [...requested].some(
+-        (i) => c.actionIndex >= i && c.actionIndex <= i + 3,
+-      ) &&
+-      c.side === "corp"
+-    ) {
+-      const f = c.input.playerView.own,
+-        t = getPlayerView(c.stateAfter, "corp");
+-      actual[c.actionIndex] = {
+-        action: c.legalAction.type,
+-        side: c.side,
+-        serial: c.input.playerView.turnSerial,
+-        creditsBefore: f.credits,
+-        creditsAfter: t.own.credits,
+-        clicksBefore: f.clicks,
+-        clicksAfter: t.own.clicks,
+-        pointsBefore: f.agendaPoints,
+-        pointsAfter: t.own.agendaPoints,
+-      };
+-    }
+     actions.push(
+       hash([
+         c.application,
+@@ -204,8 +169,6 @@ console.log(
+     actionProofs: actions,
+     commandProofs,
+     probes,
+-    actual,
+-    links: requested.size ? (batch?.links ?? []) : [],
+     windows,
+     positionReviews: (batch?.positionReviews ?? []).map((x) => ({
+       index: x.index,
