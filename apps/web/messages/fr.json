@@ -645,7 +645,8 @@
       "finishCurrentFirst": "Terminez d'abord votre partie en cours.",
       "rejoining": "Reprise du jeu…",
       "rejoin": "Reprendre le jeu",
-      "downloadGamebook": "Télécharger le livre de jeu"
+      "downloadGamebook": "Télécharger le livre de jeu",
+      "kind": "Type de partie"
     },
     "recent": {
       "title": "Mes parties",
@@ -739,7 +740,12 @@
         "forfeit": "Forfait",
         "time_expired": "Temps du joueur",
         "unknown": "Terminé"
-      }
+      },
+      "overview": "Parties en cours et résultats",
+      "latest": "Reprendre la dernière partie",
+      "running": "Parties en cours",
+      "noneActive": "Aucune partie en cours.",
+      "allMine": "Toutes mes parties"
     }
   },
   "MatchStart": {
@@ -2187,7 +2193,10 @@
         "draw": "Avec votre deck, l'IA piocherait désormais une carte.",
         "chooseLabel": "Avec votre deck, l'IA choisirait désormais {label}.",
         "choose": "Avec votre deck, l'IA choisirait désormais la prochaine action disponible."
-      }
+      },
+      "signedIn": "Compte connecté",
+      "interrupted": "Connexion interrompue",
+      "serverUnavailable": "Serveur inaccessible"
     }
   },
   "Cards": {
@@ -2466,7 +2475,8 @@
     "cancelSimulationTitle": "Annuler la simulation ?",
     "cancelSimulationMessage": "La simulation IA contre IA se termine sans gagnant. Le dernier état réel du moteur reste visible sur le tableau.",
     "cancelSimulationConfirm": "Annuler la simulation",
-    "sessionStorageReadFailed": "Impossible de lire la session enregistrée. Vérifiez le stockage du navigateur et réessayez."
+    "sessionStorageReadFailed": "Impossible de lire la session enregistrée. Vérifiez le stockage du navigateur et réessayez.",
+    "sessionExpired": "La connexion enregistrée a expiré. Reprenez vos parties en cours dans « Mes parties »."
   },
   "Replay": {
     "noReplaySelected": "Aucune rediffusion sélectionnée.",

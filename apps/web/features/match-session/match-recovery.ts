@@ -79,6 +79,22 @@ export function matchRecovery({
       }
       if (!sessionState.isCurrent(previous)) return false;
       if (reconnected.error) {
+        if (
+          previous.session === baseSession &&
+          !recovery &&
+          (reconnected.error.code === "invalid_token" ||
+            reconnected.error.code === "not_found")
+        ) {
+          // A newer login in another tab may already own the same match and side.
+          storage.removeRecent(baseSession, baseSession);
+          storage.clear(baseSession, baseSession);
+          setSession(null);
+          setRecentSession(null);
+          setRecoveryTabSelected(false);
+          setConnection("offline");
+          setNotice(noticeT("sessionExpired"));
+          return false;
+        }
         setNotice(localizedUserError(reconnected.error));
         const binding = setSession(
           baseSession.sessionToken.trim() && baseSession.webSocketUrl.trim()

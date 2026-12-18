@@ -26,6 +26,7 @@ import {
 } from "../match-start/public-match-navigation";
 import {
   canRejoinPublicMatch,
+  type GameKind,
   filterAndSortPublicMatches,
   publicMatchConclusion,
   publicMatchParticipants,
@@ -62,11 +63,12 @@ export function PublicGamesPanel({
 }) {
   const locale = useLocale();
   const t = useTranslations("Games.public");
+  const [kind, setKind] = useState<GameKind>("human_vs_human");
   const [filter, setFilter] = useState<PublicGamesFilter>("all");
   const [viewMode, setViewMode] = useState<PublicGamesViewMode>("detailed");
   const visibleMatches = useMemo(
-    () => filterAndSortPublicMatches(matches, filter),
-    [filter, matches],
+    () => filterAndSortPublicMatches(matches, filter, kind),
+    [filter, matches, kind],
   );
   const rejoinableMatchIdSet = useMemo(
     () => new Set(rejoinableMatchIds),
@@ -98,6 +100,23 @@ export function PublicGamesPanel({
       </div>
 
       <div className="publicGamesToolbar">
+        <label>
+          {t("kind")}{" "}
+          <select
+            className="button"
+            value={kind}
+            onChange={(event) => setKind(event.target.value as GameKind)}
+          >
+            <option value="human_vs_human">
+              {t("matchMode.human_vs_human")}
+            </option>
+            <option value="mixed">
+              {t("matchMode.human_runner_vs_corp_ai")}
+            </option>
+            <option value="ai_vs_ai">{t("matchMode.ai_vs_ai")}</option>
+            <option value="all">{t("filter.all")}</option>
+          </select>
+        </label>
         <div className="publicGamesFilters" aria-label={t("filterAriaLabel")}>
           {FILTERS.map((candidate) => (
             <button

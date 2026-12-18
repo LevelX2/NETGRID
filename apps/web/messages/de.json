@@ -645,7 +645,8 @@
       "finishCurrentFirst": "Beende zuerst dein aktuelles Spiel.",
       "rejoining": "Spiel wird fortgesetzt …",
       "rejoin": "Spiel fortsetzen",
-      "downloadGamebook": "Spielprotokoll herunterladen"
+      "downloadGamebook": "Spielprotokoll herunterladen",
+      "kind": "Spielart"
     },
     "recent": {
       "title": "Meine Spiele",
@@ -739,7 +740,12 @@
         "forfeit": "Aufgabe",
         "time_expired": "Spielerzeit",
         "unknown": "Abgeschlossen"
-      }
+      },
+      "overview": "Laufende Spiele und Ergebnisse",
+      "latest": "Letztes Spiel fortsetzen",
+      "running": "Laufende Spiele",
+      "noneActive": "Keine laufenden Spiele.",
+      "allMine": "Alle meine Spiele"
     }
   },
   "MatchStart": {
@@ -2187,7 +2193,10 @@
         "draw": "Mit deinem Deck würde die KI jetzt eine Karte ziehen.",
         "chooseLabel": "Mit deinem Deck würde die KI jetzt {label} wählen.",
         "choose": "Mit deinem Deck würde die KI jetzt die nächste verfügbare Aktion wählen."
-      }
+      },
+      "signedIn": "Angemeldet",
+      "interrupted": "Verbindung unterbrochen",
+      "serverUnavailable": "Server nicht erreichbar"
     }
   },
   "Cards": {
@@ -2466,7 +2475,8 @@
     "cancelSimulationTitle": "Simulation abbrechen?",
     "cancelSimulationMessage": "Die KI-gegen-KI-Simulation endet ohne Sieger. Der letzte echte Engine-Zustand bleibt auf dem Board sichtbar.",
     "cancelSimulationConfirm": "Simulation abbrechen",
-    "sessionStorageReadFailed": "Die gespeicherte Sitzung konnte nicht gelesen werden. Prüfe den Browserspeicher und versuche es erneut."
+    "sessionStorageReadFailed": "Die gespeicherte Sitzung konnte nicht gelesen werden. Prüfe den Browserspeicher und versuche es erneut.",
+    "sessionExpired": "Die gespeicherte Verbindung ist nicht mehr gültig. Du kannst laufende Kontospiele unter „Meine Spiele“ fortsetzen."
   },
   "Replay": {
     "noReplaySelected": "Kein Replay ausgewählt.",

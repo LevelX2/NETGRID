@@ -40,6 +40,7 @@ export function ActiveMatchTopbar({
   appStatusLabel,
   appIconSrc,
   appWordmarkSrc,
+  badgeState,
   statusText,
   connection,
   workspace,
@@ -81,6 +82,7 @@ export function ActiveMatchTopbar({
   appStatusLabel: string;
   appIconSrc: string;
   appWordmarkSrc: string;
+  badgeState?: ConnectionState | "interrupted";
   statusText: string;
   connection: ConnectionState;
   workspace: ActiveMatchWorkspace;
@@ -137,7 +139,7 @@ export function ActiveMatchTopbar({
         />
         <div className="topbarMeta">
           <AppRuntimeStatus statusLabel={appStatusLabel} />
-          <ConnectionBadge text={statusText} state={connection} />
+          <ConnectionBadge text={statusText} state={badgeState ?? connection} />
         </div>
       </div>
       {practiceStatus}

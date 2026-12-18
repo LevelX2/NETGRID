@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import {
   Award,
   BadgeCheck,
@@ -24,6 +25,7 @@ import { singleRecentMatchPoints } from "../../app/recent-results-ui";
 import { gamebookDownloadTarget } from "../match-start/public-match-navigation";
 
 export function RecentGamesPanel({
+  activeGames,
   results,
   loading,
   error,
@@ -31,6 +33,7 @@ export function RecentGamesPanel({
   accountMode,
   onRefresh,
 }: {
+  activeGames?: ReactNode;
   results: ApiRecentResultEntry[];
   loading: boolean;
   error: string;
@@ -50,7 +53,7 @@ export function RecentGamesPanel({
         <div className="entryTitle">
           <Award aria-hidden="true" size={22} />
           <p className="eyebrow">{t("title")}</p>
-          <h2>{t("subtitle")}</h2>
+          <h2>{t("overview")}</h2>
         </div>
         <button
           className="button"
@@ -63,6 +66,8 @@ export function RecentGamesPanel({
           {t("refresh")}
         </button>
       </div>
+      {accountMode && activeGames}
+      {accountMode && <h3>{t("subtitle")}</h3>}
       {!accountMode ? (
         <p className="recentGamesEmpty">{t("signInHelp")}</p>
       ) : error ? (

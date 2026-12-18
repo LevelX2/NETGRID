@@ -35,6 +35,7 @@ export function StartScreen({
   colorScheme,
   brand,
   statusLabel,
+  badgeState,
   statusText,
   connection,
   audioLab,
@@ -52,6 +53,7 @@ export function StartScreen({
   colorScheme: string;
   brand: React.ComponentProps<typeof AppBrand>;
   statusLabel: string;
+  badgeState?: ConnectionState | "interrupted";
   statusText: string;
   connection: ConnectionState;
   audioLab?: ReactNode;
@@ -75,7 +77,9 @@ export function StartScreen({
           <AppBrand {...brand} />
           <div className="topbarMeta">
             <AppRuntimeStatus statusLabel={statusLabel} />
-            <ConnectionBadge text={statusText} state={connection} />
+            {statusText && (
+              <ConnectionBadge text={statusText} state={badgeState ?? connection} />
+            )}
           </div>
         </div>
         {practiceStatus}

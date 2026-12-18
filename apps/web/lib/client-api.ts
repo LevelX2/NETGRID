@@ -222,6 +222,7 @@ export async function fetchPublicMatches(): Promise<PublicMatchesResponse> {
   } catch {
     throw new ServerConnectionError();
   }
+  if ([502,503,504].includes(response.status)) throw new ServerConnectionError();
   if (!response.ok) {
     let payload: PublicMatchesResponse | undefined;
     try {
@@ -489,7 +490,7 @@ export async function postJson<T>(
   return (await response.json()) as T;
 }
 
-class ServerConnectionError extends Error {
+export class ServerConnectionError extends Error {
   constructor() {
     super(serverUnreachableNotice());
     this.name = "ServerConnectionError";

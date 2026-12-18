@@ -13,6 +13,7 @@ export function MatchSetup({
   preferencesLoadFailed,
   preferencesLoading,
   retry,
+  latest,
   host,
   join,
   resume,
@@ -27,6 +28,7 @@ export function MatchSetup({
   preferencesLoadFailed: boolean;
   preferencesLoading: boolean;
   retry: () => void;
+  latest?: ReactNode;
   host: ReactNode;
   join: ReactNode;
   resume: ReactNode;
@@ -39,6 +41,7 @@ export function MatchSetup({
     deckFormatsT = useTranslations("Decks.formats");
   return (
     <section className="setupPanel">
+      {latest}
       <div className={`tabs ${hasRecoveryStartTab ? "threeTabs" : ""}`}>
         <button
           className={`tab ${activeStartTab === "host" ? "active" : ""}`}

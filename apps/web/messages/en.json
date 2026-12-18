@@ -645,7 +645,8 @@
       "finishCurrentFirst": "Finish your current game first.",
       "rejoining": "Resuming game …",
       "rejoin": "Resume game",
-      "downloadGamebook": "Download gamebook"
+      "downloadGamebook": "Download gamebook",
+      "kind": "Game type"
     },
     "recent": {
       "title": "My games",
@@ -739,7 +740,12 @@
         "forfeit": "Forfeit",
         "time_expired": "Player time",
         "unknown": "Completed"
-      }
+      },
+      "overview": "Active games and results",
+      "latest": "Resume latest game",
+      "running": "Active games",
+      "noneActive": "No active games.",
+      "allMine": "All my games"
     }
   },
   "MatchStart": {
@@ -2187,7 +2193,10 @@
         "draw": "With your deck, the AI would now draw a card.",
         "chooseLabel": "With your deck, the AI would now choose {label}.",
         "choose": "With your deck, the AI would now choose the next available action."
-      }
+      },
+      "signedIn": "Signed in",
+      "interrupted": "Connection interrupted",
+      "serverUnavailable": "Server unreachable"
     }
   },
   "Cards": {
@@ -2466,7 +2475,8 @@
     "cancelSimulationTitle": "Cancel simulation?",
     "cancelSimulationMessage": "The AI-versus-AI simulation ends without a winner. The last real engine state remains visible on the board.",
     "cancelSimulationConfirm": "Cancel simulation",
-    "sessionStorageReadFailed": "The saved session could not be read. Check browser storage and try again."
+    "sessionStorageReadFailed": "The saved session could not be read. Check browser storage and try again.",
+    "sessionExpired": "The saved connection is no longer valid. Resume active account games under My games."
   },
   "Replay": {
     "noReplaySelected": "No replay selected.",
