@@ -6,7 +6,7 @@ Stand 18.12.2026 · [Wartungsfenster mit 166 Karten](cost-curve-draft.md) im Ver
 
 ## Grundlage
 
-[CardSpecs](../../../../packages/cards/src/generated/card-spec-import-index.ts) aus dem lokalen Stand 8d2391b031, ohne System- und Testkarten. CM steht für Chrysalid Matrix, RIP für Repeat Intrusion Patterns. MW 154 ist der Bestand, MW 166 ersetzt ihn im Entwurf. Die sechs Bestände enthalten zusammen 964 Karten. Für den Entwurf wurden die 60 Änderungen auf die jeweiligen Karten angewendet und die 12 Neuzugänge einmal ergänzt. Alle übrigen Karten bleiben erhalten.
+[CardSpecs](../../../../packages/cards/src/generated/card-spec-import-index.ts) aus dem lokalen Stand 8d2391b031, ohne System- und Testkarten. CM steht für Chrysalid Matrix, RIP für Repeat Intrusion Patterns. MW 154 ist der Bestand, MW 166 ersetzt ihn im Entwurf. Die sechs Bestände enthalten zusammen 964 Karten. Für den Entwurf wurden die 62 Änderungen auf die jeweiligen Karten angewendet und die 12 Neuzugänge einmal ergänzt. Alle übrigen Karten bleiben erhalten.
 
 Die Tabellen zählen verschiedene Karten, keine Deckkopien. Die Funktionen sind eine redaktionelle Zuordnung anhand von Regeltext und Mechanik. Eine Karte kann in mehreren Zeilen stehen, je Zeile nur einmal. Die Prozentwerte beziehen sich auf alle Karten der jeweiligen Seite einschließlich Agenden. Bei den Kostenanteilen im Entwurf ist der Nenner dagegen auf feste Kosten begrenzt. Die Zahlen messen das Angebot, weder Stärke noch Häufigkeit im Spiel. Die [Zuordnung nach Kartenkennung](#zuordnung-nach-kartenkennung) steht am Ende.
 
@@ -112,16 +112,24 @@ Gezählt werden ausdrückliche Bezüge im Regeltext, einschließlich Gegenmaßna
 
 | Mechanik | MW 154 | MW 166 | Zusätzliche Karten mit Bezug |
 | --- | --- | --- | --- |
-| Überlastung oder Wartung | 33 | 36 | Wir brauchen Verstärkung, Lazarus IX, Die zweite Wirbelsäule |
+| Überlastung oder Wartung | 33 | 35 | Wir brauchen Verstärkung, Die zweite Wirbelsäule |
 | Verschleiß oder Reparatur | 11 | 19 | Nemesis-Abwehrzentrale, Einsatzprotokoll, In einem Aufwasch, Kalibrierstation, Jormungand, Tribunal, Wir bauen das Netz neu, Prometheus |
 | Ersatzteile | 9 | 10 | Elster |
-| Mindestens eine dieser Familien | 50 (32,5 %) | 61 (36,7 %) | 11 zusätzliche Titel mit Bezug |
+| Mindestens eine dieser Familien | 50 (32,5 %) | 60 (36,1 %) | 10 zusätzliche Titel mit Bezug |
+
+„Wo ist die Lieferung?“ (MW-R74) bringt bei jedem erfolgreichen Run durch diese Prep 2 Credits, auch nach einer Umleitung. Wer ein offenes Ersatzteil der Korp oder des Runners [verwertet](brief.md#ersatzteile-verwerten-im-entwurf), erhält 1 weiteren Credit. Die bisherige Blockade entfällt. Die Servicebucht kann ihr Teil vor dem Runerfolg noch einbauen.
+
+Lazarus IX schützt weiterhin Programme und Hardware. Seine drei Notstrommarker zählen zu keiner der drei Mechanikfamilien. Der Wechselschacht behält den Installationsrabatt und gibt keinen zusätzlichen Programmspeicher.
 
 Der größte Zuwachs entfällt auf Verschleiß. Jormungand und Tribunal nutzen sich selbst ab, Prometheus schwächt fremdes ICE. Drei zusätzliche Korp-Karten entfernen Marker. In einem Aufwasch gehört schon zur Wartungsfamilie und zählt im Gesamtwert nur einmal. Entscheidend für die Balance ist die Häufigkeit. Prometheus kann mehrere ICE pro Run treffen, während die Kalibrierstation pro Zug höchstens einen Marker entfernt. Die Karten unter Schrottfresser haben im Entwurf keinen Ersatzteilstatus und zählen daher nicht mit.
 
 ## Folgen der Vereinfachungen
 
-Die elf Vereinfachungen ändern weder die gedruckten Creditkosten noch die Zahl der acht sofortigen Auswege bei leerer Kasse. Die Umwandlung von MW-C36 in einen Datenknoten kostet die Korp eine kostenlose Operation. Die acht sofortigen Auswege bleiben erhalten, da die alte Operation einen Runversuch und gegnerisches Guthaben voraussetzte. MW-R36 setzt ein ungerezztes ICE und mindestens 2 Credits der Korp voraus. MW-C57 bekommt seinen Bonus auch durch selbst erzeugten Verschleiß. MW-R77 wird zum Einmalwerkzeug und kann nach einer Wartung ohne Run auch ein schwer zu überwindendes ICE treffen. Bei mehreren Exemplaren kann dieselbe Wartung mehrere Selbsttrash-Effekte auslösen.
+Die zwölf Vereinfachungen lassen die Spiel-, Installations- und Rezkosten sowie die acht sofortigen Auswege bei leerer Kasse unverändert. Die Umwandlung von MW-C36 in einen Datenknoten kostet die Korp eine kostenlose Operation. Die acht sofortigen Auswege bleiben erhalten, da die alte Operation einen Runversuch und gegnerisches Guthaben voraussetzte. MW-R36 setzt ein ungerezztes ICE und mindestens 2 Credits der Korp voraus. MW-C57 bekommt seinen Bonus auch durch selbst erzeugten Verschleiß. MW-R77 wird zum Einmalwerkzeug und kann nach einer Wartung ohne Run auch ein schwer zu überwindendes ICE treffen. Bei mehreren Exemplaren kann dieselbe Wartung mehrere Selbsttrash-Effekte auslösen.
+
+Du warst nie hier (MW-R22) entfernt nach dem Erhalt genau 1 Tag. Die Karte bleibt in der gemeinsamen Kategorie für Vermeidung und Entfernung. Bereits durch den Erhalt ausgelöste Folgen bleiben bestehen.
+
+Die zweite Wirbelsäule spart bei Zugbeginn eine Installationsaktion. Wer sie unmittelbar danach überlastet, erhält zusätzlich eine frei verwendbare Aktion. Die Installation bleibt kostenpflichtig und zählt daher nicht als Installationsrabatt. Eine reguläre Wartung kostet 1 Aktion und 2 Credits. Die Prep Nur eine Kleinigkeit kostet selbst eine Aktion, stellt die Hardware aber ohne weitere Kosten wieder her und gibt 1 Credit und 1 Karte.
 
 Atlas (MW-C39) kann sich bei Runbeginn auch ohne weiteres ICE überlasten. So kann etwa die Servicebucht später im Run ein ICE am selben Fort installieren, das sofort +3 Stärke erhält.
 
@@ -141,7 +149,7 @@ MW-C45 muss bereits zu Beginn des Runnerzugs aktiv sein. MW-R47 kann erst ab ihr
 2. **Große Investitionen gegen Rabatte prüfen.** Der Bestand hat zwei Brecher ab 6, der Entwurf vier. Probelauf aus Proteus und Vorabzugang aus dem Originalset können Prometheus zeitweise kostenlos installieren. Auch ein einzelner Run kann Verschleiß hinterlassen. Vergleiche diesen Weg mit dem regulären Kauf und mit Spezialbrechern.
 3. **Programmverlust und Wiederverwertung gemeinsam betrachten.** Die Korp steigt von drei auf fünf Karten gegen Programme, der Runner von einer auf zwei zur Verhinderung. Elster eröffnet zusätzlich wiederholte Selbsttrash-Nutzung. Prüfe Blindstecker und Bruchlinie mit und ohne Elster, besonders den Aktionsaufwand für jede weitere Begegnung.
 4. **Schaden gezielt beobachten.** Vier von 26 ICE verursachen Schaden. Stichprobe und Revisor ergänzen Glühdraht und Tribunal. Sicherheitszone bedroht den Runner zusätzlich beim Trashen. Vesper H-4 und Koffer für alle Fälle ergänzen Notfallwagen und Splitterfänger. Beide neuen Schutzfähigkeiten kosten die Hardware selbst. Kartenzug hilft nach überlebtem Schaden, schützt aber nicht vor einem tödlichen Treffer.
-5. **Geisterstadt und Virusabwehr klären.** Der Entwurf legt die Marker auf das Runnerprogramm. Einmal durchwischen (MW-C32) nennt nur die Korp, ein eigenes ICE oder ein eigenes Fort. Diese Karte kann den Vorrat nach dem Entwurfstext nicht entfernen. Vor Freigabe den Geltungsbereich der allgemeinen Virusentfernung und die Verteidigung des Archivs prüfen.
+5. **Geisterstadt und Virusabwehr klären.** Der Entwurf legt die Marker auf das Runnerprogramm. Einmal durchwischen (MW-C32) nennt nur die Korp, ein eigenes ICE oder ein eigenes Fort. Diese Karte kann den Vorrat nach dem Entwurfstext nicht entfernen. Die [allgemeine Virusentfernung](../../../../packages/engine/src/game/turn/turn-basic-execution.ts) erfasst reguläre Virusmarker auf allen Karten und damit auch den Vorrat auf dem Programm, wenn die Ausarbeitung wie vorgesehen diesen Markertyp verwendet. Prüfen, ob diese Antwort und die Verteidigung des Archivs genügen.
 6. **Mehrere Nemesis-Abwehrzentralen prüfen.** Eine Zentrale kann dem Runner vor dem Aufspüren durch eine zweite 2 Credits entziehen. Prüfe auch das Zusammenspiel mit Bitte ausweisen (MW-C54). Dort entscheidet der Runner, bei Nemesis wählt die Korp und schwächt dafür eigenes ICE.
 
 ## Zuordnung nach Kartenkennung
@@ -321,6 +329,8 @@ E1 Jormungand · E2 Tribunal · E3 Möbius · E4 Schrottfresser · E5 Wir bauen 
 - Entwurf gegenüber MW 154 · +MW-R14 Vesper H-4, +MW-R45 Koffer für alle Fälle
 
 ### Programmtrash verhindern (Runner)
+
+MW-R42 bleibt eine Schutzkarte. Im Entwurf schützt der Leibwächter während eines eigenen Runs auch sich selbst und kann Programmverluste durch andere Ursachen als ICE verhindern. Die Zahl der Schutzkarten steigt allein durch Lazarus IX.
 
 - Originalset · 038, 186
 - Proteus · —
