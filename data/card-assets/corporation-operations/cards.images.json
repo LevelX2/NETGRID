@@ -3,8 +3,15 @@
   "status": "complete",
   "imageFormat": "full_card",
   "assetDirectory": "generated-corporation-operations",
-  "languages": ["en"],
-  "sourceSetIds": ["originalset-v1", "proteus", "classic"],
+  "languages": [
+    "en",
+    "fr"
+  ],
+  "sourceSetIds": [
+    "originalset-v1",
+    "proteus",
+    "classic"
+  ],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
   "frameSHA256": "6a892ea4fc13d8d644195b423d82aacea1f45be0b4662157984a6f629d3d40fb",
   "rendererSHA256": "d2902720a8d610a482508d89b89cd2a35d21535824f7b7d4693b656e98528b62",
@@ -16,13 +23,16 @@
       "collectorNumber": "281",
       "title": {
         "en": "Accounts Receivable",
-        "de": "Forderungseinzug"
+        "de": "Forderungseinzug",
+        "fr": "Accounts Receivable"
       },
       "printedSpecSHA256": "acf74ea5f32966d6601298fb72c5f24525a89d1b7de4f865f7821555577d1777",
       "rulesTextSHA256": "5f5509ed3c23b48a08fec20403268366e44da8598ff6bbd8fd94bdf3acb244ae",
       "flavorText": "“You may keep the coffee. For now.”",
       "flavorTextSHA256": "a51bc82400f1137def842bba7f20cd1d5eab7f55f9c9a1832134188b7a678da0",
-      "subtypes": ["transactions"],
+      "subtypes": [
+        "transactions"
+      ],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -49,6 +59,10 @@
           "limit": 957,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_281_accounts-receivable-fr-ec75e52514986b48.webp",
+        "sha256": "ec75e52514986b4809b6d3c5fab2d4415bb663730e6eab146ba56230da25bfaf"
       }
     },
     {
@@ -58,7 +72,8 @@
       "collectorNumber": "282",
       "title": {
         "en": "Annual Reviews",
-        "de": "Jahresgespräche"
+        "de": "Jahresgespräche",
+        "fr": "Annual Reviews"
       },
       "printedSpecSHA256": "0c06dd7824769128070b0c924bb7f4aa8d086ce9235a0eb1c6c0862f7735f5b8",
       "rulesTextSHA256": "6ea8f033e803a4e83921c0924330565fabee293907e460719cb3ceb48c217552",
@@ -89,6 +104,10 @@
           "limit": 957,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_282_annual-reviews-fr-7c8c155846b03ed8.webp",
+        "sha256": "7c8c155846b03ed81262119aafa069df003b5b00c445136041d34a72c30d95ed"
       }
     },
     {
@@ -98,7 +117,8 @@
       "collectorNumber": "283",
       "title": {
         "en": "Audit of Call Records",
-        "de": "Verbindungsdatenprüfung"
+        "de": "Verbindungsdatenprüfung",
+        "fr": "Audit of Call Records"
       },
       "printedSpecSHA256": "cdd4be234c83443b8033925f348b88f884810268e73c91d016efa7b4ef8b2a8f",
       "rulesTextSHA256": "5332bce860ba3a07dcdfdb03ff0712baabc5ab52227e54691182c6fef1a19d48",
@@ -129,6 +149,10 @@
           "limit": 957,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_283_audit-of-call-records-fr-1e9e39ad626d1108.webp",
+        "sha256": "1e9e39ad626d1108b4e5fba297e2a6c2fd5ae0b800a36d91b8b95d51e4ecb20a"
       }
     },
     {
@@ -138,7 +162,8 @@
       "collectorNumber": "284",
       "title": {
         "en": "Chance Observation",
-        "de": "Zufallsbeobachtung"
+        "de": "Zufallsbeobachtung",
+        "fr": "Chance Observation"
       },
       "printedSpecSHA256": "e639561ba47d8ae202cb9d317fca3d65bcd9b5ef7bbc443c4e02d1601f2cba0c",
       "rulesTextSHA256": "58f9ef348ac0d8442c5547989a4aaccbb8960376f0895974ba1ac1748e67e866",
@@ -169,6 +194,10 @@
           "limit": 957,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_284_chance-observation-fr-1e494f6c0111b556.webp",
+        "sha256": "1e494f6c0111b5568bb70a25dc332514fe5ae8a30e8588d8dc912bf34a014866"
       }
     },
     {
@@ -178,11 +207,14 @@
       "collectorNumber": "285",
       "title": {
         "en": "Closed Accounts",
-        "de": "Kontosperrung"
+        "de": "Kontosperrung",
+        "fr": "Closed Accounts"
       },
       "printedSpecSHA256": "577a80a76a8603870c7d63e5d6259f023afd7164a23201ad4926b1a5cd8731ad",
       "rulesTextSHA256": "3cca14e32249d809beeb2690e4a672d1b05d2922d86e8f656660e735776939b4",
-      "subtypes": ["gray ops"],
+      "subtypes": [
+        "gray ops"
+      ],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -209,6 +241,10 @@
           "limit": 957,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_285_closed-accounts-fr-a6d9492f2b535bc4.webp",
+        "sha256": "a6d9492f2b535bc41894f3ba4593b4bae0ec1ef7f3c302160d8bbcc663261d3d"
       }
     },
     {
@@ -218,7 +254,8 @@
       "collectorNumber": "286",
       "title": {
         "en": "Corporate Detective Agency",
-        "de": "Konzern-Detektei"
+        "de": "Konzern-Detektei",
+        "fr": "Corporate Detective Agency"
       },
       "printedSpecSHA256": "362cce2af1eeff2269311704e569d344053f810bbb2d799feccecf33c68ad6ad",
       "rulesTextSHA256": "74a4ca9449a251d2a15a2c20c846315cbf0b6026a822d33753fe9e1aa46a157b",
@@ -249,6 +286,10 @@
           "limit": 957,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_286_corporate-detective-agency-fr-f714b859ba13aeb6.webp",
+        "sha256": "f714b859ba13aeb633da50cba57c1f8e643a51ee0ef9d81928eed644aa455fda"
       }
     },
     {
@@ -258,11 +299,14 @@
       "collectorNumber": "287",
       "title": {
         "en": "Datapool® by Zetatech",
-        "de": "Datenpool® von Zetatech"
+        "de": "Datenpool® von Zetatech",
+        "fr": "Datapool® by Zetatech"
       },
       "printedSpecSHA256": "bd0ca0e4d64934c3460a9cf4d578b2eb1223c77b45f44dd1446a68ebebb52812",
       "rulesTextSHA256": "e17628064770e15d9c03cb87717a29cd572d6659f46b4235dfb90d4e5d3a21dd",
-      "subtypes": ["gray ops"],
+      "subtypes": [
+        "gray ops"
+      ],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -289,6 +333,10 @@
           "limit": 957,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_287_datapool-by-zetatech-fr-7c8d94362089ea24.webp",
+        "sha256": "7c8d94362089ea244b57849db35f72c45bcdb989d9baf56135702818044393ca"
       }
     },
     {
@@ -298,7 +346,8 @@
       "collectorNumber": "288",
       "title": {
         "en": "Day Shift",
-        "de": "Tagschicht"
+        "de": "Tagschicht",
+        "fr": "Day Shift"
       },
       "printedSpecSHA256": "e898ca58519ef86c3a10e1c4b7d36609a73fae15e06fb8c07a04aa560ad91a9d",
       "rulesTextSHA256": "ea3318d46d1aed81fe4fa61ebcfccae730c159a81c25d401127129f7412e4e59",
@@ -329,6 +378,10 @@
           "limit": 957,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_288_day-shift-fr-23323b33e307af10.webp",
+        "sha256": "23323b33e307af10ae91fdf6639565a9a26dc09a4e6d9489fc9130ea4969a2b3"
       }
     },
     {
@@ -338,7 +391,8 @@
       "collectorNumber": "289",
       "title": {
         "en": "Edgerunner, Inc., Temps",
-        "de": "Edgerunner-Zeitarbeiter"
+        "de": "Edgerunner-Zeitarbeiter",
+        "fr": "Edgerunner, Inc., Temps"
       },
       "printedSpecSHA256": "f2a7cd453306f673bdb121311d8896cda2de648c7f64ba2c11af30ed225d43a1",
       "rulesTextSHA256": "2b48009be506b7890731ceb92cbf52739cb0dba70551174908b70f9ed84054ea",
@@ -369,6 +423,10 @@
           "limit": 957,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_289_edgerunner-inc-temps-fr-ba03634883939415.webp",
+        "sha256": "ba0363488393941567f73bd468c7ef8931c91c7b01f3e531992df16a8915988a"
       }
     },
     {
@@ -378,11 +436,14 @@
       "collectorNumber": "290",
       "title": {
         "en": "Efficiency Experts",
-        "de": "Effizienzexperten"
+        "de": "Effizienzexperten",
+        "fr": "Efficiency Experts"
       },
       "printedSpecSHA256": "a0c6f09297e3b3ff366a40ce59b223c2a6305e4988ef4adc84d81e40b19773a6",
       "rulesTextSHA256": "ba3b0c69060d041194cf01e5aced7ae7b71eee02f1b47b52023c970f62891160",
-      "subtypes": ["transactions"],
+      "subtypes": [
+        "transactions"
+      ],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -409,6 +470,10 @@
           "limit": 957,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_290_efficiency-experts-fr-841d677a2c6878c9.webp",
+        "sha256": "841d677a2c6878c95c98611919e36dd851ae8e7a1ab585e92c6eeac38927bd0c"
       }
     },
     {
@@ -418,7 +483,8 @@
       "collectorNumber": "291",
       "title": {
         "en": "Falsified-Transactions Expert",
-        "de": "Transaktionsfälscher"
+        "de": "Transaktionsfälscher",
+        "fr": "Falsified-Transactions Expert"
       },
       "printedSpecSHA256": "f9ec0453f7b227c6fb3f5826f289a81034719b8672ff6c86dc0b74b9afd0290a",
       "rulesTextSHA256": "2fd2c630bb94941b8b4ea5d689ac8f818609a8c9a0a5a7375a126a4de0eca4b5",
@@ -449,6 +515,10 @@
           "limit": 957,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_291_falsified-transactions-expert-fr-edfbdf03508cfa02.webp",
+        "sha256": "edfbdf03508cfa02913041295203154551a627ce1adee3c2cd0e23eb34c207fd"
       }
     },
     {
@@ -458,7 +528,8 @@
       "collectorNumber": "292",
       "title": {
         "en": "Management Shake-Up",
-        "de": "Führungswechsel"
+        "de": "Führungswechsel",
+        "fr": "Management Shake-Up"
       },
       "printedSpecSHA256": "43e3a52b62810a22ac777bc60ddb855cc8cde6523e1b87d5c91286be23ea9ed6",
       "rulesTextSHA256": "6039e5c17ff926199f1ad4c95fe6cc1e981a233dda9343e100f188d0ad949381",
@@ -489,6 +560,10 @@
           "limit": 957,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_292_management-shake-up-fr-33320fb3d7544964.webp",
+        "sha256": "33320fb3d7544964f67156b52631b1d51b2399dcda82b4cf1beea8fcfd43cc35"
       }
     },
     {
@@ -498,11 +573,14 @@
       "collectorNumber": "293",
       "title": {
         "en": "Netwatch Credit Voucher",
-        "de": "Netwatch-Creditgutschein"
+        "de": "Netwatch-Creditgutschein",
+        "fr": "Netwatch Credit Voucher"
       },
       "printedSpecSHA256": "a6f298c2838edee757ff84696db3d68b5c1ac3eca87b605dee4b81f8f0b65079",
       "rulesTextSHA256": "d8e0ac7d43b03f3e08cbf864a43f906d319baeae80a47db5c2416ef764d76b64",
-      "subtypes": ["gray ops"],
+      "subtypes": [
+        "gray ops"
+      ],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -529,6 +607,10 @@
           "limit": 957,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_293_netwatch-credit-voucher-fr-87a56cb0e16b7c9b.webp",
+        "sha256": "87a56cb0e16b7c9bb8a09c83351550093086f45314598b2ad9c378f08a13000d"
       }
     },
     {
@@ -538,7 +620,8 @@
       "collectorNumber": "294",
       "title": {
         "en": "New Blood",
-        "de": "Frisches Blut"
+        "de": "Frisches Blut",
+        "fr": "New Blood"
       },
       "printedSpecSHA256": "06638e9459fd79df4d38879f6998cffc85f0284eace600769917a7dd9f9da52e",
       "rulesTextSHA256": "ccfffb8e432c065d0b7e0adb17742b7e1e614dfaa8737eb687b65baae59b2768",
@@ -569,6 +652,10 @@
           "limit": 957,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_294_new-blood-fr-bce99344fe3565ab.webp",
+        "sha256": "bce99344fe3565abe263138b1120e2f217ce4273231ce75c842e0447cbe36c90"
       }
     },
     {
@@ -578,7 +665,8 @@
       "collectorNumber": "295",
       "title": {
         "en": "Night Shift",
-        "de": "Nachtschicht"
+        "de": "Nachtschicht",
+        "fr": "Night Shift"
       },
       "printedSpecSHA256": "1c8bf2e1e82b3cbd1b6107ee4cecd9e9749e9ff53aa97f00f71e44d7f40b1216",
       "rulesTextSHA256": "79b7670d278e4651b7ddd30072f1b8d33d663caf8f9f45a3172694b17cf28b4e",
@@ -609,6 +697,10 @@
           "limit": 957,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_295_night-shift-fr-4c18bdc4edab13e4.webp",
+        "sha256": "4c18bdc4edab13e47158a1a5677e1b49c9150d747ca6f86aeca5b0669ca1429a"
       }
     },
     {
@@ -618,7 +710,8 @@
       "collectorNumber": "296",
       "title": {
         "en": "Off-Site Backups",
-        "de": "Externe Sicherungen"
+        "de": "Externe Sicherungen",
+        "fr": "Off-Site Backups"
       },
       "printedSpecSHA256": "7caf808a02810e47fc870288cb53cf305097f19e22ecb49f1c46e8b520701409",
       "rulesTextSHA256": "ea9219a24c51672f31c32b4b559f5e46ed955377d99dc2f75d091c42abf45a00",
@@ -649,6 +742,10 @@
           "limit": 957,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_296_off-site-backups-fr-60f45e6f201c8bcb.webp",
+        "sha256": "60f45e6f201c8bcbf70e8a771e7095b617d49ca587dd44b5aa3e6bf352997a30"
       }
     },
     {
@@ -658,7 +755,8 @@
       "collectorNumber": "297",
       "title": {
         "en": "Overtime Incentives",
-        "de": "Überstundenprämien"
+        "de": "Überstundenprämien",
+        "fr": "Overtime Incentives"
       },
       "printedSpecSHA256": "7682d0177cd9a42ff1d79382235f629fd5019b3947291a3721e904d242a03d61",
       "rulesTextSHA256": "5e6ac164074639126b85393ece2190a485c8cb7ad34b12709f4285b50141d562",
@@ -689,6 +787,10 @@
           "limit": 957,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_297_overtime-incentives-fr-fb7170db3c698517.webp",
+        "sha256": "fb7170db3c698517e4ead14c9606782a3b4835bc23806d4acf6a0ab7233110d1"
       }
     },
     {
@@ -698,11 +800,14 @@
       "collectorNumber": "298",
       "title": {
         "en": "Planning Consultants",
-        "de": "Planungsberater"
+        "de": "Planungsberater",
+        "fr": "Planning Consultants"
       },
       "printedSpecSHA256": "6c297b9e890c33c9e7fb1efde995aef6e9694cd844096b57a2705d9ef75a5483",
       "rulesTextSHA256": "8afbb20e3a95f0e0621a343d024051e05b4e9749882dd410ca1e8757e2a811e1",
-      "subtypes": ["gray ops"],
+      "subtypes": [
+        "gray ops"
+      ],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -729,6 +834,10 @@
           "limit": 957,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_298_planning-consultants-fr-fac8f970f2d934df.webp",
+        "sha256": "fac8f970f2d934df0a94ccc09b18b84642202acc507b962ab840e0e67becc693"
       }
     },
     {
@@ -738,11 +847,14 @@
       "collectorNumber": "299",
       "title": {
         "en": "Power Grid Overload",
-        "de": "Stromnetzüberlastung"
+        "de": "Stromnetzüberlastung",
+        "fr": "Power Grid Overload"
       },
       "printedSpecSHA256": "c9539a52ba799afc39c647c7edc55e32b562ad54d744922d453a9610ed69ca6a",
       "rulesTextSHA256": "8027a09bf21f1c2f1cd2c26f7d8a7647370bd23623f1339b0aabec728dfab695",
-      "subtypes": ["gray ops"],
+      "subtypes": [
+        "gray ops"
+      ],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -769,6 +881,10 @@
           "limit": 957,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_299_power-grid-overload-fr-58e435439b3d5eae.webp",
+        "sha256": "58e435439b3d5eaed9c27e769abb835832934fbb280a29cc09f828f652001cfd"
       }
     },
     {
@@ -778,7 +894,8 @@
       "collectorNumber": "300",
       "title": {
         "en": "Project Consultants",
-        "de": "Projektberater"
+        "de": "Projektberater",
+        "fr": "Project Consultants"
       },
       "printedSpecSHA256": "e0728bf728c32a5e54d2013dee8ffe81a1f52190acc8f361332eeb69ecdaff8a",
       "rulesTextSHA256": "db8e9c6c643b45c862f507672558a084f460ec516b1e6ccabc5b6decd3bc2bbf",
@@ -809,6 +926,10 @@
           "limit": 957,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_300_project-consultants-fr-67003f39c6d52e4c.webp",
+        "sha256": "67003f39c6d52e4c5f60f9a6f3eeafe319c8a7530724f399a16a81b85b0b7524"
       }
     },
     {
@@ -818,11 +939,14 @@
       "collectorNumber": "301",
       "title": {
         "en": "Punitive Counterstrike",
-        "de": "Vergeltungsschlag"
+        "de": "Vergeltungsschlag",
+        "fr": "Punitive Counterstrike"
       },
       "printedSpecSHA256": "4fb400a9aa0d39900ffea161462c5dea9fc3a4f5bcc9c4080afd335f5a5897f2",
       "rulesTextSHA256": "36d19a98893e37ea7954d6dbe1fbe23440498b1c41dc1a953e2a3afd1dcd25ad",
-      "subtypes": ["black ops"],
+      "subtypes": [
+        "black ops"
+      ],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -849,6 +973,10 @@
           "limit": 957,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_301_punitive-counterstrike-fr-9ecda8cc5261a530.webp",
+        "sha256": "9ecda8cc5261a530e9bca3d907debec8cf1f54203cb230eac94abf450e28c14b"
       }
     },
     {
@@ -858,11 +986,14 @@
       "collectorNumber": "302",
       "title": {
         "en": "Scorched Earth",
-        "de": "Verbrannte Erde"
+        "de": "Verbrannte Erde",
+        "fr": "Scorched Earth"
       },
       "printedSpecSHA256": "45d3053fc81219fa4a41908eae4c54cf164ae250f8fd568d19ff6e05ce98ffef",
       "rulesTextSHA256": "301d4b499bc7f6191c33ab48a7b12533d5087579267f9573eacac3098ed480ff",
-      "subtypes": ["black ops"],
+      "subtypes": [
+        "black ops"
+      ],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -889,6 +1020,10 @@
           "limit": 957,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_302_scorched-earth-fr-25b49cb6d35f3245.webp",
+        "sha256": "25b49cb6d35f3245c189221b2d98ef5c2af5c951880fd2e520a5e3c9680ded8d"
       }
     },
     {
@@ -898,7 +1033,8 @@
       "collectorNumber": "303",
       "title": {
         "en": "Silver Lining Recovery Protocol",
-        "de": "Silberstreif-Protokoll"
+        "de": "Silberstreif-Protokoll",
+        "fr": "Silver Lining Recovery Protocol"
       },
       "printedSpecSHA256": "4e38ee0b51e7256a3ae8c035f2f5cffd65dbb7ae1463e7709d22a4fb82ad8793",
       "rulesTextSHA256": "4761603df8fc588c49febd5f345135c4359b6a3c73a6386b4cfc83f17f05cadb",
@@ -929,6 +1065,10 @@
           "limit": 957,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_303_silver-lining-recovery-protocol-fr-ba58941fc14308d4.webp",
+        "sha256": "ba58941fc14308d460d29f3e17374aefc3969de67550ee50e51201e15072abd4"
       }
     },
     {
@@ -938,7 +1078,8 @@
       "collectorNumber": "304",
       "title": {
         "en": "Systematic Layoffs",
-        "de": "Systematischer Stellenabbau"
+        "de": "Systematischer Stellenabbau",
+        "fr": "Systematic Layoffs"
       },
       "printedSpecSHA256": "38d4b0dba47ace73032ed3c26a3b3eb64bc9518b0c783b2ff2505a729755a631",
       "rulesTextSHA256": "0b955aa2f63c42891acdfc9633c019a1822571114ef368b64efe1bde02fd2e07",
@@ -969,6 +1110,10 @@
           "limit": 957,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_304_systematic-layoffs-fr-ee3740ddc11ffb43.webp",
+        "sha256": "ee3740ddc11ffb43bd9d07f32619f7d14e404c666bae436599c4dd20114fd63c"
       }
     },
     {
@@ -978,7 +1123,8 @@
       "collectorNumber": "305",
       "title": {
         "en": "Team Restructuring",
-        "de": "Teamumstrukturierung"
+        "de": "Teamumstrukturierung",
+        "fr": "Team Restructuring"
       },
       "printedSpecSHA256": "303fd67f7ee258b147e9f1002900662597b0f011be003d7841313e074bb14e90",
       "rulesTextSHA256": "53e2304dcbf3635fe6496055c852756fcb915959e837947b0362fc1347ad1441",
@@ -1009,6 +1155,10 @@
           "limit": 957,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_305_team-restructuring-fr-5b1095570870034d.webp",
+        "sha256": "5b1095570870034d7ae3c22375c1618e1b7ad697a5b87b56a06dced88bdb8d45"
       }
     },
     {
@@ -1018,7 +1168,8 @@
       "collectorNumber": "306",
       "title": {
         "en": "Trojan Horse",
-        "de": "Trojanisches Pferd"
+        "de": "Trojanisches Pferd",
+        "fr": "Trojan Horse"
       },
       "printedSpecSHA256": "6a45e5070e4411e72932531fd9486a11eb5196430c9c6bb6b47464a06a836819",
       "rulesTextSHA256": "315dfd4c490531dd6a46393f387b5a71dbc37d3ffb85aec315c87e7f79f5e231",
@@ -1049,6 +1200,10 @@
           "limit": 957,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_306_trojan-horse-fr-ea7d3b1ef56ac954.webp",
+        "sha256": "ea7d3b1ef56ac954fe433176c76b5d53aa7b5fc97b2b75d74a65533acf502a1c"
       }
     },
     {
@@ -1058,11 +1213,14 @@
       "collectorNumber": "307",
       "title": {
         "en": "Urban Renewal",
-        "de": "Stadterneuerung"
+        "de": "Stadterneuerung",
+        "fr": "Urban Renewal"
       },
       "printedSpecSHA256": "ec951e653a97b73358e12a23700d4e16d202c67c734052d23ebe7d3bf4a4ffd5",
       "rulesTextSHA256": "93d04c4af1a7020b94e850aeecb7814a260a131c81063aa3d8a13b2eb0b2294d",
-      "subtypes": ["black ops"],
+      "subtypes": [
+        "black ops"
+      ],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -1089,6 +1247,10 @@
           "limit": 957,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_v1_307_urban-renewal-fr-10d367590dac56ad.webp",
+        "sha256": "10d367590dac56add4a7de0eda2427c787c494e38a5fc834aa74b2c5ad6b16fd"
       }
     },
     {
@@ -1098,7 +1260,8 @@
       "collectorNumber": "P046",
       "title": {
         "en": "Corporate Guard(R) Temps",
-        "de": "Corporate Guard®-Zeitarbeiter"
+        "de": "Corporate Guard®-Zeitarbeiter",
+        "fr": "Corporate Guard(R) Temps"
       },
       "printedSpecSHA256": "42c1edfe751590fed277c6d7bd3811ef7c3108bc40e60595c8413ce4ec01c240",
       "rulesTextSHA256": "f50c5503090a695c86a991faf95dfcbc401a945e21851103e7d6bdce1ea0a660",
@@ -1129,6 +1292,10 @@
           "limit": 957,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_proteus_046_corporate-guard-r-temps-fr-d0c0e6e6119eb559.webp",
+        "sha256": "d0c0e6e6119eb55952f32718c16858053e6d73b8c0718a89f77e40557844600d"
       }
     },
     {
@@ -1138,11 +1305,14 @@
       "collectorNumber": "P047",
       "title": {
         "en": "Credit Consolidation",
-        "de": "Kreditkonsolidierung"
+        "de": "Kreditkonsolidierung",
+        "fr": "Credit Consolidation"
       },
       "printedSpecSHA256": "f585f3da785851282596d0ff0e55fe708f9e27466d3a5534063598e02e295911",
       "rulesTextSHA256": "b418eb1fc2aea224beae8c278930afd23e4e117a04e3910d324bf5ae0adfa3d5",
-      "subtypes": ["transactions"],
+      "subtypes": [
+        "transactions"
+      ],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -1169,6 +1339,10 @@
           "limit": 957,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_proteus_047_credit-consolidation-fr-53a2864ebe701e67.webp",
+        "sha256": "53a2864ebe701e67c778be76678ac7dc7b2d2accb244dec6025d984e15bb088c"
       }
     },
     {
@@ -1178,7 +1352,8 @@
       "collectorNumber": "P048",
       "title": {
         "en": "Data Sifters",
-        "de": "Datensieber"
+        "de": "Datensieber",
+        "fr": "Data Sifters"
       },
       "printedSpecSHA256": "ba17bbb8b9822f5549e765f3520ed1265443b61d99e8a3beca8d9dc0aa57e10f",
       "rulesTextSHA256": "f4cd332c67b37a20b16e23079dd8b1112fc178b462b2453bb4e3842fd184ba8d",
@@ -1209,6 +1384,10 @@
           "limit": 957,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_proteus_048_data-sifters-fr-06072b90fb3bbfad.webp",
+        "sha256": "06072b90fb3bbfad37631d04d926c728bb0fdeb80d60c6d3fab2de298bf224e5"
       }
     },
     {
@@ -1218,11 +1397,14 @@
       "collectorNumber": "P049",
       "title": {
         "en": "Emergency Rig",
-        "de": "Notverschaltung"
+        "de": "Notverschaltung",
+        "fr": "Emergency Rig"
       },
       "printedSpecSHA256": "f033578a8db6df1c315909d60c1c27dc6fe7fd61a951d3628e228a10526f6fa9",
       "rulesTextSHA256": "17f18369107d0e76b1dde6a82b3026eb710aed0df6b61cbfba55cdb6b1c3f41b",
-      "subtypes": ["transactions"],
+      "subtypes": [
+        "transactions"
+      ],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -1249,6 +1431,10 @@
           "limit": 957,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_proteus_049_emergency-rig-fr-ff584c05a9becb2f.webp",
+        "sha256": "ff584c05a9becb2fbbd0d2bf9276ff8d0803cc91f0a444f4c80bdd8961cc9393"
       }
     },
     {
@@ -1258,11 +1444,14 @@
       "collectorNumber": "P050",
       "title": {
         "en": "Manhunt",
-        "de": "Menschenjagd"
+        "de": "Menschenjagd",
+        "fr": "Manhunt"
       },
       "printedSpecSHA256": "483b01057ac0a1a639438573b738ec4826dc5d15dec35e24fccd96b37c33b5ff",
       "rulesTextSHA256": "18a41c0955708cd9e5f9fe9743981b0bc5d1befca15648ad78f6ba56c4565eab",
-      "subtypes": ["gray_ops"],
+      "subtypes": [
+        "gray_ops"
+      ],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -1289,6 +1478,10 @@
           "limit": 957,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_proteus_050_manhunt-fr-aa5cd7e3fcf2e871.webp",
+        "sha256": "aa5cd7e3fcf2e871e8638a32aa90fb610f5fd47cc9eec293154ffc3e103ba43d"
       }
     },
     {
@@ -1298,11 +1491,14 @@
       "collectorNumber": "P051",
       "title": {
         "en": "Rent-to-Own Contract",
-        "de": "Mietkaufvertrag"
+        "de": "Mietkaufvertrag",
+        "fr": "Rent-to-Own Contract"
       },
       "printedSpecSHA256": "51037a37764e90becae6d200f258ef669fe60caa9ce3a317f2a63e1dbf17b82c",
       "rulesTextSHA256": "d7279dda94e57096749da72e6ca860f965b5ab3948ff8b0c7b0269a1e76c2028",
-      "subtypes": ["transactions"],
+      "subtypes": [
+        "transactions"
+      ],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -1329,6 +1525,10 @@
           "limit": 957,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_proteus_051_rent-to-own-contract-fr-bc63a59276edbe0d.webp",
+        "sha256": "bc63a59276edbe0d8dc9b19db9d3db1a0ce79660eb8232b2fe5577a14ca85547"
       }
     },
     {
@@ -1338,7 +1538,8 @@
       "collectorNumber": "P052",
       "title": {
         "en": "Schlaghund Pointers",
-        "de": "Schlaghund-Peiler"
+        "de": "Schlaghund-Peiler",
+        "fr": "Schlaghund Pointers"
       },
       "printedSpecSHA256": "62464cf30b23570bfd0291c3280fcbfa41d42815760b67c63b3c64a776bdf5de",
       "rulesTextSHA256": "b7744b0a7f1db6520a1449d9186d4bdfd4f294ecc516825997ab72164572fa39",
@@ -1369,6 +1570,10 @@
           "limit": 957,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_proteus_052_schlaghund-pointers-fr-75ddda8a318c7cea.webp",
+        "sha256": "75ddda8a318c7cea64fbfffac4b26f94c6fa22d00f36fc5fba6a00766f8ca146"
       }
     },
     {
@@ -1378,11 +1583,14 @@
       "collectorNumber": "P053",
       "title": {
         "en": "Underworld Mole",
-        "de": "Unterweltspitzel"
+        "de": "Unterweltspitzel",
+        "fr": "Underworld Mole"
       },
       "printedSpecSHA256": "68970abaeb00db8c47c41f041bb4f58af2d6b0f0ab1823a1a0d7df6b6dba5b30",
       "rulesTextSHA256": "aadb72d60e05e6c69f02336a3aff15f3a72ffe453c0c772a7c79682214f8eca1",
-      "subtypes": ["gray_ops"],
+      "subtypes": [
+        "gray_ops"
+      ],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -1409,6 +1617,10 @@
           "limit": 957,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_proteus_053_underworld-mole-fr-1516332294aef621.webp",
+        "sha256": "1516332294aef621a0219513ddc4107adb2e51ff2880ae6078ee7ecf270a5c9c"
       }
     },
     {
@@ -1418,11 +1630,14 @@
       "collectorNumber": "C016",
       "title": {
         "en": "Badtimes",
-        "de": "Schlechte Zeiten"
+        "de": "Schlechte Zeiten",
+        "fr": "Badtimes"
       },
       "printedSpecSHA256": "04203078f83a6b41e5fe711d1cb1c0c5e4434fba3ebaed8d72c22e4531a1ae96",
       "rulesTextSHA256": "25cc00d3a0457566c8dadaa8e39d7c01bf391a539dc0f818c77f167f823310f8",
-      "subtypes": ["virus"],
+      "subtypes": [
+        "virus"
+      ],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -1449,6 +1664,10 @@
           "limit": 957,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_classic_016_badtimes-fr-526a7cfbbbd4b29b.webp",
+        "sha256": "526a7cfbbbd4b29bc0bc30cdc2279e4d238c0141a02e04bc11726091001e09d1"
       }
     },
     {
@@ -1458,11 +1677,14 @@
       "collectorNumber": "C017",
       "title": {
         "en": "Corporate Shuffle",
-        "de": "Konzernrochade"
+        "de": "Konzernrochade",
+        "fr": "Corporate Shuffle"
       },
       "printedSpecSHA256": "7e52383523973f16a65a8d5a54b44c3e008c4e98665083ea32a14beabbbd5425",
       "rulesTextSHA256": "c61719e0754bbfdcb7e3ad98b5208633f54a341986f36e430be50bb6cbb468b7",
-      "subtypes": ["double"],
+      "subtypes": [
+        "double"
+      ],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -1489,6 +1711,10 @@
           "limit": 957,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_classic_017_corporate-shuffle-fr-c24f15794057d78f.webp",
+        "sha256": "c24f15794057d78f2d3152e086838eb02f253487f775d49bf3dc96eb92c49238"
       }
     },
     {
@@ -1498,11 +1724,14 @@
       "collectorNumber": "C018",
       "title": {
         "en": "Reclamation Project",
-        "de": "Rückgewinnungsprojekt"
+        "de": "Rückgewinnungsprojekt",
+        "fr": "Reclamation Project"
       },
       "printedSpecSHA256": "47d0da93f06c8db78f38c865d32902f616e11e468476438a22a0d4d5843a2381",
       "rulesTextSHA256": "18c57e6f8ec8dd33299d7983c15c00f91c04886f5e5f34702080ff2a19e50471",
-      "subtypes": ["double"],
+      "subtypes": [
+        "double"
+      ],
       "frame": {
         "id": "maintenance-window-operation-v1"
       },
@@ -1529,6 +1758,10 @@
           "limit": 957,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-corporation-operations/onr_classic_018_reclamation-project-fr-b7763531006ff7a8.webp",
+        "sha256": "b7763531006ff7a8defab939ba3f2f33e1efef9872b71eed46d3c48793394ba7"
       }
     }
   ]

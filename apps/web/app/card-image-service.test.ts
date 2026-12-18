@@ -98,9 +98,6 @@ describe("card image client service", () => {
     for (const language of ["de", "fr"] as const) {
       expect(localCardImageUrl(2, { language })).toBe(localCardImageUrl(2));
     }
-    expect(localCardImageUrl(650, { language: "fr" })).toBe(
-      localCardImageUrl(650),
-    );
   });
 
   it("supports a registered French full face with its own language and hash", () => {
