@@ -251,11 +251,10 @@ it.each([
 
 it("prepares a useful heap target without finding a redundant hand chip first", () => {
   const { state, b } = position(rest);
+  // A real optional search remains in hand. Do not rely on Freshly Rigged's
+  // retired trigger from an already-completed Workshop installation.
   b.withRunnerResourceInstalled(1242)
     .withRunnerCardInGrip(1247)
-    .withRunnerCardInGrip(1240)
-    .withRunnerCardInGrip(1256)
-    .withRunnerCardInGrip(1224)
     .withRunnerCardInGrip(1236);
   const pico = state.runner.grip.find(
     (id) => state.cardInstances[id]!.definitionId === 1236,

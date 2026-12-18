@@ -1,0 +1,163 @@
+{
+  "protocol": "mw166-selfplay-v1",
+  "seed": "mw166-validation-b-20261218",
+  "decisionSeed": "mw166-validation-b-20261218-decision",
+  "limit": 600,
+  "sourceAtStart": {
+    "head": "92b341ddd15cb09cfa9de7ebd5646428556ef960",
+    "trackedCodeDiffSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+    "untrackedProductPaths": []
+  },
+  "sourceAtEnd": {
+    "head": "92b341ddd15cb09cfa9de7ebd5646428556ef960",
+    "trackedCodeDiffSha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+    "untrackedProductPaths": []
+  },
+  "profile": "revised_constructed",
+  "decks": {
+    "corp": {
+      "baseId": "standard_corp_zoll_oder_zunder",
+      "identity": 3,
+      "total": 45,
+      "swaps": [
+        [
+          729,
+          1319,
+          3
+        ],
+        [
+          728,
+          1320,
+          3
+        ],
+        [
+          1252,
+          1321,
+          2
+        ],
+        [
+          658,
+          1317,
+          2
+        ]
+      ],
+      "added": [
+        {
+          "cardId": 1317,
+          "quantity": 2
+        },
+        {
+          "cardId": 1319,
+          "quantity": 3
+        },
+        {
+          "cardId": 1320,
+          "quantity": 3
+        },
+        {
+          "cardId": 1321,
+          "quantity": 2
+        }
+      ],
+      "deckHash": "bd39b2f5c22d10ff09c99f9f0fa0c97da085a4d8010429de09bddcb3cf90ab70"
+    },
+    "runner": {
+      "baseId": "standard_runner_restwert_express",
+      "identity": 587,
+      "total": 45,
+      "swaps": [
+        [
+          710,
+          1322,
+          2
+        ],
+        [
+          1255,
+          1326,
+          2
+        ],
+        [
+          1237,
+          1326,
+          1
+        ],
+        [
+          1222,
+          1327,
+          2
+        ]
+      ],
+      "added": [
+        {
+          "cardId": 1322,
+          "quantity": 2
+        },
+        {
+          "cardId": 1326,
+          "quantity": 3
+        },
+        {
+          "cardId": 1327,
+          "quantity": 2
+        }
+      ],
+      "deckHash": "f22b144489af09aa824296550ee761d4721030b7709e24304e91a9ae19dbae71"
+    }
+  },
+  "termination": "game_result",
+  "winner": "runner",
+  "endReason": "agenda_points",
+  "actions": 237,
+  "turns": 29,
+  "finalAgendaPoints": {
+    "runner": 7,
+    "corp": 6
+  },
+  "replayOk": true,
+  "finalStateHash": "fnv1a:015192ce",
+  "runtimeErrorCount": 0,
+  "replayErrorCount": 0,
+  "failureCodes": [],
+  "commands": 237,
+  "fallback": 0,
+  "timeout": 0,
+  "unsafe": 0,
+  "newCardWitnesses": {
+    "1317": {
+      "playedOrInstalled": 0,
+      "rezzed": 0,
+      "sourceEffect": 0
+    },
+    "1319": {
+      "playedOrInstalled": 1,
+      "rezzed": 1,
+      "sourceEffect": 1
+    },
+    "1320": {
+      "playedOrInstalled": 0,
+      "rezzed": 0,
+      "sourceEffect": 0
+    },
+    "1321": {
+      "playedOrInstalled": 0,
+      "rezzed": 0,
+      "sourceEffect": 0
+    },
+    "1322": {
+      "playedOrInstalled": 0,
+      "rezzed": 0,
+      "sourceEffect": 0
+    },
+    "1326": {
+      "playedOrInstalled": 0,
+      "rezzed": 0,
+      "sourceEffect": 0
+    },
+    "1327": {
+      "playedOrInstalled": 1,
+      "rezzed": 0,
+      "sourceEffect": 11
+    }
+  },
+  "elapsedSeconds": 43
+}
