@@ -6,19 +6,26 @@ import {
 
 export const RESERVE_TRADE_CHOICE = "runner_start.reserve_trade";
 
-export function reserveTradeDueTarget(
+export function reserveTradeDueTargetIds(
   state: GameState,
   sourceId: CardInstanceId,
 ) {
   const rule = activeCardReserveRule(state, sourceId);
   if (!rule || !("saleCredits" in rule) || state.activeSide !== "runner")
-    return;
-  return (state.specialZones?.setAside ?? []).find((id) => {
+    return [];
+  return (state.specialZones?.setAside ?? []).filter((id) => {
     const b = cardReserveBinding(state, id);
     return (
       b?.sourceCardId === sourceId && b.preparedTurnSerial < state.turnSerial!
     );
   });
+}
+
+export function reserveTradeDueTarget(
+  state: GameState,
+  sourceId: CardInstanceId,
+) {
+  return reserveTradeDueTargetIds(state, sourceId)[0];
 }
 
 export function reserveTradeBinding(state: GameState) {

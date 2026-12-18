@@ -1,3 +1,4 @@
+import { queueRunEndAfterPrevention } from "../run/run-end-after-prevention";
 import { RUNNER_STACK_RECALL_TRASH } from "../state/runner-stack-recall";
 import type {
   CardInstanceId,
@@ -48,6 +49,7 @@ import {
   revalidateTrashPreventionCandidateSource,
   tagAvoidanceSpendsMeatProtectionWhileTagged,
   cardImplementationTagPreventionSourceForCandidate,
+  cardImplementationTrashPreventionSourceForCandidate,
   currentMaintenancePreventionMetadata,
 } from "./prevention-sources";
 import {
@@ -1016,8 +1018,13 @@ export function resolveEventModificationChoice(
         : {}),
       ...preventionCostPayload,
     };
-    if (onAvoid) {
-      if (onAvoid.kind !== "draw_cards" || onAvoid.recipient !== "runner")
+    if (onAvoid?.kind === "end_run") {
+      const sourceDefinitionId = candidate.sourceRef.definitionId;
+      if (!state.run || !sourceDefinitionId || preventedTags !== 1)
+        throw Error("tag_avoidance_run_end_binding_invalid");
+      queueRunEndAfterPrevention(state, sourceDefinitionId);
+    } else if (onAvoid?.kind === "draw_cards") {
+      if (onAvoid.recipient !== "runner")
         throw Error("tag_avoidance_followup_invalid");
       startTagAvoidanceDraw(
         state,
@@ -1097,6 +1104,16 @@ export function resolveEventModificationChoice(
       };
       return;
     }
+    const preventionSourceId = candidate.sourceRef.instanceId;
+    if (!preventionSourceId) throw Error("trash_prevention_source_missing");
+    const preventionDefinition = definitionFor(state, preventionSourceId);
+    if (
+      cardImplementationTrashPreventionSourceForCandidate(
+        preventionDefinition,
+        candidate,
+      )?.endRunOnPrevent
+    )
+      queueRunEndAfterPrevention(state, preventionDefinition.id);
     const remainingTargets = String(event.payload.targetCardIds)
       .split(",")
       .filter((id) => !preventedTrashTargetIds.includes(id));

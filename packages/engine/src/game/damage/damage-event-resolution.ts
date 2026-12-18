@@ -529,8 +529,11 @@ export function recordPendingTagReceipt(
 ): void {
   const pending = state.pendingAddTagContinuation;
   if (
-    pending?.kind !== "successful_run_tag_credit" ||
-    pending.tagSource !== source
+    !pending ||
+    !(
+      (pending.kind === "successful_run_tag_credit" && pending.tagSource === source) ||
+      (pending.kind === "successful_run_tag_toll" && String(pending.sourceDefinitionId) === source)
+    )
   )
     return;
   if (pending.receivedTags !== undefined)

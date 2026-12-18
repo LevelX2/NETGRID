@@ -2656,6 +2656,15 @@ lohnender Einbau, wählt sie den Verkauf. Bei der Werkstatt darf das
 Ersatzteil liegen bleiben. Eine Rücknahme setzt die ausdrückliche
 Option `return` voraus.
 
+Bei `runner.trashed_program_reserve` besitzt die Handentwicklung auch die
+Auswahl der nachweislich getrashten eigenen Programme. Sie verwendet die
+offene, mit der aktuellen Ablage gebundene Auswahl statt einer hypothetischen
+Rückholung. Vergleichbare positive Deckbedarfe bevorzugen einen ICE-Brecher
+gegenüber einem anderen Programm; ohne Nutzen verzichtet sie. Erst der
+spätere Zugbeginn eröffnet die getrennte, normal bezahlte Installation.
+Beim mehrteiligen Vorrat werden alle aktuell angebotenen Einbauvarianten
+mit ihren eigenen Engine-Quotes bewertet.
+
 Die Handentwicklung darf einen Einbau
 vorziehen, der erstmals in diesem Zug einen sofort finanzierbaren
 Mehrfachzugriff aus der eigenen Hand ermöglicht. Die Engine stellt dafür die Runner-Sicht nach der genauen Einbauoption

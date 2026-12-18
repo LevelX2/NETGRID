@@ -114,7 +114,7 @@ it("selects and pays the real decoder installation head with ordinary competing 
   });
   state = apply(state, action, decision.selectedChoices);
   expect(state.runner.credits).toBe(before.runner.credits - 4);
-  expect(strength(state, f.cards[0]!)).toBe(4);
+  expect(strength(state, f.cards[0]!)).toBe(2);
   assertReplay(before, state);
 });
 
@@ -160,7 +160,7 @@ it.each(["breaker", "hardware"] as const)(
       projected.input.playerView.own.rig?.find(
         (c) => c.instanceId === f.cards[0],
       )?.strength,
-    ).toBe(4);
+    ).toBe(kind === "hardware" ? 4 : 2);
     expect(() => buildAiDecisionInputDto(projected.input)).not.toThrow();
     const after = apply(state, action);
     expect(

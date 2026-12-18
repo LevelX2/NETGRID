@@ -194,6 +194,7 @@ export function executeStartRunAction(
       legalAction.payload?.multiServerSuccessSequenceRun !== true &&
       !distinctFortRun
     ) {
+      delete flags.maintenanceBonusRunSource;
       flags.bonusRunPending = false;
       flags.successfulRunExtraRunPending = false;
       if (bodyweightExtraRunPending)

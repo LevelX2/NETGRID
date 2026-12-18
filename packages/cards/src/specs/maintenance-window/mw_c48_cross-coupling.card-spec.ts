@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When a run on this fort begins, you may pay 2 credits to swap 2 rezzed pieces of ice you control: 1 protecting this fort and 1 protecting another fort. Each permanently takes the other's position.",
+      "When a run on this fort begins, you may pay 1 credit to swap 2 rezzed pieces of ice you control: 1 protecting this fort and 1 protecting another fort. Each permanently takes the other's position.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("swap_rezzed_ice_at_run_start"),
@@ -22,7 +22,7 @@ export const cardSpec = {
       de: {
         title: "Kreuzkupplung",
         rulesText:
-          "Bei Runbeginn auf diesem Fort darfst du 2 Credits bezahlen, um 2 deiner gerezzten ICE zu vertauschen: 1 auf diesem Fort und 1 auf einem anderen. Beide übernehmen dauerhaft die Position des jeweils anderen ICE.",
+          "Bei Runbeginn auf diesem Fort darfst du 1 Credit bezahlen, um 2 deiner gerezzten ICE zu vertauschen: 1 auf diesem Fort und 1 auf einem anderen. Beide übernehmen dauerhaft die Position des jeweils anderen ICE.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("swap_rezzed_ice_at_run_start"),
@@ -50,7 +50,7 @@ export const cardSpec = {
       numeric: {
         installCost: null,
         memoryCost: null,
-        rezCost: 3,
+        rezCost: 4,
         trashCost: 3,
         advancementRequirement: null,
         agendaPoints: null,
@@ -64,7 +64,7 @@ export const cardSpec = {
         addressability: ["plan", "action", "quote", "debug"],
         kind: "swap_rezzed_ice_between_forts_at_run_start",
         timing: "run_start_before_first_approach",
-        costs: [{ kind: "credit", amount: 2 }],
+        costs: [{ kind: "credit", amount: 1 }],
         target: "rezzed_ice_pair_on_source_and_other_own_forts",
         visibility: "public",
       },

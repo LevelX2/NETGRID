@@ -1,3 +1,8 @@
+import { fixedPlayCostCredits } from "../payment/play-cost";
+import {
+  canPlayInstallThenCentralRun,
+  queueInstallThenCentralRun,
+} from "../play/install-then-central-run";
 import { startRunnerDrawInstall } from "../install/runner-draw-install";
 import { runnerDirectDrawProjectionPayload } from "../../ability-engine/runner-draw-projection";
 import type { RandomHqDiscardContext } from "@netgrid/shared";
@@ -470,6 +475,22 @@ export function createCardRuntimeResolvers(
     const longtail = runnerEventLongtailForDefinition(definition);
     if (longtail) {
       switch (longtail.kind) {
+        case "install_grip_then_central_run":
+          return {
+            name: "install_grip_then_central_run",
+            canPlay: (state) =>
+              canPlayInstallThenCentralRun(
+                state,
+                fixedPlayCostCredits(definition) ?? 0,
+              ),
+            actionPayload: () => ({ runnerEventInstallThenCentralRun: true }),
+            resolve: (state, action) =>
+              queueInstallThenCentralRun(
+                state,
+                action,
+                String(action.payload?.cardId),
+              ),
+          };
         case "draw_then_optional_grip_install":
           return {
             name: "draw_then_optional_grip_install",

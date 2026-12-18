@@ -1,3 +1,6 @@
+import { resolveRunnerRunCounterBypassChoice } from "../run/runner-run-counter-bypass";
+import { resolveCorpIceRedistribution } from "../play/corp-ice-redistribution";
+import { resolveCorpArchivesIceHostRez } from "../rez/corp-archives-ice-host-rez";
 import { canRunOnFort } from "../run/run-destination-lock";
 import {
   resolveRunnerConnectionUpkeep,
@@ -31,7 +34,7 @@ import {
 } from "../play/installed-ice-swap-then-rez";
 import { buildCanonicalPaidIceRezActions } from "../run/run-rez-window";
 import { resolveCorpPaidRunSubroutine } from "../run/corp-paid-run-subroutine";
-import { approachOrEncounterIce, jackOutRunner } from "../run/run-movement";
+import { approachOrEncounterIce, jackOutRunner, movePastCurrentIce } from "../run/run-movement";
 import { resolvePrintedFortAdvance } from "../run/printed-fort-advance";
 import { continueRun as resumeRunAfterPrintedFortAdvance } from "../run/run-continuation-execution";
 import {
@@ -40,7 +43,10 @@ import {
 } from "../play/corp-operation-paid-multicompile";
 import { resolveCorpRootSupportChoice } from "../install/corp-sysop-root-support";
 import { resolveCorpRunStartCounterRez } from "../run/corp-run-start-counter-rez";
-import { continueRunStartAfterScoredToll } from "../run/run-core-execution";
+import {
+  continueRunStartAfterScoredToll,
+  startRun,
+} from "../run/run-core-execution";
 import { resolveScoredRunStartTagToll } from "../run/scored-run-start-tag-toll";
 import { resolveSuccessfulRunHqOperationReview } from "../run/successful-run-hq-operation-review";
 import { startCorpOrderedHqOnRd } from "../hidden-zone/corp-ordered-hq-on-rd";
@@ -56,11 +62,13 @@ import {
   resumeSuccessfulRunTagCredits,
 } from "../run/successful-run-tag-credits";
 import { resolveReserveTrade } from "../install/reserve-trade";
+import { resolveInstallThenCentralRunChoice } from "../play/install-then-central-run";
 import { resolveRunnerDrawInstall } from "../install/runner-draw-install";
 import { resolveUpgradeExchange } from "../install/corp-upgrade-exchange";
 import { resolveHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
 import { parseRunIdToken } from "@netgrid/shared";
 import { resolveCorpRootToHq } from "../run/corp-root-to-hq";
+import { resolveCorpSuccessfulRunIceStrain, resumeCorpSuccessfulRunIceStrainAfterTrace } from "../run/corp-successful-run-ice-strain";
 import {
   resolveSuccessfulRunTagToll,
   resumeSuccessfulRunTagToll,
@@ -70,6 +78,7 @@ import { resolveFirstDamageDrawChoice } from "../damage/first-damage-rewards";
 import {
   finishCorpHandArchiveDraw,
   resolveCorpHandArchiveChoice,
+  resumeCorpDiscardGainDraw,
   type CorpHandArchiveResumeHost,
 } from "../hidden-zone/corp-hand-archive";
 import { completeCurrentBreachAccess } from "../access/access-breach-lifecycle";
@@ -888,6 +897,9 @@ export function createPendingChoiceRuntimeHosts(
           continuation,
         );
         return;
+      case "corp_discard_gain_draw":
+        resumeCorpDiscardGainDraw(state, legalAction, continuation);
+        return;
       case "corp_root_rez_obligation":
         resumeObligationDebtRootRezAfterCreditGain(
           deps.runRezWindowHostForState(state),
@@ -1072,7 +1084,12 @@ export function createPendingChoiceRuntimeHosts(
       },
       replacement: {
         resolveReplacementChoice: deps.resolveReplacementChoice,
-        resolveEventModificationChoice: deps.resolveEventModificationChoice,
+        resolveEventModificationChoice: (state, action, player) => {
+          deps.resolveEventModificationChoice(state, action, player);
+          resumeCorpSuccessfulRunIceStrainAfterTrace(
+            state, () => enterAccessFromSuccessfulRun(deps.runAccessTransitionHost(state), action),
+          );
+        },
         resumeAddTagContinuation,
         resumeCorpDrawContinuation,
         resumeCardCreditGainContinuation,
@@ -1080,12 +1097,16 @@ export function createPendingChoiceRuntimeHosts(
           deps.resolvePdcaDamageReplacementChoice,
       },
       trace: {
-        resolveTraceChoice: (state, actionToResolve, playerActionToResolve) =>
+        resolveTraceChoice: (state, actionToResolve, playerActionToResolve) => {
           deps.resolveTraceChoice(
             deps.traceOrchestrationHost(state),
             actionToResolve,
             playerActionToResolve,
-          ),
+          );
+          resumeCorpSuccessfulRunIceStrainAfterTrace(
+            state, () => enterAccessFromSuccessfulRun(deps.runAccessTransitionHost(state), actionToResolve),
+          );
+        },
       },
       hiddenZone: {
         handleHiddenZoneArrangeChoice: (state, legalAction, playerAction) =>
@@ -1116,12 +1137,36 @@ export function createPendingChoiceRuntimeHosts(
           ),
         resolveReserveTrade: (state, action, player) =>
           resolveReserveTrade(deps.installCardHost(state), action, player),
+        resolveInstallThenCentralRun: (state, action, player) =>
+          resolveInstallThenCentralRunChoice(
+            state,
+            action,
+            player,
+            (fort, bonus) =>
+              startRun(
+                deps.runFlow.runCoreExecutionHost(state),
+                fort,
+                undefined,
+                1,
+                { successfulAttackedFortAccessBonus: bonus },
+                action,
+              ),
+          ),
         resolveRunnerDrawInstall: (state, action, player) =>
           resolveRunnerDrawInstall(deps.installCardHost(state), action, player),
         resolveUpgradeExchange: (state, action, player) =>
           resolveUpgradeExchange(state, action, player, deps.installCardHost),
         resolveHqUpgradeInstall: (state, action, player) =>
           resolveHqUpgradeInstall(deps.installCardHost(state), action, player),
+        resolveCorpSuccessfulRunIceStrain: (state, action, player) =>
+          resolveCorpSuccessfulRunIceStrain(
+            state, action, player,
+            (definitionId, limit, tags) => startTraceFromOperation(
+              deps.traceOrchestrationHost(state), definitionId, limit, action,
+              { type: "add_tag", amount: tags },
+            ),
+            () => enterAccessFromSuccessfulRun(deps.runAccessTransitionHost(state), action),
+          ),
         resolveCorpRootToHq: (state, legalAction, playerAction) =>
           resolveCorpRootToHq(
             state,
@@ -1264,6 +1309,26 @@ export function createPendingChoiceRuntimeHosts(
               id,
             ),
           ),
+        resolveCorpIceRedistribution: (state, action, player) => {
+          resolveCorpIceRedistribution(state, action, player, {
+            actionsFor: (iceId, operationId) => buildCanonicalPaidIceRezActions(
+              deps.runRezWindowHostForState(state), iceId, { operationCreditReductionSourceCardId: operationId },
+            ),
+            execute: (iceId, candidate, origin) => {
+              rezCard(deps.rezCardHost(state), iceId, false, candidate, { runContinuation: "none", originAction: origin });
+              origin.payload = { ...origin.payload, iceRedistributionRezDefinitionId: deps.definitionFor(state, iceId).id,
+                iceRedistributionRezCredits: candidate.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0) };
+              (origin.resolvedEffects ??= []).push(...(candidate.resolvedEffects ?? []));
+            },
+          });
+        },
+        resolveCorpArchivesIceHostRez: (state, action, player) => {
+          const outcome = resolveCorpArchivesIceHostRez(state, action, player);
+          if (!outcome.resumeApproached) return;
+          const rez = deps.rezCardHost(state);
+          if (rez.run.handlePostIceRezContinuation?.(outcome.hostId, action)) return;
+          rez.run.beginEncounter(outcome.hostId, action);
+        },
         resolveRezSubtypeChoice: (state, legalAction, playerAction) => {
           const continuation = resolveCorpRezSubtypeChoice(
             state,
@@ -1300,6 +1365,9 @@ export function createPendingChoiceRuntimeHosts(
                 { selectedRezPayment: selection, runContinuation },
               );
               deps.expireScoredAgendaInstallRezCreditAbilities(state);
+              if (state.pendingCorpIceRedistribution?.stage === "rez" &&
+                  action.payload?.operationRezSourceCardId === state.pendingCorpIceRedistribution.sourceId)
+                delete state.pendingCorpIceRedistribution;
             },
           );
         },
@@ -1598,6 +1666,13 @@ export function createPendingChoiceRuntimeHosts(
             legalAction,
             playerAction,
           ),
+        resolveRunnerRunCounterBypassChoice: (state, action, playerAction) => {
+          const outcome = resolveRunnerRunCounterBypassChoice(state, action, playerAction);
+          const host = deps.runFlow.runCoreExecutionHost(state);
+          if (outcome.stage === "allocate") return enterRunStartApproach(host, action);
+          if (outcome.bypass) movePastCurrentIce(host.run.movementHost(), action);
+          else approachOrEncounterIce(host.run.movementHost(), outcome.targetId, action, true);
+        },
         resolvePaidBreakerCountertraceChoice: (
           state,
           legalAction,

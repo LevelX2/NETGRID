@@ -11,12 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Gain 1 credit at the start of each of your turns.",
-    flavorText: "The man with the corporate badge always came after closing. He paid cash.",
+    flavorText:
+      "The man with the corporate badge always came after closing. He paid cash.",
     localizations: {
       de: {
         title: "Ein paar gute Kunden",
         rulesText: "Erhalte zu Beginn jedes deiner Züge 1 Credit.",
-        flavorText: "Der Mann mit dem Konzernabzeichen kam immer nach Ladenschluss. Er zahlte bar.",
+        flavorText:
+          "Der Mann mit dem Konzernabzeichen kam immer nach Ladenschluss. Er zahlte bar.",
       },
     },
   },
@@ -42,7 +44,7 @@ export const cardSpec = {
     schemaVersion: "card-mechanical-spec-v1",
     characteristics: {
       faction: "neutral_demo",
-      subtypes: [],
+      subtypes: ["connection"],
       numeric: {
         installCost: 4,
         memoryCost: null,

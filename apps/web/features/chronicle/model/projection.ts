@@ -204,6 +204,9 @@ export function shouldSuppressChronicleEventItem(
     payload.tagCreditStatus !== undefined ||
     payload.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
     payload.normalMaintenanceDrawStatus !== undefined ||
+    payload.normalMaintenanceRunSourceDefinitionId !== undefined ||
+    payload.normalMaintenanceWearAccepted !== undefined ||
+    payload.runTagReceiptRemovalAccepted !== undefined ||
     payload.runnerInstallationDrawOpenedSourceDefinitionId !== undefined ||
     payload.runnerInstallationDrawStatus !== undefined ||
     payload.firstDamageDrawOpenedSourceDefinitionId !== undefined ||
@@ -215,6 +218,10 @@ export function shouldSuppressChronicleEventItem(
     payload.corpDiscardSelectionStarted === true ||
     payload.hiddenZoneAction === "draw_discard" ||
     payload.tagRemovalStatus !== undefined ||
+    payload.gripHardwareRevealStatus !== undefined ||
+    payload.preventionRunEndSourceDefinitionId !== undefined ||
+    payload.freeMaintenanceOpened === true ||
+    typeof payload.freeMaintenanceResolved === "boolean" ||
     typeof payload.iceEncounterSubtypeRolled === "string" ||
     payload.convertedIceSubtypeApplied === true ||
     payload.selectedIceKeywordApplied === true ||
@@ -226,6 +233,8 @@ export function shouldSuppressChronicleEventItem(
     typeof payload.runnerEndProgramRollReceiptsJson === "string" ||
     payload.runnerEndProgramReturned === true ||
     typeof payload.runnerHardwareReserveRollSourceDefinitionId === "number" ||
+    typeof payload.runnerCentralRunCreditBanksPaidJson === "string" ||
+    typeof payload.runnerCentralRunCreditBanksExpiredJson === "string" ||
     payload.concealedRunnerResourceExposed === true ||
     payload.scopedFortExposureResolved === true ||
     payload.runStartSelfIceMoved === true ||
@@ -337,6 +346,9 @@ export function shouldSuppressChronicleEventItem(
     return payload.accessReplacement !== "private_look";
   }
   if (actionType === "resolve_choice") {
+    // The chosen card remains private; only the paid cost and public counter
+    // placement are shown. Do not hide this outcome as a generic choice.
+    if (payload.corpStartOverloadAdvancePaid === true) return false;
     if (
       typeof payload.runnerConnectionProgrammeDefinitionId === "number" &&
       (typeof payload.runnerConnectionUpkeepMode === "string" ||

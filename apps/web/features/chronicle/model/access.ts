@@ -62,6 +62,7 @@ export function privateLookActionText(
 ): string {
   const zone = stringValue(payload.privateLookZone);
   const count = numberValue(payload.privateLookCount) ?? 1;
+  if (zone === "runner_grip") return `${cardCountText(count)} der Runnerhand privat angesehen`;
   if (zone === "runner_stack")
     return count === 1
       ? "die oberste Stack-Karte privat angesehen"
@@ -87,7 +88,9 @@ export function privateLookChips(payload: Record<string, unknown>): string[] {
         ? "HQ"
         : zone === "runner_stack"
           ? "Stack"
-          : "Private Look";
+          : zone === "runner_grip"
+            ? "Runnerhand"
+            : "Private Look";
   return [zoneChip, `${count} angesehen`];
 }
 

@@ -64,16 +64,30 @@ export function selectPaidTrashPreventionOption(
         !result.conditionalAccessReasons?.length;
       const pathRank =
         o.runEnded || (known && !result.canReachAccess) ? 2 : known ? 0 : 1;
-      const lostValue = o.lostProgramInstanceIds.reduce((n, id) => {
-        const card = input.playerView.own.rig?.find((c) => c.instanceId === id);
-        if (!card?.definitionId)
-          throw Error("trash_prevention_lost_program_unbound");
-        const cost = planningCardByDefinitionId(card.definitionId)?.engine
-          .characteristics.numeric.installCost;
-        if (typeof cost !== "number")
-          throw Error("trash_prevention_program_value_missing");
-        return n + 1 + cost;
-      }, 0);
+      const lostHardware = (input.playerView.own.rig ?? [])
+        .filter(
+          (card) =>
+            card.type === "hardware" &&
+            !o.after.own.rig?.some(
+              (after) => after.instanceId === card.instanceId,
+            ),
+        )
+        .map((card) => card.instanceId);
+      const lostValue = [...o.lostProgramInstanceIds, ...lostHardware].reduce(
+        (n, id) => {
+          const card = input.playerView.own.rig?.find(
+            (c) => c.instanceId === id,
+          );
+          if (!card?.definitionId)
+            throw Error("trash_prevention_lost_installation_unbound");
+          const cost = planningCardByDefinitionId(card.definitionId)?.engine
+            .characteristics.numeric.installCost;
+          if (typeof cost !== "number")
+            throw Error("trash_prevention_installation_value_missing");
+          return n + 1 + cost;
+        },
+        0,
+      );
       const shutdown = (input.playerView.own.rig ?? []).filter(
         (c) =>
           !c.maintenance &&

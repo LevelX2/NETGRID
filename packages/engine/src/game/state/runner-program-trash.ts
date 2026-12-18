@@ -1,3 +1,4 @@
+import { noteTrashedProgramForReserve } from "../install/trashed-program-reserve";
 import { settleArchiveServiceForTrash } from "./archive-service";
 import type { CardInstanceId, GameState, Side } from "@netgrid/shared";
 import {
@@ -69,4 +70,5 @@ export function trashRunnerInstalledProgram(
   settleArchiveServiceForTrash(state,state.cardInstances[cardId],actor);
   clearCardCounters(state, cardId);
   clearDepartedBreakerStrength(state, cardId);
+  noteTrashedProgramForReserve(state, cardId);
 }

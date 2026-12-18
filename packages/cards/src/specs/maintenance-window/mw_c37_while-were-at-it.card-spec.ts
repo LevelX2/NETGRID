@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Choose 1 or 2 different installed overloaded cards you control with printed maintenance credit costs. Pay the sum of their printed maintenance credit costs without cost modifiers. Remove their overload counters and draw 1 card.",
+      "Choose 1 or 2 different installed overloaded cards you control with printed maintenance credit costs. Pay the sum of their printed maintenance credit costs without cost modifiers. Remove their overload counters. If you restored 2 cards this way, you may remove 1 wear counter from 1 piece of ice you control.",
     localizations: {
       de: {
         title: "In einem Aufwasch",
         rulesText:
-          "Wähle 1 oder 2 verschiedene eigene installierte überlastete Karten mit gedruckten Wartungscreditkosten. Bezahle die Summe ihrer gedruckten Wartungscredits ohne Kostenänderungen. Entferne ihre Überlastungsmarker und ziehe 1 Karte.",
+          "Wähle 1 oder 2 verschiedene eigene installierte überlastete Karten mit gedruckten Wartungscreditkosten. Bezahle die Summe ihrer gedruckten Wartungscredits ohne Kostenänderungen. Entferne ihre Überlastungsmarker. Falls du so 2 Karten wiederhergestellt hast, darfst du 1 Verschleißmarker von 1 eigenen ICE entfernen.",
       },
     },
   },
@@ -66,12 +66,7 @@ export const cardSpec = {
               minimumPerTarget: 0,
               modifiers: "ignore",
             },
-            visibility: "public",
-          },
-          {
-            kind: "draw_cards",
-            recipient: "controller",
-            amount: 1,
+            optionalIceRepairAfterTwo: true,
             visibility: "public",
           },
         ],

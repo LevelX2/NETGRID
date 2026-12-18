@@ -1,4 +1,5 @@
 import type { CardEffectFamilyInput } from "./family-runtime";
+import { projectedDrawAmount } from "../corp-installed-draw-condition";
 import type { ResolvedGameEffect, Side } from "@netgrid/shared";
 
 /** Ordinary effects and draw continuations publish the same observed count record. */
@@ -29,8 +30,15 @@ export function resolvedDrawCardsEffect(input: {
 }
 
 export function executeDrawEffect(input: CardEffectFamilyInput): boolean {
-  const { context, effect, index, publicPayload, resolvedEffects, runtime } =
-    input;
+  const {
+    state,
+    context,
+    effect,
+    index,
+    publicPayload,
+    resolvedEffects,
+    runtime,
+  } = input;
 
   if (effect.kind === "runner_discard_then_corp_match") {
     runtime.assertPositiveIntegerAmount(effect.kind, effect.maximum);
@@ -68,7 +76,9 @@ export function executeDrawEffect(input: CardEffectFamilyInput): boolean {
     (effect.deckEnd !== "bottom" || side !== "corp")
   )
     throw Error("unsupported_draw_deck_end");
-  const drawResult = context.drawCards(side, effect.amount, effect.deckEnd);
+  const amount = projectedDrawAmount(state, context.controller, effect);
+  if (amount === 0) return true;
+  const drawResult = context.drawCards(side, amount, effect.deckEnd);
   runtime.mergePublicPayload(publicPayload, drawResult.publicPayload);
   if (effect.deckEnd === "bottom" && drawResult.drawnCount > 0)
     publicPayload.corpDrawFromBottom = true;

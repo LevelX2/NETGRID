@@ -1,6 +1,6 @@
 # CODEX_STATUS
 
-Stand: 2026-12-14
+Stand: 2026-12-18
 
 ## Wartungsfenster in Revised Constructed
 
@@ -159,19 +159,12 @@ Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die norm
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Den aktuellen
 implementierten Bestand führt der generierte
 [CardSpec-Importindex](../../packages/cards/src/generated/card-spec-import-index.ts).
-Wartungsfenster umfasst jetzt **148 reguläre Karten**. Blindstecker / Dummy Plug
-(MW-R58) und Rückholfaden / Recovery Thread (MW-R59) sind einschließlich
-Engine, KI, DE-/EN-/FR-Chronik und DE-/EN-Vollkarten integriert. Die sechzehn
-Ergänzungen MW-C52 bis MW-C59 und MW-R50 bis MW-R57 sind mit nativer Engine,
-KI-Anbindung, lokalisierter Chronik, eigenen Illustrationen und vollständigen
-DE-/EN-Kartenbildern umgesetzt. Alle sechzehn Produktionen sind im Studio
-abgeschlossen; die regulären Produktionsprüfungen und die genaue Bindung
-aller 32 Kartenbilder an Entwurf, CardSpec und Spielmanifest sind bestätigt.
-Die ausgewählten 20 Umbenennungen sind in DE/EN umgesetzt; Flechtwerk / Lattice
-behält seinen Namen. 45 Karten erhalten zusätzliche eigene DE-/EN-Stimmungstexte
-bei unveränderter Regelschrift und unveränderten Regelzeilen; zusammen mit den
-sechs vorhandenen Fassungen tragen 51 Karten solche Texte. Der aktuelle Bildsatz
-umfasst 236 DE-/EN-Bilder und die vorhandene französische Argus-Fassung.
+Wartungsfenster umfasst **166 reguläre Karten** mit je 83 Karten pro Seite.
+Der [Prüfbericht](../set-design/sets/maintenance-window/implementation-report-166.md)
+führt die 62 geänderten und zwölf neuen Karten sowie die lokale Abnahme auf.
+Der aktive Bildsatz umfasst 332 DE-/EN-Bilder und die französische Argus-Fassung.
+Die 480 Vergleichspartien mit Deckversion `1.1.0` beziehen sich auf den
+früheren Stand mit 154 Karten.
 Die [Namenssystematik](../set-design/knowledge/naming-and-evidence.md#verbindliche-namenspalette-neuer-sets)
 führt die bevorzugte Mischung und die Herleitung weiterer Namen aus Funktion
 und Spielwelt.

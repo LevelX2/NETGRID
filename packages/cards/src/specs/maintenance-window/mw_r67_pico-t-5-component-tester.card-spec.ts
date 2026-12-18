@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you install this hardware, look at the top 5 cards of your stack. You may reveal 1 hardware card from among them and add it to your hand. Put the remaining cards you looked at on the bottom of your stack in any order.",
+      "When you install this hardware, look at the top 4 cards of your stack. You may reveal 1 hardware card from among them and add it to your hand. Put the remaining cards you looked at on the bottom of your stack in any order.",
     localizations: {
       de: {
         title: "Pico T-5, Sortierkartusche",
         rulesText:
-          "Wenn du diese Hardware installierst, sieh dir die obersten 5 Karten deines Stacks an. Du darfst 1 Hardwarekarte darunter vorzeigen und auf deine Hand nehmen. Lege die übrigen angesehenen Karten in beliebiger Reihenfolge unter deinen Stack.",
+          "Wenn du diese Hardware installierst, sieh dir die obersten 4 Karten deines Stacks an. Du darfst 1 Hardwarekarte darunter vorzeigen und auf deine Hand nehmen. Lege die übrigen angesehenen Karten in beliebiger Reihenfolge unter deinen Stack.",
       },
     },
   },
@@ -36,7 +36,7 @@ export const cardSpec = {
       faction: "neutral_demo",
       subtypes: ["chip"],
       numeric: {
-        installCost: 1,
+        installCost: 0,
         memoryCost: null,
         rezCost: null,
         trashCost: null,
@@ -50,7 +50,7 @@ export const cardSpec = {
       on_install: [
         {
           kind: "look_top_stack_take_matching",
-          count: 5,
+          count: 4,
           allowedTypes: ["hardware"],
           costPerTaken: 0,
           maxTaken: 1,

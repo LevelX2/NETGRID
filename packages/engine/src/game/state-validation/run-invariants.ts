@@ -1,3 +1,4 @@
+import { validateFortTrashDamage } from "../run/fort-trash-damage";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import {
   isRunId,
@@ -11,6 +12,7 @@ import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-en
 
 export function validateRunState(errors: string[], state: GameState): void {
   validateMaintenanceAccessState(errors, state);
+  if (!validateFortTrashDamage(state)) errors.push("fort_trash_damage_binding_invalid");
   const reserve = state.run?.encounterReserveDecay;
   if (reserve) {
     const source = state.cardInstances[reserve.sourceId];
@@ -26,9 +28,29 @@ export function validateRunState(errors: string[], state: GameState): void {
       errors.push("ice_reserve_encounter_binding_invalid");
   }
   const run = state.run;
+  const bypass = run?.runnerRunCounterBypass;
+  const bypassChoice = state.pendingChoice?.runnerRunCounterBypass;
+  if (bypass && (
+    new Set(bypass.decisions).size !== bypass.decisions.length ||
+    new Set(bypass.budgets.map((entry) => entry.sourceId)).size !== bypass.budgets.length ||
+    bypass.budgets.some((entry) => !bypass.decisions.includes(entry.sourceId) ||
+      !Number.isSafeInteger(entry.remaining) || entry.remaining < 0 ||
+      state.cardInstances[entry.sourceId]?.definitionId !== entry.sourceDefinitionId ||
+      !engineCardByDefinitionId(entry.sourceDefinitionId)?.engine.runnerRunCounterBypass)
+  )) errors.push("run_counter_bypass_budget_invalid");
+  if (bypassChoice && (
+    !run || bypassChoice.runId !== run.runId || state.pendingChoice?.side !== "runner" ||
+    state.pendingChoice.sourceCardInstanceId !== bypassChoice.sourceId ||
+    (bypassChoice.stage === "approach" &&
+      (!bypass?.budgets.some((entry) => entry.sourceId === bypassChoice.sourceId && entry.remaining > 0) ||
+        run.phase !== "approach_ice" || run.approachedIceId !== bypassChoice.targetId))
+  )) errors.push("run_counter_bypass_choice_invalid");
   const paidBreak = run?.paidBreakerTraceInterruption;
   const prevented = run?.paidBreakerTracePrevention;
-  const operationTrace = state.trace?.successEffect.type === "prevent_first_paid_break" ? state.trace : undefined;
+  const operationTrace =
+    state.trace?.successEffect.type === "prevent_first_paid_break"
+      ? state.trace
+      : undefined;
   if (paidBreak) {
     const selected = paidBreak.playedSource;
     const source = selected && state.cardInstances[selected.cardId];
@@ -41,29 +63,44 @@ export function validateRunState(errors: string[], state: GameState): void {
       : state.pendingChoice?.source === PAID_BREAK_COUNTERTRACE_SOURCE &&
         state.pendingChoice.side === "corp" &&
         state.pendingChoice.stateVersion === paidBreak.openedAtStateVersion;
-    if (!validWindow || run?.phase !== "encounter_ice" ||
+    if (
+      !validWindow ||
+      run?.phase !== "encounter_ice" ||
       paidBreak.iceId !== run.encounteredIceId ||
       paidBreak.openedAtStateVersion > state.stateVersion ||
       paidBreak.originalAction.type !== "break_subroutine" ||
       paidBreak.originalAction.side !== "runner" ||
       paidBreak.indexes.length === 0 ||
       new Set(paidBreak.indexes).size !== paidBreak.indexes.length ||
-      paidBreak.indexes.some((index) => !Number.isSafeInteger(index) || index < 0))
+      paidBreak.indexes.some(
+        (index) => !Number.isSafeInteger(index) || index < 0,
+      )
+    )
       errors.push("paid_break_countertrace_interruption_unbound");
-  } else if (operationTrace || state.pendingChoice?.source === PAID_BREAK_COUNTERTRACE_SOURCE)
+  } else if (
+    operationTrace ||
+    state.pendingChoice?.source === PAID_BREAK_COUNTERTRACE_SOURCE
+  )
     errors.push("paid_break_countertrace_missing_interruption_receipt");
   if (prevented) {
     const source = state.cardInstances[prevented.sourceCardId];
-    const rule = source && engineCardByDefinitionId(source.definitionId)?.engine.runEncounterInterventions?.find(
-      (intervention) => intervention.kind === "paid_break_prevention_trace",
-    );
-    if (run?.phase !== "encounter_ice" ||
+    const rule =
+      source &&
+      engineCardByDefinitionId(
+        source.definitionId,
+      )?.engine.runEncounterInterventions?.find(
+        (intervention) => intervention.kind === "paid_break_prevention_trace",
+      );
+    if (
+      run?.phase !== "encounter_ice" ||
       prevented.iceId !== run.encounteredIceId ||
       source?.definitionId !== prevented.sourceDefinitionId ||
       !state.corp.archives.includes(prevented.sourceCardId) ||
-      !Number.isSafeInteger(prevented.preventedIndex) || prevented.preventedIndex < 0 ||
+      !Number.isSafeInteger(prevented.preventedIndex) ||
+      prevented.preventedIndex < 0 ||
       rule?.corpActionDebt !== prevented.corpActionDebt ||
-      rule.retryAdditionalCreditCost !== prevented.retryAdditionalCreditCost)
+      rule.retryAdditionalCreditCost !== prevented.retryAdditionalCreditCost
+    )
       errors.push("paid_break_countertrace_prevention_unbound");
   }
 
@@ -192,7 +229,11 @@ export function validateRunState(errors: string[], state: GameState): void {
       bonus.activationStateVersion > state.stateVersion ||
       state.cardInstances[bonus.sourceCardInstanceId]?.definitionId !==
         bonus.sourceDefinitionId ||
-      !state.corp.servers.some((s) => s.ice.includes(bonus.targetIceId))
+      (bonus.targetFortId !== undefined
+        ? bonus.targetIceId !== undefined ||
+          !state.corp.servers.some((s) => s.id === bonus.targetFortId)
+        : typeof bonus.targetIceId !== "string" ||
+          !state.corp.servers.some((s) => s.ice.includes(bonus.targetIceId!)))
     )
       errors.push("Run ICE strength has invalid paid source/target binding.");
   }
@@ -490,11 +531,18 @@ export function validateRunState(errors: string[], state: GameState): void {
     if (state.run.breach.serverId !== effectiveAccessServerId)
       errors.push("Breach server must match effective access server.");
     const shunt = state.run.centralPileShunt;
-    if (shunt && (shunt.from !== effectiveAccessServerId ||
-        !((shunt.from === "rd" && shunt.to === "hq") ||
-          (shunt.from === "hq" && shunt.to === "rd")) ||
-        state.run.breach.pileServerId !== shunt.to))
-      errors.push("Central pile shunt must bind the original and actual access piles.");
+    if (
+      shunt &&
+      (shunt.from !== effectiveAccessServerId ||
+        !(
+          (shunt.from === "rd" && shunt.to === "hq") ||
+          (shunt.from === "hq" && shunt.to === "rd")
+        ) ||
+        state.run.breach.pileServerId !== shunt.to)
+    )
+      errors.push(
+        "Central pile shunt must bind the original and actual access piles.",
+      );
     if (!shunt && state.run.breach.pileServerId)
       errors.push("A distinct access pile requires a central pile shunt.");
 
@@ -514,8 +562,14 @@ export function validateRunState(errors: string[], state: GameState): void {
         errors.push(
           `Breach references missing CardInstance ${entry.cardInstanceId}.`,
         );
-      const expected = shunt && entry.zone !== "remote_root" ? shunt.to : effectiveAccessServerId;
-      if (entry.serverId !== expected || (shunt && entry.zone !== "remote_root" && entry.zone !== shunt.to))
+      const expected =
+        shunt && entry.zone !== "remote_root"
+          ? shunt.to
+          : effectiveAccessServerId;
+      if (
+        entry.serverId !== expected ||
+        (shunt && entry.zone !== "remote_root" && entry.zone !== shunt.to)
+      )
         errors.push("Breach entry server must match effective access server.");
     }
     const currentEntry = state.run.breach.queue[state.run.breach.currentIndex];

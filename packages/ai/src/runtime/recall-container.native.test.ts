@@ -160,7 +160,7 @@ it("uses the native economy owner for active self-recycling", () => {
   expect(
     result.decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
   ).toBe("corp.economy");
-  expect(result.state.corp.credits).toBe(4);
+  expect(result.state.corp.credits).toBe(2);
   expect(result.state.corp.archives).toContain(source);
 });
 it("prepares a native installation and rez before recycling", () => {
@@ -184,7 +184,7 @@ it("prepares a native installation and rez before recycling", () => {
   expect(
     rezzed.decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
   ).toBe("corp.economy");
-  expect(rezzed.state.corp.credits).toBe(0);
+  expect(rezzed.state.corp.credits).toBe(2);
   const recycled = decide(rezzed.state, "corp");
   expect(recycled.action.type).toBe("activated_card_ability");
   expect(recycled.state.corp.archives).toContain(source);

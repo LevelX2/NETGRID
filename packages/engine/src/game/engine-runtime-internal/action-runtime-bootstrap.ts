@@ -1,3 +1,6 @@
+import { resumeRunnerStartGripInstall } from "../install/runner-start-grip-install";
+import { advanceFortTrashDamage } from "../run/fort-trash-damage";
+import { resumeRunEndAfterPrevention } from "../run/run-end-after-prevention";
 import { finalizeRunnerEndRunPair } from "../run/runner-end-run-pair";
 import { sweepNegativeInstalledBreakers } from "../run/strength-marker-central-run";
 import { visibleOwnCard } from "../view/card-view";
@@ -23,6 +26,8 @@ import { handleBoardStateActionExecution } from "../board/board-state-action-exe
 import { resolvePendingChoice } from "../choices/pending-choice-resolution";
 import { resumeCorpHardwareTrashDamage } from "../play/corp-hardware-trash-damage";
 import { resumeFirstDamageRewards } from "../damage/first-damage-rewards";
+import { openFreeMaintenanceChoice } from "../choices/on-play-free-maintenance";
+import { resumeGripHardwareReveal } from "../choices/on-play-hardware-reveal";
 import { resumeRunnerOnPlay } from "../../ability-engine/runner-onplay-continuation";
 import { resumeUpgradeExchange } from "../install/corp-upgrade-exchange";
 import { resumeHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
@@ -144,6 +149,7 @@ import type { CardInstallCapabilityImplementation } from "../../ability-engine/d
 import {
   cardImplementationAgendaPointInstallCost,
   effectiveAgendaDifficultyDeps,
+  finishRun,
   pickRunnerAgendaForAgendaPointCost,
 } from "./runtime-bootstrap-support";
 import type { RuntimeDeps } from "./runtime-shared";
@@ -522,6 +528,15 @@ export function configureActionRuntimeBootstrap({
       quoteRunnerInstallPoolCost: (state, action) =>
         quoteRunnerInstallPoolCost(state, action, runtimePorts),
       afterRunnerDepartureReactions: (state, legalAction) => {
+        resumeRunnerStartGripInstall(state, () => {
+          const effects: import("@netgrid/shared").ResolvedGameEffect[] = [];
+          runtimePorts.applyRunnerStartOfTurnEffects(
+            state,
+            effects,
+            "after_delayed_install_choice",
+          );
+          runtimePorts.appendResolvedEffectsToPayload(legalAction, effects);
+        });
         resolveQueuedRunnerLicenseTrash(state, legalAction, {
           drawRunnerCards: runtimePorts.drawRunnerCards,
           applyRunnerDrawSummaryPayload:
@@ -592,7 +607,10 @@ export function configureActionRuntimeBootstrap({
           state,
           legalAction,
         );
-        resumeRunnerOnPlay(cardImplementationRuntimeDeps, state, legalAction);
+        resumeRunnerOnPlay(cardImplementationRuntimeDeps, state, legalAction, {
+          openFreeMaintenanceChoice,
+          resumeGripHardwareReveal,
+        });
         if (
           state.trace?.status === "corp_bid" &&
           state.pendingChoice?.kind === "bid_amount" &&
@@ -700,6 +718,12 @@ export function configureActionRuntimeBootstrap({
             runtimePorts.installCardHost(state),
             legalAction,
           );
+        resumeRunEndAfterPrevention(state, legalAction, (successful) =>
+          finishRun(state, successful, legalAction),
+        );
+        advanceFortTrashDamage(state, legalAction, (successful) =>
+          finishRun(state, successful, legalAction),
+        );
       },
     },
     perform: {

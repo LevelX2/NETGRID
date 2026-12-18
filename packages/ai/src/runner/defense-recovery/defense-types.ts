@@ -45,6 +45,7 @@ export type RunnerPreventionChoiceBinding = {
   poolCreditCost: number;
   entersMaintenance: boolean;
   drawAmount: number;
+  endsRunOnUse?: true;
 };
 
 export type RunnerDefenseSignals = {

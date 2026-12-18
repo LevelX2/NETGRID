@@ -5,18 +5,18 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(633),
-    title: "No Return Address",
+    title: "Under the Counter",
     side: "runner",
     cardType: "event",
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
-    rulesText: "Draw 4 cards.",
+    rulesText: "Draw 2 cards. You may then reveal 1 hardware card from your hand. If you do, gain 1 credit and draw 1 more card.",
     flavorText: "The courier wanted no signature. Just someone to be home.",
     localizations: {
       de: {
-        title: "Paket ohne Absender",
-        rulesText: "Ziehe 4 Karten.",
+        title: "Unter der Ladentheke",
+        rulesText: "Ziehe 2 Karten. Du darfst danach 1 Hardwarekarte aus deiner Hand vorzeigen. Tust du das, erhalte 1 Credit und ziehe 1 weitere Karte.",
         flavorText: "Der Kurier wollte keine Unterschrift. Nur, dass jemand zu Hause war.",
       },
     },
@@ -51,7 +51,7 @@ export const cardSpec = {
       },
       playCost: {
         kind: "fixed",
-        credits: 1,
+        credits: 0,
       },
       strength: {
         kind: "not_applicable",
@@ -67,8 +67,14 @@ export const cardSpec = {
           {
             kind: "draw_cards",
             recipient: "controller",
-            amount: 4,
+            amount: 2,
             visibility: "public",
+          },
+          {
+            kind: "optional_reveal_grip_hardware_for_reward",
+            credits: 1,
+            drawCount: 1,
+            visibility: "hidden_info_barrier",
           },
         ],
       },

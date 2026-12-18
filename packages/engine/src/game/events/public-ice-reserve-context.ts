@@ -69,23 +69,43 @@ export function publicIceReserveChanges(
         : undefined;
     if (
       !source ||
-      !["sabotaged", "sabotage_declined"].includes(
-        String(p.sparePartReturnStatus),
-      ) ||
+      ![
+        "sabotaged",
+        "sabotage_declined",
+        "salvaged",
+        "salvage_declined",
+      ].includes(String(p.sparePartReturnStatus)) ||
       typeof p.sparePartReturnServerId !== "string" ||
       (p.sparePartReturnStatus === "sabotaged" &&
         (!target?.iceReserve ||
           !target.faceup ||
-          !after.corp.archives.includes(target.instanceId)))
+          !after.corp.archives.includes(target.instanceId))) ||
+      (p.sparePartReturnStatus === "salvaged" &&
+        (!target?.faceup ||
+          (target.owner === "corp"
+            ? !target.iceReserve ||
+              !after.corp.archives.includes(target.instanceId)
+            : !target.programReserve ||
+              !after.runner.heap.includes(target.instanceId)) ||
+          typeof p.sparePartSalvageCredits !== "number" ||
+          !Number.isSafeInteger(p.sparePartSalvageCredits) ||
+          p.sparePartSalvageCredits < 0))
     )
       throw Error("spare_part_return_public_binding_invalid");
     result.push({
-      status: p.sparePartReturnStatus as "sabotaged" | "sabotage_declined",
+      status: p.sparePartReturnStatus as
+        | "sabotaged"
+        | "sabotage_declined"
+        | "salvaged"
+        | "salvage_declined",
       sourceDefinitionId: source.definitionId,
       serverId: p.sparePartReturnServerId as NonNullable<
         (typeof result)[number]["serverId"]
       >,
       ...(target ? { targetDefinitionId: target.definitionId } : {}),
+      ...(typeof p.sparePartSalvageCredits === "number"
+        ? { credits: p.sparePartSalvageCredits }
+        : {}),
     });
   }
   if (
@@ -98,7 +118,9 @@ export function publicIceReserveChanges(
       status:
         after.pendingChoice.presentationKey === "spare_part_lock"
           ? "lock_opened"
-          : "sabotage_opened",
+          : after.pendingChoice.presentationKey === "spare_part_salvage"
+            ? "salvage_opened"
+            : "sabotage_opened",
       sourceDefinitionId: after.pendingChoice.sourceCardDefinitionId,
       serverId: after.run.attackedServerId,
     });

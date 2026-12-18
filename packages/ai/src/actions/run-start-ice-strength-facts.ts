@@ -25,7 +25,7 @@ export function currentRunStartIceStrengthTarget(
     m.maintenanceSourceCardId !== m.sourceCardInstanceId ||
     typeof m.targetCardIds !== "string" ||
     !Number.isSafeInteger(m.targetIceCount) ||
-    Number(m.targetIceCount) < 1 ||
+    Number(m.targetIceCount) < 0 ||
     !Number.isSafeInteger(m.strengthBonus) ||
     Number(m.strengthBonus) <= 0 ||
     Object.keys(m).some(
@@ -78,6 +78,7 @@ export function currentRunStartIceStrengthTarget(
   if (
     rule?.kind !== runStartIceStrengthKind ||
     rule.amount !== m.strengthBonus ||
+    targets.length < rule.minimumTargets ||
     option.value !== source.instanceId
   )
     return undefined;

@@ -741,6 +741,13 @@ export function chronicleEffectDetail(
       },
       "run",
     );
+  if (effect.kind === "fort_trash_damage")
+    return say(
+      effect.reason === "offered" ? "fortTrashDamageOffered" :
+        effect.reason === "paid" ? "fortTrashDamagePaid" : "fortTrashDamageDeclined",
+      { amount: known(n("amount")), credits: known(n("paidCredits")) },
+      "run",
+    );
   if (effect.kind === "corp_root_departure")
     return say(
       effect.reason === "overwrite"
@@ -892,8 +899,10 @@ export function chronicleEffectDetail(
       importance: "critical",
     };
   }
-  if (effect.kind === "add_hosted_credits")
+  if (effect.kind === "add_hosted_credits") {
+    if (effect.reason === "central_run_credit_bank_filled") return undefined;
     return say("hostedAdded", {}, "economy");
+  }
   if (
     effect.kind === "take_hosted_credits" &&
     n("remainingCounters") !== undefined

@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you install this ice from HQ with a normal install action, you may choose any position for it on the chosen fort.\n→ You may draw 1 card.\n→ End the run if at least 1 subroutine resolved during the encounter associated with the last ice passage completed in this run before this encounter began.\nPassing unrezzed ice or bypassing ice counts as a passage with no resolved subroutines.",
+      "When you install this ice from HQ with a normal install action, you may choose any position for it on the chosen fort.\n→ Do 1 Net damage.\n→ End the run if at least 1 subroutine resolved during the encounter associated with the last ice passage completed in this run before this encounter began.\nPassing unrezzed ice or bypassing ice counts as a passage with no resolved subroutines.",
     localizations: {
       de: {
         title: "Revisor",
         rulesText:
-          "Wenn du dieses ICE mit einer normalen Installationsaktion aus HQ installierst, darfst du seine Position am gewählten Fort frei wählen.\n→ Du darfst 1 Karte ziehen.\n→ Beende den Run, falls bei der letzten ICE-Passage dieses Runs vor Beginn dieser Begegnung mindestens 1 Subroutine während der zugehörigen Begegnung ausgeführt wurde.\nUngerezztes oder umgangenes ICE zählt als Passage ohne ausgeführte Subroutine.",
+          "Wenn du dieses ICE mit einer normalen Installationsaktion aus HQ installierst, darfst du seine Position am gewählten Fort frei wählen.\n→ Verursache 1 Netzwerkschaden.\n→ Beende den Run, falls bei der letzten ICE-Passage dieses Runs vor Beginn dieser Begegnung mindestens 1 Subroutine während der zugehörigen Begegnung ausgeführt wurde.\nUngerezztes oder umgangenes ICE zählt als Passage ohne ausgeführte Subroutine.",
       },
     },
   },
@@ -34,7 +34,7 @@ export const cardSpec = {
     schemaVersion: "card-mechanical-spec-v1",
     characteristics: {
       faction: "neutral_demo",
-      subtypes: ["sentry"],
+      subtypes: ["sentry", "ap"],
       numeric: {
         installCost: null,
         memoryCost: null,
@@ -54,10 +54,12 @@ export const cardSpec = {
     ],
     printedSubroutines: [
       {
-        capabilityKey: capabilityKey("printed_optional_draw"),
+        capabilityKey: capabilityKey("printed_net_damage"),
         addressability: ["plan", "action", "quote", "debug"],
-        kind: "corp_optional_draw",
+        kind: "damage",
+        damageType: "net",
         amount: 1,
+        preventable: true,
       },
       {
         capabilityKey: capabilityKey("printed_last_passage_end_run"),

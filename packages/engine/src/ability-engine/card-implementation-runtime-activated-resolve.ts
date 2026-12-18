@@ -325,13 +325,15 @@ export function resolveActivatedCardImplementationAbility(
     const archiveEffect = initialMatch.ability.effects.find(
       (e) =>
         e.kind === "corp_draw_then_discard" ||
+        e.kind === "corp_discard_then_gain_draw" ||
         e.kind === "corp_rd_top_reorder_then_draw" ||
         e.kind === "corp_faceup_archives_card_to_rd_bottom",
     );
     if (archiveEffect) {
       if (
         initialMatch.ability.effects.length !== 1 ||
-        initialMatch.ability.limit ||
+        (initialMatch.ability.limit &&
+          archiveEffect.kind !== "corp_discard_then_gain_draw") ||
         !deps.startCorpHandArchiveAbility
       )
         throw Error("corp_hand_archive_activation_contract_invalid");
@@ -355,6 +357,13 @@ export function resolveActivatedCardImplementationAbility(
         initialMatch.cardId,
         archiveEffect,
       );
+      if (initialMatch.ability.limit)
+        markCardImplementationAbilityLimitUsed(
+          deps.abilityLimits,
+          state,
+          initialMatch.cardId,
+          initialMatch.ability.limit,
+        );
       legalAction.payload = { ...(legalAction.payload ?? {}), ...payment };
       return true;
     }

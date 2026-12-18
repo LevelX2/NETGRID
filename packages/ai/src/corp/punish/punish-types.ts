@@ -70,6 +70,15 @@ export type CorpPunishCampaignSignal = {
     selectedOptionId: "trace" | "decline";
     optionsFingerprint: string;
   };
+  fortTrashDamageChoice?: {
+    actionId: string;
+    choiceId: string;
+    stateVersion: number;
+    sourceCardInstanceId: string;
+    sourceDefinitionId: number;
+    selectedOptionId: "pay_damage" | "decline";
+    optionsFingerprint: string;
+  };
   resourceTrashChoiceBinding?: {
     sourceActionId: string;
     selectedAtStateVersion: number;

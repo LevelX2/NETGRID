@@ -1,3 +1,7 @@
+import { CORP_ICE_REDISTRIBUTION } from "../play/corp-ice-redistribution";
+import { CORP_BURN_HOSTED_ICE, resolveCorpHostedIceTrashSubroutine } from "../run/corp-hosted-ice-trash-subroutine";
+import { CORP_ARCHIVES_ICE_HOST_REZ } from "../rez/corp-archives-ice-host-rez";
+import { CORP_START_ICE_CONVOY, resolveCorpStartIceConvoy } from "../play/corp-start-ice-convoy";
 import { RUNNER_CONNECTION_UPKEEP } from "../turn/runner-connection-programme";
 import {
   LOCAL_INSTALL_DIE_ADVANCE,
@@ -28,6 +32,25 @@ export function dispatchPendingChoiceToDomains(
   playerAction: PlayerAction,
 ): boolean {
   const state = host.state;
+  if (choice.source.startsWith(CORP_ICE_REDISTRIBUTION)) {
+    if (!host.corp.resolveCorpIceRedistribution) throw Error("corp_ice_redistribution_runtime_missing");
+    host.corp.resolveCorpIceRedistribution(state, legalAction, playerAction);
+    return true;
+  }
+  if (choice.source.startsWith(CORP_BURN_HOSTED_ICE)) {
+    resolveCorpHostedIceTrashSubroutine(state, legalAction, playerAction);
+    return true;
+  }
+  if (choice.source.startsWith(CORP_ARCHIVES_ICE_HOST_REZ)) {
+    if (!host.corp.resolveCorpArchivesIceHostRez) throw Error("archives_ice_host_rez_runtime_missing");
+    host.corp.resolveCorpArchivesIceHostRez(state, legalAction, playerAction);
+    return true;
+  }
+  if (choice.source === CORP_START_ICE_CONVOY) {
+    resolveCorpStartIceConvoy(state, legalAction, playerAction);
+    host.turn.resumeCorpStartOfTurnOrdering(state, legalAction);
+    return true;
+  }
   if (choice.source === RUNNER_CONNECTION_UPKEEP) {
     host.turn.resolveRunnerConnectionUpkeep(state,legalAction,playerAction);
     if (!state.pendingChoice)

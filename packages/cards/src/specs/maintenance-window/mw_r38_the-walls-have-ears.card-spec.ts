@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "After a successful run on Archives, before the first access, you may forgo all accesses for that run. Instead, privately look at all cards currently stored in HQ.",
+      "After a successful run on Archives, before the first access, you may forgo all accesses for that run. Instead, privately look at all cards currently stored in HQ and gain 2 credits.",
     flavorText: "Head office kept talking.",
     capabilityText: [
       {
@@ -23,7 +23,7 @@ export const cardSpec = {
       de: {
         title: "Die Wände haben Ohren",
         rulesText:
-          "Nach einem erfolgreichen Run auf das Archiv, vor dem ersten Zugriff, darfst du auf sämtliche Zugriffe dieses Runs verzichten. Sieh dir stattdessen privat alle aktuellen Karten in HQ an.",
+          "Nach einem erfolgreichen Run auf das Archiv, vor dem ersten Zugriff, darfst du auf sämtliche Zugriffe dieses Runs verzichten. Sieh dir stattdessen privat alle aktuellen Karten in HQ an und erhalte 2 Credits.",
         flavorText: "Die Zentrale sprach weiter.",
         capabilityText: [
           {
@@ -52,7 +52,7 @@ export const cardSpec = {
       faction: "neutral_demo",
       subtypes: [],
       numeric: {
-        installCost: 3,
+        installCost: 4,
         memoryCost: null,
         rezCost: null,
         trashCost: null,
@@ -75,6 +75,12 @@ export const cardSpec = {
           serverBasis: "successful_run",
         },
         effects: [
+          {
+            kind: "gain_credits",
+            recipient: "controller",
+            amount: 2,
+            visibility: "public",
+          },
           {
             kind: "private_look",
             zone: "hq",

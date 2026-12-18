@@ -28,20 +28,20 @@ it.each(["de", "en", "fr"] as const)(
     const cards = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
-        { title: c.localizations?.[locale]?.title ?? c.title },
+        { title: c.title, ...(c.localizations && { localizations: c.localizations }) },
       ]),
     );
     const f = fixture();
     const installed = f.state,
       opened = hunter(installed);
-    const title = cards[definitionId]!.title;
+    const title = cards[definitionId]!.localizations?.[locale]?.title ?? cards[definitionId]!.title;
     for (const view of [
       getPlayerView(opened, "runner"),
       buildMatchPlayerOffer(getPlayerView(opened, "runner")),
     ]) {
       const choice = view.pendingChoice!;
       const option = choice.options.find(
-        (o) => o.metadata?.tagAvoidanceDrawAmount === 1,
+        (o) => o.metadata?.tagAvoidanceEndsRun === true,
       )!;
       const label = choiceOptionPresentationLabel(
         choice,
@@ -51,8 +51,8 @@ it.each(["de", "en", "fr"] as const)(
         view,
       );
       expect(label).toContain(title);
-      expect(label).toMatch(/1.*(Karte|card|carte)/i);
-      expect(label).toMatch(/trash|effac/i);
+      expect(label).toMatch(/Run.*beenden|end the run|mettre fin au run/i);
+      expect(label).toMatch(/trash|détruire/i);
       expect(choicePromptPresentationLabel(choice, locale)).not.toMatch(
         /missing|undefined/,
       );
@@ -63,17 +63,11 @@ it.each(["de", "en", "fr"] as const)(
     const drawn = opened.runner.stack[0]!;
     const used = avoid(opened, f.sources[0]!);
     const passed = choose(opened, "pass");
-    const taxed = fixture(1, true),
-      taxOpened = hunter(taxed.state);
-    const drawing = avoid(taxOpened, taxed.sources[0]!);
-    const completed = choose(drawing, "pay_credit");
     for (const [mode, state] of [
       ["installed", installed],
       ["opened", opened],
       ["used", used],
       ["passed", passed],
-      ["drawing", drawing],
-      ["completed", completed],
     ] as const) {
       for (const side of ["runner", "corp"] as const) {
         const events = getPlayerView(state, side).publicEvents.slice(-1);
@@ -90,7 +84,7 @@ it.each(["de", "en", "fr"] as const)(
               cardPresentationsById={cards}
               displayMode="text-card"
               detailMode="simple"
-              cardLanguage="en"
+              cardLanguage={locale}
               onFocusCard={() => {}}
             />
           </IntlProvider>,
@@ -115,16 +109,12 @@ it.each(["de", "en", "fr"] as const)(
           expect(text).toContain(title);
           expect(text).toMatch(/1.*(Tag|tag|marquage)/);
           expect(text).toMatch(/trash|effac/i);
-          expect(text).toMatch(/1.*(Karte|card|carte)/i);
+          expect(used.run).toBeUndefined();
+          expect(text).not.toMatch(/1.*(Karte gezogen|card drawn|carte piochée)/i);
           expect(JSON.stringify(events)).not.toContain(drawn);
         }
         if (mode === "passed")
           expect(text).toMatch(/verzichtet|declined|refusé/i);
-        if (mode === "drawing") expect(text).toContain(title);
-        if (mode === "completed") {
-          expect(text).toContain(title);
-          expect(text).toMatch(/1.*(Karte|card|carte)/i);
-        }
       }
     }
   },

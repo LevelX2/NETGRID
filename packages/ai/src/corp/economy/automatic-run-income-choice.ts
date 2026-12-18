@@ -33,9 +33,10 @@ export function automaticRunIncomeFacts(input: AiDecisionInput) {
   const event = input.playerView.publicEvents.at(-1);
   const opened = event?.publicPayload.creditGainReplacement?.opened;
   const fromRun = opened?.reason === "unsuccessful_run";
+  const discardMode = event?.publicPayload.hiddenZoneAction;
   const fromDiscard =
-    event?.publicPayload.hiddenZoneAction === "draw_discard" &&
-    event.publicPayload.corpDiscardCreditGainPending === true;
+    (discardMode === "draw_discard" || discardMode === "discard_gain_draw") &&
+    event?.publicPayload.corpDiscardCreditGainPending === true;
   const innerIceEffect = event?.publicPayload.resolvedEffects?.find(
     (effect) =>
       effect.kind === "resolve_subroutine" &&
@@ -85,8 +86,12 @@ export function automaticRunIncomeFacts(input: AiDecisionInput) {
         !Number.isSafeInteger(event.publicPayload.movedCount) ||
         Number(event.publicPayload.movedCount) <= 0 ||
         event.publicPayload.corpDiscardCreditsGained !== 0 ||
-        discardEffect?.kind !== "corp_draw_then_discard" ||
-        discardEffect.iceDiscardCreditBonus !== opened.requestedCredits)) ||
+        (discardMode === "draw_discard"
+          ? discardEffect?.kind !== "corp_draw_then_discard" ||
+            discardEffect.iceDiscardCreditBonus !== opened.requestedCredits
+          : event.publicPayload.movedCount !== 1 ||
+            discardEffect?.kind !== "corp_discard_then_gain_draw" ||
+            discardEffect.gainCredits !== opened.requestedCredits))) ||
     choice.options.some(
       (o) =>
         o.selectable === false ||

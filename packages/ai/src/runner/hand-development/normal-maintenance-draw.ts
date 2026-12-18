@@ -79,6 +79,41 @@ export function normalMaintenanceDrawDevelopments(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
 ): RunnerDevelopmentSignal[] {
+  const wear = currentMaintenanceWear(input);
+  if (wear) {
+    if (
+      !candidates.some(
+        (c) =>
+          c.actionId === wear.action.actionId &&
+          c.semanticActionType === "choice.resolve",
+      )
+    )
+      throw Error("runner_normal_maintenance_wear_semantics_missing");
+    return [
+      {
+        developmentId: `normal-maintenance-wear:${wear.choice.choiceId}`,
+        targetKind: "capability",
+        definitionId: wear.card.definitionId!,
+        phase: "execute",
+        purposeCode: "resolve_current_optional_maintenance_ice_wear",
+        assignedDomainPlanIds: [],
+        duplicateAlreadyInstalled: false,
+        affordableOrSupportable: true,
+        semanticActionTypes: ["choice.resolve"],
+        actionIds: [wear.action.actionId],
+        priorityClass: "P3",
+        value: 1000,
+        evidenceCode: "normal_maintenance_visible_rezzed_ice_target",
+        normalMaintenanceWearChoice: {
+          choiceId: wear.choice.choiceId,
+          actionId: wear.action.actionId,
+          stateVersion: input.playerView.stateVersion,
+          sourceCardId: wear.card.instanceId,
+          selectedOptionId: wear.option,
+        },
+      },
+    ];
+  }
   const f = facts(input);
   if (!f)
     return [
@@ -210,6 +245,92 @@ export function selectedNormalMaintenanceDraw(
       input,
       action,
       "Bind the current maintenance draw to the selected Development plan, step, source and exact Engine choice.",
+    );
+  return [binding.selectedOptionId];
+}
+
+const wearSource = "maintenance.normal_completion_optional_ice_wear";
+
+function currentMaintenanceWear(input: AiDecisionInput) {
+  const choice = input.playerView.pendingChoice;
+  if (input.side !== "runner" || choice?.source !== wearSource) return;
+  const action = exactCurrentChoiceAction(input, choice);
+  const card = input.playerView.own.rig?.find(
+    (r) =>
+      r.known &&
+      r.rezzed &&
+      r.instanceId === choice.sourceCardInstanceId &&
+      r.definitionId === choice.sourceCardDefinitionId,
+  );
+  const targets = input.playerView.servers
+    .flatMap((s) => s.ice)
+    .filter((i) => i.known && i.rezzed);
+  if (
+    !action ||
+    !card?.definitionId ||
+    planningCardByDefinitionId(card.definitionId)?.engine?.lifecycle
+      ?.on_runner_normal_maintenance?.kind !==
+      "trash_source_strain_rezzed_ice" ||
+    choice.kind !== "select_option" ||
+    choice.minSelections !== 1 ||
+    choice.maxSelections !== 1 ||
+    !choice.options.some((o) => o.id === "decline" && o.value === "decline") ||
+    choice.options.some(
+      (o) =>
+        o.id !== "decline" &&
+        (o.value !== o.id ||
+          !targets.some(
+            (t) =>
+              t.instanceId === o.id && t.definitionId === o.card?.definitionId,
+          )),
+    )
+  )
+    throw Error("runner_normal_maintenance_wear_binding_invalid");
+  const eligible = targets
+    .filter(
+      (t) =>
+        (t.strength ?? 0) > 0 &&
+        choice.options.some(
+          (o) => o.id === t.instanceId && o.selectable !== false,
+        ),
+    )
+    .sort(
+      (a, b) =>
+        Math.min(2, b.strength ?? 0) - Math.min(2, a.strength ?? 0) ||
+        a.instanceId.localeCompare(b.instanceId),
+    );
+  return { choice, action, card, option: eligible[0]?.instanceId ?? "decline" };
+}
+
+export function selectedNormalMaintenanceWear(
+  input: AiDecisionInput,
+  action: LegalAction,
+  portfolio?: ResidentPlanPortfolio,
+): string[] {
+  const f = currentMaintenanceWear(input);
+  const owner = portfolio?.instances.find(
+    (i) =>
+      i.instanceId === portfolio.executorInstanceId &&
+      i.moduleId === "runner.develop_board_and_hand" &&
+      i.executionState === "executor",
+  );
+  const current = owner?.moduleState as DevelopmentState | undefined;
+  const binding = current?.signal?.normalMaintenanceWearChoice;
+  if (
+    !f ||
+    current?.kind !== "development" ||
+    portfolio?.stateVersion !== input.playerView.stateVersion ||
+    binding?.stateVersion !== input.playerView.stateVersion ||
+    action.actionId !== f.action.actionId ||
+    binding.actionId !== action.actionId ||
+    binding.choiceId !== f.choice.choiceId ||
+    binding.sourceCardId !== f.card.instanceId ||
+    binding.selectedOptionId !== f.option
+  )
+    throw unresolvedChoiceFailure(
+      input,
+      action,
+      "Bind replacement wear to its exact visible ICE target and Development owner.",
     );
   return [binding.selectedOptionId];
 }

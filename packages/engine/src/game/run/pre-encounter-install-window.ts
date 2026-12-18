@@ -35,6 +35,7 @@ export function preEncounterInstallSources(state: GameState) {
               {
                 sourceCardId,
                 sourceDefinitionId: source.definitionId,
+                creditDiscount: rule.creditDiscount ?? 0,
                 capabilityId: canonicalCapabilityId(
                   source.definitionId,
                   rule.capabilityKey,
@@ -147,6 +148,7 @@ export function payPreEncounterInstallCost(
     sourceDefinitionId: binding.sourceDefinitionId,
     programCardId: programId as string,
     capabilityId: binding.capabilityId,
+    creditDiscount: binding.creditDiscount,
   };
   return true;
 }

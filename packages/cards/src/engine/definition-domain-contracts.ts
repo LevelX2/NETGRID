@@ -45,6 +45,12 @@ export type CardLifecycleImplementation = {
     discardPerAdvancementOnRunnerTrash: number;
     visibility: "public";
   };
+  /** First actual runner trash of another installed card in this fort, shared across copies. */
+  on_first_other_corp_fort_card_trashed_during_run?: {
+    creditCost: number;
+    netDamage: number;
+    visibility: "public";
+  };
   /** Preventable packets bound at the source's physical departure from the Runner rig. */
   on_own_runner_installation_departure_damage?: {
     packets: readonly { damageType: DamageType; amount: number }[];
@@ -56,12 +62,25 @@ export type CardLifecycleImplementation = {
     effect: "trash_source";
     visibility: "public";
   };
+  /** A bound, optional repair on a single matching ICE protecting the source fort. */
+  on_corp_start_optional_strain_repair?: AddressableCapabilityContract & {
+    amount: 1;
+    visibility: "hidden_info_barrier";
+  };
+  /** A Corp root banks public bits at actual Runner start; a successful run on that fort clears them. */
+  on_runner_start_corp_fort_income_bank?: {
+    amount: number;
+    clearOn: "successful_run_on_source_fort";
+    visibility: "public";
+  };
   start_of_corp_turn?: readonly (CardLifecycleTriggeredAbilityImplementation & {
     /** A single bounded take_hosted_credits effect; choose any whole amount including zero. */
     chooseHostedCreditAmount?: true;
   })[];
   start_of_runner_turn?: readonly CardLifecycleTriggeredAbilityImplementation[];
   end_of_runner_turn?: readonly CardLifecycleTriggeredAbilityImplementation[];
+  on_runner_normal_maintenance?: { kind: "optional_run_after_first" | "trash_source_strain_rezzed_ice"; visibility: "public" };
+  on_runner_run_tag_receipt?: { effect: "trash_source_remove_one_tag"; visibility: "public" };
   on_runner_run_start?: readonly CardLifecycleTriggeredAbilityImplementation[];
   /** The printed timing explicitly permits rez immediately before this source's Corp-turn-start ability. */
   can_rez_at_start_of_corp_turn?: boolean;
@@ -109,6 +128,11 @@ export type CardCorpUtilityImplementation = (
       kind: "swap_two_installed_ice_then_optional_rez";
       targets: 2;
       optionalRez: "swapped_ice_normal_cost";
+      visibility: "hidden_info_barrier";
+    }
+  | {
+      kind: "trash_open_runner_resource_or_look_grip";
+      resourceSubtypes: readonly string[];
       visibility: "hidden_info_barrier";
     }
   | {
@@ -729,6 +753,7 @@ export type CardAccessEffectImplementation = {
         amount: number;
         repeat?: "per_damage_increment";
       }
+    | { kind: "remove_all_source_advancement" }
     | { kind: "tap_source" }
     | { kind: "trash_source" };
   optional?: boolean;
@@ -739,6 +764,11 @@ export type CardAccessEffectImplementation = {
 export type CardAccessEffectStepImplementation =
   | CardEffectImplementation
   | { kind: "clear_corp_bad_publicity"; visibility: "public" }
+  | {
+      kind: "lose_runner_credits_per_removed_source_advancement";
+      creditsPerCounter: number;
+      visibility: "public";
+    }
   | {
       kind: "damage_with_runner_prevention_surcharge";
       damageType: "core";
@@ -751,7 +781,11 @@ export type CardAccessEffectStepImplementation =
       amount: number;
       visibility: "public";
     }
-  | { kind: "choose_installed_runner_program_murphy_counter"; amount: 1; visibility: "public" }
+  | {
+      kind: "choose_installed_runner_program_murphy_counter";
+      amount: 1;
+      visibility: "public";
+    }
   | {
       kind: "choose_installed_icebreaker_counter";
       chooser: "corp";
@@ -844,6 +878,16 @@ export type CardAccessEffectStepImplementation =
     };
 
 export type CardSuccessfulRunFollowupImplementation =
+  | {
+      kind: "corp_global_strain_ice_then_credit_loss_or_trace";
+      timing: "after_successful_run_before_first_access";
+      minimumIceStrength: number;
+      strainCount: number;
+      runnerCreditLoss: number;
+      traceLimit: number;
+      traceTags: number;
+      visibility: "public";
+    }
   | {
       kind: "corp_stored_access_limit";
       timing: "after_successful_run_before_first_access";
@@ -953,7 +997,8 @@ export type CardFortRunWindowImplementation =
         Extract<CardAbilityCostImplementation, { kind: "enter_maintenance" }>,
       ];
       target: "all_other_ice_on_source_fort";
-      minimumTargets: 1;
+      minimumTargets: 0 | 1;
+      followFort?: true;
       amount: number;
       duration: "run";
       visibility: Extract<EventVisibilityClass, "public">;
@@ -1022,6 +1067,7 @@ export type CardFortRunWindowImplementation =
       fromZone: "grip";
       cardType: "program";
       installCost: "normal";
+      creditDiscount?: number;
       additionalActions: 0;
       visibility: Extract<EventVisibilityClass, "public">;
     }
@@ -1293,6 +1339,15 @@ export type CardRunEncounterInterventionImplementation =
 
 export type CardRunnerEventLongtailImplementation =
   | {
+      kind: "install_grip_then_central_run";
+      additionalClicks: 1;
+      allowedTypes: readonly ["program", "hardware"];
+      installPayment: "normal";
+      allowedServers: readonly ["hq", "rd"];
+      additionalAccesses: 2;
+      visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
+    }
+  | {
       kind: "draw_then_optional_grip_install";
       drawCount: number;
       allowedTypes: readonly Extract<CardType, "program" | "hardware">[];
@@ -1366,6 +1421,7 @@ export type CardRunnerEventLongtailImplementation =
     };
 
 export type CardVirusCounterKindImplementation =
+  | "virus"
   | "boardwalk"
   | "successful_hq_run_pair_credit"
   | "cockroach"

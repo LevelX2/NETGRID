@@ -1,3 +1,15 @@
+import {
+  START_OVERLOAD_ADVANCE,
+  selectedStartOverloadAdvance,
+} from "../corp/score/start-overload-advance";
+import { selectedCorpIceRedistribution } from "./corp-ice-redistribution-choice";
+import { selectedCorpArchivesIceHost } from "./corp-archives-ice-host-choice";
+import { selectedCorpStartIceConvoy } from "./corp-start-ice-convoy-choice";
+import {
+  FORT_TRASH_DAMAGE_SOURCE,
+  selectedFortTrashDamage,
+} from "../corp/punish/fort-trash-damage";
+import { selectedInstallThenCentralRun } from "../runner/hand-development/install-then-central-run";
 import { ACCESSED_ICE_INSTALLATION } from "@netgrid/shared";
 import { chooseAccessedIcePlacement } from "../runner/run-window/accessed-ice-installation";
 import { SELECTIVE_VIRUS_REMOVAL_CHOICE } from "@netgrid/shared";
@@ -71,7 +83,13 @@ import {
   selectedHqUpgradeChoice,
 } from "../corp/hand-management/hq-upgrade-install";
 
-import { selectedNormalMaintenanceDraw } from "../runner/hand-development/normal-maintenance-draw";
+import { selectedStartInstallOverload } from "../runner/hand-development/start-install-overload";
+import { selectedHardwareReveal } from "../runner/hand-development/hardware-reveal";
+import { selectedFreeMaintenance } from "../runner/hand-development/free-maintenance";
+import {
+  selectedNormalMaintenanceDraw,
+  selectedNormalMaintenanceWear,
+} from "../runner/hand-development/normal-maintenance-draw";
 import {
   handDiscardChoiceSource,
   selectedHandDiscard,
@@ -125,6 +143,9 @@ import {
 } from "@netgrid/shared";
 import { selectedDefenseEncounterAugmentation } from "../corp/defense/encounter-augmentation";
 import { selectedDefenseRootToHq } from "../corp/defense/root-to-hq";
+import { selectedCorpMaintenancePairStrainRepair } from "../corp/defense/maintenance-pair-strain-repair";
+import { selectedCorpStartSubtypeStrainRepair } from "../corp/defense/start-subtype-strain-repair";
+import { selectedCorpSuccessfulRunIceStrain } from "../corp/defense/successful-run-ice-strain";
 import { selectedDefenseRezSubtype } from "../corp/defense/rez-subtype";
 import { selectedDefenseIceRezPayment } from "../corp/defense/ice-rez-payment";
 import { parseRunnerProgramInstallMemoryContinuation } from "@netgrid/engine";
@@ -1166,6 +1187,15 @@ export function selectedChoicesForDecision(
     );
   }
   if (
+    input.side === "corp" &&
+    choice.source.startsWith("p3_33.private_look:corp_operation:") &&
+    choice.source.includes(":runner_grip:") &&
+    exactCurrentChoiceAction(input, choice) === action &&
+    selectableOptions.length === 1 &&
+    selectableOptions[0]?.id === "done"
+  )
+    return resolved(["done"], "corp_private_runner_grip_acknowledged");
+  if (
     input.side === "runner" &&
     choice.source.startsWith("p3_33.private_look:ability:") &&
     choice.source.includes(":runner_stack:") &&
@@ -1344,6 +1374,14 @@ export function selectedChoicesForDecision(
       selectedNormalMaintenanceDraw(input, action, currentPortfolio),
       "resident_normal_maintenance_draw",
     );
+  if (
+    input.side === "runner" &&
+    choice.source === "maintenance.normal_completion_optional_ice_wear"
+  )
+    return resolved(
+      selectedNormalMaintenanceWear(input, action, currentPortfolio),
+      "resident_normal_maintenance_ice_wear",
+    );
   if (input.side === "runner" && choice.source === scoreBonusResponseSource)
     return resolved(
       selectedRunnerScoreBonusResponse(input, action, currentPortfolio),
@@ -1377,6 +1415,11 @@ export function selectedChoicesForDecision(
       selectedOptionalTrace(input, action, currentPortfolio),
       "resident_optional_trace",
     );
+  if (input.side === "corp" && choice?.source === FORT_TRASH_DAMAGE_SOURCE)
+    return resolved(
+      selectedFortTrashDamage(input, action, currentPortfolio),
+      "resident_fort_trash_damage",
+    );
   if (
     input.side === "corp" &&
     choice.source === "corp_start.hosted_credit_withdrawal"
@@ -1393,15 +1436,51 @@ export function selectedChoicesForDecision(
       selectedNormalAdvanceChoice(input, action, currentPortfolio),
       "resident_normal_advance_reward",
     );
-  if (input.side === "runner" && choice.source === "runner.on_play_remove_tags")
+  if (
+    input.side === "runner" &&
+    choice.source === "runner.on_play_hardware_reveal"
+  )
+    return resolved(
+      selectedHardwareReveal(input, action, currentPortfolio),
+      "resident_optional_hardware_reveal",
+    );
+  if (
+    input.side === "runner" &&
+    choice.source === "runner_start.install_overload"
+  )
+    return resolved(
+      selectedStartInstallOverload(input, action, currentPortfolio),
+      "resident_start_install_overload",
+    );
+  if (
+    input.side === "runner" &&
+    choice.source === "runner.on_play_free_maintenance"
+  )
+    return resolved(
+      selectedFreeMaintenance(input, action, currentPortfolio),
+      "resident_free_maintenance",
+    );
+  if (
+    input.side === "runner" &&
+    (choice.source === "runner.on_play_remove_tags" ||
+      choice.source === "runner.post_tag_receipt_remove_one")
+  )
     return resolved(
       selectedOnPlayTagRemoval(input, action, currentPortfolio),
       "resident_on_play_tag_removal",
     );
+  const centralInstallRun = selectedInstallThenCentralRun(
+    input,
+    action,
+    choice,
+  );
+  if (centralInstallRun)
+    return resolved(centralInstallRun, "required_install_run_destination");
   if (
     input.side === "runner" &&
     (choice.source === "runner.draw_then_optional_grip_install" ||
-      choice.source === "runner_start.reserve_trade")
+      choice.source === "runner_start.reserve_trade" ||
+      choice.source === "runner.trashed_program_reserve")
   )
     return resolved(
       selectedOptionalGripInstall(input, action, currentPortfolio),
@@ -1425,6 +1504,29 @@ export function selectedChoicesForDecision(
       selectedCorpLiquidGainOption(input, action, currentPortfolio),
       "bound_corp_liquid_gain",
     );
+  if (input.side === "corp" && choice.source === START_OVERLOAD_ADVANCE)
+    return resolved(
+      selectedStartOverloadAdvance(input, action, currentPortfolio),
+      "resident_corp_start_overload_advance",
+    );
+  if (
+    input.side === "corp" &&
+    choice.source === "corp_start.subtype_strain_repair"
+  )
+    return resolved(
+      selectedCorpStartSubtypeStrainRepair(input, action, currentPortfolio),
+      "resident_corp_start_subtype_strain_repair",
+    );
+  if (
+    input.side === "corp" &&
+    choice.source === "successful_run.corp_ice_strain"
+  )
+    return resolved(
+      selectedCorpSuccessfulRunIceStrain(input, action, currentPortfolio),
+      "resident_corp_successful_run_ice_strain",
+    );
+  if (input.side === "corp" && choice.source === "corp.maintenance_pair_strain_repair")
+    return resolved(selectedCorpMaintenancePairStrainRepair(input, action, currentPortfolio), "resident_corp_maintenance_pair_strain_repair");
   if (
     input.side === "corp" &&
     choice.source === "successful_run.corp_root_to_hq"
@@ -1514,6 +1616,22 @@ export function selectedChoicesForDecision(
         currentPortfolio,
       ),
       "corp_archives_root_rez",
+    );
+  if (
+    input.side === "corp" &&
+    (choice.source.startsWith("corp.archives_ice_host_rez") ||
+      choice.source.startsWith("subroutine.corp_burn_hosted_ice:"))
+  )
+    return resolved(
+      selectedCorpArchivesIceHost(input, action),
+      "corp_archives_ice_host",
+    );
+  if (input.side === "corp" && choice.source.startsWith("corp.ice_redistribution:"))
+    return resolved(selectedCorpIceRedistribution(input, action), "corp_ice_redistribution");
+  if (input.side === "corp" && choice.source === "corp.start_ice_convoy")
+    return resolved(
+      [selectedCorpStartIceConvoy(input, action)],
+      "corp_start_ice_convoy",
     );
   if (
     input.side === "corp" &&

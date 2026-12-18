@@ -1,4 +1,6 @@
+import { clearCorpInstalledRunIncomeBanksOnSuccess } from "../turn/corp-installed-run-income-bank";
 import { releaseRunDestinationLockOnSuccess } from "./run-destination-lock";
+import { settleCentralSuccessfulRunCreditBanks } from "../turn/runner-central-run-credit-banks";
 import { settleSuccessfulRunArchiveService } from "./successful-run-archive-service";
 import {
   COUNTER_SABOTAGE,
@@ -59,6 +61,7 @@ import {
 import { temporaryEncounterOptionFacts } from "./temporary-encounter-option-facts";
 import { openCorpHqBeforeAccess } from "../hidden-zone/corp-hand-archive";
 import { openCorpRootToHq } from "./corp-root-to-hq";
+import { captureCorpSuccessfulRunIceStrain, openCorpSuccessfulRunIceStrain } from "./corp-successful-run-ice-strain";
 import { captureFortAccessLimit } from "./corp-stored-access-limit";
 import {
   captureSuccessfulRunTagTolls,
@@ -222,6 +225,19 @@ export function enterAccessFromSuccessfulRun(
       };
     }
   }
+  if (run.successfulAttackedFortAccessBonus !== undefined) {
+    // The modifier belongs to the actual attacked fort, not to the original target.
+    run.accessCount =
+      Math.max(
+        1,
+        (run.accessCount ?? 1) -
+          (run.successfulAttackedFortInitialInstalledBonus ?? 0),
+      ) +
+      run.successfulAttackedFortAccessBonus +
+      installedAccessBonusForServer(host.breach, run.attackedServerId);
+    delete run.successfulAttackedFortInitialInstalledBonus;
+    delete run.successfulAttackedFortAccessBonus;
+  }
   if (startSuccessfulRunInterventionChoice(host, run, legalAction))
     return {
       handled: true,
@@ -237,9 +253,12 @@ export function enterAccessFromSuccessfulRun(
     run.runnerMaintenanceEntryAtSuccess =
       run.runnerMaintenanceEntryThisRun === true;
   releaseRunDestinationLockOnSuccess(host.state, run, legalAction);
+  settleCentralSuccessfulRunCreditBanks(host.state, successfulRunServerId(run), legalAction);
   captureSuccessfulRunTagCredits(host.state);
   recordSuccessfulRunnerTurnRun(host.state, successfulRunServerId(run));
+  clearCorpInstalledRunIncomeBanksOnSuccess(host.state, run.attackedServerId, legalAction);
   captureSuccessfulRunTagTolls(host.state);
+  captureCorpSuccessfulRunIceStrain(host.state);
   if (openSuccessfulRunTagCredits(host.state, legalAction))
     return {
       handled: true,
@@ -455,7 +474,7 @@ export function enterAccessFromSuccessfulRun(
     };
   }
   run = bindCentralPileShunt(host.state, run, legalAction);
-  if (openCorpRootToHq(host.state) || openCorpHqBeforeAccess(host.state))
+  if (openCorpSuccessfulRunIceStrain(host.state) || openCorpRootToHq(host.state) || openCorpHqBeforeAccess(host.state))
     return {
       handled: true,
       stateChanged: true,

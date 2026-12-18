@@ -59,7 +59,7 @@ function nextCorp(state: ReturnType<typeof recoveryFixture>["state"]) {
   );
 }
 
-it.each([1, 4])(
+it.each([2, 4])(
   "binds recovery or decline with %s credits and executes the surviving recycling route",
   (credits) => {
     const f = recoveryFixture(credits),
@@ -73,14 +73,14 @@ it.each([1, 4])(
     expect(corpArchivesRecyclingFeasibility(q.after).feasible).toBe(
       credits === 4,
     );
-    const selected = credits === 1 ? "pass" : "recover";
+    const selected = credits === 2 ? "pass" : "recover";
     expect(d.decision.selectedChoices?.selectedOptionIds).toEqual([selected]);
     expect(
       d.decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
     ).toBe("corp.hand_and_agenda_management");
     expect(
       currentCorpHandArchiveChoicePrice(d.input, d.action, [selected])?.credits,
-    ).toBe(credits === 1 ? 0 : 1);
+    ).toBe(credits === 2 ? 0 : 2);
     expect(hashState(f.state)).toBe(hash);
     expect(
       JSON.stringify(buildMatchPlayerOffer(getPlayerView(f.state, "corp"))),
@@ -93,7 +93,7 @@ it.each([1, 4])(
     expect(state.corp.rd).toHaveLength(0);
     const first = decide(state);
     expect(first.action.type).toBe(
-      credits === 1 ? "activated_card_ability" : "repair_card",
+      credits === 2 ? "activated_card_ability" : "repair_card",
     );
     expect(first.action.source).toBe(f.source);
     expect(
@@ -124,7 +124,7 @@ it.each([1, 4])(
 );
 
 it("keeps recovery useful when another active recycler preserves the draw route", () => {
-  const f = recoveryFixture(1, 1, 2),
+  const f = recoveryFixture(2, 1, 2),
     d = decide(f.state),
     q = d.action.corpAccessRecoveryQuote!;
   expect(q.complete && corpArchivesRecyclingFeasibility(q.after).feasible).toBe(
@@ -169,8 +169,8 @@ it("keeps expiring run credits out of the future repair budget and spends them t
     q = d.action.corpAccessRecoveryQuote!;
   expect(q).toMatchObject({
     complete: true,
-    creditCost: 1,
-    temporaryCreditsPaid: 1,
+    creditCost: 2,
+    temporaryCreditsPaid: 2,
     before: { generalCredits: 0 },
     after: { generalCredits: 0 },
   });
@@ -185,7 +185,7 @@ it("keeps expiring run credits out of the future repair budget and spends them t
 });
 
 it("keeps both required recycling actions ahead of funding when the mandatory draw is two", () => {
-  const f = recoveryFixture(1, 2);
+  const f = recoveryFixture(2, 2);
   f.state.purgeableRunnerVirusCounters = { corp: { skivviss: 1 } };
   const before = structuredClone(f.state),
     d = decide(f.state);

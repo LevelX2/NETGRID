@@ -1122,6 +1122,15 @@ function appendCorpInstalledAbilityActions(
   const corpInstalledCardIds = host.cards.corpInstalledCardIds;
   const hasCorpUtilityKind = host.corp.hasCorpUtilityKind;
   const rezzedRootIds = rezzedCorpRootCardIds(state);
+  const pushIceAbilityActions = host.abilities.bindTraceDamageActions(state);
+  for (const id of state.corp.servers.flatMap(({ ice }) => ice)) {
+    const source = state.cardInstances[id];
+    if (source?.rezzed && !source.maintenance && source.controller === "corp" &&
+        host.cards.cardImplementationForDefinitionId(source.definitionId)?.abilities?.some((ability) =>
+          ability.kind === "activated" && ability.timing === "corp_main" &&
+          ability.effects.some((effect) => effect.kind === "remove_all_counters_from_source_ice")))
+      pushIceAbilityActions(actions, id);
+  }
   if (rezzedRootIds.length === 0 && state.corp.scoreArea.length === 0) return;
   const pushTraceDamageActions = host.abilities.bindTraceDamageActions(state);
   let buildSpecialDamageActions:

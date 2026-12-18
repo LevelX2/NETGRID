@@ -1,3 +1,4 @@
+import { applyCreditGain } from "../economy/credit-gain";
 import {
   canonicalCapabilityId,
   engineCardByDefinitionId,
@@ -112,10 +113,24 @@ export function resolveHardwareSalvage(
   spendClick(state, "runner");
   discardHandCard(state, "runner", discard.id);
   const credits = payout(discard);
-  state.runner.credits += credits;
+  const earned =
+    credits === 0
+      ? 0
+      : applyCreditGain(state, {
+          side: "runner",
+          baseAmount: credits,
+          source: {
+            kind: "card_effect",
+            sourceDefinitionId: source.definition.id,
+            sourceCardId: action.source,
+            gainOrdinal: 1,
+            reason: "runner_hardware_salvage",
+          },
+        }).creditedAmount;
   action.payload = {
     ...p,
     salvageResolved: true,
+    salvageRewardCredits: earned,
     salvageCreditsAfter: state.runner.credits,
   };
 }

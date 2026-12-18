@@ -77,7 +77,14 @@ export type CardEffectExecutionContext = {
     sourceCardId: CardInstanceId,
     counterType: Extract<
       CounterType,
-      "ablative" | "trauma" | "boon" | "puzzle" | "acid" | "leech" | "quality"
+      | "ablative"
+      | "trauma"
+      | "boon"
+      | "puzzle"
+      | "acid"
+      | "leech"
+      | "quality"
+      | "emergency_power"
     >,
     amount: number,
   ) => CardEffectCounterResult;
@@ -265,6 +272,7 @@ export type CardEffectExecutionContext = {
       | "remove_one_counter_start_corp_turn_trash_on_last"
       | "rent_to_own_start_corp_turn";
   }) => CardEffectHiddenInfoResult;
+  startCorpIceRedistribution?: () => void;
   rezInstalledIceWithCreditReduction?: (
     reduction: number,
   ) => CardEffectHiddenInfoResult;
@@ -322,6 +330,7 @@ export type CardEffectCounterResult = {
     | "acid"
     | "leech"
     | "quality"
+    | "emergency_power"
     | "pipe"
   >;
   countersAfter: number;
@@ -401,7 +410,9 @@ export type CardEffectMakeRunOptions = {
   successfulRunBeforeAccessCreditGain?: number;
   successfulRunHardwareInstallMaxCost?: number;
   lockSparePartOnRun?: true;
-  successfulRunReturnSparePart?: true;
+  successfulRunReturnSparePart?:
+    | true
+    | { kind: "salvage_public_spare_part"; credits: number };
   successfulRunRequiresCorpCredits?: boolean;
   successfulRunPrivateLookCount?: number;
   successfulRunRdTopReorderCount?: number;

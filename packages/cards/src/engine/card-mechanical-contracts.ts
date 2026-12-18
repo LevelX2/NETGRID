@@ -74,6 +74,22 @@ export type CorpRootRezCreditOutcomeImplementation = {
  * below. Remove this container after the final set cutover.
  */
 export type CardMechanicalDefinition = {
+  /** Add persistent ICE counters only after all printed/effective encounter
+   * subroutines were actually broken, optionally by this one source. */
+  runnerRunCounterBypass?: {
+    counterType: "virus";
+    countersPerBypass: number;
+    excludedFort: "archives";
+    visibility: "public";
+  };
+  corpArchivesIceHost?: { kind: "faceup_archives_ice_at_rez"; maximumPerRez: number; strengthPerHostedIce: number; visibility: "public" };
+  corpStartIceConvoy?: { kind: "move_outermost_with_optional_inner_neighbor"; strainPerMovedIce: number; visibility: "public" };
+  encounterCompletionIceCounters?: {
+    when: "all_subroutines_broken" | "all_subroutines_broken_by_source";
+    counterType: "strain";
+    amount: number;
+    visibility: "public";
+  };
   /** Persistent installed-card maintenance with an explicit state-action repair. */
   maintenance?: {
     repair: {
@@ -213,6 +229,10 @@ export type CardMechanicalDefinition = {
   runnerHardwareTrashReplacement?: { kind: "return_hardware_to_grip" };
   runnerHardwareCollateralOnTrash?: {
     kind: "trash_decks_and_non_cybernetic_hardware";
+  };
+  runnerCentralRunCreditBanks?: {
+    kind: "refill_on_runner_start_take_on_matching_success";
+    credits: Readonly<Partial<Record<"hq" | "rd" | "archives", number>>>;
   };
   runnerRunCreditAdvance?: {
     kind: "advance_and_repay_at_run_end";
@@ -408,12 +428,12 @@ export type CardMechanicalDefinition = {
   };
   /** Open spare with independent acquisition cost and next-turn settlement options. */
   runnerReserveTrade?: {
-    timing: "owner_main_outside_run";
+    timing: "owner_main_outside_run" | "after_own_installed_program_trash";
     fromZone: "grip" | "heap";
     /** Optional cost: trash one different card of this subtype from the grip. */
     trashGripSubtype?: string;
     target: readonly ("program" | "hardware")[];
-    capacity: 1;
+    capacity: number;
     actions: number;
     resolveAt: "next_owner_turn_start";
     /** null disables selling; zero is a legal sale with no base income. */
@@ -599,6 +619,7 @@ type AddressableMechanicalFamilyKey =
   | "corpMaintenance"
   | "normalAdvanceReward"
   | "runnerStartAdvancementDebit"
+  | "runnerCentralRunCreditBanks"
   | "runnerStartBoardIncome"
   | "runnerConnectionRunProgramme"
   | "runnerStartPrivateInspection"
@@ -622,6 +643,7 @@ type AddressableMechanicalFamilyKey =
   | "runnerProgramSwap"
   | "runnerDeckHost"
   | "runnerRunStrengthBoost"
+  | "runnerRunCounterBypass"
   | "runnerUtilityLongtail"
   | "scoredAgenda"
   | "successfulRunFollowups"
@@ -650,6 +672,9 @@ type CanonicalMechanicalFamilies = Omit<
   Pick<
     MechanicsOnly<CardMechanicalDefinition>,
     | "corpRootRezCreditOutcome"
+    | "corpArchivesIceHost"
+    | "corpStartIceConvoy"
+    | "encounterCompletionIceCounters"
     | "creditLossRecovery"
     | "advanceable"
     | "rezRestriction"
@@ -694,6 +719,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "icebreakerEncounterStrengthBonus"
     | "icebreakerSubtypeChange"
     | "runnerRunStrengthBoost"
+    | "runnerRunCounterBypass"
     | "runnerEventTargetedEffect"
     | "corpIceReserve"
     | "runnerProgramReserve"
@@ -741,6 +767,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "corpDamageControl"
     | "runnerRdTopTrashAfterSuccess"
     | "runnerLicenseEncounterBreak"
+    | "runnerCentralRunCreditBanks"
     | "runnerRunCreditAdvance"
     | "runnerAgendaStealOptional"
     | "runnerTerritory"

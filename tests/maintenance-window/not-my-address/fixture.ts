@@ -28,11 +28,11 @@ export const runnerDeck = {
   cards: [
     ...DEMO_DECKS.demo_runner_001.cards,
     { id: definitionId, quantity: 3 },
-    { id: 734, quantity: 2 },
+    { id: 734, quantity: 2 }, { id: 678, quantity: 3 },
   ],
 };
 
-export function fixture(copies = 1, city = false) {
+export function fixture(copies = 1, city = false, cardId = definitionId) {
   let state = toRunnerTurn(
     createGameAfterSetup({
       matchId: "not-my-address-native",
@@ -58,7 +58,7 @@ export function fixture(copies = 1, city = false) {
   if (city) addRezzedCorpRootForTest(state, 525, "r1", "address_draw_tax");
   const sources: string[] = [];
   for (let n = 0; n < copies; n++) {
-    const source = moveRunnerCardCopyToGrip(state, definitionId);
+    const source = moveRunnerCardCopyToGrip(state, cardId);
     state = apply(
       state,
       offer(

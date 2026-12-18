@@ -50,6 +50,22 @@ export function deriveGenericTypedHintOverlay(
         amount: packet.amount,
         finite: true,
       });
+  if (engine.runnerCentralRunCreditBanks) {
+    for (const server of ["hq", "rd", "archives"] as const) {
+      const amount = engine.runnerCentralRunCreditBanks.credits[server];
+      if (amount === undefined) continue;
+      overlay.effects.push({
+        kind: "economy",
+        scope: server === "rd" ? "rnd" : server,
+        timing: "after_successful_run",
+        target: "run.central_success_credit_bank",
+        resource: "credits",
+        amount,
+        finite: true,
+      });
+    }
+    overlay.functionSignals.push("economy.successful_run_credit");
+  }
   const programme = engine.runnerConnectionRunProgramme;
   if (programme) {
     overlay.effects.push(
@@ -241,6 +257,46 @@ export function deriveGenericTypedHintOverlay(
       },
     });
     overlay.functionSignals.push("access.fort_trash_cost");
+  }
+
+  const tagReceiptRemoval = engine.lifecycle?.on_runner_run_tag_receipt;
+  if (tagReceiptRemoval?.effect === "trash_source_remove_one_tag") {
+    overlay.effects.push({
+      kind: "tag_prevention",
+      scope: "runner",
+      timing: "during_run",
+      resource: "tags",
+      target: "remove_tags_after_receipt",
+      amount: 1,
+      finite: true,
+    });
+    overlay.conditions.push({ kind: "requires_during_run" });
+    overlay.functionSignals.push("tag.removal");
+  }
+  const maintenanceFollowup = engine.lifecycle?.on_runner_normal_maintenance;
+  if (maintenanceFollowup) {
+    overlay.conditions.push({ kind: "requires_normal_maintenance_completed" });
+    if (maintenanceFollowup.kind === "optional_run_after_first") {
+      overlay.effects.push({
+        kind: "future_run_effect",
+        scope: "runner",
+        timing: "after_normal_maintenance",
+        target: "first_normal_maintenance_immediate_click_free_run",
+        amount: 1,
+        repeatable: true,
+      });
+    } else {
+      overlay.effects.push({
+        kind: "persistent_counter_effect",
+        scope: "ice",
+        timing: "after_normal_maintenance",
+        resource: "counters",
+        target: "trash_source_add_wear_to_rezzed_ice",
+        amount: 2,
+        finite: true,
+      });
+      overlay.conditions.push({ kind: "requires_rezzed_ice" });
+    }
   }
 
   const maintenanceReward = engine.normalMaintenanceReward;
@@ -1562,6 +1618,18 @@ export function deriveGenericTypedHintOverlay(
         : { repeatable: true }),
     });
     overlay.functionSignals.push("defense.tag_prevention");
+    if (source.onAvoid?.kind === "end_run") {
+      if (source.cost.kind !== "trash_source" || source.activeOnlyDuring !== "during_run")
+        throw Error("card_spec_run_end_tag_prevention_shape_invalid");
+      overlay.conditions.push({ kind: "requires_during_run" });
+      overlay.effects.push({
+        kind: "future_run_effect",
+        scope: "runner",
+        timing: "prevention_window",
+        target: "end_run_when_avoiding_tag",
+        finite: true,
+      });
+    }
   }
 
   for (const effect of engine.lifecycle?.on_install ?? []) {
@@ -1610,6 +1678,26 @@ export function deriveGenericTypedHintOverlay(
       "on_rez",
       (engine.restrictedHostedCreditSource?.usableFor.length ?? 0) > 0,
     );
+  const fortIncomeBank = engine.lifecycle?.on_runner_start_corp_fort_income_bank;
+  if (fortIncomeBank) {
+    if (
+      entry.facts.side !== "corp" || fortIncomeBank.visibility !== "public" ||
+      fortIncomeBank.clearOn !== "successful_run_on_source_fort" ||
+      !Number.isSafeInteger(fortIncomeBank.amount) || fortIncomeBank.amount < 1
+    ) throw Error("card_spec_corp_fort_income_bank_invalid");
+    overlay.effects.push(
+      {
+        kind: "counter_economy", scope: "corp", timing: "start_of_turn", resource: "credits",
+        target: "economy.corp_fort_income_bank", amount: fortIncomeBank.amount,
+        amountKind: "fixed", repeatable: true,
+      },
+      {
+        kind: "counter_economy", scope: "corp", timing: "successful_run", resource: "credits",
+        target: "economy.clear_corp_fort_income_bank", amountKind: "all_available", repeatable: true,
+      },
+    );
+    overlay.functionSignals.push("economy.hosted_credit_bank", "economy.temporary_resource_bank");
+  }
   for (const trigger of engine.lifecycle?.start_of_corp_turn ?? []) {
     appendTypedCondition(overlay.conditions, trigger.condition);
     for (const effect of trigger.effects) {
@@ -1656,6 +1744,35 @@ export function deriveGenericTypedHintOverlay(
         amount <= 0
       )
         throw new Error("card_spec_unknown_installment_credit_shape");
+      const fundedByCurrentSource =
+        trigger.condition?.kind === "source_has_hosted_credits" &&
+        engine.lifecycle?.on_runner_run_start?.some(
+          (entry) =>
+            entry.condition?.kind === "source_has_no_hosted_credits" &&
+            entry.effects.some(
+              (add) =>
+                add.kind === "add_hosted_credits" &&
+                add.target === "source" &&
+                add.amount === amount,
+            ),
+        );
+      if (fundedByCurrentSource) {
+        // This replenishes a real public bank at run start. A future payout
+        // is not unconditional income and must not be added to the pool quote.
+        overlay.effects.push({
+          kind: "counter_economy",
+          scope: "runner",
+          timing: "start_of_turn",
+          resource: "credits",
+          target: "economy.installment_credit",
+          amount,
+          economyMode: "bank_cashout",
+          repeatable: true,
+        });
+        overlay.functionSignals.push("economy.installment_credit");
+        continue;
+      }
+
       overlay.effects.push(
         {
           kind: "counter_economy",

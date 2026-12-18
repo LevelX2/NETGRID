@@ -11,6 +11,8 @@ export function runnerInstalledTrashSelection(
 ): string[] {
   const choice = input.playerView.pendingChoice;
   const sourceId = choice?.sourceCardDefinitionId;
+  if (choice?.source.startsWith("subroutine.runner_selected_trash:"))
+    return runnerEncounterInstalledTrashSelection(input, action);
   const effects =
     typeof sourceId === "number"
       ? planningCardByDefinitionId(sourceId)?.engine.accessEffects?.flatMap(
@@ -55,4 +57,67 @@ export function runnerInstalledTrashSelection(
     (a, b) => a.value - b.value || a.optionId.localeCompare(b.optionId),
   );
   return targets.slice(0, choice.maxSelections).map((t) => t.optionId);
+}
+
+function runnerEncounterInstalledTrashSelection(
+  input: AiDecisionInput,
+  action: LegalAction,
+): string[] {
+  const view = input.playerView,
+    choice = view.pendingChoice,
+    run = view.run;
+  const ice = run?.encounteredIce;
+  const entries = choice?.source.split(":");
+  const index = Number(entries?.[3]);
+  const sub =
+    Number.isSafeInteger(index) && index >= 0
+      ? ice?.effectiveRunQuote?.subroutines[index]
+      : undefined;
+  const type = entries?.[4];
+  if (
+    input.side !== "runner" ||
+    choice?.side !== "runner" ||
+    !run ||
+    run.phase !== "encounter_ice" ||
+    exactCurrentChoiceAction(input, choice) !== action ||
+    !ice?.known ||
+    !ice.definitionId ||
+    ice.instanceId !== choice.sourceCardInstanceId ||
+    ice.definitionId !== choice.sourceCardDefinitionId ||
+    choice.kind !== "select_cards" ||
+    choice.minSelections !== 1 ||
+    choice.maxSelections !== 1 ||
+    sub?.type !== "runner_select_installed_trash" ||
+    sub.runnerSelectedTrashTargetType !== type ||
+    choice.source !==
+      `subroutine.runner_selected_trash:${run.runId}:${ice.instanceId}:${index}:${type}`
+  )
+    throw Error("runner_encounter_trash_binding_invalid");
+  const rig = (view.own.rig ?? []).filter(
+    (card) =>
+      card.type === type &&
+      card.owner === "runner" &&
+      card.controller === "runner",
+  );
+  if (
+    rig.length !== choice.options.length ||
+    !rig.length ||
+    !rig.every((card) =>
+      choice.options.some(
+        (option) =>
+          option.id === `card_${card.instanceId}` &&
+          option.value === card.instanceId &&
+          option.selectable !== false,
+      ),
+    )
+  )
+    throw Error("runner_encounter_trash_payload_invalid");
+  const ranked = rig.map((card) => ({
+    id: card.instanceId,
+    value: installedCardMaterialValue(card),
+  }));
+  if (ranked.some((card) => card.value === undefined))
+    throw Error("runner_encounter_trash_material_unknown");
+  ranked.sort((a, b) => a.value! - b.value! || a.id.localeCompare(b.id));
+  return [`card_${ranked[0]!.id}`];
 }

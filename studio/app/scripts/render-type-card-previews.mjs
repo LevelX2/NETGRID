@@ -87,6 +87,9 @@ const output = path.resolve(
 );
 const measureOnly = process.argv.includes("--measure-only");
 const normalCardImages = process.argv.includes("--normal-card-images");
+const requireMaintenanceImpact = process.argv.includes("--require-impact-title");
+if (requireMaintenanceImpact && (!normalCardImages || setId !== "maintenance-window"))
+  throw Error("--require-impact-title requires normal Wartungsfenster card images.");
 const {
   FAMILIES,
   WIDTH,
@@ -196,6 +199,9 @@ const subtypeLabels = {
   chip: "Chip",
   "base link": {de:"Basislink",en:"Base Link"},
   sabotage: "Sabotage",
+  double: { de: "Doppel", en: "Double" },
+  cybernetics: { de: "Cybernetik", en: "Cybernetics" },
+  deflector: "Deflector",
   transactions: { de: "Transaktionen", en: "Transactions" },
   ambush: { de: "Hinterhalt", en: "Ambush" },
   sysop: "Sysop",
@@ -214,7 +220,7 @@ const subtypeLabels = {
   fracter: "Fracter",
   decoder: "Decoder",
   detection: "Detection",
-  connection: "Connection",
+  connection: { de: "Kontakt", en: "Connection" },
   hidden: { de: "Verdeckt", en: "Hidden" },
   deck: "Deck",
   stealth: { de: "Tarnung", en: "Stealth" },
@@ -222,7 +228,6 @@ const subtypeLabels = {
 const subtypeLabel = (value, locale) => {
   if (value === "gray-ops" || value === "gray ops") value = "gray_ops";
   if (setId === "chrysalid-matrix" && locale === "de") {
-    if (value === "connection") return "Kontakt";
     if (value === "detection") return "Erkennung";
   }
   if (
@@ -421,6 +426,7 @@ for (const revision of revisions) {
           }
         : {}),
       ...(text.flavorText !== undefined ? { flavorText: text.flavorText } : {}),
+      fitPrintedFlavor: normalCardImages && setId === "maintenance-window",
       ruleGroups: text.rulesText.split(/\n\s*\n/).map((p) =>
         ruleTextGroups(p, {
           cardTitle: text.title,
@@ -451,13 +457,13 @@ try {
   await page.setContent("<html><body></body></html>");
   if (new Set(cards.map((card) => card.id)).size !== cards.length)
     throw Error("Duplicate card face layout identity.");
-  const impact = normalCardImages && setId === "chrysalid-matrix"
+  const impact = requireMaintenanceImpact || (normalCardImages && setId === "chrysalid-matrix")
     ? await import("../../../scripts/lib/rip-title-font.mjs")
     : null;
   const cdp = impact ? await page.context().newCDPSession(page) : null;
   if (impact) {
     const fonts = await impact.preflightRipImpact(page, cdp, cards);
-    console.log("CM_TITLE_PLATFORM_FONTS", fonts.join(", "));
+    console.log(requireMaintenanceImpact ? "MW_TITLE_PLATFORM_FONTS" : "CM_TITLE_PLATFORM_FONTS", fonts.join(", "));
   }
   // Editorial breaks for full CM names that exceed even the 90% width limit.
   // Both lines stay in the existing title strip at its minimum Impact size.
@@ -489,7 +495,7 @@ try {
   });
   const layouts = await layoutCardFaces(page, measuredCards);
   const overflows = cards.filter((card) => layouts[card.id].belowProfileMinimum);
-  if (!measureOnly && overflows.length)
+  if (overflows.length)
     throw Error(`RULE_TEXT_EXCEEDS_FRAME: ${overflows.map(({ id }) => id + " " + layouts[id].ruleFont + "px").join(", ")}`);
   // Keep the approved frame. Text that does not fit needs editorial work.
   for (const card of cards) {
@@ -554,6 +560,7 @@ try {
     const layout = layouts[card.id];
     const filename = `${card.id}-${card.artifactHash.slice(0, 12)}.png`;
     let imageSHA256 = null;
+    let titlePlatformFonts = null;
     if (!measureOnly) {
       let svg = cardSvg(card, layout, {
         illustration: "generated",
@@ -597,7 +604,7 @@ try {
           width: card.geometry.title.width - (card.family === "prep" ? 19 : 0) });
       }
       if (impact)
-        await impact.assertRipImpactGlyphs(
+        titlePlatformFonts = await impact.assertRipImpactGlyphs(
           cdp,
           impact.ripTitleSelector(card.id),
           card.id,
@@ -618,6 +625,7 @@ try {
         : {}),
       locale: card.locale,
       title: card.title,
+      ...(requireMaintenanceImpact && titlePlatformFonts ? { titlePlatformFonts } : {}),
       frameFamily: card.family,
       ...(card.consoleKind ? { consoleKind: card.consoleKind } : {}),
       ...(card.family === "ice" ? { frameSubtype: card.iceKind } : {}),
@@ -660,7 +668,10 @@ try {
       sha256: sha(
         JSON.stringify(
           await Promise.all(
-            renderingSourcePaths(authoringCatalog).map(async (source) => ({
+            [
+              ...renderingSourcePaths(authoringCatalog),
+              ...(requireMaintenanceImpact ? ["scripts/lib/rip-title-font.mjs"] : []),
+            ].map(async (source) => ({
               source,
               sha256: sha(
                 await readFile(
@@ -676,6 +687,7 @@ try {
       sourceDependencies: [
         authoringCatalog.rendering.renderer,
         ...authoringCatalog.rendering.dependencies,
+        ...(requireMaintenanceImpact ? ["scripts/lib/rip-title-font.mjs"] : []),
       ],
     },
     physicalSizeMm: { width: 63, height: 88 },

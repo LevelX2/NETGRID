@@ -69,6 +69,13 @@ export type CardEffectImplementation =
   | InstallHqUpgradesThenDrawEffectImplementation
   | CorpHandArchiveEffectImplementation
   | RepairMaintainedCardsEffectImplementation
+  | { kind: "optional_free_maintenance"; visibility: "public" }
+  | {
+      kind: "optional_reveal_grip_hardware_for_reward";
+      credits: number;
+      drawCount: number;
+      visibility: "hidden_info_barrier";
+    }
   | InstallCorpRootFromFaceupArchivesEffectImplementation
   | GainCreditsEffectImplementation
   | {
@@ -231,6 +238,7 @@ export type CardEffectImplementation =
   | CopySameFortIceSubroutineForRunEffectImplementation
   | TrashOwnRezzedIceForCreditsEffectImplementation
   | FreeRezInstalledIceWithCountersEffectImplementation
+  | { kind: "redistribute_installed_corp_ice"; maximumIce: number; rezReduction: number; visibility: "hidden_info_barrier" }
   | RezInstalledIceWithCreditReductionEffectImplementation
   | ReplaceFortCardsFromHqEffectImplementation
   | DoubleChosenIceStrengthUntilEndOfTurnEffectImplementation
@@ -243,6 +251,8 @@ export type CardEffectImplementation =
 export type RepairMaintainedCardsEffectImplementation = {
   kind: "repair_maintained_cards";
   minTargets: 1 | 2;
+  /** After exactly two selected installations were restored, offer one free strain removal. */
+  optionalIceRepairAfterTwo?: true;
   alternativeIceRepair?: { counterType: "strain"; maxCounters: number };
   maxTargets: 1 | 2;
   excludeSource: boolean;
@@ -273,6 +283,14 @@ export type CorpHandArchiveEffectImplementation =
       visibility: "hidden_info_barrier";
     }
   | {
+      /** A required HQ choice, then ordinary income, then an optional draw count. */
+      kind: "corp_discard_then_gain_draw";
+      target: "any_hq_card" | "ice_in_hq";
+      gainCredits: number;
+      drawCount: number;
+      visibility: "hidden_info_barrier";
+    }
+  | {
       kind: "corp_faceup_archives_card_to_rd_bottom";
       excludeAgendas: true;
       visibility: "hidden_info_barrier";
@@ -283,7 +301,11 @@ export type GainCreditsEffectImplementation = {
   recipient: "controller" | "runner" | "corp";
   amount: number;
   condition?:
-    | { kind: "controller_has_installed_unrezzed_ice" }
+    | {
+        kind: "controller_has_installed_unrezzed_ice";
+        /** Unspecified: the printed amount is an optional additional gain. */
+        amountIfMet?: number;
+      }
     | { kind: "per_installed_runner_resource_subtype"; subtype: string }
     | { kind: "controller_completed_normal_maintenance"; amountIfMet: number }
     | {
@@ -591,6 +613,7 @@ export type AddCurrentEncounterIceStrengthEffectImplementation = {
 
 export type RemoveIceCountersEffectImplementation = {
   kind:
+    | "remove_all_counters_from_source_ice"
     | "remove_all_counters_from_own_same_fort_ice"
     | "remove_all_counters_from_own_ice";
   /** One target unless the card explicitly allows a pair. Always at least one. */
@@ -609,6 +632,7 @@ export type IgnoreRunnerIceStrengthReductionsEffectImplementation = {
 export type DrawCardsEffectImplementation = {
   kind: "draw_cards";
   deckEnd?: "bottom";
+  condition?: { kind: "corp_has_installed_overloaded_card" };
   recipient: "controller" | "runner" | "corp";
   amount: number;
   visibility: EventVisibilityClass;
@@ -796,7 +820,14 @@ export type AddCountersToSourceEffectImplementation = {
   kind: "add_counters_to_source";
   counterType: Extract<
     CounterType,
-    "ablative" | "trauma" | "boon" | "puzzle" | "acid" | "leech" | "quality"
+    | "ablative"
+    | "trauma"
+    | "boon"
+    | "puzzle"
+    | "acid"
+    | "leech"
+    | "quality"
+    | "emergency_power"
   >;
   amount: number;
   visibility: Extract<EventVisibilityClass, "public">;
@@ -881,7 +912,9 @@ export type TraceEffectImplementation = {
   kind: "trace";
   traceLimit: number;
   /** Evaluated at this effect, never as a restriction on playing the card. */
-  condition?: { kind: "runner_attempted_run_last_turn"; minimumRuns: number };
+  condition?:
+    | { kind: "runner_attempted_run_last_turn"; minimumRuns: number }
+    | { kind: "corp_has_installed_ice_with_strain" };
   /** A separate decision before the ordinary trace lifecycle; must be the final effect. */
   optional?: true;
   additionalPlayCostPerTraceLimitPointAboveZero?: number;
@@ -951,7 +984,9 @@ export type MakeRunEffectImplementation = {
   /** Optional free install from the stack before access, capped at the printed hardware price. */
   successfulRunHardwareInstallMaxCost?: number;
   lockSparePartOnRun?: true;
-  successfulRunReturnSparePart?: true;
+  successfulRunReturnSparePart?:
+    | true
+    | { kind: "salvage_public_spare_part"; credits: number };
   successfulRunRequiresCorpCredits?: boolean;
   successfulRunPrivateLookCount?: number;
   successfulRunRdTopReorderCount?: number;

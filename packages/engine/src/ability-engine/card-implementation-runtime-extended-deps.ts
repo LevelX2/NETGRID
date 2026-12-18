@@ -52,7 +52,9 @@ export type CardImplementationRuntimeExtendedDependencies = {
     sourceId: CardInstanceId,
   ) => void;
   canStartCorpHqInstallSequence?: (
-    state: GameState, count: number, localSource?: CardInstanceId,
+    state: GameState,
+    count: number,
+    localSource?: CardInstanceId,
   ) => boolean;
   startCorpHqInstallSequence?: (
     state: GameState,
@@ -227,7 +229,14 @@ export type CardImplementationRuntimeExtendedDependencies = {
     sourceCardId: CardInstanceId,
     counterType: Extract<
       CounterType,
-      "ablative" | "trauma" | "boon" | "puzzle" | "acid" | "leech" | "quality"
+      | "ablative"
+      | "trauma"
+      | "boon"
+      | "puzzle"
+      | "acid"
+      | "leech"
+      | "quality"
+      | "emergency_power"
     >,
     amount: number,
   ) => CardEffectCounterResult;
@@ -310,6 +319,12 @@ export type CardImplementationRuntimeExtendedDependencies = {
         | "rent_to_own_start_corp_turn";
     },
   ) => CardEffectHiddenInfoResult;
+  startCorpArchivesIceHostRez?: (
+    state: GameState, sourceCardId: CardInstanceId, legalAction: LegalAction,
+  ) => void;
+  startCorpIceRedistribution?: (
+    state: GameState, sourceCardId: CardInstanceId,
+  ) => void;
   rezInstalledIceWithCreditReduction: (
     state: GameState,
     legalAction: LegalAction,

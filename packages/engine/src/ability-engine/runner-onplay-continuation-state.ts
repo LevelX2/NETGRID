@@ -3,6 +3,8 @@ import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 import { printedCostOnPlayImplementation } from "./card-implementation-runtime-shared";
 
 export const ON_PLAY_TAG_CHOICE = "runner.on_play_remove_tags";
+export const ON_PLAY_FREE_MAINTENANCE_CHOICE = "runner.on_play_free_maintenance";
+export const ON_PLAY_HARDWARE_REVEAL_CHOICE = "runner.on_play_hardware_reveal";
 
 export function runnerOnPlayBinding(state: GameState) {
   const pending = state.pendingRunnerOnPlay;
@@ -27,7 +29,7 @@ export function runnerOnPlayBinding(state: GameState) {
     pending.nextEffectIndex >= ability.effects.length ||
     !Number.isSafeInteger(pending.creditGainOrdinal) ||
     pending.creditGainOrdinal < 0 ||
-    !["effects", "tag_choice"].includes(pending.stage)
+    !["effects", "tag_choice", "free_maintenance_choice", "hardware_reveal_choice"].includes(pending.stage)
   )
     throw Error("runner_on_play_continuation_binding_invalid");
   return { pending, source, definition, ability };

@@ -11,15 +11,32 @@ import { removeFromAllZones } from "../../../packages/engine/src/game/state/zone
 import { apply, offered } from "../final-support/fixture";
 export { apply, offered, nativeInput } from "../final-support/fixture";
 
+export function openNextCorpTurn(state: GameState) {
+  for (const side of ["corp", "runner"] as const) {
+    state = apply(
+      state,
+      offered(state, side, (a) => a.type === "end_turn"),
+    );
+    while (state.pendingChoice?.source === "discard_phase") {
+      const current = state.pendingChoice;
+      state = apply(
+        state,
+        offered(state, side, (a) => a.type === "resolve_choice"),
+        {
+          choiceId: current.choiceId,
+          selectedOptionIds: current.options
+            .slice(0, current.minSelections)
+            .map((o) => o.id),
+        },
+      );
+    }
+  }
+  return state;
+}
 export function nextCorpTurn(state: GameState) {
-  state = apply(
-    state,
-    offered(state, "corp", (a) => a.type === "end_turn"),
-  );
-  state = apply(
-    state,
-    offered(state, "runner", (a) => a.type === "end_turn"),
-  );
+  state = openNextCorpTurn(state);
+  while (state.pendingChoice?.source === "corp_start.overload_advance")
+    state = place(state, "decline");
   return apply(
     state,
     offered(state, "corp", (a) => a.type === "mandatory_draw"),
@@ -116,7 +133,7 @@ export function overload(state: GameState, source: string) {
 }
 export function place(state: GameState, target: string) {
   const option = state.pendingChoice!.options.find(
-    (o) => o.value === target + ":2",
+    (o) => o.value === target || o.value === target + ":2",
   );
   if (!option) throw Error("missing target " + target);
   return apply(state, getLegalActions(state, "corp")[0]!, {

@@ -1,3 +1,4 @@
+import { hostedArchivesIce } from "../mechanics/corp-archives-ice-host-state";
 import { effectiveIceRunSubroutines } from "../mechanics/effective-ice-run-subroutines";
 import {
   extraNonStrengthIceSubtypes,
@@ -416,6 +417,10 @@ export function iceStrengthModifierBonusFor(
       runIceStrengthBonusFor(state, iceId),
     ) +
     installedIceCounterStrength(state, iceId);
+  const host = cardImplementationForDefinitionId(iceDefinition.id)?.corpArchivesIceHost;
+  if (host) bonus += filterIceStrengthIncrease(
+    state, iceId, hostedArchivesIce(state, iceId).length * host.strengthPerHostedIce,
+  );
   bonus += runScopedEncounterStrengthContribution(
     state,
     iceId,

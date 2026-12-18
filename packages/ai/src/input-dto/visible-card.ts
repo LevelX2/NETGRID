@@ -542,6 +542,12 @@ export function sanitizeVisibleCardWithOptions(
       : {}),
     ...(card.trashCost !== undefined ? { trashCost: card.trashCost } : {}),
     ...(card.counters !== undefined ? { counters: { ...card.counters } } : {}),
+    ...(card.known && card.faceup && !card.maintenance && card.runnerCentralRunCreditBanks &&
+        Object.keys(card.runnerCentralRunCreditBanks).length > 0 &&
+        Object.entries(card.runnerCentralRunCreditBanks).every(([server, amount]) =>
+          ["hq", "rd", "archives"].includes(server) && Number.isSafeInteger(amount) && Number(amount) > 0)
+      ? { runnerCentralRunCreditBanks: { ...card.runnerCentralRunCreditBanks } }
+      : {}),
     ...(card.counterDisplays !== undefined
       ? { counterDisplays: card.counterDisplays.map(sanitizeCounterDisplay) }
       : {}),

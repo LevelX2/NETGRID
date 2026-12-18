@@ -147,6 +147,10 @@ export function applyPublicCardAbilityContext(
   if (typeof legalAction.payload?.runnerEndProgramRollReceiptsJson === "string")
     context.runnerEndProgramRollReceiptsJson =
       legalAction.payload.runnerEndProgramRollReceiptsJson;
+  for (const key of ["runnerCentralRunCreditBanksPaidJson", "runnerCentralRunCreditBanksExpiredJson"] as const) {
+    const receipt = legalAction.payload?.[key];
+    if (typeof receipt === "string") context[key] = receipt;
+  }
   if (legalAction.payload?.runnerEndProgramReturned === true)
     context.runnerEndProgramReturned = true;
   if (
@@ -620,6 +624,8 @@ export function applyPublicCardAbilityContext(
       "drawInstallDrawnCount",
     ] as const)
       context[key] = drawInstall[key];
+    if (drawInstall.drawInstallThenRun === true)
+      context.drawInstallThenRun = true;
     if (drawInstall.drawInstallFromSearch === true)
       context.drawInstallFromSearch = true;
     if (drawInstall.drawInstallStatus === "installed") {
@@ -744,6 +750,48 @@ export function applyPublicCardAbilityContext(
       context.firstDamageDrawStatus = damageDraw.firstDamageDrawStatus;
     }
   }
+  const preventionRunEnd = legalAction.payload?.preventionRunEndSourceDefinitionId;
+  if (preventionRunEnd !== undefined) {
+    if (!isCardDefinitionId(preventionRunEnd))
+      throw Error("public_prevention_run_end_source_invalid");
+    context.preventionRunEndSourceDefinitionId = preventionRunEnd;
+  }
+  const revealedHardware = legalAction.payload;
+  if (revealedHardware?.gripHardwareRevealStatus !== undefined) {
+    const source = revealedHardware.gripHardwareRevealSourceDefinitionId;
+    const revealed = revealedHardware.publicRevealDefinitionId;
+    const status = revealedHardware.gripHardwareRevealStatus;
+    if (!isCardDefinitionId(source) ||
+        !["offered", "declined", "shown"].includes(String(status)) ||
+        (status === "shown" ? !isCardDefinitionId(revealed) : revealed !== undefined))
+      throw Error("public_grip_hardware_reveal_invalid");
+    context.gripHardwareRevealSourceDefinitionId = source;
+    context.gripHardwareRevealStatus = status;
+    if (revealed !== undefined) context.publicRevealDefinitionId = revealed;
+  }
+  const freeMaintenance = legalAction.payload;
+  if (freeMaintenance && (freeMaintenance.freeMaintenanceOpened === true || typeof freeMaintenance.freeMaintenanceResolved === "boolean")) {
+    const source = freeMaintenance.freeMaintenanceSourceDefinitionId;
+    const target = freeMaintenance.freeMaintenanceTargetDefinitionId;
+    if (!isCardDefinitionId(source) || (target !== undefined && !isCardDefinitionId(target)))
+      throw Error("public_free_maintenance_identity_invalid");
+    context.freeMaintenanceSourceDefinitionId = source;
+    if (freeMaintenance.freeMaintenanceOpened === true) context.freeMaintenanceOpened = true;
+    if (typeof freeMaintenance.freeMaintenanceResolved === "boolean")
+      context.freeMaintenanceResolved = freeMaintenance.freeMaintenanceResolved;
+    if (target !== undefined) context.freeMaintenanceTargetDefinitionId = target;
+  }
+  for (const key of ["normalMaintenanceRunSourceDefinitionId", "normalMaintenanceWearSourceDefinitionId", "normalMaintenanceWearTargetDefinitionId", "runTagReceiptRemovalSourceDefinitionId"] as const) {
+    const value = legalAction.payload?.[key];
+    if (value !== undefined) {
+      if (!isCardDefinitionId(value)) throw Error("public_maintenance_or_tag_source_invalid");
+      context[key] = value;
+    }
+  }
+  for (const key of ["normalMaintenanceWearAccepted", "runTagReceiptRemovalAccepted"] as const) {
+    const value = legalAction.payload?.[key];
+    if (typeof value === "boolean") context[key] = value;
+  }
   const maintenance = legalAction.payload;
   if (
     maintenance?.normalMaintenanceDrawOpenedSourceDefinitionId !== undefined ||
@@ -859,6 +907,14 @@ export function applyPublicCardAbilityContext(
     }
     if (maintenanceRepairTargetPublic)
       context.targetCardDefinitionId = targetCardDefinitionId;
+  }
+  const pairStrain = legalAction.payload?.maintenancePairStrainRepairResult;
+  if (legalAction.type === "resolve_choice" && legalAction.side === "corp" &&
+      (pairStrain === "declined" || pairStrain === "repaired")) {
+    const source = legalAction.payload?.maintenancePairStrainRepairSourceDefinitionId;
+    if (!isCardDefinitionId(source)) throw Error("public_maintenance_pair_repair_result_unbound");
+    context.maintenancePairStrainRepairResult = pairStrain;
+    context.maintenancePairStrainRepairSourceDefinitionId = source;
   }
   if (legalAction.payload?.rezSubtypeChosen === true) {
     if (

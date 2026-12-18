@@ -7,17 +7,14 @@ import { expect, it } from "vitest";
 import {
   fixture,
   installNew,
-  nextCorpTurn,
+  openNextCorpTurn,
   advance,
-  overload,
   place,
   apply,
-  offered,
 } from "../../../tests/maintenance-window/prototype-works/fixture";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
 import {
-  boardCardActionLabel,
   choiceOptionPresentationLabel,
   choicePromptPresentationLabel,
 } from "./action-board-ui";
@@ -26,7 +23,7 @@ import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 const messages = { de, en, fr };
 it.each(["de", "en", "fr"] as const)(
-  "renders native discounts, overload selection, placement and maintenance in %s without hidden identities",
+  "renders native discounts and actual turn-start overload in %s without hidden identities",
   (locale) => {
     const presentations = Object.fromEntries(
       listPublicCardViews().map((c) => [
@@ -43,24 +40,21 @@ it.each(["de", "en", "fr"] as const)(
       },
     }) as unknown as ChronicleTranslate;
     const f = fixture();
-    let state = f.state;
-    const views = [getPlayerView(state, "corp")];
-    const count = state.eventLog.length;
-    state = apply(state, advance(state, f.agenda));
-    state = apply(state, overload(state, f.source));
-    const open = state;
-    state = place(state, f.agenda);
-    state = apply(
-      state,
-      offered(
-        state,
-        "corp",
-        (a) => a.type === "repair_card" && a.source === f.source,
-      ),
-    );
+    const advanced = apply(f.state, advance(f.state, f.agenda));
+    const open = openNextCorpTurn(advanced);
+    const state = place(open, f.agenda);
     for (const side of ["corp", "runner"] as const) {
-      const events = getPlayerView(state, side).publicEvents.slice(count);
-      expect(events).toHaveLength(4);
+      const history = getPlayerView(state, side).publicEvents;
+      const events = [
+        history.find(
+          (event) => event.eventId === advanced.eventLog.at(-1)?.eventId,
+        )!,
+        history.at(-1)!,
+      ];
+      expect(events[1]!.publicPayload.actionType).toBe("resolve_choice");
+      expect(
+        events[1]!.publicPayload.resolvedEffects?.map((e) => e.kind),
+      ).toEqual(expect.arrayContaining(["counter_change", "lose_actions"]));
       const items = events.map((event) =>
         formatChronicleEvent(event, side, {
           translate,
@@ -99,22 +93,21 @@ it.each(["de", "en", "fr"] as const)(
       expect(items[0]!.title).toContain(presentations[721]!.title);
       expect(items[0]!.title).toContain("0");
       expect(items[1]!.title).toContain(presentations[721]!.title);
-      expect(items[2]!.title).toContain(presentations[721]!.title);
-      expect(items[2]!.title).toMatch(/Remote 2|À distance 2|Außenfort 2/);
-      expect(items[3]!.title).toContain(presentations[721]!.title);
+      expect(items[1]!.title).toMatch(/Remote 2|À distance 2|Außenfort 2/);
+      expect(items[1]!.title).toMatch(/2 [Cc]r[eé]dits/);
+      expect(items[1]!.title).toMatch(
+        /erste Aktion|first action|première action/,
+      );
     }
-    const action = overload(f.state, f.source);
-    const label = boardCardActionLabel(
-      views[0]!,
-      action,
-      presentations,
-      locale,
-    );
-    expect(label).not.toContain(presentations[721]!.title);
-    expect(label).toContain("2");
-    expect(label).toMatch(/Überlasten|Overload|Surcharger/);
     expect(getPlayerView(open, "runner").pendingChoice).toBeUndefined();
-    expect(getPlayerView(open, "corp").pendingChoice!.options).toHaveLength(2);
+    const options = getPlayerView(open, "corp").pendingChoice!.options;
+    const agenda = options.find(
+      (o) => o.metadata?.placements?.[0]?.definitionId === 432,
+    );
+    expect(agenda?.metadata?.placements).toMatchObject([
+      { serverId: "r2", rootPosition: 1, amount: 2 },
+    ]);
+    expect(options.filter((o) => o.value === "decline")).toHaveLength(1);
   },
 );
 it.each(["de", "en", "fr"] as const)(
@@ -122,8 +115,7 @@ it.each(["de", "en", "fr"] as const)(
   (locale) => {
     const f = fixture();
     const installed = installNew(f.state, 432);
-    let state = nextCorpTurn(installed.state);
-    state = apply(state, overload(state, f.source));
+    const state = openNextCorpTurn(installed.state);
     const native = getPlayerView(state, "corp");
     const catalog = Object.fromEntries(
       listPublicCardViews().map((card) => [card.cardDefinitionId, card]),
@@ -142,9 +134,49 @@ it.each(["de", "en", "fr"] as const)(
         );
       expect(labels).toHaveLength(2);
       expect(new Set(labels).size).toBe(2);
-      for (const label of labels)
+      const decline = choice.options.find(
+        (option) => option.value === "decline",
+      );
+      expect(decline).toBeDefined();
+      expect(
+        choiceOptionPresentationLabel(choice, decline!, locale, catalog),
+      ).toMatch(/Passen|Pass|Passer/);
+      for (const label of labels) {
         expect(label).toMatch(/Außenfort|Remote|Serveur distant/);
+        expect(label).toContain(
+          catalog[432]!.localizations?.[locale]?.title ?? catalog[432]!.title,
+        );
+        expect(label).toMatch(/2 [Cc]r[eé]dits/);
+        expect(label).toMatch(
+          /2 (Entwicklungsmarker|advancement counters|pions avancement)/,
+        );
+      }
     }
     expect(getPlayerView(state, "runner").pendingChoice).toBeUndefined();
   },
 );
+
+it("does not publish an overload, target identity, or paid effect on decline", () => {
+  const f = fixture();
+  const open = openNextCorpTurn(f.state);
+  const state = place(open, "decline");
+  for (const side of ["corp", "runner"] as const) {
+    const events = getPlayerView(state, side).publicEvents;
+    expect(
+      events.slice(getPlayerView(open, side).publicEvents.length),
+    ).not.toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          publicPayload: expect.objectContaining({
+            corpStartOverloadAdvancePaid: true,
+          }),
+        }),
+      ]),
+    );
+  }
+  expect(state.corp.credits).toBe(open.corp.credits);
+  expect(state.corp.clicks).toBe(open.corp.clicks);
+  expect(state.cardInstances[f.agenda]!.advancementCounters).toBe(
+    open.cardInstances[f.agenda]!.advancementCounters,
+  );
+});

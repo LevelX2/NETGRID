@@ -1,3 +1,6 @@
+import { startCorpHostedIceTrashSubroutine } from "./corp-hosted-ice-trash-subroutine";
+import { cleanupEncounterDurationMarkers } from "./encounter-resolution";
+import { effectiveIceRunSubroutines } from "./effective-ice-run-subroutines";
 import { openInstalledIceTrashAttempt } from "./installed-ice-trash-protection";
 import {
   assertRunnerMayTrashCorpCards,
@@ -131,6 +134,12 @@ export function resolveEncounterSpecialWindowSubroutine(
       run.resolvedSubroutineIndexes.push(subroutineIndex);
     return { handled: true, suspended: true, stateChanged: true };
   }
+  if (subroutine.type === "corp_burn_hosted_ice_trash_program") {
+    const suspended = startCorpHostedIceTrashSubroutine(host.state, subroutineIndex, subroutine, legalAction);
+    return { handled: true, suspended, stateChanged: suspended };
+  }
+  if (subroutine.type === "first_encounter_outermost_rewind")
+    return startFirstOutermostRewind(host, options.definition, subroutineIndex, legalAction);
   if (subroutine.type === "rewind_run_to_rezzed_ice_by_die") {
     const result = resolveRezzedIceRewindSubroutine(host, legalAction);
     if (
@@ -182,6 +191,8 @@ export function resolveSecretSpendCompareChoice(
   playerAction: PlayerAction,
 ): SecretSpendCompareResult {
   const state = host.state;
+  if (state.pendingChoice?.source === FIRST_OUTERMOST_REWIND_SOURCE)
+    return resolveFirstOutermostRewind(host, legalAction, playerAction);
   if (state.pendingChoice?.source === "card_implementation.vacuum_link_rewind")
     return resolveRezzedIceRewindChoice(host, legalAction, playerAction);
   const choice = state.pendingChoice;
@@ -255,6 +266,132 @@ export function resolveSecretSpendCompareChoice(
     runShouldEnd: endRun,
     stateChanged: true,
   };
+}
+
+export const FIRST_OUTERMOST_REWIND_SOURCE = "subroutine.first_outermost_rewind";
+
+function startFirstOutermostRewind(
+  host: EncounterSpecialWindowHost,
+  definition: CardDefinition,
+  index: number,
+  action: LegalAction | undefined,
+): EncounterSpecialWindowResult {
+  const state = host.state, run = mustRun(state), iceId = run.encounteredIceId;
+  if (!iceId || definitionFor(state, iceId).id !== definition.id || state.pendingChoice)
+    throw Error("first_outermost_rewind_encounter_invalid");
+  if (run.firstOutermostRewindCurrentSourceId !== iceId)
+    return { handled: true, stateChanged: false };
+  const server = mustServer(state, run.attackedServerId);
+  const targetIceIndex = outermostIceIndex(server), targetIceId = server.ice[targetIceIndex];
+  if (!targetIceId || !server.ice.includes(iceId))
+    throw Error("first_outermost_rewind_destination_unavailable");
+  run.firstOutermostRewindChoice = {
+    sourceIceId: iceId,
+    sourceDefinitionId: definition.id,
+    subroutineIndex: index,
+    targetIceId,
+    targetIceIndex,
+  };
+  if (!run.resolvedSubroutineIndexes.includes(index)) run.resolvedSubroutineIndexes.push(index);
+  state.pendingChoice = {
+    choiceId: `${FIRST_OUTERMOST_REWIND_SOURCE}:${run.runId}:${state.stateVersion + 1}`,
+    source: FIRST_OUTERMOST_REWIND_SOURCE,
+    side: "runner",
+    sourceCardInstanceId: iceId,
+    sourceCardDefinitionId: definition.id,
+    presentationKey: "first_outermost_rewind",
+    prompt: "Run vor dem äußersten ICE fortsetzen oder ausstöpseln.",
+    kind: "select_option",
+    options: [
+      { id: "restart_outermost", value: "restart_outermost", label: "Vor dem äußersten ICE fortsetzen" },
+      { id: "jack_out", value: "jack_out", label: "Ausstöpseln" },
+    ],
+    minSelections: 1,
+    maxSelections: 1,
+    stateVersion: state.stateVersion + 1,
+    visibility: "public",
+  };
+  state.activeSide = "runner";
+  legalActionPayload(action, {
+    firstOutermostRewindDecision: "offered",
+    sourceDefinitionId: definition.id,
+  });
+  return { handled: true, suspended: true, stateChanged: true };
+}
+
+function resolveFirstOutermostRewind(
+  host: EncounterSpecialWindowHost,
+  action: LegalAction,
+  player: PlayerAction,
+): RezzedIceRewindResult {
+  const state = host.state, run = mustRun(state), choice = state.pendingChoice;
+  const rewind = run.firstOutermostRewindChoice;
+  const options = selectedChoiceIds(player.selectedChoices), selected = options[0];
+  const iceId = run.encounteredIceId;
+  if (!choice || choice.source !== FIRST_OUTERMOST_REWIND_SOURCE ||
+      choice.kind !== "select_option" || choice.side !== "runner" ||
+      choice.choiceId !== action.payload?.choiceId || choice.stateVersion !== state.stateVersion ||
+      action.side !== "runner" || player.side !== "runner" ||
+      !iceId || !rewind || run.phase !== "encounter_ice" ||
+      iceId !== rewind.sourceIceId || iceId !== choice.sourceCardInstanceId ||
+      iceId !== run.firstOutermostRewindCurrentSourceId ||
+      rewind.sourceDefinitionId !== choice.sourceCardDefinitionId ||
+      rewind.sourceDefinitionId !== definitionFor(state, iceId).id ||
+      !run.resolvedSubroutineIndexes.includes(rewind.subroutineIndex) ||
+      effectiveIceRunSubroutines(state, iceId, definitionFor(state, iceId))[rewind.subroutineIndex]?.type !== "first_encounter_outermost_rewind" ||
+      options.length !== 1 || (selected !== "jack_out" && selected !== "restart_outermost"))
+    throw Error("first_outermost_rewind_choice_unbound");
+  const server = mustServer(state, run.attackedServerId);
+  if (selected === "restart_outermost" &&
+      (rewind.targetIceIndex !== outermostIceIndex(server) ||
+        server.ice[rewind.targetIceIndex] !== rewind.targetIceId))
+    throw Error("first_outermost_rewind_destination_changed");
+  legalActionPayload(action, {
+    firstOutermostRewindDecision: selected,
+    sourceDefinitionId: rewind.sourceDefinitionId,
+  });
+  delete state.pendingChoice;
+  delete run.firstOutermostRewindChoice;
+  delete run.firstOutermostRewindCurrentSourceId;
+  if (selected === "jack_out") {
+    if (!host.callbacks?.finishRun) throw Error("first_outermost_rewind_finish_owner_missing");
+    host.callbacks.finishRun(false, action);
+    return { handled: true, runnerJacksOut: true, runShouldEnd: true, stateChanged: true };
+  }
+  cleanupEncounterDurationMarkers({ state }, action);
+  delete run.encounterPassageContext;
+  delete run.executedSubroutineCountThisEncounter;
+  moveRunBeforeRewindTarget(host, server, rewind.targetIceId, rewind.targetIceIndex);
+  return { handled: true, stateChanged: true, repositionIceId: rewind.targetIceId, repositionIndex: rewind.targetIceIndex };
+}
+
+function moveRunBeforeRewindTarget(
+  host: EncounterSpecialWindowHost,
+  server: CorpServer,
+  targetIceId: CardInstanceId,
+  targetIceIndex: number,
+) {
+  const state = host.state, run = mustRun(state);
+  const {
+    encounteredIceId: _encounteredIceId,
+    accessedCardId: _accessedCardId,
+    vacuumLinkRewindChoice: _vacuumLinkRewindChoice,
+    ...runWithoutEncounter
+  } = run;
+  void _encounteredIceId;
+  void _accessedCardId;
+  void _vacuumLinkRewindChoice;
+  state.run = {
+    ...runWithoutEncounter,
+    phase: "movement",
+    position: { kind: "ice", serverId: server.id, iceIndex: targetIceIndex },
+    approachedIceId: targetIceId,
+    brokenSubroutineIndexes: [],
+    resolvedSubroutineIndexes: [],
+  };
+  state.timingPoint = "run.jack_out_window";
+  state.activeSide = "runner";
+  host.callbacks?.resetBreakerStrength?.();
 }
 
 export function resolveRezzedIceRewindSubroutine(
@@ -393,30 +530,7 @@ export function resolveRezzedIceRewindChoice(
   const server = mustServer(state, run.attackedServerId);
   if (server.ice[pending.targetIceIndex] !== pending.targetIceId)
     throw new Error("Vacuum-Link-Rewind-Ziel ist nicht mehr gueltig.");
-  const {
-    encounteredIceId: _encounteredIceId,
-    accessedCardId: _accessedCardId,
-    vacuumLinkRewindChoice: _vacuumLinkRewindChoice,
-    ...runWithoutEncounter
-  } = run;
-  void _encounteredIceId;
-  void _accessedCardId;
-  void _vacuumLinkRewindChoice;
-  state.run = {
-    ...runWithoutEncounter,
-    phase: "movement",
-    position: {
-      kind: "ice",
-      serverId: server.id,
-      iceIndex: pending.targetIceIndex,
-    },
-    approachedIceId: pending.targetIceId,
-    brokenSubroutineIndexes: [],
-    resolvedSubroutineIndexes: [],
-  };
-  state.timingPoint = "run.jack_out_window";
-  state.activeSide = "runner";
-  host.callbacks?.resetBreakerStrength?.();
+  moveRunBeforeRewindTarget(host, server, pending.targetIceId, pending.targetIceIndex);
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     rezzedIceRewindChoice: "resume_from_rezzed_ice_back",

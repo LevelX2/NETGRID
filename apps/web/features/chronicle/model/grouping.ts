@@ -84,6 +84,7 @@ function chronicleItemIsStartTurnEffectFromEvent(
     (effect) =>
       item.id === `${effectPrefix}${effect.effectId}` &&
       (effect.reason === "start_of_turn" ||
+        effect.reason === "central_run_credit_bank_filled" ||
         effect.reason === "installed_economy_start_of_corp_turn") &&
       sideValue(effect.side) === item.actor,
   );

@@ -19,8 +19,10 @@ describe("Boreas: declarative installed-position strength", () => {
     const implementation = projectCardSpecImplementation(engine, spec);
 
     expect(definition.strength).toBe(1);
-    expect(definition.numeric.rezCost).toBe(3);
-    expect(definition.subroutines).toHaveLength(1);
+    expect(definition.numeric.rezCost).toBe(5);
+    expect(definition.subroutines?.map((subroutine) => subroutine.type)).toEqual(
+      ["runner_lose_credits", "end_the_run", "end_the_run"],
+    );
     expect(implementation.modifiers).toEqual([
       expect.objectContaining({
         kind: "ice_strength",

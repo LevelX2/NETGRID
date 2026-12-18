@@ -7,7 +7,8 @@ import { expect, it } from "vitest";
 import {
   encounter,
   withRewardParameters,
-  rewardFixture,
+  legacyRewardFixture,
+  nativeRewardFixture,
   roll,
   choose,
   finishRun,
@@ -190,8 +191,63 @@ it.each(["de", "en", "fr"] as const)(
       }
       expect(seen.size).toBe(2);
     }
+    for (const kind of ["damage", "credit"] as const) {
+      const fixture = nativeRewardFixture(kind);
+      const ended = roll(fixture.state);
+      expect(ended.pendingChoice).toBeUndefined();
+      for (const side of ["corp", "runner"] as const) {
+        const events = getPlayerView(ended, side).publicEvents.slice(
+          fixture.state.eventLog.length,
+        );
+        const effect = events
+          .at(-1)!
+          .publicPayload.resolvedEffects!.find(
+            (item) => item.subroutineType === "random_damage",
+          )!;
+        expect(effect.randomDamageApplied).toBe(kind === "damage");
+        const html = renderToStaticMarkup(
+          <IntlProvider
+            locale={locale}
+            messages={messages[locale]}
+            timeZone="UTC"
+          >
+            <ChroniclePanel
+              events={events}
+              side={side}
+              cardDetailsById={{}}
+              cardPresentationsById={presentations}
+              displayMode="text-card"
+              detailMode="full"
+              cardLanguage="en"
+              onFocusCard={() => {}}
+            />
+          </IntlProvider>,
+        );
+        const text = html.replace(/<[^>]*>/g, "");
+        expect(text).toContain(
+          translate(
+            kind === "damage"
+              ? "details.subroutineRandomDamage"
+              : "details.subroutineRandomMiss",
+            {
+              source,
+              number: 1,
+              roll: effect.dieRoll!,
+              damage: translate("damageType.net"),
+              amount: 2,
+            },
+          ),
+        );
+        expect(text).not.toContain(
+          translate("details.subroutineDrawChoiceOpened", {
+            source,
+            amount: 1,
+          }),
+        );
+      }
+    }
     for (const kind of ["draw", "credit"] as const) {
-      const e = rewardFixture(kind),
+      const e = legacyRewardFixture(kind),
         opened = roll(e.state);
       if (kind === "draw") {
         const view = getPlayerView(opened, "corp");
@@ -257,7 +313,7 @@ it.each(["de", "en", "fr"] as const)(
               : "details.subroutineDieRoll",
             {
               source,
-              number: 1,
+              number: 2,
               roll: dieEffect.dieRoll!,
               amount: 2,
             },

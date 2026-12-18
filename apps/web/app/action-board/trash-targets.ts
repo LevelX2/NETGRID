@@ -49,6 +49,7 @@ export function isTrashChoice(choice: Choice) {
   return (
     isGripTrashChoice(choice) ||
     choice.presentationKey === "trash_installed_program" ||
+    choice.presentationKey === "trash_installed_hardware" ||
     choice.presentationKey === "trash_own_installed_cards" ||
     choice.presentationKey === "trash_rip_marked_programs" ||
     choice.presentationKey === "resource_trash_for_credits" ||

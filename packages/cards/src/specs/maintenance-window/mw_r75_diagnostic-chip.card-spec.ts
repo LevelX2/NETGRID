@@ -3,20 +3,20 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(1255),
-    title: "Diagnostic Chip",
+    title: "Sita Link Chip",
     side: "runner",
     cardType: "hardware",
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "0 credits: Base link 2.\n2 credits: +1 link.\nUse only 1 base link card for each trace attempt made against you.",
+      "0 credits: Base link 1.\n2 credits: +1 link.\nUse only 1 base link card for each trace attempt made against you.",
     capabilityText: [
       {
         capabilityKey: capabilityKey(
           "abilities_activated_trace_base_link_window_use_base_link",
         ),
-        actionLabel: "Use base link 2",
+        actionLabel: "Use base link 1",
       },
       {
         capabilityKey: capabilityKey(
@@ -27,13 +27,13 @@ export const cardSpec = {
     ],
     localizations: {
       de: {
-        title: "Diagnosechip",
+        title: "Sita Linkchip",
         capabilityText: [
           {
             capabilityKey: capabilityKey(
               "abilities_activated_trace_base_link_window_use_base_link",
             ),
-            actionLabel: "Basislink 2 nutzen",
+            actionLabel: "Basislink 1 nutzen",
           },
           {
             capabilityKey: capabilityKey(
@@ -43,7 +43,7 @@ export const cardSpec = {
           },
         ],
         rulesText:
-          "0 Credits: Basislink 2.\n2 Credits: +1 Link.\nVerwende bei jedem Aufspürversuch gegen dich nur 1 Basislink-Karte.",
+          "0 Credits: Basislink 1.\n2 Credits: +1 Link.\nVerwende bei jedem Aufspürversuch gegen dich nur 1 Basislink-Karte.",
       },
     },
   },
@@ -57,7 +57,7 @@ export const cardSpec = {
       faction: "neutral_demo",
       subtypes: ["chip", "base link"],
       numeric: {
-        installCost: 2,
+        installCost: 0,
         memoryCost: null,
         rezCost: null,
         trashCost: null,
@@ -88,7 +88,7 @@ export const cardSpec = {
         effects: [
           {
             kind: "use_base_link",
-            baseLink: 2,
+            baseLink: 1,
             visibility: "public",
           },
         ],

@@ -1,3 +1,7 @@
+import type { ChoiceRequest } from "@netgrid/shared";
+type GameStateChoiceMetadata = NonNullable<
+  ChoiceRequest["options"][number]["metadata"]
+>;
 import { beginCorpDevelopmentTurn } from "./corp-development";
 import { expect, it, vi } from "vitest";
 import {
@@ -24,12 +28,11 @@ import {
   hashGameState,
   getLegalActions,
   getPlayerView,
-  validateGameState,
   applyAction,
 } from "../index";
 import {
-  apply,
-  overload,
+  advance,
+  openNextCorpTurn,
 } from "../../../../tests/maintenance-window/prototype-works/fixture";
 
 const effect = (
@@ -129,7 +132,7 @@ it("uses distinct full allocations for every mode and rejects incomplete or dupl
         validateAdvancementPlacements(f.state, e, placement),
       ).not.toThrow();
   }
-  const action = overload(f.state, f.source),
+  const action = advance(f.state, f.agenda),
     before = hashGameState(f.state);
   expect(() =>
     placeAdvancementCounters(
@@ -177,29 +180,26 @@ it("invalidates an old installation after removal and rejects unsupported descri
   ).toThrow("unsupported");
 });
 
-it("keeps the paid receipt private and rejects a tampered capability or amount after the source overloads", () => {
+it("keeps the start offer private and rejects tampered placement cost, amount and location before payment", () => {
   const f = fixture();
-  const opened = apply(f.state, overload(f.state, f.source));
-  expect(opened.cardInstances[f.source]!.maintenance).toBe(true);
-  expect(opened.pendingChoice!.advancementDistribution).toBeDefined();
-  expect(getPlayerView(opened, "corp").pendingChoice).not.toHaveProperty(
-    "advancementDistribution",
-  );
+  const opened = openNextCorpTurn(f.state);
+  expect(opened.cardInstances[f.source]!.maintenance).not.toBe(true);
   expect(getPlayerView(opened, "runner").pendingChoice).toBeUndefined();
   for (const mutate of [
-    (s: typeof opened) => {
-      s.pendingChoice!.advancementDistribution!.effect.amount++;
+    (metadata: GameStateChoiceMetadata) => {
+      metadata.amount!++;
     },
-    (s: typeof opened) => {
-      s.pendingChoice!.advancementDistribution!.sourceAbilityId = 1;
+    (metadata: GameStateChoiceMetadata) => {
+      metadata.creditCost!++;
     },
-    (s: typeof opened) => {
-      s.pendingChoice!.advancementDistribution!.originActionId = "wrong_origin";
+    (metadata: GameStateChoiceMetadata) => {
+      metadata.targetServerId = "archives";
     },
   ]) {
     const bad = structuredClone(opened);
-    mutate(bad);
-    expect(validateGameState(bad).ok).toBe(false);
+    mutate(
+      bad.pendingChoice!.options.find((o) => o.id === f.agenda)!.metadata!,
+    );
     const before = hashGameState(bad);
     const action = getLegalActions(bad, "corp")[0]!;
     const result = applyAction(bad, {
@@ -209,7 +209,7 @@ it("keeps the paid receipt private and rejects a tampered capability or amount a
       clientKnownStateVersion: bad.stateVersion,
       selectedChoices: {
         choiceId: bad.pendingChoice!.choiceId,
-        selectedOptionIds: [bad.pendingChoice!.options[0]!.id],
+        selectedOptionIds: [f.agenda],
       },
     });
     expect(result.ok).toBe(false);
@@ -280,7 +280,7 @@ it("combines fort scope and installation age independently for every distributio
             ),
           ).toBe(true);
           const after = structuredClone(f.state);
-          const action = overload(f.state, f.source);
+          const action = advance(f.state, f.agenda);
           const chosen = quote.placements.find((p) => p.length > 0)!;
           placeAdvancementCounters(
             after,

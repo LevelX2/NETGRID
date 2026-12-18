@@ -251,17 +251,32 @@ it("retains the public reveal, shuffle and the exact installation decision", () 
 
 it("keeps overload, actual placement and the hidden target position together", () => {
   const f = works.fixture();
-  const result = works.place(
-    works.apply(f.state, works.overload(f.state, f.source)),
-    f.agenda,
-  );
-  singleResult(result, 2, 721, (title, lang) => {
-    expect(title).toMatch(/überlastet|overloaded|surchargée/i);
-    expect(title).toContain("2");
-    expect(title).not.toContain(
-      lang.cards[f.state.cardInstances[f.agenda]!.definitionId]!.title,
-    );
-  });
+  const result = works.place(works.openNextCorpTurn(f.state), f.agenda);
+  // The actual public result is one primary row. The full view can also
+  // explain the separate Engine effects (advance counters and lost action).
+  for (const side of ["corp", "runner"] as const) {
+    const event = getPlayerView(result, side).publicEvents.at(-1)!;
+    expect(event.publicPayload).toMatchObject({
+      actionType: "resolve_choice",
+      corpStartOverloadAdvancePaid: true,
+      sourceDefinitionId: 721,
+    });
+    for (const lang of languages) {
+      for (const mode of ["simple", "full"] as const) {
+        const { titles } = panel([event], side, lang, mode);
+        const overloads = titles.filter(
+          (title) =>
+            /überlastet|overloaded|surchargée/i.test(title) &&
+            /erste Aktion|first action|première action/.test(title),
+        );
+        expect(overloads).toHaveLength(1);
+        expect(overloads[0]).toContain(lang.cards[721]!.title);
+        expect(overloads[0]).toMatch(/Remote 2|À distance 2|Außenfort 2/);
+        expect(overloads[0]).not.toContain(lang.cards[432]!.title);
+        expect(panel([event], side, lang, mode, true).titles).toEqual(titles);
+      }
+    }
+  }
 });
 
 it.each([0, 2])(
@@ -302,9 +317,36 @@ it("preserves separate tag decisions without duplicate gains", () => {
   );
 });
 
+it("reports the settled Toll receipt and R22 removal once and under their own public card titles", () => {
+  const pending = toll.choose(toll.run(toll.fixture(5, 1, "new_remote", true)), "take_tag");
+  expect(pending.runner.tags).toBe(1);
+  const state = toll.choose(pending, "remove_1");
+  expect(state.runner.tags).toBe(0);
+  for (const side of ["runner", "corp"] as const) {
+    const events = getPlayerView(state, side).publicEvents.slice(-3);
+    expect([...chronicleEventProjectionPlan(events).suppressedEventIds]).toEqual(
+      events.slice(0, -1).map((event) => event.eventId),
+    );
+    for (const lang of languages)
+      for (const mode of ["simple", "full"] as const) {
+        const { html } = panel(events, side, lang, mode);
+        const text = accessibleCreditMarkup(html)
+          .replace(/<[^>]*>/g, "")
+          .replaceAll("&amp;", "&")
+          .replaceAll("&#x27;", "'");
+        const removal = lang.messages.Chronicle.details.runTagReceiptRemovalPaid.replace(
+          "{source}", lang.cards[678]!.title,
+        );
+        expect(text).toContain(lang.cards[toll.IDENTIFICATION]!.title);
+        expect(text).toContain(removal);
+        expect(html).not.toContain('data-credit-amount="0"');
+      }
+  }
+});
+
 it("attributes tag avoidance to the trashed reaction and preserves the next copy", () => {
   const pendingToll = toll.choose(
-    toll.run(toll.fixture(5, 1, "new_remote", true)),
+    toll.run(toll.fixture(5, 1, "new_remote", true, true, 373)),
     "take_tag",
   );
   const tollGuard = pendingToll.pendingChoice!.options.find((o) =>
@@ -318,7 +360,7 @@ it("attributes tag avoidance to the trashed reaction and preserves the next copy
     (o) => o.metadata?.optionKind === "prevent_tag",
   )!;
   for (const [state, length, source, guard] of [
-    [toll.choose(pendingToll, tollGuard.id), 3, toll.IDENTIFICATION, 678],
+    [toll.choose(pendingToll, tollGuard.id), 3, toll.IDENTIFICATION, 373],
     [tab.choose(tab.choose(pendingTab, tabGuard.id), "take_tags"), 4, 734, 373],
   ] as const) {
     for (const side of ["runner", "corp"] as const) {

@@ -100,6 +100,22 @@ export function formatSemanticChronicleEffect(
     publiclyRevealedDamage || publiclyRevealedAccessTags
       ? "public"
       : chronicleEffectVisibility(effect, side);
+  if (visibility === "public" && effect.reason === "central_run_credit_bank_filled") {
+    const fort = semanticServerLabel(effect.serverId, translate);
+    return {
+      id: event.eventId + ":effect:" + effect.effectId,
+      category: "economy",
+      importance: "normal",
+      visibility,
+      ...(actor ? { actor } : {}),
+      title: translate("details.centralRunBankFilled", { source: sourceTitle, fort, amount }),
+      chips: [],
+      ...(sourceDefinitionId ? { cardDefinitionId: sourceDefinitionId } : {}),
+      cardTitle: sourceTitle,
+      cardDetailLines: [],
+      groupLabel: translate("group.card"),
+    };
+  }
   if (visibility === "public" && effect.reason === "runner_run_history_end_turn_income") {
     const runCount = positiveIntegerValue(effect.runCount);
     if (

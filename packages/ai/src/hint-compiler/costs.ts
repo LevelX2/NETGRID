@@ -180,7 +180,12 @@ function deriveClosedExtendedCostProfile(
     if (engine.characteristics.numeric.memoryCost !== null)
       result.memory = engine.characteristics.numeric.memoryCost;
   }
-  if (engine.runnerEventLongtail !== undefined) result.clicks = 1;
+  if (engine.runnerEventLongtail !== undefined) {
+    result.clicks =
+      engine.runnerEventLongtail.kind === "install_grip_then_central_run"
+        ? 1 + engine.runnerEventLongtail.additionalClicks
+        : 1;
+  }
   if (engine.hardwareDeck === true || entry.facts.type === "hardware") {
     result.clicks = 1;
     if (engine.characteristics.numeric.installCost !== null)

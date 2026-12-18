@@ -305,8 +305,31 @@ export function resolvePrintedRandomDamageSubroutine(
       undefined,
       { dieRoll, randomDamageApplied: false },
     );
+    const gainOnOtherResults = subroutine.corpCreditsOnOtherResults;
+    if (gainOnOtherResults !== undefined) {
+      if (!Number.isSafeInteger(gainOnOtherResults) || gainOnOtherResults < 0)
+        throw Error("printed_random_damage_credit_amount_invalid");
+      const sourceCardId = run.encounteredIceId!;
+      const gain = credits(state, "corp", gainOnOtherResults, {
+        kind: "subroutine",
+        sourceCardId,
+        sourceDefinitionId: definition.id,
+        reason: "printed_die_credit_or_damage",
+      });
+      if (legalAction && !state.pendingCorpCreditGainReplacement)
+        (legalAction.resolvedEffects ??= []).push({
+          effectId: `die-credit:${run.runId}:${subroutineIndex}:${sourceCardId}`,
+          kind: "gain_credits",
+          visibility: "public",
+          side: "corp",
+          amount: gain.creditedAmount,
+          sourceCardInstanceId: sourceCardId,
+          sourceDefinitionId: definition.id,
+        });
+    }
     return {
       handled: true,
+      ...(state.pendingChoice ? { suspended: true } : {}),
       dieRoll,
       damageType: subroutine.damageType ?? "net",
       damageAmount: 0,

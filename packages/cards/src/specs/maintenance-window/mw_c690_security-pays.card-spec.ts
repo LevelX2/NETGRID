@@ -11,14 +11,15 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Gain 4 credits. If you have at least 1 installed unrezzed ICE, gain 1 additional credit.",
+      "Gain 2 credits. If you have at least 1 installed unrezzed ICE, gain 4 credits instead.",
     flavorText: "Finance liked locks. Especially the ones not yet opened.",
     localizations: {
       de: {
         title: "Sicherheit zahlt sich aus",
         rulesText:
-          "Erhalte 4 Credits. Falls du mindestens 1 installiertes ungerezztes ICE hast, erhalte 1 weiteren Credit.",
-        flavorText: "Die Finanzabteilung mochte Schlösser. Besonders die noch ungeöffneten.",
+          "Erhalte 2 Credits. Falls du mindestens 1 installiertes ungerezztes ICE hast, erhalte stattdessen 4 Credits.",
+        flavorText:
+          "Die Finanzabteilung mochte Schlösser. Besonders die noch ungeöffneten.",
       },
     },
   },
@@ -45,7 +46,7 @@ export const cardSpec = {
         advancementRequirement: null,
         agendaPoints: null,
       },
-      playCost: { kind: "fixed", credits: 1 },
+      playCost: { kind: "fixed", credits: 0 },
       strength: { kind: "not_applicable" },
     },
     abilities: [
@@ -58,14 +59,11 @@ export const cardSpec = {
           {
             kind: "gain_credits",
             recipient: "controller",
-            amount: 4,
-            visibility: "public",
-          },
-          {
-            kind: "gain_credits",
-            recipient: "controller",
-            amount: 1,
-            condition: { kind: "controller_has_installed_unrezzed_ice" },
+            amount: 2,
+            condition: {
+              kind: "controller_has_installed_unrezzed_ice",
+              amountIfMet: 4,
+            },
             visibility: "public",
           },
         ],

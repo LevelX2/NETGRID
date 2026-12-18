@@ -1,3 +1,4 @@
+import { refillBasicAdvanceCreditBank } from "../mechanics/corp-development";
 import type {
   CardCreditGainContinuation,
   CardDefinition,
@@ -55,9 +56,25 @@ export function executeCardImplementationLifecycleEffects(
     { kind: "card_effect_immediate_lifecycle" }
   >,
 ): void {
+  if (lifecycle === "on_rez" && !continuation) {
+    const refill = refillBasicAdvanceCreditBank(state, cardId);
+    if (refill && legalAction)
+      (legalAction.resolvedEffects ??= []).push({
+        effectId: `advance-credit-bank-rez:${legalAction.actionId}:${cardId}`,
+        kind: "counter_change",
+        visibility: "public",
+        side: "corp",
+        counterType: "bit",
+        ...refill,
+        sourceDefinitionId: definition.id,
+        sourceCardInstanceId: cardId,
+      });
+  }
   if (lifecycle === "on_install" && !continuation)
     recordRunnerInstallation(state, cardId, definition);
   if (!continuation && state.cardInstances[cardId]?.maintenance) return;
+  if (lifecycle === "on_rez" && !continuation && legalAction)
+    deps.startCorpArchivesIceHostRez?.(state, cardId, legalAction);
   const effects = cardImplementationLifecycleEffects(definition, lifecycle);
   if (effects.length === 0) return;
   if (
