@@ -10,6 +10,7 @@ import { chooseCorpAction } from "../../index";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import {
   addInstalledRunnerProgramForTest,
+  addRezzedCorpIceForTest,
   continueRunThroughMovement,
   enterEncounterFromMovementWindow,
 } from "../../../../engine/src/test-fixtures/index-test-helpers";
@@ -30,7 +31,12 @@ import { scoredIceInstallFacts } from "./scored-ice-install";
 import { validKnownInstallProjection } from "./defense-validation";
 
 afterEach(resetResidentPlanPortfolioMemory);
-function scoredProfileBoard(swapped = false, credits = 4) {
+function scoredProfileBoard(
+  swapped = false,
+  credits = 4,
+  protection?: number,
+  runnerCredits = 10,
+) {
   const f = networkExpansionFixture();
   // Controlled bare centrals, preserving normal leave/installation records.
   for (const id of f.before.corp.servers.flatMap((server) => [...server.ice])) {
@@ -52,8 +58,10 @@ function scoredProfileBoard(swapped = false, credits = 4) {
     ];
   addInstalledRunnerProgramForTest(f.before, 226, "scored_install_profile");
   f.before.runner.memoryUsed++;
-  f.before.runner.credits = 10;
+  f.before.runner.credits = runnerCredits;
   f.before.corp.credits = credits;
+  if (protection)
+    addRezzedCorpIceForTest(f.before, protection, "rd", "central-guard");
   const state = apply(
     f.before,
     offered(
@@ -65,6 +73,46 @@ function scoredProfileBoard(swapped = false, credits = 4) {
   expect(validateGameState(state).ok).toBe(true);
   return { ...f, state };
 }
+
+it.each([
+  { guard: 1317, runnerCredits: 10, reinforce: false },
+  { guard: 1318, runnerCredits: 0, reinforce: false },
+  { guard: 1318, runnerCredits: 10, reinforce: true },
+])(
+  "reinforces R&D only if Codecracker can pass $guard with $runnerCredits credits",
+  ({ guard, runnerCredits, reinforce }) => {
+    const f = scoredProfileBoard(false, 4, guard, runnerCredits);
+    const input = nativeInput(f.state, "corp");
+    const decision = chooseCorpAction(input);
+    expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+    const plan = decision.decisionDebug?.planFirstDecision;
+    expect(plan?.selectedPlan?.moduleId).toBe("corp.defend_servers");
+    expect(plan?.route).toMatchObject({
+      actionId: decision.actionId,
+      stateVersion: f.state.stateVersion,
+      stepId: plan!.selectedStep!.stepId,
+      planInstanceId: plan!.selectedPlan!.instanceId,
+    });
+    const ids = decision.selectedChoices?.selectedOptionIds;
+    expect(ids).toHaveLength(reinforce ? 1 : 0);
+    const after = apply(
+      f.state,
+      input.legalActions.find((a) => a.actionId === decision.actionId)!,
+      decision.selectedChoices,
+    );
+    const ice = after.corp.servers.find((s) => s.id === "rd")!.ice;
+    expect(ice.map((id) => after.cardInstances[id]!.definitionId)).toEqual(
+      reinforce ? [guard, 589] : [guard],
+    );
+    if (!reinforce) expect(after.corp.hq).toEqual(f.state.corp.hq);
+    expect(
+      replayEvents(f.before, after.eventLog.slice(f.before.eventLog.length)),
+    ).toMatchObject({
+      ok: true,
+      actualFinalStateHash: hashState(after),
+    });
+  },
+);
 
 it.each([false, true])(
   "uses the existing Defense protection evaluation before same-price ICE identity ties (swapped %s)",

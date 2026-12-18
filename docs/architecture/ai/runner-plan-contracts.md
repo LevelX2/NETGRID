@@ -2656,6 +2656,15 @@ lohnender Einbau, wählt sie den Verkauf. Bei der Werkstatt darf das
 Ersatzteil liegen bleiben. Eine Rücknahme setzt die ausdrückliche
 Option `return` voraus.
 
+Stehen Werkstatt und „Die zweite Wirbelsäule“ zu Zugbeginn gleichzeitig
+zur Verfügung, folgt nach dem Einkommen zuerst das Angebot für das
+Ersatzteil. Die Handentwicklung bewertet den Einbau aus der Hand
+anschließend mit dem tatsächlichen Rig und den verbleibenden Credits.
+Eine Reparatur der Wirbelsäule stellt das nächste Angebot wieder her.
+Für die Priorität prüft die Handentwicklung, ob neben der Reparatur
+noch ein aktuell angebotener Einbau aus der Hand finanzierbar ist.
+Eine spätere Installation oder Zusatzaktion bleibt dabei offen.
+
 Bei `runner.trashed_program_reserve` besitzt die Handentwicklung auch die
 Auswahl der nachweislich getrashten eigenen Programme. Sie verwendet die
 offene, mit der aktuellen Ablage gebundene Auswahl statt einer hypothetischen
@@ -2811,6 +2820,10 @@ Ablage. Ihr Wiedereinbau zu Zugbeginn liefert keinen Handkarteneinbau für
 „Frisch zusammengesteckt“. Diese Vorbereitung braucht zwei Aktionen, einen
 Credit und ein eigenes bezahlbares Ziel aus der Hand. Erst nach dieser
 Installation bewertet die KI die von der Engine angebotenen Runziele.
+Die Handentwicklung bindet die gewählte Zentrale an ihren aktuellen
+Schritt. Die aufgelöste Zielwahl startet den Run und liefert dessen
+Ursprung auch für spätere Entscheidungen über Programmverlust oder
+Rücksprung. Die Zuordnung setzt lückenlose Engine-Übergänge voraus.
 
 Eine begrenzte Stack-Sichtung mit optionaler Übernahme gefilterter
 Nicht-Programmkarten ist ein eigener Suchkopf. Die Aktionssemantik bindet
@@ -7918,9 +7931,14 @@ Die bedingte Quote endet vor unbekannten Zugriffen, neuer Information oder
 einem nicht aufgelösten Antwortfenster. Sie veröffentlicht weder verdeckte
 Folgekarten noch hypothetische Action-IDs. Ein Budget von 4096 nativen
 Übergängen begrenzt die Enumeration; bei Erschöpfung entsteht kein teilweise
-optimierter oder scheinbar vollständiger Preis. Ohne bewertbaren Ausgang
-mehrerer Ordnungen scheitert der Planpfad sichtbar mit strukturierter
-Diagnose. Quellen-, Options-, Preis- und Versionsdrift werden zurückgewiesen;
+optimierter oder scheinbar vollständiger Preis. Enden sämtliche vollständigen
+Permutationen unmittelbar am selben unbekannten Root-Zugriff, ordnet
+der Runplan die sichtbaren F&E-Karten nach absteigenden Agendapunkten.
+Bei Gleichstand bleibt die Reihenfolge der angebotenen Permutationen
+maßgeblich. Dieser Vergleich sagt weder Überleben noch einen bezahlbaren
+Diebstahl voraus. In allen übrigen Fällen ohne bewertbaren Ausgang
+mehrerer Ordnungen scheitert der Planpfad mit strukturierter Diagnose.
+Quellen-, Options-, Preis- und Versionsdrift werden zurückgewiesen;
 nummerierte Angebote enthalten die private Quote nicht. Alle nativen
 Regressionen halten Root/Step/Route, Sichtbarkeit und Replay fest.
 

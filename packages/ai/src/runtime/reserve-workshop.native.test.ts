@@ -12,6 +12,8 @@ import {
   nextTradeTurn,
 } from "../../../engine/src/test-fixtures/reserve-workshop-fixture";
 import { removeFromAllZones } from "../../../engine/src/game/state/zone-mutation";
+import { nextSideTurn } from "../../../../tests/maintenance-window/spindle/fixture";
+import { moveRunnerCardToGrip } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { buildAiDecisionInputDto } from "../input-dto";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import {
@@ -93,6 +95,42 @@ function choose(state: GameState) {
   if (!result.ok) throw Error(result.error.code + ":" + result.error.message);
   return { input, decision, action, projection, state: result.state };
 }
+it("offers the reserved hardware before spending the hand-install budget on the Second Spine", () => {
+  const f = preparedWorkshop(668, [{ id: 1326, quantity: 1 }]);
+  const spine = moveRunnerCardToGrip(f.state, 1326);
+  const start = apply(
+    f.state,
+    "runner",
+    (a) => a.type === "install_card" && a.source === spine,
+  );
+  const state = nextSideTurn(
+    apply(nextSideTurn(start), "corp", (a) => a.type === "mandatory_draw"),
+  );
+  expect(state.pendingChoice?.source).toMatch(/^runner_start\.order:/);
+  const input = inputFor(state);
+  const decision = chooseAiAction(input);
+  expect(decision.selectedChoices?.selectedOptionIds).toEqual([
+    "source_" + f.source,
+  ]);
+  const step = applyAction(state, {
+    matchId: state.matchId,
+    side: "runner",
+    actionId: decision.actionId!,
+    clientKnownStateVersion: state.stateVersion,
+    selectedChoices: decision.selectedChoices!,
+  });
+  if (!step.ok) throw Error(step.error.code);
+  expect(step.state.pendingChoice?.source).toBe("runner_start.reserve_trade");
+  const after = choose(step.state).state;
+  expect(after.pendingChoice?.sourceCardInstanceId).toBe(spine);
+  expect(
+    replayEvents(start, after.eventLog.slice(start.eventLog.length)),
+  ).toMatchObject({
+    ok: true,
+    actualFinalStateHash: hashState(after),
+  });
+});
+
 function protectCentrals(state: GameState) {
   const ice = Object.values(state.cardInstances).filter(
     (c) => c.owner === "corp" && c.definitionId === 589,
