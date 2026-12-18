@@ -159,7 +159,9 @@ for (const name of (await readdir(workingSpecDir))
       : cardType);
   const iceKind = subtypes.includes("x")
     ? spec.engine.iceEncounter?.defaultSubtype
-    : subtypes.find((v) => ["wall", "code_gate", "sentry"].includes(v));
+    : subtypes
+        .map((v) => v.replace(/[ -]/gu, "_"))
+        .find((v) => ["wall", "code_gate", "sentry"].includes(v));
   if (family === "ice") assert.ok(iceKind, `Unbound ICE type: ${printingId}`);
   const unique =
     subtypes.includes("unique") ||
@@ -173,7 +175,8 @@ for (const name of (await readdir(workingSpecDir))
         s !== "unique",
     )
     .map((s) => {
-      const label = classification.subtype[s.replace(/[ -]/gu, "_")];
+      const label =
+        classification.subtype[s.toLowerCase().replace(/[ -]/gu, "_")];
       assert.ok(label, `No French subtype: ${printingId}/${s}`);
       return label;
     });
