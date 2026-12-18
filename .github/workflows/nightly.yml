@@ -96,13 +96,13 @@ jobs:
         run: pnpm build
 
   ai-shards:
-    name: AI shard ${{ matrix.shard }}/3
+    name: AI shard ${{ matrix.shard }}/5
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5]
 
     steps:
       - name: Checkout
@@ -124,7 +124,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Run AI shard
-        run: pnpm test:ai:shards --shard=${{ matrix.shard }}/3
+        run: pnpm test:ai:shards --shard=${{ matrix.shard }}/5
 
   e2e:
     name: End-to-end

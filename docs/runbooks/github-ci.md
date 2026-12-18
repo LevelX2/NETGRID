@@ -7,9 +7,13 @@ zusätzliche Fehlerursache.
 
 ## Aufteilung der GitHub-Pakettests
 
-Die drei KI-Shards, Server, Web und der restliche Workspace laufen in
-getrennten Matrix-Jobs. Die Testfindung und die Root-Suite bleiben im Job
-für den restlichen Workspace. Die statischen Prüfungen sind unverändert.
+Die fünf KI-Shards, Server, Web und der restliche Workspace laufen in
+getrennten Matrix-Jobs. Ein neunter Job führt die Testfindung und die
+Root-Suite unabhängig von den Paketen aus. Alle neun Jobs müssen für
+`Test suite` bestehen. Auch Nightly verteilt die KI auf fünf Runner.
+Für die lokale Diagnose eines CI-Shards dessen Bruch übernehmen, etwa
+`corepack pnpm test:ai:shards --shard=4/5`. Der lokale Gesamtaufruf ohne
+Argument behält drei parallele Shards.
 
 Der Server-Job nutzt einen Vitest-Worker. Damit konkurrieren die
 Server-Testdateien weder miteinander noch mit Web- oder Engine-Tests auf
