@@ -82,9 +82,15 @@ jobs:
           - suite: ai
             name: AI tests (shard 3/3)
             command: pnpm test:ai:shards --shard=3/3
+          - suite: server
+            name: Server tests
+            command: pnpm --filter @netgrid/server --fail-if-no-match test --maxWorkers=1
+          - suite: web
+            name: Web tests
+            command: pnpm --filter @netgrid/web --fail-if-no-match test
           - suite: workspace
-            name: Workspace tests (without AI)
-            command: pnpm -r --filter '!@netgrid/ai' --filter '!netgrid-app' --no-bail --if-present test
+            name: Remaining workspace tests
+            command: pnpm -r --filter '!@netgrid/ai' --filter '!@netgrid/server' --filter '!@netgrid/web' --filter '!netgrid-app' --no-bail --if-present test
 
     steps:
       - name: Checkout
