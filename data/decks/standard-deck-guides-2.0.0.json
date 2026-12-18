@@ -13703,6 +13703,754 @@
           ]
         }
       }
+    },
+    {
+      "standardDeckId": "standard_runner_werkstatt_am_nebengleis",
+      "sourceDeckVersion": "1.0.0",
+      "sourceDeckHash": "standard-deck:2755dd5f",
+      "sourceAnalysisHash": "deck-analysis:684f9bd7",
+      "sourceAnalysisInputHash": "deck-analysis-input:2836bc7b",
+      "reviewedAt": "2026-12-17",
+      "analysis": {
+        "primaryStrategyIds": [
+          "runner.rig_first"
+        ],
+        "secondaryStrategyIds": [],
+        "reviewStatus": "observe"
+      },
+      "contentByLocale": {
+        "de": {
+          "summary": "Baue eine Werkstatt, kein starres Rig.",
+          "deckIdea": "Baue eine Werkstatt, kein starres Rig. Lege zuerst den Ringlokschuppen aus. Bezahle Pug einen Credit für die Zusatzaktion und installiere Runabout für vier. Vor einem gefährlichen Tag-Run parke Runabout mit der eigenen Ringlokschuppen-Aktion verdeckt. Installiere Sidecar dabei für fünf aus der Hand oder drehe ein dort liegendes Sidecar offen.",
+          "gamePlan": {
+            "opening": "Nimm Score!, einen günstigen Brecher und einen Ringlokschuppen; ein teures Deck ist kein Ersatz für frühes Einkommen.",
+            "midgame": "Lege zuerst den Ringlokschuppen aus. Bezahle Pug einen Credit für die Zusatzaktion und installiere Runabout für vier. Vor einem gefährlichen Tag-Run parke Runabout mit der eigenen Ringlokschuppen-Aktion verdeckt. Installiere Sidecar dabei für fünf aus der Hand oder drehe ein dort liegendes Sidecar offen.",
+            "endgame": "Greife mit Runabout kostengünstig an; schalte vor einem Tag-Fort auf Sidecar um und hake erst dann die zentralen Zugriffe ab."
+          },
+          "keyCards": [
+            {
+              "cardId": 1051,
+              "title": "TENEBRUM™ Roundhouse",
+              "role": "Verbilligt die beiden Decks und erlaubt den Wechsel."
+            },
+            {
+              "cardId": 1060,
+              "title": "Pug Underwood, Rogue Mechanic",
+              "role": "Bezahle einen Credit für eine zusätzliche Hardwareaktion."
+            },
+            {
+              "cardId": 1053,
+              "title": "TENEBRUM™ Runabout",
+              "role": "Bezahlt einen Teil ruhiger Brecherkosten pro Run."
+            },
+            {
+              "cardId": 1054,
+              "title": "TENEBRUM™ Sidecar",
+              "role": "Fängt Tags ab, solange die Korp nicht dafür zahlt."
+            }
+          ],
+          "pilotingTips": [
+            "Zähle Speicher erst nach dem Deckwechsel. Eine teure Jukebox darf das aktive Rig nicht verdrängen."
+          ],
+          "weaknesses": [
+            "Fällt der Ringschuppen, gehen beide Decks verloren. Halte einen günstigen Brecher und Bargeld als Reserve."
+          ]
+        },
+        "en": {
+          "summary": "Build a workshop, not a fixed rig.",
+          "deckIdea": "Build a workshop, not a fixed rig. Install Roundhouse first. Pay Pug one credit for a hardware action and install Runabout for four. Before a dangerous tagging run, use Roundhouse's own action to park Runabout face down, then install Sidecar from hand for five or flip an already hosted Sidecar face up.",
+          "gamePlan": {
+            "opening": "Keep Score!, a cheap breaker and a Roundhouse; an expensive deck is not early economy.",
+            "midgame": "Install Roundhouse first. Pay Pug one credit for a hardware action and install Runabout for four. Before a dangerous tagging run, use Roundhouse's own action to park Runabout face down, then install Sidecar from hand for five or flip an already hosted Sidecar face up.",
+            "endgame": "Use Runabout for economical attacks, then switch to Sidecar before taking on a tagging fort and press the centrals."
+          },
+          "keyCards": [
+            {
+              "cardId": 1051,
+              "title": "TENEBRUM™ Roundhouse",
+              "role": "Discounts both decks and allows switching."
+            },
+            {
+              "cardId": 1060,
+              "title": "Pug Underwood, Rogue Mechanic",
+              "role": "Pay one credit to generate a hardware-only action."
+            },
+            {
+              "cardId": 1053,
+              "title": "TENEBRUM™ Runabout",
+              "role": "Funds a portion of non-noisy breaker use each run."
+            },
+            {
+              "cardId": 1054,
+              "title": "TENEBRUM™ Sidecar",
+              "role": "Avoids tags unless Corp pays to force them through."
+            }
+          ],
+          "pilotingTips": [
+            "Recheck memory after switching decks. An expensive Jukebox should not displace a working rig."
+          ],
+          "weaknesses": [
+            "Losing Roundhouse also loses both hosted decks. Keep a cheap breaker and some credits outside that plan."
+          ]
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_abendschule_fuer_datenlaeufer",
+      "sourceDeckVersion": "1.0.0",
+      "sourceDeckHash": "standard-deck:49dc1bf0",
+      "sourceAnalysisHash": "deck-analysis:f9d8b11a",
+      "sourceAnalysisInputHash": "deck-analysis-input:a876cab8",
+      "reviewedAt": "2026-12-17",
+      "analysis": {
+        "primaryStrategyIds": [
+          "runner.rig_first"
+        ],
+        "secondaryStrategyIds": [],
+        "reviewStatus": "observe"
+      },
+      "contentByLocale": {
+        "de": {
+          "summary": "Rezirkuliere Connections und bedrohe wechselnde Ziele.",
+          "deckIdea": "Rezirkuliere Connections und bedrohe wechselnde Ziele. Hole mit Friend of a Friend eine echte Connection wie Aubrey, nicht den Headmaster selbst. Bleibt sie im Spiel, kommt sie am Zugende auf die Hand; installiere sie dauerhaft, bevor du mit ihrem Startnutzen rechnest.",
+          "gamePlan": {
+            "opening": "Bevorzuge Einkommen, einen Brecher und Aubrey. Lege Headmaster erst mit tragfähigen Connections.",
+            "midgame": "Hole mit Friend of a Friend eine echte Connection wie Aubrey, nicht den Headmaster selbst. Bleibt sie im Spiel, kommt sie am Zugende auf die Hand; installiere sie dauerhaft, bevor du mit ihrem Startnutzen rechnest.",
+            "endgame": "Baue über Dumpster Cam Archivdruck auf. Nach stabiler Academy-Wartung kannst du zwei Aktionen und einen Credit für drei Runs auf verschiedene Forts einsetzen, darunter das Archiv."
+          },
+          "keyCards": [
+            {
+              "cardId": 1061,
+              "title": "Headmaster, Wilson Memorial Academy",
+              "role": "Belohnt eine breite Connection-Runde, fordert aber Nachschub."
+            },
+            {
+              "cardId": 1073,
+              "title": "Friend of a Friend of a Friend",
+              "role": "Sucht und installiert eine Connection für den laufenden Zug."
+            },
+            {
+              "cardId": 1058,
+              "title": "Aubrey, Apprentice Cowboy",
+              "role": "Baut eine wiederkehrende Reserve auf."
+            },
+            {
+              "cardId": 1048,
+              "title": "Dumpster Cam",
+              "role": "Erhöht durch erfolgreiche Archiv-Runs den Druck auf das HQ."
+            }
+          ],
+          "pilotingTips": [
+            "Der vorübergehende Freund löst nicht den nächsten Academy-Unterhalt. Richte eine dauerhaft entbehrliche Connection ein."
+          ],
+          "weaknesses": [
+            "Tags bedrohen deine Ressourcen. Halte Credits zum Entfernen bereit und verliere Mateo nicht leichtfertig."
+          ]
+        },
+        "en": {
+          "summary": "Cycle Connections and threaten different forts.",
+          "deckIdea": "Cycle Connections and threaten different forts. Use Friend of a Friend to fetch an actual Connection such as Aubrey, not the Headmaster itself. If it survives, it returns to hand at turn end; install it permanently before counting on its start-of-turn value.",
+          "gamePlan": {
+            "opening": "Prioritise economy, a breaker and Aubrey. Do not install Headmaster before you can support it.",
+            "midgame": "Use Friend of a Friend to fetch an actual Connection such as Aubrey, not the Headmaster itself. If it survives, it returns to hand at turn end; install it permanently before counting on its start-of-turn value.",
+            "endgame": "Build Archives pressure with Dumpster Cam. Once the Academy upkeep is stable, you can invest two actions and a credit in a sequence of runs on three different forts, including Archives."
+          },
+          "keyCards": [
+            {
+              "cardId": 1061,
+              "title": "Headmaster, Wilson Memorial Academy",
+              "role": "Rewards a broad Connection board but needs upkeep."
+            },
+            {
+              "cardId": 1073,
+              "title": "Friend of a Friend of a Friend",
+              "role": "Finds and installs a Connection for the current turn."
+            },
+            {
+              "cardId": 1058,
+              "title": "Aubrey, Apprentice Cowboy",
+              "role": "Builds a recurring reserve."
+            },
+            {
+              "cardId": 1048,
+              "title": "Dumpster Cam",
+              "role": "Turns successful Archives runs into pressure on HQ."
+            }
+          ],
+          "pilotingTips": [
+            "The temporary friend does not pay next turn's Academy upkeep. Prepare an expendable permanent Connection."
+          ],
+          "weaknesses": [
+            "Tags threaten your resources. Keep credits to clear them and avoid losing Mateo casually."
+          ]
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_tresor_unter_spannung",
+      "sourceDeckVersion": "1.0.0",
+      "sourceDeckHash": "standard-deck:bc7edf0d",
+      "sourceAnalysisHash": "deck-analysis:fb138546",
+      "sourceAnalysisInputHash": "deck-analysis-input:40fec82e",
+      "reviewedAt": "2026-12-17",
+      "analysis": {
+        "primaryStrategyIds": [
+          "corp.ambush_bluff",
+          "corp.rush_score",
+          "corp.remote_scoring"
+        ],
+        "secondaryStrategyIds": [],
+        "reviewStatus": "observe"
+      },
+      "contentByLocale": {
+        "de": {
+          "summary": "Bau ein Wertungsfort, das mehr als eine Agenda trägt.",
+          "deckIdea": "Bau ein Wertungsfort, das mehr als eine Agenda trägt. Installiere eine Agenda an einem Fort mit entbehrlichem ICE oder Upgrade. Zahle vier Credits und trashe mit Berlin City Grid die entbehrliche Karte im selben Fort für einen Entwicklungsmarker. Werte den Tresor mit fünf Markern, um eine Operation zu verwahren.",
+          "gamePlan": {
+            "opening": "Suche preiswertes ICE, Accounts Receivable und eine kurze Agenda. Horte nicht alle teuren Schichten.",
+            "midgame": "Installiere eine Agenda an einem Fort mit entbehrlichem ICE oder Upgrade. Zahle vier Credits und trashe mit Berlin City Grid die entbehrliche Karte im selben Fort für einen Entwicklungsmarker. Werte den Tresor mit fünf Markern, um eine Operation zu verwahren.",
+            "endgame": "Werte Project Metaframe, wenn Fortschutz zählt, und nutze gespeicherte Operationen wie Top-Down Micromanagement genau dann, wenn sich das beste Ziel verschiebt."
+          },
+          "keyCards": [
+            {
+              "cardId": 1001,
+              "title": "Project Metaframe",
+              "role": "Schützt ein Fort durch stärkere ICE im nächsten Runner-Zug."
+            },
+            {
+              "cardId": 1003,
+              "title": "Contingency Plans Storage Vault",
+              "role": "Macht zusätzliche Entwicklungsmarker zu später spielbaren Operationen."
+            },
+            {
+              "cardId": 1018,
+              "title": "Berlin City Grid",
+              "role": "Macht eine entbehrliche Karte im Fort zum Entwicklungsmarker."
+            },
+            {
+              "cardId": 1032,
+              "title": "Top-Down Micromanagement",
+              "role": "Verlegt ICE zwischen Forts und kann beide rezzbar machen."
+            }
+          ],
+          "pilotingTips": [
+            "Ein Tresor-Marker ist kein kostenlos gespielter Effekt. Normale Kosten und Timing bleiben bestehen."
+          ],
+          "weaknesses": [
+            "Ein einzelnes starkes Fort schützt keine Zentralen. Wechsel die ICE-Zuordnung statt immer weiter dasselbe Fort auszubauen."
+          ]
+        },
+        "en": {
+          "summary": "Build a scoring fort that can carry several agendas.",
+          "deckIdea": "Build a scoring fort that can carry several agendas. Install an agenda in a fort with expendable ICE or an upgrade. Pay four credits and trash the expendable card installed in or on that fort through Berlin City Grid for one advancement. Score Vault with five counters to store one operation.",
+          "gamePlan": {
+            "opening": "Look for affordable ICE, Accounts Receivable and a short agenda. Do not hoard expensive layers.",
+            "midgame": "Install an agenda in a fort with expendable ICE or an upgrade. Pay four credits and trash the expendable card installed in or on that fort through Berlin City Grid for one advancement. Score Vault with five counters to store one operation.",
+            "endgame": "Score Project Metaframe when fort protection matters, then use a stored operation such as Top-Down Micromanagement when the best target shifts."
+          },
+          "keyCards": [
+            {
+              "cardId": 1001,
+              "title": "Project Metaframe",
+              "role": "Protects a fort by strengthening its ICE for the next Runner turn."
+            },
+            {
+              "cardId": 1003,
+              "title": "Contingency Plans Storage Vault",
+              "role": "Turns surplus advancement into operations for later use."
+            },
+            {
+              "cardId": 1018,
+              "title": "Berlin City Grid",
+              "role": "Converts an expendable card in the fort into advancement."
+            },
+            {
+              "cardId": 1032,
+              "title": "Top-Down Micromanagement",
+              "role": "Repositions ICE between forts and can rez either after the swap."
+            }
+          ],
+          "pilotingTips": [
+            "A Vault counter does not play an operation for free. Normal costs and timing still apply."
+          ],
+          "weaknesses": [
+            "A single fortress does not defend your centrals. Move ICE as the threats shift rather than building one remote indefinitely."
+          ]
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_signal_unter_beobachtung",
+      "sourceDeckVersion": "1.0.0",
+      "sourceDeckHash": "standard-deck:d29e93b4",
+      "sourceAnalysisHash": "deck-analysis:ed9bf60a",
+      "sourceAnalysisInputHash": "deck-analysis-input:2677d6db",
+      "reviewedAt": "2026-12-17",
+      "analysis": {
+        "primaryStrategyIds": [
+          "corp.ambush_bluff",
+          "corp.tag_trace_punish",
+          "corp.damage_kill"
+        ],
+        "secondaryStrategyIds": [
+          "corp.remote_scoring",
+          "corp.rush_score"
+        ],
+        "reviewStatus": "observe"
+      },
+      "contentByLocale": {
+        "de": {
+          "summary": "Mach Tags zur Wahl zwischen Zeitverlust und Rückruf.",
+          "deckIdea": "Mach Tags zur Wahl zwischen Zeitverlust und Rückruf. Halte nach einem Runversuch im letzten Runner-Zug genug für Manhunt zurück. Nutze das Trace-Geld von Bride of Krumz; für zwei Tags muss der Trace den Link um mindestens zwei übertreffen. Nach mindestens zwei Runs in der Partie kann Forced Recall mehrere zulässige Kopien desselben Titels für fünf Credits plus einen je Kopie zurückgeben.",
+          "gamePlan": {
+            "opening": "Suche bezahlbares ICE plus Geld. Manhunt ohne Reserve ist keine sichere Eröffnung.",
+            "midgame": "Halte nach einem Runversuch im letzten Runner-Zug genug für Manhunt zurück. Nutze das Trace-Geld von Bride of Krumz; für zwei Tags muss der Trace den Link um mindestens zwei übertreffen. Nach mindestens zwei Runs in der Partie kann Forced Recall mehrere zulässige Kopien desselben Titels für fünf Credits plus einen je Kopie zurückgeben.",
+            "endgame": "Wenn der Runner Tags sofort entfernt, investiere die gewonnene Zeit in eine reguläre Wertung statt in noch mehr bedingte Karten."
+          },
+          "keyCards": [
+            {
+              "cardId": 108,
+              "title": "Manhunt",
+              "role": "Kann nach einem Runner-Run mehrere Tags setzen."
+            },
+            {
+              "cardId": 1012,
+              "title": "Bride of Krumz",
+              "role": "Füttert Spuren mit einem eingeschränkt nutzbaren Credit."
+            },
+            {
+              "cardId": 1036,
+              "title": "Forced Recall",
+              "role": "Bestraft bei zwei Tags zugängliche Installationen."
+            },
+            {
+              "cardId": 1013,
+              "title": "Word on the Street",
+              "role": "Verteuert Ressourcen, solange der Runner getaggt bleibt."
+            }
+          ],
+          "pilotingTips": [
+            "Erzwinge keinen schwachen Trace und zähle den eingeschränkten Bride-Credit nicht als Geld für Installationen."
+          ],
+          "weaknesses": [
+            "Starker Link und bereitwilliges Tag-Entfernen beschränken den Kontrollplan. Bewahre frühes ICE und Wertungscredits."
+          ]
+        },
+        "en": {
+          "summary": "Make tags a choice between lost tempo and recall.",
+          "deckIdea": "Make tags a choice between lost tempo and recall. After a run attempt on the Runner's previous turn, keep enough for Manhunt. Use Bride of Krumz’s trace credit; the trace must exceed link by at least two for two tags. After at least two runs in the game, Forced Recall can return multiple eligible copies of a title for five credits plus one per copy.",
+          "gamePlan": {
+            "opening": "Look for affordable ICE and money. Manhunt without a reserve is not a dependable opening.",
+            "midgame": "After a run attempt on the Runner's previous turn, keep enough for Manhunt. Use Bride of Krumz’s trace credit; the trace must exceed link by at least two for two tags. After at least two runs in the game, Forced Recall can return multiple eligible copies of a title for five credits plus one per copy.",
+            "endgame": "If the Runner clears their tags promptly, use that tempo to score instead of investing in more conditional cards."
+          },
+          "keyCards": [
+            {
+              "cardId": 108,
+              "title": "Manhunt",
+              "role": "Can apply multiple tags after a Runner run."
+            },
+            {
+              "cardId": 1012,
+              "title": "Bride of Krumz",
+              "role": "Supplies a dedicated trace credit."
+            },
+            {
+              "cardId": 1036,
+              "title": "Forced Recall",
+              "role": "Punishes eligible installs once the Runner has two tags."
+            },
+            {
+              "cardId": 1013,
+              "title": "Word on the Street",
+              "role": "Taxes resources while the Runner remains tagged."
+            }
+          ],
+          "pilotingTips": [
+            "Do not force a weak trace or count Bride's restricted credit towards installation."
+          ],
+          "weaknesses": [
+            "Strong link and prompt tag clearing constrain the control plan. Retain early ICE and a scoring reserve."
+          ]
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_prototyp_im_dauerlauf",
+      "sourceDeckVersion": "1.0.0",
+      "sourceDeckHash": "standard-deck:bbdd3c46",
+      "sourceAnalysisHash": "deck-analysis:fc140a79",
+      "sourceAnalysisInputHash": "deck-analysis-input:0f84e441",
+      "reviewedAt": "2026-12-17",
+      "analysis": {
+        "primaryStrategyIds": [
+          "runner.run_event_tempo",
+          "runner.rig_first"
+        ],
+        "secondaryStrategyIds": [],
+        "reviewStatus": "observe"
+      },
+      "contentByLocale": {
+        "de": {
+          "summary": "Mach ungerezztes ICE zum Zeitfenster.",
+          "deckIdea": "Mach ungerezztes ICE zum Zeitfenster. Installiere Insidious Bug. Passiere ein ungerezztes ICE für den ersten Marker. Nutze den sechs Credits teuren Bypass Code gezielt für den zweiten Durchgang, damit genau dieses ICE beim Run ungerezzt bleibt.",
+          "gamePlan": {
+            "opening": "Halte Charity Work, einen passenden Prototyp oder Surveillance. Teste ein offenes Zentralfort, ohne dein ganzes Geld auszugeben.",
+            "midgame": "Installiere Insidious Bug. Passiere ein ungerezztes ICE für den ersten Marker. Nutze den sechs Credits teuren Bypass Code gezielt für den zweiten Durchgang, damit genau dieses ICE beim Run ungerezzt bleibt.",
+            "endgame": "Behalte eine Alternative zum markierten Pfad. Wechsle auf das leichter zugängliche Zentralfort und sammle nach bezahlbaren Durchläufen die Surveillance-Einnahmen."
+          },
+          "keyCards": [
+            {
+              "cardId": 1185,
+              "title": "Insidious Bug",
+              "role": "Verhindert bei zwei Zählern den Rez desselben ICE."
+            },
+            {
+              "cardId": 1196,
+              "title": "Bypass Code",
+              "role": "Hält beim ausgewählten Run ein bestimmtes ICE ungerezzt."
+            },
+            {
+              "cardId": 1194,
+              "title": "Surveillance",
+              "role": "Zahlt erst am Zugende pro ausgeführtem Run."
+            },
+            {
+              "cardId": 1198,
+              "title": "Charity Work",
+              "role": "Fängt eine leere Kasse mit dem großen Auszahlungssprung auf."
+            }
+          ],
+          "pilotingTips": [
+            "Gib keine Credits aus, die erst am Zugende aus Surveillance eintreffen. Bypass schützt nicht vor dem Rest des Forts."
+          ],
+          "weaknesses": [
+            "Früh gerezztes ICE und stärkere Schichten limitieren den Bug. Dann brauchst du die drei spezialisierten Brecher und Geld."
+          ]
+        },
+        "en": {
+          "summary": "Turn unrezzed ICE into a window of opportunity.",
+          "deckIdea": "Turn unrezzed ICE into a window of opportunity. Install Insidious Bug. Pass an unrezzed ICE for its first counter. Use the six-credit Bypass Code for a targeted second pass so that particular ICE stays unrezzed.",
+          "gamePlan": {
+            "opening": "Keep Charity Work, an appropriate prototype or Surveillance. Probe an open central without spending your whole pool.",
+            "midgame": "Install Insidious Bug. Pass an unrezzed ICE for its first counter. Use the six-credit Bypass Code for a targeted second pass so that particular ICE stays unrezzed.",
+            "endgame": "Retain another route. Shift to the easier central and collect the Surveillance payout after affordable runs."
+          },
+          "keyCards": [
+            {
+              "cardId": 1185,
+              "title": "Insidious Bug",
+              "role": "Stops the same ICE from rezzing once it has two counters."
+            },
+            {
+              "cardId": 1196,
+              "title": "Bypass Code",
+              "role": "Keeps one chosen ICE unrezzed during the run."
+            },
+            {
+              "cardId": 1194,
+              "title": "Surveillance",
+              "role": "Pays per run at turn end."
+            },
+            {
+              "cardId": 1198,
+              "title": "Charity Work",
+              "role": "Provides its large payout when your pool is nearly empty."
+            }
+          ],
+          "pilotingTips": [
+            "Do not spend credits that only arrive at turn end. Bypass does not protect you from the rest of the fort."
+          ],
+          "weaknesses": [
+            "Early rezzed ICE and stronger layers limit the Bug plan. Then rely on your specialised breakers and money."
+          ]
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_schlagzeilenjaeger",
+      "sourceDeckVersion": "1.0.0",
+      "sourceDeckHash": "standard-deck:a3508fcf",
+      "sourceAnalysisHash": "deck-analysis:c1b5d897",
+      "sourceAnalysisInputHash": "deck-analysis-input:35748207",
+      "reviewedAt": "2026-12-17",
+      "analysis": {
+        "primaryStrategyIds": [
+          "runner.rig_first"
+        ],
+        "secondaryStrategyIds": [],
+        "reviewStatus": "observe"
+      },
+      "contentByLocale": {
+        "de": {
+          "summary": "Rekrutiere passend zum nächsten Zugriff.",
+          "deckIdea": "Rekrutiere passend zum nächsten Zugriff. Hole Techs für F&E oder Cops für HQ, installiere sie und spiele Teamwork als Geldquelle. Wähle anschließend den zu den installierten Crewrollen passenden Hit.",
+          "gamePlan": {
+            "opening": "Öffne mit günstigen Brechern, Charity Work und idealerweise Word on the Street. Suche nicht blind die teuersten Crewmitglieder.",
+            "midgame": "Hole Techs für F&E oder Cops für HQ, installiere sie und spiele Teamwork als Geldquelle. Wähle anschließend den zu den installierten Crewrollen passenden Hit.",
+            "endgame": "Greife dort an, wo der nächste zusätzliche Zugriff bezahlbar ist. Mit Solo-Druck können lästige Nodes und Upgrades aus dem Weg."
+          },
+          "keyCards": [
+            {
+              "cardId": 1213,
+              "title": "Word on the Street",
+              "role": "Sucht die für das nächste Ziel passende Cyberpunk-Crew."
+            },
+            {
+              "cardId": 1211,
+              "title": "Teamwork",
+              "role": "Macht mehrere installierte Cyberpunks zu sofortiger Wirtschaft."
+            },
+            {
+              "cardId": 1205,
+              "title": "Hit on R&D",
+              "role": "Tech erweitert den Zugriff; Solo kann einen Trash bezahlen."
+            },
+            {
+              "cardId": 1204,
+              "title": "Hit on HQ",
+              "role": "Cops erweitern den HQ-Zugriff."
+            },
+            {
+              "cardId": 1296,
+              "title": "Lylewood, Private Operator",
+              "role": "Ein echter Cyberpunk-Tech für den zusätzlichen Zugriff auf F&E."
+            }
+          ],
+          "pilotingTips": [
+            "Teamwork zählt installierte Ressourcen, nicht die Karten auf der Hand. Beginne keinen teuren Hit nur wegen vieler Crewmitglieder."
+          ],
+          "weaknesses": [
+            "Tags machen die Crew angreifbar; weiche gegen ein sehr teures Zentralfort auf das andere aus."
+          ]
+        },
+        "en": {
+          "summary": "Recruit for your next access target.",
+          "deckIdea": "Recruit for your next access target. Find Techs for R&D or Cops for HQ, install them and play Teamwork for money. Then choose the Hit that matches the installed roles.",
+          "gamePlan": {
+            "opening": "Open with cheap breakers, Charity Work and ideally Word on the Street. Do not automatically fetch the most expensive crew.",
+            "midgame": "Find Techs for R&D or Cops for HQ, install them and play Teamwork for money. Then choose the Hit that matches the installed roles.",
+            "endgame": "Attack where the next access is affordable. Solo pressure can clear troublesome nodes and upgrades."
+          },
+          "keyCards": [
+            {
+              "cardId": 1213,
+              "title": "Word on the Street",
+              "role": "Finds the Cyberpunk crew for your next target."
+            },
+            {
+              "cardId": 1211,
+              "title": "Teamwork",
+              "role": "Turns installed Cyberpunks into immediate economy."
+            },
+            {
+              "cardId": 1205,
+              "title": "Hit on R&D",
+              "role": "Tech expands access; Solo can fund a trash."
+            },
+            {
+              "cardId": 1204,
+              "title": "Hit on HQ",
+              "role": "Cops increase HQ access."
+            },
+            {
+              "cardId": 1296,
+              "title": "Lylewood, Private Operator",
+              "role": "An actual Cyberpunk Tech for the extra R&D access."
+            }
+          ],
+          "pilotingTips": [
+            "Teamwork counts installed resources, not cards in hand. Do not launch an expensive Hit merely because the crew is large."
+          ],
+          "weaknesses": [
+            "Tags leave your crew exposed; pivot from a heavily taxed central to the other."
+          ]
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_musterlabor",
+      "sourceDeckVersion": "1.0.0",
+      "sourceDeckHash": "standard-deck:2a9930c5",
+      "sourceAnalysisHash": "deck-analysis:e075f940",
+      "sourceAnalysisInputHash": "deck-analysis-input:be6eebb9",
+      "reviewedAt": "2026-12-17",
+      "analysis": {
+        "primaryStrategyIds": [],
+        "secondaryStrategyIds": [],
+        "reviewStatus": "observe"
+      },
+      "contentByLocale": {
+        "de": {
+          "summary": "Baue ein Labor mit gefährlichen Zugriffen hinter bezahlbarem ICE.",
+          "deckIdea": "Baue ein Labor mit gefährlichen Zugriffen hinter bezahlbarem ICE. Werte RIP Technology und stelle RIP Database geschützt auf. Lege Gravekeeper nahe einer glaubhaften Wertung aus; vorbereitet kann er einen Brecher für einen späteren Ghost-Zugriff markieren.",
+          "gamePlan": {
+            "opening": "Halte günstige ICE, Short Development Cycle und eine erreichbare Agenda. Teures ICE erst nach Planung der Rez-Reserve installieren.",
+            "midgame": "Werte RIP Technology und stelle RIP Database geschützt auf. Lege Gravekeeper nahe einer glaubhaften Wertung aus; vorbereitet kann er einen Brecher für einen späteren Ghost-Zugriff markieren.",
+            "endgame": "Nutze Fortress Restructuring für eine innere Schicht statt für ein weiteres unfinanzierbares Fort. Sichere anschließend die letzte Agenda."
+          },
+          "keyCards": [
+            {
+              "cardId": 1109,
+              "title": "RIP Technology",
+              "role": "Verbessert nach der Wertung die Rez-Wirtschaft für RIP-ICE."
+            },
+            {
+              "cardId": 1169,
+              "title": "RIP Database",
+              "role": "Erhöht die Stärke von RIP-ICE."
+            },
+            {
+              "cardId": 1160,
+              "title": "Gravekeeper",
+              "role": "Überträgt vorbereitete RIP-Zähler auf einen Brecher."
+            },
+            {
+              "cardId": 1171,
+              "title": "Ghost",
+              "role": "Kann bei Zugriff ein Programm mit RIP-Zähler trashen."
+            }
+          ],
+          "pilotingTips": [
+            "Ghost ersetzt keine ICE-Subroutine und wirkt nicht unrezzed. Technologieausverkauf kann eigene Agenden ins Archiv bringen."
+          ],
+          "weaknesses": [
+            "Der Runner kann markierte Brecher ersetzen oder Zugriffe meiden. Werte normal, wenn die Falle nicht zieht."
+          ]
+        },
+        "en": {
+          "summary": "Build a lab with dangerous accesses behind affordable ICE.",
+          "deckIdea": "Build a lab with dangerous accesses behind affordable ICE. Score RIP Technology and protect RIP Database. Use Gravekeeper near a credible scoring plan; with advancement it can mark a breaker for a later Ghost access.",
+          "gamePlan": {
+            "opening": "Keep affordable ICE, Short Development Cycle and a reachable agenda. Plan the rez reserve before installing expensive protection.",
+            "midgame": "Score RIP Technology and protect RIP Database. Use Gravekeeper near a credible scoring plan; with advancement it can mark a breaker for a later Ghost access.",
+            "endgame": "Use Fortress Restructuring for an inner layer rather than creating another unaffordable fort. Then secure the last agenda."
+          },
+          "keyCards": [
+            {
+              "cardId": 1109,
+              "title": "RIP Technology",
+              "role": "Improves RIP ICE rez economy once scored."
+            },
+            {
+              "cardId": 1169,
+              "title": "RIP Database",
+              "role": "Raises the strength of RIP ICE."
+            },
+            {
+              "cardId": 1160,
+              "title": "Gravekeeper",
+              "role": "Transfers prepared RIP counters to a breaker."
+            },
+            {
+              "cardId": 1171,
+              "title": "Ghost",
+              "role": "Can trash a program with a RIP counter on access."
+            }
+          ],
+          "pilotingTips": [
+            "Ghost is not an ICE routine and does not work unrezzed. Technology Sell-Off can send your own agendas to Archives."
+          ],
+          "weaknesses": [
+            "The Runner can replace marked breakers or avoid suspect accesses. Score normally if the trap does not land."
+          ]
+        }
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_netzpolizei_nachtschicht",
+      "sourceDeckVersion": "1.0.0",
+      "sourceDeckHash": "standard-deck:41bb4852",
+      "sourceAnalysisHash": "deck-analysis:d204d230",
+      "sourceAnalysisInputHash": "deck-analysis-input:4184ae11",
+      "reviewedAt": "2026-12-17",
+      "analysis": {
+        "primaryStrategyIds": [
+          "corp.tag_trace_punish",
+          "corp.damage_kill",
+          "corp.rush_score"
+        ],
+        "secondaryStrategyIds": [
+          "corp.remote_scoring"
+        ],
+        "reviewStatus": "observe"
+      },
+      "contentByLocale": {
+        "de": {
+          "summary": "Nutze Tags als Druck, nicht als einzige Siegschiene.",
+          "deckIdea": "Nutze Tags als Druck, nicht als einzige Siegschiene. Werte Net Matrix Technology. Spiele Manhunt nach einem Runner-Run, wenn die Spur finanzierbar ist. Bei zwei liegengebliebenen Tags verursacht Bio-Feedback für drei Credits zwei unverhinderbaren Fleischschaden. Passende Cybernetics kannst du zusätzlich trashen.",
+          "gamePlan": {
+            "opening": "Bevorzuge einen Schutz für HQ oder F&E und eine Agenda, die du finanzieren kannst. Beagle ist ein günstiger Störpunkt.",
+            "midgame": "Werte Net Matrix Technology. Spiele Manhunt nach einem Runner-Run, wenn die Spur finanzierbar ist. Bei zwei liegengebliebenen Tags verursacht Bio-Feedback für drei Credits zwei unverhinderbaren Fleischschaden. Passende Cybernetics kannst du zusätzlich trashen.",
+            "endgame": "Wenn der Runner Tags entfernt, setze die gewonnene Zeit zur Agendaentwicklung ein. Bei vielen Runs und einem Tag kommt Net-Psychosis infrage."
+          },
+          "keyCards": [
+            {
+              "cardId": 1106,
+              "title": "Net Matrix Technology",
+              "role": "Macht jeden Tag bei künftigen Runs zu einem Credit Kosten."
+            },
+            {
+              "cardId": 108,
+              "title": "Manhunt",
+              "role": "Setzt Tags nach einem gegnerischen Run mit ausreichend Trace-Marge."
+            },
+            {
+              "cardId": 1145,
+              "title": "Bio-Feedback",
+              "role": "Bestraft zwei Tags mit Hardwareschaden und Fleischschaden."
+            },
+            {
+              "cardId": 1150,
+              "title": "Net-Psychosis",
+              "role": "Bedroht einen getaggten Runner nach mehreren Runs."
+            }
+          ],
+          "pilotingTips": [
+            "Prüfe den letzten Runner-Zug für Net-Psychosis. Hochriskante Gray Ops sind kein Ersatz für ein geschütztes Wertungsfort."
+          ],
+          "weaknesses": [
+            "Link, billiges Entfernen und Tagvermeidung bremsen dich. Bewahre Geld und sichere Zentralen statt jede Spur zu erzwingen."
+          ]
+        },
+        "en": {
+          "summary": "Use tags for pressure, not as your only path to victory.",
+          "deckIdea": "Use tags for pressure, not as your only path to victory. Score Net Matrix Technology. Play Manhunt after a run when the trace is affordable. With two tags still in place, Bio-Feedback costs three credits and deals two unpreventable meat damage. Trashing eligible cybernetics is an optional bonus.",
+          "gamePlan": {
+            "opening": "Prefer protection for HQ or R&D and an agenda you can afford to score. Beagle is an inexpensive nuisance.",
+            "midgame": "Score Net Matrix Technology. Play Manhunt after a run when the trace is affordable. With two tags still in place, Bio-Feedback costs three credits and deals two unpreventable meat damage. Trashing eligible cybernetics is an optional bonus.",
+            "endgame": "If the Runner clears tags, spend the gained time advancing agendas. After multiple runs and a tag, consider Net-Psychosis."
+          },
+          "keyCards": [
+            {
+              "cardId": 1106,
+              "title": "Net Matrix Technology",
+              "role": "Makes each tag cost a credit on future runs."
+            },
+            {
+              "cardId": 108,
+              "title": "Manhunt",
+              "role": "Applies tags after a run when the trace margin is sufficient."
+            },
+            {
+              "cardId": 1145,
+              "title": "Bio-Feedback",
+              "role": "Punishes two tags with hardware trashing and meat damage."
+            },
+            {
+              "cardId": 1150,
+              "title": "Net-Psychosis",
+              "role": "Threatens a tagged Runner after a turn of multiple runs."
+            }
+          ],
+          "pilotingTips": [
+            "Check the previous Runner turn for Net-Psychosis. Risky Gray Ops do not replace a protected scoring fort."
+          ],
+          "weaknesses": [
+            "Link, cheap tag removal and avoidance slow this plan. Keep money and secure centrals rather than forcing every trace."
+          ]
+        }
+      }
     }
   ]
 }

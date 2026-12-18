@@ -9,7 +9,7 @@
   },
   "localDeckLibrary": {
     "counts": {
-      "standard": 67,
+      "standard": 75,
       "internal_ai": 2,
       "retire": 1,
       "test_fixture": 10
@@ -641,6 +641,70 @@
         "classification": "standard",
         "reason": "panzer_division_mixed_ice_variant",
         "standardDeckId": "standard_corp_panzerverbund"
+      },
+      {
+        "sourceDeckId": "local_runner_werkstatt_am_nebengleis",
+        "name": "Werkstatt am Nebengleis",
+        "side": "runner",
+        "classification": "standard",
+        "reason": "user_requested_chrysalid_matrix_and_repeat_intrusion_patterns",
+        "standardDeckId": "standard_runner_werkstatt_am_nebengleis"
+      },
+      {
+        "sourceDeckId": "local_runner_abendschule_fuer_datenlaeufer",
+        "name": "Abendschule für Datenläufer",
+        "side": "runner",
+        "classification": "standard",
+        "reason": "user_requested_chrysalid_matrix_and_repeat_intrusion_patterns",
+        "standardDeckId": "standard_runner_abendschule_fuer_datenlaeufer"
+      },
+      {
+        "sourceDeckId": "local_corp_tresor_unter_spannung",
+        "name": "Tresor unter Spannung",
+        "side": "corp",
+        "classification": "standard",
+        "reason": "user_requested_chrysalid_matrix_and_repeat_intrusion_patterns",
+        "standardDeckId": "standard_corp_tresor_unter_spannung"
+      },
+      {
+        "sourceDeckId": "local_corp_signal_unter_beobachtung",
+        "name": "Signal unter Beobachtung",
+        "side": "corp",
+        "classification": "standard",
+        "reason": "user_requested_chrysalid_matrix_and_repeat_intrusion_patterns",
+        "standardDeckId": "standard_corp_signal_unter_beobachtung"
+      },
+      {
+        "sourceDeckId": "local_runner_prototyp_im_dauerlauf",
+        "name": "Prototyp im Dauerlauf",
+        "side": "runner",
+        "classification": "standard",
+        "reason": "user_requested_chrysalid_matrix_and_repeat_intrusion_patterns",
+        "standardDeckId": "standard_runner_prototyp_im_dauerlauf"
+      },
+      {
+        "sourceDeckId": "local_runner_schlagzeilenjaeger",
+        "name": "Schlagzeilenjäger",
+        "side": "runner",
+        "classification": "standard",
+        "reason": "user_requested_chrysalid_matrix_and_repeat_intrusion_patterns",
+        "standardDeckId": "standard_runner_schlagzeilenjaeger"
+      },
+      {
+        "sourceDeckId": "local_corp_musterlabor",
+        "name": "Musterlabor",
+        "side": "corp",
+        "classification": "standard",
+        "reason": "user_requested_chrysalid_matrix_and_repeat_intrusion_patterns",
+        "standardDeckId": "standard_corp_musterlabor"
+      },
+      {
+        "sourceDeckId": "local_corp_netzpolizei_nachtschicht",
+        "name": "Netzpolizei Nachtschicht",
+        "side": "corp",
+        "classification": "standard",
+        "reason": "user_requested_chrysalid_matrix_and_repeat_intrusion_patterns",
+        "standardDeckId": "standard_corp_netzpolizei_nachtschicht"
       }
     ]
   },

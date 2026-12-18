@@ -25,6 +25,11 @@ finanzierbare Nutzung oder Beitrag zum Spielplan erfüllt den Testzweck nicht.
 Diese redaktionelle Prüfung gehört zum Deckumbau und benötigt keinen
 zusätzlichen Freigabeprozess.
 
+## Chrysalid Matrix und Repeat Intrusion Patterns
+
+[Acht Standarddecks in Revised Constructed](chrysalid-rip-standard-decks.md)
+stellen pro Set zwei Runner- und zwei Korp-Spielweisen vor.
+
 ## Wartungsfenster in Revised Constructed
 
 Die vier Standarddecks in Version `1.1.0` nutzen den Pool
@@ -102,7 +107,7 @@ Die historische Liste und ihr KI-Spielplan bleiben separat.
 ## Historische TRQ-Listen
 
 Der Katalog enthält 62 freigegebene Listen aus den 25 Ausgaben von Top Runners’
-Quarterly, neben 67 weiteren Standarddecks. Alle haben gebundene
+Quarterly, neben 75 weiteren Standarddecks. Alle haben gebundene
 DE-/EN-Anleitungen. Heft, Seiten und PDF-Hash stehen als `source.periodical`
 bei der Liste; ausgewählte offene Alternativen und die Panzer-Anpassung sind
 explizit ausgewiesen. Nur Panzer Division wird um eine Corporate Downsizing
