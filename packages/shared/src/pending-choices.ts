@@ -145,6 +145,7 @@ export type ChoicePresentationKey =
   | "corp_maintenance_repair"
   | "spare_part_lock"
   | "spare_part_return"
+  | "spare_part_salvage"
   | "reserve_trade"
   | "corp_hand_archive_discard"
   | "corp_root_departure_discard"

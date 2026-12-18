@@ -15,14 +15,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you install this card, put 9 credits from the bank on it.\n1 action: Take up to 3 credits from this card and add them to your credit pool.\nWhen there are no credits left on this card, trash it.",
+      "When you install this card, put 8 credits from the bank on it.\n1 action: Take up to 3 credits from this card and add them to your credit pool.\nWhen there are no credits left on this card, trash it.",
     flavorText: "“Leave some for the night shift.”",
     capabilityText: [{ capabilityKey: withdraw, actionLabel: "Take credits" }],
     localizations: {
       de: {
         title: "Belegschaftskasse",
         rulesText:
-          "Wenn du diese Karte installierst, lege 9 Credits aus der Bank auf sie.\n1 Aktion: Nimm bis zu 3 Credits von dieser Karte in deinen Creditvorrat.\nWenn keine Credits mehr auf dieser Karte liegen, trashe sie.",
+          "Wenn du diese Karte installierst, lege 8 Credits aus der Bank auf sie.\n1 Aktion: Nimm bis zu 3 Credits von dieser Karte in deinen Creditvorrat.\nWenn keine Credits mehr auf dieser Karte liegen, trashe sie.",
         flavorText: "„Lass was für die Nachtschicht.“",
         capabilityText: [
           { capabilityKey: withdraw, actionLabel: "Credits nehmen" },
@@ -46,7 +46,7 @@ export const cardSpec = {
       faction: "neutral_demo",
       subtypes: [],
       numeric: {
-        installCost: 1,
+        installCost: 0,
         memoryCost: null,
         rezCost: null,
         trashCost: null,
@@ -61,7 +61,7 @@ export const cardSpec = {
         {
           kind: "add_hosted_credits",
           target: "source",
-          amount: 9,
+          amount: 8,
           visibility: "public",
         },
       ],

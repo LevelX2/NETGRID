@@ -66,6 +66,13 @@ export type CardCreditGainContinuation =
       creditGainOrdinal: number;
     }
   | {
+      kind: "corp_discard_gain_draw";
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      sourceAbilityId: CanonicalCapabilityId;
+      turnSerial: number;
+    }
+  | {
       kind: "corp_root_rez_obligation";
       sourceCardId: CardInstanceId;
       sourceDefinitionId: CardDefinitionId;

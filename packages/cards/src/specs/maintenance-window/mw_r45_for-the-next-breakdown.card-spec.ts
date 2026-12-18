@@ -1,4 +1,4 @@
-import { cardDefinitionId, type CardSpec } from "../..";
+import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you install this hardware, put 3 credits from the bank on it. Spend these credits only on normal maintenance actions of your installed cards. Trash this hardware when it has no credits left. If you spent its last credit on normal maintenance, you may draw 1 card after that maintenance is complete.",
+      "When you install this hardware, put 2 credits from the bank on it. Spend these credits only on normal maintenance actions of your installed cards. When you would suffer meat damage, you may trash this hardware to prevent 1 of that damage. Trash this hardware immediately when it has no credits left.",
     localizations: {
       de: {
         title: "Koffer für alle Fälle",
         rulesText:
-          "Lege bei Installation 3 Credits aus der Bank hierauf. Nutze sie nur für normale Wartungsaktionen deiner installierten Karten. Trashe diese Hardware, sobald sie leer ist. Gibst du ihren letzten Credit für eine normale Wartung aus, darfst du nach deren Abschluss 1 Karte ziehen.",
+          "Lege bei Installation 2 Credits aus der Bank hierauf. Nutze sie nur für normale Wartungsaktionen deiner installierten Karten. Würdest du Fleischschaden erleiden, darfst du diese Hardware trashen, um 1 davon zu verhindern. Trashe sie sofort, sobald sie leer ist.",
       },
     },
   },
@@ -37,7 +37,7 @@ export const cardSpec = {
       faction: "neutral_demo",
       subtypes: [],
       numeric: {
-        installCost: 1,
+        installCost: 0,
         memoryCost: null,
         rezCost: null,
         trashCost: null,
@@ -52,7 +52,7 @@ export const cardSpec = {
         {
           kind: "add_hosted_credits",
           target: "source",
-          amount: 3,
+          amount: 2,
           visibility: "public",
         },
       ],
@@ -62,8 +62,19 @@ export const cardSpec = {
       usableFor: ["normal_maintenance"],
       availability: "runner_installed",
       onEmpty: "trash_source",
-      drawAfterLastMaintenanceCredit: 1,
     },
+    damagePreventionSources: [
+      {
+        capabilityKey: capabilityKey("damage_prevention_sources_trash_source"),
+        addressability: ["plan", "action", "quote", "debug"],
+        kind: "damage_prevention",
+        damageTypes: ["meat"],
+        amount: 1,
+        cost: { kind: "trash_source" },
+        priority: 120,
+        visibility: "public",
+      },
+    ],
   },
   printings: [
     {

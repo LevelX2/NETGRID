@@ -49,7 +49,7 @@ export const cardSpec = {
       },
       playCost: {
         kind: "fixed",
-        credits: 1,
+        credits: 0,
       },
       strength: {
         kind: "not_applicable",

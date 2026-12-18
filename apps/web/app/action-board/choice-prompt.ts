@@ -194,6 +194,8 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptRemoveWear");
     case "spare_part_lock":
       return actionPresentationText(locale, "choicePromptSparePartLock");
+    case "spare_part_salvage":
+      return actionPresentationText(locale, "choicePromptSparePartSalvage");
     case "spare_part_return":
       return actionPresentationText(locale, "choicePromptSparePartReturn");
     case "program_reserve":
@@ -260,7 +262,10 @@ export function choicePromptPresentationLabel(
     case "negotiated_exchange_targets":
       return actionPresentationText(locale, "choicePromptNegotiationTargets");
     case "selective_virus_counter_removal":
-      return actionPresentationText(locale,"choicePromptSelectiveVirusRemoval");
+      return actionPresentationText(
+        locale,
+        "choicePromptSelectiveVirusRemoval",
+      );
     case "damage_control_virus_choice":
       return actionPresentationText(locale, "choicePromptDamageControlVirus");
     case "damage_control_ice_trash":
@@ -564,11 +569,15 @@ export function choicePromptPresentationLabel(
         { amount: encounterAugmentationAmount(choice) },
       );
     case "runner_connection_upkeep":
-      return actionPresentationText(locale,"choiceConnectionUpkeepPrompt");
+      return actionPresentationText(locale, "choiceConnectionUpkeepPrompt");
     case "scored_agenda_host_operations":
-      return actionPresentationText(locale,"choicePromptScoredAgendaHostOperations",{
-        amount:choice.maxSelections,
-      });
+      return actionPresentationText(
+        locale,
+        "choicePromptScoredAgendaHostOperations",
+        {
+          amount: choice.maxSelections,
+        },
+      );
     case "successful_run_counter_sabotage": {
       const prompt = counterSabotagePrompt(choice, locale);
       if (!prompt) throw Error("counter_sabotage_choice_prompt_missing");
@@ -658,7 +667,9 @@ export function choicePromptPresentationLabel(
     case "credit_loss_spend":
       return actionPresentationText(locale, "choicePromptCreditLossSpend");
     case "deck_host_switch":
-      return actionPresentationText(locale, "choicePromptDeckHostSwitch", { card: titleOf(choice.sourceCardDefinitionId) });
+      return actionPresentationText(locale, "choicePromptDeckHostSwitch", {
+        card: titleOf(choice.sourceCardDefinitionId),
+      });
     case "damage_prevention":
       return actionPresentationText(
         locale,

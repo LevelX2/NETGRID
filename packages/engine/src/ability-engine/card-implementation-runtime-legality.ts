@@ -191,10 +191,14 @@ export function canResolveActivatedCardImplementationAbility(
     if (effect.kind === "runner_choose_public_virus_counter")
       return singleVirusCounterTargets(state).length > 0;
     if (effect.kind === "corp_install_hq_in_sequence")
-      return (!effect.sameFortThenRoll || sourceCardId !== undefined) &&
+      return (
+        (!effect.sameFortThenRoll || sourceCardId !== undefined) &&
         deps.canStartCorpHqInstallSequence?.(
-          effectLegalityState, effect.count, effect.sameFortThenRoll ? sourceCardId : undefined,
-        ) === true;
+          effectLegalityState,
+          effect.count,
+          effect.sameFortThenRoll ? sourceCardId : undefined,
+        ) === true
+      );
     if (effect.kind === "expose_concealed_runner_resource")
       return concealedRunnerResourceExposureSlots(state).length > 0;
     if (effect.kind === "grant_runner_hardware_install_action")
@@ -214,6 +218,7 @@ export function canResolveActivatedCardImplementationAbility(
     }
     if (
       effect.kind === "corp_draw_then_discard" ||
+      effect.kind === "corp_discard_then_gain_draw" ||
       effect.kind === "corp_rd_top_reorder_then_draw" ||
       effect.kind === "corp_faceup_archives_card_to_rd_bottom"
     ) {
@@ -356,6 +361,7 @@ export function assertOnPlayCardImplementationAbilityCanResolve(
     ability.condition?.kind === "all_of" ||
     ability.condition?.kind === "credit_pool_at_least" ||
     ability.condition?.kind === "corp_installed_ice_last_turn" ||
+    ability.condition?.kind === "corp_has_installed_unrezzed_ice" ||
     ability.condition?.kind === "runner_installed_program_or_hardware_this_turn"
   )
     throw Object.assign(

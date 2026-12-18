@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Choose a fort and optionally 1 face-up spare part on a Corp card installed there. Run that fort. The chosen part cannot be installed during this run. On success at the chosen fort, before access, gain 2 credits even if you chose no part. Then put the chosen part into Archives face up if it is still on the same card there.",
+      "Make a run. If successful, gain 2 credits. Then you may salvage 1 face-up spare part from either side, on any fort or in a score area, to gain 1 additional credit. Put that part face up in its owner’s Archives or heap without trashing it.",
     localizations: {
       de: {
         title: "Wo ist die Lieferung?",
         rulesText:
-          "Wähle ein Fort und optional 1 offenes Ersatzteil auf einer dort installierten Korp-Karte. Starte dort einen Run. Das gewählte Teil darf in diesem Run nicht installiert werden. Bei Erfolg am gewählten Fort vor dem Zugriff: Erhalte 2 Credits, auch ohne Teil. Liegt das gewählte Teil dort noch auf derselben Karte, lege es dann offen ins Archiv.",
+          "Führe einen Run durch. Erhalte bei Erfolg 2 Credits. Du darfst dann 1 offenes Ersatzteil einer beliebigen Seite verwerten, um 1 zusätzlichen Credit zu erhalten. Lege das Teil offen ins Archiv beziehungsweise in die Runner-Ablage. Das zählt nicht als Trashen.",
       },
     },
   },
@@ -43,7 +43,7 @@ export const cardSpec = {
         advancementRequirement: null,
         agendaPoints: null,
       },
-      playCost: { kind: "fixed", credits: 1 },
+      playCost: { kind: "fixed", credits: 0 },
       strength: { kind: "not_applicable" },
     },
     abilities: [
@@ -56,9 +56,11 @@ export const cardSpec = {
           {
             kind: "make_run",
             target: { kind: "chosen_server" },
-            successfulRunMustMatchChosenTarget: true,
             successfulRunBeforeAccessCreditGain: 2,
-            lockSparePartOnRun: true,
+            successfulRunReturnSparePart: {
+              kind: "salvage_public_spare_part",
+              credits: 1,
+            },
             visibility: "public",
           },
         ],

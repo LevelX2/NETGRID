@@ -401,7 +401,9 @@ export type CardEffectMakeRunOptions = {
   successfulRunBeforeAccessCreditGain?: number;
   successfulRunHardwareInstallMaxCost?: number;
   lockSparePartOnRun?: true;
-  successfulRunReturnSparePart?: true;
+  successfulRunReturnSparePart?:
+    | true
+    | { kind: "salvage_public_spare_part"; credits: number };
   successfulRunRequiresCorpCredits?: boolean;
   successfulRunPrivateLookCount?: number;
   successfulRunRdTopReorderCount?: number;

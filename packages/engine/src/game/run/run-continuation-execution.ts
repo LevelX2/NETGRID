@@ -1,3 +1,4 @@
+import { applyEncounterCompletionIceCounters } from "./encounter-completion-ice-counters";
 import { startAccessedIceInstallation } from "../access/accessed-ice-installation";
 import { openCorpPaidRunSubroutine } from "./corp-paid-run-subroutine";
 import { openPrintedFortAdvance } from "./printed-fort-advance";
@@ -489,6 +490,7 @@ export function continueRun(
   );
   if (postEncounterDamage.suspended) return;
   if (state.winner) return;
+  applyEncounterCompletionIceCounters(state, subroutines, legalAction);
   cleanupEncounterDurationMarkers(host.encounter.resolutionHost(), legalAction);
   host.cleanup.resetBreakerStrength();
   if (ended) {

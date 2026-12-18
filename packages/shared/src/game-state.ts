@@ -466,6 +466,13 @@ export type GameState = {
         stage: "drawing" | "choose";
       }
     | {
+        kind: "discard_gain_draw";
+        sourceId: CardInstanceId;
+        sourceDefinitionId: CardDefinitionId;
+        sourceAbilityId: CanonicalCapabilityId;
+        turnSerial: number;
+      }
+    | {
         kind: "archives_bottom";
         sourceId: CardInstanceId;
         sourceDefinitionId: CardDefinitionId;

@@ -28,12 +28,15 @@ export type OnPlayCardAbilityCostImplementation =
 export type CardConditionImplementation =
   | { kind: "source_fort_no_successful_run_last_runner_turn" }
   | { kind: "corp_installed_ice_last_turn" }
+  | { kind: "corp_has_installed_unrezzed_ice" }
+  | { kind: "corp_has_installed_ice_with_strain" }
   | { kind: "all_of"; conditions: readonly CardConditionImplementation[] }
   | { kind: "credit_pool_at_least"; side: "corp" | "runner"; amount: number }
   | { kind: "corp_general_credits_at_most"; amount: number }
   | { kind: "runner_is_tagged" }
   | { kind: "runner_tags_at_least"; amount: number }
   | { kind: "source_has_hosted_credits" }
+  | { kind: "source_has_no_hosted_credits" }
   | { kind: "source_has_advancement_counters"; minimum: number }
   | { kind: "runner_attempted_run_last_turn"; minimumRuns: number }
   | { kind: "runner_attempted_run_this_game"; minimumRuns: number }

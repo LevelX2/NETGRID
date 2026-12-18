@@ -221,7 +221,11 @@ export type RunState = {
   accessServerOverride?: Exclude<ServerId, "new_remote">;
   cyberPsychosisQuoteBoundary?: true;
   /** A pile-only replacement never changes run success or the installed root. */
-  centralPileShunt?: { from: "hq" | "rd"; to: "hq" | "rd"; sourceDefinitionId: CardDefinitionId };
+  centralPileShunt?: {
+    from: "hq" | "rd";
+    to: "hq" | "rd";
+    sourceDefinitionId: CardDefinitionId;
+  };
   successfulRunServerOverride?: Exclude<ServerId, "new_remote">;
   freeTrashAccessZones?: Array<"rd" | "hq">;
   /** A once-per-run privilege for the stored pile of the bound central only. */
@@ -333,7 +337,9 @@ export type RunState = {
   hardwareSearchStage?: "offer" | "select" | "resume";
   lockSparePartOnRun?: true;
   lockedSparePart?: { id: string; hostId: string; serverId: ServerId };
-  successfulRunReturnSparePart?: true;
+  successfulRunReturnSparePart?:
+    | true
+    | { kind: "salvage_public_spare_part"; credits: number };
   successfulRunRequiresCorpCredits?: boolean;
   successfulRunPrivateLookCount?: number;
   /** Private Runner permutation before breach construction; consumed once. */

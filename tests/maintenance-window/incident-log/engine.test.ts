@@ -19,28 +19,27 @@ import {
 } from "./fixture";
 import { installRunnerResourceForTest } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 
-it("pays costs before income, works without a recent run, and ignores old runs", () => {
+it("gains two without cash and never opens a trace merely because of a recent run", () => {
   for (const initial of [
     fixture().state,
-    ready("none").state,
-    endTurn(endTurn(ready().state, "corp"), "runner"),
+    ready("none", "modern_open", false).state,
+    ready("aborted", "modern_open", false).state,
   ]) {
-    const poor = structuredClone(initial);
-    poor.corp.credits = 0;
-    expect(operation(poor)).toBeUndefined();
-    const before = hashState(poor);
+    initial.corp.credits = 0;
+    expect(operation(initial)).toBeDefined();
+    const before = hashState(initial);
     const legal = operation(initial)!;
     expect(
-      applyAction(poor, {
-        matchId: poor.matchId,
+      applyAction(initial, {
+        matchId: initial.matchId,
         side: "corp",
         actionId: legal.actionId,
-        clientKnownStateVersion: poor.stateVersion,
+        clientKnownStateVersion: initial.stateVersion - 1,
       }).ok,
     ).toBe(false);
-    expect(hashState(poor)).toBe(before);
+    expect(hashState(initial)).toBe(before);
     const state = play(initial);
-    expect(state.corp.credits).toBe(initial.corp.credits + 2);
+    expect(state.corp.credits).toBe(2);
     expect(state.corp.clicks).toBe(initial.corp.clicks - 1);
     expect(state.pendingChoice).toBeUndefined();
     expect(state.trace).toBeUndefined();
@@ -49,8 +48,8 @@ it("pays costs before income, works without a recent run, and ignores old runs",
   }
 });
 
-it.each(["success", "ended", "aborted"] as const)(
-  "offers exactly one optional trace after a %s run; decline keeps income",
+it.each(["success", "ended", "aborted", "none"] as const)(
+  "offers exactly one optional trace with strained ICE and %s run history; decline keeps income",
   (outcome) => {
     const initial = ready(outcome).state;
     const opened = play(initial);
@@ -125,6 +124,7 @@ it("several runs still offer only one trace and ordinary tag avoidance prevents 
   let state = endTurn(f.state, "corp");
   state = run(run(state, "aborted"), "aborted");
   const initial = endTurn(state, "runner");
+  initial.cardInstances[f.ice]!.counters = { strain: 2 };
   state = choose(choose(choose(play(initial), "trace"), "bid_0"), "bid_0");
   expect(state.pendingChoice?.source).toContain("event_modification");
   const prevent = state.pendingChoice!.options.find(

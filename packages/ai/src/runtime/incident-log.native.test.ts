@@ -20,10 +20,10 @@ import {
 } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 
 afterEach(resetResidentPlanPortfolioMemory);
-it.each(["none", "aborted"] as const)(
-  "natively plays the income operation with %s recent runs",
-  (outcome) => {
-    const initial = ready(outcome).state;
+it.each([false, true] as const)(
+  "natively plays the income operation with strained ICE = %s without previous run",
+  (strained) => {
+    const initial = ready("none", "modern_open", strained).state;
     for (const id of [...initial.corp.hq]) {
       if (initial.cardInstances[id]!.definitionId === 728) continue;
       removeEverywhere(initial, id);
@@ -32,7 +32,7 @@ it.each(["none", "aborted"] as const)(
     }
     const input = buildAiDecisionInput(initial, "corp", {
       difficulty: "hard",
-      decisionId: "incident-log-play-" + outcome,
+      decisionId: "incident-log-play-" + strained,
       ownDeckSnapshot: {
         deckSnapshotId: corpDeck.id,
         side: "corp",
@@ -58,7 +58,7 @@ it.each(["none", "aborted"] as const)(
     if (!result.ok) throw Error(JSON.stringify(result.error));
     expect(result.state.corp.credits).toBe(3);
     expect(result.state.pendingChoice?.source).toBe(
-      outcome === "none" ? undefined : "card_effect.optional_trace",
+      strained ? "card_effect.optional_trace" : undefined,
     );
     assertReplay(initial, result.state);
   },
@@ -234,7 +234,7 @@ it.each(["modern_open", "classic_blind", "classic_blind_corp_ties"] as const)(
   },
 );
 
-it("finances the actual source cost before spending the later income on a lethal route", () => {
+it("plays the zero-cost source before funding the later lethal route", () => {
   const initial = ready("aborted").state;
   initial.corp.credits = 0;
   initial.runner.credits = 0;
@@ -277,7 +277,10 @@ it("finances the actual source cost before spending the later income on a lethal
     const action = input.legalActions.find(
       (a) => a.actionId === decision.actionId,
     )!;
-    if (n === 0) expect(action.type).toBe("gain_credit");
+    if (n === 0) {
+      expect(action.type).toBe("play_operation");
+      expect(initial.cardInstances[action.source]?.definitionId).toBe(728);
+    }
     const result = applyAction(state, {
       matchId: state.matchId,
       side: "corp",

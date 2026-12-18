@@ -273,6 +273,14 @@ export type CorpHandArchiveEffectImplementation =
       visibility: "hidden_info_barrier";
     }
   | {
+      /** A required HQ choice, then ordinary income, then an optional draw count. */
+      kind: "corp_discard_then_gain_draw";
+      target: "any_hq_card" | "ice_in_hq";
+      gainCredits: number;
+      drawCount: number;
+      visibility: "hidden_info_barrier";
+    }
+  | {
       kind: "corp_faceup_archives_card_to_rd_bottom";
       excludeAgendas: true;
       visibility: "hidden_info_barrier";
@@ -283,7 +291,11 @@ export type GainCreditsEffectImplementation = {
   recipient: "controller" | "runner" | "corp";
   amount: number;
   condition?:
-    | { kind: "controller_has_installed_unrezzed_ice" }
+    | {
+        kind: "controller_has_installed_unrezzed_ice";
+        /** Unspecified: the printed amount is an optional additional gain. */
+        amountIfMet?: number;
+      }
     | { kind: "per_installed_runner_resource_subtype"; subtype: string }
     | { kind: "controller_completed_normal_maintenance"; amountIfMet: number }
     | {
@@ -609,6 +621,7 @@ export type IgnoreRunnerIceStrengthReductionsEffectImplementation = {
 export type DrawCardsEffectImplementation = {
   kind: "draw_cards";
   deckEnd?: "bottom";
+  condition?: { kind: "corp_has_installed_overloaded_card" };
   recipient: "controller" | "runner" | "corp";
   amount: number;
   visibility: EventVisibilityClass;
@@ -881,7 +894,9 @@ export type TraceEffectImplementation = {
   kind: "trace";
   traceLimit: number;
   /** Evaluated at this effect, never as a restriction on playing the card. */
-  condition?: { kind: "runner_attempted_run_last_turn"; minimumRuns: number };
+  condition?:
+    | { kind: "runner_attempted_run_last_turn"; minimumRuns: number }
+    | { kind: "corp_has_installed_ice_with_strain" };
   /** A separate decision before the ordinary trace lifecycle; must be the final effect. */
   optional?: true;
   additionalPlayCostPerTraceLimitPointAboveZero?: number;
@@ -951,7 +966,9 @@ export type MakeRunEffectImplementation = {
   /** Optional free install from the stack before access, capped at the printed hardware price. */
   successfulRunHardwareInstallMaxCost?: number;
   lockSparePartOnRun?: true;
-  successfulRunReturnSparePart?: true;
+  successfulRunReturnSparePart?:
+    | true
+    | { kind: "salvage_public_spare_part"; credits: number };
   successfulRunRequiresCorpCredits?: boolean;
   successfulRunPrivateLookCount?: number;
   successfulRunRdTopReorderCount?: number;

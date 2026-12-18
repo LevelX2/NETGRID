@@ -117,6 +117,7 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "iceEncounter",
   // Conditional post-pass income is not guaranteed funding.
   "multiSubtypeIcePass",
+  "encounterCompletionIceCounters",
   "icebreakerAbilities",
   "icebreakerCreditSourceRestriction",
   "icebreakerEncounterStrengthBonus",

@@ -10,14 +10,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "While Boreas is the outermost piece of ice on its data fort, it has +3 strength.\n\n→ End the run.",
+      "While Boreas is the outermost piece of ice on its data fort, it has +3 strength.\n\n→ The Runner loses up to 2 credits.\n→ End the run.\n→ End the run.",
     flavorText:
       "A wind whistled outside the gate that no forecast had predicted.",
     localizations: {
       de: {
         title: "Boreas",
         rulesText:
-          "Solange Boreas das äußerste ICE seines Datenforts ist, hat es +3 Stärke.\n\n→ Beende den Run.",
+          "Solange Boreas das äußerste ICE seines Datenforts ist, hat es +3 Stärke.\n\n→ Der Runner verliert bis zu 2 Credits.\n→ Beende den Run.\n→ Beende den Run.",
         flavorText:
           "Vor dem Tor pfiff ein Wind, der auf keinem Wetterplan stand.",
       },
@@ -45,7 +45,7 @@ export const cardSpec = {
       numeric: {
         installCost: null,
         memoryCost: null,
-        rezCost: 3,
+        rezCost: 5,
         trashCost: null,
         advancementRequirement: null,
         agendaPoints: null,
@@ -74,7 +74,18 @@ export const cardSpec = {
     ],
     printedSubroutines: [
       {
+        capabilityKey: capabilityKey("printed_subroutines_runner_lose_credits"),
+        addressability: ["plan", "action", "quote", "debug"],
+        kind: "runner_lose_credits",
+        amount: 2,
+      },
+      {
         capabilityKey: capabilityKey("printed_subroutines_end_the_run"),
+        addressability: ["plan", "action", "quote", "debug"],
+        kind: "end_the_run",
+      },
+      {
+        capabilityKey: capabilityKey("printed_subroutines_end_the_run_a"),
         addressability: ["plan", "action", "quote", "debug"],
         kind: "end_the_run",
       },

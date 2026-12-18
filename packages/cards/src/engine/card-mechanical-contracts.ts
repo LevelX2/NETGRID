@@ -74,6 +74,14 @@ export type CorpRootRezCreditOutcomeImplementation = {
  * below. Remove this container after the final set cutover.
  */
 export type CardMechanicalDefinition = {
+  /** Add persistent ICE counters only after all printed/effective encounter
+   * subroutines were actually broken, optionally by this one source. */
+  encounterCompletionIceCounters?: {
+    when: "all_subroutines_broken" | "all_subroutines_broken_by_source";
+    counterType: "strain";
+    amount: number;
+    visibility: "public";
+  };
   /** Persistent installed-card maintenance with an explicit state-action repair. */
   maintenance?: {
     repair: {
@@ -650,6 +658,7 @@ type CanonicalMechanicalFamilies = Omit<
   Pick<
     MechanicsOnly<CardMechanicalDefinition>,
     | "corpRootRezCreditOutcome"
+    | "encounterCompletionIceCounters"
     | "creditLossRecovery"
     | "advanceable"
     | "rezRestriction"

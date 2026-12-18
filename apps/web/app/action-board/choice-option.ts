@@ -99,17 +99,32 @@ function specificOptionLabel(data: OptionContext): string | undefined {
     case "accessed_ice_installation": {
       const target = metadata?.targetDefinitionId;
       const serverId = metadata?.targetServerId;
-      if (!target || !serverId) throw Error("accessed_ice_choice_missing_visible_binding");
-      const ice = publicCardTitle(target, cardPresentationsById, normalizedLocale === "de" ? "de" : "en") ?? metadata?.targetTitle;
+      if (!target || !serverId)
+        throw Error("accessed_ice_choice_missing_visible_binding");
+      const ice =
+        publicCardTitle(
+          target,
+          cardPresentationsById,
+          normalizedLocale === "de" ? "de" : "en",
+        ) ?? metadata?.targetTitle;
       if (!ice) return option.label;
       const fort = localizedServerDisplayLabel(serverId, normalizedLocale);
-      return actionPresentationText(locale, "choiceAccessedIceFort", { ice, fort });
+      return actionPresentationText(locale, "choiceAccessedIceFort", {
+        ice,
+        fort,
+      });
     }
     case "corp_program_install_software_marker": {
       if (option.id === "pass")
-        return actionPresentationText(locale, "choiceProgramSoftwareMarkDecline");
-      if (option.id !== "mark" || typeof metadata?.creditCost !== "number" ||
-          !isCardDefinitionId(metadata.targetDefinitionId))
+        return actionPresentationText(
+          locale,
+          "choiceProgramSoftwareMarkDecline",
+        );
+      if (
+        option.id !== "mark" ||
+        typeof metadata?.creditCost !== "number" ||
+        !isCardDefinitionId(metadata.targetDefinitionId)
+      )
         throw Error("software_marker_option_presentation_unbound");
       const card = requirePublicCardTitle(
         metadata.targetDefinitionId,
@@ -117,7 +132,8 @@ function specificOptionLabel(data: OptionContext): string | undefined {
         normalizedLocale === "de" ? "de" : "en",
       );
       return actionPresentationText(locale, "choiceProgramSoftwareMarkPay", {
-        card, amount: metadata.creditCost,
+        card,
+        amount: metadata.creditCost,
       });
     }
     case "negotiated_exchange_amount": {
@@ -148,18 +164,38 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       });
     }
     case "local_install_then_die_advance":
-      return actionPresentationText(locale, option.id === "advance" ? "choicePlaceLocalDieAdvance" : "choicePass");
+      return actionPresentationText(
+        locale,
+        option.id === "advance" ? "choicePlaceLocalDieAdvance" : "choicePass",
+      );
     case "selective_virus_counter_removal": {
-      const location=metadata?.targetServerId
-        ? localizedServerDisplayLabel(metadata.targetServerId,normalizedLocale)
-        : cardTitle ?? (metadata?.targetTitle==="Korp"
-          ? actionPresentationText(locale,"choiceNegotiationLocationCorp")
-          : metadata?.targetTitle ?? actionPresentationText(locale,"choiceNegotiationLocationCorp"));
-      const target=metadata?.targetIcePosition===undefined ? location :
-        actionPresentationText(locale,"choiceSelectiveVirusIceLocation",{location,position:metadata.targetIcePosition});
-      const kind=metadata?.optionKind;
-      const name=kind && kind!=="virus" ? kind.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase()) : "";
-      return actionPresentationText(locale,"choiceSelectiveVirusCounter",{location:target,number:metadata?.amount??1,name});
+      const location = metadata?.targetServerId
+        ? localizedServerDisplayLabel(metadata.targetServerId, normalizedLocale)
+        : (cardTitle ??
+          (metadata?.targetTitle === "Korp"
+            ? actionPresentationText(locale, "choiceNegotiationLocationCorp")
+            : (metadata?.targetTitle ??
+              actionPresentationText(
+                locale,
+                "choiceNegotiationLocationCorp",
+              ))));
+      const target =
+        metadata?.targetIcePosition === undefined
+          ? location
+          : actionPresentationText(locale, "choiceSelectiveVirusIceLocation", {
+              location,
+              position: metadata.targetIcePosition,
+            });
+      const kind = metadata?.optionKind;
+      const name =
+        kind && kind !== "virus"
+          ? kind.replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase())
+          : "";
+      return actionPresentationText(locale, "choiceSelectiveVirusCounter", {
+        location: target,
+        number: metadata?.amount ?? 1,
+        name,
+      });
     }
     case "damage_control_virus_choice":
       return actionPresentationText(locale, "choiceDamageControlVirus", {
@@ -182,17 +218,23 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       });
     case "local_install_then_die_install":
     case "corp_install_hq_in_sequence":
-      return actionPresentationText(locale, metadata?.secondaryAmount !== undefined ? "choiceLocalInstallDieIce" : "choiceDamageControlInstall", {
-        position: metadata?.secondaryAmount ?? 0,
-        card: cardTitle ?? option.label,
-        fort: metadata?.targetServerId
-          ? localizedServerDisplayLabel(
-              metadata.targetServerId,
-              normalizedLocale,
-            )
-          : option.label,
-        cost: metadata?.creditCost ?? 0,
-      });
+      return actionPresentationText(
+        locale,
+        metadata?.secondaryAmount !== undefined
+          ? "choiceLocalInstallDieIce"
+          : "choiceDamageControlInstall",
+        {
+          position: metadata?.secondaryAmount ?? 0,
+          card: cardTitle ?? option.label,
+          fort: metadata?.targetServerId
+            ? localizedServerDisplayLabel(
+                metadata.targetServerId,
+                normalizedLocale,
+              )
+            : option.label,
+          cost: metadata?.creditCost ?? 0,
+        },
+      );
     case "runner_stack_recall": {
       const stack = metadata?.amount;
       const installed = metadata?.secondaryAmount;
@@ -545,6 +587,13 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       return actionPresentationText(locale, "choiceLockSparePart", {
         card: cardTitle,
       });
+    case "spare_part_salvage":
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choicePass");
+      if (!cardTitle) throw Error("spare_part_salvage_title_missing");
+      return actionPresentationText(locale, "choiceSalvageSparePart", {
+        card: cardTitle,
+      });
     case "spare_part_return":
       if (option.value === "decline")
         return actionPresentationText(locale, "choicePass");
@@ -624,12 +673,27 @@ function specificOptionLabel(data: OptionContext): string | undefined {
         throw new Error("trash_prevention_target_presentation_missing");
       return cardTitle;
     case "deck_host_switch": {
-      const target = publicCardTitle(metadata?.targetDefinitionId, cardPresentationsById, normalizedLocale) ?? cardTitle ?? option.label;
+      const target =
+        publicCardTitle(
+          metadata?.targetDefinitionId,
+          cardPresentationsById,
+          normalizedLocale,
+        ) ??
+        cardTitle ??
+        option.label;
       if (metadata?.optionKind === "restore_parked_deck")
-        return actionPresentationText(locale, "choiceRestoreHostedDeck", { target });
+        return actionPresentationText(locale, "choiceRestoreHostedDeck", {
+          target,
+        });
       const credits = metadata?.creditCost ?? 0;
       const points = metadata?.deckHostInstallAgendaPointCost ?? 0;
-      return actionPresentationText(locale, points ? "choiceInstallHostedDeckWithPoints" : "choiceInstallHostedDeck", { target, credits, creditUnit: creditLabel(credits), points });
+      return actionPresentationText(
+        locale,
+        points
+          ? "choiceInstallHostedDeckWithPoints"
+          : "choiceInstallHostedDeck",
+        { target, credits, creditUnit: creditLabel(credits), points },
+      );
     }
     case "damage_prevention":
       return damagePreventionOption(data);
@@ -823,18 +887,33 @@ function specificOptionLabel(data: OptionContext): string | undefined {
     case "encounter_counter_subroutine":
       return encounterCounterSubroutineOption(data);
     case "runner_connection_upkeep":
-      return option.id==="take_tag"
-        ? actionPresentationText(locale,"choiceConnectionUpkeepTag")
-        : actionPresentationText(locale,"choiceConnectionUpkeepTrash",{card:cardTitle??option.label});
+      return option.id === "take_tag"
+        ? actionPresentationText(locale, "choiceConnectionUpkeepTag")
+        : actionPresentationText(locale, "choiceConnectionUpkeepTrash", {
+            card: cardTitle ?? option.label,
+          });
     case "scored_agenda_host_operations": {
       const zone = metadata?.optionKind;
       const position = metadata?.amount;
-      const name = cardTitle ?? (isCardDefinitionId(metadata?.targetDefinitionId)
-        ? requirePublicCardTitle(metadata.targetDefinitionId,cardPresentationsById,normalizedLocale) : undefined);
-      if (!name || (zone !== "hq" && zone !== "archives") || typeof position !== "number")
+      const name =
+        cardTitle ??
+        (isCardDefinitionId(metadata?.targetDefinitionId)
+          ? requirePublicCardTitle(
+              metadata.targetDefinitionId,
+              cardPresentationsById,
+              normalizedLocale,
+            )
+          : undefined);
+      if (
+        !name ||
+        (zone !== "hq" && zone !== "archives") ||
+        typeof position !== "number"
+      )
         throw Error("scored_agenda_operation_option_unbound");
-      return actionPresentationText(locale,"choiceScoredAgendaHostOperation",{
-        card:name,location:localizedServerDisplayLabel(zone,normalizedLocale),position,
+      return actionPresentationText(locale, "choiceScoredAgendaHostOperation", {
+        card: name,
+        location: localizedServerDisplayLabel(zone, normalizedLocale),
+        position,
       });
     }
     case "installed_ice_trash_protection": {
@@ -898,12 +977,16 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       if (option.id === "decline")
         return actionPresentationText(locale, "choicePass");
       if (option.paidBreakCountertraceQuote?.hostedAgenda && cardTitle)
-        return actionPresentationText(locale,"choiceHostedCountertrace",{
-          card:cardTitle,
-          host:requirePublicCardTitle(option.paidBreakCountertraceQuote.hostedAgenda.definitionId,cardPresentationsById,normalizedLocale),
-          position:Number(metadata?.amount),
-          trace:option.paidBreakCountertraceQuote.traceLimit,
-          credits:option.paidBreakCountertraceQuote.playCredits,
+        return actionPresentationText(locale, "choiceHostedCountertrace", {
+          card: cardTitle,
+          host: requirePublicCardTitle(
+            option.paidBreakCountertraceQuote.hostedAgenda.definitionId,
+            cardPresentationsById,
+            normalizedLocale,
+          ),
+          position: Number(metadata?.amount),
+          trace: option.paidBreakCountertraceQuote.traceLimit,
+          credits: option.paidBreakCountertraceQuote.playCredits,
         });
       if (option.paidBreakCountertraceQuote && cardTitle)
         return actionPresentationText(
@@ -966,18 +1049,34 @@ function specificOptionLabel(data: OptionContext): string | undefined {
     }
     case "corp_paid_rd_maintenance_search": {
       const id = metadata?.targetDefinitionId;
-      const title = publicCardTitle(id, cardPresentationsById, normalizedLocale) ?? cardTitle;
-      return title ? actionPresentationText(locale, "choiceCriticalPathTake", { card: title }) : undefined;
+      const title =
+        publicCardTitle(id, cardPresentationsById, normalizedLocale) ??
+        cardTitle;
+      return title
+        ? actionPresentationText(locale, "choiceCriticalPathTake", {
+            card: title,
+          })
+        : undefined;
     }
     case "corp_paid_multicompile": {
       if (option.id === "commit" && typeof metadata?.amount === "number")
-        return actionPresentationText(locale, "choiceMulticompileCommit", { count: metadata.amount });
+        return actionPresentationText(locale, "choiceMulticompileCommit", {
+          count: metadata.amount,
+        });
       const { creditCost, targetServerId, amount } = metadata ?? {};
-      if (!cardTitle || typeof creditCost !== "number" || !targetServerId || typeof amount !== "number") return undefined;
+      if (
+        !cardTitle ||
+        typeof creditCost !== "number" ||
+        !targetServerId ||
+        typeof amount !== "number"
+      )
+        return undefined;
       return actionPresentationText(locale, "choiceMulticompileAdd", {
         card: cardTitle,
         server: localizedServerDisplayLabel(targetServerId, normalizedLocale),
-        position: amount, amount: creditCost, credits: creditLabel(creditCost),
+        position: amount,
+        amount: creditCost,
+        credits: creditLabel(creditCost),
       });
     }
     case "corp_root_support_install":

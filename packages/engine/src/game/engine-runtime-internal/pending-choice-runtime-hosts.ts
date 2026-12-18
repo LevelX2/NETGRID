@@ -70,6 +70,7 @@ import { resolveFirstDamageDrawChoice } from "../damage/first-damage-rewards";
 import {
   finishCorpHandArchiveDraw,
   resolveCorpHandArchiveChoice,
+  resumeCorpDiscardGainDraw,
   type CorpHandArchiveResumeHost,
 } from "../hidden-zone/corp-hand-archive";
 import { completeCurrentBreachAccess } from "../access/access-breach-lifecycle";
@@ -887,6 +888,9 @@ export function createPendingChoiceRuntimeHosts(
           legalAction,
           continuation,
         );
+        return;
+      case "corp_discard_gain_draw":
+        resumeCorpDiscardGainDraw(state, legalAction, continuation);
         return;
       case "corp_root_rez_obligation":
         resumeObligationDebtRootRezAfterCreditGain(

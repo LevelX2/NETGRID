@@ -11,13 +11,13 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "At the start of your turn, gain 1 credit if you initiated at least 1 run during your last turn.",
+      "When you start a run, if there are no credits on Lena, put 1 credit from the bank on her. At the start of your turn, take that credit into your credit pool, if present.",
     flavorText: "“Send me the report once you’ve had some sleep.” — Lena",
     localizations: {
       de: {
         title: "Lena zahlt pünktlich",
         rulesText:
-          "Zu Beginn deines Zugs erhältst du 1 Credit, falls du in deinem letzten Zug mindestens 1 Run begonnen hast.",
+          "Wenn du einen Run beginnst und auf Lena keine Credits liegen, lege 1 Credit aus der Bank auf sie. Zu Beginn deines Zuges nimm diesen Credit in deinen Vorrat, falls vorhanden.",
         flavorText: "„Schick mir den Bericht, wenn du ausgeschlafen hast.“ — Lena",
       },
     },
@@ -49,13 +49,27 @@ export const cardSpec = {
       strength: { kind: "not_applicable" },
     },
     lifecycle: {
+      on_runner_run_start: [
+        {
+          condition: { kind: "source_has_no_hosted_credits" },
+          effects: [
+            {
+              kind: "add_hosted_credits",
+              target: "source",
+              amount: 1,
+              visibility: "public",
+            },
+          ],
+        },
+      ],
       start_of_runner_turn: [
         {
           simultaneousResolution: { kind: "order_independent_between_copies" },
-          condition: { kind: "runner_attempted_run_last_turn", minimumRuns: 1 },
+          condition: { kind: "source_has_hosted_credits" },
           effects: [
             {
-              kind: "gain_credits",
+              kind: "take_hosted_credits",
+              source: "source",
               recipient: "controller",
               amount: 1,
               visibility: "public",

@@ -3,18 +3,20 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(628),
-    title: "Night-Shift Supplies",
+    title: "Send Backup",
     side: "corp",
     cardType: "operation",
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
-    rulesText: "Draw 4 cards.",
+    rulesText:
+      "Draw 2 cards. If you have at least 1 installed overloaded card, draw 2 additional cards.",
     flavorText: "The delivery note said tools. The crates said: by morning.",
     localizations: {
       de: {
-        title: "Nachschub für die Nachtschicht",
-        rulesText: "Ziehe 4 Karten.",
+        title: "Wir brauchen Verstärkung",
+        rulesText:
+          "Ziehe 2 Karten. Falls du mindestens 1 eigene installierte überlastete Karte hast, ziehe 2 weitere Karten.",
         flavorText:
           "Auf dem Lieferschein stand Werkzeug. Auf den Kisten stand: bis morgen.",
       },
@@ -50,7 +52,7 @@ export const cardSpec = {
       },
       playCost: {
         kind: "fixed",
-        credits: 1,
+        credits: 0,
       },
       strength: {
         kind: "not_applicable",
@@ -66,7 +68,14 @@ export const cardSpec = {
           {
             kind: "draw_cards",
             recipient: "controller",
-            amount: 4,
+            amount: 2,
+            visibility: "public",
+          },
+          {
+            kind: "draw_cards",
+            recipient: "controller",
+            amount: 2,
+            condition: { kind: "corp_has_installed_overloaded_card" },
             visibility: "public",
           },
         ],

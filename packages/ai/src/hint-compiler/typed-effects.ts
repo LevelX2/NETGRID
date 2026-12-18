@@ -651,7 +651,9 @@ export function appendGenericAbilityEffect(
       timing,
       resource: "cards",
       target: "setup.draw",
-      amount: effect.amount,
+      ...(effect.condition
+        ? { amountKind: "dynamic" as const }
+        : { amount: effect.amount }),
       finite: true,
     });
     overlay.functionSignals.push("setup.draw");
@@ -666,6 +668,19 @@ export function appendGenericAbilityEffect(
       amount: effect.amount,
       finite: true,
     });
+  }
+  if (effect.kind === "corp_discard_then_gain_draw") {
+    overlay.effects.push({
+      kind: "discard",
+      scope: "hq",
+      timing,
+      resource: "cards",
+      target: "corp.hq",
+      amount: 1,
+      finite: true,
+    });
+    overlay.functionSignals.push("economy.generic");
+    if (effect.drawCount > 0) overlay.functionSignals.push("setup.draw");
   }
   if (effect.kind === "corp_random_discard_from_hq") {
     overlay.effects.push({
