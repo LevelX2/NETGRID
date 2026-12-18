@@ -2,14 +2,14 @@
   "schemaVersion": "netgrid-standard-deck-guides-v2",
   "guideSetId": "netgrid-standard-deck-guides-2.0.0",
   "catalogId": "netgrid-standard-decks-1.0.0",
-  "analyzedAt": "2026-12-15",
+  "analyzedAt": "2026-12-18",
   "guides": [
     {
       "standardDeckId": "standard_corp_express_shutdown",
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:0c6e8057",
       "sourceAnalysisHash": "deck-analysis:638dd309",
-      "sourceAnalysisInputHash": "deck-analysis-input:bc354791",
+      "sourceAnalysisInputHash": "deck-analysis-input:2873e52a",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -123,7 +123,7 @@
       "sourceDeckVersion": "1.1.0",
       "sourceDeckHash": "standard-deck:98060612",
       "sourceAnalysisHash": "deck-analysis:82821b9e",
-      "sourceAnalysisInputHash": "deck-analysis-input:b8e9deab",
+      "sourceAnalysisInputHash": "deck-analysis-input:253c03fc",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -238,7 +238,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:616120b2",
+      "sourceAnalysisInputHash": "deck-analysis-input:f484b259",
       "contentByLocale": {
         "en": {
           "summary": "Chrome Rush Bureau primarily relies on a protected remote scoring line, accelerated scoring and targeted overadvance value. In addition, the deck uses early rush score windows.",
@@ -349,7 +349,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:ffdbe77b",
+      "sourceAnalysisInputHash": "deck-analysis-input:6c2c79cc",
       "contentByLocale": {
         "en": {
           "summary": "Protected remote scoring and run redirection are supported by immediate operation economy and a finite credit campaign. Research Labs keep cards available while credits finance their use.",
@@ -460,7 +460,7 @@
         ],
         "reviewStatus": "observe"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:fd071a2a",
+      "sourceAnalysisInputHash": "deck-analysis-input:90c87c91",
       "contentByLocale": {
         "en": {
           "summary": "Sperrbezirk (Restricted Area) scores agendas behind affordable protection and redirects runs into prepared, rezzed ICE. Indiscriminate Response Team and City Surveillance add a linked control package: the Runner pays for the redrawn grip or takes tags.",
@@ -603,7 +603,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:a0bb0ba5",
+      "sourceAnalysisInputHash": "deck-analysis-input:0cf8163e",
       "contentByLocale": {
         "en": {
           "summary": "CODE ROT: Bitte eintreten v2 relies primarily on tag and trace punishment, a protected remote scoring line and concrete flatline pressure. In addition, the deck uses early rush score windows.",
@@ -716,7 +716,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:1eeadaca",
+      "sourceAnalysisInputHash": "deck-analysis-input:b16f08b1",
       "contentByLocale": {
         "en": {
           "summary": "Fast Advance, Baby relies primarily on taxing ICE layers, targeted overadvance values and a protected remote scoring line. Additionally, the deck uses uncertain remotes with ambush pressure, accelerated scoring, a distributed asset economy, early rush scoring windows and concrete flatline pressure.",
@@ -826,7 +826,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:36628e86",
+      "sourceAnalysisInputHash": "deck-analysis-input:ca2583ed",
       "contentByLocale": {
         "en": {
           "summary": "Ivory Bastion relies primarily on taxing ICE layers, a protected remote scoring line and a distributed asset economy. In addition, the deck uses early rush score windows and accelerated scoring.",
@@ -936,7 +936,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:5a10e601",
+      "sourceAnalysisInputHash": "deck-analysis-input:c6eee75a",
       "contentByLocale": {
         "en": {
           "summary": "Manhunt Pressure Bureau relies primarily on tag and trace punishment, concrete flatline pressure, a protected remote scoring line and early rush score windows.",
@@ -1048,7 +1048,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:75112ad3",
+      "sourceAnalysisInputHash": "deck-analysis-input:e2a084a4",
       "contentByLocale": {
         "en": {
           "summary": "Mumie primarily relies on a protected remote scoring line, accelerated scoring and early rush score windows. In addition, the deck uses insecure remotes with ambush pressure and concrete flatline pressure.",
@@ -1156,7 +1156,7 @@
         "secondaryStrategyIds": [],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:ce50f569",
+      "sourceAnalysisInputHash": "deck-analysis-input:3bccc782",
       "contentByLocale": {
         "en": {
           "summary": "Neon Guillotine relies primarily on tag and trace punishment, concrete flatline pressure and early rush score windows. In addition, the deck uses a protected remote scoring line.",
@@ -1259,7 +1259,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:8cb06120",
+      "sourceAnalysisInputHash": "deck-analysis-input:205e3bcf",
       "contentByLocale": {
         "en": {
           "summary": "Neon Escrow relies primarily on a protected remote scoring line, accelerated scoring and targeted overadvance value. Additionally, the deck uses uncertain remotes with ambush pressure and early rush score windows.",
@@ -1371,7 +1371,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:15082bd0",
+      "sourceAnalysisInputHash": "deck-analysis-input:a816a2bf",
       "contentByLocale": {
         "en": {
           "summary": "Original Speed v1.0 primarily relies on a protected remote scoring line, accelerated scoring and unsafe remotes with ambush pressure. In addition, the deck uses early rush score windows, targeted overadvance value and a repeatable draw engine.",
@@ -1484,7 +1484,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:360513c4",
+      "sourceAnalysisInputHash": "deck-analysis-input:c9b2ee73",
       "contentByLocale": {
         "en": {
           "summary": "Proteus Korp - Hidden Node & Region Trap relies primarily on insecure remotes with ambush pressure, a protected remote scoring line and concrete flatline pressure. Additionally, the deck uses tag and trace punishment, early rush score windows, and a resilient rez and trace reserve.",
@@ -1596,7 +1596,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:9be2ab95",
+      "sourceAnalysisInputHash": "deck-analysis-input:08bf19ee",
       "contentByLocale": {
         "en": {
           "summary": "Proteus Korp - Variable ICE Gauntlet relies primarily on concrete flatline pressure, additional action speed and early rush score windows. Additionally, the deck uses a protected remote scoring line and unsafe remotes with ambush pressure.",
@@ -1706,7 +1706,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:9b8c861d",
+      "sourceAnalysisInputHash": "deck-analysis-input:086a8776",
       "contentByLocale": {
         "en": {
           "summary": "Rent to Own War Engine relies primarily on concrete flatline pressure, tag and trace punishment, a protected remote scoring line and early rush score windows. In addition, the deck uses accelerated scoring.",
@@ -1817,7 +1817,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:6e3431a3",
+      "sourceAnalysisInputHash": "deck-analysis-input:db25bab4",
       "contentByLocale": {
         "en": {
           "summary": "Shadoe Tag & Bag relies primarily on tag and trace punishment, concrete flatline pressure and a protected remote scoring line. In addition, the deck uses additional action speed, accelerated scoring and early rush score windows.",
@@ -1927,7 +1927,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:13198b07",
+      "sourceAnalysisInputHash": "deck-analysis-input:80098118",
       "contentByLocale": {
         "en": {
           "summary": "Build a scoring remote one useful card at a time while keeping HQ stocked. Olivia turns free ICE into repeatable income; Chester, Tesseract and Rasmin make a deep server cheaper to build and more expensive to pass.",
@@ -2056,7 +2056,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:9bca8f36",
+      "sourceAnalysisInputHash": "deck-analysis-input:2eee20dd",
       "contentByLocale": {
         "en": {
           "summary": "Siren Fortress layers taxing ICE around a scoring remote. Three copies each of Efficiency Experts and Night Shift fund early rezzes. BBS Whispering Campaign replenishes the reserve between scores.",
@@ -2178,7 +2178,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:c1f38f6b",
+      "sourceAnalysisInputHash": "deck-analysis-input:2e45b4bc",
       "contentByLocale": {
         "en": {
           "summary": "Syds ICE-Pfandhaus relies primarily on a protected remote scoring line, a resilient rez and trace reserve and concrete flatline pressure. In addition, the deck uses early rush score windows.",
@@ -2289,7 +2289,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:15a9f1f7",
+      "sourceAnalysisInputHash": "deck-analysis-input:83394bc8",
       "contentByLocale": {
         "en": {
           "summary": "The Korp Master relies primarily on tag and trace punishment, a protected remote scoring line and concrete flatline pressure. In addition, the deck uses uncertain remotes with ambush pressure, accelerated scoring and early rush scoring windows.",
@@ -2399,7 +2399,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:00fd3792",
+      "sourceAnalysisInputHash": "deck-analysis-input:941f3639",
       "contentByLocale": {
         "en": {
           "summary": "Tycho Ice Stack primarily relies on a protected remote scoring line, a distributed asset economy and early rush score windows. In addition, the deck uses accelerated scoring.",
@@ -2496,7 +2496,7 @@
       "sourceDeckVersion": "1.3.0",
       "sourceDeckHash": "standard-deck:1689c48f",
       "sourceAnalysisHash": "deck-analysis:32d68adf",
-      "sourceAnalysisInputHash": "deck-analysis-input:ad2c7122",
+      "sourceAnalysisInputHash": "deck-analysis-input:40ef6689",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -2587,7 +2587,7 @@
       "sourceDeckVersion": "1.1.0",
       "sourceDeckHash": "standard-deck:94d08d1d",
       "sourceAnalysisHash": "deck-analysis:c5c1d61d",
-      "sourceAnalysisInputHash": "deck-analysis-input:93768861",
+      "sourceAnalysisInputHash": "deck-analysis-input:0052f6ba",
       "reviewedAt": "2026-11-05",
       "analysis": {
         "primaryStrategyIds": [
@@ -2698,7 +2698,7 @@
         ],
         "reviewStatus": "observe"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:35181d75",
+      "sourceAnalysisInputHash": "deck-analysis-input:a1f48bce",
       "contentByLocale": {
         "en": {
           "summary": "Blink Pressure Rig is currently only reliably detected through protection against tags, traces and damage. Run event tempo, breaker search and rig construction remain plausible playtest hypotheses.",
@@ -2795,7 +2795,7 @@
       "sourceDeckVersion": "1.1.0",
       "sourceDeckHash": "standard-deck:8ba28cf4",
       "sourceAnalysisHash": "deck-analysis:5cc5a8d2",
-      "sourceAnalysisInputHash": "deck-analysis-input:39c9317b",
+      "sourceAnalysisInputHash": "deck-analysis-input:a619c3cc",
       "reviewedAt": "2026-11-05",
       "analysis": {
         "primaryStrategyIds": [
@@ -2903,7 +2903,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:c02515fc",
+      "sourceAnalysisInputHash": "deck-analysis-input:53d2f0ab",
       "contentByLocale": {
         "en": {
           "summary": "Classic Runner - Prep Economy Pressure relies primarily on targeted HQ pressure, short run event pace lines and repeated R&D pressure. In addition, the deck uses a multi-access conclusion, protection against tags, traces and damage, consistent remote contest and a reliable rig structure.",
@@ -3009,7 +3009,7 @@
         "secondaryStrategyIds": [],
         "reviewStatus": "observe"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:d9bc839d",
+      "sourceAnalysisInputHash": "deck-analysis-input:469a84f6",
       "contentByLocale": {
         "en": {
           "summary": "Deep Market Engine currently does not have a reliably identified strategy profile. Breaker search and rig construction remain a plausible playtest hypothesis and should be carefully monitored.",
@@ -3090,7 +3090,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:c78678d2",
+      "sourceAnalysisInputHash": "deck-analysis-input:5aaa0a79",
       "contentByLocale": {
         "en": {
           "summary": "Ghost Circuit v2 uses recon to select the right non-noisy breaker profile, pays for the resulting path with recurring stealth credits, and converts successful HQ or R&D runs into multiaccess.",
@@ -3215,7 +3215,7 @@
         ],
         "reviewStatus": "observe"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:8624b2cd",
+      "sourceAnalysisInputHash": "deck-analysis-input:f3a084e6",
       "contentByLocale": {
         "en": {
           "summary": "Ice Destruction Runner is currently only reliably detected through protection against tags, traces and damage. Run event tempo, HQ pressure, rig setup and remote contest remain plausible playtest hypotheses.",
@@ -3321,7 +3321,7 @@
         "secondaryStrategyIds": [],
         "reviewStatus": "observe"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:dd59d227",
+      "sourceAnalysisInputHash": "deck-analysis-input:4a4b5b38",
       "contentByLocale": {
         "en": {
           "summary": "Inside Forgery Loop currently does not have a reliably identified strategy profile. Run event tempo and rig setup remain a plausible playtest hypothesis and should be carefully monitored.",
@@ -3378,7 +3378,7 @@
       "sourceDeckVersion": "1.2.0",
       "sourceDeckHash": "standard-deck:105fa018",
       "sourceAnalysisHash": "deck-analysis:b91fc47f",
-      "sourceAnalysisInputHash": "deck-analysis-input:aee46803",
+      "sourceAnalysisInputHash": "deck-analysis-input:1bd45e14",
       "reviewedAt": "2026-11-05",
       "analysis": {
         "primaryStrategyIds": [
@@ -3489,7 +3489,7 @@
         "secondaryStrategyIds": [],
         "reviewStatus": "observe"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:94539e41",
+      "sourceAnalysisInputHash": "deck-analysis-input:01300c9a",
       "contentByLocale": {
         "en": {
           "summary": "Crash course: Clown credit machine currently does not have a reliably identified strategy profile. Breaker search, run event tempo and rig setup remain plausible playtest hypotheses.",
@@ -3579,7 +3579,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:dc4c9853",
+      "sourceAnalysisInputHash": "deck-analysis-input:49dbf224",
       "contentByLocale": {
         "en": {
           "summary": "Last Call at R&D builds a complete rig and then consolidates the R&D accesses with information, multiaccess and a free second run.",
@@ -3703,7 +3703,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:cfe506da",
+      "sourceAnalysisInputHash": "deck-analysis-input:63070581",
       "contentByLocale": {
         "en": {
           "summary": "Lucidrine Shell Traders relies primarily on repeated R&D pressure, a multiaccess closure and protection against tags, traces and damage. In addition, the deck uses short run event pace lines and a reliable rig structure.",
@@ -3803,7 +3803,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:672bb6ae",
+      "sourceAnalysisInputHash": "deck-analysis-input:fa4f4855",
       "contentByLocale": {
         "en": {
           "summary": "Mit Ansage: Der perfekte Coup relies primarily on a multi-access finish, repeated R&D pressure and short run event pace lines. In addition, the deck uses targeted HQ pressure and a reliable rig construction.",
@@ -3914,7 +3914,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:bcf36d75",
+      "sourceAnalysisInputHash": "deck-analysis-input:29cfdbce",
       "contentByLocale": {
         "en": {
           "summary": "A broad breaker toolbox supports repeated central accesses and virus pressure. Cheap economy with card draw and targeted program search make the toolbox easier to assemble.",
@@ -4011,7 +4011,7 @@
       "sourceDeckVersion": "1.1.0",
       "sourceDeckHash": "standard-deck:1f56601a",
       "sourceAnalysisHash": "deck-analysis:24b8ab4d",
-      "sourceAnalysisInputHash": "deck-analysis-input:5b09e155",
+      "sourceAnalysisInputHash": "deck-analysis-input:c7e64fae",
       "reviewedAt": "2026-11-05",
       "analysis": {
         "primaryStrategyIds": [
@@ -4138,7 +4138,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:f70f3c1d",
+      "sourceAnalysisInputHash": "deck-analysis-input:63ed3d76",
       "contentByLocale": {
         "en": {
           "summary": "R&D Express puts pressure on R&D with redundant breaker coverage, fast search, additional MU, and general-purpose recurring run credits. Multiaccess via R&D Interface and Rush Hour completes it; HQ and acute remotes remain clear alternative targets.",
@@ -4263,7 +4263,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:547ec9aa",
+      "sourceAnalysisInputHash": "deck-analysis-input:e8402c11",
       "contentByLocale": {
         "en": {
           "summary": "R&D Express - Switchyard further develops V1's straight-line R&D pressure with three selectable breaker pairs. Temple Microcode Outlet is not only looking for a missing coverage role, but also for the sidegrade that is more economical for the visible run path. Armadillo adds tag clear support and one-time meat damage protection without changing the R&D mainline.",
@@ -4389,7 +4389,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:9d39a225",
+      "sourceAnalysisInputHash": "deck-analysis-input:0976acbe",
       "contentByLocale": {
         "en": {
           "summary": "R&D Interface Dig relies primarily on repeated R&D pressure, targeted breaker search and a multiaccess conclusion. In addition, the deck uses short run event pace lines and a reliable rig structure.",
@@ -4500,7 +4500,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:4d0ebec3",
+      "sourceAnalysisInputHash": "deck-analysis-input:ba0047d4",
       "contentByLocale": {
         "en": {
           "summary": "Redline Riot primarily relies on a multi-access finish, short run event pace lines and targeted HQ pressure. In addition, the deck uses repeated R&D pressure, a reliable rig construction and targeted breaker search.",
@@ -4612,7 +4612,7 @@
         ],
         "reviewStatus": "observe"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:774f5603",
+      "sourceAnalysisInputHash": "deck-analysis-input:e43f4c14",
       "contentByLocale": {
         "en": {
           "summary": "Rent-I-Con: The shell game currently does not have a reliably identified strategy profile. Breaker search, run event tempo, R&D pressure and remote contest remain plausible playtest hypotheses.",
@@ -4721,7 +4721,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:b84c4e44",
+      "sourceAnalysisInputHash": "deck-analysis-input:4bfa28f3",
       "contentByLocale": {
         "en": {
           "summary": "Run til End relies primarily on targeted HQ pressure, a multiaccess closure and targeted breaker search. In addition, the deck uses a reliable rig structure.",
@@ -4813,7 +4813,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:3628603b",
+      "sourceAnalysisInputHash": "deck-analysis-input:a27a858c",
       "contentByLocale": {
         "en": {
           "summary": "Skivviss Mill Pressure combines targeted HQ pressure and breaker search with R&D pressure through Skivviss. Successful R&D runs force additional Corp draws; rig development, run events, multi-access and protection against tags, traces and damage support the plan.",
@@ -4934,7 +4934,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:3fc1f03c",
+      "sourceAnalysisInputHash": "deck-analysis-input:d36fcaeb",
       "contentByLocale": {
         "en": {
           "summary": "Stealth Interface Starter relies primarily on a multiaccess closure, targeted HQ pressure and targeted breaker search. Additionally, the deck utilizes repeated R&D pressure, short run event tempo lines and a reliable rig setup.",
@@ -5044,7 +5044,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:6ff20cde",
+      "sourceAnalysisInputHash": "deck-analysis-input:02763ac5",
       "contentByLocale": {
         "en": {
           "summary": "Purge Window primarily relies on repeated R&D pressure, a multi-access finish and short run event pace lines. In addition, the deck uses a reliable rig construction and targeted breaker search.",
@@ -5151,7 +5151,7 @@
         "secondaryStrategyIds": [],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:4cf46146",
+      "sourceAnalysisInputHash": "deck-analysis-input:e0b5c3ad",
       "contentByLocale": {
         "en": {
           "summary": "Universal Fast Advance primarily relies on accelerated scoring, a protected remote scoring line and early rush scoring windows.",
@@ -5251,7 +5251,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:1199f242",
+      "sourceAnalysisInputHash": "deck-analysis-input:a41e2029",
       "contentByLocale": {
         "en": {
           "summary": "Dead Channel compresses the Runner hand via access and ICE damage, creates tag and flatline windows from it, and uses its rules-compliant 21 agenda points as a true second way to finish. Flatlining remains the preferred plan.",
@@ -5366,7 +5366,7 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:275bdeae",
+      "sourceAnalysisInputHash": "deck-analysis-input:ba7f7055",
       "contentByLocale": {
         "en": {
           "summary": "Counter Shell stores advancement counters on credible traps and Vapor Ops, then converts that prepared board into same-turn scores and efficient overadvance payoffs.",
@@ -5492,7 +5492,7 @@
         ],
         "reviewStatus": "observe"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:001fdc16",
+      "sourceAnalysisInputHash": "deck-analysis-input:93436dbd",
       "contentByLocale": {
         "en": {
           "summary": "Lucidrine Lockdown combines minimum agenda density, access punishment, central taxation, and fort-wide steal costs against repeated R&D multiaccess.",
@@ -5603,7 +5603,7 @@
       "sourceDeckVersion": "1.3.0",
       "sourceDeckHash": "standard-deck:03a1e5b2",
       "sourceAnalysisHash": "deck-analysis:1a55fcbd",
-      "sourceAnalysisInputHash": "deck-analysis-input:b25b665a",
+      "sourceAnalysisInputHash": "deck-analysis-input:457d6501",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -5738,7 +5738,7 @@
       "sourceDeckVersion": "0.1.0",
       "sourceDeckHash": "standard-deck:70769cab",
       "sourceAnalysisHash": "deck-analysis:01bb819e",
-      "sourceAnalysisInputHash": "deck-analysis-input:6a7fdca6",
+      "sourceAnalysisInputHash": "deck-analysis-input:fd059d8d",
       "reviewedAt": "2026-11-05",
       "analysis": {
         "primaryStrategyIds": [
@@ -5847,7 +5847,7 @@
       "sourceDeckVersion": "0.1.0",
       "sourceDeckHash": "standard-deck:8f47de03",
       "sourceAnalysisHash": "deck-analysis:8098771a",
-      "sourceAnalysisInputHash": "deck-analysis-input:7590d276",
+      "sourceAnalysisInputHash": "deck-analysis-input:08b2d11d",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -5948,7 +5948,7 @@
       "sourceDeckVersion": "0.3.0",
       "sourceDeckHash": "standard-deck:595d8db7",
       "sourceAnalysisHash": "deck-analysis:8b115324",
-      "sourceAnalysisInputHash": "deck-analysis-input:dc3e22d5",
+      "sourceAnalysisInputHash": "deck-analysis-input:491a912e",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -6071,7 +6071,7 @@
       "sourceDeckVersion": "0.2.0",
       "sourceDeckHash": "standard-deck:7c1a6f6c",
       "sourceAnalysisHash": "deck-analysis:1bd969f9",
-      "sourceAnalysisInputHash": "deck-analysis-input:04cf6050",
+      "sourceAnalysisInputHash": "deck-analysis-input:97ddd73f",
       "reviewedAt": "2026-11-19",
       "analysis": {
         "primaryStrategyIds": [
@@ -6195,7 +6195,7 @@
       "sourceDeckVersion": "0.1.0",
       "sourceDeckHash": "standard-deck:c9a6144b",
       "sourceAnalysisHash": "deck-analysis:02e5b2ce",
-      "sourceAnalysisInputHash": "deck-analysis-input:e24fac09",
+      "sourceAnalysisInputHash": "deck-analysis-input:4e8cb6a2",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -6318,7 +6318,7 @@
       "sourceDeckVersion": "0.2.0",
       "sourceDeckHash": "standard-deck:55ef2260",
       "sourceAnalysisHash": "deck-analysis:6bc48770",
-      "sourceAnalysisInputHash": "deck-analysis-input:5edd4910",
+      "sourceAnalysisInputHash": "deck-analysis-input:f1ed52ff",
       "reviewedAt": "2026-12-08",
       "analysis": {
         "primaryStrategyIds": [
@@ -6444,7 +6444,7 @@
       "sourceDeckVersion": "0.2.0",
       "sourceDeckHash": "standard-deck:d18a309b",
       "sourceAnalysisHash": "deck-analysis:639d2e55",
-      "sourceAnalysisInputHash": "deck-analysis-input:4c9d4fcd",
+      "sourceAnalysisInputHash": "deck-analysis-input:ba1921e6",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -6571,7 +6571,7 @@
       "sourceDeckVersion": "0.4.0",
       "sourceDeckHash": "standard-deck:40c64b19",
       "sourceAnalysisHash": "deck-analysis:da1146ff",
-      "sourceAnalysisInputHash": "deck-analysis-input:c42d719e",
+      "sourceAnalysisInputHash": "deck-analysis-input:56b19f85",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -6703,7 +6703,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:873898fc",
       "sourceAnalysisHash": "deck-analysis:849ad75f",
-      "sourceAnalysisInputHash": "deck-analysis-input:430a4541",
+      "sourceAnalysisInputHash": "deck-analysis-input:afe6b39a",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -6806,7 +6806,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:41527251",
       "sourceAnalysisHash": "deck-analysis:d5b31f5f",
-      "sourceAnalysisInputHash": "deck-analysis-input:2c8514cc",
+      "sourceAnalysisInputHash": "deck-analysis-input:c034827b",
       "reviewedAt": "2026-12-08",
       "analysis": {
         "primaryStrategyIds": [
@@ -6922,7 +6922,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:8fa62541",
       "sourceAnalysisHash": "deck-analysis:c8df3f58",
-      "sourceAnalysisInputHash": "deck-analysis-input:96e391dc",
+      "sourceAnalysisInputHash": "deck-analysis-input:2954380b",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -7024,7 +7024,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:67d7a0fb",
       "sourceAnalysisHash": "deck-analysis:f2611dad",
-      "sourceAnalysisInputHash": "deck-analysis-input:22ddf7d8",
+      "sourceAnalysisInputHash": "deck-analysis-input:b5ee01c7",
       "reviewedAt": "2026-12-07",
       "analysis": {
         "primaryStrategyIds": [
@@ -7136,7 +7136,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:6003d2af",
       "sourceAnalysisHash": "deck-analysis:16f0b8b6",
-      "sourceAnalysisInputHash": "deck-analysis-input:5e30e69b",
+      "sourceAnalysisInputHash": "deck-analysis-input:cbc0406c",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [],
@@ -7245,7 +7245,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:cbee14cb",
       "sourceAnalysisHash": "deck-analysis:4d56de21",
-      "sourceAnalysisInputHash": "deck-analysis-input:ff530d0c",
+      "sourceAnalysisInputHash": "deck-analysis-input:9300e7bb",
       "reviewedAt": "2026-12-07",
       "analysis": {
         "primaryStrategyIds": [
@@ -7358,7 +7358,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:641fb2b4",
       "sourceAnalysisHash": "deck-analysis:6cd99543",
-      "sourceAnalysisInputHash": "deck-analysis-input:42729ca8",
+      "sourceAnalysisInputHash": "deck-analysis-input:d6207757",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -7465,7 +7465,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:563878ec",
       "sourceAnalysisHash": "deck-analysis:897a83e5",
-      "sourceAnalysisInputHash": "deck-analysis-input:0a77d304",
+      "sourceAnalysisInputHash": "deck-analysis-input:9e25adb3",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -7570,7 +7570,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:04bea376",
       "sourceAnalysisHash": "deck-analysis:81900c1b",
-      "sourceAnalysisInputHash": "deck-analysis-input:cd5c8ff1",
+      "sourceAnalysisInputHash": "deck-analysis-input:3ad6cf0a",
       "reviewedAt": "2026-12-08",
       "analysis": {
         "primaryStrategyIds": [
@@ -7675,7 +7675,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:c9b7b14b",
       "sourceAnalysisHash": "deck-analysis:6ac57b27",
-      "sourceAnalysisInputHash": "deck-analysis-input:4b47869d",
+      "sourceAnalysisInputHash": "deck-analysis-input:b82587f6",
       "reviewedAt": "2026-12-08",
       "analysis": {
         "primaryStrategyIds": [
@@ -7792,7 +7792,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:21e10e48",
       "sourceAnalysisHash": "deck-analysis:9f442aa0",
-      "sourceAnalysisInputHash": "deck-analysis-input:991bee51",
+      "sourceAnalysisInputHash": "deck-analysis-input:055a8bea",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -7909,7 +7909,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:225d3621",
       "sourceAnalysisHash": "deck-analysis:0eace72f",
-      "sourceAnalysisInputHash": "deck-analysis-input:fb2e1df6",
+      "sourceAnalysisInputHash": "deck-analysis-input:8e501c9d",
       "reviewedAt": "2026-12-07",
       "analysis": {
         "primaryStrategyIds": [],
@@ -8010,7 +8010,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:6634e2b7",
       "sourceAnalysisHash": "deck-analysis:ebe0607a",
-      "sourceAnalysisInputHash": "deck-analysis-input:3235dd8c",
+      "sourceAnalysisInputHash": "deck-analysis-input:c5e3b83b",
       "reviewedAt": "2026-12-07",
       "analysis": {
         "primaryStrategyIds": [],
@@ -8091,7 +8091,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:d301fa3a",
       "sourceAnalysisHash": "deck-analysis:dab9e5c7",
-      "sourceAnalysisInputHash": "deck-analysis-input:0f3ead70",
+      "sourceAnalysisInputHash": "deck-analysis-input:a24d245f",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -8204,7 +8204,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:6c5768be",
       "sourceAnalysisHash": "deck-analysis:a60ed4d5",
-      "sourceAnalysisInputHash": "deck-analysis-input:e407365d",
+      "sourceAnalysisInputHash": "deck-analysis-input:50e3a4b6",
       "reviewedAt": "2026-12-07",
       "analysis": {
         "primaryStrategyIds": [],
@@ -8285,7 +8285,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:caf9a0c5",
       "sourceAnalysisHash": "deck-analysis:2a36c1e0",
-      "sourceAnalysisInputHash": "deck-analysis-input:6b3612a5",
+      "sourceAnalysisInputHash": "deck-analysis-input:d7731d3e",
       "reviewedAt": "2026-12-07",
       "analysis": {
         "primaryStrategyIds": [],
@@ -8376,7 +8376,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:dccee8dc",
       "sourceAnalysisHash": "deck-analysis:c9813f52",
-      "sourceAnalysisInputHash": "deck-analysis-input:9ef66322",
+      "sourceAnalysisInputHash": "deck-analysis-input:32b95889",
       "reviewedAt": "2026-12-07",
       "analysis": {
         "primaryStrategyIds": [],
@@ -8457,7 +8457,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:374ea18e",
       "sourceAnalysisHash": "deck-analysis:efd69897",
-      "sourceAnalysisInputHash": "deck-analysis-input:e42d4b1d",
+      "sourceAnalysisInputHash": "deck-analysis-input:510b4c76",
       "reviewedAt": "2026-12-07",
       "analysis": {
         "primaryStrategyIds": [],
@@ -8548,7 +8548,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:80899255",
       "sourceAnalysisHash": "deck-analysis:e792ebfd",
-      "sourceAnalysisInputHash": "deck-analysis-input:288bceff",
+      "sourceAnalysisInputHash": "deck-analysis-input:957bc510",
       "reviewedAt": "2026-12-08",
       "analysis": {
         "primaryStrategyIds": [
@@ -8625,7 +8625,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:fc3b2666",
       "sourceAnalysisHash": "deck-analysis:567ab495",
-      "sourceAnalysisInputHash": "deck-analysis-input:4aa64f4b",
+      "sourceAnalysisInputHash": "deck-analysis-input:b835a91c",
       "reviewedAt": "2026-12-07",
       "analysis": {
         "primaryStrategyIds": [
@@ -8704,7 +8704,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:15e20dc4",
       "sourceAnalysisHash": "deck-analysis:936a551a",
-      "sourceAnalysisInputHash": "deck-analysis-input:9546ab8b",
+      "sourceAnalysisInputHash": "deck-analysis-input:02d6055c",
       "reviewedAt": "2026-12-07",
       "analysis": {
         "primaryStrategyIds": [
@@ -8794,7 +8794,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:e4169387",
       "sourceAnalysisHash": "deck-analysis:f67401e8",
-      "sourceAnalysisInputHash": "deck-analysis-input:506b6b38",
+      "sourceAnalysisInputHash": "deck-analysis-input:e379e227",
       "reviewedAt": "2026-12-07",
       "analysis": {
         "primaryStrategyIds": [
@@ -8891,7 +8891,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:6a23376b",
       "sourceAnalysisHash": "deck-analysis:e50519b7",
-      "sourceAnalysisInputHash": "deck-analysis-input:130a7605",
+      "sourceAnalysisInputHash": "deck-analysis-input:8086481e",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -8996,7 +8996,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:0fdcc32b",
       "sourceAnalysisHash": "deck-analysis:46526f20",
-      "sourceAnalysisInputHash": "deck-analysis-input:c64716fe",
+      "sourceAnalysisInputHash": "deck-analysis-input:5a087965",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -9101,7 +9101,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:592abbb9",
       "sourceAnalysisHash": "deck-analysis:24e70db9",
-      "sourceAnalysisInputHash": "deck-analysis-input:850b780b",
+      "sourceAnalysisInputHash": "deck-analysis-input:f29ad1dc",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -9198,7 +9198,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:bc253f75",
       "sourceAnalysisHash": "deck-analysis:e986fadc",
-      "sourceAnalysisInputHash": "deck-analysis-input:a72d8288",
+      "sourceAnalysisInputHash": "deck-analysis-input:399e28b7",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -9313,7 +9313,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:7d6f0c6a",
       "sourceAnalysisHash": "deck-analysis:a3a390ea",
-      "sourceAnalysisInputHash": "deck-analysis-input:8eb26340",
+      "sourceAnalysisInputHash": "deck-analysis-input:2123096f",
       "reviewedAt": "2026-12-07",
       "analysis": {
         "primaryStrategyIds": [
@@ -9416,7 +9416,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:91d53288",
       "sourceAnalysisHash": "deck-analysis:163480be",
-      "sourceAnalysisInputHash": "deck-analysis-input:7af62af1",
+      "sourceAnalysisInputHash": "deck-analysis-input:e8706a0a",
       "reviewedAt": "2026-12-08",
       "analysis": {
         "primaryStrategyIds": [
@@ -9509,7 +9509,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:ed81a827",
       "sourceAnalysisHash": "deck-analysis:e2eb5fb3",
-      "sourceAnalysisInputHash": "deck-analysis-input:2ed846fd",
+      "sourceAnalysisInputHash": "deck-analysis-input:9bb4b556",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -9616,7 +9616,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:1e394d5a",
       "sourceAnalysisHash": "deck-analysis:d85d8a41",
-      "sourceAnalysisInputHash": "deck-analysis-input:a47bf5d1",
+      "sourceAnalysisInputHash": "deck-analysis-input:10ba936a",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -9735,7 +9735,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:863e3f54",
       "sourceAnalysisHash": "deck-analysis:84896ef8",
-      "sourceAnalysisInputHash": "deck-analysis-input:f6187d07",
+      "sourceAnalysisInputHash": "deck-analysis-input:63087318",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -9853,7 +9853,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:c6016824",
       "sourceAnalysisHash": "deck-analysis:d93e1eab",
-      "sourceAnalysisInputHash": "deck-analysis-input:e0b65c6f",
+      "sourceAnalysisInputHash": "deck-analysis-input:4e45b640",
       "reviewedAt": "2026-12-07",
       "analysis": {
         "primaryStrategyIds": [
@@ -9960,7 +9960,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:90d2e281",
       "sourceAnalysisHash": "deck-analysis:6fa9dff4",
-      "sourceAnalysisInputHash": "deck-analysis-input:7bf0485c",
+      "sourceAnalysisInputHash": "deck-analysis-input:0e60ee8b",
       "reviewedAt": "2026-12-07",
       "analysis": {
         "primaryStrategyIds": [
@@ -10077,7 +10077,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:341343f6",
       "sourceAnalysisHash": "deck-analysis:8e8cfd90",
-      "sourceAnalysisInputHash": "deck-analysis-input:964b9773",
+      "sourceAnalysisInputHash": "deck-analysis-input:029dbcc4",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -10155,7 +10155,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:fa132334",
       "sourceAnalysisHash": "deck-analysis:29258f60",
-      "sourceAnalysisInputHash": "deck-analysis-input:3c045e3e",
+      "sourceAnalysisInputHash": "deck-analysis-input:cfc753a5",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -10242,7 +10242,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:46e652e2",
       "sourceAnalysisHash": "deck-analysis:36d4260d",
-      "sourceAnalysisInputHash": "deck-analysis-input:1cec6dfe",
+      "sourceAnalysisInputHash": "deck-analysis-input:b0add065",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -10340,7 +10340,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:45a87f3b",
       "sourceAnalysisHash": "deck-analysis:081cf435",
-      "sourceAnalysisInputHash": "deck-analysis-input:71766f47",
+      "sourceAnalysisInputHash": "deck-analysis-input:de666558",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -10437,7 +10437,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:9c15823e",
       "sourceAnalysisHash": "deck-analysis:60a764e5",
-      "sourceAnalysisInputHash": "deck-analysis-input:fc232f11",
+      "sourceAnalysisInputHash": "deck-analysis-input:6861ccaa",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -10534,7 +10534,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:4706ceea",
       "sourceAnalysisHash": "deck-analysis:98ee9e86",
-      "sourceAnalysisInputHash": "deck-analysis-input:184afdb6",
+      "sourceAnalysisInputHash": "deck-analysis-input:ab6e8f5d",
       "reviewedAt": "2026-12-07",
       "analysis": {
         "primaryStrategyIds": [
@@ -10631,7 +10631,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:46149851",
       "sourceAnalysisHash": "deck-analysis:b2809e98",
-      "sourceAnalysisInputHash": "deck-analysis-input:885632e9",
+      "sourceAnalysisInputHash": "deck-analysis-input:f5d20502",
       "reviewedAt": "2026-12-07",
       "analysis": {
         "primaryStrategyIds": [
@@ -10720,7 +10720,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:d9101e36",
       "sourceAnalysisHash": "deck-analysis:3a4aeb23",
-      "sourceAnalysisInputHash": "deck-analysis-input:9fc49876",
+      "sourceAnalysisInputHash": "deck-analysis-input:32e6971d",
       "reviewedAt": "2026-12-07",
       "analysis": {
         "primaryStrategyIds": [
@@ -10815,7 +10815,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:861621a9",
       "sourceAnalysisHash": "deck-analysis:4c26f85e",
-      "sourceAnalysisInputHash": "deck-analysis-input:d3edb333",
+      "sourceAnalysisInputHash": "deck-analysis-input:403fd884",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -10919,7 +10919,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:4c9b2736",
       "sourceAnalysisHash": "deck-analysis:5be1f079",
-      "sourceAnalysisInputHash": "deck-analysis-input:5e33212d",
+      "sourceAnalysisInputHash": "deck-analysis-input:ca71bec6",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -11024,7 +11024,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:548f5954",
       "sourceAnalysisHash": "deck-analysis:526b6864",
-      "sourceAnalysisInputHash": "deck-analysis-input:bf04ef09",
+      "sourceAnalysisInputHash": "deck-analysis-input:2b41f9a2",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -11129,7 +11129,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:5bc02c41",
       "sourceAnalysisHash": "deck-analysis:777cdf16",
-      "sourceAnalysisInputHash": "deck-analysis-input:26a4a39d",
+      "sourceAnalysisInputHash": "deck-analysis-input:9382a4f6",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -11233,7 +11233,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:f4f4193e",
       "sourceAnalysisHash": "deck-analysis:155b4772",
-      "sourceAnalysisInputHash": "deck-analysis-input:d141a567",
+      "sourceAnalysisInputHash": "deck-analysis-input:3e319b78",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -11328,7 +11328,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:411543b8",
       "sourceAnalysisHash": "deck-analysis:3bd688b5",
-      "sourceAnalysisInputHash": "deck-analysis-input:438a56f7",
+      "sourceAnalysisInputHash": "deck-analysis-input:b119b0c8",
       "reviewedAt": "2026-12-07",
       "analysis": {
         "primaryStrategyIds": [
@@ -11431,7 +11431,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:c3836b03",
       "sourceAnalysisHash": "deck-analysis:48540000",
-      "sourceAnalysisInputHash": "deck-analysis-input:5d1bf713",
+      "sourceAnalysisInputHash": "deck-analysis-input:caab50e4",
       "reviewedAt": "2026-12-07",
       "analysis": {
         "primaryStrategyIds": [
@@ -11534,7 +11534,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:3c4fa43b",
       "sourceAnalysisHash": "deck-analysis:9a309646",
-      "sourceAnalysisInputHash": "deck-analysis-input:7cb60dd5",
+      "sourceAnalysisInputHash": "deck-analysis-input:e9927c2e",
       "reviewedAt": "2026-12-08",
       "analysis": {
         "primaryStrategyIds": [
@@ -11647,7 +11647,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:0f0f4a82",
       "sourceAnalysisHash": "deck-analysis:9429b282",
-      "sourceAnalysisInputHash": "deck-analysis-input:6205022e",
+      "sourceAnalysisInputHash": "deck-analysis-input:f52893d5",
       "reviewedAt": "2026-12-07",
       "analysis": {
         "primaryStrategyIds": [
@@ -11757,7 +11757,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:e26880c7",
       "sourceAnalysisHash": "deck-analysis:7d73f624",
-      "sourceAnalysisInputHash": "deck-analysis-input:aadeb6d8",
+      "sourceAnalysisInputHash": "deck-analysis-input:3deec0c7",
       "reviewedAt": "2026-12-07",
       "analysis": {
         "primaryStrategyIds": [
@@ -11864,7 +11864,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:62797603",
       "sourceAnalysisHash": "deck-analysis:85cde1c4",
-      "sourceAnalysisInputHash": "deck-analysis-input:3cbf2fa1",
+      "sourceAnalysisInputHash": "deck-analysis-input:a99b9dfa",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -11969,7 +11969,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:1fc72134",
       "sourceAnalysisHash": "deck-analysis:5e3cf739",
-      "sourceAnalysisInputHash": "deck-analysis-input:5b470384",
+      "sourceAnalysisInputHash": "deck-analysis-input:eef4de33",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -12044,7 +12044,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:f82e15ea",
       "sourceAnalysisHash": "deck-analysis:f19ee870",
-      "sourceAnalysisInputHash": "deck-analysis-input:b14880fc",
+      "sourceAnalysisInputHash": "deck-analysis-input:44f65bab",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -12132,7 +12132,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:bd378814",
       "sourceAnalysisHash": "deck-analysis:ce46690e",
-      "sourceAnalysisInputHash": "deck-analysis-input:001bbd06",
+      "sourceAnalysisInputHash": "deck-analysis-input:93deb26d",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -12217,7 +12217,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:6b72bb1b",
       "sourceAnalysisHash": "deck-analysis:371a7b81",
-      "sourceAnalysisInputHash": "deck-analysis-input:d7ae7ae3",
+      "sourceAnalysisInputHash": "deck-analysis-input:449e70f4",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -12305,7 +12305,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:ad091acc",
       "sourceAnalysisHash": "deck-analysis:5c1f7f01",
-      "sourceAnalysisInputHash": "deck-analysis-input:d6b35563",
+      "sourceAnalysisInputHash": "deck-analysis-input:43a34b74",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -12383,7 +12383,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:ad63382a",
       "sourceAnalysisHash": "deck-analysis:0135de52",
-      "sourceAnalysisInputHash": "deck-analysis-input:966188d1",
+      "sourceAnalysisInputHash": "deck-analysis-input:02a0266a",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -12491,7 +12491,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:4e0ee04c",
       "sourceAnalysisHash": "deck-analysis:9127bc98",
-      "sourceAnalysisInputHash": "deck-analysis-input:173d8d79",
+      "sourceAnalysisInputHash": "deck-analysis-input:8419fbd2",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -12599,7 +12599,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:29c437f5",
       "sourceAnalysisHash": "deck-analysis:a9fb5df9",
-      "sourceAnalysisInputHash": "deck-analysis-input:c5f3954a",
+      "sourceAnalysisInputHash": "deck-analysis-input:5877c331",
       "reviewedAt": "2026-12-07",
       "analysis": {
         "primaryStrategyIds": [
@@ -12684,7 +12684,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:cb327ca0",
       "sourceAnalysisHash": "deck-analysis:3fbb0d8b",
-      "sourceAnalysisInputHash": "deck-analysis-input:5c4dbd28",
+      "sourceAnalysisInputHash": "deck-analysis-input:effb97d7",
       "reviewedAt": "2026-12-08",
       "analysis": {
         "primaryStrategyIds": [
@@ -12791,7 +12791,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:323ea694",
       "sourceAnalysisHash": "deck-analysis:ef21bde7",
-      "sourceAnalysisInputHash": "deck-analysis-input:0f632114",
+      "sourceAnalysisInputHash": "deck-analysis-input:a2732b03",
       "reviewedAt": "2026-12-08",
       "analysis": {
         "primaryStrategyIds": [
@@ -12879,7 +12879,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:a90a1a56",
       "sourceAnalysisHash": "deck-analysis:d58664bd",
-      "sourceAnalysisInputHash": "deck-analysis-input:59487f61",
+      "sourceAnalysisInputHash": "deck-analysis-input:c624edba",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -12991,7 +12991,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:2c4f7da8",
       "sourceAnalysisHash": "deck-analysis:e9f93084",
-      "sourceAnalysisInputHash": "deck-analysis-input:5382b774",
+      "sourceAnalysisInputHash": "deck-analysis-input:e692c163",
       "reviewedAt": "2026-12-09",
       "analysis": {
         "primaryStrategyIds": [
@@ -13115,7 +13115,7 @@
       "sourceDeckVersion": "1.1.0",
       "sourceDeckHash": "standard-deck:33337689",
       "sourceAnalysisHash": "deck-analysis:35d20383",
-      "sourceAnalysisInputHash": "deck-analysis-input:4bdfcd3f",
+      "sourceAnalysisInputHash": "deck-analysis-input:b8d15650",
       "reviewedAt": "2026-12-13",
       "analysis": {
         "primaryStrategyIds": [
@@ -13233,7 +13233,7 @@
       "sourceDeckVersion": "1.1.0",
       "sourceDeckHash": "standard-deck:0ef87f75",
       "sourceAnalysisHash": "deck-analysis:bb2e4c14",
-      "sourceAnalysisInputHash": "deck-analysis-input:08835109",
+      "sourceAnalysisInputHash": "deck-analysis-input:74c05ba2",
       "reviewedAt": "2026-12-13",
       "analysis": {
         "primaryStrategyIds": [
@@ -13350,7 +13350,7 @@
       "sourceDeckVersion": "1.1.0",
       "sourceDeckHash": "standard-deck:0b1cc027",
       "sourceAnalysisHash": "deck-analysis:1349df8e",
-      "sourceAnalysisInputHash": "deck-analysis-input:6f798fa7",
+      "sourceAnalysisInputHash": "deck-analysis-input:dc6b18b8",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -13468,7 +13468,7 @@
       "sourceDeckVersion": "1.1.0",
       "sourceDeckHash": "standard-deck:14c5509d",
       "sourceAnalysisHash": "deck-analysis:5e70cbcb",
-      "sourceAnalysisInputHash": "deck-analysis-input:b156b872",
+      "sourceAnalysisInputHash": "deck-analysis-input:447a4a19",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -13587,7 +13587,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:415fd3cc",
       "sourceAnalysisHash": "deck-analysis:b53f5ef3",
-      "sourceAnalysisInputHash": "deck-analysis-input:5df6347c",
+      "sourceAnalysisInputHash": "deck-analysis-input:f1a40f2b",
       "reviewedAt": "2026-12-15",
       "analysis": {
         "primaryStrategyIds": [
@@ -13709,7 +13709,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:2755dd5f",
       "sourceAnalysisHash": "deck-analysis:684f9bd7",
-      "sourceAnalysisInputHash": "deck-analysis-input:2836bc7b",
+      "sourceAnalysisInputHash": "deck-analysis-input:94874ecc",
       "reviewedAt": "2026-12-17",
       "analysis": {
         "primaryStrategyIds": [
@@ -13800,7 +13800,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:49dc1bf0",
       "sourceAnalysisHash": "deck-analysis:f9d8b11a",
-      "sourceAnalysisInputHash": "deck-analysis-input:a876cab8",
+      "sourceAnalysisInputHash": "deck-analysis-input:3b8541a7",
       "reviewedAt": "2026-12-17",
       "analysis": {
         "primaryStrategyIds": [
@@ -13891,7 +13891,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:bc7edf0d",
       "sourceAnalysisHash": "deck-analysis:fb138546",
-      "sourceAnalysisInputHash": "deck-analysis-input:40fec82e",
+      "sourceAnalysisInputHash": "deck-analysis-input:d42259d5",
       "reviewedAt": "2026-12-17",
       "analysis": {
         "primaryStrategyIds": [
@@ -13984,7 +13984,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:d29e93b4",
       "sourceAnalysisHash": "deck-analysis:ed9bf60a",
-      "sourceAnalysisInputHash": "deck-analysis-input:2677d6db",
+      "sourceAnalysisInputHash": "deck-analysis-input:940730ac",
       "reviewedAt": "2026-12-17",
       "analysis": {
         "primaryStrategyIds": [
@@ -14080,7 +14080,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:bbdd3c46",
       "sourceAnalysisHash": "deck-analysis:fc140a79",
-      "sourceAnalysisInputHash": "deck-analysis-input:0f84e441",
+      "sourceAnalysisInputHash": "deck-analysis-input:7c61529a",
       "reviewedAt": "2026-12-17",
       "analysis": {
         "primaryStrategyIds": [
@@ -14172,7 +14172,7 @@
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:a3508fcf",
       "sourceAnalysisHash": "deck-analysis:c1b5d897",
-      "sourceAnalysisInputHash": "deck-analysis-input:35748207",
+      "sourceAnalysisInputHash": "deck-analysis-input:a2647818",
       "reviewedAt": "2026-12-17",
       "analysis": {
         "primaryStrategyIds": [
@@ -14272,11 +14272,15 @@
       "standardDeckId": "standard_corp_musterlabor",
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:2a9930c5",
-      "sourceAnalysisHash": "deck-analysis:e075f940",
-      "sourceAnalysisInputHash": "deck-analysis-input:be6eebb9",
-      "reviewedAt": "2026-12-17",
+      "sourceAnalysisHash": "deck-analysis:81985834",
+      "sourceAnalysisInputHash": "deck-analysis-input:2b4ced12",
+      "reviewedAt": "2026-12-18",
       "analysis": {
-        "primaryStrategyIds": [],
+        "primaryStrategyIds": [
+          "corp.rush_score",
+          "corp.remote_scoring",
+          "corp.ambush_bluff"
+        ],
         "secondaryStrategyIds": [],
         "reviewStatus": "observe"
       },
@@ -14361,17 +14365,17 @@
       "standardDeckId": "standard_corp_netzpolizei_nachtschicht",
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:41bb4852",
-      "sourceAnalysisHash": "deck-analysis:d204d230",
-      "sourceAnalysisInputHash": "deck-analysis-input:4184ae11",
-      "reviewedAt": "2026-12-17",
+      "sourceAnalysisHash": "deck-analysis:3bfa3234",
+      "sourceAnalysisInputHash": "deck-analysis-input:adc34baa",
+      "reviewedAt": "2026-12-18",
       "analysis": {
         "primaryStrategyIds": [
           "corp.tag_trace_punish",
-          "corp.damage_kill",
-          "corp.rush_score"
+          "corp.rush_score",
+          "corp.remote_scoring"
         ],
         "secondaryStrategyIds": [
-          "corp.remote_scoring"
+          "corp.damage_kill"
         ],
         "reviewStatus": "observe"
       },

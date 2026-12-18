@@ -11,6 +11,7 @@ export const scoreAccelerationSignals = [
 ];
 export const corpIncomeSignals = [
   "economy.operation_income",
+  "economy.rd_liquidation",
   "economy.asset_income",
   "economy.turn_start_credit",
   "economy.rez_income",
