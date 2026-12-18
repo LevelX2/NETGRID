@@ -5,12 +5,12 @@ Stand: 2026-12-18
 ## Wartungsfenster in Revised Constructed
 
 Die [Deckbibliothek](../architecture/deck-library/README.md#wartungsfenster-in-revised-constructed)
-enthält vier reine Setdecks in Version `1.1.0` für den Stand mit 154 Karten.
-Alle vier haben 45 Karten, beide Korp-Decks je 18 Agendapunkte.
-Umweg übers Archiv nutzt Fremdwartung, Restwert-Express kombiniert
-Diagnosechip und Materialprobe mit der Werkstatt. Noch eine Tür ergänzt
-die Servicebucht um Austauschlager und Notbetrieb. Zoll oder Zunder nutzt
-die Wartungsrücklage für Argus und die Peilzentrale.
+enthält zum Stand mit 166 Karten je drei reine Setdecks pro Seite.
+Alle sechs haben 45 Karten, die drei Korp-Decks je 18 Agendapunkte.
+Umweg übers Archiv, Restwert-Express, Noch eine Tür und Zoll oder Zunder
+liegen in Version `1.2.0` vor. Gestohlenes Feuer um Prometheus und
+Schichtwechsel mit Linie Neun und schwerem ICE ergänzen sie in Version
+`1.0.0`. Die Listen verwenden zusammen 88 verschiedene Karten.
 
 Die [480 Vergleichspartien](../architecture/deck-library/README.md#messung-mit-deckversion-110)
 auf `2e57bb1f0` endeten regulär und bestanden die Replay-Prüfung.
@@ -73,9 +73,9 @@ in den bisherigen Kontrollstellungen bewiesen.
 
 ## TRQ-Standarddecks und Wundertüte
 
-Die Bibliothek enthält 128 Standarddecks. Zu den 60 bisherigen kommen
-62 freigegebene TRQ-Listen, vier Wartungsfenster-Decks in Revised Constructed
-und die zwei übernommenen Einzeldeck-Sieger der zweiten Modellcup-Abgabe. Auftragstakt (Corp, 45 Karten, 18 Agendapunkte) und Drei Karten tief
+Die Bibliothek enthält 139 Standarddecks, darunter 62 freigegebene TRQ-Listen,
+sechs Wartungsfenster-Decks in Revised Constructed und die zwei übernommenen
+Einzeldeck-Sieger der zweiten Modellcup-Abgabe. Auftragstakt (Corp, 45 Karten, 18 Agendapunkte) und Drei Karten tief
 auf Vorschuss (Runner, 45 Karten) behalten die exakten Turniermengen und sind
 als Unlimited-Standarddecks mit DE-/EN-Anleitungen verfügbar. Quellenbindung
 und historische Mengen der TRQ-Listen bleiben erhalten.
