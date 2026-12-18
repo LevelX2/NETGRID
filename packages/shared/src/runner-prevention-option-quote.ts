@@ -30,6 +30,8 @@ export type RunnerPreventionOptionQuote = {
       creditsAfterSourcePayment: number;
       handCountAfterSourcePayment: number;
       maximumHandSizeAfterSourcePayment: number;
+      /** The paid choice queues the normal run end after its tag packet. */
+      endsRunOnUse?: true;
       baseDrawCount: number;
       grossDrawCount: number;
       netDrawHandDelta: number;

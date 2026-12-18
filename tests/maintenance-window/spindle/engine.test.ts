@@ -39,7 +39,11 @@ it("keeps the approved printing, hardware condition and project ruling", () => {
       amount: 2,
       activeWhile: "installed",
       target: "source_active_installed_icebreaker",
-      condition: { kind: "installed_card_this_turn", cardType: "hardware" },
+      condition: {
+        kind: "installed_card_this_turn",
+        cardType: "hardware",
+        triggerPerInstallation: true,
+      },
     },
   ]);
   expect(cardSpec.rules.references).toEqual([
@@ -51,31 +55,32 @@ it("keeps the approved printing, hardware condition and project ruling", () => {
   ]);
 });
 it.each([false, true])(
-  "tracks hardware before/after the breaker, without stacking (hardwareFirst=%s)",
+  "only stacks hardware installed after each breaker became active (hardwareFirst=%s)",
   (hardwareFirst) => {
     const f = fixture([SPINDLE, HARDWARE, SPINDLE, 358]);
     let s = f.state;
     if (hardwareFirst) s = install(s, f.cards[1]!);
     s = install(s, f.cards[0]!);
-    expect(strength(s, f.cards[0]!)).toBe(hardwareFirst ? 4 : 2);
+    expect(strength(s, f.cards[0]!)).toBe(2);
     if (!hardwareFirst) s = install(s, f.cards[1]!);
     s = install(install(s, f.cards[2]!), f.cards[3]!);
-    for (const id of [f.cards[0]!, f.cards[2]!]) {
-      expect(strength(s, id)).toBe(4);
-      expect(strength(s, id, "corp")).toBe(4);
-    }
+    const firstStrength = hardwareFirst ? 4 : 6;
+    expect(strength(s, f.cards[0]!)).toBe(firstStrength);
+    expect(strength(s, f.cards[0]!, "corp")).toBe(firstStrength);
+    expect(strength(s, f.cards[2]!)).toBe(4);
+    expect(strength(s, f.cards[2]!, "corp")).toBe(4);
     assertReplay(f.before, s);
     const resumed = JSON.parse(JSON.stringify(s));
     expect(hashState(resumed)).toBe(hashState(s));
-    expect(strength(resumed, f.cards[0]!)).toBe(4);
+    expect(strength(resumed, f.cards[0]!)).toBe(firstStrength);
     // Real zone owner removes the installation; history is independent of survival.
     removeEverywhere(s, f.cards[1]!);
     s.runner.grip.push(f.cards[1]!);
     s.cardInstances[f.cards[1]!]!.zone = { side: "runner", zone: "grip" };
-    expect(strength(s, f.cards[0]!)).toBe(4);
+    expect(strength(s, f.cards[0]!)).toBe(firstStrength);
     const beforeReinstall = structuredClone(s);
     s = install(s, f.cards[1]!);
-    expect(strength(s, f.cards[0]!)).toBe(4);
+    expect(strength(s, f.cards[0]!)).toBe(firstStrength + 2);
     s = nextSideTurn(s);
     expect(strength(s, f.cards[0]!)).toBe(2);
     assertReplay(beforeReinstall, s);
@@ -184,7 +189,8 @@ it("pays the native one-credit pump and each numbered break; rejects wrong stren
   for (const change of ["side", "version", "credits", "strength"] as const) {
     const bad = structuredClone(s);
     if (change === "credits") bad.runner.credits = 0;
-    if (change === "strength") delete bad.runnerInstalledCardTypesThisTurn;
+    if (change === "strength")
+      delete bad.temporaryBreakerStrengthModifiersUntilEndOfTurn;
     const hash = hashState(bad);
     expect(
       applyAction(bad, {

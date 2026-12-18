@@ -1,3 +1,5 @@
+import { startCorpArchivesIceHostRez } from "../rez/corp-archives-ice-host-rez";
+import { startCorpIceRedistribution } from "../play/corp-ice-redistribution";
 import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
 import {
   canStartCorpHqInstallSequence,
@@ -792,6 +794,10 @@ export function configureCardRuntimeBootstrap() {
         addCurrentRunAccessCount: runtimePorts.addCurrentRunAccessCount,
         passCurrentEncounteredIce: runtimePorts.passCurrentEncounteredIce,
         rezInstalledIceWithLifecycleCounters,
+        startCorpArchivesIceHostRez: (state, sourceId, legalAction) => {
+          startCorpArchivesIceHostRez(state, sourceId, legalAction, false);
+        },
+        startCorpIceRedistribution,
         rezInstalledIceWithCreditReduction,
         replaceFortCardsFromHq,
         doubleChosenIceStrengthUntilEndOfTurn,

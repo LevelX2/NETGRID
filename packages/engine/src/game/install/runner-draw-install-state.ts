@@ -1,4 +1,5 @@
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { activeRunnerStartGripInstallRule } from "./runner-start-grip-install";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import type { GameState, LegalAction } from "@netgrid/shared";
 
@@ -10,6 +11,16 @@ export function runnerDrawInstallBinding(state: GameState) {
   const source = pending && state.cardInstances[pending.sourceCardId];
   const engine =
     source && engineCardByDefinitionId(source.definitionId)?.engine;
+  const startFlow = state.pendingRunnerStartGripInstall;
+  const start =
+    pending &&
+    source &&
+    startFlow?.stage === "installing" &&
+    startFlow.sourceCardId === pending.sourceCardId &&
+    startFlow.sourceDefinitionId === pending.sourceDefinitionId &&
+    startFlow.turnSerial === pending.turnSerial
+      ? activeRunnerStartGripInstallRule(state, source.instanceId)
+      : undefined;
   const search = pending?.searchResult;
   const effect =
     search &&
@@ -42,28 +53,40 @@ export function runnerDrawInstallBinding(state: GameState) {
       pending?.drawnCount !== 0)
   )
     throw Error("runner_hardware_install_bundle_binding_invalid");
-  const rule = bundle
+  const rule = start
     ? {
         kind: "draw_then_optional_grip_install" as const,
         installPayment: "normal" as const,
         drawCount: 0,
-        allowedTypes: ["hardware"] as const,
+        allowedTypes: ["program", "hardware"] as const,
       }
-    : search
-      ? effect && {
+    : pending?.installThenRun
+      ? engine?.runnerEventLongtail?.kind === "install_grip_then_central_run" && !search && !bundle && pending.drawnCount === 0 && {
+        ...engine.runnerEventLongtail,
+        kind: "draw_then_optional_grip_install" as const,
+        drawCount: 0,
+      }
+      : bundle
+      ? {
           kind: "draw_then_optional_grip_install" as const,
-          installPayment: "normal" as const,
           drawCount: 0,
-          allowedTypes: ["program", "hardware"] as const,
+          allowedTypes: ["hardware"] as const,
         }
-      : engine?.runnerEventLongtail;
+      : search
+        ? effect && {
+            kind: "draw_then_optional_grip_install" as const,
+            installPayment: "normal" as const,
+            drawCount: 0,
+            allowedTypes: ["program", "hardware"] as const,
+          }
+        : engine?.runnerEventLongtail;
   if (
     !pending ||
     !source ||
     source.definitionId !== pending.sourceDefinitionId ||
     source.owner !== "runner" ||
     source.controller !== "runner" ||
-    (!search && !state.runner.heap.includes(source.instanceId)) ||
+    (!start && !search && !state.runner.heap.includes(source.instanceId)) ||
     (search &&
       (!search.targetCardIds.length ||
         new Set(search.targetCardIds).size !== search.targetCardIds.length ||
@@ -74,7 +97,7 @@ export function runnerDrawInstallBinding(state: GameState) {
     rule?.kind !== "draw_then_optional_grip_install" ||
     rule.installPayment !== "normal" ||
     !Number.isSafeInteger(rule.drawCount) ||
-    rule.drawCount < (bundle || search ? 0 : 1) ||
+    rule.drawCount < (bundle || search || start || pending.installThenRun ? 0 : 1) ||
     !rule.allowedTypes.length ||
     rule.allowedTypes.some((t) => t !== "program" && t !== "hardware")
   )
@@ -190,6 +213,7 @@ export function reportRunnerDrawInstall(
     drawInstallStatus: status,
     drawInstallDrawnCount: pending.drawnCount,
     ...(pending.searchResult ? { drawInstallFromSearch: true } : {}),
+    ...(pending.installThenRun ? { drawInstallThenRun: true } : {}),
   };
 }
 
@@ -237,6 +261,7 @@ export function finishGrantedGripInstall(
     } else delete state.pendingRunnerDrawInstall;
     return;
   }
+  const start = state.pendingRunnerStartGripInstall;
   reportRunnerDrawInstall(state, action, "installed");
   action.targetRequirements = structuredClone(
     pending.installAction.targetRequirements,
@@ -248,5 +273,12 @@ export function finishGrantedGripInstall(
         .definitionId,
     drawInstallCredits: credits,
   };
-  delete state.pendingRunnerDrawInstall;
+  if (
+    start?.stage === "installing" &&
+    start.sourceCardId === pending.sourceCardId
+  )
+    start.stage = "overload_ready";
+
+  if (pending.installThenRun) pending.installThenRun.completed = true;
+  else delete state.pendingRunnerDrawInstall;
 }

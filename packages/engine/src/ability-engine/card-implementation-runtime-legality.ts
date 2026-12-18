@@ -281,6 +281,7 @@ export function canResolveActivatedCardImplementationAbility(
       return ownRezzedIceTargetIds(state).length > 0;
     if (
       effect.kind === "remove_all_counters_from_own_same_fort_ice" ||
+      effect.kind ==="remove_all_counters_from_source_ice" ||
       effect.kind === "remove_all_counters_from_own_ice"
     )
       return (

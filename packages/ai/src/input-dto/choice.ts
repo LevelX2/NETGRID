@@ -1,3 +1,4 @@
+import { sanitizeCorpIceHostAndMoveOption } from "./corp-ice-host-and-move-option";
 import { ACCESSED_ICE_INSTALLATION } from "@netgrid/shared";
 import { sanitizeCounterSabotageOption } from "./counter-sabotage-choice";
 import { sanitizeCorpIceTrashResponseMetadata } from "./installed-ice-trash-protection";
@@ -378,7 +379,7 @@ export function sanitizeVisibleChoiceRequest(
         metadata = { ...metadata, targetServerId, optionKind };
       }
 
-      metadata = sanitizeRunMetadata(context, option, value, metadata);
+      metadata = sanitizeRunMetadata(context, option, value, metadata, run);
       metadata = sanitizeCorpMetadata(context, option, value, metadata);
       const source = option.metadata?.traceCorpPaymentSource;
       const iceRezSource = option.metadata?.corpIceRezPaymentSource;
@@ -721,6 +722,7 @@ export function sanitizeVisibleChoiceRequest(
         metadata,
       );
       metadata = sanitizeEventMetadata(context, option, metadata);
+      metadata = sanitizeCorpIceHostAndMoveOption(context, option, metadata);
       const {
         hqInstallRezOptionQuote,
         corpIceInstallQuote,

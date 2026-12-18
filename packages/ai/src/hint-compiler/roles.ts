@@ -424,7 +424,11 @@ export function deriveRoles(
           ))
       )
         roles.add("damage");
-      if (subroutine.kind === "random_damage") roles.add("core_damage_ice");
+      if (
+        subroutine.kind === "random_damage" &&
+        subroutine.damageType === "brain"
+      )
+        roles.add("core_damage_ice");
       if (subroutine.kind === "prohibit_break_next_ice")
         roles.add("run_lock_ice");
       if (subroutine.kind === "trash_program") roles.add("program_trash_ice");

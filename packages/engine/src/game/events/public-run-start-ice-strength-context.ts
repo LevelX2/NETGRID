@@ -12,14 +12,16 @@ export function applyPublicRunStartIceStrengthContext(
       !isCardDefinitionId(p.sourceDefinitionId) ||
       typeof p.runStartStrengthTargetCount !== "number" ||
       !Number.isSafeInteger(p.runStartStrengthTargetCount) ||
-      p.runStartStrengthTargetCount < 1 ||
+      p.runStartStrengthTargetCount < 0 ||
       typeof p.runStartStrengthAmount !== "number" ||
       !Number.isSafeInteger(p.runStartStrengthAmount) ||
       p.runStartStrengthAmount <= 0 ||
       typeof p.runStartStrengthTargetPositions !== "string" ||
-      !/^\d+(,\d+)*$/u.test(p.runStartStrengthTargetPositions) ||
-      p.runStartStrengthTargetPositions.split(",").length !==
-        p.runStartStrengthTargetCount ||
+      (p.runStartStrengthTargetCount === 0
+        ? p.runStartStrengthTargetPositions !== ""
+        : !/^\d+(,\d+)*$/u.test(p.runStartStrengthTargetPositions) ||
+          p.runStartStrengthTargetPositions.split(",").length !==
+            p.runStartStrengthTargetCount) ||
       typeof p.runStartStrengthServerLabel !== "string" ||
       !p.runStartStrengthServerLabel
     )

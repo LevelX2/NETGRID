@@ -75,6 +75,15 @@ export type RunnerDevelopmentSignal = (
   value: number;
   evidenceCode: string;
   evidenceCodes?: string[];
+  startInstallOverloadChoice?: { choiceId: string; actionId: string; stateVersion: number; sourceCardId: string; selectedOptionId: "overload" | "decline" };
+  hardwareRevealChoice?: { choiceId: string; actionId: string; stateVersion: number; sourceCardId: string; selectedOptionId: string };
+  freeMaintenanceChoice?: {
+    choiceId: string;
+    actionId: string;
+    stateVersion: number;
+    sourceCardId: string;
+    selectedOptionId: string;
+  };
   optionalGripInstallChoice?: {
     choiceId: string;
     actionId: string;
@@ -102,6 +111,7 @@ export type RunnerDevelopmentSignal = (
     selectedOptionIds: string[];
     paidCredits: number;
   };
+  normalMaintenanceWearChoice?: { choiceId: string; actionId: string; stateVersion: number; sourceCardId: string; selectedOptionId: string };
   normalMaintenanceDrawChoice?: {
     choiceId: string;
     choiceSource:

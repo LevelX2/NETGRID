@@ -98,6 +98,7 @@ export function icebreakerStrengthContributions(
     const amount =
       modifier.condition.kind === "installed_card_this_turn"
         ? scope === "all" &&
+          !modifier.condition.triggerPerInstallation &&
           runnerInstalledCardTypeThisTurn(state, modifier.condition.cardType)
           ? modifier.amount
           : undefined

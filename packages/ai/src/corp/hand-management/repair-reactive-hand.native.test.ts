@@ -1,7 +1,38 @@
-import { afterEach, expect, it } from "vitest";
-import { chooseCorpAction } from "../../../packages/ai/src/index";
-import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
-import { getLegalActions } from "../../../packages/engine/src/index";
+import { afterEach, expect, it, vi } from "vitest";
+vi.mock("@netgrid/cards/engine", async (original) => {
+  const actual = await original<typeof import("@netgrid/cards/engine")>();
+  const { legacyCorpDrawDiscardCard, legacyCorpDrawDiscardDefinition } =
+    await import("../../../../engine/src/test-fixtures/legacy-corp-draw-discard-implementation");
+  return {
+    ...actual,
+    cardSpecImplementations: () =>
+      actual
+        .cardSpecImplementations()
+        .map((rule) =>
+          legacyCorpDrawDiscardDefinition(rule, rule.cardDefinitionId),
+        ),
+    cardSpecImplementationById: (id: number) =>
+      legacyCorpDrawDiscardDefinition(
+        actual.cardSpecImplementationById(id),
+        id,
+      ),
+    engineCardByDefinitionId: (id: number) =>
+      legacyCorpDrawDiscardCard(actual.engineCardByDefinitionId(id), id),
+  };
+});
+vi.mock("@netgrid/cards/planning", async (original) => {
+  const actual = await original<typeof import("@netgrid/cards/planning")>();
+  const { legacyCorpDrawDiscardCard } =
+    await import("../../../../engine/src/test-fixtures/legacy-corp-draw-discard-implementation");
+  return {
+    ...actual,
+    planningCardByDefinitionId: (id: number) =>
+      legacyCorpDrawDiscardCard(actual.planningCardByDefinitionId(id), id),
+  };
+});
+import { chooseCorpAction } from "../../index";
+import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import { getLegalActions } from "@netgrid/engine";
 import {
   apply,
   assertReplay,
@@ -9,9 +40,9 @@ import {
   offer,
   runRemote,
   toRunner,
-} from "./fixture";
-import { emptyRdToFaceupArchives, exactHq, input } from "./ai-fixture";
-import type { GameState } from "../../../packages/shared/src/index";
+} from "../../../../../tests/maintenance-window/repair-reactive-group/fixture";
+import { emptyRdToFaceupArchives, exactHq, input } from "../../../../../tests/maintenance-window/repair-reactive-group/ai-fixture";
+import type { GameState } from "@netgrid/shared";
 afterEach(resetResidentPlanPortfolioMemory);
 function step(state: GameState) {
   const d = chooseCorpAction(input(state, "corp")),
@@ -36,6 +67,7 @@ function step(state: GameState) {
     ),
   };
 }
+
 it("the hand owner keeps passing distinct from zero-card overload on empty HQ", () => {
   const f = corpFixture([674]);
   const source = f.installed[674]![0]!;
@@ -55,7 +87,7 @@ it("the hand owner keeps passing distinct from zero-card overload on empty HQ", 
   expect(chosen.after.cardInstances[source]!.maintenance).toBeUndefined();
   assertReplay(before, chosen.after);
 });
-it("the native hand owner uses Records Vault to refill a thin HQ, then binds its real discard", () => {
+it("the native hand owner uses the isolated legacy source to refill a thin HQ, then binds its real discard", () => {
   const f = corpFixture([674]),
     source = f.installed[674]![0]!;
   exactHq(f.state, []);

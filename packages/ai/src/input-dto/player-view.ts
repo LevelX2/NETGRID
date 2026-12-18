@@ -197,6 +197,8 @@ export function sanitizePlayerView(
               ownScoreArea: view.own.scoreArea,
               ownGrip: view.own.gripOrHq,
               ownRig: view.own.rig ?? [],
+              opponentRig: view.opponent.rig ?? [],
+              publicSetAside: view.specialZones?.setAside ?? [],
               ownHeap: view.own.heapOrArchives,
               servers: view.servers,
             },

@@ -121,7 +121,7 @@ it.each(["de", "en", "fr"] as const)(
     for (const amount of [1, 2]) {
       for (const selected of [0, amount]) {
         const e = encounterChain();
-        if (amount === 2) withOptionalDrawAmount(e.state, e.source, amount);
+        withOptionalDrawAmount(e.state, e.source, amount, amount === 1);
         const opened = continueRun(e.state);
         const privateTitles = opened.corp.rd
           .slice(0, amount)
@@ -197,7 +197,7 @@ it.each(["de", "en", "fr"] as const)(
               expect(text).toContain(
                 translate("details.subroutineLastPassageNoEndRun", {
                   source,
-                  number: 2,
+                  number: 3,
                 }),
               );
             expect(text).not.toMatch(
@@ -210,11 +210,9 @@ it.each(["de", "en", "fr"] as const)(
       }
     }
     const e = encounterChain([1250]);
-    let s = choose(continueRun(e.state), "draw_0");
-    s = continueRun(s);
+    let s = continueRun(e.state);
     s = continueRun(s);
     const before = s.eventLog.length;
-    s = choose(continueRun(s), "draw_0");
     s = continueRun(s);
     expect(s.run).toBeUndefined();
     for (const side of ["corp", "runner"] as const) {

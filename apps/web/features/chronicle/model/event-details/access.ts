@@ -168,7 +168,9 @@ export function privateAccessLookDetail(
             ? "HQ"
             : s("privateLookZone") === "runner_stack"
               ? detail("privateRunnerStack")
-              : detail("privateZone"),
+              : s("privateLookZone") === "runner_grip"
+                ? detail("privateRunnerGrip")
+                : detail("privateZone"),
     });
 }
 

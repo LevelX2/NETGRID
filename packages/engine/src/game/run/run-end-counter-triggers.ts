@@ -1,3 +1,4 @@
+import { publicCounterMutation } from "../../mechanics/public-counter-mutations";
 import type {
   CardDefinitionId,
   CardInstanceId,
@@ -356,24 +357,44 @@ export function applyV181SuccessfulRunCounterTriggers(
       continue;
     }
     if (trigger.counterScope.kind === "source_card") {
+      const counterType = implementation.counterKind as CounterType;
+      const before = host.counters.cardCounter(cardId, counterType);
       const added = host.counters.addVirusCounterWithCounterPrevention(
-        cardId,
-        implementation.counterKind as CounterType,
-        trigger.amount,
-        legalAction,
+        cardId, counterType, trigger.amount, legalAction,
       );
       if (legalAction) {
+        const after = host.counters.cardCounter(cardId, counterType);
         legalAction.payload = {
           ...(legalAction.payload ?? {}),
           virusCounterAdded: added,
           virusCounterType: implementation.counterKind,
           virusCounterLocation: "source",
           sourceDefinitionId: definition.id,
-          virusCountersAfter: host.counters.cardCounter(
-            cardId,
-            implementation.counterKind as CounterType,
-          ),
+          virusCountersAfter: after,
         };
+        if (added > 0) {
+          const label = host.servers.publicServerLabel(serverId);
+          (legalAction.resolvedEffects ??= []).push({
+            effectId: `${run.runId}.${cardId}.successful_run.${counterType}`,
+            kind: "counter_change",
+            visibility: "public",
+            reason: "runner_virus_successful_run",
+            side: "runner",
+            sourceDefinitionId: definition.id,
+            sourceTitle: definition.title,
+            cardDefinitionId: definition.id,
+            cardTitle: definition.title,
+            counterType,
+            addedCounterAmount: added,
+            remainingCounters: after,
+            serverId,
+            ...(label ? { serverLabel: label } : {}),
+            counterMutation: publicCounterMutation({
+              operation: "add", counterType, before, after,
+              scope: { kind: "public_card", cardInstanceId: cardId, side: "runner" },
+            }),
+          });
+        }
       }
       continue;
     }

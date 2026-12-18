@@ -18,6 +18,9 @@ import {
   corpIceReserveChoiceSignal,
 } from "./ice-reserve";
 import { corpRootToHqSignal } from "./root-to-hq";
+import { corpMaintenancePairStrainRepairSignal } from "./maintenance-pair-strain-repair";
+import { corpStartSubtypeStrainRepairSignal } from "./start-subtype-strain-repair";
+import { corpSuccessfulRunIceStrainSignal } from "./successful-run-ice-strain";
 import {
   isStoredAccessLimitSource,
   storedAccessLimitPreparationSignal,
@@ -591,16 +594,25 @@ function bindDefenseCandidates(
     signal.phase === "resolve_rez_subtype" ||
     signal.phase === "resolve_encounter_augmentation" ||
     signal.phase === "resolve_root_to_hq" ||
+    signal.phase === "resolve_global_ice_strain" ||
+    signal.phase === "resolve_maintenance_pair_strain_repair" ||
+    signal.phase === "resolve_start_subtype_strain_repair" ||
     signal.phase === "resolve_corp_maintenance" ||
     signal.phase === "resolve_ice_reserve"
   ) {
     const current = (
-      signal.phase === "resolve_trace_boost"
+      signal.phase === "resolve_maintenance_pair_strain_repair"
+        ? corpMaintenancePairStrainRepairSignal
+        : signal.phase === "resolve_trace_boost"
         ? corpTraceStartBoostSignal
         : signal.phase === "resolve_rez_subtype"
           ? corpRezSubtypeChoiceSignal
-          : signal.phase === "resolve_root_to_hq"
-            ? corpRootToHqSignal
+          : signal.phase === "resolve_start_subtype_strain_repair"
+            ? corpStartSubtypeStrainRepairSignal
+          : signal.phase === "resolve_global_ice_strain"
+            ? corpSuccessfulRunIceStrainSignal
+            : signal.phase === "resolve_root_to_hq"
+              ? corpRootToHqSignal
             : signal.phase === "resolve_corp_maintenance"
               ? corpMaintenanceChoiceSignal
               : signal.phase === "resolve_ice_reserve"

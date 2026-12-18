@@ -117,6 +117,10 @@ export function damagePreventionOption({
     return actionPresentationText(locale, "choiceSelectProtectedCards", {
       card: cardTitle ?? "Card",
     });
+  if (kind === "prevent_tag" && metadata?.tagAvoidanceEndsRun === true)
+    return actionPresentationText(locale, "choiceAvoidTagTrashEndRun", {
+      card: cardTitle ?? "Card",
+    });
   if (kind === "prevent_tag" && metadata?.tagAvoidanceDrawAmount !== undefined)
     return actionPresentationText(locale, "choiceAvoidTagTrashDraw", {
       card: cardTitle ?? "Card",

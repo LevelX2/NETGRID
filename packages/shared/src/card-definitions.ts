@@ -83,6 +83,7 @@ export type SubroutineType =
   | "end_the_run_and_trash_source_at_end_of_turn"
   | "add_icebreaker_counter_if_runner_icebreaker_counter"
   | "add_icebreaker_strength_penalty"
+  | "runner_select_installed_trash"
   | "trash_installed_program"
   | "trash_installed_program_unless_runner_pays"
   | "set_run_encounter_tax"
@@ -107,10 +108,13 @@ export type SubroutineType =
   | "reorder_corp_rd_top2"
   | "deflect_run"
   | "rewind_run_to_rezzed_ice_by_die"
+  | "corp_burn_hosted_ice_trash_program"
+  | "first_encounter_outermost_rewind"
   | "corp_optional_paid_same_fort_advancement";
 
 export type SubroutineDefinition = {
   runnerIcebreakerCounter?: { counterType: CounterType; minimum: number };
+  runnerSelectedTrashTargetType?: "program" | "hardware";
   programTarget?: "faceup_runner_controlled_programs";
   trashCountByRunnerIcebreakerCounter?: {
     counterType: "rip";
@@ -134,6 +138,7 @@ export type SubroutineDefinition = {
   endRunAfterDamage?: true;
   dieFaces?: 6;
   damageOnResults?: number[];
+  corpCreditsOnOtherResults?: number;
   creditOnResults?: readonly number[];
   creditAmount?: number;
   drawAmount?: number;

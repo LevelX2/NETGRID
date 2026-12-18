@@ -1,3 +1,4 @@
+import { openRunCounterBypassApproach } from "./runner-run-counter-bypass";
 import { resolveFortLastIceLoop } from "./fort-last-ice-loop";
 import { uninstallCorpInstalledCardToHq } from "../state/zone-mutation";
 import { expireNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
@@ -424,6 +425,7 @@ export function approachOrEncounterIce(
   host: RunMovementHost,
   approachedIceId: CardInstanceId,
   legalAction?: LegalAction,
+  skipCounterBypassOffer = false,
 ): RunMovementResult {
   const state = host.state;
   const run = mustRun(state);
@@ -433,6 +435,9 @@ export function approachOrEncounterIce(
   state.timingPoint = "run.approach_ice";
   if (consumeNextApproachBypass(state, approachedIceId, legalAction))
     return movePastCurrentIce(host, legalAction);
+  if (!skipCounterBypassOffer && !(ice.rezzed && run.bypassFirstIceRemaining) &&
+      openRunCounterBypassApproach(state, approachedIceId, legalAction))
+    return { handled: true, approachStarted: true, nextIceId: approachedIceId, stateChanged: true };
   if (ice.rezzed) {
     if (host.rules.corpRunRootRezActionsAvailable()) {
       const { encounteredIceId: _encounteredIceId, ...runWithoutEncounter } =

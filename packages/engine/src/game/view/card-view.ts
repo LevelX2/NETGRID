@@ -341,6 +341,11 @@ function visibleKnownCardWithReferenceViewer(
     ...counterDisplaysField(
       counterDisplaysForKnownCard(state, id, definition, instance),
     ),
+    ...(instance.faceup && !instance.maintenance &&
+      instance.zone.side === "runner" && instance.zone.zone === "rig" &&
+      instance.runnerCentralRunCreditBanks
+      ? { runnerCentralRunCreditBanks: { ...instance.runnerCentralRunCreditBanks } }
+      : {}),
     ...(instance.maintenance ? { maintenance: true as const } : {}),
     ...(instance.tapped ? { tapped: true } : {}),
     ...(concealedHiddenRunnerResource
@@ -636,6 +641,14 @@ function counterDisplaysForKnownCard(
     ...(recurringCreditCounterDisplays(definition, instance) ?? []),
     ...(specialCounterDisplays(definition, instance) ?? []),
     ...bugCounterDisplays(instance),
+    ...(["hq", "rd", "archives"] as const).flatMap((serverId) => {
+      const amount = instance.runnerCentralRunCreditBanks?.[serverId];
+      const label = { hq: "HQ", rd: "R&D", archives: "Archives" }[serverId];
+      return instance.faceup && instance.zone.side === "runner" && instance.zone.zone === "rig" && amount
+        ? [{ id: "run-success-bank-" + serverId, amount, displayKind: "stored_credits" as const,
+             label, ariaLabel: label + ": " + amount, usageHint: "status_marker" as const }]
+        : [];
+    }),
     ...(variablePaidEndTheRunSubroutineDisplays(definition, instance) ?? []),
   ];
 }
@@ -1107,6 +1120,7 @@ function specialCounterDisplays(
         ["deus", "Deus-Marker", "status_marker"],
         ["drip", "Drip-Counter", "status_marker"],
         ["quality", "Qualitätsmarker", "spendable"],
+        ["emergency_power", "Notstrommarker", "spendable"],
         ["ldl", "LDL-Marker", "spendable"],
         ["boon", "Bonusmarker", "spendable"],
         ["pdca", "PDCA-Counter", "spendable"],
@@ -1261,15 +1275,17 @@ export function runDestinationLockCounterDisplaysForServer(
 ): VisibleCard["counterDisplays"] {
   const lock = state.runnerRunDestinationLock;
   if (lock?.serverId !== serverId) return undefined;
-  return [{
-    id: lock.counterType,
-    amount: 1,
-    displayKind: "generic_counter",
-    label: "Jar counter",
-    ariaLabel: "1 Jar counter on this fort",
-    counterType: lock.counterType,
-    usageHint: "status_marker",
-  }];
+  return [
+    {
+      id: lock.counterType,
+      amount: 1,
+      displayKind: "generic_counter",
+      label: "Jar counter",
+      ariaLabel: "1 Jar counter on this fort",
+      counterType: lock.counterType,
+      usageHint: "status_marker",
+    },
+  ];
 }
 
 export function spyCounterDisplaysForServer(
@@ -1699,13 +1715,22 @@ function visibleSpecialZoneCard(
 ): VisibleCard {
   const instance = mustInstance(state.cardInstances, id);
   if (instance.zone.side !== "special") return visibleOwnCard(state, id);
-  if (canSeeSpecialZoneCard(instance, viewer)) return visibleOwnCard(state, id);
+  if (canSeeSpecialZoneCard(instance, viewer)) {
+    if (instance.corpHostedArchivesIce && instance.hostedOn && viewer === "runner") {
+      const shown = visibleOwnCardForViewer(state, id, viewer);
+      const host = visibleCorpCard(state, instance.hostedOn, viewer, "ice");
+      return { ...shown, hostedOn: host.instanceId };
+    }
+    return visibleOwnCard(state, id);
+  }
   return {
     instanceId: hiddenVisibleCardId(state, id),
     known: false,
     // Association with a public scored agenda is already shown at storage;
     // it does not disclose the face-down Operation's instance or definition.
-    ...(instance.scoredAgendaHostedOperation && instance.hostedOn ? { hostedOn:instance.hostedOn } : {}),
+    ...(instance.scoredAgendaHostedOperation && instance.hostedOn
+      ? { hostedOn: instance.hostedOn }
+      : {}),
   };
 }
 

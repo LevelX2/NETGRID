@@ -163,6 +163,7 @@ export type CounterType =
   | "leech"
   | "drip"
   | "quality"
+  | "emergency_power"
   | "ldl"
   | "bug"
   | "software"

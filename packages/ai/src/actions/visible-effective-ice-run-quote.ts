@@ -36,6 +36,7 @@ const VISIBLE_EFFECTIVE_SUBROUTINE_TYPES = {
   add_icebreaker_strength_penalty: true,
   add_icebreaker_counter_if_runner_icebreaker_counter: true,
   trash_installed_program: true,
+  runner_select_installed_trash: true,
   runner_lose_stealth_credits_from_each_source: true,
   trash_installed_program_unless_runner_pays: true,
   set_run_encounter_tax: true,
@@ -59,6 +60,8 @@ const VISIBLE_EFFECTIVE_SUBROUTINE_TYPES = {
   reorder_corp_rd_top2: true,
   deflect_run: true,
   rewind_run_to_rezzed_ice_by_die: true,
+  corp_burn_hosted_ice_trash_program: true,
+  first_encounter_outermost_rewind: true,
   corp_optional_paid_same_fort_advancement: true,
 } satisfies Record<SubroutineType, true>;
 
@@ -418,6 +421,16 @@ export function sanitizeVisibleEffectiveSubroutine(
       ? !dieReward
       : value.dieReward !== undefined) ||
     !isNonEmptyString(value.id) ||
+    (value.type === "runner_select_installed_trash"
+      ? value.runnerSelectedTrashTargetType !== "program" && value.runnerSelectedTrashTargetType !== "hardware"
+      : value.runnerSelectedTrashTargetType !== undefined) ||
+    (value.type === "corp_burn_hosted_ice_trash_program"
+      ? !Number.isSafeInteger(value.publicHostedIceForProgramTrash) ||
+        Number(value.publicHostedIceForProgramTrash) < 0
+      : value.publicHostedIceForProgramTrash !== undefined) ||
+    (value.type === "first_encounter_outermost_rewind"
+      ? typeof value.firstOutermostRewindAvailable !== "boolean"
+      : value.firstOutermostRewindAvailable !== undefined) ||
     (value.programTarget !== undefined &&
       (value.programTarget !== "faceup_runner_controlled_programs" ||
         value.type !== "trash_installed_program" ||
@@ -485,6 +498,15 @@ export function sanitizeVisibleEffectiveSubroutine(
       : {}),
     ...(typeof value.randomEndRunSuccesses === "number"
       ? { randomEndRunSuccesses: value.randomEndRunSuccesses }
+      : {}),
+    ...(typeof value.publicHostedIceForProgramTrash === "number"
+      ? { publicHostedIceForProgramTrash: value.publicHostedIceForProgramTrash }
+      : {}),
+    ...(typeof value.firstOutermostRewindAvailable === "boolean"
+      ? { firstOutermostRewindAvailable: value.firstOutermostRewindAvailable }
+      : {}),
+    ...(value.runnerSelectedTrashTargetType === "program" || value.runnerSelectedTrashTargetType === "hardware"
+      ? { runnerSelectedTrashTargetType: value.runnerSelectedTrashTargetType }
       : {}),
     ...(value.programTarget === "faceup_runner_controlled_programs"
       ? {

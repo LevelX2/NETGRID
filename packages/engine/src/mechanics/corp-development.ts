@@ -1,3 +1,4 @@
+import { cardCounter, setCardCounter } from "../game/state/turn-flags-counters";
 import type { CardInstanceId, GameState } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
 import {
@@ -71,6 +72,34 @@ export function advancementTargetIds(
     );
 }
 
+export function refillBasicAdvanceCreditBank(
+  state: GameState,
+  id: CardInstanceId,
+): number {
+  const instance = state.cardInstances[id];
+  if (
+    !instance?.rezzed ||
+    instance.maintenance ||
+    instance.controller !== "corp" ||
+    !state.corp.servers.some((s) => s.root.includes(id))
+  )
+    return 0;
+  const capacity = cardImplementationForDefinitionId(
+    instance.definitionId,
+  )?.modifiers?.find(
+    (modifier) =>
+      modifier.kind === "basic_advance_cost" &&
+      modifier.hostedCreditCapacity !== undefined,
+  );
+  if (capacity?.kind !== "basic_advance_cost") return 0;
+  const limit = capacity.hostedCreditCapacity!;
+  if (!Number.isSafeInteger(limit) || limit < 1)
+    throw Error("basic_advance_credit_bank_invalid");
+  const delta = Math.max(0, limit - cardCounter(state, id, "bit"));
+  if (delta) setCardCounter(state, id, "bit", limit);
+  return delta;
+}
+
 export function basicAdvanceQuote(state: GameState, futureActionOffset = 0) {
   if (!Number.isSafeInteger(futureActionOffset) || futureActionOffset < 0)
     throw Error("basic_advance_quote_offset_invalid");
@@ -87,12 +116,32 @@ export function basicAdvanceQuote(state: GameState, futureActionOffset = 0) {
       modifier.firstActionsPerTurn < 1
     )
       throw Error("basic_advance_cost_modifier_invalid");
-  const sources = active.filter(
-    ({ sourceCardInstanceId, modifier }) =>
-      state.activeSide === "corp" &&
-      state.cardInstances[sourceCardInstanceId]?.controller === "corp" &&
+  let futureHostedSpend = futureActionOffset;
+  const sources = active.filter(({ sourceCardInstanceId, modifier }) => {
+    if (
+      state.activeSide !== "corp" ||
+      state.cardInstances[sourceCardInstanceId]?.controller !== "corp"
+    )
+      return false;
+    if (modifier.hostedCreditCapacity !== undefined) {
+      const remaining = cardCounter(state, sourceCardInstanceId, "bit");
+      if (remaining <= futureHostedSpend) {
+        futureHostedSpend -= remaining;
+        return false;
+      }
+      return true;
+    }
+    return (
       record.basicAdvanceCount + futureActionOffset <
-        modifier.firstActionsPerTurn,
+      modifier.firstActionsPerTurn
+    );
+  });
+  const hostedCreditSource = sources.find(
+    (s) => s.modifier.hostedCreditCapacity !== undefined,
+  );
+  const passiveSaves = sources.some(
+    (s) =>
+      s.modifier.hostedCreditCapacity === undefined && s.modifier.amount >= 1,
   );
   const credits = Math.max(
     0,
@@ -100,6 +149,9 @@ export function basicAdvanceQuote(state: GameState, futureActionOffset = 0) {
   );
   return {
     credits,
+    hostedCreditSourceId: passiveSaves
+      ? undefined
+      : hostedCreditSource?.sourceCardInstanceId,
     payload: {
       basicAdvanceOrdinal: record.basicAdvanceCount + 1,
       basicAdvanceCreditCost: credits,

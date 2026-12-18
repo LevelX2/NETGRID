@@ -36,7 +36,10 @@ export function derivedFunctionSignals(
   if (engine.corpEncounterRdExchange) signals.add("ice.future_pressure");
   if (engine.corpEncounterProfileCopy) signals.add("ice.future_pressure");
   if (engine.corpFortTrashProtection) signals.add("ice.future_pressure");
-  if (engine.runnerCentralPileShunt) signals.add(engine.runnerCentralPileShunt.from === "rd" ? "run.rd" : "run.hq");
+  if (engine.runnerCentralPileShunt)
+    signals.add(
+      engine.runnerCentralPileShunt.from === "rd" ? "run.rd" : "run.hq",
+    );
   const relativeDynamicDamage = engine.relativeIce?.dynamicDamageSubroutine;
   if (engine.corpRootRezCreditOutcome !== undefined) {
     signals.add("economy.corp_credit_burst");
@@ -328,7 +331,9 @@ export function derivedFunctionSignals(
         signals.add(signal);
     if (subroutine.kind === "random_damage")
       for (const signal of [
-        "corp_ice.brain_damage",
+        subroutine.damageType === "brain"
+          ? "corp_ice.brain_damage"
+          : "corp_ice.net_damage",
         "corp_ice.random_or_guessing",
         "damage.payoff",
         "risk.random_outcome",

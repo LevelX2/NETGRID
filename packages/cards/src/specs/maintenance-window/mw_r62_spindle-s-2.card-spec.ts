@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "If you have installed at least 1 piece of hardware this turn, Spindle S-2 has +2 strength until the end of the turn.\n1 credit: Break 1 code gate subroutine.\n1 credit: +1 strength for this encounter.",
+      "Whenever you install a piece of hardware, Spindle S-2 gets +2 strength until the end of the turn.\n1 credit: Break 1 code gate subroutine.\n1 credit: +1 strength for this encounter.",
     localizations: {
       de: {
         title: "Spindel S-2",
         rulesText:
-          "Hast du in diesem Zug mindestens 1 Hardwarekarte installiert, hat Spindel S-2 bis Zugende +2 Stärke.\n1 Credit: Brich 1 Code-Tor-Subroutine.\n1 Credit: +1 Stärke für diese Begegnung.",
+          "Immer wenn du Hardware installierst, erhält Spindel S-2 bis Zugende +2 Stärke.\n1 Credit: Brich 1 Code-Tor-Subroutine.\n1 Credit: +1 Stärke für diese Begegnung.",
       },
     },
   },
@@ -54,7 +54,11 @@ export const cardSpec = {
         activeWhile: "installed",
         sourceZone: "runner_installed",
         target: "source_active_installed_icebreaker",
-        condition: { kind: "installed_card_this_turn", cardType: "hardware" },
+        condition: {
+          kind: "installed_card_this_turn",
+          cardType: "hardware",
+          triggerPerInstallation: true,
+        },
         visibility: "public",
       },
     ],

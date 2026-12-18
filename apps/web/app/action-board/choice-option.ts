@@ -1,3 +1,7 @@
+import {
+  RUNNER_RUN_COUNTER_BYPASS_ALLOCATE,
+  RUNNER_RUN_COUNTER_BYPASS_APPROACH,
+} from "@netgrid/shared";
 import { counterSabotageOption } from "./counter-sabotage-presentation";
 import { isCardDefinitionId } from "@netgrid/shared";
 import { installedIceTargetPresentation } from "./targets";
@@ -96,6 +100,35 @@ function specificOptionLabel(data: OptionContext): string | undefined {
     });
   }
   switch (choice.presentationKey) {
+    case "corp_maintenance_pair_strain_repair":
+    case "corp_start_subtype_strain_repair":
+      return option.id === "decline" ? actionPresentationText(locale, "choiceDecline") : cardTitle ?? option.label;
+    case "corp_successful_run_ice_strain": {
+      if (option.id === "decline")
+        return actionPresentationText(locale, "choiceDecline");
+      const target =
+        publicCardTitle(
+          metadata?.targetDefinitionId,
+          cardPresentationsById,
+          normalizedLocale,
+        ) ?? cardTitle;
+      const amount = metadata?.amount;
+      if (
+        !target ||
+        typeof amount !== "number" ||
+        !Number.isSafeInteger(amount) ||
+        amount < 1
+      )
+        throw Error("choice_corp_successful_run_ice_strain_binding_missing");
+      return actionPresentationText(
+        locale,
+        option.id.startsWith("trace:")
+          ? "choiceCorpSuccessfulRunIceStrainTrace"
+          : "choiceCorpSuccessfulRunIceStrainCredits",
+        { target, amount },
+      );
+    }
+
     case "accessed_ice_installation": {
       const target = metadata?.targetDefinitionId;
       const serverId = metadata?.targetServerId;
@@ -775,6 +808,41 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       return undefined;
     case "incubator_transform":
       return incubatorTransformOption(data);
+    case "corp_ice_redistribution_select":
+      return cardTitle ?? option.label;
+    case "corp_ice_redistribution_place":
+      if (!metadata?.targetServerId || typeof metadata.targetIcePosition !== "number") return undefined;
+      return actionPresentationText(locale, "choiceCorpIceRedistributionPlace", {
+        server: localizedServerDisplayLabel(metadata.targetServerId, normalizedLocale),
+        position: metadata.targetIcePosition + 1,
+      });
+    case "corp_ice_redistribution_rez":
+      if (option.id === "decline") return actionPresentationText(locale, "choiceDecline");
+      if (cardTitle && typeof metadata?.creditCost === "number" && (metadata.amount ?? 0) === 0)
+        return actionPresentationText(locale, "choiceRezCardForCredits", { card: cardTitle, amount: metadata.creditCost, credits: creditLabel(metadata.creditCost) });
+      return option.label;
+    case "corp_archives_ice_host_rez":
+      return cardTitle ?? option.label;
+    case "corp_hosted_ice_program_trash": {
+      if (option.id === "decline") return actionPresentationText(locale, "choiceDecline");
+      const hosted = publicCardTitle(metadata?.sourceDefinitionId, cardPresentationsById, normalizedLocale === "de" ? "de" : "en");
+      const target = publicCardTitle(metadata?.targetDefinitionId, cardPresentationsById, normalizedLocale === "de" ? "de" : "en");
+      return hosted && target ? actionPresentationText(locale, "choiceCorpHostedIceTrashProgram", { hosted, target }) : undefined;
+    }
+    case "corp_start_ice_convoy":
+      if (option.id === "decline") return actionPresentationText(locale, "choiceDecline");
+      if (!metadata?.targetServerId || typeof metadata.amount !== "number") return undefined;
+      return actionPresentationText(
+        locale,
+        metadata.targetCardInstanceId ? "choiceCorpIceConvoyPair" : "choiceCorpIceConvoySolo",
+        { server: localizedServerDisplayLabel(metadata.targetServerId, normalizedLocale), amount: metadata.amount },
+      );
+    case "first_outermost_rewind":
+      if (option.id === "restart_outermost")
+        return actionPresentationText(locale, "choiceContinueBeforeOutermostIce");
+      if (option.id === "jack_out")
+        return actionPresentationText(locale, "choiceJackOut");
+      return undefined;
     case "vacuum_link":
       if (optionPresentation(option) === "resume_from_rezzed_ice_back")
         return actionPresentationText(
@@ -836,11 +904,95 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       return undefined;
     case "trace_post_bid_link":
       return tracePostBidLinkOption(data);
+    case "run_tag_receipt_removal":
+      return option.value === 1
+        ? actionPresentationText(locale, "choiceRunTagReceiptRemoval")
+        : actionPresentationText(locale, "choiceDecline");
+    case "normal_maintenance_ice_wear":
+      if (option.value === "decline")
+        return actionPresentationText(locale, "choiceDecline");
+      return cardTitle
+        ? actionPresentationText(locale, "choiceNormalMaintenanceIceWear", {
+            card: cardTitle,
+          })
+        : undefined;
+    case "on_play_hardware_reveal":
+      if (option.id === "decline")
+        return actionPresentationText(locale, "choiceDecline");
+      return cardTitle
+        ? actionPresentationText(locale, "choiceGripHardwareReveal", {
+            card: cardTitle,
+          })
+        : undefined;
+    case "on_play_free_maintenance":
+      if (option.id === "decline")
+        return actionPresentationText(locale, "choiceDecline");
+      return cardTitle
+        ? actionPresentationText(locale, "choiceFreeMaintenance", {
+            card: cardTitle,
+          })
+        : undefined;
     case "on_play_remove_tags":
       return onPlayRemoveTagsOption(data);
+    case "trashed_program_reserve":
+      if (option.id === "decline")
+        return actionPresentationText(
+          locale,
+          "choiceDeclineTrashedProgramReserve",
+        );
+      if (!option.id.startsWith("store:") || !cardTitle)
+        throw Error("trashed_program_reserve_option_binding_invalid");
+      return actionPresentationText(locale, "choicePrepareProgramReserve", {
+        card: cardTitle,
+      });
+    case "fort_trash_damage":
+      if (option.id === "decline")
+        return actionPresentationText(locale, "choiceDeclineFortTrashDamage");
+      if (option.id !== "pay_damage" || !Number.isSafeInteger(option.metadata?.creditCost) ||
+        !Number.isSafeInteger(option.metadata?.amount))
+        throw Error("fort_trash_damage_option_invalid");
+      return actionPresentationText(locale, "choicePayFortTrashDamage", {
+        credits: option.metadata!.creditCost!,
+        amount: option.metadata!.amount!,
+      });
     case "reserve_trade":
       return reserveTradeOption(data);
+    case "corp_start_overload_advance": {
+      if (option.value === "decline" || option.id === "decline")
+        return actionPresentationText(locale, "choicePass");
+      const placement = metadata?.placements?.[0];
+      const credits = metadata?.creditCost;
+      if (
+        metadata?.placements?.length !== 1 ||
+        !placement?.serverId ||
+        !Number.isSafeInteger(placement.rootPosition) ||
+        placement.rootPosition! <= 0 ||
+        credits === undefined ||
+        !Number.isSafeInteger(credits) ||
+        credits < 0 ||
+        !Number.isSafeInteger(placement.amount) ||
+        placement.amount <= 0
+      )
+        throw Error("corp_start_overload_advance_option_invalid");
+      const title =
+        publicCardTitle(placement.definitionId, cardPresentationsById, normalizedLocale) ??
+        placement.title;
+      if (!title) throw Error("corp_start_overload_advance_title_missing");
+      return actionPresentationText(locale, "choiceCorpStartOverloadAdvance", {
+        card: title,
+        server: localizedServerDisplayLabel(placement.serverId, normalizedLocale),
+        position: placement.rootPosition!,
+        credits,
+        amount: placement.amount,
+      });
+    }
+    case "runner_start_install_overload":
+      return actionPresentationText(
+        locale,
+        option.id === "overload" ? "choiceOverloadForAction" : "choicePass",
+      );
     case "runner_hardware_install_bundle":
+    case "runner_grip_install_required":
     case "runner_draw_install":
       return runnerDrawInstallOption(data);
     case "hosted_credit_withdrawal":
@@ -1179,6 +1331,30 @@ export function choiceOptionPresentationLabel(
   cardPresentationsById?: PublicCardPresentationsById,
   view?: PlayerView,
 ): string {
+  if (choice.source === RUNNER_RUN_COUNTER_BYPASS_ALLOCATE) {
+    const amount = option.metadata?.amount;
+    if (
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0
+    )
+      throw Error("run_counter_bypass_allocation_presentation_missing");
+    return amount === 0
+      ? actionPresentationText(locale, "choiceRunCounterBypassSpendNone")
+      : actionPresentationText(locale, "choiceRunCounterBypassSpend", {
+          amount,
+        });
+  }
+  if (choice.source === RUNNER_RUN_COUNTER_BYPASS_APPROACH) {
+    if (option.value !== true && option.value !== false)
+      throw Error("run_counter_bypass_approach_presentation_missing");
+    return actionPresentationText(
+      locale,
+      option.value
+        ? "choiceRunCounterBypassUse"
+        : "choiceRunCounterBypassContinue",
+    );
+  }
   if (choice.presentationKey === "successful_run_counter_sabotage")
     return counterSabotageOption(option, locale, cardPresentationsById, view);
   if (choice.presentationKey === "corp_run_start_counter_rez") {

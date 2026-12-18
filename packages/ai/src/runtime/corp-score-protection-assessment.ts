@@ -943,7 +943,10 @@ function readSupportedIce(
     };
   // Source shutdown can remove other subroutines and alter the following
   // board. This closed projection certifies single-subroutine ICE only.
-  if (modal.length > 0 && (!family || subroutines.length !== 1))
+  if (
+    modal.length > 0 &&
+    (!family || family.family === "credit_loss_or_end_run" || subroutines.length !== 1)
+  )
     return {
       knowledge: "unknown",
       reason: "unsupported_access_relevant_ice_effect",

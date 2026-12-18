@@ -88,6 +88,7 @@ const ENGINE_KEY_LIST = [
   "advanceable",
   "rezRestriction",
   "runnerStartAdvancementDebit",
+  "runnerCentralRunCreditBanks",
   "runnerStartBoardIncome",
   "runnerConnectionRunProgramme",
   "runnerStartPrivateInspection",
@@ -155,6 +156,8 @@ const ENGINE_KEY_LIST = [
   "normalAdvanceReward",
   "modifiers",
   "printedSubroutines",
+  "corpArchivesIceHost",
+  "corpStartIceConvoy",
   "encounterCompletionIceCounters",
   "regionBaseline",
   "relativeIce",
@@ -171,6 +174,7 @@ const ENGINE_KEY_LIST = [
   "runnerProgramSwap",
   "runnerDeckHost",
   "runnerRunStrengthBoost",
+  "runnerRunCounterBypass",
   "runnerUtilityLongtail",
   "scoredAgenda",
   "corpBadPublicityDefense",
@@ -296,6 +300,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "corpMaintenance",
   "normalAdvanceReward",
   "runnerStartAdvancementDebit",
+  "runnerCentralRunCreditBanks",
   "runnerStartBoardIncome",
   "runnerConnectionRunProgramme",
   "runnerStartPrivateInspection",
@@ -319,6 +324,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "runnerProgramSwap",
   "runnerDeckHost",
   "runnerRunStrengthBoost",
+  "runnerRunCounterBypass",
   "runnerUtilityLongtail",
   "scoredAgenda",
   "selfRezWindows",
@@ -419,6 +425,46 @@ export function assertCardSpecContract(spec: CardSpec): void {
   const engine = closedObject(root.engine, ENGINE_KEYS, "$cardSpec.engine");
   if (engine.schemaVersion !== "card-mechanical-spec-v1")
     invalid("$cardSpec.engine.schemaVersion", "invalid version");
+  const installRun = engine.runnerEventLongtail;
+  if (
+    installRun &&
+    typeof installRun === "object" &&
+    "kind" in installRun &&
+    installRun.kind === "install_grip_then_central_run"
+  ) {
+    const path = "$cardSpec.engine.runnerEventLongtail";
+    const rule = closedObject(
+      installRun,
+      new Set([
+        "kind",
+        "capabilityKey",
+        "addressability",
+        "additionalClicks",
+        "allowedTypes",
+        "installPayment",
+        "allowedServers",
+        "additionalAccesses",
+        "visibility",
+      ]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "event" ||
+      rule.additionalClicks !== 1 ||
+      rule.additionalAccesses !== 2 ||
+      rule.installPayment !== "normal" ||
+      rule.visibility !== "hidden_info_barrier" ||
+      !Array.isArray(rule.allowedTypes) ||
+      rule.allowedTypes.join(",") !== "program,hardware" ||
+      !Array.isArray(rule.allowedServers) ||
+      rule.allowedServers.join(",") !== "hq,rd"
+    )
+      invalid(
+        path,
+        "requires a Double Runner event installing a paid program or hardware before a central run with two extra accesses",
+      );
+  }
   if (engine.automaticTagAvoidance !== undefined) {
     const path = "$cardSpec.engine.automaticTagAvoidance";
     const rule = closedObject(
@@ -445,6 +491,49 @@ export function assertCardSpecContract(spec: CardSpec): void {
         "requires public Runner hardware avoidance with a positive Corp price per tag",
       );
   }
+  if (engine.corpArchivesIceHost !== undefined) {
+    const path = "$cardSpec.engine.corpArchivesIceHost";
+    const rule = closedObject(engine.corpArchivesIceHost, new Set(["kind", "maximumPerRez", "strengthPerHostedIce", "visibility"]), path);
+    if (identity.side !== "corp" || identity.cardType !== "ice" || rule.kind !== "faceup_archives_ice_at_rez" ||
+        rule.visibility !== "public" || !Number.isSafeInteger(rule.maximumPerRez) || Number(rule.maximumPerRez) <= 0 ||
+        !Number.isSafeInteger(rule.strengthPerHostedIce) || Number(rule.strengthPerHostedIce) <= 0)
+      invalid(path, "requires installed Corp ICE, a positive per-rez limit and public strength per hosted ICE");
+  }
+  if (engine.corpStartIceConvoy !== undefined) {
+    const path = "$cardSpec.engine.corpStartIceConvoy";
+    const rule = closedObject(engine.corpStartIceConvoy, new Set(["kind", "strainPerMovedIce", "visibility"]), path);
+    if (identity.side !== "corp" || identity.cardType !== "ice" || rule.kind !== "move_outermost_with_optional_inner_neighbor" ||
+        rule.visibility !== "public" || !Number.isSafeInteger(rule.strainPerMovedIce) || Number(rule.strainPerMovedIce) <= 0)
+      invalid(path, "requires installed Corp ICE movement and positive public strain");
+  }
+  if (engine.runnerRunCounterBypass !== undefined) {
+    const path = "$cardSpec.engine.runnerRunCounterBypass";
+    const rule = closedObject(
+      engine.runnerRunCounterBypass,
+      new Set([
+        "counterType",
+        "countersPerBypass",
+        "excludedFort",
+        "visibility",
+        "capabilityKey",
+        "addressability",
+      ]),
+      path,
+    );
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "program" ||
+      rule.counterType !== "virus" ||
+      rule.excludedFort !== "archives" ||
+      rule.visibility !== "public" ||
+      !Number.isSafeInteger(rule.countersPerBypass) ||
+      Number(rule.countersPerBypass) <= 0
+    )
+      invalid(
+        path,
+        "requires a positive publicly paid virus counter group on a Runner program",
+      );
+  }
   if (engine.encounterCompletionIceCounters !== undefined) {
     const path = "$cardSpec.engine.encounterCompletionIceCounters";
     const rule = closedObject(
@@ -454,13 +543,22 @@ export function assertCardSpecContract(spec: CardSpec): void {
     );
     const sourceAllowed =
       (rule.when === "all_subroutines_broken" &&
-        identity.side === "corp" && identity.cardType === "ice") ||
+        identity.side === "corp" &&
+        identity.cardType === "ice") ||
       (rule.when === "all_subroutines_broken_by_source" &&
-        identity.side === "runner" && identity.cardType === "program");
-    if (!sourceAllowed || rule.counterType !== "strain" ||
-        rule.visibility !== "public" || !Number.isSafeInteger(rule.amount) ||
-        Number(rule.amount) <= 0)
-      invalid(path, "requires a public positive strain award from the appropriate ICE or breaker source");
+        identity.side === "runner" &&
+        identity.cardType === "program");
+    if (
+      !sourceAllowed ||
+      rule.counterType !== "strain" ||
+      rule.visibility !== "public" ||
+      !Number.isSafeInteger(rule.amount) ||
+      Number(rule.amount) <= 0
+    )
+      invalid(
+        path,
+        "requires a public positive strain award from the appropriate ICE or breaker source",
+      );
   }
   if (engine.runnerDeckHost !== undefined) {
     const path = "$cardSpec.engine.runnerDeckHost";
@@ -574,7 +672,8 @@ export function assertCardSpecContract(spec: CardSpec): void {
       identity.side !== "runner" ||
       engine.runnerProgramReserve !== undefined ||
       engine.runnerSparePartMemory !== undefined ||
-      rule.timing !== "owner_main_outside_run" ||
+      (rule.timing !== "owner_main_outside_run" &&
+        rule.timing !== "after_own_installed_program_trash") ||
       (rule.fromZone !== "grip" && rule.fromZone !== "heap") ||
       (rule.decline !== "keep" &&
         rule.decline !== "return" &&
@@ -587,9 +686,19 @@ export function assertCardSpecContract(spec: CardSpec): void {
       !rule.target.length ||
       new Set(rule.target).size !== rule.target.length ||
       rule.target.some((t) => t !== "program" && t !== "hardware") ||
-      rule.capacity !== 1 ||
-      !Number.isSafeInteger(rule.actions) ||
-      Number(rule.actions) < 1 ||
+      (rule.timing === "after_own_installed_program_trash"
+        ? rule.fromZone !== "heap" ||
+          rule.target.length !== 1 ||
+          rule.target[0] !== "program" ||
+          !Number.isSafeInteger(rule.capacity) ||
+          Number(rule.capacity) < 1 ||
+          rule.actions !== 0 ||
+          rule.saleCredits !== null ||
+          rule.decline !== "keep" ||
+          rule.trashGripSubtype !== undefined
+        : rule.capacity !== 1 ||
+          !Number.isSafeInteger(rule.actions) ||
+          Number(rule.actions) < 1) ||
       rule.resolveAt !== "next_owner_turn_start" ||
       (rule.saleCredits !== null &&
         (!Number.isSafeInteger(rule.saleCredits) ||
@@ -1469,6 +1578,22 @@ export function assertCardSpecContract(spec: CardSpec): void {
     )
       invalid(path, "invalid Runner start private inspection");
   }
+  if (engine.runnerCentralRunCreditBanks !== undefined) {
+    const path = "$cardSpec.engine.runnerCentralRunCreditBanks";
+    const rule = closedObject(
+      engine.runnerCentralRunCreditBanks,
+      new Set(["capabilityKey", "addressability", "kind", "credits"]),
+      path,
+    );
+    const credits = closedObject(rule.credits, new Set(["hq", "rd", "archives"]), path + ".credits");
+    if (
+      identity.side !== "runner" ||
+      identity.cardType !== "resource" ||
+      rule.kind !== "refill_on_runner_start_take_on_matching_success" ||
+      Object.values(credits).length === 0 ||
+      !Object.values(credits).every((count) => Number.isSafeInteger(count) && Number(count) > 0)
+    ) invalid(path, "public positive central-run credit banks require a Runner resource");
+  }
   if (engine.runnerStartBoardIncome !== undefined) {
     const path = "$cardSpec.engine.runnerStartBoardIncome";
     const rule = closedObject(
@@ -1680,6 +1805,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
           "fromZone",
           "cardType",
           "installCost",
+          "creditDiscount",
           "additionalActions",
           "visibility",
         ]),
@@ -1694,6 +1820,9 @@ export function assertCardSpecContract(spec: CardSpec): void {
         rule.fromZone !== "grip" ||
         rule.cardType !== "program" ||
         rule.installCost !== "normal" ||
+        (rule.creditDiscount !== undefined &&
+          (!Number.isSafeInteger(rule.creditDiscount) ||
+            Number(rule.creditDiscount) < 0)) ||
         rule.additionalActions !== 0 ||
         rule.visibility !== "public"
       )
@@ -2077,6 +2206,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
     });
   }
   assertAccessTrashCounterBindings(engine.accessEffects);
+  assertAccessAdvancementCreditLoss(engine.accessEffects);
   assertPersistentFortRunLockBindings(
     engine.accessEffects,
     identity.side,
@@ -3000,6 +3130,24 @@ export function assertCardSpecContract(spec: CardSpec): void {
         "selected hosted credits require an activated ability",
       );
 
+  if (Array.isArray(engine.abilities)) {
+    for (const [index, raw] of engine.abilities.entries()) {
+      if (!raw || typeof raw !== "object") continue;
+      const ability = raw as Record<string, unknown>;
+      if (!Array.isArray(ability.effects)) continue;
+      for (const rawEffect of ability.effects) {
+        if ((rawEffect as Record<string, unknown>)?.kind !== "redistribute_installed_corp_ice") continue;
+        const path = `$cardSpec.engine.abilities[${index}].effects[0]`;
+        const effect = closedObject(rawEffect, new Set(["kind", "visibility", "maximumIce", "rezReduction"]), path);
+        if (identity.side !== "corp" || identity.cardType !== "operation" ||
+            ability.kind !== "on_play" || ability.costs !== "printed" ||
+            ability.effects.length !== 1 || effect.visibility !== "hidden_info_barrier" ||
+            !Number.isSafeInteger(effect.maximumIce) || Number(effect.maximumIce) <= 0 ||
+            !Number.isSafeInteger(effect.rezReduction) || Number(effect.rezReduction) < 0)
+          invalid(path, "requires a single paid Corp operation, a positive ICE limit and nonnegative rez reduction");
+      }
+    }
+  }
   assertActivatedMaintenanceCosts(engine);
   assertTraceSuccessCancelEffects(engine.abilities);
   assertTraceStartFailureEffects(engine.abilities);
@@ -3891,6 +4039,7 @@ function assertPostPassIceMoveWindows(engine: Record<string, unknown>): void {
           "costs",
           "target",
           "minimumTargets",
+          "followFort",
           "amount",
           "duration",
           "visibility",
@@ -3911,7 +4060,9 @@ function assertPostPassIceMoveWindows(engine: Record<string, unknown>): void {
         engine.maintenance === undefined ||
         rule.timing !== "run_start_before_first_approach" ||
         rule.target !== "all_other_ice_on_source_fort" ||
-        rule.minimumTargets !== 1 ||
+        (rule.minimumTargets !== 1 && rule.minimumTargets !== 0) ||
+        (rule.followFort !== undefined && rule.followFort !== true) ||
+        (rule.minimumTargets === 0 && rule.followFort !== true) ||
         rule.duration !== "run" ||
         rule.visibility !== "public" ||
         !Number.isSafeInteger(rule.amount) ||
@@ -4313,6 +4464,8 @@ function assertCurrentEncounterIceStrengthEffects(
       if (
         (raw as Record<string, unknown>).kind !==
           "remove_all_counters_from_own_same_fort_ice" &&
+        (raw as Record<string, unknown>).kind !==
+          "remove_all_counters_from_source_ice" &&
         (raw as Record<string, unknown>).kind !==
           "remove_all_counters_from_own_ice"
       )
@@ -4754,7 +4907,7 @@ function assertIcebreakerStrengthModifiers(
       rule.condition,
       new Set(
         kind === "installed_card_this_turn"
-          ? ["kind", "cardType"]
+          ? ["kind", "cardType", "triggerPerInstallation"]
           : ["kind", "counterType", "minimum"],
       ),
       `${path}.condition`,
@@ -4763,7 +4916,10 @@ function assertIcebreakerStrengthModifiers(
       kind === "installed_card_this_turn"
         ? ["program", "hardware", "resource"].includes(
             String(condition.cardType),
-          )
+          ) &&
+          (condition.triggerPerInstallation === undefined ||
+            (condition.triggerPerInstallation === true &&
+              rule.target === "source_active_installed_icebreaker"))
         : kind === "encountered_ice_counter_at_least" &&
           condition.counterType === "strain" &&
           Number.isSafeInteger(condition.minimum) &&
@@ -4823,6 +4979,52 @@ function assertPersistentFortRunLockBindings(
           "requires mandatory installed access and one persistent Jar counter",
         );
     }
+  }
+}
+
+function assertAccessAdvancementCreditLoss(value: unknown): void {
+  if (value === undefined) return;
+  for (const [index, raw] of denseArray(
+    value,
+    "$cardSpec.engine.accessEffects",
+  ).entries()) {
+    const effect = raw as Record<string, unknown>;
+    const effects = Array.isArray(effect.effects)
+      ? (effect.effects as Record<string, unknown>[])
+      : [];
+    const cost = effect.cost as Record<string, unknown> | undefined;
+    if (
+      cost?.kind !== "remove_all_source_advancement" &&
+      !effects.some(
+        (step) =>
+          step.kind === "lose_runner_credits_per_removed_source_advancement",
+      )
+    )
+      continue;
+    const path = `$cardSpec.engine.accessEffects[${index}]`;
+    const step = effects[0];
+    const condition = effect.condition as Record<string, unknown> | undefined;
+    if (
+      cost?.kind !== "remove_all_source_advancement" ||
+      Object.keys(cost).length !== 1 ||
+      condition?.kind !== "source_has_advancement_counters" ||
+      condition.minimum !== 1 ||
+      !Array.isArray(effect.sourceZones) ||
+      effect.sourceZones.length !== 1 ||
+      effect.sourceZones[0] !== "installed" ||
+      effects.length !== 1 ||
+      step?.kind !== "lose_runner_credits_per_removed_source_advancement" ||
+      step.visibility !== "public" ||
+      !Number.isSafeInteger(step.creditsPerCounter) ||
+      Number(step.creditsPerCounter) < 1 ||
+      Object.keys(step).some(
+        (key) => !["kind", "creditsPerCounter", "visibility"].includes(key),
+      )
+    )
+      invalid(
+        path,
+        "advancement credit loss needs one installed-only optional payment and a positive per-counter loss",
+      );
   }
 }
 

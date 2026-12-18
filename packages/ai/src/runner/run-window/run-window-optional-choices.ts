@@ -1,3 +1,5 @@
+import { runnerRunCounterBypassSelection, isRunnerRunCounterBypassSource } from "./runner-run-counter-bypass-choice";
+import { runnerOutermostRewindSelection } from "./run-window-outermost-rewind";
 import { runnerInstalledTrashSelection } from "./run-window-installed-trash";
 import { runnerProgramReserveSelection } from "./run-window-program-reserve";
 import { runnerHardwareSearchSelection } from "./run-window-hardware-search";
@@ -35,11 +37,15 @@ import type { DiscardKeepScorer } from "../../runtime/discard-choice-selection";
 
 function family(input: AiDecisionInput) {
   const { pendingChoice: choice, run } = input.playerView;
+  if (isRunnerRunCounterBypassSource(choice?.source)) return "counter_bypass" as const;
+  if (run && choice?.source === "subroutine.first_outermost_rewind")
+    return "outermost_rewind" as const;
   if (run?.successful && choice && isStackInspectionChoice(choice.source))
     return "installed_inspection" as const;
   if (
     choice?.side === "runner" &&
-    choice.source === "card_implementation.runner_installed_multi_trash"
+    (choice.source === "card_implementation.runner_installed_multi_trash" ||
+      choice.source.startsWith("subroutine.runner_selected_trash:"))
   )
     return "installed_trash" as const;
   if (
@@ -291,6 +297,8 @@ export function bindRunnerOptionalRunChoice(
     installedHardwareId = prior.installedHardwareId;
   } else if (family(input) === "rd_cut") {
     selectedOptionIds = runnerBlindRdCut(input, action, choice);
+  } else if (family(input) === "outermost_rewind") {
+    selectedOptionIds = runnerOutermostRewindSelection(input, action);
   } else if (family(input) === "installed_trash") {
     selectedOptionIds = runnerInstalledTrashSelection(input, action);
   } else if (family(input) === "hardware_search") {
@@ -304,6 +312,8 @@ export function bindRunnerOptionalRunChoice(
     selectedOptionIds = runnerSparePartReturnSelection(input, action);
   } else if (family(input) === "program_reserve") {
     selectedOptionIds = runnerProgramReserveSelection(input, action);
+  } else if (family(input) === "counter_bypass") {
+    selectedOptionIds = runnerRunCounterBypassSelection(input, action, choice);
   } else if (family(input) === "tag_toll") {
     selectedOptionIds = successfulRunTagTollSelection(input, action);
   } else if (family(input) === "tag_credit") {

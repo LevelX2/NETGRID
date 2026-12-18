@@ -118,6 +118,17 @@ export function additionalTimingCondition(
 
 export type CardUniqueDirectLongtailImplementation =
   | {
+      kind: "corp_start_overload_advance";
+      creditCost: number;
+      advancement: number;
+      visibility: "public";
+    }
+  | {
+      kind: "runner_start_grip_install_then_overload";
+      extraActions: number;
+      visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
       kind: "successful_run_end_credit_resource";
       amount: 1;
       visibility: Extract<EventVisibilityClass, "public">;

@@ -177,6 +177,7 @@ export type PendingAddTagContinuation =
       serverId: Exclude<ServerId, "new_remote">;
       tags: number;
       runnerTagsBefore: number;
+      receivedTags?: number;
     }
   | {
       kind: "run_end_cleanup";

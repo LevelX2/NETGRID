@@ -4,6 +4,7 @@ import { advanceTemporaryNamedIceRez } from "../turn/temporary-named-ice-rez";
 import { resolveTemporaryConnectionReturns } from "../choices/runner-stack-connection-choice";
 import { advanceRunnerEndProgramRoll } from "../turn/runner-end-program-roll";
 import { expireRunnerHardwareReserve } from "../turn/runner-hardware-reserve-roll";
+import { expireCentralRunCreditBanks } from "../turn/runner-central-run-credit-banks";
 import { resolvePaidFortIceStrengthEndTurn } from "../corp/scored-agenda/paid-fort-ice-strength";
 import { expireRunnerHardwareInstallAction } from "../../mechanics/runner-hardware-action-grant";
 import { expireTemporaryFortIceStrength } from "../../ability-engine/temporary-fort-ice-strength";
@@ -340,6 +341,7 @@ export function createTurnEndRuntimeResolvers(
       );
       expireRunnerHardwareInstallAction(state);
       expireRunnerHardwareReserve(state, legalAction);
+      expireCentralRunCreditBanks(state, legalAction);
       delete state.paidScoredFortIceStrength;
       const flags = ensureRunnerTurnFlags(state);
       resolveRunnerRunHistoryEndTurnIncome(state, legalAction);

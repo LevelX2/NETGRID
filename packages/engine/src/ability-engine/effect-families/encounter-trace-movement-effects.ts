@@ -12,6 +12,14 @@ export function executeEncounterTraceMovementEffect(
   } = runtime;
 
   switch (effect.kind) {
+    case "redistribute_installed_corp_ice": {
+      assertHiddenInfoBarrierVisibility(effect.kind, effect.visibility);
+      if (!context.startCorpIceRedistribution)
+        throw Error("corp_ice_redistribution_execution_context_missing");
+      context.startCorpIceRedistribution();
+      return true;
+    }
+
     case "rez_installed_ice_with_credit_reduction": {
       assertPublicVisibility(effect.kind, effect.visibility);
       if (

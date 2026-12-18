@@ -1,3 +1,4 @@
+import { CORP_ARCHIVES_ICE_HOST_REZ } from "./corp-archives-ice-host-rez";
 import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
 import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
 import { corpMayRezWithPrintedRestriction } from "./corp-printed-rez-restrictions";
@@ -451,6 +452,13 @@ export function rezCard(
     variableIceState,
     options?.originAction,
   );
+  const hostChoice = host.state.pendingChoice;
+  if (hostChoice?.source === CORP_ARCHIVES_ICE_HOST_REZ) {
+    if (!rootRez && host.state.run && options?.runContinuation !== "none" &&
+        legalAction?.payload?.traceWindowSelfRez !== true)
+      hostChoice.source = `${CORP_ARCHIVES_ICE_HOST_REZ}:approach`;
+    return true;
+  }
   const subtypeContinuation = host.state.pendingChoice?.continuation;
   if (subtypeContinuation?.family === "corp_rez_subtype") {
     if (rootRez && options?.runContinuation !== "none")

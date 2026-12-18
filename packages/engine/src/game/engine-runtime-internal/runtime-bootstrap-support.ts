@@ -112,6 +112,11 @@ export function finishRun(
   successful: boolean,
   legalAction?: LegalAction,
 ): void {
+  const retaliation = state.run?.pendingFortTrashDamage;
+  if (retaliation && !state.winner) {
+    retaliation.finishSuccessful = successful;
+    return;
+  }
   handleRunEndCleanup(
     runtimePorts.runEndCleanupHost(state),
     successful,

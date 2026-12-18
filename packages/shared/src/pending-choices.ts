@@ -65,6 +65,11 @@ export const COUNTER_SABOTAGE_CHOICES = {
   fallback: "successful_run.counter_sabotage_fallback",
 } as const;
 
+export const RUNNER_RUN_COUNTER_BYPASS_ALLOCATE =
+  "runner_run.counter_bypass_allocate";
+export const RUNNER_RUN_COUNTER_BYPASS_APPROACH =
+  "runner_run.counter_bypass_approach";
+
 export const DECK_HOST_SWITCH_CHOICE = "runner.deck_host_switch";
 
 export const AUTOMATIC_TAG_AVOIDANCE_CHOICE =
@@ -142,11 +147,15 @@ export type ChoicePresentationKey =
   | "stack_hardware_search"
   | "stack_hardware_install"
   | "corp_maintenance_draw"
+  | "corp_start_overload_advance"
   | "corp_maintenance_repair"
+  | "corp_maintenance_pair_strain_repair"
   | "spare_part_lock"
   | "spare_part_return"
   | "spare_part_salvage"
+  | "fort_trash_damage"
   | "reserve_trade"
+  | "trashed_program_reserve"
   | "corp_hand_archive_discard"
   | "corp_root_departure_discard"
   | "card_effect_discard_from_grip"
@@ -163,6 +172,8 @@ export type ChoicePresentationKey =
   | "corp_hand_archive_bottom"
   | "corp_hand_archive_hq"
   | "corp_root_to_hq"
+  | "corp_start_subtype_strain_repair"
+  | "corp_successful_run_ice_strain"
   | "corp_hand_archive_recovery"
   | "delayed_install_destination"
   | "access_ability"
@@ -176,6 +187,7 @@ export type ChoicePresentationKey =
   | "corp_draw_extra_then_bottom_one"
   | "scored_agenda_hq_shuffle_credits"
   | "trash_installed_program"
+  | "trash_installed_hardware"
   | "installed_breaker_strength_counter"
   | "resource_control_discard"
   | "murphy_program_counter_target"
@@ -192,8 +204,13 @@ export type ChoicePresentationKey =
   | "first_damage_draw"
   | "normal_advance_reward"
   | "runner_hardware_install_bundle"
+  | "runner_start_install_overload"
   | "runner_draw_install"
   | "on_play_remove_tags"
+  | "on_play_free_maintenance"
+  | "run_tag_receipt_removal"
+  | "normal_maintenance_ice_wear"
+  | "on_play_hardware_reveal"
   | "printed_subroutine_mode"
   | "printed_subroutine_payment"
   | "aardvark_rez"
@@ -247,6 +264,13 @@ export type ChoicePresentationKey =
   | "trace_start_boost"
   | "optional_trace"
   | "trace_success_cancel"
+  | "corp_ice_redistribution_select"
+  | "corp_ice_redistribution_place"
+  | "corp_ice_redistribution_rez"
+  | "corp_archives_ice_host_rez"
+  | "corp_hosted_ice_program_trash"
+  | "corp_start_ice_convoy"
+  | "first_outermost_rewind"
   | "vacuum_link";
 
 /** Corp-private facts for one mandatory, variable ICE rez option. */
@@ -348,6 +372,7 @@ export type ChoiceOption = {
     damagePreventionCostTargetPosition?: number;
     damagePreventionTapsSource?: true;
     tagAvoidanceDrawAmount?: number;
+    tagAvoidanceEndsRun?: true;
     /** Exact public reserve offer: current successful server and later install discount. */
     successfulRunServerId?: Exclude<ServerId, "new_remote">;
     installDiscount?: number;
@@ -399,6 +424,8 @@ export type ChoiceOption = {
      * the existing ICE count is outermost. Shared by reserve and scored installs. */
     iceInstallIndex?: number;
     targetIcePosition?: number;
+    /** Actual previously paid, unspent uses belonging to this run. */
+    runCounterBypassUsesRemaining?: number;
     /** Corp-private complete target set for one offered run-start overload. */
     targetCardIds?: string;
     targetIceCount?: number;
@@ -472,6 +499,18 @@ export type AdvancementDistributionParameters = {
 };
 
 export type ChoiceRequest = {
+  /** Private run and source/approach binding; public options carry no hidden ICE identity. */
+  runnerRunCounterBypass?: {
+    runId: RunId;
+    sourceId: CardInstanceId;
+    stage: "allocate" | "approach";
+    targetId?: CardInstanceId;
+  };
+  /** Private proof of the two restored installations, bound to the played operation. */
+  maintenancePairStrainRepair?: {
+    sourceAbilityId: import("./identifiers").CanonicalCapabilityId;
+    restoredIds: [CardInstanceId, CardInstanceId];
+  };
   selectiveVirusRemoval?: {
     sourceId: CardInstanceId;
     paidCredits: number;

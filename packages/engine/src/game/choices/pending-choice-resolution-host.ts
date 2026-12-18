@@ -67,12 +67,14 @@ export type PendingChoiceResolutionHost = {
   };
   hiddenZone: {
     resolveRunnerDrawInstall?: ResolveChoice;
+    resolveInstallThenCentralRun?: ResolveChoice;
     resolveReserveTrade?: ResolveChoice;
     resolveIceReserveLifecycle?: ResolveChoice;
     resolveHqUpgradeInstall?: ResolveChoice;
     resolveUpgradeExchange?: ResolveChoice;
     resolveCorpHandArchiveChoice?: ResolveChoice;
     resolveCorpRootToHq?: ResolveChoice;
+    resolveCorpSuccessfulRunIceStrain?: ResolveChoice;
     handleHiddenZoneArrangeChoice: ResolveChoice<{ handled: boolean }>;
     handleHiddenZoneNonSearchChoice: ResolveChoice<{ handled: boolean }>;
     handleCorpZoneChoice: ResolveChoice<{ handled: boolean }>;
@@ -119,6 +121,8 @@ export type PendingChoiceResolutionHost = {
     resolveInstalledIceSwapChoice?: ResolveChoice;
     resumeInstalledIceSwapRez?: ResumeChoice;
     resolveRezSubtypeChoice?: ResolveChoice;
+    resolveCorpArchivesIceHostRez?: ResolveChoice;
+    resolveCorpIceRedistribution?: ResolveChoice;
     resolveIceRezPaymentChoice: ResolveChoice;
     handleCorpInstallRezSequenceChoice: ResolveChoice<{ handled: boolean }>;
     handleScoredAgendaFlowChoice: ResolveChoice<{ handled: boolean }>;
@@ -152,6 +156,7 @@ export type PendingChoiceResolutionHost = {
     resolveBrokenIceVirusCounterChoice: ResolveChoice;
     resolveAardvarkInterceptionChoice: ResolveChoice;
     resolvePaidBreakerCountertraceChoice?: ResolveChoice;
+    resolveRunnerRunCounterBypassChoice?: ResolveChoice;
     resolveSuccessfulRunInterventionChoiceInRunModule: ResolveChoice;
     resolvePostMeatDamageHiddenResourceChoice: ResolveChoice;
     resolveStartOfRunFortUtilityChoice: ResolveChoice;

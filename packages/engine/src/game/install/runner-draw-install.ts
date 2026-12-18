@@ -16,6 +16,8 @@ import {
   hardwareBundleDiscountOffer,
 } from "./runner-draw-install-state";
 
+import { resumeInstallThenCentralRunChoice } from "../play/install-then-central-run";
+
 function offers(state: GameState) {
   const { pending, rule } = runnerDrawInstallBinding(state);
   return runnerGripInstallActionsForEffect(
@@ -81,6 +83,10 @@ export function resumeRunnerDrawInstall(
     return;
   }
   const { pending } = runnerDrawInstallBinding(state);
+  if (pending.installThenRun?.completed && pending.stage === "installing") {
+    resumeInstallThenCentralRunChoice(state);
+    return;
+  }
   if (pending.stage !== "drawing") return;
   if (
     state.pendingChoice ||
@@ -109,13 +115,17 @@ export function resumeRunnerDrawInstall(
     sourceCardDefinitionId: pending.sourceDefinitionId,
     presentationKey: pending.hardwareBundle
       ? "runner_hardware_install_bundle"
-      : "runner_draw_install",
+      : pending.installThenRun
+        ? "runner_grip_install_required"
+        : "runner_draw_install",
     side: "runner",
     kind: "select_cards",
     prompt: pending.hardwareBundle
       ? "Optional Hardware aus dem Paket installieren"
-      : "Optional ein Programm oder Hardware installieren",
-    minSelections: 0,
+      : pending.installThenRun
+        ? "Ein Programm oder Hardware installieren"
+        : "Optional ein Programm oder Hardware installieren",
+    minSelections: pending.installThenRun ? 1 : 0,
     maxSelections: 1,
     visibility: "hidden_info_barrier",
     stateVersion: state.stateVersion + 1,
@@ -162,7 +172,8 @@ export function resolveRunnerDrawInstall(
     action.payload?.choiceId !== choice.choiceId ||
     player.side !== "runner" ||
     action.side !== "runner" ||
-    selected.length > 1
+    selected.length > 1 ||
+    (pending.installThenRun && selected.length !== 1)
   )
     throw Error("runner_draw_install_choice_unbound");
   if (!selected.length) {

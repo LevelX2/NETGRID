@@ -328,7 +328,10 @@ function sanitizePublicPayload(
   }
   if (payload.corpRdDrawOrderUnresolved === true)
     result.corpRdDrawOrderUnresolved = true;
-  if (payload.hiddenZoneAction === "draw_discard") {
+  if (
+    payload.hiddenZoneAction === "draw_discard" ||
+    payload.hiddenZoneAction === "discard_gain_draw"
+  ) {
     for (const key of ["movedCount", "corpDiscardCreditsGained"] as const) {
       const amount = payload[key];
       if (
@@ -354,7 +357,10 @@ function sanitizePublicPayload(
         : payload.privateLookZone === "rd"
           ? "knownRndDefinitionIds"
           : undefined
-      : undefined;
+      : side === "corp" && payload.actor === "corp" &&
+          payload.hiddenZoneAction === "p3_33_private_look" && payload.privateLookZone === "runner_grip"
+        ? "knownRunnerGripDefinitionIds"
+        : undefined;
   if (
     privateLookDefinitionsKey &&
     payload[privateLookDefinitionsKey] !== undefined

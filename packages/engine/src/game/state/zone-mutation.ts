@@ -1,3 +1,4 @@
+import { hostedArchivesIce } from "../../mechanics/corp-archives-ice-host-state";
 import { corpHqDiscardReveal, recordPublicCorpHqDiscard } from "../counters/faceup-corp-hq-discards";
 import { returnProgramReserveOnSourceDeparture } from "../../mechanics/program-reserve-departure";
 import {
@@ -145,6 +146,14 @@ export function retireScoredAgendaHostedOperations(
 
 export function removeFromAllZones(state: GameState, cardId: string): void {
   const instanceBeforeMove = state.cardInstances[cardId];
+  if (instanceBeforeMove?.corpHostedArchivesIce) {
+    delete instanceBeforeMove.corpHostedArchivesIce;
+    delete instanceBeforeMove.hostedOn;
+  }
+  if (instanceBeforeMove?.zone.side === "corp" && instanceBeforeMove.zone.zone === "serverIce")
+    for (const child of hostedArchivesIce(state, cardId))
+      moveCorpCardToArchivesFaceup(state, child);
+
   if (instanceBeforeMove?.scoredAgendaHostedOperation) {
     delete instanceBeforeMove.scoredAgendaHostedOperation;
     delete instanceBeforeMove.hostedOn;
@@ -283,6 +292,7 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
       );
     if (instanceBeforeMove) {
       delete instanceBeforeMove.installedAtTurnSerial;
+      delete instanceBeforeMove.runnerCentralRunCreditBanks;
       delete instanceBeforeMove.encounterRolledIceSubtype;
       delete instanceBeforeMove.installedIceSubtypeConversions;
       if (

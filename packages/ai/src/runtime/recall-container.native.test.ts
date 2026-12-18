@@ -184,9 +184,9 @@ it("prepares a native installation and rez before recycling", () => {
   expect(
     rezzed.decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
   ).toBe("corp.economy");
-  expect(rezzed.state.corp.credits).toBe(0);
+  expect(rezzed.state.corp.credits).toBe(2);
   const recycled = decide(rezzed.state, "corp");
   expect(recycled.action.type).toBe("activated_card_ability");
   expect(recycled.state.corp.archives).toContain(source);
-  expect(recycled.state.corp.credits).toBe(2);
+  expect(recycled.state.corp.credits).toBe(4);
 });

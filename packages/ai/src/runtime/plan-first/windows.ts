@@ -314,11 +314,22 @@ export function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source ===
       "successful_run.corp_root_to_hq" ||
     context.input.playerView.pendingChoice?.source ===
+      "successful_run.corp_ice_strain" ||
+    context.input.playerView.pendingChoice?.source ===
+      "corp_start.subtype_strain_repair" ||
+    context.input.playerView.pendingChoice?.source ===
+      "corp_start.overload_advance" ||
+    context.input.playerView.pendingChoice?.source === "corp.maintenance_pair_strain_repair" ||
+    context.input.playerView.pendingChoice?.source ===
       "maintenance.normal_completion_draw" ||
+    context.input.playerView.pendingChoice?.source ===
+      "maintenance.normal_completion_optional_ice_wear" ||
     context.input.playerView.pendingChoice?.source ===
       "installation.first_reinstallation_draw" ||
     context.input.playerView.pendingChoice?.source ===
       "card_effect.optional_trace" ||
+    context.input.playerView.pendingChoice?.source ===
+      "corp.fort_trash_damage" ||
     context.input.playerView.pendingChoice?.source ===
       "corp.start_turn_tag_roll" ||
     context.input.playerView.pendingChoice?.source ===
@@ -328,7 +339,17 @@ export function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source ===
       "runner_start.reserve_trade" ||
     context.input.playerView.pendingChoice?.source ===
-      "runner.on_play_remove_tags"
+      "runner.trashed_program_reserve" ||
+    context.input.playerView.pendingChoice?.source ===
+      "runner.on_play_remove_tags" ||
+    context.input.playerView.pendingChoice?.source ===
+      "runner.post_tag_receipt_remove_one" ||
+    context.input.playerView.pendingChoice?.source ===
+      "runner.on_play_free_maintenance" ||
+    context.input.playerView.pendingChoice?.source ===
+      "runner_start.install_overload" ||
+    context.input.playerView.pendingChoice?.source ===
+      "runner.on_play_hardware_reveal"
   ) {
     return undefined;
   }

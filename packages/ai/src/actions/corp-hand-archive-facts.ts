@@ -35,6 +35,21 @@ export function corpHandArchiveFunction(definitionId: number) {
   );
   return abilities?.length === 1 ? abilities[0] : undefined;
 }
+/** An installed HQ safeguard remains a Hand function even if it has no
+ * activated main action. Its optional repair can restore the next access window. */
+export function corpHqBeforeAccessFunction(definitionId: number) {
+  const card = planningCardByDefinitionId(definitionId);
+  return card?.side === "corp" && card.engine.maintenance?.repair
+    ? card.engine.successfulRunFollowups?.find((followup) =>
+        followup.kind === "corp_hq_bottom_then_draw" &&
+        followup.timing === "after_successful_run_before_first_access" &&
+        followup.server === "hq" && followup.cost.kind === "enter_maintenance",
+      )
+    : undefined;
+}
+function corpHandArchiveRepairTarget(definitionId: number) {
+  return corpHandArchiveFunction(definitionId) || corpHqBeforeAccessFunction(definitionId);
+}
 function currentCorpMain(input: AiDecisionInput, action: LegalAction) {
   return (
     input.side === "corp" &&
@@ -143,12 +158,12 @@ export function currentCorpHandArchiveRestoration(
       ({ card }) =>
         card.rezzed === true &&
         card.definitionId &&
-        corpHandArchiveFunction(card.definitionId),
+        corpHandArchiveRepairTarget(card.definitionId),
     )?.card;
     if (!card) return;
     return card.rezzed === true &&
       card.definitionId &&
-      corpHandArchiveFunction(card.definitionId)
+      corpHandArchiveRepairTarget(card.definitionId)
       ? {
           target: card,
           cost: effect.cost,
@@ -179,7 +194,7 @@ export function currentCorpHandArchiveRestoration(
     target.controller !== "corp" ||
     target.rezzed !== true ||
     target.maintenance !== true ||
-    !corpHandArchiveFunction(target.definitionId) ||
+    !corpHandArchiveRepairTarget(target.definitionId) ||
     !repair ||
     action.payload.serverId !== server!.id ||
     action.costs[0]!.clicks !== repair.actions ||

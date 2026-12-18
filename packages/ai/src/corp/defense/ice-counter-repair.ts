@@ -47,6 +47,7 @@ export function assessIceCounterRepair(
   const activated =
     action?.type === "activated_card_ability" &&
     (raw?.kind === "remove_all_counters_from_own_same_fort_ice" ||
+      raw?.kind ==="remove_all_counters_from_source_ice" ||
       raw?.kind === "remove_all_counters_from_own_ice")
       ? raw
       : undefined;
@@ -94,11 +95,11 @@ export function assessIceCounterRepair(
   }
   const view = input.playerView;
   const sourceFort = view.servers.find((s) =>
-    s.root.some((c) => c.instanceId === action.source),
+    [...s.root, ...s.ice].some((c) => c.instanceId === action.source),
   );
   const source = operation
     ? view.own.gripOrHq.find((c) => c.instanceId === action.source)
-    : (sourceFort?.root.find((c) => c.instanceId === action.source) ??
+    : ((sourceFort && [...sourceFort.root, ...sourceFort.ice].find((c) => c.instanceId === action.source)) ??
       view.own.scoreArea.find((c) => c.instanceId === action.source));
   const globalRepair =
     operation || activated?.kind === "remove_all_counters_from_own_ice";

@@ -718,9 +718,21 @@ function encounterBreakPurposePayload(
     return { breakSubroutinePurpose: "zero_damage_no_secondary_effect" };
 
   const run = host.run.currentRun();
+  // Auditor's condition is frozen at encounter entry. Its unbroken
+  // resolution still counts as a passage for a later ICE, so certify only
+  // the last installed layer (not a provisional or temporary encounter).
+  const finalInstalledLayer =
+    run.position.kind === "ice" &&
+    run.position.iceIndex === 0 &&
+    run.position.serverId === run.attackedServerId &&
+    !!run.encounteredIceId &&
+    host.state.corp.servers.find(({ id }) => id === run.attackedServerId)?.ice[0] === run.encounteredIceId;
   const harmless = (subroutine: Subroutine) =>
-    subroutine.type === "end_the_run_if_runner_icebreaker_counter" &&
-    !runnerIcebreakerCounterConditionMet(host.state, subroutine);
+    (subroutine.type === "end_the_run_if_runner_icebreaker_counter" &&
+      !runnerIcebreakerCounterConditionMet(host.state, subroutine)) ||
+    (subroutine.type === "end_the_run_if_last_passage_resolved" &&
+      finalInstalledLayer &&
+      !lastIcePassageResolved(host.state));
   // Only certify an entirely inert remainder; another unresolved routine
   // could alter the registered counter population before this one resolves.
   if (
@@ -759,7 +771,11 @@ function breakHasNoSecondaryPurpose(
   const run = host.run.currentRun();
   if (
     run.fatalDamageActiveForEncounter ||
-    run.runUnbrokenSubroutineDamageSources?.length
+    run.runUnbrokenSubroutineDamageSources?.length ||
+    (run.encounteredIceId &&
+      cardImplementationForDefinitionId(
+        host.cards.definitionFor(run.encounteredIceId).id,
+      )?.encounterCompletionIceCounters !== undefined)
   )
     return false;
   const sources = [
@@ -772,6 +788,7 @@ function breakHasNoSecondaryPurpose(
     );
     const utility = implementation?.runnerUtilityLongtail;
     return (
+      implementation?.encounterCompletionIceCounters !== undefined ||
       utility?.kind === "add_counters_to_fully_broken_passed_ice" ||
       utility?.kind === "trash_fully_broken_passed_ice" ||
       utility?.kind === "derez_fully_broken_passed_ice" ||

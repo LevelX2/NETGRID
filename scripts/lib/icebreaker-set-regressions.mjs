@@ -18,6 +18,12 @@ export const ICEBREAKER_SET_REGRESSIONS = [
     setId: "classic",
     cardDefinitionIds: [31, 32, 33, 34, 35],
   },
+  {
+    setId: "maintenance-window",
+    cardDefinitionIds: [
+      629, 630, 631, 660, 664, 665, 710, 711, 712, 1219, 1220, 1225, 1322,
+    ],
+  },
 ];
 
 export function checkIcebreakerSet(

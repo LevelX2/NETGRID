@@ -1,3 +1,4 @@
+import { chronicleCounterMutationResult } from "../counter-detail";
 import type { EventDetailContext } from "../event-detail-context";
 import { type ChronicleDetail } from "../detail-types";
 import { cardDefinitionIdValue } from "../../../cards/card-definition-id";
@@ -6,7 +7,22 @@ import { chronicleServerLabel } from "../chronicle-public-location";
 export function repairDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
-  const { t, action, n, s, b, name, say, detail } = facts;
+  const { t, action, n, s, d, b, name, say, detail, p, context } = facts;
+  const outcome = s("maintenancePairStrainRepairResult");
+  if (action === "resolve_choice" && (outcome === "declined" || outcome === "repaired")) {
+    const sourceId = d("maintenancePairStrainRepairSourceDefinitionId");
+    if (!sourceId) throw Error("chronicle_maintenance_pair_repair_source_unbound");
+    const source = name(sourceId) ?? t("card.unknown");
+    if (outcome === "declined") return say("operationMaintenanceStrainDeclined", { source });
+    const mutation = p.resolvedEffects?.find((effect) => effect.sourceDefinitionId === sourceId &&
+      effect.counterMutation?.counterType === "strain" && effect.counterMutation.operation === "remove" &&
+      effect.counterMutation.amount === 1);
+    if (!mutation) throw Error("chronicle_maintenance_pair_repair_mutation_unbound");
+    return say("operationMaintenanceStrainRepaired", {
+      source,
+      result: chronicleCounterMutationResult(mutation, context.cardPresentationsById, t),
+    });
+  }
   if (action === "play_operation" && n("repairedCardCount") !== undefined) {
     const amount = n("paidRepairCredits"),
       count = n("repairedCardCount");

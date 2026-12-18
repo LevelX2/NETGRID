@@ -1,3 +1,4 @@
+import { requireRunnerTurnRunHistory } from "../../mechanics/runner-turn-run-history";
 import { programReserveBinding } from "../install/program-reserve-state";
 import type {
   CardDefinition,
@@ -64,6 +65,7 @@ function runnerInstallCreditCostWithSourceFilter(
   )
     return base;
   let reduction = 0;
+  let firstInstallReduction = 0;
   for (const {
     modifier,
     sourceCardInstanceId,
@@ -90,6 +92,19 @@ function runnerInstallCreditCostWithSourceFilter(
         throw Error("RUNNER_INSTALL_COST_MODIFIER_INVALID");
       if (instance.zone.zone !== "grip" || !state.runner.grip.includes(cardId))
         continue;
+      if (filter.oncePerOwnTurnFirstInstall) {
+        if (
+          state.firstRunnerGripProgramInstallTurnSerial === state.turnSerial ||
+          requireRunnerTurnRunHistory(state).current === null
+        )
+          continue;
+        if (modifier.amount > firstInstallReduction) {
+          if (reduction + firstInstallReduction < base)
+            publicSources?.push(sourceCardInstanceId);
+          firstInstallReduction = modifier.amount;
+        }
+        continue;
+      }
     } else {
       if (
         !filter.requiredSubtype ||
@@ -111,7 +126,7 @@ function runnerInstallCreditCostWithSourceFilter(
     if (!Number.isSafeInteger(reduction))
       throw new Error("RUNNER_INSTALL_COST_REDUCTION_OVERFLOW");
   }
-  return Math.max(0, base - reduction);
+  return Math.max(0, base - reduction - firstInstallReduction);
 }
 
 /** Public active Corp sources only; no facedown card or resource identity is published. */

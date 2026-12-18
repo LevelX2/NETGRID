@@ -1,3 +1,4 @@
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { validateSelectiveVirusRemovalPlay } from "./corp-selective-virus-removal";
 import { assertRunnerTitleRecallOffer } from "./corp-operation-runner-title-recall";
 import { assertCorpOperationPlayOrigin } from "../../mechanics/corp-operation-origin";
@@ -156,6 +157,15 @@ function executePlayEventAction(
     fixedPlayCostCredits(definition) + additionalSourceDispositionCost;
   if (legalAction.costs[0]?.credits !== expectedCreditCost)
     throw new Error("Die Event-Kosten sind nicht mehr gueltig.");
+  const installRun = cardImplementationForDefinitionId(
+    definition.id,
+  )?.runnerEventLongtail;
+  if (
+    installRun?.kind === "install_grip_then_central_run" &&
+    (legalAction.costs[0]?.clicks !== 1 + installRun.additionalClicks ||
+      legalAction.payload?.runnerEventInstallThenCentralRun !== true)
+  )
+    throw Error("install_then_run_play_cost_unbound");
   if (host.cardImplementation.canPlayPrintedCostOnPlay(definition)) {
     const expectedClicks = ability
       ? onPlayCardImplementationClickCost(ability)

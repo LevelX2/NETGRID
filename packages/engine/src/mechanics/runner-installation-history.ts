@@ -3,6 +3,7 @@ import type {
   CardInstanceId,
   GameState,
 } from "@netgrid/shared";
+import { addTemporaryBreakerStrengthModifierUntilEndOfTurn } from "../game/state/temporary-breaker-strength";
 import { isInstalledRunnerCard } from "./maintenance-state";
 import { requireRunnerTurnRunHistory } from "./runner-turn-run-history";
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
@@ -38,6 +39,36 @@ export function recordRunnerInstallation(
   const type = definition.type as (typeof types)[number];
   if (!types.includes(type)) types.push(type);
   types.sort();
+  for (const id of state.runner.rig.programs) {
+    const source = state.cardInstances[id];
+    if (
+      !source ||
+      source.controller !== "runner" ||
+      !source.faceup ||
+      !source.rezzed ||
+      source.maintenance ||
+      !isInstalledRunnerCard(state, id)
+    )
+      continue;
+    const implementation = cardImplementationForDefinitionId(
+      source.definitionId,
+    );
+    for (const modifier of implementation?.modifiers ?? []) {
+      if (
+        modifier.kind !== "icebreaker_strength" ||
+        modifier.target !== "source_active_installed_icebreaker" ||
+        modifier.condition.kind !== "installed_card_this_turn" ||
+        !modifier.condition.triggerPerInstallation ||
+        modifier.condition.cardType !== type
+      )
+        continue;
+      addTemporaryBreakerStrengthModifierUntilEndOfTurn(state, {
+        sourceCardInstanceId: id,
+        targetBreakerId: id,
+        amount: modifier.amount,
+      });
+    }
+  }
 }
 
 /** All installation callers deliver the same immediate pre-move origin.
@@ -51,7 +82,7 @@ export function recordRunnerReinstallation(
     definitionId: number;
     turnSerial: number;
     stateVersion: number;
-    origin: "heap" | "spare_parts" | "other";
+    origin: "heap" | "spare_parts" | "grip" | "other";
   },
 ): void {
   if (
@@ -63,11 +94,19 @@ export function recordRunnerReinstallation(
   )
     throw Error("runner_reinstallation_completion_binding_invalid");
   if (
+    origin.origin === "grip" &&
+    definition.type === "program" &&
+    definition.side === "runner" &&
+    state.cardInstances[cardId]?.controller === "runner" &&
+    requireRunnerTurnRunHistory(state).current !== null
+  )
+    state.firstRunnerGripProgramInstallTurnSerial = origin.turnSerial;
+  if (
     state.cardInstances[cardId]?.controller !== "runner" ||
     definition.side !== "runner" ||
     !["program", "hardware"].includes(definition.type) ||
     requireRunnerTurnRunHistory(state).current === null ||
-    origin.origin === "other"
+    (origin.origin !== "heap" && origin.origin !== "spare_parts")
   )
     return;
   if (state.firstRunnerReinstallationThisTurn?.turnSerial === state.turnSerial)

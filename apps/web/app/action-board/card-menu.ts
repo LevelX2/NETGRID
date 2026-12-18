@@ -162,6 +162,8 @@ export function boardCardActionLabel(
     action.type === "play_operation" &&
     action.payload?.runnerPublicZoneMode !== undefined
   ) {
+    if (action.payload.runnerPublicZoneMode === "look_grip")
+      return actionPresentationText(locale, "actionInspectRunnerGrip");
     const targetId = action.payload.runnerPublicZoneTargetDefinitionId;
     const target =
       typeof targetId === "number" &&

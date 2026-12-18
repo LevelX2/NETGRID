@@ -35,6 +35,9 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "resolve_install_targets"
     | "resolve_encounter_augmentation"
     | "resolve_root_to_hq"
+    | "resolve_maintenance_pair_strain_repair"
+    | "resolve_start_subtype_strain_repair"
+    | "resolve_global_ice_strain"
     | "resolve_ice_reserve"
     | "resolve_corp_maintenance"
     | "resolve_rez_subtype"
@@ -168,6 +171,31 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
         sourceCardId: string;
         traceId: TraceId;
         selectedOptionId: "boost" | "pass";
+      }
+    | {
+        kind: "maintenance_pair_strain_repair";
+        choiceId: string;
+        choiceSource: "corp.maintenance_pair_strain_repair";
+        sourceStateVersion: number;
+        sourceCardId: string;
+        selectedOptionId: string;
+      }
+    | {
+        kind: "start_subtype_strain_repair";
+        choiceId: string;
+        choiceSource: "corp_start.subtype_strain_repair";
+        sourceStateVersion: number;
+        sourceCardId: string;
+        selectedOptionId: string;
+      }
+    | {
+        kind: "global_ice_strain";
+        choiceId: string;
+        choiceSource: "successful_run.corp_ice_strain";
+        sourceStateVersion: number;
+        sourceCardId: string;
+        runId: RunId;
+        selectedOptionId: string;
       }
     | {
         kind: "root_to_hq";

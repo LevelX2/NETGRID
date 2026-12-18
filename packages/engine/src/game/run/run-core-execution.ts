@@ -1,3 +1,4 @@
+import { openRunnerRunCounterBypassAllocation } from "./runner-run-counter-bypass";
 import { beginRunStartRootSupport } from "../install/corp-sysop-root-support";
 import { rollRunnerCyberPsychosis } from "../turn/runner-cyber-psychosis";
 import { applyInstalledRunnerCreditAdvances } from "./run-start-credit-advance";
@@ -42,6 +43,7 @@ export type StartRunOptions = Pick<
   | "grantBonusRunOnFinish"
   | "accessServerOverride"
   | "successfulRunEffectTargetServerId"
+  | "successfulAttackedFortAccessBonus"
   | "successfulRunAllowedServers"
   | "encounterIceStrengthDelta"
   | "encounterIceBaseStrengthZeroSubtype"
@@ -205,6 +207,13 @@ export function startRun(
     blinkUsedSubroutinesByBreakerThisEncounter: {},
     successful: false,
     accessCount: effectiveAccessCount,
+    ...(options?.successfulAttackedFortAccessBonus
+      ? {
+          successfulAttackedFortAccessBonus:
+            options.successfulAttackedFortAccessBonus,
+          successfulAttackedFortInitialInstalledBonus: installedAccessBonus,
+        }
+      : {}),
     ...(options?.cyberpunkBreach
       ? { cyberpunkBreach: { ...options.cyberpunkBreach } }
       : {}),
@@ -492,6 +501,7 @@ export function enterRunStartApproach(
   const { state } = host;
   const run = state.run;
   if (!run) throw new Error("Die Run-Start-Fortsetzung hat keinen Run.");
+  if (openRunnerRunCounterBypassAllocation(state, legalAction)) return;
   const server = host.servers.mustServer(run.attackedServerId);
   delete run.runStartInterventions;
   delete run.runStartIceMoveWindow;

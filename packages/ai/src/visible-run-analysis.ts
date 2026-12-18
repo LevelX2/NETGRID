@@ -831,6 +831,14 @@ function assessKnownRezzedIcePathBranch(
       if (subroutine.type === "random_damage") {
         conditionalRiskReasons.add("visible_random_damage");
       }
+      if (subroutine.type === "corp_burn_hosted_ice_trash_program" &&
+          (subroutine.publicHostedIceForProgramTrash ?? 0) > 0) {
+        conditionalRiskReasons.add("visible_optional_corp_program_trash");
+      }
+      if (subroutine.type === "first_encounter_outermost_rewind" &&
+          subroutine.firstOutermostRewindAvailable === true) {
+        conditionalAccessReasons.add("visible_first_encounter_rewind");
+      }
       if (subroutine.type === "rewind_run_to_rezzed_ice_by_die") {
         conditionalAccessReasons.add("visible_random_rewind");
       }
