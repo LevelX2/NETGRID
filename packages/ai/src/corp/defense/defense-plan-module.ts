@@ -1,5 +1,5 @@
 import { selectiveVirusRemovalPlan } from "./selective-virus-removal";
-import { reviewIceLayer, openingCover } from "./ice-layer-review";
+import { reviewIceLayer, centralCover } from "./ice-layer-review";
 import { innermostHqIceOperationDefenseSignal } from "./innermost-hq-ice-operation";
 import { normalMaintenanceSupportSignal } from "./normal-maintenance-reserve";
 import { corpMaintenanceChoiceSignal } from "./corp-maintenance-choice";
@@ -1206,6 +1206,12 @@ function evaluateDefensePortfolio(
   return evaluation;
 }
 
+type DefenseInvestment = {
+  defenseId: string;
+  actionId: string;
+  layer?: CorpGenericDefenseSignal;
+};
+
 // Enumerate executable investments before the single portfolio instance
 // commits to a parent. Every variant still goes through ordinary discovery,
 // assessment, materialization, scheduling and turn search with that parent.
@@ -1213,12 +1219,8 @@ export function strategicDefenseInvestments(
   context: PlanSchedulerContext,
   remoteOnly: boolean,
   review?: import("../../plans/corp-installation-review").InstallationReview,
-  earlyDefense = false,
-): Array<{
-  defenseId: string;
-  actionId: string;
-  layer?: CorpGenericDefenseSignal;
-}> {
+  cover?: "opening" | "expanded",
+): DefenseInvestment[] {
   const d = domain(context);
   const { signals, selectedBand, materializedActionIds } =
     evaluateDefensePortfolio(
@@ -1235,11 +1237,7 @@ export function strategicDefenseInvestments(
     )
   )
     return [];
-  const offers: Array<{
-    defenseId: string;
-    actionId: string;
-    layer?: CorpGenericDefenseSignal;
-  }> = signals.flatMap((s) => {
+  const offers: DefenseInvestment[] = signals.flatMap((s) => {
     if (remoteOnly && !(s.kind === "generic" && s.parentKind === "remote"))
       return [];
     if (s.kind === "generic") {
@@ -1298,8 +1296,8 @@ export function strategicDefenseInvestments(
         layer,
       });
   }
-  if (earlyDefense && !remoteOnly) {
-    for (const x of openingCover(context))
+  if (cover && !remoteOnly) {
+    for (const x of centralCover(context, cover === "expanded"))
       if (
         !materializedActionIds.has(x.actionId) &&
         !offers.some((y) => y.actionId === x.actionId)
