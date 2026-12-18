@@ -12301,6 +12301,1006 @@
         "sourceDeckId": "local_corp_panzerverbund",
         "sourceDeckVersion": "1.0.0"
       }
+    },
+    {
+      "standardDeckId": "standard_runner_werkstatt_am_nebengleis",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "Werkstatt am Nebengleis",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_chrysalid-matrix_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 141,
+          "quantity": 2
+        },
+        {
+          "cardId": 226,
+          "quantity": 2
+        },
+        {
+          "cardId": 291,
+          "quantity": 2
+        },
+        {
+          "cardId": 320,
+          "quantity": 3
+        },
+        {
+          "cardId": 1038,
+          "quantity": 1
+        },
+        {
+          "cardId": 1039,
+          "quantity": 2
+        },
+        {
+          "cardId": 1040,
+          "quantity": 1
+        },
+        {
+          "cardId": 1042,
+          "quantity": 2
+        },
+        {
+          "cardId": 1044,
+          "quantity": 1
+        },
+        {
+          "cardId": 1045,
+          "quantity": 1
+        },
+        {
+          "cardId": 1046,
+          "quantity": 1
+        },
+        {
+          "cardId": 1047,
+          "quantity": 3
+        },
+        {
+          "cardId": 1048,
+          "quantity": 1
+        },
+        {
+          "cardId": 1050,
+          "quantity": 2
+        },
+        {
+          "cardId": 1051,
+          "quantity": 3
+        },
+        {
+          "cardId": 1052,
+          "quantity": 1
+        },
+        {
+          "cardId": 1053,
+          "quantity": 2
+        },
+        {
+          "cardId": 1054,
+          "quantity": 2
+        },
+        {
+          "cardId": 1055,
+          "quantity": 3
+        },
+        {
+          "cardId": 1058,
+          "quantity": 1
+        },
+        {
+          "cardId": 1060,
+          "quantity": 2
+        },
+        {
+          "cardId": 1064,
+          "quantity": 1
+        },
+        {
+          "cardId": 1068,
+          "quantity": 2
+        },
+        {
+          "cardId": 1069,
+          "quantity": 1
+        },
+        {
+          "cardId": 1071,
+          "quantity": 1
+        },
+        {
+          "cardId": 1072,
+          "quantity": 1
+        },
+        {
+          "cardId": 1074,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "local_runner_werkstatt_am_nebengleis",
+        "sourceDeckVersion": "1.0.0"
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_abendschule_fuer_datenlaeufer",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "Abendschule für Datenläufer",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_chrysalid-matrix_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 141,
+          "quantity": 2
+        },
+        {
+          "cardId": 226,
+          "quantity": 2
+        },
+        {
+          "cardId": 291,
+          "quantity": 2
+        },
+        {
+          "cardId": 320,
+          "quantity": 3
+        },
+        {
+          "cardId": 1038,
+          "quantity": 2
+        },
+        {
+          "cardId": 1042,
+          "quantity": 2
+        },
+        {
+          "cardId": 1043,
+          "quantity": 1
+        },
+        {
+          "cardId": 1047,
+          "quantity": 2
+        },
+        {
+          "cardId": 1048,
+          "quantity": 2
+        },
+        {
+          "cardId": 1049,
+          "quantity": 2
+        },
+        {
+          "cardId": 1050,
+          "quantity": 2
+        },
+        {
+          "cardId": 1055,
+          "quantity": 2
+        },
+        {
+          "cardId": 1056,
+          "quantity": 1
+        },
+        {
+          "cardId": 1058,
+          "quantity": 2
+        },
+        {
+          "cardId": 1059,
+          "quantity": 1
+        },
+        {
+          "cardId": 1061,
+          "quantity": 3
+        },
+        {
+          "cardId": 1062,
+          "quantity": 2
+        },
+        {
+          "cardId": 1063,
+          "quantity": 2
+        },
+        {
+          "cardId": 1064,
+          "quantity": 2
+        },
+        {
+          "cardId": 1065,
+          "quantity": 1
+        },
+        {
+          "cardId": 1066,
+          "quantity": 1
+        },
+        {
+          "cardId": 1067,
+          "quantity": 1
+        },
+        {
+          "cardId": 1070,
+          "quantity": 1
+        },
+        {
+          "cardId": 1073,
+          "quantity": 3
+        },
+        {
+          "cardId": 1074,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "local_runner_abendschule_fuer_datenlaeufer",
+        "sourceDeckVersion": "1.0.0"
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_tresor_unter_spannung",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "Tresor unter Spannung",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_chrysalid-matrix",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 418,
+          "quantity": 3
+        },
+        {
+          "cardId": 449,
+          "quantity": 1
+        },
+        {
+          "cardId": 493,
+          "quantity": 3
+        },
+        {
+          "cardId": 1001,
+          "quantity": 3
+        },
+        {
+          "cardId": 1002,
+          "quantity": 2
+        },
+        {
+          "cardId": 1003,
+          "quantity": 3
+        },
+        {
+          "cardId": 1006,
+          "quantity": 1
+        },
+        {
+          "cardId": 1008,
+          "quantity": 1
+        },
+        {
+          "cardId": 1015,
+          "quantity": 1
+        },
+        {
+          "cardId": 1017,
+          "quantity": 1
+        },
+        {
+          "cardId": 1018,
+          "quantity": 2
+        },
+        {
+          "cardId": 1019,
+          "quantity": 1
+        },
+        {
+          "cardId": 1020,
+          "quantity": 1
+        },
+        {
+          "cardId": 1021,
+          "quantity": 1
+        },
+        {
+          "cardId": 1022,
+          "quantity": 3
+        },
+        {
+          "cardId": 1023,
+          "quantity": 3
+        },
+        {
+          "cardId": 1024,
+          "quantity": 1
+        },
+        {
+          "cardId": 1025,
+          "quantity": 2
+        },
+        {
+          "cardId": 1026,
+          "quantity": 2
+        },
+        {
+          "cardId": 1027,
+          "quantity": 2
+        },
+        {
+          "cardId": 1030,
+          "quantity": 3
+        },
+        {
+          "cardId": 1032,
+          "quantity": 2
+        },
+        {
+          "cardId": 1033,
+          "quantity": 1
+        },
+        {
+          "cardId": 1035,
+          "quantity": 1
+        },
+        {
+          "cardId": 1037,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "local_corp_tresor_unter_spannung",
+        "sourceDeckVersion": "1.0.0"
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_signal_unter_beobachtung",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "Signal unter Beobachtung",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "originalset_chrysalid-matrix_proteus",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 61,
+          "quantity": 2
+        },
+        {
+          "cardId": 108,
+          "quantity": 2
+        },
+        {
+          "cardId": 418,
+          "quantity": 1
+        },
+        {
+          "cardId": 493,
+          "quantity": 2
+        },
+        {
+          "cardId": 1001,
+          "quantity": 2
+        },
+        {
+          "cardId": 1002,
+          "quantity": 2
+        },
+        {
+          "cardId": 1003,
+          "quantity": 2
+        },
+        {
+          "cardId": 1004,
+          "quantity": 2
+        },
+        {
+          "cardId": 1005,
+          "quantity": 2
+        },
+        {
+          "cardId": 1006,
+          "quantity": 1
+        },
+        {
+          "cardId": 1007,
+          "quantity": 2
+        },
+        {
+          "cardId": 1011,
+          "quantity": 1
+        },
+        {
+          "cardId": 1012,
+          "quantity": 2
+        },
+        {
+          "cardId": 1013,
+          "quantity": 1
+        },
+        {
+          "cardId": 1014,
+          "quantity": 1
+        },
+        {
+          "cardId": 1016,
+          "quantity": 2
+        },
+        {
+          "cardId": 1017,
+          "quantity": 1
+        },
+        {
+          "cardId": 1019,
+          "quantity": 2
+        },
+        {
+          "cardId": 1020,
+          "quantity": 2
+        },
+        {
+          "cardId": 1022,
+          "quantity": 2
+        },
+        {
+          "cardId": 1023,
+          "quantity": 2
+        },
+        {
+          "cardId": 1027,
+          "quantity": 1
+        },
+        {
+          "cardId": 1028,
+          "quantity": 2
+        },
+        {
+          "cardId": 1029,
+          "quantity": 2
+        },
+        {
+          "cardId": 1036,
+          "quantity": 2
+        },
+        {
+          "cardId": 1037,
+          "quantity": 2
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "local_corp_signal_unter_beobachtung",
+        "sourceDeckVersion": "1.0.0"
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_prototyp_im_dauerlauf",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "Prototyp im Dauerlauf",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "repeat-intrusion-patterns",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 1178,
+          "quantity": 3
+        },
+        {
+          "cardId": 1179,
+          "quantity": 3
+        },
+        {
+          "cardId": 1180,
+          "quantity": 3
+        },
+        {
+          "cardId": 1181,
+          "quantity": 1
+        },
+        {
+          "cardId": 1182,
+          "quantity": 1
+        },
+        {
+          "cardId": 1184,
+          "quantity": 1
+        },
+        {
+          "cardId": 1185,
+          "quantity": 2
+        },
+        {
+          "cardId": 1188,
+          "quantity": 2
+        },
+        {
+          "cardId": 1189,
+          "quantity": 1
+        },
+        {
+          "cardId": 1190,
+          "quantity": 1
+        },
+        {
+          "cardId": 1194,
+          "quantity": 3
+        },
+        {
+          "cardId": 1195,
+          "quantity": 2
+        },
+        {
+          "cardId": 1196,
+          "quantity": 3
+        },
+        {
+          "cardId": 1197,
+          "quantity": 2
+        },
+        {
+          "cardId": 1198,
+          "quantity": 3
+        },
+        {
+          "cardId": 1199,
+          "quantity": 2
+        },
+        {
+          "cardId": 1200,
+          "quantity": 1
+        },
+        {
+          "cardId": 1201,
+          "quantity": 1
+        },
+        {
+          "cardId": 1209,
+          "quantity": 1
+        },
+        {
+          "cardId": 1210,
+          "quantity": 1
+        },
+        {
+          "cardId": 1214,
+          "quantity": 1
+        },
+        {
+          "cardId": 1259,
+          "quantity": 1
+        },
+        {
+          "cardId": 1260,
+          "quantity": 1
+        },
+        {
+          "cardId": 1274,
+          "quantity": 2
+        },
+        {
+          "cardId": 1279,
+          "quantity": 1
+        },
+        {
+          "cardId": 1290,
+          "quantity": 1
+        },
+        {
+          "cardId": 1301,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "local_runner_prototyp_im_dauerlauf",
+        "sourceDeckVersion": "1.0.0"
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_schlagzeilenjaeger",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "Schlagzeilenjäger",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "repeat-intrusion-patterns",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 1178,
+          "quantity": 2
+        },
+        {
+          "cardId": 1179,
+          "quantity": 2
+        },
+        {
+          "cardId": 1180,
+          "quantity": 2
+        },
+        {
+          "cardId": 1183,
+          "quantity": 2
+        },
+        {
+          "cardId": 1192,
+          "quantity": 2
+        },
+        {
+          "cardId": 1198,
+          "quantity": 3
+        },
+        {
+          "cardId": 1204,
+          "quantity": 2
+        },
+        {
+          "cardId": 1205,
+          "quantity": 3
+        },
+        {
+          "cardId": 1211,
+          "quantity": 3
+        },
+        {
+          "cardId": 1213,
+          "quantity": 3
+        },
+        {
+          "cardId": 1258,
+          "quantity": 2
+        },
+        {
+          "cardId": 1259,
+          "quantity": 1
+        },
+        {
+          "cardId": 1261,
+          "quantity": 1
+        },
+        {
+          "cardId": 1262,
+          "quantity": 1
+        },
+        {
+          "cardId": 1264,
+          "quantity": 1
+        },
+        {
+          "cardId": 1266,
+          "quantity": 2
+        },
+        {
+          "cardId": 1267,
+          "quantity": 2
+        },
+        {
+          "cardId": 1269,
+          "quantity": 2
+        },
+        {
+          "cardId": 1270,
+          "quantity": 1
+        },
+        {
+          "cardId": 1271,
+          "quantity": 1
+        },
+        {
+          "cardId": 1274,
+          "quantity": 2
+        },
+        {
+          "cardId": 1275,
+          "quantity": 1
+        },
+        {
+          "cardId": 1282,
+          "quantity": 1
+        },
+        {
+          "cardId": 1296,
+          "quantity": 1
+        },
+        {
+          "cardId": 1298,
+          "quantity": 1
+        },
+        {
+          "cardId": 1300,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "local_runner_schlagzeilenjaeger",
+        "sourceDeckVersion": "1.0.0"
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_musterlabor",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "Musterlabor",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "repeat-intrusion-patterns",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 1102,
+          "quantity": 2
+        },
+        {
+          "cardId": 1104,
+          "quantity": 1
+        },
+        {
+          "cardId": 1107,
+          "quantity": 2
+        },
+        {
+          "cardId": 1108,
+          "quantity": 1
+        },
+        {
+          "cardId": 1109,
+          "quantity": 3
+        },
+        {
+          "cardId": 1111,
+          "quantity": 2
+        },
+        {
+          "cardId": 1114,
+          "quantity": 3
+        },
+        {
+          "cardId": 1116,
+          "quantity": 2
+        },
+        {
+          "cardId": 1117,
+          "quantity": 1
+        },
+        {
+          "cardId": 1118,
+          "quantity": 2
+        },
+        {
+          "cardId": 1119,
+          "quantity": 1
+        },
+        {
+          "cardId": 1125,
+          "quantity": 1
+        },
+        {
+          "cardId": 1128,
+          "quantity": 1
+        },
+        {
+          "cardId": 1131,
+          "quantity": 2
+        },
+        {
+          "cardId": 1135,
+          "quantity": 1
+        },
+        {
+          "cardId": 1140,
+          "quantity": 1
+        },
+        {
+          "cardId": 1144,
+          "quantity": 1
+        },
+        {
+          "cardId": 1149,
+          "quantity": 2
+        },
+        {
+          "cardId": 1153,
+          "quantity": 3
+        },
+        {
+          "cardId": 1155,
+          "quantity": 3
+        },
+        {
+          "cardId": 1160,
+          "quantity": 1
+        },
+        {
+          "cardId": 1166,
+          "quantity": 1
+        },
+        {
+          "cardId": 1169,
+          "quantity": 2
+        },
+        {
+          "cardId": 1171,
+          "quantity": 1
+        },
+        {
+          "cardId": 1173,
+          "quantity": 2
+        },
+        {
+          "cardId": 1177,
+          "quantity": 1
+        },
+        {
+          "cardId": 1311,
+          "quantity": 1
+        },
+        {
+          "cardId": 1312,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "local_corp_musterlabor",
+        "sourceDeckVersion": "1.0.0"
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_netzpolizei_nachtschicht",
+      "version": "1.0.0",
+      "status": "active",
+      "name": "Netzpolizei Nachtschicht",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "proteus_repeat-intrusion-patterns",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "cards": [
+        {
+          "cardId": 108,
+          "quantity": 2
+        },
+        {
+          "cardId": 1103,
+          "quantity": 3
+        },
+        {
+          "cardId": 1105,
+          "quantity": 2
+        },
+        {
+          "cardId": 1106,
+          "quantity": 3
+        },
+        {
+          "cardId": 1110,
+          "quantity": 1
+        },
+        {
+          "cardId": 1113,
+          "quantity": 2
+        },
+        {
+          "cardId": 1115,
+          "quantity": 2
+        },
+        {
+          "cardId": 1120,
+          "quantity": 2
+        },
+        {
+          "cardId": 1121,
+          "quantity": 1
+        },
+        {
+          "cardId": 1124,
+          "quantity": 1
+        },
+        {
+          "cardId": 1126,
+          "quantity": 2
+        },
+        {
+          "cardId": 1129,
+          "quantity": 1
+        },
+        {
+          "cardId": 1132,
+          "quantity": 2
+        },
+        {
+          "cardId": 1134,
+          "quantity": 2
+        },
+        {
+          "cardId": 1136,
+          "quantity": 1
+        },
+        {
+          "cardId": 1137,
+          "quantity": 1
+        },
+        {
+          "cardId": 1143,
+          "quantity": 1
+        },
+        {
+          "cardId": 1145,
+          "quantity": 2
+        },
+        {
+          "cardId": 1150,
+          "quantity": 2
+        },
+        {
+          "cardId": 1153,
+          "quantity": 2
+        },
+        {
+          "cardId": 1155,
+          "quantity": 2
+        },
+        {
+          "cardId": 1158,
+          "quantity": 1
+        },
+        {
+          "cardId": 1159,
+          "quantity": 2
+        },
+        {
+          "cardId": 1162,
+          "quantity": 1
+        },
+        {
+          "cardId": 1170,
+          "quantity": 1
+        },
+        {
+          "cardId": 1172,
+          "quantity": 1
+        },
+        {
+          "cardId": 1302,
+          "quantity": 1
+        },
+        {
+          "cardId": 1308,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "local_corp_netzpolizei_nachtschicht",
+        "sourceDeckVersion": "1.0.0"
+      }
     }
   ]
 }
