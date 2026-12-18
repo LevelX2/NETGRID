@@ -1,0 +1,141 @@
+{
+  "schema": "netgrid-corp-g2-v1",
+  "algorithm": "single-free-window-stratified-rank-v1",
+  "base": "8ddc8722618300180bcd44b3a3499eef849d2aac",
+  "empiricalTree": "eb41b45c2ca17a0a7bb88fedc594495a32dab3a4",
+  "definitionSha256": "f5a14c7a20f52a318133afc82340940fe0bc8e34eae75b7f295887e0760c5d82",
+  "lockfileSha256": "256187cd476e58943da606c878335fd1aeec4c4685efd7b0e9e813f2e13b6fdb",
+  "node": "v24.24.0",
+  "pnpm": "10.33.2",
+  "publicInputs": [
+    "corp-paired-decks.mts",
+    "corp-paired-native.mts",
+    "corp-paired-model.mts",
+    "corp-paired-evaluation-v2-native.mts",
+    "corp-g2-native.mts",
+    "corp-g2-observation.mts",
+    "corp-g2-storage.mts",
+    "corp-g2-stats.mts",
+    "corp-g2-worker.mts",
+    "corp-g2-design.mts",
+    "corp-g2-fit.mts",
+    "corp-g2-run.mts"
+  ],
+  "reference": {
+    "mode": "evaluate",
+    "scope": "portfolio",
+    "positionPlanning": true,
+    "continuation": "bind",
+    "purposeCredits": true,
+    "followUpOffers": true,
+    "resolveTies": true,
+    "incomeActions": true,
+    "earlyDefense": true,
+    "planReview": true,
+    "goalPressure": true,
+    "defenseVariants": true
+  },
+  "limits": {
+    "workerBudgetSeconds": 360000,
+    "limitSeconds": 420,
+    "heapMiB": 460,
+    "maxActions": 600
+  },
+  "thresholds": {
+    "pilot": 80,
+    "reservePilot": 40,
+    "minPairFraction": 0.7,
+    "minInformative": 8,
+    "minPerHour": 2,
+    "maxTechnical": 0.05,
+    "secondMinExecuted": 0.4,
+    "secondRelativeGain": 0.15,
+    "minTraining": 360,
+    "minExternal": 120,
+    "practicalWinPp": 3
+  },
+  "modelCandidates": {
+    "ridge": [
+      0.005,
+      0.015,
+      0.05
+    ],
+    "influence": [
+      4,
+      8,
+      12
+    ],
+    "defaultRidge": 0.015,
+    "defaultInfluence": 4,
+    "l1Preference": 0.01,
+    "scaleFloor": 0.05,
+    "directionEpsilon": 1e-10,
+    "minInformative": 40,
+    "targetInformative": 80,
+    "minPerSign": 10
+  },
+  "features": [
+    "role:defense",
+    "role:score",
+    "role:economy",
+    "role:remote",
+    "role:hand",
+    "role:ambush",
+    "role:purge",
+    "role:punish",
+    "central",
+    "remote",
+    "credits",
+    "clicks",
+    "risk:quoted",
+    "risk",
+    "protection:credits",
+    "protection:clicks",
+    "protected:score",
+    "runner:credits",
+    "runner:breakers",
+    "runner:matchpoint",
+    "runner:sitePressure",
+    "score:immediate",
+    "score:turn",
+    "score:advances",
+    "score:next",
+    "score:twoTurns",
+    "funding:gain",
+    "funding:deadline",
+    "resources:free",
+    "deck:eligible",
+    "deck:hand",
+    "deck:pressure",
+    "score:underPressure",
+    "defense:central×runner_near_win",
+    "score:projected_points×scarce_clicks",
+    "funding:quoted_closure×visible_credit_gap",
+    "liquidity:current_pool×immediate_spend",
+    "deck:eligible_role×target_pressure"
+  ],
+  "integrationBase": "5ddd35d926c7c967b789259d4144bb1a8c90b65d",
+  "sets": [
+    "Originalset",
+    "Proteus",
+    "Classic"
+  ],
+  "developmentFamilies": {
+    "corp": 12,
+    "runner": 10
+  },
+  "sealedIndependentFamilies": {
+    "corp": 8,
+    "runner": 8
+  },
+  "rules": {
+    "format": "Unlimited",
+    "difficulty": "hard",
+    "agendaPoints": 7,
+    "maxActions": 600
+  },
+  "status": "interrupted_cloud_storage_loss",
+  "modelFrozen": false,
+  "independentOpened": false,
+  "privateDecksSeedsAndRecordedGamesIncluded": false
+}
