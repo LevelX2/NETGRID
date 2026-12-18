@@ -74,14 +74,23 @@ jobs:
       matrix:
         include:
           - suite: ai
-            name: AI tests (shard 1/3)
-            command: pnpm test:ai:shards --shard=1/3
+            name: AI tests (shard 1/5)
+            command: pnpm test:ai:shards --shard=1/5
           - suite: ai
-            name: AI tests (shard 2/3)
-            command: pnpm test:ai:shards --shard=2/3
+            name: AI tests (shard 2/5)
+            command: pnpm test:ai:shards --shard=2/5
           - suite: ai
-            name: AI tests (shard 3/3)
-            command: pnpm test:ai:shards --shard=3/3
+            name: AI tests (shard 3/5)
+            command: pnpm test:ai:shards --shard=3/5
+          - suite: ai
+            name: AI tests (shard 4/5)
+            command: pnpm test:ai:shards --shard=4/5
+          - suite: ai
+            name: AI tests (shard 5/5)
+            command: pnpm test:ai:shards --shard=5/5
+          - suite: root
+            name: Root tests and discovery
+            command: pnpm check:test-discovery && pnpm test:root
           - suite: server
             name: Server tests
             command: pnpm --filter @netgrid/server --fail-if-no-match test --maxWorkers=1
@@ -109,15 +118,10 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
-        id: install
         run: pnpm install --frozen-lockfile
 
       - name: Run tests
         run: ${{ matrix.command }}
-
-      - name: Test discovery and root suites
-        if: ${{ !cancelled() && matrix.suite == 'workspace' && steps.install.outcome == 'success' }}
-        run: pnpm check:test-discovery && pnpm test:root
 
   # Preserve the existing overall check name: it may only pass when all
   # matrix jobs succeeded, even if one failed or was cancelled.

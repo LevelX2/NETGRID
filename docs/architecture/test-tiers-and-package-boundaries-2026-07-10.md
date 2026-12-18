@@ -32,14 +32,15 @@ Testhilfen an ihren ursprünglichen Pfaden und isoliert jede Testdatei in
 einem eigenen Prozess. Die paketnahen `test:shard:1`, `:2` und `:3` sowie
 der serielle Diagnosebefehl verwenden weiterhin die Originalquellen.
 
-Der gebündelte Runner akzeptiert optional genau eines der Argumente
-`--shard=1/3`, `--shard=2/3` oder `--shard=3/3`. Beispielsweise startet
+Der gebündelte Runner akzeptiert optional genau einen Shard aus der lokalen
+Dreiergruppe oder der CI-Fünfergruppe. Der Index beginnt bei eins und darf
+die Gruppengröße nicht überschreiten. Beispielsweise startet
 `corepack pnpm test:ai:shards --shard=3/3` ausschließlich den dritten Shard
 mit derselben Bündelung, Dateiauswahl, Vitest-Konfiguration und einem Worker.
 Ohne Argument laufen weiterhin alle drei Shards parallel; andere oder mehrere
 Argumente werden vor Bündelung und Prozessstart abgelehnt. Start- und
 Endmeldung nennen die ausgewählte Gruppe. Ein vollständiger Nachweis verlangt
-die erfolgreichen Abschlüsse aller drei Shards auf demselben Quellstand,
+die erfolgreichen Abschlüsse aller Shards derselben Gruppe auf demselben Quellstand,
 auch wenn sie wegen Speicherdruck getrennt ausgeführt werden.
 
 `scripts/ai-test-imports.mjs` verfolgt die relativen TypeScript-Importe
@@ -150,20 +151,16 @@ Installation auch bei einem vorherigen Prüffehler ausgeführt, außer der Lauf 
 abgebrochen. Fehler werden nicht mit `continue-on-error` umgewertet: Jeder rote
 Schritt hält den Job rot. So bleiben nachgelagerte Befunde im selben Lauf sichtbar.
 
-Die GitHub-CI führt jeden der drei AI-Shards in einem eigenen Matrix-Job aus;
-die übrigen Workspace-Pakete behalten ihren unabhängigen Job. Jeder AI-Job
-ruft `pnpm test:ai:shards --shard=1/3`, `--shard=2/3` beziehungsweise
-`--shard=3/3` auf. Auch der Nightly-AI-Job verteilt diese Aufrufe auf drei
-Matrix-Jobs. So teilen sich nicht mehr drei Shardprozesse den Speicher eines
-Hosts. Bündelung, Dateiaufteilung und ein Vitest-Worker je Shard entsprechen
-weiterhin dem lokalen Gesamtgate. Jeder Shard muss erfolgreich einschließlich
+GitHub-CI und Nightly führen die AI-Shards mit
+`pnpm test:ai:shards --shard=1/5` bis `--shard=5/5` auf fünf getrennten
+Runnern aus. Bündelung, Testbestand und ein Vitest-Worker je Shard entsprechen
+dem lokalen Gesamtgate. Jeder Shard muss erfolgreich einschließlich
 Cleanup enden; die Job-Zeitlimits und Testbudgets bleiben unverändert.
 `fail-fast: false` und `pnpm -r --no-bail` lassen
 andere Testgruppen beziehungsweise Pakete auch nach einem Fehler auswerten;
-kein Fehler wird dabei ignoriert. Discovery und Spec-Tests laufen auch nach
-einem Paketfehler, sofern die Installation erfolgreich war. Der unveränderte
-Gesamtcheck `Test suite` wird nur grün, wenn alle drei AI-Shards und die
-Workspace-Gruppe erfolgreich sind.
+kein Fehler wird dabei ignoriert. Die Push-/PR-CI prüft Server, Web,
+übrige Pakete sowie Discovery mit Root-Suite in vier weiteren Jobs.
+Der Gesamtcheck `Test suite` verlangt den Erfolg aller neun Matrix-Jobs.
 So verdeckt ein früher AI- oder Webfehler nicht mehr die nachgelagerte
 Serverdiagnose. Der lokale Gesamtlauf verwendet dieselbe Fehlerbehandlung.
 Der gefilterte Workspace-Job schließt auch das Root-Paket `netgrid-app`

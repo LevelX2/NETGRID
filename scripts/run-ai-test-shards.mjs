@@ -8,22 +8,25 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const aiPackageRoot = path.join(root, "packages", "ai");
 const vitestCli = path.join(root, "node_modules", "vitest", "vitest.mjs");
-const allShards = [
-  { label: "test:shard:1", value: "1/3" },
-  { label: "test:shard:2", value: "2/3" },
-  { label: "test:shard:3", value: "3/3" },
-];
+function shardGroup(count) {
+  return Array.from({ length: count }, (_, index) => ({
+    label: `test:shard:${index + 1}/${count}`,
+    value: `${index + 1}/${count}`,
+  }));
+}
+const localShards = shardGroup(3);
+const selectableShards = [...localShards, ...shardGroup(5)];
 const args = process.argv.slice(2);
 const selectedShard =
   args.length === 1
-    ? allShards.find(({ value }) => args[0] === `--shard=${value}`)
+    ? selectableShards.find(({ value }) => args[0] === `--shard=${value}`)
     : undefined;
 if (args.length > 0 && !selectedShard) {
   throw new Error(
-    "Expected no arguments or exactly one of --shard=1/3, --shard=2/3, --shard=3/3.",
+    "Expected no arguments or exactly one --shard=N/3 or --shard=N/5 with a valid index.",
   );
 }
-const shards = selectedShard ? [selectedShard] : allShards;
+const shards = selectedShard ? [selectedShard] : localShards;
 const shardValues = shards.map(({ value }) => value).join(", ");
 const startedAt = performance.now();
 
