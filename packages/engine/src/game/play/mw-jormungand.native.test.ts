@@ -1,6 +1,8 @@
 import { expect, it } from "vitest";
-import { addRezzedCorpIceForTest } from "../../test-fixtures/index-test-helpers";
-import { jormungandFixture } from "../../test-fixtures/mw-jormungand-fixture";
+import {
+  jormungandFixture,
+  simultaneousConvoyFixture,
+} from "../../test-fixtures/mw-jormungand-fixture";
 import { assertCorpDiscardReplay } from "../../test-fixtures/corp-draw-discard-fixture";
 import {
   apply,
@@ -8,13 +10,7 @@ import {
 } from "../../test-fixtures/mechanic-smoke-fixtures";
 
 it("binds two public convoy sources to their actual forts and keeps the inner ICE private", () => {
-  const { start, jorm, inner } = jormungandFixture();
-  start.cardInstances[jorm]!.rezzed = true;
-  start.cardInstances[jorm]!.faceup = true;
-  const other = addRezzedCorpIceForTest(start, 1316, "hq", "second-convoy");
-  let state = apply(start, "runner", (a) => a.type === "end_turn");
-  while (state.pendingChoice?.source === "discard_phase")
-    state = applyChoice(state, "runner", state.pendingChoice.options[0]!.id);
+  let { start, state, jorm, inner, other } = simultaneousConvoyFixture();
   const choices = state.pendingChoice!;
   expect(choices.source).toMatch(/^corp_start.order:/);
   expect(choices.options.map((o) => o.value).sort()).toEqual(

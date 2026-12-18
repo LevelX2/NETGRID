@@ -3036,16 +3036,16 @@ Originalseed-Kontrolle G26/D446 auf `2254ba250`.
 Defense und Runner lesen die geschlossenen Familien aus
 `visible-modal-subroutine.ts`: zwei Paystop-Modi beziehungsweise wiederholbarer
 Kreditverlust und Trace mit Tag plus unabhängigem begrenztem Kreditverlust
-sowie begrenzter Restaktionsverlust oder eigener Überlastungsstopp.
+sowie begrenzter Aktions- oder Creditverlust mit alternativem Überlastungsstopp.
 Die gemeinsame Quelle liefert Fakten; die Owner behalten ihre Bewertung.
-Für Sanduhr / Hourglass verwendet Defense denselben gebundenen
-Modusvergleich: unmittelbarer Zugriffsschutz führt, bei bereits gesichertem
-Anschluss kann die aktive Quelle mit dem normalen Aktionsverlust erhalten
-bleiben. Der tatsächliche Verlust stammt aus `runnerActionsLost` der
-Enginequote; er wird weder als Creditverlust noch als zukünftige Aktionsschuld
-gerechnet. Die konservative Pfadanalyse erhält die eine Brechidentität und
-die exklusive Stoppoption. Native `chooseAiAction`-Tests prüfen beide
-Korpmodi und den Runner-Bruch einschließlich Anwendung und Replay.
+Bei Sanduhr / Hourglass kostet die erste ungebrochene Routine den Runner
+eine verbliebene Aktion. Erst die zweite bietet die Wahl zwischen dem
+Verlust von bis zu zwei Credits und dem Runende durch Überlastung. Defense
+vergleicht diese Alternativen am tatsächlichen Entscheidungszeitpunkt.
+Die Engine berechnet die Fortsetzung für eine abschließende Moduswahl
+auch nach früheren Routinen. Eine noch ausstehende Routine derselben
+Begegnung lässt die Zukunftsquote offen. Für die eigene Modusfamilie
+mit Aktionsverlust bleibt `runnerActionsLost` der maßgebliche Wert.
 Eine gedruckte Subroutine behält eine Brechidentität. Modi werden weder als
 mehrere Subroutinen noch als gleichzeitig eintretende Effekte addiert.
 
@@ -3418,6 +3418,13 @@ Ein vollständig abgeglichenes leeres HQ oder R&D hat null erreichbare Karten
 und null erwarteten Kartenverlust. Frühere Zugriffe erzeugen für diesen
 aktuellen Bestand keine Agendaexposition.
 Fehlende erforderliche Expositions- oder Pfadfakten scheitern strukturiert.
+Bei einer durch den Runner gewählten Zerstörung von Programm oder Hardware
+und bei einem einmaligen Rücksprung zum äußersten ICE verwendet Defense
+für die unmittelbare Zugriffschance eine Obergrenze. Das Modell belässt
+dem Runner sein Rig und berechnet keine zweite Passagegebühr. Das
+eigenständige Runende von Tribunal und Möbius bleibt brechbar und wird
+weiterhin berücksichtigt. Für den Rücksprung muss die aktuelle
+Begegnungsbedingung der Engine vorliegen.
 Eine bekannte Umlenkungsroutine bleibt innerhalb der konservativen
 Direktzugriffsgrenze bewertbar. Sie begründet dabei keinen zugesicherten
 Runstopp und keine optimale Folgefortwahl. Das verhindert einen technischen
