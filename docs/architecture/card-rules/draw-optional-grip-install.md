@@ -18,8 +18,10 @@ Ziehersatz einschließlich der anschließenden Kartenabgabe. Erst dann erzeugt
 sie die privaten Installationsoptionen aus der tatsächlich vorhandenen Hand;
 bereits gehaltene und neu gezogene Karten sind gleichberechtigt. Ein kurzer
 oder leerer Stack verhindert die anschließende Installation nicht.
-Ohne zulässige Option endet der Effekt; ansonsten ist eine leere Auswahl
-der ausdrückliche Verzicht. Aufgedeckte, zurückgelegte oder getrashte Karten
+Auch ohne zulässiges Ziel bestätigt der Runner die leere Auswahl. So bleiben
+Ereignisfolge und öffentliche Statuswerte bei fehlendem Ziel und freiwilligem
+Verzicht gleich. Die KI bindet in beiden Fällen die leere Auswahl über
+`runner.develop_board_and_hand`. Aufgedeckte, zurückgelegte oder getrashte Karten
 werden nicht aus früheren Optionen rekonstruiert.
 
 `pendingRunnerDrawInstall` bindet gespielte Quelle im Heap, Seitenzug,
@@ -42,8 +44,8 @@ verändert auch den abschließenden Rig-Fit gegenüber allgemeinem Aufbau.
 
 Der Choice-Key `runner_draw_install` zeigt normale Installationsvarianten
 über die gemeinsame Aktionsdarstellung. Die öffentliche Chronik nennt Quelle,
-tatsächlich gezogene Anzahl, Auswahlbeginn, Unterbrechung, Verzicht oder
-installierte Karte und tatsächliche Zahlung. Ziehsteuer und Ziehersatz bleiben
+tatsächlich gezogene Anzahl und bei einer Installation die Karte und Zahlung.
+Bei leerer Auswahl bleibt es für beide Seiten bei der Ziehmeldung. Ziehsteuer und Ziehersatz bleiben
 sichtbar. Verdeckte Optionen werden dabei nicht veröffentlicht.
 
 Nachweise:
