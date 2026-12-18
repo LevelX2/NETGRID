@@ -82,7 +82,7 @@ export function resumeRunnerDrawInstall(
     delete state.pendingRunnerDrawInstall;
     return;
   }
-  const { pending } = runnerDrawInstallBinding(state);
+  const { pending, rule } = runnerDrawInstallBinding(state);
   if (pending.installThenRun?.completed && pending.stage === "installing") {
     resumeInstallThenCentralRunChoice(state);
     return;
@@ -99,7 +99,8 @@ export function resumeRunnerDrawInstall(
   }
   state.activeSide = "runner";
   const actions = offers(state);
-  if (!actions.length) {
+  // Always keep the same private decision boundary after a draw, even with no targets.
+  if (!actions.length && rule.drawCount === 0) {
     if (action.payload?.hardwareInstallBundleStatus !== "installed")
       reportRunnerDrawInstall(state, action, "unavailable");
     delete state.pendingRunnerDrawInstall;

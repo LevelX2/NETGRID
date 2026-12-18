@@ -202,6 +202,23 @@ it("declines an affordable duplicate without additional capability", () => {
   assertReplay(initial, after);
 });
 
+it("completes the private draw window without an installable target", () => {
+  const initial = fixture();
+  add(initial, 633, "second_filler", "stack");
+  const state = play(initial);
+  expect(state.pendingChoice?.options).toEqual([]);
+  const decision = chooseAiAction(inputFor(state, initial));
+  expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+  expect(decision.selectedChoices?.selectedOptionIds).toEqual([]);
+  const after = apply(
+    state,
+    offer(state, "runner", (a) => a.actionId === decision.actionId),
+    decision.selectedChoices,
+  );
+  expect(after.pendingChoice).toBeUndefined();
+  assertReplay(initial, after);
+});
+
 function inputFor(state: GameState, initial: GameState) {
   const cards = Object.values(initial.cardInstances).filter(
     (c) => c.owner === "runner",

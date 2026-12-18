@@ -97,12 +97,23 @@ it.each(["de", "en", "fr"] as const)(
           .replace(/&quot;/g, '"')
           .replace(/&amp;/g, "&");
         const status = result!.publicPayload.drawInstallStatus;
+        if (status === "declined") {
+          const drawOnly = {
+            de: "2 Karten gezogen.",
+            en: "drew 2 cards.",
+            fr: "2 cartes piochées.",
+          }[locale];
+          expect(plainText.endsWith(drawOnly)).toBe(true);
+        }
         expect(plainText).toContain(
           translate(`details.drawInstall_${status}`, {
             source: titles[719]!.title,
             amount: 2,
             ...(status === "installed"
-              ? { target: titles[714]!.title, credits: 3 }
+              ? {
+                  target: titles[714]!.title,
+                  credits: offered.runner.credits - final.runner.credits,
+                }
               : {}),
           }),
         );
@@ -459,7 +470,33 @@ it.each(["de", "en", "fr"] as const)(
     const poor = fixture();
     poor.runner.credits = 0;
     add(poor, "Corrosion", "poor_target", "stack");
-    checkEvent(play(poor), "unavailable");
+    const empty = play(poor);
+    for (const view of [
+      getPlayerView(empty, "runner"),
+      buildMatchPlayerOffer(getPlayerView(empty, "runner")),
+    ]) {
+      const choice = view.pendingChoice!;
+      expect(shouldUseCardChoicePanel(choice)).toBe(true);
+      const html = renderToStaticMarkup(
+        <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+          <CatalogCardPresentationsProvider value={titles}>
+            <CardChoicePanel
+              choice={choice}
+              action={view.legalActions[0]!}
+              view={view}
+              disabled={false}
+              highlighted={false}
+              enrichCard={(card) => card}
+              onChoiceOptions={() => undefined}
+            />
+          </CatalogCardPresentationsProvider>
+        </IntlProvider>,
+      );
+      expect(html).toContain('data-testid="card-choice-keep"');
+      expect(html).not.toContain('data-testid="card-choice-install"');
+    }
+    checkEvent(empty, "offered");
+    checkEvent(choose(empty, []), "declined");
 
     let interrupted = play(taxedFixture(true, false));
     checkEvent(interrupted, "drawing");
