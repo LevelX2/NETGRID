@@ -58,9 +58,10 @@ it("recomputes affordability after the actual draw taxes", () => {
   state = choose(state, ["pay_credit"]);
   state = choose(state, ["pay_credit"]);
   expect(state.runner.credits).toBe(1);
-  expect(state.pendingChoice).toBeUndefined();
+  expect(state.pendingChoice?.options).toEqual([]);
+  state = choose(state, []);
   expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
-    drawInstallStatus: "unavailable",
+    drawInstallStatus: "declined",
     drawInstallDrawnCount: 2,
   });
   assertReplay(initial, state);
