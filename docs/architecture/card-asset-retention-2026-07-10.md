@@ -1,6 +1,6 @@
 # Card-Asset-Retention
 
-Stand: 2026-12-17
+Stand: 2026-12-19
 
 ## Current-State-Vertrag
 
@@ -17,10 +17,32 @@ Vor der Bildproduktion für Chrysalid Matrix umfasste der reguläre Bestand
 Argus-Fassung. Diese **1421 WebP-Vollkarten** haben **756 × 1056 px** und
 belegen **744051398 Byte**.
 
-Die zwölf aktiven Bildfamilien umfassen **976 Karten**. Für jede Karte liegt
-eine deutsche und eine englische Fassung vor, für Argus zusätzlich eine
-französische. Das ergibt **1953 WebP-Vollkarten**.
-`assets:activate` prüft die Bildmanifeste.
+Die zwölf aktiven Bildfamilien umfassen **976 Karten** mit je einer deutschen,
+englischen und französischen Fassung. Das ergibt **2928 WebP-Vollkarten**.
+Die französische Argus-Fassung bleibt erhalten.
+
+### Französischer Titelsatz
+
+Die [Rohlinge](../ui-designsets/french-card-shells/) der sechs Sets
+enthalten alle Felder außer dem Titel. Ihre Manifeste beschreiben den
+Zwischenstand. Für die aktive Fassung führen die Bildmanifeste unter
+`data/card-assets/`. Die fünf Ausschnitte im Wartungsfenster sind mit
+[Quellhash und Koordinaten](../ui-designsets/french-card-shells/maintenance-window/crop-provenance.json)
+belegt. Die 370 zusätzlichen Regeltexte stehen für die Webanzeige unter
+`apps/web/i18n/card-rule-translations/additional.fr.json`. Der Quellencheck
+vergleicht sie über die Karten-ID mit den Texten der Rohlinge.
+
+1. Mit `node --import tsx scripts/render-french-card-shells.mjs <set> --check`
+   die Zuordnungen, Quellen, Bildmaße und Prüfsummen kontrollieren.
+   Der Setname entspricht dem Verzeichnisnamen.
+2. Mit `--finish` anstelle von `--check` jeweils ein Set lokal setzen.
+   Die drei historischen Sets teilen sich Bildmanifeste und werden nacheinander
+   verarbeitet. Der Renderer prüft die tatsächlichen Impact-Glyphen. Lange
+   Titel nutzen bei Bedarf zwei Zeilen. Außerhalb des Titelfelds bleiben
+   die sichtbaren Pixel des Rohlings erhalten.
+3. Nach Sichtprüfung `corepack pnpm assets:activate` ausführen.
+   Für spätere DE/EN-Produktionen übernimmt `assets:render` die separat
+   gesetzte französische Fassung bei gleicher Druck- und Kartenbindung.
 
 Bei der Umstellung am 06.12.2026 umfasste der Bestand 689 Karten mit 1379
 WebP-Vollkarten. Dieser unverändert große Vergleichssatz belegt
@@ -173,10 +195,7 @@ Der gemeinsame Studio-Renderer liest Titel, Werte und Regeln aus den
 registrierten CardSpecs. Karten mit laufender Umsetzung erhalten ihre
 Studioansichten aus der freigegebenen Fassung. Der Spielekatalog übernimmt
 Vollkarten erst mit vorhandener CardSpec und bestätigter Quellenbindung.
-Die Bildfamilie in `scripts/card-image-manifests.json` legt Deutsch und Englisch
-als Bildsprachen fest. Zusätzliche französische Regeltexte in einzelnen
-CardSpecs erweitern den Bildsatz nicht.
-Alle 74 Karten haben deutsche und englische NETGRID-Vollbilder in 756 × 1056
+Alle 74 Karten haben deutsche, englische und französische NETGRID-Vollbilder in 756 × 1056
 Pixeln. Übersetzbare deutsche Titel werden in der CardSpec gepflegt, etwa
 „Chinesische Fingerfalle“, „Säurewand“ und „Geduld“. Juniper Samurai und
 TENEBRUM™ Runabout führen ihre Eigennamen; Snowball trägt den Zusatz „(Beta)“.
@@ -205,8 +224,7 @@ verwendeter Prompt gehören zusammen.
 Der [gemeinsame Satz](../ui-designsets/maintenance-window-studio/type-card-previews.md#erzeugung-und-studioanzeige)
 verwendet `--normal-card-images` und die regulären CardSpecs. Das
 [Bildmanifest](../../data/card-assets/maintenance-window/cards.images.json)
-enthält 166 deutsche und 166 englische WebP-Bilder sowie Argus auf
-Französisch. Nach der Veröffentlichung aktualisiert
+enthält je 166 deutsche, englische und französische WebP-Bilder. Nach der Veröffentlichung aktualisiert
 `node --import tsx scripts/build-runner-frame-gallery.mjs` die
 [Runner-Galerie](../ui-designsets/runner-frames/gallery.html) und die
 Typübersichten. Damit verweisen sie vor der Bereinigung alter Derivate

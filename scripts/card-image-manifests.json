@@ -5,14 +5,14 @@
       "exportName": "maintenanceWindowCardImageData",
       "schemaVersion": "generated-set-card-images-v1",
       "cardCount": 166,
-      "languages": ["de", "en"]
+      "languages": ["de", "en", "fr"]
     },
     {
       "id": "repeat-intrusion-patterns",
       "exportName": "repeatIntrusionPatternsCardImageData",
       "schemaVersion": "generated-set-card-images-v1",
       "cardCount": 154,
-      "languages": ["de", "en"],
+      "languages": ["de", "en", "fr"],
       "renderer": "scripts/render-repeat-intrusion-patterns-card-assets.mjs"
     },
     {
@@ -20,7 +20,7 @@
       "exportName": "chrysalidMatrixCardImageData",
       "schemaVersion": "generated-set-card-images-v1",
       "cardCount": 74,
-      "languages": ["de", "en"],
+      "languages": ["de", "en", "fr"],
       "renderer": "scripts/render-chrysalid-matrix-card-assets.mjs"
     },
     {
@@ -28,7 +28,7 @@
       "exportName": "runnerPrepCardImageData",
       "schemaVersion": "generated-card-images-v1",
       "cardCount": 80,
-      "languages": ["de", "en"],
+      "languages": ["de", "en", "fr"],
       "renderer": "scripts/render-runner-prep-card-assets.mjs"
     },
     {
@@ -36,7 +36,7 @@
       "exportName": "runnerProgramCardImageData",
       "schemaVersion": "generated-card-images-v1",
       "cardCount": 105,
-      "languages": ["de", "en"],
+      "languages": ["de", "en", "fr"],
       "renderer": "scripts/render-runner-program-card-assets.mjs"
     },
     {
@@ -44,7 +44,7 @@
       "exportName": "runnerHardwareCardImageData",
       "schemaVersion": "generated-card-images-v1",
       "cardCount": 40,
-      "languages": ["de", "en"],
+      "languages": ["de", "en", "fr"],
       "renderer": "scripts/render-runner-hardware-card-assets.mjs"
     },
     {
@@ -52,7 +52,7 @@
       "exportName": "runnerResourceCardImageData",
       "schemaVersion": "generated-card-images-v1",
       "cardCount": 66,
-      "languages": ["de", "en"],
+      "languages": ["de", "en", "fr"],
       "renderer": "scripts/render-runner-resource-card-assets.mjs"
     },
     {
@@ -60,7 +60,7 @@
       "exportName": "corporationIceCardImageData",
       "schemaVersion": "generated-card-images-v1",
       "cardCount": 106,
-      "languages": ["en"],
+      "languages": ["en", "fr"],
       "renderer": "scripts/render-corporation-ice-card-assets.mjs"
     },
     {
@@ -68,7 +68,7 @@
       "exportName": "corporationNodeCardImageData",
       "schemaVersion": "generated-card-images-v1",
       "cardCount": 56,
-      "languages": ["en"],
+      "languages": ["en", "fr"],
       "renderer": "scripts/render-corporation-node-card-assets.mjs"
     },
     {
@@ -76,7 +76,7 @@
       "exportName": "corporationAgendaCardImageData",
       "schemaVersion": "generated-card-images-v1",
       "cardCount": 47,
-      "languages": ["en"],
+      "languages": ["en", "fr"],
       "renderer": "scripts/render-corporation-agenda-card-assets.mjs"
     },
     {
@@ -84,7 +84,7 @@
       "exportName": "corporationUpgradeCardImageData",
       "schemaVersion": "generated-card-images-v1",
       "cardCount": 44,
-      "languages": ["en"],
+      "languages": ["en", "fr"],
       "renderer": "scripts/render-corporation-upgrade-card-assets.mjs"
     },
     {
@@ -92,7 +92,7 @@
       "exportName": "corporationOperationCardImageData",
       "schemaVersion": "generated-card-images-v1",
       "cardCount": 38,
-      "languages": ["en"],
+      "languages": ["en", "fr"],
       "renderer": "scripts/render-corporation-operation-card-assets.mjs"
     }
   ]

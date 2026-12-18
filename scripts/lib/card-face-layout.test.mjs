@@ -492,3 +492,15 @@ test("crowded cards omit only the optional reminder without shrinking or replaci
     await browser.close();
   }
 });
+
+test("long French titles use two complete Impact lines in the standard field", async () => {
+  const browser = await chromium.launch();
+  try {
+    const card = { ...sample("cm-r024", "fr", false), title: "Directeur de l’académie Wilson Memorial", family: "resource", geometry: geometry("resource") };
+    const layouts = await layoutCardFaces(await browser.newPage(), [card], { titlesOnly: true });
+    assert.deepEqual(layouts[card.id].lines, ["Directeur de l’académie", "Wilson Memorial"]);
+    assert.equal(layouts[card.id].titleFont, card.geometry.title.min);
+  } finally {
+    await browser.close();
+  }
+});

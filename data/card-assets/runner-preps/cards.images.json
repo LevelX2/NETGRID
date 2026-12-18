@@ -2,7 +2,11 @@
   "schemaVersion": "generated-card-images-v1",
   "status": "complete",
   "imageFormat": "full_card",
-  "sourceSetIds": ["originalset-v1", "proteus", "classic"],
+  "sourceSetIds": [
+    "originalset-v1",
+    "proteus",
+    "classic"
+  ],
   "assetDirectory": "generated-runner-preps",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
   "frameSHA256": "d7ca8d459a9993c650e1a7d56f40d03a7326cae1e48a00617a7d71d7da64b9c6",
@@ -16,7 +20,8 @@
       "printedSpecSHA256": "cc16034010ad72f9a4a8ef4f6503980c2cf60a5791d20e38173f02952992271f",
       "title": {
         "de": "Die Nacht durch",
-        "en": "All-Nighter"
+        "en": "All-Nighter",
+        "fr": "All-Nighter"
       },
       "artwork": {
         "file": "art/onr_v1_076_all-nighter.png",
@@ -45,6 +50,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_076_all-nighter-fr-b7d9a0e4adc3dd37.webp",
+        "sha256": "b7d9a0e4adc3dd37299cbc144470dbdd284d3238d1ce803cd97ace3530b1fa8e"
       }
     },
     {
@@ -55,7 +64,8 @@
       "printedSpecSHA256": "5007e4751494c16bf9873cb32887f6f577f1127c41c296ff1c0e9a68b68401e9",
       "title": {
         "de": "Anonymer Hinweis",
-        "en": "Anonymous Tip"
+        "en": "Anonymous Tip",
+        "fr": "Anonymous Tip"
       },
       "artwork": {
         "file": "art/onr_v1_077_anonymous-tip.png",
@@ -84,6 +94,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_077_anonymous-tip-fr-ac05cca8eb45cc89.webp",
+        "sha256": "ac05cca8eb45cc890d8223b448d71b7b67f278c9a515285941b20aa227ef48b0"
       }
     },
     {
@@ -94,7 +108,8 @@
       "printedSpecSHA256": "493e714a8e77a5230da9209b25daef3b1ff25cd3183653aa16b18700d8615843",
       "title": {
         "de": "Arasaka besitzt dich",
-        "en": "Arasaka Owns You"
+        "en": "Arasaka Owns You",
+        "fr": "Arasaka Owns You"
       },
       "artwork": {
         "file": "art/onr_v1_078_arasaka-owns-you.png",
@@ -123,6 +138,10 @@
           "limit": 977,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_078_arasaka-owns-you-fr-bae6a1cc81ca39aa.webp",
+        "sha256": "bae6a1cc81ca39aaf9f48b1950d94dab1a3b1b3bea400f9cce61f1fc8f45074f"
       }
     },
     {
@@ -133,7 +152,8 @@
       "printedSpecSHA256": "b282f565b09627b21ecf1a630d6145846a8fa50cfbd8dacb59339349f56526ec",
       "title": {
         "de": "Bodyweight-Kunstblut",
-        "en": "Bodyweight™ Synthetic Blood"
+        "en": "Bodyweight™ Synthetic Blood",
+        "fr": "Bodyweight™ Synthetic Blood"
       },
       "artwork": {
         "file": "art/onr_v1_079_bodyweight-synthetic-blood.png",
@@ -162,6 +182,10 @@
           "limit": 977,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_079_bodyweight-synthetic-blood-fr-dceef1707c247f7c.webp",
+        "sha256": "dceef1707c247f7cb5335eccae2b8ff4597b08af4ce74ac1dfd37476ab08a942"
       }
     },
     {
@@ -172,7 +196,8 @@
       "printedSpecSHA256": "7c219170758af009c4dcfa9886b1d8751ea2a5e1fa84f2eb1e187f2a8d7c2a04",
       "title": {
         "de": "Kernbefehl: ICE abwerfen",
-        "en": "Core Command: Jettison Ice"
+        "en": "Core Command: Jettison Ice",
+        "fr": "Core Command: Jettison Ice"
       },
       "artwork": {
         "file": "art/onr_v1_080_core-command-jettison-ice.png",
@@ -201,6 +226,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_080_core-command-jettison-ice-fr-cc5062cda09ceba9.webp",
+        "sha256": "cc5062cda09ceba97a40099826c6e371f2ea4c5f0e7dbeb5c7b9294050689848"
       }
     },
     {
@@ -211,7 +240,8 @@
       "printedSpecSHA256": "37beb0e2ce821628798a6476ff2055d76a13c4698b47a567a98964a1ce720857",
       "title": {
         "de": "Hausmeisterstelle",
-        "en": "Custodial Position"
+        "en": "Custodial Position",
+        "fr": "Custodial Position"
       },
       "artwork": {
         "file": "art/onr_v1_081_custodial-position.png",
@@ -240,6 +270,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_081_custodial-position-fr-5127c4d7c221fa14.webp",
+        "sha256": "5127c4d7c221fa14a49b9427a900faec31182700817b44ffd36871c544f021f2"
       }
     },
     {
@@ -250,7 +284,8 @@
       "printedSpecSHA256": "13ac617a7d65665e055b97e81bf914a73f785416511fdbba8ce41bd262a428d2",
       "title": {
         "de": "Abmachung mit Militech",
-        "en": "Deal with Militech"
+        "en": "Deal with Militech",
+        "fr": "Deal with Militech"
       },
       "artwork": {
         "file": "art/onr_v1_082_deal-with-militech.png",
@@ -279,6 +314,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_082_deal-with-militech-fr-83dcdcee4ea97f17.webp",
+        "sha256": "83dcdcee4ea97f17751d067022d80b028934468524460ca6909977bf06493503"
       }
     },
     {
@@ -289,7 +328,8 @@
       "printedSpecSHA256": "6b8338b83a5a8698f3d693eddbdab2d59d0c9b99e8ed073e12ee15bb89ef1cf9",
       "title": {
         "de": "Verzweifelter Konkurrent",
-        "en": "Desperate Competitor"
+        "en": "Desperate Competitor",
+        "fr": "Desperate Competitor"
       },
       "artwork": {
         "file": "art/onr_v1_083_desperate-competitor.png",
@@ -318,6 +358,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_083_desperate-competitor-fr-0b202d9a6045fe41.webp",
+        "sha256": "0b202d9a6045fe41b6d47ff64514a45c5f0e86e29c7ece0eb38dd916b4fdd3ab"
       }
     },
     {
@@ -328,7 +372,8 @@
       "printedSpecSHA256": "15b28cb0a8308b5dbb2647804ba2709f287843a1dc01507e3164c2fceee2cdf4",
       "title": {
         "de": "Gefälschte Frachtlisten",
-        "en": "Edited Shipping Manifests"
+        "en": "Edited Shipping Manifests",
+        "fr": "Edited Shipping Manifests"
       },
       "artwork": {
         "file": "art/onr_v1_084_edited-shipping-manifests.png",
@@ -357,6 +402,10 @@
           "limit": 977,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_084_edited-shipping-manifests-fr-0b4c25ba7d9ca204.webp",
+        "sha256": "0b4c25ba7d9ca204c81ac0a3c495b2f40e895df2e7ea6a25ece5e7a4888b0cde"
       }
     },
     {
@@ -367,7 +416,8 @@
       "printedSpecSHA256": "d2d6c9f4895786b19bc722df649501ab5251226aa49a5b7b814c6b77f5d86965",
       "title": {
         "de": "Wanzen in der Chefetage",
-        "en": "Executive Wiretaps"
+        "en": "Executive Wiretaps",
+        "fr": "Executive Wiretaps"
       },
       "artwork": {
         "file": "art/onr_v1_085_executive-wiretaps.png",
@@ -396,6 +446,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-fr-268372cd1f409af8.webp",
+        "sha256": "268372cd1f409af88ff1317eb7664d690960ef9871048481f0899a921dc24e7e"
       }
     },
     {
@@ -406,7 +460,8 @@
       "printedSpecSHA256": "79f27aa975364b3336c02bdbff477e7e5269ed4d075d4a2e5ddf2105760647b8",
       "title": {
         "de": "Gefälschte Startbefehle",
-        "en": "Forged Activation Orders"
+        "en": "Forged Activation Orders",
+        "fr": "Forged Activation Orders"
       },
       "artwork": {
         "file": "art/onr_v1_086_forged-activation-orders.png",
@@ -435,6 +490,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_086_forged-activation-orders-fr-5a74adcc4e146d1a.webp",
+        "sha256": "5a74adcc4e146d1abd3fd2a66bd542ed353eec66b70272b1f9883bf063fb8934"
       }
     },
     {
@@ -445,7 +504,8 @@
       "printedSpecSHA256": "316e720fec5dbc9ce92edac25bdfadbffcaed8cedc714a761871779f153682ed",
       "title": {
         "de": "Vergessener Backup-Chip",
-        "en": "Forgotten Backup Chip"
+        "en": "Forgotten Backup Chip",
+        "fr": "Forgotten Backup Chip"
       },
       "artwork": {
         "file": "art/onr_v1_087_forgotten-backup-chip.png",
@@ -474,6 +534,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_087_forgotten-backup-chip-fr-049cf7e95f3e1b54.webp",
+        "sha256": "049cf7e95f3e1b542096905043998c07647c7b0939d579bf94b72a2bbf17371d"
       }
     },
     {
@@ -484,7 +548,8 @@
       "printedSpecSHA256": "6fd1728cbf043b59e4a6a0f71208cd6a5c747d4f925e18119ff1e10a5064ecac",
       "title": {
         "de": "Fort neu verdrahten",
-        "en": "Fortress Respecification"
+        "en": "Fortress Respecification",
+        "fr": "Fortress Respecification"
       },
       "artwork": {
         "file": "art/onr_v1_088_fortress-respecification.png",
@@ -513,6 +578,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_088_fortress-respecification-fr-f6c3b0cf0bb65039.webp",
+        "sha256": "f6c3b0cf0bb65039e67dea0409b9fa106f90d42e29faecb7604ead124bf367c1"
       }
     },
     {
@@ -523,7 +592,8 @@
       "printedSpecSHA256": "e3439155682d91700b626eaf3c12a65bf3c1138d03b98cfb3da039259840c1b5",
       "title": {
         "de": "Gideons Pfandhaus",
-        "en": "Gideon’s Pawnshop"
+        "en": "Gideon’s Pawnshop",
+        "fr": "Gideon’s Pawnshop"
       },
       "artwork": {
         "file": "art/onr_v1_089_gideons-pawnshop.png",
@@ -552,6 +622,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_089_gideons-pawnshop-fr-b6ed9c71de144d0f.webp",
+        "sha256": "b6ed9c71de144d0f0b59d980a0fa0ff647fffb9aaa64dcd40c0785d1c02f0d59"
       }
     },
     {
@@ -562,7 +636,8 @@
       "printedSpecSHA256": "9fd1b12d672d5d8a594a2ccf6ab41d6090788750d9b63925f7ada11c096cffa6",
       "title": {
         "de": "Heißer Tipp für WNS",
-        "en": "Hot Tip for WNS"
+        "en": "Hot Tip for WNS",
+        "fr": "Hot Tip for WNS"
       },
       "artwork": {
         "file": "art/onr_v1_090_hot-tip-for-wns.png",
@@ -591,6 +666,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_090_hot-tip-for-wns-fr-5cb1b1f52129ae60.webp",
+        "sha256": "5cb1b1f52129ae6087a08b9240429f176b847a0efc5253b4dca165e3dc81c508"
       }
     },
     {
@@ -601,7 +680,8 @@
       "printedSpecSHA256": "bfcf5a78d8484d9f9f84f1bc13a3482d14d693b7bea15a1d6a2d177e1a6a647b",
       "title": {
         "de": "Hunt-Club-Mailbox",
-        "en": "Hunt Club BBS"
+        "en": "Hunt Club BBS",
+        "fr": "Hunt Club BBS"
       },
       "artwork": {
         "file": "art/onr_v1_091_hunt-club-bbs.png",
@@ -630,6 +710,10 @@
           "limit": 977,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_091_hunt-club-bbs-fr-f2b95d0a88ed01a2.webp",
+        "sha256": "f2b95d0a88ed01a228c464d842c4208d314a5db7a7eb2f7c9b8bc1f3314f4d8b"
       }
     },
     {
@@ -640,7 +724,8 @@
       "printedSpecSHA256": "ad1572d0ee2fbd5363cd42b7e31f08c996752bd04b2f28f7531b461118cf5e23",
       "title": {
         "de": "Ice & Datas Netzführer",
-        "en": "Ice and Data’s Guide to the Net"
+        "en": "Ice and Data’s Guide to the Net",
+        "fr": "Ice and Data’s Guide to the Net"
       },
       "artwork": {
         "file": "art/onr_v1_092_ice-and-datas-guide-to-the-net.png",
@@ -669,6 +754,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_092_ice-and-datas-guide-to-the-net-fr-1113c540c42a7d84.webp",
+        "sha256": "1113c540c42a7d8482211bba4cf51dc45a97cf645116ad42abc8039f95af7403"
       }
     },
     {
@@ -679,7 +768,8 @@
       "printedSpecSHA256": "0682834a6dba14bdf5d80d4e1becf657d1dda6ada2490be2986c967acaf774c5",
       "title": {
         "de": "Wenn es richtig werden soll …",
-        "en": "If You Want It Done Right..."
+        "en": "If You Want It Done Right...",
+        "fr": "If You Want It Done Right..."
       },
       "artwork": {
         "file": "art/onr_v1_093_if-you-want-it-done-right.png",
@@ -708,6 +798,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_093_if-you-want-it-done-right-fr-7a299803f156eac4.webp",
+        "sha256": "7a299803f156eac45fb2bba6d6a96c00ad14e155183b497edb142020c69f03be"
       }
     },
     {
@@ -718,7 +812,8 @@
       "printedSpecSHA256": "561353baa5d93cc5dc5b6d8a666ff46853d649a87027ef0dda652112927b0171",
       "title": {
         "de": "Hilfe von innen",
-        "en": "Inside Job"
+        "en": "Inside Job",
+        "fr": "Inside Job"
       },
       "artwork": {
         "file": "art/onr_v1_094_inside-job.png",
@@ -747,6 +842,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_094_inside-job-fr-ac6279f52cfc1cce.webp",
+        "sha256": "ac6279f52cfc1ccea981b8baa2928f78d978ec45416c8fcb7d314fcbf0b8d13b"
       }
     },
     {
@@ -757,7 +856,8 @@
       "printedSpecSHA256": "4ce9f340e743218d53d0abd775ad731f2464f9b9ac4b4b330258688b4e6ebede",
       "title": {
         "de": "Jack ’n’ Joe",
-        "en": "Jack ’n’ Joe"
+        "en": "Jack ’n’ Joe",
+        "fr": "Jack ’n’ Joe"
       },
       "artwork": {
         "file": "art/onr_v1_095_jack-n-joe.png",
@@ -786,6 +886,10 @@
           "limit": 977,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_095_jack-n-joe-fr-3090e542f41d3250.webp",
+        "sha256": "3090e542f41d325032bc031ddcacc4d93235d6d31b7e792bc2a7db7b475bd32c"
       }
     },
     {
@@ -796,7 +900,8 @@
       "printedSpecSHA256": "4b003528fe0701ae4c4d12384b32b6088c4d9975401e899c8e71521dcdddafad",
       "title": {
         "de": "Kilroy war hier",
-        "en": "Kilroy Was Here"
+        "en": "Kilroy Was Here",
+        "fr": "Kilroy Was Here"
       },
       "artwork": {
         "file": "art/onr_v1_096_kilroy-was-here.png",
@@ -825,6 +930,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_096_kilroy-was-here-fr-2bcf5f943cddbc72.webp",
+        "sha256": "2bcf5f943cddbc7240dbfbda133ca7a49063b7be034f8da656baa35dbdb42acc"
       }
     },
     {
@@ -835,7 +944,8 @@
       "printedSpecSHA256": "010e70d306bdd26c34460d9069d7b5665d6eb5763a879cae959553cb70b82a15",
       "title": {
         "de": "Livewires Kontakte",
-        "en": "Livewire’s Contacts"
+        "en": "Livewire’s Contacts",
+        "fr": "Livewire’s Contacts"
       },
       "artwork": {
         "file": "art/onr_v1_097_livewires-contacts.png",
@@ -864,6 +974,10 @@
           "limit": 977,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_097_livewires-contacts-fr-81fd0608900695b5.webp",
+        "sha256": "81fd0608900695b5e3097f2d5c0a301644ab424813ca75ebcd9e5718d96ed112"
       }
     },
     {
@@ -874,7 +988,8 @@
       "printedSpecSHA256": "b5cad3f87685d875ac689e5b850beda74fdd081ea1032f7811c827ce01e2862d",
       "title": {
         "de": "Lucidrine-Aufputschmittel",
-        "en": "Lucidrine™ Booster Drug"
+        "en": "Lucidrine™ Booster Drug",
+        "fr": "Lucidrine™ Booster Drug"
       },
       "artwork": {
         "file": "art/onr_v1_098_lucidrine-booster-drug.png",
@@ -903,6 +1018,10 @@
           "limit": 977,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_098_lucidrine-booster-drug-fr-3512479b964bc260.webp",
+        "sha256": "3512479b964bc26006cbc4f3be4c1296ed263c5342b408ac847b4c60a02d3c6e"
       }
     },
     {
@@ -913,7 +1032,8 @@
       "printedSpecSHA256": "8a19690173ee0d3d02b25869f4b70101618bbe1d7d1491ae047732fb9e62f96b",
       "title": {
         "de": "Mantis, freie Vermittlerin",
-        "en": "Mantis, Fixer-at-Large"
+        "en": "Mantis, Fixer-at-Large",
+        "fr": "Mantis, Fixer-at-Large"
       },
       "artwork": {
         "file": "art/onr_v1_099_mantis-fixer-at-large.png",
@@ -942,6 +1062,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_099_mantis-fixer-at-large-fr-5f7cd12e7099b686.webp",
+        "sha256": "5f7cd12e7099b686d265342f0323849d62c80741ac055d908dfc9fd3ac7bab87"
       }
     },
     {
@@ -952,7 +1076,8 @@
       "printedSpecSHA256": "2cd721369f1d8fc6ed9b71ffd314ae993b785839bb3c58254547ebece2ec699c",
       "title": {
         "de": "Diverses zu verkaufen",
-        "en": "misc.for-sale"
+        "en": "misc.for-sale",
+        "fr": "misc.for-sale"
       },
       "artwork": {
         "file": "art/onr_v1_100_misc-for-sale.png",
@@ -981,6 +1106,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_100_misc-for-sale-fr-ab5db2bcd37ac26c.webp",
+        "sha256": "ab5db2bcd37ac26c6a41700cbf1229786f6033db47508d8928205843851f0217"
       }
     },
     {
@@ -991,7 +1120,8 @@
       "printedSpecSHA256": "90c7708c8e4d54b604abc2938434f5f4793650c9d6dcb9aa6ccac5c7b4c6d1cf",
       "title": {
         "de": "MIT Westflügel",
-        "en": "MIT West Tier"
+        "en": "MIT West Tier",
+        "fr": "MIT West Tier"
       },
       "artwork": {
         "file": "art/onr_v1_101_mit-west-tier.png",
@@ -1020,6 +1150,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_101_mit-west-tier-fr-2dcda035fa0f7814.webp",
+        "sha256": "2dcda035fa0f7814311785b723f58b40b2092e937e16ebf8b323ce068f2c41b2"
       }
     },
     {
@@ -1030,7 +1164,8 @@
       "printedSpecSHA256": "6784313149ee09b0cdaf8901ac6d247df061cc319be4bea70df56bd0193f279e",
       "title": {
         "de": "Open-Ended-Meilenprogramm",
-        "en": "Open-Ended® Mileage Program"
+        "en": "Open-Ended® Mileage Program",
+        "fr": "Open-Ended® Mileage Program"
       },
       "artwork": {
         "file": "art/onr_v1_102_open-ended-mileage-program.png",
@@ -1059,6 +1194,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_102_open-ended-mileage-program-fr-5c38828d85dbd513.webp",
+        "sha256": "5c38828d85dbd513e13003d20b88643e39843f3998661eba4ac5a8a059d85e65"
       }
     },
     {
@@ -1069,7 +1208,8 @@
       "printedSpecSHA256": "f45150aedca0ff736ac92a9f65891fa741787c573be9eb8246349ff34dad147f",
       "title": {
         "de": "Organspender",
-        "en": "Organ Donor"
+        "en": "Organ Donor",
+        "fr": "Organ Donor"
       },
       "artwork": {
         "file": "art/onr_v1_103_organ-donor.png",
@@ -1098,6 +1238,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_103_organ-donor-fr-f5eb3d14cbd4bebb.webp",
+        "sha256": "f5eb3d14cbd4bebb8494633b794467a8b1b6a318240b7951e986f092e4931533"
       }
     },
     {
@@ -1108,7 +1252,8 @@
       "printedSpecSHA256": "5576256e95e6ecc2f12c0fff62ddeec7b8d414863c04a648664bc70e39438e57",
       "title": {
         "de": "Verspielte KI",
-        "en": "Playful AI"
+        "en": "Playful AI",
+        "fr": "Playful AI"
       },
       "artwork": {
         "file": "art/onr_v1_104_playful-ai.png",
@@ -1137,6 +1282,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_104_playful-ai-fr-87f505a0af12310e.webp",
+        "sha256": "87f505a0af12310eac44a6645d8b10c1e102b44dfb4f8f20015180e72e0884c5"
       }
     },
     {
@@ -1147,7 +1296,8 @@
       "printedSpecSHA256": "9456cf783720879013358b564972dc7843b1a56bd4cec46b0ccf0ae3d4e30c87",
       "title": {
         "de": "Priorität: Totalschaden",
-        "en": "Priority Wreck"
+        "en": "Priority Wreck",
+        "fr": "Priority Wreck"
       },
       "artwork": {
         "file": "art/onr_v1_105_priority-wreck.png",
@@ -1176,6 +1326,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_105_priority-wreck-fr-e5327c28f9672a6e.webp",
+        "sha256": "e5327c28f9672a6e12889244e2528318b3e63baf6d58f39ab7fe21b96a2372cb"
       }
     },
     {
@@ -1186,7 +1340,8 @@
       "printedSpecSHA256": "76fb00f4916640bb06b7d6f8633dd97e9e4d874903dccf39be6988c55521662b",
       "title": {
         "de": "Privater LDL-Zugang",
-        "en": "Private LDL Access"
+        "en": "Private LDL Access",
+        "fr": "Private LDL Access"
       },
       "artwork": {
         "file": "art/onr_v1_106_private-ldl-access.png",
@@ -1215,6 +1370,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_106_private-ldl-access-fr-adf09c74f2940f55.webp",
+        "sha256": "adf09c74f2940f5518ab2ca20a0cb216263b13aac930c49e3f705cea0481eaa8"
       }
     },
     {
@@ -1225,7 +1384,8 @@
       "printedSpecSHA256": "42cac092806f986a3e03a1b1ece5485b5f19b927d9c30e7e810900213e4fbdcc",
       "title": {
         "de": "Einmal quer durchs HQ",
-        "en": "Romp through HQ"
+        "en": "Romp through HQ",
+        "fr": "Romp through HQ"
       },
       "artwork": {
         "file": "art/onr_v1_107_romp-through-hq.png",
@@ -1254,6 +1414,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_107_romp-through-hq-fr-2d3cdbc3f4a52f59.webp",
+        "sha256": "2d3cdbc3f4a52f5910a662dbcccd9cd7050efb40b5697a96e3da7f4570228daa"
       }
     },
     {
@@ -1264,7 +1428,8 @@
       "printedSpecSHA256": "81afec46efb40a6b86fbb737c272ec1695b52cf21bac9cd12c866c29e74879d5",
       "title": {
         "de": "Volltreffer!",
-        "en": "Score!"
+        "en": "Score!",
+        "fr": "Score!"
       },
       "artwork": {
         "file": "art/onr_v1_108_score.png",
@@ -1293,6 +1458,10 @@
           "limit": 977,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_108_score-fr-53a711c6e215edd1.webp",
+        "sha256": "53a711c6e215edd11f31a07e157ee03004e2febcff28cc55f10a1262055e6cdd"
       }
     },
     {
@@ -1303,7 +1472,8 @@
       "printedSpecSHA256": "0dc7de2a38de6dca8440947572610e7861a76f6d0c4a8cb023b58d533fea235a",
       "title": {
         "de": "Sicherheitscode auf WORM",
-        "en": "Security Code WORM Chip"
+        "en": "Security Code WORM Chip",
+        "fr": "Security Code WORM Chip"
       },
       "artwork": {
         "file": "art/onr_v1_109_security-code-worm-chip.png",
@@ -1332,6 +1502,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_109_security-code-worm-chip-fr-7e25ecc6006d8898.webp",
+        "sha256": "7e25ecc6006d8898fd258ef95d60c965acd961a4caa751b1aad04befb24f5643"
       }
     },
     {
@@ -1342,7 +1516,8 @@
       "printedSpecSHA256": "330f3b181f53f8a86a33b3ae0b0c5a966799db50158d136da7697313324ccd62",
       "title": {
         "de": "Vorabzugang",
-        "en": "Sneak Preview"
+        "en": "Sneak Preview",
+        "fr": "Sneak Preview"
       },
       "artwork": {
         "file": "art/onr_v1_110_sneak-preview.png",
@@ -1371,6 +1546,10 @@
           "limit": 977,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_110_sneak-preview-fr-8e5e62c36a0c0d52.webp",
+        "sha256": "8e5e62c36a0c0d52000b04ffd659492b4ae20e5699e70dd54688a19d4ddb4136"
       }
     },
     {
@@ -1381,7 +1560,8 @@
       "printedSpecSHA256": "1e0aa6803ee6f79ec28d1fa2b44596dc22dddbea8a0cff0dcc492982e7ac05f1",
       "title": {
         "de": "Social Engineering",
-        "en": "Social Engineering"
+        "en": "Social Engineering",
+        "fr": "Social Engineering"
       },
       "artwork": {
         "file": "art/onr_v1_111_social-engineering.png",
@@ -1410,6 +1590,10 @@
           "limit": 977,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_111_social-engineering-fr-9635b45c23fdad0c.webp",
+        "sha256": "9635b45c23fdad0c6c6895ad7104ad6764454f52da347481f55353294fda416b"
       }
     },
     {
@@ -1420,7 +1604,8 @@
       "printedSpecSHA256": "4a59a225567363c1359879bc1e631d90c7d3545fe9d03708ea0bf535544d2bd0",
       "title": {
         "de": "Durch den Wilderspace",
-        "en": "Stumble through Wilderspace"
+        "en": "Stumble through Wilderspace",
+        "fr": "Stumble through Wilderspace"
       },
       "artwork": {
         "file": "art/onr_v1_112_stumble-through-wilderspace.png",
@@ -1449,6 +1634,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_112_stumble-through-wilderspace-fr-07ac6b8474b39b1c.webp",
+        "sha256": "07ac6b8474b39b1cb2dd9d2f0b2b7cb035ee7c6703e86147616f81b46ba25bc0"
       }
     },
     {
@@ -1459,7 +1648,8 @@
       "printedSpecSHA256": "682620eed6d12e5c23d53f035b89f8b2608d7f34f1dcb17f8065f49933b24246",
       "title": {
         "de": "Koordinierter HQ-Angriff",
-        "en": "Synchronized Attack on HQ"
+        "en": "Synchronized Attack on HQ",
+        "fr": "Synchronized Attack on HQ"
       },
       "artwork": {
         "file": "art/onr_v1_113_synchronized-attack-on-hq.png",
@@ -1488,6 +1678,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_113_synchronized-attack-on-hq-fr-a3e68676215bb929.webp",
+        "sha256": "a3e68676215bb929b52e1e9adc68833184977a603516b644bbde2d98cd35f71f"
       }
     },
     {
@@ -1498,7 +1692,8 @@
       "printedSpecSHA256": "104a278bf395c85e28266cbf3a35edc6d97dfc0f5aa2c6fb58ecb3de8cb0e110",
       "title": {
         "de": "Temple-Microcode-Verkauf",
-        "en": "Temple Microcode Outlet"
+        "en": "Temple Microcode Outlet",
+        "fr": "Temple Microcode Outlet"
       },
       "artwork": {
         "file": "art/onr_v1_114_temple-microcode-outlet.png",
@@ -1527,6 +1722,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_114_temple-microcode-outlet-fr-6fe9a522bc564c5f.webp",
+        "sha256": "6fe9a522bc564c5fb0f4864bb63599f4981665c95314900829756d18fb30bdaa"
       }
     },
     {
@@ -1537,7 +1736,8 @@
       "printedSpecSHA256": "fd2bc786405ed6fbefcd214b160d1dc41a269a293d9721ecb70728a71dc55bcc",
       "title": {
         "de": "Die Quittung kommt",
-        "en": "Terrorist Reprisal"
+        "en": "Terrorist Reprisal",
+        "fr": "Terrorist Reprisal"
       },
       "artwork": {
         "file": "art/onr_v1_115_terrorist-reprisal.png",
@@ -1566,6 +1766,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_115_terrorist-reprisal-fr-19ddc615b64118c4.webp",
+        "sha256": "19ddc615b64118c4e5d4955ffac501da6aad19545ee8b0d1d0bffcaf3decc83c"
       }
     },
     {
@@ -1576,7 +1780,8 @@
       "printedSpecSHA256": "a2489bc31e76dc42ddfbb7d14deedfde07dd8709feb925afeca9695a3b845595",
       "title": {
         "de": "Genetische Rundumerneuerung",
-        "en": "Total Genetic Retrofit"
+        "en": "Total Genetic Retrofit",
+        "fr": "Total Genetic Retrofit"
       },
       "artwork": {
         "file": "art/onr_v1_116_total-genetic-retrofit.png",
@@ -1605,6 +1810,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_116_total-genetic-retrofit-fr-b787862338000f70.webp",
+        "sha256": "b787862338000f70149a16767b8f5a2b98c958200d17d503e1db3cba06c8a471"
       }
     },
     {
@@ -1615,7 +1824,8 @@
       "printedSpecSHA256": "715992298bc19d1a50a35c57ffe09d737da75c84ef1aec05176183c327a5a7c2",
       "title": {
         "de": "Valu-Pak-Softwarepaket",
-        "en": "Valu-Pak Software Bundle"
+        "en": "Valu-Pak Software Bundle",
+        "fr": "Valu-Pak Software Bundle"
       },
       "artwork": {
         "file": "art/onr_v1_117_valu-pak-software-bundle.png",
@@ -1644,6 +1854,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_117_valu-pak-software-bundle-fr-403e6d8bf3435b73.webp",
+        "sha256": "403e6d8bf3435b735096ad1a03a5f20d553c71685c506cfbe9edfdfe8194ce80"
       }
     },
     {
@@ -1654,7 +1868,8 @@
       "printedSpecSHA256": "5e6148eda97ab59dcd2d5aedc234263eb27fdc1c03bf963f86d3084076df5928",
       "title": {
         "de": "Wetterdaten im Finanzkanal",
-        "en": "Weather-to-Finance Pipe"
+        "en": "Weather-to-Finance Pipe",
+        "fr": "Weather-to-Finance Pipe"
       },
       "artwork": {
         "file": "art/onr_v1_118_weather-to-finance-pipe.png",
@@ -1683,6 +1898,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_v1_118_weather-to-finance-pipe-fr-a96f6d83540b4ebe.webp",
+        "sha256": "a96f6d83540b4ebea2f392698954d9ccb7b0f55cf3df6d6826896c754dd09a26"
       }
     },
     {
@@ -1693,7 +1912,8 @@
       "printedSpecSHA256": "81d0b2794447b3c25a274b55a302b787ca67cd123ebeaca1efcc0e5abf825604",
       "title": {
         "de": "Alle an Deck",
-        "en": "All-Hands"
+        "en": "All-Hands",
+        "fr": "All-Hands"
       },
       "artwork": {
         "file": "art/onr_proteus_101_all-hands.png",
@@ -1722,6 +1942,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_101_all-hands-fr-af8c672764b9acf6.webp",
+        "sha256": "af8c672764b9acf6de0321cda2ae6273df0faa6c61fb67cbda63a66fc0291cdd"
       }
     },
     {
@@ -1732,7 +1956,8 @@
       "printedSpecSHA256": "cbfbaa38364b10b158353eeb6f603a3e297733ce1940ae0a339700690fd22ebc",
       "title": {
         "de": "Erpressung",
-        "en": "Blackmail"
+        "en": "Blackmail",
+        "fr": "Blackmail"
       },
       "artwork": {
         "file": "art/onr_proteus_102_blackmail.png",
@@ -1761,6 +1986,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_102_blackmail-fr-5ce8595164e9afe5.webp",
+        "sha256": "5ce8595164e9afe5ef3d61239174e5f50972647175bf2cf2412e6d8db9c7ef52"
       }
     },
     {
@@ -1771,7 +2000,8 @@
       "printedSpecSHA256": "b087c58ada00a7de2d7a809c6c545eedb12fb97b3179b82023d98778a24c373d",
       "title": {
         "de": "Auf Netwatch-Fang",
-        "en": "Cruising for Netwatch"
+        "en": "Cruising for Netwatch",
+        "fr": "Cruising for Netwatch"
       },
       "artwork": {
         "file": "art/onr_proteus_103_cruising-for-netwatch.png",
@@ -1800,6 +2030,10 @@
           "limit": 977,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_103_cruising-for-netwatch-fr-add4613215d99da3.webp",
+        "sha256": "add4613215d99da3fc64278b788d53cc54e90b9b5ad6a4fefdf0f3b24e61bbfa"
       }
     },
     {
@@ -1810,7 +2044,8 @@
       "printedSpecSHA256": "28041ef73a26f9a6c8d6f516151f20c830b507887bb5f3433de35f24a44e966a",
       "title": {
         "de": "Locksignal",
-        "en": "Decoy Signal"
+        "en": "Decoy Signal",
+        "fr": "Decoy Signal"
       },
       "artwork": {
         "file": "art/onr_proteus_104_decoy-signal.png",
@@ -1839,6 +2074,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_104_decoy-signal-fr-c83efa30a5c6c73e.webp",
+        "sha256": "c83efa30a5c6c73e787bab79e157728aff78b67deeb6a1bc2930d60cad604cc1"
       }
     },
     {
@@ -1849,7 +2088,8 @@
       "printedSpecSHA256": "2a6745e9996f9797443cd655e7f0f842fd0a0b7091fb3010d2279fff764b248b",
       "title": {
         "de": "Abriss-Run",
-        "en": "Demolition Run"
+        "en": "Demolition Run",
+        "fr": "Demolition Run"
       },
       "artwork": {
         "file": "art/onr_proteus_105_demolition-run.png",
@@ -1878,6 +2118,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_105_demolition-run-fr-7c3f83743acbb2b1.webp",
+        "sha256": "7c3f83743acbb2b167d40f6a3ea139adafa1ebe37c0101355a5c5ca84ff25aed"
       }
     },
     {
@@ -1888,7 +2132,8 @@
       "printedSpecSHA256": "3bfcc15986b8dcc3ac1dfc64467b8182c241c34cfc595565e5ef2ad15be512ae",
       "title": {
         "de": "Frustrierter ICE-Techniker",
-        "en": "Disgruntled Ice Technician"
+        "en": "Disgruntled Ice Technician",
+        "fr": "Disgruntled Ice Technician"
       },
       "artwork": {
         "file": "art/onr_proteus_106_disgruntled-ice-technician.png",
@@ -1917,6 +2162,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_106_disgruntled-ice-technician-fr-925c71077abef04b.webp",
+        "sha256": "925c71077abef04b6d72cb978b21fac8191a2182c20fec940bf39c01bf28fb9d"
       }
     },
     {
@@ -1927,7 +2176,8 @@
       "printedSpecSHA256": "2ec394bee6ff785280f9ef9283f893f96058b37de45e0e035f0cc013adc0d3db",
       "title": {
         "de": "Ein Tag als Drohne",
-        "en": "Drone for a Day"
+        "en": "Drone for a Day",
+        "fr": "Drone for a Day"
       },
       "artwork": {
         "file": "art/onr_proteus_107_drone-for-a-day.png",
@@ -1956,6 +2206,10 @@
           "limit": 977,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_107_drone-for-a-day-fr-d2e4475ca7152e7a.webp",
+        "sha256": "d2e4475ca7152e7a5dbb18c2f0bc1b584bb3df25e14b4de315d69e84fb60b0d2"
       }
     },
     {
@@ -1966,7 +2220,8 @@
       "printedSpecSHA256": "f30e2629a8158732376a0fdcce28b2ce2c463597b8fdc72babb2c2576aafe0c9",
       "title": {
         "de": "Vorgetäuschter Anschlag",
-        "en": "Faked Hit"
+        "en": "Faked Hit",
+        "fr": "Faked Hit"
       },
       "artwork": {
         "file": "art/onr_proteus_108_faked-hit.png",
@@ -1995,6 +2250,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_108_faked-hit-fr-d2c275766859b832.webp",
+        "sha256": "d2c275766859b8324bd8feaff172399184de8068db04d259458c1865cf414e5d"
       }
     },
     {
@@ -2005,7 +2264,8 @@
       "printedSpecSHA256": "98548bb27661fef3266196183a12233a6379280e0c82576dbd05123ae6b53aa2",
       "title": {
         "de": "Untergeschoben",
-        "en": "Frame-Up"
+        "en": "Frame-Up",
+        "fr": "Frame-Up"
       },
       "artwork": {
         "file": "art/onr_proteus_109_frame-up.png",
@@ -2034,6 +2294,10 @@
           "limit": 977,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_109_frame-up-fr-d7f55e30ae52e057.webp",
+        "sha256": "d7f55e30ae52e057db17ad69e895a65510d5fdfcea7cb18bba4273a0333e4b17"
       }
     },
     {
@@ -2044,7 +2308,8 @@
       "printedSpecSHA256": "d6554c87107be7af365c3087507e6bd3af712187eb753c13792563189dea520c",
       "title": {
         "de": "Gekapert",
-        "en": "Hijack"
+        "en": "Hijack",
+        "fr": "Hijack"
       },
       "artwork": {
         "file": "art/onr_proteus_110_hijack.png",
@@ -2073,6 +2338,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_110_hijack-fr-5150017c7d77c087.webp",
+        "sha256": "5150017c7d77c087857f6e456313b52284df5cd5598328f57155f51c450a1a18"
       }
     },
     {
@@ -2083,7 +2352,8 @@
       "printedSpecSHA256": "49d03335d964fa0e7d62575ff60e9d868ea5dbc9269cbcf0015aad7a2ff00687",
       "title": {
         "de": "Ice & Data: Sonderbericht",
-        "en": "Ice and Data Special Report"
+        "en": "Ice and Data Special Report",
+        "fr": "Ice and Data Special Report"
       },
       "artwork": {
         "file": "art/onr_proteus_111_ice-and-data-special-report.png",
@@ -2112,6 +2382,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_111_ice-and-data-special-report-fr-eeab1dfff1758339.webp",
+        "sha256": "eeab1dfff1758339068779b10dc155f7a8039a73093af3d074108ceb2d6ee6ed"
       }
     },
     {
@@ -2122,7 +2396,8 @@
       "printedSpecSHA256": "61988e79210ee24673f063e79676a0011fd7bb69e3849e12ed17994b587a564d",
       "title": {
         "de": "Identitätsspender",
-        "en": "Identity Donor"
+        "en": "Identity Donor",
+        "fr": "Identity Donor"
       },
       "artwork": {
         "file": "art/onr_proteus_112_identity-donor.png",
@@ -2151,6 +2426,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_112_identity-donor-fr-948c0e0e6d161719.webp",
+        "sha256": "948c0e0e6d161719d968c8173f43a52a520db653717dfd61f95b63912e82e977"
       }
     },
     {
@@ -2161,7 +2440,8 @@
       "printedSpecSHA256": "aa794cd470e0863a389b91672733288f3d9046287d7bdefba48b1c0d636f53c8",
       "title": {
         "de": "Live auf Sendung",
-        "en": "Live News Feed"
+        "en": "Live News Feed",
+        "fr": "Live News Feed"
       },
       "artwork": {
         "file": "art/onr_proteus_113_live-news-feed.png",
@@ -2190,6 +2470,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_113_live-news-feed-fr-964e9f8d29c6824d.webp",
+        "sha256": "964e9f8d29c6824d660978b376f105fd9f1b663d84a939d38915c783e5fa6c26"
       }
     },
     {
@@ -2200,7 +2484,8 @@
       "printedSpecSHA256": "180c68ca5c264ca514bddb20d66e56ecb75058b35ca418a704e0495894cbf0f5",
       "title": {
         "de": "Auf der Überholspur",
-        "en": "On the Fast Track"
+        "en": "On the Fast Track",
+        "fr": "On the Fast Track"
       },
       "artwork": {
         "file": "art/onr_proteus_114_on-the-fast-track.png",
@@ -2229,6 +2514,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_114_on-the-fast-track-fr-fc3d5758cf002998.webp",
+        "sha256": "fc3d5758cf002998658e16cefd6bd147c6891e82df80fb987cc86cfecf4f22e8"
       }
     },
     {
@@ -2239,7 +2528,8 @@
       "printedSpecSHA256": "a81d9e301ab643995f826ae13a5533fc8d45503609b6565c2596a06b1ba1d90f",
       "title": {
         "de": "Die persönliche Note",
-        "en": "Personal Touch, The"
+        "en": "Personal Touch, The",
+        "fr": "Personal Touch, The"
       },
       "artwork": {
         "file": "art/onr_proteus_115_personal-touch-the.png",
@@ -2268,6 +2558,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_115_personal-touch-the-fr-cacdff71575f59ce.webp",
+        "sha256": "cacdff71575f59ce4001a821cb4c2efd61f26006d398b567becd416b53fc866b"
       }
     },
     {
@@ -2278,7 +2572,8 @@
       "printedSpecSHA256": "adb1f4ebd1fa947cf597d92ebc23971077c94cce58843dcda8e7791636a7fea9",
       "title": {
         "de": "Piratensender",
-        "en": "Pirate Broadcast"
+        "en": "Pirate Broadcast",
+        "fr": "Pirate Broadcast"
       },
       "artwork": {
         "file": "art/onr_proteus_116_pirate-broadcast.png",
@@ -2307,6 +2602,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_116_pirate-broadcast-fr-d89c9dd17e623c71.webp",
+        "sha256": "d89c9dd17e623c7128ef0119dfb6a22e4b3f7cb379edbb129712987bc2240547"
       }
     },
     {
@@ -2317,7 +2616,8 @@
       "printedSpecSHA256": "b0ad1b292c5369049315f4a008d0b3f137ef89003482bd4ad19369d1f3034d8a",
       "title": {
         "de": "Vergiftetes Trinkwasser",
-        "en": "Poisoned Water Supply"
+        "en": "Poisoned Water Supply",
+        "fr": "Poisoned Water Supply"
       },
       "artwork": {
         "file": "art/onr_proteus_117_poisoned-water-supply.png",
@@ -2346,6 +2646,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_117_poisoned-water-supply-fr-931c473cafd5c8e6.webp",
+        "sha256": "931c473cafd5c8e6500ef7f65c1d6079b2161ce806b9289c30dfd6c048fd22c7"
       }
     },
     {
@@ -2356,7 +2660,8 @@
       "printedSpecSHA256": "9695caa5638cb132135d11952de9da56a98c436f767622aa463e526d2da7c6b8",
       "title": {
         "de": "Vereinbarte Übergabe",
-        "en": "Prearranged Drop"
+        "en": "Prearranged Drop",
+        "fr": "Prearranged Drop"
       },
       "artwork": {
         "file": "art/onr_proteus_118_prearranged-drop.png",
@@ -2385,6 +2690,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_118_prearranged-drop-fr-35c1427801269849.webp",
+        "sha256": "35c1427801269849bba8d7e9d5160020c6682b0753c97bb997c706f3f572665d"
       }
     },
     {
@@ -2395,7 +2704,8 @@
       "printedSpecSHA256": "8ab1bc8730d8adafaf7df4fcf06469409198d5e5703679c2bd1fb97cb2d1fe13",
       "title": {
         "de": "Versprochen ist versprochen",
-        "en": "Promises, Promises"
+        "en": "Promises, Promises",
+        "fr": "Promises, Promises"
       },
       "artwork": {
         "file": "art/onr_proteus_119_promises-promises.png",
@@ -2424,6 +2734,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_119_promises-promises-fr-f60b7105e42567bd.webp",
+        "sha256": "f60b7105e42567bd796253e4743864a3760d9b9c2707718ee045b9dfb7416061"
       }
     },
     {
@@ -2434,7 +2748,8 @@
       "printedSpecSHA256": "47df812d712bce0f26e2e3baf1fb67dea3d3fc7e7e635d18191ae0612a803cfd",
       "title": {
         "de": "Aufklärung",
-        "en": "Reconnaissance"
+        "en": "Reconnaissance",
+        "fr": "Reconnaissance"
       },
       "artwork": {
         "file": "art/onr_proteus_120_reconnaissance.png",
@@ -2463,6 +2778,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_120_reconnaissance-fr-baf53631543103ed.webp",
+        "sha256": "baf53631543103ed14a6efd9c7a8d73e865d4920bbdaa21ea361c4aed0f2fd25"
       }
     },
     {
@@ -2473,7 +2792,8 @@
       "printedSpecSHA256": "1273defdfc92730d70b655dd6a4ba44fe889dd7b598a4e6d029e8aa34cfb0aba",
       "title": {
         "de": "Fernzünder",
-        "en": "Remote Detonator"
+        "en": "Remote Detonator",
+        "fr": "Remote Detonator"
       },
       "artwork": {
         "file": "art/onr_proteus_121_remote-detonator.png",
@@ -2502,6 +2822,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_121_remote-detonator-fr-00e436a94591e457.webp",
+        "sha256": "00e436a94591e4572bb9b86229818ea208e30eaecedeb9f835c344a53c68e6e9"
       }
     },
     {
@@ -2512,7 +2836,8 @@
       "printedSpecSHA256": "2cf21114e7fc3a958e96259ce9985dd649b352caf0ec554d5e787f244dae48d1",
       "title": {
         "de": "Rushhour",
-        "en": "Rush Hour"
+        "en": "Rush Hour",
+        "fr": "Rush Hour"
       },
       "artwork": {
         "file": "art/onr_proteus_122_rush-hour.png",
@@ -2541,6 +2866,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_122_rush-hour-fr-e9d9a3cd760037b3.webp",
+        "sha256": "e9d9a3cd760037b3d4e1e8f43e2b9e287a14d769f8bb60d73bcbd88a9029358f"
       }
     },
     {
@@ -2551,7 +2880,8 @@
       "printedSpecSHA256": "2ff405bf26be2a7040fe4d1a9f9f5e82bed92a8545d2a32a3ae659f60a608e44",
       "title": {
         "de": "Senatoren auf Ortstermin",
-        "en": "Senatorial Field Trip"
+        "en": "Senatorial Field Trip",
+        "fr": "Senatorial Field Trip"
       },
       "artwork": {
         "file": "art/onr_proteus_123_senatorial-field-trip.png",
@@ -2580,6 +2910,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_123_senatorial-field-trip-fr-ebe044d5f8f0c7f0.webp",
+        "sha256": "ebe044d5f8f0c7f039a738eb83ab2b214fc998821fe359f9fa8d079ec3651b9f"
       }
     },
     {
@@ -2590,7 +2924,8 @@
       "printedSpecSHA256": "ef1c759b16e57dcaa5e6472d92a4c4f92fc2b7a75e6ea369181ee58e6a199305",
       "title": {
         "de": "Observation",
-        "en": "Stakeout"
+        "en": "Stakeout",
+        "fr": "Stakeout"
       },
       "artwork": {
         "file": "art/onr_proteus_124_stakeout.png",
@@ -2619,6 +2954,10 @@
           "limit": 977,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_124_stakeout-fr-73e07de4811ab257.webp",
+        "sha256": "73e07de4811ab257426b643a458c98cf2dd57e54ab657f451bb78b43c728dd57"
       }
     },
     {
@@ -2629,7 +2968,8 @@
       "printedSpecSHA256": "a508bb3375bcbeed2456e33b9e0dffd775415d162b4542d6df2c0410dc23fa6b",
       "title": {
         "de": "Unterschwellige Korruption",
-        "en": "Subliminal Corruption"
+        "en": "Subliminal Corruption",
+        "fr": "Subliminal Corruption"
       },
       "artwork": {
         "file": "art/onr_proteus_125_subliminal-corruption.png",
@@ -2658,6 +2998,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_125_subliminal-corruption-fr-d366bfe075266e72.webp",
+        "sha256": "d366bfe075266e72dedcdeef5026bd4f25f76b8308d663ed0de8e6e9cb6b61a8"
       }
     },
     {
@@ -2668,7 +3012,8 @@
       "printedSpecSHA256": "4b6414f414cc529179e31bfce4fe5c412a5cc1b57e6966ebe187901206ba9ba7",
       "title": {
         "de": "Probelauf",
-        "en": "Test Spin"
+        "en": "Test Spin",
+        "fr": "Test Spin"
       },
       "artwork": {
         "file": "art/onr_proteus_126_test-spin.png",
@@ -2697,6 +3042,10 @@
           "limit": 977,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_126_test-spin-fr-01eaff4831e2dac1.webp",
+        "sha256": "01eaff4831e2dac1d975e08fc59866561bc8ac3b55350c81e9a02c4e134723c6"
       }
     },
     {
@@ -2707,7 +3056,8 @@
       "printedSpecSHA256": "50d3493d431581fb1096004b9ef697ae3cef7c3b7e7c68af2fb2b20d12c44986",
       "title": {
         "de": "Weefle-Taufe",
-        "en": "Weefle Initiation"
+        "en": "Weefle Initiation",
+        "fr": "Weefle Initiation"
       },
       "artwork": {
         "file": "art/onr_proteus_127_weefle-initiation.png",
@@ -2736,6 +3086,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_proteus_127_weefle-initiation-fr-c27ed8695a8fbe07.webp",
+        "sha256": "c27ed8695a8fbe07d260b7a680af0bc70709fdcc7aae712f57a781fda286a1eb"
       }
     },
     {
@@ -2746,7 +3100,8 @@
       "printedSpecSHA256": "b33a7c904ac7a136064406b1c1ac3e1fcaa5f24f3ee1be334d33cc1a91e643a9",
       "title": {
         "de": "Kontakte zur Boostergang",
-        "en": "Boostergang Connections"
+        "en": "Boostergang Connections",
+        "fr": "Boostergang Connections"
       },
       "artwork": {
         "file": "art/onr_classic_034_boostergang-connections.png",
@@ -2775,6 +3130,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_classic_034_boostergang-connections-fr-305826f86cb10a4c.webp",
+        "sha256": "305826f86cb10a4cd03f366486660c2ecceb74d10d5871f589abaa65a8ba5a14"
       }
     },
     {
@@ -2785,7 +3144,8 @@
       "printedSpecSHA256": "23dc29d5eb63b359158f0c9dc92071ad2522305d142d9a5eb985c3764a7f605c",
       "title": {
         "de": "Bestechlich",
-        "en": "Corruption"
+        "en": "Corruption",
+        "fr": "Corruption"
       },
       "artwork": {
         "file": "art/onr_classic_035_corruption.png",
@@ -2814,6 +3174,10 @@
           "limit": 977,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_classic_035_corruption-fr-59ba7e55470ee15f.webp",
+        "sha256": "59ba7e55470ee15f39d863fcca24c646cd887ee7a5806559d94e31bb5c4a3bf5"
       }
     },
     {
@@ -2824,7 +3188,8 @@
       "printedSpecSHA256": "23335908f0981c67a184cbe74d80debf410145b2108dcdc995591263f31c3e67",
       "title": {
         "de": "Her mit dem ’Drine",
-        "en": "Do the 'Drine"
+        "en": "Do the 'Drine",
+        "fr": "Do the 'Drine"
       },
       "artwork": {
         "file": "art/onr_classic_036_do-the-drine.png",
@@ -2853,6 +3218,10 @@
           "limit": 977,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_classic_036_do-the-drine-fr-d55448eefe2a3777.webp",
+        "sha256": "d55448eefe2a3777cc2ba24696e5383c1d781153e2076d96d25ca11a95fcaee1"
       }
     },
     {
@@ -2863,7 +3232,8 @@
       "printedSpecSHA256": "ce4607e0439f5743a263827f17114550ca5cc36fa7f64fbabdf19ec5f99abd61",
       "title": {
         "de": "Gefunden, behalten",
-        "en": "Finders Keepers"
+        "en": "Finders Keepers",
+        "fr": "Finders Keepers"
       },
       "artwork": {
         "file": "art/onr_classic_037_finders-keepers.png",
@@ -2892,6 +3262,10 @@
           "limit": 977,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_classic_037_finders-keepers-fr-44df5edcf949a51e.webp",
+        "sha256": "44df5edcf949a51e03ed4e84bf6f723622e7f9bab1ec99ec9af9c87e360d5f71"
       }
     },
     {
@@ -2902,7 +3276,8 @@
       "printedSpecSHA256": "cd41eee9f41f690315cacea605569dad382e645e2d7e4db09b09c3875ee1fe40",
       "title": {
         "de": "Gypsy-Zeitplananalyse",
-        "en": "Gypsy™ Schedule Analyzer"
+        "en": "Gypsy™ Schedule Analyzer",
+        "fr": "Gypsy™ Schedule Analyzer"
       },
       "artwork": {
         "file": "art/onr_classic_038_gypsytm-schedule-analyzer.png",
@@ -2931,6 +3306,10 @@
           "limit": 977,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_classic_038_gypsytm-schedule-analyzer-fr-7390218f6a3bb567.webp",
+        "sha256": "7390218f6a3bb567f70e45f5f5d544f3aee42af030c10dbecc4a3c3ba750dc51"
       }
     },
     {
@@ -2941,7 +3320,8 @@
       "printedSpecSHA256": "83611c2fa293992a21bd6ddeee73c3c243197559d74941c87f5b63af41d5a1c3",
       "title": {
         "de": "Bibliotheksrecherche",
-        "en": "Library Search"
+        "en": "Library Search",
+        "fr": "Library Search"
       },
       "artwork": {
         "file": "art/onr_classic_039_library-search.png",
@@ -2970,6 +3350,10 @@
           "limit": 977,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_classic_039_library-search-fr-de1fea67e1b7c332.webp",
+        "sha256": "de1fea67e1b7c3327b7b645ddf4c3a50aa7120e0fa24eb7b13c2a0ecf0ba73cc"
       }
     },
     {
@@ -2980,7 +3364,8 @@
       "printedSpecSHA256": "b2f9eb4bdd8030f1f5251b865a9b6f82124b34097f368ee282cc0803fd7e9ecf",
       "title": {
         "de": "Körper-Upgrade",
-        "en": "Meat Upgrade"
+        "en": "Meat Upgrade",
+        "fr": "Meat Upgrade"
       },
       "artwork": {
         "file": "art/onr_classic_040_meat-upgrade.png",
@@ -3009,6 +3394,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_classic_040_meat-upgrade-fr-a6d6b5e8840c12be.webp",
+        "sha256": "a6d6b5e8840c12be49fe74c589ad4f8a06a62671336374ea8cddcbb15059441e"
       }
     },
     {
@@ -3019,7 +3408,8 @@
       "printedSpecSHA256": "ca87854067212faf316eca66368076dac4f4dd49f40f6e585be4d722a674f765",
       "title": {
         "de": "Beziehungen spielen lassen",
-        "en": "Networking"
+        "en": "Networking",
+        "fr": "Networking"
       },
       "artwork": {
         "file": "art/onr_classic_041_networking.png",
@@ -3048,6 +3438,10 @@
           "limit": 977,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_classic_041_networking-fr-1cab541ea1832c33.webp",
+        "sha256": "1cab541ea1832c3369eda44e571e84c4c5863d6259fb4efc1e4e4c7f5d30f0e3"
       }
     },
     {
@@ -3058,7 +3452,8 @@
       "printedSpecSHA256": "ea6bbf41f7c8bfe94bb1d3c19b296e65b9e0339c04bccbaf90a576633a073e7c",
       "title": {
         "de": "Panzer-Run",
-        "en": "Panzer Run"
+        "en": "Panzer Run",
+        "fr": "Panzer Run"
       },
       "artwork": {
         "file": "art/onr_classic_042_panzer-run.png",
@@ -3087,6 +3482,10 @@
           "limit": 977,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_classic_042_panzer-run-fr-5860ce700f3708f9.webp",
+        "sha256": "5860ce700f3708f95582ddfe7469ac9dd8ef52a3595b4833e09f8888a62998e7"
       }
     },
     {
@@ -3097,7 +3496,8 @@
       "printedSpecSHA256": "525816a8f2289644ca805f57454021d40600970ef71ea15af82746b0ffde2eb6",
       "title": {
         "de": "Störfeuer",
-        "en": "Running Interference"
+        "en": "Running Interference",
+        "fr": "Running Interference"
       },
       "artwork": {
         "file": "art/onr_classic_043_running-interference.png",
@@ -3126,6 +3526,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-preps/onr_classic_043_running-interference-fr-f5ad20dae0e26a3f.webp",
+        "sha256": "f5ad20dae0e26a3fc00f785ef7a5136ea4eac00ddabc816ae07aae1c886c4d69"
       }
     }
   ]
