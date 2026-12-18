@@ -316,12 +316,16 @@ export function createAiGameSimulator(
             corpStrategyExperiment.actionIndex >=
               (config.maxActions ?? 120))) ||
         (corpStrategyExperiment.mode === "evaluate" &&
-          (((corpStrategyExperiment.planReview !== undefined ||
-            corpStrategyExperiment.goalPressure !== undefined) &&
-            (corpStrategyExperiment.earlyDefense !== true ||
-              corpStrategyExperiment.planReview !== true ||
-              (corpStrategyExperiment.goalPressure !== undefined &&
-                corpStrategyExperiment.goalPressure !== true))) ||
+          ((corpStrategyExperiment.defenseVariants !== undefined &&
+            (corpStrategyExperiment.defenseVariants !== true ||
+              corpStrategyExperiment.scope !== "portfolio" ||
+              corpStrategyExperiment.earlyDefense !== true)) ||
+            ((corpStrategyExperiment.planReview !== undefined ||
+              corpStrategyExperiment.goalPressure !== undefined) &&
+              (corpStrategyExperiment.earlyDefense !== true ||
+                corpStrategyExperiment.planReview !== true ||
+                (corpStrategyExperiment.goalPressure !== undefined &&
+                  corpStrategyExperiment.goalPressure !== true))) ||
             ((corpStrategyExperiment.incomeActions !== undefined ||
               corpStrategyExperiment.earlyDefense !== undefined) &&
               (corpStrategyExperiment.incomeActions !== true ||
@@ -617,12 +621,17 @@ export function createAiGameSimulator(
                             ...(corpStrategyExperiment.earlyDefense
                               ? { earlyDefense: true as const }
                               : {}),
+                            ...(corpStrategyExperiment.defenseVariants
+                              ? { defenseVariants: true as const }
+                              : {}),
                             ...(corpStrategyExperiment.planReview
                               ? {
                                   planCheck: projectedPlanCheck(
                                     state,
                                     input,
                                     deckSnapshots.corp,
+                                    corpStrategyExperiment.defenseVariants ===
+                                      true,
                                   ),
                                 }
                               : {}),
