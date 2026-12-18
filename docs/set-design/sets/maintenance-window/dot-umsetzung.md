@@ -25,9 +25,12 @@ neben diesem Auftrag. Der Chatverlauf wird nicht benötigt.
 
 Dieser Auftrag gilt mit der Übergabe an Dot für die Umsetzung und Prüfung im
 Arbeitsbranch. Die Statuszeile zum Grunddesign dokumentiert den Stand der Vorlage.
-Bestehende Freigaben und Gates für den Spielbetrieb bleiben wirksam. Kein Push,
-PR, Merge nach `main` oder Release durch Dot. Gib die Änderungen im Cloud-Auftrag
-als prüfbaren Diff mit lokalen Etappencommits zurück.
+Bestehende Freigaben und Gates für den Spielbetrieb bleiben wirksam.
+Committe die Etappen und pushe zum Abschluss ausschließlich deinen Arbeitsbranch
+`codex/wartungsfenster-166` nach GitHub in `LevelX2/NETGRID`. Dieser Push ist
+ausdrücklich beauftragt. Kein Force-Push, kein Pull Request, kein Push oder
+Merge nach `main` und kein Release. Codex prüft den Branch lokal.
+Die Übernahme nach `main` erfordert eine gesonderte Freigabe.
 
 ## Vollständiger Umfang
 
@@ -173,19 +176,42 @@ Verzicht auf freiwillige Effekte und unzulässige Ziele.
   entfallen. Davon kosten bei der Korp 18 von 71 und beim Runner 21 von 83
   null Credits. Prüfe die 92 unveränderten Karten und die fünf anderen Sets
   gegen die Ausgangsbasis. Diese Zahlen sind Abnahmewerte für diesen Stand.
-- Bereite alle betroffenen DE/EN-Kartenbilder nach dem
-  [Bildvertrag](../../../architecture/card-asset-retention-2026-07-10.md)
-  vor. Nutze passende bestehende Illustrationen weiter. Erstelle für neue
-  oder unpassende Motive eigene Illustrationen, soweit die Bildwerkzeuge
-  verfügbar sind. Nutze die bestehenden Render- und Manifestwege. Fehlen
-  Bildwerkzeuge oder Impact, liefere je betroffenem Motiv das konkrete
-  Bildbriefing und die ausstehenden Schritte mit. Keine Ersatzschrift,
-  Platzhalterfreigabe oder manuelle Manifestumgehung. Endgültigen Kartensatz
-  mit Impact und Sichtprüfung übernimmt Codex lokal.
+
+## Bildarbeit und lokaler Kartensatz
+
+**Dot** liefert die vollständigen deutschen und englischen Kartendaten
+einschließlich Titel, Regeltext, Werten und vorgesehenem Flavourtext.
+Bereite die Layout- und Renderquellen nach dem
+[Bildvertrag](../../../architecture/card-asset-retention-2026-07-10.md) vor.
+Verwende passende Illustrationen weiter. Erstelle für die zwölf neuen Karten
+und für unpassend gewordene Bestandsmotive eigene, sprachunabhängige
+Illustrationen ohne Rahmen, Titel, Schrift oder aufgedruckte Spielwerte.
+Committe die Rohbilder mit den verwendeten Prompts, Prüfsummen und
+Kartenbindungen im bestehenden Studiopfad
+`docs/ui-designsets/maintenance-window-studio/art/`. Prüfe, dass die
+Quelldateien im Branch enthalten und den richtigen Karten zugeordnet sind.
+Fehlt das Bildwerkzeug, liefere für jedes fehlende Motiv ein konkretes
+Bildbriefing und kennzeichne die Illustration als offen.
+
+**Codex lokal** rendert die vollständigen DE/EN-Kartenbilder mit Impact,
+prüft sie visuell und aktiviert sie über die vorgesehenen Manifestwege.
+Dot lässt den Vollkartenrender und die Aktivierung aus. Verwende keine
+Ersatzschrift oder Platzhalter und ändere keine aktiven Bildverweise auf
+noch fehlende Dateien. Benenne Prüfungen, die erst nach dem lokalen Rendern
+möglich sind, und lasse die zugehörigen Prüfregeln intakt.
 
 ## Rückgabe an Lui
 
-Liefere den Branchstand, die Etappencommits und eine kompakte Tabelle aller
+Prüfe vor dem Push den vollständigen Diff zum Auftragscommit einschließlich
+aller Bildquellen. Pushe mit `git push -u origin codex/wartungsfenster-166`.
+Vergleiche danach `git rev-parse HEAD` mit der von
+`git ls-remote origin refs/heads/codex/wartungsfenster-166` gemeldeten
+Commit-ID. Gib den GitHub-Branchlink und die vollständige bestätigte
+Commit-ID für die lokale Prüfung zurück. Falls der Push oder die Prüfung
+scheitert, melde den konkreten Fehler, den lokalen Commit und den verfügbaren
+Diff. Kennzeichne die GitHub-Übergabe in diesem Fall als offen.
+
+Liefere die Etappencommits und eine kompakte Tabelle aller
 74 Karten mit bisheriger bzw. neuer ID, Umsetzung, Testnachweis und Bildstand.
 Nenne die gemessene Kostenkurve, ausgeführte Befehle mit Ergebnissen und
 konkrete Restarbeiten einschließlich lokaler Render- und Prüfschritte.
