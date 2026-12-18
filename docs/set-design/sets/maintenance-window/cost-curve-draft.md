@@ -2,15 +2,15 @@
 
 Stand 18.12.2026 · Grunddesign zur Prüfung · keine Produktionsfreigabe
 
-Ausgangspunkt sind die 154 Karten im [CardSpec-Index](../../../../packages/cards/src/generated/card-spec-import-index.ts) bei Git-Stand `9244c07545`. 98 bleiben unverändert. Die folgenden 56 Änderungen und 12 neuen Karten bilden gemeinsam den Vorschlag. Für bestehende Karten gelten alle unerwähnten Werte, Bedingungen und Regeln ihrer CardSpec weiter. Neue Namen sind Arbeitstitel. Die Vergleiche sind theoretisch, Spieltests stehen aus.
+Ausgangspunkt sind die 154 Karten im [CardSpec-Index](../../../../packages/cards/src/generated/card-spec-import-index.ts) bei Git-Stand `9244c07545`. 94 bleiben unverändert. Die folgenden 60 Änderungen und 12 neuen Karten bilden gemeinsam den Vorschlag. Für bestehende Karten gelten alle unerwähnten Werte, Bedingungen und Regeln ihrer CardSpec weiter. Neue Namen sind Arbeitstitel. Die Vergleiche sind theoretisch, Spieltests stehen aus.
 
 Der [Funktionsvergleich aller sechs Sets](functional-comparison.md) stellt
 diesem Entwurf den spielbaren Bestand gegenüber und nennt offene Fragen
 zu Spielfluss, Rabatten und Gegenmaßnahmen.
 
 Die [Tischprüfung und Namensredaktion](tabletop-review.md) erläutert die übernommenen
-Vereinfachungen und enthält fünf weitere Vorschläge zur Entscheidung.
-Die [Subtypprüfung aller 166 Karten](subtype-review.md) dokumentiert die neun übernommenen Typänderungen und die offenen Alternativen.
+Vereinfachungen und enthält einen weiteren Vorschlag zur Entscheidung.
+Die [Subtypprüfung aller 166 Karten](subtype-review.md) dokumentiert die neun übernommenen Typänderungen, die Doppel-Prep MW-R70 und die offenen Alternativen.
 
 ## MW-C36 · Nemesis-Abwehrzentrale / Nemesis Defense Center
 
@@ -95,13 +95,14 @@ Bei leerer Kasse liefern MW-C27 und MW-R26 jeweils zwei Karten ohne Voraussetzun
 | MW-R38 | Die Wände haben Ohren | 3 → 4 | Beim Verzicht auf sämtliche Zugriffe nach erfolgreichem Archivrun siehst du alle HQ-Karten privat an und erhältst 2 Credits. |
 | MW-R19 | Dr. Imanis Hinterhofwerkstatt | 2 → 4 | Das erste in jedem eigenen Zug aus der Hand installierte Programm kostet 3 Credits weniger, mindestens 0. Der Rabatt gilt über alle Exemplare zusammen nur einmal. |
 
-### 11 Funktionsänderungen bei unveränderten Kosten
+### 15 Funktionsänderungen bei unveränderten Kosten
 
 | Kennung | Karte | Credits | Vorgeschlagene Fassung oder Änderung |
 | --- | --- | --- | --- |
 | MW-C19 | Aktentresor | 2 → 2 | Datenknoten mit Hinterhalt. Die Ziehaktion entfällt. Greift der Runner auf den installierten Aktentresor zu, darfst du auch ungerezzt 2 Credits bezahlen, um ihm 2 Tags zu geben. Überlastung zum Austausch von bis zu 2 HQ-Karten vor dem ersten HQ-Zugriff und Wartung bleiben erhalten. |
 | MW-C30 | Wir kennen deine Freunde / We Know Your Friends | 2 → 2 | Graue Operation. Wähle einen der folgenden Effekte. • Trashe 1 offen installierte Ressource des Runners mit dem Subtyp Kontakt oder Cyberpunk deiner Wahl. • Sieh dir die Hand des Runners an. Die bisherige Runbedingung entfällt. |
 | MW-C37 | In einem Aufwasch | 0 → 0 | Wähle 1 oder 2 verschiedene eigene installierte überlastete Karten mit gedruckten Wartungscreditkosten. Bezahle deren Summe ohne Kostenänderungen. Entferne ihre Überlastungsmarker. Hast du so 2 Karten wiederhergestellt, darfst du 1 Verschleißmarker von 1 eigenen ICE entfernen. Der Kartenzug entfällt. |
+| MW-C39 | Atlas | 5 → 5 | **Überlastung bei Runbeginn auf diesem Fort**<br>Jedes andere ICE an diesem Fort hat für diesen Run +3 Stärke.<br>→ Beende den Run.<br>**Wartung:** 1 Aktion + 3 Credits. |
 | MW-C50 | Kern & Söhne | 3 → 3 | Fülle beim Rezzen und zu Beginn deines Zuges das Guthaben dieser Karte auf 2 Credits auf. Du darfst es nur für die Grundaktion Entwickeln verwenden. **Überlastung:** Zahle zu Beginn deines Zuges 2 Credits und verzichte auf deine erste Aktion. Lege 2 Entwicklungsmarker auf 1 eigene, bereits zu Zugbeginn installierte entwickelbare Karte. **Wartung:** 1 Aktion und 2 Credits. |
 | MW-C60 | Stichprobe | 3 → 3 | Freie Position bei normaler Installation aus HQ bleibt. → Wirf einen W6. Bei 1–3 erhältst du 2 Credits. Bei 4–6 verursache 2 Netzwerkschaden. → Beende den Run. |
 | MW-C73 | Revisor | 3 → 3 | Wächter, AP. Freie Position bei normaler Installation aus HQ bleibt. → Verursache 1 Netzwerkschaden. → Beende den Run, falls bei der letzten ICE-Passage dieses Runs vor dieser Begegnung mindestens 1 Subroutine ausgeführt wurde. Ungerezztes oder umgangenes ICE zählt als Passage ohne ausgeführte Subroutine. |
@@ -110,6 +111,11 @@ Bei leerer Kasse liefern MW-C27 und MW-R26 jeweils zwei Karten ohne Voraussetzun
 | MW-C45 | Rechenzeit zu vermieten | 2 → 2 | Zu Beginn des Runnerzugs lege 2 Credits aus der Bank auf diese Karte. Nach jedem erfolgreichen Run auf dieses Fort entferne alle Credits von dieser Karte. Zu Beginn deines Zuges nimm alle Credits von ihr in deinen Vorrat. |
 | MW-R36 | Falsch zugestellt | 0 → 0 | Nur spielbar, wenn die Korp mindestens 2 Credits hat und mindestens 1 ihrer installierten ICE ungerezzt ist. Sie verliert 2 Credits. Du erhältst 2 Credits. |
 | MW-R47 | Lena zahlt pünktlich | 1 → 1 | Wenn du einen Run beginnst und auf Lena keine Credits liegen, lege 1 Credit aus der Bank auf sie. Zu Beginn deines Zuges nimm diesen Credit in deinen Vorrat, falls vorhanden. |
+| MW-R48 | Nur eine Kleinigkeit | 0 → 0 | Erhalte 1 Credit und ziehe 1 Karte. Du darfst 1 eigene überlastete Karte kostenlos warten. |
+| MW-R62 | Spindel S-2 | 4 → 4 | Immer wenn du Hardware installierst, erhält Spindel S-2 bis Zugende +2 Stärke. 1 Credit: Brich 1 Code-Tor-Subroutine. 1 Credit: +1 Stärke für diese Begegnung. |
+| MW-R70 | Frisch zusammengesteckt / Freshly Rigged | 1 → 1 | Prep – Double. Installiere 1 Programm oder 1 Hardwarekarte aus deiner Hand. Führe anschließend einen Run auf HQ oder F&E durch. Greife bei Erfolg auf 2 zusätzliche Karten zu. *(Doppel-Prep: Das Ausspielen kostet 2 aufeinanderfolgende Aktionen statt 1.)* |
+
+Die Installation durch MW-R70 kostet die üblichen Installationscredits und keine weitere Aktion. Nach einer Umleitung gelten die zusätzlichen Zugriffe am tatsächlich erfolgreich angegriffenen Fort, soweit dort möglich.
 
 ### 2 reine Subtypänderungen
 

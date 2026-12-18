@@ -2,7 +2,7 @@
 
 Stand 18.12.2026 · [Entwurf für 166 Karten](cost-curve-draft.md) · theoretische Prüfung ohne Partien
 
-Geprüft wurden die 154 [CardSpecs](../../../../packages/cards/src/generated/card-spec-import-index.ts) aus dem [Funktionsvergleich](functional-comparison.md) mit 56 geänderten Fassungen und 12 Neuzugängen. Die zehn Funktionsänderungen, Mikas neuer Titel, sieben Vereinfachungen und die neuen Fassungen von MW-C30 und MW-C36 stehen im Entwurf. Die fünf weiteren Vorschläge unten sind noch nicht in der Funktionsanalyse enthalten.
+Geprüft wurden die 154 [CardSpecs](../../../../packages/cards/src/generated/card-spec-import-index.ts) aus dem [Funktionsvergleich](functional-comparison.md) mit 60 geänderten Fassungen und 12 Neuzugängen. Die zehn Funktionsänderungen, Mikas neuer Titel, elf Vereinfachungen und die neuen Fassungen von MW-C30 und MW-C36 stehen im Entwurf. Der letzte Vorschlag zur zweiten Wirbelsäule ist noch nicht in der Funktionsanalyse enthalten.
 
 **Prüffrage nach einer Pause** · Kann die Gegenseite die Entscheidung aus der Auslage, dem aktuellen Vorgang und sichtbaren Markern nachvollziehen? Besonders ungünstig sind rückwirkende Fragen aus der Hand. Niemand weiß vorher, ob das Ereignis wichtig wird. Eine Markierung nur dann zu setzen, wenn man die passende Karte hält, verrät private Informationen.
 
@@ -60,33 +60,33 @@ Die Bank stellt das Guthaben bereit. Entwickeln kostet regulär 1 Credit. Der fr
 
 Die Überlastung sperrt das Guthaben für die folgenden Aktionen bis zur Wartung ab. Anders als beim bisherigen Rabatt können mehrere Exemplare auch die dritte Grundaktion finanzieren. Erneutes Rezzen kann den Vorrat auffüllen. Bei der Gegenprobe den dritten Marker nach Überlastung aus eigenen Credits bezahlen und getrennt prüfen, ob eine weitere aktive Kopie den Unterschied macht.
 
-## Fünf weitere Vorschläge zur Entscheidung
+## MW-R62 · Spindel S-2 · Installation 4 · übernommen
 
-Alle Preise bleiben vorläufig wie im Bestand beziehungsweise im Entwurf. Die Formulierungen ersetzen nur die genannten Fähigkeiten.
+> Immer wenn du Hardware installierst, erhält Spindel S-2 bis Zugende +2 Stärke.
 
-### Priorität 2 · MW-R62 Spindel S-2 · Installation 4
+Pro Hardwareinstallation einen +2-Marker auf jede bereits installierte Spindel legen. Zwei Installationen erhöhen die Grundstärke von 2 auf 6. Frühere Installationen zählen nicht rückwirkend. Am Zugende alle diese Marker entfernen. Brechkosten und Stärkeverbesserung für die einzelne Begegnung bleiben erhalten.
 
-> Wenn du Hardware installierst, erhält die bereits installierte Spindel S-2 bis Zugende +2 Stärke. Dieser Bonus ist nicht kumulativ.
+## MW-R70 · Frisch zusammengesteckt · Doppel-Prep · 1 Credit · übernommen
 
-Einen einzigen Stärkemarker bei der Installation setzen. Die Reihenfolge ist jetzt wesentlich. Spindel profitiert nicht rückwirkend von einer früher installierten Hardware. Die Kosten für das Brechen und die Stärkeverbesserung bleiben erhalten.
+> Installiere 1 Programm oder 1 Hardwarekarte aus deiner Hand. Führe anschließend einen Run auf HQ oder F&E durch. Greife bei Erfolg auf 2 zusätzliche Karten zu.
 
-### Priorität 2 · MW-R70 Frisch zusammengesteckt · 1 Credit
+Die beiden aufeinanderfolgenden Aktionen der Doppel-Prep decken Installation und Run ab. Die Installationskosten bleiben fällig. Eine frühere Installation ist unerheblich. Bei Umleitung zählt das tatsächliche Erfolgsziel. Prüfen, ob beim Wechsel von HQ nach F&E die zwei zusätzlichen Zugriffe in F&E erfolgen. Eine so installierte Hardware stärkt eine bereits installierte Spindel S-2 vor dem Run. Die Reihenfolge mit der Zusatzaktion der zweiten Wirbelsäule bleibt zu prüfen.
 
-> Gib als zusätzliche Spielkosten 1 Aktion aus. Installiere 1 Programm oder 1 Hardware aus deiner Hand zu normalen Kosten ohne weitere Aktion. Beginne danach einen Run auf HQ oder F&E. Bei Erfolg auf dem gewählten Fort greife auf 2 zusätzliche dort gespeicherte Karten zu.
+## MW-R48 · Nur eine Kleinigkeit · 0 Credits · übernommen
 
-Für Installation und Run sind weiterhin zwei Aktionen nötig. Beide folgen direkt aufeinander. Eine durch eine andere Karte geschenkte Installation genügt nicht mehr. Die Reihenfolge mit der Zusatzaktion der zweiten Wirbelsäule prüfen.
+> Erhalte 1 Credit und ziehe 1 Karte. Du darfst 1 eigene überlastete Karte kostenlos warten.
 
-### Priorität 2 · MW-R48 Nur eine Kleinigkeit · 0 Credits
+Die Prep bleibt ohne Wartungsziel spielbar. Die optionale Wartung kostet weder eine weitere Aktion noch Credits. Als Wiederherstellung durch eine andere Karte zählt sie nach dem [Wartungsvertrag](../../../architecture/card-rules/maintenance-state.md) nicht als normale Wartungsaktion. Sie löst daher weder Wieder am Netz noch Fremdwartung aus. Der frühere Rückblick und die Auszahlung von 3 Credits entfallen.
 
-> Erhalte 1 Credit und ziehe 1 Karte. Du darfst unmittelbar danach 1 normale Wartungsaktion durchführen. Gib dafür wie üblich 1 Aktion aus und zahle bis zu 2 Credits weniger, mindestens 0.
+## MW-C39 · Atlas · Rez 5 · übernommen
 
-Auch ohne Wartungsziel oder weitere Aktion bleibt die Prep bei leerer Kasse sinnvoll. Der Bonus finanziert die Wartung unmittelbar. Bei Wartung für 1 Credit bleibt vom Rabatt kein weiterer Credit übrig. Die Wartung kann Wieder am Netz oder Fremdwartung auslösen.
+> **Überlastung bei Runbeginn auf diesem Fort**
+>
+> Jedes andere ICE an diesem Fort hat für diesen Run +3 Stärke.
 
-### Priorität 2 · MW-C39 Atlas · Rez 5
+Atlas muss bei Runbeginn bereits aktiv sein. Die Korp darf ihn auch als einziges ICE überlasten. Ein +3-Hinweis am ursprünglichen Fort genügt bis Runende. Der Bonus bleibt an diesem Fort, auch wenn Atlas verschoben wird. Atlas selbst erhält seinen eigenen Bonus nie. Subroutine und Wartung bleiben erhalten.
 
-> Überlastung bei Runbeginn auf diesem Fort, falls es mindestens 1 anderes ICE schützt: Für den Rest dieses Runs hat jedes andere ICE +3 Stärke, solange es dieses Fort schützt.
-
-Das aktuell geschützte Fort entscheidet. Ein hineingetauschtes ICE profitiert, ein entferntes verliert den Bonus. Ein Hinweis an diesem Fort genügt. Subroutine und Wartung bleiben erhalten.
+## Letzter Vorschlag zur Entscheidung
 
 ### Priorität 2 · Die zweite Wirbelsäule · Installation 8
 
@@ -109,7 +109,7 @@ Die Hardware schaltet sich vor der Zusatzaktion ab. Ein Run mit dieser Aktion ka
 | Karten | Befund und kleinster praktikabler Eingriff |
 | --- | --- |
 | MW-C73 Revisor | Die letzte Passage betrifft genau das vorige ICE, auch wenn es verdeckt blieb oder umgangen wurde. Wenn es dafür einen eigenen Marker braucht, lieber den zweiten Effekt auf den sichtbaren Zustand eines benachbarten ICE beziehen. |
-| MW-C39 Atlas, MW-C23 Stellwerk, MW-C48 Kreuzkupplung | Atlas merkt sich die bei Aktivierung vorhandenen ICE. Nach einem Tausch ist der Bonus nicht mehr aus der Position abzulesen. Eine fortlaufende Wirkung auf die gerade hier liegenden ICE wäre einfacher, würde aber andere Ziele treffen. |
+| MW-C39 Atlas, MW-C23 Stellwerk, MW-C48 Kreuzkupplung | Im Entwurf erhält ein hineingetauschtes ICE sofort den Bonus und ein wegbewegtes verliert ihn. Im spielbaren Bestand behalten die bei Aktivierung bestimmten ICE den Bonus bei einem Wechsel des Forts. |
 | MW-C65 Einzelabfertigung, MW-R22 Du warst nie hier, MW-R24 Auszahlung | Wirkungen bestehen nach Trash oder Entfernung fort. Einen Hinweis beim angegriffenen Fort bis Runende liegen lassen. Die Karte selbst muss in der korrekten Zone bleiben. Bei R22 ausdrücklich klären, wie gleichzeitig eintreffende Tags aus Aktentresor behandelt werden. |
 | MW-C22 Sicherheitszone, MW-C21 Lastregler, MW-R44 Kavitation, MW-R68 Ungeeichter Prüfadapter, Möbius, Lazarus IX | Das erste Ereignis oder die Nutzung gilt für einen Run. Bei Möbius zählt die erste Begegnung auch dann, wenn die betreffende Subroutine gebrochen wurde. Bei Lazarus zählt der erste drohende Verlust auch bei Verzicht. Für die Sicherheitszone gilt die gemeinsame Grenze. |
 | MW-R35 Bis es raucht, MW-R74 Wo ist die Lieferung? | Die Prep bis Runende sichtbar lassen und den erfüllten Auslöser beziehungsweise das gewählte Ersatzteil kennzeichnen. Eine bereits überlastete Karte allein belegt den Auslöser von R35 nicht. |

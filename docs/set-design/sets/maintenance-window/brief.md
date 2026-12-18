@@ -3,7 +3,7 @@
 Stand: 2026-12-05
 
 Der [Entwurf für 166 Karten](cost-curve-draft.md) vom 18.12.2026 bündelt
-56 vorgeschlagene Änderungen und 12 neue Karten zur Prüfung. Bis zur
+60 vorgeschlagene Änderungen und 12 neue Karten zur Prüfung. Bis zur
 Freigabe bleiben die spielbaren CardSpecs maßgeblich.
 
 Die Entwurfsänderungen betreffen ausschließlich Wartungsfenster. Die fünf

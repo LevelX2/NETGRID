@@ -1,8 +1,8 @@
 # Subtypprüfung für Wartungsfenster
 
-18.12.2026 · [Entwurf](cost-curve-draft.md) mit 56 geänderten Karten und 12 Neuzugängen · [Funktionsvergleich](functional-comparison.md)
+18.12.2026 · [Entwurf](cost-curve-draft.md) mit 60 geänderten Karten und 12 Neuzugängen · [Funktionsvergleich](functional-comparison.md)
 
-**Im Entwurf übernommen sind die neue Fähigkeit von MW-C30 und die neun Änderungen der Typzeilen.** Die übrigen fünf Sets bleiben unverändert. Der Vergleich nutzt die 964 regulären [CardSpecs](../../../../packages/cards/src/generated/card-spec-import-index.ts) aus dem Funktionsvergleich (8d2391b031), davon 154 aus Wartungsfenster. Der Entwurf ersetzt diese 154 durch 166 Karten. Geprüft sind Texte und mögliche Spielzüge, keine Partien.
+**Im Entwurf übernommen sind die neue Fähigkeit von MW-C30 sowie die neun Änderungen der Typzeilen und Double für MW-R70.** Die übrigen fünf Sets bleiben unverändert. Der Vergleich nutzt die 964 regulären [CardSpecs](../../../../packages/cards/src/generated/card-spec-import-index.ts) aus dem Funktionsvergleich (8d2391b031), davon 154 aus Wartungsfenster. Der Entwurf ersetzt diese 154 durch 166 Karten. Geprüft sind Texte und mögliche Spielzüge, keine Partien.
 
 ## Wir kennen deine Freunde
 
@@ -39,7 +39,7 @@ Die Kürzel C und R stehen für MW-C und MW-R. E1 bis E12 folgen dem Funktionsve
 | E4 Schrottfresser | + `killer` | Der Programmtrash braucht eine Karte unter dem ICE. Auch Mungo trägt Killer trotz bedingtem Trash. |
 | E3 Möbius | + `deflector` | Der Rücksprung an den äußeren Rand verändert die Begegnungsfolge wie die Umlenkungen der Classic-Code-Tore. Keine zusätzliche Umleitung aus dem Subtyp ableiten. |
 
-Durch die neun Änderungen steigt die Zahl der Karten mit mindestens einer Zuordnung von 106 auf 110. Die Zahl der regulär offen installierbaren Kontakte und Cyberpunks im gemeinsamen Pool steigt von 40 auf 41. Die Kostenkurve bleibt gleich.
+Durch die neun Änderungen steigt die Zahl der Karten mit mindestens einer Zuordnung von 106 auf 110. Mit Double für R70 sind es 111. Die Zahl der regulär offen installierbaren Kontakte und Cyberpunks im gemeinsamen Pool steigt von 40 auf 41. Die Kostenkurve bleibt gleich.
 
 ### Was ich vor einer Änderung ausprobieren würde
 
@@ -53,7 +53,7 @@ Durch die neun Änderungen steigt die Zahl der Karten mit mindestens einer Zuord
 - **Kontakte.** Boxenteam, Du warst nie hier, Lena zahlt pünktlich, Oskar Lehn und Nuri Fenn bleiben neben Dr. Imani die fünf weiteren Kontakte. R22 zeigt einen Helfer durch sein Alibi. R63 Reißleine ist dagegen ein verdeckter Ausweg. Die Einordnung als Kontakt ermöglicht Vergiftetes Trinkwasser (P117), die Pflichten und Erträge des Schulleiters (CM-R024) und die temporäre Gratisinstallation über Ein Freund eines Freundes eines Freundes (CM-R036). R17 zahlt erst bei Zugbeginn, daher lohnt sich diese letzte Kombination im laufenden Zug kaum. Bei R19 kann sie sofort 3 Credits sparen. Cyberpunk würde dagegen Gerüchte von der Straße und Teamarbeit aus RIP stärken. Einen technischen Beruf allein würde ich dafür nicht genügen lassen.
 - **Upgrades.** Ersatz laut Stückliste (C63) tauscht gegen ein andersnamiges Upgrade mit gemeinsamem Subtyp. Die fünf Leittechniken und vier Zugriffsschutzkarten ermöglichen im Set zusammen 16 verschiedene ungeordnete Paare vor weiteren Bedingungen. Stellwerk, Linie Neun und Anika Pell stehen in ihrer jeweiligen Gruppe allein. Stellwerk zusätzlich zur Region als Leittechnik zu führen, würde fünf neue Paarungen und damit Zugriffe auf eine Region mit Pflicht-Rez öffnen. Ich würde die Trennung erhalten.
 - **Datenknoten.** Aktentresor und Mika Noll sind im Entwurf bereits Hinterhalte, ebenso wie Versiegelte Lieferung und Rückrufcontainer. Der Zugriff auf die Quelle löst die Gefahr aus. Nemesis reagiert dagegen auch bei Erfolg an anderen Forts. Altes Serverrack behält den bisherigen Typzusatz `node`. Seine gebundenen ICE-Credits sind kein Handel. Mika bleibt trotz ihrer ICE-Verwertung beim Hinterhalt, damit der Zugriffstrash nicht zusätzlich P114 finanziert.
-- **Operationen und Preps.** Die Geldkarten C26, C28 und C34 bleiben Transaktionen. Bei C57 ist das Aufspüren Teil des Auftrags. C30 bleibt wegen der gezielten Einschüchterung eine Graue Operation. C56 bleibt schwarz und kann Untergeschoben (P109) begünstigen. E5 ordnet ICE neu und repariert sie, ohne Geld auszuzahlen. R70 im aktuellen Entwurf verlangt eine frühere Installation. Erst bei Übernahme der [Variante mit zwei Aktionen](tabletop-review.md) den Zusatz Double und die Kosten gemeinsam prüfen, damit die Zusatzaktion nur einmal bezahlt wird.
+- **Operationen und Preps.** Die Geldkarten C26, C28 und C34 bleiben Transaktionen. Bei C57 ist das Aufspüren Teil des Auftrags. C30 bleibt wegen der gezielten Einschüchterung eine Graue Operation. C56 bleibt schwarz und kann Untergeschoben (P109) begünstigen. E5 ordnet ICE neu und repariert sie, ohne Geld auszuzahlen. R70 trägt Double. Die zwei aufeinanderfolgenden Aktionen bezahlen die gesamte Prep einschließlich Installation und Run.
 - **Programme.** R02, R05 und R40 brechen Mauern, R03, R04 und R42 Wächter. Die sechs anderen bisherigen Brecher und Prometheus brauchen keinen weiteren Spezialtyp. Killer auf einem Programm kann durch Corolla- und ZZ22-Beschleunigerchip finanziert werden. R07 senkt nur Stärke, R43 verbessert andere Brecher. E9 Elster lagert Programme als Ersatzteile und betreibt sie dort nicht. Kein Daemon. E8 Geisterstadt bleibt Virus. Ob die allgemeine Virusentfernung die Marker auf dem Programm erreicht, bleibt separat zu klären.
 - **Hardware.** Morrow M-4, Pico T-5 und Sita Linkchip sind die drei Ziele für den Chiprabatt von Adaptek 2100 (RIP-R037). Ein Sockeladapter ist kein zusätzlicher Speicherchip. Der Notfallwagen ist ohne bestätigtes Fahrzeugmotiv kein Anlass für Vehicle. Für Lazarus IX und Die zweite Wirbelsäule die Entwurfsbegriffe Cyberdeck und Cyberware auf die vorhandenen IDs `deck` und `cybernetics` abbilden. Bei Lazarus den Speicher im überlasteten Zustand klären. Die Wirbelsäule ist vor Stromnetzüberlastung (299) geschützt, eröffnet aber Cyberpsychose (RIP-C048).
 - **ICE.** Alle 26 haben genau eine Grundklasse. Die beiden Bluthunde Argus und Schleiereule vergeben über Aufspüren Tags. Für Jormungand genügt die Mauer. Das Verschieben zwischen Forts geschieht vor dem Run. Ein Killer-Zusatz auf ICE beschreibt Programmtrash und gibt dem Runner keinen Anspruch auf Credits für Killer-Programme.
@@ -76,7 +76,7 @@ Bei Diebstahl einer grauen, schwarzen oder Forschungsagenda kann die passend ein
 
 ## Register aller 166 Karten
 
-Grundlage sind die [Studio-Vorgaben](../../knowledge/set-design-defaults.md#kartensubtypen) und der [Vertrag zum Bestand](../../../architecture/card-rules/maintenance-window-pilot-contract.md#agenda-subtypen). Das Register enthält alle neun Änderungen. Die Subtypen sind für die Zählung nach Karten gruppiert. „Ort“ steht nur als Motiv im Grundentwurf. Ohne dieses Motiv sind 109 Karten mit bestehenden Subtypen belegt. Ein Strich bezeichnet eine leere Typzeile.
+Grundlage sind die [Studio-Vorgaben](../../knowledge/set-design-defaults.md#kartensubtypen) und der [Vertrag zum Bestand](../../../architecture/card-rules/maintenance-window-pilot-contract.md#agenda-subtypen). Das Register enthält die neun Änderungen und Double für R70. Die Subtypen sind für die Zählung nach Karten gruppiert. „Ort“ steht nur als Motiv im Grundentwurf. Ohne dieses Motiv sind 110 Karten mit bestehenden Subtypen belegt. Ein Strich bezeichnet eine leere Typzeile.
 
 ### Agenden · 12
 
@@ -169,4 +169,5 @@ Grundlage sind die [Studio-Vorgaben](../../knowledge/set-design-defaults.md#kart
 | Subtypen | Karten |
 | --- | --- |
 | sabotage | R23 Querverdrahtung · R30 Flankenangriff · R36 Falsch zugestellt · R74 Wo ist die Lieferung? |
-| — | R24 Auszahlung · R25 Für geleistete Dienste · R26 Unter der Ladentheke · R27 Spurenverwischung · R28 Nur noch eine Datei · R29 Modulwechsel · R31 In dieser Reihenfolge · R35 Bis es raucht · R48 Nur eine Kleinigkeit · R49 Das lag hier noch · R50 Bezahlter Stresstest · R51 Durch die Funken · R56 Einen Schritt voraus · R61 Hat noch Restwert · R70 Frisch zusammengesteckt · R73 Ersatzteilkatalog · R76 Materialprobe |
+| — | R24 Auszahlung · R25 Für geleistete Dienste · R26 Unter der Ladentheke · R27 Spurenverwischung · R28 Nur noch eine Datei · R29 Modulwechsel · R31 In dieser Reihenfolge · R35 Bis es raucht · R48 Nur eine Kleinigkeit · R49 Das lag hier noch · R50 Bezahlter Stresstest · R51 Durch die Funken · R56 Einen Schritt voraus · R61 Hat noch Restwert · R73 Ersatzteilkatalog · R76 Materialprobe |
+| double | R70 Frisch zusammengesteckt |

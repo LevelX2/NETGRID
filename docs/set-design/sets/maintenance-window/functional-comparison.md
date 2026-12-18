@@ -6,7 +6,7 @@ Stand 18.12.2026 · [Wartungsfenster mit 166 Karten](cost-curve-draft.md) im Ver
 
 ## Grundlage
 
-[CardSpecs](../../../../packages/cards/src/generated/card-spec-import-index.ts) aus dem lokalen Stand 8d2391b031, ohne System- und Testkarten. CM steht für Chrysalid Matrix, RIP für Repeat Intrusion Patterns. MW 154 ist der Bestand, MW 166 ersetzt ihn im Entwurf. Die sechs Bestände enthalten zusammen 964 Karten. Für den Entwurf wurden die 56 Änderungen auf die jeweiligen Karten angewendet und die 12 Neuzugänge einmal ergänzt. Alle übrigen Karten bleiben erhalten.
+[CardSpecs](../../../../packages/cards/src/generated/card-spec-import-index.ts) aus dem lokalen Stand 8d2391b031, ohne System- und Testkarten. CM steht für Chrysalid Matrix, RIP für Repeat Intrusion Patterns. MW 154 ist der Bestand, MW 166 ersetzt ihn im Entwurf. Die sechs Bestände enthalten zusammen 964 Karten. Für den Entwurf wurden die 60 Änderungen auf die jeweiligen Karten angewendet und die 12 Neuzugänge einmal ergänzt. Alle übrigen Karten bleiben erhalten.
 
 Die Tabellen zählen verschiedene Karten, keine Deckkopien. Die Funktionen sind eine redaktionelle Zuordnung anhand von Regeltext und Mechanik. Eine Karte kann in mehreren Zeilen stehen, je Zeile nur einmal. Die Prozentwerte beziehen sich auf alle Karten der jeweiligen Seite einschließlich Agenden. Bei den Kostenanteilen im Entwurf ist der Nenner dagegen auf feste Kosten begrenzt. Die Zahlen messen das Angebot, weder Stärke noch Häufigkeit im Spiel. Die [Zuordnung nach Kartenkennung](#zuordnung-nach-kartenkennung) steht am Ende.
 
@@ -121,9 +121,17 @@ Der größte Zuwachs entfällt auf Verschleiß. Jormungand und Tribunal nutzen s
 
 ## Folgen der Vereinfachungen
 
-Die sieben Vereinfachungen ändern weder die Kosten noch die Zahl der acht sofortigen Auswege bei leerer Kasse. Die Umwandlung von MW-C36 in einen Datenknoten kostet die Korp eine kostenlose Operation. Die acht sofortigen Auswege bleiben erhalten, da die alte Operation einen Runversuch und gegnerisches Guthaben voraussetzte. MW-R36 setzt ein ungerezztes ICE und mindestens 2 Credits der Korp voraus. MW-C57 bekommt seinen Bonus auch durch selbst erzeugten Verschleiß. MW-R77 wird zum Einmalwerkzeug und kann nach einer Wartung ohne Run auch ein schwer zu überwindendes ICE treffen. Bei mehreren Exemplaren kann dieselbe Wartung mehrere Selbsttrash-Effekte auslösen.
+Die elf Vereinfachungen ändern weder die gedruckten Creditkosten noch die Zahl der acht sofortigen Auswege bei leerer Kasse. Die Umwandlung von MW-C36 in einen Datenknoten kostet die Korp eine kostenlose Operation. Die acht sofortigen Auswege bleiben erhalten, da die alte Operation einen Runversuch und gegnerisches Guthaben voraussetzte. MW-R36 setzt ein ungerezztes ICE und mindestens 2 Credits der Korp voraus. MW-C57 bekommt seinen Bonus auch durch selbst erzeugten Verschleiß. MW-R77 wird zum Einmalwerkzeug und kann nach einer Wartung ohne Run auch ein schwer zu überwindendes ICE treffen. Bei mehreren Exemplaren kann dieselbe Wartung mehrere Selbsttrash-Effekte auslösen.
+
+Atlas (MW-C39) kann sich bei Runbeginn auch ohne weiteres ICE überlasten. So kann etwa die Servicebucht später im Run ein ICE am selben Fort installieren, das sofort +3 Stärke erhält.
 
 Kern & Söhne (MW-C50) finanziert mit seinem Guthaben nur die Grundaktion Entwickeln. Die Überlastung setzt vor der ersten Aktion an und kann nur eine bereits zu Zugbeginn installierte Karte beschleunigen. Die Zahl der Entwicklungsbeschleuniger bleibt gleich.
+
+Nur eine Kleinigkeit (MW-R48) gibt immer 1 Credit und 1 Karte. Die kostenlose Wiederherstellung spart bei einer überlasteten Karte die Wartungsaktion und deren Creditkosten. Die Prep zählt weiterhin als eine Geld- und Ziehquelle, auch bei leerer Kasse.
+
+Spindel S-2 (MW-R62) erhält für jede Hardwareinstallation, die sie im Spiel erlebt, weitere +2 Stärke bis Zugende. Gerade bei aktionslosen Hardwareinstallationen prüfen, wie viele Code-Tore der Bonus in mehreren Runs verbilligt.
+
+Frisch zusammengesteckt (MW-R70) verbindet Installation und Run für zwei aufeinanderfolgende Aktionen. Die Karte zählt weiterhin zu den fünf Quellen zusätzlicher Zugriffe. Der Bonus folgt einer Umleitung, soweit das erreichte Fort zusätzliche Zugriffe erlaubt. Die Prep gewährt keinen Installationsrabatt.
 
 MW-C45 muss bereits zu Beginn des Runnerzugs aktiv sein. MW-R47 kann erst ab ihrer Installation einen Runbeginn erfassen. Dreibrücken belohnt die drei Zentralforts und finanziert Folgeangriffe sofort. Diese Änderungen der Spielstärke sind noch nicht erprobt.
 
