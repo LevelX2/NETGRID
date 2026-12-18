@@ -1,4 +1,5 @@
-import type { AiDecisionInput } from "@netgrid/shared";
+import { isRemoteServerId, type AiDecisionInput } from "@netgrid/shared";
+import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { PlanActionDisposition } from "../../plans/plan-scheduler";
 import type { RunnerRunTargetEvaluation } from "../../runner-run-target-evaluation";
@@ -41,6 +42,33 @@ export function runnerRemoteRunDispositions(params: {
     result.push(disposition);
     dispositions.push(disposition);
   };
+  // The run projector deliberately excludes these legal-but-unfunded basic
+  // runs, so there is no target evaluation to carry the Remote owner's
+  // disposition. Retain the current, engine-quoted rejection instead.
+  for (const action of input.legalActions) {
+    const serverId = action.payload?.serverId;
+    const toll = action.payload?.scoredRunStartTollForecastCredits;
+    if (
+      input.side === "runner" &&
+      action.type === "start_run" &&
+      actionMatchesCurrentDecision(input, action) &&
+      typeof serverId === "string" &&
+      isRemoteServerId(serverId) &&
+      input.playerView.servers.some((server) => server.id === serverId) &&
+      action.payload?.scoredRunStartTollForecastUnpayable === true &&
+      typeof toll === "number" &&
+      Number.isSafeInteger(toll) &&
+      toll > 0 &&
+      !dispositions.some((entry) => entry.actionId === action.actionId) &&
+      !independentlyOwnedActionIds.has(action.actionId)
+    ) {
+      add(
+        action.actionId,
+        "runner.contest_remote",
+        `runner_remote_scored_run_start_toll_unpayable:${serverId}:${toll}`,
+      );
+    }
+  }
   for (const evaluation of runTargets) {
     if (
       evaluation.targetKind !== "remote" ||
