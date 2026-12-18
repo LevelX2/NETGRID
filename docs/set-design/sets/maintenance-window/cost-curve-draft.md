@@ -2,14 +2,14 @@
 
 Stand 18.12.2026 · Grunddesign zur Prüfung · keine Produktionsfreigabe
 
-Ausgangspunkt sind die 154 Karten im [CardSpec-Index](../../../../packages/cards/src/generated/card-spec-import-index.ts) bei Git-Stand `9244c07545`. 94 bleiben unverändert. Die folgenden 60 Änderungen und 12 neuen Karten bilden gemeinsam den Vorschlag. Für bestehende Karten gelten alle unerwähnten Werte, Bedingungen und Regeln ihrer CardSpec weiter. Neue Namen sind Arbeitstitel. Die Vergleiche sind theoretisch, Spieltests stehen aus.
+Ausgangspunkt sind die 154 Karten im [CardSpec-Index](../../../../packages/cards/src/generated/card-spec-import-index.ts) bei Git-Stand `9244c07545`. 92 bleiben unverändert. Die folgenden 62 Änderungen und 12 neuen Karten bilden gemeinsam den Vorschlag. Für bestehende Karten gelten alle unerwähnten Werte, Bedingungen und Regeln ihrer CardSpec weiter. Neue Namen sind Arbeitstitel. Die Vergleiche sind theoretisch, Spieltests stehen aus.
 
 Der [Funktionsvergleich aller sechs Sets](functional-comparison.md) stellt
 diesem Entwurf den spielbaren Bestand gegenüber und nennt offene Fragen
 zu Spielfluss, Rabatten und Gegenmaßnahmen.
 
 Die [Tischprüfung und Namensredaktion](tabletop-review.md) erläutert die übernommenen
-Vereinfachungen und enthält einen weiteren Vorschlag zur Entscheidung.
+Vereinfachungen. Alle sieben Einzelentscheidungen dieser Runde sind getroffen.
 Die [Subtypprüfung aller 166 Karten](subtype-review.md) dokumentiert die neun übernommenen Typänderungen, die Doppel-Prep MW-R70 und die offenen Alternativen.
 
 ## MW-C36 · Nemesis-Abwehrzentrale / Nemesis Defense Center
@@ -62,7 +62,7 @@ Bei leerer Kasse liefern MW-C27 und MW-R26 jeweils zwei Karten ohne Voraussetzun
 | MW-R34 | Briefkasten Null | 2 → 0 | Die Überlastungsaktion zieht 3 Karten. Der Handgrößenbonus und die Wartung bleiben erhalten. |
 | MW-R58 | Blindstecker | 1 → 0 | Nur Installation vergünstigen. Der einmalige Bruch ohne Stärkevergleich kostet weiterhin 2 Credits und Selbsttrash. |
 | MW-R67 | Pico T-5, Sortierkartusche | 1 → 0 | Prüfe bei Installation die obersten 4 Karten des Stacks. Hardwareauswahl und Ablage der übrigen Karten unter dem Stack bleiben erhalten. |
-| MW-R74 | Wo ist die Lieferung? | 1 → 0 | Der erfolgreiche Run bringt 1 Credit. Die Blockade und Entsorgung des Ersatzteils bleiben erhalten. |
+| MW-R74 | Wo ist die Lieferung? | 1 → 0 | Führe einen Run durch. Erhalte bei Erfolg 2 Credits. Du darfst dann 1 offenes Ersatzteil [verwerten](brief.md#ersatzteile-verwerten-im-entwurf), um 1 zusätzlichen Credit zu erhalten. |
 | MW-R75 | Sita Linkchip / Sita Link Chip | 2 → 0 | Für 0 Credits Basislink 1, für 2 Credits +1 Link. Pro Aufspürversuch nur eine Basislinkkarte. |
 
 ### 7 Vergünstigungen auf 1 Credit
@@ -88,14 +88,14 @@ Bei leerer Kasse liefern MW-C27 und MW-R26 jeweils zwei Karten ohne Voraussetzun
 | MW-C48 | Kreuzkupplung | 3 → 4 | Der Tausch der beiden gerezzten ICE bei Runbeginn kostet 1 Credit. |
 | MW-C24 | Kalibrierstation | 2 → 4 | Höchstens 1 Kalibrierstation pro Fort. Wähle beim Rezzen Mauer, Wächter oder Code-Tor. ICE dieser Sorte kostet auf diesem Fort beim Rezzen 2 Credits weniger, mindestens 0. Zu Beginn deines Zuges darfst du 1 Verschleißmarker von 1 ICE dieser Sorte auf diesem Fort entfernen. |
 | MW-C36 | Nemesis-Abwehrzentrale | 0 → 2 | Ersetzt die Operation „Danke für Ihren Besuch“ vollständig. Der Datenknoten reagiert auf erfolgreiche Runs und bringt der Korp kein Geld. Vollständiger Kartentext oben. |
-| MW-R15 | Wechselschacht | 3 → 5 | Zusätzlich zu +1 maximaler Handgröße erhältst du +1 MU. Beim Installieren über die Überlastungsfähigkeit zahlst du 3 Credits weniger, mindestens 0. Speicher während der Überlastung klären. |
+| MW-R15 | Wechselschacht | 3 → 5 | +1 maximale Handgröße. Beim Installieren über die Überlastungsfähigkeit zahlst du 3 Credits weniger, mindestens 0. Der Handgrößenbonus entfällt bei Überlastung bis zur Wartung. Das löst keinen sofortigen Abwurf aus. |
 | MW-R44 | Kavitation | 3 → 5 | Die 2 Verschleißmarker kosten keine Credits mehr. Vollständiger Bruch, Passage und Begrenzung auf einmal pro Run bleiben erhalten. |
 | MW-R04 | Nachtschwalbe | 3 → 6 | 1 Credit pro Wächter-Subroutine. 1 Credit für +1 Stärke in dieser Begegnung. Überlastung und 1 Credit brechen bis zu 2 Wächter-Subroutinen ohne Stärkevergleich. Wartung unverändert. |
 | MW-R14 | Vesper H-4 | 3 → 4 | Behalte +4 maximale Handgröße. Würdest du Netzwerkschaden erleiden, darfst du diese Hardware trashen, um bis zu 3 davon zu verhindern. |
 | MW-R38 | Die Wände haben Ohren | 3 → 4 | Beim Verzicht auf sämtliche Zugriffe nach erfolgreichem Archivrun siehst du alle HQ-Karten privat an und erhältst 2 Credits. |
 | MW-R19 | Dr. Imanis Hinterhofwerkstatt | 2 → 4 | Das erste in jedem eigenen Zug aus der Hand installierte Programm kostet 3 Credits weniger, mindestens 0. Der Rabatt gilt über alle Exemplare zusammen nur einmal. |
 
-### 15 Funktionsänderungen bei unveränderten Kosten
+### 16 Funktionsänderungen bei unveränderten Kosten
 
 | Kennung | Karte | Credits | Vorgeschlagene Fassung oder Änderung |
 | --- | --- | --- | --- |
@@ -106,16 +106,23 @@ Bei leerer Kasse liefern MW-C27 und MW-R26 jeweils zwei Karten ohne Voraussetzun
 | MW-C50 | Kern & Söhne | 3 → 3 | Fülle beim Rezzen und zu Beginn deines Zuges das Guthaben dieser Karte auf 2 Credits auf. Du darfst es nur für die Grundaktion Entwickeln verwenden. **Überlastung:** Zahle zu Beginn deines Zuges 2 Credits und verzichte auf deine erste Aktion. Lege 2 Entwicklungsmarker auf 1 eigene, bereits zu Zugbeginn installierte entwickelbare Karte. **Wartung:** 1 Aktion und 2 Credits. |
 | MW-C60 | Stichprobe | 3 → 3 | Freie Position bei normaler Installation aus HQ bleibt. → Wirf einen W6. Bei 1–3 erhältst du 2 Credits. Bei 4–6 verursache 2 Netzwerkschaden. → Beende den Run. |
 | MW-C73 | Revisor | 3 → 3 | Wächter, AP. Freie Position bei normaler Installation aus HQ bleibt. → Verursache 1 Netzwerkschaden. → Beende den Run, falls bei der letzten ICE-Passage dieses Runs vor dieser Begegnung mindestens 1 Subroutine ausgeführt wurde. Ungerezztes oder umgangenes ICE zählt als Passage ohne ausgeführte Subroutine. |
-| MW-R22 | Du warst nie hier | 2 → 2 | Würdest du während deines Runs einen vermeidbaren Tag erhalten, darfst du diese Ressource trashen. Vermeide diesen Tag. Für den Rest dieses Runs kannst du keine weiteren Tags erhalten. Der Kartenzug entfällt. |
+| MW-R22 | Du warst nie hier | 2 → 2 | Wenn du während deines Runs einen oder mehrere Tags erhältst, darfst du diese Ressource trashen, um genau 1 Tag zu entfernen. Der Kartenzug entfällt. |
 | MW-R37 | Wieder am Netz | 2 → 2 | Unmittelbar nach deiner ersten abgeschlossenen normalen Wartungsaktion im eigenen Zug darfst du ohne zusätzliche Aktion einen Run beginnen. Nur einmal pro Zug über alle Exemplare. Der Kartenzug entfällt. |
 | MW-C45 | Rechenzeit zu vermieten | 2 → 2 | Zu Beginn des Runnerzugs lege 2 Credits aus der Bank auf diese Karte. Nach jedem erfolgreichen Run auf dieses Fort entferne alle Credits von dieser Karte. Zu Beginn deines Zuges nimm alle Credits von ihr in deinen Vorrat. |
 | MW-R36 | Falsch zugestellt | 0 → 0 | Nur spielbar, wenn die Korp mindestens 2 Credits hat und mindestens 1 ihrer installierten ICE ungerezzt ist. Sie verliert 2 Credits. Du erhältst 2 Credits. |
 | MW-R47 | Lena zahlt pünktlich | 1 → 1 | Wenn du einen Run beginnst und auf Lena keine Credits liegen, lege 1 Credit aus der Bank auf sie. Zu Beginn deines Zuges nimm diesen Credit in deinen Vorrat, falls vorhanden. |
+| MW-R42 | Leibwächter | 5 → 5 | 1 Credit: Brich 1 Wächter-Subroutine.<br>2 Credits: +2 Stärke für diese Begegnung.<br>**Überlastung:** 1 Credit: Verhindere während deines Runs das Trashen eines deiner installierten Programme.<br>**Wartung:** 1 Aktion + 2 Credits. |
 | MW-R48 | Nur eine Kleinigkeit | 0 → 0 | Erhalte 1 Credit und ziehe 1 Karte. Du darfst 1 eigene überlastete Karte kostenlos warten. |
 | MW-R62 | Spindel S-2 | 4 → 4 | Immer wenn du Hardware installierst, erhält Spindel S-2 bis Zugende +2 Stärke. 1 Credit: Brich 1 Code-Tor-Subroutine. 1 Credit: +1 Stärke für diese Begegnung. |
 | MW-R70 | Frisch zusammengesteckt / Freshly Rigged | 1 → 1 | Prep – Double. Installiere 1 Programm oder 1 Hardwarekarte aus deiner Hand. Führe anschließend einen Run auf HQ oder F&E durch. Greife bei Erfolg auf 2 zusätzliche Karten zu. *(Doppel-Prep: Das Ausspielen kostet 2 aufeinanderfolgende Aktionen statt 1.)* |
 
 Die Installation durch MW-R70 kostet die üblichen Installationscredits und keine weitere Aktion. Nach einer Umleitung gelten die zusätzlichen Zugriffe am tatsächlich erfolgreich angegriffenen Fort, soweit dort möglich.
+
+### 1 sprachliche Änderung bei unveränderter Wirkung
+
+| Kennung | Karte | Credits | Neuer Kartentext |
+| --- | --- | --- | --- |
+| MW-R53 | Splitterfänger | 2 → 2 | +2 maximale Handgröße.<br>**Überlastung:** Wenn du Netzwerk- oder Fleischschaden erleiden würdest, verhindere bis zu 2 davon.<br>**Wartung:** 1 Aktion + 1 Credit. |
 
 ### 2 reine Subtypänderungen
 
@@ -205,19 +212,27 @@ Einmal pro Zug darfst du ein anderes eigenes installiertes Programm beim Trashen
 
 Rückholfaden (MW-R59) holt Programme nach einem Archivrun zurück. Das Lager fängt sie schon beim Verlust auf. Wiederholte Nutzung von Blindstecker und Bruchlinie prüfen.
 
-### Lazarus IX · Hardware, Cyberdeck · Installation 11
+### Lazarus IX · Hardware, Deck · Installation 11
 
-Du hast +4 MU. Würde in einem Run erstmals eine Korp-Karte eines deiner installierten Programme oder eine deiner installierten Hardwarekarten trashen, darfst du stattdessen Lazarus IX überlasten und den Run beenden. Wartung kostet 1 Aktion und 3 Credits.
++4 MU.
 
-Morrow M-4 (MW-R12) bietet den Speicher günstiger. Hier bezahlt man zusätzlich für die Notabschaltung. Offen bleibt, wie der Speicher während der Überlastung erhalten werden kann, ohne die gemeinsame Abschaltregel zu verletzen.
+Lege bei der Installation 3 Notstrommarker auf Lazarus IX.
 
-### Die zweite Wirbelsäule · Hardware, Cyberware · Installation 8
+Entferne 1 Notstrommarker: Verhindere während eines Runs das Trashen eines deiner installierten Programme oder einer deiner installierten Hardwarekarten. Beende den Run.
 
-Höchstens 1 aktives Exemplar. Einmal pro eigenem Zug darfst du unmittelbar nach Abschluss einer Installationsaktion 1 zusätzliche Aktion erhalten. Überlaste diese Hardware nach Abschluss der zusätzlichen Aktion. Wartung kostet 1 Aktion und 1 Credit.
+*„Dreimal darfst du sterben.“*
 
-Wenn du während eines Runs mindestens 1 Netzwerkschaden erleidest und überlebst, darfst du den Überlastungsmarker von dieser Hardware entfernen.
+Morrow M-4 (MW-R12) bietet den Speicher günstiger. Lazarus IX schützt wie die Rundumversicherung (Originalset 186) eine einzelne Karte. Jede Notabschaltung verbraucht einen Marker und beendet den Run. Die +4 MU bleiben auch ohne Marker erhalten.
 
-Gottesanbeterin (Originalset 171) und Lucidrine-Tropfinfusion (Proteus P144) koppeln Aktionen an Hirnschaden. Hier löst die Installation die Zusatzaktion aus. Überstandener Schaden kann später die Wartung ersetzen. Die normale Wartung verbraucht selbst eine Aktion. Für die Ausarbeitung die Wiederherstellung als Zustandswirkung bei abgeschalteter Hardware und den Zeitpunkt bei einem Run als Zusatzaktion klären.
+### Die zweite Wirbelsäule · Hardware, Cybernetik · Installation 8 · Einzigartig
+
+Zu Beginn deines Zuges darfst du ein Programm oder eine Hardwarekarte aus deiner Hand installieren, ohne eine Aktion dafür auszugeben.
+
+**Überlastung:** Unmittelbar nach dieser Installation erhältst du 1 zusätzliche Aktion.
+
+**Wartung:** 1 Aktion + 2 Credits.
+
+Die üblichen Installationskosten bleiben fällig. Nur die Installation durch diese Fähigkeit eröffnet die freiwillige Überlastung. Nach einer Wartung im laufenden Zug entsteht kein neuer Zugbeginn. Anders als bei Gottesanbeterin (Originalset 171) und Lucidrine-Tropfinfusion (Proteus P144) hängt die Zusatzaktion von der Installation ab. Prüfen, wie oft Nur eine Kleinigkeit (MW-R48) die Wartung übernimmt.
 
 ### Dreibrücken / Three Bridges · Ressource, Ort · Installation 7
 

@@ -3,7 +3,7 @@
 Stand: 2026-12-05
 
 Der [Entwurf für 166 Karten](cost-curve-draft.md) vom 18.12.2026 bündelt
-60 vorgeschlagene Änderungen und 12 neue Karten zur Prüfung. Bis zur
+62 vorgeschlagene Änderungen und 12 neue Karten zur Prüfung. Bis zur
 Freigabe bleiben die spielbaren CardSpecs maßgeblich.
 
 Die Entwurfsänderungen betreffen ausschließlich Wartungsfenster. Die fünf
@@ -19,6 +19,19 @@ Kartenregeln; ältere Kandidaten sind Anregungen. Der
 [Kartenvertrag](../../../architecture/card-rules/maintenance-window-pilot-contract.md)
 und die gemeinsamen Mechanikregeln führen den aktuellen Umsetzungsstand.
 Nutzerentscheidungen und aktuelle Regel- und Engineverträge führen bei Konflikten.
+
+## Ersatzteile verwerten im Entwurf
+
+Wer ein Ersatzteil verwertet, nimmt es von der Karte, auf der es liegt.
+Ein Ersatzteil der Korp kommt offen ins Archiv, ein Ersatzteil des Runners
+in dessen Ablage. Das gilt unabhängig davon, wer es verwertet. Die Karte,
+auf der das Teil lag, bleibt im Spiel. Verwerten zählt nicht als Trashen.
+Eine Belohnung ergibt sich nur aus dem jeweiligen Kartentext.
+
+„Wo ist die Lieferung?“ (MW-R74) erlaubt bei Runerfolg die Verwertung
+eines offenen Ersatzteils beider Seiten, unabhängig vom angegriffenen Fort.
+Auch die Reservehalle Delta im Punktebereich kommt infrage. Der Verkauf
+am Graumarkt am Ring entfernt das Ersatzteil weiterhin aus dem Spiel.
 
 ## Mittelfristiger Ausbau und spielbarer Grundbestand
 

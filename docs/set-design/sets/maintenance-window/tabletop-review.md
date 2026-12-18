@@ -2,7 +2,7 @@
 
 Stand 18.12.2026 · [Entwurf für 166 Karten](cost-curve-draft.md) · theoretische Prüfung ohne Partien
 
-Geprüft wurden die 154 [CardSpecs](../../../../packages/cards/src/generated/card-spec-import-index.ts) aus dem [Funktionsvergleich](functional-comparison.md) mit 60 geänderten Fassungen und 12 Neuzugängen. Die zehn Funktionsänderungen, Mikas neuer Titel, elf Vereinfachungen und die neuen Fassungen von MW-C30 und MW-C36 stehen im Entwurf. Der letzte Vorschlag zur zweiten Wirbelsäule ist noch nicht in der Funktionsanalyse enthalten.
+Geprüft wurden die 154 [CardSpecs](../../../../packages/cards/src/generated/card-spec-import-index.ts) aus dem [Funktionsvergleich](functional-comparison.md) mit 62 geänderten Fassungen und 12 Neuzugängen. Die zehn Funktionsänderungen, Mikas neuer Titel, zwölf Vereinfachungen und die neuen Fassungen von MW-C30 und MW-C36 stehen im Entwurf. Alle sieben Einzelentscheidungen der letzten Runde sind in der Funktionsanalyse berücksichtigt.
 
 **Prüffrage nach einer Pause** · Kann die Gegenseite die Entscheidung aus der Auslage, dem aktuellen Vorgang und sichtbaren Markern nachvollziehen? Besonders ungünstig sind rückwirkende Fragen aus der Hand. Niemand weiß vorher, ob das Ereignis wichtig wird. Eine Markierung nur dann zu setzen, wenn man die passende Karte hält, verrät private Informationen.
 
@@ -17,7 +17,7 @@ Geprüft wurden die 154 [CardSpecs](../../../../packages/cards/src/generated/car
 | MW-C60 Stichprobe / Spot Check | Behalten | Der Würfel entscheidet, wie gefährlich die Kontrolle ausfällt. |
 | MW-C73 Revisor / Auditor | Behalten | Er wertet die vorherige Sicherheitsprüfung aus. Bei Wegfall dieses Rückblicks den Namen mitprüfen. |
 | MW-R14 Vesper H-4 / Vesper H-4 | Behalten | Das Speichermodell dient als opferbarer Puffer. Der Verlust der Handkapazität macht das Opfer sichtbar. |
-| MW-R22 Du warst nie hier / You Were Never Here | Behalten | Der Schutz für den ganzen verbleibenden Run passt zum Versprechen besser als der alte Kartenzug. |
+| MW-R22 Du warst nie hier / You Were Never Here | Behalten | Der Kontakt beseitigt nachträglich eine einzelne Spur. |
 | MW-R37 Wieder am Netz / Back Online | Behalten | Die erste Handlung nach der Wartung ist ein Run. |
 | MW-R45 Koffer für alle Fälle / Just-in-Case Kit | Behalten | Werkzeug und medizinische Notreserve konkurrieren um denselben Koffer. |
 
@@ -70,7 +70,7 @@ Pro Hardwareinstallation einen +2-Marker auf jede bereits installierte Spindel l
 
 > Installiere 1 Programm oder 1 Hardwarekarte aus deiner Hand. Führe anschließend einen Run auf HQ oder F&E durch. Greife bei Erfolg auf 2 zusätzliche Karten zu.
 
-Die beiden aufeinanderfolgenden Aktionen der Doppel-Prep decken Installation und Run ab. Die Installationskosten bleiben fällig. Eine frühere Installation ist unerheblich. Bei Umleitung zählt das tatsächliche Erfolgsziel. Prüfen, ob beim Wechsel von HQ nach F&E die zwei zusätzlichen Zugriffe in F&E erfolgen. Eine so installierte Hardware stärkt eine bereits installierte Spindel S-2 vor dem Run. Die Reihenfolge mit der Zusatzaktion der zweiten Wirbelsäule bleibt zu prüfen.
+Die beiden aufeinanderfolgenden Aktionen der Doppel-Prep decken Installation und Run ab. Die Installationskosten bleiben fällig. Eine frühere Installation ist unerheblich. Bei Umleitung zählt das tatsächliche Erfolgsziel. Prüfen, ob beim Wechsel von HQ nach F&E die zwei zusätzlichen Zugriffe in F&E erfolgen. Eine so installierte Hardware stärkt eine bereits installierte Spindel S-2 vor dem Run. Die Installation durch die Prep löst die zweite Wirbelsäule nicht aus.
 
 ## MW-R48 · Nur eine Kleinigkeit · 0 Credits · übernommen
 
@@ -86,15 +86,20 @@ Die Prep bleibt ohne Wartungsziel spielbar. Die optionale Wartung kostet weder e
 
 Atlas muss bei Runbeginn bereits aktiv sein. Die Korp darf ihn auch als einziges ICE überlasten. Ein +3-Hinweis am ursprünglichen Fort genügt bis Runende. Der Bonus bleibt an diesem Fort, auch wenn Atlas verschoben wird. Atlas selbst erhält seinen eigenen Bonus nie. Subroutine und Wartung bleiben erhalten.
 
-## Letzter Vorschlag zur Entscheidung
+## Die zweite Wirbelsäule · Einzigartige Cybernetik · Installation 8 · übernommen
 
-### Priorität 2 · Die zweite Wirbelsäule · Installation 8
-
-> Höchstens 1 aktives Exemplar. Überlastung unmittelbar nach einer abgeschlossenen Installationsaktion im eigenen Zug: Erhalte 1 zusätzliche Aktion. Höchstens einmal pro eigenem Zug über alle Exemplare.
+> Zu Beginn deines Zuges darfst du ein Programm oder eine Hardwarekarte aus deiner Hand installieren, ohne eine Aktion dafür auszugeben.
 >
-> Nach mindestens 1 überlebtem Netzwerkschaden während eines Runs darfst du den Überlastungsmarker von dieser Karte entfernen. Diese Wiederherstellung ist auch im überlasteten Zustand verfügbar. Wartung wie bisher.
+> **Überlastung:** Unmittelbar nach dieser Installation erhältst du 1 zusätzliche Aktion.
+>
+> **Wartung:** 1 Aktion + 2 Credits.
 
-Die Hardware schaltet sich vor der Zusatzaktion ab. Ein Run mit dieser Aktion kann sie bereits reaktivieren. Die gemeinsame Grenze bleibt nötig, damit eine zweite Installation nach Wiederherstellung keine Kette erzeugt. Eine einzige sichtbare Nutzungsanzeige bis Zugende genügt. Die Ausnahme zur Abschaltung muss vor Produktion mit dem Wartungsvertrag abgestimmt werden.
+Bei Zugbeginn entscheidet der Runner, ob er installiert. Nur unmittelbar danach kann er überlasten. Der Marker liegt vor der Zusatzaktion auf der Hardware. Eine spätere Wartung eröffnet im selben Zug keine zweite Nutzung.
+
+## Leibwächter und Splitterfänger · übernommen
+
+- **MW-R42 Leibwächter** darf sich selbst oder ein anderes eigenes installiertes Programm während eines eigenen Runs schützen, auch gegen Hinterhalte. Nach dem Bezahlen der Überlastung greift der Schutz noch. Bis zur Wartung kann der Leibwächter keine Subroutinen mehr brechen.
+- **MW-R53 Splitterfänger** verhindert bis zu 2 Punkte des gerade drohenden Netzwerk- oder Fleischschadens. Der Bonus auf die maximale Handgröße entfällt bis zur Wartung. Die kürzere Formulierung ändert die Wirkung nicht.
 
 ## Weitere Beobachtungen im laufenden Zug
 
@@ -110,19 +115,23 @@ Die Hardware schaltet sich vor der Zusatzaktion ab. Ein Run mit dieser Aktion ka
 | --- | --- |
 | MW-C73 Revisor | Die letzte Passage betrifft genau das vorige ICE, auch wenn es verdeckt blieb oder umgangen wurde. Wenn es dafür einen eigenen Marker braucht, lieber den zweiten Effekt auf den sichtbaren Zustand eines benachbarten ICE beziehen. |
 | MW-C39 Atlas, MW-C23 Stellwerk, MW-C48 Kreuzkupplung | Im Entwurf erhält ein hineingetauschtes ICE sofort den Bonus und ein wegbewegtes verliert ihn. Im spielbaren Bestand behalten die bei Aktivierung bestimmten ICE den Bonus bei einem Wechsel des Forts. |
-| MW-C65 Einzelabfertigung, MW-R22 Du warst nie hier, MW-R24 Auszahlung | Wirkungen bestehen nach Trash oder Entfernung fort. Einen Hinweis beim angegriffenen Fort bis Runende liegen lassen. Die Karte selbst muss in der korrekten Zone bleiben. Bei R22 ausdrücklich klären, wie gleichzeitig eintreffende Tags aus Aktentresor behandelt werden. |
-| MW-C22 Sicherheitszone, MW-C21 Lastregler, MW-R44 Kavitation, MW-R68 Ungeeichter Prüfadapter, Möbius, Lazarus IX | Das erste Ereignis oder die Nutzung gilt für einen Run. Bei Möbius zählt die erste Begegnung auch dann, wenn die betreffende Subroutine gebrochen wurde. Bei Lazarus zählt der erste drohende Verlust auch bei Verzicht. Für die Sicherheitszone gilt die gemeinsame Grenze. |
-| MW-R35 Bis es raucht, MW-R74 Wo ist die Lieferung? | Die Prep bis Runende sichtbar lassen und den erfüllten Auslöser beziehungsweise das gewählte Ersatzteil kennzeichnen. Eine bereits überlastete Karte allein belegt den Auslöser von R35 nicht. |
+| MW-C65 Einzelabfertigung, MW-R24 Auszahlung | Wirkungen bestehen nach Trash oder Entfernung fort. Einen Hinweis beim angegriffenen Fort bis Runende liegen lassen. Die Karte selbst muss in der korrekten Zone bleiben. |
+| MW-R22 Du warst nie hier | Bei 2 Tags durch Aktentresor entfernt ein Exemplar genau 1. Der Erhalt der Tags zählt für Notfallvollmacht. Spätere Tags im Run bleiben unberührt. |
+| Lazarus IX | Pro verhinderten Trash 1 Notstrommarker entfernen und den Run beenden. Beim Verzicht bleibt die Möglichkeit für einen späteren Verlust im selben Run bestehen. Bei Selbsttrash als Kosten gilt die [Regel zu Verhinderung](../../../source/Netrunner%20Errata%201.70.md#L420). Wird die Zahlung verhindert, entfällt auch der bezahlte Effekt. Bei der Umsetzung anhand von Kiefersperre und Blindstecker prüfen. |
+| MW-R15 Wechselschacht | Der Bonus auf die maximale Handgröße endet sofort bei Überlastung und kehrt nach der Wartung zurück. Der [Wartungsvertrag](../../../architecture/card-rules/maintenance-state.md) sieht keinen sofortigen Abwurf vor. |
+| MW-C22 Sicherheitszone, MW-C21 Lastregler, MW-R44 Kavitation, MW-R68 Ungeeichter Prüfadapter, Möbius | Das erste Ereignis oder die Nutzung gilt für einen Run. Bei Möbius zählt die erste Begegnung auch dann, wenn die betreffende Subroutine gebrochen wurde. Für die Sicherheitszone gilt die gemeinsame Grenze. |
+| MW-R35 Bis es raucht | Die Prep bis Runende sichtbar lassen und den erfüllten Auslöser kennzeichnen. Eine bereits überlastete Karte allein belegt den Auslöser nicht. |
+| MW-R74 Wo ist die Lieferung? | Erst bei Runerfolg ein offenes Ersatzteil wählen. Vorher ist kein Teil blockiert. Die 2 Credits gibt es auch bei Verzicht, den dritten nur bei tatsächlicher Verwertung. |
 | MW-C72 Vorschaltrelais, MW-C74 Notsteg, MW-R66 Puls L-2 | Zielkarte statt Position markieren. Bei Puls kann die Messung über mehrere Züge offenbleiben. Vereinfachung durch sofort anschließenden Run erwägen. |
 | Geisterstadt | Für jedes ausgegebene Markerpaar einen sichtbaren Umgehungsmarker auf den Run legen. Nicht verbrauchte Umgehungen verfallen am Runende. |
 | Prometheus, Tribunal, MW-R32 Narkose, MW-R44 Kavitation, MW-R77 Fremdwartung | Den vollständigen Bruch vor dem Abräumen der Begegnung feststellen. Prometheus muss selbst alle Subroutinen gebrochen haben. Mehrere Brecher und übersprungene ICE sind die kritischen Fälle. |
-| Die zweite Wirbelsäule | Die Zusatzaktion kann ein ganzer Run sein. Schaden darin liegt vor der anschließenden Überlastung. Wartung und Wiederherstellung im abgeschalteten Zustand sind zusätzlich offen. Vereinfachung prüfen, bei der die Überlastung unmittelbar als Kosten bezahlt wird. Dann kann schon der zusätzliche Run die Karte wiederherstellen. |
+| Die zweite Wirbelsäule | Die Installation und die optionale Überlastung werden zu Zugbeginn zusammen abgewickelt. Nach einem Run muss kein Effekt nachgeholt werden. |
 | MW-C24 Kalibrierstation | Die beim Rezzen gewählte Sorte gilt dauerhaft. Drei Symbole zum Markieren der Wahl vermeiden eine lange Gedächtnisaufgabe. |
 
 ## Bewertung für die nächste Runde
 
-Die zehn Änderungen benötigen keinen neuen Rückblick auf einen früheren Zug. Mika Nolls Entwicklungsmarker und die Credits des Koffers zeigen ihren Zustand direkt. Die größte neue Merklast entsteht durch MW-R22 nach dem Trash und MW-C22 bei mehreren Zugriffen. MW-R37 und Revisor behalten bereits vorhandene Rückblicke.
+Die zehn Änderungen benötigen keinen neuen Rückblick auf einen früheren Zug. Mika Nolls Entwicklungsmarker und die Credits des Koffers zeigen ihren Zustand direkt. Bei MW-R22 entfällt die Merklast nach dem Trash. MW-C22 verlangt bei mehreren Zugriffen weiterhin Aufmerksamkeit. MW-R37 und Revisor behalten bereits vorhandene Rückblicke.
 
-**Nächste Gegenprobe.** Prüfe MW-C30 gegen einen einzelnen teuren Kontakt, eine verdeckte Ressource und eine Hand ohne sinnvolles Trashziel. Bei MW-C50 und der zweiten Wirbelsäule besonders auf zusätzliche Aktionen und vorzeitige Wertungen achten. Die übrigen Karten sind überwiegend mit normalen offenen Markern, geordnetem Abhandeln oder einem kurzen Hinweis bis Runende handhabbar. Die Prüfung deckt keine echte Tischpartie ab.
+**Nächste Gegenprobe.** Prüfe MW-C30 gegen einen einzelnen teuren Kontakt, eine verdeckte Ressource und eine Hand ohne sinnvolles Trashziel. Bei MW-C50 auf vorzeitige Wertungen achten. Die zweite Wirbelsäule mit regulärer Wartung und mit MW-R48 vergleichen. Die übrigen Karten sind überwiegend mit normalen offenen Markern, geordnetem Abhandeln oder einem kurzen Hinweis bis Runende handhabbar. Die Prüfung deckt keine echte Tischpartie ab.
 
 Für eine Gegenprobe mitten im Zug pausieren, die andere Seite die noch gültigen Effekte erklären lassen und erst dann fortsetzen. Besonders aussagekräftig sind eine spät gezogene Operation, ein zweimal angegriffenes Fort, ein ausgetauschtes ICE und ein getrashter Schutz mit fortbestehender Wirkung.
