@@ -4,7 +4,7 @@ import { quoteInstalledRunnerCreditAdvances } from "../run/run-start-credit-adva
 import { successfulRunServerId } from "../run/run-server-identities";
 import { installedCardEncounterProjection } from "./installed-card-encounter-projection";
 import { corpCreditGainDebtRemaining } from "../economy/credit-gain";
-import { runnerHqAccessBonusForState } from "../access/breach-state";
+import { runnerHqAccessBonusForState, runnerRdAccessBonusForState } from "../access/breach-state";
 import { runnerClassicDeflectionQuote } from "./runner-classic-deflection-quote";
 import { visibleCorpFutureFlexibleClicks } from "../turn/corp-future-action-budget";
 import {
@@ -883,6 +883,7 @@ export function buildPlayerViewProjection(
             visibleFreeNetOrCoreDamagePreventionRemaining(state),
           runnerTraceSupportQuote: visibleRunnerTraceSupportQuote(state),
           runnerHqAccessBonus: runnerHqAccessBonusForState(state),
+          runnerRdAccessBonus: runnerRdAccessBonusForState(state),
           ...(() => {
             const preview = state.runnerTurnFlags?.privateStackPreview;
             if (

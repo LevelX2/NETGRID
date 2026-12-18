@@ -1,3 +1,4 @@
+import { activeCentralReducers } from "./central-reduction";
 import { visibleRunStartRedirects } from "@netgrid/engine";
 import {
   planningCardByDefinitionId,
@@ -245,12 +246,22 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
       params.decisionContext.playerView,
       params.accessed.instanceId,
     );
+  const view = params.decisionContext?.playerView;
+  const deniesStoredAccess =
+    view && params.accessed.instanceId !== undefined &&
+    ["hq", "rd"].some((server) =>
+      activeCentralReducers(view, server).some(
+        ({ card }) =>
+          card.instanceId === params.accessed.instanceId &&
+          card.definitionId === planning.cardDefinitionId,
+      ),
+    );
   const strategicImpactValue =
     Math.max(
       facts.strategicImpactRating,
       deckRecovery?.strategicImpactRating ?? 0,
       removedRedirect ? 2 : 0,
-      activeScoringSupport ? 3 : 0,
+      activeScoringSupport || deniesStoredAccess ? 3 : 0,
       tagRisk ? 3 : activeToll ? 2 : toll || limit || loss ? 1 : 0,
     ) * 400;
   const hazardImpactValue = facts.damageOrTags ? 900 : 0;
@@ -327,7 +338,7 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     storedScoreSupportValue +
     forcedCorpDiscard * 350 +
     stealSavings;
-  if ((limit || toll) && !facts.impactClasses.includes("defense_or_tax"))
+  if ((limit || toll || deniesStoredAccess) && !facts.impactClasses.includes("defense_or_tax"))
     facts.impactClasses.push("defense_or_tax");
   if (loss) facts.impactClasses.push("program_or_hardware_loss");
   const uncertaintyPenalty = facts.uncertainVisibleImpact ? 80 : 0;

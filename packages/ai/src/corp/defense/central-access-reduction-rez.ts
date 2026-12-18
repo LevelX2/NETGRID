@@ -6,37 +6,7 @@ import {
 } from "./corp-central-defense-facts-adapter";
 import type { CorpExactCardRezSupportAssessment } from "./defense-runtime-types";
 
-/** Additional stored cards skipped only if the installed upgrade is rezzed. */
-function rezBoundReduction(card: VisibleCard): number {
-  if (!card.known || card.type !== "upgrade" || card.definitionId === undefined)
-    return 0;
-  const effects =
-    planningCardByDefinitionId(card.definitionId)?.engine.accessEffects ?? [];
-  let amount = 0;
-  for (const effect of effects) {
-    if (
-      effect.kind !== "on_access" ||
-      !effect.sourceZones.includes("installed") ||
-      effect.ignoreIfAccessedFrom?.includes("installed") ||
-      (effect.installedSourceActivation !== undefined &&
-        effect.installedSourceActivation !== "requires_rezzed") ||
-      effect.condition ||
-      effect.cost ||
-      effect.optional
-    )
-      continue;
-    for (const step of effect.effects) {
-      if (
-        step.kind === "reduce_current_access_queue" &&
-        step.target === "remaining_stored_cards_in_this_fort" &&
-        Number.isSafeInteger(step.amount) &&
-        step.amount > 0
-      )
-        amount += step.amount;
-    }
-  }
-  return amount;
-}
+import { rezBoundReduction } from "../../access/central-reduction";
 
 // The public start event binds this exact run. Replacement or unmodeled
 // card effects cannot certify that an ordinary stored-card access will occur.
