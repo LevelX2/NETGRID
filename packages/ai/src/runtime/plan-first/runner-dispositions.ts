@@ -690,11 +690,29 @@ export function runnerActionDispositions(
   const defenseHandBufferActionIds = new Set(
     domain.defense.handBufferActionIds ?? [],
   );
+  const fundedMultiaccessInstallIds = new Set(
+    domain.developments
+      .filter(
+        (signal) =>
+          signal.phase === "execute" &&
+          signal.purposeCode === "restore_funded_central_multiaccess" &&
+          signal.semanticActionTypes.includes("install.card"),
+      )
+      .flatMap((signal) => signal.actionIds),
+  );
   for (const disposition of runnerDefenseSupportDispositions(
     domain.defense,
     candidates,
     optionalProgramTrashInstallDispositionActionIds,
   )) {
+    // Lack of defensive demand cannot revoke a separately proven native
+    // maintenance-funding route for this exact install.
+    if (
+      disposition.evidenceCode ===
+        "runner_defense_support_install_deferred_no_current_need_or_constraint" &&
+      fundedMultiaccessInstallIds.has(disposition.actionId)
+    )
+      continue;
     addDisposition(disposition);
   }
   // A bound preparation may precede a reachable run. Keep its discovery

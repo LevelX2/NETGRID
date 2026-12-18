@@ -59,3 +59,13 @@ sich deshalb der Commit-Stempel während des Laufs, nicht die geprüfte
 Produktlogik. A lief mit 440 MiB JavaScript-Heap ohne die zusätzliche
 Inspector-Diagnose; B mit 620 MiB. Es wurden weder Modellparameter noch
 zusätzliche Drucke oder Datenbanken geändert.
+
+## Finale Gegenprobe nach Revisor- und Wartungs-KI-Korrektur
+
+B wurde unverändert auf Produktionsstand `92b341ddd15cb09cfa9de7ebd5646428556ef960`
+erneut gespielt: 237 Aktionen, 29 Züge, 7:6 für Runner, Replay
+`fnv1a:015192ce`, ohne Laufzeitfehler, Fallbacks, Timeouts oder
+Seitenverletzungen. Quellstempel vor und nach dem Lauf sind identisch.
+Der aggregierte Nachweis liegt in `handoff-b.json`. A wird weiterhin als
+abgesicherter Grenzlauf des älteren Fix-Stands, nicht als gewonnene Partie
+oder erneut gespieltes Endergebnis geführt.

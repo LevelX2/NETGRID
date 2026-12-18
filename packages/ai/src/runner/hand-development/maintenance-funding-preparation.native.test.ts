@@ -10,7 +10,7 @@ import {
   buildMatchPlayerOffer,
   getPlayerView,
 } from "@netgrid/engine";
-import type { GameState, LegalAction, DeckDefinition } from "@netgrid/shared";
+import { runnerMaintenancePayment, type GameState, type LegalAction, type DeckDefinition } from "@netgrid/shared";
 import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
 import {
   toRunnerTurnFromCorpMain,
@@ -111,10 +111,10 @@ function input(state: GameState) {
 }
 
 it("does not prepare a second pool for a repair already fully funded by the installed pool", () => {
-  const f = fixture();
+  const f = fixture(false, false);
   let state = f.state;
   const installed = f.source;
-  state.runner.credits = 2;
+  state.runner.credits = 3;
   state.runner.clicks = 5;
   state = apply(
     state,
@@ -333,16 +333,25 @@ it("quotes the restored continuing-derez function after the whole funded repair 
 it("does not add funding setup when the same useful function already has a cheaper current repair route", () => {
   const f = restorationFixture();
   delete f.state.cardInstances[f.target]!.maintenance;
+  const installed = f.source;
+  f.state = apply(f.state, getLegalActions(f.state, "runner").find(
+    (a) => a.type === "install_card" && a.source === installed,
+  )!);
+  f.source = moveRunnerCardCopyToGrip(f.state, 715);
   const i = input(f.state),
     e = evaluateRunnerHandDevelopment({ input: i }).find(
       (e) => e.cardInstanceId === f.source,
     )!;
+  const direct = i.legalActions.find(
+    (a) => a.type === "repair_card" && a.source === f.derez &&
+      runnerMaintenancePayment(a)?.poolCredits === 0,
+  );
+  expect(direct).toBeDefined();
+  expect(direct?.costs[0]?.clicks).toBe(1);
   expect(e.installPreparation).toBeUndefined();
   expect(e.currentNeed).toBe("none");
   const d = chooseAiAction(i);
-  expect(
-    i.legalActions.find((a) => a.actionId === d.actionId)?.source,
-  ).not.toBe(f.source);
+  expect(i.legalActions.find((a) => a.actionId === d.actionId)?.source).not.toBe(f.source);
 });
 
 it.each(["frame_version", "receiver", "funding_amount", "function_source"])(
@@ -397,8 +406,11 @@ it("uses the finite payer to restore a funded multiaccess without a draw reward"
   expect(repair).toMatchObject({ type: "repair_card", source: f.target });
   state = apply(state, repair, second.selectedChoices);
   expect(state.cardInstances[f.target]!.maintenance).toBeUndefined();
-  expect(state.runner.credits).toBe(2);
-  expect(state.cardInstances[f.source]!.counters?.bit).toBe(1);
+  expect(state.runner.credits).toBe(3);
+  expect(state.runner.heap).toContain(f.source);
+  expect(state.runner.grip).toEqual(
+    initial.runner.grip.filter((id) => id !== f.source),
+  );
   const third = chooseAiAction(input(state));
   const run = getLegalActions(state, "runner").find(
     (a) => a.actionId === third.actionId,
