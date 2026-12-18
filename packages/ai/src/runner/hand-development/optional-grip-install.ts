@@ -220,7 +220,7 @@ function facts(input: AiDecisionInput) {
     choice.maxSelections !== 1 ||
     choice.visibility !== "hidden_info_barrier" ||
     !choice.sourceCardInstanceId ||
-    !choice.options.length ||
+    (!afterDraw && !choice.options.length) ||
     choice.options.some(
       (o) =>
         !o.card?.known ||
