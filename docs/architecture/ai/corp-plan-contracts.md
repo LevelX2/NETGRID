@@ -481,6 +481,21 @@ Die Beträge gelten je Alternative. Sie belegen weder einen garantierten
 Stopp noch die gleichzeitige Finanzierbarkeit aller Varianten.
 Die Prüfung geplanter Folgeschritte verwendet dieselbe Auswahl.
 
+**Reichweite auf den Stellungen aus [PR #38](https://github.com/LevelX2/NETGRID/pull/38).**
+Auf der Spielbasis `5ef49173bd` mit der Erweiterung aus `aebf3434cf`
+erreichten 14 der 337 ursprünglich fehlenden ICE-Einstiege die
+Planwahl, sechs vor HQ und acht vor F&E. Die 111 geprüften Einstiege
+an diesen beiden Zentralen sind der engere Vergleichsmaßstab. Die
+übrigen 226 betrafen Archiv und Remote-Forts. Bei identischem Verlauf
+bis zur einzeln umgeschalteten Entscheidung blieben in allen 73
+betroffenen Fenstern die bisherigen Erstbefehle erhalten. In zehn
+Fenstern kam mindestens ein Angebot hinzu. Nur B/040 bei Index 53
+wechselte von Wertung zu F&E-Schutz. Einfluss auf Spielausgänge und
+tatsächliche Rez-Wirkung bleiben offen. Für die nächste Prüfung sind
+insbesondere 20 wegen terminaler Gefahr aus dem freien Zusatzvergleich
+ausgeschlossene Zentralen-Einstiege sowie 23 Fälle mit unbestätigter
+Positionswirkung oder Rez-Kombination an bestehenden Remote-Forts relevant.
+
 #### Nutzen eines Geldschritts
 
 Die [Finanzierungsprüfung](../../../packages/ai/src/plans/corp-credit-use.ts)
