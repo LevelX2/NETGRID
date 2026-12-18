@@ -1,8 +1,23 @@
 # GitHub-Prüfläufe eingrenzen
 
 Für einen fehlgeschlagenen Lauf zuerst Commit, Job und erste konkrete
-Fehlermeldung feststellen. Der CI-Job `Test suite` aggregiert die beiden
-Pakettestgruppen; sein roter Status ist keine zusätzliche Fehlerursache.
+Fehlermeldung feststellen. Der Pflichtcheck `Test suite` ist nur grün,
+wenn alle Pakettestgruppen erfolgreich waren. Sein roter Status ist keine
+zusätzliche Fehlerursache.
+
+## Aufteilung der GitHub-Pakettests
+
+Die drei KI-Shards, Server, Web und der restliche Workspace laufen in
+getrennten Matrix-Jobs. Die Testfindung und die Root-Suite bleiben im Job
+für den restlichen Workspace. Die statischen Prüfungen sind unverändert.
+
+Der Server-Job nutzt einen Vitest-Worker. Damit konkurrieren die
+Server-Testdateien weder miteinander noch mit Web- oder Engine-Tests auf
+demselben Runner. Die Zeitlimits für einzelne Tests und für Matrix-Jobs
+bleiben unverändert. Bei einem neuen Timeout zuerst zwischen dem einzelnen
+Vitest-Test und dem gesamten GitHub-Job unterscheiden. Bleibt ein Test auch
+isoliert langsam, seinen Aufbau und seine Laufzeit messen, bevor Zeitlimits
+geändert werden. Anweisungen zur gezielten Ausführung stehen weiter unten.
 
 ## Browser-Testaufbau
 
