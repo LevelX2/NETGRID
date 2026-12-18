@@ -9,7 +9,9 @@ Definitionen kommen über die beiden Begegnungen hinweg mindestens einmal in
 einer der vier Listen vor. Das Vorhandensein im Deck ist kein Nachweis, dass die
 Karte oder ein bestimmter Karteneffekt in der Partie zum Einsatz kam.
 
-Aus dem Repository-Wurzelverzeichnis nacheinander ausführen:
+Die Tauschlisten dieses historischen Prüftreibers setzen die vier
+Standarddecks in Version `1.1.0` voraus. Für die damalige Reproduktion
+im Checkout der Cloud-Übergabe (`057285fd83`) nacheinander ausführen:
 
 ```sh
 NODE_OPTIONS=--max-old-space-size=620 node --import tsx scripts/check-maintenance-window-166-selfplay.mts a

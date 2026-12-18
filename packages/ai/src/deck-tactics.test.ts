@@ -32,10 +32,10 @@ function snapshot(id: string) {
 }
 
 it.each([
-  ["standard_runner_umweg_uebers_archiv", "archive_recovery", 3, 12, 2],
+  ["standard_runner_umweg_uebers_archiv", "archive_recovery", 3, 13, 2],
   ["standard_runner_restwert_express", "workshop_reinstallation", 3, 13, 3],
-  ["standard_corp_noch_eine_tuer", "ice_reserve", 5, 16, 3],
-  ["standard_corp_zoll_oder_zunder", "access_traps", 4, 3, 4],
+  ["standard_corp_noch_eine_tuer", "ice_reserve", 4, 16, 3],
+  ["standard_corp_zoll_oder_zunder", "access_traps", 3, 3, 4],
 ] as const)(
   "binds the reviewed mechanics for %s only",
   (id, tactic, sources, material, payoffs) => {

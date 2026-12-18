@@ -2804,14 +2804,13 @@ der Wiederaufbau der Creditreserve in den Restzug passen. Eine akute
 Schadensgefahr oder eine bereits ausgelöste Gefahr nach einem Run schützt
 den Puffer. Nach jeder Aktion werden die Angebote erneut geprüft.
 
-Bei „Restwert-Express“ kann jede abgeschlossene Programm- oder Hardwareinstallation
-„Frisch zusammengesteckt“ im selben Zug ermöglichen. Der Zentralplan prüft die
-aktuellen Runangebote auch nach Einbau aus der Hand. Ein finanzierbarer Folgezug mit Mehrfachzugriff erhöht
-den Wert einer bereits zugelassenen Werkstattvorbereitung. Die Werkstatt
-verlangt eine Aktion und Hardware in der Ablage. Der Runner muss dafür
-keinen Chip auf der Hand behalten. Die Rechnung mit gedruckten Kosten ist eine
-Planungshilfe. Erst die Engine-Angebote im jeweiligen Fenster bestätigen
-Einbau und Run.
+Bei „Restwert-Express“ zählt das Deckprofil die Werkstätten, die Hardware
+und die Vorbereitungen mit Einbau aus der Hand und anschließendem
+Mehrfachzugriff. Die Werkstatt benötigt eine Aktion und Hardware in der
+Ablage. Ihr Wiedereinbau zu Zugbeginn liefert keinen Handkarteneinbau für
+„Frisch zusammengesteckt“. Diese Vorbereitung braucht zwei Aktionen, einen
+Credit und ein eigenes bezahlbares Ziel aus der Hand. Erst nach dieser
+Installation bewertet die KI die von der Engine angebotenen Runziele.
 
 Eine begrenzte Stack-Sichtung mit optionaler Übernahme gefilterter
 Nicht-Programmkarten ist ein eigener Suchkopf. Die Aktionssemantik bindet

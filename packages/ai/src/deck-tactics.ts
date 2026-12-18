@@ -14,23 +14,23 @@ const reviewed: Readonly<
   Record<string, { version: string; hash: string; tactic: Tactic }>
 > = {
   standard_runner_umweg_uebers_archiv: {
-    version: "1.1.0",
-    hash: "standard-deck:33337689",
+    version: "1.2.0",
+    hash: "standard-deck:a2f0a8c4",
     tactic: "archive_recovery",
   },
   standard_runner_restwert_express: {
-    version: "1.1.0",
-    hash: "standard-deck:0ef87f75",
+    version: "1.2.0",
+    hash: "standard-deck:460cc17a",
     tactic: "workshop_reinstallation",
   },
   standard_corp_noch_eine_tuer: {
-    version: "1.1.0",
-    hash: "standard-deck:0b1cc027",
+    version: "1.2.0",
+    hash: "standard-deck:0b53e701",
     tactic: "ice_reserve",
   },
   standard_corp_zoll_oder_zunder: {
-    version: "1.1.0",
-    hash: "standard-deck:14c5509d",
+    version: "1.2.0",
+    hash: "standard-deck:32edbd7d",
     tactic: "access_traps",
   },
 };
@@ -100,7 +100,14 @@ export function buildDeckTactics(deck: AiDeckStrategyDeckSnapshot) {
         )
           sources += n;
         if (card.cardType === "hardware") material += n;
-        if (installationRun(cardId)) payoffs += n;
+        // A grip install can use the same hardware pool, but the workshop's
+        // own installation never satisfies that event's separate hand cost.
+        if (
+          e.runnerEventLongtail?.kind === "install_grip_then_central_run" &&
+          e.runnerEventLongtail.allowedTypes.includes("hardware") &&
+          e.runnerEventLongtail.additionalAccesses > 0
+        )
+          payoffs += n;
         break;
       case "ice_reserve":
         if (e.corpIceReserve?.preparation === "on_score") payoffs += n;
