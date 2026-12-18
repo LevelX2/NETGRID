@@ -48,7 +48,8 @@ export function corpSubroutineModeDefenseSignals(
       (basic.quote.subroutine.type === "end_the_run_unless_runner_pays" &&
         peak.quote.subroutine.type === "end_the_run_unless_runner_pays") ||
       (basic.quote.subroutine.type === "runner_lose_credits" &&
-        peak.quote.subroutine.type === "initiate_trace") ||
+        (peak.quote.subroutine.type === "initiate_trace" ||
+          peak.quote.subroutine.type === "end_the_run")) ||
       (basic.quote.subroutine.type === "runner_lose_actions" &&
         peak.quote.subroutine.type === "end_the_run")
     )

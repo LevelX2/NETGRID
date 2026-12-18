@@ -1,4 +1,5 @@
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 
 import {
   runnerStartOfTurnCreditProfile,
@@ -22,6 +23,8 @@ type BoundStartOfTurnOption = {
     | "credit_loss"
     | "credit_gain"
     | "optional_installed_card_conversion"
+    | "reserve_install"
+    | "grip_install"
     | "delayed_install_countdown";
   amount: number;
 };
@@ -102,6 +105,32 @@ function boundStartOfTurnOption(
   }
   if (!source?.definitionId) return undefined;
 
+  const engine = planningCardByDefinitionId(source.definitionId)?.engine;
+  if (
+    source.known &&
+    source.rezzed &&
+    !source.maintenance &&
+    source.owner === "runner" &&
+    source.controller === "runner"
+  ) {
+    const binding = {
+      optionId: option.id,
+      sourceCardInstanceId: source.instanceId,
+    };
+    if (
+      engine?.uniqueDirectLongtail?.kind ===
+      "runner_start_grip_install_then_overload"
+    )
+      return { ...binding, orderClass: "grip_install", amount: 0 };
+    if (
+      engine?.runnerReserveTrade &&
+      input.playerView.specialZones?.setAside.some(
+        (c) => c.known && c.programReserve?.sourceCardId === source.instanceId,
+      )
+    )
+      return { ...binding, orderClass: "reserve_install", amount: 0 };
+  }
+
   const profile = runnerStartOfTurnCreditProfile(source.definitionId);
   const randomEffectProfile = runnerStartOfTurnRandomEffectProfile(
     source.definitionId,
@@ -160,6 +189,10 @@ function startOfTurnOrderRank(
 ): number {
   // Resolve a guaranteed scoring effect before other due effects.
   if (orderClass === "delayed_agenda_score") return 5;
+  // Apply income first. Offer the reserved card before committing hand
+  // resources, so the subsequent hand evaluation sees the actual new rig.
+  if (orderClass === "reserve_install") return 1.5;
+  if (orderClass === "grip_install") return 1.25;
   // Credit losses resolve before gains. The order is neutral while sufficient
   // credits exist and strictly better for the Runner at the zero-credit floor.
   return orderClass === "random_effect"

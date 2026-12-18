@@ -1473,6 +1473,7 @@ export function selectedChoicesForDecision(
     input,
     action,
     choice,
+    currentPortfolio,
   );
   if (centralInstallRun)
     return resolved(centralInstallRun, "required_install_run_destination");
