@@ -3,7 +3,7 @@
   "catalogId": "netgrid-standard-decks-1.0.0",
   "version": "1.0.0",
   "status": "active",
-  "curatedAt": "2026-12-13",
+  "curatedAt": "2026-12-18",
   "decks": [
     {
       "standardDeckId": "standard_corp_express_shutdown",
@@ -11885,19 +11885,12 @@
     },
     {
       "standardDeckId": "standard_runner_umweg_uebers_archiv",
-      "version": "1.1.0",
-      "status": "active",
       "name": "Umweg übers Archiv",
-      "side": "runner",
-      "identityCardId": 587,
-      "cardPoolSnapshotId": "card-snapshot-0.8",
-      "cardPoolVersion": "maintenance-window",
-      "formatProfileId": "revised_constructed",
-      "formatProfileVersion": "classic-2026-12-06",
+      "status": "active",
       "cards": [
         {
           "cardId": 668,
-          "quantity": 4
+          "quantity": 3
         },
         {
           "cardId": 689,
@@ -11913,19 +11906,23 @@
         },
         {
           "cardId": 711,
-          "quantity": 3
+          "quantity": 2
         },
         {
           "cardId": 712,
-          "quantity": 3
+          "quantity": 2
+        },
+        {
+          "cardId": 716,
+          "quantity": 2
         },
         {
           "cardId": 718,
-          "quantity": 4
+          "quantity": 3
         },
         {
           "cardId": 719,
-          "quantity": 1
+          "quantity": 2
         },
         {
           "cardId": 1217,
@@ -11941,19 +11938,19 @@
         },
         {
           "cardId": 1222,
-          "quantity": 3
+          "quantity": 4
         },
         {
           "cardId": 1228,
-          "quantity": 2
+          "quantity": 1
         },
         {
           "cardId": 1238,
-          "quantity": 3
+          "quantity": 1
         },
         {
           "cardId": 1240,
-          "quantity": 3
+          "quantity": 2
         },
         {
           "cardId": 1244,
@@ -11961,27 +11958,43 @@
         },
         {
           "cardId": 1257,
+          "quantity": 1
+        },
+        {
+          "cardId": 1323,
+          "quantity": 2
+        },
+        {
+          "cardId": 1324,
+          "quantity": 1
+        },
+        {
+          "cardId": 1327,
           "quantity": 2
         }
       ],
+      "cardPoolVersion": "maintenance-window",
+      "version": "1.2.0",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
       "source": {
         "kind": "curated_local_deck",
         "sourceDeckId": "local_runner_umweg_uebers_archiv",
-        "sourceDeckVersion": "1.1.0"
+        "sourceDeckVersion": "1.2.0"
       }
     },
     {
       "standardDeckId": "standard_runner_restwert_express",
-      "version": "1.1.0",
-      "status": "active",
       "name": "Restwert-Express",
-      "side": "runner",
-      "identityCardId": 587,
-      "cardPoolSnapshotId": "card-snapshot-0.8",
-      "cardPoolVersion": "maintenance-window",
-      "formatProfileId": "revised_constructed",
-      "formatProfileVersion": "classic-2026-12-06",
+      "status": "active",
       "cards": [
+        {
+          "cardId": 633,
+          "quantity": 2
+        },
         {
           "cardId": 668,
           "quantity": 4
@@ -11996,11 +12009,11 @@
         },
         {
           "cardId": 714,
-          "quantity": 2
+          "quantity": 1
         },
         {
           "cardId": 718,
-          "quantity": 4
+          "quantity": 3
         },
         {
           "cardId": 733,
@@ -12008,7 +12021,7 @@
         },
         {
           "cardId": 1222,
-          "quantity": 2
+          "quantity": 3
         },
         {
           "cardId": 1224,
@@ -12027,10 +12040,6 @@
           "quantity": 1
         },
         {
-          "cardId": 1238,
-          "quantity": 1
-        },
-        {
           "cardId": 1240,
           "quantity": 3
         },
@@ -12044,38 +12053,50 @@
         },
         {
           "cardId": 1255,
-          "quantity": 2
+          "quantity": 1
         },
         {
           "cardId": 1256,
           "quantity": 2
+        },
+        {
+          "cardId": 1326,
+          "quantity": 1
         }
       ],
+      "cardPoolVersion": "maintenance-window",
+      "version": "1.2.0",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
       "source": {
         "kind": "curated_local_deck",
         "sourceDeckId": "local_runner_restwert_express",
-        "sourceDeckVersion": "1.1.0"
+        "sourceDeckVersion": "1.2.0"
       }
     },
     {
       "standardDeckId": "standard_corp_noch_eine_tuer",
-      "version": "1.1.0",
-      "status": "active",
       "name": "Noch eine Tür",
-      "side": "corp",
-      "identityCardId": 3,
-      "cardPoolSnapshotId": "card-snapshot-0.8",
-      "cardPoolVersion": "maintenance-window",
-      "formatProfileId": "revised_constructed",
-      "formatProfileVersion": "classic-2026-12-06",
+      "status": "active",
       "cards": [
         {
+          "cardId": 654,
+          "quantity": 2
+        },
+        {
           "cardId": 656,
-          "quantity": 3
+          "quantity": 2
+        },
+        {
+          "cardId": 657,
+          "quantity": 1
         },
         {
           "cardId": 688,
-          "quantity": 4
+          "quantity": 2
         },
         {
           "cardId": 690,
@@ -12086,20 +12107,16 @@
           "quantity": 3
         },
         {
-          "cardId": 697,
-          "quantity": 1
-        },
-        {
           "cardId": 703,
-          "quantity": 3
+          "quantity": 2
         },
         {
           "cardId": 704,
-          "quantity": 3
+          "quantity": 4
         },
         {
           "cardId": 705,
-          "quantity": 3
+          "quantity": 1
         },
         {
           "cardId": 1223,
@@ -12134,46 +12151,58 @@
           "quantity": 3
         },
         {
+          "cardId": 1246,
+          "quantity": 3
+        },
+        {
           "cardId": 1253,
-          "quantity": 2
+          "quantity": 1
         },
         {
           "cardId": 1254,
-          "quantity": 2
+          "quantity": 1
+        },
+        {
+          "cardId": 1319,
+          "quantity": 1
+        },
+        {
+          "cardId": 1321,
+          "quantity": 1
         }
       ],
+      "cardPoolVersion": "maintenance-window",
+      "version": "1.2.0",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
       "source": {
         "kind": "curated_local_deck",
         "sourceDeckId": "local_corp_noch_eine_tuer",
-        "sourceDeckVersion": "1.1.0"
+        "sourceDeckVersion": "1.2.0"
       }
     },
     {
       "standardDeckId": "standard_corp_zoll_oder_zunder",
-      "version": "1.1.0",
-      "status": "active",
       "name": "Zoll oder Zunder",
-      "side": "corp",
-      "identityCardId": 3,
-      "cardPoolSnapshotId": "card-snapshot-0.8",
-      "cardPoolVersion": "maintenance-window",
-      "formatProfileId": "revised_constructed",
-      "formatProfileVersion": "classic-2026-12-06",
+      "status": "active",
       "cards": [
         {
           "cardId": 638,
-          "quantity": 3
-        },
-        {
-          "cardId": 642,
-          "quantity": 1
+          "quantity": 2
         },
         {
           "cardId": 658,
-          "quantity": 3
+          "quantity": 2
         },
         {
           "cardId": 690,
+          "quantity": 4
+        },
+        {
+          "cardId": 695,
           "quantity": 2
         },
         {
@@ -12210,7 +12239,7 @@
         },
         {
           "cardId": 729,
-          "quantity": 3
+          "quantity": 4
         },
         {
           "cardId": 1218,
@@ -12222,21 +12251,32 @@
         },
         {
           "cardId": 1239,
-          "quantity": 2
+          "quantity": 1
         },
         {
           "cardId": 1241,
-          "quantity": 3
+          "quantity": 1
+        },
+        {
+          "cardId": 1246,
+          "quantity": 2
         },
         {
           "cardId": 1252,
-          "quantity": 2
+          "quantity": 1
         }
       ],
+      "cardPoolVersion": "maintenance-window",
+      "version": "1.2.0",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
       "source": {
         "kind": "curated_local_deck",
         "sourceDeckId": "local_corp_zoll_oder_zunder",
-        "sourceDeckVersion": "1.1.0"
+        "sourceDeckVersion": "1.2.0"
       }
     },
     {
@@ -13299,6 +13339,180 @@
       "source": {
         "kind": "curated_local_deck",
         "sourceDeckId": "local_corp_netzpolizei_nachtschicht",
+        "sourceDeckVersion": "1.0.0"
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_gestohlenes_feuer",
+      "name": "Gestohlenes Feuer",
+      "status": "active",
+      "cards": [
+        {
+          "cardId": 632,
+          "quantity": 3
+        },
+        {
+          "cardId": 647,
+          "quantity": 2
+        },
+        {
+          "cardId": 668,
+          "quantity": 2
+        },
+        {
+          "cardId": 685,
+          "quantity": 2
+        },
+        {
+          "cardId": 689,
+          "quantity": 2
+        },
+        {
+          "cardId": 693,
+          "quantity": 3
+        },
+        {
+          "cardId": 701,
+          "quantity": 2
+        },
+        {
+          "cardId": 713,
+          "quantity": 1
+        },
+        {
+          "cardId": 718,
+          "quantity": 3
+        },
+        {
+          "cardId": 719,
+          "quantity": 4
+        },
+        {
+          "cardId": 731,
+          "quantity": 3
+        },
+        {
+          "cardId": 733,
+          "quantity": 2
+        },
+        {
+          "cardId": 1217,
+          "quantity": 3
+        },
+        {
+          "cardId": 1220,
+          "quantity": 2
+        },
+        {
+          "cardId": 1222,
+          "quantity": 5
+        },
+        {
+          "cardId": 1322,
+          "quantity": 5
+        },
+        {
+          "cardId": 1325,
+          "quantity": 1
+        }
+      ],
+      "cardPoolVersion": "maintenance-window",
+      "version": "1.0.0",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "local_runner_gestohlenes_feuer",
+        "sourceDeckVersion": "1.0.0"
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_schichtwechsel",
+      "name": "Schichtwechsel",
+      "status": "active",
+      "cards": [
+        {
+          "cardId": 622,
+          "quantity": 2
+        },
+        {
+          "cardId": 648,
+          "quantity": 1
+        },
+        {
+          "cardId": 654,
+          "quantity": 3
+        },
+        {
+          "cardId": 656,
+          "quantity": 1
+        },
+        {
+          "cardId": 657,
+          "quantity": 3
+        },
+        {
+          "cardId": 684,
+          "quantity": 2
+        },
+        {
+          "cardId": 690,
+          "quantity": 6
+        },
+        {
+          "cardId": 704,
+          "quantity": 3
+        },
+        {
+          "cardId": 721,
+          "quantity": 2
+        },
+        {
+          "cardId": 722,
+          "quantity": 4
+        },
+        {
+          "cardId": 1223,
+          "quantity": 2
+        },
+        {
+          "cardId": 1227,
+          "quantity": 3
+        },
+        {
+          "cardId": 1246,
+          "quantity": 6
+        },
+        {
+          "cardId": 1316,
+          "quantity": 1
+        },
+        {
+          "cardId": 1317,
+          "quantity": 2
+        },
+        {
+          "cardId": 1318,
+          "quantity": 2
+        },
+        {
+          "cardId": 1320,
+          "quantity": 2
+        }
+      ],
+      "cardPoolVersion": "maintenance-window",
+      "version": "1.0.0",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "formatProfileId": "revised_constructed",
+      "formatProfileVersion": "classic-2026-12-06",
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "local_corp_schichtwechsel",
         "sourceDeckVersion": "1.0.0"
       }
     }

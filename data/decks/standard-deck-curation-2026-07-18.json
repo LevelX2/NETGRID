@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-standard-deck-curation-v1",
   "curationId": "netgrid-standard-deck-curation-2026-07-18",
-  "curatedAt": "2026-12-13",
+  "curatedAt": "2026-12-18",
   "policy": {
     "normalUiClassifications": ["standard"],
     "hiddenClassifications": ["internal_ai", "test_fixture", "retire"],
@@ -9,7 +9,7 @@
   },
   "localDeckLibrary": {
     "counts": {
-      "standard": 75,
+      "standard": 77,
       "internal_ai": 2,
       "retire": 1,
       "test_fixture": 10
@@ -633,6 +633,22 @@
         "classification": "standard",
         "reason": "user_requested_maintenance_window_revised_constructed",
         "standardDeckId": "standard_corp_zoll_oder_zunder"
+      },
+      {
+        "sourceDeckId": "local_runner_gestohlenes_feuer",
+        "name": "Gestohlenes Feuer",
+        "side": "runner",
+        "classification": "standard",
+        "reason": "user_requested_maintenance_window_revised_constructed",
+        "standardDeckId": "standard_runner_gestohlenes_feuer"
+      },
+      {
+        "sourceDeckId": "local_corp_schichtwechsel",
+        "name": "Schichtwechsel",
+        "side": "corp",
+        "classification": "standard",
+        "reason": "user_requested_maintenance_window_revised_constructed",
+        "standardDeckId": "standard_corp_schichtwechsel"
       },
       {
         "sourceDeckId": "local_corp_panzerverbund",
