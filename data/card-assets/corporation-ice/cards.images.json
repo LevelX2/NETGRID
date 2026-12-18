@@ -3,8 +3,15 @@
   "status": "complete",
   "imageFormat": "full_card",
   "assetDirectory": "generated-corporation-ice",
-  "languages": ["en"],
-  "sourceSetIds": ["originalset-v1", "proteus", "classic"],
+  "languages": [
+    "en",
+    "fr"
+  ],
+  "sourceSetIds": [
+    "originalset-v1",
+    "proteus",
+    "classic"
+  ],
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
   "frameSHA256": "6a892ea4fc13d8d644195b423d82aacea1f45be0b4662157984a6f629d3d40fb",
   "rendererSHA256": "e4d4a1e82ce4726544f97bfa9224089de0148c85501123e7e6cfdc4156b95918",
@@ -16,11 +23,15 @@
       "collectorNumber": "221",
       "title": {
         "en": "Asp",
-        "de": "Aspisviper"
+        "de": "Aspisviper",
+        "fr": "Asp"
       },
       "printedSpecSHA256": "94339a248ca3e8b8906e059bfc606c339fe29300c0912f723479b85bb7e2a8d5",
       "rulesTextSHA256": "aa8959e92a94345b0ef0e71b6d65dd8bf51dd7d5e9a33790a746c4f5f37b73ce",
-      "subtypes": ["flatline", "sentry"],
+      "subtypes": [
+        "flatline",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -53,6 +64,10 @@
           "limit": 982,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_221_asp-fr-e615561894199249.webp",
+        "sha256": "e6155618941992491a4f3d09cfe3f61d00fc35c07fb003ca653ff6db959d5539"
       }
     },
     {
@@ -62,11 +77,14 @@
       "collectorNumber": "222",
       "title": {
         "en": "Ball and Chain",
-        "de": "Kugel und Kette"
+        "de": "Kugel und Kette",
+        "fr": "Ball and Chain"
       },
       "printedSpecSHA256": "22dde9edb58549db987aad4960d60a132a2b6044712c59c3706680eb2aca8811",
       "rulesTextSHA256": "d605a01fd0fb7352124c90b5c532e9ec464786427ece1c5e281f82c3d9ad90e8",
-      "subtypes": ["code gate"],
+      "subtypes": [
+        "code gate"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "code_gate"
@@ -99,6 +117,10 @@
           "limit": 746,
           "lineCount": 9
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_222_ball-and-chain-fr-5b2f8678aeeec221.webp",
+        "sha256": "5b2f8678aeeec2216f6700e60eeb4638e2df4fbeacdb155888ff6cd4cf8e7f69"
       }
     },
     {
@@ -108,11 +130,15 @@
       "collectorNumber": "223",
       "title": {
         "en": "Banpei",
-        "de": "Banpei"
+        "de": "Banpei",
+        "fr": "Banpei"
       },
       "printedSpecSHA256": "d2bd685a5cee1953ac50e43442f4156131985e73a4bc55aa4bba1fd1c9427b4d",
       "rulesTextSHA256": "73d5d3726cd32a9a0b1165c71364df90e4a7eb3ba5f67d0b1fbb5831b37a133f",
-      "subtypes": ["killer", "sentry"],
+      "subtypes": [
+        "killer",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -145,6 +171,10 @@
           "limit": 982,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_223_banpei-fr-31fc66b19fab66b4.webp",
+        "sha256": "31fc66b19fab66b454562962533e8ada4e66a4402b189f011332449ff593c00d"
       }
     },
     {
@@ -154,11 +184,16 @@
       "collectorNumber": "224",
       "title": {
         "en": "Bolter Cluster",
-        "de": "Bolter-Batterie"
+        "de": "Bolter-Batterie",
+        "fr": "Bolter Cluster"
       },
       "printedSpecSHA256": "b030ce53af1fa8b5581269f1fbe8e4f4aef830f24fbe18baf82d6c63130680f7",
       "rulesTextSHA256": "7cb0fad15e570c0dacb251d90a83283ef21f018444bd8322f33fd5abeb6e524e",
-      "subtypes": ["ap", "hellbolt", "sentry"],
+      "subtypes": [
+        "ap",
+        "hellbolt",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -191,6 +226,10 @@
           "limit": 982,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_224_bolter-cluster-fr-68d2b257e52f85e5.webp",
+        "sha256": "68d2b257e52f85e571182631f1fbc14975a63863ab1584c8a94bba8a2e240ef6"
       }
     },
     {
@@ -200,11 +239,15 @@
       "collectorNumber": "225",
       "title": {
         "en": "Canis Major",
-        "de": "Großer Hund"
+        "de": "Großer Hund",
+        "fr": "Canis Major"
       },
       "printedSpecSHA256": "3b6422865a95572b151d79f55cce06f81e5f81d8af15eb0d2e8f33cb64ae70f0",
       "rulesTextSHA256": "849610dffef3d60041aa17e5e12f2b8d3760c734a607bcbf91906177fa351a20",
-      "subtypes": ["sentry", "watchdog"],
+      "subtypes": [
+        "sentry",
+        "watchdog"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -237,6 +280,10 @@
           "limit": 982,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_225_canis-major-fr-ccc5e8dacf956f11.webp",
+        "sha256": "ccc5e8dacf956f11fc2ee2bcdb8e65939d289c7e76cb567994268f23c3122866"
       }
     },
     {
@@ -246,11 +293,15 @@
       "collectorNumber": "226",
       "title": {
         "en": "Canis Minor",
-        "de": "Kleiner Hund"
+        "de": "Kleiner Hund",
+        "fr": "Canis Minor"
       },
       "printedSpecSHA256": "8a9fb2f3e5de0ca9097e0dd48ac510b8968870fd2c14305f48a007c9ae1f0fff",
       "rulesTextSHA256": "ba75ef2d23ce24dfae39e1385cd11f2e6d91ae2ea8bb8ca3d8203ac3a8064e34",
-      "subtypes": ["sentry", "watchdog"],
+      "subtypes": [
+        "sentry",
+        "watchdog"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -283,6 +334,10 @@
           "limit": 982,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_226_canis-minor-fr-68c846e3838908ca.webp",
+        "sha256": "68c846e3838908cac3e8d2d1a80e083f47416dcdec98ee5313c61c5be2215a21"
       }
     },
     {
@@ -292,11 +347,17 @@
       "collectorNumber": "227",
       "title": {
         "en": "Cerberus",
-        "de": "Cerberus"
+        "de": "Cerberus",
+        "fr": "Cerberus"
       },
       "printedSpecSHA256": "d75c9b2f1034af869c8449e01c3eb2cffef63094a01b637b71447953b83a0d64",
       "rulesTextSHA256": "abae1c45cb17e54f1c504e2488589e6ab4ce7a02aac76e4bae224cd0e62dc367",
-      "subtypes": ["ap", "black ice", "hellhound", "sentry"],
+      "subtypes": [
+        "ap",
+        "black ice",
+        "hellhound",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -329,6 +390,10 @@
           "limit": 982,
           "lineCount": 8
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_227_cerberus-fr-725eacacd3e0f2bf.webp",
+        "sha256": "725eacacd3e0f2bf8a339e434e81377190a740d5a1765e412b33fa7895d9c879"
       }
     },
     {
@@ -338,11 +403,17 @@
       "collectorNumber": "228",
       "title": {
         "en": "Cinderella",
-        "de": "Aschenputtel"
+        "de": "Aschenputtel",
+        "fr": "Cinderella"
       },
       "printedSpecSHA256": "8afb661b70b9a5d944d47a8257117405f1e845d6fc30d69f4f0af78a7be531e0",
       "rulesTextSHA256": "22ec371b2f4d3249b7ac4bb065cd2b1db0d9423a27fd01243cdff7bd60f29414",
-      "subtypes": ["ap", "black ice", "firestarter", "sentry"],
+      "subtypes": [
+        "ap",
+        "black ice",
+        "firestarter",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -375,6 +446,10 @@
           "limit": 982,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_228_cinderella-fr-c1d9d848dd1a413e.webp",
+        "sha256": "c1d9d848dd1a413e6199380df3268b6e8448afd4621780acd8967f534bc73994"
       }
     },
     {
@@ -384,11 +459,17 @@
       "collectorNumber": "229",
       "title": {
         "en": "Code Corpse",
-        "de": "Codeleiche"
+        "de": "Codeleiche",
+        "fr": "Code Corpse"
       },
       "printedSpecSHA256": "47b39f9d7ce74ea04f83abd07d38d11a1cb4191a6da3fc157bdccaf12cfdef5a",
       "rulesTextSHA256": "4a86ee969c043c517b885523f627ce7345cdef978ccf5450cd6f9bb2d2d87dca",
-      "subtypes": ["ap", "ice", "sentry", "zombie"],
+      "subtypes": [
+        "ap",
+        "ice",
+        "sentry",
+        "zombie"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -421,6 +502,10 @@
           "limit": 982,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_229_code-corpse-fr-afefb03a56310c45.webp",
+        "sha256": "afefb03a56310c45a42248207bc546f3ad748c91e2d5e763ba4d09bc86a0f2fc"
       }
     },
     {
@@ -430,11 +515,14 @@
       "collectorNumber": "230",
       "title": {
         "en": "Cortical Scanner",
-        "de": "Kortexscanner"
+        "de": "Kortexscanner",
+        "fr": "Cortical Scanner"
       },
       "printedSpecSHA256": "95815c3bd06bdacf75b5e1ed4aa9bd4a057bdb4a3d31a6cade5d403a8f164d7b",
       "rulesTextSHA256": "289d2aaff3e67d7ef307467bf08aa5be5e5d351d9ec13a6b84aa9f0f48c9d7e9",
-      "subtypes": ["code gate"],
+      "subtypes": [
+        "code gate"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "code_gate"
@@ -467,6 +555,10 @@
           "limit": 746,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_230_cortical-scanner-fr-ceadfc17f252f3bd.webp",
+        "sha256": "ceadfc17f252f3bdbc5a4eb5f2ceea3ac0247410bb426f6a4d203324611775bf"
       }
     },
     {
@@ -476,11 +568,17 @@
       "collectorNumber": "231",
       "title": {
         "en": "Cortical Scrub",
-        "de": "Kortexlöschung"
+        "de": "Kortexlöschung",
+        "fr": "Cortical Scrub"
       },
       "printedSpecSHA256": "cfa7f01dbdd6876faa26ea17d2a8293a498eb7322880b68e54ff19c6512e3d03",
       "rulesTextSHA256": "beec3dd1a19911ee0f3a25cf014f19bb23e5eeaffb2785c81525960bb68a1798",
-      "subtypes": ["ap", "black ice", "brainwipe", "sentry"],
+      "subtypes": [
+        "ap",
+        "black ice",
+        "brainwipe",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -513,6 +611,10 @@
           "limit": 982,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_231_cortical-scrub-fr-b1d32153ceb38583.webp",
+        "sha256": "b1d32153ceb38583480aa0ec2a4079036d3cc7d4d9f6795871cd38cf2021fab6"
       }
     },
     {
@@ -522,11 +624,14 @@
       "collectorNumber": "232",
       "title": {
         "en": "Crystal Wall",
-        "de": "Kristallwall"
+        "de": "Kristallwall",
+        "fr": "Crystal Wall"
       },
       "printedSpecSHA256": "78fe716b0633ead8acbb2df8d20f144209fc213d5de28b15632f53565e34ae6a",
       "rulesTextSHA256": "73e665c4fd8aea941bec5f02f4b5b29426bdc3c81a00abed1b5123286edad08b",
-      "subtypes": ["wall"],
+      "subtypes": [
+        "wall"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "wall"
@@ -559,6 +664,10 @@
           "limit": 746,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_232_crystal-wall-fr-373bc55149eb829b.webp",
+        "sha256": "373bc55149eb829bf6f681ecfed6dd09f74187f083c072264860e409b6cede90"
       }
     },
     {
@@ -568,11 +677,15 @@
       "collectorNumber": "233",
       "title": {
         "en": "D'Arc Knight",
-        "de": "D’Arc-Ritter"
+        "de": "D’Arc-Ritter",
+        "fr": "D'Arc Knight"
       },
       "printedSpecSHA256": "640e56b9273643689d926a9372debfc8d17d60b7067516021b9e218f793f1560",
       "rulesTextSHA256": "73d5d3726cd32a9a0b1165c71364df90e4a7eb3ba5f67d0b1fbb5831b37a133f",
-      "subtypes": ["killer", "sentry"],
+      "subtypes": [
+        "killer",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -605,6 +718,10 @@
           "limit": 982,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_233_d-arc-knight-fr-2e08925ef0b12044.webp",
+        "sha256": "2e08925ef0b12044032565652fe5ac3b7c831306c1e5341d747a240788a04b0f"
       }
     },
     {
@@ -614,11 +731,16 @@
       "collectorNumber": "234",
       "title": {
         "en": "Data Darts",
-        "de": "Datenpfeile"
+        "de": "Datenpfeile",
+        "fr": "Data Darts"
       },
       "printedSpecSHA256": "901ce0c15c15a65426d7f95818016dd2fe422d67510583b8715f9f35abf84ac5",
       "rulesTextSHA256": "0d53682804fc764550cc5abdb0ccefd9430d2fe8144186b30a1cdd952cbf7c45",
-      "subtypes": ["ap", "hellbolt", "sentry"],
+      "subtypes": [
+        "ap",
+        "hellbolt",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -651,6 +773,10 @@
           "limit": 982,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_234_data-darts-fr-487cdfe3c78531d1.webp",
+        "sha256": "487cdfe3c78531d1defe4a2634cb62772cb20631d75923bdd6132da0ea584cde"
       }
     },
     {
@@ -660,11 +786,15 @@
       "collectorNumber": "235",
       "title": {
         "en": "Data Naga",
-        "de": "Daten-Naga"
+        "de": "Daten-Naga",
+        "fr": "Data Naga"
       },
       "printedSpecSHA256": "947b20cfa0c4b3987e88f4684e1129f2e943b33afeaec42f4428c0c6deec2eb8",
       "rulesTextSHA256": "73d5d3726cd32a9a0b1165c71364df90e4a7eb3ba5f67d0b1fbb5831b37a133f",
-      "subtypes": ["killer", "sentry"],
+      "subtypes": [
+        "killer",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -697,6 +827,10 @@
           "limit": 982,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_235_data-naga-fr-4c69504828aeb430.webp",
+        "sha256": "4c69504828aeb4300e3b10875af030ed4ea3ca474340a53651c1cd12feaa4536"
       }
     },
     {
@@ -706,11 +840,14 @@
       "collectorNumber": "236",
       "title": {
         "en": "Data Raven",
-        "de": "Datenrabe"
+        "de": "Datenrabe",
+        "fr": "Data Raven"
       },
       "printedSpecSHA256": "80931a44fd3bae016d2fe12ca72b34027eff4c567205905ab7b32732df335423",
       "rulesTextSHA256": "724fb506cc662dae2447db28fe505faff8c1914247e9f50886eafac532630f28",
-      "subtypes": ["sentry"],
+      "subtypes": [
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -743,6 +880,10 @@
           "limit": 982,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_236_data-raven-fr-9d3358d41f360028.webp",
+        "sha256": "9d3358d41f3600289bce17c5e19bc2c0fc8b5da081f136df9028671558dfeaf2"
       }
     },
     {
@@ -752,11 +893,14 @@
       "collectorNumber": "237",
       "title": {
         "en": "Data Wall",
-        "de": "Datenwall"
+        "de": "Datenwall",
+        "fr": "Data Wall"
       },
       "printedSpecSHA256": "6d2f44c8549ef550761a22a8ceb2a160a6f10bbf8d6d681865642882e49c9cd3",
       "rulesTextSHA256": "73e665c4fd8aea941bec5f02f4b5b29426bdc3c81a00abed1b5123286edad08b",
-      "subtypes": ["wall"],
+      "subtypes": [
+        "wall"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "wall"
@@ -789,6 +933,10 @@
           "limit": 746,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_237_data-wall-fr-e6511931de69acb1.webp",
+        "sha256": "e6511931de69acb16f49fba5875f28641353ebc719c37aacd3738b307f16d905"
       }
     },
     {
@@ -798,11 +946,14 @@
       "collectorNumber": "238",
       "title": {
         "en": "Data Wall 2.0",
-        "de": "Datenwall 2.0"
+        "de": "Datenwall 2.0",
+        "fr": "Data Wall 2.0"
       },
       "printedSpecSHA256": "d65efe3cd5e3fbb84f4b5db5c6ed39f362910e302e32a7837682688fa5415b7d",
       "rulesTextSHA256": "73e665c4fd8aea941bec5f02f4b5b29426bdc3c81a00abed1b5123286edad08b",
-      "subtypes": ["wall"],
+      "subtypes": [
+        "wall"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "wall"
@@ -835,6 +986,10 @@
           "limit": 746,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_238_data-wall-2-0-fr-b65db2ba068ac0e9.webp",
+        "sha256": "b65db2ba068ac0e9b56c2c507723a387164061b1a959889d345d7186abc43100"
       }
     },
     {
@@ -844,11 +999,14 @@
       "collectorNumber": "239",
       "title": {
         "en": "Endless Corridor",
-        "de": "Endloser Korridor"
+        "de": "Endloser Korridor",
+        "fr": "Endless Corridor"
       },
       "printedSpecSHA256": "588aea10ae1080c281211d3669a5f3625809b9dee76167828e325a12315964ea",
       "rulesTextSHA256": "e54bba9e386b6844f219556d00b6210e51edfe2aeca065ffc70a166d4686fc28",
-      "subtypes": ["code gate"],
+      "subtypes": [
+        "code gate"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "code_gate"
@@ -881,6 +1039,10 @@
           "limit": 746,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_239_endless-corridor-fr-97915330ad161f68.webp",
+        "sha256": "97915330ad161f687287096fa5810f177b84391c4ab9a7b3d91a6b39e878d2e3"
       }
     },
     {
@@ -890,11 +1052,15 @@
       "collectorNumber": "240",
       "title": {
         "en": "Fang",
-        "de": "Reißzahn"
+        "de": "Reißzahn",
+        "fr": "Fang"
       },
       "printedSpecSHA256": "1ed268920e0cc90748cf3391d2c5d8b4b3a493fac756d347412701a20e36f31b",
       "rulesTextSHA256": "292a818cb64e615df32f9dc81ab10437022fb59b8aa6dd66d253b5d329b95156",
-      "subtypes": ["pit bull", "sentry"],
+      "subtypes": [
+        "pit bull",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -927,6 +1093,10 @@
           "limit": 982,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_240_fang-fr-4aac7cd2598213ad.webp",
+        "sha256": "4aac7cd2598213add21f9aa1c5b1ef97d60d7a7b1b828478fa085129fc363fdb"
       }
     },
     {
@@ -936,11 +1106,15 @@
       "collectorNumber": "241",
       "title": {
         "en": "Fang 2.0",
-        "de": "Reißzahn 2.0"
+        "de": "Reißzahn 2.0",
+        "fr": "Fang 2.0"
       },
       "printedSpecSHA256": "7cab3d386d41676fd603926422414551c2b7cae30e43c77512e38872eee10985",
       "rulesTextSHA256": "1210633aa55354a87c3d9ff03032b9f6e81c4b60616fd6bd7b4a2304ca90a865",
-      "subtypes": ["pit bull", "sentry"],
+      "subtypes": [
+        "pit bull",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -973,6 +1147,10 @@
           "limit": 982,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_241_fang-2-0-fr-374dc13ccac320ec.webp",
+        "sha256": "374dc13ccac320ec9052df2d256e0e6661488880a8eb8c568e140bb7e38a7dd1"
       }
     },
     {
@@ -982,11 +1160,16 @@
       "collectorNumber": "242",
       "title": {
         "en": "Fatal Attractor",
-        "de": "Tödliche Anziehung"
+        "de": "Tödliche Anziehung",
+        "fr": "Fatal Attractor"
       },
       "printedSpecSHA256": "6f3910bf2bb4de0439a682ff769b685fe8633449e551d4c9107155fdb49be256",
       "rulesTextSHA256": "c47d10fa2772c1e5e747362469b239d52e1eea58bd6a51568ebbd537acbb0296",
-      "subtypes": ["ap", "black ice", "sentry"],
+      "subtypes": [
+        "ap",
+        "black ice",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -1019,6 +1202,10 @@
           "limit": 982,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_242_fatal-attractor-fr-6d615cb2ef2324e1.webp",
+        "sha256": "6d615cb2ef2324e1bb48b5639fdc4c19148ffb1398ec6dc054984ffec40b0955"
       }
     },
     {
@@ -1028,11 +1215,15 @@
       "collectorNumber": "243",
       "title": {
         "en": "Fetch 4.0.1",
-        "de": "Fetch 4.0.1"
+        "de": "Fetch 4.0.1",
+        "fr": "Fetch 4.0.1"
       },
       "printedSpecSHA256": "37cd813d511296ba5047de598fb57b8420b354ac2ce4c28a1eaf99d759841905",
       "rulesTextSHA256": "52aeece017dc43262c3d061119cb122bb358e5208d46b1f56ce6f5e482e27e3c",
-      "subtypes": ["bloodhound", "sentry"],
+      "subtypes": [
+        "bloodhound",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -1065,6 +1256,10 @@
           "limit": 982,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_243_fetch-4-0-1-fr-db931d5ea7a0f90e.webp",
+        "sha256": "db931d5ea7a0f90ec47cc7f097cc00db9871a7743bc58f368766818e21f36185"
       }
     },
     {
@@ -1074,11 +1269,14 @@
       "collectorNumber": "244",
       "title": {
         "en": "Filter",
-        "de": "Filter"
+        "de": "Filter",
+        "fr": "Filter"
       },
       "printedSpecSHA256": "79e1d5eab57915ce0304b332c60420022fb537ad06c2ce25626b6e378fc29d4e",
       "rulesTextSHA256": "73e665c4fd8aea941bec5f02f4b5b29426bdc3c81a00abed1b5123286edad08b",
-      "subtypes": ["code gate"],
+      "subtypes": [
+        "code gate"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "code_gate"
@@ -1111,6 +1309,10 @@
           "limit": 746,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_244_filter-fr-26860594bdae52ec.webp",
+        "sha256": "26860594bdae52ecf65800f2c1747bf9c08e1fc59e2d11cae906e33bc460cf0d"
       }
     },
     {
@@ -1120,11 +1322,14 @@
       "collectorNumber": "245",
       "title": {
         "en": "Fire Wall",
-        "de": "Feuerwall"
+        "de": "Feuerwall",
+        "fr": "Fire Wall"
       },
       "printedSpecSHA256": "2c4f45f53f76df85c84b8ae1f30657f5f54e79a9cc6951afc36dd8dca0e9dbc3",
       "rulesTextSHA256": "73e665c4fd8aea941bec5f02f4b5b29426bdc3c81a00abed1b5123286edad08b",
-      "subtypes": ["wall"],
+      "subtypes": [
+        "wall"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "wall"
@@ -1157,6 +1362,10 @@
           "limit": 746,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_245_fire-wall-fr-0047aa23fd5829d5.webp",
+        "sha256": "0047aa23fd5829d5d55a46ad1b685bc862643af44a0ad7f09fc346ce4dfcd7d2"
       }
     },
     {
@@ -1166,11 +1375,15 @@
       "collectorNumber": "246",
       "title": {
         "en": "Fragmentation Storm",
-        "de": "Fragmentierungssturm"
+        "de": "Fragmentierungssturm",
+        "fr": "Fragmentation Storm"
       },
       "printedSpecSHA256": "d174678d99256da78b41a7d2697d71109d2338ea2d29d1ce9470e00064d46106",
       "rulesTextSHA256": "1f1eec9f5019463eedfbe75384da27823c4edc416383a27dd54f0c8486469c38",
-      "subtypes": ["flatline", "sentry"],
+      "subtypes": [
+        "flatline",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -1203,6 +1416,10 @@
           "limit": 982,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_246_fragmentation-storm-fr-6c66a0dd56d7d030.webp",
+        "sha256": "6c66a0dd56d7d03021f9f7c0103e55235dd602ac73bf5ce9c867e7c979043934"
       }
     },
     {
@@ -1212,11 +1429,14 @@
       "collectorNumber": "247",
       "title": {
         "en": "Haunting Inquisition",
-        "de": "Geisterinquisition"
+        "de": "Geisterinquisition",
+        "fr": "Haunting Inquisition"
       },
       "printedSpecSHA256": "d9eab94b472189b8a81cfae7f58f7f1a624306b63df401b08b8ded3d89633b3b",
       "rulesTextSHA256": "8deb58364cef123191cc65b10cdda67a595f352e377f525d90ca78024cf9cbee",
-      "subtypes": ["code gate"],
+      "subtypes": [
+        "code gate"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "code_gate"
@@ -1249,6 +1469,10 @@
           "limit": 746,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_247_haunting-inquisition-fr-297ee9c747f2d058.webp",
+        "sha256": "297ee9c747f2d0588be0b866b7568d3bb1eb284b110a5ab483267206358ca4d0"
       }
     },
     {
@@ -1258,11 +1482,17 @@
       "collectorNumber": "248",
       "title": {
         "en": "Homewrecker™",
-        "de": "Heimzerstörer™"
+        "de": "Heimzerstörer™",
+        "fr": "Homewrecker™"
       },
       "printedSpecSHA256": "7826802ad4bcddf27566aa7bee7c7334d8107a0123189ef38f6c058b8e01d706",
       "rulesTextSHA256": "45ea86080c2f295869097b62f14ba7dbcd510acbcc0cbf05560b0099c6442b83",
-      "subtypes": ["ap", "black ice", "firestarter", "sentry"],
+      "subtypes": [
+        "ap",
+        "black ice",
+        "firestarter",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -1295,6 +1525,10 @@
           "limit": 982,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_248_homewrecker-fr-c7bfcda9ae2e4125.webp",
+        "sha256": "c7bfcda9ae2e4125210ad357747d0a7d9da9fa967d6363f51b9bcb1e5df572fe"
       }
     },
     {
@@ -1304,11 +1538,15 @@
       "collectorNumber": "249",
       "title": {
         "en": "Hunter",
-        "de": "Jäger"
+        "de": "Jäger",
+        "fr": "Hunter"
       },
       "printedSpecSHA256": "277ab13c8288e1067f3d041e8676d3f202fc9fc44efa131268b16bb151e6491d",
       "rulesTextSHA256": "be1f8e423366b3bc9cfa086ae340ebd89d9dbaa201a81af3ca4115ca89d81cba",
-      "subtypes": ["bloodhound", "sentry"],
+      "subtypes": [
+        "bloodhound",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -1341,6 +1579,10 @@
           "limit": 982,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_249_hunter-fr-22c2d8cb3f47a5b4.webp",
+        "sha256": "22c2d8cb3f47a5b4c0c5ff0cd8c9c3c166fe07816aa939f48e64155a13903a7b"
       }
     },
     {
@@ -1350,11 +1592,15 @@
       "collectorNumber": "250",
       "title": {
         "en": "Ice Pick Willie",
-        "de": "Eispickel-Willie"
+        "de": "Eispickel-Willie",
+        "fr": "Ice Pick Willie"
       },
       "printedSpecSHA256": "a02fef0de36a88c739de5dafd44d9c36979f656ad05111af644e2680fbf8718b",
       "rulesTextSHA256": "73d5d3726cd32a9a0b1165c71364df90e4a7eb3ba5f67d0b1fbb5831b37a133f",
-      "subtypes": ["killer", "sentry"],
+      "subtypes": [
+        "killer",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -1387,6 +1633,10 @@
           "limit": 982,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_250_ice-pick-willie-fr-bbaf1cebb0488d30.webp",
+        "sha256": "bbaf1cebb0488d300e0f62230aeb6d65dfdb64c41edceb67ed329ae7c823de14"
       }
     },
     {
@@ -1396,11 +1646,15 @@
       "collectorNumber": "251",
       "title": {
         "en": "Jack Attack",
-        "de": "Steckerangriff"
+        "de": "Steckerangriff",
+        "fr": "Jack Attack"
       },
       "printedSpecSHA256": "96a8826ad3bba99e1f1215e41494c8459ed8a479f5f94dc6f11b1a32f401d64b",
       "rulesTextSHA256": "697e0c0f8e1edcad8c4d9ed44adbbe2708abe7e4731fa985fc459a947da90230",
-      "subtypes": ["ap", "sentry"],
+      "subtypes": [
+        "ap",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -1433,6 +1687,10 @@
           "limit": 982,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_251_jack-attack-fr-1f886db3029446bb.webp",
+        "sha256": "1f886db3029446bb0901b4617593070daf72c0cf0570388a4c81d8dfda0dfccb"
       }
     },
     {
@@ -1442,11 +1700,14 @@
       "collectorNumber": "252",
       "title": {
         "en": "Keeper",
-        "de": "Hüter"
+        "de": "Hüter",
+        "fr": "Keeper"
       },
       "printedSpecSHA256": "a16e300f3bc077856c8328d3f7cdd9da850e9612cbe1ec4e67a47bba2233c86a",
       "rulesTextSHA256": "73e665c4fd8aea941bec5f02f4b5b29426bdc3c81a00abed1b5123286edad08b",
-      "subtypes": ["code gate"],
+      "subtypes": [
+        "code gate"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "code_gate"
@@ -1479,6 +1740,10 @@
           "limit": 746,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_252_keeper-fr-3ce5ed59662b88ac.webp",
+        "sha256": "3ce5ed59662b88acfa5a5f5a391996ec0827420ce48616159ec968e13c6174e7"
       }
     },
     {
@@ -1488,11 +1753,14 @@
       "collectorNumber": "253",
       "title": {
         "en": "Laser Wire",
-        "de": "Laserdraht"
+        "de": "Laserdraht",
+        "fr": "Laser Wire"
       },
       "printedSpecSHA256": "a8f4181705c22ac0c1a43fd696e7dbadef8623c06b2049ee6b8fcd37d04c4bc2",
       "rulesTextSHA256": "fb49050d6ef3963207dc39c13f238114406fae66cf05ce98952fdbe1740c3d1f",
-      "subtypes": ["wall"],
+      "subtypes": [
+        "wall"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "wall"
@@ -1525,6 +1793,10 @@
           "limit": 746,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_253_laser-wire-fr-4c2c0825bd98406f.webp",
+        "sha256": "4c2c0825bd98406f2b321cbe706562bfb80b6017e9decdb06a6370cf4b0346b5"
       }
     },
     {
@@ -1534,11 +1806,16 @@
       "collectorNumber": "254",
       "title": {
         "en": "Liche",
-        "de": "Lich"
+        "de": "Lich",
+        "fr": "Liche"
       },
       "printedSpecSHA256": "495d65c21a9b2e9c58936b6ceb6585d9b8f52989bded90562eddff013688596c",
       "rulesTextSHA256": "bc901dd94d52c4aa922542d00032edbbb963e7d55eff4e9e93e796a8c3e2af18",
-      "subtypes": ["ap", "black ice", "sentry"],
+      "subtypes": [
+        "ap",
+        "black ice",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -1571,6 +1848,10 @@
           "limit": 982,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_254_liche-fr-ff2c7569865eadd3.webp",
+        "sha256": "ff2c7569865eadd329108bc37e90e46e5babc5cf55518670395b993672ab5a41"
       }
     },
     {
@@ -1580,11 +1861,18 @@
       "collectorNumber": "255",
       "title": {
         "en": "Mastiff",
-        "de": "Mastiff"
+        "de": "Mastiff",
+        "fr": "Mastiff"
       },
       "printedSpecSHA256": "f3bcf022aadc13df53538541ee995fc3d0eecf91e9b2531ccda90e3e36d650e0",
       "rulesTextSHA256": "390fafa5aaf702458ccf3cd1b7087eb3afa3a91af7879055b8338a94859d6be5",
-      "subtypes": ["ap", "black ice", "hellhound", "sentry", "watchdog"],
+      "subtypes": [
+        "ap",
+        "black ice",
+        "hellhound",
+        "sentry",
+        "watchdog"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -1617,6 +1905,10 @@
           "limit": 982,
           "lineCount": 9
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_255_mastiff-fr-b2c6e73e5190e9df.webp",
+        "sha256": "b2c6e73e5190e9df62fc487804fc0af901747401a4d11a2a2cb7a0354e8db991"
       }
     },
     {
@@ -1626,11 +1918,14 @@
       "collectorNumber": "256",
       "title": {
         "en": "Mazer",
-        "de": "Labyrinthbauer"
+        "de": "Labyrinthbauer",
+        "fr": "Mazer"
       },
       "printedSpecSHA256": "9691d1231852aa3c915bfb0f3d0c2d4fb1c77aa0f9bd5dd9c0785b153c00cef3",
       "rulesTextSHA256": "73e665c4fd8aea941bec5f02f4b5b29426bdc3c81a00abed1b5123286edad08b",
-      "subtypes": ["code gate"],
+      "subtypes": [
+        "code gate"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "code_gate"
@@ -1663,6 +1958,10 @@
           "limit": 746,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_256_mazer-fr-57ada2361e05cfb7.webp",
+        "sha256": "57ada2361e05cfb7d0b7bd312243195778356e265ba4f8b45f654f8ac4db3779"
       }
     },
     {
@@ -1672,11 +1971,14 @@
       "collectorNumber": "257",
       "title": {
         "en": "Nerve Labyrinth",
-        "de": "Nervenlabyrinth"
+        "de": "Nervenlabyrinth",
+        "fr": "Nerve Labyrinth"
       },
       "printedSpecSHA256": "f06592fcead2911f6fdf7bfa2bd0ae0a1b7cc4fe012d1df3f2023d336af00430",
       "rulesTextSHA256": "5b69e0245afaffc2f525aaea1499171a5e0f2028845353b482927a6f63d5429e",
-      "subtypes": ["code gate"],
+      "subtypes": [
+        "code gate"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "code_gate"
@@ -1709,6 +2011,10 @@
           "limit": 746,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_257_nerve-labyrinth-fr-45c2806d873fb6a5.webp",
+        "sha256": "45c2806d873fb6a52911efc55e98736294f12d01674c25a7674447a571b63964"
       }
     },
     {
@@ -1718,11 +2024,16 @@
       "collectorNumber": "258",
       "title": {
         "en": "Neural Blade",
-        "de": "Neuralklinge"
+        "de": "Neuralklinge",
+        "fr": "Neural Blade"
       },
       "printedSpecSHA256": "b0f596e565a5ca61204108ba07f8b457a6418636ba17aabc95656063c21912f4",
       "rulesTextSHA256": "12d4f943a421adc75ddb97041bb96a20bf51115b83b4c95285d0e151ebfdcb88",
-      "subtypes": ["ap", "sentry", "sword"],
+      "subtypes": [
+        "ap",
+        "sentry",
+        "sword"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -1755,6 +2066,10 @@
           "limit": 982,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_258_neural-blade-fr-2630667d86826e47.webp",
+        "sha256": "2630667d86826e47a2feb8818843b02b931c9d724649acddf39e1d595f3cd15b"
       }
     },
     {
@@ -1764,11 +2079,15 @@
       "collectorNumber": "259",
       "title": {
         "en": "π in the 'Face",
-        "de": "π ins Gesicht"
+        "de": "π ins Gesicht",
+        "fr": "π in the 'Face"
       },
       "printedSpecSHA256": "dca8c61b451df91e80055378bbe7cb3b36b947f646776bfbc72a5dd5fb7dc2bc",
       "rulesTextSHA256": "73e665c4fd8aea941bec5f02f4b5b29426bdc3c81a00abed1b5123286edad08b",
-      "subtypes": ["DecKrash", "sentry"],
+      "subtypes": [
+        "DecKrash",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -1801,6 +2120,10 @@
           "limit": 982,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_259_in-the-face-fr-2ab6dc77d34f07d5.webp",
+        "sha256": "2ab6dc77d34f07d54c80ca793720fbfc5988b95a96508dae46dba6ffacf23d5c"
       }
     },
     {
@@ -1810,11 +2133,14 @@
       "collectorNumber": "260",
       "title": {
         "en": "Pocket Virtual Reality",
-        "de": "Virtuelle Taschenwelt"
+        "de": "Virtuelle Taschenwelt",
+        "fr": "Pocket Virtual Reality"
       },
       "printedSpecSHA256": "2b9fdd27e467f6b91cc7d3dbc4d4129fa1a1acd4c6ffd40a3935e7a06aa62435",
       "rulesTextSHA256": "2787d075dce7fa37e420021561a76ad12cbc0b81bceb054d5c85789686bb4589",
-      "subtypes": ["sentry"],
+      "subtypes": [
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -1847,6 +2173,10 @@
           "limit": 982,
           "lineCount": 9
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_260_pocket-virtual-reality-fr-7b78a9f7b13cbbd6.webp",
+        "sha256": "7b78a9f7b13cbbd659e01aec5c27fc6bc98ccc6bcd35060cbd0ce5b7661a0202"
       }
     },
     {
@@ -1856,11 +2186,14 @@
       "collectorNumber": "261",
       "title": {
         "en": "Quandary",
-        "de": "Zwickmühle"
+        "de": "Zwickmühle",
+        "fr": "Quandary"
       },
       "printedSpecSHA256": "9791f8924da50d8d5ae52b34a305ba89f210a83c0ad316c965e9d11325a58b1d",
       "rulesTextSHA256": "73e665c4fd8aea941bec5f02f4b5b29426bdc3c81a00abed1b5123286edad08b",
-      "subtypes": ["code gate"],
+      "subtypes": [
+        "code gate"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "code_gate"
@@ -1893,6 +2226,10 @@
           "limit": 746,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_261_quandary-fr-f7ed3af0b8f99024.webp",
+        "sha256": "f7ed3af0b8f9902471cbb167d2d1936301283a3c90c9e5818d86d7f9cabbeb6e"
       }
     },
     {
@@ -1902,11 +2239,14 @@
       "collectorNumber": "262",
       "title": {
         "en": "Razor Wire",
-        "de": "Rasierdraht"
+        "de": "Rasierdraht",
+        "fr": "Razor Wire"
       },
       "printedSpecSHA256": "a42f44cabacc5fbf01c3f8c9b12a8dcdfcd3b88ed4c0b9f3db1260d8efc5adfa",
       "rulesTextSHA256": "5b69e0245afaffc2f525aaea1499171a5e0f2028845353b482927a6f63d5429e",
-      "subtypes": ["wall"],
+      "subtypes": [
+        "wall"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "wall"
@@ -1939,6 +2279,10 @@
           "limit": 746,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_262_razor-wire-fr-02d015d2f59bf470.webp",
+        "sha256": "02d015d2f59bf47058e16159421314cd62b0a08f3a3b6a13e8c68cf0292bbb41"
       }
     },
     {
@@ -1948,11 +2292,14 @@
       "collectorNumber": "263",
       "title": {
         "en": "Reinforced Wall",
-        "de": "Verstärkter Wall"
+        "de": "Verstärkter Wall",
+        "fr": "Reinforced Wall"
       },
       "printedSpecSHA256": "a358e23419c1e5c0073637ef93e02509d5c76a6347577a8f78f3a087af4b3e2a",
       "rulesTextSHA256": "e54bba9e386b6844f219556d00b6210e51edfe2aeca065ffc70a166d4686fc28",
-      "subtypes": ["wall"],
+      "subtypes": [
+        "wall"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "wall"
@@ -1985,6 +2332,10 @@
           "limit": 746,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_263_reinforced-wall-fr-b0e1d3f3a84c5c07.webp",
+        "sha256": "b0e1d3f3a84c5c07eb9aff39875a21f5fb88d464cfaeab6a55c2320b91f4f694"
       }
     },
     {
@@ -1994,11 +2345,15 @@
       "collectorNumber": "264",
       "title": {
         "en": "Rex",
-        "de": "Rex"
+        "de": "Rex",
+        "fr": "Rex"
       },
       "printedSpecSHA256": "97280a5fffd0c91265e0f25ac077cd1a896eee48e3120ff22140750d56578871",
       "rulesTextSHA256": "4581568650a3c8780fd815ada6f5706da9e9c67fb450f09f7e1da51708160256",
-      "subtypes": ["pit bull", "sentry"],
+      "subtypes": [
+        "pit bull",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -2031,6 +2386,10 @@
           "limit": 982,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_264_rex-fr-1f71c1e8f4d33c2b.webp",
+        "sha256": "1f71c1e8f4d33c2bf6cdb2f0cc4209b46b215bca416cd2e2f6b9a97e61bbc64b"
       }
     },
     {
@@ -2040,11 +2399,14 @@
       "collectorNumber": "265",
       "title": {
         "en": "Rock Is Strong",
-        "de": "Fels ist stark"
+        "de": "Fels ist stark",
+        "fr": "Rock Is Strong"
       },
       "printedSpecSHA256": "b08eec83a2914f832db59b9233426e07029491ffddfdf669faf831b2eac79228",
       "rulesTextSHA256": "73e665c4fd8aea941bec5f02f4b5b29426bdc3c81a00abed1b5123286edad08b",
-      "subtypes": ["wall"],
+      "subtypes": [
+        "wall"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "wall"
@@ -2077,6 +2439,10 @@
           "limit": 746,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_265_rock-is-strong-fr-1eb8dbbd1133a523.webp",
+        "sha256": "1eb8dbbd1133a523dd00da61ccdb6216d4fd50f8c775ec144c78ebf1c064dcd7"
       }
     },
     {
@@ -2086,11 +2452,14 @@
       "collectorNumber": "266",
       "title": {
         "en": "Scramble",
-        "de": "Wirrwarr"
+        "de": "Wirrwarr",
+        "fr": "Scramble"
       },
       "printedSpecSHA256": "fdad75ed1ae313faf61fc93d7beab32d61128fe9bae667a37fd803ce21a8244a",
       "rulesTextSHA256": "73e665c4fd8aea941bec5f02f4b5b29426bdc3c81a00abed1b5123286edad08b",
-      "subtypes": ["code gate"],
+      "subtypes": [
+        "code gate"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "code_gate"
@@ -2123,6 +2492,10 @@
           "limit": 746,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_266_scramble-fr-3fa3109e0fcf88bc.webp",
+        "sha256": "3fa3109e0fcf88bc8f1774f5b08a762043e2a1daccc1f436acc73d309e4d9f77"
       }
     },
     {
@@ -2132,11 +2505,15 @@
       "collectorNumber": "267",
       "title": {
         "en": "Sentinels Prime",
-        "de": "Primärwächter"
+        "de": "Primärwächter",
+        "fr": "Sentinels Prime"
       },
       "printedSpecSHA256": "483169b17971ae02f73c8995f91f97bef662a053ac59bc725db599d793e6a4e1",
       "rulesTextSHA256": "73d5d3726cd32a9a0b1165c71364df90e4a7eb3ba5f67d0b1fbb5831b37a133f",
-      "subtypes": ["killer", "sentry"],
+      "subtypes": [
+        "killer",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -2169,6 +2546,10 @@
           "limit": 982,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_267_sentinels-prime-fr-7cf3c265d6f23bd8.webp",
+        "sha256": "7cf3c265d6f23bd84d0fd3da1d1a9101a92ec0fabf066666d71bce651d928fdb"
       }
     },
     {
@@ -2178,11 +2559,16 @@
       "collectorNumber": "268",
       "title": {
         "en": "Shock.r",
-        "de": "Shock.r"
+        "de": "Shock.r",
+        "fr": "Shock.r"
       },
       "printedSpecSHA256": "4a6ef1e3735b2b08f97e110da4bede8f7a10b82af03069ba34896be21ccb80e8",
       "rulesTextSHA256": "50bfd0f14763c2e4ced19712d21a56db8687b8ca3a170be3e11482ee50ebfd56",
-      "subtypes": ["ap", "sentry", "stun"],
+      "subtypes": [
+        "ap",
+        "sentry",
+        "stun"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -2215,6 +2601,10 @@
           "limit": 982,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_268_shock-r-fr-638b724f74e343d1.webp",
+        "sha256": "638b724f74e343d1c65a91fdbe201f6136bdb6b064521de581829e6f0887af1d"
       }
     },
     {
@@ -2224,11 +2614,14 @@
       "collectorNumber": "269",
       "title": {
         "en": "Shotgun Wire",
-        "de": "Schrotdraht"
+        "de": "Schrotdraht",
+        "fr": "Shotgun Wire"
       },
       "printedSpecSHA256": "b7500731629d51b8939d25b193c21171ca92cf5f1122fb2a07bc458607097c35",
       "rulesTextSHA256": "5b69e0245afaffc2f525aaea1499171a5e0f2028845353b482927a6f63d5429e",
-      "subtypes": ["wall"],
+      "subtypes": [
+        "wall"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "wall"
@@ -2261,6 +2654,10 @@
           "limit": 746,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_269_shotgun-wire-fr-9415c06a9e529691.webp",
+        "sha256": "9415c06a9e529691d29d2524127af5f797cb61c73e39955c845b87fcf5a175aa"
       }
     },
     {
@@ -2270,11 +2667,14 @@
       "collectorNumber": "270",
       "title": {
         "en": "Sleeper",
-        "de": "Schläfer"
+        "de": "Schläfer",
+        "fr": "Sleeper"
       },
       "printedSpecSHA256": "1e2f87b613476a8b6f6c81196938ee994190703cac42e746179d3f8f21ae5dc6",
       "rulesTextSHA256": "73e665c4fd8aea941bec5f02f4b5b29426bdc3c81a00abed1b5123286edad08b",
-      "subtypes": ["code gate"],
+      "subtypes": [
+        "code gate"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "code_gate"
@@ -2307,6 +2707,10 @@
           "limit": 746,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_270_sleeper-fr-4dd7b31b96198b43.webp",
+        "sha256": "4dd7b31b96198b435b884437c61ce75bdb339391ab94cc09965c455134e6cf64"
       }
     },
     {
@@ -2316,11 +2720,16 @@
       "collectorNumber": "271",
       "title": {
         "en": "TKO 2.0",
-        "de": "TKO 2.0"
+        "de": "TKO 2.0",
+        "fr": "TKO 2.0"
       },
       "printedSpecSHA256": "c3b13bc331549dc4b7e388df71dfaddbe882766dc0bd4d17b7e3016af20951e7",
       "rulesTextSHA256": "6cfb57857892ccdcecdbc612a1fd6bfd0ffc7d94dd4d9f8b6a63a06f01ed1295",
-      "subtypes": ["ap", "knockout", "sentry"],
+      "subtypes": [
+        "ap",
+        "knockout",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -2353,6 +2762,10 @@
           "limit": 982,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_271_tko-2-0-fr-f398c57c42387439.webp",
+        "sha256": "f398c57c42387439c64ede7e202a6546aa5fa7a873090515ebc1a39ac4c2c01a"
       }
     },
     {
@@ -2362,11 +2775,14 @@
       "collectorNumber": "272",
       "title": {
         "en": "Too Many Doors",
-        "de": "Zu viele Türen"
+        "de": "Zu viele Türen",
+        "fr": "Too Many Doors"
       },
       "printedSpecSHA256": "d123bfda38f0fe922ba04d5ce7982ef81c162dd73350fea87fe7dc09da62519a",
       "rulesTextSHA256": "33fee7b1f1f0e2e0a1289d1df021d8b246ddb33d3d63289bd21f82f61e9609c3",
-      "subtypes": ["sentry"],
+      "subtypes": [
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -2399,6 +2815,10 @@
           "limit": 982,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_272_too-many-doors-fr-b5ed1cafe412f034.webp",
+        "sha256": "b5ed1cafe412f0346442c95c6dc29facc0ed53335be33ba40cfc20308d0701a3"
       }
     },
     {
@@ -2408,11 +2828,15 @@
       "collectorNumber": "273",
       "title": {
         "en": "Triggerman",
-        "de": "Schütze"
+        "de": "Schütze",
+        "fr": "Triggerman"
       },
       "printedSpecSHA256": "318d29940f54e73db5916e1f2319c3402d62412de958398bdbf71efaf6c08898",
       "rulesTextSHA256": "73d5d3726cd32a9a0b1165c71364df90e4a7eb3ba5f67d0b1fbb5831b37a133f",
-      "subtypes": ["killer", "sentry"],
+      "subtypes": [
+        "killer",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -2445,6 +2869,10 @@
           "limit": 982,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_273_triggerman-fr-01629799ef8ca4b5.webp",
+        "sha256": "01629799ef8ca4b594fbcb0be3a2d3c9f971e07a7e7815cdadf0c6f8067b6923"
       }
     },
     {
@@ -2454,11 +2882,14 @@
       "collectorNumber": "274",
       "title": {
         "en": "Tutor",
-        "de": "Lehrmeister"
+        "de": "Lehrmeister",
+        "fr": "Tutor"
       },
       "printedSpecSHA256": "ae226c21335c3cea76fabda0f37ce39fa3a98cabe7b99c6e1b67cda9e4e999f1",
       "rulesTextSHA256": "ecd3d4735abb6468dcf5048a1d7be17cc17ad7a4163e2dd4d5ae16d878d1d6d9",
-      "subtypes": ["code gate"],
+      "subtypes": [
+        "code gate"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "code_gate"
@@ -2491,6 +2922,10 @@
           "limit": 746,
           "lineCount": 8
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_274_tutor-fr-68f316c24556909d.webp",
+        "sha256": "68f316c24556909d8cf62c64c3ada6c042f7ae152e25ae9fe2b08453781ed8ba"
       }
     },
     {
@@ -2500,11 +2935,15 @@
       "collectorNumber": "275",
       "title": {
         "en": "Vacuum Link",
-        "de": "Vakuumverbindung"
+        "de": "Vakuumverbindung",
+        "fr": "Vacuum Link"
       },
       "printedSpecSHA256": "cad3131c7767b87f71d31fbc8006324a4bd134f7f2eaa319e568491a66372690",
       "rulesTextSHA256": "042b5960a2f2741e6ac7894ba47ca1f4aeb8fbef36ebe7c6aec27b92f4a5081a",
-      "subtypes": ["random", "sentry"],
+      "subtypes": [
+        "random",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -2537,6 +2976,10 @@
           "limit": 982,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_275_vacuum-link-fr-6c2b2813cd19727a.webp",
+        "sha256": "6c2b2813cd19727aa90802346fc4c2aa2a022391dfdbbcd9d54ec6e5244b4b0c"
       }
     },
     {
@@ -2546,11 +2989,14 @@
       "collectorNumber": "276",
       "title": {
         "en": "Viral 15",
-        "de": "Viral 15"
+        "de": "Viral 15",
+        "fr": "Viral 15"
       },
       "printedSpecSHA256": "e8ae847d38dea41ccc6720f35931531c8de1a01da7ff1a393b0e448bf564877f",
       "rulesTextSHA256": "8161ce7a3b2d56b8eec57800dcac0560d5d04e5f476e011ab66a5c1adc7cde7c",
-      "subtypes": ["sentry"],
+      "subtypes": [
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -2583,6 +3029,10 @@
           "limit": 982,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_276_viral-15-fr-d3ed296b410cb066.webp",
+        "sha256": "d3ed296b410cb0664236da67496c5b16360e1d2fbb28bb6ef019fee38cb189eb"
       }
     },
     {
@@ -2592,11 +3042,14 @@
       "collectorNumber": "277",
       "title": {
         "en": "Virizz",
-        "de": "Virizz"
+        "de": "Virizz",
+        "fr": "Virizz"
       },
       "printedSpecSHA256": "5d494da10cfefe1c8094979324c43bcbba44129644942743298c80271e131f45",
       "rulesTextSHA256": "41da84aeb8f127875e0654b6f2d7fcfe9a90f79982a7bd9c5734725a0203ed0f",
-      "subtypes": ["sentry"],
+      "subtypes": [
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -2629,6 +3082,10 @@
           "limit": 982,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_277_virizz-fr-3b977f24582fb1ad.webp",
+        "sha256": "3b977f24582fb1ad4052cabf7fa20d3d5f301ba5aa4a7564922ff14f5b2a8f3e"
       }
     },
     {
@@ -2638,11 +3095,14 @@
       "collectorNumber": "278",
       "title": {
         "en": "Wall of Ice",
-        "de": "Eiswall"
+        "de": "Eiswall",
+        "fr": "Wall of Ice"
       },
       "printedSpecSHA256": "9b434655b72b508d40e1d516fa3aaac56f2f091208c00c4a9f1c7db07c4525ed",
       "rulesTextSHA256": "a8f1e595f336b27b1641cd0740e6af7021a03ec098f74102df83f806d9e08be7",
-      "subtypes": ["wall"],
+      "subtypes": [
+        "wall"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "wall"
@@ -2675,6 +3135,10 @@
           "limit": 746,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_278_wall-of-ice-fr-2a7167ba85e7304f.webp",
+        "sha256": "2a7167ba85e7304f3a0e8f32ee663fcc063d4498f1c0e9c065760e8de0886700"
       }
     },
     {
@@ -2684,11 +3148,14 @@
       "collectorNumber": "279",
       "title": {
         "en": "Wall of Static",
-        "de": "Rauschwall"
+        "de": "Rauschwall",
+        "fr": "Wall of Static"
       },
       "printedSpecSHA256": "534d6f78fa5322cea34dd121580cb95a3b2e1b0763b9cbe88dab2b5431436956",
       "rulesTextSHA256": "73e665c4fd8aea941bec5f02f4b5b29426bdc3c81a00abed1b5123286edad08b",
-      "subtypes": ["wall"],
+      "subtypes": [
+        "wall"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "wall"
@@ -2721,6 +3188,10 @@
           "limit": 746,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_279_wall-of-static-fr-639f7b8b310c678e.webp",
+        "sha256": "639f7b8b310c678e23433e4d6dccdd4a47548fd40ecb426e4b794e0ebcaba8b5"
       }
     },
     {
@@ -2730,11 +3201,15 @@
       "collectorNumber": "280",
       "title": {
         "en": "Zombie",
-        "de": "Zombie"
+        "de": "Zombie",
+        "fr": "Zombie"
       },
       "printedSpecSHA256": "7fcb6a9c69045ddf286fb2b4f92793e1597bd95ee9bf21ef41a5f01344a4d925",
       "rulesTextSHA256": "4a86ee969c043c517b885523f627ce7345cdef978ccf5450cd6f9bb2d2d87dca",
-      "subtypes": ["black ice", "sentry"],
+      "subtypes": [
+        "black ice",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -2767,6 +3242,10 @@
           "limit": 982,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_v1_280_zombie-fr-c1e4fdf34a75489f.webp",
+        "sha256": "c1e4fdf34a75489f6d977998c0eb4aa02e5dc936cc5f1a1ac20d9df5ee71e6c5"
       }
     },
     {
@@ -2776,11 +3255,17 @@
       "collectorNumber": "P011",
       "title": {
         "en": "Brain Wash",
-        "de": "Gehirnwäsche"
+        "de": "Gehirnwäsche",
+        "fr": "Brain Wash"
       },
       "printedSpecSHA256": "8617ba72d3f44dbb183e7763b7c02670eeaf9e4a91d50962ce7b23b9fa75fc23",
       "rulesTextSHA256": "138754f27142f1a67786e33881d242aeaa75bd969ca8a3f6b67e3e1c1d14b9bf",
-      "subtypes": ["ap", "black_ice", "brainwipe", "sentry"],
+      "subtypes": [
+        "ap",
+        "black_ice",
+        "brainwipe",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -2813,6 +3298,10 @@
           "limit": 982,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_011_brain-wash-fr-2e5390d81ab89dc6.webp",
+        "sha256": "2e5390d81ab89dc64ed6823ca4a72b4793e2b7eab6dc6d7f03967e207b7c67ca"
       }
     },
     {
@@ -2822,11 +3311,16 @@
       "collectorNumber": "P012",
       "title": {
         "en": "Bug Zapper",
-        "de": "Insektenfalle"
+        "de": "Insektenfalle",
+        "fr": "Bug Zapper"
       },
       "printedSpecSHA256": "2170099558843aba41c123c9809e5c2dd05763d32053116c8a5102963f1b35d8",
       "rulesTextSHA256": "29c663c70c24c859c44f75a9712ba3eb3e06eb7f2d6a64674f91b2e6fb74ef95",
-      "subtypes": ["ap", "hellbolt", "sentry"],
+      "subtypes": [
+        "ap",
+        "hellbolt",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -2859,6 +3353,10 @@
           "limit": 982,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_012_bug-zapper-fr-578d8573bc0ed1d4.webp",
+        "sha256": "578d8573bc0ed1d428e48836daaca8219df0195682acb6115dc2ebddaf864274"
       }
     },
     {
@@ -2868,11 +3366,14 @@
       "collectorNumber": "P013",
       "title": {
         "en": "Caryatid",
-        "de": "Karyatide"
+        "de": "Karyatide",
+        "fr": "Caryatid"
       },
       "printedSpecSHA256": "208297e0c4ccc85e1e50cb0b19bd1eefb8693a2e3de1f0b5a9de7fc8752654e9",
       "rulesTextSHA256": "fc5aa70bdf5b662838aa9bd0274f60163320f197e34df6c40eb87e67ae74afd0",
-      "subtypes": ["wall"],
+      "subtypes": [
+        "wall"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "wall"
@@ -2905,6 +3406,10 @@
           "limit": 746,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_013_caryatid-fr-aa03c7739ec60c17.webp",
+        "sha256": "aa03c7739ec60c1746ae0b69cc6fd583f75966d174640964aa8cf9f6bfedc995"
       }
     },
     {
@@ -2914,11 +3419,16 @@
       "collectorNumber": "P014",
       "title": {
         "en": "Chihuahua",
-        "de": "Chihuahua"
+        "de": "Chihuahua",
+        "fr": "Chihuahua"
       },
       "printedSpecSHA256": "4cda136a0cb5bde277444f6fc006a2512822de13eb78c24c32b1dbf8132c2d89",
       "rulesTextSHA256": "5c4d4018048bd1a3cb52eaae167956d8944c57278e3d7bbfc965ef40c847d4d8",
-      "subtypes": ["ap", "hellhound", "sentry"],
+      "subtypes": [
+        "ap",
+        "hellhound",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -2951,6 +3461,10 @@
           "limit": 982,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_014_chihuahua-fr-7d2e9e21bd9de944.webp",
+        "sha256": "7d2e9e21bd9de944b33d8cd787f7cc2568dba8e25592543bc153ca94255e420c"
       }
     },
     {
@@ -2960,11 +3474,15 @@
       "collectorNumber": "P015",
       "title": {
         "en": "Colonel Failure",
-        "de": "Oberst Fehlschlag"
+        "de": "Oberst Fehlschlag",
+        "fr": "Colonel Failure"
       },
       "printedSpecSHA256": "15fb9c7a53ed0c5e1e3a0b7b3f5a38a99526d77efb3dfe4fc3ed8c5d067c09b3",
       "rulesTextSHA256": "e9a04a06a2a69096d3497af8f258379960d1b1605f21f0b6b50f8d5fe5818a58",
-      "subtypes": ["killer", "sentry"],
+      "subtypes": [
+        "killer",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -2997,6 +3515,10 @@
           "limit": 982,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_015_colonel-failure-fr-901db43c7f32db29.webp",
+        "sha256": "901db43c7f32db29170c01ccea5e2172a1d7095aae695e606a4df213f2bae17b"
       }
     },
     {
@@ -3006,11 +3528,15 @@
       "collectorNumber": "P016",
       "title": {
         "en": "Coyote",
-        "de": "Kojote"
+        "de": "Kojote",
+        "fr": "Coyote"
       },
       "printedSpecSHA256": "48d4608e03030ae2fb25060b6faf1ea3e4ec39e2dee55b07031786b3b92a9adc",
       "rulesTextSHA256": "ecccc6bf026266716ac3107c4c41f9bbd7853d895fb7a6bae8f8c040cc51d475",
-      "subtypes": ["sentry", "watchdog"],
+      "subtypes": [
+        "sentry",
+        "watchdog"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -3043,6 +3569,10 @@
           "limit": 982,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_016_coyote-fr-d123052351f177ef.webp",
+        "sha256": "d123052351f177ef97964ea39e6d406d9bcaad54c239c1278285642e66bd8f45"
       }
     },
     {
@@ -3052,11 +3582,14 @@
       "collectorNumber": "P017",
       "title": {
         "en": "Credit Blocks",
-        "de": "Creditblöcke"
+        "de": "Creditblöcke",
+        "fr": "Credit Blocks"
       },
       "printedSpecSHA256": "3a669956c7842418b9459573185014d6c6c2b81fe11f8bcbd7544f6d48677bb3",
       "rulesTextSHA256": "93d4bea51c7336e56ffc0628cece7adb2a7a04f06b3a02ea4c11e9510d2769be",
-      "subtypes": ["sentry"],
+      "subtypes": [
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -3089,6 +3622,10 @@
           "limit": 982,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_017_credit-blocks-fr-892236c82b20fb2a.webp",
+        "sha256": "892236c82b20fb2ad37910953e0cdbe5dff739224acafe48ed1159bef47100a3"
       }
     },
     {
@@ -3098,11 +3635,14 @@
       "collectorNumber": "P018",
       "title": {
         "en": "Datacomb",
-        "de": "Datenwabe"
+        "de": "Datenwabe",
+        "fr": "Datacomb"
       },
       "printedSpecSHA256": "95f7a8400d87c33ade08c9df651980b671deb388a36ce03a79e4b827540427d7",
       "rulesTextSHA256": "cf5a02eaad442e3dc9ad6e5b05355354a123b1317075af914369e4f432d344e8",
-      "subtypes": ["wall"],
+      "subtypes": [
+        "wall"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "wall"
@@ -3135,6 +3675,10 @@
           "limit": 746,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_018_datacomb-fr-14736fb569299149.webp",
+        "sha256": "14736fb569299149b5501b94d5191bc9bf58a2646333ab805714a0d6e126bd5c"
       }
     },
     {
@@ -3144,11 +3688,17 @@
       "collectorNumber": "P019",
       "title": {
         "en": "Death Yo-Yo",
-        "de": "Todesjojo"
+        "de": "Todesjojo",
+        "fr": "Death Yo-Yo"
       },
       "printedSpecSHA256": "ee36013d1c2e378732d18e27f3bfe3309d9318feb11e780c8ff596ea2113a9e2",
       "rulesTextSHA256": "ea2ece26b9a1fd721a4eef31ee1fad200fbaf41899ba8e0c4151322d5a98f706",
-      "subtypes": ["ap", "black_ice", "brainwipe", "sentry"],
+      "subtypes": [
+        "ap",
+        "black_ice",
+        "brainwipe",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -3181,6 +3731,10 @@
           "limit": 982,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_019_death-yo-yo-fr-154bdca92ca9cf17.webp",
+        "sha256": "154bdca92ca9cf176303f481a4d0af97d42eae2d13c745878dc9fa81bd27548c"
       }
     },
     {
@@ -3190,11 +3744,16 @@
       "collectorNumber": "P020",
       "title": {
         "en": "Digiconda",
-        "de": "Digiconda"
+        "de": "Digiconda",
+        "fr": "Digiconda"
       },
       "printedSpecSHA256": "067e3cebdbe2ddf3c3ea57775403d85ba64a8d1b04b929d35a45ea157a6a4986",
       "rulesTextSHA256": "c7869f1453e696f1e748818a0361a947b1840fbca612f946dd02e07da07894bf",
-      "subtypes": ["ap", "sentry", "sword"],
+      "subtypes": [
+        "ap",
+        "sentry",
+        "sword"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -3228,6 +3787,10 @@
           "limit": 982,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_020_digiconda-fr-ed45b01bcdbdcb11.webp",
+        "sha256": "ed45b01bcdbdcb11d980ebd1fe527723884a353c5decc20826c1bb095f0bf3d0"
       }
     },
     {
@@ -3237,11 +3800,15 @@
       "collectorNumber": "P021",
       "title": {
         "en": "Dog Pile",
-        "de": "Hunderudel"
+        "de": "Hunderudel",
+        "fr": "Dog Pile"
       },
       "printedSpecSHA256": "72509967762f294e477c933c09312c0a723cede33912608ae178755b13b7662e",
       "rulesTextSHA256": "b37772959da2aaab35ff41f6abb5e03647e6b572c0f48c100e47e0d758024bb7",
-      "subtypes": ["ap", "sentry"],
+      "subtypes": [
+        "ap",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -3274,6 +3841,10 @@
           "limit": 982,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_021_dog-pile-fr-5e04739a817df510.webp",
+        "sha256": "5e04739a817df510cabcb7ba4a9ccba56305bb19013fea3479432dd21f96c4b6"
       }
     },
     {
@@ -3283,11 +3854,15 @@
       "collectorNumber": "P022",
       "title": {
         "en": "Food Fight",
-        "de": "Essensschlacht"
+        "de": "Essensschlacht",
+        "fr": "Food Fight"
       },
       "printedSpecSHA256": "6558217b14c29a3a8c3c17fe563ff25331d7064ad9777fe6e885ad2e5e9b9eaf",
       "rulesTextSHA256": "ecb7787a55ba4dea2898c5e6e5bbf1f150dde02453c7e28a45b5b44ae926c035",
-      "subtypes": ["deckrash", "sentry"],
+      "subtypes": [
+        "deckrash",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -3320,6 +3895,10 @@
           "limit": 982,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_022_food-fight-fr-b3643729044f8f12.webp",
+        "sha256": "b3643729044f8f126af8d3b035e2f7a1ab7e38cc9c526ffe2603431d65a68cbf"
       }
     },
     {
@@ -3329,11 +3908,14 @@
       "collectorNumber": "P023",
       "title": {
         "en": "Galatea",
-        "de": "Galatea"
+        "de": "Galatea",
+        "fr": "Galatea"
       },
       "printedSpecSHA256": "7940419797e85000be7515cac7a23cbd43458e7de99ca8b7d05edfb42856b9d7",
       "rulesTextSHA256": "9bb04511fb006280ef9a038cbe1eea23394ee8a69ab772f32ffb68a4becdc501",
-      "subtypes": ["wall"],
+      "subtypes": [
+        "wall"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "wall"
@@ -3366,6 +3948,10 @@
           "limit": 746,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_023_galatea-fr-920b9c51e2b87981.webp",
+        "sha256": "920b9c51e2b87981beead3027a614d43bd2b717e60bc2fa52cbb70cfdc8efa25"
       }
     },
     {
@@ -3375,11 +3961,14 @@
       "collectorNumber": "P024",
       "title": {
         "en": "Gatekeeper",
-        "de": "Torhüter"
+        "de": "Torhüter",
+        "fr": "Gatekeeper"
       },
       "printedSpecSHA256": "16ff769fdce97ea3687bb08861d5a0692e55277c879ce9deca0a8b5ebc4931e4",
       "rulesTextSHA256": "18a5042b72378fc082d1b22a5692acba430cf322914e36bfc68220728650a212",
-      "subtypes": ["code_gate"],
+      "subtypes": [
+        "code_gate"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "code_gate"
@@ -3412,6 +4001,10 @@
           "limit": 746,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_024_gatekeeper-fr-084099941dbd3032.webp",
+        "sha256": "084099941dbd303244ac7a65b2de0de9541d97f4bd6c9ab5f61d5805ca5b4231"
       }
     },
     {
@@ -3421,11 +4014,14 @@
       "collectorNumber": "P025",
       "title": {
         "en": "Homing Missile",
-        "de": "Lenkrakete"
+        "de": "Lenkrakete",
+        "fr": "Homing Missile"
       },
       "printedSpecSHA256": "00246cd30afc25692fdc885e506ed2cad1fce4dfd1cc0b3980ea110ff0957bee",
       "rulesTextSHA256": "9297c2cfc92717b78d502f8692ad5ee1a36b691de32409ec58e9e3d3f71ffcc2",
-      "subtypes": ["sentry"],
+      "subtypes": [
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -3459,6 +4055,10 @@
           "limit": 982,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_025_homing-missile-fr-ead6d4d8226d6066.webp",
+        "sha256": "ead6d4d8226d606638e8591bdbb218dcb7a1d164ab5092158c908ef4c5592da7"
       }
     },
     {
@@ -3468,11 +4068,15 @@
       "collectorNumber": "P026",
       "title": {
         "en": "Hunting Pack",
-        "de": "Jagdmeute"
+        "de": "Jagdmeute",
+        "fr": "Hunting Pack"
       },
       "printedSpecSHA256": "15fc97a28dd5e039627bfbe47ae975f9499c157ec04ef4acdc315a5dbe13a679",
       "rulesTextSHA256": "28a0a16f54429be88a6a84a633fa205e757ab6e8e34e2c79d7621a39817942c3",
-      "subtypes": ["bloodhound", "sentry"],
+      "subtypes": [
+        "bloodhound",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -3505,6 +4109,10 @@
           "limit": 982,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_026_hunting-pack-fr-8dd50d5f2d3f6254.webp",
+        "sha256": "8dd50d5f2d3f6254d7f98b24a2cf0f2a1352029ac8c163a6e23297cd68fb1fe1"
       }
     },
     {
@@ -3514,11 +4122,14 @@
       "collectorNumber": "P027",
       "title": {
         "en": "Iceberg",
-        "de": "Eisberg"
+        "de": "Eisberg",
+        "fr": "Iceberg"
       },
       "printedSpecSHA256": "cdd953cfa2c05d4b17a2d48e3f38c2ecf80e3c2c5a621ed115fb1bbd56c15075",
       "rulesTextSHA256": "f64ca40cd88292487a2a1e79fc5dc660dca11ae4a7a9b9782ed9a393dfd3ac9f",
-      "subtypes": ["wall"],
+      "subtypes": [
+        "wall"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "wall"
@@ -3551,6 +4162,10 @@
           "limit": 746,
           "lineCount": 8
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_027_iceberg-fr-213e8105148b16a7.webp",
+        "sha256": "213e8105148b16a7be21125691c687f2f25839dd038d1c06a5e94ddcc809952b"
       }
     },
     {
@@ -3560,11 +4175,14 @@
       "collectorNumber": "P028",
       "title": {
         "en": "Lesser Arcana",
-        "de": "Kleine Arkana"
+        "de": "Kleine Arkana",
+        "fr": "Lesser Arcana"
       },
       "printedSpecSHA256": "47b12b5310c643cbfc6f16320ac27b6fcd89df486ff60e6043bd7c93683daf10",
       "rulesTextSHA256": "c09da349b8f06bf98cde6cd9d4c13e26cb770e89df725887255c497c9e50e25c",
-      "subtypes": ["sentry"],
+      "subtypes": [
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -3597,6 +4215,10 @@
           "limit": 982,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_028_lesser-arcana-fr-467cd499fad6550a.webp",
+        "sha256": "467cd499fad6550ae38b3093d03228457d5f89449a59d542c8566c18f4ed585b"
       }
     },
     {
@@ -3606,11 +4228,15 @@
       "collectorNumber": "P029",
       "title": {
         "en": "Marionette",
-        "de": "Marionette"
+        "de": "Marionette",
+        "fr": "Marionette"
       },
       "printedSpecSHA256": "2fe37c1b1b14f7121330709ce92a5accefbe3483b1f423a2ff26f3389618464f",
       "rulesTextSHA256": "565e0e3e90184610cf8a90f060c6f6e5da5adf93c698905dbb55cb4dd6864ec5",
-      "subtypes": ["killer", "sentry"],
+      "subtypes": [
+        "killer",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -3643,6 +4269,10 @@
           "limit": 982,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_029_marionette-fr-8b64ffe85625be14.webp",
+        "sha256": "8b64ffe85625be14461c430ff3ccd0a6725bf1cc78463707755b5630bbf30390"
       }
     },
     {
@@ -3652,11 +4282,17 @@
       "collectorNumber": "P030",
       "title": {
         "en": "Mastermind",
-        "de": "Drahtzieher"
+        "de": "Drahtzieher",
+        "fr": "Mastermind"
       },
       "printedSpecSHA256": "89fc6ff867ec8d14138522f2923a25ace5429712a50214e022e4a9f4a30208da",
       "rulesTextSHA256": "a8c33e8675dbec7eedf5a2a941b3982a65fc6a0c07c3265cbaa381845f6fb6ef",
-      "subtypes": ["ap", "black_ice", "sentry", "zombie"],
+      "subtypes": [
+        "ap",
+        "black_ice",
+        "sentry",
+        "zombie"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -3689,6 +4325,10 @@
           "limit": 982,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_030_mastermind-fr-ab6725102b8e8dae.webp",
+        "sha256": "ab6725102b8e8dae55ba99c3222d6eefa838ec136b8d2754555ac3fdb9018879"
       }
     },
     {
@@ -3698,11 +4338,14 @@
       "collectorNumber": "P031",
       "title": {
         "en": "Minotaur",
-        "de": "Minotaurus"
+        "de": "Minotaurus",
+        "fr": "Minotaur"
       },
       "printedSpecSHA256": "cbfa69f30d662bf1fd0ae19e9bdb0167e878602ed40e6fbb4625527407d16ab9",
       "rulesTextSHA256": "8a79fd92fc181ec22631389b1c5b64791f3c702753588f08651cef8c1db61dc8",
-      "subtypes": ["sentry"],
+      "subtypes": [
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -3735,6 +4378,10 @@
           "limit": 982,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_031_minotaur-fr-a6a46433dbd0eca1.webp",
+        "sha256": "a6a46433dbd0eca1617cc028bc608abab34434b1e26860ac29b71fc2421ceb37"
       }
     },
     {
@@ -3744,11 +4391,14 @@
       "collectorNumber": "P032",
       "title": {
         "en": "Misleading Access Menus",
-        "de": "Trügerische Zugriffsmenüs"
+        "de": "Trügerische Zugriffsmenüs",
+        "fr": "Misleading Access Menus"
       },
       "printedSpecSHA256": "38ae425e953f63fcf32fe31ad7ce6d31b6ba9b3dd397a74ed129c90d55489a25",
       "rulesTextSHA256": "a7e13a10ff5b0bcf4edf7b083564a3715bd7c4b54dfa16d235b2e13d2c34872f",
-      "subtypes": ["code_gate"],
+      "subtypes": [
+        "code_gate"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "code_gate"
@@ -3781,6 +4431,10 @@
           "limit": 746,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_032_misleading-access-menus-fr-6b48beae6994e09f.webp",
+        "sha256": "6b48beae6994e09f154c721cf5520b064d1406285defd20f708afe0d66bb422b"
       }
     },
     {
@@ -3790,11 +4444,14 @@
       "collectorNumber": "P033",
       "title": {
         "en": "Mobile Barricade",
-        "de": "Mobile Barrikade"
+        "de": "Mobile Barrikade",
+        "fr": "Mobile Barricade"
       },
       "printedSpecSHA256": "37c8ea5134f2dfab4751781df67ea43f139089b152a3dfa6b4395a1cfb8c57bc",
       "rulesTextSHA256": "aa0a4d93a4023a88182c787576e0654095e0201f1b4291ec304894215bf40d32",
-      "subtypes": ["wall"],
+      "subtypes": [
+        "wall"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "wall"
@@ -3827,6 +4484,10 @@
           "limit": 746,
           "lineCount": 13
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_033_mobile-barricade-fr-a53cb7dfbc550059.webp",
+        "sha256": "a53cb7dfbc550059a1a8241199acf42a43fb00d59ce29d3d6efe2c92aea3ed48"
       }
     },
     {
@@ -3836,11 +4497,14 @@
       "collectorNumber": "P034",
       "title": {
         "en": "Riddler",
-        "de": "Rätselsteller"
+        "de": "Rätselsteller",
+        "fr": "Riddler"
       },
       "printedSpecSHA256": "910d0d0a289e564485814effca8a4a305f4801608b2e85c62b4029bd95c8b93c",
       "rulesTextSHA256": "b65beae7f4c60c07d010be3ea501fe44fb4f867c198646114a7d479ee775495b",
-      "subtypes": ["code_gate"],
+      "subtypes": [
+        "code_gate"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "code_gate"
@@ -3873,6 +4537,10 @@
           "limit": 746,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_034_riddler-fr-d556fe2343496f6e.webp",
+        "sha256": "d556fe2343496f6e27e1327851fe6d26a0efe55b67a0ff419d17093d6e27c522"
       }
     },
     {
@@ -3882,11 +4550,15 @@
       "collectorNumber": "P035",
       "title": {
         "en": "Roadblock",
-        "de": "Straßensperre"
+        "de": "Straßensperre",
+        "fr": "Roadblock"
       },
       "printedSpecSHA256": "7719f440b37349362e78cce5d8c8968f498aa565fb627bac7cae9c4f28daa73f",
       "rulesTextSHA256": "6b98c40af7a2cc4ac61760b8a6dab34ea13067ceb318ba6be277756438fa704f",
-      "subtypes": ["code_gate", "random"],
+      "subtypes": [
+        "code_gate",
+        "random"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "code_gate"
@@ -3919,6 +4591,10 @@
           "limit": 746,
           "lineCount": 11
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_035_roadblock-fr-add7e99825462ab9.webp",
+        "sha256": "add7e99825462ab98ad3fd8db1a53b6437ede88365afe621c0935f4cc5de555e"
       }
     },
     {
@@ -3928,11 +4604,14 @@
       "collectorNumber": "P036",
       "title": {
         "en": "Sandstorm",
-        "de": "Sandsturm"
+        "de": "Sandsturm",
+        "fr": "Sandstorm"
       },
       "printedSpecSHA256": "12e8a3ba4098779de28e8de85c30b113de26975ae2ca2e6d946c2eebafa602f2",
       "rulesTextSHA256": "27cd35db0aaa3efa08f011bf4b5c9c1d6cd9f4e6935394d80529e8f52b0a6ffe",
-      "subtypes": ["wall"],
+      "subtypes": [
+        "wall"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "wall"
@@ -3965,6 +4644,10 @@
           "limit": 746,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_036_sandstorm-fr-cccbbb077b13b6fb.webp",
+        "sha256": "cccbbb077b13b6fbb5421b7ebb9a3b24824a4413d0aedd04dd9084ae04a9799e"
       }
     },
     {
@@ -3974,11 +4657,14 @@
       "collectorNumber": "P037",
       "title": {
         "en": "Scaffolding",
-        "de": "Baugerüst"
+        "de": "Baugerüst",
+        "fr": "Scaffolding"
       },
       "printedSpecSHA256": "e94633032da1c2dc309406180ebabb30bb08601a0bcc481f0ca444ab344518d2",
       "rulesTextSHA256": "92519c1bf75c3c00af3a7adc1ee63bc05e9ce61e1587b123cc37c9e0f54650ce",
-      "subtypes": ["wall"],
+      "subtypes": [
+        "wall"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "wall"
@@ -4011,6 +4697,10 @@
           "limit": 746,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_037_scaffolding-fr-dbd5ddd1431b6fdd.webp",
+        "sha256": "dbd5ddd1431b6fddb391f1be2740154f98b845db494c6c38826044864b4a306e"
       }
     },
     {
@@ -4020,11 +4710,14 @@
       "collectorNumber": "P038",
       "title": {
         "en": "Snowbank",
-        "de": "Schneewall"
+        "de": "Schneewall",
+        "fr": "Snowbank"
       },
       "printedSpecSHA256": "49eb507763667a302310e0901c4f6c2d7b1eb0a0cb1d09acbcb7bf2aab385eac",
       "rulesTextSHA256": "4ee5a4ae3540bc008250c5a82fef33674f47cdec9ce0f57f86e1a13bf7e9d5a8",
-      "subtypes": ["wall"],
+      "subtypes": [
+        "wall"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "wall"
@@ -4057,6 +4750,10 @@
           "limit": 746,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_038_snowbank-fr-cca525893e6594e1.webp",
+        "sha256": "cca525893e6594e1b42fe651adb313e7540e1d50928c47ca3863a63c9ebe1eff"
       }
     },
     {
@@ -4066,11 +4763,14 @@
       "collectorNumber": "P039",
       "title": {
         "en": "Sphinx 2006",
-        "de": "Sphinx 2006"
+        "de": "Sphinx 2006",
+        "fr": "Sphinx 2006"
       },
       "printedSpecSHA256": "f977ded1095fde1eb54aee20b1cd494386b5f6b1cdc6f4492ed189d2c5e3b699",
       "rulesTextSHA256": "a0b6e9e83d07fce8cedbc4bd3d6c748bf38e4a4f93aa0bea913d16d376dbca03",
-      "subtypes": ["code_gate"],
+      "subtypes": [
+        "code_gate"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "code_gate"
@@ -4103,6 +4803,10 @@
           "limit": 746,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_039_sphinx-2006-fr-10c4e42f08c70bbc.webp",
+        "sha256": "10c4e42f08c70bbc38a0e2a86a82dbfb0f4068b467665c6d6e7886a45668b2aa"
       }
     },
     {
@@ -4112,11 +4816,14 @@
       "collectorNumber": "P040",
       "title": {
         "en": "Sumo 2008",
-        "de": "Sumo 2008"
+        "de": "Sumo 2008",
+        "fr": "Sumo 2008"
       },
       "printedSpecSHA256": "6776bb435a0e7f6a0872f10542d6ebe086d04b944595ca5903a5f6bebc6f33dd",
       "rulesTextSHA256": "1acb5e772b40c4786f16446716b5987c1a5941a17f19b4b356873587fd51b2e9",
-      "subtypes": ["sentry"],
+      "subtypes": [
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -4149,6 +4856,10 @@
           "limit": 982,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_040_sumo-2008-fr-9c662518e86d2f6a.webp",
+        "sha256": "9c662518e86d2f6ac7a34af025474e7e720ffedcb4cfa7a16c73e5f442ffc933"
       }
     },
     {
@@ -4158,11 +4869,14 @@
       "collectorNumber": "P041",
       "title": {
         "en": "Toughonium™ Wall",
-        "de": "Toughonium™-Mauer"
+        "de": "Toughonium™-Mauer",
+        "fr": "Toughonium™ Wall"
       },
       "printedSpecSHA256": "54ea1603f2a69eff05f6e32d89f554aa1ee7d632b8f17a679a560a2872bc1590",
       "rulesTextSHA256": "010641703acd0b840bdd47681136d6931c5453a3d7c2aad326ee87bb00856c36",
-      "subtypes": ["wall"],
+      "subtypes": [
+        "wall"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "wall"
@@ -4195,6 +4909,10 @@
           "limit": 746,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_041_toughoniumtm-wall-fr-03457ee0d8a912d7.webp",
+        "sha256": "03457ee0d8a912d70bc0d28ccd005f67a77a80c909fcec88d24e8164c68dc2db"
       }
     },
     {
@@ -4204,11 +4922,14 @@
       "collectorNumber": "P042",
       "title": {
         "en": "Tumblers",
-        "de": "Schließstifte"
+        "de": "Schließstifte",
+        "fr": "Tumblers"
       },
       "printedSpecSHA256": "31740a4df19f5abde2df48d494d6af4185af1efcc17321de7196b32fa3d5082c",
       "rulesTextSHA256": "f59cccd69d7bb1212f0d17944710b1202039a2a6ae97fb6feb2f72d519ddbed9",
-      "subtypes": ["code_gate"],
+      "subtypes": [
+        "code_gate"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "code_gate"
@@ -4241,6 +4962,10 @@
           "limit": 746,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_042_tumblers-fr-74fc93dc85456532.webp",
+        "sha256": "74fc93dc8545653275654c22063e52be0d39d856d42543b59fd684999d4026c0"
       }
     },
     {
@@ -4250,11 +4975,14 @@
       "collectorNumber": "P043",
       "title": {
         "en": "Twisty Passages",
-        "de": "Verschlungene Gänge"
+        "de": "Verschlungene Gänge",
+        "fr": "Twisty Passages"
       },
       "printedSpecSHA256": "d06cfb8e4985402ad6a27cc8dfca9334679c3112e675d58905d4ceedc30eb064",
       "rulesTextSHA256": "5f8876f1cc2dc2423abf5acd4389145e98fb8e153c269c235f3b6d948bbd805b",
-      "subtypes": ["code_gate"],
+      "subtypes": [
+        "code_gate"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "code_gate"
@@ -4287,6 +5015,10 @@
           "limit": 746,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_043_twisty-passages-fr-901da3e70c723c7d.webp",
+        "sha256": "901da3e70c723c7d0716079da1aed485927efe057b313ee67daf383f6a47a64d"
       }
     },
     {
@@ -4296,11 +5028,14 @@
       "collectorNumber": "P044",
       "title": {
         "en": "Walking Wall",
-        "de": "Wandernde Mauer"
+        "de": "Wandernde Mauer",
+        "fr": "Walking Wall"
       },
       "printedSpecSHA256": "2488b8c0c6401be223f9b302333b8d51efafe7f50a7fc5da0d41e53a9fc838cc",
       "rulesTextSHA256": "c1ef7f6fd17dfe3a69a193c628c4d223f6b5069a84cbcbf1a52d07f5d1b2990b",
-      "subtypes": ["wall"],
+      "subtypes": [
+        "wall"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "wall"
@@ -4333,6 +5068,10 @@
           "limit": 746,
           "lineCount": 12
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_044_walking-wall-fr-d13ddc4274ba7f98.webp",
+        "sha256": "d13ddc4274ba7f982dc52dd2a7beda13f3c84b96db046acb6e6d05a9d7b32a4d"
       }
     },
     {
@@ -4342,11 +5081,15 @@
       "collectorNumber": "P045",
       "title": {
         "en": "Washed-Up Solo Construct",
-        "de": "Ausgedientes Solo-Konstrukt"
+        "de": "Ausgedientes Solo-Konstrukt",
+        "fr": "Washed-Up Solo Construct"
       },
       "printedSpecSHA256": "0c9ff5ab5c96a91879e8e35be634b3406418fa249697ea947dd140603ef1d17b",
       "rulesTextSHA256": "3a2a5cb4beba88959eb15825cbc6e19e2217a11f1dc12b0b19399e97e2f86127",
-      "subtypes": ["killer", "sentry"],
+      "subtypes": [
+        "killer",
+        "sentry"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -4379,6 +5122,10 @@
           "limit": 982,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_proteus_045_washed-up-solo-construct-fr-6781f898a5c4c2e3.webp",
+        "sha256": "6781f898a5c4c2e372e2827deb24b92eabf2747cdad9429f63687dd91e21537e"
       }
     },
     {
@@ -4388,11 +5135,17 @@
       "collectorNumber": "C005",
       "title": {
         "en": "Baskerville",
-        "de": "Baskerville"
+        "de": "Baskerville",
+        "fr": "Baskerville"
       },
       "printedSpecSHA256": "8b0b1dc1bb913380582e73fb388af5252a71114121de293a5d97f5863e15b81a",
       "rulesTextSHA256": "85e6f127b4107e46914f98735f8f18506426be1ac8cc777341e595fbe1ab6401",
-      "subtypes": ["sentry", "ap", "hellhound", "sleepy"],
+      "subtypes": [
+        "sentry",
+        "ap",
+        "hellhound",
+        "sleepy"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -4425,6 +5178,10 @@
           "limit": 982,
           "lineCount": 9
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_classic_005_baskerville-fr-3707fc005227f6ee.webp",
+        "sha256": "3707fc005227f6ee9cba25ff96434d1a3f5192d47c9f7c652d6dc819370dbaae"
       }
     },
     {
@@ -4434,11 +5191,17 @@
       "collectorNumber": "C006",
       "title": {
         "en": "Bolter Swarm",
-        "de": "Bolter-Schwarm"
+        "de": "Bolter-Schwarm",
+        "fr": "Bolter Swarm"
       },
       "printedSpecSHA256": "6545053de0f0f86f99fd2757e84c5f2a1b094d1fe691eecace06a356a95a478b",
       "rulesTextSHA256": "b30480a405e7fd39785ef4e1208b153b9bdb356f326414008472d7e97cad1209",
-      "subtypes": ["sentry", "ap", "hellbolt", "sleepy"],
+      "subtypes": [
+        "sentry",
+        "ap",
+        "hellbolt",
+        "sleepy"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -4471,6 +5234,10 @@
           "limit": 982,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_classic_006_bolter-swarm-fr-dace90f59f9654ea.webp",
+        "sha256": "dace90f59f9654ea97c49c0ce5b7e0d1a2534bc33c1e1d1429e6ebfc940f1614"
       }
     },
     {
@@ -4480,11 +5247,16 @@
       "collectorNumber": "C007",
       "title": {
         "en": "Brain Drain",
-        "de": "Hirnentzug"
+        "de": "Hirnentzug",
+        "fr": "Brain Drain"
       },
       "printedSpecSHA256": "44d87af188eb676c04463d6871c471b4883b94fa2c027f426abb4e3fa3ae6e5c",
       "rulesTextSHA256": "daf7eb119fe70e6c28ef6139c273115a22b0e5001ee54badbac876021031c271",
-      "subtypes": ["sentry", "black_ice", "ap"],
+      "subtypes": [
+        "sentry",
+        "black_ice",
+        "ap"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -4517,6 +5289,10 @@
           "limit": 982,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_classic_007_brain-drain-fr-b732660722b84147.webp",
+        "sha256": "b732660722b84147a205a27c53c418006199ce20fc33590211ba41ff394c7357"
       }
     },
     {
@@ -4526,11 +5302,16 @@
       "collectorNumber": "C008",
       "title": {
         "en": "Deadeye",
-        "de": "Scharfschütze"
+        "de": "Scharfschütze",
+        "fr": "Deadeye"
       },
       "printedSpecSHA256": "dfef295d111913f321c25f746c862c667dc6cf04810262d4f90d920985ce891c",
       "rulesTextSHA256": "edf33eb59cf9ccb55c148d499fab5f00e97d287a62cc7beee6d5a5bd560805c8",
-      "subtypes": ["sentry", "killer", "sleepy"],
+      "subtypes": [
+        "sentry",
+        "killer",
+        "sleepy"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -4563,6 +5344,10 @@
           "limit": 982,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_classic_008_deadeye-fr-d80c7ab66ee6a4a7.webp",
+        "sha256": "d80c7ab66ee6a4a7b2bb187b3981ec611ce73b8e3e0dd5d750a426739b976b48"
       }
     },
     {
@@ -4572,11 +5357,15 @@
       "collectorNumber": "C009",
       "title": {
         "en": "Dumpster",
-        "de": "Müllcontainer"
+        "de": "Müllcontainer",
+        "fr": "Dumpster"
       },
       "printedSpecSHA256": "5a8b0da858dac6498a90e40ef5d5bdeee84f2de10cfb34ffcaa7e601aecd2b11",
       "rulesTextSHA256": "0fe49033f2084678694042243c9207f2f9b2faf73084df5d1adbac5c05236db8",
-      "subtypes": ["code_gate", "deflector"],
+      "subtypes": [
+        "code_gate",
+        "deflector"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "code_gate"
@@ -4609,6 +5398,10 @@
           "limit": 746,
           "lineCount": 16
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_classic_009_dumpster-fr-790eaf57533076be.webp",
+        "sha256": "790eaf57533076bef59ec117fd8ddb2e08201b42cbccc4ae17c89cf3769a012f"
       }
     },
     {
@@ -4618,11 +5411,15 @@
       "collectorNumber": "C010",
       "title": {
         "en": "Entrapment",
-        "de": "Fangfalle"
+        "de": "Fangfalle",
+        "fr": "Entrapment"
       },
       "printedSpecSHA256": "8b06c1856f53345fd8b3890387591c195101e5be28f40229d97905f4afcbac77",
       "rulesTextSHA256": "8d42144f6beb16227827a756f4ca5500e0040c58ae01154156edbd0b116d65b7",
-      "subtypes": ["code_gate", "deflector"],
+      "subtypes": [
+        "code_gate",
+        "deflector"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "code_gate"
@@ -4655,6 +5452,10 @@
           "limit": 746,
           "lineCount": 15
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_classic_010_entrapment-fr-363f65779c028a6f.webp",
+        "sha256": "363f65779c028a6f4053bbda987fba2c0fd0301be76b5392afb945baf706c82b"
       }
     },
     {
@@ -4664,11 +5465,14 @@
       "collectorNumber": "C011",
       "title": {
         "en": "Glacier",
-        "de": "Gletscher"
+        "de": "Gletscher",
+        "fr": "Glacier"
       },
       "printedSpecSHA256": "f0b6c5538809351ab78eaa834bff3ba13f9c95ea6c0650743abbe0317c277072",
       "rulesTextSHA256": "bb4440f6be1dffd3b12cdc5b097f6912cb2e59d47e7c974f2e824c6dd33cec7a",
-      "subtypes": ["wall"],
+      "subtypes": [
+        "wall"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "wall"
@@ -4701,6 +5505,10 @@
           "limit": 746,
           "lineCount": 14
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_classic_011_glacier-fr-ee10505ca5ab9957.webp",
+        "sha256": "ee10505ca5ab9957cc0721dfa5ea0c845d9b7eabbdfd85be1c1363c737a9837b"
       }
     },
     {
@@ -4710,11 +5518,16 @@
       "collectorNumber": "C012",
       "title": {
         "en": "Imperial Guard",
-        "de": "Imperiale Garde"
+        "de": "Imperiale Garde",
+        "fr": "Imperial Guard"
       },
       "printedSpecSHA256": "d42c2bca55b93d5909a5ca1467de7987363f3cb28bbfd3f84d98e0c8002804b4",
       "rulesTextSHA256": "2b174f1791246168036f8f7996df2b60923b2ba47ed590d8bccfb9f94d03f9dd",
-      "subtypes": ["sentry", "killer", "sleepy"],
+      "subtypes": [
+        "sentry",
+        "killer",
+        "sleepy"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "sentry"
@@ -4747,6 +5560,10 @@
           "limit": 982,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_classic_012_imperial-guard-fr-bf0c9eec8407a052.webp",
+        "sha256": "bf0c9eec8407a05220f6ab453e06e572821877f0563421fa6fae978fa8f99b95"
       }
     },
     {
@@ -4756,11 +5573,14 @@
       "collectorNumber": "C013",
       "title": {
         "en": "Puzzle",
-        "de": "Rätsel"
+        "de": "Rätsel",
+        "fr": "Puzzle"
       },
       "printedSpecSHA256": "24e056b90f9f2e36e6551f6925aab723b9c4a1df68951396fcd9bb4734be0cc8",
       "rulesTextSHA256": "0b913bae3c1fa228ae9d79ccd41d3aa606166fe94ae1f68b3b181ef47f356d91",
-      "subtypes": ["code_gate"],
+      "subtypes": [
+        "code_gate"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "code_gate"
@@ -4793,6 +5613,10 @@
           "limit": 746,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_classic_013_puzzle-fr-981e71dc141eeeed.webp",
+        "sha256": "981e71dc141eeeed2a4640d08abde37471d1ee76d59001299caf7c2bbad86737"
       }
     },
     {
@@ -4802,11 +5626,15 @@
       "collectorNumber": "C014",
       "title": {
         "en": "Trapdoor",
-        "de": "Falltür"
+        "de": "Falltür",
+        "fr": "Trapdoor"
       },
       "printedSpecSHA256": "0cfe0b105e84dc1e97b5bfc3fd735d27b398980ba005379c235eda457ad3e779",
       "rulesTextSHA256": "018925906c753199983833d87cca3067f52aeb4a8c922a476480e457054a2cf0",
-      "subtypes": ["code_gate", "deflector"],
+      "subtypes": [
+        "code_gate",
+        "deflector"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "code_gate"
@@ -4839,6 +5667,10 @@
           "limit": 746,
           "lineCount": 16
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_classic_014_trapdoor-fr-6289e726183f15f2.webp",
+        "sha256": "6289e726183f15f2dfe50d1ba9e82f5c5d941b0ad9d67a5e6f1531830e84c6de"
       }
     },
     {
@@ -4848,11 +5680,15 @@
       "collectorNumber": "C015",
       "title": {
         "en": "Vortex",
-        "de": "Wirbel"
+        "de": "Wirbel",
+        "fr": "Vortex"
       },
       "printedSpecSHA256": "2769961c13c1b5f3ce853345d28bf1015f3c9a6cc8db373b21b54033066ac49f",
       "rulesTextSHA256": "3595d9de817d90d39367e530e9f0376eac1cf425e344120a4e929cacabf8d052",
-      "subtypes": ["code_gate", "deflector"],
+      "subtypes": [
+        "code_gate",
+        "deflector"
+      ],
       "frame": {
         "id": "maintenance-window-ice-v1",
         "subtype": "code_gate"
@@ -4885,6 +5721,10 @@
           "limit": 746,
           "lineCount": 15
         }
+      },
+      "fr": {
+        "file": "generated-corporation-ice/onr_classic_015_vortex-fr-20525713e60d1f50.webp",
+        "sha256": "20525713e60d1f50a6fdb62098326149c3806d84a058b998dfc81c5f396da674"
       }
     }
   ]

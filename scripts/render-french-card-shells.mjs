@@ -29,9 +29,9 @@ const setLabels = {
 const [setId, mode] = process.argv.slice(2);
 assert.ok(
   Object.hasOwn(setLabels, setId) &&
-    ["--render", "--check"].includes(mode) &&
+    ["--render", "--check", "--finish"].includes(mode) &&
     process.argv.length === 4,
-  "Usage: node --import tsx scripts/render-french-card-shells.mjs <set> --render|--check",
+  "Usage: node --import tsx scripts/render-french-card-shells.mjs <set> --render|--check|--finish",
 );
 const out = path.join(root, "docs/ui-designsets/french-card-shells", setId);
 const manifestFile = path.join(out, "manifest.json");
@@ -40,14 +40,8 @@ const readJson = async (relative) =>
   JSON.parse(await readFile(path.join(root, relative), "utf8"));
 const classification = (await readJson("apps/web/messages/fr.json")).Cards
   .classification;
-const setManifest = await readJson(
-  `data/card-assets/${setId}/cards.images.json`,
-).catch((e) => {
-  if (e.code === "ENOENT") return null;
-  throw e;
-});
 const alreadyPublished = new Set(
-  setManifest?.cards.filter((c) => c.fr).map((c) => c.printingId),
+  setId === "maintenance-window" ? ["maintenance_window_mw-c11"] : [],
 );
 const catalog = ["originalset-v1", "classic", "proteus"].includes(setId)
   ? await readJson(`apps/web/i18n/card-rule-translations/${setId}.fr.json`)
@@ -58,6 +52,9 @@ const additionalRules = await readJson(
   if (e.code === "ENOENT") return {};
   throw e;
 });
+const webRules = await readJson(
+  "apps/web/i18n/card-rule-translations/additional.fr.json",
+);
 const unusedRules = new Set(Object.keys(additionalRules));
 const profiles = await readJson(
   `docs/ui-designsets/french-card-shells/${setId}/render-profiles.json`,
@@ -114,6 +111,12 @@ for (const name of (await readdir(workingSpecDir))
       assert.ok(
         !localized?.flavorText && spec.text.flavorText,
         `Invalid new French flavor source: ${printingId}`,
+      );
+    if (rulesText !== undefined)
+      assert.equal(
+        webRules[cardDefinitionId],
+        rulesText,
+        `French web rules differ: ${printingId}`,
       );
     unusedRules.delete(printingId);
   }
@@ -338,7 +341,7 @@ const common = {
   titleRendered: false,
   publishedFrenchPrintingsPreserved: [...alreadyPublished].sort(),
 };
-if (mode === "--check") {
+if (mode !== "--render") {
   const manifest = JSON.parse(await readFile(manifestFile, "utf8"));
   assert.deepEqual(
     Object.fromEntries(
@@ -365,6 +368,10 @@ if (mode === "--check") {
   console.log(
     `Verified ${targets.length} ${setId} FR titleless lossless WebP files and source bindings.`,
   );
+  if (mode === "--finish") {
+    const { finishFrenchCards } = await import("./lib/finish-french-cards.mjs");
+    await finishFrenchCards(root, out, targets);
+  }
 } else {
   await mkdir(out, { recursive: true });
   const browser = await chromium.launch({
