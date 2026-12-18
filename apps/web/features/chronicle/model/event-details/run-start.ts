@@ -138,19 +138,20 @@ export function fortRunWindowDetail(
       !sourceId ||
       !name(sourceId) ||
       !destination ||
-      !count ||
+      count === undefined ||
+      count < 0 ||
       !amount ||
-      !positions
+      (count > 0 && !positions)
     )
       throw Error("chronicle_run_start_strength_binding_missing");
     return {
       ...say(
-        "fortIceStrengthPaid",
+        count === 0 ? "fortIceStrengthPaidEmpty" : "fortIceStrengthPaid",
         {
           destination,
           count,
           amount,
-          positions: positions
+          positions: (positions ?? "")
             .split(",")
             .map((p) => Number(p) + 1)
             .join(", "),

@@ -38,7 +38,7 @@ it("registers the bound bilingual card and all normal paid installation position
     rarity: "uncommon",
   });
   expect(cardSpec.engine.characteristics).toMatchObject({
-    subtypes: ["sentry"],
+    subtypes: ["sentry", "ap"],
     strength: { kind: "fixed", value: 4 },
     numeric: { rezCost: 3 },
   });
@@ -100,43 +100,36 @@ it("registers the bound bilingual card and all normal paid installation position
   expect(hashState(state)).toBe(hash);
 });
 
-it.each(["draw_0", "draw_1"])(
-  "counts %s as execution for the following passage, never its own encounter",
-  (option) => {
-    const f = encounterChain([1250]);
-    let s = f.state;
-    expect(currentCondition(s)?.status).toBe("not_met");
-    s = continueRun(s);
-    expect(s.pendingChoice?.source).toBe("printed_subroutine.optional_draw:0");
-    const size = s.corp.hq.length;
-    s = choose(s, option);
-    expect(s.corp.hq.length).toBe(size + (option === "draw_1" ? 1 : 0));
-    expect(currentCondition(s)?.status).toBe("not_met");
-    s = continueRun(s);
-    expect(s.run!.lastIcePassage).toMatchObject({
-      iceId: f.iceIds[1],
-      kind: "encounter",
-      executedSubroutineCount: 2,
-    });
-    s = continueRun(s);
-    expect(s.run!.encounteredIceId).toBe(f.source);
-    expect(currentCondition(s)).toMatchObject({
-      status: "met",
-      passageNumber: 1,
-      assumption: "current_encounter",
-    });
-    s = choose(continueRun(s), "draw_0");
-    s = continueRun(s);
-    expect(s.run).toBeUndefined();
-    expect(s.eventLog.at(-1)!.publicPayload).toBeDefined();
-    assertReplay(f.before, s);
-  },
-);
+it("deals one Netz damage and counts the completed passage for the next Auditor, never itself", () => {
+  const f = encounterChain([1250]);
+  const grip = f.state.runner.grip.length;
+  const hq = f.state.corp.hq.slice();
+  expect(currentCondition(f.state)?.status).toBe("not_met");
+  let s = continueRun(f.state);
+  expect(s.pendingChoice).toBeUndefined();
+  expect(s.runner.grip).toHaveLength(grip - 1);
+  expect(s.corp.hq).toEqual(hq);
+  expect(s.run!.lastIcePassage).toMatchObject({
+    iceId: f.iceIds[1],
+    kind: "encounter",
+    executedSubroutineCount: 2,
+  });
+  s = continueRun(s);
+  expect(s.run!.encounteredIceId).toBe(f.source);
+  expect(currentCondition(s)).toMatchObject({
+    status: "met",
+    passageNumber: 1,
+    assumption: "current_encounter",
+  });
+  s = continueRun(s);
+  expect(s.runner.grip).toHaveLength(grip - 2);
+  expect(s.run).toBeUndefined();
+  assertReplay(f.before, s);
+});
 
 it("replaces a successful earlier passage with a fully broken passage and independently breaks either Auditor subroutine", () => {
   const f = encounterChain([1250, 1250], { breaker: true });
-  let s = choose(continueRun(f.state), "draw_0");
-  s = continueRun(s);
+  let s = continueRun(f.state);
   s = continueRun(s);
   expect(currentCondition(s)?.status).toBe("met");
   s = breakRoutine(s, 0);
@@ -150,7 +143,6 @@ it("replaces a successful earlier passage with a fully broken passage and indepe
   s = continueRun(s);
   expect(currentCondition(s)?.status).toBe("not_met");
   s = breakRoutine(s, 1);
-  s = choose(continueRun(s), "draw_0");
   s = continueRun(s);
   expect(s.run!.lastIcePassage).toMatchObject({
     iceId: f.source,
@@ -161,8 +153,7 @@ it("replaces a successful earlier passage with a fully broken passage and indepe
 
 it("replaces an executed passage with unrezzed ICE without leaking its identity", () => {
   const f = encounterChain([98, 1250], { unrezzed: [1] });
-  let s = choose(continueRun(f.state), "draw_0");
-  s = continueRun(s);
+  let s = continueRun(f.state);
   s = continueRun(s);
   expect(s.timingPoint).toBe("run.approach_ice");
   s = apply(s, offer(s, "corp", "decline_rez"));
@@ -183,8 +174,7 @@ it("replaces an executed passage with unrezzed ICE without leaking its identity"
 
 it("retains the last actual passage across native Vortex redirection and re-encounters of the same Auditor", () => {
   const f = encounterChain([19, 1250], { breaker: true });
-  let s = choose(continueRun(f.state), "draw_0");
-  s = continueRun(s);
+  let s = continueRun(f.state);
   const passage = structuredClone(s.run!.lastIcePassage);
   s = continueRun(s);
   s = continueRun(s);
@@ -234,7 +224,6 @@ it("overwrites an executed passage with a native targeted bypass", () => {
   s = chooseValue(s, `hq|${f.iceIds[1]}`);
   // Complete the outer encounter before passing the bypassed middle ICE.
   if (s.run!.phase === "movement") s = continueRun(s);
-  s = choose(continueRun(s), "draw_0");
   s = continueRun(s);
   expect(s.run!.lastIcePassage?.executedSubroutineCount).toBe(2);
   s = continueRun(s);
@@ -259,7 +248,6 @@ it("records subroutineless ICE and never carries an earlier run's passage into a
   });
   s = continueRun(s);
   expect(currentCondition(s)?.status).toBe("not_met");
-  s = choose(continueRun(s), "draw_0");
   s = continueRun(s);
   expect(s.run!.lastIcePassage?.executedSubroutineCount).toBe(2);
   s = apply(s, offer(s, "runner", "jack_out"));
@@ -302,6 +290,7 @@ it("rejects a stale draw binding and offers a real decline even with an empty R&
     "printed_draw_subroutine_stale",
   );
   const empty = encounterChain();
+  withOptionalDrawAmount(empty.state, empty.source, 1);
   for (const id of empty.state.corp.rd) {
     empty.state.corp.archives.push(id);
     empty.state.cardInstances[id]!.zone = { side: "corp", zone: "archives" };
@@ -317,7 +306,7 @@ it("rejects a stale draw binding and offers a real decline even with an empty R&
   assertReplay(before, drawn);
 });
 
-it("opens the ordinary draw choice on Dr. Dreff's temporary unrezzed ICE and resumes without an install or rez", () => {
+it("deals one net damage from Dr. Dreff's temporary unrezzed ICE without an install or rez", () => {
   const f = base();
   let s = apply(
     f.state,
@@ -340,8 +329,10 @@ it("opens the ordinary draw choice on Dr. Dreff's temporary unrezzed ICE and res
   s = choose(s, chosen.id);
   expect(s.cardInstances[extra]!.rezzed).toBe(false);
   expect(currentCondition(s)?.status).toBe("not_met");
-  s = choose(continueRun(s), "draw_1");
+  const grip = s.runner.grip.length;
   s = continueRun(s);
+  expect(s.runner.grip).toHaveLength(grip - 1);
+  expect(s.pendingChoice).toBeUndefined();
   expect(s.corp.archives).toContain(extra);
   expect(
     s.eventLog

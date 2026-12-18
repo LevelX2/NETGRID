@@ -1,4 +1,4 @@
-import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
+import { cardDefinitionId, type CardSpec } from "../..";
 
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
@@ -11,13 +11,13 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "The first time you complete a normal maintenance action on an installed card you control during your turn, you may draw 2 cards.",
+      "Immediately after you complete your first normal maintenance action during your turn, you may start a run without spending an additional action. Use this ability only once per turn across all copies.",
     flavorText: "“Hear that? She’s running again.”",
     localizations: {
       de: {
         title: "Wieder am Netz",
         rulesText:
-          "Wenn du in deinem Zug zum ersten Mal eine normale Wartungsaktion einer eigenen installierten Karte abschließt, darfst du 2 Karten ziehen.",
+          "Unmittelbar nach deiner ersten abgeschlossenen normalen Wartungsaktion im eigenen Zug darfst du ohne zusätzliche Aktion einen Run beginnen. Nur einmal pro Zug über alle Exemplare.",
         flavorText: "„Hört ihr das? Sie läuft wieder.“",
       },
     },
@@ -48,14 +48,8 @@ export const cardSpec = {
       playCost: null,
       strength: { kind: "not_applicable" },
     },
-    normalMaintenanceReward: {
-      capabilityKey: capabilityKey("normal_maintenance_optional_draw"),
-      addressability: ["plan", "action", "quote", "debug"],
-      availability: "runner_installed",
-      trigger: "first_own_normal_maintenance_completed",
-      optional: true,
-      effect: { kind: "draw_cards", amount: 2 },
-      visibility: "public",
+    lifecycle: {
+      on_runner_normal_maintenance: { kind: "optional_run_after_first", visibility: "public" },
     },
   },
   printings: [

@@ -120,14 +120,12 @@ function sidePrivatePublicPayload(
   const result: Record<string, unknown> = {
     ...(sourceCardInstanceId ? { sourceCardInstanceId } : {}),
   };
+  const zone = payload?.privateLookZone;
   if (
-    viewerSide !== "runner" ||
-    payload?.hiddenZoneAction !== "p3_33_private_look"
-  ) {
-    return Object.keys(result).length > 0 ? result : undefined;
-  }
-  const zone = payload.privateLookZone;
-  if (zone !== "hq" && zone !== "rd" && zone !== "runner_stack")
+    payload?.hiddenZoneAction !== "p3_33_private_look" ||
+    !(viewerSide === "runner" && (zone === "hq" || zone === "rd" || zone === "runner_stack") ||
+      viewerSide === "corp" && zone === "runner_grip")
+  )
     return Object.keys(result).length > 0 ? result : undefined;
   const encodedDefinitionIds = payload.knownPrivateLookDefinitionIdsCsv;
   if (encodedDefinitionIds === undefined || encodedDefinitionIds === "")
@@ -140,6 +138,8 @@ function sidePrivatePublicPayload(
       throw new Error("Ungültige Kartenreferenzen in der privaten Sicht.");
     return id;
   });
+  if (zone === "runner_grip")
+    return { ...result, knownRunnerGripDefinitionIds: knownHqDefinitionIds };
   if (zone === "runner_stack")
     return {
       ...result,

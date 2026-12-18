@@ -20,7 +20,7 @@ describe("Boreas: declarative installed-position strength", () => {
 
     expect(definition.strength).toBe(1);
     expect(definition.numeric.rezCost).toBe(5);
-    expect(definition.subroutines.map((subroutine) => subroutine.type)).toEqual(
+    expect(definition.subroutines?.map((subroutine) => subroutine.type)).toEqual(
       ["runner_lose_credits", "end_the_run", "end_the_run"],
     );
     expect(implementation.modifiers).toEqual([

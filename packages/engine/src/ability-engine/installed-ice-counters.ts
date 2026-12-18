@@ -87,6 +87,7 @@ export function iceCounterRemovalEffect(
   const effect = ability.effects[0];
   return ability.effects.length === 1 &&
     (effect?.kind === "remove_all_counters_from_own_same_fort_ice" ||
+      effect?.kind ==="remove_all_counters_from_source_ice" ||
       effect?.kind === "remove_all_counters_from_own_ice")
     ? effect
     : undefined;
@@ -99,6 +100,10 @@ export function iceCounterTargets(
 ): CardInstanceId[] {
   const source = state.cardInstances[sourceId];
   if (!source || source.controller !== "corp" || source.maintenance) return [];
+  if (effect.kind === "remove_all_counters_from_source_ice")
+    return source.rezzed && source.zone.side === "corp" && source.zone.zone === "serverIce" &&
+      state.corp.servers.some(({ ice }) => ice.includes(sourceId)) &&
+      (source.counters?.[effect.counterType] ?? 0) > 0 ? [sourceId] : [];
   const allForts = effect.kind === "remove_all_counters_from_own_ice";
   const sourceType = CARD_DEFINITIONS_BY_ID[source.definitionId]?.type;
   const scoredSource =

@@ -1,3 +1,4 @@
+import { fortTrashDamageSignals } from "./fort-trash-damage";
 import { encounterRdExchangeSignal } from "./encounter-rd-exchange";
 import { fortTrashProtectionSignal } from "./fort-trash-protection";
 import { fortLastIceLoopSignal } from "./fort-last-ice-loop";
@@ -82,6 +83,8 @@ export function punishSignals(
   if (negotiated.length) return negotiated;
   const startTagRoll = corpStartTagRollSignals(input, candidates);
   if (startTagRoll.length > 0) return startTagRoll;
+  const fortDamage = fortTrashDamageSignals(input, candidates);
+  if (fortDamage.length > 0) return fortDamage;
   const optionalTrace = optionalTraceSignals(input, candidates);
   if (optionalTrace.length > 0) return optionalTrace;
   const quoted = quotedPunishSignals(input, candidates, previous);

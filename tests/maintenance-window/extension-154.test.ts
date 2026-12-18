@@ -118,7 +118,7 @@ it("prepares from HQ, waits for next start, installs outermost on existing fort"
   );
   expect(state.cardInstances[target]!.rezzed).toBe(false);
 });
-it("offers the free post-pass counter only after maintenance and independently of Cavitation", () => {
+it("keeps Cavitation's fully broken route independent of Fremdwartung's maintenance reaction", () => {
   const f = fixture();
   f.state.runner.rig.resources.push("service");
   f.state.cardInstances.service = {
@@ -127,19 +127,14 @@ it("offers the free post-pass counter only after maintenance and independently o
     definitionId: 1257,
   };
   let s = fullyBroken(f);
-  expect(counters(s, "service")).toHaveLength(0);
   s.normalMaintenanceThisTurn = {
     turnSerial: s.turnSerial!,
     controllers: ["runner"],
   };
-  const cost = s.runner.credits;
-  expect(counters(s, "service")).toHaveLength(1);
-  s = apply(s, "runner", (a) => a.source === "service");
-  expect(s.runner.credits).toBe(cost);
   expect(counters(s, "service")).toHaveLength(0);
   expect(counters(s, f.source)).toHaveLength(1);
   s = apply(s, "runner", (a) => a.source === f.source);
-  expect(s.cardInstances[f.ice]!.counters?.strain).toBe(3);
+  expect(s.cardInstances[f.ice]!.counters?.strain).toBe(2);
 });
 it("installs a cheap piece of hardware before access even without strain or a heap target", () => {
   const f = materialSampleFixture();

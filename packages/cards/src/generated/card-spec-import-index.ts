@@ -1003,6 +1003,18 @@ import { cardSpec as cardSpec998 } from "../specs/repeat-intrusion-patterns/rip_
 import { cardSpec as cardSpec999 } from "../specs/repeat-intrusion-patterns/rip_r016_rifle.card-spec";
 import { cardSpec as cardSpec1000 } from "../specs/repeat-intrusion-patterns/rip_r060_inside-information.card-spec";
 import { cardSpec as cardSpec1001 } from "../specs/repeat-intrusion-patterns/rip_r067_roberto-obvious-hacker.card-spec";
+import { cardSpec as cardSpec1002 } from "../specs/maintenance-window/mw_c78_jormungand.card-spec";
+import { cardSpec as cardSpec1003 } from "../specs/maintenance-window/mw_c79_tribunal.card-spec";
+import { cardSpec as cardSpec1004 } from "../specs/maintenance-window/mw_c80_mobius.card-spec";
+import { cardSpec as cardSpec1005 } from "../specs/maintenance-window/mw_c81_schrottfresser.card-spec";
+import { cardSpec as cardSpec1006 } from "../specs/maintenance-window/mw_c82_rebuild_the_network.card-spec";
+import { cardSpec as cardSpec1007 } from "../specs/maintenance-window/mw_c83_clearance-exchange.card-spec";
+import { cardSpec as cardSpec1008 } from "../specs/maintenance-window/mw_r78_prometheus.card-spec";
+import { cardSpec as cardSpec1009 } from "../specs/maintenance-window/mw_r79_ghost-town.card-spec";
+import { cardSpec as cardSpec1010 } from "../specs/maintenance-window/mw_r80_magpie.card-spec";
+import { cardSpec as cardSpec1011 } from "../specs/maintenance-window/mw_r81_lazarus-ix.card-spec";
+import { cardSpec as cardSpec1012 } from "../specs/maintenance-window/mw_r82_the-second-spine.card-spec";
+import { cardSpec as cardSpec1013 } from "../specs/maintenance-window/mw_r83_three-bridges.card-spec";
 import { setSpec as setSpec0 } from "../sets/chrysalid-matrix.set-spec";
 import { setSpec as setSpec1 } from "../sets/classic.set-spec";
 import { setSpec as setSpec2 } from "../sets/maintenance-window.set-spec";
@@ -2015,6 +2027,18 @@ export const GENERATED_CARD_SPECS = [
   cardSpec999,
   cardSpec1000,
   cardSpec1001,
+  cardSpec1002,
+  cardSpec1003,
+  cardSpec1004,
+  cardSpec1005,
+  cardSpec1006,
+  cardSpec1007,
+  cardSpec1008,
+  cardSpec1009,
+  cardSpec1010,
+  cardSpec1011,
+  cardSpec1012,
+  cardSpec1013,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -7017,6 +7041,66 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 1315,
     sourcePath:
       "packages/cards/src/specs/repeat-intrusion-patterns/rip_r067_roberto-obvious-hacker.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1316,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c78_jormungand.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1317,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c79_tribunal.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1318,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c80_mobius.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1319,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c81_schrottfresser.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1320,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c82_rebuild_the_network.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1321,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c83_clearance-exchange.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1322,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r78_prometheus.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1323,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r79_ghost-town.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1324,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r80_magpie.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1325,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r81_lazarus-ix.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1326,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r82_the-second-spine.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 1327,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r83_three-bridges.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [

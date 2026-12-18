@@ -87,9 +87,10 @@ it.each([
   { hand: 1, rd: 2, replacement: true, amount: 0 },
   { hand: 1, rd: 3, replacement: true, amount: 1 },
 ])(
-  "uses the native Hand head for optional drawing and preserves the full mandatory horizon: %j",
+  "uses the native Hand head for a legacy optional-draw fixture and preserves the full mandatory horizon: %j",
   ({ hand, rd, replacement, amount }) => {
     const f = encounterChain();
+    withOptionalDrawAmount(f.state, f.source, 1);
     reduceHand(f.state, hand);
     if (replacement)
       addRezzedCorpRootForTest(f.state, 29, "r20", "auditor-spg");
@@ -134,28 +135,28 @@ it("consumes the native Footbridge bypass before assessing the following Auditor
   });
   state = continueRun(state);
   expect(currentCondition(state)?.status).toBe("not_met");
-  const continuation = decide(state, "runner", "runner.convert_run_window");
-  expect(continuation.action.type).toBe("continue_run");
+  const first = decide(state, "runner", "runner.convert_run_window");
   expect(
-    continuation.input.playerView.run!.encounteredIce!.effectiveRunQuote!.subroutines.find(
+    first.input.playerView.run!.encounteredIce!.effectiveRunQuote!.subroutines.find(
       (s) => s.type === "end_the_run_if_last_passage_resolved",
     )?.lastPassageCondition,
-  ).toMatchObject({
-    status: "not_met",
-    passageNumber: 2,
-  });
-  state = decide(
-    continuation.after,
-    "corp",
-    "corp.hand_and_agenda_management",
-  ).after;
-  state = decide(state, "runner", "runner.convert_run_window").after;
+  ).toMatchObject({ status: "not_met", passageNumber: 2 });
+  const actions = [first.action];
+  state = first.after;
+  for (let n = 0; n < 6 && state.run?.phase === "encounter_ice"; n++) {
+    const next = decide(state, "runner", "runner.convert_run_window");
+    actions.push(next.action);
+    state = next.after;
+  }
+  expect(state.pendingChoice).toBeUndefined();
+  // Stopping the conditional ETR would now be wasted; the AI may spend
+  // on the separate genuine damage instead.
+  expect(actions.filter((a) => a.type === "break_subroutine").map((a) => a.payload?.subroutineIndex)).toEqual([0]);
+  expect(state.runner.grip).toHaveLength(f.state.runner.grip.length);
+  expect(state.runner.credits).toBeLessThan(f.state.runner.credits);
   expect(state.run!.position.kind).toBe("server");
-  expect(state.runner.credits).toBe(f.state.runner.credits);
   expect(state.run!.lastIcePassage).toMatchObject({
-    kind: "encounter",
-    passageNumber: 3,
-    executedSubroutineCount: 2,
+    kind: "encounter", passageNumber: 3, executedSubroutineCount: 1,
   });
   assertReplay(f.before, state);
 });
@@ -172,7 +173,7 @@ it("keeps a copied two-card draw bound through the native Hand decision and exec
   assertReplay(before, continueRun(d.after));
 });
 
-it("resolves the same optional draw through the native Hand owner on public temporary ICE", () => {
+it("executes damage in the native Runner continuation on public temporary ICE", () => {
   const f = base();
   let s = apply(
     f.state,
@@ -193,10 +194,15 @@ it("resolves the same optional draw through the native Hand owner on public temp
     offer(s, "runner", "start_run", (a) => a.payload?.serverId === "r1"),
   );
   s = choose(s, s.pendingChoice!.options.find((o) => o.value === source)!.id);
-  s = continueRun(s);
-  const d = decide(s, "corp", "corp.hand_and_agenda_management");
-  expect(d.decision.selectedChoices?.selectedOptionIds).toEqual(["draw_1"]);
-  s = continueRun(d.after);
+  const grip = s.runner.grip.length;
+  const input = nativeInput(s, "runner");
+  Object.assign(input, buildAiDecisionInputDto(input));
+  const decision = chooseAiAction(input);
+  expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+  const action = input.legalActions.find((a) => a.actionId === decision.actionId)!;
+  expect(action.type).toBe("continue_run");
+  s = apply(s, action, decision.selectedChoices);
+  expect(s.runner.grip).toHaveLength(grip - 1);
   expect(s.corp.archives).toContain(source);
   expect(s.cardInstances[source]!.rezzed).toBe(false);
   assertReplay(before, s);
@@ -243,12 +249,8 @@ it("selects a funded inner Defense installation, rezzes it and ends the run afte
   state = enterEncounterFromMovementWindow(state);
   expect(state.run!.encounteredIceId).toBe(outer);
   expect(currentCondition(state)?.status).toBe("not_met");
-  state = decide(
-    continueRun(state),
-    "corp",
-    "corp.hand_and_agenda_management",
-  ).after;
   state = continueRun(state);
+  expect(state.pendingChoice).toBeUndefined();
   expect(state.run!.lastIcePassage?.executedSubroutineCount).toBe(2);
   state = continueRun(state);
   const rez = decide(state, "corp", "corp.defend_servers");
@@ -257,12 +259,8 @@ it("selects a funded inner Defense installation, rezzes it and ends the run afte
   state = rez.after;
   expect(state.run!.encounteredIceId).toBe(source);
   expect(currentCondition(state)?.status).toBe("met");
-  state = decide(
-    continueRun(state),
-    "corp",
-    "corp.hand_and_agenda_management",
-  ).after;
   state = continueRun(state);
+  expect(state.pendingChoice).toBeUndefined();
   expect(state.run).toBeUndefined();
   assertReplay(before, state);
 });
@@ -290,24 +288,25 @@ it.each([false, true])(
   (executed) => {
     const f = encounterChain([1250], { breaker: true });
     let s = f.state;
-    if (executed) s = choose(continueRun(s), "draw_0");
+    if (executed) s = continueRun(s);
     else {
       s = breakRoutine(s, 0);
       s = breakRoutine(s, 1);
     }
-    s = continueRun(s);
+    if (!executed) s = continueRun(s);
     s = continueRun(s);
     expect(currentCondition(s)?.status).toBe(executed ? "met" : "not_met");
     const before = structuredClone(s);
-    const actions: string[] = [];
+    const stopped: Array<number | undefined> = [];
     for (let n = 0; n < 6 && s.run?.phase === "encounter_ice"; n++) {
       const d = decide(s, "runner", "runner.convert_run_window");
-      actions.push(d.action.type);
+      if (d.action.type === "break_subroutine") stopped.push(d.action.payload?.subroutineIndex);
       s = d.after;
-      if (s.pendingChoice) s = choose(s, "draw_0");
+      expect(s.pendingChoice).toBeUndefined();
     }
     expect(s.run?.phase).toBe("movement");
-    expect(actions.includes("break_subroutine")).toBe(executed);
+    expect(stopped).toContain(0);
+    expect(stopped.includes(1)).toBe(executed);
     assertReplay(before, s);
   },
 );

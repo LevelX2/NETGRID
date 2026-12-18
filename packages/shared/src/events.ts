@@ -45,6 +45,7 @@ export type ResolvedGameEffectKind =
   | "ice_strength_copy"
   | "run_unbroken_subroutine_damage"
   | "corp_root_departure"
+  | "fort_trash_damage"
   | "runner_strength_bound_bypass"
   | "runner_breaker_stealth_drain"
   | "runner_strength_bound_ice_trash"

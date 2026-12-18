@@ -9,6 +9,9 @@ import {
 import { apply, choose, offer, assertReplay } from "../mule/fixture";
 export { apply, choose, offer, assertReplay };
 export function fixture(programs = [712, 224], iceDefinitionId = 691) {
+  const runnerIds = [
+    ...new Set([712, 224, 668, 677, 694, 686, 692, 191, ...programs]),
+  ];
   let state = createGameAfterSetup({
     seed: "bodyguard-native",
     corpDeck: {
@@ -22,9 +25,9 @@ export function fixture(programs = [712, 224], iceDefinitionId = 691) {
       ...DEMO_DECKS.demo_runner_001,
       cards: [
         ...DEMO_DECKS.demo_runner_001.cards.filter(
-          (c) => ![712, 224, 668, 677, 694, 686, 692, 191].includes(c.id),
+          (c) => !runnerIds.includes(c.id),
         ),
-        ...[712, 224, 668, 677, 694, 686, 692, 191].map((id) => ({
+        ...runnerIds.map((id) => ({
           id,
           quantity: 3,
         })),

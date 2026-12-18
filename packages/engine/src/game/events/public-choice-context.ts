@@ -251,6 +251,7 @@ export function applyPublicChoiceContext(
       "enteredMaintenance",
       "sourceTrashed",
       "paidCredits",
+      "corpStartOverloadAdvancePaid",
       "finalAmount",
       "damagePreventionBypassPaid",
       "damagePreventionBypassCostPerDamage",

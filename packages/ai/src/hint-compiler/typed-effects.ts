@@ -397,8 +397,12 @@ export function appendGenericAbilityEffect(
     if (ability.costs.some((cost) => cost.kind === "trash_source"))
       overlay.functionSignals.push("risk.self_trash");
   }
+  if (effect.kind === "redistribute_installed_corp_ice") {
+    overlay.functionSignals.push("ice.corp_reorder", "defense.corp_hidden_ice");
+  }
   if (
     effect.kind === "remove_all_counters_from_own_same_fort_ice" ||
+      effect.kind ==="remove_all_counters_from_source_ice" ||
     effect.kind === "remove_all_counters_from_own_ice"
   ) {
     if (

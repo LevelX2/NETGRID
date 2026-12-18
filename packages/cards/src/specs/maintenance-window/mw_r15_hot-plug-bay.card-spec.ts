@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "+1 maximum hand size.\n\nOverload: During your run, just before encountering rezzed ice: Install 1 program from your hand at normal cost, without an additional action.\n\nMaintenance: 1 action + 1 credit.\n\n(Overload counter: no active abilities.)",
+      "+1 maximum hand size.\n\nOverload: During your run, just before encountering rezzed ice: Install 1 program from your hand without an additional action. Pay 3 fewer credits, to a minimum of 0. While overloaded, this card does not increase your maximum hand size.\n\nMaintenance: 1 action + 1 credit.\n\n(Overload counter: no active abilities.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey("install_grip_program_before_encounter"),
@@ -22,7 +22,7 @@ export const cardSpec = {
       de: {
         title: "Wechselschacht",
         rulesText:
-          "+1 maximale Handgröße.\n\nÜberlastung: Direkt vor einer Begegnung mit gerezztem ICE in deinem Run: Installiere 1 Programm aus der Hand zu normalen Kosten, ohne zusätzliche Aktion.\n\nWartung: 1 Aktion + 1 Credit.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
+          "+1 maximale Handgröße.\n\nÜberlastung: Direkt vor einer Begegnung mit gerezztem ICE in deinem Run: Installiere 1 Programm aus der Hand ohne zusätzliche Aktion. Zahle 3 Credits weniger, mindestens 0. Solange diese Karte überlastet ist, erhöht sie deine maximale Handgröße nicht.\n\nWartung: 1 Aktion + 1 Credit.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey(
@@ -51,7 +51,7 @@ export const cardSpec = {
       faction: "neutral_demo",
       subtypes: [],
       numeric: {
-        installCost: 3,
+        installCost: 5,
         memoryCost: null,
         rezCost: null,
         trashCost: null,
@@ -97,6 +97,7 @@ export const cardSpec = {
         fromZone: "grip",
         cardType: "program",
         installCost: "normal",
+        creditDiscount: 3,
         additionalActions: 0,
         visibility: "public",
       },

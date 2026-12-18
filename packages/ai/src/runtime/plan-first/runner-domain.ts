@@ -1,3 +1,4 @@
+import { installThenCentralRunDevelopments } from "../../runner/hand-development/install-then-central-run";
 import { territorySearchDevelopments } from "../../runner/hand-development/territory-search-development";
 import { hardwareSalvageDevelopments } from "../../runner/hand-development/hardware-salvage-development";
 import { discardPriceHqInspectionDevelopments } from "../../runner/hand-development/discard-price-hq-inspection";
@@ -111,6 +112,9 @@ import { runnerDelegatedFundingActionIds } from "./runner-dispositions";
 import { runnerCoverageOwnedActionIds } from "../../runner/rig-coverage/coverage-actions";
 import { buildRunnerCardDevelopmentSignals } from "../../runner/hand-development/development-discovery";
 import { runnerUniqueCleanupDevelopments } from "../../runner/hand-development/unique-cleanup";
+import { startInstallOverloadDevelopments } from "../../runner/hand-development/start-install-overload";
+import { hardwareRevealDevelopments } from "../../runner/hand-development/hardware-reveal";
+import { freeMaintenanceDevelopments } from "../../runner/hand-development/free-maintenance";
 import { normalMaintenanceDrawDevelopments } from "../../runner/hand-development/normal-maintenance-draw";
 import { stackInspectionDevelopments } from "../../runner/hand-development/stack-inspection";
 import { matchedDiscardPlayDevelopments } from "../../runner/hand-development/matched-discard-assessment";
@@ -836,7 +840,11 @@ export function prepareRunnerDomain(
       );
       const developments = [
         ...runnerUniqueCleanupDevelopments(input, candidates),
+        ...installThenCentralRunDevelopments(input, candidates),
         ...normalMaintenanceDrawDevelopments(input, candidates),
+        ...freeMaintenanceDevelopments(input, candidates),
+        ...startInstallOverloadDevelopments(input, candidates),
+        ...hardwareRevealDevelopments(input, candidates),
         ...stackInspectionDevelopments(input, candidates, discardKeepScore),
         ...runnerHardwareSearchDevelopmentSignals(
           input,

@@ -130,6 +130,7 @@ export type CorpScoreProjectSignal = {
     replacedAdvanceActionId: string;
   };
   normalAdvanceChoice?: import("../corp/normal-advance-choice").NormalAdvanceChoiceBinding;
+  startOverloadAdvance?: import("../corp/score/start-overload-advance").StartOverloadAdvanceBinding;
   paidAdvancementChoice?: import("../corp/score/score-paid-advancement-choice").PaidAdvancementChoiceBinding;
   projectId: string;
   agendaDefinitionId?: number;

@@ -71,7 +71,11 @@ export type CardRunnerInstallCostModifierImplementation =
       activeWhile: "installed";
       sourceZone: "runner_installed";
       appliesTo:
-        | { cardType: "program"; fromZone: "grip" }
+        | {
+            cardType: "program";
+            fromZone: "grip";
+            oncePerOwnTurnFirstInstall?: true;
+          }
         | {
             cardType: "hardware";
             requiredSubtype: string;
@@ -94,6 +98,7 @@ export type CardBasicAdvanceCostModifierImplementation = {
   operation: "reduce";
   amount: number;
   firstActionsPerTurn: number;
+  hostedCreditCapacity?: number;
   activeWhile: "rezzed";
   sourceZone: "corp_root";
   visibility: "public";
@@ -218,6 +223,8 @@ export type CardIcebreakerStrengthModifierImplementation = {
     | {
         kind: "installed_card_this_turn";
         cardType: Extract<CardType, "hardware" | "program" | "resource">;
+        /** Award to this active source per completed install, not retroactively. */
+        triggerPerInstallation?: true;
       };
   visibility: "public";
 };
@@ -709,8 +716,10 @@ export type CardInstalledFlatlinePreventionResolution = {
 
 export type CardTagPreventionSourceImplementation = {
   kind: "avoid_tag";
-  activeOnlyDuring?: "own_run";
-  onAvoid?: { kind: "draw_cards"; recipient: "runner"; amount: number };
+  activeOnlyDuring?: "own_run" | "during_run";
+  onAvoid?:
+    | { kind: "draw_cards"; recipient: "runner"; amount: number }
+    | { kind: "end_run" };
   amount: 1;
   cost:
     | {
@@ -747,9 +756,15 @@ export type CardTrashPreventionSourceImplementation = {
   protectsProgramSubtype?: "icebreaker";
   eventSourceType?: "ice";
   additionalCost?: { kind: "enter_maintenance"; amount: 1 };
+  endRunOnPrevent?: true;
   mode: "one_card" | "one_or_more_simultaneous";
   cost:
     | { kind: "credit"; amount: number }
+    | {
+        kind: "remove_source_counter";
+        counterType: Extract<CounterType, "emergency_power">;
+        amount: number;
+      }
     | {
         kind: "trash_source";
       }
@@ -766,6 +781,8 @@ export type CardTrashPreventionSourceImplementation = {
 
 export type CardResolvedPrintedSubroutineImplementation =
   | { kind: "corp_optional_draw"; amount: number; text: string }
+  | { kind: "corp_burn_hosted_ice_trash_program" }
+  | { kind: "first_encounter_outermost_rewind" }
   | {
       kind: "corp_optional_paid_same_fort_advancement";
       creditCost: 1;
@@ -862,6 +879,11 @@ export type CardResolvedPrintedSubroutineImplementation =
       text: "*Trash a program.";
     }
   | {
+      kind: "runner_select_installed_trash";
+      targetType: "program" | "hardware";
+      text: string;
+    }
+  | {
       kind: "trash_program_unless_runner_pays";
       amount: number;
       text: `*Trash a program unless Runner pays [${number}].`;
@@ -879,7 +901,8 @@ export type CardResolvedPrintedSubroutineImplementation =
       kind: "random_damage";
       dieFaces: 6;
       damageOnResults: readonly number[];
-      damageType: "brain";
+      damageType: "brain" | "net";
+      corpCreditsOnOtherResults?: number;
       amount: number;
       preventable: true;
       text: string;

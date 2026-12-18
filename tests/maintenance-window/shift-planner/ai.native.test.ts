@@ -53,8 +53,8 @@ it("the real Hand owner activates the installed planner and directly binds the p
   expect(choice).toMatchObject({
     kind: "select_cards",
     selectionOrdering: "ordered",
-    minSelections: 4,
-    maxSelections: 4,
+    minSelections: 3,
+    maxSelections: 3,
   });
   s = step(s.after);
   expect(s.decision.selectedChoices?.choiceId).toBe(choice.choiceId);
@@ -97,7 +97,7 @@ it("private prefix facts fail closed for absent cards or stale Actions; the payl
   )!;
   expect(
     currentCorpHandArchiveChoiceFacts(original, action).cards,
-  ).toHaveLength(4);
+  ).toHaveLength(3);
   expect(() =>
     selectedCorpHandArchiveOptions(original, action, undefined),
   ).toThrow(expect.objectContaining({ code: "window_origin_missing" }));

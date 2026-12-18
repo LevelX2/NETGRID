@@ -10,6 +10,7 @@ import {
   reachSparePartReturn,
 } from "../../test-fixtures/spare-part-return-fixture";
 import { addRezzedCorpIceForTest } from "../../test-fixtures/index-test-helpers";
+import * as playCost from "../../game/payment/play-cost";
 import { getLegalActions, hashState, replayEvents } from "../../index";
 afterEach(() => vi.restoreAllMocks());
 
@@ -32,20 +33,27 @@ it.each([undefined, 0, 5])(
             ...(amount === undefined
               ? {}
               : { successfulRunBeforeAccessCreditGain: amount }),
-            ...(returns ? { successfulRunReturnSparePart: true as const } : {}),
+            ...(returns
+              ? {
+                  successfulRunReturnSparePart: {
+                    kind: "salvage_public_spare_part" as const,
+                    credits: 3,
+                  },
+                }
+              : {}),
           };
         }),
       );
       const f = sparePartReturnFixture(),
         before = structuredClone(f.state);
       let state = reachSparePartReturn(playSparePartRun(f.state, f.event));
-      expect(state.runner.credits).toBe(9 + (amount ?? 0));
+      expect(state.runner.credits).toBe(10 + (amount ?? 0));
       expect(state.pendingChoice?.source).toBe(
         returns ? "successful_run.return_spare_part" : undefined,
       );
       if (returns) state = applyChoice(state, "runner", f.target);
       expect(state.corp.archives.includes(f.target)).toBe(returns);
-      expect(state.runner.credits).toBe(9 + (amount ?? 0));
+      expect(state.runner.credits).toBe(10 + (amount ?? 0) + (returns ? 3 : 0));
       expect(
         replayEvents(before, state.eventLog.slice(before.eventLog.length)),
       ).toMatchObject({ ok: true, actualFinalStateHash: hashState(state) });
@@ -62,19 +70,16 @@ it.each(["jack_out", "end_the_run"] as const)(
       f.state.cardInstances[ice]!.rezzed = false;
       f.state.cardInstances[ice]!.faceup = false;
     }
-    let state = applyChoice(
-      playSparePartRun(f.state, f.event),
-      "runner",
-      f.target,
-    );
-    expect(state.run?.lockedSparePart?.id).toBe(f.target);
+    let state = playSparePartRun(f.state, f.event);
+    expect(state.run?.lockedSparePart).toBeUndefined();
+    expect(state.pendingChoice?.presentationKey).not.toBe("spare_part_lock");
     if (mode === "jack_out") {
       if (state.activeSide === "corp")
         state = apply(state, "corp", (a) => a.type === "decline_rez");
       state = apply(state, "runner", (a) => a.type === "jack_out");
     } else state = apply(state, "runner", (a) => a.type === "continue_run");
     expect(state.run).toBeUndefined();
-    expect(state.runner.credits).toBe(9);
+    expect(state.runner.credits).toBe(10);
     expect(state.cardInstances[f.target]!.iceReserve).toBeDefined();
     state = apply(
       state,
@@ -82,7 +87,7 @@ it.each(["jack_out", "end_the_run"] as const)(
       (a) => a.type === "start_run" && a.payload?.serverId === "rd",
     );
     state = reachSparePartReturn(state);
-    expect(state.runner.credits).toBe(9);
+    expect(state.runner.credits).toBe(10);
     expect(state.pendingChoice?.source).not.toBe(
       "successful_run.return_spare_part",
     );
@@ -92,6 +97,12 @@ it.each(["jack_out", "end_the_run"] as const)(
 it.each([false, true])(
   "retains reward and movement=%s across native event payment suspension",
   (returns) => {
+    // Paid continuation belongs to a synthetic nonzero price; the actual
+    // Shipment is free and therefore must not open payment support.
+    const printed = playCost.fixedPlayCostCredits;
+    vi.spyOn(playCost, "fixedPlayCostCredits").mockImplementation(
+      (definition) => (definition.id === 1248 ? 1 : printed(definition)),
+    );
     mockOnPlayEffects(1248, (effects) =>
       effects.map((e) => {
         if (e.kind !== "make_run") return e;
@@ -103,7 +114,14 @@ it.each([false, true])(
         return {
           ...run,
           successfulRunBeforeAccessCreditGain: 5,
-          ...(returns ? { successfulRunReturnSparePart: true as const } : {}),
+          ...(returns
+            ? {
+                successfulRunReturnSparePart: {
+                  kind: "salvage_public_spare_part" as const,
+                  credits: 3,
+                },
+              }
+            : {}),
         };
       }),
     );
@@ -148,6 +166,7 @@ it.each([false, true])(
     );
     if (returns) state = applyChoice(state, "runner", f.target);
     expect(state.corp.archives.includes(f.target)).toBe(returns);
+    expect(state.runner.credits).toBe(6 + (returns ? 3 : 0));
     expect(
       replayEvents(before, state.eventLog.slice(before.eventLog.length)),
     ).toMatchObject({ ok: true, actualFinalStateHash: hashState(state) });

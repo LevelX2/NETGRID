@@ -24,6 +24,105 @@ import type {
 import { reserveRunFollowUp } from "./reserve-run-follow-up";
 
 const source = "runner.draw_then_optional_grip_install";
+const captureSource = "runner.trashed_program_reserve";
+
+function captureFacts(input: AiDecisionInput) {
+  const choice = input.playerView.pendingChoice;
+  if (input.side !== "runner" || choice?.source !== captureSource) return;
+  const action = exactCurrentChoiceAction(input, choice);
+  const reserve = planningCardByDefinitionId(choice.sourceCardDefinitionId!)
+    ?.engine.runnerReserveTrade;
+  const sourceCard = input.playerView.own.rig?.find(
+    (c) =>
+      c.instanceId === choice.sourceCardInstanceId &&
+      c.definitionId === choice.sourceCardDefinitionId,
+  );
+  if (
+    !action ||
+    !sourceCard?.known ||
+    reserve?.timing !== "after_own_installed_program_trash" ||
+    choice.side !== "runner" ||
+    choice.visibility !== "public" ||
+    choice.kind !== "select_option" ||
+    choice.minSelections !== 1 ||
+    choice.maxSelections !== 1 ||
+    !choice.options.some((option) => option.id === "decline") ||
+    choice.options.some(
+      (option) =>
+        option.id !== "decline" &&
+        (!option.card?.known ||
+          option.card.type !== "program" ||
+          option.card.instanceId !== option.value ||
+          option.id !== `store:${option.card.instanceId}` ||
+          !input.playerView.own.heapOrArchives.some(
+            (c) =>
+              c.known &&
+              c.instanceId === option.card!.instanceId &&
+              c.definitionId === option.card!.definitionId,
+          )),
+    )
+  )
+    throw Error("trashed_program_reserve_choice_unbound");
+  return { choice, action, sourceCard };
+}
+
+function captureDevelopment(input: AiDecisionInput) {
+  const capture = captureFacts(input);
+  if (!capture) return;
+  const { choice, action, sourceCard } = capture;
+  const options = choice.options
+    .flatMap((option) => {
+      if (option.id === "decline" || !option.card?.known) return [];
+      const need = runnerPreparedCardNeed({ input }, option.card);
+      return [
+        {
+          option,
+          useful:
+            need.currentNeed !== "none" &&
+            need.developmentRole !== "duplicate_or_low_value",
+          breaker: option.card.subtypes?.includes("icebreaker") === true,
+        },
+      ];
+    })
+    .sort(
+      (a, b) =>
+        Number(b.useful) - Number(a.useful) ||
+        Number(b.breaker) - Number(a.breaker) ||
+        a.option.id.localeCompare(b.option.id),
+    );
+  const top = options[0];
+  const selected = top?.useful
+    ? top.option
+    : choice.options.find((o) => o.id === "decline")!;
+  return {
+    developmentId: `trashed-program-reserve:${choice.choiceId}`,
+    targetKind: "capability",
+    definitionId: sourceCard.definitionId!,
+    phase: "resolve_event_install_choice",
+    purposeCode: "resolve_current_reserve_trade",
+    assignedDomainPlanIds: [],
+    duplicateAlreadyInstalled: false,
+    affordableOrSupportable: true,
+    semanticActionTypes: ["choice.resolve"],
+    actionIds: [action.actionId],
+    priorityClass: "P3",
+    value: 1000,
+    evidenceCode:
+      selected.id === "decline"
+        ? "decline_low_value_program_reserve"
+        : "store_useful_trashed_program",
+    optionalGripInstallChoice: {
+      choiceId: choice.choiceId,
+      actionId: action.actionId,
+      stateVersion: input.playerView.stateVersion,
+      sourceCardId: sourceCard.instanceId!,
+      selectedOptionIds: [selected.id],
+      ...(selected.card?.known
+        ? { targetCardInstanceId: selected.card.instanceId }
+        : {}),
+    },
+  } satisfies RunnerDevelopmentSignal;
+}
 
 function facts(input: AiDecisionInput) {
   const choice = input.playerView.pendingChoice;
@@ -44,6 +143,9 @@ function facts(input: AiDecisionInput) {
       (o) => o.id === "keep" || o.id === "return",
     );
     const target = choice.options[0]?.value;
+    const multiTarget =
+      planningCardByDefinitionId(choice.sourceCardDefinitionId!)?.engine
+        .runnerReserveTrade?.timing === "after_own_installed_program_trash";
     if (
       !profile ||
       !action ||
@@ -63,7 +165,7 @@ function facts(input: AiDecisionInput) {
           !o.card?.known ||
           !o.card.programReserve ||
           o.card.programReserve.sourceCardId !== choice.sourceCardInstanceId ||
-          o.value !== target ||
+          (!multiTarget && o.value !== target) ||
           o.card.instanceId !== o.value ||
           (o.id !== "sell" &&
             o.id !== back?.id &&
@@ -74,7 +176,7 @@ function facts(input: AiDecisionInput) {
       )
     )
       throw Error("reserve_trade_choice_engine_binding_invalid");
-    return { choice, action, trade: true, respectDeferral: true };
+    return { choice, action, trade: true, required: false, respectDeferral: true, multiTarget };
   }
   const action = exactCurrentChoiceAction(input, choice);
   const rule =
@@ -83,6 +185,11 @@ function facts(input: AiDecisionInput) {
       : planningCardByDefinitionId(choice.sourceCardDefinitionId)?.engine
           .runnerEventLongtail;
   const afterDraw = rule?.kind === "draw_then_optional_grip_install";
+  const atStart =
+    choice.sourceCardDefinitionId !== undefined &&
+    planningCardByDefinitionId(choice.sourceCardDefinitionId)?.engine
+      .uniqueDirectLongtail?.kind === "runner_start_grip_install_then_overload";
+  const required = rule?.kind === "install_grip_then_central_run";
   const bundle =
     choice.sourceCardDefinitionId !== undefined &&
     planningCardByDefinitionId(
@@ -102,12 +209,14 @@ function facts(input: AiDecisionInput) {
   if (
     !action ||
     (!afterDraw &&
+      !atStart &&
+      !required &&
       !bundle &&
       !runnerSearchToGripProfiles(
         AI_HINTS_BY_CARD.get(choice.sourceCardDefinitionId!)?.effects,
       ).some((p) => p.installFoundCard)) ||
     choice.kind !== "select_cards" ||
-    choice.minSelections !== 0 ||
+    choice.minSelections !== (required ? 1 : 0) ||
     choice.maxSelections !== 1 ||
     choice.visibility !== "hidden_info_barrier" ||
     !choice.sourceCardInstanceId ||
@@ -126,7 +235,9 @@ function facts(input: AiDecisionInput) {
     choice,
     action,
     trade: false,
-    respectDeferral: !afterDraw && !bundle,
+    multiTarget: false,
+    required,
+    respectDeferral: !afterDraw && !bundle && !required,
   };
 }
 
@@ -142,6 +253,18 @@ export function optionalGripInstallDevelopments(
   ) => readonly RunnerHandDevelopmentEvaluation[],
   assess: RunnerDevelopmentInstallServices["assessCard"],
 ): RunnerDevelopmentSignal[] {
+  const capture = captureDevelopment(input);
+  if (capture) {
+    if (
+      !candidates.some(
+        (c) =>
+          c.actionId === capture.actionIds[0] &&
+          c.semanticActionType === "choice.resolve",
+      )
+    )
+      throw Error("trashed_program_reserve_choice_semantics_missing");
+    return [capture];
+  }
   const f = facts(input);
   if (!f) return [];
   if (
@@ -169,7 +292,8 @@ export function optionalGripInstallDevelopments(
         memory &&
         (!assessment?.canFreeRequiredMemory ||
           !assessment.selectedCandidates.length ||
-          assessment.selectedCandidates.some((c) => !c.acceptable) ||
+          (!f.required &&
+            assessment.selectedCandidates.some((c) => !c.acceptable)) ||
           assessment.memoryFreedBySelectedCandidates <
             assessment.requiredMemoryToFree)
       )
@@ -191,6 +315,7 @@ export function optionalGripInstallDevelopments(
       const enablesRun = followUp !== undefined;
       if (
         !enablesRun &&
+        !f.required &&
         (fit <= 0 || (f.respectDeferral && evaluation.deferReason !== "none"))
       )
         return [];
@@ -228,8 +353,10 @@ export function optionalGripInstallDevelopments(
         a.option.id.localeCompare(b.option.id),
     );
   let selected = ranked[0]?.option;
+  if (f.required && !selected)
+    throw Error("required_grip_install_has_no_executable_route");
   if (f.trade) {
-    const target = f.choice.options[0]!.card!;
+    const target = selected?.card ?? f.choice.options[0]!.card!;
     const need = runnerPreparedCardNeed({ input }, target);
     const redundant =
       need.currentNeed === "none" ||
@@ -240,7 +367,7 @@ export function optionalGripInstallDevelopments(
     );
     // A compulsory trade must settle now. A productive installation beats
     // selling a needed card. Only optional trades can defer that investment.
-    if (!selected || (redundant && !ranked[0]?.enablesRun)) {
+    if (!selected || (!f.multiTarget && redundant && !ranked[0]?.enablesRun)) {
       if (sale && (!decline || (redundant && sale.metadata!.creditAmount! > 0)))
         selected = sale;
       else if (decline) selected = decline;
@@ -291,7 +418,8 @@ export function boundOptionalGripInstallProjection(
   const choice = input.playerView.pendingChoice;
   if (
     choice?.source !== "runner_start.reserve_trade" &&
-    choice?.source !== source
+    choice?.source !== source &&
+    choice?.source !== captureSource
   )
     return;
   const development = state as DevelopmentState | undefined;
@@ -304,6 +432,24 @@ export function boundOptionalGripInstallProjection(
     binding.choiceId !== choice.choiceId
   )
     throw Error("reserve_trade_projection_development_binding_missing");
+  if (choice.source === captureSource) {
+    if (
+      !captureFacts(input) ||
+      binding.selectedOptionIds.length !== 1 ||
+      !choice.options.some((o) => o.id === binding.selectedOptionIds[0])
+    )
+      throw Error("trashed_program_reserve_projection_unbound");
+    return {
+      liquidCreditCost: 0,
+      runnerCreditGain: 0,
+      boundaryKind: "engine_continuation" as const,
+      immediateOutcomeCodes: [
+        binding.selectedOptionIds[0] === "decline"
+          ? "trashed_program_reserve_declined"
+          : "trashed_program_reserve_selected",
+      ],
+    };
+  }
   if (choice.source === source) {
     if (binding.selectedOptionIds.length > 1)
       throw Error("optional_install_projection_multiple_targets");
@@ -348,7 +494,7 @@ export function selectedOptionalGripInstall(
   action: LegalAction,
   portfolio?: ResidentPlanPortfolio,
 ): string[] {
-  const f = facts(input);
+  const f = facts(input) ?? captureFacts(input);
   const executor = portfolio?.instances.find(
     (i) =>
       i.instanceId === portfolio.executorInstanceId &&
@@ -368,7 +514,7 @@ export function selectedOptionalGripInstall(
     binding.sourceCardId !== f.choice.sourceCardInstanceId ||
     !current.signal.actionIds.includes(action.actionId) ||
     binding.selectedOptionIds.length > 1 ||
-    (f.trade && binding.selectedOptionIds.length !== 1) ||
+    ((f.trade || f.required) && binding.selectedOptionIds.length !== 1) ||
     binding.selectedOptionIds.some(
       (id) => !f.choice.options.some((o) => o.id === id),
     )

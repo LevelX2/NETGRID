@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you install this ice from HQ using a normal install action, you may choose any position for it protecting the chosen fort.\n→ Roll a six-sided die: On 1–3, gain 2 credits; on 4–6, you may draw 1 card.\n→ End the run.",
+      "When you install this ice from HQ using a normal install action, you may choose any position for it protecting the chosen fort.\n→ Roll a six-sided die: On 1–3, gain 2 credits; on 4–6, do 2 Net damage.\n→ End the run.",
     localizations: {
       de: {
         title: "Stichprobe",
         rulesText:
-          "Wenn du dieses ICE mit einer normalen Installationsaktion aus HQ installierst, darfst du seine Position am gewählten Fort frei wählen.\n→ Wirf einen W6: Bei 1–3 erhältst du 2 Credits; bei 4–6 darfst du 1 Karte ziehen.\n→ Beende den Run.",
+          "Wenn du dieses ICE mit einer normalen Installationsaktion aus HQ installierst, darfst du seine Position am gewählten Fort frei wählen.\n→ Wirf einen W6: Bei 1–3 erhältst du 2 Credits; bei 4–6 verursache 2 Netzwerkschaden.\n→ Beende den Run.",
       },
     },
   },
@@ -56,11 +56,13 @@ export const cardSpec = {
       {
         capabilityKey: capabilityKey("printed_die_reward"),
         addressability: ["plan", "action", "quote", "debug"],
-        kind: "roll_die_credit_or_optional_draw",
+        kind: "random_damage",
         dieFaces: 6,
-        creditOnResults: [1, 2, 3],
-        creditAmount: 2,
-        drawAmount: 1,
+        damageOnResults: [4, 5, 6],
+        damageType: "net",
+        amount: 2,
+        preventable: true,
+        corpCreditsOnOtherResults: 2,
       },
       {
         capabilityKey: capabilityKey("printed_end_the_run"),

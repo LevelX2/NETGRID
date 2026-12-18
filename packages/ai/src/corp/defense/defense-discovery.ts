@@ -1,3 +1,4 @@
+import { iceRedistributionOperationSignal } from "./ice-redistribution-operation";
 import { selectiveVirusRemovalPlan } from "./selective-virus-removal";
 import { runnerBadPublicityDefenseSignal } from "./runner-bad-publicity-response";
 import { corpIceProtectionAndRecoverySignals } from "./installed-ice-trash-protection";
@@ -101,6 +102,9 @@ import {
   corpIceReserveChoiceSignal,
 } from "./ice-reserve";
 import { corpRootToHqSignal } from "./root-to-hq";
+import { corpMaintenancePairStrainRepairSignal } from "./maintenance-pair-strain-repair";
+import { corpStartSubtypeStrainRepairSignal } from "./start-subtype-strain-repair";
+import { corpSuccessfulRunIceStrainSignal } from "./successful-run-ice-strain";
 import {
   isStoredAccessLimitSource,
   storedAccessLimitPreparationSignal,
@@ -381,6 +385,9 @@ export function buildCorpDefenseNeeds({
           candidate,
         );
         if (restructured) return [restructured];
+        const redistribution = iceRedistributionOperationSignal(input, candidate);
+        if (redistribution) return [redistribution];
+
         const preparation = normalMaintenanceSupportSignal(
           input,
           candidate,
@@ -1012,6 +1019,9 @@ export function buildCorpDefenseNeeds({
         corpTraceStartBoostSignal(input, candidates),
         corpEncounterAugmentationSignal(input, candidates),
         corpRootToHqSignal(input, candidates),
+        corpSuccessfulRunIceStrainSignal(input, candidates),
+        corpMaintenancePairStrainRepairSignal(input, candidates),
+        corpStartSubtypeStrainRepairSignal(input, candidates),
         corpMaintenanceChoiceSignal(input, candidates),
         corpIceReserveChoiceSignal(input, candidates),
       ].filter((s): s is CorpGenericDefenseSignal => s !== undefined),

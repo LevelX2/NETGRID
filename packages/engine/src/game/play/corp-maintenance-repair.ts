@@ -2,6 +2,7 @@ import {
   iceCounterTargetPayload,
   removeInstalledIceCounters,
 } from "../../ability-engine/installed-ice-counters";
+import { openMaintenancePairStrainRepair } from "./corp-maintenance-pair-strain-repair";
 import { definitionFor } from "../state/card-server-lookup";
 import type { RepairMaintainedCardsEffectImplementation } from "../../ability-engine/definition-types";
 import type { CardDefinition, GameState, LegalAction } from "@netgrid/shared";
@@ -21,6 +22,8 @@ export function maintenanceRepairOperationEffects(definition: CardDefinition) {
   if (
     repair?.kind !== "repair_maintained_cards" ||
     effects.length > 2 ||
+    (repair.optionalIceRepairAfterTwo === true &&
+      (repair.maxTargets !== 2 || draw !== undefined)) ||
     (draw !== undefined &&
       (draw.kind !== "draw_cards" ||
         !["controller", "corp"].includes(draw.recipient) ||
@@ -125,6 +128,12 @@ export function resolveMaintenanceRepairOperation(
       )
       .join(","),
   };
+  if (sequence.repair.optionalIceRepairAfterTwo === true && selection.targets.length === 2) {
+    openMaintenancePairStrainRepair(state, definition, action, [
+      selection.targets[0]!.cardInstanceId,
+      selection.targets[1]!.cardInstanceId,
+    ]);
+  }
   if (sequence.draw) {
     const before = state.corp.rd.length;
     drawCorpCards(sequence.draw.amount);

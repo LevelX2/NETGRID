@@ -7,6 +7,8 @@ import {
 import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
 import { chooseAiAction } from "../../../packages/ai/src/ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
+import { addCardCounter, cardCounter } from "../../../packages/engine/src/game/state/turn-flags-counters";
+import { apply, applyChoices } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { selectedDefenseRezSubtype } from "../../../packages/ai/src/corp/defense/rez-subtype";
 import { fixture, install, rez, select } from "./fixture";
 
@@ -78,3 +80,39 @@ it.each([false, true])(
       expect(hashState(replay.state)).toBe(hashState(result.state));
   },
 );
+
+it("chooses the free start repair with the native Defense plan", () => {
+  const f = fixture();
+  const installed = install(f.s);
+  let s = select(rez(installed.s, installed.source), "wall");
+  addCardCounter(s, f.low, "strain", 2);
+  for (const side of ["corp", "runner"] as const) {
+    s = apply(s, side, (a) => a.type === "end_turn");
+    while (s.pendingChoice?.source === "discard_phase") {
+      const { options, minSelections } = s.pendingChoice;
+      s = applyChoices(s, s.pendingChoice.side, options.slice(0, minSelections).map((o) => String(o.id)));
+    }
+  }
+  expect(s.pendingChoice?.source).toBe("corp_start.subtype_strain_repair");
+  const input = buildAiDecisionInput(s, "corp", {
+    difficulty: "hard", decisionId: "calibration-repair-native",
+    ownDeckSnapshot: {
+      deckSnapshotId: f.corpDeck.id,
+      side: "corp",
+      cards: f.corpDeck.cards.map((c) => ({cardId: c.id, quantity: c.quantity})),
+    },
+  });
+  const decision = chooseAiAction(input);
+  expect(decision.fallbackUsed).toBe(false);
+  expect(decision.timeoutUsed).toBe(false);
+  expect(decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe("corp.defend_servers");
+  expect(decision.selectedChoices).toMatchObject({
+    choiceId: s.pendingChoice!.choiceId, selectedOptionIds: [`repair:${f.low}`],
+  });
+  const result = applyAction(s, {
+    matchId: s.matchId, side: "corp", actionId: decision.actionId!,
+    clientKnownStateVersion: s.stateVersion, selectedChoices: decision.selectedChoices!,
+  });
+  expect(result.ok).toBe(true);
+  if (result.ok) expect(cardCounter(result.state, f.low, "strain")).toBe(1);
+});

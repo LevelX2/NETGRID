@@ -258,6 +258,12 @@ export function createGameCardImplementationRuntimeDeps(
     },
     rezInstalledIceWithLifecycleCounters:
       host.callbacks.rezInstalledIceWithLifecycleCounters,
+    ...(host.callbacks.startCorpArchivesIceHostRez ? {
+      startCorpArchivesIceHostRez: host.callbacks.startCorpArchivesIceHostRez,
+    } : {}),
+    ...(host.callbacks.startCorpIceRedistribution ? {
+      startCorpIceRedistribution: host.callbacks.startCorpIceRedistribution,
+    } : {}),
     rezInstalledIceWithCreditReduction:
       host.callbacks.rezInstalledIceWithCreditReduction,
     replaceFortCardsFromHq: host.callbacks.replaceFortCardsFromHq,

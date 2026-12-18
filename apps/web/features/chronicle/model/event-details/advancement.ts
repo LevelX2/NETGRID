@@ -327,6 +327,42 @@ export function advancementPlacementDetail(
   facts: EventDetailContext,
 ): ChronicleDetail | undefined {
   const { context, t, p, ability, n, s, b, known, titles, say, detail } = facts;
+  if (
+    facts.action === "resolve_choice" &&
+    b("corpStartOverloadAdvancePaid") === true
+  ) {
+    const effects = p.resolvedEffects?.filter(
+      (effect) => effect.sourceDefinitionId === facts.sourceId,
+    );
+    const forgo = effects?.filter(
+      (effect) =>
+        effect.kind === "lose_actions" &&
+        effect.visibility === "public" &&
+        effect.side === "corp" &&
+        effect.amount === 1,
+    );
+    const placements = advancementPlacementDetails(
+      effects,
+      context.cardPresentationsById,
+      t,
+    );
+    const credits = n("paidCredits");
+    if (
+      !facts.sourceId ||
+      placements.length !== 1 ||
+      forgo?.length !== 1 ||
+      credits === undefined ||
+      !Number.isSafeInteger(credits) ||
+      credits < 0
+    )
+      throw Error("chronicle_corp_start_overload_result_invalid");
+    return say(
+      "corpStartAdvancementOverload",
+      { placements: placements[0]!, credits },
+      undefined,
+      "agenda",
+    );
+  }
   if (b("advancementCounterChoiceOpened") === true)
     return say(
       "advancementDistributionOpened",

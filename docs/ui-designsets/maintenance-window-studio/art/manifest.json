@@ -2368,8 +2368,8 @@
         "id": "mw-r74-wheres-the-shipment-166",
         "cardId": "card:mw-r74",
         "title": {
-          "de": "74",
-          "en": "Wo ist die Lieferung?"
+          "de": "Wo ist die Lieferung?",
+          "en": "Where’s the Shipment?"
         },
         "source": "card-spec",
         "printingId": "maintenance_window_mw-r74",

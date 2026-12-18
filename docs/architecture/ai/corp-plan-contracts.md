@@ -6243,6 +6243,16 @@ verbraucht Zufall erst bei ihrer Ausführung. Nummerierte Spielangebote enthalte
 weiterhin nur die Anzeige- und Auswahlfakten. `start-tag-roll.native.test.ts`
 prüft DTO, Owner, Anwendung und deterministisches Replay.
 
+### Freiwilliger Netzwerkschaden nach einem Fort-Trash
+
+`corp.punish_campaign` besitzt `corp.fort_trash_damage`. Die Entscheidung
+bindet aktuelle Run-Stellung, öffentliche gerezzte Quelle, Action-ID,
+Choice-ID, StateVersion und exakt angebotene Optionen. Bei knapper
+Liquidität verzichtet der Plan, außer der sichtbare Handstand bedroht den
+Runner unmittelbar. Das ist keine Flatline-Garantie: Die normale
+Schadensverhinderung bleibt ausdrücklich offen. Der Resolver führt nur den
+gebundenen Plan-Step aus.
+
 ### Freiwilliger Tag-Trace nach einer Auszahlung
 
 Das Enginefenster `card_effect.optional_trace` gehört zum bestehenden

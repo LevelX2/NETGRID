@@ -1074,8 +1074,17 @@ export function installedRunPayoffForTarget(
   );
   const rig = input.playerView.own.rig ?? [];
   const quotedSharedReveals = new Set<string>();
+  let centralRunCreditBankCredits = 0;
   for (const card of rig) {
     if (card.known === false || !card.definitionId) continue;
+    if (targetKind === "hq" || targetKind === "rd" || targetKind === "archives") {
+      const bank = !card.maintenance ? card.runnerCentralRunCreditBanks?.[targetKind] : undefined;
+      if (bank) {
+        centralRunCreditBankCredits += bank;
+        values.economyValue += bank * 8;
+        evidence.add("installed_run_payoff:central_success_credit_bank:" + targetKind + ":" + bank);
+      }
+    }
     const engine = planningCardByDefinitionId(card.definitionId)?.engine;
     const abilities = engine?.abilities;
     // A card whose only mechanics start their own activated runs grants no
@@ -1177,6 +1186,7 @@ export function installedRunPayoffForTarget(
     ...values,
     scoreBonus,
     multiaccessAvailable,
+    ...(centralRunCreditBankCredits ? { centralRunCreditBankCredits } : {}),
     ...(opensPublicHqDiscardInformation
       ? { opensPublicHqDiscardInformation: true }
       : {}),

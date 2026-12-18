@@ -1,3 +1,4 @@
+import { hostedArchivesIce } from "../../mechanics/corp-archives-ice-host-state";
 import { breakRestrictedByRunnerResources } from "../run/runner-trace-subroutine-restriction";
 import {
   totalPublicRunnerIcebreakerCounters,
@@ -326,6 +327,17 @@ function visibleEffectiveSubroutine(
   return {
     id: subroutine.id,
     type: subroutine.type,
+    ...(subroutine.type === "corp_burn_hosted_ice_trash_program"
+      ? { publicHostedIceForProgramTrash: hostedArchivesIce(source.state, source.iceId).length }
+      : {}),
+    ...(subroutine.type === "first_encounter_outermost_rewind"
+      ? { firstOutermostRewindAvailable: source.state.run?.encounteredIceId === source.iceId
+        ? source.state.run.firstOutermostRewindCurrentSourceId === source.iceId && !source.state.run.firstOutermostRewindChoice
+        : !source.state.run?.firstOutermostRewindEncounteredIds?.includes(source.iceId) }
+      : {}),
+    ...(subroutine.runnerSelectedTrashTargetType
+      ? { runnerSelectedTrashTargetType: subroutine.runnerSelectedTrashTargetType }
+      : {}),
     ...(breakRestrictedByRunnerResources(source.state, subroutine) ? { runnerBreakProhibited: true as const } : {}),
     ...(subroutine.type === "roll_below_runner_icebreaker_counter_to_end_run"
       ? { randomEndRunSuccesses: dieEndRunSuccessCount(subroutine) }
@@ -468,6 +480,10 @@ function visibleUnbrokenRunEffectForSubroutine(
       return { preventsJackOut: true };
     case "set_next_encounter_lock":
       return { preventsFutureBreaking: true, preventsJackOut: true };
+    case "runner_select_installed_trash":
+      return subroutine.runnerSelectedTrashTargetType === "program"
+        ? { causesDamageOrProgramTrash: true }
+        : undefined;
     case "do_damage":
     case "trash_installed_program":
       return subroutine.amount === 0

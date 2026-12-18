@@ -64,7 +64,8 @@ export function executeCounterEffect(input: CardEffectFamilyInput): boolean {
         effect.counterType !== "puzzle" &&
         effect.counterType !== "acid" &&
         effect.counterType !== "leech" &&
-        effect.counterType !== "quality"
+        effect.counterType !== "quality" &&
+        effect.counterType !== "emergency_power"
       )
         throw new Error(
           "add_counters_to_source supports only explicit source counters.",

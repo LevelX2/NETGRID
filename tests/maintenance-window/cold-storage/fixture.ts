@@ -10,7 +10,7 @@ import {
   emptyRdToFaceupArchives,
 } from "../repair-reactive-group/ai-fixture";
 export const matches = new Set<string>();
-export function recoveryFixture(credits = 1, rdCount = 1, copies = 1) {
+export function recoveryFixture(credits = 2, rdCount = 1, copies = 1) {
   const f = corpFixture([...Array<number>(copies).fill(675), 674]);
   const source = f.installed[675]![0]!,
     target = f.installed[674]![0]!;

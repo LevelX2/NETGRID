@@ -73,6 +73,7 @@ export function buildRunnerGripProgramInstallActions(
     freeInstall?: boolean;
     from?: "grip" | "program_reserve" | "heap";
     heapDiscount?: number;
+    effectCreditDiscount?: number;
     availableProgramCredits?: number;
     availableCostPenaltyCredits?: number;
   },
@@ -109,7 +110,8 @@ export function buildRunnerGripProgramInstallActions(
       : Math.max(
           0,
           runnerInstallCreditCost(state, id, definition) -
-            (options.heapDiscount ?? 0),
+            (options.heapDiscount ?? 0) -
+            (options.effectCreditDiscount ?? 0),
         );
   const hasClicks = !options.spendAction || state.runner.clicks > 0;
   const availableProgramCredits = () =>

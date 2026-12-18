@@ -229,6 +229,7 @@ export function corpFixture(ids: number[], spg = false) {
         { id: 599, quantity: 2 },
         { id: 29, quantity: 1 },
         { id: 669, quantity: 1 },
+        ...(ids.includes(1245) ? [{ id: 1245, quantity: 1 }] : []),
       ],
     },
     runnerDeck: DEMO_DECKS.demo_runner_001,
@@ -304,5 +305,14 @@ export function runRemote(state: GameState, cardId: string) {
     state,
     offer(state, "runner", (a) => a.type === "access_card"),
   );
+  // These shared scenarios exercise the later Runner trash and recovery.
+  // An installed Records Vault now first gives Corp its independent paid tag
+  // window. Decline that actual option instead of bypassing or mutating it.
+  if (
+    state.cardInstances[cardId]?.definitionId === 674 &&
+    state.pendingChoice?.sourceCardInstanceId === cardId &&
+    state.pendingChoice.side === "corp" &&
+    state.pendingChoice.options.some((option) => option.id === "decline")
+  ) state = choose(state, "decline");
   return state;
 }

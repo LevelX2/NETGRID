@@ -876,7 +876,13 @@ export function createCardLifecycleRuntimeHosts(
       paidFreeRunnerProgramReinstall(state, swap.installAction);
     const quotedInstallCost = waiveSwapInstallCost
       ? 0
-      : runnerInstallCreditCost(state, sourceCardId);
+      : Math.max(
+          0,
+          runnerInstallCreditCost(state, sourceCardId) -
+            (preEncounterWithoutAction
+              ? (preEncounterInstall?.creditDiscount ?? 0)
+              : 0),
+        );
     if (deps.availableRunnerProgramInstallCredits(state) < quotedInstallCost)
       throw new Error("Nicht genug Credits fuer die Programminstallation.");
 
@@ -922,6 +928,11 @@ export function createCardLifecycleRuntimeHosts(
           // Declining MU sacrifice keeps the explicit three-way delivery choice.
           delete state.pendingRunnerReserveTrade;
           openReserveTrade(state, trade.sourceCardId, deps);
+        } else if (granted?.installThenRun) {
+          granted.stage = "drawing";
+          delete granted.installAction;
+          delete granted.normalInstallActionId;
+          reportRunnerDrawInstall(state, legalAction, "installing");
         } else {
           reportRunnerDrawInstall(state, legalAction, "declined");
           delete state.pendingRunnerDrawInstall;

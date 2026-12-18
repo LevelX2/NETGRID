@@ -493,7 +493,7 @@ export function drawAndInstallDetail(
     }
     parts.push(
       t(
-        `details.${b("drawInstallFromSearch") ? "searchInstall" : "drawInstall"}_${status}`,
+        `details.${b("drawInstallThenRun") ? "installThenRun" : b("drawInstallFromSearch") ? "searchInstall" : "drawInstall"}_${status}`,
         {
           source,
           amount,

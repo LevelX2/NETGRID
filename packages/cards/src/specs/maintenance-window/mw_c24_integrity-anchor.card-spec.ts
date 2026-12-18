@@ -11,13 +11,13 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you rez Calibration Station, choose Wall, Sentry, or Code Gate. Ice of that type on this fort costs you 2 credits less to rez.",
+      "Limit 1 per fort. When you rez Calibration Station, choose Wall, Sentry, or Code Gate. Ice of the chosen type on this fort costs you 2 credits less to rez (minimum 0). At the start of your turn, you may remove 1 strain counter from a piece of ice of the chosen type on this fort.",
     flavorText: "Finally, the same language.",
     localizations: {
       de: {
         title: "Kalibrierstation",
         rulesText:
-          "Beim Rezzen wähle Mauer, Wächter oder Code-Tor. ICE dieser Sorte auf diesem Fort kostet dich beim Rezzen 2 Credits weniger.",
+          "Limit 1 pro Fort. Wenn du die Kalibrierstation rezzst, wähle Mauer, Wächter oder Code-Tor. ICE der gewählten Sorte auf diesem Fort kostet dich beim Rezzen 2 Credits weniger (mindestens 0). Zu Beginn deines Zuges darfst du 1 Verschleißmarker von einem ICE der gewählten Sorte auf diesem Fort entfernen.",
         flavorText: "Endlich dieselbe Sprache.",
       },
     },
@@ -46,13 +46,22 @@ export const cardSpec = {
       numeric: {
         installCost: null,
         memoryCost: null,
-        rezCost: 2,
+        rezCost: 4,
         trashCost: 3,
         advancementRequirement: null,
         agendaPoints: null,
       },
       playCost: null,
       strength: { kind: "not_applicable" },
+    },
+    installCapabilities: [{ kind: "one_per_fort", visibility: "public" }],
+    lifecycle: {
+      on_corp_start_optional_strain_repair: {
+        capabilityKey: capabilityKey("repair_chosen_ice_subtype_at_corp_turn_start"),
+        addressability: ["plan", "choice", "quote", "debug"],
+        amount: 1,
+        visibility: "hidden_info_barrier",
+      },
     },
     rezTargetBinding: {
       capabilityKey: capabilityKey("choose_rez_ice_subtype"),

@@ -131,6 +131,14 @@ export function beginEncounter(
   run.phase = "encounter_ice";
   run.encounteredIceId = encounteredIceId;
   bindEncounterPassageContext(host.state, encounteredIceId);
+  delete run.firstOutermostRewindCurrentSourceId;
+  if (encounteredDefinition.subroutines?.some((sub) => sub.type === "first_encounter_outermost_rewind")) {
+    const seen = (run.firstOutermostRewindEncounteredIds ??= []);
+    if (!seen.includes(encounteredIceId)) {
+      seen.push(encounteredIceId);
+      run.firstOutermostRewindCurrentSourceId = encounteredIceId;
+    }
+  }
   if (
     run.crewOccurrencePayout &&
     encounteredDefinition.type === "ice" &&

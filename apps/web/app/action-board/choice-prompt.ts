@@ -10,6 +10,8 @@ import {
 import {
   type CardDefinitionId,
   AUTOMATIC_TAG_AVOIDANCE_CHOICE,
+  RUNNER_RUN_COUNTER_BYPASS_ALLOCATE,
+  RUNNER_RUN_COUNTER_BYPASS_APPROACH,
   readInstalledBreakerCounterSource,
 } from "@netgrid/shared";
 import {
@@ -36,6 +38,10 @@ export function choicePromptPresentationLabel(
   locale: AppLocale | string = "de",
   cardPresentationsById?: PublicCardPresentationsById,
 ): string {
+  if (choice.source === RUNNER_RUN_COUNTER_BYPASS_ALLOCATE)
+    return actionPresentationText(locale, "choiceRunCounterBypassAllocate");
+  if (choice.source === RUNNER_RUN_COUNTER_BYPASS_APPROACH)
+    return actionPresentationText(locale, "choiceRunCounterBypassApproach");
   if (choice.presentationKey === "accessed_ice_installation")
     return actionPresentationText(locale, "choiceAccessedIceInstallation");
   if (choice.source === AUTOMATIC_TAG_AVOIDANCE_CHOICE)
@@ -190,6 +196,11 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptHardwareInstall");
     case "corp_maintenance_draw":
       return actionPresentationText(locale, "choicePromptCorpDraw");
+    case "corp_start_overload_advance":
+      return actionPresentationText(
+        locale,
+        "choicePromptCorpStartOverloadAdvance",
+      );
     case "corp_maintenance_repair":
       return actionPresentationText(locale, "choicePromptRemoveWear");
     case "spare_part_lock":
@@ -200,6 +211,13 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptSparePartReturn");
     case "program_reserve":
       return actionPresentationText(locale, "choicePromptProgramReserve");
+    case "trashed_program_reserve":
+      return actionPresentationText(
+        locale,
+        "choicePromptTrashedProgramReserve",
+      );
+    case "fort_trash_damage":
+      return actionPresentationText(locale, "choicePromptFortTrashDamage");
     case "reserve_trade":
       return actionPresentationText(locale, "choicePromptReserveTrade");
     case "successful_run_tags_for_credits":
@@ -336,6 +354,15 @@ export function choicePromptPresentationLabel(
         tagLabel: actionPresentationNoun(locale, "tag", metadata.amount),
       });
     }
+    case "corp_maintenance_pair_strain_repair":
+      return actionPresentationText(locale, "choicePromptCorpMaintenancePairStrainRepair");
+    case "corp_start_subtype_strain_repair":
+      return actionPresentationText(locale, "choicePromptCorpStartSubtypeStrainRepair");
+    case "corp_successful_run_ice_strain":
+      return actionPresentationText(
+        locale,
+        "choicePromptCorpSuccessfulRunIceStrain",
+      );
     case "corp_root_to_hq": {
       const credits = choice.options[0]?.metadata?.creditCost;
       if (
@@ -466,6 +493,11 @@ export function choicePromptPresentationLabel(
         { amount: context.amount },
       );
     }
+    case "trash_installed_hardware":
+      return actionPresentationText(
+        locale,
+        "choicePromptTrashInstalledHardware",
+      );
     case "trash_installed_program":
       if (
         choice.minSelections === choice.maxSelections &&
@@ -522,12 +554,38 @@ export function choicePromptPresentationLabel(
       );
     case "generic_select_option":
       return actionPresentationText(locale, "choicePromptGenericSelectOption");
+    case "run_tag_receipt_removal":
+      return actionPresentationText(locale, "choicePromptRunTagReceiptRemoval");
+    case "normal_maintenance_ice_wear":
+      return actionPresentationText(
+        locale,
+        "choicePromptNormalMaintenanceIceWear",
+      );
+    case "on_play_hardware_reveal":
+      return actionPresentationText(locale, "choicePromptGripHardwareReveal");
+    case "on_play_free_maintenance":
+      return actionPresentationText(locale, "choicePromptFreeMaintenance");
     case "on_play_remove_tags":
       return actionPresentationText(locale, "choicePromptOnPlayTags");
     case "runner_hardware_install_bundle":
       return actionPresentationText(
         locale,
         "choicePromptHardwareInstallBundle",
+      );
+    case "runner_start_install_overload":
+      return actionPresentationText(
+        locale,
+        "choicePromptRunnerStartInstallOverload",
+      );
+    case "runner_grip_install_required":
+      return actionPresentationText(
+        locale,
+        "choicePromptRunnerRequiredGripInstall",
+      );
+    case "runner_install_then_central_run":
+      return actionPresentationText(
+        locale,
+        "choicePromptRunnerInstallThenRunTarget",
       );
     case "runner_draw_install":
       return actionPresentationText(locale, "choicePromptRunnerDrawInstall");
@@ -833,6 +891,20 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptTracePostBidLink");
     case "trace_success_cancel":
       return actionPresentationText(locale, "choicePromptTraceSuccessCancel");
+    case "corp_ice_redistribution_select":
+      return actionPresentationText(locale, "choicePromptCorpIceRedistributionSelect");
+    case "corp_ice_redistribution_place":
+      return actionPresentationText(locale, "choicePromptCorpIceRedistributionPlace");
+    case "corp_ice_redistribution_rez":
+      return actionPresentationText(locale, "choicePromptCorpIceRedistributionRez");
+    case "corp_archives_ice_host_rez":
+      return actionPresentationText(locale, "choicePromptCorpArchivesIceHostRez");
+    case "corp_hosted_ice_program_trash":
+      return actionPresentationText(locale, "choicePromptCorpHostedIceTrashProgram");
+    case "corp_start_ice_convoy":
+      return actionPresentationText(locale, "choicePromptCorpStartIceConvoy");
+    case "first_outermost_rewind":
+      return actionPresentationText(locale, "choicePromptFirstOutermostRewind");
     case "vacuum_link":
       return actionPresentationText(locale, "choicePromptVacuumLink", {
         card: titleOf(choice.sourceCardDefinitionId),

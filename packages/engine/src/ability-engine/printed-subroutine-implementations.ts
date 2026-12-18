@@ -151,6 +151,17 @@ export function printedSubroutineDefinitionForImplementation(
         : {}),
     };
   }
+  if (subroutine.kind === "corp_burn_hosted_ice_trash_program")
+    return { ...identity, type: "corp_burn_hosted_ice_trash_program" };
+  if (subroutine.kind === "first_encounter_outermost_rewind")
+    return { ...identity, type: subroutine.kind };
+  if (subroutine.kind === "runner_select_installed_trash") {
+    return {
+      ...identity,
+      type: subroutine.kind,
+      runnerSelectedTrashTargetType: subroutine.targetType,
+    };
+  }
   if (subroutine.kind === "trash_program_unless_runner_pays") {
     const amount = Math.max(0, Math.floor(subroutine.amount));
     if (amount <= 0)
@@ -480,6 +491,9 @@ export function printedSubroutineDefinitionForImplementation(
       type: "random_damage",
       dieFaces: subroutine.dieFaces,
       damageOnResults,
+      ...(subroutine.corpCreditsOnOtherResults === undefined
+        ? {}
+        : { corpCreditsOnOtherResults: subroutine.corpCreditsOnOtherResults }),
       damageType: subroutine.damageType === "brain" ? "core" : "net",
       amount,
     };

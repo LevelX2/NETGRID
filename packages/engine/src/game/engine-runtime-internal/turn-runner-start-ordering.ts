@@ -1,3 +1,4 @@
+import { activeRunnerStartGripInstallRule } from "../install/runner-start-grip-install";
 import { connectionProgrammeRule } from "../turn/runner-connection-programme";
 import { runnerHardwareReserveRollRule } from "../turn/runner-hardware-reserve-roll";
 import { territoryUpkeepDue } from "../turn/runner-territory";
@@ -56,7 +57,8 @@ export function hasAdditionalRunnerStartOfTurnPath(
     isDelayedAgendaSource ||
     orderedProgramUpkeepDue(state, sourceId) ||
     reserveTradeDueTarget(state, sourceId) ||
-    territoryUpkeepDue(state, sourceId)
+    territoryUpkeepDue(state, sourceId) ||
+    activeRunnerStartGripInstallRule(state, sourceId)
   )
     return true;
   const runnerUtility = deps.runnerUtilityLongtailImplementationForCard(
@@ -72,7 +74,7 @@ export function hasAdditionalRunnerStartOfTurnPath(
     definitionFor(state, sourceId).id,
   );
   if (
-    connectionProgrammeRule(state,sourceId) ||
+    connectionProgrammeRule(state, sourceId) ||
     implementation?.runnerStartBoardIncome ||
     runnerStartInspectionRepresentative(state, sourceId)
   )

@@ -134,7 +134,10 @@ export function CardChoicePanel({
   const readonlyConfirmationOptionId = readonlyPrivateLook
     ? cardChoiceReadonlyConfirmationOptionId(choice)
     : null;
-  const installChoice = choice.presentationKey === "runner_draw_install";
+  const requiredInstall =
+    choice.presentationKey === "runner_grip_install_required";
+  const installChoice =
+    requiredInstall || choice.presentationKey === "runner_draw_install";
   const hasDisplayOnlyOptions =
     !installChoice &&
     !readonlyPrivateLook &&
@@ -308,7 +311,7 @@ export function CardChoicePanel({
 
   if (installChoice) {
     if (
-      choice.minSelections !== 0 ||
+      choice.minSelections !== (requiredInstall ? 1 : 0) ||
       choice.maxSelections !== 1 ||
       !choice.options.length
     )
@@ -364,14 +367,16 @@ export function CardChoicePanel({
                       <Check size={15} />
                       {t("submit.installNow")}
                     </button>
-                    {choice.options.length === 1 ? keep : null}
+                    {!requiredInstall && choice.options.length === 1
+                      ? keep
+                      : null}
                   </div>
                 </div>
               );
             })}
           </div>
         </div>
-        {choice.options.length > 1 ? (
+        {!requiredInstall && choice.options.length > 1 ? (
           <footer className="cardChoiceFooter">{keep}</footer>
         ) : null}
       </>
@@ -618,7 +623,10 @@ export function cardChoiceTitle(
   choice: VisibleChoice,
   t: CardChoiceTranslator,
 ): string {
-  if (choice.presentationKey === "runner_draw_install")
+  if (
+    choice.presentationKey === "runner_draw_install" ||
+    choice.presentationKey === "runner_grip_install_required"
+  )
     return t("title.install");
   if (choice.presentationKey === "corp_draw_extra_then_bottom_one")
     return t("title.bottomRd");

@@ -1,3 +1,4 @@
+import { CORP_MAINTENANCE_PAIR_STRAIN_REPAIR } from "./play/corp-maintenance-pair-strain-repair";
 import { corpOperationOrigin } from "../mechanics/corp-operation-origin";
 import type { GameState, LegalAction, PlayerAction } from "@netgrid/shared";
 import { cloneGameStateForAction } from "./apply-action-state";
@@ -80,7 +81,7 @@ export function currentCorpRepairOperationBinding(
     cost.credits !== fixedPlayCostCredits(definition) + selection.creditCost
   )
     throw Error("corp_repair_operation_capability_binding_invalid");
-  return { source, target, cost, selection, draw: sequence?.draw };
+  return { source, target, cost, selection, draw: sequence?.draw, optionalIceRepairAfterTwo: effect.optionalIceRepairAfterTwo, sourceAbilityId: binding.sourceAbilityId };
 }
 
 type CurrentActionExecutor = (
@@ -124,4 +125,24 @@ export function projectCurrentCorpRepairOperationForQuote(
     clientKnownStateVersion: state.stateVersion,
   });
   return projected;
+}
+
+/** A quote ends at the deliberate choice; it never assumes the extra repair. */
+export function expectedCorpRepairProjectionChoice(
+  projected: GameState,
+  binding: ReturnType<typeof currentCorpRepairOperationBinding> | undefined,
+): boolean {
+  const choice = projected.pendingChoice;
+  if (!choice) return true;
+  if (binding?.draw) return choice.maintenancePairStrainRepair === undefined;
+  const receipt = choice.maintenancePairStrainRepair;
+  return binding?.optionalIceRepairAfterTwo === true &&
+    binding.selection.targets.length === 2 &&
+    choice.source === CORP_MAINTENANCE_PAIR_STRAIN_REPAIR &&
+    choice.side === "corp" && choice.visibility === "private_to_side" &&
+    choice.sourceCardInstanceId === binding.source.instanceId &&
+    choice.stateVersion === projected.stateVersion + 1 &&
+    receipt?.sourceAbilityId === binding.sourceAbilityId &&
+    receipt.restoredIds.length === 2 &&
+    receipt.restoredIds.every((id, i) => binding.selection.targets[i]?.cardInstanceId === id);
 }

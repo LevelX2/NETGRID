@@ -122,6 +122,14 @@ export function operationIceRezCreditReduction(
     ) ?? [];
   const effects = abilities.flatMap((ability) => ability.effects);
   const effect = effects[0];
+  if (effect?.kind === "redistribute_installed_corp_ice" &&
+      abilities.length === 1 && abilities[0]?.kind === "on_play" &&
+      abilities[0].costs === "printed" && effects.length === 1 &&
+      Number.isSafeInteger(effect.rezReduction) && effect.rezReduction >= 0 &&
+      state.pendingCorpIceRedistribution?.stage === "rez" &&
+      state.pendingCorpIceRedistribution.sourceId === sourceId)
+    return effect.rezReduction;
+
   if (
     abilities.length !== 1 ||
     abilities[0]?.kind !== "on_play" ||

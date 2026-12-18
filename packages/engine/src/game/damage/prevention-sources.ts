@@ -266,18 +266,28 @@ export function currentMaintenancePreventionMetadata(
       ...(trash.additionalCost ? { maintenanceSourceCardId: id } : {}),
     };
   }
+  if (trash?.cost.kind === "remove_source_counter" && trash.endRunOnPrevent) {
+    return {
+      sourceCardInstanceId: id,
+      preventionSourceIndex: candidate.trashPreventionSourceIndex!,
+      creditCost: 0,
+      preventionPoolCreditCost: 0,
+    };
+  }
   const tag = cardImplementationTagPreventionSourceForCandidate(
     definition,
     candidate,
   );
   if (tag?.onAvoid) {
     if (tag.cost.kind !== "trash_source")
-      throw Error("tag_avoidance_draw_quote_cost_unsupported");
+      throw Error("tag_avoidance_followup_quote_cost_unsupported");
     return {
       sourceCardInstanceId: id,
       preventionSourceIndex: candidate.tagPreventionSourceIndex!,
       creditCost: 0,
-      tagAvoidanceDrawAmount: tag.onAvoid.amount,
+      ...(tag.onAvoid.kind === "draw_cards"
+        ? { tagAvoidanceDrawAmount: tag.onAvoid.amount }
+        : { tagAvoidanceEndsRun: true as const }),
     };
   }
 }
@@ -713,8 +723,9 @@ export function cardImplementationTagPreventionSourceCanPay(
   )
     return false;
   if (
-    source.activeOnlyDuring === "own_run" &&
-    (!state.run || state.activeSide !== "runner")
+    (source.activeOnlyDuring === "own_run" &&
+      (!state.run || state.activeSide !== "runner")) ||
+    (source.activeOnlyDuring === "during_run" && !state.run)
   )
     return false;
   if (source.cost.kind === "trash_source") return true;
@@ -745,6 +756,12 @@ export function cardImplementationTrashPreventionSourceCanPay(
     return (
       !!state.run &&
       availableRunnerRunCredits({ state }, cardId) >= source.cost.amount
+    );
+  if (source.cost.kind === "remove_source_counter")
+    return (
+      Number.isSafeInteger(source.cost.amount) &&
+      source.cost.amount > 0 &&
+      cardCounter(state, cardId, source.cost.counterType) >= source.cost.amount
     );
   if (source.cost.kind === "trash_source") return true;
   if (source.cost.kind === "tap_source")
@@ -1235,6 +1252,23 @@ export function applyRuntimeTrashPreventionCost(
         ? { enteredMaintenance: true, maintenanceSourceCardId: sourceCardId }
         : {}),
       runnerCreditsAfter: state.runner.credits,
+    };
+  }
+  if (source.cost.kind === "remove_source_counter") {
+    if (
+      !cardImplementationTrashPreventionSourceCanPay(
+        state,
+        sourceCardId,
+        source,
+      )
+    )
+      throw Error("trash_prevention_counter_unaffordable");
+    const { counterType, amount } = source.cost;
+    spendCardCounter(state, sourceCardId, counterType, amount);
+    return {
+      counterType,
+      removedCounterAmount: amount,
+      remainingCounters: cardCounter(state, sourceCardId, counterType),
     };
   }
   if (source.cost.kind === "trash_source") {

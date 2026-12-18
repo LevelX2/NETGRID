@@ -1,25 +1,56 @@
 import { afterEach, expect, it, vi } from "vitest";
-import * as engineCards from "../../../packages/cards/src/engine/index";
-import * as planningCards from "../../../packages/cards/src/planning/index";
-import * as implementations from "../../../packages/engine/src/card-implementations/registry";
-import * as capabilityBindings from "../../../packages/engine/src/ability-engine/card-capability-binding";
+vi.mock("@netgrid/cards/engine", async (original) => {
+  const actual = await original<typeof import("@netgrid/cards/engine")>();
+  const { legacyCorpDrawDiscardCard, legacyCorpDrawDiscardDefinition } =
+    await import("../../../../engine/src/test-fixtures/legacy-corp-draw-discard-implementation");
+  return {
+    ...actual,
+    cardSpecImplementations: () =>
+      actual
+        .cardSpecImplementations()
+        .map((rule) =>
+          legacyCorpDrawDiscardDefinition(rule, rule.cardDefinitionId),
+        ),
+    cardSpecImplementationById: (id: number) =>
+      legacyCorpDrawDiscardDefinition(
+        actual.cardSpecImplementationById(id),
+        id,
+      ),
+    engineCardByDefinitionId: (id: number) =>
+      legacyCorpDrawDiscardCard(actual.engineCardByDefinitionId(id), id),
+  };
+});
+vi.mock("@netgrid/cards/planning", async (original) => {
+  const actual = await original<typeof import("@netgrid/cards/planning")>();
+  const { legacyCorpDrawDiscardCard } =
+    await import("../../../../engine/src/test-fixtures/legacy-corp-draw-discard-implementation");
+  return {
+    ...actual,
+    planningCardByDefinitionId: (id: number) =>
+      legacyCorpDrawDiscardCard(actual.planningCardByDefinitionId(id), id),
+  };
+});
+import * as engineCards from "@netgrid/cards/engine";
+import * as planningCards from "@netgrid/cards/planning";
+import * as implementations from "../../../../engine/src/card-implementations/registry";
+import * as capabilityBindings from "../../../../engine/src/ability-engine/card-capability-binding";
 import {
   getPlayerView,
   hashState,
   validateGameState,
-} from "../../../packages/engine/src/index";
-import type { GameState } from "../../../packages/shared/src/index";
-import { chooseAiAction } from "../../../packages/ai/src/ai-runtime-public-entrypoints";
-import { releaseAiMatchRuntime } from "../../../packages/ai/src/runtime/match-runtime-memory";
-import { buildAiDecisionInputDto } from "../../../packages/ai/src/input-dto";
+} from "@netgrid/engine";
+import type { GameState } from "@netgrid/shared";
+import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
+import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
+import { buildAiDecisionInputDto } from "../../input-dto";
 import {
   corpHandArchiveCurrentNeed,
   corpHandArchiveNoNeedDisposition,
-} from "../../../packages/ai/src/corp/hand-management/hand-archive-owner";
-import { input, exactHq } from "../repair-reactive-group/ai-fixture";
-import { corpFixture } from "../repair-reactive-group/fixture";
-import { addRezzedCorpRootForTest } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
-import { apply, offer, assertReplay, fixture, trimRd } from "./fixture";
+} from "../../corp/hand-management/hand-archive-owner";
+import { input, exactHq } from "../../../../../tests/maintenance-window/repair-reactive-group/ai-fixture";
+import { corpFixture } from "../../../../../tests/maintenance-window/repair-reactive-group/fixture";
+import { addRezzedCorpRootForTest } from "../../../../engine/src/test-fixtures/index-test-helpers";
+import { apply, offer, assertReplay, fixture, trimRd } from "../../../../../tests/maintenance-window/shift-planner/fixture";
 
 const matches = new Set<string>();
 afterEach(() => {
@@ -81,6 +112,7 @@ const cases = [
   { mode: "replacement_virus", rd: 3, required: 4, use: false },
   { mode: "replacement_virus", rd: 4, required: 4, use: true },
 ];
+
 it.each(cases)(
   "preserves the real next mandatory draw after $mode with $rd cards",
   ({ mode, rd, required, use }) => {

@@ -11,6 +11,7 @@ import type { ActionSemanticCandidate } from "../../action-semantic-candidate-ty
 import {
   corpFaceupNonAgendaArchives,
   corpHandArchiveFunction,
+  corpHqBeforeAccessFunction,
   currentCorpHandArchiveAbility,
   currentCorpHandArchiveRestoration,
 } from "../../actions/corp-hand-archive-facts";
@@ -35,6 +36,7 @@ import type { CorpHandInventoryFacts } from "./hand-inventory-facts";
 type CorpHandArchiveNeed =
   | { kind: "discard_for_liquidity"; priority: "P5"; requiredUses: 1 }
   | { kind: "refill_thin_hq"; priority: "P5"; requiredUses: 1 }
+  | { kind: "restore_hq_access_safeguard"; priority: "P4"; requiredUses: 0 }
   | {
       kind: "restore_mandatory_draw_horizon";
       priority: "P2" | "P3";
@@ -52,6 +54,11 @@ export function corpHandArchiveCurrentNeed(
       : undefined,
     e = ability?.effects[0];
   const { gripOrHq, maxHandSize, stackOrRdCount } = input.playerView.own;
+  if (
+    !e && card.definitionId !== undefined && corpHqBeforeAccessFunction(card.definitionId) &&
+    gripOrHq.some((held) => held.type === "agenda") && stackOrRdCount > 0
+  ) return { kind: "restore_hq_access_safeguard", priority: "P4", requiredUses: 0 };
+
   if (
     (e?.kind === "corp_draw_then_discard" ||
       e?.kind === "corp_rd_top_reorder_then_draw") &&
@@ -136,7 +143,7 @@ export function corpHandArchiveNoNeedDisposition(
     active ??
     (repair && {
       source: repair.target,
-      effect: corpHandArchiveFunction(repair.target.definitionId!)!.effects[0]!,
+      effect: corpHandArchiveFunction(repair.target.definitionId!)?.effects[0],
     });
   if (!facts) return;
   const need = corpHandArchiveCurrentNeed(input, facts.source);
@@ -155,6 +162,8 @@ export function corpHandArchiveNoNeedDisposition(
     ownerModuleId: "corp.hand_and_agenda_management",
     evidenceCode: need
       ? `corp_hand_archive_unfunded:${need.kind}`
+      : !facts.effect
+        ? "corp_hand_archive_no_agenda_needs_hq_access_safeguard"
       : facts.effect.kind === "corp_faceup_archives_card_to_rd_bottom"
         ? "corp_hand_archive_current_mandatory_draw_horizon_sufficient"
         : input.playerView.own.gripOrHq.length <= 2

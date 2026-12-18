@@ -115,11 +115,13 @@ export function selectRunnerPreventionOption(
       lethal: damage > q.handCountAfterSourcePayment,
       pathRank: !input.playerView.run
         ? 0
-        : blocked === undefined
-          ? 1
-          : blocked
-            ? 2
-            : 0,
+        : q.endsRunOnUse
+          ? (blocked === true ? 2 : 3)
+          : blocked === undefined
+            ? 1
+            : blocked
+              ? 2
+              : 0,
       tags,
       value:
         handValue -

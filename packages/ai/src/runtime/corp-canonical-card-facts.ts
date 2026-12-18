@@ -288,6 +288,17 @@ export function corpStartOfTurnPureCreditProfile(
   )
     return false;
   const abilities = card.engine.lifecycle?.start_of_corp_turn;
+  if (card.engine.lifecycle?.on_runner_start_corp_fort_income_bank)
+    return Boolean(
+      Object.keys(card.engine.lifecycle).every((key) =>
+        ["start_of_corp_turn", "on_runner_start_corp_fort_income_bank"].includes(key),
+      ) && abilities?.length === 1 &&
+      abilities[0]?.condition?.kind === "source_has_hosted_credits" &&
+      abilities[0].effects.length === 1 &&
+      abilities[0].effects.every((effect) => effect.kind === "take_hosted_credits" &&
+        effect.mode === "all" && effect.source === "source" &&
+        effect.recipient === "controller" && effect.visibility === "public"),
+    );
   return (
     !!abilities?.length &&
     abilities.every(

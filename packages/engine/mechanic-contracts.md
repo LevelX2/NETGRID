@@ -91,3 +91,10 @@
   source. The ICE's own full-break reaction and that breaker's reaction settle
   independently once at completion, before moving on. Their public counter
   effects carry the actual source, target and before/after counts.
+
+- Virus-counter-funded bypass first settles the actual run-start fort, then
+  records each source's paid marker groups once for that run. Preserve paid
+  uses through declines and later source removal; no unspent use survives
+  run end. At an approach, a selected bypass consumes one use and produces a
+  normal passage without an encounter or breaks. Before rez, publish the
+  fort and position, not the hidden ICE's identity.

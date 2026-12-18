@@ -533,6 +533,11 @@ export function validateActivatedCardImplementationAbility(
       "Diese aktivierte Kartenfaehigkeit ist nur in der Korp-Aktionsphase nutzbar.",
     );
   if (
+    !(match.definition.type === "ice" &&
+      ability.timing === "corp_main" &&
+      iceCounterRemovalEffect(ability)?.kind === "remove_all_counters_from_source_ice" &&
+      state.cardInstances[cardId]?.rezzed &&
+      state.corp.servers.some(({ ice }) => ice.includes(cardId))) &&
     !corpActivatedCardImplementationSourceIsAvailable(
       deps,
       state,

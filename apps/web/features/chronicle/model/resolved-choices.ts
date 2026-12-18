@@ -629,6 +629,18 @@ function projectRunDecisions({
     );
   }
   if (
+    p.tagTollStatus === "tag_pending" &&
+    q.tagTollStatus === "tag" &&
+    same("tagTollSourceDefinitionId") &&
+    p.tagTollServerId === q.tagTollServerId &&
+    p.tagTollTagsRequested === q.tagTollTagsRequested &&
+    quantity(p.tagsAdded) &&
+    p.tagsAdded > 0 &&
+    p.tagsAdded === q.tagTollTagsAdded &&
+    typeof q.runTagReceiptRemovalAccepted === "boolean"
+  )
+    return replace();
+  if (
     p.eventModificationWindowOpened === true &&
     quantity(p.eventModificationWindowId) &&
     p.eventModificationWindowId === q.eventModificationWindowId &&

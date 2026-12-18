@@ -1,13 +1,11 @@
 import { createTranslator } from "use-intl/core";
 import { expect, it } from "vitest";
-import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
-import { choiceOptionPresentationForEngineKey } from "@netgrid/shared";
 import { normalMaintenanceRewardFixture } from "../../../packages/engine/src/test-fixtures/normal-maintenance-reward-fixture";
 import {
   apply,
   applyChoice,
-  putCorpRootInRemote,
+  putCorpIceOnServer,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
   formatChronicleEvent,
@@ -25,7 +23,7 @@ import fr from "../messages/fr.json";
 
 const messages = { de, en, fr };
 it.each(["de", "en", "fr"] as const)(
-  "presents native maintenance, both copy decisions and effects in %s to both sides",
+  "presents the wear result and immediate bonus run in %s to both sides",
   (locale) => {
     const translate = createTranslator({
       locale,
@@ -35,188 +33,46 @@ it.each(["de", "en", "fr"] as const)(
         throw e;
       },
     }) as unknown as ChronicleTranslate;
-    const titles = Object.fromEntries(
-      listPublicCardViews().map((c) => [
-        c.cardDefinitionId,
-        { title: c.localizations?.[locale]?.title ?? c.title },
-      ]),
-    );
-    const context = { translate, cardPresentationsById: titles };
-    const f = normalMaintenanceRewardFixture();
+    const context = {
+      translate,
+      cardPresentationsById: {
+        694: { title: "Back Online / Wieder am Netz" },
+        1257: { title: "Third-Party Maintenance / Fremdwartung" },
+        461: { title: "Hunter" },
+      },
+    };
+    const f = normalMaintenanceRewardFixture(2, false, false, 1);
+    const ice = putCorpIceOnServer(f.state, "hq", 461);
+    f.state.cardInstances[ice]!.rezzed = true;
+    f.state.cardInstances[ice]!.faceup = true;
     let state = apply(
       f.state,
       "runner",
       (a) => a.type === "repair_card" && a.source === f.targets[0],
     );
     const choice = getPlayerView(state, "runner").pendingChoice!;
-    for (const shown of [
-      choice,
-      {
-        ...choice,
-        choiceId: 1,
-        options: choice.options.map((o, index) => ({
-          ...o,
-          id: index + 1,
-          presentation: choiceOptionPresentationForEngineKey(o.id)!,
-        })),
-      },
-    ]) {
-      expect(choicePromptPresentationLabel(shown, locale)).toBe(
-        actionPresentationText(locale, "choicePromptNormalMaintenanceDraw", {
-          amount: 2,
-        }),
-      );
-      expect(
-        choiceOptionPresentationLabel(shown, shown.options[0]!, locale),
-      ).toBe(
-        actionPresentationText(locale, "choiceNormalMaintenanceDraw", {
-          amount: 2,
-        }),
-      );
-      expect(
-        choiceOptionPresentationLabel(shown, shown.options[1]!, locale),
-      ).toBe(actionPresentationText(locale, "choiceNormalMaintenanceDecline"));
-    }
+    expect(choicePromptPresentationLabel(choice, locale)).toBe(
+      actionPresentationText(locale, "choicePromptNormalMaintenanceIceWear"),
+    );
+    expect(
+      choiceOptionPresentationLabel(choice, choice.options.at(-1)!, locale),
+    ).toBe(actionPresentationText(locale, "choiceDecline"));
+    state = applyChoice(state, "runner", ice);
     for (const side of ["runner", "corp"] as const) {
       const event = getPlayerView(state, side).publicEvents.at(-1)!;
       expect(shouldSuppressChronicleEventItem(event)).toBe(false);
-      expect(formatChronicleEvent(event, side, context).title).toBe(
-        translate("details.normalMaintenanceDraw_opened", {
-          source: titles[694]!.title,
-          target: titles[689]!.title,
-          amount: 2,
-        }),
-      );
-    }
-    state = applyChoice(state, "runner", "draw");
-    for (const side of ["runner", "corp"] as const) {
-      const event = getPlayerView(state, side).publicEvents.at(-1)!;
       const title = formatChronicleEvent(event, side, context).title;
-      expect(shouldSuppressChronicleEventItem(event)).toBe(false);
       expect(title).toContain(
-        translate("details.normalMaintenanceDraw_completed", {
-          source: titles[694]!.title,
-          target: titles[689]!.title,
-          amount: 2,
+        translate("details.normalMaintenanceWearPaid", {
+          source: "Third-Party Maintenance / Fremdwartung",
+          target: "Hunter",
         }),
       );
       expect(title).toContain(
-        translate("details.normalMaintenanceDraw_opened", {
-          source: titles[694]!.title,
-          target: titles[689]!.title,
-          amount: 2,
+        translate("details.normalMaintenanceRunOffered", {
+          source: "Back Online / Wieder am Netz",
         }),
       );
-    }
-    state = applyChoice(state, "runner", "decline");
-    for (const side of ["runner", "corp"] as const) {
-      const event = getPlayerView(state, side).publicEvents.at(-1)!;
-      expect(shouldSuppressChronicleEventItem(event)).toBe(false);
-      expect(formatChronicleEvent(event, side, context).title).toBe(
-        translate("details.normalMaintenanceDraw_declined", {
-          source: titles[694]!.title,
-          target: titles[689]!.title,
-          amount: 0,
-        }),
-      );
-    }
-
-    for (const disposition of ["trash", "top"] as const) {
-      const taxed = normalMaintenanceRewardFixture(1, false, true);
-      const city = putCorpRootInRemote(taxed.state, 525);
-      taxed.state.corp.credits = 20;
-      taxed.state.cardInstances[city]!.faceup = disposition === "trash";
-      taxed.state.cardInstances[city]!.rezzed = disposition === "trash";
-      let interrupted = apply(
-        taxed.state,
-        "runner",
-        (a) => a.type === "repair_card" && a.source === taxed.targets[0],
-      );
-      interrupted = applyChoice(interrupted, "runner", "draw");
-      for (const side of ["runner", "corp"] as const) {
-        const event = getPlayerView(interrupted, side).publicEvents.at(-1)!;
-        expect(formatChronicleEvent(event, side, context).title).toBe(
-          translate("details.normalMaintenanceDraw_pending", {
-            source: titles[694]!.title,
-            target: titles[689]!.title,
-            amount: disposition === "trash" ? 1 : 0,
-          }),
-        );
-      }
-      if (disposition === "top") {
-        interrupted = applyChoice(interrupted, "corp", `rez_${city}`);
-        for (const side of ["runner", "corp"] as const) {
-          const event = getPlayerView(interrupted, side).publicEvents.at(-1)!;
-          const title = formatChronicleEvent(event, side, context).title;
-          expect(title).toContain(titles[525]!.title);
-          expect(title).toContain(
-            translate("details.rezPaid", {
-              amount: event.publicPayload.rezCostPaid as number,
-            }),
-          );
-        }
-      }
-      for (let tax = 0; tax < 3; tax++) {
-        interrupted = applyChoice(
-          interrupted,
-          "runner",
-          tax === 1 ? "take_tag" : "pay_credit",
-        );
-        for (const side of ["runner", "corp"] as const) {
-          const event = getPlayerView(interrupted, side).publicEvents.at(-1)!;
-          const title = formatChronicleEvent(event, side, context).title;
-          const childEvent = {
-            ...event,
-            publicPayload: Object.fromEntries(
-              Object.entries(event.publicPayload).filter(
-                ([key]) => !key.startsWith("normalMaintenance"),
-              ),
-            ),
-          };
-          expect(title).toContain(
-            formatChronicleEvent(childEvent, side, context).title,
-          );
-          expect(title).toContain(
-            translate("details.normalMaintenanceDraw_pending", {
-              source: titles[694]!.title,
-              target: titles[689]!.title,
-              amount: Math.min(tax + 2, 3),
-            }),
-          );
-          if (tax === 2)
-            expect(title).toContain(
-              translate("details.drawReplacementChoiceOpened", {
-                source: titles[369]!.title,
-              }),
-            );
-        }
-      }
-      interrupted = applyChoice(
-        interrupted,
-        "runner",
-        interrupted.pendingChoice!.options.find((o) =>
-          o.id.startsWith(`${disposition}_`),
-        )!.id,
-      );
-      for (const side of ["runner", "corp"] as const) {
-        const event = getPlayerView(interrupted, side).publicEvents.at(-1)!;
-        const title = formatChronicleEvent(event, side, context).title;
-        expect(title).toContain(
-          translate(
-            disposition === "trash"
-              ? "details.drawReplacementTrashed"
-              : "details.drawReplacementReturned",
-            { source: titles[369]!.title },
-          ),
-        );
-        expect(title).toContain(
-          translate("details.normalMaintenanceDraw_completed", {
-            source: titles[694]!.title,
-            target: titles[689]!.title,
-            amount: 3,
-          }),
-        );
-      }
     }
   },
 );

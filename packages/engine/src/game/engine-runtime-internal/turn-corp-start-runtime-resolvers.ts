@@ -1,3 +1,9 @@
+import {
+  hasCorpStartOverloadAdvance,
+  openCorpStartOverloadAdvance,
+} from "../turn/corp-start-overload-advance";
+import { openCorpStartSubtypeStrainRepair } from "../turn/corp-start-subtype-strain-repair";
+import { dueCorpStartIceConvoy, startCorpIceConvoy } from "../play/corp-start-ice-convoy";
 import { settleArchiveServiceForTrash } from "../state/archive-service";
 import { addRunnerCausedBadPublicity } from "../../mechanics/runner-bad-publicity";
 import { quoteCorpTermPayment } from "../corp/term-payment";
@@ -33,7 +39,10 @@ import {
   spendCardCounter,
 } from "../state/turn-flags-counters";
 import { removeFromAllZones } from "../state/zone-mutation";
-import { beginCorpDevelopmentTurn } from "../../mechanics/corp-development";
+import {
+  beginCorpDevelopmentTurn,
+  refillBasicAdvanceCreditBank,
+} from "../../mechanics/corp-development";
 import {
   addCorpActionDebt,
   purgeableRunnerVirusCounterAmount,
@@ -415,6 +424,22 @@ export function createTurnCorpStartRuntimeResolvers(
     state.timingPoint = "corp_draw.mandatory_draw";
     state.corp.clicks = CORP_BASE_TURN_ACTIONS;
     state.runner.clicks = 0;
+    for (const id of deps.rezzedCorpRootCardIds(state)) {
+      const added = refillBasicAdvanceCreditBank(state, id);
+      if (added)
+        effects?.push({
+          effectId: `corp-start-advance-bank:${state.turnSerial}:${id}`,
+          kind: "counter_change",
+          visibility: "public",
+          side: "corp",
+          counterType: "bit",
+          addedCounterAmount: added,
+          remainingCounters: state.cardInstances[id]?.counters?.bit,
+          sourceDefinitionId: definitionFor(state, id).id,
+          sourceCardInstanceId: id,
+        });
+    }
+
     deps.clearValuPakProgramInstallFlags(state);
     clearActivityGatedFortRunMarkers(
       deps.fortRunSideFamiliesHostForState(state),
@@ -815,7 +840,9 @@ export function createTurnCorpStartRuntimeResolvers(
   }
 
   function corpStartOfTurnSourceIds(state: GameState): CardInstanceId[] {
-    return [...deps.rezzedCorpRootCardIds(state), ...state.corp.scoreArea]
+    return [...deps.rezzedCorpRootCardIds(state), ...state.corp.scoreArea,
+      ...state.corp.servers.flatMap(({ ice }) => ice.filter((id) => dueCorpStartIceConvoy(state, id)))]
+
       .filter((sourceId) => {
         if (
           hasDueCardImplementationStartOfCorpTurnAbility(
@@ -825,7 +852,10 @@ export function createTurnCorpStartRuntimeResolvers(
           )
         )
           return true;
-        return hasAdditionalCorpStartOfTurnPath(deps, state, sourceId);
+        return (
+          hasAdditionalCorpStartOfTurnPath(deps, state, sourceId) ||
+          hasCorpStartOverloadAdvance(state, sourceId) || dueCorpStartIceConvoy(state, sourceId)
+        );
       })
       .filter((sourceId, index, all) => all.indexOf(sourceId) === index)
       .sort();
@@ -909,6 +939,12 @@ export function createTurnCorpStartRuntimeResolvers(
       sourceId,
     );
     if (state.pendingChoice) return;
+    if (openCorpStartOverloadAdvance(state, sourceId)) return;
+    if (openCorpStartSubtypeStrainRepair(state, sourceId)) return;
+    if (dueCorpStartIceConvoy(state, sourceId)) {
+      startCorpIceConvoy(state, sourceId);
+      return;
+    }
     if (dueTurnIceReserve(state, sourceId)) {
       startTurnIceReserve(
         {
@@ -1088,9 +1124,14 @@ export function createTurnCorpStartRuntimeResolvers(
           )
             ? start.amountPerSuccess
             : 0;
-          const badPublicityAdded = badPublicityAttempted > 0
-            ? addRunnerCausedBadPublicity(state, badPublicityAttempted, sourceDefinitionId)
-            : 0;
+          const badPublicityAdded =
+            badPublicityAttempted > 0
+              ? addRunnerCausedBadPublicity(
+                  state,
+                  badPublicityAttempted,
+                  sourceDefinitionId,
+                )
+              : 0;
           effects?.push({
             effectId: `corp.start.virus.${sourceDefinitionId}.${index}`,
             kind:
@@ -1299,7 +1340,7 @@ export function createTurnCorpStartRuntimeResolvers(
         rezzed: false,
         zone: { side: "corp", zone: "archives" },
       };
-      settleArchiveServiceForTrash(state,state.cardInstances[cardId],"corp");
+      settleArchiveServiceForTrash(state, state.cardInstances[cardId], "corp");
     }
     return selected;
   }

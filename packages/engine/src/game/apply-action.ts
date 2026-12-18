@@ -1,3 +1,8 @@
+import {
+  beginTrashedProgramReserveJournal,
+  endTrashedProgramReserveJournal,
+  openTrashedProgramReserveChoice,
+} from "./install/trashed-program-reserve";
 import { resumeRunnerDeckHostSwitchChoice } from "./install/runner-deck-host-switch";
 import { advanceRunnerBadPublicityResponse } from "./choices/runner-bad-publicity-prevention";
 import { appendResourceControlDrawReceipts } from "./corp/resource-control-draw";
@@ -230,6 +235,7 @@ function performLegalActionTransition(
 ): void {
   const before = next.stateVersion;
   beginRunnerDepartureJournal(next);
+  if (!quoteOnly) beginTrashedProgramReserveJournal(next);
   try {
     withActionRandomHistory(next, () => {
       if (legalAction.type === "set_hosted_credit_reservation") {
@@ -276,6 +282,7 @@ function performLegalActionTransition(
     });
   } finally {
     endRunnerDepartureJournal(next);
+    endTrashedProgramReserveJournal(next);
   }
   advanceRunnerBadPublicityResponse(next, legalAction);
   checkWinConditions(next);
@@ -285,11 +292,16 @@ function performLegalActionTransition(
   openNextDamageControlReaction(next);
   resumeCorpHqInstallSequence(next);
   resumeCorpProgramInstallMarker(next, legalAction);
+  // A completed trash at run end belongs to this turn, before a rule
+  // automatically ends the turn. Opening the bound response pauses that
+  // existing close in the same way as other pending choices.
+  if (!quoteOnly) openTrashedProgramReserveChoice(next, legalAction);
   if (next.runnerTurnFlags?.runnerEndRunPair && host.actions.afterRunEndCheckpoints) {
     // An automatic turn close can itself return cards and open end-of-turn
     // reactions. Give the continuation the same departure tracking as an
     // explicit End Turn, separate from the finished run's journal.
     beginRunnerDepartureJournal(next);
+    if (!quoteOnly) beginTrashedProgramReserveJournal(next);
     let ended = false;
     try {
       withActionRandomHistory(next, () => {
@@ -305,6 +317,7 @@ function performLegalActionTransition(
       });
     } finally {
       endRunnerDepartureJournal(next);
+      endTrashedProgramReserveJournal(next);
     }
     if (ended) {
       advanceRunnerBadPublicityResponse(next, legalAction);
@@ -315,6 +328,7 @@ function performLegalActionTransition(
     }
   }
 
+  if (!quoteOnly) openTrashedProgramReserveChoice(next, legalAction);
   next.stateVersion = before + 1;
   const choiceOrigin = next.choiceContinuationOriginAction ?? legalAction;
   delete next.choiceContinuationOriginAction;

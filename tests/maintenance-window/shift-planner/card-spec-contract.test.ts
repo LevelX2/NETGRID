@@ -12,7 +12,7 @@ it("registers the approved bilingual nonunique Node and exact Studio revision th
   });
   expect(cardSpec.text.localizations.de.title).toBe("Tessa Ried, Disposition");
   expect(cardSpec.engine.characteristics.numeric).toMatchObject({
-    rezCost: 1,
+    rezCost: 0,
     trashCost: 3,
   });
   expect(cardSpec.printings[0]).toMatchObject({
@@ -32,7 +32,7 @@ it("registers the approved bilingual nonunique Node and exact Studio revision th
     effects: [
       {
         kind: "corp_rd_top_reorder_then_draw",
-        maxLookCount: 4,
+        maxLookCount: 3,
         drawCount: 1,
         visibility: "hidden_info_barrier",
       },

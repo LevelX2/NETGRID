@@ -1,4 +1,4 @@
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { applyAction, getPlayerView } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
 import { automaticRunIncomeFacts } from "../economy/automatic-run-income-choice";
@@ -13,6 +13,38 @@ import {
   exactCorpHand,
   topCorpDraws,
 } from "../../../../engine/src/test-fixtures/corp-draw-discard-fixture";
+
+vi.mock("@netgrid/cards/engine", async (original) => {
+  const actual = await original<typeof import("@netgrid/cards/engine")>();
+  const { legacyCorpDrawDiscardCard, legacyCorpDrawDiscardDefinition } =
+    await import("../../../../engine/src/test-fixtures/legacy-corp-draw-discard-implementation");
+  return {
+    ...actual,
+    cardSpecImplementations: () =>
+      actual
+        .cardSpecImplementations()
+        .map((rule) =>
+          legacyCorpDrawDiscardDefinition(rule, rule.cardDefinitionId),
+        ),
+    cardSpecImplementationById: (id: number) =>
+      legacyCorpDrawDiscardDefinition(
+        actual.cardSpecImplementationById(id),
+        id,
+      ),
+    engineCardByDefinitionId: (id: number) =>
+      legacyCorpDrawDiscardCard(actual.engineCardByDefinitionId(id), id),
+  };
+});
+vi.mock("@netgrid/cards/planning", async (original) => {
+  const actual = await original<typeof import("@netgrid/cards/planning")>();
+  const { legacyCorpDrawDiscardCard } =
+    await import("../../../../engine/src/test-fixtures/legacy-corp-draw-discard-implementation");
+  return {
+    ...actual,
+    planningCardByDefinitionId: (id: number) =>
+      legacyCorpDrawDiscardCard(actual.planningCardByDefinitionId(id), id),
+  };
+});
 
 it.each([0, 1])(
   "keeps the gain unknown through the DTO and natively completes both choices with debt %i",

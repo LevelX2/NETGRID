@@ -803,6 +803,7 @@ export function buildRunnerDefenseSignals(params: {
             poolCreditCost: prevention.selected.poolCreditCost,
             entersMaintenance: prevention.selected.entersMaintenance,
             drawAmount: prevention.selected.drawAmount,
+            ...("endsRunOnUse" in prevention.selected.quote && prevention.selected.quote.endsRunOnUse === true ? { endsRunOnUse: true as const } : {}),
           },
         }
       : {}),

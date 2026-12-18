@@ -189,19 +189,31 @@ export function resolveRunStartIceStrength(
     typeof current.metadata.strengthBonus !== "number"
   )
     throw Error("run_start_strength_source_missing");
-  const targets = current.metadata.targetCardIds.split(",");
+  const targets = current.metadata.targetCardIds
+    ? current.metadata.targetCardIds.split(",")
+    : [];
   const amount = current.metadata.strengthBonus;
+  const rule = cardImplementationForDefinitionId(
+    binding.sourceDefinitionId,
+  )?.fortRunWindows?.find(
+    (entry) =>
+      entry.kind === KIND && entry.capabilityKey === binding.capabilityKey,
+  );
+  if (rule?.kind !== KIND) throw Error("run_start_strength_rule_missing");
   payMaintenanceEntryCost(state, sourceId);
   run.runIceStrengthBonuses ??= [];
-  for (const targetIceId of targets)
-    run.runIceStrengthBonuses.push({
-      sourceCardInstanceId: sourceId,
-      sourceDefinitionId: binding.sourceDefinitionId,
-      targetIceId,
-      amount,
-      runId: run.runId,
-      activationStateVersion: state.stateVersion,
-    });
+  const common = {
+    sourceCardInstanceId: sourceId,
+    sourceDefinitionId: binding.sourceDefinitionId,
+    amount,
+    runId: run.runId,
+    activationStateVersion: state.stateVersion,
+  };
+  if (rule.followFort)
+    run.runIceStrengthBonuses.push({ ...common, targetFortId: event.serverId });
+  else
+    for (const targetIceId of targets)
+      run.runIceStrengthBonuses.push({ ...common, targetIceId });
   event.sources.splice(bindingIndex, 1);
   delete state.pendingChoice;
   action.payload = {

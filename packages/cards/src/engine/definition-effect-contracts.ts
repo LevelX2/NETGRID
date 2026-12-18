@@ -69,6 +69,13 @@ export type CardEffectImplementation =
   | InstallHqUpgradesThenDrawEffectImplementation
   | CorpHandArchiveEffectImplementation
   | RepairMaintainedCardsEffectImplementation
+  | { kind: "optional_free_maintenance"; visibility: "public" }
+  | {
+      kind: "optional_reveal_grip_hardware_for_reward";
+      credits: number;
+      drawCount: number;
+      visibility: "hidden_info_barrier";
+    }
   | InstallCorpRootFromFaceupArchivesEffectImplementation
   | GainCreditsEffectImplementation
   | {
@@ -231,6 +238,7 @@ export type CardEffectImplementation =
   | CopySameFortIceSubroutineForRunEffectImplementation
   | TrashOwnRezzedIceForCreditsEffectImplementation
   | FreeRezInstalledIceWithCountersEffectImplementation
+  | { kind: "redistribute_installed_corp_ice"; maximumIce: number; rezReduction: number; visibility: "hidden_info_barrier" }
   | RezInstalledIceWithCreditReductionEffectImplementation
   | ReplaceFortCardsFromHqEffectImplementation
   | DoubleChosenIceStrengthUntilEndOfTurnEffectImplementation
@@ -243,6 +251,8 @@ export type CardEffectImplementation =
 export type RepairMaintainedCardsEffectImplementation = {
   kind: "repair_maintained_cards";
   minTargets: 1 | 2;
+  /** After exactly two selected installations were restored, offer one free strain removal. */
+  optionalIceRepairAfterTwo?: true;
   alternativeIceRepair?: { counterType: "strain"; maxCounters: number };
   maxTargets: 1 | 2;
   excludeSource: boolean;
@@ -603,6 +613,7 @@ export type AddCurrentEncounterIceStrengthEffectImplementation = {
 
 export type RemoveIceCountersEffectImplementation = {
   kind:
+    | "remove_all_counters_from_source_ice"
     | "remove_all_counters_from_own_same_fort_ice"
     | "remove_all_counters_from_own_ice";
   /** One target unless the card explicitly allows a pair. Always at least one. */
@@ -809,7 +820,14 @@ export type AddCountersToSourceEffectImplementation = {
   kind: "add_counters_to_source";
   counterType: Extract<
     CounterType,
-    "ablative" | "trauma" | "boon" | "puzzle" | "acid" | "leech" | "quality"
+    | "ablative"
+    | "trauma"
+    | "boon"
+    | "puzzle"
+    | "acid"
+    | "leech"
+    | "quality"
+    | "emergency_power"
   >;
   amount: number;
   visibility: Extract<EventVisibilityClass, "public">;

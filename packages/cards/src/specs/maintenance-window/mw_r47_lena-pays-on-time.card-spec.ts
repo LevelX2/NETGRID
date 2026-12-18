@@ -72,6 +72,7 @@ export const cardSpec = {
               source: "source",
               recipient: "controller",
               amount: 1,
+              mode: "up_to_amount_if_available",
               visibility: "public",
             },
           ],

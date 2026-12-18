@@ -19,6 +19,9 @@ export type VisibleEffectiveSubroutine = {
   };
   programTarget?: "faceup_runner_controlled_programs";
   eligibleProgramTargetCount?: number;
+  firstOutermostRewindAvailable?: boolean;
+  publicHostedIceForProgramTrash?: number;
+  runnerSelectedTrashTargetType?: "program" | "hardware";
   id: string;
   type: SubroutineType;
   amount?: number;

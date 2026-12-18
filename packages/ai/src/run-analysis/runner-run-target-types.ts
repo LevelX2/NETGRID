@@ -41,6 +41,8 @@ export type RunnerInstalledRunPayoff = {
   opensPublicHqDiscardInformation?: true;
   purgeTaxValue: number;
   economyValue: number;
+  /** Spendable only after a successful run; access itself need not offer value. */
+  centralRunCreditBankCredits?: number;
   riskPenalty: number;
   scoreBonus: number;
   multiaccessAvailable: boolean;

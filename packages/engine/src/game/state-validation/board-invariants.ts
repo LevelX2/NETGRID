@@ -61,7 +61,7 @@ export function validateCardPlacement(
       errors.push(`CardInstance ${id} is not in any zone.`);
   }
 
-  const reserveSources = new Set<string>();
+  const reserveSourceCounts = new Map<string, number>();
   for (const [id, instance] of Object.entries(state.cardInstances)) {
     const hasScoreRestriction = Boolean(
       cardImplementationForDefinitionId(instance.definitionId)
@@ -101,18 +101,29 @@ export function validateCardPlacement(
     if (instance.programReserve) {
       try {
         const binding = cardReserveBinding(state, id)!;
+        const count = (reserveSourceCounts.get(binding.sourceCardId) ?? 0) + 1;
         if (
           instance.rezzed ||
           instance.hostedOn ||
-          reserveSources.has(binding.sourceCardId)
+          count > binding.rule.capacity
         )
           errors.push(`CardInstance ${id} has an invalid program reserve.`);
-        reserveSources.add(binding.sourceCardId);
+        reserveSourceCounts.set(binding.sourceCardId, count);
       } catch {
         errors.push(
           `CardInstance ${id} has an invalid program reserve binding.`,
         );
       }
+    }
+    if (instance.runnerCentralRunCreditBanks !== undefined) {
+      const rule = cardImplementationForDefinitionId(instance.definitionId)?.runnerCentralRunCreditBanks;
+      const funds = Object.entries(instance.runnerCentralRunCreditBanks);
+      if (!rule || instance.zone.side !== "runner" || instance.zone.zone !== "rig" ||
+          instance.controller !== "runner" || !instance.faceup ||
+          !state.runner.rig.resources.includes(id) || funds.length === 0 ||
+          funds.some(([serverId, amount]) => (serverId !== "hq" && serverId !== "rd" && serverId !== "archives") ||
+            !Number.isSafeInteger(amount) || amount <= 0 || rule.credits[serverId] !== amount))
+        errors.push("runner_central_success_credit_bank_state_invalid");
     }
     if (
       instance.spentQualityCountersAwaitingRefresh !== undefined &&
