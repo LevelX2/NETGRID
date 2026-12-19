@@ -5,7 +5,7 @@
   if ($json -eq '{}') {
     return @{ diagnostics = (Join-Path $env:TEMP 'netgrid') }
   }
-  foreach ($key in @('temp', 'compile', 'webpack', 'diagnostics')) {
+  foreach ($key in @('temp', 'compile', 'webpack', 'diagnostics', 'runtimeBackup')) {
     # These paths are passed through cmd.exe by the existing launcher.
     if (-not $paths.$key -or $paths.$key -match '[%"!\r\n]') {
       throw 'NETGRID_WORK_LAUNCHER_PATH_INVALID'

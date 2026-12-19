@@ -7,6 +7,8 @@ import {
   lstatSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
+  statfsSync,
 } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -120,6 +122,46 @@ export function workDirectories({
   return { root, jobs, backups: backupDirs };
 }
 
+// Storage accounting only. Never open backup contents or follow a link.
+// Jobs may finish between readdir and lstat; report such races explicitly.
+export function workUsage(dirs) {
+  function measure(directory) {
+    const stack = [directory];
+    const totals = {
+      directory,
+      bytes: 0,
+      files: 0,
+      linksSkipped: 0,
+      vanished: 0,
+    };
+    while (stack.length) {
+      const current = stack.pop();
+      try {
+        const entry = lstatSync(current);
+        if (entry.isSymbolicLink()) totals.linksSkipped++;
+        else if (entry.isDirectory()) {
+          for (const name of readdirSync(current))
+            stack.push(path.join(current, name));
+        } else if (entry.isFile()) {
+          totals.bytes += entry.size;
+          totals.files++;
+        }
+      } catch (error) {
+        if (current === directory || error.code !== "ENOENT") throw error;
+        totals.vanished++;
+      }
+    }
+    return totals;
+  }
+  const { bavail, bsize } = statfsSync(dirs.root);
+  return {
+    root: dirs.root,
+    freeBytes: bavail * bsize,
+    jobs: Object.values(dirs.jobs).map(measure),
+    backups: Object.values(dirs.backups).map(measure),
+  };
+}
+
 // Reusable development paths belong to a checkout, never to a user profile.
 // GUI start and stop must agree on log paths even from different working dirs.
 export function developmentPaths(cwd = checkout) {
@@ -129,8 +171,8 @@ export function developmentPaths(cwd = checkout) {
     .update(path.resolve(cwd))
     .digest("hex")
     .slice(0, 16);
-  const local = (area, prefix) => {
-    const dir = path.join(dirs.jobs[area], prefix + "-" + id);
+  const local = (parent, prefix) => {
+    const dir = path.join(parent, prefix + "-" + id);
     try {
       mkdirSync(dir);
     } catch (error) {
@@ -141,10 +183,11 @@ export function developmentPaths(cwd = checkout) {
     return dir;
   };
   return {
-    diagnostics: local("Diagnostics", "dev"),
-    temp: local("Temp", "dev"),
-    compile: local("Builds", "node"),
-    webpack: local("Builds", "webpack"),
+    diagnostics: local(dirs.jobs.Diagnostics, "dev"),
+    temp: local(dirs.jobs.Temp, "dev"),
+    compile: local(dirs.jobs.Builds, "node"),
+    webpack: local(dirs.jobs.Builds, "webpack"),
+    runtimeBackup: local(dirs.backups.runtime, "dev"),
   };
 }
 
@@ -174,6 +217,8 @@ if (
           (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"),
         ),
       );
+    } else if (command === "usage" && !args.length) {
+      console.log(JSON.stringify(workUsage(workDirectories()), null, 2));
     } else if (command === "create" && args.length === 1) {
       console.log(createJobDirectory(args[0]));
     } else if (["init", "check"].includes(command) && !args.length) {
@@ -186,7 +231,7 @@ if (
       );
     } else {
       throw Error(
-        "Aufruf: node scripts/netgrid-work.mjs init | check | dev | create <Bereich>",
+        "Aufruf: node scripts/netgrid-work.mjs init | check | usage | dev | create <Bereich>",
       );
     }
   } catch (error) {

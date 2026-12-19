@@ -403,6 +403,10 @@ function Invoke-NetgridStartup {
       $childEnvironment.NODE_COMPILE_CACHE = $workPaths.compile
     }
     $webEnvironment.NETGRID_WEBPACK_CACHE = $workPaths.webpack
+    if ([string]::IsNullOrWhiteSpace($env:NETGRID_STORAGE_BACKUP_DIR) -and
+        "$env:NETGRID_RUNTIME_PROFILE".Trim() -ne 'release') {
+      $serverEnvironment.NETGRID_STORAGE_BACKUP_DIR = $workPaths.runtimeBackup
+    }
   }
 
   Write-NetgridStatus "Prüfe den laufenden Server und die lokale Version …"

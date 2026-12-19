@@ -99,6 +99,33 @@ try {
     return
   }
 
+  $f = Fixture 'external SSD storage'
+  $drive = Join-Path (Split-Path -Parent $f.repository) 'job root'
+  $null = New-Item -ItemType Directory -Path $drive
+  $null = Git $f.repository @('config','--local','netgrid.workRoot',$drive)
+  foreach ($area in @('Backups/AI-Evidence','Backups/Runtime','Playwright','Selfplay','Tests','Builds','Temp','Releases','ImageProcessing','Diagnostics')) {
+    $null = New-Item -ItemType Directory -Path (Join-Path $drive $area)
+  }
+  $browser = Join-Path $drive 'Playwright/e2e-aB0123'
+  $private = Join-Path $drive 'Tests/vitest-12ab34'
+  Write-File (Join-Path $browser 'report/index.html') 'report'
+  Write-File (Join-Path $private 'test.sqlite') 'protected'
+  Write-File (Join-Path $drive 'Backups/AI-Evidence/retained.sqlite') 'evidence'
+  Write-File (Join-Path $drive 'Backups/Runtime/retained.sqlite') 'runtime'
+  Write-File (Join-Path $drive 'Selfplay/job-12ab34/keep.txt')
+  Write-File (Join-Path $drive 'Builds/webpack-1234/keep.txt')
+  Write-File (Join-Path $drive 'Playwright/other-job/keep.txt')
+  $scan = Scan $f
+  $ssdEntries = @($scan.entries | Where-Object { $_.target.StartsWith($drive) })
+  Assert ($ssdEntries.Count -eq 2) 'Nur bekannte isolierte Aufgaben anbieten'
+  Assert ((Entry $scan $browser).status -eq 'review') 'Browserbericht nur nach Einzelprüfung'
+  Assert ((Entry $scan $private).status -eq 'blocked') 'SQLite-Daten schützen'
+  Assert (($scan.workStorage.backups | Measure-Object bytes -Sum).Sum -eq 15) 'Separate Belegung der beiden Sicherungsziele'
+  $result = Run $f @((Entry $scan $browser).id) -WhatIf -ReviewConfirmed
+  Assert ($result.results[0].status -eq 'what_if') 'Einzelprüfung mit erneuter Erfassung'
+  Assert (Test-Path -LiteralPath $browser) 'Vorschau erhält den Bericht'
+  Pass 'SSD-Arbeitsordner und getrennte geschützte Sicherungen'
+
   if (-not $ProtectionOnly) {
   $f = Fixture 'preview'
   $build = Join-Path $f.repository 'dist/chunk.js'

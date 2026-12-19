@@ -40,8 +40,11 @@ try {
       storage.close();
     }
   } else if (command === "restore") {
-    const source = process.argv[3];
-    if (!source) throw new Error("Usage: storage-cli restore <backupDir>");
+    // pnpm can forward its argument separator to the storage command.
+    const args = process.argv.slice(process.argv[3] === "--" ? 4 : 3);
+    const [source] = args;
+    if (args.length !== 1 || !source || source === "--")
+      throw new Error("Usage: storage-cli restore [--] <backupDir>");
     const result = restoreSqliteStorageBackup({
       backupDir: resolve(source),
       targetPath: dbPath,
