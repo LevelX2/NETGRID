@@ -12,6 +12,10 @@
 
 ## Deckleistung in Auswahl und Editor
 
+[Deckleistung messen und beurteilen](deck-performance.md) erklärt das
+Messziel, die bisherigen Vergleichsreihen, die Grenzen der Kennzahlen und
+die offenen Fragen für die Weiterarbeit.
+
 Über „Deckleistung“ öffnet sich die Auswertung für das ausgewählte Standarddeck
 oder ein eigenes Deck. Im Kontomodus beziehen sich die Messungen auf den
 gespeicherten Stand. Vor dem Abruf geänderte Entwürfe speichern. Die

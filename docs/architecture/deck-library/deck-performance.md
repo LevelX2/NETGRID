@@ -1,0 +1,173 @@
+# Deckleistung messen und beurteilen
+
+Stand 20.12.2026 · Messfassung 3 · Einstieg für die Weiterarbeit
+
+**Wie zuverlässig kommt eine konkrete Kartenliste ins Spiel, und was erreicht
+sie mit den verfügbaren Zügen?** Die fünf Werte beschreiben die gespielten
+Partien. Wer das Deck steuert, auf welchen Gegner es trifft und welche Regeln
+gelten, beeinflusst das Ergebnis. Eine Gesamtnote für die Deckqualität oder
+allgemeine Grenzwerte für „gut spielbar“ sind bisher nicht belegt.
+
+## Stand und Zuständigkeiten
+
+- Die [Anzeige für Standarddecks und eigene Decks](README.md#deckleistung-in-auswahl-und-editor)
+  ist in `main` enthalten. Build 12346 (`f7b7c284d9`) integriert die
+  verdichtete Anzeige, gespeicherte Wertungen, Buildauswahl und Referenzdaten.
+  Der tatsächlich laufende Server kann einen anderen Stand haben.
+- Das [Runbook zur Deckmessung](../../runbooks/ai-selfplay-evidence-registry.md#automatische-deckmessung)
+  führt Berechnungsregeln, Speicherorte, Import, Nachmessung und Befehle.
+  Der [Linux-Betrieb](../../runbooks/linux-release-output.md) ist separat dokumentiert.
+- Die privaten Berichte und der lokale Bestandsabgleich stehen im
+  Hauptcheckout unter `docs/Berichte/Deckleistung-Uebergabe-2026-12-20.md`.
+  Dieser Ordner gehört weder zum Git-Checkout auf anderen Rechnern noch zur
+  Auslieferung. Die folgenden Schlussfolgerungen sind auch ohne ihn lesbar.
+
+## Was im Spiel sichtbar sein soll
+
+Im Deckdialog genügt pro Steuerung **eine Zusammenfassung mit Zahl der
+Partien und unterschiedlichen gegnerischen Kartenlisten**. Die Auswahl
+„Mensch“ oder „KI“ gilt für die Seite des betrachteten Decks. Spielt ein
+Mensch den Konzern gegen eine Runner-KI, zählt die Partie beim Konzern unter
+„Mensch“ und beim Runner unter „KI“. „Mensch“ umfasst alle menschlichen
+Spieler dieser Liste im jeweiligen Bestand. Der Dialog ist keine persönliche
+Spielerstatistik. Eine bis vier Partien erhalten einen Stichprobenhinweis.
+
+Die Auswertung benötigt keinen Debugmodus. Eine regulär beendete, erfolgreich
+gemessene Partie aktualisiert die betroffenen Wertungen beim Speichern.
+Erneutes Öffnen liest diese Werte. Es gibt keine Auswahl einzelner Partien
+und keinen Start von KI-Serien im Dialog. Einzeldiagnosen, Gegnervergleiche
+und Serien gehören in die Auswertung außerhalb der Spieloberfläche.
+
+## Die fünf Werte zusammen lesen
+
+| Kennzahl | Frage und Einheit | Wichtige Grenze |
+| --- | --- | --- |
+| Wirtschaftlichkeit | Wie viele Netto-Credits bringt ein Wirtschaftsklick? | Hohe Erträge können ungenutzt bleiben. Fehlende Zuordnung oder kein Wirtschaftsklick ergibt keinen Wert. |
+| Durchsatz | Wie viele direkte Installationen, Ereignisse und Operationen spielt die Seite je angefangenem eigenen Zug? | Ein bereits aufgebautes Deck kann mit wenigen neuen Karten wirksam sein. |
+| Tempo | In welchem eigenen Zug gelingt der erste Agendaerfolg oder sind zwei Installationen und ein Zugriff bzw. eine normale Agendaentwicklung erreicht? | Früher ist schneller. Die Bedingungen dürfen sich über mehrere Züge aufbauen. Auch die Zahl der Partien ohne Start prüfen. |
+| Spielfluss | In welchem Anteil der vollständigen eigenen Züge gibt es mindestens einen erfassten Fortschritt? | Mehrere Fortschritte im selben Zug zählen einmal. Reine Vorbereitung oder gute Verteidigung kann ungezählt bleiben. |
+| Wirksamkeit | Wie viele gewertete Punkte erzielt die Seite je zehn eigene Züge? | Ein Sieg zählt das volle Punkteziel, auch bei alternativer Siegbedingung. Sonst zählen die erreichten Agendapunkte. Sieggrund und Gegner mitprüfen. |
+
+Die [Berechnungen](../../runbooks/ai-selfplay-evidence-registry.md#kennzahlen-in-messfassung-3)
+vermeiden den Einfluss bloßer Partielänge auf Summen. Wirtschaftlichkeit,
+Durchsatz und Spielfluss mitteln die bestimmbaren Partiewerte. Tempo ist
+der Median der Startzüge. Ausgebliebene Starts stehen am Ende. Erreicht
+die Mitte diese Gruppe, bleibt das Tempo offen. Wirksamkeit ist
+`10 × Summe der gewerteten Punkte / Summe der begonnenen eigenen Züge`.
+Hier zählt jeder Zug gleich. Ein Strich bedeutet „nicht bestimmbar“.
+Streuung, Siegquote, längste Pause und Geldreserve helfen bei der Diagnose.
+In älteren Berichten stand **Streuung** an fünfter Stelle. Heute ist es
+**Wirksamkeit**.
+
+## Was die bisherigen Vergleiche zeigen
+
+- **Gegnereinfluss.** Die erste Serie umfasste zehn Paarungen mit je zehn
+  regulären Partien. Bei „Zoll oder Zunder“ lag der Spielfluss gegen Big Dig
+  bei 52 %, gegen die beiden Set-Runner bei rund 70 %. Ein anderer Anteil
+  dieser Gegner verschiebt schon für sich den Gesamtwert.
+- **Deck oder KI.** In drei Partien ohne Start bot die Engine der Korp-KI
+  legale Agendaeinbauten an. Die KI hielt den Schutz für unzureichend,
+  verwarf auch ICE-Aufbau und sammelte weiter Geld. Bei „Umweg übers Archiv“
+  war in zwei untersuchten Stellungen ein Einbau von Leibwächter mit
+  anschließendem Angriff möglich. Die geänderte KI wählte diese Folge.
+  Die beiden Nachspiele ergaben einen Sieg und eine Niederlage. Eine bessere
+  Entscheidung garantiert keinen Sieg.
+- **Gleiche Listen und Seeds.** Für „Umweg übers Archiv“ 1.2.0 gab es
+  47 vergleichbare Paare aus PR #46 und der Wiederholung auf `b59b224ba6`.
+  Der Median blieb in Zug 3. Zuvor blieben sieben Partien ohne Start,
+  danach nur zwei. Der Spielfluss stieg von 58,0 auf 72,2 %, die
+  Wirksamkeit von 2,06 auf 2,63 und die Siege von 13 auf 21. Gegen
+  Schichtwechsel stieg der Spielfluss ebenfalls, die Wirksamkeit dagegen
+  nur von 1,27 auf 1,33. Der Vergleich zweier Softwarestände isoliert
+  keine einzelne KI-Änderung.
+- **Messfehler oder Spielregel.** Bei 24 nachgemessenen Partien stieg die
+  Zahl bestimmbarer Wirtschaftswerte von 40 auf 48. Der Auszahlungszeitpunkt
+  im Spiel war korrekt. Messfassung 3 erfasst automatische Einnahmen beim
+  Empfänger im beginnenden Zug und trennt Agendaprämien von Erträgen.
+  Die historischen Wirtschaftswerte früherer Serien bleiben an ihr
+  damaliges Messverfahren gebunden.
+
+## Vergleich planen
+
+1. **Fragestellung festlegen.** Für einen Deckvergleich die Liste variieren.
+   Für einen KI-Vergleich dieselbe Liste und dieselben Gegner verwenden.
+   Beim Vergleich Mensch gegen KI die Steuerung des betrachteten Decks
+   wechseln und die Gegenseite möglichst konstant halten. Runner und Konzern
+   separat beurteilen, da Aufgaben und Klickbudgets verschieden sind.
+2. **Vergleichsgruppen bilden.** Seite, Deck-ID, Listenhash und Deckversion,
+   Format, Regel- und Traceprofil, Punkteziel, Gegnerliste, Steuerung,
+   KI-Stärke und Profil, Spielrevision und Messfassung festhalten.
+   Nur die untersuchte Größe gezielt ändern. Wenn mehrere Größen wechseln,
+   das Ergebnis als Vergleich der Gesamtstände kennzeichnen.
+3. **Gegner und Startwerte kontrollieren.** Bei KI-Versuchen dieselben
+   Seeds je Paarung wiederverwenden. Getrennt nach Gegner und über alle
+   Spiele berichten. Bei ungleichen Fallzahlen zusätzlich jeden Gegner
+   gleich gewichten. Frische Seeds als unabhängige Gegenprobe vorsehen.
+   Bei menschlichen Partien die tatsächliche Vergleichbarkeit angeben.
+   Im Mensch-gegen-Mensch-Spiel erzeugt der Server seit Build 12348 den
+   Seed privat. Ein exportierter Seed-Hash erlaubt kein Nachspielen.
+4. **Abdeckung offenlegen.** Versuche, reguläre Enden, Abbrüche, gültige
+   Paare und verfügbare Fälle je Kennzahl getrennt zählen. Nachmessungen
+   derselben Partie nur einmal werten. Bei technischen Fehlern zuerst
+   die betroffenen Verläufe prüfen und Wiederholungen kenntlich machen.
+5. **Ursachen untersuchen.** Bei hohem Einkommen und schwacher Wirkung
+   anhand des Journals oder eines reproduzierten Zustands prüfen, welche
+   Karten, Credits, Klicks und legalen Alternativen bestanden. Fehlte ein
+   Angebot, war es unfinanzierbar oder wählte die KI eine andere Aktion?
+   Die Entscheidung an der alten Stellung und eine neue vollständige
+   Partie beantworten unterschiedliche Fragen. Die fünf Zahlen allein
+   liefern keine Ursachendiagnose.
+
+## Datenwege und Fehlersuche
+
+- Im Checkout sammeln lokale Spiele und reguläre Simulationen ihre Messungen
+  standardmäßig in der gemeinsamen Registry. Bei isolierten Jobs vor dem
+  Entfernen der Quelle den [Abschluss prüfen](../../runbooks/ai-selfplay-evidence-registry.md#abschluss-eines-lokalen-jobs).
+  Ein historischer Paarungsbericht erzeugt für sich noch keinen Eintrag in
+  der Deckwertung.
+- Installierte Versionen führen eigene Messdateien. Beim Update kommen
+  [geprüfte Standarddeck-Referenzen](../../runbooks/ai-selfplay-evidence-registry.md#installierte-versionen-und-referenzpartien)
+  hinzu. Die erste Auswahl enthält zehn synthetische Spiele aus DOT-003,
+  Build 12264, mit 20 Decklisten. Das ergibt je Liste nur eine Beobachtung.
+  Der [Transfer](../../runbooks/ai-selfplay-evidence-registry.md#austausch-mit-dot-und-vps)
+  führt geprüfte Dot-Pakete und abgerufene VPS-Messungen zur lokalen
+  Registry. Es gibt keinen automatischen Upload privater Installationen.
+- Der Listenhash kennzeichnet die Kartenverteilung. Für die Anzeige müssen
+  auch die Deckbindung und bei Standards die Version passen. Gleiche
+  Listen und gleicher Seed allein genügen nicht zur Dublettenerkennung.
+  Auch Regeln, Ziel, Spielrevision, Messfassung und beide Steuerungen samt
+  Stärke und Profil zählen. Bei menschlicher Beteiligung kommt die Match-ID
+  hinzu. Für [Buildausschlüsse](../../runbooks/ai-selfplay-evidence-registry.md#auswertung-nach-build)
+  die vollständige Revision verwenden. Ohne Auftrag keine Stände ausschließen.
+- Bei einem **Ladefehler** zuerst laufenden Serverstand, HTTP-Antwort von
+  `POST /api/decks/performance` und Datenpfad prüfen. Ein älterer Server
+  ohne diesen Endpunkt lieferte HTTP 404. Bei **null Partien** nach
+  erfolgreicher Antwort Steuerung, Listenbindung, Abschlussgrund, Buildfilter
+  und gespeicherte Messung prüfen. Die Runner-KI kann vor dem ersten Speichern
+  schon die Starthand entschieden haben. Maßgeblich ist der Anfangssnapshot
+  vor dieser Entscheidung. Der behobene Fehler betraf die Erfassung.
+
+### Wo im Code nachsehen?
+
+| Frage | Führende Stellen |
+| --- | --- |
+| Was zählt der Beobachter? | [Zugwechsel und Kennzahlen](../../../packages/ai/src/deck-performance.ts), [Wirtschaft](../../../packages/ai/src/deck-performance-economy.ts) |
+| Wie gelangen gespeicherte Spiele in die Messung? | [Journal und Deckbindung](../../../apps/server/src/deck-performance.ts), [Speicherzeitpunkt](../../../apps/server/src/storage-sqlite.ts), [KI-Simulationen](../../../packages/ai/src/simulation/simulation-performance.ts) |
+| Welche Partie zählt und wie wird gemittelt? | [Stichproben und Builds](../../../packages/ai/src/deck-performance-local.ts), [gespeicherte Wertungen](../../../packages/ai/src/deck-performance-summaries.ts), [Rechenregeln für Gruppen](../../../packages/ai/src/deck-performance-profiles.ts) |
+| Was liest und zeigt der Dialog? | [Deckauflösung und Abruf](../../../apps/server/src/deck-performance-reader.ts), [Anzeige](../../../apps/web/features/decks/DeckPerformance.tsx) |
+| Was lässt sich übertragen? | [Prüfung und Import](../../../packages/ai/src/deck-performance-transfer.ts), [Paketbau](../../../scripts/deck-release.mts), [Referenzbestand](../../../data/decks/deck-references-1.json) |
+
+## Offene Arbeit nach Priorität
+
+Vorschlag für einen Folgeauftrag. Es läuft keine Serie aufgrund dieser Seite.
+
+1. Zuerst Datenabdeckung und tatsächlich eingesetzte Builds prüfen. Vor einer
+   neuen Serie den Rücklauf des Deckmessauftrags DOT-004 zu 80 geplanten
+   Partien klären. Nur geprüfte Ergebnisse als Datenbestand zählen.
+2. Referenzen gezielt für unterrepräsentierte Standarddecks und mehrere
+   Gegner ergänzen. Technische Abbrüche und auffällige KI-Entscheidungen
+   mit reproduzierbaren Fällen getrennt dokumentieren.
+3. Sobald genug vergleichbare menschliche Partien vorliegen, den Vergleich
+   mit der KI je Liste und Gegner wiederholen. Erst danach bewerten, ob
+   sich für einzelne Decktypen belastbare Orientierungswerte ableiten lassen.
+   Die kompakte Anzeige bleibt dabei unverändert.

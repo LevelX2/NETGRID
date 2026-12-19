@@ -131,6 +131,10 @@ Standardpfad. `NETGRID_SELFPLAY_EVIDENCE_DB` oder `--db` darf ihn für Tests
 
 ## Automatische Deckmessung
 
+Stand der Deckmessung 20.12.2026. Für Messziel, Vergleichsplanung,
+Interpretation und offene Fragen siehe
+[Deckleistung messen und beurteilen](../architecture/deck-library/deck-performance.md).
+
 Lokale Serverpartien und `simulateAiGame` im NETGRID-Checkout verwenden
 denselben [Beobachter](../../packages/ai/src/deck-performance.ts).
 Eine Simulation übergibt ihm jede bestätigte Aktion und die Zustände davor und
@@ -293,10 +297,13 @@ stoppt die Übernahme. Für getrennte Testziele gilt `--db <Ziel-DB>`.
 ### Austausch mit Dot und VPS
 
 Beide Wege verwenden `netgrid-deck-transfer-1`. Die Daten enthalten
-Zugzähler und Ergebnisse. Die Übertragung ersetzt Match-ID und Seed durch
+Zugzähler, Ergebnisse, Spielrevision und bei belegter Zuordnung die
+Buildnummer. Die Übertragung ersetzt Match-ID und Seed durch
 stabile Hashes. Auch private Deck-IDs und Snapshot-Kennungen werden gehasht.
 Namen, Kartenlisten und Spielerkennungen gehören nicht ins Paket. Diese
-pseudonymisierten Daten bleiben privat. Die Prüfsumme schützt vor
+pseudonymisierten Daten bleiben privat. Eine Ausnahme bilden ausdrücklich
+für die jeweilige Veröffentlichung freigegebene synthetische KI-Serien
+mit öffentlichen Standarddecks. Die Prüfsumme schützt vor
 Übertragungsfehlern. Sie belegt keine Herkunft. Beim Import werden Inhalt und
 Anzahl geprüft und die Kennzahlen aus den Zählern berechnet. Ein Widerspruch
 verwirft das gesamte Paket. Eine identische Wiederholung ist zulässig.
