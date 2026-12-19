@@ -1840,6 +1840,23 @@ Registry, Live-Runtime oder Central-Implementierung zurück.
 
 ## 4. `runner.rig_and_coverage`
 
+Eine installierte Breaker-Rolle kann für einen konkreten Weg unzureichend sein.
+Meldet die aktuelle Runbewertung trotz passender Rolle fehlende Abdeckung,
+prüft Coverage für den Basisrun die sichtbaren Einbauwege im laufenden Zug.
+Ein universeller Einmalbreaker kann beispielsweise nur eine Subroutine brechen.
+Entscheidend ist der neu bewertete Weg nach der konkreten Installation mit
+Speicherbedarf, Restklicks, bezahltem Einbau, Runpreis und Reserven. Der
+Zentraldruck behält seine Preisgrenze für reine Informationsruns und die
+Ausnahme bei möglichem Sieg. Ein blockierter Weg hat keinen vergleichbaren
+bisherigen Breakpreis.
+
+Der Nachweis bindet genau die geprüfte Installationsaktion an den
+Runbedarf. Es bleibt ein Projekt für fehlende Abdeckung mit regulärer
+Priorität, sofern keine akute Fortbedrohung vorliegt. Nach dem Einbau
+entscheidet der zuständige Angriffsplan anhand der aktuellen Angebote.
+`installed-role-path.native.test.ts` prüft diese Grenze einschließlich
+knapper Mittel und einer bereits ausreichenden Einmalantwort.
+
 Coverage-Finanzierung verlangt denselben garantierten, sofortigen und
 allgemein verwendbaren Nettoertrag wie die gemeinsame Funding-Zulassung.
 Bedingte Erträge, Bankentnahmen und zweckgebundene Vorräte erzeugen keinen
