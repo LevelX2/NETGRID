@@ -23,7 +23,7 @@ type ReviewContext = Pick<
   | "enqueue"
 >;
 type WorkspaceContext = ReviewContext &
-  Pick<StudioStore, "snapshot" | "editions"> &
+  Pick<StudioStore, "snapshot" | "editions" | "reviewEdits"> &
   Parameters<typeof basicTargets>[0];
 
 export function canReview(
@@ -159,6 +159,11 @@ export function workspace(store: WorkspaceContext) {
   return {
     ...snapshot,
     catalogEnabled: true,
+    recommendations: snapshot.recommendations?.map((row) =>
+      store.reviewEdits[row.id]
+        ? { ...row, edited: store.reviewEdits[row.id] }
+        : row,
+    ),
     runOwnedByDesign: snapshot.basicDesignOrders.some(
       (s) => s.runId === snapshot.run?.id,
     ),

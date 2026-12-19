@@ -2022,6 +2022,13 @@ test("Prüfungen zählen Empfehlungen separat und übernehmen erst nach Bestäti
               number: "C015",
               facts: { rules: "Kehre zurück." },
             },
+            {
+              setId: "originalset-v1",
+              id: "card:definition-110",
+              title: "Vorabzugang",
+              number: "110",
+              facts: { rules: "Beispiel." },
+            },
           ],
         },
       });
@@ -2121,7 +2128,33 @@ test("Prüfungen zählen Empfehlungen separat und übernehmen erst nach Bestäti
   await page.getByRole("button", { name: "Wieder öffnen" }).click();
   await expect(count).toHaveText("1 offen");
   await page.locator("#review-status").selectOption("open");
-  await heading.click();
+  const edited = {
+    category: "Lohnt sich der Preis?",
+    affectedCards:
+      "Früheres Rack (MW-C16), Rückweg (MW-R04) und Vorabzugang (110)",
+    observation: "Die beiden Karten kosten zusammen drei Credits.",
+    evidence: "Sie lassen sich früh spielen. Vergleichswert (110).",
+    recommendation: "Teste beide im ersten Zug.",
+  };
+  Object.assign(row, { edited });
+  state.recommendations = [row];
+  await page.reload();
+  await page.getByText(edited.category, { exact: true }).click();
+  await expect(page.locator(".review-section h4")).toHaveText([
+    "Worum geht es?",
+    "Betroffene Karten",
+    "Warum ist das wichtig?",
+    "Empfehlung",
+  ]);
+  await expect(page.locator(".review-section").nth(1)).toHaveText(
+    "Betroffene Karten" + edited.affectedCards,
+  );
+  await expect(page.locator(".review-section .review-card-link")).toHaveCount(
+    3,
+  );
+  await expect(page.getByText(edited.evidence, { exact: true })).toBeVisible();
+  await page.getByText("Ursprünglicher Befund", { exact: true }).click();
+  await expect(page.getByText(/MW-C160 ist unbekannt/)).toBeVisible();
   await transfer.click();
   await page.locator("#basic-design-card-search").fill("mw-c16");
   await page.getByText("Aktuelle Karte", { exact: true }).click();
@@ -2137,9 +2170,10 @@ test("Prüfungen zählen Empfehlungen separat und übernehmen erst nach Bestäti
       recommendationId: row.id,
       selection: { kind: "cards", targetIds: ["test"] },
       directives: [
-        category,
-        task.result.findings[0]!.observation,
-        task.result.findings[0]!.recommendation,
+        edited.category,
+        edited.observation,
+        edited.affectedCards,
+        edited.recommendation,
       ].join("\n\n"),
     },
   });

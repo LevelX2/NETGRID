@@ -214,7 +214,7 @@ window.NetgridCatalog = {
     }
     // Match complete collector codes and explicit card IDs, never amounts or counts.
     const reference =
-      /(?<![\p{L}\p{N}_-])(?:card:[a-z0-9-]+|[A-Z]+(?:-[A-Z]+)?\d+)(?=s?(?![\p{L}\p{N}_-]))/gu;
+      /(?<![\p{L}\p{N}_-])(?:(?<=\()\d{3}(?=\))|card:[a-z0-9-]+|[A-Z]+(?:-[A-Z]+)?\d+)(?=s?(?![\p{L}\p{N}_-]))/gu;
     const lookups = new Map();
     function lookup(edition, keys) {
       const url =
@@ -288,7 +288,16 @@ window.NetgridCatalog = {
         const texts = [
           result.summary,
           result.nextStep,
+          ...(state.recommendations ?? [])
+            .filter((row) => row.runId === runId && row.edited)
+            .flatMap((row) => [
+              row.edited.affectedCards,
+              row.edited.observation,
+              row.edited.evidence,
+              row.edited.recommendation,
+            ]),
           ...result.findings.flatMap((f) => [
+            f.affectedCards,
             f.observation,
             f.evidence,
             f.recommendation,
@@ -339,11 +348,19 @@ window.NetgridCatalog = {
               if (!card) continue;
               const end = match.index + match[0].length;
               const genitive = match[0] === card.number && value[end] === "s";
+              const prefix = card.title + " (";
+              const named =
+                value[end] === ")" &&
+                value.slice(cursor, match.index).endsWith(prefix);
+              if (!named && /^\d+$/.test(match[0])) continue;
               parts.push(
-                value.slice(cursor, match.index),
+                value.slice(
+                  cursor,
+                  named ? match.index - prefix.length : match.index,
+                ),
                 cardLink(card, assessment, genitive),
               );
-              cursor = end + Number(genitive);
+              cursor = end + Number(genitive || named);
               const duplicate = " (" + card.id + ")";
               if (value.startsWith(duplicate, cursor))
                 cursor += duplicate.length;
@@ -402,7 +419,7 @@ window.NetgridCatalog = {
       note.maxLength = 500;
       formDialog(
         "Zur Umsetzung freigeben",
-        row.category,
+        row.edited?.category ?? row.category,
         el(
           "div",
           "form-stack",
@@ -433,7 +450,7 @@ window.NetgridCatalog = {
       const details = el(
         "details",
         "catalog-provenance",
-        el("summary", "", row.category),
+        el("summary", "", row.edited?.category ?? row.category),
       );
       const body = el("div", "stack");
       details.append(body);
@@ -481,27 +498,53 @@ window.NetgridCatalog = {
             return;
           }
         }
-        const finding = task.result?.findings[row.index];
-        if (!finding || finding.category !== row.category) {
+        const original = task.result?.findings[row.index];
+        if (!original || original.category !== row.category) {
           body.textContent =
             "Der gespeicherte Befund fehlt. Bitte den Arbeitsstand aktualisieren.";
           return;
         }
         const text = reviewText(row.runId, task.result);
+        const finding = row.edited ?? original;
+        const section = (title, value) =>
+          el(
+            "div",
+            "review-section",
+            el("h4", "", title),
+            el("p", "", text(value)),
+          );
         body.replaceChildren(
-          el("p", "catalog-copy", text(finding.observation)),
-          el(
-            "p",
-            "catalog-copy",
-            el("strong", "", "Empfehlung · "),
-            text(finding.recommendation),
-          ),
-          el(
-            "details",
-            "",
-            el("summary", "", "Belege"),
-            el("p", "catalog-copy", text(finding.evidence)),
-          ),
+          section("Worum geht es?", finding.observation),
+          ...(finding.affectedCards
+            ? [
+                section("Betroffene Karten", finding.affectedCards),
+                section("Warum ist das wichtig?", finding.evidence),
+              ]
+            : []),
+          section("Empfehlung", finding.recommendation),
+          ...(!finding.affectedCards || row.edited
+            ? [
+                el(
+                  "details",
+                  "",
+                  el(
+                    "summary",
+                    "",
+                    row.edited ? "Ursprünglicher Befund" : "Belege",
+                  ),
+                  ...(row.edited
+                    ? [
+                        el("h4", "", original.category),
+                        el("p", "catalog-copy", text(original.observation)),
+                      ]
+                    : []),
+                  el("p", "catalog-copy", text(original.evidence)),
+                  ...(row.edited
+                    ? [el("p", "catalog-copy", text(original.recommendation))]
+                    : []),
+                ),
+              ]
+            : []),
         );
         if (row.status !== "open") {
           body.append(
@@ -540,10 +583,13 @@ window.NetgridCatalog = {
                 basicDesignUI.openStart({
                   review: row,
                   directives: [
-                    row.category,
+                    finding.category,
                     finding.observation,
+                    finding.affectedCards,
                     finding.recommendation,
-                  ].join("\n\n"),
+                  ]
+                    .filter(Boolean)
+                    .join("\n\n"),
                 }),
               "button button-primary",
               !canWrite() || !projects.length,

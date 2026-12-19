@@ -136,6 +136,7 @@ import {
 } from "./validation.ts";
 import {
   reviewRecommendations,
+  loadReviewEdits,
   type ReviewDecision,
 } from "./review-recommendations.ts";
 export type State = {
@@ -194,6 +195,7 @@ export class StudioStore {
     workerRoot?: string;
   } | null;
   dataDirectory: string;
+  readonly reviewEdits: ReturnType<typeof loadReviewEdits>;
   projects: SetProjectRepository;
   designDefaults: { body: string; hash: string; sourcePath: string } | null;
   projectTarget: {
@@ -237,6 +239,7 @@ export class StudioStore {
       this.editions = new CardEditions(options.editionRepository);
     this.production = options.production ?? null;
     this.dataDirectory = path.dirname(path.resolve(file));
+    this.reviewEdits = loadReviewEdits(this.dataDirectory);
     this.loadedRoleRevisions = new Map(
       roles.map((role) => [role.id, role.revision]),
     );
@@ -5709,7 +5712,11 @@ export class StudioStore {
   finish(taskId: string, token: string, output: WorkerOutput): void {
     this.transaction((state) => {
       const task = this.findTask(state, taskId);
-      validateResult(output.result, Boolean(task.basicDesign));
+      validateResult(
+        output.result,
+        Boolean(task.basicDesign),
+        Boolean(this.executionRun(state, task.runId).assessment),
+      );
       ensure(
         task.status === "running" && task.attemptToken === token,
         "STALE_ATTEMPT",

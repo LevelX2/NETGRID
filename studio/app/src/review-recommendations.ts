@@ -1,8 +1,34 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { Ajv } from "ajv";
 import { projectSets } from "./card-editions.ts";
 import { hash } from "./sources.ts";
 import type { State, StudioStore } from "./store.ts";
-import type { Command } from "./contracts.ts";
-import { ensure, textValue } from "./validation.ts";
+import type { Command, Finding } from "./contracts.ts";
+import { ensure, textValue, reviewCopySchema } from "./validation.ts";
+
+type ReviewEdits = Record<string, Required<Omit<Finding, "severity">>>;
+const validEdits = new Ajv().compile<ReviewEdits>({
+  type: "object",
+  propertyNames: { pattern: "^[a-f0-9]{64}$" },
+  additionalProperties: reviewCopySchema,
+});
+// Editing a recommendation never changes its underlying evidence or its decision key.
+export function loadReviewEdits(directory: string): ReviewEdits {
+  const file = path.join(directory, "review-edits.json");
+  if (!existsSync(file)) return {};
+  const data: unknown = JSON.parse(readFileSync(file, "utf8"));
+  ensure(
+    validEdits(data),
+    "INVALID_REVIEW_EDITS",
+    "Ungültige redaktionelle Fassung in " +
+      file +
+      " · " +
+      JSON.stringify(validEdits.errors),
+    422,
+  );
+  return data;
+}
 
 export type ReviewDecision =
   | { status: "deferred" | "dismissed" }

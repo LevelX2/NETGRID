@@ -39,6 +39,7 @@ export type LocaleText = {
   rulesText: string;
 };
 export type Finding = {
+  affectedCards?: string;
   severity: "critical" | "major" | "minor" | "idea";
   category: string;
   observation: string;
