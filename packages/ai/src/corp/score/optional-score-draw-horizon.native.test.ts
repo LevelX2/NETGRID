@@ -218,8 +218,12 @@ it.each([boltHole, hollowVictory])(
     const continued = decide(passed);
     const selected = continued.decision.selectedChoices?.selectedOptionIds;
     expect(selected).toHaveLength(1);
-    expect(selected?.[0]).toMatch(/^draw_[0-3]$/);
-    expect(continued.state.corp.hq).toHaveLength(passed.corp.hq.length + Number(selected?.[0]?.slice(5)));
+    const amountId = Array.isArray(selected) ? selected[0] : undefined;
+    if (typeof amountId !== "string") throw Error("missing native draw amount option");
+    expect(amountId).toMatch(/^draw_[0-3]$/);
+    expect(continued.state.corp.hq).toHaveLength(
+      passed.corp.hq.length + Number(amountId.slice(5)),
+    );
     assertReplay(before, continued.state);
   },
 );
