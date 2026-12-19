@@ -23,6 +23,10 @@ import {
   type CorpStrategyExperiment,
 } from "../simulation";
 import { standardSnapshot } from "./rd-express.test-support";
+import {
+  simulateCorpProbe,
+  type CorpProbeOpening,
+} from "./corp-probe-opening.test-support";
 
 function deck(id: string) {
   const d = standardSnapshot(id),
@@ -59,17 +63,21 @@ function run(
   initial: string = seed,
   deckSnapshots = setup.deckSnapshots,
   maxActions: number = setup.maxActions,
+  opening?: CorpProbeOpening,
 ) {
   const batches: CorpStrategyBatch[] = [];
-  const game = simulateAiGame({
+  const config = {
     ...setup,
     maxActions,
     deckSnapshots,
     seed: initial,
     simulationRngSeed: initial + ":sim-rng",
     ...(experiment ? { corpStrategyExperiment: experiment } : {}),
-    corpStrategyCapture: (b) => batches.push(b),
-  });
+    corpStrategyCapture: (b: CorpStrategyBatch) => batches.push(b),
+  };
+  const game = opening
+    ? simulateCorpProbe(config, opening)
+    : simulateAiGame(config);
   expect(game.replayOk).toBe(true);
   expect(game.errors).toEqual([]);
   expect(batches).toHaveLength(1);
@@ -1421,12 +1429,13 @@ describe("Corp strategic offer comparison before commitment", () => {
         corp: deck("standard_corp_chrome_rush_bureau"),
         runner: deck("standard_runner_ice_destruction_runner"),
       };
-      const previous = run(followUp, initial, decks, 47);
+      const previous = run(followUp, initial, decks, 47, "firstFort");
       const revised = run(
         { ...followUp, followUpOffers: true },
         initial,
         decks,
         47,
+        "firstFort",
       );
       const request = previous.batch.positionReviews!.find(
         (r) => r.index === 46,
@@ -1600,9 +1609,9 @@ describe("Corp strategic offer comparison before commitment", () => {
     };
     const gameSeed = "287f9f4687a0b3be5a4e734337bc889c";
     const index = 42;
-    const baseline = run(config, gameSeed, decks, index + 2);
+    const baseline = run(config, gameSeed, decks, index + 2, "hqFunding");
     const trial = { ...config, defenseVariants: true } as const;
-    const expanded = run(trial, gameSeed, decks, index + 2);
+    const expanded = run(trial, gameSeed, decks, index + 2, "hqFunding");
     const before = baseline.choices.find((c) => c.index === index)!;
     const free = expanded.choices.filter((c) => c.values);
     const target = free.findIndex((c) => c.index === index);
@@ -1641,6 +1650,7 @@ describe("Corp strategic offer comparison before commitment", () => {
         gameSeed,
         decks,
         index + 2,
+        "hqFunding",
       );
     };
     const retained = challenge(1);
@@ -1718,6 +1728,7 @@ describe("Corp strategic offer comparison before commitment", () => {
           runner: deck("standard_runner_ice_destruction_runner"),
         },
         19,
+        "hqStop",
       );
       const first = r.choices.find((c) => c.index === 16)!;
       expect(first.options[first.selected]!.site).toBe("hq");
@@ -1812,6 +1823,7 @@ describe("Corp strategic offer comparison before commitment", () => {
           ),
         },
         99,
+        "reusableFort",
       );
       const c = r.choices.find((x) => x.index === 96)!;
       const remote = c.options.filter((o) => o.role === "remote");
