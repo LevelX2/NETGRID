@@ -163,9 +163,14 @@ export function useFittedHandStyle(
   );
 }
 
-// Card actions overlay the row. Measuring at the minimum scale for a menu
-// change would briefly shrink the page and clamp the user's scroll position.
+// Card contents and action overlays don't change the slots in the row.
+// Measuring at minimum scale would briefly shrink the page and clamp scroll.
 function affectsRowLayout(change: MutationRecord) {
+  if (
+    change.target instanceof Element &&
+    change.target.closest(".cardSlot > .card")
+  )
+    return false;
   if (isCardActionSurfaceTarget(change.target)) return false;
   return [...change.addedNodes, ...change.removedNodes].some(
     (node) => !isCardActionSurfaceTarget(node),
