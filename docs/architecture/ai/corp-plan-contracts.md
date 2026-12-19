@@ -5439,15 +5439,19 @@ Restnutzen; ihr verpflichtender Selbsttrash verhindert keinen weiteren Ertrag.
 Andere Nebenwirkungen bleiben ausgeschlossen. `hostedWithdrawalProfile`
 liefert diese Fakten für Mengenwahl und kommutative Quellenreihenfolge;
 Aufbau und Rez bleiben beim bestehenden endlichen Economy-Pfad.
-`north-quay-leasing.native.test.ts` prüft Aufbau, Rez, alle späteren
-Auszahlungen, Restmengen sowie unzureichende heutige Rezliquidität.
-Der Owner bindet Option,
-Quelle, Aktion und Version an seine Route; der Choice-Helfer liefert nur
+Der Owner bindet Option, Quelle, Aktion und Version an seine Route.
+Der Choice-Helfer liefert nur
 Fakten und übernimmt diese gebundene Wahl. Dieser Schluss gilt nicht für
 Quellen mit zusätzlichen oder unbekannten Wirkungen.
 `hosted-credit-reserve.native.test.ts` prüft Vorbereitung, Ladung,
 wirtschaftlich begründeten Verzicht, tatsächliche Entnahmen und mehrere
 Quellen über echte native Entscheidungen und erfolgreiche Anwendung.
+
+Bei Nordkai Leasing (MW-C61) bewertet `corp.economy` Installation und Rez
+über `corpHostedCreditBankProfile` als endliche automatische Einnahme.
+Die Engine zahlt zu Zugbeginn ohne Mengenwahl aus.
+`north-quay-leasing.native.test.ts` prüft die Finanzierung, drei Auszahlungen,
+Restmengen, mehrere Kopien und den Übergang zur Pflichtziehung.
 
 `liquid-gain-continuation.ts` erhält die Investment-Firm-Auswahl eines
 bereits gewählten unmittelbaren Liquiditätsschritts. Der Economy-Owner

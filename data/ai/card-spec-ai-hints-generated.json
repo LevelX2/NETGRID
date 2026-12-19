@@ -70622,8 +70622,8 @@
     },
     {
       "cardId": 1227,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:40a381d7013aa06b",
-      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:8b4613945064f8d0",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:307c7febb790541f",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:6fdfb10a49ddadce",
       "hint": {
         "cardId": 1227,
         "side": "corp",
@@ -70642,7 +70642,7 @@
               "economy.corp_recurring"
             ],
             "confidence": "medium",
-            "rationale": "Finite, freely withdrawn start-of-turn income. Economy pays installation and rez before any later payout."
+            "rationale": "Finite, automatic start-of-turn income. Economy pays installation and rez before any later payout."
           }
         ],
         "effects": [
