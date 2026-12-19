@@ -29,6 +29,36 @@ const personalDeck = {
   updatedAt: "2026-12-01T10:00:00Z",
 };
 
+test("Deckaktionen erklären ihre Symbole bei Maus- und Tastaturbedienung", async ({
+  page,
+}) => {
+  await page.goto(BASE_URL);
+  const slot = page.locator(".matchStartDecks .deckSlotSelect.runner").first();
+  const actions = slot.locator(".deckSlotControlRow > button");
+  await expect(actions).toHaveCount(3);
+  // Wait for format validation to stop resizing the rows under the pointer.
+  await expect(page.getByTestId("create-match")).toBeEnabled({
+    timeout: 45_000,
+  });
+  await expect(slot.locator(".deckSlotProblem")).toHaveCount(0);
+  const tip = slot.getByRole("tooltip");
+  for (const action of await actions.all()) {
+    await action.hover();
+    await expect(tip).toHaveText((await action.getAttribute("aria-label"))!);
+    await expect(tip).toBeInViewport({ ratio: 0.99 });
+    await page.keyboard.press("Escape");
+    await expect(tip).toBeHidden();
+  }
+  await slot.locator(".deckSlotTrigger").focus();
+  await page.keyboard.press("Tab");
+  const performance = slot.locator("[data-deck-performance]");
+  await expect(performance).toBeFocused();
+  await expect(tip).toHaveText((await performance.getAttribute("aria-label"))!);
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".performancePanel")).toBeVisible();
+  await expect(tip).toBeHidden();
+});
+
 test.describe("Mobile Deckauswahl als Gast", () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 750 } });
 

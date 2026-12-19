@@ -335,6 +335,25 @@
   padding: 7px;
 }
 
+.deckSlotTooltip {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: max-content;
+  max-width: min(290px, calc(100vw - 24px));
+  padding: 7px 10px;
+  border: 1px solid color-mix(in srgb, var(--deck-slot-accent), var(--line) 45%);
+  border-radius: 7px;
+  color: var(--text);
+  background: var(--tooltip-bg);
+  box-shadow: var(--tooltip-shadow);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: normal;
+  pointer-events: none;
+}
+
 .deckSlotControlRow {
   min-width: 0;
   display: flex;
