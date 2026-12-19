@@ -23,6 +23,7 @@ export type CorpScoreDrawBinding = Readonly<{
   sourceCapabilityId: number;
   maximum: number;
   selectedAmount: number;
+  expectedChoiceStateVersion: number;
   drawFacts: CorpDrawCountFacts;
   handCount: number;
   handLimit: number;
@@ -89,6 +90,9 @@ export function corpScoreDrawBinding(
   return {
     ...scored,
     selectedAmount: selected.baseDrawCount,
+    expectedChoiceStateVersion:
+      q.stateVersion +
+      (q.assumption === "after_runner_score_bonus_pass_before_draw" ? 2 : 1),
     drawFacts: copyCorpDrawCountFacts(selected),
     handCount: q.handCount,
     handLimit: q.handLimit,
@@ -148,7 +152,7 @@ export function selectedCorpScoreDrawOption(
     origin.selectedActionId.length === 0 ||
     !portfolio ||
     portfolio.side !== "corp" ||
-    portfolio.stateVersion !== input.playerView.stateVersion - 1 ||
+    binding.expectedChoiceStateVersion !== input.playerView.stateVersion ||
     origin.selectedAtStateVersion !== portfolio.stateVersion ||
     binding.sourceCapabilityId !== expected.sourceCapabilityId ||
     binding.maximum !== expected.maximum ||

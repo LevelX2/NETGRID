@@ -6759,7 +6759,15 @@ aktuelle Wertungsaktion durch ihren normalen Übergang und Checkpoint bis vor
 die Ziehwahl. Alle angebotenen Mengen erhalten Bruttobedarf, Rückführung,
 Nettoverbrauch und vollständige folgende Pflichtziehung aus
 `corpDrawCountFacts`; Handlimit und Vorräte stammen aus diesem Nachherzustand.
-Eine weitere Reaktion oder Informationsgrenze bleibt ausdrücklich unbekannt.
+Beim genauen Runner-Fenster für die soeben gewertete Agenda darf die Engine
+ausschließlich den regulären Pass als Bedingung für die Ziehquote projizieren.
+Die Quote behauptet weder, dass der Runner passt, noch ob er überhaupt
+eine bezahlte Bonusverhinderung besitzt. Der Score-Executor bindet dafür
+die spätere Choice-Version einschließlich der einen Runner-Aktion; nur
+die tatsächlich wieder geöffnete Ziehwahl derselben Agenda darf den
+vorgeplanten Wert materialisieren. Wird der Bonus verhindert, entsteht
+keine Ziehwahl. Andere Reaktionen oder Informationsgrenzen bleiben
+ausdrücklich unbekannt.
 Der Score-Owner wählt die größte in diese Grenzen passende positive Menge,
 andernfalls den expliziten Verzicht. Null behauptet keine sichere spätere
 Pflichtziehung bei einem bereits zu kleinen Deck und löst keinen Ziehersatz
