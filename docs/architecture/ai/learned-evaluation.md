@@ -1,6 +1,6 @@
 # Umsetzungsstrategie für eine lernende Corporation
 
-Stand 17.12.2026 · Gepaarter Vergleich V2 abgeschlossen · Kein Modell im regulären Spiel
+Stand 19.12.2026 · Pilot G2 pausiert · Kein Modell im regulären Spiel
 
 ## Einstieg für die Fortsetzung
 
@@ -11,12 +11,12 @@ Auf 39 gemeinsamen Starts gewann die deterministische Versuchsreferenz
 Die reguläre Corp bleibt aktiv. Ob das lineare Modell auf weiteren
 Deckfamilien hilft, ist offen.
 
-**Nächster Schritt** ist die Planung der [nächsten Trainingsgeneration](../../runbooks/corp-paired-training.md#nächste-trainingsgeneration).
-Zuerst die Zahl unabhängiger Deckgruppen und den Ertrag an entscheidenden
-Stellungen abschätzen, dann Umfang, Rechenbudget und Erfolgskriterien
-festlegen. Ein weiterer Lauf ist noch nicht angesetzt. Die früheren
-Abschnitte dokumentieren einzelne Entwicklungsstände. Für den Einstieg
-genügen die beiden ersten Abschnitte und der verlinkte Versuchsplan.
+Der [G2-Zwischenstand](../../runbooks/corp-g2-entscheidung.md) umfasst 13
+abgeschlossene Pilotstarts. Für die Fortsetzung gelten das
+[G2-Runbook](../../runbooks/corp-g2-learning.md) und die
+[öffentliche Sicherung der Trainingsdaten](../../runbooks/corp-g2-dot-sicherung.md).
+Dot sichert spätestens alle fünf abgeschlossenen Starts im selben Draft-PR.
+Die unabhängigen Teststellungen bleiben getrennt und privat.
 
 ## Ziel und Aufgabenverteilung
 
@@ -4546,7 +4546,9 @@ benennt die gebundenen Quellstände und die Trennung von V1 und V2.
   bleiben außerhalb der Pilot- und Prüfbestände.
 - **Je Versuch** unter `data/local/` einen eigenen unversionierten Ordner für
   Manifest, Prüfsummen, Datentrennung, Modellspezifikation und Messergebnisse
-  vorsehen. Rohdaten und private Nachweise bleiben außerhalb von Git.
+  vorsehen. Für G2 gelten der separate Arbeitsordner und die gezielte
+  [Freigabe synthetischer Trainingsdaten](../../runbooks/corp-g2-dot-sicherung.md).
+  Übrige Rohdaten und private Nachweise bleiben außerhalb von Git.
   Für den gepaarten Versuch sind die [eingefrorenen Modellparameter](../../runbooks/corp-paired-training-models.json)
   zusammen mit Manifest und aggregierten Ergebnissen versioniert.
   Andere Gewichte bleiben standardmäßig lokal.
