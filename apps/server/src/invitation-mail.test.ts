@@ -1,7 +1,11 @@
 import { createServer } from "node:net";
 import { describe, expect, it } from "vitest";
 import { isInvitationAddress } from "@netgrid/shared";
-import { configuredInvitationMailer, isMailRequest } from "./invitation-mail";
+import {
+  configuredAccountMailer,
+  configuredInvitationMailer,
+  isMailRequest,
+} from "./invitation-mail";
 import { loadDeploymentConfig } from "./internet-hardening";
 
 const cfg = loadDeploymentConfig({} as NodeJS.ProcessEnv);
@@ -13,6 +17,21 @@ const env = {
 const token = "a".repeat(43);
 
 describe("invitation SMTP", () => {
+  it("requires explicit private deployment and SMTP for account verification", () => {
+    const send = async () => {};
+    expect(
+      configuredAccountMailer("private_internet", send, "off"),
+    ).toBeUndefined();
+    expect(() =>
+      configuredAccountMailer("private_internet", undefined, "required"),
+    ).toThrow("invalid_account_email_config");
+    expect(() =>
+      configuredAccountMailer(cfg.profile, send, "required"),
+    ).toThrow("invalid_account_email_config");
+    expect(() =>
+      configuredAccountMailer("private_internet", send, "yes"),
+    ).toThrow("invalid_account_email_config");
+  });
   it("is opt-in and accepts a single address and a supported language only", () => {
     expect(
       configuredInvitationMailer(cfg, {} as NodeJS.ProcessEnv),
@@ -130,6 +149,34 @@ describe("invitation SMTP", () => {
           msg.split("https://play.example.org/#invite=" + token),
         ).toHaveLength(3);
         expect(msg.split(token)).toHaveLength(5);
+      }
+      const mailer = configuredAccountMailer(
+        "private_internet",
+        configuredInvitationMailer(
+          {
+            ...cfg,
+            profile: "private_internet",
+            webBaseUrl: "https://play.example.org",
+          },
+          settings,
+        ),
+        "required",
+      )!;
+      for (const kind of ["verify", "recover", "bind", "changed"] as const) {
+        const email = "player@example.org";
+        await mailer(
+          kind === "changed"
+            ? { kind, email }
+            : { kind, email, token: kind === "bind" ? "12345678" : token },
+        );
+        const msg = captures.at(-1)!.replace(/=\r\n/g, "").replace(/=3D/g, "=");
+        expect(msg).not.toContain("image/png");
+        if (kind === "verify" || kind === "recover")
+          expect(msg).toContain(
+            "https://play.example.org/account-access#" + kind + "=" + token,
+          );
+        else if (kind === "bind") expect(msg).toContain("12345678");
+        else expect(msg).not.toContain(token);
       }
       const local = configuredInvitationMailer(cfg, settings)!;
       const message = {

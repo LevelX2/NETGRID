@@ -33,6 +33,7 @@ export type AccountAccessMode = "invite_only" | "simple" | "protected";
 export type AccountAccessPolicy = {
   issueReportingEnabled?: boolean;
   invitationMailEnabled?: boolean;
+  accountEmailEnabled?: boolean;
   mode: AccountAccessMode;
   source: "configured_default" | "persisted";
   selfServiceEnabled: boolean;
@@ -296,6 +297,27 @@ export function inviteTokenFromLocation(search: string): string {
 
 export function resetTokenFromLocation(search: string): string {
   return new URLSearchParams(search).get("reset")?.trim() ?? "";
+}
+
+export function emailStatus() {
+  return accountRequest<{ verified: boolean }>(
+    fetch,
+    "/api/account/email/status",
+    { method: "GET", cache: "no-store" },
+  );
+}
+export function bindEmail(
+  input: { email: string; password: string } | { token: string },
+  csrfToken: string,
+) {
+  return accountRequest<{ accepted?: boolean; verified?: boolean }>(
+    fetch,
+    "/api/account/email/" + ("token" in input ? "confirm" : "bind"),
+    {
+      ...mutation(csrfToken),
+      body: JSON.stringify(input),
+    },
+  );
 }
 
 function mutation(csrfToken: string): RequestInit {

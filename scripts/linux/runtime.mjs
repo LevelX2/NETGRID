@@ -104,6 +104,7 @@ export function configuration(role, env) {
   }
   if (role === "server") {
     for (const key of [
+      "NETGRID_ACCOUNT_EMAIL",
       "NETGRID_SMTP_HOST",
       "NETGRID_SMTP_PORT",
       "NETGRID_SMTP_FROM",

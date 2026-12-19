@@ -14,6 +14,199 @@ import {
 } from "./account-session";
 
 describe("AccountAuthService", () => {
+  it("persists only confirmed mail, enforces uniqueness and invalidates competing resets in SQLite", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "netgrid-confirmed-email-"));
+    const dbPath = join(dir, "test.sqlite");
+    let time = Date.now();
+    const options = {
+      tokenSalt: "synthetic-email-test",
+      passwordKdf: TEST_ACCOUNT_PASSWORD_KDF,
+      now: () => new Date(time).toISOString(),
+    };
+    let storage = new SqliteAccountStorage({ dbPath });
+    let service = new AccountAuthService(storage, options);
+    const email = "player@example.org";
+    const password = "Eine sichere neue Passphrase";
+    let token = "";
+    try {
+      const admin = await service.bootstrapAdmin({
+        loginName: "Chef",
+        displayName: "Chef",
+        password,
+      });
+      const { inviteToken } = await service.createInvite({
+        chooseName: true,
+        createdByAccountId: admin.account.accountId,
+      });
+      service.enableEmail(async (m) => {
+        if (m.kind === "verify") token = m.token;
+      });
+      const send = () =>
+        service.email!.registration(
+          service.sessions.hashOneTimeToken("invite", inviteToken),
+          email,
+        );
+      await send();
+      const accept = () =>
+        service.acceptInvite({
+          inviteToken: "",
+          verificationToken: token,
+          loginName: "Gast",
+          password,
+        });
+      time += 31 * 60_000;
+      expect(await accept()).toBeUndefined();
+      expect(await service.inspectInvite(inviteToken)).toBeDefined();
+      await send();
+      const player = await accept();
+      expect(player).toBeDefined();
+      const id = player!.account.accountId;
+      service.close();
+      storage = new SqliteAccountStorage({ dbPath });
+      service = new AccountAuthService(storage, options);
+      expect(await storage.emailOwner(email)).toBe(id);
+      expect(await service.exportAccount(id)).toMatchObject({
+        verifiedEmail: email,
+      });
+      const owner = await storage.loadAccount(admin.account.accountId);
+      expect(
+        await storage.verifyEmail(
+          owner!.accountId,
+          owner!.credentialVersion,
+          email,
+          options.now(),
+        ),
+      ).toBe(false);
+      const reset = () => service.createResetToken({ loginName: "Gast" });
+      const a = await reset(),
+        b = await reset();
+      const newPassword = "Neue ausreichend lange Passphrase";
+      expect(
+        await service.acceptReset({ resetToken: a!.resetToken, newPassword }),
+      ).toBe(true);
+      expect(
+        await service.acceptReset({ resetToken: b!.resetToken, newPassword }),
+      ).toBe(false);
+      const c = await reset();
+      expect(
+        await service.changePassword({
+          accountId: id,
+          currentPassword: newPassword,
+          newPassword: password,
+        }),
+      ).toBe(true);
+      expect(
+        await service.acceptReset({ resetToken: c!.resetToken, newPassword }),
+      ).toBe(false);
+      expect(
+        await service.deleteAccount({
+          accountId: id,
+          currentPassword: password,
+        }),
+      ).toBe(true);
+      expect(await storage.emailOwner(email)).toBeUndefined();
+    } finally {
+      service.close();
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects expired, exhausted and pre-password-change profile codes", async () => {
+    let time = Date.now();
+    const service = new AccountAuthService(new InMemoryAccountStorage(), {
+      now: () => new Date(time).toISOString(),
+      tokenSalt: "synthetic-profile-salt",
+      passwordKdf: TEST_ACCOUNT_PASSWORD_KDF,
+    });
+    try {
+      const password = "Ein ausreichend langes Kennwort";
+      const {
+        account: { accountId: id },
+      } = await service.createAccountWithPassword({
+        loginName: "Ari",
+        displayName: "Ari",
+        password,
+      });
+      let code = "";
+      service.enableEmail(async (m) => {
+        if (m.kind === "bind") code = m.token;
+      });
+      const send = async () => {
+        code = "";
+        expect(
+          await service.requestBinding(id, password, "ari@example.org"),
+        ).toBe(true);
+        await new Promise<void>((resolve) => setImmediate(resolve));
+        expect(code).toMatch(/^\d{8}$/);
+      };
+      const confirm = () => service.email!.confirm(id, code);
+      await send();
+      time += 15 * 60_000;
+      expect(await confirm()).toBe(false);
+      await send();
+      for (let n = 0; n < 5; n++)
+        expect(
+          await service.email!.confirm(
+            id,
+            code === "00000000" ? "00000001" : "00000000",
+          ),
+        ).toBe(false);
+      expect(await confirm()).toBe(false);
+      time += 60_000;
+      await send();
+      expect(
+        await service.changePassword({
+          accountId: id,
+          currentPassword: password,
+          newPassword: "Ein neues langes Kennwort",
+        }),
+      ).toBe(true);
+      expect(await confirm()).toBe(false);
+      expect(await service.verifiedEmail(id)).toBeUndefined();
+    } finally {
+      service.close();
+    }
+  });
+
+  it("invalidates undelivered proofs and limits retries without spending an invite", async () => {
+    let time = Date.now();
+    const service = new AccountAuthService(new InMemoryAccountStorage(), {
+      now: () => new Date(time).toISOString(),
+      tokenSalt: "synthetic-proof-salt",
+      passwordKdf: TEST_ACCOUNT_PASSWORD_KDF,
+    });
+    try {
+      const { inviteToken } = await service.createInvite({
+        chooseName: true,
+        createdByAccountId: "admin",
+      });
+      const tokens: string[] = [];
+      service.enableEmail(async (m) => {
+        if (m.kind !== "verify") throw Error("unexpected mail");
+        tokens.push(m.token);
+        if (tokens.length === 1) throw Error("synthetic SMTP failure");
+      });
+      const send = () =>
+        service.email!.registration(
+          service.sessions.hashOneTimeToken("invite", inviteToken),
+          "test@example.org",
+        );
+      await expect(send()).rejects.toThrow("synthetic SMTP failure");
+      expect(service.email!.registrationProof(tokens[0]!)).toBeUndefined();
+      await send();
+      expect(tokens).toHaveLength(1);
+      expect(await service.inspectInvite(inviteToken)).toBeDefined();
+      for (let n = 0; n < 5; n++) {
+        time += 60_000;
+        await send();
+      }
+      expect(tokens).toHaveLength(4);
+      expect(service.email!.registrationProof(tokens[1]!)).toBeUndefined();
+      expect(service.email!.registrationProof(tokens.at(-1)!)).toBeDefined();
+    } finally {
+      service.close();
+    }
+  });
   it("keeps the original open link across the upgrade without reviving old links", async () => {
     const dir = await mkdtemp(join(tmpdir(), "netgrid-invite-upgrade-"));
     const dbPath = join(dir, "test.sqlite");

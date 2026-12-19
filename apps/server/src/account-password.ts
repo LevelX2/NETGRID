@@ -1,3 +1,5 @@
+import { AccountEmail } from "./account-email";
+import type { AccountMailer } from "./invitation-mail";
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import type {
   AccountInviteRecord,
@@ -101,6 +103,56 @@ export class AccountAuthService {
       ...(options.maxSessionAgeDays
         ? { maxSessionAgeDays: options.maxSessionAgeDays }
         : {}),
+    });
+  }
+
+  email?: AccountEmail;
+
+  enableEmail(mailer: AccountMailer) {
+    this.email = new AccountEmail(
+      this.storage,
+      mailer,
+      (token) => this.sessions.hashOneTimeToken("email", token),
+      () => Date.parse(this.now()),
+    );
+  }
+
+  verifiedEmail(id: string) {
+    return this.storage.verifiedEmail(id);
+  }
+
+  async requestBinding(id: string, password: string, email: string) {
+    const account = await this.storage.loadAccount(id);
+    const credential = await this.storage.loadPasswordCredential(id);
+    if (
+      !this.email ||
+      account?.status !== "active" ||
+      !credential ||
+      !password ||
+      password.length > 512 ||
+      !(await verifyPasswordCredential(password, credential)).ok
+    )
+      return false;
+    const mail = this.email;
+    setImmediate(() => {
+      void mail
+        .bind(id, account.credentialVersion, email)
+        .catch(() => console.error("account_email_binding_failed"));
+    });
+    return true;
+  }
+
+  async requestRecovery(email: string) {
+    await this.email?.recover(email, async (id) => {
+      const account = await this.storage.loadAccount(id);
+      if (account?.status !== "active") return;
+      return (
+        await this.createResetToken({
+          loginName: account.loginName,
+          expectedAccountId: id,
+          expiresInHours: 1,
+        })
+      )?.resetToken;
     });
   }
 
@@ -388,6 +440,7 @@ export class AccountAuthService {
 
   async acceptInvite(input: {
     inviteToken: string;
+    verificationToken?: string;
     loginName?: string;
     password: string;
     deviceLabel?: string;
@@ -398,9 +451,14 @@ export class AccountAuthService {
       }
     | undefined
   > {
+    const proof = this.email?.registrationProof(input.verificationToken ?? "");
+    if (this.email && !proof) return undefined;
     const invite = await this.storage.loadInviteByTokenHash(
-      this.sessions.hashOneTimeToken("invite", input.inviteToken),
+      proof
+        ? proof.inviteHash
+        : this.sessions.hashOneTimeToken("invite", input.inviteToken),
     );
+    if (proof && invite?.targetAccountId) return undefined;
     const now = this.now();
     if (!invite || !isOneTimeTokenUsable(invite, now)) return undefined;
     if (!invite.targetAccountId) {
@@ -418,14 +476,21 @@ export class AccountAuthService {
         changedAt: now,
         parameters: this.passwordKdf,
       });
+      if (
+        proof &&
+        this.email?.registrationProof(input.verificationToken ?? "") !== proof
+      )
+        return undefined;
       const result = await this.storage.registerInvitedPlayer(
         invite.inviteId,
         account,
         credential,
         this.now(),
+        proof?.email,
       );
       if (result === "unavailable") return undefined;
       if (result === "taken") throw Error("login_name_unavailable");
+      if (proof) this.email?.invalidateRegistration(proof.inviteHash);
       const session = await this.sessions.createSession({
         accountId: account.accountId,
         ...(input.deviceLabel ? { deviceLabel: input.deviceLabel } : {}),
@@ -458,6 +523,7 @@ export class AccountAuthService {
   }
 
   async createResetToken(input: {
+    expectedAccountId?: string;
     loginName: string;
     createdByAccountId?: string;
     expiresInHours?: number;
@@ -467,6 +533,11 @@ export class AccountAuthService {
     );
     if (!account || account.status !== "active") return undefined;
     const now = this.now();
+    if (
+      input.expectedAccountId &&
+      input.expectedAccountId !== account.accountId
+    )
+      return undefined;
     const resetToken = randomBytes(32).toString("base64url");
     const expiresAt = new Date(
       Date.parse(now) + clampHours(input.expiresInHours, 2) * 60 * 60 * 1000,
@@ -503,16 +574,16 @@ export class AccountAuthService {
       changedAt: now,
       parameters: this.passwordKdf,
     });
-    if (!(await this.storage.claimResetToken(resetToken.resetId, now)))
+    if (
+      !(await this.storage.rotatePassword(
+        account,
+        credential,
+        this.now(),
+        resetToken.resetId,
+      ))
+    )
       return false;
-    await this.storage.savePasswordCredential(credential);
-    await this.storage.saveAccount({
-      ...account,
-      status: "active",
-      credentialVersion: account.credentialVersion + 1,
-      updatedAt: now,
-    });
-    await this.sessions.revokeAllAccountSessions(account.accountId);
+    await this.endPasswordSessions(account.accountId);
     return true;
   }
 
@@ -583,11 +654,6 @@ export class AccountAuthService {
     )
       return false;
     validateNewAccountPassword(input.newPassword, account.loginName);
-    const nextAccount = {
-      ...account,
-      credentialVersion: account.credentialVersion + 1,
-      updatedAt: this.now(),
-    };
     const changed = await createPasswordCredential({
       accountId: account.accountId,
       password: input.newPassword,
@@ -595,15 +661,9 @@ export class AccountAuthService {
       parameters: this.passwordKdf,
       mustChange: false,
     });
-    const current = await this.storage.loadAccount(account.accountId);
-    if (
-      current?.status !== "active" ||
-      current.credentialVersion !== account.credentialVersion
-    )
+    if (!(await this.storage.rotatePassword(account, changed, this.now())))
       return false;
-    await this.storage.savePasswordCredential(changed);
-    await this.storage.saveAccount(nextAccount);
-    await this.sessions.revokeAllAccountSessions(account.accountId);
+    await this.endPasswordSessions(account.accountId);
     return true;
   }
 
@@ -616,22 +676,24 @@ export class AccountAuthService {
     if (!account || account.status !== "active") return false;
     validateNewAccountPassword(input.newPassword, account.loginName);
     const now = this.now();
-    await this.storage.savePasswordCredential(
-      await createPasswordCredential({
-        accountId: account.accountId,
-        password: input.newPassword,
-        changedAt: now,
-        parameters: this.passwordKdf,
-        mustChange: input.mustChange === true,
-      }),
-    );
-    await this.storage.saveAccount({
-      ...account,
-      credentialVersion: account.credentialVersion + 1,
-      updatedAt: now,
+    const credential = await createPasswordCredential({
+      accountId: account.accountId,
+      password: input.newPassword,
+      changedAt: now,
+      parameters: this.passwordKdf,
+      mustChange: input.mustChange === true,
     });
-    await this.sessions.revokeAllAccountSessions(account.accountId);
+    if (!(await this.storage.rotatePassword(account, credential, this.now())))
+      return false;
+    await this.endPasswordSessions(account.accountId);
     return true;
+  }
+
+  private async endPasswordSessions(id: string) {
+    await this.sessions.revokeAllAccountSessions(id);
+    void this.email
+      ?.passwordChanged(id)
+      .catch(() => console.error("account_password_notification_failed"));
   }
 
   async authenticateSession(
@@ -681,7 +743,9 @@ export class AccountAuthService {
   }
 
   async exportAccount(accountId: string) {
-    return this.sessions.exportAccount(accountId);
+    const data = await this.sessions.exportAccount(accountId);
+    const email = await this.storage.verifiedEmail(accountId);
+    return data && email ? { ...data, verifiedEmail: email } : data;
   }
 
   async deleteAccount(input: {
@@ -707,6 +771,7 @@ export class AccountAuthService {
   }
 
   close(): void {
+    this.email?.close();
     this.storage.close?.();
   }
 }

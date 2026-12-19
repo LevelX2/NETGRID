@@ -181,7 +181,7 @@ An account also gives you the following features.
 
 Accounts are deliberately separate from match capabilities. An account cookie does not authorise game actions, joining a match, or reconnecting to a match.
 
-Administrators can copy a single-use link or, with SMTP configured, [send an invitation by email](docs/runbooks/account-alpha-operations.md#einladungen-per-e-mail) with the link and code. Whoever redeems it first gets access. NETGRID does not verify the recipient’s address at registration. Administrators handle password resets.
+Administrators can copy a single-use link or, with SMTP configured, [send an invitation by email](docs/runbooks/account-alpha-operations.md#einladungen-per-e-mail) with the link and code. Whoever redeems it first gets access. Private servers can [require email verification and offer password recovery](docs/runbooks/account-alpha-operations.md#e-mail-bestätigung-und-passwort-vergessen). Players choose the address to verify. Existing players can add it under **Security**.
 
 ### Replays and analysis
 
@@ -429,7 +429,7 @@ NETGRID currently does not provide:
 - tournament administration;
 - public moderation tooling;
 - public self-registration;
-- automatic password recovery, email verification, passkeys or two-factor authentication
+- passkeys or two-factor authentication
 - bundled official card artwork;
 - a compatibility guarantee for pre-release runtime data.
 

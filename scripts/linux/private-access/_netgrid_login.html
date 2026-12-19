@@ -52,7 +52,20 @@
               autocapitalize="off"
               disabled
           /></label>
-          <label
+          <label id="emailField" hidden
+            >E-Mail-Adresse
+            <input
+              id="email"
+              type="email"
+              autocomplete="email"
+              maxlength="254"
+              autocapitalize="off"
+              disabled
+              required
+            />
+          </label>
+          <small id="emailHint" hidden></small>
+          <label id="passwordField"
             ><span id="passwordLabel">Passwort</span
             ><input
               type="password"
@@ -73,12 +86,13 @@
             NETGRID.</small
           >
           <p id="status" role="status" aria-live="polite"></p>
-          <button id="submit" type="submit">Anmelden</button>
+          <button id="submit" type="submit" disabled>Anmelden</button>
         </form>
         <nav aria-label="Kontozugang">
           <button data-mode="login" hidden>Zur Anmeldung</button>
           <button data-mode="invite">Einladung einlösen</button>
-          <button data-mode="reset">Passwort zurücksetzen</button>
+          <button data-mode="forgot" hidden>Passwort vergessen?</button>
+          <button data-mode="reset">Rücksetzcode eingeben</button>
         </nav>
         <noscript>Aktiviere JavaScript, um dich anzumelden.</noscript>
       </section>

@@ -19,6 +19,7 @@ COLUMNS = {
     "account_decks": "cloud_deck_id owner_account_id deck_version name side identity_card_id card_pool_snapshot_id card_pool_version format_profile_id format_profile_version validation_status deck_json created_at updated_at deleted_at",
     "account_match_start_preferences": "account_id preferences_json updated_at",
     "account_ui_preferences": "account_id preferences_json updated_at",
+    "account_verified_emails": "account_id email verified_at",
 }
 
 # Build a new SQLite image from a coherent read transaction. No database pages
@@ -60,6 +61,11 @@ def validate(data):
     db = sqlite3.connect(":memory:")
     db.deserialize(data)
     db.execute("PRAGMA trusted_schema=OFF")
+    # Earlier schema-13 player archives predate email confirmation. Add an
+    # empty table in memory only for that exact set of exported tables.
+    tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type!='index'")}
+    if tables == set(COLUMNS) - {"account_verified_emails"}:
+        db.execute("CREATE TABLE account_verified_emails(account_id TEXT PRIMARY KEY REFERENCES accounts(account_id) ON DELETE CASCADE, email TEXT NOT NULL UNIQUE, verified_at TEXT NOT NULL)")
     db.execute("PRAGMA query_only=ON")
     if db.execute("PRAGMA user_version").fetchone() != (SCHEMA,):
         raise ValueError("schema")
