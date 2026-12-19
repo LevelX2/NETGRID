@@ -782,13 +782,13 @@ export function startRezInterruptJackOutChoice(
     choiceId: `rez_interrupt_jack_out_${host.state.stateVersion + 1}`,
     side: "runner",
     source: `rez_interrupt.jack_out:${rezInterruptSourceId}:${rezzedCardId}:${host.state.stateVersion + 1}`,
-    prompt: "Nach dem Rez jack out?",
+    prompt: "Run nach dem Rez abbrechen?",
     presentationKey: "jack_out_after_rez",
     kind: "select_option",
     options: [
       {
         id: "jack_out",
-        label: "Jack out",
+        label: "Run abbrechen",
         publicLabel: "Rez-Interrupt nutzen",
         value: "jack_out",
       },

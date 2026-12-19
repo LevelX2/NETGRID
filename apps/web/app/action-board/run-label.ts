@@ -129,6 +129,12 @@ export function runAwareActionButtonLabel(
   );
   if (target) return `${base} (${target})`;
   if (action.type === "repair_card") return base;
+  if (view.run && action.type === "jack_out") {
+    const ice = runCurrentIceLabel(view);
+    return ice
+      ? actionPresentationText(locale, "runJackOutAtIce", { ice })
+      : actionPresentationText(locale, "runJackOutBeforeAccess");
+  }
   if (locale !== "de")
     return localizedRunAwareActionButtonLabel(
       view,
@@ -140,11 +146,6 @@ export function runAwareActionButtonLabel(
     return paymentSupportContinuationLabel(action);
   if (!view.run) return base;
   const iceLabel = runCurrentIceLabel(view);
-  if (action.type === "jack_out") {
-    return iceLabel
-      ? `Jack-out: an ${iceLabel} abbrechen`
-      : "Jack-out: vor Zugriff abbrechen";
-  }
   if (action.type === "continue_run") {
     if (action.payload?.encounterContinue === true) {
       if (base === "ICE passieren" && iceLabel) return `${iceLabel} passieren`;
@@ -181,10 +182,6 @@ function localizedRunAwareActionButtonLabel(
   );
   if (!view.run) return base;
   const iceLabel = runCurrentIceLabel(view);
-  if (action.type === "jack_out")
-    return iceLabel
-      ? actionPresentationText(locale, "runJackOutAtIce", { ice: iceLabel })
-      : actionPresentationText(locale, "runJackOutBeforeAccess");
   if (action.type === "continue_run") {
     if (action.payload?.encounterContinue === true) {
       if (action.payload?.encounterPassIce === true && iceLabel)

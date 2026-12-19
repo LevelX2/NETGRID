@@ -922,8 +922,8 @@ export function buildRunnerMovementActions(
       host.actions.buildLegalAction(
         "jack_out",
         jackOutAdditionalCost > 0
-          ? `Jack-out (${jackOutAdditionalCost} Credit)`
-          : "Jack-out",
+          ? `Run abbrechen (${jackOutAdditionalCost} ${jackOutAdditionalCost === 1 ? "Credit" : "Credits"})`
+          : "Run abbrechen",
         "game_rule",
         jackOutAdditionalCost > 0 ? [{ credits: jackOutAdditionalCost }] : [],
         jackOutAdditionalCost > 0

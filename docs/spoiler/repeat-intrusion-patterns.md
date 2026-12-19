@@ -484,7 +484,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 **ICE – Sentry / RIP** · Rez 4 · Stärke 0 · Common · [ID 1140](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c040_signal-lock.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 2 · Spalte 4
 
-**DE** → Für den Rest des Runs muss der Runner zum Ausstöpseln [1] für jeden RIP-Marker auf seinen Icebreakern zahlen.<br>
+**DE** → Um diesen Run abzubrechen, zahlt der Runner [1] je RIP-Marker auf seinen Icebreakern.<br>
 → Beende den Run.<br>
 Setzt der Runner einen Icebreaker gegen dieses ICE ein, gib diesem Icebreaker nach der Begegnung einen RIP-Marker.<br>
 Der Runner darf eine Aktion ausgeben und [1] zahlen, um einen RIP-Marker zu entfernen.
@@ -586,7 +586,7 @@ Expose any card removed from the game.
 
 **Operation – Keywords** · Spielkosten 0 · Rare · [ID 1308](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c048_cyber-psychosis.card-spec.ts) · **Spielbar** · PDF S. 6 · Zeile 2 · Spalte 4
 
-**DE** Spiele diese Karte nur, wenn der Runner getaggt ist und kybernetische Hardware installiert hat. Gib ihm einen Cyberpsychosemarker. Hat der Runner einen Cyberpsychosemarker, wirf jedes Mal einen Würfel, wenn er einen Run beginnen will. Bei einer 1 führt der Run auf HQ, bei einer 2 auf F&E. Bei einer 3 stöpselt der Runner noch vor jedem Zugriff und jeder Begegnung aus.<br>
+**DE** Spiele diese Karte nur, wenn der Runner getaggt ist und kybernetische Hardware installiert hat. Gib ihm einen Cyberpsychosemarker. Hat der Runner einen Cyberpsychosemarker, wirf jedes Mal einen Würfel, wenn er einen Run beginnen will. Bei einer 1 führt der Run auf HQ, bei einer 2 auf F&E. Bei einer 3 muss der Runner den Run vor jeder Begegnung und jedem Zugriff abbrechen.<br>
 Der Runner darf eine Aktion ausgeben und eine kybernetische Hardwarekarte trashen, um einen Cyberpsychosemarker zu entfernen.
 
 **EN** Only play Cyber-Psychosis if Runner is tagged and has cybernetic hardware installed. Give Runner a Cyber-Psychosis counter. If Runner has a Cyber-Psychosis counter, roll a die each time Runner is about to make a run. On a 1, the run is on HQ. On a 2, the run is on R&D. On a 3, Runner jacks out before any access or encounter.<br>
@@ -852,7 +852,7 @@ Rez a region when you install it. Install a region only if you can pay to rez it
 
 **Upgrade – Region / Random** · Rez 2 · Trashkosten 7 · Rare · [ID 1309](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c076_shanghai-city-grid.card-spec.ts) · **Spielbar** · PDF S. 10 · Zeile 1 · Spalte 4
 
-**DE** Wirf einen Würfel, wenn der Runner bei einem Run auf dieses Fort das letzte ICE passiert. Bei einer 1 setzt er den Run am ersten ICE an diesem Fort fort und muss zum Ausstöpseln zusätzlich zu den normalen Kosten [4] zahlen.<br>
+**DE** Wirf einen Würfel, wenn der Runner bei einem Run auf dieses Fort das letzte ICE passiert. Bei einer 1 setzt er den Run am ersten ICE an diesem Fort fort und muss zusätzlich [4] zahlen, um den Run abzubrechen.<br>
 Rezze eine Region bei der Installation. Installiere eine Region nur, wenn du ihren Rez bezahlen kannst. In jedem Fort darf nur eine Region installiert sein. Trashe ältere Regionen.
 
 **EN** Roll a die when the Runner passes the last piece of ice during a run on this fort. On a 1, the Runner resumes the run at the first piece of ice on this fort, and must pay [4] to jack out in addition to any normal costs.<br>

@@ -73,9 +73,16 @@ it.each([
           throw error;
         },
       }) as unknown as ChronicleTranslate;
-      const item = formatChronicleEvent(event, "corp", { translate });
-      expect(item.title).toContain(locale === "de" ? "F&E" : "R&D");
-      expect(item.title).toContain(labels[index]);
+      for (const side of ["corp", "runner"] as const) {
+        const visible = getPlayerView(state, side).publicEvents.at(-1)!;
+        const item = formatChronicleEvent(visible, side, { translate });
+        expect(item.title).toContain(locale === "de" ? "F&E" : "R&D");
+        expect(item.title).toContain(labels[index]);
+        if (locale === "de") {
+          expect(item.title).toContain("abgebrochen");
+          expect(JSON.stringify(item)).not.toMatch(/stöps|ausjack|jack[ -]out/i);
+        }
+      }
     }
   },
 );

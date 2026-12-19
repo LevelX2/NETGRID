@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Möbius",
         rulesText:
-          "→ Der Runner verliert bis zu 2 Credits.\n→ Nur bei der ersten Begegnung mit diesem Möbius im laufenden Run muss der Runner ausstöpseln oder diesen Run vor dem äußersten ICE desselben Forts fortsetzen. Beim Zurückspringen endet die aktuelle Begegnung sofort. Überspringe die verbleibende Subroutine dieser Begegnung.\n→ Beende den Run.",
+          "→ Der Runner verliert bis zu 2 Credits.\n→ Bei der ersten Begegnung mit diesem Möbius in diesem Run muss der Runner den Run abbrechen oder ihn vor dem äußersten ICE desselben Forts fortsetzen. Kehrt er zurück, endet diese Begegnung sofort und die nächste Subroutine wird übersprungen.\n→ Beende den Run.",
       },
     },
   },
