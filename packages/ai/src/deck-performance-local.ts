@@ -12,7 +12,7 @@ export type PerformancePurpose =
   | "diagnostic"
   | "training";
 export type PerformanceSource = {
-  source: "match" | "simulation";
+  source: "match" | "simulation" | "dot" | "vps";
   purpose: PerformancePurpose;
   revision: string;
 };
@@ -43,25 +43,57 @@ export function storePerformance(
   ];
   const sample = digest([
     ...cohort,
-    game.seed,
+    origin.source === "dot" || origin.source === "vps"
+      ? game.seed
+      : digest(game.seed),
     sides.some((s) => players[s].controller === "human") ? game.matchId : null,
   ]);
   // A later presence update may save a finished server match again on a newer build.
   const id =
-    origin.source === "match"
-      ? digest(["match", game.version, game.matchId])
+    origin.source === "match" || origin.source === "vps"
+      ? digest([origin.source, game.version, game.matchId])
       : digest([
           sample,
           origin.source,
           origin.purpose,
           game.matchId,
           game.status,
-          game.finalHash,
+          origin.source === "dot" ? null : game.finalHash,
         ]);
   const values = {
     runner: deckMetrics(game, "runner"),
     corp: deckMetrics(game, "corp"),
   };
+  ensurePerformanceSchema(db);
+  const data = [result, players, turns, values].map((v) => JSON.stringify(v));
+  const inserted = db
+    .prepare(
+      `INSERT INTO deck_performance_games
+      (id,sample,recorded_at,source,purpose,revision,result,players,turns,metrics)
+      VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING`,
+    )
+    .run(
+      id,
+      sample,
+      new Date().toISOString(),
+      origin.source,
+      origin.purpose,
+      origin.revision,
+      ...data,
+    );
+  if (!inserted.changes) {
+    const row = db
+      .prepare(
+        "SELECT result,players,turns,metrics FROM deck_performance_games WHERE id=? AND source=? AND purpose=? AND revision=?",
+      )
+      .get(id, origin.source, origin.purpose, origin.revision);
+    if (!row || Object.values(row).some((v, i) => v !== data[i]))
+      throw Error("performance_duplicate_conflict");
+  }
+  return !!inserted.changes;
+}
+
+export function ensurePerformanceSchema(db: DatabaseSync) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS deck_performance_games(
       id TEXT PRIMARY KEY, sample TEXT NOT NULL, recorded_at TEXT NOT NULL,
@@ -72,6 +104,7 @@ export function storePerformance(
       metrics TEXT NOT NULL CHECK(json_valid(metrics))
     ) STRICT;
     CREATE INDEX IF NOT EXISTS deck_performance_sample ON deck_performance_games(sample);
+    CREATE INDEX IF NOT EXISTS deck_performance_match ON deck_performance_games(result->>'$.matchId',result->>'$.finalHash');
     CREATE VIEW IF NOT EXISTS deck_performance_sides AS
       SELECT g.id,g.sample,g.source,g.purpose,g.revision,g.recorded_at,
         g.result->>'$.version' AS version,g.result->>'$.format' AS format,
@@ -79,10 +112,10 @@ export function storePerformance(
         g.result->>'$.target' AS target,g.result->>'$.seed' AS seed,
         g.result->>'$.status' AS status,g.result->>'$.winner' AS winner,
         g.result->>'$.reason' AS reason,p.key AS side,p.value->>'$.name' AS deck,
-        p.value->>'$.hash' AS deck_hash,p.value->>'$.listHash' AS list_hash,
+        p.value->>'$.deckId' AS deck_id,p.value->>'$.hash' AS deck_hash,p.value->>'$.listHash' AS list_hash,
         p.value->>'$.deckVersion' AS deck_version,p.value->>'$.controller' AS controller,
         p.value->>'$.difficulty' AS difficulty,p.value->>'$.profile' AS profile,
-        q.value->>'$.hash' AS opponent_hash,q.value->>'$.listHash' AS opponent_list_hash,
+        q.value->>'$.deckId' AS opponent_id,q.value->>'$.hash' AS opponent_hash,q.value->>'$.listHash' AS opponent_list_hash,
         q.value->>'$.deckVersion' AS opponent_version,q.value->>'$.name' AS opponent,
         q.value->>'$.controller' AS opponent_controller,
         q.value->>'$.difficulty' AS opponent_difficulty,q.value->>'$.profile' AS opponent_profile,
@@ -100,32 +133,6 @@ export function storePerformance(
           AND purpose IN ('reference','selfplay','play') AND turns>0)
       WHERE occurrence=1;
   `);
-  const data = [result, players, turns, values].map((v) => JSON.stringify(v));
-  const inserted = db
-    .prepare(
-      `INSERT INTO deck_performance_games
-    (id,sample,recorded_at,source,purpose,revision,result,players,turns,metrics)
-    VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING`,
-    )
-    .run(
-      id,
-      sample,
-      new Date().toISOString(),
-      origin.source,
-      origin.purpose,
-      origin.revision,
-      ...data,
-    );
-  if (!inserted.changes) {
-    const row = db
-      .prepare(
-        "SELECT result,players,turns,metrics FROM deck_performance_games WHERE id=?",
-      )
-      .get(id);
-    if (!row || Object.values(row).some((v, i) => v !== data[i]))
-      throw Error("performance_duplicate_conflict");
-  }
-  return !!inserted.changes;
 }
 
 export function recordPerformance(
@@ -158,7 +165,9 @@ export function performanceEnabled(env: NodeJS.ProcessEnv = process.env) {
     !env.VITEST &&
     env.NODE_ENV !== "test" &&
     !env.NODE_TEST_CONTEXT &&
-    !env.CI &&
+    (!env.CI ||
+      (env.NETGRID_DECK_PERFORMANCE === "reference" &&
+        !!env.NETGRID_SELFPLAY_EVIDENCE_DB?.trim())) &&
     env.NETGRID_DECK_PERFORMANCE !== "off" &&
     (!env.NETGRID_DEPLOYMENT_PROFILE ||
       env.NETGRID_DEPLOYMENT_PROFILE === "local")

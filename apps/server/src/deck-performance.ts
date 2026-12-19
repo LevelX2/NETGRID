@@ -1,16 +1,44 @@
 import {
   createPerformanceObserver,
+  deckListHash,
+  performanceDeckVersion,
+  sides,
   type PerformancePlayer,
 } from "@netgrid/ai/deck-performance";
 import {
   localPerformanceTarget,
   recordPerformance,
-  reportPerformanceFailure,
+  type PerformancePurpose,
 } from "@netgrid/ai/deck-performance-local";
 import { hashState, getPlayerView } from "@netgrid/engine";
 import type { GameEvent, GameState, Side } from "@netgrid/shared";
-import type { MultiplayerService, StoredMatch } from "./multiplayer";
+import type { StoredMatch } from "./multiplayer";
+import { portableGame } from "@netgrid/ai/deck-performance-transfer";
+import { dirname, join, resolve } from "node:path";
 import type { SqliteMatchStorage } from "./storage-sqlite";
+
+// Keep the catalogue version that applied when the match started. Rebuilding
+// an observation must not silently relabel a deck after a catalogue update.
+export function captureDeckVersions(record: StoredMatch) {
+  const state = record.gameState;
+  if (!state || state.stateVersion !== 0)
+    throw Error("performance_initial_state_missing");
+  const bind = (side: Side) => {
+    const slot = record.match.deckSetup.assignment?.[`${side}Player`];
+    const snapshot = slot
+      ? record.privateDeckSnapshots?.participants[slot][side]
+      : undefined;
+    if (!snapshot) throw Error("performance_decks_missing");
+    const listHash = deckListHash(state, side);
+    const id = snapshot.sourceDeckId;
+    return {
+      id,
+      listHash,
+      version: performanceDeckVersion(side, id, listHash, snapshot.deckVersion),
+    };
+  };
+  return { runner: bind("runner"), corp: bind("corp") };
+}
 
 export function measureStoredGame(
   record: StoredMatch,
@@ -19,7 +47,7 @@ export function measureStoredGame(
   const { match, gameState: state, resultSnapshot: result } = record;
   if (
     !state ||
-    !state.stateVersion ||
+    (state.stateVersion === 0 && !result) ||
     !["finished", "forfeited", "abandoned", "cancelled"].includes(match.status)
   )
     return;
@@ -43,19 +71,26 @@ export function measureStoredGame(
     }
     prior = frame;
   }
-  if (!prior || prior.event.stateHashAfter !== finalHash)
+  if (state.stateVersion > 0 && prior?.event.stateHashAfter !== finalHash)
     throw Error("performance_final_mismatch");
-  observer.observe(prior.before, state, prior.event);
+  if (prior) observer.observe(prior.before, state, prior.event);
   const player = (side: Side): PerformancePlayer => {
     const ai = match.aiControllers?.[side];
     const slot = match.deckSetup.assignment?.[`${side}Player`];
     const snapshot = slot
       ? record.privateDeckSnapshots?.participants[slot][side]
       : undefined;
+    if (
+      !snapshot ||
+      snapshot.deckSnapshotId !== match.deckSetup[`${side}SnapshotId`] ||
+      snapshot.deckHash !== state.deckMetadata?.[side].deckHash
+    )
+      throw Error("performance_snapshot_binding");
     return {
+      deckId: snapshot.sourceDeckId,
       controller: ai ? "ai" : "human",
       difficulty: ai?.difficulty ?? null,
-      deckVersion: snapshot?.deckVersion ?? null,
+      deckVersion: snapshot.deckVersion,
       profile: ai?.profileId ?? null,
       snapshot: match.deckSetup[`${side}SnapshotId`],
     };
@@ -85,30 +120,74 @@ export function measureStoredGame(
   }
 }
 
-export function attachLocalPerformance(
-  service: MultiplayerService,
+export type MatchPerformanceTarget = {
+  path: string;
+  revision: string;
+  channel: "local" | "vps";
+  purpose?: PerformancePurpose;
+};
+
+export function matchPerformanceTarget(
+  path: string,
+): MatchPerformanceTarget | undefined {
+  if (
+    process.env.NETGRID_DEPLOYMENT_PROFILE === "private_internet" &&
+    process.env.NETGRID_RUNTIME_PROFILE === "release" &&
+    process.env.NETGRID_VPS_DECK_PERFORMANCE === "enabled"
+  ) {
+    const revision = process.env.NETGRID_PERFORMANCE_BUILD;
+    if (!revision || !/^[a-f0-9]{40}$/.test(revision))
+      throw Error("performance_build_missing");
+    return {
+      path: join(dirname(path), "deck-performance.sqlite"),
+      revision,
+      channel: "vps",
+    };
+  }
+  const local = localPerformanceTarget();
+  const requested = process.env.NETGRID_DECK_PERFORMANCE;
+  if (local)
+    return {
+      ...local,
+      channel: "local",
+      purpose:
+        requested === "training" ||
+        requested === "reference" ||
+        requested === "diagnostic"
+          ? requested
+          : "play",
+    };
+}
+
+export function saveMeasurement(
   storage: SqliteMatchStorage,
+  record: StoredMatch,
+  target: MatchPerformanceTarget,
+  versions?: ReturnType<typeof captureDeckVersions>,
 ) {
-  service.addPersistenceObserver(async (record) => {
-    if (
-      !["finished", "forfeited", "abandoned", "cancelled"].includes(
-        record.match.status,
+  const game = measureStoredGame(record, storage);
+  if (!game) throw Error("performance_not_terminal");
+  if (versions)
+    for (const side of sides) {
+      const player = game.players[side],
+        start = versions[side];
+      if (
+        !start ||
+        start.id !== player.deckId ||
+        start.listHash !== player.listHash ||
+        typeof start.version !== "string" ||
+        !start.version.trim()
       )
-    )
-      return;
-    try {
-      const target = localPerformanceTarget();
-      if (!target) return;
-      const game = measureStoredGame(record, storage);
-      if (game)
-        recordPerformance(target.path, game, {
-          source: "match",
-          revision: target.revision,
-          purpose: "play",
-        });
-    } catch (error) {
-      // The match is already committed. Quarantine a failed measurement.
-      reportPerformanceFailure(error);
+        throw Error("performance_deck_origin_mismatch");
+      player.deckVersion = start.version;
     }
-  });
+  return recordPerformance(
+    resolve(target.path),
+    target.channel === "vps" ? portableGame(game) : game,
+    {
+      source: target.channel === "vps" ? "vps" : "match",
+      purpose: target.purpose ?? "play",
+      revision: target.revision,
+    },
+  );
 }

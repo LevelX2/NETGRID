@@ -39,6 +39,7 @@ function example(): PerformanceGame {
     profile: null,
     difficulty: "hard",
     deckVersion: "1",
+    deckId: "test",
     snapshot: "snapshot",
   };
   return {
@@ -188,14 +189,14 @@ it("keeps games idempotent and repeated seeds separate from independent samples"
       purpose: "play",
       source: "match",
     });
-    expect(
+    expect(() =>
       storePerformance(db, human, {
         ...origin,
         purpose: "play",
         source: "match",
         revision: "two",
       }),
-    ).toBe(false);
+    ).toThrow("performance_duplicate_conflict");
     expect(
       db.prepare("select * from deck_performance_sides").all(),
     ).toHaveLength(14);
@@ -222,6 +223,16 @@ it("keeps private collection out of automated tests and internet deployments", (
   expect(performanceEnabled({ NETGRID_DEPLOYMENT_PROFILE: "local" })).toBe(
     true,
   );
+  expect(
+    performanceEnabled({ CI: "true", NETGRID_DECK_PERFORMANCE: "reference" }),
+  ).toBe(false);
+  expect(
+    performanceEnabled({
+      CI: "true",
+      NETGRID_DECK_PERFORMANCE: "reference",
+      NETGRID_SELFPLAY_EVIDENCE_DB: "isolated.sqlite",
+    }),
+  ).toBe(true);
 });
 
 it("observes only accepted actions and leaves simulation output and replay unchanged", () => {

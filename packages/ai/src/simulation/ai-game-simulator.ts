@@ -1093,6 +1093,8 @@ export function createAiGameSimulator(
         profile: config[`${s}ProfileId`] ??
           `${s}-ai-v0.9-${config[`${s}Difficulty`] ?? "normal"}`,
         difficulty: config[`${s}Difficulty`] ?? "normal",
+        deckId: config.deckSnapshots?.[s]?.sourceDeckId ?? deckSnapshots[s].sourceDeckId ??
+          (s === "runner" ? runnerDeckDefinition : corpDeckDefinition).id,
         deckVersion: config.deckSnapshots?.[s]?.deckVersion ?? null,
         snapshot: config.deckSnapshots?.[s]?.deckSnapshotId ??
           (s === "runner" ? runnerDeckDefinition : corpDeckDefinition).id,
