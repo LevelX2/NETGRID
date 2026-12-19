@@ -337,8 +337,10 @@ export function observeCorpAdmission(
     route: { instance: PlanInstance };
     head: { currentBinding: { actionId: string } };
   }[],
+  allModules = false,
 ) {
   const relevant = (owner: string) =>
+    allModules ||
     [
       "corp.score_agenda",
       "corp.economy",

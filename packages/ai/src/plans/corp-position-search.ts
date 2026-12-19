@@ -83,6 +83,11 @@ type Node = {
   move: Pick<CorpTurnOption, "type" | "credits" | "clicks" | "project">;
   financed: boolean;
 };
+function followUps(n: Node, extra?: CorpTurnOption) {
+  const targets = n.path.map(({ source, server }) => ({ source, server }));
+  if (extra) targets.push({ source: extra.source, server: extra.server });
+  return targets;
+}
 const limit = 24;
 const cache = new WeakMap<
   CorpTurnForecast,
@@ -102,6 +107,7 @@ export function positionOutlooks(
   earlyDefense = false,
   planCheck?: PlanCheck,
   goalPressure = false,
+  observation?: import("./corp-decision-observation").CorpDecisionObservation,
 ) {
   const { input } = s;
   if (forecast.version !== input.playerView.stateVersion)
@@ -119,6 +125,7 @@ export function positionOutlooks(
   cache.set(forecast, memo);
   const hit = memo.get(key);
   if (hit) return hit;
+  if (observation) observation.previews = [];
   const opening = earlyDefense && c.position.turnSerial <= 4;
   const before = positionBoard(
     input,
@@ -190,6 +197,14 @@ export function positionOutlooks(
     budget--;
     const q: CorpTurnStep = n.move.project();
     if (!q.known) {
+      observation?.previews.push({
+        option: n.root,
+        path: [...n.steps.map((s) => s.type), n.move.type],
+        followUps: followUps(n),
+        stop: q.reason,
+        value: null,
+        preferred: false,
+      });
       if (!b.steps.length) b.stop = q.reason;
       return;
     }
@@ -212,6 +227,15 @@ export function positionOutlooks(
       },
     ];
     if (n.financed) b.unlocked.push(steps);
+    const skipped = (move: CorpTurnOption, stop: string) =>
+      observation?.previews.push({
+        option: n.root,
+        path: [...steps.map((s) => s.type), move.type],
+        followUps: followUps(n, move),
+        stop,
+        value: null,
+        preferred: false,
+      });
     const options = q.continuations
       .flatMap((move) => {
         const { source, type, server } = move;
@@ -227,8 +251,10 @@ export function positionOutlooks(
           ((heads[n.root]!.payload?.placement === "ice" &&
             heads[n.root]!.payload?.serverId === "new_remote") ||
             n.path.some((x) => x.server === "new_remote" && x.buildsFort))
-        )
+        ) {
+          skipped(move, "second_new_remote");
           return [];
+        }
         const agenda = view.servers.some((s) =>
           s.root.some((a) => a.instanceId === source && a.type === "agenda"),
         );
@@ -266,7 +292,10 @@ export function positionOutlooks(
           n.move.type === "rez_card" &&
           !!sale?.funded &&
           sale.paths.some((p) => p.ice === move.saleTarget);
-        if (move.activation && !collect && !sell) return [];
+        if (move.activation && !collect && !sell) {
+          skipped(move, "activation_not_offered");
+          return [];
+        }
         const financed =
           move.credits > input.playerView.own.credits &&
           view.own.credits >= move.credits;
@@ -309,15 +338,27 @@ export function positionOutlooks(
         const slots = support ? entries[offered]!.remoteSlots : undefined;
         if (planCheck && support && slots === undefined)
           throw Error("corp_position:missing_remote_budget");
+        if (rank === null) skipped(move, "no_continuation_rank");
         return rank === null ? [] : [{ move, rank, financed, provider, slots }];
       })
       .sort((a, b) => a.rank - b.rank);
     // A refused sibling cannot occupy the only branch of its class.
     const branches: typeof options = [];
+    const skippedReasons = observation
+      ? new Map<(typeof options)[number], string>()
+      : undefined;
     let inspect: ReturnType<PlanCheck> | undefined;
     for (const option of options) {
-      if (branches.length === 3) break;
-      if (branches.some((x) => x.rank === option.rank)) continue;
+      if (branches.length === 3) {
+        if (skippedReasons)
+          for (const rest of options.slice(options.indexOf(option)))
+            skippedReasons.set(rest, "branch_limit");
+        break;
+      }
+      if (branches.some((x) => x.rank === option.rank)) {
+        skippedReasons?.set(option, "same_rank");
+        continue;
+      }
       const { move } = option;
       if (
         planCheck &&
@@ -353,6 +394,7 @@ export function positionOutlooks(
               (switched ? "score_recipient_changed" : null));
         b.review.checked++;
         if (reason !== null) {
+          skippedReasons?.set(option, reason.split(":", 1)[0]!);
           b.review.refused.push({
             type: move.type,
             depth: steps.length + 1,
@@ -396,15 +438,34 @@ export function positionOutlooks(
     const income = purposeCredits
       ? traceIncome(c, before, after, steps)
       : undefined;
+    const positionValue = totalPosition(
+      positionDelta(c, before, after, income, opening, goalPressure),
+    );
     const score =
       (stop === "game_over" || (stop === "turn_complete" && after.attack)
         ? 100000
         : stop === "turn_complete"
           ? 20000
-          : 0) +
-      totalPosition(
-        positionDelta(c, before, after, income, opening, goalPressure),
-      );
+          : 0) + positionValue;
+    if (observation) {
+      const path = steps.map((s) => s.type);
+      observation.previews.push({
+        option: n.root,
+        path,
+        followUps: followUps(n),
+        stop,
+        value: positionValue,
+        preferred: score > quality[n.root]!,
+      });
+      for (const option of options) {
+        if (!branches.includes(option))
+          skipped(
+            option.move,
+            skippedReasons!.get(option) ?? "sale_branch_replaced",
+          );
+        else if (stop === "depth_limit") skipped(option.move, stop);
+      }
+    }
     if (score > quality[n.root]!) {
       quality[n.root] = score;
       Object.assign(b, { steps, after, stop, ...(income ? { income } : {}) });
@@ -458,6 +519,16 @@ export function positionOutlooks(
   }
   best.forEach((b, i) => {
     b.limited = queues[i]!.length > 0;
+    if (observation)
+      for (const n of queues[i]!)
+        observation.previews.push({
+          option: i,
+          path: [...n.steps.map((s) => s.type), n.move.type],
+          followUps: followUps(n),
+          stop: "budget",
+          value: null,
+          preferred: false,
+        });
     if (b.stop === "expanded")
       b.stop = b.limited ? "budget" : "unresolved_continuation";
   });

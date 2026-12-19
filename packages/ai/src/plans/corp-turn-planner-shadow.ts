@@ -18,6 +18,7 @@ import {
   observeScoreSiteCosts,
 } from "./corp-score-site-costs";
 import { observeCorpAdmission } from "./corp-resource-probe";
+import { observeHead } from "./corp-decision-observation";
 import { corpFundingOrder, type CorpFundingOrder } from "./corp-funding-orders";
 import type { CorpPlanDomain } from "./corp-tactical-plan-contracts";
 import type { ScoreState } from "./corp-core-plan-contracts";
@@ -419,6 +420,28 @@ export function prepareCorpTurnPlanner(params: {
       record.head.moduleId,
   );
   const heads = headRecords.map((record) => record.head);
+  const observation = params.strategyRequest?.observation;
+  if (observation) {
+    observation.admission = observeCorpAdmission(
+      params.runtimeResult.portfolio.instances,
+      params.context.actionDispositions ?? [],
+      enumeration.candidates,
+      planningRoutes,
+      rawHeadRecords,
+      true,
+    );
+    const distinct = new Set(deduplicatedHeadRecords);
+    const submitted = new Set(headRecords);
+    for (const record of rawHeadRecords)
+      observation.heads.push({
+        ...observeHead(record.head),
+        stage: submitted.has(record)
+          ? "submitted"
+          : distinct.has(record)
+            ? "other_executor"
+            : "duplicate",
+      });
+  }
   const fundingOrders = new Map<string, CorpFundingOrder>();
   const defenseInstallNeeds = new Map<string, string>();
   const pairedInstalls = new Map<string, ResponseDeadline>();
@@ -738,6 +761,20 @@ export function prepareCorpTurnPlanner(params: {
       );
       const review = params.strategyRequest?.plan?.installation;
       if (!line) {
+        if (observation) {
+          const offer = source.offers.find(
+            (o) => o.head.currentBinding.actionId === frame.actionId,
+          );
+          observation.missedDefense.push({
+            action: frame.actionId,
+            reason: offer
+              ? (search.pruneEvents.find(
+                  (e) =>
+                    e.candidateId === offer.head.candidateId && !e.prefixLineId,
+                )?.reasonCode ?? "no_root_line")
+              : "owner_without_admitted_head",
+          });
+        }
         if (review && review.action === frame.actionId) {
           const candidate = source.offers.find(
             (o) => o.head.currentBinding.actionId === review.action,

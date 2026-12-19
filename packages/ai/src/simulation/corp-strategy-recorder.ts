@@ -1,6 +1,11 @@
 import type { AiDecisionInputWithDeckCapabilities } from "../runtime/ai-decision-input-types";
 import type { CorpRankingProbe } from "../runtime/corp-ranking-probe";
 import type { CorpStrategyProbe } from "../plans/corp-strategy-probe";
+import {
+  beginCorpObservation,
+  type CorpDecisionObservation,
+  type ObservedCorpProbe,
+} from "../plans/corp-decision-observation";
 import type { CorpDeckPreparation } from "./corp-deck-preparation";
 import type { CorpAgendaProbe } from "../plans/corp-agenda-probe";
 import type { CorpPositionFeatures } from "./corp-position-features";
@@ -83,6 +88,7 @@ type Frame = {
   features: CorpPositionFeatures;
   hand: ReturnType<typeof handSupply>;
   probe: CorpStrategyProbe;
+  observation?: CorpDecisionObservation;
 };
 
 // Freeze only current Corp information before discovery, independently of
@@ -211,7 +217,15 @@ function completeFrame(
   )
     throw Error("corp_strategy:unconfirmed_window");
   const causes = changes(previous, frame);
-  const base = { index, before, intent, features, hand, changes: causes };
+  const base = {
+    index,
+    before,
+    intent,
+    features,
+    hand,
+    changes: causes,
+    ...(frame.observation ? { observation: frame.observation } : {}),
+  };
   if (window.resolution.kind === "engine_window")
     return {
       ...base,
@@ -388,7 +402,13 @@ export function createCorpStrategyRecorder(
       }
       if (measurement.probe.strategy || (frames.at(-1)?.index ?? -1) >= index)
         throw Error("corp_strategy:duplicate_observation");
-      const probe: CorpStrategyProbe = {};
+      const observation =
+        experiment?.mode === "evaluate" && experiment.explainDecisions
+          ? beginCorpObservation(input)
+          : undefined;
+      const probe: ObservedCorpProbe = observation
+        ? { ownerDecisions: observation.ownerDecisions }
+        : {};
       measurement.probe.strategy = probe;
       const hand = handSupply(input, preparation);
       frames.push({
@@ -398,6 +418,7 @@ export function createCorpStrategyRecorder(
         features: measurement.features,
         hand,
         probe,
+        ...(observation ? { observation } : {}),
       });
       if (experiment) {
         const { active, phase, decisions, reserve } = intent;
@@ -413,6 +434,7 @@ export function createCorpStrategyRecorder(
           version: before.stateVersion,
           decisionId: input.decisionId,
           combinations: preparation.automatic.combinations,
+          ...(observation ? { observation } : {}),
           ...(experiment.scope ? { scope: experiment.scope } : {}),
           ...(experiment.mode === "opening" && experiment.actionIndex === index
             ? {
