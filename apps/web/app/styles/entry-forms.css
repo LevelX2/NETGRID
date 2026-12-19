@@ -628,6 +628,15 @@
   border-color: var(--runner);
 }
 
+.cardSetPreview {
+  position: fixed;
+  z-index: 4001;
+  pointer-events: none;
+  border-radius: 4px;
+  outline: 1px solid var(--line);
+  box-shadow: var(--tooltip-shadow);
+}
+
 .cardSetPack {
   position: relative;
   display: block;
