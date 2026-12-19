@@ -15,6 +15,7 @@ import {
 } from "./wording";
 import type {
   PublicGameEvent,
+  PublicEventPayload,
   PublicResolvedGameEffect,
   Side,
 } from "@netgrid/shared";
@@ -190,6 +191,12 @@ function cardResolverPlayEffectPart(
       suffix: `${cardCountText(amount)} gezogen`,
       chips: [amount === 1 ? "Karte ziehen" : `${amount} Karten`],
     };
+  if (effect.kind === "remove_tags")
+    return {
+      category: "card",
+      suffix: `${amount === 0 ? "keine Tags" : tagCountText(amount)} entfernt`,
+      chips: [],
+    };
   if (effect.kind === "gain_credits")
     return {
       category: "economy",
@@ -304,6 +311,32 @@ export function citySurveillanceChronicleDetails(
   };
 }
 
+function isDrawWithTagRemoval(
+  payload: PublicEventPayload,
+  effect: PublicResolvedGameEffect,
+): boolean {
+  if (
+    (effect.kind !== "draw_cards" && effect.kind !== "remove_tags") ||
+    effect.side !== "runner" ||
+    cardDefinitionIdValue(payload.cardDefinitionId) === undefined ||
+    effect.sourceDefinitionId !== payload.cardDefinitionId
+  )
+    return false;
+  if (effect.kind === "draw_cards" && payload.tagRemovalStatus === "offered")
+    return payload.tagRemovalSourceDefinitionId === payload.cardDefinitionId;
+
+  // Without any tags the play resolves both effects immediately, with no choice.
+  const otherKind = effect.kind === "draw_cards" ? "remove_tags" : "draw_cards";
+  return resolvedEffectsFromPayload(payload.resolvedEffects).some(
+    (other) =>
+      other.kind === otherKind &&
+      other.sourceDefinitionId === payload.cardDefinitionId &&
+      other.side === "runner" &&
+      other.visibility === "public" &&
+      other.reason === "card_resolver",
+  );
+}
+
 export function shouldMergeCardResolverEffect(
   event: PublicGameEvent,
   effect: PublicResolvedGameEffect | undefined,
@@ -316,6 +349,8 @@ export function shouldMergeCardResolverEffect(
     stringValue(payload.cardImplementationAbility) === "activated";
   const activatedTagRemoval =
     activatedCardAbility && effect.kind === "remove_tags";
+  const drawWithTagRemoval =
+    actionType === "play_event" && isDrawWithTagRemoval(payload, effect);
   const resolvedDrawChoice =
     actionType === "resolve_choice" &&
     effect.kind === "draw_cards" &&
@@ -365,6 +400,7 @@ export function shouldMergeCardResolverEffect(
   }
   if (
     (!activatedTagRemoval &&
+      !drawWithTagRemoval &&
       ![
         "draw_cards",
         "gain_credits",
@@ -395,7 +431,8 @@ export function shouldMergeCardResolverEffect(
     effect.kind !== "lose_credits" &&
     amount <= 0 &&
     !resolvedDrawChoice &&
-    !activatedTagRemoval
+    !activatedTagRemoval &&
+    !drawWithTagRemoval
   )
     return false;
   const playedDefinitionId = cardDefinitionIdValue(payload.cardDefinitionId);

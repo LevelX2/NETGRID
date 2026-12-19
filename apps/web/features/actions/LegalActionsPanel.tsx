@@ -391,6 +391,21 @@ export function LegalActionsPanel({
             cardPresentationsById,
           )}
         </p>
+        {genericChoice.presentationKey === "corp_scored_ice_install" &&
+          genericChoice.minSelections === 0 && (
+            <button
+              type="button"
+              className="button wide"
+              data-testid="decline-scored-ice-install"
+              disabled={disabled || connection !== "online"}
+              onClick={() =>
+                onChoiceOptions(genericChoiceAction, genericChoice.choiceId, [])
+              }
+            >
+              <X size={15} />
+              {actionPresentationText(locale, "choiceDeclineScoredIceInstall")}
+            </button>
+          )}
         {genericChoice.corpIceRezPayment ? (
           <IceRezPaymentChoice
             key={`${genericChoice.choiceId}:${genericChoice.stateVersion}`}

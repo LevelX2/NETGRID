@@ -346,10 +346,17 @@ function projectDrawDecisions({
       !independent &&
       action === "play_event" &&
       p.cardDefinitionId === p.tagRemovalSourceDefinitionId &&
-      quantity(p.drawnCount) &&
-      onlyDraws(p, p.cardDefinitionId, p.drawnCount)
-    )
-      return replace({ kind: "tags", drawn: p.drawnCount, ...payment });
+      p.resolvedEffects?.length
+    ) {
+      if (
+        quantity(p.drawnCount) &&
+        onlyDraws(p, p.cardDefinitionId, p.drawnCount)
+      )
+        return replace({ kind: "tags", drawn: p.drawnCount, ...payment });
+      // An empty Stack reports an explicit zero draw effect without drawnCount.
+      if (p.drawnCount === undefined && onlyDraws(p, p.cardDefinitionId, 0))
+        return replace({ kind: "tags", drawn: 0, ...payment });
+    }
     remove(
       "tagRemovalStatus",
       "tagRemovalMaximum",

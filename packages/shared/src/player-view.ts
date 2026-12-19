@@ -20,7 +20,7 @@ import type { DeckPublicMetadata, StandardDeckGuideRef } from "./game-setup";
 import type { VisibleChoiceRequest } from "./visible-choices";
 import type { PublicGameEvent } from "./events";
 import type { LegalAction } from "./legal-actions";
-import type { RunId, CardDefinitionId } from "./identifiers";
+import type { RunId, CardDefinitionId, CardInstanceId } from "./identifiers";
 import type { PurgeableRunnerVirusCounterType } from "./turn-state";
 
 export type PlayerView = {
@@ -57,6 +57,12 @@ export type PlayerView = {
   own: OwnPlayerView;
   opponent: OpponentView;
   servers: VisibleServers;
+  /** Board layout during sequential placement. References only this view's ICE,
+   * including anonymous slot references for cards hidden from the viewer. */
+  iceRedistribution?: {
+    forts: { serverId: VisibleServers[number]["id"]; ice: CardInstanceId[] }[];
+    waiting: CardInstanceId[];
+  };
   specialZones?: {
     setAside: VisibleCard[];
     removedFromGame: VisibleCard[];

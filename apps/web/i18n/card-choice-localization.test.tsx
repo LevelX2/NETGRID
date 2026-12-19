@@ -225,6 +225,15 @@ describe("card-choice language and compulsory selection audit", () => {
                           ? "recover"
                           : "use",
                       label: "",
+                      ...(presentationKey === "corp_ice_redistribution_place"
+                        ? {
+                            card: {
+                              instanceId: "prompt-source",
+                              definitionId: 1317,
+                              known: true,
+                            },
+                          }
+                        : {}),
                       metadata: {
                         amount: 1,
                         strength: 1,
