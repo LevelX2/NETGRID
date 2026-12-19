@@ -476,7 +476,7 @@
     "rulesText": "Immédiatement après avoir terminé une action de Maintenance normale, vous pouvez effacer cette ressource pour placer 2 marqueurs de tension sur 1 glace rezzée de votre choix."
   },
   "maintenance_window_mw-r78": {
-    "rulesText": "1 crédit : Neutralisez 1 routine de n’importe quelle glace.\n\n1 crédit : +2 en force pour cette rencontre.\n\nSi vous avez utilisé Prometheus pour neutraliser toutes les routines d’une glace, placez 1 marqueur de tension sur cette glace à la fin de la rencontre."
+    "rulesText": "1 crédit : Neutralisez 1 routine de n’importe quelle glace.\n\n1 crédit : +2 en force pour cette rencontre.\n\nSi vous avez utilisé Prometheus pour neutraliser toutes les routines d’une glace, à la fin de la rencontre, placez 1 marqueur de tension sur cette glace et 1 sur Prometheus.\n\nPrometheus a −1 en force par marqueur de tension sur lui."
   },
   "maintenance_window_mw-r79": {
     "rulesText": "Après chaque piratage réussi contre les Archives, placez 1 pion Virus sur Ghost Town.\n\nAu début d’un piratage contre un autre fort, dépensez un nombre quelconque de paires de ces pions. Pour chaque paire, vous pouvez contourner 1 glace au moment de l’approcher pendant ce piratage."
