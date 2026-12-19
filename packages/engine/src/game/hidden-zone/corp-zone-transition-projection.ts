@@ -1,3 +1,4 @@
+import { projectedDrawAmount } from "../../ability-engine/corp-installed-draw-condition";
 import { corpOperationOrigin } from "../../mechanics/corp-operation-origin";
 import {
   CORP_ZONE_TRANSITION_PROJECTION_SCHEMA_VERSION,
@@ -22,15 +23,20 @@ export function quoteCorpDrawOperationZoneTransition(
   const source = state.cardInstances[action.source];
   const definition = source && CARD_DEFINITIONS_BY_ID[source.definitionId];
   const ability = definition && printedCostOnPlayImplementation(definition);
-  const effect = ability?.effects.length === 1 ? ability.effects[0] : undefined;
-  if (
-    effect?.kind !== "draw_cards" ||
-    !["corp", "controller"].includes(effect.recipient)
-  )
-    return;
+  if (!ability?.effects.length) return;
+  const draws: number[] = [];
+  for (const effect of ability.effects) {
+    if (
+      effect.kind !== "draw_cards" ||
+      !["corp", "controller"].includes(effect.recipient)
+    )
+      return;
+    const amount = projectedDrawAmount(state, "corp", effect);
+    if (amount > 0) draws.push(amount);
+  }
   if (
     !source ||
-    !corpOperationOrigin(state,source.instanceId) ||
+    !corpOperationOrigin(state, source.instanceId) ||
     action.expiresAtStateVersion !== state.stateVersion ||
     action.costs.some((c) =>
       Object.keys(c).some((k) => k !== "clicks" && k !== "credits"),
@@ -48,15 +54,28 @@ export function quoteCorpDrawOperationZoneTransition(
     "corp",
     action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0),
   );
-  return quoteCorpOperationDrawZoneTransition(
+  // Each executed draw can trigger a distinct replacement. A skipped
+  // conditional draw triggers none. The mandatory draw is a separate packet.
+  const counts = corpDrawCounts(
+    projected,
+    draws.reduce((sum, n) => sum + n, 0),
+  );
+  const additionalPackets = Math.max(0, draws.length - 1);
+  const returnedBetweenDraws =
+    additionalPackets * counts.replacement.postDrawDispositionCount;
+  counts.grossDrawCount +=
+    additionalPackets * counts.replacement.extraDrawCount;
+  counts.replacement.postDrawDispositionCount += returnedBetweenDraws;
+  return bindCorpOperationDrawZoneTransition({
     state,
     action,
-    source.instanceId,
-    source.definitionId,
-    effect.amount,
-    "draw_cards",
-    projected,
-  );
+    sourceCardInstanceId: source.instanceId,
+    sourceDefinitionId: source.definitionId,
+    kind: "draw_cards",
+    returnedBetweenDraws,
+    rdCountBeforeDraw: projected.corp.rd.length,
+    drawCounts: counts,
+  });
 }
 
 export function quoteCorporateShuffleZoneTransition(
@@ -111,6 +130,7 @@ export function bindCorpOperationDrawZoneTransition({
   sourceDefinitionId,
   kind,
   rdCountBeforeDraw,
+  returnedBetweenDraws = 0,
   drawCounts,
 }: {
   state: GameState;
@@ -119,11 +139,12 @@ export function bindCorpOperationDrawZoneTransition({
   sourceDefinitionId: CardDefinitionId;
   kind: CorpOperationDrawKind;
   rdCountBeforeDraw: number;
+  returnedBetweenDraws?: number;
   drawCounts: ReturnType<typeof corpDrawCounts>;
 }): CorpZoneTransitionProjection {
   const { replacement, mandatory, grossDrawCount, mandatoryGrossDrawCount } =
     drawCounts;
-  const complete = rdCountBeforeDraw >= grossDrawCount;
+  const complete = rdCountBeforeDraw + returnedBetweenDraws >= grossDrawCount;
   const sourceHqConsumptionCount = state.corp.hq.includes(sourceCardInstanceId)
     ? 1
     : 0;

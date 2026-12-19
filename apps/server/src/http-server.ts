@@ -1,4 +1,9 @@
 import { InvalidLobbyOptions } from "./lobby-access";
+import {
+  configuredInvitationMailer,
+  isMailRequest,
+  type InvitationMailer,
+} from "./invitation-mail";
 import { isLobbyOptions, isLobbyPin, isRulesFormatId } from "@netgrid/shared";
 import {
   createServer,
@@ -234,6 +239,7 @@ export type NetgridServerHandle = {
 };
 
 export type NetgridServerOptions = {
+  invitationMailer?: InvitationMailer | undefined;
   deploymentConfig?: DeploymentConfig;
   rateLimiter?: FixedWindowRateLimiter;
   connectionAudit?: ConnectionAuditLogger;
@@ -1096,6 +1102,7 @@ export function createNetgridHttpServer(
       rateLimiter,
       maintenanceAuth,
       accountAuth,
+      options.invitationMailer,
       accountDecks,
       accountMatchStartPreferences,
       accountUiPreferences,
@@ -1154,6 +1161,7 @@ export async function startNetgridServer(
   } = {},
 ): Promise<NetgridServerHandle & { url: string; bindUrl: string }> {
   const deploymentConfig = loadDeploymentConfig();
+  const invitationMailer = configuredInvitationMailer(deploymentConfig);
   const service = options.service ?? defaultService(deploymentConfig);
   try {
     await service.warmUpAiWorker();
@@ -1164,6 +1172,7 @@ export async function startNetgridServer(
   const accountDecks = options.accountDecks ?? createConfiguredAccountDecks();
   const handle = createNetgridHttpServer(service, {
     deploymentConfig,
+    invitationMailer,
     accountAuth: options.accountAuth ?? createConfiguredAccountAuth(),
     accountDecks,
     accountMatchStartPreferences:
@@ -1279,6 +1288,7 @@ async function routeHttp(
   rateLimiter: FixedWindowRateLimiter,
   maintenanceAuth: MaintenanceAuthService,
   accountAuth: AccountAuthService | undefined,
+  invitationMailer: InvitationMailer | undefined,
   accountDecks: AccountDeckService | undefined,
   accountMatchStartPreferences: AccountMatchStartPreferenceService | undefined,
   accountUiPreferences: AccountUiPreferenceService | undefined,
@@ -1382,6 +1392,9 @@ async function routeHttp(
       response.setHeader("cache-control", "no-store");
       sendJson(response, 200, {
         ...policy,
+        ...(invitationMailer && policy.mode === "invite_only"
+          ? { invitationMailEnabled: true }
+          : {}),
         selfServiceEnabled:
           isLocalProductProfile(deploymentConfig) &&
           policy.mode !== "invite_only",
@@ -1849,6 +1862,73 @@ async function routeHttp(
         auth.account.accountId,
       );
       return sendJson(response, 200, { invitations });
+    }
+    if (
+      url.pathname === "/api/account/admin/invites/email" &&
+      request.method === "POST"
+    ) {
+      response.setHeader("cache-control", "no-store");
+      if (!accountAuth)
+        return sendJson(response, 503, accountUnavailablePayload());
+      const auth = await ensureAccountMutationAccess(
+        response,
+        request,
+        deploymentConfig,
+        accountAuth,
+        "admin",
+      );
+      if (!auth) return;
+      if (!invitationMailer)
+        return sendJson(response, 404, accountFlowUnavailablePayload());
+      if (
+        !checkRateLimit(
+          response,
+          rateLimiter,
+          "lifecycle",
+          request,
+          deploymentConfig,
+          "account-invitation-mail",
+        )
+      )
+        return;
+      const body = await readJson(request);
+      if (!isMailRequest(body))
+        return sendJson(response, 400, accountRequestRejectedPayload());
+      const invite = await accountAuth.inspectInvite(
+        body.inviteToken,
+        auth.account.accountId,
+      );
+      if (
+        !invite ||
+        (invite.expiresAt === null) !==
+          (deploymentConfig.profile === "private_internet")
+      )
+        return sendJson(response, 409, accountRequestRejectedPayload());
+      try {
+        await invitationMailer({
+          email: body.email,
+          locale: body.locale,
+          inviteToken: body.inviteToken,
+          expiresAt: invite.expiresAt,
+        });
+      } catch (error) {
+        // SMTP response strings can include recipient addresses and mail data.
+        const code =
+          error instanceof Error && "code" in error ? error.code : "";
+        console.error(
+          "invitation_mail_failed",
+          typeof code === "string" && /^E[A-Z_]{2,20}$/.test(code)
+            ? code
+            : "unconfirmed",
+        );
+        return sendJson(response, 502, {
+          error: {
+            code: "invitation_mail_failed",
+            message: "Versand nicht bestätigt.",
+          },
+        });
+      }
+      return sendJson(response, 200, { accepted: true });
     }
     const manageInvite =
       /^\/api\/account\/admin\/invites\/(acct_inv_[a-f0-9]+)\/(block|unblock|delete)$/.exec(
@@ -2904,6 +2984,7 @@ async function routeHttp(
       response.setHeader("cache-control", "no-store");
       sendJson(response, 200, {
         policy: await accountAuth.accessPolicy(),
+        ...(invitationMailer ? { invitationMailEnabled: true } : {}),
         accounts: await accountAuth.listAccountsForMaintenance(),
       });
       return;

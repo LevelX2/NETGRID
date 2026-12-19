@@ -22,6 +22,7 @@
     "@netgrid/engine": "workspace:*",
     "@netgrid/runtime-data": "workspace:*",
     "@netgrid/shared": "workspace:*",
+    "nodemailer": "^10.6.8",
     "ws": "^8.20.0"
   },
   "devDependencies": {

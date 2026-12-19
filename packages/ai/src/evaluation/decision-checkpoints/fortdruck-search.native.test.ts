@@ -8,6 +8,15 @@ import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-bindi
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 
 import { addInstalledRunnerProgramForTest } from "../../../../engine/src/test-fixtures/index-test-helpers";
+function markOverloadForSearch(s: import("@netgrid/shared").GameState) {
+  const id = s.corp.servers.find((s) => s.id === "r2")!.root[0]!;
+  expect(s.cardInstances[id]!.definitionId).toBe(671);
+  Object.assign(s.cardInstances[id]!, {
+    faceup: true,
+    rezzed: true,
+    maintenance: true,
+  });
+}
 it.each(["breaker", "last_click", "low_credits"])(
   "withholds the optional four-card search under %s",
   (mode) => {
@@ -15,6 +24,7 @@ it.each(["breaker", "last_click", "low_credits"])(
     resetResidentPlanPortfolioMemory();
     const { input } = corpVisibleBoardCompanion(capture, {
       modify(s) {
+        markOverloadForSearch(s);
         if (mode === "breaker")
           addInstalledRunnerProgramForTest(s, 710, "early_breaker");
         if (mode === "last_click") s.corp.clicks = 1;
@@ -124,6 +134,7 @@ it.each([true, false])(
     resetResidentPlanPortfolioMemory();
     const { state, input } = corpVisibleBoardCompanion(capture, {
       modify(s) {
+        markOverloadForSearch(s);
         const wanted = hit ? [702, 705, 624, 695] : [705, 624, 695, 654];
         const top = wanted.map(
           (def) =>
@@ -145,7 +156,7 @@ it.each([true, false])(
     });
     if (!result.ok) throw Error(result.error.message);
     const after = result.state;
-    expect(after.corp.credits).toBe(state.corp.credits - 1);
+    expect(after.corp.credits).toBe(state.corp.credits);
     expect(after.corp.clicks).toBe(2);
     expect(after.corp.hq).toHaveLength(8);
     expect(

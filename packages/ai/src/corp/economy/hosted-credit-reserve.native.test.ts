@@ -24,6 +24,7 @@ function initial(installed = true, rezzed = true, credits = 22) {
   const builder = RealEngineFixtureBuilder.forState(f.state).withRunnerCredits(
     0,
   );
+  builder.withRunnerGripSize(0); // Keep the inspection legal but without an information gain.
   for (const id of [628, 663, 669, 684]) builder.withCorpCardInHq(id);
   builder
     .withRezzedCorpIceOnServer("hq", 635)

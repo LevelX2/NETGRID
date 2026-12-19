@@ -1,6 +1,5 @@
 import { afterEach, expect, it } from "vitest";
 import {
-  createGame,
   createGameAfterSetup,
   applyAction,
   hashState,
@@ -26,62 +25,14 @@ import { corpEconomyDevelopmentCampaigns } from "../economy/economy-signals";
 import { corpHqOverflowCandidateIsExactCurrentConversion } from "./hand-overflow";
 import fixtures from "./conditional-placement-prefixes.test-fixture.json";
 
-type Fixture = (typeof fixtures)[number];
 const conditionalIncomeRezCost = CARD_DEFINITIONS_BY_ID[706]!.rezCost!;
 
-function replayCapturedPrefix(f: Fixture) {
-  const c = f.config as AiSimulationConfig;
-  let state = createGame({
-    matchId: c.matchId!,
-    seed: c.seed!,
-    agendaPointsToWin: 7,
-    runnerDeck: c.runnerDeck!,
-    corpDeck: c.corpDeck!,
-    runnerDeckMetadata: c.runnerDeckMetadata!,
-    corpDeckMetadata: c.corpDeckMetadata!,
-    controllers: {
-      runner: {
-        controllerId: "runner-ai",
-        side: "runner",
-        type: "ai",
-        displayName: "Runner KI",
-        difficulty: "hard",
-        profileId: "runner-ai-v0.9-hard",
-      },
-      corp: {
-        controllerId: "corp-ai",
-        side: "corp",
-        type: "ai",
-        displayName: "Corp KI",
-        difficulty: "hard",
-        profileId: "corp-ai-v0.9-hard",
-      },
-    },
-  });
-  const initialState = structuredClone(state);
-  for (const row of f.prefix) {
-    const { kind, command } = row.application;
-    expect(kind).toBe("direct");
-    const result = applyAction(
-      state,
-      command as Parameters<typeof applyAction>[1],
-    );
-    if (!result.ok) throw Error(JSON.stringify(result.error));
-    state = result.state;
-  }
-  expect(
-    replayEvents(
-      initialState,
-      state.eventLog.slice(initialState.eventLog.length),
-    ),
-  ).toMatchObject({ ok: true, actualFinalStateHash: hashState(state) });
-  return state;
-}
-
-function unprotectedConditionalIncomePosition(c: AiSimulationConfig) {
-  // The archived A-R_C-C_3 prefix tries to install Crowbar at action 31 with
-  // two credits; its current printed price is three. This authored position
-  // isolates the original Corp contract without reproducing that old game.
+// Both archived prefixes contain obsolete actions. Rebuild only the current
+// overflow condition, then execute and replay the freely selected action.
+function unprotectedConditionalIncomePosition(
+  c: AiSimulationConfig,
+  definition: number,
+) {
   let state = createGameAfterSetup({
     seed: "conditional-placement-unprotected-income",
     runnerDeck: c.runnerDeck!,
@@ -92,7 +43,7 @@ function unprotectedConditionalIncomePosition(c: AiSimulationConfig) {
     state,
     offer(state, "corp", (a) => a.type === "mandatory_draw"),
   );
-  const hand = [706, 638, 656, 697, 702, 690].map((definitionId) =>
+  const hand = [definition, 638, 656, 697, 702, 690].map((definitionId) =>
     moveCorpCardToHq(state, definitionId),
   );
   exactHq(state, hand);
@@ -107,10 +58,7 @@ it.each(fixtures)(
   "does not turn a rejected conditional placement into hand overflow at $key",
   (f) => {
     const c = f.config as AiSimulationConfig;
-    const state =
-      f.key === "A-R_C-C_3"
-        ? unprotectedConditionalIncomePosition(c)
-        : replayCapturedPrefix(f);
+    const state = unprotectedConditionalIncomePosition(c, f.definition);
     // Both positions enter the real current planner with cold plan memory.
     const input = buildAiDecisionInput(state, "corp", {
       difficulty: "hard",

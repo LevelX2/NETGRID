@@ -143,6 +143,7 @@ function quietCorpBoard(state: GameState) {
   const builder = RealEngineFixtureBuilder.forState(state)
     .withCorpHqSize(0)
     .withRunnerCredits(0)
+    .withRunnerGripSize(0) // The legal HQ alternative cannot reveal any Runner cards.
     .withRezzedCorpIceOnServer("hq", 636)
     .withRezzedCorpIceOnServer("rd", 654);
   for (const id of [628, 663, 669, 684]) builder.withCorpCardInHq(id);

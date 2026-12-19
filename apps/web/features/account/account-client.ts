@@ -3,6 +3,7 @@ import type {
   ApiAdminInvitation,
   ApiInvitationAction,
   ApiJoinMatchResponse,
+  InvitationEmail,
 } from "@netgrid/shared";
 
 import { configuredServerHttp } from "../../lib/server-endpoint";
@@ -30,6 +31,7 @@ export type AccountSessionSelf = {
 export type AccountAccessMode = "invite_only" | "simple" | "protected";
 
 export type AccountAccessPolicy = {
+  invitationMailEnabled?: boolean;
   mode: AccountAccessMode;
   source: "configured_default" | "persisted";
   selfServiceEnabled: boolean;
@@ -234,6 +236,18 @@ export function createAccountInvite(
           },
     ),
   });
+}
+
+export async function emailInvitation(
+  input: InvitationEmail,
+  csrfToken: string,
+): Promise<void> {
+  const reply = await accountRequest<{ accepted: boolean }>(
+    fetch,
+    "/api/account/admin/invites/email",
+    { ...mutation(csrfToken), body: JSON.stringify(input) },
+  );
+  if (reply.accepted !== true) throw new Error("invitation_mail_unconfirmed");
 }
 
 export function listInvitations(): Promise<{

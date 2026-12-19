@@ -6,12 +6,12 @@ import { panzerPosition, panzerDecision } from "./panzer-position.test-support";
 afterEach(resetResidentPlanPortfolioMemory);
 
 it.each([
-  [93, "c9465e2e", "c2l1"],
-  [150, "85f636a7", "c1h"],
+  [93, "c2l1"],
+  [150, "c1h"],
 ] as const)(
   "collects agenda income without losing the next counter at version %i",
-  (version, hash, target) => {
-    const state = panzerPosition(prefix27, version, hash);
+  (version, target) => {
+    const state = panzerPosition(prefix27, version);
     expect(state.corp).toMatchObject({ credits: 0, clicks: 3 });
     const { input, action, plan, after } = panzerDecision(state);
     expect(input.legalActions.some((a) => a.type === "gain_credit")).toBe(true);
@@ -62,7 +62,6 @@ it("retains two credits before installments and scores on the same turn after th
       ],
     },
     107,
-    "d3de8b5c",
   );
   const payout = panzerDecision(state);
   expect(payout.action).toMatchObject({
@@ -84,7 +83,7 @@ it("retains two credits before installments and scores on the same turn after th
 });
 
 it("keeps the single credit when that leaves enough actions to finish both advances", () => {
-  const state = panzerPosition(prefix27, 93, "c9465e2e");
+  const state = panzerPosition(prefix27, 93);
   state.corp.credits = 1;
   const first = panzerDecision(state);
   expect(

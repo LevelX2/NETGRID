@@ -127,6 +127,20 @@ it.each([697, 705])(
   (def) => {
     const { state, input } = corpVisibleBoardCompanion(position(46).input, {
       modify(s) {
+        // Keep the draw boundary free of a competing asset installation.
+        const asset = s.corp.hq.find(
+          (id) => s.cardInstances[id]!.definitionId === 695,
+        )!;
+        const operation = s.corp.rd.find(
+          (id) => s.cardInstances[id]!.definitionId === 669,
+        )!;
+        expect(operation).toBeDefined();
+        s.corp.hq[s.corp.hq.indexOf(asset)] = operation;
+        s.corp.rd[s.corp.rd.indexOf(operation)] = asset;
+        [s.cardInstances[asset]!.zone, s.cardInstances[operation]!.zone] = [
+          s.cardInstances[operation]!.zone,
+          s.cardInstances[asset]!.zone,
+        ];
         const first = s.corp.rd.find(
           (id) => s.cardInstances[id]!.definitionId === def,
         )!;

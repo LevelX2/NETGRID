@@ -1,3 +1,4 @@
+import { printedRez } from "../../test-fixtures/printed-card.test-support";
 import { afterEach, expect, it } from "vitest";
 import {
   buildMatchPlayerOffer,
@@ -75,7 +76,7 @@ it("declines the optional second installation when it only replaces an equally f
       (id) => state.cardInstances[id]!.zone.zone === "serverRoot",
     ),
   ).toHaveLength(1);
-  expect(state.corp.credits).toBe(18);
+  expect(state.corp.credits).toBe(20 - printedRez(652));
   assertReplay(f.state, state);
 });
 function semantics(input: ReturnType<typeof nativeInput>) {

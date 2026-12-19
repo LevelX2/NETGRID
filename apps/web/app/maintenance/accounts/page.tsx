@@ -19,6 +19,7 @@ type ManagedAccount = {
   role: "user" | "admin";
 };
 type AccessPayload = {
+  invitationMailEnabled?: boolean;
   policy: { mode: AccountMode; source: "configured_default" | "persisted" };
   accounts: ManagedAccount[];
 };
@@ -212,7 +213,11 @@ export default function MaintenanceAccountsPage() {
           )}
           {auth.csrfToken && (
             <section style={panel} className="accountPanel">
-              <RegistrationManager visible csrfToken={auth.csrfToken} />
+              <RegistrationManager
+                visible
+                csrfToken={auth.csrfToken}
+                mailEnabled={data?.invitationMailEnabled === true}
+              />
             </section>
           )}
         </div>

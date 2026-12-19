@@ -364,11 +364,18 @@ export class AccountAuthService {
 
   async inspectInvite(
     inviteToken: string,
+    createdByAccountId?: string,
   ): Promise<AccountInvitePublicView | undefined> {
     const invite = await this.storage.loadInviteByTokenHash(
       this.sessions.hashOneTimeToken("invite", inviteToken),
     );
-    if (!invite || !isOneTimeTokenUsable(invite, this.now())) return undefined;
+    if (
+      !invite ||
+      !isOneTimeTokenUsable(invite, this.now()) ||
+      (createdByAccountId !== undefined &&
+        invite.createdByAccountId !== createdByAccountId)
+    )
+      return undefined;
     if (!invite.targetAccountId) return { expiresAt: invite.expiresAt };
     const account = await this.storage.loadAccount(invite.targetAccountId);
     if (!account || account.status !== "disabled") return undefined;

@@ -1,3 +1,4 @@
+import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import {
   apply as act,
   offer,
@@ -152,6 +153,38 @@ it.each([false, true])(
     );
     expect(replay.ok).toBe(true);
     expect(replay.actualFinalStateHash).toBe(hashState(state));
+  },
+);
+it.each([4, 5])(
+  "prices the toll separately from a grouped overload with %i credits",
+  (credits) => {
+    const input = inputFor(position(false, 4, credits));
+    const route = evaluateRunnerRunTargets({ input }).find(
+      (t) =>
+        t.targetServerId === "r1" &&
+        t.runActionProjection.sourceKind === "basic_action",
+    )!;
+    // The two unknown outer layers are still conditional. The visible wall
+    // needs one pump and one overload. The tag toll then costs two more.
+    expect(route.routeQuote).toMatchObject({
+      reachability: "conditional_access",
+      unknownIceCount: 2,
+      guaranteedKnownCost: 5,
+      fundingGap: 5 - credits,
+    });
+    expect(route.creditsAfterRun).toBe(0); // Missing funds are recorded separately.
+    expect(route.pathPassability).toBe(
+      credits < 5 ? "blocked_unpayable" : "reachable",
+    );
+    expect(
+      route.routeQuote!.evidence.some((e) =>
+        e.startsWith(
+          credits < 5
+            ? "successful_run_toll_funding_after_source_cost:"
+            : "successful_run_toll_pay:",
+        ),
+      ),
+    ).toBe(true);
   },
 );
 it("keeps the legal repair out of a two-action contest with no cash advantage", () => {

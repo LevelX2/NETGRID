@@ -1,3 +1,4 @@
+import { printedInstall } from "../../test-fixtures/printed-card.test-support";
 import { afterEach, expect, it, vi } from "vitest";
 import * as registry from "../../../../engine/src/card-implementations/registry";
 import { applyAction, getLegalActions } from "@netgrid/engine";
@@ -113,7 +114,7 @@ it.each([false, true])(
     expect(result).toMatchObject({
       ok: true,
       state: {
-        runner: { credits: 3, clicks: 3 },
+        runner: { credits: 4 - printedInstall(1236), clicks: 3 },
         pendingChoice: { minSelections: 0, maxSelections: 1 },
       },
     });

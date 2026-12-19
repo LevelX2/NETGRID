@@ -1,3 +1,4 @@
+import { printedInstall } from "../../test-fixtures/printed-card.test-support";
 import { afterEach, describe, it, expect } from "vitest";
 import { applyAction, hashState, replayEvents } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
@@ -140,7 +141,12 @@ describe("actual Run-Window routes for the normal breaker trio", () => {
   });
   it("uses the actual preparation when no ordinary pump is currently affordable", () => {
     const corrosion = CARD_DEFINITIONS.find((c) => c.title === "Corrosion")!;
-    const f = trioFixture([666, corrosion.id], "Wall of Static", 1, 5);
+    const f = trioFixture(
+      [666, corrosion.id],
+      "Wall of Static",
+      1,
+      printedInstall(666) + printedInstall(corrosion.id),
+    );
     expect(f.state.runner.credits).toBe(0);
     const result = decide(f, f.state, "activated_card_ability");
     decide(f, result.state, "break_subroutine");

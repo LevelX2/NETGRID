@@ -75,8 +75,21 @@ export function currentRootRezPreparationFacts(
         "schemaVersion",
         "characteristics",
         "rezTargetBinding",
+        "installCapabilities",
+        "lifecycle",
         "modifiers",
       ]) &&
+      (!engine.installCapabilities ||
+        engine.installCapabilities.every(
+          (capability) =>
+            capability.kind === "one_per_fort" &&
+            capability.visibility === "public",
+        )) &&
+      (!engine.lifecycle ||
+        (closed(engine.lifecycle, ["on_corp_start_optional_strain_repair"]) &&
+          engine.lifecycle.on_corp_start_optional_strain_repair?.amount === 1 &&
+          engine.lifecycle.on_corp_start_optional_strain_repair.visibility ===
+            "hidden_info_barrier")) &&
       engine.rezTargetBinding?.kind === "choose_ice_subtype_on_rez" &&
       engine.modifiers?.length &&
       engine.modifiers.every(
@@ -101,7 +114,19 @@ export function currentRootRezPreparationFacts(
       ].includes(engine.fortRunWindows[0]?.kind ?? "");
     const protection =
       engine &&
-      closed(engine, ["schemaVersion", "characteristics", "modifiers"]) &&
+      closed(engine, [
+        "schemaVersion",
+        "characteristics",
+        "modifiers",
+        "lifecycle",
+      ]) &&
+      // This optional reaction happens after trashing and does not change the passive price.
+      (!engine.lifecycle ||
+        (closed(engine.lifecycle, [
+          "on_first_other_corp_fort_card_trashed_during_run",
+        ]) &&
+          engine.lifecycle.on_first_other_corp_fort_card_trashed_during_run
+            ?.visibility === "public")) &&
       engine.modifiers?.length &&
       engine.modifiers.every(
         (m) =>
