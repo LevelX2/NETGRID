@@ -1,3 +1,4 @@
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   type CardDefinitionId,
@@ -77,6 +78,8 @@ export type VisibleBreakerEncounterQuote = {
   breakerInstanceId: string;
   iceInstanceId?: string;
   effectiveStrength: number;
+  /** Self-wear at completion if this breaker alone broke every subroutine. */
+  fullBreakSourceStrain?: number;
   pumpOptions: Array<{
     creditCost: number;
     strengthGain: number;
@@ -170,7 +173,11 @@ export function visibleBreakerEncounterQuote(params: {
   if (hasRunStartRandomStrength && !params.randomRunStrengthState)
     return undefined;
   assertResolvedRandomRunStrengthConsistency(params);
+  const fullBreakSourceStrain = cardImplementationForDefinitionId(
+    params.breakerDefinitionId,
+  )?.encounterCompletionIceCounters?.sourceStrain;
   return {
+    ...(fullBreakSourceStrain !== undefined ? { fullBreakSourceStrain } : {}),
     breakerInstanceId: params.breakerInstanceId,
     ...(params.iceInstanceId ? { iceInstanceId: params.iceInstanceId } : {}),
     effectiveStrength: currentStrength,

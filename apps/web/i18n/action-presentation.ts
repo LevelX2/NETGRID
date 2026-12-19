@@ -417,8 +417,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   badgeTraceCredits: "Trace credits",
   tooltipTraceCredits:
     "Trace credits: {amount}. Hacker Tracker Central gains one after each trace attempt. Each credit spent from here adds 1 to both the trace value and the trace limit.",
-  tooltipIceStrain:
-    "Wear counters: {amount}. Each counter reduces this ICE's strength by 1 (minimum total strength 0). Repair removes wear counters as specified on the card.",
+  tooltipStrain:
+    "Wear counters: {amount}. Each counter reduces this card's strength by 1, to a minimum of 0. Repair removes wear counters as specified on the card.",
   badgeEncounterStrength: "{amount} this encounter",
   tooltipEncounterStrength:
     "Temporary strength modifier: {amount} for this encounter. Already included in the current strength; ends when this encounter ends.",
@@ -1590,8 +1590,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   badgeTraceCredits: "Trace-Credits",
   tooltipTraceCredits:
     "Trace-Credits auf der Hacker-Ortungszentrale: {amount}. Nach jedem Trace-Versuch kommt ein Credit hinzu. Jeder hier ausgegebene Credit erhöht den Trace-Wert und das Trace-Limit um je 1.",
-  tooltipIceStrain:
-    "{amount} Verschleißmarker. Je Marker −1 Stärke für dieses ICE (Gesamtstärke mindestens 0). Reparatur entfernt Verschleißmarker gemäß Kartentext.",
+  tooltipStrain:
+    "{amount} Verschleißmarker. Jeder Marker senkt die Stärke dieser Karte um 1. Durch Verschleiß sinkt sie nie unter 0. Eine Reparatur entfernt Marker gemäß Kartentext.",
   badgeEncounterStrength: "{amount} diese Begegnung",
   tooltipEncounterStrength:
     "Temporärer Stärkemodifikator: {amount} für diese Begegnung. In der aktuellen Stärke bereits enthalten; endet mit dieser Begegnung.",
@@ -2797,8 +2797,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   badgeTraceCredits: "Crédits de traque",
   tooltipTraceCredits:
     "Crédits de traque : {amount}. Hacker Tracker Central gagne un crédit après chaque tentative de traque. Chaque crédit dépensé ici augmente de 1 la valeur et la limite de traque.",
-  tooltipIceStrain:
-    "Pions Tension : {amount}. Chaque pion réduit de 1 la force de cette glace (force totale minimale : 0). La réparation retire les pions Tension selon le texte de la carte.",
+  tooltipStrain:
+    "Pions Tension : {amount}. Chaque pion réduit de 1 la force de cette carte, jusqu’à un minimum de 0. La réparation retire les pions Tension selon le texte de la carte.",
   badgeEncounterStrength: "{amount} cette rencontre",
   tooltipEncounterStrength:
     "Modificateur temporaire de force : {amount} pour cette rencontre. Déjà inclus dans la force actuelle ; prend fin avec cette rencontre.",

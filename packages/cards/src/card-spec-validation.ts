@@ -534,6 +534,19 @@ export function assertCardSpecContract(spec: CardSpec): void {
         "requires a positive publicly paid virus counter group on a Runner program",
       );
   }
+  const characteristics = closedObject(
+    engine.characteristics,
+    CHARACTERISTIC_KEYS,
+    "$cardSpec.engine.characteristics",
+  );
+  assertNonEmptyString(
+    characteristics.faction,
+    "$cardSpec.engine.characteristics.faction",
+  );
+  stringArray(
+    characteristics.subtypes,
+    "$cardSpec.engine.characteristics.subtypes",
+  );
   if (engine.encounterCompletionIceCounters !== undefined) {
     const path = "$cardSpec.engine.encounterCompletionIceCounters";
     const rule = closedObject(
@@ -552,6 +565,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
       !sourceAllowed ||
       (rule.sourceStrain !== undefined &&
         (rule.when !== "all_subroutines_broken_by_source" ||
+          !(characteristics.subtypes as readonly unknown[]).includes("icebreaker") ||
           !Number.isSafeInteger(rule.sourceStrain) ||
           Number(rule.sourceStrain) <= 0)) ||
       rule.counterType !== "strain" ||
@@ -591,19 +605,6 @@ export function assertCardSpecContract(spec: CardSpec): void {
         "requires public Runner hardware, two Deck slots and a one-action switch",
       );
   }
-  const characteristics = closedObject(
-    engine.characteristics,
-    CHARACTERISTIC_KEYS,
-    "$cardSpec.engine.characteristics",
-  );
-  assertNonEmptyString(
-    characteristics.faction,
-    "$cardSpec.engine.characteristics.faction",
-  );
-  stringArray(
-    characteristics.subtypes,
-    "$cardSpec.engine.characteristics.subtypes",
-  );
   const numeric = closedObject(
     characteristics.numeric,
     NUMERIC_KEYS,

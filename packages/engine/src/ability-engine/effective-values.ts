@@ -12,6 +12,7 @@ import { sparePartMemoryBonus } from "./card-reserve-facts";
  */
 import type {
   CardDefinition,
+  CardInstance,
   CardInstanceId,
   CounterType,
   GameState,
@@ -90,6 +91,23 @@ export function icebreakerStrengthModifierFromDeclarativeCounters(
         amountPerCounter,
     0,
   );
+}
+
+/** Wear cannot itself take a breaker below zero. Independent penalties may. */
+export function breakerStrengthAfterStrain(
+  unwornStrength: number,
+  strain: number,
+): number {
+  return unwornStrength - Math.min(Math.max(0, unwornStrength), strain);
+}
+
+export function breakerStrain(instance: CardInstance): number {
+  const count = instance.counters?.strain;
+  return count &&
+    cardImplementationForDefinitionId(instance.definitionId)
+      ?.encounterCompletionIceCounters?.sourceStrain !== undefined
+    ? count
+    : 0;
 }
 
 export function serverDifficultyIncreaseFromRunCounters(

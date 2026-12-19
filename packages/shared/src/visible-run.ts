@@ -8,6 +8,8 @@ export type VisibleRun = {
   /** Actor-safe Agenda counterfactual for the current access decision. */
   agendaImpactQuote?: import("./runner-access-agenda-impact-quote").RunnerAccessAgendaImpactQuote;
   runId?: RunId;
+  /** Public installed breakers credited with breaks in the current encounter. */
+  brokenSubroutineBreakerByIndex?: Partial<Record<number, CardInstanceId>>;
   classicDeflectionQuote?: import("./runner-run-continuation-board").RunnerClassicDeflectionQuote;
   /** Corp-private sufficient credits for known agendas at the current access destination. */
   corpKnownAgendaStealCreditCeiling?: Readonly<{
