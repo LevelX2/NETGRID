@@ -170,6 +170,33 @@ liefert keine Partie. Fehler der Messung erscheinen unter `deck-performance`
 im lokalen Fehlerkanal. Vor einer Auswertung Sollzahl und gespeicherte Fälle
 abgleichen. Die Messung selbst stellt keine Netzwerkverbindung her.
 
+### Vorberechnete Deckwertungen
+
+Die Spielanzeige liest pro Deckschlüssel eine Zeile aus
+`deck_performance_summaries`. Sie enthält die fünf Werte und die Fallzahlen
+je Steuerung. Standarddecks sind an Seite, ID, Listenhash und Version gebunden.
+Bei eigenen Decks führen die lokale Kennung und ihre pseudonyme Übertragung
+zur selben Liste. Die CLI berechnet ihre detaillierten Vergleichsgruppen
+weiterhin aus den einzelnen Messungen.
+
+- Das Einfügen einer Messung markiert die betroffene Stichprobe in
+  `deck_performance_pending`. Eine Nachmessung der Fassung 3 markiert auch
+  die zugehörige ältere Stichprobe. `deck_performance_members` enthält pro
+  Stichprobe und Seite den ausgewählten Beitrag. Bei einem Wechsel des
+  Vorrangs werden die bisherige und die neue Zuordnung berücksichtigt.
+- Einzelne Messungen und Dot-Pakete aktualisieren die betroffenen Wertungen
+  in derselben Transaktion. Der VPS-Abruf bestätigt seine Seiten mit dem
+  jeweiligen Cursor und bündelt die Berechnung bis zur letzten Seite.
+  Bei Verbindungsabbruch werden die bereits bestätigten Seiten verarbeitet.
+  Nach Prozessabbruch bleiben offene Stichproben in der Datenbank.
+- Beim ersten Öffnen des Spielspeichers mit aktivem Messziel oder beim ersten
+  Schreiben werden vorhandene Messungen einmalig aufbereitet. Später werden
+  nur offene Stichproben verarbeitet. Zur manuellen Aktualisierung der lokalen
+  Registry dient `corepack pnpm deck:transfer refresh-summaries`. Für eine
+  andere vorhandene Messdatei `--db <Pfad>` angeben. Der Aufruf meldet die
+  Zahl der aktualisierten Deckstände. Eine Wiederholung ohne neue Messungen
+  ergibt null. Die ursprünglichen Partiedaten bleiben erhalten.
+
 ### Abschluss eines lokalen Jobs
 
 Eine eigene Spiel-Datenbank ist vom Ziel der Deckmessung unabhängig. Im

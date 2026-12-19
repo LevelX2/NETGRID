@@ -1,4 +1,9 @@
-export { deckProfiles, deckSummaries } from "./deck-performance-profiles";
+export { deckProfiles } from "./deck-performance-profiles";
+export { deckSummaries } from "./deck-performance-summaries";
+import {
+  ensureSummaryTables,
+  refreshDeckSummaries,
+} from "./deck-performance-summaries";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readFileSync } from "node:fs";
@@ -22,7 +27,7 @@ const digest = (v: unknown) =>
 
 // Single atomic append. The views distinguish repeats from independent samples.
 // No game state, decision trace, account, card list or command is serialized.
-export function storePerformance(
+function appendPerformance(
   db: DatabaseSync,
   game: PerformanceGame,
   origin: PerformanceSource,
@@ -65,7 +70,6 @@ export function storePerformance(
     runner: deckMetrics(game, "runner"),
     corp: deckMetrics(game, "corp"),
   };
-  ensurePerformanceSchema(db);
   const data = [result, players, turns, values].map((v) => JSON.stringify(v));
   const inserted = db
     .prepare(
@@ -134,6 +138,67 @@ export function ensurePerformanceSchema(db: DatabaseSync) {
           AND purpose IN ('reference','selfplay','play') AND turns>0)
       WHERE occurrence=1;
   `);
+}
+
+// Use a savepoint for callers already holding a transaction (including imports).
+export function performanceBatch<T>(
+  db: DatabaseSync,
+  write: (
+    append: (game: PerformanceGame, origin: PerformanceSource) => boolean,
+  ) => T,
+  deferSummaries = false,
+) {
+  db.exec("SAVEPOINT performance_batch");
+  try {
+    ensurePerformanceSchema(db);
+    if (deferSummaries) ensureSummaryTables(db);
+    const value = write((game, origin) => appendPerformance(db, game, origin));
+    if (!deferSummaries) refreshDeckSummaries(db);
+    db.exec("RELEASE performance_batch");
+    return value;
+  } catch (error) {
+    db.exec("ROLLBACK TO performance_batch; RELEASE performance_batch");
+    throw error;
+  }
+}
+
+export function storePerformance(
+  db: DatabaseSync,
+  game: PerformanceGame,
+  origin: PerformanceSource,
+) {
+  return performanceBatch(db, (append) => append(game, origin));
+}
+
+export function updatePerformanceSummaries(db: DatabaseSync) {
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const updated = refreshDeckSummaries(db);
+    db.exec("COMMIT");
+    return updated;
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}
+
+export function initializePerformanceSummaries(path: string) {
+  if (!existsSync(path)) return 0;
+  const db = new DatabaseSync(path);
+  try {
+    db.exec("PRAGMA busy_timeout=15000");
+    if (
+      !db
+        .prepare(
+          "SELECT 1 FROM sqlite_schema WHERE name='deck_performance_games'",
+        )
+        .get()
+    )
+      return 0;
+    return updatePerformanceSummaries(db);
+  } finally {
+    db.close();
+  }
 }
 
 export function recordPerformance(

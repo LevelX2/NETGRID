@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 
-type Measurement = {
+export type Measurement = {
   controller: "human" | "ai";
   opponent_list_hash: string;
   points: number;
@@ -34,14 +34,6 @@ type Sample = Measurement & {
   winner: string | null;
 };
 
-type Selection = {
-  side: string;
-  id: string;
-  portableId: string;
-  listHash: string;
-  version?: string;
-};
-
 const round = (value: number) => Number(value.toFixed(3));
 function mean(rows: Measurement[], key: "economy" | "throughput" | "flow") {
   const values = rows
@@ -60,7 +52,7 @@ function medianStart(rows: Measurement[]) {
   return Number.isFinite(mid) ? mid : null;
 }
 
-function summarize(rows: Measurement[]) {
+export function summarize(rows: Measurement[]) {
   const total = (key: "points" | "turns") =>
     rows.reduce((n, r) => n + r[key], 0);
   return {
@@ -75,52 +67,6 @@ function summarize(rows: Measurement[]) {
     missingFlow: rows.filter((r) => r.flow === null).length,
     neverStarted: rows.filter((r) => r.tempo === null).length,
   };
-}
-
-// The deck dialog pools individual games, including across rules, builds and
-// difficulties. Grouping before aggregation would skew means and medians.
-export function deckSummaries(db: DatabaseSync, selection: Selection) {
-  const groups = new Map<Measurement["controller"], Measurement[]>();
-  // A verified remeasurement retains the original seed, match, end hash and revision.
-  // Keep different historical formats available in the CLI, but show one observation per game in the UI.
-  const source = db
-    .prepare(
-      `
-    SELECT s.controller, s.opponent_list_hash, s.points, s.turns,
-           s.economy, s.throughput, s.tempo, s.flow
-    FROM deck_performance_samples s
-    JOIN deck_performance_games g ON g.id=s.id
-    WHERE s.side=? AND s.deck_id IN (?,?) AND s.list_hash=?
-      AND (? IS NULL OR s.deck_version=?)
-      AND s.controller IN ('ai','human') AND s.opponent_controller IN ('ai','human')
-      AND s.version IN (2,3) AND (s.version=3 OR NOT EXISTS (
-        SELECT 1 FROM deck_performance_games n
-        WHERE n.result->>'$.matchId'=g.result->>'$.matchId'
-          AND n.result->>'$.finalHash'=g.result->>'$.finalHash'
-          AND n.result->>'$.seed'=s.seed AND n.source=s.source AND n.revision=s.revision
-          AND n.purpose=s.purpose AND n.result->>'$.status'='finished'
-          AND n.result->>'$.version'=3
-      ))
-    ORDER BY s.version DESC,s.recorded_at DESC,s.id
-  `,
-    )
-    .iterate(
-      selection.side,
-      selection.id,
-      selection.portableId,
-      selection.listHash,
-      selection.version ?? null,
-      selection.version ?? null,
-    );
-  for (const raw of source) {
-    const row = raw as unknown as Measurement;
-    if (!groups.has(row.controller)) groups.set(row.controller, []);
-    groups.get(row.controller)!.push(row);
-  }
-  return [...groups].map(([controller, rows]) => ({
-    controller,
-    ...summarize(rows),
-  }));
 }
 
 export function deckProfiles(

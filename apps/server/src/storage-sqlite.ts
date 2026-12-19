@@ -14,7 +14,10 @@ import {
 } from "node:fs";
 import { dirname, basename, join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { reportPerformanceFailure } from "@netgrid/ai/deck-performance-local";
+import {
+  initializePerformanceSummaries,
+  reportPerformanceFailure,
+} from "@netgrid/ai/deck-performance-local";
 import {
   captureDeckVersions,
   matchPerformanceTarget,
@@ -822,6 +825,8 @@ export class SqliteMatchStorage implements MultiplayerStorage {
       resolve(this.performanceTarget.path) === this.dbPath
     )
       throw Error("performance_source_equals_target");
+    if (this.performanceTarget)
+      initializePerformanceSummaries(this.performanceTarget.path);
     mkdirSync(dirname(this.dbPath), { recursive: true });
     mkdirSync(this.backupDir, { recursive: true });
     let openedDb: DatabaseSync | undefined;
