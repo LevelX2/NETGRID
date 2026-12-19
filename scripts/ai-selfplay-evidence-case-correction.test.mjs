@@ -143,7 +143,9 @@ test("case correction retains links required by a recorded fix", () => {
 
 test("case correction requires the owning job to remain active", () => {
   fixture(({ db }) => {
-    registry.completeJob(db, { jobId: "owner", status: "completed" });
+    // This case-only fixture has no final hashes or measurements.
+    assert.throws(() => registry.completeJob(db, { jobId: "owner", status: "completed" }), /performance_job_incomplete/);
+    registry.completeJob(db, { jobId: "owner", status: "abandoned" });
     const before = persistentSnapshot(db);
     assert.throws(() => registry.correctCasePairing(db, request(db)), { code: "case_pairing_correction_job_not_active" });
     assert.deepEqual(persistentSnapshot(db), before);

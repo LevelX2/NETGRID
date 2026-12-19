@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { standardDeckCatalogData } from "@netgrid/runtime-data/standard-decks";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { GameEvent, GameState, LegalAction, Side } from "@netgrid/shared";
 
@@ -8,6 +9,7 @@ export const sides = ["runner", "corp"] as const;
 type Pair<T> = Record<Side, T>;
 
 export type PerformancePlayer = {
+  deckId: string;
   controller: "human" | "ai" | "random_legal_bot";
   difficulty: string | null;
   profile: string | null;
@@ -162,7 +164,7 @@ function centralBankPayout(raw: unknown) {
 }
 
 /** Native snapshot hashes can include timestamps or be legacy deck IDs. */
-function deckListHash(state: GameState, side: Side) {
+export function deckListHash(state: GameState, side: Side) {
   const ids = Object.values(state.cardInstances)
     .filter((card) => card.owner === side)
     .map((card) => card.definitionId)
@@ -170,6 +172,42 @@ function deckListHash(state: GameState, side: Side) {
   return createHash("sha256")
     .update(JSON.stringify([side, ids]))
     .digest("hex");
+}
+
+// Keep the declared deck identity separate from the list fingerprint. A copy
+// of a standard deck keeps its own ID even when every card is identical.
+const standards = new Map(
+  standardDeckCatalogData.decks.map((d) => [d.standardDeckId, d]),
+);
+export function isStandardDeckId(id: string, side: Side) {
+  return standards.get(id)?.side === side;
+}
+export function standardPerformanceDeck(id: string, side: Side, hash: string) {
+  const deck = standards.get(id);
+  if (!deck || deck.side !== side) return;
+  const ids = [
+    deck.identityCardId,
+    ...deck.cards.flatMap((c) => Array<number>(c.quantity).fill(c.cardId)),
+  ].sort((a, b) => a - b);
+  if (
+    createHash("sha256")
+      .update(JSON.stringify([side, ids]))
+      .digest("hex") === hash
+  )
+    return { name: deck.name, version: deck.version };
+}
+
+export function performanceDeckVersion(
+  side: Side,
+  id: string,
+  listHash: string,
+  declared: string | null,
+) {
+  const standard = standardPerformanceDeck(id, side, listHash);
+  if (standard) return standard.version;
+  if (!declared || (standards.has(id) && declared === "1"))
+    return `list-${listHash}`;
+  return declared;
 }
 
 export function createPerformanceObserver() {
@@ -293,12 +331,24 @@ export function createPerformanceObserver() {
   ): PerformanceGame {
     if (state.stateVersion !== version || !state.deckMetadata)
       throw Error("performance_incomplete");
-    const player = (s: Side) => ({
-      ...players[s],
-      hash: state.deckMetadata![s].deckHash,
-      name: state.deckMetadata![s].deckName,
-      listHash: version === 0 ? deckListHash(state, s) : lists![s],
-    });
+    const player = (s: Side) => {
+      const listHash = version === 0 ? deckListHash(state, s) : lists![s];
+      const source = players[s];
+      if (!source.deckId?.trim())
+        throw Error("performance_deck_identity_missing");
+      return {
+        ...source,
+        deckVersion: performanceDeckVersion(
+          s,
+          source.deckId,
+          listHash,
+          source.deckVersion,
+        ),
+        hash: state.deckMetadata![s].deckHash,
+        name: state.deckMetadata![s].deckName,
+        listHash,
+      };
+    };
     return {
       version: measurementVersion,
       matchId: state.matchId,

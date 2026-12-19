@@ -19,6 +19,15 @@ const env = {
 };
 test("isoliert Programm, Datenbank und private Origin vom Entwicklungsprofil", () => {
   const server = configuration("server", env);
+  assert.equal(server.NETGRID_VPS_DECK_PERFORMANCE, "enabled");
+  assert.equal(
+    configuration("storage-admin", env).NETGRID_VPS_DECK_PERFORMANCE,
+    "enabled",
+  );
+  assert.equal(
+    configuration("web", env).NETGRID_VPS_DECK_PERFORMANCE,
+    undefined,
+  );
   assert.equal(server.NETGRID_DEPLOYMENT_PROFILE, "private_internet");
   assert.equal(server.NETGRID_RUNTIME_PROFILE, "release");
   assert.equal(server.NETGRID_ALLOWED_ORIGINS, env.NETGRID_WEB_BASE_URL);

@@ -12,6 +12,7 @@ import {
   listRegistryIdAllocations,
   backupEvidenceRegistry,
   completeJob,
+  jobPerformanceAudit,
   correctCasePairing,
   getStoredReport,
   getReportingSeries,
@@ -77,9 +78,10 @@ function help() {
 Usage:
   node scripts/ai-selfplay-evidence-registry.mjs init [--db PATH]
   node scripts/ai-selfplay-evidence-registry.mjs status [--db PATH] [--json]
-  node scripts/ai-selfplay-evidence-registry.mjs register-job --job-id ID [--worktree PATH] [--branch NAME] [--db PATH]
+  node scripts/ai-selfplay-evidence-registry.mjs register-job --job-id ID [--match-db PATH] [--worktree PATH] [--branch NAME] [--db PATH]
   node scripts/ai-selfplay-evidence-registry.mjs register-series --series-id ID --recipient ADDRESS --interval COUNT [--db PATH]
-  node scripts/ai-selfplay-evidence-registry.mjs complete-job --job-id ID [--status completed|abandoned] [--db PATH]
+  node scripts/ai-selfplay-evidence-registry.mjs check-performance --job-id ID [--match-db PATH] [--revision COMMIT] [--db PATH]
+  node scripts/ai-selfplay-evidence-registry.mjs complete-job --job-id ID [--match-db PATH] [--revision COMMIT] [--status completed|abandoned] [--db PATH]
   node scripts/ai-selfplay-evidence-registry.mjs allocate --kind pairing|case --job-id ID [--db PATH]
   node scripts/ai-selfplay-evidence-registry.mjs allocations --kind pairing|case --job-id ID [--db PATH]
   node scripts/ai-selfplay-evidence-registry.mjs upsert --input pairing.json [--db PATH]
@@ -127,6 +129,11 @@ try {
       worktreePath: opts.worktree,
       branchName: opts.branch,
     });
+    if (opts["match-db"])
+      db.prepare(
+        `INSERT INTO job_performance_sources(job_id,match_path)
+      VALUES(?,?) ON CONFLICT(job_id) DO UPDATE SET match_path=excluded.match_path`,
+      ).run(opts["job-id"], resolve(required(opts, "match-db")));
     console.log(JSON.stringify({ registered: opts["job-id"], databasePath }));
   } else if (command === "register-series") {
     const series = registerReportingSeries(db, {
@@ -135,13 +142,43 @@ try {
       interval: Number(required(opts, "interval")),
     });
     console.log(JSON.stringify({ registeredSeries: series.id, databasePath }));
-  } else if (command === "complete-job") {
+  } else if (command === "complete-job" || command === "check-performance") {
     const jobId = required(opts, "job-id");
-    completeJob(db, { jobId, status: opts.status ?? "completed" });
+    if (!db.prepare("SELECT job_id FROM jobs WHERE job_id=?").get(jobId))
+      throw Error("performance_job_unknown");
+    const registered = db
+      .prepare("SELECT match_path FROM job_performance_sources WHERE job_id=?")
+      .get(jobId)?.match_path;
+    const source = opts["match-db"]
+      ? resolve(required(opts, "match-db"))
+      : registered;
+    if (registered && source !== registered)
+      throw Error("performance_job_source_mismatch");
+    let recovery;
+    if (
+      source &&
+      (command === "check-performance" || opts.status !== "abandoned")
+    ) {
+      const { tsImport } = await import("tsx/esm/api");
+      const { recoverPerformance } = await tsImport(
+        "./lib/deck-performance-jobs.mts",
+        import.meta.url,
+      );
+      recovery = recoverPerformance(source, databasePath, opts.revision);
+    }
+    const audit =
+      command === "complete-job"
+        ? completeJob(db, { jobId, status: opts.status ?? "completed" })
+        : jobPerformanceAudit(db, jobId);
+    if (command === "check-performance" && audit.problems.length)
+      process.exitCode = 1;
     console.log(
       JSON.stringify({
-        completed: jobId,
-        status: opts.status ?? "completed",
+        ...(command === "complete-job"
+          ? { completed: jobId, status: opts.status ?? "completed" }
+          : { checked: jobId }),
+        audit,
+        recovery,
         databasePath,
       }),
     );

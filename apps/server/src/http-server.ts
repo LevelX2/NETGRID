@@ -65,7 +65,6 @@ import {
   normalizeGamebookLocale,
 } from "./gamebook-localization";
 import { SqliteMatchStorage, StorageError } from "./storage-sqlite";
-import { attachLocalPerformance } from "./deck-performance";
 import { UpdateAdmissionError } from "./update-admission";
 import type {
   StorageMaintenanceCleanupApplyInput,
@@ -4968,8 +4967,7 @@ function ensureLauncherControl(
 function defaultService(
   deploymentConfig: DeploymentConfig,
 ): MultiplayerService {
-  const storage = createConfiguredStorage();
-  const service = new MultiplayerService(storage, {
+  return new MultiplayerService(createConfiguredStorage(), {
     ...(deploymentConfig.tokenSalt
       ? { tokenSalt: deploymentConfig.tokenSalt }
       : {}),
@@ -4978,9 +4976,6 @@ function defaultService(
     allowHiddenInfoUndo: deploymentConfig.profile === "local",
     aiDecisionWorkers: new AiDecisionWorkerPool(2),
   });
-  if (deploymentConfig.profile === "local")
-    attachLocalPerformance(service, storage);
-  return service;
 }
 
 export function createConfiguredStorage(env: NodeJS.ProcessEnv = process.env) {

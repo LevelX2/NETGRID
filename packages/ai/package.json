@@ -8,6 +8,7 @@
     "./catalog": "./src/catalog-ai-hint-public.ts",
     "./deck-performance": "./src/deck-performance.ts",
     "./deck-performance-local": "./src/deck-performance-local.ts",
+    "./deck-performance-transfer": "./src/deck-performance-transfer.ts",
     "./product-simulation": "./src/product-simulation.ts",
     "./simulation": "./src/simulation.ts"
   },
