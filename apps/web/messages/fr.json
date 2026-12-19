@@ -3526,6 +3526,8 @@
       "brokerLoad": "{subject} : {amount} {amount, select, 1 {crédit} other {crédits}} placés sur {source} ; total {remaining}.",
       "brokerTake": "{subject} : {amount} {amount, select, 1 {crédit} other {crédits}} pris sur {source} ; il en reste {remaining}.",
       "shellSetAside": "{subject} : {card} mis de côté avec The Shell Traders et {counters} pions Shell placés dessus.",
+      "shellInstallChoice": "{source} attend le choix d’installation de {target}.",
+      "shellInstallSubtype": "{source} installe gratuitement {target} contre {subtype}.",
       "shellRemoved": "{subject} : un pion Shell retiré de {card} ; il en reste {remaining}.",
       "traceCounterRemoved": "{subject} : {amount} pions de traque retirés ; il en reste {remaining}.",
       "virusTarget": "{subject} : un pion virus placé sur {target} ; total {remaining}.",

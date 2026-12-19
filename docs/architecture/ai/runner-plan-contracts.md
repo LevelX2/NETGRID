@@ -7505,6 +7505,17 @@ Speicherverdrängung, den bekannten Engine-gequoteten ICE-Pfad und den
 Run-Klick. Unbekannter Schutz, bedingte Pfade und fehlende Quotes bleiben
 ausdrücklich unbekannt; sie erhalten keinen sicheren Rettungsclaim.
 
+Verlangt der Breaker bei der Installation einen Untertyp, berücksichtigt
+der Zugriffsnachweis die kostenlose Erstwahl nach Abzug der Counterkosten.
+Die Zielwahl und die Vorschau bewerten denselben sichtbaren ICE-Pfad.
+Eine laufende Begegnung hat Vorrang. Sonst zählen erreichbare Ziele mit
+Entwicklungsmarken vor günstigeren Wegen und der Zahl passender sichtbarer
+Sperren. Der Zugriffsnachweis enthält den gewählten Typ im Cache-Schlüssel.
+Er darf keine spätere kostenpflichtige Umstellung vorwegnehmen.
+Die tatsächliche Wahl bindet Quelle, Ziel, Typ und Installationsort an die
+aktuelle Engine-Option. Drei Counter und ein Bruch von Scramble benötigen
+fünf Credits und einen Run-Klick. Vier Credits genügen nicht.
+
 Die Kombinationensuche prüft pro Ziel höchstens 64 Konfigurationen in
 aufsteigender Reihenfolge ihrer Abschlusskosten. Sie endet am ersten
 finanzierten Zugriffsnachweis; ein globales Kostenminimum wird nicht behauptet.

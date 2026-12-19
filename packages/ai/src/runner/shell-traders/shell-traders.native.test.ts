@@ -163,6 +163,101 @@ function startTurn(state: GameState) {
 }
 
 describe("Shell Traders native owner regressions", () => {
+  function stagedMode(ice: number, credits: number) {
+    const deck = {
+      ...runnerDeck,
+      cards: [...runnerDeck.cards, { id: 150, quantity: 1 }],
+    };
+    let state = toRunnerTurn(
+      createGameAfterSetup({
+        seed: "delayed-subtype-" + ice,
+        runnerDeck: deck,
+        corpDeck: {
+          ...ORIGINALSET_DEFAULT_DECKS.corp,
+          cards: [
+            ...ORIGINALSET_DEFAULT_DECKS.corp.cards.filter((c) => c.id !== ice),
+            { id: ice, quantity: 1 },
+          ],
+        },
+      }),
+    );
+    RealEngineFixtureBuilder.forState(state)
+      .withRunnerGripSize(0)
+      .withRunnerResourceInstalled(388)
+      .withRunnerCardInGrip(150)
+      .withRunnerCredits(credits)
+      .withRunnerClicks(4)
+      .withRezzedCorpIceOnServer("rd", ice);
+    state = prepare(state, 150, 3);
+    const ownDeckSnapshot = {
+      ...snapshot,
+      deckSnapshotId: "delayed-subtype-" + ice,
+      cards: [...snapshot.cards, { cardId: 150, quantity: 1 }],
+    };
+    function input(s: GameState) {
+      return buildAiDecisionInput(s, "runner", { ownDeckSnapshot });
+    }
+    return { state, input };
+  }
+
+  it.each([
+    [478, "code_gate"],
+    [435, "sentry"],
+  ] as const)(
+    "chooses a matching initial subtype for public ICE %i",
+    (ice, mode) => {
+      const prepared = stagedMode(ice, 10);
+      let state = prepared.state;
+      const target = state.specialZones!.setAside[0]!;
+      for (let n = 0; n < 3; n++) {
+        const action = getLegalActions(state, "runner").find(
+          (a) =>
+            a.payload?.delayedInstallAbility === "remove_shell_counter" &&
+            a.payload.targetCardId === target,
+        )!;
+        state = take(state, action.actionId);
+      }
+      const input = prepared.input(state);
+      const selected = chooseAiAction(input);
+      expect(
+        selected.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+      ).toBe("runner.shell_traders_pipeline");
+      if (!selected.actionId)
+        throw Error("Missing delayed installation action");
+      const final = take(state, selected.actionId, selected.selectedChoices);
+      expect(final.cardInstances[target]!.selectedSubtype).toBe(mode);
+      expect(final.runner.credits).toBe(7);
+      expect(final.runner.clicks).toBe(3);
+      expect(validateGameState(final).ok).toBe(true);
+    },
+  );
+
+  it("funds three Shell counters and Scramble at five credits, without paying a later mode switch", () => {
+    const prepared = stagedMode(478, 5);
+    const input = prepared.input(prepared.state);
+    const action = input.legalActions.find(
+      (a) => a.payload?.delayedInstallAbility === "remove_shell_counter",
+    )!;
+    const source = action.source,
+      target = action.payload?.targetCardId;
+    if (!source || typeof target !== "string")
+      throw Error("Missing prepared breaker");
+    const assess = () => assessShellTradersAccess(input, source, target, "rd");
+    expect(assess()).toMatchObject({
+      status: "funded",
+      requiredCredits: 5,
+      completionCredits: 3,
+      knownPathCost: 2,
+      requiredClicks: 1,
+    });
+    input.playerView.own.credits = 4;
+    expect(assess().status).toBe("blocked");
+    input.playerView.own.credits = 5;
+    const ice = input.playerView.servers.find((s) => s.id === "rd")!.ice[0]!;
+    delete ice.effectiveRunQuote;
+    expect(assess().status).toBe("unknown");
+  });
+
   it("uses the installed agenda's effective MU when resolving delayed installation", () => {
     let state = native(true);
     const initial = state;

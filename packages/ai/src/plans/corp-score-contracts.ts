@@ -124,6 +124,12 @@ export type CorpScoreProjectSignal = {
     stateVersion: number;
     creditsBeforeScorePayout: number;
   };
+  /** Disposition only. Never include a rejected cashout in the direct route. */
+  rejectedCounterCashout?: {
+    stateVersion: number;
+    actionId: string;
+    evidenceCode: string;
+  };
   /** The exact advance that would skip a funded current-turn cashout. */
   sameTurnCounterCashout?: {
     stateVersion: number;

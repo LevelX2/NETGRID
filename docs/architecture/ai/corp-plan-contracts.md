@@ -1864,17 +1864,42 @@ Aktivierung korrekt durch P2-Finanzierung unterbrochen wird. Der Score-Owner
 weist ihn bereits vor der Installation zurück. Eine native Kontrolle mit
 dreizehn Credits beendet beide gebundenen Aktivierungen und hält fünf Credits.
 
-Dieselbe Admission konsumiert auch die bestehenden Defense-Facts für aktuell
-finanzierte terminale Zentral-ICE mit Tax-, Schadens- oder Disruptionwirkung.
-Ein sicherer Run-Stopp ist dafür keine Voraussetzung. Score übergibt den
-vollständigen liquiden Endhorizont nach sicherer Auszahlung und die aus HQ
-entfernte Agenda; zukünftige Finanzierungsklicks begründen diesen Claim nicht.
-Terminaler eigener Score und die vorhandene Bewertung einer unmittelbar
-verhinderten terminalen Agenda-Entwendung behalten ihre Verträge. Paarung 493
-R5 G32 D190 belegt zwei Overtime-Zahlungen und drei Advances für insgesamt
-elf Credits bei zwölf Credits Bank: Die verbleibende Bank von eins verliert
-die bereits bezahlbare Fünf-Credit-R&D-Abwehr. Mit sechzehn Credits bleibt
-derselbe exakte Beschleunigungskopf zugelassen.
+Bei einer sofortigen Wertung übergibt `corp.score_agenda` der Verteidigung
+die Agenda, ihre Punkte und den vollständigen liquiden Endbetrag nach der
+gesicherten Auszahlung. Auch zusätzliche Kosten für den Runner, Schaden und
+Störungen können eine bereits finanzierte Abwehr einer spielentscheidenden
+Entwendung rechtfertigen. Künftige Finanzierungsklicks zählen dabei nicht.
+Die Priorität einer siegbringenden eigenen Wertung und die Abwägung einer
+unmittelbar verhinderten siegbringenden Entwendung bleiben erhalten.
+
+Für eine bereits installierte Agenda mit positiven Punkten vergleicht
+`corp.defend_servers` den besten finanzierbaren HQ-Schutz vor und nach der
+Wertung. Das gilt nur für die zusätzliche Reserve bei einem einzelnen
+spielentscheidenden HQ-Anspruch und einer vollständig belegten Wertungsfolge
+im laufenden Zug. Der reguläre Schutzbedarf bleibt bestehen. Der unmittelbare
+Zugriff muss in beiden Fällen auf dem sichtbaren Weg ohne Geldaktion sicher
+möglich sein. Nur ICE mit festen Rez-Kosten und reinen Run-Stopp-Routinen
+kommen für die Freigabe infrage. Schaden, Störungen, zusätzliche Kosten für
+die Entwendung aus HQ und unvollständige Nachweise erhalten die Reserve.
+
+Für einen möglichen Folgeangriff bleiben zwei Run-Klicks gebunden. Die
+Kostendifferenz muss sich mit dem verbleibenden sichtbaren Einkommen decken
+lassen. Für HQ und jedes weitere Fort mit möglicher Agendabeute nach der
+Wertung prüft die Verteidigung zwei Grenzen. Entweder bleibt der zweite
+Zugriff schon bei voller Abwehr ohne erneute Nutzung begrenzter Credit- und
+Stärkevorräte möglich, oder er bleibt auch bei reduzierter Abwehr und den
+für den Runner günstigsten Vorräten gesperrt. Andernfalls bleibt das Veto
+bestehen. Bezahlte HQ-Schichten bleiben aktiv. Nur die übrigen Korp-Credits
+stehen für weitere Aktivierungen zur Verfügung. Die Prüfung umfasst den ersten
+HQ-Angriff und einen Folgeangriff. Sie prognostiziert weder die Zielwahl
+noch den tatsächlichen Diebstahl.
+
+Die nativen Tests in `score-cashout-reserve.native.test.ts` variieren den
+sofortigen HQ-Zugriff, den zweiten HQ-Run und einen Folgeangriff auf F&E.
+Bei Paarung 493 R5 G32 D190 verbrauchen zwei Overtime-Zahlungen und drei
+Entwicklungen elf Credits. Bei zwölf oder sechzehn Credits reicht der Rest
+nicht für die finanzierte F&E-Abwehr von sechs Credits. Mit siebzehn Credits
+bleibt dieselbe Beschleunigung zulässig.
 
 Besitzt eine vollständig aktuell bezahlbare Scorefolge mit festen Kosten noch
 freie aktuelle Aktionen, kann derselbe Score-Owner die fehlende gemeinsame
@@ -5897,8 +5922,13 @@ an eine eindeutig verfügbare, Engine-gequotete Counter-Bank im offenen Remote.
 Der kostenlose Rez und die Auszahlung müssen vor dem letzten Fortschrittsklick
 Platz haben. Bereits bestehende Handoff-, Schutz- und Decoy-Claims gelten weiter.
 Jeder Folgeschritt übernimmt seine aktuelle LegalAction. Die Credit-Vorschau
-enthält die Auszahlung, während der verdrängte Basisschritt ausschließlich im
-gleichen Zustand die begründete Score-Disposition erhält.
+enthält die Auszahlung. Erst wenn die Variante die Verteidigungsreserve
+wahrt, erhält der verdrängte Basisschritt im selben Zustand die begründete
+Score-Disposition. Bei einer Ablehnung prüft der Wertungsplan die direkte
+Entwicklung mit ihren eigenen Kosten und ohne Auszahlung. Er behält genau
+ein Projekt für die Agenda. Der abgelehnte Weg liefert darin ausschließlich
+den an Aktion und StateVersion gebundenen Ablehnungsgrund. Andere ausführbare
+Pläne für dieselbe Aktion bleiben erhalten.
 
 Der residente Ambush-Owner beendet neue Advancement- und Support-Investitionen,
 wenn die Karte dem Runner exakt bekannt ist und die kanonische Access-Projektion
