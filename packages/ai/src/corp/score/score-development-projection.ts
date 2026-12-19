@@ -59,6 +59,10 @@ export function scoreDevelopmentForHead(params: {
   if (quote.after.liquidCredits < (mandatoryCredits ?? 0)) return undefined;
 
   if (quote.outcome.kind === "conditional_next_corp_turn") {
+    // The basic advancement path crosses a Runner turn. A certified closeout
+    // uses a different continuation after this same install or advance.
+    // Project the head only and rebind the accelerator at the next decision.
+    if (project.sameTurnCloseout) return undefined;
     const need = project.protectionNeed;
     const assessment =
       need?.agendaInstallProtection?.actionId === action.actionId
