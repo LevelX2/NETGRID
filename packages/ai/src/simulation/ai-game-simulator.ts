@@ -1,4 +1,7 @@
 import { CorpPositionPlan } from "../plans/corp-position-plan";
+import { createPerformanceObserver, type PerformancePlayer } from "../deck-performance";
+import { simulationPerformanceSink } from "./simulation-performance";
+import { reportPerformanceFailure } from "../deck-performance-local";
 import {
   applyAction,
   createGame,
@@ -462,6 +465,8 @@ export function createAiGameSimulator(
       },
     });
     const initial = structuredClone(state);
+    const performanceSink = trace ? undefined : simulationPerformanceSink(settings);
+    let performance = performanceSink ? createPerformanceObserver() : undefined;
     const positions =
       corpPositionCapture || withStudy
         ? createCorpPositionRecorder(state.matchId)
@@ -750,6 +755,14 @@ export function createAiGameSimulator(
         runtimeFailures.push(failure);
         errors.push(simulationRuntimeFailureToken(failure));
         break;
+      }
+      if (performance) {
+        try {
+          performance.observe(stateBeforeAction, result.state, result.event);
+        } catch (error) {
+          performance = undefined;
+          reportPerformanceFailure(error);
+        }
       }
       measurement?.applied(
         action,
@@ -1072,6 +1085,31 @@ export function createAiGameSimulator(
         finalStateHash: summary.finalStateHash,
         preparation,
       });
+    }
+    if (performance && performanceSink) {
+      const player = (s: Side): PerformancePlayer => ({
+        controller: config[`${s}ControllerMode`] === "random_legal_bot"
+          ? "random_legal_bot" : "ai",
+        profile: config[`${s}ProfileId`] ??
+          `${s}-ai-v0.9-${config[`${s}Difficulty`] ?? "normal"}`,
+        difficulty: config[`${s}Difficulty`] ?? "normal",
+        deckId: config.deckSnapshots?.[s]?.sourceDeckId ?? deckSnapshots[s].sourceDeckId ??
+          (s === "runner" ? runnerDeckDefinition : corpDeckDefinition).id,
+        deckVersion: config.deckSnapshots?.[s]?.deckVersion ?? null,
+        snapshot: config.deckSnapshots?.[s]?.deckSnapshotId ??
+          (s === "runner" ? runnerDeckDefinition : corpDeckDefinition).id,
+      });
+      performanceSink(
+        performance.finish(state, { runner: player("runner"), corp: player("corp") }, {
+          status: terminationKind !== "game_result" ? "interrupted"
+            : !replay.ok || errors.length ? "invalid" : "finished",
+          winner: state.winner,
+          reason: state.gameEndReason ?? terminationKind,
+          points: { ...summary.finalAgendaPoints },
+          finalHash: summary.finalStateHash,
+          replayOk: replay.ok,
+        }),
+      );
     }
     return summary;
   }

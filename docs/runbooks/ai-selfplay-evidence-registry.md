@@ -129,6 +129,167 @@ Alle Worktrees ermitteln über das gemeinsame Git-Verzeichnis denselben
 Standardpfad. `NETGRID_SELFPLAY_EVIDENCE_DB` oder `--db` darf ihn für Tests
 überschreiben. Die Datei liegt unter dem bestehenden `data/local/`-Ignore.
 
+## Automatische Deckmessung
+
+Lokale Serverpartien und `simulateAiGame` im NETGRID-Checkout verwenden
+denselben [Beobachter](../../packages/ai/src/deck-performance.ts).
+Eine Simulation übergibt ihm jede bestätigte Aktion und die Zustände davor und
+danach. Der lokale Standardserver liest nach dem Speichern der beendeten
+Partie den erhaltenen Zweig aus Engine-Journal und Vor-Aktionssnapshots.
+Ein Undo entfernt verworfene Schritte bereits dort. Die Messung benötigt
+weder KI-Debugdaten noch die öffentliche Chronik. Der Server vergleicht die
+Zustandshashes. Ein vollständiger Replay-Nachweis steht bei Simulationen in
+`replayOk`, bei normalen Partien bleibt das Feld offen.
+
+Die zentrale Datenbank erhält je Partie einen kompakten Eintrag in
+`deck_performance_games`. Darin stehen unter anderem Ziel, Regelprofil, Seed,
+Abschlussgrund, Decknamen, Versionsangaben, KI-Profile und Zähler je Zug.
+Jede Seite behält ihre Quell-ID. Der SHA-256-Hash der sortierten Startliste
+enthält Seite, Identität und jede Kartenkopie. Dieselbe Liste hat auch bei
+unterschiedlichen Snapshot-IDs denselben Hash. Die Katalogversion eines
+Standarddecks gilt nur bei passender ID, Seite und Liste. Der Server hält
+den Versionsstand beider Listen beim Spielstart für spätere Nachmessungen fest.
+Für Listen ohne
+eigene Version dient der Listenhash als Kennung. Kartenlisten,
+Hände, Nutzerkennungen, Aktionsprotokolle und Traces bleiben außerhalb dieser
+Tabelle. Der Code-Stand gilt pro Prozess ab der ersten Messung. Lokale
+TypeScript-Änderungen in den erfassten Quellordnern ergänzen den Commit um
+einen Fingerabdruck. Für verbindliche Vergleiche einen frischen Prozess auf
+einem festen Stand verwenden.
+
+Die Messung ergänzt die Paarungsregistrierung unabhängig von deren IDs.
+`deck_performance_sides` zeigt alle Beobachtungen. Die Vergleichssicht
+`deck_performance_samples` berücksichtigt reguläre Partien mit eigenen Zügen.
+Bei gleichen Decklisten, Profilen, Regeln, Ziel, Messfassung, Code-Stand und
+Seed zählt eine KI-Wiederholung je Seite einmal. Eine gezielte Referenz hat
+Vorrang. Bei menschlicher Beteiligung unterscheidet zusätzlich die Match-ID.
+Abbrüche, Aufgaben, Zeitablauf, fehlerhafte Replays, Diagnose und Training
+bleiben außerhalb der Vergleichssicht. Ein Fehler vor der Spielerstellung
+liefert keine Partie. Fehler der Messung erscheinen unter `deck-performance`
+im lokalen Fehlerkanal. Vor einer Auswertung Sollzahl und gespeicherte Fälle
+abgleichen. Die Messung selbst stellt keine Netzwerkverbindung her.
+
+### Abschluss eines lokalen Jobs
+
+Eine eigene Spiel-Datenbank ist vom Ziel der Deckmessung unabhängig. Im
+Worktree bleibt die Spiel-Datenbank isoliert. Die Messungen gehen standardmäßig
+direkt in die gemeinsame Registry. Bei einem Job mit eigener Spiel-Datenbank
+deren absoluten Pfad schon beim Anmelden mitgeben. Pro Job eine eigene Datei
+verwenden. Vor dem Abschluss die Partien beenden und den Schreiber stoppen.
+
+```text
+corepack pnpm selfplay:evidence -- register-job --job-id <ID> --match-db <Spiel-DB>
+corepack pnpm selfplay:evidence -- check-performance --job-id <ID>
+corepack pnpm selfplay:evidence -- complete-job --job-id <ID>
+```
+
+Beide Prüfungen lesen die gebundene Spiel-Datenbank schreibgeschützt und
+holen fehlende Messungen aus Journal, Snapshots und dem gespeicherten
+Code-Stand nach. Ohne Bindung kann der Pfad bei der Prüfung oder beim Abschluss
+mit `--match-db` angegeben werden. Ohne Spiel-Datenbank prüft der Abschluss
+die in der Registry eingetragenen Partien. Er vergleicht Match-ID, Seed,
+Endhash, Ergebnis und beide Decks samt vorhandenen Snapshot-Hashes.
+Für jede registrierte Partie muss der Nachweis vorliegen. Eine fehlende
+Messung, ein widersprüchlicher Datensatz oder eine unvollständige Quelle
+blockiert den regulären Abschluss. `abandoned` dokumentiert einen Abbruch
+und berechtigt nicht zur Bereinigung. Der Abgleich löscht keine Dateien.
+
+Für ungebundene Spiel-Datenbanken gibt es auch
+`corepack pnpm deck:transfer recover --source <Spiel-DB>`. Bei älteren
+Partien ohne gespeicherten Code-Stand zusätzlich `--revision <vollständiger-Commit>`
+nur bei belegter Herkunft angeben. Ein abweichender gespeicherter Stand
+stoppt die Übernahme. Für getrennte Testziele gilt `--db <Ziel-DB>`.
+
+### Austausch mit Dot und VPS
+
+Beide Wege verwenden `netgrid-deck-transfer-1`. Die Daten enthalten
+Zugzähler und Ergebnisse. Die Übertragung ersetzt Match-ID und Seed durch
+stabile Hashes. Auch private Deck-IDs und Snapshot-Kennungen werden gehasht.
+Namen, Kartenlisten und Spielerkennungen gehören nicht ins Paket. Diese
+pseudonymisierten Daten bleiben privat. Die Prüfsumme schützt vor
+Übertragungsfehlern. Sie belegt keine Herkunft. Beim Import werden Inhalt und
+Anzahl geprüft und die Kennzahlen aus den Zählern berechnet. Ein Widerspruch
+verwirft das gesamte Paket. Eine identische Wiederholung ist zulässig.
+
+Für Dot je Auftrag eine leere, eigene Messdatei über den absoluten Pfad
+`NETGRID_SELFPLAY_EVIDENCE_DB` wählen. Für eine Referenzserie
+`NETGRID_DECK_PERFORMANCE=reference` setzen. Der Export erfasst
+KI-Simulationen und KI-gegen-KI-Serverpartien. Training und menschliche
+Partien bleiben ausgeschlossen. Pro Datei höchstens 1 000 Partien einplanen.
+Für den Export einen neuen Dateinamen wählen und die Sollzahl an beiden
+Enden angeben. Die Rückgabe erfolgt über einen freigegebenen privaten Weg.
+Lokal die zentrale Registry als Ziel verwenden.
+
+```text
+corepack pnpm deck:transfer export-dot --source <Messdatei> --out <Paket.json> --expected <Anzahl>
+corepack pnpm deck:transfer import-dot --input <Paket.json> --expected <Anzahl>
+```
+
+Der [Linux-Server](linux-release-output.md) hält die Messungen im
+Datenverzeichnis getrennt von der Spiel-Datenbank vor. Nach Installation
+des passenden Pakets kann der lokale Rechner den Export über einen
+eingerichteten SSH-Alias mit bekanntem Hostschlüssel abrufen.
+
+```text
+corepack pnpm deck:transfer pull-vps --host <SSH-Alias> --program /absoluter/programmpfad/deck-export.mjs --source /absoluter/datenpfad/runtime/multiplayer/deck-performance.sqlite
+```
+
+Der Aufruf läuft einmal. Mit `--daily` bleibt der lokale Prozess aktiv
+und ruft nach jedem Versuch 24 Stunden später erneut ab. Er installiert
+keinen Systemdienst. Der Import speichert den Lesestand je Alias und
+Quellpfad zusammen mit jeweils bis zu 100 Partien. Nach einer Unterbrechung
+setzt er beim letzten bestätigten Paket fort. Ein fehlender Anker stoppt
+den Abruf. Bei Austausch der Quelldatei den Datenbestand vorab prüfen.
+
+### Auswerten
+
+- `corepack pnpm deck:performance` liefert Fallzahlen und die fünf Kennzahlen
+  als JSON. `--opponents` trennt zusätzlich nach gegnerischer Liste.
+  `--db <Pfad>` liest eine ausdrücklich gewählte SQLite-Datei.
+- `NETGRID_SELFPLAY_EVIDENCE_DB` bestimmt bei der Erfassung den alternativen
+  Zielpfad. Für Versuche einen absoluten, isolierten Pfad wählen.
+- Für normale Simulationen gilt `selfplay`, für lokale Serverpartien `play`.
+  Vor einer gezielten Serie `NETGRID_DECK_PERFORMANCE` auf `reference`,
+  `diagnostic` oder `training` setzen. Kontrollbots, Checkpoints und
+  experimentelle KI-Optionen bleiben diagnostisch. Interne Suchzweige und
+  private Korp-Studien werden automatisch ausgelassen.
+- `NETGRID_DECK_PERFORMANCE=off` schaltet die automatische Erfassung aus.
+  Automatische Tests bleiben ausgenommen. CI erfordert ausdrücklich
+  `reference` und einen gesetzten Zielpfad. Der private Linux-Server nutzt
+  ausschließlich seine separate Messdatei. Ein expliziter
+  `deckPerformance`-Callback einer Simulation ersetzt die automatische
+  Ablage, `false` überspringt die Messung dieser Partie.
+
+### Kennzahlen in Messfassung 2
+
+Die Zugnummer folgt dem tatsächlichen Wechsel von `turnSerial`.
+Reaktionsfenster ändern den Entscheider auch innerhalb eines Zuges.
+Die Auswertung trennt Seite, Steuerung und Schwierigkeit beider Spieler,
+Deckstand, Spielregeln und Code-Stand. Unterschiedliche Gegnerverteilungen
+können die Gesamtwerte verschieben.
+
+| Kennzahl | Berechnung |
+| --- | --- |
+| Wirtschaftlichkeit | Nettocredits aus Geldaktionen und Geldquellen je Wirtschaftsklick. Kosten beim Aufbau und Einnahmen im gegnerischen Zug zählen mit. Bei ungeklärtem Zufluss oder ohne Wirtschaftsklick bleibt der Wert offen. |
+| Durchsatz | Direkt gespielte Ereignisse, Operationen und Installationsaktionen je angefangenem eigenen Zug. |
+| Tempo | Erster eigener Zug mit Agendaerfolg oder mit insgesamt zwei Installationen und einem ausdrücklichen Zugriff bzw. einer normalen Agendaentwicklung. |
+| Spielfluss | Anteil der abgeschlossenen eigenen Züge mit Installation, Zugriff, Agendaentwicklung oder Fortschritt im Punktebereich in Prozent. |
+| Wirksamkeit | Zehnmal die Summe der Zielpunkte geteilt durch die Summe der angefangenen eigenen Züge. Siege zählen das eingestellte Punkteziel einschließlich alternativer Siege, sonst zählen die erreichten Agendapunkte. |
+
+Wirtschaft, Durchsatz und Spielfluss mitteln die bestimmbaren Einzelwerte.
+Das Tempo verwendet den Median, ausgebliebene Starts rangieren am Ende.
+`missingEconomy`, `missingFlow` und `neverStarted` zeigen die Fallzahlen.
+Bei Decks mit alternativen Siegbedingungen das Tempo zusammen mit dem
+Abschlussgrund beurteilen.
+
+Die frühere Auswertung beruhte auf einer festen Kartenliste. Messfassung 2
+erkennt Geldquellen anhand ihrer Mechanik und berücksichtigt die Kartenseite.
+So zählt der Nettoertrag von Forderungseinzug. Die Korp erhält für das
+Zerstören einer gegnerischen Belegschaftskasse keinen Wirtschaftsklick.
+Bei Mehrzweckkarten bleibt die wirtschaftliche Zuordnung quellenbezogen.
+Die Kennzahl allein beschreibt daher weder die gewählte Kartenvariante noch
+die Qualität der Entscheidung.
+
 ## Parallelvertrag
 
 ### Neue isolierte Selbstspielserver
