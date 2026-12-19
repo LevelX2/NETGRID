@@ -1,4 +1,20 @@
-﻿function Get-NetgridStartupDiagnostic {
+﻿function Get-NetgridDevelopmentPaths {
+  $json = & node (Join-Path $PSScriptRoot 'netgrid-work.mjs') dev
+  if ($LASTEXITCODE -ne 0) { throw 'NETGRID_WORK_PATHS_FAILED' }
+  $paths = $json | ConvertFrom-Json
+  if ($json -eq '{}') {
+    return @{ diagnostics = (Join-Path $env:TEMP 'netgrid') }
+  }
+  foreach ($key in @('temp', 'compile', 'webpack', 'diagnostics')) {
+    # These paths are passed through cmd.exe by the existing launcher.
+    if (-not $paths.$key -or $paths.$key -match '[%"!\r\n]') {
+      throw 'NETGRID_WORK_LAUNCHER_PATH_INVALID'
+    }
+  }
+  return $paths
+}
+
+function Get-NetgridStartupDiagnostic {
   param(
     [Parameter(Mandatory = $true)][string]$LogPath,
     [Parameter(Mandatory = $true)][long]$StartOffset

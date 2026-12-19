@@ -11,6 +11,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
+import { jobParent } from "./netgrid-work.mjs";
 import path from "node:path";
 
 const projectRoot = path.resolve(import.meta.dirname, "..");
@@ -20,7 +21,9 @@ const installerInput = path.join(
   "output",
   "windows-installer-input",
 );
-const scratch = mkdtempSync(path.join(tmpdir(), "netgrid-launcher-smoke-"));
+const scratch = mkdtempSync(
+  path.join(jobParent("Releases") ?? tmpdir(), "netgrid-launcher-smoke-"),
+);
 const programRoot = path.join(scratch, "program");
 const dataRoot = path.join(scratch, "data");
 const serverPort = await freePort();

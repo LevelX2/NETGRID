@@ -1,6 +1,10 @@
 import { spawn } from "node:child_process";
 import { jobParent } from "./netgrid-work.mjs";
-import { isolatedStorage, tempEnvironment } from "./lib/job-environment.mjs";
+import {
+  isolatedStorage,
+  playwrightOutput,
+  tempEnvironment,
+} from "./lib/job-environment.mjs";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import net from "node:net";
 import path from "node:path";
@@ -134,6 +138,8 @@ try {
   );
   await waitForUrl(webUrl, "web");
 
+  const artifacts = playwrightOutput(playwrightArgs, process.env);
+  if (artifacts) console.log("NETGRID_PLAYWRIGHT_OUTPUT", artifacts.dir);
   const result = await run(
     corepackCommand,
     [
@@ -142,10 +148,12 @@ try {
       "exec",
       "playwright",
       "test",
+      ...(artifacts?.output ?? []),
       ...playwrightArgs,
     ],
     {
       ...runtimeEnvironment,
+      ...artifacts?.html,
       PLAYWRIGHT_BASE_URL: webUrl,
       NETGRID_E2E_SERVER_URL: serverUrl,
       NETGRID_E2E_RUNTIME_PATH: runtimeEnvironment.NETGRID_SQLITE_STORAGE_PATH,
