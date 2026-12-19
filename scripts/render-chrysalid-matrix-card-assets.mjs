@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
+import { jobParent } from "./netgrid-work.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -113,7 +114,9 @@ if (process.argv.includes("--check")) {
       );
     }
 } else {
-  const temporary = await mkdtemp(path.join(tmpdir(), "netgrid-chrysalid-"));
+  const temporary = await mkdtemp(
+  path.join(jobParent("ImageProcessing") ?? tmpdir(), "netgrid-chrysalid-"),
+);
   try {
     const snapshot = path.join(temporary, "snapshot.json");
     await writeFile(

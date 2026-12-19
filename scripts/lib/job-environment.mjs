@@ -24,6 +24,25 @@ export function testEnvironment(cwd) {
   return tempEnvironment(directory);
 }
 
+export function playwrightOutput(args, env, cwd) {
+  const parent = jobParent("Playwright", cwd);
+  if (!parent) return;
+  const explicitOutput = args.some(
+    (a) => a === "--output" || a.startsWith("--output="),
+  );
+  const explicitHtml =
+    env.PLAYWRIGHT_HTML_OUTPUT_DIR || env.PLAYWRIGHT_HTML_REPORT;
+  if (explicitOutput && explicitHtml) return;
+  const dir = mkdtempSync(path.join(parent, "e2e-"));
+  return {
+    dir,
+    output: explicitOutput ? [] : ["--output", path.join(dir, "results")],
+    html: explicitHtml
+      ? {}
+      : { PLAYWRIGHT_HTML_OUTPUT_DIR: path.join(dir, "report") },
+  };
+}
+
 export function isolatedStorage(directory, file) {
   const database = path.join(directory, file);
   return {

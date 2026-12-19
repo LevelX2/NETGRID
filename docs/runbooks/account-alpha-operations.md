@@ -36,7 +36,10 @@ länger, liefert die Prüfung keinen Status. Das Launcherprotokoll zeigt dann
 unter Umständen `serverReady=True`, `webReady=True` und
 `browserReady=False`, obwohl die Netzwerkfreigabe korrekt ist.
 
-Für die Diagnose zusätzlich `%TEMP%\netgrid\web.log` auf Kompilierungszeiten
+Das [Protokollverzeichnis](netgrid-cleanup.md#builds-caches-und-diagnoseausgaben)
+steht in der Ausgabe von `node scripts/netgrid-work.mjs dev` unter `diagnostics`.
+Ohne konfigurierten Arbeitsordner gilt `%TEMP%\netgrid`.
+Für die Diagnose zusätzlich `web.log` auf Kompilierungszeiten
 und Fehler prüfen. Nach abgeschlossenem Webaufbau den regulären Starter
 erneut ausführen und Origin-Freigabe, HTML-Serverbindung sowie identische
 Web-/Server-/Checkout-Buildkennungen prüfen. Ein erfolgreicher Lauf meldet
@@ -47,7 +50,7 @@ Web-/Server-/Checkout-Buildkennungen prüfen. Ein erfolgreicher Lauf meldet
 Die Desktopverknüpfung für den Entwicklungsbetrieb (lokal
 „NETGRID Entwicklung - Starten“) ruft
 `scripts/start-netgrid.ps1` auf. Startdiagnosen stehen unter
-`%TEMP%\netgrid\launcher.log` und `%TEMP%\netgrid\server.log`.
+`launcher.log` und `server.log` im selben Protokollverzeichnis.
 Bei einem Serverstartfehler erklärt der Startdialog bekannte Schemafehler
 mit einem passenden nächsten Schritt. Er wertet ausschließlich neue
 Serverlogausgaben dieses Startversuchs aus und verändert keine Daten.
