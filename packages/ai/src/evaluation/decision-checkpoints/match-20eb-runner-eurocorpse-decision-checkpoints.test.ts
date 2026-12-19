@@ -94,6 +94,10 @@ describe("match 20EB runner and Eurocorpse decision checkpoints", () => {
       checkpoint.source.kind = "synthetic_companion";
       // Preserve the fixture's functional Coverage action and plan contract.
       // Financing readiness does not prescribe which equivalent search source wins.
+      checkpoint.expectation.acceptableActions = [
+        { type: "activated_card_ability", sourceDefinitionId: 389 },
+        { type: "play_event", sourceDefinitionId: 326 },
+      ];
     });
     const result = runAiDecisionCheckpoint(control);
     expect(result.ok, result.message).toBe(true);

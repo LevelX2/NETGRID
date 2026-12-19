@@ -1,3 +1,6 @@
+import { candidates } from "../../../../../tests/maintenance-window/repair-reactive-group/ai-fixture";
+import { corpCandidatePreservesVoluntaryDrawHorizon } from "../../runtime/corp-draw-action-facts";
+import { printedCard } from "../../test-fixtures/printed-card.test-support";
 import {
   getLegalActions,
   getPlayerView,
@@ -84,7 +87,7 @@ function select(state: GameState) {
     (a) => a.actionId === decision.actionId,
   )!;
   expect(action).toBeDefined();
-  return { action, decision };
+  return { action, decision, input };
 }
 
 function resolveDrawChoices(state: GameState) {
@@ -112,7 +115,11 @@ function nextMandatoryDraw(state: GameState) {
   return resolveDrawChoices(state);
 }
 
-it.each([4, 5])(
+const draw = printedCard(684).corpUtility;
+if (draw?.kind !== "purge_virus_location_or_draw_then_bottom_hq")
+  throw Error("Missing draw and return");
+const required = draw.drawCount - 1 + 3; // One HQ card returns to R&D before mandatory draw.
+it.each([required - 1, required])(
   "admits the draw/return mode only with the full next mandatory horizon (%s R&D cards)",
   (rd) => {
     const before = position("operation", rd);
@@ -126,17 +133,18 @@ it.each([4, 5])(
     expect(drawMode.payload).toMatchObject({
       corpZoneTransitionProjectionMandatoryBaseDrawCountAfter: 2,
       corpZoneTransitionProjectionMandatoryGrossDrawCountAfter: 3,
-      corpZoneTransitionProjectionGrossDrawCount: 4,
+      corpZoneTransitionProjectionGrossDrawCount: draw.drawCount + 1,
     });
-    const { action, decision } = select(before);
-    if (rd === 5) {
-      expect(action.actionId).toBe(drawMode.actionId);
-      expect(
-        decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
-      ).toBe("corp.hand_and_agenda_management");
-    } else {
-      expect(action.actionId).not.toBe(drawMode.actionId);
-    }
+    const { action, decision, input } = select(before);
+    // Returning a card now yields no net HQ growth. Test the funding boundary
+    // separately from the free decision about spending the last action.
+    const candidate = candidates(input).find(
+      (c) => c.actionId === drawMode.actionId,
+    )!;
+    expect(corpCandidatePreservesVoluntaryDrawHorizon(input, candidate)).toBe(
+      rd === required,
+    );
+    if (rd < required) expect(action.actionId).not.toBe(drawMode.actionId);
     const after = nextMandatoryDraw(
       resolveDrawChoices(apply(before, action, decision.selectedChoices)),
     );

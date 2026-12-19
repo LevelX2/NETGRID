@@ -1,4 +1,8 @@
 import {
+  printedGain,
+  printedPlay,
+} from "../test-fixtures/printed-card.test-support";
+import {
   applyAction,
   hashState,
   replayEvents,
@@ -8,13 +12,37 @@ import type { GameState } from "@netgrid/shared";
 import { addRezzedCorpRootForTest } from "../../../engine/src/test-fixtures/index-test-helpers";
 import type { EconomyState } from "../corp/economy/economy-types";
 import { afterEach, describe, expect, it } from "vitest";
+import { createGameAfterSetup, getLegalActions } from "@netgrid/engine";
+import { DEMO_DECKS } from "@netgrid/shared";
 import {
-  afterRunnerTurn,
-  operation,
-  VISITOR_TRANSFER,
-  visitorCorpDeck,
-  visitorFixture,
-} from "../../../../tests/maintenance-window/visitor-transfer/fixture";
+  apply,
+  moveCorpCardToHq,
+} from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+// Free liquid gain without the optional trace. No ICE has wear here.
+const OPERATION = 728;
+const income = printedGain(OPERATION);
+const price = printedPlay(OPERATION);
+const corpDeck = {
+  ...DEMO_DECKS.demo_corp_001,
+  cards: [...DEMO_DECKS.demo_corp_001.cards, { id: OPERATION, quantity: 1 }],
+};
+function incomePosition() {
+  let state = createGameAfterSetup({
+    seed: "liquid-gain-redirect",
+    corpDeck,
+    runnerDeck: DEMO_DECKS.demo_runner_001,
+  });
+  state = apply(state, "corp", (a) => a.type === "mandatory_draw");
+  const source = moveCorpCardToHq(state, OPERATION);
+  for (const id of state.corp.hq.filter((id) => id !== source)) {
+    state.corp.rd.push(id);
+    state.cardInstances[id]!.zone = { side: "corp", zone: "rd" };
+  }
+  state.corp.hq = [source];
+  state.corp.credits = price;
+  state.runner.credits = 5;
+  return state;
+}
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import {
   resetResidentPlanPortfolioMemory,
@@ -28,9 +56,9 @@ function inputFor(state: GameState) {
   return buildAiDecisionInput(state, "corp", {
     difficulty: "hard",
     ownDeckSnapshot: {
-      deckSnapshotId: "visitor-transfer",
+      deckSnapshotId: "liquid-gain",
       side: "corp",
-      cards: visitorCorpDeck.cards.map((card) => ({
+      cards: corpDeck.cards.map((card) => ({
         cardId: card.id,
         quantity: card.quantity,
       })),
@@ -39,20 +67,18 @@ function inputFor(state: GameState) {
   });
 }
 
-describe("native visitor transfer economy decision", () => {
-  it("resolves the Investment Firm window under the original Economy route without repeating the loss", () => {
-    const before = afterRunnerTurn(visitorFixture());
+describe("native liquid-gain economy decision", () => {
+  it("resolves the Investment Firm window under the original Economy route without repeating the credit gain", () => {
+    const before = incomePosition();
     before.corp.clicks = 1;
-    addRezzedCorpRootForTest(before, 541, "r1", "visitor_transfer_firm");
+    addRezzedCorpRootForTest(before, 541, "r1", "liquid-gain_firm");
     const input = inputFor(before);
     const decision = chooseAiAction(input);
     const action = input.legalActions.find(
       (a) => a.actionId === decision.actionId,
     )!;
     expect(action.type).toBe("play_operation");
-    expect(before.cardInstances[action.source]!.definitionId).toBe(
-      VISITOR_TRANSFER,
-    );
+    expect(before.cardInstances[action.source]!.definitionId).toBe(OPERATION);
     expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
     const original = residentPlanPortfolioSnapshot(input)!;
     const executor = original.instances.find(
@@ -64,11 +90,11 @@ describe("native visitor transfer economy decision", () => {
     expect(binding).toMatchObject({
       sourceActionId: action.actionId,
       sourceCardInstanceId: action.source,
-      sourceDefinitionId: VISITOR_TRANSFER,
+      sourceDefinitionId: OPERATION,
       rootPlanInstanceId: original.rootForegroundInstanceId,
       executorInstanceId: original.executorInstanceId,
       routeKey: original.turnPlanExecutionLease!.routeKey,
-      grossCredits: 2,
+      grossCredits: income,
     });
     const played = applyAction(before, {
       matchId: before.matchId,
@@ -81,7 +107,10 @@ describe("native visitor transfer economy decision", () => {
     expect(pending.pendingChoice?.presentationKey).toBe(
       "investment_firm_redirect",
     );
-    expect([pending.corp.credits, pending.runner.credits]).toEqual([0, 3]);
+    expect([pending.corp.credits, pending.runner.credits]).toEqual([
+      before.corp.credits - price,
+      before.runner.credits,
+    ]);
     const nextInput = inputFor(pending);
     const choice = nextInput.legalActions.find(
       (a) => a.type === "resolve_choice",
@@ -128,7 +157,7 @@ describe("native visitor transfer economy decision", () => {
     expect([
       resolved.state.corp.credits,
       resolved.state.runner.credits,
-    ]).toEqual([2, 3]);
+    ]).toEqual([before.corp.credits - price + income, before.runner.credits]);
     expect(resolved.state.corp.clicks).toBe(0);
     expect(validateGameState(resolved.state)).toEqual({ ok: true, errors: [] });
     expect(
@@ -142,10 +171,12 @@ describe("native visitor transfer economy decision", () => {
     });
   });
   it("selects and applies the current operation through corp.economy", () => {
-    const state = afterRunnerTurn(visitorFixture());
+    const state = incomePosition();
     state.corp.clicks = 1;
     const before = structuredClone(state);
-    const offer = operation(state)!;
+    const offer = getLegalActions(state, "corp").find(
+      (a) => a.type === "play_operation",
+    )!;
     const input = inputFor(state);
     const decision = chooseAiAction(input);
     if (!decision.actionId) throw new Error(decision.reasonCode);
@@ -153,12 +184,9 @@ describe("native visitor transfer economy decision", () => {
       (a) => a.actionId === decision.actionId,
     )!;
     expect(chosen.type).toBe("play_operation");
-    expect(state.cardInstances[chosen.source]!.definitionId).toBe(
-      VISITOR_TRANSFER,
-    );
-    expect(chosen.payload?.gainCreditsAmount).toBe(
-      offer.payload?.gainCreditsAmount,
-    );
+    expect(state.cardInstances[chosen.source]!.definitionId).toBe(OPERATION);
+    expect(chosen.actionId).toBe(offer.actionId);
+    expect(chosen.payload?.gainCreditsAmount).toBe(income);
     const plan = decision.decisionDebug?.planFirstDecision;
     expect(
       plan?.portfolio.find((p) => p.instanceId === plan.leafExecutorInstanceId)
@@ -183,7 +211,8 @@ describe("native visitor transfer economy decision", () => {
     });
     if (!result.ok) throw new Error(result.error.message);
     expect([result.state.corp.credits, result.state.runner.credits]).toEqual([
-      2, 3,
+      before.corp.credits - price + income,
+      before.runner.credits,
     ]);
     expect(result.state.corp.clicks).toBe(0);
     expect(

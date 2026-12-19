@@ -202,6 +202,13 @@ nicht stillschweigend zum Vertrag erklären.
   Konkurrenzentscheidungen werden getrennt von einer kontrollierten nativen
   Fortsetzung geprüft. Ein finanzierter Pfad beweist noch keinen sinnvollen
   Zugriff; Schutz und Informationszweck behalten ihre eigene Zulassung.
+- Bei Zahlungs- und Ertragstests stammen unveränderte Kartenwerte aus der
+  aktuellen CardSpec. Der Test berechnet die erwartete Differenz aus dem
+  Anfangsbestand, den gedruckten Werten und den im Szenario wirksamen
+  Rabatten, Aufschlägen oder Rückgaben. Er prüft sie nach Ausführung gegen
+  die tatsächlichen Bestände und Zonen. Die geprüfte KI-Prognose liefert
+  keinen eigenen Sollwert. Konkrete Zahlen bleiben sinnvoll, wenn der
+  Kartenwert selbst oder eine festgelegte Grenze Gegenstand des Tests ist.
 - Decision-Checkpoints dürfen eine exakte Aktion verlangen, wenn diese Aktion
   fachlich zwingend ist. Delegiert ein Root-Plan einen zulässigen
   Finanzierung-, Schutz- oder Choice-Schritt, prüft der Test zusätzlich die

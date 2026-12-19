@@ -64,7 +64,8 @@ export function resolveRunnerFundingDamageChoice(
         i.moduleId === "runner.economy" &&
         state?.kind === "economy" &&
         state.need.kind !== "develop_liquidity" &&
-        state.need.routeAssessment.selfDamageFunding?.sourceCardInstanceId ===
+        state.need.routeAssessment.selfDamageFunding !== undefined &&
+        state.need.routeAssessment.selfDamageFunding.sourceCardInstanceId ===
           choice.sourceCardInstanceId
       );
     });

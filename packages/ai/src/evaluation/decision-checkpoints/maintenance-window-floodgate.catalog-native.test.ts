@@ -1,3 +1,4 @@
+import { printedRez } from "../../test-fixtures/printed-card.test-support";
 import { afterEach, expect, it } from "vitest";
 import { createRuntimeCardsById } from "@netgrid/catalog";
 import {
@@ -30,9 +31,10 @@ it("publishes Security Zone under the existing identity with ordinary static pro
   });
   const hint = AI_HINTS_BY_CARD.get(626)!;
   expect(hint.planRoles).toEqual(["remote_upgrade_tax", "protect_remote"]);
-  expect(hint.costProfile?.credits).toBe(3);
+  expect(hint.costProfile?.credits).toBe(printedRez(626));
   expect(hint.requiredMechanics).toEqual([
     "install_remote",
+    "lifecycle",
     "modifiers",
     "rez_card",
     "trash_cost",

@@ -1,3 +1,7 @@
+import {
+  printedCard,
+  printedPlay,
+} from "../test-fixtures/printed-card.test-support";
 import * as planningCards from "@netgrid/cards/planning";
 import * as implementations from "../../../engine/src/card-implementations/registry";
 import { afterEach, expect, it, vi } from "vitest";
@@ -151,6 +155,10 @@ function replay(before: GameState, after: GameState) {
     replayEvents(before, after.eventLog.slice(before.eventLog.length)),
   ).toMatchObject({ ok: true, actualFinalStateHash: hashState(after) });
 }
+const replacement = printedCard(681)
+  .abilities!.flatMap((a) => a.effects)
+  .find((e) => e.kind === "make_run")!;
+const reward = replacement.successfulRunRunnerCreditGain!;
 it.each(["ordinary", "known_root"] as const)(
   "keeps the card and credit when a basic run provides the planned %s access",
   (mode) => {
@@ -169,7 +177,7 @@ it.each(["ordinary", "known_root"] as const)(
     for (const t of events) {
       expect(t.runActionProjection).toMatchObject({
         accessReplacement: "optional_runner_gain_credits",
-        successfulRunRunnerCreditGain: 4,
+        successfulRunRunnerCreditGain: reward,
       });
       const preserves = runnerRunProjectionPreservesNormalAccess(
         i,
@@ -177,7 +185,7 @@ it.each(["ordinary", "known_root"] as const)(
       );
       if (mode === "known_root" || t.targetServerId === "rd")
         expect(preserves).toBe(true);
-      expect(t.runActionPayoff.economyValue).toBe(preserves ? 0 : 32);
+      expect(t.runActionPayoff.economyValue).toBe(preserves ? 0 : reward * 8);
     }
     const head = step(before);
     expect(head.a).toMatchObject({ type: "start_run", source: "basic_action" });
@@ -273,7 +281,7 @@ it.each([4, 7])(
     });
     const root = head.d.decisionDebug!.planFirstDecision!.rootPlanInstanceId;
     let state = head.after;
-    expect(state.runner.credits).toBe(11);
+    expect(state.runner.credits).toBe(before.runner.credits - printedPlay(681));
     for (let n = 0; !state.pendingChoice && n < 8; n++)
       state =
         state.activeSide === "corp"
@@ -310,7 +318,9 @@ it.each([4, 7])(
       ),
     ).toThrow();
     expect(choice.after.run).toBeUndefined();
-    expect(choice.after.runner.credits).toBe(11 + amount);
+    expect(choice.after.runner.credits).toBe(
+      before.runner.credits - printedPlay(681) + amount,
+    );
     expect(choice.after.cardInstances[f.id]!.zone).toMatchObject({
       side: "special",
       zone: "removed_from_game",
@@ -319,7 +329,7 @@ it.each([4, 7])(
   },
 );
 
-it.each([1, 2])(
+it.each([0, 1])(
   "does not borrow the future reward to pay a two-credit encounter with %s current credits",
   (credits) => {
     const f = fixture("income");

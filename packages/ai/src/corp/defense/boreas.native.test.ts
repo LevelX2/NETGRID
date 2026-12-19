@@ -1,3 +1,4 @@
+import { printedRez } from "../../test-fixtures/printed-card.test-support";
 import standardDeckCatalog from "../../../../../data/decks/standard-deck-catalog-1.0.0.json";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import {
@@ -67,7 +68,7 @@ it("binds Boreas' first-layer install and actual outermost rez to Defense", () =
     .withCorpHqSize(0)
     .withCorpCardInHq(622)
     .withCorpCardInHq(agenda.id)
-    .withCorpCredits(3)
+    .withCorpCredits(printedRez(622))
     .withRunnerCredits(1)
     .withRunnerProgramInstalled(248);
   state.runner.memoryUsed = 1;

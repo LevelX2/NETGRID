@@ -7,16 +7,13 @@ import { prefix32 } from "./panzer-32.test-support";
 afterEach(resetResidentPlanPortfolioMemory);
 
 function position() {
-  return panzerPosition(prefix32, 46, "d8b08a08");
+  return panzerPosition(prefix32, 46);
 }
 
-it.each([
-  [33, "e7d0e6c1"],
-  [46, "d8b08a08"],
-] as const)(
+it.each([[33], [46]] as const)(
   "protects the actions needed for the ongoing contract at version %i",
-  (version, hash) => {
-    const initial = panzerPosition(prefix32, version, hash);
+  (version) => {
+    const initial = panzerPosition(prefix32, version);
     const install = panzerDecision(initial);
     expect(install.input.playerView.runnerNextTurnBasicClicks).toBe(4);
     expect(

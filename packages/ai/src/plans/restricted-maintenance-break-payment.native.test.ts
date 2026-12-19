@@ -65,6 +65,11 @@ function fixture() {
     "runner",
     (a) => a.source === ids.get(666) && a.type === "activated_card_ability",
   );
+  // Faultline now leaves strength 2. Spend one restricted credit pumping.
+  apply(
+    "runner",
+    (a) => a.type === "pump_breaker" && a.source === ids.get(660),
+  );
   apply(
     "runner",
     (a) =>

@@ -383,7 +383,8 @@ export function corpHqOverflowCandidateIsExactCurrentConversion(
     candidate.cardContextFunctionalEffects?.some(
       (effect) =>
         effect.rootToHqRescue !== undefined ||
-        effect.kind === "conditional_start_of_turn_economy",
+        effect.kind === "conditional_start_of_turn_economy" ||
+        effect.target === "economy.corp_fort_income_bank",
     )
   )
     return false;

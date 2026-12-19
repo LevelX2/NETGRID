@@ -115,35 +115,20 @@ function expectRunWindowRoute(current: ReturnType<typeof aiStep>, runParentId?: 
   if (runParentId) expect(plan?.executionOrigin?.rootPlanInstanceId).toBe(runParentId);
 }
 
-it("pumps before a normal break so the consuming last break still reaches access", () => {
+it("breaks both stops with one funded overload even when a pump is offered", () => {
   const fixture = encounter(13);
   let state = fixture.state;
   const beforeRng = { seed: state.seed, counter: state.randomCounter, records: structuredClone(state.randomDrawRecords) };
-  const pump = getLegalActions(state, "runner").find(action => action.type === "pump_breaker" && action.abilityRef?.sourceAbilityId === 769)!;
+  const pump = getLegalActions(state, "runner").find(action => action.type === "pump_breaker")!;
   expect(pump).toBeDefined();
   const first = aiStep(state, fixture.ownDeckSnapshot);
-  expect(fixture.knownPath).toMatchObject({ canReachAccess: true, visibleBreakCost: 4 });
-  expect(first.action.actionId, JSON.stringify({
-    selected: first.action,
-    pumpDisposition: first.decision.decisionDebug?.planFirstDecision?.dispositions?.filter(d => d.actionId === pump.actionId),
-  })).toBe(pump.actionId);
+  expect(fixture.knownPath).toMatchObject({ canReachAccess: true, visibleBreakCost: 1 });
+  expect(first.action.type).toBe("break_subroutine");
+  expect(first.action.subroutineIndexes).toEqual([0, 1]);
   expectRunWindowRoute(first, fixture.runParentId);
   state = execute(state, first.action, first.decision.selectedChoices);
-  expect(state.runner.credits).toBe(12);
-
-  const normal = aiStep(state, fixture.ownDeckSnapshot);
-  expect(normal.action).toMatchObject({ type: "break_subroutine", abilityRef: { sourceAbilityId: 768 }, payload: { subroutineIndex: 0 } });
-  expectRunWindowRoute(normal, fixture.runParentId);
-  state = execute(state, normal.action, normal.decision.selectedChoices);
-  expect(state.runner.credits).toBe(10);
-  expect(getPlayerView(state, "runner").own.rig!.find(card => card.definitionId === 660)?.maintenance).not.toBe(true);
-
-  const last = aiStep(state, fixture.ownDeckSnapshot);
-  expect(last.action).toMatchObject({ type: "break_subroutine", abilityRef: { sourceAbilityId: 770 }, payload: { subroutineIndex: 1 } });
-  expectRunWindowRoute(last, fixture.runParentId);
-  state = execute(state, last.action, last.decision.selectedChoices);
-  expect(state.runner.credits).toBe(9);
-  expect(getPlayerView(state, "runner").own.rig!.find(card => card.definitionId === 660)?.maintenance).toBe(true);
+  expect(state.run?.brokenSubroutineIndexes).toEqual([0, 1]);
+  expect(getPlayerView(state, "runner").own.rig!.find(c => c.definitionId === 660)?.maintenance).toBe(true);
 
   for (let i = 0; i < 16 && state.run; i++) {
     const runner = getLegalActions(state, "runner");
@@ -158,7 +143,7 @@ it("pumps before a normal break so the consuming last break still reaches access
     }
   }
   expect(state.run).toBeUndefined();
-  expect(state.runner.credits).toBe(9);
+  expect(state.runner.credits).toBe(12);
   expect(state.runner.clicks).toBe(0);
   expect(getPlayerView(state, "runner").own.agendaPoints).toBe(2);
   expect(getPlayerView(state, "runner").servers.find(server => server.id === "r1")!.root).toEqual([]);
@@ -172,18 +157,15 @@ it("does not pump when a normal source-preserving break is already legal", () =>
   const fixture = encounter(13, false);
   const current = aiStep(fixture.state, fixture.ownDeckSnapshot);
   expect(current.input.legalActions).toContainEqual(expect.objectContaining({
-    type: "break_subroutine", abilityRef: expect.objectContaining({ sourceAbilityId: 768 }),
-    payload: expect.objectContaining({ subroutineIndex: 0 }), costs: [{ credits: 2 }],
+    type: "break_subroutine",
+    payload: expect.objectContaining({ subroutineIndex: 0 }),
+    costs: [{ credits: 1 }],
   }));
   expect(current.action.type).not.toBe("pump_breaker");
 });
 
-it("does not admit an unfunded four-credit source-preserving pump route", () => {
-  // An isolated safety action can be useful; it must not be presented as a
-  // fully funded access continuation when only three credits are available.
-  const fixture = encounter(3, true, false);
-  const current = aiStep(fixture.state, fixture.ownDeckSnapshot);
-  const pump = current.input.legalActions.find(action => action.type === "pump_breaker" && action.abilityRef?.sourceAbilityId === 769)!;
-  expect(pump).toBeDefined();
+it("cannot fund the grouped break with zero credits", () => {
+  const fixture = encounter(0, true, false);
+  expect(getLegalActions(fixture.state, "runner").some(a => a.type === "break_subroutine")).toBe(false);
   expect(fixture.knownPath).toMatchObject({ blocked: true, canReachAccess: false });
 });

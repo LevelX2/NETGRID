@@ -31,7 +31,8 @@ export function isPaidTrashPreventionChoice(input: AiDecisionInput): boolean {
             )?.engine.trashPreventionSources?.some(
               (source) =>
                 source.activeOnlyDuring === "own_run" &&
-                ((source.eventSourceType === "ice" &&
+                (((source.eventSourceType === undefined ||
+                  source.eventSourceType === "ice") &&
                   source.cost.kind === "credit" &&
                   source.additionalCost?.kind === "enter_maintenance") ||
                   (source.cost.kind === "remove_source_counter" &&
@@ -139,7 +140,8 @@ export function paidTrashPreventionFacts(input: AiDecisionInput) {
           : undefined;
       const creditCost =
         source?.cost.kind === "credit" &&
-        source.eventSourceType === "ice" &&
+        (source.eventSourceType === undefined ||
+          source.eventSourceType === "ice") &&
         source.additionalCost?.kind === "enter_maintenance"
           ? source.cost
           : undefined;

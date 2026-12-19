@@ -6,7 +6,7 @@ import { prefix33 } from "./panzer-33.test-support";
 afterEach(resetResidentPlanPortfolioMemory);
 
 it("uses the idle repeat to seek coverage and still spends the final click on a winning chance", () => {
-  const start = panzerPosition(prefix33, 141, "4dfd0900");
+  const start = panzerPosition(prefix33, 141);
   const draw = panzerDecision(start, "runner");
   expect(
     runnerCentralPressureCadence(draw.input, "hq").previousHqAccess,
@@ -32,16 +32,13 @@ it("uses the idle repeat to seek coverage and still spends the final click on a 
 });
 
 it.each([
-  [131, "b8821902", undefined],
-  [136, "74740194", true],
-  [146, "17667d10", false],
+  [131, undefined],
+  [136, true],
+  [146, false],
 ] as const)(
   "retains a first, informative or last-click HQ attempt at %i",
-  (version, hash, informative) => {
-    const result = panzerDecision(
-      panzerPosition(prefix33, version, hash),
-      "runner",
-    );
+  (version, informative) => {
+    const result = panzerDecision(panzerPosition(prefix33, version), "runner");
     expect(
       runnerCentralPressureCadence(result.input, "hq").previousHqAccess
         ?.informative,

@@ -348,13 +348,14 @@ describe("match 8b16 Runner income, funding and development", () => {
     expect(opening.decision).toBe("keep");
   });
 
-  it("retains the conditional maintenance draw and central multiaccess facts", () => {
+  it("retains the conditional maintenance run and central multiaccess facts", () => {
     expect(AI_HINTS_BY_CARD.get(694)?.effects).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          kind: "draw",
-          amount: 2,
+          kind: "future_run_effect",
+          amount: 1,
           timing: "after_normal_maintenance",
+          target: "first_normal_maintenance_immediate_click_free_run",
         }),
       ]),
     );

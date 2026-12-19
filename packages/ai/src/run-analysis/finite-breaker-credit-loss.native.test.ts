@@ -210,7 +210,7 @@ function passToInnerEncounter(state: GameState) {
 }
 
 describe("finite breaker sources before optional credit losses (SP-961)", () => {
-  it("repairs for the terminal remote through its Coverage child, then really runs, breaks ETR, takes the loss and steals", () => {
+  it("repairs for the terminal remote through its Coverage child, then really runs, breaks both subroutines and steals", () => {
     const f = fixture({ publiclyScoredRemote: true });
     let state = f.state;
     const original = structuredClone(state);
@@ -268,7 +268,7 @@ describe("finite breaker sources before optional credit losses (SP-961)", () => 
     expect(pathFor(f, state)).toMatchObject({
       blocked: false,
       canReachAccess: true,
-      visibleBreakCost: 3,
+      visibleBreakCost: 1,
       maintenanceSourceIds: [f.nightjar],
     });
     const runDecision = chooseAiAction(f.input(state));
@@ -291,7 +291,7 @@ describe("finite breaker sources before optional credit losses (SP-961)", () => 
     expect(broken).toMatchObject({
       type: "break_subroutine",
       source: f.nightjar,
-      payload: { subroutineId: "1" },
+      subroutineIndexes: [0, 1],
     });
     expect(
       breakDecision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
@@ -314,7 +314,7 @@ describe("finite breaker sources before optional credit losses (SP-961)", () => 
     }
     expect(actions).toContain("steal_agenda");
     expect(state.runner).toMatchObject({
-      credits: 12,
+      credits: 14,
       clicks: 2,
     });
     expect(f.input(state).playerView.own.agendaPoints).toBe(2);
@@ -393,7 +393,8 @@ describe("finite breaker sources before optional credit losses (SP-961)", () => 
     state = nativeStep(
       state,
       getLegalActions(state, "runner").find(
-        (a) => a.type === "break_subroutine" && a.payload?.subroutineId === "1",
+        (a) =>
+          a.type === "break_subroutine" && a.subroutineIndexes?.includes(1),
       )!,
     );
     state = nativeStep(
@@ -437,11 +438,11 @@ describe("finite breaker sources before optional credit losses (SP-961)", () => 
   });
 
   it("retains the ordinary source-preserving break for an outer ICE instead of reusing one overload twice", () => {
-    const f = fixture({ credits: 7, maintained: false, secondIce: true });
+    const f = fixture({ credits: 4, maintained: false, secondIce: true });
     expect(pathFor(f)).toMatchObject({
       blocked: false,
-      visibleBreakCost: 7,
-      creditsAfterPath: 0,
+      visibleBreakCost: 3,
+      creditsAfterPath: 1,
       maintenanceSourceIds: [f.nightjar],
     });
     const short = fixture({ credits: 2, maintained: false, secondIce: true });
@@ -453,18 +454,29 @@ describe("finite breaker sources before optional credit losses (SP-961)", () => 
     const preserving = getLegalActions(state, "runner").find(
       (a) =>
         a.type === "break_subroutine" &&
-        a.payload?.subroutineId === "1" &&
+        a.payload?.subroutineIndex === 1 &&
         !a.costs.some((c) => c.maintenanceSourceCardId),
     )!;
-    expect(preserving.costs).toEqual([{ credits: 2 }]);
-    state = passToInnerEncounter(nativeStep(state, preserving));
+    expect(preserving.costs).toEqual([{ credits: 1 }]);
+    state = nativeStep(state, preserving);
+    state = passToInnerEncounter(
+      nativeStep(
+        state,
+        getLegalActions(state, "runner").find(
+          (a) =>
+            a.type === "break_subroutine" &&
+            a.payload?.subroutineIndex === 0 &&
+            !a.costs.some((c) => c.maintenanceSourceCardId),
+        )!,
+      ),
+    );
     expect(state.cardInstances[f.nightjar]!.maintenance).toBeUndefined();
     state = nativeStep(
       state,
       getLegalActions(state, "runner").find(
         (a) =>
           a.type === "break_subroutine" &&
-          a.payload?.subroutineId === "1" &&
+          a.subroutineIndexes?.length === 2 &&
           a.costs.some((c) => c.maintenanceSourceCardId),
       )!,
     );
@@ -472,13 +484,13 @@ describe("finite breaker sources before optional credit losses (SP-961)", () => 
       state,
       getLegalActions(state, "runner").find((a) => a.type === "continue_run")!,
     );
-    expect(state.runner.credits).toBe(0);
+    expect(state.runner.credits).toBe(1);
     expect(state.cardInstances[f.nightjar]!.maintenance).toBe(true);
   });
 
   it("can spend two distinct sources once each when a second actual breaker exists", () => {
     const f = fixture({
-      credits: 6,
+      credits: 4,
       maintained: false,
       secondIce: true,
       secondBreaker: true,
@@ -486,8 +498,8 @@ describe("finite breaker sources before optional credit losses (SP-961)", () => 
     const path = pathFor(f);
     expect(path).toMatchObject({
       blocked: false,
-      visibleBreakCost: 6,
-      creditsAfterPath: 0,
+      visibleBreakCost: 2,
+      creditsAfterPath: 2,
     });
     expect(new Set(path.maintenanceSourceIds)).toEqual(
       new Set(f.state.runner.rig.programs),
@@ -497,7 +509,7 @@ describe("finite breaker sources before optional credit losses (SP-961)", () => 
       (a) =>
         a.type === "break_subroutine" &&
         a.source === f.nightjar &&
-        a.payload?.subroutineId === "1" &&
+        a.subroutineIndexes?.length === 2 &&
         a.costs.some((c) => c.maintenanceSourceCardId),
     )!;
     state = passToInnerEncounter(nativeStep(state, first));
@@ -510,7 +522,7 @@ describe("finite breaker sources before optional credit losses (SP-961)", () => 
       (a) =>
         a.type === "break_subroutine" &&
         a.source !== first.source &&
-        a.payload?.subroutineId === "1" &&
+        a.subroutineIndexes?.length === 2 &&
         a.costs.some((c) => c.maintenanceSourceCardId),
     )!;
     state = nativeStep(state, second);
@@ -518,7 +530,7 @@ describe("finite breaker sources before optional credit losses (SP-961)", () => 
       state,
       getLegalActions(state, "runner").find((a) => a.type === "continue_run")!,
     );
-    expect(state.runner.credits).toBe(0);
+    expect(state.runner.credits).toBe(2);
     expect(
       state.runner.rig.programs.every(
         (id) => state.cardInstances[id]!.maintenance,
@@ -537,7 +549,8 @@ describe("finite breaker sources before optional credit losses (SP-961)", () => 
     state = nativeStep(
       state,
       getLegalActions(state, "runner").find(
-        (a) => a.type === "break_subroutine" && a.payload?.subroutineId === "1",
+        (a) =>
+          a.type === "break_subroutine" && a.subroutineIndexes?.includes(1),
       )!,
     );
     state = nativeStep(
