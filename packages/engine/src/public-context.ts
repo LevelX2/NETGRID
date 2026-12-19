@@ -1,3 +1,7 @@
+import {
+  breakerStrengthAfterStrain,
+  breakerStrain,
+} from "./ability-engine/effective-values";
 import { applyPublicRezStateCostContext } from "./game/events/public-rez-state-cost-context";
 import type { GameState, LegalAction, ServerId } from "@netgrid/shared";
 import {
@@ -199,8 +203,10 @@ export function publicContextForAction(
     if (breakerId && state.cardInstances[breakerId]) {
       const definition = deps.definitionFor(state, breakerId);
       if (typeof definition.strength === "number") {
-        context.breakerStrengthAfter =
-          definition.strength + deps.cardStrengthModifier(state, breakerId);
+        context.breakerStrengthAfter = breakerStrengthAfterStrain(
+          definition.strength + deps.cardStrengthModifier(state, breakerId),
+          breakerStrain(state.cardInstances[breakerId]!),
+        );
       }
     }
   }

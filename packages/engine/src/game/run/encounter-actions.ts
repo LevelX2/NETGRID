@@ -28,7 +28,11 @@ import {
 } from "../../ability-engine/icebreaker-abilities";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { icebreakerStrengthModifier } from "../../ability-engine/icebreaker-strength-modifiers";
-import { icebreakerStrengthModifierFromDeclarativeCounters } from "../../ability-engine/effective-values";
+import {
+  breakerStrengthAfterStrain,
+  breakerStrain,
+  icebreakerStrengthModifierFromDeclarativeCounters,
+} from "../../ability-engine/effective-values";
 import { temporaryBreakerStrengthBonusUntilEndOfTurn } from "../state/temporary-breaker-strength";
 import {
   encounterWasFullyBrokenByRunner,
@@ -149,21 +153,22 @@ export function runnerCurrentEncounterBreakerStrength(
     typeof storedRunStartStrength === "number"
       ? storedRunStartStrength
       : (breaker.strength ?? 0);
-  return (
+  return breakerStrengthAfterStrain(
     breakerBaseStrength +
-    host.cards.cardInstanceFor(breakerId).strengthModifier +
-    host.cards.hostedProgramStrengthModifier(breakerId) +
-    (host.cards.icebreakerEncounterStrengthBonus?.(
-      breakerId,
-      encounteredIceId,
-    ) ?? 0) +
-    icebreakerStrengthModifier(host.state, breakerId) +
-    icebreakerStrengthModifierFromDeclarativeCounters(host.state, breakerId) +
-    (host.cards.permanentIcebreakerStrengthCounterBonus?.(breakerId) ?? 0) +
-    host.cards.cardCounter(breakerId, "breaker_strength_penalty") * -1 +
-    host.breaker.selectedServerIcebreakerStrengthCounterBonus(breakerId) +
-    temporaryBreakerStrengthBonusUntilEndOfTurn(host.state, breakerId) +
-    host.run.runRemainderStrengthBonusForBreaker(breakerId)
+      host.cards.cardInstanceFor(breakerId).strengthModifier +
+      host.cards.hostedProgramStrengthModifier(breakerId) +
+      (host.cards.icebreakerEncounterStrengthBonus?.(
+        breakerId,
+        encounteredIceId,
+      ) ?? 0) +
+      icebreakerStrengthModifier(host.state, breakerId) +
+      icebreakerStrengthModifierFromDeclarativeCounters(host.state, breakerId) +
+      (host.cards.permanentIcebreakerStrengthCounterBonus?.(breakerId) ?? 0) +
+      host.cards.cardCounter(breakerId, "breaker_strength_penalty") * -1 +
+      host.breaker.selectedServerIcebreakerStrengthCounterBonus(breakerId) +
+      temporaryBreakerStrengthBonusUntilEndOfTurn(host.state, breakerId) +
+      host.run.runRemainderStrengthBonusForBreaker(breakerId),
+    breakerStrain(host.cards.cardInstanceFor(breakerId)),
   );
 }
 

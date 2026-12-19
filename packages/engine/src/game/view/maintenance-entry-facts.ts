@@ -244,6 +244,7 @@ export function maintenanceEntryFacts(
       });
       if (
         !q ||
+        q.fullBreakSourceStrain !== undefined ||
         q.randomRunStrength ||
         q.stateChangesAfterUse.length ||
         q.coverageStatus === "requires_selection" ||

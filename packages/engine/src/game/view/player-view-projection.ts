@@ -438,6 +438,23 @@ export function buildPlayerViewProjection(
   const { ice: encounteredIce, quote: encounteredIceRunQuote } = encounter;
   const followupRunOpportunity = publicRunFollowupOpportunity(state);
   const runnerRig = visibleRunnerRig(state, side, encounter);
+  const breakSources = state.run?.breakerState?.brokenSubroutineBreakerByIndex;
+  const visibleBreaks =
+    state.run?.phase === "encounter_ice" && breakSources
+      ? state.run.brokenSubroutineIndexes.flatMap((index) => {
+          const id = breakSources[index];
+          return id &&
+            runnerRig.some(
+              (card) =>
+                card.instanceId === id &&
+                card.known &&
+                card.faceup &&
+                card.type === "program",
+            )
+            ? [[index, id] as const]
+            : [];
+        })
+      : [];
   const pendingSequenceRunCount = publicPendingSequenceRunCount(state);
   const approachedIce = state.run?.approachIceExposeViewingIceId
     ? visibleCorpCard(
@@ -522,6 +539,11 @@ export function buildPlayerViewProjection(
               postPassTrashCheckUsedBreakerIdsThisEncounter: [
                 ...new Set(state.run.bartmossUsedBreakerIdsThisEncounter),
               ],
+            }
+          : {}),
+        ...(visibleBreaks.length
+          ? {
+              brokenSubroutineBreakerByIndex: Object.fromEntries(visibleBreaks),
             }
           : {}),
         phase: state.run.phase,

@@ -1,6 +1,7 @@
 import { hasFreePublicBreak } from "../corp/defense/visible-free-break";
 import { visibleBreakerStrengthPayment } from "../run-analysis/visible-breaker-strength-payment";
 import { carryProjectedBreakerStrength } from "../run-analysis/visible-run-breaker-path";
+import { afterFullBreakWear } from "../run-analysis/breaker-wear";
 import {
   breakerStrengthWithoutEncounterCondition,
   conditionalBreakerStrengthsForIce,
@@ -363,6 +364,7 @@ type RandomBreakChoice = Readonly<{
 }>;
 
 type AccessPathState = {
+  breakerRig: readonly VisibleCard[];
   credits: number;
   creditBudget: MutableRunnerRunPathCreditBudget;
   probability: Rational;
@@ -642,6 +644,7 @@ export function assessCorpScoreProtection(
 
   let states: AccessPathState[] = [
     {
+      breakerRig: breakRig,
       credits: input.runnerCredits,
       creditBudget: normalizeRunnerRunPathCreditBudget(
         runnerRunPathCreditBudgetAfterEncounter({
@@ -706,7 +709,7 @@ export function assessCorpScoreProtection(
             const breakStates = accessPreservingBreakStates({
               state: encounter.state,
               ice: encounter.ice,
-              runnerRig: breakRig,
+              runnerRig: encounter.state.breakerRig,
               currentRig: runnerRig,
               requiredSubroutines: [
                 ...ice.endTheRunSubroutines,
@@ -1366,6 +1369,7 @@ function accessPreservingBreakStates(params: {
       !hasDominatingFreeDeterministicFullBreak &&
       !hasMultipleIndependentRandomOptions &&
       !paidSingleBreakerDominatesMixedBreak({
+        subroutineCount: params.ice.subroutines.length,
         creditBudget: params.state.creditBudget,
         partialOptions: partialBreakerOptions,
         fullOptions: breakOptions
@@ -1401,7 +1405,23 @@ function accessPreservingBreakStates(params: {
     spendBreakerCreditsAndApplySideEffects(nextCreditBudget, assessment);
     const nextStrengths = new Map(params.state.breakerStrengths);
     carryProjectedBreakerStrength(assessment, nextStrengths);
+    // Keep wear branch-local. Equal displayed strengths can still have
+    // different pump costs once a source has accumulated excess wear.
+    let breakerRig = params.runnerRig;
+    const wear = assessment.wear;
+    if (wear && wear.broken === params.ice.subroutines.length) {
+      breakerRig = breakerRig.map((card) => {
+        if (card.instanceId !== assessment.breakerInstanceId) return card;
+        const next = afterFullBreakWear(
+          { ...card, strength: nextStrengths.get(card.instanceId)! },
+          wear.amount,
+        );
+        nextStrengths.set(card.instanceId, next.strength!);
+        return next;
+      });
+    }
     states.push({
+      breakerRig,
       nextEncounterCannotBreak: params.state.nextEncounterCannotBreak,
       credits: nextCreditBudget.credits,
       creditBudget: nextCreditBudget,
@@ -1430,6 +1450,7 @@ function accessPreservingBreakStates(params: {
  * improves its remaining general credits or prepares a later encounter.
  */
 function paidSingleBreakerDominatesMixedBreak(params: {
+  subroutineCount: number;
   creditBudget: MutableRunnerRunPathCreditBudget;
   partialOptions: readonly BreakAssessment[];
   fullOptions: readonly BreakAssessment[];
@@ -1476,6 +1497,7 @@ function paidSingleBreakerDominatesMixedBreak(params: {
       params.fullOptions.some(
         (assessment) =>
           isEncounterLocalPayment(assessment) &&
+          assessment.wear?.broken !== params.subroutineCount &&
           assessment.cost <= mixedLowerBound,
       ))
   );
@@ -1585,6 +1607,7 @@ function independentlyCombinedRandomBreakState(params: {
       creditBudget: cloneRunnerRunPathCreditBudget(params.state.creditBudget),
       probability: multiplyRational(params.state.probability, combined),
       breakerStrengths: nextStrengths,
+      breakerRig: params.state.breakerRig,
       randomBreaks: [...params.state.randomBreaks, ...choices],
       remainingStrengthStock: params.state.remainingStrengthStock,
     },
@@ -1616,7 +1639,8 @@ function pruneDominatedStates(
           ([breakerInstanceId, credits]) => `${breakerInstanceId}:${credits}`,
         ),
     ].join(",");
-    const key = `${budgetKey}|${strengthKey}|${state.nextEncounterCannotBreak}|${state.remainingStrengthStock.join(",")}`;
+    const debtKey = state.breakerRig.map((c) => c.strengthDebt ?? 0).join(",");
+    const key = `${budgetKey}|${strengthKey}|${debtKey}|${state.nextEncounterCannotBreak}|${state.remainingStrengthStock.join(",")}`;
     const current = bestByResources.get(key);
     if (!current || accessPathIsBetter(state, current)) {
       bestByResources.set(key, state);

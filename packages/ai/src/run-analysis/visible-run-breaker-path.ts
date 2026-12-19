@@ -689,6 +689,7 @@ export function structuredBreakerAssessment(params: {
         iceStrength,
         params.runStartStrength,
         option.strengthRequirement,
+        params.breakerCard,
       ),
     ]),
   );
@@ -696,6 +697,8 @@ export function structuredBreakerAssessment(params: {
     quote,
     iceStrength,
     params.runStartStrength,
+    undefined,
+    params.breakerCard,
   );
   const remainingIndexes = new Set(
     Array.from(
@@ -849,6 +852,14 @@ export function structuredBreakerAssessment(params: {
       ) ?? 0),
     breakerInstanceId: params.breakerCard.instanceId,
     breakerDefinitionId: params.breakerCard.definitionId,
+    ...(quote.fullBreakSourceStrain !== undefined
+      ? {
+          wear: {
+            amount: quote.fullBreakSourceStrain,
+            broken: params.subroutineCount,
+          },
+        }
+      : {}),
     breakerSubtypes: params.breakerCard.subtypes?.slice() ?? [],
     endingStrength:
       effectiveStrength + requiredPumps * pumpStrengthAmount + runStrengthGain,

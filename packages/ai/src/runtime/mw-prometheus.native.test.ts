@@ -13,6 +13,12 @@ import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import { buildAiDecisionInputDto } from "../input-dto";
 import { buildAiDecisionInput } from "./ai-decision-input";
+import { assessKnownRezzedIcePath } from "../visible-run-analysis";
+import { completeEncounterPaymentForBreaker } from "../runner/run-window/run-window-encounter-payment";
+import {
+  pureEndRunEncounterPayment,
+  pureEndRunEncounterEconomics,
+} from "../runner/run-window/run-window-pure-etr-economics";
 import type { GameState } from "@netgrid/shared";
 
 afterEach(resetResidentPlanPortfolioMemory);
@@ -83,6 +89,7 @@ it("uses the bound run window to break both harmful subroutines and earns native
   }
   expect(state.runner.credits).toBe(0);
   expect(state.cardInstances[ice]!.counters?.strain).toBe(1);
+  expect(state.cardInstances[source]!.counters?.strain).toBe(1);
   expect(
     replayEvents(before, state.eventLog.slice(before.eventLog.length)),
   ).toMatchObject({
@@ -100,6 +107,168 @@ it("uses the bound run window to break both harmful subroutines and earns native
   );
   expect(chosen?.type).not.toBe("break_subroutine");
   expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+});
+
+it.each([false, true])(
+  "prices the inner strength-five ICE after a complete outer break (specialist %s)",
+  (specialist) => {
+    const setup = toRunnerTurn(onrV1Game("mw-prometheus-path"));
+    addRezzedCorpIceForTest(setup, 98, "hq", "sumo");
+    addRezzedCorpIceForTest(setup, 449, "hq", "wall");
+    const source = addInstalledRunnerProgramForTest(
+      setup,
+      1322,
+      "a-prometheus",
+    );
+    const wallBreaker = specialist
+      ? addInstalledRunnerProgramForTest(setup, 233, "z-dwarf")
+      : undefined;
+    setup.runner.memoryUsed = specialist ? 4 : 3;
+    setup.runner.credits = 3;
+    const view = input(setup).playerView;
+    const route = view.servers.find((s) => s.id === "hq")!.ice;
+    const price = (budget: number) =>
+      assessKnownRezzedIcePath(route, view.own.rig!, budget);
+    expect(price(2).canReachAccess).toBe(specialist);
+    expect(price(3)).toMatchObject({
+      canReachAccess: true,
+      visibleBreakCost: specialist ? 2 : 3,
+      sourceStrainAfterPath: { [source]: specialist ? 1 : 2 },
+    });
+    // Only the entry is controlled. Both current breaks remain legal and cost one.
+    const state = apply(
+      setup,
+      "runner",
+      (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+    );
+    const frame = input(state);
+    const decision = chooseAiAction(frame);
+    const chosen = frame.legalActions.find(
+      (a) => a.actionId === decision.actionId,
+    );
+    expect(
+      frame.legalActions.some(
+        (a) => a.type === "break_subroutine" && a.source === source,
+      ),
+    ).toBe(true);
+    expect(chosen).toMatchObject({
+      type: "break_subroutine",
+      source: wallBreaker ?? source,
+    });
+    expect(
+      decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+    ).toBe("runner.convert_run_window");
+    const after = apply(
+      state,
+      "runner",
+      (a) => a.actionId === decision.actionId,
+    );
+    const passed = apply(after, "runner", (a) => a.type === "continue_run");
+    expect(passed.cardInstances[source]!.counters?.strain ?? 0).toBe(
+      specialist ? 0 : 1,
+    );
+  },
+);
+
+it.each([3, 4])(
+  "reserves the second pump before paying to pass Padlock with %i credits",
+  (credits) => {
+    const setup = toRunnerTurn(onrV1Game("mw-prometheus-pump"));
+    addRezzedCorpIceForTest(setup, 98, "hq", "sumo");
+    addRezzedCorpIceForTest(setup, 1133, "hq", "padlock");
+    const source = addInstalledRunnerProgramForTest(setup, 1322, "prometheus");
+    setup.runner.memoryUsed = 3;
+    setup.runner.credits = credits;
+    const state = apply(
+      setup,
+      "runner",
+      (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+    );
+    const frame = input(state);
+    const pump = frame.legalActions.find(
+      (a) => a.type === "pump_breaker" && a.source === source,
+    )!;
+    const payment = pureEndRunEncounterPayment(frame, pump)!;
+    expect(payment.cost).toBe(2);
+    expect(payment.rig.find((c) => c.instanceId === source)?.strength).toBe(4);
+    expect(pureEndRunEncounterEconomics(frame, payment)?.totalCost).toBe(
+      credits === 4 ? 4 : undefined,
+    );
+    const decision = chooseAiAction(frame);
+    expect(decision.actionId === pump.actionId).toBe(credits === 4);
+    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+  },
+);
+
+it("charges source wear only for the actual break, not a payment to pass Sibyl", () => {
+  const setup = toRunnerTurn(onrV1Game("mw-prometheus-sibyl"));
+  addRezzedCorpIceForTest(setup, 98, "hq", "sumo");
+  addRezzedCorpIceForTest(setup, 642, "hq", "sibyl");
+  const source = addInstalledRunnerProgramForTest(setup, 1322, "prometheus");
+  setup.runner.memoryUsed = 3;
+  setup.runner.credits = 3;
+  const state = apply(
+    setup,
+    "runner",
+    (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+  );
+  const frame = input(state);
+  const breakOffer = frame.legalActions.find(
+    (a) => a.type === "break_subroutine" && a.source === source,
+  )!;
+  const paymentOffer = frame.legalActions.find(
+    (a) =>
+      a.type === "continue_run" &&
+      a.payload?.payOrEndRunSubroutinePayment === 2,
+  )!;
+  const broken = pureEndRunEncounterPayment(frame, breakOffer)!;
+  const paid = pureEndRunEncounterPayment(frame, paymentOffer)!;
+  expect(broken.rig.find((c) => c.instanceId === source)?.strength).toBe(4);
+  expect(paid.rig.find((c) => c.instanceId === source)?.strength).toBe(5);
+  expect(pureEndRunEncounterEconomics(frame, broken)?.totalCost).toBe(3);
+  expect(pureEndRunEncounterEconomics(frame, paid)?.totalCost).toBe(3);
+});
+
+it("pays over-wear debt before gaining usable strength, even after an encounter pump expires", () => {
+  const setup = toRunnerTurn(onrV1Game("mw-prometheus-debt"));
+  addRezzedCorpIceForTest(setup, 98, "hq", "sumo");
+  const source = addInstalledRunnerProgramForTest(setup, 1322, "prometheus");
+  setup.runner.memoryUsed = 3;
+  setup.runner.credits = 5;
+  setup.cardInstances[source]!.counters = { strain: 7 };
+  const state = apply(
+    setup,
+    "runner",
+    (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+  );
+  const frame = input(state);
+  const breaker = frame.playerView.own.rig!.find(
+    (c) => c.instanceId === source,
+  )!;
+  expect(breaker).toMatchObject({ strength: 0, strengthDebt: 2 });
+  const payment = completeEncounterPaymentForBreaker(frame, breaker);
+  expect(payment?.cost).toBe(5);
+  expect(payment?.rig.find((c) => c.instanceId === source)).toMatchObject({
+    strength: 0,
+    strengthDebt: 3,
+    counters: { strain: 8 },
+  });
+  const pumped = apply(
+    state,
+    "runner",
+    (a) => a.type === "pump_breaker" && a.source === source,
+  );
+  const next = input(pumped);
+  const paid = completeEncounterPaymentForBreaker(
+    next,
+    next.playerView.own.rig!.find((c) => c.instanceId === source)!,
+  );
+  expect(paid?.cost).toBe(4);
+  expect(paid?.rig.find((c) => c.instanceId === source)).toMatchObject({
+    strength: 0,
+    strengthDebt: 3,
+    counters: { strain: 8 },
+  });
 });
 
 it("keeps the selected Run owner through Geisterstadt allocation and approach on a controlled HQ route", () => {

@@ -1,6 +1,9 @@
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
+import { createElement, type ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
+import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
 import {
   apply,
@@ -18,6 +21,9 @@ import { choiceOptionPresentationLabel } from "../../app/action-board/choice-opt
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
+import { CardView } from "../cards/CardView";
+import { enrichVisibleCard } from "../cards/card-view-model";
+import { ChroniclePanel } from "./ChroniclePanel";
 import {
   formatChronicleEffectItems,
   formatChronicleEvent,
@@ -155,26 +161,88 @@ describe.each(["de", "en", "fr"] as const)(
         }
       }
     });
-    it("shows the completed Prometheus strain and actual revealed ICE", () => {
+    it("shows the two wear targets in the chronicle and the worn breaker on the rig", () => {
       const state = exactBreak();
+      const render = (children: ReactElement) =>
+        renderToStaticMarkup(
+          createElement(IntlProvider, {
+            locale,
+            messages: messages[locale],
+            timeZone: "UTC",
+            children,
+          }),
+        ).replace(/&#x27;/g, "'");
+      const program = cards.find((card) => card.cardDefinitionId === 1322)!;
       for (const viewer of ["runner", "corp"] as const) {
-        const event = getPlayerView(state, viewer).publicEvents.at(-1)!;
-        const main = formatChronicleEvent(event, viewer, {
-          translate,
-          cardPresentationsById: presentations,
-          turnSide: "runner",
-          omitTurnActorPrefix: true,
-        });
+        const view = getPlayerView(state, viewer);
+        const event = view.publicEvents.at(-1)!;
         const effects = formatChronicleEffectItems(
           event,
           viewer,
           presentations,
           translate,
+          { omitTurnActorPrefix: true },
+        ).filter((item) => item.title.includes(strainWord!));
+        expect(effects).toHaveLength(2);
+        const breaker = presentations[1322]!.title;
+        const wall = presentations[449]!.title;
+        expect(effects.some((item) => item.title.includes(wall))).toBe(true);
+        expect(
+          effects.some((item) => item.title.split(breaker).length === 3),
+        ).toBe(true);
+        for (const detailMode of ["simple", "full"] as const) {
+          const text = render(
+            createElement(ChroniclePanel, {
+              events: [event],
+              side: viewer,
+              cardDetailsById: {},
+              cardPresentationsById: presentations,
+              displayMode: "text-card",
+              detailMode,
+              cardLanguage: locale,
+              onFocusCard: () => {},
+            }),
+          ).replace(/<[^>]*>/g, "");
+          for (const { title } of effects) {
+            expect(title).toContain(breaker);
+            expect(title).toContain(`1 ${strainWord}`);
+            expect(text).toContain(title);
+          }
+        }
+        const rig = viewer === "runner" ? view.own.rig : view.opponent.rig;
+        const installed = rig!.find((card) => card.definitionId === 1322)!;
+        const card = enrichVisibleCard(
+          installed,
+          {
+            1322: {
+              catalogCardId: 1322,
+              title: breaker,
+              side: "runner",
+              type: "program",
+              subtypes: [...program.subtypes],
+              text: program.rulesText,
+              setId: "maintenance_window",
+              setName: "Maintenance Window",
+              collectorNumber: "MW-R78",
+              numeric: { strength: 5 },
+            },
+          },
+          view,
         );
-        const text = JSON.stringify([main, ...effects]);
-        expect(text).toContain("Prometheus");
-        expect(text).toContain(strainWord);
-        expect(text).toContain(presentations[449]!.title);
+        expect(card.strength).toBe(4);
+        const markup = render(
+          createElement(CardView, { card, displayMode: "text-card" }),
+        );
+        expect(markup).toContain('data-testid="strain-counter-badge"');
+        expect(markup).toContain('data-testid="strength-modifier-badge"');
+        expect(markup).toContain("−1");
+        expect(markup).toContain(
+          {
+            de: "Stärke dieser Karte",
+            en: "this card's strength",
+            fr: "la force de cette carte",
+          }[locale],
+        );
       }
     });
   },
