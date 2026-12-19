@@ -13,7 +13,7 @@ import {
   manageInvitation,
 } from "./account-client";
 
-type Link = { id: string; url: string; note: string };
+type Link = { id: string; url: string; code: string; note: string };
 export function RegistrationManager({
   visible,
   csrfToken,
@@ -80,9 +80,6 @@ export function RegistrationManager({
     setError("");
     try {
       const created = await createAccountInvite({
-        loginName: "",
-        displayName: "",
-        chooseName: true,
         note,
         csrfToken,
       });
@@ -91,7 +88,12 @@ export function RegistrationManager({
         "/#invite=" +
         encodeURIComponent(created.inviteToken);
       setLinks((old) => [
-        { id: created.inviteId, url, note: note.trim() },
+        {
+          id: created.inviteId,
+          url,
+          code: created.inviteToken,
+          note: note.trim(),
+        },
         ...old,
       ]);
       setNote("");
@@ -132,14 +134,22 @@ export function RegistrationManager({
       setBusy(false);
     }
   };
-  async function copy(link: Link) {
+  async function copy(id: string, button: HTMLButtonElement) {
     setCopied("");
     setCopyError("");
     try {
-      await navigator.clipboard.writeText(link.url);
-      setCopied(link.id);
+      const input = button.closest(".invitationLine")!.querySelector("input")!;
+      if (window.isSecureContext) {
+        await navigator.clipboard.writeText(input.value);
+      } else {
+        // HTTP on the LAN has no Clipboard API. Copy the selected field on the user gesture.
+        input.focus();
+        input.select();
+        if (!document.execCommand("copy")) throw Error("copy_not_permitted");
+      }
+      setCopied(id);
     } catch {
-      setCopyError(link.id);
+      setCopyError(id);
     }
   }
   const date = (v: string) =>
@@ -184,27 +194,37 @@ export function RegistrationManager({
           return null;
         return (
           <div key={link.id} className="accountIssuedLink">
-            <div className="invitationLine">
-              <label>
-                {link.note || t("oneTimeLink")}
-                <input
-                  readOnly
-                  value={link.url}
-                  onFocus={(e) => e.currentTarget.select()}
-                />
-              </label>
-              <button
-                type="button"
-                className="button"
-                onClick={() => void copy(link)}
-              >
-                {copied === link.id ? <Check size={16} /> : <Copy size={16} />}
-                {copied === link.id ? t("inviteCopied") : t("copyInvitation")}
-              </button>
-            </div>
-            {copyError === link.id && (
-              <small role="alert">{t("inviteCopyError")}</small>
-            )}
+            {link.note && <strong>{link.note}</strong>}
+            {(["url", "code"] as const).map((field) => {
+              const id = link.id + field;
+              return (
+                <div key={id} className="invitationLine">
+                  <label>
+                    {t(field === "url" ? "oneTimeLink" : "inviteCode")}
+                    <input
+                      readOnly
+                      value={link[field]}
+                      onFocus={(event) => event.currentTarget.select()}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className="button"
+                    onClick={(event) => void copy(id, event.currentTarget)}
+                  >
+                    {copied === id ? <Check size={16} /> : <Copy size={16} />}
+                    {copied === id
+                      ? t("inviteCopied")
+                      : t(
+                          field === "url" ? "copyInvitation" : "copyInviteCode",
+                        )}
+                  </button>
+                  {copyError === id && (
+                    <small role="alert">{t("inviteCopyError")}</small>
+                  )}
+                </div>
+              );
+            })}
           </div>
         );
       })}

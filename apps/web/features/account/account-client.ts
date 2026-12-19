@@ -129,7 +129,13 @@ export function loginAccount(
 }
 
 export function acceptAccountInvite(
-  input: { inviteToken: string; password: string; deviceLabel?: string },
+  input: {
+    inviteToken: string;
+    loginName: string;
+    displayName: string;
+    password: string;
+    deviceLabel?: string;
+  },
   fetcher: AccountFetch = fetch,
 ): Promise<AccountSessionPayload> {
   return accountRequest(
@@ -138,6 +144,8 @@ export function acceptAccountInvite(
     {
       method: "POST",
       body: JSON.stringify({
+        loginName: input.loginName,
+        displayName: input.displayName,
         password: input.password,
         ...(input.deviceLabel ? { deviceLabel: input.deviceLabel } : {}),
       }),
@@ -210,13 +218,7 @@ export function rejoinAccountPublicMatch(
 }
 
 export function createAccountInvite(
-  input: {
-    loginName: string;
-    displayName: string;
-    csrfToken: string;
-    chooseName?: boolean;
-    note?: string;
-  },
+  input: { csrfToken: string; note: string },
   fetcher: AccountFetch = fetch,
 ): Promise<{
   inviteId: string;
@@ -229,14 +231,7 @@ export function createAccountInvite(
 }> {
   return accountRequest(fetcher, "/api/account/admin/invites", {
     ...mutation(input.csrfToken),
-    body: JSON.stringify(
-      input.chooseName
-        ? { note: input.note ?? "" }
-        : {
-            loginName: input.loginName,
-            displayName: input.displayName,
-          },
-    ),
+    body: JSON.stringify({ note: input.note }),
   });
 }
 
@@ -291,12 +286,14 @@ export function createAccountReset(
   });
 }
 
-export function inviteTokenFromLocation(search: string): string {
-  return new URLSearchParams(search).get("invite")?.trim() ?? "";
+export function inviteTokenFromLocation(search: string, hash = ""): string {
+  const params = hash.startsWith("#invite=") ? hash.slice(1) : search;
+  return new URLSearchParams(params).get("invite")?.trim() ?? "";
 }
 
-export function resetTokenFromLocation(search: string): string {
-  return new URLSearchParams(search).get("reset")?.trim() ?? "";
+export function resetTokenFromLocation(search: string, hash = ""): string {
+  const params = hash.startsWith("#reset=") ? hash.slice(1) : search;
+  return new URLSearchParams(params).get("reset")?.trim() ?? "";
 }
 
 export function emailStatus() {

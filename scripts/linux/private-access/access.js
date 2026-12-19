@@ -23,6 +23,14 @@ const password = byId("password");
 const repeat = byId("repeat");
 const code = byId("code");
 const login = byId("login");
+const displayName = byId("displayName");
+let displayEdited = false;
+login.addEventListener("input", () => {
+  if (!displayName.disabled && !displayEdited) displayName.value = login.value;
+});
+displayName.addEventListener("input", () => {
+  displayEdited = true;
+});
 const email = byId("email");
 const modes = {
   login: "Anmelden",
@@ -51,6 +59,7 @@ function select(next, token = "", skipEmail = false) {
   mode = enabled && next === "invite" && !skipEmail ? "verify" : next;
   const optional = mode === "verify" && emailMode === "optional";
   form.reset();
+  displayEdited = false;
   statusLine.textContent = "";
   const loggingIn = mode === "login";
   const request = mode === "verify" || mode === "forgot";
@@ -64,9 +73,10 @@ function select(next, token = "", skipEmail = false) {
       : modes[mode];
   byId("loginField").hidden = login.disabled = !loggingIn && !signup;
   byId("loginLabel").textContent = signup
-    ? "Spielername wählen"
+    ? "Anmeldename wählen"
     : "Anmeldename";
   byId("nameHint").hidden = !signup;
+  byId("displayField").hidden = displayName.disabled = !signup;
   byId("emailField").hidden = email.disabled = !request;
   byId("emailLabel").textContent = optional
     ? "E-Mail-Adresse (optional)"
@@ -77,7 +87,7 @@ function select(next, token = "", skipEmail = false) {
   byId("emailHint").textContent = optional
     ? "Mit bestätigter Adresse kannst du dein Passwort selbst zurücksetzen. Lässt du das Feld leer, hilft dir bei einem vergessenen Passwort die Administration. Du kannst die Adresse später unter Sicherheit ergänzen."
     : mode === "verify"
-      ? "Über den Link in der E-Mail wählst du deinen Spielernamen und dein Passwort. Deine Einladung bleibt bis dahin gültig."
+      ? "Über den Link in der E-Mail wählst du Anmeldenamen, Anzeigenamen und Passwort. Deine Einladung bleibt bis dahin gültig."
       : "Gib die bestätigte E-Mail-Adresse deines Spielerkontos ein.";
   code.disabled = !needsCode;
   byId("codeField").hidden = !needsCode || validToken.test(token);
@@ -176,7 +186,12 @@ form.onsubmit = async (event) => {
       return;
     }
   }
+  if (!displayName.disabled && !displayName.value.trim()) {
+    statusLine.textContent = "Bitte gib einen Anzeigenamen ein.";
+    return;
+  }
   const credentials = {
+    ...(!displayName.disabled ? { displayName: displayName.value.trim() } : {}),
     loginName: login.value.trim(),
     password: password.value,
   };
@@ -226,8 +241,10 @@ form.onsubmit = async (event) => {
         error?.code === "login_name_unavailable"
           ? "Der Name ist schon vergeben. Wähle einen anderen Namen. Dein Code bleibt gültig."
           : error?.code === "login_name_invalid"
-            ? "Bitte prüfe deinen Spielernamen."
-            : "Bitte prüfe die Passwortregeln.";
+            ? "Bitte prüfe deinen Anmeldenamen."
+            : error?.code === "display_name_invalid"
+              ? "Bitte prüfe deinen Anzeigenamen."
+              : "Bitte prüfe die Passwortregeln.";
       return;
     }
     statusLine.textContent =

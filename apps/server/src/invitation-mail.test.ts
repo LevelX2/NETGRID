@@ -8,7 +8,12 @@ import {
 } from "./invitation-mail";
 import { loadDeploymentConfig } from "./internet-hardening";
 
-const cfg = loadDeploymentConfig({} as NodeJS.ProcessEnv);
+const lan = loadDeploymentConfig({} as NodeJS.ProcessEnv);
+const cfg = {
+  ...lan,
+  profile: "private_internet" as const,
+  webBaseUrl: "https://play.example.org",
+};
 const env = {
   NETGRID_SMTP_HOST: "127.0.0.1",
   NETGRID_SMTP_FROM: "einladung@example.org",
@@ -32,7 +37,7 @@ describe("invitation SMTP", () => {
       configuredAccountMailer("private_internet", undefined, "required"),
     ).toThrow("invalid_account_email_config");
     expect(() =>
-      configuredAccountMailer(cfg.profile, send, "required"),
+      configuredAccountMailer(lan.profile, send, "required"),
     ).toThrow("invalid_account_email_config");
     expect(() =>
       configuredAccountMailer("private_internet", send, "yes"),
@@ -128,14 +133,7 @@ describe("invitation SMTP", () => {
         ["en", "Activate account"],
         ["fr", "Activer mon compte"],
       ] as const) {
-        const mail = configuredInvitationMailer(
-          {
-            ...cfg,
-            profile: "private_internet",
-            webBaseUrl: "https://play.example.org",
-          },
-          settings,
-        )!;
+        const mail = configuredInvitationMailer(cfg, settings)!;
         await mail({
           email: "player@example.org",
           locale,
@@ -158,14 +156,7 @@ describe("invitation SMTP", () => {
       }
       const mailer = configuredAccountMailer(
         "private_internet",
-        configuredInvitationMailer(
-          {
-            ...cfg,
-            profile: "private_internet",
-            webBaseUrl: "https://play.example.org",
-          },
-          settings,
-        ),
+        configuredInvitationMailer(cfg, settings),
         "required",
       )!;
       for (const kind of ["verify", "recover", "bind", "changed"] as const) {
@@ -184,21 +175,22 @@ describe("invitation SMTP", () => {
         else if (kind === "bind") expect(msg).toContain("12345678");
         else expect(msg).not.toContain(token);
       }
-      const local = configuredInvitationMailer(cfg, settings)!;
+      expect(configuredInvitationMailer(lan, settings)).toBeUndefined();
+      const send = configuredInvitationMailer(cfg, settings)!;
       const message = {
         email: "player@example.org",
         locale: "en" as const,
         inviteToken: token,
         expiresAt: "2030-01-01T14:00:00Z",
       };
-      await local(message);
+      await send(message);
       const msg = captures.at(-1)!.replace(/=\r\n/g, "").replace(/=3D/g, "=");
-      expect(msg).toContain(cfg.webBaseUrl + "/?invite=" + token);
+      expect(msg).toContain(cfg.webBaseUrl + "/#invite=" + token);
       expect(msg).toContain("Valid until");
       expect(commands).toContain("MAIL FROM:<bounces@example.org>");
       expect(commands).toContain("RCPT TO:<player@example.org>");
       reject = true;
-      await expect(local(message)).rejects.toThrow();
+      await expect(send(message)).rejects.toThrow();
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }

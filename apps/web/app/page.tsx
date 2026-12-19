@@ -380,6 +380,15 @@ function GamePage({
       ),
     );
   const [entryTab, setEntryTab] = useState<EntryTab>("play");
+  useEffect(() => {
+    const openInvitation = () => {
+      if (/^#(invite|reset)=/.test(window.location.hash))
+        setEntryTab("account");
+    };
+    openInvitation();
+    window.addEventListener("hashchange", openInvitation);
+    return () => window.removeEventListener("hashchange", openInvitation);
+  }, []);
   const [activeMatchWorkspace, setActiveMatchWorkspace] =
     useState<ActiveMatchWorkspace>("game");
   const [deckEditorMode, setDeckEditorMode] = useState<DeckEditorMode>("list");

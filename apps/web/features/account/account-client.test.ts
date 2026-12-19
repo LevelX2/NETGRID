@@ -95,6 +95,8 @@ describe("account client", () => {
     expect(inviteTokenFromLocation("?invite=abc%20123&matchId=ignored")).toBe(
       "abc 123",
     );
+    expect(inviteTokenFromLocation("", "#invite=link-code")).toBe("link-code");
+    expect(resetTokenFromLocation("", "#reset=reset-code")).toBe("reset-code");
     expect(resetTokenFromLocation("?reset=reset%2Ftoken")).toBe("reset/token");
     const fetcher = vi.fn(
       async () =>

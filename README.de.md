@@ -181,7 +181,9 @@ Mit einem Konto stehen dir weitere Funktionen zur Verfügung.
 
 Accounts sind bewusst von Matchberechtigungen getrennt. Ein Account-Cookie berechtigt weder zu Spielaktionen noch zum Beitritt oder zur Wiederverbindung mit einem Match.
 
-Administratoren können einen Einmal-Link kopieren oder bei eingerichtetem SMTP-Versand eine [Einladung mit Link und Code per E-Mail senden](docs/runbooks/account-alpha-operations.md#einladungen-per-e-mail). Wer die Einladung zuerst einlöst, erhält den Zugang. Private Server können die [E-Mail-Bestätigung und Passwort-Wiederherstellung](docs/runbooks/account-alpha-operations.md#e-mail-bestätigung-und-passwort-vergessen) aktivieren. Spieler wählen die zu bestätigende Adresse selbst. Bestehende Konten können sie unter **Sicherheit** ergänzen.
+Bei NETGRID Lokal/LAN und auf dem NETGRID-Webserver können Administratoren Einladungen mit einer privaten Notiz erstellen und Link oder Code kopieren. Der Spieler wählt Anmeldename, Anzeigename und Passwort selbst. Die Einladung gilt für eine Registrierung.
+
+Der NETGRID-Webserver unterstützt außerdem den [Einladungsversand per E-Mail](docs/runbooks/account-alpha-operations.md#einladungen-per-e-mail). Die [E-Mail-Bestätigung und Passwort-Wiederherstellung](docs/runbooks/account-alpha-operations.md#e-mail-bestätigung-und-passwort-vergessen) sind konfigurierbar. Spieler können ihre Adresse auch später unter **Sicherheit** bestätigen.
 
 ### Replays und Analyse
 

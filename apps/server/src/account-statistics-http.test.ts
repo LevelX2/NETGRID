@@ -104,10 +104,7 @@ describe("private account statistics HTTP API", () => {
           cookie,
           "x-netgrid-csrf": auth.csrfToken,
         },
-        body: JSON.stringify({
-          loginName: "zweiter-spieler",
-          displayName: "Zweiter Spieler",
-        }),
+        body: JSON.stringify({}),
       });
       expect(invited.status).toBe(201);
       const invite = (await invited.json()) as { inviteToken: string };
@@ -116,7 +113,11 @@ describe("private account statistics HTTP API", () => {
         {
           method: "POST",
           headers: { "content-type": "application/json", origin: ORIGIN },
-          body: JSON.stringify({ password: SECOND_PASSWORD }),
+          body: JSON.stringify({
+            loginName: "zweiter-spieler",
+            displayName: "Zweiter Spieler",
+            password: SECOND_PASSWORD,
+          }),
         },
       );
       const secondCookie =

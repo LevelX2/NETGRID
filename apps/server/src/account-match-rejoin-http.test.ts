@@ -106,10 +106,7 @@ describe("account-bound active-match rejoin HTTP API", () => {
           cookie,
           "x-netgrid-csrf": auth.csrfToken,
         },
-        body: JSON.stringify({
-          loginName: "anderer-spieler",
-          displayName: "Anderer Spieler",
-        }),
+        body: JSON.stringify({}),
       });
       const invite = (await invited.json()) as { inviteToken: string };
       const accepted = await fetch(
@@ -117,7 +114,11 @@ describe("account-bound active-match rejoin HTTP API", () => {
         {
           method: "POST",
           headers: { "content-type": "application/json", origin: ORIGIN },
-          body: JSON.stringify({ password: SECOND_PASSWORD }),
+          body: JSON.stringify({
+            loginName: "anderer-spieler",
+            displayName: "Anderer Spieler",
+            password: SECOND_PASSWORD,
+          }),
         },
       );
       const secondAuth = (await accepted.json()) as { csrfToken: string };

@@ -8,7 +8,6 @@ import {
   acceptAccountInvite,
   acceptAccountReset,
   changeAccountPassword,
-  createAccountInvite,
   createAccountReset,
   loadAccountAccessPolicy,
   loadLocalAccountProfiles,
@@ -167,7 +166,13 @@ export function useAccountSession() {
         setState((current) => ({
           ...current,
           busy: false,
-          error: error instanceof Error ? error.message : t("requestFailed"),
+          error:
+            error instanceof AccountClientError &&
+            error.code === "login_name_unavailable"
+              ? t("loginTaken")
+              : error instanceof Error
+                ? error.message
+                : t("requestFailed"),
         }));
         return false;
       }
@@ -222,10 +227,17 @@ export function useAccountSession() {
     [runSessionStart, t],
   );
   const acceptInvite = useCallback(
-    (inviteToken: string, password: string) =>
+    (
+      inviteToken: string,
+      loginName: string,
+      displayName: string,
+      password: string,
+    ) =>
       runSessionStart(() =>
         acceptAccountInvite({
           inviteToken,
+          loginName,
+          displayName,
           password,
           deviceLabel: browserDeviceLabel(t("unknownDevice")),
         }),
@@ -309,30 +321,6 @@ export function useAccountSession() {
     [becomeGuest, csrfToken, t],
   );
 
-  const createInvite = useCallback(
-    async (loginName: string, displayName: string) => {
-      setState((current) => ({ ...current, busy: true, error: "" }));
-      try {
-        const created = await createAccountInvite({
-          chooseName: required,
-          loginName,
-          displayName,
-          csrfToken,
-        });
-        setState((current) => ({ ...current, busy: false }));
-        return created;
-      } catch (error) {
-        setState((current) => ({
-          ...current,
-          busy: false,
-          error: error instanceof Error ? error.message : t("inviteFailed"),
-        }));
-        return null;
-      }
-    },
-    [csrfToken, t, required],
-  );
-
   const createReset = useCallback(
     async (loginName: string) => {
       setState((current) => ({ ...current, busy: true, error: "" }));
@@ -369,7 +357,6 @@ export function useAccountSession() {
     logout,
     revokeAll,
     changePassword,
-    createInvite,
     createReset,
   };
 }

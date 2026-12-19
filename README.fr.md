@@ -181,7 +181,9 @@ Un compte donne aussi accès aux fonctions suivantes.
 
 Les comptes sont volontairement séparés des capacités de match. Un cookie de compte n’autorise ni une action de jeu, ni l’entrée dans un match, ni la reconnexion à un match.
 
-Les administrateurs peuvent copier un lien à usage unique ou, si SMTP est configuré, [envoyer une invitation par e-mail](docs/runbooks/account-alpha-operations.md#einladungen-per-e-mail) avec le lien et le code. La première personne qui utilise l’invitation obtient l’accès. Les serveurs privés peuvent activer [la confirmation de l’adresse e-mail et la récupération du mot de passe](docs/runbooks/account-alpha-operations.md#e-mail-bestätigung-und-passwort-vergessen). Les joueurs choisissent l’adresse à confirmer. Les joueurs déjà inscrits peuvent l’ajouter dans **Sécurité**.
+En local, sur le réseau local et sur le serveur web, les administrateurs peuvent créer une invitation avec une note privée et copier le lien ou le code. Chaque invitation permet une seule inscription. Le joueur choisit son identifiant, son nom affiché et son mot de passe.
+
+Le serveur web permet aussi [l’envoi des invitations par e-mail](docs/runbooks/account-alpha-operations.md#einladungen-per-e-mail) et la configuration de [la confirmation de l’adresse et de la récupération du mot de passe](docs/runbooks/account-alpha-operations.md#e-mail-bestätigung-und-passwort-vergessen). Les joueurs peuvent confirmer leur adresse ultérieurement dans **Sécurité**.
 
 ### Replays et analyse
 

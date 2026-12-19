@@ -40,9 +40,20 @@
               required
           /></label>
           <small id="nameHint" hidden
-            >Dieser Name wird im Spiel angezeigt. Verwende 3 bis 32 Buchstaben,
-            Ziffern, Punkte, Bindestriche oder Unterstriche.</small
+            >Verwende für die Anmeldung 3 bis 32 Buchstaben, Ziffern, Punkte,
+            Bindestriche oder Unterstriche.</small
           >
+          <label id="displayField" hidden>
+            <span>Anzeigename</span>
+            <input
+              id="displayName"
+              autocomplete="nickname"
+              maxlength="60"
+              required
+              disabled
+            />
+            <small>Diesen Namen sehen die anderen Spieler.</small>
+          </label>
           <label id="codeField" hidden
             ><span>Einladungscode</span
             ><input

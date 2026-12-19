@@ -35,7 +35,6 @@ describe("AccountAuthService", () => {
         password,
       });
       const { inviteToken } = await service.createInvite({
-        chooseName: true,
         createdByAccountId: admin.account.accountId,
       });
       service.enableEmail(async (m) => {
@@ -177,7 +176,6 @@ describe("AccountAuthService", () => {
     });
     try {
       const { inviteToken } = await service.createInvite({
-        chooseName: true,
         createdByAccountId: "admin",
       });
       const tokens: string[] = [];
@@ -302,7 +300,6 @@ describe("AccountAuthService", () => {
         const codes = await Promise.all(
           Array.from({ length: 12 }, () =>
             service.createInvite({
-              chooseName: true,
               createdByAccountId: admin.account.accountId,
             }),
           ),
@@ -347,7 +344,6 @@ describe("AccountAuthService", () => {
         expect((await accept(4, "Erde"))?.account.loginName).toBe("Erde");
         const adminId = admin.account.accountId;
         const invitation = await service.createInvite({
-          chooseName: true,
           createdByAccountId: adminId,
           note: "  Für Janosch  ",
         });

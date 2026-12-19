@@ -8,8 +8,7 @@ const copy = {
     subject: "Deine Einladung zu NETGRID",
     title: "Willkommen bei NETGRID",
     intro: "Du bist zum Spielen auf dem NETGRID-Server eingeladen.",
-    choose: "Wähle deinen Spielernamen und lege ein Passwort fest.",
-    named: "Lege ein Passwort für dein vorbereitetes Spielerkonto fest.",
+    choose: "Wähle Anmeldenamen, Anzeigenamen und Passwort.",
     button: "Konto aktivieren",
     code: "Alternativ kannst du diesen Einladungscode eingeben",
     once: "Link und Code gelten für dieselbe Einladung. Sie kann nur einmal eingelöst werden. Bitte gib sie nicht weiter.",
@@ -19,8 +18,7 @@ const copy = {
     subject: "Your NETGRID invitation",
     title: "Welcome to NETGRID",
     intro: "You’re invited to play on the NETGRID server.",
-    choose: "Choose your player name and set a password.",
-    named: "Set a password for the player account created for you.",
+    choose: "Choose your login name, display name and password.",
     button: "Activate account",
     code: "Alternatively, enter this invitation code",
     once: "The link and code belong to the same invitation. It can only be used once. Please keep it private.",
@@ -30,8 +28,8 @@ const copy = {
     subject: "Votre invitation à NETGRID",
     title: "Bienvenue sur NETGRID",
     intro: "Vous êtes invité à jouer sur le serveur NETGRID.",
-    choose: "Choisissez votre nom de joueur et définissez un mot de passe.",
-    named: "Définissez un mot de passe pour le compte créé pour vous.",
+    choose:
+      "Choisissez votre identifiant, votre nom affiché et votre mot de passe.",
     button: "Activer mon compte",
     code: "Vous pouvez aussi saisir ce code d’invitation",
     once: "Le lien et le code correspondent à la même invitation, utilisable une seule fois. Ne les partagez pas.",
@@ -62,7 +60,7 @@ function accountMessage(message: AccountMessage, origin: string) {
       return {
         subject: "NETGRID · E-Mail-Adresse bestätigen",
         text:
-          "Bestätige deine E-Mail-Adresse, indem du über diesen Link deinen Spielernamen und dein Passwort festlegst. Der Link gilt einmalig für 30 Minuten.\n\n" +
+          "Bestätige deine E-Mail-Adresse, indem du über diesen Link Anmeldenamen, Anzeigenamen und Passwort festlegst. Der Link gilt einmalig für 30 Minuten.\n\n" +
           origin +
           "/account-access#verify=" +
           message.token +
@@ -116,17 +114,10 @@ export function configuredAccountMailer(
 type MailInput = InvitationEmail & { expiresAt: string | null };
 export type InvitationMailer = (message: MailInput) => Promise<void>;
 
-function render(
-  { inviteToken, locale, expiresAt }: MailInput,
-  origin: string,
-  chooseName: boolean,
-) {
+function render({ inviteToken, locale, expiresAt }: MailInput, origin: string) {
   const t = copy[locale];
-  const link =
-    origin +
-    (chooseName ? "/#invite=" : "/?invite=") +
-    encodeURIComponent(inviteToken);
-  const instruction = chooseName ? t.choose : t.named;
+  const link = origin + "/#invite=" + encodeURIComponent(inviteToken);
+  const instruction = t.choose;
   const expiry = expiresAt
     ? t.until +
       " " +
@@ -169,6 +160,7 @@ export function configuredInvitationMailer(
   config: DeploymentConfig,
   env: NodeJS.ProcessEnv = process.env,
 ): ((message: MailInput | AccountMessage) => Promise<void>) | undefined {
+  if (config.profile !== "private_internet") return undefined;
   const {
     NETGRID_SMTP_HOST: host,
     NETGRID_SMTP_PORT: rawPort,
@@ -194,9 +186,8 @@ export function configuredInvitationMailer(
     !isInvitationAddress(from) ||
     (bounce !== undefined && !isInvitationAddress(bounce)) ||
     ((user !== undefined || pass !== undefined) && (!user || !pass)) ||
-    !["http:", "https:"].includes(url.protocol) ||
     url.origin !== config.webBaseUrl ||
-    (config.profile === "private_internet" && url.protocol !== "https:")
+    url.protocol !== "https:"
   )
     throw new Error("invalid_invitation_mail_config");
   const local = host === "127.0.0.1" || host === "::1";
@@ -240,7 +231,7 @@ export function configuredInvitationMailer(
             ],
       ...("kind" in message
         ? accountMessage(message, url.origin)
-        : render(message, url.origin, config.profile === "private_internet")),
+        : render(message, url.origin)),
     });
     if (info.accepted.length !== 1 || info.rejected.length)
       throw Error("invitation_mail_unconfirmed");

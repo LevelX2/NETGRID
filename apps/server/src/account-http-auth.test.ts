@@ -68,12 +68,12 @@ describe("closed account HTTP API", () => {
           await (await fetch(base + "/api/account/access-policy")).json(),
         ).toMatchObject({ accountEmailMode: mode });
         const { inviteToken: token } = await accountAuth.createInvite({
-          chooseName: true,
           createdByAccountId: admin.account.accountId,
         });
         const email = "Test@example.org";
         const user = {
           loginName: "Sam",
+          displayName: "Abendstern",
           password: "Eine ausreichend lange Passphrase",
         };
         if (mode === "required") {
@@ -82,7 +82,6 @@ describe("closed account HTTP API", () => {
           ).toBe(404);
         } else {
           const guest = await accountAuth.createInvite({
-            chooseName: true,
             createdByAccountId: admin.account.accountId,
           });
           const route = "invites/" + guest.inviteToken + "/accept";
@@ -90,6 +89,10 @@ describe("closed account HTTP API", () => {
           const result = await post(route, input);
           expect(result.status).toBe(200);
           const account = (await result.json()).account;
+          expect(account).toMatchObject({
+            loginName: "Robin",
+            displayName: "Abendstern",
+          });
           expect(
             await accountAuth.verifiedEmail(account.accountId),
           ).toBeUndefined();
@@ -122,10 +125,22 @@ describe("closed account HTTP API", () => {
         ).toBe(401);
         const activate = () =>
           post("email/activate", { token: proof.token, ...user });
+        const taken = await post("email/activate", {
+          token: proof.token,
+          ...user,
+          loginName: "ADMIN",
+        });
+        expect(taken.status).toBe(400);
+        expect((await taken.json()).error.code).toBe("login_name_unavailable");
         const accepted = await activate();
         expect(accepted.status).toBe(200);
         const cookie = accepted.headers.get("set-cookie")!.split(";")[0]!;
-        expect(await accepted.text()).not.toContain("example.org");
+        const payload = await accepted.text();
+        expect(payload).not.toContain("example.org");
+        expect(JSON.parse(payload).account).toMatchObject({
+          loginName: "Sam",
+          displayName: "Abendstern",
+        });
         expect((await activate()).status).toBe(404);
         const forgot = async (address: string) => {
           const result = await post("email/forgot", { email: address });
@@ -339,11 +354,19 @@ describe("closed account HTTP API", () => {
       {
         deploymentConfig: loadDeploymentConfig({} as NodeJS.ProcessEnv),
         accountAuth,
+        invitationMailer: async () => {
+          throw Error("LAN must not send email");
+        },
         accountStatistics,
       },
     );
     const baseUrl = await listen(handle);
     try {
+      const policy = await (
+        await fetch(baseUrl + "/api/account/access-policy")
+      ).json();
+      expect(policy).not.toHaveProperty("invitationMailEnabled");
+      expect(policy).not.toHaveProperty("accountEmailMode");
       const unknown = await login(
         baseUrl,
         "unbekannt",
@@ -418,13 +441,51 @@ describe("closed account HTTP API", () => {
       const invited = await fetch(`${baseUrl}/api/account/admin/invites`, {
         method: "POST",
         headers: authHeaders(cookie, signedInPayload.csrfToken),
-        body: JSON.stringify({
-          loginName: "runner-one",
-          displayName: "Runner Eins",
-        }),
+        body: JSON.stringify({ note: "LAN-Notiz" }),
       });
       expect(invited.status).toBe(201);
-      const invitePayload = (await invited.json()) as { inviteToken: string };
+      const invitePayload = await invited.json();
+      expect(invitePayload.invite).toEqual({ expiresAt: null });
+      const inviteUrl = baseUrl + "/api/account/admin/invites";
+      const adminHeaders = authHeaders(cookie, signedInPayload.csrfToken);
+      const history = async () =>
+        (await (await fetch(inviteUrl, { headers: adminHeaders })).json())
+          .invitations;
+      expect(await history()).toMatchObject([
+        { note: "LAN-Notiz", status: "open" },
+      ]);
+      expect(JSON.stringify(await history())).not.toContain(
+        invitePayload.inviteToken,
+      );
+      const change = (action: string, expectedStatus: string) =>
+        fetch(inviteUrl + "/" + invitePayload.inviteId + "/" + action, {
+          method: "POST",
+          headers: adminHeaders,
+          body: JSON.stringify({ expectedStatus }),
+        });
+      const accept = (loginName: string, displayName: string) =>
+        fetch(
+          baseUrl +
+            "/api/account/invites/" +
+            invitePayload.inviteToken +
+            "/accept",
+          {
+            method: "POST",
+            headers: { "content-type": "application/json", origin: ORIGIN },
+            body: JSON.stringify({
+              loginName,
+              displayName,
+              password: "Sehr sichere Runner Passphrase 2026",
+            }),
+          },
+        );
+      expect((await change("block", "open")).status).toBe(200);
+      expect((await accept("runner-one", "Runner Eins")).status).toBe(404);
+      expect((await change("unblock", "blocked")).status).toBe(200);
+      const taken = await accept("ADMIN", "Anderer Spieler");
+      expect(taken.status).toBe(400);
+      expect((await taken.json()).error.code).toBe("login_name_unavailable");
+      expect((await accept("runner-one", "   ")).status).toBe(400);
       expect(
         (
           await fetch(baseUrl + "/api/account/admin/invites/email", {
@@ -439,19 +500,19 @@ describe("closed account HTTP API", () => {
         ).status,
       ).toBe(404);
 
-      const accepted = await fetch(
-        `${baseUrl}/api/account/invites/${invitePayload.inviteToken}/accept`,
-        {
-          method: "POST",
-          headers: { "content-type": "application/json", origin: ORIGIN },
-          body: JSON.stringify({
-            password: "Sehr sichere Runner Passphrase 2026",
-          }),
-        },
-      );
+      const accepted = await accept("runner-one", "Runner Eins");
       expect(accepted.status).toBe(200);
       const acceptedText = await accepted.text();
       expect(acceptedText).not.toContain(invitePayload.inviteToken);
+      expect(acceptedText).not.toContain("LAN-Notiz");
+      expect(JSON.parse(acceptedText).account).toMatchObject({
+        loginName: "runner-one",
+        displayName: "Runner Eins",
+      });
+      expect(await history()).toMatchObject([
+        { note: "LAN-Notiz", status: "registered", loginName: "runner-one" },
+      ]);
+      expect((await accept("somebody", "Andere Person")).status).toBe(404);
       expect(
         (
           await fetch(
@@ -672,7 +733,6 @@ describe("closed account HTTP API", () => {
         400,
       );
       const other = await accountAuth.createInvite({
-        chooseName: true,
         createdByAccountId: "other",
       });
       expect(

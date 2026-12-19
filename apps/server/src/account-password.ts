@@ -364,57 +364,31 @@ export class AccountAuthService {
     return this.storage.manageRegistrationInvite({ ...input, now: this.now() });
   }
 
-  async createInvite(
-    input: (
-      | { loginName: string; displayName: string; createdByAccountId?: string }
-      | { chooseName: true; createdByAccountId: string; note?: string }
-    ) & { expiresInHours?: number },
-  ): Promise<{
+  async createInvite(input: {
+    createdByAccountId: string;
+    note?: string;
+  }): Promise<{
     inviteId: string;
     inviteToken: string;
     invite: AccountInvitePublicView;
   }> {
-    const note = "chooseName" in input ? (input.note?.trim() ?? "") : "";
+    const note = input.note?.trim() ?? "";
     if (note.length > 160 || /[\u0000-\u001f\u007f]/u.test(note))
       throw Error("invite_note_invalid");
-    const account =
-      "chooseName" in input
-        ? undefined
-        : await this.sessions.createAccount({
-            loginName: input.loginName,
-            displayName: input.displayName,
-            role: "user",
-            status: "disabled",
-          });
-    const now = this.now();
     const inviteToken = randomBytes(32).toString("base64url");
-    const expiresAt = account
-      ? new Date(
-          Date.parse(now) +
-            clampHours(input.expiresInHours, 72) * 60 * 60 * 1000,
-        ).toISOString()
-      : null;
     const invite: AccountInviteRecord = {
       inviteId: randomId("acct_inv"),
       note,
       inviteTokenHash: this.sessions.hashOneTimeToken("invite", inviteToken),
-      ...(account ? { targetAccountId: account.accountId } : {}),
-      createdAt: now,
-      expiresAt,
-      ...(input.createdByAccountId
-        ? { createdByAccountId: input.createdByAccountId }
-        : {}),
+      createdAt: this.now(),
+      expiresAt: null,
+      createdByAccountId: input.createdByAccountId,
     };
     await this.storage.saveInvite(invite);
     return {
       inviteId: invite.inviteId,
       inviteToken,
-      invite: {
-        ...(account
-          ? { loginName: account.loginName, displayName: account.displayName }
-          : {}),
-        expiresAt,
-      },
+      invite: { expiresAt: null },
     };
   }
 
@@ -446,6 +420,7 @@ export class AccountAuthService {
     inviteToken: string;
     verificationToken?: string;
     loginName?: string;
+    displayName?: string;
     password: string;
     deviceLabel?: string;
   }): Promise<
@@ -475,7 +450,10 @@ export class AccountAuthService {
       validateNewAccountPassword(input.password, name.display);
       const account = await this.sessions.prepareAccount({
         loginName: name.display,
-        displayName: name.display,
+        displayName:
+          input.displayName === undefined
+            ? name.display
+            : input.displayName.trim(),
         role: "user",
       });
       const credential = await createPasswordCredential({

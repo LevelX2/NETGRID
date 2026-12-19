@@ -181,7 +181,9 @@ An account also gives you the following features.
 
 Accounts are deliberately separate from match capabilities. An account cookie does not authorise game actions, joining a match, or reconnecting to a match.
 
-Administrators can copy a single-use link or, with SMTP configured, [send an invitation by email](docs/runbooks/account-alpha-operations.md#einladungen-per-e-mail) with the link and code. Whoever redeems it first gets access. Private servers can [require email verification and offer password recovery](docs/runbooks/account-alpha-operations.md#e-mail-bestätigung-und-passwort-vergessen). Players choose the address to verify. Existing players can add it under **Security**.
+On both local/LAN and web installations, administrators can create an invitation with a private note and copy either the link or the code. Each invitation allows one registration. Players choose their login name, display name and password.
+
+Web servers also support [email invitations](docs/runbooks/account-alpha-operations.md#einladungen-per-e-mail) and configurable [email verification and password recovery](docs/runbooks/account-alpha-operations.md#e-mail-bestätigung-und-passwort-vergessen). Players can verify their address later under **Security**.
 
 ### Replays and analysis
 
