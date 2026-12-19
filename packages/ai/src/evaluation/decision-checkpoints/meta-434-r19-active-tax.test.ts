@@ -89,7 +89,7 @@ it("keeps a funded continuation to rezzed ICE distinct from quitting the run", (
   const continuation = input.legalActions.find((a) => a.type === "continue_run")!;
   expect(result.actionId).toBe(continuation.actionId);
   expect(
-    planning?.consideredLines.find((line) => line.firstActionId === result.actionId)
+    planning?.consideredLines?.find((line) => line.firstActionId === result.actionId)
       ?.projectedEndState,
   ).toMatchObject({
     creditMinimum: input.playerView.own.credits - 2,
