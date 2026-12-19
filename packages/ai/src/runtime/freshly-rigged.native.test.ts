@@ -5,13 +5,21 @@ import {
   getLegalActions,
   hashState,
   replayEvents,
+  validateGameState,
 } from "@netgrid/engine";
 import { freshlyRiggedFixture } from "../../../engine/src/test-fixtures/freshly-rigged-fixture";
 import { addRezzedCorpIceForTest } from "../../../engine/src/test-fixtures/index-test-helpers";
 import { chooseAiAction } from "../index";
 import { buildAiDecisionInput } from "./ai-decision-input";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
-import { moveRunnerCardCopyToGrip } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  apply,
+  moveRunnerCardCopyToGrip,
+} from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  add,
+  fixture as emptyGripFixture,
+} from "../../../../tests/maintenance-window/look-what-turned-up/fixture";
 
 afterEach(resetResidentPlanPortfolioMemory);
 function input(state: GameState) {
@@ -94,3 +102,103 @@ it("takes the paid mandatory install and re-evaluates the post-install central c
     replayEvents(before, run.eventLog.slice(before.eventLog.length)),
   ).toMatchObject({ ok: true, actualFinalStateHash: hashState(run) });
 });
+
+it.each([true, false])(
+  "distinguishes mandatory and optional native memory-sacrifice installation (mandatory: %s)",
+  (required) => {
+    let state = emptyGripFixture();
+    state.runner.clicks = 12;
+    state.runner.credits = 60;
+    const eventId = required ? add(state, 1240, "required-install") : "prep";
+    for (const [definition, id] of [
+      [664, "wall-coverage"],
+      [226, "gate-coverage"],
+      [712, "sentry-coverage"],
+    ] as const) {
+      add(state, definition, id);
+      state = apply(
+        state,
+        "runner",
+        (a) => a.type === "install_card" && a.source === id,
+      );
+    }
+    const target = add(
+      state,
+      686,
+      "non-breaker-install",
+      required ? "grip" : "stack",
+    );
+    expect(state.runner.memoryUsed).toBe(state.runner.memoryLimit);
+    expect(validateGameState(state).ok).toBe(true);
+    const before = structuredClone(state);
+    state = apply(
+      state,
+      "runner",
+      (a) => a.type === "play_event" && a.source === eventId,
+    );
+    const io = input(state);
+    const choice = io.playerView.pendingChoice!;
+    expect(choice.minSelections).toBe(required ? 1 : 0);
+    expect(choice.options).toHaveLength(1);
+    expect(choice.options[0]?.card?.instanceId).toBe(target);
+    expect(
+      choice.options[0]?.runnerInstallAction?.payload
+        ?.runnerProgramTrashBeforeInstall,
+    ).toBe(true);
+    const d = chooseAiAction(io);
+    const initialPlan = d.decisionDebug?.planFirstDecision;
+    expect(initialPlan?.selectedPlan?.moduleId).toBe(
+      "runner.develop_board_and_hand",
+    );
+    expect(initialPlan?.route?.actionId).toBe(d.actionId);
+    expect(d.selectedChoices?.selectedOptionIds).toEqual(
+      required ? [choice.options[0]!.id] : [],
+    );
+    const credits = state.runner.credits;
+    const quote = choice.options[0]!.runnerInstallAction!;
+    const installCredits = quote.costs.reduce(
+      (sum, c) => sum + (c.credits ?? 0),
+      0,
+    );
+    state = execute(state, d);
+    if (!required) {
+      expect(state.runner.rig.programs).toEqual(before.runner.rig.programs);
+      expect(state.runner.grip).toContain(target);
+    } else {
+      expect(state.pendingChoice?.continuation?.family).toBe(
+        "runner_program_trash_before_install",
+      );
+      const mi = input(state);
+      const md = chooseAiAction(mi);
+      expect(md.selectedChoices?.selectedOptionIds).toHaveLength(1);
+      expect(mi.playerView.pendingChoice?.options.map((o) => o.id)).toContain(
+        md.selectedChoices?.selectedOptionIds?.[0],
+      );
+      expect(md.decisionDebug?.planFirstDecision?.leafExecutorInstanceId).toBe(
+        initialPlan?.leafExecutorInstanceId,
+      );
+      state = execute(state, md);
+      expect(state.runner.rig.programs).toContain(target);
+      expect(
+        state.runner.rig.programs.filter((id) =>
+          before.runner.rig.programs.includes(id),
+        ),
+      ).toHaveLength(before.runner.rig.programs.length - 1);
+      expect(state.runner.credits).toBe(credits - installCredits);
+      expect(state.runner.memoryUsed).toBeLessThanOrEqual(
+        state.runner.memoryLimit,
+      );
+      const run = chooseAiAction(input(state));
+      expect(run.selectedChoices?.selectedOptionIds).toHaveLength(1);
+      state = execute(state, run);
+      expect(["hq", "rd"]).toContain(state.run?.attackedServerId);
+    }
+    expect(validateGameState(state).ok).toBe(true);
+    expect(
+      replayEvents(before, state.eventLog.slice(before.eventLog.length)),
+    ).toMatchObject({
+      ok: true,
+      actualFinalStateHash: hashState(state),
+    });
+  },
+);
