@@ -264,7 +264,7 @@ export function CatalogPanel({
             <button
               type="button"
               className="catalogSetToggle"
-              title={setToggleLabel}
+              title={showSetCover ? undefined : setToggleLabel}
               aria-label={setToggleLabel}
               onClick={() => setShowSetCover((visible) => !visible)}
             >

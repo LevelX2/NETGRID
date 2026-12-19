@@ -1504,6 +1504,12 @@ Auswahl. Die Tooltips für Spielart und Format öffnen sich bei Mauszeigerkontak
 Tastaturfokus oder erneutem Antippen der aktiven Taste.
 
 Kompakte Beschriftungen benennen die Startseite der jeweiligen KI.
+Bleibt der Mauszeiger kurz auf einer Set-Hülle, erscheint beim Spielstart,
+in den Filtern, den Deckinfos und im Katalog eine vergrößerte Vorschau
+mit lokalisiertem Aufdruck. Set-Schaltflächen und Auswahlfelder zeigen
+sie auch bei Tastaturfokus. Escape, Scrollen oder Verlassen schließen die
+Vorschau. Die Vorschau fängt keine Klicks ab und öffnet sich nicht per Touch.
+
 Die eingeklappte Kartenpool-Auswahl zeigt die Hüllen der gewählten Sets
 in Katalogreihenfolge und die Anzahl gewählter Sets von allen verfügbaren
 Sets. Die Miniaturen sind 24 Pixel breit und verkleinern sich bei Platzmangel.

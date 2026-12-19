@@ -159,7 +159,19 @@ for (const [locale, messages, width] of [
       .locator("img")
       .boundingBox();
     if (!box) throw new Error("Missing Classic cover");
+    const preview = page.locator(".cardSetPreview");
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(preview.locator('[data-pack="classic"]')).toBeVisible();
+    await expect(preview).toBeInViewport({ ratio: 1 });
+    await expect(preview).toHaveCSS("pointer-events", "none");
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(preview).toBeHidden();
+    await deck.locator('[data-pack="proteus"]').hover();
+    await expect(preview.locator('[data-pack="proteus"]')).toBeVisible();
+    await strip.first().hover();
+    await expect(preview.locator('[data-pack="originalset-v1"]')).toBeVisible();
+    await page.mouse.move(0, 0);
+    await expect(preview).toBeHidden();
     await expect(classic).toBeChecked();
     await expect(page.getByTestId("deck-classic")).toBeDisabled();
     await catalog
@@ -197,6 +209,15 @@ for (const [locale, messages, width] of [
       panel.locator(".cardSetPickerList .cardSetPack").first(),
     ).toHaveCSS("width", "90px");
     await panel.screenshot({ path: info.outputPath("all-packs.png") });
+    const check = page.getByTestId("pool-proteus");
+    await check.scrollIntoViewIfNeeded();
+    await page.getByTestId("pool-originalset-v1").focus();
+    await page.keyboard.press("Tab");
+    await expect(check).toBeFocused();
+    await expect(preview.locator('[data-pack="proteus"]')).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(preview).toBeHidden();
+    await expect(check).toBeVisible();
     await panel
       .getByRole("button", { name: messages.CardSets.baseOnly })
       .click();

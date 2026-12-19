@@ -310,6 +310,20 @@ test("phone catalog keeps the list usable and pages through matching cards", asy
     (node) => node.getBoundingClientRect().height,
   );
   await heading.screenshot({ path: info.outputPath("cover.png") });
+  await toggle.hover();
+  const preview = page.getByRole("tooltip", { name: "Proteus" });
+  await expect(preview.locator('[data-pack-title="PROTEUS"]')).toBeVisible();
+  await expect(preview).toHaveCSS("width", "224px");
+  await expect(preview).toBeInViewport({ ratio: 1 });
+  expect(
+    await preview.evaluate((node) => node.getBoundingClientRect().right),
+  ).toBeLessThan(
+    await toggle.evaluate((node) => node.getBoundingClientRect().left),
+  );
+  await page.screenshot({ path: info.outputPath("set-preview.png") });
+  await page.keyboard.press("Escape");
+  await expect(preview).toBeHidden();
+  await expect(toggle.locator("img")).toBeVisible();
   await toggle.press("Space");
   await expect(toggle).toBeFocused();
   await expect(heading.locator(".meta")).toContainText("Proteus #P081");
