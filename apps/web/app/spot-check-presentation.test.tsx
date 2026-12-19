@@ -196,9 +196,20 @@ it.each(["de", "en", "fr"] as const)(
       const ended = roll(fixture.state);
       expect(ended.pendingChoice).toBeUndefined();
       for (const side of ["corp", "runner"] as const) {
-        const events = getPlayerView(ended, side).publicEvents.slice(
-          fixture.state.eventLog.length,
-        );
+        const events = getPlayerView(ended, side).publicEvents;
+        const rez = events.find((event) => event.type === "rez_ice")!;
+        expect(rez.publicPayload.creditChanges).toEqual([
+          {
+            side: "corp",
+            before: fixture.before.corp.credits,
+            after: fixture.state.corp.credits,
+          },
+        ]);
+        const rezTitle = formatChronicleEvent(rez, side, {
+          translate,
+          cardPresentationsById: presentations,
+        }).title;
+        expect(rezTitle).toContain(source);
         const effect = events
           .at(-1)!
           .publicPayload.resolvedEffects!.find(
@@ -224,6 +235,7 @@ it.each(["de", "en", "fr"] as const)(
           </IntlProvider>,
         );
         const text = html.replace(/<[^>]*>/g, "");
+        expect(text).toContain(rezTitle);
         expect(text).toContain(
           translate(
             kind === "damage"
