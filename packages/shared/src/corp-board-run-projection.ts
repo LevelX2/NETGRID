@@ -8,6 +8,8 @@ export type CorpBoardRunProjection = {
   servers: Array<{
     id: Exclude<ServerId, "new_remote">;
     root: VisibleCard[];
+    /** Installed root cards for Archives; root itself contains its discard pile. */
+    archivesInstalledRoot?: VisibleCard[];
     ice: VisibleCard[];
   }>;
 };

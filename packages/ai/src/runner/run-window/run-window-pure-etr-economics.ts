@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import {
   runnerGeneralCreditsAfterCompletedPath,
   runnerRunPathCreditBudgetAfterEncounter,
@@ -495,7 +496,7 @@ export function pureEndRunEncounterEconomics(
         ice,
         payment.rig,
         payment.budget,
-        server.root,
+        visibleInstalledRoot(server),
         continuationInput.playerView.opponent.credits,
         currentRunPathContext(continuationInput),
       ),

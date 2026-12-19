@@ -3,6 +3,7 @@ import {
   noIndependentPassDefense,
 } from "../corp/defense/visible-free-break";
 import { currentRunBypassesIce } from "../run-analysis/current-run-bypass";
+import { visibleInstalledRoot } from "./visible-server-cards";
 import { isRemoteServerId } from "@netgrid/shared";
 import { corpRezStateCostOpportunity } from "../corp/defense/rez-state-cost-opportunity";
 import {
@@ -329,7 +330,7 @@ function projectExactCorpIceRezRouteFacts(params: {
     };
   });
   const assessmentInput = {
-    serverRoot: server.root,
+    serverRoot: visibleInstalledRoot(server),
     runnerRig: input.playerView.opponent.rig ?? [],
     runnerCredits: input.playerView.opponent.credits,
     maximumRunnerAccessSuccessProbability: {

@@ -1,4 +1,5 @@
 import { currentRunBypassesIce } from "../run-analysis/current-run-bypass";
+import { visibleInstalledRoot } from "./visible-server-cards";
 import { isRemoteServerId } from "@netgrid/shared";
 import {
   requireVisibleTraceRulesProfile,
@@ -248,7 +249,7 @@ export function quoteRunnerRunPath(
         excludeStealthCredits: serverExcludesStealthCredits(input, serverId),
       },
     ),
-    server?.root ?? [],
+    visibleInstalledRoot(server),
     input.playerView.opponent.credits,
     visibleDeflectorContextForInput(input),
   );

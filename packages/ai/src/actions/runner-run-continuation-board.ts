@@ -42,6 +42,8 @@ export function validRunnerRunContinuationBoard(
             expectedFrameVersion) &&
         Array.isArray(s.ice) &&
         Array.isArray(s.root) &&
+        (s.archivesInstalledRoot === undefined ||
+          (s.id === "archives" && Array.isArray(s.archivesInstalledRoot))) &&
         s.ice.every(
           (c) =>
             !c.known ||

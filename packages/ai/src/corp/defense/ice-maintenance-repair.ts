@@ -1,4 +1,5 @@
 import { currentRepairDraw } from "../../actions/maintenance-reserve";
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { visibleRunnerNextTurnPreparationCreditGain } from "@netgrid/engine";
 import type {
   AiDecisionInput,
@@ -95,7 +96,7 @@ export function assessIceMaintenanceRepair(
     ) ||
     !sameStructure(
       q.rootOrder,
-      fort!.root.map((c) => c.instanceId),
+      visibleInstalledRoot(fort).map((c) => c.instanceId),
     ) ||
     q.creditsBeforeRepair !== view.own.credits ||
     q.actionsBeforeRepair !== view.own.clicks ||
@@ -155,7 +156,7 @@ export function assessIceMaintenanceRepair(
   const assess = (ice: CorpRepairedActiveIceFact[]) =>
     assessCorpScoreProtection({
       serverIce: ice.map((c) => ({ ...c, known: true, rezzed: true })),
-      serverRoot: fort!.root,
+      serverRoot: visibleInstalledRoot(fort!),
       runnerRig: rig,
       runnerCredits: view.opponent.credits,
       runnerRunOnlyCredits: view.runnerNextRunBadPublicityCredits ?? 0,

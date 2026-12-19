@@ -1,5 +1,6 @@
 import { isRemoteServerId, type PlayerView } from "@netgrid/shared";
 import { sanitizeVisibleCardWithOptions } from "./visible-card";
+import { sanitizeArchivesInstalledRootCard } from "./archives-installed-root";
 import {
   sanitizeCorpAdvancePlanQuote,
   sanitizeRunnerScoringRemoteTrashQuote,
@@ -115,6 +116,7 @@ export function sanitizeServers(view: PlayerView): PlayerView["servers"] {
         expectedRunnerStealServerId: server.id,
         expectedRunnerStealStateVersion: view.stateVersion,
         allowCorpScoreContinuationQuote:
+          server.id !== "archives" &&
           view.side === "corp" &&
           card.known &&
           card.owner === "corp" &&
@@ -123,6 +125,7 @@ export function sanitizeServers(view: PlayerView): PlayerView["servers"] {
         expectedCorpScoreServerId: server.id,
         expectedCorpScoreStateVersion: view.stateVersion,
         allowCorpCounterBankPreparationQuote:
+          server.id !== "archives" &&
           view.side === "corp" &&
           card.known &&
           card.owner === "corp" &&
@@ -132,6 +135,22 @@ export function sanitizeServers(view: PlayerView): PlayerView["servers"] {
         expectedCorpCounterBankStateVersion: view.stateVersion,
       }),
     ),
+    ...(server.id === "archives" && server.archivesInstalledRoot !== undefined
+      ? {
+          archivesInstalledRoot: server.archivesInstalledRoot.map((card) =>
+            sanitizeArchivesInstalledRootCard(card, {
+              allowCorpCounterBankPreparationQuote:
+                view.side === "corp" &&
+                card.known &&
+                card.owner === "corp" &&
+                card.controller === "corp",
+              expectedCorpCounterBankLocation: "installed_root",
+              expectedCorpCounterBankServerId: server.id,
+              expectedCorpCounterBankStateVersion: view.stateVersion,
+            }),
+          ),
+        }
+      : {}),
     ...(server.counterDisplays
       ? {
           counterDisplays: server.counterDisplays.map(sanitizeCounterDisplay),

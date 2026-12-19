@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "./visible-server-cards";
 import { isRemoteServerId } from "@netgrid/shared";
 import {
   runnerGeneralCreditsAfterCompletedPath,
@@ -213,7 +214,7 @@ export function currentEncounterMitigationForAction(
       currentRunRemainingIce(input),
       rig,
       runnerRunPathCreditBudgetAfterEncounter(budgetAfterETR),
-      server.root,
+      visibleInstalledRoot(server),
       input.playerView.opponent.credits,
       currentRunPathContext(input),
     );

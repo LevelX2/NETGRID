@@ -1,4 +1,5 @@
 import { visibleBugPreventsRez } from "./runtime/visible-bug-rez-lock";
+import { visibleInstalledRoot, allVisibleServerCards } from "./runtime/visible-server-cards";
 import { isRemoteServerId } from "@netgrid/shared";
 import type { MatchEventId } from "@netgrid/shared";
 import { sortedUnique } from "./runtime/collection";
@@ -544,12 +545,12 @@ function publicBoardEntries(input: AiDecisionInput): BeliefEntry[] {
       key: `server:${server.id}:shape`,
       side: input.side,
       kind: "public_fact",
-      subject: `server_shape:${server.id}:ice:${server.ice.length}:root:${server.root.length}`,
+      subject: `server_shape:${server.id}:ice:${server.ice.length}:root:${visibleInstalledRoot(server).length}`,
       confidence: 1,
       sourceEventIds: [],
       invalidatedBy: [],
     });
-    for (const card of [...server.ice, ...server.root]) {
+    for (const card of allVisibleServerCards(server)) {
       if (!card.known) continue;
       entries.push({
         key: `server:${server.id}:card:${card.instanceId}`,
@@ -963,7 +964,7 @@ function positionCurrentlyKnownInView(
   if (!Number.isInteger(index) || index < 0) return false;
   const card =
     area === "root"
-      ? server.root[index]
+      ? visibleInstalledRoot(server)[index]
       : area === "ice"
         ? server.ice[index]
         : undefined;
@@ -2923,7 +2924,7 @@ function definitionLooksLowValueRndAccess(definitionId: number): boolean {
 function opponentKnownCardsFromView(input: AiDecisionInput): VisibleCard[] {
   if (input.side === "runner") {
     return input.playerView.servers
-      .flatMap((server) => [...server.ice, ...server.root])
+      .flatMap(allVisibleServerCards)
       .filter((card) => card.known);
   }
   return input.playerView.opponent.rig?.filter((card) => card.known) ?? [];

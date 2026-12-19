@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { serverBlocksStealthBitPayments } from "../runtime/server-target";
 import { assessKnownRezzedIcePath } from "../visible-run-analysis";
@@ -32,7 +33,7 @@ export function assessVisibleRunnerServerPath(
       rig,
       { liquidCredits, excludeStealthCredits },
     ),
-    server.root,
+    visibleInstalledRoot(server),
     opponent.credits,
     {
       ...visibleRunnerPathTraceContext(input),

@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import {
   canonicalCapabilityId,
   planningCardByDefinitionId,
@@ -70,9 +71,9 @@ export function currentCorpHandArchiveRez(
 ) {
   if (!currentCorpMain(input, action) || action.type !== "rez_card") return;
   const server = input.playerView.servers.find((s) =>
-    s.root.some((c) => c.instanceId === action.source),
+    visibleInstalledRoot(s).some((c) => c.instanceId === action.source),
   );
-  const source = server?.root.find((c) => c.instanceId === action.source);
+  const source = visibleInstalledRoot(server).find((c) => c.instanceId === action.source);
   const ability = source?.definitionId
     ? corpHandArchiveFunction(source.definitionId)
     : undefined;
@@ -117,7 +118,7 @@ export function currentCorpHandArchiveAbility(
   )
     return;
   const source = input.playerView.servers
-    .flatMap((s) => s.root)
+    .flatMap((s) => visibleInstalledRoot(s))
     .find((c) => c.instanceId === action.source);
   const a = source?.definitionId
     ? corpHandArchiveFunction(source.definitionId)
@@ -180,9 +181,9 @@ export function currentCorpHandArchiveRestoration(
   )
     return;
   const server = input.playerView.servers.find((s) =>
-      s.root.some((c) => c.instanceId === action.source),
+      visibleInstalledRoot(s).some((c) => c.instanceId === action.source),
     ),
-    target = server?.root.find((c) => c.instanceId === action.source),
+    target = visibleInstalledRoot(server).find((c) => c.instanceId === action.source),
     repair = target?.definitionId
       ? planningCardByDefinitionId(target.definitionId)?.engine.maintenance
           ?.repair

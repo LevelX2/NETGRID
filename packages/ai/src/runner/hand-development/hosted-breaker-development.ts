@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { breakerCardBlocksAccessReachability } from "../../breaker-ontology-consumer";
@@ -211,7 +212,7 @@ export function assessHostedBreakerDevelopment(
             server.ice,
             [...cards],
             runnerRunPathCreditBudgetWithVisiblePools(cash, cards),
-            server.root,
+            visibleInstalledRoot(server),
             input.playerView.opponent.credits,
             traceContext,
           );

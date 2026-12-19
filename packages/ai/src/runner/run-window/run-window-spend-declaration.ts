@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
@@ -57,7 +58,7 @@ function currentSpendDeclaration(input: AiDecisionInput) {
     run.attackedServerId !== serverId ||
     !server ||
     extra !== undefined ||
-    ![...server.root, ...server.ice].some(
+    ![...visibleInstalledRoot(server), ...server.ice].some(
       (card) => card.instanceId === sourceId && card.known && card.rezzed,
     ) ||
     !action ||
@@ -107,7 +108,7 @@ export function runnerRunSpendDeclarationWindow(
     ice,
     input.playerView.own.rig ?? [],
     budget,
-    server.root,
+    visibleInstalledRoot(server),
     input.playerView.opponent.credits,
     currentRunPathContext(input),
   );

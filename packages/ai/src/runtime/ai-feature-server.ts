@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "./visible-server-cards";
 import { type AiDecisionInput } from "@netgrid/shared";
 import { classifyTagSourceFromOntology } from "../tag-punish-ontology-consumer";
 
@@ -14,7 +15,7 @@ export function buildServerFeatures(
       server.id,
       {
         iceCount: server.ice.length,
-        rootCount: server.root.length,
+        rootCount: visibleInstalledRoot(server).length,
       },
     ]),
   );
@@ -26,7 +27,7 @@ export function visibleRunnerDrawTaxSourceCount(
   return input.playerView.servers.reduce(
     (count, server) =>
       count +
-      (server.id === "archives" ? [] : server.root).filter(
+      visibleInstalledRoot(server).filter(
         (card) =>
           card.known &&
           card.rezzed === true &&

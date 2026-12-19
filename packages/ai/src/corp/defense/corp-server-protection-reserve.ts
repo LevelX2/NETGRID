@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-heap-breaker-preparation";
 import {
   visibleRunnerNextTurnPreparationCreditGain,
@@ -74,7 +75,7 @@ export function corpTerminalHqAgendaShuffleExposure(
     if (!server || !quote) return undefined;
     const protection = assessBestFundedCorpScoreProtection({
       serverIce: server.ice,
-      serverRoot: server.root,
+      serverRoot: visibleInstalledRoot(server),
       runnerRig,
       runnerSetAside: input.playerView.specialZones?.setAside ?? [],
       runnerCredits: input.playerView.opponent.credits,
@@ -269,7 +270,7 @@ function quoteServerProtectionClaims(
       : 1;
     const protectionInput = {
       serverIce: server.ice,
-      serverRoot: server.root,
+      serverRoot: visibleInstalledRoot(server),
       runnerRig: input.playerView.opponent.rig ?? [],
       runnerSetAside: input.playerView.specialZones?.setAside ?? [],
       runnerCredits: input.playerView.opponent.credits,

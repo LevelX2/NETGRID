@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type {
   AiDecisionInput,
@@ -20,9 +21,9 @@ function facts(input: AiDecisionInput) {
   if (input.side !== "corp" || choice?.source !== source) return undefined;
   const action = exactCurrentChoiceAction(input, choice);
   const server = input.playerView.servers.find((s) =>
-    s.root.some((c) => c.instanceId === choice.sourceCardInstanceId),
+    visibleInstalledRoot(s).some((c) => c.instanceId === choice.sourceCardInstanceId),
   );
-  const card = server?.root.find(
+  const card = visibleInstalledRoot(server).find(
     (c) => c.instanceId === choice.sourceCardInstanceId,
   );
   const binding =

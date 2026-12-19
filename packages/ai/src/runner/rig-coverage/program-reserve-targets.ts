@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { pureSingleUseBreaker } from "../../run-analysis/single-use-stop";
 import {
@@ -43,7 +44,7 @@ function opensSingleStop(
         runnerRunPathCreditBudgetWithVisiblePools(credits, cards, {
           excludeStealthCredits: serverBlocksStealthBitPayments(s),
         }),
-        s.root,
+        visibleInstalledRoot(s),
         i.playerView.opponent.credits,
         { singleStopFromRig: true, targetServerId: s.id },
       );

@@ -122,6 +122,20 @@ Namen. Die normale Live-Runtime verwendet für beide Seiten den Modus
 und kein stiller Fehlerpfad. Die Composition-Kette wird hier dokumentiert;
 ihre Extraktion oder Zusammenlegung ist keine erledigte Änderung.
 
+### Installierte Karten im Archiv
+
+In der Spieleransicht, der Runner-Fortsetzung und der privaten Corp-Brettprojektion
+enthält `root` beim Archiv die für die jeweilige Seite sichtbare Ablage.
+Die Engine liefert installierte Karten separat in `archivesInstalledRoot`.
+Ohne Installation entfällt dieses Feld. Verdeckte Positionen behalten für den
+Runner ihre anonymen Kennungen. Für alle anderen Forts enthält `root` die
+installierten Karten.
+
+Die [gemeinsamen Leser](../../../packages/ai/src/runtime/visible-server-cards.ts)
+trennen Runpfad und aktive Quellen von der allgemeinen Kartensuche. Beim Zugriff
+auf das Archiv können sowohl Ablage als auch installierte Karten relevant sein.
+Die Anzahl der Abwürfe und bekannte Agenden in der Ablage bleiben getrennt.
+
 ## Planowner und Implementierungen
 
 Defense bewertet sichtbare Agendaexposition und unmodellierte

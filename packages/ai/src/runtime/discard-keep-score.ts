@@ -1,4 +1,5 @@
 import { keepWorkshopChip } from "../runner/hand-development/workshop-follow-up";
+import { visibleInstalledRoot, visibleInstalledServerCards } from "./visible-server-cards";
 import type { CardDefinitionId } from "@netgrid/shared";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
@@ -693,9 +694,7 @@ function corpHasReachableCardMatching(
   if (input.side !== "corp") return false;
   const activeVisibleCards = [
     ...input.playerView.own.gripOrHq,
-    ...input.playerView.servers.flatMap((server) =>
-      server.id === "archives" ? server.ice : [...server.ice, ...server.root],
-    ),
+    ...input.playerView.servers.flatMap(visibleInstalledServerCards),
   ];
   if (
     activeVisibleCards.some(
@@ -769,8 +768,7 @@ function corpAffordableMatchpointAccelerationSupport(
   const agendas = [
     ...input.playerView.own.gripOrHq,
     ...input.playerView.servers
-      .filter((server) => server.id !== "archives")
-      .flatMap((server) => server.root),
+      .flatMap(visibleInstalledRoot),
   ];
   return agendas.some((agenda) => {
     if (!agenda.known || !agenda.definitionId) return false;
@@ -806,8 +804,7 @@ function corpAdvancementBurstHasVisibleSupport(
   const profile = corpScoreConversionProfile(definitionId);
   if (!profile) return false;
   const installed = input.playerView.servers
-    .filter((server) => server.id !== "archives")
-    .flatMap((server) => [...server.ice, ...server.root]);
+    .flatMap(visibleInstalledServerCards);
   const agendaTargets = [...input.playerView.own.gripOrHq, ...installed].filter(
     (candidate) =>
       candidate.known !== false &&

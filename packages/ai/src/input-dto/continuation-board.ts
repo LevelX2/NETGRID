@@ -9,6 +9,7 @@ import {
 import { sanitizeRunnerServerStealCostQuote } from "./card-quotes";
 import { sanitizeCounterDisplay } from "./counter-display";
 import { encounterStrengthStock } from "../actions/encounter-strength-stock";
+import { sanitizeArchivesInstalledRootCard } from "./archives-installed-root";
 
 export function sanitizeRunnerRunContinuationBoard(
   board: RunnerRunContinuationBoard,
@@ -72,6 +73,13 @@ export function sanitizeRunnerRunContinuationBoard(
           allowEncounteredIceRunQuote: true,
         }),
       ),
+      ...(server.id === "archives" && server.archivesInstalledRoot !== undefined
+        ? {
+            archivesInstalledRoot: server.archivesInstalledRoot.map((card) =>
+              sanitizeArchivesInstalledRootCard(card),
+            ),
+          }
+        : {}),
       root: server.root.map((c) =>
         sanitizeVisibleCardWithOptions(c, {
           allowRunnerAgendaStealCostQuote: true,

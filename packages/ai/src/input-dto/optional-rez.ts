@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import {
   isCardDefinitionId,
   CORP_OPTIONAL_REZ_CHOICE_QUOTE_KIND,
@@ -41,7 +42,7 @@ export function sanitizeCorpOptionalRezChoiceQuote(
     quote.installedZone === "serverIce"
       ? boundServer?.ice.find((card) => card.instanceId === quote.cardId)
       : quote.installedZone === "serverRoot"
-        ? boundServer?.root.find((card) => card.instanceId === quote.cardId)
+        ? visibleInstalledRoot(boundServer).find((card) => card.instanceId === quote.cardId)
         : undefined;
   if (
     quote.schemaVersion !== CORP_OPTIONAL_REZ_CHOICE_QUOTE_SCHEMA_VERSION ||

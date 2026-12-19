@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { actionCreditCost } from "../../runtime/action-cost";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -37,9 +38,9 @@ function currentSavings(
   const view = input.playerView;
   const server = view.servers.find((s) => s.id === install.payload?.serverId);
   const sourceServer = view.servers.find((s) =>
-    s.root.some((c) => c.instanceId === rez.source),
+    visibleInstalledRoot(s).some((c) => c.instanceId === rez.source),
   );
-  const source = sourceServer?.root.find((c) => c.instanceId === rez.source);
+  const source = visibleInstalledRoot(sourceServer).find((c) => c.instanceId === rez.source);
   if (
     !quote ||
     typeof quote !== "object" ||

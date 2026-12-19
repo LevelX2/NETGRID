@@ -18,6 +18,13 @@ export function corpBoardRunProjection(
         server.id === "archives"
           ? visibleCorpArchives(state, "corp")
           : server.root.map((id) => visibleCorpCard(state, id, "corp", "root")),
+      ...(server.id === "archives" && server.root.length > 0
+        ? {
+            archivesInstalledRoot: server.root.map((id) =>
+              visibleCorpCard(state, id, "corp", "root"),
+            ),
+          }
+        : {}),
       ice: server.ice.map((id) => {
         const card = visibleCorpCard(state, id, "corp", "ice");
         const quote = card.rezzed

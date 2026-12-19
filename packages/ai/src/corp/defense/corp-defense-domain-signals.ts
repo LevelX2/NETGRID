@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { isRemoteServerId } from "@netgrid/shared";
 import { visibleBreakerCoverageQuote } from "@netgrid/engine";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
@@ -395,7 +396,7 @@ export function corpQualitativeIceStagingSignal(
   );
   if (!server && !isBoundNewRemote) return undefined;
   const serverIce = server?.ice ?? [];
-  const serverRoot = server?.root ?? [];
+  const serverRoot = visibleInstalledRoot(server);
   const terminalCentralAdditionalLayer =
     isCentral &&
     serverIce.length >= 1 &&
@@ -1003,7 +1004,7 @@ export function assessGlobalDefenseEntrance(
   const view = input.playerView;
   return assessBestFundedCorpScoreProtection({
     serverIce: server.ice,
-    serverRoot: server.root,
+    serverRoot: visibleInstalledRoot(server),
     runnerRig: view.opponent.rig ?? [],
     runnerSetAside: view.specialZones?.setAside ?? [],
     ...(view.opponent.memoryUsed !== undefined
