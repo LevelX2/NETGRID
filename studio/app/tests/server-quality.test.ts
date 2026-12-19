@@ -325,6 +325,32 @@ async function fixture(
   };
 }
 
+test("Kartenbezüge laden nur die nummerierten und per ID genannten Karten der gespeicherten Fassung", async (t) => {
+  const f = await fixture(t);
+  const { cookie } = await f.session();
+  const digest = "a".repeat(64);
+  const cards = [
+    { number: "MW-C16", id: "card:mw-c16" },
+    { number: "C015", id: "card:definition-19" },
+    { number: "MW-C160", id: "card:mw-c160" },
+  ];
+  t.mock.method(f.store, "catalog", (mode: string) => {
+    assert.equal(mode, digest);
+    return { digest, cards, sets: [] };
+  });
+  const reply = await f.request(
+    "/api/catalog?mode=" +
+      digest +
+      "&references=MW-C16%2Ccard%3Adefinition-19%2Ccard%3Amw-c16",
+    { cookie },
+  );
+  assert.equal(reply.status, 200);
+  assert.deepEqual(JSON.parse(reply.text), {
+    digest,
+    cards: cards.slice(0, 2),
+  });
+});
+
 test("Steuerungsbefehle und Änderungssignale laden keine vollständige Studioansicht", async (t) => {
   const f = await fixture(t);
   const session = await f.session();
