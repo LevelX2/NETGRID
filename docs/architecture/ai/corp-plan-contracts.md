@@ -3174,7 +3174,7 @@ und ICE-Reihenfolge an bedingte feste Anschluss-Rezzes und exklusive folgende
 Paystop-Modi. Das öffentliche Roh-Choice enthält diese eigenen verdeckten
 Kartendaten nicht. Allgemeines Geld, konkrete endliche Quellen, Zahlungen und
 Restbestände bleiben auf jeder Route getrennt. Auf Abruf 656 bezahlt
-obligatorisch in Wertungsreihenfolge; Reservestation 657 behält ihre echte
+obligatorisch in Wertungsreihenfolge. Altes Serverrack 657 behält seine
 freiwillige Aufteilung und Leerungsfolge. Dieselben Marker dürfen weder für
 zwei Rezzes noch gleichzeitig für einen konkurrierenden Schutzbedarf verwendet
 werden. Ein bereits bezahlter Anschluss wird nicht nochmals als Geldreserve
@@ -3319,8 +3319,9 @@ Trace- und Executorbindung.
 
 Die regulär entdeckte Regression
 [`modal-rez-reserve.native.test.ts`](../../../packages/ai/src/corp/defense/modal-rez-reserve.native.test.ts)
-prüft Argus 658 und Sanduhr 705 mit gewertetem Auf Abruf 656 sowie installierter
-Reservestation 657. Sie umfasst native Installation, Wertung beziehungsweise
+prüft Argus 658 und Sanduhr 705 mit der gewerteten Agenda „Auf Abruf“ (656)
+und dem installierten Datenknoten „Altes Serverrack“ (657). Der Test umfasst
+native Installation, Wertung beziehungsweise
 Rez, Pflicht- oder freiwillige Vorratszahlung, verbleibende und tatsächlich
 erschöpfte Quellen, DTO-Erhalt, native Auswahl, Replay/StateHash und Runner-
 Sichtbarkeit. Die Argus–Trace–Iris-Linie reicht bis zum vorratsfinanzierten
@@ -7720,8 +7721,9 @@ unveränderten Gegnerzug. Andere Effektfolgen benötigen ihren passenden
 gebundenen Übergangsproduzenten.
 
 `packages/ai/src/runtime/corp-operation-draw-horizon.native.test.ts` prüft
-Nachschub für die Nachtschicht 628 mit sieben Karten ohne Ziehersatz sowie
-sieben und acht Karten mit SPG und zwei tatsächlich gewerteten Laboren.
+„Wir brauchen Verstärkung“ (628) mit und ohne Ziehersatz durch SPG
+und mit zwei gewerteten Laboren. Die Fälle leiten die erforderliche
+Deckgröße aus der aktuellen Ziehmenge und der Pflichtziehreserve ab.
 Die Zulassung unterscheidet den unsicheren Pflichtdraw von den sicheren
 Kontrollen; die native Ausführung erreicht die nächste wirkliche
 Pflichtziehung samt Replay/StateHash. Ein anderer deklarativer Aufrufer mit

@@ -1,5 +1,7 @@
 # Was leisten die sechs Sets?
 
+Historischer Entwurf. Den heutigen Kartenbestand beschreibt der [Setbrief](brief.md).
+
 Stand 18.12.2026 · [Wartungsfenster mit 166 Karten](cost-curve-draft.md) im Vergleich zum spielbaren Bestand
 
 **Der Entwurf erleichtert den Wiedereinstieg bei leerer Kasse.** Schon heute bieten beide Seiten besonders viele Zieheffekte. Der Engpass ist der Zeitpunkt, zu dem sich diese Karten nutzen lassen. Die Zahl der kostenlosen Operationen und Preps mit Geld oder Kartenzug ohne weitere Vorbereitung steigt bei leerer Kasse von 3 auf 8. Zugleich wächst die Zahl teurer ICE von 3 auf 7. Prüfen würde ich jetzt vor allem die Kombination aus Kartennachschub, Installationsrabatten und Wiederverwendung.
