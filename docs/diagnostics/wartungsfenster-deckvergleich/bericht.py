@@ -73,6 +73,16 @@ def render(folder):
         if r["opponent"]!="gesamt": continue
         add(f"| {r['group']} | {r['deck']} · {DECKS[r['deck']]} | {r['n']} | {num(r['economy'],2)} ({r['nEconomy']}) | {num(r['throughput'],2)} | {num(r['tempo'])} | {num(r['flow'])} ({r['nFlow']}) | {num(r['dispersion'])} | {r['wins']} |")
     add()
+    add("## Tempo und wirtschaftliche Sensitivität")
+    add()
+    add("Die Tempoanteile beziehen nie erreichte Meilensteine in den Nenner ein. Eine frühe Flatline kann deshalb einen Sieg ohne Meilenstein ergeben. Die Sensitivität berücksichtigt zusätzlich Aufbau und Geldeffekte der als Geldagenden erkannten Karten.")
+    add()
+    add("| Gruppe | Deck | n | Bis Zug 2 | Bis Zug 5 | 75-%-Schwelle | Nie erreicht | Siege ohne Meilenstein | Credits/Klick mit Geldagenden |")
+    add("|---|---|---:|---:|---:|---:|---:|---:|---:|")
+    for r in profiles:
+        if r["opponent"]!="gesamt": continue
+        add(f"| {r['group']} | {r['deck']} | {r['n']} | {num(100*float(r['by2'])/int(r['n'])) if int(r['n']) and r['by2'] else '–'} % | {num(100*float(r['by5'])/int(r['n'])) if int(r['n']) and r['by5'] else '–'} % | {num(r['p75']) if r['p75'] else 'nicht erreicht'} | {r['never']} | {r['winWithoutTempo']} | {num(r['economySensitivity'],2)} |")
+    add()
     add("## Gepaarte Vergleiche und Gegenbeispiele")
     add()
     add("A → B misst den Softwarewechsel; B → C bei festen Gegnern den Listenwechsel. In internen Paarungen isolieren B → X und Y → C die Runner-Liste, B → Y und X → C die Korp-Liste. Die Kontrollgruppen HB/HC verwenden frische Seeds. Die Gewinnerwechsel zählen nur vollständige Paare; kleinere Reihen sind explorativ.")

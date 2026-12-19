@@ -13,7 +13,7 @@ node --import tsx "$D/run.mts" validate "$PRIVAT"
 MW46_WORKERS=4 node --import tsx "$D/run.mts" pilot "$PRIVAT"
 MW46_WORKERS=4 node --import tsx "$D/run.mts" run "$PRIVAT"
 node --import tsx "$D/run.mts" status "$PRIVAT"
-python "$D/report.py" "$PRIVAT" "$D/ergebnisse" --script "$(git rev-parse HEAD)"
+python "$D/report.py" "$PRIVAT" "$D/ergebnisse" --script ef1ce01eff4a8095c0c77868db65c423c0c4f3d5
 ```
 
 Pilot und Hauptmessung niemals gleichzeitig gegen dasselbe Verzeichnis
