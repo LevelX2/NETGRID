@@ -615,7 +615,8 @@ function applyOffer(params: {
     ...(capacity.restrictedConsumes.length > 0
       ? { restrictedActionCapacityConsumes: capacity.restrictedConsumes }
       : {}),
-    creditDelta: exactRange(creditDelta),
+    creditDelta:
+      currentStepProjection?.encounterEntryCreditDelta ?? exactRange(creditDelta),
     agendaPointDelta: exactRange(-agendaPointCost),
     handCountDelta: exactRange(handDelta),
     ...(selfDamageOutcome

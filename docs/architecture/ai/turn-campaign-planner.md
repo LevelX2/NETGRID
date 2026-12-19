@@ -401,6 +401,19 @@ Owner. `plans/restricted-maintenance-break-payment.native.test.ts` prüft die
 aktuelle Aufteilung, echte Zahlung und Replay sowie falsche Anteile, geleerte
 Quellen und veraltete Bindungen.
 
+Bei einer normalen Fortsetzung aus `run.jack_out_window` zu einem bekannten
+aktivierten ICE berücksichtigt die Projektion die bereits sichtbare
+`encounterTaxForFutureIce`. Die LegalAction selbst bleibt kostenlos. Zwischen
+Bewegung und Eintritt kann ein weiteres Regelfenster liegen. Deshalb reicht
+die mögliche Ausgabe bis zum sichtbaren Eintrittspreis abzüglich der zuerst
+einzusetzenden Run-Credits, höchstens bis zum eigenen Barbestand.
+Ein bereits gebundener Bypass oder der laufende Encounter löst diese
+Projektion nicht aus. Die wirkliche Zahlung liefert der nächste Engine-Stand.
+Abbruch und Fortsetzung im Ausstiegsfenster verfolgen unterschiedliche
+Meilensteine. Das beim Abbruch gesparte Geld darf die Fortsetzung nicht aus
+der Paretofront verdrängen. Die Bewertung des gesamten Wegs bleibt beim
+Run-Window-Owner.
+
 Der aktuelle fortsetzende Post-Pass-Derez besitzt eine enge Kostenprojektion
 für seine exakt gebundene Credit-/Wartungszahlung. Sie endet nach dieser
 einzigen Action an `engine_continuation`. Die neue Wartung und das derezzte
