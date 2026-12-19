@@ -1,6 +1,16 @@
 # CODEX_STATUS
 
-Stand: 2026-12-19
+Stand: 2026-12-20
+
+## Deckleistung
+
+Die [Einstiegsseite zur Deckleistung](../architecture/deck-library/deck-performance.md)
+führt die fünf Kennzahlen, die bisherigen Vergleiche und die offenen Fragen
+zusammen. Seit Build 12346 enthält `main` die vorberechnete Anzeige je
+Steuerung, die Auswahl nach Spielrevision und die ersten zehn KI-Referenzen.
+Für die tatsächliche Datenbasis im Hauptcheckout siehe
+`docs/Berichte/Deckleistung-Uebergabe-2026-12-20.md`. Zum laufenden Stand
+einer Installation deren Serverbuild und Messdatei prüfen.
 
 ## Lernende Corporation
 
