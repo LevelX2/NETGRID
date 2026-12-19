@@ -1,13 +1,6 @@
-/** One compatible group of completed games. No player, deck or match identifiers. */
+/** One summary per controller for the selected deck list. No game or player identifiers. */
 export type DeckPerformanceProfile = {
-  version: number;
-  revision: string;
-  format: string;
-  target: number;
   controller: "human" | "ai";
-  difficulty: string | null;
-  opponentController: "human" | "ai";
-  opponentDifficulty: string | null;
   games: number;
   opponents: number;
   economy: number | null;

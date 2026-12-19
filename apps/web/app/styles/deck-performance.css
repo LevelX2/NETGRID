@@ -143,15 +143,9 @@
   box-shadow: var(--panel-shadow);
   font-weight: 700;
 }
-.performanceGroup {
-  margin: 0 18px 10px;
-  width: calc(100% - 36px);
-  max-width: 100%;
-  font-size: 12px;
-  text-overflow: ellipsis;
-}
 .performanceReadings {
   margin: 0 18px;
+  padding-bottom: 6px;
 }
 .performanceMeasure {
   border-top: 1px solid var(--line);
@@ -220,17 +214,11 @@
   margin: 0;
   padding: 0 16px 13px 42px;
 }
-.performanceFooter {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 5px 11px;
-  padding: 11px 18px;
+.performanceSampleHint {
+  display: block;
+  padding: 9px 18px;
   border-top: 1px solid var(--line);
   background: var(--field-bg);
-  color: var(--muted);
-  font-size: 11.5px;
 }
 .performanceNotice {
   text-align: center;
@@ -293,7 +281,7 @@
   .performanceMeasure p {
     padding-left: 33px;
   }
-  .performanceFooter {
+  .performanceSampleHint {
     padding: 10px 12px;
   }
 }

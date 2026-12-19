@@ -17,13 +17,18 @@ oder ein eigenes Deck. Im Kontomodus beziehen sich die Messungen auf den
 gespeicherten Stand. Vor dem Abruf geänderte Entwürfe speichern. Die
 Zufallsauswahl hat noch keine feste Liste. Sie zeigt deshalb keinen Abruf an.
 
-`POST /api/decks/performance` liest beim Öffnen ausschließlich gespeicherte
-Messungen. Die Antwort enthält die [fünf Kennzahlen und Fallzahlen](../../runbooks/ai-selfplay-evidence-registry.md#kennzahlen-in-messfassung-3)
-sowie den Vergleichskontext. Die Abfrage startet keine Partie und gibt keine
-Einzelspiele, Gegnerlisten, Spielernamen, Seeds oder Listenhashes zurück.
-Die lokale Installation liest die zentrale Registry, der private Server seine
-eigene Messdatei. Der tägliche Abruf vom VPS läuft weiterhin in Richtung der
-lokalen Registry.
+`POST /api/decks/performance` liest beim Öffnen über den Deckschlüssel die
+fertige Wertung aus `deck_performance_summaries`. Der Abruf liest keine
+Partienzeilen. Die Antwort enthält für „KI“ und „Mensch“ jeweils höchstens eine
+Zusammenfassung mit den [fünf Kennzahlen und Fallzahlen](../../runbooks/ai-selfplay-evidence-registry.md#kennzahlen-in-messfassung-3).
+Die Abfrage startet keine Partie und gibt keine Einzelspiele, Gegnerlisten,
+Spielernamen, Seeds oder Listenhashes zurück.
+Der Entwicklungscheckout liest die zentrale Registry. Jede Windows-Installation
+und der private Linux-Server lesen ihre eigene dauerhafte Messdatei. Neue
+[KI-Referenzen für Standarddecks](../../runbooks/ai-selfplay-evidence-registry.md#installierte-versionen-und-referenzpartien)
+ergänzen beim Start die Partien dieser Installation. Ausgeschlossene
+Code-Stände bleiben bei der Wertung unberücksichtigt. Der tägliche Abruf
+vom VPS läuft weiterhin in Richtung der lokalen Registry.
 
 - Bei Standarddecks prüft der Server Katalog-ID, Version und Listenhash.
   Kontodecks lädt er unter der angemeldeten Konto-ID. Für die Dateien der
@@ -31,12 +36,15 @@ lokalen Registry.
   die Identität und die Kartenzahlen der gewählten Liste zulässig.
   Eine Kopie mit neuer ID und eine inhaltlich veränderte Liste übernehmen
   keine Ergebnisse der Vorlage.
-- „Mensch“ fasst menschlich gesteuerte Partien dieser Liste zusammen. Die
-  Messdaten unterscheiden keine einzelnen Personen. Die Auswahl trennt
-  Spielrevisionen, Messfassungen, Deckstände, Regeln, Punkteziel sowie
-  Steuerung, KI-Stärke und Profile beider Seiten. Bei mehreren Gruppen zeigt
-  das Fenster die Zahl der gewählten Partien und die Gesamtzahl für die
-  gewählte Steuerung. Gegner zählt das Fenster nach verschiedenen Listen.
+- Maßgeblich ist, wer das gewählte Deck gespielt hat. „Mensch“ umfasst alle
+  menschlichen Spieler dieser Liste. Jede Steuerung zeigt die Gesamtzahl der
+  Partien und zählt jede unterschiedliche gegnerische Kartenliste einmal.
+  Bei einer bis vier Partien weist der Dialog auf die geringe Datenbasis hin.
+- Beim Speichern und Importieren berechnet die gemeinsame Messlogik die
+  Kennzahlen aus den ausgewählten Partien der betroffenen Decks.
+  Spielformat, Punkteziel, KI-Stärke, Gegnersteuerung und Softwarestand
+  teilen die Anzeige nicht weiter auf. Die detaillierte Auswertung per CLI
+  behält ihre Vergleichsgruppen.
 - Der Dialog bevorzugt eine überprüfte Nachmessung der Fassung 3 gegenüber
   Fassung 2 desselben Spiels. Beide Datensätze bleiben für die getrennte
   historische Auswertung per CLI erhalten. Fehlende Werte erscheinen als

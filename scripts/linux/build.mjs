@@ -79,7 +79,13 @@ const server = await build({
   platform: "node",
   target: "node24",
   define: {
-    "process.env.NETGRID_PERFORMANCE_BUILD": JSON.stringify(revision),
+    __NETGRID_DECK_RELEASE__: JSON.stringify(
+      execFileSync(
+        process.execPath,
+        ["--import", "tsx", "scripts/deck-release.mts", revision, buildNumber],
+        { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
+      ),
+    ),
     "process.env.NETGRID_SERVER_BUILD_INFO": JSON.stringify(
       JSON.stringify(info),
     ),

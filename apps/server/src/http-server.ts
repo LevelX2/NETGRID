@@ -3,7 +3,7 @@ import {
   localPerformanceDatabasePath,
   reportPerformanceFailure,
 } from "@netgrid/ai/deck-performance-local";
-import { vpsPerformanceDatabasePath } from "./deck-performance";
+import { releasePerformanceDatabasePath } from "./deck-performance";
 import {
   resolvePerformanceDeck,
   readDeckPerformance,
@@ -2831,9 +2831,10 @@ async function routeHttp(
         owner,
       );
       try {
-        const path = local
-          ? localPerformanceDatabasePath()
-          : vpsPerformanceDatabasePath(resolveConfiguredMatchSqlitePath());
+        const path =
+          local && process.env.NETGRID_RUNTIME_PROFILE !== "release"
+            ? localPerformanceDatabasePath()
+            : releasePerformanceDatabasePath(resolveConfiguredMatchSqlitePath());
         return sendJson(response, 200, readDeckPerformance(path, deck));
       } catch (error) {
         if (error instanceof AccountDeckError) throw error;
