@@ -1,0 +1,70 @@
+{
+  "binding": {
+    "schema": "netgrid-corp-g2-fortwahl-pilot-v1",
+    "id": "g2-3c8970b2f5-fortwahl-v1",
+    "base": "3c8970b2f5331ce51f7b590232f9f694796b2194",
+    "release": "3073d0943c4fe9cb2040f7684534e36641b5bd70",
+    "productTrees": {
+      "packages": "320a951a10402dcf9fc6c27a9e078c00e2b3c4b7",
+      "data": "e9816aaf732361e2396ce09a24c1a13b9132803e",
+      "pnpm-lock.yaml": "531aeed188161b16e954e69622c447137f86ea4e"
+    },
+    "scriptHashes": {
+      "corp-paired-decks.mts": "8c1860ba156b330ba548f7d229aa78db62fabd9cc06c32d6b5f388b538fe2e2e",
+      "corp-paired-native.mts": "b43c84f7fe9d2348ea74b8caa0d2dac2d58dd73a54abe6d39b1ef79917b15807",
+      "corp-paired-model.mts": "c35317c71e576022df40c0f846f94c1b2d799609167bb7c3f14cbaaa3116d942",
+      "corp-paired-evaluation-v2-native.mts": "e7d98153bfecb3622b563e7269a132dc724da8e9c2d2091223f826e964cf6cf0",
+      "corp-g2-native.mts": "a068a2b907e5b0b0402f7e8bd1dae07da91769d01996e91df3f8ac3c3eb0137b",
+      "corp-g2-observation.mts": "165a19d7c6a9c5ce253bbc7d75ad6be0b8ac26f54c7bf04b82f4276e7abae309",
+      "corp-g2-storage.mts": "e72dcb3657da47b77bec30e6d634903d5c0e322435a91aa22c62252aa1650765",
+      "corp-g2-stats.mts": "78cfff5f48e48135b8262ce52c3b710f0630bd1edcc8f224d0add5f255d3020c",
+      "corp-g2-worker.mts": "0af25acadfff5a9367e63bd57eb65a8bd4cb0965659694594d89644295b29034",
+      "corp-g2-design.mts": "ffe5394ee4eaa306bf97db8a05206f5bfa8be2dd114dafb9fba3f2c3a4452769",
+      "corp-g2-fit.mts": "4c94ad059e6be81686e714bcea4dd0ff3ca79cef0aad068e319e9905692d5f82",
+      "corp-g2-fortwahl.mts": "42c8563cff316b3f61f1ba8c0213f5d9ba91037e0a9ae1c39dd370a994af450e",
+      "corp-g2-fortwahl-gate.mts": "c023395c0a2cccfedad60ad399bb7ddc8c87fc321df61b35af6c125bafd2d5c3",
+      "corp-g2-fortwahl-export.py": "7ba328a61052b7b08e6ff50e6e2e43618433879894c53285e1e971f97af013e1"
+    },
+    "node": "v24.24.0",
+    "pnpm": "10.33.2",
+    "lockfileSha256": "256187cd476e58943da606c878335fd1aeec4c4685efd7b0e9e813f2e13b6fdb",
+    "planFileSha256": "f8052b2eadd6470f2fb9de7b17849399b5722b76a131d1563cee66e25adcddfc",
+    "planSha256": "d0ef959509138089e42c9926d0a880ca817a8e6a8becfbf1189a9bc2da8baa32",
+    "pilotSha256": "462763594267de49fbbba77881ed61d7b320f9ff4267582972861ef81cb392a0",
+    "reference": {
+      "mode": "evaluate",
+      "scope": "portfolio",
+      "positionPlanning": true,
+      "continuation": "bind",
+      "purposeCredits": true,
+      "followUpOffers": true,
+      "resolveTies": true,
+      "incomeActions": true,
+      "earlyDefense": true,
+      "planReview": true,
+      "goalPressure": true,
+      "defenseVariants": true
+    },
+    "format": "unlimited",
+    "difficulty": "hard",
+    "agendaPointsToWin": 7,
+    "algorithm": "single-free-window-stratified-rank-v1",
+    "limits": {
+      "workerBudgetSeconds": 360000,
+      "limitSeconds": 420,
+      "heapMiB": 460,
+      "maxActions": 600
+    },
+    "thresholds": {
+      "total": 80,
+      "perArm": 40,
+      "minValid": 56,
+      "minInformative": 8,
+      "minPerHour": 2,
+      "maxTechnical": 4,
+      "minSecondFraction": 0.4,
+      "minSecondRelativeGain": 0.15
+    }
+  },
+  "controllerCommit": "45458fbd44a134cffaed3911bbbe8d48f6b675e8"
+}
