@@ -1,3 +1,4 @@
+import { boundRunnerLeavePlayProjection } from "../runner/resource-lifecycle/resource-lifecycle-signals";
 import { boundOptionalGripInstallProjection } from "../runner/hand-development/optional-grip-install";
 import { PlanResolutionFailure } from "./plan-resolution-failure";
 import { boundHandDiscardProjection } from "../runner/hand-development/hand-discard-choice";
@@ -872,6 +873,7 @@ function offersForHeads(params: {
         params.input,
         record.route.instance.moduleState,
       ) ??
+      boundRunnerLeavePlayProjection(params.input, candidate) ??
       boundRunSpendDeclarationProjection(record.route.instance.moduleState) ??
       boundRunnerRdReorderProjection(
         params.input,

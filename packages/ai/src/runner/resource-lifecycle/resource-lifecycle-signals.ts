@@ -305,6 +305,34 @@ function runnerCandidateIsLeavePlayPaymentLifecycleAction(
   );
 }
 
+/** The amount is a leave-play effect, not a price on ordinary end_turn. */
+export function boundRunnerLeavePlayProjection(
+  input: AiDecisionInput,
+  candidate: ActionSemanticCandidate,
+) {
+  if (
+    input.side !== "runner" ||
+    candidate.actionType !== "end_turn" ||
+    !candidate.sourceCardInstanceId
+  )
+    return undefined;
+  const actions = new Map(input.legalActions.map((a) => [a.actionId, a]));
+  if (!runnerCandidateIsLeavePlayPaymentLifecycleAction(input, candidate, actions))
+    return undefined;
+  const quote = runnerLifecycleLeavePlayPaymentQuote(
+    input,
+    candidate.sourceCardInstanceId,
+    [candidate],
+    actions,
+  );
+  if (quote?.status !== "payable") return undefined;
+  return {
+    liquidCreditCost: quote.amount,
+    boundaryKind: "engine_continuation" as const,
+    immediateOutcomeCodes: ["bound_runner_leave_play_payment"],
+  };
+}
+
 function runnerLifecycleLeavePlayPaymentQuote(
   input: AiDecisionInput,
   sourceCardInstanceId: string,
