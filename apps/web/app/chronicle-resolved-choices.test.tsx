@@ -15,7 +15,7 @@ import {
 import { stackInspectionFixture } from "../../../packages/engine/src/test-fixtures/stack-inspection";
 import * as catalogue from "../../../tests/maintenance-window/spare-parts-catalogue/fixture";
 import * as works from "../../../tests/maintenance-window/prototype-works/fixture";
-import * as lease from "../../../packages/engine/src/test-fixtures/north-quay-leasing-fixture";
+import * as reserve from "../../../tests/chrysalid-matrix/lady-butterfield/fixture";
 import * as toll from "../../../tests/maintenance-window/identification-please/fixture";
 import * as tab from "../../../tests/maintenance-window/an-open-tab/fixture";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
@@ -282,14 +282,16 @@ it("keeps overload, actual placement and the hidden target position together", (
 it.each([0, 2])(
   "reports the withdrawal of %i only once across the turn boundary",
   (amount) => {
-    const f = lease.fixture();
+    const f = reserve.fixture(10);
+    const loaded = reserve.apply(f.state, reserve.load(f.state, f.source));
+    const pending = reserve.startNextCorpTurn(loaded);
     singleResult(
-      lease.withdraw(lease.nextCorpTurn(f.state), amount),
+      reserve.withdraw(pending, amount),
       2,
-      1227,
+      reserve.CARD,
       (title) => {
-        expect(title).toContain(String(9 - amount));
-        expect(title).toContain(String(9 + amount));
+        expect(title).toContain(String(2 - amount));
+        expect(title).toContain(String(pending.corp.credits + amount));
         if (!amount)
           expect(title).toMatch(/keine Entnahme|no withdrawal|aucun retrait/);
       },

@@ -216,8 +216,10 @@ und unveränderte öffentliche Ereignisse.
 
 Bei einer ausdrücklich gewählten Entnahme von null Credits nennt die Chronik
 den Verzicht („keine Entnahme“) und zeigt kein Credit-Symbol für null. Positive
-Entnahmen zeigen das Symbol mit dem tatsächlichen Betrag. Die Regressionen für
-lady@butterfield.bm und North Quay Leasing prüfen beide Fälle in DE/EN/FR.
+Entnahmen zeigen das Symbol mit dem tatsächlichen Betrag. Die Regression
+für lady@butterfield.bm prüft beide Fälle in DE/EN/FR. Nordkai Leasing
+zahlt automatisch aus. Die Chronik zeigt die Entnahme und bei leerer
+Reserve den Selbsttrash aus den öffentlichen Effekten für beide Seiten.
 
 Für Stack- und Heap-Suchen, Sichtungen, Ziehen mit Abwurf oder Tagentfernung,
 Entnahmen, Run-Entscheidungen, Rückholungen, Austausch und Markerplatzierung
