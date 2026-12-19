@@ -575,9 +575,14 @@ function applyOffer(params: {
   const development = score && scoreDevelopmentDelta(frame, score);
   if (score && !development)
     return { ok: false, reasonCode: "candidate_binding_mismatch" };
+  // A deterministic operation payout certifies this first step. It does
+  // not introduce a new observation before a separately admitted draw.
+  const quotedOperationIncome =
+    candidate.actionType === "play_operation" &&
+    currentStepProjection?.corpNetRezCreditGain !== undefined;
   const offeredBoundary =
     development?.boundary ??
-    (currentStepProjection
+    (currentStepProjection && !quotedOperationIncome
       ? assessTurnObservationBoundary({
           boundaryKind: currentStepProjection.boundaryKind,
           remainingActionCapacity: frame.actionCapacityLedger.unrestricted,
@@ -618,7 +623,10 @@ function applyOffer(params: {
     creditDelta:
       currentStepProjection?.encounterEntryCreditDelta ?? exactRange(creditDelta),
     agendaPointDelta: exactRange(-agendaPointCost),
-    handCountDelta: exactRange(handDelta),
+    handCountDelta: currentStepProjection?.randomBreakHandDelta ?? exactRange(handDelta),
+    ...(currentStepProjection?.randomBreakHandDelta
+      ? { forgetHandIdentities: true }
+      : {}),
     ...(selfDamageOutcome
       ? {
           handCapacityDelta: selfDamageOutcome.handCapacityDelta,

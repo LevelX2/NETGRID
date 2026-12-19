@@ -64,6 +64,8 @@ import { currentRunnerPrepaidRunQuote } from "../actions/runner-prepaid-run-fact
 import { exactImmediateHandDelta } from "../actions/action-candidate-facts";
 import { costProfileForAction } from "../actions/action-cost-timing";
 import { projectRunnerEncounterCashCost } from "../actions/runner-encounter-cost-projection";
+import { randomBreakOrDamageRiskProfileForDefinitionId } from "../actions/risk-action-projection";
+import { boundOperationFreeRezQuote } from "../corp/defense/corp-defense-rez-support-facts";
 import { currentCostlessCorpIceRezGain } from "../runtime/corp-exact-ice-rez-route";
 import { currentRunBypassesIce } from "../run-analysis/current-run-bypass";
 import { visibleRunnerRunOnlyCredits } from "../run-analysis/visible-run-credit-budget";
@@ -184,6 +186,8 @@ export type BoundCurrentStepProjection = {
   /** Actual current Runner gain, quoted by the native credit owner. */
   runnerCreditGain?: number;
   handCountDelta?: number;
+  /** Cards lost on a failed random break are unknown until resolution. */
+  randomBreakHandDelta?: ProjectionValueRange;
   boundaryKind: TurnBoundaryKind;
   immediateOutcomeCodes?: string[];
   selfDamageOutcome?: CurrentSelfDamageOutcome;
@@ -251,6 +255,50 @@ export function boundCurrentStepProjection(
   )
     return undefined;
 
+  if (
+    input.side === "runner" &&
+    action.type === "break_subroutine" &&
+    action.timingPoint === "run.encounter_ice" &&
+    input.playerView.timingPoint === action.timingPoint &&
+    input.playerView.run?.phase === "encounter_ice" &&
+    action.payload?.breakerId === action.source &&
+    cost.creditCost === 0 &&
+    cost.clickCost === 0 &&
+    cost.additionalCosts.length === 0
+  ) {
+    const breaker = input.playerView.own.rig?.find(
+      (card) => card.known && card.instanceId === action.source,
+    );
+    const risk = randomBreakOrDamageRiskProfileForDefinitionId(
+      breaker?.definitionId,
+    );
+    if (risk)
+      return {
+        liquidCreditCost: 0,
+        randomBreakHandDelta: range(
+          0 - Math.min(input.playerView.own.gripOrHq.length, risk.maxSingleFailureDamage),
+          0,
+        ),
+        boundaryKind: "public_random_outcome",
+        immediateOutcomeCodes: ["random_break_or_damage"],
+      };
+  }
+  if (
+    input.side === "corp" &&
+    action.type === "play_operation" &&
+    action.payload?.operationFreeRezRunQuoteJson !== undefined &&
+    isNonNegativeInteger(cost.creditCost)
+  ) {
+    const post = boundOperationFreeRezQuote(input, action);
+    const income = post?.complete ? post.creditGainOnRez : undefined;
+    if (income && income.creditsBefore === input.playerView.own.credits - cost.creditCost)
+      return {
+        liquidCreditCost: cost.creditCost,
+        corpNetRezCreditGain: income.creditsAfter - input.playerView.own.credits,
+        boundaryKind: "engine_continuation",
+        immediateOutcomeCodes: ["bound_operation_ice_rez_income"],
+      };
+  }
   if (
     input.side === "corp" &&
     action.type === "rez_ice" &&
@@ -1466,14 +1514,19 @@ export function certifiedTurnProjectionDeltaFromCandidate(params: {
     ...(candidate.costProfile.additionalCosts.includes("agendaPointCost")
       ? { agendaPointDelta: exactRange(-exactAgendaPointCost(candidate)) }
       : {}),
-    handCountDelta: exactRange(
-      params.currentStepProjection?.handCountDelta ??
-        (params.currentStepProjection?.handInstall
-          ? -1
-          : selfDamage?.handCountDelta) ??
-        exactImmediateHandDelta(candidate) ??
-        0,
-    ),
+    handCountDelta:
+      params.currentStepProjection?.randomBreakHandDelta ??
+      exactRange(
+        params.currentStepProjection?.handCountDelta ??
+          (params.currentStepProjection?.handInstall
+            ? -1
+            : selfDamage?.handCountDelta) ??
+          exactImmediateHandDelta(candidate) ??
+          0,
+      ),
+    ...(params.currentStepProjection?.randomBreakHandDelta
+      ? { forgetHandIdentities: true }
+      : {}),
     ...(selfDamage
       ? {
           handCapacityDelta: selfDamage.handCapacityDelta,

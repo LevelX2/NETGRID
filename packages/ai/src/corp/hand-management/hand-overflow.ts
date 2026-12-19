@@ -404,6 +404,20 @@ export function corpHqOverflowCandidateIsExactCurrentConversion(
   ) {
     return false;
   }
+  // Swapping an asset for the same asset clears a hand slot but spends
+  // a click without developing the fort. A specific payoff needs its owner.
+  if (
+    action.payload.rootReplacement === "asset_to_asset" &&
+    input.playerView.servers
+      .find((server) => server.id === action.payload!.serverId)
+      ?.root.some(
+        (card) =>
+          card.known &&
+          card.type === "asset" &&
+          card.definitionId === source.definitionId,
+      )
+  )
+    return false;
   // Merely freeing a slot must not consume a covered payment for the
   // vacant score fort. Functional installs still have their own owners.
   const { own, servers } = input.playerView;
