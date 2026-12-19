@@ -139,7 +139,8 @@ function fixture(
       offer(state, "corp", "rez_card", (a) => a.source === reserve),
     );
   }
-  expect(state.cardInstances[reserve]!.counters?.bit).toBe(5);
+  const startingBalance = reserveDefinition === 656 ? 5 : 3;
+  expect(state.cardInstances[reserve]!.counters?.bit).toBe(startingBalance);
   let inner: string | undefined;
   if (options.inner) {
     inner = moveCorpCardToHq(state, 659);
@@ -167,8 +168,11 @@ function fixture(
   state.runner.credits = 2;
   state.corp.credits = 0;
   const cost = CARD_DEFINITIONS.find((d) => d.id === ice)!.rezCost!;
-  // A controlled smaller initial pool proves native exhaustion and onEmpty.
-  if (options.exhaust) state.cardInstances[reserve]!.counters!.bit = cost;
+  // Control the pre-run balance independently of the printed initial
+  // deposit. Both the exact amount and a surviving pool are exercised
+  // even when the current printed ICE costs the full deposit or more.
+  const balance = options.exhaust ? cost : Math.max(cost + 1, startingBalance);
+  state.cardInstances[reserve]!.counters!.bit = balance;
   const before = structuredClone(state);
   state = apply(
     state,
@@ -185,7 +189,7 @@ function fixture(
     });
   }
   state = openModes(enterEncounterFromMovementWindow(state));
-  return { before, state, source, reserve, rez, cost, inner, leasing };
+  return { before, state, source, reserve, rez, cost, inner, leasing, balance };
 }
 
 function mode(input: AiDecisionInput, id = "normal"): ModeQuote {
@@ -261,7 +265,7 @@ it.each(cases)(
     expect(validateCorpIceRezPaymentQuote(f.rez)?.sources[0]).toMatchObject({
       availability: reserve === 656 ? "corp_scored" : "corp_rezzed_root",
       onEmpty: reserve === 656 ? "retain" : "trash_source",
-      available: 5,
+      available: f.balance,
     });
     for (const option of input.playerView.pendingChoice!.options) {
       const raw = getPlayerView(f.state, "corp").pendingChoice!.options.find(
@@ -276,10 +280,10 @@ it.each(cases)(
         expect(source).toEqual({
           sourceCardInstanceId: f.reserve,
           sourceDefinitionId: reserve,
-          available: 5 - f.cost,
+          available: f.balance - f.cost,
           availability: reserve === 656 ? "corp_scored" : "corp_rezzed_root",
           onEmpty: reserve === 656 ? "retain" : "trash_source",
-          ...(reserve === 656 ? { automaticAmount: 5 - f.cost } : {}),
+          ...(reserve === 656 ? { automaticAmount: f.balance - f.cost } : {}),
         });
     }
     const picked = nativeStep(
@@ -293,7 +297,7 @@ it.each(cases)(
     expect(after.cardInstances[f.source]!.maintenance === true).toBe(
       ice === 705,
     );
-    expect(after.cardInstances[f.reserve]!.counters?.bit).toBe(5 - f.cost);
+    expect(after.cardInstances[f.reserve]!.counters?.bit).toBe(f.balance - f.cost);
     expect(after.corp.credits).toBe(0);
     assertReplay(f.before, after);
     const runnerView = getPlayerView(f.state, "runner");

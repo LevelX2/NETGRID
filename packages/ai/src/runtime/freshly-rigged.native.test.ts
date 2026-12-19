@@ -82,7 +82,11 @@ it("takes the paid mandatory install and re-evaluates the post-install central c
       (o) => o.card?.instanceId === target,
     ),
   ).toBe(true);
-  const chooseFort = chooseAiAction(input(installed));
+  const destination = input(installed);
+  const chooseFort = chooseAiAction(destination);
+  const plan = chooseFort.decisionDebug?.planFirstDecision;
+  expect(plan?.selectedPlan?.moduleId).toBe("runner.develop_board_and_hand");
+  expect(plan?.route?.actionId).toBe(chooseFort.actionId);
   expect(chooseFort.selectedChoices?.selectedOptionIds).toEqual(["rd"]);
   const run = execute(installed, chooseFort);
   expect(run.run?.attackedServerId).toBe("rd");
