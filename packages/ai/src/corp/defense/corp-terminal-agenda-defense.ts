@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-heap-breaker-preparation";
 import {
   visibleFortPassProtection,
@@ -102,7 +103,7 @@ export function assessCorpTerminalAgendaDefense(
         }
       : {}),
   };
-  const assess = (credits: number, clicks: number, root = server.root) =>
+  const assess = (credits: number, clicks: number, root = visibleInstalledRoot(server)) =>
     assessBestFundedCorpScoreProtection({
       ...runner,
       ...(view.run?.phase === "approach_ice" &&
@@ -200,7 +201,7 @@ export function assessCorpTerminalAgendaDefense(
       }
       if (quote.kind !== "end_run_on_pass" || !quote.activeOnInstall) continue;
       const projected = assess(available - credits, view.own.clicks - clicks, [
-        ...server.root,
+        ...visibleInstalledRoot(server),
         { ...source, rezzed: true },
       ]);
       if (projected.knowledge !== "known") {

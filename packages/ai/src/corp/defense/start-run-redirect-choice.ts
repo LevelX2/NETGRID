@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { assessRunStartMovement } from "./run-start-movement-assessment";
 import { assessRunStartStateCost } from "./run-start-state-cost-assessment";
 import {
@@ -52,9 +53,9 @@ function quotedDestination(input: AiDecisionInput, option: Option) {
   )
     return undefined;
   const server = input.playerView.servers.find((fort) =>
-    fort.root.some((card) => card.instanceId === option.value),
+    visibleInstalledRoot(fort).some((card) => card.instanceId === option.value),
   );
-  const card = server?.root.find((card) => card.instanceId === option.value);
+  const card = visibleInstalledRoot(server).find((card) => card.instanceId === option.value);
   if (
     !server ||
     !card?.known ||

@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -13,7 +14,7 @@ function facts(input: AiDecisionInput) {
   if (input.side !== "corp" || choice?.source !== choiceSource) return;
   const action = exactCurrentChoiceAction(input, choice);
   const fort = view.servers.find((s) => s.root.some((c) => c.instanceId === choice.sourceCardInstanceId));
-  const card = fort?.root.find((c) => c.instanceId === choice.sourceCardInstanceId);
+  const card = visibleInstalledRoot(fort).find((c) => c.instanceId === choice.sourceCardInstanceId);
   const rule = card?.definitionId !== undefined
     ? planningCardByDefinitionId(card.definitionId)?.engine.lifecycle?.on_corp_start_optional_strain_repair
     : undefined;

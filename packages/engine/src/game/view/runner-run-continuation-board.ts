@@ -72,6 +72,13 @@ export function visibleRunnerRunContinuationBoard(
             : server.root.map((id) =>
                 visibleCorpCard(state, id, "runner", "root"),
               ),
+        ...(server.id === "archives" && server.root.length > 0
+          ? {
+              archivesInstalledRoot: server.root.map((id) =>
+                visibleCorpCard(state, id, "runner", "root"),
+              ),
+            }
+          : {}),
         ice: server.ice.map((id) => {
           const card = visibleCorpCard(state, id, "runner", "ice");
           const quote = visibleEffectiveIceRunQuote(state, id, card);

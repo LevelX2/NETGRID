@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { decisionEventHistory } from "../../decision-event-history";
 import {
   planningCardByDefinitionId,
@@ -405,7 +406,7 @@ export function knownCorpRdDefinitionCounts(
     ...(input.playerView.specialZones?.setAside ?? []).filter(cardIsCorpOwned),
     ...input.playerView.servers.flatMap((server) => [
       ...server.ice,
-      ...(server.id === "archives" ? [] : server.root),
+      ...visibleInstalledRoot(server),
     ]),
   ];
   const nonRd = uniqueVisibleInstances(visibleNonRd);

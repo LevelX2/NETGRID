@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import { visibleRunnerPathTraceContext } from "../run-analysis/trace-rules-profile-planning";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import {
@@ -100,7 +101,7 @@ export function runnerHasKnownBlockedPathByCoverage(
         server.ice,
         input.playerView.own.rig ?? [],
         input.playerView.own.credits,
-        server.root,
+        visibleInstalledRoot(server),
         input.playerView.opponent.credits,
         visibleRunnerPathTraceContext(input),
       ).knownPathBlockedByMissingCoverage,

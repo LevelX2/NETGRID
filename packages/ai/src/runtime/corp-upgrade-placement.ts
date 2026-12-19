@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "./visible-server-cards";
 import { isRemoteServerId } from "@netgrid/shared";
 import type {
   AiDecisionInput,
@@ -396,7 +397,7 @@ function agendaDifficultyPlacementComponent(
 
   if (
     server !== undefined &&
-    server.root.length === 0 &&
+    visibleInstalledRoot(server).length === 0 &&
     server.ice.length > 0
   ) {
     return {
@@ -478,7 +479,7 @@ function remoteCapacityPlacementComponent(
   }
   if (
     server !== undefined &&
-    (server.root.length > 0 || server.ice.length > 0)
+    (visibleInstalledRoot(server).length > 0 || server.ice.length > 0)
   ) {
     return {
       key: "corp_upgrade_install_placement_fit",
@@ -487,7 +488,7 @@ function remoteCapacityPlacementComponent(
       reason: [
         ...evidence,
         "fit:remote_capacity_existing_remote_pipeline",
-        `root_count:${server.root.length}`,
+        `root_count:${visibleInstalledRoot(server).length}`,
         `ice_count:${server.ice.length}`,
       ].join("|"),
     };
@@ -550,7 +551,7 @@ function regionReplacementAssessment(
   candidateSignals: ReadonlySet<string>,
   server: VisibleCorpServer | undefined,
 ): CorpUpgradePlacementAssessment {
-  const replacedRegion = server?.root.find(
+  const replacedRegion = visibleInstalledRoot(server).find(
     (card) =>
       card.instanceId !== params.sourceCard?.instanceId && cardIsRegion(card),
   );
@@ -662,7 +663,7 @@ function activeUpgradeUtility(
   ) {
     utility.add("normal_root_advance_support");
   }
-  const agendas = server.root.filter(
+  const agendas = visibleInstalledRoot(server).filter(
     (card) =>
       card.known !== false &&
       (card.type === "agenda" ||
@@ -740,7 +741,7 @@ function activeUpgradeUtility(
   }
   if (
     isRemoteServerId(serverId) &&
-    (server.root.length > 0 || server.ice.length > 0) &&
+    (visibleInstalledRoot(server).length > 0 || server.ice.length > 0) &&
     signals.has("remote.capacity_support")
   ) {
     utility.add("remote_capacity_support");
@@ -772,7 +773,7 @@ function hasEligibleRestrictedAgenda(
       subtypes.has(normalizedToken(profile.requiredSubtype!)),
     );
   };
-  if (server.root.some(compatible)) return true;
+  if (visibleInstalledRoot(server).some(compatible)) return true;
   if (!isRemoteServerId(server.id) || server.ice.length === 0) return false;
   return (input.playerView.own.gripOrHq ?? []).some(
     (card) =>
@@ -912,7 +913,7 @@ function serverHasScorelineRoot(
   server: VisibleCorpServer | undefined,
 ): boolean {
   return (
-    server?.root.some(
+    visibleInstalledRoot(server).some(
       (card) =>
         card.known === true &&
         (card.type === "agenda" ||

@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import type { CorpRootRezPreparationQuote } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { sanitizeCorpBoardRunProjection } from "./corp-board-run-projection";
@@ -64,7 +65,7 @@ export function validateRootRunStartMovementProjection(q: Quote): void {
       q.iceOrder,
     ) ||
     !sameStructure(
-      destination.root.map((c) => c.instanceId),
+      visibleInstalledRoot(destination).map((c) => c.instanceId),
       q.rootOrder,
     )
   )
@@ -131,7 +132,7 @@ export function validateRootRunStartMovementProjection(q: Quote): void {
     const after = sanitizeCorpBoardRunProjection(route.after, (c) => c);
     if (after.servers.length !== before.servers.length) return fail();
     const receiving = after.servers.find((s) => s.id === q.sourceServerId);
-    const source = receiving?.root.find(
+    const source = visibleInstalledRoot(receiving).find(
       (c) => c.instanceId === q.sourceCardInstanceId,
     );
     if (
@@ -139,7 +140,7 @@ export function validateRootRunStartMovementProjection(q: Quote): void {
       source.maintenance ||
       source.definitionId !== q.sourceDefinitionId ||
       (swap &&
-        receiving?.root[t.sourceRootPosition!]?.instanceId !==
+        visibleInstalledRoot(receiving)[t.sourceRootPosition!]?.instanceId !==
           source.instanceId)
     )
       return fail();

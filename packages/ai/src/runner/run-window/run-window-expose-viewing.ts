@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { isRunId } from "@netgrid/shared";
 import type {
   AiDecisionInput,
@@ -230,7 +231,7 @@ function exposedIceBreakLosesBoundTrash(
     [...remainingIce, exposedIce],
     input.playerView.own.rig ?? [],
     runnerRunWindowCreditBudget(input),
-    server.root,
+    visibleInstalledRoot(server),
     corpAfterRez,
     currentRunPathContext(input),
   );

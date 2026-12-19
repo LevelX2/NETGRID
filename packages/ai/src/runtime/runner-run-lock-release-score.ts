@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "./visible-server-cards";
 import { isRemoteServerId } from "@netgrid/shared";
 import { visibleRunnerPathTraceContext } from "../run-analysis/trace-rules-profile-planning";
 import type {
@@ -246,7 +247,7 @@ function plausibleFollowUpRun(
           input.playerView.own.rig ?? [],
           { excludeStealthCredits },
         ),
-        server.root,
+        visibleInstalledRoot(server),
         input.playerView.opponent.credits,
         {
           ...visibleRunnerPathTraceContext(input),

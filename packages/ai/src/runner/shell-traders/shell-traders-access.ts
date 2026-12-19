@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { visibleRunnerPathTraceContext } from "../../run-analysis/trace-rules-profile-planning";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
@@ -210,7 +211,7 @@ export function assessShellTradersAccess(
         server.ice,
         [...projectedRig, ...cards],
         available,
-        server.root,
+        visibleInstalledRoot(server),
         input.playerView.opponent.credits,
         {
           targetServerId,

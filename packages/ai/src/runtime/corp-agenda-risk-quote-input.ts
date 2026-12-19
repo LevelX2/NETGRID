@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "./visible-server-cards";
 import type {
   CorpAgendaInstallRiskProjection,
   CorpActionRiskProjection,
@@ -18,7 +19,7 @@ export function collectCorpAgendaInstallRiskQuotes(
   },
 ): LegalAction[] {
   if (!view.own.gripOrHq.some((card) => card.type === "agenda") &&
-      !view.servers.some((server) => server.root.some((card) => card.known && card.type === "agenda")))
+      !view.servers.some((server) => visibleInstalledRoot(server).some((card) => card.known && card.type === "agenda")))
     return view.legalActions;
   return view.legalActions.map((action) => {
     if (view.side !== "corp" || action.timingPoint !== "corp_action.main")

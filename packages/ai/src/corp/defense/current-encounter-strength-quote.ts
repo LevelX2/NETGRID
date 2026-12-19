@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -358,7 +359,7 @@ export function assessCurrentEncounterStrength(
     fort && run?.position?.kind === "ice"
       ? fort.ice[run.position.iceIndex]
       : undefined;
-  const source = fort && fort.root.find((c) => c.instanceId === action.source);
+  const source = fort && visibleInstalledRoot(fort).find((c) => c.instanceId === action.source);
   const candidates =
     target?.currentEncounterDefenseQuotes?.filter(
       (q) => q.actionId === action.actionId,

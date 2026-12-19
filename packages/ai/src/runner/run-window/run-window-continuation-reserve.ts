@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { RunnerRunOrigin } from "../../plans/runner-run-origin-contract";
 import type { RunnerRunRiskReassessmentSignal } from "../../plans/runner-tactical-plan-contracts";
@@ -48,7 +49,7 @@ export function fundedRunContinuation(
     currentRunRemainingIce(after),
     after.playerView.own.rig!,
     runnerRunWindowCreditBudget(after),
-    server.root,
+    visibleInstalledRoot(server),
     after.playerView.opponent.credits,
     currentRunPathContext(after),
   );

@@ -1,3 +1,4 @@
+import { allVisibleServerCards } from "../runtime/visible-server-cards";
 import type { PlayerView, VisibleCard } from "@netgrid/shared";
 
 export function visibleCardByInstanceId(
@@ -10,10 +11,7 @@ export function visibleCardByInstanceId(
     ...(playerView.own.rig ?? []),
     ...playerView.own.scoreArea,
   ];
-  const serverCards = playerView.servers.flatMap((server) => [
-    ...server.ice,
-    ...server.root,
-  ]);
+  const serverCards = playerView.servers.flatMap(allVisibleServerCards);
   return [...ownCards, ...serverCards].find(
     (card) => card.instanceId === instanceId,
   );

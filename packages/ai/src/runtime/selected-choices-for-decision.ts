@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "./visible-server-cards";
 import {
   START_OVERLOAD_ADVANCE,
   selectedStartOverloadAdvance,
@@ -569,7 +570,7 @@ function selectedCorpStartRezOptionIdFromEconomyPlan(
     : undefined;
   const [requirement] = action.choiceRequirements ?? [];
   const sourceStillInstalled = input.playerView.servers.some((server) =>
-    server.root.some(
+    visibleInstalledRoot(server).some(
       (card) =>
         card.instanceId === signal?.sourceInstanceId &&
         card.definitionId === signal?.sourceDefinitionId &&
@@ -4465,7 +4466,7 @@ function isExactOptionalRezChoiceQuoteBinding(
     quote?.installedZone === "serverIce"
       ? boundServer?.ice.find((card) => card.instanceId === quote.cardId)
       : quote?.installedZone === "serverRoot"
-        ? boundServer?.root.find((card) => card.instanceId === quote.cardId)
+        ? visibleInstalledRoot(boundServer).find((card) => card.instanceId === quote.cardId)
         : undefined;
   if (
     input.side !== "corp" ||

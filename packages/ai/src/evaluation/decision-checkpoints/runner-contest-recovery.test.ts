@@ -1,3 +1,4 @@
+import { visibleWinningArchivesAccess } from "../../runtime/runner-archives-score";
 import { byCurrentRun, currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { runnerDefenseHandBufferFacts } from "../../runner/defense-recovery/defense-signals";
@@ -334,6 +335,22 @@ describe("Runner contest recovery", () => {
         stateVersion: input.playerView.stateVersion,
       },
     });
+  });
+
+  it("keeps the legal Archives run but withdraws a guaranteed win behind an unknown installation", () => {
+    const input = capturedInput(terminalSpendReplay);
+    const view = input.playerView;
+    const archives = view.servers.find((server) => server.id === "archives")!;
+    archives.root.push(visibleOpponentAgenda(input, 3, archives.id));
+    view.opponent.discardCount++;
+    const run = currentOffer(input, "start_run", "archives");
+    expect(visibleWinningArchivesAccess(input, view.own.credits)).toBe(true);
+    archives.archivesInstalledRoot = [
+      { instanceId: "hidden-archives-root-0", known: false },
+    ];
+    const projected = buildAiDecisionInputDto(input);
+    expect(currentOffer(projected, "start_run", "archives").actionId).toBe(run.actionId);
+    expect(visibleWinningArchivesAccess(projected, view.own.credits)).toBe(false);
   });
 
   it("takes a known payable winning agenda in unprotected Archives", () => {

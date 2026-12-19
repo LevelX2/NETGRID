@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import {
   isCardDefinitionId,
   RUNNER_BAD_PUBLICITY_RESPONSE,
@@ -50,11 +51,11 @@ export function sanitizeCorpMetadata(
       !isExistingRunServerId(m.targetServerId) ||
       !isCardDefinitionId(m.targetDefinitionId) ||
       !servers.some((fort) => fort.id === m.targetServerId &&
-        fort.root.some((c) => c.known && c.controller === "corp" &&
+        visibleInstalledRoot(fort).some((c) => c.known && c.controller === "corp" &&
           c.instanceId === source && c.definitionId === m.targetDefinitionId &&
           (c.rezzed === true) !== isRez)) ||
       (isRez ? sysop !== undefined : (!isCardDefinitionId(m.sourceDefinitionId) ||
-        !servers.some((fort) => fort.root.some((c) => c.known && c.rezzed &&
+        !servers.some((fort) => visibleInstalledRoot(fort).some((c) => c.known && c.rezzed &&
           c.controller === "corp" && c.subtypes?.includes("sysop") &&
           c.instanceId === sysop && c.definitionId === m.sourceDefinitionId))))
     ) throw Error("corp_bad_publicity_response_actor_quote_invalid");
@@ -114,7 +115,7 @@ export function sanitizeCorpMetadata(
       m?.optionKind !== "overload_without_targets" ||
       m.maintenanceSourceCardId !== choice.sourceCardInstanceId ||
       !servers.some((server) =>
-        server.root.some(
+        visibleInstalledRoot(server).some(
           (card) =>
             card.known &&
             card.rezzed &&
@@ -158,7 +159,7 @@ export function sanitizeCorpMetadata(
         !Number.isSafeInteger(m.creditCost) ||
         m.creditCost < 0 ||
         !servers.some((s) =>
-          s.root.some(
+          visibleInstalledRoot(s).some(
             (c) =>
               c.instanceId === m.sourceCardInstanceId &&
               c.known &&
@@ -226,7 +227,7 @@ export function sanitizeCorpMetadata(
     };
     if (choice.source === "corp.exchange_rezzed_upgrade_from_rd") {
       const predecessor = servers
-        .flatMap((server) => server.root)
+        .flatMap(visibleInstalledRoot)
         .find((card) => card.instanceId === m.sourceCardInstanceId);
       if (
         !predecessor ||
@@ -235,7 +236,7 @@ export function sanitizeCorpMetadata(
         !servers.some(
           (server) =>
             server.id === m.targetServerId &&
-            server.root.some(
+            visibleInstalledRoot(server).some(
               (card) => card.instanceId === m.sourceCardInstanceId,
             ),
         )
@@ -354,7 +355,7 @@ export function sanitizeAdvanceReward(
   ) {
     const m = option.metadata;
     const server = servers.find((s) => s.id === m?.targetServerId);
-    const target = server?.root.find(
+    const target = visibleInstalledRoot(server).find(
       (c) => c.instanceId === m?.targetCardInstanceId,
     );
     if (
@@ -368,7 +369,7 @@ export function sanitizeAdvanceReward(
       (m.targetRezQuoteComplete === true &&
         !isNonNegativeSafeInteger(m.targetRezCredits)) ||
       !isNonNegativeSafeInteger(m.sourceRootPosition) ||
-      server!.root.indexOf(target) + 1 !== m.sourceRootPosition
+      visibleInstalledRoot(server).indexOf(target) + 1 !== m.sourceRootPosition
     )
       throw Error("invalid_normal_advance_reward_quote");
     metadata = {

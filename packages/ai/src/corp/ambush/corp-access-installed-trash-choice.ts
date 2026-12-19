@@ -1,4 +1,5 @@
 import { rankHardwareTrashOptionsByLoss } from "../defense/hardware-trash-collateral";
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import type { CorpAmbushSignal } from "../../plans/corp-tactical-plan-contracts";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -31,9 +32,9 @@ export function accessInstalledTrashChoiceSignal(
   const sourceInstanceId = choice.sourceCardInstanceId;
   const sourceDefinitionId = choice.sourceCardDefinitionId;
   const server = input.playerView.servers.find((s) =>
-    s.root.some((c) => c.instanceId === sourceInstanceId),
+    visibleInstalledRoot(s).some((c) => c.instanceId === sourceInstanceId),
   );
-  const card = server?.root.find((c) => c.instanceId === sourceInstanceId);
+  const card = visibleInstalledRoot(server).find((c) => c.instanceId === sourceInstanceId);
   if (
     !server ||
     !card ||

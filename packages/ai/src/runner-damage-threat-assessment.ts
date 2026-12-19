@@ -1,4 +1,5 @@
 import { currentRunBypassesIce } from "./run-analysis/current-run-bypass";
+import { visibleInstalledServerCards, allVisibleServerCards } from "./runtime/visible-server-cards";
 import { isRemoteServerId } from "@netgrid/shared";
 import { isCardDefinitionId, type MatchEventId } from "@netgrid/shared";
 import {
@@ -1567,10 +1568,7 @@ function visibleOpponentCards(input: AiDecisionInput): VisibleCard[] {
     ...(input.playerView.opponent.discardCards ?? []),
     ...(input.playerView.opponent.scoreArea ?? []),
     ...(input.playerView.opponent.rig ?? []),
-    ...input.playerView.servers.flatMap((server) => [
-      ...server.ice,
-      ...server.root,
-    ]),
+    ...input.playerView.servers.flatMap(allVisibleServerCards),
     ...(input.playerView.specialZones?.setAside ?? []),
     ...(input.playerView.specialZones?.removedFromGame ?? []),
   ].filter((card) => card.known !== false);
@@ -1580,12 +1578,7 @@ function activeOpponentCards(input: AiDecisionInput): VisibleCard[] {
   return [
     input.playerView.opponent.identity,
     ...(input.playerView.opponent.rig ?? []),
-    ...input.playerView.servers.flatMap((server) => [
-      ...server.ice,
-      // Archives exposes discarded cards through a virtual root. They remain
-      // deck evidence, but are not installed threats; its protecting ICE is.
-      ...(server.id === "archives" ? [] : server.root),
-    ]),
+    ...input.playerView.servers.flatMap(visibleInstalledServerCards),
   ].filter((card) => card.known !== false);
 }
 

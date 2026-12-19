@@ -1,3 +1,4 @@
+import { allVisibleServerCards } from "../../runtime/visible-server-cards";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import {
   type AiDecisionInput,
@@ -288,10 +289,7 @@ function visibleCorpCardsForPlacement(input: AiDecisionInput): VisibleCard[] {
     ...(view.own.heapOrArchives ?? []),
     ...(view.own.scoreArea ?? []),
     ...(view.own.rig ?? []),
-    ...(view.servers ?? []).flatMap((server) => [
-      ...(server.ice ?? []),
-      ...(server.root ?? []),
-    ]),
+    ...(view.servers ?? []).flatMap(allVisibleServerCards),
     ...(view.specialZones?.setAside ?? []),
     ...(view.specialZones?.removedFromGame ?? []),
   ];

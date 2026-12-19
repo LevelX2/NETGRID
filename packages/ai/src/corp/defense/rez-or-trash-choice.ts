@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
@@ -238,7 +239,7 @@ export function corpRezOrTrashDefenseChoiceSignal(
         serverIce: server.ice.filter(
           (card) => card.instanceId !== ice.instanceId,
         ),
-        serverRoot: server.root,
+        serverRoot: visibleInstalledRoot(server),
         runnerRig,
         ...(input.playerView.specialZones?.setAside !== undefined
           ? { runnerSetAside: input.playerView.specialZones.setAside }
