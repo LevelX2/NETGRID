@@ -50,6 +50,7 @@ import {
   corpWinningScoreSiblingDominates,
 } from "./score-terminal-route-dominance";
 import {
+  corpRemoteHasEngineQuotedReusableScoreFriction,
   corpResidentScoreDefenseBinding,
   corpResidentScoreProjectIdentities,
 } from "./corp-score-defense-continuity";
@@ -290,15 +291,26 @@ export function reconcileCorpScoreProjects({
   const ownAgendas = input.playerView.own.gripOrHq.filter(
     (card) => card.known && visibleCardIsAgenda(input, card),
   ).length;
+  const preparedSites = proposedScoreProjects.filter(
+    (project) =>
+      project.phase === "install_agenda" &&
+      project.serverId !== undefined &&
+      project.serverId !== "new_remote" &&
+      !requiresReprotection(project) &&
+      project.agendaInstanceId !== undefined,
+  );
   const agendaInstancesWithPreparedRemote = new Set(
-    proposedScoreProjects
-      .filter(
-        (project) =>
-          project.phase === "install_agenda" &&
-          project.serverId !== undefined &&
-          project.serverId !== "new_remote" &&
-          !requiresReprotection(project) &&
-          project.agendaInstanceId !== undefined,
+    preparedSites.map((project) => project.agendaInstanceId!),
+  );
+  // A quoted layer already provides staging. A new fort for that agenda
+  // needs an executable install or productive protection, not more staging.
+  const agendasWithReusableIce = new Set(
+    preparedSites
+      .filter((project) =>
+        corpRemoteHasEngineQuotedReusableScoreFriction(
+          input,
+          project.serverId!,
+        ),
       )
       .map((project) => project.agendaInstanceId!),
   );
@@ -318,6 +330,8 @@ export function reconcileCorpScoreProjects({
           candidates,
           project,
           centralDefenseAllocation,
+          project.serverId !== "new_remote" ||
+            !agendasWithReusableIce.has(project.agendaInstanceId),
         ) ||
           corpPreparedScoreProjectHasImmediateFundingSupport(
             input,
@@ -327,16 +341,8 @@ export function reconcileCorpScoreProjects({
     ),
   );
   const agendaInstancesWithActionablePreparedRemote = new Set(
-    proposedScoreProjects
-      .filter(
-        (project) =>
-          project.phase === "install_agenda" &&
-          project.serverId !== undefined &&
-          project.serverId !== "new_remote" &&
-          !requiresReprotection(project) &&
-          project.agendaInstanceId !== undefined &&
-          actionableSites.has(project),
-      )
+    preparedSites
+      .filter((project) => actionableSites.has(project))
       .map((project) => project.agendaInstanceId!),
   );
   const hqAgendaIds = new Set(

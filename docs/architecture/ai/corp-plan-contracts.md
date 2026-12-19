@@ -692,8 +692,11 @@ Die [Standortauswahl](../../../packages/ai/src/corp/score/score-discovery.ts)
 prüft den ausführbaren Schritt oder die sofortige Finanzierung je konkretem
 Vorschlag. Eine fortgeführte Projekt-ID kann mehrere Standorte bezeichnen.
 Eine einzelne wirksame Subroutine am vorhandenen Fort genügt nicht zum
-Ausschluss eines ausführbaren Neubaus. Bindungen der laufenden Agenda und
-der Vorrang eines tatsächlich ausführbaren vorbereiteten Standorts bleiben
+Ausschluss eines ausführbaren Neubaus. Als Vorbereitung für dieselbe Agenda
+zählt sie bereits, wenn das Fort leer und weiterhin nutzbar ist. Dann kommt
+ein neuer Standort nur infrage, wenn die Corp dort die Agenda installieren
+oder den Schutz nachweislich verbessern kann. Die Bindung der laufenden
+Agenda und der Vorrang eines ausführbaren vorbereiteten Standorts bleiben
 erhalten. Ist die ausgewählte Zentrale unmittelbar spielentscheidend
 bedroht und steht bereits ein leeres Außenfort mit ICE bereit, entfällt
 die spekulative Vorbereitung eines weiteren Forts. Defense prüft die
@@ -2695,9 +2698,13 @@ Chooser noch eine neue Schutzgarantie für den restlichen Runpfad.
 
 Bei bekannter terminaler Zentralbedrohung darf eine exakte Aufbauroute an
 einem anderen, nicht terminal bedrohten Fort eine finanzierte qualitative
-ICE-Vorbereitung nicht global unterdrücken. `defense-discovery.ts` erhält
-die Dringlichkeit des Zielorts; der bestehende Staging-Owner prüft weiterhin
-Installationspreis, Rezreserve und tatsächlichen Druck. Eine bedingte innere
+ICE-Vorbereitung nicht global unterdrücken. Ein Schutzauftrag für ein
+Wertungsprojekt behält seinen Vorrang, wenn die bedrohte Zentrale bereits
+einen aktiven Run-Stopp oder eine aktuell bezahlbare Schutzreserve hat.
+Nach dem Ziehen einer Agenda prüft `defense-discovery.ts` die Gefahr am HQ
+mit dem neuen Handbestand. Auf dem letzten Klick muss nach dem Einbau noch
+genug Geld zum Rezzen der zusätzlichen Schicht bleiben. Der bestehende
+Staging-Owner prüft Installationspreis, Rezreserve und tatsächlichen Druck. Eine bedingte innere
 Sperre bleibt bis zur ausgeführten Vorpassage unbekannt und wird nicht zum
 garantierten Runstopp. Die normale LegalAction bewahrt ihren `iceInstallIndex`
 durch den positiven KI-DTO. `auditor.native.test.ts` belegt den bezahlten
