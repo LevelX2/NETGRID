@@ -23,6 +23,12 @@ describe("invitation SMTP", () => {
       configuredAccountMailer("private_internet", send, "off"),
     ).toBeUndefined();
     expect(() =>
+      configuredAccountMailer("private_internet", undefined, "optional"),
+    ).toThrow("invalid_account_email_config");
+    expect(
+      configuredAccountMailer("private_internet", send, "optional"),
+    ).toEqual({ mode: "optional", send });
+    expect(() =>
       configuredAccountMailer("private_internet", undefined, "required"),
     ).toThrow("invalid_account_email_config");
     expect(() =>
@@ -164,7 +170,7 @@ describe("invitation SMTP", () => {
       )!;
       for (const kind of ["verify", "recover", "bind", "changed"] as const) {
         const email = "player@example.org";
-        await mailer(
+        await mailer.send(
           kind === "changed"
             ? { kind, email }
             : { kind, email, token: kind === "bind" ? "12345678" : token },

@@ -94,15 +94,23 @@ function accountMessage(message: AccountMessage, origin: string) {
   }
 }
 
+export type AccountMailConfig = {
+  mode: "optional" | "required";
+  send: AccountMailer;
+};
 export function configuredAccountMailer(
   profile: DeploymentConfig["profile"],
   mailer: AccountMailer | undefined,
   mode = process.env.NETGRID_ACCOUNT_EMAIL,
-) {
+): AccountMailConfig | undefined {
   if (mode === undefined || mode === "off") return undefined;
-  if (mode !== "required" || profile !== "private_internet" || !mailer)
+  if (
+    (mode !== "required" && mode !== "optional") ||
+    profile !== "private_internet" ||
+    !mailer
+  )
     throw Error("invalid_account_email_config");
-  return mailer;
+  return { mode, send: mailer };
 }
 
 type MailInput = InvitationEmail & { expiresAt: string | null };

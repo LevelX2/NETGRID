@@ -1,5 +1,5 @@
 import { AccountEmail } from "./account-email";
-import type { AccountMailer } from "./invitation-mail";
+import type { AccountMailer, AccountMailConfig } from "./invitation-mail";
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import type {
   AccountInviteRecord,
@@ -108,9 +108,13 @@ export class AccountAuthService {
 
   email?: AccountEmail;
 
-  enableEmail(mailer: AccountMailer) {
+  enableEmail(
+    mailer: AccountMailer,
+    mode: AccountMailConfig["mode"] = "required",
+  ) {
     this.email = new AccountEmail(
       this.storage,
+      mode,
       mailer,
       (token) => this.sessions.hashOneTimeToken("email", token),
       () => Date.parse(this.now()),
@@ -452,7 +456,11 @@ export class AccountAuthService {
     | undefined
   > {
     const proof = this.email?.registrationProof(input.verificationToken ?? "");
-    if (this.email && !proof) return undefined;
+    if (
+      !proof &&
+      (this.email?.mode === "required" || input.verificationToken !== undefined)
+    )
+      return undefined;
     const invite = await this.storage.loadInviteByTokenHash(
       proof
         ? proof.inviteHash
@@ -490,7 +498,7 @@ export class AccountAuthService {
       );
       if (result === "unavailable") return undefined;
       if (result === "taken") throw Error("login_name_unavailable");
-      if (proof) this.email?.invalidateRegistration(proof.inviteHash);
+      this.email?.invalidateRegistration(invite.inviteTokenHash);
       const session = await this.sessions.createSession({
         accountId: account.accountId,
         ...(input.deviceLabel ? { deviceLabel: input.deviceLabel } : {}),

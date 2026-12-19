@@ -1,6 +1,6 @@
 import { randomBytes, randomInt } from "node:crypto";
 import type { AccountStorage } from "./account-session";
-import type { AccountMailer } from "./invitation-mail";
+import type { AccountMailer, AccountMailConfig } from "./invitation-mail";
 
 type RegistrationProof = { inviteHash: string; email: string; until: number };
 type Binding = {
@@ -21,6 +21,7 @@ export class AccountEmail {
 
   constructor(
     private readonly storage: AccountStorage,
+    readonly mode: AccountMailConfig["mode"],
     private readonly send: AccountMailer,
     private readonly hash: (token: string) => string,
     private readonly now: () => number,

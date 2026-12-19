@@ -68,114 +68,135 @@ test("existing players can confirm an address in their own session", async ({
 
 const assets = new URL("../../scripts/linux/private-access/", import.meta.url);
 
-for (const enabled of [true, false]) {
-  test(
-    "private login with account mail " + (enabled ? "enabled" : "disabled"),
-    async ({ page }) => {
-      const site = "https://netgrid.test";
-      const token = "T".repeat(43);
-      const proof = "V".repeat(43);
-      const email = "player@example.org";
-      const password = "A synthetic long passphrase";
-      const posts: { path: string; body: unknown }[] = [];
-      const errors: string[] = [];
-      page.on("pageerror", (error) => errors.push(error.message));
-      await page.setViewportSize({ width: 360, height: 800 });
-      await page.route("**/*", (route) => {
-        const request = route.request();
-        const path = new URL(request.url()).pathname;
-        if (path === "/" || path === "/account-access")
-          return route.fulfill({
-            contentType: "text/html; charset=utf-8",
-            body: readFileSync(new URL("_netgrid_login.html", assets)),
-          });
-        if (path === "/access.js" || path === "/access.css")
-          return route.fulfill({
-            contentType: path.endsWith(".js")
-              ? "application/javascript"
-              : "text/css",
-            body: readFileSync(new URL(path.slice(1), assets)),
-          });
-        if (path === "/api/account/access-policy")
-          return route.fulfill({
-            json: { mode: "invite_only", accountEmailEnabled: enabled },
-          });
-        if (request.method() === "POST") {
-          posts.push({ path, body: request.postDataJSON() });
-          return route.fulfill(
-            path.endsWith("activate")
-              ? {
-                  status: 400,
-                  json: { error: { code: "login_name_unavailable" } },
-                }
-              : { json: { accepted: true } },
-          );
-        }
-        return route.abort();
-      });
-      await page.goto(site + "/#invite=" + token);
-      const submit = page.locator("#submit");
-      await expect(submit).toBeEnabled();
-      expect(page.url()).toBe(site + "/");
-      if (!enabled) {
-        await expect(page.getByText("Passwort vergessen?")).toBeHidden();
-        await expect(page.locator("#email")).toBeHidden();
-        await expect(page.locator("#login")).toBeVisible();
-        await expect(submit).toHaveText("Konto aktivieren");
-        return;
+for (const mode of ["optional", "required", "off"]) {
+  test("private login with account mail " + mode, async ({ page }) => {
+    const site = "https://netgrid.test";
+    const token = "T".repeat(43);
+    const proof = "V".repeat(43);
+    const email = "player@example.org";
+    const password = "A synthetic long passphrase";
+    const posts: { path: string; body: unknown }[] = [];
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.route("**/*", (route) => {
+      const request = route.request();
+      const path = new URL(request.url()).pathname;
+      if (path === "/" || path === "/account-access")
+        return route.fulfill({
+          contentType: "text/html; charset=utf-8",
+          body: readFileSync(new URL("_netgrid_login.html", assets)),
+        });
+      if (path === "/access.js" || path === "/access.css")
+        return route.fulfill({
+          contentType: path.endsWith(".js")
+            ? "application/javascript"
+            : "text/css",
+          body: readFileSync(new URL(path.slice(1), assets)),
+        });
+      if (path === "/api/account/access-policy")
+        return route.fulfill({
+          json: { mode: "invite_only", accountEmailMode: mode },
+        });
+      if (request.method() === "POST") {
+        posts.push({ path, body: request.postDataJSON() });
+        return route.fulfill(
+          path.endsWith("activate")
+            ? {
+                status: 400,
+                json: { error: { code: "login_name_unavailable" } },
+              }
+            : { json: { accepted: true } },
+        );
       }
-      await expect(page.locator("#password")).toBeHidden();
-      await page.locator("#email").fill(email);
+      return route.abort();
+    });
+    await page.goto(site + "/#invite=" + token);
+    const submit = page.locator("#submit");
+    await expect(submit).toBeEnabled();
+    expect(page.url()).toBe(site + "/");
+    if (mode === "off") {
+      await expect(page.getByText("Passwort vergessen?")).toBeHidden();
+      await expect(page.locator("#email")).toBeHidden();
+      await expect(page.locator("#login")).toBeVisible();
+      await expect(submit).toHaveText("Konto aktivieren");
+      return;
+    }
+    if (mode === "optional") {
+      await expect(submit).toHaveText("Ohne E-Mail weiter");
+      await expect(page.getByLabel("E-Mail-Adresse (optional)")).toBeVisible();
       await submit.click();
-      await expect(submit).toHaveText("Link erneut senden");
-      expect(posts.pop()).toEqual({
-        path: "/api/account/email/verify",
-        body: { email, token },
-      });
-      await page.goto(site + "/account-access#verify=" + proof);
-      await expect(page.locator("#title")).toHaveText("Spielerkonto anlegen");
-      expect(page.url()).toBe(site + "/account-access");
+      await expect(page.locator("#login")).toBeVisible();
       expect(posts).toHaveLength(0);
-      await page.locator("#login").fill("Testname");
+      await page.getByText("Doch mit E-Mail registrieren").click();
+    } else {
+      await expect(page.locator("#email")).toHaveJSProperty("required", true);
+      await submit.click();
+      expect(posts).toHaveLength(0);
+    }
+    await expect(page.locator("#password")).toBeHidden();
+    await page.locator("#email").fill(email);
+    await submit.click();
+    await expect(submit).toHaveText("Link erneut senden");
+    expect(posts.pop()).toEqual({
+      path: "/api/account/email/verify",
+      body: { email, token },
+    });
+    await page.goto(site + "/account-access#verify=" + proof);
+    await expect(page.locator("#title")).toHaveText("Spielerkonto anlegen");
+    expect(page.url()).toBe(site + "/account-access");
+    expect(posts).toHaveLength(0);
+    await page.locator("#login").fill("Testname");
+    await page.locator("#password").fill(password);
+    await page.locator("#repeat").fill(password);
+    await submit.click();
+    await expect(page.getByRole("status")).toContainText("vergeben");
+    expect(posts.pop()).toEqual({
+      path: "/api/account/email/activate",
+      body: { token: proof, loginName: "Testname", password },
+    });
+    await page.getByRole("button", { name: "Passwort vergessen?" }).click();
+    await page.locator("#email").fill(email);
+    await submit.click();
+    await expect(page.getByRole("status")).toContainText("Wenn die Adresse");
+    expect(posts.pop()).toEqual({
+      path: "/api/account/email/forgot",
+      body: { email },
+    });
+    await page.goto(site + "/account-access#recover=" + token);
+    await expect(page.locator("#title")).toHaveText("Neues Passwort festlegen");
+    expect(page.url()).toBe(site + "/account-access");
+    await page.locator("#password").fill(password);
+    await page.locator("#repeat").fill("something else");
+    await submit.click();
+    await expect(page.getByRole("status")).toContainText("stimmen nicht");
+    expect(posts).toHaveLength(0);
+    await page.locator("#repeat").fill(password);
+    await submit.click();
+    await expect(page.getByRole("status")).toContainText("Passwort geändert");
+    expect(posts.pop()).toEqual({
+      path: "/api/account/resets/accept",
+      body: { token, newPassword: password },
+    });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+    if (mode === "optional") {
+      await page.goto(site + "/#invite=" + token);
+      await expect(submit).toHaveText("Ohne E-Mail weiter");
+      await submit.click();
+      await page.locator("#login").fill("Robin");
       await page.locator("#password").fill(password);
       await page.locator("#repeat").fill(password);
       await submit.click();
-      await expect(page.getByRole("status")).toContainText("vergeben");
+      await expect.poll(() => posts.length).toBe(1);
       expect(posts.pop()).toEqual({
-        path: "/api/account/email/activate",
-        body: { token: proof, loginName: "Testname", password },
+        path: "/api/account/invites/" + token + "/accept",
+        body: { loginName: "Robin", password },
       });
-      await page.getByRole("button", { name: "Passwort vergessen?" }).click();
-      await page.locator("#email").fill(email);
-      await submit.click();
-      await expect(page.getByRole("status")).toContainText("Wenn die Adresse");
-      expect(posts.pop()).toEqual({
-        path: "/api/account/email/forgot",
-        body: { email },
-      });
-      await page.goto(site + "/account-access#recover=" + token);
-      await expect(page.locator("#title")).toHaveText(
-        "Neues Passwort festlegen",
-      );
-      expect(page.url()).toBe(site + "/account-access");
-      await page.locator("#password").fill(password);
-      await page.locator("#repeat").fill("something else");
-      await submit.click();
-      await expect(page.getByRole("status")).toContainText("stimmen nicht");
-      expect(posts).toHaveLength(0);
-      await page.locator("#repeat").fill(password);
-      await submit.click();
-      await expect(page.getByRole("status")).toContainText("Passwort geändert");
-      expect(posts.pop()).toEqual({
-        path: "/api/account/resets/accept",
-        body: { token, newPassword: password },
-      });
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth <= window.innerWidth,
-        ),
-      ).toBe(true);
-      expect(errors).toEqual([]);
-    },
-  );
+    }
+    expect(errors).toEqual([]);
+  });
 }

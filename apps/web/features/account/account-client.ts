@@ -33,7 +33,7 @@ export type AccountAccessMode = "invite_only" | "simple" | "protected";
 export type AccountAccessPolicy = {
   issueReportingEnabled?: boolean;
   invitationMailEnabled?: boolean;
-  accountEmailEnabled?: boolean;
+  accountEmailMode?: "off" | "optional" | "required";
   mode: AccountAccessMode;
   source: "configured_default" | "persisted";
   selfServiceEnabled: boolean;
