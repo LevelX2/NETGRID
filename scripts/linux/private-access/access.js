@@ -23,57 +23,120 @@ const password = byId("password");
 const repeat = byId("repeat");
 const code = byId("code");
 const login = byId("login");
+const email = byId("email");
 const modes = {
   login: "Anmelden",
   invite: "Einladung einlösen",
+  verify: "E-Mail-Adresse bestätigen",
+  activate: "Spielerkonto anlegen",
+  forgot: "Passwort vergessen?",
   reset: "Passwort zurücksetzen",
+  recover: "Neues Passwort festlegen",
 };
 const buttons = document.querySelectorAll("nav button");
+const validToken = /^[A-Za-z0-9_-]{43}$/;
 let mode;
+let enabled = false;
 function select(next, token = "") {
-  mode = next;
+  mode = enabled && next === "invite" ? "verify" : next;
   form.reset();
   statusLine.textContent = "";
   const loggingIn = mode === "login";
+  const request = mode === "verify" || mode === "forgot";
+  const signup = mode === "invite" || mode === "activate";
+  const needsCode = mode !== "forgot" && !loggingIn;
   byId("title").textContent = modes[mode];
-  submit.textContent = mode === "invite" ? "Konto aktivieren" : modes[mode];
-  byId("loginField").hidden = login.disabled = mode === "reset";
-  byId("loginLabel").textContent =
-    mode === "invite" ? "Spielername wählen" : "Anmeldename";
-  byId("nameHint").hidden = mode !== "invite";
-  code.disabled = loggingIn;
-  byId("codeField").hidden =
-    loggingIn || (mode === "invite" && /^[A-Za-z0-9_-]{43}$/.test(token));
-  byId("repeatField").hidden = repeat.disabled = loggingIn;
-  byId("hint").hidden = loggingIn;
-  repeat.required = code.required = !loggingIn;
+  submit.textContent = signup
+    ? "Konto aktivieren"
+    : request
+      ? "Link senden"
+      : modes[mode];
+  byId("loginField").hidden = login.disabled = !loggingIn && !signup;
+  byId("loginLabel").textContent = signup
+    ? "Spielername wählen"
+    : "Anmeldename";
+  byId("nameHint").hidden = !signup;
+  byId("emailField").hidden = email.disabled = !request;
+  byId("emailHint").hidden = !request;
+  byId("emailHint").textContent =
+    mode === "verify"
+      ? "Über den Link in der E-Mail wählst du deinen Spielernamen und dein Passwort. Deine Einladung bleibt bis dahin gültig."
+      : "Gib die bestätigte E-Mail-Adresse deines Spielerkontos ein.";
+  code.disabled = !needsCode;
+  byId("codeField").hidden = !needsCode || validToken.test(token);
+  byId("passwordField").hidden = password.disabled = request;
+  byId("repeatField").hidden = repeat.disabled = loggingIn || request;
+  byId("hint").hidden = loggingIn || request;
+  repeat.required = !repeat.disabled;
+  code.required = needsCode;
   byId("codeField").querySelector("span").textContent =
-    mode === "reset" ? "Rücksetzcode" : "Einladungscode";
+    mode === "reset" || mode === "recover"
+      ? "Rücksetzcode"
+      : mode === "activate"
+        ? "Bestätigungscode"
+        : "Einladungscode";
   byId("passwordLabel").textContent = loggingIn ? "Passwort" : "Neues Passwort";
   password.autocomplete = loggingIn ? "current-password" : "new-password";
   code.value = token;
-  for (const button of buttons) button.hidden = button.dataset.mode === mode;
+  for (const button of buttons) {
+    const target = button.dataset.mode;
+    button.hidden =
+      target === mode ||
+      (target === "forgot" && !enabled) ||
+      (target === "invite" && mode === "verify") ||
+      (target === "reset" && enabled && mode !== "forgot");
+  }
+}
+function busy(value) {
+  for (const button of [submit, ...buttons]) button.disabled = value;
 }
 for (const button of buttons)
   button.onclick = () => select(button.dataset.mode);
-const query = new URLSearchParams(location.hash.slice(1) || location.search);
-const initial = query.has("invite")
-  ? "invite"
-  : query.has("reset")
-    ? "reset"
-    : "login";
-select(initial, query.get(initial) || "");
-if (initial !== "login") history.replaceState(null, "", "/");
+async function start() {
+  busy(true);
+  const query = new URLSearchParams(location.hash.slice(1) || location.search);
+  const key = ["verify", "recover", "invite", "reset"].find((k) =>
+    query.has(k),
+  );
+  if (key) history.replaceState(null, "", location.pathname);
+  try {
+    const response = await fetch("/api/account/access-policy", {
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) throw Error("policy_unavailable");
+    enabled = (await response.json()).accountEmailEnabled === true;
+    if ((key === "verify" || key === "recover") && !enabled)
+      throw Error("email_unavailable");
+    select(
+      key === "verify" ? "activate" : key || "login",
+      key ? query.get(key) : "",
+    );
+    busy(false);
+  } catch {
+    select("login");
+    statusLine.textContent =
+      "Kontozugang konnte nicht geladen werden. Öffne den Link erneut oder lade die Seite neu.";
+    submit.disabled = false;
+  }
+}
+// Following a second mail link in the same tab changes only the fragment.
+window.addEventListener("hashchange", () => {
+  if (location.hash) void start();
+});
+void start();
+
 form.onsubmit = async (event) => {
   event.preventDefault();
   if (submit.disabled) return;
   statusLine.textContent = "";
   const token = code.value.trim();
-  if (mode !== "login") {
-    if (!/^[A-Za-z0-9_-]{43}$/.test(token)) {
-      statusLine.textContent = "Bitte gib den vollständigen Code ein.";
-      return;
-    }
+  if (!code.disabled && !validToken.test(token)) {
+    statusLine.textContent = "Bitte gib den vollständigen Code ein.";
+    return;
+  }
+  if (!repeat.disabled) {
     if (password.value !== repeat.value) {
       statusLine.textContent = "Die Passwörter stimmen nicht überein.";
       return;
@@ -83,14 +146,20 @@ form.onsubmit = async (event) => {
       return;
     }
   }
-  const route = mode === "login" ? "login" : mode + "s/" + token + "/accept";
-  const data =
-    mode === "login"
-      ? { loginName: login.value.trim(), password: password.value }
-      : mode === "invite"
-        ? { loginName: login.value.trim(), password: password.value }
-        : { newPassword: password.value };
-  for (const button of [submit, ...buttons]) button.disabled = true;
+  const credentials = {
+    loginName: login.value.trim(),
+    password: password.value,
+  };
+  const [route, data] = {
+    login: ["login", credentials],
+    invite: ["invites/" + token + "/accept", credentials],
+    reset: ["resets/" + token + "/accept", { newPassword: password.value }],
+    verify: ["email/verify", { token, email: email.value.trim() }],
+    activate: ["email/activate", { token, ...credentials }],
+    forgot: ["email/forgot", { email: email.value.trim() }],
+    recover: ["resets/accept", { token, newPassword: password.value }],
+  }[mode];
+  busy(true);
   try {
     const response = await fetch("/api/account/" + route, {
       method: "POST",
@@ -101,18 +170,27 @@ form.onsubmit = async (event) => {
       cache: "no-store",
     });
     if (response.ok) {
-      if (mode === "reset") {
+      if (!response.headers.get("content-type")?.includes("application/json"))
+        throw Error("unexpected_response");
+      if (mode === "verify" || mode === "forgot") {
+        statusLine.textContent =
+          (mode === "verify"
+            ? "Für eine freie Adresse erhältst du einen Link, der 30 Minuten gilt."
+            : "Wenn die Adresse bestätigt ist, erhältst du einen Link, der eine Stunde gilt.") +
+          " Prüfe auch den Spamordner. Du kannst nach einer Minute erneut anfordern.";
+        submit.textContent = "Link erneut senden";
+        return;
+      }
+      if (mode === "reset" || mode === "recover") {
         select("login");
         statusLine.textContent =
           "Passwort geändert. Du kannst dich jetzt anmelden.";
         return;
       }
-      if (!response.headers.get("content-type")?.includes("application/json"))
-        throw Error("unexpected_response");
-      location.replace(location.href);
+      location.replace("/");
       return;
     }
-    if (response.status === 400 && mode === "invite") {
+    if (response.status === 400 && (mode === "invite" || mode === "activate")) {
       const { error } = await response.json();
       statusLine.textContent =
         error?.code === "login_name_unavailable"
@@ -128,16 +206,14 @@ form.onsubmit = async (event) => {
         : response.status === 401
           ? "Anmeldename oder Passwort stimmt nicht."
           : response.status === 404
-            ? mode === "invite"
-              ? "Diese Einladung ist ungültig, gesperrt oder bereits verwendet."
-              : "Dieser Rücksetzcode ist ungültig, abgelaufen oder bereits verwendet."
+            ? "Dieser Link oder Code ist ungültig, abgelaufen oder bereits verwendet. Fordere bei Bedarf einen neuen Link an."
             : response.status === 400
-              ? "Bitte prüfe deine Eingaben und die Passwortregeln."
+              ? "Bitte prüfe deine Eingaben."
               : "Der Zugang ist gerade nicht verfügbar.";
   } catch {
     statusLine.textContent =
       "Verbindung fehlgeschlagen. Bitte versuche es erneut.";
   } finally {
-    for (const button of [submit, ...buttons]) button.disabled = false;
+    busy(false);
   }
 };

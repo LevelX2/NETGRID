@@ -50,6 +50,61 @@ export function isMailRequest(body: unknown): body is InvitationEmail {
   );
 }
 
+type AccountMessage = { email: string } & (
+  | { kind: "verify" | "recover" | "bind"; token: string }
+  | { kind: "changed" }
+);
+export type AccountMailer = (message: AccountMessage) => Promise<void>;
+
+function accountMessage(message: AccountMessage, origin: string) {
+  switch (message.kind) {
+    case "verify":
+      return {
+        subject: "NETGRID · E-Mail-Adresse bestätigen",
+        text:
+          "Bestätige deine E-Mail-Adresse, indem du über diesen Link deinen Spielernamen und dein Passwort festlegst. Der Link gilt einmalig für 30 Minuten.\n\n" +
+          origin +
+          "/account-access#verify=" +
+          message.token +
+          "\n\nWenn du dich nicht registrieren möchtest, ignoriere diese Nachricht.",
+      };
+    case "bind":
+      return {
+        subject: "NETGRID · Bestätigungscode",
+        text:
+          "Gib diesen Code im Bereich Sicherheit deines Spielerkontos ein. Er gilt für 15 Minuten.\n\n" +
+          message.token +
+          "\n\nGib den Code nicht weiter. Falls du ihn nicht angefordert hast, ignoriere diese Nachricht.",
+      };
+    case "recover":
+      return {
+        subject: "NETGRID · Passwort zurücksetzen",
+        text:
+          "Mit diesem einmaligen Link kannst du innerhalb einer Stunde ein neues Passwort festlegen.\n\n" +
+          origin +
+          "/account-access#recover=" +
+          message.token +
+          "\n\nFalls du das nicht angefordert hast, ignoriere diese Nachricht. Dein Passwort bleibt unverändert.",
+      };
+    case "changed":
+      return {
+        subject: "NETGRID · Passwort geändert",
+        text: "Dein NETGRID-Passwort wurde geändert. Alle bisherigen Sitzungen wurden beendet. Falls du das nicht selbst warst, setze dein Passwort sofort zurück und informiere die Serververwaltung.",
+      };
+  }
+}
+
+export function configuredAccountMailer(
+  profile: DeploymentConfig["profile"],
+  mailer: AccountMailer | undefined,
+  mode = process.env.NETGRID_ACCOUNT_EMAIL,
+) {
+  if (mode === undefined || mode === "off") return undefined;
+  if (mode !== "required" || profile !== "private_internet" || !mailer)
+    throw Error("invalid_account_email_config");
+  return mailer;
+}
+
 type MailInput = InvitationEmail & { expiresAt: string | null };
 export type InvitationMailer = (message: MailInput) => Promise<void>;
 
@@ -105,7 +160,7 @@ function render(
 export function configuredInvitationMailer(
   config: DeploymentConfig,
   env: NodeJS.ProcessEnv = process.env,
-): InvitationMailer | undefined {
+): ((message: MailInput | AccountMessage) => Promise<void>) | undefined {
   const {
     NETGRID_SMTP_HOST: host,
     NETGRID_SMTP_PORT: rawPort,
@@ -163,16 +218,21 @@ export function configuredInvitationMailer(
       from: { name: "NETGRID", address: from },
       to: { name: "", address: message.email },
       envelope: { from: bounce ?? from, to: [message.email] },
-      attachments: [
-        {
-          cid: "netgrid-wordmark",
-          filename: "NETGRID.png",
-          content: wordmark,
-          contentType: "image/png",
-          contentDisposition: "inline",
-        },
-      ],
-      ...render(message, url.origin, config.profile === "private_internet"),
+      attachments:
+        "kind" in message
+          ? []
+          : [
+              {
+                cid: "netgrid-wordmark",
+                filename: "NETGRID.png",
+                content: wordmark,
+                contentType: "image/png",
+                contentDisposition: "inline",
+              },
+            ],
+      ...("kind" in message
+        ? accountMessage(message, url.origin)
+        : render(message, url.origin, config.profile === "private_internet")),
     });
     if (info.accepted.length !== 1 || info.rejected.length)
       throw Error("invitation_mail_unconfirmed");

@@ -10,6 +10,7 @@ import {
   resetTokenFromLocation,
 } from "./account-client";
 import type { ReturnTypeOfUseAccountSession } from "./account-types";
+import { AccountEmailForm } from "./AccountEmailForm";
 import { RegistrationManager } from "./RegistrationManager";
 import { InvitationForm } from "./InvitationForm";
 import { AccountStatisticsPanel } from "./AccountStatisticsPanel";
@@ -153,6 +154,13 @@ export function AccountPanel({
           <details className="accountSegment">
             <summary>{t("security")}</summary>
             <div className="accountSegmentContent">
+              {accountSession.accessPolicy?.accountEmailEnabled &&
+              accountSession.csrfToken ? (
+                <AccountEmailForm
+                  key={accountSession.account.accountId}
+                  csrfToken={accountSession.csrfToken}
+                />
+              ) : null}
               <div className="accountActions">
                 <button
                   className="button"
