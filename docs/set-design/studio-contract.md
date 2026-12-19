@@ -136,6 +136,13 @@ Die Koordination liest die drei Berichte und prüft Widersprüche gezielt an
 den betreffenden Karten. Die vier Berichte ändern weder Karten noch Freigaben.
 Echte Partien und eine menschliche Entscheidung sind eigenständige Nachweise.
 
+**Prüfungen** zählt pro abgeschlossener Prüfung die offenen Befunde der
+Koordination. Eine Empfehlung kann zurückgestellt, verworfen oder erneut
+geöffnet werden. Erst eine bestätigte Auswahl im Grunddesign oder die
+Freigabe einer konkreten Entwurfsfassung im geprüften Set ordnet ihr einen
+Folgeauftrag zu. Ein Wechsel der Studiofassung erhält abgeschlossene
+Prüfberichte mit ihrem ursprünglichen Stand.
+
 Die Umsetzung markiert Karten mit tatsächlich laufender Workeraufgabe grün
 und mit „Wird gerade bearbeitet“, auch wenn ihr Inhalt eingeklappt ist.
 Wartende oder angehaltene Karten erhalten diese Markierung nicht. „Karten“

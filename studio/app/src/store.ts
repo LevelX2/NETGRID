@@ -134,7 +134,12 @@ import {
   textValue,
   validateResult,
 } from "./validation.ts";
+import {
+  reviewRecommendations,
+  type ReviewDecision,
+} from "./review-recommendations.ts";
 export type State = {
+  recommendationDecisions?: Record<string, ReviewDecision>;
   previousRuns?: Run[];
   schemaVersion: 2;
   revision: number;
@@ -459,6 +464,13 @@ export class StudioStore {
       for (const task of state.tasks)
         if (
           task.runId === state.run?.id &&
+          // Completed assessments remain bound to their saved edition across runtime updates.
+          !(
+            state.run?.assessment &&
+            state.run.status === "review_ready" &&
+            task.status === "accepted" &&
+            task.result
+          ) &&
           !(task.supersededSetReview && obsoleteReview(task)) &&
           // A completed project report keeps its original inputs and meaning.
           // Current card/rule hashes decide whether it still covers the work;
@@ -5123,6 +5135,7 @@ export class StudioStore {
       usageCoverage: this.usageCoverage(
         state.tasks.filter((task) => task.runId === state.run?.id),
       ),
+      recommendations: reviewRecommendations(state),
       previousRuns: state.previousRuns ?? [],
       revision: state.revision,
       serverTime: this.iso(),

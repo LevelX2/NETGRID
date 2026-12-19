@@ -87,6 +87,16 @@ Die Transaktion umfasst auch die vier Aufgaben. Wiederholungen und
 historische Prüfungen verwenden dieselben Unterlagen. Aktuelle Karten
 benötigen keinen Import in die Entwurfshistorie.
 
+`review-recommendations.ts` bildet die Empfehlungen aus den angenommenen
+Koordinationsberichten abgeschlossener Setprüfungen. Der Index enthält
+Kategorie, Lauf, Aufgabe und Position. Der Browser lädt ältere Berichte
+erst beim Öffnen. Entscheidungen in `state.recommendationDecisions` binden
+Lauf, Aufgabe, Eingabe, Versuch und Befund. `decide_recommendation` setzt
+den Bearbeitungsstatus. Mit `recommendationId` speichern `start_basic_design`
+und `approve_basic_design_card` die Übergabe zusammen mit dem Folgeauftrag in
+derselben Transaktion. Der ursprüngliche Prüfbericht bleibt an seine
+Kartenfassung gebunden.
+
 Der Browser fordert mit `X-Studio-View: workspace` offene Arbeit und
 Archivzähler an. `/api/archive` liefert die angeforderte Seite.
 `task.activity` bleibt ein gespeichertes Ereignis und erhält eine eigene

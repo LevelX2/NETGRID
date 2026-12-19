@@ -164,6 +164,12 @@ export function workspace(store: WorkspaceContext) {
     ),
     archive,
     designSets: [...designSets.values()],
+    reviewProjects: Object.fromEntries(
+      projectSets(
+        { sessions: snapshot.basicDesignOrders, currentId: null },
+        snapshot.setProject?.project.id,
+      ),
+    ),
     designEditions: snapshot.basicDesignOrders.flatMap((order) =>
       order.edition && !order.sourceOrderId
         ? [{ edition: order.edition, title: order.title ?? order.set.title }]
@@ -261,11 +267,12 @@ export function designOptions(store: WorkspaceContext) {
       return {
         id,
         ...(registered ? { edition: pool.digest } : {}),
-        targets: targets.map(({ id, title, side, cardType }) => ({
-          id,
-          title,
-          side,
-          cardType,
+        targets: targets.map((target) => ({
+          id: target.id,
+          title: target.title,
+          side: target.side,
+          cardType: target.cardType,
+          ...("number" in target ? { number: target.number } : {}),
         })),
       };
     });

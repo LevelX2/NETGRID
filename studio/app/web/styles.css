@@ -527,6 +527,7 @@
     color: var(--muted);
     border-radius: 5px;
   }
+  #nav-review-count[data-state="stale"],
   .nav-card-count[data-state="stale"] {
     opacity: 0.65;
   }
