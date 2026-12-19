@@ -20,10 +20,27 @@ import {
 afterEach(resetResidentPlanPortfolioMemory);
 
 const corp = standardSnapshot("standard_corp_chrome_rush_bureau");
-function position(credits: number) {
+const runner = standardSnapshot("standard_runner_rd_express");
+type BreakableHq = { cash: number; defendedRd?: boolean };
+
+function position(credits: number, attack?: BreakableHq) {
   const start = createGameAfterSetup({
     seed: "score-cashout-reserve",
     agendaPointsToWin: 3,
+    ...(attack
+      ? {
+          runnerDeck: {
+            id: runner.sourceDeckId,
+            side: "runner" as const,
+            name: runner.name,
+            identity: runner.identityCardId,
+            cards: runner.cards.map(({ cardId, quantity }) => ({
+              id: cardId,
+              quantity,
+            })),
+          },
+        }
+      : {}),
     corpDeck: {
       id: corp.sourceDeckId,
       side: "corp",
@@ -50,8 +67,22 @@ function position(credits: number) {
     .withCorpCredits(credits)
     .withCorpHqSize(0)
     .withCorpRemoteRoot("r1", 418)
-    .withCorpRemoteRoot("r2", 559)
-    .withCorpIceOnServer("hq", 464);
+    .withCorpRemoteRoot("r2", 559);
+  if (attack) {
+    fixture
+      .withCorpIceOnServer("hq", 444)
+      .withCorpIceOnServer("hq", 450)
+      .withRunnerProgramInstalled(141)
+      .withRunnerCredits(attack.cash);
+    state.runner.memoryUsed = 1;
+    if (attack.defendedRd) {
+      fixture
+        .withRezzedCorpIceOnServer("rd", 464)
+        .withRezzedCorpIceOnServer("rd", 482)
+        .withRunnerProgramInstalled(226);
+      state.runner.memoryUsed = 2;
+    }
+  } else fixture.withCorpIceOnServer("hq", 464);
   for (const id of [517, 432, 426, 413, 415, 406]) fixture.withCorpCardInHq(id);
   return state;
 }
@@ -61,8 +92,8 @@ const current = (state: ReturnType<typeof position>) =>
     ownDeckSnapshot: corp,
   });
 
-function decisionAt(credits: number) {
-  const state = position(credits);
+function decisionAt(credits: number, attack?: BreakableHq) {
+  const state = position(credits, attack);
   const input = current(state);
   const agenda = state.corp.servers.find((s) => s.id === "r1")!.root[0]!;
   const advance = input.legalActions.find(
@@ -82,7 +113,7 @@ function decisionAt(credits: number) {
     terminalOnly: true,
   });
   expect(claims).toMatchObject([
-    { serverId: "hq", credits: 4, terminal: true },
+    { serverId: "hq", credits: attack ? 6 : 4, terminal: true },
   ]);
   const { decision, portfolio, plan, executor } =
     scoreCheckpointDecision(input);
@@ -136,9 +167,12 @@ it("keeps both score refusals at their own credit horizons below the HQ reserve"
   expectScoreCheckpointReplay(state, next);
 });
 
-it("admits the distributed route exactly at the HQ reserve and scores through native choices", () => {
+function expectFreeCloseout(
+  start: ReturnType<typeof decisionAt>,
+  balance: number,
+) {
   const { state, agenda, advance, operation, signal, decision, executor } =
-    decisionAt(6);
+    start;
   expect(executor.moduleId).toBe("corp.score_agenda");
   expect(decision.actionId).toBe(operation.actionId);
   expect(signal.rejectedCounterCashout).toBeUndefined();
@@ -151,6 +185,56 @@ it("admits the distributed route exactly at the HQ reserve and scores through na
     next = applyScoreCheckpointDecision(next, chooseAiAction(current(next)));
   }
   expect(next.corp.scoreArea).toContain(agenda);
-  expect(next.corp.credits).toBe(4);
+  expect(next.corp.credits).toBe(balance);
   expectScoreCheckpointReplay(state, next);
+}
+
+it("admits the distributed route exactly at the HQ reserve and scores through native choices", () => {
+  expectFreeCloseout(decisionAt(6), 4);
 });
+
+// Two HQ walls cost 6 to rez and 4 to break. With 5 after scoring the
+// Corp can still rez the stronger wall for 4, costing the Runner 3.
+// Two run clicks leave at most two income clicks. R&D costs another 5.
+it.each([
+  { cash: 3, defendedRd: false, reason: "the immediate HQ attack" },
+  {
+    cash: 5,
+    defendedRd: false,
+    reason: "a repeat HQ attack (7 available, 8 needed)",
+  },
+  { cash: 6, defendedRd: true, reason: "HQ then R&D (8 available, 9 needed)" },
+])(
+  "retains the extra layer when it prevents $reason",
+  ({ cash, defendedRd }) => {
+    const { state, advance, operation, signal, decision } = decisionAt(7, {
+      cash,
+      defendedRd,
+    });
+    expect(signal).toMatchObject({
+      feasible: false,
+      routeAssessment: "corp_same_turn_score_consumes_funded_defense_reserve",
+      rejectedCounterCashout: {
+        actionId: operation.actionId,
+        evidenceCode: expect.stringMatching(
+          /^corp_same_turn_score_consumes_funded_defense_reserve:5:/,
+        ),
+      },
+    });
+    expect([advance.actionId, operation.actionId]).not.toContain(
+      decision.actionId,
+    );
+    expectScoreCheckpointReplay(
+      state,
+      applyScoreCheckpointDecision(state, decision),
+    );
+  },
+);
+
+it.each([
+  { cash: 6, defendedRd: false },
+  { cash: 7, defendedRd: true },
+])(
+  "scores freely when both attacks already fit at $cash credits (R&D defended $defendedRd)",
+  (attack) => expectFreeCloseout(decisionAt(7, attack), 5),
+);
