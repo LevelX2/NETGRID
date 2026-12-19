@@ -427,6 +427,7 @@ Einstellung mit `git config --local --get netgrid.workRoot` prüfen.
 git config --local netgrid.workRoot "$Arbeitsordner"
 node scripts/netgrid-work.mjs init
 node scripts/netgrid-work.mjs check
+node scripts/netgrid-work.mjs usage
 ```
 
 `init` legt fehlende Unterordner an und erhält deren Inhalt.
@@ -449,7 +450,40 @@ keine Jobverzeichnisse. Eine pauschale Bereinigung des Arbeitsordners
 ist unzulässig. Die [Testpfade](testing.md#temporäre-sqlite--und-testpfade) und
 [neuen Selbstspielserver](ai-selfplay-evidence-registry.md#neue-isolierte-selbstspielserver)
 verwenden diese Zuordnung. Laufende Jobs, bestehende Daten, die zentrale
-Registry, Sicherungen und die tägliche Speicherprüfung bleiben unverändert.
+Registry und vorhandene Sicherungen behalten ihren Platz. Die tägliche
+Speicherprüfung berücksichtigt auch den konfigurierten Arbeitsordner.
+
+### Speicherbelegung und Schutz der Sicherungen
+
+`node scripts/netgrid-work.mjs usage` liest die Größen der Dateien unter
+den acht Arbeitsbereichen und beiden Sicherungszielen. Es meldet freie
+Bytes auf dem Laufwerk, logische Dateigrößen, die Anzahl der Dateien und
+übersprungene Verknüpfungen. Während der Aufnahme verschwundene Pfade
+werden gezählt. Die Größen sind eine Momentaufnahme. Gemeinsame physische
+Blöcke, etwa bei Hardlinks, können mehrfach gezählt werden.
+
+Die JSON-Prüfliste von `scripts/cleanup-netgrid-workspace.ps1` enthält
+dieselbe Übersicht unter `workStorage`. In der CSV stehen weiterhin die
+einzeln prüfbaren Kandidaten. Der gesamte Sicherungsbereich, Selbstspiele,
+Protokolle, dauerhafte Temp-Ordner und Build-Caches bleiben geschützt.
+Ausschließlich bekannte einzelne Jobordner unter `Playwright`, `Tests`,
+`Releases` und `ImageProcessing` kommen für eine manuelle Prüfung infrage.
+Sie gehören nie zu `-AllReady`. Laufende Prozesse, Alter, sensible Inhalte,
+Verweise, Schutzlisten und erneute Fingerabdrücke werden wie bei anderen
+temporären Dateien geprüft. Auch ein Eintrag mit Status `review` ist keine
+Löschfreigabe. Einzellöschungen benötigen eine aktuelle Auswahl per ID,
+Inhaltsprüfung und ausdrückliche Bestätigung.
+
+[KI-Sicherungen](ai-selfplay-evidence-registry.md#bericht-und-sicherung) und
+[Spielersicherungen](account-alpha-operations.md#backup-und-wiederherstellung)
+sind von der Bereinigung ausgeschlossen. Bei der Übernahme älterer Sicherungen
+in einen neuen Archivordner die Quellstruktur samt SQLite-Begleitdateien
+erhalten. Keine laufende Datenbank kopieren. Für eine aktive Datenbank den
+jeweiligen Online-Sicherungsbefehl verwenden. Vor jeder gesondert bestätigten
+Entfernung die unveränderte Quelle, die Prüfsummen aller Kopien, die
+Lesbarkeit mit SQLite und die Verwendung in Berichten und laufenden Jobs
+prüfen. Bei Abweichungen die zusammengehörigen Dateien erhalten.
+Die zweite SSD schützt nicht vor Verlust des gesamten Rechners.
 
 ### Builds, Caches und Diagnoseausgaben
 

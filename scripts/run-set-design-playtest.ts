@@ -9,6 +9,7 @@
  * never re-simulated. Changing a job/source/deck binding requires a new assignment.
  */
 import { execFileSync } from "node:child_process";
+import { workDirectories } from "./netgrid-work.mjs";
 import {
   closeSync,
   existsSync,
@@ -561,11 +562,22 @@ export async function runPlaytest(options: PlaytestRunOptions): Promise<{
       ["complete-job", "--job-id", assignment.jobId, "--status", "completed"],
       state.databasePath,
     );
-    const backup = resolve(
-      dirname(state.databasePath),
-      "backups/ai-selfplay-evidence-latest.sqlite",
-    );
-    registryCommand(root, ["backup", "--output", backup], state.databasePath);
+    const managed =
+      !options.registryDb && workDirectories({ cwd: root, optional: true });
+    const backup: string = registryCommand(
+      root,
+      managed
+        ? ["backup"]
+        : [
+            "backup",
+            "--output",
+            resolve(
+              dirname(state.databasePath),
+              "backups/ai-selfplay-evidence-latest.sqlite",
+            ),
+          ],
+      state.databasePath,
+    ).outputPath;
     const checks = registryCommand(
       root,
       ["check", "--json"],

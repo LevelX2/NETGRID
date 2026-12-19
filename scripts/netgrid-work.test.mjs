@@ -22,6 +22,7 @@ import {
   createJobDirectory,
   developmentPaths,
   workDirectories,
+  workUsage,
   jobParent,
 } from "./netgrid-work.mjs";
 
@@ -141,6 +142,10 @@ test("development paths are stable per checkout and reject linked caches", () =>
   const { jobs } = workDirectories({ cwd, initialize: true });
   const a = developmentPaths(cwd);
   assert.deepEqual(developmentPaths(cwd), a);
+  assert.equal(
+    path.dirname(a.runtimeBackup),
+    path.join(root, "Backups", "Runtime"),
+  );
   assert.equal(path.dirname(a.diagnostics), jobs.Diagnostics);
   assert.equal(path.dirname(a.temp), jobs.Temp);
   assert.equal(path.dirname(a.compile), jobs.Builds);
@@ -161,6 +166,116 @@ test("development paths are stable per checkout and reject linked caches", () =>
     "junction",
   );
   assert.throws(() => developmentPaths(cwd), /DIRECTORY_INVALID/);
+});
+
+test("registry backups are separate, consistent and never create a missing source", () => {
+  const { cwd, root, set } = fixture();
+  set(root);
+  const { backups } = workDirectories({ cwd, initialize: true });
+  mkdirSync(path.join(cwd, "scripts/lib"), { recursive: true });
+  for (const file of [
+    "netgrid-work.mjs",
+    "ai-selfplay-evidence-registry.mjs",
+    "lib/ai-selfplay-evidence-registry.mjs",
+    "lib/write-json-document.mjs",
+  ])
+    copyFileSync(
+      new URL(file, import.meta.url),
+      path.join(cwd, "scripts", file),
+    );
+  const source = path.join(cwd, "source.sqlite");
+  const cli = (...args) =>
+    JSON.parse(
+      execFileSync(
+        process.execPath,
+        ["scripts/ai-selfplay-evidence-registry.mjs", ...args],
+        {
+          cwd,
+          windowsHide: true,
+          encoding: "utf8",
+          stdio: ["ignore", "pipe", "pipe"],
+        },
+      ),
+    );
+  assert.throws(() => cli("backup", "--db", source));
+  assert.equal(existsSync(source), false);
+  cli("init", "--db", source);
+  const original = readFileSync(source);
+  const first = cli("backup", "--db", source).outputPath;
+  const second = cli("backup", "--db", source).outputPath;
+  assert.notEqual(first, second);
+  for (const file of [first, second]) {
+    assert.equal(path.dirname(path.dirname(file)), backups.aiEvidence);
+    assert.equal(cli("check", "--json", "--db", file).ok, true);
+  }
+  const explicit = path.join(cwd, "custom.sqlite");
+  assert.equal(
+    cli("backup", "--db", source, "--output", explicit).outputPath,
+    explicit,
+  );
+  assert.throws(() => cli("backup", "--db", source, "--output", source));
+  assert.deepEqual(readFileSync(source), original);
+});
+
+test("storage preload respects overrides, release profiles and other checkouts", () => {
+  const { cwd, root, set } = fixture();
+  // The helper locates the checkout one level above scripts.
+  mkdirSync(path.join(cwd, "scripts"));
+  for (const file of ["netgrid-work.mjs", "local-storage.mjs"]) {
+    copyFileSync(
+      new URL(file, import.meta.url),
+      path.join(cwd, "scripts", file),
+    );
+  }
+  const read = (profile = "development", value = "") =>
+    execFileSync(
+      process.execPath,
+      [
+        "--import",
+        "./scripts/local-storage.mjs",
+        "-e",
+        "process.stdout.write(process.env.NETGRID_STORAGE_BACKUP_DIR ?? '')",
+      ],
+      {
+        cwd,
+        windowsHide: true,
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          NETGRID_STORAGE_BACKUP_DIR: value,
+          NETGRID_RUNTIME_PROFILE: profile,
+        },
+      },
+    );
+  assert.equal(read(), "");
+  set(root);
+  workDirectories({ cwd, initialize: true });
+  assert.equal(read(), developmentPaths(cwd).runtimeBackup);
+  assert.equal(read("release"), "");
+  assert.equal(read("development", "custom"), "custom");
+});
+
+test("usage reports separate backup sizes and never follows links", () => {
+  const { cwd, root, set } = fixture();
+  set(root);
+  const dirs = workDirectories({ cwd, initialize: true });
+  writeFileSync(path.join(dirs.backups.runtime, "a.sqlite"), "runtime");
+  writeFileSync(path.join(dirs.jobs.Playwright, "index.html"), "page");
+  symlinkSync(
+    dirs.backups.runtime,
+    path.join(dirs.jobs.Playwright, "outside"),
+    "junction",
+  );
+  const usage = workUsage(dirs);
+  assert.ok(usage.freeBytes > 0);
+  assert.equal(
+    usage.backups.find((x) => x.directory === dirs.backups.runtime).bytes,
+    7,
+  );
+  const reports = usage.jobs.find((x) => x.directory === dirs.jobs.Playwright);
+  assert.equal(reports.linksSkipped, 1);
+  assert.equal(reports.bytes, 4);
+  assert.equal(reports.files, 1);
 });
 
 test("browser runs separate HTML and result trees and keep explicit destinations", () => {

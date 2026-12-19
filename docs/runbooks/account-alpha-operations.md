@@ -214,6 +214,16 @@ sich nur einmal einlösen.
 
 ## Backup und Wiederherstellung
 
+Im Entwicklungsbetrieb verwenden der reguläre Serverstart, die lokalen
+Befehle `storage:backup`, `storage:restore`, `storage:optimize` sowie der
+lokale Transfer bei [eingerichtetem Arbeitsordner](netgrid-cleanup.md#lokale-arbeitsverzeichnisse-für-entwicklungsjobs)
+ein eigenes Verzeichnis pro Checkout unter `Backups/Runtime`. Den Pfad
+zeigt `node scripts/netgrid-work.mjs dev` unter `runtimeBackup`.
+`NETGRID_STORAGE_BACKUP_DIR` hat Vorrang. Die aktive SQLite-Datei, vorhandene
+Sicherungen und die Pfade installierter Versionen bleiben unverändert.
+Zur Wiederherstellung den vollständigen Pfad zum Ordner mit `manifest.json`
+angeben. Alte Sicherungsordner bleiben als explizite Quellen verwendbar.
+
 Vor einer SQLite-Schemamigration erzeugt die autoritative Storage-Kette ein
 Backup im konfigurierten Backupverzeichnis. Für manuelle Sicherung und Restore
 gelten dieselben konsistenten SQLite-Regeln wie im Storage-Runbook; die Tabellen

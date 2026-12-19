@@ -139,6 +139,12 @@ if (-not $Execute) {
   Write-Host "NETGRID: $($inventory.worktreeCount) registrierte Arbeitsbereiche. Es wurde nichts gelöscht."
   Write-Host "Bereit: $($ready.Count) | Inhalt prüfen: $($review.Count) | Geschützt: $($blocked.Count)"
   Show-Entries @($ready | Sort-Object bytes -Descending | Select-Object -First 15)
+  if ($inventory.workStorage) {
+    $usage = $inventory.workStorage
+    Write-Host "Arbeitslaufwerk: $($usage.root) | Frei: $([math]::Round($usage.freeBytes / 1GB, 2)) GiB"
+    @($usage.jobs) + @($usage.backups) | Select-Object directory, files,
+      @{Name='MiB';Expression={[math]::Round($_.bytes / 1MB, 2)}}, linksSkipped, vanished | Format-Table
+  }
   Write-Host "Vollständige Liste: $csvFile"
   Write-Host "Gebundene Prüfliste: $planFile"
   Write-Host "Ausnahmen für aktive Arbeit: $($inventory.protectionFile)"
