@@ -24,6 +24,7 @@ const allowedDevOrigins = (process.env.NETGRID_ALLOWED_DEV_ORIGINS ?? "")
 const repositoryRoot = path.resolve(process.cwd(), "../..");
 const releaseBuild = process.env.NETGRID_RELEASE_BUILD === "true";
 const releaseCardIndex = process.env.NETGRID_RELEASE_CARD_INDEX;
+const webpackCache = process.env.NETGRID_WEBPACK_CACHE;
 
 if (releaseBuild && !releaseCardIndex)
   throw new Error("release_card_index_required");
@@ -74,6 +75,16 @@ const nextConfig: NextConfig = {
     }),
   },
   ...(allowedDevOrigins.length > 0 ? { allowedDevOrigins } : {}),
+  ...(!releaseBuild && webpackCache
+    ? {
+        webpack(config) {
+          if (config.cache?.type === "filesystem") {
+            config.cache.cacheDirectory = webpackCache;
+          }
+          return config;
+        },
+      }
+    : {}),
   ...(releaseBuild
     ? {
         webpack(config) {

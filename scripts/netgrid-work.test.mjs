@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
+  copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -13,17 +14,19 @@ import path from "node:path";
 import { test } from "node:test";
 import {
   testEnvironment,
+  playwrightOutput,
   isolatedStorage,
   configureSelfplay,
 } from "./lib/job-environment.mjs";
 import {
   createJobDirectory,
+  developmentPaths,
   workDirectories,
   jobParent,
 } from "./netgrid-work.mjs";
 
 function fixture() {
-  const parent = path.resolve("test-results");
+  const parent = jobParent("Tests") ?? path.resolve("test-results");
   mkdirSync(parent, { recursive: true });
   const dir = mkdtempSync(path.join(parent, "work-root-"));
   const cwd = path.join(dir, "repo");
@@ -129,6 +132,111 @@ test("local test jobs use separate temporary roots and leave the parent environm
     assert.deepEqual(readdirSync(env.TEMP), []);
   }
   assert.deepEqual(parentTemp(), original);
+});
+
+test("development paths are stable per checkout and reject linked caches", () => {
+  const { cwd, root, set, git } = fixture();
+  assert.equal(developmentPaths(cwd), undefined);
+  set(root);
+  const { jobs } = workDirectories({ cwd, initialize: true });
+  const a = developmentPaths(cwd);
+  assert.deepEqual(developmentPaths(cwd), a);
+  assert.equal(path.dirname(a.diagnostics), jobs.Diagnostics);
+  assert.equal(path.dirname(a.temp), jobs.Temp);
+  assert.equal(path.dirname(a.compile), jobs.Builds);
+  assert.equal(path.dirname(a.webpack), jobs.Builds);
+  assert.notEqual(a.compile, a.webpack);
+  const other = path.join(path.dirname(cwd), "second checkout");
+  git("worktree", "add", "--quiet", "--orphan", "-b", "second", other);
+  const b = developmentPaths(other);
+  for (const key of Object.keys(a)) assert.notEqual(a[key], b[key]);
+
+  const alternate = path.join(path.dirname(cwd), "other root");
+  mkdirSync(alternate);
+  set(alternate);
+  const dirs = workDirectories({ cwd, initialize: true });
+  symlinkSync(
+    cwd,
+    path.join(dirs.jobs.Builds, path.basename(a.compile)),
+    "junction",
+  );
+  assert.throws(() => developmentPaths(cwd), /DIRECTORY_INVALID/);
+});
+
+test("browser runs separate HTML and result trees and keep explicit destinations", () => {
+  const { cwd, root, set } = fixture();
+  assert.equal(playwrightOutput([], {}, cwd), undefined);
+  set(root);
+  const { jobs } = workDirectories({ cwd, initialize: true });
+  const a = playwrightOutput([], {}, cwd);
+  const b = playwrightOutput([], {}, cwd);
+  assert.notEqual(a.dir, b.dir);
+  assert.equal(path.dirname(a.dir), jobs.Playwright);
+  assert.deepEqual(a.output, ["--output", path.join(a.dir, "results")]);
+  assert.equal(a.html.PLAYWRIGHT_HTML_OUTPUT_DIR, path.join(a.dir, "report"));
+  for (const args of [["--output", "custom"], ["--output=custom"]]) {
+    const htmlOnly = playwrightOutput(args, {}, cwd);
+    assert.deepEqual(htmlOnly.output, []);
+    assert.ok(htmlOnly.html.PLAYWRIGHT_HTML_OUTPUT_DIR);
+    const chosen = { PLAYWRIGHT_HTML_OUTPUT_DIR: "chosen" };
+    assert.deepEqual(playwrightOutput([], chosen, cwd).html, {});
+    assert.equal(playwrightOutput(args, chosen, cwd), undefined);
+  }
+});
+
+test("workspace builds forward pnpm arguments and errors with process-local cache paths", () => {
+  const { cwd, root, set } = fixture();
+  mkdirSync(path.join(cwd, "scripts", "lib"), { recursive: true });
+  for (const file of [
+    "run-workspace-build.mjs",
+    "netgrid-work.mjs",
+    "lib/job-environment.mjs",
+  ]) {
+    copyFileSync(
+      new URL(file, import.meta.url),
+      path.join(cwd, "scripts", file),
+    );
+  }
+  const probe = path.join(cwd, "probe.mjs");
+  writeFileSync(
+    probe,
+    [
+      "const { TEMP, TMP, TMPDIR, NODE_COMPILE_CACHE } = process.env;",
+      "console.log(JSON.stringify([process.argv.slice(2), TEMP, TMP, TMPDIR, NODE_COMPILE_CACHE]));",
+      "process.exitCode = 17;",
+    ].join("\n"),
+  );
+  const run = () => {
+    const child = spawnSync(
+      process.execPath,
+      ["scripts/run-workspace-build.mjs", "argument with spaces"],
+      {
+        cwd,
+        encoding: "utf8",
+        windowsHide: true,
+        env: { ...process.env, npm_execpath: probe, NODE_COMPILE_CACHE: cwd },
+      },
+    );
+    assert.equal(child.status, 17, child.stderr);
+    const [args, ...env] = JSON.parse(child.stdout);
+    assert.deepEqual(args, [
+      "-r",
+      "--if-present",
+      "build",
+      "argument with spaces",
+    ]);
+    return env;
+  };
+  assert.deepEqual(
+    run(),
+    [process.env.TEMP, process.env.TMP, process.env.TMPDIR, cwd].map(
+      (x) => x ?? null,
+    ),
+  );
+  set(root);
+  workDirectories({ cwd, initialize: true });
+  const paths = developmentPaths(cwd);
+  assert.deepEqual(run(), [paths.temp, paths.temp, paths.temp, paths.compile]);
 });
 
 test("test and selfplay storage keep every writable server path inside their own job", () => {

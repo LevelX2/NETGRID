@@ -2,12 +2,15 @@ import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { jobParent } from "./netgrid-work.mjs";
 import path from "node:path";
 import { spawn } from "node:child_process";
 
 const launcher = required("--launcher");
 const updater = required("--updater");
-const scratch = mkdtempSync(path.join(tmpdir(), "netgrid-updater-smoke-"));
+const scratch = mkdtempSync(
+  path.join(jobParent("Releases") ?? tmpdir(), "netgrid-updater-smoke-"),
+);
 const setupBody = Buffer.from("verified NETGRID setup fixture\n");
 const setupHash = createHash("sha256").update(setupBody).digest("hex");
 

@@ -9,6 +9,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
+import { jobParent } from "./netgrid-work.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -177,7 +178,9 @@ function sha256(file) {
 }
 
 function runSelfTest() {
-  const root = mkdtempSync(path.join(tmpdir(), "netgrid-release-audit-"));
+  const root = mkdtempSync(
+  path.join(jobParent("Releases") ?? tmpdir(), "netgrid-release-audit-"),
+);
   try {
     const minimalFiles = {
       "app/apps/web/server.js": "web\n",

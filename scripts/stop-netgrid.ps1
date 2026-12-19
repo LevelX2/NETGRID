@@ -1,7 +1,7 @@
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "netgrid-start-preflight.ps1")
 
-$logDir = Join-Path $env:TEMP "netgrid"
+$logDir = (Get-NetgridDevelopmentPaths).diagnostics
 $launcherLog = Join-Path $logDir "launcher.log"
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 
