@@ -14,6 +14,7 @@ import type { DisplayVisibleCard } from "../cards/card-view-model";
 import { useBoardCardActionLabel } from "../cards/use-board-card-action-label";
 import type { CardDisplayMode } from "../settings/settings-model";
 import { DesktopHandFan } from "./DesktopHand";
+import { useBoardCardRows } from "./board-card-order";
 import type { FieldChoiceCardProps } from "./RunnerBoardStrips";
 import { HandCardsRow } from "./ZoneFrame";
 
@@ -58,7 +59,8 @@ export function ActiveHandCards({
 }: ActiveHandCardsProps & { desktop?: boolean; phone?: boolean }) {
   const cardActionLabel = useBoardCardActionLabel(view);
   const isCorp = view.side === "corp";
-  const hand = view.own.gripOrHq;
+  const rowFor = useBoardCardRows(view.own.gripOrHq, true);
+  const { cards: hand, dragProps } = rowFor("hand", view.own.gripOrHq);
   const phoneRow = useRef<HTMLDivElement>(null);
   const phoneStyle = useFittedHandStyle(
     phoneRow,
@@ -69,10 +71,15 @@ export function ActiveHandCards({
 
   const cards = hand.map((card) => {
     const displayCard = enrichCard(card);
+    const copies = view.own.gripOrHq.filter((item) =>
+      item.known && item.definitionId && item.definitionId === card.definitionId,
+    );
     const discardOption = discardOptionForCard(card);
     return (
       <CardView
         key={card.instanceId}
+        {...dragProps(card)}
+        {...(copies.length > 1 ? { handCopy: copies.indexOf(card) + 1 } : {})}
         card={displayCard}
         displayMode={cardDisplayMode}
         hiddenSide={view.side}
