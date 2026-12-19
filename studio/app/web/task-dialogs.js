@@ -29,6 +29,7 @@ window.NetgridTaskDialogs = {
     num,
     verdictNames,
     findingNode,
+    reviewText,
     button,
     refresh,
     canWrite,
@@ -522,6 +523,7 @@ window.NetgridTaskDialogs = {
         );
       if (task.result) {
         const result = task.result;
+        const text = reviewText(task);
         body.append(
           el(
             "div",
@@ -532,7 +534,7 @@ window.NetgridTaskDialogs = {
               statusBadge(result.verdict, verdictNames),
               badge("Theoretische Agentenbeurteilung"),
             ),
-            el("p", "result-summary", result.summary),
+            el("p", "result-summary", text(result.summary)),
           ),
         );
         if (result.findings.length)
@@ -544,7 +546,9 @@ window.NetgridTaskDialogs = {
               el(
                 "div",
                 "findings",
-                result.findings.map((finding) => findingNode(finding)),
+                result.findings.map((finding) =>
+                  findingNode(finding, undefined, text),
+                ),
               ),
             ),
           );
@@ -660,7 +664,7 @@ window.NetgridTaskDialogs = {
             "div",
             "result-section",
             el("h3", "", "Nächster konkreter Schritt"),
-            el("p", "", result.nextStep),
+            el("p", "", text(result.nextStep)),
           ),
         );
         if (task.status === "submitted")
