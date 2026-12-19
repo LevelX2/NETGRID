@@ -1,3 +1,20 @@
+.redistributionQueue {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px;
+  margin-bottom: 10px;
+  border: 1px solid var(--corp-status-accent);
+  border-radius: 8px;
+  background: var(--board-corp-zone-bg);
+}
+
+.redistributionQueue .redistributionCards {
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+
 .serverGrid {
   display: grid;
   gap: 12px;

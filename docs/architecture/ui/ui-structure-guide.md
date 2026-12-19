@@ -448,6 +448,25 @@ dieselbe Darstellung für Ziel und Kosten. Dafür übergeben sowohl
 `LegalActionsPanel` bei der Optionswahl als auch `CardChoicePanel` bei der
 Kartenwahl die aktuelle `PlayerView` an `choiceOptionPresentationLabel`.
 
+Bei „Wir bauen das Netz neu“ zeigt das Spielbrett beiden Seiten nach jeder
+Platzierung die neue ICE-Reihenfolge. Ausgewählte ICE warten bis zu ihrer
+Platzierung in einer eigenen Reihe. Die Frage nennt das aktuelle ICE in
+der Kartensprache. Position 1 liegt ganz innen. Ein erneutes Einfügen an
+derselben Position verschiebt das bisherige ICE und alle weiter außen
+liegenden ICE um eine Stelle nach außen.
+
+Für die Forts und die Warteschlange nutzt `ActiveServerGrid` die
+Anordnung aus `PlayerView.iceRedistribution`. Sie verweist ausschließlich
+auf Karten der jeweiligen Spielersicht. Verdecktes ICE behält dort seine
+anonyme Referenz. Die Engine verwendet dieselbe Berechnung für Darstellung,
+Zielangebote und endgültige Verteilung. Erst nach der letzten Platzierung
+entfernt sie Verschleiß und bietet gegebenenfalls den vergünstigten Rez an.
+
+Bei einer optionalen ICE-Installation nach einer Agendawertung zeigt
+`LegalActionsPanel` für `corp_scored_ice_install` mit `minSelections = 0`
+„Kein ICE installieren“ vor den Zielen. Die leere Auswahl beendet die
+Installation und lässt die Agendawertung bestehen.
+
 Offene Runner-Ersatzteile erscheinen auf beiden Seiten neben ihrer sichtbaren
 Quelle im Rig. Die Verbindung folgt `programReserve.sourceCardId`. Der
 Spezialzonenstreifen zieht nur tatsächlich zugeordnete Teile ab. Offene ICE-Ersatzteile

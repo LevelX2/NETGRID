@@ -727,7 +727,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Take 1 credit or place 2 credits on an economy card?",
   choicePromptCorpStartRez: "Rez a card at the start of the turn?",
   choicePromptCorpScoredIceInstall:
-    "Optional: Install an ICE from HQ on another data fort.",
+    "You may install one piece of ice from HQ.",
+  choiceDeclineScoredIceInstall: "Do not install ice",
   choicePromptCorpScoreBuild:
     "Choose: draw cards or install one non-agenda from HQ at normal cost, without another action.",
   choicePromptCorpHqUpgradeFirst:
@@ -1017,7 +1018,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptTracePostBidLink: "Use a post-bid link ability?",
   choicePromptTraceSuccessCancel: "Cancel the successful trace effect?",
   choicePromptCorpIceRedistributionSelect: "Choose up to four pieces of your installed ice, in the order you want to reposition them.",
-  choicePromptCorpIceRedistributionPlace: "Choose the next data fort and ICE position.",
+  choicePromptCorpIceRedistributionPlace: "Choose a fort and position for {card}. Position 1 is innermost. ICE at that position and beyond moves one space outward.",
+  iceRedistributionWaiting: "ICE awaiting placement",
   choicePromptCorpIceRedistributionRez: "You may rez one of the repositioned pieces of ice with a discount.",
   choiceCorpIceRedistributionPlace: "{server}: position {position}",
   choicePromptCorpArchivesIceHostRez: "Choose up to four pieces of ice in Archives to host faceup.",
@@ -1914,7 +1916,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "1 Credit nehmen oder 2 Credits auf eine Einkommenskarte legen?",
   choicePromptCorpStartRez: "Karte am Beginn des Zuges rezzen?",
   choicePromptCorpScoredIceInstall:
-    "Optional: Ein ICE aus HQ auf einem weiteren Datenfort installieren.",
+    "Du darfst ein ICE aus HQ installieren.",
+  choiceDeclineScoredIceInstall: "Kein ICE installieren",
   choicePromptCorpScoreBuild:
     "Wähle: Karten ziehen oder eine Nicht-Agenda aus HQ zu normalen Kosten ohne weitere Aktion installieren.",
   choicePromptCorpHqUpgradeFirst:
@@ -2214,7 +2217,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptTraceLinkPayment:
     "Wie viele Credits von {card} möchtest du für die Linkerhöhung ausgeben?",
   choicePromptCorpIceRedistributionSelect: "Wähle bis zu vier eigene installierte ICE in der gewünschten Reihenfolge.",
-  choicePromptCorpIceRedistributionPlace: "Wähle für das nächste ICE Fort und Position.",
+  choicePromptCorpIceRedistributionPlace: "Wähle für {card} Fort und Position. Position 1 ist ganz innen. Ab der gewählten Position rücken alle ICE eine Stelle nach außen.",
+  iceRedistributionWaiting: "Noch zu platzierende ICE",
   choicePromptCorpIceRedistributionRez: "Du darfst eines der verteilten ICE mit Rabatt rezzen.",
   choiceCorpIceRedistributionPlace: "{server}: Position {position}",
   choicePromptCorpArchivesIceHostRez: "Wähle bis zu vier ICE aus dem Archiv, um sie offen zu hosten.",
@@ -3124,7 +3128,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Prendre 1 crédit ou placer 2 crédits sur une carte économique ?",
   choicePromptCorpStartRez: "Activer une carte au début du tour ?",
   choicePromptCorpScoredIceInstall:
-    "Facultatif : installer une glace du QG sur un autre fort de données.",
+    "Vous pouvez installer une GLACE depuis le QG.",
+  choiceDeclineScoredIceInstall: "Ne pas installer de GLACE",
   choicePromptCorpScoreBuild:
     "Choisir : piocher ou installer une carte non-projet du QG au coût normal, sans action supplémentaire.",
   choicePromptCorpHqUpgradeFirst:
@@ -3437,7 +3442,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Utiliser une capacité de lien après l'enchère ?",
   choicePromptTraceSuccessCancel: "Annuler l'effet de la traque réussie ?",
   choicePromptCorpIceRedistributionSelect: "Choisissez jusqu’à quatre de vos GLACES installées, dans l’ordre souhaité.",
-  choicePromptCorpIceRedistributionPlace: "Choisissez le fort et la position de la prochaine GLACE.",
+  choicePromptCorpIceRedistributionPlace: "Choisissez le fort et la position de {card}. La position 1 est la plus proche du fort. À partir de la position choisie, les GLACES se décalent d’un cran vers l’extérieur.",
+  iceRedistributionWaiting: "GLACES à placer",
   choicePromptCorpIceRedistributionRez: "Vous pouvez activer l’une des GLACES déplacées avec une remise.",
   choiceCorpIceRedistributionPlace: "{server} : position {position}",
   choicePromptCorpArchivesIceHostRez: "Choisissez jusqu’à quatre GLACES des Archives pour les héberger face visible.",
