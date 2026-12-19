@@ -87,6 +87,37 @@ def render(folder):
     add()
     add("Prozent- und Siegdifferenzen aus kleinen Gegnerzellen sind kein Nachweis allgemeiner Stärke. Die exakten gepaarten p-Werte sind explorativ und nicht für Mehrfachvergleiche korrigiert. Gegenläufige Siegerwechsel bleiben sichtbar; je Partie werden die Perspektiven nicht als zwei unabhängige Spiele behandelt.")
     add()
+    if (folder/"vierer-gewichtet.csv").is_file():
+        add("## Viererprofil mit historischen Gegnergewichten")
+        add()
+        add("Gewicht je Gegnerzelle ist ihre historische Zahl geplanter Partien. Eine gänzlich fehlende Zelle wird nicht geschätzt. Die gewichtete Abdeckung jedes Nenners steht in der CSV.")
+        add()
+        add("| Gruppe | Deck | n | Credits/Klick | Karten/Zug | Tempo | Fluss | Streuung | Fehlende Gegnerzellen |")
+        add("|---|---|---:|---:|---:|---:|---:|---:|---|")
+        for r in read(folder,"vierer-gewichtet.csv"):
+            add(f"| {r['group']} | {r['deck']} | {r['n']} | {num(r['economy'],2)} | {num(r['throughput'],2)} | {num(r['tempo'])} | {num(r['flow'])} | {num(r['dispersion'])} | {r['missingCells'] or '–'} |")
+        add()
+    if (folder/"wechselwirkung.csv").is_file():
+        add("## Wechselwirkungen im vollständigen 2×2")
+        add()
+        add("Vergleiche bei unveränderter Gegnerliste und Interaktion C−X−Y+B, immer innerhalb derselben vier Spielergebnisse. Die Berichtstabelle zeigt Fluss und Sieg; die separate CSV enthält auch Credits, Durchsatz und Unterschiede des beobachteten Tempos bei vier endlichen Zeiten.")
+        add()
+        add("| Deck | Gegner | n | Δ Fluss Interaktion (pp) | Δ Sieg Interaktion |")
+        add("|---|---|---:|---:|---:|")
+        for r in read(folder,"wechselwirkung.csv"):
+            add(f"| {r['deck']} | {r['opponent']} | {r['nComplete']} | {num(r['flow_interaction'])} | {num(r['win_interaction'],2)} |")
+        add()
+    length=[r for r in profiles if r["opponent"]=="gesamt" and r["group"] in ("B","C","D","C+D") and r.get("nLength") not in ("","0",None)]
+    if length:
+        add("## Längenkontrolle")
+        add()
+        add("Nur Partien mit zehn vollen eigenen Zügen. Früher und später Fluss werden je Partie berechnet und dann über dieselben Partien gemittelt.")
+        add()
+        add("| Gruppe | Deck | n | Fluss Züge 1–5 | Fluss Züge 6–10 |")
+        add("|---|---|---:|---:|---:|")
+        for r in length:
+            add(f"| {r['group']} | {r['deck']} | {r['nLength']} | {num(r['early'])} | {num(r['late'])} |")
+        add()
     add("## Strategie und Messgrenzen")
     add()
     for g in ("B","C","D","X","Y","HB","HC"):

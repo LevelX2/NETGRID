@@ -49,3 +49,16 @@ Ein legales ICE am selben Ziel ist allein weder Nachweis ausreichenden Schutzes
 noch Beweis einer Fehlentscheidung. Die engere Zählung verlangt zusätzlich
 eine vom Planer ausgegebene Schutzdiagnose. Keine Alternativtraces, Hände,
 Zugangsdaten oder privaten Dateien aus dem Arbeitsverzeichnis veröffentlichen.
+
+Ergänzende Auswertung nach `report.py`:
+
+```bash
+python "$D/kontraste.py" "$D/ergebnisse"
+python "$D/bericht.py" "$D/ergebnisse"
+```
+
+`vierer-gewichtet.csv` benutzt die alte Gegnergewichtung. Fehlende
+Zellen und die Abdeckung je Kennzahl bleiben sichtbar. `wechselwirkung.csv`
+berechnet je Seed aus vollständigen Viererblöcken die beiden isolierten
+Runner- und Korp-Effekte sowie C−X−Y+B. Für Tempo in diesem Kontrast
+werden nur vier endliche Zeiten verwendet.
