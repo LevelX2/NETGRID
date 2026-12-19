@@ -6168,6 +6168,14 @@ aufgelöster Würfel-Tag-Schaden trägt nur `potentialDamageAmount` und
 Semantik für exakt null Creditgewinn trennt diese Actions von liquider
 Wirtschaft. Würfel, Schaden, Kosten und Replay bleiben Engine-Autorität.
 
+Beim Aufbau einer Tag-Quelle prüft `corp.punish_campaign` jedes angebotene
+Zielfort einzeln. Ersetzt eine Installation im einzigen Hauptplatz ein
+eigenes Asset derselben Definition, gewinnt die Kampagne keine weitere
+Quelle. Diese Variante trägt keinen Aufbauplan. Eine zusätzliche Quelle
+in einem anderen Fort bleibt zulässig. Die Engine bietet den Austausch
+weiterhin an. Die [native Prüfung](../../../packages/ai/src/corp/punish/asset-replacement.native.test.ts)
+deckt eine offene und eine verdeckte eigene Quelle ab.
+
 Für den aktuellen Wurf gegen die Tagzahl veröffentlicht die Engine im
 Angebot die Zahl der Würfelseiten und der Trefferseiten. Die Auflösung
 verwendet dieselbe Schwelle. Beide KI-Eingaben übernehmen den möglichen
