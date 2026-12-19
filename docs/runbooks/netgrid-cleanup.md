@@ -17,6 +17,13 @@ Automatisch sind nur `cancelled`, `abandoned`, `forfeited` und `finished`
 zulässig. Die zugehörigen Replays, Spieljournale und Snapshots entfallen.
 Persönliche Statistiken bleiben erhalten.
 
+Für mit aktiver Deckmessung gestartete Partien prüft der Server unmittelbar
+vor der Löschung, ob die Messung vollständig und widerspruchsfrei in der
+lokalen Registry oder der separaten VPS-Messdatei steht. Er holt sie bei
+Bedarf nach. Scheitert der Abgleich, bleibt der Löschvorgang aus. Leere,
+abgebrochene Lobbys sind ausgenommen. Alte Partien ohne Herkunftsvermerk
+werden von dieser automatischen Prüfung nicht erfasst.
+
 Die optionale automatische Komprimierung prüft auch ohne neue Löschungen
 erneut, ob alle Partien beendet sind. SQLite führt `VACUUM` ab 1 MiB
 freien Seiten aus, wenn mindestens 10 Prozent der Seiten oder 64 MiB frei
@@ -51,6 +58,13 @@ Baselines, offene Nachweise und finale Berichte erhalten. Duplikate erst nach
 Inhaltsprüfung entfernen. Danach entbehrliche Spiel- und Trace-Exporte,
 Registry-JSON-Snapshots und temporäre Baseline-Quellkopien oder -archive
 im bestätigten Umfang bereinigen.
+
+Bei einer eigenen Spiel-Datenbank vor dem Entfernen des Worktrees den
+[Abgleich der Deckmessung](ai-selfplay-evidence-registry.md#abschluss-eines-lokalen-jobs)
+mit dieser Quelle prüfen. Offene Fehler, fehlende Partien oder eine noch
+ausstehende private Übergabe erfordern den Erhalt der Quelle. Die zentrale
+Registry und `deck-performance.sqlite` auf dem VPS gehören nicht zum
+temporären Bestand.
 
 Ergebnis mit der Löschliste abgleichen. Blockierte Reste vor Abschluss an
 die zentrale Liste für die tägliche Nachprüfung übergeben. Schutzgrenzen und

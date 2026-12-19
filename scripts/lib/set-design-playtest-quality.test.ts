@@ -36,6 +36,7 @@ import {
 } from "./set-design-playtest-source.ts";
 import {
   registryCommand,
+  recordPlaytestPerformance,
   sameRegistryEvidence,
 } from "../run-set-design-playtest.ts";
 
@@ -71,7 +72,7 @@ const artifactContent = {
     advancementRequirement: 4,
     agendaPoints: 2,
     strength: null,
-    subtypes: [] as string[],
+    subtypes: ["gray_ops"],
     unique: false,
   },
   texts: {
@@ -648,6 +649,18 @@ test("Registry registration/allocation/import is isolated and idempotent against
     ["allocate", "--kind", "pairing", "--job-id", jobId],
     db,
   );
+  const measured = simulateAiGame({
+    seed: "fixture-seed",
+    matchId: "fixture-match",
+    maxActions: 4,
+    runnerDeck: captureValidated.decks[RUNNER_ID]!,
+    corpDeck: captureValidated.decks[CONTROL_CORP_ID]!,
+    runnerDeckMetadata: captureDecks.runner.publicMetadata,
+    corpDeckMetadata: captureDecks.corp.publicMetadata,
+    deckPerformance: (game) =>
+      recordPlaytestPerformance(db, "a".repeat(40), captureDecks, game),
+  });
+  assert.equal(measured.terminationKind, "action_limit");
   const bundle = {
     schemaVersion: 1,
     pairing: {
@@ -656,7 +669,15 @@ test("Registry registration/allocation/import is isolated and idempotent against
       jobId,
       fullReviewMarkdown: "Native isolated test",
     },
-    games: [{ key: "fixture-1", seed: "fixture-seed", winner: "Runner" }],
+    games: [
+      {
+        key: "fixture-1",
+        seed: "fixture-seed",
+        matchId: "fixture-match",
+        stateHash: measured.finalStateHash,
+        winner: "Aborted",
+      },
+    ],
     cases: [],
     fixes: [],
     clusters: [],
@@ -716,7 +737,7 @@ write(
         advancementRequirement: null,
         agendaPoints: null,
         strength: null,
-        subtypes: [],
+        subtypes: ["connection"],
         unique: true,
       },
       texts: {

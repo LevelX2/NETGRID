@@ -70,6 +70,7 @@ const server = await build({
     server: "apps/server/src/index.ts",
     "account-auth": "apps/server/src/account-auth-cli.ts",
     "storage-admin": "apps/server/src/storage-cli.ts",
+    "deck-export": "apps/server/src/deck-export-cli.ts",
   },
   outdir: out,
   outExtension: { ".js": ".mjs" },
@@ -78,6 +79,7 @@ const server = await build({
   platform: "node",
   target: "node24",
   define: {
+    "process.env.NETGRID_PERFORMANCE_BUILD": JSON.stringify(revision),
     "process.env.NETGRID_SERVER_BUILD_INFO": JSON.stringify(
       JSON.stringify(info),
     ),

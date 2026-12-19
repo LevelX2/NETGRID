@@ -17,6 +17,7 @@ export function checkTree(root) {
   for (const p of [
     "server.mjs",
     "storage-admin.mjs",
+    "deck-export.mjs",
     "account-auth.mjs",
     "apps/web/server.js",
     "apps/web/.next-linux/BUILD_ID",
@@ -98,6 +99,9 @@ export function configuration(role, env) {
     NETGRID_DATA_ROOT: data,
   };
   if (role === "web") return { ...config, HOSTNAME: "127.0.0.1", PORT: port };
+  if (role === "server" || role === "storage-admin") {
+    config.NETGRID_VPS_DECK_PERFORMANCE = "enabled";
+  }
   if (role === "server") {
     for (const key of [
       "NETGRID_SMTP_HOST",
