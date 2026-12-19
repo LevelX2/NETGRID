@@ -38,7 +38,7 @@ export const cardSpec = {
       numeric: {
         installCost: null,
         memoryCost: null,
-        rezCost: 3,
+        rezCost: 5,
         trashCost: null,
         advancementRequirement: null,
         agendaPoints: null,

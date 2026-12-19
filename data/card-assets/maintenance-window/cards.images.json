@@ -2632,16 +2632,16 @@
       },
       "artworkSHA256": "6306c00bc7fc5a7ec7366b836743a29d4e3b58054dc21d2b26d65ef8e32c4375",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c60-en-0a64d3cc93e6329e.webp",
-        "sha256": "0a64d3cc93e6329e558cdf13a3c07f80b401bf24d4fdfaaf8833d13908fa6c9c"
+        "file": "generated-maintenance-window/maintenance_window_mw-c60-en-0fc28d3e3e7ff254.webp",
+        "sha256": "0fc28d3e3e7ff2544131931d8d6950291506b9516c04a7bda4a63db9839681a0"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c60-de-0c3c704477bf1e63.webp",
-        "sha256": "0c3c704477bf1e636660000f55127b249fc5fff61f0c653bf41a7533cfe05f13"
+        "file": "generated-maintenance-window/maintenance_window_mw-c60-de-80a377b40de94f6e.webp",
+        "sha256": "80a377b40de94f6e6fc1430e7c4072c11049c75ec6f48ce7f760d0a14ff920dc"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c60-fr-5cb5989612f29fd2.webp",
-        "sha256": "5cb5989612f29fd287d82c5d8fb6ae70c06b90ca8467386a6a1fc7138e2a44e2"
+        "file": "generated-maintenance-window/maintenance_window_mw-c60-fr-9b9dc381f636af69.webp",
+        "sha256": "9b9dc381f636af698eb32e6e703da59ca093930aeca3148f88fd9f3ae858967f"
       }
     },
     {
