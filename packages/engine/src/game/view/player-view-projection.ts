@@ -54,6 +54,7 @@ import {
   visibleSpecialZones,
 } from "./card-view";
 import { visibleChoice } from "./choice-view";
+import { iceRedistributionBoard } from "./ice-redistribution-board";
 import {
   visibleEncounterForSide,
   visibleRunnerRig,
@@ -848,6 +849,7 @@ export function buildPlayerViewProjection(
     runnerActionsPerTurn(state) - runnerActionDebtPending(state),
   );
   const deferredRunnerDamage = visibleDeferredRunnerDamage(state, side);
+  const iceRedistribution = iceRedistributionBoard(state, visibleServers);
   const view: PlayerView = {
     ...(state.archiveService?.markers ? {archiveServiceMarkers:state.archiveService.markers} : {}),
     ...(deferredRunnerDamage ? { deferredRunnerDamage } : {}),
@@ -1039,6 +1041,7 @@ export function buildPlayerViewProjection(
           memoryLimit: runnerMemoryLimit(state),
         },
     servers: visibleServers,
+    ...(iceRedistribution ? { iceRedistribution } : {}),
     ...(side === "runner"
       ? {
           runnerPostPassCounterPreparations:

@@ -6,6 +6,7 @@ import { createRuntimeCardsById } from "@netgrid/catalog";
 import { fixture as sheetPileFixture } from "../../../../tests/maintenance-window/sheet-pile/fixture";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import {
+  applyMatchActionOffer,
   buildMatchPlayerOffer,
   getPlayerView,
   hashState,
@@ -19,8 +20,16 @@ import {
 } from "../../../../packages/engine/src/test-fixtures/reserve-trade-fixture";
 import { reserveFixture } from "../../../../tests/cards/rez-reserves/fixture";
 import { normalMaintenanceRewardFixture } from "../../../../packages/engine/src/test-fixtures/normal-maintenance-reward-fixture";
+import { rebuildNetFixture } from "../../../../packages/engine/src/test-fixtures/mw-rebuild-net-fixture";
+import {
+  prototypeFixture,
+  score,
+  assertReplay,
+} from "../../../../packages/engine/src/index-tests/maintenance-window/from-prototype-to-production.test-support";
 import {
   apply,
+  applyChoice,
+  applyChoices,
   putCorpIceOnServer,
 } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { boardOverlayVisibility } from "../match-session/match-overlay-presentation";
@@ -42,9 +51,9 @@ const messages = { de, en, fr };
 const presentations = Object.fromEntries(
   listPublicCardViews()
     .filter((card) =>
-      [108, 351, 461, 657, 694, 703, 1238, 1257, 1317].includes(
-        card.cardDefinitionId,
-      ),
+      [
+        108, 351, 461, 589, 657, 694, 703, 1238, 1246, 1257, 1317, 1318, 1320,
+      ].includes(card.cardDefinitionId),
     )
     .map((card) => [card.cardDefinitionId, card]),
 );
@@ -175,6 +184,103 @@ describe("ICE rez payment during approach", () => {
 });
 
 describe("decision source card", () => {
+  it("names the current ICE at each placement while keeping the operation link", () => {
+    const f = rebuildNetFixture();
+    const played = apply(
+      f.state,
+      "corp",
+      (a) => a.type === "play_operation" && a.source === f.source,
+    );
+    const select = (id: string) =>
+      played.pendingChoice!.options.find((o) => o.value === id)!.id;
+    const first = applyChoices(played, "corp", [
+      select(f.tribunal),
+      select(f.mobius),
+    ]);
+    const second = applyChoice(
+      first,
+      "corp",
+      first.pendingChoice!.options.find(
+        (o) =>
+          o.metadata?.targetServerId === "rd" &&
+          o.metadata.targetIcePosition === 0,
+      )!.id,
+    );
+    for (const [state, name] of [
+      [first, "Tribunal"],
+      [second, "Möbius"],
+    ] as const) {
+      const native = getPlayerView(state, "corp");
+      for (const view of [native, buildMatchPlayerOffer(native)]) {
+        for (const [locale, prompt] of [
+          ["de", `Wähle für ${name} Fort und Position.`],
+          ["en", `Choose a fort and position for ${name}.`],
+          ["fr", `Choisissez le fort et la position de ${name}.`],
+        ] as const) {
+          const html = renderPanel(view, locale, "de");
+          expect(html).toContain(">Wir bauen das Netz neu</button>");
+          expect(html).toContain(`class="meta genericChoicePrompt">${prompt}`);
+          expect(html).not.toContain("decline-scored-ice-install");
+        }
+      }
+    }
+    const broken = getPlayerView(second, "corp");
+    delete broken.pendingChoice!.options[0]!.card;
+    expect(() => renderPanel(broken, "de")).toThrow(
+      "corp_ice_redistribution_prompt_ice_unbound",
+    );
+  });
+
+  it.each([false, true])(
+    "offers an empty installation after scoring, prior research=%s",
+    (research) => {
+      const f = prototypeFixture(
+        research ? { definitionId: 697 } : undefined,
+        true,
+      );
+      const state = score(f);
+      const native = getPlayerView(state, "corp");
+      const offer = buildMatchPlayerOffer(native);
+      for (const view of [native, offer]) {
+        for (const [locale, label] of [
+          ["de", "Kein ICE installieren"],
+          ["en", "Do not install ice"],
+          ["fr", "Ne pas installer de GLACE"],
+        ] as const) {
+          const html = renderPanel(view, locale);
+          expect(html).toContain(`${label}</button>`);
+          expect(html.indexOf("decline-scored-ice-install")).toBeLessThan(
+            html.indexOf("generic-choice-button"),
+          );
+          expect(
+            html.match(/data-testid="generic-choice-button"/g),
+          ).toHaveLength(view.pendingChoice!.options.length);
+        }
+      }
+      const result = applyMatchActionOffer(state, {
+        matchId: state.matchId,
+        side: "corp",
+        actionId: offer.legalActions.find((a) => a.type === "resolve_choice")!
+          .actionId,
+        clientKnownStateVersion: offer.stateVersion,
+        clientKnownMatchVersion: 1,
+        idempotencyKey: "decline-scored-ice-install",
+        selectedChoices: {
+          choiceId: offer.pendingChoice!.choiceId,
+          selectedOptionIds: [],
+        },
+      });
+      if (!result.ok) throw Error(result.error.code);
+      expect(result.state.pendingChoice).toBeUndefined();
+      expect(result.state.corp.hq).toEqual(state.corp.hq);
+      expect(result.state.corp.servers).toEqual(state.corp.servers);
+      expect(result.state.corp.credits).toBe(state.corp.credits);
+      expect(result.state.corp.clicks).toBe(state.corp.clicks);
+      expect(result.state.corp.scoreArea).toContain(f.agenda);
+      assertReplay(f.state, result.state);
+    },
+  );
+
   it("offers Back Online as a single optional bonus run across copies without a choice panel", () => {
     const { state, targets } = normalMaintenanceRewardFixture(2);
     const repaired = apply(

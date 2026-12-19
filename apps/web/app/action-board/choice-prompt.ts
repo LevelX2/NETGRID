@@ -891,8 +891,25 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptTraceSuccessCancel");
     case "corp_ice_redistribution_select":
       return actionPresentationText(locale, "choicePromptCorpIceRedistributionSelect");
-    case "corp_ice_redistribution_place":
-      return actionPresentationText(locale, "choicePromptCorpIceRedistributionPlace");
+    case "corp_ice_redistribution_place": {
+      const ice = choice.options[0]?.card;
+      if (
+        !ice?.known ||
+        !choice.options.every(
+          (option) =>
+            option.metadata?.sourceCardInstanceId === ice.instanceId &&
+            option.card?.known &&
+            option.card.instanceId === ice.instanceId &&
+            option.card.definitionId === ice.definitionId,
+        )
+      )
+        throw Error("corp_ice_redistribution_prompt_ice_unbound");
+      return actionPresentationText(
+        locale,
+        "choicePromptCorpIceRedistributionPlace",
+        { card: titleOf(ice.definitionId) },
+      );
+    }
     case "corp_ice_redistribution_rez":
       return actionPresentationText(locale, "choicePromptCorpIceRedistributionRez");
     case "corp_archives_ice_host_rez":

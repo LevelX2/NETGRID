@@ -123,7 +123,7 @@ export function startCorpIceRedistribution(
   );
 }
 
-function projectedForts(
+export function projectedRedistributionForts(
   state: GameState,
   frame: Frame,
 ): Map<Fort, CardInstanceId[]> {
@@ -145,7 +145,7 @@ function projectedForts(
 function placements(state: GameState, frame: Frame): ChoiceOption[] {
   const iceId = frame.selected[frame.placements.length];
   if (!iceId) throw Error("corp_ice_redistribution_next_ice_missing");
-  return [...projectedForts(state, frame)].flatMap(([serverId, ice]) =>
+  return [...projectedRedistributionForts(state, frame)].flatMap(([serverId, ice]) =>
     Array.from({ length: ice.length + 1 }, (_, index) => ({
       id: `place_${serverId}_${index}`,
       value: serverId,
@@ -193,7 +193,7 @@ function commitPlacements(
     !frame.selected.every((id) => sources(state).includes(id))
   )
     throw Error("corp_ice_redistribution_target_set_changed");
-  const forts = projectedForts(state, frame);
+  const forts = projectedRedistributionForts(state, frame);
   for (const server of state.corp.servers) {
     const target = forts.get(server.id)!;
     server.ice = target;
