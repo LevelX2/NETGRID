@@ -12,7 +12,10 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { crc32, deflateSync } from "node:zlib";
-import { activateCardImageManifests } from "./activate-card-image-manifests.mjs";
+import {
+  activateCardImageManifests,
+  retainFrenchEditions,
+} from "./activate-card-image-manifests.mjs";
 import { encodeFullCardImage } from "../packages/card-images/src/full-card-encoding.ts";
 
 const output = "packages/runtime-data/src/display-assets.ts";
@@ -346,4 +349,42 @@ test("an invalid localized display binding cannot publish either output", async 
     ],
   });
   await remainsLive(f, "CARD_IMAGE_LOCALIZED_INDEX_INVALID");
+});
+
+test("family render retains the separately verified French edition only for the same printing and source", () => {
+  const card = {
+    cardId: 18,
+    printingId: "trapdoor",
+    title: { en: "Trapdoor" },
+    printedSpecSHA256: "a".repeat(64),
+  };
+  const previous = {
+    cards: [
+      {
+        ...card,
+        title: { ...card.title, fr: "Trapdoor" },
+        fr: { file: "trapdoor-fr.webp" },
+      },
+    ],
+  };
+  const rendered = { cards: [structuredClone(card)], languages: ["en"] };
+  assert.deepEqual(retainFrenchEditions(previous, rendered, "test"), {
+    ...previous,
+    languages: ["en", "fr"],
+  });
+  for (const change of [
+    { cardId: 19 },
+    { printingId: "other" },
+    { printedSpecSHA256: "b".repeat(64) },
+  ]) {
+    assert.throws(
+      () =>
+        retainFrenchEditions(
+          previous,
+          { cards: [{ ...card, ...change }] },
+          "test",
+        ),
+      { code: "CARD_IMAGE_FRENCH_SOURCE_CHANGED" },
+    );
+  }
 });

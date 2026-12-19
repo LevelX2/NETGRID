@@ -435,7 +435,7 @@
 .damageImpactOverlay {
   --damage-impact: #39d0ff;
   position: fixed;
-  z-index: 94;
+  z-index: var(--z-damage-impact-overlay);
   top: 50%;
   left: 50%;
   width: min(520px, calc(100vw - 28px));

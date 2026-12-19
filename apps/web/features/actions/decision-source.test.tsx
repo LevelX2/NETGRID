@@ -17,12 +17,18 @@ import {
   nextTradeTurn,
   preparedTrade,
 } from "../../../../packages/engine/src/test-fixtures/reserve-trade-fixture";
-import { choiceOptionPresentationLabel } from "../../app/action-board-ui";
+import { reserveFixture } from "../../../../tests/cards/rez-reserves/fixture";
+import { normalMaintenanceRewardFixture } from "../../../../packages/engine/src/test-fixtures/normal-maintenance-reward-fixture";
 import {
   apply,
-  fixture,
-  offer,
-} from "../../../../tests/maintenance-window/for-the-next-breakdown/fixture";
+  putCorpIceOnServer,
+} from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { boardOverlayVisibility } from "../match-session/match-overlay-presentation";
+import {
+  choiceOptionPresentationLabel,
+  runWindowActions,
+  splitLegalActions,
+} from "../../app/action-board-ui";
 import type { AppLocale } from "../../i18n/locale";
 import type { PlayerView } from "../../lib/presented-player-view";
 import de from "../../messages/de.json";
@@ -36,7 +42,9 @@ const messages = { de, en, fr };
 const presentations = Object.fromEntries(
   listPublicCardViews()
     .filter((card) =>
-      [108, 351, 694, 703, 1238].includes(card.cardDefinitionId),
+      [108, 351, 461, 657, 694, 703, 1238, 1257, 1317].includes(
+        card.cardDefinitionId,
+      ),
     )
     .map((card) => [card.cardDefinitionId, card]),
 );
@@ -96,17 +104,110 @@ function renderPanel(
 }
 
 function maintenanceChoice() {
-  const f = fixture(0, false, true);
-  return apply(
-    f.state,
-    offer(
-      f.state,
-      (action) => action.type === "repair_card" && action.source === f.target,
-    ),
+  const { state, targets, wear } = normalMaintenanceRewardFixture(
+    1,
+    false,
+    false,
+    1,
   );
+  const ice = putCorpIceOnServer(state, "hq", 461);
+  state.cardInstances[ice]!.rezzed = true;
+  state.cardInstances[ice]!.faceup = true;
+  const repaired = apply(
+    state,
+    "runner",
+    (a) => a.type === "repair_card" && a.source === targets[0],
+  );
+  expect(repaired.pendingChoice).toMatchObject({
+    sourceCardInstanceId: wear[0],
+    sourceCardDefinitionId: 1257,
+    presentationKey: "normal_maintenance_ice_wear",
+  });
+  return repaired;
 }
 
+describe("ICE rez payment during approach", () => {
+  const fixture = reserveFixture({
+    iceTitle: "Tribunal",
+    station: true,
+    cash: 4,
+  });
+  const state = apply(fixture.state, "corp", (a) => a.type === "rez_ice");
+  const view = buildMatchPlayerOffer(getPlayerView(state, "corp"));
+
+  it.each([
+    ["classic docked", false, false, false],
+    ["classic floating", false, true, false],
+    ["playmat docked", true, false, false],
+    ["playmat floating", true, true, false],
+    ["phone", true, true, true],
+  ] as const)(
+    "keeps the payment form available on %s",
+    (_, columns, floating, phoneBoard) => {
+      const inlineRun = phoneBoard || (columns && !floating);
+      const { showFloatingActionPanel, showRunWindow } = boardOverlayVisibility(
+        {
+          activeMatchIsGame: true,
+          matchEnded: false,
+          hasView: true,
+          phoneBoard,
+          floating,
+          runActive: !!view.run,
+          inlineRun,
+          pendingChoice: !!view.pendingChoice,
+          floatingPanelNeededDuringRun: !!view.pendingChoice,
+        },
+      );
+      const runActions = runWindowActions(view, view.legalActions);
+      const { primaryActions } = splitLegalActions(view.legalActions);
+      const legalActions =
+        showFloatingActionPanel || (inlineRun && showRunWindow)
+          ? primaryActions.filter(
+              (a) => !runActions.some((r) => r.actionId === a.actionId),
+            )
+          : primaryActions;
+      const html = renderPanel({ ...view, legalActions }, "de", "de");
+      expect(html).toContain('data-testid="ice-rez-payment-choice"');
+      expect(html).toContain("mindestens 2 Credits");
+      expect(html).toContain("Zahlung bestätigen");
+    },
+  );
+});
+
 describe("decision source card", () => {
+  it("offers Back Online as a single optional bonus run across copies without a choice panel", () => {
+    const { state, targets } = normalMaintenanceRewardFixture(2);
+    const repaired = apply(
+      state,
+      "runner",
+      (a) => a.type === "repair_card" && a.source === targets[0],
+    );
+    const native = getPlayerView(repaired, "runner");
+    for (const view of [native, buildMatchPlayerOffer(native)]) {
+      expect(view.pendingChoice).toBeUndefined();
+      expect(view.legalActions).toContainEqual(
+        expect.objectContaining({
+          type: "start_run",
+          payload: expect.objectContaining({
+            optionalBonusRun: true,
+            bonusRunNoClick: true,
+            bonusRunSource: 694,
+          }),
+        }),
+      );
+      expect(
+        view.legalActions.filter(
+          (a) =>
+            a.payload?.optionalBonusRunDecision === "decline" &&
+            a.payload.sourceDefinitionId === 694,
+        ),
+      ).toHaveLength(1);
+      expect(renderPanel(view, "de")).not.toContain(
+        'data-testid="generic-choice-panel"',
+      );
+    }
+  });
+
   it.each(["de", "en", "fr"] as const)(
     "renders the reserve trade source and its installation button in %s",
     (locale) => {
@@ -140,12 +241,13 @@ describe("decision source card", () => {
       const state = maintenanceChoice();
       const before = hashState(state);
       const native = getPlayerView(state, "runner");
-      expect(native.pendingChoice?.sourceCardDefinitionId).toBe(694);
+      expect(native.pendingChoice?.sourceCardDefinitionId).toBe(1257);
       expect(getPlayerView(state, "corp").pendingChoice).toBeUndefined();
       for (const view of [native, buildMatchPlayerOffer(native)]) {
         for (const cardLanguage of ["de", "en", "fr"] as const) {
+          const source = presentations[1257]!;
           const expectedTitle =
-            cardLanguage === "de" ? "Wieder am Netz" : "Back Online";
+            source.localizations?.[cardLanguage]?.title ?? source.title;
           const html = renderPanel(view, locale, cardLanguage);
           expect(html).toContain('data-testid="generic-choice-panel"');
           expect(html).toContain(`>${expectedTitle}</button>`);
@@ -155,12 +257,14 @@ describe("decision source card", () => {
           expect(html).not.toContain(
             `<span>${messages[locale].Actions.cardChoice.sourceLabel}</span>`,
           );
+          expect(html).toContain('data-testid="choice-source-card"');
           expect(html.indexOf('data-testid="choice-source-card"')).toBeLessThan(
             html.indexOf('<p class="meta genericChoicePrompt">'),
           );
           expect(
             html.match(/data-testid="generic-choice-button"/g),
           ).toHaveLength(2);
+          expect(html).not.toContain("[missing choice");
           expect(html).not.toContain(state.pendingChoice!.sourceCardInstanceId);
         }
       }
@@ -262,7 +366,7 @@ describe("decision source card", () => {
       const html = renderPanel(view, "de");
       expect(html).toContain('data-testid="generic-choice-panel"');
       expect(html).not.toContain('data-testid="choice-source-card"');
-      expect(html).not.toContain("Wieder am Netz");
+      expect(html).not.toContain(presentations[1257]!.title);
     }
   });
 

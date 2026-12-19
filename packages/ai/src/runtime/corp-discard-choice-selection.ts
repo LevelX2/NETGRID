@@ -251,11 +251,27 @@ export function selectedCorpDiscardChoiceOptionIds(
   const eligible = complete.filter(
     (group) => !hasNonterminalBatch || !terminal(group),
   );
+  // Under a concealed rig the relative HQ run forecast is unavailable.
+  // With open Archives an extra discarded agenda is accessible in the same
+  // run as every earlier discard. Compare that known exposure only within
+  // equally protected cleanup batches, never against a required route.
+  const avoidOpenArchiveLoss =
+    choice.source === "discard_phase" &&
+    openArchives &&
+    input.playerView.opponent.rig?.some((card) => !card.known) === true &&
+    input.playerView.own.gripOrHq.length > input.playerView.own.maxHandSize;
   const protectedGroup = eligible.sort(compareProtections)[0];
   if (!protectedGroup) return undefined;
-  const comparable = eligible.filter(
+  const equallyProtected = eligible.filter(
     (g) => compareProtections(g, protectedGroup) === 0,
   );
+  const minimumExposure = equallyProtected.reduce(
+    (points, g) => Math.min(points, g.agendaPoints),
+    protectedGroup.agendaPoints,
+  );
+  const comparable = avoidOpenArchiveLoss
+    ? equallyProtected.filter((g) => g.agendaPoints === minimumExposure)
+    : equallyProtected;
   // Compare only equally protected hands. A second attack can break a tie
   // on the first, but can only remove an actual duplicate-agenda discount.
   const exposures =
@@ -331,6 +347,9 @@ export function selectedCorpDiscardChoiceOptionIds(
       `corp_discard_retained_punish_draw_options:${best.punish.drawOptions}`,
       `corp_discard_retained_score_support:${best.score}`,
       `corp_discard_reward_value:${best.group.rewardValue}`,
+      ...(comparable.length < equallyProtected.length
+        ? ["corp_discard_limited_open_archives_exposure"]
+        : []),
       ...(risk ? ["corp_discard_compared_central_exposure"] : []),
       ...(comparedSequence ? ["corp_discard_compared_archives_then_hq"] : []),
       ...(best.acuteDefense ? ["corp_discard_retained_acute_defense"] : []),

@@ -15,7 +15,7 @@ Integrationsstand wird im generierten
 [CardSpec-Importindex](../../../packages/cards/src/generated/card-spec-import-index.ts)
 geführt. Dazu gehören
 Modulwechsel 653, Waran 654, Schichtwall 655, Auf Abruf 656 und
-Reservestation 657. Lattice 629 und
+Altes Serverrack 657. Lattice 629 und
 Wir nennen das Effizienz 638 ersetzen die früheren doppelten Definitionen 621 und 623.
 Alle implementierten Karten verwenden dieselbe normale Discovery.
 Der nächste Großauftrag 688 und Briefkasten Null 689 ergänzen den ursprünglichen
@@ -35,7 +35,7 @@ Argus-Fassung ergeben 309 Kartenbilder.
 | MW-C77 Notbetrieb | 1254 | Beim ersten normalen Wartungsabschluss im eigenen Zug darf jede aktive Kopie 1 Verschleißmarker an ihrem Fort entfernen. |
 | MW-R75 Diagnosechip | 1255 | Der Chip nutzt das reguläre Basislinkfenster mit Link 2 und die Erhöhung um 1 für 2 Credits. |
 | MW-R76 Materialprobe | 1256 | Bei Erfolg am gewählten Fort darf der Runner vor dem Zugriff den Stack nach Hardware mit gedruckten Installationskosten bis 2 durchsuchen und eine davon kostenlos installieren. Die Suche ist optional. Die Engine mischt nach jeder Suche, auch ohne Einbau. |
-| MW-R77 Fremdwartung | 1257 | Nach eigener normaler Wartung und tatsächlichem Vollbruch eines gerezzten ICE darf der Runner beim Passieren 1 Verschleißmarker legen. Die Nutzung gilt über alle Exemplare und Runs desselben Zuges. |
+| MW-R77 Fremdwartung | 1257 | Unmittelbar nach einer normalen Wartung darf der Runner diese Ressource trashen und 2 Verschleißmarker auf ein gerezztes ICE seiner Wahl legen. |
 
 Atlas hat Stärke 3, Spundwand kostet 4 Credits zum Rezzen. Ariadnes Faden
 bezahlt seine Suche allein mit dem Trash der Quelle. Nachbild gibt beim
@@ -904,8 +904,8 @@ Die Enginequote bindet `automaticAmount` je Pflichtquelle. Der gemeinsame
 Zahlungsplan revalidiert diese Beiträge und die frei gewählten Restbeträge
 vor dem Verbrauch. Ohne vollständige Deckung erfolgt kein Teilverbrauch.
 Eine Choice entsteht nur bei verbleibenden Kosten und freiwilligen Quellen;
-Pflichtquellen sind keine Optionen. Reservestation / Reserve Substation (657)
-bleibt freiwillig, lädt bei jedem regulären Rez fünf Credits und wird bei
+Pflichtquellen sind keine Optionen. Altes Serverrack / Old Server Rack (657)
+bleibt freiwillig, lädt bei jedem regulären Rez drei Credits und wird bei
 Leerstand normal getrasht. Die bestehende UI verwendet denselben Zahlungsplan.
 Defense allokiert ausschließlich den optionalen Rest und bindet ihn an den
 aktuellen Plan, Step, Executor, die Choice und StateVersion. Neue strategische

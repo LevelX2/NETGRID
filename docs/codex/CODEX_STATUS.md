@@ -1,6 +1,6 @@
 # CODEX_STATUS
 
-Stand: 2026-12-18
+Stand: 2026-12-19
 
 ## Wartungsfenster in Revised Constructed
 
@@ -162,7 +162,8 @@ implementierten Bestand führt der generierte
 Wartungsfenster umfasst **166 reguläre Karten** mit je 83 Karten pro Seite.
 Der [Prüfbericht](../set-design/sets/maintenance-window/implementation-report-166.md)
 führt die 62 geänderten und zwölf neuen Karten sowie die lokale Abnahme auf.
-Der aktive Bildsatz umfasst 332 DE-/EN-Bilder und die französische Argus-Fassung.
+Der aktive Bildsatz umfasst je 166 Vollkarten in DE, EN und FR.
+Alle sechs Sets sind mit [französischen Vollkarten](../architecture/card-asset-retention-2026-07-10.md#französischer-titelsatz) verfügbar.
 Die 480 Vergleichspartien mit Deckversion `1.1.0` beziehen sich auf den
 früheren Stand mit 154 Karten.
 Die [Namenssystematik](../set-design/knowledge/naming-and-evidence.md#verbindliche-namenspalette-neuer-sets)
@@ -383,7 +384,7 @@ Punkte-, Stärke- und Trashanzeigen.
 Argus besitzt die kurze Überlastungs-/Wartungsfassung zusätzlich auf
 Französisch. Die drei Fassungen nennen die Korp-Wahl und die Abschaltung der
 Subroutinen ausdrücklich und verwenden denselben kleinen kursiven Hinweis.
-Die eigenen Runnerkarten verwenden in beiden Sprachfassungen
+Die eigenen Runnerkarten verwenden in allen drei Sprachfassungen
 die am 05.12.2026 gewählten Typrahmen: gebürstete Metallkonsolen für Programme
 und Icebreaker mit gleich großen, eingelassenen Technik- und Stärkeanzeigen,
 dunklen Stahl mit Messing und kräftiger Warnleiste für Hardware,
@@ -412,13 +413,12 @@ besitzen eigene Illustrationen und 80 vollständige DE-/EN-Kartenbilder im
 gewählten Hardware-Rahmen. Die [Hardware-Galerie](../ui-designsets/runner-hardware/README.md)
 führt Bildbindungen, Namen und Prüfpfade. Auch die 66 Ressourcen aus
 Originalset (40), Proteus (21) und Classic (5) besitzen eigene Illustrationen
-und 132 vollständige DE-/EN-Kartenbilder im gewählten Ressourcen-Rahmen. Die
+und 198 vollständige DE-/EN-/FR-Kartenbilder im gewählten Ressourcen-Rahmen. Die
 [Ressourcengalerie](../ui-designsets/runner-resources/README.md) führt Namen,
 Bildbindungen und Prüfpfade. Alle 291 Runnerkarten der alten Sets sind damit
-zweisprachig im eigenen Design vorhanden. Insgesamt sind 689 deutsche,
-689 englische und eine französische Vollkarte gebunden, zusammen 1379
-Sprachfassungen. Alle 689 Karten aus Originalset, Proteus, Classic und
-Wartungsfenster besitzen damit vollständige deutsche und englische Bilder.
+dreisprachig im eigenen Design vorhanden. Insgesamt sind 976 deutsche,
+976 englische und 976 französische Vollkarten gebunden, zusammen 2928
+Sprachfassungen.
 Lichtbogenlampe verwendet denselben kurzen Aufbau in Deutsch und Englisch und
 passt wieder in das normale Bild- und Textfenster. Die gemeinsame
 [Mechanikregel](../architecture/card-rules/maintenance-state.md) definiert

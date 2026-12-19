@@ -1,0 +1,503 @@
+{
+  "maintenance_window_627": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c26-1996.png"
+  },
+  "maintenance_window_628": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c27-1996.png"
+  },
+  "maintenance_window_basic_fencer": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r03-1996.png"
+  },
+  "maintenance_window_basic_lattice": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r01-1996.png"
+  },
+  "maintenance_window_basic_wedge": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r02-1996.png"
+  },
+  "maintenance_window_mw-c01": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c01-1996.png"
+  },
+  "maintenance_window_mw-c02": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c02-1996.png"
+  },
+  "maintenance_window_mw-c05": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c05-1996.png"
+  },
+  "maintenance_window_mw-c06": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c06-1996.png"
+  },
+  "maintenance_window_mw-c07": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c07-1996.png"
+  },
+  "maintenance_window_mw-c09": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c09-1996.png"
+  },
+  "maintenance_window_mw-c10": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c10-1996.png"
+  },
+  "maintenance_window_mw-c12": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c12-1996.png"
+  },
+  "maintenance_window_mw-c13": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c13-1996.png"
+  },
+  "maintenance_window_mw-c14": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c14-1996.png"
+  },
+  "maintenance_window_mw-c15": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c15-1996.png"
+  },
+  "maintenance_window_mw-c16": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c16-166.png"
+  },
+  "maintenance_window_mw-c17": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c17-1996.png"
+  },
+  "maintenance_window_mw-c18": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c18-1996.png"
+  },
+  "maintenance_window_mw-c19": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c19-1996.png",
+    "lineHeight": 0.91
+  },
+  "maintenance_window_mw-c20": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c20-1996.png"
+  },
+  "maintenance_window_mw-c23": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c23-1996.png"
+  },
+  "maintenance_window_mw-c24": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c24-1996.png"
+  },
+  "maintenance_window_mw-c25": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c25-1996.png"
+  },
+  "maintenance_window_mw-c28": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c28-1996.png"
+  },
+  "maintenance_window_mw-c31": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c31-1996.png"
+  },
+  "maintenance_window_mw-c32": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c32-1996.png"
+  },
+  "maintenance_window_mw-c33": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c33-1996.png"
+  },
+  "maintenance_window_mw-c34": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c34-1996.png"
+  },
+  "maintenance_window_mw-c35": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c35-1996.png"
+  },
+  "maintenance_window_mw-c36": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c36-166.png"
+  },
+  "maintenance_window_mw-c37": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c37-1996.png"
+  },
+  "maintenance_window_mw-c38": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c38-1996.png"
+  },
+  "maintenance_window_mw-c39": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c39-1996.png"
+  },
+  "maintenance_window_mw-c40": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c40-1996.png"
+  },
+  "maintenance_window_mw-c41": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c41-1996.png"
+  },
+  "maintenance_window_mw-c42": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c42-1996.png"
+  },
+  "maintenance_window_mw-c43": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c43-1996.png"
+  },
+  "maintenance_window_mw-c44": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c44-1996.png"
+  },
+  "maintenance_window_mw-c45": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c45-1996.png"
+  },
+  "maintenance_window_mw-c46": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c46-1996.png"
+  },
+  "maintenance_window_mw-c47": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c47-1996.png"
+  },
+  "maintenance_window_mw-c48": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c48-1996.png"
+  },
+  "maintenance_window_mw-c49": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c49-1996.png"
+  },
+  "maintenance_window_mw-c50": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c50-1996.png"
+  },
+  "maintenance_window_mw-c51": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c51-1996.png"
+  },
+  "maintenance_window_mw-c52": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c52-1996.png"
+  },
+  "maintenance_window_mw-c53": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c53-1996.png"
+  },
+  "maintenance_window_mw-c54": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c54-1996.png"
+  },
+  "maintenance_window_mw-c55": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c55-1996.png"
+  },
+  "maintenance_window_mw-c56": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c56-1996.png"
+  },
+  "maintenance_window_mw-c57": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c57-1996.png"
+  },
+  "maintenance_window_mw-c58": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c58-1996.png"
+  },
+  "maintenance_window_mw-c59": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c59-1996.png"
+  },
+  "maintenance_window_mw-c60": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c60-spot-check-v1.png"
+  },
+  "maintenance_window_mw-c61": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/north-quay-leasing-d5b9d4eec180.png"
+  },
+  "maintenance_window_mw-c62": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/servicebucht-0888a509.png",
+    "lineHeight": 0.94
+  },
+  "maintenance_window_mw-c63": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/ersatz-laut-stueckliste-5481c767.png"
+  },
+  "maintenance_window_mw-c64": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/anika-pell-security-officer.png"
+  },
+  "maintenance_window_mw-c65": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/einzelabfertigung.png"
+  },
+  "maintenance_window_mw-c66": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/gegenlager-85a596a3.png"
+  },
+  "maintenance_window_mw-c67": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c67-166.png"
+  },
+  "maintenance_window_mw-c68": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/night-operations-concession.png"
+  },
+  "maintenance_window_mw-c69": {
+    "art": "data/card-assets/french-card-shells/maintenance-window/art/maintenance_window_mw-c69.png",
+    "lineHeight": 0.96
+  },
+  "maintenance_window_mw-c70": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c70-166.png"
+  },
+  "maintenance_window_mw-c71": {
+    "art": "data/card-assets/french-card-shells/maintenance-window/art/maintenance_window_mw-c71.png"
+  },
+  "maintenance_window_mw-c72": {
+    "art": "data/card-assets/french-card-shells/maintenance-window/art/maintenance_window_mw-c72.png",
+    "lineHeight": 0.96
+  },
+  "maintenance_window_mw-c73": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c73-166.png"
+  },
+  "maintenance_window_mw-c74": {
+    "art": "data/card-assets/french-card-shells/maintenance-window/art/maintenance_window_mw-c74.png"
+  },
+  "maintenance_window_mw-c75": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c75-1996.png"
+  },
+  "maintenance_window_mw-c76": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c76-1996.png"
+  },
+  "maintenance_window_mw-c77": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c77-1996.png"
+  },
+  "maintenance_window_mw-c78": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c78-166.png",
+    "lineHeight": 0.94
+  },
+  "maintenance_window_mw-c79": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c79-166.png"
+  },
+  "maintenance_window_mw-c80": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c80-166.png"
+  },
+  "maintenance_window_mw-c81": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c81-166.png"
+  },
+  "maintenance_window_mw-c82": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c82-166.png"
+  },
+  "maintenance_window_mw-c83": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c83-166.png"
+  },
+  "maintenance_window_mw-r05": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r05-1996.png"
+  },
+  "maintenance_window_mw-r06": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r06-1996.png"
+  },
+  "maintenance_window_mw-r07": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r07-1996.png"
+  },
+  "maintenance_window_mw-r12": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r12-1996.png"
+  },
+  "maintenance_window_mw-r13": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r13-1996.png"
+  },
+  "maintenance_window_mw-r14": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r14-1996.png"
+  },
+  "maintenance_window_mw-r16": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r16-1996.png"
+  },
+  "maintenance_window_mw-r18": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r18-1996.png"
+  },
+  "maintenance_window_mw-r19": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r19-1996.png"
+  },
+  "maintenance_window_mw-r20": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r20-1996.png"
+  },
+  "maintenance_window_mw-r21": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r21-1996.png"
+  },
+  "maintenance_window_mw-r22": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r22-1996.png"
+  },
+  "maintenance_window_mw-r25": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r25-1996.png"
+  },
+  "maintenance_window_mw-r26": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r26-under-the-counter-166.png"
+  },
+  "maintenance_window_mw-r27": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r27-1996.png"
+  },
+  "maintenance_window_mw-r30": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r30-1996.png"
+  },
+  "maintenance_window_mw-r31": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r31-1996.png"
+  },
+  "maintenance_window_mw-r32": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r32-1996.png"
+  },
+  "maintenance_window_mw-r33": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r33-1996.png"
+  },
+  "maintenance_window_mw-r34": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r34-1996.png"
+  },
+  "maintenance_window_mw-r35": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r35-1996.png"
+  },
+  "maintenance_window_mw-r36": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r36-1996.png"
+  },
+  "maintenance_window_mw-r37": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r37-1996.png"
+  },
+  "maintenance_window_mw-r38": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r38-1996.png"
+  },
+  "maintenance_window_mw-r39": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r39-1996.png"
+  },
+  "maintenance_window_mw-r40": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r40-1996.png"
+  },
+  "maintenance_window_mw-r41": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r41-1996.png"
+  },
+  "maintenance_window_mw-r42": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r42-1996.png"
+  },
+  "maintenance_window_mw-r43": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r43-1996.png"
+  },
+  "maintenance_window_mw-r44": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r44-1996.png"
+  },
+  "maintenance_window_mw-r45": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r45-1996.png"
+  },
+  "maintenance_window_mw-r46": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r46-1996.png"
+  },
+  "maintenance_window_mw-r47": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r47-1996.png"
+  },
+  "maintenance_window_mw-r48": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r48-1996.png"
+  },
+  "maintenance_window_mw-r49": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r49-1996.png"
+  },
+  "maintenance_window_mw-r50": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r50-1996.png"
+  },
+  "maintenance_window_mw-r51": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r51-1996.png"
+  },
+  "maintenance_window_mw-r52": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r52-1996.png"
+  },
+  "maintenance_window_mw-r53": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r53-1996.png"
+  },
+  "maintenance_window_mw-r54": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r54-1996.png"
+  },
+  "maintenance_window_mw-r55": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r55-1996.png"
+  },
+  "maintenance_window_mw-r56": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r56-1996.png"
+  },
+  "maintenance_window_mw-r57": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r57-1996.png"
+  },
+  "maintenance_window_mw-r58": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r58-1996.png"
+  },
+  "maintenance_window_mw-r59": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r59-1996.png",
+    "lineHeight": 0.91
+  },
+  "maintenance_window_mw-r60": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r60-workers-fund-v1.png"
+  },
+  "maintenance_window_mw-r61": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r61-still-worth-something-v1.png"
+  },
+  "maintenance_window_mw-r62": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r62-spindle-s-2-v1.png"
+  },
+  "maintenance_window_mw-r63": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r63-ripcord-166.png"
+  },
+  "maintenance_window_mw-r64": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/oskar-lehn-teilekundler-0451c386.png"
+  },
+  "maintenance_window_mw-r65": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/sockeladapter-k-2.png"
+  },
+  "maintenance_window_mw-r66": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/puls-l-2-logikanalysator.png"
+  },
+  "maintenance_window_mw-r67": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/pico-t-5-sorting-cartridge.png"
+  },
+  "maintenance_window_mw-r68": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/uncalibrated-test-adapter-b9b299aa.png"
+  },
+  "maintenance_window_mw-r69": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/graumarkt-am-ring-010b3235.png"
+  },
+  "maintenance_window_mw-r70": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/freshly-rigged.png"
+  },
+  "maintenance_window_mw-r71": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/werkstatt-unter-gleis-vier-b7bebc924e48.png"
+  },
+  "maintenance_window_mw-r72": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/nuri-fenn-parts-inspector-2d4261886fc9.png"
+  },
+  "maintenance_window_mw-r73": {
+    "art": "data/card-assets/french-card-shells/maintenance-window/art/maintenance_window_mw-r73.png"
+  },
+  "maintenance_window_mw-r74": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r74-wheres-the-shipment-166.png"
+  },
+  "maintenance_window_mw-r75": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r75-1996.png"
+  },
+  "maintenance_window_mw-r76": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r76-1996.png"
+  },
+  "maintenance_window_mw-r77": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r77-1996.png"
+  },
+  "maintenance_window_mw-r78": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r78-1996.png"
+  },
+  "maintenance_window_mw-r79": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r79-1996.png"
+  },
+  "maintenance_window_mw-r80": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r80-1996.png"
+  },
+  "maintenance_window_mw-r81": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r81-1996.png"
+  },
+  "maintenance_window_mw-r82": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r82-1996.png"
+  },
+  "maintenance_window_mw-r83": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r83-1996.png"
+  },
+  "maintenance_window_pilot_004_pressure-valve": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c21-1996.png"
+  },
+  "maintenance_window_pilot_005_service-retainer": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r17-1996.png"
+  },
+  "maintenance_window_pilot_006_floodgate": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c22-1996.png"
+  },
+  "mw_c03_network_expansion": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c03-1996.png"
+  },
+  "mw_c04_restoration_blueprint": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c04-1996.png"
+  },
+  "mw_c08_mongoose_prototype": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c08-1996.png"
+  },
+  "mw_c29_overhaul": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c29-1996.png"
+  },
+  "mw_c30_forced_divestment": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c30-1996.png"
+  },
+  "mw_r04_nightjar": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r04-1996.png"
+  },
+  "mw_r08_arc_lamp": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r08-1996.png"
+  },
+  "mw_r09_tool_index": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r09-1996.png"
+  },
+  "mw_r10_afterimage": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r10-1996.png"
+  },
+  "mw_r11_buffer_core": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r11-1996.png"
+  },
+  "mw_r15_hot_plug_bay": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r15-1996.png"
+  },
+  "mw_r23_crosswire": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r23-1996.png"
+  },
+  "mw_r24_cashout": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r24-1996.png"
+  },
+  "mw_r28_data_sampling": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r28-1996.png"
+  },
+  "mw_r29_module_swap": {
+    "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r29-1996.png"
+  }
+}

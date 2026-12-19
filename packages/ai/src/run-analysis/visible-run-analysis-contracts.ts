@@ -8,6 +8,8 @@ import type {
 } from "@netgrid/shared";
 
 export type IceCardLike = {
+  /** A fragment of an ongoing encounter can only finish its prior source's full break. */
+  fullBreakRestrictedToSource?: string | null;
   instanceId?: string;
   definitionId?: number;
   rezzed?: boolean;
@@ -90,6 +92,7 @@ export type HardUnbrokenRunEffectKind =
   | "jack_out_lock";
 
 export type BreakAssessment = {
+  wear?: { amount: number; broken: number };
   cost: number;
   /** Paid once for the selected break; the installed source stays in the rig. */
   sourceEntersMaintenance?: true;
@@ -357,6 +360,7 @@ export type KnownRezzedIcePathAssessment = {
   creditBudgetAfterPath?: RunnerRunPathCreditBudget;
   /** Strength bought by this quoted path that survives its encounter boundary. */
   carriedBreakerStrengthAfterPath?: Record<string, number>;
+  sourceStrainAfterPath?: Record<string, number>;
   canBreakNextIceButNotFullPath: boolean;
   unpayableIceIndex?: number;
   unbreakableIceIndex?: number;

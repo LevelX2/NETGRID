@@ -445,6 +445,57 @@ müssen zusammen übernommen werden. Die Felder `additionalDefense` und
 `alternativeSite` liegen nur im internen Nachweis. Sie kennzeichnen die
 Herkunft eines Angebots und sind keine Merkmale des Bewerters.
 
+#### Vertrag für zusätzliche Planvarianten
+
+Für weitere Module gilt in der gemeinsamen Versuchsauswahl dieselbe
+Schnittstelle. Das Fachmodul liefert über `discover`, `assess` und
+`materialize` ausführbare Wege. Der Planer bildet daraus mit
+[`describeStrategyLine`](../../../packages/ai/src/plans/corp-strategic-offers.ts)
+die bewertbare `option` vom Typ `CorpStrategicOffer` und separat die
+interne `binding` für die Ausführung.
+
+| Teil | Inhalt |
+| --- | --- |
+| Ziel und Ausführung | `role`, `provider`, `site` und `investment` unterscheiden Hauptaufgabe, ausführendes Modul, Ort und ersten Schritt. |
+| Kosten und Folge | `immediate`, bei ICE `installation` und `forecast` beschreiben Kosten, bekannte Folgeschritte, verbleibende Mittel, Reserven und die Grenze der Vorschau. |
+| Interne Bindung | `binding` hält Kandidat, Linie, Auftrag, ausführende Instanz, Bedarf, Aktion, Ort und projizierte Schritte für den Vollzug fest. Diese IDs bleiben außerhalb der Bewertung. |
+
+Ein zusätzlicher Weg durchläuft dieselbe Prioritäts-, Verpflichtungs-
+und Zugrestprüfung. Die bestehende Referenz bleibt separat ausführbar.
+Bei gleichem Erstbefehl bündelt der aktuelle Portfoliovergleich die Wege
+weiterhin. Verschiedene spätere Absichten sind damit nur eingeschränkt
+vergleichbar.
+
+**Verteidigung als erstes Beispiel.** Im Simulator aktiviert
+`defenseVariants: true` bei `mode: "evaluate"`, `scope: "portfolio"` und
+der vollständigen `earlyDefense`-Konfiguration die erweiterte Auswahl.
+Die Referenz prüft in den ersten drei Corp-Zügen den günstigsten
+zusätzlichen Stopp je gefährdeter Zentrale. Die Erweiterung behält
+alle einzeln qualifizierten Stopps für HQ und F&E auch in späteren
+Zügen. Sie verlangt eine bekannte Zuteilung und Hinweise auf Druck
+(erwarteter Agendaverlust, Mehrfachzugriff oder kürzlicher Zugriff).
+Terminale Gefahr bleibt der dringlichen Verteidigung vorbehalten.
+Die [Schichtprüfung](../../../packages/ai/src/corp/defense/ice-layer-review.ts)
+prüft Einbau, Rez-Preis, Wertungsbudget und Eignung der Position.
+Die Beträge gelten je Alternative. Sie belegen weder einen garantierten
+Stopp noch die gleichzeitige Finanzierbarkeit aller Varianten.
+Die Prüfung geplanter Folgeschritte verwendet dieselbe Auswahl.
+
+**Reichweite auf den Stellungen aus [PR #38](https://github.com/LevelX2/NETGRID/pull/38).**
+Auf der Spielbasis `5ef49173bd` mit der Erweiterung aus `aebf3434cf`
+erreichten 14 der 337 ursprünglich fehlenden ICE-Einstiege die
+Planwahl, sechs vor HQ und acht vor F&E. Die 111 geprüften Einstiege
+an diesen beiden Zentralen sind der engere Vergleichsmaßstab. Die
+übrigen 226 betrafen Archiv und Remote-Forts. Bei identischem Verlauf
+bis zur einzeln umgeschalteten Entscheidung blieben in allen 73
+betroffenen Fenstern die bisherigen Erstbefehle erhalten. In zehn
+Fenstern kam mindestens ein Angebot hinzu. Nur B/040 bei Index 53
+wechselte von Wertung zu F&E-Schutz. Einfluss auf Spielausgänge und
+tatsächliche Rez-Wirkung bleiben offen. Für die nächste Prüfung sind
+insbesondere 20 wegen terminaler Gefahr aus dem freien Zusatzvergleich
+ausgeschlossene Zentralen-Einstiege sowie 23 Fälle mit unbestätigter
+Positionswirkung oder Rez-Kombination an bestehenden Remote-Forts relevant.
+
 #### Nutzen eines Geldschritts
 
 Die [Finanzierungsprüfung](../../../packages/ai/src/plans/corp-credit-use.ts)
@@ -634,6 +685,56 @@ die inzwischen beobachteten Kosten. Die
 [Gegenproben](corp-strategy-analysis.md#vergleich-zweier-wertungsforts)
 prüfen beide Anordnungen des Stadtnetzes, den HQ-Verlust, die
 Pflichtwertung und eine reine Ablage.
+
+### Blockierter Standort und verdeckte Runner-Ressourcen
+
+Die [Standortauswahl](../../../packages/ai/src/corp/score/score-discovery.ts)
+prüft den ausführbaren Schritt oder die sofortige Finanzierung je konkretem
+Vorschlag. Eine fortgeführte Projekt-ID kann mehrere Standorte bezeichnen.
+Eine einzelne wirksame Subroutine am vorhandenen Fort genügt nicht zum
+Ausschluss eines ausführbaren Neubaus. Bindungen der laufenden Agenda und
+der Vorrang eines tatsächlich ausführbaren vorbereiteten Standorts bleiben
+erhalten. Ist die ausgewählte Zentrale unmittelbar spielentscheidend
+bedroht und steht bereits ein leeres Außenfort mit ICE bereit, entfällt
+die spekulative Vorbereitung eines weiteren Forts. Defense prüft die
+Finanzierung des zentralen Schutzes weiterhin selbst.
+
+Bei einer korrekt gebundenen, wegen `hidden_background_source` unvollständigen
+Fortprognose darf [Defense](../../../packages/ai/src/corp/defense/corp-score-protection-routes.ts)
+eine erste Schicht an einem neuen Standort vorbereiten. Dafür müssen ein
+konkreter Wertungsbedarf, ein übervolles HQ bei offenem Archiv oder ein
+knappes Entwicklungsfenster sowie heutige Deckung von Einbau, festem
+Rez-Preis und Wertungsreserve vorliegen. Das sichtbare eigene ICE muss
+eine Möglichkeit zum Run-Stopp mitbringen. Diese Eigenschaft wird nur
+für die Vorbereitung verwendet. Ein leeres, bereits mit ICE
+vorbereitetes Fort sperrt die Wiederholung. Es entsteht kein Schutznachweis.
+Einbau und Agenda müssen nach aktuellen Klickpreisen zusammen passen.
+Die tatsächliche Fortbindung, Schutzwirkung und Rez-Entscheidung werden
+am jeweiligen neuen Angebot geprüft.
+
+Die [Wertung](../../../packages/ai/src/corp/score/score-hq-capacity-conversion.ts)
+kann bei verdeckter Ressource einen exponierten Versuch in einem leeren
+Fort mit ICE anbieten, wenn bei offenem Archiv nach dem Aufräumen höchstens
+ein Platz neben den Agenden bleibt. Er erfordert ein übervolles HQ, ein
+belegtes Zeitfenster bis zum nächsten Corp-Zug, die vollständige
+Kreditreserve und einen kostenlosen Einbau für einen Klick. Eine Agenda im
+Archiv oder einem anderen Fort sowie ein unmittelbar spielentscheidender
+Diebstahl dieser Agenda schließen diesen zusätzlichen Weg aus. Das ist
+keine Aussage über die Sicherheit weiterer Runner-Aktionen.
+
+Bei der regulären [Abwurfwahl](../../../packages/ai/src/runtime/corp-discard-choice-selection.ts)
+unter verdeckter Rig-Information minimiert die Corp im übervollen HQ die
+zusätzlich frei zugänglichen Agendapunkte im offenen Archiv innerhalb
+gleich geschützter Abwurfgruppen. Pflichtbindungen und die Vermeidung
+eines unmittelbar verlorenen Spiels bleiben vorrangig. Die Wirtschaft
+behält ihren bisherigen Auftrag für Restklicks. Ein freier Klick ist
+kein Beleg für einen Finanzierungsbedarf.
+
+[Native Gegenproben](../../../packages/ai/src/corp/score/remote-pressure.native.test.ts)
+prüfen Standortwechsel, Fortsetzung, Sichtgrenze, Finanzierung und Zeit.
+Für Vergleiche zählen auch ganze Geldzüge mit legalem Agendaangebot,
+in denen das vorbereitete Fort und der abgelehnte ICE-Einbau unterschiedliche
+Ziele haben.
 
 ## Deckstrategie für finanzierte Wertungsforts und Markentransfer
 
@@ -3036,16 +3137,16 @@ Originalseed-Kontrolle G26/D446 auf `2254ba250`.
 Defense und Runner lesen die geschlossenen Familien aus
 `visible-modal-subroutine.ts`: zwei Paystop-Modi beziehungsweise wiederholbarer
 Kreditverlust und Trace mit Tag plus unabhängigem begrenztem Kreditverlust
-sowie begrenzter Restaktionsverlust oder eigener Überlastungsstopp.
+sowie begrenzter Aktions- oder Creditverlust mit alternativem Überlastungsstopp.
 Die gemeinsame Quelle liefert Fakten; die Owner behalten ihre Bewertung.
-Für Sanduhr / Hourglass verwendet Defense denselben gebundenen
-Modusvergleich: unmittelbarer Zugriffsschutz führt, bei bereits gesichertem
-Anschluss kann die aktive Quelle mit dem normalen Aktionsverlust erhalten
-bleiben. Der tatsächliche Verlust stammt aus `runnerActionsLost` der
-Enginequote; er wird weder als Creditverlust noch als zukünftige Aktionsschuld
-gerechnet. Die konservative Pfadanalyse erhält die eine Brechidentität und
-die exklusive Stoppoption. Native `chooseAiAction`-Tests prüfen beide
-Korpmodi und den Runner-Bruch einschließlich Anwendung und Replay.
+Bei Sanduhr / Hourglass kostet die erste ungebrochene Routine den Runner
+eine verbliebene Aktion. Erst die zweite bietet die Wahl zwischen dem
+Verlust von bis zu zwei Credits und dem Runende durch Überlastung. Defense
+vergleicht diese Alternativen am tatsächlichen Entscheidungszeitpunkt.
+Die Engine berechnet die Fortsetzung für eine abschließende Moduswahl
+auch nach früheren Routinen. Eine noch ausstehende Routine derselben
+Begegnung lässt die Zukunftsquote offen. Für die eigene Modusfamilie
+mit Aktionsverlust bleibt `runnerActionsLost` der maßgebliche Wert.
 Eine gedruckte Subroutine behält eine Brechidentität. Modi werden weder als
 mehrere Subroutinen noch als gleichzeitig eintretende Effekte addiert.
 
@@ -3418,6 +3519,13 @@ Ein vollständig abgeglichenes leeres HQ oder R&D hat null erreichbare Karten
 und null erwarteten Kartenverlust. Frühere Zugriffe erzeugen für diesen
 aktuellen Bestand keine Agendaexposition.
 Fehlende erforderliche Expositions- oder Pfadfakten scheitern strukturiert.
+Bei einer durch den Runner gewählten Zerstörung von Programm oder Hardware
+und bei einem einmaligen Rücksprung zum äußersten ICE verwendet Defense
+für die unmittelbare Zugriffschance eine Obergrenze. Das Modell belässt
+dem Runner sein Rig und berechnet keine zweite Passagegebühr. Das
+eigenständige Runende von Tribunal und Möbius bleibt brechbar und wird
+weiterhin berücksichtigt. Für den Rücksprung muss die aktuelle
+Begegnungsbedingung der Engine vorliegen.
 Eine bekannte Umlenkungsroutine bleibt innerhalb der konservativen
 Direktzugriffsgrenze bewertbar. Sie begründet dabei keinen zugesicherten
 Runstopp und keine optimale Folgefortwahl. Das verhindert einen technischen

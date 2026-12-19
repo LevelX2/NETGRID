@@ -64,6 +64,7 @@ export type CorpStrategyExperiment =
       resolveTies?: true;
       incomeActions?: true;
       earlyDefense?: true;
+      defenseVariants?: true;
       planReview?: true;
       goalPressure?: true;
       evaluate: CorpStrategicEvaluator;
@@ -84,6 +85,7 @@ export type CorpStrategyRequest = {
   resolveTies?: true;
   incomeActions?: true;
   earlyDefense?: true;
+  defenseVariants?: true;
   planCheck?: import("./corp-position-search").PlanCheck;
   goalPressure?: true;
   protectionTrial?:

@@ -14,7 +14,7 @@ export function expectPrintedCardFaces(
     sourceSetId: string;
     en: { sha256: string };
   },
-  cardLanguage: "de" | "en",
+  cardLanguage: "de" | "en" | "fr",
   kind: CardType,
 ) {
   const renderFace = (face: ReactElement) =>
@@ -62,7 +62,7 @@ export function expectPrintedCardFaces(
     const url = new URL(sources[0]!, "http://netgrid.local");
     expect(url.pathname).toBe("/api/card-images/" + entry.cardId);
     expect(url.searchParams.get(cardLanguage === "en" ? "v" : "skin")).toBe(
-      cardLanguage === "en" ? entry.en.sha256 : "de",
+      cardLanguage === "en" ? entry.en.sha256 : cardLanguage,
     );
   }
   const html = deck + game;

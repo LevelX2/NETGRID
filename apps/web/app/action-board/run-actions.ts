@@ -114,13 +114,30 @@ function visibleCardStrength(
     : null;
 }
 
+export function isRunWindowChoice(
+  view: PlayerView,
+  action: LegalAction,
+): boolean {
+  const choice = view.pendingChoice;
+  return (
+    action.type === "resolve_choice" &&
+    !!choice &&
+    action.payload?.choiceId === choice.choiceId &&
+    choice.minSelections === 1 &&
+    choice.maxSelections === 1 &&
+    !choice.corpIceRezPayment &&
+    !choice.traceCorpPayment
+  );
+}
+
 export function runWindowActions(
   view: PlayerView,
   actions: LegalAction[],
 ): LegalAction[] {
   if (!view.run) return [];
   return actions.filter((action) => {
-    if (action.type === "resolve_choice" && view.pendingChoice) return true;
+    if (action.type === "resolve_choice")
+      return isRunWindowChoice(view, action);
     if (isAccessWindowAction(action)) return true;
     if (action.type === "continue_run" || action.type === "jack_out")
       return true;

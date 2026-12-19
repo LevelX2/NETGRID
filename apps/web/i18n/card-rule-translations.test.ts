@@ -33,6 +33,12 @@ describe("translated card rules in text tooltips", () => {
     ).toContain("piratage");
   });
 
+  it("sends the Runner to the outermost rezzed ICE on Trapdoor", () => {
+    expect(
+      cardRulesText({ definitionId: 18, englishRulesText, locale: "fr" }),
+    ).toContain("rencontre la glace rezzée la plus extérieure");
+  });
+
   it("falls back to English for unsupported locales or missing translations", () => {
     expect(
       cardRulesText({
@@ -69,7 +75,7 @@ describe("translated card rules in text tooltips", () => {
         locale: "fr",
         localizations,
       }),
-    ).toBe(englishRulesText);
+    ).toContain("+1 à la taille maximale de votre main.");
     expect(
       cardRulesText({
         definitionId: undefined,

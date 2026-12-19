@@ -1788,6 +1788,16 @@ function appendClosedRunnerLongtailEffects(
       amountKind: "dynamic",
       finite: false,
     });
+  if (award?.sourceStrain !== undefined)
+    effects.push({
+      kind: "persistent_counter_effect",
+      scope: "installed_program",
+      timing: "encounter_resolution",
+      resource: "strength",
+      target: "icebreaker.full_break_source_strain",
+      amount: award.sourceStrain,
+      finite: false,
+    });
   const utility = engine.runnerUtilityLongtail;
   if (utility?.kind === "add_counters_to_fully_broken_passed_ice")
     effects.push({

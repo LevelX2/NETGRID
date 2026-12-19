@@ -1,6 +1,7 @@
 import { type CardDefinitionId } from "@netgrid/shared";
 import { isAppLocale, type AppLocale } from "./locale";
 
+import additionalFr from "./card-rule-translations/additional.fr.json";
 import classicDe from "./card-rule-translations/classic.de.json";
 import classicFr from "./card-rule-translations/classic.fr.json";
 import originalsetDe from "./card-rule-translations/originalset-v1.de.json";
@@ -25,6 +26,7 @@ export const CARD_RULE_TRANSLATION_CATALOGS: Readonly<
     ...proteusDe,
   },
   fr: {
+    ...additionalFr,
     ...originalsetFr,
     ...classicFr,
     ...proteusFr,

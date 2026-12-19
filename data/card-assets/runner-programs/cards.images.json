@@ -2,7 +2,11 @@
   "schemaVersion": "generated-card-images-v1",
   "status": "complete",
   "imageFormat": "full_card",
-  "sourceSetIds": ["originalset-v1", "proteus", "classic"],
+  "sourceSetIds": [
+    "originalset-v1",
+    "proteus",
+    "classic"
+  ],
   "assetDirectory": "generated-runner-programs",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
   "frameSHA256": "d873d0aac4e5a01de676c902eb04c13695e78ad22fc3bc309a0a23b1d1923731",
@@ -16,7 +20,8 @@
       "printedSpecSHA256": "91cd65d3d99961ca7a3f2499ad88d2bed9c0927c72f26fd4021a6aae4e44d33f",
       "title": {
         "de": "Afrit",
-        "en": "Afreet"
+        "en": "Afreet",
+        "fr": "Afreet"
       },
       "family": "program",
       "consoleKind": "program",
@@ -54,6 +59,10 @@
           "limit": 977,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_001_afreet-fr-3d4ae052819c17f6.webp",
+        "sha256": "3d4ae052819c17f6731f96b3565ad9920d6bd85484546d21114e0f0b545bd4d7"
       }
     },
     {
@@ -64,7 +73,8 @@
       "printedSpecSHA256": "121dab3ef923210f9a7a348d619c2fa99dbee1977b2dfc53c973fa22b3161236",
       "title": {
         "de": "KI-Segen",
-        "en": "AI Boon"
+        "en": "AI Boon",
+        "fr": "AI Boon"
       },
       "family": "icebreaker",
       "consoleKind": "sentry",
@@ -103,6 +113,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_002_ai-boon-fr-91921a9ebef33c5f.webp",
+        "sha256": "91921a9ebef33c5fc114052557e504632f12fd8cf7dbd21c14099319438892a8"
       }
     },
     {
@@ -113,7 +127,8 @@
       "printedSpecSHA256": "b2317a8a74a4fdd9e89cbbb1ba95e526fa067c578c056db0517d6394166591a1",
       "title": {
         "de": "Baedekers Netzkarte",
-        "en": "Baedeker’s Net Map"
+        "en": "Baedeker’s Net Map",
+        "fr": "Baedeker’s Net Map"
       },
       "family": "program",
       "consoleKind": "program",
@@ -151,6 +166,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_003_baedekers-net-map-fr-2c3f63c30a90b780.webp",
+        "sha256": "2c3f63c30a90b78069b492fe2f84f3ff48a297b117d8cf5aa524e5ac89d485f6"
       }
     },
     {
@@ -161,7 +180,8 @@
       "printedSpecSHA256": "beb9883819d0e06cdacc3dc8edc0781849f96839499e5926678030f64758ad63",
       "title": {
         "de": "Hintertür",
-        "en": "Bakdoor™"
+        "en": "Bakdoor™",
+        "fr": "Bakdoor™"
       },
       "family": "program",
       "consoleKind": "program",
@@ -199,6 +219,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_004_bakdoor-fr-68c9cd4687fe867e.webp",
+        "sha256": "68c9cd4687fe867e78cf8c508a6b6079b9371fc4ae57df3eab335560a9159aae"
       }
     },
     {
@@ -209,7 +233,8 @@
       "printedSpecSHA256": "de909b0b04f87e6ee62b7824bfc02543adcb7837a9feba2c8620289157e70eb7",
       "title": {
         "de": "Bartmoss' Gedenkbrecher",
-        "en": "Bartmoss Memorial Icebreaker"
+        "en": "Bartmoss Memorial Icebreaker",
+        "fr": "Bartmoss Memorial Icebreaker"
       },
       "family": "icebreaker",
       "consoleKind": "universal",
@@ -248,6 +273,10 @@
           "limit": 977,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_005_bartmoss-memorial-icebreaker-fr-e73173e24c63c761.webp",
+        "sha256": "e73173e24c63c7618df1d3a2a60e7cecc3698b5e35482b8891c3e224d0697ce3"
       }
     },
     {
@@ -258,7 +287,8 @@
       "printedSpecSHA256": "23c7920ee63056ea5ad74853166bd84e27c91af92636f57ab4ca616c9eeac35e",
       "title": {
         "de": "Schwarze Dahlie",
-        "en": "Black Dahlia"
+        "en": "Black Dahlia",
+        "fr": "Black Dahlia"
       },
       "family": "icebreaker",
       "consoleKind": "sentry",
@@ -297,6 +327,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_006_black-dahlia-fr-07c1a26f4c0beafb.webp",
+        "sha256": "07c1a26f4c0beafb138863259e22c35f862cbdbe3358c59ec4d7c9288e0db55f"
       }
     },
     {
@@ -307,7 +341,8 @@
       "printedSpecSHA256": "b6a21ff14d4e389afde76e82919293a059afd5b95e963c03f98b3c868c934759",
       "title": {
         "de": "Blinzeln",
-        "en": "Blink"
+        "en": "Blink",
+        "fr": "Blink"
       },
       "family": "icebreaker",
       "consoleKind": "universal",
@@ -346,6 +381,10 @@
           "limit": 977,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_007_blink-fr-90cf22fc8c65cb18.webp",
+        "sha256": "90cf22fc8c65cb18a4c832dfeefccfc4c6913bc592bcbb5c2af2a54993e9bb63"
       }
     },
     {
@@ -356,7 +395,8 @@
       "printedSpecSHA256": "18bb5cac7b5005819fe3297d534a3560e9f5114a49befac63dcd2cfbb741d945",
       "title": {
         "de": "Flaniermeile",
-        "en": "Boardwalk"
+        "en": "Boardwalk",
+        "fr": "Boardwalk"
       },
       "family": "program",
       "consoleKind": "program",
@@ -394,6 +434,10 @@
           "limit": 977,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_008_boardwalk-fr-df14a981808eeea0.webp",
+        "sha256": "df14a981808eeea0b114d9102c2660570d32eeca5d7cf51948be7ac640bb703a"
       }
     },
     {
@@ -404,7 +448,8 @@
       "printedSpecSHA256": "1a17092747a703d094407f393961895c04689dd77048362eb2c11c8a27777df6",
       "title": {
         "de": "Metzgerbursche",
-        "en": "Butcher Boy"
+        "en": "Butcher Boy",
+        "fr": "Butcher Boy"
       },
       "family": "program",
       "consoleKind": "program",
@@ -442,6 +487,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_009_butcher-boy-fr-391233f91b325a08.webp",
+        "sha256": "391233f91b325a085cb9e717765e105b0d6759b2c57c83c2a33c29b2bfa38a51"
       }
     },
     {
@@ -452,7 +501,8 @@
       "printedSpecSHA256": "3dcd6394c711ce4553d2dbf2a84cfbdf7d3df27edf36734c2a2b83bc604e55ff",
       "title": {
         "de": "Kaskade",
-        "en": "Cascade"
+        "en": "Cascade",
+        "fr": "Cascade"
       },
       "family": "program",
       "consoleKind": "program",
@@ -490,6 +540,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_010_cascade-fr-d08f48c97c2b0281.webp",
+        "sha256": "d08f48c97c2b0281a4912f72d6806a6b9619d417e01aafdce66edcd41d785c49"
       }
     },
     {
@@ -500,7 +554,8 @@
       "printedSpecSHA256": "2bec43064f0d8352e5831a0cdd0ac0ad38e6d51912a4b821d4d8061c72004263",
       "title": {
         "de": "Tarnmantel",
-        "en": "Cloak"
+        "en": "Cloak",
+        "fr": "Cloak"
       },
       "family": "program",
       "consoleKind": "program",
@@ -538,6 +593,10 @@
           "limit": 977,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_011_cloak-fr-2a4944124ddb3c40.webp",
+        "sha256": "2a4944124ddb3c408ee4ad355e4b3609dac1fe4f31cec2df4efcb94651cb9bac"
       }
     },
     {
@@ -548,7 +607,8 @@
       "printedSpecSHA256": "66ace90d9ce16d61d6c409320fd58c163788cb9e22e8700bf67179cb862bb302",
       "title": {
         "de": "Clown",
-        "en": "Clown"
+        "en": "Clown",
+        "fr": "Clown"
       },
       "family": "program",
       "consoleKind": "program",
@@ -586,6 +646,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_012_clown-fr-d4defe235b7d91ff.webp",
+        "sha256": "d4defe235b7d91ffd4ded122bf0a7c77a6ac0730c30e3d3f5c242b328d0073ec"
       }
     },
     {
@@ -596,7 +660,8 @@
       "printedSpecSHA256": "66566193ff403ced0e2b90577fa54040b8dca5c58a6c8dc745b4abf9beb9c112",
       "title": {
         "de": "Kakerlake",
-        "en": "Cockroach"
+        "en": "Cockroach",
+        "fr": "Cockroach"
       },
       "family": "program",
       "consoleKind": "program",
@@ -634,6 +699,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_013_cockroach-fr-57be72efcf87c500.webp",
+        "sha256": "57be72efcf87c500e324aecb2c537d04b8455b4fe73421017b00478ccf60e0ac"
       }
     },
     {
@@ -644,7 +713,8 @@
       "printedSpecSHA256": "9e60478371e5253ce060e8c9a303e3dcc89fc161b8f13a2021d281c4628d1022",
       "title": {
         "de": "Codeknacker",
-        "en": "Codecracker"
+        "en": "Codecracker",
+        "fr": "Codecracker"
       },
       "family": "icebreaker",
       "consoleKind": "decoder",
@@ -683,6 +753,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_014_codecracker-fr-9d90197d0505d87a.webp",
+        "sha256": "9d90197d0505d87af85ea560ac62e4562b875e2e1c1e849856671d26483f3d07"
       }
     },
     {
@@ -693,7 +767,8 @@
       "printedSpecSHA256": "c27d89cd0c69359ae284d2c3d710c3dcff6f8add5e3701343cb09fb10e7a5d3c",
       "title": {
         "de": "Codeschütze",
-        "en": "Codeslinger"
+        "en": "Codeslinger",
+        "fr": "Codeslinger"
       },
       "family": "icebreaker",
       "consoleKind": "sentry",
@@ -732,6 +807,10 @@
           "limit": 977,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_015_codeslinger-fr-152d00599aa0624a.webp",
+        "sha256": "152d00599aa0624a026779f759200b4dd295598b06efc3e1250d2359c05e41e4"
       }
     },
     {
@@ -742,7 +821,8 @@
       "printedSpecSHA256": "7eeeea817c9e3a79dc29846a46fa188740415bded91b6a6bd74d255c212b607d",
       "title": {
         "de": "Chiffriermeister",
-        "en": "Cyfermaster™"
+        "en": "Cyfermaster™",
+        "fr": "Cyfermaster™"
       },
       "family": "icebreaker",
       "consoleKind": "decoder",
@@ -781,6 +861,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_016_cyfermaster-fr-8c2cf59491a25441.webp",
+        "sha256": "8c2cf59491a25441965e6e4630d63267d347f43012dd6e2043cbe99caf0491ed"
       }
     },
     {
@@ -791,7 +875,8 @@
       "printedSpecSHA256": "61fcfe1e366e06abc1b8418e522a53d8a0402af24b30e753066d738334e2dc15",
       "title": {
         "de": "Tiefgedanke",
-        "en": "Deep Thought"
+        "en": "Deep Thought",
+        "fr": "Deep Thought"
       },
       "family": "program",
       "consoleKind": "program",
@@ -829,6 +914,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_017_deep-thought-fr-d389ee73a1772fe5.webp",
+        "sha256": "d389ee73a1772fe53915c3148dbf9e2e9d5aa89b3dfc7cc063059b93dc5336fd"
       }
     },
     {
@@ -839,7 +928,8 @@
       "printedSpecSHA256": "005b0488dd3b8d771990cdbaa7f9e409bafeb0da0b0b6005374016e47a4182b4",
       "title": {
         "de": "Hundefänger",
-        "en": "Dogcatcher"
+        "en": "Dogcatcher",
+        "fr": "Dogcatcher"
       },
       "family": "icebreaker",
       "consoleKind": "sentry",
@@ -878,6 +968,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_018_dogcatcher-fr-6b2f158b87724091.webp",
+        "sha256": "6b2f158b87724091caff0c5d0a6d3dda9e2a487c7e95448c12d654c6c88bd277"
       }
     },
     {
@@ -888,7 +982,8 @@
       "printedSpecSHA256": "8a13b441ebd6be1ef908ce163141ffc4e0d6eebb71db7d6e446b5e3110849366",
       "title": {
         "de": "Absprung",
-        "en": "Dropp™"
+        "en": "Dropp™",
+        "fr": "Dropp™"
       },
       "family": "icebreaker",
       "consoleKind": "universal",
@@ -927,6 +1022,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_019_dropp-fr-e743030f77c8a2ae.webp",
+        "sha256": "e743030f77c8a2ae4963d06a7e197d72df358c8a8f8f21dbf9db8dedfcd3aeff"
       }
     },
     {
@@ -937,7 +1036,8 @@
       "printedSpecSHA256": "9f1487e0535df02488243a9128421f0c9da0d9c50b17260fbb4bac03be9cf950",
       "title": {
         "de": "Dupré",
-        "en": "Dupré"
+        "en": "Dupré",
+        "fr": "Dupré"
       },
       "family": "icebreaker",
       "consoleKind": "decoder",
@@ -976,6 +1076,10 @@
           "limit": 977,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_020_dupre-fr-ad79f4c56febb883.webp",
+        "sha256": "ad79f4c56febb88365682deb8ead9da1abe224c00fc6172a53ed5b30359861fe"
       }
     },
     {
@@ -986,7 +1090,8 @@
       "printedSpecSHA256": "89997283dff486f57ee50a326aadae676cecea012d871e8e8bc67f7b51337fd6",
       "title": {
         "de": "Zwerg",
-        "en": "Dwarf"
+        "en": "Dwarf",
+        "fr": "Dwarf"
       },
       "family": "icebreaker",
       "consoleKind": "wall",
@@ -1025,6 +1130,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_021_dwarf-fr-e8e1c6dca506bbb4.webp",
+        "sha256": "e8e1c6dca506bbb4462141866ac615df1c47abe9b4ebf433f833974419f62ad1"
       }
     },
     {
@@ -1035,7 +1144,8 @@
       "printedSpecSHA256": "3612eebd39e2dbade638cd0d1d6aba5146ddb2d2dd70582b6f7810c8f9d32027",
       "title": {
         "de": "Notfall-Selbstkonstrukt",
-        "en": "Emergency Self-Construct"
+        "en": "Emergency Self-Construct",
+        "fr": "Emergency Self-Construct"
       },
       "family": "program",
       "consoleKind": "program",
@@ -1073,6 +1183,10 @@
           "limit": 977,
           "lineCount": 8
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_022_emergency-self-construct-fr-f018be65036cd026.webp",
+        "sha256": "f018be65036cd0269ea455293893a4838fb3511561609c67055b07dc83d6c6d2"
       }
     },
     {
@@ -1083,7 +1197,8 @@
       "printedSpecSHA256": "7b5fde48577a9fe092e4b6e064577d9a57921a7751952d8576fa01418340347d",
       "title": {
         "de": "Böser Zwilling",
-        "en": "Evil Twin"
+        "en": "Evil Twin",
+        "fr": "Evil Twin"
       },
       "family": "icebreaker",
       "consoleKind": "sentry",
@@ -1122,6 +1237,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_023_evil-twin-fr-9c9dd7fe80362d6d.webp",
+        "sha256": "9c9dd7fe80362d6d555437f42e7c28f0dcbdab6e825251b8db90d4e562edb7e2"
       }
     },
     {
@@ -1132,7 +1251,8 @@
       "printedSpecSHA256": "92d2c36fcbb72f99001a0d557220f24d0c5d9e461a9f49a4194b1242b122dba0",
       "title": {
         "de": "Terminplan-Experte",
-        "en": "Expert Schedule Analyzer"
+        "en": "Expert Schedule Analyzer",
+        "fr": "Expert Schedule Analyzer"
       },
       "family": "program",
       "consoleKind": "program",
@@ -1170,6 +1290,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_024_expert-schedule-analyzer-fr-3b43b47091ee0b8b.webp",
+        "sha256": "3b43b47091ee0b8b3f9366c987dda80f69528dde1b7b867911dcfc88df672d30"
       }
     },
     {
@@ -1180,7 +1304,8 @@
       "printedSpecSHA256": "5649ad60da1c30f1d38cbe502d5392aa0d112307eb63d19ffae4bf5bf0c79cfe",
       "title": {
         "de": "Vollendete Tatsachen",
-        "en": "Fait Accompli"
+        "en": "Fait Accompli",
+        "fr": "Fait Accompli"
       },
       "family": "program",
       "consoleKind": "program",
@@ -1218,6 +1343,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_025_fait-accompli-fr-12cbe9d30d2f6c4d.webp",
+        "sha256": "12cbe9d30d2f6c4d72a0a3910fb7fd5fcb3bdcb4e3bd3bb129e063bb01060dc4"
       }
     },
     {
@@ -1228,7 +1357,8 @@
       "printedSpecSHA256": "06d712fb4eef4633112045295f9496f1c5a7245733be44b42696ac832bf8ed55",
       "title": {
         "de": "Falsches Echo",
-        "en": "False Echo"
+        "en": "False Echo",
+        "fr": "False Echo"
       },
       "family": "program",
       "consoleKind": "program",
@@ -1266,6 +1396,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_026_false-echo-fr-0549665e9ea5346a.webp",
+        "sha256": "0549665e9ea5346ab8b289283841e3d31b6abf89cb6a4b51ae60b44c38d4e5dd"
       }
     },
     {
@@ -1276,7 +1410,8 @@
       "printedSpecSHA256": "ab10e9cf6156aeaea134836ed9ab0728cb59d7378d6562f48a1e98bb9ea6d225",
       "title": {
         "de": "Flak",
-        "en": "Flak"
+        "en": "Flak",
+        "fr": "Flak"
       },
       "family": "icebreaker",
       "consoleKind": "universal",
@@ -1315,6 +1450,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_027_flak-fr-3501fd9ae1cba358.webp",
+        "sha256": "3501fd9ae1cba358d1a9b4178f0c45f2de24e0b0f983c346b8e90124d2d56904"
       }
     },
     {
@@ -1325,7 +1464,8 @@
       "printedSpecSHA256": "d7f25d454b122b51b68bf4916eb9b2a9fd0c338cf840f57d7604477b121290c0",
       "title": {
         "de": "Kraftschild",
-        "en": "Force Shield"
+        "en": "Force Shield",
+        "fr": "Force Shield"
       },
       "family": "program",
       "consoleKind": "program",
@@ -1363,6 +1503,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_028_force-shield-fr-daababdb333a6e52.webp",
+        "sha256": "daababdb333a6e52fe4a08abdf416fb5a7fba93b082ccb019aecde4427b80456"
       }
     },
     {
@@ -1373,7 +1517,8 @@
       "printedSpecSHA256": "43c69cabccf881969432b60f77a09c668d53f3f10f2ede6926c14011068264f7",
       "title": {
         "de": "Gremlins",
-        "en": "Gremlins"
+        "en": "Gremlins",
+        "fr": "Gremlins"
       },
       "family": "program",
       "consoleKind": "program",
@@ -1411,6 +1556,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_029_gremlins-fr-821c49f489f7214c.webp",
+        "sha256": "821c49f489f7214c933bd158058a03f3694fcb0fb5b2b8416d82c6940ba75fd5"
       }
     },
     {
@@ -1421,7 +1570,8 @@
       "printedSpecSHA256": "c0d19fbed9960e2210cebd5ed2bac89d295f77132b6f7e11e2d7042af4f847f7",
       "title": {
         "de": "Grubb",
-        "en": "Grubb"
+        "en": "Grubb",
+        "fr": "Grubb"
       },
       "family": "icebreaker",
       "consoleKind": "wall",
@@ -1460,6 +1610,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_030_grubb-fr-da95d5f0cd28ff4c.webp",
+        "sha256": "da95d5f0cd28ff4c3b8a704925ea91a7af0334e593fb4e10808b6e333dbd8236"
       }
     },
     {
@@ -1470,7 +1624,8 @@
       "printedSpecSHA256": "67b628b9823308775a94ccc99586f1343548dfa8571b54a3073818ca467e310f",
       "title": {
         "de": "Hammer",
-        "en": "Hammer"
+        "en": "Hammer",
+        "fr": "Hammer"
       },
       "family": "icebreaker",
       "consoleKind": "wall",
@@ -1509,6 +1664,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_031_hammer-fr-999fd41dd1772fd3.webp",
+        "sha256": "999fd41dd1772fd3ee919e0739a442aad46d5592dbc7bef3d545501fe3e43e91"
       }
     },
     {
@@ -1519,7 +1678,8 @@
       "printedSpecSHA256": "0f5b4691cfa2efc5520f7d80b0da4120724e91887c8bce9f21c3d1146f9de80f",
       "title": {
         "de": "Ich sehe was",
-        "en": "I Spy"
+        "en": "I Spy",
+        "fr": "I Spy"
       },
       "family": "program",
       "consoleKind": "program",
@@ -1557,6 +1717,10 @@
           "limit": 977,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_032_i-spy-fr-cecbd6da1ee36c41.webp",
+        "sha256": "cecbd6da1ee36c41ebade1d2a88b5c7f5d8f32b3b1cea4f31e68d80a49275a6e"
       }
     },
     {
@@ -1567,7 +1731,8 @@
       "printedSpecSHA256": "53deba7a4b717096e7d66f3c9e4102a1537c3208ecf5e7722eae9367d51214fb",
       "title": {
         "de": "Wicht",
-        "en": "Imp"
+        "en": "Imp",
+        "fr": "Imp"
       },
       "family": "program",
       "consoleKind": "program",
@@ -1605,6 +1770,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_033_imp-fr-017a9568783e0bb4.webp",
+        "sha256": "017a9568783e0bb428568f64416af2966d5d4819e7cea420bbd3a8ff93955545"
       }
     },
     {
@@ -1615,7 +1784,8 @@
       "printedSpecSHA256": "3f2e2494357fadd90aa6607ee61c7f6e6739984082cd3d306290308b070edde7",
       "title": {
         "de": "Brutkasten",
-        "en": "Incubator"
+        "en": "Incubator",
+        "fr": "Incubator"
       },
       "family": "program",
       "consoleKind": "program",
@@ -1653,6 +1823,10 @@
           "limit": 977,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_034_incubator-fr-d16e94ddd9cab7c7.webp",
+        "sha256": "d16e94ddd9cab7c74239b36c3309d645c9c678d2c6a6e077687000d5aa4e0608"
       }
     },
     {
@@ -1663,7 +1837,8 @@
       "printedSpecSHA256": "19b4e822b9dfd547eb4518bdcafc9bb928ef412b4584faf43812a3dae41501f9",
       "title": {
         "de": "Unsichtbarkeit",
-        "en": "Invisibility"
+        "en": "Invisibility",
+        "fr": "Invisibility"
       },
       "family": "program",
       "consoleKind": "program",
@@ -1701,6 +1876,10 @@
           "limit": 977,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_035_invisibility-fr-649e1f825e7958cf.webp",
+        "sha256": "649e1f825e7958cf18245dab53883b1ed5a73bf43538a8f569d4f2c3dec59aa2"
       }
     },
     {
@@ -1711,7 +1890,8 @@
       "printedSpecSHA256": "9ad1c3050fb1c09b7e966e842b6e2914628ec2aad17ef4fe260413517f180506",
       "title": {
         "de": "Presslufthammer",
-        "en": "Jackhammer"
+        "en": "Jackhammer",
+        "fr": "Jackhammer"
       },
       "family": "icebreaker",
       "consoleKind": "wall",
@@ -1750,6 +1930,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_036_jackhammer-fr-549790fe6b382ec8.webp",
+        "sha256": "549790fe6b382ec892ce913858ec4f67087de7e09465be3813a4742bb0d5df77"
       }
     },
     {
@@ -1760,7 +1944,8 @@
       "printedSpecSHA256": "c5aabc6c5c9831913b9759930e607383215465f41ae47f2ed0cd0c8cf9aa8f01",
       "title": {
         "de": "Steter Tropfen",
-        "en": "Japanese Water Torture"
+        "en": "Japanese Water Torture",
+        "fr": "Japanese Water Torture"
       },
       "family": "icebreaker",
       "consoleKind": "wall",
@@ -1799,6 +1984,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_037_japanese-water-torture-fr-3906c92b6c84767f.webp",
+        "sha256": "3906c92b6c84767ffd76d1733746492f828cf2120ee06f2568d0a2d42c635659"
       }
     },
     {
@@ -1809,7 +1998,8 @@
       "printedSpecSHA256": "481e0a931edf100ca9e8f26796a141a80e55ee74b83dd828fab582a5bf61e4d6",
       "title": {
         "de": "Jeanne d'Arc",
-        "en": "Joan of Arc"
+        "en": "Joan of Arc",
+        "fr": "Joan of Arc"
       },
       "family": "program",
       "consoleKind": "program",
@@ -1847,6 +2037,10 @@
           "limit": 977,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_038_joan-of-arc-fr-1d5a040cdb230ee9.webp",
+        "sha256": "1d5a040cdb230ee9a2a4f60789d9d8d0b4267ea17346afbf81a8cb1cad7f8841"
       }
     },
     {
@@ -1857,7 +2051,8 @@
       "printedSpecSHA256": "73ea7d52ff54b9ff264ce164ec4a192238ecf9e09ed2d793a414e14bbae12e03",
       "title": {
         "de": "Krash",
-        "en": "Krash"
+        "en": "Krash",
+        "fr": "Krash"
       },
       "family": "icebreaker",
       "consoleKind": "universal",
@@ -1896,6 +2091,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_039_krash-fr-f481b88fd765b0f6.webp",
+        "sha256": "f481b88fd765b0f6ad10e875f5f59656708f54a1abad064e93d2f8f3ee44c0ab"
       }
     },
     {
@@ -1906,7 +2105,8 @@
       "printedSpecSHA256": "82d6c9afc3d2fbb0fc4b75bc077a1408ba52bb64712abac03a0fae04640adfd1",
       "title": {
         "de": "Irrer Schläger",
-        "en": "Loony Goon"
+        "en": "Loony Goon",
+        "fr": "Loony Goon"
       },
       "family": "icebreaker",
       "consoleKind": "sentry",
@@ -1945,6 +2145,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_040_loony-goon-fr-cdbfe3abc0b7b815.webp",
+        "sha256": "cdbfe3abc0b7b815a7d4019be646d18a587026024b4066f3e2c098f7ef51df17"
       }
     },
     {
@@ -1955,7 +2159,8 @@
       "printedSpecSHA256": "5b380f9f4091a216f1e8bb9dbc30770f31745dd615ee70f8506c0810b005db39",
       "title": {
         "de": "Microtech-KI-Schnittstelle",
-        "en": "Microtech AI Interface"
+        "en": "Microtech AI Interface",
+        "fr": "Microtech AI Interface"
       },
       "family": "program",
       "consoleKind": "program",
@@ -1993,6 +2198,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_041_microtech-ai-interface-fr-523125466eaa1db3.webp",
+        "sha256": "523125466eaa1db3b93197ea57f9caf1bfcb54dc94d1390b8a61c09a9ccf7898"
       }
     },
     {
@@ -2003,7 +2212,8 @@
       "printedSpecSHA256": "a40f1ddf551c2c51719d20ed9fbfed7f744f28d4cdb2087d7901bf9630a0f5a7",
       "title": {
         "de": "Maus",
-        "en": "Mouse"
+        "en": "Mouse",
+        "fr": "Mouse"
       },
       "family": "program",
       "consoleKind": "program",
@@ -2041,6 +2251,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_042_mouse-fr-308520d9b7072755.webp",
+        "sha256": "308520d9b70727554aff770e884b68e2eb4bb01224a50dd6ba2d2f8077f7d6e5"
       }
     },
     {
@@ -2051,7 +2265,8 @@
       "printedSpecSHA256": "4810868cb449a0e1ba8ff2b6180bbc919af32233df48756c5580fe60331acd2a",
       "title": {
         "de": "Wundertüte",
-        "en": "Mystery Box"
+        "en": "Mystery Box",
+        "fr": "Mystery Box"
       },
       "family": "program",
       "consoleKind": "program",
@@ -2089,6 +2304,10 @@
           "limit": 977,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_043_mystery-box-fr-1d27cbcb6e9c14d7.webp",
+        "sha256": "1d27cbcb6e9c14d7a2d6a4b0c039b2b9414eb3503864b4c0991c7bee8a8cee06"
       }
     },
     {
@@ -2099,7 +2318,8 @@
       "printedSpecSHA256": "08da9da77d2a17b0d28e752d9fa203554cbdc619f3bfe6dc1686788abaeffb1f",
       "title": {
         "de": "Netzraum-Inverter",
-        "en": "Netspace Inverter"
+        "en": "Netspace Inverter",
+        "fr": "Netspace Inverter"
       },
       "family": "program",
       "consoleKind": "program",
@@ -2137,6 +2357,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_044_netspace-inverter-fr-7bd771c2262858cb.webp",
+        "sha256": "7bd771c2262858cb260298947fdb2dc907e15e8748689dbbcce2cd202d344578"
       }
     },
     {
@@ -2147,7 +2371,8 @@
       "printedSpecSHA256": "aee1b16bce0bfc82f82ab76115ff13d787270c82df177c55661540d98d977195",
       "title": {
         "de": "Newsgroup-Filter",
-        "en": "Newsgroup Filter"
+        "en": "Newsgroup Filter",
+        "fr": "Newsgroup Filter"
       },
       "family": "program",
       "consoleKind": "program",
@@ -2185,6 +2410,10 @@
           "limit": 977,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_045_newsgroup-filter-fr-5ced6f87d4e82291.webp",
+        "sha256": "5ced6f87d4e82291ba7c13b61aed4ba1a5e470b01e3549e73ec7f162b4134566"
       }
     },
     {
@@ -2195,7 +2424,8 @@
       "printedSpecSHA256": "edca17ab0c472903024483e3a31f8cde716f3ba18ca5cc01d6638947a52f86c7",
       "title": {
         "de": "Pattels Virus",
-        "en": "Pattel’s Virus"
+        "en": "Pattel’s Virus",
+        "fr": "Pattel’s Virus"
       },
       "family": "program",
       "consoleKind": "program",
@@ -2233,6 +2463,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_046_pattels-virus-fr-03052bd1b3388c03.webp",
+        "sha256": "03052bd1b3388c0322ae07fdc9e84651debb32942987fa4adc99fb9d405fdf74"
       }
     },
     {
@@ -2243,7 +2477,8 @@
       "printedSpecSHA256": "3955f600175f414f93f1a52f53831853fdb404e861679007ebe7971fdf774ac7",
       "title": {
         "de": "Pfahlramme",
-        "en": "Pile Driver"
+        "en": "Pile Driver",
+        "fr": "Pile Driver"
       },
       "family": "icebreaker",
       "consoleKind": "wall",
@@ -2282,6 +2517,10 @@
           "limit": 977,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_047_pile-driver-fr-960225ec29d0cf6c.webp",
+        "sha256": "960225ec29d0cf6c410aef87cada75d83a2b937213a3601f24b1f0f2acb63bce"
       }
     },
     {
@@ -2292,7 +2531,8 @@
       "printedSpecSHA256": "df8b145b9c76aef68377898f8c3cdd9b61a41326187120df2c84c5f5abb05c99",
       "title": {
         "de": "Poltergeist",
-        "en": "Poltergeist"
+        "en": "Poltergeist",
+        "fr": "Poltergeist"
       },
       "family": "program",
       "consoleKind": "program",
@@ -2330,6 +2570,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_048_poltergeist-fr-9235a952952c490c.webp",
+        "sha256": "9235a952952c490c40d4e814924730f30a5d5ea43efc8c51305fc2c6c93c7018"
       }
     },
     {
@@ -2340,7 +2584,8 @@
       "printedSpecSHA256": "3cc9acc606c8c8bf06d68fd1d90066b92cb514fedf91b6d128224513e0232686",
       "title": {
         "de": "Pocken",
-        "en": "Pox"
+        "en": "Pox",
+        "fr": "Pox"
       },
       "family": "program",
       "consoleKind": "program",
@@ -2378,6 +2623,10 @@
           "limit": 977,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_049_pox-fr-6994f9d5479588e2.webp",
+        "sha256": "6994f9d5479588e29bdfba9238fa8100891d015d7686f3d213f088735d764ab5"
       }
     },
     {
@@ -2388,7 +2637,8 @@
       "printedSpecSHA256": "c3aa6e6c2ba271afd0f354b500abe874a5304df5cf5fe0a441a91715f769d882",
       "title": {
         "de": "F&E-Protokolldateien",
-        "en": "R&D-Protocol Files"
+        "en": "R&D-Protocol Files",
+        "fr": "R&D-Protocol Files"
       },
       "family": "program",
       "consoleKind": "program",
@@ -2426,6 +2676,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_050_r-and-d-protocol-files-fr-9c0c1c35beb396f7.webp",
+        "sha256": "9c0c1c35beb396f724a8415a258e0a0e440c31ddf52c437b9809a045964a2fad"
       }
     },
     {
@@ -2436,7 +2690,8 @@
       "printedSpecSHA256": "d2999c44413881652c2a23eb21b51e5839267baba6f80b907d2dc7726e0de465",
       "title": {
         "de": "Kaninchen",
-        "en": "Rabbit"
+        "en": "Rabbit",
+        "fr": "Rabbit"
       },
       "family": "program",
       "consoleKind": "program",
@@ -2474,6 +2729,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_051_rabbit-fr-cb4040024422783d.webp",
+        "sha256": "cb4040024422783d0dba3a18df1ef687ceb23b6baf95fa6f0462a4805a9a70e8"
       }
     },
     {
@@ -2484,7 +2743,8 @@
       "printedSpecSHA256": "e9e768b9567ee8741a0f58476d5bd8746a356f31620b49838afe41fe7e111489",
       "title": {
         "de": "Raffles",
-        "en": "Raffles"
+        "en": "Raffles",
+        "fr": "Raffles"
       },
       "family": "icebreaker",
       "consoleKind": "decoder",
@@ -2523,6 +2783,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_052_raffles-fr-3f59c40c684fd38f.webp",
+        "sha256": "3f59c40c684fd38f52450ed40701235df40f043ba955a413dd8f97a1e503270f"
       }
     },
     {
@@ -2533,7 +2797,8 @@
       "printedSpecSHA256": "d4261320d936009f113356168a6aa2396be5fabe06be6e028064deacc8a94d46",
       "title": {
         "de": "Rammkolben",
-        "en": "Ramming Piston"
+        "en": "Ramming Piston",
+        "fr": "Ramming Piston"
       },
       "family": "icebreaker",
       "consoleKind": "wall",
@@ -2572,6 +2837,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_053_ramming-piston-fr-28bf121c7b461e15.webp",
+        "sha256": "28bf121c7b461e1514bbde20c2bc40e789c2dbbaa5ccac22f8e1dec1ea3f49dc"
       }
     },
     {
@@ -2582,7 +2851,8 @@
       "printedSpecSHA256": "45e1f17552795e9f6dbed08bd5f0ac2ca3a3938b2063809000c78d68164dd59d",
       "title": {
         "de": "Raptor",
-        "en": "Raptor"
+        "en": "Raptor",
+        "fr": "Raptor"
       },
       "family": "icebreaker",
       "consoleKind": "sentry",
@@ -2621,6 +2891,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_054_raptor-fr-40764a9d1657d325.webp",
+        "sha256": "40764a9d1657d32555a7605e25997a4adbd99a94554c58e4e897b86787e48d3a"
       }
     },
     {
@@ -2631,7 +2905,8 @@
       "printedSpecSHA256": "0d52abfceded655ac42b1173b278441a55cbd0bd4479ba0222ca82ebbc3248e0",
       "title": {
         "de": "Reflektor",
-        "en": "Reflector"
+        "en": "Reflector",
+        "fr": "Reflector"
       },
       "family": "icebreaker",
       "consoleKind": "universal",
@@ -2670,6 +2945,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_055_reflector-fr-c85dbfa3ce5843d2.webp",
+        "sha256": "c85dbfa3ce5843d286ee9b0ab6d5ca316f42d5639a4cc7b879491fe87cea8133"
       }
     },
     {
@@ -2680,7 +2959,8 @@
       "printedSpecSHA256": "6c629018633407a81f1479160b6d52111d9c7f91eae7aa9620a4ba2861d361fd",
       "title": {
         "de": "Replikator",
-        "en": "Replicator"
+        "en": "Replicator",
+        "fr": "Replicator"
       },
       "family": "icebreaker",
       "consoleKind": "universal",
@@ -2719,6 +2999,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_056_replicator-fr-e06ddef1d5077598.webp",
+        "sha256": "e06ddef1d5077598cb80bea83b6a59ff4fc11bef4d62f14d5fc747a754865aa4"
       }
     },
     {
@@ -2729,7 +3013,8 @@
       "printedSpecSHA256": "43d07890cb57103ea0649655211bd3a153fdd83abeb9ff80a7abf6f7f5b37031",
       "title": {
         "de": "Streuschuss",
-        "en": "Scatter Shot"
+        "en": "Scatter Shot",
+        "fr": "Scatter Shot"
       },
       "family": "program",
       "consoleKind": "program",
@@ -2767,6 +3052,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_057_scatter-shot-fr-854969a5b2f37d15.webp",
+        "sha256": "854969a5b2f37d156e2ef3aa0c8108291af1a34efd01e8012a0ed9ca9297dea2"
       }
     },
     {
@@ -2777,7 +3066,8 @@
       "printedSpecSHA256": "274a858fd47f04f1ae86d1a5eb328eb88279d98f89d4fe400f17dd39a015594f",
       "title": {
         "de": "Bis gleich",
-        "en": "SeeYa"
+        "en": "SeeYa",
+        "fr": "SeeYa"
       },
       "family": "program",
       "consoleKind": "program",
@@ -2815,6 +3105,10 @@
           "limit": 977,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_058_seeya-fr-b76602f5f93a9444.webp",
+        "sha256": "b76602f5f93a9444c6dc8bc8d52d2c6771f015a1c29fe36bbd2aa4026c9e9170"
       }
     },
     {
@@ -2825,7 +3119,8 @@
       "printedSpecSHA256": "e89844e8494e02e03c90b292771fa54d6dcb14e406eb1556864c1966361071a4",
       "title": {
         "de": "Selbständernder Code",
-        "en": "Self-Modifying Code"
+        "en": "Self-Modifying Code",
+        "fr": "Self-Modifying Code"
       },
       "family": "program",
       "consoleKind": "program",
@@ -2863,6 +3158,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_059_self-modifying-code-fr-d115cc26955c9c89.webp",
+        "sha256": "d115cc26955c9c895ac4bb1a087788107e3a11f905e1943709ef80e42c03e768"
       }
     },
     {
@@ -2873,7 +3172,8 @@
       "printedSpecSHA256": "ea09044a5a3f7b90d92fbb0020996f06abd5b52d007f98fccabf8cd71f1d2585",
       "title": {
         "de": "Shaka",
-        "en": "Shaka"
+        "en": "Shaka",
+        "fr": "Shaka"
       },
       "family": "icebreaker",
       "consoleKind": "sentry",
@@ -2912,6 +3212,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_060_shaka-fr-360d41ff77c384b3.webp",
+        "sha256": "360d41ff77c384b37d4307a8f0e8f352835377ffa7b83adc8242dbac2f3dd891"
       }
     },
     {
@@ -2922,7 +3226,8 @@
       "printedSpecSHA256": "2a02741532ee27311b077c0c29d6cb3bc93487d3ecec7c23397a3b294eca70fe",
       "title": {
         "de": "Schutzschild",
-        "en": "Shield"
+        "en": "Shield",
+        "fr": "Shield"
       },
       "family": "program",
       "consoleKind": "program",
@@ -2960,6 +3265,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_061_shield-fr-c2672115cdebca93.webp",
+        "sha256": "c2672115cdebca93385c80b6faa64a1e34b8a099c67f6fa9e000fea3a7ffe5e2"
       }
     },
     {
@@ -2970,7 +3279,8 @@
       "printedSpecSHA256": "1b2a17a1a185a064cfb7af2cb79dea210e6482f975524ee240afc5f9ff3ae1e1",
       "title": {
         "de": "Schredder-Uplink",
-        "en": "Shredder Uplink Protocol"
+        "en": "Shredder Uplink Protocol",
+        "fr": "Shredder Uplink Protocol"
       },
       "family": "program",
       "consoleKind": "program",
@@ -3008,6 +3318,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_062_shredder-uplink-protocol-fr-524ae7f515344154.webp",
+        "sha256": "524ae7f515344154ea144a77a3d8d728f52082b0d7c4362aacf1d4cd58f1e66c"
       }
     },
     {
@@ -3018,7 +3332,8 @@
       "printedSpecSHA256": "6e091af80e948e6564e6be3e7f73f42e73c9ebf80cca0cfadd0f5064c4d24405",
       "title": {
         "de": "Wegweiser",
-        "en": "Signpost"
+        "en": "Signpost",
+        "fr": "Signpost"
       },
       "family": "program",
       "consoleKind": "program",
@@ -3056,6 +3371,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_063_signpost-fr-95c62e00a1fab4d8.webp",
+        "sha256": "95c62e00a1fab4d8ce2d336bfd6733b1b5c9e56d168cac43b259b52d72856510"
       }
     },
     {
@@ -3066,7 +3385,8 @@
       "printedSpecSHA256": "f14f9a25877f830673844c3476c684c20705916b794a7477e171403b5101f918",
       "title": {
         "de": "Skivviss",
-        "en": "Skivviss"
+        "en": "Skivviss",
+        "fr": "Skivviss"
       },
       "family": "program",
       "consoleKind": "program",
@@ -3104,6 +3424,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_064_skivviss-fr-3078190243939f50.webp",
+        "sha256": "3078190243939f50f3a3ffa9adcaea1b51be80835bf2cf292d846f88b94319b4"
       }
     },
     {
@@ -3114,7 +3438,8 @@
       "printedSpecSHA256": "e80c2dac094fc36a593cb028e0b5dd28867f46aa4f1f74b90f578803e2373897",
       "title": {
         "de": "Scharfauge",
-        "en": "Smarteye"
+        "en": "Smarteye",
+        "fr": "Smarteye"
       },
       "family": "program",
       "consoleKind": "program",
@@ -3152,6 +3477,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_065_smarteye-fr-d27a9f6fe5ff65b3.webp",
+        "sha256": "d27a9f6fe5ff65b359ac717fc91f398c73ce91b532349c11a09e9676bbadaa13"
       }
     },
     {
@@ -3162,7 +3491,8 @@
       "printedSpecSHA256": "7688db46a181b7d19ab55cf1ab611c6341334a5d6d88a8b2c04618d0eafcf6d3",
       "title": {
         "de": "Schneeball",
-        "en": "Snowball"
+        "en": "Snowball",
+        "fr": "Snowball"
       },
       "family": "icebreaker",
       "consoleKind": "sentry",
@@ -3201,6 +3531,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_066_snowball-fr-c93b8422771958ce.webp",
+        "sha256": "c93b8422771958cec36e730ab5d0e869658f39e058015b1c942191e0e390444e"
       }
     },
     {
@@ -3211,7 +3545,8 @@
       "printedSpecSHA256": "fc8a51c5ed7f31d671f65c6c2cbd28950a2b2c7b1749d9794b3ff6a6548db50d",
       "title": {
         "de": "Tempofalle",
-        "en": "Speed Trap"
+        "en": "Speed Trap",
+        "fr": "Speed Trap"
       },
       "family": "program",
       "consoleKind": "program",
@@ -3249,6 +3584,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_067_speed-trap-fr-8fb7dcdc56a1bfec.webp",
+        "sha256": "8fb7dcdc56a1bfecd91bc741fac4f0c2af8dec3347c89f0dce9668ce2a32d628"
       }
     },
     {
@@ -3259,7 +3598,8 @@
       "printedSpecSHA256": "169b5684082cfcf7e811c517b7af7cda2d53b4b64993860122b483b9cab82ea6",
       "title": {
         "de": "Startbrand",
-        "en": "Startup Immolator"
+        "en": "Startup Immolator",
+        "fr": "Startup Immolator"
       },
       "family": "program",
       "consoleKind": "program",
@@ -3297,6 +3637,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_068_startup-immolator-fr-92ad607776e4ab2f.webp",
+        "sha256": "92ad607776e4ab2f664683c69c58e312a12ecd1a94e0f68ee818ac6b4924bcf5"
       }
     },
     {
@@ -3307,7 +3651,8 @@
       "printedSpecSHA256": "4af1943860359382b419652f6f56650940bee66741372a094bb8ed3de139abfe",
       "title": {
         "de": "Sukkubus",
-        "en": "Succubus"
+        "en": "Succubus",
+        "fr": "Succubus"
       },
       "family": "program",
       "consoleKind": "program",
@@ -3345,6 +3690,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_069_succubus-fr-4a85a890a56248e6.webp",
+        "sha256": "4a85a890a56248e612540c702bae6d99239cfe6c90debdd343c16c0b6b1d34de"
       }
     },
     {
@@ -3355,7 +3704,8 @@
       "printedSpecSHA256": "291e6210cc014389e07037bfa92697a93d97f09d42cb06c714f8a1d47b698a4b",
       "title": {
         "de": "Blechwiesel",
-        "en": "Tinweasel"
+        "en": "Tinweasel",
+        "fr": "Tinweasel"
       },
       "family": "icebreaker",
       "consoleKind": "decoder",
@@ -3394,6 +3744,10 @@
           "limit": 977,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_070_tinweasel-fr-4356b23e9e1a78a1.webp",
+        "sha256": "4356b23e9e1a78a1ab2244a03bc6f714c2abfa89220d24254322039a011ad826"
       }
     },
     {
@@ -3404,7 +3758,8 @@
       "printedSpecSHA256": "df109ed876590863e26fab7da1fd5409e31c5f5beb84162b76d085ff661f5768",
       "title": {
         "de": "Ganz, ganz leise",
-        "en": "Vewy Vewy Quiet"
+        "en": "Vewy Vewy Quiet",
+        "fr": "Vewy Vewy Quiet"
       },
       "family": "program",
       "consoleKind": "program",
@@ -3442,6 +3797,10 @@
           "limit": 977,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_071_vewy-vewy-quiet-fr-394066d36d4e8aa3.webp",
+        "sha256": "394066d36d4e8aa3e0feb680164af6c41df31c0fdf599f6fd37b1a3c3b848e99"
       }
     },
     {
@@ -3452,7 +3811,8 @@
       "printedSpecSHA256": "944a6dfd8f4d116cbaef9340641c4a0dd1d336b4242cac61b5b46ef3946e0730",
       "title": {
         "de": "Joker",
-        "en": "Wild Card"
+        "en": "Wild Card",
+        "fr": "Wild Card"
       },
       "family": "icebreaker",
       "consoleKind": "sentry",
@@ -3491,6 +3851,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_072_wild-card-fr-eeb6290c41829eb2.webp",
+        "sha256": "eeb6290c41829eb2260439b53acad8ebdcde486569993aa09c3b0116e4c34f68"
       }
     },
     {
@@ -3501,7 +3865,8 @@
       "printedSpecSHA256": "00d2677eca32d32fcec946eb6c16eb65907447971cd86f17c390d848b8016bda",
       "title": {
         "de": "Zauberbuch",
-        "en": "Wizard’s Book"
+        "en": "Wizard’s Book",
+        "fr": "Wizard’s Book"
       },
       "family": "icebreaker",
       "consoleKind": "decoder",
@@ -3540,6 +3905,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_073_wizards-book-fr-6e722730cb050a9b.webp",
+        "sha256": "6e722730cb050a9bc77240a72a2a2008d6c98e7f55dacd3ebffadff635ba73f7"
       }
     },
     {
@@ -3550,7 +3919,8 @@
       "printedSpecSHA256": "dc78d88ee0dec62cb85df4fcc247c58a7360e0b6dcb130c2a6d7bd79c4a00df3",
       "title": {
         "de": "Wurm",
-        "en": "Worm"
+        "en": "Worm",
+        "fr": "Worm"
       },
       "family": "icebreaker",
       "consoleKind": "wall",
@@ -3589,6 +3959,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_074_worm-fr-73176182002097bf.webp",
+        "sha256": "73176182002097bf1d10400329fab11176aa201ee3508d67484c3c5bc0d81423"
       }
     },
     {
@@ -3599,7 +3973,8 @@
       "printedSpecSHA256": "d00abe715f398538de4bb924c29a29cf997d3b649eb054f6c97d5e9a1a8ef24a",
       "title": {
         "de": "Zetatech-Installationshilfe",
-        "en": "Zetatech Software Installer"
+        "en": "Zetatech Software Installer",
+        "fr": "Zetatech Software Installer"
       },
       "family": "program",
       "consoleKind": "program",
@@ -3637,6 +4012,10 @@
           "limit": 977,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_v1_075_zetatech-software-installer-fr-f1e691cacd654d97.webp",
+        "sha256": "f1e691cacd654d97c08d9f1d62dcc3cd1fd294a3dae0f2a036540e06439fb15f"
       }
     },
     {
@@ -3647,7 +4026,8 @@
       "printedSpecSHA256": "8dc6c2c2ee92e2b8aad7cfc480663e6cf47fadbc2160baf7351af529de0bdd1e",
       "title": {
         "de": "Armageddon",
-        "en": "Armageddon"
+        "en": "Armageddon",
+        "fr": "Armageddon"
       },
       "family": "program",
       "consoleKind": "program",
@@ -3685,6 +4065,10 @@
           "limit": 977,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_proteus_078_armageddon-fr-0f0b4169f17d080e.webp",
+        "sha256": "0f0b4169f17d080ef57926142850d871ac9fa323e3924c74ae653f8344ed503c"
       }
     },
     {
@@ -3695,7 +4079,8 @@
       "printedSpecSHA256": "2038a2be1353d18c74dbf73b8e03de7e5bf69b84225a1d1414ab2003dc4a28c1",
       "title": {
         "de": "Verdammt große Wumme",
-        "en": "Big Frackin' Gun"
+        "en": "Big Frackin' Gun",
+        "fr": "Big Frackin' Gun"
       },
       "family": "icebreaker",
       "consoleKind": "sentry",
@@ -3734,6 +4119,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_proteus_079_big-frackin-gun-fr-441043a9a7cfc3b0.webp",
+        "sha256": "441043a9a7cfc3b036de53a48db4111d7cdc63af777ebfb258f5725922aa4f53"
       }
     },
     {
@@ -3744,7 +4133,8 @@
       "printedSpecSHA256": "a64cc9036bcf56aa54f6e8b7191a3c9a68fae0fc20c8f440999c7c8bfdc51fa3",
       "title": {
         "de": "Schwarze Witwe",
-        "en": "Black Widow"
+        "en": "Black Widow",
+        "fr": "Black Widow"
       },
       "family": "icebreaker",
       "consoleKind": "sentry",
@@ -3783,6 +4173,10 @@
           "limit": 977,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_proteus_080_black-widow-fr-ea8ed9f69b2aa244.webp",
+        "sha256": "ea8ed9f69b2aa24495afd53b8d5d995d556b0545b93f3b7b23db996fab025dd7"
       }
     },
     {
@@ -3793,7 +4187,8 @@
       "printedSpecSHA256": "54ba636c9701c75e86f36129c58cb2c96a2ca47f35914ec7b2b2f911f9a7a3d4",
       "title": {
         "de": "Bohrkopf",
-        "en": "Boring Bit"
+        "en": "Boring Bit",
+        "fr": "Boring Bit"
       },
       "family": "icebreaker",
       "consoleKind": "wall",
@@ -3832,6 +4227,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_proteus_081_boring-bit-fr-0891abc11f0c1368.webp",
+        "sha256": "0891abc11f0c1368ebd9f86a75b9e8dcc00ec202286dce1bc796bf1c88bd7253"
       }
     },
     {
@@ -3842,7 +4241,8 @@
       "printedSpecSHA256": "defbebd67f43df63f9020d7138a52426c75778f72d2192e87f444d1cf7f7eace",
       "title": {
         "de": "Planierraupe",
-        "en": "Bulldozer"
+        "en": "Bulldozer",
+        "fr": "Bulldozer"
       },
       "family": "icebreaker",
       "consoleKind": "wall",
@@ -3881,6 +4281,10 @@
           "limit": 977,
           "lineCount": 8
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_proteus_082_bulldozer-fr-74fb157b1340ee95.webp",
+        "sha256": "74fb157b1340ee956c64217292c4cd0387a54ea002eb990dcb7136a6c1ff4bc4"
       }
     },
     {
@@ -3891,7 +4295,8 @@
       "printedSpecSHA256": "db67f912b544fd0bba72c62e11c34d43b7b8dd69999ab483ef05055348bd77ca",
       "title": {
         "de": "Korrosion",
-        "en": "Corrosion"
+        "en": "Corrosion",
+        "fr": "Corrosion"
       },
       "family": "icebreaker",
       "consoleKind": "wall",
@@ -3930,6 +4335,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_proteus_083_corrosion-fr-e04363d3701f9ad2.webp",
+        "sha256": "e04363d3701f9ad2fdf8da583c29430aa66a6f7d6097c127663a5a03c7610448"
       }
     },
     {
@@ -3940,7 +4349,8 @@
       "printedSpecSHA256": "e8281bb261d06ab12191a5c74d9d9893ee89234ffcadffc0a60329a8cc27cd1d",
       "title": {
         "de": "Zerbröseln",
-        "en": "Crumble"
+        "en": "Crumble",
+        "fr": "Crumble"
       },
       "family": "program",
       "consoleKind": "program",
@@ -3978,6 +4388,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_proteus_084_crumble-fr-095718da61fc8b72.webp",
+        "sha256": "095718da61fc8b72b74f5ddace36cac17b44999875a9ca5d5ced6afda6c8443a"
       }
     },
     {
@@ -3988,7 +4402,8 @@
       "printedSpecSHA256": "e507c725f33a1d669edad29a2db7e8cf53a24f318692817e6df7d2fbfd856841",
       "title": {
         "de": "Desintegrator",
-        "en": "Disintegrator"
+        "en": "Disintegrator",
+        "fr": "Disintegrator"
       },
       "family": "program",
       "consoleKind": "program",
@@ -4026,6 +4441,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_proteus_085_disintegrator-fr-c93aa611cab3cf77.webp",
+        "sha256": "c93aa611cab3cf772c524bc6fe7e75f08bcea8c7c6e23592225d2d29dc9acf41"
       }
     },
     {
@@ -4036,7 +4455,8 @@
       "printedSpecSHA256": "3a865ebdc6dcdfe88bd6fdde32133ecfd9e70016e6d156f1e7357feacd8468f5",
       "title": {
         "de": "Enterprise-Schutzschilde",
-        "en": "Enterprise, Inc., Shields"
+        "en": "Enterprise, Inc., Shields",
+        "fr": "Enterprise, Inc., Shields"
       },
       "family": "program",
       "consoleKind": "program",
@@ -4074,6 +4494,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_proteus_086_enterprise-inc-shields-fr-31397844be1ccdaf.webp",
+        "sha256": "31397844be1ccdaf52bbd2583af698bc8bf36e366089fec6b3b48591bcea9daf"
       }
     },
     {
@@ -4084,7 +4508,8 @@
       "printedSpecSHA256": "343aeeb05b40a207f99964c3356a15ed8d3c1059c509627d19ec4f0b46afcd81",
       "title": {
         "de": "Forwards Vermächtnis",
-        "en": "Forward's Legacy"
+        "en": "Forward's Legacy",
+        "fr": "Forward's Legacy"
       },
       "family": "icebreaker",
       "consoleKind": "sentry",
@@ -4123,6 +4548,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_proteus_087_forwards-legacy-fr-da8dc6c70fccf024.webp",
+        "sha256": "da8dc6c70fccf024cd6cd8b77496d9c60ba2aa6fc5091e198b11fee8ae237879"
       }
     },
     {
@@ -4133,7 +4562,8 @@
       "printedSpecSHA256": "0b1b360e31e671a75c1c74f0f3e6264722d009cd64ab9bee51e4c36c434d1f85",
       "title": {
         "de": "Totalschaden",
-        "en": "Fubar"
+        "en": "Fubar",
+        "fr": "Fubar"
       },
       "family": "icebreaker",
       "consoleKind": "universal",
@@ -4172,6 +4602,10 @@
           "limit": 977,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_proteus_088_fubar-fr-b769351c382f4f36.webp",
+        "sha256": "b769351c382f4f36deebb7f874578f9eae82537c0e7f26ab20faf328d5467630"
       }
     },
     {
@@ -4182,7 +4616,8 @@
       "printedSpecSHA256": "7cd18a54cc867d70c158bc9dd012103fbad99a7da812dbbcee33c2759d9fb6d7",
       "title": {
         "de": "Müllschleuse",
-        "en": "Garbage In"
+        "en": "Garbage In",
+        "fr": "Garbage In"
       },
       "family": "program",
       "consoleKind": "program",
@@ -4220,6 +4655,10 @@
           "limit": 977,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_proteus_089_garbage-in-fr-c75a3786118a22c0.webp",
+        "sha256": "c75a3786118a22c0aeeb45aab199ef369f3643dbd75415a3f4434f33fc56ddb8"
       }
     },
     {
@@ -4230,7 +4669,8 @@
       "printedSpecSHA256": "ab451a9571bcfd825373f207e02b7a73d68a5de113706e3e04e6d6ca1278c8a8",
       "title": {
         "de": "Textmarker",
-        "en": "Highlighter"
+        "en": "Highlighter",
+        "fr": "Highlighter"
       },
       "family": "program",
       "consoleKind": "program",
@@ -4268,6 +4708,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_proteus_090_highlighter-fr-05f2ad3f5e9d7c17.webp",
+        "sha256": "05f2ad3f5e9d7c1731592c19e2b7fbf27f760b740fd4ff02bc95787ffee100ed"
       }
     },
     {
@@ -4278,7 +4722,8 @@
       "printedSpecSHA256": "5c4e3506296b12dc674f0ed672192ff399405147613a1b5b708e6c0fa7ce0e9d",
       "title": {
         "de": "Kiefersperre",
-        "en": "Lockjaw"
+        "en": "Lockjaw",
+        "fr": "Lockjaw"
       },
       "family": "program",
       "consoleKind": "program",
@@ -4316,6 +4761,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_proteus_091_lockjaw-fr-2e7db164557e8c41.webp",
+        "sha256": "2e7db164557e8c41663fa609f6258478cc45b36ac7b7e10df6c473a9debce4cc"
       }
     },
     {
@@ -4326,7 +4775,8 @@
       "printedSpecSHA256": "fd53331a2711c31d36c4e15933ca66c9e4a7f2daba02adcde91619df02b47dda",
       "title": {
         "de": "Wandelwerkzeug",
-        "en": "Morphing Tool"
+        "en": "Morphing Tool",
+        "fr": "Morphing Tool"
       },
       "family": "icebreaker",
       "consoleKind": "universal",
@@ -4365,6 +4815,10 @@
           "limit": 977,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_proteus_092_morphing-tool-fr-a0f7cb16daaf3371.webp",
+        "sha256": "a0f7cb16daaf3371f7e89d54af23288dfe948b56f8a7d923767858e8c0a61823"
       }
     },
     {
@@ -4375,7 +4829,8 @@
       "printedSpecSHA256": "7f219d0eebb42a6daeeb728516ba725d393b9b69afed42750276677511ea1cc1",
       "title": {
         "de": "Umgestalter",
-        "en": "Redecorator"
+        "en": "Redecorator",
+        "fr": "Redecorator"
       },
       "family": "icebreaker",
       "consoleKind": "sentry",
@@ -4414,6 +4869,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_proteus_093_redecorator-fr-26a5d65bb4098aac.webp",
+        "sha256": "26a5d65bb4098aacee137da16a8f35c0352ca0feef57f09d40e9a708d47d0208"
       }
     },
     {
@@ -4424,7 +4883,8 @@
       "printedSpecSHA256": "a1ab8271eb1d331428834d102561f36e9c60f0201c40c452bcff4de302aaed21",
       "title": {
         "de": "Scaldan",
-        "en": "Scaldan"
+        "en": "Scaldan",
+        "fr": "Scaldan"
       },
       "family": "program",
       "consoleKind": "program",
@@ -4462,6 +4922,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_proteus_094_scaldan-fr-c8c924b5f8fa525a.webp",
+        "sha256": "c8c924b5f8fa525ae5a99027c3cd22e97bf156a67c43299dbd40bae544a2e08d"
       }
     },
     {
@@ -4472,7 +4936,8 @@
       "printedSpecSHA256": "5460b99a25e0a6dd4ae920be55ac87f9342f10a2068dead3f4d969b9e4b2e3d2",
       "title": {
         "de": "Universalschlüssel",
-        "en": "Skeleton Passkeys"
+        "en": "Skeleton Passkeys",
+        "fr": "Skeleton Passkeys"
       },
       "family": "icebreaker",
       "consoleKind": "decoder",
@@ -4511,6 +4976,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_proteus_095_skeleton-passkeys-fr-421840c51d409b1d.webp",
+        "sha256": "421840c51d409b1da4b70bfb8471ca5ce828c28dc648752765ca837bc761a30b"
       }
     },
     {
@@ -4521,7 +4990,8 @@
       "printedSpecSHA256": "bdcc94e6a481ec3121410cf0f351b174c254cca6fb2a829f3ea804ac064c99e5",
       "title": {
         "de": "Schädelkappe",
-        "en": "Skullcap"
+        "en": "Skullcap",
+        "fr": "Skullcap"
       },
       "family": "program",
       "consoleKind": "program",
@@ -4559,6 +5029,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_proteus_096_skullcap-fr-71c41998d3b5c5ed.webp",
+        "sha256": "71c41998d3b5c5ed7697e8c6c6c5c832dabb5ff54d32213c3b16079c15f62fab"
       }
     },
     {
@@ -4569,7 +5043,8 @@
       "printedSpecSHA256": "c6e0039d8cacd9691a289bb53f1aac7109cd1bccccfb6316cb06a70a282b7656",
       "title": {
         "de": "Steuereintreiber",
-        "en": "Taxman"
+        "en": "Taxman",
+        "fr": "Taxman"
       },
       "family": "program",
       "consoleKind": "program",
@@ -4607,6 +5082,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_proteus_097_taxman-fr-ac4eb121d524e11a.webp",
+        "sha256": "ac4eb121d524e11a1fd73889b4e93f79dead5993ed01ebf569c595b344a99986"
       }
     },
     {
@@ -4617,7 +5096,8 @@
       "printedSpecSHA256": "9603bb68f40e6ce828fde2c8d9b1aed160cf730749913ff34cc66e6f96adf1aa",
       "title": {
         "de": "Wien 22",
-        "en": "Vienna 22"
+        "en": "Vienna 22",
+        "fr": "Vienna 22"
       },
       "family": "program",
       "consoleKind": "program",
@@ -4655,6 +5135,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_proteus_098_vienna-22-fr-02a06548e8b89660.webp",
+        "sha256": "02a06548e8b8966000f64d5192588dafe871d7c14b36b568d0ee633764ba8895"
       }
     },
     {
@@ -4665,7 +5149,8 @@
       "printedSpecSHA256": "86190947c66bf59f323a64256025825b6f6a2d2536c791427fba9ba186b80dd3",
       "title": {
         "de": "Virenpipeline",
-        "en": "Viral Pipeline"
+        "en": "Viral Pipeline",
+        "fr": "Viral Pipeline"
       },
       "family": "program",
       "consoleKind": "program",
@@ -4703,6 +5188,10 @@
           "limit": 977,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_proteus_099_viral-pipeline-fr-36a3850129d200b9.webp",
+        "sha256": "36a3850129d200b922005162b7c8439e842aad8c14a3eb3edacc31bafc156fad"
       }
     },
     {
@@ -4713,7 +5202,8 @@
       "printedSpecSHA256": "c710ca005fc5ffacfcc731ddd93958c741c1565b3a2df04465bdecf7d7882eba",
       "title": {
         "de": "Abrissbirne",
-        "en": "Wrecking Ball"
+        "en": "Wrecking Ball",
+        "fr": "Wrecking Ball"
       },
       "family": "icebreaker",
       "consoleKind": "wall",
@@ -4752,6 +5242,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_proteus_100_wrecking-ball-fr-a20748dad6df10f7.webp",
+        "sha256": "a20748dad6df10f7e7d00eafffa5bd372807cc31e13c03e4ddef04a13f317ab3"
       }
     },
     {
@@ -4762,7 +5256,8 @@
       "printedSpecSHA256": "3a776e24c67e685a4512eb789bc97c2db5b667d249ddd1b8e720f2860f5f4ba0",
       "title": {
         "de": "Frühwurm",
-        "en": "Early Worm"
+        "en": "Early Worm",
+        "fr": "Early Worm"
       },
       "family": "icebreaker",
       "consoleKind": "wall",
@@ -4801,6 +5296,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_classic_027_early-worm-fr-8bb9b082199818a3.webp",
+        "sha256": "8bb9b082199818a3ffe446ae9ee1e89b2c6bd484dd7a0607f4491125a2d01143"
       }
     },
     {
@@ -4811,7 +5310,8 @@
       "printedSpecSHA256": "204aae49f20092b8effa8d47a3cd4b18cd5f4c8651e16a8f54f526f33120591f",
       "title": {
         "de": "Matador",
-        "en": "Matador"
+        "en": "Matador",
+        "fr": "Matador"
       },
       "family": "icebreaker",
       "consoleKind": "sentry",
@@ -4850,6 +5350,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_classic_028_matador-fr-ffa9ee0324e37722.webp",
+        "sha256": "ffa9ee0324e37722eb9786d06fdcd9df039f79620097db211a035f645f5d00ca"
       }
     },
     {
@@ -4860,7 +5364,8 @@
       "printedSpecSHA256": "10f20256c0a0da044a36704edc47b0f129302c86c4d081ce3781874d1c97f9d3",
       "title": {
         "de": "MS-todon",
-        "en": "MS-todon"
+        "en": "MS-todon",
+        "fr": "MS-todon"
       },
       "family": "icebreaker",
       "consoleKind": "sentry",
@@ -4899,6 +5404,10 @@
           "limit": 977,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_classic_029_ms-todon-fr-678f3ce4edef4776.webp",
+        "sha256": "678f3ce4edef477682e49d96ffc96d4d4b4700bfe87760f80cd7053e895df576"
       }
     },
     {
@@ -4909,7 +5418,8 @@
       "printedSpecSHA256": "27b0471e2cf979a50f209e20e7267be00f07b844397ba0b6877ee579e4f305ee",
       "title": {
         "de": "Gedankenfreund",
-        "en": "Psychic Friend"
+        "en": "Psychic Friend",
+        "fr": "Psychic Friend"
       },
       "family": "icebreaker",
       "consoleKind": "decoder",
@@ -4948,6 +5458,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_classic_030_psychic-friend-fr-7f2f3440dedd0b29.webp",
+        "sha256": "7f2f3440dedd0b2999a5c890a8090793a05af277a67f55e53a77d68ec5325824"
       }
     },
     {
@@ -4958,7 +5472,8 @@
       "printedSpecSHA256": "4ea43e8bb3d71e7698a9ebfb60532ec84b2609273c5b9d342c0da63c9ec8f244",
       "title": {
         "de": "Miet-Ikone",
-        "en": "Rent-I-Con"
+        "en": "Rent-I-Con",
+        "fr": "Rent-I-Con"
       },
       "family": "icebreaker",
       "consoleKind": "universal",
@@ -4997,6 +5512,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_classic_031_rent-i-con-fr-2a80b7daa9a62a89.webp",
+        "sha256": "2a80b7daa9a62a8931fb7478cbda674461083fecff735a07bc034c28f30a9064"
       }
     },
     {
@@ -5007,7 +5526,8 @@
       "printedSpecSHA256": "57f31bbc7b5c950687c23ee6e205523721ebbc9b7655f537d5bdf56c33ae63ab",
       "title": {
         "de": "Bauplan-Suchmaschine",
-        "en": "Schematics Search Engine"
+        "en": "Schematics Search Engine",
+        "fr": "Schematics Search Engine"
       },
       "family": "program",
       "consoleKind": "program",
@@ -5045,6 +5565,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_classic_032_schematics-search-engine-fr-109acb1f1b9b9bf1.webp",
+        "sha256": "109acb1f1b9b9bf1c0b450d75f007c15dabe7f71e5dc8b5874b59e64a8636614"
       }
     },
     {
@@ -5055,7 +5579,8 @@
       "printedSpecSHA256": "193782a8c662c0c6eff2fc2a78e69dee4a7c2deb1d484cc1eeb156f9f56bf37c",
       "title": {
         "de": "Sekundenkleber",
-        "en": "Superglue"
+        "en": "Superglue",
+        "fr": "Superglue"
       },
       "family": "program",
       "consoleKind": "program",
@@ -5093,6 +5618,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-programs/onr_classic_033_superglue-fr-2c1ee208ec0c7142.webp",
+        "sha256": "2c1ee208ec0c7142a3992a64b3dbb64c63001d8d06344e9301135fb15e8f3f00"
       }
     }
   ]

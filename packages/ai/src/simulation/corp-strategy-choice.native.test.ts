@@ -1499,9 +1499,88 @@ describe("Corp strategic offer comparison before commitment", () => {
     resolveTies: true,
     incomeActions: true,
   } as const;
+  it("compares additional funded ICE routes", { timeout: 120000 }, () => {
+    const config = { ...receipts, earlyDefense: true } as const;
+    const decks = {
+      corp: deck("standard_corp_chrome_rush_bureau"),
+      runner: deck("standard_runner_ice_destruction_runner"),
+    };
+    const gameSeed = "287f9f4687a0b3be5a4e734337bc889c";
+    const index = 42;
+    const baseline = run(config, gameSeed, decks, index + 2);
+    const trial = { ...config, defenseVariants: true } as const;
+    const expanded = run(trial, gameSeed, decks, index + 2);
+    const before = baseline.choices.find((c) => c.index === index)!;
+    const free = expanded.choices.filter((c) => c.values);
+    const target = free.findIndex((c) => c.index === index);
+    expect(target).toBeGreaterThanOrEqual(0);
+    const choice = free[target]!;
+    const slot = choice.bindings.findIndex(
+      (b) =>
+        b.additionalDefense &&
+        b.site === "hq" &&
+        !before.bindings.some((x) => x.action === b.action),
+    );
+    expect(slot).toBeGreaterThanOrEqual(0);
+    const link = choice.bindings[slot]!;
+    expect(choice.options[slot]).toMatchObject({
+      provider: "defense",
+      investment: "install_card",
+      installation: { rez: 4, shortfall: 0 },
+    });
+    expect(choice.bindings.map((b) => b.action)).toEqual(
+      expect.arrayContaining(before.bindings.map((b) => b.action)),
+    );
+    const challenge = (advantage: number) => {
+      let call = 0;
+      return run(
+        {
+          ...trial,
+          evaluate(input) {
+            if (call++ !== target)
+              return evaluateDeterministicCorpStrategy(input);
+            expect(input.alternatives).toEqual(choice.options);
+            return input.alternatives.map((_, i) =>
+              i === slot ? advantage : 0,
+            );
+          },
+        },
+        gameSeed,
+        decks,
+        index + 2,
+      );
+    };
+    const retained = challenge(1);
+    const selected = challenge(10);
+    const prefix = (sample: ReturnType<typeof run>) =>
+      sample.game.actionSequence.slice(0, index).map((a) => a.stateHashAfter);
+    expect(prefix(expanded)).toEqual(prefix(baseline));
+    expect(prefix(retained)).toEqual(prefix(baseline));
+    expect(
+      retained.batch.study.agendaWindows.find((w) => w.actionIndex === index)
+        ?.actionId,
+    ).toBe(choice.bindings[choice.selected]!.action);
+    expect(choice.bindings[choice.selected]!.action).not.toBe(link.action);
+    expect(prefix(selected)).toEqual(prefix(baseline));
+    expect(
+      selected.batch.study.agendaWindows.find((w) => w.actionIndex === index),
+    ).toMatchObject({
+      actionId: link.action,
+      actionType: "install_card",
+      resolution: {
+        kind: "plan",
+        candidateId: link.candidate,
+        planId: link.plan,
+        stateVersion: choice.version,
+      },
+    });
+  });
   it("requires explicit binding and measured credit use for the income and opening trials", () => {
     const { purposeCredits, ...unmeasured } = receipts;
     expect(purposeCredits).toBe(true);
+    expect(() => run({ ...receipts, defenseVariants: true })).toThrow(
+      "corp_strategy:experiment_config",
+    );
     expect(() => run(unmeasured)).toThrow("corp_strategy:experiment_config");
     expect(() => run({ ...followUp, earlyDefense: true })).toThrow(
       "corp_strategy:experiment_config",

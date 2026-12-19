@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "1 credit: Break 1 subroutine of any ice.\n\n1 credit: +2 strength for this encounter.\n\nIf you used Prometheus to break every subroutine of a piece of ice, put 1 strain counter on that ice at the end of the encounter.",
+      "1 credit: Break 1 subroutine of any ice.\n\n1 credit: +2 strength for this encounter.\n\nIf you used Prometheus to break every subroutine of a piece of ice, at the end of the encounter put 1 wear counter each on that ice and on Prometheus.\n\nPrometheus has −1 strength for each wear counter on it.",
     localizations: {
       de: {
         title: "Prometheus",
         rulesText:
-          "1 Credit: Brich 1 Subroutine eines beliebigen ICE.\n\n1 Credit: +2 Stärke für diese Begegnung.\n\nHast du mit Prometheus sämtliche Subroutinen eines ICE gebrochen, lege am Ende dieser Begegnung 1 Verschleißmarker darauf.",
+          "1 Credit: Brich 1 Subroutine eines beliebigen ICE.\n\n1 Credit: +2 Stärke für diese Begegnung.\n\nHast du mit Prometheus sämtliche Subroutinen eines ICE gebrochen, lege am Ende dieser Begegnung je 1 Verschleißmarker auf dieses ICE und auf Prometheus.\n\nPrometheus hat −1 Stärke für jeden Verschleißmarker auf ihm.",
       },
     },
   },
@@ -27,7 +27,7 @@ export const cardSpec = {
       {
         source: "project_ruling",
         reference:
-          "maintenance-window:847233424b09f75f301362ba7086cfe38c5f5eaf:cost-curve-draft:E7",
+          "docs/architecture/card-rules/ice-strain.md#prometheus",
       },
     ],
   },
@@ -69,6 +69,7 @@ export const cardSpec = {
     encounterCompletionIceCounters: {
       when: "all_subroutines_broken_by_source",
       counterType: "strain",
+      sourceStrain: 1,
       amount: 1,
       visibility: "public",
     },

@@ -408,8 +408,10 @@ Status (offen, abgeschlossen oder verzichtet). Mehrere Kopien bleiben
 einzelne Entscheidungen; die Chronik kann Abschluss und nächste Auswahl im
 selben Ereignis benennen. Unterbrechende Ziehsteuern und Ziehersatz behalten
 Rez-/Creditkosten, Tags und die tatsächliche Ablagefolge in der Chronik.
-`back-online-chronicle.test.ts` prüft DE/EN/FR aus beiden Spielersichten
-für diese unterbrochenen Ziehfolgen einschließlich beider Ablagevarianten.
+`chronicle-choice-progress.test.tsx` prüft die generische Ziehfolge mit einer
+im Test ergänzten Belohnung. `back-online-chronicle.test.ts` prüft in DE/EN/FR
+aus beiden Spielersichten den Verschleiß durch Fremdwartung und den
+anschließenden Bonus-Run von Wieder am Netz.
 Ziehsteuer-Ergebnisse beziehen den Quellnamen aus der öffentlichen
 Definitionsbindung und dem Präsentationskatalog; die Übersetzungsnachricht
 enthält keinen festen Kartennamen. `just-a-small-favor-chronicle.test.tsx`
@@ -752,6 +754,15 @@ veröffentlichen. Die aktuelle Brettansicht ist dafür keine Datenquelle.
 `chronicle-load-regulator.test.tsx` prüft native Schub- und Reparaturaktionen,
 einzelne und mehrere Marker, ungerezzte Ziele, beide Spieleransichten, DE/EN/FR,
 Kartenverknüpfungen, einen sichtbaren Eintrag und deterministisches Replay.
+
+Bricht Prometheus alle Subroutinen selbst, zeigt die Chronik am Ende der
+Begegnung zwei öffentliche Markeränderungen. Bei beiden ist Prometheus die
+Quelle. Das erste Ziel ist das ICE, das zweite das eingesetzte Programm.
+Jeder Eintrag nennt den Zugang und den neuen Bestand des jeweiligen Ziels.
+Das Rig zeigt den Verschleiß des Programms und dessen wirksame Stärke aus
+der Spieleransicht. `chronicle-mw-counter-bypass.test.ts` prüft die gerenderte
+einfache und ausführliche Chronik sowie die Kartenanzeige in DE/EN/FR aus
+beiden Spielersichten.
 
 Zustandsaktionen sind unabhängig von aktivierten Fähigkeiten zu erfassen.
 `maintenance-window-state-chronicle.test.ts` entdeckt alle wartbaren Karten

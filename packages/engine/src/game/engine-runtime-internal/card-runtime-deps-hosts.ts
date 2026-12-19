@@ -52,7 +52,11 @@ import {
   startAardvarkInterceptionChoice,
 } from "../run/fort-run-side-families";
 import { icebreakerStrengthModifier } from "../../ability-engine/icebreaker-strength-modifiers";
-import { icebreakerStrengthModifierFromDeclarativeCounters } from "../../ability-engine/effective-values";
+import {
+  breakerStrengthAfterStrain,
+  breakerStrain,
+  icebreakerStrengthModifierFromDeclarativeCounters,
+} from "../../ability-engine/effective-values";
 import {
   icebreakerAbilityForLegalAction,
   icebreakerHasRunEndCounterAward,
@@ -312,18 +316,20 @@ export function createCardRuntimeDepsHosts(
         )
     )
       throw new Error("Der gewählte Icebreaker-Typ passt nicht zum ICE.");
-    const breakerStrength =
+    const breakerStrength = breakerStrengthAfterStrain(
       currentRunIcebreakerBaseStrength(state, breakerId, breakerDefinition) +
-      mustInstance(state.cardInstances, breakerId).strengthModifier +
-      deps.hostedProgramStrengthModifier(state, breakerId) +
-      deps.icebreakerEncounterStrengthBonus(state, breakerId, iceId) +
-      icebreakerStrengthModifier(state, breakerId) +
-      icebreakerStrengthModifierFromDeclarativeCounters(state, breakerId) +
-      permanentIcebreakerStrengthCounterBonus(state, breakerId) +
-      cardCounter(state, breakerId, "breaker_strength_penalty") * -1 +
-      selectedServerIcebreakerStrengthCounterBonus(state, breakerId) +
-      temporaryBreakerStrengthBonusUntilEndOfTurn(state, breakerId) +
-      deps.runRemainderStrengthBonusForBreaker(run, breakerId);
+        mustInstance(state.cardInstances, breakerId).strengthModifier +
+        deps.hostedProgramStrengthModifier(state, breakerId) +
+        deps.icebreakerEncounterStrengthBonus(state, breakerId, iceId) +
+        icebreakerStrengthModifier(state, breakerId) +
+        icebreakerStrengthModifierFromDeclarativeCounters(state, breakerId) +
+        permanentIcebreakerStrengthCounterBonus(state, breakerId) +
+        cardCounter(state, breakerId, "breaker_strength_penalty") * -1 +
+        selectedServerIcebreakerStrengthCounterBonus(state, breakerId) +
+        temporaryBreakerStrengthBonusUntilEndOfTurn(state, breakerId) +
+        deps.runRemainderStrengthBonusForBreaker(run, breakerId),
+      breakerStrain(mustInstance(state.cardInstances, breakerId)),
+    );
     if (
       !options.costAlreadyPaid &&
       !icebreakerStrengthMeetsRequirement(
@@ -569,22 +575,24 @@ export function createCardRuntimeDepsHosts(
       throw new Error(
         "Diese Break-Faehigkeit muss als Multi-Break genutzt werden.",
       );
-    const breakerStrength =
+    const breakerStrength = breakerStrengthAfterStrain(
       currentRunIcebreakerBaseStrength(state, breakerId, breakerDefinition) +
-      mustInstance(state.cardInstances, breakerId).strengthModifier +
-      deps.hostedProgramStrengthModifier(state, breakerId) +
-      deps.icebreakerEncounterStrengthBonus(
-        state,
-        breakerId,
-        run.encounteredIceId,
-      ) +
-      icebreakerStrengthModifier(state, breakerId) +
-      icebreakerStrengthModifierFromDeclarativeCounters(state, breakerId) +
-      permanentIcebreakerStrengthCounterBonus(state, breakerId) +
-      cardCounter(state, breakerId, "breaker_strength_penalty") * -1 +
-      selectedServerIcebreakerStrengthCounterBonus(state, breakerId) +
-      temporaryBreakerStrengthBonusUntilEndOfTurn(state, breakerId) +
-      deps.runRemainderStrengthBonusForBreaker(run, breakerId);
+        mustInstance(state.cardInstances, breakerId).strengthModifier +
+        deps.hostedProgramStrengthModifier(state, breakerId) +
+        deps.icebreakerEncounterStrengthBonus(
+          state,
+          breakerId,
+          run.encounteredIceId,
+        ) +
+        icebreakerStrengthModifier(state, breakerId) +
+        icebreakerStrengthModifierFromDeclarativeCounters(state, breakerId) +
+        permanentIcebreakerStrengthCounterBonus(state, breakerId) +
+        cardCounter(state, breakerId, "breaker_strength_penalty") * -1 +
+        selectedServerIcebreakerStrengthCounterBonus(state, breakerId) +
+        temporaryBreakerStrengthBonusUntilEndOfTurn(state, breakerId) +
+        deps.runRemainderStrengthBonusForBreaker(run, breakerId),
+      breakerStrain(mustInstance(state.cardInstances, breakerId)),
+    );
     if (
       !icebreakerStrengthMeetsRequirement(
         breakerStrength,

@@ -5,6 +5,7 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import {
   encodeFullCardImage,
+  encodeTitledCard,
   validateFullCardImage,
   writeCardImageAtomically,
 } from "./full-card-encoding";
@@ -35,6 +36,29 @@ describe("build-time full-card encoding", () => {
         if (pixels[i + 3] === 0) pixels.fill(0, i, i + 3);
     expect(after.equals(before)).toBe(true);
     expect(webp.length).toBeLessThan(png.length);
+  });
+
+  it("keeps translucent shell edges and rejects alterations outside the title", async () => {
+    const source = await sourcePng();
+    const pixels = await sharp(source).raw().toBuffer();
+    const png = () =>
+      sharp(pixels, { raw: { width: 756, height: 1056, channels: 4 } })
+        .png()
+        .toBuffer();
+    const title = (60 * 756 + 62) * 4;
+    pixels[title] = 255;
+    pixels[4] = 42;
+    const face = await encodeTitledCard(source, await png());
+    const result = await sharp(face).raw().toBuffer();
+    expect(result[4]).toBe(1);
+    expect(result[title]).toBe(255);
+    pixels[8] = 42;
+    await expect(encodeTitledCard(source, await png())).rejects.toThrow(
+      "CARD_TITLE_OUT_OF_BOUNDS",
+    );
+    await expect(encodeTitledCard(source, source)).rejects.toThrow(
+      "CARD_TITLE_MISSING",
+    );
   });
 
   it("rejects wrong dimensions rather than resizing a card", async () => {

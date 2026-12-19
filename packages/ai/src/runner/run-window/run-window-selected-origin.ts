@@ -39,6 +39,8 @@ export function bindSelectedPlanActionOrigin(
     ) === true;
   const canOpenRunnerRunStartOrder =
     route.head.actionType === "start_run" ||
+    (selectedAction?.type === "resolve_choice" &&
+      input.playerView.pendingChoice?.source === "runner.install_then_central_run") ||
     (selectedAction?.type === "play_event" &&
       runnerEventStartsRunAfterProgramSearch(
         selectedCandidate?.sourceDefinitionId,
@@ -194,7 +196,9 @@ export function bindSelectedPlanActionOrigin(
             immediateChoicePolicy: "resolve_runner_run_start_order",
             sourceStepId: route.step.stepId,
             sourceActionType:
-              selectedAction.type === "activated_card_ability"
+              selectedAction.type === "resolve_choice"
+                ? "resolve_choice"
+                : selectedAction.type === "activated_card_ability"
                 ? "activated_card_ability"
                 : selectedAction.type === "play_event"
                   ? "play_event"

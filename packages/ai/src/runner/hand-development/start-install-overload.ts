@@ -1,6 +1,7 @@
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
+import { isFiniteNonNegativeInteger } from "../../runtime/exact-action-cost-facts";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import {
   exactCurrentChoiceAction,
@@ -12,6 +13,78 @@ import type {
 } from "./development-types";
 
 const SOURCE = "runner_start.install_overload";
+
+/** Repair restores a future offer. Only today's real, funded install
+ * opportunities establish demand. No future target or free click is booked. */
+export function startInstallRepairDevelopments(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+): RunnerDevelopmentSignal[] {
+  const v = input.playerView;
+  if (
+    input.side !== "runner" ||
+    v.run ||
+    v.timingPoint !== "runner_action.main"
+  )
+    return [];
+  return candidates.flatMap((candidate): RunnerDevelopmentSignal[] => {
+    if (candidate.semanticActionType !== "card_state.repair") return [];
+    const action = input.legalActions.find(
+      (a) => a.actionId === candidate.actionId,
+    );
+    if (action?.type !== "repair_card") return [];
+    const card = v.own.rig?.find((c) => c.instanceId === action.source);
+    if (
+      !card?.definitionId ||
+      !card.known ||
+      !card.maintenance ||
+      card.owner !== "runner" ||
+      card.controller !== "runner" ||
+      planningCardByDefinitionId(card.definitionId)?.engine.uniqueDirectLongtail
+        ?.kind !== "runner_start_grip_install_then_overload"
+    )
+      return [];
+    const { creditCost, clickCost } = candidate.costProfile;
+    if (
+      action.expiresAtStateVersion !== v.stateVersion ||
+      action.payload?.cardId !== card.instanceId ||
+      !isFiniteNonNegativeInteger(creditCost) ||
+      !isFiniteNonNegativeInteger(clickCost)
+    )
+      throw Error("start_install_repair_binding_invalid");
+    const available = v.own.credits - creditCost;
+    const demand = v.own.gripOrHq.some(
+      (target) =>
+        (target.type === "program" || target.type === "hardware") &&
+        input.legalActions.some(
+          (a) =>
+            a.type === "install_card" &&
+            a.source === target.instanceId &&
+            a.expiresAtStateVersion === v.stateVersion &&
+            a.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0) <= available,
+        ),
+    );
+    return [
+      {
+        developmentId: "start_install_repair:" + card.instanceId,
+        definitionId: card.definitionId,
+        targetKind: "capability",
+        phase: "execute",
+        purposeCode: "restore_start_install",
+        assignedDomainPlanIds: [],
+        duplicateAlreadyInstalled: false,
+        affordableOrSupportable: true,
+        semanticActionTypes: ["card_state.repair"],
+        actionIds: [action.actionId],
+        priorityClass: demand ? "P5" : "P6",
+        value: (demand ? 45 : 0) - 10 * (creditCost + clickCost),
+        evidenceCode: demand
+          ? "start_install_repair_with_funded_target"
+          : "start_install_repair_without_demand",
+      },
+    ];
+  });
+}
 function bound(input: AiDecisionInput) {
   const view = input.playerView,
     choice = view.pendingChoice;
