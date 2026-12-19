@@ -12,6 +12,29 @@ import {
 const QUARTER: ExactProbability = { numerator: 1, denominator: 4 };
 
 describe("assessCorpScoreProtection", () => {
+  it("prices public source wear between encounters and keeps separate breakers independent", () => {
+    const assess = (runnerCredits: number, specialist = false) =>
+      assessCorpScoreProtection({
+        serverIce: [ice("inner", 98), ice("outer", 449)],
+        runnerRig: [
+          runnerProgram("prometheus", 1322),
+          ...(specialist ? [runnerProgram("dwarf", 233)] : []),
+        ],
+        runnerCredits,
+        maximumRunnerAccessSuccessProbability: QUARTER,
+      });
+    expect(assess(2)).toMatchObject({ knowledge: "known", protectsScore: true });
+    expect(assess(3)).toMatchObject({
+      knowledge: "known",
+      protectsScore: false,
+      runnerCreditsRemainingOnBestAccessPath: 0,
+    });
+    expect(assess(2, true)).toMatchObject({
+      knowledge: "known",
+      protectsScore: false,
+      runnerCreditsRemainingOnBestAccessPath: 0,
+    });
+  });
   it.each([false, true])("separates the printed die reward from the actual stop with breaker %s", (breaker) => {
     expect(assessCorpScoreProtection({
       serverIce: [ice("die-wall", 1223)],
