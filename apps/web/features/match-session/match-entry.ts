@@ -42,7 +42,7 @@ type EntryOptions = {
   setSeed: (seed: string) => void;
   deckPairPayload: (
     participant: "participant_a" | "participant_b",
-    seed: string,
+    seed: string | undefined,
   ) => ReturnType<typeof resolveMatchDeckPair>;
   host: Pick<
     MatchStartStorageSettings,
@@ -163,7 +163,7 @@ export function matchEntry({
     return true;
   }
   async function matchDeckPayload(
-    matchSeed: string,
+    matchSeed: string | undefined,
     request: MatchEntryRequest,
   ) {
     if (gameMode === "ai_vs_ai" && !aiDeckPolicyUsesPrimaryDeckSlots)
@@ -217,8 +217,8 @@ export function matchEntry({
           setNotice(noticeT("preferencesSaveBeforeStartFailed"));
         }
       }
-      const matchSeed = normalizeMatchSeed(seed);
-      setSeed(matchSeed);
+      const matchSeed = isHumanVsHuman ? undefined : normalizeMatchSeed(seed);
+      if (matchSeed !== undefined) setSeed(matchSeed);
       let deckPayload: Record<string, unknown>;
       try {
         const preparedDecks = await matchDeckPayload(matchSeed, request);
@@ -238,7 +238,7 @@ export function matchEntry({
         const body = {
           ...matchStart.createRequest,
           displayName,
-          seed: matchSeed,
+          ...(matchSeed !== undefined ? { seed: matchSeed } : {}),
           runnerDifficulty,
           corpDifficulty,
           ...(hasAiOpponent ? { aiPacingMode: "paced" } : {}),
@@ -293,7 +293,7 @@ export function matchEntry({
       if (created.mode === "ai_vs_ai") updateLocalAiPacingMode("paced");
       // Preference failures stay visible in their owner; the server entry is valid.
       if (displayName.trim()) rememberDisplayName(displayName.trim());
-      setSeed(createMatchSeed());
+      if (!isHumanVsHuman) setSeed(createMatchSeed());
       if (isHumanVsHuman) host.lobbySetup.setPin("");
       const view = transitions.openHost(created, displayName);
       if (!("playerView" in view) || (host.practice && !traceRequested)) return;
@@ -366,10 +366,7 @@ export function matchEntry({
       if (!setupPreferencesReady()) return;
       let deckPayload: Record<string, unknown>;
       try {
-        deckPayload = await deckPairPayload(
-          "participant_b",
-          normalizeMatchSeed(seed),
-        );
+        deckPayload = await deckPairPayload("participant_b", undefined);
       } catch {
         if (!request.isCurrent()) return;
         setNotice(noticeT("deckNotReady"));

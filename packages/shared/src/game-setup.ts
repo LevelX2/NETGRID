@@ -1,3 +1,4 @@
+import type { MatchRandomAlgorithm } from "./random-algorithm";
 import type { Side, TraceRulesProfile } from "./game-types";
 import type { CardDefinitionId } from "./identifiers";
 import type { RulesBaseline } from "./baselines";
@@ -40,6 +41,7 @@ export type CreateGameConfig = {
   rulesFormatId?: import("./rules-format").RulesFormatId;
   matchId?: string;
   seed?: string;
+  randomAlgorithm?: MatchRandomAlgorithm;
   baseline?: RulesBaseline;
   runnerDeck?: DeckDefinition;
   corpDeck?: DeckDefinition;

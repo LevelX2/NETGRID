@@ -248,6 +248,47 @@ beforeEach(() => vi.resetAllMocks());
 afterEach(() => vi.unstubAllGlobals());
 
 describe("live session and recovery storage outcomes", () => {
+  it("rebinds a provisional seat once and ignores delayed messages from its old socket", () => {
+    browserStorage();
+    const ui = setup();
+    const binding = ui.sessionState.setSession(session);
+    ui.storage.persist(session);
+    const source = ui.messages();
+    applyMatchMessage(
+      {
+        type: "random_side_assigned",
+        payload: { matchId: session.matchId, side: "corp" },
+      },
+      source,
+    );
+    expect(ui.sessionState.isCurrent(binding)).toBe(false);
+    applyMatchMessage(
+      {
+        type: "random_side_assigned",
+        payload: { matchId: session.matchId, side: "runner" },
+      },
+      source,
+    );
+    expect(loadStoredSession()).toMatchObject({ ...session, side: "corp" });
+    expect(ui.sessionState.getSnapshot().session?.side).toBe("corp");
+  });
+
+  it("resumes a provisional seat after an offline random side assignment", async () => {
+    browserStorage();
+    const ui = setup(session);
+    network.postJson.mockResolvedValue({
+      ...joined,
+      side: "corp",
+      previousLobbySide: "runner",
+      opponentStatus: { side: "runner", connected: false },
+      matchVersion: 2,
+    });
+    await ui.recovery.reconnect();
+    expect(loadStoredSession()).toMatchObject({ ...session, side: "corp" });
+    expect(ui.sessionState.getSnapshot().session?.side).toBe("corp");
+    expect(ui.reconnectSocket).toHaveBeenCalledOnce();
+  });
+
   it.each([
     ["host", "tab", "getter"],
     ["host", "tab", "write"],

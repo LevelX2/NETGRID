@@ -300,7 +300,7 @@ test("Gewählte Standarddecks funktionieren beim Erstellen und Beitreten", async
   page,
   browser,
 }) => {
-  const joinUrl = await createHumanVsHumanLobby(page, "deck-groups-host-join");
+  const joinUrl = await createHumanVsHumanLobby(page);
   const joinContext = await browser.newContext();
   try {
     await joinHumanVsHumanLobby(await joinContext.newPage(), joinUrl);

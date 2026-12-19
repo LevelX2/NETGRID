@@ -36,9 +36,10 @@ export type FrameCapture = {
   received: string[];
 };
 
-export function captureServerFrames(page: Page): FrameCapture {
+export function captureServerFrames(page: Page, path?: string): FrameCapture {
   const capture: FrameCapture = { received: [] };
   page.on("websocket", (socket) => {
+    if (path && new URL(socket.url()).pathname !== path) return;
     socket.on("framereceived", (event) =>
       capture.received.push(String(event.payload)),
     );

@@ -68,10 +68,9 @@ export async function createHumanVsAiGame(
 
 export async function createHumanVsHumanLobby(
   page: Page,
-  seed: string,
-  side: "runner" | "corp" = "runner",
+  side: "runner" | "corp" | "random" = "runner",
 ): Promise<string> {
-  return createHumanVsHumanLobbyWithOptions(page, seed, {
+  return createHumanVsHumanLobbyWithOptions(page, {
     side,
     format: "rules_match",
     cardPool: "originalset",
@@ -80,11 +79,10 @@ export async function createHumanVsHumanLobby(
 
 export async function createHumanVsHumanSeriesLobby(
   page: Page,
-  seed: string,
   side: "runner" | "corp" = "runner",
   cardPool: "originalset" | "originalset_classic_proteus" = "originalset",
 ): Promise<string> {
-  return createHumanVsHumanLobbyWithOptions(page, seed, {
+  return createHumanVsHumanLobbyWithOptions(page, {
     side,
     format: "two_game_side_swap",
     cardPool,
@@ -93,9 +91,8 @@ export async function createHumanVsHumanSeriesLobby(
 
 async function createHumanVsHumanLobbyWithOptions(
   page: Page,
-  seed: string,
   options: {
-    side: "runner" | "corp";
+    side: "runner" | "corp" | "random";
     format: "rules_match" | "two_game_side_swap";
     cardPool: "originalset" | "originalset_classic_proteus";
   },
@@ -127,7 +124,7 @@ async function createHumanVsHumanLobbyWithOptions(
   await expect(advancedOptions).toHaveAttribute("open", "");
   await page.getByLabel("Deine Startseite").selectOption(options.side);
   await page.getByLabel("Countdown").selectOption("3");
-  await page.getByLabel("Seed").fill(seed);
+  await expect(page.getByTestId("match-seed")).toHaveCount(0);
   if (!(await hasAccountSession(page))) {
     const name = page.getByLabel("Name");
     if (/^Teilnehmer [AB]$/.test((await name.inputValue()).trim())) {
@@ -141,7 +138,10 @@ async function createHumanVsHumanLobbyWithOptions(
     timeout: 20_000,
   });
   await expect(
-    page.getByRole("heading", { name: /Du startest als/ }),
+    page.getByRole("heading", {
+      name:
+        options.side === "random" ? /beim Start ausgelost/ : /Du startest als/,
+    }),
   ).toBeVisible();
   await expect(page.getByText("Gegenüber: Wartet auf Gegenüber")).toBeVisible();
   const joinUrl = await page.getByTestId("join-link").inputValue();
@@ -327,7 +327,9 @@ export async function exerciseCardDisplayModes(page: Page): Promise<void> {
   await expect(imageMode).toHaveClass(/active/);
   await page.getByRole("button", { name: "Zurück zum aktiven Spiel" }).click();
   await expect(page.getByTestId("card-preview")).toBeVisible();
-  await expect(page.getByTestId("card-preview")).toContainText("Kartenanzeige");
+  await expect(page.getByTestId("card-preview")).toContainText(
+    "Kartenvorschau",
+  );
 }
 
 export async function expectActiveBoardBasics(page: Page): Promise<void> {

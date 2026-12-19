@@ -1,13 +1,13 @@
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { captureServerFrames, type FrameCapture } from "./helpers/leak-scan";
 import {
   BASE_URL,
   clickFirstAction,
   createHumanVsAiGame,
-  createHumanVsHumanLobby,
   installFirstCorpCard,
-  joinHumanVsHumanLobby,
-  readyAndWaitForActive,
+  waitForActiveAndResolveSetup,
 } from "./helpers/match-flow";
 
 const desktop = { width: 1680, height: 980 };
@@ -15,6 +15,31 @@ test.use({
   viewport: desktop,
   launchOptions: { firefoxUserPrefs: { "media.volume_scale": "0.0" } },
 });
+
+async function openPosition(
+  runner: Page,
+  corp: Page,
+  position: "resources" | "duplicates",
+) {
+  test.setTimeout(150_000);
+  const { stdout } = await promisify(execFile)(process.execPath, [
+    "--import",
+    "tsx",
+    "tests/e2e/helpers/card-order-position.mjs",
+    position,
+  ]);
+  const seats: string[] = JSON.parse(stdout);
+  await Promise.all(
+    [runner, corp].map(async (page, index) => {
+      await page.addInitScript((seat) => {
+        if (!sessionStorage.getItem("netgrid-mvp-0-3-session"))
+          sessionStorage.setItem("netgrid-mvp-0-3-session", seat);
+      }, seats[index]!);
+      await page.goto(BASE_URL);
+    }),
+  );
+  await waitForActiveAndResolveSetup(runner, corp);
+}
 
 function hand(page: Page) {
   return page.locator(".handCardsRow button.card");
@@ -78,11 +103,7 @@ test("private hands, public Runner row and a fresh device", async ({
     page.on("pageerror", (e) => errors.push(e.message));
   try {
     // The two different resources can both be installed on turn one.
-    await joinHumanVsHumanLobby(
-      corp,
-      await createHumanVsHumanLobby(runner, "sort-31", "runner"),
-    );
-    await readyAndWaitForActive(runner, corp);
+    await openPosition(runner, corp, "resources");
     await expect(
       corp.locator('[data-action-type="gain_credit"]').first(),
     ).toBeEnabled();
@@ -219,11 +240,7 @@ test("Runner moves hardware and duplicate programs with their markers", async ({
   const corp = await browser.newPage({ viewport: desktop });
   const frames = captureServerFrames(corp);
   try {
-    await joinHumanVsHumanLobby(
-      corp,
-      await createHumanVsHumanLobby(runner, "sort-18", "runner"),
-    );
-    await readyAndWaitForActive(runner, corp);
+    await openPosition(runner, corp, "duplicates");
     await expect(
       corp.locator('[data-action-type="gain_credit"]').first(),
     ).toBeEnabled();

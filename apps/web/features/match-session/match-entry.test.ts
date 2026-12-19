@@ -238,6 +238,21 @@ beforeEach(() => {
 });
 
 describe("lobby access requests", () => {
+  it("never uses a previous AI seed for human host, test decks or join", async () => {
+    const { options, deckPairPayload } = setup();
+    options.host.testSetupMode = true;
+    options.host.useSecondaryDeckSlots = true;
+    io.postJson.mockResolvedValueOnce(created).mockResolvedValueOnce(joined);
+    await matchEntry(options).createMatch();
+    expect(deckPairPayload).toHaveBeenCalledWith("participant_a", undefined);
+    expect(deckPairPayload).toHaveBeenCalledWith("participant_b", undefined);
+    expect(io.postJson.mock.calls[0]?.[1]).not.toHaveProperty("seed");
+    deckPairPayload.mockClear();
+    await matchEntry(options).joinMatch();
+    expect(deckPairPayload).toHaveBeenCalledWith("participant_b", undefined);
+    expect(io.postJson.mock.calls[1]?.[1]).not.toHaveProperty("seed");
+  });
+
   it("leaves the host's side announcement to the lobby", async () => {
     const { options, setNotice } = setup();
     io.postJson.mockResolvedValue(created);
