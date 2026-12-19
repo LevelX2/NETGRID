@@ -439,7 +439,7 @@ After an encounter in which the Runner breaks all subroutines on Tribunal, put 2
 **ICE – Code-Tor / Deflector** · Rez 9 · Stärke 5 · Rare · [ID 1318](../../packages/cards/src/specs/maintenance-window/mw_c80_mobius.card-spec.ts)
 
 **DE** → Der Runner verliert bis zu 2 Credits.<br>
-→ Nur bei der ersten Begegnung mit diesem Möbius im laufenden Run muss der Runner ausstöpseln oder diesen Run vor dem äußersten ICE desselben Forts fortsetzen. Beim Zurückspringen endet die aktuelle Begegnung sofort. Überspringe die verbleibende Subroutine dieser Begegnung.<br>
+→ Bei der ersten Begegnung mit diesem Möbius in diesem Run muss der Runner den Run abbrechen oder ihn vor dem äußersten ICE desselben Forts fortsetzen. Kehrt er zurück, endet diese Begegnung sofort und die nächste Subroutine wird übersprungen.<br>
 → Beende den Run.
 
 **EN** → The Runner loses up to 2 credits.<br>

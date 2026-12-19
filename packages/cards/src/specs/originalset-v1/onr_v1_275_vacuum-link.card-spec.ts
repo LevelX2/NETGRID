@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Vakuumverbindung",
         rulesText:
-          "[Subroutine] Wirf einen Würfel. Bei 1, 2 oder 3 muss der Runner entsprechend viele gerezzte ICE zurückgehen oder sich ausstöpseln. Gibt es nicht so viele ICE, setzt er den Run am ersten ICE fort.",
+          "[Subroutine] Wirf einen Würfel. Bei 1, 2 oder 3 muss der Runner entsprechend viele gerezzte ICE zurückgehen oder den Run abbrechen. Gibt es nicht so viele ICE, setzt er den Run am ersten ICE fort.",
       },
     },
   },

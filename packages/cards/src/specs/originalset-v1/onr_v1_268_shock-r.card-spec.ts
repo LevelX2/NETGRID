@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Shock.r",
         rulesText:
-          "[Subroutine] Der Runner kann keine Subroutine des nächsten ICE brechen, dem er während dieses Runs begegnet, und kann sich bis nach dieser Begegnung nicht ausstöpseln.",
+          "[Subroutine] Der Runner kann keine Subroutine des nächsten ICE brechen, dem er während dieses Runs begegnet, und kann den Run erst nach dieser Begegnung wieder abbrechen.",
       },
     },
   },

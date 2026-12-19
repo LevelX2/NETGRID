@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Stadtnetz von Shanghai",
         rulesText:
-          "Würfle beim Passieren des letzten ICE hier. Bei 1 zurück zum ersten ICE; Ausstöpseln kostet dann [4] zusätzlich.\nRegion: Beim Einbau Rez zahlen, ältere Regionen hier trashen.",
+          "Würfle beim Passieren des letzten ICE hier. Bei 1 zurück zum ersten ICE. Um den Run abzubrechen, zahlt der Runner dann [4] zusätzlich.\nRegion: Beim Einbau Rez zahlen, ältere Regionen hier trashen.",
       },
     },
   },

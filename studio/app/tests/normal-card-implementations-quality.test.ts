@@ -279,6 +279,8 @@ test("Chrysalid-Vollkarten folgen der Bildfamilie unabhängig von zusätzlichen 
     }));
   write(["de", "en"]);
   assert.deepEqual(chrysalidImageLanguages(repository), ["de", "en"]);
+  write(["de", "en", "fr"]);
+  assert.deepEqual(chrysalidImageLanguages(repository), ["de", "en"]);
   write(["de", "fr"]);
   assert.throws(() => chrysalidImageLanguages(repository), /German and English/);
 });

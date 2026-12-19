@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Viral 15",
         rulesText:
-          "[Subroutine] Für den Rest dieses Runs muss der Runner zusätzlich zu allen anderen Kosten [1] zahlen, um sich auszustöpseln.\n[Subroutine] Für den Rest dieses Runs trasht der Runner nach jedem passierten gerezzten ICE einschließlich Viral 15 ein installiertes Programm, falls er sich nicht ausstöpselt.",
+          "[Subroutine] Um diesen Run abzubrechen, muss der Runner zusätzlich zu allen anderen Kosten [1] zahlen.\n[Subroutine] Für den Rest dieses Runs trasht der Runner nach jedem passierten gerezzten ICE einschließlich Viral 15 ein installiertes Programm, falls er den Run nicht abbricht.",
       },
     },
   },
