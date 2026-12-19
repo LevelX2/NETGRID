@@ -9,6 +9,8 @@ import type {
 } from "../../../packages/shared/src/index";
 import {
   apply,
+  applyChoices,
+  toRunnerTurn,
   moveRunnerCardCopyToGrip,
   moveCorpCardToHq,
   toRunnerTurnFromCorpMain,
@@ -128,4 +130,24 @@ export function swap(
       extra(a),
   );
 }
+// Keep the swap inputs through cleanup. The preparatory program install
+// consumed this turn's first-install discount even before the Workshop entered play.
+export function nextSwapTurn(state: GameState, keep: string[]) {
+  let next = apply(state, "runner", (a) => a.type === "end_turn");
+  const discard = next.pendingChoice;
+  if (discard?.source === "discard_phase") {
+    const ids = discard.options
+      .filter(
+        (o) =>
+          o.selectable !== false &&
+          typeof o.value === "string" &&
+          !keep.includes(o.value),
+      )
+      .slice(0, discard.minSelections)
+      .map((o) => o.id);
+    next = applyChoices(next, "runner", ids);
+  }
+  return toRunnerTurn(next);
+}
+
 export { apply, moveRunnerCardCopyToGrip };

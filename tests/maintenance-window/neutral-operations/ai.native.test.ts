@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { cardSpec as backup } from "../../../packages/cards/src/specs/maintenance-window/mw_c27_supply-requisition.card-spec";
 import { chooseCorpAction } from "../../../packages/ai/src/index";
 import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
 import { buildAiDecisionInputDto } from "../../../packages/ai/src/input-dto";
@@ -11,6 +12,8 @@ import { AI_HINTS_BY_CARD } from "../../../packages/ai/src/ai-hints";
 import type { GameState } from "../../../packages/shared/src/index";
 import { apply, fixture, operation, prototypeCorpDeck } from "./fixture";
 
+const baseDraw = backup.engine.abilities[0]!.effects[0]!.amount;
+const playCost = backup.engine.characteristics.playCost.credits;
 afterEach(resetResidentPlanPortfolioMemory);
 
 function input(state: GameState) {
@@ -42,7 +45,7 @@ function candidates(i: ReturnType<typeof input>) {
 
 describe("native prototype AI through current offers", () => {
   it.each([0, 1])(
-    "uses Bridge Funding through the ordinary economy owner at %s credits",
+    "uses Head Office Steps In through the ordinary economy owner at %s credits",
     (credits) => {
       const state = fixture(627, credits),
         i = input(state),
@@ -95,7 +98,7 @@ describe("native prototype AI through current offers", () => {
       ),
     ).toBe(false);
   });
-  it("retains four-card gross draw, net HQ gain and actual credit/click cost in native semantics", () => {
+  it("retains the unconditional draw, net HQ gain and actual credit/click cost in native semantics", () => {
     const state = fixture(628, 4),
       i = input(state),
       action = operation(state, 628)!;
@@ -104,20 +107,25 @@ describe("native prototype AI through current offers", () => {
     )!;
     expect(candidate.economyProjection).toMatchObject({
       source: "legal_action_payload",
-      cardsDrawn: 4,
-      netHandDelta: 3,
-      netDrawPileDelta: -4,
-      creditCost: 1,
+      cardsDrawn: baseDraw,
+      netHandDelta: baseDraw - 1,
+      netDrawPileDelta: -baseDraw,
+      creditCost: playCost,
     });
     expect(candidate.costProfile).toMatchObject({
-      creditCost: 1,
+      creditCost: playCost,
       clickCost: 1,
     });
     expect(exactCurrentCorpDrawAdmissionProjection(i, candidate)).toMatchObject(
-      { cardsDrawn: 4, netDeckConsumption: 4, netHandDelta: 3, clickCost: 1 },
+      {
+        cardsDrawn: baseDraw,
+        netDeckConsumption: baseDraw,
+        netHandDelta: baseDraw - 1,
+        clickCost: 1,
+      },
     );
     expect(AI_HINTS_BY_CARD.get(628)?.effects).toContainEqual(
-      expect.objectContaining({ kind: "draw", amount: 4 }),
+      expect.objectContaining({ kind: "draw", amount: baseDraw }),
     );
     const decision = chooseCorpAction(i);
     expect(decision.actionId).toBe(action.actionId);
@@ -134,19 +142,19 @@ describe("native prototype AI through current offers", () => {
     expect(line?.stopReason).toBe("observation_boundary");
     expect(line?.projectedEndState).toMatchObject({
       pendingBoundaryKind: "private_observation",
-      handMinimum: 4,
-      handMaximum: 4,
-      creditMinimum: 3,
-      creditMaximum: 3,
+      handMinimum: baseDraw,
+      handMaximum: baseDraw,
+      creditMinimum: state.corp.credits - playCost,
+      creditMaximum: state.corp.credits - playCost,
     });
     expect(decision.fallbackUsed).toBe(false);
     expect(apply(state, action, decision.selectedChoices).corp.hq).toHaveLength(
-      4,
+      baseDraw,
     );
   });
-  it("refuses a voluntary four-card draw that leaves no next mandatory draw", () => {
+  it("refuses a voluntary draw that leaves no next mandatory draw", () => {
     const state = fixture(628, 4);
-    const removed = state.corp.rd.splice(4);
+    const removed = state.corp.rd.splice(baseDraw);
     for (const id of removed) {
       state.cardInstances[id]!.zone = { side: "corp", zone: "archives" };
       state.corp.archives.push(id);

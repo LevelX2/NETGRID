@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { cardSpec as underTheCounter } from "../../../packages/cards/src/specs/maintenance-window/mw_r26_data-delivery.card-spec";
 import { getPlayerView } from "../../../packages/engine/src/index";
 import {
   fixture,
@@ -19,7 +20,8 @@ it.each([0, 1])(
       initial.runner.heap.push(id);
       initial.cardInstances[id]!.zone = { side: "runner", zone: "heap" };
     }
-    if (count) add(initial, "No Return Address", "not-hardware", "stack");
+    if (count)
+      add(initial, underTheCounter.identity.title, "not-hardware", "stack");
     const started = play(initial);
     const final = started.pendingChoice ? choose(started, []) : started;
     expect(final.pendingChoice).toBeUndefined();

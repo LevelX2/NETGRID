@@ -1,4 +1,6 @@
 import { expect, it } from "vitest";
+import { cardSpec as nightjar } from "../../../packages/cards/src/specs/maintenance-window/mw_r04_nightjar.card-spec";
+import { cardSpec as sumo } from "../../../packages/cards/src/specs/proteus/onr_proteus_040_sumo-2008.card-spec";
 import {
   getPlayerView,
   getLegalActions,
@@ -187,7 +189,16 @@ it("ordinary pumping keeps its source-preserving complete payment alternative", 
       (action) => action.type === "pump_breaker" && action.source === f.breaker,
     )!;
   const payment = completeEncounterBreakerPayment(current, pump);
-  expect(payment?.cost).toBe(6);
+  const [regular, printedPump] = nightjar.engine.icebreakerAbilities;
+  const gap =
+    sumo.engine.characteristics.strength.value -
+    nightjar.engine.characteristics.strength.value;
+  if (printedPump?.kind !== "increase_strength")
+    throw Error("Nightjar pump missing");
+  const pumps = Math.ceil(Math.max(0, gap) / printedPump.amount);
+  expect(payment?.cost).toBe(
+    pumps * printedPump.cost.amount + regular!.cost.amount,
+  );
   expect(
     payment?.rig.find((card) => card.instanceId === f.breaker)?.maintenance,
   ).toBeUndefined();

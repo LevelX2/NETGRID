@@ -1,4 +1,6 @@
 import { expect, it } from "vitest";
+import { cardSpec as underTheCounter } from "../../../packages/cards/src/specs/maintenance-window/mw_r26_data-delivery.card-spec";
+import { cardSpec as city } from "../../../packages/cards/src/specs/maintenance-window/mw_r18_night-desk.card-spec";
 import {
   applyAction,
   getLegalActions,
@@ -17,6 +19,13 @@ import {
   putCitySurveillanceInPlay,
 } from "./fixture";
 
+const eventDraw = underTheCounter.engine.abilities[0]!.effects.find(
+  (e) => e.kind === "draw_cards",
+)!.amount;
+const eventCost = underTheCounter.engine.characteristics.playCost.credits;
+const activationDraw = city.engine.abilities[0]!.effects[0]!.amount;
+const installCost = city.engine.characteristics.numeric.installCost;
+
 function replayMatches(
   before: ReturnType<typeof fixture>,
   after: ReturnType<typeof fixture>,
@@ -31,7 +40,7 @@ function replayMatches(
 }
 
 it.each([0, 5, 6])(
-  "does not finance Project Settlement from its own payout at %s credits",
+  "does not finance For Services Rendered from its own payout at %s credits",
   (credits) => {
     expect(actionFor(fixture(632, credits), 632, "play_event")).toBeUndefined();
   },
@@ -74,7 +83,8 @@ it.each([632, 633, 634])(
       ).toBe(false);
       expect(hashState(state)).toBe(before);
     }
-    state.runner.credits = 0;
+    if (definitionId === 633) state.runner.clicks = 0;
+    else state.runner.credits = 0;
     const broke = hashState(state);
     expect(
       applyAction(state, {
@@ -88,12 +98,12 @@ it.each([632, 633, 634])(
   },
 );
 
-it("draws four actual private cards for one credit and one action", () => {
-  const before = fixture(633, 1),
+it("draws two private cards for zero credits and one action", () => {
+  const before = fixture(633, 0),
     action = actionFor(before, 633, "play_event")!,
-    top = before.runner.stack.slice(0, 4);
-  expect(action.costs).toEqual([{ clicks: 1, credits: 1 }]);
-  expect(action.payload?.projectedGrossDrawCount).toBe(4);
+    top = before.runner.stack.slice(0, eventDraw);
+  expect(action.costs).toEqual([{ clicks: 1, credits: 0 }]);
+  expect(action.payload?.projectedGrossDrawCount).toBe(2);
   const after = apply(before, action);
   expect(after.runner.credits).toBe(0);
   expect(after.runner.grip).toEqual(top);
@@ -109,7 +119,7 @@ it("draws four actual private cards for one credit and one action", () => {
 });
 it("obeys the Runner's normal finite-stack draw rule", () => {
   const state = fixture(633, 1),
-    removed = state.runner.stack.splice(2);
+    removed = state.runner.stack.splice(1);
   for (const id of removed) {
     state.cardInstances[id]!.zone = { side: "runner", zone: "heap" };
     state.cardInstances[id]!.faceup = true;
@@ -117,14 +127,14 @@ it("obeys the Runner's normal finite-stack draw rule", () => {
   }
   const after = apply(state, actionFor(state, 633, "play_event")!);
   expect(after.runner.stack).toHaveLength(0);
-  expect(after.runner.grip).toHaveLength(2);
+  expect(after.runner.grip).toHaveLength(1);
   expect(after.winner).toBeNull();
-  expect(after.runner.credits).toBe(0);
+  expect(after.runner.credits).toBe(state.runner.credits - eventCost);
   replayMatches(state, after);
 });
-it("keeps ordinary end-turn hand-limit choices after No Return Address", () => {
+it("keeps ordinary end-turn hand-limit choices after the draw event", () => {
   const state = fixture(633, 2);
-  for (let i = 0; i < 3; i++)
+  for (let i = 0; i < 7 - eventDraw; i++)
     moveToGrip(
       state,
       state.cardInstances[state.runner.stack[0]!]!.definitionId,
@@ -159,7 +169,7 @@ it("keeps ordinary end-turn hand-limit choices after No Return Address", () => {
   expect(hashState(cleanup)).toBe(before);
 });
 
-it("installs Night Desk once and pays one action per separate two-card activation", () => {
+it("installs The City Never Sleeps once and pays one action per separate two-card activation", () => {
   const state = fixture(634, 3),
     install = actionFor(state, 634, "install_card")!;
   expect(install.costs).toEqual([{ clicks: 1, credits: 3 }]);
@@ -193,11 +203,14 @@ it("does not add two installed copies to one activation or expose a main-phase a
 it.each([633, 634])(
   "uses the existing per-card draw-tax choices for %s and preserves replay",
   (definitionId) => {
-    let state = fixture(definitionId, definitionId === 633 ? 1 : 3);
+    let state = fixture(
+      definitionId,
+      definitionId === 633 ? eventCost : installCost,
+    );
     if (definitionId === 634) state = installDesk(state);
     putCitySurveillanceInPlay(state);
     const before = structuredClone(state),
-      count = definitionId === 633 ? 4 : 2;
+      count = definitionId === 633 ? eventDraw : activationDraw;
     state = apply(
       state,
       actionFor(
@@ -235,7 +248,7 @@ it.each([633, 634])(
   },
 );
 
-it("keeps Crash Everett's actual private replacement choice on the four-card event", () => {
+it("keeps Crash Everett's actual private replacement choice on the draw event", () => {
   let state = fixture(633, 3);
   const crash = moveToGrip(state, 369);
   state = apply(
@@ -248,24 +261,27 @@ it("keeps Crash Everett's actual private replacement choice on the four-card eve
   state = apply(state, actionFor(state, 633, "play_event")!);
   expect(state.pendingChoice?.side).toBe("runner");
   expect(getPlayerView(state, "corp").pendingChoice).toBeUndefined();
-  expect(state.pendingChoice?.options).toHaveLength(10);
+  expect(state.pendingChoice?.options).toHaveLength(2 * (eventDraw + 1));
   const option = state.pendingChoice!.options.find((option) =>
     option.id.startsWith("top_"),
   )!;
   state = choice(state, option.id);
-  expect(state.runner.grip).toHaveLength(4);
-  expect(state.runner.stack).toHaveLength(before.runner.stack.length - 4);
+  expect(state.runner.grip).toHaveLength(eventDraw);
+  expect(state.runner.stack).toHaveLength(
+    before.runner.stack.length - eventDraw,
+  );
   replayMatches(before, state);
 });
 
 it.each([633, 634])(
   "pays the actual per-card draw taxes without tags for %s",
   (definitionId) => {
-    let state = fixture(definitionId, 5);
+    const count = definitionId === 633 ? eventDraw : activationDraw;
+    const cost = definitionId === 633 ? eventCost : installCost;
+    let state = fixture(definitionId, cost + count);
     if (definitionId === 634) state = installDesk(state);
     putCitySurveillanceInPlay(state);
-    const before = structuredClone(state),
-      count = definitionId === 633 ? 4 : 2;
+    const before = structuredClone(state);
     state = apply(
       state,
       actionFor(
@@ -282,7 +298,7 @@ it.each([633, 634])(
   },
 );
 
-it("keeps the existing empty-stack and zero-action rules for Night Desk", () => {
+it("keeps the existing empty-stack and zero-action rules for The City Never Sleeps", () => {
   let state = installDesk(fixture(634, 3));
   for (const id of state.runner.stack) {
     state.cardInstances[id]!.zone = { side: "runner", zone: "heap" };

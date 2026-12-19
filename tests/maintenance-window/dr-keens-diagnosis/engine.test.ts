@@ -29,7 +29,7 @@ it("binds the approved bilingual Uncommon, values and exact studio source; valid
   expect(spec.text.localizations?.de?.title).toBe("Dr. Keens Diagnose");
   expect(spec.engine.characteristics).toMatchObject({
     subtypes: [],
-    numeric: { installCost: 2, memoryCost: 1 },
+    numeric: { installCost: 1, memoryCost: 1 },
     strength: { kind: "not_applicable" },
   });
   expect(spec.engine.unique).toBeUndefined();

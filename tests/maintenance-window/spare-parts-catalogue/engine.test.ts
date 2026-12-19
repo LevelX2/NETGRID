@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { cardSpec as pico } from "../../../packages/cards/src/specs/maintenance-window/mw_r67_pico-t-5-component-tester.card-spec";
 import {
   applyAction,
   getPlayerView,
@@ -100,7 +101,11 @@ it("finds decks and chips, replaces an old deck and runs the normal install life
   expect(
     searched
       .pendingChoice!.options.filter((o) => o.selectable !== false)
-      .some((o) => initial.cardInstances[o.value]!.definitionId === 357),
+      .some(
+        (o) =>
+          typeof o.value === "string" &&
+          initial.cardInstances[o.value]!.definitionId === 357,
+      ),
   ).toBe(true);
   let state = choose(searched, ["card_found"]);
   state = choose(state, [installOption(state, "found")]);
@@ -228,6 +233,8 @@ it("offers only affordable finds and completes the search before Pico inspects",
   expect(next.pendingChoice?.source).toMatch(
     /^p3_37.look_top_stack_take_matching:/,
   );
-  expect(next.runner.credits).toBe(0);
+  expect(next.runner.credits).toBe(
+    result.runner.credits - pico.engine.characteristics.numeric.installCost,
+  );
   assertReplay(initial, next);
 });

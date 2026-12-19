@@ -1,5 +1,6 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
 import * as registry from "../../../packages/engine/src/card-implementations/registry";
+import { useAvoidanceDrawFixture } from "../repair-reactive-group/avoidance-draw-fixture";
 import { addRezzedCorpRootForTest } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
 import {
   applyAction,
@@ -185,8 +186,23 @@ describe("An Open Tab native first-success exchange", () => {
     expect(state.runner.credits).toBe(before.runner.credits + 2);
     assertReplay(before, state);
   });
+  it("keeps the payout for an accepted tag even when that tag is subsequently removed", () => {
+    const before = install(fixture(1), 678);
+    const tagged = choose(advance(start(before)), "take_tags");
+    expect(tagged.runner.tags).toBe(1);
+    expect(tagged.pendingChoice?.source).toBe(
+      "runner.post_tag_receipt_remove_one",
+    );
+    const after = choose(tagged, "remove_1");
+    expect(after.runner.tags).toBe(0);
+    expect(after.runner.credits).toBe(before.runner.credits + 4);
+    expect(after.runner.grip).toEqual(before.runner.grip);
+    expect(after.run?.breach).toBeDefined();
+    assertReplay(before, after);
+  });
   it("keeps a foreign draw-tax tag separate from the avoided source across nested draw and replay", () => {
-    let before = install(fixture(2), 678);
+    useAvoidanceDrawFixture();
+    const before = fixture(2, true);
     addRezzedCorpRootForTest(before, 525, "r1", "draw_tax");
     const grip = before.runner.grip.length;
     let state = choose(advance(start(before)), "take_tags");
