@@ -1592,6 +1592,8 @@
     },
     "cardChoice": {
       "sourceLabel": "Triggered by",
+      "inspectBoard": "Minimize selection and view the board",
+      "resumeChoice": "Resume selection",
       "baseRule": "Game rule",
       "resetOrder": "Reset order",
       "order": {

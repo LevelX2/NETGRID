@@ -47,6 +47,7 @@ import {
   isRunnerStackTopChooseOneArrangeRestChoice,
 } from "./card-choice-order-badge";
 import { WindowEventIcon } from "./WindowEventIcon";
+import { useChoiceInspection } from "./useChoiceInspection";
 import { windowEventIconKindForChoice } from "./window-event-icon-kind";
 import {
   publicCardTitle,
@@ -223,10 +224,12 @@ export function CardChoicePanel({
     });
   };
 
+  const inspection = useChoiceInspection(choice.choiceId, title);
   if (typeof document === "undefined") return null;
   const dialog = (content: ReactNode) => (
     <section
       className="cardChoiceOverlay"
+      hidden={inspection.minimized}
       role="dialog"
       aria-modal="true"
       aria-labelledby="card-choice-source card-choice-title"
@@ -261,6 +264,7 @@ export function CardChoicePanel({
             </div>
           </div>
           <div className="cardChoiceHeaderControls">
+            {inspection.controls}
             <WindowEventIcon
               side={choice.side}
               kind={windowEventIconKindForChoice({
