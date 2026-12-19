@@ -65,6 +65,10 @@ Start beauftragt die drei Perspektiven und die Zusammenführung.
 abgeschlossenen Setprüfungen. Auch frühere Prüfungen bleiben mit Datum und
 Prüfstand sichtbar. Die Einzelberichte stehen im jeweiligen Lauf. Zum
 Entscheiden eine Empfehlung aufklappen und bei Bedarf die Belege lesen.
+Eindeutige Kartennummern erscheinen zusammen mit dem Namen. Ein Klick
+auf den Namen zeigt den Regeltext aus dem damaligen Prüfstand. Auch für
+Vergleichskarten gilt die gespeicherte Fassung. Der aktuelle Stand für
+eine Überarbeitung ist in der Kartenauswahl des Grunddesigns sichtbar.
 
 - **Ins Grunddesign übernehmen** übernimmt den Befund in die editierbaren
   Direktiven. Aktuelle Karten nach Name oder Nummer wählen oder neue Karten

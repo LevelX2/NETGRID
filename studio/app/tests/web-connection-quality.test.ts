@@ -1951,9 +1951,11 @@ test("Prüfungen zählen Empfehlungen separat und übernehmen erst nach Bestäti
       {
         category,
         severity: "major",
-        observation: "Sehr billig",
-        recommendation: "Preis prüfen",
-        evidence: "MW-C16",
+        observation: "MW-C16/MW-R04 kosten zusammen 3 Credits.",
+        recommendation:
+          "MW-C16 prüfen. MW-R04s Effekt bleibt. MW-C160 ist unbekannt.",
+        evidence:
+          "MW-C16 (card:mw-c16) und card:definition-19. MW-R0400, 166, MW-C16xyz.",
       },
     ],
     verdict: "revise",
@@ -1983,16 +1985,56 @@ test("Prüfungen zählen Empfehlungen separat und übernehmen erst nach Bestäti
       },
     }),
   );
-  await f.page.route("**/api/catalog?*", (route) =>
-    route.fulfill({
+  let lookups = 0;
+  await f.page.route("**/api/catalog?*", (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    if (query.has("references")) {
+      lookups++;
+      assert.equal(query.get("mode"), run.assessment!.edition);
+      assert.ok(
+        query.get("references")!.split(",").includes("card:definition-19"),
+      );
+      return route.fulfill({
+        json: {
+          digest: run.assessment!.edition,
+          cards: [
+            {
+              setId,
+              id: "card:mw-c16",
+              title: "Früheres Rack",
+              number: "MW-C16",
+              facts: {
+                rules: "Beziehe zwei Credits.",
+                rulesEn: "Gain two credits.",
+              },
+            },
+            {
+              setId,
+              id: "card:mw-r04",
+              title: "Rückweg",
+              number: "MW-R04",
+              facts: { rules: "Ziehe eine Karte." },
+            },
+            {
+              setId: "classic",
+              id: "card:definition-19",
+              title: "Wirbel",
+              number: "C015",
+              facts: { rules: "Kehre zurück." },
+            },
+          ],
+        },
+      });
+    }
+    return route.fulfill({
       json: {
         sets: [{ id: setId, title: project.title, count: 1 }],
-        cards: [{}],
+        cards: [{ number: "MW-C16", title: "Aktuelle Karte" }],
         main: "abcdef0123",
         digest: "edition",
       },
-    }),
-  );
+    });
+  });
   await f.page.route("**/api/design-options", (route) =>
     route.fulfill({
       json: [
@@ -2024,7 +2066,37 @@ test("Prüfungen zählen Empfehlungen separat und übernehmen erst nach Bestäti
   const count = page.locator("#nav-review-count");
   await expect(count).toHaveText("1 offen");
   const heading = page.getByText(category, { exact: true });
+  assert.equal(lookups, 0);
   await heading.click();
+  const rack = page.getByRole("button", {
+    name: "Früheres Rack (MW-C16)",
+    exact: true,
+  });
+  await expect(rack).toHaveCount(2);
+  await expect(
+    page.getByRole("button", { name: "Rückweg (MW-R04)", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator("#main")).toContainText("MW-C160 ist unbekannt.");
+  await expect(
+    page.getByRole("button", { name: "MW-R04s (Rückweg)" }),
+  ).toBeVisible();
+  await rack.first().click();
+  const preview = page.getByRole("dialog");
+  await expect(preview).toContainText("Beziehe zwei Credits.");
+  await preview.getByText("Englischer Regeltext").click();
+  await expect(
+    preview.getByText("Gain two credits.", { exact: true }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByText("Belege", { exact: true }).click();
+  await expect(rack).toHaveCount(3);
+  await expect(
+    page.getByRole("button", { name: "Wirbel (C015)" }),
+  ).toBeVisible();
+  await expect(page.locator("#main")).toContainText(
+    "MW-R0400, 166, MW-C16xyz.",
+  );
+  assert.equal(lookups, 1);
   const transfer = page.getByRole("button", {
     name: "Ins Grunddesign übernehmen",
   });
@@ -2033,7 +2105,7 @@ test("Prüfungen zählen Empfehlungen separat und übernehmen erst nach Bestäti
   ).toBeDisabled();
   await transfer.click();
   await expect(page.locator("#basic-design-directives")).toHaveValue(
-    /Preis prüfen/,
+    /MW-C16 prüfen/,
   );
   await page
     .getByRole("button", { name: "Schließen", exact: true })
@@ -2064,7 +2136,11 @@ test("Prüfungen zählen Empfehlungen separat und übernehmen erst nach Bestäti
       edition: "current",
       recommendationId: row.id,
       selection: { kind: "cards", targetIds: ["test"] },
-      directives: category + "\n\nSehr billig\n\nPreis prüfen",
+      directives: [
+        category,
+        task.result.findings[0]!.observation,
+        task.result.findings[0]!.recommendation,
+      ].join("\n\n"),
     },
   });
   assert.deepEqual(f.pageErrors, []);
