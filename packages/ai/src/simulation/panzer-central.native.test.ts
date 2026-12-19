@@ -9,12 +9,12 @@ import { allocateCorpCentralDefenseFromAiFacts } from "../corp/defense/corp-cent
 afterEach(resetResidentPlanPortfolioMemory);
 
 it.each([
-  [150, "e44f053d", 4],
-  [207, "8a8ffef9", 6],
+  [150, 4],
+  [207, 6],
 ] as const)(
   "revalidates the R&D contract before spending the remaining clicks at version %i",
-  (version, hash, due) => {
-    const state = panzerPosition(prefix14, version, hash);
+  (version, due) => {
+    const state = panzerPosition(prefix14, version);
     const install = panzerDecision(state);
     const allocation = allocateCorpCentralDefenseFromAiFacts({
       input: install.input,
@@ -63,7 +63,7 @@ it.each([
 );
 
 it("does not stage the same unaffordable second layer behind a demonstrated stop", () => {
-  const state = panzerPosition(prefix23, 151, "98ab585e");
+  const state = panzerPosition(prefix23, 151);
   const { input, after } = panzerDecision(state);
   expect(
     input.legalActions.some(

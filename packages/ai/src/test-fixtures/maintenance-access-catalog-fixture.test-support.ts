@@ -32,7 +32,7 @@ vi.mock(
         ],
       },
       engine: {
-        ...cardSpec.engine,
+        schemaVersion: cardSpec.engine.schemaVersion,
         characteristics: {
           ...cardSpec.engine.characteristics,
           numeric: { ...cardSpec.engine.characteristics.numeric, rezCost: 1 },

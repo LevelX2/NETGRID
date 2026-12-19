@@ -1,3 +1,4 @@
+import { printedInstall } from "../../test-fixtures/printed-card.test-support";
 import { afterEach, expect, it } from "vitest";
 import {
   getLegalActions,
@@ -164,8 +165,10 @@ it.each([false, true])(
       source,
       payload: { hostedCreditTakeAmount: 3 },
     });
-    expect(paid.state.runner.credits).toBe(6);
-    expect(paid.state.cardInstances[source]!.counters?.bit).toBe(6);
+    expect(paid.state.runner.credits).toBe(before.runner.credits + 3);
+    expect(paid.state.cardInstances[source]!.counters?.bit).toBe(
+      before.cardInstances[source]!.counters!.bit! - 3,
+    );
     const installed = decide(paid.state, deck, reverse);
     expect(installed.input.observedTurnPlanAction?.boundChoices).toContainEqual(
       {
@@ -175,7 +178,10 @@ it.each([false, true])(
       },
     );
     expect(installed.a).toMatchObject({ type: "install_card", source: target });
-    expect(installed.state.runner).toMatchObject({ credits: 3, clicks: 1 });
+    expect(installed.state.runner).toMatchObject({
+      credits: paid.state.runner.credits - printedInstall(710),
+      clicks: 1,
+    });
     const replay = replayEvents(
       before,
       installed.state.eventLog.slice(before.eventLog.length),
@@ -242,8 +248,10 @@ it("chooses a real installation head then a fully bound three-credit payout", ()
     expect.objectContaining({ actionId: paid.a.actionId, witnessValid: true }),
   );
   expect(exactBankCashOutPayout(paid.a)).toBe(3);
-  expect(paid.state.runner.credits).toBe(3);
-  expect(paid.state.cardInstances[f.source]!.counters?.bit).toBe(6);
+  expect(paid.state.runner.credits).toBe(installed.state.runner.credits + 3);
+  expect(paid.state.cardInstances[f.source]!.counters?.bit).toBe(
+    installed.state.cardInstances[f.source]!.counters!.bit! - 3,
+  );
 });
 it("takes only the actual remainder and never plans the zero-income variant as funding", () => {
   const f = protectedFixture(true);
@@ -253,7 +261,7 @@ it("takes only the actual remainder and never plans the zero-income variant as f
     source: f.source,
     payload: { hostedCreditTakeAmount: 2, gainCreditsAmount: 2 },
   });
-  expect(paid.state.runner.credits).toBe(2);
+  expect(paid.state.runner.credits).toBe(f.state.runner.credits + 2);
   expect(paid.state.runner.heap).toContain(f.source);
 });
 it("preserves the finite reserve for an immediately available unprotected central run", () => {
@@ -268,5 +276,7 @@ it("preserves the finite reserve for an immediately available unprotected centra
     type: "start_run",
     payload: { serverId: "rd" },
   });
-  expect(run.state.cardInstances[f.source]!.counters?.bit).toBe(9);
+  expect(run.state.cardInstances[f.source]!.counters?.bit).toBe(
+    f.state.cardInstances[f.source]!.counters!.bit,
+  );
 });

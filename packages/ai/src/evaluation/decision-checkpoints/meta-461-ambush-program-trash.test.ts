@@ -5,7 +5,10 @@ import {
   residentPlanPortfolioSnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
 import { selectedCorpAccessInstalledTrashOptionIdsFromResidentAmbushPlan } from "../../corp/ambush/ambush-choice-binding";
-import { fixture as nativeFixture } from "../../corp/ambush/corp-access-installed-trash-choice.test-support";
+import {
+  fixture as nativeFixture,
+  declineProgramProtection,
+} from "../../corp/ambush/corp-access-installed-trash-choice.test-support";
 import { apply } from "../../corp/ambush/corp-access-installed-trash-choice.test-support";
 import { hashState, replayEvents } from "@netgrid/engine";
 
@@ -91,7 +94,9 @@ it("binds every required target once when two programs must be trashed", () => {
   expect(selected.every((id) => choice.options.some((o) => o.id === id))).toBe(
     true,
   );
-  const after = apply(state, input.legalActions[0]!, decision.selectedChoices);
+  const after = declineProgramProtection(
+    apply(state, input.legalActions[0]!, decision.selectedChoices),
+  );
   for (const id of selected)
     expect(after.runner.heap).toContain(
       choice.options.find((o) => o.id === id)!.value,

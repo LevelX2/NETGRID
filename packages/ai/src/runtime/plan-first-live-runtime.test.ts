@@ -23949,6 +23949,7 @@ describe("authoritative plan-first live runtime", () => {
       evaluateRunnerRunTargets: () => [
         {
           actionId: "run-archives",
+          installedRunPayoff: target.installedRunPayoff,
           accessFacts: { knownTargetDefinitionIds: [], trashBudget: "unknown" },
           targetKind: "archives",
           accessTargetKind: "archives",
@@ -24012,6 +24013,7 @@ describe("authoritative plan-first live runtime", () => {
       evaluateRunnerRunTargets: () => [
         {
           actionId: "run-archives",
+          installedRunPayoff: target.installedRunPayoff,
           accessFacts: { knownTargetDefinitionIds: [], trashBudget: "unknown" },
           targetKind: "archives",
           accessTargetKind: "archives",

@@ -8,7 +8,7 @@ import { stalledCentralSaving } from "../corp/defense/central-installment-budget
 afterEach(resetResidentPlanPortfolioMemory);
 
 it("uses the third credit when it pays one more installment, without promising an unreachable rez", () => {
-  const state = panzerPosition(prefix7, 141, "c4d694ee");
+  const state = panzerPosition(prefix7, 141);
   const first = panzerDecision(state);
   expect(first.input.playerView.own.credits).toBe(1);
   expect(stalledCentralSaving(first.input, 16)).toBe(true);
@@ -30,7 +30,7 @@ it("uses the third credit when it pays one more installment, without promising a
 });
 
 it("spends one spare click on a single search with a ready bank and keeps the same payment", () => {
-  const state = panzerPosition(prefix7, 141, "c4d694ee");
+  const state = panzerPosition(prefix7, 141);
   state.corp.credits = 0;
   const draw = panzerDecision(state);
   expect(stalledCentralSaving(draw.input, 17)).toBe(true);
@@ -60,7 +60,7 @@ it("spends one spare click on a single search with a ready bank and keeps the sa
 });
 
 it("builds the missing transfer counter before searching", () => {
-  const state = panzerPosition(prefix7, 141, "c4d694ee");
+  const state = panzerPosition(prefix7, 141);
   state.corp.credits = 0;
   state.cardInstances.c3gf!.advancementCounters = 2;
   const first = panzerDecision(state);

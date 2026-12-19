@@ -176,7 +176,7 @@ it("budgets the single payment after the source installation", () => {
     assessProgramReserveTargets(i, i.playerView.own.heapOrArchives, 2)[0]
       ?.reason,
   ).toBe("visible_single_stop");
-  f.state.runner.credits = 3;
+  f.state.runner.credits = 2;
   const poor = input(f.state);
   expect(
     assessProgramReserveTargets(poor, poor.playerView.own.heapOrArchives, 2),

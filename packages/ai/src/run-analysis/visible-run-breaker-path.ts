@@ -717,6 +717,19 @@ export function structuredBreakerAssessment(params: {
   let sourceEntersMaintenance = false;
   let sourceReturnsToGrip = false;
   let requiresStrengthComparison = false;
+  const coverage = (option: (typeof quote.breakOptions)[number]) =>
+    option.breakableSubroutineIndexes.filter((i) => remainingIndexes.has(i))
+      .length;
+  const paymentForGroup = (option: (typeof quote.breakOptions)[number]) =>
+    Math.max(
+      0,
+      Math.ceil(coverage(option) / option.maximumSubroutinesPerUse) -
+        freeBreakUses,
+    ) *
+      option.creditCost +
+    (option.strengthRequirement === "ignore"
+      ? 0
+      : (payments.get(option)!.pumpOption?.totalCost ?? 0));
   while (remainingIndexes.size > 0) {
     const option = quote.breakOptions
       .filter(
@@ -753,20 +766,8 @@ export function structuredBreakerAssessment(params: {
       )
       .sort(
         (left, right) =>
-          right.breakableSubroutineIndexes.filter((index) =>
-            remainingIndexes.has(index),
-          ).length -
-            left.breakableSubroutineIndexes.filter((index) =>
-              remainingIndexes.has(index),
-            ).length ||
-          left.creditCost +
-            (left.strengthRequirement === "ignore"
-              ? 0
-              : (payments.get(left)!.pumpOption?.totalCost ?? 0)) -
-            (right.creditCost +
-              (right.strengthRequirement === "ignore"
-                ? 0
-                : (payments.get(right)!.pumpOption?.totalCost ?? 0))),
+          coverage(right) - coverage(left) ||
+          paymentForGroup(left) - paymentForGroup(right),
       )[0];
     if (!option) return undefined;
     if (option.strengthRequirement !== "ignore")
@@ -942,7 +943,12 @@ function pendingFreeBreakAssessment(
   subroutines: readonly VisibleEffectiveSubroutine[],
   additionalBreakCostPerSubroutine: number,
 ): BreakAssessment | undefined {
-  if (!ice.definitionId || subroutines.length === 0 || subroutines.some((s) => s.runnerBreakProhibited)) return undefined;
+  if (
+    !ice.definitionId ||
+    subroutines.length === 0 ||
+    subroutines.some((s) => s.runnerBreakProhibited)
+  )
+    return undefined;
   const iceSubtypes = ice.subtypes ?? [];
   if (!hasSubtype(iceSubtypes, "sentry")) return undefined;
   const pending = pendingFreeBreaks.find(

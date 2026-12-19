@@ -248,7 +248,8 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     );
   const view = params.decisionContext?.playerView;
   const deniesStoredAccess =
-    view && params.accessed.instanceId !== undefined &&
+    view &&
+    params.accessed.instanceId !== undefined &&
     ["hq", "rd"].some((server) =>
       activeCentralReducers(view, server).some(
         ({ card }) =>
@@ -338,7 +339,10 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     storedScoreSupportValue +
     forcedCorpDiscard * 350 +
     stealSavings;
-  if ((limit || toll || deniesStoredAccess) && !facts.impactClasses.includes("defense_or_tax"))
+  if (
+    (limit || toll || deniesStoredAccess) &&
+    !facts.impactClasses.includes("defense_or_tax")
+  )
     facts.impactClasses.push("defense_or_tax");
   if (loss) facts.impactClasses.push("program_or_hardware_loss");
   const uncertaintyPenalty = facts.uncertainVisibleImpact ? 80 : 0;
@@ -481,13 +485,31 @@ function canonicalVisibleImpactFacts(
   impactClasses: RunnerAccessTrashImpactClass[];
 } {
   const capabilities = card.prospectiveCapabilities.capabilities;
-  const finiteStoredEconomy = capabilities.some((capability) =>
-    capability.descriptors.some(
-      (descriptor) =>
-        descriptor.kind === "effect" &&
-        jsonContainsKind(descriptor.value, "take_hosted_credits"),
-    ),
-  );
+  // A successful run clears this balance, but trashing also denies future refills.
+  // Use only the recurring potential here, never a current payable balance.
+  const bank = card.engine.lifecycle?.on_runner_start_corp_fort_income_bank;
+  const renewableDeposit =
+    bank &&
+    card.engine.lifecycle?.start_of_corp_turn?.some((trigger) =>
+      trigger.effects.some(
+        (e) =>
+          e.kind === "take_hosted_credits" &&
+          e.source === "source" &&
+          e.recipient === "controller" &&
+          e.mode === "all",
+      ),
+    )
+      ? bank.amount
+      : 0;
+  const finiteStoredEconomy =
+    renewableDeposit === 0 &&
+    capabilities.some((capability) =>
+      capability.descriptors.some(
+        (descriptor) =>
+          descriptor.kind === "effect" &&
+          jsonContainsKind(descriptor.value, "take_hosted_credits"),
+      ),
+    );
   const visibleStoredCredits = finiteStoredEconomy
     ? Math.max(
         0,
@@ -521,6 +543,7 @@ function canonicalVisibleImpactFacts(
   const prospectiveRezCost =
     prospectiveHostedCredits > 0 ? exactProspectiveRezCost(card) : 0;
   const recurringEconomyPerTurn = Math.max(
+    renewableDeposit,
     ...capabilities.map((capability) => {
       const recurringTiming =
         capability.sourcePath.includes("start_of_corp_turn") ||

@@ -1,3 +1,4 @@
+import { printedPlay } from "../../test-fixtures/printed-card.test-support";
 import { afterEach, expect, it } from "vitest";
 import {
   getLegalActions,
@@ -114,7 +115,7 @@ it.each([
     });
     const after = apply(f.state, local, decision.selectedChoices);
     expect(after.corp.rd).toHaveLength(deck - 1);
-    expect(after.corp.credits).toBe(0);
+    expect(after.corp.credits).toBe(f.state.corp.credits - printedPlay(684));
     expect(after.corp.clicks).toBe(clicks - 1);
     expect(getPlayerView(after, "corp").corpMandatoryBaseDrawQuote).toEqual({
       baseCount: 1,

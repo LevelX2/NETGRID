@@ -10,10 +10,10 @@ import {
 afterEach(resetResidentPlanPortfolioMemory);
 
 function beforeDraw() {
-  return panzerPosition(searchPrefix, 300, "2f40e924");
+  return panzerPosition(searchPrefix, 300);
 }
 function withAgenda() {
-  return panzerPosition(searchPrefix, 312, "7dc30bdd");
+  return panzerPosition(searchPrefix, 312);
 }
 
 it("searches once, then rechecks the contract and installs the drawn agenda on the last click", () => {
@@ -81,7 +81,7 @@ it("makes the same search with a different unseen top card and leaves the contra
 });
 
 it("uses the first click to search with an empty agenda inventory and both installments covered", () => {
-  const state = panzerPosition(searchPrefix, 150, "b92459f1");
+  const state = panzerPosition(searchPrefix, 150);
   const first = panzerDecision(state);
   expect(hasActiveCentralStop(first.input, "hq")).toBe(false);
   expect(hasActiveCentralStop(first.input, "rd")).toBe(true);
@@ -98,7 +98,7 @@ it("uses the first click to search with an empty agenda inventory and both insta
 });
 
 it("retains two payments plus advances for a search while HQ itself is open", () => {
-  const state = panzerPosition(searchPrefix, 134, "37d342e5");
+  const state = panzerPosition(searchPrefix, 134);
   state.corp.credits = 10;
   const first = panzerDecision(state);
   expect(hasActiveCentralStop(first.input, "hq")).toBe(false);

@@ -77,18 +77,19 @@ export function projectSuccessfulRunTagTolls(
         runnerTagReceiptRigBinding(input.playerView.own.rig ?? []))
   )
     unknown = "runner_tag_receipt_current_rig_projection_missing";
+  const preventionBasisChanged = Boolean(
+    path.consumedBreakerId ||
+    path.maintenanceSourceIds?.length ||
+    path.visibleIceRunHazards?.some(
+      (h) =>
+        (h.damagePreventionApplied ?? 0) > 0 ||
+        (h.freeDamagePreventionApplied ?? 0) > 0 ||
+        (h.runDamagePreventionApplied ?? 0) > 0,
+    ),
+  );
   function tagDamage(amount: number): number | undefined {
     if (!firstReceipt || amount === 0) return 0;
-    if (
-      path.consumedBreakerId ||
-      path.maintenanceSourceIds?.length ||
-      path.visibleIceRunHazards?.some(
-        (h) =>
-          (h.damagePreventionApplied ?? 0) > 0 ||
-          (h.freeDamagePreventionApplied ?? 0) > 0 ||
-          (h.runDamagePreventionApplied ?? 0) > 0,
-      )
-    ) {
+    if (preventionBasisChanged) {
       unknown = "runner_tag_receipt_after_path_source_cost_projection_required";
       return;
     }
@@ -110,6 +111,11 @@ export function projectSuccessfulRunTagTolls(
     tags += amount;
     firstReceipt = false;
   };
+  const rig = input.playerView.own.rig ?? [];
+  const unavailable = new Set(path.maintenanceSourceIds);
+  if (path.consumedBreakerId) unavailable.add(path.consumedBreakerId);
+  for (const card of rig)
+    if (card.maintenance) unavailable.add(card.instanceId);
   for (const toll of tolls) {
     if (unknown) break;
     const pay = cloneRunnerRunPathCreditBudget(budget);
@@ -117,10 +123,10 @@ export function projectSuccessfulRunTagTolls(
     const payable = pay.credits >= 0;
     const ordinaryCost = budget.traceEligibleCredits - pay.traceEligibleCredits;
     const avoid = quoteInstalledFixedTagAvoidance(
-      input.playerView.own.rig ?? [],
+      rig,
       toll.tags,
       budget.traceEligibleCredits,
-      consumed,
+      unavailable,
     );
     if (
       avoid &&
@@ -128,16 +134,28 @@ export function projectSuccessfulRunTagTolls(
     ) {
       spendTraceEligibleCredits(budget, avoid.cost);
       totalCost += avoid.cost;
-      avoid.trashedSourceIds.forEach((id) => consumed.add(id));
+      for (const id of avoid.trashedSourceIds) {
+        unavailable.add(id);
+        consumed.add(id);
+      }
       evidence.push(
         `successful_run_toll_avoid:${toll.source}:${toll.tags}:${avoid.cost}`,
       );
-    } else if (payable) {
+    } else if (payable || (firstReceipt && preventionBasisChanged)) {
+      // A receipt on this changed rig has no proven prevention outcome.
+      // Price the independent pay branch, keeping its full funding gap.
+      if (!payable) {
+        fundingGap = Math.max(fundingGap, -pay.credits);
+        evidence.push(
+          `successful_run_toll_funding_after_source_cost:${toll.source}:${fundingGap}`,
+        );
+      }
       Object.assign(budget, pay);
       totalCost += toll.creditCost;
-      evidence.push(
-        `successful_run_toll_pay:${toll.source}:${toll.creditCost}`,
-      );
+      if (payable)
+        evidence.push(
+          `successful_run_toll_pay:${toll.source}:${toll.creditCost}`,
+        );
     } else {
       const hit = tagDamage(toll.tags);
       if (hit !== undefined && damage + hit > handAfterActionCost) {
@@ -152,15 +170,18 @@ export function projectSuccessfulRunTagTolls(
   }
   if (selfTags > 0 && !unknown && firstReceipt) {
     const avoid = quoteInstalledFixedTagAvoidance(
-      input.playerView.own.rig ?? [],
+      rig,
       selfTags,
       budget.traceEligibleCredits,
-      consumed,
+      unavailable,
     );
     if (avoid) {
       spendTraceEligibleCredits(budget, avoid.cost);
       totalCost += avoid.cost;
-      avoid.trashedSourceIds.forEach((id) => consumed.add(id));
+      for (const id of avoid.trashedSourceIds) {
+        unavailable.add(id);
+        consumed.add(id);
+      }
     } else receive(selfTags);
   } else tags += selfTags;
   if (damage) evidence.push(`successful_run_first_tag_damage:${damage}`);

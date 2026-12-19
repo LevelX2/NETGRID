@@ -38,7 +38,6 @@ export function runnerSparePartReturnSelection(
     !source ||
     effects?.length !== 1 ||
     !choice.sourceCardInstanceId ||
-    Boolean(salvage) !== (choice.presentationKey === "spare_part_salvage") ||
     !run ||
     (effects.some((e) => e.kind === "make_run" && e.lockSparePartOnRun)
       ? run.successful || run.phase !== "approach_ice"

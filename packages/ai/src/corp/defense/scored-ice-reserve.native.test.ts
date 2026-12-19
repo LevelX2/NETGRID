@@ -1,3 +1,4 @@
+import { printedRez } from "../../test-fixtures/printed-card.test-support";
 import { afterEach, expect, it } from "vitest";
 import type { GameState, CorpIceReserveQuote } from "@netgrid/shared";
 import { assessCorpBoardProtectionDelta } from "./board-protection-delta";
@@ -91,7 +92,7 @@ function choose(
 it.each([true, false])(
   "assesses a spare outside unchanged inactive layers and rechecks the later budget, initially funded %s",
   (funded) => {
-    const f = scoredIceReserveFixture(705);
+    const f = scoredIceReserveFixture(635);
     for (const server of ["hq", "rd", "archives"]) {
       const id = moveCorpCardToHq(f.state, 491);
       f.state = apply(
@@ -104,7 +105,7 @@ it.each([true, false])(
       );
     }
     const scored = scoreReserve(f.state, f.source);
-    if (!funded) scored.corp.credits = 0;
+    scored.corp.credits = funded ? printedRez(635) * 2 : 0;
     const stored = choose(scored);
     expect(stored.selectedOptionIds).toHaveLength(funded ? 2 : 0);
     expect(stored.state.corp.credits).toBe(scored.corp.credits);

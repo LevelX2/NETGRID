@@ -1,3 +1,4 @@
+import { printedCard } from "../test-fixtures/printed-card.test-support";
 import { afterEach, expect, it } from "vitest";
 import {
   fixture,
@@ -22,13 +23,44 @@ import { chooseCorpAction } from "../index";
 
 afterEach(resetResidentPlanPortfolioMemory);
 
+const baseDraw = printedCard(628)
+  .abilities!.flatMap((a) => a.effects)
+  .find((e) => e.kind === "draw_cards" && !("condition" in e && e.condition));
+if (baseDraw?.kind !== "draw_cards" || typeof baseDraw.amount !== "number")
+  throw Error("Missing base draw");
+const base = baseDraw.amount;
+const bonusDraw = printedCard(628)
+  .abilities!.flatMap((a) => a.effects)
+  .find(
+    (e) =>
+      e.kind === "draw_cards" &&
+      e.condition?.kind === "corp_has_installed_overloaded_card",
+  );
+if (bonusDraw?.kind !== "draw_cards") throw Error("Missing overload draw");
+const bonus = bonusDraw.amount;
 it.each([
-  { rd: 7, spg: false, safe: true, gross: 4, mandatory: 3 },
-  { rd: 7, spg: true, safe: false, gross: 5, mandatory: 4 },
-  { rd: 8, spg: true, safe: true, gross: 5, mandatory: 4 },
+  {
+    rd: base + bonus + 1,
+    spg: true,
+    overload: true,
+    safe: false,
+    gross: base + bonus + 2,
+    mandatory: 4,
+  },
+  {
+    rd: base + bonus + 4,
+    spg: true,
+    overload: true,
+    safe: true,
+    gross: base + bonus + 2,
+    mandatory: 4,
+  },
+  { rd: base + 3, spg: false, safe: true, gross: base, mandatory: 3 },
+  { rd: base + 3, spg: true, safe: false, gross: base + 1, mandatory: 4 },
+  { rd: base + 4, spg: true, safe: true, gross: base + 1, mandatory: 4 },
 ])(
   "quotes ordinary operation draw and the next actual mandatory draw: %j",
-  ({ rd, spg, safe, gross, mandatory }) => {
+  ({ rd, spg, safe, gross, mandatory, overload }) => {
     let state = fixture(628, 20);
     for (let n = 0; n < 2; n++) {
       const id = addRezzedCorpRootForTest(
@@ -65,6 +97,11 @@ it.each([
         offer(state, "corp", (a) => a.type === "rez_card" && a.source === id),
       );
     }
+    const amount = base + (overload ? bonus : 0);
+    if (overload) {
+      const source = addRezzedCorpRootForTest(state, 671, "r9", "overloaded");
+      state.cardInstances[source]!.maintenance = true;
+    }
     state.corp.credits = 4;
     state.corp.clicks = 2;
     trimRd(state, rd);
@@ -76,8 +113,8 @@ it.each([
     )!;
     expect(candidate.economyProjection).toMatchObject({
       cardsDrawn: gross,
-      netDrawPileDelta: -4,
-      netHandDelta: 3,
+      netDrawPileDelta: -amount,
+      netHandDelta: amount - 1,
       reliability: "guaranteed",
     });
     expect(
@@ -92,8 +129,11 @@ it.each([
     expect(plan.route?.actionId).toBe(decision.actionId);
     if (!safe) expect(decision.actionId).not.toBe(action.actionId);
     state = apply(state, action);
-    if (state.pendingChoice)
-      state = choose(state, state.pendingChoice.options[0]!.id);
+    for (let n = 0; n < (spg ? (overload ? 2 : 1) : 0); n++) {
+      expect(state.pendingChoice).toBeDefined();
+      state = choose(state, state.pendingChoice!.options[0]!.id);
+    }
+    expect(state.corp.rd).toHaveLength(rd - amount);
     state = apply(
       state,
       offer(state, "corp", (a) => a.type === "end_turn"),
@@ -114,13 +154,18 @@ it.each([
 );
 
 it.each([
-  { id: 628, amount: 4 },
+  { id: 628, amount: base },
+  { id: 628, amount: base + bonus, overload: true },
   { id: 494, amount: 3 },
 ])(
   "shares operation facts with a different declarative caller: %j",
-  ({ id, amount }) => {
-    const state = fixture(id, 10),
-      initial = structuredClone(state),
+  ({ id, amount, overload }) => {
+    const state = fixture(id, 10);
+    if (overload) {
+      const source = addRezzedCorpRootForTest(state, 671, "r1", "overloaded");
+      state.cardInstances[source]!.maintenance = true;
+    }
+    const initial = structuredClone(state),
       i = input(state, "corp"),
       action = operation(state, id)!;
     const candidate = candidates(i).find(
