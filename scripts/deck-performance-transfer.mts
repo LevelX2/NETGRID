@@ -1,3 +1,7 @@
+import {
+  initializePerformanceSummaries,
+  updatePerformanceSummaries,
+} from "../packages/ai/src/deck-performance-local.ts";
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -55,14 +59,20 @@ export function pull(
 ) {
   let total = 0,
     inserted = 0;
-  for (;;) {
-    const after = performanceCursor(db, stream);
-    const page = fetchPage(after);
-    const result = importPerformance(db, page, "vps", stream);
-    total += result.count;
-    inserted += result.inserted;
-    if (!result.more)
-      return { total, inserted, alreadyPresent: total - inserted };
+  try {
+    for (;;) {
+      const after = performanceCursor(db, stream);
+      const page = fetchPage(after);
+      const result = importPerformance(db, page, "vps", stream, true);
+      total += result.count;
+      inserted += result.inserted;
+      if (!result.more)
+        return { total, inserted, alreadyPresent: total - inserted };
+    }
+  } catch (error) {
+    // Committed pages retain their cursor even when the network fails.
+    if (total) updatePerformanceSummaries(db);
+    throw error;
   }
 }
 
@@ -95,6 +105,14 @@ async function main() {
   }
   const destination = () =>
     resolve(v.db ?? resolveDefaultEvidenceDatabasePath());
+  if (command === "refresh-summaries") {
+    console.log(
+      JSON.stringify({
+        updated: initializePerformanceSummaries(destination()),
+      }),
+    );
+    return;
+  }
   if (command === "recover") {
     const { recoverPerformance } =
       await import("./lib/deck-performance-jobs.mts");

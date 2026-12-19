@@ -5,7 +5,6 @@ import {
   performanceListHash,
   isStandardDeckId,
 } from "@netgrid/ai/deck-performance";
-import { privateId } from "@netgrid/ai/deck-performance-transfer";
 import { deckSummaries } from "@netgrid/ai/deck-performance-local";
 import { AccountDeckError, type AccountDeckService } from "./account-decks";
 
@@ -90,7 +89,6 @@ export function readDeckPerformance(
       id,
       side: list.side,
       listHash: performanceListHash(list),
-      portableId: version ? id : privateId(id),
       ...(version ? { version } : {}),
     };
     return { profiles: deckSummaries(db, selection) };

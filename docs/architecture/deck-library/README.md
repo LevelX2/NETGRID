@@ -17,8 +17,9 @@ oder ein eigenes Deck. Im Kontomodus beziehen sich die Messungen auf den
 gespeicherten Stand. Vor dem Abruf geänderte Entwürfe speichern. Die
 Zufallsauswahl hat noch keine feste Liste. Sie zeigt deshalb keinen Abruf an.
 
-`POST /api/decks/performance` liest beim Öffnen ausschließlich gespeicherte
-Messungen. Die Antwort enthält für „KI“ und „Mensch“ jeweils höchstens eine
+`POST /api/decks/performance` liest beim Öffnen über den Deckschlüssel die
+fertige Wertung aus `deck_performance_summaries`. Der Abruf liest keine
+Partienzeilen. Die Antwort enthält für „KI“ und „Mensch“ jeweils höchstens eine
 Zusammenfassung mit den [fünf Kennzahlen und Fallzahlen](../../runbooks/ai-selfplay-evidence-registry.md#kennzahlen-in-messfassung-3).
 Die Abfrage startet keine Partie und gibt keine Einzelspiele, Gegnerlisten,
 Spielernamen, Seeds oder Listenhashes zurück.
@@ -36,7 +37,8 @@ lokalen Registry.
   menschlichen Spieler dieser Liste. Jede Steuerung zeigt die Gesamtzahl der
   Partien und zählt jede unterschiedliche gegnerische Kartenliste einmal.
   Bei einer bis vier Partien weist der Dialog auf die geringe Datenbasis hin.
-- Der Server berechnet die Kennzahlen direkt aus den ausgewählten Partien.
+- Beim Speichern und Importieren berechnet die gemeinsame Messlogik die
+  Kennzahlen aus den ausgewählten Partien der betroffenen Decks.
   Spielformat, Punkteziel, KI-Stärke, Gegnersteuerung und Softwarestand
   teilen die Anzeige nicht weiter auf. Die detaillierte Auswertung per CLI
   behält ihre Vergleichsgruppen.

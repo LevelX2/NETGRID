@@ -1,3 +1,4 @@
+import { privateId } from "./deck-performance-summaries";
 import { createHash } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import {
@@ -9,7 +10,7 @@ import {
   type PerformanceTurn,
 } from "./deck-performance";
 import {
-  storePerformance,
+  performanceBatch,
   type PerformancePurpose,
 } from "./deck-performance-local";
 
@@ -25,7 +26,7 @@ const hash = (value: unknown) =>
 const fingerprint = /^[0-9a-f]{64}$/;
 const version = /^\d+(?:\.\d+){0,3}$/;
 const revisionPattern = /^[0-9a-f]{40}(?:\+local-[0-9a-f]{16})?$/;
-export const privateId = (s: string) => "private-" + hash(s);
+export { privateId } from "./deck-performance-summaries";
 const allowedProfile = /^(?:runner|corp)-ai-v[0-9.]+-(?:easy|normal|hard)$/;
 const playerKeys =
   "deckId controller difficulty profile snapshot deckVersion hash name listHash";
@@ -290,6 +291,7 @@ export function importPerformance(
   input: unknown,
   expected: Channel,
   stream?: string,
+  deferSummaries = false,
 ) {
   exact(input, "schema channel after next more count items digest");
   const { digest, ...packet } = input as Packet;
@@ -335,23 +337,30 @@ export function importPerformance(
         "cursor",
       );
     }
-    let inserted = 0;
-    for (const e of packet.items) {
-      const game = structuredClone(e.game);
-      for (const s of sides) {
-        const p = game.players[s];
-        const official = standardPerformanceDeck(p.deckId, s, p.listHash);
-        if (official) p.name = official.name;
-      }
-      if (
-        storePerformance(db, game, {
-          source: expected,
-          purpose: e.purpose,
-          revision: e.revision,
-        })
-      )
-        inserted++;
-    }
+    const inserted = performanceBatch(
+      db,
+      (append) => {
+        let added = 0;
+        for (const e of packet.items) {
+          const game = structuredClone(e.game);
+          for (const s of sides) {
+            const p = game.players[s];
+            const official = standardPerformanceDeck(p.deckId, s, p.listHash);
+            if (official) p.name = official.name;
+          }
+          if (
+            append(game, {
+              source: expected,
+              purpose: e.purpose,
+              revision: e.revision,
+            })
+          )
+            added++;
+        }
+        return added;
+      },
+      deferSummaries && packet.more,
+    );
     if (stream && packet.count) {
       db.prepare(
         "INSERT INTO deck_performance_cursors(stream,anchor) VALUES(?,?) ON CONFLICT(stream) DO UPDATE SET anchor=excluded.anchor",
