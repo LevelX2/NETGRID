@@ -1,4 +1,5 @@
 import "./strength-protection.test-support";
+import { cardSpec as faultline } from "../../../packages/cards/src/specs/maintenance-window/mw_r07_faultline.card-spec";
 import { describe, it, expect } from "vitest";
 import {
   getLegalActions,
@@ -134,7 +135,9 @@ describe("source-bound beginning protection from Runner strength reductions", ()
     );
     s = apply(s, fault);
     expect(s.runner.heap).toContain(f.ids[2]);
-    expect(s.run!.encounterIceStrengthBonuses?.[0]?.amount).toBe(-3);
+    expect(s.run!.encounterIceStrengthBonuses?.[0]?.amount).toBe(
+      faultline.engine.abilities[0]!.effects[0]!.amount,
+    );
     expect(strength(s).effectiveStrength).toBe(2);
     expect(power(s)).toBeUndefined();
     assertReplay(f.before, s);
@@ -148,6 +151,7 @@ describe("source-bound beginning protection from Runner strength reductions", ()
     );
     expect(power(s)).toBeUndefined();
     expect(s.run!.encounterStartSources).toBeUndefined();
+    const priorStrength = strength(s).effectiveStrength;
     s = apply(
       s,
       offered(
@@ -156,7 +160,9 @@ describe("source-bound beginning protection from Runner strength reductions", ()
         (a) => a.type === "activated_card_ability" && a.source === f.ids[2],
       ),
     );
-    expect(strength(s).effectiveStrength).toBe(-2);
+    expect(strength(s).effectiveStrength).toBe(
+      priorStrength + faultline.engine.abilities[0]!.effects[0]!.amount,
+    );
     assertReplay(f.before, s);
   });
   it("does not admit a source rezzed only after entry or a new first-window price after a Runner action", () => {

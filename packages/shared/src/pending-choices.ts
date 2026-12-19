@@ -83,6 +83,8 @@ export const SUCCESSFUL_RUN_HQ_OPERATION_REVIEW =
 export const ACCESSED_ICE_INSTALLATION = "runner.accessed_ice_installation";
 
 export type ChoicePresentationKey =
+  | "run_counter_bypass_allocate"
+  | "run_counter_bypass_approach"
   | "runner_connection_upkeep"
   | "accessed_ice_installation"
   | "successful_run_counter_sabotage"

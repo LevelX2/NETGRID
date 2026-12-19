@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { cardSpec as workshop } from "../../../packages/cards/src/specs/maintenance-window/mw_r19_rig-doctor.card-spec";
+import { cardSpec as corrosion } from "../../../packages/cards/src/specs/proteus/onr_proteus_083_corrosion.card-spec";
+import { nextRunnerTurn } from "../../../packages/engine/src/test-fixtures/program-reserve-fixture";
 import {
   applyAction,
   buildMatchPlayerOffer,
@@ -137,34 +140,43 @@ describe("Look What Turned Up: ordinary optional installation after draw", () =>
     expect(observe(633, false)).toEqual(observe("Corrosion", true));
   });
 
-  it("uses normal program discounts and daemon hosting with no extra action", () => {
-    let before = fixture();
-    before.runner.clicks = 5;
-    add(before, "Dr. Imani’s Backstreet Workshop", "doctor");
-    add(before, "Imp", "host");
-    for (const id of ["doctor", "host"])
-      before = apply(
-        before,
-        offer(
+  it.each([false, true])(
+    "applies the first-program discount only in a fresh turn while hosting (fresh %s)",
+    (fresh) => {
+      let before = fixture();
+      before.runner.clicks = 5;
+      add(before, "Dr. Imani’s Backstreet Workshop", "doctor");
+      add(before, "Imp", "host");
+      for (const id of ["doctor", "host"])
+        before = apply(
           before,
-          "runner",
-          (a) => a.type === "install_card" && a.source === id,
-        ),
+          offer(
+            before,
+            "runner",
+            (a) => a.type === "install_card" && a.source === id,
+          ),
+        );
+      if (fresh) before = nextRunnerTurn(before);
+      add(before, "Corrosion", "program", "stack");
+      before.runner.clicks = 1;
+      const state = play(before);
+      const option = state.pendingChoice!.options.find(
+        (o) =>
+          o.value === "program" &&
+          o.runnerInstallAction?.payload?.hostOnCardId === "host",
+      )!;
+      expect(option).toBeDefined();
+      const printed = corrosion.engine.characteristics.numeric.installCost;
+      const price = Math.max(
+        0,
+        printed - (fresh ? workshop.engine.modifiers[0]!.amount : 0),
       );
-    add(before, "Corrosion", "program", "stack");
-    before.runner.clicks = 1;
-    const state = play(before);
-    const option = state.pendingChoice!.options.find(
-      (o) =>
-        o.value === "program" &&
-        o.runnerInstallAction?.payload?.hostOnCardId === "host",
-    )!;
-    expect(option).toBeDefined();
-    expect(option.metadata?.creditCost).toBe(2);
-    const after = choose(state, [option.id]);
-    expect(after.cardInstances.program?.hostedOn).toBe("host");
-    expect(after.runner.memoryUsed).toBe(before.runner.memoryUsed);
-    expect(after.runner.credits).toBe(before.runner.credits - 2);
-    assertReplay(before, after);
-  });
+      expect(option.metadata?.creditCost).toBe(price);
+      const after = choose(state, [option.id]);
+      expect(after.cardInstances.program?.hostedOn).toBe("host");
+      expect(after.runner.memoryUsed).toBe(before.runner.memoryUsed);
+      expect(after.runner.credits).toBe(before.runner.credits - price);
+      assertReplay(before, after);
+    },
+  );
 });

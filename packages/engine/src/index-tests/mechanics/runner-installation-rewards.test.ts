@@ -345,9 +345,7 @@ it("binds immediate origins and both card types at the shared completion owner, 
         if (turn === "runner_start") startRunnerTurn(state);
         const origin = captureRunnerInstallationOrigin(state, target);
         expect(origin.origin).toBe(
-          originKind === "grip" || originKind === "unbound_set_aside"
-            ? "other"
-            : originKind,
+          originKind === "unbound_set_aside" ? "other" : originKind,
         );
         expect(state.firstRunnerReinstallationThisTurn).toBeUndefined();
         expect(() =>
@@ -370,6 +368,10 @@ it("binds immediate origins and both card types at the shared completion owner, 
           CARD_DEFINITIONS_BY_ID[definitionId]!,
           origin,
         );
+        if (originKind === "grip" && turn !== "corp" && definitionId === 220)
+          expect(state.firstRunnerGripProgramInstallTurnSerial).toBe(
+            state.turnSerial,
+          );
         const qualifies =
           turn !== "corp" && ["heap", "spare_parts"].includes(originKind);
         expect(!!state.pendingRunnerInstallationRewards).toBe(qualifies);

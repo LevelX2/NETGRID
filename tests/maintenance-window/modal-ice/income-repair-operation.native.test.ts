@@ -1,4 +1,6 @@
 import { afterEach, expect, it } from "vitest";
+import { cardSpec as helix } from "../../../packages/cards/src/specs/maintenance-window/mw_c18_priority-relay.card-spec";
+import { cardSpec as hub } from "../../../packages/cards/src/specs/maintenance-window/mw_c55_direction-finding-hub.card-spec";
 import {
   buildMatchPlayerOffer,
   createGameAfterSetup,
@@ -16,6 +18,7 @@ import { validateIncomeRepairQuote } from "../../../packages/ai/src/actions/main
 import decks from "../../../packages/ai/src/runner/hand-development/fixtures/wartungsfenster-test-decks.json";
 import { apply, nativeInput } from "../final-support/fixture";
 
+const helixIncome = helix.engine.abilities[0]!.effects[0]!.amount;
 const matches = new Set<string>();
 afterEach(() => {
   for (const id of matches) releaseAiMatchRuntime(id);
@@ -25,6 +28,7 @@ afterEach(() => {
 function fixture(
   credits: number,
   extraCorpCards: DeckDefinition["cards"] = [],
+  targetDefinitionId = 671,
 ) {
   const matchId = `income-repair-operation-${credits}`;
   matches.add(matchId);
@@ -49,7 +53,10 @@ function fixture(
     .withRezzedCorpIceOnServer("rd", 654)
     .withRezzedCorpIceOnServer("archives", 635)
     .withRezzedCorpIceOnServer("r1", 642)
-    .withCorpRemoteRoot("r1", 671, 0, { rezzed: true, faceup: true })
+    .withCorpRemoteRoot("r1", targetDefinitionId, 0, {
+      rezzed: true,
+      faceup: true,
+    })
     .withCorpCardInHq(669);
   const source = state.corp.hq[0]!,
     target = state.corp.servers.find((s) => s.id === "r1")!.root[0]!;
@@ -75,7 +82,7 @@ it.each([0, 20])(
       targetDefinitionId: 671,
       currentCost: { clicks: 1, credits: 0 },
       currentIncomePerAction: 1,
-      restoredIncome: { actionCost: 1, creditedGain: 2 },
+      restoredIncome: { actionCost: 1, creditedGain: helixIncome },
     });
     const decision = chooseAiAction(input),
       pf = decision.decisionDebug!.planFirstDecision!;
@@ -110,7 +117,7 @@ it.each([0, 20])(
       follow.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
     ).toBe("corp.economy");
     next = apply(next, action, follow.selectedChoices);
-    expect(next.corp.credits).toBe(credits + 2);
+    expect(next.corp.credits).toBe(credits + helixIncome);
     expect(validateGameState(next).ok).toBe(true);
     const replay = replayEvents(
       f.state,
@@ -149,9 +156,9 @@ it("keeps income restoration deferred without a following action", () => {
 });
 
 it("keeps a redundant restored income function deferred", () => {
-  // Helix R-4 is unique; Direction-Finding Hub supplies the same real income.
-  const f = fixture(20, [{ id: 726, quantity: 1 }]);
-  RealEngineFixtureBuilder.forState(f.state).withCorpRemoteRoot("r2", 726, 0, {
+  // The active Helix already earns more per action than the overloaded hub.
+  const f = fixture(20, [{ id: 726, quantity: 1 }], 726);
+  RealEngineFixtureBuilder.forState(f.state).withCorpRemoteRoot("r2", 671, 0, {
     rezzed: true,
     faceup: true,
   });
@@ -170,12 +177,15 @@ it("keeps a redundant restored income function deferred", () => {
   expect(operation.maintenanceIncomeRepairQuote).toMatchObject({
     sourceCardInstanceId: f.source,
     targetCardInstanceId: f.target,
-    currentIncomePerAction: 2,
-    restoredIncome: { actionCost: 1, creditedGain: 2 },
+    currentIncomePerAction: helixIncome,
+    restoredIncome: {
+      actionCost: 1,
+      creditedGain: hub.engine.abilities[0]!.effects[0]!.amount,
+    },
   });
   expect(chooseAiAction(input).actionId).not.toBe(operation.actionId);
   const next = apply(f.state, income);
-  expect(next.corp.credits).toBe(f.state.corp.credits + 2);
+  expect(next.corp.credits).toBe(f.state.corp.credits + helixIncome);
   expect(next.corp.clicks).toBe(f.state.corp.clicks - 1);
   expect(next.cardInstances[f.target]!.maintenance).toBe(true);
   expect(validateGameState(next)).toEqual({ ok: true, errors: [] });

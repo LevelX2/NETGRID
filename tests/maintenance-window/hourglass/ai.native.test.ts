@@ -53,7 +53,10 @@ it.each([
     expect(after.cardInstances[f.source]!.maintenance === true).toBe(
       mode === "maintenance",
     );
-    expect(after.runner.clicks).toBe(mode === "normal" ? clicks - 1 : clicks);
+    expect(after.runner.clicks).toBe(Math.max(0, clicks - 1));
+    expect(after.runner.credits).toBe(
+      state.runner.credits - (mode === "normal" ? 2 : 0),
+    );
     expect(getPlayerView(state, "runner").pendingChoice).toBeUndefined();
     assertReplay(f.before, after);
   },

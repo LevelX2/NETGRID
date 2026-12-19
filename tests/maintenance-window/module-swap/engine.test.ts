@@ -9,6 +9,7 @@ import {
 } from "../../../packages/engine/src/index";
 import {
   fixture,
+  nextSwapTurn,
   install,
   swap,
   swaps,
@@ -103,6 +104,14 @@ it("uses the normal hand price reader and preserves the real Rig Doctor discount
   const doctor = moveRunnerCardCopyToGrip(f.state, 647);
   f.state = install(f.state, doctor);
   f.state.runner.credits = 0;
+  expect(
+    swaps(f.state, f.event).some(
+      (a) =>
+        a.payload?.targetCardId === f.returned &&
+        a.payload?.secondTargetCardId === f.target,
+    ),
+  ).toBe(false);
+  f.state = nextSwapTurn(f.state, [f.target, f.event]);
   const result = swap(f.state, f.event, f.returned, f.target);
   expect(result.runner.credits).toBe(0);
   expect(result.runner.rig.programs).toContain(f.target);

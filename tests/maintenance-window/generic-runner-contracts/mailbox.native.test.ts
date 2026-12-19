@@ -1,4 +1,5 @@
 import { afterEach, expect, it } from "vitest";
+import { cardSpec as mailbox } from "../../../packages/cards/src/specs/maintenance-window/mw_r34_mailbox-zero.card-spec";
 import {
   applyAction,
   createGameAfterSetup,
@@ -33,6 +34,7 @@ import {
 } from "../../../packages/ai/src/plans/turn-projection";
 import { runnerDrawHandCapacityGap } from "../../../packages/ai/src/actions/runner-activated-draw-facts";
 
+const baseDraw = mailbox.engine.abilities[0]!.effects[0]!.amount;
 afterEach(resetResidentPlanPortfolioMemory);
 it("keeps draw tax and private replacement on the existing pipeline after source payment", () => {
   const f = fixture();
@@ -52,9 +54,10 @@ it("keeps draw tax and private replacement on the existing pipeline after source
   addRezzedCorpRootForTest(f.state, 525, "r1", "native_draw_tax");
   const before = structuredClone(f.state),
     { action } = candidateFor(f.state, f.first);
+  const grossDraw = baseDraw + 1; // Crash Everett adds one draw before filtering.
   expect(action.payload).toMatchObject({
-    projectedGrossDrawCount: 5,
-    projectedNetHandDelta: 4,
+    projectedGrossDrawCount: grossDraw,
+    projectedNetHandDelta: baseDraw,
     visibleDrawTaxSourceCount: 1,
   });
   let state = apply(f.state, "runner", (a) => a.actionId === action.actionId);
@@ -78,9 +81,9 @@ it("keeps draw tax and private replacement on the existing pipeline after source
     if (!result.ok) throw Error(JSON.stringify(result.error));
     state = result.state;
     taxes++;
-    if (taxes > 5) throw Error("unexpected draw-tax sequence");
+    if (taxes > grossDraw) throw Error("unexpected draw-tax sequence");
   }
-  expect(taxes).toBe(5);
+  expect(taxes).toBe(grossDraw);
   expect(state.pendingChoice?.source).toContain("p3_61.crash_draw");
   const choice = state.pendingChoice!,
     a = getLegalActions(state, "runner")[0]!;
@@ -93,8 +96,8 @@ it("keeps draw tax and private replacement on the existing pipeline after source
     selectedChoices: { choiceId: choice.choiceId, selectedOptionIds: [top.id] },
   });
   if (!result.ok) throw Error(JSON.stringify(result.error));
-  expect(result.state.runner.grip).toHaveLength(4);
-  expect(result.state.runner.credits).toBe(before.runner.credits - 5);
+  expect(result.state.runner.grip).toHaveLength(baseDraw);
+  expect(result.state.runner.credits).toBe(before.runner.credits - grossDraw);
   expect(getPlayerView(result.state, "runner").own.maxHandSize).toBe(6);
   expect(
     replayEvents(before, result.state.eventLog.slice(before.eventLog.length)),
@@ -161,7 +164,7 @@ function candidateFor(
     candidate: candidates.find((c) => c.actionId === action.actionId)!,
   };
 }
-it("admits the real maintenance draw head, executes four draws and preserves its Plan/Step/Route", () => {
+it("admits the real maintenance draw head, executes the printed draw and preserves its Plan/Step/Route", () => {
   const f = fixture(),
     before = structuredClone(f.state),
     i = nativeInput(f.state, "runner"),
@@ -184,14 +187,14 @@ it("admits the real maintenance draw head, executes four draws and preserves its
     clientKnownStateVersion: f.state.stateVersion,
   });
   if (!r.ok) throw Error(JSON.stringify(r.error));
-  expect(r.state.runner.grip).toHaveLength(4);
+  expect(r.state.runner.grip).toHaveLength(baseDraw);
   expect(r.state.cardInstances[a.source]!.maintenance).toBe(true);
   expect(getPlayerView(r.state, "runner").own.maxHandSize).toBe(6);
   expect(
     replayEvents(before, r.state.eventLog.slice(before.eventLog.length)),
   ).toMatchObject({ ok: true, actualFinalStateHash: hashState(r.state) });
 });
-it.each([0, 3])(
+it.each([0, 3, 4])(
   "projects capacity after payment with two copies and %s cards, without touching live state",
   (handSize) => {
     const f = fixture(handSize),
@@ -227,7 +230,7 @@ it.each([0, 3])(
       "runner",
       (a) => a.actionId === action.actionId,
     );
-    expect(next.runner.grip).toHaveLength(handSize + 4);
+    expect(next.runner.grip).toHaveLength(handSize + baseDraw);
     expect(getPlayerView(next, "runner").own.maxHandSize).toBe(
       projected.ownHand.capacity,
     );

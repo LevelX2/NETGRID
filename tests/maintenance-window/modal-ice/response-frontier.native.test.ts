@@ -1,4 +1,5 @@
-import { expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { useAvoidanceDrawFixture } from "../repair-reactive-group/avoidance-draw-fixture";
 import { DEMO_DECKS, type GameState } from "../../../packages/shared/src/index";
 import {
   createGameAfterSetup,
@@ -414,7 +415,7 @@ it("keeps current run-only money separate from the real general-only tag-prevent
   replay(f.state, state);
 });
 
-it("keeps concealed support and unmodeled avoidance draws visibly unknown", () => {
+it("keeps concealed support visibly unknown", () => {
   const hidden = encounter(658, 6, { support: 210 }),
     a = project(hidden);
   expect(a.quote).toMatchObject({
@@ -424,11 +425,39 @@ it("keeps concealed support and unmodeled avoidance draws visibly unknown", () =
   });
   expect(JSON.stringify(a.quote)).not.toContain(hidden.installed["210"]);
   expect(a.branches).toEqual([]);
-  const b = project(encounterWithCard(678, 6));
-  expect(b.quote).toMatchObject({
-    complete: false,
-    unknownReason: "unmodeled_tag_prevention",
-    bids: [],
+});
+
+describe("generic tag avoidance with a draw continuation", () => {
+  afterEach(() => vi.restoreAllMocks());
+  it("does not price an unmodeled private draw as a public trace response", () => {
+    const native = encounterWithCard(373, 6);
+    useAvoidanceDrawFixture();
+    const b = project(native);
+    expect(b.quote).toMatchObject({
+      complete: false,
+      unknownReason: "unmodeled_tag_prevention",
+      bids: [],
+    });
+    expect(b.branches).toEqual([]);
   });
-  expect(b.branches).toEqual([]);
+});
+
+it("distinguishes actual tag receipt from optional later removal", () => {
+  const f = project(encounterWithCard(678, 6));
+  expect(rows(f).find((row) => row.kind === "zero_payment")).toMatchObject({
+    tagsBeforePrevention: 1,
+    tagsAdded: 1,
+    runnerCreditsLost: 2,
+  });
+  let state = choose(f.state, "maintenance");
+  state = chooseValue(state, 0);
+  state = chooseValue(state, 0);
+  expect(state.runner.tags).toBe(1);
+  expect(state.pendingChoice?.source).toBe(
+    "runner.post_tag_receipt_remove_one",
+  );
+  state = choose(state, "remove_1");
+  expect(state.runner.tags).toBe(0);
+  expect(state.runnerTurnFlags?.runnerReceivedTagThisTurn).toBe(true);
+  replay(f.state, state);
 });

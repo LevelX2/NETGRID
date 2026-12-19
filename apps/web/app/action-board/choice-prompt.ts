@@ -10,8 +10,6 @@ import {
 import {
   type CardDefinitionId,
   AUTOMATIC_TAG_AVOIDANCE_CHOICE,
-  RUNNER_RUN_COUNTER_BYPASS_ALLOCATE,
-  RUNNER_RUN_COUNTER_BYPASS_APPROACH,
   readInstalledBreakerCounterSource,
 } from "@netgrid/shared";
 import {
@@ -38,9 +36,9 @@ export function choicePromptPresentationLabel(
   locale: AppLocale | string = "de",
   cardPresentationsById?: PublicCardPresentationsById,
 ): string {
-  if (choice.source === RUNNER_RUN_COUNTER_BYPASS_ALLOCATE)
+  if (choice.presentationKey === "run_counter_bypass_allocate")
     return actionPresentationText(locale, "choiceRunCounterBypassAllocate");
-  if (choice.source === RUNNER_RUN_COUNTER_BYPASS_APPROACH)
+  if (choice.presentationKey === "run_counter_bypass_approach")
     return actionPresentationText(locale, "choiceRunCounterBypassApproach");
   if (choice.presentationKey === "accessed_ice_installation")
     return actionPresentationText(locale, "choiceAccessedIceInstallation");

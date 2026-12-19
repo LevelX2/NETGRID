@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { cardSpec as freshlyRigged } from "../../../../cards/src/specs/maintenance-window/mw_r70_freshly-rigged.card-spec";
 import {
   getLegalActions,
   getPlayerView,
@@ -76,12 +77,15 @@ it("limits the private choice by printed cost, installs for free before access a
   expect(replay.ok).toBe(true);
   expect(replay.actualFinalStateHash).toBe(hashState(done));
   const later = finishFreshlyRiggedRun(done);
-  later.runner.credits = 1;
-  expect(
+  later.runner.credits = freshlyRigged.engine.characteristics.playCost.credits;
+  const freshOffered = () =>
     getLegalActions(later, "runner").some(
       (a) => a.type === "play_event" && a.source === f.fresh,
-    ),
-  ).toBe(true);
+    );
+  expect(freshOffered()).toBe(false);
+  // A prior installation cannot replace the event's required Grip install.
+  expect(moveRunnerCardToGrip(later, 1236)).toBe(f.pico);
+  expect(freshOffered()).toBe(true);
 });
 
 it("installs Pico via Material Sample without attributing the free install to Adaptekt", () => {
