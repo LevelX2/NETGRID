@@ -54,6 +54,8 @@ import {
 } from "@netgrid/shared";
 import { corpServerIdForInstalledCard } from "../payment";
 import {
+  breakerStrain,
+  breakerStrengthAfterStrain,
   effectiveAgendaDifficulty,
   serverDifficultyIncreaseFromRunCounters,
   icebreakerStrengthModifierFromDeclarativeCounters,
@@ -180,7 +182,7 @@ function visibleKnownCardWithReferenceViewer(
         (definition.strengthModel.kind === "fixed"
           ? definition.strengthModel.value
           : undefined));
-  const visibleStrength =
+  const unwornStrength =
     visibleBaseStrength !== undefined
       ? definition.type === "ice"
         ? iceStrengthFor(state, id)
@@ -195,6 +197,11 @@ function visibleKnownCardWithReferenceViewer(
           Math.max(0, instance.counters?.breaker_strength_bonus ?? 0) +
           Math.max(0, instance.counters?.hack ?? 0)
       : undefined;
+  const strain = definition.type === "program" ? breakerStrain(instance) : 0;
+  const visibleStrength =
+    unwornStrength === undefined
+      ? undefined
+      : breakerStrengthAfterStrain(unwornStrength, strain);
   const conditionalStrength =
     visibleStrength !== undefined &&
     definition.type === "program" &&
@@ -202,6 +209,24 @@ function visibleKnownCardWithReferenceViewer(
     conditionalIcebreakerStrengthSourceIds(state).length > 0
       ? icebreakerStrengthModifier(state, id, undefined, "encounter")
       : undefined;
+  const unwornBoundary =
+    unwornStrength !== undefined &&
+    (instance.strengthModifier !== 0 || (conditionalStrength ?? 0) !== 0) &&
+    state.runner.rig.programs.includes(id)
+      ? unwornStrength - instance.strengthModifier - (conditionalStrength ?? 0)
+      : undefined;
+  const strengthAfterEncounter =
+    unwornBoundary === undefined
+      ? undefined
+      : breakerStrengthAfterStrain(unwornBoundary, strain);
+  const strengthDebt =
+    visibleStrength !== undefined && unwornStrength !== undefined
+      ? visibleStrength + strain - unwornStrength
+      : 0;
+  const strengthDebtAfterEncounter =
+    strengthAfterEncounter !== undefined && unwornBoundary !== undefined
+      ? strengthAfterEncounter + strain - unwornBoundary
+      : 0;
   const randomRunStrengthState = hasRunStartRandomStrength
     ? typeof runStartStrength === "number"
       ? visibleStrength === undefined
@@ -314,16 +339,9 @@ function visibleKnownCardWithReferenceViewer(
       : {}),
     ...overadvance,
     ...(visibleStrength !== undefined ? { strength: visibleStrength } : {}),
-    ...(visibleStrength !== undefined &&
-    (instance.strengthModifier !== 0 || (conditionalStrength ?? 0) !== 0) &&
-    state.runner.rig.programs.includes(id)
-      ? {
-          strengthAfterEncounter:
-            visibleStrength -
-            instance.strengthModifier -
-            (conditionalStrength ?? 0),
-        }
-      : {}),
+    ...(strengthAfterEncounter !== undefined ? { strengthAfterEncounter } : {}),
+    ...(strengthDebt > 0 ? { strengthDebt } : {}),
+    ...(strengthDebtAfterEncounter > 0 ? { strengthDebtAfterEncounter } : {}),
     ...(conditionalStrength !== undefined
       ? { conditionalEncounterStrength: conditionalStrength }
       : {}),

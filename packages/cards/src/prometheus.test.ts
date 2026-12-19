@@ -34,3 +34,11 @@ it("does not allow ICE to claim additional breaker wear", () => {
     /encounterCompletionIceCounters/,
   );
 });
+
+it("rejects self-wear on programs without the icebreaker subtype", () => {
+  const spec = JSON.parse(JSON.stringify(prometheus)) as typeof prometheus;
+  spec.engine.characteristics.subtypes = [];
+  expect(() => finalizeCardSpec(spec)).toThrow(
+    /encounterCompletionIceCounters/,
+  );
+});
