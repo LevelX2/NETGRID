@@ -339,6 +339,29 @@ export async function activateCardImageManifests({
   return { families: families.length, cards: cardIds.size };
 }
 
+// Family renderers produce DE/EN. French titles are finished separately with local Impact.
+export function retainFrenchEditions(previous, rendered, file) {
+  const prior = new Map(previous.cards.map((card) => [card.printingId, card]));
+  for (const card of rendered.cards) {
+    const source = prior.get(card.printingId);
+    requireBinding(
+      source?.cardId === card.cardId &&
+        source.fr &&
+        source.title.fr &&
+        (!source.printedSpecSHA256 ||
+          source.printedSpecSHA256 === card.printedSpecSHA256),
+      "CARD_IMAGE_FRENCH_SOURCE_CHANGED",
+      file,
+      `Französische Fassung für ${card.printingId} prüfen und neu setzen.`,
+    );
+    card.fr = source.fr;
+    card.title.fr = source.title.fr;
+  }
+  if (rendered.languages && !rendered.languages.includes("fr"))
+    rendered.languages.push("fr");
+  return rendered;
+}
+
 async function main(args) {
   requireBinding(
     args.length === 0 ||
@@ -358,6 +381,10 @@ async function main(args) {
       args[1],
       "Kein vollständiger Renderer für diese Bildfamilie hinterlegt.",
     );
+    const file = `data/card-assets/${family.id}/cards.images.json`;
+    const previous = family.languages.includes("fr")
+      ? await readJson(repositoryRoot, file)
+      : undefined;
     for (const rendererArgs of [[], ["--check"]]) {
       const result = spawnSync(
         process.execPath,
@@ -369,6 +396,16 @@ async function main(args) {
         "CARD_IMAGE_RENDER_FAILED",
         family.renderer,
         "Bildproduktion oder Quellenprüfung fehlgeschlagen; die Laufzeitimporte wurden nicht geändert.",
+      );
+    }
+    if (previous) {
+      const rendered = await readJson(repositoryRoot, file);
+      const data = retainFrenchEditions(previous, rendered, file);
+      const { writeCardImageAtomically } =
+        await import("../packages/card-images/src/full-card-encoding.ts");
+      await writeCardImageAtomically(
+        path.join(repositoryRoot, file),
+        Buffer.from(JSON.stringify(data, null, 2) + "\n"),
       );
     }
   }

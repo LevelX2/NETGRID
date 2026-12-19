@@ -9,7 +9,8 @@
       "printingId": "chrysalid_matrix_cm-c001",
       "title": {
         "de": "Projekt Metaframe",
-        "en": "Project Metaframe"
+        "en": "Project Metaframe",
+        "fr": "Project Metaframe"
       },
       "artworkSHA256": "25e1a577a1ac088a203ad34cdc6173e262ed7d6d20b6227259072fde96dee541",
       "printedSpecSHA256": "d0b61f21f0b13bf25a061431ca7ff6ca2de7d0a4ea00a321a86f54ea5453b455",
@@ -20,6 +21,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c001-en-5acc8aff6a627e4f.webp",
         "sha256": "5acc8aff6a627e4f953500daa5be9ea66e0dd992cf7de79bbdee788eeac00df9"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c001-fr-ad2d0a0880937843.webp",
+        "sha256": "ad2d0a0880937843c4d428bc616155e1ac4e4057f47bdfbe07f13181aa528783"
       }
     },
     {
@@ -27,7 +32,8 @@
       "printingId": "chrysalid_matrix_cm-c002",
       "title": {
         "de": "Wartung am kritischen Pfad",
-        "en": "Critical Path Maintenance"
+        "en": "Critical Path Maintenance",
+        "fr": "Critical Path Maintenance"
       },
       "artworkSHA256": "cac7800c0b76867b1ce7e221fed06fe06ff68e05509e47bb60fb2f9c4b6e7a24",
       "printedSpecSHA256": "5c2ce89401d33f98fb257919e6106f5b3680a1e7f5ce32e64a73692876f63fa9",
@@ -38,6 +44,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c002-en-bb3e9ce272b787c5.webp",
         "sha256": "bb3e9ce272b787c59a7868f2e841329602ef046f84055a707b91b36a373ccfdd"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c002-fr-20cb823af84397fa.webp",
+        "sha256": "20cb823af84397fa9f003596afbe9a333ef928cefc0c0086887ba4ffbe09fa0a"
       }
     },
     {
@@ -45,7 +55,8 @@
       "printingId": "chrysalid_matrix_cm-c003",
       "title": {
         "de": "Tresor für Notfallpläne",
-        "en": "Contingency Plans Storage Vault"
+        "en": "Contingency Plans Storage Vault",
+        "fr": "Coffre des plans d’urgence"
       },
       "artworkSHA256": "5e95f815cee844aa8269277cdfa6e57e42af9ddd2cfd8bdb417cfff0a691bf7d",
       "printedSpecSHA256": "a1650f98e1e270a1002bfb4a306652453c748763b60e96dec8bc1e2f7795c034",
@@ -56,6 +67,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c003-en-c259b256c0e2171b.webp",
         "sha256": "c259b256c0e2171bc6e6bb0f3268dbce22b60255b4c7904da7bc2d19d0b6e79e"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c003-fr-d1a74be47145bbfa.webp",
+        "sha256": "d1a74be47145bbfaf31238f68bb03ba62e25cc222987cb25787c3aaae82be934"
       }
     },
     {
@@ -63,7 +78,8 @@
       "printingId": "chrysalid_matrix_cm-c004",
       "title": {
         "de": "Hirnriss",
-        "en": "Lobe Yank"
+        "en": "Lobe Yank",
+        "fr": "Lobe Yank"
       },
       "artworkSHA256": "34e4293d452434940d756d45b3d18b2c4e559f7e5dd5d27f440a4fe271a0e3e2",
       "printedSpecSHA256": "bd84b178f4b40338edf569fdd952727a37e9e0aa8bca578bb567a10ce2edef4e",
@@ -74,6 +90,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c004-en-3acb0777a9782934.webp",
         "sha256": "3acb0777a9782934849fdc588a884ae66a7d1a06abbec411994c419e957d9b77"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c004-fr-7ccf2cc6676243a1.webp",
+        "sha256": "7ccf2cc6676243a11ac3a890f36ce79d635bae074e5c92ee508096753768e2ea"
       }
     },
     {
@@ -81,7 +101,8 @@
       "printingId": "chrysalid_matrix_cm-c005",
       "title": {
         "de": "Verstrickung",
-        "en": "Tangled Web"
+        "en": "Tangled Web",
+        "fr": "Tangled Web"
       },
       "artworkSHA256": "bc41f199a5f23f509084c07eaca119735765895a5587b387d4499ae385e6d27f",
       "printedSpecSHA256": "50fc255f4b172e5b52cd7bcea81bd4c1ddd23264fa028c1624328f6ca6a1962e",
@@ -92,6 +113,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c005-en-737d6fc9dbf4b611.webp",
         "sha256": "737d6fc9dbf4b611f4fd70a5e40ba64aea4d9328eb8b9f21d5264d6313d92f6a"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c005-fr-235cae8316c0cb44.webp",
+        "sha256": "235cae8316c0cb44209024f1b063ce7e582276652152d00cd56e91ec339f8000"
       }
     },
     {
@@ -99,7 +124,8 @@
       "printingId": "chrysalid_matrix_cm-c006",
       "title": {
         "de": "Gezielte Obsoleszenz",
-        "en": "Targeted Obsolescence"
+        "en": "Targeted Obsolescence",
+        "fr": "Targeted Obsolescence"
       },
       "artworkSHA256": "99d93b7f668a0aa3c39cc145a5836408ff2752ddb8e7316021fdcec39982741d",
       "printedSpecSHA256": "16abfe6c73ec5c2387ebf93dbe704dd13b4c4466b1a265608ea7d80486a6734f",
@@ -110,6 +136,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c006-en-53cf9d3bac55173a.webp",
         "sha256": "53cf9d3bac55173a8f8795295a21930a29932260664c942b1b3f68c9779ad330"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c006-fr-55e4d8ef902fc18d.webp",
+        "sha256": "55e4d8ef902fc18d89be1b474b6d2e3abd13979d53d51f792cd3056bd64f0130"
       }
     },
     {
@@ -117,7 +147,8 @@
       "printingId": "chrysalid_matrix_cm-c007",
       "title": {
         "de": "Hintergrundanalyse",
-        "en": "Background Profiler"
+        "en": "Background Profiler",
+        "fr": "Background Profiler"
       },
       "artworkSHA256": "00ef6f58116204f9bdf891831df5ee642c726c301af2d84e982e28feda9632c7",
       "printedSpecSHA256": "5c5fcb4b11be159c0836f693cf92fca8cc96482d18b2745545152f25de939441",
@@ -128,6 +159,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c007-en-0a37bb5b863b799d.webp",
         "sha256": "0a37bb5b863b799d99352e3fc54cd10466d08927d547b2ddaeb6304d5158d28f"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c007-fr-636c13dbe26c73a4.webp",
+        "sha256": "636c13dbe26c73a4b365ce92521486b02079479c6a87847dedd1586a0cde8cd0"
       }
     },
     {
@@ -135,7 +170,8 @@
       "printingId": "chrysalid_matrix_cm-c008",
       "title": {
         "de": "Golden-Master-Sicherung",
-        "en": "Golden Master Security"
+        "en": "Golden Master Security",
+        "fr": "Sécurité de la copie maîtresse"
       },
       "artworkSHA256": "eae784b3f73dc8b0b63f98f242a28fbd5d72c232726232cb263fc108ec6f83f8",
       "printedSpecSHA256": "a7a411f23b3ffa0a3433a8c326402abe358df479e42233ab7dd4b058198ca59e",
@@ -146,6 +182,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c008-en-6dd2cab55cc3ea05.webp",
         "sha256": "6dd2cab55cc3ea05e3ed6c76785d7ecdf2c8e96b07ff4ed2da052ca2689195f9"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c008-fr-0ae4cbe88653eb84.webp",
+        "sha256": "0ae4cbe88653eb84adc7e14509070b31718435531661b483cb60a7f928746d64"
       }
     },
     {
@@ -153,7 +193,8 @@
       "printingId": "chrysalid_matrix_cm-c009",
       "title": {
         "de": "Verzahnte Datensicherung",
-        "en": "Interleaved Data Integrity"
+        "en": "Interleaved Data Integrity",
+        "fr": "Interleaved Data Integrity"
       },
       "artworkSHA256": "c18e7695743d25968f3029c621754458acb3f7413393cd297c195fc86b1e00ba",
       "printedSpecSHA256": "b3d57d2d1c3190dcfa7f0bb0b4bad52a7b2eadb10407fa9a699fe9f64729f07b",
@@ -164,6 +205,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c009-en-43f7271bf242d2b5.webp",
         "sha256": "43f7271bf242d2b58fda6381d6524c42ed085d332713d688ba68b9ac21166f11"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c009-fr-0d9fed318067d497.webp",
+        "sha256": "0d9fed318067d4979068225f6d1ce6098a5d35bacc0734b6ce7a1f950a3ba73d"
       }
     },
     {
@@ -171,7 +216,8 @@
       "printingId": "chrysalid_matrix_cm-c010",
       "title": {
         "de": "Gestalt im Schatten",
-        "en": "Figure in the Shadows"
+        "en": "Figure in the Shadows",
+        "fr": "Figure in the Shadows"
       },
       "artworkSHA256": "fc2189b475eed79972d09ee1bd339470417a6f1f2f8697daf6b0bad4c381f6f5",
       "printedSpecSHA256": "1fb4d266b17d65783130f60d6407acbaa1bf98f117fba7b4e1acb3971cdb323a",
@@ -182,6 +228,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c010-en-36bffb78c5b1d460.webp",
         "sha256": "36bffb78c5b1d4600588e1f1f92f4bf4df3e5fe697cffb671968aaeb574a36d0"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c010-fr-2939cb41d2768409.webp",
+        "sha256": "2939cb41d2768409f29526e3fc928fcbd08412d032bd13c4744504892850f358"
       }
     },
     {
@@ -189,7 +239,8 @@
       "printingId": "chrysalid_matrix_cm-c011",
       "title": {
         "de": "Die Faust im Glas",
-        "en": "A Fist in the Jar"
+        "en": "A Fist in the Jar",
+        "fr": "A Fist in the Jar"
       },
       "artworkSHA256": "39466b1259b0b43fb6a2c4278433d934785d4baeee1cd10ce457abb9b77a776e",
       "printedSpecSHA256": "c7423a7ab8cd3fdaeb71a8fd81f40c58610d15feb4e86f633b79674a5a6f68c1",
@@ -200,6 +251,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c011-en-27e7b749be856d9f.webp",
         "sha256": "27e7b749be856d9f5797449972048575c7b540033ebafdc626179a3a688c58f9"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c011-fr-a682ae86ac29fc1a.webp",
+        "sha256": "a682ae86ac29fc1ad219affe7abea78ab1da595fbf7650c6df112e2ee614ce28"
       }
     },
     {
@@ -207,7 +262,8 @@
       "printingId": "chrysalid_matrix_cm-c012",
       "title": {
         "de": "Krumz’ Braut",
-        "en": "Bride of Krumz"
+        "en": "Bride of Krumz",
+        "fr": "Bride of Krumz"
       },
       "artworkSHA256": "b92a3eac3c6926236315c6c108004e15581db5026e8a1dfc5d11edc38fde8d6c",
       "printedSpecSHA256": "4ebf70600f0d93660047e495c009a879b7b9cf55919a26e0a7513e3cd1ac1ce2",
@@ -218,6 +274,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c012-en-1d56e83d99e71046.webp",
         "sha256": "1d56e83d99e71046297c24b84888c6534d1c253f69b21477765dcc18fb13c187"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c012-fr-cd73f23511978732.webp",
+        "sha256": "cd73f235119787323eca14d3f3bc5b5d5aa2986c91b90088d7593e82bee3847d"
       }
     },
     {
@@ -225,7 +285,8 @@
       "printingId": "chrysalid_matrix_cm-c013",
       "title": {
         "de": "Stadtgespräch",
-        "en": "Word on the Street"
+        "en": "Word on the Street",
+        "fr": "Word on the Street"
       },
       "artworkSHA256": "9d2ec8607bd795f9f455f7fda20b9b827b11acc868f15c7845051893f565c3f9",
       "printedSpecSHA256": "8174d28bc1da6fbbcf7e74602a33abb3625e0ea62d3ea41a5e042fc1a5b62409",
@@ -236,6 +297,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c013-en-4a71935da80f5019.webp",
         "sha256": "4a71935da80f50199a91fb48ca7e18addb65a2e062f3af98935ff3de09d16895"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c013-fr-66569e0e360c5f28.webp",
+        "sha256": "66569e0e360c5f2895f34b205ec44136370778e54936c237cb2fdec8fc56cb93"
       }
     },
     {
@@ -243,7 +308,8 @@
       "printingId": "chrysalid_matrix_cm-c014",
       "title": {
         "de": "Abteilung für glaubhafte Dementis",
-        "en": "Department of Plausible Deniability"
+        "en": "Department of Plausible Deniability",
+        "fr": "Department of Plausible Deniability"
       },
       "artworkSHA256": "333f887165b62bd51a852e25ac5f3e6eb2f5c5ba8681a7e4fa0aeca9696b492b",
       "printedSpecSHA256": "13de49b96cfae3979963598e8d96b48c300276eee77b07bb9ae16d241bd2c623",
@@ -254,6 +320,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c014-en-316c2ade7101c962.webp",
         "sha256": "316c2ade7101c962070a70adc361a2b5ff2fa608e3e6512057b822ba980027e3"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c014-fr-098763adf41a8c86.webp",
+        "sha256": "098763adf41a8c86ebbb0acd9e92987b6a5d0de49a89fdbb9e50158768d57005"
       }
     },
     {
@@ -261,7 +331,8 @@
       "printingId": "chrysalid_matrix_cm-c015",
       "title": {
         "de": "Mother Hen",
-        "en": "Mother Hen"
+        "en": "Mother Hen",
+        "fr": "Mother Hen"
       },
       "artworkSHA256": "0e44467e54b26bc9e6219aeeb7730a9d0f797994703dd6231608c58a54c6d96d",
       "printedSpecSHA256": "fdf91c8bc0d0f9f148edd980ce705d8492d17c956c0ab06b165c42f8b9dc6e49",
@@ -272,6 +343,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c015-en-6117c6e91e377b4f.webp",
         "sha256": "6117c6e91e377b4f0d779b7fbb6ff7e11889c409791b174e0bd0d27007a64bd9"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c015-fr-228c0629970881bd.webp",
+        "sha256": "228c0629970881bd37c7b54a80c74f5d2c15cc84a410fe17cbf867547c613c4d"
       }
     },
     {
@@ -279,7 +354,8 @@
       "printingId": "chrysalid_matrix_cm-c016",
       "title": {
         "de": "lady@butterfield.bm",
-        "en": "lady@butterfield.bm"
+        "en": "lady@butterfield.bm",
+        "fr": "lady@butterfield.bm"
       },
       "artworkSHA256": "741e7a3296679eb1f8499398b526b28d504d615d609609a6bfdd4c6eeacff651",
       "printedSpecSHA256": "8424a27213f8f7645c050670412059f10f2622225c274c0511f59eeb61243280",
@@ -290,6 +366,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c016-en-4cbff368232e428a.webp",
         "sha256": "4cbff368232e428a002567b15ecf10db5cce8bc866c8cf6538a9af1a68d4f97f"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c016-fr-7d6fd342e778a60b.webp",
+        "sha256": "7d6fd342e778a60beea76b2c4f98edf5a8de25f5a757dd339f05b40a75616fcd"
       }
     },
     {
@@ -297,7 +377,8 @@
       "printingId": "chrysalid_matrix_cm-c017",
       "title": {
         "de": "Remote Retinal Scan",
-        "en": "Remote Retinal Scan"
+        "en": "Remote Retinal Scan",
+        "fr": "Remote Retinal Scan"
       },
       "artworkSHA256": "018d6564d423bed6462587744cfa2325aecd7e54aa25b3fec6a8ebae1aefdeed",
       "printedSpecSHA256": "9a0d907bb3dd0087c7d9e480c458b7ff26e9d4799bd4f21610cbe89b6c7b710b",
@@ -308,6 +389,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c017-en-6a4e83cf3947a556.webp",
         "sha256": "6a4e83cf3947a556dc5cd91b0505f03e8484f9290d04652b18bb13faac39e131"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c017-fr-cbbca58c37d6799c.webp",
+        "sha256": "cbbca58c37d6799c4e67343fcef3cabb1916c9b54436c05ee2ec4f252b9416bd"
       }
     },
     {
@@ -315,7 +400,8 @@
       "printingId": "chrysalid_matrix_cm-c018",
       "title": {
         "de": "Berlin City Grid",
-        "en": "Berlin City Grid"
+        "en": "Berlin City Grid",
+        "fr": "Berlin City Grid"
       },
       "artworkSHA256": "5441d8c8a98fd320d672cbc42ccb218716f2897ea0ee42f354e63e7f15399d60",
       "printedSpecSHA256": "d82a603c26cf8d9a0631056d8fa8213e6dba484db5f8105bcfcf5c101d3719ba",
@@ -326,6 +412,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c018-en-e506bdf93e2a9f31.webp",
         "sha256": "e506bdf93e2a9f31938d848503fe4f9ab4279a320a3b5d259c7c8d6581ac7344"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c018-fr-7072bf10be2e470a.webp",
+        "sha256": "7072bf10be2e470ad459b4f8414a8eeeaf66b6d055d6ee8ec2e961ca767eacfd"
       }
     },
     {
@@ -333,7 +423,8 @@
       "printingId": "chrysalid_matrix_cm-c019",
       "title": {
         "de": "Deus ex Machina",
-        "en": "Deus Ex Machina"
+        "en": "Deus Ex Machina",
+        "fr": "Deus Ex Machina"
       },
       "artworkSHA256": "7043fc46b1b3dcf4e6706782926bce827794aa42237174aedc1f0462bb4f6f3d",
       "printedSpecSHA256": "e26f7f042052920f2c3b548fb06b1357eef1dec660acc836fc693931b568de3b",
@@ -344,6 +435,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c019-en-417b8d69aadf9eb0.webp",
         "sha256": "417b8d69aadf9eb0ffbd3feca6898e4f199b83f0fe9a3a814808c933a4cdbb3d"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c019-fr-95ccdb1b6132758e.webp",
+        "sha256": "95ccdb1b6132758e7fa6c5abc970e6ea5bdd09e7d4a40ada1323b74032d4bba2"
       }
     },
     {
@@ -351,7 +446,8 @@
       "printingId": "chrysalid_matrix_cm-c020",
       "title": {
         "de": "Hekate",
-        "en": "Hecate"
+        "en": "Hecate",
+        "fr": "Hecate"
       },
       "artworkSHA256": "5ddcac2d0307043da500a1f8f39d9ec8d00f084bf4e478895eb56afa9b213306",
       "printedSpecSHA256": "57268bafede6a765ac2dc228098d3d52efdcea88177c5efaf5de66bc52b39402",
@@ -362,6 +458,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c020-en-25b19c56c11d118d.webp",
         "sha256": "25b19c56c11d118d63bd987e59a27515e998a08546027de2b52145af78833c28"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c020-fr-d4e40afd07d270e4.webp",
+        "sha256": "d4e40afd07d270e47458efd04805b434e5cfec7f889dfe9b34f323f5e66239ee"
       }
     },
     {
@@ -369,7 +469,8 @@
       "printingId": "chrysalid_matrix_cm-c021",
       "title": {
         "de": "Chinesische Fingerfalle",
-        "en": "Chinese Finger Puzzle"
+        "en": "Chinese Finger Puzzle",
+        "fr": "Chinese Finger Puzzle"
       },
       "artifactHash": "bdc37c9262cc787f44169d2eb966db286bfa010a232103582fa3a4b391984c79",
       "printedSpecSHA256": "2f3dabd6013a9ecb86e6868add0f10cb8cd5d28ff90672392c46fa93b860cbdf",
@@ -380,6 +481,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c021-en-f54fbf3b23b50386.webp",
         "sha256": "f54fbf3b23b503869b2dfe534ca954315079dbc3f861c585911575c46359f094"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c021-fr-235ba50b7504a745.webp",
+        "sha256": "235ba50b7504a74577ff8ff427e52df909ca1f0b0112e7a5aea5ecf01a46996c"
       }
     },
     {
@@ -387,7 +492,8 @@
       "printingId": "chrysalid_matrix_cm-c022",
       "title": {
         "de": "Drehkreuz",
-        "en": "Turnstile"
+        "en": "Turnstile",
+        "fr": "Turnstile"
       },
       "artworkSHA256": "25e53fdfb3b55fec8bf37482d4716a5aa1d82169d3bf7b8e662ae8d1807481ad",
       "printedSpecSHA256": "78eb09e206d3cb2055a973ddc969d24766b48eb0163fd0146e64b71e93911f0f",
@@ -398,6 +504,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c022-en-bca680b1daf93fea.webp",
         "sha256": "bca680b1daf93fea967eab33c70bb78f3cb8d0b0c72ddbe9a5c9d210063a43bb"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c022-fr-eebeaabfc64228a5.webp",
+        "sha256": "eebeaabfc64228a584f3f67b6924eeda41486770a60caff3521c3d48f7880479"
       }
     },
     {
@@ -405,7 +515,8 @@
       "printingId": "chrysalid_matrix_cm-c023",
       "title": {
         "de": "Accounting Firewall",
-        "en": "Accounting Firewall"
+        "en": "Accounting Firewall",
+        "fr": "Accounting Firewall"
       },
       "artworkSHA256": "a64b8d55cfbc91a4305e5da6e1235fdbabdcba6175408d27c046bad749fc6d98",
       "printedSpecSHA256": "09ee6d48fc67562a125f8f5b6a80052b42976e551f91810dfce30619e6b7271c",
@@ -416,6 +527,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c023-en-b10f4b62c7be9cb6.webp",
         "sha256": "b10f4b62c7be9cb6fca8ed3b5d2e47f95b761bed017ee85036b54b5d24b29286"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c023-fr-81ee532fd53beef0.webp",
+        "sha256": "81ee532fd53beef0e20c2f0c8818ec59e7d24c92aa95c583d7177b0f19b41f28"
       }
     },
     {
@@ -423,7 +538,8 @@
       "printingId": "chrysalid_matrix_cm-c024",
       "title": {
         "de": "Sprachbox",
-        "en": "Voicemail"
+        "en": "Voicemail",
+        "fr": "Voicemail"
       },
       "artworkSHA256": "0f0b4acac61947c5b02dabfb72efd33e89b70da5fddb946600ed55fc2df325ff",
       "printedSpecSHA256": "300260864b97d748d80b9a69696178634b0b8ceb9efad4c1dcfda13740e9ef9d",
@@ -434,6 +550,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c024-en-00aab0e8d2992270.webp",
         "sha256": "00aab0e8d299227005b90ff69b96d52614fce2fa66c9473d3c7935a6d7d6c6e2"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c024-fr-4abcfcbc5dd9beb5.webp",
+        "sha256": "4abcfcbc5dd9beb58fb48ebfcc67d206afea8f763b2d20b12174c7f84b662287"
       }
     },
     {
@@ -441,7 +561,8 @@
       "printingId": "chrysalid_matrix_cm-c025",
       "title": {
         "de": "Säurewand",
-        "en": "Acid Wall"
+        "en": "Acid Wall",
+        "fr": "Acid Wall"
       },
       "artifactHash": "a2bcba2ea2128e5d06cd993a8a7572f66c7d548b3d946b773c2e63ab8bcb6b75",
       "printedSpecSHA256": "6ccfb7dcb0622cc6f184b08116a5b516ecd6cd7380a4905620893ecbca403b57",
@@ -452,6 +573,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c025-en-3e700cbf75b8aa89.webp",
         "sha256": "3e700cbf75b8aa890953369b98a6e92fc6935312b8441cc40ca84b8937dfbf70"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c025-fr-daaf1f0f9ddd9443.webp",
+        "sha256": "daaf1f0f9ddd9443473f3f0639528f53a94c7ce7c8928344077fc7cf6109b834"
       }
     },
     {
@@ -459,7 +584,8 @@
       "printingId": "chrysalid_matrix_cm-c026",
       "title": {
         "de": "Juniper Samurai",
-        "en": "Juniper Samurai"
+        "en": "Juniper Samurai",
+        "fr": "Juniper Samurai"
       },
       "artifactHash": "5ea7ddd1383a578a0a4f2d677312d627939b21a229935c5ae62117e5175b6978",
       "printedSpecSHA256": "d453e7c919d327168e271120d39ec864bd855ae92b914c91670274c79e36a838",
@@ -470,6 +596,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c026-en-10195805186e11a6.webp",
         "sha256": "10195805186e11a601b444dfecce950d6698c6374831c12f786f632fea470189"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c026-fr-8c0d31f343bac414.webp",
+        "sha256": "8c0d31f343bac4143979798dd663feba9135224f736f34d849ddb42b55f74214"
       }
     },
     {
@@ -477,7 +607,8 @@
       "printingId": "chrysalid_matrix_cm-c027",
       "title": {
         "de": "Kleines Blinklicht",
-        "en": "Little Blinking Light"
+        "en": "Little Blinking Light",
+        "fr": "Little Blinking Light"
       },
       "artifactHash": "e89b54e2804b27fabf943dc9aeb063872bdd155dd813083df2104b6396fbb8d1",
       "printedSpecSHA256": "aa3e375de32b4c9308aa6a045f16e5a0411ec9a3293f8ec39afdce877cbe5d4f",
@@ -488,6 +619,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c027-en-dc15a4f4867f2d27.webp",
         "sha256": "dc15a4f4867f2d27dbacc6eca25499c4f2dc9b98a5d963a81c758a1db310d7ab"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c027-fr-873d94ac51481feb.webp",
+        "sha256": "873d94ac51481feb1a7c90f2be2e11b61486b455d019cb069328a3cf7c61c4d6"
       }
     },
     {
@@ -495,7 +630,8 @@
       "printingId": "chrysalid_matrix_cm-c028",
       "title": {
         "de": "Wasserspeier",
-        "en": "Gargoyle"
+        "en": "Gargoyle",
+        "fr": "Gargoyle"
       },
       "artworkSHA256": "a70e6d1f69eb6f6f2edf15cd427562c4492a9c26c66ec366828d2f85516ce883",
       "printedSpecSHA256": "8d904b99c67dafe44b8025a4968be1e1035a10f3bdd64759aedad66bc2050abb",
@@ -506,6 +642,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c028-en-161ca60a77c32b26.webp",
         "sha256": "161ca60a77c32b26fb27eeda615026b5c82fd9e784267b0b6d5f57ba12329c0f"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c028-fr-a51a7c3d4cadd5d1.webp",
+        "sha256": "a51a7c3d4cadd5d14fe74bf669807b0cb8140c4bc1fba0b00e8571b5357d5ee8"
       }
     },
     {
@@ -513,7 +653,8 @@
       "printingId": "chrysalid_matrix_cm-c029",
       "title": {
         "de": "Blutegel",
-        "en": "Leech"
+        "en": "Leech",
+        "fr": "Leech"
       },
       "artifactHash": "cc3d206c073c223ea2994aaebb113a35be05f8b136fb1a39783ddd40608114b5",
       "printedSpecSHA256": "b3e99137c888f5ba9ff143aceee44e3a4b17bb2a4eed93379e8bf5f571881e01",
@@ -524,6 +665,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c029-en-9e3c63f809e06a47.webp",
         "sha256": "9e3c63f809e06a4787ae8192da75ad411b05d60268816a5e6e882410faf5326a"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c029-fr-11bfdcfee0217151.webp",
+        "sha256": "11bfdcfee0217151138e2da2999ad1683a795931f5e77ba4a40aba25032c55ef"
       }
     },
     {
@@ -531,7 +676,8 @@
       "printingId": "chrysalid_matrix_cm-c030",
       "title": {
         "de": "Perpetuum mobile",
-        "en": "Perpetual Motion Machine"
+        "en": "Perpetual Motion Machine",
+        "fr": "Perpetual Motion Machine"
       },
       "artworkSHA256": "92d9457a26c67c24bfd507bf2be2148d7500cf026410e151ccedd11e7c1cbfd8",
       "printedSpecSHA256": "a817920c838260236e5f3a1d7f0e21eeced9451b9a7cb1b3b3919a8289a45775",
@@ -542,6 +688,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c030-en-6480df5081cc3804.webp",
         "sha256": "6480df5081cc3804061948432161f496bae8da60d9e783523509ef9941c7d68f"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c030-fr-a3b452b580d29f9b.webp",
+        "sha256": "a3b452b580d29f9bfbc30e573530676eafa2bad8db29dd70bf58ba643bcc77bf"
       }
     },
     {
@@ -549,7 +699,8 @@
       "printingId": "chrysalid_matrix_cm-c031",
       "title": {
         "de": "Medienbereinigung auf die Schnelle",
-        "en": "Quick and Dirty Media Wipe"
+        "en": "Quick and Dirty Media Wipe",
+        "fr": "Quick and Dirty Media Wipe"
       },
       "artworkSHA256": "b0cb48226318d055fd681d1c63c4074719a8d5f8e0ae8a855c7e5bcdd3e616cb",
       "printedSpecSHA256": "502647ef1521e458e10c224603e184bbe2cec5013996c0713fb73946bcee9179",
@@ -560,6 +711,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c031-en-ea7afea60c9410f1.webp",
         "sha256": "ea7afea60c9410f16afd1b7b17ff1d1512a417b5ba6fe3cfccfbdba28778c499"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c031-fr-1b817dad937bfd5a.webp",
+        "sha256": "1b817dad937bfd5a444f53437a5bdedc5119829c3374ec94197dd5f275785bf9"
       }
     },
     {
@@ -567,7 +722,8 @@
       "printingId": "chrysalid_matrix_cm-c032",
       "title": {
         "de": "Mikromanagement von oben",
-        "en": "Top-Down Micromanagement"
+        "en": "Top-Down Micromanagement",
+        "fr": "Top-Down Micromanagement"
       },
       "artworkSHA256": "b6c0e3346baa021ac39f671b1722089f3da89a0978cfe34d66a2a104579dc448",
       "printedSpecSHA256": "afb8a7983148355c093eb3d562024efc1507e8124681749b81637ed82cf2e1d5",
@@ -578,6 +734,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c032-en-6a0afbace52cfe23.webp",
         "sha256": "6a0afbace52cfe2378f5fa35385294b7bc85d535f3a4937c7472f0617d793ea1"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c032-fr-2ce72362d88ba7e2.webp",
+        "sha256": "2ce72362d88ba7e279e098489285b6a2cd0608cb341f9e6ca81a6b3a3b7fec73"
       }
     },
     {
@@ -585,7 +745,8 @@
       "printingId": "chrysalid_matrix_cm-c033",
       "title": {
         "de": "Isolierte Partitionen",
-        "en": "Isolated Partition Scheme"
+        "en": "Isolated Partition Scheme",
+        "fr": "Isolated Partition Scheme"
       },
       "artworkSHA256": "35fd4e106ddce686fddd3ba1331dbfa84f526851997507c718baee66979e7cd8",
       "printedSpecSHA256": "eff77020339cf156a690316cc905b29d55829ef223ce69d189a9166b7090b126",
@@ -596,6 +757,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c033-en-c2b61c50afe428a8.webp",
         "sha256": "c2b61c50afe428a80b9f7fd58d815a465cbe2967d88dd56e59042feba9f2c852"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c033-fr-f89bd3a5218c1845.webp",
+        "sha256": "f89bd3a5218c184534c095b831608583efe7b599ba9d54ee01811b70011c735a"
       }
     },
     {
@@ -603,7 +768,8 @@
       "printingId": "chrysalid_matrix_cm-c034",
       "title": {
         "de": "Freiwilliger Rückruf",
-        "en": "Voluntary Recall"
+        "en": "Voluntary Recall",
+        "fr": "Voluntary Recall"
       },
       "artworkSHA256": "8cb4f808e2ecdf04691f82a177deecbf25e2f44de3713068e673e4ef79b0088f",
       "printedSpecSHA256": "b22d678613d1c42cd49265fc7f48b9154a5269f496ea4739809593454bfcedaf",
@@ -614,6 +780,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c034-en-245405b57ea73102.webp",
         "sha256": "245405b57ea73102e0c7714a776d2b60b70f2f7818d33868773f809a90e770e1"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c034-fr-db1d5e2314e24f81.webp",
+        "sha256": "db1d5e2314e24f811334358618947ec24fdaf4dcc5a681fdbf88f0803a34fed2"
       }
     },
     {
@@ -621,7 +791,8 @@
       "printingId": "chrysalid_matrix_cm-c035",
       "title": {
         "de": "Ausgelagerte Mehrfachkompilierung",
-        "en": "Outsourced Multicompile"
+        "en": "Outsourced Multicompile",
+        "fr": "Outsourced Multicompile"
       },
       "artworkSHA256": "f1dadbdf35ff416cb874c75a40ea090029e331b61c03a9f479a7cf25f9087a7c",
       "printedSpecSHA256": "9b5289179ee2a87c27dc7d0f7ef70e80c235d88523b100631a25899b68faf317",
@@ -632,6 +803,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c035-en-9847c5dcc1d4e5ba.webp",
         "sha256": "9847c5dcc1d4e5bae00fca1ad401adfb9141656afbff41936db9619e3b288f3f"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c035-fr-17ab560e1fc4875b.webp",
+        "sha256": "17ab560e1fc4875bdc8e562463f31a14cca527029b16916cd43a279b8c20ce61"
       }
     },
     {
@@ -639,7 +814,8 @@
       "printingId": "chrysalid_matrix_cm-c036",
       "title": {
         "de": "Erzwungener Rückruf",
-        "en": "Forced Recall"
+        "en": "Forced Recall",
+        "fr": "Forced Recall"
       },
       "artworkSHA256": "0dd66bb5c42438cdda5c10e889b2a2067cddbf21c1c9519f96ae565803b39ee3",
       "printedSpecSHA256": "e7750085ffab80eabe38aff14d35131d52646e77e689adc10340fd8f8ebfb3c5",
@@ -650,6 +826,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c036-en-b8449c1bbf8a0a2c.webp",
         "sha256": "b8449c1bbf8a0a2c004273e41d9458f0e2c33ee39479db212f434254a839193e"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c036-fr-1c7706b71f242dda.webp",
+        "sha256": "1c7706b71f242dda5c67b63e4a0b6dc6fd6d35776c5f4937c3fd1a7225ac8b66"
       }
     },
     {
@@ -657,7 +837,8 @@
       "printingId": "chrysalid_matrix_cm-c037",
       "title": {
         "de": "Gezielte Spannungsspitze",
-        "en": "Selective Power Spike"
+        "en": "Selective Power Spike",
+        "fr": "Selective Power Spike"
       },
       "artworkSHA256": "c1d88429df6fb1f1cd9c25e1594ad6d403de17c5781065b4ae26f78d06b100fb",
       "printedSpecSHA256": "b6e74114b05962ee5da9eed2838bb9d48bca235b7cd6797112bfdf9634f2c179",
@@ -668,6 +849,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c037-en-876bc24dc81a4869.webp",
         "sha256": "876bc24dc81a486959c1b5044332856a3fcf3742e9a6f38552f044abfa3883b1"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c037-fr-5be4cffb29462e69.webp",
+        "sha256": "5be4cffb29462e69f2ae2a50b932bcd6a9643e8561f579fcd36665562ab4352c"
       }
     },
     {
@@ -675,7 +860,8 @@
       "printingId": "chrysalid_matrix_cm-r001",
       "title": {
         "de": "KI-Vorlage",
-        "en": "AI Template"
+        "en": "AI Template",
+        "fr": "AI Template"
       },
       "artworkSHA256": "5b221fd37b689cfb0cf3255fa0e18ff1f006f51b9acafdcf13e9f3656ac4ea9e",
       "printedSpecSHA256": "aab0732f3b0c7b5842f0b16592e4582284048207bd4b40fb7492964561d24a01",
@@ -686,6 +872,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r001-en-e34b316573806af6.webp",
         "sha256": "e34b316573806af6998a5bf50f28aed458647c57394aed7f35e4e021e5f76647"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r001-fr-37d559c0002a672d.webp",
+        "sha256": "37d559c0002a672d63c6bb4d6911c918df7da586f8662eb03a4db752a56311af"
       }
     },
     {
@@ -693,7 +883,8 @@
       "printingId": "chrysalid_matrix_cm-r002",
       "title": {
         "de": "Diagnoseagent",
-        "en": "Diagnostic Agent"
+        "en": "Diagnostic Agent",
+        "fr": "Diagnostic Agent"
       },
       "artworkSHA256": "ec51943b7c83094f353189d7691b06b8b85c1a7bb96bd11606ad5b4cff3c83d2",
       "printedSpecSHA256": "01de4cf792f7c203ba8c968927de73e006f628a00fb6ee7c1980bf4d6b3b2c50",
@@ -704,6 +895,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r002-en-a08aeca916cc508c.webp",
         "sha256": "a08aeca916cc508cfbf0defe13c9d7c827e48a5a6d2b0c9cd1fef9439843c75e"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r002-fr-463ce5e423604fbf.webp",
+        "sha256": "463ce5e423604fbfb7e97f2c393e5ee3b7db3639c1f3e1437c332b4d52996604"
       }
     },
     {
@@ -711,7 +906,8 @@
       "printingId": "chrysalid_matrix_cm-r003",
       "title": {
         "de": "Unendlicher Spaß",
-        "en": "Infinity Jest"
+        "en": "Infinity Jest",
+        "fr": "Infinity Jest"
       },
       "artworkSHA256": "8ba30c99d5ac97f8afbb0e1ad8a82801e1f71b4ff388d1d6ed912aa307b48b8a",
       "printedSpecSHA256": "f044df8d83df1b89148cc64a0ed0b8a70c2d6f1e9bd5888524f267a1212d9369",
@@ -722,6 +918,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r003-en-0f94d59ec49bfe3e.webp",
         "sha256": "0f94d59ec49bfe3e9c2725f1995ccf734325138c1bf2053df9c06bc61987e27a"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r003-fr-f0a60bd662929786.webp",
+        "sha256": "f0a60bd662929786b5c239f3862ff08dbddf4f143aa7d7c73af6dc352af2e610"
       }
     },
     {
@@ -729,7 +929,8 @@
       "printingId": "chrysalid_matrix_cm-r004",
       "title": {
         "de": "Geduld",
-        "en": "Patience"
+        "en": "Patience",
+        "fr": "Patience"
       },
       "artifactHash": "78615144ad2aab83922dae19b1feda85b0de3d512ae00a6e61c7e60a5dee1551",
       "printedSpecSHA256": "c612b2a9512d407c7b013b3cabd2857198bf10ab948714a0acaea98a0851a0e4",
@@ -740,6 +941,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r004-en-9fbd2922e59cd747.webp",
         "sha256": "9fbd2922e59cd747f91bdda1e7c0599707fbbb0ec35ed282b03f9eae5d9035ab"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r004-fr-44720393280e0241.webp",
+        "sha256": "44720393280e02411ee20f44a390d8c65fbac92c98f8f7b1a6a05fe327ca39c3"
       }
     },
     {
@@ -747,7 +952,8 @@
       "printingId": "chrysalid_matrix_cm-r005",
       "title": {
         "de": "Vom Maulkorb zum Rätsel",
-        "en": "Muzzle-to-Puzzle"
+        "en": "Muzzle-to-Puzzle",
+        "fr": "Muzzle-to-Puzzle"
       },
       "artworkSHA256": "4627a5b1ce35647fd4e39e12736b08e6553243767ea1db6e87b625c37b5eca78",
       "printedSpecSHA256": "80c2f19f7412d8c69dd2dd53ef9461f5a5f217457d16643e80a7904662f69746",
@@ -758,6 +964,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r005-en-68b9c1c0c1c98c72.webp",
         "sha256": "68b9c1c0c1c98c72237da576c7045362af18cf0ec2bad91c78e6959a615fac42"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r005-fr-78fff7ec9f79b8a1.webp",
+        "sha256": "78fff7ec9f79b8a18a75a7d7112dd26d7a99bc661b2189e927a80f1e9e4b329e"
       }
     },
     {
@@ -765,7 +975,8 @@
       "printingId": "chrysalid_matrix_cm-r006",
       "title": {
         "de": "Regenmacher",
-        "en": "Rainmaker"
+        "en": "Rainmaker",
+        "fr": "Rainmaker"
       },
       "artworkSHA256": "d692f366e6f3a9fc2a40c5a662b51ef37a49ff6e69d70dc3af5a46875f6174be",
       "printedSpecSHA256": "65906f41968f9c2b4b651c7ba4c92ee4381d61a343b5aa07d53e011c3d5d12ce",
@@ -776,6 +987,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r006-en-c108b201260beef7.webp",
         "sha256": "c108b201260beef77310c4d0f243bb2c50969db2bbe50541346f2456ac5619c1"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r006-fr-b3bd9041b1a81c82.webp",
+        "sha256": "b3bd9041b1a81c823cf835f65ea5401a8a242794c43095d7b73a0b6eb4a70d1f"
       }
     },
     {
@@ -783,7 +998,8 @@
       "printingId": "chrysalid_matrix_cm-r007",
       "title": {
         "de": "Snowball (Beta)",
-        "en": "Snowball in Beta"
+        "en": "Snowball in Beta",
+        "fr": "Snowball in Beta"
       },
       "artifactHash": "eb8bbf3cddc5d1cec5029ae970f4da5e467153c240e494bff8cc7d9faad43989",
       "printedSpecSHA256": "19aa71868099997193c5b53727f387f0407cc4edae1f8aff63451cef76b0b9f5",
@@ -794,6 +1010,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r007-en-18506c064e064795.webp",
         "sha256": "18506c064e0647954410a362c2df43e8f61bdb9abb46e4301019626545e471b6"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r007-fr-07d61109e543b22b.webp",
+        "sha256": "07d61109e543b22b16f6c10fd84f165795aea2828ea4e9de49744b6a763bc996"
       }
     },
     {
@@ -801,7 +1021,8 @@
       "printingId": "chrysalid_matrix_cm-r008",
       "title": {
         "de": "Spiegel",
-        "en": "Looking Glass"
+        "en": "Looking Glass",
+        "fr": "Looking Glass"
       },
       "artifactHash": "f69a402ec1137cddf642da9fb9817ac36bd9371454de2810a698159087838cf2",
       "printedSpecSHA256": "e51a0d53c3edb21fe9746d22512e51cb37959c6934fe15e980252b8069ebcb58",
@@ -812,6 +1033,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r008-en-09cf988523fba8c0.webp",
         "sha256": "09cf988523fba8c0882611fb1401b1ffd0e0df75ea7a63ed43f6a55169f3fcef"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r008-fr-321e813213ae1238.webp",
+        "sha256": "321e813213ae12382d91700a132b4388e8adb76cfb5e0b4f1973180ce89f28d8"
       }
     },
     {
@@ -819,7 +1044,8 @@
       "printingId": "chrysalid_matrix_cm-r009",
       "title": {
         "de": "Das Klatschen einer Hand",
-        "en": "One Hand Clapping"
+        "en": "One Hand Clapping",
+        "fr": "One Hand Clapping"
       },
       "artifactHash": "1f0f52760c2f3e43290ceac918513fe45f1b64df7521cb84f4ec71856846cbf9",
       "printedSpecSHA256": "347f4c669d22696b8a31a8ba3a748579f364557b2b3d615b98bffa45adc347d8",
@@ -830,6 +1056,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r009-en-c1d82887a5076e76.webp",
         "sha256": "c1d82887a5076e76a1a993d55c620b109b557fd29238f2a6d46cc18fc2e8f303"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r009-fr-eedbdd3cbec286b1.webp",
+        "sha256": "eedbdd3cbec286b16a17f379e1435c8317c76145b59f48f43cdfc3e5ac913b37"
       }
     },
     {
@@ -837,7 +1067,8 @@
       "printingId": "chrysalid_matrix_cm-r010",
       "title": {
         "de": "Märtyrer",
-        "en": "Martyr"
+        "en": "Martyr",
+        "fr": "Martyr"
       },
       "artworkSHA256": "759ee9eb3595bbe125bd09fbd0234e01902fd318342022dd1bc62ab969a1ce06",
       "printedSpecSHA256": "abed9df38b432aa79c14f3ce15c4c42a085a0ab5f213c23cad15fb91b3c3dbd1",
@@ -848,6 +1079,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r010-en-ccce0eeadd98ddfd.webp",
         "sha256": "ccce0eeadd98ddfd4d485174f4861d7ffd121645dace9983ec161d6b3a0dcd23"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r010-fr-ad42fc4296f90569.webp",
+        "sha256": "ad42fc4296f90569845998442b24bc611d2ce80346fabc5ca203874a28d77ce8"
       }
     },
     {
@@ -855,7 +1090,8 @@
       "printingId": "chrysalid_matrix_cm-r011",
       "title": {
         "de": "Müllcontainerkamera",
-        "en": "Dumpster Cam"
+        "en": "Dumpster Cam",
+        "fr": "Dumpster Cam"
       },
       "artworkSHA256": "8eaea2e28a710196af3eb718895f3409fe30b6b73cf9786139276334623f10cb",
       "printedSpecSHA256": "578b4559903cbe481b5dfdab48ec1afa15ba8f29e266b3c9175075f5db0bc01e",
@@ -866,6 +1102,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r011-en-377240966c59ceeb.webp",
         "sha256": "377240966c59ceeb1f1bc86a01ec85051ab21f91dccdaef9a7f08726e712f064"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r011-fr-794bf91181850f32.webp",
+        "sha256": "794bf91181850f32eb9c289585b7e2c786306e36262791df9a3717d217d18cb8"
       }
     },
     {
@@ -873,7 +1113,8 @@
       "printingId": "chrysalid_matrix_cm-r012",
       "title": {
         "de": "Überspannungsschutz",
-        "en": "Surge Suppressor"
+        "en": "Surge Suppressor",
+        "fr": "Surge Suppressor"
       },
       "artworkSHA256": "ad56528ddb35fd5f92ce282a873d360861227b0ebe8808e63e77e8627df25ddd",
       "printedSpecSHA256": "843b7d6e0938129a24290478346708e29a11f6c20f53778f001253d0181fe85f",
@@ -884,6 +1125,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r012-en-8db0d66889903ab0.webp",
         "sha256": "8db0d66889903ab0186d3b7cd08f27c3ab851345dae1208a39eefdba7b946e00"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r012-fr-b24c2a24bf48eb71.webp",
+        "sha256": "b24c2a24bf48eb716f9aa35b1e9e88c403c2b69589ec957f8a63d02b19a85d38"
       }
     },
     {
@@ -891,7 +1136,8 @@
       "printingId": "chrysalid_matrix_cm-r013",
       "title": {
         "de": "Fest verdrahtet",
-        "en": "Hardwired Customization"
+        "en": "Hardwired Customization",
+        "fr": "Hardwired Customization"
       },
       "artworkSHA256": "40d9005673ceb92eb658faf0fed0ba22b7b80d68fc84ccf42286334490b3ae57",
       "printedSpecSHA256": "3e20a7587e5fdd4d91e51c9b581851fc7d113e044172a3334ad9a0b177263af1",
@@ -902,6 +1148,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r013-en-9ad4c4d6f93a63c9.webp",
         "sha256": "9ad4c4d6f93a63c9454c1f7c8e75c9015609222b3ce1413fc3ae2f07908a0f22"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r013-fr-a26bd5b3c1d83c2b.webp",
+        "sha256": "a26bd5b3c1d83c2b11377f3a2b0a4edc592ad401f89b7ce824c9579a875256ff"
       }
     },
     {
@@ -909,7 +1159,8 @@
       "printingId": "chrysalid_matrix_cm-r014",
       "title": {
         "de": "TENEBRUM™ Ringlokschuppen",
-        "en": "TENEBRUM™ Roundhouse"
+        "en": "TENEBRUM™ Roundhouse",
+        "fr": "TENEBRUM™ Roundhouse"
       },
       "artworkSHA256": "ccda83be8d3faa87e776263ee98f5bf01197124d6c84e9c2784a1852d5465608",
       "printedSpecSHA256": "58e9328aad2cd9dad2efbf7cd9876692ff537b0f111315cc5de7712cbf39c0cf",
@@ -920,6 +1171,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r014-en-ecf5701ec7807dd7.webp",
         "sha256": "ecf5701ec7807dd7b3642d7deec0fd7606bf5e752d9213f2ce416635d37ec47a"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r014-fr-f6ad48871dd04380.webp",
+        "sha256": "f6ad48871dd043803f6690a8a2417b84de114fce7a3cb70f5c68c806f938d89e"
       }
     },
     {
@@ -927,7 +1182,8 @@
       "printingId": "chrysalid_matrix_cm-r015",
       "title": {
         "de": "TENEBRUM™ Musikbox",
-        "en": "TENEBRUM™ Jukebox"
+        "en": "TENEBRUM™ Jukebox",
+        "fr": "TENEBRUM™ Jukebox"
       },
       "artworkSHA256": "991a70ad733ceeadfc85dcdb94228ccc7628e656de772ee81c27b806d2597df9",
       "printedSpecSHA256": "789148e72e833d2c8da19319d0d3e36ec6800f32420c31d1fa97116da37ac3d4",
@@ -938,6 +1194,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r015-en-3bb9e507ad6477e7.webp",
         "sha256": "3bb9e507ad6477e7db6d312b6e3487804df3547a81ffffcec74fd0da14fe7df5"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r015-fr-80161859eb52bab4.webp",
+        "sha256": "80161859eb52bab4e55a6ae265339efd11e31131913651fb7c752728eeff81c0"
       }
     },
     {
@@ -945,7 +1205,8 @@
       "printingId": "chrysalid_matrix_cm-r016",
       "title": {
         "de": "TENEBRUM™ Runabout",
-        "en": "TENEBRUM™ Runabout"
+        "en": "TENEBRUM™ Runabout",
+        "fr": "TENEBRUM™ Runabout"
       },
       "artifactHash": "66daff84b52f5cd38a2697665029ad9cd0dc27eced34623fcf3441be6809453e",
       "printedSpecSHA256": "5424cc6ab3e75868f9b0f7e0c4b6155509ad44493215e1d0ebad81353707a46f",
@@ -956,6 +1217,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r016-en-a1ce3341f553f43c.webp",
         "sha256": "a1ce3341f553f43c3ed1c37a018e0ae79be7b8a05092f8cca67da7ab35345ffb"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r016-fr-0938086df033c522.webp",
+        "sha256": "0938086df033c522a1ff99ecb7db4c77f304658cec761e4c4686b42e6bc3e5de"
       }
     },
     {
@@ -963,7 +1228,8 @@
       "printingId": "chrysalid_matrix_cm-r017",
       "title": {
         "de": "TENEBRUM™ Beiwagen",
-        "en": "TENEBRUM™ Sidecar"
+        "en": "TENEBRUM™ Sidecar",
+        "fr": "TENEBRUM™ Sidecar"
       },
       "artworkSHA256": "b1e8490255adcb2f1246765c4499a3d3072d29753951c3764b9b3e39b37d3059",
       "printedSpecSHA256": "69018a4a1f485a5c644e117063ee345acd68e908883e33a6c285f1968deab686",
@@ -974,6 +1240,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r017-en-3b92c47b0632a261.webp",
         "sha256": "3b92c47b0632a26197d31d7a2de263874385090c63ed79e13907c899e61eb72e"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r017-fr-74a527a1ee02f20d.webp",
+        "sha256": "74a527a1ee02f20dfdbd05f6c83c0d8fc0b0c560a9a1d7fbeb6c0665d2f20293"
       }
     },
     {
@@ -981,7 +1251,8 @@
       "printingId": "chrysalid_matrix_cm-r018",
       "title": {
         "de": "Privater Algentank",
-        "en": "Private Kelp Tank"
+        "en": "Private Kelp Tank",
+        "fr": "Private Kelp Tank"
       },
       "artworkSHA256": "d4f93f26ea674a741ad348d6edb844ec34e6e4fc8bcb8fff50b03d3262dd347b",
       "printedSpecSHA256": "3f0660d3068152f251797db894df370f2183fb426a075b5d3b1a54082cde4aab",
@@ -992,6 +1263,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r018-en-a738574cb70705c2.webp",
         "sha256": "a738574cb70705c246355b5072c971ff831a79ade5f536e04e351e0dded8727a"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r018-fr-d64f71f3143b736e.webp",
+        "sha256": "d64f71f3143b736ea1132d7299bf5552955ee101e25c9278fd6afa674d79edce"
       }
     },
     {
@@ -999,7 +1274,8 @@
       "printingId": "chrysalid_matrix_cm-r019",
       "title": {
         "de": "Archivierungsdienst",
-        "en": "Archive Storage Service"
+        "en": "Archive Storage Service",
+        "fr": "Service de stockage des archives"
       },
       "artworkSHA256": "d548df6a1455ba67b4ddaffde328db0eb7317bef7f13b31b4733f34b02c08b6c",
       "printedSpecSHA256": "8f02baba9e0855a49303082c8d9d8ccf3791f2b34a156f909f4462921dc8a8cf",
@@ -1010,6 +1286,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r019-en-766f42bfadc22bc0.webp",
         "sha256": "766f42bfadc22bc0012f9fdb07c4e800eb0fb20567b99335b56a2d1b74f72d04"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r019-fr-d6a1c588c51e70bf.webp",
+        "sha256": "d6a1c588c51e70bf8a9d269e39dcd0340ffc6fa6e2339c5a93b811c73c5cfbff"
       }
     },
     {
@@ -1017,7 +1297,8 @@
       "printingId": "chrysalid_matrix_cm-r020",
       "title": {
         "de": "Club der Monatsbeta",
-        "en": "Beta-of-the-Month Club"
+        "en": "Beta-of-the-Month Club",
+        "fr": "Beta-of-the-Month Club"
       },
       "artworkSHA256": "62863cd1dc5b46b2ac9c56138a27943169e84665c1cd1168e20af5ab878bc13c",
       "printedSpecSHA256": "3f6efd25a3015a5019df1a840b279f1c855074f92553d18f7db5992105918c5d",
@@ -1028,6 +1309,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r020-en-5276d841281ba7fd.webp",
         "sha256": "5276d841281ba7fd999c8bc26dc04e4a8e8efca2c41482bf7fe7d89c0c9ca5d9"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r020-fr-c1dab856283e0f0e.webp",
+        "sha256": "c1dab856283e0f0e44073a3acc14776166c70c4708d444c2290e3c5f8c2e39b6"
       }
     },
     {
@@ -1035,7 +1320,8 @@
       "printingId": "chrysalid_matrix_cm-r021",
       "title": {
         "de": "Aubrey, Cowboy in Ausbildung",
-        "en": "Aubrey, Apprentice Cowboy"
+        "en": "Aubrey, Apprentice Cowboy",
+        "fr": "Aubrey, Apprentice Cowboy"
       },
       "artworkSHA256": "7e7ca3821a1e7ec4370ea1fbf73984156c433accd24ffc01271b73bc90660785",
       "printedSpecSHA256": "a4ec45328c65c3593ac5564b68c0f540e9e4df7de84b65a96f58fe28308eb458",
@@ -1046,6 +1332,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r021-en-dcadad708b0811a5.webp",
         "sha256": "dcadad708b0811a57e74a4bad1e8da504faacadcf083b64e5fbdbb0d40318a00"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r021-fr-fc22222932e9cf27.webp",
+        "sha256": "fc22222932e9cf27934805300e32080c7acb483be4fca54d2bd0aa663eadbdec"
       }
     },
     {
@@ -1053,7 +1343,8 @@
       "printingId": "chrysalid_matrix_cm-r022",
       "title": {
         "de": "Markus, Sysop in Ausbildung",
-        "en": "Markus, Apprentice Sysop"
+        "en": "Markus, Apprentice Sysop",
+        "fr": "Markus, Apprentice Sysop"
       },
       "artworkSHA256": "d3589c54112398afc013fa841c1885c57981829c96ca196c8e07b1c87292f90c",
       "printedSpecSHA256": "5508c2d82d503cd683b9543aad72dfdb9769ea336bc2516a56017d3bd941fad2",
@@ -1064,6 +1355,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r022-en-035b9289b45eb3d3.webp",
         "sha256": "035b9289b45eb3d3475fd0ce71ec69f107c8d3fec67b3bc95790939644c370bd"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r022-fr-7803865950bc626c.webp",
+        "sha256": "7803865950bc626cbd2cd19b4908940cc7fbce5f3b9a27ee2cf51150f16ca2a0"
       }
     },
     {
@@ -1071,7 +1366,8 @@
       "printingId": "chrysalid_matrix_cm-r023",
       "title": {
         "de": "Pug Underwood, Mechaniker auf eigene Faust",
-        "en": "Pug Underwood, Rogue Mechanic"
+        "en": "Pug Underwood, Rogue Mechanic",
+        "fr": "Pug Underwood, Rogue Mechanic"
       },
       "artworkSHA256": "26b5c886bf7996d1c50460dba5e3b434984095d8080188dd81b5a4b0810a504a",
       "printedSpecSHA256": "e851597f2c0c506983aa2856e158c6285e9ae14f446373e4f185b9fd719ac129",
@@ -1082,6 +1378,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r023-en-7b9b5e2f89231214.webp",
         "sha256": "7b9b5e2f8923121440eb2d3249dbf28becc02b4e1ed13d0689bfa3fbc6588352"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r023-fr-564b67378601d976.webp",
+        "sha256": "564b67378601d9762a546e85784085973c9148ee49c7ac087399d6a6470fe323"
       }
     },
     {
@@ -1089,7 +1389,8 @@
       "printingId": "chrysalid_matrix_cm-r024",
       "title": {
         "de": "Schulleiter der Wilson Memorial Academy",
-        "en": "Headmaster, Wilson Memorial Academy"
+        "en": "Headmaster, Wilson Memorial Academy",
+        "fr": "Directeur de l’académie Wilson Memorial"
       },
       "artworkSHA256": "575c773c89174f30572c5ffc7ca73f2870f027d33f1153cd681992fe9b587976",
       "printedSpecSHA256": "9c3c7792afaed6a8ace21f37fae2cc452b68d0f8a137c711c2683a9a439cc8f5",
@@ -1100,6 +1401,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r024-en-0c1d9db8f4f96fc8.webp",
         "sha256": "0c1d9db8f4f96fc86c802fa7009cb232fced6f7290c62af8b05dbacb89e070d3"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r024-fr-2a57e7eaeff874be.webp",
+        "sha256": "2a57e7eaeff874be71e031804e9d3bd4a42bcf602dbde669cfb45240c11e751d"
       }
     },
     {
@@ -1107,7 +1412,8 @@
       "printingId": "chrysalid_matrix_cm-r025",
       "title": {
         "de": "Jayne, angehende Zynikerin",
-        "en": "Jayne, Apprentice Cynic"
+        "en": "Jayne, Apprentice Cynic",
+        "fr": "Jayne, Apprentice Cynic"
       },
       "artworkSHA256": "6ff2b44d5a85017ac451cd69ddc7c06d87392c9cf04b0713caf2bd02bea273e6",
       "printedSpecSHA256": "a7110e1eca9bd47b4d6cf81859356f09c6bd0ce7036f3da702bbc620e4dd984b",
@@ -1118,6 +1424,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r025-en-a2e3e3910ee0550a.webp",
         "sha256": "a2e3e3910ee0550a6ff35a68f9836868b13d2ea75913d5f9e97317b2ac2a5a00"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r025-fr-099ed96b2bac1292.webp",
+        "sha256": "099ed96b2bac12927f33f90d726528302b14c8cc617bdf2732756b5b6cac70d8"
       }
     },
     {
@@ -1125,7 +1435,8 @@
       "printingId": "chrysalid_matrix_cm-r026",
       "title": {
         "de": "Madame Rousseaus Haus der Konstrukte",
-        "en": "Madame Rousseau’s House of Constructs"
+        "en": "Madame Rousseau’s House of Constructs",
+        "fr": "Madame Rousseau’s House of Constructs"
       },
       "artworkSHA256": "6dc2fdaa9ff0f8e7d41263d04d96eee5bec0c8762a35c3bf624f0fa1ff1910a3",
       "printedSpecSHA256": "600d93dddc41ab0e393823885b0fde3b5d9d0027fd4244ea58dc5bf6447e101f",
@@ -1136,6 +1447,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r026-en-5e01a049feae6eba.webp",
         "sha256": "5e01a049feae6eba5b5916f9a5c1423fe050d1e77db0db21ded2a17e1cea2740"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r026-fr-a9b169a34f30ed79.webp",
+        "sha256": "a9b169a34f30ed7934824d7b935fcbda80c8020147274ddad2060e9ca2944c6c"
       }
     },
     {
@@ -1143,7 +1458,8 @@
       "printingId": "chrysalid_matrix_cm-r027",
       "title": {
         "de": "Mateo, angehender Versager",
-        "en": "Mateo, Apprentice Incompetent"
+        "en": "Mateo, Apprentice Incompetent",
+        "fr": "Mateo, Apprentice Incompetent"
       },
       "artworkSHA256": "7f77c5c3d60c7423ad9699c3eed3f02fcc20292642f0fcfab6b02794358f801c",
       "printedSpecSHA256": "75a1c6366abb739913363fa839a93e678dd0d2801e24f80cca6191bf09c7313b",
@@ -1154,6 +1470,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r027-en-cb7ad6842834c90f.webp",
         "sha256": "cb7ad6842834c90f67ab609d98b83fc5a0a37b1eb24b2658e542365abc7d7981"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r027-fr-c0af50ceaf501c45.webp",
+        "sha256": "c0af50ceaf501c455c67169e20673a6641a443806c9ee802bac7ce0b71defb75"
       }
     },
     {
@@ -1161,7 +1481,8 @@
       "printingId": "chrysalid_matrix_cm-r028",
       "title": {
         "de": "Rusty, angehender Vandale",
-        "en": "Rusty, Apprentice Vandal"
+        "en": "Rusty, Apprentice Vandal",
+        "fr": "Rusty, apprenti vandale"
       },
       "artworkSHA256": "ce691ff0b13f27b1afa2bd94c7cbb057f1e00aab48375d61554e2362d88a592e",
       "printedSpecSHA256": "a44adce33d7e9e768b6fa5bb8e8ac563b45102db28a9055d954c5661ac9b9080",
@@ -1172,6 +1493,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r028-en-b22ac7c96a2c378e.webp",
         "sha256": "b22ac7c96a2c378e1e4e066784beff3792d233d14d1c78f274b451a960ca3027"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r028-fr-185455453d100e6e.webp",
+        "sha256": "185455453d100e6e12ce5901edde74436194bf35a4d09dc0225af4d74fae42c5"
       }
     },
     {
@@ -1179,7 +1504,8 @@
       "printingId": "chrysalid_matrix_cm-r029",
       "title": {
         "de": "Lars Dali, Verbraucherschützer",
-        "en": "Lars Dali, Consumer Advocate"
+        "en": "Lars Dali, Consumer Advocate",
+        "fr": "Lars Dali, Consumer Advocate"
       },
       "artworkSHA256": "cee186d54c4c8ba5bf1f3019c86cc7a45a173d5f62787e5d60fe01296717398e",
       "printedSpecSHA256": "2b561c5df85beecf6fcbc31cfe17e8d10d1dfc399236c7c02d19c321a5141efd",
@@ -1190,6 +1516,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r029-en-08a09c15741c497b.webp",
         "sha256": "08a09c15741c497b7874d2dc8f78dccef0ae169cb0bd8eb999ef7bdd58d1ecdf"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r029-fr-6da908c03371c35f.webp",
+        "sha256": "6da908c03371c35f3781b46558727edeb749c53b925f7ae6ba5028d1fda61db6"
       }
     },
     {
@@ -1197,7 +1527,8 @@
       "printingId": "chrysalid_matrix_cm-r030",
       "title": {
         "de": "Insiderhandel",
-        "en": "Insider Trading"
+        "en": "Insider Trading",
+        "fr": "Insider Trading"
       },
       "artworkSHA256": "042d2c024d25db9eb2a18cf67382bd24a9b3b0a718584b629a4ee586f82b9a44",
       "printedSpecSHA256": "0de3382c107e241700a444aad5fa83aa2508d17c5502820f73f457d87eed6ee9",
@@ -1208,6 +1539,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r030-en-3e2f2d02222c38d3.webp",
         "sha256": "3e2f2d02222c38d30dbf3d5a03f6b6107d41e1d652fa8e13c4cda74b821a755e"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r030-fr-d40a815f16382b99.webp",
+        "sha256": "d40a815f16382b99e6009aa42b0c51307de24021c29800b4dd3b14b8a587f11c"
       }
     },
     {
@@ -1215,7 +1550,8 @@
       "printingId": "chrysalid_matrix_cm-r031",
       "title": {
         "de": "Rekombinanter Quellcode",
-        "en": "Recombinant Source Code"
+        "en": "Recombinant Source Code",
+        "fr": "Recombinant Source Code"
       },
       "artworkSHA256": "7a0c9ed5c405d4d97dae99bb33c0bfa5c4a83e0cf8117d4cd877a853cff8cb59",
       "printedSpecSHA256": "743c449794a34aafad5f1871e001bebee2dbf850991f71df99bd5bea244eb60f",
@@ -1226,6 +1562,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r031-en-05fb8a45f421cc60.webp",
         "sha256": "05fb8a45f421cc60eea611d7e466d759b003291228fbbbc953eee18194e4cfc0"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r031-fr-f0ee6c4d719fc73d.webp",
+        "sha256": "f0ee6c4d719fc73dee2e46b8d4a0997371ad2c2d00d9d2e54003a1220e13e11a"
       }
     },
     {
@@ -1233,7 +1573,8 @@
       "printingId": "chrysalid_matrix_cm-r032",
       "title": {
         "de": "Videorechte",
-        "en": "Vid Rights"
+        "en": "Vid Rights",
+        "fr": "Vid Rights"
       },
       "artworkSHA256": "5515e67828faa1bbb9cff8531dca6f9a0c8e98b5335850fa7716eb9b312e8440",
       "printedSpecSHA256": "cbb2dd5d1679cf3f8b88347f5768ba8f802a9b0fc8b038e0d1bc68a0985693f1",
@@ -1244,6 +1585,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r032-en-d066306a543fa604.webp",
         "sha256": "d066306a543fa604077685016400318db18b293d4a4ddeb7897dc8e676435706"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r032-fr-7a33fb3512a06220.webp",
+        "sha256": "7a33fb3512a06220289dd26b6276e6fac1417e61170f88b78d1c588b19493567"
       }
     },
     {
@@ -1251,7 +1596,8 @@
       "printingId": "chrysalid_matrix_cm-r033",
       "title": {
         "de": "Resonanzschwingungen",
-        "en": "Sympathetic Vibrations"
+        "en": "Sympathetic Vibrations",
+        "fr": "Sympathetic Vibrations"
       },
       "artworkSHA256": "18a080fba8074783354c9ced6f2696a7cd3dcbd51c4546d91bf786892e2f9905",
       "printedSpecSHA256": "a0db1e1ce58dd9c5081c656a560a1a288c7d5cce0159e1237c21f7ff0e6d167f",
@@ -1262,6 +1608,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r033-en-7e99b2f73744f012.webp",
         "sha256": "7e99b2f73744f012fa791436239c8dea30663a90a689632e98111eedbb090787"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r033-fr-4263bc63db3a8462.webp",
+        "sha256": "4263bc63db3a8462204b1e6d17a163670d0688b891891721c8063df4af9d01c1"
       }
     },
     {
@@ -1269,7 +1619,8 @@
       "printingId": "chrysalid_matrix_cm-r034",
       "title": {
         "de": "Was du nicht weißt",
-        "en": "What You Don’t Know"
+        "en": "What You Don’t Know",
+        "fr": "What You Don’t Know"
       },
       "artworkSHA256": "88534e7b5d760cdedf70ed493ff7f72563c979676a3fad45c2e58128947110f9",
       "printedSpecSHA256": "4a093afe21539e3c79f85f52152e2094b80b124b2b3b27996053aa9aea2e46e4",
@@ -1280,6 +1631,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r034-en-9e78efba493f6e02.webp",
         "sha256": "9e78efba493f6e02aa3253849cc9beaba39ce7b16655a1b8efffcf026d1be078"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r034-fr-925f37f7bbc628da.webp",
+        "sha256": "925f37f7bbc628da25ee03de82bc22dcc0b0ae6a13f27d0c796df81cad03dec4"
       }
     },
     {
@@ -1287,7 +1642,8 @@
       "printingId": "chrysalid_matrix_cm-r035",
       "title": {
         "de": "Rekonstruiertes Anforderungsformular",
-        "en": "Requisition Form Rebuild"
+        "en": "Requisition Form Rebuild",
+        "fr": "Requisition Form Rebuild"
       },
       "artworkSHA256": "869ab76a3a5c4e871ea65627c94c70f7e076d6f59d3a6d563fe252e6b68305d0",
       "printedSpecSHA256": "c36f5ff6b7d030562978aec763e1d44e862d9397c49b707400c39315de5ee579",
@@ -1298,6 +1654,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r035-en-cd15e6f6dbcf2cec.webp",
         "sha256": "cd15e6f6dbcf2cecd46e2de0fedf6167fa960d8bad680a3eda5bb2c74db70578"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r035-fr-88d24c9e224a60b4.webp",
+        "sha256": "88d24c9e224a60b4cfba786b63eac530cf2d5ef8caf16fd624f2b36b04d76324"
       }
     },
     {
@@ -1305,7 +1665,8 @@
       "printingId": "chrysalid_matrix_cm-r036",
       "title": {
         "de": "Ein Freund eines Freundes eines Freundes",
-        "en": "Friend of a Friend of a Friend"
+        "en": "Friend of a Friend of a Friend",
+        "fr": "Friend of a Friend of a Friend"
       },
       "artworkSHA256": "2b8561c8eaeb26b5d79cba22e15e1a715848ce64c6f14838bb7fcb85e6977679",
       "printedSpecSHA256": "769ee4fa300c0440d2bca0a88cd94d00f5b8d1ab66ca4b81620bb8bad1f236f0",
@@ -1316,6 +1677,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r036-en-5b7ac1e831f1dc0b.webp",
         "sha256": "5b7ac1e831f1dc0b7c2247ffd3a5d9fb4688ce08040e53b4f740947809216a1f"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r036-fr-f0695f86c34223df.webp",
+        "sha256": "f0695f86c34223df37da51d23e1c54b389bf033ba506e2fbd1187187e5cb8af3"
       }
     },
     {
@@ -1323,7 +1688,8 @@
       "printingId": "chrysalid_matrix_cm-r037",
       "title": {
         "de": "Trotz oder Tücke?",
-        "en": "Spite or Malice?"
+        "en": "Spite or Malice?",
+        "fr": "Spite or Malice?"
       },
       "artworkSHA256": "1f5b55da52bc3e8cd681f5e10f6614d69ab0e55efc21b15294675331dcc004c1",
       "printedSpecSHA256": "14cc78df74c5a98e16587cd1f4621812a7dab5591f9a84d83b59aa6ba1dd0ca8",
@@ -1334,6 +1700,10 @@
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r037-en-7ff8de096452d145.webp",
         "sha256": "7ff8de096452d1459f994586c00c583a01639b37442a001911b0c64787afc132"
+      },
+      "fr": {
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r037-fr-b7fdc225efcd4e06.webp",
+        "sha256": "b7fdc225efcd4e061b1dbd4772a06506bdfbda3159eb19d7ffeb9bdfac9edfd6"
       }
     }
   ]

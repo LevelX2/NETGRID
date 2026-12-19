@@ -5,6 +5,8 @@ import {
 } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import { validateRunnerNormalMaintenancePreparationQuote } from "./runner-normal-maintenance-preparation-facts";
 
 const integer = (v: unknown): v is number =>
   typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
@@ -16,8 +18,10 @@ export function validateRunnerMaintenanceHandRepairQuote(action: LegalAction) {
     Object.keys(q).length !== 8 ||
     q.schemaVersion !== "runner-maintenance-hand-repair-v1" ||
     !integer(q.stateVersion) ||
-    typeof q.actionId !== "string" || q.actionId.length === 0 ||
-    typeof q.sourceCardInstanceId !== "string" || q.sourceCardInstanceId.length === 0 ||
+    typeof q.actionId !== "string" ||
+    q.actionId.length === 0 ||
+    typeof q.sourceCardInstanceId !== "string" ||
+    q.sourceCardInstanceId.length === 0 ||
     action.side !== "runner" ||
     action.type !== "repair_card" ||
     q.actionId !== action.actionId ||
@@ -70,7 +74,8 @@ export function currentRunnerHandRepairFacts(
     input.playerView.timingPoint !== "runner_action.main" ||
     q.stateVersion !== input.playerView.stateVersion ||
     !source?.maintenance ||
-    source.owner !== "runner" || source.controller !== "runner" ||
+    source.owner !== "runner" ||
+    source.controller !== "runner" ||
     source.definitionId !== q.sourceDefinitionId ||
     input.playerView.own.maxHandSize !== q.handLimitBefore
   )
@@ -81,6 +86,46 @@ export function applyRunnerHandRepairFacts(
   candidate: ActionSemanticCandidate,
   action: LegalAction,
 ): ActionSemanticCandidate {
+  if (
+    action.type === "repair_card" &&
+    action.side === "runner" &&
+    candidate.sourceDefinitionId !== undefined &&
+    planningCardByDefinitionId(candidate.sourceDefinitionId)?.engine
+      .uniqueDirectLongtail?.kind === "runner_start_grip_install_then_overload"
+  ) {
+    const repair = validateRunnerNormalMaintenancePreparationQuote(action);
+    if (
+      repair?.complete &&
+      repair.mode === "normal_repair" &&
+      candidate.actionId === repair.actionId &&
+      candidate.sourceCardInstanceId === repair.sourceCardInstanceId &&
+      candidate.stateVersion === repair.stateVersion &&
+      action.payload?.cardId === repair.sourceCardInstanceId &&
+      candidate.actorSide === "runner" &&
+      candidate.semanticActionType === "card_state.repair" &&
+      candidate.costProfile.additionalCosts.length === 0 &&
+      candidate.costProfile.clickCost ===
+        action.costs.reduce((sum, c) => sum + (c.clicks ?? 0), 0) &&
+      candidate.costProfile.creditCost ===
+        (runnerMaintenancePayment(action)?.poolCredits ??
+          action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0)) &&
+      candidate.primaryProjectionStatus === "schema_gap" &&
+      candidate.projectionIssues.every(
+        (issue) => issue === "card_semantics_unavailable",
+      )
+    )
+      return {
+        ...candidate,
+        primaryProjectionStatus: "projected",
+        projectionIssues: [],
+        confidence: "high",
+        evidence: [
+          ...candidate.evidence,
+          "Normal repair restores the Runner start installation offer",
+        ],
+      };
+    return candidate;
+  }
   const q = validateRunnerMaintenanceHandRepairQuote(action);
   if (
     !q ||

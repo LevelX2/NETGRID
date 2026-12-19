@@ -4,6 +4,7 @@ import {
   PROTEUS_CARD_IDS,
   createRuntimeCardsById,
 } from "@netgrid/catalog";
+import additionalFr from "./card-rule-translations/additional.fr.json";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -66,7 +67,25 @@ describe("card rule translation catalogs", () => {
   });
 
   it("reports the current confirmed coverage without counting fallback text", () => {
-    expect(cardRuleTranslationCoverage()).toEqual({ de: 582, fr: 582 });
+    expect(cardRuleTranslationCoverage()).toEqual({
+      de: 582,
+      fr: 582 + Object.keys(additionalFr).length,
+    });
+  });
+
+  it("resolves each additional French rule for its runtime card", () => {
+    const cards = createRuntimeCardsById();
+    for (const [id, rules] of Object.entries(additionalFr)) {
+      const card = cards[id]!;
+      expect(
+        cardRulesText({
+          definitionId: card.catalogCardId,
+          englishRulesText: card.text,
+          locale: "fr",
+          localizations: card.localizations,
+        }),
+      ).toBe(rules);
+    }
   });
 
   it("resolves each translated card to the current text in the selected language", () => {

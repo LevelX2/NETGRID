@@ -17,7 +17,14 @@ import {
   nextTradeTurn,
   preparedTrade,
 } from "../../../../packages/engine/src/test-fixtures/reserve-trade-fixture";
-import { choiceOptionPresentationLabel } from "../../app/action-board-ui";
+import { reserveFixture } from "../../../../tests/cards/rez-reserves/fixture";
+import { apply as applyActionByType } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { boardOverlayVisibility } from "../match-session/match-overlay-presentation";
+import {
+  choiceOptionPresentationLabel,
+  runWindowActions,
+  splitLegalActions,
+} from "../../app/action-board-ui";
 import {
   apply,
   fixture,
@@ -36,7 +43,7 @@ const messages = { de, en, fr };
 const presentations = Object.fromEntries(
   listPublicCardViews()
     .filter((card) =>
-      [108, 351, 694, 703, 1238].includes(card.cardDefinitionId),
+      [108, 351, 657, 694, 703, 1238, 1317].includes(card.cardDefinitionId),
     )
     .map((card) => [card.cardDefinitionId, card]),
 );
@@ -105,6 +112,58 @@ function maintenanceChoice() {
     ),
   );
 }
+
+describe("ICE rez payment during approach", () => {
+  const fixture = reserveFixture({
+    iceTitle: "Tribunal",
+    station: true,
+    cash: 4,
+  });
+  const state = applyActionByType(
+    fixture.state,
+    "corp",
+    (a) => a.type === "rez_ice",
+  );
+  const view = buildMatchPlayerOffer(getPlayerView(state, "corp"));
+
+  it.each([
+    ["classic docked", false, false, false],
+    ["classic floating", false, true, false],
+    ["playmat docked", true, false, false],
+    ["playmat floating", true, true, false],
+    ["phone", true, true, true],
+  ] as const)(
+    "keeps the payment form available on %s",
+    (_, columns, floating, phoneBoard) => {
+      const inlineRun = phoneBoard || (columns && !floating);
+      const { showFloatingActionPanel, showRunWindow } = boardOverlayVisibility(
+        {
+          activeMatchIsGame: true,
+          matchEnded: false,
+          hasView: true,
+          phoneBoard,
+          floating,
+          runActive: !!view.run,
+          inlineRun,
+          pendingChoice: !!view.pendingChoice,
+          floatingPanelNeededDuringRun: !!view.pendingChoice,
+        },
+      );
+      const runActions = runWindowActions(view, view.legalActions);
+      const { primaryActions } = splitLegalActions(view.legalActions);
+      const legalActions =
+        showFloatingActionPanel || (inlineRun && showRunWindow)
+          ? primaryActions.filter(
+              (a) => !runActions.some((r) => r.actionId === a.actionId),
+            )
+          : primaryActions;
+      const html = renderPanel({ ...view, legalActions }, "de", "de");
+      expect(html).toContain('data-testid="ice-rez-payment-choice"');
+      expect(html).toContain("mindestens 2 Credits");
+      expect(html).toContain("Zahlung bestätigen");
+    },
+  );
+});
 
 describe("decision source card", () => {
   it.each(["de", "en", "fr"] as const)(

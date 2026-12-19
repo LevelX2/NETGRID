@@ -1,6 +1,6 @@
 // Measure complete card text against the shared frame geometry.
-export async function layoutCardFaces(page, cards) {
-  return page.evaluate((cards) => {
+export async function layoutCardFaces(page, cards, { titlesOnly = false } = {}) {
+  return page.evaluate(({ cards, titlesOnly }) => {
     const ctx = document.createElement("canvas").getContext("2d");
     const width = (text, font, size, bold = false, italic = false) => {
       ctx.font = `${italic ? "italic " : ""}${bold ? "bold " : ""}${size}px ${font}`;
@@ -37,8 +37,22 @@ export async function layoutCardFaces(page, cards) {
           titleFont,
         );
         const titleFitWidth = titleWidth > g.title.width ? g.title.width : null;
-        if (titleFitWidth !== null && titleFitWidth / titleWidth < 0.9)
+        if (titleFitWidth !== null && titleFitWidth / titleWidth < 0.9) {
+          if (titlesOnly) {
+            // Same two-line field as the studio. The prep frame has a bevel on the left.
+            const inset = card.family === "prep" ? 19 : 0;
+            const options = [];
+            for (const match of card.title.matchAll(/ /gu)) {
+              const lines = [card.title.slice(0, match.index), card.title.slice(match.index + 1)];
+              const longest = Math.max(...lines.map((line) => width(line, "Impact", titleFont)));
+              if (longest <= g.title.width - inset) options.push({ lines, longest });
+            }
+            options.sort((a, b) => a.longest - b.longest);
+            if (options.length) return [card.id, { titleFont, lines: options[0].lines, inset }];
+          }
           throw Error(`Title does not fit: ${card.id}`);
+        }
+        if (titlesOnly) return [card.id, { titleFont, titleFitWidth }];
         let typeFont = g.type.max;
         const typeWidth = (font) =>
           width(card.typeLabel, g.type.fontFamily, font, true) +
@@ -403,5 +417,5 @@ export async function layoutCardFaces(page, cards) {
         ];
       }),
     );
-  }, cards);
+  }, { cards, titlesOnly });
 }

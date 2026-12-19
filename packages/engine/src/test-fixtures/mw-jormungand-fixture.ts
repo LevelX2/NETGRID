@@ -1,5 +1,6 @@
 import { DEMO_DECKS } from "@netgrid/shared";
 import { createGameAfterSetup } from "../index";
+import { addRezzedCorpIceForTest } from "./index-test-helpers";
 import {
   apply,
   applyChoice,
@@ -44,4 +45,15 @@ export function jormungandFixture() {
     state = applyChoice(state, "runner", state.pendingChoice.options[0]!.id);
   }
   return { start, state, jorm, inner };
+}
+
+export function simultaneousConvoyFixture() {
+  const { start, jorm, inner } = jormungandFixture();
+  start.cardInstances[jorm]!.rezzed = true;
+  start.cardInstances[jorm]!.faceup = true;
+  const other = addRezzedCorpIceForTest(start, 1316, "hq", "second-convoy");
+  let state = apply(start, "runner", (a) => a.type === "end_turn");
+  while (state.pendingChoice?.source === "discard_phase")
+    state = applyChoice(state, "runner", state.pendingChoice.options[0]!.id);
+  return { start, state, jorm, inner, other };
 }
