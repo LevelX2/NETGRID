@@ -2,6 +2,23 @@
 
 Stand: 2026-12-19
 
+## Lernende Corporation
+
+Im Fortwahl-Piloten DOT-001 wechselte bei sieben von 80 Starts der Sieger.
+Für das Haupttraining waren mindestens acht erforderlich. Im regulären
+Spiel bleibt die klassische KI aktiv. Der [Arbeitsplan](../architecture/ai/corp-learning-plan.md)
+führt die Auswertung der 80 Geldzüge. In jedem erreichte nur ein Angebot
+die Strategiewahl. Die [Architekturprüfung](../architecture/ai/corp-linear-evaluation.md)
+zeigt die Vorauswahl in allen zehn Modulen. Die optionale
+[Entscheidungsdiagnose](../architecture/ai/corp-decision-diagnostics.md)
+erklärt im privaten Simulator den Weg bis zum ausgeführten Befehl.
+Der lokale Bericht steht unter `docs/Berichte/DOT-001/Bewertungsdiagnose.html`.
+Als Nächstes sollen im
+Simulator Wertung, Fortaufbau, Schutz und Finanzierung gemeinsam vor der
+Bindung verglichen werden. Der Entwurf für die lineare Bewertung ist
+noch nicht umgesetzt. Lokale Berichte unter
+`docs/Berichte/DOT-001/Geldzuege.md` und `docs/Berichte/DOT-001/Planvergleich.md`.
+
 ## Wartungsfenster in Revised Constructed
 
 Die [Deckbibliothek](../architecture/deck-library/README.md#wartungsfenster-in-revised-constructed)

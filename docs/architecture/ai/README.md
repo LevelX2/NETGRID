@@ -286,8 +286,11 @@ fachliche Idee steht ausdrücklich als offen in den Ownerverträgen.
   mit der automatischen Deckanalyse. Der [gepaarte Versuch](../../runbooks/corp-paired-training.md)
   ist einschließlich [Prüfung V2](../../runbooks/corp-paired-evaluation-v2-results.md)
   abgeschlossen. Die Modelle bleiben auf den Simulator beschränkt.
-  Der [Entwicklungsplan](learned-evaluation.md#fünf-große-entwicklungsschritte)
-  führt durch die vorangegangenen Versuche.
+  Der [Arbeitsplan nach dem Fortwahl-Piloten](corp-learning-plan.md)
+  trennt fehlende Planangebote, unvollständige Vorschauen und die
+  unabhängige Prüfung der Spielstärke.
+  Die [Prüfung der zehn Module](corp-linear-evaluation.md) erklärt die
+  aktuelle Vorauswahl und schlägt eine lineare Bewertung der Folgen vor.
 - [R&D-Zugriffsgedächtnis](rnd-access-memory.md): geordnete side-sichere Erinnerung.
 - [Simulations- und Evidenzmatrix](simulation-test-matrix.md): passende Nachweise.
 - [Arbeitsboard](../../activities/README.md): aktueller Umsetzungsauftrag.

@@ -1,8 +1,20 @@
 # Umsetzungsstrategie für eine lernende Corporation
 
-Stand 19.12.2026 · Pilot G2 pausiert · Kein Modell im regulären Spiel
+Stand 19.12.2026 · Fortwahl-Pilot abgeschlossen · Kein Modell im regulären Spiel
 
 ## Einstieg für die Fortsetzung
+
+Der [aktuelle Arbeitsplan](corp-learning-plan.md) beginnt mit den Stellen,
+an denen ein sinnvoller Plan verloren geht oder die Bewertung aussetzt.
+Die [Prüfung der zehn Module](corp-linear-evaluation.md) trennt die heutige
+Entscheidung vom vorgeschlagenen linearen Vergleich ganzer Wege.
+Der [Fortwahl-Pilot DOT-001](https://github.com/LevelX2/NETGRID/blob/29455f3f2675ffaa8a44415cfbc9204a7c5a26a8/docs/runbooks/corp-g2-fortwahl-results.md)
+lieferte bei 75 von 80 neuen Starts mindestens einen gültigen Vergleich.
+In sieben Fällen wechselte der Sieger. Die Mindestzahl von acht für
+das Haupttraining wurde verfehlt. Bei vier der sieben hätte der lineare
+G2-Zusatz am untersuchten Entscheidungspunkt wegen einer unvollständigen
+weiteren Option ausgesetzt. Die reguläre Corp und der Runner haben sich
+seit der Versuchsbasis `3c8970b2f5` weiterentwickelt.
 
 Die [unabhängige Prüfung V2](../../runbooks/corp-paired-evaluation-v2-results.md)
 aus [PR #33](https://github.com/LevelX2/NETGRID/pull/33) ist abgeschlossen.
@@ -11,8 +23,9 @@ Auf 39 gemeinsamen Starts gewann die deterministische Versuchsreferenz
 Die reguläre Corp bleibt aktiv. Ob das lineare Modell auf weiteren
 Deckfamilien hilft, ist offen.
 
-Der [G2-Zwischenstand](../../runbooks/corp-g2-entscheidung.md) umfasst 13
-abgeschlossene Pilotstarts. Für die Fortsetzung gelten das
+Der [frühere G2-Zwischenstand](../../runbooks/corp-g2-entscheidung.md)
+mit 13 abgeschlossenen Starts gehört zur getrennten ICE-Serie. Für die
+Versuchsbindung und Aufbewahrung gelten das
 [G2-Runbook](../../runbooks/corp-g2-learning.md) und die
 [öffentliche Sicherung der Trainingsdaten](../../runbooks/corp-g2-dot-sicherung.md).
 Dot sichert spätestens alle fünf abgeschlossenen Starts im selben Draft-PR.
@@ -4385,6 +4398,10 @@ prüfen. Die [Testmatrix](simulation-test-matrix.md) unterscheidet diese
 Nachweise von einer allgemeinen Aussage über Spielstärke.
 
 ### 6b. Vollständige freie Partien
+
+Die folgende Tabelle und der Zwei-Prozentpunkte-Vorschlag beschreiben
+den früheren Versuchsplan. Für G2 gelten die [Zuordnung von A, B und C
+und die aktuellen Grenzen](corp-learning-plan.md#5-spielstärke-unabhängig-prüfen).
 
 | Lauf | Corp | Runner | Zweck |
 | --- | --- | --- | --- |

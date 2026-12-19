@@ -1,5 +1,10 @@
 # Corporation G2: Entscheidung zum fortsetzbaren Zwischenstand
 
+Diese Entscheidung gilt für die ICE-Serie `g2-8ddc872261-ice-v1`.
+Der spätere [Fortwahl-Pilot mit 80 neuen Starts](../architecture/ai/corp-learning-plan.md)
+ist abgeschlossen und verfehlte die Trainingsfreigabe. Die beiden
+Serien haben unterschiedliche Spielstände und bleiben getrennt.
+
 **Status: pausiert, weil die Cloud das Arbeitsvolume mehrfach vollständig verloren hat.** Für eine reguläre Trainingsfreigabe fehlen weiterhin 67 vollständig geprüfte Pilotursprünge. Keine Parameter trainiert oder eingefroren; kein Modell aktiviert; unabhängige Prüfung nicht geöffnet.
 
 ## Was belegt ist
