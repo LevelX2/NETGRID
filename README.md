@@ -2,20 +2,22 @@
 
 # NETGRID
 
-NETGRID is a private, local-first web application for playing, testing, and analysing the classic Netrunner card game.
+As the Runner, break into data forts. As the Corp, decide which forts to protect with ICE and where to hide your agendas. NETGRID brings the classic Netrunner card game to your browser. Play a friend or take either side against the built-in AI.
 
-It combines a deterministic rules engine, private multiplayer, deck and card management, replays, a multilingual browser interface, and a built-in plan-first AI that can play both Runner and Corp.
+**V1.0 · Private pre-release**
 
-**Current product status:** V0.9 private pre-release.
+[Windows and LAN](docs/runbooks/windows-release-output.md) · [Private Linux server](docs/runbooks/linux-release-output.md) · [Run from source](#local-start)
 
-NETGRID is actively developed as a local application rather than operated as a public hosted service. APIs, storage formats, replay formats, and local runtime data may still change between versions.
+![Runner facing the Corp AI with cards in hand, data forts and the game log](docs/screenshots/en-runner.jpg)
+
+Play locally as a guest or invite others to your private server. You control the data. Storage and replay formats may change between versions.
 
 ## Highlights
 
 - Rules-enforced gameplay with server-authoritative legal actions.
 - Human vs Human, Human vs AI, and AI vs AI.
 - AI play as either Runner or Corp.
-- Original Set, Classic, and Proteus card pools.
+- Six card sets with NETGRID illustrations, playable alone or in combination.
 - German, English, and French user interface.
 - Private-link multiplayer over loopback, LAN, or a controlled private deployment.
 - Deck library, deck editor, card catalogue, standard decks, and deck guides.
@@ -102,7 +104,7 @@ AI decks may be:
 
 Custom AI decks are validated against the selected format and must contain AI-supported cards.
 
-### AI-supported card pools
+### Examples of AI-supported card pools
 
 | Selectable card pool             | Human play | AI play |
 | -------------------------------- | ---------: | ------: |
@@ -119,13 +121,9 @@ Further AI development primarily focuses on playing strength, additional reusabl
 
 ### Supported content
 
-NETGRID currently provides technically playable implementations for:
+Choose one or more sets from the Original Set, Proteus, Classic, Maintenance Window, Chrysalid Matrix and Repeat Intrusion Patterns. The deck picker takes your selection and the game format into account.
 
-- the Original Set;
-- the Classic add-on;
-- Proteus.
-
-Classic and Proteus can be enabled independently or together in addition to the Original Set.
+![Card catalogue showing a Corp agenda with its illustration, rules and stats](docs/screenshots/en-cards.jpg)
 
 Card-specific implementation data is maintained through the central `CardSpec` architecture. It serves as the project source for card metadata, structured effects, engine projections, and AI hints. The rules engine remains responsible for legality and execution.
 
@@ -150,7 +148,7 @@ Invalid personal drafts may be saved and edited, but only a successfully validat
 
 Guest decks remain local to the guest environment. Account decks are stored in the account database.
 
-Official card artwork is not distributed with NETGRID. Optional personal card images can be imported and managed locally.
+The screenshots use the included NETGRID cards. You can also import personal images locally. Official card artwork is not included.
 
 ## Multiplayer, accounts, and history
 
@@ -168,7 +166,9 @@ Live spectators can follow supported active matches through side-safe spectator 
 
 NETGRID can be used without an account in local guest mode.
 
-An optional invite-only account system adds:
+Pair your player name with one of 72 portraits. Your portrait stays the same when you switch between Runner and Corp.
+
+An account also gives you the following features.
 
 - personal deck storage;
 - private match history;
@@ -181,7 +181,7 @@ An optional invite-only account system adds:
 
 Accounts are deliberately separate from match capabilities. An account cookie does not authorise game actions, joining a match, or reconnecting to a match.
 
-The current account system does not provide public self-registration, email delivery, email verification, passkeys, two-factor authentication, or self-service password recovery.
+Administrators can copy a single-use link or, with SMTP configured, [send an invitation by email](docs/runbooks/account-alpha-operations.md#einladungen-per-e-mail) with the link and code. Whoever redeems it first gets access. NETGRID does not verify the recipient’s address at registration. Administrators handle password resets.
 
 ### Replays and analysis
 
@@ -215,7 +215,7 @@ Different clients may display the same match in different languages. Locale sele
 
 The localisation scope includes the application shell, accounts, match setup, lobbies, deck and card surfaces, the game board, actions, choices, result screens, chronicles, replays, user-facing errors, and maintenance navigation.
 
-Printed card titles, printed card rules text, flavour text, card images, technical identifiers, raw AI traces, and raw engine diagnostics are not translated.
+NETGRID cards are available in English, German and French. You can set the card language independently of the interface language.
 
 ## Local card images
 
@@ -429,7 +429,7 @@ NETGRID currently does not provide:
 - tournament administration;
 - public moderation tooling;
 - public self-registration;
-- email delivery or automatic password recovery;
+- automatic password recovery, email verification, passkeys or two-factor authentication
 - bundled official card artwork;
 - a compatibility guarantee for pre-release runtime data.
 

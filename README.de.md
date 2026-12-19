@@ -2,20 +2,22 @@
 
 # NETGRID
 
-NETGRID ist eine private, lokal ausgerichtete Webanwendung zum Spielen, Testen und Analysieren des klassischen Netrunner-Kartenspiels.
+Als Runner greifst du Datenforts an. Als Korp entscheidest du, welche davon du mit ICE schützt und wo du deine Agenden versteckst. NETGRID bringt das klassische Netrunner-Kartenspiel in den Browser. Spiele gegen einen Menschen oder übernimm eine Seite gegen die lokale KI.
 
-Die Anwendung verbindet eine deterministische Regel-Engine, privaten Mehrspielermodus, Karten- und Deckverwaltung, Replays, eine mehrsprachige Browseroberfläche und eine integrierte Plan-first-KI, die sowohl Runner als auch Korp spielen kann.
+**V1.0 · Private Vorabversion**
 
-**Aktueller Produktstand:** V0.9, private Vorabversion.
+[Windows und LAN](docs/runbooks/windows-release-output.md) · [Privater Linux-Server](docs/runbooks/linux-release-output.md) · [Lokaler Start aus dem Quellcode](#lokaler-start)
 
-NETGRID wird aktiv als lokale Anwendung entwickelt und nicht als öffentlich gehosteter Dienst betrieben. APIs, Speicherformate, Replayformate und lokale Laufzeitdaten können sich zwischen Versionen noch ändern.
+![Runner gegen die Korp-KI mit Handkarten, Datenforts und Spielchronik](docs/screenshots/de-runner.jpg)
+
+Spiele lokal als Gast oder lade andere auf deinen privaten Server ein. Die Daten bleiben unter deiner Kontrolle. Speicher- und Replayformate können sich zwischen Versionen ändern.
 
 ## Highlights
 
 - Regelgeführte Partien mit serverseitig autoritativen legalen Aktionen.
 - Mensch gegen Mensch, Mensch gegen KI und KI gegen KI.
 - KI-Spiel sowohl als Runner als auch als Korp.
-- Kartenpools Originalset, Classic und Proteus.
+- Sechs frei kombinierbare Kartensets mit NETGRID-Illustrationen.
 - Benutzeroberfläche auf Deutsch, Englisch und Französisch.
 - Privater Mehrspielermodus per Einladungslink über Loopback, LAN oder eine kontrollierte private Bereitstellung.
 - Deckbibliothek, Deckeditor, Kartenkatalog, Standarddecks und Deckanleitungen.
@@ -102,7 +104,7 @@ KI-Decks können:
 
 Eigene KI-Decks werden gegen das ausgewählte Format validiert und dürfen nur KI-unterstützte Karten enthalten.
 
-### KI-unterstützte Kartenpools
+### Beispiele für Kartenpools mit KI-Unterstützung
 
 | Auswählbarer Kartenpool         | Menschliches Spiel | KI-Spiel |
 | ------------------------------- | -----------------: | -------: |
@@ -119,13 +121,9 @@ Die weitere KI-Entwicklung konzentriert sich vor allem auf Spielstärke, zusätz
 
 ### Unterstützte Inhalte
 
-NETGRID stellt derzeit technisch spielbare Implementierungen bereit für:
+Du kannst eines oder mehrere Sets wählen. Der Katalog umfasst das Originalset, Proteus, Classic, Wartungsfenster, Chrysalid Matrix und Repeat Intrusion Patterns. Die Deckauswahl berücksichtigt die gewählten Sets und das Spielformat.
 
-- das Originalset;
-- die Classic-Erweiterung;
-- Proteus.
-
-Classic und Proteus können zusätzlich zum Originalset unabhängig voneinander oder gemeinsam aktiviert werden.
+![Katalog mit Kartenillustration, Regeltext und Werten einer Korp-Agenda](docs/screenshots/de-cards.jpg)
 
 Kartenspezifische Implementierungsdaten werden über die zentrale `CardSpec`-Architektur gepflegt. Sie ist die Projektquelle für Kartenmetadaten, strukturierte Effekte, Engine-Projektionen und KI-Hints. Für Legalität und Ausführung bleibt die Regel-Engine verantwortlich.
 
@@ -150,7 +148,7 @@ Ungültige persönliche Entwürfe dürfen gespeichert und weiterbearbeitet werde
 
 Gastdecks verbleiben in der lokalen Gastumgebung. Accountdecks werden in der Accountdatenbank gespeichert.
 
-Offizielle Kartenillustrationen werden nicht mit NETGRID ausgeliefert. Eigene Kartenbilder können optional lokal importiert und verwaltet werden.
+Die Abbildungen zeigen die mitgelieferten NETGRID-Karten. Eigene Bilder kannst du zusätzlich lokal importieren. Offizielle Kartenillustrationen sind nicht enthalten.
 
 ## Mehrspieler, Accounts und Historie
 
@@ -168,7 +166,9 @@ Live-Zuschauer können unterstützte laufende Matches über side-sichere Zuschau
 
 NETGRID kann ohne Account im lokalen Gastmodus verwendet werden.
 
-Ein optionales, einladungsbasiertes Accountsystem ergänzt:
+Dein Spielername und eines von 72 Porträts bilden dein Profil. Das Porträt bleibt gleich, wenn du zwischen Runner und Korp wechselst.
+
+Mit einem Konto stehen dir weitere Funktionen zur Verfügung.
 
 - persönliche Deckspeicherung;
 - private Matchhistorie;
@@ -181,7 +181,7 @@ Ein optionales, einladungsbasiertes Accountsystem ergänzt:
 
 Accounts sind bewusst von Matchberechtigungen getrennt. Ein Account-Cookie berechtigt weder zu Spielaktionen noch zum Beitritt oder zur Wiederverbindung mit einem Match.
 
-Das aktuelle Accountsystem bietet keine öffentliche Selbstregistrierung, keinen E-Mail-Versand, keine E-Mail-Verifikation, keine Passkeys, keine Zwei-Faktor-Authentifizierung und keine selbstständige Passwortwiederherstellung.
+Administratoren können einen Einmal-Link kopieren oder bei eingerichtetem SMTP-Versand eine [Einladung mit Link und Code per E-Mail senden](docs/runbooks/account-alpha-operations.md#einladungen-per-e-mail). Wer die Einladung zuerst einlöst, erhält den Zugang. NETGRID prüft die E-Mail-Adresse beim Einlösen nicht. Passwörter setzt die Administration zurück.
 
 ### Replays und Analyse
 
@@ -215,7 +215,7 @@ Verschiedene Clients können dasselbe Match in unterschiedlichen Sprachen anzeig
 
 Der Übersetzungsumfang umfasst App-Rahmen, Accounts, Matchstart, Lobbys, Deck- und Kartenflächen, Spielbrett, Aktionen, Auswahlfenster, Ergebnisanzeigen, Chronik, Replays, nutzerseitige Fehler und Maintenance-Navigation.
 
-Gedruckte Kartentitel, gedruckter Regeltext, Flavourtext, Kartenbilder, technische IDs, rohe KI-Traces und rohe Engine-Diagnosen werden nicht übersetzt.
+Für die NETGRID-Karten stehen deutsche, englische und französische Fassungen zur Auswahl. Die Kartensprache lässt sich unabhängig von der Sprache der Oberfläche einstellen.
 
 ## Lokale Kartenbilder
 
@@ -419,7 +419,7 @@ NETGRID bietet derzeit nicht:
 - Turnierverwaltung;
 - öffentliche Moderationswerkzeuge;
 - öffentliche Selbstregistrierung;
-- E-Mail-Versand oder automatische Passwortwiederherstellung;
+- automatische Passwortwiederherstellung, E-Mail-Verifikation, Passkeys oder Zwei-Faktor-Authentifizierung
 - mitgelieferte offizielle Kartenillustrationen;
 - eine Kompatibilitätsgarantie für Laufzeitdaten der Vorabversion.
 
