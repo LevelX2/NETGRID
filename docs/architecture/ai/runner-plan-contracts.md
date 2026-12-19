@@ -3538,6 +3538,13 @@ private Auswahl bleibt unter dem ursprünglichen Executor und dessen gebundener
 aufgedeckten eigenen Optionen; eine unbekannte Stack-Reihenfolge wird nicht
 vorweggenommen.
 
+Auch eine bestätigte `RunnerRecycleDrawProjection` mit positivem Bruttozug
+bindet die Auswahl vor dem Mischen an die gewählte Ereignisaktion und ihren
+ausführenden Plan. Die installierte Filterkarte ist die Quelle der späteren
+Auswahl. Die Engine liefert dafür die ursprüngliche Aktions-ID und die jetzt
+sichtbaren gezogenen Karten. Eine fehlende oder abweichende Bindung führt
+weiterhin zu `window_origin_missing`.
+
 Der Review zum zusätzlichen Filterwert (2026-09-13) führt bewusst keinen
 allgemeinen Draw-Bonus ein. Owner für allgemeine Rotation ist die
 Handentwicklung; eine konkrete Breaker-Suche bleibt beim Coverage-Parent.

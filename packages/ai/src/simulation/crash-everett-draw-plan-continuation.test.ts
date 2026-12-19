@@ -4,6 +4,8 @@ import {
   createGameAfterSetup,
   getLegalActions,
   getPlayerView,
+  hashGameState,
+  replayEvents,
 } from "@netgrid/engine";
 import type {
   CardInstanceId,
@@ -28,6 +30,68 @@ const CRASH_EVERETT = 369;
 const CITY_SURVEILLANCE = 525;
 
 describe("Crash Everett draw-plan continuation", () => {
+  it("binds a post-shuffle private draw choice to the event that recycled the grip", () => {
+    resetResidentPlanPortfolioMemory();
+    const source = deck("proteus_runner_rd_bad_publicity_2026_05_25");
+    const runnerDeck = {
+      ...source,
+      cards: source.cards.map((c) => (c.id === 320 ? { ...c, id: 313 } : c)),
+    };
+    const state = toRunnerTurn(
+      createGameAfterSetup({
+        seed: "recycle-replacement-origin",
+        runnerDeck,
+        corpDeck: deck("proteus_corp_region_fast_score_2026_05_25"),
+      }),
+    );
+    state.runner.credits = 10;
+    const filter = moveRunnerCardToGrip(state, CRASH_EVERETT);
+    const recycle = moveRunnerCardToGrip(state, 313);
+    const initial = applyLegal(
+      state,
+      "runner",
+      getLegalActions(state, "runner").find(
+        (a) => a.type === "install_card" && a.source === filter,
+      ),
+    );
+    initial.runner.clicks = 1;
+    const input = decisionInput(initial, runnerDeck, "recycle");
+    const legalActions = input.legalActions.filter((a) => a.source === recycle);
+    expect(legalActions).toHaveLength(1);
+    const play = chooseRunnerAction({
+      ...input,
+      legalActions,
+      playerView: { ...input.playerView, legalActions },
+    });
+    expect(play.actionId).toBe(legalActions[0]!.actionId);
+    const drawn = applyDecision(initial, "runner", play);
+    const choice = decisionInput(drawn, runnerDeck, "recycle-choice");
+    expect(choice.playerView.pendingChoice?.continuation).toMatchObject({
+      family: "runner_hidden_draw_keep_or_top_replacement",
+      sourceCardInstanceId: filter,
+      originActionId: play.actionId,
+    });
+    expect(drawn.runner.grip).toHaveLength(6);
+    expect(
+      residentPlanPortfolioSnapshot(choice)?.selectedActionOrigin,
+    ).toMatchObject({
+      selectedActionId: play.actionId,
+      selectedAtStateVersion: initial.stateVersion,
+      immediateChoicePolicy: "trash_lowest_visible_drawn_card",
+    });
+    const pick = chooseRunnerAction(choice);
+    expect(pick.fallbackUsed).toBe(false);
+    expect(pick.selectedChoices?.selectedOptionIds).toHaveLength(1);
+    const after = applyDecision(drawn, "runner", pick);
+    expect(after.runner.grip).toHaveLength(5);
+    const replay = replayEvents(
+      initial,
+      after.eventLog.slice(initial.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    if (replay.ok) expect(hashGameState(replay.state)).toBe(hashGameState(after));
+  });
+
   it.each([0, 2, 5, 6])(
     "keeps an available central pressure route ahead of generic filtering with %s cards",
     (handCount) => {
