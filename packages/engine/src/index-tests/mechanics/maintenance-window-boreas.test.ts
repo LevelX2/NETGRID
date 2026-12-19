@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { cardSpec as boreasSpec } from "../../../../cards/src/specs/maintenance-window/mw_c06_boreas.card-spec";
 import type { CardInstanceId, GameState, Side } from "@netgrid/shared";
 import {
   createGameAfterSetup,
@@ -174,7 +175,9 @@ describe("Maintenance Window pilot: Boreas", () => {
       "corp",
       (action) => action.type === "rez_ice" && action.source === boreas,
     );
-    expect(state.corp.credits).toBe(creditsBeforeRez - 3);
+    expect(state.corp.credits).toBe(
+      creditsBeforeRez - boreasSpec.engine.characteristics.numeric.rezCost,
+    );
     expect(visibleIce(state, boreas)).toMatchObject({
       known: true,
       strength: 4,

@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
+import { cardSpec as hourglass } from "../../../../cards/src/specs/maintenance-window/mw_c44_hourglass.card-spec";
 import {
   getLegalActions,
   getPlayerView,
@@ -29,9 +30,10 @@ import {
   deployIceReserve,
 } from "../../test-fixtures/ice-reserve-fixture";
 
+const hourglassPrice = hourglass.engine.characteristics.numeric.rezCost;
 it.each([
-  [3, 0],
-  [2, 1],
+  [hourglassPrice, 0],
+  [hourglassPrice - 1, 1],
 ])("projects automatic ICE credits (%i) before paying cash", (bits, cash) => {
   const f = scoredIceReserveFixture(705, [656]);
   const state = scoreReserve(f.state, f.source);
@@ -53,6 +55,17 @@ it.each([
     q.targets.find((t: { serverId: string }) => t.serverId === "hq"),
   ).toMatchObject({ complete: true, rezCredits: cash });
   expect(hashState(state)).toBe(before);
+  if (cash > 0) {
+    state.corp.credits = cash - 1;
+    const short = JSON.parse(
+      String(
+        getLegalActions(state, "corp")[0]!.payload?.corpIceReserveQuoteJson,
+      ),
+    );
+    expect(
+      short.targets.find((t: { serverId: string }) => t.serverId === "hq"),
+    ).toMatchObject({ complete: false, reason: "ice_rez_unfunded" });
+  }
 });
 
 afterEach(() => vi.restoreAllMocks());

@@ -1,4 +1,5 @@
 import { serializedDefinitionReferences } from "../../test-fixtures/serialized-definition-references";
+import { cardSpec as shipment } from "../../../../cards/src/specs/maintenance-window/mw_r74_wheres-the-shipment.card-spec";
 import { describe, expect, it } from "vitest";
 import type { CardInstanceId, GameState } from "@netgrid/shared";
 import {
@@ -88,7 +89,6 @@ function assertReplay(initial: GameState, state: GameState) {
 
 describe("fixed-fort run-event benefits after deflection", () => {
   it.each([
-    [1248, "hq", 1],
     [296, "hq", 1],
     [317, "hq", 0],
     [318, "hq", 0],
@@ -125,6 +125,40 @@ describe("fixed-fort run-event benefits after deflection", () => {
       assertReplay(initial, state);
     },
   );
+
+  it("keeps the freely chosen shipment reward at the actual fort after deflection", () => {
+    const { state, eventId, agendaId } = setup(
+      shipment.identity.cardDefinitionId,
+      "hq",
+    );
+    const initial = structuredClone(state);
+    const redirected = redirect(state, eventId, "hq");
+    expect(redirected.run?.successfulRunEffectTargetServerId).toBeUndefined();
+    const price = shipment.engine.characteristics.playCost.credits;
+    const reward =
+      shipment.engine.abilities[0]!.effects[0]!
+        .successfulRunBeforeAccessCreditGain;
+    expect(redirected.runner.credits).toBe(initial.runner.credits - price);
+    expect(JSON.stringify(getPlayerView(redirected, "runner"))).not.toContain(
+      agendaId,
+    );
+    let next = apply(redirected, "runner", (a) => a.type === "continue_run");
+    expect(next.run).toMatchObject({
+      attackedServerId: "r1",
+      successful: true,
+      accessCount: 1,
+      phase: "access",
+    });
+    expect(next.runner.credits).toBe(initial.runner.credits - price + reward);
+    expect(next.pendingChoice).toBeUndefined();
+    next = apply(next, "runner", (a) => a.type === "access_card");
+    next = apply(next, "runner", (a) => a.type === "steal_agenda");
+    expect(next.runner.scoreArea).toContain(agendaId);
+    expect(next.runner.credits).toBe(initial.runner.credits - price + reward);
+    expect(next.run).toBeUndefined();
+    expect(next.runnerTurnFlags?.lastSuccessfulRunServerId).toBe("r1");
+    assertReplay(initial, next);
+  });
 
   it("keeps a freely chosen run's successful replacement after deflection", () => {
     const fixture = setup(163, "hq");

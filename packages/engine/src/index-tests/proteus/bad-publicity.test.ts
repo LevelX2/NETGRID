@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { cardSpec as poisonedWater } from "../../../../cards/src/specs/proteus/onr_proteus_117_poisoned-water-supply.card-spec";
 import {
   applyAction,
   checkWinConditions,
@@ -629,7 +630,11 @@ describe("Proteus Phase 2d Installed-Connection Bad Publicity Cost", () => {
       connections,
     );
     const prep = moveRunnerCardToGrip(state, POISONED_WATER_SUPPLY);
-    state.runner.credits = 10;
+    const playPrice = poisonedWater.engine.characteristics.playCost.credits;
+    state.runner.credits = connections.reduce(
+      (total, id) => total + CARD_DEFINITIONS_BY_ID[id]!.installCost!,
+      playPrice,
+    );
     state.runner.clicks = 4;
     const installed: CardInstanceId[] = [];
     for (const definitionId of connections) {
@@ -642,12 +647,14 @@ describe("Proteus Phase 2d Installed-Connection Bad Publicity Cost", () => {
       );
       installed.push(cardId);
     }
+    expect(state.runner.credits).toBe(playPrice);
     state = apply(
       state,
       "runner",
       (action) =>
         action.type === "play_event" && action.payload?.cardId === prep,
     );
+    expect(state.runner.credits).toBe(0);
     expect(state.pendingChoice?.options.map((option) => option.value)).toEqual(
       expect.arrayContaining(installed),
     );

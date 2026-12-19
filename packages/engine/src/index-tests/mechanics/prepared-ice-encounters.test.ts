@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
+import { cardSpec as analyzer } from "../../../../cards/src/specs/maintenance-window/mw_r66_pulse-l2-logic-analyzer.card-spec";
 import * as engineCards from "@netgrid/cards/engine";
 import {
   applyAction,
@@ -60,7 +61,7 @@ function replay(before: GameState, after: GameState) {
   expect(hashState(result.state)).toBe(hashState(after));
 }
 
-it("installs for 2, pays once, exposes without rez, then spends the measurement for one encounter", () => {
+it("pays the printed install and measurement costs once, exposes without rez and spends the measurement for one encounter", () => {
   const f = preparedIceFixture(false);
   f.state.cardInstances[f.ice]!.faceup = false;
   f.state.cardInstances[f.ice]!.rezzed = false;
@@ -70,13 +71,18 @@ it("installs for 2, pays once, exposes without rez, then spends the measurement 
     "runner",
     (a) => a.type === "install_card" && a.source === f.source,
   );
-  expect(state.runner.credits).toBe(10);
+  const installed =
+    before.runner.credits - analyzer.engine.characteristics.numeric.installCost;
+  const measurement = analyzer.engine.abilities[0]!.costs.find(
+    (cost) => cost.kind === "credit",
+  )!;
+  expect(state.runner.credits).toBe(installed);
   const offered = getLegalActions(state, "runner").find(
     (a) => a.source === f.source,
   )!;
   expect(JSON.stringify(offered)).not.toContain(f.ice);
   state = measureIce(state);
-  expect(state.runner.credits).toBe(9);
+  expect(state.runner.credits).toBe(installed - measurement.amount);
   expect(state.runner.clicks).toBe(2);
   expect(state.preparedIceEncounters).toMatchObject([
     { targetIceId: f.ice, amount: -2, runId: null },
@@ -86,7 +92,7 @@ it("installs for 2, pays once, exposes without rez, then spends the measurement 
     "expose_installed_card_review:",
   );
   state = finishMeasurementReview(state);
-  expect(state.runner.credits).toBe(9);
+  expect(state.runner.credits).toBe(installed - measurement.amount);
   state = encounterMeasuredIce(state);
   expect(state.preparedIceEncounters).toBeUndefined();
   expect(state.run?.encounterIceStrengthBonuses).toMatchObject([
