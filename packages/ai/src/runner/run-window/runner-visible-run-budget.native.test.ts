@@ -369,6 +369,23 @@ it("reserves trash credits for an accessed scoring upgrade that remains installe
     }),
   );
   expect(JSON.stringify(remote)).not.toContain(unobserved);
+  // One visible rez (3), two basic advances (2), and two repriced bonuses (4).
+  for (const [credits, capacity] of [
+    [8, 3],
+    [9, 4],
+  ] as const) {
+    const projected = structuredClone(state);
+    projected.corp.credits = credits;
+    const visible = nativeInput(projected, "runner").playerView.servers.find(
+      (s) => s.id === "r1",
+    )!;
+    expect(
+      visible.runnerScoringRemoteTrashQuote!.alternatives.find(
+        (line) => !line.removedSourceIds.length,
+      )?.maxAdvancement,
+    ).toBe(capacity);
+    expect(JSON.stringify(visible)).not.toContain(unobserved);
+  }
   expect(
     nativeInput(state, "corp").playerView.servers.find((s) => s.id === "r1"),
   ).not.toHaveProperty("runnerScoringRemoteTrashQuote");

@@ -58,6 +58,64 @@ function scoringFort() {
   s.runner.clicks = 1;
   return { s, source };
 }
+it.each([
+  // Full capacity requires two basic advances plus all active bonuses.
+  [1, 3, 3, 2, 3],
+  [1, 2, 2, 2, undefined],
+  [2, 6, 4, 3, 6],
+  [2, 5, 3, 3, 6],
+  [3, 11, 5, 4, 9],
+  [3, 10, 4, 4, 9],
+  // Trashing one copy can make *more* counters affordable.
+  [2, 3, 2, 3, undefined],
+  [3, 6, 3, 4, 9],
+] as const)(
+  "recomputes visible capacity before and during a breach of %i copies with %i Corp credits",
+  (copies, credits, before, afterOne, reserve) => {
+    const { s } = scoringFort();
+    for (let i = 1; i < copies; i++)
+      addRezzedCorpRootForTest(s, 722, "r1", "accelerator-" + i);
+    s.corp.credits = credits;
+    const input = nativeInput(s, "runner");
+    const remote = input.playerView.servers.find((r) => r.id === "r1")!;
+    const target = evaluateRunnerRunTargets({ input }).find(
+      (t) => t.targetServerId === "r1",
+    )!;
+    expect(target.prerunReserveQuote?.scoringRemoteTrashCredits).toBe(reserve);
+    // Controlled access lets us inspect the same threat even without a run incentive.
+    const window = reachWindow(start(s, "r1"));
+    const access = apply(
+      window,
+      offer(window, "runner", (a) => a.type === "access_card"),
+    );
+    const score = nativeInput(access, "runner").playerView.run!
+      .agendaImpactQuote!.score!;
+    if (score.status !== "available") throw Error("missing access forecast");
+    for (const lines of [
+      remote.runnerScoringRemoteTrashQuote!.alternatives,
+      score.alternatives,
+    ]) {
+      expect(lines).toHaveLength(2 ** copies);
+      expect(
+        lines.find((l) => !l.removedSourceIds.length)?.maxAdvancement,
+      ).toBe(before);
+      const single = lines.filter((l) => l.removedSourceIds.length === 1);
+      expect(single.map((l) => l.maxAdvancement)).toEqual(
+        Array(copies).fill(afterOne),
+      );
+      expect(
+        lines.find((l) => l.removedSourceIds.length === copies)
+          ?.runnerCreditCost,
+      ).toBe(3 * copies);
+    }
+    const decision = decide(access);
+    expect(decision.action.type).toBe(
+      reserve ? "trash_accessed_card" : "decline_trash",
+    );
+    assertReplay(s, decision.next());
+  },
+);
+
 it("attacks a lone scoring upgrade before matchpoint and pays the live trash price", () => {
   const { s, source } = scoringFort();
   const input = nativeInput(s, "runner");
