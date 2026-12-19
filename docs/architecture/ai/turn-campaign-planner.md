@@ -1967,6 +1967,14 @@ Klick verbrauchen. Die Installation benötigt anschließend ein eigenes legales
 Angebot. Diese Bewertung betrifft nur den allgemeinen Ziehzweck. Spezifische
 Schutzpläne bleiben eigenständig. Paarung 1457 belegt beide Handgrößen.
 
+Verkleinert das Recycling die Hand, prüft der Runner außerdem, ob er vorher
+mit einer Handkarte einen sicheren Überschuss erzielen kann. Dafür müssen
+beide Aktionen zeitlich in den Zug passen. Das einzelne Einkommensereignis
+muss ohne Creditkosten und ohne weiteren Tausch mehr als einen frei nutzbaren
+Credit bringen. Im nächsten Zustand wird der Handwechsel erneut bewertet.
+In Paarung 1458 bringt diese Reihenfolge bei gleicher abschließender Handgröße
+zwei zusätzliche Credits gegenüber dem Handwechsel mit zwei Basiscredits.
+
 ### 7.2 Grenzaktion statt Scheinfortsetzung
 
 Eine Linie, die an einer echten Unsicherheitsgrenze endet, trägt ein

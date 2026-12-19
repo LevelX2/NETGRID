@@ -1,6 +1,6 @@
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { finiteHardwareEvaluation } from "./hardware-demand";
-import { recyclingRisksFundableCoverage } from "./recycle-coverage";
+import { shouldDeferGenericRecycling } from "./recycle-coverage";
 import { installationRewardEvaluation } from "./installation-reward-development";
 import { isSingleUseProgramSearchSource } from "../../actions/single-use-program-search-profile";
 import { isPureMaintenanceSupport } from "../../actions/maintenance-discount-profile";
@@ -1208,7 +1208,7 @@ function currentNeedForCard(
   if (rigDemandNeed !== undefined) return rigDemandNeed;
   if (
     role === "draw_or_search_engine" &&
-    recyclingRisksFundableCoverage(params, context)
+    shouldDeferGenericRecycling(params, context)
   ) {
     return "none";
   }
