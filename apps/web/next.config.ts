@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import type { NextConfig } from "next";
+import shellImages from "./lib/shell-images.json";
 
 function gitValue(args: string[], fallback: string): string {
   try {
@@ -40,6 +41,14 @@ const archiveBuild =
 const nextConfig: NextConfig = {
   // Leave the bottom edge free for hand and decision controls in development.
   devIndicators: { position: "top-left" },
+  async headers() {
+    return Object.values(shellImages).map((source) => ({
+      source,
+      headers: [
+        { key: "Cache-Control", value: "private, max-age=31536000, immutable" },
+      ],
+    }));
+  },
   distDir: process.env.NETGRID_NEXT_DIST_DIR ?? ".next",
   ...(releaseBuild
     ? { output: "standalone" as const, outputFileTracingRoot: repositoryRoot }

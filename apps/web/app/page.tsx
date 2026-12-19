@@ -13,6 +13,8 @@ import { sendAiAdvance, useAiPacing } from "../features/actions/useAiPacing";
 import { useAutomaticActions } from "../features/actions/useAutomaticActions";
 import { usePaymentSupport } from "../features/actions/usePaymentSupport";
 import { WorkspaceReloadContext } from "../features/app-shell/DeferredWorkspace";
+import shellImages from "../lib/shell-images.json";
+import { useShellBackgrounds } from "../features/app-shell/useShellBackgrounds";
 import { StartScreen, type EntryTab } from "../features/app-shell/StartScreen";
 import {
   AudioLab,
@@ -129,7 +131,11 @@ import { matchTimerDecisionKey, matchTimerScopeLabel } from "./match-timer-ui";
 import { latestSuccessfulRunOutcomePresentation } from "./successful-run-outcome-presentation";
 
 import { isCardActionSurfaceTarget } from "./card-action-menu-ui";
-import { boardTrashActionProps, isTrashChoice, resourceTrashOption } from "./action-board/trash-targets";
+import {
+  boardTrashActionProps,
+  isTrashChoice,
+  resourceTrashOption,
+} from "./action-board/trash-targets";
 import { actionPresentationText } from "../i18n/action-presentation";
 
 import { actionNeedsRegionReplacementConfirmation } from "./action-payload";
@@ -313,7 +319,7 @@ const APP_NAME = "NETGRID";
 const APP_STATUS_LABEL = NETGRID_APP_STATUS_LABEL;
 const APP_BRAND_ASSET_VERSION = "2026-05-10-brand-fix-2";
 const APP_ICON_SRC = `/brand/netgrid-icon-cyber-v1.png?v=${APP_BRAND_ASSET_VERSION}`;
-const APP_WORDMARK_SRC = `/brand/netgrid-wordmark-cyber-v1.png?v=${APP_BRAND_ASSET_VERSION}`;
+const APP_WORDMARK_SRC = shellImages.wordmark;
 type GameMode = ApiClientGameMode;
 type RunOverlayPositionPreference = OverlayPositionPreference;
 type LocalMatchClockAnchor = {
@@ -334,6 +340,12 @@ export default function Page() {
   const accountSession = useAccountSession();
   return (
     <ProfilePreferences session={accountSession}>
+      <link
+        rel="preload"
+        as="image"
+        href={shellImages.world}
+        fetchPriority="high"
+      />
       <GamePage accountSession={accountSession} />
     </ProfilePreferences>
   );
@@ -376,6 +388,7 @@ function GamePage({
   } = usePlayerSession();
   const {
     colorScheme,
+    colorSchemeLoaded,
     setColorScheme,
     cardDisplayMode,
     setCardDisplayMode,
@@ -699,6 +712,11 @@ function GamePage({
     aiDecisionDebugOverlayPosition,
     setAiDecisionDebugOverlayPosition,
   } = useGameplayPreferences();
+  const backgroundStyle = useShellBackgrounds({
+    world: true,
+    board: cyberspaceBackgroundEnabled ? colorScheme : null,
+    settingsReady: colorSchemeLoaded && gameplaySettingsLoaded,
+  });
 
   const [corpRunAutoPassKey, setCorpRunAutoPassKey] = useState<string | null>(
     null,
@@ -796,7 +814,9 @@ function GamePage({
     turnSide: Side;
     turnSerial: number | undefined;
   } | null>(null);
-  const [hiddenTopbarMatch, setHiddenTopbarMatch] = useState<string | null>(null);
+  const [hiddenTopbarMatch, setHiddenTopbarMatch] = useState<string | null>(
+    null,
+  );
   const activeMatchIsGame = activeMatchWorkspace === "game";
   const topbarHidden =
     activeMatchIsGame && hiddenTopbarMatch === payload?.matchId;
@@ -1395,7 +1415,11 @@ function GamePage({
     if (iceCounterRepairSelection.active)
       return iceCounterRepairSelection.cardProps(card);
     if (!boardChoice && activeView)
-      return boardTrashActionProps(activeView, selectedActionContext, card.instanceId);
+      return boardTrashActionProps(
+        activeView,
+        selectedActionContext,
+        card.instanceId,
+      );
     if (boardChoice?.presentationKey === "resource_trash_for_credits") {
       const target = resourceTrashOption(boardChoice, card.instanceId);
       if (!target || !activeFieldCardChoiceAction) return {};
@@ -1406,7 +1430,12 @@ function GamePage({
           disabled: actionInputDisabled,
           label: actionPresentationText(locale, "actionTrash"),
           selectedLabel: gameT("removeSelection"),
-          onToggle: () => submitChoiceOption(activeFieldCardChoiceAction, boardChoice.choiceId, target.id),
+          onToggle: () =>
+            submitChoiceOption(
+              activeFieldCardChoiceAction,
+              boardChoice.choiceId,
+              target.id,
+            ),
         },
       };
     }
@@ -1472,11 +1501,11 @@ function GamePage({
         label: trash
           ? actionPresentationText(locale, "actionTrash")
           : multiOptionCard
-          ? gameT("markSelectionCount", {
-              selected: selectedCount,
-              total: optionIds.length,
-            })
-          : gameT("markSelection"),
+            ? gameT("markSelectionCount", {
+                selected: selectedCount,
+                total: optionIds.length,
+              })
+            : gameT("markSelection"),
         selectedLabel: multiOptionCard
           ? gameT("selectedCount", {
               selected: selectedCount,
@@ -1723,7 +1752,6 @@ function GamePage({
     "app",
     "activeMatch",
     topbarStickyEnabled && !phoneBoard ? "" : "topbarStickyDisabled",
-    cyberspaceBackgroundEnabled ? "cyberspaceBackgroundEnabled" : "",
     !phoneBoard && actionPanelMode === "floating"
       ? "actionPanelFloatingMode"
       : "",
@@ -3043,6 +3071,7 @@ function GamePage({
     } as const;
     return provideBoardLayout(
       <StartScreen
+        backgroundStyle={backgroundStyle}
         practiceStatus={practiceStatus}
         entryTab={entryTab}
         onTab={setEntryTab}
@@ -3090,8 +3119,8 @@ function GamePage({
               latest={continueGames(true)}
               hasRecentSession={Boolean(
                 recentSession &&
-                  (!accountSession.account || canResumeRecentSession) &&
-                  !ownedIds.has(recentSession.matchId),
+                (!accountSession.account || canResumeRecentSession) &&
+                !ownedIds.has(recentSession.matchId),
               )}
               showingSessionRecovery={showingSessionRecovery}
               formatError={formatComparison.error}
@@ -3514,7 +3543,11 @@ function GamePage({
       value={iceCounterRepairSelection}
     >
       <TurnStartOrderPreferencesContext.Provider value={turnStartOrderSettings}>
-        <main className={activeMatchClassName} data-theme={colorScheme}>
+        <main
+          className={activeMatchClassName}
+          data-theme={colorScheme}
+          style={backgroundStyle}
+        >
           <TurnStartOrderStorageError settings={turnStartOrderSettings} />
           {audioLab}
           {matchStartLogoMatchId ? (

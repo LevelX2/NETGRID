@@ -36,6 +36,7 @@ export function StartScreen({
   topbarRef,
   topbarHeightPx,
   colorScheme,
+  backgroundStyle,
   brand,
   statusLabel,
   badgeState,
@@ -55,6 +56,7 @@ export function StartScreen({
   topbarRef: Ref<HTMLElement>;
   topbarHeightPx: number;
   colorScheme: string;
+  backgroundStyle?: CSSProperties;
   brand: React.ComponentProps<typeof AppBrand>;
   statusLabel: string;
   badgeState?: ConnectionState | "interrupted";
@@ -75,6 +77,7 @@ export function StartScreen({
     <main
       className={`app ${topbarStickyEnabled ? "" : "topbarStickyDisabled"}`}
       data-theme={colorScheme}
+      style={backgroundStyle}
     >
       {audioLab}
       <header className="topbar" ref={topbarRef}>
