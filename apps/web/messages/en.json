@@ -4291,6 +4291,8 @@
     "deckFormatInvalid": "The decks do not meet the selected format or playability requirements. Open the editor for details."
   },
   "CardSets": {
+    "cardCount": "{count, plural, one {# card} other {# cards}}",
+    "deckSetsUnavailable": "Unable to determine the sets. A deck card is missing from the catalogue or has no valid set.",
     "basePack": "Base Set",
     "title": "Sets",
     "all": "All",

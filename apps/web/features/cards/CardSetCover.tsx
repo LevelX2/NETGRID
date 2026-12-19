@@ -142,3 +142,21 @@ export function CardSetCover({ set }: { set: CardSetMetadata }) {
     </span>
   );
 }
+
+export function CardSetStrip({ sets }: { sets: readonly CardSetMetadata[] }) {
+  const locale = useLocale() as AppLocale;
+  if (!sets.length) return null;
+  return (
+    <span
+      className="cardSetStrip"
+      role="img"
+      aria-label={sets.map((set) => set.displayNames[locale]).join(", ")}
+    >
+      {sets.map((set) => (
+        <span key={set.setId} title={set.displayNames[locale]}>
+          <CardSetCover set={set} />
+        </span>
+      ))}
+    </span>
+  );
+}
