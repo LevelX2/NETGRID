@@ -5872,6 +5872,144 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(cardsById[565]?.statuses.ai_supported).toBe(true);
   });
 
+  it("keeps hand ordering private and rejects other seats, stale sockets and foreign cards", async () => {
+    const { service, runner, corp, matchId } = await joinedMatch(
+      "private-hand-order",
+      undefined,
+      {
+        now: () => "2026-12-19T12:00:00.000Z",
+      },
+    );
+    const before = await bootstrap(service, matchId, corp);
+    const hand = (await bootstrap(service, matchId, runner)).playerView.own
+      .gripOrHq;
+    const ids = hand.map((card) => card.instanceId).reverse();
+    const request = { zone: "hand" as const, revision: 0, instanceIds: ids };
+    const seat = { ...runner, matchId };
+    expect(
+      await service.setCardOrder(seat, request, () => false),
+    ).toBeUndefined();
+    expect(
+      await service.setCardOrder(
+        { ...seat, side: "corp" },
+        request,
+        () => true,
+      ),
+    ).toEqual({ error: "unauthorized" });
+    for (const instanceIds of [
+      [...ids.slice(1), ids[1]!],
+      ids.slice(1),
+      [...ids.slice(1), before.playerView.own.gripOrHq[0]!.instanceId],
+    ]) {
+      expect(
+        await service.setCardOrder(
+          seat,
+          { ...request, instanceIds },
+          () => true,
+        ),
+      ).toEqual({ error: "stale_match" });
+    }
+    const result = await service.setCardOrder(seat, request, () => true);
+    const positions = hand.map((_, index) => index).reverse();
+    expect(result).toEqual({
+      matchId,
+      matchVersion: before.matchVersion,
+      zone: "hand",
+      order: { revision: 1, positions },
+    });
+    expect(await service.setCardOrder(seat, request, () => true)).toEqual({
+      error: "stale_match",
+    });
+    expect(await bootstrap(service, matchId, corp)).toEqual(before);
+    const own = await bootstrap(service, matchId, runner);
+    expect(own.cardOrders?.hand?.positions).toEqual(positions);
+    expect(own.playerView.own.gripOrHq).toEqual(hand);
+  });
+
+  it("persists card order separately across draw, undo, SQLite reopen, reconnect and replay against AI", async () => {
+    const dir = await tempStorageDir();
+    const options = {
+      dbPath: join(dir, "order.sqlite"),
+      backupDir: join(dir, "backups"),
+    };
+    const config = { tokenSalt: "test-card-order" };
+    let storage = new SqliteMatchStorage(options);
+    let service = new MultiplayerService(storage, config);
+    try {
+      const created = await service.createMatch({
+        hostSide: "corp",
+        mode: "human_corp_vs_runner_ai",
+        seed: "order-ai",
+        aiPacingMode: "manual",
+      });
+      const { matchId } = created;
+      const corp = {
+        side: "corp" as const,
+        sessionToken: created.hostSessionToken,
+        reconnectToken: created.hostReconnectToken,
+      };
+      await submitChoice(service, matchId, corp, "keep", "order-keep");
+      const before = (await storage.load(matchId))!;
+      const ids = [...before.gameState.corp.hq].reverse();
+      const stale = (await storage.loadForConnection(matchId))!;
+      const order = await service.setCardOrder(
+        { matchId, ...corp },
+        { zone: "hand", revision: 0, instanceIds: ids },
+        () => true,
+      );
+      expect(order).toHaveProperty("order.revision", 1);
+      const after = (await storage.load(matchId))!;
+      expect(after).toEqual({
+        ...before,
+        cardOrders: { corp: { revision: 1, instanceIds: ids } },
+      });
+      stale.cardOrders = {};
+      await expect(storage.saveCardOrders(stale)).rejects.toMatchObject({
+        code: "action_persistence_conflict",
+      });
+      const draw = await submit(
+        service,
+        matchId,
+        corp,
+        (a) => a.type === "mandatory_draw",
+        "order-draw",
+      );
+      const positions = [...ids.map((_, i) => ids.length - i - 1), ids.length];
+      expect(draw.actorPayload.cardOrders?.hand?.positions).toEqual(positions);
+      expect(draw.opponentPayload.cardOrders).toBeUndefined();
+      const gain = await submit(
+        service,
+        matchId,
+        corp,
+        (a) => a.type === "gain_credit",
+        "order-credit",
+      );
+      const undo = await service.requestUndo({
+        matchId,
+        ...corp,
+        clientKnownMatchVersion: gain.actorPayload.matchVersion,
+        targetEventId: gain.publicEvent!.eventId,
+      });
+      expect(undo.ok).toBe(true);
+      storage.close();
+      storage = new SqliteMatchStorage(options);
+      service = new MultiplayerService(storage, config);
+      const reconnect = await service.reconnectMatch(matchId, corp);
+      if ("error" in reconnect) throw new Error(reconnect.error.code);
+      expect(reconnect.cardOrders?.hand?.positions).toEqual(positions);
+      const restored = (await storage.load(matchId))!;
+      expect(hashState(restored.gameState)).toBe(
+        draw.publicEvent!.stateHashAfter,
+      );
+      expect(await service.replayMatch(matchId)).toMatchObject({
+        ok: true,
+        finalStateHash: hashState(restored.gameState),
+      });
+    } finally {
+      storage.close();
+    }
+  });
+
   it("creates private matches with hashed tokens and side-filtered bootstrap payloads", async () => {
     const { service, created, runner, matchId, joinToken } =
       await joinedMatch();

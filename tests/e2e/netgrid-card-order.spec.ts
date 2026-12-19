@@ -1,0 +1,313 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { captureServerFrames, type FrameCapture } from "./helpers/leak-scan";
+import {
+  BASE_URL,
+  clickFirstAction,
+  createHumanVsAiGame,
+  createHumanVsHumanLobby,
+  installFirstCorpCard,
+  joinHumanVsHumanLobby,
+  readyAndWaitForActive,
+} from "./helpers/match-flow";
+
+const desktop = { width: 1680, height: 980 };
+test.use({
+  viewport: desktop,
+  launchOptions: { firefoxUserPrefs: { "media.volume_scale": "0.0" } },
+});
+
+function hand(page: Page) {
+  return page.locator(".handCardsRow button.card");
+}
+
+function titles(row: Locator) {
+  return row.evaluateAll((cards) =>
+    cards.map((card) => card.getAttribute("aria-label")!.split(", ")[0]),
+  );
+}
+
+function orders(frames: FrameCapture) {
+  return frames.received
+    .filter((frame) => frame.includes('"card_order_update"'))
+    .map((frame) => JSON.parse(frame))
+    .filter((message) => message.type === "card_order_update")
+    .map((message) => message.payload.zone);
+}
+
+async function drag(
+  page: Page,
+  row: Locator,
+  from: number,
+  to: number,
+  cancel?: "escape" | "outside",
+) {
+  await row.nth(from).scrollIntoViewIfNeeded();
+  const start = (await row.nth(from).boundingBox())!;
+  const end = (await row.nth(to).boundingBox())!;
+  const x = start.x + start.width * 0.25;
+  const y = start.y + start.height * 0.42;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 2, y + 1);
+  await expect(page.locator(".cardOrderGap")).toHaveCount(0);
+  await page.mouse.move(x + end.x - start.x, y + end.y - start.y, {
+    steps: 10,
+  });
+  await expect(page.locator(".cardOrderGap")).toBeVisible();
+  await expect(page.locator("[data-card-lifted]")).toHaveCount(1);
+  if (cancel === "escape") {
+    await page.screenshot({ path: test.info().outputPath("insertion.png") });
+    await page.keyboard.press("Escape");
+  } else if (cancel === "outside") {
+    await page.mouse.move(10, 10);
+    await expect(page.locator(".cardOrderGap")).toBeHidden();
+  }
+  await page.mouse.up();
+  await expect(page.locator(".cardOrderGap")).toHaveCount(0);
+}
+
+test("private hands, public Runner row and a fresh device", async ({
+  browser,
+  page: runner,
+}) => {
+  const corp = await browser.newPage({ viewport: desktop });
+  const runnerFrames = captureServerFrames(runner);
+  const corpFrames = captureServerFrames(corp);
+  const errors: string[] = [];
+  for (const page of [runner, corp])
+    page.on("pageerror", (e) => errors.push(e.message));
+  try {
+    // The two different resources can both be installed on turn one.
+    await joinHumanVsHumanLobby(
+      corp,
+      await createHumanVsHumanLobby(runner, "sort-31", "runner"),
+    );
+    await readyAndWaitForActive(runner, corp);
+    await expect(
+      corp.locator('[data-action-type="gain_credit"]').first(),
+    ).toBeEnabled();
+    for (const page of [runner, corp]) {
+      await page.getByRole("button", { name: "Optionen öffnen" }).click();
+      await page.getByRole("tab", { name: "Darstellung" }).click();
+      await page
+        .getByRole("button", { name: "Im Spielfeld", exact: true })
+        .click();
+      await page
+        .getByRole("button", { name: "Zurück zum aktiven Spiel" })
+        .click();
+    }
+    const before = await titles(hand(runner));
+    expect(before.length).toBeGreaterThan(2);
+    const corpStart = corpFrames.received.length;
+    await drag(runner, hand(runner), 0, 2, "escape");
+    expect(await titles(hand(runner))).toEqual(before);
+    await drag(runner, hand(runner), 0, 1, "outside");
+    expect(await titles(hand(runner))).toEqual(before);
+    expect(orders(runnerFrames)).toEqual([]);
+    await drag(runner, hand(runner), 0, 2);
+    const sorted = [before[1], before[2], before[0], ...before.slice(3)];
+    await expect.poll(() => orders(runnerFrames)).toEqual(["hand"]);
+    expect(await titles(hand(runner))).toEqual(sorted);
+    expect(orders(corpFrames)).toEqual([]);
+    expect(
+      corpFrames.received
+        .slice(corpStart)
+        .some((frame) =>
+          /"type"\s*:\s*"(?:state_update(?:_delta)?|card_order_update)"/.test(
+            frame,
+          ),
+        ),
+    ).toBe(false);
+    const hq = await titles(hand(corp));
+    await drag(corp, hand(corp), 1, 0);
+    await expect.poll(() => orders(corpFrames)).toEqual(["hand"]);
+    expect(await titles(hand(corp))).toEqual([hq[1], hq[0], ...hq.slice(2)]);
+    expect(orders(runnerFrames)).toEqual(["hand"]);
+
+    await installFirstCorpCard(corp);
+    await expect(hand(corp)).toHaveCount(hq.length - 1);
+    await clickFirstAction(corp, "end_turn");
+    await expect(
+      runner.locator('[data-action-type="gain_credit"]').first(),
+    ).toBeEnabled();
+    expect(await titles(hand(runner))).toEqual(sorted);
+    const rig = (page: Page) =>
+      page.locator(".rigGroupCards button.card.resource");
+    for (const count of [1, 2]) {
+      const slot = runner
+        .locator(".runnerGripZone .cardSlot")
+        .filter({ has: runner.locator("button.card.resource") })
+        .first();
+      await slot.getByTestId("card-action-marker").click();
+      await runner
+        .locator(
+          '[data-testid="card-action-button"][data-action-type="install_card"]',
+        )
+        .first()
+        .click();
+      await expect(rig(runner)).toHaveCount(count);
+      await expect(rig(corp)).toHaveCount(count);
+    }
+    const installed = await titles(rig(runner));
+    expect(installed[0]).not.toEqual(installed[1]);
+    expect(await titles(rig(corp))).toEqual(installed);
+    await drag(runner, rig(runner), 1, 0);
+    await expect.poll(() => orders(corpFrames)).toEqual(["hand", "resource"]);
+    await expect
+      .poll(() => titles(rig(corp)))
+      .toEqual([...installed].reverse());
+    expect(await titles(rig(runner))).toEqual([...installed].reverse());
+    await expect(
+      corp.locator(".rigGroupCards [data-card-sortable]"),
+    ).toHaveCount(0);
+    await rig(corp).first().dragTo(rig(corp).last());
+    expect(await titles(rig(corp))).toEqual([...installed].reverse());
+    const remaining = await titles(hand(runner));
+    expect(remaining).toEqual(
+      sorted.filter((title) => !installed.includes(title!)),
+    );
+    await clickFirstAction(runner, "draw_card");
+    await expect(hand(runner)).toHaveCount(remaining.length + 1);
+    const drawn = await titles(hand(runner));
+    expect(drawn.slice(0, -1)).toEqual(remaining);
+    // Installing both resources can restore the native order of the survivors.
+    // Leave a visibly different, acknowledged order before changing device.
+    await drag(runner, hand(runner), 0, drawn.length - 1);
+    const saved = [...drawn.slice(1), drawn[0]];
+    expect(saved).not.toEqual(drawn);
+    await expect
+      .poll(() => orders(runnerFrames))
+      .toEqual(["hand", "resource", "hand"]);
+    expect(await titles(hand(runner))).toEqual(saved);
+    expect(orders(corpFrames)).toEqual(["hand", "resource"]);
+
+    // Transfer only this synthetic seat, never UI settings or saved row data.
+    const seat = await runner.evaluate(() =>
+      sessionStorage.getItem("netgrid-mvp-0-3-session"),
+    );
+    if (!seat) throw new Error("Missing test seat");
+    await runner.close();
+    const device = await browser.newPage({ viewport: desktop });
+    try {
+      await device.addInitScript(
+        (seat) => sessionStorage.setItem("netgrid-mvp-0-3-session", seat),
+        seat,
+      );
+      await device.goto(BASE_URL);
+      await expect(hand(device)).toHaveCount(drawn.length);
+      await expect.poll(() => titles(hand(device))).toEqual(saved);
+      await expect
+        .poll(() => titles(rig(device)))
+        .toEqual([...installed].reverse());
+      await corp.reload();
+      await expect
+        .poll(() => titles(rig(corp)))
+        .toEqual([...installed].reverse());
+    } finally {
+      await device.close();
+    }
+    expect(errors).toEqual([]);
+  } finally {
+    await corp.close();
+  }
+});
+
+test("Runner moves hardware and duplicate programs with their markers", async ({
+  browser,
+  page: runner,
+}) => {
+  const corp = await browser.newPage({ viewport: desktop });
+  const frames = captureServerFrames(corp);
+  try {
+    await joinHumanVsHumanLobby(
+      corp,
+      await createHumanVsHumanLobby(runner, "sort-18", "runner"),
+    );
+    await readyAndWaitForActive(runner, corp);
+    await expect(
+      corp.locator('[data-action-type="gain_credit"]').first(),
+    ).toBeEnabled();
+    const copies = runner
+      .locator(".handCardsRow .cardSlot")
+      .filter({ has: runner.locator("button.card.program") });
+    const markers = copies.locator(".cardPositionBadge");
+    await expect(markers).toHaveText(["#1", "#2"]);
+    await drag(runner, hand(runner), 1, 2);
+    await expect(markers).toHaveText(["#2", "#1"]);
+    await installFirstCorpCard(corp);
+    await expect(hand(corp)).toHaveCount(5);
+    await clickFirstAction(corp, "end_turn");
+    await expect(
+      runner.locator('[data-action-type="gain_credit"]').first(),
+    ).toBeEnabled();
+    for (const zone of ["program", "hardware"]) {
+      const rig = (page: Page) =>
+        page.locator(".rigGroupCards button.card." + zone);
+      for (const count of [1, 2]) {
+        const slot = runner
+          .locator(".handCardsRow .cardSlot")
+          .filter({ has: runner.locator("button.card." + zone) })
+          .first();
+        await slot.getByTestId("card-action-marker").click();
+        await runner
+          .locator(
+            '[data-testid="card-action-button"][data-action-type="install_card"]',
+          )
+          .first()
+          .click();
+        await expect(rig(runner)).toHaveCount(count);
+        await expect(rig(corp)).toHaveCount(count);
+      }
+      const labels = (page: Page) =>
+        zone === "program"
+          ? page.locator(".rigGroupCards .cardInstanceMarker").allTextContents()
+          : titles(rig(page));
+      const before = await labels(runner);
+      expect(before).toHaveLength(2);
+      expect(before[0]).not.toEqual(before[1]);
+      await drag(runner, rig(runner), 0, 1);
+      await expect.poll(() => orders(frames)).toContain(zone);
+      for (const page of [runner, corp])
+        await expect.poll(() => labels(page)).toEqual([...before].reverse());
+    }
+    expect(orders(frames)).toEqual(["program", "hardware"]);
+  } finally {
+    await corp.close();
+  }
+});
+
+test("hand fan against AI preserves click, hover, enlarged card and reload", async ({
+  page,
+}) => {
+  const frames = captureServerFrames(page);
+  await createHumanVsAiGame(page, "v1-0-7-ai-desktop");
+  await page.getByRole("button", { name: "Optionen öffnen" }).click();
+  await page.getByRole("tab", { name: "Darstellung" }).click();
+  await page.getByRole("button", { name: "Am unteren Fensterrand" }).click();
+  await page.getByRole("button", { name: "Zurück zum aktiven Spiel" }).click();
+  const row = hand(page);
+  await expect(row.first()).toBeVisible();
+  const cards = await titles(row);
+  await drag(page, row, 0, 2, "escape");
+  expect(await titles(row)).toEqual(cards);
+  await row.last().click();
+  await expect
+    .poll(() => titles(page.getByTestId("card-preview").locator("button.card")))
+    .toEqual([cards.at(-1)]);
+  expect(orders(frames)).toEqual([]);
+  await drag(page, row, 0, cards.length - 1);
+  await expect.poll(() => orders(frames)).toEqual(["hand"]);
+  const sorted = [...cards.slice(1), cards[0]];
+  expect(await titles(row)).toEqual(sorted);
+  await row.last().hover();
+  await expect(page.locator(".cardTooltip.visible")).toBeVisible();
+  await row.last().dblclick();
+  await expect(page.locator(".cardTooltip.pinned")).toBeVisible();
+  await page.mouse.move(10, 10);
+  await expect(page.locator(".cardTooltip.pinned")).toBeVisible();
+  await page.locator(".cardTooltip.pinned").click();
+  await expect(page.locator(".cardTooltip.pinned")).toHaveCount(0);
+  expect(orders(frames)).toEqual(["hand"]);
+  await page.reload();
+  await expect.poll(() => titles(hand(page))).toEqual(sorted);
+});

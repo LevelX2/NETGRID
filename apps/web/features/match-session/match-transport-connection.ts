@@ -200,6 +200,21 @@ export function openMatchConnection(
   socket.onmessage = (event) => {
     if (disposed) return;
     let message = JSON.parse(event.data as string) as ApiServerWireMessage;
+    if (message.type === "card_order_update") {
+      if (!matchesSession(message.payload)) return;
+      const { matchVersion } = message.payload;
+      if (resync) {
+        resync.newestVersion = Math.max(resync.newestVersion, matchVersion);
+        return;
+      }
+      if (
+        latestMatchVersion === undefined ||
+        matchVersion > latestMatchVersion
+      ) {
+        requestFullState(matchVersion);
+        return;
+      }
+    }
     if (message.type === "state_update_delta") {
       if (!matchesSession(message.payload)) return;
       if (resync) {

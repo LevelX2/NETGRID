@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   PLAYER_CLOCK_VISIBILITY_RENEW_MS,
   type ApiServerMessage,
+  type BoardCardOrderSubmission,
   type MatchActionSubmission,
 } from "@netgrid/shared";
 
@@ -48,6 +49,8 @@ export function useMatchTransport({
   const manualReconnectRef = useRef(false);
   const [reconnectGeneration, setReconnectGeneration] = useState(0);
   const [actionPending, setActionPending] = useState(false);
+  const [pendingOrder, setPendingOrder] =
+    useState<BoardCardOrderSubmission | null>(null);
   const [playerClockUpdates] = useState(createPlayerClockUpdates);
 
   useEffect(() => {
@@ -61,6 +64,7 @@ export function useMatchTransport({
   useEffect(() => {
     playerClockUpdates.publish(null);
     setActionPending(false);
+    setPendingOrder(null);
     if (!session) return;
     const source = sessionState.captureSession();
     if (source.session !== session) return;
@@ -69,6 +73,17 @@ export function useMatchTransport({
       reconnecting: manualReconnectRef.current,
       onMessage: (message) => {
         if (!sessionState.isCurrent(source)) return;
+        if (
+          message.type === "card_order_update" &&
+          message.payload.matchId === session.matchId &&
+          message.payload.side === session.side
+        ) {
+          const { zone } = message.payload;
+          setPendingOrder((pending) =>
+            pending?.zone === zone ? null : pending,
+          );
+        }
+        if (message.type === "card_order_rejected") setPendingOrder(null);
         if (message.type === "player_clock_update") {
           playerClockUpdates.publish(message.payload);
           return;
@@ -88,7 +103,9 @@ export function useMatchTransport({
         onMessageRef.current(message, source);
       },
       setConnection: (value) => {
-        if (sessionState.isCurrent(source)) setConnection(value);
+        if (!sessionState.isCurrent(source)) return;
+        if (value !== "online") setPendingOrder(null);
+        setConnection(value);
       },
       setActionPending: (value) => {
         if (sessionState.isCurrent(source)) setActionPending(value);
@@ -239,6 +256,10 @@ export function useMatchTransport({
     ensureSocketConnected,
     reconnectSocket,
     sendSocketMessage,
+    pendingOrder,
+    submitCardOrder(order: BoardCardOrderSubmission) {
+      if (sendSocketMessage("set_card_order", order)) setPendingOrder(order);
+    },
     submitMatchAction,
     actionPending,
     playerClockUpdates,
