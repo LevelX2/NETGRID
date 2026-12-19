@@ -83,6 +83,7 @@ import { DeckCardThumb } from "./DeckCardThumb";
 import { handleCardListKeyDown } from "../cards/card-list-keyboard";
 import { DeckCardTooltipTrigger } from "./DeckCardTooltipTrigger";
 import { StandardDeckGuideDialog } from "./StandardDeckGuideDialog";
+import { DeckPerformanceButton } from "./DeckPerformance";
 import { standardDeckGuideControlState } from "./standard-deck-guide-ui";
 import { editableStandardDeckPreview } from "./standard-deck-table-preview";
 import { DeckStrategyProfilePanel } from "./DeckStrategyProfilePanel";
@@ -1600,6 +1601,13 @@ export function DeckEditorPanel({
                 </label>
               </div>
               <div className="deckActions">
+                {selectedStandardCopy ? (
+                  <DeckPerformanceButton
+                    standard
+                    id={selectedStandardCopy.standardDeckId}
+                    key={selectedStandardCopy.standardDeckId}
+                  />
+                ) : null}
                 {standardCopyGuideControl ? (
                   <button
                     className={`button deckGuideButton status-${standardCopyGuideControl.status}`}
@@ -1748,6 +1756,11 @@ export function DeckEditorPanel({
                     </span>
                   </div>
                   <div className="deckStandardPreviewActions">
+                    <DeckPerformanceButton
+                      standard
+                      id={standardDeckPreview.standardDeckId}
+                      key={standardDeckPreview.standardDeckId}
+                    />
                     {onCopyStandard ? (
                       <button
                         className="button primary"
@@ -2144,6 +2157,12 @@ export function DeckEditorPanel({
                         }
                       : {})}
                   />
+                  {!standardPreviewActive ? (
+                    <DeckPerformanceButton
+                      id={selectedDeck.deckId}
+                      key={selectedDeck.deckId}
+                    />
+                  ) : null}
                   <DeckStrategyProfilePanel
                     deck={selectedDeck}
                     cardCount={totalCards}
