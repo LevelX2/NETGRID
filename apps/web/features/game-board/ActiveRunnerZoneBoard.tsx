@@ -20,6 +20,7 @@ import { ActiveHandCards } from "./ActiveHandCards";
 import { useFittedRows, useZoneCardStyle } from "./card-row-fit";
 import type { FieldChoiceCardProps } from "./RunnerBoardStrips";
 import { RunnerHostedCardCluster } from "./RunnerHostedCardCluster";
+import { useBoardCardRows } from "./board-card-order";
 import { SideZoneFrame, zoneSideClass } from "./ZoneFrame";
 import { HAND_CARD_ROW_GAP_PX } from "./hand-card-layout";
 import { zoneHighlighted } from "./board-view-helpers";
@@ -97,8 +98,13 @@ export function ActiveRunnerZoneBoard({
   const fitZones = useFittedRows("zone");
   const fitRig = useFittedRows("rig");
   const zoneCardsStyle = useZoneCardStyle(fixedZoneStyle);
-  if (view.side !== "runner") return null;
   const runnerRig = view.own.rig ?? [];
+  const rowFor = useBoardCardRows(runnerRig, true);
+  if (view.side !== "runner") return null;
+  const groups = ownRigGroups.map((group) => ({
+    ...group,
+    ...rowFor(group.key, group.cards),
+  }));
   const spareParts = attachedSpareParts(view);
 
   return (
@@ -235,9 +241,9 @@ export function ActiveRunnerZoneBoard({
           onToggleCollapse={() => toggleBoardZoneCollapsed("runner:rig")}
           collapseLabel={t("rig")}
         >
-          {ownRigGroups.length > 0 ? (
+          {groups.length > 0 ? (
             <div className="rigGroups rigGroupsHorizontal rigGroupsTrack runnerRigZoneGroups" ref={fitRig}>
-              {ownRigGroups.map((group) => (
+              {groups.map((group) => (
                 <div
                   className="rigGroup rigGroupHorizontal"
                   key={group.key}
@@ -278,6 +284,7 @@ export function ActiveRunnerZoneBoard({
                               return (
                                 <CardView
                                   card={displayCard}
+                                  {...group.dragProps(rigCard)}
                                   displayMode={cardDisplayMode}
                                   instanceMarker={runnerRigCardInstanceMarker(
                                     runnerRig,

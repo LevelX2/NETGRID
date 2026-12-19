@@ -881,6 +881,8 @@ function GamePage({
     reconnectSocket,
     sendSocketMessage,
     submitMatchAction,
+    submitCardOrder,
+    pendingOrder,
     actionPending,
     playerClockUpdates,
   } = useMatchTransport({
@@ -997,7 +999,13 @@ function GamePage({
       .catch(() => setDeckTemplates([]));
   }, []);
 
-  const activeView = payload?.playerView;
+  const activeView = useMemo(
+    () =>
+      payload?.cardOrders
+        ? { ...payload.playerView, cardOrders: payload.cardOrders }
+        : payload?.playerView,
+    [payload?.playerView, payload?.cardOrders],
+  );
   useMenuMusic(
     audioLoaded &&
       audioEnabled &&
@@ -3907,6 +3915,17 @@ function GamePage({
 
           {activeMatchIsGame ? (
             <GameScreen
+              key={`${session.matchId}:${session.side}`}
+              cardTable={{
+                orders: payload.cardOrders,
+                pending: pendingOrder,
+                submit:
+                  !isAiVsAiMatch &&
+                  connection === "online" &&
+                  payload.matchStatus === "active"
+                    ? submitCardOrder
+                    : undefined,
+              }}
               chronicleWidth={chronicleWidth}
               rightRailCollapsed={rightRailCollapsed}
               statusPanelsRef={statusPanelsRef}
