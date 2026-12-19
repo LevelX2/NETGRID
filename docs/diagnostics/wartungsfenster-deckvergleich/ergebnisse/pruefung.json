@@ -1,0 +1,120 @@
+{
+  "identity": "8ef55ae5dcd52c8952cf2b23c001debf7c41b6a984c9131e036e62eca8ad9a82",
+  "product": "3c8970b2f5331ce51f7b590232f9f694796b2194",
+  "inputs": {
+    "spielplan.json": "9c56f32e48a2b07503123323067d8a7fd5fe64426f7b82b1f057e501c72408a7",
+    "referenz-a.csv": "c6edd8eb467ae60978878ec62664e97960282a08da0227cbdddb164d2423561d"
+  },
+  "fileIdentity": {
+    "plan.mts": "81bd4b3a8e62293f5bc92c1d88411d3926ceeaca20b79dc6bdaadce6455ed6e2",
+    "observe.mts": "5caeb923720c22e5e17b432e95f40e4fb695e12002aac05dda0a44f902b2c8c9",
+    "run.mts": "8c562bf4bab4a52b481035375e25b6bca2dd90c1d46f8cb68230bd617b6931a2"
+  },
+  "config": {
+    "rulesFormatId": "revised_constructed",
+    "runnerDifficulty": "hard",
+    "corpDifficulty": "hard",
+    "runnerControllerMode": "current_candidate",
+    "corpControllerMode": "current_candidate",
+    "agendaPointsToWin": 7,
+    "maxActions": 2000
+  },
+  "timeoutMs": 900000,
+  "node": "v24.24.0",
+  "head": "142c08ce94c1d4847ff8327bf8efba9f7e753836",
+  "scriptCommit": "ef1ce01eff4a8095c0c77868db65c423c0c4f3d5",
+  "historicalControl": {
+    "key": "control/5/fluss-1812-5-9",
+    "status": "valid",
+    "winner": "runner",
+    "actions": 383,
+    "replayOk": true,
+    "endReason": "agenda_points",
+    "sec": 78.280142624
+  },
+  "groups": {
+    "B": {
+      "pending": 99,
+      "valid": 1
+    },
+    "C": {
+      "pending": 99,
+      "valid": 1
+    },
+    "D": {
+      "valid": 1,
+      "pending": 79
+    },
+    "X": {
+      "valid": 1,
+      "pending": 39
+    },
+    "Y": {
+      "valid": 1,
+      "pending": 39
+    },
+    "HB": {
+      "valid": 1,
+      "pending": 29
+    },
+    "HC": {
+      "valid": 1,
+      "pending": 29
+    }
+  },
+  "observer": {
+    "key": "B/1/fluss-1812-1-7",
+    "identity": "8ef55ae5dcd52c8952cf2b23c001debf7c41b6a984c9131e036e62eca8ad9a82",
+    "finalHash": "fnv1a:e3655729",
+    "actions": 271,
+    "status": "valid"
+  },
+  "decks": [
+    {
+      "key": "UA",
+      "currentHash": "fnv1a:031d2cec",
+      "oldHash": "fnv1a:03a6df89"
+    },
+    {
+      "key": "RE",
+      "currentHash": "fnv1a:48cea144",
+      "oldHash": "fnv1a:085883bb"
+    },
+    {
+      "key": "NT",
+      "currentHash": "fnv1a:4afbfd66",
+      "oldHash": "fnv1a:83a79e0c"
+    },
+    {
+      "key": "ZZ",
+      "currentHash": "fnv1a:a1b19722",
+      "oldHash": "fnv1a:3c40c6e8"
+    },
+    {
+      "key": "BD",
+      "currentHash": "fnv1a:7d69a9ce"
+    },
+    {
+      "key": "PD",
+      "currentHash": "fnv1a:0caa3546"
+    },
+    {
+      "key": "AW",
+      "currentHash": "fnv1a:b22b9c2b"
+    },
+    {
+      "key": "GF",
+      "currentHash": "fnv1a:477a430d"
+    },
+    {
+      "key": "SW",
+      "currentHash": "fnv1a:c3c1274b"
+    }
+  ],
+  "outputSha256": {
+    "partien.csv": "60cc92375895aeb6abc0d6c1dd3b7dff87e4ed7f04a0abff0429b2b095072fb4",
+    "deckwerte.csv": "6cf1ad738d73d96657af918eac3b941cbe6b78779f8012117b0629f552c94f2c",
+    "profile.csv": "a65b7ffbf56a0384e732df840e2801a63b12bf9d7fb030aa7bb57a658b8d46f7",
+    "paarvergleich.csv": "cc095da6fd5cd6b0bd217d54544e776366a404bac2c750d763da420eb9ebbb10"
+  }
+}
