@@ -541,7 +541,13 @@ export function createRunnerAccessPathContext(
       // innermost ICE. Optional prevention must leave the whole set payable.
       // Any inner path consumes the remaining budget afterwards.
       // This is a cost projection over current Engine actions, not an executor.
-      const pending = [
+      const pending: Array<{
+        remaining: Set<number>;
+        unbroken: Set<number>;
+        budget: RunnerEncounterPaymentProjection["budget"];
+        consumedSourceIds: ReadonlySet<string>;
+        commonSource: string | null;
+      }> = [
         {
           remaining: remainingForcedIndexes,
           unbroken: new Set(
@@ -549,6 +555,7 @@ export function createRunnerAccessPathContext(
           ),
           budget: breakPayment.budget,
           consumedSourceIds,
+          // A later break by another program invalidates single-source wear.
           commonSource: action.source ?? null,
         },
       ];
