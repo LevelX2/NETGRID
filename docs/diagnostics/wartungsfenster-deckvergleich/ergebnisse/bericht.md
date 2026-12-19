@@ -1,6 +1,6 @@
 # Wartungsfenster: Deckvergleich
 
-**Fortsetzbarer Zwischenstand:** 363/420 Schlüssel bearbeitet, 359 mit regulärem Ende und erfolgreichem Replay, 57 offen. Technischer Kontrollfall separat.
+**Auswertung der ausgeführten Versuchsserie:** 420/420 Schlüssel bearbeitet, 416 mit regulärem Ende und erfolgreichem Replay, 0 offen. Technischer Kontrollfall separat.
 
 Produktbasis `3c8970b2f5331ce51f7b590232f9f694796b2194`; gebundener Messwerkzeug-Commit `ef1ce01eff4a8095c0c77868db65c423c0c4f3d5`. Die historische Referenz A nutzt einen früheren Produktstand. Der Vergleich A → B umfasst deshalb sämtliche Basisänderungen und isoliert keine einzelne KI- oder Kartenänderung.
 
@@ -11,13 +11,15 @@ Produktbasis `3c8970b2f5331ce51f7b590232f9f694796b2194`; gebundener Messwerkzeug
 | D | 80 | 78 | 0 | runtime_failure: 2 |
 | X | 40 | 40 | 0 | – |
 | Y | 40 | 39 | 0 | runtime_failure: 1 |
-| HB | 30 | 2 | 28 | – |
-| HC | 30 | 1 | 29 | – |
+| HB | 30 | 30 | 0 | – |
+| HC | 30 | 30 | 0 | – |
 
 Der Beobachter veränderte im Abgleich für `B/1/fluss-1812-1-7` weder Ausgang noch Endhash (271 Aktionen, `fnv1a:e3655729`).
 Historischer Abbruchseed `fluss-1812-5-9` auf neuer Basis, außerhalb der Wertung: valid; 383 Aktionen; Replay: True.
-Partielaufzeit: Median 53,7 s, Summe 7,03 Worker-Stunden; das ist keine Wandzeit.
+Partielaufzeit: Median 54,2 s, Summe 8,15 Worker-Stunden; das ist keine Wandzeit.
 Maximal beobachteter Speicher eines Partieworkers: 1870 MiB.
+
+Die Einordnung und drei priorisierten Empfehlungen stehen im [Befund](../befund.md).
 
 ## Fünf Kennzahlen
 
@@ -43,10 +45,12 @@ Erst Quotienten pro Partie, dann Mittel über Partien. Leere Wirtschaftswerte ha
 | D | SW · Schichtwechsel | 38 | 1,34 (38) | 0,92 | 6,0 | 68,0 (38) | 15,5 | 26 |
 | D | UA · Umweg übers Archiv | 10 | 1,08 (8) | 0,58 | 3,5 | 55,7 (10) | 21,0 | 0 |
 | D | ZZ · Zoll oder Zunder | 10 | 1,80 (10) | 1,45 | 5,0 | 75,0 (10) | 10,8 | 1 |
-| HB | UA · Umweg übers Archiv | 2 | 0,80 (1) | 0,51 | 8,0 | 38,0 (2) | 0,5 | 0 |
-| HB | ZZ · Zoll oder Zunder | 2 | 1,65 (2) | 1,08 | 5,0 | 85,9 (2) | 14,1 | 2 |
-| HC | UA · Umweg übers Archiv | 1 | 0,24 (1) | 0,45 | 3,0 | 27,3 (1) | 0,0 | 0 |
-| HC | ZZ · Zoll oder Zunder | 1 | 1,67 (1) | 1,08 | 7,0 | 72,7 (1) | 0,0 | 1 |
+| HB | RE · Restwert-Express | 10 | 1,43 (10) | 0,94 | 2,0 | 77,6 (10) | 14,6 | 8 |
+| HB | UA · Umweg übers Archiv | 10 | 0,67 (9) | 0,57 | 4,0 | 49,2 (10) | 16,9 | 2 |
+| HB | ZZ · Zoll oder Zunder | 30 | 1,72 (22) | 1,17 | 8,5 | 76,9 (30) | 14,2 | 17 |
+| HC | RE · Restwert-Express | 10 | 1,47 (10) | 1,09 | 3,0 | 73,0 (10) | 7,7 | 10 |
+| HC | UA · Umweg übers Archiv | 10 | 0,56 (9) | 0,46 | 3,0 | 38,9 (10) | 18,3 | 1 |
+| HC | ZZ · Zoll oder Zunder | 30 | 1,82 (27) | 1,18 | 6,5 | 74,5 (30) | 13,1 | 18 |
 | X | NT · Noch eine Tür | 20 | 1,51 (20) | 0,99 | 7,0 | 78,1 (20) | 7,9 | 9 |
 | X | RE · Restwert-Express | 20 | 1,42 (20) | 0,94 | 3,0 | 70,7 (20) | 12,2 | 19 |
 | X | UA · Umweg übers Archiv | 20 | 1,03 (19) | 0,58 | 2,5 | 57,8 (20) | 15,9 | 7 |
@@ -86,10 +90,12 @@ Die Tempoanteile beziehen nie erreichte Meilensteine in den Nenner ein. Eine fr�
 | D | SW | 38 | 18,4 % | 47,4 % | 8,0 | 4 | 0 | 1,34 |
 | D | UA | 10 | 40,0 % | 70,0 % | 10,0 | 1 | 0 | 1,08 |
 | D | ZZ | 10 | 0,0 % | 60,0 % | 11,0 | 2 | 0 | 1,63 |
-| HB | UA | 2 | 50,0 % | 50,0 % | 14,0 | 0 | 0 | 0,80 |
-| HB | ZZ | 2 | 0,0 % | 50,0 % | 6,0 | 0 | 0 | 0,93 |
-| HC | UA | 1 | 0,0 % | 100,0 % | 3,0 | 0 | 0 | 0,24 |
-| HC | ZZ | 1 | 0,0 % | 0,0 % | 7,0 | 0 | 0 | 1,67 |
+| HB | RE | 10 | 70,0 % | 100,0 % | 3,0 | 0 | 0 | 1,43 |
+| HB | UA | 10 | 40,0 % | 60,0 % | 10,0 | 1 | 0 | 0,67 |
+| HB | ZZ | 30 | 6,7 % | 20,0 % | 10,0 | 2 | 0 | 1,11 |
+| HC | RE | 10 | 40,0 % | 80,0 % | 3,0 | 0 | 0 | 1,47 |
+| HC | UA | 10 | 20,0 % | 70,0 % | 7,0 | 1 | 0 | 0,56 |
+| HC | ZZ | 30 | 3,3 % | 23,3 % | 9,0 | 1 | 0 | 1,45 |
 | X | NT | 20 | 5,0 % | 35,0 % | 8,0 | 0 | 0 | 1,29 |
 | X | RE | 20 | 40,0 % | 80,0 % | 4,0 | 0 | 0 | 1,42 |
 | X | UA | 20 | 50,0 % | 80,0 % | 4,0 | 0 | 0 | 1,03 |
@@ -141,8 +147,9 @@ A → B misst den Softwarewechsel; B → C bei festen Gegnern den Listenwechsel.
 | X → C | RE | gesamt | 20 | 1/6 | 0,01 | 0,12 | 2,0 | 0,9 | -2,2 |
 | X → C | UA | gesamt | 19 | 5/3 | -0,14 | 0,08 | 0,0 | 2,3 | 2,0 |
 | X → C | ZZ | gesamt | 20 | 5/3 | -0,08 | 0,08 | 1,5 | -1,2 | -2,8 |
-| HB → HC | UA | gesamt | 1 | 0/0 | – | -0,11 | -11,0 | -10,2 | 0,0 |
-| HB → HC | ZZ | gesamt | 1 | 0/0 | -0,10 | -0,01 | 1,0 | 0,9 | 0,0 |
+| HB → HC | RE | gesamt | 10 | 2/0 | 0,05 | 0,15 | 1,0 | -4,7 | -6,9 |
+| HB → HC | UA | gesamt | 10 | 0/1 | -0,10 | -0,11 | -1,0 | -10,2 | 1,3 |
+| HB → HC | ZZ | gesamt | 30 | 3/2 | 0,10 | 0,01 | -2,0 | -2,4 | -1,1 |
 
 Prozent- und Siegdifferenzen aus kleinen Gegnerzellen sind kein Nachweis allgemeiner Stärke. Die exakten gepaarten p-Werte sind explorativ und nicht für Mehrfachvergleiche korrigiert. Gegenläufige Siegerwechsel bleiben sichtbar; je Partie werden die Perspektiven nicht als zwei unabhängige Spiele behandelt.
 
@@ -210,15 +217,15 @@ Nur Partien mit zehn vollen eigenen Zügen. Früher und später Fluss werden je 
 - **ZZ D (n=10):** 6 Geldklicks bei legalem Agendaangebot ab zehn Credits; darin 1 mit gleichgerichtetem legalem ICE-Angebot; 0 komplette Dreierfolgen, davon 0 mit zusätzlicher Schutzdiagnose. Agendaeinbauten: 5 neues und 14 bestehendes Fort; 0 Agendaabwürfe aus HQ, 0 Archivverluste.
 - **ZZ X (n=20):** 35 Geldklicks bei legalem Agendaangebot ab zehn Credits; darin 10 mit gleichgerichtetem legalem ICE-Angebot; 1 komplette Dreierfolgen, davon 0 mit zusätzlicher Schutzdiagnose. Agendaeinbauten: 1 neues und 77 bestehendes Fort; 0 Agendaabwürfe aus HQ, 1 Archivverluste.
 - **ZZ Y (n=19):** 46 Geldklicks bei legalem Agendaangebot ab zehn Credits; darin 10 mit gleichgerichtetem legalem ICE-Angebot; 4 komplette Dreierfolgen, davon 2 mit zusätzlicher Schutzdiagnose. Agendaeinbauten: 3 neues und 67 bestehendes Fort; 0 Agendaabwürfe aus HQ, 0 Archivverluste.
-- **ZZ HB (n=2):** 0 Geldklicks bei legalem Agendaangebot ab zehn Credits; darin 0 mit gleichgerichtetem legalem ICE-Angebot; 0 komplette Dreierfolgen, davon 0 mit zusätzlicher Schutzdiagnose. Agendaeinbauten: 0 neues und 11 bestehendes Fort; 0 Agendaabwürfe aus HQ, 0 Archivverluste.
-- **ZZ HC (n=1):** 3 Geldklicks bei legalem Agendaangebot ab zehn Credits; darin 0 mit gleichgerichtetem legalem ICE-Angebot; 0 komplette Dreierfolgen, davon 0 mit zusätzlicher Schutzdiagnose. Agendaeinbauten: 0 neues und 3 bestehendes Fort; 0 Agendaabwürfe aus HQ, 0 Archivverluste.
+- **ZZ HB (n=30):** 94 Geldklicks bei legalem Agendaangebot ab zehn Credits; darin 76 mit gleichgerichtetem legalem ICE-Angebot; 15 komplette Dreierfolgen, davon 14 mit zusätzlicher Schutzdiagnose. Agendaeinbauten: 6 neues und 104 bestehendes Fort; 0 Agendaabwürfe aus HQ, 0 Archivverluste.
+- **ZZ HC (n=30):** 146 Geldklicks bei legalem Agendaangebot ab zehn Credits; darin 101 mit gleichgerichtetem legalem ICE-Angebot; 20 komplette Dreierfolgen, davon 16 mit zusätzlicher Schutzdiagnose. Agendaeinbauten: 3 neues und 93 bestehendes Fort; 0 Agendaabwürfe aus HQ, 0 Archivverluste.
 - **ZZ B, Wertungstrichter:** In 30/30 Partien mindestens ein legales Einbauangebot, in 30/30 tatsächlich eingebaut, in 30/30 entwickelt und in 24/30 mindestens einmal selbst gewertet. In der Hand blieben zum Spielende zusammen 64 Agenden.
 - **ZZ C, Wertungstrichter:** In 30/30 Partien mindestens ein legales Einbauangebot, in 29/30 tatsächlich eingebaut, in 29/30 entwickelt und in 28/30 mindestens einmal selbst gewertet. In der Hand blieben zum Spielende zusammen 28 Agenden.
 - **ZZ D, Wertungstrichter:** In 10/10 Partien mindestens ein legales Einbauangebot, in 8/10 tatsächlich eingebaut, in 8/10 entwickelt und in 5/10 mindestens einmal selbst gewertet. In der Hand blieben zum Spielende zusammen 8 Agenden.
 - **ZZ X, Wertungstrichter:** In 20/20 Partien mindestens ein legales Einbauangebot, in 19/20 tatsächlich eingebaut, in 19/20 entwickelt und in 18/20 mindestens einmal selbst gewertet. In der Hand blieben zum Spielende zusammen 45 Agenden.
 - **ZZ Y, Wertungstrichter:** In 19/19 Partien mindestens ein legales Einbauangebot, in 19/19 tatsächlich eingebaut, in 19/19 entwickelt und in 17/19 mindestens einmal selbst gewertet. In der Hand blieben zum Spielende zusammen 32 Agenden.
-- **ZZ HB, Wertungstrichter:** In 2/2 Partien mindestens ein legales Einbauangebot, in 2/2 tatsächlich eingebaut, in 2/2 entwickelt und in 2/2 mindestens einmal selbst gewertet. In der Hand blieben zum Spielende zusammen 3 Agenden.
-- **ZZ HC, Wertungstrichter:** In 1/1 Partien mindestens ein legales Einbauangebot, in 1/1 tatsächlich eingebaut, in 1/1 entwickelt und in 1/1 mindestens einmal selbst gewertet. In der Hand blieben zum Spielende zusammen 2 Agenden.
+- **ZZ HB, Wertungstrichter:** In 30/30 Partien mindestens ein legales Einbauangebot, in 29/30 tatsächlich eingebaut, in 28/30 entwickelt und in 28/30 mindestens einmal selbst gewertet. In der Hand blieben zum Spielende zusammen 28 Agenden.
+- **ZZ HC, Wertungstrichter:** In 30/30 Partien mindestens ein legales Einbauangebot, in 29/30 tatsächlich eingebaut, in 29/30 entwickelt und in 27/30 mindestens einmal selbst gewertet. In der Hand blieben zum Spielende zusammen 41 Agenden.
 - **B / fluss-1812-1-7:** erstes legales Agendaangebot Zug 1, Einbau 17, Entwicklung 17, erste eigene Wertung nicht beobachtet.
 - **B / fluss-1812-7-1:** erstes legales Agendaangebot Zug 2, Einbau 5, Entwicklung 5, erste eigene Wertung 6.
 - **B / fluss-1812-7-3:** erstes legales Agendaangebot Zug 1, Einbau 1, Entwicklung 2, erste eigene Wertung 2.
@@ -242,7 +249,8 @@ Bei ZZ ist ein legales Angebot keine geeignete oder finanzierbare Schutzlinie. D
 
 ## Nächste Schritte
 
-1. Fehlende Schlüssel auf derselben Version nachholen. `partien.csv` weist jeden offenen Versuch aus; [Start und Resume](../messbetrieb.md).
-2. Erst nach geprüften B/C- und Kreuzpaaren belastbare Deckänderungen empfehlen.
+1. Auffällige B/C-Effekte zuerst am festen Gegner, dann in den Kreuzspielen prüfen; bei Widerspruch keine pauschale Deckänderung.
+2. ZZ zuerst anhand bestätigter Entscheidungen und getrennter HB/HC-Stichprobe untersuchen, statt Geldklicks pauschal abzuwerten.
+3. Unzuordenbare Wirtschaftsübergänge und ungesicherte Kombinationen als gezielte Messaufgaben vor weiteren Kartenänderungen klären.
 
 Daten: [Partien](partien.csv), [Deckwerte](deckwerte.csv), [Profile](profile.csv), [Paare](paarvergleich.csv), [Prüfmanifest](pruefung.json). Keine Rohtraces, Datenbanken oder privaten Protokolle.
