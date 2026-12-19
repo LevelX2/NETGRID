@@ -1,6 +1,10 @@
 "use client";
 
-import { normalizeActionPresentationLocale } from "../../i18n/action-presentation";
+import {
+  actionPresentationText,
+  normalizeActionPresentationLocale,
+} from "../../i18n/action-presentation";
+import { boardIceLayout } from "./ice-redistribution";
 
 import {
   visibleServerCards,
@@ -212,7 +216,8 @@ export function ActiveServerGrid({
           action.payload?.runnerCostPenaltySupportContinuation !== true,
       )
     : [];
-  const rows = serverBoardRows(view.servers, columns ? "runner" : view.side);
+  const layout = boardIceLayout(view);
+  const rows = serverBoardRows(layout.servers, columns ? "runner" : view.side);
   const servers = rows.flatMap((row) => row.servers);
   const longestIceStack = Math.max(
     0,
@@ -744,9 +749,36 @@ export function ActiveServerGrid({
       )}
     </div>
   );
-  if (!columns) return grid;
+  const waiting = layout.waiting.length > 0 && (
+    <section className="redistributionQueue" style={boardLaneStyle}>
+      <strong>
+        {actionPresentationText(locale, "iceRedistributionWaiting")}
+      </strong>
+      <div className="lane redistributionCards">
+        {layout.waiting.map((ice) => (
+          <CardView
+            key={ice.instanceId}
+            card={enrichCard(ice)}
+            compact
+            displayMode={cardDisplayMode}
+            hiddenSide="corp"
+            installedCorpCard
+            onFocus={onFocus}
+          />
+        ))}
+      </div>
+    </section>
+  );
+  if (!columns)
+    return (
+      <>
+        {waiting}
+        {grid}
+      </>
+    );
   return (
     <>
+      {waiting}
       <FortColumns view={view} servers={servers} style={boardLaneStyle}>
         {grid}
       </FortColumns>
