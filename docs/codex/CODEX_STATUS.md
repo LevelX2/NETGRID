@@ -1470,9 +1470,9 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Diese Prüfungen sind keine vollständigen Partien und belegen keine
   allgemeine Spielstärke.
 
-- [Planung für GitHub-Fehlermeldungen aus NETGRID](../architecture/live-match/github-bug-reporting-plan.md)
-  mit lokalem ZIP-Fehlerbericht auf Basis der kompakten Laufzeit-IDs und
-  manuell eingereichtem GitHub-Issue als Meldeweg für V1.0.
+- [GitHub-Fehlermeldungen aus NETGRID](../architecture/live-match/github-bug-reporting-plan.md)
+  mit manueller Freigabe im Spiel, optionaler GitHub App für Servermeldungen
+  und Schutz vor mehrfacher Veröffentlichung. Der lokale ZIP-Export bleibt ein Vorschlag.
 - `docs/activities/inbox/`: offene kleine Findings und Nacharbeiten.
 - `docs/activities/in-progress/`: aktuell beanspruchte Pakete.
 - `docs/activities/done/`: nur kurzlebiger Abschluss-Slot; abgeschlossene Einzelpakete werden nach Rückführung des Ergebnisses entfernt.

@@ -1,10 +1,82 @@
 # GitHub-Fehlermeldungen aus NETGRID
 
-**Status** · Geplanter Umfang für V1.0
+## Öffentliche Meldungen über den Spielserver
 
-Spieler erstellen im Browser einen lokalen ZIP-Fehlerbericht und reichen ihn
-selbst im öffentlichen Issue-Tracker von NETGRID ein. Das ist der einzige
-vorgesehene Meldeweg. Er funktioniert auf eigenen und fremden Spielservern
+**Fehler melden** steht in den Optionen und während einer Partie in der
+Kopfleiste. Der Dialog hält beim Öffnen die Web-Buildnummer und im Match
+zusätzlich `matchVersion` und `stateVersion` fest. Eine offene Meldung
+pausiert die Partie nicht. Wer als Gast spielt oder einen Server ohne
+GitHub-Konfiguration nutzt, kann den Kurztext kopieren und den festen
+[Issue-Link](https://github.com/LevelX2/NETGRID/issues/new) selbst öffnen.
+Die URL enthält keine Spieldaten. Der Browser unterdrückt den Referrer.
+
+Mit konfigurierter GitHub App können angemeldete Spieler nach ausdrücklicher
+Bestätigung ein öffentliches Ticket erstellen. Bei Änderungen am Text wird
+die Zustimmung zurückgesetzt. `POST /api/account/issues` prüft Sitzung,
+Origin, CSRF, Bestätigung und die erlaubten Angaben. Der Text umfasst 10 bis
+1600 Zeichen. Der Server verwirft unter anderem E-Mail-Adressen,
+@-Erwähnungen, HTTP-Links und lange Tokenfolgen. Diese Prüfungen erkennen
+nicht alle privaten Angaben. Spieler müssen ihren Text vorab prüfen.
+Der Server ergänzt Build, UTC-Zeit und eine kurze Referenz für die Zuordnung.
+Er übermittelt keine zusätzlichen Kontoinformationen, Logs oder Karten.
+
+Automatische Meldungen enthalten ausschließlich technische Angaben.
+Sie entstehen bei fehlgeschlagenen oder illegalen KI-Entscheidungen und
+unerwarteten Ausnahmen beim Verarbeiten von Spielaktionen oder KI-Schritten.
+Bei einer unbehandelten Ausnahme des laufenden Spielservers hält
+`uncaughtExceptionMonitor` den Build und Zeitpunkt lokal fest. Erst nach
+erfolgreichem Neustart kann der Server die Meldung versenden. Stromausfälle,
+harte Prozessabbrüche, reine Browserfehler, Verbindungsverluste, reguläre
+Aufgaben und abgelehnte Spieleraktionen lösen keinen automatischen Versand aus.
+
+### Schutz vor Mehrfachmeldungen
+
+Der Server reserviert jeden Versuch vor dem Netzwerkaufruf transaktional in
+`runtime/github-issues.sqlite` unterhalb von `NETGRID_DATA_ROOT`. Ein
+Neustart oder zwei gleichzeitige Anfragen können die Reservierung nicht
+umgehen. Die Datenbank enthält Prüfsummen, einen pseudonymen Kontobezug,
+Zeitpunkte, die Ticketnummer und gegebenenfalls die letzte Absturzmarkierung.
+Der eingegebene Text und Zugangsdaten werden dort nicht gespeichert.
+
+- Je Fehlerklasse und Serverbuild wird höchstens eine automatische Meldung
+  versendet. Wiederholte Ursachen derselben Klasse werden zusammengefasst.
+- Gleicher manueller Text liefert sieben Tage lang die vorhandene Nummer.
+  Großschreibung und zusätzliche Leerzeichen beeinflussen den Vergleich nicht.
+- Pro Installation sind höchstens sechs Versuche in 24 Stunden und einer pro
+  Minute möglich. Pro Spielerkonto gilt zusätzlich eine Pause von zehn Minuten.
+  Es gibt keine Warteschlange für unterdrückte Meldungen.
+- Bei unklarer Antwort wird dieselbe Meldung nicht erneut gesendet. Zuerst
+  den Tracker prüfen. Bei erfolgloser Zustellung im Serverjournal nach
+  `github_issue_unconfirmed` suchen. Fehler des Versands erzeugen keine
+  weiteren Tickets. Das Limit gilt für den Spielserver, direkte Aktionen
+  auf der GitHub-Seite unterliegen den dortigen Regeln.
+
+### Betrieb
+
+Eine eigene GitHub App nur auf `LevelX2/NETGRID` installieren. Sie benötigt
+die Repository-Berechtigung **Issues – Read and write** und den von GitHub
+vorgegebenen Metadatenzugriff. Webhooks sind für diesen Ablauf entbehrlich.
+Die App-Kennung, Installationskennung und der absolute Pfad zur nur für
+den Dienst lesbaren Schlüsseldatei werden über `NETGRID_GITHUB_APP_ID`,
+`NETGRID_GITHUB_INSTALLATION_ID` und `NETGRID_GITHUB_KEY_FILE` ausschließlich
+für `netgrid-server` gesetzt. Den privaten Schlüssel außerhalb des
+Releaseverzeichnisses aufbewahren. Alle drei Variablen weglassen, um den
+Versand zu deaktivieren. Die Zugangsdaten des Entwicklungsrechners bleiben lokal.
+
+Der Server fordert pro reserviertem Versuch ein auf das Zielrepository und
+Issues beschränktes [Installationstoken](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app)
+an und verwendet den festen [Issues-Endpunkt](https://docs.github.com/en/rest/issues/issues#create-an-issue).
+Er folgt keinen Weiterleitungen. Die Tests simulieren GitHub ohne öffentliche
+Veröffentlichung. Ein echter Versandtest braucht eine eigene Freigabe.
+
+## Getrennter Vorschlag für lokale ZIP-Berichte
+
+Der folgende Entwurf ist offen. Der aktuelle Versand fügt keine ZIP-Datei
+an und gibt keine verdeckten Informationen frei.
+
+Spieler könnten im Browser einen lokalen ZIP-Fehlerbericht erstellen und
+selbst im öffentlichen Issue-Tracker von NETGRID einreichen. Der Entwurf
+funktioniert auf eigenen und fremden Spielservern
 sowie im NETGRID-Gastmodus. Für den Export braucht der Browser keinen
 GitHub-Zugang. Zum Öffnen und Einreichen des Issues braucht der Spieler
 Internetzugang und ein GitHub-Konto.

@@ -1,4 +1,25 @@
 {
+  "IssueReport": {
+    "title": "Fehler melden",
+    "close": "Schließen",
+    "privacy": "GitHub-Tickets sind öffentlich. Lass Namen, Zugangsdaten, Links und verdeckte Karten weg. Übermittelt werden nur dein Text und die angezeigten Versionsangaben. Der Server ergänzt Build und Zeitpunkt.",
+    "description": "Was ist passiert?",
+    "prompt": "Beschreibe in mindestens 10 Zeichen, was du getan, erwartet und beobachtet hast.",
+    "clock": "Die Partie und die Uhr laufen weiter. Die Angaben stammen vom Öffnen des Fensters.",
+    "confirm": "Ich möchte diesen Text mit den Versionsangaben öffentlich auf GitHub teilen.",
+    "sending": "Wird gesendet …",
+    "publish": "Ticket veröffentlichen",
+    "copy": "Kurztext kopieren",
+    "list": "Tickets ansehen",
+    "open": "GitHub-Issue öffnen",
+    "copied": "Text kopiert.",
+    "failed": "Kopieren fehlgeschlagen. Markiere den Text zum Kopieren.",
+    "invalid": "Prüfe den Text auf Adressen, Links, Zugangsdaten und Sonderzeichen.",
+    "limit": "Das Meldelimit ist erreicht. Prüfe die vorhandenen Tickets und versuche es später erneut.",
+    "unknown": "Veröffentlichung unbestätigt. Prüfe die vorhandenen Tickets, bevor du erneut meldest.",
+    "published": "Ticket auf GitHub veröffentlicht.",
+    "duplicate": "Diese Meldung ist schon als Ticket erfasst."
+  },
   "LocaleSettings": {
     "title": "Sprache",
     "help": "Lokale Anzeigeoption, kein Match-State",

@@ -5,6 +5,7 @@
 
 /* Ordered feature sections. Keep this order: later sections refine earlier rules. */
 @import "./styles/shell.css";
+@import "./styles/issue-report.css";
 @import "./styles/entry-forms.css";
 @import "./styles/game-lists.css";
 @import "./styles/deck-selection.css";

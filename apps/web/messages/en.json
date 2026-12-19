@@ -1,4 +1,25 @@
 {
+  "IssueReport": {
+    "title": "Report a bug",
+    "close": "Close",
+    "privacy": "GitHub issues are public. Leave out names, credentials, links and hidden cards. Only your text and the versions shown here are sent. The server adds its build and the time.",
+    "description": "What happened?",
+    "prompt": "Describe what you did, expected and saw in at least 10 characters.",
+    "clock": "Play and the clock continue. The versions reflect the moment you opened this dialog.",
+    "confirm": "I want to share this text and the version details publicly on GitHub.",
+    "sending": "Sending …",
+    "publish": "Publish issue",
+    "copy": "Copy summary",
+    "list": "View issues",
+    "open": "Open GitHub issue",
+    "copied": "Text copied.",
+    "failed": "Could not copy. Select the text to copy it.",
+    "invalid": "Check for addresses, links, credentials or special characters.",
+    "limit": "Reporting limit reached. Check existing issues and try again later.",
+    "unknown": "Publication unconfirmed. Check existing issues before reporting again.",
+    "published": "Issue published on GitHub.",
+    "duplicate": "This issue has already been reported."
+  },
   "LocaleSettings": {
     "title": "Language",
     "help": "Local display option, not part of match state",
