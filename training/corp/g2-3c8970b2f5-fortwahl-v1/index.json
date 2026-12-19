@@ -2,21 +2,21 @@
   "id": "g2-3c8970b2f5-fortwahl-v1",
   "manifestSha256": "fc523c8c100af8bc3e8968aef83a6480f5f40ce5eb092ff7f25ed068dbae4229",
   "binding": "4a5649fe2815245e73d10b51fd4ce832273b533178830e0eba38e02d90ec65ac",
-  "journalNumber": 161,
-  "completedOrigins": 75,
-  "workerSeconds": 11692.679919366998,
-  "openReservations": 0,
-  "closedWays": 161,
+  "journalNumber": 168,
+  "completedOrigins": 78,
+  "workerSeconds": 12234.567057832997,
+  "openReservations": 1,
+  "closedWays": 167,
   "controllerCommit": "45458fbd44a134cffaed3911bbbe8d48f6b675e8",
   "firstRestoreVerified": true,
   "nextStep": "prefix_80",
   "firstColdRestoreCommit": "58ff89fb84a67abecf84584b09ef84e35ead211c",
   "nativeRestoreAtExport": {
-    "completedOrigins": 75,
-    "replayed": 159,
-    "attempts": 161,
-    "workerSeconds": 11692.679919366998,
-    "nextOrigin": "g2-pilot-76"
+    "completedOrigins": 78,
+    "replayed": 165,
+    "attempts": 168,
+    "workerSeconds": 12234.567057832997,
+    "nextOrigin": "g2-pilot-79"
   },
   "pilot": {
     "ready": false,
@@ -26,26 +26,26 @@
       "fewer_than_eight_informative_origins",
       "fewer_than_two_informative_per_hour"
     ],
-    "n": 75,
-    "valid": 70,
+    "n": 78,
+    "valid": 73,
     "informative": 6,
     "technical": 2,
     "integrity": 0,
     "noFreeAlternative": 4,
-    "workerSeconds": 11692.679919367001,
-    "perHour": 1.847309611565023,
+    "workerSeconds": 11814.567057833001,
+    "perHour": 1.8282515046270194,
     "one": {
-      "n": 38,
+      "n": 39,
       "informative": 1,
-      "seconds": 5587.448347963,
-      "perHour": 0.6443012580711268,
+      "seconds": 5653.922509221,
+      "perHour": 0.6367260948710827,
       "secondExecuted": 0
     },
     "two": {
-      "n": 37,
+      "n": 39,
       "informative": 5,
-      "seconds": 6105.2315714040005,
-      "perHour": 2.948291115493363,
+      "seconds": 6160.644548612,
+      "perHour": 2.92177220386062,
       "secondExecuted": 16
     }
   }
