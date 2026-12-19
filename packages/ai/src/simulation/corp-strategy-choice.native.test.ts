@@ -17,6 +17,7 @@ import {
   simulateAiGame,
   evaluateDeterministicCorpStrategy,
   explainCorpStrategy,
+  explainCorpDecisions,
   type CorpStrategicInput,
   type CorpStrategyBatch,
   type CorpStrategyExperiment,
@@ -1499,6 +1500,98 @@ describe("Corp strategic offer comparison before commitment", () => {
     resolveTies: true,
     incomeActions: true,
   } as const;
+  it(
+    "explains the private comparison without changing inputs, selection, execution or replay",
+    { timeout: 120000 },
+    () => {
+      const config = {
+        ...receipts,
+        earlyDefense: true,
+        defenseVariants: true,
+        planReview: true,
+        goalPressure: true,
+      } as const;
+      const decks = {
+        corp: deck("standard_corp_chrome_rush_bureau"),
+        runner: deck("standard_runner_ice_destruction_runner"),
+      };
+      const seed = "287f9f4687a0b3be5a4e734337bc889c";
+      function sample(explain: boolean) {
+        const inputs: CorpStrategicInput[] = [];
+        const result = run(
+          {
+            ...config,
+            ...(explain ? { explainDecisions: true as const } : {}),
+            evaluate(input) {
+              inputs.push(input);
+              return evaluateDeterministicCorpStrategy(input);
+            },
+          },
+          seed,
+          decks,
+          48,
+        );
+        return { ...result, inputs };
+      }
+      const control = sample(false),
+        traced = sample(true);
+      expect(control.batch.windows.every((w) => !("observation" in w))).toBe(
+        true,
+      );
+      expect(() => explainCorpDecisions(control.batch)).toThrow(
+        "missing_or_stale_observation",
+      );
+      expect(traced.inputs).toEqual(control.inputs);
+      expect(traced.choices).toEqual(control.choices);
+      expect(traced.batch.study.agendaWindows).toEqual(
+        control.batch.study.agendaWindows,
+      );
+      expect(traced.game.finalStateHash).toBe(control.game.finalStateHash);
+      const windows = explainCorpDecisions(traced.batch);
+      expect(windows.length).toBe(traced.batch.study.agendaWindows.length);
+      expect(
+        windows.some((w) => w.decision?.block && !w.decision.evaluated),
+      ).toBe(true);
+      expect(
+        windows.some((w) =>
+          w.decision?.options.some((o) => o.binding.additionalDefense),
+        ),
+      ).toBe(true);
+      expect(windows.some((w) => w.observation.previews.length)).toBe(true);
+      expect(
+        windows.some((w) => w.decision?.options.some((o) => o.contributions)),
+      ).toBe(true);
+      for (const w of windows) {
+        const d = w.decision;
+        if (!d) continue;
+        expect(d.origins).toHaveLength(10);
+        for (const p of w.observation.previews) {
+          expect(p.followUps.length).toEqual(p.path.length - 1);
+          expect(d.options[p.option]).toBeDefined();
+        }
+        expect(w.candidates.some((c) => c.outcome === "not_observed")).toBe(
+          false,
+        );
+        if (d.evaluated)
+          expect(d.options[d.selected]!.binding.action).toBe(
+            w.execution.action,
+          );
+        for (const o of d.options) {
+          if (d.evaluated) expect(o.adjustment).toBe(0);
+          if (d.open.length || !d.evaluated) expect(o.contributions).toBeNull();
+          if (o.contributions)
+            expect(
+              Object.values(o.contributions).reduce((a, b) => a + b, 0),
+            ).toEqual(o.value);
+        }
+      }
+      const version = traced.batch.windows[0]!.observation!;
+      version.version++;
+      expect(() => explainCorpDecisions(traced.batch)).toThrow(
+        "stale_observation",
+      );
+    },
+  );
   it("compares additional funded ICE routes", { timeout: 120000 }, () => {
     const config = { ...receipts, earlyDefense: true } as const;
     const decks = {

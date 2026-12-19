@@ -44,6 +44,7 @@ const RECYCLING_CLICK_COST_VALUE = 40;
 const RECYCLING_CREDIT_COST_VALUE = 10;
 
 export function buildCorpAmbushPlanSignals(params: {
+  observe?: import("../../plans/corp-decision-observation").CorpOwnerObservation[];
   reservedScoreServerIds?: ReadonlySet<string>;
   reservedScoreCredits?: number;
   input: AiDecisionInput;
@@ -83,6 +84,13 @@ export function buildCorpAmbushPlanSignals(params: {
   const strategicIntent = (params.input as AiDecisionInputWithDeckCapabilities)
     .ownCorpStrategicIntent;
   if (!strategicIntent || !corpIntentSupportsAmbush(strategicIntent)) {
+    params.observe?.push({
+      module: "corp.ambush_and_bluff",
+      action: null,
+      subject: "new_ambush",
+      reason: "intent_excludes_new_ambush",
+      retained: false,
+    });
     return [
       ...(maintenanceAccess ? [maintenanceAccess] : []),
       ...(accessPayment ? [accessPayment] : []),
@@ -135,6 +143,7 @@ export function buildCorpAmbushPlanSignals(params: {
         undefined,
         params.reservedScoreServerIds,
         params.reservedScoreCredits ?? 0,
+        params.observe,
       );
       return signal ? [signal] : [];
     },
@@ -343,6 +352,7 @@ function visibleProgramTargetScore(card: VisibleCard): number {
 }
 
 function scoreDecoySignals(params: {
+  observe?: import("../../plans/corp-decision-observation").CorpOwnerObservation[];
   input: AiDecisionInput;
   candidates: readonly ActionSemanticCandidate[];
   continuedSourceIds: ReadonlySet<string>;
@@ -464,6 +474,16 @@ function scoreDecoySignals(params: {
             left.candidate.actionId.localeCompare(right.candidate.actionId),
         );
       const selected = routes[0];
+      if (params.observe)
+        for (const route of routes)
+          params.observe.push({
+            module: "corp.ambush_and_bluff",
+            subject: followupAgenda.instanceId,
+            action: route.candidate.actionId,
+            site: route.serverId,
+            reason: "decoy_site_rank",
+            retained: route === selected,
+          });
       if (!selected) return [];
       return [
         {
@@ -504,6 +524,7 @@ function visibleGripAmbushSignal(
   previous: CorpAmbushSignal | undefined,
   reservedScoreServerIds: ReadonlySet<string> | undefined,
   reservedScoreCredits: number,
+  observe?: import("../../plans/corp-decision-observation").CorpOwnerObservation[],
 ): CorpAmbushSignal | undefined {
   const accessEffects =
     planningCardByDefinitionId(
@@ -608,6 +629,16 @@ function visibleGripAmbushSignal(
         left.candidate.actionId.localeCompare(right.candidate.actionId),
     );
   const selected = ranked[0];
+  if (observe)
+    for (const route of ranked)
+      observe.push({
+        module: "corp.ambush_and_bluff",
+        subject: source.instanceId,
+        action: route.candidate.actionId,
+        site: route.serverId,
+        reason: "ambush_site_rank",
+        retained: route === selected,
+      });
   if (
     !selected &&
     (runProhibition || (previous && reservesScoreSlot(previous.serverId)))

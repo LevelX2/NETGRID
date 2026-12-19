@@ -25,7 +25,20 @@ export function centralCover(
     cost: o.immediate.credits + p.rez,
   };
 }
-export function compareTurnEnds(left: Entry, right: Entry) {
+const criteria = [
+  "point_margin",
+  "terminal_risk",
+  "maximum_risk",
+  "exposure",
+  "next_turn",
+  "reserve_gap",
+  "overload",
+];
+export function compareTurnEnds(
+  left: Entry,
+  right: Entry,
+  record?: (criterion: string, delta: number) => void,
+) {
   function measures(o: CorpPositionOutlook) {
     const b = o.after,
       risk = b.attack;
@@ -45,12 +58,22 @@ export function compareTurnEnds(left: Entry, right: Entry) {
   if (!a || !b) return 0;
   for (let i = 0; i < a.length; i++) {
     const delta = a[i]! - b[i]!;
-    if (delta) return delta;
+    if (delta) {
+      record?.(criteria[i]!, delta);
+      return delta;
+    }
   }
   const x = left.cover,
     y = right.cover;
-  if (x && y && x.central === y.central)
-    return y.access - x.access || y.cost - x.cost;
+  if (x && y && x.central === y.central) {
+    const delta = y.access - x.access || y.cost - x.cost;
+    record?.(
+      x.access !== y.access ? "central_access" : delta ? "cover_cost" : "equal",
+      delta,
+    );
+    return delta;
+  }
+  record?.("equal", 0);
   return 0;
 }
 
@@ -58,6 +81,9 @@ export function preferEqualTurn(
   options: readonly Entry[],
   values: readonly number[],
   original: number,
+  ties?: NonNullable<
+    import("./corp-decision-observation").CorpDecisionObservation["scoring"]
+  >["ties"],
 ) {
   if (
     options.some(
@@ -65,11 +91,16 @@ export function preferEqualTurn(
     )
   )
     return original;
-  return options.reduce(
-    (best, x, i) =>
-      values[i] === values[original] && compareTurnEnds(x, options[best]!) > 0
-        ? i
-        : best,
-    original,
-  );
+  return options.reduce((best, x, i) => {
+    if (values[i] !== values[original] || i === best) return best;
+    const delta = compareTurnEnds(
+      x,
+      options[best]!,
+      ties
+        ? (criterion, delta) =>
+            ties.push({ incumbent: best, challenger: i, criterion, delta })
+        : undefined,
+    );
+    return delta > 0 ? i : best;
+  }, original);
 }

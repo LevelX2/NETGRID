@@ -77,6 +77,7 @@ export function punishSignals(
   scorelineFeasibility: CorpScorelineFeasibility | undefined,
   previous: ResidentPlanPortfolio | undefined,
   scoreProjects: readonly CorpScoreProjectSignal[],
+  observe?: import("../../plans/corp-decision-observation").CorpOwnerObservation[],
 ): CorpPunishCampaignSignal[] {
   const recallChoice = runnerStackRecallChoiceSignal(input);
   if (recallChoice) return [recallChoice];
@@ -88,7 +89,7 @@ export function punishSignals(
   if (fortDamage.length > 0) return fortDamage;
   const optionalTrace = optionalTraceSignals(input, candidates);
   if (optionalTrace.length > 0) return optionalTrace;
-  const quoted = quotedPunishSignals(input, candidates, previous);
+  const quoted = quotedPunishSignals(input, candidates, previous, observe);
   const activationOffers = input.legalActions.flatMap((action) => {
     if (action.payload?.randomTagThresholdDamage !== true) return [];
     const candidate = candidates.find((c) => c.actionId === action.actionId);
@@ -209,6 +210,7 @@ function quotedPunishSignals(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
   previous: ResidentPlanPortfolio | undefined,
+  observe?: import("../../plans/corp-decision-observation").CorpOwnerObservation[],
 ): CorpPunishCampaignSignal[] {
   const quoteSet = input.playerView.corpPunishRouteQuoteSet;
   if (
@@ -245,6 +247,7 @@ function quotedPunishSignals(
         candidates,
         campaignId,
         routes,
+        observe,
       );
       return signal ? [signal] : [];
     });
@@ -312,8 +315,9 @@ function selectQuotedPunishSignal(
   candidates: readonly ActionSemanticCandidate[],
   campaignId: string,
   routes: readonly CorpPunishRouteQuote[],
+  observe?: import("../../plans/corp-decision-observation").CorpOwnerObservation[],
 ): CorpPunishCampaignSignal | undefined {
-  return routes
+  const ranked = routes
     .map((route) => {
       const opportunity = assessQuotedPunishOpportunity(route);
       return {
@@ -339,7 +343,17 @@ function selectQuotedPunishSignal(
       return horizonOrder !== 0
         ? horizonOrder
         : compareQuotedPunishRoutes(left, right);
-    })[0]?.signal;
+    });
+  if (observe)
+    for (const entry of ranked)
+      observe.push({
+        module: "corp.punish_campaign",
+        subject: entry.route.routeId,
+        action: entry.signal.routeContract?.currentHeadActionId ?? null,
+        reason: "campaign_route_rank",
+        retained: entry === ranked[0],
+      });
+  return ranked[0]?.signal;
 }
 
 function quotedPunishSignalReadinessRank(
