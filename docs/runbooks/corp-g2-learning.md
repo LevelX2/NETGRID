@@ -14,6 +14,16 @@ prüft die Git-Bäume von `packages`, `data` und die Lockdatei. Die neue
 Fortwahl ändert die möglichen Entscheidungen. Ein Versuch mit dieser
 Fassung braucht eine eigene Bindung und getrennte Ergebnisse.
 
+## Sicherungen durch Dot
+
+Für Pilot und Training gilt die [öffentliche Sicherung im Draft-PR](corp-g2-dot-sicherung.md).
+Dot sichert den geprüften Ausgangsstand, danach spätestens alle fünf
+abgeschlossenen Starts sowie vor einer Pause oder einem Phasenwechsel.
+Die unabhängige Prüfung bleibt auch nach dem Modell-Freeze privat.
+Der PR überträgt die freigegebenen Trainingsdaten. Für die Wiederaufnahme
+benötigt der bisherige G2-Controller zusätzlich die getrennt aufbewahrten
+Originaldateien der Serie.
+
 ## Reproduktion und Ablagen
 
 Basis `8ddc8722618300180bcd44b3a3499eef849d2aac`, mit freigegebenem
@@ -37,8 +47,9 @@ die privaten Deckfamilien (`family-plan.json`), der deterministische
 Entwicklungsplan (`development-starts.json`) und die verschlüsselte
 Datei `external-seal.json` dorthin. Der Öffnungsschlüssel ist **getrennt**
 abgelegt und steht erst nach dem Modell-Freeze und der technischen
-Nullkontrolle dem Auswertungsschritt zu Verfügung. Die privaten
-Dateien sind Teil der autorisierten direkten Übergabe, nicht des PR.
+Nullkontrolle dem Auswertungsschritt zur Verfügung. Der gemischte
+Deckplan und die versiegelte Prüfung bleiben in der privaten Übergabe.
+Nur die geprüfte Auswahl für den Sicherungs-PR verlässt den Arbeitsordner.
 
 ```sh
 corepack pnpm install --frozen-lockfile
@@ -46,11 +57,16 @@ node --import tsx --test --test-concurrency=1 scripts/corp-g2-*.test.mts
 corepack pnpm exec tsc -p scripts/tsconfig.corp-g2.json
 node --import tsx scripts/corp-g2-run.mts seal "$PRIVAT"
 node --import tsx scripts/corp-g2-run.mts book-diagnostics "$PRIVAT" "$PRIVAT/diagnostic-accounting.json"
-node --import tsx scripts/corp-g2-run.mts pilot "$PRIVAT" base 1
+node --import tsx scripts/corp-g2-run.mts pilot "$PRIVAT" base 1 5
 node --import tsx scripts/corp-g2-run.mts status "$PRIVAT"
 ```
 
-Pilot-Blocks 1–4 enthalten je 20 Ursprünge und je zehn mit einem bzw.
+Die letzte Zahl begrenzt den Pilotblock auf die ersten fünf Starts.
+Nach bestätigter Sicherung folgen für diesen Block die Grenzen 10, 15 und 20.
+Bei Wiederaufnahme abweichender Zwischenstände die nächste Grenze vom
+tatsächlich gesicherten Stand aus bestimmen.
+
+Pilotblöcke 1–4 enthalten je 20 Ursprünge und je zehn mit einem bzw.
 zwei Gegenwegen. Nur bei vorab zulässiger Ergänzung folgen die reservierten
 Blocks 5–6 mit `reserve` statt `base`. Wiederaufnahme desselben Blocks
 überspringt gespeicherte finale Versuche. Eine offene Reservierung darf

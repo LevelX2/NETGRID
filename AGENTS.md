@@ -62,10 +62,31 @@ Bei Konflikten führen aktuelle Verträge, Code und ausführbare Gates.
 - Wenn Dot sinnvoll ist, empfehle vor der Umsetzung kurz eine Aufteilung
   und frage einmal „Direkt ausführen oder einen Prompt für Dot vorbereiten?“
   Warte die Entscheidung ab. Bewerte zusammengehörige Arbeiten als Paket.
-- Bei Wahl von Dot einen kopierfertigen Prompt mit Ausgangsstand, Umfang,
-  Grenzen, Prüfschritten, Abnahmekriterien und gewünschter Rückgabe erstellen.
-  Große Aufträge in einzeln prüfbare Etappen gliedern. Der Nutzer startet Dot
-  selbst. Die Promptwahl erteilt keine Freigabe für Push, PR oder Merge.
+- Bei Wahl von Dot Ausgangsstand, Umfang, Grenzen, Prüfschritte,
+  Abnahmekriterien und gewünschte Rückgabe festhalten. Große Aufträge in
+  einzeln prüfbare Etappen gliedern. Bei Delegation über GitHub den
+  persönlichen Skill `$dot-delegieren` verwenden. Der nummerierte Draft-PR
+  enthält den vollständigen Auftrag und die Rückgabe. Für Dot müssen alle
+  nötigen Anweisungen ohne lokalen Skill erreichbar sein.
+- Bei reiner Promptwahl einen kopierfertigen Text liefern. Der Nutzer
+  startet Dot oder richtet die Abfrage ein. Die Promptwahl erteilt keine
+  Freigabe für Push, PR oder Merge. Wartende Aufgaben bleiben zurückgestellt.
+
+### Dot-Aufträge für das Corp-Training
+
+- Für Pilot und Training die [Vorgaben zur öffentlichen Sicherung](docs/runbooks/corp-g2-dot-sicherung.md)
+  in den Dot-Auftrag übernehmen. Der Auftrag benennt die Serie und erlaubt
+  ausdrücklich den normalen Push auf ihren Sicherungsbranch sowie das
+  Anlegen und Aktualisieren eines öffentlichen Draft-PR in `LevelX2/NETGRID`.
+  Dot sichert vor dem Weiterrechnen den Ausgangsstand, dann spätestens
+  nach jeweils fünf abgeschlossenen Starts und vor jeder Übergabe.
+- Nur geprüfte Daten aus synthetischen Pilot- und Trainingspartien sind
+  dafür freigegeben. Unabhängige Teststellungen und alles, was ihre
+  Rekonstruktion ermöglicht, bleiben bis zu gesonderter Freigabe privat.
+  Das gilt auch für Anhänge, Logs, frühere Commits und verschlüsselte Pakete.
+- Der Sicherungs-PR bleibt getrennt vom Code-PR. Kein automatischer Merge,
+  keine Modellaktivierung. Lokale Arbeitsverzeichnisse und vollständige
+  private Archive bleiben unversioniert.
 
 ## Rollen
 

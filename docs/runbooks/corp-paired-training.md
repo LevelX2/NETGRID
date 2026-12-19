@@ -39,7 +39,12 @@ Deckgruppen lässt die Übertragbarkeit offen. Kein Modell wird aktiviert.
 
 ## Nächste Trainingsgeneration
 
-**Planungsstand.** Die nächste Frage ist, ob der lineare Zusatz die
+Für G2 gelten inzwischen der [gebundene Versuch](corp-g2-learning.md)
+und die [öffentliche Sicherung durch Dot](corp-g2-dot-sicherung.md).
+Die früheren Rückgaberegeln für private Checkpoints weiter unten
+beziehen sich auf die historische Serie.
+
+**Planungsstand nach PR #33.** Die nächste Frage ist, ob der lineare Zusatz die
 deterministische Versuchsreferenz auch auf neuen Corp- und Runner-Strategien
 verlässlich verbessert. Der nächste Dot-Auftrag soll dafür folgende Punkte
 vor dem ersten Lauf konkret festlegen.
@@ -72,7 +77,7 @@ vor dem ersten Lauf konkret festlegen.
 
 Große Läufe sind für Dot mit Rückgabe per GitHub-PR vorgesehen.
 Eine Einsatzentscheidung erfordert zusätzlich den Vergleich zur
-regulären Corp. Es ist kein neuer Lauf gestartet.
+regulären Corp.
 
 ## Reproduktion
 

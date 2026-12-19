@@ -13,4 +13,14 @@
 
 Empirische Basis: 8ddc8722618300180bcd44b3a3499eef849d2aac plus exakt freigegebener ICE-Patch, Git-Baum eb41b45c2ca17a0a7bb88fedc594495a32dab3a4. Der Integrationsstand dieses PRs ist davon getrennt. Das bereinigte Manifest und die Aggregatdatei enthalten keine Auswahl-IDs, Spiele, Seeds oder privaten Rohdaten. Aus den vorhandenen Daten lässt sich weder C gegen B noch B gegen A bewerten.
 
-**Nächster Schritt:** Pilot auf einem stabilen, weiterhin autorisierten Cloud-Rechner aus dem privaten Ledger ab dem offenen Gegenlauf vervollständigen. Externe Sicherung in engerem Takt als bisher; bei ausreichender Reserve zwei Worker kontrollieren, ohne Auswahl und Regeln zu ändern. Vor dem Hauptlauf die vereinbarten Ertrags-, Integritäts- und Zeitkriterien strikt anwenden. Falls der Pilot weiter zu wenige Siegerwechsel liefert, zuerst konkrete Angebots- und Ausführungsverluste analysieren; die Stichprobe nicht blind hochskalieren und keine Modelle auf dieser Grundlage aktivieren.
+## Fortsetzung bei erneutem Auftrag
+
+Bei Fortsetzung derselben Serie zuerst den wiederhergestellten Stand nach
+den [Vorgaben für den öffentlichen Draft-PR](corp-g2-dot-sicherung.md)
+sichern. Dann den offenen Gegenlauf von Ursprung 14 nachholen. Die
+unabhängigen Teststellungen bleiben getrennt. Für eine Serie mit neuer
+Fortwahl gilt eine eigene Bindung ab dem ersten Start.
+
+Vor dem Hauptlauf die vereinbarten Ertrags-, Integritäts- und Zeitkriterien
+anwenden. Liefert der Pilot weiter zu wenige Siegerwechsel, zuerst die
+konkreten Angebots- und Ausführungsverluste untersuchen.
