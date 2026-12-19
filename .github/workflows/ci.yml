@@ -8,6 +8,11 @@ on:
     branches:
       - main
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      nightly:
+        type: boolean
+        default: false
 
 concurrency:
   group: netgrid-ci-${{ github.workflow }}-${{ github.ref }}
@@ -23,49 +28,46 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v4
         with:
-          version: 10.33.2
-          run_install: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        id: install
 
       - name: Test selection and CI comparison
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm test:ci-tools
 
       - name: Typecheck
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm typecheck
 
       - name: Card image manifest activation
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm test:display-assets && pnpm check:display-assets
 
       - name: AI architecture checks
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm check:ai
 
       - name: Engine source structure
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm check:engine-source-structure
 
       - name: Card-function abstraction and guard self-tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm check:card-function-abstraction && pnpm check:card-function-abstraction:selftest
 
       - name: Package boundaries
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm check:package-boundaries
 
       - name: Icebreaker run semantics
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm check:icebreaker-run-semantics
 
       - name: Contract tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm test:contracts
 
   package-tests:
@@ -105,30 +107,29 @@ jobs:
             command: pnpm -r --filter '!@netgrid/ai' --filter '!@netgrid/server' --filter '!@netgrid/web' --filter '!netgrid-app' --no-bail --if-present test
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      # AI jobs consume metadata and scenarios, not artwork or rendered images.
+      - uses: actions/checkout@v4
+        if: matrix.suite == 'ai'
         with:
-          version: 10.33.2
-          run_install: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/local-assets/
+            !/data/card-assets/**/*.png
+            !/data/card-assets/**/*.webp
+            !/docs/ui-designsets/
+      - uses: actions/checkout@v4
+        if: matrix.suite != 'ai'
         with:
-          node-version: 24
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
+          persist-credentials: false
+      - uses: ./.github/actions/setup
       - name: Run tests
         run: ${{ matrix.command }}
 
   regression-comparison:
     name: CI regression comparison
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && !inputs.nightly }}
     needs: [static-and-contracts, package-tests]
     runs-on: ubuntu-latest
     timeout-minutes: 5
