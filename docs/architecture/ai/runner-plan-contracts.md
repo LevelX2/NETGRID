@@ -4864,6 +4864,12 @@ momentane Aktivierbarkeit im verpflichtenden Discard-Fenster sind dafür keine
 Voraussetzung. Ohne passende Breaker-Suchfähigkeit oder bei bereits verfügbarer
 Abdeckung entsteht dieser Keep-Bedarf nicht.
 
+Hat der einzige installierte Breaker laut `breakerProfile` das Risiko
+`program_trash_risk`, erhält die letzte identische Kopie im Grip den
+Behaltewert eines noch fehlenden Breakers. Zusätzliche Kopien oder ein
+weiterer installierter Breaker heben diesen Schutz auf. Die Abwurfwertung
+berücksichtigt nur das eigene Rig und die jeweils verbleibende Hand.
+
 Der Behaltebonus für eine aktuell unbezahlbare Economy-Karte schützt die
 verbleibende Erholungskopie, nicht zugleich sämtliche gleichen Kopien in der
 Hand. Überschüssige Exemplare behalten ihren gewöhnlichen Kartenwert und
