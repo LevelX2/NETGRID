@@ -513,6 +513,29 @@ export function sanitizeVisibleCardWithOptions(
       ? { overadvanceReward: card.overadvanceReward }
       : {}),
     ...(card.strength !== undefined ? { strength: card.strength } : {}),
+    ...(card.known &&
+    (card.strengthDebt !== undefined ||
+      card.strengthDebtAfterEncounter !== undefined)
+      ? (() => {
+          for (const debt of [
+            card.strengthDebt,
+            card.strengthDebtAfterEncounter,
+          ])
+            if (
+              debt !== undefined &&
+              (!Number.isSafeInteger(debt) || debt <= 0)
+            )
+              throw Error("invalid_visible_breaker_strength_debt");
+          return {
+            ...(card.strengthDebt !== undefined
+              ? { strengthDebt: card.strengthDebt }
+              : {}),
+            ...(card.strengthDebtAfterEncounter !== undefined
+              ? { strengthDebtAfterEncounter: card.strengthDebtAfterEncounter }
+              : {}),
+          };
+        })()
+      : {}),
     ...(randomRunStrengthState ? { randomRunStrengthState } : {}),
     ...(card.known && card.strengthAfterEncounter !== undefined
       ? { strengthAfterEncounter: card.strengthAfterEncounter }

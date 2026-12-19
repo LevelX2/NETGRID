@@ -91,6 +91,21 @@ export function validateRunContext(view: PlayerView) {
   )
     throw new Error("Invalid Engine active successful-run ICE-trash quote.");
   const runEndTrashUsed = view.run?.runEndTrashUsedBreakerIdsThisRun;
+  const breakSources = view.run?.brokenSubroutineBreakerByIndex;
+  if (
+    breakSources !== undefined &&
+    (view.run?.phase !== "encounter_ice" ||
+      !breakSources ||
+      typeof breakSources !== "object" ||
+      Array.isArray(breakSources) ||
+      Object.entries(breakSources).some(
+        ([index, id]) =>
+          !isNonNegativeSafeInteger(Number(index)) ||
+          String(Number(index)) !== index ||
+          !conditionalRig?.some((c) => c.known && c.instanceId === id),
+      ))
+  )
+    throw Error("invalid_visible_encounter_break_sources");
   const postPassTrashCheckUsed =
     view.run?.postPassTrashCheckUsedBreakerIdsThisEncounter;
   if (
@@ -356,6 +371,13 @@ export function projectRun(
               : {}),
             ...(runEndTrashUsed !== undefined
               ? { runEndTrashUsedBreakerIdsThisRun: runEndTrashUsed.slice() }
+              : {}),
+            ...(view.run.brokenSubroutineBreakerByIndex !== undefined
+              ? {
+                  brokenSubroutineBreakerByIndex: {
+                    ...view.run.brokenSubroutineBreakerByIndex,
+                  },
+                }
               : {}),
             ...(postPassTrashCheckUsed !== undefined
               ? {
