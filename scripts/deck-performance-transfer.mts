@@ -1,9 +1,10 @@
 import {
   initializePerformanceSummaries,
+  setBuildExcluded,
   updatePerformanceSummaries,
 } from "../packages/ai/src/deck-performance-local.ts";
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { pathToFileURL } from "node:url";
@@ -105,6 +106,25 @@ async function main() {
   }
   const destination = () =>
     resolve(v.db ?? resolveDefaultEvidenceDatabasePath());
+  if (command === "exclude-build" || command === "include-build") {
+    const revision = required("revision");
+    const excluded = command === "exclude-build";
+    if (!existsSync(destination())) throw Error("performance_database_missing");
+    const db = new DatabaseSync(destination());
+    try {
+      db.exec("PRAGMA busy_timeout=15000");
+      console.log(
+        JSON.stringify({
+          revision,
+          excluded,
+          changed: setBuildExcluded(db, revision, excluded),
+        }),
+      );
+    } finally {
+      db.close();
+    }
+    return;
+  }
   if (command === "refresh-summaries") {
     console.log(
       JSON.stringify({

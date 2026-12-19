@@ -23,9 +23,12 @@ Partienzeilen. Die Antwort enthält für „KI“ und „Mensch“ jeweils höch
 Zusammenfassung mit den [fünf Kennzahlen und Fallzahlen](../../runbooks/ai-selfplay-evidence-registry.md#kennzahlen-in-messfassung-3).
 Die Abfrage startet keine Partie und gibt keine Einzelspiele, Gegnerlisten,
 Spielernamen, Seeds oder Listenhashes zurück.
-Die lokale Installation liest die zentrale Registry, der private Server seine
-eigene Messdatei. Der tägliche Abruf vom VPS läuft weiterhin in Richtung der
-lokalen Registry.
+Der Entwicklungscheckout liest die zentrale Registry. Jede Windows-Installation
+und der private Linux-Server lesen ihre eigene dauerhafte Messdatei. Neue
+[KI-Referenzen für Standarddecks](../../runbooks/ai-selfplay-evidence-registry.md#installierte-versionen-und-referenzpartien)
+ergänzen beim Start die Partien dieser Installation. Ausgeschlossene
+Code-Stände bleiben bei der Wertung unberücksichtigt. Der tägliche Abruf
+vom VPS läuft weiterhin in Richtung der lokalen Registry.
 
 - Bei Standarddecks prüft der Server Katalog-ID, Version und Listenhash.
   Kontodecks lädt er unter der angemeldeten Konto-ID. Für die Dateien der

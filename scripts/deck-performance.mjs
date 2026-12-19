@@ -32,8 +32,29 @@ function main() {
        FROM deck_performance_games GROUP BY source,purpose,status ORDER BY source,purpose,status`,
       )
       .all();
+    const builds = db
+      .prepare(
+        "SELECT 1 FROM sqlite_schema WHERE name='deck_performance_builds'",
+      )
+      .get()
+      ? db
+          .prepare(
+            `SELECT revision,b.build_number AS buildNumber,coalesce(b.excluded,0) AS excluded,count(*) AS games
+        FROM deck_performance_games g LEFT JOIN deck_performance_builds b USING(revision)
+        GROUP BY revision ORDER BY CAST(b.build_number AS INTEGER),revision`,
+          )
+          .all()
+      : db
+          .prepare(
+            "SELECT revision, null AS buildNumber,0 AS excluded,count(*) AS games FROM deck_performance_games GROUP BY revision",
+          )
+          .all();
     console.log(
-      JSON.stringify({ counts, profiles: deckProfiles(db, values) }, null, 2),
+      JSON.stringify(
+        { counts, builds, profiles: deckProfiles(db, values) },
+        null,
+        2,
+      ),
     );
   } finally {
     db.close();

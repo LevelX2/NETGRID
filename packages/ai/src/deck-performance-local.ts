@@ -21,9 +21,29 @@ export type PerformanceSource = {
   source: "match" | "simulation" | "dot" | "vps";
   purpose: PerformancePurpose;
   revision: string;
+  buildNumber?: string;
 };
 const digest = (v: unknown) =>
   createHash("sha256").update(JSON.stringify(v)).digest("hex");
+
+export const revisionPattern = /^[0-9a-f]{40}(?:\+local-[0-9a-f]{16})?$/;
+
+export function registerPerformanceBuild(
+  db: DatabaseSync,
+  revision: string,
+  buildNumber: string,
+) {
+  if (!revisionPattern.test(revision) || !/^[1-9]\d*$/.test(buildNumber))
+    throw Error("performance_build_invalid");
+  const result = db
+    .prepare(
+      `INSERT INTO deck_performance_builds(revision,build_number)
+    VALUES(?,?) ON CONFLICT(revision) DO UPDATE SET build_number=excluded.build_number
+    WHERE build_number IS NULL OR build_number=excluded.build_number`,
+    )
+    .run(revision, buildNumber);
+  if (!result.changes) throw Error("performance_build_conflict");
+}
 
 // Single atomic append. The views distinguish repeats from independent samples.
 // No game state, decision trace, account, card list or command is serialized.
@@ -32,6 +52,8 @@ function appendPerformance(
   game: PerformanceGame,
   origin: PerformanceSource,
 ) {
+  if (origin.buildNumber !== undefined)
+    registerPerformanceBuild(db, origin.revision, origin.buildNumber);
   const { players, turns, ...result } = game;
   const cohort = [
     game.version,
@@ -108,6 +130,10 @@ export function ensurePerformanceSchema(db: DatabaseSync) {
       turns TEXT NOT NULL CHECK(json_valid(turns)),
       metrics TEXT NOT NULL CHECK(json_valid(metrics))
     ) STRICT;
+    CREATE TABLE IF NOT EXISTS deck_performance_builds(
+      revision TEXT PRIMARY KEY, build_number TEXT, excluded INTEGER NOT NULL DEFAULT 0 CHECK(excluded IN (0,1))
+    ) STRICT;
+    CREATE INDEX IF NOT EXISTS deck_performance_revision ON deck_performance_games(revision);
     CREATE INDEX IF NOT EXISTS deck_performance_sample ON deck_performance_games(sample);
     CREATE INDEX IF NOT EXISTS deck_performance_match ON deck_performance_games(result->>'$.matchId',result->>'$.finalHash');
     CREATE VIEW IF NOT EXISTS deck_performance_sides AS
@@ -141,11 +167,13 @@ export function ensurePerformanceSchema(db: DatabaseSync) {
 }
 
 // Use a savepoint for callers already holding a transaction (including imports).
+export type AppendPerformance = (
+  game: PerformanceGame,
+  origin: PerformanceSource,
+) => boolean;
 export function performanceBatch<T>(
   db: DatabaseSync,
-  write: (
-    append: (game: PerformanceGame, origin: PerformanceSource) => boolean,
-  ) => T,
+  write: (append: AppendPerformance) => T,
   deferSummaries = false,
 ) {
   db.exec("SAVEPOINT performance_batch");
@@ -170,9 +198,41 @@ export function storePerformance(
   return performanceBatch(db, (append) => append(game, origin));
 }
 
+export function setBuildExcluded(
+  db: DatabaseSync,
+  revision: string,
+  excluded: boolean,
+) {
+  if (!revisionPattern.test(revision)) throw Error("performance_build_invalid");
+  return performanceBatch(db, () => {
+    if (
+      !db
+        .prepare("SELECT 1 FROM deck_performance_games WHERE revision=?")
+        .get(revision)
+    )
+      throw Error("performance_build_unknown");
+    const result = db
+      .prepare(
+        `INSERT INTO deck_performance_builds(revision,excluded)
+      VALUES(?,?) ON CONFLICT(revision) DO UPDATE SET excluded=excluded.excluded
+      WHERE deck_performance_builds.excluded<>excluded.excluded`,
+      )
+      .run(revision, Number(excluded));
+    if (result.changes) {
+      ensureSummaryTables(db);
+      db.prepare(
+        `INSERT OR IGNORE INTO deck_performance_pending
+        SELECT DISTINCT sample FROM deck_performance_games WHERE revision=?`,
+      ).run(revision);
+    }
+    return !!result.changes;
+  });
+}
+
 export function updatePerformanceSummaries(db: DatabaseSync) {
   db.exec("BEGIN IMMEDIATE");
   try {
+    ensurePerformanceSchema(db);
     const updated = refreshDeckSummaries(db);
     db.exec("COMMIT");
     return updated;
@@ -254,7 +314,10 @@ export function localPerformanceDatabasePath() {
 
 // Resolve once per process. Research scripts and the local server share the
 // primary checkout. A packaged release without this checkout never auto-exports.
-let local: { path: string; revision: string } | null | undefined;
+let local:
+  | { path: string; revision: string; buildNumber?: string }
+  | null
+  | undefined;
 export function localPerformanceTarget() {
   if (!performanceEnabled()) return;
   if (local !== undefined) return local;
@@ -265,14 +328,25 @@ export function localPerformanceTarget() {
   }
   if (!existsSync(join(root, "scripts", "ai-selfplay-evidence-registry.mjs")))
     return (local = null);
+  return (local = {
+    path: localPerformanceDatabasePath(),
+    ...performanceBuild(root),
+  });
+}
+
+export function performanceBuild(root: string) {
   const git = (...args: string[]) =>
     execFileSync("git", args, {
       cwd: root,
       windowsHide: true,
       encoding: "utf8",
     }).trim();
-  const path = localPerformanceDatabasePath();
   let revision = git("rev-parse", "HEAD");
+  // A shallow checkout can identify the commit but cannot count its ancestors.
+  const buildNumber =
+    git("rev-parse", "--is-shallow-repository") === "true"
+      ? undefined
+      : git("rev-list", "--count", revision);
   const dirs = [
     "packages/ai/src",
     "packages/engine/src",
@@ -297,7 +371,7 @@ export function localPerformanceTarget() {
     }
     revision += "+local-" + hash.digest("hex").slice(0, 16);
   }
-  return (local = { path, revision });
+  return { revision, ...(buildNumber ? { buildNumber } : {}) };
 }
 
 export function reportPerformanceFailure(error: unknown) {
