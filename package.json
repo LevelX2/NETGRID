@@ -86,6 +86,8 @@
     "benchmark:ai-behavior": "pnpm --filter @netgrid/server exec tsx ../../scripts/run-ai-behavior-baseline.ts",
     "ai:checkpoint:export": "tsx scripts/export-ai-decision-replay-fixture.ts",
     "selfplay:evidence": "node scripts/ai-selfplay-evidence-registry.mjs",
+    "deck:performance": "node scripts/deck-performance.mjs",
+    "test:deck-performance": "node --test scripts/deck-performance.test.mjs",
     "test:selfplay-evidence": "node --test scripts/ai-selfplay-evidence-registry.test.mjs",
     "storage:backup": "pnpm --filter @netgrid/server exec tsx src/storage-cli.ts backup",
     "storage:restore": "pnpm --filter @netgrid/server exec tsx src/storage-cli.ts restore",

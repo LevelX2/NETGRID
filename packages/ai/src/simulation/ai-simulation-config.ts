@@ -49,6 +49,8 @@ export type AiSimulationAppliedActionCapture = {
 };
 
 export type AiSimulationConfig = {
+  /** Private local sink. Never copied into the public simulation summary. */
+  deckPerformance?: false | ((game: import("../deck-performance").PerformanceGame) => void);
   /** Opt-in Corp trial with a shared defense budget for the next Runner turn. */
   corpDefenseTrial?: import("../plans/corp-defense-turn-evaluation").CorpDefenseTrial;
   /** Opt-in, full first Corp turn, confirmed after replay only. */
