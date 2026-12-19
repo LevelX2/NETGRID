@@ -22,6 +22,7 @@ import type {
   StoredMatch,
 } from "./multiplayer";
 import { chronicleTurnContextByEventId } from "./chronicle-turn-context";
+import { visibleCardOrders } from "./board-card-order";
 import { advancePublicEventHistory, initialPublicEventHistory } from "./public-event-history";
 
 export { SIDE_PAYLOAD_EVENT_TAIL_LIMIT };
@@ -149,6 +150,7 @@ export function buildSidePayload(
   const opponentDisplayName = deps.safeDisplayNameFor(opponentSide);
   const ownPortraitId = portraitForSide(record, side).portraitId;
   const ownName = ownPortraitId && deps.safeDisplayNameFor(side);
+  const cardOrders = record.cardOrders && visibleCardOrders(record.gameState, record.cardOrders, side);
   if (ownPortraitId && !ownName) throw new Error("portrait_display_name_missing");
 
   return {
@@ -158,6 +160,7 @@ export function buildSidePayload(
     isPublic: record.match.isPublic,
     side,
     playerView,
+    ...(cardOrders && Object.keys(cardOrders).length > 0 ? { cardOrders } : {}),
     ...matchDeckIcons(record),
     ...(ownPortraitId && ownName && {
       ownPortrait: { portraitId: ownPortraitId, displayName: ownName },

@@ -1,5 +1,6 @@
 import { type VisibleCard, type Side, isRemoteServerId } from "@netgrid/shared";
 import type { PlayerView } from "../../lib/presented-player-view";
+import { topLevelRigCards } from "../../lib/card-order";
 
 export type InactiveCardZone = "heap" | "archives";
 
@@ -77,10 +78,7 @@ export function groupRunnerRigCards(
   cards: VisibleCard[],
   options: { includeEmptyProgramGroup?: boolean } = {},
 ): Array<{ key: string; label: string; cards: VisibleCard[] }> {
-  const visibleRigCardIds = new Set(cards.map((card) => card.instanceId));
-  const topLevelCards = cards.filter(
-    (card) => !card.hostedOn || !visibleRigCardIds.has(card.hostedOn),
-  );
+  const topLevelCards = topLevelRigCards(cards);
   const groups = [
     {
       key: "program",
