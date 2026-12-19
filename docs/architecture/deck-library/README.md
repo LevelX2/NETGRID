@@ -10,6 +10,39 @@
   Constructed und 1/15, eigene Agenda-Policies, Unique, gemeinsame Prüfung in
   beiden Editoren und verbindlicher Format-/Poolkontext im Match.
 
+## Deckleistung in Auswahl und Editor
+
+Über „Deckleistung“ öffnet sich die Auswertung für das ausgewählte Standarddeck
+oder ein eigenes Deck. Im Kontomodus beziehen sich die Messungen auf den
+gespeicherten Stand. Vor dem Abruf geänderte Entwürfe speichern. Die
+Zufallsauswahl hat noch keine feste Liste. Sie zeigt deshalb keinen Abruf an.
+
+`POST /api/decks/performance` liest beim Öffnen ausschließlich gespeicherte
+Messungen. Die Antwort enthält die [fünf Kennzahlen und Fallzahlen](../../runbooks/ai-selfplay-evidence-registry.md#kennzahlen-in-messfassung-3)
+sowie den Vergleichskontext. Die Abfrage startet keine Partie und gibt keine
+Einzelspiele, Gegnerlisten, Spielernamen, Seeds oder Listenhashes zurück.
+Die lokale Installation liest die zentrale Registry, der private Server seine
+eigene Messdatei. Der tägliche Abruf vom VPS läuft weiterhin in Richtung der
+lokalen Registry.
+
+- Bei Standarddecks prüft der Server Katalog-ID, Version und Listenhash.
+  Kontodecks lädt er unter der angemeldeten Konto-ID. Für die Dateien der
+  lokalen Gastbibliothek sind nur im lokalen Profil die eigene ID, die Seite,
+  die Identität und die Kartenzahlen der gewählten Liste zulässig.
+  Eine Kopie mit neuer ID und eine inhaltlich veränderte Liste übernehmen
+  keine Ergebnisse der Vorlage.
+- „Mensch“ fasst menschlich gesteuerte Partien dieser Liste zusammen. Die
+  Messdaten unterscheiden keine einzelnen Personen. Die Auswahl trennt
+  Spielrevisionen, Messfassungen, Deckstände, Regeln, Punkteziel sowie
+  Steuerung, KI-Stärke und Profile beider Seiten. Bei mehreren Gruppen zeigt
+  das Fenster die Zahl der gewählten Partien und die Gesamtzahl für die
+  gewählte Steuerung. Gegner zählt das Fenster nach verschiedenen Listen.
+- Der Dialog bevorzugt eine überprüfte Nachmessung der Fassung 3 gegenüber
+  Fassung 2 desselben Spiels. Beide Datensätze bleiben für die getrennte
+  historische Auswertung per CLI erhalten. Fehlende Werte erscheinen als
+  Strich. Abweichende Fallzahlen und ausgebliebene Starts stehen direkt an
+  der Kennzahl. Ohne vergleichbare Partien erscheint ein eigener Hinweis.
+
 ## Zweck und Kuration der Standarddecks
 
 Standarddecks sollen spielbare Konzepte vermitteln und den Kartenpool zum

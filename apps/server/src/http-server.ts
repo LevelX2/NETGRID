@@ -1,4 +1,13 @@
 import { isDeckIconId } from "@netgrid/shared";
+import {
+  localPerformanceDatabasePath,
+  reportPerformanceFailure,
+} from "@netgrid/ai/deck-performance-local";
+import { vpsPerformanceDatabasePath } from "./deck-performance";
+import {
+  resolvePerformanceDeck,
+  readDeckPerformance,
+} from "./deck-performance-reader";
 import { InvalidLobbyOptions } from "./lobby-access";
 import { configuredIssueReporter, type IssueReporter } from "./issue-reporter";
 import {
@@ -2678,6 +2687,52 @@ async function routeHttp(
       );
       sendJson(response, 200, { ok: true, accountDeleted: true });
       return;
+    }
+
+    if (
+      url.pathname === "/api/decks/performance" &&
+      request.method === "POST"
+    ) {
+      response.setHeader("cache-control", "private, no-store");
+      if (!accountDecks)
+        return sendJson(response, 503, accountDecksUnavailablePayload());
+      const body = await readJson(request);
+      if (!body || typeof body !== "object")
+        throw new AccountDeckError("account_deck_input_invalid");
+      const local = deploymentConfig.profile === "local";
+      let owner: string | undefined;
+      if (body.source === "account" || !local) {
+        if (!accountAuth)
+          return sendJson(response, 503, accountDecksUnavailablePayload());
+        const auth = await ensureAccountAuthenticated(
+          response,
+          request,
+          accountAuth,
+        );
+        if (!auth) return;
+        owner = auth.account.accountId;
+      }
+      const deck = await resolvePerformanceDeck(
+        body,
+        accountDecks,
+        local,
+        owner,
+      );
+      try {
+        const path = local
+          ? localPerformanceDatabasePath()
+          : vpsPerformanceDatabasePath(resolveConfiguredMatchSqlitePath());
+        return sendJson(response, 200, readDeckPerformance(path, deck));
+      } catch (error) {
+        if (error instanceof AccountDeckError) throw error;
+        reportPerformanceFailure(error);
+        return sendJson(response, 503, {
+          error: {
+            code: "deck_performance_unavailable",
+            message: "Deckmessungen konnten nicht gelesen werden.",
+          },
+        });
+      }
     }
 
     if (url.pathname === "/api/decks/standards" && request.method === "GET") {
