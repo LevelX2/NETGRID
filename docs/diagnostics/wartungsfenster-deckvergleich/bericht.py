@@ -1,0 +1,131 @@
+"""Render a German verification/analysis report from public result files."""
+import argparse
+import csv
+import json
+import statistics
+from collections import Counter
+from pathlib import Path
+
+DECKS={"UA":"Umweg übers Archiv","RE":"Restwert-Express","NT":"Noch eine Tür","ZZ":"Zoll oder Zunder",
+       "GF":"Gestohlenes Feuer","SW":"Schichtwechsel"}
+N={"B":100,"C":100,"D":80,"X":40,"Y":40,"HB":30,"HC":30}
+
+def read(folder,name):
+    with (folder/name).open() as f:
+        return list(csv.DictReader(f))
+
+def num(x,digits=1):
+    return f"{float(x):.{digits}f}".replace(".",",") if x not in ("",None) else "–"
+
+def count(rows,k):
+    return sum(int(float(r[k])) for r in rows if r.get(k))
+
+def render(folder):
+    m=json.loads((folder/"pruefung.json").read_text())
+    games=read(folder,"partien.csv")
+    deck=read(folder,"deckwerte.csv")
+    profiles=read(folder,"profile.csv")
+    pairs=read(folder,"paarvergleich.csv")
+    assert len(games)==420 and len({(r["group"],r["pair"],r["seed"]) for r in games})==420
+    counts=Counter(r["status"] for r in games)
+    ok=counts["valid"]
+    pending=counts["pending"]
+    rs=[r for r in games if r["status"]!="pending"]
+    L=[]
+    def add(s=""): L.append(s)
+    add("# Wartungsfenster: Deckvergleich")
+    add()
+    add(f"**{'Fortsetzbarer Zwischenstand' if pending else 'Auswertung der ausgeführten Versuchsserie'}:** {420-pending}/420 Schlüssel bearbeitet, {ok} mit regulärem Ende und erfolgreichem Replay, {pending} offen. Technischer Kontrollfall separat.")
+    add()
+    add(f"Produktbasis `{m['product']}`; gebundener Messwerkzeug-Commit `{m['scriptCommit']}`. Die historische Referenz A nutzt einen früheren Produktstand. Der Vergleich A → B umfasst deshalb sämtliche Basisänderungen und isoliert keine einzelne KI- oder Kartenänderung.")
+    add()
+    add("| Gruppe | Soll | Gültig | Offen | Andere Status |")
+    add("|---|---:|---:|---:|---|")
+    for g,n in N.items():
+        breakdown=Counter(r["status"] for r in games if r["group"]==g)
+        assert sum(breakdown.values())==n
+        add(f"| {g} | {n} | {breakdown['valid']} | {breakdown['pending']} | "+(", ".join(f"{k}: {v}" for k,v in sorted(breakdown.items()) if k not in {"valid","pending"}) or "–")+" |")
+    add()
+    prop=m.get("observer")
+    if prop:
+        add(f"Der Beobachter veränderte im Abgleich für `{prop['key']}` weder Ausgang noch Endhash ({prop['actions']} Aktionen, `{prop['finalHash']}`).")
+    else:
+        add("Der vollständige Vergleich mit und ohne Beobachter steht noch aus.")
+    hist=m.get("historicalControl")
+    if hist:
+        add(f"Historischer Abbruchseed `fluss-1812-5-9` auf neuer Basis, außerhalb der Wertung: {hist['status']}; {hist.get('actions','–')} Aktionen; Replay: {hist.get('replayOk','–')}.")
+    else:
+        add("Der historische Abbruchseed ist noch nicht separat abgeschlossen.")
+    sec=[float(r["sec"]) for r in rs if r["sec"]]
+    rss=[float(r["rssMiB"]) for r in rs if r["rssMiB"]]
+    if sec:
+        add(f"Partielaufzeit: Median {num(statistics.median(sec))} s, Summe {num(sum(sec)/3600,2)} Worker-Stunden; das ist keine Wandzeit.")
+    if rss:
+        add(f"Maximal beobachteter Speicher eines Partieworkers: {num(max(rss),0)} MiB.")
+    add()
+    add("## Fünf Kennzahlen")
+    add()
+    add("Erst Quotienten pro Partie, dann Mittel über Partien. Leere Wirtschaftswerte haben keinen gültigen Nenner oder eine offene Quellenzuordnung. Beim Tempo liegt „nie“ hinter den erreichten Zügen. Fluss und Streuung stehen in Prozent bzw. Prozentpunkten. Gruppenprofile ohne Paarfilter sind deskriptiv; verglichene Nenner stehen in der Paartabelle.")
+    add()
+    add("| Gruppe | Deck | n | Credits/Klick (n) | Karten/Zug | Tempo | Fluss (n) | Streuung | Siege |")
+    add("|---|---|---:|---:|---:|---:|---:|---:|---:|")
+    for r in profiles:
+        if r["opponent"]!="gesamt": continue
+        add(f"| {r['group']} | {r['deck']} · {DECKS[r['deck']]} | {r['n']} | {num(r['economy'],2)} ({r['nEconomy']}) | {num(r['throughput'],2)} | {num(r['tempo'])} | {num(r['flow'])} ({r['nFlow']}) | {num(r['dispersion'])} | {r['wins']} |")
+    add()
+    add("## Gepaarte Vergleiche und Gegenbeispiele")
+    add()
+    add("A → B misst den Softwarewechsel; B → C bei festen Gegnern den Listenwechsel. In internen Paarungen isolieren B → X und Y → C die Runner-Liste, B → Y und X → C die Korp-Liste. Die Kontrollgruppen HB/HC verwenden frische Seeds. Die Gewinnerwechsel zählen nur vollständige Paare; kleinere Reihen sind explorativ.")
+    add()
+    add("| Vergleich | Deck | Gegner | n | Siege +/− | Δ Credits/Klick | Δ Karten/Zug | Δ Tempo | Δ Fluss | Δ Streuung |")
+    add("|---|---|---|---:|---:|---:|---:|---:|---:|---:|")
+    focus=[r for r in pairs if r.get("paired") and (r["opponent"]=="gesamt" or (r["a"]=="B" and r["b"]=="C" and r["opponent"] in ("BD","AW","PD")))]
+    for r in focus:
+        add(f"| {r['a']} → {r['b']} | {r['deck']} | {r['opponent']} | {r['paired']} | {r['gained']}/{r['lost']} | {num(r['economy'],2)} | {num(r['throughput'],2)} | {num(r['tempo'])} | {num(r['flow'])} | {num(r['dispersion'])} |")
+    if not focus:
+        add("| – | – | – | 0 | – | – | – | – | – | – |")
+    add()
+    add("Prozent- und Siegdifferenzen aus kleinen Gegnerzellen sind kein Nachweis allgemeiner Stärke. Die exakten gepaarten p-Werte sind explorativ und nicht für Mehrfachvergleiche korrigiert. Gegenläufige Siegerwechsel bleiben sichtbar; je Partie werden die Perspektiven nicht als zwei unabhängige Spiele behandelt.")
+    add()
+    add("## Strategie und Messgrenzen")
+    add()
+    for g in ("B","C","D","X","Y","HB","HC"):
+        rr=[r for r in deck if r["deck"]=="ZZ" and r["group"]==g]
+        if rr:
+            add(f"- **ZZ {g} (n={len(rr)}):** {count(rr,'gainWithAgenda10')} Geldklicks bei legalem Agendaangebot ab zehn Credits; darin {count(rr,'matchingIceAlternative')} mit gleichgerichtetem legalem ICE-Angebot; {count(rr,'threeGainWithAgenda10')} komplette Dreierfolgen, davon {count(rr,'threeGainWithSameFortIce')} mit zusätzlicher Schutzdiagnose. Agendaeinbauten: {count(rr,'newRemoteAgenda')} neues und {count(rr,'existingRemoteAgenda')} bestehendes Fort; {count(rr,'agendaDiscards')} Agendaabwürfe aus HQ, {count(rr,'agendaFromArchives')} Archivverluste.")
+    for r in deck:
+        if r["deck"]=="ZZ" and r["group"] in ("B","C") and r["seed"] in {"fluss-1812-1-7","fluss-1812-7-1","fluss-1812-7-7","fluss-1812-7-3","fluss-1812-7-6"}:
+            add(f"- **{r['group']} / {r['seed']}:** erstes legales Agendaangebot Zug {r.get('firstAgendaOffer') or 'nicht beobachtet'}, Einbau {r.get('firstAgendaInstall') or 'nicht beobachtet'}, Entwicklung {r.get('firstAgendaAdvance') or 'nicht beobachtet'}, erste eigene Wertung {r.get('firstAgenda') or 'nicht beobachtet'}.")
+    for d,ids in {"UA":[1323,1327],"RE":[1222,1224,1326],"NT":[688,1319,1321],"GF":[1322],"SW":[722]}.items():
+        rr=[r for r in deck if r["deck"]==d and r["group"] in {"C","D"}]
+        if not rr: continue
+        cards=Counter()
+        for r in rr:
+            for id in ids:
+                for k,v in json.loads(r["cards"]).get(str(id),{}).items():
+                    cards[(id,k)]+=v
+        facts="; ".join(f"{id}: {', '.join(k+'='+str(v) for (a,k),v in sorted(cards.items()) if a==id) or 'kein gezählter Fall'}" for id in ids)
+        add(f"- **{d}, Feld C+D (n={len(rr)}):** {facts}. Handzugänge, Angebotsfenster, gewählte Aktionen und aufgelöste Effekte sind nicht gleichzusetzen.")
+        if d=="GF":
+            add(f"- **Prometheus:** {count(rr,'prometheusDoubleWear')} gemeinsame Verschleißereignisse, {count(rr,'prometheusPartialCompleted')} beobachtete endende Teilbrüche, {count(rr,'prometheusFullWithoutCompletion')} volle Brüche ohne beobachteten Verschleißabschluss. Kein isolierter Vorher-Nachher-Vergleich dieser Mechanik.")
+    add()
+    add("Bei ZZ ist ein legales Angebot keine geeignete oder finanzierbare Schutzlinie. Die enge Messung zählt nur den belegten Schnitt aus Ziel, Angebot und Schutzdiagnose; weder automatisch ein KI-Fehler noch eine Einbaupflicht. Eine nicht erfasste Quellenbindung ist kein Nullwert. Feld C+D ist nicht dieselbe Stichprobe wie der alte Vierervergleich.")
+    add()
+    add("## Nächste Schritte")
+    add()
+    if pending:
+        add("1. Fehlende Schlüssel auf derselben Version nachholen. `partien.csv` weist jeden offenen Versuch aus; [Start und Resume](../messbetrieb.md).")
+        add("2. Erst nach geprüften B/C- und Kreuzpaaren belastbare Deckänderungen empfehlen.")
+    else:
+        add("1. Auffällige B/C-Effekte zuerst am festen Gegner, dann in den Kreuzspielen prüfen; bei Widerspruch keine pauschale Deckänderung.")
+        add("2. ZZ zuerst anhand bestätigter Entscheidungen und getrennter HB/HC-Stichprobe untersuchen, statt Geldklicks pauschal abzuwerten.")
+        add("3. Unzuordenbare Wirtschaftsübergänge und ungesicherte Kombinationen als gezielte Messaufgaben vor weiteren Kartenänderungen klären.")
+    add()
+    add("Daten: [Partien](partien.csv), [Deckwerte](deckwerte.csv), [Profile](profile.csv), [Paare](paarvergleich.csv), [Prüfmanifest](pruefung.json). Keine Rohtraces, Datenbanken oder privaten Protokolle.")
+    return "\n".join(L)+"\n"
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser()
+    p.add_argument("folder",type=Path)
+    args=p.parse_args()
+    (args.folder/"bericht.md").write_text(render(args.folder),encoding="utf-8")

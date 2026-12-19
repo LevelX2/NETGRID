@@ -21,7 +21,8 @@ def metric(rows):
     econ = [r["netCredits"] / r["economicClicks"] for r in rows if r["economicClicks"]]
     econ2 = [(r["netCredits"] + r.get("agendaSensitivityCredits", 0)) /
              (r["economicClicks"] + r.get("agendaSensitivityClicks", 0))
-             for r in rows if r["economicClicks"] + r.get("agendaSensitivityClicks", 0)]
+             for r in rows if r["economicClicks"] is not None and
+             r["economicClicks"] + r.get("agendaSensitivityClicks", 0)]
     flow = [100 * (1 - r["turnsWithoutProgress"] / r["completeTurns"])
             for r in rows if r["completeTurns"]]
     plays = [r["plays"] / r["turns"] for r in rows if r["turns"]]
