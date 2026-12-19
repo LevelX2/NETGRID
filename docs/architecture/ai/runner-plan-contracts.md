@@ -2649,6 +2649,25 @@ Begegnungsausschnitte, abhängige Hosts und weitere ICE erhalten aus diesem
 Modell keine Zugriffszusage. Bei der Begegnung entscheidet weiterhin der
 Runfensterplan anhand der aktuellen Engine-Aktion und ihrer Brettprojektion.
 
+Sind HQ und R&D wegen fehlender Breaker blockiert, kann die Handentwicklung
+Connections für Bad Publicity vorbereiten. Das Ereignis muss auf der Hand
+liegen. Klicks, Credits und Handpolster müssen für die gesamte Folge reichen.
+Dafür kommen nur kostenlose, nicht einzigartige Connections mit einer
+optionalen Zusatzaktion gegen späteren Schaden infrage. Die Zusatzaktion
+bleibt ungenutzt. Andere installierte Connections sperren diese Vorbereitung.
+Die KI bindet jeweils nur den aktuell angebotenen Einbau oder das Ereignis
+und prüft nach jedem Schritt erneut. Der zweite Einbau erfüllt den Bedarf
+an zwei verschiedenen Karten, auch wenn ihre Fähigkeiten identisch sind.
+Nur für die gebundene Aktion entfällt die Ablehnung als Duplikat.
+Die spätere Auswahl erfolgt anhand der dann angebotenen Optionen.
+
+Beim freiwilligen Angebot einer Zusatzaktion mit Schaden am Zugende
+übernimmt die KI den Aktionsgewinn, die Schadenshöhe, den Typ, den Zeitpunkt
+und die Unvermeidbarkeit aus der an die Quelle gebundenen Engine-Aktion.
+Das Kostenprofil erfasst die Verpflichtung erst für die Aktivierung.
+Der Einbau selbst ist schadensfrei. Ohne konkreten übergeordneten Plan
+rechtfertigt die Zusatzaktion den Schaden nicht.
+
 Bei `runner_start.reserve_trade` bindet die Handentwicklung die vom
 Quellenprofil erlaubte Entscheidung. Bei einem verpflichtenden Handel
 vergleicht sie die angebotenen Einbauten mit dem Verkauf. Fehlt ein
