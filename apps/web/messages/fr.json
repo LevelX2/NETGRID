@@ -1592,6 +1592,8 @@
     },
     "cardChoice": {
       "sourceLabel": "Déclenché par",
+      "inspectBoard": "Réduire la sélection pour voir le plateau",
+      "resumeChoice": "Reprendre la sélection",
       "baseRule": "Règle du jeu",
       "resetOrder": "Réinitialiser l’ordre",
       "order": {

@@ -192,15 +192,20 @@ describe("card choice context above the cards", () => {
     expect(englishUi).not.toContain("Security Purge");
   });
 
-  it.each([2, 3, 4])(
-    "routes the real Tessa Ried, Dispatch offer for %s cards through the ordered dialog",
-    (count) => {
+  it.each([
+    [2, 2],
+    [3, 3],
+    [4, 3],
+  ])(
+    "routes Tessa Ried, Dispatch with %i cards in R&D through the ordered dialog for %i cards",
+    (rdSize, count) => {
       const f = fixture();
-      trimRd(f.state, count);
+      trimRd(f.state, rdSize);
       const state = apply(f.state, activation(f.state, f.source));
       const offered = buildMatchPlayerOffer(getPlayerView(state, "corp"));
       const pending = offered.pendingChoice!;
       expect(cardChoiceUsesOrderedSelection(pending)).toBe(true);
+      expect(pending.options).toHaveLength(count);
       expect(pending.deckTopOrderPresentation).toEqual({
         deck: "rd",
         drawCount: 1,

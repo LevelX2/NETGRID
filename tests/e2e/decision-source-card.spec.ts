@@ -14,19 +14,25 @@ const stylesheet = readFileSync(stylesheetUrl, "utf8").replace(
   (_, path: string) => readFileSync(new URL(path, stylesheetUrl), "utf8"),
 );
 // The native fixture uses the same tsx JSON loader as the engine's own tools.
-const { card, presentations, view, traces, traceCard } = JSON.parse(
-  execFileSync(
-    process.execPath,
-    [
-      "--import",
-      "tsx",
-      "--input-type=module",
-      "-e",
-      `
+const { card, presentations, view, traces, traceCard, searchView, orderView } =
+  JSON.parse(
+    execFileSync(
+      process.execPath,
+      [
+        "--import",
+        "tsx",
+        "--input-type=module",
+        "-e",
+        `
   import { createRuntimeCardsById } from "./packages/catalog/src/index.ts";
   import { listPublicCardViews } from "./packages/cards/src/server/index.ts";
   import { getPlayerView, buildMatchPlayerOffer } from "./packages/engine/src/index.ts";
   import { fixture } from "./tests/maintenance-window/sheet-pile/fixture.ts";
+  import { materialSampleFixture, reachSampleOffer, applyChoice } from "./packages/engine/src/test-fixtures/material-sample-fixture.ts";
+  const search = applyChoice(reachSampleOffer(materialSampleFixture()), "runner", "search");
+  import { fixture as planner, apply, activation } from "./tests/maintenance-window/shift-planner/fixture.ts";
+  const plan = planner();
+  const order = apply(plan.state, activation(plan.state, plan.source));
   import { manhuntTraceChoice, chooseTraceAmount } from "./tests/fixtures/trace-choice.ts";
   const profiles = ["modern_open", "classic_blind", "classic_blind_corp_ties"];
   const traces = profiles.map(profile => {
@@ -34,18 +40,20 @@ const { card, presentations, view, traces, traceCard } = JSON.parse(
     return { profile, corp: buildMatchPlayerOffer(getPlayerView(state, "corp")), runner: buildMatchPlayerOffer(getPlayerView(chooseTraceAmount(state, 2), "runner")) };
   });
   process.stdout.write(JSON.stringify({ card: createRuntimeCardsById()[703],
-    presentations: Object.fromEntries(listPublicCardViews().filter(card => [108, 703].includes(card.cardDefinitionId)).map(card => [card.cardDefinitionId, card])),
+    searchView: buildMatchPlayerOffer(getPlayerView(search, "runner")),
+    orderView: buildMatchPlayerOffer(getPlayerView(order, "corp")),
+    presentations: Object.fromEntries(listPublicCardViews().filter(card => [108, 683, 703, 1256].includes(card.cardDefinitionId)).map(card => [card.cardDefinitionId, card])),
     view: buildMatchPlayerOffer(getPlayerView(fixture().state, "corp")), traces,
     traceCard: createRuntimeCardsById()[108] }));
 `,
-    ],
-    {
-      cwd: fileURLToPath(new URL("../../", import.meta.url)),
-      encoding: "utf8",
-      windowsHide: true,
-    },
-  ),
-);
+      ],
+      {
+        cwd: fileURLToPath(new URL("../../", import.meta.url)),
+        encoding: "utf8",
+        windowsHide: true,
+      },
+    ),
+  );
 const client = build({
   absWorkingDir: fileURLToPath(new URL("../../", import.meta.url)),
   stdin: {
@@ -55,6 +63,7 @@ const client = build({
     import { createRoot } from "react-dom/client";
     import { IntlProvider } from "use-intl/react";
     import { LegalActionsPanel } from "./features/actions/LegalActionsPanel";
+    import { PhoneBoardBar } from "./features/game-board/PhoneBoardBar";
     import { CatalogCardPresentationsProvider } from "./features/catalog/catalog-card-presentations";
     import { CardImagePreferenceContext, CardTooltipSettingsContext } from "./features/cards/card-display-settings";
     const d = globalThis.decisionFixture;
@@ -64,13 +73,24 @@ const client = build({
         <CatalogCardPresentationsProvider value={d.presentations}>
           <CardImagePreferenceContext.Provider value={{ cardImageSourcePreference: "netgrid", cardLanguage: "de", showSetBadges: true }}>
             <CardTooltipSettingsContext.Provider value={{ mode: d.mode, language: "en", hoverOpenDelayMs: 300 }}>
+              {d.inspect && <>
+                <div style={{height: "50vh", overflowY: "auto"}} data-testid="board">
+                  <div style={{height: "160vh", paddingTop: 120}}>
+                    <button onClick={() => document.body.dataset.otherAction = "click"}
+                      onDoubleClick={() => document.body.dataset.otherAction = "double"}>Andere Aktion</button>
+                  </div>
+                </div>
+                <PhoneBoardBar view={d.view} hand={<span>Eigene Hand</span>} decision={null}
+                  handRequired={false} log={null} logOpen={false} onLog={noop} serverContext={null} repairActive={false} />
+              </>}
               <LegalActionsPanel view={d.view} primaryActions={d.view.legalActions} contextualActions={[]}
                 selectedContext={null} hasHiddenContextActions={false} actionCapacities={{ corp: 3, runner: 4 }}
                 priorityWindowHoldEnabled={false} disabled={false} selectedDiscardOptionIds={[]} selectedFieldCardChoiceOptionIds={[]}
                 cardPreview={{ cardDetailsById: d.ready ? { [d.card.catalogCardId]: d.card } : {}, displayMode: "placeholder",
                   cardDetailRequests: { failedDetailIds: new Set(d.failed ? [703] : []), requestCardDetail: id => { document.body.dataset.requestedCard = String(id); } },
                   onFocusCard: card => { document.body.dataset.focusedCard = String(card.definitionId); } }}
-                onAction={noop} onChoiceOption={(action, choiceId, optionId) => { document.body.dataset.choiceSubmitted = "true"; document.body.dataset.submittedOption = String(optionId); }} onChoiceOptions={noop}
+                onAction={noop} onChoiceOption={(action, choiceId, optionId) => { document.body.dataset.choiceSubmitted = "true"; document.body.dataset.submittedOption = String(optionId); }}
+                onChoiceOptions={(action, choiceId, ids) => { document.body.dataset.selection = JSON.stringify([choiceId, ids]); }}
                 onDiscardChoiceToggle={noop} onFieldCardChoiceClear={noop} onPriorityWindowHoldEnabled={noop}
                 enrichCard={card => card} connection="online" onClearContext={noop}
               />
@@ -95,7 +115,7 @@ async function showChoice(
   mode: string,
   ready = true,
   failed = false,
-  traceFixture?: { view: unknown; card: unknown },
+  fixture?: { view: unknown; card: unknown; inspect?: boolean },
 ) {
   await page.route("**/api/card-images/**", (route) =>
     route.fulfill({
@@ -116,7 +136,7 @@ async function showChoice(
     mode,
     ready,
     failed,
-    ...traceFixture,
+    ...fixture,
   };
   const artifacts = (await client).outputFiles;
   const script = artifacts.find((file) => file.path.endsWith(".js"))!;
@@ -126,8 +146,92 @@ async function showChoice(
     content:
       `globalThis.decisionFixture = ${JSON.stringify(data)};` + script.text,
   });
-  await expect(page.getByTestId("generic-choice-panel")).toBeVisible();
+  await expect(
+    page.getByTestId(
+      fixture?.inspect ? "card-choice-panel" : "generic-choice-panel",
+    ),
+  ).toBeVisible();
 }
+
+for (const width of [375, 1280]) {
+  test(`Stack-Suche bleibt beim Blick aufs Spielfeld erhalten (${width}px)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 812 });
+    await showChoice(page, "simple", true, false, {
+      view: searchView,
+      card,
+      inspect: true,
+    });
+    const filter = page.getByRole("button", {
+      name: "Auswählbar",
+      exact: true,
+    });
+    await filter.click();
+    const options = page.getByTestId("card-choice-option");
+    await expect(options).toHaveCount(2);
+    await options.first().click();
+    const minimize = page.getByRole("button", { name: /Auswahl einklappen/ });
+    await minimize.click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    const resume = page.getByRole("button", {
+      name: /Auswahl fortsetzen.*Stack durchsuchen/,
+    });
+    await expect(resume).toBeFocused();
+    const other = page.getByRole("button", { name: "Andere Aktion" });
+    await other.click();
+    await other.dblclick();
+    await other.press("Enter");
+    await expect(page.locator("body")).not.toHaveAttribute("data-other-action");
+    await page.mouse.wheel(0, 400);
+    await expect
+      .poll(() => page.getByTestId("board").evaluate((el) => el.scrollTop))
+      .toBeGreaterThan(0);
+    await page.locator(".phoneBoardBar nav button").first().click();
+    await expect(page.getByText("Eigene Hand")).toBeVisible();
+    await expect(page.locator("body")).not.toHaveAttribute("data-selection");
+    await resume.click();
+    await expect(minimize).toBeFocused();
+    await expect(filter).toHaveAttribute("aria-pressed", "true");
+    await expect(options.first()).toHaveAttribute("aria-pressed", "true");
+    await minimize.press("Enter");
+    await resume.press("Escape");
+    await page.getByTestId("card-choice-submit").click();
+    const choice = searchView.pendingChoice;
+    const first = choice.options.find(
+      (o: { selectable?: boolean; card?: unknown }) =>
+        o.card && o.selectable !== false,
+    );
+    await expect(page.locator("body")).toHaveAttribute(
+      "data-selection",
+      JSON.stringify([choice.choiceId, [first.id]]),
+    );
+  });
+}
+
+test("F&E-Reihenfolge bleibt beim Einklappen und Weiterwählen erhalten", async ({
+  page,
+}) => {
+  await showChoice(page, "simple", true, false, {
+    view: orderView,
+    card,
+    inspect: true,
+  });
+  const options = page.getByTestId("card-choice-option");
+  await expect(options).toHaveCount(3);
+  await options.nth(1).click();
+  await options.nth(0).click();
+  await page.getByRole("button", { name: /Auswahl einklappen/ }).click();
+  await page.getByRole("button", { name: /Auswahl fortsetzen/ }).click();
+  await options.nth(2).click();
+  await page.getByTestId("card-choice-submit").click();
+  const choice = orderView.pendingChoice;
+  const ids = [1, 0, 2].map((index) => choice.options[index].id);
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-selection",
+    JSON.stringify([choice.choiceId, ids]),
+  );
+});
 
 for (const [mode, width] of [
   ["image", 375],
