@@ -34,12 +34,13 @@
   },
   "groups": {
     "B": {
-      "pending": 99,
-      "valid": 1
+      "valid": 15,
+      "pending": 85
     },
     "C": {
-      "pending": 99,
-      "valid": 1
+      "valid": 16,
+      "runtime_failure": 1,
+      "pending": 83
     },
     "D": {
       "valid": 1,
@@ -112,9 +113,11 @@
     }
   ],
   "outputSha256": {
-    "partien.csv": "60cc92375895aeb6abc0d6c1dd3b7dff87e4ed7f04a0abff0429b2b095072fb4",
-    "deckwerte.csv": "6cf1ad738d73d96657af918eac3b941cbe6b78779f8012117b0629f552c94f2c",
-    "profile.csv": "a65b7ffbf56a0384e732df840e2801a63b12bf9d7fb030aa7bb57a658b8d46f7",
-    "paarvergleich.csv": "cc095da6fd5cd6b0bd217d54544e776366a404bac2c750d763da420eb9ebbb10"
+    "partien.csv": "ef1f255b93bdd2c9c57a8490145a3c116e6a574044d82a36d39b14ef1cdaec6f",
+    "deckwerte.csv": "44fb53ff4ea315b0f7eb5e4bed6ebd76c929918f4296be1bd4c8513df8eea2c5",
+    "profile.csv": "4fb7bb5b3f5437acb8e24d3683da206a168496b3a6372ce38282032db963d835",
+    "paarvergleich.csv": "f05a68bb2a69ca23cc405030139297fe82b6d2b773bad7066e8bee04c02f19db",
+    "vierer-gewichtet.csv": "c731a72abb64d80322413f540ff6a8cd73c6e5e20fb6a06022190691f6f40b0c",
+    "wechselwirkung.csv": "4814446a1d0308cac512d6e75a9fb61cf94b38f7adfcff2188bd5ea41cb0c77f"
   }
 }
