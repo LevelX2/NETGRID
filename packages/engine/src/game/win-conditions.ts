@@ -5,19 +5,23 @@ import {
   type CardInstanceId,
   type CounterType,
   type GameState,
+  type LegalAction,
   type Side,
   type Winner,
 } from "@netgrid/shared";
 
 export { BAD_PUBLICITY_LOSS_THRESHOLD } from "@netgrid/shared";
 
-export function checkWinConditions(state: GameState): Winner | null {
+export function checkWinConditions(
+  state: GameState,
+  action?: Pick<LegalAction, "payload">,
+): Winner | null {
   if (state.corp.badPublicity >= BAD_PUBLICITY_LOSS_THRESHOLD) {
     state.winner = "runner";
     state.gameEndReason = "bad_publicity_7";
     state.phase = "game_over";
     state.timingPoint = "game.checkpoint";
-    delete state.pendingChoice;
+    clearTerminalChoices(state, action);
     delete state.runnerBadPublicityAttempts;
     delete state.run;
     return state.winner;
@@ -26,7 +30,7 @@ export function checkWinConditions(state: GameState): Winner | null {
     state.phase = "game_over";
     state.timingPoint = "game.checkpoint";
     state.gameEndReason ??= "unknown";
-    delete state.pendingChoice;
+    clearTerminalChoices(state, action);
     delete state.runnerBadPublicityAttempts;
     return state.winner;
   }
@@ -46,10 +50,31 @@ export function checkWinConditions(state: GameState): Winner | null {
     state.gameEndReason = "agenda_points";
     state.phase = "game_over";
     state.timingPoint = "game.checkpoint";
-    delete state.pendingChoice;
+    clearTerminalChoices(state, action);
     delete state.runnerBadPublicityAttempts;
   }
   return state.winner;
+}
+
+function clearTerminalChoices(
+  state: GameState,
+  action?: Pick<LegalAction, "payload">,
+): void {
+  delete state.pendingChoice;
+  if (!state.pendingBrokenIceVirusCounterChoice) return;
+  delete state.pendingBrokenIceVirusCounterChoice;
+
+  // A run can open Pattel's choice during the winning steal. Its window
+  // does not survive the checkpoint, so do not report an opened choice.
+  const payload = action?.payload;
+  if (payload?.brokenIceVirusCounterChoiceOpened !== true) return;
+  delete payload.brokenIceVirusCounterChoiceOpened;
+  delete payload.brokenIceVirusCounterCandidateCount;
+  delete payload.brokenIceVirusCounterAmount;
+  if (payload.abilityId === "broken_ice_virus_counter_choice") {
+    delete payload.abilityId;
+    delete payload.choiceVisibility;
+  }
 }
 
 export function agendaPoints(state: GameState, side: Side): number {

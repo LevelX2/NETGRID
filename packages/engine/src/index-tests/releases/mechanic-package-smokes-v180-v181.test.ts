@@ -927,7 +927,11 @@ describe("V1.8.1 Mechanikpaket H", () => {
     });
   });
 
-  it("lets Pattel's Virus choose which fully broken ICE receives its counter", () => {
+  it.each([
+    { scenario: "ordinary access", agenda: false, matchPoint: false },
+    { scenario: "non-winning steal", agenda: true, matchPoint: false },
+    { scenario: "winning steal", agenda: true, matchPoint: true },
+  ])("Pattel: $scenario", ({ agenda, matchPoint }) => {
     let state = toRunnerTurn(v181CardReleaseGame("v181-pattel-choice"));
     state.runner.credits = 40;
     moveRunnerCardToGrip(state, 258);
@@ -972,7 +976,11 @@ describe("V1.8.1 Mechanikpaket H", () => {
         faceup: true,
       };
     }
-    putCorpCardOnTopOfRd(state, 596);
+    const accessedCardId = putCorpCardOnTopOfRd(state, agenda ? 415 : 596);
+    if (matchPoint) state.runnerBonusAgendaPoints = 6;
+    const initial = structuredClone(state);
+    const replayStart = state.eventLog.length;
+    expect(validateGameState(initial).ok).toBe(true);
     const dwarfId = state.runner.rig.programs.find(
       (id) => state.cardInstances[id]?.definitionId === 233,
     );
@@ -1025,7 +1033,11 @@ describe("V1.8.1 Mechanikpaket H", () => {
         action.type === "break_subroutine" &&
         String(action.payload?.breakerId) === dwarfId,
     );
-    state = apply(state, "runner", (action) => action.type === "continue_run");
+    state = apply(
+      state,
+      "runner",
+      (action) => action.type === "continue_run",
+    );
     continueUntilBreakOrAccess();
     pumpUntilDwarfCanBreak();
     state = apply(
@@ -1038,6 +1050,41 @@ describe("V1.8.1 Mechanikpaket H", () => {
     continueUntilBreakOrAccess();
     state = apply(state, "runner", (action) => action.type === "access_card");
 
+    if (agenda) {
+      expect(state.run?.fullyBrokenIceIds).toEqual(
+        expect.arrayContaining([outerIceId, innerIceId]),
+      );
+      state = apply(
+        state,
+        "runner",
+        (action) => action.type === "steal_agenda",
+      );
+      expect(state.runner.scoreArea).toContain(accessedCardId);
+    }
+    const assertReplay = (): void => {
+      const replay = replayEvents(initial, state.eventLog.slice(replayStart));
+      expect(replay.ok).toBe(true);
+      expect(replay.actualFinalStateHash).toBe(hashState(state));
+    };
+    if (matchPoint) {
+      expect(state.winner).toBe("runner");
+      expect(state.gameEndReason).toBe("agenda_points");
+      expect(state.pendingChoice).toBeUndefined();
+      expect(state.pendingBrokenIceVirusCounterChoice).toBeUndefined();
+      expect(state.cardInstances[innerIceId]?.counters?.pattel ?? 0).toBe(0);
+      expect(state.cardInstances[outerIceId]?.counters?.pattel ?? 0).toBe(0);
+      const event = state.eventLog.at(-1);
+      expect(event?.publicPayload.abilityId).not.toBe(
+        "broken_ice_virus_counter_choice",
+      );
+      expect(
+        event?.publicPayload.brokenIceVirusCounterChoiceOpened,
+      ).toBeUndefined();
+      expect(getLegalActions(state, "runner")).toEqual([]);
+      assertReplay();
+      return;
+    }
+    expect(state.winner).toBeNull();
     expect(state.pendingChoice?.source).toContain("broken_ice.virus_counter");
     expect(state.pendingChoice?.options).toHaveLength(2);
     const innerIceOptionId = state.pendingChoice?.options.find(
@@ -1054,6 +1101,7 @@ describe("V1.8.1 Mechanikpaket H", () => {
       brokenIceVirusCounterAdded: 1,
       targetCardDefinitionId: 491,
     });
+    assertReplay();
   });
 
   it("preserves Inside Job past unrezzed ICE and bypasses the first encountered ICE", () => {

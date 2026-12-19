@@ -285,7 +285,7 @@ function performLegalActionTransition(
     endTrashedProgramReserveJournal(next);
   }
   advanceRunnerBadPublicityResponse(next, legalAction);
-  checkWinConditions(next);
+  checkWinConditions(next, legalAction);
   if (next.winner) delete next.pendingRunnerOwnDepartureDamage;
   resumeHackCounterDecayAfterRun(next, legalAction);
   advanceCorpRootDepartures(next, legalAction);
@@ -321,7 +321,7 @@ function performLegalActionTransition(
     }
     if (ended) {
       advanceRunnerBadPublicityResponse(next, legalAction);
-      checkWinConditions(next);
+      checkWinConditions(next, legalAction);
       if (next.winner) delete next.pendingRunnerOwnDepartureDamage;
       advanceCorpRootDepartures(next, legalAction);
       openNextDamageControlReaction(next);
