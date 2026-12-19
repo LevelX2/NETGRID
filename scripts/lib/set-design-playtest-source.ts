@@ -53,6 +53,7 @@ export const PLAYTEST_SOURCE_ROOTS = [
   PLAYTEST_NATIVE_HINT_BUILDER_SOURCE,
   "scripts/lib/set-design-playtest-quality.test.ts",
   "scripts/ai-selfplay-evidence-registry.mjs",
+  "scripts/netgrid-work.mjs",
   "scripts/lib/ai-selfplay-evidence-registry.mjs",
   "scripts/lib/write-json-document.mjs",
 ];
