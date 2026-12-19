@@ -10,7 +10,15 @@ import {
 } from "@netgrid/shared";
 import { RailToggle } from "../game-board/RailToggle";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import { useMemo, useState } from "react";
+import {
+  useLayoutEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
+import type { ReadingPosition } from "../match-rail/reading-position";
 import { useTranslations } from "use-intl/react";
 
 import {
@@ -324,6 +332,7 @@ export function chronicleContextByEventId(
 }
 
 export function ChroniclePanel({
+  rail,
   events,
   turnContextEvents = events,
   side,
@@ -347,13 +356,19 @@ export function ChroniclePanel({
   detailMode: ChronicleDetailMode;
   cardLanguage: CardLanguage;
   onFocusCard(card: DisplayVisibleCard): void;
+  rail?: {
+    header(description: string | undefined): ReactNode;
+    collapsed: boolean;
+    groups: [Set<string>, Dispatch<SetStateAction<Set<string>>>];
+    reading: ReadingPosition;
+  };
 }) {
   const t = useTranslations("Chronicle");
   const translate = t as unknown as ChronicleTranslate;
-  const [collapsed, setCollapsed] = useState(false);
-  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(
-    () => new Set(),
-  );
+  const [localCollapsed, setCollapsed] = useState(false);
+  const collapsed = rail?.collapsed ?? localCollapsed;
+  const localGroups = useState<Set<string>>(() => new Set());
+  const [collapsedGroups, setCollapsedGroups] = rail?.groups ?? localGroups;
   const entries = useMemo(() => {
     if (cardPresentationStatus !== "ready") return [];
     const presentationEvents = coalesceAiPumpPresentationEvents(
@@ -408,6 +423,15 @@ export function ChroniclePanel({
     [collapsed, entries, translate],
   );
   const shownChronicleGroupLabels = new Set<string>();
+  const reading = rail?.reading;
+  const description =
+    collapsed && entries.length > 0
+      ? t("panel.entryCount", { count: entries.length })
+      : undefined;
+  useLayoutEffect(
+    () => reading?.restore(),
+    [reading, groupedEntries, detailMode],
+  );
   function toggleChronicleGroup(key: string) {
     setCollapsedGroups((current) => {
       const next = new Set(current);
@@ -422,19 +446,19 @@ export function ChroniclePanel({
       className={`section chroniclePanel ${collapsed ? "collapsed" : ""}`}
       data-testid="chronicle"
     >
-      <RailToggle
-        panel="chronicle"
-        collapsed={collapsed}
-        label={collapsed ? t("panel.expand") : t("panel.collapse")}
-        description={
-          collapsed && entries.length > 0
-            ? t("panel.entryCount", { count: entries.length })
-            : undefined
-        }
-        onToggle={() => setCollapsed((current) => !current)}
-      />
+      {rail ? (
+        rail.header(description)
+      ) : (
+        <RailToggle
+          panel="chronicle"
+          collapsed={collapsed}
+          label={collapsed ? t("panel.expand") : t("panel.collapse")}
+          description={description}
+          onToggle={() => setCollapsed((current) => !current)}
+        />
+      )}
       {!collapsed ? (
-        <div className="chronicleList">
+        <div className="chronicleList" ref={reading?.attach}>
           {cardPresentationStatus !== "ready" ? (
             <p
               className="meta"

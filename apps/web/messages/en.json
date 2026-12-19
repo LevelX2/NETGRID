@@ -1,4 +1,29 @@
 {
+  "MatchRail": {
+    "preview": "Card preview",
+    "chronicle": "Game log",
+    "chat": "Chat",
+    "layout": "Window layout",
+    "expand": "Expand {panel}",
+    "collapse": "Collapse {panel}",
+    "detach": "Open {panel} in a window",
+    "dock": "Dock {panel}",
+    "dockAll": "Dock all windows",
+    "reset": "Reset layout",
+    "preferred": "Previously detached",
+    "resizeWidth": "Resize the side panel",
+    "resizeHeight": "Adjust the heights of {above} and {below}",
+    "blocked": "The browser blocked the {panel} window. You can still use the side panel.",
+    "close": "Close",
+    "unread": "{count, plural, one {One unread message} other {# unread messages}}",
+    "empty": "Talk to your opponent during the game.",
+    "placeholder": "Write a message",
+    "send": "Send",
+    "failed": "Message not sent. Please send it again.",
+    "syncFailed": "Could not sync chat.",
+    "disconnected": "Waiting for chat to connect…",
+    "retry": "Retry"
+  },
   "IssueReport": {
     "title": "Report a bug",
     "close": "Close",
@@ -299,7 +324,7 @@
         "cardSize": "Card sizes",
         "appearance": "Colour scheme",
         "pacing": "AI pacing",
-        "cardPreview": "Card area",
+        "matchRail": "Side panel",
         "matchSetup": "Match setup",
         "displayName": "Display name",
         "other": "Settings"
@@ -358,7 +383,7 @@
       "showMatchStatus": "Active game: show status",
       "showTopbar": "Show NETGRID bar",
       "hideTopbar": "Hide NETGRID bar",
-      "cycleChronicle": "Chronicle: {current}. Switch to {next}.",
+      "cycleChronicle": "Switch sidebar from {current} to {next}",
       "chronicleWidths": {
         "off": "Off",
         "wide": "Wide",

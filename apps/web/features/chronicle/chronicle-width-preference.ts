@@ -86,11 +86,10 @@ export class ChronicleWidthPreference {
     this.owner = { kind: "loading" };
   }
 
-  async cycle(): Promise<void> {
+  async cycle(nextWidth = nextChronicleWidth(this.state.width)): Promise<void> {
     const owner = this.owner;
     if (owner.kind === "loading" || this.state.phase !== "ready") return;
     const generation = this.generation;
-    const nextWidth = nextChronicleWidth(this.state.width);
     this.publish({ ...this.state, phase: "saving", error: null });
     try {
       let width = nextWidth;

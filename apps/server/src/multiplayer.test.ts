@@ -11207,6 +11207,109 @@ describe("MVP 0.2 multiplayer service", () => {
     }
   });
 
+  it("isolates live match chat from gameplay, unrelated sockets and invalid sessions", async () => {
+    const { service, matchId, corp, runner } =
+      await joinedMatch("ws-live-chat");
+    const handle = createNetgridHttpServer(service);
+    const url = (await listen(handle)).replace("http:", "ws:") + "/ws";
+    const a = new WebSocket(url);
+    const b = new WebSocket(url);
+    const stranger = new WebSocket(url);
+    const text = "<b>Kurze Pause</b>";
+    const send = async (
+      socket: WebSocket,
+      type: string,
+      payload: object,
+      reply = "match_chat",
+    ) => {
+      const receive = waitForMessage(socket, reply);
+      socket.send(JSON.stringify({ type, payload }));
+      return messagePayload(await receive);
+    };
+    try {
+      await Promise.all([a, b, stranger].map(waitForOpen));
+      for (const [socket, player] of [
+        [a, corp],
+        [b, runner],
+      ] as const) {
+        await send(
+          socket,
+          "join_match",
+          { matchId, side: player.side, sessionToken: player.sessionToken },
+          "match_joined",
+        );
+      }
+      const before = await service.loadForTest(matchId);
+      expect(before?.match.status).toBe("active");
+      const payload = { matchId, clientId: "pause-1", text };
+      const peer = waitForMessage(b, "match_chat");
+      const echo = await send(a, "send_match_chat", payload);
+      const message = {
+        id: 1,
+        side: "corp",
+        text,
+        displayName: before!.sessions.find((s) => s.side === "corp")!
+          .displayName,
+      };
+      expect(echo).toMatchObject({
+        kind: "message",
+        matchId,
+        side: "corp",
+        message,
+      });
+      expect(messagePayload(await peer)).toMatchObject({
+        kind: "message",
+        matchId,
+        side: "runner",
+        message,
+      });
+      expect(await send(a, "send_match_chat", payload)).toEqual(echo);
+      expect(await send(b, "sync_match_chat", { matchId })).toMatchObject({
+        kind: "history",
+        messages: [message],
+        readThrough: 0,
+      });
+      for (const invalid of [
+        { ...payload, matchId: "unrelated" },
+        { ...payload, side: "runner" },
+        { ...payload, text: " " },
+        { ...payload, text: "x".repeat(501) },
+      ])
+        expect(await send(a, "send_match_chat", invalid)).toEqual({
+          kind: "error",
+          operation: "send_match_chat",
+          matchId,
+          side: "corp",
+        });
+      expect(
+        await send(stranger, "sync_match_chat", { matchId }, "error"),
+      ).toMatchObject({ code: "not_joined" });
+      expect(
+        await send(stranger, "send_match_chat", payload, "error"),
+      ).toMatchObject({ code: "not_joined" });
+      expect(
+        await service.matchChatAccess({
+          matchId,
+          side: "runner",
+          sessionToken: corp.sessionToken,
+        }),
+      ).toBeUndefined();
+      expect(
+        await service.matchChatAccess({ matchId, ...corp }, corp.sessionToken),
+      ).toMatchObject({ peerAuthorized: false });
+      expect(await service.loadForTest(matchId)).toEqual(before);
+      const bootstrap = await service.bootstrap(
+        matchId,
+        "corp",
+        corp.sessionToken,
+      );
+      expect(JSON.stringify(bootstrap)).not.toContain(text);
+    } finally {
+      for (const socket of [a, b, stranger]) socket.terminate();
+      await handle.close();
+    }
+  });
+
   it("clears pending undo prompts over WebSocket after a response", async () => {
     const match = await joinedMatch("ws-undo-clear");
     const mandatory = await submit(

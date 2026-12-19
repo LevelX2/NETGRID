@@ -62,6 +62,38 @@ const joined: ApiServerMessage = {
   payload: { matchId: "match-test", side: "runner" },
 };
 
+it("accepts only chat for a joined, chat-enabled current player socket", () => {
+  const { socket, connection, options } = fixture();
+  socket.open();
+  const frame = {
+    type: "match_chat",
+    payload: {
+      ...joined.payload,
+      kind: "history",
+      messages: [],
+      readThrough: 0,
+    },
+  } satisfies ApiServerMessage;
+  const active = stateUpdate(2, 2);
+  active.payload.matchChatAvailable = true;
+  socket.receive(frame);
+  socket.receive(joined);
+  socket.receive(stateUpdate(1, 1));
+  socket.receive(frame);
+  socket.receive(active);
+  socket.receive({ ...frame, payload: { ...frame.payload, side: "corp" } });
+  socket.receive({ ...frame, payload: { ...frame.payload, matchId: "wrong" } });
+  expect(options.onMessage).not.toHaveBeenCalledWith(frame);
+  socket.receive(frame);
+  expect(options.onMessage).toHaveBeenLastCalledWith(frame);
+  connection.dispose();
+  socket.receive(frame);
+  expect(
+    options.onMessage.mock.calls.filter(([m]) => m.type === "match_chat"),
+  ).toHaveLength(1);
+  expect(options.setActionPending).not.toHaveBeenCalledWith(true);
+});
+
 function stateUpdate(
   matchVersion: number,
   stateVersion: number,

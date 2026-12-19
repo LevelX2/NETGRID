@@ -1,5 +1,6 @@
 import { isDeckIconId } from "@netgrid/shared";
 import { InvalidLobbyOptions } from "./lobby-access";
+import { MatchChat, validChatRequest } from "./match-chat";
 import { configuredIssueReporter, type IssueReporter } from "./issue-reporter";
 import {
   configuredInvitationMailer,
@@ -31,6 +32,7 @@ import type {
   ApiAccountActivePublicMatchIds,
   ApiMatchCardPool,
   ApiServerWireMessage,
+  ApiMatchChatRequest,
   ApiUserErrorPayload,
   MatchChronicleCursor,
   MatchActionSubmission,
@@ -188,6 +190,7 @@ function resolveConfiguredStorageBackupDir(
 }
 
 type ClientWsMessage =
+  | ApiMatchChatRequest
   | {
       type: "join_match";
       payload: { matchId: string; sessionToken: string; side: Side };
@@ -264,6 +267,7 @@ export type NetgridServerOptions = {
 };
 
 export class NetgridRealtimeServer {
+  private readonly chat = new MatchChat();
   private readonly connections = new Map<string, Map<Side, Connection>>();
   private readonly chronicleCursors = new WeakMap<
     WebSocket,
@@ -459,6 +463,15 @@ export class NetgridRealtimeServer {
       return;
     }
 
+    if (
+      message.type === "send_match_chat" ||
+      message.type === "sync_match_chat" ||
+      message.type === "read_match_chat"
+    ) {
+      await this.handleChat(socket, context, message);
+      return;
+    }
+
     if (message.type === "request_state_update") {
       const error = await this.refreshSide(context.matchId, context.side);
       if (error) sendUserError(socket, error);
@@ -604,6 +617,88 @@ export class NetgridRealtimeServer {
           undoRequestId: message.payload.undoRequestId,
         }),
       );
+    }
+  }
+
+  private async handleChat(
+    socket: WebSocket,
+    context: WsContext,
+    request: ApiMatchChatRequest,
+  ) {
+    const { matchId, side } = context;
+    const current = () =>
+      this.socketContexts.get(socket) === context &&
+      this.connection(matchId, side)?.socket === socket &&
+      socket.readyState === WebSocket.OPEN;
+    const reject = () => {
+      if (current())
+        send(socket, {
+          type: "match_chat",
+          payload: {
+            kind: "error",
+            operation: request.type,
+            matchId,
+            side,
+          },
+        });
+    };
+    if (
+      !current() ||
+      !this.chat.admit(socket) ||
+      !validChatRequest(request, matchId)
+    )
+      return reject();
+    const other = opposite(side);
+    const peer =
+      request.type === "send_match_chat"
+        ? this.connection(matchId, other)
+        : undefined;
+    let access;
+    try {
+      const peerActive = peer && (await this.checkAccountSocket(peer.socket));
+      access = await this.service.matchChatAccess(
+        context,
+        peerActive ? peer.context.sessionToken : undefined,
+      );
+    } catch (error) {
+      if (!(error instanceof StorageError)) throw error;
+      return reject();
+    }
+    if (!access || !current()) return reject();
+    if (request.type === "sync_match_chat") {
+      send(socket, {
+        type: "match_chat",
+        payload: {
+          kind: "history",
+          matchId,
+          side,
+          ...this.chat.history(matchId, side),
+        },
+      });
+      return;
+    }
+    if (request.type === "read_match_chat") {
+      if (!this.chat.markRead(matchId, side, request.payload.through)) reject();
+      return;
+    }
+    const result = this.chat.append(request.payload, side, access.displayName);
+    if (!result) return reject();
+    const { message, fresh } = result;
+    send(socket, {
+      type: "match_chat",
+      payload: { kind: "message", matchId, side, message },
+    });
+    if (
+      fresh &&
+      peer &&
+      access.peerAuthorized &&
+      this.connection(matchId, other) === peer &&
+      this.socketContexts.get(peer.socket) === peer.context
+    ) {
+      send(peer.socket, {
+        type: "match_chat",
+        payload: { kind: "message", matchId, side: other, message },
+      });
     }
   }
 
@@ -958,6 +1053,7 @@ export class NetgridRealtimeServer {
       ...payload,
       playerView: buildMatchPlayerOffer(payload.playerView),
     };
+    if (payload.matchStatus !== "active") this.chat.finish(payload.matchId);
     const previous = this.chronicleCursors.get(socket);
     const delta =
       update === "action" && previous

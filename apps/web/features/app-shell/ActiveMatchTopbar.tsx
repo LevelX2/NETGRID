@@ -14,7 +14,7 @@ import {
   RotateCcw,
   X,
 } from "lucide-react";
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import { useTranslations } from "use-intl/react";
 import {
   ActiveMatchWorkspaceNav,
@@ -57,6 +57,10 @@ export function ActiveMatchTopbar({
   canForfeit,
   canCancelSimulation,
   rightRailCollapsed,
+  railMenu,
+  allDetached,
+  phoneRail,
+  customWidth,
   chronicleWidth,
   rightRailToggleDisabled,
   canRequestHumanAiAdvice,
@@ -100,6 +104,10 @@ export function ActiveMatchTopbar({
   canForfeit: boolean;
   canCancelSimulation: boolean;
   rightRailCollapsed: boolean;
+  railMenu?: ReactNode;
+  allDetached?: boolean;
+  phoneRail?: boolean;
+  customWidth?: number | null;
   chronicleWidth: ChronicleWidth;
   rightRailToggleDisabled: boolean;
   canRequestHumanAiAdvice: boolean;
@@ -127,10 +135,18 @@ export function ActiveMatchTopbar({
   const matchDetailsLabel = matchDetailsOpen
     ? t("hideMatchStatus")
     : t("showMatchStatus");
-  const rightRailLabel = t("cycleChronicle", {
-    current: t(`chronicleWidths.${chronicleWidth}`),
-    next: t(`chronicleWidths.${nextChronicleWidth(chronicleWidth)}`),
-  });
+  const railT = useTranslations("MatchRail");
+  const rightRailLabel = allDetached
+    ? railT("dockAll")
+    : phoneRail
+      ? t(rightRailCollapsed ? "showRightRail" : "hideRightRail")
+      : t("cycleChronicle", {
+          current:
+            customWidth && !rightRailCollapsed
+              ? customWidth + " px"
+              : t(`chronicleWidths.${chronicleWidth}`),
+          next: t(`chronicleWidths.${nextChronicleWidth(chronicleWidth)}`),
+        });
 
   return (
     <header
@@ -263,6 +279,7 @@ export function ActiveMatchTopbar({
               {t("cancelSimulation")}
             </button>
           ) : null}
+          {railMenu}
           <button
             className={`button iconOnly rightRailHeaderToggle ${rightRailCollapsed ? "is-hidden" : "is-visible"}`}
             onClick={onToggleRightRail}

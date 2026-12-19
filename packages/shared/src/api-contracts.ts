@@ -454,7 +454,34 @@ export type ApiMatchStartLobbyPayload = {
   chatMessages: ApiLobbyChatMessage[];
 };
 
+export const MATCH_CHAT_TEXT_LIMIT = 500;
+export const MATCH_CHAT_HISTORY_LIMIT = 100;
+
+export type ApiMatchChatMessage = {
+  id: number;
+  clientId: string;
+  side: Side;
+  displayName: string;
+  sentAt: string;
+  text: string;
+};
+
+export type ApiMatchChatRequest =
+  | { type: "sync_match_chat"; payload: { matchId: string } }
+  | { type: "read_match_chat"; payload: { matchId: string; through: number } }
+  | {
+      type: "send_match_chat";
+      payload: { matchId: string; clientId: string; text: string };
+    };
+
+export type ApiMatchChatUpdate = { matchId: string; side: Side } & (
+  | { kind: "history"; messages: ApiMatchChatMessage[]; readThrough: number }
+  | { kind: "message"; message: ApiMatchChatMessage }
+  | { kind: "error"; operation: ApiMatchChatRequest["type"] }
+);
+
 export type ApiSidePayload = {
+  matchChatAvailable?: true;
   deckIcons?: Record<Side, DeckIconId>;
   ownPortrait?: { portraitId: PortraitId; displayName: string };
   matchId: string;
@@ -497,6 +524,7 @@ export type ApiLobbyPayload = {
 export type ApiServicePayload = ApiSidePayload | ApiLobbyPayload;
 
 export type ApiServerMessage =
+  | { type: "match_chat"; payload: ApiMatchChatUpdate }
   | { type: "match_joined"; payload: { matchId: string; side: Side } }
   | { type: "state_update"; payload: ApiSidePayload }
   | { type: "lobby_update"; payload: ApiLobbyPayload }

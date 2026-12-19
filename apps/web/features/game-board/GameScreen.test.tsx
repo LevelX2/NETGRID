@@ -23,7 +23,7 @@ function render(props: Partial<ComponentProps<typeof GameScreen>>) {
         runWindow="run-controls"
         actions="desktop-actions"
         specialZones="special-zones"
-        logContent="game-log"
+        railRef={null}
         phoneBar="phone-bar"
         desktopHand="desktop-hand"
         {...props}
@@ -42,11 +42,11 @@ it("keeps actions, run controls and the log available in desktop mode", () => {
     "run-controls",
     "desktop-actions",
     "playing-field",
-    "game-log",
+    "matchRail",
   ])
     expect(html).toContain(item);
   expect(html).not.toContain("phone-bar");
-  expect(render({ rightRailCollapsed: true })).not.toContain("game-log");
+  expect(render({ rightRailCollapsed: true })).not.toContain("matchRail");
   expect(render({ inlineRun: false })).not.toContain("run-controls");
 });
 it("groups the inline run and actions in the dock without a tools row", () => {
@@ -90,7 +90,7 @@ it("uses the phone bar without duplicating decisions or the log", () => {
     "match-clock",
     "run-controls",
     "desktop-actions",
-    "game-log",
+    "matchRail",
     "actionDock",
   ])
     expect(html).not.toContain(item);

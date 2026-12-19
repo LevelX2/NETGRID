@@ -26,6 +26,16 @@ import { advancePublicEventHistory, initialPublicEventHistory } from "./public-e
 
 export { SIDE_PAYLOAD_EVENT_TAIL_LIMIT };
 
+export function allowsMatchChat(record: StoredMatch): boolean {
+  return (
+    record.match.mode === "human_vs_human" &&
+    record.match.status === "active" &&
+    Boolean(record.gameState) &&
+    record.sessions.some((s) => s.side === "runner") &&
+    record.sessions.some((s) => s.side === "corp")
+  );
+}
+
 export type SidePayloadBuilderDeps = {
   isAiSide: (side: Side) => boolean;
   safeDisplayNameFor: (side: Side) => string | undefined;
@@ -153,6 +163,7 @@ export function buildSidePayload(
 
   return {
     matchId: record.match.matchId,
+    ...(allowsMatchChat(record) ? { matchChatAvailable: true } : {}),
     matchStatus: record.match.status,
     matchVersion: record.match.matchVersion,
     isPublic: record.match.isPublic,
