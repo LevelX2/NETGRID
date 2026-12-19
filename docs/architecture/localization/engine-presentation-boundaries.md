@@ -96,10 +96,13 @@ native und nummerierte Angebote und beide Chroniksichten in DE/EN/FR.
 Die spätere freiwillige On-Play-Tagentfernung verwendet `on_play_remove_tags`
 für Prompt und Mengenoptionen einschließlich ausdrücklichem Verzicht.
 `tagRemovalStatus` bindet Auswahlbeginn und Ergebnis an die öffentliche Quelle.
-DE/EN/FR nennen die tatsächliche Entfernung und verbleibende Tags; vorherige
-Ziehsteuer und Ziehersatz behalten ihre eigenen Einträge. Die gerenderte
-Regression `one-step-ahead-presentation.test.tsx` prüft beide Sichten und
-native sowie nummerierte Angebote. Gemeinsame Ziehersatzmeldungen nennen
+Bei „Einen Schritt voraus“ zeigt der Spieleintrag in DE/EN/FR, wie viele Karten
+der Runner gezogen hat, wie viele Tags er entfernt hat und wie viele bleiben.
+Das gilt auch, wenn der Runner keine Tags hatte. Bei leerem Stapel belegt der
+öffentliche Zieheffekt die Anzahl null. Ziehsteuer und Ziehersatz behalten
+ihre eigenen Einträge. `one-step-ahead-presentation.test.tsx` prüft die
+gerenderte Chronik aus beiden Sichten und die nativen sowie nummerierten
+Angebote. Gemeinsame Ziehersatzmeldungen nennen
 auch außerhalb einer Installations- oder Wartungsfortsetzung die tatsächliche
 Ablage beziehungsweise Rücklage anstelle einer allgemeinen Auswahlmeldung.
 

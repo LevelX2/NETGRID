@@ -1251,6 +1251,19 @@ export function chronicleEventSupplement(
       continue;
     }
     const amount = firstNumber(effect as Record<string, unknown>, ["amount"]);
+    if (action === "play_event" && effect.kind === "remove_tags") {
+      const remaining = effect.runnerTagsAfter;
+      if (
+        amount === undefined ||
+        amount !== n("removedTags") ||
+        remaining === undefined ||
+        remaining !== n("runnerTagsAfter")
+      )
+        throw Error("chronicle_on_play_tag_result_invalid");
+      outcomes.push(t("details.removalResult", { amount, remaining }));
+      hasCompactOutcomes = true;
+      continue;
+    }
     if (action === "activated_card_ability" && effect.kind === "remove_tags") {
       const remaining = n("runnerTagsAfter");
       if (
