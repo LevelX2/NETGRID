@@ -315,7 +315,7 @@ export function jobPerformanceAudit(db, jobId) {
       if (
         !g.seed ||
         g.seed !== r.seed ||
-        r.version !== 2 ||
+        ![2, 3].includes(r.version) ||
         !Array.isArray(JSON.parse(row.turns))
       )
         return false;

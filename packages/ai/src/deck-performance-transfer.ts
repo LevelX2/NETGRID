@@ -87,7 +87,7 @@ export function portableGame(g: PerformanceGame): PerformanceGame {
     players: { runner: player("runner"), corp: player("corp") },
   };
 }
-function validateTurn(t: PerformanceTurn) {
+function validateTurn(t: PerformanceTurn, version: number) {
   exact(
     t,
     "serial side complete plays installs accesses advances agenda progress economy",
@@ -102,7 +102,13 @@ function validateTurn(t: PerformanceTurn) {
   exact(t.economy, "runner corp");
   for (const s of sides) {
     const e = t.economy[s];
-    exact(e, "net clicks unassigned");
+    exact(
+      e,
+      version === 2
+        ? "net clicks unassigned"
+        : "net clicks unassigned agendaCredits",
+    );
+    if (version === measurementVersion) number(e.agendaCredits);
     number(e.net, true);
     number(e.clicks);
     number(e.unassigned);
@@ -122,7 +128,7 @@ function validateEntry(entry: Entry, channel: Channel) {
     g,
     "version matchId seed format rules traceRules engine ai target players turns status winner reason points finalHash replayOk",
   );
-  check(g.version === measurementVersion, "version");
+  check(g.version === 2 || g.version === measurementVersion, "version");
   matches(g.matchId, fingerprint);
   matches(g.seed, fingerprint);
   matches(g.finalHash, /^fnv1a:[0-9a-f]{8}$/);
@@ -208,7 +214,7 @@ function validateEntry(entry: Entry, channel: Channel) {
   }
   check(Array.isArray(g.turns) && g.turns.length <= 10000, "turns");
   for (const [i, t] of g.turns.entries()) {
-    validateTurn(t);
+    validateTurn(t, g.version);
     if (i > 0)
       check(
         t.serial === g.turns[i - 1]!.serial + 1 && g.turns[i - 1]!.complete,

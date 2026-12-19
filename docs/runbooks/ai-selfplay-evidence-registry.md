@@ -260,7 +260,7 @@ den Abruf. Bei Austausch der Quelldatei den Datenbestand vorab prüfen.
   `deckPerformance`-Callback einer Simulation ersetzt die automatische
   Ablage, `false` überspringt die Messung dieser Partie.
 
-### Kennzahlen in Messfassung 2
+### Kennzahlen in Messfassung 3
 
 Die Zugnummer folgt dem tatsächlichen Wechsel von `turnSerial`.
 Reaktionsfenster ändern den Entscheider auch innerhalb eines Zuges.
@@ -289,6 +289,40 @@ Zerstören einer gegnerischen Belegschaftskasse keinen Wirtschaftsklick.
 Bei Mehrzweckkarten bleibt die wirtschaftliche Zuordnung quellenbezogen.
 Die Kennzahl allein beschreibt daher weder die gewählte Kartenvariante noch
 die Qualität der Entscheidung.
+
+Messfassung 3 ordnet automatische Einnahmen ihrem Empfänger und beim
+Zugwechsel bereits dem beginnenden Zug zu. Der Kontowechsel und die letzte
+Aktion des vorherigen Zuges können dasselbe Ereignis teilen. Die Messung
+prüft die tatsächlich aufgelösten Effekte, zählt gleichzeitig ausgezahlte
+Quellen genau einmal und belastet den Empfänger mit keinem zusätzlichen
+Klick. Bei einer Auswahl zählt der belegte Ausgang der gebundenen
+Fähigkeit. Der Verkauf eines Ersatzteils zählt als Geldzufluss, die
+alternative Installation bleibt eine Installation.
+
+Eine direkte oder durch eine Folgeauswahl belegte Prämie für das Werten
+einer Agenda steht pro Zug und Seite in `agendaCredits`. Sie fließt weder
+in die Nettocredits noch in die Klickzahl der Wirtschaftlichkeit ein.
+Der Zähler dient zur Prüfung der Zuordnung. Die fünf Kennzahlen bleiben
+unverändert. Ungeklärte Differenzen lassen den Wirtschaftswert offen.
+
+### Nachmessung
+
+Der Transfer liest die Messfassungen 2 und 3 mit jeweils eigenem,
+geschlossenem Zählerformat. Fassung 2 enthält keinen Agendazähler.
+Die Spielrevision bezeichnet weiterhin die tatsächlich spielende Version.
+Unterschiedliche Messfassungen bei Vergleichen getrennt filtern.
+
+Für alte Partien mit vollständigem Journal `recover` mit eigener leerer
+Zieldatenbank verwenden. Bei einer Simulation den ursprünglichen
+Spielstand des Codes, dieselben Decklisten, Einstellungen und Seeds
+verwenden und den neuen Beobachter auf die bestätigten Übergänge anwenden.
+Bei Dot müssen die ursprünglichen Vorgaben vorliegen. Die Fingerabdrücke
+des Pakets lassen sich allein nicht als Seeds verwenden. Endzustand,
+Ergebnis, Deckbindungen und alle übrigen Zugzähler mit dem Original
+vergleichen. Nur bei Übereinstimmung eine neue Messung übernehmen.
+Die bisherigen Summen allein belegen keine Quelle. Keine pauschale
+Umbuchung von `unassigned` und keine weitere Partie für eine Nachmessung
+zählen.
 
 ## Parallelvertrag
 
