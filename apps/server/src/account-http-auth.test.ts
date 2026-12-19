@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { IssueReporter } from "./issue-reporter";
 import {
   AccountAuthService,
   TEST_ACCOUNT_PASSWORD_KDF,
@@ -16,6 +17,78 @@ const ORIGIN = "http://127.0.0.1:3100";
 const ADMIN_PASSWORD = "Eine starke Admin-Passphrase 2026";
 
 describe("closed account HTTP API", () => {
+  it("only publishes confirmed issue text from an authenticated same-origin player with CSRF", async () => {
+    const origin = "https://play.netgrid.example";
+    const deploymentConfig = loadDeploymentConfig({
+      NETGRID_DEPLOYMENT_PROFILE: "private_internet",
+      NETGRID_WEB_BASE_URL: origin,
+      NETGRID_SERVER_BASE_URL: "https://api.netgrid.example",
+      NETGRID_ALLOWED_ORIGINS: origin,
+      NETGRID_TOKEN_SALT: "issue-http-test-salt",
+    } as NodeJS.ProcessEnv);
+    const accountAuth = new AccountAuthService(new InMemoryAccountStorage(), {
+      tokenSalt: "issue-http-test-salt",
+      passwordKdf: TEST_ACCOUNT_PASSWORD_KDF,
+    });
+    await accountAuth.bootstrapAdmin({
+      loginName: "admin",
+      displayName: "Admin",
+      password: ADMIN_PASSWORD,
+    });
+    const posted: unknown[] = [];
+    const handle = createNetgridHttpServer(
+      new MultiplayerService(new InMemoryMatchStorage()),
+      {
+        deploymentConfig,
+        accountAuth,
+        issueReporter: new IssueReporter(":memory:", "123", async (draft) => {
+          posted.push(draft);
+          return 20;
+        }),
+      },
+    );
+    const base = await listen(handle);
+    try {
+      expect(
+        await (await fetch(base + "/api/account/access-policy")).json(),
+      ).toMatchObject({ issueReportingEnabled: true });
+      const signed = await login(base, "admin", ADMIN_PASSWORD, origin);
+      const headers = authHeaders(
+        signed.headers.get("set-cookie")!.split(";")[0]!,
+        (await signed.json()).csrfToken,
+        origin,
+      );
+      const post = (overrides: Record<string, string>, confirmed = true) =>
+        fetch(base + "/api/account/issues", {
+          method: "POST",
+          headers: { ...headers, ...overrides },
+          body: JSON.stringify({
+            confirmed,
+            text: "Die Anzeige friert ein.",
+            webBuild: "123",
+          }),
+        });
+      expect((await post({ cookie: "" })).status).toBe(401);
+      expect((await post({ origin: "https://other.example" })).status).toBe(
+        403,
+      );
+      expect((await post({ "x-netgrid-csrf": "wrong" })).status).toBe(403);
+      expect((await post({}, false)).status).toBe(400);
+      expect(posted).toHaveLength(0);
+      expect(await (await post({})).json()).toEqual({
+        status: "published",
+        number: 20,
+      });
+      expect(await (await post({})).json()).toEqual({
+        status: "duplicate",
+        number: 20,
+      });
+      expect(posted).toHaveLength(1);
+    } finally {
+      await handle.close();
+    }
+  });
+
   it("keeps login neutral and enforces HttpOnly cookie, origin, CSRF, admin invite and one-time acceptance", async () => {
     const accountAuth = new AccountAuthService(new InMemoryAccountStorage(), {
       tokenSalt: "account-http-test-salt",

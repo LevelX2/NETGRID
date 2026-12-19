@@ -31,6 +31,7 @@ export type AccountSessionSelf = {
 export type AccountAccessMode = "invite_only" | "simple" | "protected";
 
 export type AccountAccessPolicy = {
+  issueReportingEnabled?: boolean;
   invitationMailEnabled?: boolean;
   mode: AccountAccessMode;
   source: "configured_default" | "persisted";

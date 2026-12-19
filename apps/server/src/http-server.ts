@@ -1,4 +1,5 @@
 import { InvalidLobbyOptions } from "./lobby-access";
+import { configuredIssueReporter, type IssueReporter } from "./issue-reporter";
 import {
   configuredInvitationMailer,
   isMailRequest,
@@ -239,6 +240,7 @@ export type NetgridServerHandle = {
 };
 
 export type NetgridServerOptions = {
+  issueReporter?: IssueReporter | undefined;
   invitationMailer?: InvitationMailer | undefined;
   deploymentConfig?: DeploymentConfig;
   rateLimiter?: FixedWindowRateLimiter;
@@ -283,6 +285,7 @@ export class NetgridRealtimeServer {
     private readonly rateLimiter: FixedWindowRateLimiter,
     private readonly connectionAudit: ConnectionAuditLogger = noopConnectionAuditLogger,
     private readonly socketAuth?: AccountAuthService,
+    private readonly issueReporter?: IssueReporter,
   ) {}
 
   attach(server: Server): void {
@@ -477,13 +480,31 @@ export class NetgridRealtimeServer {
       try {
         await this.handleSubmitAction(socket, context, message.payload);
       } catch (error) {
+        if (
+          !(
+            error instanceof UpdateAdmissionError ||
+            error instanceof StorageError
+          )
+        )
+          this.issueReporter?.automatic("action_exception");
         this.handleMessageFailure(socket, error, actionIdempotencyKey);
       }
       return;
     }
 
     if (message.type === "advance_ai") {
-      await this.handleAdvanceAi(context, message.payload);
+      try {
+        await this.handleAdvanceAi(context, message.payload);
+      } catch (error) {
+        if (
+          !(
+            error instanceof UpdateAdmissionError ||
+            error instanceof StorageError
+          )
+        )
+          this.issueReporter?.automatic("ai_exception");
+        throw error;
+      }
       return;
     }
 
@@ -721,6 +742,7 @@ export class NetgridRealtimeServer {
 
     const actor = this.connection(context.matchId, context.side);
     if (!result.ok) {
+      this.issueReporter?.automatic(result.error.code);
       sendUserError(actor?.socket, result.error);
       if (result.payload) this.sendState(actor?.socket, result.payload);
       return;
@@ -1092,6 +1114,7 @@ export function createNetgridHttpServer(
     rateLimiter,
     connectionAudit,
     deploymentConfig.profile === "private_internet" ? accountAuth : undefined,
+    options.issueReporter,
   );
   const server = createServer((request, response) => {
     if (!httpDrain.accept(request, response)) return;
@@ -1103,6 +1126,7 @@ export function createNetgridHttpServer(
       maintenanceAuth,
       accountAuth,
       options.invitationMailer,
+      options.issueReporter,
       accountDecks,
       accountMatchStartPreferences,
       accountUiPreferences,
@@ -1139,6 +1163,7 @@ export function createNetgridHttpServer(
               accountUiPreferences?.close();
               accountStatistics?.close();
               accountAuth?.close();
+              options.issueReporter?.close();
               activeService.closeStorage();
               return error ? reject(error) : resolve();
             }),
@@ -1170,9 +1195,11 @@ export async function startNetgridServer(
     throw error;
   }
   const accountDecks = options.accountDecks ?? createConfiguredAccountDecks();
+  const issueReporter = configuredIssueReporter(deploymentConfig.profile);
   const handle = createNetgridHttpServer(service, {
     deploymentConfig,
     invitationMailer,
+    issueReporter,
     accountAuth: options.accountAuth ?? createConfiguredAccountAuth(),
     accountDecks,
     accountMatchStartPreferences:
@@ -1200,6 +1227,7 @@ export async function startNetgridServer(
   const url = `http://${advertisedHost}:${port}`;
   const bindUrl = `http://${host}:${port}`;
   handle.realtime.recordServerStart(url);
+  issueReporter?.monitor();
   return { ...handle, url, bindUrl };
 }
 
@@ -1289,6 +1317,7 @@ async function routeHttp(
   maintenanceAuth: MaintenanceAuthService,
   accountAuth: AccountAuthService | undefined,
   invitationMailer: InvitationMailer | undefined,
+  issueReporter: IssueReporter | undefined,
   accountDecks: AccountDeckService | undefined,
   accountMatchStartPreferences: AccountMatchStartPreferenceService | undefined,
   accountUiPreferences: AccountUiPreferenceService | undefined,
@@ -1382,6 +1411,52 @@ async function routeHttp(
       return;
     }
 
+    if (url.pathname === "/api/account/issues" && request.method === "POST") {
+      response.setHeader("cache-control", "no-store");
+      if (
+        !issueReporter ||
+        !accountAuth ||
+        deploymentConfig.profile !== "private_internet"
+      )
+        return sendJson(response, 404, accountFlowUnavailablePayload());
+      const auth = await ensureAccountMutationAccess(
+        response,
+        request,
+        deploymentConfig,
+        accountAuth,
+      );
+      if (!auth) return;
+      if (
+        !checkRateLimit(
+          response,
+          rateLimiter,
+          "lifecycle",
+          request,
+          deploymentConfig,
+          "account-issue",
+        )
+      )
+        return;
+      const result = await issueReporter.manual(
+        await readJson(request),
+        auth.account.accountId,
+      );
+      switch (result.status) {
+        case "invalid":
+          return sendJson(response, 400, accountRequestRejectedPayload());
+        case "limit":
+          return sendJson(response, 429, {
+            error: { code: "issue_rate_limit" },
+          });
+        case "unconfirmed":
+          return sendJson(response, 502, {
+            error: { code: "issue_unconfirmed" },
+          });
+        default:
+          return sendJson(response, 200, result);
+      }
+    }
+
     if (
       url.pathname === "/api/account/access-policy" &&
       request.method === "GET"
@@ -1392,6 +1467,9 @@ async function routeHttp(
       response.setHeader("cache-control", "no-store");
       sendJson(response, 200, {
         ...policy,
+        ...(issueReporter && deploymentConfig.profile === "private_internet"
+          ? { issueReportingEnabled: true }
+          : {}),
         ...(invitationMailer && policy.mode === "invite_only"
           ? { invitationMailEnabled: true }
           : {}),
@@ -4677,24 +4755,35 @@ async function routeHttp(
           return;
         const body = await readJson(request);
         const side = body.side === "corp" ? "corp" : "runner";
-        const advanced = await service.advanceAi({
-          matchId,
-          side,
-          sessionToken:
-            bearerToken(request) ??
-            (typeof body.sessionToken === "string" ? body.sessionToken : ""),
-          ...(typeof body.knownStateVersion === "number"
-            ? { knownStateVersion: body.knownStateVersion }
-            : {}),
-          ...(typeof body.knownMatchVersion === "number"
-            ? { knownMatchVersion: body.knownMatchVersion }
-            : {}),
-          ...(body.mode === "until_human" ||
-          body.mode === "single_step" ||
-          body.mode === "batch"
-            ? { mode: body.mode }
-            : {}),
-        });
+        const advanced = await service
+          .advanceAi({
+            matchId,
+            side,
+            sessionToken:
+              bearerToken(request) ??
+              (typeof body.sessionToken === "string" ? body.sessionToken : ""),
+            ...(typeof body.knownStateVersion === "number"
+              ? { knownStateVersion: body.knownStateVersion }
+              : {}),
+            ...(typeof body.knownMatchVersion === "number"
+              ? { knownMatchVersion: body.knownMatchVersion }
+              : {}),
+            ...(body.mode === "until_human" ||
+            body.mode === "single_step" ||
+            body.mode === "batch"
+              ? { mode: body.mode }
+              : {}),
+          })
+          .catch((error: unknown) => {
+            if (
+              !(
+                error instanceof UpdateAdmissionError ||
+                error instanceof StorageError
+              )
+            )
+              issueReporter?.automatic("ai_exception");
+            throw error;
+          });
         if (advanced.ok) {
           sendJson(response, 200, {
             ok: true,
@@ -4706,6 +4795,7 @@ async function routeHttp(
               : {}),
           });
         } else {
+          issueReporter?.automatic(advanced.error.code);
           sendJson(response, 409, localeNeutralServiceResult(advanced));
         }
         return;

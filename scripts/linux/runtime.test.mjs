@@ -73,6 +73,19 @@ test("übergibt nur dem Kontowerkzeug das Bootstrap-Passwort", () => {
     env.NETGRID_ACCOUNT_BOOTSTRAP_PASSWORD,
   );
 });
+test("reicht die GitHub-App-Konfiguration nur an den Spielserver weiter", () => {
+  const vars = {
+    NETGRID_GITHUB_APP_ID: "23",
+    NETGRID_GITHUB_INSTALLATION_ID: "412",
+    NETGRID_GITHUB_KEY_FILE: "/run/credentials/test",
+  };
+  for (const role of ["web", "server", "account-auth", "storage-admin"]) {
+    const config = configuration(role, { ...env, ...vars });
+    for (const [key, value] of Object.entries(vars))
+      assert.equal(config[key], role === "server" ? value : undefined);
+  }
+});
+
 test("weist ungültige Startparameter vor dem Prozessstart ab", () => {
   for (const value of [
     undefined,

@@ -1,4 +1,25 @@
 {
+  "IssueReport": {
+    "title": "Signaler un bug",
+    "close": "Fermer",
+    "privacy": "Les tickets GitHub sont publics. Omettez les noms, identifiants, liens et cartes cachées. Seuls votre texte et les versions affichées sont envoyés. Le serveur ajoute son numéro de build et l’heure.",
+    "description": "Que s’est-il passé ?",
+    "prompt": "Décrivez en au moins 10 caractères vos actions, le résultat attendu et le résultat observé.",
+    "clock": "La partie et le chronomètre continuent. Les versions datent de l’ouverture de la fenêtre.",
+    "confirm": "Je souhaite publier ce texte et les versions sur GitHub.",
+    "sending": "Envoi en cours…",
+    "publish": "Publier le ticket",
+    "copy": "Copier le résumé",
+    "list": "Voir les tickets",
+    "open": "Ouvrir un ticket GitHub",
+    "copied": "Texte copié.",
+    "failed": "Échec de la copie. Sélectionnez le texte pour le copier.",
+    "invalid": "Vérifiez les adresses, liens, identifiants et caractères spéciaux.",
+    "limit": "Limite atteinte. Consultez les tickets existants et réessayez plus tard.",
+    "unknown": "Publication non confirmée. Vérifiez les tickets existants avant de réessayer.",
+    "published": "Ticket publié sur GitHub.",
+    "duplicate": "Ce problème a déjà été signalé."
+  },
   "LocaleSettings": {
     "title": "Langue",
     "help": "Option d’affichage locale, indépendante de l’état du match",
