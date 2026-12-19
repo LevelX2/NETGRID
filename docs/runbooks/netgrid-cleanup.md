@@ -455,8 +455,30 @@ zugehörige CSV sind von manuellen Plänen getrennt. Der Auftrag vergleicht
 die Zuordnung mit aktiven und archivierten Chats. Neu archivierte Aufträge
 kommen zuerst an die Reihe. Bei fehlender eindeutiger Zuordnung bleibt der
 Bestand erhalten. Eine Archivierung löst keinen Sofortlauf aus und erteilt
-keine Löschfreigabe. Die Aufgabe meldet Kandidaten zur Bestätigung. Sie
-verändert weder Branches noch Server.
+keine Löschfreigabe. Die Aufgabe meldet lokale Kandidaten zur Bestätigung.
+Sie verändert weder lokale Branches noch den Serverbetrieb.
+
+### GitHub-Prüfung im täglichen Codex-Auftrag
+
+Die lokale Codex-Aufgabe `eb2e5909-11cb-4b8d-99fe-8b26cbc88db9` prüft
+zusätzlich die Branches und Pull Requests in `LevelX2/NETGRID`. Die
+PowerShell-Bestandsaufnahme bleibt davon unabhängig. Die Freigabe vom
+19.12.2026 gilt nur für den täglichen Auftrag und die dort eingegrenzten
+Remote-Arbeitsbranches unter `codex/`, `dot/`, `fix/` oder `merge/`.
+
+Automatisch entfernbar ist nur ein ungeschützter Arbeitsbranch mit
+abgeschlossenem PR gegen `main` aus demselben Repository. Sein aktueller
+Kopf muss dem letzten PR-Stand entsprechen und vollständig in GitHubs
+`main` enthalten sein. Bei Schließung ohne GitHub-Merge muss die lokale
+Integration belegt sein. Kein offener PR, laufender Auftrag, Worktree,
+Tracking-Branch oder Workflow darf ihn noch benötigen. Dauerhafte Branches,
+Sicherungen, Trainingsdaten, Übergaben und Nachweise bleiben geschützt.
+
+Vor jeder Löschung die aktuellen Referenzen und Schutzbedingungen erneut
+prüfen, danach das Ergebnis auf GitHub bestätigen. Bei fehlenden Daten
+nichts auf GitHub ändern. Zweifelsfälle mit Link, Integrationsstand und
+konkreter Empfehlung im lokalen Bericht zur Freigabe vorlegen. PRs bleiben
+unverändert. Der Auftrag selbst enthält die vollständigen Ausführungsregeln.
 
 Die führende lokale Übergabeliste ist
 `data/local/workspace-cleanup/pending-deletions.txt`. Jeder Eintrag nennt Status,
