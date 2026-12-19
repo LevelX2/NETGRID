@@ -1,5 +1,6 @@
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { finiteHardwareEvaluation } from "./hardware-demand";
+import { recyclingRisksFundableCoverage } from "./recycle-coverage";
 import { installationRewardEvaluation } from "./installation-reward-development";
 import { isSingleUseProgramSearchSource } from "../../actions/single-use-program-search-profile";
 import { isPureMaintenanceSupport } from "../../actions/maintenance-discount-profile";
@@ -1205,6 +1206,12 @@ function currentNeedForCard(
   if (context.answersVisibleCoverageNeed) return "useful_now";
   const rigDemandNeed = runnerRigDemandNeedForCard(params, context.card, role);
   if (rigDemandNeed !== undefined) return rigDemandNeed;
+  if (
+    role === "draw_or_search_engine" &&
+    recyclingRisksFundableCoverage(params, context)
+  ) {
+    return "none";
+  }
   if (
     role === "draw_or_search_engine" &&
     context.legalAction?.type === "play_event" &&
