@@ -7396,6 +7396,12 @@ Entscheidungszustand mit wiederhergestellten, im historischen Engine-Angebot
 belegten DTO-Feldern prüft die Plan-/Step-/Routenbindung bei ausreichendem und
 unmittelbar zu knappem Budget sowie beim wirtschaftlich zu kurzen Horizont.
 
+Bei einer zahlbaren Entfernung am Zugende übernimmt die Zugprojektion
+die am aktuellen Angebot geprüfte Zahlung genau einmal. Das Verlassen
+der Ressource und der normale Zugabschluss sind getrennte Schritte.
+Der Wert der künftig vermiedenen Verpflichtung ändert den aktuellen
+Kontostand nicht.
+
 ### Vertikale Implementierung des Ressourcenlebenszyklus
 
 Der produktive Einstieg ist
