@@ -230,6 +230,14 @@ Feste Auszahlungen und ihre automatische Begrenzung auf den Rest bleiben
 Ergebniswerte. Bei nachgelagerten Choices identifiziert weiterhin die gewählte
 Engine-Option die Variante.
 
+Beim Trash während des Zugriffs bleibt die aufgerufene Karte das Ziel.
+Verbraucht der Runner dafür eine verdeckte Ressource, deklariert die Engine
+deren konkrete Instanz als `hiddenResourceSourceCardId` im privaten Angebot
+und in `executionParameters`. Beide KI-Eingaben prüfen diese Bindung.
+Reguläres Bezahlen und der Verbrauch jedes einzelnen Exemplars müssen im
+Planvergleich und bei der Ausführung unterscheidbar bleiben. Über die
+aufgerufenen Karten entscheidet erst die anschließende Zielwahl.
+
 Nur ein aktueller `TurnPlanningHeadCandidate` besitzt zusätzlich eine
 `CurrentLegalActionBinding`. Zukünftige semantische Steps enthalten weiterhin
 keine Action-ID. Damit wird der sinnvolle aktuelle LegalAction-Beleg nicht

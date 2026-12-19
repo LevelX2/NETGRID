@@ -15,6 +15,7 @@ import {
 import { parseCanonicalCapabilityId } from "@netgrid/cards/planning";
 import { LEGAL_ACTION_PAYLOAD_KEYS } from "./action-fields";
 import {
+  isNonEmptyString,
   isNonNegativeSafeInteger,
   sanitizeAllowedPrimitiveRecord,
 } from "./values";
@@ -293,6 +294,11 @@ export function sanitizeLegalActionPayload(
   )
     result.passedIceId = payload.passedIceId;
   if (action.side === "runner" && action.type === "trash_accessed_card") {
+    if (payload.hiddenResourceCurrentAccessTrash === true) {
+      result.hiddenResourceCurrentAccessTrash = true;
+      if (isNonEmptyString(payload.hiddenResourceSourceCardId))
+        result.hiddenResourceSourceCardId = payload.hiddenResourceSourceCardId;
+    }
     for (const key of [
       "accessTrashBaseCost",
       "accessTrashCostModifier",

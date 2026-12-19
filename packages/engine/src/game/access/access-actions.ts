@@ -71,6 +71,7 @@ export type RunnerAccessActionHost = {
       source: LegalAction["source"],
       costs?: LegalAction["costs"],
       payload?: LegalAction["payload"],
+      metadata?: Pick<LegalAction, "executionParameters">,
     ) => LegalAction;
   };
   payment: {
@@ -721,6 +722,7 @@ function hiddenResourceCurrentAccessTrashActions(
           hiddenResourceSourceCardId: sourceCardId,
           hiddenResourceSourceDefinitionId: sourceDefinition.id,
         },
+        { executionParameters: { hiddenResourceSourceCardId: sourceCardId } },
       ),
   );
 }
