@@ -7152,7 +7152,13 @@ sicheren Abwurf und Pflichtziehen gelten weiter. Die beiden übrigen
 Aktionen können etwa die Auszahlung von Marine Arcology finanzieren.
 
 Die Handplanung bindet dafür einen einfachen Ziehklick oder eine reine
-Ziehoperation. Mindestens ein Klick muss verbleiben, bei mehreren Karten
+Ziehoperation. Bei mehreren Zieheffekten zählt die Engine nur die aktuell
+erfüllten Bedingungen. Für jeden ausgeführten Ziehvorgang berücksichtigt
+sie zusätzliche Karten und Rückgaben durch Strategic Planning Group. Eine
+Rückgabe vor dem nächsten Ziehen steht dafür wieder in F&E zur Verfügung.
+Das Pflichtziehen hat seine eigene Berechnung. Die Agendasuche verlangt
+weiterhin eine sichere Prognose ohne Rückgaben.
+Mindestens ein Klick muss verbleiben, bei mehreren Karten
 zwei. Reserven für zentrale Forts und den ICE-Rez bleiben erhalten.
 Der gemeinsame Kapazitätsvergleich schützt die Pflichtzüge und verlangt
 genügend bereits bekannte Nicht-Agenden für den gesamten möglichen
@@ -7862,6 +7868,12 @@ zertifiziert ausschließlich den aktuellen Kopf und endet an frischen
 Engine-Fakten. Ein neuer leerer Fort ohne vorhandene ICE ist kein behaupteter
 Rabattbedarf. Eine Handmanagement-Installation kann einen anderen aktuellen
 Zweck haben; sie beweist keinen funktionalen Rabattaufbau.
+
+Die Installationsgrenze und die spätere optionale Wartung der Kalibrierstation
+lassen den Nachweis des aktuellen ICE-Rabatts erforderlich. Bei der
+Sicherheitszone gilt der passive Trash-Aufschlag unabhängig davon, ob die
+Korp nach dem Trashen für Schaden bezahlt. Die Vorbereitungsdaten weisen
+den Aufschlag aus, die spätere Entscheidung hat ihr eigenes Fenster.
 
 Die nativen Regressionen in `fort-support-rez-preparation.native.test.ts`
 beginnen mit Kalibrierstation 672 in HQ, vergleichen Parameter und Verzicht,

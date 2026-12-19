@@ -23,13 +23,20 @@ vi.mock("@netgrid/cards/planning", async (original) => {
       const range = bounds.get(id);
       if (!range || !card) return card;
       const result = structuredClone(card);
-      if (result.engine.corpUtility?.kind !== "trash_runner_resources")
-        throw Error("resource_trash_fixture_kind_missing");
-      Object.assign(result.engine.corpUtility, range);
+      Object.assign(result.engine.corpUtility!, resourceRule(range));
       return result;
     },
   };
 });
+function resourceRule(range: { min: number; max: number }) {
+  return {
+    kind: "trash_runner_resources",
+    minimumRunsLastTurn: 3,
+    selectionOrdering: "unordered",
+    visibility: "public",
+    ...range,
+  } as const;
+}
 afterEach(() => bounds.clear());
 
 it.each([
@@ -43,7 +50,10 @@ it.each([
     const entry = structuredClone(
       listPlanningCardsWithFacts().find((c) => c.facts.id === 663)!,
     );
-    Object.assign(entry.planning.engine.corpUtility!, { min, max });
+    Object.assign(
+      entry.planning.engine.corpUtility!,
+      resourceRule({ min, max }),
+    );
     const hint = deriveCardSpecAiHint(entry);
     expect(hint.effects).toContainEqual(
       expect.objectContaining({
@@ -70,7 +80,10 @@ it.each([
     const entry = structuredClone(
       listPlanningCardsWithFacts().find((c) => c.facts.id === 663)!,
     );
-    Object.assign(entry.planning.engine.corpUtility!, { min, max });
+    Object.assign(
+      entry.planning.engine.corpUtility!,
+      resourceRule({ min, max }),
+    );
     expect(() => deriveCardSpecAiHint(entry)).toThrow(
       "card_spec_unknown_resource_trash_after_runs_shape",
     );

@@ -1,3 +1,7 @@
+import {
+  printedCard,
+  printedPlay,
+} from "../test-fixtures/printed-card.test-support";
 import { afterEach, expect, it } from "vitest";
 import type { AiDecision, GameState } from "@netgrid/shared";
 import {
@@ -151,7 +155,24 @@ it.each(["A_high", "Z_high"])(
     expect(state.corp.servers.find((s) => s.id === "r1")!.root).toContain(
       f.source,
     );
-    expect(state.runner.credits).toBe(11);
+    const id = before.cardInstances[f.event]!.definitionId;
+    const run = printedCard(id)
+      .abilities!.flatMap((a) => a.effects)
+      .find((e) => e.kind === "make_run");
+    const salvage = run?.successfulRunReturnSparePart;
+    if (
+      !run ||
+      typeof salvage !== "object" ||
+      salvage.kind !== "salvage_public_spare_part" ||
+      !run.successfulRunBeforeAccessCreditGain
+    )
+      throw Error("Expected a rewarded salvage run");
+    expect(state.runner.credits).toBe(
+      before.runner.credits -
+        printedPlay(id) +
+        run.successfulRunBeforeAccessCreditGain +
+        salvage.credits,
+    );
     expect(
       replayEvents(before, state.eventLog.slice(before.eventLog.length)),
     ).toMatchObject({ ok: true, actualFinalStateHash: hashState(state) });

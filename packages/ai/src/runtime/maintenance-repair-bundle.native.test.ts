@@ -48,7 +48,7 @@ it("the actual Runner executor uses the paid current damage-prevention option an
   expect(after.runner.grip).toHaveLength(3);
   assertReplay(before, after);
 });
-it("the actual Runner executor consumes Alibi Contact and its completed draw without a second choice owner", () => {
+it("removes one received tag under Runner Defense and leaves the grip unchanged", () => {
   const f = fixture([678], 461),
     source = f.installed[678]![0]!,
     before = structuredClone(f.state);
@@ -60,7 +60,7 @@ it("the actual Runner executor consumes Alibi Contact and its completed draw wit
     debug = d.decisionDebug!.planFirstDecision!;
   expect(d.fallbackUsed).toBe(false);
   expect(debug, JSON.stringify(debug)).toMatchObject({
-    selectedPlan: { moduleId: "runner.convert_run_window" },
+    selectedPlan: { moduleId: "runner.defense_and_recovery" },
   });
   expect(debug.selectedStep?.stepId).toBeTruthy();
   expect(debug.route?.actionId).toBe(d.actionId);
@@ -71,7 +71,7 @@ it("the actual Runner executor consumes Alibi Contact and its completed draw wit
   );
   expect(state.runner.tags).toBe(0);
   expect(state.runner.heap).toContain(source);
-  expect(state.runner.grip).toHaveLength(grip + 2);
+  expect(state.runner.grip).toHaveLength(grip);
   assertReplay(before, state);
 });
 it("the actual Coverage executor restores two required installed killers together through Pit Crew", () => {

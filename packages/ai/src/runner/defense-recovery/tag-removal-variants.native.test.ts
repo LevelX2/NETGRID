@@ -1,3 +1,4 @@
+import { printedPlay } from "../../test-fixtures/printed-card.test-support";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { activatedTagRemovalFixture } from "../../../../engine/src/test-fixtures/activated-tag-removal-fixture";
 import { afterEach, expect, it } from "vitest";
@@ -97,7 +98,9 @@ it.each([
       expect(result.ok).toBe(true);
       if (!result.ok) throw Error(JSON.stringify(result.error));
       expect(result.state.runner.tags).toBe(tags - removed);
-      expect(result.state.runner.credits).toBe(activated ? 0 : 1);
+      expect(result.state.runner.credits).toBe(
+        activated ? 0 : state.runner.credits - printedPlay(643),
+      );
       expect(result.state.runner.clicks).toBe(state.runner.clicks - 1);
       if (activated) expect(result.state.runner.heap).toContain(source);
       // The next real decision consumes the Engine's applied-action receipt.

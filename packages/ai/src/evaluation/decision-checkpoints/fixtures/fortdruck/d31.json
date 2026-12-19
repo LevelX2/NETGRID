@@ -72,8 +72,8 @@
               "node",
               "unique"
             ],
-            "rulesText": "1 action: Gain 2 credits.\n\nOverload: When rezzing your ice during a Runner run, derez non-overloaded ice you control on another fort with a printed rez cost of at least 1: Pay that much less, up to 4 credits (minimum rez cost 0).\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
-            "rezCost": 3,
+            "rulesText": "1 action: Gain 3 credits.\n\nOverload: When rezzing your ice during a Runner run, derez non-overloaded ice you control on another fort with a printed rez cost of at least 1: Pay that much less, up to 7 credits (minimum rez cost 0).\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
+            "rezCost": 6,
             "rezzed": false,
             "advancementCounters": 0,
             "trashCost": 3,
@@ -84,20 +84,19 @@
             "instanceId": "c4al",
             "known": true,
             "faceup": false,
-            "title": "Thanks for Stopping By",
+            "title": "Nemesis Defense Center",
             "definitionId": 695,
-            "type": "operation",
-            "subtypes": [],
-            "rulesText": "Play only if the Runner initiated at least 1 run during their last turn and currently has at least 2 credits.\nThe Runner loses 2 credits. Gain 2 credits.",
-            "cost": 0,
-            "playCost": {
-              "kind": "fixed",
-              "credits": 0
-            },
+            "type": "asset",
+            "subtypes": [
+              "asset"
+            ],
+            "rulesText": "After a successful run, before the first access, you may put 1 strain counter on rezzed ice with strength 1 or more protecting the attacked fort. If you do, choose 1: the Runner loses 2 credits; or Trace 3, giving the Runner 1 tag if successful.",
             "rezzed": false,
             "advancementCounters": 0,
             "owner": "corp",
-            "controller": "corp"
+            "controller": "corp",
+            "rezCost": 2,
+            "trashCost": 3
           },
           {
             "instanceId": "c44t",

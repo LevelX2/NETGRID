@@ -8,7 +8,7 @@ afterEach(resetResidentPlanPortfolioMemory);
 it.each([7, 8])(
   "separates the reserve for each legal payment of the same breaker at %i credits",
   (credits) => {
-    const state = panzerPosition(prefix30, 249, "4d8baf54");
+    const state = panzerPosition(prefix30, 249);
     state.runner.credits = credits;
     const { input, plan, action, after } = panzerDecision(state, "runner");
     const source = input.playerView.own.gripOrHq.find(

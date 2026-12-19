@@ -1,3 +1,7 @@
+import {
+  printedCard,
+  printedInstall,
+} from "../../test-fixtures/printed-card.test-support";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   applyAction,
@@ -81,7 +85,7 @@ function input(state: GameState) {
   Object.assign(i, buildAiDecisionInputDto(i));
   return i;
 }
-it("chooses the amortized source in Coverage and then really installs the three useful discounted receivers", () => {
+it("checks the first-program discount against each eligible receiver and the next full-price install", () => {
   const f = fixture(),
     before = structuredClone(f.state);
   let state = f.state;
@@ -96,23 +100,38 @@ it("chooses the amortized source in Coverage and then really installs the three 
       choices: offered.choiceRequirements,
     }),
   ).toBe(true);
+  const discount = printedCard(
+    state.cardInstances[f.source]!.definitionId,
+  ).modifiers?.find((m) => m.kind === "runner_install_cost");
+  if (!discount) throw Error("Missing first-program discount");
   expect(offered.runnerInstallDiscountQuote).toMatchObject({
     complete: true,
-    options: expect.arrayContaining([
-      expect.objectContaining({
-        savedCredits: 3,
-        receivers: expect.arrayContaining(
-          f.receivers.map((cardId) => expect.objectContaining({ cardId })),
-        ),
-      }),
-    ]),
+    options: expect.arrayContaining(
+      f.receivers.map((cardId) =>
+        expect.objectContaining({
+          savedCredits: Math.min(
+            discount.amount,
+            printedInstall(state.cardInstances[cardId]!.definitionId),
+          ),
+          receivers: [expect.objectContaining({ cardId })],
+        }),
+      ),
+    ),
   });
   expect(
     buildMatchPlayerOffer(getPlayerView(state, "runner")).legalActions.every(
       (a) => !("runnerInstallDiscountQuote" in a),
     ),
   ).toBe(true);
-  for (let n = 0; n < 4; n++) {
+  // The first discount cannot amortize the source in one turn. Check the
+  // free choice first and the controlled installation separately.
+  const free = chooseAiAction(input(state));
+  expect(f.receivers).toContain(
+    input(state).legalActions.find((a) => a.actionId === free.actionId)!.source,
+  );
+  resetResidentPlanPortfolioMemory();
+  state = apply(state, offered);
+  for (let n = 1; n < 4; n++) {
     const i = input(state),
       beforeHash = hashState(state),
       d = chooseAiAction(i),
@@ -120,8 +139,13 @@ it("chooses the amortized source in Coverage and then really installs the three 
     expect(hashState(state)).toBe(beforeHash);
     expect(d.fallbackUsed || d.timeoutUsed).toBe(false);
     expect(a.type).toBe("install_card");
-    if (n === 0) expect(a.source).toBe(f.source);
-    else expect(f.receivers).toContain(a.source);
+    expect(f.receivers).toContain(a.source);
+    const base = printedInstall(state.cardInstances[a.source]!.definitionId);
+    const expected = n === 1 ? Math.max(0, base - discount.amount) : base;
+    const credits = state.runner.credits;
+    expect(a.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0)).toBe(
+      expected,
+    );
     const p = d.decisionDebug!.planFirstDecision!;
     expect(p.selectedPlan?.moduleId).toBe("runner.rig_and_coverage");
     expect(p.route).toMatchObject({
@@ -131,6 +155,7 @@ it("chooses the amortized source in Coverage and then really installs the three 
       planInstanceId: p.selectedPlan!.instanceId,
     });
     state = apply(state, a, d.selectedChoices);
+    expect(state.runner.credits).toBe(credits - expected);
   }
   for (const source of f.receivers)
     expect(state.runner.rig.programs).toContain(source);
