@@ -36,6 +36,69 @@ import {
 } from "./turn-projection";
 
 describe("turn projection", () => {
+  it("bounds the visible entry tax only while moving to active ICE", () => {
+    const input = decisionInput();
+    input.side = "runner";
+    const view = input.playerView;
+    view.side = view.activeSide = "runner";
+    view.timingPoint = "run.jack_out_window";
+    const ice = view.servers.find((s) => s.id === "rd")!.ice[0]!;
+    ice.rezzed = true;
+    view.run = {
+      attackedServerId: "rd",
+      phase: "movement",
+      position: { kind: "ice", serverId: "rd", iceIndex: 0 },
+      encounterTaxForFutureIce: 2,
+      successful: false,
+    };
+    const action: LegalAction = {
+      actionId: "continue",
+      side: "runner",
+      type: "continue_run",
+      source: "game_rule",
+      label: "Run fortsetzen",
+      timingPoint: view.timingPoint,
+      expiresAtStateVersion: view.stateVersion,
+      costs: [],
+      targetRequirements: [],
+      visibility: "private_to_actor",
+    };
+    input.legalActions = [action];
+    const offer = buildActionSemanticCandidates({
+      legalActions: input.legalActions,
+      observerSide: "runner",
+      stateVersion: view.stateVersion,
+    })[0]!;
+    const quote = () => boundCurrentStepProjection(input, offer);
+    const delta = () =>
+      certifiedTurnProjectionDeltaFromCandidate({
+        frame: projectedFrame(input),
+        candidate: offer,
+        currentStepProjection: quote(),
+      }).creditDelta;
+    expect(delta()).toEqual({ minimum: -2, maximum: 0 });
+    view.run.badPublicityCredits = 1;
+    expect(delta()).toEqual({ minimum: -1, maximum: 0 });
+    view.run.runnerRunTemporaryCredits = {
+      sourceDefinitionId: syntheticCardDefinitionId("temporary"),
+      remaining: 1,
+      returnUnusedAtRunEnd: true,
+    };
+    expect(delta()).toEqual({ minimum: 0, maximum: 0 });
+    delete view.run.runnerRunTemporaryCredits;
+    view.run.nextApproachBypassIceIds = [ice.instanceId!];
+    expect(quote()).toBeUndefined();
+    delete view.run.nextApproachBypassIceIds;
+    ice.rezzed = false;
+    expect(quote()).toBeUndefined();
+    ice.rezzed = true;
+    view.run.phase = "encounter_ice";
+    expect(quote()).toBeUndefined();
+    view.run.phase = "movement";
+    action.expiresAtStateVersion--;
+    expect(quote()).toBeUndefined();
+  });
+
   it("matches the native Accounts Receivable payment and payout", () => {
     const cardId = 493;
     const corpDeck = DEMO_DECKS.demo_corp_001;

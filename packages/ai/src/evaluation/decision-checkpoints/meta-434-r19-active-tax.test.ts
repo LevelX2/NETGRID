@@ -76,6 +76,28 @@ it.each([false, true])(
   },
 );
 
+it("keeps a funded continuation to rezzed ICE distinct from quitting the run", () => {
+  const { input, runtime } = load();
+  const run = input.playerView.run!;
+  if (run.position?.kind !== "ice") throw new Error("expected movement");
+  // Move past the unrezzed layer. The next known ICE now incurs the tax.
+  run.position.iceIndex = 1;
+  resetResidentPlanPortfolioMemory();
+  restoreAiRuntimeCheckpoint(input, input.ownDeckSnapshot!.deckSnapshotId, runtime);
+  const result = chooseAiAction(input);
+  const planning = result.decisionDebug?.planFirstDecision?.turnPlanning;
+  const continuation = input.legalActions.find((a) => a.type === "continue_run")!;
+  expect(result.actionId).toBe(continuation.actionId);
+  expect(
+    planning?.consideredLines.find((line) => line.firstActionId === result.actionId)
+      ?.projectedEndState,
+  ).toMatchObject({
+    creditMinimum: input.playerView.own.credits - 2,
+    creditMaximum: input.playerView.own.credits,
+    pendingBoundaryKind: "engine_continuation",
+  });
+});
+
 it.each([-1, 1.5, Number.NaN])(
   "rejects an invalid encounter tax %s at the input boundary",
   (amount) => {
