@@ -11,6 +11,7 @@ const openings = {
   hqStop: ["rd", "contacts", "installUplink", "useUplink"],
   hqFunding: ["rd", "contacts", "installUplink", "useUplink", "useUplink"],
   reusableFort: ["rd", "r1"],
+  fundingDeadline: ["rd", "installKrash", "r1"],
 } as const;
 export type CorpProbeOpening = keyof typeof openings;
 type Click = (typeof openings)[CorpProbeOpening][number];
@@ -35,9 +36,17 @@ function setupAction(input: AiDecisionInput, step: Click) {
     );
   // Take the first physical copy in the Runner's own grip, then require
   // exactly one legal command for that copy.
-  const definition = { mantis: 311, contacts: 309, installUplink: uplink }[step];
+  const definition = {
+    mantis: 311,
+    contacts: 309,
+    installUplink: uplink,
+    installKrash: 251,
+  }[step];
   const source = own.gripOrHq.find((c) => c.definitionId === definition);
-  const type = step === "installUplink" ? "install_card" : "play_event";
+  const type =
+    step === "installUplink" || step === "installKrash"
+      ? "install_card"
+      : "play_event";
   return actions.filter(
     (a) => source && a.type === type && a.source === source.instanceId,
   );

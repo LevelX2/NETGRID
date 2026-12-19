@@ -94,7 +94,7 @@ export function openingLine(
   } else if (scenario !== "original" && scenario !== "time_left")
     state.corp.clicks = 2;
 
-  function step(index: number) {
+  function step(index: number, runs: number) {
     if (index === 4 && typeof scenario === "object" && "afterFirst" in scenario)
       Object.assign(state.corp, scenario.afterFirst);
     if (
@@ -136,13 +136,29 @@ export function openingLine(
     const main = side === "corp" && state.timingPoint === "corp_action.main";
     const probe: CorpAgendaProbe = { strategy: {} };
     const draw = scenario === "draw" && index === 4;
-    // Controlled first action only. Subsequent choices use the real state.
+    // The defense probes ask what survives a specific central attack.
+    // Keep the unmodified reference game and every run reaction autonomous.
+    const attack =
+      side === "runner" &&
+      scenario !== "original" &&
+      scenario !== "draw" &&
+      state.timingPoint === "runner_action.main"
+        ? runs === 0
+          ? "rd"
+          : "hq"
+        : undefined;
+    const runsAtTarget = attack
+      ? input.legalActions.filter(
+          (a) => a.type === "start_run" && a.payload?.serverId === attack,
+        )
+      : [];
+    if (attack) expect(runsAtTarget).toHaveLength(1);
     const forced =
       index === 3 && typeof scenario === "object" && "clicks" in scenario
         ? scenario.forcedInstall
         : undefined;
     const decision =
-      draw || forced
+      draw || forced || attack
         ? undefined
         : chooseAiAction(input, {
             ...simulationEngineRuntimeOptions(state),
@@ -151,7 +167,8 @@ export function openingLine(
     const action = input.legalActions.find((a) =>
       draw
         ? a.type === "draw_card"
-        : a.actionId === (forced ?? decision!.actionId),
+        : a.actionId ===
+          (forced ?? runsAtTarget[0]?.actionId ?? decision!.actionId),
     )!;
     if (forced) expect(action.type).toBe("install_card");
     const domain = main && decision ? requireCorpDomain(probe.strategy!) : null;
@@ -215,7 +232,7 @@ export function openingLine(
           : 1;
     let runs = 0;
     for (let i = 3; i <= 15 && !state.winner; i++) {
-      const row = step(i);
+      const row = step(i, runs);
       rows.push(row);
       if (row.action === "start_run") {
         expect(row.fort).toBe(runs === 0 ? "rd" : "hq");
