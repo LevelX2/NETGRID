@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you rez North Quay Leasing, put 9 credits from the bank on this card.\nAt the start of your turn, take up to 3 credits from this card into your credit pool.\nWhen no credits remain on North Quay Leasing, trash this card.",
+      "When you rez North Quay Leasing, put 9 credits from the bank on this card.\nAt the start of your turn, take 3 credits from this card.\nWhen no credits remain on this card, trash it.",
     localizations: {
       de: {
         title: "Nordkai Leasing",
         rulesText:
-          "Wenn du Nordkai Leasing rezzt, lege 9 Credits aus der Bank auf diese Karte.\nZu Beginn deines Zuges nimm bis zu 3 Credits von dieser Karte in deinen Creditvorrat.\nWenn keine Credits mehr auf Nordkai Leasing liegen, trashe diese Karte.",
+          "Wenn du Nordkai Leasing rezzt, lege 9 Credits aus der Bank auf diese Karte.\nZu Beginn deines Zuges nimm 3 Credits von dieser Karte.\nSind keine Credits mehr auf dieser Karte, trashe sie.",
       },
     },
   },
@@ -57,8 +57,8 @@ export const cardSpec = {
       ],
       start_of_corp_turn: [
         {
+          simultaneousResolution: { kind: "order_independent_between_copies" },
           condition: { kind: "source_has_hosted_credits" },
-          chooseHostedCreditAmount: true,
           effects: [
             {
               kind: "take_hosted_credits",
@@ -91,7 +91,7 @@ export const cardSpec = {
         roleDetail: "installed_economy_engine",
         confidence: "medium",
         rationale:
-          "Finite, freely withdrawn start-of-turn income. Economy pays installation and rez before any later payout.",
+          "Finite, automatic start-of-turn income. Economy pays installation and rez before any later payout.",
       },
     ],
     capabilities: [],

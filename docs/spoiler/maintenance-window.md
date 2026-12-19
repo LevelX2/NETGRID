@@ -607,12 +607,12 @@ Maintenance: 1 action + 1 credit.<br><br>
 **Datenknoten – Transaktionen** · Rez 3 · Trashkosten 3 · Common · [ID 1227](../../packages/cards/src/specs/maintenance-window/mw_c61_north-quay-leasing.card-spec.ts)
 
 **DE** Wenn du Nordkai Leasing rezzt, lege 9 Credits aus der Bank auf diese Karte.<br>
-Zu Beginn deines Zuges nimm bis zu 3 Credits von dieser Karte in deinen Creditvorrat.<br>
-Wenn keine Credits mehr auf Nordkai Leasing liegen, trashe diese Karte.
+Zu Beginn deines Zuges nimm 3 Credits von dieser Karte.<br>
+Sind keine Credits mehr auf dieser Karte, trashe sie.
 
 **EN** When you rez North Quay Leasing, put 9 credits from the bank on this card.<br>
-At the start of your turn, take up to 3 credits from this card into your credit pool.<br>
-When no credits remain on North Quay Leasing, trash this card.
+At the start of your turn, take 3 credits from this card.<br>
+When no credits remain on this card, trash it.
 
 #### MW-C67 · Rückrufcontainer / Recall Container
 
