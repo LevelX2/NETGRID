@@ -2,21 +2,21 @@
   "id": "g2-3c8970b2f5-fortwahl-v1",
   "manifestSha256": "fc523c8c100af8bc3e8968aef83a6480f5f40ce5eb092ff7f25ed068dbae4229",
   "binding": "4a5649fe2815245e73d10b51fd4ce832273b533178830e0eba38e02d90ec65ac",
-  "journalNumber": 73,
-  "completedOrigins": 35,
-  "workerSeconds": 5513.1550199990015,
-  "openReservations": 0,
-  "closedWays": 73,
+  "journalNumber": 79,
+  "completedOrigins": 37,
+  "workerSeconds": 6193.064626710001,
+  "openReservations": 1,
+  "closedWays": 78,
   "controllerCommit": "45458fbd44a134cffaed3911bbbe8d48f6b675e8",
   "firstRestoreVerified": true,
   "nextStep": "prefix_40",
   "firstColdRestoreCommit": "58ff89fb84a67abecf84584b09ef84e35ead211c",
   "nativeRestoreAtExport": {
-    "completedOrigins": 35,
-    "replayed": 71,
-    "attempts": 73,
-    "workerSeconds": 5513.1550199990015,
-    "nextOrigin": "g2-pilot-36"
+    "completedOrigins": 37,
+    "replayed": 76,
+    "attempts": 79,
+    "workerSeconds": 6193.064626710001,
+    "nextOrigin": "g2-pilot-38"
   },
   "pilot": {
     "ready": false,
@@ -26,27 +26,27 @@
       "fewer_than_eight_informative_origins",
       "technical_exclusions_above_five_percent"
     ],
-    "n": 35,
-    "valid": 33,
-    "informative": 5,
+    "n": 37,
+    "valid": 35,
+    "informative": 6,
     "technical": 2,
     "integrity": 0,
     "noFreeAlternative": 1,
-    "workerSeconds": 5513.155019999001,
-    "perHour": 3.2649181702137704,
+    "workerSeconds": 5773.06462671,
+    "perHour": 3.741513632129488,
     "one": {
-      "n": 18,
+      "n": 19,
       "informative": 1,
-      "seconds": 2233.7224114299997,
-      "perHour": 1.6116595247371526,
+      "seconds": 2397.7793573579997,
+      "perHour": 1.501389187021224,
       "secondExecuted": 0
     },
     "two": {
-      "n": 17,
-      "informative": 4,
-      "seconds": 3279.4326085690004,
-      "perHour": 4.391003481020921,
-      "secondExecuted": 5
+      "n": 18,
+      "informative": 5,
+      "seconds": 3375.2852693520003,
+      "perHour": 5.332882575420271,
+      "secondExecuted": 6
     }
   }
 }
