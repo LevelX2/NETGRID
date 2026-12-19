@@ -340,6 +340,10 @@ Kartenplätze einschließlich gehosteter Gruppen. Überstehende Marker
 belegen keinen eigenen Platz. Bei Forts mit Archiv wachsen die beiden
 Skalierungen gemeinsam innerhalb ihrer jeweiligen Grenzen.
 
+Kartenaktionsmenüs und ihre Hilfetexte liegen über den Karten. Ändert sich
+nur das Menü oder ein Hilfetext, misst `card-row-fit.ts` die Kartenreihen
+nicht neu. So bleibt der Aktionsknopf auch am Scrollende unter dem Mauszeiger.
+
 Die Fortspalten auf der Spielmatte, der Handfächer und die Handyhand
 bleiben einreihig. Reicht der Platz am Minimum nicht aus, bleiben
 Überlagerung bzw. horizontales Scrollen verfügbar. Im klassischen HQ
