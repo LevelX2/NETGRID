@@ -1,14 +1,12 @@
 "use client";
 
-import type { Side } from "@netgrid/shared";
 import { useEffect } from "react";
 import {
   AI_PACING_MODE_STORAGE_KEY,
   CARD_DISPLAY_MODE_STORAGE_KEY,
-  CARD_PREVIEW_COLLAPSED_STORAGE_PREFIX,
+  MATCH_RAIL_LAYOUT_KEY,
   COLOR_SCHEME_STORAGE_KEY,
   DISPLAY_NAME_STORAGE_KEY,
-  cardPreviewCollapsedStorageKeyFor,
 } from "../../lib/storage-keys";
 import type {
   AiPacingMode,
@@ -17,9 +15,9 @@ import type {
 } from "./settings-model";
 import { usePersistentPreference } from "./usePersistentPreference";
 
-export function useShellPreferences(
-  session: { matchId: string; side: Side } | null,
-) {
+import { defaultLayout, parseLayout } from "../match-rail/layout";
+
+export function useShellPreferences() {
   const theme = usePersistentPreference<ColorScheme>({
     key: COLOR_SCHEME_STORAGE_KEY,
     defaultValue: "black",
@@ -53,17 +51,11 @@ export function useShellPreferences(
     },
     serialize: String,
   });
-  const preview = usePersistentPreference<boolean>({
-    key: session
-      ? cardPreviewCollapsedStorageKeyFor(session.matchId, session.side)
-      : CARD_PREVIEW_COLLAPSED_STORAGE_PREFIX,
-    defaultValue: false,
-    parse(raw) {
-      if (raw !== "true" && raw !== "false")
-        throw new TypeError("preview_collapsed_invalid");
-      return raw === "true";
-    },
-    serialize: String,
+  const rail = usePersistentPreference({
+    key: MATCH_RAIL_LAYOUT_KEY,
+    defaultValue: defaultLayout,
+    parse: parseLayout,
+    serialize: JSON.stringify,
   });
   const displayName = usePersistentPreference<string>({
     key: DISPLAY_NAME_STORAGE_KEY,
@@ -80,16 +72,15 @@ export function useShellPreferences(
     localAiPacingMode: pacing.value,
     setLocalAiPacingMode: pacing.setValue,
     aiPacingSettingsReady: pacing.loaded && pacing.storageIssues.length === 0,
-    cardPreviewCollapsed: Boolean(session) && preview.value,
-    updateCardPreviewCollapsed: (collapsed: boolean) =>
-      Boolean(session) && preview.setValue(collapsed),
+    railLayout: rail.value,
+    saveRailLayout: rail.setValue,
     rememberDisplayName: displayName.setValue,
     displayNameStorageLoaded: displayName.loaded,
     storageIssues: [
       ...theme.storageIssues,
       ...cards.storageIssues,
       ...pacing.storageIssues,
-      ...(session ? preview.storageIssues : []),
+      ...rail.storageIssues,
       ...displayName.storageIssues,
     ],
   };

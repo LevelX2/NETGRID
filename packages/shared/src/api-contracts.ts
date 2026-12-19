@@ -454,6 +454,32 @@ export type ApiMatchStartLobbyPayload = {
   chatMessages: ApiLobbyChatMessage[];
 };
 
+export const MATCH_CHAT_TEXT_LIMIT = 500;
+export const MATCH_CHAT_HISTORY_LIMIT = 100;
+
+export type ApiMatchChatMessage = {
+  id: number;
+  clientId: string;
+  side: Side;
+  displayName: string;
+  sentAt: string;
+  text: string;
+};
+
+export type ApiMatchChatRequest =
+  | { type: "sync_match_chat"; payload: { matchId: string } }
+  | { type: "read_match_chat"; payload: { matchId: string; through: number } }
+  | {
+      type: "send_match_chat";
+      payload: { matchId: string; clientId: string; text: string };
+    };
+
+export type ApiMatchChatUpdate = { matchId: string; side: Side } & (
+  | { kind: "history"; messages: ApiMatchChatMessage[]; readThrough: number }
+  | { kind: "message"; message: ApiMatchChatMessage }
+  | { kind: "error"; operation: ApiMatchChatRequest["type"] }
+);
+
 export type BoardCardZone = "hand" | "program" | "hardware" | "resource";
 
 /** Positions in the current, side-filtered top-level row. Never private card IDs. */
@@ -467,6 +493,7 @@ export type BoardCardOrderSubmission = {
 };
 
 export type ApiSidePayload = {
+  matchChatAvailable?: true;
   cardOrders?: BoardCardOrders;
   deckIcons?: Record<Side, DeckIconId>;
   ownPortrait?: { portraitId: PortraitId; displayName: string };
@@ -510,6 +537,7 @@ export type ApiLobbyPayload = {
 export type ApiServicePayload = ApiSidePayload | ApiLobbyPayload;
 
 export type ApiServerMessage =
+  | { type: "match_chat"; payload: ApiMatchChatUpdate }
   | { type: "card_order_rejected"; payload: ApiUserErrorPayload }
   | {
       type: "card_order_update";

@@ -200,6 +200,15 @@ export function openMatchConnection(
   socket.onmessage = (event) => {
     if (disposed) return;
     let message = JSON.parse(event.data as string) as ApiServerWireMessage;
+    if (message.type === "match_chat") {
+      if (
+        joined &&
+        matchesSession(message.payload) &&
+        latestState?.matchChatAvailable
+      )
+        options.onMessage(message);
+      return;
+    }
     if (message.type === "card_order_update") {
       if (!matchesSession(message.payload)) return;
       const { matchVersion } = message.payload;

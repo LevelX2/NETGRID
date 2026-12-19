@@ -211,6 +211,12 @@ Bereits gelesenen unveränderten Kontext wiederverwenden. Weitere Fachverträge
 nur für das betroffene Prüfthema lesen. Reine Dokumentations- und Textarbeiten
 ohne Testbezug lösen diesen Lesepfad nicht aus.
 
+Browserprüfungen und Testpartien möglichst immer ohne hörbaren Ton
+ausführen, auch in Zusatzfenstern und bei mehreren Testbrowsern. Dafür den
+Testbrowser oder das isolierte Testprofil stummschalten. Systemlautstärke,
+persönliche Browserprofile und Spieloptionen unverändert lassen. Hörbaren
+Ton nur für eine ausdrücklich beauftragte Hörprüfung einschalten.
+
 Bei Änderungen an Karten, Sets, Kartenbildern oder Sprachkatalogen vor der
 Integration die [wirkungsbezogene Testauswahl](docs/runbooks/testing.md#kartentests-vor-der-integration)
 mit `corepack pnpm test:impact` im Arbeitsbranch ausführen. Für größere

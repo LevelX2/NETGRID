@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { MatchChatClient } from "./match-chat-client";
 
 import {
   PLAYER_CLOCK_VISIBILITY_RENEW_MS,
@@ -26,6 +27,7 @@ type MatchTransportOptions = {
   sessionState: MatchSessionState;
   connectionState: ConnectionState;
   playerClockPresenceEnabled: boolean;
+  chatAvailable: boolean;
   onMessage(message: ApiServerMessage, source: MatchSessionBinding): void;
   setConnection(connection: ConnectionState): void;
   setNotice(notice: string): void;
@@ -37,6 +39,7 @@ export function useMatchTransport({
   sessionState,
   connectionState,
   playerClockPresenceEnabled,
+  chatAvailable,
   onMessage,
   setConnection,
   setNotice,
@@ -52,6 +55,12 @@ export function useMatchTransport({
   const [pendingOrder, setPendingOrder] =
     useState<BoardCardOrderSubmission | null>(null);
   const [playerClockUpdates] = useState(createPlayerClockUpdates);
+  const matchId = session?.matchId;
+  const side = session?.side;
+  const chat = useMemo(
+    () => (matchId && side ? new MatchChatClient(matchId, side) : null),
+    [matchId, side],
+  );
 
   useEffect(() => {
     onMessageRef.current = onMessage;
@@ -73,6 +82,10 @@ export function useMatchTransport({
       reconnecting: manualReconnectRef.current,
       onMessage: (message) => {
         if (!sessionState.isCurrent(source)) return;
+        if (message.type === "match_chat") {
+          chat?.receive(message.payload);
+          return;
+        }
         if (
           message.type === "card_order_update" &&
           message.payload.matchId === session.matchId &&
@@ -143,6 +156,34 @@ export function useMatchTransport({
     setConnection,
     setNotice,
     playerClockUpdates,
+    chat,
+  ]);
+
+  useEffect(() => {
+    const transport = socketRef.current;
+    const binding = socketSessionRef.current;
+    if (
+      !chatAvailable ||
+      !chat ||
+      !binding ||
+      connectionState !== "online" ||
+      !transport?.isJoined()
+    )
+      return;
+    return chat.connect(
+      ({ type, payload }) =>
+        sessionState.isCurrent(binding) &&
+        socketRef.current === transport &&
+        transport.isJoined() &&
+        transport.send(type, payload),
+    );
+  }, [
+    chat,
+    chatAvailable,
+    sessionState,
+    session,
+    connectionState,
+    reconnectGeneration,
   ]);
 
   useEffect(() => {
@@ -263,5 +304,6 @@ export function useMatchTransport({
     submitMatchAction,
     actionPending,
     playerClockUpdates,
+    chat: chatAvailable ? chat : null,
   };
 }

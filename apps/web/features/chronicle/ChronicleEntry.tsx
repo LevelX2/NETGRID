@@ -109,7 +109,7 @@ export function ChronicleEntry({
           />
         ) : null}
       </div>
-      <div className="chronicleContent">
+      <div className="chronicleContent" data-read-key={item.id}>
         <div className="chronicleTopLine">
           <strong>
             <ChronicleText

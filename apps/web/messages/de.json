@@ -1,4 +1,29 @@
 {
+  "MatchRail": {
+    "preview": "Kartenvorschau",
+    "chronicle": "Spielchronik",
+    "chat": "Chat",
+    "layout": "Fensteraufteilung",
+    "expand": "{panel} ausklappen",
+    "collapse": "{panel} einklappen",
+    "detach": "{panel} auslagern",
+    "dock": "{panel} zurückholen",
+    "dockAll": "Alle Fenster zurückholen",
+    "reset": "Aufteilung zurücksetzen",
+    "preferred": "Zuletzt ausgelagert",
+    "resizeWidth": "Breite der Seitenleiste ändern",
+    "resizeHeight": "Höhen von {above} und {below} ändern",
+    "blocked": "Das Fenster für „{panel}“ wurde blockiert. Der Bereich bleibt in der Seitenleiste.",
+    "close": "Schließen",
+    "unread": "{count, plural, one {Eine ungelesene Nachricht} other {# ungelesene Nachrichten}}",
+    "empty": "Hier könnt ihr euch während der Partie abstimmen.",
+    "placeholder": "Nachricht schreiben",
+    "send": "Senden",
+    "failed": "Versand fehlgeschlagen. Bitte erneut senden.",
+    "syncFailed": "Chat konnte nicht synchronisiert werden.",
+    "disconnected": "Warten auf die Chatverbindung …",
+    "retry": "Erneut versuchen"
+  },
   "IssueReport": {
     "title": "Fehler melden",
     "close": "Schließen",
@@ -299,7 +324,7 @@
         "cardSize": "Kartengrößen",
         "appearance": "Farbschema",
         "pacing": "KI-Tempo",
-        "cardPreview": "Kartenbereich",
+        "matchRail": "Seitenleiste",
         "matchSetup": "Spieleinrichtung",
         "displayName": "Anzeigename",
         "other": "Einstellungen"
@@ -358,7 +383,7 @@
       "showMatchStatus": "Aktives Spiel: Status einblenden",
       "showTopbar": "NETGRID-Leiste einblenden",
       "hideTopbar": "NETGRID-Leiste ausblenden",
-      "cycleChronicle": "Spielchronik: {current}. Weiter zu {next}.",
+      "cycleChronicle": "Seitenleiste ({current}) auf „{next}“ umstellen",
       "chronicleWidths": {
         "off": "Aus",
         "wide": "Breit",

@@ -170,6 +170,7 @@ import {
 } from "./internet-hardening";
 import {
   buildSidePayload,
+  allowsMatchChat,
   playerSlotForSession,
   portraitForSide,
 } from "./multiplayer-payload";
@@ -3562,6 +3563,23 @@ export class MultiplayerService {
         newMatch,
       };
     });
+  }
+
+  // Read only. Chat never enters the action queue, persists a match or ticks its clock.
+  async matchChatAccess(
+    actor: { matchId: string; side: Side; sessionToken: string },
+    peerToken?: string,
+  ) {
+    const record = await this.loadConnection(actor.matchId);
+    if (!record || !allowsMatchChat(record)) return;
+    const session = this.authenticate(record, actor.side, actor.sessionToken);
+    if (!session) return;
+    return {
+      displayName: session.displayName,
+      peerAuthorized: Boolean(
+        peerToken && this.authenticate(record, opposite(actor.side), peerToken),
+      ),
+    };
   }
 
   async sendLobbyChat(input: {

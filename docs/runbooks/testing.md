@@ -81,6 +81,15 @@ Tests im betroffenen Bereich auf eine geänderte Ursache prüfen.
   lesen. Die [Test-Quality-Rolle](../../agents/test-quality-agent.md) beschreibt
   das Vorgehen bei beauftragten Analysen von Testlücken und Release-Risiken.
 
+## Ton bei Browserprüfungen
+
+Playwright startet den Firefox-Testbrowser und die separaten Browser für
+Mehrspielerprüfungen standardmäßig stumm. Die Einstellung in
+`tests/e2e/helpers/browser-audio.ts` gilt auch bei sichtbaren Testfenstern.
+Nur für eine ausdrücklich beauftragte Hörprüfung kann der einzelne Lauf
+mit `NETGRID_E2E_AUDIO=1` gestartet werden. Systemlautstärke und persönliche
+Spieleinstellungen bleiben unverändert.
+
 ## Temporäre SQLite- und Testpfade
 
 Mit lokaler [Arbeitsverzeichnis-Konfiguration](netgrid-cleanup.md#lokale-arbeitsverzeichnisse-für-entwicklungsjobs)

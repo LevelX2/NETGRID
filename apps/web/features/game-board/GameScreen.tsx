@@ -41,7 +41,7 @@ type GameScreenProps = {
   actions: ReactNode;
   specialZones: ReactNode;
   children: ReactNode;
-  logContent: ReactNode;
+  railRef: Ref<HTMLElement>;
   phoneBar: ReactNode;
   desktopHand: ReactNode;
 };
@@ -62,7 +62,7 @@ export function GameScreen({
   actions,
   specialZones,
   children,
-  logContent,
+  railRef,
   phoneBar,
   desktopHand,
 }: GameScreenProps) {
@@ -95,11 +95,9 @@ export function GameScreen({
       </section>
       {phoneBoard ? (
         phoneBar
-      ) : (
-        <aside className="log panel rightRail">
-          {!rightRailCollapsed && logContent}
-        </aside>
-      )}
+      ) : !rightRailCollapsed ? (
+        <aside className="log panel rightRail matchRail" ref={railRef} />
+      ) : null}
       {desktopHand}
     </div>
   );

@@ -122,9 +122,36 @@ Abbruch. Ein expliziter Retry lädt Präsentationsindex, Katalog oder Deckliste
 neu; alte oder abgebrochene Antworten können die aktuelle Anfrage nicht
 ersetzen. Fehler und Wiederholenknöpfe stehen direkt an den betroffenen Daten.
 
+## Rechte Seitenleiste im laufenden Spiel
+
+`features/match-rail/MatchPanels.tsx` rendert die drei Bereiche als
+React-Portale. Der Zielknoten liegt in `GameScreen`, auf dem Telefon in
+`PhoneBoardBar` oder in einem eigenen Browserfenster. Jeder Bereich hat
+genau einen Zielknoten. Die Kartenvorschau erhält dieselbe Auswahl aus der
+aktuellen Spielersicht, die Chronik dieselben gefilterten Ereignisse.
+Kartendetails und Anzeigeoptionen kommen aus dem Hauptfenster.
+Tooltips verwenden das Dokument und die Maße ihres jeweiligen Auslösers.
+
+`useMatchWindows` bindet die Fenster an Partie und Seite. Es übernimmt
+Stylesheets, Sprache und Farbschema und schließt die Fenster beim Wechsel
+der Bindung sowie beim Verlassen der Seite. Das Schließen eines einzelnen
+Fensters führt den Bereich zurück. Position und Größe unterliegen den
+Beschränkungen des Browsers. Alle Bereiche sind über das Hauptfenster
+erreichbar. Die [lokale Aufteilung](options-defaults.md#chronik-und-visuelle-zustandsmarkierungen)
+enthält weder Spielinhalte noch Chatnachrichten.
+
+`ReadingPosition` hält den ersten sichtbaren Eintrag und den Abstand zum
+oberen Rand fest. Die Chronik folgt neuen Einträgen oben, der Chat unten.
+Der [Chat](../live-match/README.md#privater-chat-während-einer-partie)
+meldet neue Nachrichten auch in der Hauptansicht. Erst wenn das Ende der
+letzten Nachricht im aktiven Fenster sichtbar ist, bestätigt der Client den
+Lesestand. Der Client hält den Entwurf für dieselbe Partie und Seite, bis
+der Server die Nachricht bestätigt. Eine Wiederverbindung gleicht ausstehende
+Nachrichten mit dem bestätigten Verlauf ab.
+
 ## CSS-Kaskade
 
-`app/globals.css` importiert 36 benannte Abschnitte unter `app/styles/` in
+`app/globals.css` importiert die benannten Abschnitte unter `app/styles/` in
 bewusst festgelegter Reihenfolge. Tokens und Basisregeln stehen weiterhin
 vorn; spätere Anpassungen und Media-Regeln behalten ihre Position. Ein
 Bereich darf mehrere zeitlich geordnete Abschnitte besitzen. Imports nicht

@@ -123,13 +123,13 @@ gespeichert.
 
 Ab 1181 Pixel Breite halten Aktionsbereich und rechte Seitenleiste beim
 Scrollen unter der sichtbaren Kopfzeile einschließlich Spielerleiste.
-Ab zusätzlich 640 Pixel Höhe nutzt die rechte Seitenleiste den Platz bis
-zur Fußleiste. Die Chronik scrollt unabhängig vom Spielfeld. Einklappen
-der Vorschau gibt der Chronik mehr Platz.
+Die rechte Seitenleiste nutzt den Platz bis zur Fußleiste. Kartenvorschau
+und Spielchronik starten geöffnet, der Chat zwischen zwei menschlichen
+Spielern eingeklappt. Offene Bereiche teilen den verfügbaren Platz.
+Chronik und Chat scrollen unabhängig vom Spielfeld.
 
-Der Chronikknopf im aktiven Spiel schaltet zyklisch zwischen Aus, Breit,
-Mittel und Schmal und steuert die gemeinsame Seitenleiste für Kartenvorschau
-und Spielchronik. Ohne gültige gespeicherte Auswahl ist der Anfangszustand
+Der Leistenknopf im aktiven Spiel schaltet zyklisch zwischen Aus, Breit,
+Mittel und Schmal. Ohne gültige gespeicherte Auswahl ist der Anfangszustand
 Breit. Bei angemeldeten Spielern wird die zuletzt gewählte Breite einschließlich
 Aus im Spielerprofil gespeichert und über `GET`/`PUT /api/account/ui-preferences`
 geladen beziehungsweise geändert. Sie gilt damit auch auf anderen Geräten.
@@ -145,6 +145,17 @@ gehört zum Kontoexport und wird beim Löschen des Kontos entfernt.
 Auf Desktopbreiten über 1180 Pixel sind die Chronikspalten
 360, 300 beziehungsweise 240 Pixel breit. Darunter bleibt der bestehende
 vertikale Aufbau erhalten. Der Tooltip benennt aktuellen und nächsten Zustand.
+
+Eine mit der Maus oder den Pfeiltasten eingestellte Breite überschreibt
+die aktive Breitenstufe auf diesem Gerät. Sie bleibt zwischen 240 Pixeln
+und 43 Prozent der Fensterbreite. Die nächste manuelle Wahl einer Stufe
+beendet diese Anpassung. Der Browser speichert Breite, Höhenanteile,
+eingeklappte Bereiche, Fenstermaße, Positionen und zuletzt ausgelagerte Bereiche unter
+`netgrid.matchRail.v1`. Das Menü „Fensteraufteilung“ bietet die einzelnen
+Fenster und den Wechsel zur Standardaufteilung an. Der Browser öffnet
+Fenster erst auf ausdrücklichen Klick. Bei ausgeblendeter Leiste und drei
+ausgelagerten Bereichen holt der Leistenknopf alle zurück. In einer
+KI-Partie gilt das bereits nach dem Auslagern beider Bereiche.
 
 Ablagekarten bleiben leicht entsättigt und abgedunkelt; der dunkle Verlauf
 liegt bei 8–20 % Deckkraft. Ungerezzte Karten behalten ebenfalls eine leichte

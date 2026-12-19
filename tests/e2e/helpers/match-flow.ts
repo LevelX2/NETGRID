@@ -160,6 +160,11 @@ export async function joinHumanVsHumanLobby(
   await installE2eMatchStartSettings(page);
   await page.goto(joinUrl);
   await expect(page.getByTestId("setup-screen")).toBeVisible();
+  // The access descriptor changes the join form and can close an already open deck picker.
+  await expect(page.locator(".joinConsole .lobbyAccessBadge")).toBeVisible();
+  await expect(
+    page.locator(".joinConsole .deckSlotTrigger .deckSlotName").first(),
+  ).not.toBeEmpty();
   if (await hasAccountSession(page)) {
     await expect(page.getByTestId("match-start-account-name")).toBeVisible();
   } else {
