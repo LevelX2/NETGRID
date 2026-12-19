@@ -7,6 +7,7 @@ import {
 } from "@playwright/test";
 
 import { VIEWPORTS } from "./viewports";
+import { testAudioOptions } from "./browser-audio";
 
 export type MultiplayerBrowserPair = {
   host: Page;
@@ -59,8 +60,12 @@ export async function launchMultiplayerBrowserPair(): Promise<MultiplayerBrowser
 
 async function launchBrowser(channel: string | undefined): Promise<Browser> {
   if (channel === "firefox")
-    return firefox.launch({ headless: process.env.NETGRID_E2E_HEADED !== "1" });
+    return firefox.launch({
+      ...testAudioOptions("firefox"),
+      headless: process.env.NETGRID_E2E_HEADED !== "1",
+    });
   return chromium.launch({
+    ...testAudioOptions("chromium"),
     ...(channel ? { channel } : {}),
     headless: process.env.NETGRID_E2E_HEADED !== "1",
   });
