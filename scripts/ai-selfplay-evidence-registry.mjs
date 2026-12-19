@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 import {
   closeSync,
+  mkdtempSync,
   openSync,
   readFileSync,
   writeFileSync,
   writeSync,
 } from "node:fs";
 import { resolve } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { workDirectories } from "./netgrid-work.mjs";
 import {
   allocateRegistryId,
   listRegistryIdAllocations,
@@ -89,7 +92,7 @@ Usage:
   node scripts/ai-selfplay-evidence-registry.mjs record-report --input report.json [--db PATH]
   node scripts/ai-selfplay-evidence-registry.mjs register-reporting-series --input series.json [--db PATH]
   node scripts/ai-selfplay-evidence-registry.mjs get-reporting-series --series-id ID [--output FILE] [--db PATH]
-  node scripts/ai-selfplay-evidence-registry.mjs backup --output FILE [--db PATH]
+  node scripts/ai-selfplay-evidence-registry.mjs backup [--output FILE] [--db PATH]
   node scripts/ai-selfplay-evidence-registry.mjs import-legacy --reviews-dir DIR --matrix FILE [--reporting-state FILE] [--reports-dir DIR] [--db PATH]
   node scripts/ai-selfplay-evidence-registry.mjs export [--pairings 031,032] [--output FILE] [--db PATH]
   node scripts/ai-selfplay-evidence-registry.mjs export-report --report-id ID|latest --output FILE [--db PATH]
@@ -108,7 +111,11 @@ if (!command || command === "help" || opts.help) {
 }
 
 const databasePath = resolve(opts.db || resolveDefaultEvidenceDatabasePath());
-const { db } = openEvidenceRegistry(databasePath);
+// A missing source must never create a new, empty registry during backup.
+const db =
+  command === "backup"
+    ? new DatabaseSync(databasePath, { readOnly: true })
+    : openEvidenceRegistry(databasePath).db;
 try {
   if (command === "init") {
     console.log(
@@ -257,10 +264,40 @@ try {
       ),
     );
   } else if (command === "backup") {
-    const outputPath = await backupEvidenceRegistry(
-      db,
-      resolve(required(opts, "output")),
-    );
+    if (
+      !db
+        .prepare("SELECT value FROM registry_meta WHERE key = 'schema_version'")
+        .get()
+    ) {
+      throw new Error("NETGRID_EVIDENCE_SCHEMA_MISSING");
+    }
+    let target;
+    if (opts.output !== undefined) {
+      target = resolve(required(opts, "output"));
+    } else {
+      const { aiEvidence } = workDirectories().backups;
+      const prefix = "registry-" + new Date().toISOString().slice(0, 10) + "-";
+      target = resolve(
+        mkdtempSync(resolve(aiEvidence, prefix)),
+        "evidence.sqlite",
+      );
+    }
+    if (target === databasePath)
+      throw new Error("NETGRID_EVIDENCE_BACKUP_IS_SOURCE");
+    const outputPath = await backupEvidenceRegistry(db, target);
+    const copy = new DatabaseSync(outputPath, { readOnly: true });
+    try {
+      const checks = copy.prepare("PRAGMA quick_check").all();
+      if (
+        checks.length !== 1 ||
+        checks[0].quick_check !== "ok" ||
+        copy.prepare("PRAGMA foreign_key_check").get()
+      ) {
+        throw new Error("NETGRID_EVIDENCE_BACKUP_INVALID " + outputPath);
+      }
+    } finally {
+      copy.close();
+    }
     console.log(JSON.stringify({ databasePath, outputPath }));
   } else if (command === "import-legacy") {
     const result = importLegacyArtifacts(db, {

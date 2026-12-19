@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
+import { workDirectories, workUsage } from "../netgrid-work.mjs";
 import { inventoryDependencyLinks } from "./netgrid-cleanup-links.mjs";
 
 const request = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
@@ -220,6 +221,23 @@ const protectionFile = path.join(
 );
 assertPlainParents(protectionFile);
 const protectedScopes = [];
+const localWork = workDirectories({ cwd: repository, optional: true });
+if (localWork) {
+  for (const directory of [
+    path.join(localWork.root, "Backups"),
+    localWork.jobs.Selfplay,
+    localWork.jobs.Diagnostics,
+    localWork.jobs.Builds,
+    localWork.jobs.Temp,
+  ]) {
+    protectedScopes.push({
+      path: directory,
+      reason:
+        "Sicherungen, Selbstspiele, Protokolle und wiederverwendbare Arbeitsverzeichnisse erhalten",
+      source: "netgrid.workRoot",
+    });
+  }
+}
 // An absent file means no manually registered scopes. Malformed or unreadable
 // configuration is an error, never an empty replacement list.
 if (exists(protectionFile)) {
@@ -629,6 +647,22 @@ for (const name of ["tmp", "workspace-cleanup", "retired-worktrees"]) {
   );
 }
 
+// Only per-run directories produced by these launchers are reviewable.
+// Never offer the work root, backup area, stable caches or entire job areas.
+if (localWork) {
+  for (const [area, pattern] of [
+    ["Playwright", /^e2e-[a-zA-Z0-9]{6}$/],
+    ["Tests", /^(?:vitest|e2e-runtime)-[a-zA-Z0-9]{6}$/],
+    ["ImageProcessing", /^netgrid-chrysalid-[a-zA-Z0-9]{6}$/],
+    [
+      "Releases",
+      /^(?:netgrid-(?:launcher-smoke|release-smoke|updater-smoke|release-audit)|ng-first-run)-[a-zA-Z0-9]{6}$/,
+    ],
+  ]) {
+    addChildren(localWork.jobs[area], null, (name) => pattern.test(name));
+  }
+}
+
 // Catch current tracked and untracked consumers in main, including new work.
 const referenced = entries.filter(
   (entry) =>
@@ -722,6 +756,7 @@ const result = {
   createdAt: new Date().toISOString(),
   minimumAgeDays: request.minimumAgeDays,
   worktreeCount: worktrees.length,
+  workStorage: localWork && !selected ? workUsage(localWork) : null,
   protectionFile,
   protectedScopes,
   entries: entries.sort((left, right) =>

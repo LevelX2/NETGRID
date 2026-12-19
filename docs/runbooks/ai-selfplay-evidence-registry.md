@@ -314,7 +314,7 @@ laufende Serien mit vereinbarter Datenbank behalten ihren bisherigen Startweg.
 Nur den eigenen Server mit Strg+C beenden. Seine Daten bleiben bis zur
 geprüften Sicherung der Ergebnisse und zur ausdrücklich freigegebenen
 Bereinigung erhalten. Registrierung, Berichte, Replay-Nachweise und
-dauerhafte Sicherungen behalten ihre bisherigen Ziele.
+bereits angelegte Sicherungen behalten ihre bisherigen Ziele.
 
 - Jeder Selbstspiel-Job behält eine eigene große Laufzeitdatenbank, eigene
   Ports, einen eigenen Worktree und einen eigenen Branch.
@@ -391,6 +391,7 @@ corepack pnpm selfplay:evidence -- record-report --input <report-state.json>
 corepack pnpm selfplay:evidence -- register-reporting-series --input <series.json>
 corepack pnpm selfplay:evidence -- get-reporting-series --series-id <series-id> --output <series-state.json>
 corepack pnpm selfplay:evidence -- export-report --report-id latest --output <bericht.html>
+corepack pnpm selfplay:evidence -- backup
 corepack pnpm selfplay:evidence -- backup --output <backup.sqlite>
 corepack pnpm selfplay:evidence -- check --json
 ```
@@ -466,6 +467,21 @@ ersetzt keine fachliche Neubewertung. Danach stabile Sicherung und betroffene
 Inhalte in Registry und Sicherung prüfen.
 
 ## Bericht und Sicherung
+
+Mit [lokalem Arbeitsordner](netgrid-cleanup.md#lokale-arbeitsverzeichnisse-für-entwicklungsjobs)
+legt `corepack pnpm selfplay:evidence -- backup` bei jedem Aufruf eine
+neue Sicherung unter `Backups/AI-Evidence/registry-<Datum>-<ID>/evidence.sqlite`
+an. Den zurückgegebenen `outputPath` im Nachweis festhalten. Der reguläre
+Set-Spielversuch verwendet diesen Pfad für die anschließende Kontrolle.
+Bei einem isolierten Set-Spielversuch mit eigener Datenbank bleibt das
+Sicherungsziel bei den Testdaten.
+
+Ohne konfigurierten Arbeitsordner ist ein ausdrückliches `--output` nötig.
+Ein angegebenes Ziel hat immer Vorrang. Die CLI öffnet die Quelldatenbank
+nur lesend, nutzt die SQLite-Online-Sicherung und prüft das Ergebnis mit
+`quick_check` und `foreign_key_check`. Eine fehlende Quelle ist ein Fehler.
+Die aktuelle Registry bleibt im Hauptcheckout. Der fachliche Abgleich von
+Berichtsstand und Paarungen bleibt erforderlich.
 
 Metaserienberichte werden nach jeder abgeschlossenen Paarung als geprüfte
 eigenständige HTML-Dateien unter `docs/Berichte/` im primären Checkout abgelegt.
