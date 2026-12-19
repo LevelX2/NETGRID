@@ -57,3 +57,34 @@ sichern. Geänderte Ergebnisdateien nicht überschreiben.
 
 Die gebundenen Limits sind 600 Aktionen, 420 Sekunden und 460 MiB
 Worker-Heap je Partie; maximal 100 Worker-Stunden insgesamt.
+
+### Reproduzierbare Schlussauswertung
+
+Erst einen geschlossenen Datenstand aus dem Daten-Draft holen und den nativen
+`restore` gegen den unveränderten Ausführungscommit bestehen lassen. Mit einem
+separaten Checkout des Auswertungsstands (Node 24.24.0, pnpm 10.33.2) danach:
+
+```bash
+export TZ=UTC
+data=/absoluter/pfad/zum/geprueften/datenstand
+node --import tsx scripts/corp-g2-fortwahl-outcomes.mts "$data" > outcomes.json
+node --import tsx scripts/corp-g2-fortwahl-replay-report.mts "$data"/played/*.json.gz > replay-report.jsonl
+python scripts/corp-g2-fortwahl-aggregate.py "$data" outcomes.json --replays replay-report.jsonl > aggregate.json
+```
+
+Der letzte Schritt vergleicht Prüfsummen, Zähler und Paarlabels und akzeptiert
+keine fehlende Replay-Zeile. Er trennt gebuchte B/T1/T2-Wege von abgeschlossenen
+Partien und von gültigen Vergleichen. Die zusätzliche Siegerinformation von T2
+zählt nur dann, wenn T1 beim selben Ursprung kein Siegerwechselsignal lieferte.
+Der Rollenvergleich zählt beobachtete Angebote und nur exakt gebundene
+ausgeführte Aktionen als solche. Aggregierte Rohsummen von Aktionsindizes müssen
+durch die jeweilige Zahl beobachteter Partien geteilt werden, nicht durch alle
+Partien. Nicht aufgezeichnete Gründe (beispielsweise die explizite Ablehnung
+eines ICE am selben Fort) und nicht ableitbare Kausalität bleiben unbekannt.
+`agendaLostFromArchivesDirectlyAfterHqDiscard` verlangt dieselbe Karteninstanz
+und einen ununterbrochenen Aufenthalt im Archiv seit dem HQ-Abwurf.
+
+Die Auswertung ist lesend. Sie startet keine Simulation, verändert keine
+Siegerlabels und verwendet weder einen unabhängigen Prüfsatz noch Training.
+Nur die geprüften Aggregate und synthetischen Belegpfade veröffentlichen,
+nicht die temporären Einzelausgaben oder lokale Diagnoseprotokolle.

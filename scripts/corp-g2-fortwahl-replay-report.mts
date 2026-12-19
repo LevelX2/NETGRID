@@ -42,6 +42,7 @@ export function diagnoseReplay(g: G2Game) {
     hqAgendaRiskTurns: 0,
     agendaDiscardedFromHQ: 0,
     agendaLostFromArchives: 0,
+    agendaLostFromArchivesDirectlyAfterHqDiscard: 0,
     rdCardCountAtEnd: 0,
     legalAgendaRichCredit: 0,
     richCreditWithMatchingIceLegal: 0,
@@ -52,6 +53,7 @@ export function diagnoseReplay(g: G2Game) {
     index = 0,
     streakTurn: number | undefined;
   const hqRiskTurns = new Set<number>();
+  const hqDiscardsStillInArchives = new Set<string>();
   const opts = { publicEventsMode: "latest" } as const;
   for (const e of g.replay.events) {
     if (e.type === "game_created") {
@@ -145,16 +147,26 @@ export function diagnoseReplay(g: G2Game) {
     if (
       actor === "corp" &&
       (e.publicPayload.discardResolved === true || e.type.includes("discard"))
-    )
-      d.agendaDiscardedFromHQ += s.corp.hq.filter(
+    ) {
+      const discarded = s.corp.hq.filter(
         (id) => agenda(s, id) && next.corp.archives.includes(id),
-      ).length;
-    d.agendaLostFromArchives += s.corp.archives.filter(
+      );
+      d.agendaDiscardedFromHQ += discarded.length;
+      for (const id of discarded) hqDiscardsStillInArchives.add(id);
+    }
+    const stolenFromArchives = s.corp.archives.filter(
       (id) =>
         agenda(s, id) &&
         next.runner.scoreArea.includes(id) &&
         !s.runner.scoreArea.includes(id),
+    );
+    d.agendaLostFromArchives += stolenFromArchives.length;
+    d.agendaLostFromArchivesDirectlyAfterHqDiscard += stolenFromArchives.filter(
+      (id) => hqDiscardsStillInArchives.has(id),
     ).length;
+    for (const id of hqDiscardsStillInArchives)
+      if (!next.corp.archives.includes(id))
+        hqDiscardsStillInArchives.delete(id);
     s = next;
     index++;
   }
@@ -170,6 +182,9 @@ for (const p of process.argv.slice(2)) {
     JSON.stringify({
       origin: g.start.id,
       lane: g.lane,
+      variant:
+        /-(b|t1|t2)-[1-9][0-9]*\.json\.gz$/.exec(p)?.[1]?.toUpperCase() ?? null,
+      end: g.result.reason,
       seed: g.start.seed,
       diagnosis: diagnoseReplay(g),
     }),
