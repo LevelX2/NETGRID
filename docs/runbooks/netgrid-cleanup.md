@@ -446,9 +446,10 @@ nur Zwischenstände der Paketierung.
 `workDirectories()` liefert zusätzlich die getrennten Sicherungsziele
 `backups.aiEvidence` und `backups.runtime` unter `Backups`. Sie sind
 keine Jobverzeichnisse. Eine pauschale Bereinigung des Arbeitsordners
-ist unzulässig. Vorhandene Jobs, Datenbanken, Sicherungen und die tägliche
-Speicherprüfung behalten ihre bisherigen Pfade, bis ihre jeweiligen
-Aufrufer ausdrücklich auf die neue Zuordnung umgestellt sind.
+ist unzulässig. Die [Testpfade](testing.md#temporäre-sqlite--und-testpfade) und
+[neuen Selbstspielserver](ai-selfplay-evidence-registry.md#neue-isolierte-selbstspielserver)
+verwenden diese Zuordnung. Laufende Jobs, bestehende Daten, die zentrale
+Registry, Sicherungen und die tägliche Speicherprüfung bleiben unverändert.
 
 ## Große Selbstspiel-Datenbanken und tägliche Speicherprüfung
 

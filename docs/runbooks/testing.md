@@ -45,6 +45,23 @@ nur für das betroffene Prüfthema gelesen; unveränderten Kontext wiederverwend
   lesen. Die [Test-Quality-Rolle](../../agents/test-quality-agent.md) beschreibt
   das Vorgehen bei beauftragten Analysen von Testlücken und Release-Risiken.
 
+## Temporäre SQLite- und Testpfade
+
+Mit lokaler [Arbeitsverzeichnis-Konfiguration](netgrid-cleanup.md#lokale-arbeitsverzeichnisse-für-entwicklungsjobs)
+verwenden die Vitest-Läufe von Server und KI sowie die einzelnen KI-Shards
+eigene temporäre Ordner unter `Tests`. Die Tests der Selbstspiel-Registry
+und der E2E-Starter legen dort getrennte SQLite-Arbeitsverzeichnisse an.
+Der E2E-Lauf bindet auch Konten, Decks, Sicherungen und Wartungsdateien an
+sein Verzeichnis. Die temporären Fragmente von `benchmark:ai-behavior`
+liegen unter `Selfplay`. Explizite Ergebnisziele bleiben unverändert.
+
+Ohne lokalen Git-Eintrag verwenden diese bestehenden Befehle weiterhin
+ihre regulären temporären Pfade. Bei fehlerhafter Konfiguration oder
+fehlendem Laufwerk bricht der betroffene Start ab. TEMP, TMP und TMPDIR
+gelten jeweils nur für die betroffenen Prozesse. Vitest meldet einen
+nicht leeren Arbeitsordner beim Beenden als `NETGRID_TEST_ARTIFACTS_RETAINED`.
+Die Freigaberegeln für eine spätere Bereinigung bleiben bestehen.
+
 ## Testläufe ausführen
 
 - Ist unter Windows der lokale Starter

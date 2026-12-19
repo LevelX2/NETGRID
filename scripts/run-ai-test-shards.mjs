@@ -1,3 +1,4 @@
+import { testEnvironment } from "./lib/job-environment.mjs";
 import { build } from "esbuild";
 import { aiTestImports } from "./ai-test-imports.mjs";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -104,6 +105,7 @@ function runShard({ label, value }, manifest) {
         cwd: aiPackageRoot,
         env: {
           ...process.env,
+          ...testEnvironment(),
           NETGRID_AI_TEST_MANIFEST: manifest,
           NODE_COMPILE_CACHE: path.join(directory, "compile"),
         },

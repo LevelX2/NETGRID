@@ -30,10 +30,7 @@ function git(cwd, args) {
   });
   if (result.error) throw result.error;
   if (result.status !== 0) {
-    if (args[0] === "config" && result.status === 1)
-      throw Error(
-        "NETGRID_WORK_ROOT_MISSING (git config --local netgrid.workRoot)",
-      );
+    if (args[0] === "config" && result.status === 1) return [];
     throw Error("NETGRID_WORK_GIT_FAILED " + result.stderr.trim());
   }
   return result.stdout.split("\0").slice(0, -1);
@@ -46,7 +43,9 @@ function contains(parent, child) {
   );
 }
 
-function configuredRoot(cwd) {
+function configuredRoot(cwd, optional) {
+  if (optional && !lstatSync(path.join(cwd, ".git"), { throwIfNoEntry: false }))
+    return;
   const values = git(cwd, [
     "config",
     "--local",
@@ -54,6 +53,12 @@ function configuredRoot(cwd) {
     "--get-all",
     "netgrid.workRoot",
   ]);
+  if (!values.length) {
+    if (optional) return;
+    throw Error(
+      "NETGRID_WORK_ROOT_MISSING (git config --local netgrid.workRoot)",
+    );
+  }
   const [value] = values;
   if (
     values.length !== 1 ||
@@ -82,8 +87,13 @@ function assertDirectory(dir, allowMissing) {
     throw Error("NETGRID_WORK_DIRECTORY_INVALID " + dir);
 }
 
-export function workDirectories({ cwd = checkout, initialize = false } = {}) {
-  const root = configuredRoot(cwd);
+export function workDirectories({
+  cwd = checkout,
+  initialize = false,
+  optional = false,
+} = {}) {
+  const root = configuredRoot(cwd, optional && !initialize);
+  if (!root) return;
   const jobs = Object.fromEntries(
     areas.map((area) => [area, path.join(root, area)]),
   );
@@ -107,6 +117,12 @@ export function workDirectories({ cwd = checkout, initialize = false } = {}) {
     accessSync(dir, constants.R_OK | constants.W_OK);
   }
   return { root, jobs, backups: backupDirs };
+}
+
+// Unconfigured development checkouts keep their native temporary paths.
+export function jobParent(area, cwd = checkout) {
+  if (!areas.includes(area)) throw Error("NETGRID_WORK_AREA_INVALID");
+  return workDirectories({ cwd, optional: true })?.jobs[area];
 }
 
 export function createJobDirectory(area, { cwd = checkout } = {}) {
