@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, UserRound } from "lucide-react";
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { useTranslations } from "use-intl/react";
 import {
   PORTRAIT_GROUPS,
@@ -15,7 +15,10 @@ import {
 } from "../settings/ProfilePreferences";
 import { PlayerPortrait } from "./PlayerPortrait";
 
-export function PortraitPicker({ name }: { name: string }) {
+export function PortraitPicker({
+  name,
+  ...section
+}: { name: string } & Pick<ComponentProps<"details">, "open" | "onToggle">) {
   const t = useTranslations("Account.portrait");
   const profile = useProfileStorage();
   const current = useProfilePortrait();
@@ -43,7 +46,7 @@ export function PortraitPicker({ name }: { name: string }) {
     }
   }
   return (
-    <details className="accountSegment portraitPicker">
+    <details className="accountSegment portraitPicker" {...section}>
       <summary>{current ? t("change") : t("choose")}</summary>
       <div className="portraitLayout">
         <div className="portraitPreview">

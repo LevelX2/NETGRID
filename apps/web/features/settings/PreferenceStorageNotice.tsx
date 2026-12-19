@@ -7,6 +7,7 @@ import type { PreferenceStorageIssue } from "./usePersistentPreference";
 
 const areas: Record<string, keyof typeof messages.Settings.storage.areas> = {
   profile: "profile",
+  [keys.PROFILE_SECTIONS_STORAGE_KEY]: "profile",
   [keys.GAMEPLAY_SETTINGS_STORAGE_KEY]: "gameplay",
   [keys.ACTION_PANEL_OVERLAY_POSITION_STORAGE_KEY]: "actionPanelPosition",
   [keys.AI_DECISION_DEBUG_OVERLAY_POSITION_STORAGE_KEY]: "debugPosition",

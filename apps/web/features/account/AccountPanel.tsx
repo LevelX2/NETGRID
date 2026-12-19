@@ -17,6 +17,8 @@ import { AccountStatisticsPanel } from "./AccountStatisticsPanel";
 import { PortraitPicker } from "./PortraitPicker";
 import { PlayerIdentity } from "./PlayerPortrait";
 import { useProfilePortrait } from "../settings/ProfilePreferences";
+import { PreferenceStorageNotice } from "../settings/PreferenceStorageNotice";
+import { useProfileSections } from "./useProfileSections";
 
 export function AccountPanel({
   accountSession,
@@ -38,7 +40,9 @@ export function AccountPanel({
   const [adminLoginName, setAdminLoginName] = useState("");
   const [adminDisplayName, setAdminDisplayName] = useState("");
   const [issuedLink, setIssuedLink] = useState("");
-  const [adminOpen, setAdminOpen] = useState(false);
+  const { section, storageIssues } = useProfileSections(
+    accountSession.session?.sessionId,
+  );
   const [profileName, setProfileName] = useState("");
   const [registrationName, setRegistrationName] = useState("");
   const [registrationLogin, setRegistrationLogin] = useState("");
@@ -73,6 +77,7 @@ export function AccountPanel({
   }
 
   if (accountSession.account) {
+    const administration = section("administration");
     const submitPassword = async (event: FormEvent) => {
       event.preventDefault();
       if (await accountSession.changePassword(currentPassword, newPassword)) {
@@ -109,11 +114,13 @@ export function AccountPanel({
             </button>
           </div>
         </div>
+        <PreferenceStorageNotice issues={storageIssues} />
         <PortraitPicker
           key={accountSession.account.accountId}
           name={accountSession.account.displayName}
+          {...section("portrait")}
         />
-        <details className="accountSegment" open>
+        <details className="accountSegment" {...section("account")}>
           <summary>{t("account")}</summary>
           <div className="accountSegmentContent">
             <dl className="accountFacts">
@@ -138,7 +145,7 @@ export function AccountPanel({
             </dl>
           </div>
         </details>
-        <details className="accountSegment" open>
+        <details className="accountSegment" {...section("statistics")}>
           <summary>{t("statistics")}</summary>
           <div className="accountSegmentContent">
             <AccountStatisticsPanel
@@ -151,7 +158,7 @@ export function AccountPanel({
           <p className="notice">{accountSession.error}</p>
         ) : null}
         {accountSession.accessPolicy?.mode !== "simple" ? (
-          <details className="accountSegment">
+          <details className="accountSegment" {...section("security")}>
             <summary>{t("security")}</summary>
             <div className="accountSegmentContent">
               {accountSession.accessPolicy?.accountEmailMode &&
@@ -224,10 +231,7 @@ export function AccountPanel({
           )}
         {accountSession.account.role === "admin" &&
         accountSession.accessPolicy?.mode === "invite_only" ? (
-          <details
-            className="accountSegment"
-            onToggle={(event) => setAdminOpen(event.currentTarget.open)}
-          >
+          <details className="accountSegment" {...administration}>
             <summary>{t("administration")}</summary>
             {accountSession.session?.authStrength === "password" && (
               <div className="accountSegmentContent">
@@ -244,7 +248,7 @@ export function AccountPanel({
             {accountSession.required && (
               <RegistrationManager
                 key={accountSession.account.accountId}
-                visible={adminOpen}
+                visible={administration.open}
                 csrfToken={accountSession.csrfToken}
                 mailEnabled={
                   accountSession.accessPolicy.invitationMailEnabled === true
