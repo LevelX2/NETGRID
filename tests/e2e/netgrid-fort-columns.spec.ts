@@ -10,7 +10,7 @@ const stylesheet = readFileSync(css, "utf8").replace(
   (_, src: string) => readFileSync(new URL(src, css), "utf8"),
 );
 
-test("Rig grows again after six programs need a second row", async ({
+test("Rig resizes across rows and stays in place during program selection", async ({
   page,
 }) => {
   const result = await build({
@@ -24,26 +24,33 @@ test("Rig grows again after six programs need a second row", async ({
         import { RunnerRigStrip } from "./features/game-board/RunnerBoardStrips";
         import { CardScaleSettingsContext } from "./features/cards/card-display-settings";
         import { CatalogCardPresentationsProvider } from "./features/catalog/catalog-card-presentations";
+        import { useState } from "react";
         const rig = Array.from({length:6}, (_, i) => ({
           instanceId: "program-" + i, definitionId: 597, title: "Simple Fracter",
           type: "program", known: true, rezzed: true,
         }));
         const noop = () => {};
-        createRoot(document.querySelector("#root")).render(
-          <IntlProvider locale="de" messages={de} timeZone="UTC">
+        function Fixture() {
+          const [choose, setChoose] = useState(false);
+          return <IntlProvider locale="de" messages={de} timeZone="UTC">
             <CatalogCardPresentationsProvider value={{}}>
               <CardScaleSettingsContext.Provider value={{rigPercent:120, minimums:{rigPercent:70}}}>
+                <button onClick={() => setChoose(!choose)}>Choose program</button>
                 <section className="boardPanel"><div className="fortColumns"/>
                   <div className="opponentRunnerBoardStrip">
                     <RunnerRigStrip view={{side:"corp", opponent:{rig,scoreArea:[]}, own:{gripOrHq:[],heapOrArchives:[],scoreArea:[]}, servers:[],legalActions:[]}}
                       cardDetailsById={{}} displayMode="text-card" contextualActions={[]}
+                      fieldChoiceCardProps={() => choose ? { choiceShortcut: {
+                        label:"Select", selectedLabel:"Selected", selected:false, disabled:false, onToggle:noop,
+                      }} : {}}
                       actionDisabled onFocus={noop} onActionContext={noop} onAction={noop} />
                   </div>
                 </section>
               </CardScaleSettingsContext.Provider>
             </CatalogCardPresentationsProvider>
-          </IntlProvider>
-        );
+          </IntlProvider>;
+        }
+        createRoot(document.querySelector("#root")).render(<Fixture />);
       `,
     },
     bundle: true,
@@ -82,6 +89,21 @@ test("Rig grows again after six programs need a second row", async ({
     await expect
       .poll(layout)
       .toEqual({ rows, width: width === 680 ? 86 : 130 });
+  }
+  await page.addStyleTag({
+    content: "body { padding-top: 750px; padding-bottom: 200px; }",
+  });
+  await page.evaluate(() =>
+    window.scrollTo(0, document.documentElement.scrollHeight),
+  );
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  const before = await cards.first().boundingBox();
+  for (const count of [6, 0]) {
+    await page.getByText("Choose program").dispatchEvent("click");
+    await expect(rig.getByTestId("field-card-choice-shortcut")).toHaveCount(
+      count,
+    );
+    expect(await cards.first().boundingBox()).toEqual(before);
   }
 });
 
@@ -123,6 +145,7 @@ async function renderFortColumns(page: Page) {
           const [log, setLog] = useState(false);
           const [submitted, setSubmitted] = useState(0);
           const [planning, setPlanning] = useState(false);
+          const [overlay, setOverlay] = useState("");
           const [advancementCounters, setAdvancementCounters] = useState(3);
           const [adaptive, setAdaptive] = useState(false);
           const [runResult, setRunResult] = useState("");
@@ -186,6 +209,13 @@ async function renderFortColumns(page: Page) {
             remote.root = [{ ...card("Projekt", true, "agenda"), rezzed: false, advancementCounters }];
             remote.ice = [card("Innen", true, "ice"), card("Außen", true, "ice")];
           }
+          if (overlay === "Status") {
+            servers.find(server => server.id === "rd").statuses = [{
+              id:"reduction", kind:"ice_strength_reduction_for_turn", scope:"target_server",
+              targetServerId:"rd", amount:1, sourceTitle:"Test", sourceSide:"runner",
+            }];
+          }
+          if (overlay === "Fort") servers.push({ id:"r7", label:"r7", root:[], ice:[] });
           const view = {
             side,
             servers,
@@ -246,6 +276,9 @@ async function renderFortColumns(page: Page) {
                     <button onClick={() => setLocale("fr")}>FR</button>
                     <button onClick={() => setLocale("en")}>EN</button>
                     <output data-testid="submitted">{submitted}</output>
+                    {["Choice", "Eye", "Status", "Fort"].map(name =>
+                      <button key={name} onClick={() => setOverlay(overlay === name ? "" : name)}>{name}</button>
+                    )}
                     <button onClick={() => setPlanning(!planning)}>Plan</button>
                     <button onClick={() => setAdaptive(!adaptive)}>Fit</button>
                     <output data-testid="run-result">{runResult}</output>
@@ -283,7 +316,11 @@ async function renderFortColumns(page: Page) {
                       discardOptionForCard={() => null}
                       toggleDiscardOption={noop}
                       fieldChoiceCardProps={(card) =>
-                        choice === "stack" && card.instanceId === "Stellwerk"
+                        overlay === "Choice" && card.instanceId === "Projekt"
+                          ? { choiceShortcut: {
+                              label:"Select", selectedLabel:"Selected", selected:false, disabled:false, onToggle:noop,
+                            }}
+                          : choice === "stack" && card.instanceId === "Stellwerk"
                           ? { onSelect: () => request(null) }
                           : {}
                       }
@@ -297,7 +334,7 @@ async function renderFortColumns(page: Page) {
                       onActionContextSelect={card => setSelectedCard(selectedCard ? null : {kind:"card",id:card.instanceId})}
                       activeRunTargetIds={view.run ? [view.run.attackedServerId] : []}
                       activeRunIceId={view.run?.position.kind === "ice" ? "rd-" + iceIndex : null}
-                      viewedApproachIceId="rd-1"
+                      viewedApproachIceId={overlay === "Eye" ? "r6-0" : "rd-1"}
                       viewedInstalledExposeCardId={null}
                       exposedCardHighlightIds={new Set()}
                       showRunActions
@@ -374,9 +411,7 @@ async function renderFortColumns(page: Page) {
   }
 }
 
-test("Corp agenda menu and advancement keep the playmat at the scroll limit", async ({
-  page,
-}) => {
+async function renderScrolledCorpBoard(page: Page) {
   await renderFortColumns(page);
   await page.setViewportSize({ width: 1920, height: 720 });
   // Leave the usual space below the board for the fixed hand.
@@ -392,6 +427,64 @@ test("Corp agenda menu and advancement keep the playmat at the scroll limit", as
   const outerIce = fort.locator(".iceCardSlot").nth(1);
   await expect(outerIce).toBeInViewport();
   expect((await outerIce.boundingBox())!.y).toBeLessThan(0);
+  return { fort, marker };
+}
+
+test("Board overlays keep the playmat in place while new forts still resize it", async ({
+  page,
+}) => {
+  const { fort } = await renderScrolledCorpBoard(page);
+  const position = () =>
+    fort.evaluate((el) => {
+      const { x, y, width, height } = el.getBoundingClientRect();
+      return { x, y, width, height, scrollY: window.scrollY };
+    });
+  const scroller = page.locator(".fortScroller");
+  const before = await position();
+  expect(before.scrollY).toBeGreaterThan(0);
+  // Trigger state changes without scrolling the fixture controls into view.
+  const toggle = (name: string) =>
+    page.getByRole("button", { name, exact: true }).dispatchEvent("click");
+  const indicators = {
+    Choice: fort.getByTestId("field-card-choice-shortcut"),
+    Eye: page.locator('article[data-server-id="r6"] .cardViewMarker'),
+    Status: page.getByTestId("server-status-chip"),
+  };
+  const checkOverlays = async (overflow: boolean) => {
+    const start = await position();
+    for (const [name, indicator] of Object.entries(indicators)) {
+      for (const count of [1, 0]) {
+        await toggle(name);
+        await expect(indicator).toHaveCount(count);
+        await expect(page.locator(".fortNav")).toHaveCount(overflow ? 1 : 0);
+        expect(
+          await scroller.evaluate((el) => el.scrollWidth > el.clientWidth),
+        ).toBe(overflow);
+        expect(await position(), name + " " + count).toEqual(start);
+      }
+    }
+  };
+  await checkOverlays(false);
+  await toggle("Fort");
+  await expect
+    .poll(async () => (await position()).width)
+    .toBeLessThan(before.width);
+  await toggle("Fort");
+  await expect.poll(async () => (await position()).width).toBe(before.width);
+
+  await page.setViewportSize({ width: 1100, height: 620 });
+  await expect(page.locator(".fortNav")).toBeVisible();
+  await scroller.evaluate((el) => {
+    el.scrollLeft = el.scrollWidth;
+  });
+  expect(await scroller.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  await checkOverlays(true);
+});
+
+test("Corp agenda menu and advancement keep the playmat at the scroll limit", async ({
+  page,
+}) => {
+  const { fort, marker } = await renderScrolledCorpBoard(page);
   const position = () =>
     marker.evaluate((button) => {
       const { x, y, width, height } = button.getBoundingClientRect();
