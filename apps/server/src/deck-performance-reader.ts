@@ -5,8 +5,7 @@ import {
   performanceListHash,
   isStandardDeckId,
 } from "@netgrid/ai/deck-performance";
-import { privateId } from "@netgrid/ai/deck-performance-transfer";
-import { deckProfiles } from "@netgrid/ai/deck-performance-local";
+import { deckSummaries } from "@netgrid/ai/deck-performance-local";
 import { AccountDeckError, type AccountDeckService } from "./account-decks";
 
 type List = {
@@ -90,31 +89,9 @@ export function readDeckPerformance(
       id,
       side: list.side,
       listHash: performanceListHash(list),
-      portableId: version ? id : privateId(id),
       ...(version ? { version } : {}),
     };
-    // Only the aggregate and display context cross the API boundary.
-    const profiles = deckProfiles(db, { selection }).map((p) => ({
-      version: p.version,
-      revision: p.revision.slice(0, 10),
-      format: p.format,
-      target: p.target,
-      controller: p.controller,
-      difficulty: p.difficulty,
-      opponentController: p.opponent_controller,
-      opponentDifficulty: p.opponent_difficulty,
-      games: p.games,
-      opponents: p.opponents,
-      economy: p.economy,
-      throughput: p.throughput,
-      tempo: p.tempo,
-      flow: p.flow,
-      effectiveness: p.effectiveness,
-      missingEconomy: p.missingEconomy,
-      missingFlow: p.missingFlow,
-      neverStarted: p.neverStarted,
-    }));
-    return { profiles };
+    return { profiles: deckSummaries(db, selection) };
   } finally {
     db.close();
   }
