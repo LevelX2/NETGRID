@@ -463,6 +463,20 @@ native und nummerierte Angebote verwenden denselben Pfad. Die gerenderte
 Regression `apps/web/app/sealed-shipment-presentation.test.tsx` prüft diese
 Darstellung und die Zugriffsergebnisse aus beiden Spielersichten.
 
+## Untertyp bei verzögerter Installation
+
+The Shell Traders verbindet bei `choose_icebreaker_subtype_on_install` jedes
+legale Installationsziel mit jeder zulässigen Erstwahl. Die öffentliche
+Zieloption trägt `delayedInstallSubtype` und `targetDefinitionId`. Der
+Runner wählt beides zusammen. Auch eine anschließende Speicherwahl erhält
+die Bindung. Abgerechnet wird genau ein letzter Counter mit der tatsächlichen
+Installation. Die spätere kostenpflichtige Änderung ist eine eigene Aktion.
+
+Die Chronik unterscheidet `delayedInstallChoiceOpened` und den installierten
+Typ `delayedInstallSubtype`. Quelle und Ziel sind bereits öffentlich.
+`apps/web/app/shell-traders-subtype-presentation.test.ts` prüft die nativen
+und nummerierten Optionen sowie beide Sichten in DE, EN und FR.
+
 ## Linkzahlungen und wiederkehrende Vorräte
 
 `trace_link_payment` zeigt die aktuelle bekannte Zahlungsquelle und ihre

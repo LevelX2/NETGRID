@@ -3378,6 +3378,8 @@
       "brokerLoad": "{subject}: {amount} {amount, select, 1 {Credit} other {Credits}} auf {source} gelegt; insgesamt {remaining}.",
       "brokerTake": "{subject}: {amount} {amount, select, 1 {Credit} other {Credits}} von {source} genommen; {remaining} übrig.",
       "shellSetAside": "{subject}: {card} mit The Shell Traders beiseitegelegt und {counters} Shell-Counter darauf gelegt.",
+      "shellInstallChoice": "{source} wartet auf die Installationswahl für {target}.",
+      "shellInstallSubtype": "{source} installiert {target} kostenlos für {subtype}.",
       "shellRemoved": "{subject}: einen Shell-Counter von {card} entfernt; {remaining} übrig.",
       "traceCounterRemoved": "{subject}: {amount} Trace-Counter entfernt; {remaining} übrig.",
       "virusTarget": "{subject}: einen Virus-Counter auf {target} gelegt; insgesamt {remaining}.",
