@@ -143,6 +143,21 @@ export function discardKeepScore(
     !installedSameDefinition &&
     runnerCardProvidesConditionalHqSuccessIceTrash(input, card.definitionId);
   const breakerRoleNeedles = matchingBreakerRoleNeedles(roles);
+  const selfTrashBreaker =
+    input.side === "runner" &&
+    AI_HINTS_BY_CARD.get(card.definitionId)?.breakerProfile?.sideEffects?.includes(
+      "program_trash_risk",
+    ) === true;
+  const hasBreakerRole = breakerRoleNeedles.length > 0 || selfTrashBreaker;
+  const lastSelfTrashBreakerSpare =
+    selfTrashBreaker &&
+    installedSameDefinition &&
+    duplicateCount === 1 &&
+    (input.playerView.own.rig ?? []).filter(
+      (installed) =>
+        installed.definitionId &&
+        AI_HINTS_BY_CARD.get(installed.definitionId)?.breakerProfile,
+    ).length === 1;
   const installedRigRoles =
     input.side === "runner"
       ? (input.playerView.own.rig ?? []).flatMap((rigCard) =>
@@ -151,9 +166,11 @@ export function discardKeepScore(
       : [];
   const installedSameBreakerRole =
     input.side === "runner" &&
-    breakerRoleNeedles.some((needle) =>
-      rolesMatch(installedRigRoles, [needle]),
-    );
+    !lastSelfTrashBreakerSpare &&
+    ((selfTrashBreaker && installedSameDefinition) ||
+      breakerRoleNeedles.some((needle) =>
+        rolesMatch(installedRigRoles, [needle]),
+      ));
   const runnerRedundantBreakerDuplicate =
     input.side === "runner" &&
     installedSameBreakerRole &&
@@ -256,7 +273,7 @@ export function discardKeepScore(
     if (corpAdvancementBurstSupportsVisibleAgenda) baseValue += 420;
     if (corpFundedMatchpointAcceleration) baseValue += 240;
   } else {
-    if (breakerRoleNeedles.length > 0) {
+    if (hasBreakerRole) {
       baseValue += installedSameBreakerRole ? 95 : 210;
     }
     if (runnerEconomyOrPayout)
@@ -277,8 +294,8 @@ export function discardKeepScore(
     baseValue += runnerMatchpointCloseoutBonus;
     if (
       duplicateCount <= 1 &&
-      !installedSameDefinition &&
-      (breakerRoleNeedles.length > 0 ||
+      (!installedSameDefinition || lastSelfTrashBreakerSpare) &&
+      (hasBreakerRole ||
         runnerEconomyOrPayout ||
         rolesMatch(roles, ["memory", "setup", "build_rig", "draw"]) ||
         rolesMatch(roles, ["run_pressure"]) ||
@@ -369,6 +386,9 @@ export function discardKeepScore(
       ...corpAgendaOverflowValue.evidence,
       ...(input.side === "corp" && duplicateCount > 1
         ? [`discard_score:corp_hand_duplicate_count:${duplicateCount}`]
+        : []),
+      ...(lastSelfTrashBreakerSpare
+        ? ["discard_score:runner_last_self_trash_breaker_spare"]
         : []),
       ...(runnerMissingBreakerSearchAccess
         ? ["discard_score:runner_missing_breaker_search_access"]
