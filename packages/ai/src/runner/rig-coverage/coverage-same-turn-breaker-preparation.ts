@@ -1,3 +1,8 @@
+import {
+  runnerInformationProbeKnownPathIsAdmitted,
+  runnerTerminalCentralAccess,
+  runPurposeForEvaluation,
+} from "../../plans/runner-run-purpose";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { runnerCoverageTraceContext } from "./coverage-support";
 import type { AiDecisionInput } from "@netgrid/shared";
@@ -38,8 +43,15 @@ export function runnerSameTurnBreakerPreparation(
     | "runnerCentralPressureCadence"
     | "assessProgramInstallTarget"
   >,
+  // A nominally covered role can still leave the actual path blocked.
+  roleAlreadyInstalled = false,
 ): RunnerCostEffectiveCoverageRecovery | undefined {
-  const currentRouteIsCostBlocked =
+  const openingPath =
+    roleAlreadyInstalled &&
+    evaluation.pathPassability === "blocked_missing_coverage" &&
+    !!evaluation.missingCoverage?.length;
+  const needsNewRoute =
+    openingPath ||
     evaluation.pathPassability === "blocked_unpayable" ||
     (evaluation.pathPassability === "blocked_by_visible_damage_hand_buffer" &&
       Number.isSafeInteger(evaluation.pathCost) &&
@@ -49,14 +61,14 @@ export function runnerSameTurnBreakerPreparation(
     evaluation.runActionProjection?.sourceKind !== "basic_action" ||
     evaluation.knownAccessState === "known_no_current_payoff" ||
     evaluation.accessPayoff === "known_low_value" ||
-    (!currentRouteIsCostBlocked &&
+    (!needsNewRoute &&
       (evaluation.accessPayoffContestable === false || evaluation.score <= 0))
   )
     return undefined;
   if (
     central &&
     (!["hq", "rd"].includes(evaluation.targetServerId) ||
-      (!currentRouteIsCostBlocked &&
+      (!needsNewRoute &&
         (evaluation.pathPassability !== "reachable" ||
           (evaluation.recommendation !== "run_now" &&
             evaluation.recommendation !== "run_if_free") ||
@@ -101,9 +113,10 @@ export function runnerSameTurnBreakerPreparation(
   );
   const currentCost = currentPath.visibleBreakCost;
   if (
-    !currentPath.canReachAccess ||
-    !Number.isSafeInteger(currentCost) ||
-    currentCost! <= 0
+    !openingPath &&
+    (!currentPath.canReachAccess ||
+      !Number.isSafeInteger(currentCost) ||
+      currentCost! <= 0)
   )
     return undefined;
   const runClicks = actionClickCost(runAction);
@@ -172,24 +185,23 @@ export function runnerSameTurnBreakerPreparation(
         cost! < 0
       )
         return [];
-      const savings = currentCost! - cost!;
       const total = install.creditCost + cost! + runCredits;
-      // Preserve the cost envelope of the existing route. Unseen encounters and
-      // access reserves are still evaluated by the parent after installation.
-      if (savings <= 0 || install.creditCost + cost! > currentCost!) return [];
-      // A new central preparation must also beat its forgone basic-credit
-      // clicks on this one known path, without assuming a second future run.
-      if (central && savings <= install.creditCost + install.clickCost)
-        return [];
+      // Only an already traversable path has a comparable break price.
+      if (!openingPath) {
+        const savings = currentCost! - cost!;
+        if (savings <= 0 || install.creditCost + cost! > currentCost!)
+          return [];
+        if (central && savings <= install.creditCost + install.clickCost)
+          return [];
+      }
       if (
         input.playerView.own.clicks < install.clickCost + runClicks ||
         input.playerView.own.credits < total ||
-        (!currentRouteIsCostBlocked &&
-          evaluation.stealOrTrashAffordable === false)
+        (!needsNewRoute && evaluation.stealOrTrashAffordable === false)
       )
         return [];
       let sameTurnRunConversion: RunnerCostEffectiveCoverageRecovery["sameTurnRunConversion"];
-      if (currentRouteIsCostBlocked || central) {
+      if (needsNewRoute || central) {
         // Current liquidity is not a veto on a cheaper, complete same-turn
         // route. Requote that exact basic run after the native installation.
         // Unknown encounters retain the parent's reserve and hand-buffer
@@ -213,11 +225,11 @@ export function runnerSameTurnBreakerPreparation(
           },
         };
         const targetParams = { input: projectedInput, deckCapabilities: deck };
-        // A cheaper central route must retain the current damage buffer after
+        // A new central route must retain the current damage buffer after
         // spending the held card. Breaking the ICE does not replenish grip.
         if (
           central &&
-          currentRouteIsCostBlocked &&
+          needsNewRoute &&
           projectedInput.playerView.own.gripOrHq.length <
             runnerDamageThreatAssessment(projectedInput).flatlineRisk
               .recommendedHandFloor
@@ -229,12 +241,25 @@ export function runnerSameTurnBreakerPreparation(
           targetServerId: server.id,
         });
         const projectedTarget = runQuote?.target;
+        // Opening a path is only useful if its parent would pay for this run.
+        // An expensive look at unknown HQ can still be declined after installation.
+        if (
+          openingPath &&
+          central &&
+          projectedTarget &&
+          runPurposeForEvaluation(projectedTarget) === "information" &&
+          !runnerInformationProbeKnownPathIsAdmitted(
+            projectedTarget,
+            runnerTerminalCentralAccess(projectedInput, projectedTarget),
+          )
+        )
+          return [];
         const projectedCandidates = candidates.filter(
           (candidate) => candidate.actionId !== install.actionId,
         );
         const projectedEconomy = runQuote?.economy;
         const projectedFunding =
-          !central && projectedTarget && projectedEconomy
+          !central && !openingPath && projectedTarget && projectedEconomy
             ? services.runnerRunFundingSupport(
                 projectedInput,
                 projectedEconomy,
@@ -256,6 +281,7 @@ export function runnerSameTurnBreakerPreparation(
         // that leaves more cash after the same known path and access.
         const parentBudgetPreserved =
           central &&
+          projectedEconomy !== undefined &&
           projectedTarget !== undefined &&
           projectedTarget.pathPassability === "reachable" &&
           (projectedTarget.recommendation === "run_now" ||
@@ -266,9 +292,16 @@ export function runnerSameTurnBreakerPreparation(
             projectedInput,
             projectedTarget,
           ) &&
-          projectedTarget.creditsAfterRun >= evaluation.creditsAfterRun &&
-          projectedTarget.prerunReserveQuote.creditsAfterKnownPath >=
-            evaluation.prerunReserveQuote!.creditsAfterKnownPath;
+          (openingPath
+            ? services.runnerRunTargetCanConvertNow(
+                projectedInput,
+                projectedEconomy,
+                projectedTarget,
+                projectedCandidates,
+              )
+            : projectedTarget.creditsAfterRun >= evaluation.creditsAfterRun &&
+              projectedTarget.prerunReserveQuote.creditsAfterKnownPath >=
+                evaluation.prerunReserveQuote!.creditsAfterKnownPath);
         if (
           !projectedTarget ||
           !projectedEconomy ||
@@ -298,7 +331,7 @@ export function runnerSameTurnBreakerPreparation(
           input.playerView.own.credits < total + stealCredits
         )
           return [];
-        if (currentRouteIsCostBlocked)
+        if (needsNewRoute)
           sameTurnRunConversion = {
             targetRunActionId: evaluation.actionId,
             requiredCredits: fundedConversion
@@ -323,13 +356,16 @@ export function runnerSameTurnBreakerPreparation(
           targetDefinitionId: breaker.cardId,
           recoveryMode: "install_visible_answer" as const,
           sameTurnPreparation: true as const,
+          ...(openingPath ? { installActionId: install.actionId } : {}),
           ...(sameTurnRunConversion ? { sameTurnRunConversion } : {}),
           evidenceCodes: [
             ...projection.removedIds.map(
               (id) => `same_turn_breaker_preparation_memory_sacrifice:${id}`,
             ),
             `same_turn_breaker_preparation:${server.id}`,
-            `same_turn_breaker_preparation_current_known_cost:${currentCost}`,
+            openingPath
+              ? "same_turn_breaker_preparation_opens_blocked_path"
+              : `same_turn_breaker_preparation_current_known_cost:${currentCost}`,
             `same_turn_breaker_preparation_projected_known_cost:${cost}`,
             `same_turn_breaker_preparation_install_cost:${install.creditCost}`,
             `same_turn_breaker_preparation_total_known_cost:${total}`,

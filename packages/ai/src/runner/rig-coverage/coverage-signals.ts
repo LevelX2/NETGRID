@@ -379,6 +379,7 @@ export function uniqueCoverageGaps(
       coverageKindForAssessment(evaluation) ??
       missingBreakerCoverageKind(input.playerView, evaluation.targetServerId);
     const role = planFirstCoverageRole(preciseCoverage);
+    const roleInstalled = runnerRolesCoverCoverageGap([...installedRoles], role);
     const costRecovery =
       runnerSameTurnBreakerPreparation(
         input,
@@ -386,6 +387,7 @@ export function uniqueCoverageGaps(
         evaluation,
         deckCapabilities,
         services,
+        roleInstalled,
       ) ??
       runnerCostEffectiveCoverageRecovery(
         input,
@@ -409,17 +411,16 @@ export function uniqueCoverageGaps(
       continue;
     }
     const requiredRole = coverageDevelopment?.requiredRole ?? role;
+    const opensBlockedPath =
+      costRecovery?.sameTurnPreparation === true &&
+      evaluation.pathPassability === "blocked_missing_coverage";
     const terminalRemoteCoverageThreat =
       runnerCoverageGapIsTerminalRemoteThreat(input, evaluation);
     const terminalRemotePatternThreat =
       terminalContestThreat?.remoteServerIds.includes(
         evaluation.targetServerId,
       ) === true;
-    if (
-      runnerRolesCoverCoverageGap([...installedRoles], requiredRole) &&
-      !coverageDevelopment
-    )
-      continue;
+    if (roleInstalled && !coverageDevelopment) continue;
     const installActionValues = runnerCoverageInstallActionValues(
       input,
       candidates,
@@ -547,7 +548,7 @@ export function uniqueCoverageGaps(
         : Math.max(0, fundingTargetCredits - input.playerView.own.credits);
     const baseGapId = coverageUpgrade
       ? `coverage:${requiredRole}:upgrade:${evaluation.targetServerId}`
-      : costRecovery
+      : costRecovery && !opensBlockedPath
         ? `coverage:${requiredRole}:efficiency:${evaluation.targetServerId}`
         : `coverage:${requiredRole}`;
     const requesterModuleId =
@@ -588,7 +589,7 @@ export function uniqueCoverageGaps(
         evaluation.accessPayoff !== "known_low_value");
     const needKind = coverageUpgrade
       ? ("coverage_upgrade" as const)
-      : costRecovery
+      : costRecovery && !opensBlockedPath
         ? ("cost_ineffective_coverage" as const)
         : ("missing_coverage" as const);
     const gapId =
@@ -615,7 +616,7 @@ export function uniqueCoverageGaps(
           }
         : {}),
       priorityClass:
-        sameTurnRunConversion !== undefined ||
+        (sameTurnRunConversion !== undefined && !opensBlockedPath) ||
         heapRecoveryPreparation !== undefined ||
         terminalRemoteCoverageThreat
           ? "P2"
