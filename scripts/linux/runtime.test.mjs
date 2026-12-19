@@ -54,6 +54,7 @@ test("isoliert Programm, Datenbank und private Origin vom Entwicklungsprofil", (
 });
 test("übergibt Mailkonfiguration nur dem Spielserver", () => {
   const mail = {
+    NETGRID_ACCOUNT_EMAIL: "required",
     NETGRID_SMTP_HOST: "127.0.0.1",
     NETGRID_SMTP_PORT: "25",
     NETGRID_SMTP_FROM: "einladung@example.org",
