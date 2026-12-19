@@ -396,8 +396,8 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
           ),
       },
       actions: {
-        buildLegalAction: (side, type, label, source, costs, payload) =>
-          action(state, side, type, label, source, costs, payload),
+        buildLegalAction: (side, type, label, source, costs, payload, metadata) =>
+          action(state, side, type, label, source, costs, payload, metadata),
       },
       encounter: {
         encounterResolutionHost: () => encounterResolutionHostForState(state),

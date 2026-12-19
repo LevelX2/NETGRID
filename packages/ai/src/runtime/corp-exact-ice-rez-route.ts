@@ -593,6 +593,25 @@ function currentInnerBypassContinuation(params: {
   };
 }
 
+/** Bind the net income in the current planning step to the same Defense quote. */
+export function currentCostlessCorpIceRezGain(
+  input: AiDecisionInput,
+  candidate: ActionSemanticCandidate,
+): number | undefined {
+  const position = input.playerView.run?.position;
+  if (candidate.actionType !== "rez_ice" || position?.kind !== "ice")
+    return undefined;
+  const targetServerId = position.serverId;
+  const sourceCard = input.playerView.servers.find(
+    (server) => server.id === targetServerId,
+  )?.ice[position.iceIndex];
+  if (!sourceCard) return undefined;
+  const binding = { input, candidate, sourceCard, targetServerId };
+  const costs = readExactInstalledCorpIceRezQuote(binding);
+  if (!costs) return undefined;
+  return readCostlessImmediateCorpIceCreditGain({ ...binding, ...costs });
+}
+
 /** Credit conversion is a fact of the offered rez; Defense remains its owner. */
 function readCostlessImmediateCorpIceCreditGain(params: {
   input: AiDecisionInput;
