@@ -48,14 +48,17 @@ nicht: `bid + min(cash - bid, loss)` ist monoton.
 
 ## Sofortiger Aktionsverlust und direkter Stopp
 
-Sanduhr / Hourglass (705, MW-C44) verwendet `runner_lose_actions` und
-`end_the_run` in derselben einzelnen Modussubroutine. Der gemeinsame
-Zustandsowner `loseRunnerActions` begrenzt den Abzug auf den vorhandenen
-Aktionsvorrat. Null bleibt ein legaler wirkungsloser Modus. Der Verlust
-verbraucht keine ausgeführte Aktion, reduziert keine Aktionssperren, erzeugt
-keine Schuld für den nächsten Zug und beendet den Run nicht.
-Ausführung und Optionsquote verwenden denselben Owner; `runnerActionsLost`
-nennt den tatsächlichen Betrag einschließlich null.
+Sanduhr / Hourglass (705, MW-C44) hat zwei Subroutinen. Die erste
+(`runner_lose_actions`) nimmt dem Runner eine verbleibende Aktion, sofern
+vorhanden. Sie erzeugt keine Schuld für den nächsten Zug. Bei der zweiten
+entscheidet die Korp zwischen dem Verlust von bis zu 2 Runner-Credits und
+Überlastung zum Beenden des Runs.
+
+Öffnet dasselbe Ereignis die Moduswahl und enthält bereits aufgelöste
+Subroutinen, zeigt die Chronik die offene Frage und deren vorhergehende
+Effekte. Nach der passenden Antwort entfällt nur die Frage. Der tatsächliche
+Aktionsverlust einschließlich null bleibt neben der gewählten Folge sichtbar.
+Eine reine Modusfrage ohne weitere Folge wird vom Ergebnis ersetzt.
 
 Der Modusowner übergibt ein direktes `runShouldEnd` nach der Kostenbezahlung
 an den normalen Runabschluss. Eine danach offene Überlastungseinnahme

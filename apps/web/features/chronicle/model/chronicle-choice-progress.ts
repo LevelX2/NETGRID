@@ -341,12 +341,17 @@ export function chronicleChoiceProgressProjection(
       (progress.actionType ?? previous.type) === "continue_run" &&
       progress.encounterContinue === true &&
       progress.subroutineModeChoiceOpened === true &&
+      (outcome.actionType ?? result.type) === "resolve_choice" &&
+      typeof progress.subroutineIndex === "number" &&
       typeof outcome.subroutineModeSelected === "string" &&
       sameSource("sourceDefinitionId") &&
-      progress.subroutineIndex === outcome.subroutineIndex &&
-      !hasSeparateOutcome(progress)
-    )
-      supersededByEventId[previous.eventId] = result.eventId;
+      progress.subroutineIndex === outcome.subroutineIndex
+    ) {
+      // Earlier subroutines can resolve in the same event that opens the mode.
+      if (hasSeparateOutcome(progress))
+        removePrompt("subroutineModeChoiceOpened");
+      else supersededByEventId[previous.eventId] = result.eventId;
+    }
 
     for (const [prefix, ability, serverKey, resultServerKey] of [
       [

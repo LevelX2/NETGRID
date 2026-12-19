@@ -100,8 +100,15 @@ function standaloneRezFixture() {
     .flatMap((server) => server.root)
     .find((entry) => entry.instanceId === instanceId)!;
   expect(action).toBeDefined();
-  expect(card).toMatchObject({ title: "Reserve Substation", rezzed: false });
-  return { view, action, card };
+  const definition = publicCards.find(
+    (entry) => entry.cardDefinitionId === 657,
+  )!;
+  expect(card).toMatchObject({
+    definitionId: definition.cardDefinitionId,
+    title: definition.title,
+    rezzed: false,
+  });
+  return { view, action, card, definition };
 }
 
 function StandaloneAction({
@@ -365,13 +372,10 @@ describe("shared card-context action labels", () => {
 
   for (const locale of APP_LOCALES) {
     it.each(APP_LOCALES)(
-      `renders the real Reservestation menu in ${locale} with %s cards`,
+      `renders the real ICE reserve asset menu in ${locale} with %s cards`,
       (cardLanguage) => {
-        const { view, action, card } = standaloneRezFixture();
+        const { view, action, card, definition } = standaloneRezFixture();
         const before = structuredClone(view);
-        const definition = publicCards.find(
-          (entry) => entry.cardDefinitionId === 657,
-        )!;
         const html = renderToStaticMarkup(
           <IntlProvider
             locale={locale}
@@ -411,11 +415,11 @@ describe("shared card-context action labels", () => {
           /<button[^>]*data-testid="card-action-button"[^>]*>[\s\S]*?<\/button>/,
         )?.[0];
         expect(menuButton).toContain(`aria-label="${rezLabels[locale]}"`);
-        expect(menuButton).not.toContain("Reserve Substation");
-        expect(menuButton).not.toContain("Reservestation");
+        expect(menuButton).not.toContain(definition.title);
+        expect(menuButton).not.toContain(definition.localizations!.de!.title!);
         expect(menuButton).toContain('data-action-type="rez_card"');
         const title =
-          cardLanguage === "de" ? "Reservestation" : "Reserve Substation";
+          definition.localizations?.[cardLanguage]?.title ?? definition.title;
         expect(html).toContain(`class="cardTitle">${title}</span>`);
         const fullLabel =
           locale === "de" ? `${title} rezzen` : `${rezLabels[locale]} ${title}`;
