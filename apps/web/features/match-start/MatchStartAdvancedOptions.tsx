@@ -218,13 +218,16 @@ export function MatchStartAdvancedOptions({
           </small>
         </label>
 
-        <label>
-          Seed
-          <input
-            value={seed}
-            onChange={(event) => onSeed(event.target.value)}
-          />
-        </label>
+        {!isHumanVsHuman && (
+          <label>
+            Seed
+            <input
+              data-testid="match-seed"
+              value={seed}
+              onChange={(event) => onSeed(event.target.value)}
+            />
+          </label>
+        )}
 
         {isHumanVsHuman ? (
           <label>

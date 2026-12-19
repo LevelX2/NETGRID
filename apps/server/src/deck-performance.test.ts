@@ -199,7 +199,6 @@ it("ignores a credit click undone by two humans before the final save", async ()
   try {
     const game = await service.createMatch({
       hostSide: "corp",
-      seed: "measurement-undo",
     });
     const matchId = game.matchId;
     const joined = await service.joinMatch(matchId, {

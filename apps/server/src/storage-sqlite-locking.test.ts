@@ -57,7 +57,7 @@ describe("SQLite locking resilience", () => {
       reader.exec("BEGIN");
       reader.prepare("SELECT COUNT(*) FROM storage_meta").get();
       await expect(
-        service.createMatch({ hostSide: "runner", seed: "reader-overlap" }),
+        service.createMatch({ hostSide: "runner" }),
       ).resolves.toMatchObject({ matchId: expect.any(String) });
       reader.exec("ROLLBACK");
       reader.close();
@@ -66,7 +66,7 @@ describe("SQLite locking resilience", () => {
       writer = new DatabaseSync(dbPath);
       writer.exec("BEGIN IMMEDIATE");
       await expect(
-        service.createMatch({ hostSide: "runner", seed: "writer-lock" }),
+        service.createMatch({ hostSide: "runner" }),
       ).rejects.toMatchObject({
         name: "StorageError",
         code: "storage_temporarily_unavailable",
@@ -77,7 +77,7 @@ describe("SQLite locking resilience", () => {
       writer.close();
       writer = undefined;
       await expect(
-        service.createMatch({ hostSide: "runner", seed: "writer-released" }),
+        service.createMatch({ hostSide: "runner" }),
       ).resolves.toMatchObject({ matchId: expect.any(String) });
       expect(await storage.list()).toHaveLength(2);
 

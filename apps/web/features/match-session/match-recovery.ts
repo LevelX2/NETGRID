@@ -107,13 +107,17 @@ export function matchRecovery({
       }
       if (
         reconnected.matchId !== baseSession.matchId ||
-        reconnected.side !== baseSession.side
+        (reconnected.side !== baseSession.side &&
+          reconnected.previousLobbySide !== baseSession.side)
       ) {
         setNotice(localizedUserError({ code: "wrong_session" }));
         return false;
       }
+      if (reconnected.side !== baseSession.side)
+        storage.removeRecent(baseSession, baseSession);
       const nextSession = {
         ...baseSession,
+        side: reconnected.side,
         sessionToken: reconnected.sessionToken,
         reconnectToken: reconnected.reconnectToken,
         webSocketUrl: reconnected.webSocketUrl,

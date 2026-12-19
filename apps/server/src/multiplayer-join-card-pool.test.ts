@@ -15,7 +15,6 @@ async function invitation(cardPool: MatchCardPool, isPublic = false) {
   const created = await service.createMatch({
     hostSide: "runner",
     mode: "human_vs_human",
-    seed: "join-card-pool-test",
     isPublic,
     settings: { cardPool },
     participantADecks: {

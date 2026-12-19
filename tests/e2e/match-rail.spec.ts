@@ -88,7 +88,7 @@ test("all panel combinations, two players, live windows, reading position and re
     for (const p of [corp, runner])
       p.on("pageerror", (err) => errors.push(err.message));
     await corp.setViewportSize(desktop);
-    const join = await createHumanVsHumanLobby(corp, "rail-browser", "corp");
+    const join = await createHumanVsHumanLobby(corp, "corp");
     await joinHumanVsHumanLobby(runner, join);
     await readyAndWaitForActive(corp, runner);
     const rail = runner.locator(".rightRail");
