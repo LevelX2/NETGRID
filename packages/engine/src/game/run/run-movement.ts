@@ -74,6 +74,7 @@ export type RunMovementHost = {
       source: LegalAction["source"],
       costs?: LegalAction["costs"],
       payload?: LegalAction["payload"],
+      metadata?: Pick<LegalAction, "executionParameters">,
     ) => LegalAction;
   };
   encounter: {
@@ -313,7 +314,6 @@ export function buildRunnerPostPassFutureStrengthActions(
     serverId: pending.serverId,
     ...(serverLabel ? { serverLabel } : {}),
     strengthBonusAmount: pending.amount,
-    paymentAmount: pending.paymentAmount,
   };
   const actions: LegalAction[] = [];
   if (!host.actions) throw new Error("Post-Pass-Action-Builder fehlt.");
@@ -325,7 +325,8 @@ export function buildRunnerPostPassFutureStrengthActions(
         `${sourceTitle}: Strength-Bonus verhindern (${pending.paymentAmount} Credit)`,
         "game_rule",
         pending.paymentAmount > 0 ? [{ credits: pending.paymentAmount }] : [],
-        { ...basePayload, decision: "pay" },
+        { ...basePayload, decision: "pay", paymentAmount: pending.paymentAmount },
+        { executionParameters: { decision: "pay" } },
       ),
     );
   }
@@ -337,6 +338,7 @@ export function buildRunnerPostPassFutureStrengthActions(
       "game_rule",
       [],
       { ...basePayload, decision: "continue" },
+      { executionParameters: { decision: "continue" } },
     ),
   );
   return actions;

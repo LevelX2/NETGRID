@@ -127,6 +127,15 @@ it("executes that same native rez at the existing Defense owner", () => {
   expect(applied.ok).toBe(true);
   if (!applied.ok) throw Error(JSON.stringify(applied.error));
   expect(applied.state.corp.credits).toBe(state.corp.credits + 2);
+  const planning = result.decisionDebug?.planFirstDecision?.turnPlanning;
+  const line = planning?.consideredLines?.find(
+    (entry) => entry.lineId === planning.selectedLine?.lineId,
+  );
+  expect(line?.firstActionId).toBe(result.actionId);
+  expect(line?.projectedEndState).toMatchObject({
+    creditMinimum: applied.state.corp.credits,
+    creditMaximum: applied.state.corp.credits,
+  });
   expect(validateGameState(applied.state)).toEqual({ ok: true, errors: [] });
   const replay = replayEvents(
     state,

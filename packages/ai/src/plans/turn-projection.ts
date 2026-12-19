@@ -64,6 +64,7 @@ import { currentRunnerPrepaidRunQuote } from "../actions/runner-prepaid-run-fact
 import { exactImmediateHandDelta } from "../actions/action-candidate-facts";
 import { costProfileForAction } from "../actions/action-cost-timing";
 import { projectRunnerEncounterCashCost } from "../actions/runner-encounter-cost-projection";
+import { currentCostlessCorpIceRezGain } from "../runtime/corp-exact-ice-rez-route";
 import { currentRunBypassesIce } from "../run-analysis/current-run-bypass";
 import { visibleRunnerRunOnlyCredits } from "../run-analysis/visible-run-credit-budget";
 import type {
@@ -178,6 +179,8 @@ export type BoundCurrentStepProjection = {
   encounterEntryCreditDelta?: ProjectionValueRange;
   /** Current bound standard gain after allocation, before Engine debt settlement. */
   corpStandardCreditGain?: number;
+  /** Engine-quoted net change; credit interception is already settled. */
+  corpNetRezCreditGain?: number;
   /** Actual current Runner gain, quoted by the native credit owner. */
   runnerCreditGain?: number;
   handCountDelta?: number;
@@ -248,6 +251,22 @@ export function boundCurrentStepProjection(
   )
     return undefined;
 
+  if (
+    input.side === "corp" &&
+    action.type === "rez_ice" &&
+    cost.creditCost === 0 &&
+    cost.clickCost === 0 &&
+    cost.additionalCosts.length === 0
+  ) {
+    const gain = currentCostlessCorpIceRezGain(input, candidate);
+    if (gain !== undefined)
+      return {
+        liquidCreditCost: 0,
+        corpNetRezCreditGain: gain,
+        boundaryKind: "engine_continuation",
+        immediateOutcomeCodes: ["bound_costless_ice_rez_income"],
+      };
+  }
   const run = input.playerView.run;
   if (
     input.side === "runner" &&
@@ -1501,6 +1520,8 @@ export function exactCreditDelta(
   currentStepProjection?: BoundCurrentStepProjection,
   corpCreditGainDebt = 0,
 ): number {
+  if (currentStepProjection?.corpNetRezCreditGain !== undefined)
+    return currentStepProjection.corpNetRezCreditGain;
   if (currentStepProjection?.runnerCreditGain !== undefined)
     return (
       currentStepProjection.runnerCreditGain -

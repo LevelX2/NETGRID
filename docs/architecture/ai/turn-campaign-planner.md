@@ -219,6 +219,11 @@ der festen Basisaktion), erzeugen keine zusätzliche Invocation-Bindung. Der
 Beobachtungspfad verwendet dieselben expliziten Selektoren wie das ursprüngliche
 Angebot. Native Regressionen setzen nach der Anwendung mit warmer Planung fort.
 
+Im Fenster zum Aufheben eines Stärkebonus nach dem Passieren bindet die
+Engine beide Fortsetzungen mit `executionParameters.decision`. Zahlen und
+Zulassen bleiben damit auch bei gleichem Server und Aktionstyp getrennt.
+Nur die Zahlungsvariante trägt `paymentAmount`.
+
 Für Mengenvarianten bestimmt `actionAmountParameterKey` in
 [`legal-actions.ts`](../../../packages/shared/src/legal-actions.ts) das Feld des
 Angebots. Die Engine deklariert es beim Aktionsaufbau. Beide KI-Eingaben prüfen
@@ -400,6 +405,12 @@ Engine-Frame weitergeplant. Bewertung und Actionwahl bleiben beim Run-Window-
 Owner. `plans/restricted-maintenance-break-payment.native.test.ts` prüft die
 aktuelle Aufteilung, echte Zahlung und Replay sowie falsche Anteile, geleerte
 Quellen und veraltete Bindungen.
+
+Beim kostenlosen Aufdecken von ICE erhält die Zugprojektion denselben
+aktuellen, an Quelle und Position gebundenen Nettozufluss aus
+`creditGainOnRez` wie die Verteidigungsbewertung. Die Engine hat
+eine etwaige Abschöpfung bereits berücksichtigt. Die Folgeplanung beginnt
+mit dem nächsten tatsächlichen Zustand.
 
 Bei einer normalen Fortsetzung aus `run.jack_out_window` zu einem bekannten
 aktivierten ICE berücksichtigt die Projektion die bereits sichtbare
