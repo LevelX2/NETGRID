@@ -578,6 +578,10 @@ export type {
   ApiServerWireMessage,
   ApiServicePayload,
   ApiSidePayload,
+  BoardCardOrder,
+  BoardCardOrders,
+  BoardCardOrderSubmission,
+  BoardCardZone,
 } from "./api-contracts";
 export {
   SIDE_PAYLOAD_EVENT_TAIL_LIMIT,

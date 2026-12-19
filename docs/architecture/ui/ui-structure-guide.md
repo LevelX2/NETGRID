@@ -308,6 +308,22 @@ Die Auswahlknöpfe bleiben im sichtbaren Kartenstreifen. Bei vielen Karten
 bleibt der horizontale Abstand mindestens 38 Pixel. Überlange Hände lassen
 sich horizontal scrollen.
 
+## Karten mit der Maus anordnen
+
+Im laufenden Spiel teilen sich Hand, Handfächer und die drei Rig-Reihen
+des Runners die Bedienung über `useBoardCardRows`. Ziehen beginnt nach
+sieben Pixeln horizontaler Bewegung, bei mehreren Zeilen auch vertikal.
+Die übrigen Karten weichen aus und die markierte Lücke zeigt die Einfügestelle.
+Erst das Loslassen innerhalb des Bereichs bestätigt die neue Anordnung.
+Escape, Loslassen außerhalb und Fokusverlust brechen den Vorgang ab.
+Kartenknöpfe für Aktionen und Auswahlen bleiben eigenständig bedienbar.
+
+Die Darstellung folgt den [Reihen der Partie](../live-match/README.md#anordnung-von-hand-und-runner-rig).
+Positionsangaben in Menüs folgen den sichtbaren Plätzen. Exemplarnummern
+gleicher Karten beruhen auf der ursprünglichen Reihenfolge der aktuellen
+Karten und wandern beim Verschieben mit. Ziele, Marker und gehostete Karten
+bleiben an ihre Instanz gebunden.
+
 ## Kartengrößen im Spielfeld
 
 Für Hand, Archiv, Stack/Ablage, Forts, Rig und Spezialzonen legt der

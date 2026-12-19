@@ -2,6 +2,7 @@ import {
   choiceOptionPresentationForEngineKey,
   choiceOptionServerForEngineKey,
   type LegalAction as EngineLegalAction,
+  type BoardCardOrders,
   type OfferedChoiceOption,
   type OfferedChoiceRequest,
   type OfferedLegalAction,
@@ -26,6 +27,8 @@ export type PlayerView = Omit<
 > & {
   pendingChoice?: VisibleChoiceRequest;
   legalActions: LegalAction[];
+  /** Position labels only. Choice and action bindings retain native order. */
+  cardOrders?: BoardCardOrders;
 };
 export type SelectionId = string | number;
 

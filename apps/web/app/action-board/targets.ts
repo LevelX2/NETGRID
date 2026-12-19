@@ -6,6 +6,7 @@ import {
 import type { AppLocale } from "../../i18n/locale";
 import { runnerRigForView, runnerRigCardInstanceMarker } from "./breakers";
 import { isConcealedRunnerResourceCard } from "./zones";
+import { displayedHand, displayedRig } from "../../lib/card-order";
 import { actionPresentationText } from "../../i18n/action-presentation";
 import { localizedServerDisplayLabel } from "./servers";
 import { visibleActionCards } from "./references";
@@ -34,7 +35,7 @@ function traceSuccessResourceTargetDetail(
       action.payload.hiddenResourceSlotId !== ref
     )
       throw Error("card_action_trace_hidden_slot_missing");
-    const hidden = rig.filter(isConcealedRunnerResourceCard);
+    const hidden = displayedRig(rig, view.cardOrders).filter(isConcealedRunnerResourceCard);
     const position = hidden.findIndex(
       (candidate) => candidate.instanceId === ref,
     );
@@ -110,7 +111,7 @@ export function sparePartTargetDetail(
     return null;
   const cards =
     trade && action.payload?.reserveTradeFromZone === "grip"
-      ? view.own.gripOrHq
+      ? displayedHand(view)
       : view.own.heapOrArchives;
   const target = cards.find(
     (c) => c.instanceId === action.payload?.targetCardId,
@@ -136,7 +137,7 @@ export function sparePartTargetDetail(
     const duplicates =
       view.own.gripOrHq.filter((c) => c.definitionId === material.definitionId)
         .length > 1;
-    return `${targetLabel} · ${actionPresentationText(locale, "actionTrashReserveMaterial", { card: duplicates ? `${name} · ${view.own.gripOrHq.indexOf(material) + 1}` : name })}`;
+    return `${targetLabel} · ${actionPresentationText(locale, "actionTrashReserveMaterial", { card: duplicates ? `${name} · ${displayedHand(view).indexOf(material) + 1}` : name })}`;
   }
   return targetLabel;
 }
@@ -167,7 +168,7 @@ function programSwapActionTargetDetail(
       card.title;
     if (!title)
       throw new Error("card_action_program_swap_target_title_missing");
-    const zone = [view.own.gripOrHq, view.own.rig ?? []].find((cards) =>
+    const zone = [displayedHand(view), displayedRig(view.own.rig ?? [], view.cardOrders)].find((cards) =>
       cards.includes(card),
     );
     return zone &&
@@ -336,7 +337,7 @@ export function actionTargetDetail(
     action.payload?.cardImplementationEffectKind ===
       "expose_concealed_runner_resource"
   ) {
-    const options = runnerRigForView(view).filter(
+    const options = displayedRig(runnerRigForView(view), view.cardOrders).filter(
       isConcealedRunnerResourceCard,
     );
     const index = options.findIndex(

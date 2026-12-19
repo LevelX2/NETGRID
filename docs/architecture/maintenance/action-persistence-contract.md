@@ -42,6 +42,17 @@ Zweckdomäne, Argumentform, fortlaufende Datensätze und den zugehörigen
 Zähler beim Schreiben und Lesen. Der Leseweg stellt die Engine-Datensätze
 wieder her und bezieht die Historie aus `engine_events`.
 
+Die Darstellungsreihenfolge steht in `matches.record_json` unter
+`cardOrders`. Die Schlüssel `corp` und `runner` trennen die privaten Hände,
+`program`, `hardware` und `resource` halten die gemeinsamen Rig-Reihen.
+Eine Reihe speichert ihre Revision und die Instanz-IDs. Ohne gespeicherte
+Reihe gilt die Reihenfolge der Engine. Für eine reine Sortierung lädt
+`loadForConnection` die Basis. `saveCardOrders` aktualisiert ausschließlich
+das JSON-Feld und prüft MatchVersion, StateVersion und das unveränderte
+Ausgangs-JSON im selben SQL-Befehl. Spielaktionen und Undo schreiben die
+angepassten Reihen zusammen mit dem neuen Zustand. Für die Sichtbarkeit gilt
+der [Vertrag zur Anordnung](../live-match/README.md#anordnung-von-hand-und-runner-rig).
+
 Ein Match adressiert seinen Initialsnapshot mit 1. Gerade IDs binden
 Vor-Aktionssnapshots an die Nummer des Übergangs, ungerade IDs oberhalb
 von 1 binden Diagnose-Snapshots an die Nummer des KI-Versuchs. Ein

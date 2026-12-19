@@ -47,6 +47,14 @@ export function applyMatchMessage(
   const activeSession = source.session;
   if (!activeSession || !sessionState.isCurrent(source)) return;
   const previousView = sessionState.getSnapshot().view;
+  if (message.type === "card_order_update") {
+    sessionState.updateCardOrder(message.payload, source);
+    return;
+  }
+  if (message.type === "card_order_rejected") {
+    setMatchNotice({ text: localizedUserError(message.payload) });
+    return;
+  }
   if (message.type === "lobby_update" || message.type === "state_update") {
     if (!sessionState.acceptView(message.payload, source)) return;
   }
