@@ -127,6 +127,10 @@ export type VisibleCard = {
    * it differs from strength; absence means unchanged strength. Retains hosted,
    * counter, turn and run modifiers; known installed Runner programs only. */
   strengthAfterEncounter?: number;
+  /** Positive excess wear hidden by the strength floor. Absent means zero.
+   * The boundary value excludes expiring pumps and encounter modifiers. */
+  strengthDebt?: number;
+  strengthDebtAfterEncounter?: number;
   /** Current conditional encounter contribution, included in strength.
    * Explicit zero when the public rig contains a conditional strength source. */
   conditionalEncounterStrength?: number;
