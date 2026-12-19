@@ -41,6 +41,11 @@ import {
 } from "../../run-analysis/visible-subroutine-semantics";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { currentRunPathContext } from "../../run-analysis/current-run-path-context";
+import {
+  fixedFullBreakWear,
+  ownsPriorBreaks,
+  sourceConsumptionCost,
+} from "../../run-analysis/breaker-wear";
 import { assessRunnerVisibleEncounterResponses } from "../../run-analysis/runner-corp-encounter-response";
 
 /** Quote the access-only payment before testing the bound continuation reserve.
@@ -185,13 +190,27 @@ export function pureEndRunEncounterPayment(
     const pumped = runnerRigAfterEncounter([breaker], {
       [breaker.instanceId]: breaker.strength + gain,
     })[0]!;
+    const {
+      strengthDebt: _spent,
+      strengthDebtAfterEncounter: _expired,
+      ...boosted
+    } = pumped;
     return completeEncounterAfterFixedPayment(
       input,
       action,
       new Set(),
       rig.map((card) =>
         card.instanceId === breaker.instanceId
-          ? { ...pumped, strengthAfterEncounter: boundaryStrength }
+          ? {
+              ...boosted,
+              strengthAfterEncounter: boundaryStrength,
+              ...(breaker.strengthDebt
+                ? { strengthDebt: breaker.strengthDebt }
+                : {}),
+              ...(boundary?.strengthDebt
+                ? { strengthDebtAfterEncounter: boundary.strengthDebt }
+                : {}),
+            }
           : card,
       ),
     );
@@ -323,10 +342,28 @@ export function quoteEncounterAfterFixedPayment(
     ice.effectiveRunQuote!.conditionalEncounterEffects?.length
   )
     return undefined;
+  const total = ice.effectiveRunQuote!.subroutines.length;
+  const priorSource =
+    fixedBreak?.sourceCardInstanceId ??
+    Object.values(
+      input.playerView.run?.brokenSubroutineBreakerByIndex ?? {},
+    )[0];
+  const actualBreaks = fixedBreak
+    ? breakSubroutineIndexesForAction(action)
+    : new Set<number>();
+  const boundSource =
+    priorSource &&
+    [...next].every((i) => actualBreaks.has(i)) &&
+    ownsPriorBreaks(input, total, complete, priorSource)
+      ? priorSource
+      : null;
   const path = assessKnownRezzedIcePath(
     [
       {
         ...ice,
+        ...(remaining.length < total
+          ? { fullBreakRestrictedToSource: boundSource }
+          : {}),
         effectiveRunQuote: {
           ...ice.effectiveRunQuote!,
           subroutines: remaining,
@@ -376,6 +413,9 @@ export function quoteEncounterAfterFixedPayment(
         rig,
         path.carriedBreakerStrengthAfterPath,
         path.maintenanceSourceIds,
+        remaining.length
+          ? path.sourceStrainAfterPath
+          : fixedFullBreakWear(input, ice, complete, boundSource),
       ),
       runEndTrashSourceIds: [
         ...new Set([
@@ -484,6 +524,8 @@ export function pureEndRunEncounterEconomics(
     ].filter((id) => !alreadyBound.has(id)),
   );
   const newRunEndTrashSourceCount = newRunEndTrashSources.size;
+  // Preserve the reusable rig on otherwise equivalent routes. The bounded
+  // tie-break remains below both a new source loss and one credit.
   return {
     newRunEndTrashSourceCount,
     totalCost,
@@ -497,6 +539,11 @@ export function pureEndRunEncounterEconomics(
       1 /
         (1 +
           totalCost +
-          newRunEndTrashSourceCount / (1 + newRunEndTrashSourceCount)),
+          sourceConsumptionCost(
+            input,
+            payment.rig,
+            newRunEndTrashSourceCount,
+            path.sourceStrainAfterPath,
+          )),
   };
 }

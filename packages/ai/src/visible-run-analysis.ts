@@ -6,6 +6,7 @@ import {
   conditionalBreakerStrengthsForIce,
 } from "./actions/conditional-icebreaker-strength-quote";
 import { carryProjectedBreakerStrength } from "./run-analysis/visible-run-breaker-path";
+import { applyPathWear } from "./run-analysis/breaker-wear";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import {
   type CardDefinition,
@@ -494,7 +495,12 @@ function compareKnownPathAssessments(
     Number(runnerKnownPathAssessmentIsCostNoAccess(right)) -
       Number(runnerKnownPathAssessmentIsCostNoAccess(left)) ||
     (left.visibleBreakCost ?? 0) - (right.visibleBreakCost ?? 0) ||
-    right.creditsAfterPath - left.creditsAfterPath
+    right.creditsAfterPath - left.creditsAfterPath ||
+    Object.values(left.sourceStrainAfterPath ?? {}).reduce((a, b) => a + b, 0) -
+      Object.values(right.sourceStrainAfterPath ?? {}).reduce(
+        (a, b) => a + b,
+        0,
+      )
   );
 }
 
@@ -630,10 +636,13 @@ function assessKnownRezzedIcePathBranch(
   let consumedBreakerId: string | undefined;
   const maintenanceSourceIds = new Set<string>();
   const carryingBreakerIds = new Set<string>();
+  const wearTotals = new Map<string, number>();
+  const paidBreaks: BreakAssessment[] = [];
   const spendPathBreak = (
     assessment: BreakAssessment,
     encounterRig: VisibleCard[],
   ) => {
+    paidBreaks.push(assessment);
     if (assessment.sourceReturnsToGrip) {
       const index = rigCards.findIndex(
         (card) => card.instanceId === assessment.breakerInstanceId,
@@ -789,6 +798,16 @@ function assessKnownRezzedIcePathBranch(
     assessedKnownIceCount += 1;
     const quote = requireEffectiveRunQuoteForKnownRezzedIce(effectiveIce);
     if (!quote) continue;
+    paidBreaks.length = 0;
+    const finishWear = () =>
+      applyPathWear(
+        paidBreaks,
+        quote.subroutines.length,
+        rigCards,
+        carriedBreakerStrengths,
+        wearTotals,
+        effectiveIce.fullBreakRestrictedToSource,
+      );
     breakerStrengths = conditionalBreakerStrengthsForIce(
       effectiveIce,
       rigCards,
@@ -966,6 +985,7 @@ function assessKnownRezzedIcePathBranch(
           breakersAtRiskOfBeingTrashed.add(assessment.breakerInstanceId);
       }
       fullyBrokenIceInstanceIds.push(effectiveIce.instanceId!);
+      finishWear();
       creditsAfterAvoidingVisibleIceHazards = creditBudget.credits;
       firstKnownIceBreakable = true;
       requiredFullBreakIceIndex = undefined;
@@ -1014,7 +1034,14 @@ function assessKnownRezzedIcePathBranch(
           deflectorContext.allowRandomBreakAttempts,
           breakAssessment,
         );
-        if (alternatives.some((a) => a.sourceEntersMaintenance))
+        if (
+          alternatives.some(
+            (a) =>
+              a.sourceEntersMaintenance ||
+              (a.wear &&
+                accessPreservingBreakCount === quote.subroutines.length),
+          )
+        )
           breakAssessment = options.chooseBreakAlternative(
             `${quote.iceInstanceId}:access`,
             alternatives.map((assessment) => ({
@@ -1716,6 +1743,7 @@ function assessKnownRezzedIcePathBranch(
         newlyQueuedRunPathEffects.push(effect);
       }
     }
+    finishWear();
     activeRunPathEffects = [
       ...effectsForFutureEncounters,
       ...newlyQueuedRunPathEffects,
@@ -1772,6 +1800,9 @@ function assessKnownRezzedIcePathBranch(
       ),
       creditsAfterPath: creditBudget.credits,
       creditBudgetAfterPath: cloneRunnerRunPathCreditBudget(creditBudget),
+      ...(wearTotals.size
+        ? { sourceStrainAfterPath: Object.fromEntries(wearTotals) }
+        : {}),
       carriedBreakerStrengthAfterPath: Object.fromEntries(
         [...carryingBreakerIds].map((id) => [
           id,
@@ -1813,6 +1844,9 @@ function assessKnownRezzedIcePathBranch(
     knownPathBlockedByEtr: false,
     creditsAfterPath: creditBudget.credits,
     creditBudgetAfterPath: cloneRunnerRunPathCreditBudget(creditBudget),
+    ...(wearTotals.size
+      ? { sourceStrainAfterPath: Object.fromEntries(wearTotals) }
+      : {}),
     carriedBreakerStrengthAfterPath: Object.fromEntries(
       [...carryingBreakerIds].map((id) => [
         id,
