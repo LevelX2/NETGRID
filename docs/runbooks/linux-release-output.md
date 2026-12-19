@@ -416,6 +416,35 @@ Anforderung. Die Zuordnung zum Konto wird ab Build `11726` gespeichert.
   persönliche Decks, Einstellungen und Kontostatistiken. Bereits erstellte
   Sicherungen bleiben erhalten.
 
+### Postfix für Einladungen
+
+Für den NETGRID-VPS die folgenden Einstellungen nur dem Dienst
+`netgrid-server` über ein systemd-Drop-in außerhalb des Releaseverzeichnisses
+mitgeben. Die Aktivierung erfolgt beim nächsten freigegebenen Deployment.
+
+```ini
+[Service]
+Environment=NETGRID_SMTP_HOST=127.0.0.1
+Environment=NETGRID_SMTP_PORT=25
+Environment=NETGRID_SMTP_FROM=einladung@netgrid-game.de
+Environment=NETGRID_SMTP_BOUNCE=bounces@netgrid-game.de
+```
+
+Nach Übernahme des Drop-ins systemd neu laden und den Spielserver beim
+Versionswechsel neu starten. Ohne diese Einstellungen bleibt der Versand
+ausgeschaltet. Die [Bedienung und SMTP-Optionen](account-alpha-operations.md#einladungen-per-e-mail)
+gelten auch für andere Betreiber.
+
+Postfix nimmt auf diesem VPS nur lokal über IPv4 an. Er übergibt die Mail
+an OpenDKIM (Selektor `ng202612`) und stellt extern über TLS zu.
+Für die Betriebsprüfung `systemctl is-active postfix@- opendkim`,
+`postfix check`, `opendkim-testkey -d netgrid-game.de -s ng202612 -vvv`
+und `postqueue -p` verwenden. Bei Problemen die lokalen Mailprotokolle
+prüfen. Postfix ordnet lokal erzeugte Rückläufer dem Dienstkonto
+`netgrid` zu. Spätere externe Unzustellbarkeitsmeldungen können über den
+rein lokalen SMTP-Port nicht eingehen. Keine öffentlichen SMTP-Ports für
+den Einladungsversand öffnen.
+
 ### Spielerdaten sichern und zurückspielen
 
 Die Windows-Aufgabe **NETGRID - Spielerdaten in privates OneDrive** läuft um

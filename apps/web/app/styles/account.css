@@ -165,10 +165,29 @@
 .accountIssuedLink {
   display: grid;
   gap: 6px;
+  min-width: 0;
+}
+.accountIssuedLink label {
+  display: grid;
+  gap: 6px;
+}
+.accountIssuedLink input {
+  width: 100%;
+  min-width: 0;
 }
 
 .invitationManager {
   min-width: 0;
+}
+.invitationComposer .invitationTools button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.invitationComposer [role="status"] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--runner);
 }
 .invitationLine,
 .invitationTools,
