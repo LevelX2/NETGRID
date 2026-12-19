@@ -196,6 +196,18 @@ export function createStudioServer(
           );
           const setId = url.searchParams.get("set");
           const { cards, sets, ...info } = edition;
+          const references = url.searchParams.get("references");
+          if (references !== null) {
+            const keys = new Set(references.split(","));
+            json(response, 200, {
+              digest: edition.digest,
+              cards: cards.filter(
+                (card) =>
+                  keys.has(card.id) || (card.number && keys.has(card.number)),
+              ),
+            });
+            return;
+          }
           json(response, 200, {
             ...info,
             sets: sets.map((set) => ({
