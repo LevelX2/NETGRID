@@ -74,8 +74,6 @@ export type CorpRootRezCreditOutcomeImplementation = {
  * below. Remove this container after the final set cutover.
  */
 export type CardMechanicalDefinition = {
-  /** Add persistent ICE counters only after all printed/effective encounter
-   * subroutines were actually broken, optionally by this one source. */
   runnerRunCounterBypass?: {
     counterType: "virus";
     countersPerBypass: number;
@@ -84,7 +82,9 @@ export type CardMechanicalDefinition = {
   };
   corpArchivesIceHost?: { kind: "faceup_archives_ice_at_rez"; maximumPerRez: number; strengthPerHostedIce: number; visibility: "public" };
   corpStartIceConvoy?: { kind: "move_outermost_with_optional_inner_neighbor"; strainPerMovedIce: number; visibility: "public" };
+  /** Award strain after a full break. Only a sole breaker can also wear itself. */
   encounterCompletionIceCounters?: {
+    sourceStrain?: number;
     when: "all_subroutines_broken" | "all_subroutines_broken_by_source";
     counterType: "strain";
     amount: number;
