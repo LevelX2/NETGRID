@@ -132,6 +132,7 @@ const labels: Record<string, string> = {
   cover_cost: "Schutzkosten derselben Zentrale",
   equal: "Kein Unterschied bei den geprüften Merkmalen",
   score_recipient_changed: "Wechsel des Wertungsprojekts",
+  terminal_in_subset: "Spielende und reguläres Zugende getrennt prüfen",
   defense_recipient_changed: "Anderes ICE oder anderes Schutzziel",
   continued: "Auftrag beibehalten",
   better_line: "Besserer Weg",
@@ -316,16 +317,45 @@ function explainChoice(w: W, d: D, lines: string[]) {
         chosen.behind +
         " Punkten Rückstand innerhalb der Toleranz von drei Punkten.",
     );
-  if (!d.open.length) {
+  const subset = d.measuredComparison;
+  if (subset && !subset.scores) {
+    lines.push("", "Keine Teilwertung · " + label(subset.reason) + ".");
+    return;
+  }
+  if (subset?.scores)
     lines.push(
       "",
-      "| Wertbeitrag | " +
-        d.options.map((o) => "#" + o.index).join(" | ") +
-        " |",
-      "| --- |" + d.options.map(() => " ---: |").join(""),
+      "**Nachrechnung der vollständigen Zugenden**",
+      "",
+      "Die folgenden Werte wurden nach der Partie aus den vorhandenen Vorschauen berechnet. Die offenen Wege bleiben unbewertet. Diese Tabelle hatte keinen Einfluss auf die Auswahl.",
+      "",
+      (subset.referenceGap === null
+        ? "Die Vorauswahl ist offen und kann nicht verglichen werden."
+        : "Rückstand der Vorauswahl innerhalb der Teilmenge · " +
+          subset.referenceGap +
+          " Punkte.") +
+        " Spannweite · " +
+        subset.spread +
+        " Punkte.",
     );
-    for (const k of Object.keys(chosen.contributions!)) {
-      const amounts = d.options.map(
+  const rows = subset?.scores
+    ? subset.scores.map((s) => ({
+        index: s.option,
+        contributions: s.components,
+        value: s.value,
+        adjustment: null,
+      }))
+    : d.open.length
+      ? []
+      : d.options;
+  if (rows.length) {
+    lines.push(
+      "",
+      "| Wertbeitrag | " + rows.map((o) => "#" + o.index).join(" | ") + " |",
+      "| --- |" + rows.map(() => " ---: |").join(""),
+    );
+    for (const k of Object.keys(rows[0]!.contributions!)) {
+      const amounts = rows.map(
         (o) =>
           Object.entries(o.contributions!).find(([name]) => name === k)![1],
       );
@@ -334,16 +364,14 @@ function explainChoice(w: W, d: D, lines: string[]) {
           "| " + label(k) + " | " + amounts.map(signed).join(" | ") + " |",
         );
     }
-    if (d.options.some((o) => o.adjustment))
+    if (rows.some((o) => o.adjustment))
       lines.push(
         "| Zusatz des Bewerters | " +
-          d.options.map((o) => signed(o.adjustment!)).join(" | ") +
+          rows.map((o) => signed(o.adjustment!)).join(" | ") +
           " |",
       );
     lines.push(
-      "| **Summe** | " +
-        d.options.map((o) => signed(o.value!)).join(" | ") +
-        " |",
+      "| **Summe** | " + rows.map((o) => signed(o.value!)).join(" | ") + " |",
     );
   }
 }

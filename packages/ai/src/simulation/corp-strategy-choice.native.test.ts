@@ -23,6 +23,7 @@ import {
   type CorpStrategyExperiment,
 } from "../simulation";
 import { standardSnapshot } from "./rd-express.test-support";
+import { compareMeasuredEndings } from "./corp-decision-explanation";
 import {
   simulateCorpProbe,
   type CorpProbeOpening,
@@ -1714,6 +1715,107 @@ describe("Corp strategic offer comparison before commitment", () => {
       expect(
         trial.batch.positionReviews!.find((r) => r.origin === index),
       ).toMatchObject({ reason: "not_offered", offered: null, matched: true });
+    },
+  );
+  it(
+    "reports only comparable measured endings without replacing an open incumbent",
+    { timeout: 120000 },
+    () => {
+      const inputs: CorpStrategicInput[] = [];
+      const trial = run(
+        {
+          ...receipts,
+          earlyDefense: true,
+          defenseVariants: true,
+          planReview: true,
+          goalPressure: true,
+          explainDecisions: true,
+          evaluate(input) {
+            inputs.push(input);
+            return evaluateDeterministicCorpStrategy(input);
+          },
+        },
+        "0758e85281489d6b8eab2dbb5d261d23",
+        setup.deckSnapshots,
+        59,
+      );
+      const index = 58;
+      const call = trial.choices
+        .filter((c) => c.values)
+        .findIndex((c) => c.index === index);
+      expect(call).toBeGreaterThanOrEqual(0);
+      const input = inputs[call]!;
+      const untouched = structuredClone(input);
+      const explanation = explainCorpDecisions(trial.batch);
+      expect(inputs).toHaveLength(trial.choices.filter((c) => c.values).length);
+      expect(input).toEqual(untouched);
+      const w = explanation.find((x) => x.index === index)!;
+      const d = w.decision!;
+      const subset = d.measuredComparison!;
+      expect(d.open.map((o) => o.option)).toEqual([0, 2]);
+      expect(d.reference).toBe(2);
+      expect(d.selected).toBe(d.reference);
+      expect(w.execution.action).toBe(d.options[d.selected]!.binding.action);
+      expect(d.options.every((o) => o.value === 0 && !o.contributions)).toBe(
+        true,
+      );
+      expect(subset).toMatchObject({
+        measured: [1, 3, 4, 5],
+        excluded: [0, 2],
+        referenceCovered: false,
+        referenceGap: null,
+        reason: null,
+      });
+      const keep = subset.measured.map((i) => input.alternatives[i]!);
+      const direct = evaluateDeterministicCorpStrategy({
+        ...input,
+        alternatives: keep,
+      });
+      expect(subset.scores!.map((s) => s.value)).toEqual(direct);
+      expect(subset.scores!.map((s) => s.option)).toEqual(subset.measured);
+      const reversed = [...input.alternatives].reverse();
+      const reverse = compareMeasuredEndings(
+        { ...input, alternatives: reversed },
+        reversed.length - 1 - d.reference,
+      )!;
+      expect(reverse.scores!.map((s) => s.value).reverse()).toEqual(direct);
+      const covered = compareMeasuredEndings(input, subset.measured[0]!)!;
+      expect(covered).toMatchObject({
+        referenceCovered: true,
+        referenceGap: Math.max(...direct) - direct[0]!,
+      });
+      expect(
+        compareMeasuredEndings({ ...input, alternatives: keep }, 0),
+      ).toBeNull();
+      const open = subset.excluded.map((i) => input.alternatives[i]!);
+      expect(
+        compareMeasuredEndings({ ...input, alternatives: open }, 0),
+      ).toBeNull();
+      expect(
+        compareMeasuredEndings(
+          { ...input, alternatives: [...open, keep[0]!] },
+          0,
+        ),
+      ).toBeNull();
+      const first = keep[0]!;
+      const limited = {
+        ...first,
+        outlook: { ...first.outlook!, limited: true },
+      };
+      expect(
+        compareMeasuredEndings(
+          { ...input, alternatives: [...open, limited, keep[1]!] },
+          0,
+        ),
+      ).toMatchObject({ reason: "budget", scores: null });
+      const { outlook, ...missing } = first;
+      expect(outlook).toBeDefined();
+      expect(() =>
+        compareMeasuredEndings(
+          { ...input, alternatives: [...open, missing] },
+          0,
+        ),
+      ).toThrow("missing_outlook");
     },
   );
   it("compares additional funded ICE routes", { timeout: 120000 }, () => {

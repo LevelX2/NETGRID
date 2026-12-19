@@ -40,7 +40,9 @@ Ausschlusszeilen sind keine Zahl einmaliger, spielbarer Alternativen.
    Zugriff, Finanzierung, Ressourcen, Deck, Zeitdruck und Fähigkeiten.
    Eine offene Vorschau genügt zur Enthaltung im ganzen Vergleich. Bei
    `evaluated` und nicht leerem `open` sind die gespeicherten Gleichwerte
-   daher keine Nutzenmessung. Es gibt dann keine Beitragszerlegung.
+   daher keine Nutzenmessung. Die tatsächliche Wahl hat dann keine
+   Beitragszerlegung. Die [Nachrechnung](#nachrechnung-vollständiger-zugenden)
+   für eine Teilmenge bleibt gesondert.
 2. **Gleichstand.** `byValue` behält die Vorauswahl in der Spitzengruppe,
    andernfalls den ersten höchsten Wert. Bei vollständig bekannten Zugenden
    kann `preferEqualTurn` gleich hohe Wege trennen. `ties` nennt pro
@@ -90,6 +92,26 @@ Der konfigurierte Bewerter erhält keine zusätzlichen Felder und wird
 für die Erklärung kein zweites Mal aufgerufen. Die
 [native Gegenprobe](../../../packages/ai/src/simulation/corp-strategy-choice.native.test.ts)
 prüft auch fehlende oder veraltete Beobachtungen.
+
+## Nachrechnung vollständiger Zugenden
+
+Bei einer Enthaltung zeigt `measuredComparison` für mindestens zwei
+vollständige Wege eine getrennte Nachrechnung. Die ursprünglichen
+Angebotsnummern, der Ausgangskontext und die zum Entscheidungszeitpunkt
+abgeleiteten Merkmale bleiben erhalten. Nur die vollständigen Zugenden
+gehen ein. Eine offene Vorauswahl hat keinen messbaren Rückstand.
+Die Nachrechnung enthält weder einen neuen Folgevertrag noch eine
+alternative Auswahl. Der normale Vergleich und seine Gleichstandsregel
+bleiben unverändert.
+
+Für den Vergleich müssen die vollständigen Wege am selben gemessenen
+Runner-Fenster enden und die Reserve decken. Bei einem terminalen
+Spielende oder einer ausgeschöpften Suche in der Gruppe bleibt die
+Nachrechnung mit Begründung aus. Ein fehlender Ausblick in einer
+ansonsten projizierten Gruppe oder ein Widerspruch im gemeinsamen
+Ausgangskontext ist ein Datenfehler. Ein offener Weg kann weiterhin
+besser als jeder bekannte Weg sein. Die Beträge gelten nur für die
+aufgezeichneten Fortsetzungen.
 
 ## Ein Geldklick für mehrere Zwecke
 
