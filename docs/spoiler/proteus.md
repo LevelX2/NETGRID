@@ -1315,7 +1315,7 @@ A: Put [3] from the bank on Streetware Distributor.
 
 **Prep** · Spielkosten 0 · Common · [ID 162](../../packages/cards/src/specs/proteus/onr_proteus_104_decoy-signal.card-spec.ts)
 
-**DE** Führe einen Run durch. Exponiere jedes ungerezzte ICE beim Annähern. Du darfst ausstöpseln, bevor die Korp über dessen Rez entscheidet.
+**DE** Führe einen Run durch. Exponiere jedes ungerezzte ICE beim Annähern. Du darfst den Run abbrechen, bevor die Korp über dessen Rez entscheidet.
 
 **EN** Make a run. Whenever you approach an unrezzed piece of ice during that run, expose it. You may jack out before the Corp decides whether to rez the ice.
 

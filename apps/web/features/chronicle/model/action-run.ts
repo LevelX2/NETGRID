@@ -698,10 +698,10 @@ export function describeJackOut(facts: EventFacts, item: EventDraft): void {
       item.cardTitle ??
       "Viral 15";
     item.title = phrase(subject, `den Run für ${creditText(cost)} abgebrochen`);
-    item.description = `Viral 15: Jack-out bezahlt; auf ${target} wurde keine Karte zugegriffen und kein Programm getrasht.`;
+    item.description = `Viral 15: Der Runner hat bezahlt, um den Run abzubrechen. Auf ${target} wurde keine Karte zugegriffen und kein Programm getrasht.`;
     item.chips.push(
       "Run",
-      "Jack-out",
+      "Run abgebrochen",
       "Viral 15",
       creditText(cost),
       "Rig geschützt",
@@ -713,7 +713,7 @@ export function describeJackOut(facts: EventFacts, item: EventDraft): void {
   item.description = `Auf ${target} wurde keine Karte zugegriffen.`;
   item.chips.push(
     "Run",
-    "Jack-out",
+    "Run abgebrochen",
     "Kein Zugriff",
     ...(serverLabel ? [serverLabel] : []),
   );

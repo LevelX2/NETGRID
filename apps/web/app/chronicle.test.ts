@@ -1060,7 +1060,7 @@ describe("formatChronicleEvent", () => {
     expect(item.chips).toEqual([
       "Runner",
       "Run",
-      "Jack-out",
+      "Run abgebrochen",
       "Kein Zugriff",
       "F&E",
     ]);
@@ -1198,7 +1198,7 @@ describe("formatChronicleEvent", () => {
 
     expect(item.title).toBe("Der Runner hat den Run für 1 Credit abgebrochen.");
     expect(item.description).toBe(
-      "Viral 15: Jack-out bezahlt; auf F&E wurde keine Karte zugegriffen und kein Programm getrasht.",
+      "Viral 15: Der Runner hat bezahlt, um den Run abzubrechen. Auf F&E wurde keine Karte zugegriffen und kein Programm getrasht.",
     );
     expect(item.cardDefinitionId).toBe(488);
     expect(item.chips).toEqual(
@@ -3447,10 +3447,10 @@ describe("formatChronicleEvent", () => {
     );
 
     expect(rewound.title).toBe(
-      "Du hast Vacuum Link ausgelöst und eine 3 gewürfelt: 3 gerezzte ICE zurück, sonst zum ersten ICE; Runner darf ausstöpseln.",
+      "Du hast Vacuum Link ausgelöst und eine 3 gewürfelt: 3 gerezzte ICE zurück, sonst zum ersten ICE; Runner darf den Run abbrechen.",
     );
     expect(rewound.description).toBe(
-      "Wurf 3: Runner wird um 3 gerezzte ICE zurückgesetzt oder darf ausstöpseln; wenn nicht so viele ICE vorhanden sind, geht es zum ersten ICE. Ziel ist ICE 2.",
+      "Wurf 3: Runner wird um 3 gerezzte ICE zurückgesetzt oder darf den Run abbrechen; wenn nicht so viele ICE vorhanden sind, geht es zum ersten ICE. Ziel ist ICE 2.",
     );
     expect(rewound.cardDefinitionId).toBe(487);
     expect(rewound.cardTitle).toBe("Vacuum Link");

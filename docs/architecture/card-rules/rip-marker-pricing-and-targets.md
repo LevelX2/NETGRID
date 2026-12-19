@@ -98,7 +98,7 @@ letzten Folge oder eines Verlusts von null Credits.
 Signal Lock hinterlegt beim Auflösen den Multiplikator für den laufenden
 Run, nicht den zu diesem Zeitpunkt angezeigten Preis. Die zentrale
 Jack-out-Quote und das bezahlte LegalAction-Angebot lesen dieselbe aktuelle
-RIP-Summe samt Markern, die zwischen Auflösung und Ausstöpseln durch die
+RIP-Summe samt Markern, die zwischen Auflösung und Runabbruch durch die
 Begegnungsmarkierung hinzukommen. Weitere Aufschläge addieren sich; mit
 Runende entfällt der Multiplikator. Die Chronik unterscheidet den
 Preis pro Marker von der tatsächlich bezahlten Summe.

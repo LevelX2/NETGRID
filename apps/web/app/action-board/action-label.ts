@@ -438,7 +438,7 @@ export function actionButtonLabel(
       ),
       locale,
     );
-  if (locale !== "de")
+  if (locale !== "de" || action.type === "jack_out")
     return localizedActionButtonLabel(
       action,
       locale,
@@ -462,8 +462,6 @@ export function actionButtonLabel(
       );
     case "activated_card_ability":
       return normalizeVisibleTerms(action.label || "Kartenfähigkeit nutzen");
-    case "jack_out":
-      return "Run abbrechen (Jack-out)";
     case "decline_rez":
       return normalizeVisibleTerms(action.label || "Nicht rezzen");
     case "continue_run":

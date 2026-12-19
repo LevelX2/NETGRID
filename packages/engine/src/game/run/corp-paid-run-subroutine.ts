@@ -259,7 +259,7 @@ export function resolveCorpPaidRunSubroutine(
       stateVersion: state.stateVersion + 1,
       presentationKey: "random_fort_or_jack_out",
       prompt:
-        "Ausstöpseln oder zu einem zufälligen anderen Fort umleiten lassen?",
+        "Run abbrechen oder an einem zufälligen anderen Datenfort fortsetzen?",
       side: "runner",
       options: [
         ...(jackOutCost === undefined
@@ -267,7 +267,7 @@ export function resolveCorpPaidRunSubroutine(
           : [
               {
                 id: "jack_out",
-                label: "Ausstöpseln",
+                label: "Run abbrechen",
                 value: "jack_out",
                 metadata: { creditCost: jackOutCost },
               },

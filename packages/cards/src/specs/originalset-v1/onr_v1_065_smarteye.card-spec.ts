@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Scharfauge",
         rulesText:
-          "Einmal pro Run darfst du ein ungerezztes ICE beim Annähern exponieren. Danach darfst du ausstöpseln, bevor die Korp über das Rezzen entscheidet.",
+          "Einmal pro Run darfst du ein ungerezztes ICE beim Annähern exponieren. Danach darfst du den Run abbrechen, bevor die Korp über das Rezzen entscheidet.",
       },
     },
   },
