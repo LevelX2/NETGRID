@@ -157,7 +157,7 @@ it.each([578, 521])(
       planning.heads.filter((h) => h.selectedInLine).map((h) => h.actionId),
     ).toEqual([normal.actionId]);
     expect(
-      planning.consideredLines.find(
+      planning.consideredLines?.find(
         (l) => l.lineId === planning.selectedLine.lineId,
       )?.firstActionId,
     ).toBe(normal.actionId);
