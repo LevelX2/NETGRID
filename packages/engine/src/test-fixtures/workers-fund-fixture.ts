@@ -1,11 +1,29 @@
 import { createGameAfterSetup, applyAction, getLegalActions } from "../index";
 import type { DeckDefinition, GameState, LegalAction } from "@netgrid/shared";
+import { cardSpec as fund } from "../../../cards/src/specs/maintenance-window/mw_r60_workers-fund.card-spec";
 import { patienceCorpDeck } from "./patience-fixture";
 import {
   apply,
   moveRunnerCardToGrip,
   toRunnerTurnFromCorpMain,
 } from "./mechanic-smoke-fixtures";
+
+export const installationCost = fund.engine.characteristics.numeric.installCost;
+export const reserve = fund.engine.lifecycle.on_install[0]!.amount;
+const payout = fund.engine.abilities[0]!.effects.find(
+  (effect) => effect.kind === "take_hosted_credits",
+);
+if (!payout || payout.amount <= 0 || reserve <= 0)
+  throw new Error("workers_fund_payout_spec_invalid");
+export const maximum = payout.amount;
+export const amounts = Array.from(
+  { length: Math.min(maximum, reserve) + 1 },
+  (_, amount) => amount,
+);
+export const payments = Array.from(
+  { length: Math.ceil(reserve / maximum) },
+  (_, index) => Math.min(maximum, reserve - index * maximum),
+);
 
 export const workersFundDeck: DeckDefinition = {
   id: "workers-fund-native",

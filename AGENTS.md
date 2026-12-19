@@ -211,6 +211,12 @@ Bereits gelesenen unveränderten Kontext wiederverwenden. Weitere Fachverträge
 nur für das betroffene Prüfthema lesen. Reine Dokumentations- und Textarbeiten
 ohne Testbezug lösen diesen Lesepfad nicht aus.
 
+Bei Änderungen an Karten, Sets, Kartenbildern oder Sprachkatalogen vor der
+Integration die [wirkungsbezogene Testauswahl](docs/runbooks/testing.md#kartentests-vor-der-integration)
+mit `corepack pnpm test:impact` im Arbeitsbranch ausführen. Für größere
+Setänderungen gehört der vollständige Weblauf dazu. Bereits vorliegende
+gleichwertige Ergebnisse desselben Stands wiederverwenden.
+
 ## Lokaler Start- und Serverbetrieb
 
 - Lokale NETGRID-App, Webclient und Multiplayer-Backend werden standardmäßig über `scripts/start-netgrid.ps1` gestartet.

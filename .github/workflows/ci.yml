@@ -41,6 +41,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Test selection and CI comparison
+        run: pnpm test:ci-tools
+
       - name: Typecheck
         run: pnpm typecheck
 
@@ -122,6 +125,29 @@ jobs:
 
       - name: Run tests
         run: ${{ matrix.command }}
+
+  regression-comparison:
+    name: CI regression comparison
+    if: ${{ !cancelled() }}
+    needs: [static-and-contracts, package-tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/ci-regressions.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Compare completed test jobs with main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci-regressions.mjs
 
   # Preserve the existing overall check name: it may only pass when all
   # matrix jobs succeeded, even if one failed or was cancelled.

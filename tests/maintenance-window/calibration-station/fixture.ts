@@ -97,7 +97,7 @@ export function fixture() {
   }
   return { s, target, low, multi, corpDeck };
 }
-export function install(s: GameState) {
+export function install(s: GameState, serverId = "hq") {
   const source = s.corp.hq.find(
     (id) => s.cardInstances[id]!.definitionId === 672,
   )!;
@@ -108,7 +108,7 @@ export function install(s: GameState) {
       (a) =>
         a.type === "install_card" &&
         a.source === source &&
-        a.payload?.serverId === "hq",
+        a.payload?.serverId === serverId,
     ),
   );
   return { s, source };

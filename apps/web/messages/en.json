@@ -3108,7 +3108,7 @@
       "normalMaintenanceRunOffered": "{source}: You may start an immediate run without an additional action.",
       "normalMaintenanceWearPaid": "{source}: Trashed. Place 2 wear counters on {target}.",
       "normalMaintenanceWearDeclined": "{source}: Declined.",
-      "runTagReceiptRemovalPaid": "{source}: Trashed. Remove 1 tag already received.",
+      "runTagReceiptRemovalPaid": "{source} was trashed and 1 previously received tag was removed.",
       "runTagReceiptRemovalDeclined": "{source}: The received tag was not removed.",
       "preventionRunEnd": "{source}: ended the run.",
       "gripHardwareRevealOffered": "{source}: the Runner may reveal a hardware card from their hand.",

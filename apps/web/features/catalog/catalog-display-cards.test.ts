@@ -140,15 +140,20 @@ describe("localized catalog search", () => {
     expect(cards[0]?.title).toBe("Hot-Plug Bay");
   });
   it("uses English for missing translations and never resolves an unknown identity", () => {
+    // Keep the missing-translation case independent of new published cards.
+    const id = 999999;
+    const source = { title: "Example", rulesText: "English rules" };
     expect(
-      resolveCardDisplayText(
-        650,
-        "Hot-Plug Bay",
-        "English rules",
-        "fr",
-        presentations,
-      ),
-    ).toEqual({ title: "Hot-Plug Bay", rulesText: "English rules" });
+      resolveCardDisplayText(id, source.title, source.rulesText, "fr", {
+        [id]: source,
+      }),
+    ).toEqual(source);
+    const french = { title: "Exemple", rulesText: "Règles françaises" };
+    expect(
+      resolveCardDisplayText(id, source.title, source.rulesText, "fr", {
+        [id]: { ...source, localizations: { fr: french } },
+      }),
+    ).toEqual(french);
     expect(
       resolveCardDisplayText(undefined, "", "", "de", presentations),
     ).toEqual({ title: "", rulesText: "" });

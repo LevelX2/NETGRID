@@ -21,6 +21,11 @@ import {
 } from "./card-display-settings";
 
 const messages = { de, en, fr };
+const ruleExcerpt = {
+  de: "Deine maximale Handgröße",
+  en: "Your maximum hand size",
+  fr: "taille maximale de votre main",
+};
 const presentation = {
   title: "Hot-Plug Bay",
   localizations: {
@@ -146,22 +151,15 @@ describe("independent interface, card and tooltip languages", () => {
             </IntlProvider>,
           );
           const [cardHtml, tooltipHtml] = html.split("<output");
-          expect(cardHtml).toContain(
-            cardLanguage === "de"
-              ? "Deine maximale Handgröße"
-              : "Your maximum hand size",
-          );
+          expect(cardHtml).toContain(ruleExcerpt[cardLanguage]);
           expect(cardHtml).toContain(
             cardLanguage === "de" ? "Wechselschacht" : "Hot-Plug Bay",
           );
-          expect(tooltipHtml).toContain(
-            tooltipLanguage === "de"
-              ? "Deine maximale Handgröße"
-              : "Your maximum hand size",
-          );
-          expect(tooltipHtml?.includes("skin=de")).toBe(
-            tooltipLanguage === "de",
-          );
+          expect(tooltipHtml).toContain(ruleExcerpt[tooltipLanguage]);
+          const src = tooltipHtml!.match(/data-tooltip-src="([^"]+)"/)![1]!;
+          expect(
+            new URL(src, "http://netgrid.local").searchParams.get("skin"),
+          ).toBe(tooltipLanguage === "en" ? null : tooltipLanguage);
         },
       );
     }

@@ -1128,8 +1128,9 @@ export function formatSemanticChronicleEvent(
       replaceGenericTitle:
         (titleKey === "event.abilityUsed" ||
           (titleKey === "event.choiceResolved" &&
-            mergedEffects.length > 0 &&
-            mergedEffects.every((e) => e.kind === "draw_cards"))) &&
+            (typeof payload.runTagReceiptRemovalAccepted === "boolean" ||
+              (mergedEffects.length > 0 &&
+                mergedEffects.every((e) => e.kind === "draw_cards"))))) &&
         !explicitTitle &&
         !publicityTitle &&
         !detail?.title,

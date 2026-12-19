@@ -76,13 +76,16 @@ it.each([
     aiSupportStatus: "ai_supported",
     effects: expect.arrayContaining([
       expect.objectContaining({
-        kind: "economy",
+        kind: "counter_economy",
+        economyMode: "bank_cashout",
+        resource: "credits",
         timing: "start_of_turn",
         amount: 1,
       }),
     ]),
     conditions: expect.arrayContaining([
-      { kind: "requires_runner_attempted_run_last_turn" },
+      { kind: "requires_start_of_turn" },
+      { kind: "requires_credit_pool" },
     ]),
   });
 });

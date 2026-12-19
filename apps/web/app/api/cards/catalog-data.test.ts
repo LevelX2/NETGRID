@@ -1,3 +1,4 @@
+import { cardSpec as vault } from "../../../../../packages/cards/src/specs/maintenance-window/mw_c19_records-vault.card-spec";
 import { getPublicCardView } from "@netgrid/cards/server";
 import { ORIGINALSET_V1_CARD_IDS } from "@netgrid/catalog";
 import { type CardDefinitionId } from "@netgrid/shared";
@@ -729,7 +730,11 @@ it("publishes the canonical unique flag in both catalog views", () => {
     ]),
   });
   expect(catalogDetailResponse(674).body).toMatchObject({
-    card: { catalogCardId: 674, subtypes: ["node"], unique: true },
+    card: {
+      catalogCardId: 674,
+      subtypes: vault.engine.characteristics.subtypes,
+      unique: true,
+    },
   });
   expect(catalogDetailResponse(723).body).toMatchObject({
     card: { catalogCardId: 723, subtypes: ["ambush"], unique: false },
