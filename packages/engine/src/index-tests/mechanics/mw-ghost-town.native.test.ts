@@ -95,6 +95,9 @@ describe("MW-R79 Geisterstadt", () => {
     }
     s = start(s, "hq");
     expect(s.pendingChoice?.source).toBe(RUNNER_RUN_COUNTER_BYPASS_ALLOCATE);
+    expect(getPlayerView(s, "runner").pendingChoice?.presentationKey).toBe(
+      "run_counter_bypass_allocate",
+    );
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
       "spend_0",
       "spend_1",
@@ -119,6 +122,9 @@ describe("MW-R79 Geisterstadt", () => {
     expect(marker(s, f.source)).toBe(0);
     expect(s.pendingChoice?.source).toBe(RUNNER_RUN_COUNTER_BYPASS_APPROACH);
     const view = getPlayerView(s, "runner");
+    expect(view.pendingChoice?.presentationKey).toBe(
+      "run_counter_bypass_approach",
+    );
     expect(JSON.stringify(view.pendingChoice)).not.toContain(f.inner);
     expect(
       view.pendingChoice?.options.find((o) => o.id === "bypass"),

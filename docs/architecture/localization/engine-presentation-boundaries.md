@@ -764,6 +764,12 @@ veröffentlichen. Die aktuelle Brettansicht ist dafür keine Datenquelle.
 einzelne und mehrere Marker, ungerezzte Ziele, beide Spieleransichten, DE/EN/FR,
 Kartenverknüpfungen, einen sichtbaren Eintrag und deterministisches Replay.
 
+Für das Umgehen von ICE mit Virusmarkern unterscheidet die Engine zwei
+Auswahlen. `run_counter_bypass_allocate` bindet die Ausgabe der Marker am
+Runbeginn, `run_counter_bypass_approach` die Entscheidung am erreichten ICE.
+Beide Schlüssel gelten auch für nummerierte Angebote. Bei verdecktem ICE
+kennt der Runner das Fort und die Position, aber keine Kartenidentität.
+
 Bricht Prometheus alle Subroutinen selbst, zeigt die Chronik am Ende der
 Begegnung zwei öffentliche Markeränderungen. Bei beiden ist Prometheus die
 Quelle. Das erste Ziel ist das ICE, das zweite das eingesetzte Programm.

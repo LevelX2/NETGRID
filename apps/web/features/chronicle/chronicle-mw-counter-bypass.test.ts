@@ -1,5 +1,5 @@
 import { listPublicCardViews } from "@netgrid/cards/server";
-import { getPlayerView } from "@netgrid/engine";
+import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
@@ -76,12 +76,12 @@ function activate() {
     "runner",
     (a) => a.type === "start_run" && a.payload?.serverId === "hq",
   );
-  const allocate = getPlayerView(s, "runner").pendingChoice!;
+  const allocation = getPlayerView(s, "runner");
   s = applyChoice(s, "runner", "spend_1");
-  const paid = s,
-    approach = getPlayerView(s, "runner").pendingChoice!;
+  const paid = s;
+  const approaching = getPlayerView(s, "runner");
   s = applyChoice(s, "runner", "bypass");
-  return { allocate, approach, paid, passed: s };
+  return { allocation, approaching, ice, paid, passed: s };
 }
 function exactBreak() {
   let s = toRunnerTurn(onrV1Game("prometheus-chronicle"));
@@ -119,23 +119,29 @@ describe.each(["de", "en", "fr"] as const)(
       localeLabels[locale]!;
     it("shows authentic allocation, paid counters and the hidden ICE bypass to both viewers", () => {
       const f = activate();
-      expect(choicePromptPresentationLabel(f.allocate, locale)).toContain(
-        prompt,
-      );
-      expect(
-        choiceOptionPresentationLabel(
-          f.allocate,
-          f.allocate.options[1]!,
-          locale,
-        ),
-      ).toBe(payment);
-      expect(
-        choiceOptionPresentationLabel(
-          f.approach,
-          f.approach.options[1]!,
-          locale,
-        ),
-      ).toBe(bypassAction);
+      for (const view of [f.allocation, buildMatchPlayerOffer(f.allocation)]) {
+        const choice = view.pendingChoice!;
+        expect(choice.presentationKey).toBe("run_counter_bypass_allocate");
+        expect(choicePromptPresentationLabel(choice, locale)).toContain(prompt);
+        const pay = choice.options.find(
+          (option) => option.metadata?.amount === 2,
+        )!;
+        expect(choiceOptionPresentationLabel(choice, pay, locale)).toBe(
+          payment,
+        );
+      }
+      for (const view of [
+        f.approaching,
+        buildMatchPlayerOffer(f.approaching),
+      ]) {
+        const choice = view.pendingChoice!;
+        expect(choice.presentationKey).toBe("run_counter_bypass_approach");
+        expect(JSON.stringify(choice)).not.toContain(f.ice);
+        const use = choice.options.find((option) => option.value === true)!;
+        expect(choiceOptionPresentationLabel(choice, use, locale)).toBe(
+          bypassAction,
+        );
+      }
       for (const viewer of ["runner", "corp"] as const) {
         for (const [state, needle] of [
           [f.paid, "2"],
