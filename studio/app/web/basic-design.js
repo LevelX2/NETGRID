@@ -224,7 +224,15 @@ window.NetgridBasicDesign = {
           return;
         }
       }
-      const choices = setChoices();
+      const choices = setChoices().filter(
+        (set) =>
+          !options.review ||
+          options.review.setId === getSnapshot().reviewProjects[set.id],
+      );
+      if (options.review && !choices.length) {
+        helpers.showError("Für dieses Set ist kein Designprojekt verfügbar.");
+        return;
+      }
       const setControl = select(
         choices.map((s) => [s.id, s.title]),
         options.setId ?? choices[0]?.id,
@@ -236,7 +244,7 @@ window.NetgridBasicDesign = {
           ["type", "Alle Karten eines Typs"],
           ["all", "Ganzes Set"],
           ["additions", "Neue Karten ergänzen"],
-          ["new", "Neues Set"],
+          ...(options.review ? [] : [["new", "Neues Set"]]),
         ],
         options.mode ?? (choices.length ? "cards" : "new"),
         "basic-design-selection",
@@ -303,7 +311,7 @@ window.NetgridBasicDesign = {
       const seeds = textarea("", "basic-design-new-seeds");
       const search = input(
         "search",
-        "Name oder Teil des Namens",
+        "Name oder Kartennummer",
         "",
         "basic-design-card-search",
       );
@@ -313,7 +321,7 @@ window.NetgridBasicDesign = {
       const cardPicker = el(
         "div",
         "form-stack",
-        field("Karten nach Namen filtern", search),
+        field("Karten nach Namen oder Nummer filtern", search),
         selectionList,
         noMatches,
       );
@@ -361,8 +369,10 @@ window.NetgridBasicDesign = {
       }
       function filterCards() {
         const query = search.value.trim().toLocaleLowerCase("de");
-        const matches = boxes.filter((box) =>
-          box.target.title.toLocaleLowerCase("de").includes(query),
+        const matches = boxes.filter(
+          (box) =>
+            box.target.title.toLocaleLowerCase("de").includes(query) ||
+            box.target.number?.toLocaleLowerCase("de").includes(query),
         );
         selectionList.replaceChildren(...matches.map((box) => box.view));
         selectionList.scrollTop = 0;
@@ -392,7 +402,12 @@ window.NetgridBasicDesign = {
                 el(
                   "small",
                   "",
-                  typeNames[target.cardType] ?? "Kartentyp noch offen",
+                  [
+                    target.number,
+                    typeNames[target.cardType] ?? "Kartentyp noch offen",
+                  ]
+                    .filter(Boolean)
+                    .join(" · "),
                 ),
               ),
             ),
@@ -529,6 +544,12 @@ window.NetgridBasicDesign = {
               );
             await command("start_basic_design", {
               setId: setControl.value,
+              ...(options.review
+                ? {
+                    recommendationId: options.review.id,
+                    edition: optionsBySet.get(setControl.value)?.edition,
+                  }
+                : {}),
               selection: { kind: "additions", count: total, sideCounts },
               directives: directives.value.trim(),
             });
@@ -554,6 +575,9 @@ window.NetgridBasicDesign = {
             } else selection = { kind: "all" };
             await command("start_basic_design", {
               setId: setControl.value,
+              ...(options.review
+                ? { recommendationId: options.review.id }
+                : {}),
               edition: optionsBySet?.get(setControl.value)?.edition,
               selection,
               directives: directives.value.trim(),
@@ -2134,6 +2158,8 @@ window.NetgridBasicDesign = {
         };
       },
       openStart,
+      previewSketch: (record) =>
+        sketch(record.current.sketch, "recommendation:" + record.setId),
       openOriginalImport,
       summary,
     };

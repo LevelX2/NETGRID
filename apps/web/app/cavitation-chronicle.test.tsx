@@ -1,9 +1,11 @@
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
+import { cardSpec as cavitation } from "../../../packages/cards/src/specs/maintenance-window/mw_r44_cavitation.card-spec";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
-import { expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
+import { bindPostPassPrice } from "../../../tests/maintenance-window/cavitation/price-fixture";
 import {
   fixture,
   fullyBroken,
@@ -23,17 +25,31 @@ import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 
+afterEach(() => vi.restoreAllMocks());
+
 const messages = { de, en, fr };
+const rule = cavitation.engine.runnerUtilityLongtail;
+const printedPrice = rule.cost.amount;
 it.each(
   (["de", "en", "fr"] as const).flatMap((locale) => [
-    { locale, cash: 2, bad: 0, temporary: 0, cap: null },
-    { locale, cash: 0, bad: 2, temporary: 0, cap: null },
-    { locale, cash: 0, bad: 1, temporary: 1, cap: null },
-    { locale, cash: 2, bad: 0, temporary: 0, cap: 2 },
+    { locale, price: 0, cash: 0, bad: 0, temporary: 0, cap: null },
+    {
+      locale,
+      price: printedPrice,
+      cash: printedPrice + 2,
+      bad: 1,
+      temporary: 0,
+      cap: null,
+    },
+    { locale, price: 2, cash: 2, bad: 0, temporary: 0, cap: null },
+    { locale, price: 2, cash: 0, bad: 2, temporary: 0, cap: null },
+    { locale, price: 2, cash: 0, bad: 1, temporary: 1, cap: null },
+    { locale, price: 2, cash: 2, bad: 0, temporary: 0, cap: 2 },
   ]),
 )(
-  "renders real counter actions and paid effects in $locale with $cash/$bad/$temporary credits and run limit $cap from both sides",
-  ({ locale, cash, bad, temporary, cap }) => {
+  "renders counters costing $price in $locale with $cash/$bad/$temporary credits and run limit $cap from both sides",
+  ({ locale, price, cash, bad, temporary, cap }) => {
+    if (price !== printedPrice) bindPostPassPrice(price);
     const presentations = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
@@ -66,8 +82,20 @@ it.each(
         remaining: temporary,
         returnUnusedAtRunEnd: true,
       };
-    const action = counters(state)[0]!;
+    const available = counters(state, f.source);
+    expect(available).toHaveLength(1);
+    const action = available[0]!;
+    expect(action.payload?.paymentAmount).toBe(price);
     const after = apply(state, action);
+    const balance = (s: typeof state) =>
+      s.runner.credits +
+      (s.run!.badPublicityCredits ?? 0) +
+      (s.run!.runnerRunTemporaryCredits?.remaining ?? 0);
+    expect(balance(state) - balance(after)).toBe(price);
+    expect(after.cardInstances[f.ice]!.counters?.[rule.counterType]).toBe(
+      (state.cardInstances[f.ice]!.counters?.[rule.counterType] ?? 0) +
+        rule.amount,
+    );
     for (const side of ["corp", "runner"] as const) {
       const event = getPlayerView(after, side).publicEvents.at(-1)!;
       const item = formatChronicleEvent(event, side, {
@@ -95,17 +123,18 @@ it.each(
       expect(html).toContain(title);
       expect(html).toContain(presentations[446]!.title);
       expect(html).toContain("HQ");
-      expect(html).toMatch(/2/);
+      expect(html).toMatch(
+        new RegExp(`\\b${rule.amount} (?:Verschleiß|wear|marqueur)`, "i"),
+      );
       expect(html).toMatch(
         locale === "de" ? /Verschleiß/ : locale === "en" ? /wear/ : /tension/,
       );
-      expect(html).toMatch(
-        locale === "de"
-          ? /2 Credits/
-          : locale === "en"
-            ? /2 credits/
-            : /2 crédits/,
-      );
+      if (!price)
+        expect(html).not.toMatch(/data-credit-amount=|\d+ (?:credit|crédit)/i);
+      else {
+        const unit = { de: "Credit", en: "credit", fr: "crédit" }[locale];
+        expect(html).toContain(`${price} ${unit}${price === 1 ? "" : "s"}`);
+      }
       expect(html).not.toMatch(
         /Aktion ausgeführt|Auswahl aufgelöst|missing|add_counters_to|iceCounter/,
       );

@@ -8265,15 +8265,13 @@ aufgewertet. Nach der realen Reparatur bewertet der bestehende Choice-Owner
 jede tatsächlich angebotene Belohnung erneut. Aktuell ausführbare unabhängige
 Kartenfunktionen behalten ihre eigenen Bewertungen.
 
-`normal-maintenance-preparation.native.test.ts` beginnt in der Hand, führt
-Installation, Reparatur und Ziehwahl über echte Plan-/Step-/Routenbindungen
-aus und prüft den ursprünglichen Gegenfall ohne Wartungsverbraucher im
-bekannten Deck. Weitere Fälle decken Erstverbrauch, Budget, Aktionsrest,
-Stack, Steuer, Handkapazität, Ziehersatz, Sichtbarkeit und Quoteabweichungen
-ab. `normal-maintenance-draw.native.test.ts` sichert die getrennten aktuellen
-Wahlen mehrerer aktiver Kopien; die Engine-Quoteregression variiert Beträge
-1, 3 und 5 bis zum tatsächlichen Draw. Beide nativen AI-Dateien gehören zum
-regulären Pakettestlauf. Replay und StateHash sichern die ausgeführten Folgen.
+Die aktive Karte Wieder am Netz bietet nach der ersten normalen
+Wartung einen optionalen Run. `normal-maintenance-preparation.native.test.ts`
+prüft, dass ihre Installation auch bei vorhandenen Ziehersetzungen keine
+Ziehbelohnung verspricht. Die anschließende native Entscheidung führt zum
+Run oder zum Verzicht. `normal-maintenance-draw.native.test.ts` prüft die
+Zielbindung der Verschleißentscheidung von Fremdwartung. Die generische
+Vorbereitung von Ziehbelohnungen ist von diesen Karten getrennt.
 
 ## Programm-Schutz und Eigen-Schaden als Finanzierung
 

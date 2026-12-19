@@ -1196,7 +1196,11 @@ export function chronicleEventSupplement(
       }),
     );
   }
-  for (const effect of mergedEffects) {
+  const results =
+    event.choiceSummary?.kind === "privateLook"
+      ? [...event.choiceSummary.gains, ...mergedEffects]
+      : mergedEffects;
+  for (const effect of results) {
     if (
       (p.corpDiscardSelectionStarted === true ||
         p.strategicPlanningGroupChoiceResolved === true) &&

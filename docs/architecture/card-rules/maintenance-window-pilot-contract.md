@@ -1,6 +1,6 @@
 # Wartungsfenster: normale Setintegration
 
-Stand: 13.12.2026
+Stand: 19.12.2026
 
 `maintenance-window` ist ein aktives zusätzliches Set mit dem Anzeigenamen
 **Wartungsfenster / Maintenance Window**. Seine Karten stehen im normalen
@@ -21,19 +21,18 @@ Alle implementierten Karten verwenden dieselbe normale Discovery.
 Der nächste Großauftrag 688 und Briefkasten Null 689 ergänzen den ursprünglichen
 65-Karten-Bestand mit regulären CardSpecs und eigenen DE-/EN-Kartenbildern.
 
-### Karten 75 bis 77 und Wartungsaktionen
+### Kartenbestand und Wartungsaktionen
 
-Die aktiven Drucke reichen auf beiden Seiten von 01 bis 77. Der Kartenkatalog
-führt die sechs neuen Motive über die Druckkennung und die Prüfsumme der
-Originalillustration. Die deutschen und englischen Drucke sowie die französische
-Argus-Fassung ergeben 309 Kartenbilder.
+Die aktiven Drucke reichen auf beiden Seiten von 01 bis 83. Das aktuelle
+Bildmanifest führt die vorhandenen Sprachfassungen und deren Prüfsummen.
+Die Karten 75 bis 77 beider Seiten ergänzen die Wartungsaktionen.
 
 | Druck | Definition | Regel und Zeitpunkt |
 | --- | ---: | --- |
 | MW-C75 Wartungsrücklage | 1252 | Ein Entwicklungsmarker einer gerezzten Rücklage reduziert die normale Wartung um bis zu 2 Credits. Anschließend darf die Korp 1 Karte ziehen. |
 | MW-C76 Austauschlager | 1253 | Ein offenes ICE aus HQ wartet mindestens bis zum nächsten eigenen Zugbeginn. Der optionale Einbau erfolgt außen an einem bestehenden Fort für 2 Credits weniger. |
 | MW-C77 Notbetrieb | 1254 | Beim ersten normalen Wartungsabschluss im eigenen Zug darf jede aktive Kopie 1 Verschleißmarker an ihrem Fort entfernen. |
-| MW-R75 Diagnosechip | 1255 | Der Chip nutzt das reguläre Basislinkfenster mit Link 2 und die Erhöhung um 1 für 2 Credits. |
+| MW-R75 Sita Linkchip | 1255 | Basislink 1 für 0 Credits oder +1 Link für 2 Credits. Pro Aufspürversuch ist nur eine Basislinkkarte erlaubt. |
 | MW-R76 Materialprobe | 1256 | Bei Erfolg am gewählten Fort darf der Runner vor dem Zugriff den Stack nach Hardware mit gedruckten Installationskosten bis 2 durchsuchen und eine davon kostenlos installieren. Die Suche ist optional. Die Engine mischt nach jeder Suche, auch ohne Einbau. |
 | MW-R77 Fremdwartung | 1257 | Unmittelbar nach einer normalen Wartung darf der Runner diese Ressource trashen und 2 Verschleißmarker auf ein gerezztes ICE seiner Wahl legen. |
 
@@ -59,20 +58,21 @@ Installation und Wertung im selben regulären Korpzug ermöglichen.
 
 ### Subtypen im übrigen Wartungsfenster-Bestand
 
-Die 154 aktiven CardSpecs verteilen sich gleichmäßig auf Korp und Runner.
-Die Zählung bezieht sich auf Karten. Eine Karte kann mehrere Subtypen tragen.
+Die 166 aktiven CardSpecs verteilen sich gleichmäßig auf Korp und Runner.
+Die mittlere Spalte zählt Karten mit mindestens einem Subtyp. Die rechte
+Spalte zählt Zuordnungen, bei ICE nur die drei Grundsorten.
 
 | Typ | Mit Subtyp | Verteilung |
 | --- | ---: | --- |
 | Agenden | 11 von 12 | 3 Anlagen, 4 Graue Operationen, 3 Forschung, 1 Schwarze Operation |
-| ICE | 22 von 22 | 7 Walls, 8 Code Gates und 7 Sentrys |
-| Programme | 14 von 22 | 12 ICE-Brecher sowie Detection und Virus |
-| Datenknoten | 16 von 17 | 8 Nodes, 3 Transaktionen, 4 Anlagen und 2 Hinterhalte |
+| ICE | 26 von 26 | 8 Walls, 9 Code Gates und 9 Sentrys |
+| Programme | 16 von 25 | 13 ICE-Brecher, 3 Worm, 3 Killer, 1 Detection und 2 Virus |
+| Datenknoten | 19 von 19 | 7 Nodes, 4 Transaktionen, 6 Anlagen und 4 Hinterhalte |
 | Upgrades | 12 von 12 | 5 Leittechnik, 4 Zugriffsschutz, 1 Region, 1 Anlage und 1 Sysop |
-| Ressourcen | 7 von 18 | 6 Connections und 1 verdeckte Ressource |
-| Hardware | 4 von 16 | 3 Chips, davon einer mit Basislink, und 1 Random |
+| Ressourcen | 8 von 19 | 7 Connections und 1 verdeckte Ressource |
+| Hardware | 6 von 18 | 3 Chips, 1 Basislink, 1 Random, 1 Deck und 1 Cybernetics |
 | Operationen | 7 von 14 | 3 Transaktionen, 3 Graue Operationen und 1 Schwarze Operation |
-| Vorbereitungen | 3 von 21 | 3 Sabotage |
+| Vorbereitungen | 5 von 21 | 4 Sabotage und 1 Double |
 
 Ressourcen mit dem Subtyp Connection sind als Kosten für
 _Poisoned Water Supply_ wählbar. _On the Fast Track_ gewährt nach dem regulären
@@ -83,31 +83,16 @@ führen Auslösung und Grenzen.
 
 ### Rechenzeit zu vermieten / Cycles for Lease (706)
 
-Die Common-Node mit Printing `maintenance_window_mw-c45` (MW-C45), Rez 2 und
-Trash 3 bindet die freigegebene Studiofassung. Jede aktive Kopie erhält zu
-Beginn des Korpzugs 2 Credits, wenn im letzten abgeschlossenen Runnerzug kein
-Run auf ihr aktuelles Fort erfolgreich war. Vor dem ersten Runnerzug gibt
-es keine Zahlung. Kein Run, abgebrochene Runs und Erfolge auf anderen Forts
-sperren die Zahlung nicht. Ein örtlicher Erfolg zählt auch vor dem Rez und
-ohne Zugriff; ein späterer Rez holt keine verpasste Zahlung nach.
+Der Datenknoten MW-C45 kostet 2 Credits zum Rezzen und 3 zum Trashen.
+Zu Beginn des Runnerzugs erhält jede aktive Kopie 2 Credits aus der Bank.
+Nach jedem erfolgreichen Run auf ihr Fort verliert sie alle auf ihr
+liegenden Credits. Zu Beginn des Korpzugs übernimmt die Korp alle
+verbliebenen Credits in ihren Vorrat. Maßgeblich ist der tatsächliche
+Bestand auf der Karte. Ein späterer Rez holt keine Einzahlung nach.
 
-Die generische Bedingung `source_fort_no_successful_run_last_runner_turn`
-liest die deterministische Engine-Historie gemäß
-[Zuglaufzeitvertrag](../engine/turn-runtime-architecture.md#örtliche-runerfolge-des-letzten-runnerzugs).
-Bestehende Lifecycle- und Creditowner zahlen einmal pro fälliger Quelle;
-Investment Firm ersetzt Zugbeginn-Einkommen weiterhin nicht. Die öffentliche
-Folge nennt Quelle, Fort und tatsächlichen Betrag, ohne verdeckte Quellen
-oder eine ausgefallene Zahlung zu behaupten. Der Beginn einer Reihenfolgewahl
-nennt alle bereits öffentlichen fälligen Quellen samt Fort; die Wahl selbst
-behält ihre bestehende private Bindung.
-
-`tests/maintenance-window/cycles-for-lease/` prüft Auszahlung und Grenzen,
-Fortwechsel und Wiederverwendung einer entfernten Remote-ID, Snapshot/Hash,
-Replay sowie native KI-Ausführung einer aktuellen Zugbeginn-Reihenfolge.
-Die bestehende Regelfensterauflösung darf vollständig angebotene reine
-Gutschriften als vertauschbar behandeln; daraus folgt keine Zusage künftiger
-Erträge. `cycles-for-lease-chronicle.test.tsx` prüft die gerenderte Chronik in
-DE/EN/FR aus beiden Sichten. Illustration und Kartensatz folgen separat.
+`tests/maintenance-window/cycles-for-lease/` prüft die Einzahlungen,
+örtliche Runerfolge und Auszahlungen. Die Chronik muss Quelle und
+tatsächliche Beträge aus beiden Sichten unterscheiden.
 
 ### Der Zöllner / The Tollkeeper (704)
 
@@ -125,7 +110,7 @@ Installation, Rez, Brechen, Creditgrenzen, ungültige Aktionen, Sichtbarkeit,
 Replay und eine ausgeführte `chooseAiAction`-Entscheidung des bestehenden
 Runner-Runwindow-Plans. `tollkeeper-chronicle.test.tsx` prüft die gerenderte
 DE-/EN-/FR-Chronik aus beiden Sichten einschließlich Nullcreditfolge und
-verdeckter Installation. Illustration und Kartensatz folgen separat.
+verdeckter Installation.
 
 ### Bauplan nach Maß / Made-to-Measure Blueprint (697)
 
@@ -154,67 +139,35 @@ Die Webregression `made-to-measure-blueprint-chronicle.test.tsx` prüft
 native und nummerierte Auswahlen sowie tatsächlich gerenderte Chronikeinträge
 in DE/EN/FR aus beiden Sichten. Öffentliche Ereignisse nennen die Agenda,
 Folge und Fort, ohne verdeckte HQ-Identitäten zu veröffentlichen.
-Illustration und Kartensatz folgen separat.
 
 ### Falsch zugestellt / Wrong Address (693)
 
-Das Common-Prep mit Printing `maintenance_window_mw-r36` (MW-R36) kostet
-0 Credits und eine normale Spielaktion. Es verlangt eine tatsächliche
-ICE-Installation im letzten abgeschlossenen Korpzug sowie aktuell mindestens
-2 Korpcredits; dann verliert die Korp 2 und der Runner erhält 2.
+Das Prep MW-R36 kostet 0 Credits und eine normale Spielaktion. Beim
+Angebot und bei der Ausführung muss die Korp mindestens 2 Credits und
+mindestens ein installiertes ungerezztes ICE haben. Wann sie das ICE
+installiert hat, spielt keine Rolle. Die Korp verliert 2 Credits und der
+Runner erhält 2. Die Spielaktion erlaubt weder Teiltransfer noch Zielwahl.
+Die Chronik ordnet beide Creditänderungen dem Prep zu.
 
-Der gemeinsame ICE-Installationsabschluss
-`finalizeCorpIceInstallAfterExternalPayment` erfasst im Korpzug
-`corpTurnFlags.installedIceThisTurn`, auch nach effektbedingter Installation.
-Beim Wechsel zum Runnerzug wird daraus `installedIceLastTurn`; jeder neue
-abgeschlossene Korpzug ersetzt diesen Wert, auch ohne Installation.
-Rez, Bewegung und spätere Entfernung verändern die historische Tatsache
-nicht. Installationen im Runnerzug erfüllen sie nicht. Die Historie enthält
-keine Kartenidentitäten und gehört zum deterministischen Zustand. Beide
-Historienfelder sind verpflichtend; fehlende Werte führen bei Spielprüfung
-oder Zugabschluss zur strukturierten Diagnose `corp_install_history_missing`.
-
-Die generische `all_of`-Bedingung verbindet `corp_installed_ice_last_turn`
-mit `credit_pool_at_least`. Die CardSpec-Validierung weist leere Verknüpfungen,
-Unterbedingungen ohne Bedingungsobjekt oder `kind` und zusätzliche
-Identitätsfelder der Installationsbedingung zurück. Angebot und Ausführung
-verwenden denselben Bedingungsowner. Unter dieser vollständigen Prüfung bilden die vorhandenen
-`lose_credits`- und `gain_credits`-Effekte eine ununterbrochene Auflösung
-der Spielaktion mit null Spielcredits. Es entsteht kein Teiltransfer, keine weitere
-Auswahl und keine zusätzliche Kopien- oder Zuggrenze. Beide tatsächlichen
-Creditänderungen veröffentlichen die Quelle für die gemeinsame Chronik.
-
-Die fokussierten Tests heißen `maintenance-window-wrong-address.test.ts`
-(Engine, Historie, Grenzen und Replay), `wrong-address-native.test.ts`
-(native KI-Auswahl mit anschließender Engine-Ausführung) und
-`chronicle-wrong-address.test.ts` (DE/EN/FR aus beiden Sichten).
-Illustration und Kartensatz gehören zum nachfolgenden Produktionsschritt.
+`maintenance-window-wrong-address.test.ts` prüft die Engine,
+`wrong-address-native.test.ts` die native KI-Auswahl mit Ausführung und
+`chronicle-wrong-address.test.ts` die Darstellung in DE/EN/FR.
 
 ### Sicherheit zahlt sich aus / Security Pays (690)
 
-Die reguläre Common-Operation kostet eine Aktion und einen Credit. Ihre
-CardSpec bindet die freigegebene Studiofassung; die Definition-ID ist 690,
-das Printing `maintenance_window_mw-c34`, die Sammlernummer `MW-C34`.
-Der normale On-Play-Pfad
-führt zuerst vier Credits und danach einen weiteren Credit bei mindestens
-einem eigenen installierten ungerezzten ICE aus. Bereits enthülltes ICE
-zählt, HQ und Archives nicht. Mehrere ICE vervielfachen den Bonus nicht.
-Es entsteht weder ein Ziel noch eine Rezpflicht.
+Die Operation MW-C34 kostet eine Aktion und 0 Credits. Die Korp erhält
+einmal 2 Credits oder stattdessen 4 Credits, falls sie mindestens ein
+installiertes ungerezztes ICE hat. Weitere passende ICE erhöhen den Betrag
+nicht. Bereits enthülltes ungerezztes ICE zählt weiterhin. Es entsteht
+weder eine Zielwahl noch eine Rezpflicht.
 
-Die generische Creditbedingung
-`controller_has_installed_unrezzed_ice` prüft den aktuellen Zustand beim
-jeweiligen Effekt. Die Engine liefert außerdem die aktuelle Einnahmenquote
-an die LegalAction. Investment Firm kann beide Gewinne getrennt unterbrechen;
-die vorhandene Effektfortsetzung prüft den Bonus erst nach dem ersten Gewinn.
-Öffentliche Ereignisse unterscheiden offene und abgeschlossene Gutschriften
-ohne ICE-Identität oder -Position. Die normalen Regeln für Kosten,
-Credit-Ersetzungen und Replay bleiben maßgeblich.
+Angebot und Ausführung verwenden den aktuellen Zustand. Investment Firm
+kann die eine Gutschrift ersetzen. Die öffentlichen Ereignisse zeigen
+Quelle und Betrag ohne ICE-Identität oder -Position.
 
-Die fokussierten `maintenance-window-security-pays`-Tests in Engine, KI
-und Web prüfen Zonen, Rezzustand, mehrere Kopien, Kosten-Revalidierung,
-native Economy-Auswahl, beide Einnahmenfenster, Umleitung, DE/EN/FR-Chronik
-aus beiden Sichten und Replay. Illustration und Layout sind gesonderte
-Produktionsstufen.
+Die `maintenance-window-security-pays`-Tests in Engine, KI und Web
+prüfen die beiden Beträge, Mehrfachkopien, native Auswahl, Umleitung
+und die Chronik in DE/EN/FR aus beiden Sichten.
 
 ### Aktionsgebundenes Ziehen und Abwerfen aus HQ
 
@@ -372,18 +325,17 @@ verwenden den aktuellen Drucktext und die vorhandene eigene Illustration.
 Kalibrierstation / Calibration Station verwendet Definition 672 und das Printing
 `maintenance_window_mw-c24`. Ihre ursprüngliche Studio-/Illustrationsbindung ist
 `studio:card:mw-c24:d40ea8c71f975928cfd0892db5c18071eedce1eb7a1c3fcf1858b19ab5f61757`.
-Der Nutzerauftrag vom 01.12.2026 ersetzt die frühere Installationswahl durch eine
-neue Wahl bei jedem tatsächlichen Rez. Führend sind der aktuelle CardSpec und
-dieser Vertrag. Das nicht einzigartige Rare-Upgrade hat Rez 2 und Trash 3.
+Die Kalibrierstation (MW-C24) ist ein Rare-Upgrade mit Rez 4 und Trash 3.
+Pro Fort ist höchstens ein Exemplar zulässig.
 
 `rezTargetBinding` mit `choose_ice_subtype_on_rez` öffnet nach dem bezahlten Rez
 zwingend die öffentliche Korp-Wahl Wall, Sentry oder Code Gate. Die Station ist
 bereits aufgedeckt; ihr sortengebundener Modifikator beginnt nach der Auswahl.
 Der erneute Rez ersetzt die bisherige Einstellung. Installation allein öffnet
 keine Wahl; Bewegung und Wartung ohne Rez behalten die Einstellung.
-Die frühere private Installationswahl und ihr gesonderter Offenlegungszustand
-sind entfernt. Auf der Karte genügt: „Beim Rezzen wähle Wall, Sentry oder Code
-Gate. ICE dieser Sorte auf diesem Fort kostet dich beim Rezzen 2 Credits weniger.“
+ICE der gewählten Sorte kostet auf diesem Fort 2 Credits weniger zum
+Rezzen, mindestens 0. Zu Beginn ihres Zuges darf die Korp 1 Verschleißmarker
+von einem ICE dieser Sorte auf diesem Fort entfernen.
 
 Die aktuelle Einstellung erscheint aus `VisibleCard.selectedSubtypeLabel`
 als Badge auf jeder bekannten Kartenansicht, einschließlich Replay und
@@ -422,22 +374,23 @@ Encounter-Regressionen verwenden eine testlokale deklarative Fixture.
 ### Untertypen der Upgrades
 
 **Leittechnik / Control System** (`control_system`) kennzeichnet
-Lastregler, Kalibrierstation und Kreuzkupplung. Sie regeln ICE-Leistung,
-Rezzen oder Position auf einem Fort. **Zugriffsschutz / Access Control**
-(`access_control`) kennzeichnet Sicherheitszone, Hinterausgang und Bitte
-ausweisen. Ihre Wirkungen greifen unmittelbar vor oder beim Zugriff.
+Lastregler, Kalibrierstation, Kreuzkupplung, Servicebucht und Gegenlager.
+Kreuzkupplung kostet 4 Credits zum Rezzen. Der dauerhafte Tausch zweier
+gerezzter ICE zwischen Forts bei Runbeginn kostet 1 Credit.
+**Zugriffsschutz / Access Control** (`access_control`) kennzeichnet
+Sicherheitszone, Hinterausgang, Bitte ausweisen und Einzelabfertigung.
 Beide neuen Subtypen werden als Kartenmerkmale aus der CardSpec in die
 DE- und EN-Typzeilen übernommen. Timing, Ziele und Kosten ergeben sich aus
 den einzelnen Kartenfähigkeiten.
 
 **Linie Neun** ist eine **Anlage / Asset**. **Stellwerk** ist eine
 **Region** mit sofortigem Pflicht-Rez bei der Installation und Ersetzen
-einer älteren Region desselben Forts. Die sieben weiteren Upgrades
-verwenden ihre regulären Installations- und Rezabläufe.
+einer älteren Region desselben Forts. **Anika Pell, Sicherheitsdienst**
+trägt den Subtyp Sysop.
 
 ### Untertypen des ICE
 
-Der Abgleich vom 01.12.2026 umfasst die zehn Wartungsfenster-ICE und die
+Der Abgleich vom 01.12.2026 umfasste die damaligen zehn Wartungsfenster-ICE und die
 106 Original-ICE aus Originalset, Proteus und Classic. Die bestehenden
 Grundtypen passen: Boreas, Bastion und Schichtwall sind Walls; Sibyl,
 Charon und Iris sind Code Gates; Mungo, Waran, Argus und Tausendfüßler sind
@@ -610,12 +563,12 @@ Kosten, Wirkung, Grenzen, Informationsschutz, Replay und native KI-Bindung.
 Die originale Illustration und beide vollständigen Kartenbilder sind veröffentlicht.
 
 Einmal durchwischen / A Clean Sweep (684, Printing `maintenance_window_mw-c32`)
-ist eine Common-Operation für einen Credit und eine normale Spielaktion.
-Die LegalAction bindet exklusiv entweder lokale Virusentfernung mit einem
-anschließenden Draw oder drei Draws mit verpflichtendem verdecktem Unterlegen
-genau einer Karte aus dem gesamten danach vorhandenen HQ. Die örtliche
-Entfernung betrifft die Korp, genau ein eigenes installiertes ICE oder einen
-eigenen Fort; auch leere Orte sind zulässig. ICE und Fort sind getrennte Orte.
+ist eine Common-Operation für 0 Credits und eine normale Spielaktion.
+Die Korp wählt zwischen örtlicher Virusentfernung mit anschließendem
+Ziehen einer Karte und dem Ziehen von zwei Karten mit verpflichtendem
+verdecktem Unterlegen einer beliebigen HQ-Karte unter F&E. Die örtliche
+Entfernung betrifft die Korp, genau ein eigenes installiertes ICE oder ein
+eigenes Fort. Auch leere Orte sind zulässig. ICE und Fort sind getrennte Orte.
 Andere Marker, Wartung und Virusprogramme bleiben erhalten. Code Viral Cache
 greift nur beim Aktionsverzicht. Pattel-Stärke und Pox-Installationskosten
 folgen unmittelbar den aktualisierten Markern.
@@ -634,9 +587,9 @@ Wirkung, Kosten, Grenzen, Sichtbarkeit, Replay und native Planbindungen.
 Die originale Illustration und beide vollständigen Kartenbilder sind veröffentlicht.
 
 Tessa Ried, Disposition / Tessa Ried, Dispatch (683, Printing `maintenance_window_mw-c31`)
-ist ein nicht einzigartiger Node mit Rez 1 und Trash 3. Seine wiederholbare
-Hauptzugfähigkeit kostet eine Aktion außerhalb eines Runs. Die Korp sieht
-automatisch die obersten vier F&E-Karten an, bei kleinerem Deck alle noch
+ist ein nicht einzigartiger Datenknoten mit Rez 0 und Trash 3. Seine
+wiederholbare Hauptzugfähigkeit kostet eine Aktion außerhalb eines Runs.
+Die Korp sieht die obersten drei F&E-Karten an, bei kleinerem Deck alle noch
 vorhandenen Karten. Sie ordnet diesen gesamten privaten Deckpräfix und zieht
 danach regulär eine Karte; eine Mengenauswahl entfällt. Bei null oder einer
 vorhandenen Karte entfällt auch die bedeutungslose Reihenfolgewahl. Der generische
@@ -645,10 +598,10 @@ Hand-/Archiv- und Ziehfortsetzungspfad; Strategic Planning Group und der
 normale Verlust beim Ziehen aus leerer F&E bleiben wirksam. Die Engine bindet
 die vollständige Permutation an Quelle, Choice und aktuellen Präfix.
 Die Einsicht endet mit der Choice und erzeugt keine dauerhafte Deckansicht.
-Nach einem vollen Viererfenster bringt der unmittelbar folgende Einsatz ohne
-weitere Deckänderung höchstens eine neue Karte in diesen Präfix. Wiederholungen sehen
-also nicht jeweils vier zusätzliche Karten. Die Fähigkeit erhöht die normale
-Ziehmenge pro Aktion nicht; sie verbessert die Auswahl und die verbleibende
+Nach einem vollen Dreierfenster bringt der unmittelbar folgende Einsatz ohne
+weitere Deckänderung höchstens eine neue Karte in diesen Präfix.
+Die Fähigkeit erhöht die normale Ziehmenge pro Aktion nicht.
+Sie verbessert die Auswahl und die verbleibende
 F&E-Reihenfolge. Ziehersetzungen wie Strategic Planning Group bleiben davon
 getrennte zusätzliche Wirkungen.
 `tests/maintenance-window/shift-planner/` enthält die fokussierten
@@ -681,72 +634,35 @@ endlichen freigegebenen Vorräten und normalen Credits; innerhalb derselben
 Gruppe bleibt die Instanzreihenfolge deterministisch.
 `tests/maintenance-window/final-support/buffer-reservation.engine.test.ts`
 prüft tatsächliche Zahlungen, Kopien, Freigabe, Snapshots, Replay und ungültige
-Einreichungen. Generalüberholung nutzt den
-gemeinsamen Wartungskern mit gedruckten Wartungscredits minus zwei,
-mindestens null Credits. Bei bis zu zwei gedruckten Wartungscredits kostet
-die Zielzahlung nichts; ein überschießender Rabatt zahlt keine Credits aus.
-Diese Zielzahlung verwendet keine Kostenmodifikatoren
-und keinen Installations-/Rezvorrat. Operation und gewartete Karte behalten
-getrennte Quellen- und Zielbindungen.
+Einreichungen.
 
-Wartungsfenster besitzt in Katalog, Deckbau und Spielstart einen eigenen
-Setschalter neben Classic und Proteus. Im Katalog und Deckbau sind alle vier
-Sets zunächst sichtbar; beim Spielstart werden die zugelassenen Zusatzsets
-ausdrücklich gewählt. Der gemeinsame Kartenpoolvertrag in
-`packages/shared/src/match-card-pool.ts` führt die acht Kombinationen.
+Generalüberholung (MW-C29) hat zwei getrennte Modi. Die Korp kann eine
+eigene installierte überlastete Karte für die gedruckten Wartungscredits
+minus zwei, mindestens null, wiederherstellen. Dabei gelten keine weiteren
+Kostenänderungen und keine Installations- oder Rezvorräte. Alternativ
+entfernt sie einen oder zwei Verschleißmarker von einem eigenen
+installierten ICE.
+
+Wartungsfenster hat in Katalog, Deckbau und Spielstart einen eigenen
+Setschalter. Der gemeinsame Kartenpoolvertrag in
+`packages/shared/src/match-card-pool.ts` erlaubt jede nicht leere Auswahl
+der regulär wählbaren Sets und legt ihre Reihenfolge fest.
 Deckvalidierung, Matchstart, Präferenzen und Einladungen verwenden denselben
 Pool. Ein abgewähltes Set wird auch beim tatsächlichen Deckstart ausgeschlossen.
 Die bisherigen Deckregeln bleiben bestehen; Wartungsfenster benötigt kein
 zusätzliches Deckformat oder Freigabeflag.
 
-## Vorhandene Playtestdecks
+## Standarddecks und frühere Playtestdecks
 
-Zwei normale Standarddecks in Version 0.2.0 verwenden den aktuellen Pool mit
-49 Runner- und 48 Corpkarten. Jede Liste hat 45 Karten und einen konzentrierten
-Spielplan:
+Die [sechs aktuellen Standarddecks](../deck-library/maintenance-window-standard-decks.md)
+umfassen je drei Runner- und Korpdecks mit jeweils 45 Karten aus
+Wartungsfenster. Maßgeblich für die Zusammenstellung ist
+`data/decks/standard-deck-catalog-1.0.0.json`. Die Spielauswahl lädt
+die Listen über `GET /api/decks/standards`.
 
-| Deck                 | Seite  | Karten aus Wartungsfenster | Unterschiedliche Setkarten | Schwerpunkt                                                                                         |
-| -------------------- | ------ | -------------------------: | -------------------------: | --------------------------------------------------------------------------------------------------- |
-| Mobile Werkstatt     | Runner |                  43 von 45 |                         22 | Kavitation und Diagnose, vollständige Breaker-Ausstattung, Wartung und zentrale Mehrfachzugriffe    |
-| Geplanter Verschleiß | Corp   |                  45 von 45 |                         25 | Verschleißagenda mit Maultier und Spundwand, gezielte Reparatur, Überlastung und geschützte Wertung |
-
-„Mobile Werkstatt“ enthält Brechstange, Stimmgabel und Leibwächter je zweimal.
-Zwei Temple Microcode Outlet aus dem Originalset finden fehlende Programme;
-Ariadnes Faden ergänzt die Suche nach Hilfsprogrammen. Kavitation erzeugt
-Verschleiß nach vollständigem Brechen, Dr. Keens Diagnose verstärkt Breaker
-gegen verschlissenes ICE. Zwei Kestrel M-2 und zwei Pufferkerne tragen den Speicher.
-Panorama 2.0 liefert zentrale Mehrfachzugriffe; normale Wartung mit
-Boxenteam und Koffer für alle Fälle löst Wieder am Netz aus. Bis es raucht
-nutzt Überlastung während seines Runs, etwa durch Brechstange. Die vor dem
-Run bezahlte Überlastung von Panorama 2.0 erfüllt diese Bedingung nicht.
-Das lag hier noch (719, MW-R49) ist dreimal enthalten.
-
-„Geplanter Verschleiß“ hat 15 ICE und 20 Agendapunkte auf neun Agenden.
-Betrieb auf Verschleiß ergänzt verschlissenes ICE um Runende-Subroutinen;
-Maultiers sofortiger Verschleiß zählt schon in derselben Begegnung,
-Spundwands verzögerter Verschleiß erst danach. Lastregler und Mara Voss
-ermöglichen gezielte Reparaturen. Beim Entfernen des letzten Markers entfällt
-der bedingte Agenda-Beitrag. Sanduhr, Atlas, Hinterausgang und Helix R-4
-verbinden Überlastung mit Wir nennen das Effizienz und Generalüberholung.
-Sicherheit zahlt sich aus, Rechenzeit zu vermieten und Helix R-4 tragen
-die Wirtschaft schon vor der ersten Agenda. Unabhängige Runstopper erhalten
-die Abwehr während einer Überlastung.
-
-Beide Decks besitzen deutsche und englische Anleitungen. Für ihren Spielstart
-genügen Originalset und aktiviertes Wartungsfenster; Classic und Proteus sind
-nicht erforderlich. Führende Produktquellen sind
-`data/decks/standard-deck-catalog-1.0.0.json`, die zugehörige Kuration und
-`data/decks/standard-deck-guides-2.0.0.json` mit deutschen und englischen
-Anleitungen. Die Spielauswahl lädt sie über `GET /api/decks/standards`.
-
-Die fokussierten Verträge liegen in
-`apps/server/src/maintenance-window-standard-decks.test.ts` und
-`apps/web/features/decks/maintenance-window-standard-decks.test.ts`:
-genau ein Standarddeck pro Seite, Setanteil, tragende Karten und vollständige
-Breaker-Ausstattung, reguläre Snapshots, aktuelle DE-/EN-Guides, KI-fähiger
-Matchstart sowie Ein- und Ausschluss über den gewählten Kartenpool.
-Die Guide-Analysen sind an die neuen Listen gebunden und bleiben auf
-`observe`; eine gespielte Balancebewertung der Deckfassungen steht noch aus.
+„Mobile Werkstatt“ und „Geplanter Verschleiß“ in Version 0.2.0 waren
+Playtestdecks für einen früheren Ausbau mit 49 Runner- und 48 Korpkarten.
+Spielnachweise dieser Listen gelten für die damals geprüften Fassungen.
 
 ## Weitere Mechanik- und Integrationsverträge
 
@@ -805,7 +721,7 @@ geschlossenen Routinenbereichs dieser Mehr-ICE-Zertifizierung; sie bleibt dafür
 Entscheidung und tatsächlich ausgeführte Runauflösung bleiben davon getrennt.
 
 Stellwerk / Switchyard (652, Printing `maintenance_window_mw-c23`) ist ein
-nicht einzigartiges Upgrade – Region mit 2 Rezkosten und 3 Trashkosten.
+nicht einzigartiges Upgrade mit dem Subtyp Region, Rez 1 und Trash 3.
 Die Installation bezahlt den Pflicht-Rez sofort und ersetzt eine ältere
 örtliche Region. Andere gewöhnliche Upgrades bleiben zulässig. Bei Runbeginn
 auf seinem Datenfort kann jedes aktive Exemplar vor der ersten ICE-Annäherung
@@ -818,17 +734,17 @@ bei Installation und Rez verwendet frisch erzeugte Engine-Angebote.
 
 Sicherheitszone / Security Zone (626, Printing
 `maintenance_window_pilot_006_floodgate`) ersetzt die frühere Flutschott-Fassung.
-Das nicht einzigartige Upgrade ohne Region-Untertyp kostet 3 Credits zum Rezzen
-und 3 beim Zugriffstrashing. Es nutzt die vorhandenen örtlichen
-Trashkostenmodifikatoren von New Galveston City Grid mit +3 für andere
-installierte Nodes und Upgrades. Aktive Exemplare schützen einander und
-addieren sich mit weiteren Quellen; Selbstschutz ist ausgeschlossen.
-Abschaltung, Derezzen oder Entfernung beendet den jeweiligen Beitrag sofort.
-Es gibt keine Zugriffsspitze, Wartungszahlung, Reparatur oder Nachwirkung.
-Die direkten CardSpec-, Engine- und nativen KI-Katalogtests prüfen die aktuelle
-Fassung einschließlich 8/8/10-Trashkosten bei zwei Quellen plus New Galveston,
-Neuberechnung, Zahlungsrevalidierung, Hidden Information und Replay. Die KI
-verwendet die vorhandenen Schutzrollen und die aktuellen Engine-LegalActions.
+Das Upgrade MW-C22 hat Rez 5 und Trash 3. Beim Zugriff kostet das
+Trashen anderer installierter Datenknoten und Upgrades auf demselben
+Fort 3 Credits mehr. Aktive Exemplare schützen einander, ihre Beiträge
+addieren sich. Abschaltung, Derezzen oder Entfernung beendet den
+jeweiligen Beitrag sofort.
+
+Wenn der Runner in einem Run erstmals eine andere installierte Karte auf
+diesem Fort trasht, darf die Korp 1 Credit zahlen, um 1 Netzwerkschaden
+zu verursachen. Die Verwendung ist über alle Exemplare zusammen auf
+einmal pro Run begrenzt.
+
 Die generischen Wartungs-/Zugriffsschutztests verwenden dafür eine isolierte
 Testdefinition; sie setzen keine Wartungsfähigkeit der echten Sicherheitszone
 voraus. Die Überholungs-Szenarien verwenden mit Helix R-4 eine reguläre
@@ -916,28 +832,36 @@ Die vorhandenen `maintenance-window-rez-reserves.test.ts`- und
 Stehlen, Rabatte, Operationen, freiwillige Restzahlung, native KI und Replay.
 `tests/maintenance-window/startup-reserve/engine.test.ts` ergänzt verpflichtende
 Reihenfolge, Gleichstände, Zahlungsgrenzen und fehlende Quellenbindung.
-Bilder und Studioartefakte bleiben dem getrennten Produktionsschritt vorbehalten.
 
 ### Wir kennen deine Freunde / We Know Your Friends (663)
 
-Die Operation kostet 2 Credits und eine normale Spielaktion. Sie ist nur
-spielbar, wenn der Runner während seines letzten Zugs mindestens 3 Runs
-begonnen hat und mindestens eine installierte Ressource kontrolliert.
-Erfolgreiche, erfolglose und abgebrochene Runs zählen gleichermaßen;
-die Zählung des gerade laufenden Zugs ersetzt die vorherige Zugzählung nicht.
-Die Korp wählt genau eine installierte Runner-Ressource zum Trash, auch eine
-verdeckte. Die verdeckte Ressource wird ausschließlich über ihren öffentlichen
-Slot angeboten und erst beim tatsächlichen Trash offen in den Heap gelegt.
-Die regulären Trash-Präventionsfenster bleiben erhalten. Weitere Exemplare
-dürfen bei weiterhin erfüllter Run-Bedingung und vorhandenem Ziel ebenfalls
-gespielt werden. Der vorhandene Punish-Owner bindet die native KI-Ausführung
-einschließlich der exakten Ziel-Choice; eine neue Entscheidungsautorität
-entsteht nicht.
+Die Graue Operation MW-C30 kostet 2 Credits und eine normale Spielaktion.
+Die Korp wählt zwischen der Einsicht in die Runnerhand und dem Trashen
+einer offen installierten Runner-Ressource mit dem Subtyp Kontakt oder
+Cyberpunk. Ohne ein solches Ziel bleibt die Handeinsicht möglich.
+Verdeckte Ressourcen kommen als Ziel nicht infrage. Weder frühere Runs
+noch Tags sind Voraussetzung. Die private Handeinsicht darf keine
+Handkarten in öffentliche Ereignisse übernehmen.
 
-Die direkten Integrationstests unter `tests/maintenance-window/` benutzen
-reguläre Discovery ohne Registry-, Capability-, Support- oder Hint-Mocks. Sie
-prüfen Mechaniken und Kosten, DE/EN, Choices, Hidden Information, Replay sowie
-die jeweils belegten KI-Owner. Der gemeinsame strikte Testgraph ist
+### Nemesis-Abwehrzentrale / Nemesis Defense Center (695)
+
+MW-C36 ist ein Datenknoten mit Rez 2 und Trash 3. Nach einem erfolgreichen
+Run darf die Korp vor dem ersten Zugriff einen Verschleißmarker auf ein
+gerezztes ICE mit mindestens Stärke 1 am angegriffenen Fort legen.
+Dann wählt sie zwischen dem Verlust von 2 Runnercredits und Aufspüren 3
+für 1 Tag bei Erfolg. Die Stärke wird je Kopie erneut geprüft.
+`wartungsfenster-nemesis.test.ts` prüft beide Folgen und Replay.
+
+Die frühere Operation „Danke für Ihren Besuch“ ist abgelöst. Die
+`visitor-transfer`-Tests verwenden eine isolierte Testoperation für
+kombinierte Bedingungen, Credittransfer und Gewinnumleitung.
+
+## Testumfang
+
+Die Integrationstests unter `tests/maintenance-window/` verwenden für
+die aktiven Karten die reguläre Discovery. Gesonderte Varianten wie die
+bepreiste Kavitation prüfen zusätzliche Grenzen generischer Mechaniken.
+Der gemeinsame strikte Testgraph ist
 `corepack pnpm exec tsc -p tests/maintenance-window/tsconfig.json --noEmit`.
 Der fokussierte Lauf ist
 `corepack pnpm exec vitest run tests/maintenance-window --maxWorkers=1`.

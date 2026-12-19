@@ -120,22 +120,25 @@ describe("Security Pays chronicle", () => {
         (a) => a.type === "play_operation" && a.source === source,
       );
       verifyDisplay(state, before.eventLog.length, (items, html) => {
-        expect(items[0]!.title).toContain("4");
-        expect(html).toContain("4");
-        if (bonus) expect(items[0]!.title).toContain("1");
+        const gain = bonus ? 4 : 2;
+        expect(state.corp.credits).toBe(before.corp.credits + gain);
+        expect(items[0]!.title).toContain(String(gain));
+        expect(html).toContain(String(gain));
         expect(items[0]!.title).not.toMatch(/ausgeführt|resolved|résolu/);
       });
     },
   );
   it.each([
-    [0, 0, 0],
-    [2, 0, 0],
-    [4, 1, 0],
-    [0, 0, 2],
-  ])(
-    "reports replacement opening, %i/%i redirection, debt %i and real results",
-    (first, second, debt) => {
-      const { state: before, source, firm } = fixture(true, true);
+    [false, 0, 0],
+    [true, 0, 0],
+    [true, 2, 0],
+    [true, 4, 0],
+    [true, 0, 2],
+  ] as const)(
+    "reports one gain with unrezzed ICE %s, redirection %i and debt %i",
+    (bonus, redirect, debt) => {
+      const { state: before, source, firm } = fixture(bonus, true);
+      const gain = bonus ? 4 : 2;
       if (debt > 0)
         before.actionEconomy = {
           ...before.actionEconomy,
@@ -146,49 +149,35 @@ describe("Security Pays chronicle", () => {
         "corp",
         (a) => a.type === "play_operation" && a.source === source,
       );
-      expect(state.corp.credits).toBe(4);
+      expect(state.corp.credits).toBe(before.corp.credits);
       expect(
         state.eventLog.at(-1)!.publicPayload.creditGainReplacement,
       ).toEqual({
         opened: {
           choiceId: state.pendingChoice!.choiceId,
-          requestedCredits: 4,
+          requestedCredits: gain,
           sourceDefinitionId: 690,
           sourceCardInstanceId: source,
         },
       });
-      state = applyChoices(state, "corp", [`redirect_${first}`]);
+      state = applyChoices(state, "corp", ["redirect_" + redirect]);
+      expect(state.pendingChoice).toBeUndefined();
+      const net = gain - redirect - debt;
       expect(
         state.eventLog.at(-1)!.publicPayload.creditGainReplacement,
       ).toMatchObject({
         resolved: {
-          requestedCredits: 4,
-          poolCredits: 4 - first - debt,
+          requestedCredits: gain,
+          poolCredits: net,
           interceptedCredits: debt,
-          redirectedCredits: first,
-          hostedCredits: first * 2,
-        },
-        opened: {
-          requestedCredits: 1,
-          sourceDefinitionId: 690,
-          sourceCardInstanceId: source,
+          redirectedCredits: redirect,
+          hostedCredits: redirect * 2,
         },
       });
-      state = applyChoices(state, "corp", [`redirect_${second}`]);
-      expect(state.corp.credits).toBe(9 - first - second - debt);
+      expect(state.corp.credits).toBe(before.corp.credits + net);
       expect(state.cardInstances[firm!]!.counters?.recurring_credit ?? 0).toBe(
-        (first + second) * 2,
+        redirect * 2,
       );
-      expect(
-        state.eventLog.at(-1)!.publicPayload.creditGainReplacement,
-      ).toMatchObject({
-        resolved: {
-          requestedCredits: 1,
-          poolCredits: 1 - second,
-          redirectedCredits: second,
-          hostedCredits: second * 2,
-        },
-      });
       expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
       expect(
         replayEvents(before, state.eventLog.slice(before.eventLog.length)),
@@ -201,16 +190,15 @@ describe("Security Pays chronicle", () => {
             locale
           ];
           expect(items[0]!.title).toMatch(choosing);
-          expect(items[0]!.title).toContain("4");
+          expect(items[0]!.title).toContain(String(gain));
           expect(items[0]!.title).toContain("Investment Firm");
-          expect(items[1]!.title).toMatch(choosing);
-          expect(items[1]!.title).toContain(String(4 - first - debt));
+          expect(items).toHaveLength(2);
+          expect(items[1]!.title).not.toMatch(choosing);
+          expect(items[1]!.title).toContain(String(net));
           if (debt > 0) {
             expect(items[1]!.title).toContain(String(debt));
             expect(html).toMatch(/Kreditschuld|credit debt|dette/);
           }
-          expect(items[2]!.title).toContain(String(1 - second));
-          expect(items[2]!.title).not.toMatch(choosing);
           expect(items.map((item) => item.title).join(" ")).not.toMatch(
             /Entscheidung beantwortet|choice resolved|choix résolu/i,
           );
@@ -219,9 +207,7 @@ describe("Security Pays chronicle", () => {
           ).toBe(true);
           expect(html).toMatch(choosing);
           expect(html).toContain("Investment Firm");
-          const redirect = first > 0 || second > 0;
-          if (redirect)
-            expect(html).toContain(String(Math.max(first, second) * 2));
+          if (redirect) expect(html).toContain(String(redirect * 2));
         },
       );
     },

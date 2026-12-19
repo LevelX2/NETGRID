@@ -14,6 +14,12 @@ import {
   toRunner,
 } from "../../../../tests/maintenance-window/repair-reactive-group/fixture";
 import { moveCorpCardToHq } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { cardSpec as exchange } from "../../../../packages/cards/src/specs/maintenance-window/mw_c83_clearance-exchange.card-spec";
+import {
+  corpDrawDiscardFixture,
+  activateCorpDrawDiscard,
+  exactCorpHand,
+} from "../../../../packages/engine/src/test-fixtures/corp-draw-discard-fixture";
 import {
   isHandDiscardChoice,
   shouldUseCardChoicePanel,
@@ -28,18 +34,12 @@ import { LegalActionsPanel } from "./LegalActionsPanel";
 
 const noop = () => {};
 
-function vaultDiscard() {
-  const { state, installed } = corpFixture([674]);
-  return apply(
-    state,
-    offer(
-      state,
-      "corp",
-      (action) =>
-        action.type === "activated_card_ability" &&
-        action.source === installed[674]![0],
-    ),
-  );
+function exchangeDiscard() {
+  const { state, sourceId } = corpDrawDiscardFixture({
+    source: exchange.identity.cardDefinitionId,
+  });
+  exactCorpHand(state, [635, 622, 628]);
+  return activateCorpDrawDiscard(state, sourceId);
 }
 
 function renderDiscard(
@@ -57,7 +57,10 @@ function renderDiscard(
       <LegalActionsPanel
         cardPreview={{
           cardDetailsById: {},
-          cardDetailRequests: { failedDetailIds: new Set(), requestCardDetail: () => {} },
+          cardDetailRequests: {
+            failedDetailIds: new Set(),
+            requestCardDetail: () => {},
+          },
           displayMode: "placeholder",
           onFocusCard: () => {},
         }}
@@ -87,9 +90,9 @@ function renderDiscard(
 
 describe("hand discard presentation", () => {
   it.each(["de", "en", "fr"] as const)(
-    "routes Aktentresor through the turn-end discard list in %s",
+    "routes Clearance Exchange through the turn-end discard list in %s",
     (locale) => {
-      const state = vaultDiscard();
+      const state = exchangeDiscard();
       const nativeView = getPlayerView(state, "corp");
       for (const view of [nativeView, buildMatchPlayerOffer(nativeView)]) {
         const choice = view.pendingChoice!;
@@ -113,7 +116,9 @@ describe("hand discard presentation", () => {
   );
 
   it("offers the existing Trash shortcut on every HQ card", () => {
-    const view = buildMatchPlayerOffer(getPlayerView(vaultDiscard(), "corp"));
+    const view = buildMatchPlayerOffer(
+      getPlayerView(exchangeDiscard(), "corp"),
+    );
     const choice = view.pendingChoice!;
     const selected = choice.options[0]!;
     const markup = renderToStaticMarkup(
@@ -159,7 +164,7 @@ describe("hand discard presentation", () => {
   });
 
   it("discards exactly the offered HQ card and preserves replay", () => {
-    const state = vaultDiscard();
+    const state = exchangeDiscard();
     const view = buildMatchPlayerOffer(getPlayerView(state, "corp"));
     const choice = view.pendingChoice!;
     const selected = choice.options[1]!;
@@ -170,7 +175,7 @@ describe("hand discard presentation", () => {
       actionId: action.actionId,
       clientKnownStateVersion: state.stateVersion,
       clientKnownMatchVersion: 1,
-      idempotencyKey: "vault-hand-discard",
+      idempotencyKey: "exchange-hand-discard",
       selectedChoices: {
         choiceId: choice.choiceId,
         selectedOptionIds: [selected.id],
@@ -180,7 +185,14 @@ describe("hand discard presentation", () => {
     if (!result.ok) throw new Error(result.error.code);
     expect(result.state.corp.hq).not.toContain(selected.value);
     expect(result.state.corp.archives).toContain(selected.value);
-    expect(result.state.corp.hq).toHaveLength(state.corp.hq.length - 1);
+    const payout = exchange.engine.abilities[0]!.effects[0]!;
+    expect(result.state.corp.hq).toEqual([
+      ...state.corp.hq.filter((id) => id !== selected.value),
+      ...state.corp.rd.slice(0, payout.drawCount),
+    ]);
+    expect(result.state.corp.credits).toBe(
+      state.corp.credits + payout.gainCredits,
+    );
     expect(result.state.pendingChoice).toBeUndefined();
     assertReplay(state, result.state);
   });

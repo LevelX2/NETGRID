@@ -153,6 +153,11 @@ würde diese Lücke lediglich verdecken.
 
 ## Setbestand für Regressionen abschließen
 
+Vor der Integration eines neuen Sets oder einer größeren Überarbeitung
+den [vollständigen Weblauf und die betroffenen Kartentests](testing.md#kartentests-vor-der-integration)
+auf dem gemeinsamen Stand prüfen. Das gilt auch für umfangreiche Änderungen
+an bestehenden Karten und für die Aktivierung weiterer Sprachen.
+
 Beim ausdrücklichen Abschluss eines Sets die betroffenen Bestandsprüfungen
 um eine eigene Teilprüfung für dessen geprüfte Karten-IDs ergänzen.
 Neue Karten während der Entwicklung ändern keine globale Sollzahl und

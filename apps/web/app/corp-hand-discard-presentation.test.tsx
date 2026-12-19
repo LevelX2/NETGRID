@@ -3,7 +3,7 @@ import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import {
   activateCorpDrawDiscard,
   corpDrawDiscardFixture,
@@ -22,8 +22,31 @@ import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 
 const messages = { de, en, fr };
+// Exercise the generic draw-then-discard protocol independently of the
+// current discard-only and ambush cards used as its test identities.
+vi.mock("@netgrid/cards/engine", async (original) => {
+  const actual = await original<typeof import("@netgrid/cards/engine")>();
+  const { legacyCorpDrawDiscardCard, legacyCorpDrawDiscardDefinition } =
+    await import("../../../packages/engine/src/test-fixtures/legacy-corp-draw-discard-implementation");
+  return {
+    ...actual,
+    cardSpecImplementations: () =>
+      actual
+        .cardSpecImplementations()
+        .map((rule) =>
+          legacyCorpDrawDiscardDefinition(rule, rule.cardDefinitionId),
+        ),
+    cardSpecImplementationById: (id: number) =>
+      legacyCorpDrawDiscardDefinition(
+        actual.cardSpecImplementationById(id),
+        id,
+      ),
+    engineCardByDefinitionId: (id: number) =>
+      legacyCorpDrawDiscardCard(actual.engineCardByDefinitionId(id), id),
+  };
+});
 it.each(["de", "en", "fr"] as const)(
-  "renders real discard opening and outcomes in %s, in both views and numbered offers",
+  "renders draw-then-discard opening and outcomes in %s, in both views and numbered offers",
   (locale) => {
     const t = createTranslator({
       locale,

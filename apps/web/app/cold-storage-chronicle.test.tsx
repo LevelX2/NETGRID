@@ -24,6 +24,7 @@ import {
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
+import { cardSpec as storage } from "../../../packages/cards/src/specs/maintenance-window/mw_c20_cold-storage.card-spec";
 
 const messages = { de, en, fr };
 afterEach(() => {
@@ -60,6 +61,9 @@ it.each(["de", "en", "fr"] as const)(
       choiceId: choice.choiceId,
       selectedOptionIds: ["pass"],
     });
+    const price = storage.engine.accessHooks[0]!.cost.credits;
+    expect(passed.corp.credits).toBe(f.state.corp.credits);
+    expect(used.corp.credits).toBe(f.state.corp.credits - price);
     let main = apply(
       used,
       offer(used, "runner", (a) => a.type === "end_turn"),
@@ -114,7 +118,7 @@ it.each(["de", "en", "fr"] as const)(
         if (["started", "used", "passed"].includes(kind))
           expect(formatted.title).toContain(target);
         if (kind === "started" || kind === "used")
-          expect(formatted.title).toContain("1");
+          expect(formatted.title).toContain(String(price));
         if (kind === "recycled")
           expect(formatted.title).toContain(recycledTarget);
         const html = renderToStaticMarkup(
@@ -141,7 +145,8 @@ it.each(["de", "en", "fr"] as const)(
         expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
         if (kind === "used" || kind === "passed")
           expect(html).toContain('data-credit-amount="3"');
-        if (kind === "used") expect(html).toContain('data-credit-amount="1"');
+        if (kind === "used")
+          expect(html).toContain(`data-credit-amount="${price}"`);
         if (kind === "recycled") expect(html).toContain("turnActionBadge");
         if (["started", "used", "passed"].includes(kind))
           expect(html, `${kind}/${side}`).toContain(target);

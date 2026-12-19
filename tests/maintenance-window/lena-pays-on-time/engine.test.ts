@@ -60,11 +60,13 @@ it.each(["success", "ended", "aborted"] as const)(
       ).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
-            kind: "gain_credits",
+            kind: "take_hosted_credits",
             side: "runner",
             amount: 1,
             sourceDefinitionId: CARD,
-            sourceCardInstanceId: f.sources[0],
+            counterType: "bit",
+            removedCounterAmount: 1,
+            remainingCounters: 0,
             reason: "start_of_turn",
           }),
         ]),
@@ -109,7 +111,7 @@ it("does not pay without a previous turn or for offered/rejected runs", () => {
   assertReplay(initial, state);
 });
 
-it("automatically pays identical copies once each, including copies installed after the runs", () => {
+it("pays each funded copy once and never retroactively funds late installations", () => {
   const f = fixture();
   const initial = structuredClone(f.state);
   let state = endTurn(f.state, "corp");
@@ -120,23 +122,28 @@ it("automatically pays identical copies once each, including copies installed af
   expect(state.runner.credits).toBe(credits - 2);
   state = endTurn(endTurn(state, "runner"), "corp");
   expect(state.pendingChoice).toBeUndefined();
+  expect(state.runner.credits).toBe(credits - 2);
+  state = run(run(state, "aborted"), "success");
+  for (const id of f.sources.slice(0, 2)) {
+    expect(state.cardInstances[id]!.counters?.bit).toBe(1);
+  }
+  expect(state.runner.credits).toBe(credits - 2);
+  state = endTurn(endTurn(state, "runner"), "corp");
+  expect(state.pendingChoice).toBeUndefined();
   expect(state.runner.credits).toBe(credits);
   expect(state.runnerTurnFlags?.runnerStartOfTurnResolvedSourceIds).toEqual(
     expect.arrayContaining(f.sources.slice(0, 2)),
   );
   const payouts = state.eventLog.at(-1)?.publicPayload.resolvedEffects;
   expect(payouts).toEqual(
-    expect.arrayContaining(
-      f.sources
-        .slice(0, 2)
-        .map((id) =>
-          expect.objectContaining({
-            kind: "gain_credits",
-            amount: 1,
-            sourceDefinitionId: CARD,
-            sourceCardInstanceId: id,
-          }),
-        ),
+    [0, 1].map((effectId) =>
+      expect.objectContaining({
+        effectId,
+        kind: "take_hosted_credits",
+        amount: 1,
+        sourceDefinitionId: CARD,
+        remainingCounters: 0,
+      }),
     ),
   );
   state = JSON.parse(JSON.stringify(state)) as typeof state;

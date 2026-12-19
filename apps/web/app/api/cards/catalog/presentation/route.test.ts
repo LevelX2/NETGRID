@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GET } from "./route";
+import { cardSpec as vault } from "../../../../../../../packages/cards/src/specs/maintenance-window/mw_c19_records-vault.card-spec";
 
 const url = "http://netgrid.local/api/cards/catalog/presentation?view=browse";
 
@@ -14,7 +15,7 @@ describe("catalog browse route", () => {
       ),
     ).toMatchObject({
       type: "asset",
-      subtypes: ["node"],
+      subtypes: vault.engine.characteristics.subtypes,
       unique: true,
       localizedTitles: { de: "Aktentresor" },
     });

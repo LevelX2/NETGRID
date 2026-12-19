@@ -178,9 +178,13 @@ und erweitert keine Legalität. Verdeckte unbekannte Karten erhalten den Fact
 nicht. Die Browserpräferenz wählt ausschließlich aus der aktuellen LegalAction;
 die normalen Aktionen bilden Reihenfolge, StateHash und Replay weiterhin ab.
 
-## Örtliche Runerfolge des letzten Runnerzugs
+## Zugbeginn mit mehreren Kopien
 
-Rechenzeit zu vermieten (706, MW-C45) deklariert
+Bei Rechenzeit zu vermieten (706, MW-C45) zählt der aktuelle Vorrat
+auf der Karte. Er wächst bei Runnerzugbeginn um zwei Credits und wird
+bei jedem erfolgreichen Run auf das Fort geleert. Bei Korpzugbeginn
+prüft `source_has_hosted_credits`, ob etwas auszuzahlen ist.
+Für die Auszahlung gilt
 `order_independent_between_copies` am normalen Korp-Lifecycle. Sind nur
 solche Kopien fällig, löst die gemeinsame Kopienprüfung sie ohne
 Reihenfolgefrage einzeln auf. Gemischte Quellen bleiben wählbar; nach der
@@ -190,6 +194,8 @@ Agenda-Draws sind zusätzliche Pfade und erfüllen den reinen Lifecycle-Nachweis
 nicht. Die nativen Tests unter `tests/maintenance-window/cycles-for-lease/`
 prüfen zwei und drei Kopien, gemischte Quellen, öffentliche Einzelbeträge
 und deterministisches Replay.
+
+## Örtliche Runerfolge des letzten Runnerzugs
 
 `mechanics/runner-turn-run-history.ts` führt erfolgreiche Fort-IDs in
 `GameState.runnerTurnRunHistory.current` und `.previous`. `null` bedeutet
@@ -203,7 +209,7 @@ Erfolgsauswahlen, einschließlich Zugriffersatz und Umleitung. Run-Ende
 vervollständigt Sonderpfade idempotent. Nur Runs innerhalb des Runnerzugs
 zählen. `cleanupEmptyRemotes` entfernt die Historie kollabierter Forts,
 bevor ihre IDs erneut vergeben werden können. Rez und Derez löschen sie
-nicht; die örtliche CardSpec-Bedingung prüft die aktuelle Quellenposition.
+nicht. Die allgemeine Historienbedingung verwendet die aktuelle Quellenposition.
 Die Historie wird mit dem Zustand gespeichert und gehasht, aber nicht in
 PlayerViews projiziert. Fehlende Historie oder Quellenbindung scheitert
 mit strukturierter Diagnose, ohne eine einkommensberechtigende Annahme.

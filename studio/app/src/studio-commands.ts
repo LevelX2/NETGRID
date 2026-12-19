@@ -1,3 +1,4 @@
+import { prepareRecommendation } from "./review-recommendations.ts";
 import { randomUUID } from "node:crypto";
 import { rebindProductionRepository } from "./production-repository.ts";
 import { relocateStudioStorage } from "./storage-relocation.ts";
@@ -117,6 +118,12 @@ export function applyStudioCommand(
     "Der Studiostand hat sich geändert. Bitte aktualisieren und den Befehl erneut prüfen.",
     409,
   );
+  const handoff =
+    input.command === "decide_recommendation" ||
+    p.recommendationId !== undefined
+      ? prepareRecommendation(store, state, input.command, p)
+      : undefined;
+  if (input.command === "decide_recommendation") return;
   if (input.command === "approve_basic_design_card") {
     const data = store.basicDesignState();
     const order = store.releaseBasicCard(state, data, p);
@@ -138,6 +145,7 @@ export function applyStudioCommand(
         ...entry,
         controlHash: basicDesignControlHash(entry),
       }));
+    handoff?.(order.id);
     return { card, orders };
   }
   if (input.command === "start" || input.command === "retry") {
@@ -218,9 +226,10 @@ export function applyStudioCommand(
     ].includes(input.command) ||
     ((basicOwnsRun || targetBasic) &&
       ["start", "pause", "cancel"].includes(input.command))
-  )
+  ) {
     store.basicControl(state, input.command, p);
-  else if (
+    handoff?.(store.basicDesignState().currentId);
+  } else if (
     basicOwnsRun &&
     !["retry", "comment", "reconcile_usage"].includes(input.command)
   )

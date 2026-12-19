@@ -13,6 +13,7 @@ export function resolvedChoiceDetail({
   const summary = event.choiceSummary;
   if (
     !summary ||
+    summary.kind === "privateLook" ||
     summary.kind === "overload" ||
     summary.kind === "inspection" ||
     summary.kind === "normalAdvance"

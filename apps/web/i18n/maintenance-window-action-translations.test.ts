@@ -32,6 +32,15 @@ import {
   localizedCardCapabilityActionLabel,
 } from "./card-capability-action-translations";
 
+import { cardSpec as relay } from "../../../packages/cards/src/specs/maintenance-window/mw_c18_priority-relay.card-spec";
+import { cardSpec as repo } from "../../../packages/cards/src/specs/maintenance-window/mw_c70_mika-noll-receiving-clerk.card-spec";
+import {
+  corpDrawDiscardFixture,
+  activateCorpDrawDiscard,
+  exactCorpHand,
+} from "../../../packages/engine/src/test-fixtures/corp-draw-discard-fixture";
+import { applyChoices } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+
 const cards = listPublicCardViews().filter((card) =>
   card.printings.some((printing) => printing.setId === "maintenance-window"),
 );
@@ -275,6 +284,49 @@ describe("Maintenance Window action languages", () => {
     },
   );
 
+  it("localizes the actual and numbered ICE discard before the private choice and pays only on completion", () => {
+    const { state, sourceId } = corpDrawDiscardFixture({
+      source: repo.identity.cardDefinitionId,
+    });
+    const [other, ice] = exactCorpHand(state, [628, 635]);
+    const amount = repo.engine.abilities[0]!.effects[0]!.gainCredits;
+    const view = getPlayerView(state, "corp");
+    for (const offer of [view, buildMatchPlayerOffer(view)]) {
+      const actions = offer.legalActions.filter(
+        (a) => a.source === sourceId && a.type === "activated_card_ability",
+      );
+      expect(actions).toHaveLength(1);
+      for (const [locale, label] of [
+        ["de", `Wirf 1 ICE aus HQ ab, um ${amount} Credits zu erhalten`],
+        ["en", `Discard 1 piece of ice from HQ to gain ${amount} credits`],
+        ["fr", `Défausser 1 glace du QG pour gagner ${amount} crédits`],
+      ] as const) {
+        expect(actionButtonLabel(actions[0]!, undefined, locale)).toBe(label);
+        expect(
+          boardCardActionLabel(offer, actions[0]!, undefined, locale),
+        ).toBe(label);
+      }
+    }
+    const pending = activateCorpDrawDiscard(state, sourceId);
+    expect(pending.corp.credits).toBe(state.corp.credits);
+    expect(pending.pendingChoice!.options.map((o) => o.value)).toEqual([ice]);
+    expect(getPlayerView(pending, "runner").pendingChoice).toBeUndefined();
+    const result = applyChoices(pending, "corp", [ice!]);
+    expect(result.corp.hq).toEqual([other]);
+    expect(result.corp.rd).toEqual(state.corp.rd);
+    expect(result.corp.credits).toBe(state.corp.credits + amount);
+    for (const side of ["corp", "runner"] as const) {
+      const events = getPlayerView(result, side).publicEvents.slice(
+        state.eventLog.length,
+      );
+      expect(events.at(-1)!.publicPayload).toMatchObject({
+        corpDiscardCreditsGained: amount,
+        movedCount: 1,
+      });
+      expect(JSON.stringify(events)).not.toContain(ice!);
+    }
+  });
+
   it("uses the UI language for Helix R-4's real engine offer without changing it", () => {
     let state = createGameAfterSetup({
       seed: "priority-relay-action-language",
@@ -300,10 +352,12 @@ describe("Maintenance Window action languages", () => {
     );
     if (!action) throw new Error("Helix R-4's credit action was not offered");
     const original = structuredClone(view);
+    const printed = relay.engine.abilities[0]!.effects[0]!.amount;
+    expect(action.payload?.gainCreditsAmount).toBe(printed);
     for (const [locale, menu] of [
-      ["de", "Erhalte 2 Credits"],
-      ["en", "Gain 2 credits"],
-      ["fr", "Gagner 2 crédits"],
+      ["de", `Erhalte ${printed} Credits`],
+      ["en", `Gain ${printed} credits`],
+      ["fr", `Gagner ${printed} crédits`],
     ] as const) {
       expect(actionButtonLabel(action, undefined, locale)).toBe(menu);
       expect(boardCardActionLabel(view, action, undefined, locale)).toBe(menu);

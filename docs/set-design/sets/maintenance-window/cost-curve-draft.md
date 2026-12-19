@@ -1,5 +1,7 @@
 # Wartungsfenster – Entwurf für 166 Karten
 
+Historischer Entwurf. Den heutigen Kartenbestand beschreibt der [Setbrief](brief.md).
+
 Stand 18.12.2026 · Grunddesign zur Prüfung · keine Produktionsfreigabe
 
 Ausgangspunkt sind die 154 Karten im [CardSpec-Index](../../../../packages/cards/src/generated/card-spec-import-index.ts) bei Git-Stand `9244c07545`. 92 bleiben unverändert. Die folgenden 62 Änderungen und 12 neuen Karten bilden gemeinsam den Vorschlag. Für bestehende Karten gelten alle unerwähnten Werte, Bedingungen und Regeln ihrer CardSpec weiter. Neue Namen sind Arbeitstitel. Die Vergleiche sind theoretisch, Spieltests stehen aus.

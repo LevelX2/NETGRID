@@ -2,6 +2,9 @@
 window.NetgridCatalog = {
   create({
     studioState,
+    basicDesignUI,
+    dialog,
+    formDialog,
     el,
     field,
     input,
@@ -90,6 +93,86 @@ window.NetgridCatalog = {
           }
         });
     }
+    function cardContent(card) {
+      const facts = card.facts,
+        sketch = facts.sketch,
+        values = facts.characteristics,
+        elaboration = facts.elaboration;
+      const costs = {
+        installCost: "Installation",
+        rezCost: "Rez",
+        playCost: "Spielkosten",
+        trashCost: "Trash",
+        memoryCost: "MU",
+        advancementRequirement: "Entwicklung",
+        agendaPoints: "Punkte",
+        strength: "Stärke",
+      };
+      const raw = values
+        ? {
+            ...values.numeric,
+            playCost:
+              values.playCost?.kind === "fixed"
+                ? values.playCost.credits
+                : values.playCost?.kind === "variable_x"
+                  ? values.playCost.creditsPerX +
+                    " × X (X ≥ " +
+                    values.playCost.minimumX +
+                    ")"
+                  : values.playCost,
+            strength:
+              values.strength?.kind === "fixed"
+                ? values.strength.value
+                : values.strength?.kind === "not_applicable"
+                  ? null
+                  : values.strength?.kind === "paid_x"
+                    ? "X (" +
+                      values.strength.minimumStrength +
+                      "–" +
+                      values.strength.maximumStrength +
+                      ")"
+                    : values.strength?.kind === "random_die"
+                      ? "W" + values.strength.dieSides
+                      : values.strength?.kind,
+          }
+        : null;
+      const numbers = raw
+        ? Object.entries(raw)
+            .filter(([, v]) => v != null)
+            .map(
+              ([k, v]) =>
+                (costs[k] ?? k) +
+                " " +
+                (typeof v === "object" ? JSON.stringify(v) : v),
+            )
+            .join(" · ")
+        : sketch?.workingValues;
+      return el(
+        "div",
+        "catalog-copy",
+        el("strong", "", facts.titleEn ?? sketch?.workingTitleEn),
+        el("p", "text-muted", numbers),
+        el(
+          "p",
+          "",
+          facts.rules ??
+            elaboration?.texts?.de?.rulesText ??
+            sketch?.proposedRulesText ??
+            sketch?.effect,
+        ),
+        el(
+          "details",
+          "",
+          el("summary", "", "Quelle und weitere Angaben"),
+          el(
+            "p",
+            "text-muted",
+            card.id + " · " + (card.file ?? "Studio") + " · " + card.digest,
+          ),
+          el("pre", "", JSON.stringify(facts, null, 2)),
+        ),
+      );
+    }
     function cardView(card) {
       const key = card.setId + ":" + card.id;
       const details = el(
@@ -120,70 +203,7 @@ window.NetgridCatalog = {
         }
         opened.add(key);
         if (details.childElementCount > 1) return;
-        const facts = card.facts,
-          sketch = facts.sketch,
-          values = facts.characteristics,
-          elaboration = facts.elaboration;
-        const costs = {
-          installCost: "Installation",
-          rezCost: "Rez",
-          playCost: "Spielkosten",
-          trashCost: "Trash",
-          memoryCost: "MU",
-          advancementRequirement: "Entwicklung",
-          agendaPoints: "Punkte",
-          strength: "Stärke",
-        };
-        const raw = values
-          ? {
-              ...values.numeric,
-              playCost: values.playCost,
-              strength:
-                values.strength?.kind === "fixed"
-                  ? values.strength.value
-                  : values.strength?.kind === "not_applicable"
-                    ? null
-                    : values.strength?.kind,
-            }
-          : null;
-        const numbers = raw
-          ? Object.entries(raw)
-              .filter(([, v]) => v != null)
-              .map(
-                ([k, v]) =>
-                  (costs[k] ?? k) +
-                  " " +
-                  (typeof v === "object" ? JSON.stringify(v) : v),
-              )
-              .join(" · ")
-          : sketch?.workingValues;
-        details.append(
-          el(
-            "div",
-            "catalog-copy",
-            el("strong", "", facts.titleEn ?? sketch?.workingTitleEn),
-            el("p", "text-muted", numbers),
-            el(
-              "p",
-              "",
-              facts.rules ??
-                elaboration?.texts?.de?.rulesText ??
-                sketch?.proposedRulesText ??
-                sketch?.effect,
-            ),
-            el(
-              "details",
-              "",
-              el("summary", "", "Quelle und weitere Angaben"),
-              el(
-                "p",
-                "text-muted",
-                card.id + " · " + (card.file ?? "Studio") + " · " + card.digest,
-              ),
-              el("pre", "", JSON.stringify(facts, null, 2)),
-            ),
-          ),
-        );
+        details.append(cardContent(card));
       };
       details.addEventListener("toggle", expand);
       if (opened.has(key)) {
@@ -191,6 +211,431 @@ window.NetgridCatalog = {
         expand();
       }
       return details;
+    }
+    // Match complete collector codes and explicit card IDs, never amounts or counts.
+    const reference =
+      /(?<![\p{L}\p{N}_-])(?:card:[a-z0-9-]+|[A-Z]+(?:-[A-Z]+)?\d+)(?=s?(?![\p{L}\p{N}_-]))/gu;
+    const lookups = new Map();
+    function lookup(edition, keys) {
+      const url =
+        "/api/catalog?" +
+        new URLSearchParams({ mode: edition, references: keys.join(",") });
+      if (!lookups.has(url)) {
+        const pending = request(url)
+          .then((data) => {
+            if (data.digest !== edition)
+              throw new Error(
+                "Der Kartenstand stimmt nicht mit der Prüfung überein.",
+              );
+            return data.cards;
+          })
+          .catch((error) => {
+            lookups.delete(url);
+            throw error;
+          });
+        lookups.set(url, pending);
+      }
+      return lookups.get(url);
+    }
+    function cardLink(card, assessment, genitive) {
+      const title = card.title + (card.number ? " (" + card.number + ")" : "");
+      const link = button(
+        genitive ? card.number + "s (" + card.title + ")" : title,
+        () => {
+          const node = dialog(title);
+          node.append(
+            el(
+              "div",
+              "dialog-body",
+              el(
+                "p",
+                "text-muted",
+                (card.side === "corp" ? "Konzern" : "Runner") +
+                  " · " +
+                  (types[card.cardType] ?? card.cardType) +
+                  " · Prüfstand " +
+                  assessment.title +
+                  " · " +
+                  assessment.main.slice(0, 8),
+              ),
+              cardContent(card),
+              card.facts.rulesEn
+                ? el(
+                    "details",
+                    "catalog-provenance",
+                    el("summary", "", "Englischer Regeltext"),
+                    el("p", "catalog-copy", card.facts.rulesEn),
+                  )
+                : null,
+            ),
+          );
+          node.showModal();
+        },
+        "review-card-link",
+      );
+      link.setAttribute("aria-haspopup", "dialog");
+      link.title = "Kartentext im Prüfstand anzeigen";
+      return link;
+    }
+    function reviewText(runId, result) {
+      const state = studioState.snapshot;
+      const assessment = [state.run, ...state.previousRuns].find(
+        (run) => run?.id === runId,
+      )?.assessment;
+      if (!assessment) return (value) => value;
+      let index;
+      function loadReferences() {
+        const texts = [
+          result.summary,
+          result.nextStep,
+          ...result.findings.flatMap((f) => [
+            f.observation,
+            f.evidence,
+            f.recommendation,
+          ]),
+        ];
+        const keys = [...new Set(texts.join(" ").match(reference))];
+        const batches = [];
+        // Bound URL size even for many long Studio IDs.
+        let batch = [],
+          size = 0;
+        for (const key of keys) {
+          if (batch.length && size + key.length > 6000) {
+            batches.push(lookup(assessment.edition, batch));
+            batch = [];
+            size = 0;
+          }
+          batch.push(key);
+          size += key.length + 5;
+        }
+        if (batch.length) batches.push(lookup(assessment.edition, batch));
+        return Promise.all(batches).then((groups) => {
+          const byKey = new Map();
+          for (const card of groups.flat()) {
+            for (const key of [card.id, card.number].filter(Boolean)) {
+              const previous = byKey.get(key);
+              if (
+                previous &&
+                (previous.id !== card.id || previous.setId !== card.setId)
+              )
+                byKey.set(key, null);
+              else if (!byKey.has(key)) byKey.set(key, card);
+            }
+          }
+          return byKey;
+        });
+      }
+      return (value) => {
+        if (!value?.match(reference)) return value;
+        const span = el("span", "", value);
+        index ??= loadReferences();
+        index
+          .then((byKey) => {
+            const parts = [];
+            let cursor = 0;
+            for (const match of value.matchAll(reference)) {
+              if (match.index < cursor) continue;
+              const card = byKey.get(match[0]);
+              if (!card) continue;
+              const end = match.index + match[0].length;
+              const genitive = match[0] === card.number && value[end] === "s";
+              parts.push(
+                value.slice(cursor, match.index),
+                cardLink(card, assessment, genitive),
+              );
+              cursor = end + Number(genitive);
+              const duplicate = " (" + card.id + ")";
+              if (value.startsWith(duplicate, cursor))
+                cursor += duplicate.length;
+            }
+            span.replaceChildren(...parts, value.slice(cursor));
+          })
+          .catch((error) => {
+            span.append(
+              el(
+                "small",
+                "form-error",
+                " Kartenbezüge konnten nicht geladen werden. " + error.message,
+              ),
+            );
+          });
+        return span;
+      };
+    }
+    let filter = "open";
+    const reports = new Map();
+    const statusNames = {
+      open: "Offen",
+      deferred: "Zurückgestellt",
+      dismissed: "Verworfen",
+      design: "Grunddesign",
+      production: "Umsetzung",
+    };
+    function approve(row, drafts) {
+      const picker = select(
+        [
+          ["", "Entwurf wählen"],
+          ...drafts.map((card, i) => [
+            String(i),
+            card.current.sketch.workingTitle +
+              " · Fassung " +
+              card.current.number,
+          ]),
+        ],
+        "",
+        "review-draft",
+      );
+      const preview = el("div");
+      picker.onchange = () => {
+        preview.replaceChildren();
+        if (!picker.value) return;
+        const node = basicDesignUI.previewSketch(drafts[Number(picker.value)]);
+        node.open = true;
+        preview.append(node);
+      };
+      const note = input(
+        "text",
+        "Optionaler Hinweis zur Umsetzung",
+        "",
+        "review-note",
+      );
+      note.maxLength = 500;
+      formDialog(
+        "Zur Umsetzung freigeben",
+        row.category,
+        el(
+          "div",
+          "form-stack",
+          field("Welche Kartenfassung setzt diese Empfehlung um?", picker),
+          preview,
+          field("Hinweis zur Umsetzung", note),
+        ),
+        "Gewählte Fassung freigeben",
+        async () => {
+          if (!picker.value)
+            throw new Error(
+              "Bitte zuerst eine Kartenfassung auswählen und prüfen.",
+            );
+          const card = drafts[Number(picker.value)];
+          await command("approve_basic_design_card", {
+            setId: card.setId,
+            targetId: card.targetId,
+            versionHash: card.current.hash,
+            note: note.value.trim(),
+            recommendationId: row.id,
+          });
+          navigate("production");
+        },
+        true,
+      );
+    }
+    function recommendation(row, state) {
+      const details = el(
+        "details",
+        "catalog-provenance",
+        el("summary", "", row.category),
+      );
+      const body = el("div", "stack");
+      details.append(body);
+      const decide = (label, status) =>
+        button(
+          label,
+          async () => {
+            try {
+              opened.delete(row.id);
+              await command("decide_recommendation", {
+                recommendationId: row.id,
+                status,
+              });
+            } catch (e) {
+              setError(e.message);
+            }
+          },
+          "button button-subtle",
+          !canWrite(),
+        );
+      async function expand() {
+        if (!details.open) {
+          opened.delete(row.id);
+          return;
+        }
+        opened.add(row.id);
+        let task = state.tasks.find((t) => t.id === row.taskId);
+        if (!task) {
+          body.textContent = "Bericht wird geladen …";
+          try {
+            if (!reports.has(row.taskId))
+              reports.set(
+                row.taskId,
+                request("/api/runs/" + row.runId).then(
+                  (r) => r.tasks.find((t) => t.id === row.taskId)?.result,
+                ),
+              );
+            task = { result: await reports.get(row.taskId) };
+          } catch (e) {
+            reports.delete(row.taskId);
+            body.replaceChildren(
+              el("p", "form-error", e.message),
+              button("Erneut laden", expand),
+            );
+            return;
+          }
+        }
+        const finding = task.result?.findings[row.index];
+        if (!finding || finding.category !== row.category) {
+          body.textContent =
+            "Der gespeicherte Befund fehlt. Bitte den Arbeitsstand aktualisieren.";
+          return;
+        }
+        const text = reviewText(row.runId, task.result);
+        body.replaceChildren(
+          el("p", "catalog-copy", text(finding.observation)),
+          el(
+            "p",
+            "catalog-copy",
+            el("strong", "", "Empfehlung · "),
+            text(finding.recommendation),
+          ),
+          el(
+            "details",
+            "",
+            el("summary", "", "Belege"),
+            el("p", "catalog-copy", text(finding.evidence)),
+          ),
+        );
+        if (row.status !== "open") {
+          body.append(
+            row.orderId
+              ? el(
+                  "p",
+                  "text-muted",
+                  statusNames[row.status] + " · Auftrag " + row.orderId,
+                )
+              : decide("Wieder öffnen", "open"),
+          );
+          return;
+        }
+        const projects = Object.keys(state.reviewProjects).filter(
+          (id) =>
+            state.reviewProjects[id] === row.setId &&
+            !state.designSets.some((s) => s.id === id && s.originalImport),
+        );
+        const drafts = state.basicDesignCards.filter(
+          (c) =>
+            projects.includes(c.setId) &&
+            c.current &&
+            c.status === "awaiting_approval" &&
+            state.basicDesignOrders.some(
+              (o) =>
+                o.id === c.currentOrderId && o.status === "awaiting_approval",
+            ),
+        );
+        body.append(
+          el(
+            "div",
+            "button-row",
+            button(
+              "Ins Grunddesign übernehmen",
+              () =>
+                basicDesignUI.openStart({
+                  review: row,
+                  directives: [
+                    row.category,
+                    finding.observation,
+                    finding.recommendation,
+                  ].join("\n\n"),
+                }),
+              "button button-primary",
+              !canWrite() || !projects.length,
+            ),
+            button(
+              "Zur Umsetzung freigeben",
+              () => approve(row, drafts),
+              "button button-subtle",
+              !canWrite() || !drafts.length,
+            ),
+            decide("Zurückstellen", "deferred"),
+            decide("Verwerfen", "dismissed"),
+          ),
+        );
+        if (!drafts.length)
+          body.append(
+            el(
+              "p",
+              "text-muted",
+              projects.length
+                ? "Für die Umsetzung muss im Set ein Entwurf zur Freigabe vorliegen."
+                : "Für dieses Set fehlt ein Designprojekt.",
+            ),
+          );
+      }
+      details.ontoggle = expand;
+      if (opened.has(row.id)) details.open = true;
+      return details;
+    }
+    function reviewSummary(task) {
+      const details = el(
+        "details",
+        "catalog-provenance",
+        el("summary", "", "Zusammenfassung der Prüfung"),
+      );
+      details.ontoggle = () => {
+        if (details.open && details.childElementCount === 1) {
+          const text = reviewText(task.runId, task.result);
+          details.append(el("p", "catalog-copy", text(task.result.summary)));
+        }
+      };
+      return details;
+    }
+    function recommendations(state, runs) {
+      const rows = state.recommendations;
+      const count = (status) => rows.filter((r) => r.status === status).length;
+      const choice = select(
+        Object.entries(statusNames).map(([id, label]) => [
+          id,
+          label + " (" + count(id) + ")",
+        ]),
+        filter,
+        "review-status",
+      );
+      choice.onchange = () => {
+        filter = choice.value;
+        render();
+      };
+      const body = el(
+        "div",
+        "panel-body stack",
+        field("Status der Empfehlungen", choice),
+      );
+      for (const run of runs) {
+        const group = rows.filter(
+          (r) => r.runId === run.id && r.status === filter,
+        );
+        if (!group.length) continue;
+        body.append(
+          el(
+            "h3",
+            "",
+            run.assessment.title +
+              " · " +
+              date(run.createdAt) +
+              " · " +
+              run.assessment.mode +
+              " " +
+              run.assessment.main.slice(0, 8),
+          ),
+          ...group.map((r) => recommendation(r, state)),
+        );
+      }
+      if (!count(filter))
+        body.append(
+          el("p", "text-muted", "Keine Empfehlungen mit diesem Status."),
+        );
+      return panel(
+        "Empfehlungen aus allen Setprüfungen",
+        body,
+        "Erst eine bestätigte Übergabe erzeugt einen Auftrag.",
+      );
     }
     function view(review) {
       const state = studioState.snapshot;
@@ -241,7 +686,14 @@ window.NetgridCatalog = {
         field("Kartenstand", source),
         field("Set", sets),
       );
-      const root = el("div", "stack", selection);
+      const root = el(
+        "div",
+        "stack",
+        review && state.recommendations?.length
+          ? recommendations(state, runs)
+          : null,
+        selection,
+      );
       if (!loaded) {
         root.append(
           el("p", "info-line", error || "Kartenstand wird geladen …"),
@@ -377,9 +829,7 @@ window.NetgridCatalog = {
                     ),
                   ),
                 ),
-                tasks[0]?.result
-                  ? el("p", "catalog-copy", tasks[0].result.summary)
-                  : null,
+                tasks[0]?.result ? reviewSummary(tasks[0]) : null,
               ),
             ),
           );
@@ -455,6 +905,6 @@ window.NetgridCatalog = {
       );
       return root;
     }
-    return { view, invalidate };
+    return { view, invalidate, reviewText };
   },
 };

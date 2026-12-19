@@ -57,7 +57,9 @@ import {
   ensure,
 } from "./validation.ts";
 
-export type AgentInput = {
+import type { ReviewNumbers } from "./review-numbers.ts";
+
+export type AgentInput = Partial<ReviewNumbers> & {
   assessment?: import("./contracts.ts").Assessment;
   comparisons?: unknown[][];
   basicDesign?: BasicAgentContext;
@@ -91,7 +93,12 @@ export type AgentInput = {
     group: string;
     body: string;
   }[];
-  sourceContexts: { group: string; sourcePath: string; body: string }[];
+  sourceContexts: {
+    group: string;
+    sourcePath: string;
+    body: string;
+    commit?: string;
+  }[];
   task: Pick<
     Task,
     | "id"
@@ -420,11 +427,12 @@ export class CodexAdapter implements AgentAdapter {
           ].join("\n\n")
         : input.assessment
           ? [
-              "Prüfe das vollständige Set in deiner Rolle ausschließlich lesend auf Deutsch. Verwende nur netgrid_bound_input (describe_input und read_input). Lies setOverview vollständig in Seiten über start, count und nextStart. Vergleiche bei Bedarf comparisons [Set, ID, Titel, Seite, Typ, Regeltext, Werte]. Für die Zusammenführung alle dependencies lesen. Kennzeichne den theoretischen Charakter, nenne Karten-IDs, Gegenbeispiele und offene Punkte. Keine Dateizugriffe, Änderungen, Folgeaufträge, Freigaben oder behaupteten Partien. Liefere WorkerResult mit Bericht in summary, gezielten findings, reviewDecisions [], proposal und localizations null. Bei Lücken blocked, keine ungesicherte Vollständigkeitsbehauptung.",
-              JSON.stringify({
-                assessment: input.assessment,
-                sourceLinkedInput: sourceLinkedBrief(input, inputSource),
-              }),
+              "Theoretische Setprüfung auf Deutsch. Verwende ausschließlich describe_input und read_input von netgrid_bound_input. Die gebundenen Karten führen vor älteren Erläuterungen. Nutze die gemeinsamen Zahlen in reviewStats.sets[setId] (total, corp, runner, types) und bei Bedarf dieselben Werte der Vergleichssets. Zähle sie nicht erneut. Beurteile ihre Bedeutung für deine Fachfrage.",
+              input.role === "coordinator"
+                ? "Lies alle drei dependencies vollständig und führe ihre Urteile zusammen. Prüfe Widersprüche und strittige Karten gezielt über reviewIndex.byNumber und setOverview[index]. Eine erneute Gesamtlektüre ist nicht erforderlich."
+                : "Lies alle Karten in setOverview seitenweise mit start, count und nextStart bis null. Vertiefe die eigene Perspektive. Wiederhole keine allgemeinen Bestandstabellen.",
+              "Für gezielte Vergleiche enthält reviewIndex.comparisons die nullbasierten Zeilennummern nach set:, type:, subtype: und text:. Texttreffer sind Suchhilfen, keine Wirkungsnachweise. Lies die relevanten comparisons[index] [Set, ID, Titel, Seite, Typ, Regeltext, Werte] und benötigte sourceContexts. Nenne Karten-IDs, Gegenbeispiele und offene Punkte. Keine Dateizugriffe, Änderungen, Folgeaufträge, Freigaben oder behaupteten Partien. Liefere WorkerResult mit Bericht in summary, gezielten findings, reviewDecisions [], proposal und localizations null. Bei Lücken blocked, keine ungesicherte Vollständigkeitsbehauptung.",
+              JSON.stringify(sourceLinkedBrief(input, inputSource)),
             ].join("\n")
           : production
             ? [
