@@ -397,7 +397,48 @@
   justify-self: start;
 }
 .catalogDetailHead > div {
+  flex: 1;
   min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.catalogSetToggle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 57px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  background: var(--field-bg);
+  cursor: pointer;
+}
+
+.catalogSetToggle .cardSetPack {
+  width: 30px;
+}
+
+.catalogSetToggle:hover {
+  border-color: var(--runner);
+}
+
+.catalogSetToggle:focus-visible {
+  outline: 2px solid var(--runner);
+  outline-offset: 2px;
+}
+
+.catalogSheet[data-size="peek"] .catalogDetailHead {
+  gap: 6px;
+}
+
+.catalogSheet[data-size="peek"] .catalogSetToggle {
+  height: 51px;
+}
+
+.catalogSheet[data-size="peek"] .catalogSetToggle .cardSetPack {
+  width: 26px;
 }
 .catalogDetailHead h3 {
   overflow-wrap: anywhere;
@@ -461,7 +502,7 @@
 .catalogDetailHead {
   grid-area: heading;
   display: flex;
-  align-items: start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
 }

@@ -597,18 +597,18 @@
   min-width: 0;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 8px;
+  gap: 6px;
 }
 
 .cardSetPickerOptions .cardSetOption {
   position: relative;
   min-width: 0;
   display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-rows: auto 1fr;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 7px 4px;
-  padding: 10px 8px;
+  align-content: center;
+  gap: 3px 7px;
+  padding: 5px 7px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--field-bg);
@@ -628,12 +628,19 @@
   border-color: var(--runner);
 }
 
+.cardSetPreview {
+  position: fixed;
+  z-index: 4001;
+  pointer-events: none;
+  border-radius: 4px;
+  outline: 1px solid var(--line);
+  box-shadow: var(--tooltip-shadow);
+}
+
 .cardSetPack {
   position: relative;
-  grid-column: 1 / -1;
-  justify-self: center;
-  width: min(100% - 38px, 128px);
-  height: auto;
+  display: block;
+  width: 100%;
   box-shadow: 0 3px 8px #0006;
 }
 
@@ -687,12 +694,8 @@
 }
 
 .cardSetOptionCheck {
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  box-shadow: 0 0 0 2px var(--field-bg);
-  width: 19px;
-  height: 19px;
+  width: 17px;
+  height: 17px;
   display: grid;
   place-items: center;
   border: 1px solid var(--line);
@@ -719,39 +722,110 @@
   white-space: nowrap;
 }
 
-@container set-picker (width < 940px) {
-  .cardSetPickerOptions {
+.cardSetPicker.direct .cardSetPack {
+  grid-area: 1 / 1 / 3 / 2;
+}
+
+.cardSetPicker.direct .cardSetOptionCheck {
+  grid-area: 1 / 3 / 3 / 4;
+}
+
+.cardSetPicker.direct .cardSetOptionName {
+  grid-area: 1 / 2;
+  align-self: end;
+}
+
+.cardSetPicker.direct .cardSetOptionCount {
+  grid-area: 2 / 2;
+  align-self: start;
+}
+
+.cardSetPicker.direct .cardSetOptionName:last-child {
+  grid-row: 1 / 3;
+  align-self: center;
+}
+
+.cardSetStrip {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 4px;
+}
+
+.cardSetStrip > span {
+  width: 24px;
+}
+
+.deckSetSummary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 10px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.deckTableBoardHeader .deckSetSummary {
+  margin-top: 6px;
+}
+
+.cardSetPickerList .cardSetOption {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 6px;
+  padding: 8px;
+}
+
+.cardSetPickerList .cardSetPack {
+  grid-column: 1 / -1;
+  width: min(100%, 90px);
+  justify-self: center;
+}
+
+@container set-picker (width < 1220px) {
+  .cardSetPicker.direct .cardSetPickerOptions {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .cardSetPickerOptions .cardSetOption {
-    grid-template-columns: auto 42px minmax(0, 1fr) auto;
-    grid-template-rows: auto;
-    gap: 7px;
-    padding: 6px;
-  }
-
-  .cardSetPack {
-    grid-column: auto;
-    width: 100%;
-  }
-
-  .cardSetOptionCheck {
-    position: static;
-    order: -1;
-    width: 16px;
-    height: 16px;
   }
 }
 
-@container set-picker (width < 755px) {
-  .cardSetPickerOptions {
+@container set-picker (width < 835px) {
+  .cardSetPickerList .cardSetPickerOptions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container set-picker (width < 620px) {
+  .cardSetPicker.direct .cardSetPickerOptions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@container set-picker (width < 500px) {
-  .cardSetPickerOptions {
+@container set-picker (width < 465px) {
+  .cardSetPickerList .cardSetPickerOptions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container set-picker (width < 410px) {
+  .cardSetPicker.direct .cardSetPickerOptions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container set-picker (width < 285px) {
+  .cardSetPickerDisclosure > summary .cardSetStrip {
+    flex-wrap: nowrap;
+    gap: 2px;
+  }
+
+  .cardSetPickerDisclosure > summary .cardSetStrip > span {
+    min-width: 0;
+  }
+}
+
+@container set-picker (width < 230px) {
+  .cardSetPickerList .cardSetPickerOptions {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -772,12 +846,12 @@
 .cardSetPickerDisclosure > summary {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   list-style: none;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--field-bg);
-  padding: 11px 12px;
+  padding: 5px 9px;
   cursor: pointer;
 }
 
@@ -786,9 +860,9 @@
 }
 
 .cardSetPickerSummary {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
+  margin-left: auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .cardSetPickerDisclosure > summary > svg {

@@ -1,6 +1,7 @@
 "use client";
 import { deckIconFor, type DeckIconId } from "@netgrid/shared";
 import { DeckIcon } from "./DeckIcon";
+import { DeckPerformanceButton } from "./DeckPerformance";
 
 import { observeMatchViewport } from "../app-shell/ActiveMatchChrome";
 import {
@@ -472,6 +473,7 @@ export function DeckSlotSelect({
     resolvedSelection?.source === "local"
       ? resolvedSelection.localDeckId
       : undefined;
+  const performanceDeckId = selectedStandardDeckId ?? selectedPersonalDeckId;
   const guideControl = standardDeckGuideControlState({
     source: resolvedSelection?.source ?? source,
     ...(selectedStandardSnapshot ? { snapshot: selectedStandardSnapshot } : {}),
@@ -550,6 +552,15 @@ export function DeckSlotSelect({
             ...eligibility(deck.formatReports),
           }))}
         />
+        {performanceDeckId ? (
+          <DeckPerformanceButton
+            slot
+            disabled={disabled}
+            standard={!!selectedStandardDeckId}
+            id={performanceDeckId}
+            key={performanceDeckId}
+          />
+        ) : null}
         {guideControl ? (
           <button
             ref={guideButtonRef}

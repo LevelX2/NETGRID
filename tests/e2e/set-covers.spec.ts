@@ -20,11 +20,13 @@ const client = build({
       import {createRoot} from "react-dom/client";
       import {IntlProvider} from "use-intl/react";
       import {useState} from "react";
+      import {DeckSetSummary} from "./features/decks/DeckSetSummary";
       import {CardSetPicker} from "./features/cards/CardSetPicker";
       const {locale,messages}=window.fixture;
       function Demo(){
         const [selection,change]=useState({"originalset-v1":true,proteus:true,"chrysalid-matrix":true});
         const props={selection,onSelectionChange:change};
+        const [quantity,setQuantity]=useState(3);
         return <IntlProvider locale={locale} messages={messages} timeZone="Europe/Berlin">
           <div className="catalogControls">
             <CardSetPicker {...props} className="catalogSetPicker" testIdPrefix="filter"
@@ -38,6 +40,10 @@ const client = build({
             </div>
           </div>
           <section className="deckLibraryPanel deckTableLibraryPanel" style={{maxWidth:"500px"}}>
+            <div className="deckDetailsPanel">
+              <DeckSetSummary cards={[{cardId:1,quantity},{cardId:2,quantity:1},{cardId:3,quantity:2}]} cardDetailsById={{1:{setId:"proteus"},2:{setId:"classic"},3:{setId:"classic"}}} />
+            </div>
+            <button type="button" onClick={()=>setQuantity(0)}>Remove Proteus</button>
             <div className="deckBuilderTypes">
               <CardSetPicker {...props} testIdPrefix="deck" counts={{classic:0}} />
             </div>
@@ -85,7 +91,9 @@ for (const [locale, messages, width] of [
     });
     const catalog = page.locator(".catalogControls");
     const covers = catalog.locator(".cardSetCover");
-    await expect(covers).toHaveCount(6);
+    const total = await catalog.getByRole("checkbox").count();
+    expect(total).toBeGreaterThanOrEqual(6);
+    await expect(covers).toHaveCount(total);
     await expect
       .poll(() =>
         covers.evaluateAll((items) =>
@@ -99,7 +107,9 @@ for (const [locale, messages, width] of [
       )
       .toBe(true);
     const packs = catalog.locator(".cardSetPack");
-    await expect(packs.locator('[data-pack-kind="booster"]')).toHaveCount(5);
+    await expect(packs.locator('[data-pack-kind="booster"]')).toHaveCount(
+      total - 1,
+    );
     await expect(packs.first().locator("svg")).toHaveAttribute(
       "data-pack-title",
       messages.CardSets.basePack.toUpperCase(),
@@ -122,6 +132,24 @@ for (const [locale, messages, width] of [
         }),
       ),
     ).toBe(true);
+    const summary = page.locator("summary");
+    const deck = page.locator(".deckDetailsPanel");
+    const strip = summary.locator("[data-pack]");
+    await expect(strip).toHaveCount(3);
+    await expect(strip.first()).toHaveCSS("width", "24px");
+    await expect(packs.first()).toHaveCSS("width", "36px");
+    await expect(
+      page.locator(".deckBuilderTypes .cardSetPack").first(),
+    ).toHaveCSS("width", "36px");
+    await expect(deck.locator("[data-pack]")).toHaveCount(2);
+    await expect(deck.locator("[data-pack]").first()).toHaveCSS(
+      "width",
+      "24px",
+    );
+    await expect(
+      deck.getByRole("img", { name: "Proteus, Classic" }),
+    ).toBeVisible();
+    await deck.screenshot({ path: info.outputPath("deck.png") });
     await catalog.screenshot({ path: info.outputPath("sets.png") });
     const classic = page.getByTestId("filter-classic");
     await expect(classic).not.toBeChecked();
@@ -131,7 +159,19 @@ for (const [locale, messages, width] of [
       .locator("img")
       .boundingBox();
     if (!box) throw new Error("Missing Classic cover");
+    const preview = page.locator(".cardSetPreview");
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(preview.locator('[data-pack="classic"]')).toBeVisible();
+    await expect(preview).toBeInViewport({ ratio: 1 });
+    await expect(preview).toHaveCSS("pointer-events", "none");
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(preview).toBeHidden();
+    await deck.locator('[data-pack="proteus"]').hover();
+    await expect(preview.locator('[data-pack="proteus"]')).toBeVisible();
+    await strip.first().hover();
+    await expect(preview.locator('[data-pack="originalset-v1"]')).toBeVisible();
+    await page.mouse.move(0, 0);
+    await expect(preview).toBeHidden();
     await expect(classic).toBeChecked();
     await expect(page.getByTestId("deck-classic")).toBeDisabled();
     await catalog
@@ -141,10 +181,43 @@ for (const [locale, messages, width] of [
     await catalog
       .getByRole("button", { name: messages.CardSets.all, exact: true })
       .click();
-    await expect(catalog.locator(":checked")).toHaveCount(6);
-    const summary = page.locator("summary");
+    await expect(catalog.locator(":checked")).toHaveCount(total);
+    await expect(strip).toHaveCount(total);
+    expect(
+      await summary.evaluate(
+        (item) => item.scrollWidth <= item.clientWidth + 1,
+      ),
+    ).toBe(true);
+    await summary.screenshot({ path: info.outputPath("summary.png") });
+    const pool = page.locator(".matchStartCardPool");
+    await pool.evaluate((element) => (element.style.maxWidth = "240px"));
+    expect(
+      await strip.evaluateAll(
+        (items) =>
+          new Set(items.map((item) => item.getBoundingClientRect().top)).size,
+      ),
+    ).toBe(1);
+    expect(
+      await summary.evaluate(
+        (item) => item.scrollWidth <= item.clientWidth + 1,
+      ),
+    ).toBe(true);
+    await pool.evaluate((element) => element.style.removeProperty("max-width"));
     await summary.click();
     const panel = page.locator(".matchStartCardPool");
+    await expect(
+      panel.locator(".cardSetPickerList .cardSetPack").first(),
+    ).toHaveCSS("width", "90px");
+    await panel.screenshot({ path: info.outputPath("all-packs.png") });
+    const check = page.getByTestId("pool-proteus");
+    await check.scrollIntoViewIfNeeded();
+    await page.getByTestId("pool-originalset-v1").focus();
+    await page.keyboard.press("Tab");
+    await expect(check).toBeFocused();
+    await expect(preview.locator('[data-pack="proteus"]')).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(preview).toBeHidden();
+    await expect(check).toBeVisible();
     await panel
       .getByRole("button", { name: messages.CardSets.baseOnly })
       .click();
@@ -164,6 +237,15 @@ for (const [locale, messages, width] of [
     await base.press("Escape");
     await expect(summary).toBeFocused();
     await expect(base).toBeHidden();
+    await expect(strip).toHaveCount(1);
+    await expect(strip).toHaveAttribute("data-pack", "proteus");
+    await expect(deck.locator("[data-pack]")).toHaveCount(2);
+    await page.getByRole("button", { name: "Remove Proteus" }).click();
+    await expect(deck.locator("[data-pack]")).toHaveCount(1);
+    await expect(deck.locator("[data-pack]")).toHaveAttribute(
+      "data-pack",
+      "classic",
+    );
     const last = page.getByTestId("deck-repeat-intrusion-patterns");
     await last.check();
     await expect(last).toBeInViewport();
@@ -176,7 +258,12 @@ for (const [locale, messages, width] of [
           const tick = label
             .querySelector(".cardSetOptionCheck")!
             .getBoundingClientRect();
-          return image.left < tick.right && tick.left < image.right;
+          return (
+            image.left < tick.right &&
+            tick.left < image.right &&
+            image.top < tick.bottom &&
+            tick.top < image.bottom
+          );
         }),
       );
     expect(overlap).toBe(false);

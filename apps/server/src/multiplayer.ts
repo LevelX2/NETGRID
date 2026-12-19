@@ -13,7 +13,13 @@ import {
 } from "@netgrid/shared";
 import { rebindSnapshotFormat, snapshotLegalForFormat } from "./deck-setup";
 import {
+  advanceCardOrders,
+  changeCardOrder,
+  type StoredCardOrders,
+} from "./board-card-order";
+import {
   isMatchEventId,
+  type BoardCardOrderSubmission,
   type CardDefinitionId,
   type MatchEventId,
   type RandomPurpose,
@@ -464,6 +470,7 @@ export type ConnectionPersistenceInput = {
 };
 
 export type StoredMatch = {
+  cardOrders?: StoredCardOrders;
   lobbyPinVerifier?: LobbyPinVerifier;
   match: MatchRecord;
   sessions: SessionRecord[];
@@ -761,6 +768,7 @@ export type MultiplayerStorage = {
   ): Promise<StoredMatch | undefined>;
   saveActionDelta?(record: StoredMatch): Promise<void>;
   loadForConnection?(matchId: string): Promise<StoredMatch | undefined>;
+  saveCardOrders?(record: StoredMatch): Promise<void>;
   saveConnection?(
     record: StoredMatch,
     input: ConnectionPersistenceInput,
@@ -975,6 +983,7 @@ export type SafeErrorPayload = {
 };
 
 export type CreateMatchResult = {
+  cardOrders?: NonNullable<ApiSidePayload["cardOrders"]>;
   opponentStatus: ApiSidePayload["opponentStatus"];
   deckIcons?: NonNullable<ApiSidePayload["deckIcons"]>;
   ownPortrait?: NonNullable<ApiSidePayload["ownPortrait"]>;
@@ -1000,6 +1009,7 @@ export type CreateMatchResult = {
 };
 
 export type JoinMatchResult = {
+  cardOrders?: NonNullable<ApiSidePayload["cardOrders"]>;
   opponentStatus: ApiSidePayload["opponentStatus"];
   deckIcons?: NonNullable<ApiSidePayload["deckIcons"]>;
   ownPortrait?: NonNullable<ApiSidePayload["ownPortrait"]>;
@@ -3910,6 +3920,7 @@ export class MultiplayerService {
           barrier,
         ),
       );
+      advanceCardOrders(record, result.state);
       record.gameState = result.state;
       record.eventLog.push(toEventRecord(input.matchId, result.event, barrier));
       const receipt = {
@@ -5914,6 +5925,7 @@ export class MultiplayerService {
     const eventLog = record.gameState.eventLog.filter(
       (event) => event.stateVersionAfter <= snapshot.stateVersion,
     );
+    advanceCardOrders(record, snapshot.gameState);
     record.gameState = { ...clone(snapshot.gameState), eventLog };
     // A rewind deliberately invalidates the state-bound plan authority. A
     // later decision may rebuild it, but must never reuse a future portfolio.
@@ -7066,6 +7078,7 @@ export class MultiplayerService {
       traces.push(trace);
       record.aiDecisionTraces = traces;
     }
+    advanceCardOrders(record, result.state);
     record.gameState = result.state;
     this.preparedAiDecisions.delete(record.match.matchId);
     record.eventLog.push(toEventRecord(record.match.matchId, event, barrier));
@@ -7247,6 +7260,49 @@ export class MultiplayerService {
       if (!record || record.actionPersistenceBaseline) return record;
     }
     return this.storage.load(matchId, { includeStateSnapshots: false });
+  }
+
+  async setCardOrder(
+    {
+      matchId,
+      side,
+      sessionToken,
+    }: { matchId: string; side: Side; sessionToken: string },
+    submission: BoardCardOrderSubmission,
+    isCurrentConnection: () => boolean,
+  ) {
+    return this.withMatchLock(matchId, async () => {
+      const record =
+        this.storage.loadForConnection && this.storage.saveCardOrders
+          ? await this.storage.loadForConnection(matchId)
+          : await this.storage.load(matchId);
+      if (!isCurrentConnection()) return;
+      if (
+        !record ||
+        !this.authenticate(record, side, sessionToken) ||
+        this.isAiSide(record, side)
+      )
+        return { error: "unauthorized" as const };
+      if (record.match.status !== "active" || !record.gameState)
+        return { error: "match_not_active" as const };
+      record.cardOrders ??= {};
+      const order = changeCardOrder(
+        record.gameState,
+        record.cardOrders,
+        side,
+        submission,
+      );
+      if (!order) return { error: "stale_match" as const };
+      if (this.storage.loadForConnection && this.storage.saveCardOrders)
+        await this.storage.saveCardOrders(record);
+      else await this.storage.save(record);
+      return {
+        matchId,
+        matchVersion: record.match.matchVersion,
+        zone: submission.zone,
+        order,
+      };
+    });
   }
 
   private async loadConnection(
@@ -7475,6 +7531,7 @@ function ownDeckGuideRefFor(
 function matchResponseIdentity(payload: ServicePayload) {
   return {
     opponentStatus: payload.opponentStatus,
+    ...(isSidePayload(payload) && payload.cardOrders && { cardOrders: payload.cardOrders }),
     ...(isSidePayload(payload) &&
       payload.deckIcons && { deckIcons: payload.deckIcons }),
     ...(isSidePayload(payload) && payload.ownPortrait && {

@@ -62,6 +62,7 @@ export function DeckTableBoard({
   copyFillTarget,
   layout,
   deckIconPicker,
+  deckSets,
   deckName,
   deckSide,
   cardLookup,
@@ -104,6 +105,7 @@ export function DeckTableBoard({
   copyFillTarget: number | null;
   layout: DeckTableLayout;
   deckIconPicker?: React.ReactNode;
+  deckSets: React.ReactNode;
   deckName: string;
   deckSide: Side;
   cardLookup: Map<CardDefinitionId, CatalogCardSummary>;
@@ -180,6 +182,7 @@ export function DeckTableBoard({
             })}
           </p>
           <DeckAgendaStatusBadge status={agendaStatus} />
+          {deckSets}
         </div>
         <div className="deckTableBoardTools">
           {deckIconPicker}

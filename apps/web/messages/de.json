@@ -1215,6 +1215,65 @@
     }
   },
   "Decks": {
+    "performance": {
+      "title": "Deckleistung",
+      "part": "{valid} von {total} Partien",
+      "open": "Deckleistung für {deck}",
+      "close": "Deckleistung schließen",
+      "standard": "Standarddeck",
+      "own": "Eigenes Deck",
+      "runner": "Runner",
+      "corp": "Konzern",
+      "current": "Aktuelle Liste",
+      "unsaved": "Speichere die Änderungen, um die Messungen dieser Kartenliste abzurufen.",
+      "loading": "Messungen werden geladen …",
+      "error": "Die Messungen konnten nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "human": "Mensch",
+      "ai": "KI",
+      "easy": "leicht",
+      "normal": "normal",
+      "hard": "schwer",
+      "versus": "gegen",
+      "points": "{count, plural, one {# Punkt} other {# Punkte}}",
+      "measurement": "Messfassung {version}",
+      "games": "{count, plural, one {# Partie} other {# Partien}}",
+      "opponents": "{count, plural, one {# Gegnerdeck} other {# Gegnerdecks}}",
+      "controller": "Wer spielte das Deck?",
+      "group": "Vergleichbare Partien nach Spielstand und Regeln",
+      "coverage": "{valid} von {total}",
+      "never": "{count} ohne Start",
+      "unavailable": "Nicht bestimmbar",
+      "turn": "Zug {value}",
+      "empty": "Noch keine Messwerte",
+      "noAi": "Für diese Kartenliste gibt es noch keine auswertbaren KI-Partien.",
+      "noHuman": "Für diese Kartenliste gibt es noch keine auswertbaren Partien mit menschlicher Steuerung.",
+      "economy": {
+        "name": "Wirtschaftlichkeit",
+        "unit": "Netto-Credits je Wirtschaftsklick",
+        "help": "Kosten für den Aufbau und spätere Einnahmen zählen mit. Ohne Wirtschaftsklick oder bei ungeklärtem Zufluss bleibt die Partie hier außen vor."
+      },
+      "throughput": {
+        "name": "Durchsatz",
+        "unit": "Karten je eigenem Zug",
+        "help": "Direkte Installationen, Ereignisse und Operationen je angefangenem eigenen Zug. Der Wert ist der Mittelwert der Partien."
+      },
+      "tempo": {
+        "name": "Tempo",
+        "unit": "Bis das Deck läuft · Median",
+        "help": "Es zählt der erste eigene Zug mit Agendaerfolg oder mit insgesamt zwei Installationen und wenigstens einem Zugriff oder einer Agendaentwicklung. Partien ohne Start stehen bei der Medianbildung am Ende."
+      },
+      "flow": {
+        "name": "Spielfluss",
+        "unit": "Eigene Züge mit Fortschritt",
+        "help": "Anteil der vollständigen eigenen Züge mit Installation, Zugriff, Agendaentwicklung oder Fortschritt im Punktebereich. Unvollständige Züge zählen hier nicht."
+      },
+      "effectiveness": {
+        "name": "Wirksamkeit",
+        "unit": "Punkte je 10 eigene Züge",
+        "help": "Wertungspunkte aus allen Partien, hochgerechnet auf zehn eigene Züge. Für jeden Sieg zählt das volle Punkteziel, auch bei einer anderen Siegbedingung."
+      }
+    },
     "icons": {
       "choose": "Decksymbol wählen",
       "close": "Schließen",
@@ -1643,6 +1702,8 @@
     }
   },
   "Catalog": {
+    "showSetName": "{set} – Set-Namen anzeigen",
+    "showSetCover": "{set} – Set-Hülle anzeigen",
     "deckUsage": {
       "button": "Decks mit dieser Karte",
       "title": "Decks mit „{card}“",
@@ -4316,6 +4377,8 @@
     "deckFormatInvalid": "Die Decks erfüllen das gewählte Regelformat oder die Spielbarkeit nicht. Öffne den Editor für die genauen Gründe."
   },
   "CardSets": {
+    "cardCount": "{count, plural, one {# Karte} other {# Karten}}",
+    "deckSetsUnavailable": "Die Sets lassen sich nicht bestimmen. Eine Deckkarte fehlt im Katalog oder hat keine gültige Set-Zuordnung.",
     "basePack": "Basisset",
     "title": "Sets",
     "all": "Alle",

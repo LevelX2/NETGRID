@@ -335,6 +335,22 @@ Die Auswahlknöpfe bleiben im sichtbaren Kartenstreifen. Bei vielen Karten
 bleibt der horizontale Abstand mindestens 38 Pixel. Überlange Hände lassen
 sich horizontal scrollen.
 
+## Karten mit der Maus anordnen
+
+Im laufenden Spiel teilen sich Hand, Handfächer und die drei Rig-Reihen
+des Runners die Bedienung über `useBoardCardRows`. Ziehen beginnt nach
+sieben Pixeln horizontaler Bewegung, bei mehreren Zeilen auch vertikal.
+Die übrigen Karten weichen aus und die markierte Lücke zeigt die Einfügestelle.
+Erst das Loslassen innerhalb des Bereichs bestätigt die neue Anordnung.
+Escape, Loslassen außerhalb und Fokusverlust brechen den Vorgang ab.
+Kartenknöpfe für Aktionen und Auswahlen bleiben eigenständig bedienbar.
+
+Die Darstellung folgt den [Reihen der Partie](../live-match/README.md#anordnung-von-hand-und-runner-rig).
+Positionsangaben in Menüs folgen den sichtbaren Plätzen. Exemplarnummern
+gleicher Karten beruhen auf der ursprünglichen Reihenfolge der aktuellen
+Karten und wandern beim Verschieben mit. Ziele, Marker und gehostete Karten
+bleiben an ihre Instanz gebunden.
+
 ## Kartengrößen im Spielfeld
 
 Für Hand, Archiv, Stack/Ablage, Forts, Rig und Spezialzonen legt der
@@ -1531,8 +1547,16 @@ Auswahl. Die Tooltips für Spielart und Format öffnen sich bei Mauszeigerkontak
 Tastaturfokus oder erneutem Antippen der aktiven Taste.
 
 Kompakte Beschriftungen benennen die Startseite der jeweiligen KI.
-Die eingeklappte Kartenpool-Auswahl zeigt nur die Anzahl gewählter Sets von
-allen verfügbaren Sets. Die geöffnete Auswahl nennt die einzelnen Sets und
+Bleibt der Mauszeiger kurz auf einer Set-Hülle, erscheint beim Spielstart,
+in den Filtern, den Deckinfos und im Katalog eine vergrößerte Vorschau
+mit lokalisiertem Aufdruck. Set-Schaltflächen und Auswahlfelder zeigen
+sie auch bei Tastaturfokus. Escape, Scrollen oder Verlassen schließen die
+Vorschau. Die Vorschau fängt keine Klicks ab und öffnet sich nicht per Touch.
+
+Die eingeklappte Kartenpool-Auswahl zeigt die Hüllen der gewählten Sets
+in Katalogreihenfolge und die Anzahl gewählter Sets von allen verfügbaren
+Sets. Die Miniaturen sind 24 Pixel breit und verkleinern sich bei Platzmangel.
+Die geöffnete Auswahl zeigt bis zu 90 Pixel breite Hüllen mit Set-Namen und
 erklärt, dass mindestens ein Set ausgewählt bleibt. Auch das Originalset
 lässt sich abwählen, sobald ein anderes Set ausgewählt ist.
 
@@ -1560,6 +1584,14 @@ Die [Deckbindung](../deck-library/local-file-deck-library-2026-05-07.md)
 gilt auch nach dem erneuten Laden des Kontos oder Gastprofils.
 
 ## Deckeditorlayout
+
+Katalog und Deckeditor zeigen in ihren Filtern 36 Pixel breite Hüllen mit
+Set-Namen, Trefferzahl und Auswahlmarkierung. In den Deckdetails und im
+Kopf des Decktischs zeigt `DeckSetSummary` die tatsächlich enthaltenen Sets
+einmalig in Katalogreihenfolge, auch in der Standarddeck-Vorschau. Maßgeblich
+sind positive Mengen im Entwurf und der vollständige Deckkatalog vor der
+Filterung. Interne Sets bleiben ausgeblendet. Bei fehlender Kartenzuordnung
+erscheint ein Hinweis. Ein leeres Deck hat keine Hüllenreihe.
 
 Der Deckeditor nutzt auf der Startseite und während einer laufenden Partie
 bis zu 1640 Pixel Breite. In beiden Ansichten bleibt das gesamte Panel
@@ -1621,6 +1653,12 @@ Größe und Verzögerung sowie Fokusbedienung und Anheften per Doppelklick.
 Die gemeinsame Kartenansicht misst den geöffneten Tooltip nach Bild-, Größen-
 und Fensteränderungen neu und hält ihn innerhalb des sichtbaren Fensters.
 Überhohe Inhalte scrollen innerhalb des Tooltips.
+
+Im Kopf der Katalogdetails zeigt die Schaltfläche neben dem Kartentitel
+die kleine Hülle des Sets. Anklicken oder Antippen wechselt zwischen Hülle
+und lokalisiertem Set-Namen. Die Sammlernummer bleibt sichtbar. Die Wahl
+gilt im geöffneten Katalog auch beim Kartenwechsel und beim Blättern in der
+mobilen Vorschau. Die Setkennzeichen auf den Karten selbst bleiben unabhängig.
 
 „Decks mit dieser Karte“ öffnet einen modalen Dialog mit Deckname,
 Bibliothek und tatsächlicher Kartenanzahl. Er liest die bereits geladenen

@@ -46,6 +46,51 @@ function board(
 }
 
 describe("one active session and view", () => {
+  it("scopes row revisions by side and board and preserves them over late HTTP snapshots", () => {
+    const state = createMatchSessionState();
+    const binding = state.setSession(session);
+    const initial = board(11);
+    state.acceptView(initial, binding);
+    const update = {
+      matchId: session.matchId,
+      side: session.side,
+      matchVersion: 11,
+      zone: "hand" as const,
+      order: { revision: 2, positions: [1, 0] },
+    };
+    state.updateCardOrder(update, binding);
+    expect((state.getSnapshot().view as ApiSidePayload).playerView).toBe(
+      initial.playerView,
+    );
+    const old = { revision: 1, positions: [0, 1] };
+    state.acceptView(
+      { ...initial, cardOrders: { hand: old, program: old } },
+      binding,
+    );
+    const current = state.getSnapshot();
+    expect((current.view as ApiSidePayload).cardOrders).toEqual({
+      hand: update.order,
+      program: old,
+    });
+    state.updateCardOrder({ ...update, order: old }, binding);
+    state.updateCardOrder(
+      { ...update, zone: "resource", side: "corp" },
+      binding,
+    );
+    state.updateCardOrder(
+      { ...update, zone: "resource", matchId: "foreign" },
+      binding,
+    );
+    expect(state.getSnapshot()).toBe(current);
+    const undone = board(12, 1);
+    state.acceptView(undone, binding);
+    state.updateCardOrder(update, binding);
+    expect(state.getSnapshot().view).toBe(undone);
+    state.setSession({ ...session });
+    state.updateCardOrder({ ...update, matchVersion: 12 }, binding);
+    expect(state.getSnapshot().view).toBe(undone);
+  });
+
   it("replaces the spent click and its current LegalActions together", () => {
     const state = createMatchSessionState();
     const binding = state.setSession(session);

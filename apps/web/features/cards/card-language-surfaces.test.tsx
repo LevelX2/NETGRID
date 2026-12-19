@@ -231,6 +231,8 @@ describe.each(["de", "en", "fr"] as const)(
           language,
         );
         expect(markup).toContain(title);
+        expect(markup).toContain('class="deckSetSummary"');
+        expect(markup.match(/data-pack="maintenance-window"/g)).toHaveLength(1);
         if (mode === "table")
           expect(markup).toContain(
             `<span class="deckTableCardCaption">${title}</span>`,

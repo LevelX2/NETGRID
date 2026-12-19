@@ -1,4 +1,7 @@
-import { useId } from "react";
+"use client";
+
+import { useEffect, useId, useRef, useState, type Ref } from "react";
+import { createPortal } from "react-dom";
 import type { CardSetMetadata } from "@netgrid/shared";
 import { useLocale, useTranslations } from "use-intl/react";
 import type { AppLocale } from "../../i18n/locale";
@@ -73,7 +76,13 @@ function printLines(title: string) {
   return title.length <= 11 ? [title] : title.split(" ");
 }
 
-export function CardSetCover({ set }: { set: CardSetMetadata }) {
+function PackArtwork({
+  set,
+  ref,
+}: {
+  set: CardSetMetadata;
+  ref?: Ref<HTMLSpanElement>;
+}) {
   const locale = useLocale() as AppLocale;
   const t = useTranslations("CardSets");
   const base = set.cardPoolRole === "base";
@@ -83,7 +92,12 @@ export function CardSetCover({ set }: { set: CardSetMetadata }) {
   const top = 568 - (height + 8) * lines.length + 8;
   const id = useId();
   return (
-    <span className="cardSetPack" data-pack={set.setId} aria-hidden="true">
+    <span
+      ref={ref}
+      className="cardSetPack"
+      data-pack={set.setId}
+      aria-hidden="true"
+    >
       <img
         className="cardSetCover"
         src={`/set-covers/${encodeURIComponent(set.setId)}.webp`}
@@ -139,6 +153,146 @@ export function CardSetCover({ set }: { set: CardSetMetadata }) {
           d="M21 582H167L164 586H18Z M220 582H366L363 586H217Z M176 580H183L177 588H170Z M189 580H196L190 588H183Z M202 580H209L203 588H196Z"
         />
       </svg>
+    </span>
+  );
+}
+
+function previewPosition(anchor: HTMLElement) {
+  const box = anchor.getBoundingClientRect();
+  const gap = 12;
+  const right = window.innerWidth - box.right;
+  const width = Math.min(
+    224,
+    ((window.innerHeight - 2 * gap) * 384) / 624,
+    window.innerWidth - 2 * gap,
+  );
+  const height = (width * 624) / 384;
+  const clamp = (value: number, limit: number) =>
+    Math.max(gap, Math.min(value, limit - gap));
+  const beside = Math.max(right, box.left) >= width + 2 * gap;
+  // Prefer the side with more room, away from the catalogue text.
+  const left = beside
+    ? right >= box.left
+      ? box.right + gap
+      : box.left - gap - width
+    : (box.left + box.right - width) / 2;
+  const top = beside
+    ? (box.top + box.bottom - height) / 2
+    : box.top > window.innerHeight - box.bottom
+      ? box.top - height - gap
+      : box.bottom + gap;
+  return {
+    width,
+    left: clamp(left, window.innerWidth - width),
+    top: clamp(top, window.innerHeight - height),
+  };
+}
+
+export function CardSetCover({ set }: { set: CardSetMetadata }) {
+  const locale = useLocale() as AppLocale;
+  const pack = useRef<HTMLSpanElement>(null);
+  const [position, setPosition] =
+    useState<ReturnType<typeof previewPosition>>();
+
+  useEffect(() => {
+    const image = pack.current!;
+    // The transparent checkbox covers the entire label, including the pack.
+    const trigger = image.parentElement?.matches("label, button")
+      ? image.parentElement
+      : image;
+    const controller = new AbortController();
+    const { signal } = controller;
+    let pending: AbortController | undefined;
+    let timer: number | undefined;
+    function hide() {
+      window.clearTimeout(timer);
+      pending?.abort();
+      setPosition(undefined);
+    }
+    function show(keyboard: boolean) {
+      hide();
+      pending = new AbortController();
+      const options = { signal: pending.signal, capture: true };
+      if (keyboard) window.addEventListener("pointermove", hide, options);
+      window.addEventListener("scroll", hide, options);
+      window.addEventListener("pointerdown", hide, options);
+      window.addEventListener("blur", hide, { signal: pending.signal });
+      window.addEventListener("resize", hide, options);
+      window.addEventListener(
+        "keydown",
+        (event) => {
+          if (event.key === "Escape" && timer === undefined)
+            event.stopPropagation();
+          hide();
+        },
+        options,
+      );
+      timer = window.setTimeout(() => {
+        timer = undefined;
+        setPosition(previewPosition(image));
+      }, 250);
+    }
+    trigger.addEventListener(
+      "pointerenter",
+      (event) => {
+        if (event.pointerType === "mouse") show(false);
+      },
+      { signal },
+    );
+    trigger.addEventListener(
+      "focusin",
+      (event) => {
+        if (
+          event.target instanceof HTMLElement &&
+          event.target.matches(":focus-visible")
+        )
+          show(true);
+      },
+      { signal },
+    );
+    trigger.addEventListener("pointerleave", hide, { signal });
+    trigger.addEventListener("focusout", hide, { signal });
+
+    return () => {
+      controller.abort();
+      pending?.abort();
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  return (
+    <>
+      <PackArtwork ref={pack} set={set} />
+      {position &&
+        createPortal(
+          <span
+            className="cardSetPreview"
+            role="tooltip"
+            aria-label={set.displayNames[locale]}
+            style={position}
+          >
+            <PackArtwork set={set} />
+          </span>,
+          document.body,
+        )}
+    </>
+  );
+}
+
+export function CardSetStrip({ sets }: { sets: readonly CardSetMetadata[] }) {
+  const locale = useLocale() as AppLocale;
+  if (!sets.length) return null;
+  return (
+    <span
+      className="cardSetStrip"
+      role="img"
+      aria-label={sets.map((set) => set.displayNames[locale]).join(", ")}
+    >
+      {sets.map((set) => (
+        <span key={set.setId}>
+          <CardSetCover set={set} />
+        </span>
+      ))}
     </span>
   );
 }

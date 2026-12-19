@@ -86,6 +86,10 @@ export function deckListHash(state: GameState, side: Side) {
     .filter((card) => card.owner === side)
     .map((card) => card.definitionId)
     .sort((a, b) => a - b);
+  return hashList(side, ids);
+}
+
+function hashList(side: Side, ids: number[]) {
   return createHash("sha256")
     .update(JSON.stringify([side, ids]))
     .digest("hex");
@@ -99,18 +103,21 @@ const standards = new Map(
 export function isStandardDeckId(id: string, side: Side) {
   return standards.get(id)?.side === side;
 }
-export function standardPerformanceDeck(id: string, side: Side, hash: string) {
-  const deck = standards.get(id);
-  if (!deck || deck.side !== side) return;
+export function performanceListHash(deck: {
+  side: Side;
+  identityCardId: number;
+  cards: readonly { cardId: number; quantity: number }[];
+}) {
   const ids = [
     deck.identityCardId,
     ...deck.cards.flatMap((c) => Array<number>(c.quantity).fill(c.cardId)),
   ].sort((a, b) => a - b);
-  if (
-    createHash("sha256")
-      .update(JSON.stringify([side, ids]))
-      .digest("hex") === hash
-  )
+  return hashList(deck.side, ids);
+}
+export function standardPerformanceDeck(id: string, side: Side, hash: string) {
+  const deck = standards.get(id);
+  if (!deck || deck.side !== side) return;
+  if (performanceListHash({ ...deck, side }) === hash)
     return { name: deck.name, version: deck.version };
 }
 

@@ -1,4 +1,9 @@
-import type { ApiLobbyPayload, ApiSidePayload } from "@netgrid/shared";
+import type {
+  ApiLobbyPayload,
+  ApiServerMessage,
+  ApiSidePayload,
+  BoardCardZone,
+} from "@netgrid/shared";
 import type { SessionInfo } from "../../app/session-recovery";
 
 export type MatchView = ApiLobbyPayload | ApiSidePayload;
@@ -62,6 +67,27 @@ export function createMatchSessionState() {
       )
         return false;
       latestMatchVersion = view.matchVersion;
+      // Reordering a row does not advance matchVersion. Late HTTP snapshots
+      // for this same board must not roll back a newer WebSocket order.
+      const previous = snapshot.view;
+      if (
+        previous &&
+        "playerView" in previous &&
+        "playerView" in view &&
+        previous.matchVersion === view.matchVersion &&
+        previous.cardOrders
+      ) {
+        for (const zone of Object.keys(
+          previous.cardOrders,
+        ) as BoardCardZone[]) {
+          const order = previous.cardOrders[zone]!;
+          if (order.revision > (view.cardOrders?.[zone]?.revision ?? 0))
+            view = {
+              ...view,
+              cardOrders: { ...view.cardOrders, [zone]: order },
+            };
+        }
+      }
     }
     if (snapshot.view !== view) publish({ ...snapshot, view });
     return true;
@@ -72,6 +98,32 @@ export function createMatchSessionState() {
     isCurrent,
     setSession,
     acceptView,
+    updateCardOrder(
+      update: Extract<
+        ApiServerMessage,
+        { type: "card_order_update" }
+      >["payload"],
+      binding: MatchSessionBinding,
+    ) {
+      const view = snapshot.view;
+      if (
+        !isCurrent(binding) ||
+        !view ||
+        !("playerView" in view) ||
+        update.matchId !== view.matchId ||
+        update.side !== view.side ||
+        update.matchVersion !== view.matchVersion ||
+        update.order.revision <= (view.cardOrders?.[update.zone]?.revision ?? 0)
+      )
+        return;
+      publish({
+        ...snapshot,
+        view: {
+          ...view,
+          cardOrders: { ...view.cardOrders, [update.zone]: update.order },
+        },
+      });
+    },
     getSnapshot: () => snapshot,
     subscribe(listener: () => void) {
       listeners.add(listener);
