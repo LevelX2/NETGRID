@@ -144,6 +144,31 @@ it("offers n+1 exact paid positions and rederives every recipient of the after-i
   ).toHaveLength(1);
 });
 
+it("requires five credits to rez Spot Check and charges exactly that amount", () => {
+  const { before, source } = encounter();
+  const price = cardSpec.engine.characteristics.numeric.rezCost;
+  expect(price).toBe(5);
+  before.corp.credits = price;
+  const approach = apply(
+    before,
+    offer(before, "runner", "start_run", (a) => a.payload?.serverId === "hq"),
+  );
+  const rez = offer(approach, "corp", "rez_ice", (a) => a.source === source);
+  expect(rez.costs).toEqual([{ credits: price }]);
+
+  const short = structuredClone(approach);
+  short.corp.credits = price - 1;
+  expect(
+    getLegalActions(short, "corp").some(
+      (a) => a.type === "rez_ice" && a.source === source,
+    ),
+  ).toBe(false);
+  const after = apply(approach, rez);
+  expect(after.corp.credits).toBe(0);
+  expect(after.cardInstances[source]!.rezzed).toBe(true);
+  assertReplay(before, after);
+});
+
 it("executes all six deterministic faces: exactly one branch, then a separate ETR", () => {
   const seen = new Set<number>();
   for (let n = 0; n < 60 && seen.size < 6; n++) {
