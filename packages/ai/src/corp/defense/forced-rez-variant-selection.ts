@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type {
   AiDecisionInput,
   CorpForcedIceRezChoiceQuote,
@@ -46,7 +47,7 @@ export function selectForcedRezVariant(
             }
           : card,
       ),
-      serverRoot: server.root,
+      serverRoot: visibleInstalledRoot(server),
       runnerRig,
       ...(input.playerView.specialZones?.setAside !== undefined
         ? { runnerSetAside: input.playerView.specialZones.setAside }

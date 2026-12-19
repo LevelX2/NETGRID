@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import {
   cardImplementationForDefinitionId,
   visibleCorpMandatoryDrawCount,
@@ -25,7 +26,7 @@ export function corpPunishDevelopmentDrawNeed(
     view.own.clicks < 1 ||
     // A replaced draw is a different, multi-card observation and Choice.
     view.servers.some((server) =>
-      server.root.some(
+      visibleInstalledRoot(server).some(
         (card) =>
           card.rezzed &&
           (!card.known ||

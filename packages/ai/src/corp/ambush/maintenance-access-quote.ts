@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
@@ -51,8 +52,8 @@ export function readMaintenanceAccessQuote(
   )
     return fail("missing_or_stale_quote");
   const server = input.playerView.servers.find((s) => s.id === q.serverId),
-    source = server?.root.find((c) => c.instanceId === q.sourceCardInstanceId),
-    target = server?.root.find((c) => c.instanceId === q.targetCardInstanceId);
+    source = visibleInstalledRoot(server).find((c) => c.instanceId === q.sourceCardInstanceId),
+    target = visibleInstalledRoot(server).find((c) => c.instanceId === q.targetCardInstanceId);
   if (
     !source?.known ||
     source.definitionId !== q.sourceDefinitionId ||

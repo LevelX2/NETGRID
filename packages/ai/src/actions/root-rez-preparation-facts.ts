@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import { validateRootRunStartMovementProjection } from "./root-run-start-movement-projection";
 import type {
   AiDecisionInput,
@@ -52,7 +53,7 @@ export function currentRootRezPreparationFacts(
             o.card ? [o.card] : [],
           )
         : []),
-      ...input.playerView.servers.flatMap((s) => s.root),
+      ...input.playerView.servers.flatMap((s) => visibleInstalledRoot(s)),
     ].find(
       (c) =>
         c.instanceId ===
@@ -195,7 +196,7 @@ export function currentRootRezPreparationFacts(
               )
             : []),
         ]
-      : server?.root
+      : visibleInstalledRoot(server)
   )?.find((c) => c.instanceId === q?.sourceCardInstanceId);
   const subtypeChoice = q?.stage === "select_rez_subtype";
   const pending = input.playerView.pendingChoice;
@@ -294,7 +295,7 @@ export function currentRootRezPreparationFacts(
       : !integer(q.sourceRezCredits)) ||
     !Array.isArray(q.rootOrder) ||
     JSON.stringify(q.rootOrder) !==
-      JSON.stringify(server.root.map((c) => c.instanceId)) ||
+      JSON.stringify(visibleInstalledRoot(server).map((c) => c.instanceId)) ||
     !Array.isArray(q.iceOrder) ||
     JSON.stringify(q.iceOrder) !==
       JSON.stringify(server.ice.map((c) => c.instanceId)) ||
@@ -392,7 +393,7 @@ export function currentRootRezPreparationFacts(
         return fail();
       for (const r of group.receivers) {
         const target = (
-          q.kind === "local_ice_rez_discount" ? server.ice : server.root
+          q.kind === "local_ice_rez_discount" ? server.ice : visibleInstalledRoot(server)
         ).find((c) => c.instanceId === r.cardInstanceId);
         if (
           !closed(r, [

@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import { nontraceSubroutineDealsDamage } from "@netgrid/shared";
 import { boundRunnerHardwareTrashRun } from "../actions/runner-hardware-trash-run-facts";
 import { archiveServiceDevelopmentValue } from "./archive-service-payoff";
@@ -379,7 +380,7 @@ function quoteReachableIceDeflection(
         outer,
         rig,
         credits,
-        server.root,
+        visibleInstalledRoot(server),
         view.opponent.credits,
         {
           ...visibleRunnerPathTraceContext(params.input),
@@ -733,7 +734,7 @@ function evaluateRunnerRunPath(
         financed,
         rig,
         breakBudget(extraFunding),
-        server?.root ?? [],
+        visibleInstalledRoot(server),
         params.input.playerView.opponent.credits,
         {
           ...visibleRunnerPathTraceContext(params.input),
@@ -1749,8 +1750,8 @@ function evaluateRunnerRunPath(
   // Three die faces keep the route, two may redirect, and one always ends it.
   // Never claim a random alternate pile as an assured payoff.
   const cyberPsychosisRoutePenalty = nuisance ? 18 + Math.floor(Math.max(0, routeValue) / 3) : 0;
-  const visibleLoop = projectedServerIce.length > 0 && params.input.playerView.servers
-    .find((server) => server.id === targetServerId)?.root.some((card) =>
+  const visibleLoop = projectedServerIce.length > 0 && visibleInstalledRoot(params.input.playerView.servers
+    .find((server) => server.id === targetServerId)).some((card) =>
       card.known && card.rezzed && !card.maintenance && card.definitionId !== undefined &&
       planningCardByDefinitionId(card.definitionId)?.engine.corpFortLastIceLoop !== undefined,
     );

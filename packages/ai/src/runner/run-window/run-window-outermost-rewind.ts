@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { currentRunPathContext } from "../../run-analysis/current-run-path-context";
 import {
@@ -80,7 +81,7 @@ export function runnerOutermostRewindSelection(
       view.own.rig ?? [],
       { liquidCredits: view.own.credits },
     ),
-    server.root,
+    visibleInstalledRoot(server),
     view.opponent.credits + (view.opponent.installRezOnlyCredits ?? 0),
     currentRunPathContext(framed),
   );

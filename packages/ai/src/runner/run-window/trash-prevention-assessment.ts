@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { assessKnownRezzedIcePath } from "../../visible-run-analysis";
@@ -53,7 +54,7 @@ export function selectPaidTrashPreventionOption(
               runnerRunPathCreditBudgetAfterEncounter(
                 runnerEncounterCreditBudgetForInput(projected),
               ),
-              server.root,
+              visibleInstalledRoot(server),
               o.after.corpCredits,
               currentRunPathContext(projected),
             )

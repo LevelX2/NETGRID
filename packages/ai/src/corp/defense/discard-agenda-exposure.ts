@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { quoteAgendaDefinitionSelfStealCreditCost } from "@netgrid/engine";
 import type { AiDecisionInput } from "@netgrid/shared";
@@ -72,7 +73,7 @@ export function prepareDiscardAgendaExposure(
     const result = assessBestFundedCorpScoreProtection({
       ...preparation,
       serverIce: ice,
-      serverRoot: server.root,
+      serverRoot: visibleInstalledRoot(server),
       targetServerId: id,
       observedAtStateVersion: view.stateVersion,
       availableCorpCredits:

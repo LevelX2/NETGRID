@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import {
   inputAfterRunnerRunAction,
   requiresBreakerSourceQuote,
@@ -519,7 +520,7 @@ export function completeEncounterBreakerPayment(
             future,
             rig,
             pathBudget,
-            server.root,
+            visibleInstalledRoot(server),
             input.playerView.opponent.credits,
             currentRunPathContext(input),
           ).canReachAccess
@@ -564,7 +565,7 @@ export function completeEncounterBreakerPayment(
         future,
         consuming.rig,
         consuming.budget,
-        server.root,
+        visibleInstalledRoot(server),
         input.playerView.opponent.credits,
         currentRunPathContext(input),
       ).canReachAccess

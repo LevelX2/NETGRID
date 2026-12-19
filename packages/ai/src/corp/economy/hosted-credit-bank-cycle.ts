@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { decisionDerivedValue } from "../../decision-derived-cache";
 import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import {
@@ -64,7 +65,7 @@ function readCorpHostedBankCycleQuotes(
     const server = input.playerView.servers.find(
       (s) => s.id === q?.sourceServerId,
     );
-    const card = server?.root.find(
+    const card = visibleInstalledRoot(server).find(
       (c) => c.instanceId === q?.sourceCardInstanceId,
     );
     const debt = input.playerView.own.corpCreditGainDebt ?? 0;
@@ -198,7 +199,7 @@ function admitsIncrementalInstallFunding(
     input.playerView.servers.some(
       (s) =>
         isRemoteServerId(s.id) &&
-        s.root.some((c) => c.known && c.type === "agenda"),
+        visibleInstalledRoot(s).some((c) => c.known && c.type === "agenda"),
     ) ||
     context.ambushes.some((p) => p.actionIds.length > 0) ||
     context.punishCampaigns.some((p) => p.feasible) ||

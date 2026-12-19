@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "./visible-server-cards";
 import type { CardDefinitionId } from "@netgrid/shared";
 import { visibleRunnerPathTraceContext } from "../run-analysis/trace-rules-profile-planning";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
@@ -38,7 +39,7 @@ export function createRunnerVisibleCardDiscardComposition(
         server.ice,
         runtimeInput.playerView.own.rig ?? [],
         runtimeInput.playerView.own.credits,
-        server.root,
+        visibleInstalledRoot(server),
         runtimeInput.playerView.opponent.credits,
         visibleRunnerPathTraceContext(runtimeInput),
       ),

@@ -1,3 +1,4 @@
+import { allVisibleServerCards, visibleInstalledServerCards } from "./visible-server-cards";
 import {
   isCardDefinitionId,
   type AiDecisionInput,
@@ -14,7 +15,7 @@ export function findVisibleCard(
     input.playerView.own.heapOrArchives,
     input.playerView.own.scoreArea,
     input.playerView.own.rig ?? [],
-    ...input.playerView.servers.flatMap((server) => [server.ice, server.root]),
+    ...input.playerView.servers.map(allVisibleServerCards),
   ];
   return zones
     .flat()
@@ -49,10 +50,7 @@ export function semanticRuntimeVisibleSourceCard(
     ...input.playerView.own.heapOrArchives,
     ...input.playerView.own.scoreArea,
     ...(input.playerView.own.rig ?? []),
-    ...input.playerView.servers.flatMap((server) => [
-      ...server.ice,
-      ...server.root,
-    ]),
+    ...input.playerView.servers.flatMap(allVisibleServerCards),
   ];
   if (definitionId) {
     const byDefinition = allVisibleCards.find(
@@ -73,7 +71,7 @@ export function findVisibleCorpServerCard(
     }
   | undefined {
   for (const server of input.playerView.servers) {
-    const card = [...server.ice, ...server.root].find(
+    const card = visibleInstalledServerCards(server).find(
       (candidate) => candidate.instanceId === instanceId && candidate.known,
     );
     if (card) return { card, server };

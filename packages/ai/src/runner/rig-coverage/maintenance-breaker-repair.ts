@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { RunnerRunContinuationBoard } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { currentMaintenanceFundingPreparations } from "../../actions/runner-normal-maintenance-preparation-facts";
@@ -153,7 +154,7 @@ export function bindRunnerCoverageRepairPreparations<
                   server.ice,
                   input.playerView.own.rig ?? [],
                   Number.MAX_SAFE_INTEGER,
-                  server.root,
+                  visibleInstalledRoot(server),
                   input.playerView.opponent.credits,
                   visibleRunnerPathTraceContext(input),
                 );
@@ -166,7 +167,7 @@ export function bindRunnerCoverageRepairPreparations<
                   ? prepared.own.credits
                   : input.playerView.own.credits - cost.credits) -
                   (run ? actionCreditCost(run) : 0),
-                server.root,
+                visibleInstalledRoot(server),
                 prepared
                   ? prepared.corpCredits
                   : input.playerView.opponent.credits,

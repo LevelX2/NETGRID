@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { currentPostPassCounterPreparation } from "../../actions/post-pass-counter-preparation";
 import { getStructuredBreakerProfileForCard } from "../../breaker-ontology-consumer";
@@ -39,7 +40,7 @@ export function postPassCounterOpportunity(
           [ice],
           rig,
           runnerRunPathCreditBudgetWithVisiblePools(cash, rig),
-          server.root,
+          visibleInstalledRoot(server),
           input.playerView.opponent.credits,
           visibleRunnerPathTraceContext(input),
         );
