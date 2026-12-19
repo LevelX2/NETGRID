@@ -149,7 +149,7 @@ test("Prüfauftrag verwendet die vollständige registrierte Fassung, drei getren
     new Set(designers.map((c) => c.task.roleId)),
     new Set(basicDesignRoles),
   );
-  t.mock.method(store.editions!, "current", () => {
+  const current = t.mock.method(store.editions!, "current", () => {
     throw Error("Kein Nachlesen aus einem neueren Stand");
   });
   const primary = designers[0]!.input;
@@ -202,7 +202,15 @@ test("Prüfauftrag verwendet die vollständige registrierte Fassung, drei getren
         verdict: "revise",
         reviewDecisions: [],
         summary: "Testbefund zum Kartenstand.",
-        findings: [],
+        findings: [
+          {
+            severity: "major",
+            category: "Wirtschaft",
+            observation: "Sehr billig",
+            evidence: "MW-C16",
+            recommendation: "Preis prüfen",
+          },
+        ],
         nextStep: "Offene Fragen prüfen.",
         proposal: null,
         localizations: null,
@@ -218,9 +226,32 @@ test("Prüfauftrag verwendet die vollständige registrierte Fassung, drei getren
   assert.equal(store.executionState().run!.status, "review_ready");
   assert.equal(store.executionState().tasks.length, 4);
   assert.equal(store.basicDesignState().sessions.length, 0);
+  const [row] = store.snapshot().recommendations!;
+  assert.equal(store.snapshot().recommendations!.length, 1);
+  assert.equal(row!.taskId, lead.task.id);
+  const decide = (status: string, id = row!.id) =>
+    store.command({
+      command: "decide_recommendation",
+      idempotencyKey: randomUUID(),
+      expectedRevision: store.executionState().revision,
+      payload: { recommendationId: id, status },
+    });
+  assert.throws(() => decide("production"), {
+    code: "INVALID_RECOMMENDATION_DECISION",
+  });
+  assert.throws(() => decide("deferred", "missing"), {
+    code: "RECOMMENDATION_CHANGED",
+  });
+  for (const status of ["deferred", "open", "dismissed", "open"]) {
+    decide(status);
+    assert.equal(store.snapshot().recommendations![0]!.status, status);
+    assert.equal(store.basicDesignState().sessions.length, 0);
+  }
   start(edition.digest);
   assert.equal(sources.mock.callCount(), 1);
+  assert.deepEqual(store.snapshot().recommendations, [row]);
   assert.deepEqual(store.claim({})!.input.setOverview, lead.input.setOverview);
+  current.mock.restore();
 });
 test("Klare Einzelmotive brauchen keinen separaten Bildbrief, die Konfliktprognose nutzt genannte gemeinsame Quelldateien", () => {
   const session = {
@@ -279,7 +310,64 @@ test("Neuer Auftrag bindet auch externe Karten, alte Skizzen bleiben nur im Verl
   t.mock.method(store, "workflow", () => ({ projectId, status: "paused" }));
   const options = store.designOptions().find((s) => s.id === projectId)!;
   assert.equal(options.targets.find((c) => c.id === old.id)!.title, old.title);
-  assert.ok(options.targets.some((c) => c.id === external.id));
+  assert.ok(
+    options.targets.some(
+      (c) => c.id === external.id && c.number === external.number,
+    ),
+  );
+  const state = store.readMeta<import("../src/store.ts").State>("state")!;
+  const runId = randomUUID();
+  state.run = {
+    id: runId,
+    name: "Test",
+    status: "review_ready",
+    assessment: {
+      setId: base.setId,
+      title,
+      main: main.main,
+      edition: main.digest,
+      mode: "main",
+      count: chosen.length,
+      objective: "Prüfen",
+    },
+    createdAt: store.iso(),
+    startedAt: null,
+    reason: null,
+    activeMs: 0,
+    usage: { input: 0, cached: 0, output: 0 },
+    limits: {
+      concurrency: 3,
+      maxMinutes: null,
+      maxTasks: 4,
+      tokenBudget: null,
+    },
+  };
+  const task = store.enqueue(state, {
+    roleId: "coordinator",
+    cardId: null,
+    objective: "Test",
+  });
+  task.status = "accepted";
+  task.result = {
+    summary: "Test",
+    verdict: "revise",
+    reviewDecisions: [],
+    nextStep: "Prüfen",
+    proposal: null,
+    localizations: null,
+    findings: [
+      {
+        severity: "major",
+        category: "Preis",
+        observation: "Preis",
+        evidence: "Karte",
+        recommendation: "Kosten prüfen",
+      },
+    ],
+  };
+  store.writeMeta("state", state);
+  t.mock.method(store, "projectSnapshot", () => null);
+  const row = store.snapshot().recommendations![0]!;
   const start = (edition: string) =>
     store.command({
       command: "start_basic_design",
@@ -287,12 +375,18 @@ test("Neuer Auftrag bindet auch externe Karten, alte Skizzen bleiben nur im Verl
       idempotencyKey: randomUUID(),
       payload: {
         setId: projectId,
+        recommendationId: row.id,
+        directives: "Kosten prüfen",
         selection: { kind: "cards", targetIds: [old.id, external.id] },
         edition,
       },
     });
   assert.throws(() => start("stale"), { code: "CARD_EDITION_CHANGED" });
+  assert.deepEqual(store.snapshot().recommendations, [row]);
   start(options.edition!);
+  assert.deepEqual(store.snapshot().recommendations, [
+    { ...row, status: "design", orderId: store.basicDesign()!.id },
+  ]);
   const entry = store
     .basicDesignState()
     .cards!.find((c) => c.targetId === old.id)!;

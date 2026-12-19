@@ -61,6 +61,22 @@ Dieser Stand enthält die zusätzlichen Produktionscommits und offenen
 Entwürfe. **Historie** verwendet einen gespeicherten Prüfstand. Erst der
 Start beauftragt die drei Perspektiven und die Zusammenführung.
 
+**Prüfungen** zählt die offenen Empfehlungen der Koordination über alle
+abgeschlossenen Setprüfungen. Auch frühere Prüfungen bleiben mit Datum und
+Prüfstand sichtbar. Die Einzelberichte stehen im jeweiligen Lauf. Zum
+Entscheiden eine Empfehlung aufklappen und bei Bedarf die Belege lesen.
+
+- **Ins Grunddesign übernehmen** übernimmt den Befund in die editierbaren
+  Direktiven. Aktuelle Karten nach Name oder Nummer wählen oder neue Karten
+  ergänzen. Erst **Grunddesign starten** legt den Auftrag an.
+- **Zur Umsetzung freigeben** setzt einen freigabefähigen Entwurf im selben
+  Set voraus. Die konkrete Fassung auswählen, prüfen und bestätigen.
+- **Zurückstellen** und **Verwerfen** nehmen die Empfehlung aus der offenen
+  Liste. Über den Statusfilter lässt sie sich wieder öffnen.
+
+Eine bestätigte Übergabe bleibt mit dem Folgeauftrag verknüpft. Die Zähler
+bei Grunddesign und Umsetzung zeigen weiterhin die jeweiligen Karten.
+
 Für die Chatsteuerung verwendet `start_set_review` die kanonische `setId`
 sowie optional `objective` und `mode` (`main` als Standard, `development`
 oder die Kennung einer gespeicherten Fassung). Die Oberfläche übergibt die
