@@ -3,7 +3,7 @@ import { configuredIssueReporter, type IssueReporter } from "./issue-reporter";
 import {
   configuredInvitationMailer,
   configuredAccountMailer,
-  type AccountMailer,
+  type AccountMailConfig,
   isMailRequest,
   type InvitationMailer,
 } from "./invitation-mail";
@@ -249,7 +249,7 @@ export type NetgridServerHandle = {
 export type NetgridServerOptions = {
   issueReporter?: IssueReporter | undefined;
   invitationMailer?: InvitationMailer | undefined;
-  accountMailer?: AccountMailer | undefined;
+  accountMailer?: AccountMailConfig | undefined;
   deploymentConfig?: DeploymentConfig;
   rateLimiter?: FixedWindowRateLimiter;
   connectionAudit?: ConnectionAuditLogger;
@@ -1060,7 +1060,10 @@ export function createNetgridHttpServer(
   if (options.accountMailer) {
     if (!accountAuth || deploymentConfig.profile !== "private_internet")
       throw Error("invalid_account_email_config");
-    accountAuth.enableEmail(options.accountMailer);
+    accountAuth.enableEmail(
+      options.accountMailer.send,
+      options.accountMailer.mode,
+    );
   }
   const accountDecks = options.accountDecks;
   const accountMatchStartPreferences = options.accountMatchStartPreferences;
@@ -1485,8 +1488,9 @@ async function routeHttp(
       response.setHeader("cache-control", "no-store");
       sendJson(response, 200, {
         ...policy,
-        ...(accountAuth.email && policy.mode === "invite_only"
-          ? { accountEmailEnabled: true }
+        ...(deploymentConfig.profile === "private_internet" &&
+        policy.mode === "invite_only"
+          ? { accountEmailMode: accountAuth.email?.mode ?? "off" }
           : {}),
         ...(issueReporter && deploymentConfig.profile === "private_internet"
           ? { issueReportingEnabled: true }

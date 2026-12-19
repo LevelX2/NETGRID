@@ -53,7 +53,7 @@
               disabled
           /></label>
           <label id="emailField" hidden
-            >E-Mail-Adresse
+            ><span id="emailLabel">E-Mail-Adresse</span>
             <input
               id="email"
               type="email"
@@ -90,6 +90,9 @@
         </form>
         <nav aria-label="Kontozugang">
           <button data-mode="login" hidden>Zur Anmeldung</button>
+          <button data-mode="verify" hidden>
+            Doch mit E-Mail registrieren
+          </button>
           <button data-mode="invite">Einladung einlösen</button>
           <button data-mode="forgot" hidden>Passwort vergessen?</button>
           <button data-mode="reset">Rücksetzcode eingeben</button>

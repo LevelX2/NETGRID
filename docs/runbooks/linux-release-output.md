@@ -450,15 +450,17 @@ Environment=NETGRID_SMTP_HOST=127.0.0.1
 Environment=NETGRID_SMTP_PORT=25
 Environment=NETGRID_SMTP_FROM=einladung@netgrid-game.de
 Environment=NETGRID_SMTP_BOUNCE=bounces@netgrid-game.de
+Environment=NETGRID_ACCOUNT_EMAIL=optional
 ```
 
 Für [E-Mail-Bestätigung und Passwort-Wiederherstellung](account-alpha-operations.md#e-mail-bestätigung-und-passwort-vergessen)
-zusätzlich `Environment=NETGRID_ACCOUNT_EMAIL=required` unter `[Service]`
-setzen. Die bisherige SMTP-Konfiguration allein aktiviert nur Einladungen.
+gibt der NETGRID-VPS mit `optional` den Spielern die Wahl. `required` verlangt
+bei der Registrierung eine bestätigte Adresse. `off` oder eine fehlende
+Variable lässt bei eingerichtetem SMTP nur den Einladungsversand aktiv.
 Beim Wechsel zuerst den Servercode, die Anmeldedateien, die nginx-Vorlage
 und das externe Werkzeug `spielerbackup.py` gemeinsam einplanen. Vor dem
 Neuladen die nginx-Konfiguration mit `nginx -t -c /etc/netgrid/nginx.conf`
-prüfen. Die Mailpflicht erst einschalten, wenn alle Komponenten bereit sind.
+prüfen. Die Kontomails erst einschalten, wenn alle Komponenten bereit sind.
 Anschließend mit einem Testkonto die Registrierung, die erneute Anforderung,
 den Passwortwechsel und die Ablehnung eines verbrauchten Links prüfen.
 

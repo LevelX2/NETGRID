@@ -36,16 +36,27 @@ const modes = {
 const buttons = document.querySelectorAll("nav button");
 const validToken = /^[A-Za-z0-9_-]{43}$/;
 let mode;
-let enabled = false;
-function select(next, token = "") {
-  mode = enabled && next === "invite" ? "verify" : next;
+let emailMode;
+function updateOptionalAction() {
+  if (mode === "verify" && emailMode === "optional") {
+    submit.textContent = email.value.trim()
+      ? "Bestätigungslink senden"
+      : "Ohne E-Mail weiter";
+    statusLine.textContent = "";
+  }
+}
+email.addEventListener("input", updateOptionalAction);
+function select(next, token = "", skipEmail = false) {
+  const enabled = emailMode === "required" || emailMode === "optional";
+  mode = enabled && next === "invite" && !skipEmail ? "verify" : next;
+  const optional = mode === "verify" && emailMode === "optional";
   form.reset();
   statusLine.textContent = "";
   const loggingIn = mode === "login";
   const request = mode === "verify" || mode === "forgot";
   const signup = mode === "invite" || mode === "activate";
   const needsCode = mode !== "forgot" && !loggingIn;
-  byId("title").textContent = modes[mode];
+  byId("title").textContent = optional ? "Einladung einlösen" : modes[mode];
   submit.textContent = signup
     ? "Konto aktivieren"
     : request
@@ -57,9 +68,15 @@ function select(next, token = "") {
     : "Anmeldename";
   byId("nameHint").hidden = !signup;
   byId("emailField").hidden = email.disabled = !request;
+  byId("emailLabel").textContent = optional
+    ? "E-Mail-Adresse (optional)"
+    : "E-Mail-Adresse";
+  email.required = !optional;
+  updateOptionalAction();
   byId("emailHint").hidden = !request;
-  byId("emailHint").textContent =
-    mode === "verify"
+  byId("emailHint").textContent = optional
+    ? "Mit bestätigter Adresse kannst du dein Passwort selbst zurücksetzen. Lässt du das Feld leer, hilft dir bei einem vergessenen Passwort die Administration. Du kannst die Adresse später unter Sicherheit ergänzen."
+    : mode === "verify"
       ? "Über den Link in der E-Mail wählst du deinen Spielernamen und dein Passwort. Deine Einladung bleibt bis dahin gültig."
       : "Gib die bestätigte E-Mail-Adresse deines Spielerkontos ein.";
   code.disabled = !needsCode;
@@ -82,6 +99,8 @@ function select(next, token = "") {
     const target = button.dataset.mode;
     button.hidden =
       target === mode ||
+      (target === "verify" &&
+        !(mode === "invite" && emailMode === "optional")) ||
       (target === "forgot" && !enabled) ||
       (target === "invite" && mode === "verify") ||
       (target === "reset" && enabled && mode !== "forgot");
@@ -91,7 +110,11 @@ function busy(value) {
   for (const button of [submit, ...buttons]) button.disabled = value;
 }
 for (const button of buttons)
-  button.onclick = () => select(button.dataset.mode);
+  button.onclick = () =>
+    select(
+      button.dataset.mode,
+      button.dataset.mode === "verify" ? code.value.trim() : "",
+    );
 async function start() {
   busy(true);
   const query = new URLSearchParams(location.hash.slice(1) || location.search);
@@ -106,8 +129,10 @@ async function start() {
       signal: AbortSignal.timeout(10000),
     });
     if (!response.ok) throw Error("policy_unavailable");
-    enabled = (await response.json()).accountEmailEnabled === true;
-    if ((key === "verify" || key === "recover") && !enabled)
+    emailMode = (await response.json()).accountEmailMode;
+    if (!["off", "optional", "required"].includes(emailMode))
+      throw Error("invalid_email_mode");
+    if ((key === "verify" || key === "recover") && emailMode === "off")
       throw Error("email_unavailable");
     select(
       key === "verify" ? "activate" : key || "login",
@@ -134,6 +159,11 @@ form.onsubmit = async (event) => {
   const token = code.value.trim();
   if (!code.disabled && !validToken.test(token)) {
     statusLine.textContent = "Bitte gib den vollständigen Code ein.";
+    return;
+  }
+  if (mode === "verify" && emailMode === "optional" && !email.value.trim()) {
+    select("invite", token, true);
+    login.focus();
     return;
   }
   if (!repeat.disabled) {

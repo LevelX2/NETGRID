@@ -387,14 +387,25 @@ verwenden den lokalen Postfix ohne SMTP-Passwort.
 
 ## E-Mail-Bestätigung und Passwort vergessen
 
-Im Profil `private_internet` mit `invite_only` aktiviert
-`NETGRID_ACCOUNT_EMAIL=required` beide Funktionen. Standard ist `off`.
+Im Profil `private_internet` mit `invite_only` wählt der Betreiber mit
+`NETGRID_ACCOUNT_EMAIL` einen der folgenden Modi.
+
+| Wert | Registrierung mit Einladung | Passwort zurücksetzen |
+| --- | --- | --- |
+| `off` (Standard) | Nur Spielername und Passwort | Über die Administration |
+| `optional` (NETGRID-VPS) | Adresse frei wählbar oder **Ohne E-Mail weiter** | Mit bestätigter Adresse selbst, sonst über die Administration |
+| `required` | Bestätigung vor dem Anlegen des Kontos erforderlich | Mit bestätigter Adresse selbst oder über die Administration |
+
+Ein Moduswechsel löscht keine Adressen. Bestehende Konten behalten Zugang.
+In beiden aktiven Modi können sie nachträglich eine Adresse bestätigen.
+Die Einladungsmail ist unabhängig von dieser Auswahl konfigurierbar.
+
 Dazu die [Linux-Anmeldung und den Mailversand](linux-release-output.md#postfix-für-einladungen)
 gemeinsam aktualisieren. Ein unbekannter Wert oder die Aktivierung ohne
 SMTP bzw. außerhalb des Internetprofils bricht den Start ab. Lokal bleibt
 die Passwortverwaltung bei der Administration.
 
-- **Registrierung** – Einladung öffnen, Adresse angeben und den Link in
+- **Registrierung mit E-Mail** – Einladung öffnen, Adresse angeben und den Link in
   der E-Mail innerhalb von 30 Minuten öffnen. Spielername und Passwort
   werden erst dort festgelegt. Die Einladung bleibt bis zur erfolgreichen
   Registrierung verfügbar. Eine neue Versandanforderung nach Ablauf der

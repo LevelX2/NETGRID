@@ -154,7 +154,8 @@ export function AccountPanel({
           <details className="accountSegment">
             <summary>{t("security")}</summary>
             <div className="accountSegmentContent">
-              {accountSession.accessPolicy?.accountEmailEnabled &&
+              {accountSession.accessPolicy?.accountEmailMode &&
+              accountSession.accessPolicy.accountEmailMode !== "off" &&
               accountSession.csrfToken ? (
                 <AccountEmailForm
                   key={accountSession.account.accountId}
