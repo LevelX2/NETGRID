@@ -1924,3 +1924,224 @@ test(
     assert.deepEqual(f.pageErrors, []);
   },
 );
+
+test("Prüfungen zählen Empfehlungen separat und übernehmen erst nach Bestätigung", async (t) => {
+  const f = await fixture(t, true);
+  const state = f.snapshot();
+  const project = state.basicDesignOrders[0]!.set;
+  const setId = "maintenance-window";
+  const run = state.run!;
+  const task = state.tasks[0]!;
+  run.status = "review_ready";
+  run.assessment = {
+    mode: "main",
+    main: "abcdef0123",
+    setId,
+    title: project.title,
+    edition: "test",
+    count: 1,
+    objective: "Prüfen",
+  };
+  task.roleId = "coordinator";
+  task.status = "accepted";
+  const category = "Wirtschaft und Preis";
+  task.result = {
+    summary: "Preise prüfen",
+    findings: [
+      {
+        category,
+        severity: "major",
+        observation: "MW-C16/MW-R04 kosten zusammen 3 Credits.",
+        recommendation:
+          "MW-C16 prüfen. MW-R04s Effekt bleibt. MW-C160 ist unbekannt.",
+        evidence:
+          "MW-C16 (card:mw-c16) und card:definition-19. MW-R0400, 166, MW-C16xyz.",
+      },
+    ],
+    verdict: "revise",
+    reviewDecisions: [],
+    proposal: null,
+    localizations: null,
+    nextStep: "Prüfen",
+  };
+  const row = {
+    id: "review",
+    taskId: task.id,
+    runId: run.id,
+    setId,
+    index: 0,
+    category,
+    status: "open" as const,
+  };
+  state.recommendations = [row];
+  await f.page.route("**/api/state", (route) =>
+    route.fulfill({
+      json: {
+        ...state,
+        catalogEnabled: true,
+        designSets: [project],
+        reviewProjects: { [project.id]: setId },
+        canReview: true,
+      },
+    }),
+  );
+  let lookups = 0;
+  await f.page.route("**/api/catalog?*", (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    if (query.has("references")) {
+      lookups++;
+      assert.equal(query.get("mode"), run.assessment!.edition);
+      assert.ok(
+        query.get("references")!.split(",").includes("card:definition-19"),
+      );
+      return route.fulfill({
+        json: {
+          digest: run.assessment!.edition,
+          cards: [
+            {
+              setId,
+              id: "card:mw-c16",
+              title: "Früheres Rack",
+              number: "MW-C16",
+              facts: {
+                rules: "Beziehe zwei Credits.",
+                rulesEn: "Gain two credits.",
+              },
+            },
+            {
+              setId,
+              id: "card:mw-r04",
+              title: "Rückweg",
+              number: "MW-R04",
+              facts: { rules: "Ziehe eine Karte." },
+            },
+            {
+              setId: "classic",
+              id: "card:definition-19",
+              title: "Wirbel",
+              number: "C015",
+              facts: { rules: "Kehre zurück." },
+            },
+          ],
+        },
+      });
+    }
+    return route.fulfill({
+      json: {
+        sets: [{ id: setId, title: project.title, count: 1 }],
+        cards: [{ number: "MW-C16", title: "Aktuelle Karte" }],
+        main: "abcdef0123",
+        digest: "edition",
+      },
+    });
+  });
+  await f.page.route("**/api/design-options", (route) =>
+    route.fulfill({
+      json: [
+        {
+          id: project.id,
+          edition: "current",
+          targets: [
+            {
+              id: "test",
+              title: "Aktuelle Karte",
+              number: "MW-C16",
+              cardType: "asset",
+            },
+          ],
+        },
+      ],
+    }),
+  );
+  const posts: unknown[] = [];
+  await f.page.route("**/api/commands", (route) => {
+    const { command, payload } = route.request().postDataJSON();
+    posts.push({ command, payload });
+    if (command === "decide_recommendation")
+      state.recommendations = [{ ...row, status: payload.status }];
+    return route.fulfill({ json: { ok: true, revision: ++state.revision } });
+  });
+  const page = f.page;
+  await page.goto(f.url + "/#reviews");
+  const count = page.locator("#nav-review-count");
+  await expect(count).toHaveText("1 offen");
+  const heading = page.getByText(category, { exact: true });
+  assert.equal(lookups, 0);
+  await heading.click();
+  const rack = page.getByRole("button", {
+    name: "Früheres Rack (MW-C16)",
+    exact: true,
+  });
+  await expect(rack).toHaveCount(2);
+  await expect(
+    page.getByRole("button", { name: "Rückweg (MW-R04)", exact: true }),
+  ).toBeVisible();
+  await expect(page.locator("#main")).toContainText("MW-C160 ist unbekannt.");
+  await expect(
+    page.getByRole("button", { name: "MW-R04s (Rückweg)" }),
+  ).toBeVisible();
+  await rack.first().click();
+  const preview = page.getByRole("dialog");
+  await expect(preview).toContainText("Beziehe zwei Credits.");
+  await preview.getByText("Englischer Regeltext").click();
+  await expect(
+    preview.getByText("Gain two credits.", { exact: true }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByText("Belege", { exact: true }).click();
+  await expect(rack).toHaveCount(3);
+  await expect(
+    page.getByRole("button", { name: "Wirbel (C015)" }),
+  ).toBeVisible();
+  await expect(page.locator("#main")).toContainText(
+    "MW-R0400, 166, MW-C16xyz.",
+  );
+  assert.equal(lookups, 1);
+  const transfer = page.getByRole("button", {
+    name: "Ins Grunddesign übernehmen",
+  });
+  await expect(
+    page.getByRole("button", { name: "Zur Umsetzung freigeben" }),
+  ).toBeDisabled();
+  await transfer.click();
+  await expect(page.locator("#basic-design-directives")).toHaveValue(
+    /MW-C16 prüfen/,
+  );
+  await page
+    .getByRole("button", { name: "Schließen", exact: true })
+    .last()
+    .click();
+  assert.deepEqual(posts, []);
+  await page
+    .getByRole("button", { name: "Zurückstellen", exact: true })
+    .click();
+  await expect(count).toHaveText("0 offen");
+  await page.locator("#review-status").selectOption("deferred");
+  await heading.click();
+  await page.getByRole("button", { name: "Wieder öffnen" }).click();
+  await expect(count).toHaveText("1 offen");
+  await page.locator("#review-status").selectOption("open");
+  await heading.click();
+  await transfer.click();
+  await page.locator("#basic-design-card-search").fill("mw-c16");
+  await page.getByText("Aktuelle Karte", { exact: true }).click();
+  await page
+    .getByRole("button", { name: "Grunddesign starten", exact: true })
+    .click();
+  await expect(page.locator("#page-title")).toHaveText("Grunddesign");
+  assert.deepEqual(posts.at(-1), {
+    command: "start_basic_design",
+    payload: {
+      setId: project.id,
+      edition: "current",
+      recommendationId: row.id,
+      selection: { kind: "cards", targetIds: ["test"] },
+      directives: [
+        category,
+        task.result.findings[0]!.observation,
+        task.result.findings[0]!.recommendation,
+      ].join("\n\n"),
+    },
+  });
+  assert.deepEqual(f.pageErrors, []);
+});

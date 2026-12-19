@@ -24,7 +24,7 @@ describe("Repeat Intrusion Patterns Runner card faces", () => {
     { cardId: 1211, number: "r034", type: "event" as const },
     { cardId: 1258, number: "r054", type: "resource" as const },
   ])(
-    "binds $cardId to deck and game images in DE/EN with the normal FR fallback",
+    "binds $cardId to its published deck and game images in DE/EN/FR",
     ({ cardId, number, type }) => {
       const entry = repeatIntrusionPatternsCardImageData.cards.find(
         (card) => card.cardId === cardId,
@@ -33,11 +33,11 @@ describe("Repeat Intrusion Patterns Runner card faces", () => {
       expect(entry!.printingId).toBe(`repeat_intrusion_patterns_rip-${number}`);
       for (const locale of ["de", "en", "fr"] as const) {
         const language = cardImageLanguage(cardId, locale);
-        expect(language).toBe(locale === "de" ? "de" : "en");
+        expect(language).toBe(locale);
         const asset = fullCardImageAsset(cardId, language);
         expect(asset).toEqual({
           printingId: entry!.printingId,
-          ...entry![language as "de" | "en"],
+          ...entry![locale],
         });
         const html = renderToStaticMarkup(
           <IntlProvider
@@ -86,7 +86,7 @@ describe("Repeat Intrusion Patterns Runner card faces", () => {
           expect(url.pathname).toBe(`/api/card-images/${cardId}`);
           expect(url.searchParams.get("v")).toBe(asset!.sha256);
           expect(url.searchParams.get("skin")).toBe(
-            language === "de" ? "de" : null,
+            locale === "en" ? null : locale,
           );
         }
         expect(html).not.toContain('class="cardImageSetBadge"');

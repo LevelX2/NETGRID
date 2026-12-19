@@ -28,6 +28,7 @@ export type ChoiceEvent = PublicGameEvent & {
     | { kind: "tags"; drawn: number; playCost?: number }
     | { kind: "recovery"; trashCost: number }
     | { kind: "normalAdvance"; earlier: readonly PublicEventPayload[] }
+    | { kind: "privateLook"; gains: PublicResolvedGameEffect[] }
     | { kind: "overload" }
     | { kind: "inspection" };
 };
@@ -198,6 +199,29 @@ export function projectResolvedChoice(
   }
 }
 
+// The base action may have withdrawn its price from a public credit bank.
+// Only this receipt belongs to the quoted discount. Other effects interrupt
+// the sequence and must not disappear into an advancement summary.
+function onlyAdvancePayment(p: PublicEventPayload) {
+  const effects = p.resolvedEffects ?? [];
+  if (!effects.length) return true;
+  const [payment] = effects;
+  return (
+    effects.length === 1 &&
+    payment?.kind === "counter_change" &&
+    payment.visibility === "public" &&
+    payment.side === "corp" &&
+    payment.counterType === "bit" &&
+    quantity(p.basicAdvanceDiscount) &&
+    p.basicAdvanceDiscount > 0 &&
+    payment.removedCounterAmount === p.basicAdvanceDiscount &&
+    isCardDefinitionId(payment.sourceDefinitionId) &&
+    cardDefinitionIdsFromCsv(
+      p.basicAdvanceDiscountSourceDefinitionIds,
+    ).includes(payment.sourceDefinitionId)
+  );
+}
+
 function projectNormalAdvance({
   p,
   q,
@@ -215,7 +239,7 @@ function projectNormalAdvance({
       (action !== "resolve_choice" || prior?.kind !== "normalAdvance")) ||
     independent ||
     hasIndependentDecision(q) ||
-    (start && p.resolvedEffects?.length) ||
+    (start && !onlyAdvancePayment(p)) ||
     !isCardDefinitionId(source) ||
     typeof p.normalAdvanceServerId !== "string" ||
     p.normalAdvanceServerId !== q.normalAdvanceServerId ||

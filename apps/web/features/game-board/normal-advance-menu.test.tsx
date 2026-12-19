@@ -7,13 +7,13 @@ import {
   replayEvents,
 } from "@netgrid/engine";
 import type { LegalAction as EngineLegalAction } from "@netgrid/shared";
-import { putCorpRootInRemote } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ComponentProps } from "react";
 import { IntlProvider } from "use-intl/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import {
   fixture,
+  fundedAdvanceSource,
   apply,
   ON_CALL,
   CARD,
@@ -291,9 +291,7 @@ it.each([1, 2])(
   "summarizes %i paid copies with actual discounted costs while retaining separate native marker effects",
   (copies) => {
     const f = fixture(copies, ON_CALL);
-    const discount = putCorpRootInRemote(f.state, 721);
-    f.state.cardInstances[discount]!.rezzed = true;
-    f.state.cardInstances[discount]!.faceup = true;
+    const bank = fundedAdvanceSource(f.state);
     const view = getPlayerView(f.state, "corp");
     render(view, "de", f.target, "menu");
     const selected = view.legalActions.find(
@@ -303,6 +301,8 @@ it.each([1, 2])(
     )!;
     expect(selected.costs).toEqual([{ clicks: 1, credits: copies }]);
     const after = apply(f.state, selected);
+    expect(bank.balance(after)).toBe(bank.before - 1);
+    expect(after.corp.credits).toBe(f.state.corp.credits - copies);
     expect(
       after.eventLog
         .at(-1)!

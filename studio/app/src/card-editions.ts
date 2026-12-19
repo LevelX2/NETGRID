@@ -1,5 +1,9 @@
 import { execFileSync } from "node:child_process";
 import ts from "typescript";
+import {
+  authoringCatalogPath,
+  parseAuthoringCatalog,
+} from "./authoring-sources.ts";
 import { registeredSources } from "./normal-card-implementations.ts";
 import { catalogFields } from "./reference-cards.ts";
 import { hash } from "./sources.ts";
@@ -328,6 +332,27 @@ export function withDrafts(
   }
   return { sets, cards: [...cards.values()] };
 }
+export function reviewSourceCommit(
+  file: string,
+  main: string,
+  production: string | undefined,
+  changes: {
+    incoming: ReadonlySet<string>;
+    local: ReadonlySet<string>;
+    different: ReadonlySet<string>;
+  },
+) {
+  if (!production || !changes.incoming.has(file)) return main;
+  if (!changes.local.has(file)) return production;
+  ensure(
+    !changes.different.has(file),
+    "CARD_EDITION_CONFLICT",
+    "Widersprüchliche Fachquelle in main und Produktion: " + file,
+    409,
+  );
+  return main;
+}
+
 export class CardEditions {
   repository: string;
   cache = new Map<string, Inventory>();
@@ -343,6 +368,82 @@ export class CardEditions {
       this.cache.set(commit, value);
     }
     return value;
+  }
+  // Resolve the catalog and its documents against the same immutable commits
+  // as the cards. A production checkout may be many main commits behind.
+  reviewSources(edition: Edition, setId: string) {
+    const { main, production } = edition;
+    const base =
+      production && production !== main
+        ? git(this.repository, ["merge-base", main, production])
+            .toString()
+            .trim()
+        : production;
+    const changed = (a: string, b: string) =>
+      new Set(
+        git(this.repository, [
+          "diff",
+          "--no-renames",
+          "--name-only",
+          "-z",
+          a,
+          b,
+          "--",
+        ])
+          .toString("utf8")
+          .split("\0")
+          .filter(Boolean),
+      );
+    const incoming =
+      base && production && base !== production
+        ? changed(base, production)
+        : new Set<string>();
+    const local =
+      base && base !== main && incoming.size
+        ? changed(base, main)
+        : new Set<string>();
+    const different =
+      production && local.size ? changed(main, production) : new Set<string>();
+    const changes = { incoming, local, different };
+    const revision = (file: string) =>
+      reviewSourceCommit(file, main, production, changes);
+    const catalogCommit = revision(authoringCatalogPath);
+    const catalogBody = objects(this.repository, catalogCommit, [
+      authoringCatalogPath,
+    ])[0]!;
+    const catalog = parseAuthoringCatalog(catalogBody);
+    const docs = catalog.documents.filter(
+      (d) =>
+        d.group !== "set" ||
+        d.path.startsWith("docs/set-design/sets/" + setId + "/"),
+    );
+    const documents = docs.map((d) => ({ ...d, commit: revision(d.path) }));
+    const bodies = new Map<string, string>();
+    for (const commit of new Set(documents.map((d) => d.commit))) {
+      const paths = documents
+        .filter((d) => d.commit === commit)
+        .map((d) => d.path);
+      const values = objects(this.repository, commit, paths);
+      paths.forEach((file, i) => bodies.set(file, values[i]!));
+    }
+    return [
+      {
+        group: "authoring-catalog",
+        sourcePath: authoringCatalogPath,
+        body: catalogBody,
+        commit: catalogCommit,
+      },
+      ...documents.map((d) => {
+        const body = bodies.get(d.path)!;
+        ensure(
+          body.trim(),
+          "CARD_AUTHORING_SOURCE_EMPTY",
+          "Leere Fachquelle: " + d.path,
+          422,
+        );
+        return { group: d.group, sourcePath: d.path, body, commit: d.commit };
+      }),
+    ];
   }
   current(data?: BasicDesignState, workflowId?: string): Edition {
     const ref = (...args: string[]) =>

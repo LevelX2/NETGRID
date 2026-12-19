@@ -428,6 +428,15 @@
   function updateNavigationCounts() {
     const confirmed = activityConfirmed();
     const cards = snapshot ? basicDesignUI.cardCounts() : null;
+    const reviews = $("#nav-review-count");
+    const open = snapshot?.recommendations?.filter(
+      (row) => row.status === "open",
+    ).length;
+    reviews.textContent = open === undefined ? "–" : num(open) + " offen";
+    reviews.title =
+      "Offene Empfehlungen aus abgeschlossenen Setprüfungen" +
+      (confirmed ? "" : " · Aktualität unbestätigt");
+    reviews.dataset.state = confirmed ? "current" : "stale";
     for (const node of document.querySelectorAll("[data-card-phase]")) {
       const count = cards?.[node.dataset.cardPhase];
       const label =
@@ -1017,7 +1026,7 @@
     return node;
   }
 
-  function findingNode(finding, task) {
+  function findingNode(finding, task, text = (value) => value) {
     return el(
       "article",
       "finding",
@@ -1027,11 +1036,11 @@
         statusBadge(finding.severity, severityNames),
         badge(finding.category),
       ),
-      el("h3", "", finding.observation),
+      el("h3", "", text(finding.observation)),
       el("span", "finding-label", "Beleg"),
-      el("p", "", finding.evidence),
+      el("p", "", text(finding.evidence)),
       el("span", "finding-label", "Empfehlung"),
-      el("p", "", finding.recommendation),
+      el("p", "", text(finding.recommendation)),
       task
         ? el(
             "div",
@@ -1330,6 +1339,7 @@
     showCommentDialog,
     showTaskDialog,
   } = window.NetgridTaskDialogs.create({
+    reviewText: (task) => catalogUI.reviewText(task.runId, task.result),
     studioState,
     projectOwnsWorkspace,
     notice,
@@ -1466,6 +1476,9 @@
   });
 
   const catalogUI = window.NetgridCatalog?.create({
+    dialog,
+    basicDesignUI,
+    formDialog,
     studioState,
     el,
     field,

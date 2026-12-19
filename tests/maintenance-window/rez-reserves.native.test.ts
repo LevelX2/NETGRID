@@ -27,28 +27,26 @@ describe("canonical normal ICE rez reserve cards", () => {
     });
     expect(s.publication.status).toBe("active");
   });
-  it("keeps the original bilingual unique node, normal 2/3 values and additive on-rez loading", () => {
+  it("binds the non-unique Old Server Rack, its free rez and its ICE-only reserve", () => {
     const s = authoredCardSpecByDefinitionId(cardDefinitionId(657))!;
-    expect(s.identity.title).toBe("Reserve Substation");
-    expect(s.text?.localizations?.de?.title).toBe("Reservestation");
+    expect(s.identity.title).toBe("Old Server Rack");
+    expect(s.text?.localizations?.de?.title).toBe("Altes Serverrack");
     expect(s.engine.characteristics.numeric).toMatchObject({
-      rezCost: 2,
+      rezCost: 0,
       trashCost: 3,
     });
-    expect(s.engine.unique).toEqual({
-      kind: "unique_by_title",
-      controller: "corp",
-    });
+    expect(s.engine.unique).toBeUndefined();
     expect(s.engine.lifecycle?.on_rez).toEqual([
       {
         kind: "add_hosted_credits",
         target: "source",
-        amount: 5,
+        amount: 3,
         visibility: "public",
       },
     ]);
     expect(s.engine.restrictedHostedCreditSource).toMatchObject({
       availability: "corp_rezzed_root",
+      usableFor: ["rez_ice"],
       onEmpty: "trash_source",
     });
     const normal = createRuntimeCardSnapshot({ excludedSetIds: ["testset"] });

@@ -1,6 +1,6 @@
 # Überlastung und Wartung
 
-Stand: 02.12.2026
+Stand: 19.12.2026
 
 Dieser Vertrag definiert die gemeinsame Kartenmechanik für Runner und Korp.
 Er ist die führende Quelle für ihre Bedeutung und kurze Schreibweise; einzelne
@@ -309,8 +309,8 @@ verwendet unverändert den Runwindow-Owner.
 ## Endliche Finanzierung normaler Wartung
 
 **Koffer für alle Fälle / Just-in-Case Kit (715, MW-R45)** kostet
-1 Installationscredit und erhält bei Installation 3 Bankcredits. Die
-CardSpec bindet die freigegebene Studiofassung. Der generische Zweck
+0 Installationscredits und erhält bei Installation 2 Bankcredits. Der Runner
+darf die Hardware trashen, um 1 Fleischschaden zu verhindern. Der Zweck
 `normal_maintenance` finanziert ausschließlich den Creditanteil einer
 normalen `repair_card`-Aktion eigener installierter überlasteter Karten.
 Wartungsrabatte werden zuerst angewandt; Aktionen bleiben zu bezahlen.
@@ -332,15 +332,14 @@ Zugwechsel füllen den endlichen Vorrat nicht auf.
 Die öffentliche Zahlungsquittung nennt jede sichtbare Quelle, tatsächlichen
 Verbrauch, Restbestand und Selbsttrash. Die normale Chronik sowie native und
 nummerierte Aktionsmenüs zeigen die Aufteilung in DE/EN/FR.
-`tests/maintenance-window/for-the-next-breakdown/` prüft Wirkung, Grenzen,
-Snapshot/Replay und native KI-Zahlung einschließlich anschließender Ziehwahl;
-`apps/web/app/for-the-next-breakdown-presentation.test.tsx` prüft die
-gerenderte Darstellung aus beiden Sichten.
+Ein leerer Koffer wird sofort getrasht. Es gibt keine anschließende Ziehwahl.
+Hat der Koffer noch einen Credit, kostet die normale Wartung des Boxenteams
+bei Verwendung dieses Credits zusätzlich eine Aktion und einen freien Credit.
+Das Boxenteam verbilligt seine eigene Wartung nicht.
 
-Wenn die Zahlung den letzten Credit eines Koffers verbraucht, bleibt sein
-optionaler Zug einer Karte bis nach der bezahlten Wartung vorgemerkt. Diese
-Wahl gilt auch bei späteren normalen Wartungen desselben Zuges. Mehrere
-geleerte Koffer lösen einzeln aus. Der Selbsttrash beendet die Vormerkung nicht.
+`tests/maintenance-window/for-the-next-breakdown/` prüft Wirkung, Grenzen,
+Snapshot/Replay und native KI-Zahlung. Die Darstellung aus beiden Sichten
+prüft `apps/web/app/for-the-next-breakdown-presentation.test.tsx`.
 
 ## Normale Korpwartung
 
@@ -392,24 +391,24 @@ mit einer ausdrücklich im Test ergänzten Ziehbelohnung.
 
 ## Wartung durch andere Karten und normale Ermäßigung
 
-`mechanics/maintenance-repair.ts` quotiert für `repair_maintained_cards` ein
-oder zwei unterschiedliche eigene installierte überlastete Ziele vollständig vor
-der Zahlung. Grundlage sind ihre gedruckten Wartungscredits; die deklarierte
-Reduktion und der Mindestpreis gelten pro Ziel, Modifikatoren bleiben außen
-vor. Der vorhandene Aktivierungs- beziehungsweise Operationsowner bezahlt
-zusätzlich seine normalen Aktions-, Credit- und Quellüberlastungskosten. Erst die
-gebundene, erneut geprüfte Auswahl entfernt die Überlastungsmarker aller Ziele. Wartung
-installiert und rezzt keine Karte.
+`mechanics/maintenance-repair.ts` prüft bei `repair_maintained_cards` vor
+der Zahlung die gesamte Auswahl eigener installierter überlasteter Karten.
+Je nach Effekt gilt pro Ziel ein fester Betrag oder der gedruckte Wartungspreis
+mit der angegebenen Reduktion und Untergrenze. Aktionskosten, Aktivierungspreis
+und eine etwaige Überlastung der Quelle kommen einmal hinzu. Erst nach
+erneuter Prüfung werden die Marker der ausgewählten Ziele entfernt.
+Die Karten bleiben installiert und behalten ihren Rezstatus.
 
-Der passive Modifikator `maintenance_repair_cost` verändert ausschließlich
-die normale Zustandsaktion für andere eigene installierte Karten. Eine
-inaktive Quelle liefert keinen Rabatt; ihre eigene Wartung und explizit
-modifierfreie Wartungseffekte bleiben unverändert. Boxenteams Sammelaktion
-kostet eine Aktion und insgesamt zwei Credits für genau zwei andere eigene
-überlastete Karten. Das Boxenteam überlastet sich dabei selbst. Die normale
-Wartung bleibt getrennt. Nur eine in diesem Zug abgeschlossene normale
-Wartung des Runners erhöht den einmaligen Ertrag von MW-R48 vor dem
-Kartenzug von einem auf drei Credits.
+Das aktive **Boxenteam (MW-R20)** verbilligt über `maintenance_repair_cost`
+die normale Wartung anderer eigener Karten um einen Credit auf mindestens
+einen Credit. Seine Sammelaktion kostet insgesamt eine Aktion und zwei
+Credits, überlastet die Quelle und stellt genau zwei verschiedene andere
+eigene installierte überlastete Karten wieder her.
+
+**Nur eine Kleinigkeit (MW-R48)** bringt einen Credit und eine Karte.
+Anschließend darf der Runner eine eigene installierte überlastete Karte
+kostenlos warten. Diese Wiederherstellung zählt nicht als normale Wartung
+und löst weder Fremdwartung noch Wieder am Netz aus.
 
 Generalüberholung (MW-C29) bietet zwei getrennte Modi. Die bisherige
 Wartung entfernt Überlastung mit zwei Credits Rabatt. Alternativ entfernt

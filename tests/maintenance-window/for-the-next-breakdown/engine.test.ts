@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { cardSpec as pitCrew } from "../../../packages/cards/src/specs/maintenance-window/mw_r20_pit-crew.card-spec";
 import {
   applyAction,
   getLegalActions,
@@ -132,7 +133,22 @@ it("applies Pit Crew's normal discount, allows its own maintenance and excludes 
   ] as const)
     expect(restrictedHostedCredits(after, use)).toBe(0);
   after.cardInstances[f.pit!]!.maintenance = true;
-  const restored = apply(after, repair(after, f.pit!, [1]));
+  const price = pitCrew.engine.maintenance.repair.credits;
+  const balance = after.cardInstances[f.sources[0]!]!.counters!.bit!;
+  const pitActions = () =>
+    getLegalActions(after, "runner").filter(
+      (a) => a.type === "repair_card" && a.source === f.pit,
+    );
+  expect(pitActions()).toEqual([]);
+  // The discount applies only to other targets. Combine the remaining
+  // reserved credit with exactly the missing cash for Pit Crew itself.
+  after.runner.credits = price - balance;
+  const before = structuredClone(after);
+  const ownRepair = repair(after, f.pit!, [balance]);
+  expect(ownRepair.costs[0]!.credits).toBe(price);
+  const restored = apply(after, ownRepair);
+  expect(restored.runner.credits).toBe(0);
+  replay(before, restored);
   expect(restored.runner.heap).toContain(f.sources[0]);
   expect(restored.cardInstances[f.pit!]!.maintenance).toBeUndefined();
 });

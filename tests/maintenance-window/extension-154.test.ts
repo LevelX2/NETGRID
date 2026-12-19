@@ -22,9 +22,11 @@ function verifyChoice(state: GameState) {
   Object.assign(input, buildAiDecisionInputDto(input));
   const decision = chooseAiAction(input);
   expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
-  expect(state.pendingChoice!.options.map((o) => o.id)).toContain(
-    decision.selectedChoices?.selectedOptionIds?.[0],
-  );
+  const ids = decision.selectedChoices?.selectedOptionIds;
+  if (!Array.isArray(ids) || ids.length !== 1) {
+    throw Error("Expected one native option for the current choice");
+  }
+  expect(state.pendingChoice!.options.map((o) => o.id)).toContain(ids[0]);
 }
 import { it, expect } from "vitest";
 import {
@@ -163,7 +165,7 @@ it("binds the chip to both normal trace windows", () => {
     traceBaseLinkCardImplementationQuotesForDefinition(1255),
   ).toMatchObject([
     {
-      baseLinkValue: 2,
+      baseLinkValue: 1,
       creditCost: 0,
       classicLinkModifier: { creditCost: 2, linkDelta: 1 },
     },
@@ -172,7 +174,7 @@ it("binds the chip to both normal trace windows", () => {
     {
       timing: "trace_base_link_window",
       costs: [{ amount: 0 }],
-      effects: [{ baseLink: 2 }],
+      effects: [{ baseLink: 1 }],
     },
     {
       timing: "trace_post_bid_link_window",

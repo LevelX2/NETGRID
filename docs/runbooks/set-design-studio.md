@@ -61,13 +61,48 @@ Dieser Stand enthält die zusätzlichen Produktionscommits und offenen
 Entwürfe. **Historie** verwendet einen gespeicherten Prüfstand. Erst der
 Start beauftragt die drei Perspektiven und die Zusammenführung.
 
+**Prüfungen** zählt die offenen Empfehlungen der Koordination über alle
+abgeschlossenen Setprüfungen. Auch frühere Prüfungen bleiben mit Datum und
+Prüfstand sichtbar. Die Einzelberichte stehen im jeweiligen Lauf. Zum
+Entscheiden eine Empfehlung aufklappen und bei Bedarf die Belege lesen.
+Eindeutige Kartennummern erscheinen zusammen mit dem Namen. Ein Klick
+auf den Namen zeigt den Regeltext aus dem damaligen Prüfstand. Auch für
+Vergleichskarten gilt die gespeicherte Fassung. Der aktuelle Stand für
+eine Überarbeitung ist in der Kartenauswahl des Grunddesigns sichtbar.
+
+- **Ins Grunddesign übernehmen** übernimmt den Befund in die editierbaren
+  Direktiven. Aktuelle Karten nach Name oder Nummer wählen oder neue Karten
+  ergänzen. Erst **Grunddesign starten** legt den Auftrag an.
+- **Zur Umsetzung freigeben** setzt einen freigabefähigen Entwurf im selben
+  Set voraus. Die konkrete Fassung auswählen, prüfen und bestätigen.
+- **Zurückstellen** und **Verwerfen** nehmen die Empfehlung aus der offenen
+  Liste. Über den Statusfilter lässt sie sich wieder öffnen.
+
+Eine bestätigte Übergabe bleibt mit dem Folgeauftrag verknüpft. Die Zähler
+bei Grunddesign und Umsetzung zeigen weiterhin die jeweiligen Karten.
+
 Für die Chatsteuerung verwendet `start_set_review` die kanonische `setId`
 sowie optional `objective` und `mode` (`main` als Standard, `development`
 oder die Kennung einer gespeicherten Fassung). Die Oberfläche übergibt die
 angezeigte `edition` aus `GET /api/catalog?mode=main&set=maintenance-window`.
 Bei `CARD_EDITION_CHANGED` die neue Auswahl prüfen. Bei
-`CARD_EDITION_CONFLICT` die genannte Karte zwischen Produktion und `main`
-abgleichen. Der Auftrag integriert keine Änderungen und startet keine Spiele.
+`CARD_EDITION_CONFLICT` die genannte Karte oder Fachquelle zwischen Produktion
+und `main` abgleichen. Fehlt ein registriertes Dokument, muss es im gewählten
+Git-Stand lesbar gemacht werden. Die Installation liefert keinen Ersatz.
+Der Auftrag integriert keine Änderungen und startet keine Spiele.
+
+Die gebundene Eingabe enthält unter `reviewStats.sets` die Verteilungen
+je Set, Seite und Typ. Kostenanteile beziehen sich auf feste Preise,
+einschließlich null. Unter `reviewIndex.byNumber` stehen die Positionen in
+`setOverview`. `reviewIndex.comparisons` verweist auf Vergleichskarten.
+Bei Widersprüchen zuerst `environment.sourceManifest` und die CardSpecs
+des Prüfstands heranziehen. Die Koordination erhält alle drei Berichte.
+
+Solange eine reine Setprüfung nur auf laufende Rollen wartet, erneuert
+der Controller seine Besitzbindung ohne erneutes Einlesen der Auftragsliste.
+Fortschrittsmeldungen bleiben sichtbar. Ein Ergebnis oder Steuerbefehl
+weckt die Vergabe. Zeitgrenzen und geplante Wiederholungen bleiben aktiv.
+
 Der Zugriff auf abgeschlossene Aufträge und ältere Kartenfassungen bleibt
 unter **Details und Verlauf** sowie im jeweiligen Archiv erhalten.
 

@@ -1,5 +1,6 @@
 import { choiceOptionPresentationLabel } from "./action-board-ui";
 import { listPublicCardViews } from "@netgrid/cards/server";
+import { cardSpec as station } from "../../../packages/cards/src/specs/maintenance-window/mw_c24_integrity-anchor.card-spec";
 import { getLegalActions, getPlayerView } from "@netgrid/engine";
 import type { PublicGameEvent, Side } from "@netgrid/shared";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -66,7 +67,10 @@ function nativeRez(inRun: boolean) {
       )!,
     );
   }
-  return rez(state, installed.source);
+  return {
+    beforeRez: state.corp.credits,
+    pending: rez(state, installed.source),
+  };
 }
 
 function text(html: string) {
@@ -76,7 +80,10 @@ function text(html: string) {
 it.each(cases)(
   "combines native rez and $subtype in $locale (in run: $inRun)",
   ({ locale, inRun, subtype }) => {
-    const pending = nativeRez(inRun);
+    const { beforeRez, pending } = nativeRez(inRun);
+    expect(pending.corp.credits).toBe(
+      beforeRez - station.engine.characteristics.numeric.rezCost,
+    );
     const completed = select(pending, subtype);
     const translate = createTranslator({
       locale,
@@ -140,7 +147,7 @@ it.each(cases)(
       );
       expect(merged.publicPayload.creditChanges).toContainEqual({
         side: "corp",
-        before: pending.corp.credits + 2,
+        before: beforeRez,
         after: pending.corp.credits,
       });
       expect(merged.stateVersionAfter).toBe(outcome.stateVersionAfter);
@@ -222,7 +229,7 @@ it.each(cases)(
 );
 
 it("keeps distinct instances, discontinuous events and additional outcomes separate", () => {
-  const state = select(nativeRez(false), "wall");
+  const state = select(nativeRez(false).pending, "wall");
   const [progress, result] = getPlayerView(state, "corp").publicEvents.slice(
     -2,
   ) as [PublicGameEvent, PublicGameEvent];
