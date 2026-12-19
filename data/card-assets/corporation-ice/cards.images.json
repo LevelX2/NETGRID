@@ -1649,7 +1649,7 @@
         "de": "Steckerangriff",
         "fr": "Jack Attack"
       },
-      "printedSpecSHA256": "96a8826ad3bba99e1f1215e41494c8459ed8a479f5f94dc6f11b1a32f401d64b",
+      "printedSpecSHA256": "696734d51de1e9c67ac7590c7626a7b3b44cdfaa31fb72f9f7d2b11c5525ed51",
       "rulesTextSHA256": "697e0c0f8e1edcad8c4d9ed44adbbe2708abe7e4731fa985fc459a947da90230",
       "subtypes": [
         "ap",
@@ -1674,7 +1674,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_251_jack-attack.webp",
-        "sha256": "05bfc01e81fbab541251ab7f817b865ad09602d233465a433dcd60c06ddd63f3"
+        "sha256": "f5ae3a16096e6e5d004a60e750d2cae734f4352b1e718ed1882fa0fac090b0ca"
       },
       "en": {
         "file": "generated-corporation-ice/onr_v1_251_jack-attack-en-8483ee704d3293c3.webp",
@@ -2562,7 +2562,7 @@
         "de": "Shock.r",
         "fr": "Shock.r"
       },
-      "printedSpecSHA256": "4a6ef1e3735b2b08f97e110da4bede8f7a10b82af03069ba34896be21ccb80e8",
+      "printedSpecSHA256": "2da28b2abd982d8c6dc273287c547cd3b0a66386894a9ebd6c318cd8712a6522",
       "rulesTextSHA256": "50bfd0f14763c2e4ced19712d21a56db8687b8ca3a170be3e11482ee50ebfd56",
       "subtypes": [
         "ap",
@@ -2588,7 +2588,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_268_shock-r.webp",
-        "sha256": "0af7dee17973a747c8110e08eeb3f6f9953d60f3827da20d30284365cb8088b4"
+        "sha256": "40c3323ef84966d1b0cd586ad3262a994afc8ab07fc2f115f494311704d27ddc"
       },
       "en": {
         "file": "generated-corporation-ice/onr_v1_268_shock-r-en-e0de931266697f6a.webp",
@@ -2938,7 +2938,7 @@
         "de": "Vakuumverbindung",
         "fr": "Vacuum Link"
       },
-      "printedSpecSHA256": "cad3131c7767b87f71d31fbc8006324a4bd134f7f2eaa319e568491a66372690",
+      "printedSpecSHA256": "4c1060b14f7b467a3493f471d5f855f4c075d8631188b5cb91285cefb75f06ce",
       "rulesTextSHA256": "042b5960a2f2741e6ac7894ba47ca1f4aeb8fbef36ebe7c6aec27b92f4a5081a",
       "subtypes": [
         "random",
@@ -2963,7 +2963,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_275_vacuum-link.webp",
-        "sha256": "f749d7caf469bf0d35dc7a2fcba1950cd6609cb4baf031ddb67ae5ab90bc1d30"
+        "sha256": "93a7774e4cf2384b366edb95dcc5c7f2b06762462566d878927d7087acd0b42d"
       },
       "en": {
         "file": "generated-corporation-ice/onr_v1_275_vacuum-link-en-20c5b4395b437cca.webp",
@@ -2992,7 +2992,7 @@
         "de": "Viral 15",
         "fr": "Viral 15"
       },
-      "printedSpecSHA256": "e8ae847d38dea41ccc6720f35931531c8de1a01da7ff1a393b0e448bf564877f",
+      "printedSpecSHA256": "b9692e1e8a06c3a8f34063349755b0987fe94aebec494aa4e02130c2b656e456",
       "rulesTextSHA256": "8161ce7a3b2d56b8eec57800dcac0560d5d04e5f476e011ab66a5c1adc7cde7c",
       "subtypes": [
         "sentry"
@@ -3016,7 +3016,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_v1_276_viral-15.webp",
-        "sha256": "b74c1d15b8cf21d1e502e4b3605ef4e938352430bab6ce81e3c31dd58b0de726"
+        "sha256": "90f70dc88f780715ab262e90b58ba53bce5142865289547b0bdb73c2a2350aee"
       },
       "en": {
         "file": "generated-corporation-ice/onr_v1_276_viral-15-en-a820b176ee8224e6.webp",

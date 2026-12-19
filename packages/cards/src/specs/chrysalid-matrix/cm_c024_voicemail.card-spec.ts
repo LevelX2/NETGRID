@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Sprachbox",
         rulesText:
-          "→ Zahlst du [1], muss der Runner ausstöpseln oder statt der Passage das äußerste ICE eines anderen zufälligen Forts ansteuern. Der Run gilt nun diesem Fort. Ohne ICE gilt dort das letzte ICE als passiert.\n→ Zahlst du [1], endet der Run.\n→ Beende den Run.\nBeim Rezzen erhältst du 1 Punkt schlechte Publicity.",
+          "→ Zahlst du [1], muss der Runner den Run abbrechen oder statt der Passage das äußerste ICE eines anderen zufälligen Forts ansteuern. Der Run gilt nun diesem Fort. Ohne ICE gilt dort das letzte ICE als passiert.\n→ Zahlst du [1], endet der Run.\n→ Beende den Run.\nBeim Rezzen erhältst du 1 Punkt schlechte Publicity.",
       },
     },
   },

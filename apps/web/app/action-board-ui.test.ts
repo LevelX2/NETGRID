@@ -2123,6 +2123,24 @@ describe("V1.0.5 action board UI helpers", () => {
     ).toBeUndefined();
   });
 
+  it("labels the German run abort with the offered cost", () => {
+    const action = legalAction(
+      "runner",
+      "jack_out",
+      "game_rule",
+      "Jack out",
+      undefined,
+      "run.jack_out_window",
+    );
+    expect(actionButtonLabel(action)).toBe("Run abbrechen");
+    expect(actionButtonLabel({ ...action, costs: [{ credits: 1 }] })).toBe(
+      "Run abbrechen (1 Credit)",
+    );
+    expect(actionButtonLabel({ ...action, costs: [{ credits: 2 }] })).toBe(
+      "Run abbrechen (2 Credits)",
+    );
+  });
+
   it("maps RunTimeline state, active target and server labels without raw V1.0.5 labels", () => {
     const ice1 = card("ice_1", "Inner ICE", "ice");
     const ice2 = card("ice_2", "Middle ICE", "ice");
@@ -2207,7 +2225,7 @@ describe("V1.0.5 action board UI helpers", () => {
           "run.jack_out_window",
         ),
       ),
-    ).toBe("Jack-out: an ICE 3 abbrechen");
+    ).toBe("Run vor ICE 3 abbrechen");
     expect(
       runAwareActionButtonLabel(
         running,

@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Steckerangriff",
         rulesText:
-          "[Subroutine] Für den Rest des Runs kann der Runner nicht ausstöpseln.\n[Subroutine] Trace 5 – Gib dem Runner bei erfolgreichem Trace einen Tag.",
+          "[Subroutine] Der Runner kann diesen Run nicht mehr abbrechen.\n[Subroutine] Trace 5 – Gib dem Runner bei erfolgreichem Trace einen Tag.",
       },
     },
   },
