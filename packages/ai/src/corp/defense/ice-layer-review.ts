@@ -98,16 +98,16 @@ export function reviewIceLayer(
   return signal;
 }
 
-// One funded stop per exposed central in the first three Corp turns.
-// Compare sites centrally. The owner still verifies each specific route.
-export function openingCover(context: PlanSchedulerContext) {
+// The reference offers one stop per exposed central in the first three
+// Corp turns. The expanded portfolio keeps each independently funded route.
+export function centralCover(context: PlanSchedulerContext, expand: boolean) {
   const { input } = context,
     v = input.playerView;
   const allocation = (context.domain as CorpPlanDomain)
     .centralDefenseAllocation;
   if (
     v.turnSerial === undefined ||
-    v.turnSerial > 4 ||
+    (!expand && v.turnSerial > 4) ||
     allocation?.status !== "known"
   )
     return [];
@@ -138,7 +138,7 @@ export function openingCover(context: PlanSchedulerContext) {
           action: a.actionId,
           provider: "defense",
           stage: "owner",
-          reason: "opening",
+          reason: "central_cover",
         },
         true,
       );
@@ -151,6 +151,7 @@ export function openingCover(context: PlanSchedulerContext) {
         { defenseId: layer.defenseId, actionId: a.actionId, layer, cost },
       ];
     });
-    return candidates.sort((a, b) => a.cost - b.cost).slice(0, 1);
+    candidates.sort((a, b) => a.cost - b.cost);
+    return expand ? candidates : candidates.slice(0, 1);
   });
 }
