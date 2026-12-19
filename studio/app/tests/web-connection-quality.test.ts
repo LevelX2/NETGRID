@@ -1924,3 +1924,148 @@ test(
     assert.deepEqual(f.pageErrors, []);
   },
 );
+
+test("Prüfungen zählen Empfehlungen separat und übernehmen erst nach Bestätigung", async (t) => {
+  const f = await fixture(t, true);
+  const state = f.snapshot();
+  const project = state.basicDesignOrders[0]!.set;
+  const setId = "maintenance-window";
+  const run = state.run!;
+  const task = state.tasks[0]!;
+  run.status = "review_ready";
+  run.assessment = {
+    mode: "main",
+    main: "abcdef0123",
+    setId,
+    title: project.title,
+    edition: "test",
+    count: 1,
+    objective: "Prüfen",
+  };
+  task.roleId = "coordinator";
+  task.status = "accepted";
+  const category = "Wirtschaft und Preis";
+  task.result = {
+    summary: "Preise prüfen",
+    findings: [
+      {
+        category,
+        severity: "major",
+        observation: "Sehr billig",
+        recommendation: "Preis prüfen",
+        evidence: "MW-C16",
+      },
+    ],
+    verdict: "revise",
+    reviewDecisions: [],
+    proposal: null,
+    localizations: null,
+    nextStep: "Prüfen",
+  };
+  const row = {
+    id: "review",
+    taskId: task.id,
+    runId: run.id,
+    setId,
+    index: 0,
+    category,
+    status: "open" as const,
+  };
+  state.recommendations = [row];
+  await f.page.route("**/api/state", (route) =>
+    route.fulfill({
+      json: {
+        ...state,
+        catalogEnabled: true,
+        designSets: [project],
+        reviewProjects: { [project.id]: setId },
+        canReview: true,
+      },
+    }),
+  );
+  await f.page.route("**/api/catalog?*", (route) =>
+    route.fulfill({
+      json: {
+        sets: [{ id: setId, title: project.title, count: 1 }],
+        cards: [{}],
+        main: "abcdef0123",
+        digest: "edition",
+      },
+    }),
+  );
+  await f.page.route("**/api/design-options", (route) =>
+    route.fulfill({
+      json: [
+        {
+          id: project.id,
+          edition: "current",
+          targets: [
+            {
+              id: "test",
+              title: "Aktuelle Karte",
+              number: "MW-C16",
+              cardType: "asset",
+            },
+          ],
+        },
+      ],
+    }),
+  );
+  const posts: unknown[] = [];
+  await f.page.route("**/api/commands", (route) => {
+    const { command, payload } = route.request().postDataJSON();
+    posts.push({ command, payload });
+    if (command === "decide_recommendation")
+      state.recommendations = [{ ...row, status: payload.status }];
+    return route.fulfill({ json: { ok: true, revision: ++state.revision } });
+  });
+  const page = f.page;
+  await page.goto(f.url + "/#reviews");
+  const count = page.locator("#nav-review-count");
+  await expect(count).toHaveText("1 offen");
+  const heading = page.getByText(category, { exact: true });
+  await heading.click();
+  const transfer = page.getByRole("button", {
+    name: "Ins Grunddesign übernehmen",
+  });
+  await expect(
+    page.getByRole("button", { name: "Zur Umsetzung freigeben" }),
+  ).toBeDisabled();
+  await transfer.click();
+  await expect(page.locator("#basic-design-directives")).toHaveValue(
+    /Preis prüfen/,
+  );
+  await page
+    .getByRole("button", { name: "Schließen", exact: true })
+    .last()
+    .click();
+  assert.deepEqual(posts, []);
+  await page
+    .getByRole("button", { name: "Zurückstellen", exact: true })
+    .click();
+  await expect(count).toHaveText("0 offen");
+  await page.locator("#review-status").selectOption("deferred");
+  await heading.click();
+  await page.getByRole("button", { name: "Wieder öffnen" }).click();
+  await expect(count).toHaveText("1 offen");
+  await page.locator("#review-status").selectOption("open");
+  await heading.click();
+  await transfer.click();
+  await page.locator("#basic-design-card-search").fill("mw-c16");
+  await page.getByText("Aktuelle Karte", { exact: true }).click();
+  await page
+    .getByRole("button", { name: "Grunddesign starten", exact: true })
+    .click();
+  await expect(page.locator("#page-title")).toHaveText("Grunddesign");
+  assert.deepEqual(posts.at(-1), {
+    command: "start_basic_design",
+    payload: {
+      setId: project.id,
+      edition: "current",
+      recommendationId: row.id,
+      selection: { kind: "cards", targetIds: ["test"] },
+      directives: category + "\n\nSehr billig\n\nPreis prüfen",
+    },
+  });
+  assert.deepEqual(f.pageErrors, []);
+});

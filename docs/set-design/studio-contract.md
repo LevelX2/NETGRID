@@ -118,12 +118,30 @@ nicht. Uncommittete Dateien und abgeschlossene Skizzen überschreiben keine
 CardSpec. Der Beginn eines neuen Grunddesigns für ein angebundenes Set
 verwendet den Entwicklungsstand. Eine Iteration behält ihre Auftragsbasis.
 
-Eine **Setprüfung** fixiert die gewählte Fassung beim Start. Systeme,
-Spielerfahrung und Welt prüfen unabhängig alle Karten desselben Sets.
-Die Koordination fasst ihre Befunde und offenen Fragen zusammen. Die vier
-Berichte ändern weder Karten noch Freigaben. Der Prüfstand bleibt für
-Folgeprüfungen auswählbar. Echte Partien und eine menschliche Entscheidung
-sind eigenständige Nachweise.
+Eine **Setprüfung** bindet die gewählte Kartenfassung, den Quellenkatalog
+und die zugehörigen Dokumente beim Start. In der Entwicklung gilt für
+Dokumente dieselbe gemeinsame Git-Basis wie für Karten. Nur einseitig
+geänderte Quellen stammen aus dem jeweils geänderten Zweig. Bei abweichenden
+beidseitigen Änderungen scheitert der Start mit dem betroffenen Pfad.
+Ein gespeicherter Prüfstand bleibt mit seinen damaligen Quellen auswählbar.
+
+Systeme, Spielerfahrung und Welt lesen unabhängig alle Karten des Sets.
+Alle erhalten dieselben einmal berechneten Kostenkurven, Verteilungen und
+Vergleichszahlen. Die Kurve zählt jeden Druck mit seinem festen Spiel-,
+Rez- oder Installationspreis. Agenden, variable Kosten und offene Entwürfe
+stehen separat. Texttreffer helfen beim Auffinden möglicher Vergleiche.
+Ob zwei Wirkungen tatsächlich gleich sind, beurteilt die jeweilige Rolle.
+
+Die Koordination liest die drei Berichte und prüft Widersprüche gezielt an
+den betreffenden Karten. Die vier Berichte ändern weder Karten noch Freigaben.
+Echte Partien und eine menschliche Entscheidung sind eigenständige Nachweise.
+
+**Prüfungen** zählt pro abgeschlossener Prüfung die offenen Befunde der
+Koordination. Eine Empfehlung kann zurückgestellt, verworfen oder erneut
+geöffnet werden. Erst eine bestätigte Auswahl im Grunddesign oder die
+Freigabe einer konkreten Entwurfsfassung im geprüften Set ordnet ihr einen
+Folgeauftrag zu. Ein Wechsel der Studiofassung erhält abgeschlossene
+Prüfberichte mit ihrem ursprünglichen Stand.
 
 Die Umsetzung markiert Karten mit tatsächlich laufender Workeraufgabe grün
 und mit „Wird gerade bearbeitet“, auch wenn ihr Inhalt eingeklappt ist.
@@ -410,12 +428,14 @@ gegen die jeweils geltenden Default- und Setvorgaben.
 
 Der [gemeinsame Quellenkatalog](../architecture/card-rules/card-authoring-sources.json)
 führt dieselben Design-, Regel-, Bild- und Rahmenquellen wie normale
-Kartenaufträge. Die Dokumente werden vollständig aus dem Quellrepository
-unter `sourceContexts` bereitgestellt; das Manifest bindet auch Renderer,
-Rahmenmodule, Symbole und Illustrationsmanifeste per Hash. Dies gilt auch
-im Grunddesign und erweitert dessen Auftrag nicht. Aktuelle CardSpecs
-führen vorhandene Karten; importierte Vorentwürfe und frühere Arbeitsfassungen
-sind Anregungs- beziehungsweise Verlaufsquellen.
+Kartenaufträge. Eine Setprüfung erhält unter `sourceContexts` den
+gebundenen Katalog, die allgemeinen Dokumente und die zum gewählten Set
+gehörenden Setquellen. `environment.sourceManifest` nennt je Dokument Pfad,
+Commit und Inhaltshash. Bei Kartenproduktion und Grunddesign bindet das
+Quellenmanifest zusätzlich Renderer, Rahmenmodule, Symbole und
+Illustrationsmanifeste per Hash. Der Umfang des Grunddesigns bleibt gleich.
+Für vorhandene Karten führen die aktuellen CardSpecs. Importierte Vorentwürfe
+und frühere Arbeitsfassungen dienen als Anregungen und zur Nachverfolgung.
 
 - Unterscheide vereinbarte Vorgaben, beobachtete Muster, fachliche
   Hypothesen und Geschmackspräferenzen.

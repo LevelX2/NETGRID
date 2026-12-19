@@ -1,4 +1,6 @@
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
+import { bindPostPassPrice } from "./price-fixture";
+import { cardSpec } from "../../../packages/cards/src/specs/maintenance-window/mw_r44_cavitation.card-spec";
 import { currentPostPassCounterFacts } from "../../../packages/ai/src/actions/post-pass-counter-facts";
 import { chooseAiAction } from "../../../packages/ai/src/ai-runtime-public-entrypoints";
 import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
@@ -32,6 +34,7 @@ function inputFor(state: Parameters<typeof buildAiDecisionInput>[0]) {
   return input;
 }
 afterEach(() => {
+  vi.restoreAllMocks();
   resetResidentPlanPortfolioMemory();
   releaseAiMatchRuntime("cavitation-native");
 });
@@ -71,8 +74,9 @@ it("keeps an unmodeled run-wide spend limit explicit at the existing Run owner",
 });
 
 it.each([false, true])(
-  "preserves run/access funding after spending run credits (inner ICE: %s)",
+  "preserves run/access funding for a paid counter variant (inner ICE: %s)",
   (twoIce) => {
+    bindPostPassPrice(2);
     const f = fixture(1, false, twoIce);
     const start = inputFor(f.state);
     start.legalActions = start.legalActions.filter(
@@ -121,7 +125,7 @@ it.each([false, true])(
   },
 );
 
-it("natively chooses the funded post-pass counter route in its run owner and applies it", () => {
+it("natively chooses the free post-pass counter route in its run owner and applies it", () => {
   const f = fixture();
   const start = inputFor(f.state);
   // Isolate one real run route; the native owner establishes its reserve/origin.
@@ -164,7 +168,9 @@ it("natively chooses the funded post-pass counter route in its run owner and app
   });
   const result = apply(state, offered, decision.selectedChoices);
   expect(result.cardInstances[f.ice]!.counters?.strain).toBe(2);
-  expect(result.runner.credits).toBe(state.runner.credits - 2);
+  expect(result.runner.credits).toBe(
+    state.runner.credits - cardSpec.engine.runnerUtilityLongtail.cost.amount,
+  );
   expect(result.run?.runId).toBe(state.run!.runId);
   assertReplay(before, result);
 });

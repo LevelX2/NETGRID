@@ -224,7 +224,7 @@ ICE-Zielmenüs einschließlich nummerierter Matchangebote.
 
 ## Mara Voss, Außendienst / Field Service
 
-Mara Voss 708 (MW-C47, Uncommon, Rez 2 / Trash 3) verwendet
+Mara Voss 708 (MW-C47, Uncommon, Rez 1 / Trash 3) verwendet
 `remove_all_counters_from_own_ice` mit `maxTargets: 2`. Die eigene
 installierte, gerezzte und aktive Node repariert im eigenen Hauptaktionsfenster
 außerhalb eines Runs genau ein oder zwei verschiedene eigene installierte ICE
@@ -261,11 +261,11 @@ unveränderter nativer/nummerierter Ausführung.
 
 ## Kavitation / Cavitation
 
-Kavitation 714 (MW-R44, Rare, Installation 3 / MU 1) verwendet
+Kavitation 714 (MW-R44, Rare, Installation 5 / MU 1) verwendet
 `runnerUtilityLongtail.add_counters_to_fully_broken_passed_ice`. Unmittelbar
 nach dem Passieren eines gerezzten ICE mit mindestens einer Subroutine darf
-jedes aktive Exemplar einmal pro Run zwei Credits zahlen und zwei
-Verschleißmarker auf genau dieses ICE legen. Alle effektiven Subroutinen
+jedes aktive Exemplar einmal pro Run kostenlos zwei Verschleißmarker
+auf genau dieses ICE legen. Alle effektiven Subroutinen
 müssen in dieser Begegnung tatsächlich gebrochen worden sein, einschließlich
 hinzugefügter Subroutinen. Bypass, leere Subroutinenlisten und frühere
 Begegnungen begründen kein Angebot. Ablehnung verbraucht die Nutzung nicht.
@@ -283,16 +283,17 @@ werden bei Ausführung erneut geprüft. `runner.convert_run_window` bewertet
 die aktuelle Quote unter Erhalt der Run- und Zugriffsreserve; spätere
 Einsparungen werden nicht als garantiert angenommen.
 
-`tests/maintenance-window/cavitation/` prüft tatsächliches Brechen und Zahlung,
-Kopien und Rungrenze, Narkose-Reihenfolge, zusätzliche Subroutinen,
-Ablehnung, ungültige Bindungen, native KI-Ausführung und Replay.
+`tests/maintenance-window/cavitation/` prüft die kostenlose Nutzung nach
+tatsächlichem Brechen, Kopien und Rungrenze, Narkose-Reihenfolge, zusätzliche
+Subroutinen, Ablehnung, ungültige Bindungen, native KI-Ausführung und Replay.
 `apps/web/app/cavitation-chronicle.test.tsx` rendert die gemeinsamen Zielmenüs
-und die bezahlte Counterfolge in DE/EN/FR aus beiden Sichten, einschließlich
-nummerierter Matchangebote.
+und den Effekt in DE/EN/FR aus beiden Sichten, einschließlich nummerierter
+Matchangebote. Die zusätzlichen Zahlungstests verwenden eine ausdrücklich
+im Test bepreiste Variante für die generische Kostenprüfung.
 
 ## Dr. Keens Diagnose / Dr. Keen's Diagnosis
 
-Das Runnerprogramm 713 (MW-R43, Uncommon, Installation 2 / MU 1) besitzt
+Das Runnerprogramm 713 (MW-R43, Uncommon, Installation 1 / MU 1) besitzt
 keine Untertypen, eigene Stärke oder Einzigartigkeit. Jede aktive installierte
 Kopie gibt allen eigenen aktiven installierten Icebreakern +2 Stärke, solange
 das gerade begegnete ICE mindestens einen Verschleißmarker trägt. Gehostete
