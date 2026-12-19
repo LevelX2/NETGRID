@@ -6,6 +6,7 @@ import {
   type CSSProperties,
   type RefObject,
 } from "react";
+import { isCardActionSurfaceTarget } from "../../app/card-action-menu-ui";
 import {
   HAND_CARD_MINIMUM_VISIBLE_STEP_PX,
   HAND_CARD_ROW_GAP_PX,
@@ -162,6 +163,15 @@ export function useFittedHandStyle(
   );
 }
 
+// Card actions overlay the row. Measuring at the minimum scale for a menu
+// change would briefly shrink the page and clamp the user's scroll position.
+function affectsRowLayout(change: MutationRecord) {
+  if (isCardActionSurfaceTarget(change.target)) return false;
+  return [...change.addedNodes, ...change.removedNodes].some(
+    (node) => !isCardActionSurfaceTarget(node),
+  );
+}
+
 export function useFittedRows(region: Region) {
   const { min, max } = useScaleBounds(`${region}Percent`);
   const { min: archiveMin, max: archiveMax } = useScaleBounds("archivePercent");
@@ -226,7 +236,9 @@ export function useFittedRows(region: Region) {
         adjust();
       });
       resize.observe(container);
-      const cards = new MutationObserver(adjust);
+      const cards = new MutationObserver((changes) => {
+        if (changes.some(affectsRowLayout)) adjust();
+      });
       cards.observe(root, { childList: true, subtree: true });
       return () => {
         resize.disconnect();
