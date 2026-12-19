@@ -1,0 +1,523 @@
+import type { CorpDecisionExplanation } from "../../packages/ai/src/simulation";
+type W = CorpDecisionExplanation;
+type D = NonNullable<W["decision"]>;
+const labels: Record<string, string> = {
+  score: "Wertung",
+  remote: "Wertungsfort",
+  defense: "Verteidigung",
+  economy: "Wirtschaft",
+  hand: "Hand",
+  ambush: "Falle",
+  completion: "Zugabschluss",
+  execution: "Ausführung",
+  punish: "Bestrafung",
+  purge: "Virusantwort",
+  gain_credit: "Grundgeld",
+  end_turn: "Zugende",
+  draw_card: "Ziehen",
+  install_card: "Einbau",
+  play_operation: "Operation",
+  score_agenda: "Agenda werten",
+  advance_card: "Entwicklung",
+  rez_card: "Rez",
+  single_purpose: "Nur ein Angebot",
+  priority: "Geschützter Vorrang",
+  bound_score: "Gebundenes Wertungsfenster",
+  retained: "Laufender Auftrag",
+  outside_midgame: "Außerhalb der freien Auswahl",
+  locked_sequence: "Gebundene Ausführung",
+  obligations: "Abweichende Pflichten",
+  other_priority: "Andere Priorität",
+  equivalent_facts: "Gleiche Vergleichsmerkmale",
+  same_reference_command: "Gleicher Befehl wie die Vorauswahl",
+  same_command: "Gleicher Befehl",
+  follow_up_only: "Nur als Folgeschritt",
+  other_executor: "Anderer Ausführer",
+  duplicate: "Doppelter Vorschlag",
+  information_boundary: "Neue Information nötig",
+  outside_forecast: "Wirkung außerhalb der Vorschau",
+  pending_resolution: "Auflösung steht aus",
+  unresolved_risk: "Zugriff ungeklärt",
+  budget: "Suchbudget erschöpft",
+  depth_limit: "Maximale Tiefe",
+  no_successor: "Kein belegter Folgeschritt",
+  turn_complete: "Zugende",
+  score_discovery: "Wertung",
+  score_reconciliation: "Ortsabgleich",
+  remote_site: "Fort",
+  central_scan: "Zentralenschutz",
+  protection_scan: "Wertungsschutz",
+  defense_service: "Verteidigung",
+  economy_demand: "Geldbedarf",
+  economy_route: "Finanzierung",
+  waiting: "Wartet",
+  removed: "Entfällt",
+  uncertified: "Unbestätigt",
+  unresolved: "Offen",
+  corp_score_protection_required: "Schutz erforderlich",
+  corp_last_click_score_install_deferred:
+    "Einbau am letzten Klick zurückgestellt",
+  prepared_install: "Vorbereiteter Ort bevorzugt",
+  no_install_projection: "Einbaufolge ungeklärt",
+  corp_score_horizon_unbounded: "Wertung nicht rechtzeitig belegt",
+  corp_score_protection_funding_gap: "Schutz noch nicht finanziert",
+  no_progress: "Kein belegter Fortschritt",
+  existing_stop: "Bereits gestoppt",
+  new_remote: "Neues Fort",
+  existing_site_binding: "Ort bereits gebunden",
+  after_assessment_unknown: "Schutz nach Einbau offen",
+  post_install_rez_composition_not_certified: "Rez nach Einbau nicht belegt",
+  unmodeled_card_mechanics: "Karteneffekt nicht abgebildet",
+  corp_draw_has_no_exact_parent_need: "Kein konkreter Ziehauftrag",
+  increases_access_exposure: "Höheres Zugriffsrisiko als beim Warten",
+  comparable_contested_window: "Vergleichbares Zugriffsrisiko",
+  improves_access_exposure: "Geringeres Zugriffsrisiko als beim Warten",
+  corp_ice_install_has_no_executable_funded_or_project_bound_defense_route:
+    "Kein finanzierter oder gebundener Schutzweg",
+  intent_excludes_new_ambush: "Ausrichtung sieht keine neue Falle vor",
+  campaign_route_rank: "Andere Kampagnenroute vorn",
+  decoy_site_rank: "Anderer Ort für die Täuschung vorn",
+  ambush_site_rank: "Anderer Fallenort vorn",
+  same_rank: "Gleicher Suchrang",
+  branch_limit: "Verzweigung begrenzt",
+  second_new_remote: "Zweites neues Fort",
+  no_continuation_rank: "Kein zugelassener Anschluss",
+  sale_branch_replaced: "Platz für die Alternative ohne Verkauf",
+  activation_not_offered: "Aktivierung nicht angeboten",
+  no_counters: "Keine Virusmarker",
+  no_purge_benefit: "Keine belegte Wirkung der Bereinigung",
+  native_score_continuation_not_bounded:
+    "Fortsetzung bis zur Wertung ungeklärt",
+  hq_wait: "Risiko beim Warten in HQ ungeklärt",
+  agenda_install: "Zugriffsrisiko nach Einbau ungeklärt",
+  unknown_protection: "Schutz unbekannt",
+  subset_assessment_unknown: "Teilprüfung offen",
+  rd: "F&E",
+  hq: "HQ",
+  corp_additional_central_ice_deferred_without_exact_route:
+    "Kein konkreter Auftrag für zusätzliches Zentral-ICE",
+  corp_additional_remote_ice_deferred_without_exact_route:
+    "Kein konkreter Auftrag für zusätzliches Fort-ICE",
+  corp_exact_draw_projection_exceeds_hand_capacity:
+    "Ziehen überschreitet das Handlimit",
+  corp_card_action_has_no_exact_parent_need:
+    "Kein Auftrag für diese Kartenaktion",
+  corp_agenda_install_has_no_admitted_score_parent:
+    "Kein zugelassenes Wertungsprojekt",
+  corp_hq_overflow_install_rejected_reserved_score_server:
+    "Fort für Wertung reserviert",
+  corp_score_protection_assessment_unknown: "Wertungsschutz ungeklärt",
+  corp_ice_install_assessment_unknown: "Einbauwirkung ungeklärt",
+  corp_virus_purge_has_no_visible_strategic_pressure:
+    "Kein sichtbarer Virusdruck",
+  corp_prepared_score_parent_dominates_sibling_route:
+    "Vorbereitete Wertung bevorzugt",
+  corp_conditional_punish_setup_has_no_feasible_campaign:
+    "Keine ausführbare Bestrafung",
+  corp_score_acceleration_support_has_no_bound_score_project:
+    "Keine Wertung für eine Beschleunigung gebunden",
+  lease_consumer_selection: "Anderer Auftrag erhält den Platz",
+  earlier_protection_request: "Früherer Schutzauftrag",
+  score_precedes_layer: "Wertung vor weiterem ICE",
+  funding_route_selection: "Anderer Finanzierungsweg",
+  demand_not_carried: "Bedarf nicht übernommen",
+  leased_site_first: "Gebundener Ort bevorzugt",
+  point_margin: "Punktedifferenz",
+  terminal_risk: "Unmittelbare Niederlage",
+  maximum_risk: "Höchstes Zugriffsrisiko",
+  next_turn: "Wertung im nächsten Zug",
+  reserve_gap: "Fehlende Reserve",
+  overload: "Überzählige Handkarten",
+  central_access: "Zugriff auf dieselbe Zentrale",
+  cover_cost: "Schutzkosten derselben Zentrale",
+  equal: "Kein Unterschied bei den geprüften Merkmalen",
+  score_recipient_changed: "Wechsel des Wertungsprojekts",
+  continued: "Auftrag beibehalten",
+  better_line: "Besserer Weg",
+  safer_tie: "Sicherere Folge bei Gleichstand",
+  not_offered: "Folgeschritt fehlt",
+  incomplete: "Offene Folge",
+  not_legal: "Folgeschritt nicht legal",
+  new_turn: "Neuer Zug",
+  progress: "Punkte und Entwicklung",
+  timing: "Wertungsfenster",
+  exposure: "Zugriffsrisiko",
+  funding: "Finanzierung",
+  resources: "Klicks und freie Mittel",
+  deck: "Deck und Werkzeuge",
+  opportunity: "Zeit und Sieggefahr",
+  abilities: "Fähigkeiten",
+};
+const owners: Record<string, string> = {
+  score_agenda: "Wertung",
+  establish_scoring_remote: "Wertungsfort",
+  defend_servers: "Verteidigung",
+  economy: "Wirtschaft",
+  respond_to_virus_pressure: "Virusantwort",
+  punish_campaign: "Bestrafung",
+  execute_punish_sequence: "Ausführung",
+  ambush_and_bluff: "Falle",
+  hand_and_agenda_management: "Hand",
+  complete_turn: "Zugabschluss",
+};
+const label = (s: string) =>
+  s.startsWith("corp.")
+    ? (owners[s.slice(5)] ?? s)
+    : s
+        .split(":")
+        .map((k) => labels[k] ?? k)
+        .join(" · ");
+const signed = (n: number) => (n > 0 ? "+" + n : String(n));
+const cell = (s: string) => s.replaceAll("|", "∣").replace(/[\r\n]/g, " ");
+function action(w: W, id: string | null) {
+  const a = w.observation.legal.find((a) => a.action === id);
+  return a
+    ? [label(a.type), a.card, a.site && label(a.site), "(" + a.action + ")"]
+        .filter(Boolean)
+        .join(" ")
+    : (id ?? "–");
+}
+function verdict(w: W) {
+  const d = w.decision;
+  if (!d) return "Engine-Fenster";
+  if (d.block) return w.kind === "turn_end" ? "Zugabschluss" : label(d.block);
+  if (!d.evaluated) return "Kein Bewertungsaufruf";
+  if (d.continuation === "continued" && d.selected !== d.afterTie)
+    return "Fortsetzung vor Neuwahl";
+  if (d.open.length) return "Offene Vorschau";
+  if (d.selected !== d.byValue) return "Entscheidung bei Gleichstand";
+  if (d.leaders.length > 1)
+    return d.reference === d.selected
+      ? "Gleichstand mit Vorauswahl"
+      : "Geteilte Spitze";
+  return "Höchster Punktwert";
+}
+function explainChoice(w: W, d: D, lines: string[]) {
+  const chosen = d.options[d.selected]!;
+  const active = d.origins.filter(
+    (o) => o.instances || o.routes || o.submitted || o.beneficiary,
+  );
+  if (active.length)
+    lines.push(
+      "| Modul | Pläne | Bereit | Wege | Erste Schritte | Nach Bündelung | Als Ausführer | Als Ziel |",
+      "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+      ...active.map(
+        (o) =>
+          "| " +
+          [
+            label(o.role),
+            o.instances,
+            o.ready,
+            o.routes,
+            o.materialized,
+            o.distinct,
+            o.submitted,
+            o.beneficiary,
+          ].join(" | ") +
+          " |",
+      ),
+      "",
+    );
+  if (d.block || !d.evaluated)
+    lines.push(
+      "Der Bewerter wurde nicht aufgerufen. Die Spalte Wert bleibt leer.",
+    );
+  if (chosen.binding.action !== w.execution.action)
+    lines.push(
+      "Der bereits gebundene Befehl wird ausgeführt. Die markierte Vorauswahl beschreibt die erneute Suche.",
+    );
+  if (d.evaluated && d.open.length)
+    lines.push(
+      "Die deterministische Bewertung enthält sich für alle Wege. Die gespeicherten Gleichwerte sind keine Nutzenschätzung. Offene Wege sind " +
+        d.open
+          .map((a) => "#" + a.option + " (" + label(a.reason) + ")")
+          .join(", ") +
+        ".",
+    );
+  lines.push(
+    "",
+    "| Weg | Ziel · Ausführer | Erster Befehl | Vorschau | Wert | Rückstand |",
+    "| --- | --- | --- | --- | ---: | ---: |",
+  );
+  for (const o of d.options) {
+    const path = o.projected?.map((s) => label(s.type)).join(" → ");
+    lines.push(
+      "| " +
+        (o.selected ? "**#" + o.index + "**" : "#" + o.index) +
+        " | " +
+        label(o.goal) +
+        " · " +
+        label(o.provider) +
+        " | " +
+        cell(action(w, o.binding.action)) +
+        " | " +
+        (path || "–") +
+        (o.stop && o.stop !== "turn_complete"
+          ? " (" + label(o.stop) + ")"
+          : "") +
+        (o.limited ? " · Suche begrenzt" : "") +
+        " | " +
+        (o.value ?? "–") +
+        " | " +
+        (o.behind ?? "–") +
+        " |",
+    );
+  }
+  if (!d.evaluated) return;
+  lines.push(
+    "",
+    "Vorauswahl #" +
+      d.reference +
+      (d.open.length ? " → nach Enthaltung #" : " → nach Punkten #") +
+      d.byValue +
+      " → nach Gleichstandsprüfung #" +
+      d.afterTie +
+      " → nach Planprüfung **#" +
+      d.selected +
+      "**.",
+  );
+  for (const t of d.ties)
+    lines.push(
+      "",
+      "Gleichstand zwischen #" +
+        t.incumbent +
+        " und #" +
+        t.challenger +
+        " · " +
+        label(t.criterion) +
+        " · danach liegt #" +
+        (t.delta > 0 ? t.challenger : t.incumbent) +
+        " vorn.",
+    );
+  if (d.continuation === "continued" && d.selected !== d.afterTie)
+    lines.push(
+      "Der bestätigte Folgeauftrag bleibt bei " +
+        chosen.behind +
+        " Punkten Rückstand innerhalb der Toleranz von drei Punkten.",
+    );
+  if (!d.open.length) {
+    lines.push(
+      "",
+      "| Wertbeitrag | " +
+        d.options.map((o) => "#" + o.index).join(" | ") +
+        " |",
+      "| --- |" + d.options.map(() => " ---: |").join(""),
+    );
+    for (const k of Object.keys(chosen.contributions!)) {
+      const amounts = d.options.map(
+        (o) =>
+          Object.entries(o.contributions!).find(([name]) => name === k)![1],
+      );
+      if (amounts.some((n) => n !== 0))
+        lines.push(
+          "| " + label(k) + " | " + amounts.map(signed).join(" | ") + " |",
+        );
+    }
+    if (d.options.some((o) => o.adjustment))
+      lines.push(
+        "| Zusatz des Bewerters | " +
+          d.options.map((o) => signed(o.adjustment!)).join(" | ") +
+          " |",
+      );
+    lines.push(
+      "| **Summe** | " +
+        d.options.map((o) => signed(o.value!)).join(" | ") +
+        " |",
+    );
+  }
+}
+function details(w: W) {
+  const d = w.decision;
+  const lines = [
+    "### Aktion " + w.index,
+    "",
+    "**" +
+      verdict(w) +
+      "** · " +
+      w.clicks +
+      (w.clicks === 1 ? " Klick · " : " Klicks · ") +
+      w.credits +
+      (w.credits === 1 ? " Credit · Zustand " : " Credits · Zustand ") +
+      w.version +
+      " · " +
+      w.observation.legal.length +
+      " legale Befehle",
+    "",
+  ];
+  if (d) explainChoice(w, d, lines);
+  for (const r of w.reviews)
+    lines.push(
+      "",
+      "Auftrag aus Aktion " +
+        r.origin +
+        " bei Aktion " +
+        r.index +
+        " · " +
+        label(r.goal) +
+        " · " +
+        label(r.type) +
+        " · " +
+        label(r.reason) +
+        " · " +
+        (r.matched ? "ausgeführt" : "abweichende Ausführung") +
+        ".",
+    );
+  const cuts: string[] = [];
+  for (const p of w.proposals)
+    if (p.outcome !== "retained") {
+      const b = p.binding;
+      cuts.push(
+        [
+          label(p.stage),
+          label(p.outcome),
+          b.agenda,
+          b.fort && label(b.fort),
+          action(w, b.actionId),
+          label(p.reason),
+          p.quoteFailure && label(p.quoteFailure.reason),
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      );
+    }
+  for (const e of w.observation.ownerDecisions)
+    if (!e.retained)
+      cuts.push(
+        [
+          label(e.module),
+          e.action && action(w, e.action),
+          !e.action && e.site && label(e.site),
+          label(e.reason),
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      );
+  for (const a of w.observation.admission?.excluded ?? [])
+    cuts.push(
+      [label(a.owner), action(w, a.actionId), label(a.reason)].join(" · "),
+    );
+  for (const e of w.observation.missedDefense)
+    cuts.push(
+      "Zusätzliche Verteidigung · " +
+        action(w, e.action) +
+        " · " +
+        label(e.reason),
+    );
+  for (const h of w.candidates) {
+    if (h.outcome === "presented") continue;
+    const target = d?.options.find((o) => o.binding.candidate === h.into);
+    cuts.push(
+      "Suche · " +
+        label(h.beneficiary ?? h.executor) +
+        " · " +
+        action(w, h.action) +
+        " · " +
+        label(h.outcome) +
+        (target ? " → #" + target.index : h.into ? " → " + h.into : ""),
+    );
+  }
+  const m = new Map<string, number>();
+  for (const p of w.observation.previews)
+    if (p.value === null) {
+      const reason = "#" + p.option + " · " + label(p.stop);
+      m.set(reason, (m.get(reason) ?? 0) + 1);
+    }
+  for (const [reason, n] of m)
+    cuts.push("Vorschau " + reason + " (" + n + "×)");
+  if (cuts.length)
+    lines.push(
+      "",
+      "**Zurückgestellte, verworfene oder ungeklärte Wege**",
+      "",
+      ...cuts.map((s) => "- " + cell(s)),
+    );
+  lines.push(
+    "",
+    "**Ausgeführt** · " +
+      cell(action(w, w.execution.action)) +
+      " · Zustand danach `" +
+      w.execution.hash +
+      "`.",
+  );
+  return lines.join("\n");
+}
+export function renderCorpDecisions(d: {
+  start: string;
+  version: string;
+  actions: number;
+  archive?:
+    | {
+        equalActions: number;
+        firstDifference: { index: number; side: string; type: string } | null;
+      }
+    | undefined;
+  windows: W[];
+}) {
+  const scored = d.windows.filter((w) => w.decision?.evaluated);
+  return [
+    "# Planvergleich der Corporation",
+    "",
+    cell(d.start) +
+      " · " +
+      d.actions +
+      " Aktionen · Basis `" +
+      d.version.slice(0, 10) +
+      "` · private Diagnose",
+    "",
+    "Beide Läufe stimmen bei Befehlen, Bewertungsdaten, Bindungen und Zustandsprüfsummen überein. Replays geprüft.",
+    "",
+    ...(d.archive
+      ? [
+          "Im Vergleich zum gespeicherten Verlauf stimmen die ersten " +
+            d.archive.equalActions +
+            " Zustände nach der Aktion überein." +
+            (d.archive.firstDifference
+              ? " Erste Abweichung bei Aktion " +
+                d.archive.firstDifference.index +
+                " (" +
+                d.archive.firstDifference.side +
+                " · " +
+                label(d.archive.firstDifference.type) +
+                "). Ab hier sind gleiche Indizes keine Belege für dieselbe Stellung."
+              : ""),
+          "",
+        ]
+      : []),
+    d.windows.length +
+      " Hauptentscheidungen, davon " +
+      scored.length +
+      " Bewertungsaufrufe und " +
+      scored.filter((w) => !w.decision!.open.length).length +
+      " vollständige Vergleiche. Alle Indizes beginnen bei null.",
+    "",
+    "[Einzelbelege und Planbindungen](Entscheidungen.json). Mehrere Aufträge können dieselbe Aktion nutzen. Eine verworfene Verwendung schließt andere Zwecke dieser Aktion nicht aus. Die Werte einzelner Vorschauzweige im Datensatz gelten vor der abschließenden Fähigkeitsbewertung.",
+    "",
+    "Die Modultabelle zeigt die reguläre Suche vor zusätzlichen Verteidigungsvarianten. Sie nennt aktive Module und trennt Auftraggeber und Ausführer. Die zweite Tabelle zeigt die verbliebenen Wege. Fett markiert ist die Auswahl im Planer. Unter Ausgeführt steht der bestätigte Befehl.",
+    "",
+    "| Aktion | Klicks | Credits | Wege | Entscheidung | Ausführung |",
+    "| ---: | ---: | ---: | ---: | --- | --- |",
+    ...d.windows.map(
+      (w) =>
+        "| [" +
+        w.index +
+        "](#aktion-" +
+        w.index +
+        ") | " +
+        w.clicks +
+        " | " +
+        w.credits +
+        " | " +
+        (w.decision?.options.length ?? "–") +
+        " | " +
+        verdict(w) +
+        " | " +
+        cell(action(w, w.execution.action)) +
+        " |",
+    ),
+    "",
+    "## Einzelentscheidungen",
+    "",
+    d.windows.map(details).join("\n\n"),
+    "",
+  ].join("\n");
+}

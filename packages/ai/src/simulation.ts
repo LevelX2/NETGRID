@@ -37,6 +37,10 @@ export {
 } from "./plans/corp-strategy-evaluation";
 export type { CorpStrategicOffer } from "./plans/corp-strategic-offers";
 export type { CorpStrategyBatch } from "./simulation/corp-strategy-recorder";
+export {
+  explainCorpDecisions,
+  type CorpDecisionExplanation,
+} from "./simulation/corp-decision-explanation";
 export type { CorpPlanOffer } from "./simulation/corp-plan-offer-contract";
 export type { CorpReviewedDeckAdvice } from "./simulation/corp-offer-deck";
 export {

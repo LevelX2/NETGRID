@@ -1,4 +1,5 @@
 import { centralCover } from "./corp-position-tie";
+import { observeHead, observeLine } from "./corp-decision-observation";
 import {
   positionOutlooks,
   type CorpPositionOutlook,
@@ -56,6 +57,8 @@ export type CorpStrategyExperiment =
     }
   | {
       mode: "evaluate";
+      /** Private simulator only. Never part of the evaluator input. */
+      explainDecisions?: true;
       scope?: "tasks" | "midgame" | "portfolio";
       positionPlanning?: true;
       continuation?: "observe" | "bind";
@@ -71,6 +74,7 @@ export type CorpStrategyExperiment =
       actionIndex?: number;
     };
 export type CorpStrategyRequest = {
+  observation?: import("./corp-decision-observation").CorpDecisionObservation;
   combinations: readonly CorpCombination[];
   context: CorpStrategicContext;
   scope?: "tasks" | "midgame" | "portfolio";
@@ -245,6 +249,15 @@ export function compareCorpStrategies(
     ...additionalLines.map((b) => b.line),
   ];
   const selectedLines = new Map<typeof reference, TurnRemainderSearchLine>();
+  const observation = request.observation;
+  if (observation) {
+    observation.lines = [];
+    observation.merged = [];
+    observation.heads = observation.heads.filter(
+      (h) => h.stage !== "additional",
+    );
+    delete observation.scoring;
+  }
   for (const line of lines) {
     const id = line.steps[0]!.candidateId;
     if (seen.has(id)) continue;
@@ -254,6 +267,11 @@ export function compareCorpStrategies(
       line === first ? reference : describeStrategyLine(source, line);
     selectedLines.set(item, line);
     const h = source.offers.find((o) => o.head.candidateId === id)!.head;
+    if (observation) {
+      observation.lines.push(observeLine(line));
+      if (source !== s)
+        observation.heads.push({ ...observeHead(h), stage: "additional" });
+    }
     const why =
       restriction ??
       (mid &&
@@ -281,6 +299,17 @@ export function compareCorpStrategies(
                 ? "bound_score"
                 : null);
     if (why && line !== first) {
+      if (
+        !restriction &&
+        mid &&
+        core(item.option.role) &&
+        item.binding.action === reference.binding.action
+      )
+        observation?.merged.push({
+          candidate: id,
+          into: reference.binding.candidate,
+          reason: "same_reference_command",
+        });
       rejected.push({ candidate: id, reason: why });
       continue;
     }
@@ -292,6 +321,12 @@ export function compareCorpStrategies(
         ? item.option.role
         : strategicPurpose(item);
     if (alternatives.has(goal)) {
+      if (portfolio)
+        observation?.merged.push({
+          candidate: id,
+          into: alternatives.get(goal)!.binding.candidate,
+          reason: "same_command",
+        });
       rejected.push({
         candidate: id,
         reason: portfolio
@@ -352,12 +387,17 @@ export function compareCorpStrategies(
     // have identical public strategy features. No identifier reaches facts.
     if (request.plan?.installation?.action === item.binding.action)
       key += "#requested";
-    if (distinct.has(key))
+    if (distinct.has(key)) {
+      observation?.merged.push({
+        candidate: item.binding.candidate,
+        into: distinct.get(key)!.binding.candidate,
+        reason: "equivalent_facts",
+      });
       rejected.push({
         candidate: item.binding.candidate,
         reason: "equivalent_facts",
       });
-    else distinct.set(key, item);
+    } else distinct.set(key, item);
   }
   const entries = [...distinct]
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
@@ -416,6 +456,7 @@ export function compareCorpStrategies(
           request.earlyDefense,
           request.planCheck,
           request.goalPressure,
+          observation,
         )
       : undefined;
   const facts: CorpStrategicInput = {
@@ -452,6 +493,13 @@ export function compareCorpStrategies(
   if (values) {
     const best = Math.max(...values);
     if (values[referenceIndex] !== best) selected = values.indexOf(best);
+    if (observation)
+      observation.scoring = {
+        portfolio,
+        byValue: selected,
+        afterTie: selected,
+        ties: [],
+      };
     if (request.plan) {
       if (!outlooks) throw Error("corp_position:missing_comparison");
       selected = request.plan.compare(
@@ -467,6 +515,7 @@ export function compareCorpStrategies(
         values,
         selected,
         request.resolveTies,
+        observation?.scoring,
       );
     }
   }

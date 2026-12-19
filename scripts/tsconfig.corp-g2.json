@@ -6,5 +6,5 @@
     "jsx": "react-jsx",
     "lib": ["ES2022", "DOM"]
   },
-  "include": ["corp-g2-*.mts"]
+  "include": ["corp-g2-*.mts", "corp-decision-report.mts"]
 }

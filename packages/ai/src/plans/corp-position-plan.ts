@@ -252,6 +252,7 @@ export class CorpPositionPlan {
     values: number[],
     fresh: number,
     resolveTies = false,
+    scoring?: import("./corp-decision-observation").CorpDecisionObservation["scoring"],
   ) {
     if (this.staged) throw Error("corp_position:duplicate_choice");
     const complete = candidates.every(
@@ -259,7 +260,9 @@ export class CorpPositionPlan {
         o.stop === "game_over" ||
         (o.stop === "turn_complete" && o.after.attack),
     );
-    if (resolveTies) fresh = preferEqualTurn(candidates, values, fresh);
+    if (resolveTies)
+      fresh = preferEqualTurn(candidates, values, fresh, scoring?.ties);
+    if (scoring) scoring.afterTie = fresh;
     const verdict = this.pending
       ? compareContinuation(
           this.pending,
@@ -281,6 +284,7 @@ export class CorpPositionPlan {
       verdict.selected = fresh;
       verdict.reason = "safer_tie";
     }
+    if (scoring && verdict) scoring.continuation = verdict.reason;
     const selected = verdict?.selected ?? fresh,
       c = candidates[selected]!;
     const v = input.playerView;

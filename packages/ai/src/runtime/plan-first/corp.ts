@@ -17,8 +17,8 @@ import {
   observeScoreClaims,
   observeIceClaims,
   observeLegalIce,
-  type CorpStrategyProbe,
 } from "../../plans/corp-strategy-probe";
+import type { ObservedCorpProbe as CorpStrategyProbe } from "../../plans/corp-decision-observation";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import {
   candidateIsVisibleCorpIceInstall,
@@ -318,6 +318,15 @@ export function corpContext(
     baseDomain,
     preArbitrationHandFacts,
   );
+  if (strategy?.ownerDecisions)
+    for (const draw of drawAdmittedDomain.drawArbitrations ?? [])
+      strategy.ownerDecisions.push({
+        module: draw.ownerModuleId,
+        subject: draw.routeId,
+        action: draw.actionId,
+        reason: draw.disposition,
+        retained: draw.disposition === "admitted",
+      });
   const arbitratedDomain = withCorpHostedBankRestTurnDevelopment(
     input,
     sourceBoundCandidates,
@@ -498,6 +507,7 @@ function buildCorpDomain(
       input.playerView.stateVersion,
     );
   const proposedAmbushes = buildCorpAmbushPlanSignals({
+    ...(strategy?.ownerDecisions ? { observe: strategy.ownerDecisions } : {}),
     reservedScoreCredits: Math.max(
       0,
       ...directScoreProjects.map(
@@ -533,6 +543,23 @@ function buildCorpDomain(
               input.playerView.stateVersion,
             );
             strategy.scoreCuts = rows.map((r) => r.cut);
+            if (strategy.ownerDecisions)
+              for (const { project, cut } of rows) {
+                const comparison = project.agendaWindowComparison;
+                if (!comparison) continue;
+                strategy.ownerDecisions.push({
+                  module: "corp.score_agenda",
+                  subject: project.projectId,
+                  action: comparison.actionId,
+                  ...(project.serverId ? { site: project.serverId } : {}),
+                  reason:
+                    comparison.knowledge === "unknown"
+                      ? comparison.reason
+                      : comparison.disposition,
+                  retained:
+                    (!cut || cut === "same_project") && project.feasible,
+                });
+              }
           },
         }
       : {}),
@@ -696,6 +723,7 @@ function buildCorpDomain(
       scorelineFeasibility,
       previous,
       scoreProjects,
+      strategy?.ownerDecisions,
     ),
     (signal) => signal.campaignId,
   );
@@ -716,6 +744,23 @@ function buildCorpDomain(
     deferredLastClickScoreProject,
   });
   const virusPressure = buildCorpVirusPressureSignals(input);
+  if (strategy?.ownerDecisions)
+    for (const signal of virusPressure)
+      strategy.ownerDecisions.push({
+        module: "corp.respond_to_virus_pressure",
+        action: signal.actionId,
+        subject: signal.pressureId,
+        reason: !signal.virusCounters
+          ? "no_counters"
+          : !signal.purgeUseful
+            ? "no_purge_benefit"
+            : signal.removesMandatoryDrawShortfall
+              ? "mandatory_draw_rescue"
+              : signal.critical
+                ? "critical_pressure"
+                : "useful_purge",
+        retained: signal.purgeUseful && signal.virusCounters > 0,
+      });
   // Recipient support must be an existing current route from the complete
   // ordinary domains, never another Maintenance head witnessing itself.
   const receiverSupports = maintenanceReceiverSupports(input, {

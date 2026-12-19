@@ -275,6 +275,10 @@ und geänderte Sieger.
 
 ### Versuch und Nachweis
 
+Die [private Entscheidungsdiagnose](corp-decision-diagnostics.md) verbindet
+die fachlichen Ausschlüsse mit der Vorauswahl, den einzelnen Wertbeiträgen,
+der Prüfung laufender Aufträge und dem bestätigten Engine-Befehl.
+
 `simulateAiGame` benötigt für `corpStrategyExperiment` den privaten
 `corpStrategyCapture`. Mit `mode: "observe"` wird nur erfasst. Mit
 `mode: "evaluate"` erhält die Funktion `evaluate` alle freien Vergleiche
