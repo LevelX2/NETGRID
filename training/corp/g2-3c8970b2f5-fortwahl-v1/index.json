@@ -2,21 +2,21 @@
   "id": "g2-3c8970b2f5-fortwahl-v1",
   "manifestSha256": "fc523c8c100af8bc3e8968aef83a6480f5f40ce5eb092ff7f25ed068dbae4229",
   "binding": "4a5649fe2815245e73d10b51fd4ce832273b533178830e0eba38e02d90ec65ac",
-  "journalNumber": 108,
-  "completedOrigins": 51,
-  "workerSeconds": 8563.339838709,
+  "journalNumber": 113,
+  "completedOrigins": 54,
+  "workerSeconds": 8871.649100659999,
   "openReservations": 1,
-  "closedWays": 107,
+  "closedWays": 112,
   "controllerCommit": "45458fbd44a134cffaed3911bbbe8d48f6b675e8",
   "firstRestoreVerified": true,
   "nextStep": "prefix_55",
   "firstColdRestoreCommit": "58ff89fb84a67abecf84584b09ef84e35ead211c",
   "nativeRestoreAtExport": {
-    "completedOrigins": 51,
-    "replayed": 105,
-    "attempts": 108,
-    "workerSeconds": 8563.339838709,
-    "nextOrigin": "g2-pilot-52"
+    "completedOrigins": 54,
+    "replayed": 110,
+    "attempts": 113,
+    "workerSeconds": 8871.649100659999,
+    "nextOrigin": "g2-pilot-55"
   },
   "pilot": {
     "ready": false,
@@ -25,26 +25,26 @@
       "pilot_incomplete",
       "fewer_than_eight_informative_origins"
     ],
-    "n": 51,
-    "valid": 46,
+    "n": 54,
+    "valid": 49,
     "informative": 6,
     "technical": 2,
     "integrity": 0,
     "noFreeAlternative": 4,
-    "workerSeconds": 8093.032039555001,
-    "perHour": 2.6689626204899697,
+    "workerSeconds": 8451.64910066,
+    "perHour": 2.5557142449647166,
     "one": {
-      "n": 26,
+      "n": 27,
       "informative": 1,
-      "seconds": 3437.8934915550003,
-      "perHour": 1.047152859401609,
+      "seconds": 3499.536212665,
+      "perHour": 1.028707743320791,
       "secondExecuted": 0
     },
     "two": {
-      "n": 25,
+      "n": 27,
       "informative": 5,
-      "seconds": 4655.138548000001,
-      "perHour": 3.8666947963843925,
+      "seconds": 4952.112887995001,
+      "perHour": 3.634812131128092,
       "secondExecuted": 9
     }
   }
