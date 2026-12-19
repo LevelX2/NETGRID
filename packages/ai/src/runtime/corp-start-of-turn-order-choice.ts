@@ -1,6 +1,9 @@
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
-import { hostedWithdrawalProfile } from "../corp/economy/hosted-credit-reserve-facts";
+import {
+  automaticFiniteHostedWithdrawalProfile,
+  hostedWithdrawalProfile,
+} from "../corp/economy/hosted-credit-reserve-facts";
 import {
   iceReserveProfile,
   corpIceReserveStartOrder,
@@ -25,6 +28,7 @@ type BoundCorpStartOption = Readonly<{
   orderClass:
     | "optional_draw"
     | "pure_credit_gain"
+    | "automatic_finite_credit_cashout"
     | "optional_ice_install"
     | "optional_ice_repair"
     | "optional_ice_convoy"
@@ -71,6 +75,30 @@ export function selectedCorpStartOfTurnOrderChoiceOptionId(
     complete.length
   )
     return undefined;
+  const automatic = complete.filter(
+    (o) => o.orderClass === "automatic_finite_credit_cashout",
+  );
+  if (automatic.length) {
+    // Depletion can trash the source and collapse its fort. Bind only the
+    // supported mixed convoy window: settle automatic income first, then let
+    // Defense re-evaluate the convoy from the new board and its fresh choices.
+    if (
+      !complete.some((o) => o.orderClass === "optional_ice_convoy") ||
+      complete.some(
+        (o) =>
+          ![
+            "pure_credit_gain",
+            "automatic_finite_credit_cashout",
+            "optional_ice_convoy",
+          ].includes(o.orderClass),
+      )
+    )
+      return undefined;
+    const pure = complete.filter((o) => o.orderClass === "pure_credit_gain");
+    return (pure.length ? pure : automatic).sort((a, b) =>
+      a.sourceCardInstanceId.localeCompare(b.sourceCardInstanceId),
+    )[0]?.optionId;
+  }
   const repair = complete
     .filter((o) => o.orderClass === "optional_ice_repair")
     .sort((left, right) =>
@@ -94,6 +122,7 @@ export function selectedCorpStartOfTurnOrderChoiceOptionId(
     // Resolve resources/geometry before committing a click and liquid credits.
     const priority = {
       pure_credit_gain: 0,
+      automatic_finite_credit_cashout: 0,
       optional_ice_install: 1,
       optional_draw: 2,
       optional_advancement: 3,
@@ -109,6 +138,7 @@ export function selectedCorpStartOfTurnOrderChoiceOptionId(
   if (complete.some((option) => option.orderClass === "optional_ice_install"))
     return corpIceReserveStartOrder(
       complete.flatMap((o) =>
+        o.orderClass === "automatic_finite_credit_cashout" ||
         o.orderClass === "optional_ice_repair" ||
         o.orderClass === "optional_ice_convoy" ||
         o.orderClass === "optional_advancement"
@@ -185,6 +215,20 @@ function boundCorpStartOption(
       definitionId: installed.definitionId,
       drawCount: 0,
       orderClass: "optional_advancement",
+    };
+  if (
+    installed?.known === true &&
+    installed.definitionId !== undefined &&
+    automaticFiniteHostedWithdrawalProfile(installed.definitionId) &&
+    Number.isSafeInteger(installed.counters?.bit) &&
+    (installed.counters?.bit ?? 0) > 0
+  )
+    return {
+      optionId: option.id,
+      sourceCardInstanceId: installed.instanceId,
+      definitionId: installed.definitionId,
+      drawCount: 0,
+      orderClass: "automatic_finite_credit_cashout",
     };
   if (
     installed &&

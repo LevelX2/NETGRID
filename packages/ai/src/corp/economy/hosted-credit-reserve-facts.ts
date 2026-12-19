@@ -143,6 +143,68 @@ export function hostedWithdrawalProfile(definitionId: number | undefined) {
   return { payoutMaximum: payout.withdrawalMaximum, trashesWhenEmpty: true };
 }
 
+/** Mechanical profile for an automatic finite payout, not the later
+ * optional amount-choice or a claim that depletion commutes with movement. */
+export function automaticFiniteHostedWithdrawalProfile(
+  definitionId: number | undefined,
+): boolean {
+  if (definitionId === undefined) return false;
+  const card = planningCardByDefinitionId(definitionId);
+  const lifecycle = card?.engine.lifecycle;
+  const start = lifecycle?.start_of_corp_turn;
+  const trigger = start?.[0];
+  const payout = trigger?.effects[0];
+  const loading = lifecycle?.on_rez;
+  const reserve = card?.engine.restrictedHostedCreditSource;
+  return Boolean(
+    card?.side === "corp" &&
+    card.cardType === "asset" &&
+    Object.keys(card.engine).every((key) =>
+      [
+        "schemaVersion",
+        "characteristics",
+        "lifecycle",
+        "restrictedHostedCreditSource",
+      ].includes(key),
+    ) &&
+    lifecycle &&
+    Object.keys(lifecycle).every(
+      (key) => key === "on_rez" || key === "start_of_corp_turn",
+    ) &&
+    loading?.length &&
+    loading.every(
+      (effect) =>
+        effect.kind === "add_hosted_credits" &&
+        effect.target === "source" &&
+        effect.visibility === "public" &&
+        effect.perControllerCredits === undefined &&
+        Number.isSafeInteger(effect.amount) &&
+        effect.amount > 0,
+    ) &&
+    start?.length === 1 &&
+    trigger &&
+    Object.keys(trigger).every((key) =>
+      ["simultaneousResolution", "condition", "effects"].includes(key),
+    ) &&
+    trigger.simultaneousResolution?.kind ===
+      "order_independent_between_copies" &&
+    trigger.condition?.kind === "source_has_hosted_credits" &&
+    trigger.effects.length === 1 &&
+    payout?.kind === "take_hosted_credits" &&
+    payout.source === "source" &&
+    payout.recipient === "controller" &&
+    payout.mode === "up_to_amount_if_available" &&
+    payout.visibility === "public" &&
+    Number.isSafeInteger(payout.amount) &&
+    payout.amount > 0 &&
+    reserve?.counterType === "bit" &&
+    reserve.availability === "corp_rezzed_root" &&
+    reserve.usableFor.length === 0 &&
+    reserve.onEmpty === "trash_source" &&
+    reserve.refresh === undefined,
+  );
+}
+
 export function reserveLoadFacts(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,

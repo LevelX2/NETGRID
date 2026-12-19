@@ -121,6 +121,84 @@ describe("selectedChoicesForDecision", () => {
     expect(action).toEqual(actionBefore);
   });
 
+  it.each([
+    { bits: 3, known: true, ready: true, expectOrder: true },
+    { bits: 1, known: true, ready: true, expectOrder: true },
+    { bits: 0, known: true, ready: true, expectOrder: false },
+    { bits: 3, known: false, ready: true, expectOrder: false },
+    { bits: 3, known: true, ready: false, expectOrder: false },
+  ])(
+    "binds automatic reserve income before current convoy, only for live sources: %j",
+    (fixture) => {
+      const input = inputWithChoice(
+        {
+          choiceId: "corp_start_order_7",
+          kind: "select_cards",
+          source: "corp_start.order:7",
+          minSelections: 1,
+          maxSelections: 1,
+          options: [
+            { id: "source_convoy", label: "Jormungand", value: "convoy" },
+            {
+              id: "source_reserve",
+              label: "Nordkai Leasing",
+              value: "reserve",
+            },
+          ],
+        },
+        {
+          servers: [
+            {
+              id: "rd",
+              root: [],
+              ice: [
+                {
+                  instanceId: "convoy",
+                  definitionId: 1316,
+                  known: true,
+                  rezzed: true,
+                },
+              ],
+            },
+            {
+              id: "r2",
+              root: [
+                {
+                  instanceId: "reserve",
+                  definitionId: 1227,
+                  known: fixture.known,
+                  rezzed: fixture.ready,
+                  counters: { bit: fixture.bits },
+                },
+              ],
+              ice: [],
+            },
+          ] as never,
+        },
+      );
+      input.playerView.timingPoint = "corp_draw.mandatory_draw";
+      const action = resolveChoiceActionForInput(input);
+      if (!fixture.expectOrder) {
+        expect(() =>
+          selectedChoicesForDecision(input, action, unusedDependencies()),
+        ).toThrowError("window_origin_missing");
+        return;
+      }
+      const before = structuredClone(input);
+      expect(
+        selectedChoicesForDecision(input, action, unusedDependencies()),
+      ).toEqual({
+        choiceId: "corp_start_order_7",
+        selectedOptionIds: ["source_reserve"],
+      });
+      expect(input).toEqual(before);
+      input.playerView.pendingChoice!.stateVersion = 6;
+      expect(() =>
+        selectedChoicesForDecision(input, action, unusedDependencies()),
+      ).toThrowError("window_origin_missing");
+    },
+  );
+
   it("preserves current damage in an exactly bound PDCA replacement window", () => {
     const sourceCardId = "corp_pdca_1";
     const input = inputWithChoice(
