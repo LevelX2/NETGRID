@@ -61,6 +61,7 @@ type CatalogCardDetail = CatalogCardSummary & {
 export function DeckTableBoard({
   copyFillTarget,
   layout,
+  deckIconPicker,
   deckName,
   deckSide,
   cardLookup,
@@ -102,6 +103,7 @@ export function DeckTableBoard({
 }: {
   copyFillTarget: number | null;
   layout: DeckTableLayout;
+  deckIconPicker?: React.ReactNode;
   deckName: string;
   deckSide: Side;
   cardLookup: Map<CardDefinitionId, CatalogCardSummary>;
@@ -180,6 +182,7 @@ export function DeckTableBoard({
           <DeckAgendaStatusBadge status={agendaStatus} />
         </div>
         <div className="deckTableBoardTools">
+          {deckIconPicker}
           <button
             className={`button deckTableSelectionButton ${selectionMode ? "active" : ""}`}
             type="button"

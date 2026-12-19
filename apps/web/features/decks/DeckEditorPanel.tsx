@@ -1,4 +1,6 @@
 "use client";
+import { deckIconFor } from "@netgrid/shared";
+import { DeckIcon, DeckIconPicker } from "./DeckIcon";
 
 import {
   isRulesFormatId,
@@ -1422,6 +1424,15 @@ export function DeckEditorPanel({
       return;
     }
   };
+  const deckIconPicker =
+    selectedDeck && !standardPreviewActive ? (
+      <DeckIconPicker
+        key={selectedDeck.deckId}
+        id={deckIconFor(selectedDeck.deckId, selectedDeck.iconId)}
+        name={selectedDeck.name}
+        onChange={(iconId) => onUpdateDeck({ ...selectedDeck, iconId })}
+      />
+    ) : null;
   const deckManagementPanel = (
     <section className={`deckPickerPanel ${deckPickerOpen ? "" : "collapsed"}`}>
       <div className="deckPickerHeader">
@@ -1552,6 +1563,11 @@ export function DeckEditorPanel({
                   </select>
                 </label>
                 <label>
+                  {selectedStandardCopy && (
+                    <DeckIcon
+                      id={deckIconFor(selectedStandardCopy.standardDeckId)}
+                    />
+                  )}{" "}
                   {t("standardDeck")}
                   <select
                     value={selectedStandardCopy?.standardDeckId ?? ""}
@@ -1672,6 +1688,11 @@ export function DeckEditorPanel({
           </div>
           <div className="deckSelectGrid">
             <label>
+              {selectedDeckSelectValue && selectedDeck && (
+                <DeckIcon
+                  id={deckIconFor(selectedDeck.deckId, selectedDeck.iconId)}
+                />
+              )}{" "}
               {t("showDeck")}
               <select
                 value={selectedDeckSelectValue}
@@ -1710,7 +1731,12 @@ export function DeckEditorPanel({
               {standardPreviewActive && standardDeckPreview ? (
                 <div className="deckStandardPreviewNotice" role="status">
                   <div>
-                    <strong>{t("standardPreviewTitle")}</strong>
+                    <strong>
+                      <DeckIcon
+                        id={deckIconFor(standardDeckPreview.standardDeckId)}
+                      />{" "}
+                      {t("standardPreviewTitle")}
+                    </strong>
                     <span>
                       {onCopyStandard
                         ? t("standardPreviewDescription")
@@ -2030,6 +2056,7 @@ export function DeckEditorPanel({
                       className={`deckDetailsPanel ${deckDetailsOpen ? "" : "collapsed"}`}
                     >
                       <div className="deckDetailsHeader">
+                        {deckIconPicker}
                         <div>
                           <h3>{t("deckDetails")}</h3>
                         </div>
@@ -2120,6 +2147,7 @@ export function DeckEditorPanel({
                     <DeckTableBoard
                       copyFillTarget={copyFillTarget}
                       layout={tableLayout}
+                      deckIconPicker={deckIconPicker}
                       deckName={selectedDeck.name}
                       deckSide={selectedDeck.side}
                       cardLookup={cardLookup}

@@ -91,6 +91,7 @@ export function fromInitialResponse(
     side,
     playerView: response.playerView,
     opponentStatus: response.opponentStatus,
+    ...(response.deckIcons && { deckIcons: response.deckIcons }),
     ...(response.ownPortrait && { ownPortrait: response.ownPortrait }),
   };
   if (response.playerClock) payload.playerClock = response.playerClock;
@@ -117,6 +118,7 @@ export function fromJoinedResponse(response: JoinMatchResponse): ClientPayload {
     side: response.side,
     playerView: response.playerView,
     opponentStatus: response.opponentStatus,
+    ...(response.deckIcons && { deckIcons: response.deckIcons }),
     ...(response.ownPortrait && { ownPortrait: response.ownPortrait }),
   };
   if (response.playerClock) payload.playerClock = response.playerClock;

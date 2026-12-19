@@ -1,0 +1,180 @@
+/* Shared compact emblem for deck selectors, both player bars and the editor. */
+.deckIcon[data-deck-icon] {
+  --ink: #67ecff;
+  --plate: #0e485c;
+  width: var(--deck-icon-size, 24px);
+  height: var(--deck-icon-size, 24px);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  position: relative;
+  vertical-align: middle;
+  color: var(--ink);
+  background: linear-gradient(140deg, var(--plate), #09121e 85%);
+  border: 1px solid color-mix(in srgb, var(--ink) 63%, #09121e);
+  border-radius: 28% 9% 28% 9%;
+  box-shadow: inset 0 0 0 1px #ffffff10;
+}
+.deckIcon[data-tone="1"] {
+  --ink: #ffca76;
+  --plate: #673717;
+}
+.deckIcon[data-tone="2"] {
+  --ink: #d3afff;
+  --plate: #492d7a;
+}
+.deckIcon[data-tone="3"] {
+  --ink: #7af5c3;
+  --plate: #0e523f;
+}
+.deckIcon[data-tone="4"] {
+  --ink: #ff91ad;
+  --plate: #722540;
+}
+.deckIcon[data-tone="5"] {
+  --ink: #9cc1ff;
+  --plate: #254785;
+}
+.deckIcon[data-tone="6"] {
+  --ink: #f4ef88;
+  --plate: #565420;
+}
+.deckIcon[data-tone="7"] {
+  --ink: #ffad90;
+  --plate: #743b31;
+}
+.deckIcon[data-deck-icon] > svg {
+  width: 74%;
+  height: 74%;
+  color: inherit;
+}
+.sideStatusPanel .deckIcon {
+  --deck-icon-size: 1.55em;
+}
+.deckDetailsHeader:has(.deckIconTrigger) {
+  align-items: center;
+}
+.deckDetailsHeader:has(.deckIconTrigger) > div {
+  flex: 1;
+}
+.button.deckIconTrigger {
+  --deck-icon-size: 30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 7px;
+}
+.deckIconDialog {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  width: min(600px, 94vw);
+  max-height: 92dvh;
+  margin: auto;
+  padding: clamp(12px, 3vw, 20px);
+  box-shadow: 0 12px 64px #01081766;
+  --deck-icon-size: 36px;
+}
+.deckIconDialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.deckIconDialog::backdrop {
+  background: #020a19b8;
+  backdrop-filter: blur(4px);
+}
+.deckIconHeader,
+.deckIconFooter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.deckIconHeader > div {
+  flex: 1;
+  min-width: 0;
+}
+.deckIconHeader span:not(.deckIcon) {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.deckIconHeader h3,
+.deckIconDialog p {
+  margin: 0;
+}
+.deckIconDialog p,
+.deckIconHeader span:not(.deckIcon),
+.deckIconFooter span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.deckIconGallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(46px, 1fr));
+  overflow: auto;
+  overscroll-behavior: contain;
+  gap: 4px;
+  padding: 4px;
+  min-height: 54px;
+  background: var(--section-bg);
+  border-radius: 8px;
+}
+.deckIconGallery label {
+  display: grid;
+  place-items: center;
+  position: relative;
+  cursor: pointer;
+  height: 49px;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  padding: 0;
+}
+.deckIconGallery label:hover {
+  background: var(--panel-soft);
+}
+.deckIconGallery label:has(:checked) {
+  border-color: var(--text);
+}
+.deckIconGallery label:focus-within {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+.deckIconGallery label > svg {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  color: var(--panel);
+  background: var(--text);
+  border-radius: 50%;
+  stroke-width: 3;
+}
+.deckIconGallery label input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  inset: auto;
+}
+.deckIconFooter {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.deckIconFooter span {
+  text-align: center;
+  flex: 1;
+}
+@media (max-width: 480px) {
+  .deckIconFooter span {
+    order: -1;
+    flex-basis: 100%;
+  }
+  .deckIconFooter button {
+    flex: 1;
+  }
+}

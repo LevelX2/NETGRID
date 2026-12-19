@@ -1,3 +1,5 @@
+import { deckIconFor, standardDeckIcons, isDeckIconId } from "@netgrid/shared";
+import { computeDeckHash, importDeck, exportDeck } from "@netgrid/decks";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -25,6 +27,15 @@ describe("AccountDeckService", () => {
   const activeStandards = standardDeckCatalogData.decks
     .filter((deck) => deck.status === "active")
     .map(({ standardDeckId, side }) => ({ standardDeckId, side }));
+
+  it("assigns a distinct stable icon to every active standard", () => {
+    const ids = activeStandards.map((d) => d.standardDeckId);
+    expect(Object.keys(standardDeckIcons).sort()).toEqual([...ids].sort());
+    const icons = ids.map((id) => deckIconFor(id));
+    expect(icons.every(isDeckIconId)).toBe(true);
+    expect(new Set(icons).size).toBe(ids.length);
+    expect(isDeckIconId("constructor")).toBe(false);
+  });
 
   it("publishes every active curated standard once with its matching guide", () => {
     const standards = standardService.listStandards();
@@ -134,9 +145,22 @@ describe("AccountDeckService", () => {
 
     const updated = await service.update("acct_a", first.cloudDeckId, 1, {
       ...draftFromStandard(standard),
+      iconId: "Ghost",
       name: "Überarbeitet",
     });
     expect(updated.deckVersion).toBe(2);
+    expect((await service.get("acct_a", first.cloudDeckId)).deck.iconId).toBe(
+      "Ghost",
+    );
+    expect(importDeck(exportDeck(updated.deck))).toMatchObject({
+      ok: true,
+      deck: { iconId: "Ghost" },
+    });
+    expect(
+      importDeck(
+        JSON.stringify({ deck: { ...updated.deck, iconId: "bogus" } }),
+      ),
+    ).toMatchObject({ ok: false });
     await expect(
       service.update(
         "acct_a",
@@ -163,7 +187,12 @@ describe("AccountDeckService", () => {
     });
 
     const snapshot = await service.snapshot("acct_a", updated.cloudDeckId);
+    expect(computeDeckHash({ ...snapshot, iconId: "Power" })).toBe(
+      snapshot.deckHash,
+    );
+    expect(snapshot.publicMetadata).not.toHaveProperty("iconId");
     expect(snapshot).toMatchObject({
+      iconId: "Ghost",
       immutable: true,
       name: "Überarbeitet",
       validation: { ok: true },

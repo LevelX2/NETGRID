@@ -1,4 +1,5 @@
 "use client";
+import { deckIconFor } from "@netgrid/shared";
 import { type RulesFormatId } from "@netgrid/shared";
 
 import { importDeck } from "@netgrid/decks";
@@ -194,6 +195,7 @@ export function usePersonalDeckLibrary({
     const now = new Date().toISOString();
     const copy: EditableDeck = {
       deckId: `local_${standard.side}_${runtimeRandomId().slice(0, 8)}`,
+      iconId: deckIconFor(runtimeRandomId()),
       deckVersion: "0.6.0-local",
       name,
       side: standard.side,
@@ -232,6 +234,7 @@ export function usePersonalDeckLibrary({
     );
     const deck: EditableDeck = {
       deckId: `local_${side}_${runtimeRandomId().slice(0, 8)}`,
+      iconId: deckIconFor(runtimeRandomId()),
       deckVersion: "0.6.0-local",
       name: noticeT(
         side === "runner" ? "newRunnerDeckName" : "newCorpDeckName",
@@ -312,6 +315,7 @@ export function usePersonalDeckLibrary({
     const copy = {
       ...selectedLocalDeck,
       deckId: `local_${selectedLocalDeck.side}_copy_${runtimeRandomId().slice(0, 8)}`,
+      iconId: deckIconFor(runtimeRandomId()),
       name: `${selectedLocalDeck.name} Kopie`,
       createdAt: now,
       updatedAt: now,
@@ -375,6 +379,7 @@ export function usePersonalDeckLibrary({
     const { tableLayout, ...draft } = result.deck;
     const imported: EditableDeck = {
       ...draft,
+      iconId: draft.iconId ?? deckIconFor(draft.deckId),
       ...(tableLayout
         ? {
             tableLayout: {

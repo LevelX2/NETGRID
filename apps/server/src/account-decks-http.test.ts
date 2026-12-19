@@ -170,6 +170,18 @@ describe("account deck HTTP API", () => {
           { headers: { cookie: alpha.cookie } },
         )
       ).json()) as { deck: { deck: Record<string, unknown> } };
+      const invalid = await fetch(
+        `${baseUrl}/api/account/decks/${copiedPayload.deck.cloudDeckId}`,
+        {
+          method: "PUT",
+          headers: authHeaders(alpha),
+          body: JSON.stringify({
+            expectedVersion: 1,
+            deck: { ...current.deck.deck, iconId: "https://example.org/icon" },
+          }),
+        },
+      );
+      expect(invalid.status).toBe(400);
       const updated = await fetch(
         `${baseUrl}/api/account/decks/${copiedPayload.deck.cloudDeckId}`,
         {
@@ -177,11 +189,18 @@ describe("account deck HTTP API", () => {
           headers: authHeaders(alpha),
           body: JSON.stringify({
             expectedVersion: 1,
-            deck: { ...current.deck.deck, name: "Alpha überarbeitet" },
+            deck: {
+              ...current.deck.deck,
+              name: "Alpha überarbeitet",
+              iconId: "Vault",
+            },
           }),
         },
       );
       expect(updated.status).toBe(200);
+      expect(await updated.json()).toMatchObject({
+        deck: { deck: { iconId: "Vault" } },
+      });
       expect(
         (
           await fetch(

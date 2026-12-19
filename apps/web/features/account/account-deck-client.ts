@@ -135,6 +135,7 @@ function deckDraft(deck: EditableDeck) {
       ? { formatProfileVersion: deck.formatProfileVersion }
       : {}),
     cards: deck.cards,
+    ...(deck.iconId && { iconId: deck.iconId }),
     ...(deck.notes ? { notes: deck.notes } : {}),
     ...(deck.tableLayout ? { tableLayout: deck.tableLayout } : {}),
   };

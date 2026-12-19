@@ -28,6 +28,16 @@
   vertical-align: middle;
 }
 
+.playerPortrait.aiPortrait {
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #54dcfa, 0 0 9px #22c9ff36;
+}
+.playerPortrait.aiPortrait > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .playerIdentity {
   display: inline-flex;
   min-width: 0;

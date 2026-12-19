@@ -1,3 +1,4 @@
+import type { DeckIconId } from "./deck-icons";
 import type { MatchEventId, StateHash } from "./identifiers";
 import type { PortraitId } from "./profile-options";
 import type { PlayerView } from "./player-view";
@@ -454,6 +455,7 @@ export type ApiMatchStartLobbyPayload = {
 };
 
 export type ApiSidePayload = {
+  deckIcons?: Record<Side, DeckIconId>;
   ownPortrait?: { portraitId: PortraitId; displayName: string };
   matchId: string;
   matchStatus: ApiMatchStatus;
@@ -544,6 +546,7 @@ export type ApiPlayerClockUpdate = {
 
 export type ApiCreateMatchResponse = {
   opponentStatus: ApiOpponentStatus;
+  deckIcons?: NonNullable<ApiSidePayload["deckIcons"]>;
   ownPortrait?: NonNullable<ApiSidePayload["ownPortrait"]>;
   matchId: string;
   matchStatus?: ApiMatchStatus;
@@ -570,6 +573,7 @@ export type ApiCreateMatchResponse = {
 
 export type ApiJoinMatchResponse = {
   opponentStatus: ApiOpponentStatus;
+  deckIcons?: NonNullable<ApiSidePayload["deckIcons"]>;
   ownPortrait?: NonNullable<ApiSidePayload["ownPortrait"]>;
   matchId: string;
   isPublic: boolean;

@@ -1,4 +1,6 @@
 "use client";
+import { deckIconFor, type DeckIconId } from "@netgrid/shared";
+import { DeckIcon } from "./DeckIcon";
 
 import { observeMatchViewport } from "../app-shell/ActiveMatchChrome";
 import {
@@ -42,12 +44,14 @@ export type { DeckSlotSnapshot } from "./standard-deck-guide-ui";
 export type DeckSlotSide = "runner" | "corp";
 
 type DeckSlotLocalDeck = {
+  iconId?: DeckIconId;
   deckId: string;
   name: string;
   formatReports?: DeckFormatReport[];
 };
 
 type DeckSlotOption = {
+  iconId?: DeckIconId;
   value: string;
   label: string;
   random?: boolean;
@@ -267,7 +271,11 @@ function DeckSlotPicker({
           }
         }}
       >
-        <SelectedIcon size={16} aria-hidden="true" />
+        {selected?.iconId ? (
+          <DeckIcon id={selected.iconId} />
+        ) : (
+          <SelectedIcon size={16} aria-hidden="true" />
+        )}
         <span className="deckSlotName" id={`${id}-value`}>
           {selected?.label ?? t("chooseDeck")}
         </span>
@@ -342,7 +350,11 @@ function DeckSlotPicker({
                             close();
                           }}
                         >
-                          <Icon size={16} aria-hidden="true" />
+                          {option.iconId ? (
+                            <DeckIcon id={option.iconId} />
+                          ) : (
+                            <Icon size={16} aria-hidden="true" />
+                          )}
                           <span className="deckSlotName">
                             {option.label}
                             {option.disabled ? (
@@ -524,12 +536,16 @@ export function DeckSlotSelect({
             },
             ...snapshots.map((snapshot) => ({
               value: snapshot.deckSnapshotId,
+              ...(snapshot.sourceDeckId && {
+                iconId: deckIconFor(snapshot.sourceDeckId),
+              }),
               label: t("standard", { name: snapshot.name }),
               ...eligibility(snapshot.formatReports),
             })),
           ]}
           personalOptions={localDecks.map((deck) => ({
             value: `local:${deck.deckId}`,
+            iconId: deckIconFor(deck.deckId, deck.iconId),
             label: t("personal", { name: deck.name }),
             ...eligibility(deck.formatReports),
           }))}

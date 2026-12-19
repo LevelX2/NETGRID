@@ -1,3 +1,4 @@
+import { deckIconFor } from "../../packages/shared/src/deck-icons";
 import { expect, test } from "@playwright/test";
 import de from "../../apps/web/messages/de.json" with { type: "json" };
 import en from "../../apps/web/messages/en.json" with { type: "json" };
@@ -21,6 +22,7 @@ if (!template) throw new Error("match_start_test_runner_deck_missing");
 const personalDeck = {
   ...template,
   deckId: "e2e-personal-runner",
+  iconId: "Vault",
   deckVersion: "1.0.0",
   name: "Mein eigenes Runner-Deck mit einem besonders langen Namen",
   createdAt: "2026-12-01T10:00:00Z",
@@ -114,7 +116,10 @@ for (const [locale, width] of [
     const label = await trigger.getAttribute("aria-label");
     if (!label) throw new Error("match_start_deck_label_missing");
     await selectMatchStartDeck(page, label, PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID);
-    await expect(trigger.locator("svg").first()).toHaveClass(/lucide-layers/);
+    await expect(trigger.locator(".deckIcon")).toHaveAttribute(
+      "data-deck-icon",
+      deckIconFor(template.standardDeckId),
+    );
     const selectedName = trigger.locator(".deckSlotName");
     await expect(selectedName).toHaveText(template.name);
     await trigger.click();
@@ -133,9 +138,20 @@ for (const [locale, width] of [
     const personalOption = menu.locator(
       `[data-deck-value="local:${personalDeck.deckId}"]`,
     );
-    await expect(standardOption).toHaveAttribute("aria-pressed", "true");
-    await expect(personalOption.locator("svg").first()).toHaveClass(
+    await expect(standardHeading.locator("svg").first()).toHaveClass(
+      /lucide-layers/,
+    );
+    await expect(personalHeading.locator("svg").first()).toHaveClass(
       /lucide-user-round/,
+    );
+    await expect(standardOption.locator(".deckIcon")).toHaveAttribute(
+      "data-deck-icon",
+      deckIconFor(template.standardDeckId),
+    );
+    await expect(standardOption).toHaveAttribute("aria-pressed", "true");
+    await expect(personalOption.locator(".deckIcon")).toHaveAttribute(
+      "data-deck-icon",
+      personalDeck.iconId,
     );
     await standardHeading.click();
     await expect(standardHeading).toHaveAttribute("aria-expanded", "false");
@@ -165,8 +181,9 @@ for (const [locale, width] of [
     expect(deckRows[0].left).toBe(deckRows[1].left);
     expect(deckRows[0].width).toBe(deckRows[1].width);
     expect(deckRows[0].bottom).toBeLessThan(deckRows[1].top);
-    await expect(trigger.locator("svg").first()).toHaveClass(
-      /lucide-user-round/,
+    await expect(trigger.locator(".deckIcon")).toHaveAttribute(
+      "data-deck-icon",
+      personalDeck.iconId,
     );
     await expect(trigger).toBeFocused();
     await trigger.press("ArrowDown");
