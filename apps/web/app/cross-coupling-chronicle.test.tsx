@@ -60,7 +60,7 @@ it.each(["de", "en", "fr"] as const)(
         expect(label).toContain(outgoingName);
         expect(label.match(/ICE 1/g)).toHaveLength(2);
         expect(label).toContain("↔");
-        expect(label).toMatch(/2 (Credits|credits|crédits)/);
+        expect(label).toMatch(/\b1 (?:Credit|credit|crédit)s?\b/);
         expect(label).not.toMatch(/ice_move_|undefined/);
       }
       expect(
@@ -83,7 +83,10 @@ it.each(["de", "en", "fr"] as const)(
               <LegalActionsPanel
                 cardPreview={{
                   cardDetailsById: {},
-                  cardDetailRequests: { failedDetailIds: new Set(), requestCardDetail: () => {} },
+                  cardDetailRequests: {
+                    failedDetailIds: new Set(),
+                    requestCardDetail: () => {},
+                  },
                   displayMode: "placeholder",
                   onFocusCard: () => {},
                 }}
@@ -168,7 +171,7 @@ it.each(["de", "en", "fr"] as const)(
           expect(item.title).toContain(incomingName);
           expect(item.title).toContain(outgoingName);
           expect(item.title).toMatch(/dauerhaft|permanently|définitivement/);
-          expect(item.title).toMatch(/2 (Credits|credits|crédits)/);
+          expect(item.title).toMatch(/\b1 (?:Credit|credit|crédit)s?\b/);
           expect(html).toContain(incomingName);
           expect(html).toContain(outgoingName);
         } else if (kind === "declined") {

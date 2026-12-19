@@ -13,6 +13,7 @@ import type { State, StudioStore } from "./store.ts";
 type ReviewContext = Pick<
   StudioStore,
   | "catalog"
+  | "bindReview"
   | "saveEdition"
   | "workflow"
   | "basicDesignState"
@@ -78,6 +79,7 @@ export function startSetReview(
     ? textValue(p.objective, "Prüffrage", 3000)
     : "Prüft Balance, überstarke Karten, funktionale Duplikate, Gegenspiel und Zusammenhalt des Sets.";
   store.saveEdition(edition);
+  store.bindReview(edition, set.id);
   if (state.run) (state.previousRuns ??= []).push(state.run);
   state.run = {
     id: randomUUID(),
@@ -162,6 +164,12 @@ export function workspace(store: WorkspaceContext) {
     ),
     archive,
     designSets: [...designSets.values()],
+    reviewProjects: Object.fromEntries(
+      projectSets(
+        { sessions: snapshot.basicDesignOrders, currentId: null },
+        snapshot.setProject?.project.id,
+      ),
+    ),
     designEditions: snapshot.basicDesignOrders.flatMap((order) =>
       order.edition && !order.sourceOrderId
         ? [{ edition: order.edition, title: order.title ?? order.set.title }]
@@ -259,11 +267,12 @@ export function designOptions(store: WorkspaceContext) {
       return {
         id,
         ...(registered ? { edition: pool.digest } : {}),
-        targets: targets.map(({ id, title, side, cardType }) => ({
-          id,
-          title,
-          side,
-          cardType,
+        targets: targets.map((target) => ({
+          id: target.id,
+          title: target.title,
+          side: target.side,
+          cardType: target.cardType,
+          ...("number" in target ? { number: target.number } : {}),
         })),
       };
     });

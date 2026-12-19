@@ -252,6 +252,9 @@ export type StudioEvent = {
   message: string;
 };
 export type Snapshot = {
+  recommendations?: ReturnType<
+    typeof import("./review-recommendations.ts").reviewRecommendations
+  >;
   basicDesign: BasicDesignSession | null;
   basicDesignCards: BasicDesignCard[];
   basicDesignOrders: BasicDesignSessionView[];
@@ -328,6 +331,7 @@ export type Command = {
   expectedRevision: number;
   command:
     | "start_set_review"
+    | "decide_recommendation"
     | "start_basic_design"
     | "import_original_cards"
     | "reconcile_basic_design"

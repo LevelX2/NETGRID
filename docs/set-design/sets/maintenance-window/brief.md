@@ -1,26 +1,21 @@
 # Maintenance Window: gemeinsamer Setbrief
 
-Stand: 2026-12-05
+Stand 19.12.2026
 
-Der [Entwurf für 166 Karten](cost-curve-draft.md) vom 18.12.2026 bündelt
-62 vorgeschlagene Änderungen und 12 neue Karten zur Prüfung. Bis zur
-Freigabe bleiben die spielbaren CardSpecs maßgeblich.
+**Wartungsfenster hat 166 aktive Karten**, je 83 für Korp und Runner.
+Die Drucknummern reichen von MW-C01 bis MW-C83 und MW-R01 bis MW-R83.
+Der [CardSpec-Importindex](../../../../packages/cards/src/generated/card-spec-import-index.ts)
+führt den Bestand. Die aktuellen CardSpecs bestimmen Regeln und Werte.
+Der [Kartenvertrag](../../../architecture/card-rules/maintenance-window-pilot-contract.md)
+und die gemeinsamen Mechanikregeln erläutern ihre Umsetzung.
 
-Die Entwurfsänderungen betreffen ausschließlich Wartungsfenster. Die fünf
-anderen Sets sind abgeschlossene Fremdentwicklungen und dienen als feste
-Vergleichsgrundlage. Deutsche Übersetzungen bleiben davon unberührt.
-Im Entwurf ersetzt die Nemesis-Abwehrzentrale (MW-C36) die bisherige
-Operation „Danke für Ihren Besuch“. Die Transferregel unten beschreibt
-für diese Karte weiterhin den spielbaren Bestand.
+Der [Kostenentwurf vom 18.12.2026](cost-curve-draft.md) beschreibt den Weg
+vom damaligen 154er-Bestand zur Erweiterung. Seine Vorschläge und die
+älteren Bestandszahlen sind historisch. MW-C36 ist heute der Datenknoten
+**Nemesis-Abwehrzentrale**. Die frühere Operation „Danke für Ihren Besuch“
+gehört nicht mehr zum Set. Die fünf übrigen Sets dienen als Vergleichspool.
 
-Führender Brief für Wartungsfenster und seinen spielbaren Kartenbestand.
-Die 100 aktiven CardSpecs führen die heutigen
-Kartenregeln; ältere Kandidaten sind Anregungen. Der
-[Kartenvertrag](../../../architecture/card-rules/maintenance-window-pilot-contract.md)
-und die gemeinsamen Mechanikregeln führen den aktuellen Umsetzungsstand.
-Nutzerentscheidungen und aktuelle Regel- und Engineverträge führen bei Konflikten.
-
-## Ersatzteile verwerten im Entwurf
+## Ersatzteile verwerten
 
 Wer ein Ersatzteil verwertet, nimmt es von der Karte, auf der es liegt.
 Ein Ersatzteil der Korp kommt offen ins Archiv, ein Ersatzteil des Runners
@@ -33,16 +28,12 @@ eines offenen Ersatzteils beider Seiten, unabhängig vom angegriffenen Fort.
 Auch die Reservehalle Delta im Punktebereich kommt infrage. Der Verkauf
 am Graumarkt am Ring entfernt das Ersatzteil weiterhin aus dem Spiel.
 
-## Mittelfristiger Ausbau und spielbarer Grundbestand
+## Umfang und Planungsrahmen
 
-Der Nutzer bestätigt Proteus am 02.12.2026 als mittelfristige Vergleichsgröße:
-ungefähr 150 Karten, mit 154 als Planungsziel und 140 bis 170 als Arbeitsrahmen.
-Das Set soll zunehmend selbst eine breite Abdeckung der üblichen Funktionen
-bieten, besonders verlässliche Finanzierung auf beiden Seiten. Die 32 zusätzlichen
-Karten der beauftragten Ergänzungsrunde sind freigegeben
-und umgesetzt. Zusätzlich sind die drei beauftragten Karten zur beschleunigten
-Entwicklung umgesetzt: Ein Stempel reicht, Kern & Söhne und Linie Neun. Daraus
-folgt kein Auftrag für weitere Karten.
+Als Vergleichsgröße dient Proteus mit 154 Karten. Der bestätigte Rahmen
+von 140 bis 170 Karten ist mit 166 erreicht. Einen automatischen Auftrag
+zum Auffüllen gibt es nicht. Der Bestand soll die üblichen Deckfunktionen
+breit abdecken, insbesondere verlässliche Finanzierung für beide Seiten.
 
 Die strukturierte Zielvorgabe gehört zu diesem Setbrief. Der Controller
 bindet sie an dieselbe Briefrevision wie die fachlichen Erläuterungen;
@@ -52,15 +43,10 @@ einzelne Agentenaufträge und Browserbefehle überschreiben sie nicht.
 {"target":{"preferred":154,"min":140,"max":170}}
 ```
 
-- Der bisherige Grundausbau mit ungefähr **60 unterschiedlichen Karten**
-  und Spielraum **50 bis 70** ist mit **65 implementierten Karten** erreicht:
-  32 Korp- und 33 Runnerkarten. Mit den 32 inzwischen freigegebenen und
-  umgesetzten Ergänzungen sowie Ein Stempel reicht, Kern & Söhne und
-  Linie Neun erreichte das Set 100 Karten. Sieben weitere einzeln beauftragte
-  Karten ergänzen den aktuellen Bestand auf **107 Karten**. Der
-  generierte CardSpec-Importindex führt den tatsächlichen Bestand.
-- Das Set wird gemeinsam mit **Originalset, Proteus und Classic** betrachtet
-  und ausbalanciert. Die üblichen Deckregeln bleiben bestehen.
+- Die früheren Stufen mit 65, 100, 107 und 154 Karten bezeichnen
+  abgeschlossene Ausbauschritte.
+- Das Set wird zusammen mit Originalset, Proteus, Classic, Chrysalid Matrix
+  und Repeat Intrusion Patterns betrachtet. Die üblichen Deckregeln bleiben bestehen.
 - Die **24 importierten Vorentwürfe** bleiben Anregungsquellen. Ihre Texte
   ersetzen keine aktuelle CardSpec. Ein Ergänzungsauftrag verändert oder
   eröffnet vorhandene Karten nur bei ausdrücklicher Auswahl erneut.
@@ -78,16 +64,14 @@ belegen jeweils ihren eigenen Gegenstand.
 
 ## Bestand, Freigaben und Erprobung
 
-Die 32 Ergänzungskarten sind nach der menschlichen Auswahl regulär umgesetzt,
-einschließlich Regelanbindung, erforderlicher KI-Auswahlauflösung, eigener
-Illustrationen und vollständiger deutscher und englischer Kartenbilder.
-Die zuletzt freigegebenen 18 Grunddesigns sind vollständig abgeschlossen.
+Der heutige Umfang schließt die Ergänzungsrunden und die Karten zur
+beschleunigten Entwicklung ein. Die [Deckbibliothek](../../../architecture/deck-library/README.md)
+dokumentiert die jeweiligen Deckversionen und Spielnachweise.
 
 Die nächsten Feinabstimmungen sollen anhand tatsächlicher Spiele erfolgen.
 Fokussierte Engine-, KI- und Darstellungsprüfungen belegen ihre jeweils
 geprüften Abläufe; sie sind keine gespielten Balancepartien. Änderungen
 werden an den aktiven CardSpecs und den gemeinsamen Mechanikownern geprüft.
-Aus dem mittelfristigen Ziel folgt kein selbstständiger weiterer Kartenauftrag.
 
 Überlastung/Wartung und Verschleiß/Reparatur bleiben prägende Mechanikfamilien.
 Träger, Unterstützung, Verbindungen und Antworten sollen auf beiden Seiten
@@ -103,17 +87,15 @@ zweckgebundene Vorräte erfüllen unterschiedliche Rollen. Reiner Geldentzug,
 Karten-/Aktionsvorteile und günstigere Breakereigenschaften ersetzen keine
 allgemein verfügbare Finanzierung.
 
-Der Bestand enthält mit Sicherheit zahlt sich aus, Rechenzeit zu vermieten,
-Nur eine Kleinigkeit und Lena zahlt pünktlich zusätzliche Geldquellen.
+Zu den Geldquellen gehören „Sicherheit zahlt sich aus“, „Rechenzeit zu vermieten“,
+„Nur eine Kleinigkeit“ und „Lena zahlt pünktlich“.
 Koffer für alle Fälle finanziert ausschließlich normale Wartung.
 Werte, Auslöser, Kosten und Einschränkungen führen die jeweiligen CardSpecs.
 
-Ein fester Transfer von zwei gegnerischen Credits verlangt vor der Zahlung
-mindestens zwei vorhandene Gegencredits. Danke für Ihren Besuch knüpft an
-einen Runbeginn im letzten Runnerzug an; Falsch zugestellt an eine
-ICE-Installation im letzten Korpzug. Ein tatsächlicher ICE-Rez während eines
-Runs ist keine Installation im vorherigen Korpzug. Diese Transfers erzeugen
-keine unabhängigen zwei Credits bei unzureichendem gegnerischem Vorrat.
+**Falsch zugestellt (MW-R36)** verlangt mindestens zwei Korpcredits und
+mindestens ein installiertes ungerezztes ICE der Korp. Die Korp verliert
+zwei Credits, der Runner erhält zwei. Ausschlaggebend ist der aktuelle
+Zustand. Der Installationszeitpunkt spielt keine Rolle.
 
 ## Prägende Karten und Raritäten
 
@@ -125,12 +107,12 @@ und konkrete Gegenmöglichkeiten müssen benannt und erprobt werden. Für diese
 Karten werden im Setgerüst ausdrücklich Plätze vorgesehen.
 
 Die [globalen Designvorgaben](../../knowledge/set-design-defaults.md) führen
-die Raritätsprofile und Bestandsvergleiche. Für Maintenance Window gilt als
-Arbeitsgerüst die Erweiterungsmischung **3:2:2**; bei 60 Karten ungefähr
-**26 Common, 17 Uncommon und 17 Rare**; beim mittelfristigen Ziel von 154
-Karten entspricht dies **66 Common, 44 Uncommon und 44 Rare**. Die drei bis vier prägenden Karten
-bilden darin ein eigenes Gestaltungsziel. Eine begründete Anpassung an die
-Setfunktion bleibt möglich.
+die Raritätsprofile und Bestandsvergleiche. Die Erweiterungsmischung
+**3:2:2** dient als Orientierung. Der aktuelle Bestand von 166 Karten
+enthält **66 Common, 45 Uncommon und 55 Rare**. Bei einer Setprüfung
+ist zu beurteilen, welche Aufgaben die seltenen Karten übernehmen und
+ob die Verteilung diese Aufgaben unterstützt. Die drei bis vier prägenden
+Karten bilden ein eigenes Gestaltungsziel.
 
 ## Anwendung und Abweichungen
 
@@ -139,18 +121,16 @@ Punkte konkretisiert:
 
 | Bereich            | Festlegung für Maintenance Window                                                             |
 | ------------------ | --------------------------------------------------------------------------------------------- |
-| Setrolle und Pool  | Erweiterung für Originalset, Proteus und Classic.                                             |
-| Umfang             | 107 regulär implementierte Karten; keine weitere Ausbaurunde beauftragt.                      |
+| Setrolle und Pool  | Erweiterung im gemeinsamen Pool aller sechs regulären Sets.                                   |
+| Umfang             | 166 aktive Karten. Weitere Änderungen erfordern einen eigenen Auftrag.                        |
 | Zielgruppe         | Erfahrene NETGRID-Spieler; einzelne anspruchsvollere Wechselwirkungen erwünscht.              |
 | Prägende Karten    | Drei bis vier Karten mit neuen, innovativen Deckideen und spürbarer Stärke.                   |
 | Raritätsmischung   | Arbeitsgerüst 3:2:2; begründete Anpassung an die Setfunktion möglich.                         |
 | Motiv und Mechanik | Infrastruktur an der Belastungsgrenze; Grundfunktion, Leistungsspitze, Ausfall und Reparatur. |
 
-Der Zuschnitt der 32 Ergänzungskarten konkretisiert Umfang und Mechanikdichte
-für diese Erweiterung. Weitere Abweichungen von den globalen Defaults
-sind nicht festgelegt. Neue Abweichungen werden hier mit betroffener Vorgabe, Ersatz
-und gestalterischem Grund ergänzt. Offene Punkte der zweiten Fragerunde
-bleiben offen und überschreiben keine Defaults.
+Die frühere Runde mit 32 Ergänzungskarten ist abgeschlossen. Neue
+Abweichungen werden hier mit betroffener Vorgabe, Ersatz und
+gestalterischem Grund ergänzt.
 
 ## Aktuelle Karten als Ausgangspunkt
 
@@ -161,31 +141,28 @@ Die frühere Bezeichnung Integritätsanker und ihre Stärkesenkungsabschirmung
 beschreiben die heutige Kalibrierstation nicht.
 
 - **Lastregler (624):** örtlicher Begegnungsschub, anschließender Verschleiß
-  desselben ICE und gezielte Reparatur; führend ist der
+  desselben ICE und gezielte Reparatur gemäß dem
   [Verschleißvertrag](../../../architecture/card-rules/ice-strain.md).
-- **Kalibrierstation (672):** bei jedem tatsächlichen Rez erneute Wahl einer
-  ICE-Sorte; zwei Credits örtlicher Rezrabatt je passender aktiver Kopie.
-  Installation allein verlangt keine Wahl.
-- **Stellwerk (652):** bei Runbeginn je aktivem Exemplar zwei Credits für
-  eine dauerhafte Verschiebung eines eigenen gerezzten ICE von einem anderen
-  Fort an die äußerste Position. Upgrade – Region mit sofortigem Pflicht-Rez
-  bei Installation und dem normalen Ersetzen einer älteren örtlichen Region.
-  Andere gewöhnliche Upgrades dürfen bleiben; Stellwerke auf verschiedenen
-  Forts sind möglich. Nicht global einzigartig, ohne eigenen Wartungszustand
-  oder gemeinsame Zugbegrenzung. Name, Rez 2 und Trash 3 bleiben erhalten.
-- **Sicherheitszone (626):** stapelbares örtliches Upgrade ohne Region,
-  Rez 3 und Trash 3. Den genauen Schutzumfang führt die CardSpec.
-- **Auf Abruf (656):** endlicher Wertungsvorrat mit automatischem
+- **Kalibrierstation (672)** ist auf ein Exemplar pro Fort begrenzt. Bei
+  jedem tatsächlichen Rez wird die ICE-Sorte gewählt. Für diese Sorte gilt
+  am Fort ein Rezrabatt von zwei Credits. Zu Zugbeginn ist die Entfernung
+  eines Verschleißmarkers von einem solchen ICE möglich.
+- **Stellwerk (652)** ist eine Region mit Pflicht-Rez bei der Installation.
+  Bei Runbeginn kann die Korp für zwei Credits ein gerezztes ICE eines
+  anderen Forts dauerhaft an die äußerste Position dieses Forts verschieben.
+- **Sicherheitszone (626)** verteuert das Trashen anderer installierter
+  Datenknoten und Upgrades am selben Fort um drei Credits. Beim ersten
+  Trash einer anderen installierten Karte dort kann die Korp einmal pro Run
+  über alle Exemplare einen Credit für einen Netzwerkschaden zahlen.
+- **Auf Abruf (656)** bietet einen endlichen Vorrat mit automatischem
   Pflichtverbrauch für ICE-Rezkosten vor freiwilligen Quellen, ältere
-  Wertung zuerst. Reservestation bleibt ein freiwilliger endlicher Vorrat.
+  Wertung zuerst. Altes Serverrack ist ein freiwilliger endlicher Vorrat.
 - **Wir nennen das Effizienz (638):** Wertungscredits und zwei Credits beim ersten
   eigenen Überlastungsereignis je Seitenzug und gewerteter Kopie; Reparatur,
   Wiederholung oder fremde Karten setzen die Grenze nicht zurück.
 - **Tessa Ried, Disposition (683), Einmal durchwischen (684), In dieser Reihenfolge (685),
-  Narkose (686) und Störenfried (687):** gehören bereits zum Grundbestand
-  und gehören zum Grundbestand. Ihre aktuellen
-  Neuordnungs-, Bereinigungs-, Überlastungs- beziehungsweise Virusregeln
-  stammen aus den jeweiligen CardSpecs.
+  Narkose (686) und Störenfried (687)** gehören zum Grundbestand.
+  Ihre aktuellen Regeln stammen aus den jeweiligen CardSpecs.
 
 Die gemeinsamen Regeln für Überlastung/Wartung und Verschleiß/Reparatur
 werden dem Studio vollständig und inhaltsgebunden übergeben. Neue Entwürfe
@@ -195,30 +172,16 @@ an ihre tatsächlich geprüfte Kartenfassung gebunden.
 
 ## Wir kennen deine Freunde (MW-C30)
 
-Im [Entwurf](cost-curve-draft.md) kostet die Graue Operation weiterhin 2 Credits.
-Die Korp trasht wahlweise 1 offen installierten Kontakt oder Cyberpunk des
-Runners oder sieht sich dessen Hand an. Beide Modi sind ohne vorherigen Run
-und ohne Tag verfügbar. Die [Subtypprüfung](subtype-review.md) zeigt die Ziele.
-
-### Spielbarer Bestand
-
-Die bestätigte Überarbeitung ersetzt die bisherige Vier-Ressourcen-Schwelle:
-Wir kennen deine Freunde kostet **2 Credits** und ist nach
-**mindestens 3 begonnenen Runs im letzten Runnerzug** spielbar. Die Korp
-trasht genau eine installierte Ressource ihrer Wahl; verdeckte Ressourcen
-sind ausdrücklich zulässige Ziele. Auch erfolglose und abgebrochene Runs
-zählen. Es gibt keine zusätzliche Tagbedingung und keine Begrenzung auf
-ein Exemplar pro Zug.
-
-Die Run-Schwelle soll dem Runner eine Entscheidung über weiteren Angriffsdruck
-geben. Zwei Credits sind der gewählte Ausgangswert für die starke
-Spielbedingung; eine bestätigte Balance oder Einsatzhäufigkeit folgt daraus
-nicht. Die produktive CardSpec führt den DE-/EN-Regeltext und die Mechanik.
+Die Graue Operation kostet zwei Credits. Die Korp wählt zwischen dem
+Trashen einer offen installierten Ressource mit dem Subtyp Kontakt oder
+Cyberpunk und der Einsicht in die Runnerhand. Die Einsicht bleibt auch
+ohne geeignetes Trashziel verfügbar. Es gibt keine Voraussetzung bezüglich
+vorheriger Runs oder Tags. Verdeckte Ressourcen sind keine Ziele.
 
 ## Erweiterung und spätere Spielumgebungen
 
-Der bestätigte Auftrag ist eine Erweiterung für den gemeinsamen Pool aus
-Originalset, Proteus und Classic. Das Team prüft, welche Deckideen das Set
+Die ursprüngliche Planung ging von Originalset, Proteus und Classic aus.
+Heute prüft das Team im Pool aller sechs Sets, welche Deckideen das Set
 in dieser Umgebung ermöglicht und welche Funktionen vorhandene Karten
 bereitstellen. Ein eigenes Pflichtziel für vollständige Spielbarkeit allein
 aus den neuen Karten entsteht daraus nicht.
@@ -307,7 +270,7 @@ Der Nutzerauftrag vom 02.12.2026 ergänzt die Bildrichtung: Die bisher mehrfach
 ähnlich gezeigte kurzhaarige Frau in violetter Arbeitskleidung wird nicht als
 wiederkehrende Hauptfigur fortgeführt. Personenmotive variieren bewusst ihre
 Figuren. Bei Lichtbogenlampe, Phantomsender, Aster B-3, Aktentresor,
-Reservestation und Stellwerk bleibt der charakteristische Gegenstand klar
+Altes Serverrack und Stellwerk bleibt der charakteristische Gegenstand klar
 erkennbar; diese Überarbeitung kommt ohne Personen aus. Zusammenhalt
 entsteht durch Bildsprache und Welt, nicht durch dieselbe Person auf vielen
 Karten.

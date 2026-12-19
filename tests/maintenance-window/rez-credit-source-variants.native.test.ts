@@ -161,6 +161,7 @@ it.each([
 
 it("spends an exposed optional root reserve before scored credits independently of either empty consequence", () => {
   const f = reserveFixture({ agendas: 1, station: true, cash: 0 });
+  expect(f.state.cardInstances[f.station!]!.counters?.bit).toBe(3);
   const original = registry.cardImplementationForDefinitionId;
   vi.spyOn(registry, "cardImplementationForDefinitionId").mockImplementation(
     (id) => {
@@ -208,6 +209,10 @@ it("spends an exposed optional root reserve before scored credits independently 
     state = result.state;
   }
   expect(state.cardInstances[f.ice]!.rezzed).toBe(true);
-  expect(state.cardInstances[f.station!]!.counters?.bit).toBe(2);
+  // This variant keeps the empty source installed, unlike the printed card.
+  expect(state.cardInstances[f.station!]!.counters?.bit ?? 0).toBe(0);
+  expect(state.corp.servers.some((s) => s.root.includes(f.station!))).toBe(
+    true,
+  );
   expect(state.cardInstances[f.agendas[0]!]!.counters?.bit).toBe(5);
 });

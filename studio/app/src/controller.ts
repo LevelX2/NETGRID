@@ -148,8 +148,7 @@ export class StudioController {
   tick(): void {
     if (this.stopped) return;
     this.store.heartbeat();
-    // Every domain write wakes dispatch. Only a genuinely idle workspace
-    // can wait indefinitely. Timed retries and running budgets keep polling.
+    // Domain writes wake dispatch. Leases and worker deadlines remain independent.
     if (
       this.quietRevision === this.store.dispatchRevision &&
       performance.now() < this.nextScan
@@ -166,6 +165,7 @@ export class StudioController {
       slot <
       (current.run?.limits.concurrency ?? 0) +
         (this.store.production?.workerRoot &&
+        !current.exclusiveReview &&
         current.run?.limits.concurrency === 3
           ? 1
           : 0);
@@ -206,6 +206,7 @@ export class StudioController {
         .finally(() => {
           deadline.dispose();
           this.active.delete(task.id);
+          this.quietRevision = -1;
           if (!this.store.closed) this.onChange();
         });
       // The promise is retained until completion; errors in persistence are fatal to this controller.
@@ -226,6 +227,21 @@ export class StudioController {
       !current.running &&
       !current.tasks.some((t) => t.status === "running")
     ) {
+      this.quietRevision = before;
+      this.nextScan = Infinity;
+    } else if (
+      current.exclusiveReview &&
+      this.store.dispatchRevision === before &&
+      current.run?.limits.maxMinutes === null &&
+      this.active.size > 0 &&
+      !current.tasks.some(
+        (t) =>
+          t.runId === current.run?.id &&
+          t.status === "queued" &&
+          t.retryAt !== undefined,
+      )
+    ) {
+      // Only a result or command can unblock the remaining review dependencies.
       this.quietRevision = before;
       this.nextScan = Infinity;
     } else if (

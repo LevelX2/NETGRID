@@ -46,6 +46,7 @@ it.each(["de", "en", "fr"] as const)(
       const top = state.runner.stack[0];
       const start = state.eventLog.length;
       const opened = play(state, sources[0]!);
+      expect(opened.runner.credits).toBe(state.runner.credits + 1);
       const completed =
         mode === "pay_credit" || mode === "take_tag"
           ? applyChoice(opened, "runner", mode)
@@ -80,11 +81,8 @@ it.each(["de", "en", "fr"] as const)(
               ? "Runner"
               : { de: "Du:", en: "You:", fr: "Vous" }[locale],
           );
-          expect(text).toMatch(
-            mode === "maintained"
-              ? /3.*(Credit|credit|crédit)/
-              : /1.*(Credit|credit|crédit)/,
-          );
+          expect(text).toMatch(/1.*(Credit|credit|crédit)/);
+          expect(text).not.toMatch(/3 (Credits|credits|crédits)/);
           if (mode === "empty") {
             expect(text).not.toMatch(/1 (Karte gezogen|card|carte piochée)/);
           } else {

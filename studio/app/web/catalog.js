@@ -2,6 +2,8 @@
 window.NetgridCatalog = {
   create({
     studioState,
+    basicDesignUI,
+    formDialog,
     el,
     field,
     input,
@@ -192,6 +194,266 @@ window.NetgridCatalog = {
       }
       return details;
     }
+    let filter = "open";
+    const reports = new Map();
+    const statusNames = {
+      open: "Offen",
+      deferred: "Zurückgestellt",
+      dismissed: "Verworfen",
+      design: "Grunddesign",
+      production: "Umsetzung",
+    };
+    function approve(row, drafts) {
+      const picker = select(
+        [
+          ["", "Entwurf wählen"],
+          ...drafts.map((card, i) => [
+            String(i),
+            card.current.sketch.workingTitle +
+              " · Fassung " +
+              card.current.number,
+          ]),
+        ],
+        "",
+        "review-draft",
+      );
+      const preview = el("div");
+      picker.onchange = () => {
+        preview.replaceChildren();
+        if (!picker.value) return;
+        const node = basicDesignUI.previewSketch(drafts[Number(picker.value)]);
+        node.open = true;
+        preview.append(node);
+      };
+      const note = input(
+        "text",
+        "Optionaler Hinweis zur Umsetzung",
+        "",
+        "review-note",
+      );
+      note.maxLength = 500;
+      formDialog(
+        "Zur Umsetzung freigeben",
+        row.category,
+        el(
+          "div",
+          "form-stack",
+          field("Welche Kartenfassung setzt diese Empfehlung um?", picker),
+          preview,
+          field("Hinweis zur Umsetzung", note),
+        ),
+        "Gewählte Fassung freigeben",
+        async () => {
+          if (!picker.value)
+            throw new Error(
+              "Bitte zuerst eine Kartenfassung auswählen und prüfen.",
+            );
+          const card = drafts[Number(picker.value)];
+          await command("approve_basic_design_card", {
+            setId: card.setId,
+            targetId: card.targetId,
+            versionHash: card.current.hash,
+            note: note.value.trim(),
+            recommendationId: row.id,
+          });
+          navigate("production");
+        },
+        true,
+      );
+    }
+    function recommendation(row, state) {
+      const details = el(
+        "details",
+        "catalog-provenance",
+        el("summary", "", row.category),
+      );
+      const body = el("div", "stack");
+      details.append(body);
+      const decide = (label, status) =>
+        button(
+          label,
+          async () => {
+            try {
+              opened.delete(row.id);
+              await command("decide_recommendation", {
+                recommendationId: row.id,
+                status,
+              });
+            } catch (e) {
+              setError(e.message);
+            }
+          },
+          "button button-subtle",
+          !canWrite(),
+        );
+      async function expand() {
+        if (!details.open) {
+          opened.delete(row.id);
+          return;
+        }
+        opened.add(row.id);
+        let task = state.tasks.find((t) => t.id === row.taskId);
+        if (!task) {
+          body.textContent = "Bericht wird geladen …";
+          try {
+            if (!reports.has(row.taskId))
+              reports.set(
+                row.taskId,
+                request("/api/runs/" + row.runId).then(
+                  (r) => r.tasks.find((t) => t.id === row.taskId)?.result,
+                ),
+              );
+            task = { result: await reports.get(row.taskId) };
+          } catch (e) {
+            reports.delete(row.taskId);
+            body.replaceChildren(
+              el("p", "form-error", e.message),
+              button("Erneut laden", expand),
+            );
+            return;
+          }
+        }
+        const finding = task.result?.findings[row.index];
+        if (!finding || finding.category !== row.category) {
+          body.textContent =
+            "Der gespeicherte Befund fehlt. Bitte den Arbeitsstand aktualisieren.";
+          return;
+        }
+        body.replaceChildren(
+          el("p", "catalog-copy", finding.observation),
+          el(
+            "p",
+            "catalog-copy",
+            el("strong", "", "Empfehlung · "),
+            finding.recommendation,
+          ),
+          el(
+            "details",
+            "",
+            el("summary", "", "Belege"),
+            el("p", "catalog-copy", finding.evidence),
+          ),
+        );
+        if (row.status !== "open") {
+          body.append(
+            row.orderId
+              ? el(
+                  "p",
+                  "text-muted",
+                  statusNames[row.status] + " · Auftrag " + row.orderId,
+                )
+              : decide("Wieder öffnen", "open"),
+          );
+          return;
+        }
+        const projects = Object.keys(state.reviewProjects).filter(
+          (id) =>
+            state.reviewProjects[id] === row.setId &&
+            !state.designSets.some((s) => s.id === id && s.originalImport),
+        );
+        const drafts = state.basicDesignCards.filter(
+          (c) =>
+            projects.includes(c.setId) &&
+            c.current &&
+            c.status === "awaiting_approval" &&
+            state.basicDesignOrders.some(
+              (o) =>
+                o.id === c.currentOrderId && o.status === "awaiting_approval",
+            ),
+        );
+        body.append(
+          el(
+            "div",
+            "button-row",
+            button(
+              "Ins Grunddesign übernehmen",
+              () =>
+                basicDesignUI.openStart({
+                  review: row,
+                  directives: [
+                    row.category,
+                    finding.observation,
+                    finding.recommendation,
+                  ].join("\n\n"),
+                }),
+              "button button-primary",
+              !canWrite() || !projects.length,
+            ),
+            button(
+              "Zur Umsetzung freigeben",
+              () => approve(row, drafts),
+              "button button-subtle",
+              !canWrite() || !drafts.length,
+            ),
+            decide("Zurückstellen", "deferred"),
+            decide("Verwerfen", "dismissed"),
+          ),
+        );
+        if (!drafts.length)
+          body.append(
+            el(
+              "p",
+              "text-muted",
+              projects.length
+                ? "Für die Umsetzung muss im Set ein Entwurf zur Freigabe vorliegen."
+                : "Für dieses Set fehlt ein Designprojekt.",
+            ),
+          );
+      }
+      details.ontoggle = expand;
+      if (opened.has(row.id)) details.open = true;
+      return details;
+    }
+    function recommendations(state, runs) {
+      const rows = state.recommendations;
+      const count = (status) => rows.filter((r) => r.status === status).length;
+      const choice = select(
+        Object.entries(statusNames).map(([id, label]) => [
+          id,
+          label + " (" + count(id) + ")",
+        ]),
+        filter,
+        "review-status",
+      );
+      choice.onchange = () => {
+        filter = choice.value;
+        render();
+      };
+      const body = el(
+        "div",
+        "panel-body stack",
+        field("Status der Empfehlungen", choice),
+      );
+      for (const run of runs) {
+        const group = rows.filter(
+          (r) => r.runId === run.id && r.status === filter,
+        );
+        if (!group.length) continue;
+        body.append(
+          el(
+            "h3",
+            "",
+            run.assessment.title +
+              " · " +
+              date(run.createdAt) +
+              " · " +
+              run.assessment.mode +
+              " " +
+              run.assessment.main.slice(0, 8),
+          ),
+          ...group.map((r) => recommendation(r, state)),
+        );
+      }
+      if (!count(filter))
+        body.append(
+          el("p", "text-muted", "Keine Empfehlungen mit diesem Status."),
+        );
+      return panel(
+        "Empfehlungen aus allen Setprüfungen",
+        body,
+        "Erst eine bestätigte Übergabe erzeugt einen Auftrag.",
+      );
+    }
     function view(review) {
       const state = studioState.snapshot;
       load();
@@ -241,7 +503,14 @@ window.NetgridCatalog = {
         field("Kartenstand", source),
         field("Set", sets),
       );
-      const root = el("div", "stack", selection);
+      const root = el(
+        "div",
+        "stack",
+        review && state.recommendations?.length
+          ? recommendations(state, runs)
+          : null,
+        selection,
+      );
       if (!loaded) {
         root.append(
           el("p", "info-line", error || "Kartenstand wird geladen …"),

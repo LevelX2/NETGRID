@@ -13,7 +13,9 @@ import {
   type LegalAction,
 } from "../../../packages/shared/src/index";
 
-export const VISITOR_TRANSFER = 695;
+import { cardSpec as operationSpec } from "../../../packages/cards/src/specs/maintenance-window/mw_c690_security-pays.card-spec";
+
+export const VISITOR_TRANSFER = operationSpec.identity.cardDefinitionId;
 export const visitorCorpDeck = {
   ...DEMO_DECKS.demo_corp_001,
   id: "visitor-transfer-corp",

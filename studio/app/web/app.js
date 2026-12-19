@@ -428,6 +428,15 @@
   function updateNavigationCounts() {
     const confirmed = activityConfirmed();
     const cards = snapshot ? basicDesignUI.cardCounts() : null;
+    const reviews = $("#nav-review-count");
+    const open = snapshot?.recommendations?.filter(
+      (row) => row.status === "open",
+    ).length;
+    reviews.textContent = open === undefined ? "–" : num(open) + " offen";
+    reviews.title =
+      "Offene Empfehlungen aus abgeschlossenen Setprüfungen" +
+      (confirmed ? "" : " · Aktualität unbestätigt");
+    reviews.dataset.state = confirmed ? "current" : "stale";
     for (const node of document.querySelectorAll("[data-card-phase]")) {
       const count = cards?.[node.dataset.cardPhase];
       const label =
@@ -1466,6 +1475,8 @@
   });
 
   const catalogUI = window.NetgridCatalog?.create({
+    basicDesignUI,
+    formDialog,
     studioState,
     el,
     field,

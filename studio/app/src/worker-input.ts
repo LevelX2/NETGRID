@@ -38,6 +38,7 @@ type Context = Pick<
   | "designDefaults"
   | "basicTargets"
   | "catalog"
+  | "reviewInput"
   | "referenceInput"
   | "projectAttention"
   | "chargeTime"
@@ -141,32 +142,38 @@ export function startWorkerAttempt(
     reviewEvidence: null,
     ...(task.execution ? { execution: task.execution.requested } : {}),
     setBrief: store.bundle.setBrief,
-    sourceContexts: [
-      ...store.bundle.authoringSources.map((rule) => ({
-        group: rule.group,
-        sourcePath: rule.sourcePath,
-        body: rule.body,
-      })),
-      ...new Map(
-        state.cards.map((c) => [
-          c.group,
-          {
-            group: task.workflow ? `imported-inspiration:${c.group}` : c.group,
-            sourcePath: c.sourcePath,
-            body: c.context,
-          },
-        ]),
-      ).values(),
-    ],
-    setOverview: task.workflow
-      ? store.projectOverview(state, workflow!, task)
-      : state.cards.map((c) => ({
-          id: c.id,
-          title: c.title,
-          side: c.side,
-          group: c.group,
-          body: c.body,
-        })),
+    sourceContexts: run.assessment
+      ? []
+      : [
+          ...store.bundle.authoringSources.map((rule) => ({
+            group: rule.group,
+            sourcePath: rule.sourcePath,
+            body: rule.body,
+          })),
+          ...new Map(
+            state.cards.map((c) => [
+              c.group,
+              {
+                group: task.workflow
+                  ? `imported-inspiration:${c.group}`
+                  : c.group,
+                sourcePath: c.sourcePath,
+                body: c.context,
+              },
+            ]),
+          ).values(),
+        ],
+    setOverview: run.assessment
+      ? []
+      : task.workflow
+        ? store.projectOverview(state, workflow!, task)
+        : state.cards.map((c) => ({
+            id: c.id,
+            title: c.title,
+            side: c.side,
+            group: c.group,
+            body: c.body,
+          })),
     task: {
       id: task.id,
       objective: task.objective,
@@ -240,8 +247,9 @@ export function startWorkerAttempt(
           }
         : null,
     dependencies,
-    environment:
-      role.id === "studio-quality"
+    environment: run.assessment
+      ? null
+      : role.id === "studio-quality"
         ? typeof environment === "function"
           ? environment()
           : environment
@@ -484,45 +492,11 @@ export function startWorkerAttempt(
   try {
     if (run.assessment) {
       const assessment = run.assessment;
-      const edition = store.catalog(assessment.edition);
+      Object.assign(input, store.reviewInput(assessment));
       input.assessment = assessment;
       input.instructions =
         task.objective +
-        " Nutze den gebundenen Stand und die fachlich einschlägigen Quellen aus sourceContexts. Dokumentiere konkrete Belege und offene Fragen.";
-      input.setOverview = edition.cards
-        .filter((c) => c.setId === assessment.setId)
-        .map((c) => ({
-          id: c.id,
-          title: c.title,
-          group: c.setId,
-          side: c.side!,
-          body: JSON.stringify({
-            number: c.number,
-            cardType: c.cardType,
-            origin: c.origin,
-            ...c.facts,
-          }),
-        }));
-      ensure(
-        input.setOverview.length === assessment.count,
-        "CARD_EDITION_CHANGED",
-        "Unvollständiger Prüfstand.",
-        409,
-      );
-      input.comparisons = edition.cards
-        .filter((c) => c.setId !== assessment.setId)
-        .map((c) => [
-          c.setId,
-          c.id,
-          c.title,
-          c.side,
-          c.cardType,
-          c.facts.rules ?? c.facts.sketch,
-          c.facts.characteristics,
-        ]);
-      input.sourceContexts = store.bundle.authoringSources.map(
-        ({ group, sourcePath, body }) => ({ group, sourcePath, body }),
-      );
+        " Nutze die gebundenen CardSpecs und die zur Frage passenden Quellen aus sourceContexts. Dokumentiere konkrete Belege und offene Fragen.";
       input.framework =
         "Theoretische Setprüfung am gebundenen Kartenstand. Keine Änderungen oder Freigaben.";
       input.setBrief = {
