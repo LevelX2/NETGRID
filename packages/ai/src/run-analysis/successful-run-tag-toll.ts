@@ -142,31 +142,36 @@ export function projectSuccessfulRunTagTolls(
       const hit = tagDamage(toll.tags);
       if (hit !== undefined && damage + hit > handAfterActionCost) {
         fundingGap = Math.max(fundingGap, -pay.credits);
-        Object.assign(budget, pay);
-        totalCost += toll.creditCost;
+        // The attempted payment is a funding deficit, not a completed
+        // access ledger. Preserve the last entirely paid path prefix.
         evidence.push(
           `successful_run_toll_funding_before_lethal_tag:${toll.source}:${fundingGap}`,
         );
+        break;
       } else receive(toll.tags);
     }
   }
-  if (selfTags > 0 && !unknown && firstReceipt) {
-    const avoid = quoteInstalledFixedTagAvoidance(
-      input.playerView.own.rig ?? [],
-      selfTags,
-      budget.traceEligibleCredits,
-      consumed,
-    );
-    if (avoid) {
-      spendTraceEligibleCredits(budget, avoid.cost);
-      totalCost += avoid.cost;
-      avoid.trashedSourceIds.forEach((id) => consumed.add(id));
-    } else receive(selfTags);
-  } else tags += selfTags;
+  // The safe path ends before an unaffordable lethal toll.
+  if (fundingGap === 0) {
+    if (selfTags > 0 && !unknown && firstReceipt) {
+      const avoid = quoteInstalledFixedTagAvoidance(
+        input.playerView.own.rig ?? [],
+        selfTags,
+        budget.traceEligibleCredits,
+        consumed,
+      );
+      if (avoid) {
+        spendTraceEligibleCredits(budget, avoid.cost);
+        totalCost += avoid.cost;
+        avoid.trashedSourceIds.forEach((id) => consumed.add(id));
+      } else receive(selfTags);
+    } else tags += selfTags;
+  }
   if (damage) evidence.push(`successful_run_first_tag_damage:${damage}`);
   return {
     path: {
       ...path,
+      ...(fundingGap > 0 ? { blocked: true, canReachAccess: false } : {}),
       successfulRunTollCredits: totalCost,
       creditsAfterPath: budget.credits,
       creditBudgetAfterPath: budget,
