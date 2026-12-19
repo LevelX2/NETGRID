@@ -422,12 +422,12 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       ).toBeVisible();
       const betaInvite = await createBrowserAccountInvite(
         alpha.page,
-        "stats_beta",
         "Statistik Beta",
       );
       await activateBrowserAccount(
         beta.page,
         betaInvite,
+        "stats_beta",
         passwordB,
         "Statistik Beta",
       );
@@ -850,7 +850,7 @@ async function loginBrowserAccount(
 ): Promise<void> {
   await page.goto(BASE_URL);
   await page.getByRole("button", { name: "Account", exact: true }).click();
-  await page.getByLabel("Anmeldename", { exact: true }).fill(loginName);
+  await page.getByRole("textbox", { name: "Anmeldename", exact: true }).fill(loginName);
   await page.getByLabel("Passwort", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Anmelden", exact: true }).click();
   await expect(
@@ -860,8 +860,7 @@ async function loginBrowserAccount(
 
 async function createBrowserAccountInvite(
   page: import("@playwright/test").Page,
-  loginName: string,
-  displayName: string,
+  note: string,
 ): Promise<string> {
   const administration = page.locator("details.accountSegment").filter({
     has: page.getByText("Administration", { exact: true }),
@@ -871,30 +870,34 @@ async function createBrowserAccountInvite(
     await administration.locator("summary").click();
   await expect(administration).toHaveAttribute("open", "");
 
-  const form = administration.locator("form").filter({
-    has: page.getByRole("heading", { name: "Account einladen", exact: true }),
-  });
-  await form.getByLabel("Anmeldename", { exact: true }).fill(loginName);
-  await form.getByLabel("Anzeigename", { exact: true }).fill(displayName);
+  const form = administration.locator(".invitationComposer");
+  await expect(form.getByLabel("Anmeldename")).toHaveCount(0);
+  await form.getByLabel("Notiz (optional)").fill(note);
   await form
-    .getByRole("button", { name: "Einladungslink erzeugen", exact: true })
+    .getByRole("button", { name: "Einladung erstellen", exact: true })
     .click();
-  const invite = page.getByLabel("Einmaliger Link", { exact: true });
-  await expect(invite).toHaveValue(/\?invite=/);
+  const invite = administration.getByLabel("Einmaliger Link", { exact: true });
+  await expect(invite).toHaveValue(/#invite=/);
   return invite.inputValue();
 }
 
 async function activateBrowserAccount(
   page: import("@playwright/test").Page,
   inviteUrl: string,
+  loginName: string,
   password: string,
   displayName: string,
 ): Promise<void> {
   await page.goto(inviteUrl);
-  await page.getByRole("button", { name: "Account", exact: true }).click();
-  await page.getByLabel("Neues Passwort", { exact: true }).fill(password);
-  await page
-    .getByRole("button", { name: "Account aktivieren", exact: true })
+  const form = page
+    .locator("form")
+    .filter({ has: page.getByLabel("Einladungscode") });
+  await form.getByLabel("Anmeldename", { exact: true }).fill(loginName);
+  await form.getByLabel("Anzeigename", { exact: true }).fill(displayName);
+  await form.getByLabel("Neues Passwort", { exact: true }).fill(password);
+  await form.getByLabel("Passwort wiederholen", { exact: true }).fill(password);
+  await form
+    .getByRole("button", { name: "Konto erstellen", exact: true })
     .click();
   await expect(
     page.getByRole("heading", { name: displayName, exact: true }),

@@ -157,15 +157,31 @@ Browseranmeldung. Ein erneuter Bootstrap wird serverseitig abgewiesen.
 
 ## Einladungen und Resets
 
-Administratoren erzeugen Einladungen und Resetlinks über die Accountoberfläche
-beziehungsweise die geschützten Admin-Endpunkte. Auf dem
-[Ubuntu-VPS](linux-release-output.md#anmeldung-und-einladungen) wählt
-der Empfänger den Spielernamen bei der Registrierung. Die Administration
-erstellt beliebig viele unabhängige Einmalcodes ohne vorab reservierte
-Konten. Erst bei erfolgreicher Einlösung werden der Code beansprucht und
-das Konto mit Passwortprüfwert in einer Transaktion gespeichert.
+Bei **NETGRID Lokal/LAN** und auf dem **NETGRID-Webserver** gilt im Modus
+`invite_only` derselbe Ablauf. Unter **Profil → Administration** kann der
+Administrator eine private Notiz mit bis zu 160 Zeichen eintragen und
+**Einladung erstellen** wählen. **Link kopieren** und **Code kopieren**
+geben zwei Wege zu derselben Registrierung. Vor dem Verlassen der Ansicht
+einen davon sichern. Wer den Code erhält, kann ihn einmal einlösen.
+Die Notiz bleibt in der Verwaltung des Ausstellers. Die Liste zeigt Status
+und Erstellungszeit, nach der Einlösung auch Anmeldenamen und Zeitpunkt.
 
-Im Profil `private_internet` gilt für frei wählbare Namen ein unbefristeter
+Der Link öffnet die Registrierung mit eingetragenem Code. Für die manuelle
+Eingabe lokal unter **Account → Konto erstellen** den Code einfügen, auf
+dem Webserver **Einladung einlösen** wählen. Der Spieler wählt seinen
+Anmeldenamen und kann den damit vorbelegten Anzeigenamen ändern. Danach
+gibt er das Passwort zweimal ein. Der Anmeldename muss innerhalb der
+Installation nach Normalisierung und unabhängig von Groß- und Kleinschreibung
+eindeutig sein. Bei einem Konflikt bleibt der Code gültig. Erst die
+erfolgreiche Registrierung erstellt das Konto und verbraucht die Einladung
+in derselben Transaktion.
+
+Bei **NETGRID Lokal/LAN** bleibt die Passwortwiederherstellung beim
+Administrator. Unter **Passwort-Reset** erzeugt er mit dem Anmeldenamen
+einen einmaligen Link und den zugehörigen Code. Die lokalen Modi `simple`
+und `protected` behalten ihren eigenen Zugang ohne Einladung.
+
+Neue Einladungen in beiden Installationen erzeugen einen unbefristeten
 Einmallink. In `account_registration_invites` bedeutet `expires_at IS NULL`
 unbefristet. Die Umstellung bestehender Tabellen erfordert SQLite mit
 `ALTER COLUMN expires_at DROP NOT NULL` (geprüft mit SQLite 3.54.1).
@@ -183,17 +199,17 @@ Eine Löschung erfordert zusätzlich `confirmDelete: true`. So kann die
 Löschung eines offenen Links kein inzwischen registriertes Konto entfernen.
 Administratorkonten sind von diesen Aktionen ausgenommen.
 
-Für den lokalen Betrieb mit vorgegebenem Namen gibt es zusätzlich diese Befehle
+Auf der Konsole bezeichnet `--by` den Anmeldenamen des aktiven Administrators,
+der die Einladung in seiner Übersicht verwaltet. Die Notiz ist optional.
+Der Resetbefehl nimmt den Anmeldenamen des betroffenen Spielers entgegen.
 
 ```powershell
-corepack pnpm account:auth -- invite runner1 "Runner Eins"
+corepack pnpm account:auth -- invite --by admin "Freitagsrunde"
 corepack pnpm account:auth -- reset runner1
 ```
 
 Der jeweilige Rohwert wird genau einmal auf der Konsole ausgegeben. In SQLite
-liegt nur sein HMAC-Hash. Für die lokale Einladung mit vorgegebenem Namen
-gelten standardmäßig 72 Stunden, für einen Reset 2 Stunden. Beide lassen
-sich nur einmal einlösen.
+liegt nur sein HMAC-Hash. Ein Reset gilt standardmäßig zwei Stunden.
 
 ## Sicherheitsverhalten
 
@@ -346,9 +362,9 @@ Größenwerte ausweisen. Vollständige Statistikantworten gehören nicht in Logs
 
 ## Einladungen per E-Mail
 
-Im Kontomodus `invite_only` können Administratoren eine einzelne
+Auf dem NETGRID-Webserver können Administratoren im Modus `invite_only` eine
 Empfängeradresse angeben und **Einladung per E-Mail senden** wählen.
-**Einladungslink erstellen** erzeugt weiterhin ausschließlich einen Link.
+**Einladung erstellen** zeigt Link und Code ohne Versand an.
 Ohne SMTP-Konfiguration bleibt der manuelle Ablauf verfügbar.
 Die Mail enthält den Link und denselben Einmalcode als Text. Die Sprache
 folgt der Oberfläche des einladenden Administrators (DE/EN/FR).
@@ -360,10 +376,10 @@ Die Administration legt die Einladung wie beim Kopieren an. Danach
 übergibt sie den Code, die Adresse und die Sprache im JSON-Body an
 `POST /api/account/admin/invites/email`. Der Server prüft Sitzung,
 Administratorrolle, Origin, CSRF, Anfragelimit, Aussteller und Gültigkeit.
-Er bildet die URL aus `NETGRID_WEB_BASE_URL` und dem Code. Im Internetprofil
-steht der Code im Fragment `/#invite=…`, bei lokalen Einladungen mit
-vorgegebenem Namen im bestehenden `/?invite=…`. Lokale Empfänger müssen
-den konfigurierten Webserver erreichen können.
+Er bildet die URL aus `NETGRID_WEB_BASE_URL` und dem Code. Die Einladung
+verwendet das Fragment `/#invite=…`. NETGRID Lokal/LAN bietet ausschließlich
+die manuelle Weitergabe an. Für den Link muss die LAN-Adresse vom Gerät des
+Empfängers erreichbar sein.
 
 Eine Bestätigung bedeutet, dass der SMTP-Server die Nachricht angenommen
 hat. Bei fehlender Bestätigung den Link kopieren oder in derselben Ansicht
@@ -406,7 +422,7 @@ SMTP bzw. außerhalb des Internetprofils bricht den Start ab. Lokal bleibt
 die Passwortverwaltung bei der Administration.
 
 - **Registrierung mit E-Mail** – Einladung öffnen, Adresse angeben und den Link in
-  der E-Mail innerhalb von 30 Minuten öffnen. Spielername und Passwort
+  der E-Mail innerhalb von 30 Minuten öffnen. Anmeldename, Anzeigename und Passwort
   werden erst dort festgelegt. Die Einladung bleibt bis zur erfolgreichen
   Registrierung verfügbar. Eine neue Versandanforderung nach Ablauf der
   Wartefrist entwertet den vorherigen Bestätigungslink. Bei Versandfehlern

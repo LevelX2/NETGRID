@@ -120,6 +120,8 @@ for (const mode of ["optional", "required", "off"]) {
       await expect(page.locator("#email")).toBeHidden();
       await expect(page.locator("#login")).toBeVisible();
       await expect(submit).toHaveText("Konto aktivieren");
+      await page.locator("#login").fill("Webspieler");
+      await expect(page.locator("#displayName")).toHaveValue("Webspieler");
       return;
     }
     if (mode === "optional") {
@@ -147,13 +149,22 @@ for (const mode of ["optional", "required", "off"]) {
     expect(page.url()).toBe(site + "/account-access");
     expect(posts).toHaveLength(0);
     await page.locator("#login").fill("Testname");
+    await expect(page.locator("#displayName")).toHaveValue("Testname");
+    await page.locator("#displayName").fill("Freier Name");
+    await page.locator("#login").fill("Testname2");
+    await expect(page.locator("#displayName")).toHaveValue("Freier Name");
     await page.locator("#password").fill(password);
     await page.locator("#repeat").fill(password);
     await submit.click();
     await expect(page.getByRole("status")).toContainText("vergeben");
     expect(posts.pop()).toEqual({
       path: "/api/account/email/activate",
-      body: { token: proof, loginName: "Testname", password },
+      body: {
+        token: proof,
+        loginName: "Testname2",
+        displayName: "Freier Name",
+        password,
+      },
     });
     await page.getByRole("button", { name: "Passwort vergessen?" }).click();
     await page.locator("#email").fill(email);
@@ -194,7 +205,7 @@ for (const mode of ["optional", "required", "off"]) {
       await expect.poll(() => posts.length).toBe(1);
       expect(posts.pop()).toEqual({
         path: "/api/account/invites/" + token + "/accept",
-        body: { loginName: "Robin", password },
+        body: { loginName: "Robin", displayName: "Robin", password },
       });
     }
     expect(errors).toEqual([]);

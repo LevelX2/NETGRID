@@ -167,6 +167,12 @@
   gap: 6px;
   min-width: 0;
 }
+.invitationManager .accountIssuedLink {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
 .accountIssuedLink label {
   display: grid;
   gap: 6px;

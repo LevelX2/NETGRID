@@ -1283,7 +1283,9 @@ export function createNetgridHttpServer(
       rateLimiter,
       maintenanceAuth,
       accountAuth,
-      options.invitationMailer,
+      deploymentConfig.profile === "private_internet"
+        ? options.invitationMailer
+        : undefined,
       options.issueReporter,
       accountDecks,
       accountMatchStartPreferences,
@@ -1767,7 +1769,7 @@ async function routeHttp(
           const accepted = await accountAuth.acceptInvite({
             inviteToken: "",
             verificationToken: token,
-            loginName: typeof body.loginName === "string" ? body.loginName : "",
+            ...invitationNames(body),
             password: typeof body.password === "string" ? body.password : "",
           });
           if (!accepted)
@@ -2139,7 +2141,7 @@ async function routeHttp(
       try {
         const accepted = await accountAuth.acceptInvite({
           inviteToken: decodeURIComponent(inviteAcceptRoute[1] ?? ""),
-          loginName: typeof body.loginName === "string" ? body.loginName : "",
+          ...invitationNames(body),
           password: typeof body.password === "string" ? body.password : "",
           ...(typeof body.deviceLabel === "string"
             ? { deviceLabel: body.deviceLabel }
@@ -2216,7 +2218,6 @@ async function routeHttp(
     }
 
     if (
-      deploymentConfig.profile === "private_internet" &&
       url.pathname === "/api/account/admin/invites" &&
       request.method === "GET"
     ) {
@@ -2271,11 +2272,7 @@ async function routeHttp(
         body.inviteToken,
         auth.account.accountId,
       );
-      if (
-        !invite ||
-        (invite.expiresAt === null) !==
-          (deploymentConfig.profile === "private_internet")
-      )
+      if (!invite || invite.expiresAt !== null)
         return sendJson(response, 409, accountRequestRejectedPayload());
       try {
         await invitationMailer({
@@ -2307,11 +2304,7 @@ async function routeHttp(
       /^\/api\/account\/admin\/invites\/(acct_inv_[a-f0-9]+)\/(block|unblock|delete)$/.exec(
         url.pathname,
       );
-    if (
-      deploymentConfig.profile === "private_internet" &&
-      manageInvite &&
-      request.method === "POST"
-    ) {
+    if (manageInvite && request.method === "POST") {
       if (!accountAuth)
         return sendJson(response, 503, accountUnavailablePayload());
       const body = await readJson(request);
@@ -2374,21 +2367,8 @@ async function routeHttp(
           return sendJson(response, 400, accountRequestRejectedPayload());
         response.setHeader("cache-control", "no-store");
         const created = await accountAuth.createInvite({
-          ...(deploymentConfig.profile === "private_internet"
-            ? {
-                chooseName: true as const,
-                note: typeof body.note === "string" ? body.note : "",
-              }
-            : {
-                loginName:
-                  typeof body.loginName === "string" ? body.loginName : "",
-                displayName:
-                  typeof body.displayName === "string" ? body.displayName : "",
-              }),
+          note: typeof body.note === "string" ? body.note : "",
           createdByAccountId: auth.account.accountId,
-          ...(typeof body.expiresInHours === "number"
-            ? { expiresInHours: body.expiresInHours }
-            : {}),
         });
         sendJson(response, 201, created);
       } catch (error) {
@@ -6071,6 +6051,13 @@ function accountRequestRejectedPayload(): {
       message: "Die Account-Anfrage wurde aus Sicherheitsgründen abgelehnt.",
     },
   };
+}
+
+function invitationNames(body: Record<string, unknown>) {
+  const loginName = typeof body.loginName === "string" ? body.loginName : "";
+  if (body.displayName === undefined) return { loginName };
+  if (typeof body.displayName !== "string") throw Error("display_name_invalid");
+  return { loginName, displayName: body.displayName };
 }
 
 function accountInputErrorPayload(

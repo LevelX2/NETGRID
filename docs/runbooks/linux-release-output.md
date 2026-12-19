@@ -413,11 +413,12 @@ Die Anmeldung allein setzt eine Partie am neuen Gerät nicht fort. Der lokale
 Windows-Start behält seinen bisherigen Kontomodus.
 
 Unter **Profil → Administration** bei Bedarf eine private Notiz mit bis zu
-160 Zeichen eintragen und **Einladungslink erstellen** wählen. Es gibt
-kein festes Kontingent. Jeden neuen Link mit **Link kopieren** vor dem
+160 Zeichen eintragen und **Einladung erstellen** wählen. Es gibt
+kein festes Kontingent. Link oder Code mit **Link kopieren** oder **Code kopieren** vor dem
 Verlassen der Ansicht sichern und nur der vorgesehenen Person übermitteln.
-Die Übersicht enthält keine kopierbaren Zugangsdaten. Wer den Link hat,
-kann bis zur ersten erfolgreichen Registrierung Namen und Passwort wählen.
+Die Übersicht enthält keine kopierbaren Zugangsdaten. Wer den Link oder Code hat,
+kann bis zur ersten erfolgreichen Registrierung Anmeldenamen, Anzeigenamen
+und Passwort wählen. Die Vorbelegung des Anzeigenamens lässt sich ändern.
 Ein belegter Name verbraucht den Link nicht.
 
 Ab Build `11726` haben diese Links kein Ablaufdatum. Beim Wechsel behalten
