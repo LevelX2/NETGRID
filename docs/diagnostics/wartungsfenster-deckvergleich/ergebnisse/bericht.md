@@ -19,7 +19,7 @@ Historischer Abbruchseed `fluss-1812-5-9` auf neuer Basis, außerhalb der Wertun
 Partielaufzeit: Median 54,2 s, Summe 8,15 Worker-Stunden; das ist keine Wandzeit.
 Maximal beobachteter Speicher eines Partieworkers: 1870 MiB.
 
-Die Einordnung und drei priorisierten Empfehlungen stehen im [Befund](../befund.md).
+Die Einordnung und drei priorisierten Empfehlungen stehen im [Befund](../befund.md). Die ergänzende [Lesefassung](partien-mit-nachpruefung.csv) markiert vier nach den KI-Fixes erneut gespielte Partien.
 
 ## Fünf Kennzahlen
 

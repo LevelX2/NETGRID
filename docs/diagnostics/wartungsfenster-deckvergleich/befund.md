@@ -72,3 +72,28 @@ Ziehfolge. A→B erfasst sämtliche Unterschiede zwischen zwei
 Softwareständen; B→C bei festen Gegnern isoliert die Listenänderung
 besser. Kleine Gegnerzellen und explorative gepaarte Tests sind
 keine allgemeine Aussage über die Spielstärke.
+
+## Lesefassung mit den vier Nachspielen
+
+Die [Lesefassung mit 420 regulären Ergebnissen](ergebnisse/partien-mit-nachpruefung.csv)
+verbindet die 416 regulären ursprünglichen Ergebnisse mit den vier
+[Resultaten aus PR #49](https://github.com/LevelX2/NETGRID/blob/d2d9bc1b1f116c390fab41ad352c1e48f17f70e5/docs/diagnostics/ai-abort-validation/after-fix-reruns.json).
+Die vier Zeilen sind mit „nach Fix nachgespielt“, dem tatsächlich
+verwendeten Commit und ihrem Ursprungsstatus markiert. Alle vier haben
+einen gültigen Replay-Nachweis. Nicht neu erfasste Laufzeiten,
+Speicherwerte und Spielverlaufsmetriken bleiben unverändert in der
+Originalauswertung oder leer in den neuen Zeilen.
+
+Die Korp-Siege steigen von 205 auf 209; die Runner-Siege bleiben bei
+211. Schichtwechsel hätte in der Lesefassung 28 statt 26 Siege im
+Sechserfeld, weil die zwei ausgefallenen Partien gegen Big Dig hinzukommen.
+Beim B/C-Vergleich kommt für Noch eine Tür ein zusätzlicher günstiger
+Siegerwechsel gegen Umweg übers Archiv hinzu. Ein Korp-Sieg kommt im
+Kreuzspiel Y hinzu. Die direkten B/C- und frischen HB/HC-Vergleiche
+für Zoll oder Zunder und das direkte 5:5 von Gestohlenes Feuer gegen
+Schichtwechsel ändern sich nicht. Die Empfehlungen bleiben bestehen.
+
+Reproduzieren: GitHub-Datei aus PR #49 wie oben gebunden beziehen und
+`python nachpruefung.py ergebnisse/partien.csv after-fix-reruns.json ergebnisse/partien-mit-nachpruefung.csv`
+im Auftragsordner ausführen. Die reguläre Datei `partien.csv` und die
+fünf Kennzahlen der fixierten Serie ändern sich dabei nicht.
