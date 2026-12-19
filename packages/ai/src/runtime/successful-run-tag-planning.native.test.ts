@@ -170,6 +170,7 @@ it.each([
 it.each([
   { copies: 0, credits: 0, hand: 3, funding: 0 },
   { copies: 2, credits: 0, hand: 3, funding: 2 },
+  { copies: 2, credits: 1, hand: 3, funding: 1 },
   { copies: 2, credits: 2, hand: 3, funding: 0 },
 ])(
   "prices the successful-run phase before access ($copies agendas, $credits credits)",
@@ -208,6 +209,13 @@ it.each([
     if (funding) {
       expect(target.pathPassability).toBe("blocked_unpayable");
       expect(target.recommendation).toBe("gain_credits_first");
+      expect(target.routeQuote).toMatchObject({
+        knownCost: 2,
+        guaranteedKnownCost: 2,
+        availableCredits: credits,
+      });
+      // Prospective cost never consumes the actual, nonnegative balance.
+      expect(target.creditsAfterRun).toBe(credits);
     } else if (credits) {
       expect(target.pathCost).toBe(2);
       expect(target.creditsAfterRun).toBe(0);

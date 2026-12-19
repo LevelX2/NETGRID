@@ -6227,6 +6227,13 @@ Kann der Runner eine Maut mit tödlicher Tag-Alternative nicht bezahlen,
 endet die nachgewiesene sichere Linie vor der unbezahlten Maut. Die
 Finanzierungslücke bleibt als eigener Bedarf erhalten; das Ledger enthält
 nur den vollständig bezahlten Präfix, keinen negativen Kreditstand.
+Ist die offene Maut die letzte Erfolgsverpflichtung ohne anschließenden
+Selbsttag, kann die Routenauskunft den vollständigen Finanzierungsbedarf
+weitergeben. Das ist keine Runfreigabe: Der gegenwärtige Pfad bleibt blockiert,
+unbekanntes ICE bleibt bedingt und für den konkreten Reparatur-/Einkommensplan
+gilt weiterhin die gebundene Engine-Projektion. Die offene Maut zählt weder
+als Zahlung noch als belegtes Sonderguthaben, und spätere Zugriffskosten
+benötigen nach der Zahlung eigenes Geld.
 Die Bewertung eines bekannten Forts bestätigt in diesem Fall keinen
 finanzierbaren Zugriff oder Trash. Mit bezahlter Maut greift weiterhin
 derselbe exakte Restkreditnachweis.

@@ -39,6 +39,7 @@ export function projectSuccessfulRunTagTolls(
     damage: 0,
     tags: selfTags,
     fundingGap: 0,
+    finalUnfundedToll: undefined as number | undefined,
     consumedSourceIds: [] as string[],
     evidence: [] as string[],
     unknown: undefined as string | undefined,
@@ -59,6 +60,7 @@ export function projectSuccessfulRunTagTolls(
     tags = 0,
     totalCost = 0,
     fundingGap = 0;
+  let finalUnfundedToll: number | undefined;
   const evidence: string[] = [];
   let unknown: string | undefined;
   const hasPublicReaction = input.playerView.opponent.scoreArea.some(
@@ -110,7 +112,7 @@ export function projectSuccessfulRunTagTolls(
     tags += amount;
     firstReceipt = false;
   };
-  for (const toll of tolls) {
+  for (const [index, toll] of tolls.entries()) {
     if (unknown) break;
     const pay = cloneRunnerRunPathCreditBudget(budget);
     spendGeneralCredits(pay, toll.creditCost, false);
@@ -141,7 +143,11 @@ export function projectSuccessfulRunTagTolls(
     } else {
       const hit = tagDamage(toll.tags);
       if (hit !== undefined && damage + hit > handAfterActionCost) {
-        fundingGap = Math.max(fundingGap, -pay.credits);
+        fundingGap = -pay.credits;
+        // A follow-up funding quote can only cover the whole remaining toll
+        // sequence when this is the last mandatory payment, with no self-tag.
+        if (index === tolls.length - 1 && selfTags === 0)
+          finalUnfundedToll = toll.creditCost;
         // The attempted payment is a funding deficit, not a completed
         // access ledger. Preserve the last entirely paid path prefix.
         evidence.push(
@@ -179,6 +185,7 @@ export function projectSuccessfulRunTagTolls(
     damage,
     tags,
     fundingGap,
+    finalUnfundedToll,
     consumedSourceIds: [...consumed],
     evidence,
     unknown,

@@ -44,6 +44,8 @@ export function quoteRunnerRunRoute(params: {
   availableCredits: number;
   unknownIceCount?: number;
   runnerGripCount?: number;
+  /** Final known toll, not yet paid. Only a prospective route can include it. */
+  finalUnfundedToll?: number;
 }): RunnerRunRouteQuote {
   const availableCredits = normalizeCredits(params.availableCredits);
   const unknownIceCount = Math.max(0, Math.floor(params.unknownIceCount ?? 0));
@@ -59,9 +61,10 @@ export function quoteRunnerRunRoute(params: {
     0,
     params.path.visibleIceHazardAvoidanceCost ?? 0,
   );
-  const knownCost =
+  const paidKnownCost =
     Math.max(0, params.path.visibleBreakCost ?? 0) +
     (params.path.successfulRunTollCredits ?? 0);
+  const knownCost = paidKnownCost + (params.finalUnfundedToll ?? 0);
   const baseKnownCost = Math.max(0, knownCost - paidHazardAvoidance);
   const accessGuaranteeCosts = hazards
     .filter((hazard) => hazard.preventsAccess)
@@ -84,7 +87,7 @@ export function quoteRunnerRunRoute(params: {
   );
   const provenRestrictedRouteCredits = Math.max(
     0,
-    knownCost - knownRouteCashCost,
+    paidKnownCost - knownRouteCashCost,
   );
   const availableKnownRouteCredits =
     availableCredits + provenRestrictedRouteCredits;
@@ -111,8 +114,12 @@ export function quoteRunnerRunRoute(params: {
   const conditionalRiskReasons = [
     ...(params.path.conditionalRiskReasons ?? []),
   ];
+  // Funding quotes describe what the route could support after funding.
+  // Never treat this quote as an already paid or currently executable path.
+  const pathBlockedBeyondFunding =
+    params.path.blocked && params.finalUnfundedToll === undefined;
   const traceConditionalBlock =
-    params.path.blocked &&
+    pathBlockedBeyondFunding &&
     hazards.some(
       (hazard) =>
         hazard.unavoidable &&
@@ -120,7 +127,7 @@ export function quoteRunnerRunRoute(params: {
     );
   const reachability: RunnerRunRouteReachability = baseTraceAccessBlocked
     ? "no_access"
-    : params.path.blocked
+    : pathBlockedBeyondFunding
       ? traceConditionalBlock
         ? "conditional_access"
         : "no_access"
@@ -157,6 +164,9 @@ export function quoteRunnerRunRoute(params: {
     evidence: [
       `route_reachability:${reachability}`,
       `route_known_cost:${knownCost}`,
+      ...(params.finalUnfundedToll === undefined
+        ? []
+        : [`route_unpaid_final_toll:${params.finalUnfundedToll}`]),
       `route_guaranteed_known_cost:${guaranteedKnownCost}`,
       `route_available_credits:${availableCredits}`,
       `route_proven_restricted_credits:${provenRestrictedRouteCredits}`,
