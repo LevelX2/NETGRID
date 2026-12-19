@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { bindPostPassPrice } from "./price-fixture";
 import {
   applyAction,
   getLegalActions,
@@ -34,10 +35,12 @@ import {
   assertReplay,
 } from "./fixture";
 
-describe("Cavitation native pass counter window", () => {
+afterEach(() => vi.restoreAllMocks());
+describe("Paid post-pass variant", () => {
   it.each([1, 2])(
     "respects a declared remaining run spend of %i without inventing a continuation quote",
     (remaining) => {
+      bindPostPassPrice(2);
       const f = fixture(),
         state = fullyBroken(f);
       state.run!.runCreditSpendCap = {
@@ -63,6 +66,7 @@ describe("Cavitation native pass counter window", () => {
     },
   );
   it("suspends at real payment support without applying or consuming the counter effect", () => {
+    bindPostPassPrice(2);
     const f = fixture(1, false, false, [191]),
       state = fullyBroken(f);
     const bank = [...state.runner.grip, ...state.runner.stack].find(
@@ -113,6 +117,7 @@ describe("Cavitation native pass counter window", () => {
   ])(
     "uses the native run-payment split $cash/$bad/$temporary",
     ({ cash, bad, temporary, normalSpent }) => {
+      bindPostPassPrice(2);
       const f = fixture(),
         state = fullyBroken(f);
       state.runner.credits = cash;
@@ -152,6 +157,26 @@ describe("Cavitation native pass counter window", () => {
     },
   );
 
+  it("rejects a paid post-pass action when its funding is lost", () => {
+    bindPostPassPrice(2);
+    const f = fixture(),
+      state = fullyBroken(f),
+      action = counters(state)[0]!;
+    expect(action.payload?.paymentAmount).toBe(2);
+    state.runner.credits = 1;
+    const before = hashState(state);
+    expect(counters(state)).toEqual([]);
+    expect(() =>
+      resolveFullyBrokenPassedIceCounters(
+        encounterSpecialWindowHost(state),
+        action,
+      ),
+    ).toThrow();
+    expect(hashState(state)).toBe(before);
+  });
+});
+
+describe("Cavitation native pass counter window", () => {
   it.each([
     [0, 3],
     [3, 1],
@@ -184,7 +209,7 @@ describe("Cavitation native pass counter window", () => {
     },
   );
 
-  it("installs the reserved printing, pays once, keeps the source active, and replays", () => {
+  it("offers the printed free effect once per copy even at zero credits and replays", () => {
     const f = fixture();
     expect(cardSpec.identity.cardDefinitionId).toBe(714);
     expect(cardSpec.printings[0]).toMatchObject({
@@ -195,19 +220,22 @@ describe("Cavitation native pass counter window", () => {
     expect(cardSpec.rules.references[0]!.reference).toBe(
       "studio:card:f7597447-4637-43d4-9248-9b1f676b4197-idea-0a6833f7-cd44-455b-80e6-9b820d6e7ceb:c20bca613293073db504d2deaaaa3b0728d2f4d18a437f768b16c7fbb7e91e4a",
     );
-    const before = structuredClone(f.state);
+    const rule = cardSpec.engine.runnerUtilityLongtail;
+    expect(rule.cost.amount).toBe(0);
     let state = fullyBroken(f);
+    state.runner.credits = 0;
+    const before = structuredClone(state);
     const action = counters(state)[0]!;
     expect(action).toBeDefined();
     expect(action.payload).toMatchObject({
       targetIceId: f.ice,
       addedCounterAmount: 2,
-      paymentAmount: 2,
+      paymentAmount: rule.cost.amount,
     });
     const credits = state.runner.credits,
       clicks = state.runner.clicks;
     state = apply(state, action);
-    expect(state.runner.credits).toBe(credits - 2);
+    expect(state.runner.credits).toBe(credits - rule.cost.amount);
     expect(state.runner.clicks).toBe(clicks);
     expect(state.cardInstances[f.ice]!.counters?.strain).toBe(2);
     expect(state.cardInstances[f.source]!.maintenance).not.toBe(true);
@@ -221,7 +249,7 @@ describe("Cavitation native pass counter window", () => {
           sourceDefinitionId: 714,
           cardDefinitionId: 446,
           reason: "card_resolver",
-          paidCredits: 2,
+          paidCredits: rule.cost.amount,
           side: "runner",
           counterMutation: expect.objectContaining({
             counterType: "strain",
@@ -299,7 +327,7 @@ describe("Cavitation native pass counter window", () => {
     },
   );
 
-  it("rejects stale/foreign actions, insufficient payment, inactive sources and changed targets atomically", () => {
+  it("rejects stale/foreign actions, inactive sources and changed targets atomically", () => {
     const f = fixture(),
       state = fullyBroken(f),
       action = counters(state)[0]!;
@@ -316,14 +344,12 @@ describe("Cavitation native pass counter window", () => {
       ).toBe(false);
     expect(hashState(state)).toBe(hash);
     for (const change of [
-      "credits",
       "source",
       "hiddenSource",
       "inactiveSource",
       "target",
     ] as const) {
       const changed = structuredClone(state);
-      if (change === "credits") changed.runner.credits = 1;
       if (change === "source")
         changed.cardInstances[f.source]!.maintenance = true;
       if (change === "hiddenSource")

@@ -24,7 +24,7 @@ import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 
 const messages = { de, en, fr };
 it.each(["de", "en", "fr"] as const)(
-  "renders real fort income and no phantom payout in %s, from both sides",
+  "renders actual withdrawals and no phantom payout in %s, from both sides",
   (locale) => {
     const translate = createTranslator({
       locale,
@@ -68,14 +68,25 @@ it.each(["de", "en", "fr"] as const)(
           side,
           presentations,
           translate,
+          { turnSide: "corp", omitTurnActorPrefix: true },
         ).filter((item) => item.cardDefinitionId === CARD);
         expect(effects).toHaveLength(
           mode === "paid" || mode === "ordered" ? 1 : mode === "copies" ? 3 : 0,
         );
+        // The payout comes from the specific card's hosted credits.
+        const withdrawals = (event.publicPayload.resolvedEffects ?? []).filter(
+          (entry) =>
+            entry.kind === "take_hosted_credits" &&
+            entry.sourceDefinitionId === CARD,
+        );
+        expect(withdrawals).toHaveLength(effects.length);
+        expect(
+          withdrawals.map((entry) => entry.sourceCardInstanceId).sort(),
+        ).toEqual(f.sources.slice(0, effects.length).sort());
+        for (const entry of withdrawals) expect(entry.amount).toBe(2);
         for (const effect of effects) {
           expect(effect.title).toContain(presentations[CARD]!.title);
           expect(effect.title).toMatch(/2.*(Credits|credits|crédits)/);
-          expect(effect.title).toContain("Remote");
         }
         const events =
           mode === "ordered"

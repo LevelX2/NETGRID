@@ -66,7 +66,10 @@ function nativeRez(inRun: boolean) {
       )!,
     );
   }
-  return rez(state, installed.source);
+  return {
+    beforeRez: state.corp.credits,
+    pending: rez(state, installed.source),
+  };
 }
 
 function text(html: string) {
@@ -76,7 +79,7 @@ function text(html: string) {
 it.each(cases)(
   "combines native rez and $subtype in $locale (in run: $inRun)",
   ({ locale, inRun, subtype }) => {
-    const pending = nativeRez(inRun);
+    const { beforeRez, pending } = nativeRez(inRun);
     const completed = select(pending, subtype);
     const translate = createTranslator({
       locale,
@@ -140,7 +143,7 @@ it.each(cases)(
       );
       expect(merged.publicPayload.creditChanges).toContainEqual({
         side: "corp",
-        before: pending.corp.credits + 2,
+        before: beforeRez,
         after: pending.corp.credits,
       });
       expect(merged.stateVersionAfter).toBe(outcome.stateVersionAfter);
@@ -222,7 +225,7 @@ it.each(cases)(
 );
 
 it("keeps distinct instances, discontinuous events and additional outcomes separate", () => {
-  const state = select(nativeRez(false), "wall");
+  const state = select(nativeRez(false).pending, "wall");
   const [progress, result] = getPlayerView(state, "corp").publicEvents.slice(
     -2,
   ) as [PublicGameEvent, PublicGameEvent];

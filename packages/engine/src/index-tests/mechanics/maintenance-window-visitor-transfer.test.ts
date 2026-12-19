@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   applyAction,
   getLegalActions,
@@ -17,7 +17,16 @@ import {
   visitorFixture,
 } from "../../../../../tests/maintenance-window/visitor-transfer/fixture";
 
-describe("Thanks for Stopping By", () => {
+vi.mock(
+  "../../../../../packages/cards/src/specs/maintenance-window/mw_c690_security-pays.card-spec",
+  async (importOriginal) => {
+    const { transferOperation } =
+      await import("../../../../../tests/maintenance-window/visitor-transfer/test-operation");
+    return transferOperation(await importOriginal());
+  },
+);
+
+describe("synthetic conditional transfer: eligibility, payment and replay", () => {
   it.each(["successful", "aborted", "stopped"] as const)(
     "transfers exactly two credits after a %s run, consumes one action and replays",
     (outcome) => {

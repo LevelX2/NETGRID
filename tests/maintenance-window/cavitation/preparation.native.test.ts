@@ -1,3 +1,4 @@
+import { cardSpec } from "../../../packages/cards/src/specs/maintenance-window/mw_r44_cavitation.card-spec";
 import { afterEach, expect, it } from "vitest";
 import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
 import { buildAiDecisionInputDto } from "../../../packages/ai/src/input-dto";
@@ -156,17 +157,25 @@ it("materializes a genuine funded installation under the existing Development ro
   });
   const after = apply(f.state, action, decision.selectedChoices);
   expect(after.runner.rig.programs).toContain(f.source);
-  expect(after.runner.credits).toBe(17);
+  expect(after.runner.credits).toBe(
+    before.runner.credits - cardSpec.engine.characteristics.numeric.installCost,
+  );
   expect(after.cardInstances[f.ice]!.counters?.strain ?? 0).toBe(0);
   assertReplay(before, after);
 });
 
-it.each(["unfunded_activation", "no_consumer", "no_counter_benefit"] as const)(
+it.each([
+  "unfunded_installation",
+  "no_consumer",
+  "no_counter_benefit",
+] as const)(
   "defers conditional setup with %s instead of inventing an economy provider",
   (reason) => {
     const f = prepare(),
       state = f.state;
-    if (reason === "unfunded_activation") state.runner.credits = 4;
+    if (reason === "unfunded_installation")
+      state.runner.credits =
+        cardSpec.engine.characteristics.numeric.installCost - 1;
     if (reason === "no_counter_benefit")
       state.cardInstances[f.ice]!.counters = { strain: 20 };
     if (reason === "no_consumer") {

@@ -1,8 +1,12 @@
 # Wartungsfenster – mechanische Integrationstests
 
-Diese Tests verwenden die reguläre CardSpec-Discovery, Capability-IDs,
-Supportdaten und KI-Hints des aktiven Sets `maintenance-window`. Es gibt keine
-Registry-Mocks, besonderen Startflags oder separaten Aufnahmeadapter.
+Die Tests für aktive Karten verwenden die reguläre CardSpec-Discovery,
+Capability-IDs, Supportdaten und KI-Hints von `maintenance-window`.
+Zusätzliche Testvarianten prüfen gezielt andere Parameter gemeinsamer
+Mechaniken. Dazu gehören die bepreiste Variante von Kavitation und die
+isolierte Operation unter `visitor-transfer/`. Diese Fälle belegen die
+jeweilige Mechanik. Für MW-C36 gilt der native Test
+[`wartungsfenster-nemesis.test.ts`](../../packages/engine/src/index-tests/mechanics/wartungsfenster-nemesis.test.ts).
 
 Die fokussierten Fälle prüfen echte Engine-LegalActions und Zustandsänderungen,
 Kosten, Choices, deutsche und englische Texte, Hidden-Information-Grenzen, Replay
