@@ -5,6 +5,7 @@ import {
 } from "@netgrid/engine";
 import {
   SIDE_PAYLOAD_EVENT_TAIL_LIMIT,
+  deckIconFor,
   isPortraitId,
   type ApiPlayerClockSnapshot,
   type PortraitId,
@@ -48,6 +49,21 @@ export function playerSlotForSession(
   return record.sessions[0]?.sessionId === session.sessionId
     ? "player_a"
     : "player_b";
+}
+
+// Project only the motif of each assigned snapshot, never the unused deck pair.
+function matchDeckIcons(record: StoredMatch): Pick<SidePayload, "deckIcons"> {
+  const assignment = record.match.deckSetup.assignment;
+  const pairs = record.privateDeckSnapshots?.participants;
+  if (!assignment || !pairs) return {};
+  const runner = pairs[assignment.runnerPlayer].runner;
+  const corp = pairs[assignment.corpPlayer].corp;
+  return {
+    deckIcons: {
+      runner: deckIconFor(runner.sourceDeckId, runner.iconId),
+      corp: deckIconFor(corp.sourceDeckId, corp.iconId),
+    },
+  };
 }
 
 // Keep the portrait with the participant across side swaps.
@@ -142,6 +158,7 @@ export function buildSidePayload(
     isPublic: record.match.isPublic,
     side,
     playerView,
+    ...matchDeckIcons(record),
     ...(ownPortraitId && ownName && {
       ownPortrait: { portraitId: ownPortraitId, displayName: ownName },
     }),

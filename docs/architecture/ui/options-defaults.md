@@ -33,6 +33,12 @@ zugehörigen Motiv und die gespielte Seite separat. Die Projektion
 überträgt keine übrigen Profiloptionen oder Konto-IDs. Porträts gehören
 außerhalb der Engine zur Darstellung und verändern den StateHash nicht.
 
+KI-gesteuerte Seiten zeigen in der Spielerleiste die fest zugeordnete
+Robotermaske `AiPortrait`. Der Modus der laufenden Partie steuert die
+Anzeige, auch beim Zuschauen einer KI-Partie. Die Maske belegt keinen
+Profilplatz. Das [Decksymbol](../deck-library/local-file-deck-library-2026-05-07.md#decksymbole)
+bleibt daneben sichtbar.
+
 ## Profilspeicherung
 
 `GET /api/account/ui-preferences` liefert die Chronikbreite und die vorhandenen

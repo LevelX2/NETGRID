@@ -1,3 +1,4 @@
+import { isDeckIconId } from "@netgrid/shared";
 import { InvalidLobbyOptions } from "./lobby-access";
 import { configuredIssueReporter, type IssueReporter } from "./issue-reporter";
 import {
@@ -5907,6 +5908,7 @@ function accountDeckInputFromBody(value: unknown): AccountDeckDraftInput {
     throw new AccountDeckError("account_deck_input_invalid");
   const body = value as Record<string, unknown>;
   if (
+    (body.iconId !== undefined && !isDeckIconId(body.iconId)) ||
     (body.side !== "runner" && body.side !== "corp") ||
     typeof body.identityCardId !== "number" ||
     !Array.isArray(body.cards)
@@ -5937,6 +5939,7 @@ function accountDeckInputFromBody(value: unknown): AccountDeckDraftInput {
         throw new AccountDeckError("account_deck_input_invalid");
       return { cardId: card.cardId, quantity: card.quantity };
     }),
+    ...(body.iconId !== undefined && { iconId: body.iconId }),
     ...(typeof body.notes === "string" ? { notes: body.notes } : {}),
     ...(body.tableLayout && typeof body.tableLayout === "object"
       ? {

@@ -1,3 +1,4 @@
+import { isDeckIconId } from "@netgrid/shared";
 import { randomUUID } from "node:crypto";
 import {
   isCardDefinitionId,
@@ -220,6 +221,7 @@ function isEditableDeck(value: unknown): value is EditableDeck {
       ["valid", "invalid", "needs_revalidation"].includes(
         deck.validationStatus,
       )) &&
+    (deck.iconId === undefined || isDeckIconId(deck.iconId)) &&
     (deck.notes === undefined || typeof deck.notes === "string") &&
     Array.isArray(deck.cards) &&
     deck.cards.every(isDeckCardEntry) &&

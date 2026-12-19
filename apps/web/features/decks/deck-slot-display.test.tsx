@@ -37,6 +37,7 @@ describe("personal deck slot display", () => {
                 available
                   ? [
                       {
+                        iconId: "Flame",
                         deckId: "personal_fulltest_runner",
                         name: "Wartungsfenster – Volltest Runner",
                       },
@@ -50,6 +51,7 @@ describe("personal deck slot display", () => {
           </IntlProvider>,
         );
       expect(render(true)).toContain("Wartungsfenster – Volltest Runner");
+      expect(render(true)).toContain('data-deck-icon="Flame"');
       const missing = render(false);
       expect(missing).toContain(messages[locale].Decks.selection.chooseDeck);
       const trigger = missing.match(

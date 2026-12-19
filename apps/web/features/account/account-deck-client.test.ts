@@ -11,6 +11,7 @@ import {
 
 const deck = {
   deckId: "cloud_deck_1",
+  iconId: "Ghost" as const,
   deckVersion: "1",
   name: "Mein Deck",
   side: "runner" as const,
@@ -69,6 +70,11 @@ describe("account deck client", () => {
             "csrf-memory-only",
         ),
     ).toBe(true);
+    for (const index of [1, 3]) {
+      expect(JSON.parse(String(calls[index]![1].body))).toMatchObject({
+        deck: { iconId: "Ghost" },
+      });
+    }
     expect(JSON.stringify(calls)).not.toContain("ng_account_session");
   });
 

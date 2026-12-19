@@ -350,6 +350,9 @@
   .matchStartConsole .deckSlotTrigger > .deckSlotName {
     flex-basis: 100%;
   }
+  .matchStartConsole .deckSlotTrigger:has(.deckIcon) > .deckSlotName {
+    flex-basis: calc(100% - 29px);
+  }
   .matchStartConsole .deckSlotTrigger > svg:first-child {
     display: none;
   }

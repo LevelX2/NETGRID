@@ -1,7 +1,9 @@
+import { AiPortrait } from "./AiPortrait";
 import { RunnerCyberPsychosisBadge } from "./RunnerCyberPsychosisBadge";
 import { Brain, Building2, Fingerprint, Goal } from "lucide-react";
 import type { ReactNode } from "react";
-import type { PortraitId, Side, VisibleCard } from "@netgrid/shared";
+import { DeckIcon } from "../decks/DeckIcon";
+import type { DeckIconId, PortraitId, Side, VisibleCard } from "@netgrid/shared";
 import { PlayerIdentity } from "../account/PlayerPortrait";
 import type { PlayerView } from "../../lib/presented-player-view";
 import { useTranslations } from "use-intl/react";
@@ -19,6 +21,8 @@ import {
 export function OpponentPanel({
   view,
   displayName,
+  aiControlled = false,
+  deckIconId,
   portraitId,
   agendaPointsToWin,
   showResourceStats = true,
@@ -29,6 +33,8 @@ export function OpponentPanel({
 }: {
   view: PlayerView;
   displayName?: string;
+  aiControlled?: boolean;
+  deckIconId?: DeckIconId | undefined;
   portraitId?: PortraitId | undefined;
   agendaPointsToWin: number;
   showResourceStats?: boolean;
@@ -46,13 +52,16 @@ export function OpponentPanel({
       className={`section sideStatusPanel side-${side} ${isTurn ? "turnActive" : ""}`}
     >
       <h2>
-        <RoleIcon size={16} />
-        {displayName && (
-          <>
-            <PlayerIdentity name={displayName} portraitId={portraitId} />
-            {" · "}
-          </>
-        )}
+        {deckIconId ? <DeckIcon id={deckIconId} /> : <RoleIcon size={16} />}
+        {aiControlled ? (
+          <span className="playerIdentity">
+            <AiPortrait />
+            {displayName && <bdi>{displayName}</bdi>}
+          </span>
+        ) : displayName ? (
+          <PlayerIdentity name={displayName} portraitId={portraitId} />
+        ) : null}
+        {displayName && " · "}
         {t(`side.${side}`)}
         {headingStatus}
       </h2>
@@ -106,6 +115,8 @@ export function OpponentPanel({
 
 export function PlayerPanel({
   view,
+  aiControlled = false,
+  deckIconId,
   portraitId,
   displayName,
   title,
@@ -120,6 +131,8 @@ export function PlayerPanel({
 }: {
   view: PlayerView;
   title: string;
+  aiControlled?: boolean;
+  deckIconId?: DeckIconId | undefined;
   portraitId?: PortraitId | undefined;
   displayName?: string | undefined;
   windowControls?: ReactNode;
@@ -139,10 +152,12 @@ export function PlayerPanel({
       className={`section sideStatusPanel side-${view.side} ${isTurn ? "turnActive" : ""}`}
     >
       <h2>
-        <RoleIcon size={16} />
-        {portraitId && displayName && (
+        {deckIconId ? <DeckIcon id={deckIconId} /> : <RoleIcon size={16} />}
+        {aiControlled ? (
+          <span className="playerIdentity"><AiPortrait /></span>
+        ) : portraitId && displayName ? (
           <PlayerIdentity name={displayName} portraitId={portraitId} />
-        )}
+        ) : null}
         {title}
         {headingStatus}
         {windowControls}

@@ -3309,6 +3309,8 @@ function GamePage({
   const opponentPanel = (
     <OpponentPanel
       {...resourcesFor(otherSide)}
+      aiControlled={humanOpponentIsAi || isAiVsAiMatch}
+      deckIconId={payload.deckIcons?.[otherSide]}
       portraitId={payload.opponentStatus.portraitId}
       {...(payload.opponentStatus.displayName
         ? { displayName: payload.opponentStatus.displayName }
@@ -3336,6 +3338,8 @@ function GamePage({
   const playerPanel = (
     <PlayerPanel
       {...resourcesFor(activeView.side)}
+      aiControlled={isAiVsAiMatch}
+      deckIconId={payload.deckIcons?.[activeView.side]}
       {...payload.ownPortrait}
       windowControls={!playerBars && !phoneBoard && windowControls}
       title={gameT(isAiVsAiMatch ? "aiPlayerTitle" : "youTitle", {

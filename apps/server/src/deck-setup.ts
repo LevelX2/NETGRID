@@ -1,3 +1,4 @@
+import { isDeckIconId } from "@netgrid/shared";
 import { DEFAULT_RULES_FORMAT, type RulesFormatId } from "@netgrid/shared";
 import type { CardDefinitionId } from "@netgrid/shared";
 import { aiDeckPoolData } from "@netgrid/runtime-data/ai-deck-pool";
@@ -452,6 +453,8 @@ function resolveSnapshot(
       (candidate) => candidate.deckSnapshotId === (requestedId || fallbackId),
     );
   if (!snapshot) throw new Error("deck_snapshot_not_found");
+  if (snapshot.iconId !== undefined && !isDeckIconId(snapshot.iconId))
+    throw new Error("deck_snapshot_invalid");
   if (snapshot.side !== side) throw new Error("deck_snapshot_wrong_side");
   if (
     !snapshotAllowedForCardPool(

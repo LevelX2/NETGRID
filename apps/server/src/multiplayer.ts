@@ -975,6 +975,7 @@ export type SafeErrorPayload = {
 
 export type CreateMatchResult = {
   opponentStatus: ApiSidePayload["opponentStatus"];
+  deckIcons?: NonNullable<ApiSidePayload["deckIcons"]>;
   ownPortrait?: NonNullable<ApiSidePayload["ownPortrait"]>;
   matchId: string;
   matchStatus: MatchStatus;
@@ -999,6 +1000,7 @@ export type CreateMatchResult = {
 
 export type JoinMatchResult = {
   opponentStatus: ApiSidePayload["opponentStatus"];
+  deckIcons?: NonNullable<ApiSidePayload["deckIcons"]>;
   ownPortrait?: NonNullable<ApiSidePayload["ownPortrait"]>;
   matchId: string;
   isPublic: boolean;
@@ -7455,6 +7457,8 @@ function ownDeckGuideRefFor(
 function matchResponseIdentity(payload: ServicePayload) {
   return {
     opponentStatus: payload.opponentStatus,
+    ...(isSidePayload(payload) &&
+      payload.deckIcons && { deckIcons: payload.deckIcons }),
     ...(isSidePayload(payload) && payload.ownPortrait && {
       ownPortrait: payload.ownPortrait,
     }),
