@@ -1,3 +1,4 @@
+import { jobParent } from "./netgrid-work.mjs";
 import { testEnvironment } from "./lib/job-environment.mjs";
 import { build } from "esbuild";
 import { aiTestImports } from "./ai-test-imports.mjs";
@@ -38,7 +39,10 @@ process.stdout.write(
 // One fresh dependency graph per invocation. Keep AI sources, test doubles
 // and fixtures in Vitest and evaluate the shared chunks in isolated forks.
 const directory = mkdtempSync(
-  path.join(aiPackageRoot, "node_modules", ".ai-shards-"),
+  path.join(
+    jobParent("Builds") ?? path.join(aiPackageRoot, "node_modules"),
+    ".ai-shards-",
+  ),
 );
 let results;
 try {

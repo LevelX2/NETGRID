@@ -451,6 +451,38 @@ ist unzulässig. Die [Testpfade](testing.md#temporäre-sqlite--und-testpfade) un
 verwenden diese Zuordnung. Laufende Jobs, bestehende Daten, die zentrale
 Registry, Sicherungen und die tägliche Speicherprüfung bleiben unverändert.
 
+### Builds, Caches und Diagnoseausgaben
+
+`node scripts/netgrid-work.mjs dev` legt bei konfiguriertem Arbeitsordner
+die wiederverwendbaren Verzeichnisse dieses Checkouts an und zeigt sie an.
+Der absolute Checkout-Pfad bestimmt die gemeinsame Kennung. Jeder Worktree
+erhält eigene Ordner. Ohne Git-Eintrag gibt der Befehl `{}` aus.
+
+| Bereich | Verwendung |
+| --- | --- |
+| `Builds/node-…` | Node-Cache für `corepack pnpm build` und die Prozesse des lokalen Entwicklungsstarts |
+| `Builds/webpack-…` | Webpack-Cache des mit `scripts/start-netgrid.ps1` gestarteten Webclients |
+| `Builds/.ai-shards-…` | Bündel, Manifest und Compile-Cache eines einzelnen KI-Testlaufs |
+| `Temp/dev-…` | Temporäre Dateien der Prozesse des Workspace-Builds und des Entwicklungsstarts |
+| `Diagnostics/dev-…` | Protokolle von Launcher, Spielserver und Webclient, auch beim Stoppen |
+| `Playwright/e2e-…` | HTML-Bericht und Testergebnisse des E2E-Starters einschließlich Screenshots, Videos und Traces |
+| `Releases` | Temporäre Ordner für die Prüfung des Windows-Releaseoutputs und die Smoke-Tests von Release, Launcher, Ersteinrichtung und Updater |
+| `ImageProcessing` | Zwischenbilder und Snapshot der lokalen Produktion mit `render-chrysalid-matrix-card-assets.mjs` |
+
+Die Entwicklungsprozesse verwenden diese Verzeichnisse ab ihrem nächsten
+regulären Start. Die Umgebungsvariablen gelten nur für die gestarteten
+Prozesse. Der Starter übergibt Pfade über `cmd.exe`. Arbeitsordner mit
+`%` oder `!` im Namen sind dafür ungeeignet.
+
+Im Checkout bleiben das ausführbare Servermodul in `apps/server/dist`
+mit seinem Bezug zum Quellbaum und die Next.js-Ausgaben einschließlich
+der Turbopack-Dateien. Der Workspace-Build behält seinen bisherigen Bundler.
+Installationsmedien, der Linux-Export, die MSI-Extraktion mit kurzer
+Pfadvorgabe und die Laufzeitpfade installierter Versionen bleiben unverändert.
+Frühere Caches und Protokolle werden weder verschoben noch gelöscht.
+Vor einer Bereinigung auch außerhalb der Checkouts die laufenden Prozesse,
+benötigten Nachweise und die Freigabe prüfen.
+
 ## Große Selbstspiel-Datenbanken und tägliche Speicherprüfung
 
 Für neue NETGRID-Aufträge gilt `C:\Users\Lui\.codex\worktrees\<Arbeitsname>\NETGRID`.

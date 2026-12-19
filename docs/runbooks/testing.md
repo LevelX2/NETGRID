@@ -88,6 +88,15 @@ Der E2E-Lauf bindet auch Konten, Decks, Sicherungen und Wartungsdateien an
 sein Verzeichnis. Die temporären Fragmente von `benchmark:ai-behavior`
 liegen unter `Selfplay`. Explizite Ergebnisziele bleiben unverändert.
 
+Der Shard-Starter legt das esbuild-Bündel, das Manifest und den
+Node-Compile-Cache gemeinsam unter `Builds` ab. Beim Laufende entfernt er
+wie bisher sein eigenes temporäres Bündel. Der E2E-Starter meldet
+`NETGRID_PLAYWRIGHT_OUTPUT` mit dem Verzeichnis des Laufs unter `Playwright`.
+Dort bleiben `report/index.html` und `results` nach dem Abbau der temporären
+Spielinstanz getrennt erhalten. Explizites `--output` und die Playwright-
+Variablen für einen eigenen HTML-Bericht haben jeweils Vorrang. Ein direkter
+Aufruf von `playwright test` verwendet weiter die Playwright-Konfiguration.
+
 Ohne lokalen Git-Eintrag verwenden diese bestehenden Befehle weiterhin
 ihre regulären temporären Pfade. Bei fehlerhafter Konfiguration oder
 fehlendem Laufwerk bricht der betroffene Start ab. TEMP, TMP und TMPDIR

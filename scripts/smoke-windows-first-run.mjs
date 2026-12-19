@@ -10,12 +10,15 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
+import { jobParent } from "./netgrid-work.mjs";
 import path from "node:path";
 
 const releaseRoot = requiredPath("--release");
 const firstRunSource = requiredPath("--first-run");
 const nodeSource = requiredPath("--node");
-const scratch = mkdtempSync(path.join(tmpdir(), "ng-first-run-"));
+const scratch = mkdtempSync(
+  path.join(jobParent("Releases") ?? tmpdir(), "ng-first-run-"),
+);
 
 try {
   const programRoot = path.join(scratch, "program");

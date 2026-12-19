@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { createServer } from "node:net";
 import { existsSync, mkdtempSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { jobParent } from "./netgrid-work.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -12,7 +13,9 @@ const smokeOutput = path.join(
   "output",
   "windows-release-smoke",
 );
-const smokeRoot = mkdtempSync(path.join(tmpdir(), "netgrid-release-smoke-"));
+const smokeRoot = mkdtempSync(
+  path.join(jobParent("Releases") ?? tmpdir(), "netgrid-release-smoke-"),
+);
 const dataRoot = path.join(smokeRoot, "data");
 const serverPort = await freePort();
 let webPort = await freePort();

@@ -149,7 +149,10 @@ bleibt ein eigener Ablauf.
 
 Das generierte Modul liegt im ignorierten `dist`-Ordner. Schlägt das
 Bündeln fehl, bricht der Start ab. Das letzte Modul wird in diesem Fall
-nicht ausgeführt. In `%TEMP%\netgrid\server.log` steht die Buildzeit
+nicht ausgeführt. Das [Protokollverzeichnis](netgrid-cleanup.md#builds-caches-und-diagnoseausgaben)
+ist unter `diagnostics` in der Ausgabe von `node scripts/netgrid-work.mjs dev`
+zu finden. Ohne konfigurierten Arbeitsordner gilt `%TEMP%\netgrid`.
+In `server.log` steht die Buildzeit
 (`local_server_built ms=…`) oder der Fehler (`local_server_build_failed`).
 
 ## Bereitschaft beim lokalen Entwicklungsstart
@@ -158,7 +161,7 @@ Ein eigenes Startfenster zeigt die aktuelle Phase und die gesamte Laufzeit,
 bei Start, Neustart, Watch und Maintenance. Die Desktop-Verknüpfungen starten
 PowerShell im normalen Fenster. Der gemeinsame Starter wartet vor dem ersten
 Bereitschaftstest auf das sichtbare Statusfenster. Die Meldungen
-stehen zusätzlich in der Konsole und mit Zeitstempel in `%TEMP%\netgrid\launcher.log`.
+stehen zusätzlich in der Konsole und mit Zeitstempel in `launcher.log` im selben Protokollverzeichnis.
 Der Starter wartet für Spielserver und Webclient jeweils bis zu 180 Sekunden.
 Etwa alle 30 Sekunden zeigt er die Wartezeit für den aktuellen Dienst an.
 An der Zeitgrenze sendet er eine letzte Anfrage an dieselbe Adresse. Das gilt

@@ -1,4 +1,5 @@
 // Development jobs only. Runtime data and release packages have their own roots.
+import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import {
   accessSync,
@@ -119,6 +120,34 @@ export function workDirectories({
   return { root, jobs, backups: backupDirs };
 }
 
+// Reusable development paths belong to a checkout, never to a user profile.
+// GUI start and stop must agree on log paths even from different working dirs.
+export function developmentPaths(cwd = checkout) {
+  const dirs = workDirectories({ cwd, optional: true });
+  if (!dirs) return;
+  const id = createHash("sha256")
+    .update(path.resolve(cwd))
+    .digest("hex")
+    .slice(0, 16);
+  const local = (area, prefix) => {
+    const dir = path.join(dirs.jobs[area], prefix + "-" + id);
+    try {
+      mkdirSync(dir);
+    } catch (error) {
+      if (error.code !== "EEXIST") throw error;
+    }
+    assertDirectory(dir, false);
+    accessSync(dir, constants.R_OK | constants.W_OK);
+    return dir;
+  };
+  return {
+    diagnostics: local("Diagnostics", "dev"),
+    temp: local("Temp", "dev"),
+    compile: local("Builds", "node"),
+    webpack: local("Builds", "webpack"),
+  };
+}
+
 // Unconfigured development checkouts keep their native temporary paths.
 export function jobParent(area, cwd = checkout) {
   if (!areas.includes(area)) throw Error("NETGRID_WORK_AREA_INVALID");
@@ -137,7 +166,15 @@ if (
 ) {
   const [command, ...args] = process.argv.slice(2);
   try {
-    if (command === "create" && args.length === 1) {
+    if (command === "dev" && !args.length) {
+      // ASCII also works with Windows PowerShell's native command encoding.
+      console.log(
+        JSON.stringify(developmentPaths() ?? {}).replace(
+          /[^\x20-\x7e]/g,
+          (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"),
+        ),
+      );
+    } else if (command === "create" && args.length === 1) {
       console.log(createJobDirectory(args[0]));
     } else if (["init", "check"].includes(command) && !args.length) {
       console.log(
@@ -149,7 +186,7 @@ if (
       );
     } else {
       throw Error(
-        "Aufruf: node scripts/netgrid-work.mjs init | check | create <Bereich>",
+        "Aufruf: node scripts/netgrid-work.mjs init | check | dev | create <Bereich>",
       );
     }
   } catch (error) {
