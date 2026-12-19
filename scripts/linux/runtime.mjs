@@ -106,6 +106,9 @@ export function configuration(role, env) {
       "NETGRID_SMTP_BOUNCE",
       "NETGRID_SMTP_USER",
       "NETGRID_SMTP_PASSWORD",
+      "NETGRID_GITHUB_APP_ID",
+      "NETGRID_GITHUB_INSTALLATION_ID",
+      "NETGRID_GITHUB_KEY_FILE",
     ]) {
       if (env[key] !== undefined) config[key] = env[key];
     }
