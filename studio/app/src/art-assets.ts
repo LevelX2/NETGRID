@@ -16,6 +16,8 @@ import {
 } from "./native-card-evidence.ts";
 
 type ArtAsset = {
+  source?: "card-spec";
+  printingId?: string;
   id: string;
   cardId: string;
   title: { de: string; en: string };
@@ -124,7 +126,12 @@ function manifest(directory: string): ArtAsset[] {
   );
   const ids = new Set<string>();
   return envelope.assets.map((entry) => {
+    const directlyBound =
+      entry !== null &&
+      typeof entry === "object" &&
+      Object.hasOwn(entry, "source");
     const asset = object(entry, [
+      ...(directlyBound ? ["source", "printingId"] : []),
       "id",
       "cardId",
       "title",
@@ -151,6 +158,12 @@ function manifest(directory: string): ArtAsset[] {
       /^card:[a-z0-9][a-z0-9-]{0,100}$/.test(asset.cardId),
       "Gültige Kartenbindung für das Bild erforderlich.",
     );
+    if (directlyBound)
+      valid(
+        asset.source === "card-spec" &&
+          asset.printingId === "maintenance_window_" + asset.cardId.slice(5),
+        "Die Druckfassung stimmt nicht mit der Kartenbindung des Bildes überein.",
+      );
     const title = object(asset.title, ["de", "en"]);
     text(title.de, 200);
     text(title.en, 200);

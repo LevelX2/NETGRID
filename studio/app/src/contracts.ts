@@ -165,7 +165,17 @@ export type Limits = {
   maxMinutes: number | null;
   tokenBudget: number | null;
 };
+export type Assessment = {
+  edition: string;
+  setId: string;
+  title: string;
+  count: number;
+  main: string;
+  mode: "main" | "development";
+  objective: string;
+};
 export type Run = {
+  assessment?: Assessment;
   id: string;
   name: string;
   status: RunStatus;
@@ -317,6 +327,7 @@ export type Command = {
   idempotencyKey: string;
   expectedRevision: number;
   command:
+    | "start_set_review"
     | "start_basic_design"
     | "import_original_cards"
     | "reconcile_basic_design"

@@ -68,7 +68,7 @@ export function claimRun(
   )
     return null;
   const requiresSetReview =
-    !basicRun && (!workflow || workflow.runId !== run.id);
+    !run.assessment && !basicRun && (!workflow || workflow.runId !== run.id);
   const tasks = state.tasks.filter(
     (t) => t.runId === run.id && !store.redundantProjectMetaReview(state, t),
   );
@@ -139,8 +139,9 @@ export function claimRun(
   ) {
     store.chargeTime(state);
     run.status = "review_ready";
-    run.reason =
-      "Alle Aufträge und die erforderliche aktuelle Setprüfung liegen vor; fachliche Annahme und Folgeauftrag stehen aus.";
+    run.reason = run.assessment
+      ? "Prüfrunde vorgelegt. Befunde und offene Fragen im Bericht prüfen."
+      : "Alle Aufträge und die erforderliche aktuelle Setprüfung liegen vor; fachliche Annahme und Folgeauftrag stehen aus.";
     store.event("run.checkpoint", null, run.reason);
     return null;
   }
@@ -266,6 +267,7 @@ export function claimRun(
         ),
     );
   if (
+    !run.assessment &&
     !basicRun &&
     (!task || (workflow?.workReserve && store.taskDispatchPriority(task) > 1))
   ) {

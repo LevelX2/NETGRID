@@ -43,6 +43,21 @@ export function linkDesignCards(
       };
       cards.push(card);
     }
+    if (
+      order.edition &&
+      target.definitionId &&
+      (card.status === "implemented" ||
+        card.status === "superseded" ||
+        card.production?.results.some(
+          (step) => step.stage === "implementation",
+        )) &&
+      card.currentOrderId !== order.id
+    ) {
+      if (card.current) card.history.push(structuredClone(card.current));
+      card.current = null;
+      card.elaboration = null;
+      card.target = structuredClone(target);
+    }
     if (!card.orderIds.includes(order.id)) card.orderIds.push(order.id);
     card.currentOrderId = order.id;
     card.status = order.status;
@@ -74,7 +89,7 @@ export function publishDesignCards(
     if (card.current?.hash === versionHash) continue;
     if (card.current) card.history.push(structuredClone(card.current));
     card.current = {
-      number: (card.current?.number ?? 0) + 1,
+      number: (card.current?.number ?? card.history.at(-1)?.number ?? 0) + 1,
       hash: versionHash,
       sketch: structuredClone(sketch),
       orderId: order.id,

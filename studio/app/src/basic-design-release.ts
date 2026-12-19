@@ -80,6 +80,9 @@ export function approveDesignCard(
     id: randomUUID(),
     purpose: "card_elaboration",
     sourceOrderId: source.id,
+    ...(source.edition && source.editionSet
+      ? { edition: source.edition, editionSet: source.editionSet }
+      : {}),
     title: `Umsetzung: ${card.current.sketch.workingTitle}`,
     set: structuredClone(source.set),
     runId: "",
