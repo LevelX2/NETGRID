@@ -64,6 +64,7 @@ import { currentRunnerPrepaidRunQuote } from "../actions/runner-prepaid-run-fact
 import { exactImmediateHandDelta } from "../actions/action-candidate-facts";
 import { costProfileForAction } from "../actions/action-cost-timing";
 import { projectRunnerEncounterCashCost } from "../actions/runner-encounter-cost-projection";
+import { currentRunBypassesIce } from "../run-analysis/current-run-bypass";
 import { visibleRunnerRunOnlyCredits } from "../run-analysis/visible-run-credit-budget";
 import type {
   PlanningRulesContext,
@@ -173,6 +174,8 @@ export type BoundaryActionAssessment = {
 
 export type BoundCurrentStepProjection = {
   liquidCreditCost: number;
+  /** A movement may stop at another window before the entry payment. */
+  encounterEntryCreditDelta?: ProjectionValueRange;
   /** Current bound standard gain after allocation, before Engine debt settlement. */
   corpStandardCreditGain?: number;
   /** Actual current Runner gain, quoted by the native credit owner. */
@@ -244,6 +247,43 @@ export function boundCurrentStepProjection(
     action.expiresAtStateVersion !== input.playerView.stateVersion
   )
     return undefined;
+
+  const run = input.playerView.run;
+  if (
+    input.side === "runner" &&
+    input.playerView.timingPoint === "run.jack_out_window" &&
+    action.timingPoint === input.playerView.timingPoint &&
+    action.type === "continue_run" &&
+    action.source === "game_rule" &&
+    action.costs.length === 0 &&
+    !action.payload &&
+    cost.creditCost === 0 &&
+    cost.additionalCosts.length === 0 &&
+    run?.phase === "movement" &&
+    run.position?.kind === "ice" &&
+    !run.bypassFirstIceRemaining &&
+    run.encounterTaxForFutureIce !== undefined &&
+    run.encounterTaxForFutureIce > 0
+  ) {
+    const position = run.position;
+    const ice = input.playerView.servers.find(
+      (server) => server.id === position.serverId,
+    )?.ice[position.iceIndex];
+    if (ice?.known && ice.rezzed && !currentRunBypassesIce(run, ice.instanceId)) {
+      // The public tax is due on entry, not on declaring continuation.
+      // Corp reactions, bypass or payment windows may still precede entry.
+      const maximumCash = Math.min(
+        input.playerView.own.credits,
+        Math.max(0, run.encounterTaxForFutureIce - visibleRunnerRunOnlyCredits(run)),
+      );
+      return {
+        liquidCreditCost: 0,
+        encounterEntryCreditDelta: range(0 - maximumCash, 0),
+        boundaryKind: "engine_continuation",
+        immediateOutcomeCodes: ["pending_encounter_entry_tax"],
+      };
+    }
+  }
 
   const accessPrice = currentAccessPaymentChoicePrice(
     input,
@@ -1400,9 +1440,9 @@ export function certifiedTurnProjectionDeltaFromCandidate(params: {
     expectedBaseFrameKey: params.frame.projectedFrameKey,
     certification: "legal_action_semantics",
     actionCapacityDelta,
-    creditDelta: exactRange(
-      exactCreditDelta(candidate, params.currentStepProjection, debt),
-    ),
+    creditDelta:
+      params.currentStepProjection?.encounterEntryCreditDelta ??
+      exactRange(exactCreditDelta(candidate, params.currentStepProjection, debt)),
     ...(debtPaid > 0 ? { corpCreditGainDebtPaid: debtPaid } : {}),
     ...(candidate.costProfile.additionalCosts.includes("agendaPointCost")
       ? { agendaPointDelta: exactRange(-exactAgendaPointCost(candidate)) }

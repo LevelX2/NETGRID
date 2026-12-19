@@ -1,4 +1,5 @@
 import { afterEach, expect, it } from "vitest";
+import { cardSpec } from "../../../packages/cards/src/specs/maintenance-window/mw_c60_spot-check.card-spec";
 import { planningCardFactsByDefinitionId } from "../../../packages/cards/src/planning";
 import { chooseAiAction } from "../../../packages/ai/src/ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
@@ -194,7 +195,7 @@ it("selects and pays a real Defense install head, then rezzes that installed sou
   )!;
   moveCorpCardToHq(state, state.cardInstances[agenda]!.definitionId);
   state.corp.clicks = 1;
-  state.corp.credits = 3;
+  state.corp.credits = cardSpec.engine.characteristics.numeric.rezCost;
   state.runner.credits = 1;
   const before = structuredClone(state);
   const install = decide(state, "corp.defend_servers");
