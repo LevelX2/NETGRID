@@ -116,6 +116,22 @@ export function chronicleChoiceProgressProjection(
         sameSource("sourceDefinitionId") &&
         progress.privateLookZone === outcome.privateLookZone &&
         progress.privateLookCount === outcome.privateLookCount;
+      if (confirmed) {
+        const gains = progress.resolvedEffects?.filter(
+          (effect) =>
+            effect.kind === "gain_credits" &&
+            effect.reason === "card_resolver" &&
+            effect.side === "runner" &&
+            effect.visibility === "public" &&
+            effect.sourceDefinitionId === progress.sourceDefinitionId,
+        );
+        if (gains?.length) {
+          eventOverridesById[result.eventId] = {
+            ...(eventOverridesById[result.eventId] ?? result),
+            choiceSummary: { kind: "privateLook", gains },
+          };
+        }
+      }
       if (
         (progress.accessReplacementDecision === "offered" &&
           (declined || used)) ||

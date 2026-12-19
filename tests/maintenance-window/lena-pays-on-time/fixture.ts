@@ -123,6 +123,20 @@ export function run(
     ),
   );
   for (let step = 0; state.run && step < 30; step++) {
+    if (
+      state.pendingChoice?.source ===
+      `runner_run_start.order:${state.run.runId}`
+    ) {
+      const option = state.pendingChoice.options.find(
+        (item) =>
+          "cardId" in item &&
+          typeof item.cardId === "string" &&
+          state.cardInstances[item.cardId]?.definitionId === CARD,
+      );
+      if (!option) throw Error("Lena missing from run-start order");
+      state = choose(state, option.id);
+      continue;
+    }
     const actions = getLegalActions(state, state.activeSide);
     const action =
       actions.find(

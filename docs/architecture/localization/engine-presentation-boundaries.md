@@ -118,6 +118,9 @@ Karte einmal, wenn Quelle und Ziel dieselbe Karteninstanz sind. Maßgeblich
 sind `sourceCardInstanceId` und `targetCardInstanceId` im Ereignis
 `icebreaker_strength_change`. Bei verschiedenen Instanzen bleiben beide
 Namen sichtbar, auch bei zwei Exemplaren derselben Karte.
+Bei einem Bonus pro Installation zählt die tatsächlich gebuchte Änderung
+der jeweiligen offenen Brecherinstanz. Der aktuelle Hardwarebestand lässt
+keinen Rückschluss auf die Zahl der vorherigen Auslösungen zu.
 `apps/web/app/spindle-presentation.test.tsx` prüft Gewinn und Verlust des
 Bonus in DE/EN/FR aus beiden Spielersichten.
 
@@ -228,6 +231,9 @@ Eine zusätzliche Reaktion wie Ziehersatz, Schaden oder Kreditverteilung
 bleibt erkennbar. Bei einem Ereignis mit eigener Folge entfällt nur der
 erledigte Auswahlhinweis. Bereits im Ergebnis enthaltene Zahlungen und
 Effekte werden nur bei übereinstimmenden öffentlichen Angaben ausgeblendet.
+Bei einer normalen Entwicklung gehört die Abbuchung von einer Karte nur
+dann zum ausgewiesenen Rabatt, wenn Quelle und Betrag übereinstimmen und
+der Schritt keine weitere Wirkung hat.
 `apps/web/app/chronicle-resolved-choices.test.tsx` prüft auch Ausschnitte mit
 Zugkontext und unterbrochene oder unpassende Ereignisfolgen.
 
@@ -601,7 +607,10 @@ Lena-Kopien ohne zusätzliche Auswahlmeldung.
 Benachbarte, vollständig öffentliche Zugbeginn-Gewinne verschiedener Kopien
 derselben Definition erscheinen als eine Summenzeile mit aufklappbaren
 Einzelereignissen. Die Zusammenfassung liest Beträge und Fortbindungen aus
-`resolvedEffects`, nie aus dem aktuellen Kartenbestand. Sie überschreitet
+`resolvedEffects`, nie aus dem aktuellen Kartenbestand. Direkte Gewinne
+(`gain_credits`) und Entnahmen von einer Karte (`take_hosted_credits`)
+bleiben getrennt. Bei Entnahmen zeigen die Einzelheiten auch den
+veröffentlichten Restbestand. Die Zusammenfassung überschreitet
 weder Zahlungen und andere Wirkungen noch Zug- oder Ereignislücken. Zwischen
 zwei Ereignissen ist zusätzlich die aktuelle gebundene Reihenfolgeauflösung
 erforderlich. Die normale Pflichtziehung bleibt ein eigener Eintrag.
@@ -817,7 +826,10 @@ erzeugen keine eigene Zeile. Nach Bestätigung nennt der Eintrag Quelle,
 Zone, Kartenanzahl und Zugriffsverzicht. Eine leere Zone beendet den Vorgang
 sofort. Bei Ablehnung nennt der Eintrag die Wahl regulärer Zugriffe.
 Die Aktionsnummer des Runstarts bleibt bei unmittelbar zusammengehörigen
-Schritten erhalten. Eigenständige Effekte bleiben sichtbar. Die Regression
+Schritten erhalten. Ein bereits bei Beginn der Einsicht öffentlich
+ausgezahlter Betrag derselben Quelle erscheint einmal beim bestätigten
+Ergebnis. Bei leerer Zone steht er direkt beim Abschluss. Die eingesehenen
+Karten bleiben privat. Eigenständige Effekte bleiben sichtbar. Die Regression
 `apps/web/app/the-walls-have-ears-panel.test.tsx` prüft beide Sichten in
 DE/EN/FR.
 
