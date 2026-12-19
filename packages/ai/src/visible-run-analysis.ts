@@ -850,12 +850,16 @@ function assessKnownRezzedIcePathBranch(
       if (subroutine.type === "random_damage") {
         conditionalRiskReasons.add("visible_random_damage");
       }
-      if (subroutine.type === "corp_burn_hosted_ice_trash_program" &&
-          (subroutine.publicHostedIceForProgramTrash ?? 0) > 0) {
+      if (
+        subroutine.type === "corp_burn_hosted_ice_trash_program" &&
+        (subroutine.publicHostedIceForProgramTrash ?? 0) > 0
+      ) {
         conditionalRiskReasons.add("visible_optional_corp_program_trash");
       }
-      if (subroutine.type === "first_encounter_outermost_rewind" &&
-          subroutine.firstOutermostRewindAvailable === true) {
+      if (
+        subroutine.type === "first_encounter_outermost_rewind" &&
+        subroutine.firstOutermostRewindAvailable === true
+      ) {
         conditionalAccessReasons.add("visible_first_encounter_rewind");
       }
       if (subroutine.type === "rewind_run_to_rezzed_ice_by_die") {
@@ -940,9 +944,7 @@ function assessKnownRezzedIcePathBranch(
     ) {
       // Both a next-encounter obligation and an optional complete group are
       // quoted together. None of the subroutines is paid for or fired twice.
-      const assessment = runPathEffectsPreventFutureBreaking(
-        activeRunPathEffects,
-      )
+      let assessment = runPathEffectsPreventFutureBreaking(activeRunPathEffects)
         ? undefined
         : minimumCreditsToBreakVisibleSubroutines(
             effectiveIceForQuote(effectiveIce, quote),
@@ -954,6 +956,25 @@ function assessKnownRezzedIcePathBranch(
             deflectorContext.allowRandomBreakAttempts,
             creditBudget,
           );
+      // A grouped break may consume the only source needed at the next ICE.
+      if (assessment?.sourceEntersMaintenance) {
+        const alternatives = sourceStateBreakAlternatives(
+          effectiveIceForQuote(effectiveIce, quote),
+          rigCardsForEncounter,
+          quote.subroutines,
+          breakerStrengths,
+          additionalBreakCostPerSubroutine,
+          deflectorContext.allowRandomBreakAttempts,
+          assessment,
+        );
+        assessment = options.chooseBreakAlternative(
+          quote.iceInstanceId + ":group",
+          alternatives.map((assessment) => ({
+            key: JSON.stringify(assessment),
+            assessment,
+          })),
+        ).assessment;
+      }
       const payment = assessment
         ? projectBreakerCreditPayment(creditBudget, assessment)
         : undefined;

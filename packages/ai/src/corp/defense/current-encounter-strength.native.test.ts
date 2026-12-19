@@ -1,4 +1,5 @@
 import "../../../../../tests/maintenance-window/fort-strength-relay/strength-protection.test-support";
+import { printedCard } from "../../test-fixtures/printed-card.test-support";
 import { afterEach, expect, it, vi } from "vitest";
 
 import {
@@ -258,6 +259,10 @@ it.each([624, 672])(
   },
 );
 
+const stops = printedCard(622).printedSubroutines!.flatMap((s, i) =>
+  s.kind === "end_the_run" ? [i] : [],
+);
+
 it.each([624, 672])(
   "passes with %i when the unbroken ETR stays payable both before and after the bonus",
   (definitionId) => {
@@ -266,7 +271,7 @@ it.each([624, 672])(
       action = ability(input, f.source);
     expect(quote(input, action)).toMatchObject({
       complete: true,
-      remainingEndTheRunCount: 1,
+      remainingEndTheRunCount: stops.length,
       beforeExchange: { runnerBreak: { canPayFromCurrentCredits: true } },
       afterExchange: { runnerBreak: { canPayFromCurrentCredits: true } },
     });
@@ -296,7 +301,9 @@ it.each(["missing", "wrong_amount", "unknown_effect"])(
     if (kind === "missing") q.encounterEndCounter = null;
     else if (kind === "wrong_amount") q.encounterEndCounter.amount++;
     else if (kind === "unknown_effect")
-      Object.assign(q.encounterEndCounter.counterEffect, { futureEffect: true });
+      Object.assign(q.encounterEndCounter.counterEffect, {
+        futureEffect: true,
+      });
     expect(() => assessCorpPaidEncounterDefense(input, action)).toThrow(
       "engine_quote_contract_failed",
     );
@@ -305,7 +312,8 @@ it.each(["missing", "wrong_amount", "unknown_effect"])(
 
 it("keeps a reusable source idle once every ETR is already broken", () => {
   const f = native("c21-ai-no-remaining-etr", 4, 624);
-  f.state.run!.brokenSubroutineIndexes = [0];
+  expect(stops.length).toBeGreaterThan(0);
+  f.state.run!.brokenSubroutineIndexes = [...stops];
   const initial = structuredClone(f.state);
   const input = f.input(f.state),
     offered = ability(input, f.source);

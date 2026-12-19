@@ -23,7 +23,7 @@ function exchange(state: GameState, handId: string, rdId: string) {
 }
 
 it("keeps the only contract for the staged fort when spare ICE and a counter source compete", () => {
-  const state = panzerPosition(searchPrefix, 153, "a71b88f8");
+  const state = panzerPosition(searchPrefix, 153);
   exchange(state, "c63_d", "c43_b");
   exchange(state, "cod", "c43_d");
   const end = panzerDecision(state);
@@ -54,7 +54,7 @@ it("keeps the only contract for the staged fort when spare ICE and a counter sou
 });
 
 it("does not reserve every contract when two copies can do the same job", () => {
-  const state = panzerPosition(searchPrefix, 153, "a71b88f8");
+  const state = panzerPosition(searchPrefix, 153);
   const discard = panzerDecision(panzerDecision(state).after);
   expect(discard.action.type).toBe("resolve_choice");
   expect(
@@ -65,7 +65,7 @@ it("does not reserve every contract when two copies can do the same job", () => 
 });
 
 function drawAgenda() {
-  const state = panzerPosition(searchPrefix, 150, "b92459f1");
+  const state = panzerPosition(searchPrefix, 150);
   const rd = state.corp.rd;
   const index = rd.indexOf("c1i");
   expect(index).toBeGreaterThan(0);

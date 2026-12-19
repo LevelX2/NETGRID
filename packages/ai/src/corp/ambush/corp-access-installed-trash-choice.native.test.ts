@@ -4,6 +4,7 @@ import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import {
   fixture,
+  declineProgramProtection,
   apply,
 } from "./corp-access-installed-trash-choice.test-support";
 
@@ -35,7 +36,9 @@ it.each([
     const action = f.input.legalActions.find(
       (a) => a.actionId === decision.actionId,
     )!;
-    const after = apply(f.state, action, decision.selectedChoices);
+    const after = declineProgramProtection(
+      apply(f.state, action, decision.selectedChoices),
+    );
     expect(after.runner.heap).toContain(target.instanceId);
     const replay = replayEvents(
       f.before,

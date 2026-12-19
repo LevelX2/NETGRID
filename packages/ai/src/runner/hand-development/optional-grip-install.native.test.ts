@@ -1,3 +1,4 @@
+import { printedInstall } from "../../test-fixtures/printed-card.test-support";
 import { afterEach, expect, it } from "vitest";
 import { applyAction, getLegalActions, getPlayerView } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
@@ -134,18 +135,23 @@ it("uses the current discounted installation price instead of a printed-price fu
   initial.runner.credits = 2;
   const state = play(initial),
     input = inputFor(state, initial);
+  const cost = Math.max(
+    0,
+    printedInstall(state.cardInstances["discounted"]!.definitionId) - 3,
+  );
   const option = input.playerView.pendingChoice!.options.find(
     (o) => o.value === "discounted",
   )!;
   expect(
     option.runnerInstallAction!.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
-  ).toBe(2);
+  ).toBe(cost);
   const evaluation = evaluateRunnerHandDevelopment({
     input,
     installChoiceOptionId: option.id,
   }).find((e) => e.cardInstanceId === "discounted")!;
   expect(evaluation.availability).toBe("legal_now");
-  expect(evaluation.fundingNeed?.installOrPlayCost).toBe(2);
+  expect(cost).toBe(0);
+  expect(evaluation.fundingNeed).toBeUndefined();
   const decision = chooseAiAction(input);
   expect(decision.selectedChoices?.selectedOptionIds).toEqual([option.id]);
   const after = apply(
@@ -153,7 +159,7 @@ it("uses the current discounted installation price instead of a printed-price fu
     offer(state, "runner", (a) => a.actionId === decision.actionId),
     decision.selectedChoices,
   );
-  expect(after.runner.credits).toBe(0);
+  expect(after.runner.credits).toBe(state.runner.credits - cost);
   expect(after.runner.clicks).toBe(0);
   expect(after.runner.rig.programs).toContain("discounted");
   assertReplay(initial, after);

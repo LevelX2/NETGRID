@@ -146,7 +146,7 @@ it("keeps every income-maintenance payment route owned when the last action prev
     current.legalActions.filter(
       (a) => a.type === "repair_card" && a.source === source,
     ),
-  ).toHaveLength(4);
+  ).toHaveLength(3);
   const decision = chooseAiAction(current);
   expect(
     current.legalActions.find((a) => a.actionId === decision.actionId)!.type,

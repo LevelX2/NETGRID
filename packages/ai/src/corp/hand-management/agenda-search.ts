@@ -168,14 +168,13 @@ export function agendaSearchSignals(
           ability?.kind !== "on_play" ||
           ability.costs !== "printed" ||
           ability.condition !== undefined ||
-          ability.effects.length !== 1
-        )
-          return [];
-        const [effect] = ability.effects;
-        if (
-          effect?.kind !== "draw_cards" ||
-          effect.recipient !== "controller" ||
-          effect.amount !== q.cardsDrawn
+          !ability.effects.length ||
+          !ability.effects.every(
+            (effect) =>
+              effect.kind === "draw_cards" && effect.recipient === "controller",
+          ) ||
+          input.legalActions.find((a) => a.actionId === candidate.actionId)
+            ?.payload?.drawCardsAmount !== q.cardsDrawn
         )
           return [];
       }

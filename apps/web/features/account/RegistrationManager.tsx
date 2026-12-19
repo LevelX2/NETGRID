@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useRef, type FormEvent } from "react";
+import { useState, useEffect, useRef } from "react";
+import { InvitationForm } from "./InvitationForm";
 import { Check, Copy, RefreshCw, Trash2 } from "lucide-react";
 import type { ApiAdminInvitation, ApiInvitationAction } from "@netgrid/shared";
 import { useLocale, useTranslations } from "use-intl/react";
@@ -16,9 +17,11 @@ type Link = { id: string; url: string; note: string };
 export function RegistrationManager({
   visible,
   csrfToken,
+  mailEnabled,
 }: {
   visible: boolean;
   csrfToken: string;
+  mailEnabled: boolean;
 }) {
   const t = useTranslations("Account.panel");
   const locale = useLocale() as AppLocale;
@@ -70,9 +73,8 @@ export function RegistrationManager({
     };
   }, [visible, revision]);
 
-  const create = async (event: FormEvent) => {
-    event.preventDefault();
-    if (submitting.current) return;
+  const create = async () => {
+    if (submitting.current) return null;
     submitting.current = true;
     setBusy(true);
     setError("");
@@ -94,8 +96,10 @@ export function RegistrationManager({
       ]);
       setNote("");
       refresh();
+      return created.inviteToken;
     } catch {
       setError(t("inviteCreateFailed"));
+      return null;
     } finally {
       submitting.current = false;
       setBusy(false);
@@ -142,63 +146,68 @@ export function RegistrationManager({
     formatAppDateTime(v, locale, { dateStyle: "medium", timeStyle: "medium" });
   return (
     <section className="accountSegmentContent invitationManager">
-      <form className="accountForm" onSubmit={create}>
-        <h3>{t("inviteTitle")}</h3>
-        <small>{t("inviteSelfHelp")}</small>
-        <div className="invitationLine">
-          <label>
-            {t("inviteNote")}
-            <input
-              type="text"
-              maxLength={160}
-              value={note}
-              autoComplete="off"
-              disabled={busy}
-              onChange={(event) => setNote(event.target.value)}
-            />
-          </label>
-          <button type="submit" className="button primary" disabled={busy}>
-            {t("createInviteLink")}
-          </button>
-        </div>
-        {links.map((link) => {
-          if (
-            rows?.some(
-              (item) => item.inviteId === link.id && item.status === "blocked",
-            )
-          )
-            return null;
-          return (
-            <div key={link.id} className="accountIssuedLink">
-              <div className="invitationLine">
-                <label>
-                  {link.note || t("oneTimeLink")}
-                  <input
-                    readOnly
-                    value={link.url}
-                    onFocus={(e) => e.currentTarget.select()}
-                  />
-                </label>
-                <button
-                  type="button"
-                  className="button"
-                  onClick={() => void copy(link)}
-                >
-                  {copied === link.id ? (
-                    <Check size={16} />
-                  ) : (
-                    <Copy size={16} />
-                  )}
-                  {copied === link.id ? t("inviteCopied") : t("copyInvitation")}
-                </button>
-              </div>
-              {copyError === link.id && (
-                <small role="alert">{t("inviteCopyError")}</small>
-              )}
+      <InvitationForm
+        enabled={mailEnabled}
+        csrfToken={csrfToken}
+        create={create}
+        busy={busy}
+        onSending={setBusy}
+      >
+        {(locked) => (
+          <>
+            <h3>{t("inviteTitle")}</h3>
+            <small>
+              {t(mailEnabled ? "inviteEmailHelp" : "inviteSelfHelp")}
+            </small>
+            <div className="invitationLine">
+              <label>
+                {t("inviteNote")}
+                <input
+                  type="text"
+                  maxLength={160}
+                  value={note}
+                  autoComplete="off"
+                  disabled={locked}
+                  onChange={(event) => setNote(event.target.value)}
+                />
+              </label>
             </div>
-          );
-        })}
-      </form>
+          </>
+        )}
+      </InvitationForm>
+      {links.map((link) => {
+        if (
+          rows?.some(
+            (item) => item.inviteId === link.id && item.status === "blocked",
+          )
+        )
+          return null;
+        return (
+          <div key={link.id} className="accountIssuedLink">
+            <div className="invitationLine">
+              <label>
+                {link.note || t("oneTimeLink")}
+                <input
+                  readOnly
+                  value={link.url}
+                  onFocus={(e) => e.currentTarget.select()}
+                />
+              </label>
+              <button
+                type="button"
+                className="button"
+                onClick={() => void copy(link)}
+              >
+                {copied === link.id ? <Check size={16} /> : <Copy size={16} />}
+                {copied === link.id ? t("inviteCopied") : t("copyInvitation")}
+              </button>
+            </div>
+            {copyError === link.id && (
+              <small role="alert">{t("inviteCopyError")}</small>
+            )}
+          </div>
+        );
+      })}
       <div className="accountActions">
         <strong>{t("inviteHistory")}</strong>
         <button

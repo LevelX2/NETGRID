@@ -97,8 +97,13 @@ export function selectRunnerPreventionOption(
         : AI_HINTS_BY_CARD.get(costCard.definitionId);
     const recurringEconomy =
       costHint?.effects?.some(
-        ({ kind, timing, resource }) =>
+        ({ kind, timing, resource, repeatable, economyMode }) =>
           kind === "recurring_economy" ||
+          (kind === "counter_economy" &&
+            repeatable === true &&
+            economyMode === "bank_cashout" &&
+            timing === "start_of_turn" &&
+            resource === "credits") ||
           (kind === "economy" &&
             resource === "credits" &&
             timing === "start_of_turn"),
@@ -117,7 +122,9 @@ export function selectRunnerPreventionOption(
       pathRank: !input.playerView.run
         ? 0
         : q.endsRunOnUse
-          ? (blocked === true ? 2 : 3)
+          ? blocked === true
+            ? 2
+            : 3
           : blocked === undefined
             ? 1
             : blocked

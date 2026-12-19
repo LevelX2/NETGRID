@@ -1,3 +1,7 @@
+import {
+  printedPlay,
+  printedRez,
+} from "../../test-fixtures/printed-card.test-support";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../index";
 import { currentUpgradeExchangeChoicePrice } from "./upgrade-exchange-facts";
@@ -59,7 +63,7 @@ it.each([true, false])(
     const result = apply(started, action, decision.selectedChoices);
     expect(result.corp.archives.includes(f.predecessor)).toBe(useful);
     expect(result.corpUpgradeExchange).toBeUndefined();
-    expect(result.corp.credits).toBe(19);
+    expect(result.corp.credits).toBe(f.state.corp.credits - printedPlay(1230));
     assertReplay(f.state, result);
     const offer = buildMatchPlayerOffer(getPlayerView(started, "corp"));
     expect(JSON.stringify(offer)).not.toContain("corpRootInstallOptionQuotes");
@@ -118,7 +122,9 @@ it("selects and applies the native search head with competing actions, then the 
   expect(rez.source).toBe(installed);
   state = apply(state, rez, rezDecision.selectedChoices);
   expect(state.cardInstances[installed]!.rezzed).toBe(true);
-  expect(state.corp.credits).toBe(17);
+  expect(state.corp.credits).toBe(
+    f.state.corp.credits - printedPlay(1230) - printedRez(725),
+  );
   assertReplay(f.state, state);
 });
 

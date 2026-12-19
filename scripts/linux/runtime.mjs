@@ -21,6 +21,7 @@ export function checkTree(root) {
     "apps/web/server.js",
     "apps/web/.next-linux/BUILD_ID",
     "apps/web/public/brand/netgrid.ico",
+    "apps/web/public/brand/netgrid-wordmark-cyber-v1.png",
     "build.json",
   ])
     if (!statSync(path.join(base, p)).isFile())
@@ -97,6 +98,18 @@ export function configuration(role, env) {
     NETGRID_DATA_ROOT: data,
   };
   if (role === "web") return { ...config, HOSTNAME: "127.0.0.1", PORT: port };
+  if (role === "server") {
+    for (const key of [
+      "NETGRID_SMTP_HOST",
+      "NETGRID_SMTP_PORT",
+      "NETGRID_SMTP_FROM",
+      "NETGRID_SMTP_BOUNCE",
+      "NETGRID_SMTP_USER",
+      "NETGRID_SMTP_PASSWORD",
+    ]) {
+      if (env[key] !== undefined) config[key] = env[key];
+    }
+  }
   if (!env.NETGRID_TOKEN_SALT || env.NETGRID_TOKEN_SALT.trim().length < 32)
     throw Error("linux_token_salt_required");
   return {

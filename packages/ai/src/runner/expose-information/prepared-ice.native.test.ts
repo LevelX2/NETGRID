@@ -1,3 +1,4 @@
+import { printedInstall } from "../../test-fixtures/printed-card.test-support";
 import { afterEach, expect, it } from "vitest";
 import { getPlayerView, getLegalActions } from "@netgrid/engine";
 import {
@@ -51,7 +52,9 @@ it("uses the Information owner from native installation through paid measurement
     expect(decision.fallbackUsed).toBe(false);
     state = applyNativeAuditAction(state, action, decision.selectedChoices);
   }
-  expect(state.runner.credits).toBe(9);
+  expect(state.runner.credits).toBe(
+    f.state.runner.credits - printedInstall(1232) - 1,
+  );
   expect(state.preparedIceEncounters).toMatchObject([
     { targetIceId: f.ice, amount: -2 },
   ]);

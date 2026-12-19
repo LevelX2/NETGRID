@@ -107,6 +107,7 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "runnerRootTrashTargetDefinitionId",
   "runnerRootTrashDiscardPrice",
   "runnerRootTrashThreshold",
+  "corpUtilityAbility",
   "runnerPublicZoneMode",
   "runnerPublicZoneTargetDefinitionId",
   "runnerPublicZoneBadPublicityQuote",

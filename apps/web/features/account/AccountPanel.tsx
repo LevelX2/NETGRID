@@ -11,6 +11,7 @@ import {
 } from "./account-client";
 import type { ReturnTypeOfUseAccountSession } from "./account-types";
 import { RegistrationManager } from "./RegistrationManager";
+import { InvitationForm } from "./InvitationForm";
 import { AccountStatisticsPanel } from "./AccountStatisticsPanel";
 import { PortraitPicker } from "./PortraitPicker";
 import { PlayerIdentity } from "./PlayerPortrait";
@@ -236,53 +237,60 @@ export function AccountPanel({
                 key={accountSession.account.accountId}
                 visible={adminOpen}
                 csrfToken={accountSession.csrfToken}
+                mailEnabled={
+                  accountSession.accessPolicy.invitationMailEnabled === true
+                }
               />
             )}
             <div className="accountSegmentContent accountFormGrid">
               {!accountSession.required && (
-                <form
-                  className="accountForm"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    void accountSession
-                      .createInvite(adminLoginName, adminDisplayName)
-                      .then((created) => {
-                        if (created)
-                          setIssuedLink(
-                            `${window.location.origin}/?invite=${encodeURIComponent(created.inviteToken)}`,
-                          );
-                      });
+                <InvitationForm
+                  key={accountSession.account.accountId}
+                  enabled={
+                    accountSession.accessPolicy.invitationMailEnabled === true
+                  }
+                  csrfToken={accountSession.csrfToken}
+                  busy={accountSession.busy}
+                  create={async () => {
+                    const created = await accountSession.createInvite(
+                      adminLoginName,
+                      adminDisplayName,
+                    );
+                    if (!created) return null;
+                    setIssuedLink(
+                      `${window.location.origin}/?invite=${encodeURIComponent(created.inviteToken)}`,
+                    );
+                    return created.inviteToken;
                   }}
                 >
-                  <h3>{t("inviteAccount")}</h3>
-                  <label>
-                    {t("loginName")}
-                    <input
-                      onChange={(event) =>
-                        setAdminLoginName(event.target.value)
-                      }
-                      required
-                      value={adminLoginName}
-                    />
-                  </label>
-                  <label>
-                    {t("displayName")}
-                    <input
-                      onChange={(event) =>
-                        setAdminDisplayName(event.target.value)
-                      }
-                      required
-                      value={adminDisplayName}
-                    />
-                  </label>
-                  <button
-                    className="button primary"
-                    disabled={accountSession.busy}
-                    type="submit"
-                  >
-                    {t("createInviteLink")}
-                  </button>
-                </form>
+                  {(locked) => (
+                    <>
+                      <h3>{t("inviteAccount")}</h3>
+                      <label>
+                        {t("loginName")}
+                        <input
+                          onChange={(event) =>
+                            setAdminLoginName(event.target.value)
+                          }
+                          disabled={locked}
+                          required
+                          value={adminLoginName}
+                        />
+                      </label>
+                      <label>
+                        {t("displayName")}
+                        <input
+                          onChange={(event) =>
+                            setAdminDisplayName(event.target.value)
+                          }
+                          disabled={locked}
+                          required
+                          value={adminDisplayName}
+                        />
+                      </label>
+                    </>
+                  )}
+                </InvitationForm>
               )}
               <form
                 className="accountForm"
