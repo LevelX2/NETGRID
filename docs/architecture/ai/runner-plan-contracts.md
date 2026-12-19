@@ -6223,6 +6223,14 @@ Mittel nicht mehrfach verwenden. Der normale Funding-Need und die bestehende
 Runzulassung konsumieren diese Nachherfakten; die allgemeine Hand- und
 Economy-Policy wird dadurch nicht übergangen.
 
+Kann der Runner eine Maut mit tödlicher Tag-Alternative nicht bezahlen,
+endet die nachgewiesene sichere Linie vor der unbezahlten Maut. Die
+Finanzierungslücke bleibt als eigener Bedarf erhalten; das Ledger enthält
+nur den vollständig bezahlten Präfix, keinen negativen Kreditstand.
+Die Bewertung eines bekannten Forts bestätigt in diesem Fall keinen
+finanzierbaren Zugriff oder Trash. Mit bezahlter Maut greift weiterhin
+derselbe exakte Restkreditnachweis.
+
 Unmittelbare Selbsttag-Actions erhalten zusätzlich die echte Engine-Projektion
 nach ihren Quellkosten und vor neuen Informationen. Der vorhandene Defense-Owner
 verwirft einen in allen gequoteten Antworten tödlichen Kopf. Fehlende aktuelle

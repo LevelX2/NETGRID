@@ -23,6 +23,7 @@ import { buildAiDecisionInput } from "./ai-decision-input";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import { evaluateRunnerRunTargets } from "../runner-run-target-evaluation";
+import { evaluateKnownRemoteAccessPayoff } from "../known-remote-access-payoff";
 import { runnerImmediateTagDamageDispositions } from "../runner/defense-recovery/defense-dispositions";
 afterEach(resetResidentPlanPortfolioMemory);
 function input(state: GameState, side: Side) {
@@ -452,3 +453,38 @@ it.each([0, 2])(
     replay(before, state);
   },
 );
+
+it.each([0, 2])("keeps a lethal toll and a completed remote credit ledger distinct: %i", (credits) => {
+  const f = corpSetup(20);
+  let state = play(f.state, "corp", (action) =>
+    action.type === "install_card" && action.source === f.source && action.payload?.serverId === "new_remote",
+  );
+  state = play(state, "corp", (action) => action.type === "rez_card" && action.source === f.source);
+  for (let n = 0; n < 2; n++) scoreCorpAgendaForTest(state, 724);
+  state = toRunnerTurnFromCorpMain(state);
+  state.runner.credits = credits;
+  for (const id of state.runner.grip.slice(3)) {
+    removeEverywhere(state, id);
+    state.runner.stack.push(id);
+    state.cardInstances[id]!.zone = { side: "runner", zone: "stack" };
+  }
+  const server = state.corp.servers.find(s => s.root.includes(f.source))!;
+  const i = input(state, "runner");
+  const payoff = evaluateKnownRemoteAccessPayoff(i, server.id);
+  if (credits === 0) {
+    expect(payoff).toMatchObject({
+      accessDecision: "defer_until_funded",
+      contestable: false,
+      evidence: expect.arrayContaining(["remote_memory_successful_run_toll_funding_gap:2"]),
+    });
+  } else {
+    expect(payoff.evidence).toContain("remote_memory_credits_after_path:0");
+    expect(payoff.reasons).not.toContain("known_remote_blocked_before_lethal_tag_toll");
+  }
+  const target = evaluateRunnerRunTargets({ input: i }).find(t =>
+    t.targetServerId === server.id && t.runActionProjection.sourceKind === "basic_action",
+  )!;
+  expect(target.routeQuote?.fundingGap).toBe(credits === 0 ? 2 : 0);
+  if (credits === 0) expect(target.pathPassability).toBe("blocked_unpayable");
+  else expect(target.creditsAfterRun).toBe(0);
+});
