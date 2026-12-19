@@ -1,10 +1,76 @@
 import type { CorpStrategyBatch } from "./corp-strategy-recorder";
+import type { CorpStrategicInput } from "../plans/corp-strategy-choice";
 import { explainCorpStrategy } from "../plans/corp-strategy-evaluation";
 
 type Frame = CorpStrategyBatch["windows"][number];
 type Receipt = NonNullable<
   NonNullable<Frame["domain"]>["search"]["strategicChoice"]
 >;
+
+// A diagnostic from the frozen alternatives after execution. Keep the
+// original slots and the full context, including features that were
+// computed in the presence of the open offers. No fresh search or tie rule.
+export function compareMeasuredEndings(
+  input: CorpStrategicInput,
+  reference: number,
+) {
+  const group = input.alternatives;
+  if (!input.portfolio || !group.some((o) => o.outlook)) return null;
+  if (!group[reference] || group.some((o) => !o.outlook))
+    throw Error("corp_explanation:missing_outlook");
+  const measured = group.flatMap(({ outlook: p }, index) =>
+    p!.stop === "game_over" || (p!.stop === "turn_complete" && p!.after.attack)
+      ? [index]
+      : [],
+  );
+  if (measured.length < 2 || measured.length === group.length) return null;
+  const subset = measured.map((i) => group[i]!);
+  const first = subset[0]!.outlook!;
+  const excluded = group.flatMap((_, i) => (measured.includes(i) ? [] : [i]));
+  const metadata = {
+    measured,
+    excluded,
+    referenceCovered: measured.includes(reference),
+  };
+  const stopped = (reason: string) => ({ ...metadata, reason, scores: null });
+  if (group.some((o) => o.outlook!.limited)) return stopped("budget");
+  if (subset.some((o) => o.outlook!.stop === "game_over"))
+    return stopped("terminal_in_subset");
+  if (subset.some((o) => o.outlook!.after.free < 0))
+    return stopped("reserve_gap");
+  if (
+    group.some(
+      ({ outlook: p }) =>
+        p!.goalPressure !== first.goalPressure ||
+        p!.earlyDefense !== first.earlyDefense ||
+        JSON.stringify(p!.before) !== JSON.stringify(first.before),
+    )
+  )
+    throw Error("corp_explanation:inconsistent_context");
+  if (subset.some((o) => o.outlook!.after.window !== "measured"))
+    throw Error("corp_explanation:inconsistent_horizon");
+  const scores = explainCorpStrategy({ ...input, alternatives: subset }).map(
+    ({ value, components }, i) => {
+      if (
+        !Number.isFinite(value) ||
+        Object.values(components).reduce((a, b) => a + b, 0) !== value
+      )
+        throw Error("corp_explanation:subset_total");
+      return { option: measured[i]!, value, components };
+    },
+  );
+  const high = Math.max(...scores.map((s) => s.value));
+  const low = Math.min(...scores.map((s) => s.value));
+  const base = scores.find((s) => s.option === reference);
+  return {
+    ...metadata,
+    reason: null,
+    scores,
+    spread: high - low,
+    referenceGap: base ? high - base.value : null,
+    leaders: scores.filter((s) => s.value === high).map((s) => s.option),
+  };
+}
 
 function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
   const scoring = w.observation?.scoring;
@@ -22,8 +88,8 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
   // Use only the same frozen pre-choice facts and the recorded offers. Never
   // call the configured evaluator twice or reconstruct from the full state.
   const { active, phase, decisions, reserve } = w.intent;
-  const deterministic = scoring
-    ? explainCorpStrategy({
+  const input: CorpStrategicInput | null = scoring
+    ? {
         schema: "corp-strategy-options-v2",
         ...(scoring.portfolio ? { portfolio: true as const } : {}),
         context: {
@@ -34,8 +100,9 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
           intent: { active, phase, decisions, reserve },
         },
         alternatives: c.options,
-      })
+      }
     : null;
+  const deterministic = input ? explainCorpStrategy(input) : null;
   const open = c.options.flatMap((o, i) => {
     const outlook = o.outlook;
     if (
@@ -116,6 +183,8 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
     block: c.block,
     evaluated: !!values,
     open,
+    measuredComparison:
+      input && open.length ? compareMeasuredEndings(input, c.reference) : null,
     leaders,
     reference: c.reference,
     byValue: scoring?.byValue ?? null,
