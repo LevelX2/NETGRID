@@ -165,3 +165,54 @@ export function corpFundingOrder(
 }
 
 export type CorpFundingOrder = NonNullable<ReturnType<typeof corpFundingOrder>>;
+
+export function fundedCard(input: AiDecisionInput, order: CorpFundingOrder) {
+  const copy =
+    order.kind === "score"
+      ? order.agenda
+      : order.kind === "defense"
+        ? order.ice
+        : undefined;
+  if (!copy) return null;
+  const visible = input.playerView.own.gripOrHq.find(
+    (c) => c.known && c.instanceId === copy,
+  );
+  return { copy, title: visible?.title ?? null };
+}
+
+// Private comparison and continuation key. A revalidated need can keep
+// its identity while the amount still missing changes after a payment.
+export function basicCreditPurpose(
+  input: AiDecisionInput,
+  order: CorpFundingOrder | undefined,
+  binding: { action: string; need: string | null },
+) {
+  if (
+    !order ||
+    !input.legalActions.some(
+      (a) => a.type === "gain_credit" && a.actionId === binding.action,
+    )
+  )
+    return;
+  switch (order.kind) {
+    case "score":
+      if (binding.need === order.need && order.agenda)
+        return JSON.stringify([
+          order.kind,
+          order.need,
+          order.agenda,
+          order.fort,
+        ]);
+      return;
+    case "defense":
+      if (binding.need === order.need && order.ice)
+        return JSON.stringify([order.kind, order.need, order.ice, order.fort]);
+      return;
+    case "remaining_capacity":
+    case "liquidity":
+      if (binding.need === null) return "liquidity";
+      return;
+    case "prepare_operation":
+      return;
+  }
+}

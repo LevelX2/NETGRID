@@ -23,6 +23,7 @@ type Intent = {
   requiredClicks: number;
   reserve: number;
   role: string;
+  fundingPurpose?: string;
   steps: readonly Step[];
   path: readonly VerifiedNext[];
 };
@@ -69,6 +70,7 @@ export type CorpPlanReview = {
 type Candidate = {
   action: LegalAction;
   role: string;
+  fundingPurpose?: string;
   outlook: CorpPositionOutlook;
   cover?: ReturnType<typeof import("./corp-position-tie").centralCover>;
 };
@@ -87,6 +89,7 @@ type Prior = Pick<
   | "clicks"
   | "minimum"
   | "requiredClicks"
+  | "fundingPurpose"
   | "path"
 >;
 
@@ -100,6 +103,7 @@ export function compareContinuation(
   fresh: number,
   bind: boolean,
   complete: boolean,
+  purposes?: readonly (string | undefined)[],
 ): Verdict {
   const v = input.playerView,
     next = p.path[0]!;
@@ -122,8 +126,20 @@ export function compareContinuation(
   const matches = input.legalActions.filter((a) => next.matches(a));
   if (matches.length > 1) throw Error("corp_position:ambiguous_continuation");
   if (!matches.length) return reject("not_legal");
-  const offered = actions.findIndex((a) => a.actionId === matches[0]!.actionId);
-  if (offered < 0) return reject("not_offered");
+  // An old money instruction must not protect the first *other* project
+  // that happens to request the same legal click. Without a unique
+  // revalidated recipient the current comparison decides afresh.
+  const credit = matches[0]!.type === "gain_credit";
+  const slots = actions.flatMap((a, i) =>
+    a.actionId === matches[0]!.actionId &&
+    (!credit ||
+      p.fundingPurpose === undefined ||
+      purposes?.[i] === p.fundingPurpose)
+      ? [i]
+      : [],
+  );
+  if (slots.length !== 1) return reject("not_offered");
+  const offered = slots[0]!;
   const advantage = values[fresh]! - values[offered]!;
   if (!Number.isFinite(advantage) || advantage < 0)
     throw Error("corp_position:invalid_challenge");
@@ -167,6 +183,7 @@ function order(
       requiredClicks: 0,
       reserve,
       role: c.role,
+      ...(c.fundingPurpose ? { fundingPurpose: c.fundingPurpose } : {}),
       steps: [],
       path: [],
     },
@@ -272,6 +289,7 @@ export class CorpPositionPlan {
           fresh,
           this.bind,
           complete,
+          candidates.map((t) => t.fundingPurpose),
         )
       : undefined;
     if (
@@ -376,7 +394,11 @@ export class CorpPositionPlan {
         reason,
         matched,
       });
-      if (matched && p.steps.length > 1 && (!v || v.reason === "continued")) {
+      if (
+        matched &&
+        p.steps.length > 1 &&
+        (v?.reason === "continued" || (!v && !p.fundingPurpose))
+      ) {
         this.pending = advance(p, step, p.steps.slice(1), p.path.slice(1));
         return;
       }

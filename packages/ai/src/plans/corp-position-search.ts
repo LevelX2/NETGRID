@@ -108,6 +108,7 @@ export function positionOutlooks(
   planCheck?: PlanCheck,
   goalPressure = false,
   observation?: import("./corp-decision-observation").CorpDecisionObservation,
+  fundingPurposes?: ReadonlyMap<Entry, string>,
 ) {
   const { input } = s;
   if (forecast.version !== input.playerView.stateVersion)
@@ -119,6 +120,7 @@ export function positionOutlooks(
     earlyDefense,
     !!planCheck,
     goalPressure,
+    !!fundingPurposes,
     entries.map((x) => [x.binding.action, x.binding.candidate]),
   ]);
   const memo = cache.get(forecast) ?? new Map<string, CorpPositionOutlook[]>();
@@ -376,7 +378,11 @@ export function positionOutlooks(
         if (!provider || !b.review)
           throw Error("corp_position:missing_provider");
         inspect ??= planCheck(head.actionId, n.path, view);
-        const recipient = entries[n.root]!.recipient;
+        const entry = entries[n.root]!;
+        const recipient = entry.recipient;
+        const funding = fundingPurposes?.has(entry)
+          ? s.funding.get(entry.binding.candidate)
+          : undefined;
         // A funding or protection head cannot claim the progress of a
         // different score project. The next live decision may replan.
         const switched =
@@ -387,11 +393,18 @@ export function positionOutlooks(
             (move.type === "install_card" &&
               recipient.site !== undefined &&
               move.server !== recipient.site));
+        const otherIce =
+          funding?.kind === "defense" &&
+          provider === "defense" &&
+          move.type === "install_card" &&
+          (move.source !== funding.ice || move.server !== funding.fort);
         const reason =
           option.slots !== undefined && n.remoteUsed >= option.slots
             ? "remote_investment_used"
-            : (inspect(move, provider) ??
-              (switched ? "score_recipient_changed" : null));
+            : otherIce
+              ? "defense_recipient_changed"
+              : (inspect(move, provider) ??
+                (switched ? "score_recipient_changed" : null));
         b.review.checked++;
         if (reason !== null) {
           skippedReasons?.set(option, reason.split(":", 1)[0]!);

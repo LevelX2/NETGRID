@@ -90,3 +90,52 @@ Der konfigurierte Bewerter erhält keine zusätzlichen Felder und wird
 für die Erklärung kein zweites Mal aufgerufen. Die
 [native Gegenprobe](../../../packages/ai/src/simulation/corp-strategy-choice.native.test.ts)
 prüft auch fehlende oder veraltete Beobachtungen.
+
+## Ein Geldklick für mehrere Zwecke
+
+Im privaten Simulator erweitert `fundingPurposes: true` den
+[Portfoliovergleich](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+bei aktiver Prüfung der Folgeschritte (`planReview: true`). Der
+Standardbetrieb und die bisherige G2-Referenz B setzen diese Option
+nicht. Ein lokaler Vergleich mit einem synthetischen Start funktioniert so
+
+```powershell
+corepack pnpm exec tsx scripts/corp-decision-report.mts C:\Projekte\NETGRID\data\local\phase1-geld\archive\1.gz 77 --funding-purposes
+```
+
+Der Lauf prüft die erweiterte Auswahl mit und ohne Diagnose. Ein dritter
+Lauf verwendet dieselbe aktuelle Codebasis und die bisherige Auswahl B.
+`comparison` enthält den gemeinsamen Verlauf und den ersten Wechsel von
+Auftrag beziehungsweise Befehl oder Zustand. Nach einem Auftragswechsel
+kann die interne Planung bereits bei gleichem Brett abweichen. Verglichen
+wird höchstens bis zur ersten abweichenden Aktion einschließlich. Die
+gesonderte Angabe `archive` vergleicht mit dem historischen Verlauf.
+
+Die [Finanzierungsaufträge](../../../packages/ai/src/plans/corp-funding-orders.ts)
+stammen aus bereits ausführbaren Plänen. Nur die garantierte
+Grundgeldaktion mit derselben Ausführungsbindung kommt infrage. Eigene
+Liquidität, eine bestimmte Agenda an einem Ort und ein bestimmtes ICE
+an einem Ort können getrennt antreten. Auch zwei Karten mit denselben
+sichtbaren Werten können verschiedene Aufträge haben. Für die
+Vorauswahl zählt diese Unterscheidung bereits vor der Freigabe zur
+Bewertung. Die Prüfung von Prioritäten, Pflichten, laufenden
+Aufträgen und sofortigen Wertungsfenstern bleibt bestehen.
+
+Der Bewerter erhält die fachlichen Merkmale. Die private Bindung enthält
+bei einem finanzierten Objekt zusätzlich die Kartenkopie und, soweit in
+HQ bekannt, ihren Titel. Für das aktuelle Ziel gilt `binding.site`.
+Ein älterer Ortsbestandteil einer Bedarfs-ID ist kein Ortsnachweis.
+Die [Vorschau](../../../packages/ai/src/plans/corp-position-search.ts)
+teilt weiter 24 Suchschritte auf alle Wege auf. Ein anderes ICE darf
+den vorgesehenen Einbau des Verteidigungsauftrags nicht ersetzen.
+Ein gleicher Punktwert belegt keine Gleichwertigkeit späterer Züge.
+
+Genau eine Planinstanz führt den Geldklick aus. Bei einem weiteren
+Geldklick prüft die [Fortsetzung](../../../packages/ai/src/plans/corp-position-plan.ts)
+den erneut angebotenen Bedarf. Ohne eindeutige Entsprechung greift
+die Toleranz von drei Punkten nicht. `matched` bestätigt den physischen
+Schritt und den Ressourcenstand. Auch bei `matched: true` kann
+`not_offered` bedeuten, dass der frühere Empfänger fehlt. Die
+[native Gegenprobe](../../../packages/ai/src/simulation/corp-strategy-choice.native.test.ts)
+wählt bei demselben Geldklick gezielt zwischen zwei ICE für HQ
+und prüft Planbindung, Kontostand und Replay.

@@ -201,6 +201,14 @@ Anschließend den gemeinsamen Zeithorizont und die
 getrennt variieren. Die bisherigen G2-Regeln bleiben die Referenz für
 die historische Serie. Ein anderer Bewerter braucht eine eigene Kennung.
 
+Mit [getrennten Geldaufträgen](corp-decision-diagnostics.md#ein-geldklick-für-mehrere-zwecke)
+lässt sich der erste Teil von Schritt 2 isoliert erproben. Neue Angebote,
+messbare Wertunterschiede, Auftragswechsel, ausgeführte Befehle und
+tatsächlich erreichte Empfänger getrennt zählen. Wenn die Vorschau bei
+unterschiedlichen Zielen bis zum Zugende nur Geld nimmt, ist der nächste
+Prüfpunkt die belegte Fortsetzung. Ein Bonus allein für den genannten
+Zweck wäre dann unbegründet.
+
 #### Gegenproben bis zum Vollzug
 
 Je bestätigter Ursache nur eine Änderung gegen dieselbe Referenz prüfen.

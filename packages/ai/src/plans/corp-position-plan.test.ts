@@ -35,6 +35,41 @@ const prior = {
   ],
 };
 describe("Scoped Corp continuation", () => {
+  it("binds a repeated credit to its exact purpose or lets the fresh choice stand", () => {
+    const credit = { ...target, type: "gain_credit" } as LegalAction;
+    const view = { ...input, legalActions: [credit] };
+    const check = (purposes: string[], fundingPurpose?: string) =>
+      compareContinuation(
+        { ...prior, ...(fundingPurpose ? { fundingPurpose } : {}) },
+        view,
+        purposes.map(() => credit),
+        purposes.map((p) => (p === "hq" ? 0 : 2)),
+        purposes.indexOf("score"),
+        true,
+        true,
+        purposes,
+      );
+    expect(check(["score", "hq"], "hq")).toMatchObject({
+      offered: 1,
+      selected: 1,
+      reason: "continued",
+    });
+    expect(check(["hq", "score"], "hq")).toMatchObject({
+      offered: 0,
+      selected: 0,
+      reason: "continued",
+    });
+    for (const result of [
+      check(["score", "hq"]),
+      check(["score", "hq", "hq"], "hq"),
+      check(["score"], "hq"),
+    ])
+      expect(result).toMatchObject({
+        offered: null,
+        selected: 0,
+        reason: "not_offered",
+      });
+  });
   it("binds only the requested target, protects a narrow margin, releases a better alternative", () => {
     const check = (gap: number, bind = true, known = true) =>
       compareContinuation(prior, input, legal, [gap, 0], 0, bind, known);

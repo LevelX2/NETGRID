@@ -304,6 +304,8 @@ export function createAiGameSimulator(
           corpStrategyExperiment.scope !== "tasks" &&
           corpStrategyExperiment.scope !== "midgame" &&
           corpStrategyExperiment.scope !== "portfolio") ||
+        ("fundingPurposes" in corpStrategyExperiment &&
+          corpStrategyExperiment.mode !== "evaluate") ||
         (corpStrategyExperiment.mode !== "observe" &&
           corpStrategyExperiment.mode !== "evaluate" &&
           corpStrategyExperiment.mode !== "protection" &&
@@ -319,10 +321,13 @@ export function createAiGameSimulator(
             corpStrategyExperiment.actionIndex >=
               (config.maxActions ?? 120))) ||
         (corpStrategyExperiment.mode === "evaluate" &&
-          ((corpStrategyExperiment.defenseVariants !== undefined &&
-            (corpStrategyExperiment.defenseVariants !== true ||
-              corpStrategyExperiment.scope !== "portfolio" ||
-              corpStrategyExperiment.earlyDefense !== true)) ||
+          ((corpStrategyExperiment.fundingPurposes !== undefined &&
+            (corpStrategyExperiment.fundingPurposes !== true ||
+              corpStrategyExperiment.planReview !== true)) ||
+            (corpStrategyExperiment.defenseVariants !== undefined &&
+              (corpStrategyExperiment.defenseVariants !== true ||
+                corpStrategyExperiment.scope !== "portfolio" ||
+                corpStrategyExperiment.earlyDefense !== true)) ||
             ((corpStrategyExperiment.planReview !== undefined ||
               corpStrategyExperiment.goalPressure !== undefined) &&
               (corpStrategyExperiment.earlyDefense !== true ||
@@ -628,6 +633,9 @@ export function createAiGameSimulator(
                               : {}),
                             ...(corpStrategyExperiment.defenseVariants
                               ? { defenseVariants: true as const }
+                              : {}),
+                            ...(corpStrategyExperiment.fundingPurposes
+                              ? { fundingPurposes: true as const }
                               : {}),
                             ...(corpStrategyExperiment.planReview
                               ? {
