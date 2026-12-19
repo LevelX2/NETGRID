@@ -70292,7 +70292,7 @@
     },
     {
       "cardId": 1223,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:2a135ede0fb52412",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:f09b9534a71e4f90",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
       "hint": {
         "cardId": 1223,
@@ -70347,7 +70347,7 @@
           { "kind": "requires_encounter" },
           { "kind": "requires_unbroken_subroutine" }
         ],
-        "costProfile": { "credits": 3 },
+        "costProfile": { "credits": 5 },
         "riskTags": [
           "hidden_ice",
           "deterministic_random",

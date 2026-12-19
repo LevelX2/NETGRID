@@ -446,7 +446,11 @@ function headsForRoute(params: {
     params.route.assessment.expectedOutcome.terminal,
   );
   return invocations.map((invocation) => {
-    const nextMilestoneId = params.route.step.capability.capabilityId;
+    // Ending the run cannot dominate continued access by saving its entry cost.
+    const nextMilestoneId =
+      action.type === "jack_out" && action.timingPoint === "run.jack_out_window"
+        ? params.route.candidate.semanticActionType
+        : params.route.step.capability.capabilityId;
     const stepFingerprint = turnPlanningFingerprint(
       "runner-planning-head-step",
       {
