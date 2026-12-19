@@ -5,7 +5,6 @@ import { designCards, syncDesignCardStatus } from "./basic-design-cards.ts";
 import {
   basicDesignRoles,
   basicDraft,
-  basicProtocol,
   type BasicDesignSession,
   type BasicDesignState,
   type BasicTarget,
@@ -159,6 +158,7 @@ export function reconcileBasicScopes(
   data: BasicDesignState,
 ): void {
   for (const order of data.sessions) {
+    if (order.status === "implemented") continue;
     order.linkedTargetIds ??= [...order.scope.targetIds];
     const remaining = order.scope.targetIds.filter((id) =>
       designCards(data).some(
@@ -415,7 +415,24 @@ export function basicTask(
     {
       roleId,
       cardId: null,
-      objective: basicProtocol(binding),
+      objective: productionStage
+        ? {
+            implementation: "Regelumsetzung und Tests",
+            illustration: "Motiv und Illustration",
+            layout: "Kartenlayout und Sichtprüfung",
+          }[productionStage]
+        : {
+            perspective: "Grundentwurf",
+            integration: "Entwürfe zusammenführen",
+            elaboration: "Freigabe ausarbeiten",
+            specialist: "Fachprüfung",
+            production: "Umsetzung",
+          }[kind] +
+          " · " +
+          roleId +
+          " · " +
+          targetIds.length +
+          " Karten",
       dependsOn,
     },
     false,
@@ -492,6 +509,16 @@ export function basicIteration(
     `${session.set.title}: Iteration ${session.iteration}, ${session.scope.targetIds.length} fixierte Kartenziele. ${directives}`,
   );
 }
+export function needsArtBrief(order: BasicDesignSession) {
+  if (order.set.originalImport) return false;
+  const sketch = order.latestDraft?.cards[0];
+  return (
+    !sketch?.nameRationale?.trim() ||
+    !sketch.workingTitleEn?.trim() ||
+    order.latestDraft?.cards.length !== 1 ||
+    !!order.approval?.note
+  );
+}
 export function enqueueBasicElaboration(
   store: Context,
   state: State,
@@ -511,9 +538,9 @@ export function enqueueBasicElaboration(
       "rules-editor",
       "naming-editor",
       ...(order.purpose === "card_elaboration"
-        ? order.set.originalImport
-          ? ["implementation"]
-          : ["art-director", "implementation"]
+        ? needsArtBrief(order)
+          ? ["art-director", "implementation"]
+          : ["implementation"]
         : []),
     ])
       basicTask(store, state, order, "specialist", role, targets, [author.id]);

@@ -26,6 +26,7 @@ export function openStudioStore(
   );
   const store = new StudioStore(storage.database, bundle, roles, {
     runtimeRevision: runtimeRevision(repository),
+    editionRepository: sourceRepository,
     production: {
       runtimeRepository: repository,
       workspaceRoot: storage.workspaceRoot,

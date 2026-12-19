@@ -471,7 +471,7 @@ function excerpt(
     line: syntax.getLineAndCharacterOfPosition(node.getStart(syntax)).line + 1,
   };
 }
-function specDocument(body: string, file: string) {
+function specDocument(body: string, file: string, name = "cardSpec") {
   const syntax = ts.createSourceFile(
     file,
     body,
@@ -497,25 +497,110 @@ function specDocument(body: string, file: string) {
     .flatMap((statement) => [...statement.declarationList.declarations])
     .filter(
       (declaration) =>
-        ts.isIdentifier(declaration.name) &&
-        declaration.name.text === "cardSpec",
+        ts.isIdentifier(declaration.name) && declaration.name.text === name,
     );
   check(
     declarations.length === 1 && declarations[0]!.initializer,
     "CARD_SPEC_AMBIGUOUS",
-    `${file}: genau eine direkte exportierte cardSpec-Definition erforderlich.`,
+    `${file}: genau eine direkte exportierte ${name}-Definition erforderlich.`,
   );
-  const spec = properties(declarations[0]!.initializer!, "cardSpec", file);
+  const spec = properties(declarations[0]!.initializer!, name, file);
   check(
     literalText(
       required(spec, "schemaVersion", file, "cardSpec"),
       file,
       "schemaVersion",
-    ) === "card-spec-v1",
+    ) === (name === "cardSpec" ? "card-spec-v1" : "set-spec-v1"),
     "SCHEMA_UNSUPPORTED",
-    `${file}: unbekannter CardSpec-Vertrag.`,
+    `${file}: unbekannter Vertrag für ${name}.`,
   );
   return { syntax, spec };
+}
+
+/** Catalog projections use literal data only, including variable costs and strength. */
+export function catalogFields(
+  body: string,
+  file: string,
+  name: "cardSpec" | "setSpec",
+) {
+  const { spec } = specDocument(body, file, name);
+  const literal = literalReader(file);
+  const localizedText = () => {
+    const value = properties(required(spec, "text", file, name), "text", file);
+    const locales = value.get("localizations");
+    const german =
+      locales && properties(locales, "localizations", file).get("de");
+    const de = german && properties(german, "de", file);
+    return {
+      rulesText: literal(
+        required(value, "rulesText", file, "text"),
+        "rulesText",
+      ),
+      localizations: {
+        de:
+          de &&
+          Object.fromEntries(
+            [...de]
+              .filter(([key]) => ["title", "rulesText"].includes(key))
+              .map(([key, node]) => [key, literal(node, key)]),
+          ),
+      },
+    };
+  };
+  const read = (...keys: string[]) => {
+    let map = spec,
+      node: ts.Expression;
+    for (const [index, key] of keys.entries()) {
+      node = expression(required(map, key, file, name));
+      if (index === keys.length - 1) return literal(node, keys.join("."));
+      map = properties(node, key, file);
+    }
+    throw new Error("Feldname fehlt");
+  };
+  if (name === "setSpec")
+    return {
+      kind: "set" as const,
+      id: read("setId"),
+      name: read("displayNames", "de"),
+      role: read("cardPoolRole"),
+      status: read("publication", "status"),
+    };
+  const engine = properties(
+    required(spec, "engine", file, name),
+    "engine",
+    file,
+  );
+  const unique = engine.has("unique") ? read("engine", "unique") : null;
+  const identity = properties(
+    required(spec, "identity", file, name),
+    "identity",
+    file,
+  );
+  const id = expression(
+    required(identity, "cardDefinitionId", file, "identity"),
+  );
+  check(
+    ts.isCallExpression(id) &&
+      ts.isIdentifier(id.expression) &&
+      id.expression.text === "cardDefinitionId" &&
+      id.arguments.length === 1 &&
+      ts.isNumericLiteral(id.arguments[0]!),
+    "BINDING_ID_UNRESOLVED",
+    file,
+  );
+  return {
+    kind: "card" as const,
+    definitionId: Number(id.arguments[0].text),
+    title: read("identity", "title"),
+    side: read("identity", "side"),
+    cardType: read("identity", "cardType"),
+    text: localizedText(),
+    unique,
+    characteristics: read("engine", "characteristics"),
+    printings: read("printings"),
+    references: read("rules", "references"),
+    status: read("publication", "status"),
+  };
 }
 
 function parseCard(
@@ -729,6 +814,39 @@ export type PrintedCardSpecSourceBinding = PrintedCardSpecBinding & {
  * Reads the supplied source bytes; never imports or evaluates the
  * CardSpec. Unlike the comparison corpus, unresolved expressions cannot prove
  * an exact artifact/spec binding and are rejected here. */
+function literalReader(file: string) {
+  const literal = (node: ts.Expression, section: string): unknown => {
+    const value = expression(node);
+    if (ts.isStringLiteralLike(value)) return value.text;
+    if (
+      ts.isPrefixUnaryExpression(value) &&
+      value.operator === ts.SyntaxKind.MinusToken &&
+      ts.isNumericLiteral(value.operand)
+    )
+      return -Number(value.operand.text);
+    if (ts.isNumericLiteral(value)) return Number(value.text);
+    if (value.kind === ts.SyntaxKind.NullKeyword) return null;
+    if (value.kind === ts.SyntaxKind.TrueKeyword) return true;
+    if (value.kind === ts.SyntaxKind.FalseKeyword) return false;
+    if (ts.isArrayLiteralExpression(value))
+      return value.elements.map((entry, index) =>
+        literal(entry, `${section}[${index}]`),
+      );
+    if (ts.isObjectLiteralExpression(value))
+      return Object.fromEntries(
+        [...properties(value, section, file)].map(([key, entry]) => [
+          key,
+          literal(entry, `${section}.${key}`),
+        ]),
+      );
+    check(
+      false,
+      "BINDING_UNRESOLVED",
+      `${file}: ${section} ist kein vollständig belegbarer gedruckter Literalwert.`,
+    );
+  };
+  return literal;
+}
 export function readPrintedCardSpecBinding(
   body: string,
   file: string,
@@ -753,30 +871,7 @@ export function readPrintedCardSpecBinding(
       `${section}.${key}`,
       empty,
     );
-  const literal = (node: ts.Expression, section: string): unknown => {
-    const value = expression(node);
-    if (ts.isStringLiteralLike(value)) return value.text;
-    if (ts.isNumericLiteral(value)) return Number(value.text);
-    if (value.kind === ts.SyntaxKind.NullKeyword) return null;
-    if (value.kind === ts.SyntaxKind.TrueKeyword) return true;
-    if (value.kind === ts.SyntaxKind.FalseKeyword) return false;
-    if (ts.isArrayLiteralExpression(value))
-      return value.elements.map((entry, index) =>
-        literal(entry, `${section}[${index}]`),
-      );
-    if (ts.isObjectLiteralExpression(value))
-      return Object.fromEntries(
-        [...properties(value, section, file)].map(([key, entry]) => [
-          key,
-          literal(entry, `${section}.${key}`),
-        ]),
-      );
-    check(
-      false,
-      "BINDING_UNRESOLVED",
-      `${file}: ${section} ist kein vollständig belegbarer gedruckter Literalwert.`,
-    );
-  };
+  const literal = literalReader(file);
   const identity = fields(spec, "identity", "cardSpec");
   const definition = expression(
     required(identity, "cardDefinitionId", file, "identity"),

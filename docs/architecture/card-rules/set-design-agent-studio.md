@@ -36,6 +36,8 @@ Die Fachmodule nutzen jeweils die benötigten Teile dieser Schnittstelle.
 | `worker-dispatch.ts` | Wartende Aufgaben auswählen, Abhängigkeiten, Wiederholungen und freie Plätze prüfen |
 | `worker-input.ts` | Versuch starten, Quellen und Nachweise binden, Eingabe speichern |
 | `worker-policy.ts` | Lokale Workerfehler und überholte Prüfaufträge einordnen, Prüfauftrag für das Gesamtset vorgeben |
+| `card-editions.ts` | Registrierte Karten aus Git lesen und den Entwicklungsstand zusammenführen |
+| `studio-workspace.ts` | Arbeitsansicht, Archivseiten, Kartenauswahl und Setprüfung |
 | `studio-commands.ts` | Kartenfassungen und Befehlsziele prüfen, Aufträge zuordnen und Läufe anlegen |
 | `run-commands.ts` | Bestehende Läufe steuern, Wiederholungen und Reviews zuordnen |
 | `basic-design-commands.ts` | Grunddesign auswählen, überarbeiten, steuern und freigeben |
@@ -58,7 +60,8 @@ Ausarbeitung aus.
 
 Unter `web/` bindet `app.js` die Ansichten an den aktuellen Studiostand.
 `card-resources.js` lädt Kartennachweise und verwirft Antworten überholter
-Verbindungen. `card-views.js` zeigt die Setlinie und die Karten.
+Verbindungen. `card-views.js` zeigt die Setlinie und die Studiohistorie.
+`catalog.js` führt durch die Karten und die eigenständige Setprüfung.
 `activity-views.js` stellt Übersicht, Team, Qualität, Läufe und Ereignisse
 dar. `task-dialogs.js` enthält die Dialoge für Läufe, Aufträge und Reviews.
 
@@ -66,6 +69,29 @@ dar. `task-dialogs.js` enthält die Dialoge für Läufe, Aufträge und Reviews.
 `web/app.js` stellt Navigation, Karten und Produktionspanel denselben
 Verbindungsstatus bereit. Die Aktivität gilt nur bei bestehender Verbindung
 und einem als online bestätigten Controller als aktuell.
+
+## Kartenstand und Verarbeitung
+
+`card-editions.ts` liest die registrierten Quellen über Git-Objekte, ohne
+den Checkout zu wechseln oder fremden TypeScript-Code auszuführen. Ein
+Commit wird einmal eingelesen und im Arbeitsspeicher wiederverwendet.
+Die Entwicklungsansicht vergleicht die Commits mit der gemeinsamen Basis
+und ergänzt offene Fassungen anhand der Set- und Kartenbindung. Ein
+Auftrag speichert den gemeinsamen Stand einmal unter seiner Kennung in
+`card_editions`. Alle vier Schritte der Setprüfung nutzen dieselbe
+Eingabe auch nach späteren Änderungen in Git. Aktuelle Karten benötigen
+keinen Import in die Entwurfshistorie.
+
+Der Browser fordert mit `X-Studio-View: workspace` offene Arbeit und
+Archivzähler an. `/api/archive` liefert die angeforderte Seite.
+`task.activity` bleibt ein gespeichertes Ereignis und erhält eine eigene
+Live-Meldung ohne fachliche Revisionsänderung. Im Leerlauf erneuert der
+Controller die Besitzbindung. Eine Änderung am Arbeitsstand weckt die
+Vergabe. Laufende Budgets und terminierte Wiederholungen bleiben überwacht.
+Bei neuen parallelen Codeaufträgen berücksichtigt der Controller nach der
+Auslastung zuerst gemeinsame Quellpfade aus den Umsetzungsberichten, dann
+Seite und Kartentyp. Abhängigkeiten, Wiederaufnahme und kombinierte
+Prüfungen bleiben verbindlich.
 
 ## Führender Phasenablauf
 
