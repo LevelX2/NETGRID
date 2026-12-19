@@ -2,50 +2,51 @@
   "id": "g2-3c8970b2f5-fortwahl-v1",
   "manifestSha256": "fc523c8c100af8bc3e8968aef83a6480f5f40ce5eb092ff7f25ed068dbae4229",
   "binding": "4a5649fe2815245e73d10b51fd4ce832273b533178830e0eba38e02d90ec65ac",
-  "journalNumber": 142,
-  "completedOrigins": 66,
-  "workerSeconds": 10709.658437139,
-  "openReservations": 1,
-  "closedWays": 141,
+  "journalNumber": 150,
+  "completedOrigins": 70,
+  "workerSeconds": 10882.33449409,
+  "openReservations": 0,
+  "closedWays": 150,
   "controllerCommit": "45458fbd44a134cffaed3911bbbe8d48f6b675e8",
   "firstRestoreVerified": true,
-  "nextStep": "prefix_70",
+  "nextStep": "prefix_75",
   "firstColdRestoreCommit": "58ff89fb84a67abecf84584b09ef84e35ead211c",
   "nativeRestoreAtExport": {
-    "completedOrigins": 66,
-    "replayed": 139,
-    "attempts": 142,
-    "workerSeconds": 10709.658437139,
-    "nextOrigin": "g2-pilot-67"
+    "completedOrigins": 70,
+    "replayed": 148,
+    "attempts": 150,
+    "workerSeconds": 10882.33449409,
+    "nextOrigin": "g2-pilot-71"
   },
   "pilot": {
     "ready": false,
     "paths": null,
     "reasons": [
       "pilot_incomplete",
-      "fewer_than_eight_informative_origins"
+      "fewer_than_eight_informative_origins",
+      "fewer_than_two_informative_per_hour"
     ],
-    "n": 66,
-    "valid": 61,
+    "n": 70,
+    "valid": 65,
     "informative": 6,
     "technical": 2,
     "integrity": 0,
     "noFreeAlternative": 4,
-    "workerSeconds": 10062.475002371002,
-    "perHour": 2.1465891835667104,
+    "workerSeconds": 10882.334494090002,
+    "perHour": 1.9848682294897815,
     "one": {
-      "n": 33,
+      "n": 35,
       "informative": 1,
-      "seconds": 4311.118737243,
-      "perHour": 0.8350500692315036,
+      "seconds": 5047.193285157,
+      "perHour": 0.7132677107070642,
       "secondExecuted": 0
     },
     "two": {
-      "n": 33,
+      "n": 35,
       "informative": 5,
-      "seconds": 5751.356265128001,
-      "perHour": 3.1296965742043796,
-      "secondExecuted": 13
+      "seconds": 5835.141208933001,
+      "perHour": 3.084758252712694,
+      "secondExecuted": 15
     }
   }
 }
