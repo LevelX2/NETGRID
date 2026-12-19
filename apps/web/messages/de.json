@@ -387,6 +387,21 @@
     }
   },
   "Account": {
+    "portrait": {
+      "choose": "Porträt auswählen",
+      "change": "Porträt ändern",
+      "hint": "Dein Porträt gilt für beide Seiten. Neue Partien übernehmen deine Auswahl.",
+      "category": "Motivgruppe",
+      "runner": "Runner",
+      "corp": "Korp",
+      "neutral": "Neutral",
+      "item": "{category} · Porträt {number}",
+      "save": "Übernehmen",
+      "saving": "Speichern …",
+      "cancel": "Verwerfen",
+      "current": "Aktuelles Porträt",
+      "failed": "Speichern fehlgeschlagen. Bitte versuche es erneut."
+    },
     "panel": {
       "retry": "Erneut laden",
       "loading": "Account-Sitzung wird geprüft …",

@@ -111,6 +111,7 @@ import {
   PLAYER_CLOCK_VISIBILITY_LEASE_MS,
   type ApiPendingUndoRequest,
   type ApiPlayerIdentityKind,
+  type PortraitId,
   type ApiPublicMatchListEntry,
   type ApiReplayAnalysisFrame,
   type AiDecision,
@@ -161,7 +162,11 @@ import {
   LOCAL_DEFAULT_TOKEN_SALT,
   LOCAL_DEFAULT_WEB_BASE_URL,
 } from "./internet-hardening";
-import { buildSidePayload } from "./multiplayer-payload";
+import {
+  buildSidePayload,
+  playerSlotForSession,
+  portraitForSide,
+} from "./multiplayer-payload";
 import {
   buildSpectatorProjectionV1,
   type SpectatorProjectionV1,
@@ -327,6 +332,7 @@ export type MatchRecord = {
   participantIdentities?: Partial<
     Record<SeriesPlayerSlot, Exclude<ApiPlayerIdentityKind, "ai">>
   >;
+  participantPortraits?: Partial<Record<SeriesPlayerSlot, PortraitId>>;
   lobbyOptions?: LobbyOptions;
   isPublic: boolean;
   series?: MatchSeriesState;
@@ -968,6 +974,8 @@ export type SafeErrorPayload = {
 };
 
 export type CreateMatchResult = {
+  opponentStatus: ApiSidePayload["opponentStatus"];
+  ownPortrait?: NonNullable<ApiSidePayload["ownPortrait"]>;
   matchId: string;
   matchStatus: MatchStatus;
   isPublic: boolean;
@@ -990,6 +998,8 @@ export type CreateMatchResult = {
 };
 
 export type JoinMatchResult = {
+  opponentStatus: ApiSidePayload["opponentStatus"];
+  ownPortrait?: NonNullable<ApiSidePayload["ownPortrait"]>;
   matchId: string;
   isPublic: boolean;
   sessionToken: string;
@@ -1503,6 +1513,7 @@ export class MultiplayerService {
       humanSide?: HostSideSelection;
       displayName?: string;
       identityKind?: Exclude<ApiPlayerIdentityKind, "ai">;
+      portraitId?: PortraitId;
       participantIdentities?: Partial<
         Record<SeriesPlayerSlot, Exclude<ApiPlayerIdentityKind, "ai">>
       >;
@@ -1669,6 +1680,9 @@ export class MultiplayerService {
           },
           ...(aiPacingMode ? { aiPacingMode } : {}),
           ...(aiTraceMode !== "off" ? { aiTraceMode } : {}),
+          ...(input.portraitId && {
+            participantPortraits: { player_a: input.portraitId },
+          }),
           participantIdentities: {
             ...(input.participantIdentities ?? {}),
             player_a:
@@ -1762,6 +1776,7 @@ export class MultiplayerService {
         webSocketUrl: this.webSocketUrl(),
         mode,
         baseline: record.match.baseline,
+        opponentStatus: lobbyPayload.opponentStatus,
         playerView: undefined as unknown as PlayerView,
         matchVersion: record.match.matchVersion,
         ...(lobbyPayload.playerClock
@@ -1874,6 +1889,9 @@ export class MultiplayerService {
         ...(aiTraceMode !== "off" ? { aiTraceMode } : {}),
         ...(mode !== "ai_vs_ai"
           ? {
+              ...(input.portraitId && {
+                participantPortraits: { player_a: input.portraitId },
+              }),
               participantIdentities: {
                 ...(input.participantIdentities ?? {}),
                 player_a:
@@ -1972,6 +1990,7 @@ export class MultiplayerService {
       webSocketUrl: this.webSocketUrl(),
       mode,
       baseline,
+      ...matchResponseIdentity(payload),
       playerView: payload.playerView,
       matchVersion: record.match.matchVersion,
       ...(payload.playerClock ? { playerClock: payload.playerClock } : {}),
@@ -2093,6 +2112,7 @@ export class MultiplayerService {
             ? { lobbyOptions: record.match.lobbyOptions }
             : {}),
           hostSide: nextHostSide,
+          ...portraitForSide(record, session.side),
           ...(record.match.participantIdentities
             ? { participantIdentities: record.match.participantIdentities }
             : {}),
@@ -2265,6 +2285,7 @@ export class MultiplayerService {
       webSocketUrl: this.webSocketUrl(),
       mode: record.match.mode,
       baseline: record.match.baseline,
+      ...matchResponseIdentity(payload),
       playerView: isSidePayload(payload)
         ? payload.playerView
         : (undefined as unknown as PlayerView),
@@ -2363,6 +2384,7 @@ export class MultiplayerService {
       lobbyPin?: string;
       displayName?: string;
       identityKind?: Exclude<ApiPlayerIdentityKind, "ai">;
+      portraitId?: PortraitId;
     } & ParticipantDeckPairInput,
   ): Promise<JoinMatchResult | { error: SafeErrorPayload }> {
     return this.withMatchLock(matchId, () =>
@@ -2455,6 +2477,11 @@ export class MultiplayerService {
       ...(record.match.participantIdentities ?? {}),
       player_b: input.identityKind ?? "guest",
     };
+    if (input.portraitId)
+      record.match.participantPortraits = {
+        ...record.match.participantPortraits,
+        player_b: input.portraitId,
+      };
     record.tokens = record.tokens.map((candidate) =>
       candidate.tokenId === tokenRecord.tokenId
         ? { ...candidate, usedAt: now }
@@ -2549,6 +2576,7 @@ export class MultiplayerService {
         reconnectToken,
         side: tokenRecord.allowedSide,
         webSocketUrl: this.webSocketUrl(),
+        opponentStatus: lobbyPayload.opponentStatus,
         playerView: undefined as unknown as PlayerView,
         matchVersion: record.match.matchVersion,
         matchStatus: record.match.status,
@@ -2567,6 +2595,7 @@ export class MultiplayerService {
       reconnectToken,
       side: tokenRecord.allowedSide,
       webSocketUrl: this.webSocketUrl(),
+      ...matchResponseIdentity(payload),
       playerView: payload.playerView,
       matchVersion: record.match.matchVersion,
       ...(payload.playerClock ? { playerClock: payload.playerClock } : {}),
@@ -2650,6 +2679,7 @@ export class MultiplayerService {
       reconnectToken: input.reconnectToken,
       side: input.side,
       webSocketUrl: this.webSocketUrl(),
+      ...matchResponseIdentity(payload),
       playerView: isSidePayload(payload)
         ? payload.playerView
         : (undefined as unknown as PlayerView),
@@ -2762,6 +2792,7 @@ export class MultiplayerService {
       reconnectToken,
       side: input.side,
       webSocketUrl: this.webSocketUrl(),
+      ...matchResponseIdentity(payload),
       playerView: isSidePayload(payload)
         ? payload.playerView
         : (undefined as unknown as PlayerView),
@@ -2860,6 +2891,7 @@ export class MultiplayerService {
       reconnectToken,
       side,
       webSocketUrl: this.webSocketUrl(),
+      ...matchResponseIdentity(payload),
       playerView: payload.playerView,
       matchVersion: record.match.matchVersion,
       matchStatus: payload.matchStatus,
@@ -5966,6 +5998,8 @@ export class MultiplayerService {
     record.sessions = record.sessions.filter(
       (candidate) => candidate.sessionId !== session.sessionId,
     );
+    if (record.match.participantPortraits)
+      delete record.match.participantPortraits.player_b;
     record.tokens = record.tokens.map((token) => {
       if (
         token.kind !== "join" ||
@@ -6005,6 +6039,7 @@ export class MultiplayerService {
       hostSide: session.side,
       mode: record.match.mode,
       displayName: displayName ?? session.displayName,
+      ...portraitForSide(record, session.side),
       ...(record.match.participantIdentities
         ? { participantIdentities: record.match.participantIdentities }
         : {}),
@@ -6397,6 +6432,7 @@ export class MultiplayerService {
       opponentStatus: {
         side: opposite(side),
         connected: opponent?.connected ?? false,
+        ...portraitForSide(record, opposite(side)),
         ...(this.safeDisplayNameFor(record, opposite(side))
           ? { displayName: this.safeDisplayNameFor(record, opposite(side))! }
           : {}),
@@ -6475,6 +6511,7 @@ export class MultiplayerService {
     const hasParticipantSession = Boolean(session);
     const hideSide = lobby.sideAssignmentMode === "random_pending";
     return {
+      ...portraitForSide(record, side),
       displayName:
         session?.displayName ??
         (player === "player_a" ? "Teilnehmer A" : "Teilnehmer B"),
@@ -7415,6 +7452,15 @@ function ownDeckGuideRefFor(
   return standardDeckGuideRefForSnapshot(participants[owner][side]);
 }
 
+function matchResponseIdentity(payload: ServicePayload) {
+  return {
+    opponentStatus: payload.opponentStatus,
+    ...(isSidePayload(payload) && payload.ownPortrait && {
+      ownPortrait: payload.ownPortrait,
+    }),
+  };
+}
+
 function isSidePayload(payload: ServicePayload): payload is SidePayload {
   return "playerView" in payload;
 }
@@ -7712,15 +7758,6 @@ function sideForSeriesPlayer(
   player: SeriesPlayerSlot,
 ): Side {
   return assignment.runnerPlayer === player ? "runner" : "corp";
-}
-
-function playerSlotForSession(
-  record: StoredMatch,
-  session: SessionRecord,
-): SeriesPlayerSlot {
-  return record.sessions[0]?.sessionId === session.sessionId
-    ? "player_a"
-    : "player_b";
 }
 
 function connectionQualityFor(
@@ -9830,6 +9867,7 @@ function matchResultSnapshotFor(
     reason,
     runner: {
       displayName: publicDisplayNameForSide(record, "runner"),
+      ...portraitForSide(record, "runner"),
       identityKind: identityKindForSide(record, "runner"),
       agendaPoints: runnerAgendaPoints,
       matchPoints: runnerMatchPoints,
@@ -9839,6 +9877,7 @@ function matchResultSnapshotFor(
     },
     corp: {
       displayName: publicDisplayNameForSide(record, "corp"),
+      ...portraitForSide(record, "corp"),
       identityKind: identityKindForSide(record, "corp"),
       agendaPoints: corpAgendaPoints,
       matchPoints: corpMatchPoints,
@@ -10009,6 +10048,7 @@ function recentSeriesResultEntryFor(
   const playerStats: ApiRecentSeriesResult["players"] = {
     player_a: {
       displayName: publicDisplayNameForSeriesPlayer(latestRecord, "player_a"),
+      ...portraitForSide(latestRecord, sideForPlayerSlot(latestRecord, "player_a")),
       identityKind: identityKindForSeriesPlayer(latestRecord, "player_a"),
       matchPoints: 0,
       agendaPoints: 0,
@@ -10016,6 +10056,7 @@ function recentSeriesResultEntryFor(
     },
     player_b: {
       displayName: publicDisplayNameForSeriesPlayer(latestRecord, "player_b"),
+      ...portraitForSide(latestRecord, sideForPlayerSlot(latestRecord, "player_b")),
       identityKind: identityKindForSeriesPlayer(latestRecord, "player_b"),
       matchPoints: 0,
       agendaPoints: 0,

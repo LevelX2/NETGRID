@@ -58,12 +58,14 @@ const session: SessionInfo = {
   displayName: "Alex",
 };
 const joined: ApiJoinMatchResponse = {
+  opponentStatus: { side: "corp", connected: false },
   ...session,
   matchVersion: 1,
   isPublic: false,
   sessionToken: "renewed",
 };
 const created: ApiCreateMatchResponse = {
+  opponentStatus: { side: "runner", connected: false },
   matchId: "next",
   matchVersion: 1,
   hostSide: "corp",

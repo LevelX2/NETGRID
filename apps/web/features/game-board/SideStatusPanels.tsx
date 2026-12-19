@@ -1,7 +1,8 @@
 import { RunnerCyberPsychosisBadge } from "./RunnerCyberPsychosisBadge";
 import { Brain, Building2, Fingerprint, Goal } from "lucide-react";
 import type { ReactNode } from "react";
-import type { Side, VisibleCard } from "@netgrid/shared";
+import type { PortraitId, Side, VisibleCard } from "@netgrid/shared";
+import { PlayerIdentity } from "../account/PlayerPortrait";
 import type { PlayerView } from "../../lib/presented-player-view";
 import { useTranslations } from "use-intl/react";
 
@@ -18,6 +19,7 @@ import {
 export function OpponentPanel({
   view,
   displayName,
+  portraitId,
   agendaPointsToWin,
   showResourceStats = true,
   scoreAreaCards,
@@ -27,6 +29,7 @@ export function OpponentPanel({
 }: {
   view: PlayerView;
   displayName?: string;
+  portraitId?: PortraitId | undefined;
   agendaPointsToWin: number;
   showResourceStats?: boolean;
   scoreAreaCards: VisibleCard[];
@@ -44,9 +47,13 @@ export function OpponentPanel({
     >
       <h2>
         <RoleIcon size={16} />
-        {displayName
-          ? `${displayName} · ${t(`side.${side}`)}`
-          : t(`side.${side}`)}
+        {displayName && (
+          <>
+            <PlayerIdentity name={displayName} portraitId={portraitId} />
+            {" · "}
+          </>
+        )}
+        {t(`side.${side}`)}
         {headingStatus}
       </h2>
       {showResourceStats || scoreAreaCards.length > 0 ? (
@@ -99,6 +106,8 @@ export function OpponentPanel({
 
 export function PlayerPanel({
   view,
+  portraitId,
+  displayName,
   title,
   windowControls,
   scoreAreaCards,
@@ -111,6 +120,8 @@ export function PlayerPanel({
 }: {
   view: PlayerView;
   title: string;
+  portraitId?: PortraitId | undefined;
+  displayName?: string | undefined;
   windowControls?: ReactNode;
   scoreAreaCards: VisibleCard[];
   agendaPointsToWin: number;
@@ -129,6 +140,9 @@ export function PlayerPanel({
     >
       <h2>
         <RoleIcon size={16} />
+        {portraitId && displayName && (
+          <PlayerIdentity name={displayName} portraitId={portraitId} />
+        )}
         {title}
         {headingStatus}
         {windowControls}

@@ -12,6 +12,8 @@ import type {
   Side,
 } from "@netgrid/shared";
 import { formatAppDateTime } from "../../i18n/format";
+import { useProfilePortrait } from "../settings/ProfilePreferences";
+import { PlayerIdentity } from "./PlayerPortrait";
 import type { AppLocale } from "../../i18n/locale";
 import {
   loadAccountMatchHistory,
@@ -21,7 +23,14 @@ import {
 
 type FilterValue<T extends string> = T | "all";
 
-export function AccountStatisticsPanel({ accountId }: { accountId: string }) {
+export function AccountStatisticsPanel({
+  accountId,
+  displayName,
+}: {
+  accountId: string;
+  displayName?: string;
+}) {
+  const portraitId = useProfilePortrait();
   const locale = useLocale();
   const t = useTranslations("Account.statistics");
   const [period, setPeriod] = useState<ApiAccountStatisticsPeriod>("all");
@@ -102,6 +111,9 @@ export function AccountStatisticsPanel({ accountId }: { accountId: string }) {
       aria-labelledby="account-statistics-heading"
     >
       <div className="accountStatisticsHeader">
+        {portraitId && displayName && (
+          <PlayerIdentity name={displayName} portraitId={portraitId} />
+        )}
         <div>
           <p className="eyebrow">{t("private")}</p>
           <h3 id="account-statistics-heading">{t("title")}</h3>

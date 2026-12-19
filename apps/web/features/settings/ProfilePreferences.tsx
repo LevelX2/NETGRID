@@ -14,6 +14,10 @@ import {
 import type { AccountSessionState } from "../account/useAccountSession";
 import type { PreferenceStorageIssue } from "./usePersistentPreference";
 import type { ProfileStorage } from "./profile-storage";
+import { isPortraitId, type PortraitId } from "@netgrid/shared";
+
+const PortraitContext = createContext<PortraitId | undefined>(undefined);
+export const useProfilePortrait = () => useContext(PortraitContext);
 
 const IssueContext = createContext<PreferenceStorageIssue[]>([]);
 export const useProfileIssues = () => useContext(IssueContext);
@@ -57,13 +61,21 @@ export function ProfilePreferences({
             values,
             async save(group, raw) {
               if (!active) throw new Error("profile_changed");
+              if (group === "portrait" && !isPortraitId(raw))
+                throw new Error("invalid_portrait_id");
               const saved = await saveAccountUiPreferences(
                 { options: { [group]: raw } },
                 owner.csrfToken,
               );
-              if (saved.options?.[group] !== raw)
+              if (!saved.options || saved.options[group] !== raw)
                 throw new Error("profile_write_unconfirmed");
-              values[group] = raw;
+              if (!active) throw new Error("profile_changed");
+              Object.assign(values, { [group]: raw });
+              if (group === "portrait") {
+                setResult((previous) =>
+                  previous?.owner === owner ? { ...previous } : previous,
+                );
+              }
             },
           },
         });
@@ -98,7 +110,9 @@ export function ProfilePreferences({
             : []
         }
       >
-        {children}
+        <PortraitContext.Provider value={current?.profile?.values.portrait}>
+          {children}
+        </PortraitContext.Provider>
       </IssueContext.Provider>
     </ProfileContext.Provider>
   );

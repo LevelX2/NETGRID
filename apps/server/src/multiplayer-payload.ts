@@ -5,7 +5,9 @@ import {
 } from "@netgrid/engine";
 import {
   SIDE_PAYLOAD_EVENT_TAIL_LIMIT,
+  isPortraitId,
   type ApiPlayerClockSnapshot,
+  type PortraitId,
   type PublicGameEvent,
   type Side,
   type StandardDeckGuideRef,
@@ -13,6 +15,8 @@ import {
 import type {
   AiTurnPresentationState,
   GameResultSummary,
+  SeriesPlayerSlot,
+  SessionRecord,
   SidePayload,
   StoredMatch,
 } from "./multiplayer";
@@ -36,6 +40,30 @@ export type SidePayloadBuilderDeps = {
   playerClockSnapshot?: ApiPlayerClockSnapshot;
   ownDeckGuideRef?: StandardDeckGuideRef;
 };
+
+export function playerSlotForSession(
+  record: StoredMatch,
+  session: SessionRecord,
+): SeriesPlayerSlot {
+  return record.sessions[0]?.sessionId === session.sessionId
+    ? "player_a"
+    : "player_b";
+}
+
+// Keep the portrait with the participant across side swaps.
+export function portraitForSide(
+  record: StoredMatch,
+  side: Side | undefined,
+): { portraitId?: PortraitId } {
+  if (!side || record.match.aiControllers?.[side]?.type === "ai") return {};
+  const session = record.sessions.find((candidate) => candidate.side === side);
+  if (!session) return {};
+  const portraitId =
+    record.match.participantPortraits?.[playerSlotForSession(record, session)];
+  if (portraitId === undefined) return {};
+  if (!isPortraitId(portraitId)) throw new Error("invalid_match_portrait");
+  return { portraitId };
+}
 
 export function buildSidePayload(
   record: StoredMatch,
@@ -103,6 +131,9 @@ export function buildSidePayload(
       : undefined;
   const aiTurnPresentation = deps.aiTurnPresentationFor(side);
   const opponentDisplayName = deps.safeDisplayNameFor(opponentSide);
+  const ownPortraitId = portraitForSide(record, side).portraitId;
+  const ownName = ownPortraitId && deps.safeDisplayNameFor(side);
+  if (ownPortraitId && !ownName) throw new Error("portrait_display_name_missing");
 
   return {
     matchId: record.match.matchId,
@@ -111,7 +142,11 @@ export function buildSidePayload(
     isPublic: record.match.isPublic,
     side,
     playerView,
+    ...(ownPortraitId && ownName && {
+      ownPortrait: { portraitId: ownPortraitId, displayName: ownName },
+    }),
     opponentStatus: {
+      ...portraitForSide(record, opponentSide),
       side: opponentSide,
       connected: opponentIsAi || (opponent?.connected ?? false),
       ...(opponentDisplayName ? { displayName: opponentDisplayName } : {}),

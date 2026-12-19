@@ -387,6 +387,21 @@
     }
   },
   "Account": {
+    "portrait": {
+      "choose": "Choisir un portrait",
+      "change": "Changer de portrait",
+      "hint": "Ton portrait sera utilisé pour les deux camps dans les nouvelles parties.",
+      "category": "Catégorie",
+      "runner": "Runner",
+      "corp": "Corpo",
+      "neutral": "Neutre",
+      "item": "{category} · Portrait {number}",
+      "save": "Appliquer",
+      "saving": "Enregistrement…",
+      "cancel": "Annuler",
+      "current": "Portrait actuel",
+      "failed": "Impossible d’enregistrer le portrait. Réessaie."
+    },
     "panel": {
       "retry": "Recharger",
       "loading": "Session de compte courant…",

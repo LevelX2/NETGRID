@@ -3040,6 +3040,7 @@ function GamePage({
         entryTab={entryTab}
         onTab={setEntryTab}
         accountActive={Boolean(accountSession.account)}
+        accountName={accountSession.account?.displayName}
         topbarStickyEnabled={topbarStickyEnabled}
         topbarRef={topbarRef}
         topbarHeightPx={topbarHeightPx}
@@ -3272,6 +3273,7 @@ function GamePage({
   const opponentPanel = (
     <OpponentPanel
       {...resourcesFor(otherSide)}
+      portraitId={payload.opponentStatus.portraitId}
       {...(payload.opponentStatus.displayName
         ? { displayName: payload.opponentStatus.displayName }
         : {})}
@@ -3298,6 +3300,7 @@ function GamePage({
   const playerPanel = (
     <PlayerPanel
       {...resourcesFor(activeView.side)}
+      {...payload.ownPortrait}
       windowControls={!playerBars && !phoneBoard && windowControls}
       title={gameT(isAiVsAiMatch ? "aiPlayerTitle" : "youTitle", {
         side: gameT(`side.${activeView.side}`),

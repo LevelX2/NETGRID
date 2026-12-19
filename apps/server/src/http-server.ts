@@ -3889,9 +3889,12 @@ async function routeHttp(
       const accountIdentity = await optionalAccountIdentity(
         request,
         accountAuth,
+        accountUiPreferences,
       );
       if (accountIdentity) {
         createInput.displayName = accountIdentity.displayName;
+        if (accountIdentity.portraitId)
+          createInput.portraitId = accountIdentity.portraitId;
         createInput.identityKind = "account";
       } else if (typeof body.displayName === "string") {
         createInput.displayName = body.displayName;
@@ -4287,9 +4290,12 @@ async function routeHttp(
         const accountIdentity = await optionalAccountIdentity(
           request,
           accountAuth,
+          accountUiPreferences,
         );
         if (accountIdentity) {
           joinInput.displayName = accountIdentity.displayName;
+          if (accountIdentity.portraitId)
+            joinInput.portraitId = accountIdentity.portraitId;
           joinInput.identityKind = "account";
         } else if (typeof body.displayName === "string") {
           joinInput.displayName = body.displayName;
@@ -5248,17 +5254,16 @@ async function ensureAccountAuthenticated(
 async function optionalAccountIdentity(
   request: IncomingMessage,
   accountAuth: AccountAuthService | undefined,
-): Promise<{ accountId: string; displayName: string } | undefined> {
+  preferences: AccountUiPreferenceService | undefined,
+) {
   if (!accountAuth) return undefined;
   const sessionToken = accountSessionToken(request);
   if (!sessionToken) return undefined;
   const auth = await accountAuth.authenticateSession(sessionToken);
-  return auth.ok
-    ? {
-        accountId: auth.account.accountId,
-        displayName: auth.account.displayName,
-      }
-    : undefined;
+  if (!auth.ok) return undefined;
+  const { accountId, displayName } = auth.account;
+  const portraitId = (await preferences?.load(accountId))?.options?.portrait;
+  return { accountId, displayName, portraitId };
 }
 
 function accountStatisticsQueryFromUrl(url: URL): AccountStatisticsQuery {

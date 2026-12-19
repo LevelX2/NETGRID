@@ -13,6 +13,28 @@ da sich mehrere Spieler ein Gerät teilen können. Fensterpositionen, private
 Diagnoseoptionen und partiebezogene Auswahlen bleiben lokal. Die Sprache
 der Oberfläche folgt weiter der Sprachwahl des Webclients.
 
+## Spielerporträt
+
+Im Profil wählt ein Spieler ein gemeinsames Porträt für alle Decks und
+beide Seiten. Die Vorschau zeigt den Anzeigenamen unter dem Motiv.
+„Übernehmen“ speichert nach Serverbestätigung genau eine ID in
+`options.portrait`. Die Gruppen `runner`, `corp` und `neutral` enthalten
+je 24 Motive. Ohne Auswahl und für Gäste bleibt die Namensanzeige erhalten.
+Die drei eigens erzeugten WebP-Bögen in `apps/web/public/portraits/`
+enthalten je sechs Spalten und vier Zeilen. Die Nummern laufen ab 1
+zeilenweise und bleiben an das Motiv gebunden.
+
+Der Server übernimmt beim Erstellen und Beitreten die ID aus dem
+angemeldeten Profil. Sie bleibt im Match an den Teilnehmer gebunden.
+Ein Seitenwechsel ändert die Zuordnung nicht. Ein neues Porträt gilt
+für neue Partien. Bestehende Partien und ihre Ergebnisse behalten den
+damaligen Stand. Lobby und Spielleisten zeigen den Namen mit dem
+zugehörigen Motiv und die gespielte Seite separat. Die Projektion
+überträgt keine übrigen Profiloptionen oder Konto-IDs. Porträts gehören
+außerhalb der Engine zur Darstellung und verändern den StateHash nicht.
+
+## Profilspeicherung
+
 `GET /api/account/ui-preferences` liefert die Chronikbreite und die vorhandenen
 Optionsgruppen. Ein PUT überträgt die geänderte Gruppe oder die Chronikbreite.
 Der Server prüft die erlaubten Felder und Werte und führt Gruppen atomar in

@@ -1,4 +1,5 @@
 import type { MatchEventId, StateHash } from "./identifiers";
+import type { PortraitId } from "./profile-options";
 import type { PlayerView } from "./player-view";
 import type { PublicGameEvent } from "./events";
 import type { Side, TraceRulesProfile, Winner } from "./game-types";
@@ -284,6 +285,7 @@ export type ApiMatchResultSnapshot = {
   reason: ApiGameResultReason;
   runner: {
     displayName: string;
+    portraitId?: PortraitId;
     identityKind?: ApiPlayerIdentityKind;
     agendaPoints: number;
     matchPoints?: number;
@@ -291,6 +293,7 @@ export type ApiMatchResultSnapshot = {
   };
   corp: {
     displayName: string;
+    portraitId?: PortraitId;
     identityKind?: ApiPlayerIdentityKind;
     agendaPoints: number;
     matchPoints?: number;
@@ -357,6 +360,7 @@ export type ApiRecentSeriesResult = {
     ApiSeriesPlayerSlot,
     {
       displayName: string;
+      portraitId?: PortraitId;
       identityKind?: ApiPlayerIdentityKind;
       matchPoints: number;
       agendaPoints: number;
@@ -401,12 +405,14 @@ export type ApiAiTurnPresentationState = {
 };
 
 export type ApiOpponentStatus = {
+  portraitId?: PortraitId;
   side: Side;
   connected: boolean;
   displayName?: string;
 };
 
 export type ApiLobbyParticipantPayload = {
+  portraitId?: PortraitId;
   displayName: string;
   side?: Side;
   runnerDeckReady: boolean;
@@ -448,6 +454,7 @@ export type ApiMatchStartLobbyPayload = {
 };
 
 export type ApiSidePayload = {
+  ownPortrait?: { portraitId: PortraitId; displayName: string };
   matchId: string;
   matchStatus: ApiMatchStatus;
   matchVersion: number;
@@ -536,6 +543,8 @@ export type ApiPlayerClockUpdate = {
 };
 
 export type ApiCreateMatchResponse = {
+  opponentStatus: ApiOpponentStatus;
+  ownPortrait?: NonNullable<ApiSidePayload["ownPortrait"]>;
   matchId: string;
   matchStatus?: ApiMatchStatus;
   isPublic: boolean;
@@ -560,6 +569,8 @@ export type ApiCreateMatchResponse = {
 };
 
 export type ApiJoinMatchResponse = {
+  opponentStatus: ApiOpponentStatus;
+  ownPortrait?: NonNullable<ApiSidePayload["ownPortrait"]>;
   matchId: string;
   isPublic: boolean;
   side: Side;

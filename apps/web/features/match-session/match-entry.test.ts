@@ -81,6 +81,7 @@ const otherSession: SessionInfo = {
   displayName: "Alex",
 };
 const created: ApiCreateMatchResponse = {
+  opponentStatus: { side: "runner", connected: false },
   matchId: "created-match",
   matchVersion: 1,
   hostSide: "corp",
@@ -91,6 +92,7 @@ const created: ApiCreateMatchResponse = {
   webSocketUrl: "ws://example.invalid",
 };
 const joined: ApiJoinMatchResponse = {
+  opponentStatus: { side: "corp", connected: false },
   matchId: "joined-match",
   matchVersion: 1,
   side: "runner",

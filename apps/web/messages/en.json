@@ -387,6 +387,21 @@
     }
   },
   "Account": {
+    "portrait": {
+      "choose": "Choose a portrait",
+      "change": "Change portrait",
+      "hint": "Your portrait is used for both sides in new matches.",
+      "category": "Portrait group",
+      "runner": "Runner",
+      "corp": "Corp",
+      "neutral": "Neutral",
+      "item": "{category} · Portrait {number}",
+      "save": "Apply",
+      "saving": "Saving…",
+      "cancel": "Discard",
+      "current": "Current portrait",
+      "failed": "Could not save your portrait. Please try again."
+    },
     "panel": {
       "retry": "Reload",
       "loading": "Checking account session …",
