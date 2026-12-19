@@ -1040,6 +1040,23 @@ function preparationAndResourceTrashSignals(
           !corpFortTraceSupportPlacementIsPreferred(input, candidate)))
     )
       return [];
+    // A replacement in the same main slot adds no tag source. An install
+    // in a separate fort remains a distinct preparation for the same card.
+    if (
+      preparesTagSource &&
+      legalAction.type === "install_card" &&
+      legalAction.payload?.rootReplacement === "asset_to_asset" &&
+      input.playerView.servers
+        .find((server) => server.id === legalAction.payload?.serverId)
+        ?.root.some(
+          (card) =>
+            card.known &&
+            card.type === "asset" &&
+            card.definitionId === candidate.sourceDefinitionId,
+        )
+    )
+      return [];
+
     const stableSourceId =
       candidate.sourceCardInstanceId ?? candidate.sourceDefinitionId;
     const stablePurpose = preparesTagSource
