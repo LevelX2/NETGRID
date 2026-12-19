@@ -2825,6 +2825,16 @@ Schritt. Die aufgelöste Zielwahl startet den Run und liefert dessen
 Ursprung auch für spätere Entscheidungen über Programmverlust oder
 Rücksprung. Die Zuordnung setzt lückenlose Engine-Übergänge voraus.
 
+Verlangt das bereits gebundene Engine-Fenster eine Pflichtinstallation,
+macht ein strategisch unerwünschtes Programmopfer ein legales Angebot nicht
+unbrauchbar. Nur für diese Pflichtwahl darf der Development-Owner aus der
+vollständigen sichtbaren Speicherbewertung eine ausreichende, möglichst
+kleine nachteilige Ersatzmenge vorab binden. Diese wird nicht als
+freiwillig akzeptierte Speicherprojektion ausgegeben. Der nächste echte
+Engine-Schritt prüft dieselben Programmziele und die benötigten MU gegen
+das aktuelle Angebot, mit unverändertem Root, Executor und Zustandsübergang.
+Freiwillige Installationen lehnen nachteilige Opfer weiterhin ab.
+
 Eine begrenzte Stack-Sichtung mit optionaler Übernahme gefilterter
 Nicht-Programmkarten ist ein eigener Suchkopf. Die Aktionssemantik bindet
 ihn an die angebotene kanonische Fähigkeit. Ohne aktuell gebundene

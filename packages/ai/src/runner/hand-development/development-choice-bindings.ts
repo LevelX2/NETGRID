@@ -38,6 +38,8 @@ import {
   runnerRecoveryActionContract,
   runnerRecoveryActionTargets,
 } from "./development-search-targets";
+import { selectedRequiredProgramInstallSacrificeCandidates } from "../../runtime/runner-program-install-trash-policy";
+import { isMandatoryGripInstallChoice } from "./optional-grip-install";
 import type { RunnerDevelopmentInstallServices } from "./development-services";
 import { type RunnerDevelopmentSignal } from "./development-types";
 
@@ -587,7 +589,19 @@ export function bindSelectedRunnerProgramInstallTrashChoiceContinuation(
       ? install.payload.cardId
       : undefined;
   const assessment = assessInstall(input, install);
-  const selectedCards = assessment?.selectedCandidates.map((candidate) => ({
+  const requiredChoice =
+    quotedInstall !== undefined &&
+    optionalBinding?.targetCardInstanceId === sourceCardInstanceId &&
+    isMandatoryGripInstallChoice(input);
+  const forcedSacrifice =
+    requiredChoice && assessment?.canFreeRequiredMemory === false;
+  const sacrifice = forcedSacrifice
+    ? selectedRequiredProgramInstallSacrificeCandidates(
+        assessment.candidates,
+        assessment.requiredMemoryToFree,
+      )
+    : assessment?.selectedCandidates;
+  const selectedCards = sacrifice?.map((candidate) => ({
     cardInstanceId: candidate.card?.instanceId,
     memoryCost: candidate.memoryCost,
     acceptable: candidate.acceptable,
@@ -601,7 +615,7 @@ export function bindSelectedRunnerProgramInstallTrashChoiceContinuation(
         candidate.cardInstanceId.length > 0 &&
         Number.isInteger(candidate.memoryCost) &&
         candidate.memoryCost > 0 &&
-        candidate.acceptable,
+        (candidate.acceptable || forcedSacrifice),
     ) &&
     new Set(selectedCards.map((candidate) => candidate.cardInstanceId)).size ===
       selectedCards.length;
@@ -615,12 +629,13 @@ export function bindSelectedRunnerProgramInstallTrashChoiceContinuation(
     !result.portfolio.rootForegroundInstanceId ||
     !sourceCardInstanceId ||
     assessment?.memoryRequired !== true ||
-    assessment.canFreeRequiredMemory !== true ||
+    (!forcedSacrifice && assessment.canFreeRequiredMemory !== true) ||
     !Number.isInteger(assessment.requiredMemoryToFree) ||
     assessment.requiredMemoryToFree <= 0 ||
     !exactSelectedCards ||
     memoryFreed < assessment.requiredMemoryToFree ||
-    memoryFreed !== assessment.memoryFreedBySelectedCandidates
+    (!forcedSacrifice &&
+      memoryFreed !== assessment.memoryFreedBySelectedCandidates)
   ) {
     throw new PlanResolutionFailure("window_origin_missing", {
       side: input.side,
@@ -632,7 +647,7 @@ export function bindSelectedRunnerProgramInstallTrashChoiceContinuation(
       ...(executor ? { planInstanceId: executor.instanceId } : {}),
       stepId: result.route.head.stepId,
       removalCondition:
-        "A Runner plan may select a program-trash install only after binding an exact acceptable installed-program sacrifice set that frees the Engine-quoted memory deficit.",
+        "A Runner plan may select a program-trash install only after binding an exact installed-program sacrifice set for the Engine-quoted deficit; only a validated mandatory install may require a strategically costly sacrifice.",
     });
   }
   result.portfolio.selectedActionOrigin = {

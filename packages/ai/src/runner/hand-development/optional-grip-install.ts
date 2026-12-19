@@ -241,6 +241,11 @@ function facts(input: AiDecisionInput) {
   };
 }
 
+/** Canonical current choice validation, shared with the memory binding. */
+export function isMandatoryGripInstallChoice(input: AiDecisionInput): boolean {
+  return facts(input)?.required === true;
+}
+
 /** Development re-evaluates the now visible hand, using only actual Engine routes.
  * Decline is an explicit decision when every route has nonpositive utility or
  * requires an unacceptable memory sacrifice. It is never error recovery. */
@@ -288,17 +293,21 @@ export function optionalGripInstallDevelopments(
         return [];
       const memory = quote.payload?.runnerProgramTrashBeforeInstall === true;
       const assessment = memory ? assess(input, option.card!) : undefined;
-      if (
-        memory &&
-        (!assessment?.canFreeRequiredMemory ||
-          !assessment.selectedCandidates.length ||
-          (!f.required &&
-            assessment.selectedCandidates.some((c) => !c.acceptable)) ||
-          assessment.memoryFreedBySelectedCandidates <
-            assessment.requiredMemoryToFree)
-      )
-        return [];
-      const evaluation = evaluateOption(option.id, assessment).find(
+      const provenMemory =
+        assessment?.canFreeRequiredMemory &&
+        assessment.selectedCandidates.length > 0 &&
+        assessment.selectedCandidates.every((c) => c.acceptable) &&
+        assessment.memoryFreedBySelectedCandidates >=
+          assessment.requiredMemoryToFree
+          ? assessment
+          : undefined;
+      if (memory && !provenMemory && !f.required) return [];
+      // A mandatory choice owns the exact current Engine install offer even
+      // when no strategically acceptable sacrifice can be projected. Do not
+      // claim that capacity has already been freed: the Engine opens the
+      // actual memory choice and the existing continuation validates the bound
+      // sacrifice against its current options.
+      const evaluation = evaluateOption(option.id, provenMemory).find(
         (e) => e.cardInstanceId === option.value,
       );
       if (!evaluation)
