@@ -172,6 +172,30 @@ Prozessende und Cleanup muss erfolgreich abschließen. Temporäre Dateisperren
 dürfen nach beendetem Testprozess begrenzt abgewartet werden; dauerhaft
 gesperrte Artefakte und Teardown-Fehler werden nicht stillschweigend ignoriert.
 
+### Auswahl und Vergleich der Kartentests
+
+Der [lokale Prüflauf](../runbooks/testing.md#kartentests-vor-der-integration)
+verfolgt relative Importe einschließlich Testhilfen. Er berücksichtigt die
+vorherige und aktuelle Kartendefinition und bezieht dynamische Prüfungen der
+Fähigkeiten ein. Nummern und Titel können zusätzliche Treffer verursachen.
+Eine unbekannte Webzuordnung löst einen vollständigen Weblauf aus. Ist keine
+Engine-Prüfung einer Kartendefinition auffindbar, läuft das ganze Engine-Paket.
+Der Befehl führt jede ausgewählte Gruppe auch bei roten Vorgängern aus und
+meldet einen Fehlerstatus, sobald eine Gruppe scheitert.
+
+Der separate Job `CI regression comparison` vergleicht die abgeschlossenen
+Prüfgruppen mit einem früheren vollständigen Push auf `main`. Er liest die
+abschließenden Vitest-Fehlerlisten, kontrolliert ihre Anzahl und ordnet sie
+nach Paket beziehungsweise Prüfgruppe, Dateipfad und vollständigem Testnamen
+zu. Erst danach bündelt die Anzeige Sprachvarianten derselben Kategorie
+und nennt die tatsächlich betroffenen Sprachkombinationen. Die Nummer des
+KI-Shards gehört nicht zur Identität. Derselbe Vertrag
+kann in der Root- und der Vertragsprüfung separat auftreten. Die Meldung
+„nicht mehr als Fehler gemeldet“ kann auch eine Umbenennung oder Entfernung
+bedeuten. Abbrüche oder fehlende Ergebnisse sind kein grüner Nachweis.
+Die ursprünglichen Tests und der Gesamtcheck bleiben unverändert maßgeblich.
+`corepack pnpm test:ci-tools` prüft die Auswahl und den Vergleich isoliert.
+
 ## Stabiler Testvertrag statt historischer Momentaufnahme
 
 Regressionstests müssen die fachlich oder technisch garantierte Eigenschaft
@@ -209,6 +233,12 @@ nicht stillschweigend zum Vertrag erklären.
   die tatsächlichen Bestände und Zonen. Die geprüfte KI-Prognose liefert
   keinen eigenen Sollwert. Konkrete Zahlen bleiben sinnvoll, wenn der
   Kartenwert selbst oder eine festgelegte Grenze Gegenstand des Tests ist.
+- Im Webclient echte Angebote anhand der Quelle und der semantischen Variante
+  auswählen. Kosten, Mengen und die tatsächlichen Folgen unabhängig von der
+  zu prüfenden Beschriftung kontrollieren. Für eine Prüfung des englischen
+  Ersatztexts eine kontrolliert fehlende und eine vorhandene Übersetzung
+  verwenden. Ein wachsender Übersetzungskatalog darf die Testvoraussetzung
+  nicht zufällig ändern.
 - Decision-Checkpoints dürfen eine exakte Aktion verlangen, wenn diese Aktion
   fachlich zwingend ist. Delegiert ein Root-Plan einen zulässigen
   Finanzierung-, Schutz- oder Choice-Schritt, prüft der Test zusätzlich die
