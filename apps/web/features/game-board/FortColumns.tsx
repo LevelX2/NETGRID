@@ -11,6 +11,7 @@ import { useTranslations, useLocale } from "use-intl/react";
 import { normalizeActionPresentationLocale } from "../../i18n/action-presentation";
 import { localizedServerDisplayLabel } from "../../app/action-board-ui";
 import type { PlayerView } from "../../lib/presented-player-view";
+import { fortColumnsOverflow } from "./card-row-fit";
 import { useBoardLayout } from "./BoardLayout";
 
 export function scrollToFort(fort: HTMLElement, focus: boolean) {
@@ -54,8 +55,10 @@ export function FortColumns({
   const [overflow, setOverflow] = useState(false);
   useLayoutEffect(() => {
     const scroller = row.current!;
-    const measure = () =>
-      setOverflow(scroller.scrollWidth > scroller.clientWidth);
+    const measure = () => {
+      const columns = scroller.querySelector(".serverRow.columns");
+      setOverflow(columns !== null && fortColumnsOverflow(columns));
+    };
     const observer = new ResizeObserver(measure);
     observer.observe(scroller);
     for (const fort of scroller.querySelectorAll("article[data-server-id]"))
