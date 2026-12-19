@@ -170,9 +170,15 @@ it.each([true, false])(
       );
       const mi = input(state);
       const md = chooseAiAction(mi);
-      expect(md.selectedChoices?.selectedOptionIds).toHaveLength(1);
+      const sacrificeIds = md.selectedChoices?.selectedOptionIds;
+      if (
+        !Array.isArray(sacrificeIds) ||
+        sacrificeIds.length !== 1 ||
+        typeof sacrificeIds[0] !== "string"
+      )
+        throw Error("missing exact memory sacrifice");
       expect(mi.playerView.pendingChoice?.options.map((o) => o.id)).toContain(
-        md.selectedChoices?.selectedOptionIds?.[0],
+        sacrificeIds[0],
       );
       expect(md.decisionDebug?.planFirstDecision?.leafExecutorInstanceId).toBe(
         initialPlan?.leafExecutorInstanceId,
