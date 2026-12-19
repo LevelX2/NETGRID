@@ -10,6 +10,7 @@ import { corpPlanOffers } from "./corp-plan-offers";
 import { traceCorpCreditUses } from "./corp-credit-uses";
 import { imperialGuardStudy } from "./corp-imperial-guard.test-support";
 import { openingLine } from "./corp-plan-binding.test-support";
+import { simulateCorpProbe } from "./corp-probe-opening.test-support";
 import { classicFormatProfile, createDeckSnapshot } from "@netgrid/decks";
 import { RUNTIME_CARDS } from "../ai-hints";
 import { buildAiDecisionInput } from "../runtime/ai-decision-input";
@@ -924,7 +925,7 @@ describe("private strategic Corp observation", () => {
       const seed = "technical-strategy-" + name + "-v1";
       const batches: CorpStrategyBatch[] = [];
       const guard = imperialGuardStudy();
-      const game = simulateAiGame({
+      const scenario = {
         ...config,
         seed,
         matchId: seed,
@@ -933,8 +934,12 @@ describe("private strategic Corp observation", () => {
         ...(name === "C1"
           ? { testOnlyDecisionCheckpointCapture: guard.checkpoints }
           : {}),
-        corpStrategyCapture: (value) => batches.push(value),
-      });
+        corpStrategyCapture: (value: CorpStrategyBatch) => batches.push(value),
+      };
+      const game =
+        name === "C4"
+          ? simulateCorpProbe(scenario, "fundingDeadline")
+          : simulateAiGame(scenario);
       expect(game.errors).toEqual([]);
       expect(game.replayOk).toBe(true);
       const windows = batches[0]!.windows;
@@ -1107,7 +1112,9 @@ describe("private strategic Corp observation", () => {
           }),
         );
       } else {
-        expect(rows).toContainEqual(
+        expect(
+          windows.find((w) => w.index === 43)?.planOffers?.trace,
+        ).toContainEqual(
           expect.objectContaining({
             stage: "economy_route",
             outcome: "waiting",
