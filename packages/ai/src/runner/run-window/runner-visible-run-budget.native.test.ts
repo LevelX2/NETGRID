@@ -155,15 +155,19 @@ it("lets a cash-only ending resolve when a paid prefix cannot reach the inner IC
 });
 
 it.each([
-  [6, "blocked"],
-  [7, "satisfied"],
+  [6, "blocked", 704, false],
+  [7, "satisfied", 704, false],
+  [6, "blocked", 456, false],
+  [7, "satisfied", 456, false],
+  [7, "satisfied", 456, true],
 ] as const)(
-  "preserves the full price of removing two scoring upgrades after the ICE at %i credits",
-  (credits, status) => {
+  "preserves the full price of removing two scoring upgrades after the ICE at %i credits (%s, ICE %i, later shortfall %s)",
+  (credits, status, ice, shortfall) => {
     const state = runnerWithRig([[711, "fork"]]);
-    addRezzedCorpRootForTest(state, 722, "r1", "line-a");
-    addRezzedCorpRootForTest(state, 722, "r1", "line-b");
-    addRezzedCorpIceForTest(state, 704, "r1", "remote-toll");
+    const sources = ["line-a", "line-b"].map((id) =>
+      addRezzedCorpRootForTest(state, 722, "r1", id),
+    );
+    addRezzedCorpIceForTest(state, ice, "r1", "remote-toll");
     for (const id of ["corp-agenda-a", "corp-agenda-b"]) {
       addCorpCardToHqForTest(state, 408, id);
       scoreCorpAgendaForTest(state, 408);
@@ -186,10 +190,72 @@ it.each([
       creditGap: 7 - credits,
       status,
     });
+    const decision = chooseAiAction(input);
     if (credits === 6) {
       expect(target.recommendation).toBe("gain_credits_first");
-      expect(chooseAiAction(input).actionId).not.toBe(target.actionId);
+      expect(decision.actionId).not.toBe(target.actionId);
+      return;
     }
+    const root = decision.decisionDebug!.planFirstDecision!;
+    expect(root.selectedPlan?.moduleId).toBe("runner.contest_remote");
+    expect(decision.actionId).toBe(target.actionId);
+    let next = apply(state, currentOffer(input, "start_run", "r1"));
+    const actions: string[] = [];
+    // Separate controlled encounter: keep the admitted root, but remove one
+    // credit before the Engine generates the still-affordable break offer.
+    if (shortfall) next.runner.credits--;
+    const before = shortfall ? structuredClone(next) : state;
+    for (let step = 0; next.run && step < 10; step++) {
+      const current = nativeInput(next, "runner");
+      if (!current.legalActions.length) {
+        next = apply(
+          next,
+          offered(next, "corp", (a) => a.type === "decline_rez"),
+        );
+        continue;
+      }
+      const d = chooseAiAction(current);
+      const plan = d.decisionDebug!.planFirstDecision!;
+      const action = current.legalActions.find(
+        (a) => a.actionId === d.actionId,
+      )!;
+      expect(plan.selectedPlan?.moduleId).toBe("runner.convert_run_window");
+      expect(plan.rootPlanInstanceId).toBe(root.rootPlanInstanceId);
+      expect(plan.route).toMatchObject({
+        actionId: action.actionId,
+        stateVersion: next.stateVersion,
+        stepId: plan.selectedStep!.stepId,
+        planInstanceId: plan.leafExecutorInstanceId,
+      });
+      expect(d.fallbackUsed || d.timeoutUsed).toBe(false);
+      const chosen = d.decisionDebug?.actionAlternatives?.find(
+        (a) => a.selected,
+      );
+      expect(chosen?.actionId).toBe(action.actionId);
+      expect(chosen?.excluded).not.toBe(true);
+      if (shortfall) {
+        expect(
+          current.legalActions.some((a) => a.type === "break_subroutine"),
+        ).toBe(true);
+        expect(action.payload?.encounterWillEndRun).toBe(true);
+        expect(plan.assessmentEvidenceCodes).not.toContain(
+          "runner_full_path_commitment_preserved",
+        );
+      }
+      actions.push(action.type);
+      next = apply(next, action, d.selectedChoices);
+    }
+    expect(next.run).toBeUndefined();
+    assertReplay(before, next);
+    if (shortfall) {
+      expect(next.runner.credits).toBe(credits - 1);
+      expect(next.corp.archives).not.toContain(sources[0]);
+      return;
+    }
+    expect(actions).toContain("break_subroutine");
+    expect(actions.filter((t) => t === "trash_accessed_card")).toHaveLength(2);
+    expect(next.corp.archives).toEqual(expect.arrayContaining(sources));
+    expect(next.runner.credits).toBe(0);
   },
 );
 
