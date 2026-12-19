@@ -12,7 +12,7 @@ import {
   PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID,
 } from "@netgrid/runtime-data/product-default-decks";
 import { standardDeckCatalogData } from "@netgrid/runtime-data/standard-decks";
-import { createHash } from "node:crypto";
+import { createHash, randomInt } from "node:crypto";
 import {
   aiSupportStageReady,
   createRuntimeCardsById,
@@ -447,6 +447,18 @@ function resolveSnapshot(
   allowTestCards: boolean,
   rulesFormatId?: RulesFormatId,
 ): DeckSnapshot {
+  if (requestedId === "random_standard") {
+    if (supplied || !rulesFormatId || !cardPool)
+      throw new Error("deck_random_invalid");
+    const eligible = curatedStandardSnapshotBindings.filter(
+      ({ snapshot }) =>
+        snapshot.side === side &&
+        snapshotAllowedForCardPool(snapshot, cardPool, allowTestCards) &&
+        snapshotLegalForFormat(snapshot, rulesFormatId, cardPool),
+    );
+    if (!eligible.length) throw new Error("deck_random_pool_empty");
+    requestedId = eligible[randomInt(eligible.length)]!.snapshot.deckSnapshotId;
+  }
   const snapshot =
     supplied ??
     frozenSnapshots.find(

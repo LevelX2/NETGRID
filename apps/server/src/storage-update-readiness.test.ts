@@ -160,7 +160,6 @@ describe("offline installer readiness", () => {
     try {
       const match = await service.createMatch({
         hostSide: "runner",
-        seed: "offline-readiness-fixture",
       });
       const record = (await storage.load(match.matchId))!;
       for (const [status, allowed] of Object.entries(cases)) {

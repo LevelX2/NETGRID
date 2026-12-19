@@ -115,7 +115,6 @@ describe("AI deck readiness stages", () => {
     const created = await service.createMatch({
       hostSide: "runner",
       mode: "human_vs_human",
-      seed: "extension-only",
       settings: { cardPool: "maintenance-window", rulesFormatId: "unlimited" },
       participantADecks: input,
     });

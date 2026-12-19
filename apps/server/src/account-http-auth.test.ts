@@ -526,7 +526,6 @@ describe("closed account HTTP API", () => {
           hostSide: "runner",
           mode: "human_vs_human",
           displayName: "Gastgeber",
-          seed: "account-join-name-is-authoritative",
         }),
       });
       expect(guestLobby.status).toBe(201);
@@ -551,7 +550,8 @@ describe("closed account HTTP API", () => {
       );
       expect(joined.status).toBe(200);
       const joinedMatch = (await matchStorage.list()).find(
-        (record) => record.match.seed === "account-join-name-is-authoritative",
+        (record) =>
+          record.match.matchId === guestLobbyUrl.searchParams.get("matchId"),
       );
       expect(joinedMatch?.sessions[1]?.displayName).toBe("Admin");
       expect(joinedMatch?.match.participantIdentities).toEqual({

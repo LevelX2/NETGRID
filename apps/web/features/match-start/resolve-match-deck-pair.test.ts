@@ -113,6 +113,16 @@ describe("host and join deck payloads", () => {
     expect(input.validateLocalDeck).toHaveBeenCalledExactlyOnceWith(localDeck);
   });
 
+  it("leaves both random human decks to the server", async () => {
+    const input = setup();
+    input.slots.runner.source = "random_standard";
+    input.slots.corp.source = "random_standard";
+    expect(await resolveMatchDeckPair({ ...input, seed: undefined })).toEqual({
+      runnerDeckSnapshotId: "random_standard",
+      corpDeckSnapshotId: "random_standard",
+    });
+  });
+
   it("binds seeded random decks to the participant, side, rules format and AI eligibility", async () => {
     const input = setup();
     input.slots.runner.source = "random_standard";

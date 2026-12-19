@@ -22,6 +22,7 @@ async function fixture() {
     seed: "authenticated-join",
     aiPacingMode: "manual",
   });
+  if (!created.playerView) throw new Error("Missing active player view");
   const handle = createNetgridHttpServer(service, {
     deploymentConfig: loadDeploymentConfig({
       NETGRID_ALLOWED_ORIGINS: "http://127.0.0.1:3100",
@@ -66,7 +67,7 @@ async function fixture() {
   return {
     service,
     storage,
-    created,
+    created: { ...created, playerView: created.playerView },
     socket,
     frames,
     baseUrl: `http://127.0.0.1:${address.port}`,

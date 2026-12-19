@@ -218,6 +218,7 @@ describe("AccountSessionService", () => {
       playMode: "human_vs_ai",
       seed: "account-session-boundary",
     });
+    if (!created.playerView) throw new Error("Missing active player view");
     const actionId = created.playerView.legalActions[0]?.actionId ?? "draw";
 
     const denied = await matchService.submitAction({

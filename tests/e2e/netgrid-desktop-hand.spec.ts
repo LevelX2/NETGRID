@@ -118,7 +118,7 @@ test("Corp and Runner can pin their own hand and scroll every board card clear",
   try {
     const runner = await runnerContext.newPage();
     await corp.setViewportSize(desktop);
-    const joinUrl = await createHumanVsHumanLobby(corp, "desktop-hand", "corp");
+    const joinUrl = await createHumanVsHumanLobby(corp, "corp");
     await joinHumanVsHumanLobby(runner, joinUrl);
     await readyAndWaitForActive(corp, runner);
 
@@ -585,7 +585,7 @@ test("portrait phone uses a temporary playmat, hand and decisions without changi
   try {
     const runner = await ctx.newPage();
     await corp.setViewportSize(desktop);
-    const join = await createHumanVsHumanLobby(corp, "phone-board", "corp");
+    const join = await createHumanVsHumanLobby(corp, "corp");
     await joinHumanVsHumanLobby(runner, join);
     await readyAndWaitForActive(corp, runner);
     for (const page of [corp, runner]) {

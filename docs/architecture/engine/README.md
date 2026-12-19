@@ -123,9 +123,18 @@ Private Auswahlquotes verwenden einen festen 32-Bit-Fingerprint und behalten
 ihre vollständige Revalidierungsgrundlage im privaten Receipt. Öffentliche
 Ereignisse und Replays veröffentlichen nur den Zweckcode.
 
-Die Engine leitet den Zufallswert deterministisch aus der JSON-Serialisierung
-von `[seed, purpose, counter]` ab. Der getrennte KI-Zufallsstrom verwendet
-`[seed, 1, purpose, counter]`. Beide Verläufe verlangen lückenlose Zähler,
+Bei neuen Partien zwischen zwei Menschen setzt der Server im privaten
+Startzustand `randomAlgorithm` auf `hmac-sha256-v1`. Der Schlüssel besteht
+aus den 32 hexadezimal gespeicherten Seed-Bytes. Die Engine berechnet
+HMAC-SHA-256 über die UTF-8-kodierte JSON-Darstellung von
+`[randomAlgorithm, "engine", purpose, counter]` und teilt die ersten 53 Bits
+als vorzeichenlose Zahl durch 2⁵³. Die Wahl des Verfahrens gehört zum
+gespeicherten Zustand und bleibt bei Wiederaufnahme, Undo und Replay erhalten.
+
+Ohne Verfahrenskennung läuft die bisherige deterministische Berechnung über
+`[seed, purpose, counter]` weiter. Das gilt auch für KI-Partien und bestehende
+Spielstände. Der getrennte KI-Zufallsstrom verwendet `[seed, 1, purpose, counter]`.
+Beide Verläufe verlangen lückenlose Zähler,
 gültige Tupel ihrer Domäne und endliche Werte im halboffenen Intervall `[0, 1)`.
 Shuffle, Markerdraws, Würfel und zufällige Auswahl verwenden denselben
 zentralen Producer in `game/state/draw-random.ts`. Schaden zieht erst nach den

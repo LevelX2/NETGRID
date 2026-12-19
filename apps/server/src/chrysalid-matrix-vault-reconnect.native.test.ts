@@ -91,7 +91,6 @@ it("reconnects each side through the multiplayer service without exposing the st
   const initializing = new MultiplayerService(storage, options);
   const created = await initializing.createMatch({
     hostSide: "corp",
-    seed: "cm-c003-native-reconnect",
   });
   const token = new URL(created.joinUrl!).searchParams.get("joinToken")!;
   const joined = await initializing.joinMatch(created.matchId, {
@@ -129,6 +128,7 @@ it("reconnects each side through the multiplayer service without exposing the st
   });
   if ("error" in corp) throw Error(corp.error.message);
   if ("error" in runner) throw Error(runner.error.message);
+  if (!corp.playerView) throw new Error("Missing active player view");
   expect(corp.playerView.specialZones?.setAside).toContainEqual(
     expect.objectContaining({
       instanceId: f.archives,
@@ -136,6 +136,7 @@ it("reconnects each side through the multiplayer service without exposing the st
       hostedOn: f.vault,
     }),
   );
+  if (!runner.playerView) throw new Error("Missing active player view");
   expect(runner.playerView.specialZones?.setAside).toContainEqual(
     expect.objectContaining({
       known: false,

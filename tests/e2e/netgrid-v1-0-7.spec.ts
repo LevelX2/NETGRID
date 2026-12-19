@@ -342,11 +342,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     const hostFrames = captureServerFrames(host.page);
     const joinerFrames = captureServerFrames(joiner.page);
     try {
-      const joinUrl = await createHumanVsHumanLobby(
-        host.page,
-        "v1-0-7-hvh-desktop",
-        "runner",
-      );
+      const joinUrl = await createHumanVsHumanLobby(host.page, "runner");
       await joinHumanVsHumanLobby(joiner.page, joinUrl);
       await expect(host.page.getByText("Gegenüber: Joiner V107")).toBeVisible();
       await readyAndWaitForActive(host.page, joiner.page);
@@ -441,11 +437,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
         alpha.page.getByText("Durch Aufgabe entschieden", { exact: true }),
       ).toBeVisible();
 
-      const joinUrl = await createHumanVsHumanLobby(
-        alpha.page,
-        "account-statistics-hvh-e2e",
-        "runner",
-      );
+      const joinUrl = await createHumanVsHumanLobby(alpha.page, "runner");
       await joinHumanVsHumanLobby(beta.page, joinUrl);
       await readyAndWaitForActive(alpha.page, beta.page);
       await forfeitAndReturnToStart(alpha.page);
@@ -500,11 +492,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     await page.setViewportSize(VIEWPORTS.desktop);
     const joiner = await newContextPage(browser, "desktop");
     try {
-      const firstJoinUrl = await createHumanVsHumanLobby(
-        page,
-        "v1-0-7-lifecycle-cancel",
-        "runner",
-      );
+      const firstJoinUrl = await createHumanVsHumanLobby(page, "runner");
       await page.getByTestId("cancel-match").click();
       await expect(
         page.getByRole("heading", { name: "Match abgebrochen" }),
@@ -568,10 +556,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     await page.setViewportSize(VIEWPORTS.desktop);
     const joiner = await newContextPage(browser, "desktop");
     try {
-      const joinUrl = await createHumanVsHumanSeriesLobby(
-        page,
-        "leave-series-confirmation",
-      );
+      const joinUrl = await createHumanVsHumanSeriesLobby(page);
       await joinHumanVsHumanLobby(joiner.page, joinUrl);
       await readyAndWaitForActive(page, joiner.page);
 
@@ -699,11 +684,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     const runner = await newContextPage(browser, "desktop");
     const runnerFrames = captureServerFrames(runner.page);
     try {
-      const joinUrl = await createHumanVsHumanLobby(
-        corp.page,
-        "v1-0-7-hidden-install",
-        "corp",
-      );
+      const joinUrl = await createHumanVsHumanLobby(corp.page, "corp");
       await joinHumanVsHumanLobby(runner.page, joinUrl);
       await readyAndWaitForActive(corp.page, runner.page);
 
