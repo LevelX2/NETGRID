@@ -454,7 +454,20 @@ export type ApiMatchStartLobbyPayload = {
   chatMessages: ApiLobbyChatMessage[];
 };
 
+export type BoardCardZone = "hand" | "program" | "hardware" | "resource";
+
+/** Positions in the current, side-filtered top-level row. Never private card IDs. */
+export type BoardCardOrder = { revision: number; positions: number[] };
+export type BoardCardOrders = Partial<Record<BoardCardZone, BoardCardOrder>>;
+
+export type BoardCardOrderSubmission = {
+  zone: BoardCardZone;
+  revision: number;
+  instanceIds: string[];
+};
+
 export type ApiSidePayload = {
+  cardOrders?: BoardCardOrders;
   deckIcons?: Record<Side, DeckIconId>;
   ownPortrait?: { portraitId: PortraitId; displayName: string };
   matchId: string;
@@ -497,6 +510,17 @@ export type ApiLobbyPayload = {
 export type ApiServicePayload = ApiSidePayload | ApiLobbyPayload;
 
 export type ApiServerMessage =
+  | { type: "card_order_rejected"; payload: ApiUserErrorPayload }
+  | {
+      type: "card_order_update";
+      payload: {
+        matchId: string;
+        matchVersion: number;
+        side: Side;
+        zone: BoardCardZone;
+        order: BoardCardOrder;
+      };
+    }
   | { type: "match_joined"; payload: { matchId: string; side: Side } }
   | { type: "state_update"; payload: ApiSidePayload }
   | { type: "lobby_update"; payload: ApiLobbyPayload }
@@ -545,6 +569,7 @@ export type ApiPlayerClockUpdate = {
 };
 
 export type ApiCreateMatchResponse = {
+  cardOrders?: BoardCardOrders;
   opponentStatus: ApiOpponentStatus;
   deckIcons?: NonNullable<ApiSidePayload["deckIcons"]>;
   ownPortrait?: NonNullable<ApiSidePayload["ownPortrait"]>;
@@ -572,6 +597,7 @@ export type ApiCreateMatchResponse = {
 };
 
 export type ApiJoinMatchResponse = {
+  cardOrders?: BoardCardOrders;
   opponentStatus: ApiOpponentStatus;
   deckIcons?: NonNullable<ApiSidePayload["deckIcons"]>;
   ownPortrait?: NonNullable<ApiSidePayload["ownPortrait"]>;

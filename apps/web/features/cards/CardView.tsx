@@ -135,6 +135,7 @@ export function CardView({
   actionLabelForAction,
   slotClassName,
   instanceMarker,
+  handCopy,
   positionBadge,
   modifierBadges = [],
   runPositionActive = false,
@@ -153,6 +154,7 @@ export function CardView({
   discardShortcut,
   trashAction,
   paymentSupportShortcuts = [],
+  onCardPointerDown,
   onFocus,
   onSelect,
   onActionContextSelect,
@@ -173,6 +175,7 @@ export function CardView({
   actionLabelForAction?: (action: LegalAction, part?: CardMenuLabel) => string;
   slotClassName?: string;
   instanceMarker?: string | null;
+  handCopy?: number;
   positionBadge?: string;
   modifierBadges?: IceModifierBadgeView[];
   runPositionActive?: boolean;
@@ -191,6 +194,7 @@ export function CardView({
   discardShortcut?: { selected: boolean; disabled: boolean; onToggle(): void };
   trashAction?: LegalAction;
   paymentSupportShortcuts?: PaymentSupportShortcut[];
+  onCardPointerDown?: React.PointerEventHandler<HTMLButtonElement>;
   onFocus?(card: DisplayVisibleCard, hiddenSide?: Side): void;
   onSelect?(card: DisplayVisibleCard, hiddenSide?: Side): void;
   onActionContextSelect?(card: DisplayVisibleCard, hiddenSide?: Side): void;
@@ -684,8 +688,9 @@ export function CardView({
   const setBadgeAriaSuffix = setBadgeTitle
     ? `, ${t("set", { set: setBadgeTitle })}`
     : "";
-  const instanceMarkerAriaSuffix = instanceMarker
-    ? `, ${t("instance", { instance: instanceMarker })}`
+  const copyMarker = handCopy ? `#${handCopy}` : instanceMarker;
+  const instanceMarkerAriaSuffix = copyMarker
+    ? `, ${t("instance", { instance: copyMarker })}`
     : "";
   const lifecycleMarkerAriaSuffix =
     lifecycleMarkers.length > 0
@@ -970,6 +975,9 @@ export function CardView({
     <div
       className={`cardSlot${slotClassName ? ` ${slotClassName}` : ""}${showCardActions ? " actionMenuOpen" : ""}${viewMarkerActive ? " viewMarkerActiveSlot" : ""}`}
     >
+      {handCopy ? (
+        <span className="cardPositionBadge" aria-hidden="true">{copyMarker}</span>
+      ) : null}
       {instanceMarker ? (
         <span
           className="cardInstanceMarker"
@@ -1031,6 +1039,9 @@ export function CardView({
         type="button"
         className={`card${card.known ? typeClass : " hidden"}${hiddenBackClass}${concealedRunnerResourceClass}${archiveFacedownClass}${inactiveZoneClass}${modeClass}${visualImageUrl ? " withImage" : ""}${preview ? " preview" : ""}${tapped ? " tappedCard" : ""}${installedState === "unrezzed" ? " unrezzedInstalled" : ""}${installedState === "rezzed" ? " rezzedInstalled" : ""}${effectiveModifierBadges.length > 0 ? " hasModifierBadges" : ""}${hasCardActions ? " hasActions" : ""}${playableHandHighlight ? " playableHandCard" : ""}${selected ? " selectedActionSource" : ""}${choiceSelected ? " choiceSelected" : ""}${discardShortcut?.selected ? " discardSelected" : ""}${viewMarkerActive ? " viewMarkerActive" : ""}`}
         aria-current={runPositionActive ? "step" : undefined}
+        data-card-sortable={onCardPointerDown ? "" : undefined}
+        onPointerDown={onCardPointerDown}
+        onDragStart={onCardPointerDown ? (event) => event.preventDefault() : undefined}
         style={cardStyle}
         onClick={() => {
           if (showCardActions) setSuppressCardTooltip(true);

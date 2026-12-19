@@ -461,6 +461,11 @@ describe("Maintenance Window action languages", () => {
           ),
         ).toBe(expected);
         if (copy === target) expect(label).toBe(expected);
+        const positions = hand.map((_, i) => (i + 1) % hand.length);
+        const sorted = { ...view, cardOrders: { hand: { revision: 1, positions } } };
+        expect(boardCardActionLabel(sorted, offer, undefined, locale)).toBe(
+          expected.replace(`· ${hand.indexOf(copy) + 1})`, `· ${positions.indexOf(hand.indexOf(copy)) + 1})`),
+        );
       }
       const anotherTarget = view.own.gripOrHq.find(
         (card) => card.known && card.title === "Disintegrator",

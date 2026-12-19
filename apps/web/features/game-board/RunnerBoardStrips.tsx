@@ -31,6 +31,7 @@ import {
 } from "../settings/settings-model";
 import { CardView, type CardChoiceShortcut } from "../cards/CardView";
 import { RunnerHostedCardCluster } from "./RunnerHostedCardCluster";
+import { useBoardCardRows } from "./board-card-order";
 import { SideZoneFrame, ZoneIdentityIcon, zoneSideClass } from "./ZoneFrame";
 
 const RUNNER_OPPONENT_GRIP_PREVIEW_LIMIT = 18;
@@ -297,6 +298,7 @@ export function RunnerRigStrip({
     [rigCardScale],
   );
   const [rigCollapsed, setRigCollapsed] = useState(false);
+  const rowFor = useBoardCardRows(view.opponent.rig ?? [], false);
   if (opponentSide(view.side) !== "runner") return null;
   const runnerRig = view.opponent.rig ?? [];
   const spareParts = attachedSpareParts(view);
@@ -349,7 +351,7 @@ export function RunnerRigStrip({
               </div>
               <div className="cards rigGroupCards rigGroupCardsMini">
                 {group.cards.length > 0 ? (
-                  group.cards.map((card) => {
+                  rowFor(group.key, group.cards).cards.map((card) => {
                     return (
                       <RunnerHostedCardCluster
                         key={card.instanceId}

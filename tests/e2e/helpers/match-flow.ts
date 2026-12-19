@@ -169,6 +169,9 @@ export async function joinHumanVsHumanLobby(
       await name.fill("Joiner V107");
     }
   }
+  // The join form resolves the link and deck defaults asynchronously.
+  // Opening the picker during that update can close it under the next click.
+  await expect(page.getByTestId("join-match")).toBeEnabled();
   await selectE2eDecks(page, "Dein Runner-Deck", "Dein Korp-Deck");
   if (options.expectedRunnerDeckOption) {
     await page
@@ -238,7 +241,7 @@ export async function clickFirstAction(
 export async function installFirstCorpCard(page: Page): Promise<string> {
   await clickActionIfVisible(page, "mandatory_draw");
   const cardSlots = page
-    .locator(".corpHqHandPanel:not(.corpOpponentHqHandPanel) .cardSlot")
+    .locator(".handCardsRow .cardSlot")
     .filter({ has: page.getByTestId("known-card") });
   const draw = page
     .locator('[data-testid="action-button"][data-action-type="draw_card"]')
@@ -271,7 +274,8 @@ async function tryInstallCorpCardFromHq(
     const cardClass = (await card.getAttribute("class")) ?? "";
     if (/\boperation\b/.test(cardClass)) continue;
     if (!(await marker.isVisible().catch(() => false))) continue;
-    await card.hover({ position: { x: 8, y: 20 }, timeout: 2_000 });
+    // Inside the exposed strip even when the fan rotates the card edges.
+    await card.hover({ position: { x: 24, y: 32 }, timeout: 2_000 });
     await marker.click({ timeout: 2_000 });
     const install = page
       .locator(
@@ -323,17 +327,28 @@ export async function exerciseCardDisplayModes(page: Page): Promise<void> {
 
 export async function expectActiveBoardBasics(page: Page): Promise<void> {
   await expect(page.getByTestId("legal-actions")).toBeVisible();
-  await expect(page.getByTestId("legal-actions").locator("h2")).toContainText(
-    /Zug:\s*\d+\s+(Runner|Korp)\s+Aktionen/,
-  );
-  await expect(page.getByTestId("action-availability")).toBeVisible();
+  const availability = page.getByTestId("action-availability");
+  await expect(availability).toBeVisible();
+  if (await page.locator(".playerBar").count()) {
+    const active = page.locator(".playerBar").filter({ has: availability });
+    await expect(active.locator("h2")).toContainText(/(Runner|Korp).*Zug \d+/);
+    await expect(availability).toContainText(/Noch \d+ Aktion/);
+    await expect(availability.getByTestId("action-slots")).toHaveAttribute(
+      "aria-label",
+      /verfügbar/,
+    );
+  } else {
+    await expect(page.getByTestId("legal-actions").locator("h2")).toContainText(
+      /Zug:\s*\d+\s+(Runner|Korp)\s+Aktionen/,
+    );
+    await expect(page.getByTestId("action-slots").first()).toContainText(
+      "Aktionen",
+    );
+  }
   await expect(page.getByTestId("run-timeline")).toHaveCount(0);
   await expect
     .poll(async () => page.getByTestId("server").count())
     .toBeGreaterThan(2);
-  await expect(page.getByTestId("action-slots").first()).toContainText(
-    "Aktionen",
-  );
   await expect(page.getByTestId("credit-badge").first()).toHaveAttribute(
     "aria-label",
     /Credits/,
