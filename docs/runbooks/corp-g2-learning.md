@@ -1,10 +1,18 @@
 # NETGRID: Lernende Corporation, Generation 2
 
-**Keine Modellaktivierung.** Der reguläre Betrieb, die Runner-KI und die
-Engine bleiben unverändert. Der freigegebene ICE-Patch gehört zur
-eingefrorenen empirischen Basis; Plus/Minus-Beobachtungen werden ihm nicht
-als Lernwirkung zugerechnet. Der GitHub-Integrationsstand wird getrennt
-vom experimentellen Stand dokumentiert.
+**Keine Modellaktivierung.** Die
+[Fortwahl und die Bewertung von HQ-Druck](../architecture/ai/corp-plan-contracts.md#blockierter-standort-und-verdeckte-runner-ressourcen)
+gelten im regulären Spiel. Die [zusätzlichen ICE-Angebote für Zentralen](../architecture/ai/corp-plan-contracts.md#vertrag-für-zusätzliche-planvarianten)
+werden im Simulator über `defenseVariants` zugeschaltet. G2 verwendet
+sie sowohl für die Referenz B als auch für C. Ihr Einfluss allein belegt
+keine Lernwirkung.
+
+Die 13 abgeschlossenen Pilotstarts gehören zur unten genannten empirischen
+Basis. Für ihre Fortsetzung den ursprünglichen Stand aus dem privaten
+Reproduktionspatch in einem eigenen Checkout herstellen. Der Controller
+prüft die Git-Bäume von `packages`, `data` und die Lockdatei. Die neue
+Fortwahl ändert die möglichen Entscheidungen. Ein Versuch mit dieser
+Fassung braucht eine eigene Bindung und getrennte Ergebnisse.
 
 ## Reproduktion und Ablagen
 
@@ -15,6 +23,13 @@ Manifeste, Modelle und Resultate aus PR #33 oder PR #38 bleiben unverändert.
 Nur Node v24.24.0, pnpm 10.33.2 und der gebundene Lockfile werden für die
 empirische Serie verwendet. Die G2-Skripte gehören zum offline laufenden
 Experiment, nicht zur produktiven Wahl.
+
+Für die private Ablage und ihre vier Dateisystemtests wird ein
+POSIX-Dateisystem mit prüfbaren Zugriffsrechten, Hardlinks und
+`fsync` für Verzeichnisse benötigt. Unter nativem Windows kann Node die
+geforderten Unix-Rechte nicht bestätigen. In diesem Fall lehnt die Ablage
+das Verzeichnis mit `storage:directory_not_private` ab. Spiele im Speicher
+prüfen die Planwahl und das Replay unabhängig von der Ablage.
 
 Der private Arbeitsordner ist ein absoluter Pfad außerhalb des Git-
 Checkouts, mit Modus 0700 und Dateien mit Modus 0600. Vor `seal` kommen
