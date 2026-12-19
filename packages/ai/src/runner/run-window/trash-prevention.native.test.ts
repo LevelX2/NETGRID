@@ -14,6 +14,7 @@ import {
   encounter,
   threaten,
   apply,
+  choose,
   offer,
   assertReplay,
 } from "../../../../../tests/maintenance-window/bodyguard/fixture";
@@ -88,6 +89,52 @@ it.each([false, true])(
     assertReplay(before, state);
   },
 );
+it("binds Bodyguard's own program as an Engine-offered protection target", () => {
+  const f = fixture([712, 686]);
+  const guard = f.installed[712]![0]!;
+  const otherProgram = f.installed[686]![0]!;
+  const before = structuredClone(f.state);
+  let state = threaten(encounter(f), guard);
+  const paymentChoice = state.pendingChoice!.options.find(
+    (o) => o.metadata?.sourceCardInstanceId === guard,
+  )!;
+  expect(paymentChoice).toBeDefined();
+  // Controlled continuation of the actual Engine offer, not an assertion that
+  // free plan choice should always use Bodyguard instead of passing.
+  state = choose(state, paymentChoice.id);
+  const i = input(state);
+  const c = i.playerView.pendingChoice!;
+  const o = c.options.find((item) => item.id === guard)!;
+  expect(o.metadata?.targetCardInstanceId).toBe(guard);
+  expect(o.runnerTrashPreventionQuote?.complete).toBe(true);
+  expect(o.metadata?.creditCost).toBe(1);
+  const d = chooseAiAction(i);
+  const action = i.legalActions.find((a) => a.actionId === d.actionId)!;
+  const p = d.decisionDebug?.planFirstDecision;
+  expect(p?.selectedPlan?.moduleId).toBe("runner.convert_run_window");
+  expect(p?.route?.actionId).toBe(action.actionId);
+  expect(action.expiresAtStateVersion).toBe(i.playerView.stateVersion);
+  expect(d.selectedChoices).toMatchObject({
+    choiceId: c.choiceId,
+    selectedOptionIds: [guard],
+  });
+  const credits = state.runner.credits;
+  const next = apply(state, action, d.selectedChoices);
+  expect(next.runner.credits).toBe(credits - 1);
+  expect(next.runner.rig.programs).toEqual(
+    expect.arrayContaining([guard, otherProgram]),
+  );
+  expect(next.cardInstances[guard]!.maintenance).toBe(true);
+  expect(d.fallbackUsed || d.timeoutUsed).toBe(false);
+  assertReplay(before, next);
+
+  const corrupt = structuredClone(i);
+  corrupt.playerView.pendingChoice!.options.find(
+    (item) => item.id === guard,
+  )!.metadata!.targetCardInstanceId = otherProgram;
+  expect(() => chooseAiAction(corrupt)).toThrow();
+});
+
 it("rejects missing and shifted native facts after a positive DTO control", () => {
   const f = fixture([712, 686]),
     state = threaten(encounter(f), f.installed[686]![0]!);

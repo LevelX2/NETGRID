@@ -197,7 +197,7 @@ export function paidTrashPreventionFacts(input: AiDecisionInput) {
           (creditCost !== undefined && target.type !== "program") ||
           !source.protectsCardTypes.includes(target.type) ||
           option.id !== target.instanceId ||
-          ((creditCost !== undefined || source.excludesSelf === true) &&
+          (source.excludesSelf === true &&
             target.instanceId === card.instanceId) ||
           choice.sourceCardInstanceId !== card.instanceId
         )
