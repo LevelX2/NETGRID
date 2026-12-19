@@ -2372,6 +2372,11 @@ describe("PRO012 hidden resource prevention and sabotage", () => {
       203,
       "pro012_mercenary",
     );
+    const secondMercenaryId = installHiddenResource(
+      mercenaryState,
+      203,
+      "pro012_mercenary_second",
+    );
     const operationId = addCorpServerCard(
       mercenaryState,
       493,
@@ -2401,10 +2406,18 @@ describe("PRO012 hidden resource prevention and sabotage", () => {
     };
     mercenaryState.activeSide = "runner";
     mercenaryState.timingPoint = "access.resolve_card";
-    const mercenaryAction = getLegalActions(mercenaryState, "runner").find(
+    const beforeAccessTrash = mercenaryState;
+    const options = getPlayerView(mercenaryState, "runner").legalActions.filter(
+      (candidate) => candidate.payload?.hiddenResourceCurrentAccessTrash === true,
+    );
+    expect(options).toHaveLength(2);
+    expect(new Set(options.map((option) => option.actionId)).size).toBe(2);
+    expect(JSON.stringify(getPlayerView(mercenaryState, "corp"))).not.toContain(
+      secondMercenaryId,
+    );
+    const mercenaryAction = options.find(
       (candidate) =>
-        candidate.payload?.hiddenResourceCurrentAccessTrash === true &&
-        candidate.payload.hiddenResourceSourceCardId === mercenaryId,
+        candidate.payload?.hiddenResourceSourceCardId === secondMercenaryId,
     );
     expect(mercenaryAction).toBeDefined();
     expect(mercenaryAction?.costs).toEqual([{ credits: 4 }]);
@@ -2414,9 +2427,10 @@ describe("PRO012 hidden resource prevention and sabotage", () => {
     expect(mercenaryState.runner.credits).toBe(0);
     expectHiddenResourceTrashed(
       mercenaryState,
-      mercenaryId,
+      secondMercenaryId,
       203,
     );
+    expect(mercenaryState.runner.rig.resources).toContain(mercenaryId);
     result = resolveChoice(mercenaryState, "runner", operationId);
     expect(result.ok).toBe(true);
     mercenaryState = result.state;
@@ -2431,6 +2445,7 @@ describe("PRO012 hidden resource prevention and sabotage", () => {
     expect(mercenaryState.eventLog.at(-1)?.publicPayload).toMatchObject({
       hiddenZoneAction: "proteus_hidden_current_access_free_trash_resolved",
     });
+    expectReplayStable(beforeAccessTrash, mercenaryState);
 
     const agendaState = runnerState("pro012-mercenary-agenda");
     installHiddenResource(

@@ -228,6 +228,19 @@ export function makeActionId(
     parts.push(String(payload.replacedRootCardId));
   if (payload?.cyberpunkBreachTrashSource !== undefined)
     parts.push("cyberpunk_access", String(payload.cyberpunkBreachTrashSource));
+  if (
+    type === "trash_accessed_card" &&
+    payload?.hiddenResourceCurrentAccessTrash === true
+  ) {
+    const sourceId = payload.hiddenResourceSourceCardId;
+    if (typeof sourceId !== "string" || !sourceId.trim())
+      throw Object.assign(new Error("Missing access trash resource"), {
+        code: "missing_access_trash_resource",
+        owner: "makeActionId",
+        type,
+      });
+    parts.push("hidden_resource_access", sourceId);
+  }
   if (payload?.agendaTrashProgramId !== undefined)
     parts.push("agenda_trash_program", String(payload.agendaTrashProgramId));
   if (payload?.accessProtectionId)
