@@ -15,7 +15,7 @@ import { strategicDefenseInvestments } from "../corp/defense/defense-plan-module
 import { corpContext } from "../runtime/plan-first/corp";
 import { residentPlanPortfolioSnapshot } from "../plans/resident-plan-portfolio-memory";
 import { inspectInstallation } from "../plans/corp-installation-review";
-import { reviewIceLayer, openingCover } from "../corp/defense/ice-layer-review";
+import { reviewIceLayer, centralCover } from "../corp/defense/ice-layer-review";
 import type { CorpPlanDomain } from "../plans/corp-tactical-plan-contracts";
 import type { PlanCheck } from "../plans/corp-position-search";
 import type { AiDeckStrategyDeckSnapshot } from "../deck-strategy-snapshot";
@@ -53,6 +53,7 @@ export function projectedPlanCheck(
   state: GameState,
   current: AiDecisionInput,
   deck: AiDeckStrategyDeckSnapshot,
+  defenseVariants: boolean,
 ): PlanCheck {
   const previous = residentPlanPortfolioSnapshot(current);
   return (head, path, view) => {
@@ -148,7 +149,9 @@ export function projectedPlanCheck(
       if (
         provider === "defense" &&
         (reviewIceLayer(context, review) ||
-          openingCover(context).some((x) => x.actionId === action.actionId))
+          centralCover(context, defenseVariants).some(
+            (x) => x.actionId === action.actionId,
+          ))
       )
         return null;
       // The planner can also ask Defense about another unleased scoring
