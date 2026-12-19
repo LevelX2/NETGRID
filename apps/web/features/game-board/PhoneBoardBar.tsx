@@ -121,11 +121,17 @@ export function PhoneBoardBar({
             type="button"
             className="button"
             aria-expanded={panel === "hand"}
+            data-choice-inspection=""
             onClick={() => toggle("hand")}
           >
             {t("hand")} {view.own.gripOrHq.length}/{view.own.maxHandSize}
           </button>
-          <button type="button" className="button" onClick={rig}>
+          <button
+            type="button"
+            className="button"
+            data-choice-inspection=""
+            onClick={rig}
+          >
             {t("rig")}
           </button>
           <button
