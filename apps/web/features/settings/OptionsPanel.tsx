@@ -59,8 +59,10 @@ import {
   type HandPlacement,
 } from "./settings-model";
 import { useAiDetailInformationSetting } from "./ai-detail-information-setting";
+import { ReportIssue, type ReportOptions } from "../app-shell/ReportIssue";
 
 export function OptionsPanel({
+  reportOptions,
   actionCueAutoDismissMs,
   actionCueDisplayMode,
   actionCuesEnabled,
@@ -140,6 +142,7 @@ export function OptionsPanel({
   onDiscardLocalSession,
 }: {
   actionCueAutoDismissMs: CueAutoDismissMs;
+  reportOptions?: ReportOptions;
   actionCueDisplayMode: CueDisplayMode;
   actionCuesEnabled: boolean;
   automaticEffectCuesEnabled: boolean;
@@ -258,6 +261,11 @@ export function OptionsPanel({
               : "storage.profileHint",
         )}
       </p>
+      {reportOptions && (
+        <div>
+          <ReportIssue {...reportOptions} />
+        </div>
+      )}
       <div className="optionsTabs" role="tablist" aria-label={t("tabs.label")}>
         {tabs.map((tab, index) => (
           <button

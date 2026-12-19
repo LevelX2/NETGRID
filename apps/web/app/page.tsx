@@ -2928,6 +2928,13 @@ function GamePage({
     },
   } satisfies ComponentProps<typeof RecentGamesPanel>;
   const optionsPanelProps = {
+    reportOptions: {
+      csrf:
+        accountSession.accessPolicy?.issueReportingEnabled &&
+        accountSession.account
+          ? accountSession.csrfToken
+          : undefined,
+    },
     actionCueAutoDismissMs,
     actionCueDisplayMode,
     actionCuesEnabled,
@@ -3529,6 +3536,13 @@ function GamePage({
           ) : null}
           <ActiveMatchChrome topbarHeight={topbarHeightPx}>
             <ActiveMatchTopbar
+              reportOptions={{
+                ...optionsPanelProps.reportOptions,
+                match: {
+                  matchVersion: payload.matchVersion,
+                  stateVersion: payload.playerView.stateVersion,
+                },
+              }}
               hidden={topbarHidden}
               practiceStatus={practiceStatus}
               topbarRef={topbarRef}

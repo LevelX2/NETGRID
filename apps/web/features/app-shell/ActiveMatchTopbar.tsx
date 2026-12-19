@@ -24,6 +24,7 @@ import {
   type ConnectionState,
 } from "./AppShell";
 import { AppRuntimeStatus } from "./AppRuntimeStatus";
+import { ReportIssue, type ReportOptions } from "./ReportIssue";
 import { nextChronicleWidth, type ChronicleWidth } from "../chronicle/chronicle-width";
 
 type PendingUndoState =
@@ -33,6 +34,7 @@ type PendingUndoState =
   | undefined;
 
 export function ActiveMatchTopbar({
+  reportOptions,
   hidden,
   practiceStatus,
   topbarRef,
@@ -76,6 +78,7 @@ export function ActiveMatchTopbar({
   onCloseHumanAiAdvice,
 }: {
   practiceStatus?: import("react").ReactNode;
+  reportOptions?: ReportOptions;
   hidden: boolean;
   topbarRef: RefObject<HTMLElement | null>;
   appName: string;
@@ -130,7 +133,12 @@ export function ActiveMatchTopbar({
   });
 
   return (
-    <header id="match-topbar" className="topbar" hidden={hidden} ref={topbarRef}>
+    <header
+      id="match-topbar"
+      className="topbar"
+      hidden={hidden}
+      ref={topbarRef}
+    >
       <div className="topbarStatusGroup">
         <AppBrand
           appName={appName}
@@ -149,6 +157,7 @@ export function ActiveMatchTopbar({
       />
       {activeMatchIsGame ? (
         <div className="toolbar">
+          {reportOptions && <ReportIssue {...reportOptions} compact />}
           <button
             className={`button iconOnly topbarUndoToggle ${undoPanelOpen ? "active" : ""} ${pendingUndo ? "attention" : ""}`}
             onClick={onToggleUndoPanel}
