@@ -1,0 +1,13 @@
+{
+  "id": "g2-3c8970b2f5-fortwahl-v1",
+  "manifestSha256": "fc523c8c100af8bc3e8968aef83a6480f5f40ce5eb092ff7f25ed068dbae4229",
+  "binding": "4a5649fe2815245e73d10b51fd4ce832273b533178830e0eba38e02d90ec65ac",
+  "journalNumber": 0,
+  "completedOrigins": 0,
+  "workerSeconds": 0.0,
+  "openReservations": 0,
+  "closedWays": 0,
+  "controllerCommit": "45458fbd44a134cffaed3911bbbe8d48f6b675e8",
+  "firstRestoreVerified": false,
+  "nextStep": "first_origin"
+}
