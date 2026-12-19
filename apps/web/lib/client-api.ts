@@ -90,10 +90,8 @@ export function fromInitialResponse(
     isPublic: response.isPublic,
     side,
     playerView: response.playerView,
-    opponentStatus: {
-      side: side === "runner" ? "corp" : "runner",
-      connected: response.mode !== "human_vs_human",
-    },
+    opponentStatus: response.opponentStatus,
+    ...(response.ownPortrait && { ownPortrait: response.ownPortrait }),
   };
   if (response.playerClock) payload.playerClock = response.playerClock;
   if (response.aiTurnPresentation)
@@ -118,10 +116,8 @@ export function fromJoinedResponse(response: JoinMatchResponse): ClientPayload {
     isPublic: response.isPublic,
     side: response.side,
     playerView: response.playerView,
-    opponentStatus: {
-      side: response.side === "runner" ? "corp" : "runner",
-      connected: false,
-    },
+    opponentStatus: response.opponentStatus,
+    ...(response.ownPortrait && { ownPortrait: response.ownPortrait }),
   };
   if (response.playerClock) payload.playerClock = response.playerClock;
   if (response.aiTurnPresentation)
@@ -148,10 +144,7 @@ export function lobbyFromInitialResponse(
     isPublic: response.isPublic,
     side,
     eventTail: [],
-    opponentStatus: {
-      side: side === "runner" ? "corp" : "runner",
-      connected: false,
-    },
+    opponentStatus: response.opponentStatus,
     ...(response.playerClock ? { playerClock: response.playerClock } : {}),
     ...(response.pendingDeckHandshake
       ? {
@@ -178,10 +171,7 @@ export function lobbyFromJoinedResponse(
     isPublic: response.isPublic,
     side: response.side,
     eventTail: response.eventTail ?? [],
-    opponentStatus: {
-      side: response.side === "runner" ? "corp" : "runner",
-      connected: false,
-    },
+    opponentStatus: response.opponentStatus,
     ...(response.playerClock ? { playerClock: response.playerClock } : {}),
     ...(response.lobby ? { startLobby: response.lobby } : {}),
   };

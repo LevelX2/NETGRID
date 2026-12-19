@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { PlayerIdentity } from "../account/PlayerPortrait";
 import {
   Award,
   BadgeCheck,
@@ -138,11 +139,21 @@ function RecentGameResultCard({
       <div className="recentGamePrimary">
         <div>
           <p className="recentGameMatchup">
-            <strong>{result.runner.displayName}</strong>
+            <strong>
+              <PlayerIdentity
+                name={result.runner.displayName}
+                portraitId={result.runner.portraitId}
+              />
+            </strong>
             <PlayerIdentityBadge kind={result.runner.identityKind} />
             <span>{t("runner")}</span>
             <em>{t("versus")}</em>
-            <strong>{result.corp.displayName}</strong>
+            <strong>
+              <PlayerIdentity
+                name={result.corp.displayName}
+                portraitId={result.corp.portraitId}
+              />
+            </strong>
             <PlayerIdentityBadge kind={result.corp.identityKind} />
             <span>{t("corp")}</span>
           </p>
@@ -251,11 +262,21 @@ function RecentSeriesResultCard({
       <div className="recentGamePrimary">
         <div>
           <p className="recentGameMatchup">
-            <strong>{result.players.player_a.displayName}</strong>
+            <strong>
+              <PlayerIdentity
+                name={result.players.player_a.displayName}
+                portraitId={result.players.player_a.portraitId}
+              />
+            </strong>
             <PlayerIdentityBadge kind={result.players.player_a.identityKind} />
             <span>{t("playerA")}</span>
             <em>{t("versus")}</em>
-            <strong>{result.players.player_b.displayName}</strong>
+            <strong>
+              <PlayerIdentity
+                name={result.players.player_b.displayName}
+                portraitId={result.players.player_b.portraitId}
+              />
+            </strong>
             <PlayerIdentityBadge kind={result.players.player_b.identityKind} />
             <span>{t("playerB")}</span>
           </p>

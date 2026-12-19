@@ -1,4 +1,5 @@
 import { LobbyBadges } from "./LobbyControls";
+import { PlayerIdentity } from "../account/PlayerPortrait";
 import {
   ChevronUp,
   ChevronDown,
@@ -524,7 +525,12 @@ function LobbyParticipantCard({
   return (
     <div className="lobbyParticipantCard">
       <strong>{title}</strong>
-      <span>{participant?.displayName ?? t("notConnected")}</span>
+      <span>
+        <PlayerIdentity
+          portraitId={participant?.portraitId}
+          name={participant?.displayName ?? t("notConnected")}
+        />
+      </span>
       <span>
         {participant?.side
           ? t(`side.${participant.side}`)

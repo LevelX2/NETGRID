@@ -12,6 +12,9 @@ import {
 import type { ReturnTypeOfUseAccountSession } from "./account-types";
 import { RegistrationManager } from "./RegistrationManager";
 import { AccountStatisticsPanel } from "./AccountStatisticsPanel";
+import { PortraitPicker } from "./PortraitPicker";
+import { PlayerIdentity } from "./PlayerPortrait";
+import { useProfilePortrait } from "../settings/ProfilePreferences";
 
 export function AccountPanel({
   accountSession,
@@ -20,6 +23,7 @@ export function AccountPanel({
 }) {
   const locale = useLocale();
   const t = useTranslations("Account.panel");
+  const portraitId = useProfilePortrait();
   const [loginName, setLoginName] = useState("");
   const [password, setPassword] = useState("");
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -78,9 +82,14 @@ export function AccountPanel({
       <section className="accountPanel">
         <div className="accountPanelHeader">
           <div className="entryTitle">
-            <UserRound aria-hidden="true" size={22} />
+            {!portraitId && <UserRound aria-hidden="true" size={22} />}
             <p className="eyebrow">{t("signedIn")}</p>
-            <h2>{accountSession.account.displayName}</h2>
+            <h2>
+              <PlayerIdentity
+                portraitId={portraitId}
+                name={accountSession.account.displayName}
+              />
+            </h2>
           </div>
           <div className="accountHeaderActions">
             <span className="accountRoleBadge">
@@ -98,6 +107,10 @@ export function AccountPanel({
             </button>
           </div>
         </div>
+        <PortraitPicker
+          key={accountSession.account.accountId}
+          name={accountSession.account.displayName}
+        />
         <details className="accountSegment" open>
           <summary>{t("account")}</summary>
           <div className="accountSegmentContent">
@@ -127,6 +140,7 @@ export function AccountPanel({
           <summary>{t("statistics")}</summary>
           <div className="accountSegmentContent">
             <AccountStatisticsPanel
+              displayName={accountSession.account.displayName}
               accountId={accountSession.account.accountId}
             />
           </div>

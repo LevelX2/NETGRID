@@ -14,6 +14,8 @@ import { AppBrand, ConnectionBadge, type ConnectionState } from "./AppShell";
 import { AppRuntimeStatus } from "./AppRuntimeStatus";
 import { LobbyScreen, type LobbyScreenProps } from "../match-start/LobbyScreen";
 import { matchStartLobbyBlocksSetup } from "../../app/match-start";
+import { useProfilePortrait } from "../settings/ProfilePreferences";
+import { PlayerIdentity } from "../account/PlayerPortrait";
 const tabs = [
   ["play", "play", Play],
   ["games", "games", Gamepad2],
@@ -29,6 +31,7 @@ export function StartScreen({
   entryTab,
   onTab,
   accountActive,
+  accountName,
   topbarStickyEnabled,
   topbarRef,
   topbarHeightPx,
@@ -47,6 +50,7 @@ export function StartScreen({
   entryTab: EntryTab;
   onTab: (tab: EntryTab) => void;
   accountActive: boolean;
+  accountName?: string | undefined;
   topbarStickyEnabled: boolean;
   topbarRef: Ref<HTMLElement>;
   topbarHeightPx: number;
@@ -62,6 +66,7 @@ export function StartScreen({
   panels: Record<EntryTab, ReactNode>;
 }) {
   const navigationT = useTranslations("AppShell.navigation");
+  const portraitId = useProfilePortrait();
   const blocked =
     entryTab === "play" &&
     lobbyProps &&
@@ -78,7 +83,10 @@ export function StartScreen({
           <div className="topbarMeta">
             <AppRuntimeStatus statusLabel={statusLabel} />
             {statusText && (
-              <ConnectionBadge text={statusText} state={badgeState ?? connection} />
+              <ConnectionBadge
+                text={statusText}
+                state={badgeState ?? connection}
+              />
             )}
           </div>
         </div>
@@ -102,7 +110,11 @@ export function StartScreen({
               type="button"
               aria-current={entryTab === id ? "page" : undefined}
             >
-              <Icon size={16} />
+              {id === "account" && portraitId && accountName ? (
+                <PlayerIdentity portraitId={portraitId} name={accountName} />
+              ) : (
+                <Icon size={16} />
+              )}
               {navigationT(
                 id === "account" && accountActive ? "profile" : label,
               )}

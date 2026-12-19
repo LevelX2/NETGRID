@@ -46,11 +46,13 @@ const session: SessionInfo = {
   displayName: "Alex",
 };
 const joined: ApiJoinMatchResponse = {
+  opponentStatus: { side: "corp", connected: false },
   ...session,
   matchVersion: 1,
   isPublic: false,
 };
 const created: ApiCreateMatchResponse = {
+  opponentStatus: { side: "runner", connected: false },
   matchId: "host-storage-match",
   hostSide: "corp",
   hostSessionToken: session.sessionToken,

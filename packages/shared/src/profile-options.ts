@@ -1,3 +1,16 @@
+export const PORTRAIT_GROUPS = ["runner", "corp", "neutral"] as const;
+export type PortraitGroup = (typeof PORTRAIT_GROUPS)[number];
+export type PortraitId = `${PortraitGroup}-${number}`;
+
+export function portraitIds(group: PortraitGroup): PortraitId[] {
+  return Array.from({ length: 24 }, (_, i) => `${group}-${i + 1}` as const);
+}
+
+const portraits = new Set<string>(PORTRAIT_GROUPS.flatMap(portraitIds));
+export function isPortraitId(value: unknown): value is PortraitId {
+  return typeof value === "string" && portraits.has(value);
+}
+
 type Check = (value: unknown) => boolean;
 const choice =
   (...choices: unknown[]): Check =>
@@ -37,6 +50,7 @@ const zones = {
 };
 const language = choice("en", "de", "fr");
 const validators = {
+  portrait: isPortraitId,
   theme: choice("black", "white"),
   cards: choice("placeholder", "compact", "text-card"),
   pacing: choice("paced", "manual", "fast"),
@@ -111,7 +125,9 @@ const validators = {
   ),
 };
 export type ProfileOption = keyof typeof validators;
-export type ProfileOptions = Partial<Record<ProfileOption, string>>;
+export type ProfileOptions = Partial<Record<ProfileOption, string>> & {
+  portrait?: PortraitId;
+};
 export function isProfileOptions(v: unknown): v is ProfileOptions {
   return (
     record(v) &&
