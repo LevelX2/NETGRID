@@ -647,7 +647,9 @@ export function buildLegalActions(
         },
       );
     }
-    const scoreDraw = visibleCorpScoreDrawQuote(host.state, action);
+    const scoreDraw = visibleCorpScoreDrawQuote(host.state, action, (state) =>
+      getLegalActions(state, "runner"),
+    );
     if (scoreDraw) action.corpScoreDrawQuote = scoreDraw;
     const tagQuote = visibleRunnerTagActionQuote(
       host.state,
