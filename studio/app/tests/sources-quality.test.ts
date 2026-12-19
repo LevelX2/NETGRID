@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { hash, importSources } from "../src/sources.ts";
+import { hash, importSources, loadRoles } from "../src/sources.ts";
 import {
   authoringCatalogPath,
   loadAuthoringSources,
@@ -20,6 +20,15 @@ import {
 
 const repository = fileURLToPath(new URL("../../..", import.meta.url));
 
+test("Die Koordination nutzt Sol mit hoher Denkintensität, die technische Prüfung bleibt getrennt", () => {
+  const roles = loadRoles(repository);
+  const execution = (id: string) =>
+    roles.find((role) => role.id === id)!.execution!;
+  assert.equal(execution("coordinator").model, "gpt-6.1-sol");
+  assert.equal(execution("coordinator").reasoningEffort, "high");
+  assert.equal(execution("balance-reviewer").model, "gpt-6-astra");
+  assert.equal(execution("rules-editor").model, "gpt-6-astra");
+});
 test("Normale Kartenarbeit und Studio erhalten dieselben vollständigen Regeln, Rahmenvorgaben und Quellenhashes", () => {
   const normal = loadAuthoringSources(repository);
   const studio = importSources(repository);

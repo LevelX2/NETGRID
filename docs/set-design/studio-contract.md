@@ -136,6 +136,14 @@ Die Koordination liest die drei Berichte und prüft Widersprüche gezielt an
 den betreffenden Karten. Die vier Berichte ändern weder Karten noch Freigaben.
 Echte Partien und eine menschliche Entscheidung sind eigenständige Nachweise.
 
+Setprüfungen richten sich an die Person, die über Änderungen entscheidet.
+Jeder Befund hat einen konkreten Titel. Er beschreibt in kurzen deutschen
+Sätzen das Problem, nennt die betroffenen Karten mit deutschem Namen und
+Nummer, erklärt die Auswirkung im Spiel und schlägt eine konkrete Maßnahme
+vor. Bei setweiten Fragen genügt der betroffene Bereich. Technische
+Statuswerte und interne Bezeichner bleiben außerhalb des Lesetexts.
+Vermutungen und offene Prüfungen sind als solche zu benennen.
+
 **Prüfungen** zählt pro abgeschlossener Prüfung die offenen Befunde der
 Koordination. Eine Empfehlung kann zurückgestellt, verworfen oder erneut
 geöffnet werden. Erst eine bestätigte Auswahl im Grunddesign oder die

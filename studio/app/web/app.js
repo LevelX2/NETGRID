@@ -1037,7 +1037,17 @@
         badge(finding.category),
       ),
       el("h3", "", text(finding.observation)),
-      el("span", "finding-label", "Beleg"),
+      finding.affectedCards
+        ? [
+            el("span", "finding-label", "Betroffene Karten"),
+            el("p", "", text(finding.affectedCards)),
+          ]
+        : null,
+      el(
+        "span",
+        "finding-label",
+        finding.affectedCards ? "Warum ist das wichtig?" : "Beleg",
+      ),
       el("p", "", text(finding.evidence)),
       el("span", "finding-label", "Empfehlung"),
       el("p", "", text(finding.recommendation)),

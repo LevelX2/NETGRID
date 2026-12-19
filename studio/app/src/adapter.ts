@@ -50,6 +50,7 @@ import {
 } from "./execution.ts";
 import {
   resultSchema,
+  assessmentResultSchema,
   basicDesignResultSchema,
   validateResult,
   StudioError,
@@ -145,7 +146,11 @@ export type WorkerOutput = {
 /** Bind generated decisions without treating a report boundary as completion. */
 export function resultSchemaForInput(input: AgentInput) {
   const validationSchema = structuredClone(
-    input.basicDesign ? basicDesignResultSchema : resultSchema,
+    input.assessment
+      ? assessmentResultSchema
+      : input.basicDesign
+        ? basicDesignResultSchema
+        : resultSchema,
   );
   // Keep the complete draft observable. The application validates report size
   // after reception; generation must not use a string boundary as a substitute
@@ -431,7 +436,9 @@ export class CodexAdapter implements AgentAdapter {
               input.role === "coordinator"
                 ? "Lies alle drei dependencies vollständig und führe ihre Urteile zusammen. Prüfe Widersprüche und strittige Karten gezielt über reviewIndex.byNumber und setOverview[index]. Eine erneute Gesamtlektüre ist nicht erforderlich."
                 : "Lies alle Karten in setOverview seitenweise mit start, count und nextStart bis null. Vertiefe die eigene Perspektive. Wiederhole keine allgemeinen Bestandstabellen.",
-              "Für gezielte Vergleiche enthält reviewIndex.comparisons die nullbasierten Zeilennummern nach set:, type:, subtype: und text:. Texttreffer sind Suchhilfen, keine Wirkungsnachweise. Lies die relevanten comparisons[index] [Set, ID, Titel, Seite, Typ, Regeltext, Werte] und benötigte sourceContexts. Nenne Karten-IDs, Gegenbeispiele und offene Punkte. Keine Dateizugriffe, Änderungen, Folgeaufträge, Freigaben oder behaupteten Partien. Liefere WorkerResult mit Bericht in summary, gezielten findings, reviewDecisions [], proposal und localizations null. Bei Lücken blocked, keine ungesicherte Vollständigkeitsbehauptung.",
+              "Für gezielte Vergleiche enthält reviewIndex.comparisons die nullbasierten Zeilennummern nach set:, type:, subtype: und text:. Texttreffer sind Suchhilfen, keine Wirkungsnachweise. Lies die relevanten comparisons[index] [Set, ID, Titel, Seite, Typ, Regeltext, Werte] und benötigte sourceContexts. Nenne konkrete Gegenbeispiele und offene Punkte. Keine Dateizugriffe, Änderungen, Folgeaufträge, Freigaben oder behaupteten Partien. Liefere WorkerResult mit Bericht in summary, gezielten findings, reviewDecisions [], proposal und localizations null. Bei Lücken blocked, keine ungesicherte Vollständigkeitsbehauptung.",
+              "Schreibe für den Spieler in kurzen, natürlichen deutschen Sätzen. Keine internen Begriffe wie blocked, sourceContexts oder technische IDs im Lesetext. Ein fehlender Nachweis gehört als Status in verdict. Erkläre im Text konkret, was offen ist. Formuliere summary als knappe Entscheidungshilfe.",
+              "Jeder Befund hat einen kurzen, konkreten Titel (category). Beschreibe in observation das Problem. Nenne in affectedCards die betroffenen Karten. Schreibe die deutschen Namen mit Nummer in Klammern, etwa Notsteg (MW-C74). Nutze nur Karten des Prüfstands. Bei einer Frage zum ganzen Set nenne den betroffenen Bereich. Erkläre in evidence die Auswirkung an einer Spielsituation und nenne Grenzen oder Gegenmittel. Schlage in recommendation konkret vor, was geändert oder geprüft werden sollte. Trenne Textkorrektur, Regeländerung und Testvorschlag. Benenne Unsicherheit und unterschiedliche Einschätzungen. Keine erfundenen Testresultate oder pauschalen Prüffloskeln.",
               JSON.stringify(sourceLinkedBrief(input, inputSource)),
             ].join("\n")
           : production
@@ -630,7 +637,11 @@ export class CodexAdapter implements AgentAdapter {
           502,
         );
       }
-      let result = validateResult(parsed, Boolean(input.basicDesign));
+      let result = validateResult(
+        parsed,
+        Boolean(input.basicDesign),
+        Boolean(input.assessment),
+      );
       let delivery: BasicDeliveryEvidence | undefined;
       let proposalBody: unknown;
       if (basicOutput && result.proposal) {

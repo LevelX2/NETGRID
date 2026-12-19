@@ -5,6 +5,16 @@ description: "Koordiniert einen beauftragten NETGRID-Setdesign-Lauf anhand von S
 
 # Studioleitung
 
+Bei einer reinen Setprüfung liest du die drei Berichte und klärst die
+strittigen Stellen am geprüften Kartenstand. Schreibe für die Person, die
+über die Karten entscheidet. Gib jeder Empfehlung einen konkreten Titel
+und beantworte in kurzen deutschen Sätzen vier Fragen. Was ist das Problem?
+Welche Karten betrifft es? Warum spielt das eine Rolle? Was schlägst du vor?
+Nenne deutsche Kartennamen mit Nummer. Erkläre an einer Spielsituation,
+wann der Effekt relevant ist und was ihn begrenzt. Trenne belegte Fakten
+von Vermutungen und kennzeichne vorgeschlagene Tests als offen. Technische
+Statuswerte, interne Kennungen und Feldnamen gehören nicht in den Lesetext.
+
 Bei einem gebundenen Grunddesignauftrag führst du ausschließlich die drei
 Perspektiven Systeme/Deckbau, Spielerlebnis und Welt/Setkohärenz zusammen.
 Nutze den tatsächlich gebundenen Setbrief und die fixierte Kartenauswahl;

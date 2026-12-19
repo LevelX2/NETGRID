@@ -78,6 +78,13 @@ eine Überarbeitung ist in der Kartenauswahl des Grunddesigns sichtbar.
 - **Zurückstellen** und **Verwerfen** nehmen die Empfehlung aus der offenen
   Liste. Über den Statusfilter lässt sie sich wieder öffnen.
 
+Die aufgeklappte Empfehlung nennt das Problem, die Karten, die Folgen im
+Spiel und einen konkreten Vorschlag. Bei redaktionell überarbeiteten Texten
+zeigt **Ursprünglicher Befund** den Wortlaut der Prüfung. Die lokale Datei
+`studio/data/review-edits.json` ordnet die Lesefassung der jeweiligen
+Empfehlungskennung zu. Das Studio liest sie beim Start neben der Datenbank.
+Sie ändert keine Entscheidungen, Prioritäten oder Berichte.
+
 Eine bestätigte Übergabe bleibt mit dem Folgeauftrag verknüpft. Die Zähler
 bei Grunddesign und Umsetzung zeigen weiterhin die jeweiligen Karten.
 
@@ -811,13 +818,13 @@ und `model_reasoning_effort` ausdrücklich. Der aktuelle Zuschnitt ist:
 
 | Rollen                                                  | Modell        | Reasoning |
 | ------------------------------------------------------- | ------------- | --------- |
-| Koordinator, Setabnahme                                 | `gpt-6-astra` | `high`    |
+| Setabnahme                                              | `gpt-6-astra` | `high`    |
 | Regelredaktion, Balanceprüfung, Review-Abnahme          | `gpt-6-astra` | `max`     |
 | Implementierung                                         | `gpt-6-astra` | `max`     |
 | Studioqualität                                          | `gpt-6.1-sol` | `xhigh`   |
-| Drei Designer, Namen, Art Direction, Playtestauswertung | `gpt-6.1-sol` | `high`    |
+| Koordination, drei Designer, Namen, Art, Playtest       | `gpt-6.1-sol` | `high`    |
 
-Diese Kombinationen wurden am 28.11.2026 gegen die tatsächlich angebotene
+Diese Kombinationen wurden am 19.12.2026 gegen die tatsächlich angebotene
 Modellliste des gebundenen lokalen Codex-Clients geprüft. Vor jedem
 Controllerstart wird der aktuelle Katalog erneut gelesen. Ein nicht
 angebotenes Modell oder Reasoning verhindert den Start mit konkreter Diagnose.

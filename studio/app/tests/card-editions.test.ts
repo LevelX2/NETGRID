@@ -1,4 +1,6 @@
 import { execFileSync } from "node:child_process";
+import { resultSchemaForInput } from "../src/adapter.ts";
+import { validateResult } from "../src/validation.ts";
 import { reviewNumbers } from "../src/review-numbers.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -206,6 +208,7 @@ test("Prüfauftrag verwendet die vollständige registrierte Fassung, drei getren
           {
             severity: "major",
             category: "Wirtschaft",
+            affectedCards: "Altes Serverrack (MW-C16)",
             observation: "Sehr billig",
             evidence: "MW-C16",
             recommendation: "Preis prüfen",
@@ -221,7 +224,24 @@ test("Prüfauftrag verwendet die vollständige registrierte Fassung, drei getren
   const lead = store.claim({})!;
   assert.equal(lead.task.roleId, "coordinator");
   assert.equal((lead.input.dependencies as unknown[]).length, 3);
+  assert.ok(
+    resultSchemaForInput(
+      lead.input,
+    ).properties.findings.items.required.includes("affectedCards"),
+  );
   finish(lead);
+  const original = store
+    .snapshot()
+    .tasks.find((t) => t.id === lead.task.id)!.result!;
+  const missing = structuredClone(original);
+  delete missing.findings[0]!.affectedCards;
+  assert.throws(() => validateResult(missing, false, true), {
+    code: "INVALID_WORKER_RESULT",
+  });
+  assert.doesNotThrow(() => validateResult(missing));
+  assert.throws(() => validateResult(original), {
+    code: "INVALID_WORKER_RESULT",
+  });
   assert.equal(store.claim({}), null);
   assert.equal(store.executionState().run!.status, "review_ready");
   assert.equal(store.executionState().tasks.length, 4);
@@ -229,6 +249,22 @@ test("Prüfauftrag verwendet die vollständige registrierte Fassung, drei getren
   const [row] = store.snapshot().recommendations!;
   assert.equal(store.snapshot().recommendations!.length, 1);
   assert.equal(row!.taskId, lead.task.id);
+  const edit = {
+    category: "Kosten vergleichen",
+    affectedCards: "Altes Serverrack (MW-C16)",
+    observation: "Die Karte ist günstig.",
+    evidence: "Eine Aktion genügt.",
+    recommendation: "Preis prüfen.",
+  };
+  store.reviewEdits[row!.id] = edit;
+  assert.deepEqual(store.workspace().recommendations, [
+    { ...row, edited: edit },
+  ]);
+  assert.deepEqual(
+    store.runDetail(row!.runId).tasks.find((t) => t.id === row!.taskId)!.result,
+    original,
+  );
+  assert.deepEqual(store.snapshot().recommendations, [row]);
   const decide = (status: string, id = row!.id) =>
     store.command({
       command: "decide_recommendation",
