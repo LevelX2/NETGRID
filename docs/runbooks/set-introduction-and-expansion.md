@@ -101,10 +101,10 @@ Bei paralleler Arbeit integriert ein Bearbeiter die gemeinsamen Artefakte
 und regeneriert sie nach den Kartencommits gesammelt.
 
 Nach dem ersten spielbaren Stand werden die restlichen Karten in fachlichen
-Gruppen parallel umgesetzt und im Entwicklungszweig gesammelt. Unterwegs
-genügen die konkret nötigen Mechanik- und Regressionsprüfungen. Die breite
-Setprüfung und die Übernahme in die laufende Anwendung folgen am gemeinsamen
-Paketcheckpoint; nicht erneut nach jeder kleinen Kartengruppe.
+Gruppen parallel umgesetzt und im Entwicklungszweig gesammelt. Die betroffenen
+Mechaniken und ihr Zusammenspiel gezielt prüfen. Die Übernahme in die
+laufende Anwendung erfolgt am gemeinsamen Paketcheckpoint. Dabei vorhandene
+Ergebnisse für unveränderte Pfade wiederverwenden.
 
 Eine Registrierung allein belegt noch keine durchgängige Nutzbarkeit. Den
 wirklichen Weg durch die Anwendung prüfen:
@@ -153,10 +153,10 @@ würde diese Lücke lediglich verdecken.
 
 ## Setbestand für Regressionen abschließen
 
-Vor der Integration eines neuen Sets oder einer größeren Überarbeitung
-den [vollständigen Weblauf und die betroffenen Kartentests](testing.md#kartentests-vor-der-integration)
-auf dem gemeinsamen Stand prüfen. Das gilt auch für umfangreiche Änderungen
-an bestehenden Karten und für die Aktivierung weiterer Sprachen.
+Vor der Integration die [direkt betroffenen Karten- und Webtests](testing.md#kartentests-vor-der-integration)
+auswählen. Auch bei neuen Sets, umfangreichen Überarbeitungen und weiteren
+Sprachen läuft die vollständige Websuite lokal nur auf ausdrücklichen
+Nutzerauftrag.
 
 Beim ausdrücklichen Abschluss eines Sets die betroffenen Bestandsprüfungen
 um eine eigene Teilprüfung für dessen geprüfte Karten-IDs ergänzen.

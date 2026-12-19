@@ -57,8 +57,8 @@ Bei Konflikten führen aktuelle Verträge, Code und ausführbare Gates.
   das Ergebnis überprüfbar ist und die Übergabe einschließlich lokaler
   Nachprüfung voraussichtlich Aufwand spart. Andernfalls direkt arbeiten.
   Bei Kartenpaketen kann Dot etwa Umsetzung, Illustrationen und Tests
-  übernehmen. Den endgültigen Kartensatz mit Impact und die Sichtprüfung
-  übernimmt Codex lokal.
+  übernehmen. Codex prüft lokal die direkt betroffenen Karten und deren
+  Darstellung.
 - Wenn Dot sinnvoll ist, empfehle vor der Umsetzung kurz eine Aufteilung
   und frage einmal „Direkt ausführen oder einen Prompt für Dot vorbereiten?“
   Warte die Entscheidung ab. Bewerte zusammengehörige Arbeiten als Paket.
@@ -217,11 +217,18 @@ Testbrowser oder das isolierte Testprofil stummschalten. Systemlautstärke,
 persönliche Browserprofile und Spieloptionen unverändert lassen. Hörbaren
 Ton nur für eine ausdrücklich beauftragte Hörprüfung einschalten.
 
-Bei Änderungen an Karten, Sets, Kartenbildern oder Sprachkatalogen vor der
-Integration die [wirkungsbezogene Testauswahl](docs/runbooks/testing.md#kartentests-vor-der-integration)
-mit `corepack pnpm test:impact` im Arbeitsbranch ausführen. Für größere
-Setänderungen gehört der vollständige Weblauf dazu. Bereits vorliegende
-gleichwertige Ergebnisse desselben Stands wiederverwenden.
+Lokal nur die direkt betroffenen Funktionen, Schnittstellen und Fehlerfälle
+prüfen. Bei `Übertragen` und `Ende` vorhandene gültige Ergebnisse übernehmen
+und nur fehlende oder durch die Zusammenführung betroffene Tests ausführen.
+Nach Konflikten gezielt die geänderten Pfade nachprüfen.
+
+Breite Testläufe und Gesamtläufe lokal ausschließlich auf ausdrücklichen
+Nutzerauftrag starten. Das gilt auch für vollständige Paket-, Web-, KI- und
+E2E-Läufe sowie für Hintergrundläufe. Der Umfang einer Änderung, eine
+Integration oder ein Release lösen keinen Gesamtlauf aus.
+Bei Karten, Sets, Bildern und Sprachkatalogen dient
+[`corepack pnpm test:impact --list`](docs/runbooks/testing.md#kartentests-vor-der-integration)
+bei Bedarf als Vorschau. Die direkt betroffenen Tests einzeln auswählen.
 
 ## Lokaler Start- und Serverbetrieb
 
@@ -255,5 +262,5 @@ Fragen, Zitate und die Wahl eines Kommandonamens lösen keinen Abschluss aus.
   integrierter Arbeits-Worktrees gemäß Skill und Cleanup-Runbook.
 
 Beide Kommandos bleiben lokal. Kein automatischer Push und keine automatische
-Chatarchivierung. Eine erweiterte Prüfung kann bei beiden ausdrücklich
-angefordert werden. Die Pflichtprüfungen des Projekts gelten immer.
+Chatarchivierung. Für beide gilt die [direkte Testauswahl](#testbetrieb).
+Eine ausdrücklich angeforderte Erweiterung gilt nur für den genannten Umfang.
