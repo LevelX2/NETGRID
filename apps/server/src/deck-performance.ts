@@ -127,6 +127,10 @@ export type MatchPerformanceTarget = {
   purpose?: PerformancePurpose;
 };
 
+export function vpsPerformanceDatabasePath(path: string) {
+  return join(dirname(path), "deck-performance.sqlite");
+}
+
 export function matchPerformanceTarget(
   path: string,
 ): MatchPerformanceTarget | undefined {
@@ -139,7 +143,7 @@ export function matchPerformanceTarget(
     if (!revision || !/^[a-f0-9]{40}$/.test(revision))
       throw Error("performance_build_missing");
     return {
-      path: join(dirname(path), "deck-performance.sqlite"),
+      path: vpsPerformanceDatabasePath(path),
       revision,
       channel: "vps",
     };
