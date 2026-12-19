@@ -4560,6 +4560,7 @@ benennt die gebundenen Quellstände und die Trennung von V1 und V2.
   zusammenführen. Dauerhafte Erkenntnisse in die zuständige Quelle übernehmen.
 - **Prüftiefe** zunächst auf den betroffenen Daten- oder Entscheidungspfad
   begrenzen. Bei Änderungen gemeinsamer Typen und Grenzen Typecheck, Struktur-
-  und Paketprüfungen einplanen. Vor einer breiten Übernahme den vollständigen
-  KI-Lauf `corepack pnpm test:ai:shards` nach dem lokalen Testvertrag vorsehen.
+  und betroffene Paketprüfungen einplanen. Lokale KI-Gesamtläufe gemäß den
+  [Testregeln](../../runbooks/testing.md#prüftiefe-wählen) nur auf
+  ausdrücklichen Nutzerauftrag starten.
   Integration nach `main` bleibt ein gesonderter Auftrag.

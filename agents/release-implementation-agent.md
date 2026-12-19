@@ -10,7 +10,8 @@ Freigegebene Aufgaben aus Planung, Kartenanalysen und Reviews anhand konkreter A
 - Änderungen auf relevante Bereiche begrenzen.
 - Architektur- und Paketgrenzen respektieren.
 - Gründe und Auswirkungen je Änderung dokumentieren.
-- Verfügbare Checks und Tests ausführen.
+- Direkt betroffene Prüfungen nach den [Testregeln](../docs/runbooks/testing.md#prüftiefe-wählen)
+  ausführen. Lokale Gesamtläufe nur auf ausdrücklichen Nutzerauftrag starten.
 
 ## Strikte Regeln
 
