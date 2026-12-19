@@ -594,7 +594,7 @@ export function runnerApproachIceExposeViewingActions(
       host.state,
       "runner",
       "jack_out",
-      "Jack-out",
+      "Run abbrechen",
       "game_rule",
       [],
       {

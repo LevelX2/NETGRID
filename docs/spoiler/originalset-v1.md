@@ -565,7 +565,7 @@ Dieser Schaden kann nicht verhindert werden.
 
 **ICE – AP / Sentry** · Rez 3 · Stärke 3 · Uncommon · [ID 463](../../packages/cards/src/specs/originalset-v1/onr_v1_251_jack-attack.card-spec.ts)
 
-**DE** [Subroutine] Für den Rest des Runs kann der Runner nicht ausstöpseln.<br>
+**DE** [Subroutine] Der Runner kann diesen Run nicht mehr abbrechen.<br>
 [Subroutine] Trace 5 – Gib dem Runner bei erfolgreichem Trace einen Tag.
 
 **EN** [Subroutine] For the remainder of the run, Runner cannot jack out.<br>
@@ -733,7 +733,7 @@ Whenever Pocket Virtual Reality is encountered, gain [4]. Use these bits only to
 
 **ICE – AP / Sentry / Stun** · Rez 1 · Stärke 3 · Uncommon · [ID 480](../../packages/cards/src/specs/originalset-v1/onr_v1_268_shock-r.card-spec.ts)
 
-**DE** [Subroutine] Der Runner kann keine Subroutine des nächsten ICE brechen, dem er während dieses Runs begegnet, und kann sich bis nach dieser Begegnung nicht ausstöpseln.
+**DE** [Subroutine] Der Runner kann keine Subroutine des nächsten ICE brechen, dem er während dieses Runs begegnet, und kann den Run erst nach dieser Begegnung wieder abbrechen.
 
 **EN** [Subroutine] Runner cannot break any subroutines of the next piece of ice encountered during the run, and cannot jack out until after that encounter.
 
@@ -793,7 +793,7 @@ Whenever Pocket Virtual Reality is encountered, gain [4]. Use these bits only to
 
 **ICE – Zufall / Sentry** · Rez 3 · Stärke 5 · Rare · [ID 487](../../packages/cards/src/specs/originalset-v1/onr_v1_275_vacuum-link.card-spec.ts)
 
-**DE** [Subroutine] Wirf einen Würfel. Bei 1, 2 oder 3 muss der Runner entsprechend viele gerezzte ICE zurückgehen oder sich ausstöpseln. Gibt es nicht so viele ICE, setzt er den Run am ersten ICE fort.
+**DE** [Subroutine] Wirf einen Würfel. Bei 1, 2 oder 3 muss der Runner entsprechend viele gerezzte ICE zurückgehen oder den Run abbrechen. Gibt es nicht so viele ICE, setzt er den Run am ersten ICE fort.
 
 **EN** [Subroutine] Roll a die. If you roll a 1, 2, or 3, Runner resumes the run from that many pieces of rezzed ice back, or jacks out. If there are not that many pieces of ice, Runner returns to the first piece of ice.
 
@@ -801,8 +801,8 @@ Whenever Pocket Virtual Reality is encountered, gain [4]. Use these bits only to
 
 **ICE – Sentry** · Rez 5 · Stärke 3 · Uncommon · [ID 488](../../packages/cards/src/specs/originalset-v1/onr_v1_276_viral-15.card-spec.ts)
 
-**DE** [Subroutine] Für den Rest dieses Runs muss der Runner zusätzlich zu allen anderen Kosten [1] zahlen, um sich auszustöpseln.<br>
-[Subroutine] Für den Rest dieses Runs trasht der Runner nach jedem passierten gerezzten ICE einschließlich Viral 15 ein installiertes Programm, falls er sich nicht ausstöpselt.
+**DE** [Subroutine] Um diesen Run abzubrechen, muss der Runner zusätzlich zu allen anderen Kosten [1] zahlen.<br>
+[Subroutine] Für den Rest dieses Runs trasht der Runner nach jedem passierten gerezzten ICE einschließlich Viral 15 ein installiertes Programm, falls er den Run nicht abbricht.
 
 **EN** [Subroutine] For the remainder of the run, Runner must pay [1] to jack out, in addition to any other costs.<br>
 [Subroutine] For the remainder of the run, Runner trashes an installed program after passing each piece of rezzed ice, including Viral 15, unless Runner jacks out.
@@ -2284,7 +2284,7 @@ Verwende diese Fähigkeit nur während eines Runs.
 
 **Programm – Erkennung** · Installation 2 · MU 1 · Common · [ID 277](../../packages/cards/src/specs/originalset-v1/onr_v1_065_smarteye.card-spec.ts)
 
-**DE** Einmal pro Run darfst du ein ungerezztes ICE beim Annähern exponieren. Danach darfst du ausstöpseln, bevor die Korp über das Rezzen entscheidet.
+**DE** Einmal pro Run darfst du ein ungerezztes ICE beim Annähern exponieren. Danach darfst du den Run abbrechen, bevor die Korp über das Rezzen entscheidet.
 
 **EN** Once during each run, you may expose a piece of unrezzed ice as you approach it. You may then jack out before the Corp decides whether to rez the ice.
 
@@ -2304,7 +2304,7 @@ Verwende diese Fähigkeit nur während eines Runs.
 
 **Programm – Erkennung** · Installation 0 · MU 1 · Uncommon · [ID 279](../../packages/cards/src/specs/originalset-v1/onr_v1_067_speed-trap.card-spec.ts)
 
-**DE** [0]: Stöpsle aus, bevor ein Upgrade oder Node wirkt. Nur unmittelbar nachdem die Korp diesen Node oder dieses Upgrade gerezzt hat.
+**DE** [0]: Brich den Run ab, bevor ein Upgrade oder Node wirkt. Nur unmittelbar nachdem die Korp diesen Node oder dieses Upgrade gerezzt hat.
 
 **EN** [0]: Jack out before an upgrade or node takes effect. Use this ability only immediately after the Corp has rezzed that upgrade or node.
 

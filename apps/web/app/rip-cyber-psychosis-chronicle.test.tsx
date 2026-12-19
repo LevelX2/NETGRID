@@ -12,7 +12,7 @@ import de from "../messages/de.json";
 import fr from "../messages/fr.json";
 
 it.each([
-  ["de", de, "Cyberpsychosemarker: 1", "stöpselt vor Begegnung oder Zugriff aus", "entfernt einen Marker"],
+  ["de", de, "Cyberpsychosemarker: 1", "bricht den Run vor jeder Begegnung und jedem Zugriff ab", "entfernt einen Marker"],
   ["en", en, "Cyber-Psychosis counters: 1", "jacks out before any encounter or access", "removed one counter"],
   ["fr", fr, "Marqueurs Cyber-psychose : 1", "se déconnecte avant tout accès ou toute rencontre", "retire un marqueur"],
 ] as const)("shows the exact abort and paid removal on both %s boards", (locale, messages, badge, jackOut, removal) => {

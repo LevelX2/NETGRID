@@ -982,15 +982,15 @@
     {
       "cardId": 1140,
       "printingId": "repeat_intrusion_patterns_rip-c040",
-      "printedSpecSHA256": "b1469c6d05d098d8df378ca659b52b883a75b718f4a85494f4d9076b3d843afa",
+      "printedSpecSHA256": "fe0a2923b6e90e6cca46b04986222dac78790f9d19138d589ddcf498800b7daa",
       "title": {
         "de": "Signalsperre",
         "en": "Signal Lock",
         "fr": "Signal Lock"
       },
       "de": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c040-de-3b5ccef57a185414.webp",
-        "sha256": "3b5ccef57a1854142869bebf112f6365a2ee2d66737c419454f73d8afb42a19a"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c040-de-76c2d16f126fbfc1.webp",
+        "sha256": "76c2d16f126fbfc1b64cdc280f64eaa0e1d64bc8265c0eddaf4a00b8dad7acbf"
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c040-en-7e31b03994ec4aff.webp",
@@ -3380,15 +3380,15 @@
     {
       "cardId": 1308,
       "printingId": "repeat_intrusion_patterns_rip-c048",
-      "printedSpecSHA256": "b0f50233a9ba104c0904105172a2fdabee67acaaee62c9f89a2339e496a9d700",
+      "printedSpecSHA256": "235fabc2d66298e7d554907a1997c57a64ccf032ffb4374632accd3d5d0e316c",
       "title": {
         "de": "Cyberpsychose",
         "en": "Cyber-Psychosis",
         "fr": "Cyber-Psychosis"
       },
       "de": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c048-de-ef8e46f87f789337.webp",
-        "sha256": "ef8e46f87f789337fd5da6498a420b3141c9bcf94fe9c1fa2bb5fc3330b45aae"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c048-de-2bb45b7c1dc5ce1e.webp",
+        "sha256": "2bb45b7c1dc5ce1e4486195b096a9dece18918158ca7855f6ff1a97991b3b487"
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c048-en-496a8ece9f452fc3.webp",
@@ -3402,15 +3402,15 @@
     {
       "cardId": 1309,
       "printingId": "repeat_intrusion_patterns_rip-c076",
-      "printedSpecSHA256": "2c26524e5969ee345760543656ba1da378fbb279f2ff2e84978f1516c28060d5",
+      "printedSpecSHA256": "375e4d6e91153da232a63f986a0180f2437c06a72d7de0e9dbf3d0203a14f8b9",
       "title": {
         "de": "Stadtnetz von Shanghai",
         "en": "Shanghai City Grid",
         "fr": "Shanghai City Grid"
       },
       "de": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c076-de-946535df652007db.webp",
-        "sha256": "946535df652007db348154590fdb6c67c2266b44a41d7aafeac9e38f6f06a26c"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c076-de-24cbb2cb2d86d740.webp",
+        "sha256": "24cbb2cb2d86d740bcae855af906f5107ccc64d40dec47a5895316ddf15349bb"
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c076-en-dd1ae706ddf08ff7.webp",

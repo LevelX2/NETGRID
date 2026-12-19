@@ -546,10 +546,10 @@ describe("deriveOpponentActionCues", () => {
     expect(runnerCues[0]?.source).toBe("system");
     expect(runnerCues[0]?.actorLabel).toBe("Spiel");
     expect(runnerCues[0]?.title).toBe(
-      "Du hast Vacuum Link ausgelöst und eine 3 gewürfelt: 3 gerezzte ICE zurück, sonst zum ersten ICE; Runner darf ausstöpseln.",
+      "Du hast Vacuum Link ausgelöst und eine 3 gewürfelt: 3 gerezzte ICE zurück, sonst zum ersten ICE; Runner darf den Run abbrechen.",
     );
     expect(runnerCues[0]?.description).toBe(
-      "Wurf 3: Runner wird um 3 gerezzte ICE zurückgesetzt oder darf ausstöpseln; wenn nicht so viele ICE vorhanden sind, geht es zum ersten ICE. Ziel ist ICE 2.",
+      "Wurf 3: Runner wird um 3 gerezzte ICE zurückgesetzt oder darf den Run abbrechen; wenn nicht so viele ICE vorhanden sind, geht es zum ersten ICE. Ziel ist ICE 2.",
     );
     expect(runnerCues[0]?.cardDefinitionId).toBe(487);
     expect(runnerCues[0]?.cardTitle).toBe("Vacuum Link");
@@ -559,7 +559,7 @@ describe("deriveOpponentActionCues", () => {
     });
     expect(runnerCues[0]?.sound).toBeUndefined();
     expect(corpCues[0]?.title).toBe(
-      "Der Runner hat Vacuum Link ausgelöst und eine 3 gewürfelt: 3 gerezzte ICE zurück, sonst zum ersten ICE; Runner darf ausstöpseln.",
+      "Der Runner hat Vacuum Link ausgelöst und eine 3 gewürfelt: 3 gerezzte ICE zurück, sonst zum ersten ICE; Runner darf den Run abbrechen.",
     );
     expect(cueHasHiddenLeak(runnerCues[0]!)).toBe(false);
     expect(cueHasHiddenLeak(corpCues[0]!)).toBe(false);

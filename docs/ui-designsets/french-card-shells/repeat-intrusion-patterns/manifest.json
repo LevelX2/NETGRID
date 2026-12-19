@@ -523,7 +523,7 @@
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c040.png",
       "artSHA256": "65435db75e29cd563ae4b596f1bdfed95e730e6260e7ac0d56494dc1d3c3c85e",
       "frenchRulesSHA256": "d90b01211fb6f9806a3c641d6abbd841ae4197f47cf10bcf73a0738d831470f0",
-      "printedSpecSHA256": "b1469c6d05d098d8df378ca659b52b883a75b718f4a85494f4d9076b3d843afa",
+      "printedSpecSHA256": "fe0a2923b6e90e6cca46b04986222dac78790f9d19138d589ddcf498800b7daa",
       "file": "repeat_intrusion_patterns_rip-c040-fr-sans-titre.webp",
       "sha256": "c8f4000fd266be257ba143dccea6f6ea9454f42778611ea630bdd775d52ffcf2",
       "ruleFont": 36
@@ -627,7 +627,7 @@
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c048.png",
       "artSHA256": "7e0c6c37fe59cb940ec5bc548c92717c43579cc8bc0f9c85a4c65237f77720aa",
       "frenchRulesSHA256": "9295c0da34e626e91f2506a2af5ec244337699759a2742fb3c330ad20f719708",
-      "printedSpecSHA256": "b0f50233a9ba104c0904105172a2fdabee67acaaee62c9f89a2339e496a9d700",
+      "printedSpecSHA256": "235fabc2d66298e7d554907a1997c57a64ccf032ffb4374632accd3d5d0e316c",
       "file": "repeat_intrusion_patterns_rip-c048-fr-sans-titre.webp",
       "sha256": "bb477a11c75078b2ed966670d8335a981adc0232a7fbaa96fdca33a9397c8cbc",
       "ruleFont": 30
@@ -991,7 +991,7 @@
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c076.png",
       "artSHA256": "8a48c4c170639c48cb81f957d0818f7841061db0899c235fc58e151e731a183e",
       "frenchRulesSHA256": "1de26c66da351927d499661d935901b43d8daa82c1978f74221c06852a63c2ff",
-      "printedSpecSHA256": "2c26524e5969ee345760543656ba1da378fbb279f2ff2e84978f1516c28060d5",
+      "printedSpecSHA256": "375e4d6e91153da232a63f986a0180f2437c06a72d7de0e9dbf3d0203a14f8b9",
       "file": "repeat_intrusion_patterns_rip-c076-fr-sans-titre.webp",
       "sha256": "a281e594fea8171e61c5eb485dc49bca0cfb10f4356c720d7fa3964b7a72deff",
       "ruleFont": 36

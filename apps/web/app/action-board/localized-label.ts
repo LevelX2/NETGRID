@@ -411,7 +411,10 @@ export function localizedActionButtonLabel(
         0,
       );
       return amount > 0
-        ? actionPresentationText(locale, "actionJackOutWithCost", { amount })
+        ? actionPresentationText(locale, "actionJackOutWithCost", {
+            amount,
+            credits: actionPresentationNoun(locale, "credit", amount),
+          })
         : actionPresentationText(locale, "actionJackOut");
     }
     case "rez_ice":

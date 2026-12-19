@@ -2653,7 +2653,7 @@
       "rezCost": 3,
       "trashCost": null,
       "sourceText": "[Subroutine] For the remainder of the run, Runner cannot jack out.\n[Subroutine] Trace 5 - If trace is successful, give Runner a tag.",
-      "localizedRulesText": "[Subroutine] Für den Rest des Runs kann der Runner nicht ausstöpseln.\n[Subroutine] Trace 5 – Gib dem Runner bei erfolgreichem Trace einen Tag.",
+      "localizedRulesText": "[Subroutine] Der Runner kann diesen Run nicht mehr abbrechen.\n[Subroutine] Trace 5 – Gib dem Runner bei erfolgreichem Trace einen Tag.",
       "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Staged 1990s documentary photograph cut into a graphic collage. Grainy flash, imperfect focus, tilted framing and sharp single-colour printed interruptions. A flash photo of a startled runner pulled backwards by an impossibly elastic violet telephone cord that leaps out of his deck and stares at him. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
       "artGeneration": {
         "method": "imagegen built-in",
@@ -3401,7 +3401,7 @@
       "rezCost": 1,
       "trashCost": null,
       "sourceText": "[Subroutine] Runner cannot break any subroutines of the next piece of ice encountered during the run, and cannot jack out until after that encounter.",
-      "localizedRulesText": "[Subroutine] Der Runner kann keine Subroutine des nächsten ICE brechen, dem er während dieses Runs begegnet, und kann sich bis nach dieser Begegnung nicht ausstöpseln.",
+      "localizedRulesText": "[Subroutine] Der Runner kann keine Subroutine des nächsten ICE brechen, dem er während dieses Runs begegnet, und kann den Run erst nach dieser Begegnung wieder abbrechen.",
       "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Minimal optical video art circa 1994. A single vivid phosphor image, harsh line breakup and analogue feedback in great expanses of black. No room or TV casing. An electric eel traced by one blazing yellow waveform passing through a violet raster face, eyes squeezed shut. Screen split into waves above and below. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
       "artGeneration": {
         "method": "imagegen built-in",
@@ -3709,7 +3709,7 @@
       "rezCost": 3,
       "trashCost": null,
       "sourceText": "[Subroutine] Roll a die. If you roll a 1, 2, or 3, Runner resumes the run from that many pieces of rezzed ice back, or jacks out. If there are not that many pieces of ice, Runner returns to the first piece of ice.",
-      "localizedRulesText": "[Subroutine] Wirf einen Würfel. Bei 1, 2 oder 3 muss der Runner entsprechend viele gerezzte ICE zurückgehen oder sich ausstöpseln. Gibt es nicht so viele ICE, setzt er den Run am ersten ICE fort.",
+      "localizedRulesText": "[Subroutine] Wirf einen Würfel. Bei 1, 2 oder 3 muss der Runner entsprechend viele gerezzte ICE zurückgehen oder den Run abbrechen. Gibt es nicht so viele ICE, setzt er den Run am ersten ICE fort.",
       "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Actual early 1990s workstation computer graphic. Flat untextured polygons, black mathematical void, ugly-beautiful hard shadows and a few mirror spheres, impossible scale, primitive Phong gradients. No brush marks. A blue telephone cord and plug stretched to a pinpoint as they fall into a perfect circle of absolute black. Torn grid plane, pale horizon. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
       "artGeneration": {
         "method": "imagegen built-in",
@@ -3753,7 +3753,7 @@
       "rezCost": 5,
       "trashCost": null,
       "sourceText": "[Subroutine] For the remainder of the run, Runner must pay [1] to jack out, in addition to any other costs.\n[Subroutine] For the remainder of the run, Runner trashes an installed program after passing each piece of rezzed ice, including Viral 15, unless Runner jacks out.",
-      "localizedRulesText": "[Subroutine] Für den Rest dieses Runs muss der Runner zusätzlich zu allen anderen Kosten [1] zahlen, um sich auszustöpseln.\n[Subroutine] Für den Rest dieses Runs trasht der Runner nach jedem passierten gerezzten ICE einschließlich Viral 15 ein installiertes Programm, falls er sich nicht ausstöpselt.",
+      "localizedRulesText": "[Subroutine] Um diesen Run abzubrechen, muss der Runner zusätzlich zu allen anderen Kosten [1] zahlen.\n[Subroutine] Für den Rest dieses Runs trasht der Runner nach jedem passierten gerezzten ICE einschließlich Viral 15 ein installiertes Programm, falls er den Run nicht abbricht.",
       "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Staged 1990s documentary photograph cut into a graphic collage. Grainy flash, imperfect focus, tilted framing and sharp single-colour printed interruptions. An enlarged red ink stamp of a many-legged parasite spreading over a black and white print of a business lunch. A waiter in the middle notices. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
       "artGeneration": {
         "method": "imagegen built-in",

@@ -1241,8 +1241,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{target} für diese Begegnung sicher +{amount} Stärke geben",
   actionRollCardStrengthForEncounter:
     "W6 für {target}: bei {threshold}–6 +{amount} Stärke für diese Begegnung",
-  actionJackOutWithCost: "Run abbrechen ({amount} Credits)",
-  actionJackOut: "Run abbrechen (Jack-out)",
+  actionJackOutWithCost: "Run abbrechen ({amount} {credits})",
+  actionJackOut: "Run abbrechen",
   actionDeclineRez: "Nicht rezzen",
   actionContinueToApproach: "Weiter zur Annäherung",
   actionContinueToAccess: "Weiter zum Zugriff",
@@ -1530,8 +1530,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   groupOther: "Weitere Aktionen",
   contextSelectedCard: "Ausgewählte Karte: {label}",
   contextSelectedServer: "Ausgewählter Server: {label}",
-  runJackOutAtIce: "Jack-out: an {ice} abbrechen",
-  runJackOutBeforeAccess: "Jack-out: vor Zugriff abbrechen",
+  runJackOutAtIce: "Run vor {ice} abbrechen",
+  runJackOutBeforeAccess: "Run vor dem Zugriff abbrechen",
   runContinueToAccess: "Weiterlaufen: zum Zugriff",
   runContinueToIce: "Weiterlaufen: zu {ice}",
   runContinueApproach: "Annäherung an {ice} fortsetzen",
@@ -2033,7 +2033,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptIncubatorTransform: "{card}: Virus-Counter zum Verdoppeln wählen",
   choicePromptInvestmentFirmRedirect:
     "Wie viele der {amount} Credits zu „{card}“ umleiten?",
-  choicePromptJackOutAfterRez: "Nach dem Rez ausjacken?",
+  choicePromptJackOutAfterRez: "Run nach dem Rez abbrechen?",
   choicePromptPaidSourceReturn: "Quelle auf die Hand zurücknehmen?",
   choicePromptPdcaDamageReplacement: "„{card}“ nutzen?",
   choicePromptPlayfulAiSplit: "{card}: Würfelergebnis aufteilen",
@@ -2199,7 +2199,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceRunnerBadPublicityPrevent:
     "{amount} {credits} zahlen und {sysop} für die Verhinderung trashen",
   choicePromptRunnerRandomFortOrJackOut:
-    "Ausstöpseln oder den Run an einem zufälligen anderen Datenfort fortsetzen?",
+    "Run abbrechen oder an einem zufälligen anderen Datenfort fortsetzen?",
   choiceRandomOtherFort: "Run an einem zufälligen anderen Datenfort fortsetzen",
   choicePromptPrintedSubroutinePayment:
     "Gewählte Kosten zahlen oder den Run beenden",
@@ -2224,9 +2224,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceCorpIceConvoySolo: "{server}: nur dieses ICE verschieben (+{amount} Verschleiß)",
   choiceCorpIceConvoyPair: "{server}: beide ICE verschieben (+{amount} Verschleiß)",
   choicePromptFirstOutermostRewind:
-    "Setze den Run vor dem äußersten ICE fort oder stöpsle aus.",
+    "Run abbrechen oder vor dem äußersten ICE fortsetzen?",
   choicePromptVacuumLink:
-    "{card}: Run vom bestimmten ICE fortsetzen oder ausjacken?",
+    "{card}: Run abbrechen oder am ermittelten ICE fortsetzen?",
   choicePayOneCredit: "1 Credit zahlen",
   choiceTakeOneTag: "1 Tag nehmen",
   choiceRezCardForCredits: "{card} für {amount} {credits} rezzen",
@@ -2267,9 +2267,9 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceDoNotRez: "Nicht rezzen",
   choiceResolveDiceSeries: "Würfelserie ausführen",
   choiceContinueFromDesignatedIce: "Run vom bestimmten ICE fortsetzen",
-  choiceJackOutWithCost: "Ausstöpseln ({amount} {credits})",
+  choiceJackOutWithCost: "Run abbrechen ({amount} {credits})",
   choiceContinueBeforeOutermostIce: "Run vor dem äußersten ICE fortsetzen",
-  choiceJackOut: "Ausjacken",
+  choiceJackOut: "Run abbrechen",
   choiceShuffleRunnerGrip: "Runner-Hand mischen und nachziehen lassen",
   choiceSelectIce: "{card} wählen",
   choiceCutCards: "{amount} {cards} unter F&E legen",

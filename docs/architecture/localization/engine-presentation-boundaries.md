@@ -879,8 +879,12 @@ auch bei verborgenem Zugriffskontext als tatsächliches Ergebnis angezeigt.
 Private Zugriffe erhalten dadurch keine öffentliche Kartenidentität.
 `corporation-agenda-card-images.test.tsx` prüft die nativen Schritte aller
 47 alten Agenden samt Replay, beiden Sichten und gerenderten DE-/EN-/FR-Zeilen.
-Die Chronik zeigt beim Jack-out den öffentlichen Server und die nächste
-ICE-Position beziehungsweise den Ausstieg vor dem Zugriff im Titel. Sie
+Die deutsche Oberfläche nennt die Runner-Aktion „Run abbrechen“. Für die
+ICE-Anweisung gilt „Beende den Run“. Die Auswahl bei Möbius und Sprachbox
+liest die Optionsbedeutung über `optionPresentation`. So bleiben Rücksprung,
+Umleitung und die angebotenen Abbruchkosten auch in nummerierten
+Matchangeboten erkennbar. Beim Abbruch zeigt die Chronik im Titel den
+öffentlichen Server und die nächste ICE-Position oder den Zeitpunkt vor dem Zugriff. Sie
 führt den Würfelwurf von Rio de Janeiro City Grid zusammen mit der passierten
 ICE-Position und dem Run-Ergebnis als eigenen Eintrag neben den Subroutinen.
 Auf dem Spielbrett zeigt eine Stärkeplakette bei ICE mit gedrucktem Zahlenwert

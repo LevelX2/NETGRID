@@ -2041,7 +2041,7 @@
       "printingId": "onr_proteus_104_decoy-signal",
       "sourceSetId": "proteus",
       "collectorNumber": "P104",
-      "printedSpecSHA256": "28041ef73a26f9a6c8d6f516151f20c830b507887bb5f3433de35f24a44e966a",
+      "printedSpecSHA256": "eaad0d2b266fa6ee67d14f6104ee6772e2259dd4b45b140dc65d7361ca5b8e34",
       "title": {
         "de": "Locksignal",
         "en": "Decoy Signal",
@@ -2052,8 +2052,8 @@
         "sha256": "410b64ac29cab5e6a7dc6896f7b9022902912d37727c7787827b9fc1156d1c36"
       },
       "de": {
-        "file": "generated-runner-preps/onr_proteus_104_decoy-signal-de-c788ff173de564c2.webp",
-        "sha256": "c788ff173de564c218e0d289b7aeb846a26ecd11819eb8a56ef2b4f0dedd7e65",
+        "file": "generated-runner-preps/onr_proteus_104_decoy-signal-de-3a332ab6cd7d9a87.webp",
+        "sha256": "3a332ab6cd7d9a87c2157589fdb8ac8033b0ff3107034e3095afd8ee8f320b40",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,

@@ -115,7 +115,7 @@ export function vacuumLinkTitleOutcome(
   if (!rewindApplied) return ": kein Zurücksetzen";
   const back = rewindBack ?? dieRoll;
   const backText = back === 1 ? "1 gerezztes ICE" : `${back} gerezzte ICE`;
-  return `: ${backText} zurück, sonst zum ersten ICE; Runner darf ausstöpseln`;
+  return `: ${backText} zurück, sonst zum ersten ICE; Runner darf den Run abbrechen`;
 }
 
 export function vacuumLinkDescription(
@@ -132,7 +132,7 @@ export function vacuumLinkDescription(
     targetIcePosition !== undefined
       ? ` Ziel ist ICE ${targetIcePosition}.`
       : "";
-  return `Wurf ${dieRoll}: Runner wird um ${backText} zurückgesetzt oder darf ausstöpseln; wenn nicht so viele ICE vorhanden sind, geht es zum ersten ICE.${targetText}`;
+  return `Wurf ${dieRoll}: Runner wird um ${backText} zurückgesetzt oder darf den Run abbrechen; wenn nicht so viele ICE vorhanden sind, geht es zum ersten ICE.${targetText}`;
 }
 
 export function traceParticipantLabel(participant: Side, viewer: Side): string {
