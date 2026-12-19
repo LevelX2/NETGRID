@@ -4,6 +4,11 @@ import {
 } from "../../actions/runner-run-action-quote";
 import { currentRunnerBreakAbility } from "../../actions/runner-break-action-facts";
 import {
+  afterFullBreakWear,
+  ownsPriorBreaks,
+  sourceConsumptionCost,
+} from "../../run-analysis/breaker-wear";
+import {
   runnerRunPathCreditBudgetAfterEncounter,
   runnerGeneralCreditsAfterCompletedPath,
 } from "../../run-analysis/visible-run-credit-budget";
@@ -648,13 +653,26 @@ export function completeEncounterPaymentForBreaker(
     )
   )
     return undefined;
+  const sourceWear =
+    quote.wear &&
+    ownsPriorBreaks(
+      input,
+      ice.effectiveRunQuote.subroutines.length,
+      unbroken,
+      breaker.instanceId,
+    )
+      ? quote.wear.amount
+      : 0;
   const rig = runnerRigAfterEncounter(input.playerView.own.rig ?? []).map(
     (c) =>
-      c.instanceId === breaker.instanceId && quote.sourceEntersMaintenance
-        ? { ...c, maintenance: true as const }
-        : c.instanceId === breaker.instanceId && quote.carriesStrengthAcrossIce
-          ? { ...c, strength: quote.endingStrength }
-          : c,
+      c.instanceId === breaker.instanceId && sourceWear
+        ? afterFullBreakWear(c, sourceWear)
+        : c.instanceId === breaker.instanceId && quote.sourceEntersMaintenance
+          ? { ...c, maintenance: true as const }
+          : c.instanceId === breaker.instanceId &&
+              quote.carriesStrengthAcrossIce
+            ? { ...c, strength: quote.endingStrength }
+            : c,
   );
   return {
     cost: quote.cost,
@@ -731,6 +749,7 @@ function completeSourceConsumingBreakPayment(
     [
       {
         ...ice,
+        fullBreakRestrictedToSource: null,
         effectiveRunQuote: {
           ...ice.effectiveRunQuote,
           subroutines: remaining,
@@ -874,6 +893,6 @@ export function completeCurrentEncounterEconomics(
       1 /
         (1 +
           payment.cost +
-          newRunEndTrashSourceCount / (1 + newRunEndTrashSourceCount)),
+          sourceConsumptionCost(input, payment.rig, newRunEndTrashSourceCount)),
   };
 }

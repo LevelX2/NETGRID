@@ -31,6 +31,13 @@ von Grundstärke 5 noch Stärke 1. Die Engine weist den bei null verbleibenden
 Abzug in `strengthDebt` und für die Zeit nach dem Begegnungsschub in
 `strengthDebtAfterEncounter` aus, wenn er positiv ist.
 
+Die KI verwendet für `runner.convert_run_window` und die gemeinsame
+Pfadbewertung die Engine-Angabe `fullBreakSourceStrain`. Sie berücksichtigt
+auch bereits gebrochene Subroutinen und ordnet die zusätzlichen Marker in
+`sourceStrainAfterPath` jedem Exemplar einzeln zu. Bei sonst gleichwertigen
+Wegen bevorzugt sie den geringeren Eigenverschleiß. Das Bezahlen einer
+Subroutine zum Fortsetzen des Runs zählt dabei als ungebrochene Subroutine.
+
 Der Brecher bleibt bei Stärke null installiert. Der Verschleiß bleibt über
 Run- und Zugenden erhalten und entfällt beim Verlassen des Spiels nach den
 normalen Zonenregeln. Reparaturen für ICE können Prometheus nicht wählen.
