@@ -48,9 +48,28 @@ bleibt für laufende Aufträge und den lokalen Starter gebunden. Die Neuanlage
 oben gilt nur bei einer Neueinrichtung. Dann auch den lokalen Starter an die
 neue Quelle binden. Ein expliziter
 anderer Pfad muss ebenfalls ein registrierter Worktree auf einem
-`codex/`-Branch sein. Fachquellen, aktueller Kartenpool und Produktionsdateien
-kommen aus diesem Arbeitsstand. Die installierte Programmfassung unter
+`codex/`-Branch sein. Fachquellen und Produktionsdateien kommen aus diesem Arbeitsstand.
+Der aktuelle Spielstand kommt aus dem lokalen Git-Branch `main`. Die installierte Programmfassung unter
 `studio/runtime/active/` enthält Controller, SDK, Rollen und ausführbare Skills.
+
+### Aktuelle Karten prüfen
+
+Unter **Karten** das Set wählen. Die Suche erfasst Namen, Nummern, Typen und
+Regeltexte. **Dieses Set prüfen** übernimmt die Auswahl für einen reinen
+Prüfauftrag. Für eine Prüfung vor der Integration **Entwicklung** wählen.
+Dieser Stand enthält die zusätzlichen Produktionscommits und offenen
+Entwürfe. **Historie** verwendet einen gespeicherten Prüfstand. Erst der
+Start beauftragt die drei Perspektiven und die Zusammenführung.
+
+Für die Chatsteuerung verwendet `start_set_review` die kanonische `setId`
+sowie optional `objective` und `mode` (`main` als Standard, `development`
+oder die Kennung einer gespeicherten Fassung). Die Oberfläche übergibt die
+angezeigte `edition` aus `GET /api/catalog?mode=main&set=maintenance-window`.
+Bei `CARD_EDITION_CHANGED` die neue Auswahl prüfen. Bei
+`CARD_EDITION_CONFLICT` die genannte Karte zwischen Produktion und `main`
+abgleichen. Der Auftrag integriert keine Änderungen und startet keine Spiele.
+Der Zugriff auf abgeschlossene Aufträge und ältere Kartenfassungen bleibt
+unter **Details und Verlauf** sowie im jeweiligen Archiv erhalten.
 
 ### Produktion zentral steuern
 
@@ -418,8 +437,8 @@ Auftragsverknüpfungen und eingeklapptem Verlauf früherer Fassungen.
 Nach einer Freigabe bleibt die Ansicht geöffnet und entfernt die Karte
 unmittelbar aus der Grunddesignliste. Sie ist anschließend unter **Umsetzung**
 erreichbar. Die gespeicherte Karte und ihre Aufträge kommen mit der
-Befehlsbestätigung. Bilder, Nachweise, Vorschläge, Kartenpool und Kartenproben
-laden im Hintergrund. Eine kurze Bestätigung erscheint ohne Ansichtswechsel
+Befehlsbestätigung. Der Kartenkatalog und die historischen Bilder, Nachweise, Vorschläge und
+Kartenproben laden erst in den zugehörigen Ansichten. Eine kurze Bestätigung erscheint ohne Ansichtswechsel
 und verschwindet nach drei Sekunden. Weitere Karten können direkt
 nacheinander freigegeben werden. Unter
 **Aufträge und Vorgaben** stehen Arbeitsanlässe und ihre aktuell bearbeitete
@@ -492,8 +511,9 @@ Der gemeinsame Kartenkopf sitzt unabhängig von der Texthöhe direkt am oberen
 Rand, auch in Firefox.
 
 Die Karte zeigt Kartentext, Regel-/Namensprüfung, Bildauftrag und Vorbereitung
-der Regelumsetzung getrennt mit ihrem tatsächlichen Fortschritt. Der Bildauftrag
-berücksichtigt die Wiederverwendung passender Illustrationen. Bildgenerierung,
+der Regelumsetzung getrennt mit ihrem tatsächlichen Fortschritt. Bei einem begründeten Einzelmotiv mit beiden Arbeitstiteln und ohne
+Freigabehinweis entsteht der Bildbrief während der Illustration.
+Nur die Illustration bewertet vorhandene Bilddateien. Bildgenerierung,
 Kartenmontage und ausführende Codearbeit laufen nach der Freigabe automatisch.
 Die Karte wechselt dabei nach **Umsetzung**; sie behält ID, Informationen und
 Verlauf. Regelcode/Tests, Illustration und Kartenlayout stehen dort getrennt

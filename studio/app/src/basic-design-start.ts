@@ -45,7 +45,9 @@ export function startBasicDesign(
   );
   let set: BasicDesignSession["set"],
     targets: BasicTarget[],
-    selector: BasicSelection;
+    selector: BasicSelection,
+    edition: string | undefined,
+    editionSet: string | undefined;
   if (p.newSet) {
     ensure(
       !p.selection &&
@@ -121,6 +123,14 @@ export function startBasicDesign(
       p.setId === undefined ? undefined : textValue(p.setId, "Set-ID", 160),
     );
     set = catalog.set;
+    edition = catalog.edition;
+    editionSet = catalog.editionSet;
+    ensure(
+      p.edition === undefined || edition === p.edition,
+      "CARD_EDITION_CHANGED",
+      "Kartenstand geändert. Auswahl erneut prüfen.",
+      409,
+    );
     ensure(
       !data.sessions.some(
         (order) => order.set.id === set.id && order.set.originalImport,
@@ -241,6 +251,7 @@ export function startBasicDesign(
     store.saveWorkflow(workflow);
   }
   const session: BasicDesignSession = {
+    ...(edition && editionSet ? { edition, editionSet } : {}),
     id: randomUUID(),
     title:
       p.title === undefined

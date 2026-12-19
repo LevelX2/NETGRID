@@ -303,6 +303,13 @@ window.NetgridActivityViews = {
           });
       };
       const title =
+        (studioState.snapshot.catalogEnabled
+          ? run?.assessment
+            ? run.name
+            : running.length
+              ? run?.name
+              : "Offene Arbeit"
+          : null) ||
         project?.project.title.de ||
         studioState.snapshot.setBrief?.title ||
         run?.name ||
@@ -317,7 +324,13 @@ window.NetgridActivityViews = {
           el(
             "div",
             "work-status-line",
-            run ? statusBadge(run.status, runNames) : badge("Noch kein Lauf"),
+            studioState.snapshot.runOwnedByDesign &&
+              run?.status === "review_ready" &&
+              !studioState.snapshot.basicDesignOrders.length
+              ? badge("Abgeschlossen", "green")
+              : run
+                ? statusBadge(run.status, runNames)
+                : badge("Noch kein Lauf"),
             badge(
               num(running.length) +
                 (activityConfirmed() ? " aktuell aktiv" : " zuletzt aktiv"),
@@ -334,8 +347,11 @@ window.NetgridActivityViews = {
             "button button-small button-subtle",
           ),
           button(
-            "Setlinie",
-            () => navigate("setline"),
+            studioState.snapshot.catalogEnabled ? "Set prüfen" : "Setlinie",
+            () =>
+              navigate(
+                studioState.snapshot.catalogEnabled ? "reviews" : "setline",
+              ),
             "button button-small button-subtle",
           ),
           button(
@@ -499,10 +515,14 @@ window.NetgridActivityViews = {
         "div",
         "work-overview",
         head,
-        run?.reason
+        run?.reason &&
+          (!studioState.snapshot.catalogEnabled ||
+            ["paused", "attention"].includes(run.status))
           ? el("div", "work-run-warning", runReasonView(run.reason))
           : null,
-        activeSection,
+        studioState.snapshot.catalogEnabled && !running.length && !queued.length
+          ? null
+          : activeSection,
         basicDesignUI.summary(),
         failures.length
           ? panel(
@@ -728,11 +748,30 @@ window.NetgridActivityViews = {
       );
     }
 
+    let runLimit = 12,
+      runQuery = "";
     function runsView() {
       const runs = [
         studioState.snapshot.run,
         ...(studioState.snapshot.previousRuns || []).slice().reverse(),
-      ].filter(Boolean);
+      ].filter(
+        (r) =>
+          r &&
+          (r.name + " " + r.id + " " + date(r.createdAt))
+            .toLowerCase()
+            .includes(runQuery.toLowerCase()),
+      );
+      const search = el("input");
+      search.id = "run-query";
+      search.type = "text";
+      search.placeholder = "Läufe durchsuchen";
+      search.setAttribute("aria-label", search.placeholder);
+      search.value = runQuery;
+      search.oninput = () => {
+        runQuery = search.value;
+        runLimit = 12;
+        render();
+      };
       return el(
         "div",
         "",
@@ -740,11 +779,12 @@ window.NetgridActivityViews = {
           "Gespeicherte Läufe",
           "Ziele, Ergebnisse und gemessener Verbrauch bleiben über Arbeitsrunden hinweg nachvollziehbar.",
         ),
+        search,
         runs.length
           ? el(
               "div",
               "findings",
-              runs.map((run) =>
+              runs.slice(0, runLimit).map((run) =>
                 el(
                   "article",
                   "panel",
@@ -778,7 +818,16 @@ window.NetgridActivityViews = {
                 ),
               ),
             )
-          : empty("Noch kein Lauf", "Ein angelegter Lauf erscheint hier."),
+          : empty(
+              runQuery ? "Keine passenden Läufe" : "Noch kein Lauf",
+              "Ein angelegter Lauf erscheint hier.",
+            ),
+        runs.length > runLimit
+          ? button("Weitere anzeigen", () => {
+              runLimit += 12;
+              render();
+            })
+          : null,
       );
     }
 
@@ -1078,6 +1127,7 @@ window.NetgridActivityViews = {
       qualityView,
       eventsView,
       runsView,
+      showRunDetail,
       updateWorkTimers,
     };
   },

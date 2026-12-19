@@ -1016,10 +1016,6 @@ test(
     const stateGate = new Promise<void>((resolve) => {
       releaseState = resolve;
     });
-    let releaseEvidence!: () => void;
-    const evidenceGate = new Promise<void>((resolve) => {
-      releaseEvidence = resolve;
-    });
     let stateReads = 0;
     let evidenceReads = 0;
     const stateRoute = "**/api/state";
@@ -1031,7 +1027,6 @@ test(
     });
     await page.route(evidenceRoute, async (route) => {
       evidenceReads++;
-      await evidenceGate;
       await route.continue();
     });
 
@@ -1070,7 +1065,14 @@ test(
       ).toBeVisible();
     await page.locator('#navigation a[data-view="design"]').click();
     releaseState();
-    await expect.poll(() => evidenceReads).toBe(1);
+    await expect(page.locator("#snapshot-meta")).toContainText(
+      `Revision ${approvedRevision.toLocaleString("de-DE")}`,
+    );
+    assert.equal(
+      evidenceReads,
+      0,
+      "Freigaben lösen in der Designansicht keinen Abruf der Kartenbelege aus.",
+    );
     await notifySameRevision();
     await expect(sketches).toHaveCount(1);
     assert.equal(
@@ -1078,7 +1080,6 @@ test(
       1,
       "Freigabeantwort und Live-Signale teilen sich den Abruf.",
     );
-    releaseEvidence();
     await page.unroute(stateRoute);
     await page.unroute(evidenceRoute);
     await expect(page.locator("#notice")).toBeVisible();

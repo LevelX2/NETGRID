@@ -716,6 +716,33 @@ export function basicControl(
           "Freigabe muss genau die angezeigte fixierte Kartenmenge binden.",
           409,
         );
+        const owned = designCards(data).filter(
+          (c) =>
+            c.setId === current!.set.id &&
+            current!.scope.targetIds.includes(c.targetId),
+        );
+        ensure(
+          owned.length === current.scope.targetIds.length &&
+            current.scope.targetIds.every((id) =>
+              owned.some(
+                (c) =>
+                  c.targetId === id &&
+                  c.currentOrderId === current!.id &&
+                  c.current &&
+                  c.current.hash ===
+                    hash(
+                      JSON.stringify(
+                        current!.latestDraft!.cards.find(
+                          (sketch) => sketch.targetId === id,
+                        ),
+                      ),
+                    ),
+              ),
+            ),
+          "BASIC_DESIGN_CARD_CHANGED",
+          "Mindestens eine Karte wurde geändert oder gehört zu einem anderen Auftrag.",
+          409,
+        );
         const approval = {
           draftHash: current.latestDraft!.hash,
           targetIds: [...current.scope.targetIds],

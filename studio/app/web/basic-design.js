@@ -77,16 +77,23 @@ window.NetgridBasicDesign = {
       });
     }
     const cardCount = (count) => count + (count === 1 ? " Karte" : " Karten");
-    const sessions = () => getSnapshot().basicDesignOrders;
+    let archiveOrders = [],
+      optionsBySet;
+    const sessions = () => [
+      ...getSnapshot().basicDesignOrders,
+      ...archiveOrders,
+    ];
     function setChoices() {
       const sets = new Map();
       const project = getSnapshot().setProject?.project;
       if (project)
         sets.set(project.id, { id: project.id, title: project.title.de });
+      for (const set of getSnapshot().designSets ?? []) sets.set(set.id, set);
       for (const session of sessions()) sets.set(session.set.id, session.set);
       return [...sets.values()].filter((set) => !set.originalImport);
     }
     function targetsFor(setId) {
+      if (optionsBySet) return optionsBySet.get(setId)?.targets ?? [];
       const s = getSnapshot();
       const cards = new Map();
       if (s.setProject?.project.id === setId) {
@@ -203,7 +210,20 @@ window.NetgridBasicDesign = {
           : null,
       );
     }
-    function openStart(options = {}) {
+    async function openStart(options = {}) {
+      if (getSnapshot().catalogEnabled) {
+        try {
+          optionsBySet = new Map(
+            (await request("/api/design-options")).map((item) => [
+              item.id,
+              item,
+            ]),
+          );
+        } catch (error) {
+          helpers.showError(error.message);
+          return;
+        }
+      }
       const choices = setChoices();
       const setControl = select(
         choices.map((s) => [s.id, s.title]),
@@ -534,6 +554,7 @@ window.NetgridBasicDesign = {
             } else selection = { kind: "all" };
             await command("start_basic_design", {
               setId: setControl.value,
+              edition: optionsBySet?.get(setControl.value)?.edition,
               selection,
               directives: directives.value.trim(),
             });
@@ -901,7 +922,17 @@ window.NetgridBasicDesign = {
     function cardAnchor(record) {
       return "basic-card-" + record.setId + "-" + record.targetId;
     }
+    let archiveFocus = null;
     function openCard(record) {
+      if (Number.isInteger(record.archivePage)) {
+        archiveFocus = cardAnchor(record);
+        openedSketches.add("cards:true");
+        pages.set("cards:true", record.archivePage);
+        openedSketches.add("card:" + record.setId + ":" + record.targetId);
+        if (location.hash === "#production") render();
+        else navigate("production");
+        return;
+      }
       const view = inProduction(record) ? "production" : "design";
       openedSketches.add("card:" + record.setId + ":" + record.targetId);
       const reveal = () => {
@@ -915,9 +946,11 @@ window.NetgridBasicDesign = {
       else window.addEventListener("hashchange", reveal, { once: true });
       navigate(view);
     }
-    function orderView(order) {
+    function orderView(order, archivedCards) {
       const s = getSnapshot();
-      const linked = s.basicDesignCards.filter(
+      const linked = (
+        Array.isArray(archivedCards) ? archivedCards : s.basicDesignCards
+      ).filter(
         (card) =>
           card.setId === order.set.id && card.orderIds.includes(order.id),
       );
@@ -988,6 +1021,7 @@ window.NetgridBasicDesign = {
               try {
                 await command("approve_basic_design", {
                   sessionId: order.id,
+                  expectedOrderHash: order.controlHash,
                   draftHash: draft.hash,
                   targetIds: order.scope.targetIds,
                 });
@@ -1481,17 +1515,29 @@ window.NetgridBasicDesign = {
                 ? [
                     currentOrder.set.originalImport
                       ? null
-                      : el(
-                          "li",
-                          "",
-                          "Bildauftrag · " +
-                            stage(
-                              ["art-director"],
-                              reports.some(
-                                (report) => report.roleId === "art-director",
+                      : !reports.some((r) => r.roleId === "art-director") &&
+                          !getSnapshot().tasks.some(
+                            (t) =>
+                              t.basicDesign?.sessionId === currentOrder.id &&
+                              t.basicDesign.kind === "specialist" &&
+                              t.roleId === "art-director",
+                          )
+                        ? el(
+                            "li",
+                            "",
+                            "Motiv und Bildbestand werden bei der Illustration geprüft.",
+                          )
+                        : el(
+                            "li",
+                            "",
+                            "Bildauftrag · " +
+                              stage(
+                                ["art-director"],
+                                reports.some(
+                                  (report) => report.roleId === "art-director",
+                                ),
                               ),
-                            ),
-                        ),
+                          ),
                     el(
                       "li",
                       "",
@@ -1787,6 +1833,71 @@ window.NetgridBasicDesign = {
       helpers,
       productionStageNames,
     );
+    const pages = new Map();
+    function archiveSection(kind, title, total, local, production) {
+      if (!total) return null;
+      const key = kind + ":" + production;
+      const node = el(
+        "details",
+        "basic-history-item basic-archive",
+        el("summary", "", el("span", "", title), " · " + total),
+      );
+      rememberDetails(node, key);
+      let loading = false;
+      async function fill() {
+        if (!node.open || loading || node.childElementCount > 1) return;
+        loading = true;
+        const page = pages.get(key) ?? 0;
+        const content = el("div", "basic-history", "Archiv wird geladen …");
+        node.append(content);
+        try {
+          const remote = getSnapshot().archive
+            ? await request("/api/archive?kind=" + kind + "&page=" + page)
+            : null;
+          const items = remote
+            ? remote[kind]
+            : local.slice(page * 12, page * 12 + 12);
+          archiveOrders = remote?.orders ?? [];
+          const move = (step) => {
+            pages.set(key, page + step);
+            content.remove();
+            void fill();
+          };
+          content.replaceChildren(
+            ...(kind === "cards"
+              ? cardGroups(items)
+              : items.map((order) => orderView(order, remote?.cards))),
+            el(
+              "div",
+              "button-row",
+              page > 0 ? button("Zurück", () => move(-1)) : null,
+              (page + 1) * 12 < total
+                ? button("Weitere anzeigen", () => move(1))
+                : null,
+            ),
+          );
+          if (kind === "cards" && archiveFocus && content.isConnected) {
+            const card = document.getElementById(archiveFocus);
+            if (card) {
+              card.open = true;
+              card.scrollIntoView({ block: "start" });
+              archiveFocus = null;
+            }
+          }
+        } catch (error) {
+          content.textContent = error.message;
+        } finally {
+          loading = false;
+          archiveOrders = [];
+        }
+      }
+      node.addEventListener("toggle", () => {
+        if (node.open) void fill();
+        else node.querySelector(".basic-history")?.remove();
+      });
+      if (node.open) void fill();
+      return node;
+    }
     function view(production = false) {
       const s = getSnapshot();
       const allCards = s.basicDesignCards.filter(
@@ -1803,7 +1914,8 @@ window.NetgridBasicDesign = {
         ? cards.filter((card) => !originals.includes(card))
         : cards;
       const other = s.basicDesignCards.filter(
-        (card) => inProduction(card) !== production,
+        (card) =>
+          card.status !== "implemented" && inProduction(card) !== production,
       );
       const active = sessions().filter(
         (order) =>
@@ -1815,24 +1927,23 @@ window.NetgridBasicDesign = {
           allCards.some((card) => card.orderIds.includes(order.id)) &&
           ["superseded", "elaborated", "implemented"].includes(order.status),
       );
-      const archive = completed.length
-        ? el(
-            "details",
-            "basic-history-item basic-archive",
-            el("summary", "", "Umgesetzte Karten · " + completed.length),
-            ...cardGroups(completed),
-          )
-        : null;
-      if (archive) rememberDetails(archive, "completed-cards");
-      const history = closed.length
-        ? el(
-            "details",
-            "basic-history-item basic-archive",
-            el("summary", "", "Abgeschlossene Aufträge"),
-            el("div", "basic-history", closed.map(orderView)),
-          )
-        : null;
-      if (history) rememberDetails(history, "closed-orders:" + production);
+      const completedCount = production
+        ? (s.archive?.cards ?? completed.length)
+        : 0;
+      const archive = archiveSection(
+        "cards",
+        "Umgesetzte Karten",
+        completedCount,
+        completed,
+        production,
+      );
+      const history = archiveSection(
+        "orders",
+        "Abgeschlossene Aufträge",
+        s.archive?.orders ?? closed.length,
+        closed,
+        production,
+      );
       return el(
         "div",
         "stack",
@@ -1876,17 +1987,17 @@ window.NetgridBasicDesign = {
             ? null
             : panel(
                 production
-                  ? completed.length
+                  ? completedCount
                     ? "Keine offenen Umsetzungen"
                     : "Noch keine Karten freigegeben"
-                  : s.basicDesignCards.length
+                  : s.basicDesignCards.length || s.archive?.cards
                     ? "Keine offenen Grundentwürfe"
                     : "Noch keine Kartenentwürfe",
                 el(
                   "div",
                   "panel-body",
                   production
-                    ? completed.length
+                    ? completedCount
                       ? "Alle freigegebenen Karten sind umgesetzt. Du findest sie unten unter Umgesetzte Karten."
                       : "Freigegebene Karten wechseln automatisch vom Grunddesign hierher."
                     : "Neue Ideen entwickeln wir hier. Freigegebene Karten findest du unter Umsetzung.",

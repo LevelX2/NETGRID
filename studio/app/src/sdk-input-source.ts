@@ -435,9 +435,17 @@ export function sourceLinkedBrief(
     },
     task: input.task,
     role: input.role,
-    instructions: input.instructions,
+    instructions: input.assessment ? input.task.objective : input.instructions,
     framework: input.framework,
-    setBrief: input.setBrief,
+    setBrief:
+      input.basicDesign?.stage === "production"
+        ? {
+            title: input.setBrief.title,
+            sourcePath: input.setBrief.sourcePath,
+            hash: input.setBrief.hash,
+            field: "setBrief.body",
+          }
+        : input.setBrief,
     feedback: input.feedback,
     ...(input.leadRetry ? { leadRetry: input.leadRetry } : {}),
     ...(input.basicDesign
@@ -447,7 +455,7 @@ export function sourceLinkedBrief(
             iteration: input.basicDesign.iteration,
             stage: input.basicDesign.stage,
             targetIds: input.basicDesign.targetIds,
-            protocol: input.basicDesign.protocol,
+            protocolField: "basicDesign.protocol",
           },
         }
       : {}),
