@@ -1592,6 +1592,8 @@
     },
     "cardChoice": {
       "sourceLabel": "Ausgelöst durch",
+      "inspectBoard": "Auswahl einklappen und Spielfeld ansehen",
+      "resumeChoice": "Auswahl fortsetzen",
       "baseRule": "Spielregel",
       "resetOrder": "Reihenfolge zurücksetzen",
       "order": {

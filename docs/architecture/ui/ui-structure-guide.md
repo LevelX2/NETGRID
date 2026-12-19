@@ -1094,6 +1094,15 @@ Kopf; eine Auswahl ohne Kartenquelle nennt die Spielregel. Darunter stehen
 der konkrete Auftrag und seine Wirkung in einem Infobereich vor den Karten.
 Der Name der auslösenden Karte folgt der Kartensprache.
 
+`CardChoicePanel` und `SecurityPurgeChoicePanel` lassen sich über
+`useChoiceInspection` einklappen. Das Fenster bleibt für dieselbe Auswahl
+montiert. Filter, markierte Karten und Reihenfolge bleiben erhalten. Beim
+Betrachten sind Scrollen, Kartenvorschau und auf dem Smartphone Hand und Rig
+verfügbar. Die Leiste „Auswahl fortsetzen“ oder Escape öffnet das Fenster
+wieder. Das Umschalten sendet keine Spielaktion. Eine neue Auswahl startet
+aufgeklappt. Der Firefox-Test in `tests/e2e/decision-source-card.spec.ts`
+prüft die Stack-Suche auf schmalen und breiten Bildschirmen.
+
 Bei einer vollständigen Stack-Suche liefert die Engine dem Runner eine private
 `select_cards`-Auswahl mit `cardSearchPresentation`. Das Fenster zeigt alle
 Karten ohne Ziehreihenfolge. „Auswählbar“ blendet Karten mit `selectable: false`
@@ -1113,8 +1122,9 @@ ist die neue oberste Karte, die letzte Position die unterste der angesehenen
 Karten. Bei anschließendem Ziehen beginnt der normale Ziehpfad an Position 1.
 Diese Information wird nur an die auswählende Seite projiziert. Tessa Ried, Disposition
 und die Neuordnung vor F&E-Zugriffen nutzen denselben Präsentationsvertrag.
-`CardChoicePanel.test.tsx` prüft echte Tessa Ried, Disposition-Angebote mit zwei bis vier
-Karten sowie eine geordnete Grundregelauswahl ohne Kartenquelle.
+`CardChoicePanel.test.tsx` prüft für Tessa Ried, Disposition bei zwei bis vier
+Karten in F&E die Auswahl der obersten höchstens drei Karten sowie eine
+geordnete Grundregelauswahl ohne Kartenquelle.
 
 Bei einem Runner-Sieg durch Agendapunkte erhält die letzte öffentliche
 `steal_agenda`-Nachricht Vorrang vor älteren Access-Präsentationen und dem

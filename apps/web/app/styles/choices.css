@@ -343,6 +343,48 @@
   overflow-wrap: anywhere;
 }
 
+.cardChoiceOverlay[hidden] {
+  display: none;
+}
+
+.button.choiceMinimize {
+  order: 1;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  flex: none;
+}
+
+.button.choiceResume {
+  position: fixed;
+  z-index: var(--z-card-choice-overlay);
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 20px);
+  width: max-content;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--panel);
+  border: 1px solid var(--runner);
+  box-shadow: 0 4px 18px rgb(0 0 0 / 0.48);
+  white-space: nowrap;
+}
+
+.choiceResume strong,
+.choiceResume svg {
+  flex: none;
+  color: var(--runner);
+}
+
+.choiceResume span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .cardChoiceOverlay {
   position: fixed;
   inset: 0;
