@@ -32,6 +32,8 @@ import {
   localizedCardCapabilityActionLabel,
 } from "./card-capability-action-translations";
 
+import { cardSpec as relay } from "../../../packages/cards/src/specs/maintenance-window/mw_c18_priority-relay.card-spec";
+
 const cards = listPublicCardViews().filter((card) =>
   card.printings.some((printing) => printing.setId === "maintenance-window"),
 );
@@ -300,10 +302,12 @@ describe("Maintenance Window action languages", () => {
     );
     if (!action) throw new Error("Helix R-4's credit action was not offered");
     const original = structuredClone(view);
+    const printed = relay.engine.abilities[0]!.effects[0]!.amount;
+    expect(action.payload?.gainCreditsAmount).toBe(printed);
     for (const [locale, menu] of [
-      ["de", "Erhalte 2 Credits"],
-      ["en", "Gain 2 credits"],
-      ["fr", "Gagner 2 crédits"],
+      ["de", `Erhalte ${printed} Credits`],
+      ["en", `Gain ${printed} credits`],
+      ["fr", `Gagner ${printed} crédits`],
     ] as const) {
       expect(actionButtonLabel(action, undefined, locale)).toBe(menu);
       expect(boardCardActionLabel(view, action, undefined, locale)).toBe(menu);

@@ -25,12 +25,16 @@ import type { LegalAction } from "../lib/presented-player-view";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
+import { cardSpec as operation } from "../../../packages/cards/src/specs/maintenance-window/mw_c32_system-housekeeping.card-spec";
+
+const draws = operation.engine.corpUtility.drawCount;
+const price = operation.engine.characteristics.playCost.credits;
 
 describe("virus/hand operation action presentation", () => {
   it.each([
-    ["de", "Ziehe 3 Karten", "Bereinigen: Korp", de],
-    ["en", "Draw 3 cards", "Purge: Corp", en],
-    ["fr", "Piocher 3 cartes", "Purger : Corpo", fr],
+    ["de", `Ziehe ${draws} Karten`, "Bereinigen: Korp", de],
+    ["en", `Draw ${draws} cards`, "Purge: Corp", en],
+    ["fr", `Piocher ${draws} cartes`, "Purger : Corpo", fr],
   ] as const)(
     "names both modes in %s, including untruncated detail tooltips",
     (locale, drawLabel, purgeLabel, messages) => {
@@ -129,30 +133,38 @@ describe("virus/hand operation action presentation", () => {
     );
     expect(
       actions.every(
-        (a) => a.costs[0]?.clicks === 1 && a.costs[0]?.credits === 1,
+        (a) => a.costs[0]?.clicks === 1 && a.costs[0]?.credits === price,
       ),
     ).toBe(true);
   });
 
-  it("shows the printed three draws when a normal draw replacement adds visibility", () => {
+  it("shows the printed draw count when a normal draw replacement adds visibility", () => {
     const f = fixture(true);
     const action = getLegalActions(f.state, "corp").find(
       (a) =>
         a.source === f.source && a.payload?.virusHandMode === "draw_bottom",
     )!;
-    expect(action.payload?.corpZoneTransitionProjectionGrossDrawCount).toBe(4);
-    expect(cardActionModePresentation(action)!.label).toBe("Ziehe 3 Karten");
+    expect(action.payload?.corpZoneTransitionProjectionGrossDrawCount).toBe(
+      draws + 1,
+    );
+    expect(cardActionModePresentation(action)!.label).toBe(
+      `Ziehe ${draws} Karten`,
+    );
   });
 
-  it("the offered draw entry really draws three and requires bottoming one whole-HQ card", () => {
+  it("draws the printed amount and requires bottoming one whole-HQ card", () => {
     const f = fixture();
     const before = structuredClone(f.state);
     const view = buildMatchPlayerOffer(getPlayerView(before, "corp"));
-    const offered = view.legalActions.find(
+    const offers = view.legalActions.filter(
       (a) =>
-        a.source === f.source &&
-        cardActionModePresentation(a)?.label === "Ziehe 3 Karten",
-    )!;
+        a.source === f.source && a.payload?.virusHandMode === "draw_bottom",
+    );
+    expect(offers).toHaveLength(1);
+    const offered = offers[0]!;
+    expect(cardActionModePresentation(offered)?.label).toBe(
+      `Ziehe ${draws} Karten`,
+    );
     const played = applyMatchActionOffer(before, {
       matchId: before.matchId,
       side: "corp",
@@ -164,19 +176,20 @@ describe("virus/hand operation action presentation", () => {
     expect(played.ok).toBe(true);
     if (!played.ok) throw new Error(played.error.code);
     let state = played.state;
+    expect(state.corp.credits).toBe(before.corp.credits - price);
     expect(state.corp.hq).toEqual([
       ...before.corp.hq.filter((id) => id !== f.source),
-      ...before.corp.rd.slice(0, 3),
+      ...before.corp.rd.slice(0, draws),
     ]);
     expect(state.pendingChoice?.minSelections).toBe(1);
     expect(state.pendingChoice?.maxSelections).toBe(1);
     expect(state.pendingChoice?.options.map((o) => o.value)).toEqual(
       state.corp.hq,
     );
-    const target = before.corp.rd[1]!;
+    const target = before.corp.rd[draws - 1]!;
     state = choose(state, target);
-    expect(state.corp.rd).toEqual([...before.corp.rd.slice(3), target]);
-    expect(state.corp.hq).toHaveLength(before.corp.hq.length + 1);
+    expect(state.corp.rd).toEqual([...before.corp.rd.slice(draws), target]);
+    expect(state.corp.hq).toHaveLength(before.corp.hq.length - 1 + draws - 1);
     expect(state.pendingChoice).toBeUndefined();
     assertReplay(before, state);
   });

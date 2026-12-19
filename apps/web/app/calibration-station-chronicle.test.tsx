@@ -1,5 +1,6 @@
 import { choiceOptionPresentationLabel } from "./action-board-ui";
 import { listPublicCardViews } from "@netgrid/cards/server";
+import { cardSpec as station } from "../../../packages/cards/src/specs/maintenance-window/mw_c24_integrity-anchor.card-spec";
 import { getLegalActions, getPlayerView } from "@netgrid/engine";
 import type { PublicGameEvent, Side } from "@netgrid/shared";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -80,6 +81,9 @@ it.each(cases)(
   "combines native rez and $subtype in $locale (in run: $inRun)",
   ({ locale, inRun, subtype }) => {
     const { beforeRez, pending } = nativeRez(inRun);
+    expect(pending.corp.credits).toBe(
+      beforeRez - station.engine.characteristics.numeric.rezCost,
+    );
     const completed = select(pending, subtype);
     const translate = createTranslator({
       locale,

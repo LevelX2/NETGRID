@@ -44,6 +44,11 @@ import {
   offer as fixtureOffer,
 } from "../../../tests/maintenance-window/repair-reactive-group/fixture";
 
+import { cardSpec as helix } from "../../../packages/cards/src/specs/maintenance-window/mw_c18_priority-relay.card-spec";
+import { cardSpec as mailbox } from "../../../packages/cards/src/specs/maintenance-window/mw_r34_mailbox-zero.card-spec";
+import { cardSpec as faultline } from "../../../packages/cards/src/specs/maintenance-window/mw_r07_faultline.card-spec";
+import { cardSpec as exchange } from "../../../packages/cards/src/specs/maintenance-window/mw_c83_clearance-exchange.card-spec";
+
 const cards = listPublicCardViews();
 const activated = cards
   .filter((card) =>
@@ -219,16 +224,17 @@ describe("Maintenance Window ability chronicle", () => {
     },
   );
 
-  it("reproduces Helix R-4's real two-credit action as one concrete, perspective-aware line", () => {
+  it("reports Helix R-4's actual credit action as one concrete, perspective-aware line", () => {
+    const gain = helix.engine.abilities[0]!.effects[0]!.amount;
     const state = fortFixture().corpMainState;
     const source = putCorpRootInRemote(state, 671);
     Object.assign(state.cardInstances[source]!, { rezzed: true, faceup: true });
     const { event } = execute(state, "corp", source);
     const original = structuredClone(event);
     for (const [locale, title] of [
-      ["de", "Du: Helix R-4 genutzt: 2 Credits erhalten."],
-      ["en", "You: used Helix R-4: gained 2 credits."],
-      ["fr", "Vous : utilisation de Helix R-4 : 2 crédits reçus."],
+      ["de", `Du: Helix R-4 genutzt: ${gain} Credits erhalten.`],
+      ["en", `You: used Helix R-4: gained ${gain} credits.`],
+      ["fr", `Vous : utilisation de Helix R-4 : ${gain} crédits reçus.`],
     ] as const) {
       const ctx = context(locale);
       const item = formatChronicleEvent(event, "corp", ctx);
@@ -293,6 +299,7 @@ describe("Maintenance Window ability chronicle", () => {
   );
 
   it("reports Mailbox Zero's actual draw and maintenance in both views and all locales", () => {
+    const draw = mailbox.engine.abilities[0]!.effects[0]!.amount;
     let state = fortFixture([], 635, [], [689]).state;
     state.runner.credits = 20;
     state.runner.clicks = 8;
@@ -314,9 +321,9 @@ describe("Maintenance Window ability chronicle", () => {
     );
     state = applyFixture(state, repair);
     for (const [locale, outcome] of [
-      ["de", ": Briefkasten Null genutzt: 4 Karten gezogen."],
-      ["en", ": used Mailbox Zero: drew 4 cards."],
-      ["fr", " : utilisation de Mailbox Zero : 4 cartes piochées."],
+      ["de", `: Briefkasten Null genutzt: ${draw} Karten gezogen.`],
+      ["en", `: used Mailbox Zero: drew ${draw} cards.`],
+      ["fr", ` : utilisation de Mailbox Zero : ${draw} cartes piochées.`],
     ] as const) {
       const ctx = context(locale);
       for (const viewer of ["runner", "corp"] as const) {
@@ -377,11 +384,13 @@ describe("Maintenance Window ability chronicle", () => {
     const before = structuredClone(state);
     const { event, state: after } = execute(state, "runner", fixture.ids[0]!);
     assertReplay(before, after);
-    expect(event.publicPayload.iceStrengthBonusApplied).toBe(-3);
+    const change = faultline.engine.abilities[0]!.effects[0]!.amount;
+    expect(change).toBeLessThan(0);
+    expect(event.publicPayload.iceStrengthBonusApplied).toBe(change);
     expect(event.publicPayload.targetCardDefinitionId).toBe(635);
     expect(after.runner.heap).toContain(fixture.ids[0]);
     expect(formatChronicleEvent(event, "runner", context("de")).title).toBe(
-      "Du: mit Bruchlinie die Stärke von Bastion für diese Begegnung um 3 gesenkt. Bruchlinie wurde getrasht.",
+      `Du: mit Bruchlinie die Stärke von Bastion für diese Begegnung um ${-change} gesenkt. Bruchlinie wurde getrasht.`,
     );
   });
 
@@ -404,10 +413,15 @@ describe("Maintenance Window ability chronicle", () => {
         expect(text).toContain(ctx.cardPresentationsById[223]!.title);
       }
   });
-  it.each([674, 675])(
+  it.each([exchange.identity.cardDefinitionId, 675])(
     "describes source %i's real archive/hand choice only after confirmation",
     (definitionId) => {
-      const state = fortFixture([], 635, [674, 675, 28]).corpMainState;
+      const state = fortFixture([], 635, [
+        exchange.identity.cardDefinitionId,
+        675,
+        28,
+      ]).corpMainState;
+      const payout = exchange.engine.abilities[0]!.effects[0]!;
       if (definitionId === 675) {
         const card = Object.values(state.cardInstances).find(
           (card) => card.definitionId === 28,
@@ -431,9 +445,11 @@ describe("Maintenance Window ability chronicle", () => {
         "corp",
         context("de"),
       );
-      if (definitionId === 674) {
-        expect(opened.title).toContain("Aktentresor");
-        expect(opened.title).toContain("2 Karten nach HQ gezogen");
+      if (definitionId === exchange.identity.cardDefinitionId) {
+        expect(opened.title).toContain("Restpostenbörse");
+        expect(activated.state.corp.hq).toEqual(state.corp.hq);
+        expect(activated.state.corp.credits).toBe(state.corp.credits);
+        expect(opened.title).not.toMatch(/gezogen|erhalten/);
         expect(opened.title).toContain(
           "1 Karte aus HQ zum verdeckten Abwerfen",
         );
@@ -462,11 +478,21 @@ describe("Maintenance Window ability chronicle", () => {
       const completed =
         result.state.eventLog[result.state.eventLog.length - 1]!;
       expect(formatChronicleEvent(completed, "corp", context("de")).title).toBe(
-        definitionId === 674
-          ? `Du: mit Aktentresor 1 Karte aus HQ verdeckt ins Archiv abgeworfen und ${result.state.corp.credits - activated.state.corp.credits} Credits erhalten.`
+        definitionId === exchange.identity.cardDefinitionId
+          ? `Du: mit Restpostenbörse 1 Karte aus HQ verdeckt ins Archiv abgeworfen und ${payout.gainCredits} Credits erhalten. Korp: durch Restpostenbörse ${payout.drawCount} Karte gezogen.`
           : `Du: mit Kaltarchiv ${context("de").cardPresentationsById[28]!.title} offen aus dem Archiv unter F&E gelegt.`,
       );
-      if (definitionId === 675) {
+      if (definitionId === exchange.identity.cardDefinitionId) {
+        expect(result.state.corp.credits).toBe(
+          state.corp.credits + payout.gainCredits,
+        );
+        expect(result.state.corp.rd).toHaveLength(
+          state.corp.rd.length - payout.drawCount,
+        );
+        expect(result.state.corp.archives).toHaveLength(
+          state.corp.archives.length + 1,
+        );
+      } else {
         expect(result.state.corp.archives).toHaveLength(
           state.corp.archives.length - 1,
         );
