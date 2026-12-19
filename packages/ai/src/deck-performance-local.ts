@@ -1,4 +1,4 @@
-export { deckProfiles } from "./deck-performance-profiles";
+export { deckProfiles, deckSummaries } from "./deck-performance-profiles";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readFileSync } from "node:fs";

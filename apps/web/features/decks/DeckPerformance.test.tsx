@@ -8,14 +8,7 @@ import fr from "../../messages/fr.json";
 import { DeckPerformanceReadings } from "./DeckPerformance";
 
 const profile: DeckPerformanceProfile = {
-  version: 3,
-  revision: "a123456789",
-  format: "revised_constructed",
-  target: 7,
   controller: "ai",
-  difficulty: "normal",
-  opponentController: "ai",
-  opponentDifficulty: "hard",
   games: 20,
   opponents: 4,
   economy: 2.361,
@@ -55,7 +48,7 @@ it.each(["de", "en", "fr"] as const)(
     );
   },
 );
-it("separates groups, missed starts and genuinely absent values from zero", () => {
+it("shows only the active controller and distinguishes missing measurements from zero", () => {
   const text = render("de", [
     {
       ...profile,
@@ -65,13 +58,27 @@ it("separates groups, missed starts and genuinely absent values from zero", () =
       neverStarted: 20,
       flow: 0,
     },
-    { ...profile, revision: "b123456789", games: 8 },
+    { ...profile, controller: "human", games: 8 },
   ]);
   expect(text).toContain("20 Partien");
   expect(text).toContain("4 Gegnerdecks");
   expect(text).toContain("0 von 20");
   expect(text).toContain("20 ohne Start");
   expect(text).toContain("0 %");
-  expect(text).toContain("b123456789");
-  expect(text).toContain("20 von 28 Partien");
+  expect(text).not.toContain("8 Partien");
+  expect(text).not.toContain("<select");
+  expect(text).not.toContain("Messfassung");
 });
+
+it.each(["de", "en", "fr"] as const)(
+  "indicates small samples only when one to four games are available in %s",
+  (locale) => {
+    const hint = messages[locale].Decks.performance.smallSample;
+    const show = (games: number) =>
+      render(locale, [{ ...profile, games, opponents: 1, missingEconomy: 0 }]);
+    expect(show(1)).toContain(hint);
+    expect(show(4)).toContain(hint);
+    expect(show(5)).not.toContain(hint);
+    expect(render(locale, [])).not.toContain(hint);
+  },
+);

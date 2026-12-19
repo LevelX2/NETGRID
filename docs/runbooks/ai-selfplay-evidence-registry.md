@@ -265,9 +265,11 @@ den Abruf. Bei Austausch der Quelldatei den Datenbestand vorab prüfen.
 
 Die Zugnummer folgt dem tatsächlichen Wechsel von `turnSerial`.
 Reaktionsfenster ändern den Entscheider auch innerhalb eines Zuges.
-Die Auswertung trennt Seite, Steuerung und Schwierigkeit beider Spieler,
-Deckstand, Spielregeln und Code-Stand. Unterschiedliche Gegnerverteilungen
-können die Gesamtwerte verschieben.
+Die Auswertung per CLI trennt Seite, Steuerung und Schwierigkeit beider Spieler,
+Deckstand, Spielregeln und Code-Stand. Die [Deckleistung im Spiel](../architecture/deck-library/README.md#deckleistung-in-auswahl-und-editor)
+fasst für die gewählte Liste alle auswertbaren Partien je Steuerung zusammen.
+Sie berechnet die Kennzahlen aus den einzelnen Messungen. Unterschiedliche
+Gegnerverteilungen und Spielbedingungen können die Gesamtwerte verschieben.
 
 | Kennzahl | Berechnung |
 | --- | --- |

@@ -86,7 +86,9 @@ it("counts a remeasurement once, separates controllers and ignores other lists, 
   );
   expect(readDeckPerformance(file, lookup).profiles).toEqual([]);
   const add = (g: PerformanceGame) => recordPerformance(file, g, origin);
-  add({ ...game("same"), version: 2 });
+  const older = game("same");
+  older.turns[0]!.economy.runner.net = 0;
+  add({ ...older, version: 2 });
   add(game("same"));
   const changed = game("old");
   changed.players.runner.listHash = "other";
@@ -109,7 +111,6 @@ it("counts a remeasurement once, separates controllers and ignores other lists, 
   expect(result.profiles).toHaveLength(2);
   expect(result.profiles).toContainEqual(
     expect.objectContaining({
-      version: 3,
       games: 1,
       opponents: 1,
       controller: "ai",
@@ -134,6 +135,58 @@ it("counts a remeasurement once, separates controllers and ignores other lists, 
     /sensitive|Private name|snapshot|matchId|listHash|hidden|seed|deckId|finalHash/,
   );
 });
+it("pools games across contexts and counts a repeated opponent list just once", () => {
+  const file = path();
+  const first = game("first");
+  const second = game("second");
+  second.players.corp.listHash = "another-list";
+  recordPerformance(file, first, origin);
+  recordPerformance(file, second, origin);
+
+  // The same opponent list in a different format, build and difficulty.
+  // Its five turns must count towards the points rate, but this is one game
+  // for means and the start median.
+  const longer = game("longer");
+  longer.format = "unlimited";
+  longer.players.runner.difficulty = "hard";
+  longer.players.corp.controller = "human";
+  longer.players.corp.difficulty = null;
+  longer.turns = Array.from({ length: 5 }, (_, i) => ({
+    ...longer.turns[0]!,
+    serial: i + 1,
+    plays: i === 4 ? 1 : 0,
+    installs: 0,
+    accesses: 0,
+    agenda: i === 4,
+    progress: i === 4,
+    economy: {
+      ...longer.turns[0]!.economy,
+      runner: { clicks: 1, net: 1, unassigned: 0, agendaCredits: 0 },
+    },
+  }));
+  recordPerformance(file, longer, { ...origin, revision: "b".repeat(40) });
+  const result = readDeckPerformance(file, {
+    id: runner.standardDeckId,
+    list: runner,
+    version: runner.version,
+  });
+  expect(result.profiles).toEqual([
+    {
+      controller: "ai",
+      games: 3,
+      opponents: 2,
+      economy: 2,
+      throughput: 1.4,
+      flow: 73.333,
+      tempo: 1,
+      effectiveness: 4.286,
+      missingEconomy: 0,
+      missingFlow: 0,
+      neverStarted: 0,
+    },
+  ]);
+});
+
 it("binds account and VPS measurements to the owner, and file decks to the actual list with every copy", async () => {
   const file = path();
   const record = await service.copyStandard(
