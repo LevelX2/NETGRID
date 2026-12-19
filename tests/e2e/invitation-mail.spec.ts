@@ -77,7 +77,7 @@ for (const [locale, messages, width, enabled] of [
                 displayName: "Kontrolle",
                 accountId: "admin",
               },
-              session: { authStrength: "password" },
+              session: { sessionId: "test-session", authStrength: "password" },
               csrfToken: "test",
             },
           });
@@ -147,7 +147,14 @@ for (const [locale, messages, width, enabled] of [
       const button = (name: string) =>
         page.getByRole("button", { name, exact: true });
       if (!enabled) {
-        await page.getByText(t.administration, { exact: true }).click();
+        const administration = page.getByText(t.administration, {
+          exact: true,
+        });
+        await administration.click();
+        await expect(page.getByText(t.inviteTitle)).toBeVisible();
+        await administration.click();
+        await expect(page.getByText(t.inviteTitle)).toBeHidden();
+        await administration.click();
         await expect(
           page.getByLabel(t.loginName, { exact: true }),
         ).toBeHidden();
@@ -242,7 +249,7 @@ for (const viaLink of [true, false])
           displayName: "Roter Fuchs",
           role: "user",
         },
-        session: { authStrength: "password" },
+        session: { sessionId: "test-session", authStrength: "password" },
         csrfToken: "test",
       };
       let registered = false;

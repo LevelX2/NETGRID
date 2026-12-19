@@ -24,7 +24,7 @@ const client = build({
       import {ProfilePreferences} from "./features/settings/ProfilePreferences";
       const {locale, messages} = window.fixture;
       const name = "Midnight Spectre";
-      const session = {status:"authenticated", account:{accountId:"alpha",displayName:name,role:"player",loginName:"alpha"}, csrfToken:"test", accessPolicy:{mode:"simple"}};
+      const session = {status:"authenticated", session:{sessionId:"alpha-session"}, account:{accountId:"alpha",displayName:name,role:"user",loginName:"alpha"}, csrfToken:"test", accessPolicy:{mode:"simple"}};
       createRoot(document.querySelector("main")).render(
         <IntlProvider locale={locale} messages={messages} timeZone="Europe/Berlin">
           <ProfilePreferences session={session}>
@@ -96,11 +96,9 @@ for (const [locale, messages, width] of [
           ";" +
           (await client).outputFiles[0]!.text,
       });
-      await page
-        .getByText(saved ? t.change : t.choose, { exact: true })
-        .click();
     };
     await show();
+    await page.getByText(t.choose, { exact: true }).click();
     const first = page.locator(".portraitGrid button").first();
     await first.click();
     await page.getByRole("button", { name: t.save, exact: true }).click();
@@ -171,6 +169,7 @@ for (const [locale, messages, width] of [
     await save.click();
     await expect(identity.locator("[data-portrait=corp-5]")).toBeVisible();
     await show();
+    await expect(page.locator(".portraitPicker")).toHaveAttribute("open", "");
     await expect(
       grid.locator("[aria-pressed=true] [data-portrait=corp-5]"),
     ).toBeVisible();
