@@ -52,3 +52,33 @@ Die acht Wiederholungen besitzen denselben Endhash, Gewinner und dieselbe Aktion
 | 7-6 | C | 3 / 5 / 89 / 111 | 0 / 0 / 0 | 9:6 |
 
 7-7 bestätigt eine problematische Kombination: 69 Geldklicks in B mit angebotenem, laut Planbegründung abgelehntem ICE und Schutzsignal, trotz späterer Agendaeinbauten keine eigene Wertung. C wertet früh und gewinnt. Bei 7-1 dagegen kam C deutlich später zur ersten Wertung und hatte siebenmal so viele Geldklicks in solchen Fenstern wie B (21 statt 3); trotzdem gewinnt die Korp in beiden Varianten. Die Fälle stützen weder eine Geldklick-Schwelle als Fehlertest noch eine pauschale ICE-Pflicht. Die Fälle mit festem Big Dig ergänzen die Kreuzgruppen mit wechselnden Gegnerlisten.
+
+## Zwei ausgewählte Kartenlinien aus D
+
+Nur zur Mechanik ausgewählte, zusätzlich nachgespielte Fälle. Endhash,
+Gewinner und Aktionszahl entsprechen jeweils der ursprünglichen Messpartie.
+
+- **Gestohlenes Feuer / Schichtwechsel, 13-5:** Prometheus wird bei Aktion 91
+  mit genau zwölf liquiden Credits bezahlt und bricht erstmals bei Aktion 104.
+  Sieben Begegnungen enden nach einem vollständigen Bruch durch dieselbe
+  Prometheus-Instanz mit je einem Verschleißmarker auf dem tatsächlich
+  betroffenen ICE und auf Prometheus. Sieben spätere Stärkeerhöhungen auf
+  bereits verschlissenem Prometheus kosten zusammen sechs liquide Credits;
+  ein Stärkeschritt verringert die liquide Reserve nicht. Kein hier
+  beobachteter Teilbruch bzw. Vollbruch mit fehlenden Markern. Der neue
+  Befund ist eine Einzelfallmessung: Der gebundene Serienbeobachter erkannte
+  den nativen Befehl für Stärkeerhöhungen nicht und liefert dafür keine Quote.
+- **Linie Neun / Schichtwechsel:** In 13-5 zahlt die Korp vier der vier
+  angebotenen Zusatzmarker, zwei auf 3/2- und zwei auf 4/2-Agenden. Bei
+  beiden 3/2-Marken ist am jeweiligen Fort ICE mit gedruckten Rez-Kosten
+  ab fünf installiert, aber nicht gerezzt. In 14-2 gehen alle drei
+  bezahlten Zusatzmarker an 3/2-Agenden; das entsprechende teure ICE
+  ist jedes Mal bereits gerezzt. Das belegt, dass die Linie ausgeführt
+  wurde, nicht dass das ICE einen Punktgewinn verursacht hat.
+
+Wiederholung vom Repository-Root (Ausgabe enthält nur aggregierte Zahlen):
+
+```bash
+node --import tsx docs/diagnostics/wartungsfenster-deckvergleich/karten-stichprobe.mts "$PRIVAT" mw-1912-neu-13-5
+node --import tsx docs/diagnostics/wartungsfenster-deckvergleich/karten-stichprobe.mts "$PRIVAT" mw-1912-neu-14-2
+```

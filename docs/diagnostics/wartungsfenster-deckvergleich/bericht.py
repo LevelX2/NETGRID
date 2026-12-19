@@ -155,6 +155,8 @@ def render(folder):
         if d=="GF":
             add(f"- **Prometheus:** {count(rr,'prometheusDoubleWear')} gemeinsame Verschleißereignisse, {count(rr,'prometheusPartialCompleted')} beobachtete endende Teilbrüche, {count(rr,'prometheusFullWithoutCompletion')} volle Brüche ohne beobachteten Verschleißabschluss. Kein isolierter Vorher-Nachher-Vergleich dieser Mechanik.")
     add()
+    add("Für Prometheus sind die Pump-Credits in der Gesamtmessung nicht belastbar: Der gebundene Beobachter erfasste den nativen Befehl `pump_breaker` nicht. Deshalb bleibt die Spalte leer. Die Zähler für Teilbruch und volle Brüche ohne Abschluss gelten nur für erkennbar gebundene Begegnungsprofile; die Einzelfälle in [Diagnose](../diagnose.md) prüfen die konkreten Aktionen und beide Karten gesondert.")
+    add()
     add("Bei ZZ ist ein legales Angebot keine geeignete oder finanzierbare Schutzlinie. Die enge Messung zählt nur den belegten Schnitt aus Ziel, Angebot und Schutzdiagnose; weder automatisch ein KI-Fehler noch eine Einbaupflicht. Eine nicht erfasste Quellenbindung ist kein Nullwert. Feld C+D ist nicht dieselbe Stichprobe wie der alte Vierervergleich.")
     add()
     add("## Nächste Schritte")

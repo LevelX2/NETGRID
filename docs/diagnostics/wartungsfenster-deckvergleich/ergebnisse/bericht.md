@@ -1,6 +1,6 @@
 # Wartungsfenster: Deckvergleich
 
-**Fortsetzbarer Zwischenstand:** 213/420 Schlüssel bearbeitet, 212 mit regulärem Ende und erfolgreichem Replay, 207 offen. Technischer Kontrollfall separat.
+**Fortsetzbarer Zwischenstand:** 284/420 Schlüssel bearbeitet, 281 mit regulärem Ende und erfolgreichem Replay, 136 offen. Technischer Kontrollfall separat.
 
 Produktbasis `3c8970b2f5331ce51f7b590232f9f694796b2194`; gebundener Messwerkzeug-Commit `ef1ce01eff4a8095c0c77868db65c423c0c4f3d5`. Die historische Referenz A nutzt einen früheren Produktstand. Der Vergleich A → B umfasst deshalb sämtliche Basisänderungen und isoliert keine einzelne KI- oder Kartenänderung.
 
@@ -8,7 +8,7 @@ Produktbasis `3c8970b2f5331ce51f7b590232f9f694796b2194`; gebundener Messwerkzeug
 |---|---:|---:|---:|---|
 | B | 100 | 100 | 0 | – |
 | C | 100 | 99 | 0 | runtime_failure: 1 |
-| D | 80 | 9 | 71 | – |
+| D | 80 | 78 | 0 | runtime_failure: 2 |
 | X | 40 | 1 | 39 | – |
 | Y | 40 | 1 | 39 | – |
 | HB | 30 | 1 | 29 | – |
@@ -16,7 +16,7 @@ Produktbasis `3c8970b2f5331ce51f7b590232f9f694796b2194`; gebundener Messwerkzeug
 
 Der Beobachter veränderte im Abgleich für `B/1/fluss-1812-1-7` weder Ausgang noch Endhash (271 Aktionen, `fnv1a:e3655729`).
 Historischer Abbruchseed `fluss-1812-5-9` auf neuer Basis, außerhalb der Wertung: valid; 383 Aktionen; Replay: True.
-Partielaufzeit: Median 51,1 s, Summe 3,97 Worker-Stunden; das ist keine Wandzeit.
+Partielaufzeit: Median 47,5 s, Summe 4,92 Worker-Stunden; das ist keine Wandzeit.
 Maximal beobachteter Speicher eines Partieworkers: 1870 MiB.
 
 ## Fünf Kennzahlen
@@ -37,9 +37,12 @@ Erst Quotienten pro Partie, dann Mittel über Partien. Leere Wirtschaftswerte ha
 | C | RE · Restwert-Express | 40 | 1,49 (39) | 0,94 | 2,0 | 78,3 (39) | 13,9 | 26 |
 | C | UA · Umweg übers Archiv | 39 | 1,05 (37) | 0,55 | 3,0 | 58,3 (39) | 25,2 | 14 |
 | C | ZZ · Zoll oder Zunder | 30 | 1,65 (28) | 1,20 | 8,0 | 74,7 (30) | 12,9 | 15 |
-| D | GF · Gestohlenes Feuer | 9 | 1,45 (9) | 1,03 | 2,0 | 55,9 (9) | 23,9 | 5 |
-| D | NT · Noch eine Tür | 8 | 1,40 (8) | 0,96 | 5,0 | 74,6 (8) | 13,7 | 4 |
-| D | ZZ · Zoll oder Zunder | 1 | 1,76 (1) | 1,40 | 4,0 | 66,7 (1) | 0,0 | 0 |
+| D | GF · Gestohlenes Feuer | 50 | 1,57 (50) | 1,09 | 2,0 | 69,4 (50) | 20,6 | 30 |
+| D | NT · Noch eine Tür | 10 | 1,37 (10) | 0,98 | 4,5 | 74,8 (10) | 12,4 | 4 |
+| D | RE · Restwert-Express | 10 | 1,37 (10) | 0,82 | 2,0 | 73,5 (10) | 16,1 | 4 |
+| D | SW · Schichtwechsel | 38 | 1,34 (38) | 0,92 | 6,0 | 68,0 (38) | 15,5 | 26 |
+| D | UA · Umweg übers Archiv | 10 | 1,08 (8) | 0,58 | 3,5 | 55,7 (10) | 21,0 | 0 |
+| D | ZZ · Zoll oder Zunder | 10 | 1,80 (10) | 1,45 | 5,0 | 75,0 (10) | 10,8 | 1 |
 | HB | UA · Umweg übers Archiv | 1 | – (0) | 0,56 | 14,0 | 37,5 (1) | 0,0 | 0 |
 | HB | ZZ · Zoll oder Zunder | 1 | 1,76 (1) | 1,09 | 6,0 | 71,9 (1) | 0,0 | 1 |
 | HC | UA · Umweg übers Archiv | 1 | 0,24 (1) | 0,45 | 3,0 | 27,3 (1) | 0,0 | 0 |
@@ -48,11 +51,12 @@ Erst Quotienten pro Partie, dann Mittel über Partien. Leere Wirtschaftswerte ha
 | X | UA · Umweg übers Archiv | 1 | 1,67 (1) | 0,45 | 3,0 | 46,9 (1) | 0,0 | 1 |
 | Y | NT · Noch eine Tür | 1 | 1,27 (1) | 1,00 | 6,0 | 88,2 (1) | 0,0 | 0 |
 | Y | UA · Umweg übers Archiv | 1 | – (0) | 0,71 | 3,0 | 68,8 (1) | 0,0 | 1 |
-| C+D | GF · Gestohlenes Feuer | 9 | 1,45 (9) | 1,03 | 2,0 | 55,9 (9) | 23,9 | 5 |
-| C+D | NT · Noch eine Tür | 37 | 1,39 (34) | 0,91 | 6,0 | 74,4 (37) | 12,6 | 21 |
-| C+D | RE · Restwert-Express | 40 | 1,49 (39) | 0,94 | 2,0 | 78,3 (39) | 13,9 | 26 |
-| C+D | UA · Umweg übers Archiv | 39 | 1,05 (37) | 0,55 | 3,0 | 58,3 (39) | 25,2 | 14 |
-| C+D | ZZ · Zoll oder Zunder | 31 | 1,65 (29) | 1,21 | 8,0 | 74,5 (31) | 12,8 | 15 |
+| C+D | GF · Gestohlenes Feuer | 50 | 1,57 (50) | 1,09 | 2,0 | 69,4 (50) | 20,6 | 30 |
+| C+D | NT · Noch eine Tür | 39 | 1,38 (36) | 0,91 | 5,0 | 74,5 (39) | 12,3 | 21 |
+| C+D | RE · Restwert-Express | 50 | 1,47 (49) | 0,92 | 2,0 | 77,3 (49) | 14,5 | 30 |
+| C+D | SW · Schichtwechsel | 38 | 1,34 (38) | 0,92 | 6,0 | 68,0 (38) | 15,5 | 26 |
+| C+D | UA · Umweg übers Archiv | 49 | 1,05 (45) | 0,56 | 3,0 | 57,8 (49) | 24,4 | 14 |
+| C+D | ZZ · Zoll oder Zunder | 40 | 1,69 (38) | 1,26 | 7,0 | 74,8 (40) | 12,4 | 16 |
 
 ## Tempo und wirtschaftliche Sensitivität
 
@@ -72,9 +76,12 @@ Die Tempoanteile beziehen nie erreichte Meilensteine in den Nenner ein. Eine fr�
 | C | RE | 40 | 52,5 % | 75,0 % | 5,0 | 1 | 0 | 1,49 |
 | C | UA | 39 | 35,9 % | 71,8 % | 7,0 | 6 | 0 | 1,05 |
 | C | ZZ | 30 | 10,0 % | 26,7 % | 12,0 | 1 | 1 | 1,38 |
-| D | GF | 9 | 66,7 % | 77,8 % | 4,0 | 0 | 0 | 1,45 |
-| D | NT | 8 | 12,5 % | 62,5 % | 6,0 | 0 | 0 | 1,25 |
-| D | ZZ | 1 | 0,0 % | 100,0 % | 4,0 | 0 | 0 | 1,53 |
+| D | GF | 50 | 52,0 % | 78,0 % | 5,0 | 1 | 0 | 1,57 |
+| D | NT | 10 | 20,0 % | 70,0 % | 6,0 | 0 | 0 | 1,21 |
+| D | RE | 10 | 80,0 % | 100,0 % | 2,0 | 0 | 0 | 1,37 |
+| D | SW | 38 | 18,4 % | 47,4 % | 8,0 | 4 | 0 | 1,34 |
+| D | UA | 10 | 40,0 % | 70,0 % | 10,0 | 1 | 0 | 1,08 |
+| D | ZZ | 10 | 0,0 % | 60,0 % | 11,0 | 2 | 0 | 1,63 |
 | HB | UA | 1 | 0,0 % | 0,0 % | 14,0 | 0 | 0 | – |
 | HB | ZZ | 1 | 0,0 % | 0,0 % | 6,0 | 0 | 0 | 1,44 |
 | HC | UA | 1 | 0,0 % | 100,0 % | 3,0 | 0 | 0 | 0,24 |
@@ -83,11 +90,12 @@ Die Tempoanteile beziehen nie erreichte Meilensteine in den Nenner ein. Eine fr�
 | X | UA | 1 | 0,0 % | 100,0 % | 3,0 | 0 | 0 | 1,67 |
 | Y | NT | 1 | 0,0 % | 0,0 % | 6,0 | 0 | 0 | 1,27 |
 | Y | UA | 1 | 0,0 % | 100,0 % | 3,0 | 0 | 0 | – |
-| C+D | GF | 9 | 66,7 % | 77,8 % | 4,0 | 0 | 0 | 1,45 |
-| C+D | NT | 37 | 16,2 % | 48,6 % | 8,0 | 0 | 0 | 1,28 |
-| C+D | RE | 40 | 52,5 % | 75,0 % | 5,0 | 1 | 0 | 1,49 |
-| C+D | UA | 39 | 35,9 % | 71,8 % | 7,0 | 6 | 0 | 1,05 |
-| C+D | ZZ | 31 | 9,7 % | 29,0 % | 12,0 | 1 | 1 | 1,39 |
+| C+D | GF | 50 | 52,0 % | 78,0 % | 5,0 | 1 | 0 | 1,57 |
+| C+D | NT | 39 | 17,9 % | 51,3 % | 8,0 | 0 | 0 | 1,27 |
+| C+D | RE | 50 | 58,0 % | 80,0 % | 5,0 | 1 | 0 | 1,47 |
+| C+D | SW | 38 | 18,4 % | 47,4 % | 8,0 | 4 | 0 | 1,34 |
+| C+D | UA | 49 | 36,7 % | 71,4 % | 7,0 | 7 | 0 | 1,05 |
+| C+D | ZZ | 40 | 7,5 % | 35,0 % | 11,0 | 3 | 1 | 1,45 |
 
 ## Gepaarte Vergleiche und Gegenbeispiele
 
@@ -160,25 +168,29 @@ Nur Partien mit zehn vollen eigenen Zügen. Früher und später Fluss werden je 
 | C | RE | 34 | 87,1 | 74,1 |
 | C | UA | 31 | 76,8 | 67,1 |
 | C | ZZ | 28 | 75,7 | 71,4 |
-| D | GF | 9 | 71,1 | 57,8 |
-| D | NT | 8 | 77,5 | 75,0 |
-| D | ZZ | 1 | 60,0 | 80,0 |
-| C+D | GF | 9 | 71,1 | 57,8 |
-| C+D | NT | 35 | 74,3 | 72,0 |
-| C+D | RE | 34 | 87,1 | 74,1 |
-| C+D | UA | 31 | 76,8 | 67,1 |
-| C+D | ZZ | 29 | 75,2 | 71,7 |
+| D | GF | 42 | 76,7 | 69,5 |
+| D | NT | 10 | 80,0 | 78,0 |
+| D | RE | 10 | 84,0 | 86,0 |
+| D | SW | 34 | 65,3 | 71,2 |
+| D | UA | 10 | 72,0 | 62,0 |
+| D | ZZ | 6 | 76,7 | 70,0 |
+| C+D | GF | 42 | 76,7 | 69,5 |
+| C+D | NT | 37 | 75,1 | 73,0 |
+| C+D | RE | 44 | 86,4 | 76,8 |
+| C+D | SW | 34 | 65,3 | 71,2 |
+| C+D | UA | 41 | 75,6 | 65,9 |
+| C+D | ZZ | 34 | 75,9 | 71,2 |
 
 ## Strategie und Messgrenzen
 
 - **ZZ B (n=30):** 224 Geldklicks bei legalem Agendaangebot ab zehn Credits; darin 205 mit gleichgerichtetem legalem ICE-Angebot; 44 komplette Dreierfolgen, davon 40 mit zusätzlicher Schutzdiagnose. Agendaeinbauten: 5 neues und 100 bestehendes Fort; 0 Agendaabwürfe aus HQ, 0 Archivverluste.
 - **ZZ C (n=30):** 109 Geldklicks bei legalem Agendaangebot ab zehn Credits; darin 69 mit gleichgerichtetem legalem ICE-Angebot; 13 komplette Dreierfolgen, davon 11 mit zusätzlicher Schutzdiagnose. Agendaeinbauten: 5 neues und 95 bestehendes Fort; 0 Agendaabwürfe aus HQ, 0 Archivverluste.
-- **ZZ D (n=1):** 1 Geldklicks bei legalem Agendaangebot ab zehn Credits; darin 0 mit gleichgerichtetem legalem ICE-Angebot; 0 komplette Dreierfolgen, davon 0 mit zusätzlicher Schutzdiagnose. Agendaeinbauten: 0 neues und 2 bestehendes Fort; 0 Agendaabwürfe aus HQ, 0 Archivverluste.
+- **ZZ D (n=10):** 6 Geldklicks bei legalem Agendaangebot ab zehn Credits; darin 1 mit gleichgerichtetem legalem ICE-Angebot; 0 komplette Dreierfolgen, davon 0 mit zusätzlicher Schutzdiagnose. Agendaeinbauten: 5 neues und 14 bestehendes Fort; 0 Agendaabwürfe aus HQ, 0 Archivverluste.
 - **ZZ HB (n=1):** 0 Geldklicks bei legalem Agendaangebot ab zehn Credits; darin 0 mit gleichgerichtetem legalem ICE-Angebot; 0 komplette Dreierfolgen, davon 0 mit zusätzlicher Schutzdiagnose. Agendaeinbauten: 0 neues und 6 bestehendes Fort; 0 Agendaabwürfe aus HQ, 0 Archivverluste.
 - **ZZ HC (n=1):** 3 Geldklicks bei legalem Agendaangebot ab zehn Credits; darin 0 mit gleichgerichtetem legalem ICE-Angebot; 0 komplette Dreierfolgen, davon 0 mit zusätzlicher Schutzdiagnose. Agendaeinbauten: 0 neues und 3 bestehendes Fort; 0 Agendaabwürfe aus HQ, 0 Archivverluste.
 - **ZZ B, Wertungstrichter:** In 30/30 Partien mindestens ein legales Einbauangebot, in 30/30 tatsächlich eingebaut, in 30/30 entwickelt und in 24/30 mindestens einmal selbst gewertet. In der Hand blieben zum Spielende zusammen 64 Agenden.
 - **ZZ C, Wertungstrichter:** In 30/30 Partien mindestens ein legales Einbauangebot, in 29/30 tatsächlich eingebaut, in 29/30 entwickelt und in 28/30 mindestens einmal selbst gewertet. In der Hand blieben zum Spielende zusammen 28 Agenden.
-- **ZZ D, Wertungstrichter:** In 1/1 Partien mindestens ein legales Einbauangebot, in 1/1 tatsächlich eingebaut, in 1/1 entwickelt und in 1/1 mindestens einmal selbst gewertet. In der Hand blieben zum Spielende zusammen 0 Agenden.
+- **ZZ D, Wertungstrichter:** In 10/10 Partien mindestens ein legales Einbauangebot, in 8/10 tatsächlich eingebaut, in 8/10 entwickelt und in 5/10 mindestens einmal selbst gewertet. In der Hand blieben zum Spielende zusammen 8 Agenden.
 - **ZZ HB, Wertungstrichter:** In 1/1 Partien mindestens ein legales Einbauangebot, in 1/1 tatsächlich eingebaut, in 1/1 entwickelt und in 1/1 mindestens einmal selbst gewertet. In der Hand blieben zum Spielende zusammen 3 Agenden.
 - **ZZ HC, Wertungstrichter:** In 1/1 Partien mindestens ein legales Einbauangebot, in 1/1 tatsächlich eingebaut, in 1/1 entwickelt und in 1/1 mindestens einmal selbst gewertet. In der Hand blieben zum Spielende zusammen 2 Agenden.
 - **B / fluss-1812-1-7:** erstes legales Agendaangebot Zug 1, Einbau 17, Entwicklung 17, erste eigene Wertung nicht beobachtet.
@@ -191,11 +203,14 @@ Nur Partien mit zehn vollen eigenen Zügen. Früher und später Fluss werden je 
 - **C / fluss-1812-7-3:** erstes legales Agendaangebot Zug 19, Einbau 19, Entwicklung 19, erste eigene Wertung 21.
 - **C / fluss-1812-7-6:** erstes legales Agendaangebot Zug 1, Einbau 1, Entwicklung 8, erste eigene Wertung 9.
 - **C / fluss-1812-7-7:** erstes legales Agendaangebot Zug 4, Einbau 4, Entwicklung 4, erste eigene Wertung 6.
-- **UA, Feld C+D (n=39):** 1323: enteredHand=31, offeredDirectWindows=312; 1327: chosen=20, credited=374, enteredHand=23, installed=20, offeredDirectWindows=150. Handzugänge, Angebotsfenster, gewählte Aktionen und aufgelöste Effekte sind nicht gleichzusetzen.
-- **RE, Feld C+D (n=40):** 1222: chosen=216, credited=422, enteredHand=52, installed=61, offeredDirectWindows=205; 1224: chosen=64, enteredHand=73, offeredDirectWindows=452; 1326: enteredHand=23, offeredDirectWindows=571. Handzugänge, Angebotsfenster, gewählte Aktionen und aufgelöste Effekte sind nicht gleichzusetzen.
-- **NT, Feld C+D (n=37):** 688: kein gezählter Fall; 1319: chosen=15, enteredHand=20, installed=11, offeredDirectWindows=286; 1321: chosen=7, credited=6, enteredHand=14, installed=2, offeredDirectWindows=417. Handzugänge, Angebotsfenster, gewählte Aktionen und aufgelöste Effekte sind nicht gleichzusetzen.
-- **GF, Feld C+D (n=9):** 1322: chosen=68, enteredHand=18, installed=5, offeredDirectWindows=119. Handzugänge, Angebotsfenster, gewählte Aktionen und aufgelöste Effekte sind nicht gleichzusetzen.
-- **Prometheus:** 23 gemeinsame Verschleißereignisse, 0 beobachtete endende Teilbrüche, 0 volle Brüche ohne beobachteten Verschleißabschluss. Kein isolierter Vorher-Nachher-Vergleich dieser Mechanik.
+- **UA, Feld C+D (n=49):** 1323: enteredHand=41, offeredDirectWindows=354; 1327: chosen=31, credited=454, enteredHand=33, installed=31, offeredDirectWindows=180. Handzugänge, Angebotsfenster, gewählte Aktionen und aufgelöste Effekte sind nicht gleichzusetzen.
+- **RE, Feld C+D (n=50):** 1222: chosen=278, credited=546, enteredHand=68, installed=77, offeredDirectWindows=273; 1224: chosen=84, enteredHand=91, offeredDirectWindows=649; 1326: enteredHand=27, offeredDirectWindows=725. Handzugänge, Angebotsfenster, gewählte Aktionen und aufgelöste Effekte sind nicht gleichzusetzen.
+- **NT, Feld C+D (n=39):** 688: kein gezählter Fall; 1319: chosen=16, enteredHand=22, installed=12, offeredDirectWindows=388; 1321: chosen=7, credited=6, enteredHand=15, installed=2, offeredDirectWindows=427. Handzugänge, Angebotsfenster, gewählte Aktionen und aufgelöste Effekte sind nicht gleichzusetzen.
+- **GF, Feld C+D (n=50):** 1322: chosen=649, enteredHand=112, installed=32, offeredDirectWindows=546. Handzugänge, Angebotsfenster, gewählte Aktionen und aufgelöste Effekte sind nicht gleichzusetzen.
+- **Prometheus:** 248 gemeinsame Verschleißereignisse, 0 beobachtete endende Teilbrüche, 0 volle Brüche ohne beobachteten Verschleißabschluss. Kein isolierter Vorher-Nachher-Vergleich dieser Mechanik.
+- **SW, Feld C+D (n=38):** 722: chosen=35, enteredHand=74, installed=22, offeredDirectWindows=905. Handzugänge, Angebotsfenster, gewählte Aktionen und aufgelöste Effekte sind nicht gleichzusetzen.
+
+Für Prometheus sind die Pump-Credits in der Gesamtmessung nicht belastbar: Der gebundene Beobachter erfasste den nativen Befehl `pump_breaker` nicht. Deshalb bleibt die Spalte leer. Die Zähler für Teilbruch und volle Brüche ohne Abschluss gelten nur für erkennbar gebundene Begegnungsprofile; die Einzelfälle in [Diagnose](../diagnose.md) prüfen die konkreten Aktionen und beide Karten gesondert.
 
 Bei ZZ ist ein legales Angebot keine geeignete oder finanzierbare Schutzlinie. Die enge Messung zählt nur den belegten Schnitt aus Ziel, Angebot und Schutzdiagnose; weder automatisch ein KI-Fehler noch eine Einbaupflicht. Eine nicht erfasste Quellenbindung ist kein Nullwert. Feld C+D ist nicht dieselbe Stichprobe wie der alte Vierervergleich.
 

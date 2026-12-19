@@ -106,6 +106,8 @@ def render(private, out, script):
             row = dict(group=g,pair=pair,seed=seed,deck=deck,opponent=rival,win=int(r["winner"]==side),
                        **{k:v for k,v in d.items() if not isinstance(v,dict)},
                        cards=json.dumps(d["cards"],sort_keys=True,separators=(",",":")))
+            # Bound V1 observer misses the native pump_breaker action; zero is unverified.
+            row["prometheusPumpCredits"] = None
             if d["bankUnassignedPositive"]:
                 row["netCreditsObserved"] = row["netCredits"]
                 row["netCredits"] = None
