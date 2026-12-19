@@ -4056,10 +4056,11 @@ nicht erneut offen liegen lassen (SP-676). Echte Zugriffsschutzrouten
 behalten ihren eigenen Bedarf.
 
 Das Handmanagement darf ein Asset im selben Fort nicht allein wegen
-des HQ-Überlaufs durch ein weiteres Exemplar derselben Karte ersetzen.
-Ein solcher Tausch verbraucht eine Aktion und schafft keine zusätzliche
-Installation. Einen eigenen Effekt des Austauschs muss der dafür
-zuständige Plan belegen. Freie Plätze bleiben getrennt bewertbar.
+des HQ-Überlaufs durch ein anderes Asset ersetzen. Das gilt auch
+für unterschiedliche Karten. Sonst kann der Plan die beiden Quellen
+abwechselnd überschreiben, ohne sie zu nutzen. Einen konkreten Nutzen
+des Austauschs muss der dafür zuständige Plan belegen. Freie Plätze
+und die eigenen Ersetzungsregeln für Agenden bleiben getrennt bewertbar.
 
 Auch ein HQ-Overflow macht Handmanagement nicht zum ICE-Owner:
 `corp.hand_and_agenda_management` darf ICE weder als Discard-Konversion
