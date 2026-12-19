@@ -77,6 +77,12 @@ niemals selbst ein Neuladen aus.
 
 ## Einstellungen, Dialoge und erneutes Laden
 
+Nach jeder Anmeldung sind alle verfügbaren Profilbereiche eingeklappt.
+`useProfileSections` merkt sich im Browser, welche Bereiche der Spieler
+geöffnet hat. Beim Wechsel der Ansicht und nach dem Neuladen gilt die Auswahl
+nur für dieselbe Kontositzung. Rolle und Zugangsmodus bestimmen weiterhin,
+welche Bereiche das Profil anzeigt.
+
 `features/settings/usePersistentPreference.ts` bindet eine Einstellung an
 ihren Speicherschlüssel. Für die [profilgebundenen Spieloptionen](options-defaults.md)
 stellt `ProfilePreferences` in Spiel und Replay die zur Sitzung gehörenden
