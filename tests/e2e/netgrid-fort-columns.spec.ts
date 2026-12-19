@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 const web = new URL("../../apps/web/", import.meta.url);
 const css = new URL("app/globals.css", web);
@@ -85,9 +85,7 @@ test("Rig grows again after six programs need a second row", async ({
   }
 });
 
-test("Fort columns preserve positions, focus and separate installed Archives cards", async ({
-  page,
-}) => {
+async function renderFortColumns(page: Page) {
   const result = await build({
     stdin: {
       resolveDir: fileURLToPath(web),
@@ -182,6 +180,11 @@ test("Fort columns preserve positions, focus and separate installed Archives car
               card(id + "-" + i, i !== 0, "ice"),
             ),
           }));
+          if (planning && side === "corp") {
+            const remote = servers.find(server => server.id === "r1");
+            remote.root = [{ ...card("Projekt", true, "agenda"), rezzed: false }];
+            remote.ice = [card("Innen", true, "ice"), card("Außen", true, "ice")];
+          }
           const view = {
             side,
             servers,
@@ -363,6 +366,54 @@ test("Fort columns preserve positions, focus and separate installed Archives car
       await page.addStyleTag({ content: file.text });
     else await page.addScriptTag({ content: file.text });
   }
+}
+
+test("Corp agenda menu keeps the playmat at the scroll limit", async ({
+  page,
+}) => {
+  await renderFortColumns(page);
+  await page.setViewportSize({ width: 1920, height: 720 });
+  // Leave the usual space below the board for the fixed hand.
+  await page.addStyleTag({ content: "body { padding-bottom: 240px; }" });
+  for (const name of ["Plan", "Corp", "Fit"])
+    await page.getByRole("button", { name, exact: true }).click();
+  const fort = page.locator('article[data-server-id="r1"]');
+  const marker = fort.getByTestId("card-action-marker");
+  await expect(marker).toBeVisible();
+  await page.evaluate(() =>
+    window.scrollTo(0, document.documentElement.scrollHeight),
+  );
+  const outerIce = fort.locator(".iceCardSlot").nth(1);
+  await expect(outerIce).toBeInViewport();
+  expect((await outerIce.boundingBox())!.y).toBeLessThan(0);
+  const position = () =>
+    marker.evaluate((button) => {
+      const { x, y, width, height } = button.getBoundingClientRect();
+      return { x: x + width / 2, y: y + height / 2, scrollY: window.scrollY };
+    });
+  const before = await position();
+  // Use pointer coordinates throughout so Playwright cannot scroll to a target.
+  await page.mouse.click(before.x, before.y);
+  await expect(marker).toHaveAttribute("aria-expanded", "true");
+  expect(await position()).toEqual(before);
+  const menu = fort.getByRole("menu");
+  await expect(menu).toBeInViewport();
+  const action = (await menu.getByRole("menuitem").last().boundingBox())!;
+  await page.mouse.move(
+    action.x + action.width / 2,
+    action.y + action.height / 2,
+  );
+  await expect(menu.getByRole("tooltip")).toBeVisible();
+  expect(await position()).toEqual(before);
+  await page.mouse.click(before.x, before.y);
+  await expect(menu).toHaveCount(0);
+  expect(await position()).toEqual(before);
+});
+
+test("Fort columns preserve positions, focus and separate installed Archives cards", async ({
+  page,
+}) => {
+  await renderFortColumns(page);
   const row = page.locator(".fortScroller");
   await expect(row.locator("article")).toHaveCount(9);
   const checkOverlap = async (fixed?: number) => {
