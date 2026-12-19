@@ -148,6 +148,16 @@ describe("two latest Corp matches 2026-07-31 remediation checkpoints", () => {
     const checkpoint = fixture(hardenBoundRemoteD88Json);
     const hardening = runAiDecisionCheckpoint(checkpoint);
     expect(hardening.ok, hardening.message).toBe(true);
+    // The existing HQ layer remains affordable even after developing the
+    // remote. An additional HQ install is legal but would displace that step.
+    const hq = hardening.input.playerView.servers.find((s) => s.id === "hq")!;
+    const blocker = hq.ice.find((ice) => !ice.rezzed);
+    const quote = blocker?.effectiveRezCostQuote;
+    if (quote?.complete !== true) throw Error("Missing current HQ rez quote");
+    expect(hardening.input.playerView.own.credits).toBeGreaterThanOrEqual(quote.finalCredits);
+    expect(hardening.input.legalActions.some((action) =>
+      action.payload?.serverId === "hq" && action.payload.placement === "ice",
+    )).toBe(true);
     const initial = structuredClone(checkpoint.engine.testOnlyGameState);
     initial.eventLog = structuredClone(checkpoint.engine.eventPrefix);
     const first = applyAction(initial, {
@@ -167,6 +177,11 @@ describe("two latest Corp matches 2026-07-31 remediation checkpoints", () => {
       ownDeckSnapshot: checkpoint.deckSnapshot,
       eventTail: first.state.eventLog,
     });
+    const updated = input.playerView.servers
+      .find((s) => s.id === "hq")!.ice
+      .find((ice) => ice.instanceId === blocker!.instanceId)?.effectiveRezCostQuote;
+    if (updated?.complete !== true) throw Error("Missing updated HQ rez quote");
+    expect(first.state.corp.credits).toBeGreaterThanOrEqual(updated.finalCredits);
     const decision = chooseAiAction(input);
     const selected = input.legalActions.find(
       (action) => action.actionId === decision.actionId,
