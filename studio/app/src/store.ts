@@ -17,6 +17,7 @@ import * as studioInspection from "./studio-inspection.ts";
 import * as workerAcceptance from "./worker-acceptance.ts";
 import { checkoutName } from "./production-pool.ts";
 import { DatabaseSync } from "node:sqlite";
+import { reviewMaterials } from "./review-numbers.ts";
 import { CardEditions, projectSets, type Edition } from "./card-editions.ts";
 import {
   startSetReview,
@@ -590,8 +591,8 @@ export class StudioStore {
   }
   // Monotonic invalidation within this controller. Heartbeats only update owner.
   dispatchRevision = 0;
-  private writeEncodedMeta(key: string, value: string): void {
-    if (key !== "owner") this.dispatchRevision++;
+  private writeEncodedMeta(key: string, value: string, wake = true): void {
+    if (wake && key !== "owner") this.dispatchRevision++;
     this.db
       .prepare(
         "INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
@@ -674,6 +675,34 @@ export class StudioStore {
       .get(mode) as { value: string } | undefined;
     ensure(row, "CARD_EDITION_UNKNOWN", "Dieser Auftragsstand fehlt.", 404);
     return JSON.parse(row.value) as Edition;
+  }
+  bindReview(edition: Edition, setId: string) {
+    ensure(
+      this.editions,
+      "CARD_CATALOG_UNAVAILABLE",
+      "Kein Kartenregister eingerichtet.",
+      409,
+    );
+    // Materialize the exact Git inputs before queuing any work, atomically
+    // with the command. History and retries do not need a live checkout.
+    const key = "set-review:" + edition.digest + ":" + setId;
+    if (!this.db.prepare("SELECT 1 FROM meta WHERE key=?").get(key))
+      this.writeMeta(key, reviewMaterials(edition, setId, this.editions));
+  }
+  reviewInput(assessment: NonNullable<Run["assessment"]>) {
+    const data = this.readMeta<ReturnType<typeof reviewMaterials>>(
+      "set-review:" + assessment.edition + ":" + assessment.setId,
+    );
+    ensure(
+      data &&
+        data.reviewStats.edition === assessment.edition &&
+        data.reviewStats.setId === assessment.setId &&
+        data.setOverview.length === assessment.count,
+      "CARD_EDITION_CHANGED",
+      "Unvollständiger Prüfstand.",
+      409,
+    );
+    return data;
   }
   saveEdition(edition: Edition) {
     this.db
@@ -4878,6 +4907,7 @@ export class StudioStore {
   private ownedTransaction<T>(
     operation: (state: State) => T,
     bump: boolean,
+    wake = true,
   ): T {
     return this.ownedDatabaseTransaction(() => {
       const saved = this.db
@@ -4913,7 +4943,7 @@ export class StudioStore {
         serialized = JSON.stringify(state);
       }
       if (changed || revisionChanged)
-        this.writeEncodedMeta("state", serialized);
+        this.writeEncodedMeta("state", serialized, wake);
       return result;
     }, "mutation");
   }
@@ -4997,9 +5027,17 @@ export class StudioStore {
       }
     }
   }
+  private exclusiveReview(state: State) {
+    return (
+      !!state.run?.assessment &&
+      state.run.status === "running" &&
+      !(state.previousRuns ?? []).some((run) => run.status === "running")
+    );
+  }
   /** Internal execution state; no card, project or history projections. */
   executionState(): Pick<Snapshot, "revision" | "run" | "tasks"> & {
     running: boolean;
+    exclusiveReview: boolean;
   } {
     const state = this.readMeta<State>("state");
     const owner = this.readMeta<Owner>("owner");
@@ -5010,6 +5048,7 @@ export class StudioStore {
       run: state.run,
       tasks: state.tasks,
       running: this.executionRuns(state).some((r) => r.status === "running"),
+      exclusiveReview: this.exclusiveReview(state),
     };
   }
   workspace() {
@@ -5464,8 +5503,19 @@ export class StudioStore {
     return this.transaction((state) => {
       const limit = state.run?.limits.concurrency ?? 0;
       const running = state.tasks.filter((task) => task.status === "running");
-      const extraArt = this.production?.workerRoot && limit === 3;
+      const review = this.exclusiveReview(state);
+      const extraArt = !review && this.production?.workerRoot && limit === 3;
       if (running.length >= limit + (extraArt ? 1 : 0)) return null;
+      // A set assessment has no production orders, worker slots or layout queue.
+      // Scope the shared scheduler to these four tasks, without loading the archive.
+      if (state.run && review)
+        return this.claimRun(
+          state,
+          state.run,
+          environment,
+          { currentId: null, sessions: [] },
+          undefined,
+        );
       // One snapshot per dispatch, even with many queued cards.
       const data = this.basicDesignState();
       this.parkFailedImplementations(state, data);
@@ -5589,33 +5639,38 @@ export class StudioStore {
     kind: "session" | "activity",
     value: string,
   ): void {
-    this.transaction((state) => {
-      const task = this.findTask(state, taskId);
-      ensure(
-        task.status === "running" && task.attemptToken === token,
-        "STALE_ATTEMPT",
-        "Überholter Agentenversuch.",
-        409,
-      );
-      if (kind === "session") {
-        if (this.executionRun(state, task.runId).assessment)
-          ensure(
-            !state.tasks.some(
-              (t) =>
-                t.runId === task.runId &&
-                t.id !== task.id &&
-                t.sessionId === value,
-            ),
-            "REVIEW_SESSION_CONFLICT",
-            "Die vier Prüfaufträge benötigen getrennte Sitzungen.",
-            409,
-          );
-        task.sessionId = value;
-      }
-      task.lastActivityAt = this.iso();
-      task.updatedAt = this.iso();
-      this.event(`task.${kind}`, taskId, value);
-    }, kind !== "activity");
+    // Progress is persisted, but does not change the dispatch graph.
+    this.ownedTransaction(
+      (state) => {
+        const task = this.findTask(state, taskId);
+        ensure(
+          task.status === "running" && task.attemptToken === token,
+          "STALE_ATTEMPT",
+          "Überholter Agentenversuch.",
+          409,
+        );
+        if (kind === "session") {
+          if (this.executionRun(state, task.runId).assessment)
+            ensure(
+              !state.tasks.some(
+                (t) =>
+                  t.runId === task.runId &&
+                  t.id !== task.id &&
+                  t.sessionId === value,
+              ),
+              "REVIEW_SESSION_CONFLICT",
+              "Die vier Prüfaufträge benötigen getrennte Sitzungen.",
+              409,
+            );
+          task.sessionId = value;
+        }
+        task.lastActivityAt = this.iso();
+        task.updatedAt = this.iso();
+        this.event(`task.${kind}`, taskId, value);
+      },
+      kind !== "activity",
+      kind !== "activity",
+    );
   }
   dependsTransitivelyOn(tasks: Task[], task: Task, targetId: string): boolean {
     return workerAcceptance.dependsTransitivelyOn(tasks, task, targetId);

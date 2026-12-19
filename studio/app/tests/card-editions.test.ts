@@ -1,9 +1,12 @@
+import { execFileSync } from "node:child_process";
+import { reviewNumbers } from "../src/review-numbers.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import {
   mergeProduction,
+  reviewSourceCommit,
   withDrafts,
   type CatalogCard,
 } from "../src/card-editions.ts";
@@ -127,7 +130,18 @@ test("Prüfauftrag verwendet die vollständige registrierte Fassung, drei getren
   const previous = t.mock.method(store, "advanceProject");
   controller.tick();
   assert.equal(previous.mock.callCount(), 0);
+  const unavailable = t.mock.method(store.editions!, "reviewSources", () => {
+    throw new Error("Fehlende registrierte Quelle");
+  });
+  assert.throws(() => start("main"), /Fehlende registrierte Quelle/);
+  assert.throws(() => store.catalog(edition.digest), {
+    code: "CARD_EDITION_UNKNOWN",
+  });
+  assert.equal(store.executionState().tasks.length, 0);
+  unavailable.mock.restore();
+  const sources = t.mock.method(store.editions!, "reviewSources");
   start("main");
+  assert.equal(sources.mock.callCount(), 1);
   assert.throws(() => start("main"), { code: "SET_REVIEW_BUSY" });
   const designers = basicDesignRoles.map(() => store.claim({})!);
   assert.equal(store.claim({}), null);
@@ -138,9 +152,37 @@ test("Prüfauftrag verwendet die vollständige registrierte Fassung, drei getren
   t.mock.method(store.editions!, "current", () => {
     throw Error("Kein Nachlesen aus einem neueren Stand");
   });
+  const primary = designers[0]!.input;
+  const stats = primary.reviewStats!.sets[base.setId]!;
+  assert.equal(stats.total.count, registered.length);
+  assert.equal(
+    stats.total.fixed + stats.total.agenda + stats.total.variable,
+    registered.length,
+  );
+  assert.equal(stats.corp.count + stats.runner.count, registered.length);
+  for (const [number, index] of Object.entries(primary.reviewIndex!.byNumber)) {
+    assert.equal(registered[index]!.number, number);
+  }
+  assert.ok(primary.sourceContexts.length > 1);
+  const manifest = primary.sourceContexts.map((doc) => {
+    assert.equal(doc.commit, edition.main);
+    assert.equal(
+      doc.body,
+      execFileSync("git", ["show", edition.main + ":" + doc.sourcePath], {
+        cwd: root,
+        encoding: "utf8",
+        maxBuffer: 4 * 1024 * 1024,
+      }),
+    );
+    return { path: doc.sourcePath, commit: doc.commit, hash: hash(doc.body) };
+  });
+  assert.deepEqual(primary.environment, { sourceManifest: manifest });
   const finish = (claim: (typeof designers)[number]) => {
     const { task, input } = claim;
     assert.equal(input.assessment?.edition, edition.digest);
+    assert.deepEqual(input.reviewStats, primary.reviewStats);
+    assert.deepEqual(input.reviewIndex, primary.reviewIndex);
+    assert.deepEqual(input.sourceContexts, primary.sourceContexts);
     assert.deepEqual(
       input.setOverview.map((c) => c.id),
       registered.map((c) => c.id),
@@ -177,6 +219,7 @@ test("Prüfauftrag verwendet die vollständige registrierte Fassung, drei getren
   assert.equal(store.executionState().tasks.length, 4);
   assert.equal(store.basicDesignState().sessions.length, 0);
   start(edition.digest);
+  assert.equal(sources.mock.callCount(), 1);
   assert.deepEqual(store.claim({})!.input.setOverview, lead.input.setOverview);
 });
 test("Klare Einzelmotive brauchen keinen separaten Bildbrief, die Konfliktprognose nutzt genannte gemeinsame Quelldateien", () => {
@@ -262,4 +305,186 @@ test("Neuer Auftrag bindet auch externe Karten, alte Skizzen bleiben nur im Verl
     [old.title, external.title],
   );
   assert.equal(claim.input.setOverview.length, chosen.length);
+});
+
+test("Zahlen trennen gedruckte Kosten, Nuller, variable Preise, Agenden und offene Skizzen", () => {
+  const printed = (
+    id: string,
+    type: CatalogCard["cardType"],
+    characteristics: Record<string, unknown>,
+    side: CatalogCard["side"] = "corp",
+  ): CatalogCard => ({
+    ...base,
+    id,
+    number: id,
+    side,
+    cardType: type,
+    facts: { rarity: "common", characteristics, rules: "Ziehe eine Karte." },
+  });
+  const cards = [
+    printed("A", "agenda", { numeric: { advancementRequirement: 4 } }),
+    printed("V", "operation", { playCost: { kind: "variable_x" } }),
+    printed("O", "operation", { playCost: { kind: "fixed", credits: 0 } }),
+    printed("I", "ice", { numeric: { rezCost: 6, trashCost: 5 } }),
+    printed(
+      "P",
+      "program",
+      { numeric: { installCost: 8, memoryCost: 3 } },
+      "runner",
+    ),
+    { ...base, origin: "draft" as const, id: "D", side: null, cardType: null },
+    {
+      ...printed(
+        "Q",
+        "event",
+        { playCost: { kind: "fixed", credits: 1 } },
+        "runner",
+      ),
+      setId: "other",
+    },
+  ];
+  const edition = {
+    sets: [...pool().sets, { id: "other", title: "Andere" }],
+    cards,
+    digest: "draft",
+    main: "a",
+    mode: "development" as const,
+  };
+  const { reviewStats, reviewIndex } = reviewNumbers(edition, base.setId);
+  const set = reviewStats.sets[base.setId]!;
+  assert.deepEqual(set.total.bands, [1, 0, 0, 0, 0, 1, 1]);
+  assert.deepEqual(set.total.byPrice, { 0: 1, 6: 1, 8: 1 });
+  assert.deepEqual(
+    [
+      set.total.count,
+      set.total.fixed,
+      set.total.agenda,
+      set.total.variable,
+      set.total.draft,
+    ],
+    [6, 3, 1, 1, 1],
+  );
+  assert.deepEqual(set.corp.percentages, [50, 0, 0, 0, 0, 50, 0]);
+  assert.equal(set.runner.fixed, 1);
+  assert.equal(set.types.program!.mean, 8);
+  assert.equal(set.open!.percentages[0], null);
+  assert.equal(set.total.rarity.common, 5);
+  assert.equal(reviewStats.sets.other!.total.byPrice[1], 1);
+  assert.deepEqual(reviewIndex.comparisons["text:kartenzug"], [0]);
+  assert.equal(reviewIndex.byNumber.P, 4);
+  assert.throws(
+    () => reviewNumbers({ ...edition, cards: [base] }, base.setId),
+    { code: "CARD_CATALOG_INVALID" },
+  );
+});
+
+test("Laufende Setprüfung wartet auf Ergebnisse, hält die Lease und lädt keine Produktionshistorie", async (t) => {
+  const store = fixture();
+  const controller = new StudioController(
+    store,
+    {
+      execute(input, _session, cb, signal) {
+        cb.session(randomUUID());
+        return new Promise((resolve, reject) => {
+          signal.addEventListener("abort", () => reject(signal.reason), {
+            once: true,
+          });
+          workers.push({
+            role: input.role,
+            activity: cb.activity,
+            finish: () =>
+              resolve({
+                usage: { input: 10, cached: 5, output: 2 },
+                result: {
+                  verdict: "pass",
+                  summary: "Vollständig geprüft",
+                  findings: [],
+                  nextStep: "Keine weiteren Schritte.",
+                  reviewDecisions: [],
+                  proposal: null,
+                  localizations: null,
+                },
+              }),
+          });
+        });
+      },
+    },
+    root,
+  );
+  const workers: {
+    role: string;
+    activity: (s: string) => void;
+    finish: () => void;
+  }[] = [];
+  t.after(() => controller.stop());
+  const edition = store.catalog("main");
+  store.command({
+    command: "start_set_review",
+    idempotencyKey: randomUUID(),
+    expectedRevision: store.executionState().revision,
+    payload: { setId: base.setId, mode: "main", edition: edition.digest },
+  });
+  const archive = t.mock.method(store, "basicDesignState");
+  controller.tick();
+  assert.equal(workers.length, 3);
+  controller.tick();
+  const heartbeat = t.mock.method(store, "heartbeat");
+  const advance = t.mock.method(store, "advanceProject"),
+    read = t.mock.method(store, "executionState"),
+    claim = t.mock.method(store, "claim");
+  workers[0]!.activity("Prüfe Kosten");
+  for (let n = 0; n < 60; n++) controller.tick();
+  assert.equal(heartbeat.mock.callCount(), 60);
+  assert.equal(advance.mock.callCount(), 0);
+  assert.equal(read.mock.callCount(), 0);
+  assert.equal(claim.mock.callCount(), 0);
+  assert.equal(archive.mock.callCount(), 0);
+  const flush = () => new Promise<void>((resolve) => setImmediate(resolve));
+  workers[0]!.finish();
+  await flush();
+  controller.tick();
+  assert.equal(workers.length, 3);
+  assert.ok(advance.mock.callCount() > 0);
+  const control = (command: "pause" | "start") =>
+    store.command({
+      command,
+      idempotencyKey: randomUUID(),
+      expectedRevision: store.executionState().revision,
+      payload: {},
+    });
+  controller.tick();
+  control("pause");
+  controller.tick();
+  assert.equal(store.executionState().run!.status, "paused");
+  workers[1]!.finish();
+  workers[2]!.finish();
+  await flush();
+  controller.tick();
+  assert.equal(workers.length, 3);
+  assert.equal(store.executionState().run!.status, "paused");
+  control("start");
+  controller.tick();
+  assert.equal(workers.length, 4);
+  assert.equal(workers[3]!.role, "coordinator");
+  controller.tick();
+  workers[3]!.finish();
+  await flush();
+  controller.tick();
+  assert.equal(store.executionState().run!.status, "review_ready");
+  assert.equal(controller.active.size, 0);
+  assert.equal(controller.fatal, null);
+});
+
+test("Fachtexte folgen dem dreiseitigen Abgleich von main, Produktion und Basis", () => {
+  const changes = {
+    incoming: new Set(["production", "both", "conflict"]),
+    local: new Set(["main", "both", "conflict"]),
+    different: new Set(["production", "main", "conflict"]),
+  };
+  const pick = (path: string) => reviewSourceCommit(path, "a", "b", changes);
+  assert.equal(pick("unchanged"), "a");
+  assert.equal(pick("main"), "a");
+  assert.equal(pick("production"), "b");
+  assert.equal(pick("both"), "a");
+  assert.throws(() => pick("conflict"), { code: "CARD_EDITION_CONFLICT" });
 });

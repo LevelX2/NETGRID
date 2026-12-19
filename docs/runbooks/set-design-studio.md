@@ -66,8 +66,23 @@ sowie optional `objective` und `mode` (`main` als Standard, `development`
 oder die Kennung einer gespeicherten Fassung). Die Oberfläche übergibt die
 angezeigte `edition` aus `GET /api/catalog?mode=main&set=maintenance-window`.
 Bei `CARD_EDITION_CHANGED` die neue Auswahl prüfen. Bei
-`CARD_EDITION_CONFLICT` die genannte Karte zwischen Produktion und `main`
-abgleichen. Der Auftrag integriert keine Änderungen und startet keine Spiele.
+`CARD_EDITION_CONFLICT` die genannte Karte oder Fachquelle zwischen Produktion
+und `main` abgleichen. Fehlt ein registriertes Dokument, muss es im gewählten
+Git-Stand lesbar gemacht werden. Die Installation liefert keinen Ersatz.
+Der Auftrag integriert keine Änderungen und startet keine Spiele.
+
+Die gebundene Eingabe enthält unter `reviewStats.sets` die Verteilungen
+je Set, Seite und Typ. Kostenanteile beziehen sich auf feste Preise,
+einschließlich null. Unter `reviewIndex.byNumber` stehen die Positionen in
+`setOverview`. `reviewIndex.comparisons` verweist auf Vergleichskarten.
+Bei Widersprüchen zuerst `environment.sourceManifest` und die CardSpecs
+des Prüfstands heranziehen. Die Koordination erhält alle drei Berichte.
+
+Solange eine reine Setprüfung nur auf laufende Rollen wartet, erneuert
+der Controller seine Besitzbindung ohne erneutes Einlesen der Auftragsliste.
+Fortschrittsmeldungen bleiben sichtbar. Ein Ergebnis oder Steuerbefehl
+weckt die Vergabe. Zeitgrenzen und geplante Wiederholungen bleiben aktiv.
+
 Der Zugriff auf abgeschlossene Aufträge und ältere Kartenfassungen bleibt
 unter **Details und Verlauf** sowie im jeweiligen Archiv erhalten.
 

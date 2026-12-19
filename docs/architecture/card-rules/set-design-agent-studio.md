@@ -78,15 +78,23 @@ Commit wird einmal eingelesen und im Arbeitsspeicher wiederverwendet.
 Die Entwicklungsansicht vergleicht die Commits mit der gemeinsamen Basis
 und ergänzt offene Fassungen anhand der Set- und Kartenbindung. Ein
 Auftrag speichert den gemeinsamen Stand einmal unter seiner Kennung in
-`card_editions`. Alle vier Schritte der Setprüfung nutzen dieselbe
-Eingabe auch nach späteren Änderungen in Git. Aktuelle Karten benötigen
-keinen Import in die Entwurfshistorie.
+`card_editions`. Für Setprüfungen liest `card-editions.ts` auch den
+Quellenkatalog und die Fachtexte aus den gebundenen Git-Objekten.
+`review-numbers.ts` erstellt die gemeinsame Kartenauswahl, Kostenkurven,
+Verteilungen und Vergleichsindizes. Der Start speichert diese zusammen mit
+den Texten und ihrem Herkunftsnachweis je Fassung und Set in `meta`.
+Die Transaktion umfasst auch die vier Aufgaben. Wiederholungen und
+historische Prüfungen verwenden dieselben Unterlagen. Aktuelle Karten
+benötigen keinen Import in die Entwurfshistorie.
 
 Der Browser fordert mit `X-Studio-View: workspace` offene Arbeit und
 Archivzähler an. `/api/archive` liefert die angeforderte Seite.
 `task.activity` bleibt ein gespeichertes Ereignis und erhält eine eigene
 Live-Meldung ohne fachliche Revisionsänderung. Im Leerlauf erneuert der
-Controller die Besitzbindung. Eine Änderung am Arbeitsstand weckt die
+Controller die Besitzbindung. Auch eine allein laufende Setprüfung kann
+zwischen Ergebnissen warten, solange weder ein Zeitbudget noch ein
+Wiederholungszeitpunkt abgefragt werden muss. Die Vergabe lädt dafür
+keine Produktionshistorie. Ergebnisse, Fehler und Befehle wecken die
 Vergabe. Laufende Budgets und terminierte Wiederholungen bleiben überwacht.
 Bei neuen parallelen Codeaufträgen berücksichtigt der Controller nach der
 Auslastung zuerst gemeinsame Quellpfade aus den Umsetzungsberichten, dann
