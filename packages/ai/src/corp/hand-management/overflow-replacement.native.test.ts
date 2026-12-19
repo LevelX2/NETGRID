@@ -20,7 +20,8 @@ it.each([134, 116])("does not claim the replacement of asset %i merely to shrink
         { id, quantity: 9 },
         { id: 96, quantity: 8 },
         { id: 411, quantity: 6 },
-        { id: 493, quantity: 11 },
+        { id: 493, quantity: 5 },
+        { id: id === 134 ? 116 : 134, quantity: 6 },
         { id: 512, quantity: 3 },
         { id: 108, quantity: 8 },
       ],
@@ -33,6 +34,7 @@ it.each([134, 116])("does not claim the replacement of asset %i merely to shrink
   RealEngineFixtureBuilder.forState(state)
     .withCorpHqSize(0)
     .withCorpRemoteRoot("r1", id)
+    .withCorpRemoteRoot("r3", id === 134 ? 116 : 134)
     .withCorpIceOnServer("r2", 96);
   const copy = state.corp.rd.find((key) => state.cardInstances[key]!.definitionId === id)!;
   const hand = [
@@ -54,4 +56,5 @@ it.each([134, 116])("does not claim the replacement of asset %i merely to shrink
   };
   expect(install("r2")).toBe(true);
   expect(install("r1")).toBe(false);
+  expect(install("r3")).toBe(false);
 });
