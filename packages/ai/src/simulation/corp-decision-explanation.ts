@@ -1,0 +1,237 @@
+import type { CorpStrategyBatch } from "./corp-strategy-recorder";
+import { explainCorpStrategy } from "../plans/corp-strategy-evaluation";
+
+type Frame = CorpStrategyBatch["windows"][number];
+type Receipt = NonNullable<
+  NonNullable<Frame["domain"]>["search"]["strategicChoice"]
+>;
+
+function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
+  const scoring = w.observation?.scoring;
+  const values = c.values;
+  if (
+    c.index !== w.index ||
+    c.version !== w.before.stateVersion ||
+    c.options.length !== c.bindings.length ||
+    !c.options[c.reference] ||
+    !c.options[c.selected] ||
+    !!values !== !!scoring ||
+    (values && (c.block || values.length !== c.options.length))
+  )
+    throw Error("corp_explanation:comparison_binding");
+  // Use only the same frozen pre-choice facts and the recorded offers. Never
+  // call the configured evaluator twice or reconstruct from the full state.
+  const { active, phase, decisions, reserve } = w.intent;
+  const deterministic = scoring
+    ? explainCorpStrategy({
+        schema: "corp-strategy-options-v2",
+        ...(scoring.portfolio ? { portfolio: true as const } : {}),
+        context: {
+          deck: batch.offerDeck,
+          position: w.features,
+          tools: w.hand,
+          pointsToWin: batch.study.source.agendaPointsToWin,
+          intent: { active, phase, decisions, reserve },
+        },
+        alternatives: c.options,
+      })
+    : null;
+  const open = c.options.flatMap((o, i) => {
+    const outlook = o.outlook;
+    if (
+      !outlook ||
+      outlook.stop === "game_over" ||
+      (outlook.stop === "turn_complete" && outlook.after.attack)
+    )
+      return [];
+    return [
+      {
+        option: i,
+        reason:
+          outlook.stop === "turn_complete"
+            ? outlook.after.window
+            : outlook.stop,
+      },
+    ];
+  });
+  const highest = values ? Math.max(...values) : null;
+  const leaders = values?.flatMap((v, i) => (v === highest ? [i] : [])) ?? [];
+  if (
+    scoring &&
+    (!leaders.includes(scoring.byValue) || !leaders.includes(scoring.afterTie))
+  )
+    throw Error("corp_explanation:leader_binding");
+  const options = c.options.map((o, i) => {
+    const binding = c.bindings[i]!;
+    const base = deterministic?.[i];
+    const actual = values?.[i];
+    if (
+      base &&
+      (Object.values(base.components).reduce((a, b) => a + b, 0) !==
+        base.value ||
+        !Number.isFinite(actual))
+    )
+      throw Error("corp_explanation:score_total");
+    const outlook = o.outlook;
+    const contributions = base && !open.length ? base.components : null;
+    return {
+      index: i,
+      binding,
+      goal: o.role,
+      provider: o.provider,
+      command: o.forecast.steps[0]!.use,
+      cost: o.immediate,
+      projected: outlook?.steps ?? null,
+      stop: outlook?.stop ?? null,
+      limited: outlook?.limited ?? null,
+      before: outlook?.before ?? null,
+      after: outlook?.after ?? null,
+      income: outlook?.income ?? null,
+      review: outlook?.review ?? null,
+      contributions,
+      deterministic: base?.value ?? null,
+      adjustment: actual !== undefined && base ? actual - base.value : null,
+      value: actual ?? null,
+      behind:
+        highest !== null && actual !== undefined ? highest - actual : null,
+      selected: i === c.selected,
+    };
+  });
+  const reference = options[c.reference]!;
+  const selected = options[c.selected]!;
+  const changes =
+    selected.contributions && reference.contributions
+      ? Object.entries(selected.contributions)
+          .map(([name, value]) => {
+            const previous = Object.entries(reference.contributions!).find(
+              ([k]) => k === name,
+            );
+            if (!previous) throw Error("corp_explanation:component_binding");
+            return { name, delta: value - previous[1] };
+          })
+          .filter((c) => c.delta !== 0)
+      : [];
+  return {
+    block: c.block,
+    evaluated: !!values,
+    open,
+    leaders,
+    reference: c.reference,
+    byValue: scoring?.byValue ?? null,
+    afterTie: scoring?.afterTie ?? null,
+    ties: scoring?.ties ?? [],
+    continuation: scoring?.continuation ?? null,
+    selected: c.selected,
+    origins: c.origins,
+    options,
+    changes,
+    rejected: c.rejected,
+  };
+}
+
+// Read the confirmed private batch after execution. Neither the decision
+// trace nor any later step is passed back into the planner or the scorer.
+export function explainCorpDecisions(batch: CorpStrategyBatch) {
+  if (batch.windows.length !== batch.study.agendaWindows.length)
+    throw Error("corp_explanation:window_count");
+  return batch.windows.map((w, k) => {
+    const observation = w.observation;
+    const applied = batch.study.agendaWindows[k]!;
+    if (
+      !observation ||
+      observation.index !== w.index ||
+      applied.actionIndex !== w.index ||
+      observation.version !== applied.stateVersion ||
+      w.before.stateVersion !== applied.stateVersion ||
+      !observation.legal.some(
+        (a) => a.action === applied.actionId && a.type === applied.actionType,
+      )
+    )
+      throw Error("corp_explanation:missing_or_stale_observation");
+    const c = w.domain?.search.strategicChoice;
+    if (w.domain && (!c || !observation.admission))
+      throw Error("corp_explanation:missing_search");
+    const decision = c ? explainOptions(batch, w, c) : null;
+    const candidates = observation.heads.map((h) => {
+      const option = decision?.options.find(
+        (o) => o.binding.candidate === h.candidate,
+      );
+      const merged = observation.merged.find(
+        (m) => m.candidate === h.candidate,
+      );
+      const rejected = c?.rejected.find((e) => e.candidate === h.candidate);
+      return {
+        ...h,
+        option: option?.index ?? null,
+        into: merged?.into ?? null,
+        outcome:
+          h.stage === "duplicate" || h.stage === "other_executor"
+            ? h.stage
+            : (merged?.reason ??
+              rejected?.reason ??
+              (option ? "presented" : "not_observed")),
+      };
+    });
+    if (
+      w.kind === "plan" &&
+      (applied.resolution.kind !== "plan" ||
+        decision?.options[decision.selected]?.binding.action !==
+          applied.actionId ||
+        decision.options[decision.selected]!.binding.candidate !==
+          applied.resolution.candidateId)
+    )
+      throw Error("corp_explanation:execution_binding");
+    const offers = w.planOffers;
+    if (
+      offers &&
+      (offers.trace.length !== offers.offers.length ||
+        offers.bindings.length !== offers.offers.length)
+    )
+      throw Error("corp_explanation:offer_binding");
+    const proposals =
+      offers?.offers.map((offer, i) => ({
+        ...offers.trace[i]!,
+        binding: offers.bindings[i]!,
+        purpose: offer.purpose,
+        beneficiary: offer.beneficiary,
+        conditions: offer.conditions,
+        budget: offer.budget,
+        risk: offer.risk,
+      })) ?? [];
+    return {
+      index: w.index,
+      turn: applied.turnSerial,
+      version: applied.stateVersion,
+      kind: w.kind,
+      credits: w.features.corpCredits,
+      clicks: w.features.clicks,
+      observation,
+      proposals,
+      candidates,
+      decision,
+      defense: w.domain
+        ? {
+            band: w.domain.band,
+            excluded: w.domain.exclusions,
+            sites: w.domain.sites,
+          }
+        : null,
+      score: w.domain?.discovered ?? [],
+      binding: w.domain?.binding ?? null,
+      reviews:
+        batch.positionReviews?.filter(
+          (r) => r.index === w.index || r.origin === w.index,
+        ) ?? [],
+      execution: {
+        selection: applied.selection,
+        resolution: applied.resolution,
+        action: applied.actionId,
+        command: applied.actionType,
+        hash: applied.stateHashAfter,
+      },
+    };
+  });
+}
+export type CorpDecisionExplanation = ReturnType<
+  typeof explainCorpDecisions
+>[number];

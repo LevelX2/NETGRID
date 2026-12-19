@@ -38,6 +38,18 @@ describe("Equal Corp positions", () => {
       costly = row(6);
     expect(cheap.cover?.cost).toBe(5);
     expect(preferEqualTurn([costly, cheap], [3, 3], 0)).toBe(1);
+    const ties: NonNullable<Parameters<typeof preferEqualTurn>[3]> = [];
+    expect(preferEqualTurn([costly, cheap], [3, 3], 0, ties)).toBe(1);
+    expect(ties).toEqual([
+      { incumbent: 0, challenger: 1, criterion: "cover_cost", delta: 2 },
+    ]);
+    expect(preferEqualTurn([cheap, row(6, true)], [3, 3], 1, ties)).toBe(0);
+    expect(ties[1]).toMatchObject({
+      incumbent: 1,
+      challenger: 0,
+      criterion: "terminal_risk",
+      delta: 1,
+    });
     expect(preferEqualTurn([costly, cheap], [4, 3], 0)).toBe(0);
     expect(preferEqualTurn([costly, row(3, false, "rd")], [3, 3], 0)).toBe(0);
     expect(preferEqualTurn([cheap, row(6, true)], [3, 3], 1)).toBe(0);
