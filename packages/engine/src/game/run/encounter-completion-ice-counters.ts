@@ -1,3 +1,5 @@
+import { addCardCounter, cardCounter } from "../state/turn-flags-counters";
+import { publicCounterMutation } from "../../mechanics/public-counter-mutations";
 import type {
   CardInstanceId,
   GameState,
@@ -68,7 +70,7 @@ export function applyEncounterCompletionIceCounters(
       rule.counterType,
       rule.amount,
     );
-    (action.resolvedEffects ??= []).push({
+    const effect = {
       effectId: `encounter-full-break-counter:${run.runId}:${state.stateVersion}:${sourceId}`,
       kind: "counter_change",
       visibility: rule.visibility,
@@ -82,6 +84,31 @@ export function applyEncounterCompletionIceCounters(
       addedCounterAmount: rule.amount,
       remainingCounters: mutation.after,
       counterMutation: mutation,
-    });
+    } as const;
+    (action.resolvedEffects ??= []).push(effect);
+    if (rule.sourceStrain !== undefined) {
+      const before = cardCounter(state, sourceId, rule.counterType);
+      addCardCounter(state, sourceId, rule.counterType, rule.sourceStrain);
+      const after = cardCounter(state, sourceId, rule.counterType);
+      action.resolvedEffects.push({
+        ...effect,
+        effectId: `${effect.effectId}:source`,
+        cardDefinitionId: definition.id,
+        cardTitle: definition.title,
+        addedCounterAmount: rule.sourceStrain,
+        remainingCounters: after,
+        counterMutation: publicCounterMutation({
+          operation: "add",
+          counterType: rule.counterType,
+          scope: {
+            kind: "public_card",
+            side: "runner",
+            cardInstanceId: sourceId,
+          },
+          before,
+          after,
+        }),
+      });
+    }
   }
 }

@@ -2084,11 +2084,11 @@
       "title": "Prometheus",
       "art": "docs/ui-designsets/maintenance-window-studio/art/mw-r78-1996.png",
       "artSHA256": "b57f15c688e451073ad759ebd364b4aa0a3656bc204b19df7df9748eb67e0463",
-      "frenchRulesSHA256": "638d95c77858a905d6a1f3e92ccca08f5372eadfe75210a74b3b3b102e351dda",
-      "printedSpecSHA256": "1ac7be73171ebcc37ce7510055c64cbeea5a63fed0502efccf223116d97f8732",
+      "frenchRulesSHA256": "7a611bec1871f686c7a03db5d905f52080f0e12e12b9766fb4a95a6b0261207e",
+      "printedSpecSHA256": "93b902fa1d950ef9462b337dc5b01bd57e2671e2d1c7875d4e2b7a5e038cca01",
       "file": "maintenance_window_mw-r78-fr-sans-titre.webp",
-      "sha256": "caa33a47135336df7a6da19753f6c9b78cc95b2f79e8a828dc2cebcd978de379",
-      "ruleFont": 36
+      "sha256": "2de25cd7926c85105369224eecb1523c7b0d559c102ea51095c5872840d7391a",
+      "ruleFont": 32
     },
     {
       "cardDefinitionId": 1323,

@@ -755,6 +755,15 @@ veröffentlichen. Die aktuelle Brettansicht ist dafür keine Datenquelle.
 einzelne und mehrere Marker, ungerezzte Ziele, beide Spieleransichten, DE/EN/FR,
 Kartenverknüpfungen, einen sichtbaren Eintrag und deterministisches Replay.
 
+Bricht Prometheus alle Subroutinen selbst, zeigt die Chronik am Ende der
+Begegnung zwei öffentliche Markeränderungen. Bei beiden ist Prometheus die
+Quelle. Das erste Ziel ist das ICE, das zweite das eingesetzte Programm.
+Jeder Eintrag nennt den Zugang und den neuen Bestand des jeweiligen Ziels.
+Das Rig zeigt den Verschleiß des Programms und dessen wirksame Stärke aus
+der Spieleransicht. `chronicle-mw-counter-bypass.test.ts` prüft die gerenderte
+einfache und ausführliche Chronik sowie die Kartenanzeige in DE/EN/FR aus
+beiden Spielersichten.
+
 Zustandsaktionen sind unabhängig von aktivierten Fähigkeiten zu erfassen.
 `maintenance-window-state-chronicle.test.ts` entdeckt alle wartbaren Karten
 und alle modalen ICE des Sets aus der Registry. Native `repair_card`-Aktionen

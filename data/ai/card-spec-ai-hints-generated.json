@@ -76404,7 +76404,7 @@
     },
     {
       "cardId": 1322,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:e5e9b838aac76fdc",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:7bc9f3f9bdefd4f5",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:17b6d6c8acf5533c",
       "hint": {
         "cardId": 1322,
@@ -76437,6 +76437,15 @@
             "target": "ice.same_breaker_full_break_strain",
             "amountKind": "dynamic",
             "finite": false
+          },
+          {
+            "kind": "persistent_counter_effect",
+            "scope": "installed_program",
+            "timing": "encounter_resolution",
+            "resource": "strength",
+            "target": "icebreaker.full_break_source_strain",
+            "amount": 1,
+            "finite": false
           }
         ],
         "functionSignals": [
@@ -76449,6 +76458,7 @@
           "effect:breaker",
           "effect:persistent_counter_effect",
           "effect_scope:ice",
+          "effect_scope:installed_program",
           "effect_scope:runner",
           "effect_timing:encounter_resolution",
           "effect_timing:persistent"
