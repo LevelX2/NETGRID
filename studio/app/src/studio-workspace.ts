@@ -13,6 +13,7 @@ import type { State, StudioStore } from "./store.ts";
 type ReviewContext = Pick<
   StudioStore,
   | "catalog"
+  | "bindReview"
   | "saveEdition"
   | "workflow"
   | "basicDesignState"
@@ -78,6 +79,7 @@ export function startSetReview(
     ? textValue(p.objective, "Prüffrage", 3000)
     : "Prüft Balance, überstarke Karten, funktionale Duplikate, Gegenspiel und Zusammenhalt des Sets.";
   store.saveEdition(edition);
+  store.bindReview(edition, set.id);
   if (state.run) (state.previousRuns ??= []).push(state.run);
   state.run = {
     id: randomUUID(),

@@ -42,11 +42,17 @@ const relativePath = (value: unknown): value is string =>
   value.length > 0 &&
   !path.isAbsolute(value) &&
   !value.includes("\\") &&
+  !/[\r\n\0]/.test(value) &&
   !value.split("/").some((part) => !part || part === "." || part === "..");
 export function readAuthoringCatalog(repository: string): AuthoringCatalog {
+  return parseAuthoringCatalog(
+    read(repository, authoringCatalogPath).toString("utf8"),
+  );
+}
+export function parseAuthoringCatalog(body: string): AuthoringCatalog {
   let value: AuthoringCatalog;
   try {
-    value = JSON.parse(read(repository, authoringCatalogPath).toString("utf8"));
+    value = JSON.parse(body);
   } catch (error) {
     if (error instanceof StudioError) throw error;
     throw new StudioError(

@@ -435,10 +435,21 @@ export function sourceLinkedBrief(
     },
     task: input.task,
     role: input.role,
-    instructions: input.assessment ? input.task.objective : input.instructions,
+    ...(input.assessment
+      ? {
+          assessment: {
+            edition: input.assessment.edition,
+            main: input.assessment.main,
+            setId: input.assessment.setId,
+            title: input.assessment.title,
+            count: input.assessment.count,
+            mode: input.assessment.mode,
+          },
+        }
+      : { instructions: input.instructions }),
     framework: input.framework,
     setBrief:
-      input.basicDesign?.stage === "production"
+      input.assessment || input.basicDesign?.stage === "production"
         ? {
             title: input.setBrief.title,
             sourcePath: input.setBrief.sourcePath,
