@@ -82,3 +82,22 @@ Wiederholung vom Repository-Root (Ausgabe enthält nur aggregierte Zahlen):
 node --import tsx docs/diagnostics/wartungsfenster-deckvergleich/karten-stichprobe.mts "$PRIVAT" mw-1912-neu-13-5
 node --import tsx docs/diagnostics/wartungsfenster-deckvergleich/karten-stichprobe.mts "$PRIVAT" mw-1912-neu-14-2
 ```
+
+## Zwei weitere technische Abbrüche im Sechserfeld
+
+Die ursprünglichen Versuche D/18/`mw-1912-neu-18-7` (195 Aktionen) und
+D/18/`mw-1912-neu-18-10` (174 Aktionen) endeten beide mit
+`window_origin_missing` beim Besitzer `window_resolution`, Seite Korp
+in `corp_action.main`. Das gezielte Nachspielen ohne Beobachter bestätigte
+jeweils Endhash, Präfix-Replay und Fehlerklasse. Kein illegaler Zug und
+kein Gewinner; beide zählen als `finalBaseGames = 0`. Diese Fehlerklasse
+ist nicht die des Abbruchs C/0. Weiterführende Produktreparaturen gehören
+nicht zur eingefrorenen Messserie.
+
+## Früher Runner-Abbruch im Kreuzspiel Y/1
+
+`fluss-1812-1-1` brach nach 167 Aktionen in `runner_action.main` ab.
+Die Wiederholung ohne Beobachter bestätigte Endhash, Präfix-Replay und
+`unclassified_runtime_failure`. Kein illegaler Zug und kein Gewinner.
+Die Klasse erlaubt keine Zuordnung zur Corp-Planung. Der betroffene
+Kreuzblock bleibt für direkte Vierfachvergleiche ausgeschlossen.

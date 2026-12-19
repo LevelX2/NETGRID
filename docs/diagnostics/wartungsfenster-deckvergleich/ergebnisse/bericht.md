@@ -1,6 +1,6 @@
 # Wartungsfenster: Deckvergleich
 
-**Fortsetzbarer Zwischenstand:** 284/420 Schlüssel bearbeitet, 281 mit regulärem Ende und erfolgreichem Replay, 136 offen. Technischer Kontrollfall separat.
+**Fortsetzbarer Zwischenstand:** 363/420 Schlüssel bearbeitet, 359 mit regulärem Ende und erfolgreichem Replay, 57 offen. Technischer Kontrollfall separat.
 
 Produktbasis `3c8970b2f5331ce51f7b590232f9f694796b2194`; gebundener Messwerkzeug-Commit `ef1ce01eff4a8095c0c77868db65c423c0c4f3d5`. Die historische Referenz A nutzt einen früheren Produktstand. Der Vergleich A → B umfasst deshalb sämtliche Basisänderungen und isoliert keine einzelne KI- oder Kartenänderung.
 
@@ -9,14 +9,14 @@ Produktbasis `3c8970b2f5331ce51f7b590232f9f694796b2194`; gebundener Messwerkzeug
 | B | 100 | 100 | 0 | – |
 | C | 100 | 99 | 0 | runtime_failure: 1 |
 | D | 80 | 78 | 0 | runtime_failure: 2 |
-| X | 40 | 1 | 39 | – |
-| Y | 40 | 1 | 39 | – |
-| HB | 30 | 1 | 29 | – |
+| X | 40 | 40 | 0 | – |
+| Y | 40 | 39 | 0 | runtime_failure: 1 |
+| HB | 30 | 2 | 28 | – |
 | HC | 30 | 1 | 29 | – |
 
 Der Beobachter veränderte im Abgleich für `B/1/fluss-1812-1-7` weder Ausgang noch Endhash (271 Aktionen, `fnv1a:e3655729`).
 Historischer Abbruchseed `fluss-1812-5-9` auf neuer Basis, außerhalb der Wertung: valid; 383 Aktionen; Replay: True.
-Partielaufzeit: Median 47,5 s, Summe 4,92 Worker-Stunden; das ist keine Wandzeit.
+Partielaufzeit: Median 53,7 s, Summe 7,03 Worker-Stunden; das ist keine Wandzeit.
 Maximal beobachteter Speicher eines Partieworkers: 1870 MiB.
 
 ## Fünf Kennzahlen
@@ -43,14 +43,18 @@ Erst Quotienten pro Partie, dann Mittel über Partien. Leere Wirtschaftswerte ha
 | D | SW · Schichtwechsel | 38 | 1,34 (38) | 0,92 | 6,0 | 68,0 (38) | 15,5 | 26 |
 | D | UA · Umweg übers Archiv | 10 | 1,08 (8) | 0,58 | 3,5 | 55,7 (10) | 21,0 | 0 |
 | D | ZZ · Zoll oder Zunder | 10 | 1,80 (10) | 1,45 | 5,0 | 75,0 (10) | 10,8 | 1 |
-| HB | UA · Umweg übers Archiv | 1 | – (0) | 0,56 | 14,0 | 37,5 (1) | 0,0 | 0 |
-| HB | ZZ · Zoll oder Zunder | 1 | 1,76 (1) | 1,09 | 6,0 | 71,9 (1) | 0,0 | 1 |
+| HB | UA · Umweg übers Archiv | 2 | 0,80 (1) | 0,51 | 8,0 | 38,0 (2) | 0,5 | 0 |
+| HB | ZZ · Zoll oder Zunder | 2 | 1,65 (2) | 1,08 | 5,0 | 85,9 (2) | 14,1 | 2 |
 | HC | UA · Umweg übers Archiv | 1 | 0,24 (1) | 0,45 | 3,0 | 27,3 (1) | 0,0 | 0 |
 | HC | ZZ · Zoll oder Zunder | 1 | 1,67 (1) | 1,08 | 7,0 | 72,7 (1) | 0,0 | 1 |
-| X | NT · Noch eine Tür | 1 | 1,37 (1) | 1,00 | 7,0 | 75,8 (1) | 0,0 | 0 |
-| X | UA · Umweg übers Archiv | 1 | 1,67 (1) | 0,45 | 3,0 | 46,9 (1) | 0,0 | 1 |
-| Y | NT · Noch eine Tür | 1 | 1,27 (1) | 1,00 | 6,0 | 88,2 (1) | 0,0 | 0 |
-| Y | UA · Umweg übers Archiv | 1 | – (0) | 0,71 | 3,0 | 68,8 (1) | 0,0 | 1 |
+| X | NT · Noch eine Tür | 20 | 1,51 (20) | 0,99 | 7,0 | 78,1 (20) | 7,9 | 9 |
+| X | RE · Restwert-Express | 20 | 1,42 (20) | 0,94 | 3,0 | 70,7 (20) | 12,2 | 19 |
+| X | UA · Umweg übers Archiv | 20 | 1,03 (19) | 0,58 | 2,5 | 57,8 (20) | 15,9 | 7 |
+| X | ZZ · Zoll oder Zunder | 20 | 1,76 (20) | 1,25 | 6,5 | 81,5 (20) | 8,3 | 5 |
+| Y | NT · Noch eine Tür | 20 | 1,45 (20) | 1,00 | 5,0 | 80,7 (20) | 8,3 | 8 |
+| Y | RE · Restwert-Express | 20 | 1,31 (15) | 0,88 | 3,5 | 69,4 (20) | 10,9 | 16 |
+| Y | UA · Umweg übers Archiv | 19 | 0,71 (11) | 0,59 | 3,0 | 54,5 (19) | 20,2 | 8 |
+| Y | ZZ · Zoll oder Zunder | 19 | 1,80 (19) | 1,29 | 7,0 | 78,0 (19) | 10,5 | 7 |
 | C+D | GF · Gestohlenes Feuer | 50 | 1,57 (50) | 1,09 | 2,0 | 69,4 (50) | 20,6 | 30 |
 | C+D | NT · Noch eine Tür | 39 | 1,38 (36) | 0,91 | 5,0 | 74,5 (39) | 12,3 | 21 |
 | C+D | RE · Restwert-Express | 50 | 1,47 (49) | 0,92 | 2,0 | 77,3 (49) | 14,5 | 30 |
@@ -82,14 +86,18 @@ Die Tempoanteile beziehen nie erreichte Meilensteine in den Nenner ein. Eine fr�
 | D | SW | 38 | 18,4 % | 47,4 % | 8,0 | 4 | 0 | 1,34 |
 | D | UA | 10 | 40,0 % | 70,0 % | 10,0 | 1 | 0 | 1,08 |
 | D | ZZ | 10 | 0,0 % | 60,0 % | 11,0 | 2 | 0 | 1,63 |
-| HB | UA | 1 | 0,0 % | 0,0 % | 14,0 | 0 | 0 | – |
-| HB | ZZ | 1 | 0,0 % | 0,0 % | 6,0 | 0 | 0 | 1,44 |
+| HB | UA | 2 | 50,0 % | 50,0 % | 14,0 | 0 | 0 | 0,80 |
+| HB | ZZ | 2 | 0,0 % | 50,0 % | 6,0 | 0 | 0 | 0,93 |
 | HC | UA | 1 | 0,0 % | 100,0 % | 3,0 | 0 | 0 | 0,24 |
 | HC | ZZ | 1 | 0,0 % | 0,0 % | 7,0 | 0 | 0 | 1,67 |
-| X | NT | 1 | 0,0 % | 0,0 % | 7,0 | 0 | 0 | 1,18 |
-| X | UA | 1 | 0,0 % | 100,0 % | 3,0 | 0 | 0 | 1,67 |
-| Y | NT | 1 | 0,0 % | 0,0 % | 6,0 | 0 | 0 | 1,27 |
-| Y | UA | 1 | 0,0 % | 100,0 % | 3,0 | 0 | 0 | – |
+| X | NT | 20 | 5,0 % | 35,0 % | 8,0 | 0 | 0 | 1,29 |
+| X | RE | 20 | 40,0 % | 80,0 % | 4,0 | 0 | 0 | 1,42 |
+| X | UA | 20 | 50,0 % | 80,0 % | 4,0 | 0 | 0 | 1,03 |
+| X | ZZ | 20 | 0,0 % | 30,0 % | 11,0 | 1 | 0 | 1,21 |
+| Y | NT | 20 | 25,0 % | 55,0 % | 7,0 | 0 | 0 | 1,36 |
+| Y | RE | 20 | 35,0 % | 55,0 % | 10,0 | 1 | 0 | 1,31 |
+| Y | UA | 19 | 42,1 % | 57,9 % | 8,0 | 3 | 0 | 0,71 |
+| Y | ZZ | 19 | 5,3 % | 31,6 % | 9,0 | 0 | 0 | 1,46 |
 | C+D | GF | 50 | 52,0 % | 78,0 % | 5,0 | 1 | 0 | 1,57 |
 | C+D | NT | 39 | 17,9 % | 51,3 % | 8,0 | 0 | 0 | 1,27 |
 | C+D | RE | 50 | 58,0 % | 80,0 % | 5,0 | 1 | 0 | 1,47 |
@@ -117,14 +125,22 @@ A → B misst den Softwarewechsel; B → C bei festen Gegnern den Listenwechsel.
 | B → C | UA | gesamt | 39 | 5/8 | 0,30 | -0,01 | 1,0 | -2,1 | 2,4 |
 | B → C | ZZ | BD | 10 | 4/1 | 0,05 | 0,13 | 1,0 | 11,0 | 1,7 |
 | B → C | ZZ | gesamt | 30 | 10/4 | -0,02 | 0,11 | 0,0 | 5,6 | -2,3 |
-| B → X | NT | gesamt | 1 | 0/1 | 0,23 | 0,08 | -5,0 | 17,4 | 0,0 |
-| B → X | UA | gesamt | 1 | 1/0 | 1,07 | -0,63 | -1,0 | -25,9 | 0,0 |
-| Y → C | NT | gesamt | 1 | 1/0 | -0,32 | -0,31 | -1,0 | -14,9 | 0,0 |
-| Y → C | UA | gesamt | 1 | 0/1 | – | -0,11 | 2,0 | -15,4 | 0,0 |
-| B → Y | NT | gesamt | 1 | 0/1 | 0,13 | 0,08 | -6,0 | 29,9 | 0,0 |
-| B → Y | UA | gesamt | 1 | 1/0 | – | -0,38 | -1,0 | -4,0 | 0,0 |
-| X → C | NT | gesamt | 1 | 1/0 | -0,42 | -0,31 | -2,0 | -2,4 | 0,0 |
-| X → C | UA | gesamt | 1 | 0/1 | -0,35 | 0,15 | 2,0 | 6,5 | 0,0 |
+| B → X | NT | gesamt | 20 | 3/4 | -0,01 | -0,02 | 2,0 | -1,6 | -6,0 |
+| B → X | RE | gesamt | 20 | 3/1 | 0,10 | 0,05 | 1,0 | 0,3 | 1,1 |
+| B → X | UA | gesamt | 20 | 3/5 | 0,14 | -0,06 | 0,5 | -1,2 | 3,3 |
+| B → X | ZZ | gesamt | 20 | 3/2 | 0,05 | 0,01 | -1,5 | 4,1 | 2,1 |
+| Y → C | NT | gesamt | 19 | 4/3 | -0,03 | -0,02 | 2,0 | -2,2 | 2,2 |
+| Y → C | RE | gesamt | 20 | 2/4 | 0,11 | 0,19 | 1,5 | 2,2 | -0,9 |
+| Y → C | UA | gesamt | 18 | 4/2 | 0,17 | 0,08 | 0,0 | 5,8 | -1,6 |
+| Y → C | ZZ | gesamt | 19 | 2/3 | -0,13 | 0,04 | 1,0 | 2,2 | -4,9 |
+| B → Y | NT | gesamt | 20 | 3/5 | -0,08 | -0,01 | 0,0 | 1,0 | -5,6 |
+| B → Y | RE | gesamt | 20 | 2/3 | -0,01 | -0,02 | 1,5 | -1,1 | -0,2 |
+| B → Y | UA | gesamt | 19 | 5/6 | -0,17 | -0,05 | 1,0 | -4,8 | 7,4 |
+| B → Y | ZZ | gesamt | 19 | 6/2 | 0,09 | 0,05 | -1,0 | -0,1 | 4,7 |
+| X → C | NT | gesamt | 19 | 4/3 | -0,08 | -0,03 | 0,0 | 0,5 | 2,6 |
+| X → C | RE | gesamt | 20 | 1/6 | 0,01 | 0,12 | 2,0 | 0,9 | -2,2 |
+| X → C | UA | gesamt | 19 | 5/3 | -0,14 | 0,08 | 0,0 | 2,3 | 2,0 |
+| X → C | ZZ | gesamt | 20 | 5/3 | -0,08 | 0,08 | 1,5 | -1,2 | -2,8 |
 | HB → HC | UA | gesamt | 1 | 0/0 | – | -0,11 | -11,0 | -10,2 | 0,0 |
 | HB → HC | ZZ | gesamt | 1 | 0/0 | -0,10 | -0,01 | 1,0 | 0,9 | 0,0 |
 
@@ -151,8 +167,14 @@ Vergleiche bei unveränderter Gegnerliste und Interaktion C−X−Y+B, immer inn
 
 | Deck | Gegner | n | Δ Fluss Interaktion (pp) | Δ Sieg Interaktion |
 |---|---|---:|---:|---:|
-| NT | UA | 1 | -32,3 | 2,00 |
-| UA | NT | 1 | 10,4 | -2,00 |
+| NT | RE | 10 | 4,1 | 0,10 |
+| NT | UA | 9 | -4,9 | 0,22 |
+| RE | NT | 10 | -4,0 | -0,10 |
+| RE | ZZ | 10 | 7,9 | -0,30 |
+| UA | NT | 9 | 3,4 | -0,22 |
+| UA | ZZ | 9 | 14,6 | 0,67 |
+| ZZ | RE | 10 | 5,0 | 0,30 |
+| ZZ | UA | 9 | -8,3 | -0,67 |
 
 ## Längenkontrolle
 
@@ -186,12 +208,16 @@ Nur Partien mit zehn vollen eigenen Zügen. Früher und später Fluss werden je 
 - **ZZ B (n=30):** 224 Geldklicks bei legalem Agendaangebot ab zehn Credits; darin 205 mit gleichgerichtetem legalem ICE-Angebot; 44 komplette Dreierfolgen, davon 40 mit zusätzlicher Schutzdiagnose. Agendaeinbauten: 5 neues und 100 bestehendes Fort; 0 Agendaabwürfe aus HQ, 0 Archivverluste.
 - **ZZ C (n=30):** 109 Geldklicks bei legalem Agendaangebot ab zehn Credits; darin 69 mit gleichgerichtetem legalem ICE-Angebot; 13 komplette Dreierfolgen, davon 11 mit zusätzlicher Schutzdiagnose. Agendaeinbauten: 5 neues und 95 bestehendes Fort; 0 Agendaabwürfe aus HQ, 0 Archivverluste.
 - **ZZ D (n=10):** 6 Geldklicks bei legalem Agendaangebot ab zehn Credits; darin 1 mit gleichgerichtetem legalem ICE-Angebot; 0 komplette Dreierfolgen, davon 0 mit zusätzlicher Schutzdiagnose. Agendaeinbauten: 5 neues und 14 bestehendes Fort; 0 Agendaabwürfe aus HQ, 0 Archivverluste.
-- **ZZ HB (n=1):** 0 Geldklicks bei legalem Agendaangebot ab zehn Credits; darin 0 mit gleichgerichtetem legalem ICE-Angebot; 0 komplette Dreierfolgen, davon 0 mit zusätzlicher Schutzdiagnose. Agendaeinbauten: 0 neues und 6 bestehendes Fort; 0 Agendaabwürfe aus HQ, 0 Archivverluste.
+- **ZZ X (n=20):** 35 Geldklicks bei legalem Agendaangebot ab zehn Credits; darin 10 mit gleichgerichtetem legalem ICE-Angebot; 1 komplette Dreierfolgen, davon 0 mit zusätzlicher Schutzdiagnose. Agendaeinbauten: 1 neues und 77 bestehendes Fort; 0 Agendaabwürfe aus HQ, 1 Archivverluste.
+- **ZZ Y (n=19):** 46 Geldklicks bei legalem Agendaangebot ab zehn Credits; darin 10 mit gleichgerichtetem legalem ICE-Angebot; 4 komplette Dreierfolgen, davon 2 mit zusätzlicher Schutzdiagnose. Agendaeinbauten: 3 neues und 67 bestehendes Fort; 0 Agendaabwürfe aus HQ, 0 Archivverluste.
+- **ZZ HB (n=2):** 0 Geldklicks bei legalem Agendaangebot ab zehn Credits; darin 0 mit gleichgerichtetem legalem ICE-Angebot; 0 komplette Dreierfolgen, davon 0 mit zusätzlicher Schutzdiagnose. Agendaeinbauten: 0 neues und 11 bestehendes Fort; 0 Agendaabwürfe aus HQ, 0 Archivverluste.
 - **ZZ HC (n=1):** 3 Geldklicks bei legalem Agendaangebot ab zehn Credits; darin 0 mit gleichgerichtetem legalem ICE-Angebot; 0 komplette Dreierfolgen, davon 0 mit zusätzlicher Schutzdiagnose. Agendaeinbauten: 0 neues und 3 bestehendes Fort; 0 Agendaabwürfe aus HQ, 0 Archivverluste.
 - **ZZ B, Wertungstrichter:** In 30/30 Partien mindestens ein legales Einbauangebot, in 30/30 tatsächlich eingebaut, in 30/30 entwickelt und in 24/30 mindestens einmal selbst gewertet. In der Hand blieben zum Spielende zusammen 64 Agenden.
 - **ZZ C, Wertungstrichter:** In 30/30 Partien mindestens ein legales Einbauangebot, in 29/30 tatsächlich eingebaut, in 29/30 entwickelt und in 28/30 mindestens einmal selbst gewertet. In der Hand blieben zum Spielende zusammen 28 Agenden.
 - **ZZ D, Wertungstrichter:** In 10/10 Partien mindestens ein legales Einbauangebot, in 8/10 tatsächlich eingebaut, in 8/10 entwickelt und in 5/10 mindestens einmal selbst gewertet. In der Hand blieben zum Spielende zusammen 8 Agenden.
-- **ZZ HB, Wertungstrichter:** In 1/1 Partien mindestens ein legales Einbauangebot, in 1/1 tatsächlich eingebaut, in 1/1 entwickelt und in 1/1 mindestens einmal selbst gewertet. In der Hand blieben zum Spielende zusammen 3 Agenden.
+- **ZZ X, Wertungstrichter:** In 20/20 Partien mindestens ein legales Einbauangebot, in 19/20 tatsächlich eingebaut, in 19/20 entwickelt und in 18/20 mindestens einmal selbst gewertet. In der Hand blieben zum Spielende zusammen 45 Agenden.
+- **ZZ Y, Wertungstrichter:** In 19/19 Partien mindestens ein legales Einbauangebot, in 19/19 tatsächlich eingebaut, in 19/19 entwickelt und in 17/19 mindestens einmal selbst gewertet. In der Hand blieben zum Spielende zusammen 32 Agenden.
+- **ZZ HB, Wertungstrichter:** In 2/2 Partien mindestens ein legales Einbauangebot, in 2/2 tatsächlich eingebaut, in 2/2 entwickelt und in 2/2 mindestens einmal selbst gewertet. In der Hand blieben zum Spielende zusammen 3 Agenden.
 - **ZZ HC, Wertungstrichter:** In 1/1 Partien mindestens ein legales Einbauangebot, in 1/1 tatsächlich eingebaut, in 1/1 entwickelt und in 1/1 mindestens einmal selbst gewertet. In der Hand blieben zum Spielende zusammen 2 Agenden.
 - **B / fluss-1812-1-7:** erstes legales Agendaangebot Zug 1, Einbau 17, Entwicklung 17, erste eigene Wertung nicht beobachtet.
 - **B / fluss-1812-7-1:** erstes legales Agendaangebot Zug 2, Einbau 5, Entwicklung 5, erste eigene Wertung 6.

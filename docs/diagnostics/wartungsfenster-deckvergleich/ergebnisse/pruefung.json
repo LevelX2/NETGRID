@@ -45,16 +45,15 @@
       "runtime_failure": 2
     },
     "X": {
-      "valid": 1,
-      "pending": 39
+      "valid": 40
     },
     "Y": {
-      "valid": 1,
-      "pending": 39
+      "valid": 39,
+      "runtime_failure": 1
     },
     "HB": {
-      "valid": 1,
-      "pending": 29
+      "valid": 2,
+      "pending": 28
     },
     "HC": {
       "valid": 1,
@@ -111,11 +110,11 @@
     }
   ],
   "outputSha256": {
-    "partien.csv": "bf38d3573c7097290fa0e433250b7fece577ecc8f479cf5e044fc77d707ed37d",
-    "deckwerte.csv": "5568a997349976b4e2da60b703e792fef499cf6dcc90644390beb8e642982558",
-    "profile.csv": "b9050bce8236bb5cd2eccac949771230d933f7d41f05df72584dcf5a5a7d54b6",
-    "paarvergleich.csv": "affdfa731b9671278dda647a9520fdc20dcb0f2dab098f68c69e551acd8e56ae",
+    "partien.csv": "0753f166e43db9c441c7ef3ac84e906dd12564cb21ac8a0589ce4ccf52a52646",
+    "deckwerte.csv": "7ae26dd80ce6093fcd67e2384f85cf7c25016d5c30aac5f818867d8b7c526f16",
+    "profile.csv": "cd5ea077f0b5431eb63b5df6112e371b27e3894d8fe0d39ff88aaa29cdf087c3",
+    "paarvergleich.csv": "45ea374d4c94188df1929ff924ab27ba54ba883a049f2ca0860ac88cfcad98ad",
     "vierer-gewichtet.csv": "fa4e461fe45c54648f27ea826ae98769f4471c2f00d6492efff15a8cdb40b71b",
-    "wechselwirkung.csv": "4814446a1d0308cac512d6e75a9fb61cf94b38f7adfcff2188bd5ea41cb0c77f"
+    "wechselwirkung.csv": "1bdad7c492d0229d3eada134392e8bb7181580840fafb93ef37dba03ff7f363a"
   }
 }
