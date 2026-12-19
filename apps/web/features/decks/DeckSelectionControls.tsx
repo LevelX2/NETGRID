@@ -5,6 +5,7 @@ import { DeckPerformanceButton } from "./DeckPerformance";
 
 import { observeMatchViewport } from "../app-shell/ActiveMatchChrome";
 import {
+  type ReactNode,
   useCallback,
   useEffect,
   useId,
@@ -395,6 +396,76 @@ function DeckSlotPicker({
   );
 }
 
+function DeckSlotControlRow({ children }: { children: ReactNode }) {
+  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
+  const tooltip = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const tip = tooltip.current;
+    if (!tip || !anchor || !anchor.isConnected) return;
+    // Read the accessible name after React has committed the current locale.
+    tip.textContent = anchor.getAttribute("aria-label");
+    tip.showPopover();
+    const update = () => {
+      const box = anchor.getBoundingClientRect();
+      const gap = 8;
+      const left = box.left + (box.width - tip.offsetWidth) / 2;
+      const top =
+        box.bottom + gap + tip.offsetHeight <= window.innerHeight
+          ? box.bottom + gap
+          : box.top - tip.offsetHeight - gap;
+      tip.style.left = `${Math.max(gap, Math.min(left, window.innerWidth - tip.offsetWidth - gap))}px`;
+      tip.style.top = `${Math.max(gap, top)}px`;
+    };
+    const stop = observeMatchViewport(update);
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setAnchor(null);
+    };
+    document.addEventListener("keydown", dismiss);
+    return () => {
+      document.removeEventListener("keydown", dismiss);
+      stop();
+      if (tip.matches(":popover-open")) tip.hidePopover();
+    };
+  }, [anchor, children]);
+
+  return (
+    <div
+      className="deckSlotControlRow"
+      onPointerOver={(event) => {
+        if (event.pointerType === "mouse")
+          setAnchor(
+            event.target instanceof Element
+              ? event.target.closest<HTMLButtonElement>(
+                  "button[data-deck-help]",
+                )
+              : null,
+          );
+      }}
+      onPointerLeave={() => setAnchor(null)}
+      onFocus={(event) => {
+        if (
+          event.target instanceof HTMLButtonElement &&
+          event.target.matches("[data-deck-help]:focus-visible")
+        )
+          setAnchor(event.target);
+      }}
+      onBlur={() => setAnchor(null)}
+      onClickCapture={() => setAnchor(null)}
+    >
+      {children}
+      {anchor && (
+        <span
+          ref={tooltip}
+          role="tooltip"
+          className="deckSlotTooltip"
+          popover="manual"
+        />
+      )}
+    </div>
+  );
+}
+
 export function DeckSlotSelect({
   rulesFormatId,
   requireAiSupported = false,
@@ -503,7 +574,7 @@ export function DeckSlotSelect({
           <span>{label}</span>
         </span>
       </label>
-      <div className="deckSlotControlRow">
+      <DeckSlotControlRow>
         <DeckSlotPicker
           id={selectId}
           label={label}
@@ -567,7 +638,7 @@ export function DeckSlotSelect({
             className={`button deckGuideButton status-${guideControl.status}`}
             type="button"
             disabled={disabled || guideControl.disabled}
-            title={t(`guide.${guideControl.status}`)}
+            data-deck-help=""
             aria-label={t(`guide.${guideControl.status}`)}
             onClick={() => setGuideOpen(true)}
           >
@@ -582,7 +653,7 @@ export function DeckSlotSelect({
             className="button deckTablePreviewButton"
             type="button"
             disabled={disabled}
-            title={t("openOnTable")}
+            data-deck-help=""
             aria-label={t("openOnTable")}
             onClick={() => onOpenStandardDeck(selectedStandardDeckId)}
           >
@@ -595,7 +666,7 @@ export function DeckSlotSelect({
             className="button deckTablePreviewButton"
             type="button"
             disabled={disabled}
-            title={t("editOnTable")}
+            data-deck-help=""
             aria-label={t("editOnTable")}
             onClick={() => onOpenLocalDeck(selectedPersonalDeckId)}
           >
@@ -603,7 +674,7 @@ export function DeckSlotSelect({
             <span className="deckSlotActionText">{t("editOnTable")}</span>
           </button>
         ) : null}
-      </div>
+      </DeckSlotControlRow>
       {guideOpen && guideControl?.guide && selectedStandardSnapshot ? (
         <StandardDeckGuideDialog
           deckName={selectedStandardSnapshot.name}

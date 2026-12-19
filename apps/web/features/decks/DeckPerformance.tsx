@@ -70,7 +70,8 @@ export function DeckPerformanceButton({
         data-deck-performance=""
         aria-haspopup="dialog"
         disabled={disabled}
-        title={t("title")}
+        title={slot ? undefined : t("title")}
+        data-deck-help={slot ? "" : undefined}
         aria-label={t("open", { deck: deck.name })}
         onClick={(e) => {
           e.currentTarget.focus();
