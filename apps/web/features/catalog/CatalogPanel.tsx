@@ -10,6 +10,7 @@ import type { AppLocale } from "../../i18n/locale";
 import {
   ChevronDown,
   ChevronUp,
+  Image as ImageIcon,
   Layers3,
   ListFilter,
   Search,
@@ -26,6 +27,7 @@ import { CatalogCardPreview } from "./CatalogCardPreview";
 import { enrichVisibleCard } from "../cards/card-view-model";
 import { handleCardListKeyDown } from "../cards/card-list-keyboard";
 import { formatCardTypeLine } from "../cards/card-text-lines";
+import { CardSetCover } from "../cards/CardSetCover";
 import { CardSetPicker } from "../cards/CardSetPicker";
 import {
   CATALOG_RARITY_FILTERS,
@@ -175,6 +177,19 @@ export function CatalogPanel({
     detail?.text ?? "",
     cardLanguage,
   );
+  const [showSetCover, setShowSetCover] = useState(true);
+  const selectedSet = SELECTABLE_CARD_SETS.find(
+    (set) => set.setId === selectedCard?.setId,
+  );
+  const setName = selectedSet?.displayNames[locale as AppLocale];
+  const setToggleLabel = setName
+    ? t(showSetCover ? "showSetName" : "showSetCover", { set: setName })
+    : undefined;
+  const setCaption = selectedSet
+    ? showSetCover
+      ? null
+      : setName
+    : detail?.setName;
   const [deckUsageOpen, setDeckUsageOpen] = useState(false);
   useEffect(() => {
     setDeckUsageOpen(false);
@@ -245,6 +260,21 @@ export function CatalogPanel({
     selectedCard && previewCard ? (
       <div className="catalogDetailBody">
         <div className="catalogDetailHead">
+          {selectedSet && (
+            <button
+              type="button"
+              className="catalogSetToggle"
+              title={setToggleLabel}
+              aria-label={setToggleLabel}
+              onClick={() => setShowSetCover((visible) => !visible)}
+            >
+              {showSetCover ? (
+                <CardSetCover set={selectedSet} />
+              ) : (
+                <ImageIcon size={20} aria-hidden="true" />
+              )}
+            </button>
+          )}
           <div>
             <h3>
               {detail ? displayTitle : previewCard.title}
@@ -257,9 +287,9 @@ export function CatalogPanel({
             <p className="meta">
               {t(`sideValue.${selectedCard.side}`)} ·{" "}
               {formatCardTypeLine(selectedCard, classification, locale)}
-              {detail
-                ? ` · ${detail.setName} #${detail.collectorNumber}`
-                : null}
+              {setCaption && ` · ${setCaption}`}
+              {detail &&
+                `${setCaption ? " " : " · "}#${detail.collectorNumber}`}
             </p>
           </div>
           <span className={`sideBadge ${selectedCard.side}`}>
