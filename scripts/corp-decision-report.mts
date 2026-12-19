@@ -16,10 +16,13 @@ import { renderCorpDecisions } from "./lib/corp-decision-markdown.mjs";
 
 // Local, synthetic G2 starts only. Historical scores and winners play no
 // part in either run. The ordinary G2 recording is the control.
-const [file, limit] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const fundingPurposes = args.at(-1) === "--funding-purposes";
+if (fundingPurposes) args.pop();
+const [file, limit] = args;
 assert(
-  file,
-  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz> [actions]",
+  file && args.length <= 2,
+  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz> [actions] [--funding-purposes]",
 );
 const bytes = readFileSync(file);
 const source = JSON.parse(
@@ -53,7 +56,7 @@ if (source.deckHashes)
       source.deckHashes[side],
       "corp_report:deck_changed",
     );
-function run(explain: boolean) {
+function run(explain: boolean, split: boolean) {
   const batches: CorpStrategyBatch[] = [];
   const inputs: string[] = [];
   const commands: string[] = [];
@@ -70,6 +73,7 @@ function run(explain: boolean) {
     corpStrategyCapture: (b) => batches.push(b),
     corpStrategyExperiment: {
       ...G2_REFERENCE,
+      ...(split ? { fundingPurposes: true as const } : {}),
       ...(explain ? { explainDecisions: true as const } : {}),
       evaluate(input) {
         inputs.push(hash(input));
@@ -114,10 +118,10 @@ function run(explain: boolean) {
     batch.study.agendaWindows,
     batch.windows.map((w) => w.domain?.search.strategicChoice),
   ]);
-  return { control, game, batch };
+  return { control, game, batch, commands };
 }
-const baseline = run(false).control;
-const { game, batch, control } = run(true);
+const baseline = run(false, fundingPurposes).control;
+const { game, batch, control, commands } = run(true, fundingPurposes);
 assert.equal(control, baseline, "corp_report:decision_drift");
 const windows = explainCorpDecisions(batch);
 for (const w of windows) {
@@ -133,7 +137,96 @@ for (const w of windows) {
     "corp_report:execution_drift",
   );
 }
-// Compare the historical state hashes only after both current runs have
+// Compare the first differing decision too, never later indices. An
+// identical Engine state can still have a different retained plan.
+function fundingComparison() {
+  const reference = run(true, false);
+  const old = new Map(
+    explainCorpDecisions(reference.batch).map((w) => [w.index, w]),
+  );
+  const count = Math.min(reference.game.actions, game.actions);
+  let common = 0;
+  while (
+    common < count &&
+    commands[common] === reference.commands[common] &&
+    game.actionSequence[common]!.stateHashAfter ===
+      reference.game.actionSequence[common]!.stateHashAfter
+  )
+    common++;
+  const changedAction = common < count ? common : null;
+  const rows = [];
+  let changedPlan: number | null = null;
+  for (const w of windows) {
+    if (w.index >= count || w.index > common) break;
+    const b = old.get(w.index);
+    assert(b && b.version === w.version, "corp_report:pair_binding");
+    const before = b.execution.resolution;
+    const after = w.execution.resolution;
+    const samePlan =
+      before.kind === after.kind &&
+      (before.kind !== "plan" ||
+        (after.kind === "plan" &&
+          before.planId === after.planId &&
+          before.candidateId === after.candidateId &&
+          before.stepId === after.stepId));
+    if (!samePlan && changedPlan === null) changedPlan = w.index;
+    const d = w.decision;
+    if (!d) continue;
+    const credits = d.options.filter((o) => o.command === "gain_credit");
+    const split = credits.filter((o) =>
+      credits.some((p) => p !== o && p.binding.action === o.binding.action),
+    );
+    if (!split.length) continue;
+    assert(
+      new Set(split.map((o) => o.binding.action)).size === 1,
+      "corp_report:multiple_credit_commands",
+    );
+    const paths = split.map((o) => {
+      const best = w.observation.previews
+        .filter((p) => p.option === o.index && p.preferred)
+        .at(-1);
+      if (!o.projected?.length) return null;
+      assert.deepEqual(
+        best?.path,
+        o.projected.map((s) => s.type),
+        "corp_report:credit_path",
+      );
+      return hash([o.projected, best!.followUps, o.stop, o.after]);
+    });
+    rows.push({
+      index: w.index,
+      previousOffers: b.decision?.options.length ?? 0,
+      offers: d.options.length,
+      creditOptions: split.length,
+      evaluated: d.evaluated,
+      sameProjection: paths.includes(null) ? null : new Set(paths).size === 1,
+      creditOnly: split.every(
+        (o) =>
+          !!o.projected?.length &&
+          o.projected.every((step) => step.type === "gain_credit"),
+      ),
+      limited: d.options.some((o) => o.limited),
+      newlyEvaluated: !b.decision?.evaluated && d.evaluated,
+      measurable: d.evaluated && !d.open.length,
+      differentValues:
+        d.evaluated &&
+        !d.open.length &&
+        new Set(split.map((o) => o.value)).size > 1,
+      samePlan,
+      sameCommand: commands[w.index] === reference.commands[w.index],
+    });
+  }
+  return {
+    referenceControl: reference.control,
+    referenceActions: reference.game.actions,
+    common,
+    changedAction,
+    changedPlan,
+    rows,
+  };
+}
+const comparison = fundingPurposes ? fundingComparison() : undefined;
+// Compare the historical state hashes only after the current runs have
 // finished. The first deviation ends the shared historical prefix.
 function archiveComparison() {
   if (!Array.isArray(source.actions)) return;
@@ -170,12 +263,15 @@ const report = {
   finalHash: game.finalStateHash,
   termination: game.terminationKind,
   archive: archiveComparison(),
+  ...(comparison ? { comparison } : {}),
   windows,
 };
 const markdown = renderCorpDecisions(report);
 const parent = resolve("docs/Berichte");
 mkdirSync(parent, { recursive: true });
-const output = mkdtempSync(join(parent, "Corp-Planvergleich-"));
+const output = mkdtempSync(
+  join(parent, fundingPurposes ? "Corp-Geldauftraege-" : "Corp-Planvergleich-"),
+);
 writeFileSync(join(output, "Entscheidungen.json"), JSON.stringify(report), {
   flag: "wx",
 });

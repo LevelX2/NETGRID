@@ -279,6 +279,11 @@ Die [private Entscheidungsdiagnose](corp-decision-diagnostics.md) verbindet
 die fachlichen Ausschlüsse mit der Vorauswahl, den einzelnen Wertbeiträgen,
 der Prüfung laufender Aufträge und dem bestätigten Engine-Befehl.
 
+Der [Versuch mit getrennten Geldaufträgen](corp-decision-diagnostics.md#ein-geldklick-für-mehrere-zwecke)
+erhält mehrere belegte Empfänger einer Grundgeldaktion. Der Ausführer
+bleibt `corp.economy`. Die Regel gilt ausschließlich für diesen
+Simulatorversuch. Die bisherige Vergleichsgruppe B bleibt reproduzierbar.
+
 `simulateAiGame` benötigt für `corpStrategyExperiment` den privaten
 `corpStrategyCapture`. Mit `mode: "observe"` wird nur erfasst. Mit
 `mode: "evaluate"` erhält die Funktion `evaluate` alle freien Vergleiche

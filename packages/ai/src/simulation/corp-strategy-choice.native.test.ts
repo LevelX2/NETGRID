@@ -1601,6 +1601,121 @@ describe("Corp strategic offer comparison before commitment", () => {
       );
     },
   );
+  it(
+    "compares two HQ funding recipients and liquidity, then executes exactly one basic credit",
+    { timeout: 120000 },
+    () => {
+      const initial = "1b06e82190c5d6523990756e8707fbd3";
+      const index = 32;
+      const decks = {
+        corp: deck("standard_corp_chrome_rush_bureau"),
+        runner: deck("standard_runner_ice_destruction_runner"),
+      };
+      const config = {
+        ...receipts,
+        earlyDefense: true,
+        defenseVariants: true,
+        planReview: true,
+        goalPressure: true,
+        explainDecisions: true,
+      } as const;
+      const expanded = { ...config, fundingPurposes: true } as const;
+      const baseline = run(config, initial, decks, index + 2);
+      const trial = run(expanded, initial, decks, index + 2);
+      const previous = baseline.choices.find((c) => c.index === index)!;
+      expect(previous.block).toBe("single_purpose");
+      const calls = trial.choices.filter((c) => c.values);
+      const call = calls.findIndex((c) => c.index === index);
+      expect(call).toBeGreaterThanOrEqual(0);
+      const choice = calls[call]!;
+      const command = previous.bindings[previous.selected]!.action;
+      expect(choice.bindings).toHaveLength(3);
+      expect(new Set(choice.bindings.map((b) => b.action))).toEqual(
+        new Set([command]),
+      );
+      expect(new Set(choice.bindings.map((b) => b.invocation)).size).toBe(1);
+      expect(new Set(choice.bindings.map((b) => b.need)).size).toBe(3);
+      expect(
+        new Set(choice.bindings.flatMap((b) => b.fundedCard?.copy ?? [])).size,
+      ).toBe(2);
+      const targets = choice.options.map((o) => o.funding!.target);
+      expect(targets).toEqual(expect.arrayContaining([2, 4, 5]));
+      const small = targets.indexOf(2);
+      expect(targets[choice.reference]).toBe(4);
+      expect(choice.selected).toBe(choice.reference);
+      expect(choice.values).toEqual([9, 9, 9]);
+      expect(choice.options[targets.indexOf(5)]!.funding!.kind).toBe(
+        "liquidity",
+      );
+      let nodes = 0;
+      for (const o of choice.options) {
+        expect(o.funding).toMatchObject({ gain: 1, balance: 2 });
+        const preview = o.outlook!;
+        expect(preview.steps[0]).toMatchObject({
+          type: "gain_credit",
+          cashAfter: 2,
+          clicksAfter: 2,
+        });
+        nodes += preview.nodes;
+        if (o.funding!.kind === "defense") {
+          expect(o.site).toBe("hq");
+          expect(
+            preview.review!.refused.some(
+              (r) => r.reason === "defense_recipient_changed",
+            ),
+          ).toBe(true);
+        }
+      }
+      expect(nodes).toBeLessThanOrEqual(24);
+      let current = 0;
+      const changed = run(
+        {
+          ...expanded,
+          evaluate(input) {
+            if (current++ !== call)
+              return evaluateDeterministicCorpStrategy(input);
+            expect(input.alternatives).toEqual(choice.options);
+            for (const b of choice.bindings) {
+              if (b.fundedCard)
+                expect(JSON.stringify(input)).not.toContain(b.fundedCard.copy);
+            }
+            return input.alternatives.map((_, i) => (i === small ? 10 : 0));
+          },
+        },
+        initial,
+        decks,
+        index + 2,
+      );
+      const selected = changed.choices.find((c) => c.index === index)!;
+      expect(selected.selected).toBe(small);
+      const recipient = choice.bindings[small]!;
+      expect(selected.bindings[selected.selected]).toEqual(recipient);
+      const windows = explainCorpDecisions(changed.batch);
+      expect(windows.find((w) => w.index === index)!.execution).toMatchObject({
+        action: command,
+        command: "gain_credit",
+        resolution: {
+          candidateId: recipient.candidate,
+          planId: recipient.plan,
+        },
+      });
+      const prefix = (sample: ReturnType<typeof run>) =>
+        sample.game.actionSequence
+          .slice(0, index + 1)
+          .map((a) => a.stateHashAfter);
+      expect(prefix(changed)).toEqual(prefix(baseline));
+      expect(prefix(trial)).toEqual(prefix(baseline));
+      expect(windows.find((w) => w.index === index + 1)).toMatchObject({
+        credits: 2,
+        clicks: 2,
+      });
+      // Same command on the next click is no evidence that the old
+      // defense order is still offered under that recipient.
+      expect(
+        trial.batch.positionReviews!.find((r) => r.origin === index),
+      ).toMatchObject({ reason: "not_offered", offered: null, matched: true });
+    },
+  );
   it("compares additional funded ICE routes", { timeout: 120000 }, () => {
     const config = { ...receipts, earlyDefense: true } as const;
     const decks = {
@@ -1684,6 +1799,9 @@ describe("Corp strategic offer comparison before commitment", () => {
     expect(() => run({ ...receipts, defenseVariants: true })).toThrow(
       "corp_strategy:experiment_config",
     );
+    expect(() =>
+      run({ ...receipts, earlyDefense: true, fundingPurposes: true }),
+    ).toThrow("corp_strategy:experiment_config");
     expect(() => run(unmeasured)).toThrow("corp_strategy:experiment_config");
     expect(() => run({ ...followUp, earlyDefense: true })).toThrow(
       "corp_strategy:experiment_config",

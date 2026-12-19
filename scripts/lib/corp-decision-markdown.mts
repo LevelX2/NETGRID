@@ -132,6 +132,7 @@ const labels: Record<string, string> = {
   cover_cost: "Schutzkosten derselben Zentrale",
   equal: "Kein Unterschied bei den geprüften Merkmalen",
   score_recipient_changed: "Wechsel des Wertungsprojekts",
+  defense_recipient_changed: "Anderes ICE oder anderes Schutzziel",
   continued: "Auftrag beibehalten",
   better_line: "Besserer Weg",
   safer_tie: "Sicherere Folge bei Gleichstand",
@@ -192,6 +193,25 @@ function verdict(w: W) {
       : "Geteilte Spitze";
   return "Höchster Punktwert";
 }
+function funding(o: D["options"][number]) {
+  const f = o.funding;
+  if (!f || o.command !== "gain_credit") return "";
+  const card = o.binding.fundedCard;
+  return (
+    " · " +
+    cell(
+      [
+        card && [card.title, "(" + card.copy + ")"].filter(Boolean).join(" "),
+        o.binding.site && label(o.binding.site),
+        "+" + f.gain + " auf " + f.balance,
+        f.target !== null && "Ziel " + f.target,
+        f.remaining !== null && "fehlend " + f.remaining,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    )
+  );
+}
 function explainChoice(w: W, d: D, lines: string[]) {
   const chosen = d.options[d.selected]!;
   const active = d.origins.filter(
@@ -248,6 +268,7 @@ function explainChoice(w: W, d: D, lines: string[]) {
         label(o.goal) +
         " · " +
         label(o.provider) +
+        funding(o) +
         " | " +
         cell(action(w, o.binding.action)) +
         " | " +
@@ -257,9 +278,9 @@ function explainChoice(w: W, d: D, lines: string[]) {
           : "") +
         (o.limited ? " · Suche begrenzt" : "") +
         " | " +
-        (o.value ?? "–") +
+        (d.open.length && d.evaluated ? "Enthaltung" : (o.value ?? "–")) +
         " | " +
-        (o.behind ?? "–") +
+        (d.open.length ? "–" : (o.behind ?? "–")) +
         " |",
     );
   }
@@ -359,7 +380,11 @@ function details(w: W) {
         " · " +
         label(r.reason) +
         " · " +
-        (r.matched ? "ausgeführt" : "abweichende Ausführung") +
+        (r.matched
+          ? r.reason === "not_offered"
+            ? "gleicher Befehl und Verbrauch, anderer Auftrag"
+            : "Befehl und Verbrauch bestätigt"
+          : "abweichende Ausführung") +
         ".",
     );
   const cuts: string[] = [];
@@ -441,10 +466,98 @@ function details(w: W) {
   );
   return lines.join("\n");
 }
+type FundingComparison = {
+  referenceActions: number;
+  common: number;
+  changedAction: number | null;
+  changedPlan: number | null;
+  rows: {
+    index: number;
+    previousOffers: number;
+    offers: number;
+    creditOptions: number;
+    evaluated: boolean;
+    sameProjection: boolean | null;
+    creditOnly: boolean;
+    limited: boolean;
+    newlyEvaluated: boolean;
+    measurable: boolean;
+    differentValues: boolean;
+    samePlan: boolean;
+    sameCommand: boolean;
+  }[];
+};
+function fundingSection(c: FundingComparison) {
+  const { rows } = c;
+  return [
+    "## Getrennte Aufträge für denselben Geldklick",
+    "",
+    "Der zusätzliche Referenzlauf mit der bisherigen Auswahl von B umfasste " +
+      c.referenceActions +
+      " Aktionen. Für die ersten " +
+      c.common +
+      " stimmen Befehl und anschließender Zustand überein." +
+      (c.changedAction === null
+        ? ""
+        : " Erste Abweichung bei Aktion " + c.changedAction + ".") +
+      (c.changedPlan === null
+        ? " Im vergleichbaren Abschnitt blieb die Auftragsbindung gleich."
+        : " Erste andere Auftragsbindung bei Aktion " +
+          c.changedPlan +
+          ". Ab hier kann die Planhistorie abweichen."),
+    "",
+    "In " +
+      rows.length +
+      " Fenstern gab es mehrere Zwecke für dasselbe Grundgeld. In " +
+      rows.filter((x) => x.newlyEvaluated).length +
+      " davon kam es erstmals zu einer Bewertung, in " +
+      rows.filter((x) => x.differentValues).length +
+      " erhielten die Geldzwecke unterschiedliche Werte.",
+    "",
+    "Die Folge umfasst die projizierten Schritte, die zugehörigen Ziele, den Endgrund und die sichtbare Endstellung. Verglichen werden die jeweils bevorzugten Vorschauen innerhalb des gemeinsamen Suchbudgets.",
+    "",
+    ...(rows.length
+      ? [
+          "| Aktion | Angebote B → Versuch | Geldzwecke | Beste Folge | Geldwerte | Befehl | Auftrag |",
+          "| ---: | ---: | ---: | --- | --- | --- | --- |",
+          ...rows.map(
+            (r) =>
+              "| " +
+              [
+                r.index,
+                r.previousOffers + " → " + r.offers,
+                r.creditOptions,
+                (r.sameProjection === null
+                  ? "unbekannt"
+                  : !r.sameProjection
+                    ? "verschieden"
+                    : r.creditOnly
+                      ? "gleich, nur Geld"
+                      : "gleich") + (r.limited ? " · begrenzt" : ""),
+                !r.evaluated
+                  ? "keine Bewertung"
+                  : !r.measurable
+                    ? "offen"
+                    : r.differentValues
+                      ? "verschieden"
+                      : "gleich",
+                r.sameCommand ? "gleich" : "anders",
+                r.samePlan ? "gleich" : "anders",
+              ].join(" | ") +
+              " |",
+          ),
+          "",
+        ]
+      : []),
+    "## Verlauf des Versuchs",
+    "",
+  ];
+}
 export function renderCorpDecisions(d: {
   start: string;
   version: string;
   actions: number;
+  comparison?: FundingComparison;
   archive?:
     | {
         equalActions: number;
@@ -464,8 +577,9 @@ export function renderCorpDecisions(d: {
       d.version.slice(0, 10) +
       "` · private Diagnose",
     "",
-    "Beide Läufe stimmen bei Befehlen, Bewertungsdaten, Bindungen und Zustandsprüfsummen überein. Replays geprüft.",
+    "Die Läufe mit und ohne Diagnose stimmen bei Befehlen, Bewertungsdaten, Bindungen und Zustandsprüfsummen überein. Replays geprüft.",
     "",
+    ...(d.comparison ? fundingSection(d.comparison) : []),
     ...(d.archive
       ? [
           "Im Vergleich zum gespeicherten Verlauf stimmen die ersten " +

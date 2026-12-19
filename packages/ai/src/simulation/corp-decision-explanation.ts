@@ -81,6 +81,7 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
       provider: o.provider,
       command: o.forecast.steps[0]!.use,
       cost: o.immediate,
+      funding: o.funding,
       projected: outlook?.steps ?? null,
       stop: outlook?.stop ?? null,
       limited: outlook?.limited ?? null,

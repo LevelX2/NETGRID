@@ -1,4 +1,5 @@
 import { centralCover } from "./corp-position-tie";
+import { basicCreditPurpose, fundedCard } from "./corp-funding-orders";
 import { observeHead, observeLine } from "./corp-decision-observation";
 import {
   positionOutlooks,
@@ -68,6 +69,8 @@ export type CorpStrategyExperiment =
       incomeActions?: true;
       earlyDefense?: true;
       defenseVariants?: true;
+      /** Private portfolio trial. A single legal credit may have separate recipients. */
+      fundingPurposes?: true;
       planReview?: true;
       goalPressure?: true;
       evaluate: CorpStrategicEvaluator;
@@ -90,6 +93,7 @@ export type CorpStrategyRequest = {
   incomeActions?: true;
   earlyDefense?: true;
   defenseVariants?: true;
+  fundingPurposes?: true;
   planCheck?: import("./corp-position-search").PlanCheck;
   goalPressure?: true;
   protectionTrial?:
@@ -228,6 +232,12 @@ export function compareCorpStrategies(
               ? "obligations"
               : null;
   const alternatives = new Map<string, typeof reference>();
+  // Admission runs before the scheduler decides whether to reopen a
+  // single-command comparison. Only the free pass may call the evaluator.
+  const purposes =
+    request.fundingPurposes && portfolio && !restriction
+      ? new Map<typeof reference, string>()
+      : undefined;
   const rejected: { candidate: string; reason: string }[] = [];
   const seen = new Set<string>();
   const original = new Set(search.lines.map((l) => l.lineId));
@@ -272,11 +282,25 @@ export function compareCorpStrategies(
       if (source !== s)
         observation.heads.push({ ...observeHead(h), stage: "additional" });
     }
+    // The first eligible head still owns the command. Only another exact
+    // funding contract for the same basic action can add an option.
+    const incumbent = alternatives.get(item.binding.action);
+    const purpose = purposes
+      ? basicCreditPurpose(input, source.funding.get(id), item.binding)
+      : undefined;
+    const split =
+      incumbent &&
+      purpose !== undefined &&
+      purposes!.has(incumbent) &&
+      purposes!.get(incumbent) !== purpose &&
+      incumbent.binding.invocation === item.binding.invocation;
     const why =
       restriction ??
       (mid &&
       (!core(item.option.role) ||
-        (line !== first && item.binding.action === reference.binding.action))
+        (line !== first &&
+          !split &&
+          item.binding.action === reference.binding.action))
         ? "outside_midgame"
         : (
               mid
@@ -302,6 +326,7 @@ export function compareCorpStrategies(
       if (
         !restriction &&
         mid &&
+        !split &&
         core(item.option.role) &&
         item.binding.action === reference.binding.action
       )
@@ -313,10 +338,10 @@ export function compareCorpStrategies(
       rejected.push({ candidate: id, reason: why });
       continue;
     }
-    // A counterfactual needs a distinct executable command. Compare
-    // economics and card interactions before merging equivalent routes.
     const goal = portfolio
-      ? item.binding.action
+      ? split
+        ? JSON.stringify([item.binding.action, purpose])
+        : item.binding.action
       : task
         ? item.option.role
         : strategicPurpose(item);
@@ -337,6 +362,7 @@ export function compareCorpStrategies(
       });
       continue;
     }
+    if (purpose !== undefined) purposes!.set(item, purpose);
     alternatives.set(goal, item);
   }
   for (const o of s.offers) {
@@ -387,6 +413,17 @@ export function compareCorpStrategies(
     // have identical public strategy features. No identifier reaches facts.
     if (request.plan?.installation?.action === item.binding.action)
       key += "#requested";
+    // Equal visible features can precede different owner-checked paths.
+    // Keep these siblings in insertion order without sorting by private IDs.
+    const prior = distinct.get(key);
+    if (
+      prior &&
+      purposes?.has(item) &&
+      purposes.has(prior) &&
+      prior.binding.action === item.binding.action &&
+      purposes.get(item) !== purposes.get(prior)
+    )
+      key += "#purpose" + distinct.size;
     if (distinct.has(key)) {
       observation?.merged.push({
         candidate: item.binding.candidate,
@@ -457,6 +494,7 @@ export function compareCorpStrategies(
           request.planCheck,
           request.goalPressure,
           observation,
+          purposes,
         )
       : undefined;
   const facts: CorpStrategicInput = {
@@ -509,6 +547,7 @@ export function compareCorpStrategies(
             (a) => a.actionId === x.binding.action,
           )!,
           role: x.option.role,
+          ...(purposes?.has(x) ? { fundingPurpose: purposes.get(x)! } : {}),
           outlook: outlooks[i]!,
           cover: centralCover(x.option),
         })),
@@ -533,6 +572,14 @@ export function compareCorpStrategies(
       options: facts.alternatives,
       bindings: entries.map((x) => ({
         ...x.binding,
+        ...(purposes?.has(x)
+          ? {
+              fundedCard: fundedCard(
+                input,
+                s.funding.get(x.binding.candidate)!,
+              ),
+            }
+          : {}),
         fromFront: original.has(x.binding.line),
         ...additionalLines
           .filter((b) => b.line === selectedLines.get(x))
