@@ -1,4 +1,29 @@
 {
+  "MatchRail": {
+    "preview": "Aperçu de carte",
+    "chronicle": "Journal de partie",
+    "chat": "Discussion",
+    "layout": "Disposition des fenêtres",
+    "expand": "Développer la section {panel}",
+    "collapse": "Réduire la section {panel}",
+    "detach": "Détacher la section {panel}",
+    "dock": "Réintégrer la section {panel}",
+    "dockAll": "Réintégrer toutes les fenêtres",
+    "reset": "Réinitialiser la disposition",
+    "preferred": "Détachée précédemment",
+    "resizeWidth": "Ajuster la largeur de la barre latérale",
+    "resizeHeight": "Ajuster la hauteur des sections {above} et {below}",
+    "blocked": "Le navigateur a bloqué la fenêtre « {panel} ». La section reste accessible dans la barre latérale.",
+    "close": "Fermer",
+    "unread": "{count, plural, one {Un message non lu} other {# messages non lus}}",
+    "empty": "Discutez avec votre adversaire pendant la partie.",
+    "placeholder": "Écrire un message",
+    "send": "Envoyer",
+    "failed": "Échec de l’envoi. Veuillez renvoyer le message.",
+    "syncFailed": "Échec de la synchronisation de la discussion.",
+    "disconnected": "En attente de connexion à la discussion…",
+    "retry": "Réessayer"
+  },
   "IssueReport": {
     "title": "Signaler un bug",
     "close": "Fermer",
@@ -299,7 +324,7 @@
         "cardSize": "Taille des cartes",
         "appearance": "Palette de couleurs",
         "pacing": "Rythme de l’IA",
-        "cardPreview": "Zone des cartes",
+        "matchRail": "Barre latérale",
         "matchSetup": "Configuration de la partie",
         "displayName": "Nom affiché",
         "other": "Paramètres"
@@ -358,7 +383,7 @@
       "showMatchStatus": "Jeu actif : afficher le statut",
       "showTopbar": "Afficher la barre NETGRID",
       "hideTopbar": "Masquer la barre NETGRID",
-      "cycleChronicle": "Chronique : {current}. Passer à {next}.",
+      "cycleChronicle": "Barre latérale ({current}) – passer à « {next} »",
       "chronicleWidths": {
         "off": "Masquée",
         "wide": "Large",

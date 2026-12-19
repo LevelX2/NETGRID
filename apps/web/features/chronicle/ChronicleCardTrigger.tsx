@@ -209,8 +209,8 @@ export function ChronicleCardTrigger({
     );
   };
 
-  const computedTooltipMaxWidth = (): number => {
-    const viewportLimit = Math.max(160, window.innerWidth - 32);
+  const computedTooltipMaxWidth = (view: Window): number => {
+    const viewportLimit = Math.max(160, view.innerWidth - 32);
     const unscaled = showImageTooltip ? 220 : 300;
     return Math.min(Math.round(unscaled * tooltipScale), viewportLimit);
   };
@@ -219,17 +219,18 @@ export function ChronicleCardTrigger({
     const element = triggerRef.current;
     if (!element) return;
     const rect = element.getBoundingClientRect();
-    const spaceBelow = window.innerHeight - rect.bottom;
+    const view = element.ownerDocument.defaultView!;
+    const spaceBelow = view.innerHeight - rect.bottom;
     const spaceAbove = rect.top;
     const tooltipHeight = estimatedTooltipHeight();
     const nextPlacement =
       spaceBelow < tooltipHeight && spaceAbove > spaceBelow ? "above" : "below";
     if (tooltipEnabled) {
-      const tooltipMaxWidth = computedTooltipMaxWidth();
+      const tooltipMaxWidth = computedTooltipMaxWidth(view);
       const margin = 16;
       const left = Math.max(
         margin,
-        Math.min(rect.left + 6, window.innerWidth - tooltipMaxWidth - margin),
+        Math.min(rect.left + 6, view.innerWidth - tooltipMaxWidth - margin),
       );
       const tooltipSizeStyle = showImageTooltip
         ? { width: `${tooltipMaxWidth}px`, maxWidth: `${tooltipMaxWidth}px` }
@@ -259,7 +260,7 @@ export function ChronicleCardTrigger({
   const openTouchTooltip = () => {
     hover.close();
     setTooltipFocusVisible(true);
-    window.dispatchEvent(
+    triggerRef.current?.ownerDocument.defaultView?.dispatchEvent(
       new CustomEvent(CARD_TOOLTIP_PIN_EVENT, {
         detail: { ownerId: tooltipOwnerId },
       }),
@@ -288,7 +289,14 @@ export function ChronicleCardTrigger({
 
   useEffect(() => {
     if (!showTooltip) return;
+    const view = triggerRef.current?.ownerDocument.defaultView;
     updateTooltipPlacement();
+    view?.addEventListener("resize", updateTooltipPlacement);
+    view?.addEventListener("scroll", updateTooltipPlacement, true);
+    return () => {
+      view?.removeEventListener("resize", updateTooltipPlacement);
+      view?.removeEventListener("scroll", updateTooltipPlacement, true);
+    };
   }, [showTooltip, tooltipMode, tooltipContentMode]);
 
   useEffect(() => {
@@ -300,9 +308,10 @@ export function ChronicleCardTrigger({
       if (ownerId === tooltipOwnerId) return;
       closeTooltip();
     };
-    window.addEventListener(CARD_TOOLTIP_PIN_EVENT, closeWhenOtherTooltipOpens);
+    const view = triggerRef.current?.ownerDocument.defaultView;
+    view?.addEventListener(CARD_TOOLTIP_PIN_EVENT, closeWhenOtherTooltipOpens);
     return () =>
-      window.removeEventListener(
+      view?.removeEventListener(
         CARD_TOOLTIP_PIN_EVENT,
         closeWhenOtherTooltipOpens,
       );
@@ -310,20 +319,22 @@ export function ChronicleCardTrigger({
 
   useEffect(() => {
     if (!tooltipFocusVisible) return;
+    const view = triggerRef.current?.ownerDocument.defaultView;
+    if (!view) return;
     const closeFocusedTooltipOnOutsidePointer = (event: PointerEvent) => {
       const target = event.target;
-      if (!(target instanceof Node)) return;
+      if (!(target instanceof view.Node)) return;
       const triggerElement = triggerRef.current;
       if (triggerElement?.contains(target)) return;
       closeTooltip();
     };
-    window.addEventListener(
+    view.addEventListener(
       "pointerdown",
       closeFocusedTooltipOnOutsidePointer,
       true,
     );
     return () =>
-      window.removeEventListener(
+      view.removeEventListener(
         "pointerdown",
         closeFocusedTooltipOnOutsidePointer,
         true,

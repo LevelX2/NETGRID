@@ -8,8 +8,9 @@
 }
 
 .matchStatusRow {
+  --topbar-toggle-width: 28px;
   display: flex;
-  flex: 0 0 28px;
+  flex: 0 0 var(--topbar-toggle-width);
   background: var(--panel);
 }
 
@@ -18,7 +19,14 @@
 }
 
 .matchTopbarToggle {
-  flex: 0 0 28px;
+  flex: 0 0 var(--topbar-toggle-width);
+  min-width: 0;
+  flex-direction: column;
+}
+
+.matchTopbarToggle:has(.chatUnread) {
+  gap: 1px;
+  min-height: 36px;
 }
 
 /* Without a second bar, share the open header's row. */
@@ -183,9 +191,9 @@
   .main.chronicle-wide,
   .main.chronicle-medium,
   .main.chronicle-narrow {
-    grid-template-columns: var(--side-column) minmax(0, 1fr) var(
-        --chronicle-width
-      );
+    grid-template-columns:
+      var(--side-column) minmax(0, 1fr)
+      clamp(240px, var(--custom-rail-width, var(--chronicle-width)), 43vw);
   }
 }
 
@@ -277,31 +285,6 @@
 }
 
 @media (min-width: 1181px) and (min-height: 640px) {
-  .activeMatch .main:not(.rightRailCollapsed) > .rightRail {
-    --preview-height: max(86px, calc(var(--rail-height) - 320px));
-    display: flex;
-    flex-direction: column;
-    max-height: var(--rail-height);
-  }
-  .activeMatch .rightRail > .section {
-    flex: none;
-  }
-  .activeMatch .rightRail .previewModeShell {
-    max-height: var(--preview-height);
-    overflow: auto;
-  }
-  .activeMatch .rightRail .previewModeShell .card.withImage {
-    min-height: 0;
-    width: min(100%, calc(var(--preview-height) * 0.7));
-    justify-self: center;
-    margin-inline: auto;
-  }
-  .activeMatch .rightRail .chroniclePanel:not(.collapsed) {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    flex: 1 1 auto;
-  }
   .activeMatch .rightRail .chronicleList {
     min-height: 0;
     max-height: none;

@@ -13,6 +13,7 @@ const areas: Record<string, keyof typeof messages.Settings.storage.areas> = {
   [keys.CARD_IMAGE_SKIN_SETTINGS_STORAGE_KEY]: "cardImages",
   [keys.CARD_TOOLTIP_SETTINGS_STORAGE_KEY]: "cardTooltips",
   [keys.CHRONICLE_DETAIL_MODE_STORAGE_KEY]: "chronicle",
+  [keys.MATCH_RAIL_LAYOUT_KEY]: "matchRail",
   [keys.AUDIO_STORAGE_KEY]: "audio",
   [keys.ACTION_CUE_SETTINGS_STORAGE_KEY]: "actionCues",
   [keys.ACTION_CUE_POSITION_STORAGE_KEY]: "cuePosition",
@@ -35,11 +36,7 @@ export function PreferenceStorageNotice({
     <section className="notice" role="alert" aria-label={t("title")}>
       <strong>{t("title")}</strong>
       {issues.map((issue) => {
-        const area = issue.key.startsWith(
-          keys.CARD_PREVIEW_COLLAPSED_STORAGE_PREFIX,
-        )
-          ? "cardPreview"
-          : (areas[issue.key] ?? "other");
+        const area = areas[issue.key] ?? "other";
         return (
           <div key={issue.key}>
             <p>
