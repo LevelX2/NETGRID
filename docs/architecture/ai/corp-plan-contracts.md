@@ -2860,6 +2860,16 @@ Executor, unveränderte Eingaben, tatsächliche Anwendung und Replay sind
 geprüft. Historische StateHash-Fixtures ersetzen diesen aktuellen Nachweis
 nicht.
 
+Ein ausdrücklich mit null gehosteten ICE quotierter Programm-Trash-Unterpunkt
+ist für den Zugriffspfad ohne Wirkung: Die Engine bietet keine Zahlung an.
+Die KI behält den Unterpunkt an seiner ursprünglichen Position im
+Begegnungspaket und bewertet die übrigen Subroutinen unverändert. Positiver
+oder fehlender Vorrat ist kein Nachweis für Wirkungslosigkeit und bleibt ohne
+entsprechendes Modell unbekannt. Die native Regression
+`from-prototype-to-production.native.test.ts` prüft die Defense-Fortsetzung
+mit einem solchen Schrottfresser in HQ bis zur Installation zum gequoteten
+Preis und zum Replay.
+
 Experimenteller Wartungsschutz wird als konditionale Vorbereitung im vorhandenen
 Defense-Portfolio bewertet. `maintenance-preparation.ts` bindet den aktuellen
 Zugriffsschutz aus `maintenance.accessProtection`. Ein reiner Reparaturvertrag
@@ -6771,7 +6781,15 @@ aktuelle Wertungsaktion durch ihren normalen Übergang und Checkpoint bis vor
 die Ziehwahl. Alle angebotenen Mengen erhalten Bruttobedarf, Rückführung,
 Nettoverbrauch und vollständige folgende Pflichtziehung aus
 `corpDrawCountFacts`; Handlimit und Vorräte stammen aus diesem Nachherzustand.
-Eine weitere Reaktion oder Informationsgrenze bleibt ausdrücklich unbekannt.
+Beim genauen Runner-Fenster für die soeben gewertete Agenda darf die Engine
+ausschließlich den regulären Pass als Bedingung für die Ziehquote projizieren.
+Die Quote behauptet weder, dass der Runner passt, noch ob er überhaupt
+eine bezahlte Bonusverhinderung besitzt. Der Score-Executor bindet dafür
+die spätere Choice-Version einschließlich der einen Runner-Aktion; nur
+die tatsächlich wieder geöffnete Ziehwahl derselben Agenda darf den
+vorgeplanten Wert materialisieren. Wird der Bonus verhindert, entsteht
+keine Ziehwahl. Andere Reaktionen oder Informationsgrenzen bleiben
+ausdrücklich unbekannt.
 Der Score-Owner wählt die größte in diese Grenzen passende positive Menge,
 andernfalls den expliziten Verzicht. Null behauptet keine sichere spätere
 Pflichtziehung bei einem bereits zu kleinen Deck und löst keinen Ziehersatz

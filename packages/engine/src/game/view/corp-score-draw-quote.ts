@@ -11,6 +11,7 @@ import { corpDrawCountFacts } from "./corp-draw-count-facts";
 export function visibleCorpScoreDrawQuote(
   state: GameState,
   action: LegalAction,
+  runnerOffers: (state: GameState) => readonly LegalAction[],
 ): LegalAction["corpScoreDrawQuote"] {
   if (action.side !== "corp" || action.type !== "score_agenda") return;
   const source = state.cardInstances[action.source];
@@ -24,9 +25,35 @@ export function visibleCorpScoreDrawQuote(
     stateVersion: state.stateVersion,
     sourceCardInstanceId: source.instanceId,
     sourceDefinitionId: source.definitionId,
-    assumption: "after_current_score_before_draw" as const,
+    assumption: "after_current_score_before_draw" as NonNullable<
+      LegalAction["corpScoreDrawQuote"]
+    >["assumption"],
   };
-  const after = projectLegalActionForQuote(state, action);
+  let after = projectLegalActionForQuote(state, action);
+  const response = after.pendingChoice;
+  if (
+    response?.source === "scored_agenda.runner_bonus_response" &&
+    response.side === "runner" &&
+    response.sourceCardInstanceId === source.instanceId &&
+    response.scoredAgendaRunnerResponse?.agendaBefore.instanceId ===
+      source.instanceId
+  ) {
+    // Passing is always public. Never quote whether the Runner has an
+    // interrupt, and never predict which option the Runner will submit.
+    const passAction = runnerOffers(after).find(
+      (offer) =>
+        offer.type === "resolve_choice" &&
+        offer.choiceRequirements?.[0]?.choiceId === response.choiceId &&
+        offer.choiceRequirements[0].optionIds.includes("pass"),
+    );
+    if (!passAction)
+      return { ...binding, complete: false, reason: "score_response_required" };
+    after = projectLegalActionForQuote(after, passAction, {
+      choiceId: response.choiceId,
+      selectedOptionIds: ["pass"],
+    });
+    binding.assumption = "after_runner_score_bonus_pass_before_draw";
+  }
   if (after.winner)
     return { ...binding, complete: false, reason: "terminal_score" };
   if (installationQuotePrivateBoundaryCrossed(state, after, source.instanceId))

@@ -1115,6 +1115,15 @@ function catalogMechanicsContradictDirectSubroutines(
 function supportedSubroutine(
   subroutine: CardPlanningSubroutine | VisibleEffectiveSubroutine,
 ): boolean {
+  // The Engine offers no trash target without an ICE to burn. Keep the
+  // quoted no-op in the encounter packet so its index and the other
+  // subroutines remain bound. Positive or missing stock is not this case.
+  if (subroutine.type === "corp_burn_hosted_ice_trash_program") {
+    return (
+      "publicHostedIceForProgramTrash" in subroutine &&
+      subroutine.publicHostedIceForProgramTrash === 0
+    );
+  }
   // Neither Runner-selected trash nor a one-off return to the outermost
   // ICE guarantees a stop. Give the Runner the intact rig and a direct
   // passage to the remaining routines, including the eventual hard ETR.

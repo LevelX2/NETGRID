@@ -92,8 +92,22 @@ export function prototypeFixture(
     destination?: "corp" | "runner" | "archives";
   },
   layers = false,
+  extraDefinitions: readonly number[] = [],
 ) {
-  const extra = [1246, 697, 667, 89, 622, 589, 590, 414, 130];
+  const extra = [
+    ...new Set([
+      1246,
+      697,
+      667,
+      89,
+      622,
+      589,
+      590,
+      414,
+      130,
+      ...extraDefinitions,
+    ]),
+  ];
   let state = createGameAfterSetup({
     seed: "prototype-production",
     runnerDeck: DEMO_DECKS.demo_runner_001,

@@ -23,7 +23,8 @@ export function validateCorpScoreDrawQuote(action: LegalAction) {
     q.sourceCardInstanceId !== action.source ||
     action.payload?.cardId !== action.source ||
     profile?.kind !== "optional_draw_on_score" ||
-    q.assumption !== "after_current_score_before_draw" ||
+    (q.assumption !== "after_current_score_before_draw" &&
+      q.assumption !== "after_runner_score_bonus_pass_before_draw") ||
     (q.complete !== true &&
       (q.complete !== false ||
         ![

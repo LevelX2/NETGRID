@@ -176,6 +176,17 @@ export function evaluateKnownRemoteAccessPayoff(
   }
 
   const path = knownRemotePathCost(input, serverId);
+  if (path.tollFundingGap > 0) {
+    return {
+      ...unknownRemotePayoff(serverId, [
+        `remote_memory_successful_run_toll_funding_gap:${path.tollFundingGap}`,
+      ]),
+      accessDecision: "defer_until_funded",
+      declineReason: "insufficient_credits",
+      contestable: false,
+      reasons: ["known_remote_blocked_before_tag_toll"],
+    };
+  }
   const creditsAfterPath = path.creditsAfterPath;
   const evidenceBase = [
     `known_remote_cards:${knownRoots.length}`,
@@ -714,7 +725,7 @@ function knownRemoteRootMemory(
 function knownRemotePathCost(
   input: AiDecisionInput,
   serverId: string,
-): { visibleBreakCost: number; creditsAfterPath: number } {
+): { visibleBreakCost: number; creditsAfterPath: number; tollFundingGap: number } {
   const server = input.playerView.servers.find(
     (candidate) => candidate.id === serverId,
   );
@@ -722,6 +733,7 @@ function knownRemotePathCost(
     return {
       visibleBreakCost: 0,
       creditsAfterPath: input.playerView.own.credits,
+      tollFundingGap: 0,
     };
   }
   const activeRun = input.playerView.run?.attackedServerId === serverId;
@@ -746,7 +758,7 @@ function knownRemotePathCost(
     : assessVisibleRunnerServerPath(input, server);
   // Requote only outstanding pre-access tolls. A completed payment in an
   // access window is already reflected in the live balance.
-  const assessment =
+  const tolls =
     (!activeRun ||
       input.playerView.timingPoint === "run.encounter_ice" ||
       input.playerView.timingPoint === "run.jack_out_window") &&
@@ -757,11 +769,13 @@ function knownRemotePathCost(
           icePath,
           input.playerView.own.gripOrHq.length,
           0,
-        ).path
-      : icePath;
+        )
+      : undefined;
+  const assessment = tolls?.path ?? icePath;
   const visibleBreakCost = assessment.visibleBreakCost ?? 0;
   return {
     visibleBreakCost,
+    tollFundingGap: tolls?.fundingGap ?? 0,
     // Access prices require general cash after the exact path payment split.
     // Unused Run-only credits expire and cannot pay for stealing or trashing.
     creditsAfterPath: assessment.canReachAccess
