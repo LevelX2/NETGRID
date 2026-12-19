@@ -1,5 +1,10 @@
 # NETGRID: Lernende Corporation, Generation 2
 
+Der [Arbeitsplan nach DOT-001](../architecture/ai/corp-learning-plan.md)
+führt den aktuellen Stand. Die Reproduktionsbefehle auf dieser Seite
+gehören zur früheren ICE-Serie. Der Ablauf der Fortwahl-Serie steht
+im [separaten Runbook in PR #48](https://github.com/LevelX2/NETGRID/blob/29455f3f2675ffaa8a44415cfbc9204a7c5a26a8/docs/runbooks/corp-g2-fortwahl-pilot.md).
+
 **Keine Modellaktivierung.** Die
 [Fortwahl und die Bewertung von HQ-Druck](../architecture/ai/corp-plan-contracts.md#blockierter-standort-und-verdeckte-runner-ressourcen)
 gelten im regulären Spiel. Die [zusätzlichen ICE-Angebote für Zentralen](../architecture/ai/corp-plan-contracts.md#vertrag-für-zusätzliche-planvarianten)

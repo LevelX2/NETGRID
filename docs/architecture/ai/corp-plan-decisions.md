@@ -2,6 +2,12 @@
 
 Stand 16.12.2026 · Gemeinsame Planwahl im privaten Corp-Simulator
 
+Die [Architekturprüfung vom 19.12.2026](corp-linear-evaluation.md) ordnet
+die verbliebene Vorauswahl auf `main` ein und beschreibt den Vorschlag
+für die gemeinsame Bewertung. Für G2 setzt der lineare Zusatz bei einer
+offenen Vorschau im Vergleich aus. Andere Lernversuche auf dieser Seite
+haben eigene Regeln für unvollständige Wege.
+
 Der [Zugplaner](turn-campaign-planner.md#gemeinsame-planwahl-der-corporation-im-simulator)
 führt die vor einer Bindung verfügbaren Vorhaben zusammen. Die
 [Umsetzungsstrategie](learned-evaluation.md#fünf-große-entwicklungsschritte)
