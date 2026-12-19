@@ -27,6 +27,8 @@ export type RunnerRunRouteQuote = {
   reachability: RunnerRunRouteReachability;
   knownCost: number;
   guaranteedKnownCost: number;
+  /** Already spent on this path. Never available to a second run. */
+  restrictedCreditsSpent?: number;
   availableCredits: number;
   fundingGap: number;
   unknownIceCount: number;
@@ -142,6 +144,9 @@ export function quoteRunnerRunRoute(params: {
     reachability,
     knownCost,
     guaranteedKnownCost,
+    ...(provenRestrictedRouteCredits > 0
+      ? { restrictedCreditsSpent: provenRestrictedRouteCredits }
+      : {}),
     availableCredits,
     fundingGap,
     unknownIceCount,
