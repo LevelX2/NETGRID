@@ -1958,6 +1958,15 @@ Zahlen; der Ressourcenframe addiert den Draw nicht nochmals auf die alte Hand.
 Die zufälligen neuen Karten bleiben hinter der Beobachtungsgrenze. Paarung634
 D132 belegt Hand vier auf fünf sowie netto zwei zusätzliche Stackkarten.
 
+Für den allgemeinen Handaufbau prüft der Runner vor dem Recycling auch die
+vorhandenen Antworten auf sichtbare, bislang unpassierbare ICE. Passt ein
+geeigneter Breaker in den freien Speicher und lässt sich sein Kaufpreis mit
+den verbleibenden Basiscredits erreichen, stellt der Runner die Neumischung
+zurück, sofern Karten im Stack bleiben. Die Finanzierung darf den letzten
+Klick verbrauchen. Die Installation benötigt anschließend ein eigenes legales
+Angebot. Diese Bewertung betrifft nur den allgemeinen Ziehzweck. Spezifische
+Schutzpläne bleiben eigenständig. Paarung 1457 belegt beide Handgrößen.
+
 ### 7.2 Grenzaktion statt Scheinfortsetzung
 
 Eine Linie, die an einer echten Unsicherheitsgrenze endet, trägt ein

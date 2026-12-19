@@ -381,7 +381,7 @@ export function actionEconomyProjectionFor(
   };
 }
 
-function runnerRecycleDrawProjectionStatus(
+export function runnerRecycleDrawProjectionStatus(
   candidate: ActionSemanticCandidate,
   action: LegalAction,
 ):
