@@ -5,7 +5,13 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const suites = ["apps/web", "packages/engine", "packages/cards", "tests"];
+const suites = [
+  "apps/web",
+  "packages/engine",
+  "packages/cards",
+  "packages/runtime-data",
+  "tests",
+];
 const testFile = /\.(test|spec)\.[cm]?[jt]sx?$/;
 const spec = /^packages\/cards\/src\/specs\/.*\.card-spec\.ts$/;
 const sharedPresentation =

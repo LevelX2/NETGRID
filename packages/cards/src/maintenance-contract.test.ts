@@ -32,14 +32,14 @@ const maintenanceSpec: CardSpec = {
 };
 
 describe("Maintenance Window CardSpec boundary", () => {
-  it("preserves Security Zone's identity, printing and static protection", () => {
+  it("preserves Security Zone's printing, static protection and paid damage trigger", () => {
     const finalized = finalizeCardSpec(cardSpec);
     expect(finalized.identity.title).toBe("Security Zone");
     expect(finalized.text.localizations?.de?.title).toBe("Sicherheitszone");
     expect(finalized.text.localizations?.de?.flavorText).toMatch(/\S/u);
     expect(finalized.identity.cardDefinitionId).toBe(626);
     expect(finalized.engine.characteristics.numeric).toMatchObject({
-      rezCost: 3,
+      rezCost: 5,
       trashCost: 3,
     });
     expect(finalized.engine.characteristics.subtypes).toEqual([
@@ -57,6 +57,9 @@ describe("Maintenance Window CardSpec boundary", () => {
       finalized,
     );
     expect(projected.maintenance).toBeUndefined();
+    expect(
+      projected.lifecycle?.on_first_other_corp_fort_card_trashed_during_run,
+    ).toEqual({ creditCost: 1, netDamage: 1, visibility: "public" });
     expect(finalized.engine.modifiers).toMatchObject(
       ["asset", "upgrade"].map((cardType) => ({
         kind: "trash_cost",
