@@ -14,7 +14,7 @@ it("keeps definition and printing IDs and the approved bilingual nonunique Rare 
     cardType: "upgrade",
   });
   expect(cardSpec.engine.characteristics.numeric).toMatchObject({
-    rezCost: 2,
+    rezCost: 1,
     trashCost: 3,
   });
   expect(cardSpec.engine.characteristics.subtypes).toEqual(["region"]);
