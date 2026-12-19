@@ -61,6 +61,23 @@ function render(
 }
 
 describe("shared set selection", () => {
+  it.each(["de", "en", "fr"] as const)(
+    "prints the localized base and expansion titles in %s",
+    (locale) => {
+      const markup = render(locale, "direct");
+      const labels = markup.match(/<label[^>]*>.*?<\/label>/g) ?? [];
+      SELECTABLE_CARD_SETS.forEach((set, index) => {
+        const base = set.cardPoolRole === "base";
+        const title = base
+          ? messages[locale].CardSets.basePack
+          : set.displayNames[locale];
+        expect(labels[index]).toContain(
+          `data-pack-title="${title.toUpperCase()}"`,
+        );
+        expect(labels[index]?.includes('data-pack-kind="booster"')).toBe(!base);
+      });
+    },
+  );
   it.each(["direct", "compact"] as const)(
     "binds one decorative pack to each selectable set in %s",
     (variant) => {

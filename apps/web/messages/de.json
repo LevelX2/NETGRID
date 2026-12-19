@@ -4291,6 +4291,7 @@
     "deckFormatInvalid": "Die Decks erfüllen das gewählte Regelformat oder die Spielbarkeit nicht. Öffne den Editor für die genauen Gründe."
   },
   "CardSets": {
+    "basePack": "Basisset",
     "title": "Sets",
     "all": "Alle",
     "none": "Keine",
