@@ -4215,6 +4215,7 @@ async function routeHttp(
         return;
       const body = await readJson(request);
       const config: Parameters<typeof simulateAiGame>[0] = {};
+      if (deploymentConfig.profile !== "local") config.deckPerformance = false;
       if (typeof body.seed === "string") config.seed = body.seed;
       if (typeof body.maxActions === "number")
         config.maxActions = Math.max(
