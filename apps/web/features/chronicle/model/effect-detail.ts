@@ -813,13 +813,21 @@ export function chronicleEffectDetail(
   if (effect.kind === "gain_credits" && effect.reason === "agenda_not_stolen")
     return say("agendaNotStolenCredits", {}, "economy");
   if (
-    effect.kind === "gain_credits" &&
+    (effect.kind === "gain_credits" || effect.kind === "take_hosted_credits") &&
     effect.reason === "start_of_turn" &&
     effect.serverId
   ) {
     if (!sourceId || !s("serverLabel") || n("amount") === undefined)
       throw Error("chronicle_fort_turn_income_binding_missing");
-    return say("fortTurnIncome", { server: s("serverLabel")! }, "economy");
+    const income = say(
+      "fortTurnIncome",
+      { server: s("serverLabel")! },
+      "economy",
+    );
+    const remaining = n("remainingCounters");
+    if (effect.kind === "take_hosted_credits" && remaining !== undefined)
+      income.description = t("details.hostedRemaining", { amount: remaining });
+    return income;
   }
   const outcome = s("randomEffectOutcome");
   if (effect.reason === "start_of_turn" && outcome) {

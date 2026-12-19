@@ -3108,7 +3108,7 @@
       "normalMaintenanceRunOffered": "{source}: Ein sofortiger Run ohne zusätzliche Aktion ist möglich.",
       "normalMaintenanceWearPaid": "{source}: Getrasht. Lege 2 Verschleißmarker auf {target}.",
       "normalMaintenanceWearDeclined": "{source}: Nicht verwendet.",
-      "runTagReceiptRemovalPaid": "{source}: Getrasht. Entferne 1 bereits erhaltenen Tag.",
+      "runTagReceiptRemovalPaid": "{source} wurde getrasht und 1 bereits erhaltener Tag entfernt.",
       "runTagReceiptRemovalDeclined": "{source}: Der erhaltene Tag wurde nicht entfernt.",
       "preventionRunEnd": "{source}: Der Run wurde beendet.",
       "gripHardwareRevealOffered": "{source}: Der Runner darf eine Hardwarekarte aus der Hand vorzeigen.",

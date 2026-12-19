@@ -32,8 +32,8 @@ const presentations = {
 
 function visibleStation(state: GameState, source: string, side: Side) {
   const card = getPlayerView(state, side)
-    .servers.find((server) => server.id === "hq")!
-    .root.find((card) => card.instanceId === source);
+    .servers.flatMap((server) => server.root)
+    .find((card) => card.instanceId === source);
   if (!card) throw Error("Installed station missing from PlayerView");
   return card;
 }
@@ -173,7 +173,7 @@ describe("selected ICE subtype on the board card", () => {
 
   it("keeps different settings on multiple copies attached to their own card", () => {
     const first = install(fixture().s);
-    const second = install(select(rez(first.s, first.source), "wall"));
+    const second = install(select(rez(first.s, first.source), "wall"), "rd");
     const state = select(rez(second.s, second.source), "sentry");
     for (const side of sides) {
       expect(

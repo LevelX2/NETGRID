@@ -221,6 +221,19 @@ export function formatSemanticChronicleEffect(
       stringValue(effect.serverLabel) ?? stringValue(effect.serverId),
       translate,
     );
+    const payload = event.publicPayload;
+    const baseAccessCount = numberValue(payload.baseAccessCount);
+    const storedCount = numberValue(payload.serverCardsTotal);
+    // When the server choice starts and immediately completes an unopposed
+    // run, the run entry replaces the generic choice in the chronicle.
+    const showAccessCount =
+      payload.actionType === "resolve_choice" &&
+      payload.runBecameSuccessful === true &&
+      typeof effect.serverId === "string" &&
+      payload.serverId === effect.serverId &&
+      baseAccessCount !== undefined &&
+      baseAccessCount > 1 &&
+      storedCount !== undefined;
     return {
       id: `${event.eventId}:effect:${effect.effectId}`,
       category: "run",
@@ -228,6 +241,13 @@ export function formatSemanticChronicleEffect(
       visibility,
       ...(actor ? { actor } : {}),
       title: translate("event.runStarted", { subject, server }),
+      ...(showAccessCount
+        ? {
+            description: translate("details.storedAccessCount", {
+              amount: storedCount,
+            }),
+          }
+        : {}),
       chips: [translate("effect.automatic")],
       cardDetailLines: [],
       groupLabel: translate("group.run", { server }),
