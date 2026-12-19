@@ -98,6 +98,30 @@ for (const [locale, messages, width] of [
         ),
       )
       .toBe(true);
+    const packs = catalog.locator(".cardSetPack");
+    await expect(packs.locator('[data-pack-kind="booster"]')).toHaveCount(5);
+    await expect(packs.first().locator("svg")).toHaveAttribute(
+      "data-pack-title",
+      messages.CardSets.basePack.toUpperCase(),
+    );
+    expect(
+      await packs.evaluateAll((items) =>
+        items.every((item) => {
+          const image = item.querySelector("img")!.getBoundingClientRect();
+          const svg = item.querySelector("svg")!;
+          const print = svg.getBoundingClientRect();
+          const bounds = svg.getBBox();
+          return (
+            Math.abs(print.width - image.width) < 1 &&
+            Math.abs(print.top - image.top) < 1 &&
+            bounds.x >= 0 &&
+            bounds.y >= 0 &&
+            bounds.x + bounds.width <= 384 &&
+            bounds.y + bounds.height <= 600
+          );
+        }),
+      ),
+    ).toBe(true);
     await catalog.screenshot({ path: info.outputPath("sets.png") });
     const classic = page.getByTestId("filter-classic");
     await expect(classic).not.toBeChecked();
@@ -156,5 +180,18 @@ for (const [locale, messages, width] of [
         }),
       );
     expect(overlap).toBe(false);
+    // Inspect the same artwork at print size as well as picker size.
+    await page.setViewportSize({ width: 1280, height: 1350 });
+    await page.addStyleTag({
+      content: `
+        .catalogControls .cardSetPickerOptions {grid-template-columns:repeat(3, 1fr);gap:20px;padding:24px;background:#090e18}
+        .catalogControls .cardSetPickerOptions .cardSetOption {display:block;border:0;padding:0;background:none}
+        .catalogControls .cardSetOption span:not(.cardSetPack) {display:none}
+        .catalogControls .cardSetPack {display:block;width:100%;max-width:384px;margin:auto}
+      `,
+    });
+    await catalog
+      .locator(".cardSetPickerOptions")
+      .screenshot({ path: info.outputPath("prints.png") });
   });
 }

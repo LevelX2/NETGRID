@@ -9,6 +9,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { useId } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import type { AppLocale } from "../../i18n/locale";
+import { CardSetCover } from "./CardSetCover";
 
 export function CardSetPicker({
   selection,
@@ -82,15 +83,7 @@ export function CardSetPicker({
                 })
               }
             />
-            <img
-              className="cardSetCover"
-              src={`/set-covers/${encodeURIComponent(set.setId)}.webp`}
-              alt=""
-              width={384}
-              height={624}
-              loading="lazy"
-              decoding="async"
-            />
+            <CardSetCover set={set} />
             <span className="cardSetOptionCheck" aria-hidden="true">
               {checked(set.setId) ? <Check size={14} /> : null}
             </span>

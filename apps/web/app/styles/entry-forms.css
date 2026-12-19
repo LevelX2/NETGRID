@@ -628,12 +628,44 @@
   border-color: var(--runner);
 }
 
-.cardSetCover {
+.cardSetPack {
+  position: relative;
   grid-column: 1 / -1;
   justify-self: center;
-  width: min(100% - 38px, 104px);
+  width: min(100% - 38px, 128px);
   height: auto;
   box-shadow: 0 3px 8px #0006;
+}
+
+.cardSetPack[data-pack="originalset-v1"] {
+  color: #c1ff36;
+}
+.cardSetPack[data-pack="proteus"] {
+  color: #28ffda;
+}
+.cardSetPack[data-pack="classic"] {
+  color: #ff9a37;
+}
+.cardSetPack[data-pack="maintenance-window"] {
+  color: #ffcf21;
+}
+.cardSetPack[data-pack="chrysalid-matrix"] {
+  color: #f383ff;
+}
+.cardSetPack[data-pack="repeat-intrusion-patterns"] {
+  color: #ff434c;
+}
+
+.cardSetCover,
+.cardSetPack > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cardSetPack > svg {
+  position: absolute;
+  inset: 0;
 }
 
 .cardSetOption:focus-within,
@@ -699,7 +731,7 @@
     padding: 6px;
   }
 
-  .cardSetCover {
+  .cardSetPack {
     grid-column: auto;
     width: 100%;
   }

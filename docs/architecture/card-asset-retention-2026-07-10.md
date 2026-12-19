@@ -24,10 +24,15 @@ für den Webclient verfügbar. `corepack pnpm check:display-assets` und
 `corepack pnpm assets:activate` prüfen den vollständigen Bestand und die
 Übereinstimmung mit den neu berechneten Hüllen.
 
-Der gemeinsame `CardSetPicker` verbindet Bild und lokalisierten Namen aus
-den Set-Metadaten im selben auswählbaren Feld für Spielstart, Kartenkatalog
-und Deckeditor. Die Hüllen gehören zu keiner Kartendruckfassung und
-ändern weder den gewählten Kartenpool noch die Regeln.
+Der gemeinsame `CardSetPicker` zeigt in Spielstart, Kartenkatalog und
+Deckeditor die Hülle aus `CardSetCover`. Die Komponente setzt den Titel als
+farbige Vektorschrift direkt auf die sprachneutrale WebP-Datei. Das Basisset
+trägt die Beschriftung aus `CardSets.basePack`. Die Erweiterungen zeigen
+„BOOSTER PACK“ und den lokalisierten Set-Namen. Am Auswahlfeld bleibt der
+vollständige Name aus den Set-Metadaten für kleine Ansichten und Screenreader
+erhalten. Bei weiteren Sets die Akzentfarbe in `entry-forms.css`, die
+benötigten Zeichen und die Zeilenumbrüche in allen drei Sprachen prüfen.
+Die Hüllen gehören zu keiner Kartendruckfassung und ändern keine Spielregeln.
 
 ## Bildquellen, Komprimierung und Aufräumen
 
