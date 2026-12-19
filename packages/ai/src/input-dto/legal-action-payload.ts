@@ -15,6 +15,7 @@ import {
 import { parseCanonicalCapabilityId } from "@netgrid/cards/planning";
 import { LEGAL_ACTION_PAYLOAD_KEYS } from "./action-fields";
 import {
+  isNonEmptyString,
   isNonNegativeSafeInteger,
   sanitizeAllowedPrimitiveRecord,
 } from "./values";
@@ -86,6 +87,32 @@ export function sanitizeLegalActionPayload(
   const result: NonNullable<LegalAction["payload"]> = {
     ...sanitizeAllowedPrimitiveRecord(payload, LEGAL_ACTION_PAYLOAD_KEYS),
   };
+  if (payload.randomTagThresholdDamage === true) {
+    const { tagDamageHitFaces, tagDamageDieFaces, potentialDamageAmount } =
+      payload;
+    if (
+      action.side !== "corp" ||
+      action.type !== "gain_credit" ||
+      payload.cardId !== action.source ||
+      payload.gainCreditsAmount !== 0 ||
+      payload.damageRecipient !== "runner" ||
+      payload.damageType !== "meat" ||
+      payload.damageAmount !== undefined ||
+      !isNonNegativeSafeInteger(tagDamageHitFaces) ||
+      !isNonNegativeSafeInteger(tagDamageDieFaces) ||
+      tagDamageDieFaces === 0 ||
+      tagDamageHitFaces > tagDamageDieFaces ||
+      !isNonNegativeSafeInteger(potentialDamageAmount) ||
+      potentialDamageAmount === 0
+    )
+      throw new Error("Invalid conditional tag damage offer.");
+    Object.assign(result, {
+      randomTagThresholdDamage: true,
+      tagDamageHitFaces,
+      tagDamageDieFaces,
+      potentialDamageAmount,
+    });
+  }
   if (payload.corpOperationOrigin !== undefined) {
     if (action.side !== "corp" || action.type !== "play_operation" ||
         payload.corpOperationOrigin !== "scored_agenda_hosted" ||
@@ -293,6 +320,11 @@ export function sanitizeLegalActionPayload(
   )
     result.passedIceId = payload.passedIceId;
   if (action.side === "runner" && action.type === "trash_accessed_card") {
+    if (payload.hiddenResourceCurrentAccessTrash === true) {
+      result.hiddenResourceCurrentAccessTrash = true;
+      if (isNonEmptyString(payload.hiddenResourceSourceCardId))
+        result.hiddenResourceSourceCardId = payload.hiddenResourceSourceCardId;
+    }
     for (const key of [
       "accessTrashBaseCost",
       "accessTrashCostModifier",

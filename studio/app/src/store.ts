@@ -17,6 +17,13 @@ import * as studioInspection from "./studio-inspection.ts";
 import * as workerAcceptance from "./worker-acceptance.ts";
 import { checkoutName } from "./production-pool.ts";
 import { DatabaseSync } from "node:sqlite";
+import { CardEditions, projectSets, type Edition } from "./card-editions.ts";
+import {
+  startSetReview,
+  workspace,
+  archive,
+  designOptions,
+} from "./studio-workspace.ts";
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { performance } from "node:perf_hooks";
@@ -191,6 +198,7 @@ export class StudioStore {
   } | null;
   semanticRoles: { id: string; instructions: string }[];
   private readonly loadedRoleRevisions: ReadonlyMap<string, string>;
+  editions?: CardEditions;
   referenceCorpus: CardReferenceCorpus | null;
   referenceIndex: AgentInput["referenceCardIndex"];
   constructor(
@@ -201,6 +209,7 @@ export class StudioStore {
       now?: () => number;
       pid?: number;
       runtimeRevision?: string;
+      editionRepository?: string;
       production?: {
         runtimeRepository: string;
         workspaceRoot: string;
@@ -218,6 +227,8 @@ export class StudioStore {
     } = {},
   ) {
     this.bundle = bundle;
+    if (options.editionRepository)
+      this.editions = new CardEditions(options.editionRepository);
     this.production = options.production ?? null;
     this.dataDirectory = path.dirname(path.resolve(file));
     this.loadedRoleRevisions = new Map(
@@ -274,6 +285,9 @@ export class StudioStore {
     }
     mkdirSync(path.dirname(file), { recursive: true });
     this.db = new DatabaseSync(file);
+    this.db.exec(
+      "CREATE TABLE IF NOT EXISTS card_editions (digest TEXT PRIMARY KEY, value TEXT NOT NULL)",
+    );
     this.projects = new SetProjectRepository(this.db);
     this.db.exec(
       "PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL); CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, type TEXT NOT NULL, taskId TEXT, cardId TEXT, message TEXT NOT NULL); CREATE TABLE IF NOT EXISTS inputs (taskId TEXT NOT NULL, attempt INTEGER NOT NULL, value TEXT NOT NULL, PRIMARY KEY(taskId,attempt)); CREATE TABLE IF NOT EXISTS outputs (taskId TEXT NOT NULL, attempt INTEGER NOT NULL, value TEXT NOT NULL, PRIMARY KEY(taskId,attempt)); CREATE TABLE IF NOT EXISTS commands (id TEXT PRIMARY KEY, signature TEXT NOT NULL, revision INTEGER NOT NULL);",
@@ -636,10 +650,79 @@ export class StudioStore {
     );
     state.run = run;
   }
+  catalog(mode: unknown): Edition {
+    ensure(
+      this.editions,
+      "CARD_CATALOG_UNAVAILABLE",
+      "Kein Kartenregister eingerichtet.",
+      409,
+    );
+    if (mode === "main") return this.editions.current();
+    if (mode === "development")
+      return this.editions.current(
+        this.basicDesignState(),
+        this.workflow()?.projectId,
+      );
+    ensure(
+      typeof mode === "string" && /^[a-f0-9]{64}$/.test(mode),
+      "INVALID_INPUT",
+      "Kartenstand fehlt.",
+      422,
+    );
+    const row = this.db
+      .prepare("SELECT value FROM card_editions WHERE digest=?")
+      .get(mode) as { value: string } | undefined;
+    ensure(row, "CARD_EDITION_UNKNOWN", "Dieser Auftragsstand fehlt.", 404);
+    return JSON.parse(row.value) as Edition;
+  }
+  saveEdition(edition: Edition) {
+    this.db
+      .prepare("INSERT OR IGNORE INTO card_editions(digest,value) VALUES(?,?)")
+      .run(edition.digest, JSON.stringify(edition));
+  }
   basicTargets(setId?: string): {
     set: BasicDesignSession["set"];
     targets: BasicTarget[];
+    edition?: string;
+    editionSet?: string;
   } {
+    if (this.editions) {
+      const workflowId = this.workflow()?.projectId,
+        id = setId ?? workflowId,
+        data = this.basicDesignState();
+      const mapped = id && projectSets(data, workflowId).get(id);
+      if (mapped) {
+        const pool = this.editions.current(data, workflowId);
+        const set = pool.sets.find((s) => s.id === mapped);
+        if (set && id) {
+          const known = data.sessions.find((o) => o.set.id === id);
+          const project = known?.set ?? {
+            kind: "existing" as const,
+            id,
+            title: set.title,
+            brief: this.bundle.setBrief.body,
+          };
+          const targets = pool.cards
+            .filter((c) => c.setId === mapped)
+            .map((c) => ({
+              id: c.id,
+              title: c.title,
+              ...(c.definitionId ? { definitionId: c.definitionId } : {}),
+              side: c.side,
+              cardType: c.cardType,
+              seed: JSON.stringify(c),
+              sourceHash: c.digest,
+            }));
+          this.saveEdition(pool);
+          return {
+            set: project,
+            targets,
+            edition: pool.digest,
+            editionSet: mapped,
+          };
+        }
+      }
+    }
     return basicDesignOrders.basicTargets(this, setId);
   }
   invalidateBasicApprovals(
@@ -4467,6 +4550,7 @@ export class StudioStore {
    * Checkpoint reservation, next Run and Tasks either commit together or not at all. */
   advanceProject(): boolean {
     const run = this.readMeta<State>("state")?.run;
+    if (run?.assessment && run.status === "running") return false;
     const basic = this.basicDesignForRun(run?.id);
     if (
       (basic && basic.runId === run?.id) ||
@@ -4914,12 +4998,28 @@ export class StudioStore {
     }
   }
   /** Internal execution state; no card, project or history projections. */
-  executionState(): Pick<Snapshot, "revision" | "run" | "tasks"> {
+  executionState(): Pick<Snapshot, "revision" | "run" | "tasks"> & {
+    running: boolean;
+  } {
     const state = this.readMeta<State>("state");
     const owner = this.readMeta<Owner>("owner");
     ensure(state && owner, "STATE_MISSING", "Studiostand fehlt.", 500);
     this.projectExecutionLiveness(state, owner);
-    return { revision: state.revision, run: state.run, tasks: state.tasks };
+    return {
+      revision: state.revision,
+      run: state.run,
+      tasks: state.tasks,
+      running: this.executionRuns(state).some((r) => r.status === "running"),
+    };
+  }
+  workspace() {
+    return workspace(this);
+  }
+  archive(kind: string | null, page: number) {
+    return archive(this.basicDesignState(), kind, page);
+  }
+  designOptions() {
+    return designOptions(this);
   }
   snapshot(): Snapshot {
     const state = this.readMeta<State>("state");
@@ -5100,7 +5200,9 @@ export class StudioStore {
         "INVALID_INPUT",
         "Befehlsdaten fehlen.",
       );
-      if (
+      if (input.command === "start_set_review") {
+        startSetReview(this, state, p);
+      } else if (
         input.command === "pause_production" ||
         input.command === "resume_production"
       ) {
@@ -5409,6 +5511,26 @@ export class StudioStore {
               )
             );
           });
+          const occupied = new Set(
+            running
+              .filter(
+                (t) => t.basicDesign?.productionStage === "implementation",
+              )
+              .flatMap((t) => {
+                const order = byRun.get(t.runId);
+                return order
+                  ? [...productionOrders.productionPaths(order)]
+                  : [];
+              }),
+          );
+          const overlap = new Map(
+            candidates.map((run) => [
+              run.id,
+              [...productionOrders.productionPaths(byRun.get(run.id)!)].filter(
+                (file) => occupied.has(file),
+              ).length,
+            ]),
+          );
           const risk = (run: Run) => {
             const card = byRun.get(run.id)!.production!.artifact.content;
             return card.kind === "card"
@@ -5423,7 +5545,10 @@ export class StudioStore {
           };
           // Prefer independent work without holding a slot idle if only similar cards remain.
           const ranked = [...candidates].sort(
-            (a, b) => runningCount(a) - runningCount(b) || risk(a) - risk(b),
+            (a, b) =>
+              runningCount(a) - runningCount(b) ||
+              overlap.get(a.id)! - overlap.get(b.id)! ||
+              risk(a) - risk(b),
           );
           const positions = new Set(candidates);
           let index = 0;
@@ -5472,11 +5597,25 @@ export class StudioStore {
         "Überholter Agentenversuch.",
         409,
       );
-      if (kind === "session") task.sessionId = value;
+      if (kind === "session") {
+        if (this.executionRun(state, task.runId).assessment)
+          ensure(
+            !state.tasks.some(
+              (t) =>
+                t.runId === task.runId &&
+                t.id !== task.id &&
+                t.sessionId === value,
+            ),
+            "REVIEW_SESSION_CONFLICT",
+            "Die vier Prüfaufträge benötigen getrennte Sitzungen.",
+            409,
+          );
+        task.sessionId = value;
+      }
       task.lastActivityAt = this.iso();
       task.updatedAt = this.iso();
       this.event(`task.${kind}`, taskId, value);
-    });
+    }, kind !== "activity");
   }
   dependsTransitivelyOn(tasks: Task[], task: Task, targetId: string): boolean {
     return workerAcceptance.dependsTransitivelyOn(tasks, task, targetId);
@@ -5595,6 +5734,16 @@ export class StudioStore {
           this.finishProjectAcceptance(state, task, output.result, workflow);
         else this.finishProjectAuthor(state, task, output.result, workflow);
       }
+      if (this.executionRun(state, task.runId).assessment) {
+        ensure(
+          task.sessionId &&
+            output.result.proposal === null &&
+            output.result.localizations === null,
+          "SET_REVIEW_INVALID",
+          "Die Setprüfung benötigt eine eigene Sitzung und einen reinen Bericht.",
+          422,
+        );
+      }
       task.result = output.result;
       task.usage = {
         input: (task.usage?.input ?? 0) + output.usage.input,
@@ -5603,7 +5752,9 @@ export class StudioStore {
       };
       task.usageEvidence = { source: "sdk_turn", complete: true };
       task.status =
-        task.basicDesign || this.projectExpertReview(task)
+        task.basicDesign ||
+        this.executionRun(state, task.runId).assessment ||
+        this.projectExpertReview(task)
           ? "accepted"
           : "submitted";
       task.attemptToken = null;

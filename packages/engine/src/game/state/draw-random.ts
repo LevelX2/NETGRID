@@ -13,6 +13,7 @@ import {
 } from "@netgrid/shared";
 import { applyCorpDrawReplacementAfterDraw } from "../choices/strategic-planning-group-draw-choice";
 import { mustInstance } from "./card-server-lookup";
+import { DIE_FACES } from "./die";
 
 // The engine owns the cloned history while an action resolves. The scope is
 // discarded before the result goes back to callers that can mutate GameState.
@@ -217,7 +218,7 @@ export function rollDeterministicDie(
   purpose: RandomPurpose,
 ): number {
   const value = nextRandom(state, purpose);
-  return Math.floor(value * 6) + 1;
+  return Math.floor(value * DIE_FACES) + 1;
 }
 
 export function createRandomDraw(

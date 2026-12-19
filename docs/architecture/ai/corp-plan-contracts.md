@@ -6144,9 +6144,24 @@ lautet, veröffentlichen am erzeugenden Engine-Pfad ausdrücklich
 aufgelöster Würfel-Tag-Schaden trägt nur `potentialDamageAmount` und
 `randomTagThresholdDamage`, keinen garantierten `damageAmount`. Die vorhandene
 Semantik für exakt null Creditgewinn trennt diese Actions von liquider
-Wirtschaft. Würfel, Schaden, Kosten und Replay bleiben Engine-Autorität;
-diese Faktenkorrektur erteilt keiner unquotierten Zufallsroute eine neue
-Plan- oder Ausführungsautorität.
+Wirtschaft. Würfel, Schaden, Kosten und Replay bleiben Engine-Autorität.
+
+Für den aktuellen Wurf gegen die Tagzahl veröffentlicht die Engine im
+Angebot die Zahl der Würfelseiten und der Trefferseiten. Die Auflösung
+verwendet dieselbe Schwelle. Beide KI-Eingaben übernehmen den möglichen
+Schaden getrennt von garantiertem Schaden. `corp.punish_campaign` bindet
+die einzelne Aktivierung an das gerezzte Exemplar, das aktuelle Angebot
+und den Klickpreis. Null Trefferseiten liefern keine Schadensoption.
+Der Wert berücksichtigt den Trefferanteil und die sichtbare Handgröße.
+Ab einer Trefferchance von mindestens der Hälfte ohne sichtbaren
+Fleischschadenschutz gilt P4, sonst P5. Auch bei sechs Trefferseiten
+bleibt eine Präventionsantwort möglich. Der Plan beansprucht keinen
+sicheren Sieg und endet am öffentlichen Zufallsergebnis. Solange die
+Aktivierung verfügbar ist, erhöht die Vorbereitung eines weiteren
+Exemplars derselben Karte die aktuelle Trefferchance nicht. Der Planer
+bewertet eine solche Vorbereitung nach der Auflösung erneut.
+Die [native Regression](../../../packages/ai/src/corp/punish/tag-threshold-damage.native.test.ts)
+prüft den Wettbewerb mit Austausch, Einkommen und einer sofortigen Wertung.
 
 Die Vorbereitung erkennt Trace-Support an den tatsächlich erzeugten typisierten
 `trace_credit`-Effekten. `scope: trace` unterstützt sichtbare eigene Trace-Quellen

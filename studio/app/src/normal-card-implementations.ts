@@ -9,11 +9,19 @@ import { ensure } from "./validation.ts";
 
 // A translated CardSpec can have more locales than its published image family.
 export function chrysalidImageLanguages(repository: string): ("de" | "en")[] {
-  const { families } = JSON.parse(readFileSync(
-    path.join(repository, "scripts/card-image-manifests.json"), "utf8",
-  ));
-  const entries = families.filter((family: { id: string }) => family.id === "chrysalid-matrix");
-  if (entries.length !== 1 || !isDeepStrictEqual(entries[0].languages, ["de", "en"]))
+  const { families } = JSON.parse(
+    readFileSync(
+      path.join(repository, "scripts/card-image-manifests.json"),
+      "utf8",
+    ),
+  );
+  const entries = families.filter(
+    (family: { id: string }) => family.id === "chrysalid-matrix",
+  );
+  if (
+    entries.length !== 1 ||
+    !isDeepStrictEqual(entries[0].languages, ["de", "en"])
+  )
     throw Error("Chrysalid Matrix requires German and English full cards.");
   return entries[0].languages;
 }
@@ -52,10 +60,10 @@ function expression(node: ts.Expression): ts.Expression {
 }
 
 /** Uses the generated registry's own source references, never a second card list. */
-function registeredSources(repository: string) {
+export function registeredSources(repository: string, registry?: string) {
   const source = ts.createSourceFile(
     indexPath,
-    readFileSync(path.join(repository, indexPath), "utf8"),
+    registry ?? readFileSync(path.join(repository, indexPath), "utf8"),
     ts.ScriptTarget.Latest,
     true,
   );
@@ -126,7 +134,10 @@ function registeredSetPrintingSources(repository: string, setId: string) {
       entry.sourcePath.startsWith(`packages/cards/src/specs/${setId}/`),
     )
     .map((entry) => {
-      const body = readFileSync(path.join(repository, entry.sourcePath), "utf8");
+      const body = readFileSync(
+        path.join(repository, entry.sourcePath),
+        "utf8",
+      );
       const printed = readPrintedCardSpecBinding(body, entry.sourcePath, setId);
       const printings = printed.printings.filter(
         (printing) => printing.setId === setId,
@@ -165,8 +176,12 @@ export function normalCardImageImplementations(
   revisions: readonly CardImageRevision[],
   setId: string,
 ) {
-  const studio = revisions.filter((revision) => revision.source !== "card-spec");
-  const originals = revisions.filter((revision) => revision.source === "card-spec");
+  const studio = revisions.filter(
+    (revision) => revision.source !== "card-spec",
+  );
+  const originals = revisions.filter(
+    (revision) => revision.source === "card-spec",
+  );
   const records = normalCardImplementations(repository, studio, {
     kind: "set",
     setId,
@@ -182,7 +197,8 @@ export function normalCardImageImplementations(
       valid(
         binding &&
           binding.printed.cardDefinitionId === binding.printing.definitionId &&
-          revision.artifactId === `card:${binding.printing.collectorNumber.toLowerCase()}` &&
+          revision.artifactId ===
+            `card:${binding.printing.collectorNumber.toLowerCase()}` &&
           revision.content.kind === "card" &&
           revision.content.texts.de.title === binding.printed.texts.de.title &&
           revision.content.texts.en.title === binding.printed.texts.en.title &&

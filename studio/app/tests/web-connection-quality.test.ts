@@ -747,7 +747,7 @@ test(
         .evaluateAll((links) =>
           links.map((link) => link.getAttribute("data-view")),
         ),
-      ["overview", "design", "production", "cards"],
+      ["overview", "design", "production", "cards", "reviews"],
     );
     const activeCard = f.page.locator(
       `.basic-sketch[data-target-id="${cards[4]!.targetId}"]`,
@@ -793,6 +793,7 @@ test(
       })
       .first();
     await expect(archive).not.toHaveAttribute("open");
+    await expect(archive.locator(".basic-sketch")).toHaveCount(0);
     await expect(
       f.page.getByText("Bereits fertige Karte", { exact: true }).first(),
     ).toBeHidden();
@@ -1018,7 +1019,7 @@ test("Firefox zeigt gemeinsame Setregeln vollständig in getrennten Sprachansich
 });
 
 test(
-  "Firefox lädt normale Implementierungen bei Stand aktualisieren und Live-Refresh erneut",
+  "Firefox lädt Implementierungen erst bei Bedarf und aktualisiert sie bei Standwechsel",
   { timeout: 45000 },
   async (t) => {
     const f = await fixture(t);
@@ -1035,6 +1036,11 @@ test(
       });
     });
     await f.page.goto(f.url);
+    await expect(f.page.locator("#connection-status")).toHaveText(
+      "Live verbunden",
+    );
+    assert.equal(implementationLoads, 0);
+    await f.page.locator('#navigation a[data-view="cards"]').click();
     await expect.poll(() => implementationLoads).toBeGreaterThan(0);
     const snapshot = await (
       await f.page.request.get(f.url + "/api/state")

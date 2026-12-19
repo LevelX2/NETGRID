@@ -62,6 +62,7 @@ export class StudioController {
   active = new Map<string, AbortController>();
   timer: ReturnType<typeof setInterval> | null = null;
   onChange: () => void;
+  onActivity?: (taskId: string, message: string) => void;
   stopped = false;
   fatal: Error | null = null;
   environmentSources: { path: string; body: string }[];
@@ -147,8 +148,8 @@ export class StudioController {
   tick(): void {
     if (this.stopped) return;
     this.store.heartbeat();
-    // An unchanged production queue has no new dependency to dispatch.
-    // Commands, activity and completions invalidate this immediately.
+    // Every domain write wakes dispatch. Only a genuinely idle workspace
+    // can wait indefinitely. Timed retries and running budgets keep polling.
     if (
       this.quietRevision === this.store.dispatchRevision &&
       performance.now() < this.nextScan
@@ -220,6 +221,14 @@ export class StudioController {
       });
     }
     if (
+      !this.active.size &&
+      this.store.dispatchRevision === before &&
+      !current.running &&
+      !current.tasks.some((t) => t.status === "running")
+    ) {
+      this.quietRevision = before;
+      this.nextScan = Infinity;
+    } else if (
       this.store.production?.workerRoot &&
       this.store.dispatchRevision === before &&
       current.run?.limits.maxMinutes === null &&
@@ -351,7 +360,7 @@ export class StudioController {
                   "Controller wird beendet.",
                 );
               this.store.updateWorker(task.id, token, "activity", message);
-              this.onChange();
+              this.onActivity?.(task.id, message);
             },
           },
           abort.signal,
@@ -366,7 +375,7 @@ export class StudioController {
               () => this.store.assertProductionCurrent(task.id, token),
               (message) => {
                 this.store.updateWorker(task.id, token, "activity", message);
-                this.onChange();
+                this.onActivity?.(task.id, message);
               },
               sourceWait,
             );

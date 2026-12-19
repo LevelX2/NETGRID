@@ -7,7 +7,14 @@ export function currentActionExecutionParameters(action: LegalAction) {
   const parameters = action.executionParameters;
   const amountKey = actionAmountParameterKey(action.type, action.payload);
   const amount = amountKey && parameters?.[amountKey];
+  const consumesResource =
+    action.side === "runner" &&
+    action.type === "trash_accessed_card" &&
+    action.payload?.hiddenResourceCurrentAccessTrash === true;
   if (
+    (consumesResource &&
+      (typeof parameters?.hiddenResourceSourceCardId !== "string" ||
+        !parameters.hiddenResourceSourceCardId.trim())) ||
     (amountKey &&
       (typeof amount !== "number" ||
         !Number.isSafeInteger(amount) ||
