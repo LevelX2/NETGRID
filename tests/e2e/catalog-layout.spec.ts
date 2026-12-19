@@ -163,9 +163,26 @@ test("short desktop windows keep the catalog reachable through page scrolling", 
 
 test("phone catalog keeps the list usable and pages through matching cards", async ({
   page,
-}) => {
+}, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await showCatalog(page);
+  await page.route("https://netgrid.test/**", async (route) => {
+    const file = new URL(route.request().url()).pathname;
+    if (
+      file !== "/set-covers/proteus.webp" &&
+      file !== "/set-covers/classic.webp"
+    )
+      return route.abort();
+    await route.fulfill({
+      contentType: "image/webp",
+      body: readFileSync(resolve("apps/web/public" + file)),
+    });
+  });
+  await page.evaluate(() => {
+    const base = document.createElement("base");
+    base.href = "https://netgrid.test/";
+    document.head.append(base);
+  });
   const bundle = await build({
     stdin: {
       resolveDir: resolve("apps/web"),
@@ -177,7 +194,8 @@ test("phone catalog keeps the list usable and pages through matching cards", asy
       import de from "./messages/de.json";
       import {CatalogPanel} from "./features/catalog/CatalogPanel";
       import {allCatalogProductSets} from "./features/catalog/catalog-model";
-      const cards=Array.from({length:24},(_,i)=>({catalogCardId:i*3+1,title:"Test "+i,side:"runner",type:"program",subtypes:[],setName:"Test",collectorNumber:String(i),text:"Regeltext ".repeat(120),numeric:{strength:i},blockReasons:[]}));
+      const cards=Array.from({length:24},(_,i)=>({catalogCardId:i*3+1,title:"Test "+i,side:"runner",type:"program",subtypes:[],setId:i%2?"classic":"proteus",setName:i%2?"Classic":"Proteus",collectorNumber:String(i),text:"Regeltext ".repeat(120),numeric:{strength:i},blockReasons:[]}));
+      cards[2]={...cards[2],catalogCardId:139,title:"Boring Bit",subtypes:["icebreaker","worm"],collectorNumber:"P081"};
       function App(){
         const [id,select]=useState(1);
         return <IntlProvider locale="de" messages={de} timeZone="UTC"><CatalogPanel
@@ -202,6 +220,15 @@ test("phone catalog keeps the list usable and pages through matching cards", asy
   await expect(page.locator(".catalogDetail")).toHaveCount(0);
   await list.nth(12).click();
   await expect(sheet).toHaveAttribute("data-size", "peek");
+  const toggle = page.locator(".catalogSetToggle");
+  await expect(toggle).toHaveAccessibleName("Proteus – Set-Namen anzeigen");
+  await expect(toggle.locator("img")).toHaveJSProperty("naturalWidth", 384);
+  await expect(sheet.locator(".catalogDetailHead .meta")).toContainText("#12");
+  await toggle.click();
+  await expect(toggle).toHaveAccessibleName("Proteus – Set-Hülle anzeigen");
+  await expect(sheet.locator(".catalogDetailHead .meta")).toContainText(
+    "Proteus #12",
+  );
   const peek = await sheet.evaluate((node) => ({
     detail: node.getBoundingClientRect().toJSON(),
     documentWidth: document.documentElement.scrollWidth,
@@ -213,12 +240,24 @@ test("phone catalog keeps the list usable and pages through matching cards", asy
   );
   await list.nth(11).click();
   await expect(sheet.locator("h3")).toContainText("Test 11");
+  await expect(sheet.locator(".catalogDetailHead .meta")).toContainText(
+    "Classic #11",
+  );
+  await toggle.press("Enter");
+  await expect(toggle.locator("[data-pack]")).toHaveAttribute(
+    "data-pack",
+    "classic",
+  );
   const position = await page.evaluate(() => scrollY);
   await page.locator(".catalogPreviewExpand").click();
   await expect(sheet).toHaveAttribute("data-size", "full");
   await expect(sheet.locator(".catalogText")).toBeVisible();
   await page.getByRole("button", { name: "Nächste Karte" }).click();
   await expect(sheet.locator("h3")).toContainText("Test 12");
+  await expect(toggle.locator("[data-pack]")).toHaveAttribute(
+    "data-pack",
+    "proteus",
+  );
   await page.locator(".catalogSheetContent").evaluate((node) => {
     for (const [type, clientX] of [
       ["touchstart", 50],
@@ -262,4 +301,20 @@ test("phone catalog keeps the list usable and pages through matching cards", asy
   );
   await page.setViewportSize({ width: 844, height: 390 });
   await expect(page.locator("article.catalogDetail")).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await list.nth(2).click();
+  await expect(toggle.locator("img")).toHaveJSProperty("naturalWidth", 384);
+  const heading = page.locator(".catalogDetailHead");
+  await expect(heading.locator("h3")).toContainText("Boring Bit");
+  const coverHeight = await toggle.evaluate(
+    (node) => node.getBoundingClientRect().height,
+  );
+  await heading.screenshot({ path: info.outputPath("cover.png") });
+  await toggle.press("Space");
+  await expect(toggle).toBeFocused();
+  await expect(heading.locator(".meta")).toContainText("Proteus #P081");
+  expect(
+    await toggle.evaluate((node) => node.getBoundingClientRect().height),
+  ).toBe(coverHeight);
+  await heading.screenshot({ path: info.outputPath("name.png") });
 });

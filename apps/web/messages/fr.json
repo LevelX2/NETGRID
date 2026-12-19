@@ -1677,6 +1677,8 @@
     }
   },
   "Catalog": {
+    "showSetName": "{set} – Afficher le nom du set",
+    "showSetCover": "{set} – Afficher la pochette du set",
     "deckUsage": {
       "button": "Decks contenant cette carte",
       "title": "Decks contenant « {card} »",

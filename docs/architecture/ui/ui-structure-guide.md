@@ -1605,6 +1605,12 @@ Die gemeinsame Kartenansicht misst den geöffneten Tooltip nach Bild-, Größen-
 und Fensteränderungen neu und hält ihn innerhalb des sichtbaren Fensters.
 Überhohe Inhalte scrollen innerhalb des Tooltips.
 
+Im Kopf der Katalogdetails zeigt die Schaltfläche neben dem Kartentitel
+die kleine Hülle des Sets. Anklicken oder Antippen wechselt zwischen Hülle
+und lokalisiertem Set-Namen. Die Sammlernummer bleibt sichtbar. Die Wahl
+gilt im geöffneten Katalog auch beim Kartenwechsel und beim Blättern in der
+mobilen Vorschau. Die Setkennzeichen auf den Karten selbst bleiben unabhängig.
+
 „Decks mit dieser Karte“ öffnet einen modalen Dialog mit Deckname,
 Bibliothek und tatsächlicher Kartenanzahl. Er liest die bereits geladenen
 Standarddecks und eigenen Decks des aktuellen Kontos beziehungsweise die
