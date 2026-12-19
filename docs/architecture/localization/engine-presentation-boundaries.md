@@ -408,8 +408,10 @@ Status (offen, abgeschlossen oder verzichtet). Mehrere Kopien bleiben
 einzelne Entscheidungen; die Chronik kann Abschluss und nächste Auswahl im
 selben Ereignis benennen. Unterbrechende Ziehsteuern und Ziehersatz behalten
 Rez-/Creditkosten, Tags und die tatsächliche Ablagefolge in der Chronik.
-`back-online-chronicle.test.ts` prüft DE/EN/FR aus beiden Spielersichten
-für diese unterbrochenen Ziehfolgen einschließlich beider Ablagevarianten.
+`chronicle-choice-progress.test.tsx` prüft die generische Ziehfolge mit einer
+im Test ergänzten Belohnung. `back-online-chronicle.test.ts` prüft in DE/EN/FR
+aus beiden Spielersichten den Verschleiß durch Fremdwartung und den
+anschließenden Bonus-Run von Wieder am Netz.
 Ziehsteuer-Ergebnisse beziehen den Quellnamen aus der öffentlichen
 Definitionsbindung und dem Präsentationskatalog; die Übersetzungsnachricht
 enthält keinen festen Kartennamen. `just-a-small-favor-chronicle.test.tsx`
