@@ -1,12 +1,105 @@
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import { getLegalActions, hashState } from "@netgrid/engine";
-import { deckMetrics } from "@netgrid/ai/deck-performance";
+import { deckListHash, deckMetrics } from "@netgrid/ai/deck-performance";
+import { INITIAL_STATE_SNAPSHOT_ID } from "./state-snapshot-id";
 import { MultiplayerService } from "./multiplayer";
 import { SqliteMatchStorage } from "./storage-sqlite";
 import { measureStoredGame } from "./deck-performance";
+
+it("captures the initial decks when the Runner AI resolves its mulligan before the first save", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "netgrid-performance-opening-"));
+  const target = {
+    channel: "local" as const,
+    path: join(dir, "measurements.sqlite"),
+    revision: "a".repeat(40),
+  };
+  const options = {
+    dbPath: join(dir, "match.sqlite"),
+    backupDir: join(dir, "backups"),
+    performanceTarget: target,
+  };
+  const storage = new SqliteMatchStorage(options);
+  const service = new MultiplayerService(storage);
+  let created: Awaited<ReturnType<typeof service.createMatch>>;
+  try {
+    created = await service.createMatch({
+      hostSide: "corp",
+      mode: "human_corp_vs_runner_ai",
+      aiPacingMode: "manual",
+      aiTraceMode: "off",
+      seed: "performance-runner-opening",
+    });
+    const first = (await storage.load(created.matchId))!;
+    expect(first.gameState.stateVersion).toBeGreaterThan(0);
+    const initial = first.stateSnapshots.find(
+      (s) => s.snapshotId === INITIAL_STATE_SNAPSHOT_ID,
+    )!.gameState;
+    const db = new DatabaseSync(options.dbPath, { readOnly: true });
+    try {
+      const row = db
+        .prepare(
+          "SELECT revision,decks FROM performance_origins WHERE match_id=?",
+        )
+        .get(created.matchId);
+      expect(row?.revision).toBe(target.revision);
+      const decks = JSON.parse(String(row!.decks));
+      for (const side of ["runner", "corp"] as const)
+        expect(decks[side].listHash).toBe(deckListHash(initial, side));
+    } finally {
+      db.close();
+    }
+  } finally {
+    service.closeStorage();
+  }
+
+  const reopened = new SqliteMatchStorage({
+    ...options,
+    performanceTarget: { ...target, revision: "b".repeat(40) },
+  });
+  const resumed = new MultiplayerService(reopened);
+  try {
+    const result = await resumed.forfeitMatch({
+      matchId: created.matchId,
+      sessionToken: created.hostSessionToken,
+      side: "corp",
+    });
+    expect(result.ok).toBe(true);
+    const db = new DatabaseSync(target.path, { readOnly: true });
+    try {
+      expect(
+        db
+          .prepare(
+            "SELECT revision,controller,side,status FROM deck_performance_sides ORDER BY side",
+          )
+          .all(),
+      ).toEqual([
+        {
+          revision: target.revision,
+          controller: "human",
+          side: "corp",
+          status: "interrupted",
+        },
+        {
+          revision: target.revision,
+          controller: "ai",
+          side: "runner",
+          status: "interrupted",
+        },
+      ]);
+      expect(reopened.reconcilePerformance(created.matchId, target)).toBe(
+        false,
+      );
+    } finally {
+      db.close();
+    }
+  } finally {
+    resumed.closeStorage();
+  }
+}, 60000);
 
 it("measures the committed SQLite branch without traces, even after a restart", async () => {
   const directory = await mkdtemp(join(tmpdir(), "netgrid-performance-"));

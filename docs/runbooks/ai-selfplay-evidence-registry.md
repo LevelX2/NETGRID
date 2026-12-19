@@ -148,9 +148,10 @@ Jede Seite behält ihre Quell-ID. Der SHA-256-Hash der sortierten Startliste
 enthält Seite, Identität und jede Kartenkopie. Dieselbe Liste hat auch bei
 unterschiedlichen Snapshot-IDs denselben Hash. Die Katalogversion eines
 Standarddecks gilt nur bei passender ID, Seite und Liste. Der Server hält
-den Versionsstand beider Listen beim Spielstart für spätere Nachmessungen fest.
-Für Listen ohne
-eigene Version dient der Listenhash als Kennung. Kartenlisten,
+den Versionsstand beider Listen beim ersten Speichern des Anfangssnapshots
+für spätere Nachmessungen fest. Die Runner-KI kann bis dahin bereits über
+ihre Starthand entschieden haben. Maßgeblich bleibt der Zustand vor dieser
+Entscheidung. Für Listen ohne eigene Version dient der Listenhash als Kennung. Kartenlisten,
 Hände, Nutzerkennungen, Aktionsprotokolle und Traces bleiben außerhalb dieser
 Tabelle. Der Code-Stand gilt pro Prozess ab der ersten Messung. Lokale
 TypeScript-Änderungen in den erfassten Quellordnern ergänzen den Commit um

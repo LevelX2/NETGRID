@@ -56,7 +56,11 @@ import {
 import { SIDE_PAYLOAD_EVENT_TAIL_LIMIT } from "./multiplayer-payload";
 import { advancePublicEventHistory, initialPublicEventHistory, isStoredPublicEventHistory, type StoredPublicEventHistory } from "./public-event-history";
 import { preserveStoppedSqliteTarget } from "./storage-restore-snapshot";
-import { isStateSnapshotId, type StateSnapshotId } from "./state-snapshot-id";
+import {
+  INITIAL_STATE_SNAPSHOT_ID,
+  isStateSnapshotId,
+  type StateSnapshotId,
+} from "./state-snapshot-id";
 
 export const SQLITE_STORAGE_SCHEMA_VERSION = 13;
 export const SQLITE_STORAGE_FORMAT = "netgrid_multiplayer_sqlite";
@@ -3269,20 +3273,6 @@ export class SqliteMatchStorage implements MultiplayerStorage {
         record.match.updatedAt,
       );
 
-    if (stateVersion === 0 && this.performanceTarget)
-      this.db
-        .prepare(
-          `INSERT INTO performance_origins(match_id,revision,channel,purpose,decks)
-            VALUES(?,?,?,?,?) ON CONFLICT(match_id) DO NOTHING`,
-        )
-        .run(
-          matchId,
-          this.performanceTarget.revision,
-          this.performanceTarget.channel,
-          this.performanceTarget.purpose ?? "play",
-          JSON.stringify(captureDeckVersions(record)),
-        );
-
     for (const table of [
       "sessions",
       "tokens",
@@ -3377,6 +3367,24 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     }
     for (const snapshot of record.stateSnapshots) {
       if (existingSnapshotIds.has(snapshot.snapshotId)) continue;
+      // The Runner AI can resolve its mulligan before the first save.
+      // Bind the decks exactly when we persist the initial snapshot.
+      if (
+        this.performanceTarget &&
+        snapshot.snapshotId === INITIAL_STATE_SNAPSHOT_ID
+      )
+        this.db
+          .prepare(
+            `INSERT INTO performance_origins(match_id,revision,channel,purpose,decks)
+              VALUES(?,?,?,?,?) ON CONFLICT(match_id) DO NOTHING`,
+          )
+          .run(
+            matchId,
+            this.performanceTarget.revision,
+            this.performanceTarget.channel,
+            this.performanceTarget.purpose ?? "play",
+            JSON.stringify(captureDeckVersions(record, snapshot)),
+          );
       insertStateSnapshot.run(
         matchId,
         snapshot.snapshotId,

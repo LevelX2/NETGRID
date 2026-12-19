@@ -12,17 +12,25 @@ import {
 } from "@netgrid/ai/deck-performance-local";
 import { hashState, getPlayerView } from "@netgrid/engine";
 import type { GameEvent, GameState, Side } from "@netgrid/shared";
-import type { StoredMatch } from "./multiplayer";
+import type { StateSnapshot, StoredMatch } from "./multiplayer";
 import { portableGame } from "@netgrid/ai/deck-performance-transfer";
 import { dirname, join, resolve } from "node:path";
 import type { SqliteMatchStorage } from "./storage-sqlite";
 
 // Keep the catalogue version that applied when the match started. Rebuilding
 // an observation must not silently relabel a deck after a catalogue update.
-export function captureDeckVersions(record: StoredMatch) {
-  const state = record.gameState;
-  if (!state || state.stateVersion !== 0)
+export function captureDeckVersions(
+  record: StoredMatch,
+  initial: StateSnapshot,
+) {
+  const state = initial.gameState;
+  if (initial.stateVersion !== 0 || state.stateVersion !== 0)
     throw Error("performance_initial_state_missing");
+  if (
+    state.matchId !== record.match.matchId ||
+    hashState(state) !== initial.stateHash
+  )
+    throw Error("performance_snapshot_mismatch");
   const bind = (side: Side) => {
     const slot = record.match.deckSetup.assignment?.[`${side}Player`];
     const snapshot = slot
