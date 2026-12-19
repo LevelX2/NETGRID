@@ -95,6 +95,14 @@ setzt keine persönlichen Kartenbilder voraus. Freigegebene Bilder liegen
 unter `card-images/` und lokalisierte deutsche Bilder unter
 `card-assets/localized/de/` im Datenverzeichnis.
 
+Der Spielserver hält die pseudonymisierten Deckmessungen unter
+`runtime/multiplayer/deck-performance.sqlite` im Datenverzeichnis.
+Diese Datei ist separat zu sichern und bleibt auch nach der Bereinigung
+gespielter Partien erhalten. Der Export `deck-export.mjs` im Programmverzeichnis
+öffnet sie ausschließlich lesend. Der lokale Abruf über SSH ist im
+[Runbook zur Deckmessung](ai-selfplay-evidence-registry.md#austausch-mit-dot-und-vps)
+beschrieben. Auf dem Server läuft dafür kein zusätzlicher Netzwerkdienst.
+
 ## Dauerbetrieb auf dem Ubuntu-VPS
 
 Die gemeinsame Adresse für Administrator und Spieler lautet
