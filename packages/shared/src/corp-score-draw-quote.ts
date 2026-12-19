@@ -7,7 +7,9 @@ export type CorpScoreDrawQuote = {
   stateVersion: number;
   sourceCardInstanceId: string;
   sourceDefinitionId: number;
-  assumption: "after_current_score_before_draw";
+  assumption:
+    | "after_current_score_before_draw"
+    | "after_runner_score_bonus_pass_before_draw";
 } & (
   | {
       complete: false;

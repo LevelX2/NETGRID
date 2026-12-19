@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "label": "nach Fix nachgespielt",
+  "purpose": "Separater Nachweis der vier zuvor abgebrochenen Originalpartien; keine Änderung und keine nachträgliche Ergänzung der eingefrorenen Messreihe aus PR #46. Die übrigen Partien wurden auf diesem Commit nicht erneut geprüft.",
+  "frozenStudyPullRequest": 46,
+  "fixPullRequest": 49,
+  "originalProductCommit": "3c8970b2f5331ce51f7b590232f9f694796b2194",
+  "verifiedProductCommit": "fc87083994d3325ca9000ab3e4ab5ffbac6e3b66",
+  "intendedRuns": 4,
+  "regularReplayVerifiedRuns": 4,
+  "runs": [
+    {
+      "result": "game_result",
+      "group": "C",
+      "pair": 0,
+      "seed": "fluss-1812-0-7",
+      "actions": 232,
+      "winner": "corp",
+      "points": {
+        "runner": 1,
+        "corp": 7
+      },
+      "endReason": "agenda_points",
+      "replayErrorCount": 0,
+      "runnerDeckHash": "fnv1a:031d2cec",
+      "corpDeckHash": "fnv1a:4afbfd66",
+      "replayOk": true,
+      "finalHash": "fnv1a:faf1c4c6",
+      "errors": 0,
+      "runtimeFailureCount": 0,
+      "status": "nach Fix nachgespielt",
+      "originalAbort": {
+        "actions": 186,
+        "failureCode": "missing_plan_module_coverage"
+      }
+    },
+    {
+      "result": "game_result",
+      "group": "D",
+      "pair": 18,
+      "seed": "mw-1912-neu-18-7",
+      "actions": 351,
+      "winner": "corp",
+      "points": {
+        "runner": 2,
+        "corp": 8
+      },
+      "endReason": "agenda_points",
+      "replayErrorCount": 0,
+      "runnerDeckHash": "fnv1a:7d69a9ce",
+      "corpDeckHash": "fnv1a:c3c1274b",
+      "replayOk": true,
+      "finalHash": "fnv1a:3d24ad0f",
+      "errors": 0,
+      "runtimeFailureCount": 0,
+      "status": "nach Fix nachgespielt",
+      "originalAbort": {
+        "actions": 195,
+        "failureCode": "window_origin_missing"
+      }
+    },
+    {
+      "result": "game_result",
+      "group": "D",
+      "pair": 18,
+      "seed": "mw-1912-neu-18-10",
+      "actions": 191,
+      "winner": "corp",
+      "points": {
+        "runner": 2,
+        "corp": 8
+      },
+      "endReason": "agenda_points",
+      "replayErrorCount": 0,
+      "runnerDeckHash": "fnv1a:7d69a9ce",
+      "corpDeckHash": "fnv1a:c3c1274b",
+      "replayOk": true,
+      "finalHash": "fnv1a:fc52dba6",
+      "errors": 0,
+      "runtimeFailureCount": 0,
+      "status": "nach Fix nachgespielt",
+      "originalAbort": {
+        "actions": 174,
+        "failureCode": "window_origin_missing"
+      }
+    },
+    {
+      "result": "game_result",
+      "group": "Y",
+      "pair": 1,
+      "seed": "fluss-1812-1-1",
+      "actions": 321,
+      "winner": "corp",
+      "points": {
+        "runner": 5,
+        "corp": 8
+      },
+      "endReason": "agenda_points",
+      "replayErrorCount": 0,
+      "runnerDeckHash": "fnv1a:03a6df89",
+      "corpDeckHash": "fnv1a:a1b19722",
+      "replayOk": true,
+      "finalHash": "fnv1a:fac9cc02",
+      "errors": 0,
+      "runtimeFailureCount": 0,
+      "status": "nach Fix nachgespielt",
+      "originalAbort": {
+        "actions": 167,
+        "failureCode": "unclassified_runtime_failure"
+      }
+    }
+  ]
+}

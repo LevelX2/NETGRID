@@ -12,6 +12,49 @@ import {
 const QUARTER: ExactProbability = { numerator: 1, denominator: 4 };
 
 describe("assessCorpScoreProtection", () => {
+  it.each([undefined, 0, 1])(
+    "only certifies Scrap Eater's non-payable program trash with zero quoted hosted ICE: %s",
+    (hosted) => {
+      const scrapEater = ice("scrap-eater", 1319);
+      const quote = effectiveQuote(scrapEater);
+      const assessment = assessCorpScoreProtection({
+        serverIce: [
+          {
+            ...scrapEater,
+            effectiveRunQuote: {
+              ...quote,
+              subroutines: quote.subroutines.map((subroutine) =>
+                subroutine.type === "corp_burn_hosted_ice_trash_program"
+                  ? {
+                      ...subroutine,
+                      ...(hosted === undefined
+                        ? {}
+                        : { publicHostedIceForProgramTrash: hosted }),
+                    }
+                  : subroutine,
+              ),
+            },
+          },
+        ],
+        runnerRig: [],
+        runnerCredits: 20,
+        maximumRunnerAccessSuccessProbability: QUARTER,
+      });
+      expect(assessment).toMatchObject(
+        hosted === 0
+          ? {
+              knowledge: "known",
+              protectsScore: true,
+              runnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
+            }
+          : {
+              knowledge: "unknown",
+              unknownReason: "unsupported_access_relevant_ice_effect",
+            },
+      );
+    },
+  );
+
   it("prices public source wear between encounters and keeps separate breakers independent", () => {
     const assess = (runnerCredits: number, specialist = false) =>
       assessCorpScoreProtection({

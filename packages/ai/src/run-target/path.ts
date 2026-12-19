@@ -861,11 +861,12 @@ function evaluateRunnerRunPath(
     projection.successfulRunSelfTags ?? 0,
   );
   const pathBeforeDamageBudget = tolls.path;
-  const creditsAfterRun = generalCreditsRemainingAfterRun(
-    pathBeforeDamageBudget,
-    creditsAfterAction,
-    runOnlyCredits,
-  );
+  const creditsAfterRun =
+    generalCreditsRemainingAfterRun(
+      pathBeforeDamageBudget,
+      creditsAfterAction,
+      runOnlyCredits,
+    ) - tolls.reservedAfterSourceCost;
   const creditsAfterRepayment = projection.runRepayment
     ? Math.max(0, creditsAfterRun - projection.runRepayment.due)
     : creditsAfterRun;
@@ -1339,11 +1340,21 @@ function evaluateRunnerRunPath(
     availableCredits: creditsAvailableDuringRun,
     unknownIceCount: unknownUnrezzedIceCount,
     runnerGripCount: projectedGripAfterRunAction,
+    ...(tolls.finalUnfundedToll !== undefined &&
+    !tolls.unknown &&
+    !visibleLethalIceDamage &&
+    !selfTagHandSafety
+      ? { finalUnfundedToll: tolls.finalUnfundedToll }
+      : {}),
   });
+  // At the minimum toll top-up the entire remaining general balance is
+  // consumed. The access conversion needs its own funds.
   const accessConversionFundingGap =
     agendaStealCreditRequirement === undefined
       ? undefined
-      : Math.max(0, agendaStealCreditRequirement - creditsAfterRun);
+      : tolls.fundingGap > 0
+        ? tolls.fundingGap + agendaStealCreditRequirement
+        : Math.max(0, agendaStealCreditRequirement - creditsAfterRun);
   const baseRouteQuote = {
     ...pathRouteQuote,
     fundingGap:

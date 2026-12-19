@@ -2,7 +2,10 @@ import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { buildAiDecisionInputDto } from "../../input-dto";
-import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import {
+  resetResidentPlanPortfolioMemory,
+  residentPlanPortfolioSnapshot,
+} from "../../plans/resident-plan-portfolio-memory";
 import { addRezzedCorpRootForTest } from "../../../../engine/src/test-fixtures/index-test-helpers";
 import {
   scoreFixture,
@@ -14,6 +17,11 @@ import { trimRd } from "../../../../../tests/maintenance-window/shift-planner/fi
 import type { GameState } from "@netgrid/shared";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
+import {
+  boltHole,
+  hollowVictory,
+  prepareHiddenScore,
+} from "../../../../../tests/cards/negotiated-exchange/score-interrupt-fixture";
 
 afterEach(resetResidentPlanPortfolioMemory);
 function inputFor(state: GameState) {
@@ -172,5 +180,71 @@ it.each(["missing", "version", "source", "amount", "horizon"])(
     if (mode === "amount") q.baseDrawCount++;
     if (mode === "horizon") q.requiredRdCount++;
     expect(() => chooseAiAction(input)).toThrow(PlanResolutionFailure);
+  },
+);
+
+it.each([boltHole, hollowVictory])(
+  "binds the private score-draw quote only to the same legal pass continuation: %i",
+  (hiddenDefinition) => {
+    const {
+      state: before,
+      agenda,
+      source,
+    } = prepareHiddenScore(hiddenDefinition, 648);
+    before.corp.clicks = 0;
+    const head = decide(before);
+    expect(head.action).toMatchObject({
+      type: "score_agenda",
+      source: agenda,
+      corpScoreDrawQuote: {
+        complete: true,
+        assumption: "after_runner_score_bonus_pass_before_draw",
+      },
+    });
+    expect(head.state.pendingChoice?.source).toBe(
+      "scored_agenda.runner_bonus_response",
+    );
+    expect(getPlayerView(head.state, "corp").pendingChoice).toBeUndefined();
+    const response = offered(
+      head.state,
+      "runner",
+      (a) => a.type === "resolve_choice",
+    );
+    const selection = (id: string) => ({
+      choiceId: head.state.pendingChoice!.choiceId,
+      selectedOptionIds: [id],
+    });
+    if (hiddenDefinition === hollowVictory) {
+      const prevention = apply(
+        head.state,
+        response,
+        selection(`interrupt:${source}`),
+      );
+      expect(prevention.corp.scoreArea).toContain(agenda);
+      expect(prevention.pendingChoice).toBeUndefined();
+      assertReplay(before, prevention);
+    }
+    const passed = apply(head.state, response, selection("pass"));
+    expect(passed.stateVersion).toBe(before.stateVersion + 2);
+    const origin = residentPlanPortfolioSnapshot(inputFor(passed))!;
+    expect(
+      origin.instances.find(
+        (instance) => instance.instanceId === origin.executorInstanceId,
+      ),
+    ).toMatchObject({
+      moduleId: "corp.score_agenda",
+      instanceId: head.plan.selectedPlan?.instanceId,
+    });
+    const continued = decide(passed);
+    const selected = continued.decision.selectedChoices?.selectedOptionIds;
+    expect(selected).toHaveLength(1);
+    const amountId = Array.isArray(selected) ? selected[0] : undefined;
+    if (typeof amountId !== "string")
+      throw Error("missing native draw amount option");
+    expect(amountId).toMatch(/^draw_[0-3]$/);
+    expect(continued.state.corp.hq).toHaveLength(
+      passed.corp.hq.length + Number(amountId.slice(5)),
+    );
+    assertReplay(before, continued.state);
   },
 );

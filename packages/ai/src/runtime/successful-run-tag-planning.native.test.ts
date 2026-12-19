@@ -23,6 +23,10 @@ import { buildAiDecisionInput } from "./ai-decision-input";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import { evaluateRunnerRunTargets } from "../runner-run-target-evaluation";
+import { evaluateKnownRemoteAccessPayoff } from "../known-remote-access-payoff";
+import { assessVisibleRunnerServerPath } from "../run-analysis/visible-run-server-path";
+import { projectSuccessfulRunTagTolls } from "../run-analysis/successful-run-tag-toll";
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { runnerImmediateTagDamageDispositions } from "../runner/defense-recovery/defense-dispositions";
 afterEach(resetResidentPlanPortfolioMemory);
 function input(state: GameState, side: Side) {
@@ -169,6 +173,7 @@ it.each([
 it.each([
   { copies: 0, credits: 0, hand: 3, funding: 0 },
   { copies: 2, credits: 0, hand: 3, funding: 2 },
+  { copies: 2, credits: 1, hand: 3, funding: 1 },
   { copies: 2, credits: 2, hand: 3, funding: 0 },
 ])(
   "prices the successful-run phase before access ($copies agendas, $credits credits)",
@@ -207,6 +212,12 @@ it.each([
     if (funding) {
       expect(target.pathPassability).toBe("blocked_unpayable");
       expect(target.recommendation).toBe("gain_credits_first");
+      expect(target.routeQuote).toMatchObject({
+        knownCost: 2,
+        guaranteedKnownCost: 2,
+        availableCredits: credits,
+      });
+      expect(target.creditsAfterRun).toBe(credits);
     } else if (credits) {
       expect(target.pathCost).toBe(2);
       expect(target.creditsAfterRun).toBe(0);
@@ -450,5 +461,88 @@ it.each([0, 2])(
     expect(state.run?.breach).toBeDefined();
     expect(state.winner).toBeNull();
     replay(before, state);
+  },
+);
+
+it.each([0, 1, 2])(
+  "keeps a lethal toll and a completed remote credit ledger distinct with a shortfall of %i",
+  (gap) => {
+    const f = corpSetup(20);
+    let state = play(
+      f.state,
+      "corp",
+      (action) =>
+        action.type === "install_card" &&
+        action.source === f.source &&
+        action.payload?.serverId === "new_remote",
+    );
+    state = play(
+      state,
+      "corp",
+      (action) => action.type === "rez_card" && action.source === f.source,
+    );
+    for (let n = 0; n < 2; n++) scoreCorpAgendaForTest(state, 724);
+    state = toRunnerTurnFromCorpMain(state);
+    const rule = planningCardByDefinitionId(
+      state.cardInstances[f.source]!.definitionId,
+    )?.engine.successfulRunFollowups?.find(
+      (effect) => effect.kind === "runner_pay_or_take_tags",
+    );
+    if (!rule) throw Error("missing successful run toll");
+    const price = rule.creditCost;
+    const credits = price - gap;
+    state.runner.credits = credits;
+    for (const id of state.runner.grip.slice(3)) {
+      removeEverywhere(state, id);
+      state.runner.stack.push(id);
+      state.cardInstances[id]!.zone = { side: "runner", zone: "stack" };
+    }
+    const server = state.corp.servers.find((s) => s.root.includes(f.source))!;
+    const i = input(state, "runner");
+    const visible = i.playerView.servers.find((s) => s.id === server.id)!;
+    const projected = projectSuccessfulRunTagTolls(
+      i,
+      server.id,
+      assessVisibleRunnerServerPath(i, visible),
+      state.runner.grip.length,
+      0,
+    );
+    expect(projected.path).toMatchObject({
+      canReachAccess: gap === 0,
+      successfulRunTollCredits: gap ? 0 : price,
+      creditBudgetAfterPath: {
+        credits: gap ? credits : 0,
+        traceEligibleCredits: gap ? credits : 0,
+      },
+    });
+    const payoff = evaluateKnownRemoteAccessPayoff(i, server.id);
+    if (gap) {
+      expect(payoff).toMatchObject({
+        accessDecision: "defer_until_funded",
+        contestable: false,
+        evidence: expect.arrayContaining([
+          `remote_memory_successful_run_toll_funding_gap:${gap}`,
+        ]),
+      });
+    } else {
+      expect(payoff.evidence).toContain("remote_memory_credits_after_path:0");
+      expect(payoff.reasons).not.toContain(
+        "known_remote_blocked_before_tag_toll",
+      );
+    }
+    const target = evaluateRunnerRunTargets({ input: i }).find(
+      (t) =>
+        t.targetServerId === server.id &&
+        t.runActionProjection.sourceKind === "basic_action",
+    )!;
+    expect(target.routeQuote).toMatchObject({
+      guaranteedKnownCost: price,
+      fundingGap: gap,
+      reachability: "guaranteed_access",
+    });
+    expect(target.creditsAfterRun).toBe(gap ? credits : 0);
+    expect(target.pathPassability).toBe(
+      gap ? "blocked_unpayable" : "reachable",
+    );
   },
 );
