@@ -33,15 +33,7 @@
 
 .app.activeMatch .main {
   flex: 1 1 auto;
-}
-
-.app.activeMatch.cyberspaceBackgroundEnabled .main {
-  background: url("/backgrounds/cyberspace-board-background.png") center top /
-    cover no-repeat;
-}
-
-:root[data-theme="white"] .app.activeMatch.cyberspaceBackgroundEnabled .main {
-  background-image: url("/backgrounds/cyberspace-board-background-light.png");
+  background: var(--board-image) center top / cover no-repeat;
 }
 
 .replayTopbar {

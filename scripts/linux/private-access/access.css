@@ -25,7 +25,7 @@ body::before {
   content: "";
   position: fixed;
   inset: 0;
-  background: url("/access-world.png") center / cover no-repeat;
+  background: var(--world-image) center / cover no-repeat;
   pointer-events: none;
 }
 main {
@@ -33,9 +33,13 @@ main {
   width: min(440px, 92vw);
   padding: 30px 0;
 }
-img {
+#wordmark:not(.decoded) {
+  visibility: hidden;
+}
+#wordmark {
   display: block;
   width: 68%;
+  height: auto;
   max-height: 100px;
   object-fit: contain;
   margin: 0 auto 24px;
