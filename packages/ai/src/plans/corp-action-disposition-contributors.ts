@@ -1111,6 +1111,19 @@ function contributeCorpActionDispositionForCandidate(
     }
     return;
   }
+  const rejectedCashout = domain.scoreProjects.find(
+    ({ rejectedCounterCashout: rejection }) =>
+      rejection?.stateVersion === input.playerView.stateVersion &&
+      rejection.actionId === candidate.actionId,
+  )?.rejectedCounterCashout;
+  if (
+    rejectedCashout &&
+    !facts.corpOpenEconomyPlanOwnsAction(domain, candidate.actionId) &&
+    !facts.corpExactExecutableNonEconomyPlanOwnsAction(domain, candidate)
+  ) {
+    add(candidate.actionId, "corp.score_agenda", rejectedCashout.evidenceCode);
+    return;
+  }
   const blockedScoreProject = domain.scoreProjects.find(
     (signal) =>
       !signal.feasible &&
