@@ -9,7 +9,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { useId } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import type { AppLocale } from "../../i18n/locale";
-import { CardSetCover } from "./CardSetCover";
+import { CardSetCover, CardSetStrip } from "./CardSetCover";
 
 export function CardSetPicker({
   selection,
@@ -33,7 +33,8 @@ export function CardSetPicker({
   const helpId = useId();
   const compact = variant === "compact";
   const checked = (setId: string) => selection[setId] === true;
-  const selectionCount = sets.filter((set) => checked(set.setId)).length;
+  const selectedSets = sets.filter((set) => checked(set.setId));
+  const selectionCount = selectedSets.length;
   const selectedCount = t("selectedCount", {
     selected: selectionCount,
     total: sets.length,
@@ -91,7 +92,9 @@ export function CardSetPicker({
               {set.displayNames[locale]}
             </span>
             {count !== undefined ? (
-              <span className="cardSetOptionCount">{count}</span>
+              <span className="cardSetOptionCount">
+                {t("cardCount", { count })}
+              </span>
             ) : null}
           </label>
         );
@@ -110,6 +113,7 @@ export function CardSetPicker({
           }}
         >
           <summary>
+            <CardSetStrip sets={selectedSets} />
             <span className="cardSetPickerSummary" aria-live="polite">
               {selectedCount}
             </span>

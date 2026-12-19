@@ -4291,6 +4291,8 @@
     "deckFormatInvalid": "Die Decks erfüllen das gewählte Regelformat oder die Spielbarkeit nicht. Öffne den Editor für die genauen Gründe."
   },
   "CardSets": {
+    "cardCount": "{count, plural, one {# Karte} other {# Karten}}",
+    "deckSetsUnavailable": "Die Sets lassen sich nicht bestimmen. Eine Deckkarte fehlt im Katalog oder hat keine gültige Set-Zuordnung.",
     "basePack": "Basisset",
     "title": "Sets",
     "all": "Alle",

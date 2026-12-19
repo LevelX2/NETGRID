@@ -68,6 +68,7 @@ import { DECK_TABLE_VIEW_SETTINGS_STORAGE_KEY } from "../../lib/storage-keys";
 import { readLocalStorage } from "../../lib/local-storage";
 import { formatCardTypeLine } from "../cards/card-text-lines";
 import { CardSetPicker } from "../cards/CardSetPicker";
+import { DeckSetSummary } from "./DeckSetSummary";
 import { useCardDisplayTextResolver } from "../cards/card-display-settings";
 import { matchesCardTextSearch } from "../cards/card-display-text";
 import { DeckAgendaStatusBadge } from "./DeckAgendaStatusBadge";
@@ -1424,6 +1425,9 @@ export function DeckEditorPanel({
       return;
     }
   };
+  const deckSets = selectedDeck && catalogStatus === "ready" ? (
+    <DeckSetSummary cards={selectedDeck.cards} cardDetailsById={cardDetailsById} />
+  ) : null;
   const deckIconPicker =
     selectedDeck && !standardPreviewActive ? (
       <DeckIconPicker
@@ -2087,6 +2091,7 @@ export function DeckEditorPanel({
                       </div>
                       {deckDetailsOpen ? (
                         <>
+                          {deckSets}
                           <div className="deckSelectGrid">
                             <label>
                               {t("changeDeckName")}
@@ -2148,6 +2153,7 @@ export function DeckEditorPanel({
                       copyFillTarget={copyFillTarget}
                       layout={tableLayout}
                       deckIconPicker={deckIconPicker}
+                      deckSets={deckSets}
                       deckName={selectedDeck.name}
                       deckSide={selectedDeck.side}
                       cardLookup={cardLookup}

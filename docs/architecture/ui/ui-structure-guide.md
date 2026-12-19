@@ -1504,8 +1504,10 @@ Auswahl. Die Tooltips für Spielart und Format öffnen sich bei Mauszeigerkontak
 Tastaturfokus oder erneutem Antippen der aktiven Taste.
 
 Kompakte Beschriftungen benennen die Startseite der jeweiligen KI.
-Die eingeklappte Kartenpool-Auswahl zeigt nur die Anzahl gewählter Sets von
-allen verfügbaren Sets. Die geöffnete Auswahl nennt die einzelnen Sets und
+Die eingeklappte Kartenpool-Auswahl zeigt die Hüllen der gewählten Sets
+in Katalogreihenfolge und die Anzahl gewählter Sets von allen verfügbaren
+Sets. Die Miniaturen sind 24 Pixel breit und verkleinern sich bei Platzmangel.
+Die geöffnete Auswahl zeigt bis zu 90 Pixel breite Hüllen mit Set-Namen und
 erklärt, dass mindestens ein Set ausgewählt bleibt. Auch das Originalset
 lässt sich abwählen, sobald ein anderes Set ausgewählt ist.
 
@@ -1533,6 +1535,14 @@ Die [Deckbindung](../deck-library/local-file-deck-library-2026-05-07.md)
 gilt auch nach dem erneuten Laden des Kontos oder Gastprofils.
 
 ## Deckeditorlayout
+
+Katalog und Deckeditor zeigen in ihren Filtern 36 Pixel breite Hüllen mit
+Set-Namen, Trefferzahl und Auswahlmarkierung. In den Deckdetails und im
+Kopf des Decktischs zeigt `DeckSetSummary` die tatsächlich enthaltenen Sets
+einmalig in Katalogreihenfolge, auch in der Standarddeck-Vorschau. Maßgeblich
+sind positive Mengen im Entwurf und der vollständige Deckkatalog vor der
+Filterung. Interne Sets bleiben ausgeblendet. Bei fehlender Kartenzuordnung
+erscheint ein Hinweis. Ein leeres Deck hat keine Hüllenreihe.
 
 Der Deckeditor nutzt auf der Startseite und während einer laufenden Partie
 bis zu 1640 Pixel Breite. In beiden Ansichten bleibt das gesamte Panel
