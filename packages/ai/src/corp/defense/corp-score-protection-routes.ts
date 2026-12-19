@@ -574,6 +574,7 @@ export function corpPreparedScoreProjectHasExecutableCurrentStep(
   candidates: readonly ActionSemanticCandidate[],
   project: CorpScoreProjectSignal,
   centralAllocation: CorpCorePlanDomain["centralDefenseAllocation"],
+  allowStaging: boolean,
 ): boolean {
   if (
     project.feasible &&
@@ -593,17 +594,18 @@ export function corpPreparedScoreProjectHasExecutableCurrentStep(
   const scan = corpScoreProtectionInstallRouteScan(input, candidates, project);
   return (
     scan.productiveRoutes.length > 0 ||
-    candidates.some(
-      (candidate) =>
-        corpScoreProtectionStagingInstallSignal(
-          input,
-          candidate,
-          project,
-          scan,
-          candidates,
-          centralAllocation,
-        ) !== undefined,
-    )
+    (allowStaging &&
+      candidates.some(
+        (candidate) =>
+          corpScoreProtectionStagingInstallSignal(
+            input,
+            candidate,
+            project,
+            scan,
+            candidates,
+            centralAllocation,
+          ) !== undefined,
+      ))
   );
 }
 
