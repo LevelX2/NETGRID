@@ -3,13 +3,16 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { jobParent } from "./netgrid-work.mjs";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import * as registry from "./lib/ai-selfplay-evidence-registry.mjs";
 
+const testRoot = jobParent("Tests") ?? tmpdir();
+
 function fixture(run, { matchReference = false, targetFix = false } = {}) {
-  const directory = mkdtempSync(join(tmpdir(), "netgrid-case-correction-"));
+  const directory = mkdtempSync(join(testRoot, "netgrid-case-correction-"));
   const databasePath = join(directory, "evidence.sqlite");
   const { db } = registry.openEvidenceRegistry(databasePath);
   try {

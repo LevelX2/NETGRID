@@ -131,6 +131,30 @@ Standardpfad. `NETGRID_SELFPLAY_EVIDENCE_DB` oder `--db` darf ihn für Tests
 
 ## Parallelvertrag
 
+### Neue isolierte Selbstspielserver
+
+Bei konfiguriertem [Arbeitsordner](netgrid-cleanup.md#lokale-arbeitsverzeichnisse-für-entwicklungsjobs)
+startet `corepack pnpm selfplay:server` im zugeordneten Worktree einen
+eigenen Server ohne Webclient. Der Starter prüft einen freien Loopback-Port.
+Er gibt den Jobordner, die Adresse, den Datenbankpfad und die Prozess-ID
+aus. Erst nach der Bereitschaftsmeldung mit der ausgegebenen Adresse spielen.
+Die Pfade gehören zum jeweiligen Berichtsblock und werden zusammen mit dem
+Job festgehalten. Für parallele Blöcke jeweils einen eigenen Server starten.
+
+Jeder Aufruf erzeugt unter `Selfplay` ein neues Verzeichnis. Partien und
+Testkonten verwenden dort dieselbe `matches.sqlite`. Arbeitsdateien,
+lokale Sicherungen des Testservers, Wartungszugang und Verbindungsprotokoll
+bleiben im selben Jobordner. Die KI-Profile bleiben erhalten. Mailversand
+und GitHub-Anbindung der Hauptinstanz werden nicht übernommen.
+
+Für Paarungen und Wiederholungen im selben Block den gestarteten Server
+weiterverwenden. Ein erneuter Start legt einen neuen Block an. Bereits
+laufende Serien mit vereinbarter Datenbank behalten ihren bisherigen Startweg.
+Nur den eigenen Server mit Strg+C beenden. Seine Daten bleiben bis zur
+geprüften Sicherung der Ergebnisse und zur ausdrücklich freigegebenen
+Bereinigung erhalten. Registrierung, Berichte, Replay-Nachweise und
+dauerhafte Sicherungen behalten ihre bisherigen Ziele.
+
 - Jeder Selbstspiel-Job behält eine eigene große Laufzeitdatenbank, eigene
   Ports, einen eigenen Worktree und einen eigenen Branch.
 - Die zentrale Evidenzdatenbank enthält nur kompakte abgeschlossene Ergebnisse

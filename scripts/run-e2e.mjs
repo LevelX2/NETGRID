@@ -1,5 +1,7 @@
 import { spawn } from "node:child_process";
-import { mkdir, rm } from "node:fs/promises";
+import { jobParent } from "./netgrid-work.mjs";
+import { isolatedStorage, tempEnvironment } from "./lib/job-environment.mjs";
+import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -52,24 +54,24 @@ if (typecheckResult !== 0) process.exit(typecheckResult);
 
 const serverPort = await freePort();
 const webPort = await freePort();
+if (
+  serverPort === webPort ||
+  [serverPort, webPort].some((p) => p === 3100 || p === 8787)
+)
+  throw Error("NETGRID_E2E_PORT_CONFLICT");
 const serverUrl = `http://127.0.0.1:${serverPort}`;
 const webUrl = `http://127.0.0.1:${webPort}`;
-const runtimeDir = path.join(root, "tmp", `e2e-runtime-${Date.now()}`);
-const runtimePath = path.join(runtimeDir, "netgrid.sqlite");
-const backupDir = path.join(runtimeDir, "backups");
+const testRoot = jobParent("Tests");
+const parent = testRoot ?? path.join(root, "tmp");
+if (!testRoot) await mkdir(parent, { recursive: true });
+const runtimeDir = await mkdtemp(path.join(parent, "e2e-runtime-"));
 const webDistDirName = `.next-e2e-${Date.now()}`;
 const webDistDir = path.join(root, "apps", "web", webDistDirName);
 const runtimeEnvironment = {
-  NETGRID_STORAGE_KIND: "sqlite",
-  NETGRID_SQLITE_STORAGE_PATH: runtimePath,
-  NETGRID_ACCOUNT_SQLITE_PATH: runtimePath,
-  NETGRID_DECK_LIBRARY_PATH: path.join(runtimeDir, "decks"),
-  NETGRID_STORAGE_BACKUP_DIR: backupDir,
-  NETGRID_CONNECTION_AUDIT_LOG_PATH: path.join(
-    runtimeDir,
-    "connection-audit.ndjson",
-  ),
-  NETGRID_MAINTENANCE_AUTH_PATH: path.join(runtimeDir, "maintenance-auth.json"),
+  ...isolatedStorage(runtimeDir, "netgrid.sqlite"),
+  ...(testRoot ? tempEnvironment(runtimeDir) : {}),
+  NETGRID_SERVER_HOST: "127.0.0.1",
+  NETGRID_SERVER_PORT: String(serverPort),
   NETGRID_TOKEN_SALT: "v1-0-7-e2e-token-salt",
   NETGRID_DEPLOYMENT_PROFILE: "local",
   NETGRID_PUBLIC_HOST: "127.0.0.1",
@@ -79,9 +81,6 @@ const runtimeEnvironment = {
   NETGRID_ALLOWED_ORIGINS: webUrl,
   NETGRID_RATE_LIMIT_PROFILE: "local",
 };
-
-await rm(runtimeDir, { recursive: true, force: true });
-await mkdir(runtimeDir, { recursive: true });
 
 try {
   start(
@@ -149,7 +148,7 @@ try {
       ...runtimeEnvironment,
       PLAYWRIGHT_BASE_URL: webUrl,
       NETGRID_E2E_SERVER_URL: serverUrl,
-      NETGRID_E2E_RUNTIME_PATH: runtimePath,
+      NETGRID_E2E_RUNTIME_PATH: runtimeEnvironment.NETGRID_SQLITE_STORAGE_PATH,
       NETGRID_E2E_RUNTIME_DIR: runtimeDir,
       ...browserPairEnvironment,
     },
