@@ -84,6 +84,41 @@ test("Dot carries real deck identity and version, recomputes metrics, rejects co
     );
     const packet = exportPerformance(db, "dot");
     assert.equal(packet.count, 1);
+    assert.equal(packet.items[0]!.game.version, 3);
+    const invalid = structuredClone(packet);
+    invalid.items[0]!.game.turns[0]!.economy.corp.agendaCredits = -1;
+    assert.throws(
+      () => importPerformance(central, sign(invalid), "dot"),
+      /number/,
+    );
+    const legacy = structuredClone(packet);
+    legacy.items[0]!.game.version = 2;
+    assert.throws(
+      () => importPerformance(central, sign(legacy), "dot"),
+      /fields/,
+    );
+    for (const t of legacy.items[0]!.game.turns) {
+      delete t.economy.corp.agendaCredits;
+      delete t.economy.runner.agendaCredits;
+    }
+    const previous = new DatabaseSync(":memory:");
+    try {
+      assert.equal(
+        importPerformance(previous, sign(legacy), "dot").inserted,
+        1,
+      );
+      assert.equal(
+        importPerformance(previous, sign(legacy), "dot").alreadyPresent,
+        1,
+      );
+      legacy.items[0]!.game.version = 3;
+      assert.throws(
+        () => importPerformance(previous, sign(legacy), "dot"),
+        /fields/,
+      );
+    } finally {
+      previous.close();
+    }
     assert.doesNotMatch(
       JSON.stringify(packet),
       /internal-private-seed|private deck title|internal-training|privatePayload|cardInstances/,
