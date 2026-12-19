@@ -1,5 +1,21 @@
 "use strict";
 const byId = (id) => document.getElementById(id);
+const world = new Image();
+world.src = byId("worldImage").href;
+void world.decode().then(
+  () =>
+    document.body.style.setProperty(
+      "--world-image",
+      'url("' + world.src + '")',
+    ),
+  () => console.error("netgrid_login_world_decode_failed"),
+);
+const wordmark = byId("wordmark");
+void wordmark.decode().then(
+  () => wordmark.classList.add("decoded"),
+  () => console.error("netgrid_login_wordmark_decode_failed"),
+);
+
 const form = document.querySelector("form");
 const submit = byId("submit");
 const statusLine = byId("status");

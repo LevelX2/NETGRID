@@ -33,6 +33,7 @@ import { usePersistentCardScaleSettings } from "../../features/cards/usePersiste
 import { PreferenceStorageNotice } from "../../features/settings/PreferenceStorageNotice";
 import type { PreferenceStorageFailure } from "../../features/settings/preference-storage";
 import { ActiveMatchResourceStrip } from "../../features/game-board/ResourceStrip";
+import { useShellBackgrounds } from "../../features/app-shell/useShellBackgrounds";
 import { ActiveMatchChrome } from "../../features/app-shell/ActiveMatchChrome";
 import { useObservedElementHeight } from "../../features/app-shell/useObservedElementHeight";
 import {
@@ -293,14 +294,18 @@ function ReplayContent() {
     setPlaying(true);
   };
   const resourceStripVisible = boardSettings.resourceStripMode === "on";
+  const backgroundStyle = useShellBackgrounds({
+    world: false,
+    board: boardSettings.cyberspaceBackgroundEnabled
+      ? boardSettings.colorScheme
+      : null,
+    settingsReady: boardSettingsLoaded,
+  });
   const replayClassName = [
     "app",
     "activeMatch",
     "replayApp",
     boardSettings.topbarStickyEnabled ? "" : "topbarStickyDisabled",
-    boardSettings.cyberspaceBackgroundEnabled
-      ? "cyberspaceBackgroundEnabled"
-      : "",
     `resourceStrip-${boardSettings.resourceStripMode}`,
     resourceStripVisible ? "resourceStripVisible" : "",
   ]
@@ -308,7 +313,11 @@ function ReplayContent() {
     .join(" ");
 
   return (
-    <main className={replayClassName} data-theme={boardSettings.colorScheme}>
+    <main
+      className={replayClassName}
+      data-theme={boardSettings.colorScheme}
+      style={backgroundStyle}
+    >
       <ActiveMatchChrome topbarHeight={topbarHeightPx}>
         <header className="topbar replayTopbar" ref={topbarRef}>
           <div className="replayTopbarIdentity">

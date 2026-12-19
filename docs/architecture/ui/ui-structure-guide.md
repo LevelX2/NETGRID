@@ -765,10 +765,25 @@ Displays bleibt das Panel scrollbar und der Aktionsfooter hell.
 Bestätigungsdialog über dem Ergebnisfenster. Die Ergebnisaktionen sind während
 der Abfrage gesperrt. Beim Abbrechen kehrt der Fokus zu „Serie verlassen“ zurück.
 
-Der bestehende Cyberspace-Schalter steuert beide Themen. Nur bei aktiviertem
-Schalter lädt das helle Thema
-`/backgrounds/cyberspace-board-background-light.png`; das dunkle Thema behält
-sein bisheriges Asset. Das helle Asset wurde mit dem eingebauten
+[useShellBackgrounds](../../../apps/web/features/app-shell/useShellBackgrounds.ts)
+lädt das Startmotiv und nach dem Einlesen der Einstellungen das gewählte
+Spielfeld. Bei ausgeschaltetem Cyberspace-Hintergrund entfällt der
+Spielfeldabruf. Das Replay lädt nur das eingestellte Spielfeld. Erst nach
+erfolgreichem `decode()` erhält die passende CSS-Variable die Bildadresse.
+Eine verspätete Antwort für ein abgewähltes Thema darf das aktuelle Bild
+nicht ersetzen. Anmeldung und Startseite teilen sich Motiv und Schriftzug.
+
+Die [Bildadressen](../../../apps/web/lib/shell-images.json) verweisen auf
+WebP-Dateien mit den ersten zwölf Hexstellen des SHA-256 der ausgelieferten
+Bytes im Namen. PNG-Quellen und Auflösung bleiben erhalten. Für die drei
+Hintergründe verwendet Sharp `webp({ quality: 95, smartSubsample: true, effort: 6 })`,
+für den Schriftzug `webp({ lossless: true, effort: 6 })`. Bei einem Bildwechsel
+auch die [Zugangsschicht](../../runbooks/linux-release-output.md#dauerbetrieb-auf-dem-ubuntu-vps)
+prüfen. Die Webtests kontrollieren Hash, Auflösung und die gemeinsamen
+Adressen. Der Firefox-Test `workspace-theme.spec.ts` prüft die Freigabe
+nach dem Dekodieren und die Auswahl des Hintergrunds.
+
+Das helle Original wurde mit dem eingebauten
 `image_gen`-Werkzeug und folgendem Prompt erzeugt:
 
 > Use case: stylized-concept. Create a new wide 16:9 raster background asset for the LIGHT THEME of a cyberpunk card game board. An airy luminous cyberspace data architecture: pearlescent white and very pale ice-blue space, delicate translucent glasslike server towers and fine cyan circuit traces toward the side edges, subtle restrained warm silver/gold data accents. Perspective grid fading into an open bright misty center. High-key diffuse daylight, sophisticated calm futuristic atmosphere. Very low contrast overall so dark text and cards above remain clear; mostly near-white/light gray, avoid large dark patches or harsh saturated neon. Background only, no characters, no cards, no panels, no text, no logos, no watermark. Wide quiet central negative space and fine detail concentrated near perimeter. Crisp polished digital environment illustration, not a UI mockup. Generate and save the image.
