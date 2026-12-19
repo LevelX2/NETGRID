@@ -17,6 +17,7 @@ import {
   runnerFinalClickCentralAccessBeforeTerminalScore,
   runnerInformationProbeCanUseQuotedPath,
   runnerInformationProbeKnownPathIsAdmitted,
+  runnerTerminalCentralAccess,
   runnerSurplusProbeHasCoveredTagPath,
   runnerTerminalRemoteUnreachableCentralLastChance,
   runPurposeForEvaluation,
@@ -1413,16 +1414,7 @@ export function buildRunnerCentralPressureSignals({
           const knownAgendaInArchives =
             evaluation.targetServerId === "archives" &&
             archivesHasVisibleKnownAgenda(input);
-          const terminalCentralAccess =
-            runnerRunProjectionPreservesNormalAccess(
-              input,
-              evaluation.runActionProjection,
-            ) &&
-            (evaluation.targetServerId === "hq" ||
-              evaluation.targetServerId === "rd") &&
-            evaluation.knownAccessState !== "known_no_current_payoff" &&
-            input.playerView.own.agendaPoints >=
-              input.playerView.agendaPointsToWin - 1;
+          const terminalCentralAccess = runnerTerminalCentralAccess(input, evaluation);
           const ordinaryPressureCadence = pressureCadenceForRoute(evaluation);
           const probeExclusion = probeExclusions.get(evaluation.actionId);
           const pressureCadence = winningArchivesRun
@@ -1580,16 +1572,7 @@ export function buildRunnerCentralPressureSignals({
                 }
                 // Admission belongs to this exact action. A normal-access
                 // sibling cannot lend its purpose or terminal-access exception.
-                const candidateTerminalAccess =
-                  runnerRunProjectionPreservesNormalAccess(
-                    input,
-                    candidate.runActionProjection,
-                  ) &&
-                  (candidate.targetServerId === "hq" ||
-                    candidate.targetServerId === "rd") &&
-                  candidate.knownAccessState !== "known_no_current_payoff" &&
-                  input.playerView.own.agendaPoints >=
-                    input.playerView.agendaPointsToWin - 1;
+                const candidateTerminalAccess = runnerTerminalCentralAccess(input, candidate);
                 const remoteReserve =
                   economy.creditReservePolicy.remotePressureReserve;
                 if (

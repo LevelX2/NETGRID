@@ -31,7 +31,8 @@ export function runPurposeForEvaluation(
   if (evaluation.fortIceTrashObjective) return "access";
   if (
     evaluation.scoreThreat ||
-    evaluation.prerunReserveQuote?.riskTolerance === "terminal_remote_last_chance"
+    evaluation.prerunReserveQuote?.riskTolerance ===
+      "terminal_remote_last_chance"
   ) {
     return "contest";
   }
@@ -57,6 +58,22 @@ export function runPurposeForEvaluation(
     return "information";
   }
   return evaluation.targetKind === "remote" ? "contest" : "access";
+}
+
+export function runnerTerminalCentralAccess(
+  input: AiDecisionInput,
+  evaluation: RunnerRunTargetEvaluation,
+): boolean {
+  return (
+    runnerRunProjectionPreservesNormalAccess(
+      input,
+      evaluation.runActionProjection,
+    ) &&
+    (evaluation.targetServerId === "hq" ||
+      evaluation.targetServerId === "rd") &&
+    evaluation.knownAccessState !== "known_no_current_payoff" &&
+    input.playerView.own.agendaPoints >= input.playerView.agendaPointsToWin - 1
+  );
 }
 
 export function runnerInformationProbeCanUseQuotedPath(
