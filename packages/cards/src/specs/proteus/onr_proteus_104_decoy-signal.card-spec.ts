@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Locksignal",
         rulesText:
-          "Führe einen Run durch. Exponiere jedes ungerezzte ICE beim Annähern. Du darfst ausstöpseln, bevor die Korp über dessen Rez entscheidet.",
+          "Führe einen Run durch. Exponiere jedes ungerezzte ICE beim Annähern. Du darfst den Run abbrechen, bevor die Korp über dessen Rez entscheidet.",
       },
     },
   },

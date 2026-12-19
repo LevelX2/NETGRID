@@ -542,10 +542,10 @@
         "fr": "Voicemail"
       },
       "artworkSHA256": "0f0b4acac61947c5b02dabfb72efd33e89b70da5fddb946600ed55fc2df325ff",
-      "printedSpecSHA256": "300260864b97d748d80b9a69696178634b0b8ceb9efad4c1dcfda13740e9ef9d",
+      "printedSpecSHA256": "ff1c57607be194528d4cddd8cbc8b1802772d4c3bbcf0e723e09ab9ab8d036a8",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c024-de-2e1e945a76a4934e.webp",
-        "sha256": "2e1e945a76a4934ec12a8dae4fff022ef6ad5d2aafe2c105c74f1c1143631d37"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c024-de-01099dfe45cfb370.webp",
+        "sha256": "01099dfe45cfb370306f0ea400594325ba3ecd20ba6ee938a6b883d794c50e56"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c024-en-00aab0e8d2992270.webp",

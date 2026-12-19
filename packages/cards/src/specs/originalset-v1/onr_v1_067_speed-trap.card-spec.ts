@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Tempofalle",
         rulesText:
-          "[0]: Stöpsle aus, bevor ein Upgrade oder Node wirkt. Nur unmittelbar nachdem die Korp diesen Node oder dieses Upgrade gerezzt hat.",
+          "[0]: Brich den Run ab, bevor ein Upgrade oder Node wirkt. Nur unmittelbar nachdem die Korp diesen Node oder dieses Upgrade gerezzt hat.",
       },
     },
   },

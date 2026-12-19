@@ -104,15 +104,15 @@ export function resolvedSubroutineOutcomeText(
     case "set_next_encounter_unless_fully_break_damage":
       return `droht bei der nächsten ICE-Begegnung mit ${normalizedAmount} Net Damage, falls nicht alle Subroutinen gebrochen werden`;
     case "set_next_encounter_lock":
-      return "verhindert bei der nächsten ICE-Begegnung das Brechen von Subroutinen und das Ausstöpseln bis nach der Begegnung";
+      return "verhindert, dass der Runner bei der nächsten ICE-Begegnung Subroutinen bricht oder vor deren Ende den Run abbricht";
     case "set_next_encounter_no_break_subroutines":
       return "verhindert bei der nächsten ICE-Begegnung das Brechen von Subroutinen";
     case "set_run_jack_out_lock":
-      return "verhindert für den restlichen Run das Ausstöpseln";
+      return "verhindert, dass der Runner diesen Run abbricht";
     case "set_runner_forgo_next_action":
       return "lässt den Runner seine nächste Aktion verlieren";
     case "set_run_jack_out_additional_cost":
-      return `erhöht für den restlichen Run die Kosten zum Ausstöpseln um ${creditText(normalizedAmount)}`;
+      return `erhöht die Kosten für den Abbruch dieses Runs um ${creditText(normalizedAmount)}`;
     case "set_run_pass_rezzed_ice_program_trash":
       return "sorgt für den restlichen Run dafür, dass der Runner nach jedem passierten gerezzten ICE ein installiertes Programm trasht";
     case "secret_spend_compare_end_run_unless_corp_spent_at_least_runner":

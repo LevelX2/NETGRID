@@ -564,7 +564,7 @@
           ],
           "pilotingTips": [
             "Bezahle teure ICE auch gegen leise Breaker aus dem echten Vorrat. Baskerville und Bolter Swarm erhalten ihren Rabatt erst, wenn im laufenden Run bereits ein Noisy-Breaker benutzt wurde.",
-            "Jack Attacks aufgelöste erste Subroutine verbietet das Aussteigen für den restlichen Run. Bolter Swarm allein verhindert das Aussteigen vor der nächsten Begegnung nicht.",
+            "Wird die erste Subroutine von Jack Attack ausgelöst, kann der Runner diesen Run nicht mehr abbrechen. Bei Bolter Swarm allein darf er den Run vor der nächsten Begegnung noch abbrechen.",
             "Eine aktive City Surveillance und ein Response Team reichen für den Aufbau. Weitere Kopien kosten Platz und Schutz; aktiviere die optionale Handmischung bewusst.",
             "Chance Observation folgt einem Runversuch im letzten Runnerzug und kann einen Tag für Badtimes im eigenen Zug ertracen. Tags aus dem Runnerzug können vorher entfernt werden.",
             "Puzzle ist ein temporärer Stopp. Reclamation Project kann es später zurückholen; der große Draw durch Corporate Shuffle kostet ebenso zwei Aktionen.",
@@ -3156,7 +3156,7 @@
             {
               "cardId": 277,
               "title": "Smarteye",
-              "role": "Exposed ICE beim Approach und erlaubt vor dem Rez den Jack-out; so werden unbekannte Pfade zu informierten Breaker-Entscheidungen."
+              "role": "Exponiert beim Annähern ein ungerezztes ICE. So kannst du prüfen, ob deine Icebreaker ausreichen, und den Run abbrechen, bevor die Korp über das Rezzen entscheidet."
             },
             {
               "cardId": 326,

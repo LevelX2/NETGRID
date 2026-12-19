@@ -36,6 +36,7 @@ frei geratener Ersatzname bleibt ein Fehler.
 | run                  | Run                         | piratage                   |
 | make a run           | einen Run durchführen       | effectuer un piratage      |
 | successful run       | erfolgreicher Run           | piratage réussi            |
+| jack out             | den Run abbrechen           | se déconnecter             |
 | end the run          | den Run beenden             | mettre fin au piratage     |
 | ICE / piece of ice   | ICE                         | glace                      |
 | icebreaker           | Icebreaker                  | brise-glace                |

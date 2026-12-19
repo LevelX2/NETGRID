@@ -13,6 +13,7 @@ import { describe, expect, it } from "vitest";
 import {
   apply,
   applyChoice,
+  encounterIce,
   installRunnerProgramForTest,
   installRunnerResourceForTest,
   moveCorpCardToHq,
@@ -28,6 +29,16 @@ import {
   v181CardReleaseGame,
   v199CardReleaseGame,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  MOBIUS,
+  mobiusFixture,
+} from "../../../packages/engine/src/test-fixtures/mw-mobius-fixture";
+import {
+  choose,
+  enter,
+  proceed,
+  voicemail,
+} from "../../../tests/chrysalid-matrix/voicemail/fixture";
 import { continueRunThroughMovementWindow } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
 import {
   choiceOptionPresentationLabel,
@@ -374,6 +385,52 @@ describe("German selection dialogs", () => {
       expect(value, key).not.toMatch(
         /\b(?:Meat Damage|Bad Publicity|Hidden Resource|Advancement-Counter|Post-Bid-Link|Base[ -]Link|Run-Bits?|Damage-Replacement|Prevention|Economy|Access-Fähigkeit|Trace-Bid|jack-outen|canceln|Expos(?:e|en))\b/,
       );
+  });
+
+  it("offers a run abort and a distinct restart on Möbius in both offer formats", () => {
+    const encounter = encounterIce(mobiusFixture(1).state, "rd", MOBIUS);
+    const state = apply(encounter, "runner", (a) => a.type === "continue_run");
+    const native = getPlayerView(state, "runner");
+    for (const view of [native, buildMatchPlayerOffer(native)]) {
+      const choice = view.pendingChoice!;
+      expect(choicePromptPresentationLabel(choice, "de", cards)).toBe(
+        "Run abbrechen oder vor dem äußersten ICE fortsetzen?",
+      );
+      const labels = choice.options.map((option) =>
+        choiceOptionPresentationLabel(choice, option, "de", cards),
+      );
+      expect(labels).toContain("Run vor dem äußersten ICE fortsetzen");
+      expect(labels).toContain("Run abbrechen");
+      const html = renderDialog(view, "de", "de");
+      expect(html).toContain("Run abbrechen");
+      expect(html).toContain("Run vor dem äußersten ICE fortsetzen");
+      expect(html).not.toMatch(/stöps|ausjack|jack[ -]out/i);
+    }
+  });
+
+  it("keeps the offered abort cost visible on Voicemail in both offer formats", () => {
+    const { s, ice } = voicemail();
+    const encounter = enter(s, ice);
+    encounter.run!.jackOutAdditionalCostForRun = 3;
+    const state = choose(proceed(encounter), "pay");
+    const native = getPlayerView(state, "runner");
+    for (const view of [native, buildMatchPlayerOffer(native)]) {
+      const choice = view.pendingChoice!;
+      for (const [locale, abort] of [
+        ["de", "Run abbrechen (3 Credits)"],
+        ["en", "Jack out (3 credits)"],
+        ["fr", "Se déconnecter (3 crédits)"],
+      ] as const) {
+        const labels = choice.options.map((option) =>
+          choiceOptionPresentationLabel(choice, option, locale, cards),
+        );
+        expect(labels).toContain(abort);
+        expect(labels.join(" ")).not.toContain("[missing choice option");
+      }
+      const html = renderDialog(view, "de", "de");
+      expect(html).toContain("Run abbrechen (3 Credits)");
+      expect(html).toContain("Run an einem zufälligen anderen Datenfort fortsetzen");
+    }
   });
 
   it("localizes native and numbered Pawnshop options in the real dialog", () => {

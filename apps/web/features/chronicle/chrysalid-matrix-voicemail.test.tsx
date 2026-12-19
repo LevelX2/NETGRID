@@ -63,7 +63,7 @@ it.each(
     expect(html).toContain('data-credit-amount="1"');
     expect(html).toContain(
       {
-        de: "Der Runner wählt zwischen Ausstöpseln",
+        de: "Der Runner muss den Run abbrechen oder sich zufällig umleiten lassen",
         en: "The Runner chooses between jacking out",
         fr: "Le Runner choisit entre se déconnecter",
       }[locale],

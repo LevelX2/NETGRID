@@ -262,7 +262,7 @@ No Puzzle counters: Trash this ice (cannot be prevented).<br>
 
 **ICE – Wall / Random / Bad Publicity** · Rez 7 · Stärke 3 · Rare · [ID 1024](../../packages/cards/src/specs/chrysalid-matrix/cm_c024_voicemail.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 2 · Spalte 3
 
-**DE** → Zahlst du [1], muss der Runner ausstöpseln oder statt der Passage das äußerste ICE eines anderen zufälligen Forts ansteuern. Der Run gilt nun diesem Fort. Ohne ICE gilt dort das letzte ICE als passiert.<br>
+**DE** → Zahlst du [1], muss der Runner den Run abbrechen oder statt der Passage das äußerste ICE eines anderen zufälligen Forts ansteuern. Der Run gilt nun diesem Fort. Ohne ICE gilt dort das letzte ICE als passiert.<br>
 → Zahlst du [1], endet der Run.<br>
 → Beende den Run.<br>
 Beim Rezzen erhältst du 1 Punkt schlechte Publicity.

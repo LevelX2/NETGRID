@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Signalsperre",
         rulesText:
-          "→ Für diesen Run: Ausstöpseln kostet [1] je RIP-Marker auf Icebreakern.\n→ Beende den Run.\nNach Begegnung: je 1 RIP-Marker auf benutzte Icebreaker.\nRunner, 1 Aktion + [1]: 1 RIP-Marker entfernen.",
+          "→ Um diesen Run abzubrechen, zahlt der Runner [1] je RIP-Marker auf seinen Icebreakern.\n→ Beende den Run.\nNach Begegnung: je 1 RIP-Marker auf benutzte Icebreaker.\nRunner, 1 Aktion + [1]: 1 RIP-Marker entfernen.",
       },
     },
   },

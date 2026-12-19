@@ -836,9 +836,9 @@ function specificOptionLabel(data: OptionContext): string | undefined {
         { server: localizedServerDisplayLabel(metadata.targetServerId, normalizedLocale), amount: metadata.amount },
       );
     case "first_outermost_rewind":
-      if (option.id === "restart_outermost")
+      if (optionPresentation(option) === "restart_outermost")
         return actionPresentationText(locale, "choiceContinueBeforeOutermostIce");
-      if (option.id === "jack_out")
+      if (optionPresentation(option) === "jack_out")
         return actionPresentationText(locale, "choiceJackOut");
       return undefined;
     case "vacuum_link":
@@ -1262,7 +1262,7 @@ function specificOptionLabel(data: OptionContext): string | undefined {
         });
       return undefined;
     case "random_fort_or_jack_out":
-      if (option.id === "jack_out")
+      if (optionPresentation(option) === "jack_out")
         return typeof metadata?.creditCost === "number" &&
           metadata.creditCost > 0
           ? actionPresentationText(locale, "choiceJackOutWithCost", {
@@ -1270,7 +1270,7 @@ function specificOptionLabel(data: OptionContext): string | undefined {
               credits: creditLabel(metadata.creditCost),
             })
           : actionPresentationText(locale, "choiceJackOut");
-      if (option.id === "redirect")
+      if (optionPresentation(option) === "redirect")
         return actionPresentationText(locale, "choiceRandomOtherFort");
       return undefined;
     case "printed_subroutine_payment":
