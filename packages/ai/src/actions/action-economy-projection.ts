@@ -173,7 +173,10 @@ export function actionEconomyProjectionFor(
     recycleProjection?.sourceConsumption ??
     (handSetAside === "guaranteed" ? 1 : undefined) ??
     corpZoneProjection?.sourceHqConsumptionCount ??
-    (action.type === "play_operation" && action.payload?.corpOperationOrigin === "scored_agenda_hosted" ? 0 : undefined) ??
+    (action.type === "play_operation" &&
+    action.payload?.corpOperationOrigin === "scored_agenda_hosted"
+      ? 0
+      : undefined) ??
     (action.type === "play_event" ||
     action.type === "play_operation" ||
     (action.type === "install_card" &&
@@ -542,9 +545,12 @@ export function corpZoneTransitionProjectionStatus(
         (a) =>
           a.kind === "on_play" &&
           (a.costs === "printed" || a.costs.kind === "printed") &&
-          a.effects.length === 1 &&
-          a.effects[0]?.kind === "draw_cards" &&
-          ["corp", "controller"].includes(a.effects[0].recipient),
+          a.effects.length > 0 &&
+          a.effects.every(
+            (e) =>
+              e.kind === "draw_cards" &&
+              ["corp", "controller"].includes(e.recipient),
+          ),
       );
     return plainDraw
       ? {

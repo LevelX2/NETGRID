@@ -1,3 +1,4 @@
+import { printedInstall } from "../../test-fixtures/printed-card.test-support";
 import { createGameAfterSetup } from "@netgrid/engine";
 import { ORIGINALSET_DEFAULT_DECKS } from "@netgrid/shared";
 import { expect, it } from "vitest";
@@ -99,7 +100,7 @@ it.each([5, 7])(
     expect(cheap).toBeDefined();
     expect(wall).toMatchObject({
       handAnswerDefinitionId: dummyPlug,
-      answerInstallCost: 1,
+      answerInstallCost: printedInstall(dummyPlug),
       fundingGap: 0,
     });
     expect(wall.installActionIds?.includes(expensive.actionId)).toBe(
@@ -125,7 +126,7 @@ it.each([5, 7])(
       state,
       input.legalActions.find((a) => a.actionId === cheap.actionId)!,
     );
-    expect(result.runner.credits).toBe(credits - 1);
+    expect(result.runner.credits).toBe(credits - printedInstall(dummyPlug));
     expect(result.runner.rig.programs).toContain(cheap.sourceCardInstanceId);
   },
 );

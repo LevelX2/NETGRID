@@ -94,8 +94,8 @@ function decide(state: GameState, initial: GameState) {
 
 it("natively chooses the event head, a hardware result and the paid installation", () => {
   let initial = fixture(40);
-  add(initial, "No Return Address", "buffer-a");
-  add(initial, "No Return Address", "buffer-b");
+  add(initial, "Wrong Address", "buffer-a");
+  add(initial, "Wrong Address", "buffer-b");
   initial.runner.credits = 12;
   initial.runner.clicks = 1;
   protectCentrals(initial);
@@ -185,8 +185,8 @@ function restockPosition(credits: number, different: boolean) {
   initial.cardInstances.found!.definitionId = 1236;
   add(initial, different ? 668 : 1236, "spare", "stack");
   add(initial, different ? 1255 : 1236, "chip", "stack");
-  add(initial, "No Return Address", "buffer-a");
-  add(initial, "No Return Address", "buffer-b");
+  add(initial, "Wrong Address", "buffer-a");
+  add(initial, "Wrong Address", "buffer-b");
   protectCentrals(initial);
   return initial;
 }
@@ -227,15 +227,15 @@ it("starts a funded two-title search without an existing sale and keeps the seco
 });
 it.each([
   [12, false, false],
-  [5, true, false],
+  [1, true, false],
   [12, true, true],
 ] as const)(
   "does not pay for a speculative pair at %i credits with distinct titles %s and full grip %s",
   (credits, different, full) => {
     const initial = restockPosition(credits, different);
     if (full) {
-      add(initial, "No Return Address", "buffer-c");
-      add(initial, "No Return Address", "buffer-d");
+      add(initial, "Wrong Address", "buffer-c");
+      add(initial, "Wrong Address", "buffer-d");
     }
     const input = inputFor(initial, initial);
     const event = input.legalActions.find(

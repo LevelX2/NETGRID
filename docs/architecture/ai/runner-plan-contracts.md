@@ -6217,7 +6217,12 @@ Vor Runstart reserviert `run-analysis/successful-run-tag-toll.ts` die sichtbaren
 Erfolgsverpflichtungen auf dem gemeinsamen Restpfad-Ledger. Die Engine liefert
 actor-private, an aktuelle Rig und Zug gebundene Erstempfangspakete mit
 Präventionsgrenzen. Bereits im Pfad verbrauchte Schutzquellen oder zusätzliche
-Antworten bleiben eine ausdrückliche Projektionsgrenze. Mehrere Mautquellen,
+Antworten bleiben eine ausdrückliche Projektionsgrenze. Wenn sich das Rig
+auf dem Weg ändert, belegt die bisherige Schadensprognose keine sichere
+Tagannahme. Für die unabhängige Zahlung bleibt der sichtbare Mautpreis
+bekannt. Die Planung reserviert ihn einschließlich eines möglichen
+Fehlbetrags. Überlastete Quellen stehen zur Vermeidung nicht mehr bereit.
+Mehrere Mautquellen,
 Selbsttags und anschließender Schaden dürfen denselben Erstempfang und dieselben
 Mittel nicht mehrfach verwenden. Der normale Funding-Need und die bestehende
 Runzulassung konsumieren diese Nachherfakten; die allgemeine Hand- und
@@ -6240,6 +6245,12 @@ Run-Funding und Selbsttag-Sicherheit vor dem Aktionskopf mit sämtlichen legalen
 Konkurrenten. Replay und StateHash sichern die ausgeführten Fortsetzungen.
 Die zuständige Corp-Punishstrecke steht im
 [Corp-Vertrag](corp-plan-contracts.md#schaden-beim-ersten-tatsächlichen-tag-erhalt).
+
+Bei einem gemeinsamen Bruch mehrerer Subroutinen zählt die Zahl der nötigen
+Aktivierungen. Eine Überlastung kann Run-Ende und Kreditverlust zusammen
+brechen. Ein so genutzter Breaker steht für das nächste ICE nicht mehr zur
+Verfügung. Die Wegberechnung vergleicht deshalb auch die Variante, die
+Quelle am äußeren ICE zu erhalten.
 
 Ein angebotener einfacher Break einer harten End-the-Run-Subroutine wird vor
 verbleibendem reinen allgemeinem Kreditverlust bezahlt. Der Verlust ist auf
@@ -7722,21 +7733,19 @@ Dies ist eine native Stellungsregression und keine neue vollständige Partie.
 
 ## Öffentliche Ersatzteilentnahme im Run
 
-Die optionale Entnahme einer inaktiven Korp-Reserve vor dem Zugriff bleibt
-beim ursprünglichen Runplan. Central-/Remote-Bewertung berücksichtigt die
-unabhängige Vorzugriffsprämie nur als erfolgsabhängigen Ertrag; sie bezahlt
-keine vorherigen Runstart- oder ICE-Kosten. Bei MW-R74 wählt der Runner das offene Teil vor dem
-ersten Einbaufenster. Ein Verzicht lässt den Run und die Erfolgsprämie
-unberührt. Die Engine sperrt das gewählte Teil bis zum Ende des Runs.
-Bei Erfolg auf dem ursprünglichen Fort gewährt sie zwei Credits und legt
-das Teil vor dem Zugriff ins Archiv, falls es dort noch am selben Host liegt.
-Die Choice übernimmt
-Run-ID, Quelle, aktuelle Optionsmenge und StateVersion über den positiven DTO.
-Der bestehende Run-Owner bewertet das Entfernen einer öffentlich angebotenen
-Reserve als Entzug einer künftigen Materialoption. Bei mehreren Teilen
-unterscheidet er deren begrenzte gedruckte Rezinvestition; er behauptet
-keine Änderung aktuell installierter ICE oder eines künftigen Runpfads.
-Der Ausführungsbinder reicht ausschließlich die so gebundene Auswahl weiter.
+Bei MW-R74 erhält der Runner nach einem erfolgreichen Run vor dem ersten
+Zugriff zwei Credits. Er darf ein offenes Ersatzteil einer der beiden Seiten
+verwerten, auch an einem anderen Fort oder in einer Punktezone. Die Engine
+legt es offen ins Archiv oder in die Ablage des Eigentümers und zahlt einen
+weiteren Credit. Das Teil gilt dabei nicht als getrasht. Ein Verzicht lässt
+die zwei Credits bestehen. Diese Erträge finanzieren keine früheren Kosten.
+
+Der Runplan bindet die Wahl über die Fähigkeit, den aktuellen Run, die
+Quelle, die angebotenen Ziele und die Zustandsversion. Der übersetzbare
+Anzeigeschlüssel ist dafür unerheblich. Die KI bevorzugt den Entzug einer
+Korp-Reserve und behält eigene Teile. Den gedruckten Rezpreis verwendet sie
+zur Auswahl unter mehreren Korp-Teilen. Eine Änderung am installierten ICE
+oder am Verlauf des laufenden Runs folgt daraus nicht.
 
 `runtime/spare-part-return.native.test.ts` beginnt vor dem frei gewählten
 Eventkopf und erreicht die echte Engine-Choice über denselben Root/Executor.

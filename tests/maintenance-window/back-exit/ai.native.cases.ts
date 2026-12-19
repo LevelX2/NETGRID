@@ -29,7 +29,30 @@ afterEach(() => {
   resetResidentPlanPortfolioMemory();
   vi.restoreAllMocks();
 });
-it.each([599, 674])(
+it("keeps the optional access penalty unresolved and does not pay to rescue a safe vault", () => {
+  const f = fixture(674, true);
+  f.state.runner.credits = 0;
+  const before = structuredClone(f.state),
+    state = run(f),
+    { action, d } = currentDecision(state);
+  expect(action.corpRootToHqQuote).toMatchObject({
+    complete: true,
+    targets: expect.arrayContaining([
+      expect.objectContaining({
+        cardInstanceId: f.target,
+        removal: { complete: false, reason: "unresolved_access_effects" },
+      }),
+    ]),
+  });
+  expect(d.selectedChoices?.selectedOptionIds).toEqual([]);
+  const after = apply(state, action, d.selectedChoices);
+  expect(after.corp.credits).toBe(state.corp.credits);
+  expect(after.cardInstances[f.target]!.zone).toEqual(
+    state.cardInstances[f.target]!.zone,
+  );
+  assertReplay(before, after);
+});
+it.each([599, 675])(
   "native Defense rescues %s through its exact current choice and applies it",
   (definition) => {
     const f = fixture(definition),
@@ -112,7 +135,7 @@ function currentDecision(state: ReturnType<typeof fixture>["state"]) {
   return { input, d, action };
 }
 it("declines a safe ordinary node and pays nothing, then checks the real access offers", () => {
-  const f = fixture(674, true);
+  const f = fixture(675, true);
   f.state.runner.credits = 0;
   const before = structuredClone(f.state),
     state = run(f),
@@ -224,7 +247,7 @@ it.each([599, 674])(
 it.each(["rescue", "decline"] as const)(
   "projects the actual %s price and stops at the Engine continuation",
   (mode) => {
-    const f = fixture(674);
+    const f = fixture(675);
     if (mode === "decline") f.state.runner.credits = 0;
     const state = run(f),
       { input, action, d } = currentDecision(state);
@@ -243,7 +266,7 @@ it.each(["rescue", "decline"] as const)(
   },
 );
 it("uses recurring trash credits in the same budget as the actual access offers", () => {
-  const f = fixture(674, false, 1, [260]),
+  const f = fixture(675, false, 1, [260]),
     program = moveRunnerCardToGrip(f.state, 260);
   f.state = apply(
     f.state,

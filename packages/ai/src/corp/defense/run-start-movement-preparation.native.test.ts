@@ -1,3 +1,7 @@
+import {
+  printedRez,
+  moveFee,
+} from "../../test-fixtures/printed-card.test-support";
 import { assessCorpBoardProtectionDelta } from "./board-protection-delta";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -85,7 +89,7 @@ function fixture(
     .withCorpHqSize(0)
     .withCorpCardInHq(id)
     .withCorpRemoteRoot("r1", 28, 0)
-    .withCorpCredits(mode === "budget" ? (kind === "move" ? 3 : 4) : 20)
+    .withCorpCredits(mode === "budget" ? printedRez(id) + moveFee(id) - 1 : 20)
     .withRunnerCredits(2);
   const local = addRezzedCorpIceForTest(s, 491, "r1", "prep_local"),
     donor = addRezzedCorpIceForTest(s, donorDefinition, "r2", "prep_donor");
@@ -123,15 +127,24 @@ it("does not count the outermost strength bonus of an ICE swapped behind an inac
   const route = q.projection.routes.find(
     (r) => r.target.iceInstanceId === f.donor,
   )!;
+  const moved = route.after.servers
+    .find((s) => s.id === q.sourceServerId)!
+    .ice.find((c) => c.instanceId === f.donor)!;
+  expect(moved.strength).toBe(1);
   expect(
-    assessCorpBoardProtectionDelta(
-      current,
-      q.projection.before,
-      route.after,
-      q.sourceServerId,
-      "swap_active_layers",
+    moved.effectiveRunQuote?.subroutines.filter(
+      (s) => s.type === "end_the_run",
     ),
-  ).toMatchObject({ known: true, gain: 0 });
+  ).toHaveLength(2);
+  const delta = assessCorpBoardProtectionDelta(
+    current,
+    q.projection.before,
+    route.after,
+    q.sourceServerId,
+    "swap_active_layers",
+  );
+  // Crowbar can overload once to break both stops and the loss together.
+  expect(delta).toMatchObject({ known: true, gain: 0 });
   expect(chooseAiAction(current).actionId).not.toBe(install.actionId);
 });
 it.each([
@@ -220,7 +233,9 @@ it.each([
       move.selectedChoices,
     );
     expect(state.corp.credits).toBe(
-      before.corp.credits - (kind === "move" ? 4 : 5),
+      before.corp.credits -
+        (printedRez(kind === "move" ? 652 : 709) +
+          moveFee(kind === "move" ? 652 : 709)),
     );
     expect(state.cardInstances[movedId]!.zone).toMatchObject({
       zone: "serverIce",

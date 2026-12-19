@@ -1,3 +1,4 @@
+import { addRezzedCorpIceForTest } from "../../../../engine/src/test-fixtures/index-test-helpers";
 import { afterEach, expect, it } from "vitest";
 import { createGameAfterSetup, getLegalActions } from "@netgrid/engine";
 import { type GameState } from "@netgrid/shared";
@@ -109,8 +110,10 @@ it.each([true, false])(
       });
     }
     s.runner.clicks = 2;
-    s.runner.credits = 8;
+    s.runner.credits = 2; // The last action can repair or draw, no competing installation.
     s.corp.credits = 16;
+    const traceIce = addRezzedCorpIceForTest(s, 622, "hq", "trace-condition");
+    s.cardInstances[traceIce]!.counters = { strain: 1 };
     const initial = s;
     s = observeTopOperation(s);
     expect(s.runner.clicks).toBe(1);
@@ -126,7 +129,7 @@ it.each([true, false])(
           offer(s, "runner", (a) => a.type === "draw_card"),
         );
     expect(!!s.cardInstances[worn!]!.maintenance).toBe(!repair);
-    expect(s.runner.credits).toBe(repair ? 7 : 8);
+    expect(s.runner.credits).toBe(repair ? 1 : 2);
     s = endTurn(s, "runner");
     s = choose(play(s), "trace");
     s = choose(s, "bid_6");

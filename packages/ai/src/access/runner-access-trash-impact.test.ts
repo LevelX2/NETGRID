@@ -52,8 +52,14 @@ describe("assessRunnerAccessTrashImpactFromPlanningCard", () => {
   );
 
   it("values profitable repeatable action income without binding its trash to an unbuilt ten-credit economy", () => {
+    const income = lookupPlanningCard(671);
+    const gain = income.engine
+      .abilities!.flatMap((a) => a.effects)
+      .find((e) => e.kind === "gain_credits");
+    if (!gain || typeof gain.amount !== "number")
+      throw Error("Expected fixed credit income");
     const impact = assessRunnerAccessTrashImpactFromPlanningCard({
-      planningCard: lookupPlanningCard(671),
+      planningCard: income,
       accessed: { known: true, definitionId: 671, rezzed: false },
       trashCost: 3,
       runnerCredits: 5,
@@ -64,7 +70,7 @@ describe("assessRunnerAccessTrashImpactFromPlanningCard", () => {
       recommendation: "trash",
       creditsAfterTrash: 2,
       economyReserve: 2,
-      repeatableActionCreditProfit: 1,
+      repeatableActionCreditProfit: gain.amount - 1,
     });
     expect(impact?.impactClasses).toContain("action_economy");
     const reserved = assessRunnerAccessTrashImpactFromPlanningCard({

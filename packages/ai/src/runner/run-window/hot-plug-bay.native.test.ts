@@ -130,8 +130,8 @@ it("keeps the reserve on the fresh hand and complete path without spending the p
 
 it.each([
   [2, 5, true],
-  [3, 5, false],
-  [3, 6, true],
+  [3, 4, false],
+  [3, 5, true],
 ] as const)(
   "binds the actual program-count transition (%s installed, %s credits, install %s)",
   (count, credits, install) => {
@@ -163,7 +163,8 @@ it.each([
     expect(q.after.servers.find((s) => s.id === "hq")!.ice[0]!.strength).toBe(
       count === 3 ? 2 : 1,
     );
-    expect(q.after.own.credits).toBe(credits - 1);
+    expect(offered.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0)).toBe(0);
+    expect(q.after.own.credits).toBe(credits);
     expect(q.after.own.maxHandSize).toBe(i.playerView.own.maxHandSize - 1);
     const decision = chooseRunnerAction(i);
     expect(hashState(before)).toBe(unchanged);
@@ -185,7 +186,7 @@ it.each([
         : {}),
     });
     if (!after.ok) throw Error(JSON.stringify(after.error));
-    expect(after.state.runner.credits).toBe(install ? credits - 1 : credits);
+    expect(after.state.runner.credits).toBe(credits);
     expect(after.state.runner.rig.programs.includes(f.program)).toBe(install);
     if (install)
       expect(

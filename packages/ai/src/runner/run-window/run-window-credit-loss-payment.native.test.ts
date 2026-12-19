@@ -1,3 +1,28 @@
+// The partial-break contract requires an ETR-only payment with the credit
+// loss left intact. The live grouped break is covered by finite-breaker-credit-loss.
+import { vi } from "vitest";
+vi.mock(
+  "../../../../cards/src/specs/maintenance-window/mw_r04_nightjar.card-spec",
+  async (importOriginal) => {
+    const { cardSpec } =
+      await importOriginal<
+        typeof import("../../../../cards/src/specs/maintenance-window/mw_r04_nightjar.card-spec")
+      >();
+    return {
+      cardSpec: {
+        ...cardSpec,
+        engine: {
+          ...cardSpec.engine,
+          icebreakerAbilities: cardSpec.engine.icebreakerAbilities.map((a) =>
+            a.kind === "break_subroutine" && a.additionalCost
+              ? { ...a, count: 1 }
+              : a,
+          ),
+        },
+      },
+    };
+  },
+);
 import {
   applyAction,
   createGameAfterSetup,
@@ -158,7 +183,7 @@ function encounter(
   const etr = input.legalActions.find(
     (a) =>
       a.type === "break_subroutine" &&
-      a.abilityRef?.sourceAbilityId === 770 &&
+      a.costs.some((c) => c.maintenanceSourceCardId !== undefined) &&
       a.payload?.subroutineIndex === 1,
   );
   return { state, initial, input, etr };
