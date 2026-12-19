@@ -2,21 +2,21 @@
   "id": "g2-3c8970b2f5-fortwahl-v1",
   "manifestSha256": "fc523c8c100af8bc3e8968aef83a6480f5f40ce5eb092ff7f25ed068dbae4229",
   "binding": "4a5649fe2815245e73d10b51fd4ce832273b533178830e0eba38e02d90ec65ac",
-  "journalNumber": 11,
-  "completedOrigins": 5,
-  "workerSeconds": 1663.945658715,
+  "journalNumber": 21,
+  "completedOrigins": 10,
+  "workerSeconds": 2119.307363905,
   "openReservations": 0,
-  "closedWays": 11,
+  "closedWays": 21,
   "controllerCommit": "45458fbd44a134cffaed3911bbbe8d48f6b675e8",
   "firstRestoreVerified": true,
-  "nextStep": "prefix_10",
+  "nextStep": "prefix_15",
   "firstColdRestoreCommit": "58ff89fb84a67abecf84584b09ef84e35ead211c",
   "nativeRestoreAtExport": {
-    "completedOrigins": 5,
-    "replayed": 10,
-    "attempts": 11,
-    "workerSeconds": 1663.945658715,
-    "nextOrigin": "g2-pilot-6"
+    "completedOrigins": 10,
+    "replayed": 20,
+    "attempts": 21,
+    "workerSeconds": 2119.307363905,
+    "nextOrigin": "g2-pilot-11"
   },
   "pilot": {
     "ready": false,
@@ -24,30 +24,29 @@
     "reasons": [
       "pilot_incomplete",
       "fewer_than_eight_informative_origins",
-      "fewer_than_two_informative_per_hour",
       "technical_exclusions_above_five_percent"
     ],
-    "n": 5,
-    "valid": 5,
-    "informative": 0,
+    "n": 10,
+    "valid": 9,
+    "informative": 2,
     "technical": 1,
     "integrity": 0,
-    "noFreeAlternative": 0,
-    "workerSeconds": 1663.9456587150003,
-    "perHour": 0,
+    "noFreeAlternative": 1,
+    "workerSeconds": 2119.3073639050003,
+    "perHour": 3.3973363763212716,
     "one": {
-      "n": 3,
+      "n": 5,
       "informative": 0,
-      "seconds": 637.5074225270002,
+      "seconds": 730.0742985610003,
       "perHour": 0,
       "secondExecuted": 0
     },
     "two": {
-      "n": 2,
-      "informative": 0,
-      "seconds": 1026.438236188,
-      "perHour": 0,
-      "secondExecuted": 1
+      "n": 5,
+      "informative": 2,
+      "seconds": 1389.2330653440001,
+      "perHour": 5.182715686526756,
+      "secondExecuted": 2
     }
   }
 }
