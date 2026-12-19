@@ -95,14 +95,20 @@ export function withCorpSameTurnScoreDefenseReserve(
         : 0
       : before + payout;
   const endCredits = creditsAfterScore(creditsBeforePayout);
+  // Only an actual, fully quoted closeout can trade marginal break costs
+  // for points. The zero-credit preflight above must still require a horizon.
+  const closeoutClaim = terminalTaxClaim && {
+    ...terminalTaxClaim,
+    securedAgendaPoints: project.agendaPoints,
+  };
   const consumesTerminalTax =
-    terminalTaxClaim !== undefined &&
+    closeoutClaim !== undefined &&
     corpSpendConsumesKnownCentralRezReserve(
       input,
       undefined,
       endCredits,
       0,
-      terminalTaxClaim,
+      closeoutClaim,
     );
   if (endCredits >= reserve && !consumesTerminalTax) return project;
   // A complete fixed-cost route may spend spare current clicks on native
@@ -125,13 +131,13 @@ export function withCorpSameTurnScoreDefenseReserve(
       const fundedEnd = creditsAfterScore(creditsBeforePayout + gap);
       if (
         fundedEnd >= reserve &&
-        (!terminalTaxClaim ||
+        (!closeoutClaim ||
           !corpSpendConsumesKnownCentralRezReserve(
             input,
             undefined,
             fundedEnd,
             0,
-            terminalTaxClaim,
+            closeoutClaim,
           ))
       )
         return {

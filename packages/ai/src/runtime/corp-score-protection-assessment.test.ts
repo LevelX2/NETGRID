@@ -151,6 +151,10 @@ describe("assessCorpScoreProtection", () => {
       knowledge: "known",
       protectsScore: false,
     });
+    expect(assessCorpScoreProtection({
+      ...input,
+      runnerCreditPoolHorizon: "depleted",
+    })).toMatchObject({ knowledge: "known", protectsScore: true });
     input.runnerRig[1]!.maintenance = true;
     expect(assessCorpScoreProtection(input)).toMatchObject({
       knowledge: "known",
@@ -840,8 +844,8 @@ describe("assessCorpScoreProtection", () => {
     });
   });
 
-  it("uses a matching visible non-noisy credit pool for the compatible breaker", () => {
-    const assessment = assessCorpScoreProtection({
+  it("spends a visible non-noisy pool only once and keeps the installed breaker for the second run", () => {
+    const input = {
       serverIce: [ice("filter", 456)],
       runnerRig: [
         runnerProgram("decoder", 591),
@@ -853,13 +857,22 @@ describe("assessCorpScoreProtection", () => {
       ],
       runnerCredits: 0,
       maximumRunnerAccessSuccessProbability: QUARTER,
-    });
-
-    expect(assessment).toMatchObject({
+    };
+    expect(assessCorpScoreProtection(input)).toMatchObject({
       knowledge: "known",
       runnerAccessSuccessProbability: { numerator: 1, denominator: 1 },
       runnerCreditsRemainingOnBestAccessPath: 0,
       protectsScore: false,
+    });
+    const second = { ...input, runnerCreditPoolHorizon: "depleted" as const };
+    expect(assessCorpScoreProtection(second)).toMatchObject({
+      knowledge: "known",
+      protectsScore: true,
+    });
+    expect(assessCorpScoreProtection({ ...second, runnerCredits: 1 })).toMatchObject({
+      knowledge: "known",
+      protectsScore: false,
+      runnerCreditsRemainingOnBestAccessPath: 0,
     });
   });
 

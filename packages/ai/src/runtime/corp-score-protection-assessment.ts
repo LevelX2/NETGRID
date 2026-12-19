@@ -156,7 +156,8 @@ export type CorpScoreProtectionAssessmentInput = Readonly<{
   runnerMemoryLimit?: number;
   runnerCredits: number;
   runnerRunOnlyCredits?: number;
-  runnerCreditPoolHorizon?: "current" | "next_runner_turn";
+  /** A second run can be certified without spending first-run pools twice. */
+  runnerCreditPoolHorizon?: "current" | "next_runner_turn" | "depleted";
   /** Independently quoted public recovery routes with absolute remaining cash. */
   runnerPublicPreparedBreakers?: readonly PublicHeapBreakerPreparation[];
   /** Engine-published next-turn basic income after reserving the run action. */
@@ -642,17 +643,18 @@ export function assessCorpScoreProtection(
     supportedIce.push(readResult.ice);
   }
 
+  const creditPools = input.runnerCreditPoolHorizon === "depleted"
+    ? runnerRunPathCreditBudgetWithVisiblePools(input.runnerCredits, [])
+    : runnerRunPathCreditBudgetWithVisiblePools(input.runnerCredits, runnerRig, {
+        creditPoolHorizon: input.runnerCreditPoolHorizon ?? "current",
+      });
   let states: AccessPathState[] = [
     {
       breakerRig: breakRig,
       credits: input.runnerCredits,
       creditBudget: normalizeRunnerRunPathCreditBudget(
         runnerRunPathCreditBudgetAfterEncounter({
-          ...runnerRunPathCreditBudgetWithVisiblePools(
-            input.runnerCredits,
-            runnerRig,
-            { creditPoolHorizon: input.runnerCreditPoolHorizon ?? "current" },
-          ),
+          ...creditPools,
           runOnlyCredits,
         }),
       ),
@@ -667,10 +669,12 @@ export function assessCorpScoreProtection(
       ),
       randomBreaks: [],
       nextEncounterCannotBreak: false,
-      remainingStrengthStock: runnerRig
-        .map(visibleEncounterStrengthStock)
-        .filter((stock) => stock?.available)
-        .map((stock) => stock!.sourceId),
+      remainingStrengthStock: input.runnerCreditPoolHorizon === "depleted"
+        ? []
+        : runnerRig
+            .map(visibleEncounterStrengthStock)
+            .filter((stock) => stock?.available)
+            .map((stock) => stock!.sourceId),
     },
   ];
 
