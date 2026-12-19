@@ -1,13 +1,39 @@
 # Verschleiß und Reparatur
 
-Stand: 13.12.2026
+Stand: 19.12.2026
 
 Dieser Vertrag definiert die gemeinsame Bedeutung von Verschleißmarkern auf
-ICE. Die erste Anwendung ist
+ICE und ausdrücklich dafür vorgesehenen ICE-Brechern. Die erste Anwendung ist
 [Lastregler / Load Regulator](maintenance-window-pilot-contract.md#lastregler).
 Einzelkarten bestimmen Schub, Nutzungsfenster, Markerzeitpunkt, Ziele und
 Reparaturpreis. Neue Anwendungen ergänzen den Vertrag bei Bedarf; die Engine
 bleibt die ausführbare Regelautorität.
+
+## Prometheus
+
+Bricht dasselbe installierte Exemplar von Prometheus sämtliche Subroutinen
+eines ICE, erhält am Begegnungsende sowohl das ICE als auch dieses Exemplar
+je einen Verschleißmarker. Bei einem Teilbruch, einem gemischten Bruch oder
+einer Umgehung entfällt beides. Andere Quellen wie Tribunal erzeugen keinen
+weiteren Marker auf Prometheus.
+
+In `encounterCompletionIceCounters` gilt `amount` für das ICE.
+Nur bei `all_subroutines_broken_by_source` darf `sourceStrain` als positive
+ganze Zahl die zusätzliche Menge auf dem Brecher festlegen. Beide Änderungen
+sind öffentlich. Die sichtbaren Brecher je Subroutine der laufenden Begegnung
+stehen in `brokenSubroutineBreakerByIndex`.
+
+Verschleiß reduziert die Stärke nach den übrigen Beiträgen höchstens bis
+null. Eine bereits negative Stärke durch gewöhnliche
+[−1-Stärkemarker](icebreaker-strength-counters.md) bleibt negativ.
+Bei sechs Verschleißmarkern auf Prometheus ergibt ein Schub von +2 ausgehend
+von Grundstärke 5 noch Stärke 1. Die Engine weist den bei null verbleibenden
+Abzug in `strengthDebt` und für die Zeit nach dem Begegnungsschub in
+`strengthDebtAfterEncounter` aus, wenn er positiv ist.
+
+Der Brecher bleibt bei Stärke null installiert. Der Verschleiß bleibt über
+Run- und Zugenden erhalten und entfällt beim Verlassen des Spiels nach den
+normalen Zonenregeln. Reparaturen für ICE können Prometheus nicht wählen.
 
 ## Begrenzte Reparatur durch Generalüberholung
 
@@ -26,7 +52,7 @@ Abschaltung durch Überlastung und ihrer Wiederherstellung durch Wartung.
 
 Der technische Markertyp `strain` heißt auf Deutsch **Verschleißmarker**,
 auf Englisch `wear counter` und auf Französisch `marqueur de tension`.
-Er betrifft ICE und bedeutet je Marker −1 Stärke. Andere Kartentypen oder Nachteile werden bei ihrer
+Er senkt die Stärke von ICE und Prometheus um 1 je Marker. Andere Kartentypen oder Nachteile werden bei ihrer
 Ausarbeitung ausdrücklich definiert und in Vertrag und Engine ergänzt;
 der Begriff allein führt keine zusätzliche Wirkung ein.
 
@@ -39,7 +65,7 @@ mögliche Erweiterung, keine bereits vorhandene allgemeine Reparaturaktion.
 
 | Deutsch          | Englisch       | Bedeutung                                                                                                                 |
 | ---------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Verschleißmarker | wear counter | Stapelbarer Marker auf installiertem ICE oder einem ausdrücklich gebundenen temporär begegneten ICE; je Marker −1 Stärke. |
+| Verschleißmarker | wear counter | Stapelbarer Marker auf installiertem ICE oder einem ausdrücklich gebundenen temporär begegneten ICE sowie auf Prometheus, je Marker −1 Stärke. |
 | Reparatur        | Repair         | Der ausdrücklich beschriebene Effekt entfernt Verschleißmarker von seinem zulässigen Ziel.                                |
 
 Die Gesamtstärke beträgt nach allen Beiträgen mindestens null. Die Markerzahl

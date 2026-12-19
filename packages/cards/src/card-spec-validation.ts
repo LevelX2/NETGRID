@@ -538,7 +538,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
     const path = "$cardSpec.engine.encounterCompletionIceCounters";
     const rule = closedObject(
       engine.encounterCompletionIceCounters,
-      new Set(["when", "counterType", "amount", "visibility"]),
+      new Set(["when", "counterType", "amount", "sourceStrain", "visibility"]),
       path,
     );
     const sourceAllowed =
@@ -550,6 +550,10 @@ export function assertCardSpecContract(spec: CardSpec): void {
         identity.cardType === "program");
     if (
       !sourceAllowed ||
+      (rule.sourceStrain !== undefined &&
+        (rule.when !== "all_subroutines_broken_by_source" ||
+          !Number.isSafeInteger(rule.sourceStrain) ||
+          Number(rule.sourceStrain) <= 0)) ||
       rule.counterType !== "strain" ||
       rule.visibility !== "public" ||
       !Number.isSafeInteger(rule.amount) ||
