@@ -1,5 +1,6 @@
 import { activeCentralReducers } from "./access/central-reduction";
 import { knownRemoteTrashCreditSupport } from "./decision/known-remote-access-commitment";
+import { visibleInstalledServerCards } from "./runtime/visible-server-cards";
 import { assessVisibleRunnerServerPath } from "./run-analysis/visible-run-server-path";
 import { scoreForPayoff } from "./run-analysis/access-payoff-value";
 import type { RunnerAccessFacts } from "./access/runner-access-facts";
@@ -524,7 +525,7 @@ function applyRdAgendaDistributionPressure(
 
 function corpVisibleFastAdvanceSupport(input: AiDecisionInput): boolean {
   return input.playerView.servers.some((server) =>
-    [...server.ice, ...server.root].some((card) => {
+    visibleInstalledServerCards(server).some((card) => {
       if (card.known !== true || !card.definitionId) return false;
       const hint = AI_HINTS_BY_CARD.get(card.definitionId);
       return (

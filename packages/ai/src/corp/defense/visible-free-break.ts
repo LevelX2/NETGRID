@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { decisionDerivedValue } from "../../decision-derived-cache";
 import { visibleBreakerStrengthPayment } from "../../run-analysis/visible-breaker-strength-payment";
@@ -63,7 +64,7 @@ export function installedDefenseFreelyPassable(
 export function noIndependentPassDefense(
   server: AiDecisionInput["playerView"]["servers"][number],
 ) {
-  return server.root.every((c) => {
+  return visibleInstalledRoot(server).every((c) => {
     if (!c.rezzed) return true;
     const pass = visibleFortPassProtection(c);
     return pass.complete && pass.kind !== "end_run_on_pass";

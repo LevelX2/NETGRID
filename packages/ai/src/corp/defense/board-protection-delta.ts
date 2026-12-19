@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput, CorpBoardRunProjection } from "@netgrid/shared";
 import {
   assessCorpScoreProtection,
@@ -113,7 +114,7 @@ export function assessCorpBoardProtectionDelta(
                   : fort.ice.length - 1,
               ).filter((ice) => !activeOnly || ice.rezzed)
             : fort.ice,
-        serverRoot: fort.root,
+        serverRoot: visibleInstalledRoot(fort),
         runnerRig: board.runnerRig,
         runnerCredits: input.playerView.opponent.credits,
         runnerRunOnlyCredits:

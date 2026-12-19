@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { visibleRunnerPathTraceContext } from "../run-analysis/trace-rules-profile-planning";
 import {
@@ -18,7 +19,7 @@ export function quoteVisibleRunnerPathForMetrics(
       input.playerView.own.credits,
       rig,
     ),
-    server?.root ?? [],
+    visibleInstalledRoot(server),
     input.playerView.opponent.credits,
     visibleRunnerPathTraceContext(input),
   );

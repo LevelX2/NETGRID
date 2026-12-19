@@ -7,7 +7,7 @@ const boardFields: Record<keyof CorpBoardRunProjection, true> = {
 const serverFields: Record<
   keyof CorpBoardRunProjection["servers"][number],
   true
-> = { id: true, root: true, ice: true };
+> = { id: true, root: true, ice: true, archivesInstalledRoot: true };
 
 /** One positive projection validator for current state-cost callers. */
 export function sanitizeCorpBoardRunProjection(
@@ -50,12 +50,21 @@ export function sanitizeCorpBoardRunProjection(
         !s.id ||
         !Array.isArray(s.root) ||
         !Array.isArray(s.ice) ||
+        (s.archivesInstalledRoot !== undefined &&
+          (s.id !== "archives" || !Array.isArray(s.archivesInstalledRoot))) ||
         Object.keys(s).some(
           (k) => !Object.prototype.hasOwnProperty.call(serverFields, k),
         )
       )
         return fail();
-      return { id: s.id, root: s.root.map(project), ice: s.ice.map(project) };
+      return {
+        id: s.id,
+        root: s.root.map(project),
+        ice: s.ice.map(project),
+        ...(s.archivesInstalledRoot !== undefined
+          ? { archivesInstalledRoot: s.archivesInstalledRoot.map(project) }
+          : {}),
+      };
     }),
   };
 }

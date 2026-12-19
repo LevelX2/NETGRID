@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { isRemoteServerId } from "@netgrid/shared";
 import { visibleRunnerPathTraceContext } from "../../run-analysis/trace-rules-profile-planning";
 import type { AiDecisionInput, PlayerView, VisibleCard } from "@netgrid/shared";
@@ -56,7 +57,7 @@ export function runnerVisibleSearchCoverageNeed(
         playerView.own.rig ?? [],
         { excludeStealthCredits },
       ),
-      server.root ?? [],
+      visibleInstalledRoot(server),
       input.playerView.opponent.credits,
       {
         ...visibleRunnerPathTraceContext(input),

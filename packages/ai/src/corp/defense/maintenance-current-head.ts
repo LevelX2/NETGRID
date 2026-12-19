@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type {
   AiDecisionInput,
   CorpMaintenancePreparationQuote,
@@ -82,7 +83,7 @@ export function maintenanceReceiverSupports(
           action &&
           input.playerView.servers.find(
             (s) =>
-              s.root.some((c) => c.instanceId === action.source) ||
+              visibleInstalledRoot(s).some((c) => c.instanceId === action.source) ||
               action.payload?.serverId === s.id,
           );
         if (
@@ -156,7 +157,7 @@ export function assessMaintenanceCurrentHead(
   let unresolved = false,
     activationCredits = 0;
   for (const f of q.currentReceiverFunctions) {
-    const receiver = fort?.root.find((c) => c.instanceId === f.cardInstanceId);
+    const receiver = visibleInstalledRoot(fort).find((c) => c.instanceId === f.cardInstanceId);
     if (
       !receiver?.known ||
       receiver.owner !== "corp" ||

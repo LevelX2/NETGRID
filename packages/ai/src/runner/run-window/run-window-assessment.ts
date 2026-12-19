@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { assessResourceSacrificePass } from "./resource-sacrifice-pass-assessment";
 import { currentRunnerLicenseEncounterEffect } from "../../actions/runner-license-encounter-break-facts";
 import { assessStealthTrash } from "./stealth-trash-assessment";
@@ -329,7 +330,7 @@ export function runnerRunRiskContractReassessment(
       afterEncounterPayment?.rig ??
         runnerRigAfterEncounter(input.playerView.own.rig ?? []),
       continuationBudget,
-      server.root,
+      visibleInstalledRoot(server),
       continuationInput.playerView.opponent.credits,
       currentRunPathContext(continuationInput),
     );
@@ -401,7 +402,7 @@ export function runnerRunRiskContractReassessment(
     runOrigin?.accessCommitment?.payoff === "score_threat" &&
     currentReserveQuote.handBufferGap === 0 &&
     runnerTargetHasTerminalContestThreat(input, run.attackedServerId) &&
-    unpaidTagEncounterKeepsKnownAccess(input, remainingIce, server.root);
+    unpaidTagEncounterKeepsKnownAccess(input, remainingIce, visibleInstalledRoot(server));
   const currentSubroutines =
     (afterEncounterPayment?.cost ?? 0) > 0 &&
     contract.runCommitment === "probe_only" &&
@@ -611,7 +612,7 @@ export function currentRunAbortAssessment(
     remainingIce,
     input.playerView.own.rig ?? [],
     continuationBudget,
-    server.root,
+    visibleInstalledRoot(server),
     input.playerView.opponent.credits,
     {
       ...currentRunPathContext(input),
@@ -874,7 +875,7 @@ function runnerRunWindowActionAssessment(
           remainder,
           payment.rig,
           payment.budget,
-          server.root,
+          visibleInstalledRoot(server),
           after.playerView.opponent.credits,
           currentRunPathContext(after),
         ).canReachAccess
@@ -2165,7 +2166,7 @@ function cashOnlyExitDominatesPayment(
       remainder,
       payment.rig,
       payment.budget,
-      server.root,
+      visibleInstalledRoot(server),
       input.playerView.opponent.credits,
       currentRunPathContext(input),
     ).canReachAccess,

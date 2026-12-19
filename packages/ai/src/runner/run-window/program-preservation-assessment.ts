@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { assessKnownRezzedIcePath } from "../../visible-run-analysis";
 import { currentRunRemainingIce } from "../../runtime/current-encounter";
 import { runnerRunWindowCreditBudget } from "../../runtime/runner-fort-pass-toll";
@@ -57,7 +58,7 @@ export function programPreservationAssessment(
         remaining,
         projected.playerView.own.rig ?? [],
         runnerRunWindowCreditBudget(projected),
-        server.root,
+        visibleInstalledRoot(server),
         projected.playerView.opponent.credits,
         currentRunPathContext(projected),
       );

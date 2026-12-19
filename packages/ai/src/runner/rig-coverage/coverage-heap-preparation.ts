@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { visibleRunnerPathTraceContext } from "../../run-analysis/trace-rules-profile-planning";
 import { cardImplementationForDefinitionId } from "@netgrid/engine";
 import type { AiDecisionInput } from "@netgrid/shared";
@@ -130,7 +131,7 @@ export function runnerCoverageHeapPreparation(
         input.playerView.own.credits - upfrontCredits,
         rig,
       ),
-      server.root,
+      visibleInstalledRoot(server),
       input.playerView.opponent.credits,
       visibleRunnerPathTraceContext(input),
     );

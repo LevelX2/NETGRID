@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type {
   AiDecisionInput,
   CorpRootRezDiscountedIceQuote,
@@ -42,7 +43,7 @@ export function corpRootRezDiscountedIceAssessment(
   if (!quote || typeof quote !== "object") return rejected;
   const run = input.playerView.run;
   const server = input.playerView.servers.find((s) => s.id === serverId);
-  const source = server?.root.find(
+  const source = visibleInstalledRoot(server).find(
     (c) => c.instanceId === candidate.sourceCardInstanceId,
   );
   const ice =

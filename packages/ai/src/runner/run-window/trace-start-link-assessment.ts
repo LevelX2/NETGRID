@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type {
   AiDecisionInput,
   VisibleTraceStartReactionQuote,
@@ -79,7 +80,7 @@ export function selectTraceStartLinkPayment(
         runnerRunPathCreditBudgetAfterEncounter(
           runnerEncounterCreditBudgetForInput(projected),
         ),
-        server.root,
+        visibleInstalledRoot(server),
         board.corpCredits,
         currentRunPathContext(projected),
       ).canReachAccess;

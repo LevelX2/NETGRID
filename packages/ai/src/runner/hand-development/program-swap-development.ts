@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -134,14 +135,14 @@ function assessExchange(
       server.ice,
       rig,
       budget(input.playerView.own.credits, rig),
-      server.root,
+      visibleInstalledRoot(server),
       input.playerView.opponent.credits,
     );
     const after = assessKnownRezzedIcePath(
       server.ice,
       prepared,
       budget(input.playerView.own.credits - cost, prepared),
-      server.root,
+      visibleInstalledRoot(server),
       input.playerView.opponent.credits,
     );
     if (

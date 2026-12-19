@@ -1,3 +1,4 @@
+import { visibleInstalledServerCards } from "../runtime/visible-server-cards";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { AI_HINTS_BY_CARD } from "../ai-hints";
 import { readVisiblePrintedModeFamily } from "../run-analysis/visible-modal-subroutine";
@@ -6,14 +7,14 @@ import { runnerHandTextHasVisibleThreatSignal } from "./hand-development/runner-
 export function visibleRunnerThreat(input: AiDecisionInput): boolean {
   if ((input.playerView.own.tags ?? 0) > 0) return true;
   return input.playerView.servers.some((server) =>
-    [...server.root, ...server.ice].some(visibleCardShowsRunnerThreat),
+    visibleInstalledServerCards(server).some(visibleCardShowsRunnerThreat),
   );
 }
 
 export function visibleRunnerTraceThreat(input: AiDecisionInput): boolean {
   if (input.playerView.trace) return true;
   return input.playerView.servers.some((server) =>
-    [...server.root, ...server.ice].some(visibleCardShowsTraceThreat),
+    visibleInstalledServerCards(server).some(visibleCardShowsTraceThreat),
   );
 }
 
@@ -31,13 +32,13 @@ export function visibleRunnerTraceThreatOnServer(
   );
   return (
     server !== undefined &&
-    [...server.root, ...server.ice].some(visibleCardShowsTraceThreat)
+    visibleInstalledServerCards(server).some(visibleCardShowsTraceThreat)
   );
 }
 
 export function visibleRunnerTagThreat(input: AiDecisionInput): boolean {
   return input.playerView.servers.some((server) =>
-    [...server.root, ...server.ice].some(
+    visibleInstalledServerCards(server).some(
       (card) =>
         card.known === true &&
         card.rezzed === true &&

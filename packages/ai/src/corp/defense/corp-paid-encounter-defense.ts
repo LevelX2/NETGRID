@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
@@ -17,7 +18,7 @@ export function assessCorpPaidEncounterDefense(
   )
     return undefined;
   const rootSource = input.playerView.servers
-    .flatMap((server) => server.root)
+    .flatMap(visibleInstalledRoot)
     .find(
       (card) =>
         card.instanceId === action.source &&

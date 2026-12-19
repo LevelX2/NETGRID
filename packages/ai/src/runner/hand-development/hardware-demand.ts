@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import {
@@ -84,7 +85,7 @@ export function finiteBreakerDemand(
       server.ice,
       rig,
       budget,
-      server.root,
+      visibleInstalledRoot(server),
       opponent.credits,
       visibleRunnerPathTraceContext(input),
     );

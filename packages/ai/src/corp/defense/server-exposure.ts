@@ -1,3 +1,4 @@
+import { visibleServerAccessCards } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import type { CorpCentralDefenseAllocation } from "./corp-central-defense-allocation";
 
@@ -27,7 +28,8 @@ export function corpRedirectServerExposure(
     centralAllocation.selectedServerId === serverId
       ? 2_000
       : 0;
-  const visibleRootValue = server.root.length * 250;
+  // A redirect exposes discards as well as installed upgrades in Archives.
+  const accessCardValue = visibleServerAccessCards(server).length * 250;
   const outermostRezzedIce = [...(projectedIce ?? server.ice)]
     .reverse()
     .find((ice) => ice.rezzed === true);
@@ -36,7 +38,7 @@ export function corpRedirectServerExposure(
     ownAgendaCount * 5_000 +
     centralBase +
     allocationPressure +
-    visibleRootValue -
+    accessCardValue -
     rezzedIceProtection
   );
 }

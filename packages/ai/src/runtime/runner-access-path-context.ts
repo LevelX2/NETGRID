@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "./visible-server-cards";
 import {
   runnerGeneralCreditsAfterCompletedPath,
   runnerRunPathCreditBudgetAfterEncounter,
@@ -320,7 +321,7 @@ export function createRunnerAccessPathContext(
         currentRunRemainingIce(after),
         payment.rig,
         payment.budget,
-        nextServer.root,
+        visibleInstalledRoot(nextServer),
         after.playerView.opponent.credits,
         currentRunPathContext(after),
       );
@@ -522,7 +523,7 @@ export function createRunnerAccessPathContext(
           futureIce,
           rig,
           runnerRunPathCreditBudgetAfterEncounter(budget),
-          server.root,
+          visibleInstalledRoot(server),
           input.playerView.opponent.credits,
           {
             ...currentRunPathContext(input),

@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import {
   runnerGeneralCreditsAfterCompletedPath,
   visibleRunnerRunOnlyCredits,
@@ -234,9 +235,9 @@ export function reassessActiveInformationRunParent(
         excludeStealthCredits: pathContext.excludeStealthTraceCredits === true,
       },
     ),
-    input.playerView.servers.find(
-      (server) => server.id === run.attackedServerId,
-    )?.root ?? [],
+    visibleInstalledRoot(
+      input.playerView.servers.find((server) => server.id === run.attackedServerId),
+    ),
     input.playerView.opponent.credits,
     {
       ...pathContext,

@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type {
   AiDecisionInput,
   CorpMaintenancePreparationQuote,
@@ -69,7 +70,7 @@ function readConditionalMaintenancePreparation(
     source =
       q.context === "install"
         ? view.own.gripOrHq.find((c) => c.instanceId === q.sourceCardInstanceId)
-        : fort?.root.find((c) => c.instanceId === q.sourceCardInstanceId);
+        : visibleInstalledRoot(fort).find((c) => c.instanceId === q.sourceCardInstanceId);
   if (
     q.stateVersion !== view.stateVersion ||
     q.runId !== (view.run?.runId ?? null) ||
@@ -82,12 +83,12 @@ function readConditionalMaintenancePreparation(
     candidate.sourceDefinitionId !== q.sourceDefinitionId ||
     q.sourceRezzed !== (source.rezzed === true) ||
     q.sourceInMaintenance !== (source.maintenance === true) ||
-    !sameStructure(q.rootOrder, fort?.root.map((c) => c.instanceId) ?? []) ||
+    !sameStructure(q.rootOrder, visibleInstalledRoot(fort).map((c) => c.instanceId)) ||
     !sameStructure(q.iceOrder, fort?.ice.map((c) => c.instanceId) ?? [])
   )
     return fail();
   if (q.currentReceiverIds !== null) {
-    const root = fort?.root ?? [];
+    const root = visibleInstalledRoot(fort);
     if (
       !q.currentCost ||
       q.currentCost.clicks > view.own.clicks ||
@@ -174,7 +175,7 @@ function readConditionalMaintenancePreparation(
   )
     return fail();
   for (const target of q.targets) {
-    const card = fort?.root.find((c) => c.instanceId === target.cardInstanceId);
+    const card = visibleInstalledRoot(fort).find((c) => c.instanceId === target.cardInstanceId);
     if (
       !card?.known ||
       card.definitionId !== target.definitionId ||

@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type {
   AiDecisionInput,
   CorpTrashProtectionQuote,
@@ -55,7 +56,7 @@ export function corpFortTrashProtectionSignals(
     const server = input.playerView.servers.find((s) => s.id === q?.serverId);
     const install = action.type === "install_card";
     const source = (
-      install ? input.playerView.own.gripOrHq : server?.root
+      install ? input.playerView.own.gripOrHq : visibleInstalledRoot(server)
     )?.find((c) => c.instanceId === action.source);
     if (
       !q ||
@@ -72,7 +73,7 @@ export function corpFortTrashProtectionSignals(
       (install && action.payload?.serverId !== server.id) ||
       q.runId !== (input.playerView.run?.runId ?? null) ||
       JSON.stringify(q.rootOrder) !==
-        JSON.stringify(server.root.map((c) => c.instanceId)) ||
+        JSON.stringify(visibleInstalledRoot(server).map((c) => c.instanceId)) ||
       JSON.stringify(q.hqOrder) !==
         JSON.stringify(
           input.playerView.own.gripOrHq.map((c) => c.instanceId),
@@ -91,7 +92,7 @@ export function corpFortTrashProtectionSignals(
       !Array.isArray(q.receivers)
     )
       return fail();
-    const known = [...server.root, ...input.playerView.own.gripOrHq];
+    const known = [...visibleInstalledRoot(server), ...input.playerView.own.gripOrHq];
     for (const r of q.receivers) {
       const c = known.find((c) => c.instanceId === r.cardId);
       if (
@@ -105,7 +106,7 @@ export function corpFortTrashProtectionSignals(
         (r.zone === "hq"
           ? server.id !== "hq" || !input.playerView.own.gripOrHq.includes(c)
           : r.zone !== "serverRoot" ||
-            (!server.root.includes(c) && !(install && c === source)))
+            (!visibleInstalledRoot(server).includes(c) && !(install && c === source)))
       )
         return fail();
     }

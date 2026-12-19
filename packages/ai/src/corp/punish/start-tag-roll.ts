@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { compactCampaignId } from "../../plans/compact-plan-identity";
@@ -17,8 +18,7 @@ function startTagRollFacts(input: AiDecisionInput) {
   const receipt = choice.continuation;
   const source = input.playerView.servers.some(
     (server) =>
-      server.id !== "archives" &&
-      server.root.some(
+      visibleInstalledRoot(server).some(
         (card) =>
           card.known &&
           card.rezzed === true &&

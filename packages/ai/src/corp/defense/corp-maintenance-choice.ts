@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -16,10 +17,10 @@ function boundReward(input: AiDecisionInput) {
   const action = exactCurrentChoiceAction(input, choice),
     id = choice.sourceCardInstanceId;
   const server = view.servers.find((s) =>
-    [...s.root, ...s.ice].some((c) => c.instanceId === id),
+    [...visibleInstalledRoot(s), ...s.ice].some((c) => c.instanceId === id),
   );
   const source =
-    server && [...server.root, ...server.ice].find((c) => c.instanceId === id);
+    server && [...visibleInstalledRoot(server), ...server.ice].find((c) => c.instanceId === id);
   const rule =
     source?.known && source.definitionId !== undefined
       ? planningCardByDefinitionId(source.definitionId)?.engine.corpMaintenance

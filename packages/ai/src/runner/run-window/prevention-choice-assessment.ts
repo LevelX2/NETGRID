@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { RunnerPreventionFact } from "./prevention-choice-facts";
@@ -62,7 +63,7 @@ export function selectRunnerPreventionOption(
             runnerRunPathCreditBudgetAfterEncounter(
               runnerEncounterCreditBudgetForInput(projected),
             ),
-            server.root,
+            visibleInstalledRoot(server),
             input.playerView.opponent.credits,
             currentRunPathContext(projected),
           ).canReachAccess

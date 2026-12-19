@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import {
   isRemoteServerId,
   type AiDecisionInput,
@@ -69,7 +70,7 @@ function encounterOutcome(params: {
     [...ice],
     rig,
     budget,
-    server.root,
+    visibleInstalledRoot(server),
     params.corpCredits,
     {
       ...currentRunPathContext(framed),

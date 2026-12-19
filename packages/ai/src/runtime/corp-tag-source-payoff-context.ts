@@ -1,3 +1,4 @@
+import { visibleInstalledServerCards } from "./visible-server-cards";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { classifyTagPunishPayoffFromOntology } from "../tag-punish-ontology-consumer";
 
@@ -31,16 +32,10 @@ export function createCorpTagSourcePayoffContext(
       })
     )
       return true;
-    const archivedCardIds = new Set(
-      input.playerView.own.heapOrArchives.map((card) => card.instanceId),
-    );
     return [
       ...input.playerView.own.gripOrHq,
       ...input.playerView.own.scoreArea,
-      ...input.playerView.servers.flatMap((server) => [
-        ...server.ice.filter((card) => !archivedCardIds.has(card.instanceId)),
-        ...server.root.filter((card) => !archivedCardIds.has(card.instanceId)),
-      ]),
+      ...input.playerView.servers.flatMap(visibleInstalledServerCards),
     ].some((card) =>
       Boolean(
         card.instanceId !== consumedSource &&

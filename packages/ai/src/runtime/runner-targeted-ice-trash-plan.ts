@@ -1,4 +1,5 @@
 import { actionClickCost, actionCreditCost } from "./action-cost";
+import { visibleInstalledRoot } from "./visible-server-cards";
 import type { AiDecisionInput } from "@netgrid/shared";
 
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
@@ -130,7 +131,7 @@ export function runnerUnrezzedIceTrashRouteOpeningPayoff(
       remainingIce,
       rig,
       creditBudget,
-      server.root,
+      visibleInstalledRoot(server),
       input.playerView.opponent.credits,
       targetedIceTrashTraceContext(input),
     );
@@ -309,7 +310,7 @@ export function runnerRezzedIceTrashPathQuotes(
       input.playerView.own.credits,
       rig,
     ),
-    server.root,
+    visibleInstalledRoot(server),
     input.playerView.opponent.credits,
     targetedIceTrashTraceContext(input),
   );
@@ -332,7 +333,7 @@ export function runnerRezzedIceTrashPathQuotes(
         input.playerView.own.credits - targetRezCost,
         rig,
       ),
-      server.root,
+      visibleInstalledRoot(server),
       input.playerView.opponent.credits,
       targetedIceTrashTraceContext(input),
     );
@@ -426,7 +427,7 @@ function runnerTemporarilyDerezNamedIcePathQuote(
       ice,
       rig,
       runnerRunPathCreditBudgetWithVisiblePools(credits, rig),
-      server.root,
+      visibleInstalledRoot(server),
       view.opponent.credits,
       trace,
     );

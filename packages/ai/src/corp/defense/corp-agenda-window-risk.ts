@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { visibleRunnerNextTurnPreparationCreditGain } from "@netgrid/engine";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { assessBestFundedCorpScoreProtection } from "../../runtime/corp-funded-score-protection";
@@ -140,7 +141,7 @@ export function assessCorpAgendaWindowRisk(
       const quote = assessBestFundedCorpScoreProtection({
         serverIce: server.ice,
         ...(eligibleRezSources ? { eligibleRezSources } : {}),
-        serverRoot: server.root,
+        serverRoot: visibleInstalledRoot(server),
         runnerRig: rig,
         runnerDeckCount: view.opponent.deckCount,
         runnerSetAside: view.specialZones?.setAside ?? [],

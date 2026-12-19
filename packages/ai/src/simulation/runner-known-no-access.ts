@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -83,7 +84,7 @@ export function runnerHasKnownUnaffordableLegalRun(
       input,
       dependencies,
       server.ice,
-      server.root,
+      visibleInstalledRoot(server),
     );
     return (
       assessment.blocked && runnerKnownPathAssessmentIsCostNoAccess(assessment)
@@ -124,7 +125,7 @@ export function runnerKnownNoAccessLegalRunTargets(
         input,
         dependencies,
         server.ice,
-        server.root,
+        visibleInstalledRoot(server),
       );
       if (
         assessment.canReachAccess ||
@@ -224,7 +225,7 @@ export function runnerKnownPathDiagnosticsForAction(
         input,
         dependencies,
         [currentIce],
-        server?.root ?? [],
+        visibleInstalledRoot(server),
         true,
       ).blocked
     ) {
@@ -238,7 +239,7 @@ export function runnerKnownPathDiagnosticsForAction(
                 (run?.position?.kind === "ice" ? run.position.iceIndex : -1) +
                   1,
               ),
-              server.root,
+              visibleInstalledRoot(server),
               true,
             )
           : undefined;
@@ -361,7 +362,7 @@ export function runnerKnownPathDiagnosticsForAction(
     input,
     dependencies,
     server.ice,
-    server.root,
+    visibleInstalledRoot(server),
   );
   const knownPathCost = assessment.visibleBreakCost ?? 0;
   const creditsAfterPath = assessment.creditsAfterPath;

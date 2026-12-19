@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { runnerCoverageTraceContext } from "./coverage-support";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
@@ -94,7 +95,7 @@ export function runnerSameTurnBreakerPreparation(
     runnerRunPathCreditBudgetWithVisiblePools(Number.MAX_SAFE_INTEGER, rig, {
       excludeStealthCredits: serverBlocksStealthBitPayments(server),
     }),
-    server.root,
+    visibleInstalledRoot(server),
     input.playerView.opponent.credits,
     pathTraceContext,
   );

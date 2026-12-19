@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { projectVisibleIceAfterPassiveRunnerInstall } from "@netgrid/engine";
 import { visibleRunnerPathTraceContext } from "../../run-analysis/trace-rules-profile-planning";
@@ -160,7 +161,7 @@ export function assessPassiveStrengthInvestment(
         [...ice],
         [...sources],
         runnerRunPathCreditBudgetWithVisiblePools(availableCash, sources),
-        server.root,
+        visibleInstalledRoot(server),
         input.playerView.opponent.credits,
         traceContext,
       );

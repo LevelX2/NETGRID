@@ -1,4 +1,5 @@
 import { currentRunBypassesIce } from "../run-analysis/current-run-bypass";
+import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import type { CardDefinitionId } from "@netgrid/shared";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { currentRunPathContext } from "../run-analysis/current-run-path-context";
@@ -44,7 +45,7 @@ export function runnerCreditReserveTargetForInput(
           input.playerView.own.credits,
           input.playerView.own.rig ?? [],
         ),
-        server.root,
+        visibleInstalledRoot(server),
         input.playerView.opponent.credits,
         currentRunPathContext(input),
       ).visibleBreakCost ?? 0;

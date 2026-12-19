@@ -1,3 +1,4 @@
+import { allVisibleServerCards } from "./visible-server-cards";
 import type {
   CardDefinitionId,
   CardInstanceId,
@@ -16,7 +17,7 @@ export function visibleSourceDefinitionsByInstanceId(
     ...(playerView.own.rig ?? []),
     ...(playerView.specialZones?.setAside ?? []),
     ...(playerView.run?.accessedCard ? [playerView.run.accessedCard] : []),
-    ...playerView.servers.flatMap((server) => [...server.ice, ...server.root]),
+    ...playerView.servers.flatMap(allVisibleServerCards),
   ];
   const entries = ownCards
     .filter(
