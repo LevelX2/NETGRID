@@ -6509,6 +6509,12 @@ Nach einer Informationsgrenze quotiert der bestehende Run-Parent den
 verbleibenden sichtbaren Pfad erneut. Neben der deterministischen
 Breaker-Abdeckung berücksichtigt er dieselbe kanonische
 Random-Break-/Damage-Risikobewertung wie Run-Start und Abbruchprüfung.
+Bei einer reinen Zahlung gegen das Runende vergleicht das Runfenster
+zuerst die zugelassenen, vollständig finanzierten Wege zum Zugriff.
+Ist der restliche Weg mit der Zahlung sicher, zählt ein Zufallsbruch
+mit möglichem Eigenschaden nicht zu diesen sicheren Wegen. Ohne eine
+solche Zahlungsroute bleibt die bisherige Risikoprüfung maßgeblich.
+
 Die bedingte Zufallsbruchroute wird als Erfolgszweig im gemeinsamen sichtbaren
 Pfadprüfer gequotet. Dieselben Engine-Quotes prüfen Stärke, Subroutinen,
 Zahlungen und alle bekannten Folge-Encounters; bloß vorhandene Subroutinen

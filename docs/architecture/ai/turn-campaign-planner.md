@@ -412,6 +412,18 @@ aktuellen, an Quelle und Position gebundenen Nettozufluss aus
 eine etwaige Abschöpfung bereits berücksichtigt. Die Folgeplanung beginnt
 mit dem nächsten tatsächlichen Zustand.
 
+Für eine Operation mit kostenlosem ICE-Rez belegt die an Aktion, Zustand
+und Ziel gebundene Quote den Kontostand nach dem Operationspreis und
+der Einnahme. Die Vorauszahlung muss verfügbar sein. Der prognostizierte
+Saldo berücksichtigt beide Bewegungen genau einmal.
+
+Ein kostenloser Zufallsbruch mit möglichem Schaden beendet die Projektion
+am öffentlichen Zufallsergebnis. Aus dem Risikoprofil des installierten
+Breakers ergibt sich ein Intervall von keinem bis zum maximalen Verlust
+eines Versuchs, begrenzt auf die vorhandene Hand. Einzelne Handkarten
+bleiben bis zur Beobachtung ungewiss. Das gilt auch beim Vergleich mit
+einer sicheren Zahlung in derselben Begegnung.
+
 Bei einer normalen Fortsetzung aus `run.jack_out_window` zu einem bekannten
 aktivierten ICE berücksichtigt die Projektion die bereits sichtbare
 `encounterTaxForFutureIce`. Die LegalAction selbst bleibt kostenlos. Zwischen

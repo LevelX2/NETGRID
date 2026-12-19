@@ -54,6 +54,7 @@ import type { ActionSemanticCandidate } from "../../action-semantic-candidate-ty
 import {
   assessRandomBreakOrDamageRiskForVisibleRunPath,
   randomBreakOrDamageRiskCanCarryRunPath,
+  randomBreakOrDamageRiskProfileForDefinitionId,
 } from "../../actions/risk-action-projection";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import { reconstructBeliefState } from "../../belief-state";
@@ -2049,9 +2050,23 @@ function runnerExactPayOrEndRunAccessRouteActionIds(
     );
   if (!paidContinuation) return [];
 
+  // A random attempt is not a guaranteed free break. Keep it available
+  // when the admitted toll does not certify the full remaining path.
+  const paid = pureEndRunEncounterPayment(input, paidContinuation.action);
+  const guaranteed = paid && pureEndRunEncounterEconomics(input, paid);
   const completeAccessRoutes = input.legalActions.filter((action) => {
     if (!admissibleActionIds.has(action.actionId)) return false;
     if (action.actionId === paidContinuation.action.actionId) return true;
+    if (
+      guaranteed &&
+      action.type === "break_subroutine" &&
+      randomBreakOrDamageRiskProfileForDefinitionId(
+        input.playerView.own.rig?.find(
+          (card) => card.known && card.instanceId === action.source,
+        )?.definitionId,
+      )
+    )
+      return false;
     if (
       (action.type === "pump_breaker" || action.type === "break_subroutine") &&
       pureEndRunEncounterPayment(input, action) !== undefined
