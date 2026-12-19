@@ -38,8 +38,11 @@ vor der Übernahme als Basis verwenden.
 - `corepack pnpm test:impact --list` zeigt Auswahl und Gründe vorab.
   Eine Vorschau führt keine Tests aus.
 - `corepack pnpm test:impact` prüft die ausgewählten Web-, Engine-, Karten-
-  und Root-Tests. Auch unveränderte Verbraucher von Testhilfen, Kartennummern,
-  Titeln, Fähigkeiten und gemeinsam genutzten Effekten können betroffen sein.
+  und Root-Tests sowie die betroffenen Tests in `packages/runtime-data`.
+  Bei Änderungen an `cards.images.json` folgt die Auswahl den generierten
+  Importen bis zu den Tests für die Bilddaten und ihre Browseransicht.
+  Auch unveränderte Verbraucher von Testhilfen, Kartennummern, Titeln,
+  Fähigkeiten und gemeinsam genutzten Effekten können betroffen sein.
   Die Auswahl ist eine Suchhilfe.
   Dynamische Bindungen, allgemeine Effekte und Sonderfälle fachlich abgleichen
   und fehlende Prüfungen ergänzen. Für KI, Server und E2E gelten weiterhin
