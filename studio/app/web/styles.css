@@ -2333,3 +2333,127 @@
     overflow-wrap: anywhere;
   }
 }
+@layer components {
+  .catalog-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .catalog-results {
+    display: grid;
+    gap: 7px;
+    min-width: 0;
+  }
+  .catalog-row {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+  }
+  .catalog-row > summary {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr) minmax(9rem, 0.6fr) max-content;
+    gap: 10px;
+    align-items: center;
+    padding: 15px;
+    cursor: pointer;
+  }
+  .catalog-row > summary:hover,
+  .catalog-row[open] > summary {
+    background: #edf4ec;
+  }
+  .catalog-number {
+    color: var(--muted);
+    font-size: 0.79rem;
+  }
+  .catalog-number::before {
+    content: "› ";
+    font-weight: bold;
+  }
+  .catalog-row[open] .catalog-number::before {
+    content: "⌄ ";
+  }
+  .catalog-copy {
+    padding: 16px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    line-height: 1.55;
+  }
+  .catalog-copy pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .catalog-provenance {
+    overflow-wrap: anywhere;
+    flex: 1;
+  }
+  .catalog-provenance summary,
+  .catalog-copy summary {
+    cursor: pointer;
+    color: var(--muted);
+  }
+}
+@layer responsive {
+  @media (max-width: 600px) {
+    .catalog-controls {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+    .catalog-row > summary {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 5px;
+      font-size: 0.85rem;
+      padding: 12px;
+    }
+    .catalog-row > summary strong {
+      grid-row: 1;
+      grid-column: 1;
+    }
+    .catalog-number {
+      text-align: right;
+    }
+    .sidebar {
+      padding: 10px 12px 0;
+    }
+    .brand small,
+    .sidebar nav a > span:first-child,
+    .topbar .eyebrow {
+      display: none;
+    }
+    #navigation {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      padding-bottom: 8px;
+    }
+    #navigation a,
+    #navigation summary {
+      white-space: normal;
+      flex-wrap: wrap;
+      padding: 6px;
+      gap: 2px;
+      font-size: 0.78rem;
+    }
+    #navigation .nav-secondary[open] {
+      grid-column: 1/-1;
+    }
+    #navigation .nav-count {
+      margin-left: auto;
+      font-size: 0.65rem;
+      padding: 0 3px;
+    }
+    #navigation a {
+      padding: 5px 4px;
+      gap: 3px;
+    }
+    .topbar {
+      min-height: 0;
+      padding-block: 12px;
+      gap: 7px;
+    }
+    .topbar-actions {
+      gap: 7px;
+    }
+  }
+}

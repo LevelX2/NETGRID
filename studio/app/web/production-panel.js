@@ -26,6 +26,14 @@ window.NetgridProductionPanel = {
             "queued",
           ].includes(o.status),
       );
+      if (
+        live &&
+        !orders.length &&
+        !s.productionPaused &&
+        !s.productionStall &&
+        !s.sharedCheckFailures?.length
+      )
+        return null;
       const byRun = new Map(orders.map((o) => [o.runId, o]));
       const tasks = s.tasks.filter((t) => byRun.has(t.runId));
       const running = tasks.filter((t) => t.status === "running");

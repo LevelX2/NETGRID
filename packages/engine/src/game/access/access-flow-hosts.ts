@@ -292,8 +292,7 @@ export function createAccessFlowAdapters(
         mustServer: (serverId) => host.servers.mustServer(state, serverId),
       },
       actions: {
-        buildLegalAction: (side, type, label, source, costs, payload) =>
-          action(state, side, type, label, source, costs, payload),
+        buildLegalAction: (...args) => action(state, ...args),
       },
       payment: {
         hostedPaymentCredits: (cardId) =>
