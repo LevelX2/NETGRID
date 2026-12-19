@@ -123,6 +123,7 @@ async function renderFortColumns(page: Page) {
           const [log, setLog] = useState(false);
           const [submitted, setSubmitted] = useState(0);
           const [planning, setPlanning] = useState(false);
+          const [advancementCounters, setAdvancementCounters] = useState(3);
           const [adaptive, setAdaptive] = useState(false);
           const [runResult, setRunResult] = useState("");
           const offer = (id, serverId, bonus = false) => ({
@@ -182,7 +183,7 @@ async function renderFortColumns(page: Page) {
           }));
           if (planning && side === "corp") {
             const remote = servers.find(server => server.id === "r1");
-            remote.root = [{ ...card("Projekt", true, "agenda"), rezzed: false }];
+            remote.root = [{ ...card("Projekt", true, "agenda"), rezzed: false, advancementCounters }];
             remote.ice = [card("Innen", true, "ice"), card("Außen", true, "ice")];
           }
           const view = {
@@ -286,7 +287,12 @@ async function renderFortColumns(page: Page) {
                           ? { onSelect: () => request(null) }
                           : {}
                       }
-                      onAction={a => setRunResult(a.actionId)}
+                      onAction={a => {
+                        if (a.type === "advance_card") {
+                          setSelectedCard(null);
+                          setAdvancementCounters(count => count + a.payload.normalAdvanceCounterAmount);
+                        } else setRunResult(a.actionId);
+                      }}
                       onFocus={noop}
                       onActionContextSelect={card => setSelectedCard(selectedCard ? null : {kind:"card",id:card.instanceId})}
                       activeRunTargetIds={view.run ? [view.run.attackedServerId] : []}
@@ -368,7 +374,7 @@ async function renderFortColumns(page: Page) {
   }
 }
 
-test("Corp agenda menu keeps the playmat at the scroll limit", async ({
+test("Corp agenda menu and advancement keep the playmat at the scroll limit", async ({
   page,
 }) => {
   await renderFortColumns(page);
@@ -406,6 +412,20 @@ test("Corp agenda menu keeps the playmat at the scroll limit", async ({
   await expect(menu.getByRole("tooltip")).toBeVisible();
   expect(await position()).toEqual(before);
   await page.mouse.click(before.x, before.y);
+  await expect(menu).toHaveCount(0);
+  expect(await position()).toEqual(before);
+
+  const gems = fort.locator(".advancementGem");
+  await expect(gems).toHaveCount(3);
+  await page.mouse.click(before.x, before.y);
+  const advance = (await menu
+    .getByRole("menuitem", { name: /\+1 Entwicklungsmarker/ })
+    .boundingBox())!;
+  await page.mouse.click(
+    advance.x + advance.width / 2,
+    advance.y + advance.height / 2,
+  );
+  await expect(gems).toHaveCount(4);
   await expect(menu).toHaveCount(0);
   expect(await position()).toEqual(before);
 });
