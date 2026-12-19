@@ -5897,8 +5897,13 @@ an eine eindeutig verfügbare, Engine-gequotete Counter-Bank im offenen Remote.
 Der kostenlose Rez und die Auszahlung müssen vor dem letzten Fortschrittsklick
 Platz haben. Bereits bestehende Handoff-, Schutz- und Decoy-Claims gelten weiter.
 Jeder Folgeschritt übernimmt seine aktuelle LegalAction. Die Credit-Vorschau
-enthält die Auszahlung, während der verdrängte Basisschritt ausschließlich im
-gleichen Zustand die begründete Score-Disposition erhält.
+enthält die Auszahlung. Erst wenn die Variante die Verteidigungsreserve
+wahrt, erhält der verdrängte Basisschritt im selben Zustand die begründete
+Score-Disposition. Bei einer Ablehnung prüft der Wertungsplan die direkte
+Entwicklung mit ihren eigenen Kosten und ohne Auszahlung. Er behält genau
+ein Projekt für die Agenda. Der abgelehnte Weg liefert darin ausschließlich
+den an Aktion und StateVersion gebundenen Ablehnungsgrund. Andere ausführbare
+Pläne für dieselbe Aktion bleiben erhalten.
 
 Der residente Ambush-Owner beendet neue Advancement- und Support-Investitionen,
 wenn die Karte dem Runner exakt bekannt ist und die kanonische Access-Projektion
