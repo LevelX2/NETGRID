@@ -70,6 +70,9 @@ it.each([false, true])(
     state = apply(state, "runner", (a) => a.type === "continue_run");
     // Prometheus adds one independent counter only if it broke every routine itself.
     expect(state.cardInstances[f.iceId]?.counters?.strain).toBe(mixed ? 2 : 3);
+    expect(state.cardInstances[f.ids.get(1322)!]?.counters?.strain ?? 0).toBe(
+      mixed ? 0 : 1,
+    );
     assertCorpDiscardReplay(f.state, state);
   },
 );

@@ -221,7 +221,7 @@ export function counterDisplayTooltipText(
       counter: strengthCounterName(display.counterType, locale, amount),
     });
   if (display.counterType === "strain")
-    return actionPresentationText(locale, "tooltipIceStrain", { amount });
+    return actionPresentationText(locale, "tooltipStrain", { amount });
   if (display.counterType === "breaker_strength_penalty")
     return actionPresentationText(locale, "tooltipStrengthPenalty", { amount });
   if (display.id === "pattel")
