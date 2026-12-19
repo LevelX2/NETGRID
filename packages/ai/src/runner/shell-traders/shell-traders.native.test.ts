@@ -222,7 +222,8 @@ describe("Shell Traders native owner regressions", () => {
       expect(
         selected.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
       ).toBe("runner.shell_traders_pipeline");
-      if (!selected.actionId) throw Error("Missing delayed installation action");
+      if (!selected.actionId)
+        throw Error("Missing delayed installation action");
       const final = take(state, selected.actionId, selected.selectedChoices);
       expect(final.cardInstances[target]!.selectedSubtype).toBe(mode);
       expect(final.runner.credits).toBe(7);
@@ -230,6 +231,32 @@ describe("Shell Traders native owner regressions", () => {
       expect(validateGameState(final).ok).toBe(true);
     },
   );
+
+  it("funds three Shell counters and Scramble at five credits, without paying a later mode switch", () => {
+    const prepared = stagedMode(478, 5);
+    const input = prepared.input(prepared.state);
+    const action = input.legalActions.find(
+      (a) => a.payload?.delayedInstallAbility === "remove_shell_counter",
+    )!;
+    const source = action.source,
+      target = action.payload?.targetCardId;
+    if (!source || typeof target !== "string")
+      throw Error("Missing prepared breaker");
+    const assess = () => assessShellTradersAccess(input, source, target, "rd");
+    expect(assess()).toMatchObject({
+      status: "funded",
+      requiredCredits: 5,
+      completionCredits: 3,
+      knownPathCost: 2,
+      requiredClicks: 1,
+    });
+    input.playerView.own.credits = 4;
+    expect(assess().status).toBe("blocked");
+    input.playerView.own.credits = 5;
+    const ice = input.playerView.servers.find((s) => s.id === "rd")!.ice[0]!;
+    delete ice.effectiveRunQuote;
+    expect(assess().status).toBe("unknown");
+  });
 
   it("uses the installed agenda's effective MU when resolving delayed installation", () => {
     let state = native(true);
