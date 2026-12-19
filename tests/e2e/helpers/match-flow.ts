@@ -160,6 +160,8 @@ export async function joinHumanVsHumanLobby(
   await installE2eMatchStartSettings(page);
   await page.goto(joinUrl);
   await expect(page.getByTestId("setup-screen")).toBeVisible();
+  // Wait for the host's lobby options and deck pool before opening a deck menu.
+  await expect(page.locator(".joinConsole .lobbyAccessBadge")).toBeVisible();
   if (await hasAccountSession(page)) {
     await expect(page.getByTestId("match-start-account-name")).toBeVisible();
   } else {
@@ -238,7 +240,7 @@ export async function clickFirstAction(
 export async function installFirstCorpCard(page: Page): Promise<string> {
   await clickActionIfVisible(page, "mandatory_draw");
   const cardSlots = page
-    .locator(".corpHqHandPanel:not(.corpOpponentHqHandPanel) .cardSlot")
+    .locator(".handCardsRow .cardSlot")
     .filter({ has: page.getByTestId("known-card") });
   const draw = page
     .locator('[data-testid="action-button"][data-action-type="draw_card"]')
@@ -271,8 +273,8 @@ async function tryInstallCorpCardFromHq(
     const cardClass = (await card.getAttribute("class")) ?? "";
     if (/\boperation\b/.test(cardClass)) continue;
     if (!(await marker.isVisible().catch(() => false))) continue;
-    await card.hover({ position: { x: 8, y: 20 }, timeout: 2_000 });
-    await marker.click({ timeout: 2_000 });
+    // The desktop hand fans cards out. The adjacent card can cover a fixed hover point.
+    await marker.press("Enter");
     const install = page
       .locator(
         '[data-testid="card-action-button"][data-action-type="install_card"]',
@@ -318,7 +320,12 @@ export async function exerciseCardDisplayModes(page: Page): Promise<void> {
   await expect(imageMode).toHaveClass(/active/);
   await page.getByRole("button", { name: "Zurück zum aktiven Spiel" }).click();
   await expect(page.getByTestId("card-preview")).toBeVisible();
-  await expect(page.getByTestId("card-preview")).toContainText("Kartenanzeige");
+  await page.locator(".handCardsRow").getByTestId("known-card").first().focus();
+  await expect(
+    page
+      .getByTestId("card-preview")
+      .locator(".previewModeShell.mode-placeholder .card"),
+  ).toBeVisible();
 }
 
 export async function expectActiveBoardBasics(page: Page): Promise<void> {
