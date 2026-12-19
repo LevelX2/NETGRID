@@ -193,7 +193,7 @@
     "rulesText": "Lorsque vous installez cette glace depuis le HQ avec une action d’installation normale, vous pouvez choisir n’importe quelle position parmi les glaces du fort choisi.\n→ Lancez un dé à six faces. Sur 1 à 3, gagnez 2 crédits. Sur 4 à 6, infligez 2 dégâts réseau.\n→ Mettez fin au piratage."
   },
   "maintenance_window_mw-c61": {
-    "rulesText": "Lorsque vous rezzez North Quay Leasing, placez 9 crédits de la banque sur cette carte.\nAu début de votre tour, prenez jusqu’à 3 crédits sur cette carte et ajoutez-les à votre réserve.\nLorsqu’il ne reste plus de crédits sur North Quay Leasing, effacez cette carte."
+    "rulesText": "Lorsque vous rezzez North Quay Leasing, placez 9 crédits de la banque sur cette carte.\nAu début de votre tour, prenez 3 crédits sur cette carte.\nLorsqu’il ne reste plus de crédits sur cette carte, effacez-la."
   },
   "maintenance_window_mw-c62": {
     "rulesText": "1 action, si vide : Stockez ici 1 glace des Archives face visible comme pièce de rechange. Elle n’est pas installée et ses capacités sont inactives.\nAprès que le Runner a franchi la dernière glace de ce fort ou lancé ici un piratage sans glace, vous pouvez installer la pièce à la position la plus interne, sans action et pour 2 crédits de moins (minimum 0). Le Runner approche cette glace.\nLorsque cette carte cesse d’être installée, placez sa pièce restante face visible dans les Archives."
