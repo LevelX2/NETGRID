@@ -27,6 +27,10 @@ import {
 import { cheaperSafeCurrentTracePayment } from "./runner-encounter-trace-payment";
 import { runnerRigAfterPumpAndEncounter } from "./runner-rig-after-encounter";
 import {
+  afterFullBreakWear,
+  fixedFullBreakWear,
+} from "../run-analysis/breaker-wear";
+import {
   breakerIdForEncounterAction,
   pumpStrengthAmountForAction,
 } from "./encounter-action";
@@ -258,7 +262,10 @@ export function createRunnerPumpViabilityContext(
         evidence: ["pump_cannot_reach_break_strength:true"],
       };
     const requiredStrength = currentQuote.effectiveStrength;
-    const missingStrength = requiredStrength - (breaker.strength ?? 0);
+    const missingStrength =
+      requiredStrength -
+      (breaker.strength ?? 0) +
+      (requiredStrength === 0 ? 0 : (breaker.strengthDebt ?? 0));
     if (missingStrength * pumpAmount <= 0)
       return {
         canLeadToBreak: false,
@@ -384,16 +391,32 @@ export function createRunnerPumpViabilityContext(
         ],
       };
 
-    const projectedRig = runnerRigAfterPumpAndEncounter(
-      input.playerView.own.rig ?? [],
-      breaker,
-      currentEncounteredIceCard(input) ?? encounteredIce,
-      pumpAmount,
-      requiredPumps,
-    ).map((card) =>
-      consumesSource && card.instanceId === breaker.instanceId
-        ? { ...card, maintenance: true as const }
-        : card,
+    const rigAfterBreak = (complete: boolean) => {
+      const strain = complete
+        ? fixedFullBreakWear(
+            input,
+            currentEncounteredIceCard(input),
+            remainingIndexes,
+            breaker.instanceId,
+          )
+        : {};
+      return runnerRigAfterPumpAndEncounter(
+        input.playerView.own.rig ?? [],
+        breaker,
+        currentEncounteredIceCard(input) ?? encounteredIce,
+        pumpAmount,
+        requiredPumps,
+      ).map((card) =>
+        consumesSource && card.instanceId === breaker.instanceId
+          ? { ...card, maintenance: true as const }
+          : strain[card.instanceId] !== undefined
+            ? afterFullBreakWear(card, strain[card.instanceId]!)
+            : card,
+      );
+    };
+    const projectedRig = rigAfterBreak(
+      !partialMitigation &&
+        requiredBreakSubroutines.length === remainingIndexes.size,
     );
     let breakPayment = spend(pumpPayment.budget, estimatedBreakCost);
     let creditsAfterPumpAndBreak = breakPayment.budget.credits;
@@ -516,13 +539,7 @@ export function createRunnerPumpViabilityContext(
                   ...input.playerView,
                   own: {
                     ...input.playerView.own,
-                    rig: runnerRigAfterPumpAndEncounter(
-                      input.playerView.own.rig ?? [],
-                      breaker,
-                      currentEncounteredIceCard(input) ?? encounteredIce,
-                      pumpAmount,
-                      requiredPumps,
-                    ),
+                    rig: rigAfterBreak(true),
                   },
                 },
               },

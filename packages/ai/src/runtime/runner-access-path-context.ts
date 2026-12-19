@@ -4,6 +4,7 @@ import {
 } from "../run-analysis/visible-run-credit-budget";
 
 import { currentRunPathContext } from "../run-analysis/current-run-path-context";
+import { fixedFullBreakWear } from "../run-analysis/breaker-wear";
 import { requiresBreakerSourceQuote } from "../actions/runner-run-action-quote";
 import { currentMaintenanceBreakFacts } from "../actions/maintenance-break-facts";
 import { completeEncounterBreakerPayment } from "../runner/run-window/run-window-encounter-payment";
@@ -506,10 +507,16 @@ export function createRunnerAccessPathContext(
     const assessFuturePath = (
       budget: RunnerEncounterPaymentProjection["budget"],
       consumed: ReadonlySet<string> = consumedSourceIds,
+      fullBreakSource: string | null = remainingSubroutinesAfterBreak.length
+        ? null
+        : (action.source ?? null),
     ) => {
-      const rig = runnerRigAfterEncounter(input.playerView.own.rig ?? [], {}, [
-        ...consumed,
-      ]);
+      const rig = runnerRigAfterEncounter(
+        input.playerView.own.rig ?? [],
+        {},
+        [...consumed],
+        fixedFullBreakWear(input, currentIce, unbrokenIndexes, fullBreakSource),
+      );
       return pathAfterDamageBudget(
         dependencies.assessKnownRezzedIcePath(
           futureIce,
@@ -542,6 +549,7 @@ export function createRunnerAccessPathContext(
           ),
           budget: breakPayment.budget,
           consumedSourceIds,
+          commonSource: action.source ?? null,
         },
       ];
       const visited = new Set<string>();
@@ -556,6 +564,7 @@ export function createRunnerAccessPathContext(
           [...state.unbroken].sort((a, b) => a - b),
           state.budget,
           [...state.consumedSourceIds].sort(),
+          state.commonSource,
         ]);
         if (visited.has(key)) continue;
         visited.add(key);
@@ -567,6 +576,7 @@ export function createRunnerAccessPathContext(
           const path = assessFuturePath(
             remainingPayment.budget,
             state.consumedSourceIds,
+            state.unbroken.size === 0 ? state.commonSource : null,
           );
           if (
             path.canReachAccess &&
@@ -627,6 +637,10 @@ export function createRunnerAccessPathContext(
               [...state.unbroken].filter((index) => !indexes.has(index)),
             ),
             budget: payment.budget,
+            commonSource:
+              candidate.source === state.commonSource
+                ? state.commonSource
+                : null,
             consumedSourceIds: new Set([
               ...state.consumedSourceIds,
               ...(sourceState ? [sourceState.sourceCardInstanceId] : []),
