@@ -65,6 +65,7 @@ import {
   normalizeGamebookLocale,
 } from "./gamebook-localization";
 import { SqliteMatchStorage, StorageError } from "./storage-sqlite";
+import { attachLocalPerformance } from "./deck-performance";
 import { UpdateAdmissionError } from "./update-admission";
 import type {
   StorageMaintenanceCleanupApplyInput,
@@ -4215,6 +4216,7 @@ async function routeHttp(
         return;
       const body = await readJson(request);
       const config: Parameters<typeof simulateAiGame>[0] = {};
+      if (deploymentConfig.profile !== "local") config.deckPerformance = false;
       if (typeof body.seed === "string") config.seed = body.seed;
       if (typeof body.maxActions === "number")
         config.maxActions = Math.max(
@@ -4966,7 +4968,8 @@ function ensureLauncherControl(
 function defaultService(
   deploymentConfig: DeploymentConfig,
 ): MultiplayerService {
-  return new MultiplayerService(createConfiguredStorage(), {
+  const storage = createConfiguredStorage();
+  const service = new MultiplayerService(storage, {
     ...(deploymentConfig.tokenSalt
       ? { tokenSalt: deploymentConfig.tokenSalt }
       : {}),
@@ -4975,6 +4978,9 @@ function defaultService(
     allowHiddenInfoUndo: deploymentConfig.profile === "local",
     aiDecisionWorkers: new AiDecisionWorkerPool(2),
   });
+  if (deploymentConfig.profile === "local")
+    attachLocalPerformance(service, storage);
+  return service;
 }
 
 export function createConfiguredStorage(env: NodeJS.ProcessEnv = process.env) {

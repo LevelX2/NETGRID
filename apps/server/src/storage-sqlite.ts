@@ -826,6 +826,32 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     );
   }
 
+  /** Private, committed branch only. Stream one pre-action state at a time,
+   * without hydrating decision traces, receipts or public history. */
+  *performanceFrames(matchId: string) {
+    const rows = this.db.prepare(`
+      SELECT e.event_id AS eventId, e.event_json AS eventJson,
+             s.game_state_json AS beforeJson, s.state_hash AS beforeHash
+      FROM engine_events e LEFT JOIN state_snapshots s
+        ON s.match_id=e.match_id AND s.snapshot_id=2*e.event_index
+      WHERE e.match_id=? AND e.event_index>0 ORDER BY e.event_index
+    `).iterate(matchId);
+    for (const row of rows) {
+      if (
+        typeof row.beforeJson !== "string" || typeof row.beforeHash !== "string" ||
+        typeof row.eventId !== "number" || typeof row.eventJson !== "string"
+      )
+        throw Error("performance_snapshot_missing");
+      yield {
+        before: decodeStoredGameState(row.beforeJson),
+        beforeHash: row.beforeHash,
+        event: decodeStoredEngineEvent({
+          eventId: row.eventId, eventJson: row.eventJson,
+        }),
+      };
+    }
+  }
+
   async load(
     matchId: string,
     options: { includeStateSnapshots?: boolean } = {},
