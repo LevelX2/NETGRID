@@ -251,7 +251,7 @@ export type CorpBestFundedScoreProtectionInput = Readonly<{
   runnerMemoryUsed?: number;
   runnerMemoryLimit?: number;
   runnerPreparationCreditClicks?: number;
-  runnerCreditPoolHorizon?: "current" | "next_runner_turn";
+  runnerCreditPoolHorizon?: "current" | "next_runner_turn" | "depleted";
   runnerPublicPreparedBreakers?: readonly PublicHeapBreakerPreparation[];
   runnerCredits: number;
   runnerRunOnlyCredits?: number;
