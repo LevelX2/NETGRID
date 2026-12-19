@@ -2,9 +2,9 @@ import { createHash } from "node:crypto";
 import { standardDeckCatalogData } from "@netgrid/runtime-data/standard-decks";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { GameEvent, GameState, LegalAction, Side } from "@netgrid/shared";
+import { observeEconomy, type Economy } from "./deck-performance-economy";
 
-// Generation 1 was the historical, card-list-based report.
-export const measurementVersion = 2;
+export const measurementVersion = 3;
 export const sides = ["runner", "corp"] as const;
 type Pair<T> = Record<Side, T>;
 
@@ -17,7 +17,6 @@ export type PerformancePlayer = {
   deckVersion: string | null;
 };
 
-type Economy = { net: number; clicks: number; unassigned: number };
 export type PerformanceTurn = {
   serial: number;
   side: Side;
@@ -58,7 +57,7 @@ export type PerformanceGame = PerformanceResult & {
 };
 
 function emptyEconomy(): Economy {
-  return { net: 0, clicks: 0, unassigned: 0 };
+  return { net: 0, clicks: 0, unassigned: 0, agendaCredits: 0 };
 }
 
 function begin(state: GameState): PerformanceTurn {
@@ -80,88 +79,6 @@ function begin(state: GameState): PerformanceTurn {
 const installation = new Set(["serverRoot", "serverIce", "rig"]);
 const direct = new Set(["install_card", "play_operation", "play_event"]);
 const agendaActions = new Set(["access_card", "steal_agenda", "score_agenda"]);
-
-// Only concrete pool-income mechanics qualify. Discounts, recurring pools,
-// temporary grants and printed credit costs are not liquid income.
-const incomeKinds = new Set([
-  "gain_credits",
-  "take_hosted_credits",
-  "optional_reveal_grip_hardware_for_reward",
-  "gain_credits_after_unsuccessful_run_on_same_fort",
-  "three_dice_gain_credits",
-  "gain_credits_per_two_counters",
-  "gain_credits_per_advancement_counter_on_source",
-  "gain_credits_for_runner_trash_history",
-  "gain_credits_from_stolen_agenda_advancement_history",
-  "start_turn_trash_for_credits",
-  "trash_own_rezzed_ice_for_credits",
-  "trash_own_installed_cards_for_credits",
-  "trash_cards_from_grip_for_credits",
-  "shuffle_selected_hq_agendas_into_rd_gain_credits",
-  "show_hq_agendas_for_credits",
-  "reveal_installed_ice_subtype_for_credits",
-  "do_the_drine_unpreventable_core_damage_for_credits",
-  "split_roll_between_credits_and_set_aside_dice",
-  "successful_run_end_credit_resource",
-]);
-function producesCredits(value: unknown): boolean {
-  if (!value || typeof value !== "object") return false;
-  const fact = value as Record<string, unknown>;
-  if (
-    typeof fact.kind === "string" &&
-    incomeKinds.has(fact.kind) &&
-    fact.recipient !== "opponent"
-  )
-    return true;
-  return !!(
-    fact.gainCredits ||
-    fact.gainCreditsOnRez ||
-    fact.saleCredits ||
-    fact.runnerCentralRunCreditBanks ||
-    fact.startTurnTakeCredits ||
-    fact.successfulRunRunnerCreditGain ||
-    Object.values(fact).some(producesCredits)
-  );
-}
-const incomeCache = new Map<number, boolean>();
-function incomeCard(
-  id: number | undefined,
-  action: LegalAction,
-  side = action.side,
-): boolean {
-  if (id === undefined) return false;
-  const card = planningCardByDefinitionId(id);
-  if (!card || card.side !== side) return false;
-  if (card.cardType === "agenda") {
-    // Scoring a money agenda is still a scoring action.
-    return (
-      !["score_agenda", "install_card", "advance_card"].includes(action.type) &&
-      !!card.engine.abilities?.some(
-        (a) => a.kind === "activated" && producesCredits(a),
-      )
-    );
-  }
-  if (!incomeCache.has(id)) incomeCache.set(id, producesCredits(card.engine));
-  return incomeCache.get(id)!;
-}
-
-function centralBankPayout(raw: unknown) {
-  if (raw === undefined) return 0;
-  if (typeof raw !== "string") throw Error("performance_bank_receipt");
-  const receipts: unknown = JSON.parse(raw);
-  if (!Array.isArray(receipts)) throw Error("performance_bank_receipt");
-  let sum = 0;
-  for (const r of receipts) {
-    if (
-      !Number.isSafeInteger(r?.amount) ||
-      r.amount < 0 ||
-      !Number.isSafeInteger(r.sourceDefinitionId)
-    )
-      throw Error("performance_bank_receipt");
-    sum += r.amount;
-  }
-  return sum;
-}
 
 /** Native snapshot hashes can include timestamps or be legacy deck IDs. */
 export function deckListHash(state: GameState, side: Side) {
@@ -213,7 +130,6 @@ export function performanceDeckVersion(
 export function createPerformanceObserver() {
   const turns: PerformanceTurn[] = [];
   let lists: Pair<string> | undefined;
-  const origins: Partial<Pair<number | undefined>> = {};
   let version = 0;
 
   function observe(before: GameState, after: GameState, event: GameEvent) {
@@ -278,49 +194,11 @@ export function createPerformanceObserver() {
       }
     }
 
-    const source = (
-      before.cardInstances[action.source] ??
-      (typeof action.payload?.cardId === "string"
-        ? before.cardInstances[action.payload.cardId]
-        : undefined)
-    )?.definitionId;
-    const credited = event.publicPayload.sourceDefinitionId;
-    const continuation = /choice|select_|payment|^done$/.test(type);
-    if (!continuation) origins[side] = source;
-    const origin =
-      source ?? credited ?? (continuation ? origins[side] : undefined);
-    const economic = type === "gain_credit" || incomeCard(origin, action);
-    const clicks = action.costs.reduce((sum, c) => sum + (c.clicks ?? 0), 0);
-    if (economic)
-      turn.economy[side].clicks += clicks || Number(type === "gain_credit");
-    const payout = centralBankPayout(
-      event.publicPayload.runnerCentralRunCreditBanksPaidJson,
-    );
-    for (const s of sides) {
-      const row = turn.economy[s];
-      const delta = after[s].credits - before[s].credits;
-      const attributed =
-        (side === s && economic) ||
-        (credited !== undefined && incomeCard(credited, action, s));
-      if (attributed) row.net += delta;
-      else if (s === "runner" && payout) row.net += payout;
-      else if (
-        delta > 0 &&
-        !source &&
-        credited === undefined &&
-        ![
-          "score_agenda",
-          "gain_credit",
-          "jack_out",
-          "continue_run",
-          "draw_card",
-        ].includes(type)
-      )
-        row.unassigned += delta;
-    }
-    if (after.turnSerial !== before.turnSerial) {
+    const next = after.turnSerial !== before.turnSerial ? begin(after) : turn;
+    observeEconomy(before, after, event, action, turn.economy, next.economy);
+    if (next !== turn) {
       turn.complete = true;
-      turns.push(begin(after));
+      turns.push(next);
     }
   }
 
@@ -370,12 +248,18 @@ export function createPerformanceObserver() {
 export function deckMetrics(game: PerformanceGame, side: Side) {
   const own = game.turns.filter((t) => t.side === side);
   const complete = own.filter((t) => t.complete);
-  const economy = emptyEconomy();
+  const economy = { net: 0, clicks: 0, unassigned: 0 };
+  let agendaCredits = 0;
   for (const turn of game.turns) {
     const e = turn.economy[side];
     economy.net += e.net;
     economy.clicks += e.clicks;
     economy.unassigned += e.unassigned;
+    if (game.version === measurementVersion) {
+      if (e.agendaCredits === undefined)
+        throw Error("performance_agenda_credits_missing");
+      agendaCredits += e.agendaCredits;
+    }
   }
   let installed = 0,
     objective = false,
@@ -393,6 +277,7 @@ export function deckMetrics(game: PerformanceGame, side: Side) {
     complete: complete.length,
     points,
     ...economy,
+    ...(game.version === measurementVersion ? { agendaCredits } : {}),
     economy:
       economy.clicks && !economy.unassigned
         ? economy.net / economy.clicks

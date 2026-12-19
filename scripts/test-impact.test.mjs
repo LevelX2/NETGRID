@@ -8,12 +8,19 @@ const web = "apps/web/app/chronicle.test.tsx";
 const other = "apps/web/app/unrelated.test.ts";
 const engine = "packages/engine/src/index-tests/native.test.ts";
 const helper = "tests/maintenance-window/fixture.ts";
+const runtime = "packages/runtime-data/src/runtime-data.test.ts";
+const browser = "packages/runtime-data/src/browser-display-assets.test.ts";
 const sources = {
   [web]: 'import { setup } from "../../../tests/maintenance-window/fixture"',
   [helper]: 'export { setup } from "./scenario"',
   "tests/maintenance-window/scenario.ts":
     'import "./fixture"\nconst source = 672;',
   [engine]: 'it("Calibration Station", () => {})',
+  "packages/runtime-data/src/display-assets.ts":
+    'import images from "../../../data/card-assets/maintenance-window/cards.images.json";',
+  [runtime]:
+    'import { maintenanceWindowCardImageData } from "./display-assets";',
+  [browser]: 'import { fullCardImageCollections } from "./display-assets";',
   "tests/cards/binding.test.ts": 'expect(ability.key).toBe("select_subtype")',
   [other]: "const otherId = 16720;",
 };
@@ -83,6 +90,15 @@ test("multi-card changes, unknown cards and shared language or set data cover th
 test("a single changed test stays focused", () => {
   assert.deepEqual(select([other]), [
     { suite: "apps/web", all: false, files: [other] },
+  ]);
+});
+test("a full-card manifest selects the runtime data tests via the generated imports", () => {
+  const manifest = "data/card-assets/maintenance-window/cards.images.json";
+  assert.deepEqual(select([manifest]), [
+    { suite: "packages/runtime-data", all: false, files: [runtime, browser] },
+  ]);
+  assert.deepEqual(select([runtime]), [
+    { suite: "packages/runtime-data", all: false, files: [runtime] },
   ]);
 });
 test("editing an unrelated web test cannot hide a missing card assignment", () => {

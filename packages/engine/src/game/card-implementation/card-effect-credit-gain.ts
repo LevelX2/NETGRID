@@ -23,7 +23,7 @@ export const gainCreditsForCardImplementation: CardImplementationRuntimeDependen
                 kind: "turn_effect",
                 sourceCardId: input.sourceCardId,
                 sourceDefinitionId: input.sourceDefinitionId,
-                reason: "start_of_corp_turn",
+                reason: input.reason,
               }
             : {
                 kind: "card_effect",

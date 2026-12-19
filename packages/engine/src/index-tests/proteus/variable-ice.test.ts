@@ -2236,6 +2236,30 @@ describe("Proteus PRO006 Simple Corp ICE Resolver", () => {
         action.payload?.decision === "pay",
     );
     expect(pay.costs).toEqual([{ credits: 2 }]);
+    expect(pay.executionParameters).toEqual({ decision: "pay" });
+    const keepBonus = mustAction(
+      state,
+      "runner",
+      (action) =>
+        action.type === "continue_run" &&
+        action.payload?.decision === "continue",
+    );
+    expect(keepBonus.executionParameters).toEqual({ decision: "continue" });
+    expect(pay.payload?.paymentAmount).toBe(2);
+    expect(keepBonus.payload).not.toHaveProperty("paymentAmount");
+    const continued = apply(
+      structuredClone(state),
+      "runner",
+      (action) => action.actionId === keepBonus.actionId,
+    );
+    expect(continued.runner.credits).toBe(state.runner.credits);
+    expect(continued.run?.futureEncounterIceStrengthBonus).toBe(1);
+    const continuedReplay = replayEvents(
+      initial,
+      continued.eventLog.slice(replayStart),
+    );
+    expect(continuedReplay.ok).toBe(true);
+    expect(hashState(continuedReplay.state)).toBe(hashState(continued));
     state = apply(
       state,
       "runner",
