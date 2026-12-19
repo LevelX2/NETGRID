@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "The first time during your turn that you advance one of your cards installed inside this fort using the basic Advance action, you may pay 1 credit to place 1 additional advancement counter on that card.",
+      "The first time during your turn that you advance one of your cards installed inside this fort using the basic Advance action, you may pay 1 credit per active copy of Line Nine in this fort to place 1 additional advancement counter on that card.",
     localizations: {
       de: {
         title: "Linie Neun",
         rulesText:
-          "Wenn du in deinem Zug zum ersten Mal eine eigene Karte im Inneren dieses Forts mit der Grundaktion Entwickeln entwickelst, darfst du 1 Credit bezahlen, um 1 zusätzlichen Entwicklungsmarker auf diese Karte zu legen.",
+          "Wenn du in deinem Zug zum ersten Mal eine eigene Karte im Inneren dieses Forts mit der Grundaktion Entwickeln entwickelst, darfst du 1 Credit pro aktiver Linie Neun in diesem Fort bezahlen, um 1 zusätzlichen Entwicklungsmarker auf diese Karte zu legen.",
       },
     },
   },
@@ -53,6 +53,7 @@ export const cardSpec = {
       trigger: "first_own_root_basic_advance_per_fort",
       optional: true,
       creditCost: 1,
+      creditCostBasis: "per_active_copy_in_fort",
       amount: 1,
       visibility: "public",
     },

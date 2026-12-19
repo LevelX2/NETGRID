@@ -6067,7 +6067,11 @@ Wertungswege bleiben außerhalb seiner Aussage.
 Bei einem bekannten Entwicklungsbonus vergleicht der Runner vor dem Run
 und beim Zugriff dieselben Wertungsschwellen. Die Engine berechnet die
 möglichen Entwicklungsmarker nach einer normalen Agenda-Installation für
-jede bekannte Kombination. Die KI gewichtet verhinderte Sofortsiege am
+jede bekannte Kombination. Nach jeder angenommenen Entfernung zählt die
+Engine die verbliebenen aktiven Kopien je Kartendefinition neu. Ein
+zusätzlicher Rez vor der Grundaktion kann alle gewählten Zusatzmarker
+verteuern. Umgekehrt kann der Trash einer einzelnen Kopie der Korp mehr
+bezahlbare Marker ermöglichen. Die KI gewichtet verhinderte Sofortsiege am
 höchsten, danach andere beobachtete Wertungsschwellen. Bei gleichem Nutzen
 entscheidet der geringere Preis. Das gilt auch vor der Matchpoint-Phase.
 Unbekannte Karten in HQ und im Fort bleiben offen.

@@ -161,7 +161,7 @@
     "rulesText": "Lorsque vous rezzez cette carte et au début de votre tour, réapprovisionnez-la à 2 crédits. N’utilisez ces crédits que pour payer des actions Avancer de base.\nSurcharge : Au début de votre tour, payez 2 crédits et renoncez à votre première action pour placer 2 pions Avancement sur une de vos cartes pouvant être avancées et déjà installée au début de ce tour.\nMaintenance : 1 action + 2 crédits."
   },
   "maintenance_window_mw-c51": {
-    "rulesText": "La première fois pendant votre tour où vous avancez une de vos cartes installées à l’intérieur de ce fort avec l’action Avancer de base, vous pouvez payer 1 crédit pour y placer 1 pion Avancement supplémentaire."
+    "rulesText": "La première fois pendant votre tour où vous avancez une de vos cartes installées à l’intérieur de ce fort avec l’action Avancer de base, vous pouvez payer 1 crédit par exemplaire actif de Line Nine dans ce fort pour y placer 1 pion Avancement supplémentaire."
   },
   "maintenance_window_mw-c52": {
     "rulesText": "Lorsque le Runner accède à ce Node installé, vous pouvez payer 2 crédits pour lui infliger 3 dégâts réseau, même si ce Node n’est pas rezzé.\n\n1 action + effacez ce Node : Piochez 3 cartes."

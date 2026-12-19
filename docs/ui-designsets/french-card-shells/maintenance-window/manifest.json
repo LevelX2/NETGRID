@@ -654,10 +654,10 @@
       "title": "Line Nine",
       "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c51-1996.png",
       "artSHA256": "3c261b532c545410c4af4b17ed02fcaf33a8d3d0271238ee98afc809667c805c",
-      "frenchRulesSHA256": "35ea56997e28be21ecd3638afd80df8f5b91eb0fd50049003bb7a6e60fd47939",
-      "printedSpecSHA256": "d79b7aa0d4597eaf3110bc651654fd1a83a934968c769ec15f67f0644d8ac835",
+      "frenchRulesSHA256": "d6c0b0c339f7f4bb04a7b275b6f8f96d20b3ec3f81a2c3c961e2a4ca7ad94ac0",
+      "printedSpecSHA256": "137398dfa480f67be673dde9e14c752b20a5d568820f470f018d365486b1e504",
       "file": "maintenance_window_mw-c51-fr-sans-titre.webp",
-      "sha256": "a197f9395a5e43b88592fc7be3e6d153bd0fdb9ba6de6ed55dbc76498f27f13d",
+      "sha256": "a1d03835910e1144fdd3d1ad6d5a9db491bffe4156b2e8e99cd0429e42d1e616",
       "ruleFont": 36
     },
     {

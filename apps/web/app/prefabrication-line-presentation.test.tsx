@@ -150,7 +150,7 @@ it.each(["de", "en", "fr"] as const)(
           if (snapshot !== done) expect(text).toMatch(/wählt|chooses|choisit/);
           if (snapshot !== opened) {
             expect(text).toContain("+2");
-            expect(text).toMatch(/2 Credits|2 credits|2 crédits/);
+            expect(text).toMatch(/3 Credits|3 credits|3 crédits/);
           }
           if (snapshot === done) {
             expect(text).not.toMatch(/wählt|chooses|choisit/);

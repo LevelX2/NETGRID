@@ -7,7 +7,7 @@ export function sanitizeCorpAdvancePlanQuote(
 ) {
   const integer = (n: number) => Number.isSafeInteger(n) && n >= 0;
   if (
-    quote.schemaVersion !== "corp-basic-advance-plan-v1" ||
+    quote.schemaVersion !== "corp-basic-advance-plan-v2" ||
     quote.serverId !== serverId ||
     quote.stateVersion !== stateVersion ||
     !Array.isArray(quote.basicCreditCosts) ||
@@ -26,7 +26,10 @@ export function sanitizeCorpAdvancePlanQuote(
         r.sourceCardId.length > 0 &&
         integer(r.amount) &&
         r.amount > 0 &&
-        integer(r.credits) &&
+        Array.isArray(r.creditsByActiveCopies) &&
+        r.creditsByActiveCopies.length > 0 &&
+        r.creditsByActiveCopies.length <= quote.rewards.length &&
+        r.creditsByActiveCopies.every(integer) &&
         (!r.rez ||
           (typeof r.rez.actionId === "string" &&
             r.rez.actionId.length > 0 &&
@@ -43,7 +46,7 @@ export function sanitizeCorpAdvancePlanQuote(
     rewards: quote.rewards.map((r) => ({
       sourceCardId: r.sourceCardId,
       amount: r.amount,
-      credits: r.credits,
+      creditsByActiveCopies: [...r.creditsByActiveCopies],
       ...(r.rez
         ? { rez: { actionId: r.rez.actionId, credits: r.rez.credits } }
         : {}),
