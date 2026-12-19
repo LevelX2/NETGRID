@@ -25,7 +25,7 @@ const hash = (value: unknown) =>
 const fingerprint = /^[0-9a-f]{64}$/;
 const version = /^\d+(?:\.\d+){0,3}$/;
 const revisionPattern = /^[0-9a-f]{40}(?:\+local-[0-9a-f]{16})?$/;
-const privateId = (s: string) => "private-" + hash(s);
+export const privateId = (s: string) => "private-" + hash(s);
 const allowedProfile = /^(?:runner|corp)-ai-v[0-9.]+-(?:easy|normal|hard)$/;
 const playerKeys =
   "deckId controller difficulty profile snapshot deckVersion hash name listHash";

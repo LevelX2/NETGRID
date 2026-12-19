@@ -1190,6 +1190,65 @@
     }
   },
   "Decks": {
+    "performance": {
+      "title": "Performance du deck",
+      "part": "{valid} sur {total} parties",
+      "open": "Performance de {deck}",
+      "close": "Fermer la performance du deck",
+      "standard": "Deck standard",
+      "own": "Deck personnel",
+      "runner": "Runner",
+      "corp": "Corpo",
+      "current": "Liste actuelle",
+      "unsaved": "Enregistrez les modifications pour consulter les résultats de cette liste.",
+      "loading": "Chargement des résultats…",
+      "error": "Impossible de charger les résultats.",
+      "retry": "Réessayer",
+      "human": "Humain",
+      "ai": "IA",
+      "easy": "facile",
+      "normal": "normale",
+      "hard": "difficile",
+      "versus": "contre",
+      "points": "{count, plural, one {# point} other {# points}}",
+      "measurement": "Mesures v{version}",
+      "games": "{count, plural, =0 {0 partie} one {# partie} other {# parties}}",
+      "opponents": "{count, plural, one {# deck adverse} other {# decks adverses}}",
+      "controller": "Qui a joué ce deck ?",
+      "group": "Parties comparables par version et règles",
+      "coverage": "{valid} sur {total}",
+      "never": "{count} sans démarrage",
+      "unavailable": "Non mesurable",
+      "turn": "Tour {value}",
+      "empty": "Aucun résultat",
+      "noAi": "Aucune partie exploitable avec cette liste jouée par une IA.",
+      "noHuman": "Aucune partie exploitable avec cette liste jouée par un humain.",
+      "economy": {
+        "name": "Économie",
+        "unit": "Crédits nets par clic économique",
+        "help": "Les coûts de mise en place et les revenus différés sont inclus. Les parties sans clic économique ou avec des revenus non attribués sont exclues."
+      },
+      "throughput": {
+        "name": "Débit",
+        "unit": "Cartes par tour de jeu",
+        "help": "Installations directes, événements et opérations par tour entamé de ce camp, en moyenne sur les parties."
+      },
+      "tempo": {
+        "name": "Tempo",
+        "unit": "Tour médian de démarrage",
+        "help": "Premier tour où ce camp finalise ou vole un projet, ou cumule deux installations et au moins un accès ou une avancée de projet. Les parties sans démarrage se placent en dernier pour la médiane."
+      },
+      "flow": {
+        "name": "Fluidité",
+        "unit": "Tours avec progression",
+        "help": "Part des tours complets avec installation, accès, avancée de projet ou progression dans la zone de score. Les tours incomplets sont exclus."
+      },
+      "effectiveness": {
+        "name": "Efficacité",
+        "unit": "Points pour 10 tours de jeu",
+        "help": "Total des points ramené à dix tours de ce camp. Chaque victoire vaut le nombre de points cible, même en cas de victoire alternative."
+      }
+    },
     "icons": {
       "choose": "Choisir une icône de deck",
       "close": "Fermer",
