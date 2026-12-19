@@ -134,6 +134,11 @@ def render(folder):
         rr=[r for r in deck if r["deck"]=="ZZ" and r["group"]==g]
         if rr:
             add(f"- **ZZ {g} (n={len(rr)}):** {count(rr,'gainWithAgenda10')} Geldklicks bei legalem Agendaangebot ab zehn Credits; darin {count(rr,'matchingIceAlternative')} mit gleichgerichtetem legalem ICE-Angebot; {count(rr,'threeGainWithAgenda10')} komplette Dreierfolgen, davon {count(rr,'threeGainWithSameFortIce')} mit zusätzlicher Schutzdiagnose. Agendaeinbauten: {count(rr,'newRemoteAgenda')} neues und {count(rr,'existingRemoteAgenda')} bestehendes Fort; {count(rr,'agendaDiscards')} Agendaabwürfe aus HQ, {count(rr,'agendaFromArchives')} Archivverluste.")
+    for g in ("B","C","D","X","Y","HB","HC"):
+        rr=[r for r in deck if r["deck"]=="ZZ" and r["group"]==g]
+        if rr:
+            n=len(rr)
+            add(f"- **ZZ {g}, Wertungstrichter:** In {sum(bool(r['firstAgendaOffer']) for r in rr)}/{n} Partien mindestens ein legales Einbauangebot, in {sum(bool(r['firstAgendaInstall']) for r in rr)}/{n} tatsächlich eingebaut, in {sum(bool(r['firstAgendaAdvance']) for r in rr)}/{n} entwickelt und in {sum(bool(r['firstAgenda']) for r in rr)}/{n} mindestens einmal selbst gewertet. In der Hand blieben zum Spielende zusammen {count(rr,'endHandAgendas')} Agenden.")
     for r in deck:
         if r["deck"]=="ZZ" and r["group"] in ("B","C") and r["seed"] in {"fluss-1812-1-7","fluss-1812-7-1","fluss-1812-7-7","fluss-1812-7-3","fluss-1812-7-6"}:
             add(f"- **{r['group']} / {r['seed']}:** erstes legales Agendaangebot Zug {r.get('firstAgendaOffer') or 'nicht beobachtet'}, Einbau {r.get('firstAgendaInstall') or 'nicht beobachtet'}, Entwicklung {r.get('firstAgendaAdvance') or 'nicht beobachtet'}, erste eigene Wertung {r.get('firstAgenda') or 'nicht beobachtet'}.")
