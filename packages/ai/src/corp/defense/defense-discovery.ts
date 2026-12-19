@@ -127,6 +127,7 @@ import {
   corpResidentCentralDefenseHqHoldState,
   corpResidentDefenseDrawAttempt,
 } from "./defense-memory";
+import { corpServerProtectionClaims } from "./corp-server-protection-reserve";
 import { financedCentralPlacements } from "./financed-central-placement";
 import {
   currentCorpPlaybook,
@@ -616,8 +617,6 @@ export function buildCorpDefenseNeeds({
             const coherentScorePlanPrecedesQualitativeStaging =
               (serverId === "hq" || serverId === "rd") &&
               scorePlanPrecedesRedundantCapacityDefense(serverId);
-            const boundScoreProtectionPrecedesQualitativeStaging =
-              !compareSite && selectedScoreProtectionSignals.length > 0;
             const protectedScoreProjectPrecedesQualitativeStaging =
               layeredRemoteParent === undefined &&
               scoreProjects.some(
@@ -638,6 +637,20 @@ export function buildCorpDefenseNeeds({
               (serverId === "hq" || serverId === "rd") &&
               readKnownCorpCentralAgendaThreat({ input, serverId })?.threat ===
                 "terminal";
+            // The score project may keep priority if this central already
+            // has a stop or a protection reserve we can pay on this board.
+            const boundScoreProtectionPrecedesQualitativeStaging =
+              !compareSite &&
+              selectedScoreProtectionSignals.length > 0 &&
+              (!terminalCentralExposure ||
+                hasActiveCentralStop(input, serverId) ||
+                corpServerProtectionClaims(input, undefined, {
+                  centralOnly: true,
+                }).claims.some(
+                  (claim) =>
+                    claim.serverId === serverId &&
+                    claim.credits <= input.playerView.own.credits,
+                ));
             const exactBoundDefenseAlternativeExists =
               input.playerView.servers.some(
                 (candidateServer) =>
