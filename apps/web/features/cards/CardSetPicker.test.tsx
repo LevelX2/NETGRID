@@ -61,6 +61,20 @@ function render(
 }
 
 describe("shared set selection", () => {
+  it.each(["direct", "compact"] as const)(
+    "binds one decorative pack to each selectable set in %s",
+    (variant) => {
+      const markup = render("de", variant);
+      const labels = markup.match(/<label[^>]*>.*?<\/label>/g) ?? [];
+      expect(labels).toHaveLength(SELECTABLE_CARD_SETS.length);
+      SELECTABLE_CARD_SETS.forEach(({ setId }, index) => {
+        expect(labels[index]).toContain(`data-testid="sets-${setId}"`);
+        expect(labels[index]).toContain(`src="/set-covers/${setId}.webp"`);
+        expect(labels[index]).toContain('alt=""');
+      });
+    },
+  );
+
   it.each([
     ["de", "Originalset", "Wartungsfenster", "Neues Set"],
     ["en", "Original Set", "Maintenance Window", "New Set"],

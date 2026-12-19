@@ -10,6 +10,25 @@ zusammen mit den Art-Rohbildern, Rahmenquellen und `cards.de.json` versioniert.
 Sie sind keine Regelautorität und verändern weder LegalActions noch Replay,
 StateHash, KI oder Decklegalität.
 
+## Boosterhüllen der Set-Auswahl
+
+Die Familie `setCovers` in `scripts/card-image-manifests.json` bindet für jedes
+auswählbare Set genau ein eigenes, neu generiertes PNG mit 1024 × 1536 Pixeln
+unter `data/card-assets/set-covers/art/` über die Set-ID und SHA-256. Die
+Originale bleiben Entwicklungsquellen. Interne Sets haben keine Hülle.
+
+Mit `corepack pnpm assets:render set-covers` entstehen aus den Motiven,
+der NETGRID-Wortmarke und dem Folienrand verlustfreie WebP-Dateien mit
+384 × 624 Pixeln in `apps/web/public/set-covers/`. Sie sind dort direkt
+für den Webclient verfügbar. `corepack pnpm check:display-assets` und
+`corepack pnpm assets:activate` prüfen den vollständigen Bestand und die
+Übereinstimmung mit den neu berechneten Hüllen.
+
+Der gemeinsame `CardSetPicker` verbindet Bild und lokalisierten Namen aus
+den Set-Metadaten im selben auswählbaren Feld für Spielstart, Kartenkatalog
+und Deckeditor. Die Hüllen gehören zu keiner Kartendruckfassung und
+ändern weder den gewählten Kartenpool noch die Regeln.
+
 ## Bildquellen, Komprimierung und Aufräumen
 
 Vor der Bildproduktion für Chrysalid Matrix umfasste der reguläre Bestand

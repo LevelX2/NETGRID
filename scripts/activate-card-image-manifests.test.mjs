@@ -11,6 +11,8 @@ import {
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { processSetCovers } from "./lib/set-covers.mjs";
 import { crc32, deflateSync } from "node:zlib";
 import {
   activateCardImageManifests,
@@ -387,4 +389,29 @@ test("family render retains the separately verified French edition only for the 
       { code: "CARD_IMAGE_FRENCH_SOURCE_CHANGED" },
     );
   }
+});
+
+test("each selectable set has its own verified pack and source", async () => {
+  const root = fileURLToPath(new URL("../", import.meta.url));
+  const { setCovers } = JSON.parse(
+    await readFile(
+      path.join(root, "scripts/card-image-manifests.json"),
+      "utf8",
+    ),
+  );
+  const hashes = setCovers.artSHA256;
+  const [first, second] = Object.keys(hashes);
+  await processSetCovers(root, setCovers, false);
+  await assert.rejects(
+    processSetCovers(root, { ...setCovers, artSHA256: {} }, false),
+    { code: "SET_COVER_BINDINGS_INVALID" },
+  );
+  hashes[first] = hashes[second];
+  await assert.rejects(processSetCovers(root, setCovers, false), {
+    code: "SET_COVER_BINDINGS_INVALID",
+  });
+  hashes[first] = "0".repeat(64);
+  await assert.rejects(processSetCovers(root, setCovers, false), {
+    code: "SET_COVER_SOURCE_CHANGED",
+  });
 });

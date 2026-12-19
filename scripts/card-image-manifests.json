@@ -1,4 +1,15 @@
 {
+  "setCovers": {
+    "id": "set-covers",
+    "artSHA256": {
+      "chrysalid-matrix": "b0c3b463583c76ba0b30dbc6575342c84077b085d6bcea30c1c7e7d6d81fe2a4",
+      "classic": "f5ae6cf9b222ff2c9612ef06fcc1082e8d9b9e5dffebfc258fdb046fcedc6971",
+      "maintenance-window": "0aec0987566cdb652b17421bd8e5d3a20ad4179a39beeb44cca7e95e8e1d66b5",
+      "originalset-v1": "bba0dbe7208689016a1a38e7bcf2cc9e75d75ef3f976c3ad87b43475db46d43f",
+      "proteus": "90c8fc6689779315ccab7d742e21ea60bbb47e8c9a1cba3ceb748536b4946ad2",
+      "repeat-intrusion-patterns": "5f06a285a92274f2ca71ef565c3b254c23a5d72a3093d4a0831fa9c04955338f"
+    }
+  },
   "families": [
     {
       "id": "maintenance-window",
