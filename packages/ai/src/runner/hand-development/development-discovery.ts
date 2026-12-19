@@ -1,4 +1,5 @@
 import { runnerDeckHostDevelopments } from "./deck-host-development";
+import { connectionPublicityDevelopment } from "./connection-publicity";
 import { runnerHeapShuffleRecoveryDevelopments } from "./heap-shuffle-recovery";
 import { runnerDeckCreditDevelopments } from "./deck-credit-development";
 import { runnerFragileHardwareDevelopments } from "./fragile-hardware-development";
@@ -148,7 +149,14 @@ export function buildRunnerCardDevelopmentSignals({
   const programSwaps = runnerProgramSwapDevelopments(input).filter(
     (signal) => !signal.actionIds.some((id) => coverageOwnedActionIds.has(id)),
   );
+  const publicity = connectionPublicityDevelopment(
+    input,
+    candidates,
+    runTargets,
+    minimumHandBuffer,
+  );
   const specialistOwnedActionIds = new Set([
+    ...publicity.flatMap((signal) => signal.actionIds),
     ...input.legalActions
       .filter((action) => currentRunnerReserveTradePreparation(input, action))
       .map((action) => action.actionId),
@@ -862,6 +870,7 @@ export function buildRunnerCardDevelopmentSignals({
         })
       : [];
   const cardDevelopments: RunnerPlanDomain["developments"] = [
+    ...publicity,
     ...runnerCentralMultiaccessRepairDevelopments(input, runTargets, economy),
     ...runnerPostBreakDerezRepairDevelopments(input, runTargets, economy),
     ...runnerHandRepairDevelopments(input),

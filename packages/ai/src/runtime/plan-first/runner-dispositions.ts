@@ -1186,6 +1186,18 @@ export function runnerActionDispositions(
       developmentOwnedActionIds.has(evaluation.legalActionId)
     )
       continue;
+    // Two distinct installed cards pay this event. Their persistent abilities
+    // can overlap even when both instances are required by the current plan.
+    const evaluatedActionId = evaluation.legalActionId;
+    if (
+      evaluation.deferReason === "duplicate" &&
+      domain.developments.some(
+        (signal) =>
+          signal.purposeCode === "funded_connection_publicity" &&
+          signal.actionIds.includes(evaluatedActionId),
+      )
+    )
+      continue;
     if (
       evaluation.deferReason === "preserve_credit_floor" &&
       developmentOwnedActionIds.has(evaluation.legalActionId) &&
