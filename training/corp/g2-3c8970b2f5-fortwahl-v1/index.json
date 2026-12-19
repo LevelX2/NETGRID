@@ -2,21 +2,21 @@
   "id": "g2-3c8970b2f5-fortwahl-v1",
   "manifestSha256": "fc523c8c100af8bc3e8968aef83a6480f5f40ce5eb092ff7f25ed068dbae4229",
   "binding": "4a5649fe2815245e73d10b51fd4ce832273b533178830e0eba38e02d90ec65ac",
-  "journalNumber": 156,
-  "completedOrigins": 72,
-  "workerSeconds": 11519.972887486,
-  "openReservations": 1,
-  "closedWays": 155,
+  "journalNumber": 161,
+  "completedOrigins": 75,
+  "workerSeconds": 11692.679919366998,
+  "openReservations": 0,
+  "closedWays": 161,
   "controllerCommit": "45458fbd44a134cffaed3911bbbe8d48f6b675e8",
   "firstRestoreVerified": true,
-  "nextStep": "prefix_75",
+  "nextStep": "prefix_80",
   "firstColdRestoreCommit": "58ff89fb84a67abecf84584b09ef84e35ead211c",
   "nativeRestoreAtExport": {
-    "completedOrigins": 72,
-    "replayed": 153,
-    "attempts": 156,
-    "workerSeconds": 11519.972887486,
-    "nextOrigin": "g2-pilot-73"
+    "completedOrigins": 75,
+    "replayed": 159,
+    "attempts": 161,
+    "workerSeconds": 11692.679919366998,
+    "nextOrigin": "g2-pilot-76"
   },
   "pilot": {
     "ready": false,
@@ -26,27 +26,27 @@
       "fewer_than_eight_informative_origins",
       "fewer_than_two_informative_per_hour"
     ],
-    "n": 72,
-    "valid": 67,
+    "n": 75,
+    "valid": 70,
     "informative": 6,
     "technical": 2,
     "integrity": 0,
     "noFreeAlternative": 4,
-    "workerSeconds": 11066.127176897002,
-    "perHour": 1.9519023823524093,
+    "workerSeconds": 11692.679919367001,
+    "perHour": 1.847309611565023,
     "one": {
-      "n": 36,
+      "n": 38,
       "informative": 1,
-      "seconds": 5174.744295719,
-      "perHour": 0.6956865487978284,
+      "seconds": 5587.448347963,
+      "perHour": 0.6443012580711268,
       "secondExecuted": 0
     },
     "two": {
-      "n": 36,
+      "n": 37,
       "informative": 5,
-      "seconds": 5891.382881178,
-      "perHour": 3.05530982505093,
-      "secondExecuted": 15
+      "seconds": 6105.2315714040005,
+      "perHour": 2.948291115493363,
+      "secondExecuted": 16
     }
   }
 }
