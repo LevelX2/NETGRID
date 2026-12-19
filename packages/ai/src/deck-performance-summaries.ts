@@ -94,6 +94,7 @@ export function refreshDeckSummaries(db: DatabaseSync) {
     FROM deck_performance_samples s
     JOIN deck_performance_games g ON g.id=s.id
     WHERE s.sample=?
+      AND NOT EXISTS (SELECT 1 FROM deck_performance_builds b WHERE b.revision=s.revision AND b.excluded=1)
       AND s.controller IN ('ai','human') AND s.opponent_controller IN ('ai','human')
       AND s.version IN (2,3) AND (s.version=3 OR NOT EXISTS (
         SELECT 1 FROM deck_performance_games n

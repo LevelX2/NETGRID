@@ -11,12 +11,16 @@ import {
 } from "./deck-performance";
 import {
   performanceBatch,
+  registerPerformanceBuild,
+  revisionPattern,
+  type AppendPerformance,
   type PerformancePurpose,
 } from "./deck-performance-local";
 
 type Channel = "dot" | "vps";
 type Entry = {
   revision: string;
+  buildNumber?: string;
   purpose: PerformancePurpose;
   game: PerformanceGame;
 };
@@ -25,7 +29,6 @@ const hash = (value: unknown) =>
   createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const fingerprint = /^[0-9a-f]{64}$/;
 const version = /^\d+(?:\.\d+){0,3}$/;
-const revisionPattern = /^[0-9a-f]{40}(?:\+local-[0-9a-f]{16})?$/;
 export { privateId } from "./deck-performance-summaries";
 const allowedProfile = /^(?:runner|corp)-ai-v[0-9.]+-(?:easy|normal|hard)$/;
 const playerKeys =
@@ -116,7 +119,13 @@ function validateTurn(t: PerformanceTurn, version: number) {
   }
 }
 function validateEntry(entry: Entry, channel: Channel) {
-  exact(entry, "game revision purpose");
+  exact(
+    entry,
+    entry?.buildNumber === undefined
+      ? "game revision purpose"
+      : "game revision purpose buildNumber",
+  );
+  if (entry.buildNumber !== undefined) matches(entry.buildNumber, /^[1-9]\d*$/);
   matches(entry.revision, revisionPattern);
   check(
     channel === "vps"
@@ -255,7 +264,15 @@ export function exportPerformance(
         " AND rowid>? ORDER BY rowid LIMIT ?",
     )
     .all(anchor.n!, limit + 1);
+  const builds = db
+    .prepare("SELECT 1 FROM sqlite_schema WHERE name='deck_performance_builds'")
+    .get()
+    ? db.prepare(
+        "SELECT build_number FROM deck_performance_builds WHERE revision=?",
+      )
+    : undefined;
   const items = rows.slice(0, limit).map((row) => {
+    const buildNumber = builds?.get(row.revision!)?.build_number;
     const game: PerformanceGame = {
       ...JSON.parse(String(row.result)),
       players: JSON.parse(String(row.players)),
@@ -267,6 +284,7 @@ export function exportPerformance(
         : (row.purpose as PerformancePurpose);
     const entry = {
       revision: String(row.revision),
+      ...(typeof buildNumber === "string" ? { buildNumber } : {}),
       purpose,
       game: channel === "dot" ? portableGame(game) : game,
     };
@@ -286,13 +304,7 @@ export function exportPerformance(
 }
 
 type Packet = ReturnType<typeof exportPerformance>;
-export function importPerformance(
-  db: DatabaseSync,
-  input: unknown,
-  expected: Channel,
-  stream?: string,
-  deferSummaries = false,
-) {
+function validatePacket(input: unknown, expected: Channel) {
   exact(input, "schema channel after next more count items digest");
   const { digest, ...packet } = input as Packet;
   check(
@@ -329,6 +341,110 @@ export function importPerformance(
     check(!seen.has(key), "duplicate");
     seen.add(key);
   }
+  return input as Packet;
+}
+
+function appendItems(
+  append: AppendPerformance,
+  items: Entry[],
+  expected: Channel,
+) {
+  let added = 0;
+  for (const e of items) {
+    const game = structuredClone(e.game);
+    for (const s of sides) {
+      const p = game.players[s];
+      const official = standardPerformanceDeck(p.deckId, s, p.listHash);
+      if (official) p.name = official.name;
+    }
+    if (
+      append(game, {
+        source: expected,
+        purpose: e.purpose,
+        revision: e.revision,
+        ...(e.buildNumber === undefined ? {} : { buildNumber: e.buildNumber }),
+      })
+    )
+      added++;
+  }
+  return added;
+}
+
+// Release data comes only from explicitly reviewed, complete Dot packets.
+// A digest alone establishes neither standard-deck membership nor eligibility.
+export function checkedReferences(input: unknown) {
+  check(Array.isArray(input), "references");
+  const seen = new Set<string>();
+  return input.map((value) => {
+    const packet = validatePacket(value, "dot");
+    check(
+      packet.count > 0 &&
+        packet.after === null &&
+        !packet.more &&
+        !seen.has(packet.digest),
+      "reference_packet",
+    );
+    seen.add(packet.digest);
+    for (const entry of packet.items) {
+      const g = entry.game;
+      check(
+        entry.purpose === "reference" &&
+          !!entry.buildNumber &&
+          entry.revision.length === 40 &&
+          g.status === "finished" &&
+          g.replayOk === true &&
+          g.version === measurementVersion,
+        "reference_result",
+      );
+      for (const s of sides) {
+        const p = g.players[s];
+        const official = standardPerformanceDeck(p.deckId, s, p.listHash);
+        check(
+          p.controller === "ai" &&
+            (p.profile === null || allowedProfile.test(p.profile)) &&
+            official &&
+            official.version === p.deckVersion &&
+            g.turns.some((t) => t.side === s),
+          "reference_deck",
+        );
+      }
+    }
+    return packet;
+  });
+}
+
+export function installDeckReferences(
+  db: DatabaseSync,
+  input: unknown,
+  build: { revision: string; buildNumber: string },
+) {
+  const packets = checkedReferences(input);
+  return performanceBatch(db, (append) => {
+    registerPerformanceBuild(db, build.revision, build.buildNumber);
+    db.exec(
+      "CREATE TABLE IF NOT EXISTS deck_performance_references(digest TEXT PRIMARY KEY) STRICT",
+    );
+    const mark = db.prepare(
+      "INSERT INTO deck_performance_references VALUES(?) ON CONFLICT DO NOTHING",
+    );
+    let inserted = 0;
+    for (const packet of packets) {
+      if (mark.run(packet.digest).changes)
+        inserted += appendItems(append, packet.items, "dot");
+    }
+    return inserted;
+  });
+}
+
+export function importPerformance(
+  db: DatabaseSync,
+  input: unknown,
+  expected: Channel,
+  stream?: string,
+  deferSummaries = false,
+) {
+  const packet = validatePacket(input, expected);
+  const { digest } = packet;
   db.exec("BEGIN IMMEDIATE");
   try {
     if (stream) {
@@ -339,26 +455,7 @@ export function importPerformance(
     }
     const inserted = performanceBatch(
       db,
-      (append) => {
-        let added = 0;
-        for (const e of packet.items) {
-          const game = structuredClone(e.game);
-          for (const s of sides) {
-            const p = game.players[s];
-            const official = standardPerformanceDeck(p.deckId, s, p.listHash);
-            if (official) p.name = official.name;
-          }
-          if (
-            append(game, {
-              source: expected,
-              purpose: e.purpose,
-              revision: e.revision,
-            })
-          )
-            added++;
-        }
-        return added;
-      },
+      (append) => appendItems(append, packet.items, expected),
       deferSummaries && packet.more,
     );
     if (stream && packet.count) {

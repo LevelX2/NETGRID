@@ -29,6 +29,7 @@ const paths = [
   "tsconfig.base.json",
   "scripts/generate-card-spec-import-index.mjs",
   "scripts/linux",
+  "scripts/deck-release.mts",
   "apps/server/package.json",
   "apps/server/src",
   "apps/server/tsconfig.json",

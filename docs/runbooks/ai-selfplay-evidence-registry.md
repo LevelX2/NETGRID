@@ -170,6 +170,68 @@ liefert keine Partie. Fehler der Messung erscheinen unter `deck-performance`
 im lokalen Fehlerkanal. Vor einer Auswertung Sollzahl und gespeicherte Fälle
 abgleichen. Die Messung selbst stellt keine Netzwerkverbindung her.
 
+### Installierte Versionen und Referenzpartien
+
+Im Entwicklungscheckout verwendet der Spielserver die gemeinsame Registry.
+Windows im Profil `local` oder `private_lan` und der private Linux-Server
+verwenden je Installation `deck-performance.sqlite` neben der Spiel-Datenbank.
+Der Standardpfad im dauerhaften Datenverzeichnis lautet
+`runtime/multiplayer/deck-performance.sqlite`. Bei einem Update dasselbe
+Datenverzeichnis verwenden. Die Messdatei separat sichern. Es gibt keinen
+automatischen Upload von Windows und keinen Rückabgleich der lokalen Registry
+zum VPS.
+
+Die beiden Paketbauer prüfen vor dem Einbetten die
+[ausgewählten Referenzpakete](../../data/decks/deck-references-1.json)
+über `scripts/deck-release.mts` in einer leeren Datenbank. Die Datei enthält
+ausschließlich einzeln geprüfte und zur Auslieferung freigegebene Dot-Exporte.
+Die ersten zehn stammen aus DOT-003, Build 12264, in Messfassung 3.
+Der Paketbau liest keine lokale Messdatenbank.
+
+- Für weitere Referenzen einen separaten, sauberen Stand mit vollständiger
+  Git-Historie verwenden. Den [Dot-Export](#austausch-mit-dot-und-vps)
+  prüfen und das freigegebene vollständige JSON-Objekt im Array ergänzen.
+  Pro Paket gelten höchstens 1 000 synthetische KI-Partien, Zweck `reference`,
+  reguläres Ende, bestätigtes Replay, aktuelle Messfassung, vollständige
+  Revision und Buildnummer. Beide Seiten müssen mit ID, Kartenliste und
+  Version zum öffentlichen Katalog passen. Bei Katalogwechseln veraltete
+  Paarungen vor dem nächsten Paketbau aus der Auswahl nehmen. Alte
+  Messungen bleiben auf den Installationen an ihre Deckfassung gebunden.
+- Der Start importiert neue Pakete mit ihrer ursprünglichen Revision.
+  Die Prüfsumme in `deck_performance_references`, Einzelmessungen und
+  aktualisierte Wertungen werden gemeinsam bestätigt. Bereits importierte
+  Pakete werden übersprungen. Die Stichprobenregel gilt auch für eine lokal
+  bereits bekannte Referenz. Die mitgelieferten Daten werden über keinen
+  der beiden Exportwege erneut ausgegeben.
+- Für eine lokale Prüfung ohne Paketbau `corepack pnpm test:deck-transfer`
+  ausführen. Die Freigabe zur Auslieferung und die fachliche Prüfung der
+  Serie bleiben eigene Entscheidungen.
+
+### Auswertung nach Build
+
+`revision` bezeichnet den Code-Stand beim Spielstart. Ein späterer Import
+oder eine Nachmessung ändert ihn nicht. Die Messfassung bezeichnet das
+Zählverfahren, die Deckversion die Kartenliste. Neue Aufzeichnungen ordnen
+der Revision in `deck_performance_builds` zusätzlich die Buildnummer zu.
+Bei alten Daten und flachen Git-Klonen kann sie fehlen. Auf unterschiedlichen Branches kann dieselbe
+Nummer zu verschiedenen Revisionen gehören. Deshalb immer die vollständige
+Revision einschließlich eines vorhandenen `+local-…` verwenden.
+
+`corepack pnpm deck:performance` listet in `builds` die vorhandenen Stände,
+Rohfallzahlen und den Ausschlussstatus auf. Die folgenden Befehle gelten
+nur für die gewählte Messdatenbank. Ohne `--db` ist es die zentrale Registry.
+
+```text
+corepack pnpm deck:transfer exclude-build --revision <vollständige-Revision> --db <Messdatei>
+corepack pnpm deck:transfer include-build --revision <vollständige-Revision> --db <Messdatei>
+```
+
+Der Ausschluss gilt für beide Seiten aller Partien dieser Revision,
+einschließlich späterer Importe. Er aktualisiert die betroffenen Wertungen
+und die Auswahl der CLI-Profile. Die Rohdaten, die Fallzahlen in `counts`
+und der Export bleiben vollständig. Ein erneutes Einschließen baut die
+Wertungen aus denselben Messungen wieder auf.
+
 ### Vorberechnete Deckwertungen
 
 Die Spielanzeige liest pro Deckschlüssel eine Zeile aus
@@ -281,7 +343,7 @@ den Abruf. Bei Austausch der Quelldatei den Datenbestand vorab prüfen.
   `diagnostic` oder `training` setzen. Kontrollbots, Checkpoints und
   experimentelle KI-Optionen bleiben diagnostisch. Interne Suchzweige und
   private Korp-Studien werden automatisch ausgelassen.
-- `NETGRID_DECK_PERFORMANCE=off` schaltet die automatische Erfassung aus.
+- Im Entwicklungscheckout schaltet `NETGRID_DECK_PERFORMANCE=off` die automatische Erfassung aus.
   Automatische Tests bleiben ausgenommen. CI erfordert ausdrücklich
   `reference` und einen gesetzten Zielpfad. Der private Linux-Server nutzt
   ausschließlich seine separate Messdatei. Ein expliziter

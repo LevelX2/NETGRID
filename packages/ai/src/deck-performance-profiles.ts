@@ -74,6 +74,27 @@ export function deckProfiles(
   { opponents = false }: { opponents?: boolean } = {},
 ) {
   const groups = new Map<string, Sample[]>();
+  const builds = new Map<
+    string,
+    { buildNumber: string | null; excluded: boolean }
+  >();
+  if (
+    db
+      .prepare(
+        "SELECT 1 FROM sqlite_schema WHERE name='deck_performance_builds'",
+      )
+      .get()
+  ) {
+    for (const row of db
+      .prepare("SELECT * FROM deck_performance_builds")
+      .iterate()) {
+      builds.set(String(row.revision), {
+        buildNumber:
+          row.build_number === null ? null : String(row.build_number),
+        excluded: !!row.excluded,
+      });
+    }
+  }
   const columns = [
     "version",
     "revision",
@@ -99,6 +120,7 @@ export function deckProfiles(
     .iterate();
   for (const raw of source) {
     const row = raw as unknown as Sample;
+    if (builds.get(row.revision)?.excluded) continue;
     const key = JSON.stringify(columns.map((c) => row[c]));
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key)!.push(row);
@@ -110,6 +132,7 @@ export function deckProfiles(
         Sample,
         (typeof columns)[number]
       >),
+      buildNumber: builds.get(first.revision)?.buildNumber ?? null,
       deck: first.deck,
       ...(opponents ? { opponent: first.opponent } : {}),
       ...summarize(rows),
