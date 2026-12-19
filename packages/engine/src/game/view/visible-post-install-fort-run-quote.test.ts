@@ -30,6 +30,7 @@ import * as implementationRegistry from "../../card-implementations/registry";
 import { visibleCorpIcePostInstallFortRunQuote } from "./visible-post-rez-run-quote";
 
 const BOREAS = 622;
+const LAYERED_WALL = 655;
 const WALL = 491;
 const DATA_WALL = 449;
 const DIGICONDA = 78;
@@ -42,6 +43,7 @@ afterEach(() => vi.restoreAllMocks());
 function fixture(): GameState {
   const required = [
     BOREAS,
+    LAYERED_WALL,
     WALL,
     DATA_WALL,
     DIGICONDA,
@@ -188,8 +190,11 @@ describe("Corp post-install whole-fort run quote", () => {
     const action = installAction(state, source);
     const quote = fortQuote(action);
     if (!quote.complete) throw new Error(quote.reason);
+    // Boreas can remove credits before the next encounter. Its strength
+    // remains known, but the fixed-branch proof excludes that routine.
     expect(quote.rezComposition).toEqual({
-      status: "independent_fixed_branches",
+      status: "not_certified",
+      reason: "non_fixed_run_facts",
     });
     expect(quote.iceOrder).toEqual([inner, source]);
     const outer = quote.ice[1]!;
@@ -419,40 +424,46 @@ describe("Corp post-install whole-fort run quote", () => {
 });
 
 describe("Corp post-install fixed-rez composition proof", () => {
-  it("certifies Boreas plus Wall and its quotes survive the other layer's actual rez", () => {
-    const state = fixture();
-    const inner = putCorpIceOnServer(state, "hq", BOREAS);
-    state.cardInstances[inner]!.rezzed = true;
-    state.cardInstances[inner]!.faceup = true;
-    const source = moveCorpCardToHq(state, WALL);
-    const action = installAction(state, source);
-    const quote = fortQuote(action);
-    if (!quote.complete) throw new Error(quote.reason);
-    expect(quote.rezComposition).toEqual({
-      status: "independent_fixed_branches",
-    });
-    let installed = toRunnerTurnFromCorpMain(applyInstall(state, action));
-    installed = apply(
-      installed,
-      "runner",
-      (candidate) =>
-        candidate.type === "start_run" && candidate.payload?.serverId === "hq",
-    );
-    installed = apply(
-      installed,
-      "corp",
-      (candidate) =>
-        candidate.type === "rez_ice" && candidate.source === source,
-    );
-    expect(actualIce(installed, inner).effectiveRunQuote).toEqual(
-      quote.ice[0]!.effectiveRunQuote,
-    );
-    const outer = quote.ice[1]!;
-    if (outer.rezzed) throw new Error("Expected new unrezzed source");
-    expect(actualIce(installed, source).effectiveRunQuote).toEqual(
-      outer.effectivePostRezRunQuote.effectiveRunQuote,
-    );
-  });
+  it.each([BOREAS, LAYERED_WALL])(
+    "checks composition and both actual quotes after rezzing the new outer Wall over %i",
+    (innerDefinition) => {
+      const state = fixture();
+      const inner = putCorpIceOnServer(state, "hq", innerDefinition);
+      state.cardInstances[inner]!.rezzed = true;
+      state.cardInstances[inner]!.faceup = true;
+      const source = moveCorpCardToHq(state, WALL);
+      const action = installAction(state, source);
+      const quote = fortQuote(action);
+      if (!quote.complete) throw new Error(quote.reason);
+      expect(quote.rezComposition).toEqual(
+        innerDefinition === BOREAS
+          ? { status: "not_certified", reason: "non_fixed_run_facts" }
+          : { status: "independent_fixed_branches" },
+      );
+      let installed = toRunnerTurnFromCorpMain(applyInstall(state, action));
+      installed = apply(
+        installed,
+        "runner",
+        (candidate) =>
+          candidate.type === "start_run" &&
+          candidate.payload?.serverId === "hq",
+      );
+      installed = apply(
+        installed,
+        "corp",
+        (candidate) =>
+          candidate.type === "rez_ice" && candidate.source === source,
+      );
+      expect(actualIce(installed, inner).effectiveRunQuote).toEqual(
+        quote.ice[0]!.effectiveRunQuote,
+      );
+      const outer = quote.ice[1]!;
+      if (outer.rezzed) throw new Error("Expected new unrezzed source");
+      expect(actualIce(installed, source).effectiveRunQuote).toEqual(
+        outer.effectivePostRezRunQuote.effectiveRunQuote,
+      );
+    },
+  );
 
   it("does not compose relative ICE: rezzing the other layer changes existing strength and damage", () => {
     const state = fixture();
@@ -541,20 +552,25 @@ describe("Corp post-install fixed-rez composition proof", () => {
     },
   );
 
-  it("does not depend on inactive opposing grip or stack identities", () => {
-    const state = fixture();
-    putCorpIceOnServer(state, "hq", BOREAS);
-    const source = moveCorpCardToHq(state, WALL);
-    const before = fortQuote(installAction(state, source));
-    for (const id of [...state.runner.grip, ...state.runner.stack]) {
-      state.cardInstances[id]!.definitionId = 50;
-    }
-    const after = fortQuote(installAction(state, source));
-    expect(after).toEqual(before);
-    expect(after.complete && after.rezComposition.status).toBe(
-      "independent_fixed_branches",
-    );
-  });
+  it.each([BOREAS, LAYERED_WALL])(
+    "does not depend on inactive opposing grip or stack identities for %i",
+    (innerDefinition) => {
+      const state = fixture();
+      putCorpIceOnServer(state, "hq", innerDefinition);
+      const source = moveCorpCardToHq(state, WALL);
+      const before = fortQuote(installAction(state, source));
+      for (const id of [...state.runner.grip, ...state.runner.stack]) {
+        state.cardInstances[id]!.definitionId = 50;
+      }
+      const after = fortQuote(installAction(state, source));
+      expect(after).toEqual(before);
+      expect(after.complete && after.rezComposition).toEqual(
+        innerDefinition === BOREAS
+          ? { status: "not_certified", reason: "non_fixed_run_facts" }
+          : { status: "independent_fixed_branches" },
+      );
+    },
+  );
 
   it("refuses a publicly concealed installed source independently of its private identity", () => {
     const state = fixture();

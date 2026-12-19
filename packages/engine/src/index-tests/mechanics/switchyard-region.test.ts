@@ -1,4 +1,6 @@
 import { expect, it } from "vitest";
+import { cardSpec as switchyard } from "../../../../cards/src/specs/maintenance-window/mw_c23_switchyard.card-spec";
+import { cardSpec as oldRegion } from "../../../../cards/src/specs/originalset-v1/onr_v1_360_jerusalem-city-grid.card-spec";
 import {
   getLegalActions,
   getPlayerView,
@@ -24,16 +26,17 @@ function replay(initial: GameState, state: GameState) {
   expect(hashState(result.state)).toBe(hashState(state));
 }
 
-it("requires the two-credit mandatory region rez before offering installation", () => {
+const rezPrice = switchyard.engine.characteristics.numeric.rezCost;
+it("requires the full mandatory region rez price before offering installation", () => {
   const f = main({ copies: 0 });
   const id = handCard(f.state, 652);
-  f.state.corp.credits = 1;
+  f.state.corp.credits = rezPrice - 1;
   expect(
     getLegalActions(f.state, "corp").some(
       (a) => a.type === "install_card" && a.source === id,
     ),
   ).toBe(false);
-  f.state.corp.credits = 2;
+  f.state.corp.credits = rezPrice;
   const action = offer(
     f.state,
     "corp",
@@ -43,11 +46,11 @@ it("requires the two-credit mandatory region rez before offering installation", 
       a.payload?.serverId === "new_remote",
   );
   expect(action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(
-    2,
+    rezPrice,
   );
 });
 
-it("rezzes Switchyard during native installation, pays exactly two credits and exposes it to both sides", () => {
+it("pays the printed Switchyard rez cost on installation and exposes it to both sides", () => {
   const f = main({ copies: 0 });
   const id = handCard(f.state, 652);
   const initial = structuredClone(f.state);
@@ -62,7 +65,7 @@ it("rezzes Switchyard during native installation, pays exactly two credits and e
         a.payload?.serverId === "new_remote",
     ),
   );
-  expect(state.corp.credits).toBe(initial.corp.credits - 2);
+  expect(state.corp.credits).toBe(initial.corp.credits - rezPrice);
   expect(state.cardInstances[id]).toMatchObject({ rezzed: true, faceup: true });
   expect(
     getLegalActions(state, "corp").some(
@@ -131,7 +134,11 @@ it("replaces a different region while retaining an ordinary upgrade and determin
     rezzed: true,
     faceup: true,
   });
-  expect(state.corp.credits).toBe(initial.corp.credits - 4);
+  expect(state.corp.credits).toBe(
+    initial.corp.credits -
+      oldRegion.engine.characteristics.numeric.rezCost -
+      rezPrice,
+  );
   expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
   replay(initial, state);
 });

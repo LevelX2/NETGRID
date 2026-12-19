@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { cardSpec as rack } from "../../../../cards/src/specs/maintenance-window/mw_c16_reserve-substation.card-spec";
 import type { GameState } from "@netgrid/shared";
 import * as engineCards from "@netgrid/cards/engine";
 import * as registry from "../../card-implementations/registry";
@@ -272,21 +273,23 @@ describe("Data Fort Technical Readouts native run surcharge", () => {
   });
 
   it("leaves Node rez unchanged and includes the surcharge in a real hosted-credit payment and its public completion", () => {
+    const price = rack.engine.characteristics.numeric.rezCost;
+    const hosted = rack.engine.lifecycle.on_rez[0]!.amount;
     const f = fixedRezSurchargeFixture({
       rootDefinitionId: 657,
       rootServerId: "new_remote",
-      corpCredits: 2,
+      corpCredits: price,
     });
     const initial = structuredClone(f.state);
     let state = startFixedRezSurchargeRun(f.state, f.sourceId);
-    expect(quoteCorpRootRezCost(state, f.rootId!).finalCredits).toBe(2);
+    expect(quoteCorpRootRezCost(state, f.rootId!).finalCredits).toBe(price);
     state = act(
       state,
       "corp",
       (a) => a.type === "rez_card" && a.source === f.rootId,
     );
     expect(state.corp.credits).toBe(0);
-    expect(state.cardInstances[f.rootId!]?.counters?.bit).toBe(5);
+    expect(state.cardInstances[f.rootId!]?.counters?.bit).toBe(hosted);
     state = act(
       state,
       "corp",
@@ -312,7 +315,7 @@ describe("Data Fort Technical Readouts native run surcharge", () => {
     if (!result.ok) throw Error(result.error.message);
     state = result.state;
     expect(state.corp.credits).toBe(0);
-    expect(state.cardInstances[f.rootId!]?.counters?.bit).toBe(3);
+    expect(state.cardInstances[f.rootId!]?.counters?.bit).toBe(hosted - 2);
     expect(state.cardInstances[f.iceId]?.rezzed).toBe(true);
     for (const side of ["runner", "corp"] as const)
       expect(
