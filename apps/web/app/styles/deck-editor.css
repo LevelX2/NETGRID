@@ -1567,7 +1567,8 @@
 }
 
 .deckTableLibraryPanel .deckBuilderTypes {
-  overflow: hidden;
+  max-height: 40vh;
+  overflow: auto;
 }
 
 .deckTableLibraryCard {

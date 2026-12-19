@@ -82,6 +82,15 @@ export function CardSetPicker({
                 })
               }
             />
+            <img
+              className="cardSetCover"
+              src={`/set-covers/${encodeURIComponent(set.setId)}.webp`}
+              alt=""
+              width={384}
+              height={624}
+              loading="lazy"
+              decoding="async"
+            />
             <span className="cardSetOptionCheck" aria-hidden="true">
               {checked(set.setId) ? <Check size={14} /> : null}
             </span>

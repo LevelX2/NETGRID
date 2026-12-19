@@ -59,6 +59,7 @@
         "data/card-assets/*.json",
         "data/card-assets/french-card-shells/maintenance-window/art/*.png",
         "data/card-assets/repeat-intrusion-patterns/art/**",
+        "data/card-assets/set-covers/art/**",
         "data/card-assets/chrysalid-matrix/art/**",
         "data/card-assets/runner-preps/art/**",
         "data/card-assets/runner-programs/art/**",

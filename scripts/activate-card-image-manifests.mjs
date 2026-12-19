@@ -371,6 +371,21 @@ async function main(args) {
     null,
     "Erwartet: [--check | --render <Bildfamilie>].",
   );
+  // The covers are language-independent UI assets, without a card printing.
+  if (args[0] !== "--render" || args[1] === "set-covers") {
+    const { setCovers } = await readJson(
+      repositoryRoot,
+      "scripts/card-image-manifests.json",
+    );
+    const { processSetCovers } = await import("./lib/set-covers.mjs");
+    const count = await processSetCovers(
+      repositoryRoot,
+      setCovers,
+      args[0] === "--render",
+    );
+    process.stdout.write(`SET_COVERS_OK ${count}\n`);
+    if (args[0] === "--render") return;
+  }
   if (args[0] === "--render") {
     const family = (await readFamilies(repositoryRoot)).find(
       (entry) => entry.id === args[1],
