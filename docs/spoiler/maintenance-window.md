@@ -342,7 +342,7 @@ Maintenance: 1 action + 2 credits: Remove the overload counter.<br><br>
 
 #### MW-C60 · Stichprobe / Spot Check
 
-**ICE – Mauer / Zufall** · Rez 3 · Stärke 3 · Common · [ID 1223](../../packages/cards/src/specs/maintenance-window/mw_c60_spot-check.card-spec.ts)
+**ICE – Mauer / Zufall** · Rez 5 · Stärke 3 · Common · [ID 1223](../../packages/cards/src/specs/maintenance-window/mw_c60_spot-check.card-spec.ts)
 
 **DE** Wenn du dieses ICE mit einer normalen Installationsaktion aus HQ installierst, darfst du seine Position am gewählten Fort frei wählen.<br>
 → Wirf einen W6: Bei 1–3 erhältst du 2 Credits; bei 4–6 verursache 2 Netzwerkschaden.<br>
