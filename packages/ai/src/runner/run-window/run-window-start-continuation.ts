@@ -118,6 +118,10 @@ export function resolvePlanBoundRunnerRunStartOrderChoice(
       origin.selectedActionId.startsWith("rs.")) ||
       (origin.sourceActionType === "play_event" &&
         origin.selectedActionId.startsWith("rh.")) ||
+      (origin.sourceActionType === "resolve_choice" &&
+        executor?.moduleId === "runner.develop_board_and_hand" &&
+        continuationEvents[0]?.publicPayload?.effectKind === "run" &&
+        continuationEvents[0]?.publicPayload?.serverId === context.input.playerView.run?.attackedServerId) ||
       (origin.sourceActionType === "activated_card_ability" &&
         origin.selectedActionId.startsWith(
           "r1.",

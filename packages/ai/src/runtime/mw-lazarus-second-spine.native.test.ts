@@ -20,6 +20,8 @@ import {
 } from "../../../../tests/maintenance-window/bodyguard/fixture";
 import { input } from "../../../../tests/maintenance-window/repair-reactive-group/ai-fixture";
 import { nextSideTurn } from "../../../../tests/maintenance-window/spindle/fixture";
+import { startInstallRepairDevelopments } from "../runner/hand-development/start-install-overload";
+import { buildActionSemanticCandidates } from "../action-semantic-candidate";
 
 const LAZARUS = 1325;
 const SPINE = 1326;
@@ -186,3 +188,51 @@ it("Die zweite Wirbelsäule never offers the unfunded install or a bonus without
   expect(state.cardInstances[source]!.maintenance).not.toBe(true);
   expect(state.pendingRunnerStartGripInstall).toBeUndefined();
 });
+
+it.each([false, true])(
+  "prices Second Spine repair with a funded install in hand (%s)",
+  (funded) => {
+    const f = fixture([SPINE]);
+    const source = f.installed[SPINE]![0]!;
+    f.state.cardInstances[source]!.maintenance = true;
+    for (const id of f.state.runner.grip.slice()) {
+      f.state.runner.grip.splice(f.state.runner.grip.indexOf(id), 1);
+      f.state.runner.stack.push(id);
+      f.state.cardInstances[id]!.zone = { side: "runner", zone: "stack" };
+    }
+    const target = moveRunnerCardCopyToGrip(f.state, SPINE_TARGET);
+    const view = input(f.state);
+    const repair = view.legalActions.find(
+      (a) => a.type === "repair_card" && a.source === source,
+    )!;
+    const install = view.legalActions.find(
+      (a) => a.type === "install_card" && a.source === target,
+    )!;
+    const price = (a: typeof repair) =>
+      a.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0);
+    f.state.runner.credits = price(repair) + price(install) - (funded ? 0 : 1);
+    const current = input(f.state);
+    expect(
+      current.legalActions.some((a) => a.actionId === repair.actionId),
+    ).toBe(true);
+    expect(
+      current.legalActions.some((a) => a.actionId === install.actionId),
+    ).toBe(true);
+    const candidates = buildActionSemanticCandidates({
+      legalActions: current.legalActions,
+      observerSide: "runner",
+      stateVersion: f.state.stateVersion,
+      visibleSourceDefinitionsByInstanceId: { [source]: SPINE },
+    });
+    const [route] = startInstallRepairDevelopments(current, candidates);
+    expect(route?.actionIds).toEqual([repair.actionId]);
+    expect(route?.value! > 0).toBe(funded);
+    const decision = chooseAiAction(current);
+    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+    if (!funded) expect(decision.actionId).not.toBe(repair.actionId);
+    const fixed = apply(f.state, repair);
+    expect(fixed.cardInstances[source]!.maintenance).not.toBe(true);
+    expect(fixed.runner.credits).toBe(f.state.runner.credits - price(repair));
+    assertReplay(f.state, fixed);
+  },
+);

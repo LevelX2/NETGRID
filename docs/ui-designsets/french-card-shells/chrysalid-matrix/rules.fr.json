@@ -1,0 +1,209 @@
+{
+  "chrysalid_matrix_cm-c001": {
+    "rulesText": "Lorsque vous marquez Project Metaframe, choisissez un fort.\n[X] : Pendant le prochain tour du Runner, toutes les glaces de ce fort gagnent +1 en force. X est le nombre de glaces de ce fort. N’utilisez cette capacité qu’à la fin de votre tour."
+  },
+  "chrysalid_matrix_cm-c002": {
+    "rulesText": "Dépensez une action ou payez [4]. Payez également [2] et 1 point d’Agenda, défaussez au hasard une carte du HQ et réduisez définitivement de 1 la taille de votre main. Cherchez une carte dans la R&D, placez-la dans le HQ, puis mélangez la R&D. N’utilisez cette capacité que si la taille de votre main est d’au moins 1."
+  },
+  "chrysalid_matrix_cm-c004": {
+    "rulesText": "Si le Runner accède à Lobe Yank, donnez-lui un pion Yank, même si Lobe Yank n’est pas installé. Ignorez cet effet si le Runner y accède depuis les Archives. S’il y accède depuis la R&D, il doit vous montrer la carte. Chaque pion Yank inflige 1 dégât cérébral au début de chaque piratage. Retirez tous les pions Yank à la fin du tour."
+  },
+  "chrysalid_matrix_cm-c005": {
+    "rulesText": "Si le Runner accède à Tangled Web, donnez-lui un pion Tangle, même si Tangled Web n’est pas installé. Ignorez cet effet si le Runner y accède depuis les Archives. S’il y accède depuis la R&D, il doit vous montrer la carte. Chaque pion Tangle inflige 3 dégâts réseau au début de chaque piratage. Retirez tous les pions Tangle à la fin du tour."
+  },
+  "chrysalid_matrix_cm-c006": {
+    "rulesText": "Lors d’un accès, même si cette carte n’est pas installée, vous pouvez payer [2] pour donner 1 pion Obsolescence au Runner. Ignorez cet effet dans les Archives. Si le Runner y accède depuis la R&D, il doit vous montrer cette carte.\nLe Runner perd 1 MU par paire de pions Obsolescence.\nRunner, 1 action + [4] : Retirez 1 pion Obsolescence."
+  },
+  "chrysalid_matrix_cm-c007": {
+    "rulesText": "Vous ne pouvez rezzer Background Profiler que si le Runner est tagué.\n[5] : Donnez un tag au Runner. N’utilisez cette capacité que si le Runner est tagué.\nA : Exposez une ressource cachée."
+  },
+  "chrysalid_matrix_cm-c009": {
+    "rulesText": "Pour effacer chaque Node, y compris celui-ci, le Runner doit payer [1] en plus de tous les autres coûts."
+  },
+  "chrysalid_matrix_cm-c010": {
+    "rulesText": "T : Choisissez dans le HQ un Sysop dont vous pouvez payer l’installation et le rez. Installez-le dans un fort autorisé, puis rezzez-le. Vous pouvez utiliser cette capacité au début d’un piratage.\nA, [2] : Choisissez un Sysop rezzé, dérezzez-le et déplacez-le dans n’importe quel autre fort existant où il peut être installé. Vous pouvez ensuite le rezzer."
+  },
+  "chrysalid_matrix_cm-c011": {
+    "rulesText": "Lorsque le Runner accède à cette carte installée, placez un pion Jarre dans son fort si aucun fort n’en contient. Le Runner ne peut effectuer de piratage que contre le fort marqué. Lors d’un piratage réussi contre ce fort, retirez de la partie tous les pions Jarre.\nUne seule carte unique de chaque titre peut être en jeu. Effacez toutes les copies supplémentaires."
+  },
+  "chrysalid_matrix_cm-c012": {
+    "rulesText": "Lorsque vous rezzez Bride of Krumz, placez-y [1] de la banque. N’utilisez ce crédit que pour payer des Traces. Si vous le dépensez, remplacez-le depuis la banque au début de votre prochain tour. Toute glace dont les routines ne font que lancer des Traces gagne +1 en force."
+  },
+  "chrysalid_matrix_cm-c013": {
+    "rulesText": "Pour installer des ressources, le Runner doit payer [2] en plus de tous les autres coûts. Ignorez cet effet si le Runner n’est pas tagué.\nUne seule carte unique de chaque titre peut être en jeu. Si plusieurs exemplaires sont en jeu, effacez-les tous sauf un."
+  },
+  "chrysalid_matrix_cm-c014": {
+    "rulesText": "Lorsque le Runner devrait vous donner de la Mauvaise publicité, vous pouvez rezzer cette carte pour [1] au lieu de [3].\n[1], effacez un Sysop rezzé : Prévenez 1 point de Mauvaise publicité que le Runner est sur le point de vous donner.\nA, [1] : Cherchez une Extension dans les Archives, montrez-la au Runner et placez-la dans le HQ."
+  },
+  "chrysalid_matrix_cm-c015": {
+    "rulesText": "N’installez Mother Hen que dans la R&D ou le HQ.\nTous les Nodes et toutes les Extensions stockés dans ce fort ont un coût d’effacement augmenté de 2, même pendant le piratage au cours duquel Mother Hen est effacée."
+  },
+  "chrysalid_matrix_cm-c016": {
+    "rulesText": "N’installez lady@butterfield.bm que dans le HQ.\nAu début de chacun de vos tours, prenez jusqu’à 2 crédits sur lady@butterfield.bm, s’il y en a.\nSi un effet d’une carte du Runner vous force à perdre des crédits de votre réserve, placez autant de crédits de la banque sur lady@butterfield.bm.\n1 action : Pour chaque tranche de 5 crédits dans votre réserve, placez 1 crédit de la banque sur lady@butterfield.bm."
+  },
+  "chrysalid_matrix_cm-c017": {
+    "rulesText": "Si le Runner accède à Remote Retinal Scan, il ne peut plus effectuer de piratage contre ce fort jusqu’à la fin du tour."
+  },
+  "chrysalid_matrix_cm-c018": {
+    "rulesText": "[4], effacez une carte installée dans ou sur ce fort : Placez un pion Avancement sur une carte de ce fort qui peut être avancée.\n\nRezzez une Région lorsque vous l’installez. N’installez une Région que si vous pouvez payer son rez. Une seule Région peut être installée dans chaque fort. Effacez les plus anciennes."
+  },
+  "chrysalid_matrix_cm-c019": {
+    "rulesText": "Lorsque vous rezzez Deus Ex Machina, payez [X] pour y placer X pions Deus. X doit être supérieur à 1. Retirez un pion Deus après chaque rencontre avec Deus Ex Machina. Si vous ne le pouvez pas, effacez Deus Ex Machina ; cet effacement ne peut pas être prévenu. Au début de chaque rencontre avec Deus Ex Machina, lancez X dés. Si vous obtenez au moins un 1 ou un 2, mettez fin au piratage.\n→ Payez [1] pour mettre fin au piratage."
+  },
+  "chrysalid_matrix_cm-c020": {
+    "rulesText": "Si X n’est pas défini, X correspond au mot-clé Porte de code. Au début de chaque rencontre avec Hecate, lancez un dé. Sur 1 ou 2, X correspond à Sentinelle. Sur 3 ou 4, X correspond à Mur. Sur 5 ou 6, X correspond à Porte de code.\n→ Mettez fin au piratage."
+  },
+  "chrysalid_matrix_cm-c021": {
+    "rulesText": "À chaque rez, placez 2 pions Puzzle sur cette glace.\nChaque pion Puzzle donne −1 en force à son hôte.\nLors d’un franchissement réussi, retirez 1 pion Puzzle de cette glace. Placez-en 1 sur un brise-glace utilisé pendant la rencontre, s’il y en a un, sauf si le Runner paie 3 crédits ou renonce à sa prochaine action.\nSans pion Puzzle : Effacez cette glace (cet effacement ne peut pas être prévenu).\n→ Mettez fin au piratage."
+  },
+  "chrysalid_matrix_cm-c022": {
+    "rulesText": "Ignorez tout effet ou pion qui augmente la force de Turnstile. Pour tous les autres effets ou pions, traitez Turnstile comme si cette glace avait aussi les mots-clés Mur et Sentinelle. Si le Runner neutralise toutes les routines de Turnstile et la franchit avec succès, gagnez [1].\n→ Mettez fin au piratage."
+  },
+  "chrysalid_matrix_cm-c023": {
+    "rulesText": "→ Gagnez [2].\n\n→ Gagnez [2]."
+  },
+  "chrysalid_matrix_cm-c024": {
+    "rulesText": "→ Si vous payez [1], le Runner doit se déconnecter ou approcher la glace la plus externe d’un autre fort choisi au hasard au lieu de franchir Voicemail. Le piratage cible désormais ce fort. S’il n’a pas de glace, le Runner est considéré comme ayant franchi sa dernière glace.\n→ Si vous payez [1], mettez fin au piratage.\n→ Mettez fin au piratage.\nAu rez, gagnez 1 point de Mauvaise publicité."
+  },
+  "chrysalid_matrix_cm-c025": {
+    "rulesText": "À chaque rez, placez 2 pions Acide sur cette glace.\nChaque pion Acide donne −1 en force à son hôte.\nLors d’un franchissement réussi, retirez 1 pion Acide de cette glace. Placez-en 1 sur un brise-glace utilisé pendant la rencontre, s’il y en a un, sauf si le Runner paie 3 crédits ou renonce à sa prochaine action.\nSans pion Acide : Effacez cette glace (cet effacement ne peut pas être prévenu).\n→ Mettez fin au piratage."
+  },
+  "chrysalid_matrix_cm-c026": {
+    "rulesText": "Au début de chaque rencontre avec Juniper Samurai, comptez tous les programmes et matériels installés. X est la moitié de ce nombre, arrondie à l’inférieur. Pour cette rencontre, Juniper Samurai gagne +X en force et possède X routines « → Mettez fin au piratage. »."
+  },
+  "chrysalid_matrix_cm-c027": {
+    "rulesText": "→ Placez 1 pion −1 en force sur un brise-glace installé.\n→ Mettez fin au piratage."
+  },
+  "chrysalid_matrix_cm-c028": {
+    "rulesText": "→ Infligez 1 dégât réseau.\n→ Mettez fin au piratage.\n[1] : Déplacez Gargoyle à la position la plus externe de n’importe quel autre fort de données contenant un Mur rezzé. N’utilisez cette capacité qu’au début d’un piratage. Vous pouvez l’utiliser même si Gargoyle n’est pas rezzée ; révélez-la alors."
+  },
+  "chrysalid_matrix_cm-c029": {
+    "rulesText": "À chaque rez, placez 2 pions Sangsue sur cette glace.\nChaque pion Sangsue donne −1 en force à son hôte.\nLors d’un franchissement réussi, retirez 1 pion Sangsue de cette glace. Placez-en 1 sur un brise-glace utilisé pendant la rencontre, s’il y en a un, sauf si le Runner paie 3 crédits ou renonce à sa prochaine action.\nSans pion Sangsue : Effacez cette glace (cet effacement ne peut pas être prévenu).\n→ Mettez fin au piratage."
+  },
+  "chrysalid_matrix_cm-c030": {
+    "rulesText": "→ Vous pouvez payer [1] pour placer un pion Avancement sur une carte installée dans ce fort qui peut être avancée."
+  },
+  "chrysalid_matrix_cm-c031": {
+    "rulesText": "Retirez jusqu’à deux pions Virus. Vous pouvez payer [6] pour jouer Quick and Dirty Media Wipe au début de votre tour sans dépenser d’action."
+  },
+  "chrysalid_matrix_cm-c032": {
+    "rulesText": "Choisissez deux glaces installées et échangez leurs positions. Vous pouvez rezzer l’une d’elles ou les deux après les avoir déplacées."
+  },
+  "chrysalid_matrix_cm-c033": {
+    "rulesText": "Payez [X] pour placer X pions Partition sur un Node rezzé ou une Extension rezzée. X ne peut pas dépasser 2. Chaque pion Partition sur une carte augmente son coût d’effacement de [1]."
+  },
+  "chrysalid_matrix_cm-c034": {
+    "rulesText": "Renoncez à votre prochaine action lorsque vous jouez Voluntary Recall. Payez un nombre quelconque de points d’Agenda pour retirer autant de points de Mauvaise publicité."
+  },
+  "chrysalid_matrix_cm-c035": {
+    "rulesText": "Ne jouez cette carte que si vous pouvez payer l’installation et le rez de toutes les cartes choisies comme suit. Choisissez dans le HQ jusqu’à cinq exemplaires d’une carte pouvant être rezzée ; installez et rezzez ensuite ces cartes."
+  },
+  "chrysalid_matrix_cm-c036": {
+    "rulesText": "Ne jouez cette carte que si le Runner a au moins 2 tags et a effectué au moins 2 piratages pendant cette partie. Choisissez un programme installé (ni Furtivité ni Démon) ou un matériel installé (ni Cybernétique ni Puce). Si plusieurs exemplaires sont en jeu, payez [1] par exemplaire installé, y compris celui choisi, pour tous les désinstaller et les remettre dans la main du Runner."
+  },
+  "chrysalid_matrix_cm-c037": {
+    "rulesText": "Une fois par piratage, sans dépenser d’action, lorsque le Runner paie pour utiliser un brise-glace afin de neutraliser des routines : Trace X (deux fois la force de la glace). En cas de réussite, prévenez la première neutralisation. Réessayer coûte [4] de plus. Après la rencontre, si la Trace a réussi, renoncez à votre prochaine action et effacez cette glace. Cet effacement ne peut pas être prévenu."
+  },
+  "chrysalid_matrix_cm-r001": {
+    "rulesText": "Retirez AI Template de la partie, effacez une ressource installée : Franchissez une glace. N’utilisez cette capacité que pendant une rencontre avec une glace."
+  },
+  "chrysalid_matrix_cm-r002": {
+    "rulesText": "Au début de chacun de vos tours, vous pouvez lancer un dé. Sur 1, 2 ou 3, placez [1] de la banque sur Diagnostic Agent. Sur 4 ou 5, placez-y [2] de la banque. Sur 6, placez-y [3] de la banque. N’utilisez ces crédits que pour payer l’installation de matériels. À la fin de votre tour, rendez à la banque ceux que vous n’avez pas dépensés."
+  },
+  "chrysalid_matrix_cm-r003": {
+    "rulesText": "Pendant chaque rencontre, la glace rencontrée a −2 en force. Vous ne pouvez jamais effacer de cartes de la Corpo, même si un effet permet d’effacer des cartes normalement ineffaçables. Chaque utilisation d’une routine d’un brise-glace pour neutraliser une ou plusieurs routines d’une même glace coûte [X] de plus. Comptez les titres différents des brise-glaces installés. Pour 1 titre, X = 2 ; pour 2 titres, X = 1 ; sinon, X = 0."
+  },
+  "chrysalid_matrix_cm-r004": {
+    "rulesText": "Au début de chacun de vos tours, placez 1 crédit de la banque sur Patience.\n2 crédits : Neutralisez 1 routine d’une glace. Si vous y parvenez, placez 1 crédit de la banque sur Patience à la fin de ce piratage.\n2 crédits : +3 en force.\nNe dépensez les crédits de Patience que pour l’utiliser. N’utilisez que des crédits de sources Furtivité pour payer son utilisation."
+  },
+  "chrysalid_matrix_cm-r005": {
+    "rulesText": "[2] : Neutralisez une routine d’une glace.\n[3] : +2 en force.\n[3], T : Sur la glace que vous venez de franchir, remplacez Mur ou Sentinelle par Porte de code jusqu’à ce qu’elle quitte le jeu. N’utilisez cette capacité qu’immédiatement après la rencontre, si ce programme a neutralisé toutes ses routines."
+  },
+  "chrysalid_matrix_cm-r006": {
+    "rulesText": "[0] : Neutralisez une routine d’une glace portant le mot-clé choisi.\n[4] : +2 en force.\n[0] : Choisissez un mot-clé sur n’importe quelle glace rezzée, à l’exception de Glace, Porte de code, Mur ou Sentinelle. N’utilisez cette capacité qu’une fois. Vous pouvez l’utiliser pendant une rencontre avec une glace."
+  },
+  "chrysalid_matrix_cm-r007": {
+    "rulesText": "Jusqu’à la fin du piratage, ce programme gagne +1 en force par routine qu’il a neutralisée pendant ce piratage.\n1 crédit : Neutralisez 1 routine d’une glace.\n1 crédit : +1 en force.\nÀ la fin du piratage, placez 1 crédit de la banque sur cette carte si ce programme a neutralisé au moins 1 routine.\nNe dépensez les crédits de cette carte que pour ce programme. Ne payez son utilisation qu’avec des crédits de sources Furtivité."
+  },
+  "chrysalid_matrix_cm-r008": {
+    "rulesText": "1 crédit : Neutralisez 1 routine d’une glace dont la force est égale à celle de ce programme.\n2 crédits : +1 en force jusqu’à la fin du piratage.\n1 crédit : −1 en force jusqu’à la fin du piratage.\nÀ l’installation, placez 2 crédits de la banque sur cette carte. Dépensez-les uniquement pour ce programme. Remplacez les crédits dépensés depuis la banque au début de votre prochain tour.\nNe payez ce programme qu’avec des crédits de sources Furtivité."
+  },
+  "chrysalid_matrix_cm-r009": {
+    "rulesText": "2 crédits : Neutralisez 1 routine d’une glace.\nLorsque One Hand Clapping est installé, placez-y 3 crédits de la banque.\nNe dépensez ces crédits que pour utiliser One Hand Clapping. Remplacez les crédits ainsi dépensés depuis la banque au début de votre prochain tour.\nN’utilisez que des crédits de sources Furtivité pour payer l’utilisation de One Hand Clapping."
+  },
+  "chrysalid_matrix_cm-r010": {
+    "rulesText": "[2] : Neutralisez une routine d’une Sentinelle.\n[1] : +1 en force.\n[1] : Prévenez jusqu’à 1 dégât cérébral. N’utilisez cette capacité que pendant un piratage ; si vous l’utilisez au moins une fois pendant ce piratage, placez un pion −1 en force sur Martyr à la fin de ce piratage.\nT : Prévenez l’effacement d’un autre brise-glace installé. N’utilisez cette capacité que pendant une rencontre avec une glace."
+  },
+  "chrysalid_matrix_cm-r011": {
+    "rulesText": "Chaque fois que vous réussissez un piratage contre les Archives, donnez à la Corpo un pion Caméra. À partir de trois pions Caméra, toutes les cartes défaussées depuis le HQ le sont face visible. La Corpo peut retirer tous les pions Virus à tout moment, mais doit alors renoncer à ses trois prochaines actions."
+  },
+  "chrysalid_matrix_cm-r012": {
+    "rulesText": "Chaque fois que vous êtes sur le point de subir des dégâts réseau d’une source de la Corpo, prévenez automatiquement ces dégâts. À la fin de chaque tour, subissez autant de dégâts réseau que Surge Suppressor en a prévenus au total pendant ce tour.\nUne seule carte unique de chaque titre peut être en jeu. Si plusieurs exemplaires sont en jeu, effacez-les tous sauf un."
+  },
+  "chrysalid_matrix_cm-r013": {
+    "rulesText": "À chacun de vos tours, gagnez une action supplémentaire que vous devez utiliser pour effectuer un piratage. Vous ne pouvez effacer aucune carte de la Corpo à laquelle vous accédez pendant un piratage.\n\n(Une seule carte unique de chaque titre peut être en jeu. Effacez toutes les copies supplémentaires.)"
+  },
+  "chrysalid_matrix_cm-r014": {
+    "rulesText": "N’installez que des Decks ici, jusqu’à deux. Tous les Decks coûtent [2] de moins à installer. Seuls les Decks face visible sur cette carte sont en jeu. Si Roundhouse quitte le jeu, effacez tous les Decks qui s’y trouvent.\nA : Retournez le Deck face visible face cachée. Puis installez ici un nouveau Deck de votre main face visible, ou retournez un Deck face cachée face visible."
+  },
+  "chrysalid_matrix_cm-r015": {
+    "rulesText": "Seul le programme du dessus est en jeu. Au début de votre tour, payez [1] ou placez-le sous la pile. Si Jukebox quitte le jeu, effacez tous les programmes qui s’y trouvent.\nA : Installez ici, sur le dessus, un programme qui n’est pas un brise-glace.\nA, [1] : Placez le programme du dessus sous la pile."
+  },
+  "chrysalid_matrix_cm-r016": {
+    "rulesText": "+1 MU.\nAu début de chaque piratage, placez 1 crédit de la banque sur cette carte. N’utilisez ce crédit que pour payer l’utilisation de brise-glaces non bruyants pendant ce piratage.\nÀ la fin de chaque piratage, rendez à la banque le crédit non dépensé."
+  },
+  "chrysalid_matrix_cm-r017": {
+    "rulesText": "Fournit +1 MU. Tous les tags sont automatiquement évités. Pour chaque [1] que la Corpo paie lorsqu’elle est sur le point de donner un ou plusieurs tags au Runner, un tag n’est pas évité par cette carte. Effacez un Contact, T : Prévenez un nombre quelconque de dégâts réseau.\nUn seul Deck peut être en jeu à la fois. Effacez les Decks plus anciens."
+  },
+  "chrysalid_matrix_cm-r018": {
+    "rulesText": "Au début de chacun de vos tours, si Private Kelp Tank porte un crédit, ajoutez-le à votre réserve ; sinon, placez-y un crédit de la banque. Si une autre de vos ressources installées quitte le jeu, effacez Private Kelp Tank."
+  },
+  "chrysalid_matrix_cm-r020": {
+    "rulesText": "A, A : Gagnez trois actions consécutives que vous ne pouvez utiliser que pour installer des programmes. À la fin de votre tour, lancez un dé. Sur 1, reprenez un programme installé dans votre main."
+  },
+  "chrysalid_matrix_cm-r021": {
+    "rulesText": "Au début de votre tour, placez [1] de la banque sur Aubrey.\nA : Prenez tous les crédits sur Aubrey.\n[2] : Une fois à la fin de votre tour, effectuez deux piratages consécutifs. Si les deux réussissent, renoncez à votre prochaine action. Sinon, renoncez à vos deux prochaines actions.\nUne seule carte unique de chaque titre peut être en jeu. Effacez toutes les copies supplémentaires."
+  },
+  "chrysalid_matrix_cm-r022": {
+    "rulesText": "Effacez immédiatement tout brise-glace installé dont la force est négative.\nPlacez un pion −1 en force sur un brise-glace installé : Une fois pendant votre tour, gagnez une action uniquement pour pirater le HQ ou la R&D. Vous ne pouvez ni voler ni effacer les cartes auxquelles vous accédez. En cas de réussite, choisissez une glace stockée à laquelle vous accédez et un fort. La Corpo doit installer gratuitement cette glace à la position la plus externe de ce fort, puis la rezzer gratuitement."
+  },
+  "chrysalid_matrix_cm-r023": {
+    "rulesText": "[1] : Gagnez une action que vous ne pouvez utiliser que pour installer du matériel. N’utilisez cette capacité que pendant votre tour et au plus une fois par tour.\nUne seule carte unique de chaque titre peut être en jeu. Si plusieurs exemplaires sont en jeu, effacez-les tous sauf un."
+  },
+  "chrysalid_matrix_cm-r025": {
+    "rulesText": "Effacez une ressource installée : Gagnez une action que vous ne pouvez utiliser que pour pirater un fort de données secondaire. Pendant ce piratage, vous ne pouvez effacer aucune carte à laquelle vous accédez. N’utilisez cette capacité que pendant votre tour et au plus une fois par tour.\nT : Prévenez un nombre quelconque de dégâts physiques.\nA, [2] : Regardez toutes les cartes stockées dans le HQ. N’utilisez cette capacité que si vous avez réussi un piratage contre le HQ ce tour-ci."
+  },
+  "chrysalid_matrix_cm-r026": {
+    "rulesText": "[0] : Lancez un dé. Lien de base X, où X est le résultat du dé. N’utilisez cette capacité qu’une fois par tentative de Trace. Gagnez [1] chaque fois que vous utilisez avec succès Madame Rousseau’s House of Constructs pour éviter une Trace. N’utilisez qu’une seule carte de Lien de base par tentative de Trace vous visant."
+  },
+  "chrysalid_matrix_cm-r027": {
+    "rulesText": "Gagnez [1] au début de chacun de vos tours. Si Mateo, Apprentice Incompetent quitte le jeu, subissez 1 dégât cérébral et 1 dégât physique.\nEffacez un matériel : Gagnez une action pour effectuer un piratage pendant lequel vous ne pouvez neutraliser aucune routine qui inflige des dégâts, à l’exception des routines de Trace. N’utilisez cette capacité que pendant votre tour et au plus une fois par tour."
+  },
+  "chrysalid_matrix_cm-r029": {
+    "rulesText": "Au début de votre tour, perdez [2] et renoncez à votre prochaine action. Si vous êtes tagué à la fin de votre tour, effacez Lars Dali. Cet effacement ne peut pas être prévenu.\nLes Agendas dont le titre correspond à un Agenda déjà marqué par la Corpo ont une difficulté augmentée de 2.\nUne seule carte unique de chaque titre peut être en jeu. Effacez toutes les copies supplémentaires."
+  },
+  "chrysalid_matrix_cm-r030": {
+    "rulesText": "Ne jouez cette carte que si la Corpo a marqué au moins un Agenda de type Actif pendant son dernier tour. Gagnez [3] par point d’Agenda marqué par la Corpo pendant ce tour. Vous ne pouvez jouer que deux Insider Trading au maximum pendant chacun de vos tours."
+  },
+  "chrysalid_matrix_cm-r031": {
+    "rulesText": "Désinstallez deux de vos programmes installés et mélangez-les à votre pile. Cherchez ensuite un programme dans votre pile et gagnez [2], que vous ne pouvez dépenser que pour installer ce programme. Installez-le si vous le pouvez ; sinon, mélangez-le à votre pile. Mélangez ensuite votre pile. Rendez à la banque la part de ces [2] non dépensée."
+  },
+  "chrysalid_matrix_cm-r032": {
+    "rulesText": "Retirez à la Corpo un nombre quelconque de points de Mauvaise publicité. Gagnez [3] par point de Mauvaise publicité ainsi retiré."
+  },
+  "chrysalid_matrix_cm-r033": {
+    "rulesText": "Ne jouez cette carte que si vous avez réussi un piratage contre le HQ ce tour-ci. Payez le coût de rez d’une glace rezzée pour la dérezzer ainsi que tous ses exemplaires rezzés jusqu’à la fin du tour. À la fin du tour, la Corpo peut rezzer gratuitement toutes les glaces ainsi dérezzées."
+  },
+  "chrysalid_matrix_cm-r034": {
+    "rulesText": "Exposez toutes les glaces d’un même fort de données."
+  },
+  "chrysalid_matrix_cm-r035": {
+    "rulesText": "Ne jouez cette carte que si vous avez réussi un piratage contre les Archives ce tour-ci. Choisissez jusqu’à cinq forts de données différents et exposez une carte dans ou sur chacun de ces forts."
+  },
+  "chrysalid_matrix_cm-r036": {
+    "rulesText": "Cherchez un Contact dans votre pile et installez-le gratuitement. Mélangez ensuite votre pile. À la fin du tour, si le Contact est toujours en jeu, désinstallez-le et reprenez-le dans votre main."
+  },
+  "chrysalid_matrix_cm-r037": {
+    "rulesText": "Effectuez un piratage. S’il réussit, n’accédez à aucune carte. À la place, vous pouvez soit payer [X] pour retirer X pions d’une glace rezzée de ce fort, soit déplacer un nombre quelconque de pions Avancement d’une carte installée dans ce fort vers une autre carte installée choisie par la Corpo et pouvant être avancée. S’il n’existe aucune telle carte, vous pouvez payer deux fois [X] pour retirer X pions Avancement de cette carte."
+  }
+}

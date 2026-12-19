@@ -43,6 +43,7 @@ describe("old-set Preps are complete bilingual NETGRID faces", () => {
       expect(entry.title).toEqual({
         en: card.title,
         de: card.localizations!.de!.title,
+        fr: card.localizations?.fr?.title ?? card.title,
       });
       const artwork = readFileSync(
         new URL(
@@ -81,7 +82,7 @@ describe("old-set Preps are complete bilingual NETGRID faces", () => {
         expect(face.layout.ruleFont).toBeGreaterThanOrEqual(28);
         expect(face.layout.bottom).toBeLessThanOrEqual(face.layout.limit);
       }
-      expect(cardImageLanguage(entry.cardId, "fr")).toBe("en");
+      expect(cardImageLanguage(entry.cardId, "fr")).toBe("fr");
       expect(localizedCardTitle(entry.cardId, "de")).toBe(entry.title.de);
     }
   }, 30_000);

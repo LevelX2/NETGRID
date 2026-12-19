@@ -313,7 +313,7 @@ export function CardChoicePanel({
     if (
       choice.minSelections !== (requiredInstall ? 1 : 0) ||
       choice.maxSelections !== 1 ||
-      !choice.options.length
+      (requiredInstall && !choice.options.length)
     )
       throw Error("runner_draw_install_choice_invalid");
     const singleTarget = choice.options.every(
@@ -328,7 +328,11 @@ export function CardChoicePanel({
         onClick={() => onChoiceOptions(action, choice.choiceId, [])}
         data-testid="card-choice-keep"
       >
-        {t(singleTarget ? "submit.keepInHand" : "submit.skipInstall")}
+        {t(
+          choice.options.length > 0 && singleTarget
+            ? "submit.keepInHand"
+            : "submit.skipInstall",
+        )}
       </button>
     );
     const routes = (
@@ -376,7 +380,7 @@ export function CardChoicePanel({
             })}
           </div>
         </div>
-        {!requiredInstall && choice.options.length > 1 ? (
+        {!requiredInstall && choice.options.length !== 1 ? (
           <footer className="cardChoiceFooter">{keep}</footer>
         ) : null}
       </>

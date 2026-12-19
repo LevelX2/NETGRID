@@ -21,6 +21,7 @@ import {
 import { CARD_DEFINITIONS } from "../../../../engine/src/card-definitions";
 import type { GameState } from "@netgrid/shared";
 import { mockOnPlayEffects } from "../../../../engine/src/test-fixtures/mock-on-play-effects";
+import { addRezzedCorpRootForTest } from "../../../../engine/src/test-fixtures/index-test-helpers";
 
 afterEach(() => {
   resetResidentPlanPortfolioMemory();
@@ -209,6 +210,24 @@ it.each([0, 20, 30])(
     assertReplay(before, after);
   },
 );
+
+it.each([579, 568])("orders the visible prefix before an unknown root without using its identity (%s)", (definition) => {
+  const f = setup([449, 432, 456]);
+  const hidden = addRezzedCorpRootForTest(f.state, definition, "rd", "private-order");
+  f.state.cardInstances[hidden]!.faceup = false;
+  f.state.cardInstances[hidden]!.rezzed = false;
+  const r = reach(f);
+  const c = choose(r.state, r.root);
+  expect(c.i.playerView.servers.find(s => s.id === "rd")!.root[0]!.known).toBe(false);
+  expect(c.order[0]).toBe(f.prefix[1]);
+  expect(c.after.corp.rd.slice(0, 3)).toEqual(c.order);
+  expect(c.a.runnerPrivateRdOrderQuote).toMatchObject({
+    complete: true, outcomes: expect.arrayContaining([
+      expect.objectContaining({ result: {kind: "unknown", reason: "unknown_access"} }),
+    ]),
+  });
+  assertReplay(f.state, c.after);
+});
 
 it("keeps every possible nonlethal damage discard as chance rather than predicting the hidden RNG", () => {
   const f = setup([62, 415, 596], 0, false, 2),

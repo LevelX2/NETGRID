@@ -41,6 +41,7 @@ import {
   isAutomaticCorpRunPassAction,
   isCorpEncounterPassAction,
   normalizeVisibleTerms,
+  isRunWindowChoice,
   runAwareActionButtonLabel,
   runBreakerActionHint,
   runWindowInteractionAmbience,
@@ -218,13 +219,9 @@ export function RunTimelineOverlay({
           transform: "none",
         }
       : {};
-  const choiceAction = view.pendingChoice
-    ? runActions.find(
-        (action) =>
-          action.type === "resolve_choice" &&
-          action.payload?.choiceId === view.pendingChoice?.choiceId,
-      )
-    : undefined;
+  const choiceAction = runActions.find((action) =>
+    isRunWindowChoice(view, action),
+  );
   const regularRunActions = choiceAction
     ? runActions.filter((action) => action.actionId !== choiceAction.actionId)
     : runActions;
@@ -241,13 +238,7 @@ export function RunTimelineOverlay({
     regularRunActions.some(isAutomaticCorpRunPassAction);
   const showCorpRunAutoPassControl =
     view.side === "corp" && (corpRunAutoPassActive || canEnableCorpRunAutoPass);
-  const runChoice =
-    view.pendingChoice &&
-    choiceAction &&
-    view.pendingChoice.minSelections === 1 &&
-    view.pendingChoice.maxSelections === 1
-      ? view.pendingChoice
-      : null;
+  const runChoice = choiceAction ? view.pendingChoice : null;
   const runChoiceStatus = runChoice
     ? runChoiceStatusLabel(view, runChoice, {
         prompt: choicePromptPresentationLabel(

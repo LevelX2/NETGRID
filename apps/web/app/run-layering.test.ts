@@ -59,7 +59,7 @@ function selectorBlock(selector: string): string {
 describe("run window layering", () => {
   it("renders engine-owned single-choice actions directly in the run window", () => {
     expect(runTimelineOverlaySource).toContain(
-      'action.type === "resolve_choice"',
+      "isRunWindowChoice(view, action)",
     );
     expect(runTimelineOverlaySource).toContain(
       'data-testid="run-choice-action-bar"',
@@ -105,6 +105,15 @@ describe("run window layering", () => {
     expect(runOverlay).toBeLessThan(zLayer("z-card-choice-overlay"));
     expect(runOverlay).toBeLessThan(zLayer("z-access-reveal-overlay"));
     expect(runOverlay).toBeLessThan(zLayer("z-card-tooltip-overlay"));
+  });
+
+  it("keeps damage notifications above the run window and below card choices", () => {
+    expect(selectorBlock(".damageImpactOverlay")).toContain(
+      "z-index: var(--z-damage-impact-overlay)",
+    );
+    const damageOverlay = zLayer("z-damage-impact-overlay");
+    expect(damageOverlay).toBeGreaterThan(zLayer("z-run-overlay"));
+    expect(damageOverlay).toBeLessThan(zLayer("z-card-choice-overlay"));
   });
 
   it("keeps stack-search card choices readable instead of overlapped", () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applyAction,
+  buildMatchPlayerOffer,
   getLegalActions,
   getPlayerView,
   hashState,
@@ -104,10 +105,36 @@ describe("Look What Turned Up: ordinary optional installation after draw", () =>
     add(poor, "Tycho Mem Chip", "expensive", "stack");
     const noInstall = play(poor);
     expect(noInstall.runner.grip).toHaveLength(2);
-    expect(noInstall.pendingChoice).toBeUndefined();
-    expect(noInstall.eventLog.at(-1)?.publicPayload).toMatchObject({
-      drawInstallStatus: "unavailable",
-    });
+    expect(noInstall.pendingChoice?.options).toEqual([]);
+    const done = choose(noInstall, []);
+    expect(done.pendingChoice).toBeUndefined();
+    assertReplay(poor, done);
+  });
+
+  it("keeps the same opponent events before and after an empty selection regardless of legal targets", () => {
+    const observe = (target: string | number, available: boolean) => {
+      const initial = fixture();
+      add(initial, target, "private_draw", "stack");
+      const state = play(initial);
+      expect(state.pendingChoice!.options.length > 0).toBe(available);
+      const during = buildMatchPlayerOffer(getPlayerView(state, "corp"));
+      // Replay checks each full-state hash independently of the visible event data.
+      const visibleEvents = (view: typeof during) =>
+        view.publicEvents
+          .slice(-2)
+          .map(({ stateHashAfter, ...event }) => event);
+      expect(during.pendingChoice).toBeUndefined();
+      const done = choose(state, []);
+      assertReplay(initial, done);
+      return {
+        during: visibleEvents(during),
+        after: visibleEvents(
+          buildMatchPlayerOffer(getPlayerView(done, "corp")),
+        ),
+        payloads: done.eventLog.slice(-2).map((event) => event.publicPayload),
+      };
+    };
+    expect(observe(633, false)).toEqual(observe("Corrosion", true));
   });
 
   it("uses normal program discounts and daemon hosting with no extra action", () => {

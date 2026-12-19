@@ -106,6 +106,7 @@ describe("English old-set Agendas reuse existing artwork and frames", () => {
         expect(entry.title).toEqual({
           en: card.title,
           de: card.localizations!.de!.title,
+          fr: card.localizations?.fr?.title ?? card.title,
         });
         expect(entry.rulesTextSHA256).toBe(sha256(card.text));
         expect(entry.printedSpecSHA256).toBe(
@@ -140,7 +141,7 @@ describe("English old-set Agendas reuse existing artwork and frames", () => {
         );
         expect(cardImageLanguage(entry.cardId, "en")).toBe("en");
         expect(cardImageLanguage(entry.cardId, "de")).toBe("de");
-        expect(cardImageLanguage(entry.cardId, "fr")).toBe("en");
+        expect(cardImageLanguage(entry.cardId, "fr")).toBe("fr");
         expect(hasFullCardImageEdition(entry.cardId, "en")).toBe(true);
         expect(hasFullCardImageEdition(entry.cardId, "de")).toBe(false);
         expect(localizedCardTitle(entry.cardId, "de")).toBe(entry.title.de);
