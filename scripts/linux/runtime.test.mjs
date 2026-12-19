@@ -43,6 +43,26 @@ test("isoliert Programm, Datenbank und private Origin vom Entwicklungsprofil", (
   assert.equal(server.NETGRID_ACCOUNT_BOOTSTRAP_PASSWORD, undefined);
   assert.equal(server.NODE_OPTIONS, undefined);
 });
+test("übergibt Mailkonfiguration nur dem Spielserver", () => {
+  const mail = {
+    NETGRID_SMTP_HOST: "127.0.0.1",
+    NETGRID_SMTP_PORT: "25",
+    NETGRID_SMTP_FROM: "einladung@example.org",
+    NETGRID_SMTP_BOUNCE: "bounces@example.org",
+    NETGRID_SMTP_USER: "test",
+    NETGRID_SMTP_PASSWORD: "test-only",
+  };
+  for (const role of ["web", "server", "account-auth", "storage-admin"]) {
+    const config = configuration(role, {
+      ...env,
+      ...mail,
+      NETGRID_SMTP_EXTRA: "extra",
+    });
+    for (const [key, value] of Object.entries(mail))
+      assert.equal(config[key], role === "server" ? value : undefined);
+    assert.equal(config.NETGRID_SMTP_EXTRA, undefined);
+  }
+});
 test("übergibt nur dem Kontowerkzeug das Bootstrap-Passwort", () => {
   const web = configuration("web", env);
   assert.equal(web.HOSTNAME, "127.0.0.1");

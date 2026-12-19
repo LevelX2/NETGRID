@@ -330,9 +330,49 @@ Größenwerte ausweisen. Vollständige Statistikantworten gehören nicht in Logs
   der privaten Account-Statistikbindung unabhängig.
   Historische Matches ohne Identitätskategorie werden als Gast behandelt.
 
+## Einladungen per E-Mail
+
+Im Kontomodus `invite_only` können Administratoren eine einzelne
+Empfängeradresse angeben und **Einladung per E-Mail senden** wählen.
+**Einladungslink erstellen** erzeugt weiterhin ausschließlich einen Link.
+Ohne SMTP-Konfiguration bleibt der manuelle Ablauf verfügbar.
+Die Mail enthält den Link und denselben Einmalcode als Text. Die Sprache
+folgt der Oberfläche des einladenden Administrators (DE/EN/FR).
+Die private Notiz bleibt in der Verwaltung. Ein Link ist übertragbar und
+die Registrierung prüft keinen Besitz der Empfängeradresse.
+
+Die Administration legt die Einladung wie beim Kopieren an. Danach
+übergibt sie den Code, die Adresse und die Sprache im JSON-Body an
+`POST /api/account/admin/invites/email`. Der Server prüft Sitzung,
+Administratorrolle, Origin, CSRF, Anfragelimit, Aussteller und Gültigkeit.
+Er bildet die URL aus `NETGRID_WEB_BASE_URL` und dem Code. Im Internetprofil
+steht der Code im Fragment `/#invite=…`, bei lokalen Einladungen mit
+vorgegebenem Namen im bestehenden `/?invite=…`. Lokale Empfänger müssen
+den konfigurierten Webserver erreichen können.
+
+Eine Bestätigung bedeutet, dass der SMTP-Server die Nachricht angenommen
+hat. Bei fehlender Bestätigung den Link kopieren oder in derselben Ansicht
+erneut senden. Wenn die Bestätigung unterwegs verloren ging, kann der
+Empfänger zwei Mails mit demselben Einmalcode erhalten. Der Code bleibt
+nur bis zur ersten erfolgreichen Registrierung verwendbar. Nach Verlassen
+der Ansicht steht der Rohwert wie bisher nicht mehr zur Verfügung.
+NETGRID speichert die Adresse weder im Konto noch in der Einladung.
+Die beteiligten Mailserver können sie in Warteschlangen und Logs führen.
+
+Für den Spielserver sind `NETGRID_SMTP_HOST`, `NETGRID_SMTP_PORT` und
+`NETGRID_SMTP_FROM` gemeinsam zu setzen. Optional bestimmt
+`NETGRID_SMTP_BOUNCE` den Umschlagabsender, sonst gilt die Absenderadresse.
+`NETGRID_SMTP_USER` und `NETGRID_SMTP_PASSWORD` nur gemeinsam in der
+geschützten Laufzeitkonfiguration hinterlegen. Port 465 verwendet direkt
+TLS. Auf anderen Ports verlangt der Client STARTTLS, außer bei der
+lokalen Übergabe an `127.0.0.1` oder `::1`. Eine unvollständige Einrichtung
+bricht den Serverstart mit `invalid_invitation_mail_config` ab.
+Die [VPS-Einstellungen](linux-release-output.md#postfix-für-einladungen)
+verwenden den lokalen Postfix ohne SMTP-Passwort.
+
 ## Noch nicht enthalten
 
-Diese Alpha versendet keine E-Mails und besitzt weder E-Mail-Verifikation noch
+Diese Alpha besitzt weder E-Mail-Verifikation noch
 Self-Service-Recovery, Passkeys oder Zwei-Faktor-Authentisierung. Ein
 verlorenes Spielerpasswort wird lokal durch Maintenance zurückgesetzt. Eine
 Selbstregistrierung außerhalb des lokalen Deploymentprofils darf erst in
