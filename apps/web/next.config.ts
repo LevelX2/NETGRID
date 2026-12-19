@@ -39,6 +39,8 @@ const archiveBuild =
     : undefined;
 
 const nextConfig: NextConfig = {
+  // Keep the project-maintained AGENTS.md unchanged during next dev.
+  agentRules: false,
   // Leave the bottom edge free for hand and decision controls in development.
   devIndicators: { position: "top-left" },
   async headers() {
