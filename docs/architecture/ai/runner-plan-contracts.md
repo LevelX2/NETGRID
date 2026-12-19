@@ -6072,6 +6072,19 @@ höchsten, danach andere beobachtete Wertungsschwellen. Bei gleichem Nutzen
 entscheidet der geringere Preis. Das gilt auch vor der Matchpoint-Phase.
 Unbekannte Karten in HQ und im Fort bleiben offen.
 
+Beim Zugriff auf eine Karte aus HQ oder F&E bewertet die KI zusätzliche
+Entwicklungsmarker durch `normalAdvanceReward` als künftige Wertungsgefahr.
+Dasselbe gilt bei der Runplanung für bereits bekannte HQ-Karten. Die KI
+setzt keine Agenda in HQ voraus. Installierte Upgrades im Zentralfort
+bewertet sie getrennt von den Karten aus HQ und F&E.
+
+Der Runner berücksichtigt den tatsächlichen Trashpreis und den zusätzlichen
+Fehlbetrag gegenüber seiner gewünschten Reserve. Fehlen der Korp höchstens
+zwei Punkte zum Sieg, gewichtet er den Entwicklungsbonus höher und darf
+seine gewöhnliche Kreditreserve unterschreiten. Die Mindestreserve und
+gebundene Mittel bleiben beim Entfernen einer solchen noch nicht
+installierten Karte geschützt.
+
 Ein aktives Upgrade kann auch dann ein eigenes Runziel sein, wenn der Korp
 momentan das Geld zur Wertung fehlt. Dafür muss ein öffentlicher
 Entwicklungsvorgang im selben Fort den Bonus dieser Kartenart belegen.

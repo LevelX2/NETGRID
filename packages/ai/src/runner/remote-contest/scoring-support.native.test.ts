@@ -7,6 +7,8 @@ import {
   addRezzedCorpIceForTest,
 } from "../../../../engine/src/test-fixtures/index-test-helpers";
 import {
+  keepOnlyCorpHqCards,
+  putCorpCardOnTopOfRd,
   scoreCorpAgendaForTest,
   installRunnerHardwareForTest,
 } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
@@ -106,6 +108,53 @@ it("denies the bonus and still steals the following agenda on the same breach", 
   expect(state.runner.credits).toBe(1);
   assertReplay(s, state);
 });
+it.each([
+  ["hq", 0, 3, "decline_trash"],
+  ["hq", 0, 6, "decline_trash"],
+  ["hq", 0, 8, "trash_accessed_card"],
+  ["hq", 0, 16, "trash_accessed_card"],
+  ["hq", 2, 4, "decline_trash"],
+  ["hq", 2, 6, "trash_accessed_card"],
+  ["hq", 2, 8, "trash_accessed_card"],
+  ["rd", 2, 8, "trash_accessed_card"],
+] as const)(
+  "prices a prospective accelerator in %s with %i scored agendas and %i credits",
+  (server, scores, credits, expected) => {
+    const s = fixture(0);
+    for (let n = 0; n < scores; n++) {
+      addCorpCardToHqForTest(s, 408, "public-score-" + n);
+      scoreCorpAgendaForTest(s, 408);
+    }
+    const source = addCorpCardToHqForTest(s, 722, "central");
+    keepOnlyCorpHqCards(s, [source]);
+    if (server === "rd") putCorpCardOnTopOfRd(s, 722);
+    s.runner.credits = credits;
+    // Controlled central breach. Only the access resolution is chosen by AI.
+    const window = reachWindow(start(s, server));
+    const state = apply(
+      window,
+      offer(window, "runner", (a) => a.type === "access_card"),
+    );
+    const trash = offer(
+      state,
+      "runner",
+      (a) => a.type === "trash_accessed_card",
+    );
+    expect(trash.source).toBe(source);
+    expect(trash.costs).toEqual([{ credits: 3 }]);
+    const d = decide(state);
+    expect(d.owner).toBe("runner.convert_run_window");
+    expect(d.action.type).toBe(expected);
+    expect(d.p.assessmentEvidenceCodes).toContain(
+      "plan_action_assessment_evidence:runner_access_prospective_advancement_support",
+    );
+    const result = d.next();
+    const removed = expected === "trash_accessed_card";
+    expect(result.corp.archives.includes(source)).toBe(removed);
+    expect(result.runner.credits).toBe(credits - (removed ? 3 : 0));
+    assertReplay(s, result);
+  },
+);
 it.each([1236, 1237])(
   "retains live encounter support but exchanges spent installation hardware (%i)",
   (def) => {

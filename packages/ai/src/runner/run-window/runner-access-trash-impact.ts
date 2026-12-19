@@ -74,8 +74,15 @@ export function assessRunnerAccessTrashImpact(params: {
   const supplied = input.playerView.run?.agendaImpactQuote;
   const agendaImpact =
     supplied?.trashActionId === trashAction.actionId ? supplied : undefined;
+  const serverId = input.playerView.run?.breach?.serverId;
+  const server = input.playerView.servers.find((s) => s.id === serverId);
   const impact = assessRunnerAccessTrashImpactFromPlanningCard({
     decisionContext: input,
+    ...((serverId === "hq" || serverId === "rd") &&
+    server &&
+    !server.root.some((c) => c.instanceId === accessed.instanceId)
+      ? { centralZone: serverId }
+      : {}),
     scorePrevention: runnerAccessScorePrevention(
       input.playerView,
       trashAction.actionId,
