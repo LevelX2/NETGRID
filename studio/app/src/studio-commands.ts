@@ -73,9 +73,13 @@ export function applyStudioCommand(
     boundControl = true;
   }
   if (
-    ["start", "pause", "cancel", "select_basic_design"].includes(
-      input.command,
-    ) &&
+    [
+      "start",
+      "pause",
+      "cancel",
+      "select_basic_design",
+      "approve_basic_design",
+    ].includes(input.command) &&
     p.expectedOrderHash !== undefined
   ) {
     const order = store

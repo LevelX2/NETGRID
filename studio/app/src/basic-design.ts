@@ -46,6 +46,7 @@ export type BasicSelection =
     }
   | { kind: "seeds" };
 export type BasicTarget = {
+  definitionId?: number;
   id: string;
   title: string;
   side: "corp" | "runner" | null;
@@ -229,6 +230,8 @@ export type BasicIteration = {
   inputDraft?: BasicDraft | null;
 };
 export type BasicDesignSession = {
+  edition?: string;
+  editionSet?: string;
   id: string;
   purpose?: "card_elaboration";
   sourceOrderId?: string;
@@ -400,9 +403,9 @@ export function basicRoleFocus(roleId: string): string {
     "naming-editor":
       "Namensredaktion nach Freigabe: Arbeitsname, deutsche und englische Titel/Untertitel, Bedeutung, Motiv, Kartentyp, lokale Namenskollisionen und Verwechselbarkeit anhand der gelieferten Titelbestände prüfen. Namen verständlich und idiomatisch ausarbeiten, ohne die freigegebene Mechanik zu verändern.",
     "art-director":
-      "Bildauftrag nach Freigabe: Entwickle ein konkretes originales Motiv und einen verwendbaren Bildbrief für die ausgearbeitete Karte. Prüfe, welches Motiv zur aktuellen Wirkung und zum Namen passt. Vorhandene Illustrationen sollen wiederverwendet werden, sofern sie passen; beauftrage sonst eine neue Illustration. Ohne gebundenes Asset ist die Bestandsprüfung offen. Behaupte keine ausgeführte Bilderzeugung, Assetprüfung oder fertige Kartenmontage.",
+      "Bildauftrag nach Freigabe: Entwickle ein konkretes originales Motiv und einen verwendbaren Bildbrief für die ausgearbeitete Karte. Prüfe, welches Motiv zur aktuellen Wirkung und zum Namen passt. Die Illustration entscheidet anhand der Bilddateien, ob ein Bild wiederverwendet wird. Hier ausschließlich die Motiventscheidung begründen. Behaupte keine ausgeführte Bilderzeugung, Assetprüfung oder fertige Kartenmontage.",
     implementation:
-      "Umsetzungsauftrag nach Freigabe: Prüfe die regeltechnische Umsetzbarkeit der ausgearbeiteten Karte und beschreibe den konkreten CardSpec-/Enginebedarf, betroffene Paketgrenzen sowie wenige passende Prüfszenarien. Vorhandene generische Mechaniken verwenden und neue Anforderungen am gemeinsamen Vertrag und Owner erweitern. Maßgeblich ist docs/architecture/central-card-specification-and-registry-target-state-2026-08-09.md#generische-engine-primitive-bleiben-eigenständig; Parameterweitergabe und die betroffenen Aufrufarten mitprüfen. Benenne tatsächliche Regelunklarheiten. Liefere einen konkreten Arbeitsauftrag für die Umsetzung über den Chat; behaupte keine geschriebenen Dateien, ausgeführten Tests oder spielbare Implementierung.",
+      "Umsetzungsauftrag nach Freigabe: Prüfe die regeltechnische Umsetzbarkeit der ausgearbeiteten Karte und beschreibe den konkreten CardSpec-/Enginebedarf, betroffene Paketgrenzen sowie wenige passende Prüfszenarien. Vorhandene generische Mechaniken verwenden und neue Anforderungen am gemeinsamen Vertrag und Owner erweitern. Maßgeblich ist docs/architecture/central-card-specification-and-registry-target-state-2026-08-09.md#generische-engine-primitive-bleiben-eigenständig; Parameterweitergabe und die betroffenen Aufrufarten mitprüfen. Nenne absehbar gemeinsam zu ändernde Dateien mit ihren konkreten Projektpfaden im Befund. Benenne tatsächliche Regelunklarheiten. Liefere einen konkreten Arbeitsauftrag für die Umsetzung über den Chat; behaupte keine geschriebenen Dateien, ausgeführten Tests oder spielbare Implementierung.",
   };
   ensure(
     directions[roleId],

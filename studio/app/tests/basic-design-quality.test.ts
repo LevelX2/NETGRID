@@ -421,6 +421,44 @@ function approve(store: StudioStore) {
   });
 }
 
+test("Gebundene Sammelfreigabe toleriert fremde Revisionen und verwirft geänderte Auswahl, Fassung oder Zuständigkeit", (t) => {
+  const { store } = fixture(t);
+  newSet(store);
+  drain(store);
+  const order = store.snapshot().basicDesignOrders[0]!;
+  const payload = {
+    sessionId: order.id,
+    expectedOrderHash: order.controlHash,
+    draftHash: order.latestDraft!.hash,
+    targetIds: order.scope.targetIds,
+  };
+  const send = (changes: Record<string, unknown>) =>
+    store.command({
+      command: "approve_basic_design",
+      payload: { ...payload, ...changes },
+      idempotencyKey: randomUUID(),
+      expectedRevision: store.executionState().revision - 1,
+    });
+  assert.throws(() => send({ expectedOrderHash: "stale" }), {
+    code: "BASIC_DESIGN_CONTROL_CHANGED",
+  });
+  assert.throws(() => send({ targetIds: payload.targetIds.slice(1) }), {
+    code: "BASIC_DESIGN_STALE_APPROVAL",
+  });
+  assert.throws(() => send({ draftHash: "stale" }), {
+    code: "BASIC_DESIGN_STALE_APPROVAL",
+  });
+  const data = store.basicDesignState();
+  const owner = data.cards![0]!.currentOrderId;
+  data.cards![0]!.currentOrderId = "another";
+  store.writeMeta("basic-design", data);
+  assert.throws(() => send({}), { code: "BASIC_DESIGN_CARD_CHANGED" });
+  data.cards![0]!.currentOrderId = owner;
+  store.writeMeta("basic-design", data);
+  send({});
+  assert.deepEqual(store.basicDesign()!.approval!.targetIds, payload.targetIds);
+});
+
 function approveCard(store: StudioStore, index: number, note = "") {
   const card = store.snapshot().basicDesignCards[index]!;
   command(store, "approve_basic_design_card", {
@@ -541,6 +579,14 @@ test("Einzelfreigaben binden ihre Kartenfassung und werden nicht durch andere Wo
     active.task.attemptToken!,
     "activity",
     "Unabhängige Workeraktivität",
+  );
+  assert.equal(store.snapshot().revision, before.revision);
+  assert.equal(store.snapshot().events[0]!.type, "task.activity");
+  store.updateWorker(
+    active.task.id,
+    active.task.attemptToken!,
+    "session",
+    randomUUID(),
   );
   assert.ok(store.snapshot().revision > before.revision);
   store.command({

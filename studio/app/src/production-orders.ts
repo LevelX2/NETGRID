@@ -109,11 +109,35 @@ export function bindProductionDefinition(
     "Originalkarte gehört nicht zur gebundenen Setdruckfassung.",
     409,
   );
-  const existing = normalCardImplementations(
+  const definition = session.scope.targets.find(
+    (t) => t.id === production.artifact.artifactId,
+  )?.definitionId;
+  const existingStudio = normalCardImplementations(
     production.sourceRepository,
     [production.artifact],
     { kind: "set", setId: production.setId },
   ).records[0];
+  const printings = registeredSetPrintings(
+    production.sourceRepository,
+    production.setId,
+  );
+  const external =
+    definition &&
+    printings.some(
+      (p) =>
+        p.definitionId === definition &&
+        (production.artifact.artifactId === "card:definition-" + definition ||
+          production.artifact.artifactId ===
+            "card:" + p.collectorNumber.toLowerCase()),
+    );
+  const existing =
+    existingStudio ?? (external ? { cardDefinitionId: definition } : undefined);
+  ensure(
+    !definition || existing?.cardDefinitionId === definition,
+    "PRODUCTION_DEFINITION_CONFLICT",
+    "Die aktuelle Karte ist in der Produktionsquelle nicht eindeutig gebunden. Vor der Umsetzung mit main abgleichen.",
+    409,
+  );
   const originalReservations = data.sessions
     .filter(
       (order) =>
@@ -164,10 +188,6 @@ export function bindProductionDefinition(
     "PRODUCTION_DEFINITION_CONFLICT",
     `Definition-ID ${production.definitionId} ist nicht eindeutig an diese Karte gebunden.`,
     409,
-  );
-  const printings = registeredSetPrintings(
-    production.sourceRepository,
-    production.setId,
   );
   const registeredPrinting = printings.find(
     (printing) => printing.definitionId === existing?.cardDefinitionId,
@@ -268,6 +288,33 @@ export function productionCleanupProblem(
       `Produktionsdateien sind übernommen; Arbeitskopie bleibt wegen eines konkreten Bereinigungsfehlers erhalten: ${message}`,
     );
   });
+}
+/** A preparation report can identify shared owners well before a checkout exists. */
+export function productionPaths(order: BasicDesignSession): Set<string> {
+  const paths = new Set<string>();
+  const include = (file: string) => {
+    const normalized = file.replaceAll("\\", "/");
+    if (
+      !normalized.includes("/generated/") &&
+      !normalized.includes("/specs/") &&
+      !normalized.includes("/assets/")
+    )
+      paths.add(normalized);
+  };
+  for (const report of order.specialistReports.filter(
+    (r) => r.roleId === "implementation",
+  )) {
+    const text = JSON.stringify(report.result);
+    for (const file of text.match(
+      /(?:packages|apps|docs|scripts)\/[a-zA-Z0-9_./-]+\.(?:tsx?|mjs|js|md|json|css)\b/g,
+    ) ?? [])
+      include(file);
+  }
+  for (const file of order.production?.conflictFiles ?? []) include(file);
+  for (const step of order.production?.results ?? [])
+    if (step.stage === "implementation")
+      for (const file of step.files) include(file);
+  return paths;
 }
 export function beginBasicProduction(
   store: Context,
