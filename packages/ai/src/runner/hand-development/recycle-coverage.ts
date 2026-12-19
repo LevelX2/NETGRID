@@ -1,5 +1,8 @@
 import { exactBasicLiquidCreditCandidate } from "../../actions/action-candidate-facts";
 import { runnerRecycleDrawProjectionStatus } from "../../actions/action-economy-projection";
+import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import { runnerTurnLiquidityCandidateIsMaterializable } from "../../plans/runner-funding-candidates";
+import { runnerStrategicExchangeKinds } from "../../runtime/runner-strategic-exchange";
 import {
   runnerVisibleSearchCoverageNeed,
   visibleCardCoversRequiredCoverage,
@@ -8,8 +11,8 @@ import type { CardContext } from "./runner-hand-development-internal-types";
 import type { EvaluateRunnerHandDevelopmentParams } from "./runner-hand-development-types";
 import { visibleOrRuntimeNumber } from "./runner-persistent-install-evaluation";
 
-/** Generic draw setup cannot count a held answer as retained after a shuffle. */
-export function recyclingRisksFundableCoverage(
+/** A generic shuffle can strand both a ready payout and a held ICE answer. */
+export function shouldDeferGenericRecycling(
   params: EvaluateRunnerHandDevelopmentParams,
   context: CardContext,
 ): boolean {
@@ -21,13 +24,41 @@ export function recyclingRisksFundableCoverage(
   if (!source) return false;
   const recycle = runnerRecycleDrawProjectionStatus(source, action);
   if (recycle.status !== "guaranteed") return false;
-  const { stackBefore, netStackDelta } = recycle.projection;
+  const { stackBefore, netStackDelta, netHandDelta } = recycle.projection;
   if (stackBefore + netStackDelta === 0) return false;
+
+  const own = params.input.playerView.own;
+  // Spending an excess card on a free fixed payout first leaves the recycle
+  // available. The next decision owns whether to shuffle the resulting heap.
+  if (
+    netHandDelta < 0 &&
+    source.costProfile.clickCost === 1 &&
+    own.clicks >= 2 &&
+    params.actionCandidates?.some(
+      (c) =>
+        c.actionType === "play_event" &&
+        c.sourceCardInstanceId !== action.source &&
+        c.stateVersion === action.expiresAtStateVersion &&
+        own.gripOrHq.some(
+          (card) => card.instanceId === c.sourceCardInstanceId,
+        ) &&
+        runnerTurnLiquidityCandidateIsMaterializable(c) &&
+        typeof c.economyProjection?.netLiquidCreditGain === "number" &&
+        c.economyProjection.netLiquidCreditGain > 1 &&
+        runnerStrategicExchangeKinds(c).length === 0 &&
+        params.input.legalActions.some(
+          (a) =>
+            a.actionId === c.actionId &&
+            a.source === c.sourceCardInstanceId &&
+            actionMatchesCurrentDecision(params.input, a),
+        ),
+    )
+  )
+    return true;
 
   const need = runnerVisibleSearchCoverageNeed(params.input);
   const memory = context.memoryAvailable;
   if (!need || memory === undefined) return false;
-  const own = params.input.playerView.own;
   // This is a saving horizon, not a promise of an install action this turn.
   const budget =
     own.credits +

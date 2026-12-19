@@ -12,7 +12,7 @@ import fixture from "./fixtures/wartungsfenster-test-decks.json";
 
 const runnerId = (id: number) => (id === 686 ? 313 : id === 687 ? 217 : id);
 
-function resetNeed(clicks: number, wall: boolean, grip: number) {
+function resetNeed(clicks: number, wall: boolean, grip: number, cash = false) {
   const { runner, corp } = fixture.decks;
   const state = toRunnerTurn(
     createGameAfterSetup({
@@ -36,7 +36,9 @@ function resetNeed(clicks: number, wall: boolean, grip: number) {
     .withRunnerCardInGrip(217)
     .withRunnerCardInGrip(643)
     .withRunnerCardInGrip(644);
-  if (grip === 5) builder.withRunnerCardInGrip(650);
+  if (grip >= 5) builder.withRunnerCardInGrip(cash ? 309 : 650);
+  if (grip >= 6) builder.withRunnerCardInGrip(647);
+  if (grip === 7) builder.withRunnerCardInGrip(653);
   if (wall) builder.withRezzedCorpIceOnServer("rd", 491);
   expect(validateGameState(state).ok).toBe(true);
   const input = buildAiDecisionInput(state, "runner", {
@@ -72,3 +74,10 @@ it.each([4, 5])(
     expect(resetNeed(2, false, size)).not.toBe("none");
   },
 );
+
+it("keeps a free payout usable before a shrinking generic shuffle", () => {
+  expect(resetNeed(3, false, 7, true)).toBe("none");
+  expect(resetNeed(1, false, 7, true)).not.toBe("none");
+  expect(resetNeed(3, false, 7)).not.toBe("none");
+  expect(resetNeed(3, false, 5, true)).not.toBe("none");
+});
