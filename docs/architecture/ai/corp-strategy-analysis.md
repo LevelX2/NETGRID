@@ -1165,6 +1165,15 @@ Geldklicks unter den Gesamtkosten liegen. `budget.conversion` enthält
 die separate Einschätzung des Projekts. Sie kann vor der Installation
 noch vom aufgedruckten Bedarf ausgehen. Beide Angaben überlappen sich.
 
+Für die ausgewählte Zugfolge prüft der
+[Wertungsplaner](../../../packages/ai/src/corp/score/score-development-projection.ts)
+auch den Zeitpunkt der Wertung. Bei einem bestätigten Abschluss im laufenden
+Zug kann der gewöhnliche Entwicklungspfad über den nächsten Runner-Zug
+hinweg nur dem Ortsvergleich dienen. Die Ressourcenprognose endet dann
+zunächst nach der aktuellen Installation oder Entwicklung. Die KI bindet
+die beschleunigende Aktion in der nächsten Entscheidung an das neue Angebot.
+Das gilt auch für eine Wertung, mit der die Korp die Partie gewinnt.
+
 Die [kontrollierte Gegenprobe](../../../packages/ai/src/simulation/corp-two-scoring-sites.native.test.ts)
 beginnt mit der Wertung von Konzernkrieg in `r2`. Nach dem Zugwechsel
 wird dieselbe Stellung einmal mit fortgeführter und einmal mit entfernter
