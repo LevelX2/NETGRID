@@ -2,10 +2,17 @@ import { InvalidLobbyOptions } from "./lobby-access";
 import { configuredIssueReporter, type IssueReporter } from "./issue-reporter";
 import {
   configuredInvitationMailer,
+  configuredAccountMailer,
+  type AccountMailConfig,
   isMailRequest,
   type InvitationMailer,
 } from "./invitation-mail";
-import { isLobbyOptions, isLobbyPin, isRulesFormatId } from "@netgrid/shared";
+import {
+  isInvitationAddress,
+  isLobbyOptions,
+  isLobbyPin,
+  isRulesFormatId,
+} from "@netgrid/shared";
 import {
   createServer,
   type IncomingMessage,
@@ -242,6 +249,7 @@ export type NetgridServerHandle = {
 export type NetgridServerOptions = {
   issueReporter?: IssueReporter | undefined;
   invitationMailer?: InvitationMailer | undefined;
+  accountMailer?: AccountMailConfig | undefined;
   deploymentConfig?: DeploymentConfig;
   rateLimiter?: FixedWindowRateLimiter;
   connectionAudit?: ConnectionAuditLogger;
@@ -1049,6 +1057,14 @@ export function createNetgridHttpServer(
       new JsonFileMaintenanceCredentialStore(maintenanceAuthPathFromEnv()),
     );
   const accountAuth = options.accountAuth;
+  if (options.accountMailer) {
+    if (!accountAuth || deploymentConfig.profile !== "private_internet")
+      throw Error("invalid_account_email_config");
+    accountAuth.enableEmail(
+      options.accountMailer.send,
+      options.accountMailer.mode,
+    );
+  }
   const accountDecks = options.accountDecks;
   const accountMatchStartPreferences = options.accountMatchStartPreferences;
   const accountUiPreferences = options.accountUiPreferences;
@@ -1187,6 +1203,10 @@ export async function startNetgridServer(
 ): Promise<NetgridServerHandle & { url: string; bindUrl: string }> {
   const deploymentConfig = loadDeploymentConfig();
   const invitationMailer = configuredInvitationMailer(deploymentConfig);
+  const accountMailer = configuredAccountMailer(
+    deploymentConfig.profile,
+    invitationMailer,
+  );
   const service = options.service ?? defaultService(deploymentConfig);
   try {
     await service.warmUpAiWorker();
@@ -1199,6 +1219,7 @@ export async function startNetgridServer(
   const handle = createNetgridHttpServer(service, {
     deploymentConfig,
     invitationMailer,
+    accountMailer,
     issueReporter,
     accountAuth: options.accountAuth ?? createConfiguredAccountAuth(),
     accountDecks,
@@ -1467,6 +1488,10 @@ async function routeHttp(
       response.setHeader("cache-control", "no-store");
       sendJson(response, 200, {
         ...policy,
+        ...(deploymentConfig.profile === "private_internet" &&
+        policy.mode === "invite_only"
+          ? { accountEmailMode: accountAuth.email?.mode ?? "off" }
+          : {}),
         ...(issueReporter && deploymentConfig.profile === "private_internet"
           ? { issueReportingEnabled: true }
           : {}),
@@ -1496,6 +1521,128 @@ async function routeHttp(
     ) {
       sendJson(response, 409, accountFlowUnavailablePayload());
       return;
+    }
+
+    if (url.pathname.startsWith("/api/account/email/")) {
+      response.setHeader("cache-control", "no-store");
+      if (!accountAuth?.email)
+        return sendJson(response, 404, accountFlowUnavailablePayload());
+      if (
+        url.pathname === "/api/account/email/status" &&
+        request.method === "GET"
+      ) {
+        const auth = await ensureAccountAuthenticated(
+          response,
+          request,
+          accountAuth,
+        );
+        if (!auth) return;
+        return sendJson(response, 200, {
+          verified: Boolean(
+            await accountAuth.verifiedEmail(auth.account.accountId),
+          ),
+        });
+      }
+      if (
+        request.method !== "POST" ||
+        !ensureAccountOrigin(response, request, deploymentConfig)
+      ) {
+        if (request.method !== "POST")
+          sendJson(response, 405, accountRequestRejectedPayload());
+        return;
+      }
+      if (
+        !checkRateLimit(
+          response,
+          rateLimiter,
+          "account_email",
+          request,
+          deploymentConfig,
+          "account-email",
+        )
+      )
+        return;
+      const body = await readJson(request);
+      const email = isInvitationAddress(body.email)
+        ? body.email.toLowerCase()
+        : "";
+      const token = typeof body.token === "string" ? body.token : "";
+      if (
+        url.pathname === "/api/account/email/verify" ||
+        url.pathname === "/api/account/email/forgot"
+      ) {
+        if (!email)
+          return sendJson(response, 400, accountRequestRejectedPayload());
+        const verify = url.pathname.endsWith("/verify");
+        if (
+          verify &&
+          (!/^[A-Za-z0-9_-]{43}$/.test(token) ||
+            (await accountAuth.inspectInvite(token))?.expiresAt !== null)
+        )
+          return sendJson(response, 404, accountOneTimeTokenInvalidPayload());
+        // Keep account lookup and SMTP latency out of the public response.
+        sendJson(response, 202, { accepted: true });
+        const mail = accountAuth.email;
+        setImmediate(() => {
+          const job = verify
+            ? mail.registration(
+                accountAuth.sessions.hashOneTimeToken("invite", token),
+                email,
+              )
+            : accountAuth.requestRecovery(email);
+          void job.catch(() => console.error("account_email_delivery_failed"));
+        });
+        return;
+      }
+      if (
+        url.pathname === "/api/account/email/bind" ||
+        url.pathname === "/api/account/email/confirm"
+      ) {
+        const auth = await ensureAccountMutationAccess(
+          response,
+          request,
+          deploymentConfig,
+          accountAuth,
+        );
+        if (!auth) return;
+        const id = auth.account.accountId;
+        if (url.pathname.endsWith("/confirm")) {
+          if (
+            !/^\d{8}$/.test(token) ||
+            !(await accountAuth.email.confirm(id, token))
+          )
+            return sendJson(response, 400, accountOneTimeTokenInvalidPayload());
+          return sendJson(response, 200, { verified: true });
+        }
+        if (!email || typeof body.password !== "string")
+          return sendJson(response, 400, accountRequestRejectedPayload());
+        if (!(await accountAuth.requestBinding(id, body.password, email)))
+          return sendJson(response, 401, accountInvalidCredentialsPayload());
+        return sendJson(response, 202, { accepted: true });
+      }
+      if (url.pathname === "/api/account/email/activate") {
+        try {
+          const accepted = await accountAuth.acceptInvite({
+            inviteToken: "",
+            verificationToken: token,
+            loginName: typeof body.loginName === "string" ? body.loginName : "",
+            password: typeof body.password === "string" ? body.password : "",
+          });
+          if (!accepted)
+            return sendJson(response, 404, accountOneTimeTokenInvalidPayload());
+          return setAccountSessionResponse(
+            response,
+            request,
+            deploymentConfig,
+            accepted,
+          );
+        } catch (error) {
+          const payload = accountInputErrorPayload(error);
+          if (payload) return sendJson(response, 400, payload);
+          throw error;
+        }
+      }
+      return sendJson(response, 404, accountFlowUnavailablePayload());
     }
 
     if (url.pathname === "/api/account/profiles" && request.method === "GET") {
@@ -1882,7 +2029,9 @@ async function routeHttp(
     const resetAcceptRoute = /^\/api\/account\/resets\/([^/]+)\/accept$/.exec(
       url.pathname,
     );
-    if (resetAcceptRoute && request.method === "POST") {
+    const emailReset =
+      url.pathname === "/api/account/resets/accept" && accountAuth?.email;
+    if ((resetAcceptRoute || emailReset) && request.method === "POST") {
       if (!accountAuth)
         return sendJson(response, 503, accountUnavailablePayload());
       if (!ensureAccountOrigin(response, request, deploymentConfig)) return;
@@ -1900,7 +2049,11 @@ async function routeHttp(
       const body = await readJson(request);
       try {
         const accepted = await accountAuth.acceptReset({
-          resetToken: decodeURIComponent(resetAcceptRoute[1] ?? ""),
+          resetToken: resetAcceptRoute
+            ? decodeURIComponent(resetAcceptRoute[1] ?? "")
+            : typeof body.token === "string"
+              ? body.token
+              : "",
           newPassword:
             typeof body.newPassword === "string" ? body.newPassword : "",
         });
@@ -5515,6 +5668,7 @@ function isInviteOnlyAccountRoute(
   method: string | undefined,
 ): boolean {
   return (
+    pathname.startsWith("/api/account/email/") ||
     pathname.startsWith("/api/account/invites/") ||
     pathname.startsWith("/api/account/resets/") ||
     pathname.startsWith("/api/account/admin/") ||

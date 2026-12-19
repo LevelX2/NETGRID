@@ -247,18 +247,32 @@ export type AccountStorage = {
   loadInviteByTokenHash(
     inviteTokenHash: string,
   ): Promise<AccountInviteRecord | undefined>;
+  verifiedEmail(accountId: string): Promise<string | undefined>;
+  emailOwner(email: string): Promise<string | undefined>;
+  verifyEmail(
+    accountId: string,
+    version: number,
+    email: string,
+    now: string,
+  ): Promise<boolean>;
+  rotatePassword(
+    account: AccountRecord,
+    credential: AccountPasswordCredentialRecord,
+    now: string,
+    resetId?: string,
+  ): Promise<boolean>;
   registerInvitedPlayer(
     inviteId: string,
     account: AccountRecord,
     credential: AccountPasswordCredentialRecord,
     usedAt: string,
+    email?: string,
   ): Promise<"registered" | "unavailable" | "taken">;
   claimInvite(inviteId: string, usedAt: string): Promise<boolean>;
   saveResetToken(reset: AccountResetTokenRecord): Promise<void>;
   loadResetTokenByHash(
     resetTokenHash: string,
   ): Promise<AccountResetTokenRecord | undefined>;
-  claimResetToken(resetId: string, usedAt: string): Promise<boolean>;
   deleteAccountPrivateData(account: AccountRecord): Promise<void>;
   close?(): void;
 };
@@ -524,7 +538,9 @@ export class InMemoryAccountStorage implements AccountStorage {
     account: AccountRecord,
     credential: AccountPasswordCredentialRecord,
     usedAt: string,
+    email?: string,
   ) {
+    if (email && this.emails.has(email)) return "unavailable" as const;
     const invite = this.invites.get(inviteId);
     if (
       !invite ||
@@ -545,6 +561,7 @@ export class InMemoryAccountStorage implements AccountStorage {
       return "taken" as const;
     this.accounts.set(account.accountId, clone(account));
     this.passwordCredentials.set(account.accountId, clone(credential));
+    if (email) this.emails.set(email, account.accountId);
     this.invites.set(inviteId, {
       ...invite,
       usedAt,
@@ -580,20 +597,66 @@ export class InMemoryAccountStorage implements AccountStorage {
     return resetToken ? clone(resetToken) : undefined;
   }
 
-  async claimResetToken(resetId: string, usedAt: string): Promise<boolean> {
-    const resetToken = this.resetTokens.get(resetId);
+  private readonly emails = new Map<string, string>();
+
+  async verifiedEmail(id: string) {
+    return [...this.emails].find(([, owner]) => owner === id)?.[0];
+  }
+  async emailOwner(email: string) {
+    return this.emails.get(email);
+  }
+  async verifyEmail(id: string, version: number, email: string, _now: string) {
+    const current = this.accounts.get(id);
     if (
-      !resetToken ||
-      resetToken.usedAt ||
-      resetToken.revokedAt ||
-      Date.parse(resetToken.expiresAt) <= Date.parse(usedAt)
+      current?.status !== "active" ||
+      current.credentialVersion !== version ||
+      this.emails.has(email) ||
+      [...this.emails.values()].includes(id)
     )
       return false;
-    this.resetTokens.set(resetId, { ...resetToken, usedAt });
+    this.emails.set(email, id);
+    return true;
+  }
+  async rotatePassword(
+    account: AccountRecord,
+    credential: AccountPasswordCredentialRecord,
+    now: string,
+    resetId?: string,
+  ) {
+    const id = account.accountId;
+    const current = this.accounts.get(id);
+    if (
+      current?.status !== "active" ||
+      current.credentialVersion !== account.credentialVersion
+    )
+      return false;
+    if (resetId) {
+      const token = this.resetTokens.get(resetId);
+      if (
+        !token ||
+        token.targetAccountId !== id ||
+        token.revokedAt ||
+        token.usedAt ||
+        token.expiresAt <= now
+      )
+        return false;
+      token.usedAt = now;
+    }
+    for (const token of this.resetTokens.values())
+      if (token.targetAccountId === id && !token.usedAt && !token.revokedAt)
+        token.revokedAt = now;
+    this.passwordCredentials.set(id, clone(credential));
+    this.accounts.set(id, {
+      ...current,
+      credentialVersion: current.credentialVersion + 1,
+      updatedAt: now,
+    });
     return true;
   }
 
   async deleteAccountPrivateData(account: AccountRecord): Promise<void> {
+    for (const [email, id] of this.emails)
+      if (id === account.accountId) this.emails.delete(email);
     this.passwordCredentials.delete(account.accountId);
     for (const [credentialId, credential] of this.credentials)
       if (credential.accountId === account.accountId)
@@ -1098,8 +1161,16 @@ export class SqliteAccountStorage implements AccountStorage {
     account: AccountRecord,
     credential: AccountPasswordCredentialRecord,
     usedAt: string,
+    email?: string,
   ) {
     return runSqliteTransaction(this.db, () => {
+      if (
+        email &&
+        this.db
+          .prepare("SELECT 1 FROM account_verified_emails WHERE email=?")
+          .get(email)
+      )
+        return "unavailable" as const;
       if (
         this.db
           .prepare(
@@ -1116,6 +1187,12 @@ export class SqliteAccountStorage implements AccountStorage {
       if (!used.changes) return "unavailable" as const;
       this.writeAccount(account);
       this.writePasswordCredential(credential);
+      if (email)
+        this.db
+          .prepare(
+            "INSERT INTO account_verified_emails(account_id,email,verified_at) VALUES(?,?,?)",
+          )
+          .run(account.accountId, email, usedAt);
       this.db
         .prepare(
           "UPDATE account_registration_invites SET redeemed_by_account_id=? WHERE invite_id=?",
@@ -1172,21 +1249,75 @@ export class SqliteAccountStorage implements AccountStorage {
     return row ? resetTokenFromRow(row) : undefined;
   }
 
-  async claimResetToken(resetId: string, usedAt: string): Promise<boolean> {
-    const result = runSqliteStorageOperation(() =>
+  async verifiedEmail(id: string) {
+    return this.db
+      .prepare("SELECT email FROM account_verified_emails WHERE account_id=?")
+      .get(id)?.email as string | undefined;
+  }
+  async emailOwner(email: string) {
+    return this.db
+      .prepare("SELECT account_id FROM account_verified_emails WHERE email=?")
+      .get(email)?.account_id as string | undefined;
+  }
+  async verifyEmail(id: string, version: number, email: string, now: string) {
+    return runSqliteStorageOperation(
+      () =>
+        Number(
+          this.db
+            .prepare(
+              "INSERT INTO account_verified_emails(account_id,email,verified_at) SELECT account_id,?,? FROM accounts WHERE account_id=? AND status='active' AND credential_version=? ON CONFLICT DO NOTHING",
+            )
+            .run(email, now, id, version).changes,
+        ) === 1,
+    );
+  }
+  async rotatePassword(
+    account: AccountRecord,
+    credential: AccountPasswordCredentialRecord,
+    now: string,
+    resetId?: string,
+  ) {
+    const id = account.accountId;
+    return runSqliteTransaction(this.db, () => {
+      if (
+        !this.db
+          .prepare(
+            "SELECT 1 FROM accounts WHERE account_id=? AND status='active' AND credential_version=?",
+          )
+          .get(id, account.credentialVersion)
+      )
+        return false;
+      if (
+        resetId &&
+        !this.db
+          .prepare(
+            "UPDATE account_reset_tokens SET used_at=? WHERE reset_id=? AND target_account_id=? AND used_at IS NULL AND revoked_at IS NULL AND expires_at>?",
+          )
+          .run(now, resetId, id, now).changes
+      )
+        return false;
       this.db
         .prepare(
-          "UPDATE account_reset_tokens SET used_at = ? WHERE reset_id = ? AND used_at IS NULL AND revoked_at IS NULL AND expires_at > ?",
+          "UPDATE account_reset_tokens SET revoked_at=? WHERE target_account_id=? AND revoked_at IS NULL AND used_at IS NULL",
         )
-        .run(usedAt, resetId, usedAt),
-    );
-    return Number(result.changes) === 1;
+        .run(now, id);
+      this.writePasswordCredential(credential);
+      this.db
+        .prepare(
+          "UPDATE accounts SET credential_version=credential_version+1,updated_at=? WHERE account_id=?",
+        )
+        .run(now, id);
+      return true;
+    });
   }
 
   async deleteAccountPrivateData(account: AccountRecord): Promise<void> {
     runSqliteTransaction(this.db, () => this.eraseAccount(account));
   }
   private eraseAccount(account: AccountRecord) {
+    this.db
+      .prepare("DELETE FROM account_verified_emails WHERE account_id=?")
+      .run(account.accountId);
     this.db
       .prepare("DELETE FROM account_series_results WHERE account_id = ?")
       .run(account.accountId);
@@ -1503,7 +1634,10 @@ export class AccountSessionService {
       .digest("base64url");
   }
 
-  hashOneTimeToken(purpose: "invite" | "reset", value: string): string {
+  hashOneTimeToken(
+    purpose: "invite" | "reset" | "email",
+    value: string,
+  ): string {
     return `sha256:${createHmac("sha256", this.tokenSalt).update(`account-${purpose}:${value}`).digest("hex")}`;
   }
 

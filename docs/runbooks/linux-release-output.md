@@ -148,8 +148,8 @@ beschreibt die atomare Speicherung von Zustand und Historie.
 Für den öffentlichen Zugang `scripts/linux/private-access/contabo.conf`
 als `/etc/netgrid/nginx.conf` installieren. Die Datei `nginx.conf` im
 Quellverzeichnis beschreibt den früheren Tunnelbetrieb. HTML, CSS und JS
-liegen unter `/opt/netgrid/private-access/`. Die Startseite und die
-Codeeinlösung sind öffentlich. Die Spieloberfläche braucht eine Anmeldung.
+liegen unter `/opt/netgrid/private-access/`. Öffentlich sind die Startseite, `/account-access`,
+die Zugangsrichtlinie sowie die Anmelde-, Einlöse- und Mailanforderungen. Die Spieloberfläche braucht eine Anmeldung.
 
 Für Startmotiv und Schriftzug verwenden Anmeldung und Webclient exakt
 dieselben [versionierten Adressen](../../apps/web/lib/shell-images.json).
@@ -450,7 +450,19 @@ Environment=NETGRID_SMTP_HOST=127.0.0.1
 Environment=NETGRID_SMTP_PORT=25
 Environment=NETGRID_SMTP_FROM=einladung@netgrid-game.de
 Environment=NETGRID_SMTP_BOUNCE=bounces@netgrid-game.de
+Environment=NETGRID_ACCOUNT_EMAIL=optional
 ```
+
+Für [E-Mail-Bestätigung und Passwort-Wiederherstellung](account-alpha-operations.md#e-mail-bestätigung-und-passwort-vergessen)
+gibt der NETGRID-VPS mit `optional` den Spielern die Wahl. `required` verlangt
+bei der Registrierung eine bestätigte Adresse. `off` oder eine fehlende
+Variable lässt bei eingerichtetem SMTP nur den Einladungsversand aktiv.
+Beim Wechsel zuerst den Servercode, die Anmeldedateien, die nginx-Vorlage
+und das externe Werkzeug `spielerbackup.py` gemeinsam einplanen. Vor dem
+Neuladen die nginx-Konfiguration mit `nginx -t -c /etc/netgrid/nginx.conf`
+prüfen. Die Kontomails erst einschalten, wenn alle Komponenten bereit sind.
+Anschließend mit einem Testkonto die Registrierung, die erneute Anforderung,
+den Passwortwechsel und die Ablehnung eines verbrauchten Links prüfen.
 
 Nach Übernahme des Drop-ins systemd neu laden und den Spielserver beim
 Versionswechsel neu starten. Ohne diese Einstellungen bleibt der Versand
@@ -487,8 +499,10 @@ den Stand zum nächsten erfolgreichen Abruf enthalten.
   zeigen das letzte lokale Ergebnis. Den OneDrive-Synchronisierungsstatus
   getrennt prüfen.
 - Der Export liest das SQLite-Schema 13 in einer Transaktion und baut im
-  Arbeitsspeicher eine neue Datenbank aus fünf Tabellen auf. Sie enthält
-  bestehende Passwortkonten samt Rollen, Passwortprüfwerten, persönlichen
+  Arbeitsspeicher eine neue Datenbank aus sechs Tabellen auf. Bisherige
+  Archive aus fünf Tabellen bleiben ohne E-Mail-Zuordnung lesbar.
+  Die aktuelle Sicherung enthält bestehende Passwortkonten samt Rollen,
+  Passwortprüfwerten, bestätigten E-Mail-Adressen, persönlichen
   Decks, Start- und Oberflächeneinstellungen. Ausstehende Einladungen,
   gelöschte Datensätze, Sitzungen, Reset-Codes, Gastdecks, Spielergebnisse,
   Partien, Replays und Debugdaten sind ausgeschlossen.

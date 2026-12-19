@@ -198,7 +198,7 @@ sich nur einmal einlösen.
 ## Sicherheitsverhalten
 
 - Im Deploymentprofil `private_internet` ist die Registrierung nur mit
-  gültiger Einladung möglich. Eine E-Mail-Adresse ist nicht erforderlich.
+  gültiger Einladung möglich. Bei `NETGRID_ACCOUNT_EMAIL=required` muss der Spieler zusätzlich seine E-Mail-Adresse bestätigen.
 - Browser erhalten den Session-Rohwert ausschließlich als `HttpOnly`-Cookie.
 - Login-, Invite- und Resetmutationen verlangen eine erlaubte Origin;
   eingeloggte Mutationen zusätzlich `X-NETGRID-CSRF`.
@@ -228,7 +228,8 @@ Vor einer SQLite-Schemamigration erzeugt die autoritative Storage-Kette ein
 Backup im konfigurierten Backupverzeichnis. Für manuelle Sicherung und Restore
 gelten dieselben konsistenten SQLite-Regeln wie im Storage-Runbook; die Tabellen
 `accounts`, `account_password_credentials`, `account_sessions`,
-`account_invites`, `account_registration_invites`, `account_reset_tokens`, `account_decks`,
+`account_invites`, `account_registration_invites`, `account_verified_emails`,
+`account_reset_tokens`, `account_decks`,
 `account_match_participants`, `account_game_results` und
 `account_series_results` müssen gemeinsam gesichert werden.
 
@@ -351,8 +352,9 @@ Empfängeradresse angeben und **Einladung per E-Mail senden** wählen.
 Ohne SMTP-Konfiguration bleibt der manuelle Ablauf verfügbar.
 Die Mail enthält den Link und denselben Einmalcode als Text. Die Sprache
 folgt der Oberfläche des einladenden Administrators (DE/EN/FR).
-Die private Notiz bleibt in der Verwaltung. Ein Link ist übertragbar und
-die Registrierung prüft keinen Besitz der Empfängeradresse.
+Die private Notiz bleibt in der Verwaltung. Der Link bleibt übertragbar.
+Bei aktivierter Bestätigung wählt der Spieler die Adresse für sein Konto
+selbst. Sie kann von der ursprünglichen Empfängeradresse abweichen.
 
 Die Administration legt die Einladung wie beim Kopieren an. Danach
 übergibt sie den Code, die Adresse und die Sprache im JSON-Body an
@@ -369,7 +371,7 @@ erneut senden. Wenn die Bestätigung unterwegs verloren ging, kann der
 Empfänger zwei Mails mit demselben Einmalcode erhalten. Der Code bleibt
 nur bis zur ersten erfolgreichen Registrierung verwendbar. Nach Verlassen
 der Ansicht steht der Rohwert wie bisher nicht mehr zur Verfügung.
-NETGRID speichert die Adresse weder im Konto noch in der Einladung.
+Der Einladungsversand selbst speichert keine Empfängeradresse.
 Die beteiligten Mailserver können sie in Warteschlangen und Logs führen.
 
 Für den Spielserver sind `NETGRID_SMTP_HOST`, `NETGRID_SMTP_PORT` und
@@ -383,10 +385,66 @@ bricht den Serverstart mit `invalid_invitation_mail_config` ab.
 Die [VPS-Einstellungen](linux-release-output.md#postfix-für-einladungen)
 verwenden den lokalen Postfix ohne SMTP-Passwort.
 
-## Noch nicht enthalten
+## E-Mail-Bestätigung und Passwort vergessen
 
-Diese Alpha besitzt weder E-Mail-Verifikation noch
-Self-Service-Recovery, Passkeys oder Zwei-Faktor-Authentisierung. Ein
-verlorenes Spielerpasswort wird lokal durch Maintenance zurückgesetzt. Eine
-Selbstregistrierung außerhalb des lokalen Deploymentprofils darf erst in
-einer späteren, separat gegateten Stufe aktiviert werden.
+Im Profil `private_internet` mit `invite_only` wählt der Betreiber mit
+`NETGRID_ACCOUNT_EMAIL` einen der folgenden Modi.
+
+| Wert | Registrierung mit Einladung | Passwort zurücksetzen |
+| --- | --- | --- |
+| `off` (Standard) | Nur Spielername und Passwort | Über die Administration |
+| `optional` (NETGRID-VPS) | Adresse frei wählbar oder **Ohne E-Mail weiter** | Mit bestätigter Adresse selbst, sonst über die Administration |
+| `required` | Bestätigung vor dem Anlegen des Kontos erforderlich | Mit bestätigter Adresse selbst oder über die Administration |
+
+Ein Moduswechsel löscht keine Adressen. Bestehende Konten behalten Zugang.
+In beiden aktiven Modi können sie nachträglich eine Adresse bestätigen.
+Die Einladungsmail ist unabhängig von dieser Auswahl konfigurierbar.
+
+Dazu die [Linux-Anmeldung und den Mailversand](linux-release-output.md#postfix-für-einladungen)
+gemeinsam aktualisieren. Ein unbekannter Wert oder die Aktivierung ohne
+SMTP bzw. außerhalb des Internetprofils bricht den Start ab. Lokal bleibt
+die Passwortverwaltung bei der Administration.
+
+- **Registrierung mit E-Mail** – Einladung öffnen, Adresse angeben und den Link in
+  der E-Mail innerhalb von 30 Minuten öffnen. Spielername und Passwort
+  werden erst dort festgelegt. Die Einladung bleibt bis zur erfolgreichen
+  Registrierung verfügbar. Eine neue Versandanforderung nach Ablauf der
+  Wartefrist entwertet den vorherigen Bestätigungslink. Bei Versandfehlern
+  die ursprüngliche Einladung erneut öffnen.
+- **Bestehende Konten** – Die Anmeldung bleibt möglich. Unter **Sicherheit**
+  die Adresse und das aktuelle Passwort eingeben und den achtstelligen
+  Code innerhalb von 15 Minuten bestätigen. Nach fünf Fehlversuchen ist ein
+  neuer Code erforderlich. Eine bestätigte Adresse gehört zu genau einem
+  Konto. Die Oberfläche zeigt den Bestätigungsstatus. Ein Adresswechsel
+  ist in diesem Ablauf nicht vorgesehen.
+- **Passwort vergessen?** – Auf der Anmeldeseite die bestätigte Adresse
+  eingeben. Die Antwort bleibt auch bei unbekannten oder gesperrten
+  Konten gleich. Nur aktive Konten mit bestätigter Adresse erhalten einen
+  einmaligen Link für eine Stunde. Nach dem Passwortwechsel verfallen
+  sämtliche offenen Rücksetzlinks und Sitzungen. Die Bestätigungsmail
+  enthält kein Passwort. Danach erneut anmelden. Bei fehlendem Zugriff
+  auf das Postfach bleibt der Reset durch die Administration möglich.
+
+Die Mail-Links nutzen `NETGRID_WEB_BASE_URL` und `/account-access` mit
+einem URL-Fragment. Der Browser entfernt das Fragment und sendet den
+Nachweis erst beim Absenden im POST-Body. Das Öffnen eines Links allein
+ändert keine Kontodaten. Die deutschsprachige Anmeldeseite und die
+Kontomails verwenden denselben SMTP-Dienst wie die Einladungen.
+
+Die Adressen werden in Kleinschreibung mit Konto-ID und Zeitpunkt in
+`account_verified_emails` gespeichert. Sie gehören zum eigenen Datenexport
+und werden bei der Kontolöschung entfernt. Bestätigungsnachweise liegen
+als HMAC zusammen mit der beantragten Adresse nur im Serverprozess.
+Nach einem Neustart eine neue Bestätigung anfordern. Rücksetzlinks
+verwenden die vorhandene Tabelle `account_reset_tokens`.
+
+Pro Adresse und Zweck gelten mindestens 60 Sekunden Abstand und höchstens
+vier Anfragen in einer Stunde, bei der Bestätigung zusätzlich pro Einladung
+bzw. Konto. Die Versandgrenzen gelten pro Serverprozess. Das private
+Ratenlimit erlaubt zehn POST-Anfragen unter `/api/account/email/` pro
+Client und Minute. Eine angenommene Anforderung garantiert keine Zustellung.
+Im Serverprotokoll nach `account_email_delivery_failed`,
+`account_email_binding_failed` oder `account_password_notification_failed`
+suchen. Weitere Zustellhinweise liefert das lokale Postfix-Protokoll.
+
+Passkeys und Zwei-Faktor-Authentisierung sind weiterhin offen.

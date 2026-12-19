@@ -633,6 +633,11 @@ export function configureSqliteConnection(
 }
 
 const ACCOUNT_REGISTRATION_INVITE_SCHEMA = `
+  CREATE TABLE IF NOT EXISTS account_verified_emails (
+    account_id TEXT PRIMARY KEY REFERENCES accounts(account_id) ON DELETE CASCADE,
+    email TEXT NOT NULL UNIQUE,
+    verified_at TEXT NOT NULL
+  );
   CREATE TABLE IF NOT EXISTS account_registration_invites (
     invite_id TEXT PRIMARY KEY,
     invite_token_hash TEXT NOT NULL UNIQUE,

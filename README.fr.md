@@ -181,7 +181,7 @@ Un compte donne aussi accès aux fonctions suivantes.
 
 Les comptes sont volontairement séparés des capacités de match. Un cookie de compte n’autorise ni une action de jeu, ni l’entrée dans un match, ni la reconnexion à un match.
 
-Les administrateurs peuvent copier un lien à usage unique ou, si SMTP est configuré, [envoyer une invitation par e-mail](docs/runbooks/account-alpha-operations.md#einladungen-per-e-mail) avec le lien et le code. La première personne qui utilise l’invitation obtient l’accès. NETGRID ne vérifie pas l’adresse du destinataire à l’inscription. Les administrateurs réinitialisent les mots de passe.
+Les administrateurs peuvent copier un lien à usage unique ou, si SMTP est configuré, [envoyer une invitation par e-mail](docs/runbooks/account-alpha-operations.md#einladungen-per-e-mail) avec le lien et le code. La première personne qui utilise l’invitation obtient l’accès. Les serveurs privés peuvent activer [la confirmation de l’adresse e-mail et la récupération du mot de passe](docs/runbooks/account-alpha-operations.md#e-mail-bestätigung-und-passwort-vergessen). Les joueurs choisissent l’adresse à confirmer. Les joueurs déjà inscrits peuvent l’ajouter dans **Sécurité**.
 
 ### Replays et analyse
 
@@ -419,7 +419,7 @@ NETGRID ne fournit actuellement pas :
 - d’administration de tournois ;
 - d’outils publics de modération ;
 - d’inscription publique autonome ;
-- de récupération automatique du mot de passe, de vérification par e-mail, de clés d’accès ou d’authentification à deux facteurs
+- de clés d’accès ou d’authentification à deux facteurs
 - d’illustrations officielles de cartes incluses ;
 - de garantie de compatibilité pour les données d’exécution de la préversion.
 
