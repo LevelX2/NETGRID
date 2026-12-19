@@ -57,8 +57,7 @@
 .activeMatchWorkspace.workspaceSurface {
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
-  background: url("/backgrounds/netgrid-startscreen-cyberworld.png") center /
-    cover no-repeat;
+  background: var(--world-image) center / cover no-repeat;
 }
 .setup.v07Entry > .entryTabs,
 .activeWorkspaceNav:not(.compact) {

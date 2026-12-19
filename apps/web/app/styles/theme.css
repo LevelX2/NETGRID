@@ -188,8 +188,7 @@ select,
   left: 0;
   pointer-events: none;
   z-index: 0;
-  background: url("/backgrounds/netgrid-startscreen-cyberworld.png") center
-    center / cover no-repeat;
+  background: var(--world-image) center center / cover no-repeat;
 }
 
 .setup.v07Entry::after {

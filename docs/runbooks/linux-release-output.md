@@ -124,12 +124,12 @@ Der frühere Windows-Starter und der lokale Vertrauenseintrag für
 unabhängig vom Browser.
 Der lokale Windows-Entwicklungsbetrieb bleibt getrennt.
 
-| Dienst | Bindung auf dem VPS | Aufgabe |
-| --- | --- | --- |
-| nginx | TCP 80 und 443, IPv4 und IPv6 | ACME-Prüfung, Weiterleitung auf HTTPS, Anmeldung, WebSocket-Upgrade |
-| nginx | 127.0.0.1:18443 | VPS-interner Healthcheck und Weiterleitung |
-| netgrid-web | 127.0.0.1:19124 | Next.js, Kartenkatalog, Kartenbilder und Deckeditor |
-| netgrid-server | 127.0.0.1:19125 | Spiel, Konten, Standarddecks, Replays und `/ws` |
+| Dienst         | Bindung auf dem VPS           | Aufgabe                                                             |
+| -------------- | ----------------------------- | ------------------------------------------------------------------- |
+| nginx          | TCP 80 und 443, IPv4 und IPv6 | ACME-Prüfung, Weiterleitung auf HTTPS, Anmeldung, WebSocket-Upgrade |
+| nginx          | 127.0.0.1:18443               | VPS-interner Healthcheck und Weiterleitung                          |
+| netgrid-web    | 127.0.0.1:19124               | Next.js, Kartenkatalog, Kartenbilder und Deckeditor                 |
+| netgrid-server | 127.0.0.1:19125               | Spiel, Konten, Standarddecks, Replays und `/ws`                     |
 
 Die drei Dienste starten über systemd. Das Drop-in `30-origin.conf` setzt
 für beide NETGRID-Dienste `NETGRID_WEB_BASE_URL=https://netgrid-game.de`.
@@ -150,6 +150,20 @@ als `/etc/netgrid/nginx.conf` installieren. Die Datei `nginx.conf` im
 Quellverzeichnis beschreibt den früheren Tunnelbetrieb. HTML, CSS und JS
 liegen unter `/opt/netgrid/private-access/`. Die Startseite und die
 Codeeinlösung sind öffentlich. Die Spieloberfläche braucht eine Anmeldung.
+
+Für Startmotiv und Schriftzug verwenden Anmeldung und Webclient exakt
+dieselben [versionierten Adressen](../../apps/web/lib/shell-images.json).
+Bei Änderungen dieser beiden Dateien die Verweise in `_netgrid_login.html`
+und die exakten `location =`-Pfade in beiden nginx-Vorlagen gemeinsam anpassen.
+Nur diese beiden Bilder liefert nginx vor der Anmeldung als `image/webp` mit
+einem Jahr Cache-Laufzeit aus. Die Spielfeldbilder bleiben hinter der
+Sitzungsprüfung. Next.js erlaubt für die versionierten Bilder ein Jahr
+privaten Browsercache. Die Anmeldeseite selbst behält `no-store`.
+
+Nach dem Wechsel in einem frischen Firefox-Profil mit aktivem Cache prüfen,
+dass Startmotiv und Schriftzug beim Anmelden je einmal übertragen werden
+und das gewählte Spielfeld nach dem Laden vollständig erscheint.
+Ohne Sitzung müssen die Spielfeldbilder weiterhin gesperrt sein.
 
 Bei Änderungen an der [nginx-Konfiguration](../../scripts/linux/private-access/contabo.conf)
 die Zuordnung in `map $uri $target` prüfen. Selbst unter `/api/decks/`

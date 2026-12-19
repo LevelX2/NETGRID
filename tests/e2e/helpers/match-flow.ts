@@ -27,15 +27,16 @@ export async function newContextPage(
 
 export async function openApp(page: Page): Promise<void> {
   await installE2eMatchStartSettings(page);
-  await page.goto(BASE_URL);
+  await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
   await expect(page.getByTestId("setup-screen")).toBeVisible();
   if (await hasAccountSession(page)) {
     await expect(page.getByTestId("match-start-account-name")).toBeVisible();
-    await expect(page.locator(".matchStartConsole")).toHaveAttribute(
-      "aria-busy",
-      "false",
-    );
   }
+  // Guest settings also hydrate asynchronously and can overwrite an early mode selection.
+  await expect(page.locator(".matchStartConsole")).toHaveAttribute(
+    "aria-busy",
+    "false",
+  );
 }
 
 export async function createHumanVsAiGame(
@@ -239,7 +240,9 @@ export async function installFirstCorpCard(page: Page): Promise<string> {
   const cardSlots = page
     .locator(".corpHqHandPanel:not(.corpOpponentHqHandPanel) .cardSlot")
     .filter({ has: page.getByTestId("known-card") });
-  const draw = page.locator('[data-testid="action-button"][data-action-type="draw_card"]').first();
+  const draw = page
+    .locator('[data-testid="action-button"][data-action-type="draw_card"]')
+    .first();
   // In a standard Corp turn, two draws leave one click for the installation.
   for (let draws = 0; draws <= 2; draws += 1) {
     const title = await tryInstallCorpCardFromHq(page, cardSlots);
@@ -249,10 +252,15 @@ export async function installFirstCorpCard(page: Page): Promise<string> {
     await draw.click();
     await expect(cardSlots).toHaveCount(handSize + 1);
   }
-  throw new Error("No legal Corp installation found in HQ after the available draws");
+  throw new Error(
+    "No legal Corp installation found in HQ after the available draws",
+  );
 }
 
-async function tryInstallCorpCardFromHq(page: Page, cardSlots: Locator): Promise<string | null> {
+async function tryInstallCorpCardFromHq(
+  page: Page,
+  cardSlots: Locator,
+): Promise<string | null> {
   const count = await cardSlots.count();
   for (let index = count - 1; index >= 0; index -= 1) {
     const slot = cardSlots.nth(index);

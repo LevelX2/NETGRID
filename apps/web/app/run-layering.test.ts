@@ -227,22 +227,16 @@ describe("run window layering", () => {
   });
 
   it("provides a locally toggleable subdued cyberspace board background", () => {
-    expect(css).toContain("/backgrounds/cyberspace-board-background.png");
-    expect(css).toContain(
-      'background: url("/backgrounds/cyberspace-board-background.png")',
+    expect(selectorBlock(".app.activeMatch .main")).toContain(
+      "var(--board-image)",
+    );
+    expect(selectorBlock(".setup.v07Entry::before")).toContain(
+      "var(--world-image)",
     );
     expect(pageSource).toContain("cyberspaceBackgroundEnabled");
     expect(optionsPanelSource).toContain(
       'data-testid="cyberspace-background-toggle"',
     );
-    expect(
-      existsSync(
-        new URL(
-          "../public/backgrounds/cyberspace-board-background.png",
-          import.meta.url,
-        ),
-      ),
-    ).toBe(true);
   });
 
   it("keeps the access ambience visible and adds large event icons", () => {

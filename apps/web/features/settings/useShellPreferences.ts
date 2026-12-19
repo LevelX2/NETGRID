@@ -73,6 +73,7 @@ export function useShellPreferences(
   });
   return {
     colorScheme: theme.value,
+    colorSchemeLoaded: theme.loaded && theme.issue === null,
     setColorScheme: theme.setValue,
     cardDisplayMode: cards.value,
     setCardDisplayMode: cards.setValue,
