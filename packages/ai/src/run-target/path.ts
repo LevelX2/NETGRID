@@ -1338,11 +1338,21 @@ function evaluateRunnerRunPath(
     availableCredits: creditsAvailableDuringRun,
     unknownIceCount: unknownUnrezzedIceCount,
     runnerGripCount: projectedGripAfterRunAction,
+    ...(tolls.finalUnfundedToll !== undefined &&
+    !tolls.unknown &&
+    !visibleLethalIceDamage &&
+    !selfTagHandSafety
+      ? { finalUnfundedToll: tolls.finalUnfundedToll }
+      : {}),
   });
+  // At the minimum toll top-up the entire remaining general balance is
+  // consumed. The access conversion needs its own funds.
   const accessConversionFundingGap =
     agendaStealCreditRequirement === undefined
       ? undefined
-      : Math.max(0, agendaStealCreditRequirement - creditsAfterRun);
+      : tolls.fundingGap > 0
+        ? tolls.fundingGap + agendaStealCreditRequirement
+        : Math.max(0, agendaStealCreditRequirement - creditsAfterRun);
   const baseRouteQuote = {
     ...pathRouteQuote,
     fundingGap:

@@ -1,3 +1,4 @@
+import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import {
   apply as act,
   offer,
@@ -122,6 +123,24 @@ it.each([false, true])(
       const action = input.legalActions.find(
         (a) => a.actionId === chosen.actionId,
       )!;
+      if (!breaker && i === 0) {
+        const target = evaluateRunnerRunTargets({ input }).find(
+          (t) =>
+            t.targetServerId === "r1" &&
+            t.runActionProjection.sourceKind === "basic_action",
+        );
+        expect(target).toMatchObject({
+          pathPassability: "blocked_unpayable",
+          recommendation: "gain_credits_first",
+          creditsAfterRun: 0,
+          routeQuote: {
+            reachability: "conditional_access",
+            guaranteedKnownCost: 6,
+            fundingGap: 2,
+            unknownIceCount: 2,
+          },
+        });
+      }
       expect(action.type).toBe(
         i === 0 || (i === 1 && breaker)
           ? "repair_card"
