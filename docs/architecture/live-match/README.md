@@ -104,6 +104,32 @@ ohne Chataktivität verfällt der Verlauf beim nächsten Zugriff. Ein Neustart
 des Servers leert alle Räume. Spielstand, MatchVersion, Chronik, Undo,
 Replay, Spielbuch und StateHash bleiben unabhängig vom Chat.
 
+## Anordnung von Hand und Runner-Rig
+
+`set_card_order` ist eine Darstellungsnachricht der beigetretenen Verbindung.
+Der Server prüft unter der Sperre der Partie die aktuelle Sitzung, den
+menschlichen Besitzer, die Revision der Reihe und die vollständige Menge
+der Karteninstanzen. Für die eigene Hand ist jede Seite zuständig, für
+Programme, Hardware und Ressourcen ausschließlich der Runner. Ein Host
+belegt mit seinen angehängten Karten einen Platz. Der aktive Zug und
+offene Entscheidungen haben keinen Einfluss auf das Sortieren.
+
+Nur der Besitzer erhält `card_order_update` für seine Hand. Eine Änderung
+am Rig erhalten beide Seiten. Auch beim Beitritt und bei der Wiederaufnahme
+enthält `ApiSidePayload.cardOrders` nur die für diese Seite bestimmten
+Reihen. Jede Reihe hat eine eigene Revision und überträgt ausschließlich
+Positionen in der jeweiligen ungeänderten Reihe der Spielersicht. Dadurch
+bleiben auch verdeckte Ressourcen an ihre sichtbaren Plätze gebunden,
+ohne ihre Instanz-IDs zu verraten. Der Client prüft Partie, Seite und
+MatchVersion. Bei gleicher MatchVersion gilt die jüngere Reihenrevision.
+
+Sortieren erzeugt keine PlayerAction und ändert weder Uhr noch MatchVersion,
+StateVersion, StateHash, KI-Eingaben oder Replay. Nach jedem Spielschritt,
+auch innerhalb eines KI-Ablaufs und beim Undo, behalten verbliebene Karten
+ihre relative Anordnung. Neue und zurückgekehrte Karten kommen ans rechte
+Ende. Die [Persistenz](../maintenance/action-persistence-contract.md)
+verwaltet diese Angaben pro Partie außerhalb der Engine-Snapshots.
+
 ## Wiederaufnahme zwischen Serienspiel und Folgespiel
 
 Der Server speichert das abgeschlossene Serienspiel und dessen Ergebnis.

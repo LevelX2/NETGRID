@@ -209,6 +209,21 @@ export function openMatchConnection(
         options.onMessage(message);
       return;
     }
+    if (message.type === "card_order_update") {
+      if (!matchesSession(message.payload)) return;
+      const { matchVersion } = message.payload;
+      if (resync) {
+        resync.newestVersion = Math.max(resync.newestVersion, matchVersion);
+        return;
+      }
+      if (
+        latestMatchVersion === undefined ||
+        matchVersion > latestMatchVersion
+      ) {
+        requestFullState(matchVersion);
+        return;
+      }
+    }
     if (message.type === "state_update_delta") {
       if (!matchesSession(message.payload)) return;
       if (resync) {

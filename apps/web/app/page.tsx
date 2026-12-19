@@ -27,6 +27,7 @@ import { deckEditorControls } from "../features/decks/deck-editor-controls";
 import { deckFingerprint } from "../features/decks/deck-table-model";
 import { useDeckFormatReports } from "../features/decks/use-deck-format-reports";
 import { usePersonalDeckLibrary } from "../features/decks/usePersonalDeckLibrary";
+import { DeckPerformanceContext } from "../features/decks/DeckPerformance";
 import { useStandardDeckCatalog } from "../features/decks/useStandardDeckCatalog";
 import { BoardField } from "../features/game-board/BoardField";
 import { GameScreen } from "../features/game-board/GameScreen";
@@ -885,6 +886,8 @@ function GamePage({
     reconnectSocket,
     sendSocketMessage,
     submitMatchAction,
+    submitCardOrder,
+    pendingOrder,
     actionPending,
     playerClockUpdates,
     chat,
@@ -1003,7 +1006,13 @@ function GamePage({
       .catch(() => setDeckTemplates([]));
   }, []);
 
-  const activeView = payload?.playerView;
+  const activeView = useMemo(
+    () =>
+      payload?.cardOrders
+        ? { ...payload.playerView, cardOrders: payload.cardOrders }
+        : payload?.playerView,
+    [payload?.playerView, payload?.cardOrders],
+  );
   useMenuMusic(
     audioLoaded &&
       audioEnabled &&
@@ -2802,7 +2811,17 @@ function GamePage({
                 language: cardTooltipLanguage,
               }}
             >
-              {children}
+              <DeckPerformanceContext.Provider
+                value={{
+                  standards: standardDecks,
+                  personal: localDecks,
+                  saved: savedDeckFingerprints,
+                  account: Boolean(accountSession.account),
+                  session: accountSession.session?.sessionId,
+                }}
+              >
+                {children}
+              </DeckPerformanceContext.Provider>
             </CardTooltipSettingsContext.Provider>
           </CardImagePreferenceContext.Provider>
         </CatalogCardPresentationsProvider>
@@ -3952,6 +3971,17 @@ function GamePage({
 
           {activeMatchIsGame ? (
             <GameScreen
+              key={`${session.matchId}:${session.side}`}
+              cardTable={{
+                orders: payload.cardOrders,
+                pending: pendingOrder,
+                submit:
+                  !isAiVsAiMatch &&
+                  connection === "online" &&
+                  payload.matchStatus === "active"
+                    ? submitCardOrder
+                    : undefined,
+              }}
               chronicleWidth={rightRailCollapsed ? "off" : chronicleWidth}
               rightRailCollapsed={rightRailCollapsed}
               statusPanelsRef={statusPanelsRef}

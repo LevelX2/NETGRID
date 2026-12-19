@@ -1215,6 +1215,65 @@
     }
   },
   "Decks": {
+    "performance": {
+      "title": "Deck performance",
+      "part": "{valid} of {total} games",
+      "open": "Deck performance for {deck}",
+      "close": "Close deck performance",
+      "standard": "Standard deck",
+      "own": "Personal deck",
+      "runner": "Runner",
+      "corp": "Corp",
+      "current": "Current list",
+      "unsaved": "Save your changes to see results for this deck list.",
+      "loading": "Loading results…",
+      "error": "Could not load results.",
+      "retry": "Try again",
+      "human": "Human",
+      "ai": "AI",
+      "easy": "easy",
+      "normal": "normal",
+      "hard": "hard",
+      "versus": "vs.",
+      "points": "{count, plural, one {# point} other {# points}}",
+      "measurement": "Metrics v{version}",
+      "games": "{count, plural, one {# game} other {# games}}",
+      "opponents": "{count, plural, one {# opposing deck} other {# opposing decks}}",
+      "controller": "Who played this deck?",
+      "group": "Comparable games by build and rules",
+      "coverage": "{valid} of {total}",
+      "never": "{count} never started",
+      "unavailable": "Not measurable",
+      "turn": "Turn {value}",
+      "empty": "No results yet",
+      "noAi": "No eligible games with this deck list played by AI.",
+      "noHuman": "No eligible games with this deck list played by a human.",
+      "economy": {
+        "name": "Economy",
+        "unit": "Net credits per economy click",
+        "help": "Includes setup costs and later payouts. Games without an economy click or with unidentified income are excluded."
+      },
+      "throughput": {
+        "name": "Throughput",
+        "unit": "Cards per turn taken",
+        "help": "Direct installs, events and operations per turn started by this side, averaged across games."
+      },
+      "tempo": {
+        "name": "Tempo",
+        "unit": "Median turn to get going",
+        "help": "The first turn with an agenda scored or stolen, or a total of two installs plus at least one access or agenda advancement. Games that never get going are placed last for the median."
+      },
+      "flow": {
+        "name": "Flow",
+        "unit": "Turns with progress",
+        "help": "Percentage of completed turns with an install, access, agenda advancement or progress in the score area. Incomplete turns are excluded."
+      },
+      "effectiveness": {
+        "name": "Effectiveness",
+        "unit": "Points per 10 turns taken",
+        "help": "Total points across games scaled to ten turns taken by this side. Each win counts as the full points target, including alternative wins."
+      }
+    },
     "icons": {
       "choose": "Choose deck icon",
       "close": "Close",
@@ -1643,6 +1702,8 @@
     }
   },
   "Catalog": {
+    "showSetName": "{set} – Show set name",
+    "showSetCover": "{set} – Show set cover",
     "deckUsage": {
       "button": "Decks containing this card",
       "title": "Decks containing “{card}”",
@@ -4316,6 +4377,8 @@
     "deckFormatInvalid": "The decks do not meet the selected format or playability requirements. Open the editor for details."
   },
   "CardSets": {
+    "cardCount": "{count, plural, one {# card} other {# cards}}",
+    "deckSetsUnavailable": "Unable to determine the sets. A deck card is missing from the catalogue or has no valid set.",
     "basePack": "Base Set",
     "title": "Sets",
     "all": "All",

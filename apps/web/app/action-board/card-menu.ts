@@ -1,4 +1,5 @@
 import { installedActionLabel } from "./installed-actions";
+import { displayedHand } from "../../lib/card-order";
 import type { PlayerView, LegalAction } from "../../lib/presented-player-view";
 import {
   publicCardTitle,
@@ -201,7 +202,7 @@ export function boardCardActionLabel(
       publicCardTitle(card.definitionId, cardPresentationsById, locale) ??
       card.title;
     if (!name) throw Error("corp_innermost_install_menu_title_unbound");
-    const position = view.own.gripOrHq.indexOf(card) + 1;
+    const position = displayedHand(view).indexOf(card) + 1;
     return actionPresentationText(
       locale,
       "actionInstallIceInnermostWithOperation",

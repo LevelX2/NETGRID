@@ -68,6 +68,7 @@ import { DECK_TABLE_VIEW_SETTINGS_STORAGE_KEY } from "../../lib/storage-keys";
 import { readLocalStorage } from "../../lib/local-storage";
 import { formatCardTypeLine } from "../cards/card-text-lines";
 import { CardSetPicker } from "../cards/CardSetPicker";
+import { DeckSetSummary } from "./DeckSetSummary";
 import { useCardDisplayTextResolver } from "../cards/card-display-settings";
 import { matchesCardTextSearch } from "../cards/card-display-text";
 import { DeckAgendaStatusBadge } from "./DeckAgendaStatusBadge";
@@ -82,6 +83,7 @@ import { DeckCardThumb } from "./DeckCardThumb";
 import { handleCardListKeyDown } from "../cards/card-list-keyboard";
 import { DeckCardTooltipTrigger } from "./DeckCardTooltipTrigger";
 import { StandardDeckGuideDialog } from "./StandardDeckGuideDialog";
+import { DeckPerformanceButton } from "./DeckPerformance";
 import { standardDeckGuideControlState } from "./standard-deck-guide-ui";
 import { editableStandardDeckPreview } from "./standard-deck-table-preview";
 import { DeckStrategyProfilePanel } from "./DeckStrategyProfilePanel";
@@ -1424,6 +1426,9 @@ export function DeckEditorPanel({
       return;
     }
   };
+  const deckSets = selectedDeck && catalogStatus === "ready" ? (
+    <DeckSetSummary cards={selectedDeck.cards} cardDetailsById={cardDetailsById} />
+  ) : null;
   const deckIconPicker =
     selectedDeck && !standardPreviewActive ? (
       <DeckIconPicker
@@ -1596,6 +1601,13 @@ export function DeckEditorPanel({
                 </label>
               </div>
               <div className="deckActions">
+                {selectedStandardCopy ? (
+                  <DeckPerformanceButton
+                    standard
+                    id={selectedStandardCopy.standardDeckId}
+                    key={selectedStandardCopy.standardDeckId}
+                  />
+                ) : null}
                 {standardCopyGuideControl ? (
                   <button
                     className={`button deckGuideButton status-${standardCopyGuideControl.status}`}
@@ -1744,6 +1756,11 @@ export function DeckEditorPanel({
                     </span>
                   </div>
                   <div className="deckStandardPreviewActions">
+                    <DeckPerformanceButton
+                      standard
+                      id={standardDeckPreview.standardDeckId}
+                      key={standardDeckPreview.standardDeckId}
+                    />
                     {onCopyStandard ? (
                       <button
                         className="button primary"
@@ -2087,6 +2104,7 @@ export function DeckEditorPanel({
                       </div>
                       {deckDetailsOpen ? (
                         <>
+                          {deckSets}
                           <div className="deckSelectGrid">
                             <label>
                               {t("changeDeckName")}
@@ -2139,6 +2157,12 @@ export function DeckEditorPanel({
                         }
                       : {})}
                   />
+                  {!standardPreviewActive ? (
+                    <DeckPerformanceButton
+                      id={selectedDeck.deckId}
+                      key={selectedDeck.deckId}
+                    />
+                  ) : null}
                   <DeckStrategyProfilePanel
                     deck={selectedDeck}
                     cardCount={totalCards}
@@ -2148,6 +2172,7 @@ export function DeckEditorPanel({
                       copyFillTarget={copyFillTarget}
                       layout={tableLayout}
                       deckIconPicker={deckIconPicker}
+                      deckSets={deckSets}
                       deckName={selectedDeck.name}
                       deckSide={selectedDeck.side}
                       cardLookup={cardLookup}

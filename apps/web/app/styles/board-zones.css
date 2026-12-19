@@ -384,6 +384,52 @@
   overflow: visible;
 }
 
+button.card[data-card-sortable] {
+  cursor: grab;
+  user-select: none;
+}
+
+body[data-card-dragging],
+body[data-card-dragging] * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+
+body[data-card-dragging] .cardTooltip {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+body[data-card-dragging] [data-card-lifted] {
+  position: relative;
+  z-index: 1100;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 6px rgb(0 0 0 / 48%));
+  will-change: translate;
+}
+
+.cardOrderGap {
+  position: fixed;
+  pointer-events: none;
+  box-sizing: border-box;
+  border: 2px dashed var(--cue);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--cue) 7%, transparent);
+  box-shadow: -4px 0 var(--cue);
+  z-index: 151;
+}
+
+.cardOrderGap::after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  inset-inline: 25%;
+  height: 4px;
+  background: var(--cue);
+  border-radius: 2px;
+  box-shadow: 0 1px 5px #000;
+}
+
 .fixedZoneCards .cardSlot {
   flex: 0 0 var(--cards-min-width, 108px);
   width: var(--cards-min-width, 108px);

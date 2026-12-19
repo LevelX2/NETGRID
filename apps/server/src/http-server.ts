@@ -1,4 +1,13 @@
 import { isDeckIconId } from "@netgrid/shared";
+import {
+  localPerformanceDatabasePath,
+  reportPerformanceFailure,
+} from "@netgrid/ai/deck-performance-local";
+import { vpsPerformanceDatabasePath } from "./deck-performance";
+import {
+  resolvePerformanceDeck,
+  readDeckPerformance,
+} from "./deck-performance-reader";
 import { InvalidLobbyOptions } from "./lobby-access";
 import { MatchChat, validChatRequest } from "./match-chat";
 import { configuredIssueReporter, type IssueReporter } from "./issue-reporter";
@@ -34,6 +43,7 @@ import type {
   ApiServerWireMessage,
   ApiMatchChatRequest,
   ApiUserErrorPayload,
+  BoardCardOrderSubmission,
   MatchChronicleCursor,
   MatchActionSubmission,
   MatchEventId,
@@ -218,6 +228,7 @@ type ClientWsMessage =
   | { type: "send_lobby_chat"; payload: { text: string } }
   | { type: "player_clock_presence"; payload: { visible: boolean } }
   | { type: "request_state_update"; payload: Record<string, never> }
+  | { type: "set_card_order"; payload: BoardCardOrderSubmission }
   | {
       type: "advance_ai";
       payload: {
@@ -469,6 +480,43 @@ export class NetgridRealtimeServer {
       message.type === "read_match_chat"
     ) {
       await this.handleChat(socket, context, message);
+      return;
+    }
+
+    if (message.type === "set_card_order") {
+      try {
+        const result = await this.service.setCardOrder(
+          context,
+          message.payload,
+          () =>
+            this.connection(context.matchId, context.side)?.socket === socket,
+        );
+        if (!result) return;
+        if ("error" in result) {
+          send(socket, {
+            type: "card_order_rejected",
+            payload: { code: result.error },
+          });
+          return;
+        }
+        send(socket, {
+          type: "card_order_update",
+          payload: { ...result, side: context.side },
+        });
+        if (result.zone !== "hand") {
+          send(this.connection(context.matchId, "corp")?.socket, {
+            type: "card_order_update",
+            payload: { ...result, side: "corp" },
+          });
+        }
+      } catch (error) {
+        this.handleMessageFailure(
+          socket,
+          error,
+          undefined,
+          "card_order_rejected",
+        );
+      }
       return;
     }
 
@@ -998,6 +1046,7 @@ export class NetgridRealtimeServer {
     socket: WebSocket,
     error: unknown,
     actionIdempotencyKey?: string,
+    type: "error" | "card_order_rejected" = "error",
   ): void {
     const context = this.findContext(socket) ?? this.socketContexts.get(socket);
     const meta = this.socketClients.get(socket);
@@ -1011,17 +1060,13 @@ export class NetgridRealtimeServer {
           ? error.name
           : "message_handler_failure",
     });
-    sendUserError(
-      socket,
-      {
-        code:
-          error instanceof UpdateAdmissionError &&
-          error.code === "update_preparing"
-            ? "server_update_preparing"
-            : "server_operation_failed",
-      },
-      actionIdempotencyKey,
-    );
+    const code =
+      error instanceof UpdateAdmissionError && error.code === "update_preparing"
+        ? "server_update_preparing"
+        : "server_operation_failed";
+    if (type === "card_order_rejected")
+      send(socket, { type, payload: { code } });
+    else sendUserError(socket, { code }, actionIdempotencyKey);
   }
 
   private recordConnectionAudit(
@@ -2774,6 +2819,52 @@ async function routeHttp(
       );
       sendJson(response, 200, { ok: true, accountDeleted: true });
       return;
+    }
+
+    if (
+      url.pathname === "/api/decks/performance" &&
+      request.method === "POST"
+    ) {
+      response.setHeader("cache-control", "private, no-store");
+      if (!accountDecks)
+        return sendJson(response, 503, accountDecksUnavailablePayload());
+      const body = await readJson(request);
+      if (!body || typeof body !== "object")
+        throw new AccountDeckError("account_deck_input_invalid");
+      const local = deploymentConfig.profile === "local";
+      let owner: string | undefined;
+      if (body.source === "account" || !local) {
+        if (!accountAuth)
+          return sendJson(response, 503, accountDecksUnavailablePayload());
+        const auth = await ensureAccountAuthenticated(
+          response,
+          request,
+          accountAuth,
+        );
+        if (!auth) return;
+        owner = auth.account.accountId;
+      }
+      const deck = await resolvePerformanceDeck(
+        body,
+        accountDecks,
+        local,
+        owner,
+      );
+      try {
+        const path = local
+          ? localPerformanceDatabasePath()
+          : vpsPerformanceDatabasePath(resolveConfiguredMatchSqlitePath());
+        return sendJson(response, 200, readDeckPerformance(path, deck));
+      } catch (error) {
+        if (error instanceof AccountDeckError) throw error;
+        reportPerformanceFailure(error);
+        return sendJson(response, 503, {
+          error: {
+            code: "deck_performance_unavailable",
+            message: "Deckmessungen konnten nicht gelesen werden.",
+          },
+        });
+      }
     }
 
     if (url.pathname === "/api/decks/standards" && request.method === "GET") {
@@ -5547,6 +5638,18 @@ function parseWsMessage(raw: string): ClientWsMessage | null {
     const parsed = JSON.parse(raw) as ClientWsMessage;
     if (typeof parsed?.type !== "string" || !isMessageRecord(parsed.payload))
       return null;
+    if (parsed.type === "set_card_order") {
+      const { zone, revision, instanceIds } = parsed.payload;
+      if (
+        Object.keys(parsed.payload).length !== 3 ||
+        !["hand", "hardware", "program", "resource"].includes(zone) ||
+        !Number.isSafeInteger(revision) ||
+        revision < 0 ||
+        !Array.isArray(instanceIds) ||
+        !instanceIds.every((id) => typeof id === "string")
+      )
+        return null;
+    }
     if (
       parsed.type === "request_state_update" &&
       Object.keys(parsed.payload).length !== 0

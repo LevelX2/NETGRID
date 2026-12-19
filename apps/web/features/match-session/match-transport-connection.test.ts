@@ -565,6 +565,35 @@ describe("authenticated match transport", () => {
 });
 
 describe("session-bound server messages", () => {
+  it("requests a current board before accepting positions for a newer layout", () => {
+    const f = fixture();
+    f.socket.open();
+    f.socket.receive(joined);
+    f.socket.receive(stateUpdate(4, 7));
+    const payload = {
+      ...joined.payload,
+      matchVersion: 5,
+      zone: "hardware" as const,
+      order: { revision: 1, positions: [1, 0] },
+    };
+    f.socket.receive({
+      type: "card_order_update",
+      payload: { ...payload, side: "corp" },
+    });
+    expect(f.connection.isJoined()).toBe(true);
+    f.socket.receive({ type: "card_order_update", payload });
+    expect(JSON.parse(f.socket.sent.at(-1)!)).toEqual({
+      type: "request_state_update",
+      payload: {},
+    });
+    f.socket.receive(stateUpdate(5, 8));
+    expect(f.connection.isJoined()).toBe(true);
+    f.socket.receive({ type: "card_order_update", payload });
+    expect(f.options.onMessage).toHaveBeenLastCalledWith({
+      type: "card_order_update",
+      payload,
+    });
+  });
   it("does not restore an older board or lobby after a newer lobby update", () => {
     const f = fixture();
     f.socket.open();

@@ -1,4 +1,8 @@
 export * from "./deck-icons";
+export type {
+  DeckPerformanceProfile,
+  DeckPerformanceResponse,
+} from "./deck-performance";
 export * from "./invitation-email";
 export type { ArchiveServiceRule, ArchiveServiceState } from "./archive-service";
 export type { RunnerTrashCostReductionQuote } from "./runner-trash-cost-reduction-quote";
@@ -583,6 +587,10 @@ export type {
   ApiServerWireMessage,
   ApiServicePayload,
   ApiSidePayload,
+  BoardCardOrder,
+  BoardCardOrders,
+  BoardCardOrderSubmission,
+  BoardCardZone,
 } from "./api-contracts";
 export {
   SIDE_PAYLOAD_EVENT_TAIL_LIMIT,

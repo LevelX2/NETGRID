@@ -2,6 +2,7 @@
 import type { ReactNode, Ref } from "react";
 import type { ChronicleWidth } from "@netgrid/shared";
 import { observeMatchViewport } from "../app-shell/ActiveMatchChrome";
+import { BoardCardTable, type BoardCardTableState } from "./board-card-order";
 
 function observeBoardTop(board: HTMLElement | null) {
   if (!board) return;
@@ -24,6 +25,7 @@ function observeBoardTop(board: HTMLElement | null) {
 }
 
 type GameScreenProps = {
+  cardTable?: BoardCardTableState;
   chronicleWidth: ChronicleWidth;
   rightRailCollapsed: boolean;
   statusPanelsRef: Ref<HTMLElement>;
@@ -44,6 +46,7 @@ type GameScreenProps = {
   desktopHand: ReactNode;
 };
 export function GameScreen({
+  cardTable,
   chronicleWidth,
   rightRailCollapsed,
   statusPanelsRef,
@@ -63,7 +66,7 @@ export function GameScreen({
   phoneBar,
   desktopHand,
 }: GameScreenProps) {
-  return (
+  const screen = (
     <div
       className={`main chronicle-${chronicleWidth}${rightRailCollapsed ? " rightRailCollapsed" : ""}`}
       data-testid="active-game"
@@ -97,5 +100,10 @@ export function GameScreen({
       ) : null}
       {desktopHand}
     </div>
+  );
+  return (
+    <BoardCardTable.Provider value={cardTable ?? null}>
+      {screen}
+    </BoardCardTable.Provider>
   );
 }

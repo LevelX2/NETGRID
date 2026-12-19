@@ -33,7 +33,7 @@ function render(
               counts: {
                 "originalset-v1": 374,
                 classic: 0,
-                proteus: 154,
+                proteus: 1,
                 "maintenance-window": 60,
               },
             }
@@ -107,6 +107,21 @@ describe("shared set selection", () => {
     },
   );
 
+  it("only shows selected sets in the closed match summary, in catalogue order", () => {
+    const markup = render("de", "compact", false, {
+      classic: true,
+      proteus: true,
+      "originalset-v1": false,
+    });
+    const summary = markup.match(/<summary>(.*?)<\/summary>/)?.[1];
+    expect(summary).toContain('aria-label="Proteus, Classic"');
+    expect(summary?.match(/data-pack="[^"]+"/g)).toEqual([
+      'data-pack="proteus"',
+      'data-pack="classic"',
+    ]);
+    expect(summary).not.toContain("<input");
+  });
+
   it("keeps the base selectable in filters and disables sets without matching cards", () => {
     const markup = render("de", "direct");
     expect(markup).toMatch(
@@ -116,6 +131,8 @@ describe("shared set selection", () => {
       /<input(?=[^>]*data-testid="sets-classic")(?=[^>]*disabled="")/,
     );
     expect(markup).not.toContain("<details");
+    expect(markup).toContain(">1 Karte</span>");
+    expect(markup).toContain(">374 Karten</span>");
   });
 
   it.each(["de", "en", "fr"] as const)(
