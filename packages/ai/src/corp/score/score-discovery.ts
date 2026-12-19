@@ -50,7 +50,6 @@ import {
   corpWinningScoreSiblingDominates,
 } from "./score-terminal-route-dominance";
 import {
-  corpRemoteHasEngineQuotedReusableScoreFriction,
   corpResidentScoreDefenseBinding,
   corpResidentScoreProjectIdentities,
 } from "./corp-score-defense-continuity";
@@ -303,45 +302,29 @@ export function reconcileCorpScoreProjects({
       )
       .map((project) => project.agendaInstanceId!),
   );
-  const agendaInstancesWithEngineQuotedReusableRemote = new Set(
-    proposedScoreProjects
-      .filter(
-        (project) =>
-          project.phase === "install_agenda" &&
-          project.serverId !== undefined &&
-          project.serverId !== "new_remote" &&
-          !requiresReprotection(project) &&
-          project.agendaInstanceId !== undefined &&
-          corpRemoteHasEngineQuotedReusableScoreFriction(
-            input,
-            project.serverId,
-          ),
-      )
-      .map((project) => project.agendaInstanceId!),
-  );
-  const actionableScoreProjectIds = new Set(
-    proposedScoreProjects
-      .filter(
-        (project) =>
-          project.phase === "install_agenda" &&
-          project.serverId !== undefined &&
-          project.agendaInstanceId !== undefined &&
-          (project.serverId === "new_remote" ||
-            !requiresReprotection(project)) &&
-          agendaInstancesWithPreparedRemote.has(project.agendaInstanceId) &&
-          (corpPreparedScoreProjectHasExecutableCurrentStep(
+  // A resident project can keep its ID when its target changes. Only the
+  // exact proposal with a current step or funded preparation can displace
+  // another site. Friction alone does not establish such a continuation.
+  const actionableSites = new Set(
+    proposedScoreProjects.filter(
+      (project) =>
+        project.phase === "install_agenda" &&
+        project.serverId !== undefined &&
+        project.agendaInstanceId !== undefined &&
+        (project.serverId === "new_remote" || !requiresReprotection(project)) &&
+        agendaInstancesWithPreparedRemote.has(project.agendaInstanceId) &&
+        (corpPreparedScoreProjectHasExecutableCurrentStep(
+          input,
+          candidates,
+          project,
+          centralDefenseAllocation,
+        ) ||
+          corpPreparedScoreProjectHasImmediateFundingSupport(
             input,
             candidates,
             project,
-            centralDefenseAllocation,
-          ) ||
-            corpPreparedScoreProjectHasImmediateFundingSupport(
-              input,
-              candidates,
-              project,
-            )),
-      )
-      .map((project) => project.projectId),
+          )),
+    ),
   );
   const agendaInstancesWithActionablePreparedRemote = new Set(
     proposedScoreProjects
@@ -352,7 +335,7 @@ export function reconcileCorpScoreProjects({
           project.serverId !== "new_remote" &&
           !requiresReprotection(project) &&
           project.agendaInstanceId !== undefined &&
-          actionableScoreProjectIds.has(project.projectId),
+          actionableSites.has(project),
       )
       .map((project) => project.agendaInstanceId!),
   );
@@ -415,14 +398,11 @@ export function reconcileCorpScoreProjects({
           )) &&
         (residentScoreDefenseBinding?.agendaInstanceId ===
           project.agendaInstanceId ||
-          agendaInstancesWithEngineQuotedReusableRemote.has(
-            project.agendaInstanceId,
-          ) ||
           (agendaInstancesWithPreparedRemote.has(project.agendaInstanceId) &&
             (agendaInstancesWithActionablePreparedRemote.has(
               project.agendaInstanceId,
             ) ||
-              !actionableScoreProjectIds.has(project.projectId))))
+              !actionableSites.has(project))))
       ) &&
       !(
         project.phase === "convert_agenda" &&

@@ -635,6 +635,56 @@ die inzwischen beobachteten Kosten. Die
 prüfen beide Anordnungen des Stadtnetzes, den HQ-Verlust, die
 Pflichtwertung und eine reine Ablage.
 
+### Blockierter Standort und verdeckte Runner-Ressourcen
+
+Die [Standortauswahl](../../../packages/ai/src/corp/score/score-discovery.ts)
+prüft den ausführbaren Schritt oder die sofortige Finanzierung je konkretem
+Vorschlag. Eine fortgeführte Projekt-ID kann mehrere Standorte bezeichnen.
+Eine einzelne wirksame Subroutine am vorhandenen Fort genügt nicht zum
+Ausschluss eines ausführbaren Neubaus. Bindungen der laufenden Agenda und
+der Vorrang eines tatsächlich ausführbaren vorbereiteten Standorts bleiben
+erhalten. Ist die ausgewählte Zentrale unmittelbar spielentscheidend
+bedroht und steht bereits ein leeres Außenfort mit ICE bereit, entfällt
+die spekulative Vorbereitung eines weiteren Forts. Defense prüft die
+Finanzierung des zentralen Schutzes weiterhin selbst.
+
+Bei einer korrekt gebundenen, wegen `hidden_background_source` unvollständigen
+Fortprognose darf [Defense](../../../packages/ai/src/corp/defense/corp-score-protection-routes.ts)
+eine erste Schicht an einem neuen Standort vorbereiten. Dafür müssen ein
+konkreter Wertungsbedarf, ein übervolles HQ bei offenem Archiv oder ein
+knappes Entwicklungsfenster sowie heutige Deckung von Einbau, festem
+Rez-Preis und Wertungsreserve vorliegen. Das sichtbare eigene ICE muss
+eine Möglichkeit zum Run-Stopp mitbringen. Diese Eigenschaft wird nur
+für die Vorbereitung verwendet. Ein leeres, bereits mit ICE
+vorbereitetes Fort sperrt die Wiederholung. Es entsteht kein Schutznachweis.
+Einbau und Agenda müssen nach aktuellen Klickpreisen zusammen passen.
+Die tatsächliche Fortbindung, Schutzwirkung und Rez-Entscheidung werden
+am jeweiligen neuen Angebot geprüft.
+
+Die [Wertung](../../../packages/ai/src/corp/score/score-hq-capacity-conversion.ts)
+kann bei verdeckter Ressource einen exponierten Versuch in einem leeren
+Fort mit ICE anbieten, wenn bei offenem Archiv nach dem Aufräumen höchstens
+ein Platz neben den Agenden bleibt. Er erfordert ein übervolles HQ, ein
+belegtes Zeitfenster bis zum nächsten Corp-Zug, die vollständige
+Kreditreserve und einen kostenlosen Einbau für einen Klick. Eine Agenda im
+Archiv oder einem anderen Fort sowie ein unmittelbar spielentscheidender
+Diebstahl dieser Agenda schließen diesen zusätzlichen Weg aus. Das ist
+keine Aussage über die Sicherheit weiterer Runner-Aktionen.
+
+Bei der regulären [Abwurfwahl](../../../packages/ai/src/runtime/corp-discard-choice-selection.ts)
+unter verdeckter Rig-Information minimiert die Corp im übervollen HQ die
+zusätzlich frei zugänglichen Agendapunkte im offenen Archiv innerhalb
+gleich geschützter Abwurfgruppen. Pflichtbindungen und die Vermeidung
+eines unmittelbar verlorenen Spiels bleiben vorrangig. Die Wirtschaft
+behält ihren bisherigen Auftrag für Restklicks. Ein freier Klick ist
+kein Beleg für einen Finanzierungsbedarf.
+
+[Native Gegenproben](../../../packages/ai/src/corp/score/remote-pressure.native.test.ts)
+prüfen Standortwechsel, Fortsetzung, Sichtgrenze, Finanzierung und Zeit.
+Für Vergleiche zählen auch ganze Geldzüge mit legalem Agendaangebot,
+in denen das vorbereitete Fort und der abgelehnte ICE-Einbau unterschiedliche
+Ziele haben.
+
 ## Deckstrategie für finanzierte Wertungsforts und Markentransfer
 
 `buildCorpDeckPlaybook` verbindet die primären und sekundären Strategien des
