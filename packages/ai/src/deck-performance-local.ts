@@ -1,3 +1,4 @@
+export { deckProfiles } from "./deck-performance-profiles";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readFileSync } from "node:fs";
@@ -174,6 +175,18 @@ export function performanceEnabled(env: NodeJS.ProcessEnv = process.env) {
   );
 }
 
+// Reading an existing registry is independent of enabling capture for this process.
+export function localPerformanceDatabasePath() {
+  const configured = process.env.NETGRID_SELFPLAY_EVIDENCE_DB?.trim();
+  if (configured) return resolve(configured);
+  const common = execFileSync(
+    "git",
+    ["rev-parse", "--path-format=absolute", "--git-common-dir"],
+    { encoding: "utf8", windowsHide: true },
+  ).trim();
+  return join(dirname(common), "data", "local", "ai-selfplay-evidence.sqlite");
+}
+
 // Resolve once per process. Research scripts and the local server share the
 // primary checkout. A packaged release without this checkout never auto-exports.
 let local: { path: string; revision: string } | null | undefined;
@@ -193,11 +206,7 @@ export function localPerformanceTarget() {
       windowsHide: true,
       encoding: "utf8",
     }).trim();
-  const common = git("rev-parse", "--path-format=absolute", "--git-common-dir");
-  const configured = process.env.NETGRID_SELFPLAY_EVIDENCE_DB?.trim();
-  const path = configured
-    ? resolve(configured)
-    : join(dirname(common), "data", "local", "ai-selfplay-evidence.sqlite");
+  const path = localPerformanceDatabasePath();
   let revision = git("rev-parse", "HEAD");
   const dirs = [
     "packages/ai/src",

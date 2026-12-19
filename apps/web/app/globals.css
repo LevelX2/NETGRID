@@ -11,6 +11,7 @@
 @import "./styles/deck-selection.css";
 @import "./styles/catalog.css";
 @import "./styles/deck-editor.css";
+@import "./styles/deck-performance.css";
 @import "./styles/match-status.css";
 @import "./styles/interaction-feedback.css";
 @import "./styles/choices.css";
