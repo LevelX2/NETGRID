@@ -355,7 +355,9 @@ Der öffentliche Eintrag nennt bei verdecktem ICE nur Fort und Position.
 
 ## Wartung vor dem Passieren
 
-Fremdwartung nutzt den Nachweis der soeben vollständig gebrochenen Begegnung.
+Für Effekte beim Passieren eines vollständig gebrochenen ICE prüft
+`maintenanceAllowsPostPassCounter` bei entsprechender Bedingung die
+abgeschlossene normale Wartung im aktuellen Zug.
 Erst die Ausführung vermerkt die Definition in
 `normalMaintenanceThisTurn.postPassUsedDefinitionIds`. Verzicht lässt die
 Möglichkeit offen. Kavitation behält ihre eigene Begrenzung pro Run und Quelle.
@@ -365,29 +367,28 @@ Möglichkeit offen. Kavitation behält ihre eigene Begrenzung pro Run und Quelle
 `normalMaintenanceThisTurn` erfasst den erfolgreichen normalen
 `repair_card`-Abschluss je Controller und `turnSerial`, auch ohne aktive
 Belohnungsquelle. Erst nach vollständiger Zahlung und Markerentfernung
-erfasst `game/turn/normal-maintenance-rewards.ts` die dabei aktiven installierten
-Quellen mit `normalMaintenanceReward`. Jede Kopie entscheidet unabhängig;
-Ablehnen, spätere Installation oder Reaktivierung eröffnen keinen zweiten Anlass.
-Der nächste eigene Zug besitzt eine neue Seriennummer. Fehlgeschlagene Aktionen,
-Überlastungseintritt, Verschleißreparatur und Wiederherstellung durch andere
-Karten zählen nicht und verbrauchen den ersten normalen Abschluss nicht.
+erfasst `game/turn/normal-maintenance-followup.ts` die aktiven Ressourcen.
+Fehlgeschlagene Aktionen, Überlastungseintritt, Verschleißreparatur und
+Wiederherstellung durch andere Karten verbrauchen den ersten Abschluss nicht.
 
-**Wieder am Netz / Back Online (694, MW-R37)** verwendet diesen Vertrag:
-Installation 2, nicht einzigartig, optional zwei Karten je aktiver Kopie.
-Boxenteams passiver Rabatt bleibt anwendbar; sein Sammelmodus löst nicht aus,
-seine eigene normale Wartung dagegen schon. Die CardSpec bindet die freigegebene
-Studiofassung unverändert.
+**Fremdwartung / Third-Party Maintenance (1257, MW-R77)** bietet nach jeder
+normalen Runner-Wartung pro aktiver Kopie eine eigene Entscheidung an,
+sofern ein gerezztes ICE zur Wahl steht. Der Runner kann die Ressource
+trashen und 2 Verschleißmarker auf das gewählte ICE legen oder verzichten.
+`normal_maintenance_ice_wear` bindet die jeweilige Quelle und die ICE-Ziele.
 
-`pendingNormalMaintenanceRewards` hält Wartungsziel, verbleibende Quellen
-und die laufende Ziehfolge im deterministischen Zustand. Die normale
-Runner-Ziehfunktion führt kleine Stapel, Ziehsteuer und Ziehersatz aus.
-Erst nach deren Abschluss folgt die nächste Kopie. Die Choice projiziert
-nur Zählwerte und eigene bekannte Quellen; gezogene Identitäten bleiben privat.
-Die Chronik nennt Wartungsziel, Quelle, Auswahlbeginn, tatsächliches Ziehen
-oder Verzicht in DE/EN/FR. Engine-Szenarien prüfen Stapelbarkeit, Zuggrenze,
-Kosten, ungültige Aktionen, Boxenteam, Unterbrechung, Reconnect und Replay;
-native KI-Szenarien prüfen Auswahl und Anwendung im bestehenden
-Handentwicklungsowner.
+**Wieder am Netz / Back Online (694, MW-R37)** bietet nach der ersten
+normalen Wartung im eigenen Zug einen optionalen Run ohne zusätzliche
+Aktion an. Alle aktiven Kopien teilen sich dieses Angebot. Nach den
+Entscheidungen von Fremdwartung erscheinen die erlaubten `start_run`-Aktionen
+und genau eine Verzichtsaktion. Es gibt dafür keine `pendingChoice`.
+Verzicht, spätere Installation oder Reaktivierung eröffnen im selben Zug
+keinen zweiten Anlass.
+
+Die generische Ziehfolge `pendingNormalMaintenanceRewards` verwaltet
+Wartungsziel, verbleibende Quellen und unterbrochene Ziehvorgänge.
+Sie ist von beiden Karten unabhängig. Die Chronik prüft ihre Darstellung
+mit einer ausdrücklich im Test ergänzten Ziehbelohnung.
 
 ## Wartung durch andere Karten und normale Ermäßigung
 

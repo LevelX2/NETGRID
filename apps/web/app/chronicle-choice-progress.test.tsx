@@ -4,7 +4,8 @@ import type { GameState, PublicGameEvent } from "@netgrid/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
+import * as registry from "../../../packages/engine/src/card-implementations/registry";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -16,6 +17,8 @@ import {
 import {
   chronicleEventProjectionPlan,
   formatChronicleEvent,
+  formatChronicleEffectItems,
+  shouldSuppressChronicleEventItem,
   type ChronicleTranslate,
 } from "./chronicle";
 import * as yard from "../../../tests/maintenance-window/assembly-yard-seven/fixture";
@@ -26,6 +29,7 @@ import * as atlas from "../../../tests/maintenance-window/atlas/fixture";
 import * as switchyard from "../../../tests/maintenance-window/switchyard/fixture";
 import * as coupling from "../../../tests/maintenance-window/cross-coupling/fixture";
 import * as moduleSwap from "../../../tests/maintenance-window/module-swap/fixture";
+import { encounter } from "../../../tests/maintenance-window/modal-ice/fixture";
 import * as hourglass from "../../../tests/maintenance-window/hourglass/fixture";
 import * as breakdown from "../../../tests/maintenance-window/for-the-next-breakdown/fixture";
 import { normalMaintenanceRewardFixture } from "../../../packages/engine/src/test-fixtures/normal-maintenance-reward-fixture";
@@ -38,6 +42,38 @@ import {
   toRunnerTurn,
   ONR_V1_1_2K_CORP_DECK,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+
+// No current card grants the generic maintenance draw. Exercise that projection
+// independently of the real, once-per-turn run offered after all choices close.
+function withMaintenanceDraw(repair: () => GameState) {
+  const lookup = registry.cardImplementationForDefinitionId;
+  const spy = vi
+    .spyOn(registry, "cardImplementationForDefinitionId")
+    .mockImplementation((id) => {
+      const rule = lookup(id);
+      if (id !== 694 || !rule) return rule;
+      return {
+        ...rule,
+        normalMaintenanceReward: {
+          availability: "runner_installed",
+          trigger: "first_own_normal_maintenance_completed",
+          optional: true,
+          effect: { kind: "draw_cards", amount: 2 },
+          visibility: "public",
+        },
+      };
+    });
+  try {
+    const state = repair();
+    expect(state.pendingChoice?.presentationKey).toBe(
+      "normal_maintenance_draw",
+    );
+    expect(state.runnerTurnFlags?.bonusRunPending).not.toBe(true);
+    return state;
+  } finally {
+    spy.mockRestore();
+  }
+}
 
 type Scenario = {
   name: string;
@@ -169,17 +205,22 @@ const scenarios: Scenario[] = [
     }),
   ),
   {
-    name: "Back Online, independent draw and decline from two copies",
+    name: "generic maintenance draw, independent draw and decline before the bonus run",
     create() {
       const f = normalMaintenanceRewardFixture();
-      let state = apply(
-        f.state,
-        "runner",
-        (action) =>
-          action.type === "repair_card" && action.source === f.targets[0],
+      let state = withMaintenanceDraw(() =>
+        apply(
+          f.state,
+          "runner",
+          (action) =>
+            action.type === "repair_card" && action.source === f.targets[0],
+        ),
       );
+      const firstSource = state.pendingChoice!.sourceCardInstanceId;
       state = applyChoice(state, "runner", "draw");
+      expect(state.pendingChoice!.sourceCardInstanceId).not.toBe(firstSource);
       state = applyChoice(state, "runner", "decline");
+      expect(state.runnerTurnFlags?.maintenanceBonusRunSource).toBe(694);
       return { state, eventCount: 3 };
     },
     entries: 3,
@@ -187,16 +228,16 @@ const scenarios: Scenario[] = [
     parentAction: "repair_card",
   },
   {
-    name: "Back Online, paid maintenance and empty payment-source trash",
+    name: "generic maintenance draw, paid maintenance and empty payment-source trash",
     create() {
       const f = breakdown.fixture(1, false, true);
       f.state.runner.credits = 1;
       // Controlled finite balance left over from an earlier maintenance.
       f.state.cardInstances[f.sources[0]!]!.counters!.bit = 1;
-      const paid = breakdown.apply(
-        f.state,
-        breakdown.repair(f.state, f.target, [1]),
+      const paid = withMaintenanceDraw(() =>
+        breakdown.apply(f.state, breakdown.repair(f.state, f.target, [1])),
       );
+      expect(paid.runner.heap).toContain(f.sources[0]);
       return { state: applyChoice(paid, "runner", "draw"), eventCount: 2 };
     },
     entries: 2,
@@ -301,15 +342,22 @@ const scenarios: Scenario[] = [
     entries: 1,
   },
   {
-    name: "Hourglass, selected subroutine mode and actual click loss",
+    name: "Argus, selected mode replaces the standalone prompt",
     create() {
-      const pending = hourglass.openModes(hourglass.fixture().state);
-      return {
-        state: hourglass.choose(pending, pending.pendingChoice!.options[0]!.id),
-        eventCount: 2,
-      };
+      const pending = hourglass.openModes(encounter(658).state);
+      return { state: hourglass.choose(pending, "normal"), eventCount: 2 };
     },
     entries: 1,
+  },
+  {
+    name: "Hourglass, keep the first subroutine’s action loss beside the chosen credit loss",
+    create() {
+      const pending = hourglass.openModes(hourglass.fixture().state);
+      return { state: hourglass.choose(pending, "normal"), eventCount: 2 };
+    },
+    entries: 2,
+    removedPrompt: "subroutineModeChoiceOpened",
+    parentAction: "continue_run",
   },
 ];
 
@@ -361,10 +409,10 @@ it.each(scenarios)(
           expect(
             events[0]!.publicPayload[scenario.removedPrompt],
           ).toBeDefined();
+          const projected = plan.eventOverridesById[events[0]!.eventId];
+          expect(projected).toBeDefined();
           expect(
-            plan.eventOverridesById[events[0]!.eventId]?.publicPayload[
-              scenario.removedPrompt
-            ],
+            projected!.publicPayload[scenario.removedPrompt],
           ).toBeUndefined();
           const pending = chronicleEventProjectionPlan(
             events.slice(0, 1),
@@ -414,9 +462,29 @@ it.each(scenarios)(
               translate,
               omitTurnActorPrefix: true,
             };
-            expect(text).toContain(
-              formatChronicleEvent(projected, side, context).title,
-            );
+            if (
+              event === events[0] &&
+              scenario.removedPrompt === "subroutineModeChoiceOpened"
+            ) {
+              expect(shouldSuppressChronicleEventItem(projected)).toBe(true);
+              expect(projected.publicPayload.resolvedEffects).toEqual(
+                event.publicPayload.resolvedEffects,
+              );
+              const effects = formatChronicleEffectItems(
+                projected,
+                side,
+                titles,
+                translate,
+                context,
+              );
+              expect(effects).toHaveLength(1);
+              for (const effect of effects)
+                expect(text).toContain(effect.title);
+            } else {
+              expect(text).toContain(
+                formatChronicleEvent(projected, side, context).title,
+              );
+            }
             if (plan.eventOverridesById[event.eventId]) {
               const originalItem = formatChronicleEvent(event, side, context);
               const projectedItem = formatChronicleEvent(
@@ -456,6 +524,26 @@ it.each(scenarios)(
     }
   },
 );
+
+it("keeps a mode prompt until the matching source and subroutine resolve", () => {
+  const pending = hourglass.openModes(hourglass.fixture().state);
+  const state = hourglass.choose(pending, "normal");
+  const [opened, chosen] = getPlayerView(state, "runner").publicEvents.slice(
+    -2,
+  ) as [PublicGameEvent, PublicGameEvent];
+  for (const changed of [{ sourceDefinitionId: 658 }, { subroutineIndex: 0 }]) {
+    const plan = chronicleEventProjectionPlan([
+      opened,
+      {
+        ...chosen,
+        publicPayload: { ...chosen.publicPayload, ...changed },
+      },
+    ]);
+    expect(plan.eventOverridesById[opened.eventId]).toBeUndefined();
+    expect(plan.suppressedEventIds.has(opened.eventId)).toBe(false);
+    expect(shouldSuppressChronicleEventItem(opened)).toBe(false);
+  }
+});
 
 it("keeps independent sources, intervening events and additional outcomes", () => {
   const scene = scenarios[1]!.create();

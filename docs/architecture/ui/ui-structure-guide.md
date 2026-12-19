@@ -717,8 +717,8 @@ Aktentresors eigene Zusatzoption „Ohne Karten überlasten“ bezahlt auch ohne
 Kartenbewegung die Überlastung. Sie ist kein Kartenziel und bleibt bei leerem
 HQ verfügbar. Eine leere Kartenauswahl mit „Passen“ bezahlt dagegen nichts.
 
-Das Abwerfen eigener Handkarten mit `corp_hand_archive_discard`, etwa nach
-Aktentresors Ziehaktion, verwendet denselben Auswahlpfad wie `discard_phase`:
+Das Abwerfen eigener Handkarten mit `corp_hand_archive_discard`
+verwendet denselben Auswahlpfad wie `discard_phase`:
 die Kartenliste im Aktionsbereich und das Trash-Symbol an den Handkarten.
 `isHandDiscardChoice` bindet beide Oberflächen und die vorhandene Einstellung
 für automatisches Abwerfen an dieselbe Auswahl. Ohne automatisches Abwerfen
@@ -1057,8 +1057,11 @@ aus `pendingChoice.sourceCardDefinitionId` und dem Präsentationsindex der
 Kartensprache. Ohne Kartenbindung entfällt die Zeile; fehlt für eine
 gebundene Quelle die Präsentation, scheitert die Anzeige ausdrücklich.
 `features/actions/decision-source.test.tsx` prüft die nativen Entscheidungen
-von Wieder am Netz und Spundwand sowie die nummerierten Matchangebote in
-DE/EN/FR unabhängig von der Kartensprache. Die Firefox-Prüfung
+von Fremdwartung und Spundwand sowie die nummerierten Matchangebote in
+DE/EN/FR unabhängig von der Kartensprache. Wieder am Netz bietet den
+Bonus-Run über die Aktionsliste an. `IceRezPaymentChoice.test.tsx` prüft
+den Vorrat des Alten Serverracks mit dem tatsächlichen Zahlungsangebot
+für Tribunal und den Titeln aus dem öffentlichen Kartenkatalog. Die Firefox-Prüfung
 `tests/e2e/decision-source-card.spec.ts` rendert dasselbe Aktionspanel mit
 nativer Spundwand-Auswahl und prüft Abstände, drei Tooltip-Arten, stabilen
 zugänglichen Linknamen, Vorschau-Klick sowie Lade- und Fehlerzustände.
