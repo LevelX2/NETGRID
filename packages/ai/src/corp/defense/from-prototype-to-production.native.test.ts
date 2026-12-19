@@ -132,3 +132,39 @@ it("preserves each placement through DTO, whole-fort assessment and exact native
     ),
   ).toThrow();
 });
+
+it("resolves scored ICE installation with an empty, already rezzed Scrap Eater guarding HQ", () => {
+  const f = prototypeFixture({ definitionId: 697 }, false, [1319]);
+  const guard = addIce(f.state, "hq", 1319);
+  const state = score(f);
+  const input = nativeInput(state, "corp");
+  const hq = input.playerView.servers.find(s => s.id === "hq")!;
+  expect(hq.ice.find(c => c.instanceId === guard)?.effectiveRunQuote?.subroutines)
+    .toEqual(expect.arrayContaining([
+      expect.objectContaining({ type: "corp_burn_hosted_ice_trash_program", publicHostedIceForProgramTrash: 0 }),
+      expect.objectContaining({ type: "end_the_run" }),
+    ]));
+  const choice = input.playerView.pendingChoice!;
+  expect(input.legalActions.map(action => action.type)).toEqual(["resolve_choice"]);
+  const decision = chooseAiAction(input);
+  const selectedIds = decision.selectedChoices?.selectedOptionIds as string[];
+  expect(decision).toMatchObject({
+    actionId: input.legalActions[0]!.actionId,
+    fallbackUsed: false,
+    timeoutUsed: false,
+    selectedChoices: { choiceId: choice.choiceId, selectedOptionIds: [expect.any(String)] },
+  });
+  const plan = decision.decisionDebug?.planFirstDecision;
+  expect(plan).toMatchObject({
+    selectedPlan: { moduleId: "corp.defend_servers" },
+    route: { stateVersion: state.stateVersion, actionId: decision.actionId },
+  });
+  const option = choice.options.find(o => o.id === selectedIds[0])!;
+  expect(option.metadata?.targetServerId).toBe("rd");
+  const after = choose(state, selectedIds);
+  expect(after.corp.servers.find(s => s.id === "rd")!.ice).toContain(f.source);
+  expect(after.corp.credits).toBe(state.corp.credits - (option.metadata?.creditCost ?? 0));
+  expect(after.cardInstances[guard]!.rezzed).toBe(true);
+  expect(after.pendingChoice).toBeUndefined();
+  assertReplay(f.state, after);
+});
