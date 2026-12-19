@@ -19,6 +19,7 @@ import {
   apply,
   corpFixture,
   offer,
+  toRunner,
 } from "../../../tests/maintenance-window/repair-reactive-group/fixture";
 import {
   choiceOptionPresentationLabel,
@@ -40,17 +41,38 @@ const cards = Object.fromEntries(
   listPublicCardViews().map((card) => [card.cardDefinitionId, card]),
 );
 
+const rack = cards[657]!;
+const rackGermanTitle = rack.localizations!.de!.title!;
+
 function nativeSelection(cardId: 674 | 675) {
   const f = corpFixture([cardId]);
-  const target = moveCorpCardToHq(f.state, 635);
-  if (cardId === 675) {
-    f.state.corp.hq = f.state.corp.hq.filter((id) => id !== target);
-    f.state.corp.archives.push(target);
-    Object.assign(f.state.cardInstances[target]!, {
-      zone: { side: "corp", zone: "archives" },
-      faceup: true,
+  if (cardId === 674) {
+    const runner = toRunner(f.state);
+    const target = moveCorpCardToHq(runner, 635);
+    const state = apply(
+      runner,
+      offer(
+        runner,
+        "runner",
+        (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+      ),
+    );
+    expect(state.pendingChoice).toMatchObject({
+      sourceCardInstanceId: f.installed[674]![0],
+      presentationKey: "corp_hand_archive_hq",
+      selectionOrdering: "ordered",
+      minSelections: 0,
+      maxSelections: 2,
     });
+    return { state, target };
   }
+  const target = moveCorpCardToHq(f.state, 635);
+  f.state.corp.hq = f.state.corp.hq.filter((id) => id !== target);
+  f.state.corp.archives.push(target);
+  Object.assign(f.state.cardInstances[target]!, {
+    zone: { side: "corp", zone: "archives" },
+    faceup: true,
+  });
   const source = f.installed[cardId]![0]!;
   const state = apply(
     f.state,
@@ -84,10 +106,10 @@ describe("card-choice language and compulsory selection audit", () => {
         visibility: "private_to_side",
       };
       expect(choicePromptPresentationLabel(choice, "de", cards)).toContain(
-        "Reservestation",
+        rackGermanTitle,
       );
       expect(choicePromptPresentationLabel(choice, "en", cards)).toContain(
-        "Reserve Substation",
+        rack.title,
       );
     }
   });
@@ -241,7 +263,7 @@ describe("card-choice language and compulsory selection audit", () => {
   });
 
   it.each([674, 675] as const)(
-    "localizes the real %i selection in native and numbered offers without suggesting a pass",
+    "localizes the real %i selection and distinguishes optional HQ from mandatory archive choices",
     (cardId) => {
       const { state, target } = nativeSelection(cardId);
       const view = getPlayerView(state, "corp");
@@ -253,10 +275,14 @@ describe("card-choice language and compulsory selection audit", () => {
           (o) => o.card?.instanceId === target,
         )!;
         expect(option).toBeDefined();
-        expect(choice.minSelections).toBe(1);
-        expect(choicePromptPresentationLabel(choice, "de", cards)).not.toMatch(
-          /Passen|freiwillig|Optional/,
-        );
+        const prompt = choicePromptPresentationLabel(choice, "de", cards);
+        if (cardId === 674) {
+          expect(choice.minSelections).toBe(0);
+          expect(prompt).toContain("Zum Passen");
+        } else {
+          expect(choice.minSelections).toBe(1);
+          expect(prompt).not.toMatch(/Passen|freiwillig|Optional/);
+        }
         expect(choiceOptionPresentationLabel(choice, option, "de", cards)).toBe(
           cards[635]!.localizations!.de!.title,
         );
@@ -334,15 +360,15 @@ describe("card-choice language and compulsory selection audit", () => {
   );
 
   it.each([
-    ["de", de, "en", "Reserve Substation"],
-    ["en", en, "de", "Reservestation"],
+    ["de", de, "en", rack.title],
+    ["en", en, "de", rackGermanTitle],
   ] as const)(
     "uses the printed card language for trace payments and revealed cards with %s UI",
     (locale, messages, cardLanguage, title) => {
       const card = {
         instanceId: "visible",
         definitionId: 657,
-        title: "Reserve Substation",
+        title: rack.title,
         known: true,
         type: "asset" as const,
       };
@@ -366,7 +392,7 @@ describe("card-choice language and compulsory selection audit", () => {
         options: [
           {
             id: 2,
-            label: "Reserve Substation",
+            label: rack.title,
             card,
             metadata: {
               traceCorpPaymentSource: {
