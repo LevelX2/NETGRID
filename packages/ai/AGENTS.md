@@ -114,5 +114,5 @@ Hilfsfunktion und einem kurzfristig grünen Einzeltest vor.
   Test belegt den realen Fehlpfad und die unveränderte Ownership.
 - AI-Typecheck sowie aktive Struktur-/Hint-Gates laufen, wenn die Änderung
   Typoberflächen, Paketgrenzen, gemeinsame Verträge, Hints oder die geprüfte
-  Struktur berührt, ansonsten gesammelt am nächsten bewussten
-  Integrationscheckpoint.
+  Struktur berührt. Lokale KI-Gesamtläufe nur auf ausdrücklichen
+  Nutzerauftrag starten.

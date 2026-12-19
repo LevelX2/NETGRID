@@ -6,20 +6,27 @@ nur für das betroffene Prüfthema gelesen; unveränderten Kontext wiederverwend
 
 ## Prüftiefe wählen
 
-- Während Diagnose und iterativer Entwicklung wird nur der kleinste Test
-  ausgeführt, der den konkret geänderten Pfad belastbar abdeckt.
-- Kleine lokale Änderungen benötigen standardmäßig einen fokussierten
-  Regressionstest oder eine eng begrenzte thematische Prüfung.
+- Lokal nur die Tests auswählen, die das geänderte Verhalten, die betroffenen
+  Schnittstellen und die zugehörigen Fehlerfälle direkt prüfen. Bei einer
+  gemeinsamen Exportdatei zählt, welche Exporte sich tatsächlich ändern und
+  welche Aufrufer sie verwenden. Eine Importkette allein reicht nicht aus.
+- Bei `Übertragen` und `Ende` gültige Ergebnisse für unveränderte Pfade
+  wiederverwenden. Nur fehlende Nachweise und die durch die Zusammenführung
+  geänderten Abläufe gezielt nachprüfen. Sind alle direkt betroffenen Pfade
+  bereits abgedeckt, entfällt ein weiterer Testlauf.
 - Paket-Typechecks und Strukturgates werden ausgeführt, wenn Typoberflächen,
   Paketgrenzen, gemeinsame Verträge oder die betreffende Struktur geändert
   wurden, nicht automatisch nach jedem lokalen Verhaltensfix.
-- Thematische Testsuiten folgen nach zusammenhängenden Änderungen innerhalb
-  eines Subsystems. Mehrere kleine Änderungen dürfen gesammelt werden, bevor
-  ein vollständiger Lauf erfolgt.
-- Vollständige AI-Shards, Workspace-Tests, Builds oder E2E-Läufe erfolgen an
-  einem bewussten Integrations-, Phasen-, Release- oder
-  `Endfinale`-Checkpoint, bei breiter Wirkung oder auf ausdrücklichen
-  Nutzerwunsch.
+- Breite Testläufe und Gesamtläufe lokal ausschließlich auf ausdrücklichen
+  Nutzerauftrag im genannten Umfang ausführen. Dazu zählen vollständige
+  Paket-, Web-, Root-, KI-, Workspace- und E2E-Läufe. Das gilt auch im
+  Hintergrund. Weder die Anzahl der Änderungen noch Konflikte, ein
+  Integrations- oder Release-Termin lösen solche Läufe aus.
+- Die [GitHub-CI](../../.github/workflows/ci.yml) prüft bei Pushes auf
+  `main` und Pull Requests nach `main` die Pakete und Root-Tests. Der
+  [Nachtlauf](../../.github/workflows/nightly.yml) umfasst zusätzlich
+  unter anderem Build und E2E. Ergebnisse gelten für den jeweils geprüften
+  GitHub-Stand. Ein lokaler Abschluss löst keinen Push aus.
 - Ein fehlgeschlagener breiter Test wird ursachenbezogen analysiert. Die
   fachliche Intention einer korrekten Änderung wird weder durch einen Fallback
   noch durch vorschnelles Zurücknehmen oder Abschwächen kaschiert. Bereits
@@ -28,30 +35,24 @@ nur für das betroffene Prüfthema gelesen; unveränderten Kontext wiederverwend
 
 ## Kartentests vor der Integration
 
-Im Worktree vor der Übernahme von Karten-, Set-, Bild- oder Sprachänderungen
-`corepack pnpm test:impact` ausführen. Der Befehl vergleicht den aktuellen
-Arbeitsstand einschließlich neuer Dateien mit dem gemeinsamen Vorfahren von
-`HEAD` und dem lokalen `main`. Für einen anderen Ausgangsstand
-`--base=<Commit>` angeben. Bei bereits integrierten Änderungen den Stand
-vor der Übernahme als Basis verwenden.
+Für Karten, Sets, Bilder und Sprachkataloge die geänderten Mechaniken,
+Darstellungen und Sprachschlüssel ihren konkreten Tests zuordnen.
+Dynamische Bindungen, gemeinsam genutzte Effekte und direkt betroffene
+KI-, Server- oder Browserpfade berücksichtigen. Bei einer Textänderung
+etwa die betroffene Ansicht und ihre Übersetzungen prüfen.
 
-- `corepack pnpm test:impact --list` zeigt Auswahl und Gründe vorab.
-  Eine Vorschau führt keine Tests aus.
-- `corepack pnpm test:impact` prüft die ausgewählten Web-, Engine-, Karten-
-  und Root-Tests sowie die betroffenen Tests in `packages/runtime-data`.
-  Bei Änderungen an `cards.images.json` folgt die Auswahl den generierten
-  Importen bis zu den Tests für die Bilddaten und ihre Browseransicht.
-  Auch unveränderte Verbraucher von Testhilfen, Kartennummern, Titeln,
-  Fähigkeiten und gemeinsam genutzten Effekten können betroffen sein.
-  Die Auswahl ist eine Suchhilfe.
-  Dynamische Bindungen, allgemeine Effekte und Sonderfälle fachlich abgleichen
-  und fehlende Prüfungen ergänzen. Für KI, Server und E2E gelten weiterhin
-  die zum Änderungsumfang passenden Prüfungen.
-- Bei mehreren geänderten CardSpecs, Setdefinitionen, zentralen Sprach- oder
-  Bilddaten und bei fehlender Webzuordnung einer Karte läuft die gesamte
-  Websuite. Bei weiteren Änderungen mit breiter Setwirkung, etwa einer
-  gemeinsamen Auswahlmechanik, `corepack pnpm test:impact --full-web` wählen.
-  Ein gleichwertiger vollständiger Lauf auf demselben Stand genügt.
+Bei Bedarf zeigt `corepack pnpm test:impact --list` ohne Testausführung
+eine Vorauswahl mit Gründen. Der Vergleich umfasst neue Dateien und
+Änderungen seit dem gemeinsamen Vorfahren von `HEAD` und lokalem `main`.
+Mit `--base=<Commit>` lässt sich ein anderer Ausgangsstand wählen.
+
+Die Vorauswahl kann ganze Pakete oder die gesamte Websuite enthalten,
+etwa bei mehreren CardSpecs, Setdefinitionen, zentralen Sprach- oder
+Bilddaten oder fehlender Testzuordnung. Aus der Liste nur die fachlich
+direkt betroffenen Dateien oder Testfälle auswählen und gezielt starten.
+Fehlende Treffer von Hand ergänzen. `test:impact` ohne `--list` und
+`test:impact --full-web` nur bei ausdrücklichem Auftrag für den jeweiligen
+Prüfumfang ausführen.
 
 Werte in Tests nach dem [stabilen Testvertrag](../architecture/test-tiers-and-package-boundaries-2026-07-10.md#stabiler-testvertrag-statt-historischer-momentaufnahme)
 prüfen. Bei veränderten Karten zuerst die fachliche Absicht, die reale
@@ -125,7 +126,7 @@ Die Freigaberegeln für eine spätere Bereinigung bleiben bestehen.
   Die Standardargumente des Starters ersetzen nicht die fachlich erforderliche
   Testauswahl. Der Starter begrenzt TEMP/TMP/TMPDIR auf seine Kindprozesse;
   globale Umgebungsvariablen und Defender-Ausnahmen nicht eigenständig ändern.
-- Der vollständige lokale AI-Gate-Lauf an einem solchen Checkpoint ist
+- Der ausdrücklich beauftragte vollständige lokale KI-Testlauf ist
   `corepack pnpm test:ai:shards`. Er startet drei feste Shards parallel und
   begrenzt jeden Shard auf einen Vitest-Worker.
 - `corepack pnpm --filter @netgrid/ai test` ist der serielle paketnahe

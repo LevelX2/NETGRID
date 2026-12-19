@@ -1,21 +1,21 @@
 # Teststufen und Paketgrenzen
 
-Stand: 2026-12-14
+Stand: 2026-12-19
 
 ## Verbindliche Teststufen
 
 Die [projektweiten Testregeln](../runbooks/testing.md#prüftiefe-wählen)
 bestimmen, welcher Prüfumfang für eine Änderung erforderlich ist. Die folgende
-Tabelle beschreibt die verfügbaren Teststufen; sie verlangt keinen
-vollständigen Paketlauf nach jeder lokalen fachlichen Änderung. Dieses
-Dokument führt die technischen Testverträge und fachlichen Nachweise.
+Tabelle beschreibt die verfügbaren Teststufen. Lokal nur die direkt
+betroffenen Tests ausführen. Breite und vollständige Läufe erfordern
+einen ausdrücklichen Nutzerauftrag.
 
 | Stufe     | Befehl                                                                 | Zweck                                                    |
 | --------- | ---------------------------------------------------------------------- | -------------------------------------------------------- |
-| Paketnah  | `corepack pnpm --filter <paket> test`                                  | Direkt betroffene Unit- und Regressionstests             |
+| Paketnah  | `corepack pnpm --filter <paket> exec vitest run <Testdatei>`            | Direkt betroffene Unit- und Regressionstests             |
 | Verträge  | `corepack pnpm test:contracts`                                         | Shared-Verträge sowie Phase-1- und Sichtbarkeitsverträge |
 | AI-Shards | `corepack pnpm test:ai:shards`                                         | Vollständige AI-Suite in drei stabilen Vitest-Shards     |
-| Full Gate | `corepack pnpm typecheck`, `corepack pnpm test`, `corepack pnpm build` | Projektweiter Abschluss vor Integration                  |
+| Full Gate | `corepack pnpm typecheck`, `corepack pnpm test`, `corepack pnpm build` | Ausdrücklich beauftragte Gesamtprüfung                   |
 
 Der Sammelbefehl startet die drei festen AI-Shards im lokalen Normalfall
 parallel. Jeder Shard bleibt intern auf genau einen Vitest-Worker begrenzt.
@@ -50,8 +50,8 @@ Die Zuordnung zum Quellpfad vererbt sich über die Importkette, etwa bei
 Registry, die der geprüfte Code tatsächlich verwendet.
 `packages/ai/vitest.shards.mjs` ordnet geeignete Tests dem Projekt
 `bundled` zu. Das Projekt `source` führt die übrige reguläre Auswahl aus.
-Bei Änderungen der Zuordnung `check:test-discovery` und die vollständigen
-Shards prüfen. Für einen Vergleich der Dateiverteilung den Vitest-Sequencer
+Bei Änderungen der Zuordnung `check:test-discovery` und betroffene Testfälle
+prüfen. Für einen Vergleich der Dateiverteilung den Vitest-Sequencer
 verwenden, da `list --filesOnly` auch mit `--shard` alle Dateien liefert.
 
 Lange Simulationsgruppen laufen in getrennten Dateien, damit Vitest sie
@@ -174,14 +174,15 @@ gesperrte Artefakte und Teardown-Fehler werden nicht stillschweigend ignoriert.
 
 ### Auswahl und Vergleich der Kartentests
 
-Der [lokale Prüflauf](../runbooks/testing.md#kartentests-vor-der-integration)
-verfolgt relative Importe einschließlich Testhilfen. Er berücksichtigt die
+Die [Vorschau mit `test:impact --list`](../runbooks/testing.md#kartentests-vor-der-integration)
+verfolgt relative Importe einschließlich Testhilfen. Sie berücksichtigt die
 vorherige und aktuelle Kartendefinition und bezieht dynamische Prüfungen der
 Fähigkeiten ein. Nummern und Titel können zusätzliche Treffer verursachen.
-Eine unbekannte Webzuordnung löst einen vollständigen Weblauf aus. Ist keine
-Engine-Prüfung einer Kartendefinition auffindbar, läuft das ganze Engine-Paket.
-Der Befehl führt jede ausgewählte Gruppe auch bei roten Vorgängern aus und
-meldet einen Fehlerstatus, sobald eine Gruppe scheitert.
+Bei fehlender Web- oder Engine-Zuordnung kann die Vorschau das gesamte
+jeweilige Paket enthalten. Die direkt betroffenen Tests gezielt ausführen.
+Der ausdrücklich beauftragte Lauf ohne `--list` führt jede ausgewählte Gruppe
+auch bei roten Vorgängern aus und meldet einen Fehlerstatus, sobald eine
+Gruppe scheitert.
 
 Der separate Job `CI regression comparison` vergleicht die abgeschlossenen
 Prüfgruppen mit einem früheren vollständigen Push auf `main`. Er liest die
