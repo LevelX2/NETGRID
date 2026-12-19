@@ -411,6 +411,45 @@ Nach vollständiger Ausführung wird die einmalige Prüfliste erneut bewertet
 und als erledigte Aufgabe entfernt, sobald sie keine aktuelle Funktion mehr
 hat. Für neue Kandidaten ist eine neue Inhalts- und Referenzprüfung erforderlich.
 
+## Lokale Arbeitsverzeichnisse für Entwicklungsjobs
+
+Der primäre Checkout und alle verknüpften Worktrees lesen den gemeinsamen
+Git-Eintrag `netgrid.workRoot` aus der lokalen Repositorykonfiguration.
+Der Wert bleibt auf dem Rechner. Er beeinflusst weder andere Klone noch
+das Windows-Setup, den Linux-Server oder die globalen TEMP-/TMP-Variablen.
+
+Den vorhandenen absoluten Pfad eines eigenen Arbeitsordners außerhalb
+aller Checkouts in PowerShell einmalig setzen. `$Arbeitsordner` steht
+für den gewählten lokalen Ordner. Vor einer Änderung die aktuelle
+Einstellung mit `git config --local --get netgrid.workRoot` prüfen.
+
+```powershell
+git config --local netgrid.workRoot "$Arbeitsordner"
+node scripts/netgrid-work.mjs init
+node scripts/netgrid-work.mjs check
+```
+
+`init` legt fehlende Unterordner an und erhält deren Inhalt.
+`check` liest die Zuordnung als JSON und prüft die Verzeichnisse ohne
+Schreibvorgang. Ein fehlender oder mehrdeutiger Eintrag, ein fehlendes
+Laufwerk, Verknüpfungen und Überschneidungen mit Worktrees führen zum
+Abbruch. Ein Wechsel des Eintrags verschiebt keine vorhandenen Daten.
+
+Für einen neuen Job reserviert `node scripts/netgrid-work.mjs create Tests`
+ein eigenes Verzeichnis und gibt dessen absoluten Pfad aus. Node-Skripte
+können dafür `createJobDirectory("Tests")` aus demselben Modul importieren.
+Ein Job behält den zurückgegebenen Pfad für seine gesamte Laufzeit.
+Die Bereiche sind `Temp`, `Selfplay`, `Tests`, `Builds`, `Releases`,
+`Playwright`, `Diagnostics` und `ImageProcessing`. In `Releases` gehören
+nur Zwischenstände der Paketierung.
+
+`workDirectories()` liefert zusätzlich die getrennten Sicherungsziele
+`backups.aiEvidence` und `backups.runtime` unter `Backups`. Sie sind
+keine Jobverzeichnisse. Eine pauschale Bereinigung des Arbeitsordners
+ist unzulässig. Vorhandene Jobs, Datenbanken, Sicherungen und die tägliche
+Speicherprüfung behalten ihre bisherigen Pfade, bis ihre jeweiligen
+Aufrufer ausdrücklich auf die neue Zuordnung umgestellt sind.
+
 ## Große Selbstspiel-Datenbanken und tägliche Speicherprüfung
 
 Für neue NETGRID-Aufträge gilt `C:\Users\Lui\.codex\worktrees\<Arbeitsname>\NETGRID`.
