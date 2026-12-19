@@ -26,6 +26,39 @@ nur für das betroffene Prüfthema gelesen; unveränderten Kontext wiederverwend
   bekannte, unabhängige Baseline-Fehler werden getrennt ausgewiesen und nicht
   nebenbei in den aktuellen Scope gezogen.
 
+## Kartentests vor der Integration
+
+Im Worktree vor der Übernahme von Karten-, Set-, Bild- oder Sprachänderungen
+`corepack pnpm test:impact` ausführen. Der Befehl vergleicht den aktuellen
+Arbeitsstand einschließlich neuer Dateien mit dem gemeinsamen Vorfahren von
+`HEAD` und dem lokalen `main`. Für einen anderen Ausgangsstand
+`--base=<Commit>` angeben. Bei bereits integrierten Änderungen den Stand
+vor der Übernahme als Basis verwenden.
+
+- `corepack pnpm test:impact --list` zeigt Auswahl und Gründe vorab.
+  Eine Vorschau führt keine Tests aus.
+- `corepack pnpm test:impact` prüft die ausgewählten Web-, Engine-, Karten-
+  und Root-Tests. Auch unveränderte Verbraucher von Testhilfen, Kartennummern,
+  Titeln, Fähigkeiten und gemeinsam genutzten Effekten können betroffen sein.
+  Die Auswahl ist eine Suchhilfe.
+  Dynamische Bindungen, allgemeine Effekte und Sonderfälle fachlich abgleichen
+  und fehlende Prüfungen ergänzen. Für KI, Server und E2E gelten weiterhin
+  die zum Änderungsumfang passenden Prüfungen.
+- Bei mehreren geänderten CardSpecs, Setdefinitionen, zentralen Sprach- oder
+  Bilddaten und bei fehlender Webzuordnung einer Karte läuft die gesamte
+  Websuite. Bei weiteren Änderungen mit breiter Setwirkung, etwa einer
+  gemeinsamen Auswahlmechanik, `corepack pnpm test:impact --full-web` wählen.
+  Ein gleichwertiger vollständiger Lauf auf demselben Stand genügt.
+
+Werte in Tests nach dem [stabilen Testvertrag](../architecture/test-tiers-and-package-boundaries-2026-07-10.md#stabiler-testvertrag-statt-historischer-momentaufnahme)
+prüfen. Bei veränderten Karten zuerst die fachliche Absicht, die reale
+legale Aktion und den tatsächlich ausgeführten Effekt abgleichen. Eine rote
+Anzeigeprüfung kann zugleich eine veraltete Erwartung und einen falschen
+Menütext enthalten. Für die Abnahme verbleibende und neue Fehler getrennt
+ausweisen. Die GitHub-Zusammenfassung **CI regression comparison** enthält
+die Vergleichsbasis und die geänderten Fehlerlisten. Auch bereits rote
+Tests im betroffenen Bereich auf eine geänderte Ursache prüfen.
+
 ## Fachverträge nach Prüfthema
 
 - Vor neuen oder geänderten Assertions die einschlägigen Regeln im

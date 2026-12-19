@@ -6,11 +6,24 @@ import {
   putCorpRootInRemote,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { apply, offered } from "../final-support/fixture";
+import { refillBasicAdvanceCreditBank } from "../../../packages/engine/src/mechanics/corp-development";
+import { cardCounter } from "../../../packages/engine/src/game/state/turn-flags-counters";
 export { apply, offered, nativeInput } from "../final-support/fixture";
 export const CARD = 722;
 export const AGENDA = 426;
 export const BANK = 546;
 export const ON_CALL = 656;
+
+export function fundedAdvanceSource(state: GameState) {
+  const source = putCorpRootInRemote(state, 721);
+  Object.assign(state.cardInstances[source]!, { rezzed: true, faceup: true });
+  const refill = refillBasicAdvanceCreditBank(state, source);
+  if (!refill) throw Error("Advance credit bank was not funded");
+  return {
+    before: refill.remainingCounters,
+    balance: (current: GameState) => cardCounter(current, source, "bit"),
+  };
+}
 
 export function fixture(
   copies = 2,

@@ -97,8 +97,11 @@ describe.each(["de", "en", "fr"] as const)(
   "%s card language across card lists",
   (language) => {
     const title = language === "de" ? "Wechselschacht" : "Hot-Plug Bay";
-    const rules =
-      language === "de" ? "Deine maximale Handgröße" : "Your maximum hand size";
+    const rules = {
+      de: "Deine maximale Handgröße",
+      en: "Your maximum hand size",
+      fr: "taille maximale de votre main",
+    }[language];
 
     it("localizes deck library cards, previews, deck rows and their quantity controls independently of UI and tooltips", () => {
       const shared = { card, detail: card, quantity: 3, onSelect: ignore };

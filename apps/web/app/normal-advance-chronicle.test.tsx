@@ -7,6 +7,7 @@ import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
 import {
   fixture,
+  fundedAdvanceSource,
   advance,
   choose,
   apply,
@@ -201,17 +202,40 @@ it.each([
   },
 );
 
-it("keeps the original advance discount and counts only the actual payment", () => {
+it("counts the hosted credit once and charges only the extra marker to the Corp", () => {
   const f = fixture(1);
-  const discount = putCorpRootInRemote(f.state, 721);
-  Object.assign(f.state.cardInstances[discount]!, {
-    rezzed: true,
-    faceup: true,
-  });
+  const bank = fundedAdvanceSource(f.state);
   const done = choose(advance(f.state, f.target), "pay");
+  expect(bank.balance(done)).toBe(bank.before - 1);
   expect(done.corp.credits).toBe(f.state.corp.credits - 1);
   const events = getPlayerView(done, "runner").publicEvents.slice(-2);
   const plan = chronicleEventProjectionPlan(events);
+  const payment = events[0]!.publicPayload.resolvedEffects![0]!;
+  expect(payment).toMatchObject({
+    kind: "counter_change",
+    counterType: "bit",
+    removedCounterAmount: 1,
+    sourceDefinitionId: 721,
+  });
+  for (const other of [
+    { removedCounterAmount: 2 },
+    { sourceDefinitionId: 722 },
+    { counterType: "advancement" as const },
+  ]) {
+    const mismatch = {
+      ...events[0]!,
+      publicPayload: {
+        ...events[0]!.publicPayload,
+        resolvedEffects: [{ ...payment, ...other }],
+      },
+    };
+    expect(
+      chronicleEventProjectionPlan([
+        mismatch,
+        events[1]!,
+      ]).suppressedEventIds.has(mismatch.eventId),
+    ).toBe(false);
+  }
   const { cards, translate } = presentation("de");
   const result = formatChronicleEvent(
     plan.eventOverridesById[events[1]!.eventId]!,

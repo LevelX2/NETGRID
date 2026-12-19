@@ -69,6 +69,23 @@ it.each([false, true])(
     expect(strength(s, f.cards[0]!, "corp")).toBe(firstStrength);
     expect(strength(s, f.cards[2]!)).toBe(4);
     expect(strength(s, f.cards[2]!, "corp")).toBe(4);
+    for (const side of ["runner", "corp"] as const) {
+      const changes = getPlayerView(s, side)
+        .publicEvents.at(-1)!
+        .publicPayload.resolvedEffects!.filter(
+          (effect) => effect.kind === "icebreaker_strength_change",
+        );
+      expect(changes).toHaveLength(2);
+      for (const id of [f.cards[0], f.cards[2]])
+        expect(changes).toContainEqual(
+          expect.objectContaining({
+            visibility: "public",
+            sourceCardInstanceId: id,
+            targetCardInstanceId: id,
+            amount: 2,
+          }),
+        );
+    }
     assertReplay(f.before, s);
     const resumed = JSON.parse(JSON.stringify(s));
     expect(hashState(resumed)).toBe(hashState(s));

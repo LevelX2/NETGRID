@@ -19,6 +19,10 @@ import {
   inspectedStack,
 } from "../../../packages/engine/src/test-fixtures/stack-inspection";
 import { removeFromAllZones } from "../../../packages/engine/src/game/state/zone-mutation";
+import {
+  cardCounter,
+  setCardCounter,
+} from "../../../packages/engine/src/game/state/turn-flags-counters";
 import * as registry from "../../../packages/engine/src/card-implementations/registry";
 import { CardChoicePanel } from "../features/actions/CardChoicePanel";
 import { cardChoiceOrderBadge } from "../features/actions/card-choice-order-badge";
@@ -36,7 +40,9 @@ import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 
+import { cardSpec as pico } from "../../../packages/cards/src/specs/maintenance-window/mw_r67_pico-t-5-component-tester.card-spec";
 const messages = { de, en, fr };
+const inspected = pico.engine.lifecycle.on_install[0]!.count;
 const plain = (s: string) =>
   accessibleCreditMarkup(s)
     .replace(/<[^>]*>/g, "")
@@ -228,10 +234,18 @@ it.each(
           expect(titles[0]).toMatch(
             /Stack war leer|stack was empty|pile était vide/,
           );
-        else expect(titles[0]).toContain("5");
+        else
+          expect(titles[0]).toContain(
+            {
+              de: `${inspected} Stackkarten`,
+              en: `${inspected} cards`,
+              fr: `${inspected} premières cartes`,
+            }[locale],
+          );
         if (mode !== "empty") {
-          expect(titles[2]).toContain(
-            String(mode === "take" ? 5 - maxTaken : 5),
+          const rest = mode === "take" ? inspected - maxTaken : inspected;
+          expect(titles[2]!.replace(presentations[1236]!.title, "")).toMatch(
+            new RegExp(`\\b${rest}\\b`),
           );
           if (mode === "take") {
             expect(events[1]!.publicPayload.paidCredits).toBe(
@@ -300,7 +314,7 @@ it.each(
             ? " " + translate("effect.creditsPaidChip", { amount: paid }) + "."
             : "";
           const summary = `${titles[0]} ${result}${payment}`;
-          const remaining = { count: 5 - count };
+          const remaining = { count: inspected - count };
           expect(render(2, detailMode)).toBe(
             summary +
               " " +
@@ -336,7 +350,18 @@ it.each(
         a.payload?.delayedInstallAbility === "set_aside_from_grip" &&
         a.payload.targetCardId === sourceId,
     );
+    expect(cardCounter(state, sourceId, "shell")).toBe(
+      pico.engine.characteristics.numeric.installCost,
+    );
+    // Controlled final-counter scenario. Pico currently costs zero, so its
+    // normal set-aside does not itself produce a last-counter removal.
+    setCardCounter(state, sourceId, "shell", 1);
     state = toRunnerTurn(apply(state, "runner", (a) => a.type === "end_turn"));
+    expect(cardCounter(state, sourceId, "shell")).toBe(0);
+    expect(
+      state.runner.rig.hardware,
+      "Shell Traders must complete the pending installation",
+    ).toContain(sourceId);
     for (const side of ["runner", "corp"] as const) {
       const event = getPlayerView(state, side).publicEvents.at(-1)!;
       expect(event.publicPayload.resolvedEffects).toContainEqual(
@@ -344,7 +369,7 @@ it.each(
           kind: "look_top_stack_take_matching",
           side: "runner",
           sourceDefinitionId: 1236,
-          amount: 5,
+          amount: inspected,
         }),
       );
       const effect = event.publicPayload.resolvedEffects!.find(
@@ -360,7 +385,7 @@ it.each(
         translate("details.stackInspectionOpened", {
           subject: translate(side === "runner" ? "actor.you" : "actor.runner"),
           source: presentations[1236]!.title,
-          count: 5,
+          count: inspected,
         }),
       );
       const html = plain(

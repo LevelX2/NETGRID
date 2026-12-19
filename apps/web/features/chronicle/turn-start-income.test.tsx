@@ -63,6 +63,14 @@ it.each(["de", "en", "fr"] as const)(
           translate,
         ).filter((item) => item.cardDefinitionId === cycles.CARD);
         expect(effects).toHaveLength(blocked ? 2 : 3);
+        for (const server of f.servers.slice(blocked ? 1 : 0)) {
+          const label = state.corp.servers.find(
+            (fort) => fort.id === server,
+          )!.label;
+          expect(
+            effects.filter((effect) => effect.title.includes(label)),
+          ).toHaveLength(1);
+        }
         for (const detailMode of ["simple", "full"] as const) {
           const html = renderToStaticMarkup(
             <IntlProvider
@@ -239,6 +247,19 @@ it("does not combine income across a payment, an event gap, another source, priv
   for (const changed of [
     entry(event(4)),
     entry(event(2, { turnSerial: 4 })),
+    entry(
+      event(2, {
+        publicPayload: {
+          ...event(2).publicPayload,
+          resolvedEffects: [
+            {
+              ...event(2).publicPayload.resolvedEffects![0]!,
+              kind: "take_hosted_credits",
+            },
+          ],
+        },
+      }),
+    ),
     entry(
       event(2, {
         publicPayload: withoutOrderingResolution,

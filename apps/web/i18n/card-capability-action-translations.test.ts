@@ -517,15 +517,9 @@ describe("card capability action translations", () => {
     },
     {
       cardId: 1245,
-      de: [
-        "3 Karten ziehen, 2 abwerfen; bei abgeworfenem ICE 1 Credit erhalten",
-      ],
-      en: [
-        "Draw 3 cards, discard 2; gain 1 credit if any discarded card is ICE",
-      ],
-      fr: [
-        "Piocher 3 cartes, en défausser 2 et gagner 1 crédit si une glace est défaussée",
-      ],
+      de: ["Wirf 1 ICE aus HQ ab, um 3 Credits zu erhalten"],
+      en: ["Discard 1 piece of ice from HQ to gain 3 credits"],
+      fr: ["Défausser 1 glace du QG pour gagner 3 crédits"],
     },
     {
       cardId: 1183,

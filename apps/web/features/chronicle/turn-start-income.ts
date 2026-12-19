@@ -27,7 +27,7 @@ function income(entry: IncomeEntry): Income | undefined {
   if (
     !effect ||
     entry.item.visibility !== "public" ||
-    effect.kind !== "gain_credits" ||
+    (effect.kind !== "gain_credits" && effect.kind !== "take_hosted_credits") ||
     effect.visibility !== "public" ||
     !["start_of_turn", "installed_economy_start_of_corp_turn"].includes(
       effect.reason ?? "",
@@ -126,6 +126,7 @@ export function compactTurnStartIncomeEntries<T extends IncomeEntry>(
         entry.groupKind !== previous.entry.groupKind ||
         entry.turnGroupLabel !== previous.entry.turnGroupLabel ||
         effect.side !== previous.effect.side ||
+        effect.kind !== previous.effect.kind ||
         effect.sourceDefinitionId !== previous.effect.sourceDefinitionId ||
         effect.reason !== previous.effect.reason ||
         batch.some(

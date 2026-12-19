@@ -29,7 +29,11 @@ vi.mock("react-dom", async (original) => ({
 }));
 beforeEach(() => vi.stubGlobal("document", { body: {} }));
 afterEach(() => vi.unstubAllGlobals());
+import { cardSpec as incident } from "../../../packages/cards/src/specs/maintenance-window/mw_c728_incident-log.card-spec";
 const messages = { de, en, fr };
+const effects = incident.engine.abilities[0]!.effects;
+const income = effects.find((effect) => effect.kind === "gain_credits")!.amount;
+const strength = effects.find((effect) => effect.kind === "trace")!.traceLimit;
 
 it.each(["de", "en", "fr"] as const)(
   "renders optional choices, income, decline and trace outcomes in %s for both sides",
@@ -49,7 +53,7 @@ it.each(["de", "en", "fr"] as const)(
       const labels = choice.options.map((o) =>
         choiceOptionPresentationLabel(choice, o, locale, cards, view),
       );
-      expect(labels[0]).toMatch(/3/);
+      expect(labels[0]).toContain(String(strength));
       expect(labels[1]).toMatch(/verzichten|Decline|Renoncer/);
       expect(choicePromptPresentationLabel(choice, locale)).toMatch(
         /Gebote|Bids|mises/,
@@ -98,7 +102,7 @@ it.each(["de", "en", "fr"] as const)(
       "failure",
     ] as const) {
       const input = structuredClone(opened);
-      if (mode === "failure") input.runner.credits = 3;
+      if (mode === "failure") input.runner.credits = strength;
       const state =
         mode === "opened"
           ? input
@@ -109,7 +113,7 @@ it.each(["de", "en", "fr"] as const)(
               : finishTrace(
                   choose(input, "trace"),
                   0,
-                  mode === "failure" ? 3 : 0,
+                  mode === "failure" ? strength : 0,
                 );
       for (const side of ["corp", "runner"] as const) {
         const events = getPlayerView(state, side).publicEvents.slice(start);
@@ -137,22 +141,27 @@ it.each(["de", "en", "fr"] as const)(
         const text = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
         expect(text).toContain(cards[CARD]!.title);
         const incomeLabel = {
-          de: "3 Credits",
-          en: "3 credits",
-          fr: "3 crédits",
+          de: `${income} Credits`,
+          en: `${income} credits`,
+          fr: `${income} crédits`,
         }[locale];
-        expect(html).toMatch(/data-credit-amount="3"[^>]*><svg/);
+        expect(html).toMatch(
+          new RegExp(`data-credit-amount="${income}"[^>]*><svg`),
+        );
         expect(html).toContain(`aria-label="${incomeLabel}"`);
         expect(text).toContain(
           {
-            de: "3 Credits erhalten",
-            en: "gained 3 credits",
-            fr: "3 crédits reçus",
+            de: `${incomeLabel} erhalten`,
+            en: `gained ${incomeLabel}`,
+            fr: `${incomeLabel} reçus`,
           }[locale],
         );
-        expect(text).toMatch(/3.*(Credit|credit|crédit)/);
-        expect(text).toMatch(
-          /freiwilligen Trace 3|optional Trace 3|traque facultative de force 3/,
+        expect(text).toContain(
+          {
+            de: `freiwilligen Trace ${strength}`,
+            en: `optional Trace ${strength}`,
+            fr: `traque facultative de force ${strength}`,
+          }[locale],
         );
         if (mode === "declined")
           expect(text).toMatch(/verzichtet|declined|renonce/i);
