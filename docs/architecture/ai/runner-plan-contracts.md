@@ -970,7 +970,27 @@ vor den Aktionen aus Version 154 und 175 sichern die freie Planwahl in
 Ein HQ-Zugriff ohne belegten Zugriffsertrag und ein noch zu finanzierender
 R&D-Zugriff ohne belegten Zugriffsertrag behalten ihren Informationszweck.
 Mehr liquide Credits ändern weder den Zweck noch die Pfadkostengrenze der
-Informationsprobe. Ein möglicher Sieg kann einen Direktzugriff am eigenen
+Informationsprobe. Für einen direkt ausführbaren Basisrun auf HQ oder F&E
+mit unbekanntem Zugriffsertrag zählt gegen das Budget von einem freien
+Credit nur die liquide Zahlung, wenn die Route den zweckgebundenen Anteil
+belegt und die Restkasse dazu passt. Dafür müssen bekannte Kosten und
+garantierter Pfadpreis übereinstimmen, Finanzierung und Reserve müssen
+erfüllt sein. Verdecktes ICE darf dabei die einzige Unsicherheit der Route
+sein. Vorbereitung, Zugriffsersatz und zusätzliche Effekte sind ausgenommen.
+Für Handpuffer und die Ausführung zählt weiter der volle Pfadpreis.
+
+Bei solchen einfachen Informationsruns auf unbekannte Einzelzugriffe
+vergleicht `runner.pressure_central` HQ und F&E auf derselben Skala. Es
+gewichtet den Informationsgewinn und berücksichtigt verdeckte ICE, freie
+Ausgaben sowie den Verbrauch zweckgebundener Mittel bei weiteren Klicks.
+Hat die Korp im unmittelbar vorigen Zug gewertet, steigt der Wert einer
+frischen HQ-Einsicht mit der öffentlichen Handgröße und dem Fortschritt
+beider Seiten zum Punkteziel. Das ist eine Heuristik innerhalb der
+bestehenden Prioritätsklasse. Sie unterstellt keine Agenda im HQ.
+Die Gegenproben stehen in
+`runner/central-pressure/central-information-value.native.test.ts`.
+
+Ein möglicher Sieg kann einen Direktzugriff am eigenen
 Matchpoint zulassen. Vor einer teuren Informationsprobe braucht der
 Finanzierungsschritt entweder die belegte terminale Letztchance oder am
 Matchpoint eine vollständig quotierte Route nach der Zahlung. Konkrete
