@@ -36,6 +36,66 @@ import {
 } from "./turn-projection";
 
 describe("turn projection", () => {
+  it("bounds random breaker damage without predicting a roll or a lost card", () => {
+    const input = decisionInput();
+    input.side = "runner";
+    const view = input.playerView;
+    view.side = view.activeSide = "runner";
+    view.timingPoint = "run.encounter_ice";
+    const ice = view.servers.find((s) => s.id === "rd")!.ice[0]!;
+    ice.rezzed = true;
+    view.run = {
+      attackedServerId: "rd",
+      phase: "encounter_ice",
+      position: { kind: "ice", serverId: "rd", iceIndex: 0 },
+      successful: false,
+    };
+    view.own.rig = [{
+      ...card("breaker", "breaker", "program"),
+      owner: "runner",
+      controller: "runner",
+      definitionId: 219,
+    }];
+    const action: LegalAction = {
+      actionId: "break",
+      side: "runner",
+      type: "break_subroutine",
+      source: "breaker",
+      label: "Brechen",
+      timingPoint: view.timingPoint,
+      expiresAtStateVersion: view.stateVersion,
+      costs: [{ credits: 0 }],
+      targetRequirements: [],
+      visibility: "private_to_actor",
+      payload: { breakerId: "breaker", iceId: ice.instanceId!, subroutineIndex: 0 },
+    };
+    input.legalActions = [action];
+    const offer = buildActionSemanticCandidates({
+      legalActions: input.legalActions,
+      observerSide: "runner",
+      stateVersion: view.stateVersion,
+    })[0]!;
+    const projected = () => {
+      const frame = projectedFrame(input);
+      const currentStepProjection = boundCurrentStepProjection(input, offer);
+      const delta = certifiedTurnProjectionDeltaFromCandidate({
+        frame,
+        candidate: offer,
+        currentStepProjection,
+      });
+      return { delta, currentStepProjection };
+    };
+    expect(projected().delta.handCountDelta).toEqual({ minimum: -2, maximum: 0 });
+    view.own.gripOrHq.push(card("third", "agenda", "agenda"), card("fourth", "agenda", "agenda"));
+    expect(projected().delta).toMatchObject({
+      handCountDelta: { minimum: -3, maximum: 0 },
+      forgetHandIdentities: true,
+    });
+    expect(projected().currentStepProjection?.boundaryKind).toBe("public_random_outcome");
+    view.own.rig[0]!.definitionId = 226;
+    expect(projected().delta.handCountDelta).toEqual({ minimum: 0, maximum: 0 });
+  });
+
   it("bounds the visible entry tax only while moving to active ICE", () => {
     const input = decisionInput();
     input.side = "runner";

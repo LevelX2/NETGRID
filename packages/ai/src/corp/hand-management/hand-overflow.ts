@@ -404,6 +404,9 @@ export function corpHqOverflowCandidateIsExactCurrentConversion(
   ) {
     return false;
   }
+  // A smaller HQ alone does not justify destroying an installed asset.
+  // A replacement with a concrete payoff belongs to the functional owner.
+  if (action.payload.rootReplacement === "asset_to_asset") return false;
   // Merely freeing a slot must not consume a covered payment for the
   // vacant score fort. Functional installs still have their own owners.
   const { own, servers } = input.playerView;
