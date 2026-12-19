@@ -29,7 +29,6 @@ describe("stored public match card pools", () => {
     const match = await service.createMatch({
       mode: "human_vs_human",
       hostSide: "corp",
-      seed: "public-match-pool",
       isPublic: true,
       settings: { cardPool: "originalset_classic_maintenance-window_proteus" },
     });
@@ -71,7 +70,6 @@ describe("stored public match card pools", () => {
     const lobby = await service.createMatch({
       hostSide: "corp",
       mode: "human_vs_human",
-      seed: "public-guest-handshake",
       isPublic: true,
       participantADecks: decks,
     });

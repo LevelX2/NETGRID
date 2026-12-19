@@ -2337,7 +2337,7 @@ function GamePage({
 
   function deckPairPayload(
     participant: "participant_a" | "participant_b",
-    matchSeed: string,
+    matchSeed: string | undefined,
   ) {
     const secondary = participant === "participant_b";
     return resolveMatchDeckPair({

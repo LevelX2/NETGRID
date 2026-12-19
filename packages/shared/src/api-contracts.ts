@@ -549,6 +549,7 @@ export type ApiServerMessage =
         order: BoardCardOrder;
       };
     }
+  | { type: "random_side_assigned"; payload: { matchId: string; side: Side } }
   | { type: "match_joined"; payload: { matchId: string; side: Side } }
   | { type: "state_update"; payload: ApiSidePayload }
   | { type: "lobby_update"; payload: ApiLobbyPayload }
@@ -625,6 +626,7 @@ export type ApiCreateMatchResponse = {
 };
 
 export type ApiJoinMatchResponse = {
+  previousLobbySide?: Side;
   cardOrders?: BoardCardOrders;
   opponentStatus: ApiOpponentStatus;
   deckIcons?: NonNullable<ApiSidePayload["deckIcons"]>;

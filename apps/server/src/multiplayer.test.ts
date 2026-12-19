@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import {
   BASE_CARD_SET_ID,
   isCardDefinitionId,
@@ -29,6 +30,7 @@ import {
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import { WebSocket } from "ws";
+import * as matchRandom from "./match-seed";
 import snapshotsData from "../../../data/decks/deck-snapshots-0.6.json";
 import snapshotsData08 from "../../../data/decks/deck-snapshots-0.8.json";
 import { standardDeckCatalogData } from "@netgrid/runtime-data/standard-decks";
@@ -172,11 +174,520 @@ function expectCurrentRulesBaseline(state: Pick<GameState, "baseline">): void {
   );
 }
 
+describe("server-owned human match randomness", () => {
+  function hidden(seed: string, ...payloads: unknown[]) {
+    const serialized = JSON.stringify(payloads);
+    expect(serialized).not.toContain(seed);
+    expect(serialized).not.toMatch(
+      /"(?:seed|randomAlgorithm|randomDrawRecords|randomCounter|privatePayload|cardInstances)":/,
+    );
+  }
+
+  it("rejects client seeds before parsing or changing any match", async () => {
+    const storage = new InMemoryMatchStorage();
+    const service = new MultiplayerService(storage);
+    const denied = {
+      code: "bad_request",
+      diagnosticCode: "match_seed_forbidden",
+    };
+    await expect(
+      service.createMatch({ hostSide: "random", seed: "chosen" }),
+    ).rejects.toMatchObject(denied);
+    const handle = createNetgridHttpServer(service);
+    const base = await listen(handle);
+    try {
+      const post = (suffix: string, body: unknown) =>
+        fetch(base + "/api/matches" + suffix, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body),
+        });
+      for (const body of [
+        { seed: "chosen" },
+        { seed: null },
+        { seed: 0 },
+        { seed: "" },
+        {
+          mode: "human_vs_human",
+          isPublic: false,
+          participantBDecks: {},
+          seed: "private",
+        },
+        { mode: "invalid", settings: { seed: "nested" } },
+      ]) {
+        const response = await post("", body);
+        expect(response.status).toBe(400);
+        expect(await response.json()).toEqual({ error: denied });
+      }
+      const query = await post("?seed=chosen", { hostSide: "random" });
+      expect(query.status).toBe(400);
+      expect(await query.json()).toEqual({ error: denied });
+      expect(await storage.list()).toHaveLength(0);
+      for (const action of ["join", "reconnect", "recreate", "series-next"]) {
+        const response = await post("/unused/" + action, { seed: "chosen" });
+        expect(response.status).toBe(400);
+        expect(await response.json()).toEqual({ error: denied });
+      }
+      for (const mode of ["human_runner_vs_corp_ai", "ai_vs_ai"]) {
+        const response = await post("", { mode, seed: "reproducible" });
+        expect(response.status).toBe(201);
+        const result = (await response.json()) as ApiCreateMatchResponse;
+        const state = (await storage.load(result.matchId))!.gameState;
+        expect(state.seed).toBe("reproducible");
+        expect(state.randomAlgorithm).toBeUndefined();
+      }
+    } finally {
+      await handle.close();
+    }
+  });
+
+  it("delivers only the lobby until join and never includes the stored seed in either HTTP session", async () => {
+    const service = new MultiplayerService(new InMemoryMatchStorage());
+    const handle = createNetgridHttpServer(service);
+    const base = (await listen(handle)) + "/api/matches";
+    try {
+      const post = async (path: string, body: unknown) => {
+        const response = await fetch(base + path, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        expect(response.ok).toBe(true);
+        return response.json();
+      };
+      const host = (await post("", {
+        hostSide: "runner",
+        mode: "human_vs_human",
+        isPublic: false,
+      })) as ApiCreateMatchResponse;
+      expect(host).not.toHaveProperty("playerView");
+      const { matchId } = host;
+      const token = new URL(host.joinUrl!).searchParams.get("joinToken")!;
+      const seed = (await service.loadForTest(matchId))!.match.seed!;
+      expect(seed).toMatch(/^[a-f0-9]{64}$/);
+      const guest = (await post("/" + matchId + "/join", { token })) as {
+        side: Side;
+        sessionToken: string;
+        reconnectToken: string;
+      };
+      expect(guest).toHaveProperty("playerView.side", "corp");
+      hidden(seed, host, guest);
+      for (const { side, sessionToken, reconnectToken } of [
+        guest,
+        {
+          side: host.hostSide,
+          sessionToken: host.hostSessionToken,
+          reconnectToken: host.hostReconnectToken,
+        },
+      ]) {
+        const resumed = await post("/" + matchId + "/reconnect", {
+          side,
+          sessionToken,
+          reconnectToken,
+        });
+        expect(resumed).toHaveProperty("playerView.side", side);
+        const bootstrap = await fetch(
+          base + "/" + matchId + "/bootstrap?side=" + side,
+          { headers: { authorization: "Bearer " + sessionToken } },
+        );
+        expect(bootstrap.ok).toBe(true);
+        hidden(seed, resumed, await bootstrap.json());
+      }
+    } finally {
+      await handle.close();
+    }
+  });
+
+  it("rejects seed fields on the wire and reauthenticates swapped sockets before dealing private views", async () => {
+    const draw = vi
+      .spyOn(matchRandom, "drawLobbySideSwap")
+      .mockReturnValue(true);
+    const service = new MultiplayerService(new InMemoryMatchStorage());
+    const created = await service.createMatch({
+      hostSide: "random",
+      countdownSeconds: 3,
+    });
+    const { matchId } = created;
+    const token = new URL(created.joinUrl!).searchParams.get("joinToken")!;
+    const joined = await service.joinMatch(matchId, { token });
+    if ("error" in joined) throw Error(joined.error.code);
+    const handle = createNetgridHttpServer(service);
+    const url = (await listen(handle)).replace("http:", "ws:") + "/ws";
+    const host = new WebSocket(url);
+    const guest = new WebSocket(url);
+    const messages: unknown[] = [];
+    const seats = [
+      [host, created.hostSide, created.hostSessionToken],
+      [guest, joined.side, joined.sessionToken],
+    ] as const;
+    try {
+      await Promise.all([host, guest].map(waitForOpen));
+      for (const [socket, side, sessionToken] of seats) {
+        socket.on("message", (raw) =>
+          messages.push(JSON.parse(raw.toString())),
+        );
+        const joinedLobby = waitForMessage(socket, "match_joined");
+        socket.send(
+          JSON.stringify({
+            type: "join_match",
+            payload: { matchId, side, sessionToken },
+          }),
+        );
+        await joinedLobby;
+        const denied = waitForMessage(socket, "error");
+        socket.send(
+          JSON.stringify({
+            type: "set_ready",
+            payload: { ready: true, seed: "chosen" },
+          }),
+        );
+        expect(await denied).toEqual({
+          type: "error",
+          payload: {
+            code: "bad_request",
+            diagnosticCode: "match_seed_forbidden",
+          },
+        });
+      }
+      expect((await service.loadForTest(matchId))!.startLobby).toMatchObject({
+        hostReady: false,
+        joinerReady: false,
+      });
+      await Promise.all(
+        seats.map(async ([socket, side]) => {
+          const next = waitForMessage(socket, "random_side_assigned");
+          socket.send(
+            JSON.stringify({ type: "set_ready", payload: { ready: true } }),
+          );
+          expect(await next).toMatchObject({
+            payload: { matchId, side: otherSide(side) },
+          });
+        }),
+      );
+      expect(JSON.stringify(messages)).not.toContain("playerView");
+      for (const [socket, seat, sessionToken] of seats) {
+        const side = otherSide(seat);
+        const update = waitForMessage(socket, "state_update");
+        socket.send(
+          JSON.stringify({
+            type: "join_match",
+            payload: { matchId, side, sessionToken },
+          }),
+        );
+        expect(await update).toMatchObject({
+          payload: { side, playerView: { side } },
+        });
+      }
+      hidden((await service.loadForTest(matchId))!.gameState.seed, messages);
+    } finally {
+      draw.mockRestore();
+      host.close();
+      guest.close();
+      await handle.close();
+    }
+  }, 15000);
+
+  it("binds a replacement access to the same person through a side swap and consumes it once", async () => {
+    const draw = vi
+      .spyOn(matchRandom, "drawLobbySideSwap")
+      .mockReturnValue(true);
+    let now = "2026-05-04T20:00:00.000Z";
+    const service = new MultiplayerService(new InMemoryMatchStorage(), {
+      now: () => now,
+    });
+    const host = await service.createMatch({
+      hostSide: "random",
+      countdownSeconds: 3,
+    });
+    const { matchId } = host;
+    const token = new URL(host.joinUrl!).searchParams.get("joinToken")!;
+    const guest = await service.joinMatch(matchId, { token });
+    if ("error" in guest) throw Error(guest.error.code);
+    const seed = (await service.loadForTest(matchId))!.match.seed!;
+    const maintenance = await authenticatedMaintenanceServer(service);
+    const socket = new WebSocket(
+      maintenance.baseUrl.replace("http:", "ws:") + "/ws",
+    );
+    try {
+      await waitForOpen(socket);
+      const seat = {
+        side: guest.side,
+        sessionToken: guest.sessionToken,
+        matchId,
+      };
+      const joined = waitForMessage(socket, "match_joined");
+      socket.send(JSON.stringify({ type: "join_match", payload: seat }));
+      await joined;
+      await service.setLobbyReady({ ...seat, ready: true });
+      await service.setLobbyReady({
+        matchId,
+        side: host.hostSide,
+        sessionToken: host.hostSessionToken,
+        ready: true,
+      });
+      const closed = new Promise((resolve) => socket.once("close", resolve));
+      const response = await maintenance.request(
+        "/api/storage/maintenance/matches/" + matchId + "/recovery-access",
+        {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ side: guest.side }),
+        },
+        { sensitive: true },
+      );
+      expect(response.status).toBe(200);
+      expect(await closed).toBe(4000);
+      const first = (await response.json()) as { access: string };
+      const replacement = await service.issueMaintenanceRecoveryAccess(
+        matchId,
+        { side: guest.side },
+      );
+      if ("error" in replacement) throw Error(replacement.error.code);
+      now = "2026-05-04T20:00:04.000Z";
+      expect((await service.activateLobbyCountdown(matchId)).ok).toBe(true);
+      const recover = (access: string) =>
+        service.recoverMatch(matchId, {
+          side: guest.side,
+          reconnectToken: access,
+        });
+      expect(await recover(first.access)).toHaveProperty(
+        "error.code",
+        "invalid_token",
+      );
+      const resumed = await recover(replacement.access);
+      expect(resumed).toMatchObject({
+        previousLobbySide: guest.side,
+        side: "runner",
+        playerView: { side: "runner" },
+      });
+      expect(await recover(replacement.access)).toHaveProperty(
+        "error.code",
+        "invalid_token",
+      );
+      expect((await service.loadForTest(matchId))!.gameState.seed).toBe(seed);
+      hidden(seed, first, replacement, resumed);
+    } finally {
+      draw.mockRestore();
+      socket.close();
+      await maintenance.handle.close();
+    }
+  });
+
+  it.each([false, true])(
+    "draws sides only after lock-in and binds reconnect to the actual seat (swap=%s)",
+    async (swap) => {
+      const draw = vi
+        .spyOn(matchRandom, "drawLobbySideSwap")
+        .mockReturnValue(swap);
+      try {
+        let now = "2026-05-04T20:00:00.000Z";
+        const service = new MultiplayerService(new InMemoryMatchStorage(), {
+          now: () => now,
+        });
+        const created = await service.createMatch({
+          hostSide: "random",
+          isPublic: true,
+          countdownSeconds: 3,
+          settings: {
+            matchFormat: "two_game_side_swap",
+            seriesGamesPlanned: 2,
+          },
+        });
+        const { matchId } = created;
+        const token = new URL(created.joinUrl!).searchParams.get("joinToken")!;
+        const pending = (await service.loadForTest(matchId))!;
+        const seed = pending.match.seed!;
+        expect(pending.gameState).toBeFalsy();
+        expect(await service.getJoinInfo(matchId, token)).not.toHaveProperty(
+          "availableSide",
+        );
+        const directory = await service.listPublicMatches();
+        expect(directory[0]).not.toHaveProperty("hostSide");
+        const joined = await service.joinMatch(matchId, { token });
+        if ("error" in joined) throw Error(joined.error.code);
+        const host = {
+          side: created.hostSide,
+          sessionToken: created.hostSessionToken,
+          reconnectToken: created.hostReconnectToken,
+        };
+        const guest = {
+          side: joined.side,
+          sessionToken: joined.sessionToken,
+          reconnectToken: joined.reconnectToken,
+        };
+        for (const seat of [host, guest])
+          expect(
+            (await service.setLobbyReady({ ...seat, matchId, ready: true })).ok,
+          ).toBe(true);
+        expect(draw).not.toHaveBeenCalled();
+        hidden(
+          seed,
+          directory,
+          created,
+          joined,
+          await service.listOpenMatches(),
+        );
+        now = "2026-05-04T20:00:04.000Z";
+        const active = await service.activateLobbyCountdown(matchId);
+        expect(active.ok).toBe(true);
+        expect(draw).toHaveBeenCalledTimes(1);
+        const record = (await service.loadForTest(matchId))!;
+        expect(record.gameState.seed).toBe(seed);
+        expect(record.match.series?.runnerPlayer).toBe(
+          swap ? "player_b" : "player_a",
+        );
+        expect(record.match.deckSetup.assignment?.runnerPlayer).toBe(
+          record.match.series?.runnerPlayer,
+        );
+        for (const seat of [host, guest]) {
+          const side = swap ? otherSide(seat.side) : seat.side;
+          const resumed = await service.reconnectMatch(matchId, seat);
+          expect(resumed).toHaveProperty("playerView.side", side);
+          if (swap)
+            expect(resumed).toHaveProperty("previousLobbySide", seat.side);
+          const wrong = await service.bootstrap(
+            matchId,
+            otherSide(side),
+            seat.sessionToken,
+          );
+          expect(wrong).toHaveProperty("error.code", "unauthorized");
+          hidden(
+            seed,
+            active,
+            resumed,
+            wrong,
+            await service.loadPublicSpectatorView(matchId),
+          );
+        }
+        const actual = {
+          ...host,
+          side: swap ? otherSide(host.side) : host.side,
+        };
+        expect((await service.forfeitMatch({ matchId, ...actual })).ok).toBe(
+          true,
+        );
+        const rematch = await service.recreateMatch(matchId, actual);
+        if (!rematch.ok || !rematch.newMatch) throw Error("missing_rematch");
+        expect(rematch.newMatch.lobby?.sideAssignmentMode).toBe(
+          "random_pending",
+        );
+        const next = (await service.loadForTest(rematch.newMatch.matchId))!;
+        expect(next.match.seed).toMatch(/^[a-f0-9]{64}$/);
+        expect(next.match.seed).not.toEqual(seed);
+        expect(next.gameState).toBeFalsy();
+        expect(draw).toHaveBeenCalledTimes(1);
+      } finally {
+        draw.mockRestore();
+      }
+    },
+  );
+
+  it.each(["fixed_pairing_repeat", "two_game_side_swap"] as const)(
+    "keeps both seats private and rolls once per new game in %s",
+    async (matchFormat) => {
+      const service = new MultiplayerService(new InMemoryMatchStorage());
+      const pair = {
+        runnerDeckSnapshotId: "random_standard",
+        corpDeckSnapshotId: "random_standard",
+      };
+      const created = await service.createMatch({
+        hostSide: "runner",
+        isPublic: false,
+        participantADecks: pair,
+        participantBDecks: pair,
+        settings: { matchFormat, seriesGamesPlanned: 2 },
+      });
+      const { matchId } = created;
+      const token = new URL(created.joinUrl!).searchParams.get("joinToken")!;
+      const host = {
+        side: created.hostSide,
+        sessionToken: created.hostSessionToken,
+        reconnectToken: created.hostReconnectToken,
+      };
+      const first = (await service.loadForTest(matchId))!;
+      const seed = first.match.seed!;
+      expect(seed).toMatch(/^[a-f0-9]{64}$/);
+      expect(first.match.deckSetup.runnerSnapshotId).toMatch(/^standard_/);
+      expect(created.playerView).toBeUndefined();
+      expect(
+        await service.acceptUndo({
+          ...host,
+          matchId,
+          undoRequestId: "invalid",
+        }),
+      ).not.toHaveProperty("payload");
+      hidden(
+        seed,
+        created,
+        await service.getJoinInfo(matchId, token),
+        await service.reconnectMatch(matchId, host),
+      );
+      const joined = await service.joinMatch(matchId, { token });
+      if ("error" in joined) throw Error(joined.error.code);
+      const state = (await service.loadForTest(matchId))!.gameState;
+      expect(state.seed).toBe(seed);
+      expect(state.randomAlgorithm).toBe("hmac-sha256-v1");
+      expect(state.randomCounter).toBe(state.randomDrawRecords.length);
+      expect(state.randomCounter).toBeGreaterThan(0);
+      hidden(
+        seed,
+        joined,
+        state.eventLog.map((event) => event.publicPayload),
+      );
+      for (const player of [host, joined]) {
+        const credentials = {
+          side: player.side,
+          sessionToken: player.sessionToken,
+          reconnectToken: player.reconnectToken,
+        };
+        const resumed = await service.reconnectMatch(matchId, credentials);
+        expect(resumed).toHaveProperty("playerView.side", player.side);
+        expect((await service.loadForTest(matchId))!.gameState.seed).toBe(seed);
+        const replay = await service.loadReplayView(
+          matchId,
+          player.side,
+          credentials,
+        );
+        expect(replay.ok).toBe(false);
+        hidden(
+          seed,
+          resumed,
+          await service.bootstrap(matchId, player.side, player.sessionToken),
+          replay,
+        );
+      }
+      expect(await service.replayMatch(matchId)).toMatchObject({
+        ok: true,
+        finalStateHash: hashState(state),
+      });
+      const end = await service.forfeitMatch({ matchId, ...host });
+      expect(end.ok).toBe(true);
+      const replay = await service.loadReplayView(matchId, host.side, host);
+      expect(replay.ok).toBe(true);
+      expect(JSON.stringify([end, replay])).not.toContain(seed);
+      const next = await service.startNextSeriesGame(matchId, host);
+      if ("error" in next) throw Error(next.error.code);
+      expect(next.hostSide).toBe(
+        matchFormat === "two_game_side_swap" ? otherSide(host.side) : host.side,
+      );
+      const second = (await service.loadForTest(next.matchId))!;
+      expect(second.match.seed).toMatch(/^[a-f0-9]{64}$/);
+      expect(second.match.seed).not.toBe(seed);
+      expect(next.playerView).toBeUndefined();
+      const again = await service.startNextSeriesGame(matchId, host);
+      expect(again).toHaveProperty("matchId", next.matchId);
+      expect((await service.loadForTest(next.matchId))!.match.seed).toBe(
+        second.match.seed,
+      );
+      hidden(second.match.seed!, next, again);
+    },
+  );
+});
+
 describe("trace rule profile setup", () => {
   it("requires test-card permission and still enforces classical deck legality", async () => {
     const input = {
       hostSide: "runner" as const,
-      seed: "service-test-card-gate",
       participantADecks: {
         runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
         corpDeckSnapshotId: "demo_corp_008_snapshot_v0_8",
@@ -218,6 +729,7 @@ describe("trace rule profile setup", () => {
       "classic_blind_corp_ties",
     );
     expect(stored?.gameState.traceRulesProfile).toBe("classic_blind_corp_ties");
+    assert.ok(created.playerView);
     expect(created.playerView.traceRulesProfile).toBe(
       "classic_blind_corp_ties",
     );
@@ -231,7 +743,6 @@ describe("trace rule profile setup", () => {
 
     const created = await service.createMatch({
       hostSide: "runner",
-      seed: "trace-profile-default",
       participantADecks: {
         runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
         corpDeckSnapshotId: "standard_standard_corp_cheap_bag_tricks_1.1.0",
@@ -914,7 +1425,6 @@ describe("V1.0.9 private internet hardening", () => {
     });
     const created = await service.createMatch({
       hostSide: "runner",
-      seed: "v109-ws-origin",
     });
     const handle = createNetgridHttpServer(service, {
       deploymentConfig: privateDeploymentConfig(),
@@ -980,7 +1490,6 @@ describe("V1.0.9 private internet hardening", () => {
           },
           body: JSON.stringify({
             hostSide: "runner",
-            seed: `rate-rest-${index}`,
           }),
         });
         expect(response.status).toBe(201);
@@ -993,7 +1502,6 @@ describe("V1.0.9 private internet hardening", () => {
         },
         body: JSON.stringify({
           hostSide: "runner",
-          seed: "rate-rest-limited",
           sessionToken: "secret",
         }),
       });
@@ -1014,7 +1522,6 @@ describe("V1.0.9 private internet hardening", () => {
     });
     const created = await wsService.createMatch({
       hostSide: "runner",
-      seed: "v109-ws-rate",
     });
     const wsLimiter = new FixedWindowRateLimiter({
       create_match: undefined,
@@ -1078,7 +1585,6 @@ describe("V1.0.9 private internet hardening", () => {
     });
     const created = await service.createMatch({
       hostSide: "runner",
-      seed: "v109-redaction",
     });
     const joinToken = new URL(created.joinUrl ?? "").searchParams.get(
       "joinToken",
@@ -1138,7 +1644,6 @@ describe("Invite and lobby redaction harness", () => {
     });
     const created = await service.createMatch({
       hostSide: "runner",
-      seed: "invite-lobby-redaction-harness",
       mode: "human_vs_human",
       participantADecks: {
         runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
@@ -1334,12 +1839,10 @@ describe("Backend 0.5 private storage maintenance", () => {
     });
     const first = await service.createMatch({
       hostSide: "runner",
-      seed: "legacy-public-first",
       isPublic: false,
     });
     const second = await service.createMatch({
       hostSide: "corp",
-      seed: "legacy-public-second",
       isPublic: false,
     });
     storage.close?.();
@@ -1451,7 +1954,6 @@ describe("Backend 0.5 private storage maintenance", () => {
     await service.createMatch({
       hostSide: "corp",
       displayName: "Korp Host",
-      seed: "backend-05-pending",
     });
     const finished = await service.createMatch({
       hostSide: "runner",
@@ -3503,7 +4005,6 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
     });
     const created = await service.createMatch({
       hostSide: "runner",
-      seed: "v108-sqlite-roundtrip",
     });
     const joinToken = new URL(created.joinUrl ?? "").searchParams.get(
       "joinToken",
@@ -3523,6 +4024,9 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
     const reopenedStorage = new SqliteMatchStorage({ dbPath, backupDir });
     const reopened = await reopenedStorage.load(created.matchId);
     expect(reopened?.match.matchId).toBe(created.matchId);
+    expect(reopened?.gameState.seed).toBe(before?.match.seed);
+    expect(reopened?.gameState.randomAlgorithm).toBe("hmac-sha256-v1");
+    expect(hashState(reopened!.gameState)).toBe(hashState(before!.gameState));
     expect(
       reopened?.tokens.every((token) => token.tokenHash.startsWith("sha256:")),
     ).toBe(true);
@@ -4024,7 +4528,6 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
     try {
       const created = await service.createMatch({
         hostSide: "corp",
-        seed: "history-prefix-native",
       });
       const joinToken = new URL(created.joinUrl!).searchParams.get(
         "joinToken",
@@ -4204,7 +4707,6 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
     });
     const created = await service.createMatch({
       hostSide: "corp",
-      seed: "v108-delta-append-only",
     });
     const joinToken = new URL(created.joinUrl ?? "").searchParams.get(
       "joinToken",
@@ -4295,7 +4797,6 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
     });
     const created = await service.createMatch({
       hostSide: "corp",
-      seed: "v108-delta-rollback",
     });
     const joinToken = new URL(created.joinUrl ?? "").searchParams.get(
       "joinToken",
@@ -4429,7 +4930,6 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
       for (let index = 0; index < 25; index += 1) {
         const created = await service.createMatch({
           hostSide: "corp",
-          seed: `v108-delta-load-probe-${index}`,
         });
         const joinToken = new URL(created.joinUrl ?? "").searchParams.get(
           "joinToken",
@@ -4630,7 +5130,6 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
     });
     const created = await service.createMatch({
       hostSide: "corp",
-      seed: "v108-sqlite-engine-events",
     });
     const joinToken = new URL(created.joinUrl ?? "").searchParams.get(
       "joinToken",
@@ -4716,7 +5215,6 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
     });
     const created = await service.createMatch({
       hostSide: "corp",
-      seed: "v108-sqlite-legacy-compaction",
     });
     const joinToken = new URL(created.joinUrl ?? "").searchParams.get(
       "joinToken",
@@ -4937,7 +5435,6 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
     });
     const created = await service.createMatch({
       hostSide: "corp",
-      seed: "v108-sqlite-incremental-events",
     });
     const joinToken = new URL(created.joinUrl ?? "").searchParams.get(
       "joinToken",
@@ -5083,7 +5580,6 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
     });
     const created = await service.createMatch({
       hostSide: "corp",
-      seed: "v108-long-match-guardrail",
     });
     const joinToken = new URL(created.joinUrl ?? "").searchParams.get(
       "joinToken",
@@ -5260,7 +5756,6 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
     });
     const first = await service.createMatch({
       hostSide: "runner",
-      seed: "v108-backup-first",
     });
     const backup = await service.backupStorageForTest("manual");
     expect(backup.manifest.backupId).toMatch(/^netgrid-storage-/);
@@ -5269,7 +5764,6 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
     );
     const second = await service.createMatch({
       hostSide: "corp",
-      seed: "v108-backup-second",
     });
     expect(
       (await storage.list()).map((record) => record.match.matchId),
@@ -5312,7 +5806,6 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
     });
     const created = await service.createMatch({
       hostSide: "runner",
-      seed: "v108-storage-optimize",
     });
 
     const setupDb = new DatabaseSync(dbPath);
@@ -5423,7 +5916,7 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
     const service = new MultiplayerService(storage, {
       tokenSalt: "v108-bad-backup",
     });
-    await service.createMatch({ hostSide: "runner", seed: "v108-bad-backup" });
+    await service.createMatch({ hostSide: "runner" });
     const backup = await service.backupStorageForTest("manual");
     service.closeStorage();
     await writeFile(
@@ -5447,7 +5940,6 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
     });
     const created = await service.createMatch({
       hostSide: "runner",
-      seed: "v108-persist-failure",
     });
     const joinToken = new URL(created.joinUrl ?? "").searchParams.get(
       "joinToken",
@@ -5500,7 +5992,6 @@ describe("V1.0.8 SQLite storage and backup hardening", () => {
     });
     const created = await service.createMatch({
       hostSide: "runner",
-      seed: "v108-action-delta-capability",
     });
     const joinToken = new URL(created.joinUrl ?? "").searchParams.get(
       "joinToken",
@@ -5559,7 +6050,6 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     const created = await service.createMatch({
       hostSide: "runner",
-      seed: "deck-v06-match",
       participantADecks: {
         runnerDeckSnapshot: matchSnapshotFixture(
           "demo_runner_004_snapshot_v0_6",
@@ -5576,10 +6066,11 @@ describe("MVP 0.2 multiplayer service", () => {
     const stored = await service.loadForTest(created.matchId);
 
     expect(created.baseline.engineSchemaVersion).toBe("0.99.0");
-    expect(created.playerView.deckMetadata?.own.deckHash).toBe(
+    const host = await hostAfterJoin(service, created);
+    expect(host.playerView.deckMetadata?.own.deckHash).toBe(
       matchSnapshotFixture("demo_runner_004_snapshot_v0_6").deckHash,
     );
-    expect(created.playerView.deckMetadata?.opponent.deckHash).toBe(
+    expect(host.playerView.deckMetadata?.opponent.deckHash).toBe(
       matchSnapshotFixture("demo_corp_004_snapshot_v0_6").deckHash,
     );
     expect(stored?.match.deckSetup.runnerSnapshotId).toBe(
@@ -5607,7 +6098,6 @@ describe("MVP 0.2 multiplayer service", () => {
     await expect(
       service.createMatch({
         hostSide: "runner",
-        seed: "deck-v06-invalid",
         participantADecks: {
           runnerDeckSnapshot: invalidSnapshot,
           corpDeckSnapshot: matchSnapshotFixture("demo_corp_004_snapshot_v0_6"),
@@ -5732,7 +6222,6 @@ describe("MVP 0.2 multiplayer service", () => {
 
     const created = await service.createMatch({
       hostSide: "runner",
-      seed: "onr-local-server-match",
       participantADecks: {
         runnerDeckSnapshot: runnerSnapshot,
         corpDeckSnapshot: corpSnapshot,
@@ -5746,12 +6235,7 @@ describe("MVP 0.2 multiplayer service", () => {
     const stored = await service.loadForTest(created.matchId);
 
     expect(created.baseline.engineSchemaVersion).toBe("0.99.0");
-    expect(created.playerView.deckMetadata?.own.deckName).toBe(
-      "O:NR Runner Match Smoke",
-    );
-    expect(created.playerView.deckMetadata?.opponent.deckName).toBe(
-      "O:NR Corp Match Smoke",
-    );
+    expect(created.playerView).toBeUndefined();
     expect(stored?.match.deckSetup.runnerSnapshotId).toBe(
       "local_onr_runner_match_smoke_snapshot",
     );
@@ -5775,6 +6259,10 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     expect("error" in joined).toBe(false);
     if ("error" in joined) throw new Error(joined.error.message);
+    assert.ok(joined.playerView);
+    expect(joined.playerView.deckMetadata?.opponent.deckName).toBe(
+      "O:NR Runner Match Smoke",
+    );
     expect(joined.playerView.deckMetadata?.own.deckName).toBe(
       "O:NR Corp Match Smoke",
     );
@@ -5799,6 +6287,7 @@ describe("MVP 0.2 multiplayer service", () => {
       settings: { agendaPointsToWin: 7, matchFormat: "rules_match" },
     });
     expect(aiCreated.mode).toBe("human_runner_vs_corp_ai");
+    assert.ok(aiCreated.playerView);
     expect(aiCreated.playerView.deckMetadata?.own.deckName).toBe(
       "O:NR Runner Match Smoke",
     );
@@ -6043,18 +6532,14 @@ describe("MVP 0.2 multiplayer service", () => {
     const payload = bootstrap as SidePayload;
     expect(payload.side).toBe("runner");
     expect(JSON.stringify(payload)).not.toContain("Simple Agenda");
-    expect(JSON.stringify(created.playerView)).not.toContain(
-      "Simple Economy Event",
-    );
+    expect(created.playerView).toBeUndefined();
 
     const runnerHosted = await service.createMatch({
       hostSide: "runner",
-      seed: "runner-host",
     });
     expect(runnerHosted.hostSide).toBe("runner");
     const randomHosted = await service.createMatch({
       hostSide: "random",
-      seed: "random-host",
     });
     expect(["runner", "corp"]).toContain(randomHosted.hostSide);
     const invalidJoin = await service.joinMatch(runnerHosted.matchId, {
@@ -6073,11 +6558,9 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     const publicMatch = await service.createMatch({
       hostSide: "runner",
-      seed: "public-match-default-true",
     });
     const privateMatch = await service.createMatch({
       hostSide: "corp",
-      seed: "public-match-explicit-false",
       isPublic: false,
     });
 
@@ -6111,21 +6594,18 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     const listed = await service.createMatch({
       hostSide: "runner",
-      seed: "v23a-listed",
       mode: "human_vs_human",
       displayName: "Host A",
       isPublic: true,
     });
     await service.createMatch({
       hostSide: "runner",
-      seed: "v23a-hidden",
       mode: "human_vs_human",
       displayName: "Hidden Host",
       isPublic: false,
     });
     const consumed = await service.createMatch({
       hostSide: "corp",
-      seed: "v23a-consumed",
       mode: "human_vs_human",
       displayName: "Consumed Host",
       isPublic: true,
@@ -6184,7 +6664,6 @@ describe("MVP 0.2 multiplayer service", () => {
         body: JSON.stringify({
           hostSide: "runner",
           mode: "human_vs_human",
-          seed: "v23a-http-visible",
         }),
       });
       const hiddenResponse = await fetch(`${baseUrl}/api/matches`, {
@@ -6193,7 +6672,6 @@ describe("MVP 0.2 multiplayer service", () => {
         body: JSON.stringify({
           hostSide: "runner",
           mode: "human_vs_human",
-          seed: "v23a-http-hidden",
           isPublic: false,
         }),
       });
@@ -6227,7 +6705,6 @@ describe("MVP 0.2 multiplayer service", () => {
       hostSide: "runner",
       mode: "human_vs_human",
       displayName: "Offener Host",
-      seed: "public-directory-open",
       isPublic: true,
       settings: {
         matchFormat: "two_game_side_swap",
@@ -6369,7 +6846,6 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     const created = await service.createMatch({
       hostSide: "runner",
-      seed: "v23a-race-match",
       mode: "human_vs_human",
       isPublic: true,
     });
@@ -6410,7 +6886,6 @@ describe("MVP 0.2 multiplayer service", () => {
     for (let index = 0; index < 12; index += 1) {
       await service.createMatch({
         hostSide: index % 2 === 0 ? "runner" : "corp",
-        seed: `v23a-perf-${index}`,
         mode: "human_vs_human",
         isPublic: index % 3 !== 0,
       });
@@ -6430,7 +6905,6 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     const created = await service.createMatch({
       hostSide: "random",
-      seed: "join-deck-handshake",
       mode: "human_vs_human",
       countdownSeconds: 5,
       settings: { matchFormat: "single_game" },
@@ -6558,6 +7032,8 @@ describe("MVP 0.2 multiplayer service", () => {
     const active = await service.loadForTest(created.matchId);
     expect(active?.match.status).toBe("active");
     expect(active?.gameState).toBeTruthy();
+    expect(active?.gameState.seed).toBe(pending?.match.seed);
+    expect(active?.gameState.randomAlgorithm).toBe("hmac-sha256-v1");
     expect(active?.startLobby).toBeUndefined();
   });
 
@@ -6652,6 +7128,8 @@ describe("MVP 0.2 multiplayer service", () => {
     ).toBe("pending");
 
     const ready = await readyLobby("v104-leave-ready");
+    const readySeed = (await ready.service.loadForTest(ready.created.matchId))!
+      .match.seed;
     const readyLeave = await ready.service.leaveMatch({
       matchId: ready.created.matchId,
       side: ready.joined.side,
@@ -6688,6 +7166,10 @@ describe("MVP 0.2 multiplayer service", () => {
     expect("error" in readyRejoin).toBe(false);
     if ("error" in readyRejoin) throw new Error(readyRejoin.error.message);
     expect(readyRejoin.matchStatus).toBe("ready_check");
+    const replacement = await ready.service.loadForTest(ready.created.matchId);
+    expect(replacement?.match.seed).toMatch(/^[a-f0-9]{64}$/);
+    expect(replacement?.match.seed).toBe(readySeed);
+    expect(replacement?.gameState).toBeFalsy();
 
     const countdown = await countdownLobby("v104-leave-countdown");
     const countdownLeave = await countdown.service.leaveMatch({
@@ -6725,7 +7207,6 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     const created = await service.createMatch({
       hostSide: "runner",
-      seed: "player-clock-lobby",
       mode: "human_vs_human",
       settings: {
         playerClock: {
@@ -6875,6 +7356,7 @@ describe("MVP 0.2 multiplayer service", () => {
       loserSide: "runner",
       finalEngineStateHash: beforeHash,
     });
+    assert.ok(created.playerView);
     const advanceAfterForfeit = await service.advanceAi({
       matchId: created.matchId,
       side: "runner",
@@ -6900,7 +7382,6 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     const created = await service.createMatch({
       hostSide: "corp",
-      seed: "player-clock-grace",
       settings: {
         playerClock: {
           mode: "player_clock",
@@ -7037,7 +7518,6 @@ describe("MVP 0.2 multiplayer service", () => {
     try {
       const created = await service.createMatch({
         hostSide: "corp",
-        seed: "bounded-clock-reconnect",
         settings: {
           playerClock: {
             mode: "player_clock",
@@ -7362,7 +7842,6 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     const created = await service.createMatch({
       hostSide: "corp",
-      seed: "player-clock-none",
     });
     expect(created.joinUrl).toBeTruthy();
     const joinToken = new URL(created.joinUrl ?? "").searchParams.get(
@@ -7506,7 +7985,6 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     const created = await service.createMatch({
       hostSide: "corp",
-      seed: "v110-setup-server",
     });
     if (!created.joinUrl) throw new Error("Missing join URL");
     const joinToken = new URL(created.joinUrl).searchParams.get("joinToken");
@@ -7553,6 +8031,7 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     expect("error" in corpReconnect).toBe(false);
     if ("error" in corpReconnect) throw new Error(corpReconnect.error.message);
+    assert.ok(corpReconnect.playerView);
     expect(corpReconnect.playerView.pendingChoice?.source).toBe(
       "setup.mulligan",
     );
@@ -7761,6 +8240,7 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(result.side).toBe("runner");
     expect(result.sessionToken).toBe(runner.sessionToken);
     expect(result.reconnectToken).toBe(runner.reconnectToken);
+    assert.ok(result.playerView);
     expect(result.playerView.side).toBe("runner");
     expect(result.playerView.legalActions).toBeInstanceOf(Array);
     expect(result.playerView.publicEvents.length).toBeGreaterThan(0);
@@ -7818,6 +8298,7 @@ describe("MVP 0.2 multiplayer service", () => {
     expect("error" in accessReconnect).toBe(false);
     if ("error" in accessReconnect)
       throw new Error(accessReconnect.error.message);
+    assert.ok(accessReconnect.playerView);
     expect(accessReconnect.playerView.run?.phase).toBe("access");
 
     const encounterMatch = await joinedMatch("mp-enc-1");
@@ -7871,6 +8352,7 @@ describe("MVP 0.2 multiplayer service", () => {
     expect("error" in encounterReconnect).toBe(false);
     if ("error" in encounterReconnect)
       throw new Error(encounterReconnect.error.message);
+    assert.ok(encounterReconnect.playerView);
     expect(encounterReconnect.playerView.run?.phase).toBe("encounter_ice");
   });
 
@@ -8370,6 +8852,7 @@ describe("MVP 0.2 multiplayer service", () => {
     expect("error" in reconnectedRunner).toBe(false);
     if ("error" in reconnectedRunner)
       throw new Error(reconnectedRunner.error.message);
+    assert.ok(reconnectedRunner.playerView);
     expect(reconnectedRunner.playerView.pendingChoice?.source).toBe(
       "v120.event_modification.prevent",
     );
@@ -8501,6 +8984,7 @@ describe("MVP 0.2 multiplayer service", () => {
     expect("error" in reconnectedRunner).toBe(false);
     if ("error" in reconnectedRunner)
       throw new Error(reconnectedRunner.error.message);
+    assert.ok(reconnectedRunner.playerView);
     expect(reconnectedRunner.playerView.pendingChoice?.source).toBe(
       "v121.replacement.damage",
     );
@@ -8637,6 +9121,7 @@ describe("MVP 0.2 multiplayer service", () => {
     expect("error" in reconnectedCorp).toBe(false);
     if ("error" in reconnectedCorp)
       throw new Error(reconnectedCorp.error.message);
+    assert.ok(reconnectedCorp.playerView);
     expect(reconnectedCorp.playerView.specialZones?.setAside[0]).toMatchObject({
       known: false,
     });
@@ -8664,7 +9149,6 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     const created = await service.createMatch({
       hostSide: "corp",
-      seed: "mp-v123-mit-west-tier",
       participantADecks: {
         runnerDeckSnapshot: matchSnapshotFixture(
           "demo_runner_123_snapshot_v1_2_3",
@@ -8680,9 +9164,7 @@ describe("MVP 0.2 multiplayer service", () => {
       settings: { agendaPointsToWin: 7, matchFormat: "rules_match" },
     });
     expect(created.baseline.engineSchemaVersion).toBe("0.99.0");
-    expect(created.playerView.deckMetadata?.opponent.deckName).toBe(
-      "Runner Demo Deck 1.2.3 - Mechanic Unlock 1",
-    );
+    expect(created.playerView).toBeUndefined();
     expect(JSON.stringify(created)).not.toMatch(
       /"(?:definitionId|cardDefinitionId|cardId)":313\b/,
     );
@@ -8697,6 +9179,10 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     expect("error" in joined).toBe(false);
     if ("error" in joined) throw new Error(joined.error.message);
+    assert.ok(joined.playerView);
+    expect(joined.playerView.deckMetadata?.own.deckName).toBe(
+      "Runner Demo Deck 1.2.3 - Mechanic Unlock 1",
+    );
 
     await prepareV123MitRunnerTurn(service, created.matchId);
     const runner = {
@@ -8767,6 +9253,7 @@ describe("MVP 0.2 multiplayer service", () => {
     expect("error" in reconnectedCorp).toBe(false);
     if ("error" in reconnectedCorp)
       throw new Error(reconnectedCorp.error.message);
+    assert.ok(reconnectedCorp.playerView);
     expect(
       reconnectedCorp.playerView.specialZones?.removedFromGame[0],
     ).toMatchObject({ definitionId: 313 });
@@ -8794,7 +9281,6 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     const created = await service.createMatch({
       hostSide: "corp",
-      seed: "mp-v130-private-local",
       participantADecks: {
         runnerDeckSnapshot: matchSnapshotFixture(
           "demo_runner_130_snapshot_v1_3_0",
@@ -8811,10 +9297,11 @@ describe("MVP 0.2 multiplayer service", () => {
     });
 
     expect(created.baseline.engineSchemaVersion).toBe("0.99.0");
-    expect(created.playerView.deckMetadata?.opponent.formatProfileId).toBe(
+    const host = await hostAfterJoin(service, created);
+    expect(host.playerView.deckMetadata?.opponent.formatProfileId).toBe(
       "unlimited",
     );
-    expect(created.playerView.deckMetadata?.opponent.formatProfileVersion).toBe(
+    expect(host.playerView.deckMetadata?.opponent.formatProfileVersion).toBe(
       RULES_FORMAT_REVISION,
     );
     expect(JSON.stringify(created)).not.toMatch(
@@ -8839,7 +9326,6 @@ describe("MVP 0.2 multiplayer service", () => {
     await expect(
       service.createMatch({
         hostSide: "runner",
-        seed: "mp-v130-invalid-runner",
         participantADecks: {
           runnerDeckSnapshot: invalidRunner,
           corpDeckSnapshot: matchSnapshotFixture(
@@ -8872,6 +9358,7 @@ describe("MVP 0.2 multiplayer service", () => {
       aiDeckPolicy: "selected",
     });
     expect(aiCreated.mode).toBe("human_corp_vs_runner_ai");
+    assert.ok(aiCreated.playerView);
     expect(aiCreated.playerView.deckMetadata?.opponent.formatProfileId).toBe(
       "unlimited",
     );
@@ -8896,7 +9383,6 @@ describe("MVP 0.2 multiplayer service", () => {
     await expect(
       service.createMatch({
         hostSide: "corp",
-        seed: "mp-proteus-blocked-originalset",
         participantADecks: {
           runnerDeckSnapshot: matchSnapshotFixture(
             "proteus_runner_hq_virus_derez_snapshot_v2026_05_25",
@@ -8924,7 +9410,6 @@ describe("MVP 0.2 multiplayer service", () => {
     await expect(
       service.createMatch({
         hostSide: "corp",
-        seed: "mp-proteus-blocked-classic-only",
         participantADecks: {
           runnerDeckSnapshot: matchSnapshotFixture(
             "proteus_runner_hq_virus_derez_snapshot_v2026_05_25",
@@ -8951,7 +9436,6 @@ describe("MVP 0.2 multiplayer service", () => {
 
     const classicPoolCreated = await service.createMatch({
       hostSide: "corp",
-      seed: "mp-classic-pool-default-decks",
       settings: {
         agendaPointsToWin: 7,
         matchFormat: "rules_match",
@@ -8965,7 +9449,6 @@ describe("MVP 0.2 multiplayer service", () => {
 
     const created = await service.createMatch({
       hostSide: "corp",
-      seed: "mp-proteus-allowed",
       participantADecks: {
         runnerDeckSnapshot: matchSnapshotFixture(
           "proteus_runner_hq_virus_derez_snapshot_v2026_05_25",
@@ -8989,10 +9472,11 @@ describe("MVP 0.2 multiplayer service", () => {
       },
     });
 
-    expect(created.playerView.deckMetadata?.opponent.formatProfileId).toBe(
+    const host = await hostAfterJoin(service, created);
+    expect(host.playerView.deckMetadata?.opponent.formatProfileId).toBe(
       "unlimited",
     );
-    expect(created.playerView.deckMetadata?.opponent.formatProfileVersion).toBe(
+    expect(host.playerView.deckMetadata?.opponent.formatProfileVersion).toBe(
       RULES_FORMAT_REVISION,
     );
     expect(JSON.stringify(created)).not.toMatch(
@@ -9003,7 +9487,6 @@ describe("MVP 0.2 multiplayer service", () => {
 
     const combinedCreated = await service.createMatch({
       hostSide: "corp",
-      seed: "mp-classic-proteus-allowed",
       participantADecks: {
         runnerDeckSnapshot: matchSnapshotFixture(
           "proteus_runner_hq_virus_derez_snapshot_v2026_05_25",
@@ -9064,6 +9547,7 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(proteusAiRecord?.match.deckSetup.corpSnapshotId).toBe(
       "demo_corp_130_snapshot_v1_3_0",
     );
+    assert.ok(proteusAiCreated.playerView);
     expect(proteusAiCreated.playerView.deckMetadata?.opponent.deckName).toBe(
       "Proteus Runner - HQ Virus & Derez",
     );
@@ -9106,6 +9590,7 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     expect("error" in reconnected).toBe(false);
     if ("error" in reconnected) throw new Error(reconnected.error.message);
+    assert.ok(reconnected.playerView);
     expect(reconnected.playerView.run?.breach?.remainingCount).toBe(1);
     expect(JSON.stringify(reconnected)).toContain("Simple Economy Operation");
     expect(JSON.stringify(reconnected)).toContain("Simple Economy Asset");
@@ -9211,6 +9696,7 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     expect("error" in reconnected).toBe(false);
     if ("error" in reconnected) throw new Error(reconnected.error.message);
+    assert.ok(reconnected.playerView);
     expect(
       reconnected.playerView.pendingChoice?.options.some(
         (option) => option.label === "Simple Agenda",
@@ -9470,6 +9956,7 @@ describe("MVP 0.2 multiplayer service", () => {
       winner: "runner",
       reason: "bad_publicity_7",
     });
+    assert.ok(reconnected.playerView);
     expect(reconnected.playerView.gameEndReason).toBe("bad_publicity_7");
     expect(JSON.stringify(reconnected)).not.toContain("cardInstances");
     expect(JSON.stringify(reconnected)).not.toContain("privatePayload");
@@ -10395,6 +10882,7 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(record?.match.deckSetup.participants?.player_b.corpSnapshotId).toBe(
       "demo_corp_008_snapshot_v0_8",
     );
+    assert.ok(created.playerView);
     expect(created.playerView.deckMetadata?.opponent.deckName).toBe(
       "King of the Road",
     );
@@ -10429,6 +10917,7 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(runnerAiRecord?.match.deckSetup.runnerSnapshotId).toBe(
       "onr_origin_runner_ai_snapshot_v1",
     );
+    assert.ok(runnerAiCreated.playerView);
     expect(runnerAiCreated.playerView.deckMetadata?.opponent.deckName).toBe(
       "Runner Origins AI - Probe Pressure",
     );
@@ -10453,6 +10942,7 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(corpAiRecord?.match.deckSetup.corpSnapshotId).toBe(
       "onr_origin_corp_ai_snapshot_v1",
     );
+    assert.ok(corpAiCreated.playerView);
     expect(corpAiCreated.playerView.deckMetadata?.opponent.deckName).toBe(
       "Corp Origins AI - Tax & Punish",
     );
@@ -10476,6 +10966,7 @@ describe("MVP 0.2 multiplayer service", () => {
       },
       aiDeckPolicy: "selected",
     });
+    assert.ok(runnerVariantCreated.playerView);
     expect(
       runnerVariantCreated.playerView.deckMetadata?.opponent.deckName,
     ).toBe("Runner Origins AI - Event Pressure");
@@ -10496,6 +10987,7 @@ describe("MVP 0.2 multiplayer service", () => {
       },
       aiDeckPolicy: "selected",
     });
+    assert.ok(corpVariantCreated.playerView);
     expect(corpVariantCreated.playerView.deckMetadata?.opponent.deckName).toBe(
       "Corp Origins AI - Tag Ops Control",
     );
@@ -11010,7 +11502,6 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     const created = await service.createMatch({
       hostSide: "runner",
-      seed: "series-personal-decks",
       settings: { agendaPointsToWin: 2, matchFormat: "two_game_side_swap" },
       participantADecks: {
         runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
@@ -11125,10 +11616,11 @@ describe("MVP 0.2 multiplayer service", () => {
     if ("error" in next) throw new Error(next.error.message);
     const nextRecord = await service.loadForTest(next.matchId);
     expect(next.hostSide).toBe("corp");
-    expect(next.playerView.deckMetadata?.own.deckHash).toBe(
+    const nextHost = await hostAfterJoin(service, next);
+    expect(nextHost.playerView.deckMetadata?.own.deckHash).toBe(
       firstRecord?.match.deckSetup.participants?.player_a.corp.deckHash,
     );
-    expect(next.playerView.deckMetadata?.opponent.deckHash).toBe(
+    expect(nextHost.playerView.deckMetadata?.opponent.deckHash).toBe(
       firstRecord?.match.deckSetup.participants?.player_b.runner.deckHash,
     );
     expect(nextRecord?.match.deckSetup.assignment).toEqual({
@@ -11169,7 +11661,6 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     const created = await service.createMatch({
       hostSide: "runner",
-      seed: "ws-bootstrap",
     });
     const handle = createNetgridHttpServer(service, {
       connectionAudit: { record: (event) => auditEvents.push(event) },
@@ -11570,7 +12061,6 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     const created = await service.createMatch({
       hostSide: "runner",
-      seed: "ws-choice",
     });
     expect(created.joinUrl).toBeTruthy();
     if (!created.joinUrl) throw new Error("Missing join URL");
@@ -11666,7 +12156,6 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     const created = await service.createMatch({
       hostSide: "corp",
-      seed: "ws-status",
     });
     const handle = createNetgridHttpServer(service);
     await new Promise<void>((resolve) =>
@@ -11827,7 +12316,6 @@ describe("MVP 0.2 multiplayer service", () => {
     const created = await service.createMatch({
       mode: "human_vs_human",
       hostSide: "runner",
-      seed: "ws-join-deck-lobby",
       countdownSeconds: 5,
       settings: { matchFormat: "single_game" },
       participantADecks: {
@@ -11969,6 +12457,7 @@ describe("MVP 0.2 multiplayer service", () => {
 
     expect(created.mode).toBe("human_runner_vs_corp_ai");
     expect(created.joinUrl).toBeUndefined();
+    assert.ok(created.playerView);
     expect(created.playerView.side).toBe("runner");
     expect(created.playerView.activeSide).toBe("runner");
     expect(created.playerView.pendingChoice?.source).toBe("setup.mulligan");
@@ -12084,6 +12573,7 @@ describe("MVP 0.2 multiplayer service", () => {
       runnerPlayer: "player_a",
       corpPlayer: "player_b",
     });
+    assert.ok(created.playerView);
     expect(before.eventLog).toHaveLength(
       created.playerView.publicEvents.length,
     );
@@ -12405,6 +12895,7 @@ describe("MVP 0.2 multiplayer service", () => {
 
       let sessionToken = created.hostSessionToken;
       let reconnectToken = created.hostReconnectToken;
+      assert.ok(created.playerView);
       let stateVersion = created.playerView.stateVersion;
       let matchVersion = created.matchVersion;
       let actions = 0;
@@ -12447,6 +12938,7 @@ describe("MVP 0.2 multiplayer service", () => {
           if ("error" in reconnected)
             throw new Error(reconnected.error.message);
           expect(reconnected.playerView?.stateVersion).toBe(stateVersion);
+          assert.ok(reconnected.playerView);
           expect(reconnected.playerView.legalActions).toEqual([]);
           expect(reconnected.aiTurnPresentation).toMatchObject({
             canAdvanceAi: true,
@@ -13501,7 +13993,6 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     const created = await service.createMatch({
       hostSide: "corp",
-      seed: "central-access-redaction",
     });
     if (!created.joinUrl) throw new Error("Missing join URL");
     const joinToken = new URL(created.joinUrl).searchParams.get("joinToken");
@@ -13567,7 +14058,6 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     const created = await service.createMatch({
       hostSide: "corp",
-      seed: "rd-upgrade-trash-redaction",
     });
     if (!created.joinUrl) throw new Error("Missing join URL");
     const joinToken = new URL(created.joinUrl).searchParams.get("joinToken");
@@ -13687,6 +14177,7 @@ describe("MVP 0.2 multiplayer service", () => {
     expect("error" in corpReconnect).toBe(false);
     if ("error" in corpReconnect) throw new Error(corpReconnect.error.message);
     for (const payload of [corpBootstrap, corpReconnect]) {
+      assert.ok(payload.playerView);
       expect(payload.playerView.run?.accessedCard).toMatchObject({
         known: false,
       });
@@ -13724,7 +14215,6 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     const created = await service.createMatch({
       hostSide: "corp",
-      seed: "hq-access-visible",
     });
     if (!created.joinUrl) throw new Error("Missing join URL");
     const joinToken = new URL(created.joinUrl).searchParams.get("joinToken");
@@ -13789,7 +14279,6 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     const created = await service.createMatch({
       hostSide: "corp",
-      seed: "belief-reconnect-rd",
     });
     if (!created.joinUrl) throw new Error("Missing join URL");
     const joinToken = new URL(created.joinUrl).searchParams.get("joinToken");
@@ -13850,8 +14339,13 @@ describe("MVP 0.2 multiplayer service", () => {
     const liveBelief = reconstructBeliefState(
       sidePayloadBeliefInput(livePayload, "runner", "live"),
     );
+    assert.ok(reconnected.playerView);
     const reconnectBelief = reconstructBeliefState(
-      sidePayloadBeliefInput(reconnected, "runner", "reconnect"),
+      sidePayloadBeliefInput(
+        { playerView: reconnected.playerView },
+        "runner",
+        "reconnect",
+      ),
     );
     const reconnectSerialized = JSON.stringify(reconnected);
     const beliefSerialized = JSON.stringify(reconnectBelief);
@@ -16595,20 +17089,19 @@ function matchSnapshotFixture(snapshotId: string): DeckSnapshot {
 }
 
 async function joinedMatch(
-  seed = "service-test",
+  scenario = "service-test",
   settings?: Partial<MatchSettings>,
   serviceOptions?: ConstructorParameters<typeof MultiplayerService>[1],
   prepare?: (state: GameState) => void,
 ) {
   const service = new MultiplayerService(new InMemoryMatchStorage(), {
-    tokenSalt: "test-salt",
+    tokenSalt: `test-salt-${scenario}`,
     publicWebBaseUrl: "http://127.0.0.1:3100",
     publicServerBaseUrl: "http://127.0.0.1:8787",
     ...serviceOptions,
   });
   const created = await service.createMatch({
     hostSide: "corp",
-    seed,
     ...(settings ? { settings } : {}),
     participantADecks: {
       runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
@@ -16714,7 +17207,7 @@ async function joinedCorporateShuffleMatch(
     publicWebBaseUrl: "http://127.0.0.1:3100",
     publicServerBaseUrl: "http://127.0.0.1:8787",
   });
-  const created = await service.createMatch({ hostSide: "corp", seed });
+  const created = await service.createMatch({ hostSide: "corp" });
   if (!created.joinUrl) throw new Error("Missing join URL");
   const joinToken = new URL(created.joinUrl).searchParams.get("joinToken");
   if (!joinToken) throw new Error("Missing join token");
@@ -16908,7 +17401,6 @@ async function pendingDeckMatch(
   });
   const created = await service.createMatch({
     hostSide: "runner",
-    seed,
     mode: "human_vs_human",
     countdownSeconds,
     settings: { matchFormat: "single_game" },
@@ -17011,7 +17503,7 @@ async function joinedV120EventModificationMatch(seed: string) {
     publicWebBaseUrl: "http://127.0.0.1:3100",
     publicServerBaseUrl: "http://127.0.0.1:8787",
   });
-  const created = await service.createMatch({ hostSide: "corp", seed });
+  const created = await service.createMatch({ hostSide: "corp" });
   if (!created.joinUrl) throw new Error("Missing join URL");
   const joinToken = new URL(created.joinUrl).searchParams.get("joinToken");
   if (!joinToken) throw new Error("Missing join token");
@@ -17084,7 +17576,7 @@ async function joinedCanonicalDamageMatch(seed: string) {
     publicWebBaseUrl: "http://127.0.0.1:3100",
     publicServerBaseUrl: "http://127.0.0.1:8787",
   });
-  const created = await service.createMatch({ hostSide: "corp", seed });
+  const created = await service.createMatch({ hostSide: "corp" });
   if (!created.joinUrl) throw new Error("Missing join URL");
   const joinToken = new URL(created.joinUrl).searchParams.get("joinToken");
   if (!joinToken) throw new Error("Missing join token");
@@ -17155,7 +17647,6 @@ async function joinedCanonicalTraceMatch(
   });
   const created = await service.createMatch({
     hostSide: "corp",
-    seed,
     ...(traceRulesProfile ? { settings: { traceRulesProfile } } : {}),
   });
   if (!created.joinUrl) throw new Error("Missing join URL");
@@ -17242,7 +17733,7 @@ async function joinedV121ReplacementMatch(seed: string) {
     publicWebBaseUrl: "http://127.0.0.1:3100",
     publicServerBaseUrl: "http://127.0.0.1:8787",
   });
-  const created = await service.createMatch({ hostSide: "corp", seed });
+  const created = await service.createMatch({ hostSide: "corp" });
   if (!created.joinUrl) throw new Error("Missing join URL");
   const joinToken = new URL(created.joinUrl).searchParams.get("joinToken");
   if (!joinToken) throw new Error("Missing join token");
@@ -17315,7 +17806,7 @@ async function joinedV122SpecialZoneMatch(seed: string) {
     publicWebBaseUrl: "http://127.0.0.1:3100",
     publicServerBaseUrl: "http://127.0.0.1:8787",
   });
-  const created = await service.createMatch({ hostSide: "corp", seed });
+  const created = await service.createMatch({ hostSide: "corp" });
   if (!created.joinUrl) throw new Error("Missing join URL");
   const joinToken = new URL(created.joinUrl).searchParams.get("joinToken");
   if (!joinToken) throw new Error("Missing join token");
@@ -17436,7 +17927,7 @@ async function joinedV112ArchivesMatch(seed: string) {
     publicWebBaseUrl: "http://127.0.0.1:3100",
     publicServerBaseUrl: "http://127.0.0.1:8787",
   });
-  const created = await service.createMatch({ hostSide: "corp", seed });
+  const created = await service.createMatch({ hostSide: "corp" });
   if (!created.joinUrl) throw new Error("Missing join URL");
   const joinToken = new URL(created.joinUrl).searchParams.get("joinToken");
   if (!joinToken) throw new Error("Missing join token");
@@ -17509,7 +18000,7 @@ async function joinedOffSiteBackupsMatch(seed: string) {
     publicWebBaseUrl: "http://127.0.0.1:3100",
     publicServerBaseUrl: "http://127.0.0.1:8787",
   });
-  const created = await service.createMatch({ hostSide: "corp", seed });
+  const created = await service.createMatch({ hostSide: "corp" });
   if (!created.joinUrl) throw new Error("Missing join URL");
   const joinToken = new URL(created.joinUrl).searchParams.get("joinToken");
   if (!joinToken) throw new Error("Missing join token");
@@ -17583,6 +18074,22 @@ async function joinedOffSiteBackupsMatch(seed: string) {
       reconnectToken: joined.reconnectToken,
     },
   };
+}
+
+async function hostAfterJoin(
+  service: MultiplayerService,
+  created: Awaited<ReturnType<MultiplayerService["createMatch"]>>,
+) {
+  expect(created.playerView).toBeUndefined();
+  const joined = await service.joinMatch(created.matchId, {
+    token: new URL(created.joinUrl!).searchParams.get("joinToken")!,
+  });
+  if ("error" in joined) throw Error(joined.error.code);
+  return bootstrap(service, created.matchId, {
+    side: created.hostSide,
+    sessionToken: created.hostSessionToken,
+    reconnectToken: created.hostReconnectToken,
+  });
 }
 
 async function bootstrap(
@@ -18206,7 +18713,7 @@ async function storedMatchFixture(seed: string): Promise<{
   const service = new MultiplayerService(new InMemoryMatchStorage(), {
     tokenSalt: `fixture-${seed}`,
   });
-  const created = await service.createMatch({ hostSide: "runner", seed });
+  const created = await service.createMatch({ hostSide: "runner" });
   const joinToken = new URL(created.joinUrl ?? "").searchParams.get(
     "joinToken",
   );

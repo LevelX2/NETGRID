@@ -1233,7 +1233,6 @@ describe("RIP expansion import: catalog, deck and server integration", () => {
       const created = await service.createMatch({
         hostSide: side,
         mode: "human_vs_human",
-        seed: "rip-server-match",
         settings: { cardPool, rulesFormatId: "unlimited" },
         participantADecks: pair,
         participantBDecks: pair,
