@@ -2,6 +2,7 @@ import { validateRunnerInstalledCardCostQuote } from "./runner-installed-card-co
 import { validateRunnerRunActionQuote } from "./runner-run-action-quote";
 import { corpInstalledCardCostQuote } from "@netgrid/shared";
 import { exactCostDimension } from "../runtime/action-cost";
+import { runnerDelayedActionDamage } from "./runner-delayed-action-damage";
 import { operationIceRezCreditCost } from "./operation-ice-rez-cost";
 import {
   corpIceRezHostedCreditCost,
@@ -320,6 +321,11 @@ function selfDamageForAction(
   action: LegalAction,
 ): NonNullable<ActionCostProfile["selfDamage"]> {
   if (action.side !== "runner" || hasOpposingDamageRecipient(action)) return [];
+  const delayed = runnerDelayedActionDamage(action);
+  if (delayed)
+    return [
+      { type: delayed.delayedDamageType, amount: delayed.delayedDamageAmount },
+    ];
   const amount = numberPayload(action, "damageAmount");
   if (amount === undefined || amount <= 0) return [];
   return [

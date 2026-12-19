@@ -14,6 +14,7 @@ import {
 } from "@netgrid/shared";
 import { parseCanonicalCapabilityId } from "@netgrid/cards/planning";
 import { LEGAL_ACTION_PAYLOAD_KEYS } from "./action-fields";
+import { runnerDelayedActionDamage } from "../actions/runner-delayed-action-damage";
 import {
   isNonEmptyString,
   isNonNegativeSafeInteger,
@@ -87,6 +88,8 @@ export function sanitizeLegalActionPayload(
   const result: NonNullable<LegalAction["payload"]> = {
     ...sanitizeAllowedPrimitiveRecord(payload, LEGAL_ACTION_PAYLOAD_KEYS),
   };
+  const delayedDamage = runnerDelayedActionDamage(action);
+  if (delayedDamage) Object.assign(result, delayedDamage);
   if (payload.randomTagThresholdDamage === true) {
     const { tagDamageHitFaces, tagDamageDieFaces, potentialDamageAmount } =
       payload;
