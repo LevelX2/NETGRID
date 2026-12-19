@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { cardSpec as helix } from "../../../packages/cards/src/specs/maintenance-window/mw_c18_priority-relay.card-spec";
 import {
   applyAction,
   getLegalActions,
@@ -195,15 +196,17 @@ describe("actual complete rez transaction with optional derez and source mainten
     expect(s.cardInstances[f.donor]!.rezzed).toBe(true);
     expect(hashState(s)).toBe(before);
   });
-  it("caps reduction at four and floors the actual target price without generating cash", () => {
+  it("caps the reduction at the printed limit and floors the actual target price without generating cash", () => {
     const donor = CARD_DEFINITIONS.find((c) => c.title === "Cerberus")!,
       f = relay(2, "Millipede", donor.id);
     const s = start(f),
       a = exchange(s)[0]!;
-    expect(a.corpIceRezPaymentQuote?.derezDiscount?.discountCredits).toBe(4);
-    expect(a.costs[0]?.credits).toBe(2);
+    expect(a.corpIceRezPaymentQuote?.derezDiscount?.discountCredits).toBe(
+      helix.engine.fortRunWindows[0]!.maximumDiscount,
+    );
+    expect(a.costs[0]?.credits).toBe(0);
     const paid = apply(s, a);
-    expect(paid.corp.credits).toBe(0);
+    expect(paid.corp.credits).toBe(s.corp.credits);
     assertReplay(f.before, paid);
   });
   it("rejects a maintenance donor and an inactive source as current cost routes", () => {
@@ -231,12 +234,12 @@ describe("actual complete rez transaction with optional derez and source mainten
     expect(hashState(changed)).toBe(before);
     expect(changed.cardInstances[f.source]!.maintenance).toBeUndefined();
   });
-  it("repairs for one action and two credits and restores ordinary two-credit income", () => {
+  it("pays the printed repair cost before restoring the ordinary income action", () => {
     const f = fortFixture([]),
       s = f.corpMainState,
       source = root(s);
     payMaintenanceEntryCost(s, source);
-    s.corp.credits = 2;
+    s.corp.credits = helix.engine.maintenance.repair.credits;
     const before = structuredClone(s);
     expect(
       getLegalActions(s, "corp").some(
@@ -261,7 +264,9 @@ describe("actual complete rez transaction with optional derez and source mainten
         (a) => a.type === "activated_card_ability" && a.source === source,
       ),
     );
-    expect(paid.corp.credits).toBe(2);
+    expect(paid.corp.credits).toBe(
+      helix.engine.abilities[0]!.effects[0]!.amount,
+    );
     expect(paid.corp.clicks).toBe(s.corp.clicks - 2);
     assertReplay(before, paid);
   });

@@ -77,7 +77,7 @@ it.each(["discard", "bottom", "hq", "recovery"] as const)(
 );
 
 
-it("shows the real prevention credit and overload cost, and Alibi's trash and draw, in both languages", () => {
+it("shows the real prevention credit and overload cost, and the separate post-receipt removal in all locales", () => {
   const f = fixture([676]),
     source = f.installed[676]![0]!;
   const crash = getPlayerView(fire(encounter(f)), "runner").pendingChoice!;
@@ -100,14 +100,16 @@ it("shows the real prevention credit and overload cost, and Alibi's trash and dr
   let state = fire(encounter(g));
   state = chooseValue(state, 0);
   state = chooseValue(state, 0);
-  const alibi = getPlayerView(state, "runner").pendingChoice!,
-    option = alibi.options.find(
-      (o) => o.metadata?.tagAvoidanceDrawAmount === 2,
-    )!;
-  expect(choiceOptionPresentationLabel(alibi, option, "en")).toContain(
-    "trash to avoid 1 tag, then draw 2",
+  const receipt = getPlayerView(state, "runner").pendingChoice!;
+  expect(receipt.presentationKey).toBe("run_tag_receipt_removal");
+  const option = receipt.options.find((o) => o.value === 1)!;
+  expect(choiceOptionPresentationLabel(receipt, option, "en")).toBe(
+    "Trash and remove 1 tag",
   );
-  expect(choiceOptionPresentationLabel(alibi, option, "de")).toContain(
-    "2 Karten ziehen",
+  expect(choiceOptionPresentationLabel(receipt, option, "de")).toBe(
+    "Trashen und 1 Tag entfernen",
+  );
+  expect(choiceOptionPresentationLabel(receipt, option, "fr")).toBe(
+    "Défausser et retirer 1 tag",
   );
 });

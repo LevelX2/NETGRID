@@ -32,7 +32,7 @@ it("binds the approved CardSpec, printing, and exact Studio revision", () => {
   });
   expect(spec.text.localizations?.de?.title).toBe("Mara Voss, Außendienst");
   expect(spec.engine.characteristics.numeric).toMatchObject({
-    rezCost: 2,
+    rezCost: 1,
     trashCost: 3,
   });
   expect(spec.engine.unique).toBeUndefined();

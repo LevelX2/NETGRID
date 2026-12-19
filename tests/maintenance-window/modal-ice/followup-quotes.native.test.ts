@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { cardSpec as rack } from "../../../packages/cards/src/specs/maintenance-window/mw_c16_reserve-substation.card-spec";
 import {
   DEMO_DECKS,
   type CorpPrintedModeFollowupQuote,
@@ -378,12 +379,13 @@ it("matches native optional reserve, cash, Chaos consumption and empty-source tr
     state,
     offer(state, "corp", "rez_card", (action) => action.source === reserve),
   );
-  expect(state.cardInstances[reserve]!.counters?.bit).toBe(5);
+  const loaded = rack.engine.lifecycle.on_rez[0]!.amount;
+  expect(state.cardInstances[reserve]!.counters?.bit).toBe(loaded);
   const iris = putCorpIceOnServer(state, "rd", 659);
   state = toRunnerTurnFromCorpMain(state);
   // Controlled current budget: two remaining finite credits and four cash.
   // Loading, actual optional payment and exhaustion still use Engine actions.
-  spendCardCounter(state, reserve, "bit", 3);
+  spendCardCounter(state, reserve, "bit", loaded - 2);
   state.corp.credits = 4;
   state.purgeableRunnerVirusCounters = { corp: { chaos: 4 } };
   state = apply(

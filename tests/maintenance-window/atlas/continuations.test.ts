@@ -42,7 +42,7 @@ it("applies the paid bonus when a concealed recipient is later rezzed during thi
   assertReplay(f.initial, state);
 });
 
-it("keeps a later Switchyard arrival out of the paid target set in a real shared run-start window", () => {
+it("extends the paid fort bonus to a later Switchyard arrival in a real shared run-start window", () => {
   const f = main({ targets: 1 });
   const switchyard = putCorpRootInRemote(f.state, 652);
   removeFromAllZones(f.state, switchyard);
@@ -64,7 +64,7 @@ it("keeps a later Switchyard arrival out of the paid target set in a real shared
       o.metadata?.targetCardInstanceId === arrival,
   )!;
   state = choose(state, move.id);
-  expect(strength(state, arrival)).toBe(base);
+  expect(strength(state, arrival)).toBe(base! + 3);
   expect(strength(state, f.targets[0]!)).toBe(5);
   assertReplay(begun.initial, state);
 });
@@ -81,7 +81,9 @@ it("restores the next exact overload choice after Investment Firm without paying
   expect(
     state.pendingMaintenanceEntryCreditRewards?.suspendedChoice?.source,
   ).toContain("corp.start_of_run_redirect:");
-  expect(state.run!.runIceStrengthBonuses).toHaveLength(2);
+  expect(state.run!.runIceStrengthBonuses).toMatchObject([
+    { targetFortId: f.fort, sourceCardInstanceId: f.sources[0] },
+  ]);
   state = choose(state, "redirect_0");
   expect(state.pendingChoice?.stateVersion).toBe(state.stateVersion);
   expect(state.pendingChoice?.source).toContain("corp.start_of_run_redirect:");
@@ -89,6 +91,11 @@ it("restores the next exact overload choice after Investment Firm without paying
   expect(state.pendingMaintenanceEntryCreditRewards).toBeUndefined();
   expect(state.corp.credits).toBe(begun.state.corp.credits + 2);
   expect(strength(state, f.targets[0]!)).toBe(8);
-  expect(state.run!.runIceStrengthBonuses).toHaveLength(4);
+  expect(state.run!.runIceStrengthBonuses).toMatchObject(
+    f.sources.map((sourceCardInstanceId) => ({
+      targetFortId: f.fort,
+      sourceCardInstanceId,
+    })),
+  );
   assertReplay(begun.initial, state);
 });

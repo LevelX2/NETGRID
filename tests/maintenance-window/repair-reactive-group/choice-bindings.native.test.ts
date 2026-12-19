@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { cardSpec as recoverySource } from "../../../packages/cards/src/specs/maintenance-window/mw_c20_cold-storage.card-spec";
 import type { AiDecisionInput } from "../../../packages/shared/src/index";
 import {
   currentMaintenancePreventionSelection,
@@ -43,6 +44,7 @@ it("projects actual paid current choices and a full two-target repair without in
     rescue = recovery(),
     pair = pairFixture(),
     crew = input(pair.state);
+  const recoveryCost = recoverySource.engine.accessHooks[0]!.cost.credits;
   expect(currentMaintenancePreventionSelection(runner)?.selected.credits).toBe(
     1,
   );
@@ -50,10 +52,10 @@ it("projects actual paid current choices and a full two-target repair without in
     currentCorpHandArchiveChoicePrice(rescue, rescue.legalActions[0]!, [
       "recover",
     ]),
-  ).toEqual({ credits: 1 });
+  ).toEqual({ credits: recoveryCost });
   for (const [i, actionId, credits] of [
     [runner, runner.legalActions[0]!.actionId, 1],
-    [rescue, rescue.legalActions[0]!.actionId, 1],
+    [rescue, rescue.legalActions[0]!.actionId, recoveryCost],
     [crew, pair.action.actionId, 2],
   ] as const) {
     const c = candidates(i).find((c) => c.actionId === actionId)!;

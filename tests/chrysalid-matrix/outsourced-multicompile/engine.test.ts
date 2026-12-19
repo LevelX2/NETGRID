@@ -1,4 +1,6 @@
 import { expect, it } from "vitest";
+import { cardSpec as station } from "../../../packages/cards/src/specs/maintenance-window/mw_c24_integrity-anchor.card-spec";
+import { cardSpec as multicompile } from "../../../packages/cards/src/specs/chrysalid-matrix/cm_c035_outsourced-multicompile.card-spec";
 import {
   getLegalActions,
   getPlayerView,
@@ -182,19 +184,27 @@ it("quotes the last rez after permanent install tax; a payable install alone can
 });
 
 it("interrupts a paid sequence for each actual Calibration Station subtype, then resumes without repayment", () => {
-  const f = setupMulticompile(8, "rez-subtypes", 2, 672);
+  const rezCost = station.engine.characteristics.numeric.rezCost;
+  const budget =
+    multicompile.engine.characteristics.playCost.credits + 2 * rezCost;
+  const f = setupMulticompile(budget, "rez-subtypes", 2, 672);
   const a = selectCopy(
     playMulticompile(f.state, f.source),
     f.copies[0]!,
     "new_remote",
   );
-  const plan = selectCopy(a, f.copies[1]!, "new_remote");
+  expect(
+    a.pendingChoice!.options.some(
+      (o) => o.value === f.copies[1] && o.metadata?.targetServerId === "r1",
+    ),
+  ).toBe(false);
+  const plan = selectCopy(a, f.copies[1]!, "hq");
   const first = choose(plan, "commit");
   expect(first.pendingChoice).toMatchObject({
     source: "corp.rez_ice_subtype",
     sourceCardInstanceId: f.copies[0],
   });
-  expect(first.corp.credits).toBe(2);
+  expect(first.corp.credits).toBe(rezCost);
   expect(first.corp.hq).toContain(f.copies[1]);
   const second = choose(first, "sentry");
   expect(second.pendingChoice).toMatchObject({
@@ -211,7 +221,7 @@ it("interrupts a paid sequence for each actual Calibration Station subtype, then
     getPlayerView(after, "runner").publicEvents.at(-1)?.publicPayload,
   ).toMatchObject({
     multicompileStatus: "complete",
-    multicompileRezCredits: 4,
+    multicompileRezCredits: 2 * rezCost,
   });
   assertReplay(f.state, after);
 });

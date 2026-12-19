@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { cardSpec as rack } from "../../../packages/cards/src/specs/maintenance-window/mw_c16_reserve-substation.card-spec";
 import {
   applyAction,
   getLegalActions,
@@ -120,7 +121,7 @@ describe("On Standby compulsory ICE rez payment", () => {
         result.state.cardInstances[f.agendas[0]!]!.counters?.bit,
       ).toBeUndefined();
       expect(result.state.cardInstances[f.station!]!.counters?.bit).toBe(
-        useStation ? 4 : 5,
+        rack.engine.lifecycle.on_rez[0]!.amount - (useStation ? 1 : 0),
       );
       expect(result.state.corp.credits).toBe(useStation ? 1 : 0);
       expect(

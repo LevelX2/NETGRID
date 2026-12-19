@@ -74,7 +74,7 @@ it("resolves unprotected targets once and gives no protection to a separate late
   expect(collectRuntimeTrashPreventionCandidates(s, later)).toEqual([]);
   assertReplay(before, s);
 });
-it("allows a non-Sentry ICE packet and hidden threatened programs, but not a non-ICE source or a runless window", () => {
+it("protects hidden programs from ICE and non-ICE sources only during a run", () => {
   const f = fixture([712, 224], 97),
     target = f.installed[224]![0]!,
     source = f.installed[712]![0]!;
@@ -94,7 +94,7 @@ it("allows a non-Sentry ICE packet and hidden threatened programs, but not a non
       ...event,
       source: { kind: "card", instanceId: source, definitionId: 712 },
     }),
-  ).toEqual([]);
+  ).toHaveLength(1);
   const outside = structuredClone(s);
   delete outside.run;
   outside.phase = "runner_action_phase";
@@ -152,11 +152,18 @@ it("maintains the overload across a turn, applies Pit Crew's normal repair disco
   );
   expect(s.runner.credits).toBe(credits - 1);
   expect(s.runner.clicks).toBe(clicks - 1);
-  expect(s.pendingChoice).toBeDefined();
-  const drawOption = s.pendingChoice!.options.find(
-    (o) => o.id !== "decline" && o.id !== "pass",
-  )!;
-  s = choose(s, drawOption.id);
+  expect(s.runnerTurnFlags?.maintenanceBonusRunSource).toBe(694);
+  s = apply(
+    s,
+    offer(
+      s,
+      "runner",
+      "start_run",
+      (a) => a.payload?.optionalBonusRun === true,
+    ),
+  );
+  expect(s.run).toBeDefined();
+  expect(s.runner.clicks).toBe(clicks - 1);
   expect(s.cardInstances[source]!.maintenance).toBeUndefined();
   assertReplay(before, s);
 });
