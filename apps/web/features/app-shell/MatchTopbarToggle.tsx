@@ -3,9 +3,11 @@ import { useTranslations } from "use-intl/react";
 
 export function MatchTopbarToggle({
   hidden,
+  badge,
   onToggle,
 }: {
   hidden: boolean;
+  badge?: import("react").ReactNode;
   onToggle(): void;
 }) {
   const t = useTranslations("AppShell.topbar");
@@ -22,6 +24,7 @@ export function MatchTopbarToggle({
       onClick={onToggle}
     >
       <Chevron aria-hidden size={16} />
+      {badge}
     </button>
   );
 }

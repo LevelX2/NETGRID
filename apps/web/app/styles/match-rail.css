@@ -1,0 +1,359 @@
+/* Active match only. Replay retains its independent controls. */
+.matchRail,
+.matchPopup {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--panel);
+  color: var(--text);
+  --rail-head: 29px;
+}
+.matchRail {
+  height: var(--rail-height, min(76dvh, 800px));
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+.matchRail:not(:has(> .section:not(.collapsed))) {
+  height: auto;
+}
+.phoneLog .matchRail {
+  height: clamp(
+    170px,
+    calc(
+      var(--phone-visible-height, 100dvh) - var(--match-chrome-bottom) -
+        var(--phone-controls, 160px) - 6px
+    ),
+    51dvh
+  );
+}
+.phoneBoardBar:has(.phoneLog) {
+  z-index: calc(var(--z-active-match-topbar) + 1);
+}
+html:has(.matchPopup) {
+  scrollbar-gutter: auto;
+}
+.matchPopup {
+  height: 100dvh;
+  overflow: auto;
+}
+:is(.matchRail, .matchPopup) > .section,
+.phoneBoardBar .phoneLog .matchRail > .section {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 7px 6px;
+  gap: 5px;
+  border: 0;
+}
+.matchRail > .cardPreviewPanel {
+  flex: var(--grow-preview) 0 var(--min-preview);
+}
+.matchRail > .chroniclePanel {
+  flex: var(--grow-chronicle) 0 var(--min-chronicle);
+}
+.matchRail > .matchChatPanel {
+  flex: var(--grow-chat) 0 var(--min-chat);
+}
+.matchRail > .section.collapsed,
+.phoneBoardBar .phoneLog .matchRail > .section.collapsed {
+  flex: 0 0 auto;
+  padding-bottom: 0;
+}
+.matchPopup > .section {
+  flex: 1;
+  min-height: 150px;
+}
+.railTitle {
+  display: flex;
+  align-items: stretch;
+  flex: none;
+  height: var(--rail-head);
+  margin-inline: -7px;
+  background: var(--panel-soft);
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+.railTitle > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.railTitle button,
+.railTitle strong,
+.railMenu button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-align: left;
+  min-width: 0;
+  border: none;
+  background: none;
+  padding: 0 9px;
+  font-weight: 600;
+  color: var(--text);
+}
+.railTitle span:first-of-type {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.railTitle svg {
+  color: var(--muted);
+  flex: none;
+}
+.railTitle .railMove {
+  border-left: 1px solid var(--line);
+}
+.railTitle button,
+.railMenu button {
+  cursor: pointer;
+}
+.railChevron {
+  margin-left: auto;
+}
+.railTitle button:is(:hover, :focus-visible),
+.railMenu button:is(:hover, :focus-visible) {
+  background: var(--line);
+  outline-offset: -2px;
+}
+.railTitle button:is(:hover, :focus-visible) svg,
+.railMenu svg {
+  color: var(--runner);
+}
+.railTitle:has(.chatUnread) {
+  background: color-mix(in srgb, var(--panel-soft), var(--runner) 13%);
+}
+.chatUnread {
+  display: inline-grid;
+  place-content: center;
+  min-width: 17px;
+  padding-inline: 4px;
+  font:
+    bold 11px/17px Arial,
+    sans-serif;
+  border-radius: 12px;
+  color: var(--mark-text);
+  background: var(--runner);
+  font-variant-numeric: tabular-nums;
+}
+.railMenuToggle {
+  position: relative;
+}
+.railMenuToggle .chatUnread {
+  position: absolute;
+  right: -5px;
+  top: -6px;
+  box-shadow: 0 0 0 2px var(--panel);
+}
+.railMenu {
+  margin: 0;
+  inset: 54px 12px auto auto;
+  width: max-content;
+  max-width: min(360px, calc(100vw - 24px));
+  max-height: calc(100dvh - 70px);
+  padding: 6px;
+  color: var(--text);
+  border: 1px solid var(--line);
+  font-size: 13px;
+}
+.railMenu strong {
+  display: block;
+  padding: 7px 9px;
+  color: var(--muted);
+}
+.railMenu button {
+  width: 100%;
+  padding-block: 9px;
+  border-radius: 4px;
+  flex-wrap: wrap;
+}
+.railMenu button:last-child {
+  border-top: 1px solid var(--line);
+}
+.railMenu small {
+  color: var(--muted);
+  margin-left: auto;
+  font-weight: 400;
+}
+.railBlocked {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.railSplit,
+.railWidth {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  touch-action: none;
+  user-select: none;
+  background: var(--panel);
+  color: var(--muted);
+  outline-offset: -2px;
+}
+.railSplit {
+  flex: none;
+  height: 8px;
+  cursor: row-resize;
+  background: linear-gradient(var(--line), var(--line)) center/100% 1px
+    no-repeat;
+}
+.railSplit::after,
+.railWidth::after {
+  content: "";
+  width: 34px;
+  height: 3px;
+  border-radius: 4px;
+  background: currentColor;
+}
+.railWidth {
+  display: none;
+}
+@media (min-width: 1181px) {
+  .rightRail.matchRail {
+    padding-left: 7px;
+  }
+  .rightRail .railWidth {
+    display: grid;
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 7px;
+    background: var(--panel-soft);
+    border-right: 1px solid var(--line);
+    cursor: col-resize;
+    z-index: 3;
+  }
+  .railWidth::after {
+    width: 3px;
+    height: 34px;
+  }
+}
+:is(.railSplit, .railWidth):is(:hover, :active, :focus-visible) {
+  color: var(--runner);
+  background: color-mix(in srgb, var(--panel), var(--runner) 14%);
+}
+:is(.matchRail, .matchPopup) .previewModeShell {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  place-items: center;
+  container-type: size;
+  overflow: auto;
+}
+:is(.matchRail, .matchPopup) .previewModeShell > .cardSlot {
+  width: min(100cqw, calc(100cqh * 5 / 7));
+}
+:is(.matchRail, .matchPopup) .previewModeShell .card.preview {
+  display: grid;
+  margin: 0;
+  min-height: 0;
+  width: 100%;
+  aspect-ratio: 5 / 7;
+}
+:is(.matchRail, .matchPopup) .previewModeShell.mode-compact > .cardSlot {
+  width: 100%;
+}
+:is(.matchRail, .matchPopup) .previewModeShell .compactCard.preview {
+  aspect-ratio: auto;
+}
+:is(.matchRail, .matchPopup) :is(.chronicleList, .matchChatList) {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  max-height: none;
+  align-content: start;
+  scrollbar-color: var(--muted) var(--panel-soft);
+}
+.matchChatList {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 2px 3px 1px 0;
+}
+.matchChatList article {
+  position: relative;
+  width: fit-content;
+  max-width: 94%;
+  background: var(--panel-soft);
+  padding: 5px 9px;
+  border-radius: 3px 9px 9px 9px;
+  overflow-wrap: anywhere;
+}
+.matchChatEnd {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+}
+.matchChatList .mine {
+  align-self: flex-end;
+  background: color-mix(in srgb, var(--panel), var(--runner) 14%);
+  border-radius: 9px 3px 9px 9px;
+}
+.matchChatList article div {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.matchChatList strong {
+  color: var(--ice);
+}
+.matchChatList .mine strong {
+  color: var(--runner);
+}
+.matchChatList time {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.matchChatList p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  line-height: 1.35;
+  white-space: pre-wrap;
+}
+.matchChatForm {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.matchChatForm input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--field-bg);
+  color: var(--text);
+  padding: 7px 9px;
+  font-size: 13px;
+}
+.matchChatForm input:focus {
+  outline: 1px solid var(--runner);
+}
+.matchChatForm .button {
+  color: var(--runner);
+}
+.matchChatStatus {
+  font-size: 12px;
+  color: var(--muted);
+}
+.matchChatStatus button {
+  color: var(--runner);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+@media (pointer: coarse) {
+  .matchRail,
+  .matchPopup {
+    --rail-head: 36px;
+  }
+  .railSplit {
+    height: 14px;
+  }
+}

@@ -252,7 +252,12 @@ import {
   localActionSoundKind,
 } from "../features/actions/local-action-sounds";
 import { runHiddenContextActionHint } from "../features/actions/run-hidden-context-hint";
-import { CardPreviewPanel } from "../features/cards/CardPreviewPanel";
+import {
+  ChatUnread,
+  MatchPanels,
+  RailMenu,
+} from "../features/match-rail/MatchPanels";
+import { useMatchWindows } from "../features/match-rail/useMatchWindows";
 import { ActiveHandCards } from "../features/game-board/ActiveHandCards";
 import {
   BoardLayoutContext,
@@ -289,7 +294,6 @@ import { RecentGamesPanel } from "../features/recent/RecentGamesPanel";
 import { GameOverModal } from "../features/results/GameOverModal";
 import { type AiPacingMode } from "../features/settings/settings-model";
 
-import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { type AiDecisionDebugOverlayStatus } from "../features/debug/AiDecisionDebugOverlay";
 import { AiPacingControls } from "../features/debug/AiPacingControls";
 import { effectiveAiTurnPresentation } from "../features/match-session/client-payload-helpers";
@@ -333,6 +337,7 @@ type ServerMessage = ApiServerMessage;
 type FocusedCard = {
   card: VisibleCard;
   matchId: string;
+  side: Side;
   hiddenSide?: Side;
 };
 
@@ -395,12 +400,12 @@ function GamePage({
     localAiPacingMode,
     setLocalAiPacingMode,
     aiPacingSettingsReady,
-    cardPreviewCollapsed,
-    updateCardPreviewCollapsed,
+    railLayout,
+    saveRailLayout,
     rememberDisplayName,
     displayNameStorageLoaded,
     storageIssues: shellStorageIssues,
-  } = useShellPreferences(session);
+  } = useShellPreferences();
   const practiceId = usePracticeTab();
   const practice = Boolean(practiceId);
   const setup = useMatchSetup({
@@ -607,7 +612,6 @@ function GamePage({
   });
   const chronicleWidthPreference = useChronicleWidthPreference(accountSession);
   const chronicleWidth = chronicleWidthPreference.width;
-  const rightRailCollapsed = chronicleWidth === "off";
   const [undoPanelOpen, setUndoPanelOpen] = useState(false);
   const [focusedCard, setFocusedCard] = useState<FocusedCard | null>(null);
   const [matchDetailsOpen, setMatchDetailsOpen] = useState(false);
@@ -883,8 +887,10 @@ function GamePage({
     submitMatchAction,
     actionPending,
     playerClockUpdates,
+    chat,
   } = useMatchTransport({
     session,
+    chatAvailable: payload?.matchChatAvailable === true,
     sessionState,
     connectionState: connection,
     playerClockPresenceEnabled:
@@ -1194,6 +1200,22 @@ function GamePage({
   const isAiVsAiMatch = session?.mode === "ai_vs_ai";
   const phoneBoard = phone && !isAiVsAiMatch;
   const [phoneLog, setPhoneLog] = useState(false);
+  const railScope = payload
+    ? JSON.stringify([payload.matchId, payload.side])
+    : null;
+  const rail = useMatchWindows(
+    railScope,
+    Boolean(chat),
+    colorScheme,
+    railLayout,
+    saveRailLayout,
+    () => {
+      if (phoneBoard) setPhoneLog(true);
+      else if (chronicleWidth === "off") chronicleWidthPreference.reset();
+    },
+  );
+  const allDetached = rail.inline.length === 0;
+  const rightRailCollapsed = allDetached || chronicleWidth === "off";
   const showDesktopHand = desktopHandEnabled && !isAiVsAiMatch && !phoneBoard;
   const playerBars =
     !isAiVsAiMatch && (phoneBoard ? resourceStripMode !== "off" : handInfo);
@@ -1376,7 +1398,10 @@ function GamePage({
   const rigPreviewCard =
     activeView?.own.rig?.find((card) => card.known) ?? null;
   const currentFocusedCard =
-    focusedCard?.matchId === payload?.matchId ? focusedCard : null;
+    focusedCard?.matchId === payload?.matchId &&
+    focusedCard?.side === payload?.side
+      ? focusedCard
+      : null;
   const previewSelection =
     currentFocusedCard ??
     (activeView?.run?.approachedIce
@@ -1397,6 +1422,7 @@ function GamePage({
     setFocusedCard({
       card,
       matchId: payload.matchId,
+      side: payload.side,
       ...(hiddenSide ? { hiddenSide } : {}),
     });
   };
@@ -3424,30 +3450,6 @@ function GamePage({
       onActionContextSelect={selectActionCard}
     />
   );
-  const logContent = (
-    <>
-      <CardPreviewPanel
-        card={enrichedPreviewCard}
-        displayMode={cardDisplayMode}
-        collapsed={cardPreviewCollapsed}
-        onCollapsed={updateCardPreviewCollapsed}
-        {...(previewHiddenSide ? { hiddenSide: previewHiddenSide } : {})}
-      />
-      <ChroniclePanel
-        events={payload.playerView.publicEvents}
-        turnContextEvents={payload.playerView.publicEvents}
-        side={payload.side}
-        cardDetailsById={catalogDetailsById}
-        cardDetailRequests={catalogDetailRequests}
-        cardPresentationsById={catalogCardPresentationsById}
-        cardPresentationStatus={presentationIndexStatus}
-        displayMode={cardDisplayMode}
-        detailMode={chronicleDetailMode}
-        cardLanguage={cardLanguage}
-        onFocusCard={focusCard}
-      />
-    </>
-  );
   const runWindow = showRunWindow ? (
     <RunTimelineOverlay
       inline={inlineRun}
@@ -3553,6 +3555,28 @@ function GamePage({
           style={backgroundStyle}
         >
           <TurnStartOrderStorageError settings={turnStartOrderSettings} />
+          <MatchPanels
+            key={railScope}
+            rail={rail}
+            chat={chat}
+            preview={{
+              card: enrichedPreviewCard,
+              displayMode: cardDisplayMode,
+              ...(previewHiddenSide ? { hiddenSide: previewHiddenSide } : {}),
+            }}
+            chronicle={{
+              events: payload.playerView.publicEvents,
+              side: payload.side,
+              cardDetailsById: catalogDetailsById,
+              cardDetailRequests: catalogDetailRequests,
+              cardPresentationsById: catalogCardPresentationsById,
+              cardPresentationStatus: presentationIndexStatus,
+              displayMode: cardDisplayMode,
+              detailMode: chronicleDetailMode,
+              cardLanguage,
+              onFocusCard: focusCard,
+            }}
+          />
           {audioLab}
           {matchStartLogoMatchId ? (
             <div
@@ -3601,11 +3625,25 @@ function GamePage({
               canReturnToStart={canReturnToStart}
               canForfeit={canForfeit}
               canCancelSimulation={canCancelSimulation}
-              rightRailCollapsed={phoneBoard ? !phoneLog : rightRailCollapsed}
+              railMenu={
+                <RailMenu
+                  rail={rail}
+                  chat={chat}
+                  resetWidth={chronicleWidthPreference.reset}
+                />
+              }
+              allDetached={allDetached}
+              phoneRail={phoneBoard}
+              customWidth={railLayout.width}
+              rightRailCollapsed={
+                phoneBoard ? !phoneLog || allDetached : rightRailCollapsed
+              }
               chronicleWidth={
                 phoneBoard ? (phoneLog ? "wide" : "off") : chronicleWidth
               }
-              rightRailToggleDisabled={chronicleWidthPreference.disabled}
+              rightRailToggleDisabled={
+                !allDetached && !phoneBoard && chronicleWidthPreference.disabled
+              }
               canRequestHumanAiAdvice={canRequestHumanAiDecisionPreview}
               canOpenDeckGuide={Boolean(activeStandardDeckGuide)}
               humanAiAdvice={humanAiAdvice}
@@ -3620,9 +3658,15 @@ function GamePage({
               onRequestForfeitMatch={requestForfeitMatch}
               onRequestCancelSimulation={requestCancelSimulation}
               onToggleRightRail={
-                phoneBoard
-                  ? () => setPhoneLog((v) => !v)
-                  : chronicleWidthPreference.cycle
+                allDetached
+                  ? rail.dockAll
+                  : phoneBoard
+                    ? () => setPhoneLog((v) => !v)
+                    : () => {
+                        if (railLayout.width !== null)
+                          saveRailLayout((prev) => ({ ...prev, width: null }));
+                        chronicleWidthPreference.cycle();
+                      }
               }
               onRequestHumanAiAdvice={() =>
                 void requestHumanAiDecisionPreview()
@@ -3643,6 +3687,7 @@ function GamePage({
                 }
               >
                 <MatchTopbarToggle
+                  badge={topbarHidden && chat && <ChatUnread chat={chat} />}
                   hidden={topbarHidden}
                   onToggle={() =>
                     setHiddenTopbarMatch(topbarHidden ? null : payload.matchId)
@@ -3907,7 +3952,7 @@ function GamePage({
 
           {activeMatchIsGame ? (
             <GameScreen
-              chronicleWidth={chronicleWidth}
+              chronicleWidth={rightRailCollapsed ? "off" : chronicleWidth}
               rightRailCollapsed={rightRailCollapsed}
               statusPanelsRef={statusPanelsRef}
               phoneBoard={phoneBoard}
@@ -3947,7 +3992,7 @@ function GamePage({
                   onFocus={focusCard}
                 />
               }
-              logContent={logContent}
+              railRef={rail.setHost}
               phoneBar={
                 phoneBoard ? (
                   <PhoneBoardBar
@@ -3962,8 +4007,10 @@ function GamePage({
                       </>
                     }
                     handRequired={handRequired}
-                    log={logContent}
-                    logOpen={phoneLog}
+                    log={<div className="matchRail" ref={rail.setHost} />}
+                    logBadge={chat && <ChatUnread chat={chat} />}
+                    logOpen={phoneLog && !allDetached}
+                    restoreLog={allDetached ? rail.dockAll : undefined}
                     onLog={setPhoneLog}
                     serverContext={selectedPanelContext?.id ?? null}
                     repairActive={iceCounterRepairSelection.active}

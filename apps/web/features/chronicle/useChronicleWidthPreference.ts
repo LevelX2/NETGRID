@@ -60,6 +60,9 @@ export function useChronicleWidthPreference(
     width: isCurrent ? state.width : "wide",
     disabled: !isCurrent || state.phase !== "ready",
     error: isCurrent ? state.error : null,
+    reset: () => {
+      if (isCurrent && state.width !== "wide") void preference.cycle("wide");
+    },
     cycle: () => {
       if (isCurrent) void preference.cycle();
     },

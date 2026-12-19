@@ -522,6 +522,8 @@ export {
 export {
   PLAYER_CLOCK_VISIBILITY_LEASE_MS,
   PLAYER_CLOCK_VISIBILITY_RENEW_MS,
+  MATCH_CHAT_TEXT_LIMIT,
+  MATCH_CHAT_HISTORY_LIMIT,
 } from "./api-contracts";
 export type {
   ApiAdminInvitation,
@@ -547,6 +549,9 @@ export type {
   ApiJoinMatchResponse,
   ApiLifecycleResultSummary,
   ApiLobbyChatMessage,
+  ApiMatchChatMessage,
+  ApiMatchChatRequest,
+  ApiMatchChatUpdate,
   ApiLobbyParticipantPayload,
   ApiLobbyPayload,
   ApiMatchCardPool,

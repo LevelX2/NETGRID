@@ -12,12 +12,14 @@ export function CardPreviewPanel({
   hiddenSide,
   collapsed,
   onCollapsed,
+  header,
 }: {
   card: DisplayVisibleCard | null;
   displayMode: CardDisplayMode;
   hiddenSide?: Side;
   collapsed: boolean;
   onCollapsed(value: boolean): void;
+  header?: import("react").ReactNode;
 }) {
   const t = useTranslations("Cards.preview");
   return (
@@ -25,12 +27,14 @@ export function CardPreviewPanel({
       className={`section cardPreviewPanel ${collapsed ? "collapsed" : ""}`}
       data-testid="card-preview"
     >
-      <RailToggle
-        panel="preview"
-        collapsed={collapsed}
-        label={t(collapsed ? "expand" : "collapse")}
-        onToggle={() => onCollapsed(!collapsed)}
-      />
+      {header ?? (
+        <RailToggle
+          panel="preview"
+          collapsed={collapsed}
+          label={t(collapsed ? "expand" : "collapse")}
+          onToggle={() => onCollapsed(!collapsed)}
+        />
+      )}
       {!collapsed && card ? (
         <div className={`previewModeShell mode-${displayMode}`}>
           <CardView

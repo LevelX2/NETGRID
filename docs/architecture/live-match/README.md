@@ -77,6 +77,33 @@ sie wieder senken. Auch eine über HTTP erhaltene aktuelle Sicht erfüllt
 diesen Nachweis. Bestätigungscallbacks bleiben an die absendende Verbindung
 und deren Sitzungsrevision gebunden.
 
+## Privater Chat während einer Partie
+
+Bei einer aktiven Partie mit zwei menschlichen Spielern setzt der Server
+`matchChatAvailable` an der Spielersicht. Lobby, KI, Zuschauer und Replay
+erhalten keinen Ingame-Chat. Die Chattexte gehören ausschließlich zum
+Nachrichtentyp `match_chat` des bestehenden Spieler-WebSockets.
+
+Nach bestätigtem Beitritt oder Wiederverbindung fragt der Client mit
+`sync_match_chat` den Verlauf und den eigenen Lesestand ab.
+`send_match_chat` trägt die Partie-ID, eine vom Client erzeugte Nachrichten-ID
+und bis zu 500 Zeichen Text. `read_match_chat` bestätigt die zuletzt gelesene
+Nummer für die empfangende Spielseite. Der Server prüft die Partie-ID gegen
+die Verbindung und die Sitzung gegen die aktuelle Partie. Er bestimmt
+Absender, Anzeigenamen, laufende Nummer und Uhrzeit. Vor der Weitergabe
+prüft er auch die Sitzung der Gegenseite und die noch aktuelle Verbindung.
+Antworten sind an Partie und Empfängerseite gebunden. Ein Fehler im Chat
+ändert keine ausstehende Spielaktion. Die Begrenzung auf 40 Chatanfragen
+je Verbindung und zehn Sekunden gilt nur für den Chat.
+
+`apps/server/src/match-chat.ts` hält je Partie die letzten 100 Nachrichten
+und beide Lesestände im Speicher der Serverinstanz. Ein erneuter Versand mit
+derselben Kennung, Seite und demselben Text bestätigt im vorhandenen Verlauf
+die ursprüngliche Nachricht. Ein Endstand verwirft den Raum. Nach 24 Stunden
+ohne Chataktivität verfällt der Verlauf beim nächsten Zugriff. Ein Neustart
+des Servers leert alle Räume. Spielstand, MatchVersion, Chronik, Undo,
+Replay, Spielbuch und StateHash bleiben unabhängig vom Chat.
+
 ## Wiederaufnahme zwischen Serienspiel und Folgespiel
 
 Der Server speichert das abgeschlossene Serienspiel und dessen Ergebnis.

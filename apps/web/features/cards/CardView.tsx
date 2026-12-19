@@ -700,8 +700,8 @@ export function CardView({
         ? `${t("card")} ${displayTitle}${instanceMarkerAriaSuffix}${lifecycleMarkerAriaSuffix}${setBadgeAriaSuffix}${archiveFacedown ? `, ${t("archiveFacedown")}` : ""}${inactiveZoneAriaSuffix}${forceCardBack ? `, ${t("backShown")}` : ""}${viewMarkerActive ? `, ${t("beingViewed")}` : ""}${cardStateAria}${modifierBadgeAriaSuffix}`
         : `${t("hiddenCard")}${inactiveZoneAriaSuffix}${modifierBadgeAriaSuffix}`;
 
-  const computedTooltipMaxWidth = (): number => {
-    const viewportLimit = Math.max(160, window.innerWidth - 32);
+  const computedTooltipMaxWidth = (view: Window): number => {
+    const viewportLimit = Math.max(160, view.innerWidth - 32);
     const unscaled = showImageTooltip ? 220 : 300;
     return Math.min(Math.round(unscaled * tooltipScale), viewportLimit);
   };
@@ -723,8 +723,9 @@ export function CardView({
     const tooltip = tooltipRef.current;
     if (!element || !tooltipEnabled || !tooltip) return;
     const cardRect = element.getBoundingClientRect();
-    const visualViewport = window.visualViewport;
-    const viewportHeight = visualViewport?.height ?? window.innerHeight;
+    const view = element.ownerDocument.defaultView!;
+    const visualViewport = view.visualViewport;
+    const viewportHeight = visualViewport?.height ?? view.innerHeight;
     const viewportTop = visualViewport?.offsetTop ?? 0;
     const viewportBottom = viewportTop + viewportHeight;
     const margin = 16;
@@ -737,10 +738,10 @@ export function CardView({
     const spaceAbove = cardRect.top - viewportTop;
     const nextTooltipPlacement =
       spaceBelow < tooltipHeight && spaceAbove > spaceBelow ? "above" : "below";
-    const tooltipMaxWidth = computedTooltipMaxWidth();
+    const tooltipMaxWidth = computedTooltipMaxWidth(view);
     const left = Math.max(
       margin,
-      Math.min(cardRect.left + 6, window.innerWidth - tooltipMaxWidth - margin),
+      Math.min(cardRect.left + 6, view.innerWidth - tooltipMaxWidth - margin),
     );
     const tooltipSizeStyle = showImageTooltip
       ? { width: `${tooltipMaxWidth}px`, maxWidth: `${tooltipMaxWidth}px` }
@@ -794,7 +795,7 @@ export function CardView({
     const nextVisible = !tooltipPinnedVisibleRef.current;
     setPinnedTooltipVisible(nextVisible);
     if (nextVisible) {
-      window.dispatchEvent(
+      cardRef.current?.ownerDocument.defaultView?.dispatchEvent(
         new CustomEvent(CARD_TOOLTIP_PIN_EVENT, {
           detail: { ownerId: tooltipOwnerId },
         }),
@@ -812,17 +813,18 @@ export function CardView({
 
   useEffect(() => {
     if (!showTooltip || !tooltipRef.current) return;
+    const view = tooltipRef.current.ownerDocument.defaultView!;
     updateTooltipPlacement();
     const observer = new ResizeObserver(updateTooltipPlacement);
     observer.observe(tooltipRef.current);
-    window.addEventListener("resize", updateTooltipPlacement);
-    window.addEventListener("scroll", updateTooltipPlacement, true);
-    window.visualViewport?.addEventListener("resize", updateTooltipPlacement);
+    view.addEventListener("resize", updateTooltipPlacement);
+    view.addEventListener("scroll", updateTooltipPlacement, true);
+    view.visualViewport?.addEventListener("resize", updateTooltipPlacement);
     return () => {
       observer.disconnect();
-      window.removeEventListener("resize", updateTooltipPlacement);
-      window.removeEventListener("scroll", updateTooltipPlacement, true);
-      window.visualViewport?.removeEventListener(
+      view.removeEventListener("resize", updateTooltipPlacement);
+      view.removeEventListener("scroll", updateTooltipPlacement, true);
+      view.visualViewport?.removeEventListener(
         "resize",
         updateTooltipPlacement,
       );
@@ -841,9 +843,10 @@ export function CardView({
       setPinnedTooltipVisible(false);
       setTooltipFocusVisible(false);
     };
-    window.addEventListener(CARD_TOOLTIP_PIN_EVENT, closeWhenOtherTooltipPins);
+    const view = cardRef.current?.ownerDocument.defaultView;
+    view?.addEventListener(CARD_TOOLTIP_PIN_EVENT, closeWhenOtherTooltipPins);
     return () =>
-      window.removeEventListener(
+      view?.removeEventListener(
         CARD_TOOLTIP_PIN_EVENT,
         closeWhenOtherTooltipPins,
       );
@@ -851,16 +854,18 @@ export function CardView({
 
   useEffect(() => {
     if (!tooltipPinnedVisible) return;
+    const view = cardRef.current?.ownerDocument.defaultView;
+    if (!view) return;
     const closePinnedTooltipOnOutsideClick = (event: MouseEvent) => {
       const target = event.target;
-      if (!(target instanceof Node)) return;
+      if (!(target instanceof view.Node)) return;
       const cardElement = cardRef.current;
       const tooltipElement = tooltipRef.current;
       if (cardElement?.contains(target) || tooltipElement?.contains(target))
         return;
       clearTooltipOutsideCloseTimer();
       const targetElement =
-        target instanceof Element ? target : target.parentElement;
+        target instanceof view.Element ? target : target.parentElement;
       const clickedCard = targetElement?.closest(
         'button[data-testid="known-card"], button[data-testid="hidden-card"], button[data-testid="card-choice-card"]',
       );
@@ -874,13 +879,9 @@ export function CardView({
       }
       closePinnedTooltip();
     };
-    window.addEventListener("click", closePinnedTooltipOnOutsideClick, true);
+    view.addEventListener("click", closePinnedTooltipOnOutsideClick, true);
     return () => {
-      window.removeEventListener(
-        "click",
-        closePinnedTooltipOnOutsideClick,
-        true,
-      );
+      view.removeEventListener("click", closePinnedTooltipOnOutsideClick, true);
       clearTooltipOutsideCloseTimer();
     };
   }, [tooltipPinnedVisible]);
@@ -1052,6 +1053,7 @@ export function CardView({
           togglePinnedTooltip();
         }}
         onPointerEnter={(event) => {
+          if (event.pointerType !== "touch") onFocus?.(card, hiddenSide);
           updateTooltipPlacement();
           if (tooltipEnabled) hover.open(event);
         }}
@@ -1407,7 +1409,8 @@ export function CardView({
       {tooltipElement && typeof document !== "undefined"
         ? createPortal(
             tooltipElement,
-            cardRef.current?.closest("dialog") ?? document.body,
+            cardRef.current?.closest("dialog") ??
+              cardRef.current!.ownerDocument.body,
           )
         : null}
       {hasCardActions ? (
