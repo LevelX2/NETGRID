@@ -40,6 +40,7 @@ import {
   readCorpPublicOffServerAccessThreat,
 } from "./corp-central-defense-facts-adapter";
 import { compareExactProbabilities } from "../../runtime/corp-score-protection-assessment";
+import { scorePreservesHqAccessProtection } from "./score-hq-access-protection";
 import { corpServerProtectionClaims } from "./corp-server-protection-reserve";
 import { terminalOffServerTraceBudget } from "./terminal-off-server-trace";
 import {
@@ -839,6 +840,7 @@ export function corpSpendConsumesKnownCentralRezReserve(
     | {
         kind: "funded_terminal_score_admission";
         leavingHqCardId?: string;
+        securedAgendaPoints?: number;
       }
     | {
         /** Already paid in this exact profile's expense, not a second reserve. */
@@ -936,7 +938,7 @@ function centralProtectionClaimLost(
   if (availableAfter >= availableBefore) return undefined;
   const liquidTerminalScore =
     claimScope?.kind === "funded_terminal_score_admission";
-  const { claims } = corpServerProtectionClaims(
+  const { claims, unknownServerIds } = corpServerProtectionClaims(
     input,
     liquidTerminalScore ? claimScope.leavingHqCardId : undefined,
     {
@@ -967,6 +969,21 @@ function centralProtectionClaimLost(
       claim.credits > availableBefore
     )
       continue;
+    if (
+      liquidTerminalScore &&
+      claim.serverId === "hq" &&
+      claim.credits > availableAfter &&
+      claims.length === 1 &&
+      unknownServerIds.length === 0 &&
+      claimScope.leavingHqCardId !== undefined &&
+      claimScope.securedAgendaPoints !== undefined &&
+      scorePreservesHqAccessProtection(input, claim, {
+        agendaId: claimScope.leavingHqCardId,
+        points: claimScope.securedAgendaPoints,
+        endCredits: availableAfter,
+      })
+    )
+      return undefined;
     availableBefore -= claim.credits;
     const prepaidIceId =
       claimScope?.kind === "bound_fixed_rez_profile"

@@ -418,6 +418,8 @@ export type ChoiceOption = {
     delayedInstallRemainingCounters?: number;
     /** Engine fact for this exact delayed-install destination; no program is displaced when false. */
     delayedInstallRequiresProgramTrash?: boolean;
+    /** Public initial breaker mode bound to this exact destination. */
+    delayedInstallSubtype?: string;
     /** Corp-private facts on an exact temporary HQ-ICE encounter option. */
     temporaryEncounterSubroutineTypes?: SubroutineType[];
     temporaryEncounterHasAdditionalMechanics?: boolean;

@@ -2,32 +2,36 @@ import { visibleBreakerEncounterQuote } from "@netgrid/engine";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { visibleCorpIceDefenseProfile } from "../../runtime/semantic-runtime-corp-effective-defense";
 
-/** Sufficient proof that this installed, fixed ICE adds neither stop nor tax.
- * Unknown or additional effects never certify a free break. */
-export function corpInstalledIceHasFreeFullBreak(
+/** These layers can only stop a run or charge the Runner for breaking. */
+export function pureStopRunQuote(
   input: AiDecisionInput,
   ice: VisibleCard,
   serverId: string,
-): boolean {
+) {
   const post = ice.effectivePostRezRunQuote;
   const defense = visibleCorpIceDefenseProfile(ice);
   if (
     !ice.known ||
     !ice.definitionId ||
-    ice.rezzed ||
     defense.hasMeaningfulTaxOrDamage ||
     defense.hasEncounterDisruption ||
-    post?.complete !== true ||
-    post.context !== "installed_post_rez" ||
-    post.cardId !== ice.instanceId ||
-    post.iceDefinitionId !== ice.definitionId ||
-    post.targetServerId !== serverId ||
-    post.projectedServerId !== serverId ||
-    post.expiresAtStateVersion !== input.playerView.stateVersion
+    (!ice.rezzed &&
+      (post?.complete !== true ||
+        post.context !== "installed_post_rez" ||
+        post.cardId !== ice.instanceId ||
+        post.iceDefinitionId !== ice.definitionId ||
+        post.targetServerId !== serverId ||
+        post.projectedServerId !== serverId ||
+        post.expiresAtStateVersion !== input.playerView.stateVersion))
   )
-    return false;
-  const run = post.effectiveRunQuote;
+    return undefined;
+  const run = ice.rezzed
+    ? ice.effectiveRunQuote
+    : post?.complete
+      ? post.effectiveRunQuote
+      : undefined;
   if (
+    !run ||
     run.iceInstanceId !== ice.instanceId ||
     run.iceDefinitionId !== ice.definitionId ||
     run.subroutines.length === 0 ||
@@ -36,7 +40,20 @@ export function corpInstalledIceHasFreeFullBreak(
     (run.breakSubroutineAdditionalCostPerSubroutine ?? 0) !== 0 ||
     run.subroutines.some((subroutine) => subroutine.additionalBreakCost)
   )
-    return false;
+    return undefined;
+  return run;
+}
+
+/** Sufficient proof that this installed, fixed ICE adds neither stop nor tax.
+ * Unknown or additional effects never certify a free break. */
+export function corpInstalledIceHasFreeFullBreak(
+  input: AiDecisionInput,
+  ice: VisibleCard,
+  serverId: string,
+): boolean {
+  if (ice.rezzed) return false;
+  const run = pureStopRunQuote(input, ice, serverId);
+  if (!run) return false;
   return (input.playerView.opponent.rig ?? []).some((breaker) => {
     if (
       !breaker.known ||

@@ -23,6 +23,26 @@ export function applyPublicCardAbilityContext(
   applyPublicRunStartIceStrengthContext(legalAction, context);
   applyPublicRezStateCostContext(legalAction, context);
   applyPublicCorpResourceTrashContext(legalAction, context);
+  const shell = legalAction.payload;
+  if (
+    shell?.counterType === "shell" &&
+    isCardDefinitionId(shell.sourceDefinitionId) &&
+    isCardDefinitionId(shell.targetCardDefinitionId)
+  ) {
+    if (
+      typeof shell.delayedInstallSubtype === "string" &&
+      shell.delayedInstallInstalledTarget === true
+    ) {
+      context.delayedInstallSubtype = shell.delayedInstallSubtype;
+      context.sourceDefinitionId = shell.sourceDefinitionId;
+      context.targetCardDefinitionId = shell.targetCardDefinitionId;
+    }
+    if (shell.delayedInstallChoiceOpened === true) {
+      context.delayedInstallChoiceOpened = true;
+      context.sourceDefinitionId = shell.sourceDefinitionId;
+      context.targetCardDefinitionId = shell.targetCardDefinitionId;
+    }
+  }
   if (
     legalAction.payload?.namedIceDerezSourceDefinitionId !== undefined ||
     legalAction.payload?.namedIceRezOpenedSourceDefinitionId !== undefined ||

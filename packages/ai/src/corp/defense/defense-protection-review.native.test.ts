@@ -480,3 +480,58 @@ it("quotes the dependent inner stop before rezzing the outer ICE", () => {
   );
   expect(replay.ok && hashState(replay.state)).toBe(hashState(rezzed));
 });
+
+it.each([
+  { ice: 450, rez: 2, stealTax: false, veto: false },
+  { ice: 450, rez: 2, stealTax: true, veto: true },
+  { ice: 474, rez: 6, stealTax: false, veto: true },
+])(
+  "only releases a pure break surcharge on HQ (ICE $ice, steal tax $stealTax)",
+  ({ ice, rez, stealTax, veto }) => {
+    const { state, board, readInput } = currentPosition(
+      "hq-score-access",
+      [418, 432, ice, 578],
+      [141],
+    );
+    state.agendaPointsToWin = 3;
+    board
+      .withCorpHqSize(0)
+      .withCorpCredits(rez + 1)
+      .withCorpCardInHq(432)
+      .withCorpRemoteRoot("r1", 418)
+      .withCorpIceOnServer("hq", ice)
+      .withRunnerProgramInstalled(141)
+      .withRunnerCredits(12);
+    state.runner.memoryUsed = 1;
+    if (stealTax)
+      board.withCorpRemoteRoot("hq", 578, 0, { faceup: true, rezzed: true });
+    const input = readInput();
+    const agenda = state.corp.servers.find((s) => s.id === "r1")!.root[0]!;
+    const claim = {
+      kind: "funded_terminal_score_admission" as const,
+      leavingHqCardId: agenda,
+    };
+    expect(
+      corpServerProtectionClaims(input, agenda, {
+        centralOnly: true,
+        terminalOnly: true,
+        includeMaterialTax: true,
+      }).claims,
+    ).toMatchObject([{ serverId: "hq", credits: rez }]);
+    expect(
+      corpSpendConsumesKnownCentralRezReserve(
+        input,
+        undefined,
+        rez - 1,
+        0,
+        claim,
+      ),
+    ).toBe(true);
+    expect(
+      corpSpendConsumesKnownCentralRezReserve(input, undefined, rez - 1, 0, {
+        ...claim,
+        securedAgendaPoints: 2,
+      }),
+    ).toBe(veto);
+  },
+);
