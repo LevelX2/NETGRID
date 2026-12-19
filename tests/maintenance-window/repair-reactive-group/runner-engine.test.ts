@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useAvoidanceDrawFixture } from "./avoidance-draw-fixture";
+import { captureRunTagReceiptRemoval } from "../../../packages/engine/src/game/damage/run-tag-receipt-removal";
 import {
   applyAction,
   getLegalActions,
@@ -6,10 +8,7 @@ import {
 } from "../../../packages/engine/src/index";
 import { maintenanceRepairSelectionForAction } from "../../../packages/engine/src/ability-engine/activated-maintenance-repair";
 import { cardSpec as crew } from "../../../packages/cards/src/specs/maintenance-window/mw_r20_pit-crew.card-spec";
-import {
-  collectRuntimeDamagePreventionCandidates,
-  collectRuntimeTagPreventionCandidates,
-} from "../../../packages/engine/src/game/damage/prevention-sources";
+import { collectRuntimeDamagePreventionCandidates } from "../../../packages/engine/src/game/damage/prevention-sources";
 import {
   apply,
   assertReplay,
@@ -187,19 +186,23 @@ describe("normal Crash Cart prevention", () => {
   });
 });
 
-describe("normal Alibi Contact", () => {
-  it("trashes the source, avoids exactly Hunter's tag, draws 2 and keeps trace success", () => {
+describe("You Were Never Here", () => {
+  it("removes one tag after Hunter's successful trace without preventing or drawing", () => {
     const f = fixture([678], 461),
       source = f.installed[678]![0]!,
       before = structuredClone(f.state);
     let state = fire(encounter(f));
     state = chooseValue(state, 0);
     state = chooseValue(state, 0);
-    const grip = state.runner.grip.length;
-    expect(state.pendingChoice?.source).toContain("event_modification");
-    state = prevent(state, source, 0);
+    expect(state.runner.tags).toBe(1);
+    expect(state.pendingChoice).toMatchObject({
+      source: "runner.post_tag_receipt_remove_one",
+      sourceCardInstanceId: source,
+    });
+    state = choose(state, "remove_1");
     expect(state.runner.tags).toBe(0);
-    expect(state.runner.grip).toHaveLength(grip + 2);
+    expect(state.runnerTurnFlags?.runnerReceivedTagThisTurn).toBe(true);
+    expect(state.runner.grip).toEqual(before.runner.grip);
     expect(state.runner.heap).toContain(source);
     expect(state.tagAvoidanceDrawFrames).toBeUndefined();
     expect(state.pendingChoice).toBeUndefined();
@@ -213,20 +216,28 @@ describe("normal Alibi Contact", () => {
   it("passes voluntarily, offers no outside-run protection, and leaves no double-use candidate", () => {
     const f = fixture([678], 461),
       source = f.installed[678]![0]!;
+    const outside = structuredClone(f.state);
+    outside.runner.tags = 1;
+    captureRunTagReceiptRemoval(outside);
+    expect(outside.pendingRunTagReceiptRemoval).toBeUndefined();
     let state = fire(encounter(f));
     state = chooseValue(state, 0);
     state = chooseValue(state, 0);
-    const event = state.imminentEvent!;
-    const outside = structuredClone(state);
-    delete outside.run;
-    expect(collectRuntimeTagPreventionCandidates(outside, event)).toEqual([]);
-    state = choose(state, "pass");
+    state = choose(state, "remove_0");
+    expect(state.pendingRunTagReceiptRemoval).toBeUndefined();
+    expect(state.pendingChoice).toBeUndefined();
     expect(state.runner.tags).toBe(1);
     expect(state.runner.rig.resources).toContain(source);
   });
+});
+
+describe("generic tag avoidance followed by a draw", () => {
+  beforeEach(useAvoidanceDrawFixture);
+  afterEach(() => vi.restoreAllMocks());
+
   it("uses normal draw taxes and restores the original tag continuation afterwards", () => {
-    const f = fixture([678], 461, true),
-      source = f.installed[678]![0]!,
+    const f = fixture([373], 461, true),
+      source = f.installed[373]![0]!,
       before = structuredClone(f.state);
     let state = fire(encounter(f));
     state = chooseValue(state, 0);
@@ -241,8 +252,8 @@ describe("normal Alibi Contact", () => {
     assertReplay(before, state);
   });
   it("nests a second paid avoidance inside a draw-tax tag and resumes both exact parent draws", () => {
-    const f = fixture([678, 678], 461, true),
-      sources = f.installed[678]!,
+    const f = fixture([373, 373], 461, true),
+      sources = f.installed[373]!,
       before = structuredClone(f.state);
     let state = fire(encounter(f));
     state = chooseValue(state, 0);
@@ -264,8 +275,8 @@ describe("normal Alibi Contact", () => {
     assertReplay(before, state);
   });
   it("retains the normal Crash Everett extra draw / private bottom choice", () => {
-    const f = fixture([678, 369], 461),
-      source = f.installed[678]![0]!,
+    const f = fixture([373, 369], 461),
+      source = f.installed[373]![0]!,
       before = structuredClone(f.state);
     let state = fire(encounter(f));
     state = chooseValue(state, 0);

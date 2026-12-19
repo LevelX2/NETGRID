@@ -1,4 +1,6 @@
 import { afterEach, expect, it } from "vitest";
+import { cardSpec as underTheCounter } from "../../../packages/cards/src/specs/maintenance-window/mw_r26_data-delivery.card-spec";
+import { cardSpec as city } from "../../../packages/cards/src/specs/maintenance-window/mw_r18_night-desk.card-spec";
 import { chooseRunnerAction } from "../../../packages/ai/src/index";
 import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
 import { buildAiDecisionInputDto } from "../../../packages/ai/src/input-dto";
@@ -24,6 +26,10 @@ import {
   runnerDeck,
 } from "./fixture";
 
+const eventDraw = underTheCounter.engine.abilities[0]!.effects.find(
+  (e) => e.kind === "draw_cards",
+)!.amount;
+const eventCost = underTheCounter.engine.characteristics.playCost.credits;
 afterEach(resetResidentPlanPortfolioMemory);
 
 function input(state: GameState) {
@@ -110,7 +116,7 @@ it("derives the seven-credit upfront cost and five-credit general profit from th
 });
 
 it.each([0, 6])(
-  "does not create a Project Settlement route from its future payout at %s credits",
+  "does not create a For Services Rendered route from its future payout at %s credits",
   (credits) => {
     const i = input(fixture(632, credits));
     expect(
@@ -139,51 +145,95 @@ it.each([633, 634])(
     const candidate = candidates(i).find(
       (entry) => entry.actionId === action.actionId,
     )!;
-    const amount = definitionId === 633 ? 4 : 2;
+    const amount =
+      definitionId === 633
+        ? eventDraw
+        : city.engine.abilities[0]!.effects[0]!.amount;
     expect(candidate.economyProjection).toMatchObject({
       source: "legal_action_payload",
       cardsDrawn: amount,
-      netHandDelta: definitionId === 633 ? 3 : 2,
+      netHandDelta: definitionId === 633 ? amount - 1 : amount,
       netDrawPileDelta: -amount,
-      creditCost: definitionId === 633 ? 1 : 0,
+      creditCost: definitionId === 633 ? eventCost : 0,
     });
     expect(candidate.costProfile).toMatchObject({
-      creditCost: definitionId === 633 ? 1 : 0,
+      creditCost: definitionId === 633 ? eventCost : 0,
       clickCost: 1,
     });
     expect(AI_HINTS_BY_CARD.get(definitionId)?.effects).toContainEqual(
       expect.objectContaining({ kind: "draw", amount }),
     );
+    // Isolate the offered event from the equally efficient basic draw.
+    // The full competition for this grip is covered separately below.
+    if (definitionId === 633)
+      i.legalActions = i.legalActions.filter((a) => a.type !== "draw_card");
     const decision = chooseRunnerAction(i);
     expect(decision.actionId).toBe(action.actionId);
     expect(
       decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
     ).toBe("runner.defense_and_recovery");
-    expect(
-      decision.decisionDebug?.planFirstDecision?.selectedStep,
-    ).toBeDefined();
-    expect(decision.decisionDebug?.planFirstDecision?.route).toMatchObject({
+    const plan = decision.decisionDebug!.planFirstDecision!;
+    expect(plan.selectedStep.planInstanceId).toBe(plan.leafExecutorInstanceId);
+    expect(plan.route).toMatchObject({
       actionId: action.actionId,
+      stepId: plan.selectedStep.stepId,
+      planInstanceId: plan.leafExecutorInstanceId,
       stateVersion: state.stateVersion,
     });
     expect(decision.fallbackUsed).toBe(false);
     expect(decision.timeoutUsed).toBe(false);
-    expect(
-      apply(state, action, decision.selectedChoices).runner.grip,
-    ).toHaveLength(amount);
+    const after = apply(state, action, decision.selectedChoices);
+    expect(after.runner.grip).toEqual(state.runner.stack.slice(0, amount));
+    expect(after.runner.credits).toBe(
+      state.runner.credits - (definitionId === 633 ? eventCost : 0),
+    );
+    if (definitionId === 633)
+      expect(after.runner.heap).toContain(action.source);
   },
 );
+
+it("keeps the event when a basic draw gives the same immediate hand gain", () => {
+  const state = fixture(633, 10);
+  protectCentrals(state);
+  const i = input(state);
+  const event = actionFor(state, 633, "play_event")!;
+  const basic = i.legalActions.find(
+    (a) => a.type === "draw_card" && a.source === "basic_action",
+  )!;
+  const decision = chooseRunnerAction(i);
+  expect(decision).toMatchObject({
+    actionId: basic.actionId,
+    fallbackUsed: false,
+    timeoutUsed: false,
+  });
+  const plan = decision.decisionDebug!.planFirstDecision!;
+  expect(plan.selectedPlan?.moduleId).toBe("runner.defense_and_recovery");
+  expect(plan.route).toMatchObject({
+    actionId: basic.actionId,
+    stateVersion: state.stateVersion,
+    stepId: plan.selectedStep.stepId,
+  });
+  const drawn = apply(state, basic, decision.selectedChoices);
+  const played = apply(state, event);
+  expect(drawn.runner.grip).toHaveLength(state.runner.grip.length + 1);
+  expect(drawn.runner.grip).toHaveLength(played.runner.grip.length);
+  expect(drawn.runner.grip).toContain(event.source);
+  expect(drawn.runner.stack).toHaveLength(state.runner.stack.length - 1);
+  expect(played.runner.stack).toHaveLength(
+    state.runner.stack.length - eventDraw,
+  );
+});
 
 it("keeps per-card public draw taxes in the current native quote and chooses a legal route", () => {
   const state = fixture(633, 1);
   putCitySurveillanceInPlay(state);
   const i = input(state),
     action = actionFor(state, 633, "play_event")!;
-  expect(action.payload).toMatchObject({ projectedGrossDrawCount: 4 });
+  expect(action.payload).toMatchObject({ projectedGrossDrawCount: eventDraw });
   const candidate = candidates(i).find(
     (entry) => entry.actionId === action.actionId,
   )!;
-  expect(candidate.costProfile.creditCost).toBe(1);
+  expect(candidate.costProfile.creditCost).toBe(eventCost);
   const decision = chooseRunnerAction(i);
   expect(
     i.legalActions.some((legal) => legal.actionId === decision.actionId),

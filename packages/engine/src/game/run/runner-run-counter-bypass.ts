@@ -77,6 +77,7 @@ export function openRunnerRunCounterBypassAllocation(
     state.activeSide = "runner";
     state.pendingChoice = {
       source: RUNNER_RUN_COUNTER_BYPASS_ALLOCATE,
+      presentationKey: "run_counter_bypass_allocate",
       choiceId: `run_counter_bypass_allocate:${run.runId}:${state.stateVersion + 1}`,
       stateVersion: state.stateVersion + 1,
       sourceCardInstanceId: id,
@@ -143,6 +144,7 @@ export function openRunCounterBypassApproach(
   state.activeSide = "runner";
   state.pendingChoice = {
     source: RUNNER_RUN_COUNTER_BYPASS_APPROACH,
+    presentationKey: "run_counter_bypass_approach",
     choiceId: `run_counter_bypass_approach:${run.runId}:${state.stateVersion + 1}`,
     stateVersion: state.stateVersion + 1,
     sourceCardInstanceId: budget.sourceId,

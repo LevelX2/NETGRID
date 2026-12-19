@@ -206,7 +206,10 @@ describe("Wartungsfenster self-trash damage shields", () => {
       expect(available.some((option) => Number(option.metadata?.amount) > limit)).toBe(false);
       const passed = choose(before, "pass");
       expect(passed.runner.rig.hardware).toContain(source);
-      const stopped = prevent(before, source, 0, preventAmount);
+    const selected = available.find(
+      (option) => option.metadata?.amount === preventAmount,
+    )!;
+    const stopped = choose(before, selected.id);
       expect(stopped.runner.rig.hardware).not.toContain(source);
       expect(stopped.runner.heap).toContain(source);
       expect(stopped.runner.credits).toBe(before.runner.credits);

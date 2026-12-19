@@ -19,7 +19,7 @@ import {
   definitionId,
 } from "./fixture";
 
-it("registers the approved printing and enforces the three-credit installation", () => {
+it("registers the approved printing and enforces the printed installation threshold", () => {
   expect(cardSpec.identity.cardDefinitionId).toBe(698);
   expect(cardSpec.printings[0]).toMatchObject({
     printingId: "maintenance_window_mw-r38",
@@ -28,13 +28,14 @@ it("registers the approved printing and enforces the three-credit installation",
   });
   let state = fixture(0);
   addRunnerCard(state, 698, "walls_0");
-  state.runner.credits = 2;
+  const price = cardSpec.engine.characteristics.numeric.installCost;
+  state.runner.credits = price - 1;
   expect(
     getLegalActions(state, "runner").some(
       (a) => a.type === "install_card" && a.source === "walls_0",
     ),
   ).toBe(false);
-  state.runner.credits = 3;
+  state.runner.credits = price;
   state = apply(
     state,
     offer(
@@ -102,7 +103,12 @@ it("replaces every Archives access before reveal with a private current-HQ snaps
   expect(state.run).toBeUndefined();
   expect(state.pendingChoice).toBeUndefined();
   expect(state.corp.hq).toEqual(hq);
-  expect(state.runner.credits).toBe(bank);
+  expect(state.runner.credits).toBe(
+    bank +
+      cardSpec.engine.abilities[0]!.effects.find(
+        (effect) => effect.kind === "gain_credits",
+      )!.amount,
+  );
   expect(state.runner.rig.resources).toEqual(
     expect.arrayContaining(["walls_0", "walls_1"]),
   );

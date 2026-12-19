@@ -233,6 +233,15 @@ nicht stillschweigend zum Vertrag erklären.
   die tatsächlichen Bestände und Zonen. Die geprüfte KI-Prognose liefert
   keinen eigenen Sollwert. Konkrete Zahlen bleiben sinnvoll, wenn der
   Kartenwert selbst oder eine festgelegte Grenze Gegenstand des Tests ist.
+- Wenn eine Karte nach einer Regeländerung eine allgemeine Mechanik nicht
+  mehr auslöst, prüft der Kartentest die aktuell angebotenen Aktionen und
+  ihre Folgen. Für die weiterhin unterstützte Mechanik eignet sich eine
+  andere passende Karte oder eine ausdrücklich als solche benannte Testregel.
+  Sie gilt nur im betroffenen Test. So prüft
+  `wartungsfenster-we-know-your-friends.test.ts` die beiden heutigen
+  Varianten von Karte 663. Die Prüfung der Run-Schwelle und der verdeckten
+  Ziele in `maintenance-window-acquisition-removal.test.ts` verwendet eine
+  eigene Testregel für die Ressourcenentfernung.
 - Im Webclient echte Angebote anhand der Quelle und der semantischen Variante
   auswählen. Kosten, Mengen und die tatsächlichen Folgen unabhängig von der
   zu prüfenden Beschriftung kontrollieren. Für eine Prüfung des englischen

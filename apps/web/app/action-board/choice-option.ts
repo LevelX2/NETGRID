@@ -1,7 +1,3 @@
-import {
-  RUNNER_RUN_COUNTER_BYPASS_ALLOCATE,
-  RUNNER_RUN_COUNTER_BYPASS_APPROACH,
-} from "@netgrid/shared";
 import { counterSabotageOption } from "./counter-sabotage-presentation";
 import { isCardDefinitionId } from "@netgrid/shared";
 import { installedIceTargetPresentation } from "./targets";
@@ -1333,7 +1329,7 @@ export function choiceOptionPresentationLabel(
   cardPresentationsById?: PublicCardPresentationsById,
   view?: PlayerView,
 ): string {
-  if (choice.source === RUNNER_RUN_COUNTER_BYPASS_ALLOCATE) {
+  if (choice.presentationKey === "run_counter_bypass_allocate") {
     const amount = option.metadata?.amount;
     if (
       typeof amount !== "number" ||
@@ -1347,7 +1343,7 @@ export function choiceOptionPresentationLabel(
           amount,
         });
   }
-  if (choice.source === RUNNER_RUN_COUNTER_BYPASS_APPROACH) {
+  if (choice.presentationKey === "run_counter_bypass_approach") {
     if (option.value !== true && option.value !== false)
       throw Error("run_counter_bypass_approach_presentation_missing");
     return actionPresentationText(

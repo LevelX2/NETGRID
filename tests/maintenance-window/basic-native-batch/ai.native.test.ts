@@ -1,4 +1,6 @@
 import { afterEach, expect, it } from "vitest";
+import { cardSpec as workshop } from "../../../packages/cards/src/specs/maintenance-window/mw_r19_rig-doctor.card-spec";
+import { cardSpec as corrosion } from "../../../packages/cards/src/specs/proteus/onr_proteus_083_corrosion.card-spec";
 import {
   chooseCorpAction,
   chooseRunnerAction,
@@ -71,7 +73,12 @@ it.each([false, true])(
     const installation = input.legalActions.find(
       (a) => a.type === "install_card" && a.source === breaker,
     )!;
-    expect(installation.costs).toEqual([{ clicks: 1, credits: 2 }]);
+    const discount = workshop.engine.modifiers[0]!.amount;
+    const price = Math.max(
+      0,
+      corrosion.engine.characteristics.numeric.installCost - discount,
+    );
+    expect(installation.costs).toEqual([{ clicks: 1, credits: price }]);
     const plan = decision.decisionDebug!.planFirstDecision!;
     expect(plan.route).toMatchObject({
       actionId: action.actionId,
@@ -80,14 +87,14 @@ it.each([false, true])(
       stepId: plan.selectedStep!.stepId,
     });
     expect(AI_HINTS_BY_CARD.get(647)?.effects).toContainEqual(
-      expect.objectContaining({ kind: "install_discount", amount: 1 }),
+      expect.objectContaining({ kind: "install_discount", amount: discount }),
     );
     const after = apply(before, action, decision.selectedChoices);
     if (knownWall) {
       expect(plan.selectedPlan?.moduleId).toBe("runner.rig_and_coverage");
       expect(action.actionId).toBe(installation.actionId);
       expect(after.runner.rig.programs).toContain(breaker);
-      expect(after.runner.credits).toBe(before.runner.credits - 2);
+      expect(after.runner.credits).toBe(before.runner.credits - price);
     } else {
       expect(plan.selectedPlan?.moduleId).toBe("runner.pressure_central");
       expect(action.type).toBe("start_run");

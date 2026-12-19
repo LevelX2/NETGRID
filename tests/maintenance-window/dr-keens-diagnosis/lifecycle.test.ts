@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { cardSpec as nightjar } from "../../../packages/cards/src/specs/maintenance-window/mw_r04_nightjar.card-spec";
 import {
   getLegalActions,
   getPlayerView,
@@ -45,14 +46,19 @@ it("supports the normal single break and finishes a paid overload after recipien
     (a) => !a.costs.some((c) => c.maintenanceSourceCardId),
   );
   state = apply(state, ordinary);
-  expect(state.runner.credits).toBe(f.state.runner.credits - 2);
+  const [normal, , emergency] = nightjar.engine.icebreakerAbilities;
+  expect(state.runner.credits).toBe(
+    f.state.runner.credits - normal!.cost.amount,
+  );
   const overload = offer(state, "runner", "break_subroutine", (a) =>
     a.costs.some((c) => c.maintenanceSourceCardId === f.breaker),
   );
   state = apply(state, overload);
   expect(state.cardInstances[f.breaker]!.maintenance).toBe(true);
   expect(state.run!.brokenSubroutineIndexes).toHaveLength(2);
-  expect(state.runner.credits).toBe(f.state.runner.credits - 3);
+  expect(state.runner.credits).toBe(
+    f.state.runner.credits - normal!.cost.amount - emergency!.cost.amount,
+  );
   expect(strength(state, f.breaker)).toBe(1);
   expect(strengthChanges(state).map((e) => e.amount)).toEqual([2, -2]);
   expect(

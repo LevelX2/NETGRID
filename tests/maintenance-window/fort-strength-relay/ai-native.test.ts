@@ -1,4 +1,5 @@
 import "./strength-protection.test-support";
+import { cardSpec as helix } from "../../../packages/cards/src/specs/maintenance-window/mw_c18_priority-relay.card-spec";
 import { afterEach, describe, it, expect } from "vitest";
 import {
   applyAction,
@@ -190,8 +191,13 @@ describe("normal fort mechanics through current native owners", () => {
       )!;
     expect(repair.maintenanceIncomeRepairQuote).toMatchObject({
       side: "corp",
-      currentCost: { clicks: 1, credits: 2 },
-      restoredIncome: { creditedGain: 2 },
+      currentCost: {
+        clicks: 1,
+        credits: helix.engine.maintenance.repair.credits,
+      },
+      restoredIncome: {
+        creditedGain: helix.engine.abilities[0]!.effects[0]!.amount,
+      },
       futureActivations: "require_fresh_engine_offer",
     });
     const d = decide(s, "corp");
@@ -200,7 +206,9 @@ describe("normal fort mechanics through current native owners", () => {
       JSON.stringify({ p: d.plan.selectedPlan, a: d.action }),
     ).toBe("corp.economy");
     expect(d.action.actionId).toBe(repair.actionId);
-    expect(d.state.corp.credits).toBe(1);
+    expect(d.state.corp.credits).toBe(
+      before.corp.credits - helix.engine.maintenance.repair.credits,
+    );
     expect(d.state.cardInstances[relay]!.maintenance).toBeUndefined();
     assertReplay(before, d.state);
   });

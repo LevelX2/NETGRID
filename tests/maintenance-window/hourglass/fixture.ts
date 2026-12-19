@@ -30,6 +30,7 @@ export function fixture(
   clicks = 3,
   options: {
     breaker?: boolean;
+    runnerCredits?: number;
     innerIce?: boolean;
     reward?: boolean;
     investment?: boolean;
@@ -79,7 +80,7 @@ export function fixture(
   );
   const installed = structuredClone(state);
   state = toRunnerTurnFromCorpMain(state);
-  state.runner.credits = 20;
+  state.runner.credits = options.runnerCredits ?? 20;
   if (options.breaker) {
     const breaker = moveRunnerCardToGrip(state, 629);
     state = apply(

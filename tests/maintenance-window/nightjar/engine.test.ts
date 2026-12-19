@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { cardSpec as nightjar } from "../../../packages/cards/src/specs/maintenance-window/mw_r04_nightjar.card-spec";
 import {
   getLegalActions,
   getPlayerView,
@@ -58,7 +59,9 @@ describe("normal Nightjar strength-independent maintenance break", () => {
     expect(normal.abilityRef).not.toEqual(emergency.abilityRef);
     const credits = state.runner.credits;
     state = apply(state, normal);
-    expect(state.runner.credits).toBe(credits - 2);
+    expect(state.runner.credits).toBe(
+      credits - nightjar.engine.icebreakerAbilities[0]!.cost.amount,
+    );
     expect(state.cardInstances[f.breaker]!.maintenance).toBeUndefined();
     assertReplay(f.before, state);
   });
