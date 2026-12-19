@@ -6080,7 +6080,16 @@ Zugriff haben die konkrete Kombination und die Kosten eines möglichen
 Agenda-Diebstahls Vorrang.
 
 Nach Bezahlung des bekannten Wegs muss der erforderliche Trashbetrag übrig
-bleiben. Bei genau einem unbekannten ICE und vorhandener Abdeckung durch
+bleiben. Sind mehrere Quellen gemeinsam zu entfernen, kann der Nutzen
+einer einzelnen Karte zu gering sein, um den Break zu rechtfertigen.
+Der Run-Owner prüft deshalb am selben Fort, ob eine bekannte Quelle zum
+gebundenen Ziel passt und ob nach vollständiger Bezahlung des Wegs noch
+die gesamte Reserve für die Kombination verfügbar ist. Beim Zugriff
+entscheidet die aktuelle Engine-Quote über jede Entfernung. Die Diagnose
+verwendet die endgültige Zulassung des Plans. Wenn eine Aktion den Run
+beendet, meldet sie den Zugriff nicht als gesichert.
+
+Bei genau einem unbekannten ICE und vorhandener Abdeckung durch
 passende Breakertypen oder einen stabilen universellen Breaker schützt die
 KI bei einem solchen Vorhaben den höheren Betrag aus dem allgemeinen
 Risikopuffer und dem teuersten installierten Programm. Der Trashpreis kommt

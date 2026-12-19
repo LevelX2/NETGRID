@@ -22,6 +22,7 @@ export type RunnerEncounterBreakAccessAssessment = {
 };
 
 export type RunnerEncounterActionConstraint =
+  | "remote_single_target_value"
   | "remote_payoff_reserve"
   | "turn_reserve";
 
@@ -83,6 +84,8 @@ export function runnerEncounterActionExclusion(
       requiredHandFloor,
     );
     if (assessment.canLeadToBreak) return undefined;
+    if (assessment.constraint === "remote_single_target_value")
+      return singleTargetValueExclusion(action, assessment.evidence);
     return {
       key:
         assessment.constraint === "remote_payoff_reserve"
@@ -173,6 +176,8 @@ export function runnerEncounterActionExclusion(
       requiredHandFloor,
     );
     if (assessment.canPreserveAccessPath) return undefined;
+    if (assessment.constraint === "remote_single_target_value")
+      return singleTargetValueExclusion(action, assessment.evidence);
     return {
       key:
         assessment.constraint === "remote_payoff_reserve"
@@ -189,6 +194,19 @@ export function runnerEncounterActionExclusion(
     };
   }
   return undefined;
+}
+
+function singleTargetValueExclusion(
+  action: LegalAction,
+  evidence: string[],
+): SemanticRuntimeExclusion {
+  return {
+    key: "encounter_remote_single_target_value",
+    label: "Kein ausreichender Nutzen eines einzelnen Trash-Ziels",
+    reason: sortedUnique([`encounter_action:${action.type}`, ...evidence]).join(
+      "|",
+    ),
+  };
 }
 
 function breakOnlyPreventsAbsentNextEncounter(
