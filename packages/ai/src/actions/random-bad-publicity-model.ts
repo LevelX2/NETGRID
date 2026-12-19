@@ -48,6 +48,7 @@ function projectRandomOutcome(
     purpose !== undefined ||
     counterAfter !== undefined ||
     booleanPayload(action, "randomOutcome") === true ||
+    booleanPayload(action, "randomTagThresholdDamage") === true ||
     booleanPayload(action, "rollDice") === true;
   if (!signalsRandomness) return undefined;
 

@@ -1,4 +1,5 @@
 import { fortTrashDamageSignals } from "./fort-trash-damage";
+import { tagThresholdDamageSignal } from "./tag-threshold-damage";
 import { encounterRdExchangeSignal } from "./encounter-rd-exchange";
 import { fortTrashProtectionSignal } from "./fort-trash-protection";
 import { fortLastIceLoopSignal } from "./fort-last-ice-loop";
@@ -88,14 +89,32 @@ export function punishSignals(
   const optionalTrace = optionalTraceSignals(input, candidates);
   if (optionalTrace.length > 0) return optionalTrace;
   const quoted = quotedPunishSignals(input, candidates, previous);
-  const preparationAndTrash = mergeStablePunishRoots(
-    preparationAndResourceTrashSignals(
+  const activationOffers = input.legalActions.flatMap((action) => {
+    if (action.payload?.randomTagThresholdDamage !== true) return [];
+    const candidate = candidates.find((c) => c.actionId === action.actionId);
+    if (!candidate || !actionIsCurrentlyAffordable(input, action)) return [];
+    const signal = tagThresholdDamageSignal(input, candidate, action);
+    return signal ? [signal] : [];
+  });
+  const preparationAndTrash = mergeStablePunishRoots([
+    ...activationOffers,
+    // A replacement or second copy cannot improve this roll. On a hit,
+    // re-evaluate preparation after observing damage and source consumption.
+    ...preparationAndResourceTrashSignals(
       input,
       candidates,
       scorelineFeasibility,
       corpReservedScoreServerIds(input, scoreProjects),
+    ).filter(
+      (signal) =>
+        signal.phase !== "prepare" ||
+        !activationOffers.some((live) =>
+          signal.sourceDefinitionIds.some((id) =>
+            live.sourceDefinitionIds.includes(id),
+          ),
+        ),
     ),
-  );
+  ]);
   if (
     quoted.some(
       (signal) =>
