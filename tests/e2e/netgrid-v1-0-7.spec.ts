@@ -383,22 +383,53 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     }
   });
 
+  test("Das Profil merkt sich offene Bereiche bis zur nächsten Anmeldung", async ({
+    page,
+  }) => {
+    const summaries = page.locator("details.accountSegment > summary");
+    const open = page.locator("details.accountSegment[open] > summary");
+    const profile = page.getByRole("button", { name: "Profil", exact: true });
+
+    await loginStatisticsAdmin(page);
+    await expect(summaries).toHaveText([
+      "Porträt auswählen",
+      "Account",
+      "Spielstatistik",
+      "Sicherheit",
+      "Administration",
+    ]);
+    await expect(open).toHaveCount(0);
+    await summaries.filter({ hasText: "Account" }).click();
+    await summaries.filter({ hasText: "Sicherheit" }).press("Enter");
+    await summaries.filter({ hasText: "Administration" }).click();
+    await page.getByRole("button", { name: "Spiel", exact: true }).click();
+    await expect(summaries).toHaveCount(0);
+    await profile.click();
+    await expect(open).toHaveText(["Account", "Sicherheit", "Administration"]);
+
+    await summaries.filter({ hasText: "Sicherheit" }).click();
+    await page.reload();
+    await profile.click();
+    await expect(open).toHaveText(["Account", "Administration"]);
+
+    await page.getByRole("button", { name: "Abmelden", exact: true }).click();
+    await expect(
+      page.getByRole("button", { name: "Account", exact: true }),
+    ).toBeVisible();
+    await loginStatisticsAdmin(page);
+    await expect(open).toHaveCount(0);
+  });
+
   test("Private Account-Matchstatistik zeigt Account-gegen-KI und zwei getrennte Accounts", async ({
     browser,
   }) => {
-    const passwordA = "Statistik Browser Alpha 2026!";
     const passwordB = "Statistik Browser Beta 2026!";
 
     const alpha = await newContextPage(browser, "desktop");
     const beta = await newContextPage(browser, "narrow");
     const guest = await newContextPage(browser, "desktop");
     try {
-      await loginBrowserAccount(
-        alpha.page,
-        "stats_alpha",
-        passwordA,
-        "Statistik Alpha",
-      );
+      await loginStatisticsAdmin(alpha.page);
       const alphaSecondTab = await alpha.context.newPage();
       await alphaSecondTab.goto(BASE_URL);
       await alphaSecondTab
@@ -431,6 +462,10 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
         passwordB,
         "Statistik Beta",
       );
+      await expect(beta.page.locator("details.accountSegment")).toHaveCount(4);
+      await expect(
+        beta.page.locator("details.accountSegment[open]"),
+      ).toHaveCount(0);
 
       await createHumanVsAiGame(alpha.page, "account-statistics-ai-e2e");
       await forfeitAndReturnToStart(alpha.page);
@@ -842,19 +877,18 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
   });
 });
 
-async function loginBrowserAccount(
+async function loginStatisticsAdmin(
   page: import("@playwright/test").Page,
-  loginName: string,
-  password: string,
-  displayName: string,
 ): Promise<void> {
   await page.goto(BASE_URL);
   await page.getByRole("button", { name: "Account", exact: true }).click();
-  await page.getByLabel("Anmeldename", { exact: true }).fill(loginName);
-  await page.getByLabel("Passwort", { exact: true }).fill(password);
+  await page.getByLabel("Anmeldename", { exact: true }).fill("stats_alpha");
+  await page
+    .getByLabel("Passwort", { exact: true })
+    .fill("Statistik Browser Alpha 2026!");
   await page.getByRole("button", { name: "Anmelden", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: displayName, exact: true }),
+    page.getByRole("heading", { name: "Statistik Alpha", exact: true }),
   ).toBeVisible();
 }
 
@@ -877,7 +911,7 @@ async function createBrowserAccountInvite(
   await form.getByLabel("Anmeldename", { exact: true }).fill(loginName);
   await form.getByLabel("Anzeigename", { exact: true }).fill(displayName);
   await form
-    .getByRole("button", { name: "Einladungslink erzeugen", exact: true })
+    .getByRole("button", { name: "Einladungslink erstellen", exact: true })
     .click();
   const invite = page.getByLabel("Einmaliger Link", { exact: true });
   await expect(invite).toHaveValue(/\?invite=/);
@@ -906,6 +940,11 @@ async function openAccountStatistics(
 ): Promise<void> {
   await expect(page.getByTestId("setup-screen")).toBeVisible();
   await page.getByRole("button", { name: "Profil", exact: true }).click();
+  const statistics = page.locator("details.accountSegment").filter({
+    has: page.getByText("Spielstatistik", { exact: true }),
+  });
+  if ((await statistics.getAttribute("open")) === null)
+    await statistics.locator("summary").click();
   await expect(
     page.getByRole("region", { name: "Deine Matchstatistik" }),
   ).toBeVisible();
