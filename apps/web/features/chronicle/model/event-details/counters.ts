@@ -59,6 +59,15 @@ export function storedAndVirusCountersDetail(
     say,
     detail,
   } = facts;
+  if (b("delayedInstallChoiceOpened")) return say("shellInstallChoice");
+  const initialMode = s("delayedInstallSubtype");
+  if (initialMode)
+    return say("shellInstallSubtype", {
+      subtype:
+        initialMode === "code_gate"
+          ? "Code Gate"
+          : initialMode[0]!.toUpperCase() + initialMode.slice(1),
+    });
   if (s("shellTradersAbility") === "set_aside_from_grip")
     return say("shellSetAside", {
       card: context.cardTitle ?? s("title") ?? target,

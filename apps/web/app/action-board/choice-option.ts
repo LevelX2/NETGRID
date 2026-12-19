@@ -1,3 +1,4 @@
+import { formatSubtypeLabel } from "./ice-badges";
 import { counterSabotageOption } from "./counter-sabotage-presentation";
 import { isCardDefinitionId } from "@netgrid/shared";
 import { installedIceTargetPresentation } from "./targets";
@@ -655,14 +656,20 @@ function specificOptionLabel(data: OptionContext): string | undefined {
           creditUnit: creditLabel(recoveryChoiceCreditCost(choice)),
         });
       return undefined;
-    case "delayed_install_destination":
-      if (optionPresentation(option) === "rig")
-        return actionPresentationText(locale, "choiceInstallInMemory");
-      if (cardTitle)
-        return actionPresentationText(locale, "choiceInstallOnHost", {
-          card: cardTitle,
-        });
-      return undefined;
+    case "delayed_install_destination": {
+      const destination =
+        optionPresentation(option) === "rig" || option.value === "rig"
+          ? actionPresentationText(locale, "choiceInstallInMemory")
+          : cardTitle
+            ? actionPresentationText(locale, "choiceInstallOnHost", {
+                card: cardTitle,
+              })
+            : undefined;
+      const subtype = metadata?.delayedInstallSubtype;
+      return subtype && destination
+        ? `${destination} · ${formatSubtypeLabel(subtype)}`
+        : destination;
+    }
     case "successful_run_tag_toll":
       return successfulRunTagTollOption(data);
     case "runner_draw_tax":

@@ -269,6 +269,22 @@ export function sanitizeVisibleChoiceRequest(
         ownRig,
         servers,
       );
+      if (
+        playerViewSide === "runner" &&
+        choice.side === "runner" &&
+        choice.source.startsWith("runner.delayed_install_destination:") &&
+        option.metadata?.delayedInstallSubtype !== undefined
+      ) {
+        const { delayedInstallSubtype, targetDefinitionId } = option.metadata;
+        if (
+          !isCardDefinitionId(targetDefinitionId) ||
+          (delayedInstallSubtype !== "code_gate" &&
+            delayedInstallSubtype !== "sentry" &&
+            delayedInstallSubtype !== "wall")
+        )
+          throw Error("delayed_install_subtype_option_invalid");
+        metadata = { ...metadata, delayedInstallSubtype, targetDefinitionId };
+      }
       const iceProtection = sanitizeCorpIceTrashResponseMetadata(
         playerViewSide,
         choice,

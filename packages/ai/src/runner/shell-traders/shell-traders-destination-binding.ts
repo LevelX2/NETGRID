@@ -1,3 +1,7 @@
+import {
+  preferredShellSubtype,
+  shellInitialSubtypes,
+} from "./shell-traders-initial-subtype";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { selectableChoiceOptions } from "../../runtime/choice-option";
@@ -27,6 +31,10 @@ export function shellTradersDestinationBinding(
   const action = exactCurrentChoiceAction(input, choice);
   const options = selectableChoiceOptions(choice.options);
   const rig = input.playerView.own.rig ?? [];
+  const target = input.playerView.specialZones?.setAside.find(
+    (card) => card.instanceId === targetId && card.known,
+  );
+  const modes = shellInitialSubtypes(target);
   const exact =
     input.side === "runner" &&
     choice.kind === "select_option" &&
@@ -35,21 +43,26 @@ export function shellTradersDestinationBinding(
     (reason === "paid" || reason === "start_turn") &&
     choice.sourceCardInstanceId === sourceId &&
     rig.some((card) => card.instanceId === sourceId && card.known) &&
-    input.playerView.specialZones?.setAside.some(
-      (card) => card.instanceId === targetId && card.known,
-    ) &&
+    target !== undefined &&
     choice.minSelections === 1 &&
     choice.maxSelections === 1 &&
     options.length > 0 &&
-    options.every(
-      (option) =>
+    options.every((option) => {
+      const mode = option.metadata?.delayedInstallSubtype;
+      const destination =
+        option.value === "rig" ? "rig" : `host_${option.value}`;
+      return (
         typeof option.metadata?.delayedInstallRequiresProgramTrash ===
           "boolean" &&
-        (option.id === "rig"
-          ? option.value === "rig"
-          : option.id === `host_${option.value}` &&
-            rig.some((card) => card.instanceId === option.value && card.known)),
-    );
+        (option.value === "rig" ||
+          rig.some((card) => card.instanceId === option.value && card.known)) &&
+        (modes
+          ? option.metadata.targetDefinitionId === target.definitionId &&
+            modes.some((m) => m === mode) &&
+            option.id === `${destination}__${mode}`
+          : mode === undefined && option.id === destination)
+      );
+    });
   if (!exact || !action || !sourceId || !targetId) {
     throw new PlanResolutionFailure("window_origin_missing", {
       side: input.side,
@@ -61,13 +74,26 @@ export function shellTradersDestinationBinding(
         "Bind the Shell Traders destination to its current source, prepared target, exact choice/action and complete Engine displacement facts.",
     });
   }
+  const preferred =
+    modes && target
+      ? preferredShellSubtype(
+          input,
+          target,
+          modes.filter((mode) =>
+            options.some((o) => o.metadata?.delayedInstallSubtype === mode),
+          ),
+          input.playerView.own.credits,
+        )
+      : undefined;
   const selected = options.sort(
-      (a, b) =>
-        Number(a.metadata!.delayedInstallRequiresProgramTrash) -
-          Number(b.metadata!.delayedInstallRequiresProgramTrash) ||
-        Number(b.id === "rig") - Number(a.id === "rig") ||
-        a.id.localeCompare(b.id),
-    )[0]!;
+    (a, b) =>
+      Number(a.metadata!.delayedInstallRequiresProgramTrash) -
+        Number(b.metadata!.delayedInstallRequiresProgramTrash) ||
+      Number(b.value === "rig") - Number(a.value === "rig") ||
+      Number(b.metadata?.delayedInstallSubtype === preferred) -
+        Number(a.metadata?.delayedInstallSubtype === preferred) ||
+      a.id.localeCompare(b.id),
+  )[0]!;
   return {
     kind: "shell_traders_destination",
     phase: "resolve_destination",
