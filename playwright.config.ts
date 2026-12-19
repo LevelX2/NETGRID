@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { testAudioOptions } from "./tests/e2e/helpers/browser-audio";
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -25,6 +26,7 @@ export default defineConfig({
       name: "firefox",
       use: {
         ...devices["Desktop Firefox"],
+        launchOptions: testAudioOptions("firefox"),
       },
     },
   ],
