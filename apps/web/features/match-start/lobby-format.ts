@@ -1,5 +1,4 @@
 import type {
-  ApiLobbyParticipantPayload,
   ApiLobbyPayload,
   ApiMatchStartLobbyPayload,
   ApiSeriesResultSummary,
@@ -20,7 +19,6 @@ type LifecycleResultSummary = {
 type SeriesResultSummary = ApiSeriesResultSummary;
 type MatchStartLobby = ApiMatchStartLobbyPayload;
 type LobbyClientPayload = ApiLobbyPayload;
-type LobbyParticipant = ApiLobbyParticipantPayload;
 
 export function matchFormatLabel(
   format: MatchFormat,
@@ -124,14 +122,6 @@ export function startLobbySideHeadline(lobby: LobbyClientPayload): string {
   if (lobby.startLobby?.sideAssignmentMode === "random_pending")
     return "Seite wird beim Start ausgelost";
   return `Du startest als ${lobby.side === "runner" ? "Runner" : "Korp"}`;
-}
-
-export function connectionQualityLabel(
-  quality: LobbyParticipant["connectionQuality"] | undefined,
-): string {
-  if (quality === "online") return "Teilnehmer verbunden";
-  if (quality === "unstable") return "Verbindung instabil";
-  return "Wartet auf Verbindung";
 }
 
 export function formatLobbyTime(

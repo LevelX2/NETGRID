@@ -1230,10 +1230,6 @@
       "countdownSeconds": "Countdown {count}s",
       "you": "Du",
       "opponent": "Gegenüber",
-      "youReady": "Du bist bereit.",
-      "youNotReady": "Du bist noch nicht bereit.",
-      "opponentReady": "Gegenüber ist bereit.",
-      "opponentNotReady": "Gegenüber ist noch nicht bereit.",
       "withdrawReady": "Bereitschaft zurücknehmen",
       "ready": "Ich bin bereit",
       "cancelCountdown": "Countdown abbrechen",
@@ -1250,12 +1246,10 @@
       "notConnected": "Noch nicht verbunden",
       "decksChecked": "Decks geprüft",
       "decksOpen": "Decks offen",
-      "statusReady": "Status: bereit",
-      "statusNotReady": "Status: nicht bereit",
+      "statusReady": "Bereit",
+      "statusNotReady": "Nicht bereit",
       "connection": {
-        "online": "Teilnehmer verbunden",
-        "unstable": "Verbindung instabil",
-        "offline": "Wartet auf Verbindung"
+        "offline": "Verbindung unterbrochen"
       },
       "rulesFormat": "Regelformat",
       "deckFormatInvalid": "Die Decks erfüllen das gewählte Regelformat oder die Spielbarkeit nicht. Öffne den Editor für die genauen Gründe."

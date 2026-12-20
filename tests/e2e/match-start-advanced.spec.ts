@@ -7,7 +7,7 @@ import { BASE_URL, openApp } from "./helpers/match-flow";
 test("PIN before deck choice, matching standard decks and lobby reconnect", async ({
   page: host,
   browser,
-}) => {
+}, testInfo) => {
   const guest = await browser.newPage();
   try {
     let disconnect: (() => void) | undefined;
@@ -23,6 +23,7 @@ test("PIN before deck choice, matching standard decks and lobby reconnect", asyn
       .getByRole("button", { name: de.MatchStart.access.pin, exact: true })
       .click();
     await host.locator(".lobbyPinField input").fill("0632");
+    await host.getByLabel("Name", { exact: true }).fill("Rhea");
     await host
       .getByTestId("rules-format-select")
       .selectOption("revised_constructed");
@@ -111,6 +112,7 @@ test("PIN before deck choice, matching standard decks and lobby reconnect", asyn
       };
       return nodes;
     });
+    await guest.getByLabel("Name", { exact: true }).fill("Chrome Runner");
     await guest.getByTestId("join-match").click();
     await expect(guest.getByTestId("ready-toggle")).toBeVisible();
     await expect(host.getByTestId("ready-toggle")).toBeVisible();
@@ -118,12 +120,62 @@ test("PIN before deck choice, matching standard decks and lobby reconnect", asyn
       .poll(() => tones.evaluate((nodes) => nodes.length))
       .toBeGreaterThan(0);
     const joinTones = await tones.evaluate((nodes) => nodes.length);
+    const lobby = guest.getByTestId("start-lobby");
+    await expect(lobby.locator(".lobbyGuest")).toHaveCount(2);
+    await expect(lobby.locator("[data-ready=false]")).toHaveCount(2);
+    await expect(lobby.locator(".lobbyDisconnected")).toHaveCount(0);
     disconnect!();
+    await expect(lobby.locator(".lobbyDisconnected")).toBeVisible();
     await host.getByTestId("lobby-reconnect").click();
     await expect(
       host.getByTestId("start-lobby").locator(".statusPill.online"),
     ).toBeVisible();
     expect(await tones.evaluate((nodes) => nodes.length)).toBe(joinTones);
+    await expect(lobby.locator(".lobbyDisconnected")).toHaveCount(0);
+    await host.getByTestId("ready-toggle").click();
+    const badges = lobby.locator(".lobbyReadyBadge");
+    await expect(badges).toHaveText([/Nicht bereit$/, /Bereit$/]);
+    await expect(host.locator(".lobbyReadyBadge")).toHaveText([
+      /Bereit$/,
+      /Nicht bereit$/,
+    ]);
+    const input = lobby.locator(".lobbyChatInput input");
+    await expect(input).toHaveAttribute("maxlength", "300");
+    await input.fill("Brauche noch 2 Minuten.");
+    await input.press("Enter");
+    const line = lobby.getByRole("log").locator("p").first();
+    await expect(line).toContainText("Brauche noch 2 Minuten.");
+    await expect(line.locator("time")).toBeVisible();
+    await expect(lobby.locator(".lobbyDisconnected")).toHaveCount(0);
+    await expect(host.locator(".lobbyDisconnected")).toHaveCount(0);
+    await input.blur();
+    await lobby.screenshot({ path: testInfo.outputPath("lobby-desktop.png") });
+    await guest.setViewportSize({ width: 390, height: 844 });
+    await guest.evaluate(() =>
+      window.scrollTo({ top: 0, behavior: "instant" }),
+    );
+    await guest.screenshot({
+      path: testInfo.outputPath("lobby-mobile.png"),
+      fullPage: true,
+    });
+    const message = "a".repeat(300);
+    await input.fill(message);
+    await input.press("Enter");
+    await expect(lobby.getByRole("log")).toContainText(message);
+    expect(
+      await lobby.evaluate(
+        (el) =>
+          el.scrollWidth <= el.clientWidth &&
+          el.getBoundingClientRect().right <= window.innerWidth,
+      ),
+    ).toBe(true);
+    expect(
+      await lobby
+        .getByRole("log")
+        .evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBe(true);
+    await host.getByTestId("ready-toggle").click();
+    await expect(lobby.locator("[data-ready=false]")).toHaveCount(2);
     await host.getByTestId("ready-toggle").click();
     await guest.getByTestId("ready-toggle").click();
     await expect(host.getByTestId("active-game")).toBeVisible({

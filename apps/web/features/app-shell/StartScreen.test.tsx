@@ -164,10 +164,16 @@ describe("start screen", () => {
           connected: true,
         },
         startLobby: {
-          hostReady: false,
+          hostReady: true,
           joinerReady: false,
           participants: {
-            player_a: { ...participant, displayName: "Host", side: "corp" },
+            player_a: {
+              ...participant,
+              displayName: "Host",
+              portraitId: "corp-1",
+              side: "corp",
+              ready: true,
+            },
             player_b: { ...participant, displayName: "Ada", side: "runner" },
           },
           sideAssignment: {
@@ -197,6 +203,17 @@ describe("start screen", () => {
       });
       expect(html).toContain("Regelformat · Revised Constructed");
       expect(html).not.toContain('<select aria-label="Regelformat"');
+    }
+    for (const locale of ["de", "en", "fr"] as const) {
+      const t = messages[locale].MatchStart.lobby;
+      const html = screen({ lobbyProps: joinedLobby }, locale);
+      expect(html).toContain('data-portrait="corp-1"');
+      expect(html.match(/class="playerPortrait lobbyGuest"/g)).toHaveLength(1);
+      expect(html.match(/class="lobbyReadyBadge"/g)).toHaveLength(2);
+      expect(html).toContain(t.statusReady);
+      expect(html).toContain(t.statusNotReady);
+      expect(html).toContain(t.withdrawReady);
+      expect(html).not.toContain(t.connection.offline);
     }
     const joined = screen({ entryTab: "games", lobbyProps: joinedLobby });
     expect(joined).toContain("Ada ist beigetreten");
