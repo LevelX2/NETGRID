@@ -1,5 +1,6 @@
 import type { CardInstanceId, CardDefinitionId } from "./identifiers";
 import type { ServerId } from "./server-ids";
+import type { VisibleEffectiveIceRunQuote } from "./ice-quotes";
 
 export type VisibleMandatoryCorpRezCosts = {
   agendaPoints: number;
@@ -72,6 +73,8 @@ export type VisibleVariableCorpRezCostParameter =
       minSubroutinesFinalCredits: number;
       firstEndTheRunSubroutineCount: number;
       firstEndTheRunFinalCredits: number;
+      /** Corp-only run facts for exactly the quoted first paid stopping branch. */
+      firstEndTheRunRunQuote?: VisibleEffectiveIceRunQuote;
     }
   | {
       kind: "alternate_subtype";

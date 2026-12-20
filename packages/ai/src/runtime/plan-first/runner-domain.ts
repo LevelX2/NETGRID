@@ -109,6 +109,7 @@ import { bindRunnerCreditBankCoverageFunding } from "../../runner/credit-bank/cr
 import { uniqueBy } from "../collection";
 import { runnerRunFundingParentHasCurrentNeed } from "../../plans/runner-funding-parent";
 import { runnerDelegatedFundingActionIds } from "./runner-dispositions";
+import { currentBoundRunnerEconomyPaymentContinuation } from "../../runner/run-window/run-window-cost-offers";
 import { runnerCoverageOwnedActionIds } from "../../runner/rig-coverage/coverage-actions";
 import { buildRunnerCardDevelopmentSignals } from "../../runner/hand-development/development-discovery";
 import { runnerUniqueCleanupDevelopments } from "../../runner/hand-development/unique-cleanup";
@@ -784,6 +785,8 @@ export function prepareRunnerDomain(
         candidates,
         input.playerView.stateVersion,
       );
+      const economyPayment = currentBoundRunnerEconomyPaymentContinuation(input, previous);
+      if (economyPayment) delegatedFundingActionIds.add(economyPayment.actionId);
       const rejectedCreditBankActionIds = new Set(
         creditBanks.flatMap((signal) => signal.rejectedActionIds ?? []),
       );

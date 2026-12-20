@@ -3,6 +3,8 @@ import {
   planningCardByDefinitionId,
   parseCanonicalCapabilityId,
 } from "@netgrid/cards/planning";
+import { validateRunnerNormalMaintenancePreparationQuote } from "../../actions/runner-normal-maintenance-preparation-facts";
+import { runnerDamageThreatAssessment } from "../../runner-damage-threat-assessment";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { RunnerRunWindowSignal } from "../../plans/runner-tactical-plan-contracts";
@@ -65,6 +67,81 @@ export function runnerDefenseSupportDispositions(
     }
   }
   return result;
+}
+
+/**
+ * A normal native repair can restore a dedicated damage response without
+ * producing cards, cash or an executable prevention action now. Classify that
+ * obligation in Defense, not as a generic disposition for repair_card.
+ */
+export function runnerPreventionOnlyRepairDispositions(
+  input: AiDecisionInput,
+  alreadyOwned: ReadonlySet<string>,
+): PlanActionDisposition[] {
+  const view = input.playerView;
+  if (
+    input.side !== "runner" ||
+    view.run ||
+    view.timingPoint !== "runner_action.main"
+  )
+    return [];
+  return input.legalActions.flatMap((action) => {
+    if (
+      action.type !== "repair_card" ||
+      !actionMatchesCurrentDecision(input, action) ||
+      alreadyOwned.has(action.actionId) ||
+      action.payload?.cardId !== action.source
+    )
+      return [];
+    const card = view.own.rig?.find((c) => c.instanceId === action.source);
+    const engine =
+      card?.definitionId === undefined
+        ? undefined
+        : planningCardByDefinitionId(card.definitionId)?.engine;
+    if (
+      !card?.known ||
+      !card.maintenance ||
+      card.owner !== "runner" ||
+      card.controller !== "runner" ||
+      !engine?.maintenance ||
+      !engine.damagePreventionSources?.length ||
+      Object.keys(engine).some(
+        (key) =>
+          ![
+            "schemaVersion",
+            "characteristics",
+            "maintenance",
+            "damagePreventionSources",
+          ].includes(key),
+      )
+    )
+      return [];
+    const quote = validateRunnerNormalMaintenancePreparationQuote(action);
+    if (
+      !quote?.complete ||
+      quote.mode !== "normal_repair" ||
+      quote.options.length > 0 ||
+      quote.fundingOptions.length > 0
+    )
+      return [];
+    const threat = runnerDamageThreatAssessment(input).flatlineRisk;
+    const pendingDamageDemand =
+      threat.activeDamageSourceCount > 0 ||
+      threat.level === "confirmed" ||
+      threat.level === "critical";
+    return [
+      {
+        actionId: action.actionId,
+        ownerModuleId: "runner.defense_and_recovery" as const,
+        disposition: pendingDamageDemand
+          ? ("assessment_unknown" as const)
+          : ("explicitly_nonproductive" as const),
+        evidenceCode: pendingDamageDemand
+          ? "runner_prevention_repair_without_bound_after_repair_damage_quote"
+          : "runner_prevention_repair_deferred_without_current_damage_demand",
+      },
+    ];
+  });
 }
 
 export function runnerDefenseSafetyDispositions(params: {

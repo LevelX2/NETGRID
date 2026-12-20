@@ -317,6 +317,16 @@ function sanitizePublicPayload(
     payload,
     PUBLIC_PAYLOAD_PRIMITIVE_KEYS,
   );
+  // The Runner's public pass opened the Corp's choice. Do not copy the
+  // Runner's private options, selection, or hidden-resource identity.
+  if (
+    side === "corp" &&
+    payload.actor === "runner" &&
+    payload.actionType === "resolve_choice" &&
+    payload.scoredAgendaFreeRezChoiceOpened === true
+  )
+    result.scoredAgendaFreeRezChoiceOpened = true;
+
   for (const key of [
     "corpHqCountBefore",
     "corpHqCountAfter",
@@ -357,8 +367,10 @@ function sanitizePublicPayload(
         : payload.privateLookZone === "rd"
           ? "knownRndDefinitionIds"
           : undefined
-      : side === "corp" && payload.actor === "corp" &&
-          payload.hiddenZoneAction === "p3_33_private_look" && payload.privateLookZone === "runner_grip"
+      : side === "corp" &&
+          payload.actor === "corp" &&
+          payload.hiddenZoneAction === "p3_33_private_look" &&
+          payload.privateLookZone === "runner_grip"
         ? "knownRunnerGripDefinitionIds"
         : undefined;
   if (

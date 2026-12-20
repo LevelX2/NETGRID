@@ -24,6 +24,7 @@ import {
   runnerCoverageDrawPhaseDisposition,
   addRunnerCoverageRejectedSearchDispositions,
 } from "../../runner/rig-coverage/coverage-dispositions";
+import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { runnerExposeInformationActionDispositions } from "../../runner/expose-information/expose-information-dispositions";
 import {
   runnerCoverageOwnedActionIds,
@@ -62,6 +63,7 @@ import { runnerShellTradersActionDispositions } from "../../runner/shell-traders
 import {
   runnerDefenseSafetyDispositions,
   runnerDefenseSupportDispositions,
+  runnerPreventionOnlyRepairDispositions,
 } from "../../runner/defense-recovery/defense-dispositions";
 import { runnerRestrictedActionCapacityDisposition } from "../../runner/hand-development/development-restricted-sequence";
 import { archivesIsKnownWithoutAgenda } from "../visible-server-agenda-facts";
@@ -263,9 +265,37 @@ export function runnerActionDispositions(
       (signal) => signal.actionIds ?? [signal.selectedActionId],
     ),
   );
-  for (const disposition of runnerExposeInformationActionDispositions(
+  // An exact multifunction installation can have independent information
+  // and defense purposes. Neither owner's absent demand vetoes the other's
+  // native route; only an agreed refusal reaches the scheduler.
+  const currentInstallActionIds = new Set(
+    input.legalActions.flatMap((action) =>
+      action.type === "install_card" && actionMatchesCurrentDecision(input, action)
+        ? [action.actionId]
+        : [],
+    ),
+  );
+  const defenseInstallActionIds = new Set(
+    domain.defense.defenseSupportInstallActionIds ?? [],
+  );
+  const informationDispositions = runnerExposeInformationActionDispositions(
     domain.exposeInformation ?? [],
-  )) {
+  );
+  const informationDecidesSharedInstall = new Set(
+    (domain.exposeInformation ?? []).flatMap((signal) =>
+      signal.kind === "proactive"
+        ? (signal.actionIds ?? [signal.selectedActionId]).filter(
+            (id) => currentInstallActionIds.has(id) && !defenseInstallActionIds.has(id),
+          )
+        : [],
+    ),
+  );
+  for (const disposition of informationDispositions) {
+    if (
+      currentInstallActionIds.has(disposition.actionId) &&
+      defenseInstallActionIds.has(disposition.actionId) &&
+      disposition.evidenceCode === "runner_expose_information_deferred_no_unknown_target"
+    ) continue;
     addDisposition(disposition);
   }
   const activeRestrictedSequence = domain.developments.find(
@@ -705,12 +735,13 @@ export function runnerActionDispositions(
     candidates,
     optionalProgramTrashInstallDispositionActionIds,
   )) {
-    // Lack of defensive demand cannot revoke a separately proven native
-    // maintenance-funding route for this exact install.
+    // Lack of defensive demand cannot veto an independently admitted install,
+    // or repeat a shared offer’s already witnessed information refusal.
     if (
       disposition.evidenceCode ===
         "runner_defense_support_install_deferred_no_current_need_or_constraint" &&
-      fundedMultiaccessInstallIds.has(disposition.actionId)
+      (fundedMultiaccessInstallIds.has(disposition.actionId) ||
+        informationDecidesSharedInstall.has(disposition.actionId))
     )
       continue;
     addDisposition(disposition);
@@ -1520,6 +1551,15 @@ export function runnerActionDispositions(
       "runner.resource_lifecycle",
       `runner_resource_self_trash_assessment_unknown:${action.payload.cardImplementationAbilityKey}`,
     );
+  }
+  for (const disposition of runnerPreventionOnlyRepairDispositions(
+    input,
+    new Set([
+      ...exactProductiveActionIds,
+      ...dispositions.map((entry) => entry.actionId),
+    ]),
+  )) {
+    addDisposition(disposition);
   }
   const exactLicensedEncounterWin = new Set(
     (domain.terminalWins ?? [])

@@ -14,6 +14,8 @@ import {
   resolvePlanBoundRunnerCostPenaltyContinuation,
 } from "../runner/run-window/run-window-cost-continuation";
 
+import { currentBoundRunnerEconomyPaymentContinuation } from "../runner/run-window/run-window-cost-offers";
+
 const coverageRootId = planInstanceIdForProposal({
   moduleId: "runner.rig_and_coverage",
   dedupeKey: "rig-root",
@@ -32,6 +34,61 @@ const remoteRootId = planInstanceIdForProposal({
 });
 
 describe("Runner cost/penalty support plan continuation", () => {
+  it("keeps a witnessed payable Economy event out of fresh Development candidates", () => {
+    const action = continuedPaymentAction(91, "runner.play.original");
+    const support = supportAction(91, action.actionId);
+    const current = input(91, [action, support]);
+    current.eventTail = [
+      {
+        eventId: 91,
+        type: "play_event",
+        stateVersionBefore: 90,
+        stateVersionAfter: 91,
+        publicPayload: {
+          actor: "runner",
+          runnerCostPenaltySupportWindowOpened: true,
+          runnerCostPenaltySupportWindowId: 91,
+          runnerCostPenaltySupportOriginalActionId: action.actionId,
+        },
+      },
+    ] as NonNullable<AiDecisionInput["eventTail"]>;
+    const prior = portfolio(90, "economy-root");
+    prior.pendingRunnerCostPenaltySupportOrigin = {
+      rootPlanInstanceId: prior.rootForegroundInstanceId!,
+      executorInstanceId: prior.executorInstanceId!,
+      sourceStepId: "economy:fund",
+      originalActionId: action.actionId,
+      selectedAtStateVersion: 90,
+    };
+    expect(currentBoundRunnerEconomyPaymentContinuation(current, prior)).toBe(
+      action,
+    );
+    expect(
+      currentBoundRunnerEconomyPaymentContinuation(
+        { ...current, eventTail: [] },
+        prior,
+      ),
+    ).toBeUndefined();
+    expect(
+      currentBoundRunnerEconomyPaymentContinuation(current, {
+        ...prior,
+        pendingRunnerCostPenaltySupportOrigin: {
+          ...prior.pendingRunnerCostPenaltySupportOrigin,
+          originalActionId: "unrelated.event",
+        },
+      }),
+    ).toBeUndefined();
+    const wrongOwner = {
+      ...prior,
+      instances: [
+        { ...prior.instances[0]!, moduleId: "runner.develop_board_and_hand" },
+      ],
+    } satisfies ResidentPlanPortfolio;
+    expect(
+      currentBoundRunnerEconomyPaymentContinuation(current, wrongOwner),
+    ).toBeUndefined();
+  });
+
   it.each([
     "support",
     "continue",

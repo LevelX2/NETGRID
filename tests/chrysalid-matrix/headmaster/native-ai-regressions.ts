@@ -10,6 +10,8 @@ import {
   finishRun,
   mainPosition,
   PROGRAMME,
+  resource,
+  assertReplay,
   programmeOffer,
   upkeepPosition,
 } from "./fixture";
@@ -66,6 +68,45 @@ export function installHeadmasterNativeRegressions() {
       expect(next.runner.clicks).toBe(0);
     },
   );
+  it("orders immediate receipts before opening the same exact native Connection upkeep", () => {
+    const f = upkeepPosition();
+    f.state.corp.credits = 10;
+    const kelp = resource(f.state, 1055, "academy-kelp");
+    const mateo = resource(f.state, 1064, "academy-mateo");
+    const first = toRunnerTurn(f.state);
+    expect(first.pendingChoice?.source).toBe(
+      `runner_start.order:${first.stateVersion}`,
+    );
+    const cash = decide(first, "academy-orders-cash");
+    expect(cash.selected?.selectedOptionIds).toEqual([`source_${mateo}`]);
+    const second = cash.next();
+    const deposit = decide(second, "academy-orders-deposit");
+    expect(deposit.selected?.selectedOptionIds).toEqual([`source_${kelp}`]);
+    const pending = deposit.next();
+    expect(pending.runner.credits - first.runner.credits).toBe(1);
+    expect(pending.cardInstances[kelp]?.counters?.bit).toBe(1);
+    expect(pending.pendingChoice?.source).toBe(
+      "runner_start.connection_upkeep",
+    );
+    const pay = decide(pending, "academy-ordered-upkeep");
+    const options = pay.selected?.selectedOptionIds;
+    const paid = Array.isArray(options) ? options[0] : undefined;
+    expect(paid).toMatch(/^trash:/);
+    if (typeof paid !== "string")
+      throw Error("missing exact native upkeep payment");
+    const after = pay.next();
+    expect(after.runner.tags).toBe(0);
+    const paymentId = paid.slice("trash:".length);
+    expect(after.runner.rig.resources).toEqual(
+      pending.runner.rig.resources.filter(
+        (id) => id !== paymentId && id !== kelp,
+      ),
+    );
+    expect(after.runner.heap).toEqual(
+      expect.arrayContaining([paymentId, kelp]),
+    );
+    assertReplay(first, after);
+  });
   it("natively selects a known Connection when Corp can punish a new tag", () => {
     const f = upkeepPosition();
     f.state.corp.credits = 10;

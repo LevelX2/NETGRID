@@ -4430,7 +4430,23 @@ Die Ressourcenprüfung erzeugt keine zukünftigen Kartenidentitäten oder
 LegalActions. Das tatsächliche Nachziehen bleibt beim bestehenden Hand-Owner;
 jede Folgeentscheidung wird aus dem aktuellen Zustand neu geprüft.
 
+Ein nativer Gruppen-Break bindet sein ICE einmal als Kartenbezug und alle
+vom Engine-Angebot bereits ausgewählten Subroutinen als eine ungeordnete
+Menge im selben TurnPlanner-Aufruf. Die einzelnen Subroutinen sind keine
+alternativen Ziele. Quelle, StateVersion und beobachtete Zielbindungen
+bleiben zwingend; das Limit für echte alternative Zielkombinationen bleibt
+unverändert.
+
 ## 7. `runner.defense_and_recovery`
+
+Eine normale Reparatur, die ausschließlich die kanonische
+Schadensprävention derselben eigenen Quelle wiederherstellt, gehört
+ebenfalls Defense. Bei vollständigem nativen Reparaturangebot ohne
+zusätzlichen Ertrag behauptet die KI keinen zukünftigen Schadenspayoff.
+Ohne aktuellen Schadensbedarf bleibt der Schritt zurückgestellt; bei
+sichtbarer Gefahr ohne gebundene Nachher-Quote bleibt er ausdrücklich
+unbewertet. Andere Reparaturmechaniken und unabhängig produktive,
+gebundene Vorbereitungen behalten ihre Owner.
 
 Nach einem Run kann eine Reparatur vor zwei aufeinanderfolgenden
 Schadenspaketen schützen. Dafür muss der Runner sowohl den Schaden beim
@@ -6415,6 +6431,17 @@ Credit, die finanzierte Alternative, den aktuellen Plan und die echte
 Engine-Auflösung einschließlich Replay.
 
 ## 9. `runner.expose_information`
+
+Eine aktuell gebundene Installation kann einen unabhängigen Informations-
+und Verteidigungszweck haben. Fehlender Informationsgewinn sperrt keine
+der Verteidigung zugebundene Ausführung; fehlender Verteidigungsbedarf
+sperrt keine konkret angebotene Informationsvorbereitung. Wenn beide den
+identischen Installationskopf verwerfen, bleibt dies genau eine
+Nichtausführbarkeits-Disposition beim Informationsowner. Der Scheduler
+prüft doppelte und widersprüchliche Klassifizierungen weiterhin streng.
+Aktivierungen, Optionen und Fortsetzungen behalten ihre eigenen Owner.
+Die native Jayne-Prüfung variiert unbekanntes ICE am selben legalen
+Installationsangebot und prüft die tatsächliche Entscheidung und Replay.
 
 Eine Installation für den privaten HQ-Einblick nach einem Archiv-Run
 verlangt unbekannte HQ-Karten und eine nutzbare Gelegenheit für den
@@ -8518,3 +8545,17 @@ wenn bereits alle übrigen Markerbedingungen unwirksam sind und kein
 Gesamtbruch nötig ist. `rip-labyrinth-icepick.native.test.ts` prüft beide
 Begegnungsarten mit und ohne weiteren markierten Breaker bis zur Wertung
 oder zum Runende.
+
+### Genaue Bindung bei Reihenfolge- und Zahlungsfenstern
+
+Gleichartige öffentliche Run-Start-Guthabenablagen sind nur bei vollständig
+gebundenem kanonischem Effekt und gleicher Definition reihenfolgenequivalent.
+Beim wechselseitigen Zugbeginn-Guthaben wird ein aktueller Guthabenabfluss
+als Einnahme, eine Ablage nicht als frei verfügbares Geld bewertet. Die
+Engine führt die angeforderten Optionen einzeln aus.
+
+Gibt die Engine in einem offenen Zahlungsfenster der zuvor ausgewählten
+Wirtschaftsaktion wieder exakt dieselbe bezahlbare Action frei, darf die
+Handentwicklung sie nicht als neue, ungebundene Aktion beanspruchen. Der
+aktuelle Fensterbeleg und die ursprüngliche Root-/Executor-Bindung bleiben
+Pflicht. Eigenständige Zahlungsunterstützung bleibt als Alternative erhalten.

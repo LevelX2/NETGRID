@@ -2212,11 +2212,16 @@ export function currentTurnPlanningInvocationVariants(params: {
   selectedChoices: AiDecision["selectedChoices"] | undefined;
   allowEngineOnlyTargetRequirements?: boolean;
 }): CanonicalLegalActionInvocation[] {
-  const targetVariants = targetBindingVariants(
-    params.action,
-    params.candidate,
-    params.allowEngineOnlyTargetRequirements === true,
-  );
+  const targetVariants =
+    params.action.side === "runner" &&
+    params.action.type === "break_subroutine" &&
+    params.action.subroutineIndexes !== undefined
+      ? currentGroupedRunnerBreakTargets(params.action, params.candidate)
+      : targetBindingVariants(
+          params.action,
+          params.candidate,
+          params.allowEngineOnlyTargetRequirements === true,
+        );
   const boundChoices = bindTurnPlanChoices(
     params.action,
     params.selectedChoices,
@@ -2243,6 +2248,62 @@ export function currentTurnPlanningInvocationVariants(params: {
     }),
   );
 }
+
+/**
+ * A native grouped break names one source ICE and binds all listed
+ * subroutines in the same command. They are not independent target choices.
+ */
+function currentGroupedRunnerBreakTargets(
+  action: LegalAction,
+  candidate: ActionSemanticCandidate,
+): CanonicalLegalActionInvocation["boundTargets"][] {
+  const iceId = action.payload?.iceId;
+  const indexes = action.subroutineIndexes;
+  if (
+    typeof iceId !== "string" ||
+    !iceId ||
+    !Array.isArray(indexes) ||
+    !indexes.length ||
+    indexes.some((index) => !Number.isSafeInteger(index) || index < 0) ||
+    new Set(indexes).size !== indexes.length ||
+    action.payload?.subroutineIndex !== undefined ||
+    action.actionId !== candidate.actionId ||
+    action.expiresAtStateVersion !== candidate.stateVersion ||
+    candidate.semanticActionType !== "breaker.break_subroutine" ||
+    candidate.actorSide !== "runner" ||
+    candidate.sourceCardInstanceId !== action.source ||
+    action.source !== action.payload?.breakerId ||
+    action.targetRequirements.length !== 2 ||
+    action.targetRequirements.some((requirement) => requirement.visibility === "engine_only")
+  ) return [];
+  const encountered = action.targetRequirements.find(
+    (requirement) => requirement.kind === "card" && requirement.id === "encounteredIce",
+  );
+  const target = action.targetRequirements.find(
+    (requirement) => requirement.kind === "subroutine" && requirement.sourceIceRef === iceId,
+  );
+  if (!encountered || !target ||
+    (encountered.targetCardRef !== undefined && encountered.targetCardRef !== iceId))
+    return [];
+
+  const ids = indexes.map((index) => `${iceId}:subroutine:${index}`);
+  const selected = candidate.targetContext?.selectedTargets ?? [];
+  if (
+    selected.length !== ids.length ||
+    !ids.every((id) =>
+      selected.some((s) => s.targetKind === "subroutine" && s.targetId === id),
+    )
+  ) return [];
+  return [[
+    { slotId: encountered.id, ordering: "single", values: [{ kind: "card", id: iceId }] },
+    {
+      slotId: target.id,
+      ordering: "unordered",
+      values: ids.map((id) => ({ kind: "capability", id })),
+    },
+  ]];
+}
+
 
 function targetBindingVariants(
   action: LegalAction,

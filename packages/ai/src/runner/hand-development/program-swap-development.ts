@@ -13,6 +13,7 @@ import {
   assessKnownRezzedIcePath,
   runnerRunPathCreditBudgetWithVisiblePools,
 } from "../../visible-run-analysis";
+import { projectRunnerRigForKnownPath } from "../rig-coverage/projected-rig-path";
 import type { RunnerDevelopmentSignal } from "./development-types";
 
 /** Development assesses exchanges without an active Coverage assignment; run plans use the real resulting board. */
@@ -110,7 +111,12 @@ function assessExchange(
   )
     return reject("runner_program_swap_has_direct_install_alternative");
   const rig = input.playerView.own.rig ?? [];
-  const prepared = projection.rigAfter;
+  // For the after arm, use ICE and breaker baselines quoted together for
+  // the prospective Rig. Reusing the pre-swap ICE quote binds old receivers.
+  const projected = projectRunnerRigForKnownPath(input, projection.rigAfter);
+  if (projected.status === "unknown") return reject(projected.reason);
+  const projectedView = projected.input.playerView;
+  const prepared = projectedView.own.rig ?? [];
   const budget = (credits: number, cards: VisibleCard[]) =>
     runnerRunPathCreditBudgetWithVisiblePools(credits, cards, {
       liquidCredits: credits,
@@ -138,12 +144,14 @@ function assessExchange(
       visibleInstalledRoot(server),
       input.playerView.opponent.credits,
     );
+    const afterServer = projectedView.servers.find((s) => s.id === server.id);
+    if (!afterServer) continue;
     const after = assessKnownRezzedIcePath(
-      server.ice,
+      afterServer.ice,
       prepared,
-      budget(input.playerView.own.credits - cost, prepared),
-      visibleInstalledRoot(server),
-      input.playerView.opponent.credits,
+      budget(projectedView.own.credits - cost, prepared),
+      visibleInstalledRoot(afterServer),
+      projectedView.opponent.credits,
     );
     if (
       !after.canReachAccess ||

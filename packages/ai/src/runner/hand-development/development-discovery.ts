@@ -447,6 +447,12 @@ export function buildRunnerCardDevelopmentSignals({
         ? coverageGaps
             .filter(
               (gap) =>
+                // An explicit coverage route may own a different legal install
+                // for this card (for example a program swap). That does not
+                // delegate the plain install to Coverage.
+                (evaluation.legalActionId === undefined ||
+                  gap.installActionIds === undefined ||
+                  gap.installActionIds.includes(evaluation.legalActionId)) &&
                 (gap.handAnswerDefinitionId === evaluationDefinitionId ||
                   candidates.some(
                     (boundCandidate) =>
