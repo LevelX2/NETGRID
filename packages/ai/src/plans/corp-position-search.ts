@@ -81,27 +81,28 @@ export type VerifiedNext = Pick<
 const nextSteps = new WeakMap<CorpPositionOutlook, readonly VerifiedNext[]>();
 // Full alternatives stay private until all roots have finished. The map
 // keeps source-bound action matchers out of the evaluator's DTO.
-type InstallationEnd = Pick<
-  CorpPositionOutlook,
-  "steps" | "after" | "income"
-> & {
+type CompletedEnd = Pick<CorpPositionOutlook, "steps" | "after" | "income"> & {
   path: readonly VerifiedNext[];
 };
-const installations = new WeakMap<CorpPositionOutlook, InstallationEnd[]>();
+const completed = new WeakMap<CorpPositionOutlook, CompletedEnd[]>();
+export type EndCollection = "funded" | "measured";
 
-export function fundingEndings(roots: CorpPositionOutlook[]) {
+export function completedSiblings(
+  roots: CorpPositionOutlook[],
+  collection: EndCollection,
+) {
   if (
     roots.some(
       (r) =>
         r.limited ||
         r.stop !== "turn_complete" ||
         r.after.window !== "measured" ||
-        r.after.free < 0,
+        (collection === "funded" ? r.after.free < 0 : !r.after.attack),
     )
   )
     return [];
   return roots.flatMap((root, option) =>
-    (installations.get(root) ?? []).flatMap(({ path, ...end }) => {
+    (completed.get(root) ?? []).flatMap(({ path, ...end }) => {
       if (path === nextSteps.get(root)) return [];
       const outlook = { ...root, ...end };
       nextSteps.set(outlook, path);
@@ -155,7 +156,7 @@ export function positionOutlooks(
   goalPressure = false,
   observation?: import("./corp-decision-observation").CorpDecisionObservation,
   fundingPurposes?: ReadonlyMap<Entry, string>,
-  fundedInstallations = false,
+  collection?: EndCollection,
 ) {
   const { input } = s;
   if (forecast.version !== input.playerView.stateVersion)
@@ -168,7 +169,7 @@ export function positionOutlooks(
     !!planCheck,
     goalPressure,
     !!fundingPurposes,
-    fundedInstallations,
+    collection,
     entries.map((x) => [x.binding.action, x.binding.candidate]),
   ]);
   const memo = cache.get(forecast) ?? new Map<string, CorpPositionOutlook[]>();
@@ -536,34 +537,41 @@ export function positionOutlooks(
       goalPressure,
     );
     const positionValue = totalPosition(contributions);
+    if (collection === "measured" && stop === "game_over")
+      throw Error("corp_endings:terminal");
     if (
-      fundedInstallations &&
+      collection &&
       planCheck &&
       stop === "turn_complete" &&
-      after.window === "measured" &&
-      after.free >= 0 &&
-      fundingPurposes?.has(entries[n.root]!)
+      after.window === "measured"
     ) {
-      const order = s.funding.get(entries[n.root]!.binding.candidate);
+      const entry = entries[n.root]!;
+      const order =
+        collection === "funded" &&
+        after.free >= 0 &&
+        fundingPurposes?.has(entry)
+          ? s.funding.get(entry.binding.candidate)
+          : undefined;
       if (
-        (order?.kind === "score" || order?.kind === "defense") &&
-        n.path.some(
-          (step, i) =>
-            steps[i + 1]!.type === "install_card" &&
-            step.provider === order.kind &&
-            step.source ===
-              (order.kind === "score" ? order.agenda : order.ice) &&
-            step.server === order.fort,
-        )
+        (collection === "measured" && after.attack) ||
+        ((order?.kind === "score" || order?.kind === "defense") &&
+          n.path.some(
+            (step, i) =>
+              steps[i + 1]!.type === "install_card" &&
+              step.provider === order.kind &&
+              step.source ===
+                (order.kind === "score" ? order.agenda : order.ice) &&
+              step.server === order.fort,
+          ))
       ) {
-        const ends = installations.get(b) ?? [];
+        const ends = completed.get(b) ?? [];
         ends.push({
           steps,
           after,
           path: n.path,
           ...(income ? { income } : {}),
         });
-        installations.set(b, ends);
+        completed.set(b, ends);
       }
     }
     const score =

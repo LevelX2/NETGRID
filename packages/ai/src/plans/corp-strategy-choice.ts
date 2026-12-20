@@ -2,7 +2,8 @@ import { centralCover } from "./corp-position-tie";
 import { basicCreditPurpose, fundedCard } from "./corp-funding-orders";
 import { observeHead, observeLine } from "./corp-decision-observation";
 import {
-  fundingEndings,
+  completedSiblings,
+  type EndCollection,
   positionOutlooks,
   type CorpPositionOutlook,
 } from "./corp-position-search";
@@ -81,6 +82,8 @@ export type CorpStrategyExperiment =
       fundedInstallations?: true;
       /** One explicit simulator decision, after the ordinary full comparison. */
       measuredAt?: number;
+      /** Price all already visited measured turn ends at one simulator decision. */
+      endingsAt?: number;
       planReview?: true;
       goalPressure?: true;
       evaluate: CorpStrategicEvaluator;
@@ -105,6 +108,7 @@ export type CorpStrategyRequest = {
   defenseVariants?: true;
   fundingPurposes?: true;
   fundedInstallations?: true;
+  collectEndings?: true;
   planCheck?: import("./corp-position-search").PlanCheck;
   goalPressure?: true;
   protectionTrial?:
@@ -146,9 +150,12 @@ export function evaluateStrategicAlternatives(
 function evaluatePaths(
   input: CorpStrategicInput,
   evaluate: CorpStrategicEvaluator,
-  roots?: CorpPositionOutlook[],
+  roots: CorpPositionOutlook[] | undefined,
+  collection: EndCollection | undefined,
 ) {
-  const extra = roots && fundingEndings(roots);
+  const extra = roots && collection && completedSiblings(roots, collection);
+  if (collection === "measured" && !extra?.length)
+    throw Error("corp_endings:no_comparable_sibling");
   if (!extra?.length)
     return {
       values: evaluateStrategicAlternatives(input, evaluate),
@@ -172,6 +179,7 @@ function evaluatePaths(
     values: selected.map((i) => scores[i]!),
     options: selected.map((i) => alternatives[i]!),
     paths: {
+      ...(collection === "measured" ? { measured: true as const } : {}),
       original: roots!,
       extra,
       selected,
@@ -531,6 +539,11 @@ export function compareCorpStrategies(
       inspection.reason = rejectedOffer.reason;
     }
   }
+  const collection = request.collectEndings
+    ? "measured"
+    : request.fundedInstallations
+      ? "funded"
+      : undefined;
   const outlooks =
     portfolio && !block && request.forecast
       ? positionOutlooks(
@@ -546,7 +559,7 @@ export function compareCorpStrategies(
           request.goalPressure,
           observation,
           purposes,
-          request.fundedInstallations,
+          collection,
         )
       : undefined;
   const facts: CorpStrategicInput = {
@@ -577,11 +590,7 @@ export function compareCorpStrategies(
   };
   const evaluated =
     free && !block && request.evaluate
-      ? evaluatePaths(
-          facts,
-          request.evaluate,
-          request.fundedInstallations ? outlooks : undefined,
-        )
+      ? evaluatePaths(facts, request.evaluate, outlooks, collection)
       : null;
   const values = evaluated?.values ?? null;
   let selected = referenceIndex;

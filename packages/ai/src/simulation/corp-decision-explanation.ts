@@ -95,19 +95,32 @@ function explainComparedPaths(
     paths.scores.length !== n + paths.extra.length
   )
     throw Error("corp_explanation:path_count");
+  const visits = new Set<number>();
+  const original = paths.original.map((_, option) =>
+    previews.map((p) => p.option === option && p.preferred).lastIndexOf(true),
+  );
   const slots = [
     ...paths.original.map((outlook, option) => ({
       option,
       outlook,
-      followUps: previews
-        .filter((p) => p.option === option && p.preferred)
-        .at(-1)?.followUps,
+      followUps: previews[original[option]!]?.followUps,
     })),
     ...paths.extra,
   ];
   const alternatives = slots.map(({ option, outlook, followUps }, i) => {
     const binding = c.bindings[option];
     const card = binding?.fundedCard;
+    const visit = previews.findIndex(
+      (p, j) =>
+        !visits.has(j) &&
+        (i >= n || original[i] === j) &&
+        p.option === option &&
+        p.stop === outlook.stop &&
+        JSON.stringify(p.path) ===
+          JSON.stringify(outlook.steps.map((s) => s.type)) &&
+        JSON.stringify(p.followUps) === JSON.stringify(followUps) &&
+        JSON.stringify(p.position?.after) === JSON.stringify(outlook.after),
+    );
     if (
       !binding ||
       !followUps ||
@@ -115,17 +128,10 @@ function explainComparedPaths(
       outlook.stop !== "turn_complete" ||
       outlook.limited ||
       outlook.after.window !== "measured" ||
-      outlook.after.free < 0 ||
-      !previews.some(
-        (p) =>
-          p.option === option &&
-          p.stop === outlook.stop &&
-          JSON.stringify(p.path) ===
-            JSON.stringify(outlook.steps.map((s) => s.type)) &&
-          JSON.stringify(p.followUps) === JSON.stringify(followUps) &&
-          JSON.stringify(p.position?.after) === JSON.stringify(outlook.after),
-      ) ||
-      (i >= n &&
+      (paths.measured ? !outlook.after.attack : outlook.after.free < 0) ||
+      visit < 0 ||
+      (!paths.measured &&
+        i >= n &&
         (!card ||
           !followUps.some(
             (a, at) =>
@@ -135,8 +141,20 @@ function explainComparedPaths(
           )))
     )
       throw Error("corp_explanation:path_binding");
+    visits.add(visit);
     return { ...c.options[option]!, outlook };
   });
+  if (
+    paths.measured &&
+    previews.some(
+      (p, i) =>
+        p.stop === "game_over" ||
+        (p.stop === "turn_complete" &&
+          p.position?.after.attack &&
+          !visits.has(i)),
+    )
+  )
+    throw Error("corp_explanation:unpriced_path");
   const expected = c.options.map((_, i) => i);
   slots.forEach(({ option }, i) => {
     if (paths.scores[i]! > paths.scores[expected[option]!]!)
@@ -153,9 +171,11 @@ function explainComparedPaths(
   }
   const complete = { ...input, alternatives };
   const scores = explainCorpStrategy(complete);
+  const indices = [...visits];
   const pathsScored = slots.map(({ option, outlook, followUps }, i) => ({
     option,
     slot: i,
+    preview: indices[i]!,
     additional: i >= n,
     path: outlook.steps.map((s) => s.type),
     followUps: followUps!,
@@ -167,6 +187,9 @@ function explainComparedPaths(
   }));
   return {
     paths: pathsScored,
+    fixed: paths.measured
+      ? { ...input, alternatives: alternatives.slice(0, n) }
+      : null,
     reserve: compareReserveCharges(complete, scores),
   };
 }
@@ -301,7 +324,9 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
           .filter((c) => c.delta !== 0)
       : [];
   const expanded = explainComparedPaths(c, input, previews);
-  const linear = input && !expanded ? inspectLinearEndings(input) : null;
+  const linear =
+    input && (!expanded || expanded.fixed) ? inspectLinearEndings(input) : null;
+  const original = expanded?.fixed && inspectLinearEndings(expanded.fixed);
   const measuredComparison =
     input && open.length ? compareMeasuredEndings(input, c.reference) : null;
   if (c.measuredTrial) {
@@ -333,7 +358,11 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
       linear && input
         ? {
             ...linear,
-            search: compareLinearSearch(input, previews, linear.basic),
+            search: compareLinearSearch(
+              expanded?.fixed ?? input,
+              previews,
+              original?.basic ?? linear.basic,
+            ),
           }
         : null,
     reserve: expanded
