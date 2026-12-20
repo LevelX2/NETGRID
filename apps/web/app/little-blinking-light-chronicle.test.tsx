@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -164,7 +165,7 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          expect(html.replace(/<[^>]*>/g, "")).toContain(expected);
+          expect(markupText(html)).toContain(expected);
           expect(html).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|Pattel/,
           );

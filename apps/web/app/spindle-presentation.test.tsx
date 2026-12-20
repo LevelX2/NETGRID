@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import type { PublicGameEvent, Side } from "@netgrid/shared";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -28,16 +29,12 @@ import {
   formatChronicleEffectItems,
   type ChronicleTranslate,
 } from "./chronicle";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 const messages = { de, en, fr };
 const plain = (html: string) =>
-  accessibleCreditMarkup(html)
-    .replace(/<[^>]*>/g, "")
-    .replace(/&#x27;/g, "'")
-    .replace(/&amp;/g, "&");
+  accessibleCreditText(html);
 
 function chronicleFor(locale: keyof typeof messages) {
   const presentations = Object.fromEntries(

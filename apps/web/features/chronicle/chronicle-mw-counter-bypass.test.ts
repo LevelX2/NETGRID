@@ -1,3 +1,4 @@
+import { markupAttributes, markupText } from "../../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { createElement, type ReactElement } from "react";
@@ -177,7 +178,7 @@ describe.each(["de", "en", "fr"] as const)(
             timeZone: "UTC",
             children,
           }),
-        ).replace(/&#x27;/g, "'");
+        );
       const program = cards.find((card) => card.cardDefinitionId === 1322)!;
       for (const viewer of ["runner", "corp"] as const) {
         const view = getPlayerView(state, viewer);
@@ -197,18 +198,20 @@ describe.each(["de", "en", "fr"] as const)(
           effects.some((item) => item.title.split(breaker).length === 3),
         ).toBe(true);
         for (const detailMode of ["simple", "full"] as const) {
-          const text = render(
-            createElement(ChroniclePanel, {
-              events: [event],
-              side: viewer,
-              cardDetailsById: {},
-              cardPresentationsById: presentations,
-              displayMode: "text-card",
-              detailMode,
-              cardLanguage: locale,
-              onFocusCard: () => {},
-            }),
-          ).replace(/<[^>]*>/g, "");
+          const text = markupText(
+            render(
+              createElement(ChroniclePanel, {
+                events: [event],
+                side: viewer,
+                cardDetailsById: {},
+                cardPresentationsById: presentations,
+                displayMode: "text-card",
+                detailMode,
+                cardLanguage: locale,
+                onFocusCard: () => {},
+              }),
+            ),
+          );
           for (const { title } of effects) {
             expect(title).toContain(breaker);
             expect(title).toContain(`1 ${strainWord}`);
@@ -242,7 +245,9 @@ describe.each(["de", "en", "fr"] as const)(
         expect(markup).toContain('data-testid="strain-counter-badge"');
         expect(markup).toContain('data-testid="strength-modifier-badge"');
         expect(markup).toContain("−1");
-        expect(markup).toContain(
+        expect(
+          markupAttributes(markup, "span", "aria-label").join(" "),
+        ).toContain(
           {
             de: "Stärke dieser Karte",
             en: "this card's strength",

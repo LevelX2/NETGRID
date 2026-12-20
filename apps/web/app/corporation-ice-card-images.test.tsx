@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { expectPrintedCardFaces } from "../test-utils/printed-card-face";
 import { fullCardImageCollections } from "@netgrid/runtime-data/browser-display-assets";
 import { validateFullCardImage } from "@netgrid/card-images/full-card-encoding";
@@ -291,8 +292,8 @@ describe("English old-set ICE reuse existing artwork and frames", () => {
                   />
                 </IntlProvider>,
               );
-              expect(html.replace(/<[^>]*>/gu, "")).toContain(
-                renderToStaticMarkup(<>{entry.title[cardLanguage]}</>),
+              expect(markupText(html)).toContain(
+                entry.title[cardLanguage],
               );
             }
         }

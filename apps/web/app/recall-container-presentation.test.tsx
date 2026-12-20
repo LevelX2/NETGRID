@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -14,7 +15,6 @@ import {
   applyChoice,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import {
   boardCardActionLabel,
   choiceOptionPresentationLabel,
@@ -76,7 +76,7 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        const text = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
+        const text = accessibleCreditText(html);
         expect(text).toContain(presentations[CARD]!.title);
         expect(text).not.toMatch(
           /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|undefined/,

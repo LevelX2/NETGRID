@@ -1,3 +1,4 @@
+import { markupText, spacedMarkupText } from "../test-utils/markup";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -102,7 +103,7 @@ it.each(
       );
       const label = boardCardActionLabel(view, offer!, titles, locale);
       if (extra && !temporary) expect(label).toContain(title);
-      expect(markup.replace(/<[^>]*>/gu, "").replace(/&amp;/gu, "&")).toContain(
+      expect(markupText(markup)).toContain(
         label,
       );
     }
@@ -122,7 +123,7 @@ it.each(
           />
         </IntlProvider>,
       );
-      const body = html.replace(/<[^>]*>/g, " ").replace(/\s+/gu, " ");
+      const body = spacedMarkupText(html);
       expect(body).toContain(title);
       expect(body).toContain(titles[decoder]!.title);
       expect(body).toContain(extra ? remaining : remaining.replace("3", "1"));

@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -126,7 +127,7 @@ it.each(["de", "en", "fr"] as const)(
                 />
               </IntlProvider>,
             );
-            const visible = html.replace(/<[^>]*>/g, "");
+            const visible = markupText(html);
             expect(visible).toContain(source);
             expect(visible).not.toMatch(
               /Aktion ausgeführt|Auswahl aufgelöst|missing|undefined/,

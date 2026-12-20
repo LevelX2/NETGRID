@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import {
   applyMatchActionOffer,
   buildMatchPlayerOffer,
@@ -35,7 +36,6 @@ import {
   formatChronicleEffectItems,
   type ChronicleTranslate,
 } from "./chronicle";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -44,10 +44,7 @@ import { cardSpec as pico } from "../../../packages/cards/src/specs/maintenance-
 const messages = { de, en, fr };
 const inspected = pico.engine.lifecycle.on_install[0]!.count;
 const plain = (s: string) =>
-  accessibleCreditMarkup(s)
-    .replace(/<[^>]*>/g, "")
-    .replace(/&#x27;/g, "'")
-    .replace(/&amp;/g, "&");
+  accessibleCreditText(s);
 vi.mock("react-dom", async (original) => ({
   ...(await original<typeof import("react-dom")>()),
   createPortal: (children: unknown) => children,

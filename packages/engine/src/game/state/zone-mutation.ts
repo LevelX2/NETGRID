@@ -145,16 +145,16 @@ export function retireScoredAgendaHostedOperations(
 }
 
 export function removeFromAllZones(state: GameState, cardId: string): void {
-  const instanceBeforeMove = state.cardInstances[cardId];
-  if (instanceBeforeMove?.corpHostedArchivesIce) {
+  const instanceBeforeMove = mustInstance(state.cardInstances, cardId);
+  if (instanceBeforeMove.corpHostedArchivesIce) {
     delete instanceBeforeMove.corpHostedArchivesIce;
     delete instanceBeforeMove.hostedOn;
   }
-  if (instanceBeforeMove?.zone.side === "corp" && instanceBeforeMove.zone.zone === "serverIce")
+  if (instanceBeforeMove.zone.side === "corp" && instanceBeforeMove.zone.zone === "serverIce")
     for (const child of hostedArchivesIce(state, cardId))
       moveCorpCardToArchivesFaceup(state, child);
 
-  if (instanceBeforeMove?.scoredAgendaHostedOperation) {
+  if (instanceBeforeMove.scoredAgendaHostedOperation) {
     delete instanceBeforeMove.scoredAgendaHostedOperation;
     delete instanceBeforeMove.hostedOn;
   }
@@ -166,7 +166,7 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
     )
       state.runner.memoryUsed -= runnerInstalledProgramMemoryCost(state, id);
     removeFromAllZones(state, id);
-    const child = state.cardInstances[id]!;
+    const child = mustInstance(state.cardInstances, id);
     delete child.hostedOn;
     delete child.inactiveOrderedProgramHost;
     state.runner.heap.push(id);
@@ -177,14 +177,13 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
   }
   removeOrderedProgramFromHost(state, cardId);
   if (
-    instanceBeforeMove?.hostedOn &&
+    instanceBeforeMove.hostedOn &&
     cardImplementationForDefinitionId(
       state.cardInstances[instanceBeforeMove.hostedOn]?.definitionId ?? -1,
     )?.runnerDeckHost
   )
     delete instanceBeforeMove.hostedOn;
   if (
-    instanceBeforeMove &&
     state.runner.rig.hardware.includes(cardId) &&
     cardImplementationForDefinitionId(instanceBeforeMove.definitionId)
       ?.runnerDeckHost
@@ -223,8 +222,8 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
   }
   removeNextApproachRezDiscountTarget(state, cardId);
   removePreparedIceEncountersForCard(state, cardId);
-  if (instanceBeforeMove?.iceReserve) delete instanceBeforeMove.iceReserve;
-  if (instanceBeforeMove?.publiclyKnownInstallation)
+  if (instanceBeforeMove.iceReserve) delete instanceBeforeMove.iceReserve;
+  if (instanceBeforeMove.publiclyKnownInstallation)
     delete instanceBeforeMove.publiclyKnownInstallation;
   for (const [id, reserved] of Object.entries(state.cardInstances)) {
     if (reserved.iceReserve?.sourceCardId !== cardId) continue;
@@ -232,7 +231,7 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
   }
   // Moving the reserved card consumes its binding. Leaving the source returns
   // only still-bound cards, without invoking installed-card trash effects.
-  if (instanceBeforeMove?.programReserve)
+  if (instanceBeforeMove.programReserve)
     delete instanceBeforeMove.programReserve;
   returnProgramReserveOnSourceDeparture(state, cardId);
   const wasInstalledCard =
@@ -290,20 +289,18 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
       state.corpDevelopment.continuouslyInstalledCardIds.filter(
         (id) => id !== cardId,
       );
-    if (instanceBeforeMove) {
-      delete instanceBeforeMove.installedAtTurnSerial;
-      delete instanceBeforeMove.runnerCentralRunCreditBanks;
-      delete instanceBeforeMove.encounterRolledIceSubtype;
-      delete instanceBeforeMove.installedIceSubtypeConversions;
-      if (
-        cardImplementationForDefinitionId(instanceBeforeMove.definitionId)
-          ?.icebreakerSubtypeChange?.fromRezzedIce?.resetOnLeave
-      )
-        delete instanceBeforeMove.selectedSubtype;
-      delete instanceBeforeMove.hostedCreditsReserved;
-      delete instanceBeforeMove.hostedCreditsSpentSinceRefresh;
-      delete instanceBeforeMove.spentQualityCountersAwaitingRefresh;
-    }
+    delete instanceBeforeMove.installedAtTurnSerial;
+    delete instanceBeforeMove.runnerCentralRunCreditBanks;
+    delete instanceBeforeMove.encounterRolledIceSubtype;
+    delete instanceBeforeMove.installedIceSubtypeConversions;
+    if (
+      cardImplementationForDefinitionId(instanceBeforeMove.definitionId)
+        ?.icebreakerSubtypeChange?.fromRezzedIce?.resetOnLeave
+    )
+      delete instanceBeforeMove.selectedSubtype;
+    delete instanceBeforeMove.hostedCreditsReserved;
+    delete instanceBeforeMove.hostedCreditsSpentSinceRefresh;
+    delete instanceBeforeMove.spentQualityCountersAwaitingRefresh;
     clearCardCounters(state, cardId);
     if (state.run?.pendingBreakerHostedCredits) {
       state.run.pendingBreakerHostedCredits =
@@ -368,7 +365,7 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
   }
   if (
     wasInstalledCard &&
-    instanceBeforeMove?.owner === "corp" &&
+    instanceBeforeMove.owner === "corp" &&
     instanceBeforeMove.rezzed === true &&
     cardImplementationForDefinitionId(instanceBeforeMove.definitionId)
       ?.uniqueDirectLongtail?.kind === "rezzed_leave_action_gain_asset"

@@ -48,10 +48,7 @@ export function cardDefinitionForInstance(
 }
 
 export function normalizeSubtypeLabel(subtype: string): string {
-  return subtype
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "");
+  return (subtype.toLowerCase().match(/[a-z0-9]+/g) ?? []).join("_");
 }
 
 export function cardHasNormalizedSubtype(

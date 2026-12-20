@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getLegalActions, getPlayerView, hashState } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -13,7 +14,6 @@ import { actionTargetDetail } from "../../app/action-board/targets";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
-import { accessibleCreditMarkup } from "../../test-utils/credit-markup";
 import { ChroniclePanel } from "./ChroniclePanel";
 
 const messages = { de, en, fr };
@@ -94,7 +94,7 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        const visible = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
+        const visible = accessibleCreditText(html);
         expect(visible).toContain(
           t("programReinstallCompleted", { source, program, cost: 0 }),
         );

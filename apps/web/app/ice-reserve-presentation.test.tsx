@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
@@ -179,7 +180,7 @@ it.each(["de", "en", "fr"] as const)(
           v,
         );
         expect(label).toContain(titles[491]!.title);
-        expect(label).toContain("HQ");
+        expect(label).toContain(locale === "fr" ? "QG" : "HQ");
         expect(label).toContain(locale === "fr" ? "GLACE 1" : "ICE 1");
         expect(label).toContain(String(mode === "paid" ? 1 : 0));
         expect(
@@ -247,7 +248,7 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          const text = html.replace(/<[^>]*>/g, "");
+          const text = markupText(html);
           expect(text).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|missing|undefined/,
           );

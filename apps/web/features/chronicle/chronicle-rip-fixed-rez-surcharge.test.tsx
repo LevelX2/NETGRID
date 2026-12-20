@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, hashState } from "@netgrid/engine";
 import type { PublicGameEvent, Side } from "@netgrid/shared";
@@ -13,7 +14,6 @@ import {
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
-import { accessibleCreditMarkup } from "../../test-utils/credit-markup";
 import { ChroniclePanel } from "./ChroniclePanel";
 import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
 
@@ -124,10 +124,7 @@ describe("RIP fixed rez surcharge chronicle", () => {
           expect(item.title).toBe(`${base.title} ${suffix}`);
           for (const detailMode of ["simple", "full"] as const) {
             const html = renderEvent(event, side, locale, detailMode);
-            const visible = accessibleCreditMarkup(html).replace(
-              /<[^>]*>/g,
-              "",
-            );
+            const visible = accessibleCreditText(html);
             expect(visible.split(suffix)).toHaveLength(2);
             expect(html.match(/data-credit-amount="1"/g)).toHaveLength(1);
             if (event === rez)

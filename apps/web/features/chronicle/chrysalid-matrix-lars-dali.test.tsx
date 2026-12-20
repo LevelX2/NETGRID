@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, hashState } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -13,7 +14,6 @@ import {
   standardEnd,
 } from "../../../../tests/chrysalid-matrix/lars-dali/fixture";
 import { ChroniclePanel } from "./ChroniclePanel";
-import { accessibleCreditMarkup } from "../../test-utils/credit-markup";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
@@ -78,9 +78,7 @@ it.each(["de", "en", "fr"] as const)(
         </IntlProvider>,
       );
       expect(markup).toContain(catalog[lars]!.title);
-      const visible = accessibleCreditMarkup(markup)
-        .replace(/<[^>]*>/g, "")
-        .replace(/&#x27;/g, "'");
+      const visible = accessibleCreditText(markup);
       expect(visible).toContain(startText[locale]);
       expect(visible).toContain(
         {
