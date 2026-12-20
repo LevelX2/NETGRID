@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[1]: Break a subroutine of the type chosen for Fubar.\n\n[2]: +1 strength.\n\n[0]: Choose whether Fubar breaks code gates, sentries, or walls. Use this ability only once.\n\nWhenever you break an ice subroutine with Fubar, lose [1] from a stealth card.",
     localizations: {
+      fr: {
+        title: "Fubar",
+        rulesText:
+          "[1]: Neutralisez une routine du type de glace choisi pour Fubar.\n\n[2]: +1 en force.\n\n[0]: Choisissez si Fubar neutralise les routines des Portes de code, des Sentinelles ou des Murs. N’utilisez cette capacité qu’une fois.\n\nChaque fois que vous neutralisez une routine de glace avec Fubar, perdez [1] depuis une carte avec Furtivité.",
+      },
       de: {
         title: "Totalschaden",
         rulesText:

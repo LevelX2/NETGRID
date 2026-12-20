@@ -1289,7 +1289,7 @@
         "de": "Herman Revista",
         "fr": "Herman Revista"
       },
-      "printedSpecSHA256": "8e873a50a562ed2047036668f31ef7e73fed983af8320e5935c2700a78728352",
+      "printedSpecSHA256": "e555b6a6c34587d59971267c8674a79064223de00a673ca4af6837fda749ede7",
       "rulesTextSHA256": "77b38cad7a502d610529eb4694e4416fff108624df3eea1b59b46dcd3d4b4a9e",
       "subtypes": [
         "sysop"
@@ -1324,8 +1324,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_060_herman-revista-fr-80a8353a7b75ac3f.webp",
-        "sha256": "80a8353a7b75ac3f52982ec5cfea55b594f110a8fe6c15edde25f50a565ea559"
+        "file": "generated-corporation-upgrades/onr_proteus_060_herman-revista-fr-4f27404626ff416d.webp",
+        "sha256": "4f27404626ff416d75a8c670938f69d7fe1bfb3e418b2dad8e190880910fe7e6"
       }
     },
     {
@@ -1338,7 +1338,7 @@
         "de": "Lesley Major",
         "fr": "Lesley Major"
       },
-      "printedSpecSHA256": "6d38eddc3baf9a0a16231ba155ac14417ec6c0c79128345081748349e942c2bc",
+      "printedSpecSHA256": "5cb0d87ecdab7ca83e17a176dfe56b93e1e33393886272623d9f7e23546fa7e9",
       "rulesTextSHA256": "c3e31b6e722fe577a48c85b105c36392f5df368c1b4301bc2a1ee7277bbdee41",
       "subtypes": [
         "sysop"
@@ -1373,8 +1373,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_062_lesley-major-fr-ca0127fe586e9fdf.webp",
-        "sha256": "ca0127fe586e9fdf3802542af8a25e24a702d13447adcb3e64ddcc086b71cc79"
+        "file": "generated-corporation-upgrades/onr_proteus_062_lesley-major-fr-c91f32b3c0a10f9b.webp",
+        "sha256": "c91f32b3c0a10f9bacb8b9a8bcebea1c7d89fe2d011cbaebff5af38654f8809c"
       }
     },
     {
@@ -1387,7 +1387,7 @@
         "de": "Lisa Blight",
         "fr": "Lisa Blight"
       },
-      "printedSpecSHA256": "77e7936be5d7c73af425904f728a3af2ae762806291f520715296dfc950e8215",
+      "printedSpecSHA256": "4cc0da485c281190d6421a91f20c31eb1b3d55d79b2c73bd30aa5c997299a4a0",
       "rulesTextSHA256": "ba88917aaf0b0eed22553674fcff74ccf476613cb08a67f1489efbc72fc46c22",
       "subtypes": [
         "sysop"
@@ -1422,8 +1422,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_063_lisa-blight-fr-eebbdec2b93814c2.webp",
-        "sha256": "eebbdec2b93814c264ddab4c919e004dcf0ef8e050cfa56888a3c5f422c51498"
+        "file": "generated-corporation-upgrades/onr_proteus_063_lisa-blight-fr-0af82642fb993f7f.webp",
+        "sha256": "0af82642fb993f7f796115cc1f51b4db7ac0ff5135330b404bf5c9c12a0a3972"
       }
     },
     {
@@ -1436,7 +1436,7 @@
         "de": "Marcel DeSoleil",
         "fr": "Marcel DeSoleil"
       },
-      "printedSpecSHA256": "0b4152a7302e1a64ad233c0c88ab6389f1c42cedb50eb0859f15227c54f2cc0f",
+      "printedSpecSHA256": "483f5389178989c7dfcba7b3b608e3d2234d095599e9ca407fb710cba6255fd9",
       "rulesTextSHA256": "61190641a82b00a3f9537648061f825d8bc748ec824982dc921a35418c6d55c5",
       "subtypes": [
         "sysop"
@@ -1471,8 +1471,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_064_marcel-desoleil-fr-e990b481aa79f13b.webp",
-        "sha256": "e990b481aa79f13bf2cbf17f8a045e3fa4a656261aa5e39047e9ca0ab1fdd9ad"
+        "file": "generated-corporation-upgrades/onr_proteus_064_marcel-desoleil-fr-0df15beedf9f3ff2.webp",
+        "sha256": "0df15beedf9f3ff26ce67651bfdf15c20fdb6ee908ebf2c8926c59012db2bbdb"
       }
     },
     {
@@ -1483,9 +1483,9 @@
       "title": {
         "en": "Networked Center",
         "de": "Vernetzte Zentrale",
-        "fr": "Networked Center"
+        "fr": "Centre en réseau"
       },
-      "printedSpecSHA256": "69410e2bbee4a1a6285b4d519bb5e778b377eb92365a8fe10abf61cfb7861b17",
+      "printedSpecSHA256": "dce5ba31a446fd9e22977f5a26ad76e172a2f96053cec6e1be445db344ba1b6d",
       "rulesTextSHA256": "2060338c535aabdb2fbdc44d59ab9243b304c0315bd05dc85cb63edb236dae4f",
       "subtypes": [
         "asset",
@@ -1521,8 +1521,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_065_networked-center-fr-3a0299ebb0babdb7.webp",
-        "sha256": "3a0299ebb0babdb72f7bd8af101afd2641e3ae0042fc688f3ca0daa35d9a95b7"
+        "file": "generated-corporation-upgrades/onr_proteus_065_networked-center-fr-4fb0e813b3f68527.webp",
+        "sha256": "4fb0e813b3f68527e6deb773c85e5c47d843eef1e20d359040b1fee81290c199"
       }
     },
     {
@@ -1533,9 +1533,9 @@
       "title": {
         "en": "Obfuscated Fortress",
         "de": "Verschleierte Festung",
-        "fr": "Obfuscated Fortress"
+        "fr": "Forteresse masquée"
       },
-      "printedSpecSHA256": "e03afcf8d1ace1c537faa4a200135465c486408908b911033d96916f7dc76cc5",
+      "printedSpecSHA256": "9e8dad72b734613fb9af868695b61663b01db5e2d6e029d5789cb57de749b04e",
       "rulesTextSHA256": "5999b832fc667d805f057ecd4d2108e1d8bec272f45c0a183f7fa645c5c57d5b",
       "subtypes": [],
       "frame": {
@@ -1568,8 +1568,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_066_obfuscated-fortress-fr-69880d550534f86f.webp",
-        "sha256": "69880d550534f86fb6ace387477cb1e85a80f4b4f88452246deb34eacbec0fa0"
+        "file": "generated-corporation-upgrades/onr_proteus_066_obfuscated-fortress-fr-5375c4e20f6f7334.webp",
+        "sha256": "5375c4e20f6f7334d222b6f19fd08a0404f5d52c7d998385acd378851d5b260a"
       }
     },
     {
@@ -1580,9 +1580,9 @@
       "title": {
         "en": "Panic Button",
         "de": "Alarmknopf",
-        "fr": "Panic Button"
+        "fr": "Bouton de panique"
       },
-      "printedSpecSHA256": "fd121ab269b9252bd48caaaf7a474996f81c1736b843da2bb9b1ef2a4c2e5ff3",
+      "printedSpecSHA256": "8fc4e48f978b0439cdc71574d853945a0d38161c1afa7340cfc3d8df05558b70",
       "rulesTextSHA256": "1fdbdaf1eecb9ae1bf6fe60d8c5622ac9e95fec4606d5a7d7743aa9fde89339d",
       "subtypes": [],
       "frame": {
@@ -1615,8 +1615,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_067_panic-button-fr-4cf0b13584225081.webp",
-        "sha256": "4cf0b13584225081e6f4cae4068374a2351892fd7cb39758da110bdead091867"
+        "file": "generated-corporation-upgrades/onr_proteus_067_panic-button-fr-836cd1e6dfc5620d.webp",
+        "sha256": "836cd1e6dfc5620d85e42776a7db08d123da1dae8ce01984b5fdeb0d79a74da2"
       }
     },
     {
@@ -1629,7 +1629,7 @@
         "de": "Pavit Bharat",
         "fr": "Pavit Bharat"
       },
-      "printedSpecSHA256": "bee8336a75f3202934bfdda62d6fb8a8617ec08b09cc1e097c11e48c3b5cef3f",
+      "printedSpecSHA256": "c6f3e4510c7ffcdc308b1755971c901c8a55a0c7a4d53838a60c86fb13862c4c",
       "rulesTextSHA256": "ff136859b448994acaecbfaa899476971423ab9364373f2649400a0560d311eb",
       "subtypes": [
         "sysop"
@@ -1664,8 +1664,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_069_pavit-bharat-fr-4737ad83cc2a745c.webp",
-        "sha256": "4737ad83cc2a745c50dac5c4b032d50c199de42cf74095d5d4573dcdf6e85bfc"
+        "file": "generated-corporation-upgrades/onr_proteus_069_pavit-bharat-fr-c991c30030365c35.webp",
+        "sha256": "c991c30030365c350410e3b9ead7515bba92bba9a4c8db0bce46e7d0432526c5"
       }
     },
     {
@@ -1678,7 +1678,7 @@
         "de": "Rasmin Bridger",
         "fr": "Rasmin Bridger"
       },
-      "printedSpecSHA256": "9db9270d05d1497c149887384ee70eea9c3d04b51560a9d071bf98f7f5738264",
+      "printedSpecSHA256": "e0ce3506d58ca6ab35e15f011edb5c9d20faf1ae554a9c07aacacb54b859ae55",
       "rulesTextSHA256": "6fa592ba40fbc61bcdfdea134a04be0a8bdf17fae49ccc7ad7360b6ee8de0449",
       "subtypes": [
         "sysop"
@@ -1713,8 +1713,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_070_rasmin-bridger-fr-2701b2d472bd7d01.webp",
-        "sha256": "2701b2d472bd7d01e31800b3620bf9230b041517d696c2346ad02bd89f561140"
+        "file": "generated-corporation-upgrades/onr_proteus_070_rasmin-bridger-fr-f54089e6a90141b2.webp",
+        "sha256": "f54089e6a90141b26e32d3f2e66294b5e5177947efe7f37618ee1b815bea22b1"
       }
     },
     {
@@ -1727,7 +1727,7 @@
         "de": "Raymond Ellison",
         "fr": "Raymond Ellison"
       },
-      "printedSpecSHA256": "ec323768f8f17edabc012206bb181bccba9a942085afc39c58f94b7bdfc1a30d",
+      "printedSpecSHA256": "ca169ac730cd4292ead76493e40f27aacc0a7e76a0054cdb8959395b2a7b7ba8",
       "rulesTextSHA256": "b5075c1b61ec1b182c798b92c7678ab46d2e9ad283bded77082697ee5491d76e",
       "subtypes": [
         "sysop"
@@ -1762,8 +1762,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_071_raymond-ellison-fr-b691e1172e0c166c.webp",
-        "sha256": "b691e1172e0c166c64b0a2f8eef121420cd54230c2f535e161f9d13419f2ba00"
+        "file": "generated-corporation-upgrades/onr_proteus_071_raymond-ellison-fr-8a4069c4bb96ec22.webp",
+        "sha256": "8a4069c4bb96ec22fdf502e8076a5a2bf2accf1b4b18690369ced81919bfb5d7"
       }
     },
     {
@@ -1774,9 +1774,9 @@
       "title": {
         "en": "Research Bunker",
         "de": "Forschungsbunker",
-        "fr": "Research Bunker"
+        "fr": "Bunker de recherche"
       },
-      "printedSpecSHA256": "864ab073f528e63d693eb0cf6da7b68a67437ddc72eb290e59c1b4653a53bd54",
+      "printedSpecSHA256": "59ea76241bfa4c81a8bd88ec767ebcebe550e1a29bd9c8ada3b989166c3c858f",
       "rulesTextSHA256": "3eebcc2808d18434f7e742fc48d3c1f51be5d101a85709d927f47c04b174f1b7",
       "subtypes": [
         "asset",
@@ -1812,8 +1812,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_072_research-bunker-fr-63a912102fd0488d.webp",
-        "sha256": "63a912102fd0488d0fbba46bfca59dad389d5656a5e77df8ed96205deb112da8"
+        "file": "generated-corporation-upgrades/onr_proteus_072_research-bunker-fr-df40d3812057ce13.webp",
+        "sha256": "df40d3812057ce13bbb8840e5921ee71c69b57c2390dd45e33408867389f3b42"
       }
     },
     {
@@ -1826,7 +1826,7 @@
         "de": "Simon Francisco",
         "fr": "Simon Francisco"
       },
-      "printedSpecSHA256": "68ba2b2a968dd7db49aaa9315a812f26659cb86f38c869b5240a242da4204d35",
+      "printedSpecSHA256": "1ec6179dbd164cec57c7933acf73d77d68d40b19f29a20edd9af985d4f83e084",
       "rulesTextSHA256": "ae215c8363eab974a6568e9fdec86525c067d771f8e1286f64a6312b3d4e3c4b",
       "subtypes": [
         "sysop"
@@ -1861,8 +1861,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_073_simon-francisco-fr-cec0aae5b98dc8cd.webp",
-        "sha256": "cec0aae5b98dc8cd16dc4d76ecf767e7f6116ef9de4eae94348b3da5673b8883"
+        "file": "generated-corporation-upgrades/onr_proteus_073_simon-francisco-fr-faee50cba02b78e3.webp",
+        "sha256": "faee50cba02b78e33122e5e0160a8c4eb34e860502800cfea172635f4c249e56"
       }
     },
     {
@@ -1873,9 +1873,9 @@
       "title": {
         "en": "Weapons Depot",
         "de": "Waffendepot",
-        "fr": "Weapons Depot"
+        "fr": "Dépôt d’armes"
       },
-      "printedSpecSHA256": "f613959b4541aa331fdeb37edfd1dfb5bdc419932639ed3ef00d4cf0ba3dd743",
+      "printedSpecSHA256": "0a5377c56b85969f2d1648a9e1e6bbb7dfed5d5fb6d421fe3f04fc681adb3712",
       "rulesTextSHA256": "5afb019cef5f0d3e3dc1cbfe7ce1f8d28dd1ccef62767c65e0d9519aa9d3e8f4",
       "subtypes": [
         "asset",
@@ -1911,8 +1911,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_077_weapons-depot-fr-c877bbab3080afb7.webp",
-        "sha256": "c877bbab3080afb7a5b44e10057d93e228befcc33b09a18b5214faee906cf0bf"
+        "file": "generated-corporation-upgrades/onr_proteus_077_weapons-depot-fr-ed9292a0b5f44e72.webp",
+        "sha256": "ed9292a0b5f44e72bae0b8bf7f3cec7833efe1e7708d5984be14c57fffecc6bb"
       }
     },
     {

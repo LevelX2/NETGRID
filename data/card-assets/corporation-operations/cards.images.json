@@ -1261,9 +1261,9 @@
       "title": {
         "en": "Corporate Guard(R) Temps",
         "de": "Corporate Guard®-Zeitarbeiter",
-        "fr": "Corporate Guard(R) Temps"
+        "fr": "Intérimaires Corporate Guard®"
       },
-      "printedSpecSHA256": "42c1edfe751590fed277c6d7bd3811ef7c3108bc40e60595c8413ce4ec01c240",
+      "printedSpecSHA256": "ad30fdc08a7951f1d623752e68d1758b8316fe5f764e956b24f2f6c2417a27c6",
       "rulesTextSHA256": "f50c5503090a695c86a991faf95dfcbc401a945e21851103e7d6bdce1ea0a660",
       "subtypes": [],
       "frame": {
@@ -1294,8 +1294,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-operations/onr_proteus_046_corporate-guard-r-temps-fr-d0c0e6e6119eb559.webp",
-        "sha256": "d0c0e6e6119eb55952f32718c16858053e6d73b8c0718a89f77e40557844600d"
+        "file": "generated-corporation-operations/onr_proteus_046_corporate-guard-r-temps-fr-b414fb61090c18b2.webp",
+        "sha256": "b414fb61090c18b2cf8eedc3bcf91e753af04887e6998225d70bffcc42233256"
       }
     },
     {
@@ -1306,9 +1306,9 @@
       "title": {
         "en": "Credit Consolidation",
         "de": "Kreditkonsolidierung",
-        "fr": "Credit Consolidation"
+        "fr": "Consolidation de crédits"
       },
-      "printedSpecSHA256": "f585f3da785851282596d0ff0e55fe708f9e27466d3a5534063598e02e295911",
+      "printedSpecSHA256": "ee55d55bd6ef15668685e0f976108cb8c84464f230c8cf0c26ce624a07bc7363",
       "rulesTextSHA256": "b418eb1fc2aea224beae8c278930afd23e4e117a04e3910d324bf5ae0adfa3d5",
       "subtypes": [
         "transactions"
@@ -1341,8 +1341,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-operations/onr_proteus_047_credit-consolidation-fr-53a2864ebe701e67.webp",
-        "sha256": "53a2864ebe701e67c778be76678ac7dc7b2d2accb244dec6025d984e15bb088c"
+        "file": "generated-corporation-operations/onr_proteus_047_credit-consolidation-fr-d7a788d14c5bce77.webp",
+        "sha256": "d7a788d14c5bce77494f32ae71c953883ba42a53fe36181ea801a1a809e5f96f"
       }
     },
     {
@@ -1353,9 +1353,9 @@
       "title": {
         "en": "Data Sifters",
         "de": "Datensieber",
-        "fr": "Data Sifters"
+        "fr": "Tamiseurs de données"
       },
-      "printedSpecSHA256": "ba17bbb8b9822f5549e765f3520ed1265443b61d99e8a3beca8d9dc0aa57e10f",
+      "printedSpecSHA256": "a8e329129300e1ef8968289bfab0cb5afd450450fb801bab096d0792d3994990",
       "rulesTextSHA256": "f4cd332c67b37a20b16e23079dd8b1112fc178b462b2453bb4e3842fd184ba8d",
       "subtypes": [],
       "frame": {
@@ -1386,8 +1386,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-operations/onr_proteus_048_data-sifters-fr-06072b90fb3bbfad.webp",
-        "sha256": "06072b90fb3bbfad37631d04d926c728bb0fdeb80d60c6d3fab2de298bf224e5"
+        "file": "generated-corporation-operations/onr_proteus_048_data-sifters-fr-3ecf6375af315bae.webp",
+        "sha256": "3ecf6375af315bae352416a62b4d5be4b662a978f6d377b541d3ca2b10e12db6"
       }
     },
     {
@@ -1398,9 +1398,9 @@
       "title": {
         "en": "Emergency Rig",
         "de": "Notverschaltung",
-        "fr": "Emergency Rig"
+        "fr": "Montage de secours"
       },
-      "printedSpecSHA256": "f033578a8db6df1c315909d60c1c27dc6fe7fd61a951d3628e228a10526f6fa9",
+      "printedSpecSHA256": "c3230e5d6e2e36d615453db8bb275ef0ebbc984f118af7021f78518d7d463d57",
       "rulesTextSHA256": "17f18369107d0e76b1dde6a82b3026eb710aed0df6b61cbfba55cdb6b1c3f41b",
       "subtypes": [
         "transactions"
@@ -1433,8 +1433,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-operations/onr_proteus_049_emergency-rig-fr-ff584c05a9becb2f.webp",
-        "sha256": "ff584c05a9becb2fbbd0d2bf9276ff8d0803cc91f0a444f4c80bdd8961cc9393"
+        "file": "generated-corporation-operations/onr_proteus_049_emergency-rig-fr-b562ebc1a5074b14.webp",
+        "sha256": "b562ebc1a5074b14f94944563881a7872ecafda40dc5a7b48fac8665f597dc54"
       }
     },
     {
@@ -1445,9 +1445,9 @@
       "title": {
         "en": "Manhunt",
         "de": "Menschenjagd",
-        "fr": "Manhunt"
+        "fr": "Chasse à l’homme"
       },
-      "printedSpecSHA256": "483b01057ac0a1a639438573b738ec4826dc5d15dec35e24fccd96b37c33b5ff",
+      "printedSpecSHA256": "835e783e3d2d563aa91c9ac57bcfb2b20c121f877a1b7626bc497b0d151402ce",
       "rulesTextSHA256": "18a41c0955708cd9e5f9fe9743981b0bc5d1befca15648ad78f6ba56c4565eab",
       "subtypes": [
         "gray_ops"
@@ -1480,8 +1480,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-operations/onr_proteus_050_manhunt-fr-aa5cd7e3fcf2e871.webp",
-        "sha256": "aa5cd7e3fcf2e871e8638a32aa90fb610f5fd47cc9eec293154ffc3e103ba43d"
+        "file": "generated-corporation-operations/onr_proteus_050_manhunt-fr-1fb373f801c101c9.webp",
+        "sha256": "1fb373f801c101c92560efafdc0a677c9d4661d44a88048cf414b74245842236"
       }
     },
     {
@@ -1492,9 +1492,9 @@
       "title": {
         "en": "Rent-to-Own Contract",
         "de": "Mietkaufvertrag",
-        "fr": "Rent-to-Own Contract"
+        "fr": "Contrat de location-vente"
       },
-      "printedSpecSHA256": "51037a37764e90becae6d200f258ef669fe60caa9ce3a317f2a63e1dbf17b82c",
+      "printedSpecSHA256": "68899af9f306eeba1a3b40b1aee547f0c3d07398b9109b5a9b98b22b622cbfc8",
       "rulesTextSHA256": "d7279dda94e57096749da72e6ca860f965b5ab3948ff8b0c7b0269a1e76c2028",
       "subtypes": [
         "transactions"
@@ -1527,8 +1527,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-operations/onr_proteus_051_rent-to-own-contract-fr-bc63a59276edbe0d.webp",
-        "sha256": "bc63a59276edbe0d8dc9b19db9d3db1a0ce79660eb8232b2fe5577a14ca85547"
+        "file": "generated-corporation-operations/onr_proteus_051_rent-to-own-contract-fr-0b0ba826d18d1893.webp",
+        "sha256": "0b0ba826d18d18933e2ef619766a61cc2b0303c7d63c91f988025e996dffccc9"
       }
     },
     {
@@ -1539,9 +1539,9 @@
       "title": {
         "en": "Schlaghund Pointers",
         "de": "Schlaghund-Peiler",
-        "fr": "Schlaghund Pointers"
+        "fr": "Balises Schlaghund"
       },
-      "printedSpecSHA256": "62464cf30b23570bfd0291c3280fcbfa41d42815760b67c63b3c64a776bdf5de",
+      "printedSpecSHA256": "9797c3ab1c1ed0d5b1591dca6f3ddc712ac2e598c4015ba55643eb5d3624e0b4",
       "rulesTextSHA256": "b7744b0a7f1db6520a1449d9186d4bdfd4f294ecc516825997ab72164572fa39",
       "subtypes": [],
       "frame": {
@@ -1572,8 +1572,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-operations/onr_proteus_052_schlaghund-pointers-fr-75ddda8a318c7cea.webp",
-        "sha256": "75ddda8a318c7cea64fbfffac4b26f94c6fa22d00f36fc5fba6a00766f8ca146"
+        "file": "generated-corporation-operations/onr_proteus_052_schlaghund-pointers-fr-5642f1577f833a29.webp",
+        "sha256": "5642f1577f833a296bd39ce158c25499c1e4e7139c01ac876b6aab940332e2a9"
       }
     },
     {
@@ -1584,9 +1584,9 @@
       "title": {
         "en": "Underworld Mole",
         "de": "Unterweltspitzel",
-        "fr": "Underworld Mole"
+        "fr": "Taupe de la pègre"
       },
-      "printedSpecSHA256": "68970abaeb00db8c47c41f041bb4f58af2d6b0f0ab1823a1a0d7df6b6dba5b30",
+      "printedSpecSHA256": "5198d06a3057f0b65ed56881e6f93f0d23a4d54ce81bbe767fd22b010f77b0a6",
       "rulesTextSHA256": "aadb72d60e05e6c69f02336a3aff15f3a72ffe453c0c772a7c79682214f8eca1",
       "subtypes": [
         "gray_ops"
@@ -1619,8 +1619,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-operations/onr_proteus_053_underworld-mole-fr-1516332294aef621.webp",
-        "sha256": "1516332294aef621a0219513ddc4107adb2e51ff2880ae6078ee7ecf270a5c9c"
+        "file": "generated-corporation-operations/onr_proteus_053_underworld-mole-fr-0915a27bd0cac2ca.webp",
+        "sha256": "0915a27bd0cac2caac26d3fd3d77af6040a493f45460ac8917cec18a3b3e277f"
       }
     },
     {

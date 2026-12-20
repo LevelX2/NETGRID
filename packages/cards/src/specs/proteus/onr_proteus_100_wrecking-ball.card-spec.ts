@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[0]: Break wall subroutine.\n\n[2]: +1 strength.\n\nWhenever you break a wall subroutine with Wrecking Ball, lose [1] from a stealth card.",
     localizations: {
+      fr: {
+        title: "Boule de démolition",
+        rulesText:
+          "[0]: Neutralisez une routine de Mur.\n\n[2]: +1 en force.\n\nChaque fois que vous neutralisez une routine de Mur avec Boule de démolition, perdez [1] depuis une carte avec Furtivité.",
+      },
       de: {
         title: "Abrissbirne",
         rulesText:

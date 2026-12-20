@@ -1456,11 +1456,11 @@
       "printingId": "onr_proteus_134_cortical-cybermodem",
       "sourceSetId": "proteus",
       "collectorNumber": "P134",
-      "printedSpecSHA256": "6f213ab3d019f4f5cc4ac0287e6758a81a9701bee0571be577ba83437f745e80",
+      "printedSpecSHA256": "6eb994561b676b52c580ec019322c36d6bb05b185d3300e292f7bbe71b5d7058",
       "title": {
         "de": "Kortikales Cybermodem",
         "en": "Cortical Cybermodem",
-        "fr": "Cortical Cybermodem"
+        "fr": "Cybermodem cortical"
       },
       "subtypes": [
         "cybernetics",
@@ -1498,8 +1498,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-fr-ff92abb4f6dcde43.webp",
-        "sha256": "ff92abb4f6dcde431cfa983f7072e0ff3824328ef981370710679f6b46421f5d"
+        "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-fr-7aa72a56079cdf15.webp",
+        "sha256": "7aa72a56079cdf1547caf6b1c2079c7bb9438bc1637c81b61ce3e7b4bb31c9e6"
       }
     },
     {
@@ -1507,11 +1507,11 @@
       "printingId": "onr_proteus_135_cortical-stimulators",
       "sourceSetId": "proteus",
       "collectorNumber": "P135",
-      "printedSpecSHA256": "3ff467d73d7fde3d32f205dc6ddac78b3ffa3c08a486477e6854106c99f1f51a",
+      "printedSpecSHA256": "ef6503c0be0876927985787d3a1e0f8b65587cdc90604757181339bd1deccd4d",
       "title": {
         "de": "Kortikale Stimulatoren",
         "en": "Cortical Stimulators",
-        "fr": "Cortical Stimulators"
+        "fr": "Stimulateurs corticaux"
       },
       "subtypes": [
         "cybernetics"
@@ -1548,8 +1548,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-hardware/onr_proteus_135_cortical-stimulators-fr-d4c2ad05bbe54a8e.webp",
-        "sha256": "d4c2ad05bbe54a8e2c291a1e37a590a6b920f8245be9bf1814ee025270e6fdd3"
+        "file": "generated-runner-hardware/onr_proteus_135_cortical-stimulators-fr-ecf922a9bb464ae3.webp",
+        "sha256": "ecf922a9bb464ae37b6fdacd2dad4dd71056d5a78e9591f0aad1895517983933"
       }
     },
     {
@@ -1557,11 +1557,11 @@
       "printingId": "onr_proteus_138_deck-the",
       "sourceSetId": "proteus",
       "collectorNumber": "P138",
-      "printedSpecSHA256": "97ab4fa53193633108718cb267e63efca0c672066792ea896c6acf2a17100eb0",
+      "printedSpecSHA256": "59e8abeeaf1ac581ce02cd07a8ecb4e855d8dea2543124968ce15366247e1897",
       "title": {
         "de": "Das Deck",
         "en": "Deck, The",
-        "fr": "Deck, The"
+        "fr": "Le Deck"
       },
       "subtypes": [
         "base_link",
@@ -1599,8 +1599,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-hardware/onr_proteus_138_deck-the-fr-b1256c874469f0cc.webp",
-        "sha256": "b1256c874469f0cc2503116453f66cea845a16682d97dd9cd94cab8f70518f83"
+        "file": "generated-runner-hardware/onr_proteus_138_deck-the-fr-6b7a2304f614f899.webp",
+        "sha256": "6b7a2304f614f8999177cee5374b7303e9ccf52fd6b4602fcdc39d95c8609d3d"
       }
     },
     {
@@ -1608,11 +1608,11 @@
       "printingId": "onr_proteus_139_eurocorpse-tm-spin-chip",
       "sourceSetId": "proteus",
       "collectorNumber": "P139",
-      "printedSpecSHA256": "dd8913c7aff63f701f35b3851de4ecb80d5da6b093783d82e25816c566efed02",
+      "printedSpecSHA256": "3e97713a5d6478dc24442d7336f9a3f094165cc0a1e8f461e8a8451aa85349f4",
       "title": {
         "de": "Eurocorpse-Spin-Chip",
         "en": "Eurocorpse (TM) Spin Chip",
-        "fr": "Eurocorpse (TM) Spin Chip"
+        "fr": "Puce Spin Eurocorpse™"
       },
       "subtypes": [
         "chip"
@@ -1649,8 +1649,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-hardware/onr_proteus_139_eurocorpse-tm-spin-chip-fr-20f4119b28020dad.webp",
-        "sha256": "20f4119b28020dad72ee7622fdd024c9a70d66bdcc83de0ad6d94ffe90244885"
+        "file": "generated-runner-hardware/onr_proteus_139_eurocorpse-tm-spin-chip-fr-dca0cef08722f8b1.webp",
+        "sha256": "dca0cef08722f8b15d95b11ff6cc158e19578e69683a8d98a48158a30312ff02"
       }
     },
     {
@@ -1658,11 +1658,11 @@
       "printingId": "onr_proteus_144_lucidrinetm-drip-feed",
       "sourceSetId": "proteus",
       "collectorNumber": "P144",
-      "printedSpecSHA256": "5fff797ded874c67bcbf5aa4658f9bb838857debc2d34f051dd56694484fb77b",
+      "printedSpecSHA256": "b0e54c8e756303917d5435495f41a0bee145b090934c8a95dbe1d9b72332b1c9",
       "title": {
         "de": "Lucidrine-Tropfinfusion",
         "en": "Lucidrine™ Drip Feed",
-        "fr": "Lucidrine™ Drip Feed"
+        "fr": "Perfusion de Lucidrine™"
       },
       "subtypes": [],
       "header": {
@@ -1697,8 +1697,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-hardware/onr_proteus_144_lucidrinetm-drip-feed-fr-bd3fcc31b1b9fc68.webp",
-        "sha256": "bd3fcc31b1b9fc682dfdf88ed486a9f727412d84572a3f77b3d3450f59d9134d"
+        "file": "generated-runner-hardware/onr_proteus_144_lucidrinetm-drip-feed-fr-da638da66e6d27f6.webp",
+        "sha256": "da638da66e6d27f69b0e4026e82cc8b7a9816edd391522640df913124b623191"
       }
     },
     {
@@ -1706,11 +1706,11 @@
       "printingId": "onr_proteus_151_sunburst-cranial-interface",
       "sourceSetId": "proteus",
       "collectorNumber": "P151",
-      "printedSpecSHA256": "0ca5fb2ba3c4fec8e1b0fc586da1ab4c03234a8d75ef559fc36bd3999ecf8008",
+      "printedSpecSHA256": "160fc7516f0d97f891b86d65a7ceea46774d765a387f42b44396868c68752ae3",
       "title": {
         "de": "Sunburst-Schädelschnittstelle",
         "en": "Sunburst Cranial Interface",
-        "fr": "Sunburst Cranial Interface"
+        "fr": "Interface crânienne Sunburst"
       },
       "subtypes": [
         "cybernetics",
@@ -1749,8 +1749,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-fr-7521fb89fcdd7d49.webp",
-        "sha256": "7521fb89fcdd7d49db3478448fcb27f8301ded94357425dca83b323d2ba35402"
+        "file": "generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-fr-3971ab2cd34e71d7.webp",
+        "sha256": "3971ab2cd34e71d7160a9a50518c4e31797376fa84b339c7970e007351954fd2"
       }
     },
     {

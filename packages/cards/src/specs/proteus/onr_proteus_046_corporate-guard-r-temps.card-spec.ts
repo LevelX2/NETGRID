@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Pay two times [X] when you play Corporate Guard(R) Temps, to gain an action during each of your next X turns. Forfeit the next [X] you gain.",
     localizations: {
+      fr: {
+        title: "Intérimaires Corporate Guard®",
+        rulesText:
+          "Payez deux fois [X] en jouant Intérimaires Corporate Guard® pour gagner une action lors de chacun de vos X prochains tours. Renoncez aux prochains [X] que vous gagneriez.",
+      },
       de: {
         title: "Corporate Guard®-Zeitarbeiter",
         rulesText:

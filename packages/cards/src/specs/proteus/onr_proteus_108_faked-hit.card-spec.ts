@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Give the Corp 1 Bad Publicity point. Take 2 brain damage. This damage cannot be prevented. \n\n(At 7 Bad Publicity, the Corp loses even if it meets victory conditions simultaneously.)",
     localizations: {
+      fr: {
+        title: "Attentat simulé",
+        rulesText:
+          "Donnez 1 point de mauvaise publicité à la Corpo. Subissez 2 dégâts cérébraux. Ces dégâts ne peuvent pas être prévenus.\n\n(À 7 points de mauvaise publicité, la Corpo perd, même si elle remplit en même temps ses conditions de victoire.)",
+      },
       de: {
         title: "Vorgetäuschter Anschlag",
         rulesText:

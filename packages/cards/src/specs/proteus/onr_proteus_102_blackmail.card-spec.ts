@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Make a run on HQ. If run is successful, do not access cards from HQ; instead, score 1 agenda point.",
     localizations: {
+      fr: {
+        title: "Chantage",
+        rulesText:
+          "Effectuez un piratage du HQ. S’il réussit, n’accédez à aucune carte du HQ : marquez à la place 1 point d’Agenda.",
+      },
       de: {
         title: "Erpressung",
         rulesText:

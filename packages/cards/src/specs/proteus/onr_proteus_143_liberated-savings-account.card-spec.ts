@@ -21,6 +21,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Épargne libérée",
+        rulesText:
+          "[7], [T]: Gagnez [11]. Vous pouvez utiliser cette capacité chaque fois que vous payez un coût ou une pénalité.\n\n(Les ressources cachées sont installées face cachée et arrivent dans le tas face visible.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "pay_and_trash_source_gain_eleven_credits",
+            ),
+            actionLabel: "Gagner 11 crédits",
+          },
+        ],
+      },
       de: {
         title: "Befreites Sparkonto",
         rulesText:

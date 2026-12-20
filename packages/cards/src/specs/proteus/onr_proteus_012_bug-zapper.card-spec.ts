@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*Do 2 Net damage for each rezzed piece of ice installed outside Bug Zapper.\n*End the run.",
     localizations: {
+      fr: {
+        title: "Tue-insectes",
+        rulesText:
+          "*Infligez 2 dégâts réseau pour chaque glace rezzée installée plus à l’extérieur que « Tue-insectes » sur ce fort.\n*Mettez fin au piratage.",
+      },
       de: {
         title: "Insektenfalle",
         rulesText:

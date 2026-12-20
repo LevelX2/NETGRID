@@ -12,6 +12,10 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "[0]: Break wall subroutine.\n\n[1]: +1 strength",
     localizations: {
+      fr: {
+        title: "Corrosion",
+        rulesText: "[0]: Neutralisez une routine de Mur.\n\n[1]: +1 en force.",
+      },
       de: {
         title: "Korrosion",
         rulesText: "[0]: Breche eine Wall-Subroutine.\n\n[1]: +1 Stärke.",

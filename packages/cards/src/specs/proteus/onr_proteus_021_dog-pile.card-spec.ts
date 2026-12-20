@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*Do 1 Net damage for each rezzed piece of ice installed outside Dog Pile.\n*End the run.\n\nDog Pile has +1 strength for each rezzed piece of ice installed outside it.",
     localizations: {
+      fr: {
+        title: "Meute à l’assaut",
+        rulesText:
+          "*Infligez 1 dégât réseau pour chaque glace rezzée installée plus à l’extérieur que « Meute à l’assaut » sur ce fort.\n*Mettez fin au piratage.\n\n« Meute à l’assaut » a +1 en force pour chaque glace rezzée installée plus à l’extérieur sur ce fort.",
+      },
       de: {
         title: "Hunderudel",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "You may gain an action during each of your turns. At the start of each of your turns, roll a die to see what the action will be for that turn, and then decide whether to take it. On a 1, you may use the action only to install a card; on a 2 or 3, only to gain 1 credit; on a 4, 5, or 6, only to draw a card.",
     localizations: {
+      fr: {
+        title: "Une IA au conseil",
+        rulesText:
+          "Vous pouvez obtenir une action supplémentaire pendant chacun de vos tours. Au début de chacun de vos tours, lancez un dé pour déterminer à quoi servira cette action, puis décidez si vous la prenez. Sur un 1, elle ne peut servir qu’à installer une carte ; sur un 2 ou un 3, qu’à gagner 1 crédit ; sur un 4, un 5 ou un 6, qu’à piocher une carte.",
+      },
       de: {
         title: "KI-Vorstandsmitglied",
         rulesText:

@@ -55,8 +55,12 @@ Zwischenstand. Für die aktive Fassung führen die Bildmanifeste unter
 belegt. Die 234 zusätzlichen Regeltexte stehen für die Webanzeige unter
 `apps/web/i18n/card-rule-translations/additional.fr.json`. Der Quellencheck
 vergleicht sie über die Karten-ID mit den Texten der Rohlinge.
-Bei Repeat Intrusion Patterns stammen die französischen Titel und Regeln
-aller 154 Karten aus `text.localizations.fr` der jeweiligen CardSpec.
+Bei Repeat Intrusion Patterns, Classic und Proteus stammen die französischen
+Titel und Regeln aus `text.localizations.fr` der jeweiligen CardSpec.
+Die französischen Webkataloge für Classic und Proteus enthalten dieselben
+Regeltexte. Bei einer Änderung der CardSpec die gemeinsame Prüfsumme
+`printedSpecSHA256` in den betroffenen Bildmanifesten erst nach Abgleich
+der unveränderten DE- und EN-Fassungen mit der neuen Quelle aktualisieren.
 Nach Änderungen an diesen Texten die Rohlinge mit `--render` neu setzen,
 dann die Quellen prüfen und die Titel setzen.
 
@@ -65,7 +69,8 @@ dann die Quellen prüfen und die Titel setzen.
    Der Setname entspricht dem Verzeichnisnamen.
 2. Mit `--finish` anstelle von `--check` jeweils ein Set lokal setzen.
    Die drei historischen Sets teilen sich Bildmanifeste und werden nacheinander
-   verarbeitet. Der Renderer prüft die tatsächlichen Impact-Glyphen. Lange
+   verarbeitet. Der Renderer berücksichtigt beim Einpassen auch den rechten
+   Überhang des letzten Zeichens und prüft die tatsächlichen Impact-Glyphen. Lange
    Titel nutzen bei Bedarf zwei Zeilen. Außerhalb des Titelfelds bleiben
    die sichtbaren Pixel des Rohlings erhalten.
 3. Nach Sichtprüfung `corepack pnpm assets:activate` ausführen.

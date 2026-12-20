@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*End the run.\n\nWhen you rez Sumo 2008, you may pay [1], above the rez cost, to make it a wall instead of a sentry.",
     localizations: {
+      fr: {
+        title: "Sumo 2008",
+        rulesText:
+          "*Mettez fin au piratage.\n\nLorsque vous rezzez Sumo 2008, vous pouvez payer [1] en plus du coût de rez pour en faire un Mur au lieu d’une Sentinelle.",
+      },
       de: {
         title: "Sumo 2008",
         rulesText:

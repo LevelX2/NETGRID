@@ -18,6 +18,17 @@ export const cardSpec = {
       ariaLabelName: "Project Venice zusätzliche Aktion pro Corp-Zug",
     },
     localizations: {
+      fr: {
+        title: "Projet Venise",
+        rulesText:
+          "Lorsque vous marquez « Projet Venise », comptez les pions d’avancement sur cet Agenda au-delà de son seuil d’avancement. Pour chaque tranche de trois de ces pions, gagnez une action pendant chacun de vos tours.",
+        markCounterDisplay: {
+          id: "project_venice_actions_per_turn",
+          label: "Action/tour",
+          ariaLabelName:
+            "Projet Venise : action supplémentaire par tour de la Corpo",
+        },
+      },
       de: {
         title: "Projekt Venedig",
         rulesText:

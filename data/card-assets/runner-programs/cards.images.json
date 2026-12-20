@@ -4023,7 +4023,7 @@
       "printingId": "onr_proteus_078_armageddon",
       "sourceSetId": "proteus",
       "collectorNumber": "P078",
-      "printedSpecSHA256": "8dc6c2c2ee92e2b8aad7cfc480663e6cf47fadbc2160baf7351af529de0bdd1e",
+      "printedSpecSHA256": "e163262d5d4cd6ae5b9b42f0a65988591c1e810b0a90e810d006e8a50381772e",
       "title": {
         "de": "Armageddon",
         "en": "Armageddon",
@@ -4067,8 +4067,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_078_armageddon-fr-0f0b4169f17d080e.webp",
-        "sha256": "0f0b4169f17d080ef57926142850d871ac9fa323e3924c74ae653f8344ed503c"
+        "file": "generated-runner-programs/onr_proteus_078_armageddon-fr-95bc686e8da4075d.webp",
+        "sha256": "95bc686e8da4075d71556f772ae79bd9002354a5195407e9041c5d9073782d32"
       }
     },
     {
@@ -4076,11 +4076,11 @@
       "printingId": "onr_proteus_079_big-frackin-gun",
       "sourceSetId": "proteus",
       "collectorNumber": "P079",
-      "printedSpecSHA256": "2038a2be1353d18c74dbf73b8e03de7e5bf69b84225a1d1414ab2003dc4a28c1",
+      "printedSpecSHA256": "66dd1d5affb341f2dddfff18370fe5437aa3628b8f89f2e2dd4217ed74d3189f",
       "title": {
         "de": "Verdammt große Wumme",
         "en": "Big Frackin' Gun",
-        "fr": "Big Frackin' Gun"
+        "fr": "Sacré gros flingue"
       },
       "family": "icebreaker",
       "consoleKind": "sentry",
@@ -4121,8 +4121,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_079_big-frackin-gun-fr-441043a9a7cfc3b0.webp",
-        "sha256": "441043a9a7cfc3b036de53a48db4111d7cdc63af777ebfb258f5725922aa4f53"
+        "file": "generated-runner-programs/onr_proteus_079_big-frackin-gun-fr-c8d0d697a7dfca08.webp",
+        "sha256": "c8d0d697a7dfca08ca294237615e3c4b18958831c7cdfaab2028832e90f54305"
       }
     },
     {
@@ -4130,11 +4130,11 @@
       "printingId": "onr_proteus_080_black-widow",
       "sourceSetId": "proteus",
       "collectorNumber": "P080",
-      "printedSpecSHA256": "a64cc9036bcf56aa54f6e8b7191a3c9a68fae0fc20c8f440999c7c8bfdc51fa3",
+      "printedSpecSHA256": "78ef94180d296240bba3050fba3e3f27c413b606e5edcc1464fc2592459a51ea",
       "title": {
         "de": "Schwarze Witwe",
         "en": "Black Widow",
-        "fr": "Black Widow"
+        "fr": "Veuve noire"
       },
       "family": "icebreaker",
       "consoleKind": "sentry",
@@ -4175,8 +4175,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_080_black-widow-fr-ea8ed9f69b2aa244.webp",
-        "sha256": "ea8ed9f69b2aa24495afd53b8d5d995d556b0545b93f3b7b23db996fab025dd7"
+        "file": "generated-runner-programs/onr_proteus_080_black-widow-fr-e9884976a60177e8.webp",
+        "sha256": "e9884976a60177e879b6666edffbd356b3f69947800776b095fe6d7e1e54d7bb"
       }
     },
     {
@@ -4184,11 +4184,11 @@
       "printingId": "onr_proteus_081_boring-bit",
       "sourceSetId": "proteus",
       "collectorNumber": "P081",
-      "printedSpecSHA256": "54ba636c9701c75e86f36129c58cb2c96a2ca47f35914ec7b2b2f911f9a7a3d4",
+      "printedSpecSHA256": "0b1fab90ade3751b4c34118e60367e3e61264c6b564d1070b0d2ff815e101868",
       "title": {
         "de": "Bohrkopf",
         "en": "Boring Bit",
-        "fr": "Boring Bit"
+        "fr": "Foret rasoir"
       },
       "family": "icebreaker",
       "consoleKind": "wall",
@@ -4229,8 +4229,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_081_boring-bit-fr-0891abc11f0c1368.webp",
-        "sha256": "0891abc11f0c1368ebd9f86a75b9e8dcc00ec202286dce1bc796bf1c88bd7253"
+        "file": "generated-runner-programs/onr_proteus_081_boring-bit-fr-e78a5217c56dc315.webp",
+        "sha256": "e78a5217c56dc315878303446f102c9c82ed362245c2209a6f40f4458234bc52"
       }
     },
     {
@@ -4238,7 +4238,7 @@
       "printingId": "onr_proteus_082_bulldozer",
       "sourceSetId": "proteus",
       "collectorNumber": "P082",
-      "printedSpecSHA256": "defbebd67f43df63f9020d7138a52426c75778f72d2192e87f444d1cf7f7eace",
+      "printedSpecSHA256": "5f63aa721805d211cb5ce621d58356d3c8b0cc5f5b4a8dd3e18b3edd0ede9bc5",
       "title": {
         "de": "Planierraupe",
         "en": "Bulldozer",
@@ -4283,8 +4283,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_082_bulldozer-fr-74fb157b1340ee95.webp",
-        "sha256": "74fb157b1340ee956c64217292c4cd0387a54ea002eb990dcb7136a6c1ff4bc4"
+        "file": "generated-runner-programs/onr_proteus_082_bulldozer-fr-0f95a9811cdf5242.webp",
+        "sha256": "0f95a9811cdf52422410e8121ee9fdf3634a742857631e3276bc231e113fd8e4"
       }
     },
     {
@@ -4292,7 +4292,7 @@
       "printingId": "onr_proteus_083_corrosion",
       "sourceSetId": "proteus",
       "collectorNumber": "P083",
-      "printedSpecSHA256": "db67f912b544fd0bba72c62e11c34d43b7b8dd69999ab483ef05055348bd77ca",
+      "printedSpecSHA256": "7385dd6552f640a4342bb4dffd843bbdc4eb4c92f17b297139b6d8a8893e0e7a",
       "title": {
         "de": "Korrosion",
         "en": "Corrosion",
@@ -4337,8 +4337,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_083_corrosion-fr-e04363d3701f9ad2.webp",
-        "sha256": "e04363d3701f9ad2fdf8da583c29430aa66a6f7d6097c127663a5a03c7610448"
+        "file": "generated-runner-programs/onr_proteus_083_corrosion-fr-ce970bb12c107a7f.webp",
+        "sha256": "ce970bb12c107a7fc5a96c29d697afcb297db865eff9d9f8b0ba8a2202733128"
       }
     },
     {
@@ -4346,11 +4346,11 @@
       "printingId": "onr_proteus_084_crumble",
       "sourceSetId": "proteus",
       "collectorNumber": "P084",
-      "printedSpecSHA256": "e8281bb261d06ab12191a5c74d9d9893ee89234ffcadffc0a60329a8cc27cd1d",
+      "printedSpecSHA256": "5bc29ece08a7b05fb87a8e02e34b3239479188e9cdd158993bc2ed78a09c9ebc",
       "title": {
         "de": "Zerbröseln",
         "en": "Crumble",
-        "fr": "Crumble"
+        "fr": "Désagrégation"
       },
       "family": "program",
       "consoleKind": "program",
@@ -4390,8 +4390,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_084_crumble-fr-095718da61fc8b72.webp",
-        "sha256": "095718da61fc8b72b74f5ddace36cac17b44999875a9ca5d5ced6afda6c8443a"
+        "file": "generated-runner-programs/onr_proteus_084_crumble-fr-50cdc61cddb1f832.webp",
+        "sha256": "50cdc61cddb1f8324b8a4dde5bd0a8cb50605ea6edfeb97ccba7b741a177596f"
       }
     },
     {
@@ -4399,11 +4399,11 @@
       "printingId": "onr_proteus_085_disintegrator",
       "sourceSetId": "proteus",
       "collectorNumber": "P085",
-      "printedSpecSHA256": "e507c725f33a1d669edad29a2db7e8cf53a24f318692817e6df7d2fbfd856841",
+      "printedSpecSHA256": "82b4f9d7f321bbf1d8bf1eca97a29f386c019913ae9da141d66f36ef3d89335f",
       "title": {
         "de": "Desintegrator",
         "en": "Disintegrator",
-        "fr": "Disintegrator"
+        "fr": "Désintégrateur"
       },
       "family": "program",
       "consoleKind": "program",
@@ -4443,8 +4443,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_085_disintegrator-fr-c93aa611cab3cf77.webp",
-        "sha256": "c93aa611cab3cf772c524bc6fe7e75f08bcea8c7c6e23592225d2d29dc9acf41"
+        "file": "generated-runner-programs/onr_proteus_085_disintegrator-fr-acba634b833bb6a6.webp",
+        "sha256": "acba634b833bb6a684fc68940dabe06891d751dc6745c58fe5985808c1bda136"
       }
     },
     {
@@ -4452,11 +4452,11 @@
       "printingId": "onr_proteus_086_enterprise-inc-shields",
       "sourceSetId": "proteus",
       "collectorNumber": "P086",
-      "printedSpecSHA256": "3a865ebdc6dcdfe88bd6fdde32133ecfd9e70016e6d156f1e7357feacd8468f5",
+      "printedSpecSHA256": "5ca6aaddcdd4e077c5ba782654cd71b6971bf9b319df47ad27aa71f7d85ac0da",
       "title": {
         "de": "Enterprise-Schutzschilde",
         "en": "Enterprise, Inc., Shields",
-        "fr": "Enterprise, Inc., Shields"
+        "fr": "Boucliers Enterprise, Inc."
       },
       "family": "program",
       "consoleKind": "program",
@@ -4496,8 +4496,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_086_enterprise-inc-shields-fr-31397844be1ccdaf.webp",
-        "sha256": "31397844be1ccdaf52bbd2583af698bc8bf36e366089fec6b3b48591bcea9daf"
+        "file": "generated-runner-programs/onr_proteus_086_enterprise-inc-shields-fr-a2d3171025b25d56.webp",
+        "sha256": "a2d3171025b25d56bd58d9d51e1e7076b97a02859227a7b31f2c2140b3a5c54c"
       }
     },
     {
@@ -4505,11 +4505,11 @@
       "printingId": "onr_proteus_087_forwards-legacy",
       "sourceSetId": "proteus",
       "collectorNumber": "P087",
-      "printedSpecSHA256": "343aeeb05b40a207f99964c3356a15ed8d3c1059c509627d19ec4f0b46afcd81",
+      "printedSpecSHA256": "62c1a206ae62712c57e3fc5fe52cd77ec6ab33016a38268dd6e3dba809fdbffc",
       "title": {
         "de": "Forwards Vermächtnis",
         "en": "Forward's Legacy",
-        "fr": "Forward's Legacy"
+        "fr": "L’Héritage de Forward"
       },
       "family": "icebreaker",
       "consoleKind": "sentry",
@@ -4550,8 +4550,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_087_forwards-legacy-fr-da8dc6c70fccf024.webp",
-        "sha256": "da8dc6c70fccf024cd6cd8b77496d9c60ba2aa6fc5091e198b11fee8ae237879"
+        "file": "generated-runner-programs/onr_proteus_087_forwards-legacy-fr-8a9e9e678e22d63a.webp",
+        "sha256": "8a9e9e678e22d63a3fdbbfb69c26b29b54cc4bfba01ea8f0ffdfa919289219fc"
       }
     },
     {
@@ -4559,7 +4559,7 @@
       "printingId": "onr_proteus_088_fubar",
       "sourceSetId": "proteus",
       "collectorNumber": "P088",
-      "printedSpecSHA256": "0b1b360e31e671a75c1c74f0f3e6264722d009cd64ab9bee51e4c36c434d1f85",
+      "printedSpecSHA256": "64c0ce109259c52cd07a2618ae5dbbf8e7335c3a223ea97df5402737c4e1bc34",
       "title": {
         "de": "Totalschaden",
         "en": "Fubar",
@@ -4604,8 +4604,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_088_fubar-fr-b769351c382f4f36.webp",
-        "sha256": "b769351c382f4f36deebb7f874578f9eae82537c0e7f26ab20faf328d5467630"
+        "file": "generated-runner-programs/onr_proteus_088_fubar-fr-ea01c5c9f30d5f49.webp",
+        "sha256": "ea01c5c9f30d5f49ac877bdb71b52a0ca4750969e01a951678b8a99b6e6aebb0"
       }
     },
     {
@@ -4613,11 +4613,11 @@
       "printingId": "onr_proteus_089_garbage-in",
       "sourceSetId": "proteus",
       "collectorNumber": "P089",
-      "printedSpecSHA256": "7cd18a54cc867d70c158bc9dd012103fbad99a7da812dbbcee33c2759d9fb6d7",
+      "printedSpecSHA256": "f93fda5a60b25eb09ab6f260904d331b719e5ea2bfb8fbb592e27d54e58d745d",
       "title": {
         "de": "Müllschleuse",
         "en": "Garbage In",
-        "fr": "Garbage In"
+        "fr": "Déchets en entrée"
       },
       "family": "program",
       "consoleKind": "program",
@@ -4657,8 +4657,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_089_garbage-in-fr-c75a3786118a22c0.webp",
-        "sha256": "c75a3786118a22c0aeeb45aab199ef369f3643dbd75415a3f4434f33fc56ddb8"
+        "file": "generated-runner-programs/onr_proteus_089_garbage-in-fr-931519292b372f89.webp",
+        "sha256": "931519292b372f89cd8c14b4b65c412ac0f9f68dc5c2e44a871edca542662bb9"
       }
     },
     {
@@ -4666,11 +4666,11 @@
       "printingId": "onr_proteus_090_highlighter",
       "sourceSetId": "proteus",
       "collectorNumber": "P090",
-      "printedSpecSHA256": "ab451a9571bcfd825373f207e02b7a73d68a5de113706e3e04e6d6ca1278c8a8",
+      "printedSpecSHA256": "b6ac075530378ac95f9ab06c7925bb6aa59f76475074135db6e1358378a32b04",
       "title": {
         "de": "Textmarker",
         "en": "Highlighter",
-        "fr": "Highlighter"
+        "fr": "Surligneur"
       },
       "family": "program",
       "consoleKind": "program",
@@ -4710,8 +4710,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_090_highlighter-fr-05f2ad3f5e9d7c17.webp",
-        "sha256": "05f2ad3f5e9d7c1731592c19e2b7fbf27f760b740fd4ff02bc95787ffee100ed"
+        "file": "generated-runner-programs/onr_proteus_090_highlighter-fr-57973da7acaaf5b2.webp",
+        "sha256": "57973da7acaaf5b23b47b8e52519e28a1a3726bcfa1e9eee466ba1da3d6d34fe"
       }
     },
     {
@@ -4719,11 +4719,11 @@
       "printingId": "onr_proteus_091_lockjaw",
       "sourceSetId": "proteus",
       "collectorNumber": "P091",
-      "printedSpecSHA256": "5c4e3506296b12dc674f0ed672192ff399405147613a1b5b708e6c0fa7ce0e9d",
+      "printedSpecSHA256": "a614e6d62692c17e932c706ae6bcc5c561e26969f8a93586d7d0e806c9083b66",
       "title": {
         "de": "Kiefersperre",
         "en": "Lockjaw",
-        "fr": "Lockjaw"
+        "fr": "Trismus"
       },
       "family": "program",
       "consoleKind": "program",
@@ -4763,8 +4763,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_091_lockjaw-fr-2e7db164557e8c41.webp",
-        "sha256": "2e7db164557e8c41663fa609f6258478cc45b36ac7b7e10df6c473a9debce4cc"
+        "file": "generated-runner-programs/onr_proteus_091_lockjaw-fr-002af3a836af6f5c.webp",
+        "sha256": "002af3a836af6f5cf9f24d6cca0196a45d583fd77468cacb4779e4ff214b564d"
       }
     },
     {
@@ -4772,11 +4772,11 @@
       "printingId": "onr_proteus_092_morphing-tool",
       "sourceSetId": "proteus",
       "collectorNumber": "P092",
-      "printedSpecSHA256": "fd53331a2711c31d36c4e15933ca66c9e4a7f2daba02adcde91619df02b47dda",
+      "printedSpecSHA256": "e132509d37f7e7a6b685aba4bebfcf73ca23490d46186689e6f86ffd7a6167ab",
       "title": {
         "de": "Wandelwerkzeug",
         "en": "Morphing Tool",
-        "fr": "Morphing Tool"
+        "fr": "Outil métamorphe"
       },
       "family": "icebreaker",
       "consoleKind": "universal",
@@ -4817,8 +4817,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_092_morphing-tool-fr-a0f7cb16daaf3371.webp",
-        "sha256": "a0f7cb16daaf3371f7e89d54af23288dfe948b56f8a7d923767858e8c0a61823"
+        "file": "generated-runner-programs/onr_proteus_092_morphing-tool-fr-2a4514b5520c4234.webp",
+        "sha256": "2a4514b5520c4234001b24a6153acf2c748fcb4bbf5095dfbcf788a039c1d0cd"
       }
     },
     {
@@ -4826,11 +4826,11 @@
       "printingId": "onr_proteus_093_redecorator",
       "sourceSetId": "proteus",
       "collectorNumber": "P093",
-      "printedSpecSHA256": "7f219d0eebb42a6daeeb728516ba725d393b9b69afed42750276677511ea1cc1",
+      "printedSpecSHA256": "f2e3f400fd5663964ccd24ec26a83d574eaea252e99764b8e8a5fbebe276dea1",
       "title": {
         "de": "Umgestalter",
         "en": "Redecorator",
-        "fr": "Redecorator"
+        "fr": "Redécorateur"
       },
       "family": "icebreaker",
       "consoleKind": "sentry",
@@ -4871,8 +4871,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_093_redecorator-fr-26a5d65bb4098aac.webp",
-        "sha256": "26a5d65bb4098aacee137da16a8f35c0352ca0feef57f09d40e9a708d47d0208"
+        "file": "generated-runner-programs/onr_proteus_093_redecorator-fr-b855d23e77ec1b9d.webp",
+        "sha256": "b855d23e77ec1b9de022ffe285a0dc1c4d506db5e5f12bb66947a8181a6d6ced"
       }
     },
     {
@@ -4880,7 +4880,7 @@
       "printingId": "onr_proteus_094_scaldan",
       "sourceSetId": "proteus",
       "collectorNumber": "P094",
-      "printedSpecSHA256": "a1ab8271eb1d331428834d102561f36e9c60f0201c40c452bcff4de302aaed21",
+      "printedSpecSHA256": "13b561e56bccd2c000ab02e07acc283df10ff752e87696de57905c24ae6a613b",
       "title": {
         "de": "Scaldan",
         "en": "Scaldan",
@@ -4924,8 +4924,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_094_scaldan-fr-c8c924b5f8fa525a.webp",
-        "sha256": "c8c924b5f8fa525ae5a99027c3cd22e97bf156a67c43299dbd40bae544a2e08d"
+        "file": "generated-runner-programs/onr_proteus_094_scaldan-fr-76e9f4eab3f1438f.webp",
+        "sha256": "76e9f4eab3f1438f4260c1e106a61f679c63d8c409e6befd68f3a3377abf7920"
       }
     },
     {
@@ -4933,11 +4933,11 @@
       "printingId": "onr_proteus_095_skeleton-passkeys",
       "sourceSetId": "proteus",
       "collectorNumber": "P095",
-      "printedSpecSHA256": "5460b99a25e0a6dd4ae920be55ac87f9342f10a2068dead3f4d969b9e4b2e3d2",
+      "printedSpecSHA256": "9407259e5765d5ccd43b7bfa4a4268c0ba6b32f93be947b20ff5cda422f789a7",
       "title": {
         "de": "Universalschlüssel",
         "en": "Skeleton Passkeys",
-        "fr": "Skeleton Passkeys"
+        "fr": "Passe-partout"
       },
       "family": "icebreaker",
       "consoleKind": "decoder",
@@ -4978,8 +4978,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_095_skeleton-passkeys-fr-421840c51d409b1d.webp",
-        "sha256": "421840c51d409b1da4b70bfb8471ca5ce828c28dc648752765ca837bc761a30b"
+        "file": "generated-runner-programs/onr_proteus_095_skeleton-passkeys-fr-e0ae103c15bdd81d.webp",
+        "sha256": "e0ae103c15bdd81d950ac291d6a8783770c5c2f0af395d0682f14cff4fc665b3"
       }
     },
     {
@@ -4987,11 +4987,11 @@
       "printingId": "onr_proteus_096_skullcap",
       "sourceSetId": "proteus",
       "collectorNumber": "P096",
-      "printedSpecSHA256": "bdcc94e6a481ec3121410cf0f351b174c254cca6fb2a829f3ea804ac064c99e5",
+      "printedSpecSHA256": "b18e763cc8d6f6cf81567b529939be90cfd413d691c1c1bb53608a05e1c0bb36",
       "title": {
         "de": "Schädelkappe",
         "en": "Skullcap",
-        "fr": "Skullcap"
+        "fr": "Calotte"
       },
       "family": "program",
       "consoleKind": "program",
@@ -5031,8 +5031,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_096_skullcap-fr-71c41998d3b5c5ed.webp",
-        "sha256": "71c41998d3b5c5ed7697e8c6c6c5c832dabb5ff54d32213c3b16079c15f62fab"
+        "file": "generated-runner-programs/onr_proteus_096_skullcap-fr-b3bfd0287718398c.webp",
+        "sha256": "b3bfd0287718398c93a7a966e5ee63bed53228c162b5002dfb1d3c3a844ac1de"
       }
     },
     {
@@ -5040,11 +5040,11 @@
       "printingId": "onr_proteus_097_taxman",
       "sourceSetId": "proteus",
       "collectorNumber": "P097",
-      "printedSpecSHA256": "c6e0039d8cacd9691a289bb53f1aac7109cd1bccccfb6316cb06a70a282b7656",
+      "printedSpecSHA256": "effd805587bd708c57b9a6ce8e93db8bca17b505c304abfb85fae0d83fa6c199",
       "title": {
         "de": "Steuereintreiber",
         "en": "Taxman",
-        "fr": "Taxman"
+        "fr": "Percepteur"
       },
       "family": "program",
       "consoleKind": "program",
@@ -5084,8 +5084,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_097_taxman-fr-ac4eb121d524e11a.webp",
-        "sha256": "ac4eb121d524e11a1fd73889b4e93f79dead5993ed01ebf569c595b344a99986"
+        "file": "generated-runner-programs/onr_proteus_097_taxman-fr-7f2d05c046ff63e8.webp",
+        "sha256": "7f2d05c046ff63e8d8ca690613277651411bc20c5669bf7d58885e59c4638c34"
       }
     },
     {
@@ -5093,7 +5093,7 @@
       "printingId": "onr_proteus_098_vienna-22",
       "sourceSetId": "proteus",
       "collectorNumber": "P098",
-      "printedSpecSHA256": "9603bb68f40e6ce828fde2c8d9b1aed160cf730749913ff34cc66e6f96adf1aa",
+      "printedSpecSHA256": "a66fbe0838af4f47a9b6a21768988b8a8383b99978956f04b5add9cd1b00d8e3",
       "title": {
         "de": "Wien 22",
         "en": "Vienna 22",
@@ -5137,8 +5137,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_098_vienna-22-fr-02a06548e8b89660.webp",
-        "sha256": "02a06548e8b8966000f64d5192588dafe871d7c14b36b568d0ee633764ba8895"
+        "file": "generated-runner-programs/onr_proteus_098_vienna-22-fr-c9ca8c2fb7f23ce6.webp",
+        "sha256": "c9ca8c2fb7f23ce62d5904d95b4316eb3e3db20d23f5413682faa817826b609c"
       }
     },
     {
@@ -5146,11 +5146,11 @@
       "printingId": "onr_proteus_099_viral-pipeline",
       "sourceSetId": "proteus",
       "collectorNumber": "P099",
-      "printedSpecSHA256": "86190947c66bf59f323a64256025825b6f6a2d2536c791427fba9ba186b80dd3",
+      "printedSpecSHA256": "2e898e2db5b7cca567bda65e934df75f9ef4325322a479d2b5f4cdb740fcfd89",
       "title": {
         "de": "Virenpipeline",
         "en": "Viral Pipeline",
-        "fr": "Viral Pipeline"
+        "fr": "Pipeline viral"
       },
       "family": "program",
       "consoleKind": "program",
@@ -5190,8 +5190,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_099_viral-pipeline-fr-36a3850129d200b9.webp",
-        "sha256": "36a3850129d200b922005162b7c8439e842aad8c14a3eb3edacc31bafc156fad"
+        "file": "generated-runner-programs/onr_proteus_099_viral-pipeline-fr-fc2e31429f64c156.webp",
+        "sha256": "fc2e31429f64c156e0b1cbc7722bcaf83f5ba873340457624cd06090d623fb66"
       }
     },
     {
@@ -5199,11 +5199,11 @@
       "printingId": "onr_proteus_100_wrecking-ball",
       "sourceSetId": "proteus",
       "collectorNumber": "P100",
-      "printedSpecSHA256": "c710ca005fc5ffacfcc731ddd93958c741c1565b3a2df04465bdecf7d7882eba",
+      "printedSpecSHA256": "9ceb79fa2503f11b20abd9dc46021240380b7f848aa2aacc276b636fdeacef06",
       "title": {
         "de": "Abrissbirne",
         "en": "Wrecking Ball",
-        "fr": "Wrecking Ball"
+        "fr": "Boule de démolition"
       },
       "family": "icebreaker",
       "consoleKind": "wall",
@@ -5244,8 +5244,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_100_wrecking-ball-fr-a20748dad6df10f7.webp",
-        "sha256": "a20748dad6df10f7e7d00eafffa5bd372807cc31e13c03e4ddef04a13f317ab3"
+        "file": "generated-runner-programs/onr_proteus_100_wrecking-ball-fr-2fbde796dda373f8.webp",
+        "sha256": "2fbde796dda373f8afa8b1f9961d5efc6de89dd38a2c0ece2cb30a50a6fdbad3"
       }
     },
     {

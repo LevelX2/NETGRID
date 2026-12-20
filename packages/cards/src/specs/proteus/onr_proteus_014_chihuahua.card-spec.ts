@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*Trace 1-If trace is successful, do 1 Net damage.\n\nGain [2] when you rez Chihuahua.",
     localizations: {
+      fr: {
+        title: "Chihuahua",
+        rulesText:
+          "*Trace 1 – Si la Trace réussit, infligez 1 dégât réseau.\n\nGagnez [2] lorsque vous rezzez Chihuahua.",
+      },
       de: {
         title: "Chihuahua",
         rulesText:

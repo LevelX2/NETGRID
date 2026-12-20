@@ -25,6 +25,24 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Analyseurs de trafic LDL",
+        rulesText:
+          "Vous pouvez avancer les Analyseurs de trafic LDL avant et après les avoir rezzés.\nVous pouvez rezzer les Analyseurs de trafic LDL pendant une tentative de Trace.\nPion d’avancement des Analyseurs de trafic LDL : gagnez [5]. N’utilisez cette capacité que pendant une tentative de Trace. À la fin de la tentative, rendez à la banque la part de ces [5] que vous n’avez pas dépensée.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("self_rez_during_trace_attempt"),
+            actionLabel: "Rezzer pendant une Trace",
+          },
+          {
+            capabilityKey: capabilityKey(
+              "trace_window_spend_advancement_for_trace_credits",
+            ),
+            actionLabel:
+              "Dépenser un pion d’avancement pour 5 crédits de Trace",
+          },
+        ],
+      },
       de: {
         title: "LDL-Verkehrsanalyse",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When Runner accesses Fetal AI, do 2 Net damage, even if it is not installed. Ignore this effect if Runner accesses Fetal AI from the Archives. If Fetal AI is accessed from R&D, Runner must show it to you. Runner must pay 2 credits to steal Fetal AI, in addition to any other costs.",
     localizations: {
+      fr: {
+        title: "IA fœtale",
+        rulesText:
+          "Lorsque le Runner accède à « IA fœtale », infligez 2 dégâts réseau, même si cette carte n’est pas installée. Ignorez cet effet si le Runner y accède depuis les Archives. S’il y accède depuis la R&D, il doit vous montrer cette carte.\n\nPour voler cet Agenda, le Runner doit payer 2 crédits en plus de tous les autres coûts.",
+      },
       de: {
         title: "Embryonale KI",
         rulesText:

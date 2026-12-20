@@ -12,6 +12,11 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "*End the run.\n*End the run.\n*End the run.\n*End the run.",
     localizations: {
+      fr: {
+        title: "Mur Toughonium™",
+        rulesText:
+          "*Mettez fin au piratage.\n*Mettez fin au piratage.\n*Mettez fin au piratage.\n*Mettez fin au piratage.",
+      },
       de: {
         title: "Toughonium™-Mauer",
         rulesText:

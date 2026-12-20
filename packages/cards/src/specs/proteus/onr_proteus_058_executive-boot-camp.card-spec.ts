@@ -19,6 +19,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Stage intensif pour cadres",
+        rulesText:
+          "Défaussez une carte au hasard : gagnez [2]. N’utilisez cette capacité que pendant un piratage. À la fin du piratage, rendez à la banque la part de ces [2] que vous n’avez pas dépensée.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "during_run_discard_for_two_run_credits",
+            ),
+            actionLabel: "Gagner 2 crédits pour ce piratage",
+          },
+        ],
+      },
       de: {
         title: "Führungskräfte-Drill",
         rulesText:

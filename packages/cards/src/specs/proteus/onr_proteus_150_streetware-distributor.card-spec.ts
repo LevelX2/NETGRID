@@ -19,6 +19,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Distributeur de streetware",
+        rulesText:
+          "Au début de chacun de vos tours, prenez [1] sur Distributeur de streetware s’il porte des crédits.\n\nA: Placez [3] de la banque sur Distributeur de streetware.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "runner_main_add_three_hosted_credits",
+            ),
+            actionLabel: "Mettre en réserve 3 crédits",
+          },
+        ],
+      },
       de: {
         title: "Streetware-Vertrieb",
         rulesText:

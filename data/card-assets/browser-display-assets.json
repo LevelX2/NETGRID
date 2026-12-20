@@ -11844,7 +11844,7 @@
             "title": {
               "de": "Alle an Deck",
               "en": "All-Hands",
-              "fr": "All-Hands"
+              "fr": "Tout le monde sur le pont"
             },
             "en": {
               "file": "generated-runner-preps/onr_proteus_101_all-hands-en-5f898594c6dc5386.webp",
@@ -11855,8 +11855,8 @@
               "sha256": "b911e6eb21328f3bbeada1c0cf7aa940d4668a4dd4b9519ef9e48861c70e80a2"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_101_all-hands-fr-af8c672764b9acf6.webp",
-              "sha256": "af8c672764b9acf6de0321cda2ae6273df0faa6c61fb67cbda63a66fc0291cdd"
+              "file": "generated-runner-preps/onr_proteus_101_all-hands-fr-04d4d93da6d1a554.webp",
+              "sha256": "04d4d93da6d1a554378c49f7cb95cd48a2c102c828f89e57a8758dc514f3888b"
             }
           },
           {
@@ -11865,7 +11865,7 @@
             "title": {
               "de": "Erpressung",
               "en": "Blackmail",
-              "fr": "Blackmail"
+              "fr": "Chantage"
             },
             "en": {
               "file": "generated-runner-preps/onr_proteus_102_blackmail-en-a519c72c024e2f39.webp",
@@ -11876,8 +11876,8 @@
               "sha256": "a7d2666986ce646cfc11825c8f486bcb8f146a4efb68598aee6f46dd0e087c79"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_102_blackmail-fr-5ce8595164e9afe5.webp",
-              "sha256": "5ce8595164e9afe5ef3d61239174e5f50972647175bf2cf2412e6d8db9c7ef52"
+              "file": "generated-runner-preps/onr_proteus_102_blackmail-fr-f62b811aa3bb7636.webp",
+              "sha256": "f62b811aa3bb76361ff5dce24d79fe63a182830cffded1f0092434b992630fb1"
             }
           },
           {
@@ -11886,7 +11886,7 @@
             "title": {
               "de": "Auf Netwatch-Fang",
               "en": "Cruising for Netwatch",
-              "fr": "Cruising for Netwatch"
+              "fr": "À la pêche à Netwatch"
             },
             "en": {
               "file": "generated-runner-preps/onr_proteus_103_cruising-for-netwatch-en-d7a13762ef49ceb1.webp",
@@ -11897,8 +11897,8 @@
               "sha256": "1c49d8c2d1d9530b6a209dcabb89d61cbdc535b54e39ff1ae9621c93de3bbffe"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_103_cruising-for-netwatch-fr-add4613215d99da3.webp",
-              "sha256": "add4613215d99da3fc64278b788d53cc54e90b9b5ad6a4fefdf0f3b24e61bbfa"
+              "file": "generated-runner-preps/onr_proteus_103_cruising-for-netwatch-fr-1a9069ce5cf5a934.webp",
+              "sha256": "1a9069ce5cf5a934663dfadb17e7cb863917a76fcb1f2fe5ce5dcc3c8a2145a2"
             }
           },
           {
@@ -11907,7 +11907,7 @@
             "title": {
               "de": "Locksignal",
               "en": "Decoy Signal",
-              "fr": "Decoy Signal"
+              "fr": "Signal-leurre"
             },
             "en": {
               "file": "generated-runner-preps/onr_proteus_104_decoy-signal-en-cae6079194a4d938.webp",
@@ -11918,8 +11918,8 @@
               "sha256": "3a332ab6cd7d9a87c2157589fdb8ac8033b0ff3107034e3095afd8ee8f320b40"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_104_decoy-signal-fr-c83efa30a5c6c73e.webp",
-              "sha256": "c83efa30a5c6c73e787bab79e157728aff78b67deeb6a1bc2930d60cad604cc1"
+              "file": "generated-runner-preps/onr_proteus_104_decoy-signal-fr-29e8712895c0cf6f.webp",
+              "sha256": "29e8712895c0cf6fa93333f41494a12e1fcb6891704dbbb4cce8a64efad8b5d5"
             }
           },
           {
@@ -11928,7 +11928,7 @@
             "title": {
               "de": "Abriss-Run",
               "en": "Demolition Run",
-              "fr": "Demolition Run"
+              "fr": "Piratage de démolition"
             },
             "en": {
               "file": "generated-runner-preps/onr_proteus_105_demolition-run-en-b7c9e05a5de5ec7b.webp",
@@ -11939,8 +11939,8 @@
               "sha256": "84616601b9e453148b78e6def7244f7c82b33796fa33dd275915f5ded80ba1e6"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_105_demolition-run-fr-7c3f83743acbb2b1.webp",
-              "sha256": "7c3f83743acbb2b167d40f6a3ea139adafa1ebe37c0101355a5c5ca84ff25aed"
+              "file": "generated-runner-preps/onr_proteus_105_demolition-run-fr-eb6ef34562060c21.webp",
+              "sha256": "eb6ef34562060c2122cf35b3c418418d0bc015ae7542418657df2f540bef1cd1"
             }
           },
           {
@@ -11949,7 +11949,7 @@
             "title": {
               "de": "Frustrierter ICE-Techniker",
               "en": "Disgruntled Ice Technician",
-              "fr": "Disgruntled Ice Technician"
+              "fr": "Technicien des glaces mécontent"
             },
             "en": {
               "file": "generated-runner-preps/onr_proteus_106_disgruntled-ice-technician-en-0ab927ca91411f5d.webp",
@@ -11960,8 +11960,8 @@
               "sha256": "1099d605456e7201a0ee2c821952e6288f0022e3bf110175edbf5ff43fc1080e"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_106_disgruntled-ice-technician-fr-925c71077abef04b.webp",
-              "sha256": "925c71077abef04b6d72cb978b21fac8191a2182c20fec940bf39c01bf28fb9d"
+              "file": "generated-runner-preps/onr_proteus_106_disgruntled-ice-technician-fr-2915115eab141afc.webp",
+              "sha256": "2915115eab141afca7ee579d3e79b91965350d144fb9d2e8acda3019aaab19e2"
             }
           },
           {
@@ -11970,7 +11970,7 @@
             "title": {
               "de": "Ein Tag als Drohne",
               "en": "Drone for a Day",
-              "fr": "Drone for a Day"
+              "fr": "Drone d’un jour"
             },
             "en": {
               "file": "generated-runner-preps/onr_proteus_107_drone-for-a-day-en-4b852066fc671f70.webp",
@@ -11981,8 +11981,8 @@
               "sha256": "e58daf5dc26c1573ee25a6aeed469257dffcbca725d1f298162933da36e6b5cc"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_107_drone-for-a-day-fr-d2e4475ca7152e7a.webp",
-              "sha256": "d2e4475ca7152e7a5dbb18c2f0bc1b584bb3df25e14b4de315d69e84fb60b0d2"
+              "file": "generated-runner-preps/onr_proteus_107_drone-for-a-day-fr-3cbbf7c17cb1b8e3.webp",
+              "sha256": "3cbbf7c17cb1b8e3e36ea2a608544ade230d9116876f2e597cbfe56e9ff536df"
             }
           },
           {
@@ -11991,7 +11991,7 @@
             "title": {
               "de": "Vorgetäuschter Anschlag",
               "en": "Faked Hit",
-              "fr": "Faked Hit"
+              "fr": "Attentat simulé"
             },
             "en": {
               "file": "generated-runner-preps/onr_proteus_108_faked-hit-en-95deadde65f008c6.webp",
@@ -12002,8 +12002,8 @@
               "sha256": "6fd012e96212e54493faf1bce8c997bfd612082da6bc0af0e5defebfcb339c5c"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_108_faked-hit-fr-d2c275766859b832.webp",
-              "sha256": "d2c275766859b8324bd8feaff172399184de8068db04d259458c1865cf414e5d"
+              "file": "generated-runner-preps/onr_proteus_108_faked-hit-fr-2a54b930862387a6.webp",
+              "sha256": "2a54b930862387a605bff5cdacd2563fbc16d2f373762754fd757e49278b3ff3"
             }
           },
           {
@@ -12012,7 +12012,7 @@
             "title": {
               "de": "Untergeschoben",
               "en": "Frame-Up",
-              "fr": "Frame-Up"
+              "fr": "Coup monté"
             },
             "en": {
               "file": "generated-runner-preps/onr_proteus_109_frame-up-en-10717cf637f2ae87.webp",
@@ -12023,8 +12023,8 @@
               "sha256": "c4db1cc32e016601e813649bd028b3ed2d6cfa65253eaec208225fd23357cb7f"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_109_frame-up-fr-d7f55e30ae52e057.webp",
-              "sha256": "d7f55e30ae52e057db17ad69e895a65510d5fdfcea7cb18bba4273a0333e4b17"
+              "file": "generated-runner-preps/onr_proteus_109_frame-up-fr-777dbb8e1c26574e.webp",
+              "sha256": "777dbb8e1c26574e829983779d4fb406a31a270581bf707c30b900f9a668a935"
             }
           },
           {
@@ -12033,7 +12033,7 @@
             "title": {
               "de": "Gekapert",
               "en": "Hijack",
-              "fr": "Hijack"
+              "fr": "Détournement"
             },
             "en": {
               "file": "generated-runner-preps/onr_proteus_110_hijack-en-77fe71e8f710c925.webp",
@@ -12044,8 +12044,8 @@
               "sha256": "134a22a6cfe0584796830af19e2702d7e6b3063543293f0ab9db5f455c314ae2"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_110_hijack-fr-5150017c7d77c087.webp",
-              "sha256": "5150017c7d77c087857f6e456313b52284df5cd5598328f57155f51c450a1a18"
+              "file": "generated-runner-preps/onr_proteus_110_hijack-fr-cbac8b175904cf66.webp",
+              "sha256": "cbac8b175904cf66940f766b302414916d25bc548695c55cf27e1d644c93e967"
             }
           },
           {
@@ -12054,7 +12054,7 @@
             "title": {
               "de": "Ice & Data: Sonderbericht",
               "en": "Ice and Data Special Report",
-              "fr": "Ice and Data Special Report"
+              "fr": "Glaces et données : dossier spécial"
             },
             "en": {
               "file": "generated-runner-preps/onr_proteus_111_ice-and-data-special-report-en-db6228a5cecd522f.webp",
@@ -12065,8 +12065,8 @@
               "sha256": "9bb7a82ff513e0268b8076916bfe71963cb07ebd03da6169e67c549f04033f68"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_111_ice-and-data-special-report-fr-eeab1dfff1758339.webp",
-              "sha256": "eeab1dfff1758339068779b10dc155f7a8039a73093af3d074108ceb2d6ee6ed"
+              "file": "generated-runner-preps/onr_proteus_111_ice-and-data-special-report-fr-a6b02259ac0c2062.webp",
+              "sha256": "a6b02259ac0c206260ca9f112b915e4665ffbe0f18a24fafdc3abd88f122eb7c"
             }
           },
           {
@@ -12075,7 +12075,7 @@
             "title": {
               "de": "Identitätsspender",
               "en": "Identity Donor",
-              "fr": "Identity Donor"
+              "fr": "Donneur d’identité"
             },
             "en": {
               "file": "generated-runner-preps/onr_proteus_112_identity-donor-en-45d189021e2e122c.webp",
@@ -12086,8 +12086,8 @@
               "sha256": "52b6cbf17a427555d2ef5c218167ae14579b42aa43e2d49111a701df2831b221"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_112_identity-donor-fr-948c0e0e6d161719.webp",
-              "sha256": "948c0e0e6d161719d968c8173f43a52a520db653717dfd61f95b63912e82e977"
+              "file": "generated-runner-preps/onr_proteus_112_identity-donor-fr-57887632e62afea6.webp",
+              "sha256": "57887632e62afea6aaca50b05285e4064812752e4ad40c43adb75ecc47e4e5f2"
             }
           },
           {
@@ -12096,7 +12096,7 @@
             "title": {
               "de": "Live auf Sendung",
               "en": "Live News Feed",
-              "fr": "Live News Feed"
+              "fr": "Journal en direct"
             },
             "en": {
               "file": "generated-runner-preps/onr_proteus_113_live-news-feed-en-ec2992d5ca8c181d.webp",
@@ -12107,8 +12107,8 @@
               "sha256": "c5214f8a570e67d19e38cb7fdd3f217ebe581a3505f18213469d941c3c229e82"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_113_live-news-feed-fr-964e9f8d29c6824d.webp",
-              "sha256": "964e9f8d29c6824d660978b376f105fd9f1b663d84a939d38915c783e5fa6c26"
+              "file": "generated-runner-preps/onr_proteus_113_live-news-feed-fr-ac4612766123403b.webp",
+              "sha256": "ac4612766123403b6b10d6d74da9c2753cde6e5ae9c3e5d991afcddfcdcac225"
             }
           },
           {
@@ -12117,7 +12117,7 @@
             "title": {
               "de": "Auf der Überholspur",
               "en": "On the Fast Track",
-              "fr": "On the Fast Track"
+              "fr": "Sur la voie rapide"
             },
             "en": {
               "file": "generated-runner-preps/onr_proteus_114_on-the-fast-track-en-e0648d033258503d.webp",
@@ -12128,8 +12128,8 @@
               "sha256": "a61b240f761edc032be964f9264831d2670938e9a154ecf5dbccc6933291eb2a"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_114_on-the-fast-track-fr-fc3d5758cf002998.webp",
-              "sha256": "fc3d5758cf002998658e16cefd6bd147c6891e82df80fb987cc86cfecf4f22e8"
+              "file": "generated-runner-preps/onr_proteus_114_on-the-fast-track-fr-d5558493ae3dcd7c.webp",
+              "sha256": "d5558493ae3dcd7c2d0872b5d1d0e65e9384cfb8acbf52858249c6c0f44a7eca"
             }
           },
           {
@@ -12138,7 +12138,7 @@
             "title": {
               "de": "Die persönliche Note",
               "en": "Personal Touch, The",
-              "fr": "Personal Touch, The"
+              "fr": "La touche personnelle"
             },
             "en": {
               "file": "generated-runner-preps/onr_proteus_115_personal-touch-the-en-86993674d2fa893e.webp",
@@ -12149,8 +12149,8 @@
               "sha256": "77b68e6ff73f09b8511daf286b41098650a06b0d3acc972e464adfff4e9c95fe"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_115_personal-touch-the-fr-cacdff71575f59ce.webp",
-              "sha256": "cacdff71575f59ce4001a821cb4c2efd61f26006d398b567becd416b53fc866b"
+              "file": "generated-runner-preps/onr_proteus_115_personal-touch-the-fr-4cc5a9256e8b1284.webp",
+              "sha256": "4cc5a9256e8b1284c188e509293f40508cf07fb4f164928e69c0064c220e7ec5"
             }
           },
           {
@@ -12159,7 +12159,7 @@
             "title": {
               "de": "Piratensender",
               "en": "Pirate Broadcast",
-              "fr": "Pirate Broadcast"
+              "fr": "Émission pirate"
             },
             "en": {
               "file": "generated-runner-preps/onr_proteus_116_pirate-broadcast-en-25347e471c8ede5b.webp",
@@ -12170,8 +12170,8 @@
               "sha256": "6cb41169d81fd38b3181ecacc35aaea00aecedef51f90fe77b9e4e783c577909"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_116_pirate-broadcast-fr-d89c9dd17e623c71.webp",
-              "sha256": "d89c9dd17e623c7128ef0119dfb6a22e4b3f7cb379edbb129712987bc2240547"
+              "file": "generated-runner-preps/onr_proteus_116_pirate-broadcast-fr-acf9d80420354a44.webp",
+              "sha256": "acf9d80420354a44a2fb756210e23874fa69a01e7d500d5226c3a55c3f281f95"
             }
           },
           {
@@ -12180,7 +12180,7 @@
             "title": {
               "de": "Vergiftetes Trinkwasser",
               "en": "Poisoned Water Supply",
-              "fr": "Poisoned Water Supply"
+              "fr": "Eau potable empoisonnée"
             },
             "en": {
               "file": "generated-runner-preps/onr_proteus_117_poisoned-water-supply-en-19cc5a158e0b0532.webp",
@@ -12191,8 +12191,8 @@
               "sha256": "86c0a19af6bed6759f2dad021fd0593da4904ccf465d9b7152763a37cd428431"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_117_poisoned-water-supply-fr-931c473cafd5c8e6.webp",
-              "sha256": "931c473cafd5c8e6500ef7f65c1d6079b2161ce806b9289c30dfd6c048fd22c7"
+              "file": "generated-runner-preps/onr_proteus_117_poisoned-water-supply-fr-c1f5883acb9d5fae.webp",
+              "sha256": "c1f5883acb9d5faeaf49566caa1de9b4868935c01446d0a785e084b234293a30"
             }
           },
           {
@@ -12201,7 +12201,7 @@
             "title": {
               "de": "Vereinbarte Übergabe",
               "en": "Prearranged Drop",
-              "fr": "Prearranged Drop"
+              "fr": "Dépôt convenu"
             },
             "en": {
               "file": "generated-runner-preps/onr_proteus_118_prearranged-drop-en-2f245c0341a0ea2a.webp",
@@ -12212,8 +12212,8 @@
               "sha256": "2adb27b9fb979aee08bc6ba6f178e3e09e33cd5cffccfe03373091112d5f5e6c"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_118_prearranged-drop-fr-35c1427801269849.webp",
-              "sha256": "35c1427801269849bba8d7e9d5160020c6682b0753c97bb997c706f3f572665d"
+              "file": "generated-runner-preps/onr_proteus_118_prearranged-drop-fr-48c82ff0d339a507.webp",
+              "sha256": "48c82ff0d339a5079a642668efef5dbb1a570327255e84fc90e380a0abb698c4"
             }
           },
           {
@@ -12222,7 +12222,7 @@
             "title": {
               "de": "Versprochen ist versprochen",
               "en": "Promises, Promises",
-              "fr": "Promises, Promises"
+              "fr": "Des promesses, des promesses"
             },
             "en": {
               "file": "generated-runner-preps/onr_proteus_119_promises-promises-en-57850ca510030d03.webp",
@@ -12233,8 +12233,8 @@
               "sha256": "249d48ba067ff60c301ee5fb35f5b9eef9234d9f85462d66d239a87925b3e3a5"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_119_promises-promises-fr-f60b7105e42567bd.webp",
-              "sha256": "f60b7105e42567bd796253e4743864a3760d9b9c2707718ee045b9dfb7416061"
+              "file": "generated-runner-preps/onr_proteus_119_promises-promises-fr-90b102236b5d1aeb.webp",
+              "sha256": "90b102236b5d1aeb87e3cc2acd5f367256f096fd6d847dac010fbe2f0fe16a9d"
             }
           },
           {
@@ -12254,8 +12254,8 @@
               "sha256": "06faf55973975a9b0180b18b7dcf0a30e94d3a1278501a123fc269f9dc119f15"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_120_reconnaissance-fr-baf53631543103ed.webp",
-              "sha256": "baf53631543103ed14a6efd9c7a8d73e865d4920bbdaa21ea361c4aed0f2fd25"
+              "file": "generated-runner-preps/onr_proteus_120_reconnaissance-fr-3ba99e8c4fe646dd.webp",
+              "sha256": "3ba99e8c4fe646dd8adfc589567163f8fa6e152ed21e3259a94e1e574454cee0"
             }
           },
           {
@@ -12264,7 +12264,7 @@
             "title": {
               "de": "Fernzünder",
               "en": "Remote Detonator",
-              "fr": "Remote Detonator"
+              "fr": "Détonateur à distance"
             },
             "en": {
               "file": "generated-runner-preps/onr_proteus_121_remote-detonator-en-1e888aff4cc24d85.webp",
@@ -12275,8 +12275,8 @@
               "sha256": "54e9d19ee1daa8884c0047746cb22aa856b409d17bd1ad7830ecea174f62415b"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_121_remote-detonator-fr-00e436a94591e457.webp",
-              "sha256": "00e436a94591e4572bb9b86229818ea208e30eaecedeb9f835c344a53c68e6e9"
+              "file": "generated-runner-preps/onr_proteus_121_remote-detonator-fr-0ce537cb1ba607a8.webp",
+              "sha256": "0ce537cb1ba607a83cc0915cbab3c4582ada0abfc941acd1df8acb448870ab39"
             }
           },
           {
@@ -12285,7 +12285,7 @@
             "title": {
               "de": "Rushhour",
               "en": "Rush Hour",
-              "fr": "Rush Hour"
+              "fr": "Heure de pointe"
             },
             "en": {
               "file": "generated-runner-preps/onr_proteus_122_rush-hour-en-398771fc5f449e01.webp",
@@ -12296,8 +12296,8 @@
               "sha256": "ebbf795394fbc3d1d5e44e7bd2105a18929db800eeabd725b826815a0809d0ea"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_122_rush-hour-fr-e9d9a3cd760037b3.webp",
-              "sha256": "e9d9a3cd760037b3d4e1e8f43e2b9e287a14d769f8bb60d73bcbd88a9029358f"
+              "file": "generated-runner-preps/onr_proteus_122_rush-hour-fr-2196cfda11b84e69.webp",
+              "sha256": "2196cfda11b84e699e31aa88008f12ccf47d4eb11e39617f4ca9154c94711fa8"
             }
           },
           {
@@ -12306,7 +12306,7 @@
             "title": {
               "de": "Senatoren auf Ortstermin",
               "en": "Senatorial Field Trip",
-              "fr": "Senatorial Field Trip"
+              "fr": "Visite de terrain du Sénat"
             },
             "en": {
               "file": "generated-runner-preps/onr_proteus_123_senatorial-field-trip-en-e597cfd91b8c7216.webp",
@@ -12317,8 +12317,8 @@
               "sha256": "11b4ff3b8f38bd7d4f91bfab17fb0eaf988b0dbf77fbb3a8d2d74a3ab0e5d3ad"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_123_senatorial-field-trip-fr-ebe044d5f8f0c7f0.webp",
-              "sha256": "ebe044d5f8f0c7f039a738eb83ab2b214fc998821fe359f9fa8d079ec3651b9f"
+              "file": "generated-runner-preps/onr_proteus_123_senatorial-field-trip-fr-6a7fd695f5d8565c.webp",
+              "sha256": "6a7fd695f5d8565cbcae10d8215a8850311d6dc79bae9a7993b0cc603917f15f"
             }
           },
           {
@@ -12327,7 +12327,7 @@
             "title": {
               "de": "Observation",
               "en": "Stakeout",
-              "fr": "Stakeout"
+              "fr": "Planque"
             },
             "en": {
               "file": "generated-runner-preps/onr_proteus_124_stakeout-en-fbadb01e4e743ca0.webp",
@@ -12338,8 +12338,8 @@
               "sha256": "e63d40b220dc7a7f3f21ab7ad24c0593c3a5bc16d4525fbf5ccb6e4f5a167fa9"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_124_stakeout-fr-73e07de4811ab257.webp",
-              "sha256": "73e07de4811ab257426b643a458c98cf2dd57e54ab657f451bb78b43c728dd57"
+              "file": "generated-runner-preps/onr_proteus_124_stakeout-fr-8802200d70f1f2c5.webp",
+              "sha256": "8802200d70f1f2c529a997813551dc14547c7860d4accd25d3700c772b166eaa"
             }
           },
           {
@@ -12348,7 +12348,7 @@
             "title": {
               "de": "Unterschwellige Korruption",
               "en": "Subliminal Corruption",
-              "fr": "Subliminal Corruption"
+              "fr": "Corruption subliminale"
             },
             "en": {
               "file": "generated-runner-preps/onr_proteus_125_subliminal-corruption-en-9c40615650942909.webp",
@@ -12359,8 +12359,8 @@
               "sha256": "dbe77a1f8428aa63ac74e387f6e2f58b0981c4c213efa9ca0c071969a3fd5579"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_125_subliminal-corruption-fr-d366bfe075266e72.webp",
-              "sha256": "d366bfe075266e72dedcdeef5026bd4f25f76b8308d663ed0de8e6e9cb6b61a8"
+              "file": "generated-runner-preps/onr_proteus_125_subliminal-corruption-fr-cc52285b1cfa35ed.webp",
+              "sha256": "cc52285b1cfa35eda39c890bcd4011023bb7507f956c14b7dfdf7b8511dc3d62"
             }
           },
           {
@@ -12369,7 +12369,7 @@
             "title": {
               "de": "Probelauf",
               "en": "Test Spin",
-              "fr": "Test Spin"
+              "fr": "Tour d’essai"
             },
             "en": {
               "file": "generated-runner-preps/onr_proteus_126_test-spin-en-a26a7397947812e8.webp",
@@ -12380,8 +12380,8 @@
               "sha256": "90f803a4e08c63b76c380f7286f1d6ec9b409e3e302c344f474a19a3f03e8816"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_126_test-spin-fr-01eaff4831e2dac1.webp",
-              "sha256": "01eaff4831e2dac1d975e08fc59866561bc8ac3b55350c81e9a02c4e134723c6"
+              "file": "generated-runner-preps/onr_proteus_126_test-spin-fr-826448f5ef4a716a.webp",
+              "sha256": "826448f5ef4a716a18af04ec665243fab74d8f6ca05d23fcbc81285c721b9afd"
             }
           },
           {
@@ -12390,7 +12390,7 @@
             "title": {
               "de": "Weefle-Taufe",
               "en": "Weefle Initiation",
-              "fr": "Weefle Initiation"
+              "fr": "Initiation auprès de Weefle"
             },
             "en": {
               "file": "generated-runner-preps/onr_proteus_127_weefle-initiation-en-9607b69e1bd77965.webp",
@@ -12401,8 +12401,8 @@
               "sha256": "999aa816346bc4727e0ef92fefba14f2c3b35efc26d7937df9d075318331f7fd"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_proteus_127_weefle-initiation-fr-c27ed8695a8fbe07.webp",
-              "sha256": "c27ed8695a8fbe07d260b7a680af0bc70709fdcc7aae712f57a781fda286a1eb"
+              "file": "generated-runner-preps/onr_proteus_127_weefle-initiation-fr-7c213601359f3006.webp",
+              "sha256": "7c213601359f3006400303b37ef6a284c57cd8350acf3079342fadb1af77b1cb"
             }
           },
           {
@@ -14217,8 +14217,8 @@
               "sha256": "ac3cc3bc54500a0e576fcb0b9d7ed80c576a479411e9e70cda0a24b77772a2ec"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_proteus_078_armageddon-fr-0f0b4169f17d080e.webp",
-              "sha256": "0f0b4169f17d080ef57926142850d871ac9fa323e3924c74ae653f8344ed503c"
+              "file": "generated-runner-programs/onr_proteus_078_armageddon-fr-95bc686e8da4075d.webp",
+              "sha256": "95bc686e8da4075d71556f772ae79bd9002354a5195407e9041c5d9073782d32"
             }
           },
           {
@@ -14227,7 +14227,7 @@
             "title": {
               "de": "Verdammt große Wumme",
               "en": "Big Frackin' Gun",
-              "fr": "Big Frackin' Gun"
+              "fr": "Sacré gros flingue"
             },
             "en": {
               "file": "generated-runner-programs/onr_proteus_079_big-frackin-gun-en-ae4b2f4c2ee32093.webp",
@@ -14238,8 +14238,8 @@
               "sha256": "fc2072425616cb04b6d830391cbf70b2ca59a92ca1f0b81f243fd19e7954e6d9"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_proteus_079_big-frackin-gun-fr-441043a9a7cfc3b0.webp",
-              "sha256": "441043a9a7cfc3b036de53a48db4111d7cdc63af777ebfb258f5725922aa4f53"
+              "file": "generated-runner-programs/onr_proteus_079_big-frackin-gun-fr-c8d0d697a7dfca08.webp",
+              "sha256": "c8d0d697a7dfca08ca294237615e3c4b18958831c7cdfaab2028832e90f54305"
             }
           },
           {
@@ -14248,7 +14248,7 @@
             "title": {
               "de": "Schwarze Witwe",
               "en": "Black Widow",
-              "fr": "Black Widow"
+              "fr": "Veuve noire"
             },
             "en": {
               "file": "generated-runner-programs/onr_proteus_080_black-widow-en-fda76797ce1a0b6f.webp",
@@ -14259,8 +14259,8 @@
               "sha256": "c725e5495ccb150b1bec8418977269e446cf0c9c8e539bbefc63c71d95203ce7"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_proteus_080_black-widow-fr-ea8ed9f69b2aa244.webp",
-              "sha256": "ea8ed9f69b2aa24495afd53b8d5d995d556b0545b93f3b7b23db996fab025dd7"
+              "file": "generated-runner-programs/onr_proteus_080_black-widow-fr-e9884976a60177e8.webp",
+              "sha256": "e9884976a60177e879b6666edffbd356b3f69947800776b095fe6d7e1e54d7bb"
             }
           },
           {
@@ -14269,7 +14269,7 @@
             "title": {
               "de": "Bohrkopf",
               "en": "Boring Bit",
-              "fr": "Boring Bit"
+              "fr": "Foret rasoir"
             },
             "en": {
               "file": "generated-runner-programs/onr_proteus_081_boring-bit-en-94105f3d1c17187a.webp",
@@ -14280,8 +14280,8 @@
               "sha256": "9c32f4548f2c38dec7e1b4e085535685e8b79e104e674fee505b4e662614f21b"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_proteus_081_boring-bit-fr-0891abc11f0c1368.webp",
-              "sha256": "0891abc11f0c1368ebd9f86a75b9e8dcc00ec202286dce1bc796bf1c88bd7253"
+              "file": "generated-runner-programs/onr_proteus_081_boring-bit-fr-e78a5217c56dc315.webp",
+              "sha256": "e78a5217c56dc315878303446f102c9c82ed362245c2209a6f40f4458234bc52"
             }
           },
           {
@@ -14301,8 +14301,8 @@
               "sha256": "9ed97a3e53a582e5d3e461c2b037a7fb0fcfe60b9893d78626c17788ab522788"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_proteus_082_bulldozer-fr-74fb157b1340ee95.webp",
-              "sha256": "74fb157b1340ee956c64217292c4cd0387a54ea002eb990dcb7136a6c1ff4bc4"
+              "file": "generated-runner-programs/onr_proteus_082_bulldozer-fr-0f95a9811cdf5242.webp",
+              "sha256": "0f95a9811cdf52422410e8121ee9fdf3634a742857631e3276bc231e113fd8e4"
             }
           },
           {
@@ -14322,8 +14322,8 @@
               "sha256": "c38d84541413b4306999b78282a23c0103fea84bd213e583960932f9b4889185"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_proteus_083_corrosion-fr-e04363d3701f9ad2.webp",
-              "sha256": "e04363d3701f9ad2fdf8da583c29430aa66a6f7d6097c127663a5a03c7610448"
+              "file": "generated-runner-programs/onr_proteus_083_corrosion-fr-ce970bb12c107a7f.webp",
+              "sha256": "ce970bb12c107a7fc5a96c29d697afcb297db865eff9d9f8b0ba8a2202733128"
             }
           },
           {
@@ -14332,7 +14332,7 @@
             "title": {
               "de": "Zerbröseln",
               "en": "Crumble",
-              "fr": "Crumble"
+              "fr": "Désagrégation"
             },
             "en": {
               "file": "generated-runner-programs/onr_proteus_084_crumble-en-afa6df88ea31773c.webp",
@@ -14343,8 +14343,8 @@
               "sha256": "04c157583aa96396b130cb339e739dece338e9b4cad8ad513f8f436543314c2a"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_proteus_084_crumble-fr-095718da61fc8b72.webp",
-              "sha256": "095718da61fc8b72b74f5ddace36cac17b44999875a9ca5d5ced6afda6c8443a"
+              "file": "generated-runner-programs/onr_proteus_084_crumble-fr-50cdc61cddb1f832.webp",
+              "sha256": "50cdc61cddb1f8324b8a4dde5bd0a8cb50605ea6edfeb97ccba7b741a177596f"
             }
           },
           {
@@ -14353,7 +14353,7 @@
             "title": {
               "de": "Desintegrator",
               "en": "Disintegrator",
-              "fr": "Disintegrator"
+              "fr": "Désintégrateur"
             },
             "en": {
               "file": "generated-runner-programs/onr_proteus_085_disintegrator-en-e959b48b2cb17ba4.webp",
@@ -14364,8 +14364,8 @@
               "sha256": "0747221a9ca1922178181217345e7bb0ea5d56bc79e3caf6962d2a6181779e2d"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_proteus_085_disintegrator-fr-c93aa611cab3cf77.webp",
-              "sha256": "c93aa611cab3cf772c524bc6fe7e75f08bcea8c7c6e23592225d2d29dc9acf41"
+              "file": "generated-runner-programs/onr_proteus_085_disintegrator-fr-acba634b833bb6a6.webp",
+              "sha256": "acba634b833bb6a684fc68940dabe06891d751dc6745c58fe5985808c1bda136"
             }
           },
           {
@@ -14374,7 +14374,7 @@
             "title": {
               "de": "Enterprise-Schutzschilde",
               "en": "Enterprise, Inc., Shields",
-              "fr": "Enterprise, Inc., Shields"
+              "fr": "Boucliers Enterprise, Inc."
             },
             "en": {
               "file": "generated-runner-programs/onr_proteus_086_enterprise-inc-shields-en-677e74533d2c51e1.webp",
@@ -14385,8 +14385,8 @@
               "sha256": "551349b64a5f2d9835c014101b9210ef9ba260588bff5e472ceebd73ef0bfcd4"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_proteus_086_enterprise-inc-shields-fr-31397844be1ccdaf.webp",
-              "sha256": "31397844be1ccdaf52bbd2583af698bc8bf36e366089fec6b3b48591bcea9daf"
+              "file": "generated-runner-programs/onr_proteus_086_enterprise-inc-shields-fr-a2d3171025b25d56.webp",
+              "sha256": "a2d3171025b25d56bd58d9d51e1e7076b97a02859227a7b31f2c2140b3a5c54c"
             }
           },
           {
@@ -14395,7 +14395,7 @@
             "title": {
               "de": "Forwards Vermächtnis",
               "en": "Forward's Legacy",
-              "fr": "Forward's Legacy"
+              "fr": "L’Héritage de Forward"
             },
             "en": {
               "file": "generated-runner-programs/onr_proteus_087_forwards-legacy-en-b9c8495ba8397b55.webp",
@@ -14406,8 +14406,8 @@
               "sha256": "97e4ebd98a90f7ab8415774376a4995ee00e4744436f1f7bdc2e80bd88af30da"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_proteus_087_forwards-legacy-fr-da8dc6c70fccf024.webp",
-              "sha256": "da8dc6c70fccf024cd6cd8b77496d9c60ba2aa6fc5091e198b11fee8ae237879"
+              "file": "generated-runner-programs/onr_proteus_087_forwards-legacy-fr-8a9e9e678e22d63a.webp",
+              "sha256": "8a9e9e678e22d63a3fdbbfb69c26b29b54cc4bfba01ea8f0ffdfa919289219fc"
             }
           },
           {
@@ -14427,8 +14427,8 @@
               "sha256": "a4165f77cac04782dc411a4a7d57f36b1fc78aa01d9bff569f55be0e9a6c70b9"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_proteus_088_fubar-fr-b769351c382f4f36.webp",
-              "sha256": "b769351c382f4f36deebb7f874578f9eae82537c0e7f26ab20faf328d5467630"
+              "file": "generated-runner-programs/onr_proteus_088_fubar-fr-ea01c5c9f30d5f49.webp",
+              "sha256": "ea01c5c9f30d5f49ac877bdb71b52a0ca4750969e01a951678b8a99b6e6aebb0"
             }
           },
           {
@@ -14437,7 +14437,7 @@
             "title": {
               "de": "Müllschleuse",
               "en": "Garbage In",
-              "fr": "Garbage In"
+              "fr": "Déchets en entrée"
             },
             "en": {
               "file": "generated-runner-programs/onr_proteus_089_garbage-in-en-011e227b9e7673dd.webp",
@@ -14448,8 +14448,8 @@
               "sha256": "34b9fc38f4be8bf08d4180591066a96866ba74438ab06537804c99e35ba8a634"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_proteus_089_garbage-in-fr-c75a3786118a22c0.webp",
-              "sha256": "c75a3786118a22c0aeeb45aab199ef369f3643dbd75415a3f4434f33fc56ddb8"
+              "file": "generated-runner-programs/onr_proteus_089_garbage-in-fr-931519292b372f89.webp",
+              "sha256": "931519292b372f89cd8c14b4b65c412ac0f9f68dc5c2e44a871edca542662bb9"
             }
           },
           {
@@ -14458,7 +14458,7 @@
             "title": {
               "de": "Textmarker",
               "en": "Highlighter",
-              "fr": "Highlighter"
+              "fr": "Surligneur"
             },
             "en": {
               "file": "generated-runner-programs/onr_proteus_090_highlighter-en-f6aac93d9e9da7ca.webp",
@@ -14469,8 +14469,8 @@
               "sha256": "708a32b25502ac1d482b4d5438ed71614032f6a6eaa144b0981435c3e0b95342"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_proteus_090_highlighter-fr-05f2ad3f5e9d7c17.webp",
-              "sha256": "05f2ad3f5e9d7c1731592c19e2b7fbf27f760b740fd4ff02bc95787ffee100ed"
+              "file": "generated-runner-programs/onr_proteus_090_highlighter-fr-57973da7acaaf5b2.webp",
+              "sha256": "57973da7acaaf5b23b47b8e52519e28a1a3726bcfa1e9eee466ba1da3d6d34fe"
             }
           },
           {
@@ -14479,7 +14479,7 @@
             "title": {
               "de": "Kiefersperre",
               "en": "Lockjaw",
-              "fr": "Lockjaw"
+              "fr": "Trismus"
             },
             "en": {
               "file": "generated-runner-programs/onr_proteus_091_lockjaw-en-564ec90bb1d6741d.webp",
@@ -14490,8 +14490,8 @@
               "sha256": "ecd22ed0bc13d9068d471ea473cedcad970919336760456dcec444fe16c1070d"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_proteus_091_lockjaw-fr-2e7db164557e8c41.webp",
-              "sha256": "2e7db164557e8c41663fa609f6258478cc45b36ac7b7e10df6c473a9debce4cc"
+              "file": "generated-runner-programs/onr_proteus_091_lockjaw-fr-002af3a836af6f5c.webp",
+              "sha256": "002af3a836af6f5cf9f24d6cca0196a45d583fd77468cacb4779e4ff214b564d"
             }
           },
           {
@@ -14500,7 +14500,7 @@
             "title": {
               "de": "Wandelwerkzeug",
               "en": "Morphing Tool",
-              "fr": "Morphing Tool"
+              "fr": "Outil métamorphe"
             },
             "en": {
               "file": "generated-runner-programs/onr_proteus_092_morphing-tool-en-3e1a1ea520cdc445.webp",
@@ -14511,8 +14511,8 @@
               "sha256": "a20385bcbcdd9bcc867816bcf7b273b08962dda0c1430469fa523ef6c70dc7e3"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_proteus_092_morphing-tool-fr-a0f7cb16daaf3371.webp",
-              "sha256": "a0f7cb16daaf3371f7e89d54af23288dfe948b56f8a7d923767858e8c0a61823"
+              "file": "generated-runner-programs/onr_proteus_092_morphing-tool-fr-2a4514b5520c4234.webp",
+              "sha256": "2a4514b5520c4234001b24a6153acf2c748fcb4bbf5095dfbcf788a039c1d0cd"
             }
           },
           {
@@ -14521,7 +14521,7 @@
             "title": {
               "de": "Umgestalter",
               "en": "Redecorator",
-              "fr": "Redecorator"
+              "fr": "Redécorateur"
             },
             "en": {
               "file": "generated-runner-programs/onr_proteus_093_redecorator-en-cd9046ab10732075.webp",
@@ -14532,8 +14532,8 @@
               "sha256": "d27788503dfe0b61ee003f8190f596fe4327ed0ae9667291a2ed915776354564"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_proteus_093_redecorator-fr-26a5d65bb4098aac.webp",
-              "sha256": "26a5d65bb4098aacee137da16a8f35c0352ca0feef57f09d40e9a708d47d0208"
+              "file": "generated-runner-programs/onr_proteus_093_redecorator-fr-b855d23e77ec1b9d.webp",
+              "sha256": "b855d23e77ec1b9de022ffe285a0dc1c4d506db5e5f12bb66947a8181a6d6ced"
             }
           },
           {
@@ -14553,8 +14553,8 @@
               "sha256": "7b2a2a544d37143f5e759797f3143cb9b2837c1c1162d85a5004dcd5f448bad1"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_proteus_094_scaldan-fr-c8c924b5f8fa525a.webp",
-              "sha256": "c8c924b5f8fa525ae5a99027c3cd22e97bf156a67c43299dbd40bae544a2e08d"
+              "file": "generated-runner-programs/onr_proteus_094_scaldan-fr-76e9f4eab3f1438f.webp",
+              "sha256": "76e9f4eab3f1438f4260c1e106a61f679c63d8c409e6befd68f3a3377abf7920"
             }
           },
           {
@@ -14563,7 +14563,7 @@
             "title": {
               "de": "Universalschlüssel",
               "en": "Skeleton Passkeys",
-              "fr": "Skeleton Passkeys"
+              "fr": "Passe-partout"
             },
             "en": {
               "file": "generated-runner-programs/onr_proteus_095_skeleton-passkeys-en-63c4333b241dcd0f.webp",
@@ -14574,8 +14574,8 @@
               "sha256": "e0d1d0c3622903526a75cbd9942288dbc30533921b99a64de4ed59eb4d8ccf01"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_proteus_095_skeleton-passkeys-fr-421840c51d409b1d.webp",
-              "sha256": "421840c51d409b1da4b70bfb8471ca5ce828c28dc648752765ca837bc761a30b"
+              "file": "generated-runner-programs/onr_proteus_095_skeleton-passkeys-fr-e0ae103c15bdd81d.webp",
+              "sha256": "e0ae103c15bdd81d950ac291d6a8783770c5c2f0af395d0682f14cff4fc665b3"
             }
           },
           {
@@ -14584,7 +14584,7 @@
             "title": {
               "de": "Schädelkappe",
               "en": "Skullcap",
-              "fr": "Skullcap"
+              "fr": "Calotte"
             },
             "en": {
               "file": "generated-runner-programs/onr_proteus_096_skullcap-en-543827089284f0d7.webp",
@@ -14595,8 +14595,8 @@
               "sha256": "8d81af5a398ad521a6c1f4d2226a613c4378376283322ad1bac793d07ce4230e"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_proteus_096_skullcap-fr-71c41998d3b5c5ed.webp",
-              "sha256": "71c41998d3b5c5ed7697e8c6c6c5c832dabb5ff54d32213c3b16079c15f62fab"
+              "file": "generated-runner-programs/onr_proteus_096_skullcap-fr-b3bfd0287718398c.webp",
+              "sha256": "b3bfd0287718398c93a7a966e5ee63bed53228c162b5002dfb1d3c3a844ac1de"
             }
           },
           {
@@ -14605,7 +14605,7 @@
             "title": {
               "de": "Steuereintreiber",
               "en": "Taxman",
-              "fr": "Taxman"
+              "fr": "Percepteur"
             },
             "en": {
               "file": "generated-runner-programs/onr_proteus_097_taxman-en-e06b285add1e96d4.webp",
@@ -14616,8 +14616,8 @@
               "sha256": "103bec1b49dfbcc24dde0b68eacb7f6788303d6e620c976258305ef756db216f"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_proteus_097_taxman-fr-ac4eb121d524e11a.webp",
-              "sha256": "ac4eb121d524e11a1fd73889b4e93f79dead5993ed01ebf569c595b344a99986"
+              "file": "generated-runner-programs/onr_proteus_097_taxman-fr-7f2d05c046ff63e8.webp",
+              "sha256": "7f2d05c046ff63e8d8ca690613277651411bc20c5669bf7d58885e59c4638c34"
             }
           },
           {
@@ -14637,8 +14637,8 @@
               "sha256": "949e178babbd39a95c780bbee393ba93f0b925f2f348a09333134109bfbe2e30"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_proteus_098_vienna-22-fr-02a06548e8b89660.webp",
-              "sha256": "02a06548e8b8966000f64d5192588dafe871d7c14b36b568d0ee633764ba8895"
+              "file": "generated-runner-programs/onr_proteus_098_vienna-22-fr-c9ca8c2fb7f23ce6.webp",
+              "sha256": "c9ca8c2fb7f23ce62d5904d95b4316eb3e3db20d23f5413682faa817826b609c"
             }
           },
           {
@@ -14647,7 +14647,7 @@
             "title": {
               "de": "Virenpipeline",
               "en": "Viral Pipeline",
-              "fr": "Viral Pipeline"
+              "fr": "Pipeline viral"
             },
             "en": {
               "file": "generated-runner-programs/onr_proteus_099_viral-pipeline-en-84f607bc29f57e3e.webp",
@@ -14658,8 +14658,8 @@
               "sha256": "2495d39e905bf6dcfcbb1518b13ce0b75fb84dadc4093e0f9688aa48ca00e5c8"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_proteus_099_viral-pipeline-fr-36a3850129d200b9.webp",
-              "sha256": "36a3850129d200b922005162b7c8439e842aad8c14a3eb3edacc31bafc156fad"
+              "file": "generated-runner-programs/onr_proteus_099_viral-pipeline-fr-fc2e31429f64c156.webp",
+              "sha256": "fc2e31429f64c156e0b1cbc7722bcaf83f5ba873340457624cd06090d623fb66"
             }
           },
           {
@@ -14668,7 +14668,7 @@
             "title": {
               "de": "Abrissbirne",
               "en": "Wrecking Ball",
-              "fr": "Wrecking Ball"
+              "fr": "Boule de démolition"
             },
             "en": {
               "file": "generated-runner-programs/onr_proteus_100_wrecking-ball-en-6f3d4f02ace09da0.webp",
@@ -14679,8 +14679,8 @@
               "sha256": "046f8271a4f83a3d0e2d4daf9e6958788ca95b152169026d0a9d3b0252713745"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_proteus_100_wrecking-ball-fr-a20748dad6df10f7.webp",
-              "sha256": "a20748dad6df10f7e7d00eafffa5bd372807cc31e13c03e4ddef04a13f317ab3"
+              "file": "generated-runner-programs/onr_proteus_100_wrecking-ball-fr-2fbde796dda373f8.webp",
+              "sha256": "2fbde796dda373f8afa8b1f9961d5efc6de89dd38a2c0ece2cb30a50a6fdbad3"
             }
           },
           {
@@ -15455,7 +15455,7 @@
             "title": {
               "de": "Kortikales Cybermodem",
               "en": "Cortical Cybermodem",
-              "fr": "Cortical Cybermodem"
+              "fr": "Cybermodem cortical"
             },
             "en": {
               "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-en-f10073beda770375.webp",
@@ -15466,8 +15466,8 @@
               "sha256": "8cd85cb872cde70c563a7ff51207b4d3d35074cb9842de3aa64e6cf6fe8d312b"
             },
             "fr": {
-              "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-fr-ff92abb4f6dcde43.webp",
-              "sha256": "ff92abb4f6dcde431cfa983f7072e0ff3824328ef981370710679f6b46421f5d"
+              "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-fr-7aa72a56079cdf15.webp",
+              "sha256": "7aa72a56079cdf1547caf6b1c2079c7bb9438bc1637c81b61ce3e7b4bb31c9e6"
             }
           },
           {
@@ -15476,7 +15476,7 @@
             "title": {
               "de": "Kortikale Stimulatoren",
               "en": "Cortical Stimulators",
-              "fr": "Cortical Stimulators"
+              "fr": "Stimulateurs corticaux"
             },
             "en": {
               "file": "generated-runner-hardware/onr_proteus_135_cortical-stimulators-en-0449a3840bbbbd9f.webp",
@@ -15487,8 +15487,8 @@
               "sha256": "b872d0d40362982234429960c170fcdfafb9719caca95f56a8013f51650d2588"
             },
             "fr": {
-              "file": "generated-runner-hardware/onr_proteus_135_cortical-stimulators-fr-d4c2ad05bbe54a8e.webp",
-              "sha256": "d4c2ad05bbe54a8e2c291a1e37a590a6b920f8245be9bf1814ee025270e6fdd3"
+              "file": "generated-runner-hardware/onr_proteus_135_cortical-stimulators-fr-ecf922a9bb464ae3.webp",
+              "sha256": "ecf922a9bb464ae37b6fdacd2dad4dd71056d5a78e9591f0aad1895517983933"
             }
           },
           {
@@ -15497,7 +15497,7 @@
             "title": {
               "de": "Das Deck",
               "en": "Deck, The",
-              "fr": "Deck, The"
+              "fr": "Le Deck"
             },
             "en": {
               "file": "generated-runner-hardware/onr_proteus_138_deck-the-en-755559ab0a28fc59.webp",
@@ -15508,8 +15508,8 @@
               "sha256": "5b9b9e0731ee095a4637721080553f4180c60933688cbae61ffa59d54b07d89b"
             },
             "fr": {
-              "file": "generated-runner-hardware/onr_proteus_138_deck-the-fr-b1256c874469f0cc.webp",
-              "sha256": "b1256c874469f0cc2503116453f66cea845a16682d97dd9cd94cab8f70518f83"
+              "file": "generated-runner-hardware/onr_proteus_138_deck-the-fr-6b7a2304f614f899.webp",
+              "sha256": "6b7a2304f614f8999177cee5374b7303e9ccf52fd6b4602fcdc39d95c8609d3d"
             }
           },
           {
@@ -15518,7 +15518,7 @@
             "title": {
               "de": "Eurocorpse-Spin-Chip",
               "en": "Eurocorpse (TM) Spin Chip",
-              "fr": "Eurocorpse (TM) Spin Chip"
+              "fr": "Puce Spin Eurocorpse™"
             },
             "en": {
               "file": "generated-runner-hardware/onr_proteus_139_eurocorpse-tm-spin-chip-en-06a294486bf8d527.webp",
@@ -15529,8 +15529,8 @@
               "sha256": "cafb4e51e84de12b90ea5cd5a2ffe59a5bfaae1fd5a96b74f5c0cc44f0d81ec0"
             },
             "fr": {
-              "file": "generated-runner-hardware/onr_proteus_139_eurocorpse-tm-spin-chip-fr-20f4119b28020dad.webp",
-              "sha256": "20f4119b28020dad72ee7622fdd024c9a70d66bdcc83de0ad6d94ffe90244885"
+              "file": "generated-runner-hardware/onr_proteus_139_eurocorpse-tm-spin-chip-fr-dca0cef08722f8b1.webp",
+              "sha256": "dca0cef08722f8b15d95b11ff6cc158e19578e69683a8d98a48158a30312ff02"
             }
           },
           {
@@ -15539,7 +15539,7 @@
             "title": {
               "de": "Lucidrine-Tropfinfusion",
               "en": "Lucidrine™ Drip Feed",
-              "fr": "Lucidrine™ Drip Feed"
+              "fr": "Perfusion de Lucidrine™"
             },
             "en": {
               "file": "generated-runner-hardware/onr_proteus_144_lucidrinetm-drip-feed-en-59d66eb1cb5d9d44.webp",
@@ -15550,8 +15550,8 @@
               "sha256": "c117ab189712754957444f5a595da9d36e2faa8d8a78ee0e874b8d90d8c83512"
             },
             "fr": {
-              "file": "generated-runner-hardware/onr_proteus_144_lucidrinetm-drip-feed-fr-bd3fcc31b1b9fc68.webp",
-              "sha256": "bd3fcc31b1b9fc682dfdf88ed486a9f727412d84572a3f77b3d3450f59d9134d"
+              "file": "generated-runner-hardware/onr_proteus_144_lucidrinetm-drip-feed-fr-da638da66e6d27f6.webp",
+              "sha256": "da638da66e6d27f69b0e4026e82cc8b7a9816edd391522640df913124b623191"
             }
           },
           {
@@ -15560,7 +15560,7 @@
             "title": {
               "de": "Sunburst-Schädelschnittstelle",
               "en": "Sunburst Cranial Interface",
-              "fr": "Sunburst Cranial Interface"
+              "fr": "Interface crânienne Sunburst"
             },
             "en": {
               "file": "generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-en-be79b5404806fb5b.webp",
@@ -15571,8 +15571,8 @@
               "sha256": "4d1a1b2fa4ead4776ce8bc808711d17756bbe5d175791d8160394c4bfb2c170c"
             },
             "fr": {
-              "file": "generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-fr-7521fb89fcdd7d49.webp",
-              "sha256": "7521fb89fcdd7d49db3478448fcb27f8301ded94357425dca83b323d2ba35402"
+              "file": "generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-fr-3971ab2cd34e71d7.webp",
+              "sha256": "3971ab2cd34e71d7160a9a50518c4e31797376fa84b339c7970e007351954fd2"
             }
           },
           {
@@ -16536,7 +16536,7 @@
             "title": {
               "de": "Flughafenschließfach",
               "en": "Airport Locker",
-              "fr": "Airport Locker"
+              "fr": "Consigne d’aéroport"
             },
             "en": {
               "file": "generated-runner-resources/onr_proteus_128_airport-locker-en-3ab867b5a219edff.webp",
@@ -16547,8 +16547,8 @@
               "sha256": "4eef5174d739b8a67385d94f5ac51564f5e30172186a4033d9854166cdefb6c1"
             },
             "fr": {
-              "file": "generated-runner-resources/onr_proteus_128_airport-locker-fr-38a6ef7e48544a53.webp",
-              "sha256": "38a6ef7e48544a5316d20fdeb2ed3a0f710b938d0b0f81a35348a8fd120aa6c4"
+              "file": "generated-runner-resources/onr_proteus_128_airport-locker-fr-eb3aff02f57dcb51.webp",
+              "sha256": "eb3aff02f57dcb511dbfa504b3b96b95106d487613144388ae604dc957408e05"
             }
           },
           {
@@ -16557,7 +16557,7 @@
             "title": {
               "de": "Hintertür zu Netwatch",
               "en": "Back Door to Netwatch",
-              "fr": "Back Door to Netwatch"
+              "fr": "Porte dérobée de Netwatch"
             },
             "en": {
               "file": "generated-runner-resources/onr_proteus_129_back-door-to-netwatch-en-bcee93ba88bbd866.webp",
@@ -16568,8 +16568,8 @@
               "sha256": "a258644285914187f68a4bf863422dee3c35c1abf2b1800fa4d0530ae2d35f55"
             },
             "fr": {
-              "file": "generated-runner-resources/onr_proteus_129_back-door-to-netwatch-fr-d0c0990e0fda848f.webp",
-              "sha256": "d0c0990e0fda848ff64421f81a17e5aa2b47b93a6db0155d7b8019fc930f169c"
+              "file": "generated-runner-resources/onr_proteus_129_back-door-to-netwatch-fr-e8d02d018a2d0d19.webp",
+              "sha256": "e8d02d018a2d0d197a161da1974e78472cdfece082fb41b3b38ed76fa6f3c1eb"
             }
           },
           {
@@ -16578,7 +16578,7 @@
             "title": {
               "de": "Hintertür zur Konkurrenz",
               "en": "Back Door to Rivals",
-              "fr": "Back Door to Rivals"
+              "fr": "Porte dérobée des rivaux"
             },
             "en": {
               "file": "generated-runner-resources/onr_proteus_130_back-door-to-rivals-en-8e1e1392bc7030dc.webp",
@@ -16589,8 +16589,8 @@
               "sha256": "2e0096f32d0a86430c5ceb982110c8ba5f2dcab06ca2ae385d286b26bbaffb02"
             },
             "fr": {
-              "file": "generated-runner-resources/onr_proteus_130_back-door-to-rivals-fr-54285713336fe49f.webp",
-              "sha256": "54285713336fe49f6bdae30a2ff108e3b3a519b96bfbad5df7c6ae388c984703"
+              "file": "generated-runner-resources/onr_proteus_130_back-door-to-rivals-fr-3ecabcb168ef4c6e.webp",
+              "sha256": "3ecabcb168ef4c6e8428dd9fbfebcdd81469701748708431c3a10b0188289dd9"
             }
           },
           {
@@ -16599,7 +16599,7 @@
             "title": {
               "de": "Pakt mit Viacox",
               "en": "Bargain with Viacox",
-              "fr": "Bargain with Viacox"
+              "fr": "Pacte avec Viacox"
             },
             "en": {
               "file": "generated-runner-resources/onr_proteus_131_bargain-with-viacox-en-792e500bd6620260.webp",
@@ -16610,8 +16610,8 @@
               "sha256": "8f9a4a7077ad1d56f950b8c59f41e921c03e68dead60eba78dd7ed42ccb1cf62"
             },
             "fr": {
-              "file": "generated-runner-resources/onr_proteus_131_bargain-with-viacox-fr-ae35c81e923a9e66.webp",
-              "sha256": "ae35c81e923a9e669abeb520cffe21375fa7a3971fa6565d707e8344753aaf31"
+              "file": "generated-runner-resources/onr_proteus_131_bargain-with-viacox-fr-1f3d2bd3526c0861.webp",
+              "sha256": "1f3d2bd3526c086127439b7f4c72de613b2f0beb9cce567699b4789b6ca5347d"
             }
           },
           {
@@ -16620,7 +16620,7 @@
             "title": {
               "de": "Unterschlupf",
               "en": "Bolt-Hole",
-              "fr": "Bolt-Hole"
+              "fr": "Refuge discret"
             },
             "en": {
               "file": "generated-runner-resources/onr_proteus_132_bolt-hole-en-3c9d50fb2015cb42.webp",
@@ -16631,8 +16631,8 @@
               "sha256": "433f00d07a68c4169daeb95fdd14d7d2aebda2ddf122441fffa2d473e8ee5cbb"
             },
             "fr": {
-              "file": "generated-runner-resources/onr_proteus_132_bolt-hole-fr-a84fe65206c3c08b.webp",
-              "sha256": "a84fe65206c3c08b32e15a897301fa73026afb7f0ac859bb6291a78ab0a82f2f"
+              "file": "generated-runner-resources/onr_proteus_132_bolt-hole-fr-7d5630252883cec0.webp",
+              "sha256": "7d5630252883cec0977bee23800224bcb1366a1baa03c95d0e082a7ead9eab29"
             }
           },
           {
@@ -16641,7 +16641,7 @@
             "title": {
               "de": "Chiba-Bankkonto",
               "en": "Chiba Bank Account",
-              "fr": "Chiba Bank Account"
+              "fr": "Compte bancaire de Chiba"
             },
             "en": {
               "file": "generated-runner-resources/onr_proteus_133_chiba-bank-account-en-1d92d05bd4dd5e52.webp",
@@ -16652,8 +16652,8 @@
               "sha256": "65739a69e82ecee17731374b2c3183985664212d88d5b981f9a0e63f929a69d4"
             },
             "fr": {
-              "file": "generated-runner-resources/onr_proteus_133_chiba-bank-account-fr-2da471560ee8799a.webp",
-              "sha256": "2da471560ee8799ae4e9cf52cbdcadc906a506535e9aff1eba79eead05bb33ac"
+              "file": "generated-runner-resources/onr_proteus_133_chiba-bank-account-fr-87193910d63a9ef5.webp",
+              "sha256": "87193910d63a9ef52a0c36af5591204f2e926f96df293e9369c72f653fd92445"
             }
           },
           {
@@ -16662,7 +16662,7 @@
             "title": {
               "de": "Credit-Unterwanderung",
               "en": "Credit Subversion",
-              "fr": "Credit Subversion"
+              "fr": "Sabotage des crédits"
             },
             "en": {
               "file": "generated-runner-resources/onr_proteus_136_credit-subversion-en-af0c2d1f2469c708.webp",
@@ -16673,8 +16673,8 @@
               "sha256": "4d693d98a1e768b3a9ca4f97a03b67098f228d8317a7ae1cb3bbf5d2b1741bd9"
             },
             "fr": {
-              "file": "generated-runner-resources/onr_proteus_136_credit-subversion-fr-f875024bbfb2d9de.webp",
-              "sha256": "f875024bbfb2d9de4af37e61501c9426c615db86005537c44feb9d72d3fb12e7"
+              "file": "generated-runner-resources/onr_proteus_136_credit-subversion-fr-ebd98f43d7257a8f.webp",
+              "sha256": "ebd98f43d7257a8f5b33d35cfe71110dbbe669b81f248db7db1d236e33f89b8f"
             }
           },
           {
@@ -16683,7 +16683,7 @@
             "title": {
               "de": "Tod von oben",
               "en": "Death from Above",
-              "fr": "Death from Above"
+              "fr": "La mort venue d’en haut"
             },
             "en": {
               "file": "generated-runner-resources/onr_proteus_137_death-from-above-en-c32080a0583bfa80.webp",
@@ -16694,8 +16694,8 @@
               "sha256": "4e6286051f5ed78171c22346c7a0be094f8043242ac05a930f73a5be4a4ace7a"
             },
             "fr": {
-              "file": "generated-runner-resources/onr_proteus_137_death-from-above-fr-7fbb1f8fc08b4b1f.webp",
-              "sha256": "7fbb1f8fc08b4b1f105e19ffd8c2bf35de6fe3b6f71c45fc048db4a029579c26"
+              "file": "generated-runner-resources/onr_proteus_137_death-from-above-fr-580a882c7f27cead.webp",
+              "sha256": "580a882c7f27cead23afbd1c3e1068c902c890a9c6da365296dccfd0f0623219"
             }
           },
           {
@@ -16704,7 +16704,7 @@
             "title": {
               "de": "Entbehrlicher Verwandter",
               "en": "Expendable Family Member",
-              "fr": "Expendable Family Member"
+              "fr": "Parent sacrifiable"
             },
             "en": {
               "file": "generated-runner-resources/onr_proteus_140_expendable-family-member-en-b04383aeb58a4674.webp",
@@ -16715,8 +16715,8 @@
               "sha256": "d94a536f186b90fac4fa4c0398bc97ae6b689ebd3a52cb203ee3762556706bc4"
             },
             "fr": {
-              "file": "generated-runner-resources/onr_proteus_140_expendable-family-member-fr-1f519cf7243735be.webp",
-              "sha256": "1f519cf7243735be98e7e0b8e1559a91de47bd457fba61e8f8d5fd14013b6c03"
+              "file": "generated-runner-resources/onr_proteus_140_expendable-family-member-fr-2f6dc2abf85071a5.webp",
+              "sha256": "2f6dc2abf85071a5d3f6a2c21776c2872264db3ad8795c960114d7445190ec63"
             }
           },
           {
@@ -16725,7 +16725,7 @@
             "title": {
               "de": "Auf zum Schlagabtausch",
               "en": "Get Ready to Rumble",
-              "fr": "Get Ready to Rumble"
+              "fr": "Place à la bagarre !"
             },
             "en": {
               "file": "generated-runner-resources/onr_proteus_141_get-ready-to-rumble-en-e9dd96a9b309f738.webp",
@@ -16736,8 +16736,8 @@
               "sha256": "ec1f038832cd8af09be523615d3a2f7424046ae383abf54adb6ad680296201af"
             },
             "fr": {
-              "file": "generated-runner-resources/onr_proteus_141_get-ready-to-rumble-fr-2310f97c0163ace8.webp",
-              "sha256": "2310f97c0163ace8d617dd160224c967a459be512143c6f5b09f15a6b582f85f"
+              "file": "generated-runner-resources/onr_proteus_141_get-ready-to-rumble-fr-43f8f6ce2890d728.webp",
+              "sha256": "43f8f6ce2890d7288ccffe56906d600ca5cf45740810a994bd493fa4aae1d908"
             }
           },
           {
@@ -16746,7 +16746,7 @@
             "title": {
               "de": "HQ-Maulwurf",
               "en": "HQ Mole",
-              "fr": "HQ Mole"
+              "fr": "Taupe du HQ"
             },
             "en": {
               "file": "generated-runner-resources/onr_proteus_142_hq-mole-en-b8def3fe5ea833ef.webp",
@@ -16757,8 +16757,8 @@
               "sha256": "b0080a663a249bda36f0d4459d8b4f7be27041f6eaedfc13dfc34300e77c52b2"
             },
             "fr": {
-              "file": "generated-runner-resources/onr_proteus_142_hq-mole-fr-65da3723044c8c41.webp",
-              "sha256": "65da3723044c8c411d8b14b5c1146b65a5168d900b905c4dddfa47ccc1bd8e20"
+              "file": "generated-runner-resources/onr_proteus_142_hq-mole-fr-57c7b340347517f9.webp",
+              "sha256": "57c7b340347517f953f0417350ce964730067963c09fc8a0e3907778e08566ce"
             }
           },
           {
@@ -16767,7 +16767,7 @@
             "title": {
               "de": "Befreites Sparkonto",
               "en": "Liberated Savings Account",
-              "fr": "Liberated Savings Account"
+              "fr": "Épargne libérée"
             },
             "en": {
               "file": "generated-runner-resources/onr_proteus_143_liberated-savings-account-en-07b0f54ff2cb7b0e.webp",
@@ -16778,8 +16778,8 @@
               "sha256": "c18cee81ed8d94cc3e91ce18ba79ccc7a23c6b91a9dbff426f3b49cd07c7e8c2"
             },
             "fr": {
-              "file": "generated-runner-resources/onr_proteus_143_liberated-savings-account-fr-a21d0f1b13375fbe.webp",
-              "sha256": "a21d0f1b13375fbe64d6f16efbeb1f4671f935423fe72970c0213c02886be969"
+              "file": "generated-runner-resources/onr_proteus_143_liberated-savings-account-fr-66651c7d3e394477.webp",
+              "sha256": "66651c7d3e3944779d9a8b7ab0b5a8f3d6aa11e2eddc9b2dc170f7c3bfaccd7b"
             }
           },
           {
@@ -16788,7 +16788,7 @@
             "title": {
               "de": "Söldner-Subauftrag",
               "en": "Mercenary Subcontract",
-              "fr": "Mercenary Subcontract"
+              "fr": "Contrat de mercenaires"
             },
             "en": {
               "file": "generated-runner-resources/onr_proteus_145_mercenary-subcontract-en-4ece4bd440607c37.webp",
@@ -16799,8 +16799,8 @@
               "sha256": "c08475f3b529872163b876b23ce878a46ed2176c09790fdf183a5abc500da00b"
             },
             "fr": {
-              "file": "generated-runner-resources/onr_proteus_145_mercenary-subcontract-fr-f14d9c7cd6b0833a.webp",
-              "sha256": "f14d9c7cd6b0833a6898fc533fdcdab87ba7f7d16a38906c042d40d96f44ce3d"
+              "file": "generated-runner-resources/onr_proteus_145_mercenary-subcontract-fr-c6c5549357dbae33.webp",
+              "sha256": "c6c5549357dbae337887bbbdcf3a4a78a5e6dc3c1191da83b15ca8b645705fe4"
             }
           },
           {
@@ -16809,7 +16809,7 @@
             "title": {
               "de": "Gezielte Bestechung",
               "en": "Precision Bribery",
-              "fr": "Precision Bribery"
+              "fr": "Pot-de-vin ciblé"
             },
             "en": {
               "file": "generated-runner-resources/onr_proteus_146_precision-bribery-en-546e70ff1384844a.webp",
@@ -16820,8 +16820,8 @@
               "sha256": "9db9fad473bee0042d234656c7ac3577b5dbffff3fbf2f768ba6fca99d46c7c0"
             },
             "fr": {
-              "file": "generated-runner-resources/onr_proteus_146_precision-bribery-fr-61085bb3156c954c.webp",
-              "sha256": "61085bb3156c954c06461ac49f7852d6946a3b19dad44354b3afd1494a94d1cb"
+              "file": "generated-runner-resources/onr_proteus_146_precision-bribery-fr-df8f1896b6685ccc.webp",
+              "sha256": "df8f1896b6685ccc2a5a01c542bb9e9651be78eaf24946992fbda44b736f0346"
             }
           },
           {
@@ -16830,7 +16830,7 @@
             "title": {
               "de": "F&E-Maulwurf",
               "en": "R&D Mole",
-              "fr": "R&D Mole"
+              "fr": "Taupe de la R&D"
             },
             "en": {
               "file": "generated-runner-resources/onr_proteus_147_r-and-d-mole-en-6b96c23f256322dc.webp",
@@ -16841,8 +16841,8 @@
               "sha256": "924d77015189ccc6eff50b1b8aaa70fa69be09ddf41decfedc5f567a449ddc43"
             },
             "fr": {
-              "file": "generated-runner-resources/onr_proteus_147_r-and-d-mole-fr-6147dd36fb47492b.webp",
-              "sha256": "6147dd36fb47492b860736761e9f967d98d4f2f7cbfebf9807c9a4fa19a45097"
+              "file": "generated-runner-resources/onr_proteus_147_r-and-d-mole-fr-4b2875b2765c4f8f.webp",
+              "sha256": "4b2875b2765c4f8fe6d83b6e29eca2676d7c5cc9b9090871e1453fc2ffbe3788"
             }
           },
           {
@@ -16851,7 +16851,7 @@
             "title": {
               "de": "Runner-Sensei",
               "en": "Runner Sensei",
-              "fr": "Runner Sensei"
+              "fr": "Sensei des Runners"
             },
             "en": {
               "file": "generated-runner-resources/onr_proteus_148_runner-sensei-en-103f825d10d5857c.webp",
@@ -16862,8 +16862,8 @@
               "sha256": "e07bfc36e4bf64339c370c2e463db8730c6a206e98e651b1798ba541fcc49fb6"
             },
             "fr": {
-              "file": "generated-runner-resources/onr_proteus_148_runner-sensei-fr-1fde5de18e6542f3.webp",
-              "sha256": "1fde5de18e6542f376c60f306210e19274f8ec80b4a9466697c836a01416be0e"
+              "file": "generated-runner-resources/onr_proteus_148_runner-sensei-fr-0d2565df6bd7eaf9.webp",
+              "sha256": "0d2565df6bd7eaf91965b0fc8512f30a98c11ef7538ecd93f694dc8e33a95896"
             }
           },
           {
@@ -16872,7 +16872,7 @@
             "title": {
               "de": "Simulakrum",
               "en": "Simulacrum",
-              "fr": "Simulacrum"
+              "fr": "Simulacre"
             },
             "en": {
               "file": "generated-runner-resources/onr_proteus_149_simulacrum-en-40c75df6da0a52f2.webp",
@@ -16883,8 +16883,8 @@
               "sha256": "f465fcb19fd13e5d41d4c3db39a168fba485f220530b5c3da1744b50a1af15db"
             },
             "fr": {
-              "file": "generated-runner-resources/onr_proteus_149_simulacrum-fr-0122d9ecbccb64a9.webp",
-              "sha256": "0122d9ecbccb64a96ce00cf0b8f779e9c9ec2beefd2ad553fc2fb39f09cffa89"
+              "file": "generated-runner-resources/onr_proteus_149_simulacrum-fr-da2d8b6f4cb5c4c9.webp",
+              "sha256": "da2d8b6f4cb5c4c95b36fd070420bb16ab4514f9fbc357953bb4731249d5971d"
             }
           },
           {
@@ -16893,7 +16893,7 @@
             "title": {
               "de": "Streetware-Vertrieb",
               "en": "Streetware Distributor",
-              "fr": "Streetware Distributor"
+              "fr": "Distributeur de streetware"
             },
             "en": {
               "file": "generated-runner-resources/onr_proteus_150_streetware-distributor-en-dfc5751e9acbe64b.webp",
@@ -16904,8 +16904,8 @@
               "sha256": "591993f56a886b0fc61bf270cc59c7af531cc77b51768224f0550b1eb4a849bc"
             },
             "fr": {
-              "file": "generated-runner-resources/onr_proteus_150_streetware-distributor-fr-b9c99003e239daaa.webp",
-              "sha256": "b9c99003e239daaa10fa5313d22f22b2708341eecaf367918f2273c9c5884ea3"
+              "file": "generated-runner-resources/onr_proteus_150_streetware-distributor-fr-65cfc3fa5eae3bde.webp",
+              "sha256": "65cfc3fa5eae3bde9b8754a4bf7855b52196d4325ac2e8a9c032d07d5916e60a"
             }
           },
           {
@@ -16914,7 +16914,7 @@
             "title": {
               "de": "Schweizer Bankkonto",
               "en": "Swiss Bank Account",
-              "fr": "Swiss Bank Account"
+              "fr": "Compte bancaire suisse"
             },
             "en": {
               "file": "generated-runner-resources/onr_proteus_152_swiss-bank-account-en-d5020dc0d1d4b078.webp",
@@ -16925,8 +16925,8 @@
               "sha256": "60facd23d877a80000f8933d06ae954be92a3944187039e844ed951eb6a27482"
             },
             "fr": {
-              "file": "generated-runner-resources/onr_proteus_152_swiss-bank-account-fr-7af2aebf73139229.webp",
-              "sha256": "7af2aebf73139229acc19e3371563832c445922bce711152a0bdd0d40cb68b5d"
+              "file": "generated-runner-resources/onr_proteus_152_swiss-bank-account-fr-68785c05f4164d45.webp",
+              "sha256": "68785c05f4164d4507a65f686bd6f4f5cc443b048e30028855e56604c0064b66"
             }
           },
           {
@@ -16935,7 +16935,7 @@
             "title": {
               "de": "Zeit zum Kassieren",
               "en": "Time to Collect",
-              "fr": "Time to Collect"
+              "fr": "L’heure d’encaisser"
             },
             "en": {
               "file": "generated-runner-resources/onr_proteus_153_time-to-collect-en-d9e6db748933a890.webp",
@@ -16946,8 +16946,8 @@
               "sha256": "c08d8006a782be3b05147de5b58512bb9ae3f10e78c7799fe743ad332ef29c00"
             },
             "fr": {
-              "file": "generated-runner-resources/onr_proteus_153_time-to-collect-fr-e35eb22d96f26e6f.webp",
-              "sha256": "e35eb22d96f26e6ff7c39711a647fff03b8765948c79edee8b03ed8436c21783"
+              "file": "generated-runner-resources/onr_proteus_153_time-to-collect-fr-3f625c631b6372da.webp",
+              "sha256": "3f625c631b6372dae9d5cae3d96280dd657914b8532903263ecd1bc2a47cca41"
             }
           },
           {
@@ -16956,7 +16956,7 @@
             "title": {
               "de": "Verkabelte Vermittlung",
               "en": "Wired Switchboard",
-              "fr": "Wired Switchboard"
+              "fr": "Standard câblé"
             },
             "en": {
               "file": "generated-runner-resources/onr_proteus_154_wired-switchboard-en-8c448638ac5959b6.webp",
@@ -16967,8 +16967,8 @@
               "sha256": "5e5d5b4d22a8452f7677cde96472fa1931f3daa64e709c65656b87f87b97016c"
             },
             "fr": {
-              "file": "generated-runner-resources/onr_proteus_154_wired-switchboard-fr-64dc7b62fbcfcbb7.webp",
-              "sha256": "64dc7b62fbcfcbb7c25184db457781c1b3f637d8a15ee80e4f70abdc15a94c12"
+              "file": "generated-runner-resources/onr_proteus_154_wired-switchboard-fr-af598679e1daec60.webp",
+              "sha256": "af598679e1daec607dd718b9b32ad97f3eef0eb5ca25e9c99eca92ae5fd20407"
             }
           },
           {
@@ -18112,15 +18112,15 @@
             "title": {
               "de": "Gehirnwäsche",
               "en": "Brain Wash",
-              "fr": "Brain Wash"
+              "fr": "Lavage de cerveau"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_011_brain-wash-en-789a8d00514a5456.webp",
               "sha256": "789a8d00514a54563cb5131407f4057d7e417b3491645c21a8feb748c26fdb53"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_011_brain-wash-fr-2e5390d81ab89dc6.webp",
-              "sha256": "2e5390d81ab89dc64ed6823ca4a72b4793e2b7eab6dc6d7f03967e207b7c67ca"
+              "file": "generated-corporation-ice/onr_proteus_011_brain-wash-fr-ec7e0229610459af.webp",
+              "sha256": "ec7e0229610459afb6b4461227866ad7d7468525af89d45dd105416e7a8f19b0"
             }
           },
           {
@@ -18129,15 +18129,15 @@
             "title": {
               "de": "Insektenfalle",
               "en": "Bug Zapper",
-              "fr": "Bug Zapper"
+              "fr": "Tue-insectes"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_012_bug-zapper-en-d255cd8689f5140f.webp",
               "sha256": "d255cd8689f5140f85e036645672da986f912ad31e9c2c703aeb75a8e817c6d1"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_012_bug-zapper-fr-578d8573bc0ed1d4.webp",
-              "sha256": "578d8573bc0ed1d428e48836daaca8219df0195682acb6115dc2ebddaf864274"
+              "file": "generated-corporation-ice/onr_proteus_012_bug-zapper-fr-ab2e9c98ad1dca2d.webp",
+              "sha256": "ab2e9c98ad1dca2d30680969aa87a06ffb3ca89f1cfe1ee489c2eaba53f96295"
             }
           },
           {
@@ -18146,15 +18146,15 @@
             "title": {
               "de": "Karyatide",
               "en": "Caryatid",
-              "fr": "Caryatid"
+              "fr": "Cariatide"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_013_caryatid-en-6b02b30bb0b29c5f.webp",
               "sha256": "6b02b30bb0b29c5f8af9e3d798dac2f100188ea548fdaccbcdbb142dc6d5ae8c"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_013_caryatid-fr-aa03c7739ec60c17.webp",
-              "sha256": "aa03c7739ec60c1746ae0b69cc6fd583f75966d174640964aa8cf9f6bfedc995"
+              "file": "generated-corporation-ice/onr_proteus_013_caryatid-fr-d60fdb1d94476e63.webp",
+              "sha256": "d60fdb1d94476e63a173a04680af59f1ff456765a3597e8f4b1316e89938afb6"
             }
           },
           {
@@ -18170,8 +18170,8 @@
               "sha256": "09d59cc22ac495cd0cb3443897414c55524b689595188bbd60bc83739d3a7763"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_014_chihuahua-fr-7d2e9e21bd9de944.webp",
-              "sha256": "7d2e9e21bd9de944b33d8cd787f7cc2568dba8e25592543bc153ca94255e420c"
+              "file": "generated-corporation-ice/onr_proteus_014_chihuahua-fr-06e94a40d4f1bd4c.webp",
+              "sha256": "06e94a40d4f1bd4ce2485b0139e3ce27ba66892401a5c8950c6ff21d65bf7622"
             }
           },
           {
@@ -18180,15 +18180,15 @@
             "title": {
               "de": "Oberst Fehlschlag",
               "en": "Colonel Failure",
-              "fr": "Colonel Failure"
+              "fr": "Colonel Fiasco"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_015_colonel-failure-en-df26caa8afdbdc24.webp",
               "sha256": "df26caa8afdbdc248cfc1b8fcd756f76be59296965164cc9fa2e8afa8eaa1fcd"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_015_colonel-failure-fr-901db43c7f32db29.webp",
-              "sha256": "901db43c7f32db29170c01ccea5e2172a1d7095aae695e606a4df213f2bae17b"
+              "file": "generated-corporation-ice/onr_proteus_015_colonel-failure-fr-4360121dc2feee30.webp",
+              "sha256": "4360121dc2feee3014cf7bec77621765161c008aabfaa05219edd7d1c02bf653"
             }
           },
           {
@@ -18204,8 +18204,8 @@
               "sha256": "e2ab308fee4bb3fd4b1b5dcc6ddc3ef6e6340f3ebe4c8a38a4ffa4028010fed7"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_016_coyote-fr-d123052351f177ef.webp",
-              "sha256": "d123052351f177ef97964ea39e6d406d9bcaad54c239c1278285642e66bd8f45"
+              "file": "generated-corporation-ice/onr_proteus_016_coyote-fr-e2d4b704e65f518d.webp",
+              "sha256": "e2d4b704e65f518dde0bf454ac9de35dba8e85b81dbf4d1da8d7652fa6a9dd8a"
             }
           },
           {
@@ -18214,15 +18214,15 @@
             "title": {
               "de": "Creditblöcke",
               "en": "Credit Blocks",
-              "fr": "Credit Blocks"
+              "fr": "Blocs de crédits"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_017_credit-blocks-en-aa896155427649bc.webp",
               "sha256": "aa896155427649bcc0c62878e12ef1b3deb7a8723dec933eca135c5e907a693e"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_017_credit-blocks-fr-892236c82b20fb2a.webp",
-              "sha256": "892236c82b20fb2ad37910953e0cdbe5dff739224acafe48ed1159bef47100a3"
+              "file": "generated-corporation-ice/onr_proteus_017_credit-blocks-fr-0df5fd8d0a1d3fc5.webp",
+              "sha256": "0df5fd8d0a1d3fc5ceb574ed6a7a49648d76b18f0eba4126c921dec5bcfd68ac"
             }
           },
           {
@@ -18231,15 +18231,15 @@
             "title": {
               "de": "Datenwabe",
               "en": "Datacomb",
-              "fr": "Datacomb"
+              "fr": "Alvéoles de données"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_018_datacomb-en-2fcba939bdb2561d.webp",
               "sha256": "2fcba939bdb2561d387da62181f1605cb1132efb57ce8c718b6e9b23af31e177"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_018_datacomb-fr-14736fb569299149.webp",
-              "sha256": "14736fb569299149b5501b94d5191bc9bf58a2646333ab805714a0d6e126bd5c"
+              "file": "generated-corporation-ice/onr_proteus_018_datacomb-fr-5dca63baae5f453c.webp",
+              "sha256": "5dca63baae5f453ca2f2c34b8264c0d81c857a8e243dfd487dc8d889991549cb"
             }
           },
           {
@@ -18248,15 +18248,15 @@
             "title": {
               "de": "Todesjojo",
               "en": "Death Yo-Yo",
-              "fr": "Death Yo-Yo"
+              "fr": "Yoyo de la mort"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_019_death-yo-yo-en-fbdd6f7681415669.webp",
               "sha256": "fbdd6f7681415669055357ca48392f0d9e6329b0ce257b96a2d3dc2af4e4dddb"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_019_death-yo-yo-fr-154bdca92ca9cf17.webp",
-              "sha256": "154bdca92ca9cf176303f481a4d0af97d42eae2d13c745878dc9fa81bd27548c"
+              "file": "generated-corporation-ice/onr_proteus_019_death-yo-yo-fr-d81235469d8691b5.webp",
+              "sha256": "d81235469d8691b5773cfd9c15b6a6ba282758b4966c6e29154dd24fea99bc05"
             }
           },
           {
@@ -18272,8 +18272,8 @@
               "sha256": "d4fe438a3702eefb9f60e571c5724d2c66e18614adcaa92e60cb163c16f1f335"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_020_digiconda-fr-ed45b01bcdbdcb11.webp",
-              "sha256": "ed45b01bcdbdcb11d980ebd1fe527723884a353c5decc20826c1bb095f0bf3d0"
+              "file": "generated-corporation-ice/onr_proteus_020_digiconda-fr-94600506a2f98425.webp",
+              "sha256": "94600506a2f9842548648faf817b2a03c6504b803e4cbc9a21752685a6c2256e"
             }
           },
           {
@@ -18282,15 +18282,15 @@
             "title": {
               "de": "Hunderudel",
               "en": "Dog Pile",
-              "fr": "Dog Pile"
+              "fr": "Meute à l’assaut"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_021_dog-pile-en-787dca254e6e8355.webp",
               "sha256": "787dca254e6e8355a66b729bb17c6ae7213dae77487f740266148c0d46a6d21a"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_021_dog-pile-fr-5e04739a817df510.webp",
-              "sha256": "5e04739a817df510cabcb7ba4a9ccba56305bb19013fea3479432dd21f96c4b6"
+              "file": "generated-corporation-ice/onr_proteus_021_dog-pile-fr-d138a1f438425c23.webp",
+              "sha256": "d138a1f438425c2329d39d8a305fa0600748d70f2a2bdd8ecde03ddb336a51cf"
             }
           },
           {
@@ -18299,15 +18299,15 @@
             "title": {
               "de": "Essensschlacht",
               "en": "Food Fight",
-              "fr": "Food Fight"
+              "fr": "Bataille de nourriture"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_022_food-fight-en-9d4489efdd47acb4.webp",
               "sha256": "9d4489efdd47acb4227b44f10b44e430ffe23b216208ebf254df1212a3d9ef38"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_022_food-fight-fr-b3643729044f8f12.webp",
-              "sha256": "b3643729044f8f126af8d3b035e2f7a1ab7e38cc9c526ffe2603431d65a68cbf"
+              "file": "generated-corporation-ice/onr_proteus_022_food-fight-fr-4742985afb736a49.webp",
+              "sha256": "4742985afb736a499d233cded5cbb1eb607908d66d5ac90ebacc00a4706a9186"
             }
           },
           {
@@ -18316,15 +18316,15 @@
             "title": {
               "de": "Galatea",
               "en": "Galatea",
-              "fr": "Galatea"
+              "fr": "Galatée"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_023_galatea-en-af80fca9b3282ddb.webp",
               "sha256": "af80fca9b3282ddb8147fa952f7c2941b8490cf03e324cdc74f14559bc5acb25"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_023_galatea-fr-920b9c51e2b87981.webp",
-              "sha256": "920b9c51e2b87981beead3027a614d43bd2b717e60bc2fa52cbb70cfdc8efa25"
+              "file": "generated-corporation-ice/onr_proteus_023_galatea-fr-77b5259a562a77ef.webp",
+              "sha256": "77b5259a562a77ef90141e2fcffcf32fcc0af2ddde19121e5601763cd096c8b6"
             }
           },
           {
@@ -18333,15 +18333,15 @@
             "title": {
               "de": "Torhüter",
               "en": "Gatekeeper",
-              "fr": "Gatekeeper"
+              "fr": "Gardien du seuil"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_024_gatekeeper-en-1c1c5c2cb78142c4.webp",
               "sha256": "1c1c5c2cb78142c4d2419328522d894fa7236441a4fa698a1d0fbe50c835c975"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_024_gatekeeper-fr-084099941dbd3032.webp",
-              "sha256": "084099941dbd303244ac7a65b2de0de9541d97f4bd6c9ab5f61d5805ca5b4231"
+              "file": "generated-corporation-ice/onr_proteus_024_gatekeeper-fr-d212b9ab86676651.webp",
+              "sha256": "d212b9ab866766512e9bcd47194dae61a2b1d9dccad1e9805578f44bf8301b2c"
             }
           },
           {
@@ -18350,15 +18350,15 @@
             "title": {
               "de": "Lenkrakete",
               "en": "Homing Missile",
-              "fr": "Homing Missile"
+              "fr": "Missile autoguidé"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_025_homing-missile-en-fa7067b07f1fd56e.webp",
               "sha256": "fa7067b07f1fd56edf1ccce8c6344161de457314b3244bbfc2639cc172692a82"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_025_homing-missile-fr-ead6d4d8226d6066.webp",
-              "sha256": "ead6d4d8226d606638e8591bdbb218dcb7a1d164ab5092158c908ef4c5592da7"
+              "file": "generated-corporation-ice/onr_proteus_025_homing-missile-fr-061bd189255a9a76.webp",
+              "sha256": "061bd189255a9a76ce4bf2de78f3dbae6d59b44a6e2de604c308bec15612d51c"
             }
           },
           {
@@ -18367,15 +18367,15 @@
             "title": {
               "de": "Jagdmeute",
               "en": "Hunting Pack",
-              "fr": "Hunting Pack"
+              "fr": "Meute de chasse"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_026_hunting-pack-en-9c8b98c35ad6326b.webp",
               "sha256": "9c8b98c35ad6326b0c1556ad1f3da972a1663f3fa0e646ef8f95874c6d77f8ea"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_026_hunting-pack-fr-8dd50d5f2d3f6254.webp",
-              "sha256": "8dd50d5f2d3f6254d7f98b24a2cf0f2a1352029ac8c163a6e23297cd68fb1fe1"
+              "file": "generated-corporation-ice/onr_proteus_026_hunting-pack-fr-beebc117e21110e3.webp",
+              "sha256": "beebc117e21110e3c4632fe57781b90629d7fb9b8a0879f6a611efd9ad0d1579"
             }
           },
           {
@@ -18391,8 +18391,8 @@
               "sha256": "83bcbac6710f86ab84c15bcc2994d87a9dcf6141d31f682468ceab53cff8292e"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_027_iceberg-fr-213e8105148b16a7.webp",
-              "sha256": "213e8105148b16a7be21125691c687f2f25839dd038d1c06a5e94ddcc809952b"
+              "file": "generated-corporation-ice/onr_proteus_027_iceberg-fr-55a73b984efdfd6d.webp",
+              "sha256": "55a73b984efdfd6d9db51a790143424dafbc4cff79a01c866f66281a0331df4a"
             }
           },
           {
@@ -18401,15 +18401,15 @@
             "title": {
               "de": "Kleine Arkana",
               "en": "Lesser Arcana",
-              "fr": "Lesser Arcana"
+              "fr": "Arcanes mineurs"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_028_lesser-arcana-en-0fe108fa5f376c95.webp",
               "sha256": "0fe108fa5f376c95ea29ca6e02afccd2bcd5e092b383c8a56e64d6c2725b86a9"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_028_lesser-arcana-fr-467cd499fad6550a.webp",
-              "sha256": "467cd499fad6550ae38b3093d03228457d5f89449a59d542c8566c18f4ed585b"
+              "file": "generated-corporation-ice/onr_proteus_028_lesser-arcana-fr-4e05a57ff43133c2.webp",
+              "sha256": "4e05a57ff43133c267c2c30af5b6917539b0f28d9c127ccdb7db7c5f7326f815"
             }
           },
           {
@@ -18418,15 +18418,15 @@
             "title": {
               "de": "Marionette",
               "en": "Marionette",
-              "fr": "Marionette"
+              "fr": "Marionnette"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_029_marionette-en-5447e5dead9db483.webp",
               "sha256": "5447e5dead9db483915f624c8810212d256dc41cdceb4402de5b5842ead0a096"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_029_marionette-fr-8b64ffe85625be14.webp",
-              "sha256": "8b64ffe85625be14461c430ff3ccd0a6725bf1cc78463707755b5630bbf30390"
+              "file": "generated-corporation-ice/onr_proteus_029_marionette-fr-5e0504920c01e870.webp",
+              "sha256": "5e0504920c01e870d895859185fb348e05d190604e6017e6a9c338d1c2ab2e3f"
             }
           },
           {
@@ -18435,15 +18435,15 @@
             "title": {
               "de": "Drahtzieher",
               "en": "Mastermind",
-              "fr": "Mastermind"
+              "fr": "Tireur de ficelles"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_030_mastermind-en-0a082aaf7a4f00c0.webp",
               "sha256": "0a082aaf7a4f00c05715e910595c71bbe88676f804841b953542f17a78a7ad09"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_030_mastermind-fr-ab6725102b8e8dae.webp",
-              "sha256": "ab6725102b8e8dae55ba99c3222d6eefa838ec136b8d2754555ac3fdb9018879"
+              "file": "generated-corporation-ice/onr_proteus_030_mastermind-fr-794174c437ba831c.webp",
+              "sha256": "794174c437ba831ca86759273f025f9ae8a5f93889ab7d9df910ecc0fc5875b4"
             }
           },
           {
@@ -18452,15 +18452,15 @@
             "title": {
               "de": "Minotaurus",
               "en": "Minotaur",
-              "fr": "Minotaur"
+              "fr": "Minotaure"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_031_minotaur-en-8fef6b30bb6b4391.webp",
               "sha256": "8fef6b30bb6b4391442a1b34a5cbb7f52d8f29e929babf99571e65596e15e460"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_031_minotaur-fr-a6a46433dbd0eca1.webp",
-              "sha256": "a6a46433dbd0eca1617cc028bc608abab34434b1e26860ac29b71fc2421ceb37"
+              "file": "generated-corporation-ice/onr_proteus_031_minotaur-fr-658924a1f2a13986.webp",
+              "sha256": "658924a1f2a1398690ed431c9b0923ad1ca6acc09716230315e3fb4bf6121f89"
             }
           },
           {
@@ -18469,15 +18469,15 @@
             "title": {
               "de": "Trügerische Zugriffsmenüs",
               "en": "Misleading Access Menus",
-              "fr": "Misleading Access Menus"
+              "fr": "Menus d’accès trompeurs"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_032_misleading-access-menus-en-a51ae53a2dc394be.webp",
               "sha256": "a51ae53a2dc394be9f15d34685a008afe53b19d0debebbdca8ac48de95729cb3"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_032_misleading-access-menus-fr-6b48beae6994e09f.webp",
-              "sha256": "6b48beae6994e09f154c721cf5520b064d1406285defd20f708afe0d66bb422b"
+              "file": "generated-corporation-ice/onr_proteus_032_misleading-access-menus-fr-97b4d85a325dc46e.webp",
+              "sha256": "97b4d85a325dc46e37a89c5296998e552af290de22f26b0941e96b8610ae532c"
             }
           },
           {
@@ -18486,15 +18486,15 @@
             "title": {
               "de": "Mobile Barrikade",
               "en": "Mobile Barricade",
-              "fr": "Mobile Barricade"
+              "fr": "Barricade mobile"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_033_mobile-barricade-en-92903619b8164d70.webp",
               "sha256": "92903619b8164d70781f83a48543ecdcbfba35e29db7a9fe783b4a2ff8fa1d65"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_033_mobile-barricade-fr-a53cb7dfbc550059.webp",
-              "sha256": "a53cb7dfbc550059a1a8241199acf42a43fb00d59ce29d3d6efe2c92aea3ed48"
+              "file": "generated-corporation-ice/onr_proteus_033_mobile-barricade-fr-f9cb89bf306f868f.webp",
+              "sha256": "f9cb89bf306f868f547ede65260438e9bb98c06cc2f86d07349d6abea9571d5e"
             }
           },
           {
@@ -18503,15 +18503,15 @@
             "title": {
               "de": "Rätselsteller",
               "en": "Riddler",
-              "fr": "Riddler"
+              "fr": "Poseur d’énigmes"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_034_riddler-en-9fc3edcb1db80991.webp",
               "sha256": "9fc3edcb1db8099173e0cff8172a69a6b305d23c3f4df609d38f280f7528bd65"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_034_riddler-fr-d556fe2343496f6e.webp",
-              "sha256": "d556fe2343496f6e27e1327851fe6d26a0efe55b67a0ff419d17093d6e27c522"
+              "file": "generated-corporation-ice/onr_proteus_034_riddler-fr-b573ce90c698567e.webp",
+              "sha256": "b573ce90c698567e5dc9a7a296ced1875854e5921bfd4ec69107c12e7832316a"
             }
           },
           {
@@ -18520,15 +18520,15 @@
             "title": {
               "de": "Straßensperre",
               "en": "Roadblock",
-              "fr": "Roadblock"
+              "fr": "Barrage routier"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_035_roadblock-en-4b4aa039a7fcd38b.webp",
               "sha256": "4b4aa039a7fcd38b83cf3519cc62dc050bfa28dc267254c5e4fae3abb0c5965b"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_035_roadblock-fr-add7e99825462ab9.webp",
-              "sha256": "add7e99825462ab98ad3fd8db1a53b6437ede88365afe621c0935f4cc5de555e"
+              "file": "generated-corporation-ice/onr_proteus_035_roadblock-fr-5355e90d71366de4.webp",
+              "sha256": "5355e90d71366de4c39b5f99073fab5f0c763ef5dfc949911ec04b3c6585f079"
             }
           },
           {
@@ -18537,15 +18537,15 @@
             "title": {
               "de": "Sandsturm",
               "en": "Sandstorm",
-              "fr": "Sandstorm"
+              "fr": "Tempête de sable"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_036_sandstorm-en-6ad6d2d985f7bb48.webp",
               "sha256": "6ad6d2d985f7bb4829911940f6964081b3a80154bc944abeab7102b7c1588e36"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_036_sandstorm-fr-cccbbb077b13b6fb.webp",
-              "sha256": "cccbbb077b13b6fbb5421b7ebb9a3b24824a4413d0aedd04dd9084ae04a9799e"
+              "file": "generated-corporation-ice/onr_proteus_036_sandstorm-fr-e7e19cc0a769878d.webp",
+              "sha256": "e7e19cc0a769878d8323eb8701c3c50c55f6d8a16ef12e26300682f879c4b9b0"
             }
           },
           {
@@ -18554,15 +18554,15 @@
             "title": {
               "de": "Baugerüst",
               "en": "Scaffolding",
-              "fr": "Scaffolding"
+              "fr": "Échafaudage"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_037_scaffolding-en-afef5f864fd30e6a.webp",
               "sha256": "afef5f864fd30e6a568e398c5685743fc1b64982a9a324f1576b2a52667fa34b"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_037_scaffolding-fr-dbd5ddd1431b6fdd.webp",
-              "sha256": "dbd5ddd1431b6fddb391f1be2740154f98b845db494c6c38826044864b4a306e"
+              "file": "generated-corporation-ice/onr_proteus_037_scaffolding-fr-d37bbaaf643dac8e.webp",
+              "sha256": "d37bbaaf643dac8ec603bc016185d1855b65d40c685fccdb4dead7f84ef2e37d"
             }
           },
           {
@@ -18571,15 +18571,15 @@
             "title": {
               "de": "Schneewall",
               "en": "Snowbank",
-              "fr": "Snowbank"
+              "fr": "Congère"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_038_snowbank-en-5d896da8d4d0d7a9.webp",
               "sha256": "5d896da8d4d0d7a913845c9d24e8fd557cb7932d7df02409d6c5188dd41d1ca0"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_038_snowbank-fr-cca525893e6594e1.webp",
-              "sha256": "cca525893e6594e1b42fe651adb313e7540e1d50928c47ca3863a63c9ebe1eff"
+              "file": "generated-corporation-ice/onr_proteus_038_snowbank-fr-ff5aa696df6a099a.webp",
+              "sha256": "ff5aa696df6a099a2f62e5e227131f3f61a8c584f740e8cd09b0c7de31faf1ae"
             }
           },
           {
@@ -18595,8 +18595,8 @@
               "sha256": "6bc2e22b4c9a8350e22ffa14d919609beae7eeda5da023ca8b1f8692aed3181a"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_039_sphinx-2006-fr-10c4e42f08c70bbc.webp",
-              "sha256": "10c4e42f08c70bbc38a0e2a86a82dbfb0f4068b467665c6d6e7886a45668b2aa"
+              "file": "generated-corporation-ice/onr_proteus_039_sphinx-2006-fr-adaba39a12d5f912.webp",
+              "sha256": "adaba39a12d5f912285dc482e1ebeeb2cd0185737834dbeb2e29db4b47e0b2bb"
             }
           },
           {
@@ -18612,8 +18612,8 @@
               "sha256": "e4e2592d38e597b07ea1039e155d0ae4e4c705e18d4339df42efd03c33085fb1"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_040_sumo-2008-fr-9c662518e86d2f6a.webp",
-              "sha256": "9c662518e86d2f6ac7a34af025474e7e720ffedcb4cfa7a16c73e5f442ffc933"
+              "file": "generated-corporation-ice/onr_proteus_040_sumo-2008-fr-9c1acbe8547e32b5.webp",
+              "sha256": "9c1acbe8547e32b54f1744c33e7013df934bcc8d8bf081d795efd1f1820d090f"
             }
           },
           {
@@ -18622,15 +18622,15 @@
             "title": {
               "de": "Toughonium™-Mauer",
               "en": "Toughonium™ Wall",
-              "fr": "Toughonium™ Wall"
+              "fr": "Mur Toughonium™"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_041_toughoniumtm-wall-en-0cf6887d38b6b05b.webp",
               "sha256": "0cf6887d38b6b05bd7bdee237c49747af16b1cd419285ef646fc0f1ca566b9c6"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_041_toughoniumtm-wall-fr-03457ee0d8a912d7.webp",
-              "sha256": "03457ee0d8a912d70bc0d28ccd005f67a77a80c909fcec88d24e8164c68dc2db"
+              "file": "generated-corporation-ice/onr_proteus_041_toughoniumtm-wall-fr-f2e6fdd0ee7b9d9b.webp",
+              "sha256": "f2e6fdd0ee7b9d9b989694a7137594b070b2362625da14c3f493e0070a3d7460"
             }
           },
           {
@@ -18639,15 +18639,15 @@
             "title": {
               "de": "Schließstifte",
               "en": "Tumblers",
-              "fr": "Tumblers"
+              "fr": "Goupilles"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_042_tumblers-en-5e85d08a2b594627.webp",
               "sha256": "5e85d08a2b5946272366175f32d332c216a5480e27b56f0a276496a76b275818"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_042_tumblers-fr-74fc93dc85456532.webp",
-              "sha256": "74fc93dc8545653275654c22063e52be0d39d856d42543b59fd684999d4026c0"
+              "file": "generated-corporation-ice/onr_proteus_042_tumblers-fr-6ab5abbd534af6fb.webp",
+              "sha256": "6ab5abbd534af6fb1207e6fd2e495b9cd69febeaf084f10e87b215a950426c49"
             }
           },
           {
@@ -18656,15 +18656,15 @@
             "title": {
               "de": "Verschlungene Gänge",
               "en": "Twisty Passages",
-              "fr": "Twisty Passages"
+              "fr": "Passages tortueux"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_043_twisty-passages-en-0de9c248b377ddca.webp",
               "sha256": "0de9c248b377ddcac37fa3236dfd71399405ca061f902254cb858c014349a5e1"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_043_twisty-passages-fr-901da3e70c723c7d.webp",
-              "sha256": "901da3e70c723c7d0716079da1aed485927efe057b313ee67daf383f6a47a64d"
+              "file": "generated-corporation-ice/onr_proteus_043_twisty-passages-fr-0a5f5eca21b3644f.webp",
+              "sha256": "0a5f5eca21b3644f9b8e2ee43b23fd02829779c7d4648165ce62a02efe58c6d5"
             }
           },
           {
@@ -18673,15 +18673,15 @@
             "title": {
               "de": "Wandernde Mauer",
               "en": "Walking Wall",
-              "fr": "Walking Wall"
+              "fr": "Mur ambulant"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_044_walking-wall-en-25ed1cb40adbab6a.webp",
               "sha256": "25ed1cb40adbab6aa99e38cfb4738643c018b576898df4b4a0b14b86dae39619"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_044_walking-wall-fr-d13ddc4274ba7f98.webp",
-              "sha256": "d13ddc4274ba7f982dc52dd2a7beda13f3c84b96db046acb6e6d05a9d7b32a4d"
+              "file": "generated-corporation-ice/onr_proteus_044_walking-wall-fr-52d4313cf6615faa.webp",
+              "sha256": "52d4313cf6615faa069eef0d02c196cb7fdcafe4b4017406462eba36958bbe2a"
             }
           },
           {
@@ -18690,15 +18690,15 @@
             "title": {
               "de": "Ausgedientes Solo-Konstrukt",
               "en": "Washed-Up Solo Construct",
-              "fr": "Washed-Up Solo Construct"
+              "fr": "Réplique d’un solo déchu"
             },
             "en": {
               "file": "generated-corporation-ice/onr_proteus_045_washed-up-solo-construct-en-992c0b3759ada4c5.webp",
               "sha256": "992c0b3759ada4c5e15d7a055965acdcd5aa47f8bbef6fa30e57baddf3bc3a87"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_proteus_045_washed-up-solo-construct-fr-6781f898a5c4c2e3.webp",
-              "sha256": "6781f898a5c4c2e372e2827deb24b92eabf2747cdad9429f63687dd91e21537e"
+              "file": "generated-corporation-ice/onr_proteus_045_washed-up-solo-construct-fr-0421165daccc7ec7.webp",
+              "sha256": "0421165daccc7ec7d98612d830e772ae66906a2ac491de45a5ae84f78881b996"
             }
           },
           {
@@ -19601,15 +19601,15 @@
             "title": {
               "de": "Bel-Digmo-Antikörper",
               "en": "Bel-Digmo Antibody",
-              "fr": "Bel-Digmo Antibody"
+              "fr": "Anticorps Bel-Digmo"
             },
             "en": {
               "file": "generated-corporation-nodes/onr_proteus_054_bel-digmo-antibody-en-e3b509ab3dce17b1.webp",
               "sha256": "e3b509ab3dce17b13b98b0f6a26657606e02209779bc556edc47092c47c1bb69"
             },
             "fr": {
-              "file": "generated-corporation-nodes/onr_proteus_054_bel-digmo-antibody-fr-697daa89dcc720e9.webp",
-              "sha256": "697daa89dcc720e99a9532930d7e6508ba035f9c291cd80a129936b3b44fdb68"
+              "file": "generated-corporation-nodes/onr_proteus_054_bel-digmo-antibody-fr-11567cbe4c8fb9a9.webp",
+              "sha256": "11567cbe4c8fb9a9e7db56c2dbd8ca58488af45d7e4a5d71e8404318e84d0cd0"
             }
           },
           {
@@ -19618,15 +19618,15 @@
             "title": {
               "de": "Cybertech-Denkfabrik",
               "en": "Cybertech Think Tank",
-              "fr": "Cybertech Think Tank"
+              "fr": "Groupe de réflexion Cybertech"
             },
             "en": {
               "file": "generated-corporation-nodes/onr_proteus_055_cybertech-think-tank-en-a9459c18fa2e18ee.webp",
               "sha256": "a9459c18fa2e18eee6be97013a100cf274e4c1703425070f079260cf9bef0b24"
             },
             "fr": {
-              "file": "generated-corporation-nodes/onr_proteus_055_cybertech-think-tank-fr-15a0efed7714f01b.webp",
-              "sha256": "15a0efed7714f01b8ab94350b1c0c9bb7daed5e9bfd5eb34156dfcb40ab13097"
+              "file": "generated-corporation-nodes/onr_proteus_055_cybertech-think-tank-fr-ecfae83a60c38ece.webp",
+              "sha256": "ecfae83a60c38ece895c8f85d5c24fe2008e848d208c6b3c7c6461c4d6416c39"
             }
           },
           {
@@ -19635,15 +19635,15 @@
             "title": {
               "de": "Desinformationsabteilung",
               "en": "Department of Misinformation",
-              "fr": "Department of Misinformation"
+              "fr": "Service de désinformation"
             },
             "en": {
               "file": "generated-corporation-nodes/onr_proteus_056_department-of-misinformation-en-8a0864d4784e0756.webp",
               "sha256": "8a0864d4784e0756eb77afd3729c2421d66ca5ed9a3049f4edc08cb86f84234c"
             },
             "fr": {
-              "file": "generated-corporation-nodes/onr_proteus_056_department-of-misinformation-fr-1c07beb73748babb.webp",
-              "sha256": "1c07beb73748babbe546dd6276de46ca5fb195ed9443c8f76295472fae33112d"
+              "file": "generated-corporation-nodes/onr_proteus_056_department-of-misinformation-fr-46f9540992783017.webp",
+              "sha256": "46f95409927830170f2b73aa11d571be5ab26df4b5783702b90c9d21c1bea39c"
             }
           },
           {
@@ -19652,15 +19652,15 @@
             "title": {
               "de": "Doppelgänger-Antikörper",
               "en": "Doppelganger Antibody",
-              "fr": "Doppelganger Antibody"
+              "fr": "Anticorps Doppelganger"
             },
             "en": {
               "file": "generated-corporation-nodes/onr_proteus_057_doppelganger-antibody-en-efe2f43a8a1c822e.webp",
               "sha256": "efe2f43a8a1c822e33c9ba3cb08d08474349d5febbe300c12dece4663aa0ebf0"
             },
             "fr": {
-              "file": "generated-corporation-nodes/onr_proteus_057_doppelganger-antibody-fr-4218b0faf5daef56.webp",
-              "sha256": "4218b0faf5daef5616bfa63918474d5657b56d4a5c18b15811740f3afcae856e"
+              "file": "generated-corporation-nodes/onr_proteus_057_doppelganger-antibody-fr-0122a75d58129a3c.webp",
+              "sha256": "0122a75d58129a3ce080fbd4e7c4634404bbfcd7a50796e3182b6b8467fb1838"
             }
           },
           {
@@ -19669,15 +19669,15 @@
             "title": {
               "de": "Führungskräfte-Drill",
               "en": "Executive Boot Camp",
-              "fr": "Executive Boot Camp"
+              "fr": "Stage intensif pour cadres"
             },
             "en": {
               "file": "generated-corporation-nodes/onr_proteus_058_executive-boot-camp-en-e904ccdfd49ee9b9.webp",
               "sha256": "e904ccdfd49ee9b947037b8cbb4c478f25faca4c2302bb33bcc0b25e2340d52b"
             },
             "fr": {
-              "file": "generated-corporation-nodes/onr_proteus_058_executive-boot-camp-fr-6ac683726237a45f.webp",
-              "sha256": "6ac683726237a45fdefe7fc57b2b811e5898999c4943cf381b5bd6b87eeea5b6"
+              "file": "generated-corporation-nodes/onr_proteus_058_executive-boot-camp-fr-39b405543c2fe1dc.webp",
+              "sha256": "39b405543c2fe1dcd0ecae3189780b9cc7dc00c9c989fbfbaacd12a0b8a16bfb"
             }
           },
           {
@@ -19686,15 +19686,15 @@
             "title": {
               "de": "Staatsauftrag",
               "en": "Government Contract",
-              "fr": "Government Contract"
+              "fr": "Contrat gouvernemental"
             },
             "en": {
               "file": "generated-corporation-nodes/onr_proteus_059_government-contract-en-f15fd598473db9fe.webp",
               "sha256": "f15fd598473db9fe0b210570e7e874f87561f226d81a4959c38d3aa0ec921f3e"
             },
             "fr": {
-              "file": "generated-corporation-nodes/onr_proteus_059_government-contract-fr-ce9827b1358caf21.webp",
-              "sha256": "ce9827b1358caf21a616500667197959f421505b1bb416db8183690151e13962"
+              "file": "generated-corporation-nodes/onr_proteus_059_government-contract-fr-485f2a02ffa62681.webp",
+              "sha256": "485f2a02ffa6268138398314f84f427295cf4f25c28cb862981f720ee4216419"
             }
           },
           {
@@ -19703,15 +19703,15 @@
             "title": {
               "de": "LDL-Verkehrsanalyse",
               "en": "LDL Traffic Analyzers",
-              "fr": "LDL Traffic Analyzers"
+              "fr": "Analyseurs de trafic LDL"
             },
             "en": {
               "file": "generated-corporation-nodes/onr_proteus_061_ldl-traffic-analyzers-en-5e798993ec975255.webp",
               "sha256": "5e798993ec9752554136402ce787425676a02d31f9e402e1cc47678d787c1f26"
             },
             "fr": {
-              "file": "generated-corporation-nodes/onr_proteus_061_ldl-traffic-analyzers-fr-d1f3933405d66a50.webp",
-              "sha256": "d1f3933405d66a50eac191ef5040ef7a3d76735d4fd3926a43da72de2be73200"
+              "file": "generated-corporation-nodes/onr_proteus_061_ldl-traffic-analyzers-fr-589886139dcc9c09.webp",
+              "sha256": "589886139dcc9c0924ad2b8bd2e67ef7eb0e55538a1d9532b01f6ac57cbf2014"
             }
           },
           {
@@ -19720,15 +19720,15 @@
             "title": {
               "de": "Pattel-Antikörper",
               "en": "Pattel Antibody",
-              "fr": "Pattel Antibody"
+              "fr": "Anticorps Pattel"
             },
             "en": {
               "file": "generated-corporation-nodes/onr_proteus_068_pattel-antibody-en-9aa64ad70767c102.webp",
               "sha256": "9aa64ad70767c102a7f5af62a35f5c7e06974e69060bbb1087b0fbdd39c3759b"
             },
             "fr": {
-              "file": "generated-corporation-nodes/onr_proteus_068_pattel-antibody-fr-740866725646a6b7.webp",
-              "sha256": "740866725646a6b75053edad95d9339d199c688e52b67e7c69fa7ef2342117cf"
+              "file": "generated-corporation-nodes/onr_proteus_068_pattel-antibody-fr-0d43929c00f712a4.webp",
+              "sha256": "0d43929c00f712a42495a56ba3e1cddb5b05ae591307cc74afb3f77a875e3494"
             }
           },
           {
@@ -19737,15 +19737,15 @@
             "title": {
               "de": "Sirene",
               "en": "Siren",
-              "fr": "Siren"
+              "fr": "Sirène"
             },
             "en": {
               "file": "generated-corporation-nodes/onr_proteus_074_siren-en-858fdc554d423bdf.webp",
               "sha256": "858fdc554d423bdf73433e83511b26fc9fc23ffebdd175df112fece19680d44d"
             },
             "fr": {
-              "file": "generated-corporation-nodes/onr_proteus_074_siren-fr-840f67104b3891b7.webp",
-              "sha256": "840f67104b3891b77ab3c164e87fa0997c4cdb302da48cb56bf6481814b52c5b"
+              "file": "generated-corporation-nodes/onr_proteus_074_siren-fr-e9d678597803f6c0.webp",
+              "sha256": "e9d678597803f6c0141a5860ad2e9d9e9c59cf1095d41e9fa5ab887d6d5c8be6"
             }
           },
           {
@@ -19754,15 +19754,15 @@
             "title": {
               "de": "Stereogramm-Antikörper",
               "en": "Stereogram Antibody",
-              "fr": "Stereogram Antibody"
+              "fr": "Anticorps Stéréogramme"
             },
             "en": {
               "file": "generated-corporation-nodes/onr_proteus_075_stereogram-antibody-en-17f197ad5a612721.webp",
               "sha256": "17f197ad5a6127214e81abf631da498c7685de756876dc16197c71bf8f0fd81e"
             },
             "fr": {
-              "file": "generated-corporation-nodes/onr_proteus_075_stereogram-antibody-fr-a821443e698a2a4e.webp",
-              "sha256": "a821443e698a2a4e3baa9d5a644b2a7d20417740fae256db60a83f503d81dffc"
+              "file": "generated-corporation-nodes/onr_proteus_075_stereogram-antibody-fr-d21c7d7fc06ac69f.webp",
+              "sha256": "d21c7d7fc06ac69fc3b70013ab9b2671373251bc30eb963b7ba8b18814ac1378"
             }
           },
           {
@@ -19778,8 +19778,8 @@
               "sha256": "b437b841d64735537395cd5dbd6209378f545a6bd2b8828af1cc57146ac2eb34"
             },
             "fr": {
-              "file": "generated-corporation-nodes/onr_proteus_076_syd-meyer-superstores-fr-2d1172248e774cda.webp",
-              "sha256": "2d1172248e774cdad68c729ac04b9ad20f1d7eeb1a15bd88f3f0dc3ebec7935c"
+              "file": "generated-corporation-nodes/onr_proteus_076_syd-meyer-superstores-fr-7264fccc9b1c3123.webp",
+              "sha256": "7264fccc9b1c3123f402bc316289566b9cf8f2e05a1012501d246bd65d5aadec"
             }
           },
           {
@@ -20427,15 +20427,15 @@
             "title": {
               "de": "KI-Vorstandsmitglied",
               "en": "AI Board Member",
-              "fr": "AI Board Member"
+              "fr": "Une IA au conseil"
             },
             "en": {
               "file": "generated-corporation-agendas/onr_proteus_001_ai-board-member-en-1dfd7653e5df9016.webp",
               "sha256": "1dfd7653e5df901627d6dc4fbe09aaad256dab2c812e5bcdcb52bebc7348f220"
             },
             "fr": {
-              "file": "generated-corporation-agendas/onr_proteus_001_ai-board-member-fr-a7d15b4cd778ba70.webp",
-              "sha256": "a7d15b4cd778ba703cec064baac5dfe94ac0f394410e5a0bd3f06951fccdf49a"
+              "file": "generated-corporation-agendas/onr_proteus_001_ai-board-member-fr-f7f652cf960e3827.webp",
+              "sha256": "f7f652cf960e38276127be4acd854fd3615896d79a32137241438e2e3761f47a"
             }
           },
           {
@@ -20444,15 +20444,15 @@
             "title": {
               "de": "Stiftungsübernahme",
               "en": "Charity Takeover",
-              "fr": "Charity Takeover"
+              "fr": "Rachat caritatif"
             },
             "en": {
               "file": "generated-corporation-agendas/onr_proteus_002_charity-takeover-en-90b3658ce0c44a45.webp",
               "sha256": "90b3658ce0c44a45b35055d467eb3f2e59f9c508157ee7b329406a70d05f51f1"
             },
             "fr": {
-              "file": "generated-corporation-agendas/onr_proteus_002_charity-takeover-fr-31f52ab60f6b661b.webp",
-              "sha256": "31f52ab60f6b661b12d7363c8b0af94b1cf180474c2383ce63313bc7e1d96f6f"
+              "file": "generated-corporation-agendas/onr_proteus_002_charity-takeover-fr-4f0b616b819a5e40.webp",
+              "sha256": "4f0b616b819a5e403c69828a7da26cc41399fbfd82d2423f3a81666eb987ebc4"
             }
           },
           {
@@ -20461,15 +20461,15 @@
             "title": {
               "de": "Konzern-Kopfgeldjäger",
               "en": "Corporate Headhunters",
-              "fr": "Corporate Headhunters"
+              "fr": "Chasseurs de têtes de la Corpo"
             },
             "en": {
               "file": "generated-corporation-agendas/onr_proteus_003_corporate-headhunters-en-eb479b455f05b555.webp",
               "sha256": "eb479b455f05b5555c2efae953301edefd0de6ab7ada02762d2788c9343cca9e"
             },
             "fr": {
-              "file": "generated-corporation-agendas/onr_proteus_003_corporate-headhunters-fr-0fd03554c5ba32e8.webp",
-              "sha256": "0fd03554c5ba32e8c07f0708673fb537361f8a0bd36de9dfdd222568a0726e4e"
+              "file": "generated-corporation-agendas/onr_proteus_003_corporate-headhunters-fr-c2c6bf938ee9bab0.webp",
+              "sha256": "c2c6bf938ee9bab0385b3819cc283f1a163a38809ad88a85bf94ebee6daa4882"
             }
           },
           {
@@ -20478,15 +20478,15 @@
             "title": {
               "de": "Embryonale KI",
               "en": "Fetal AI",
-              "fr": "Fetal AI"
+              "fr": "IA fœtale"
             },
             "en": {
               "file": "generated-corporation-agendas/onr_proteus_004_fetal-ai-en-7031f1a6fa344f0d.webp",
               "sha256": "7031f1a6fa344f0db900d6fb86d67a3c62b92871d5096de52bbe2863a2b7b234"
             },
             "fr": {
-              "file": "generated-corporation-agendas/onr_proteus_004_fetal-ai-fr-71aca2110159a0e6.webp",
-              "sha256": "71aca2110159a0e620a6a0507e2aaa2c48eac1f2439eeff5ab71d457e2e94f1d"
+              "file": "generated-corporation-agendas/onr_proteus_004_fetal-ai-fr-918a484692dfbf0c.webp",
+              "sha256": "918a484692dfbf0cdc5ce352b8680ee8be101acc71e35ef34457c966f59c430e"
             }
           },
           {
@@ -20495,15 +20495,15 @@
             "title": {
               "de": "Markierte Konten",
               "en": "Marked Accounts",
-              "fr": "Marked Accounts"
+              "fr": "Comptes surveillés"
             },
             "en": {
               "file": "generated-corporation-agendas/onr_proteus_005_marked-accounts-en-8d8cf054a0ada71d.webp",
               "sha256": "8d8cf054a0ada71dc01dc0ab243bb10ebac356517cb26a80a824a44072d87834"
             },
             "fr": {
-              "file": "generated-corporation-agendas/onr_proteus_005_marked-accounts-fr-3567169f95da83c5.webp",
-              "sha256": "3567169f95da83c57deac4f544dee9c490bf06cf8f4f3c6c57cd865344d260b2"
+              "file": "generated-corporation-agendas/onr_proteus_005_marked-accounts-fr-d4f6fa0b18814627.webp",
+              "sha256": "d4f6fa0b18814627d9bb214b033917f34565dae6d1c3564efe77b448022b2ca6"
             }
           },
           {
@@ -20512,15 +20512,15 @@
             "title": {
               "de": "Bitte niemanden würgen",
               "en": "Please Don't Choke Anyone",
-              "fr": "Please Don't Choke Anyone"
+              "fr": "Prière de n’étrangler personne"
             },
             "en": {
               "file": "generated-corporation-agendas/onr_proteus_006_please-dont-choke-anyone-en-9494b91d1d3a2c12.webp",
               "sha256": "9494b91d1d3a2c12647d816f5fbbf1cbf736c919a98cbc6aab921a0d522ae479"
             },
             "fr": {
-              "file": "generated-corporation-agendas/onr_proteus_006_please-dont-choke-anyone-fr-4177fa8ebfbf8185.webp",
-              "sha256": "4177fa8ebfbf81858a909c2f4a2597e2a0a2db52389158f3aa5200ed0f62bd7a"
+              "file": "generated-corporation-agendas/onr_proteus_006_please-dont-choke-anyone-fr-99f4794b151c769f.webp",
+              "sha256": "99f4794b151c769f24a97989023a7e6ccbf90b92ac528793e8a40061dad3b355"
             }
           },
           {
@@ -20529,15 +20529,15 @@
             "title": {
               "de": "Projekt Venedig",
               "en": "Project Venice",
-              "fr": "Project Venice"
+              "fr": "Projet Venise"
             },
             "en": {
               "file": "generated-corporation-agendas/onr_proteus_007_project-venice-en-e4095198c65568f8.webp",
               "sha256": "e4095198c65568f86aeaf10602795cfdbdd6bd0dcee1b8d845d63199580bdbd3"
             },
             "fr": {
-              "file": "generated-corporation-agendas/onr_proteus_007_project-venice-fr-920e2a9e57a9c970.webp",
-              "sha256": "920e2a9e57a9c970166236df02bca2989be9ba8bdac601190182ef157ce966c2"
+              "file": "generated-corporation-agendas/onr_proteus_007_project-venice-fr-d4928a78feefa23c.webp",
+              "sha256": "d4928a78feefa23c9e36965d970a7a12bf93e92781a6ae3fffb3b95b060d1e86"
             }
           },
           {
@@ -20546,15 +20546,15 @@
             "title": {
               "de": "Projekt Zürich",
               "en": "Project Zurich",
-              "fr": "Project Zurich"
+              "fr": "Projet Zurich"
             },
             "en": {
               "file": "generated-corporation-agendas/onr_proteus_008_project-zurich-en-718d4e3317fa8ffd.webp",
               "sha256": "718d4e3317fa8ffd6d1ed87b4aa93c40e2ffe880515edd7d59567eef255c02b5"
             },
             "fr": {
-              "file": "generated-corporation-agendas/onr_proteus_008_project-zurich-fr-7725d183fe6a3aac.webp",
-              "sha256": "7725d183fe6a3aaceb038e071b071b03c0ac611cb5a677ee0736559efdfb99a0"
+              "file": "generated-corporation-agendas/onr_proteus_008_project-zurich-fr-df32efee642dfff7.webp",
+              "sha256": "df32efee642dfff72ef790d70fbe21540c846bc3d0ffb69758aad13ff0cafd15"
             }
           },
           {
@@ -20563,15 +20563,15 @@
             "title": {
               "de": "Virus-Brutstätte",
               "en": "Viral Breeding Ground",
-              "fr": "Viral Breeding Ground"
+              "fr": "Foyer viral"
             },
             "en": {
               "file": "generated-corporation-agendas/onr_proteus_009_viral-breeding-ground-en-90cd8c27e8f7f80e.webp",
               "sha256": "90cd8c27e8f7f80eab6ef626c7587f014517a8a7462666402a73dfc42f52bd44"
             },
             "fr": {
-              "file": "generated-corporation-agendas/onr_proteus_009_viral-breeding-ground-fr-c9a3266065f04c7e.webp",
-              "sha256": "c9a3266065f04c7eee90ff3fecfd34f2a8df386c5aff50e7b0a93baa0f92d298"
+              "file": "generated-corporation-agendas/onr_proteus_009_viral-breeding-ground-fr-60ca7aa2f50963d5.webp",
+              "sha256": "60ca7aa2f50963d5ebf53fbd7a635734104820e8f855e27ccc85aec85cbb766c"
             }
           },
           {
@@ -20580,15 +20580,15 @@
             "title": {
               "de": "Weltherrschaft",
               "en": "World Domination",
-              "fr": "World Domination"
+              "fr": "Domination mondiale"
             },
             "en": {
               "file": "generated-corporation-agendas/onr_proteus_010_world-domination-en-7e53bf615ea54850.webp",
               "sha256": "7e53bf615ea54850cf6068c89c92b390946436080c64dbc2b2952fb6f6e0ee30"
             },
             "fr": {
-              "file": "generated-corporation-agendas/onr_proteus_010_world-domination-fr-4a1eb6a0d363e654.webp",
-              "sha256": "4a1eb6a0d363e654d774019e692bb2a00a647c96abe97bc9d865d5913d85db2f"
+              "file": "generated-corporation-agendas/onr_proteus_010_world-domination-fr-2497de0d4f38d53d.webp",
+              "sha256": "2497de0d4f38d53d8b344f31f34d8fcd4f37c5046d7b19a19433fce642776b04"
             }
           },
           {
@@ -21124,8 +21124,8 @@
               "sha256": "dc1bf3ac2547cada80862f4cac03a6eb92caa64a1f3d774208f39d0c5bc30a6a"
             },
             "fr": {
-              "file": "generated-corporation-upgrades/onr_proteus_060_herman-revista-fr-80a8353a7b75ac3f.webp",
-              "sha256": "80a8353a7b75ac3f52982ec5cfea55b594f110a8fe6c15edde25f50a565ea559"
+              "file": "generated-corporation-upgrades/onr_proteus_060_herman-revista-fr-4f27404626ff416d.webp",
+              "sha256": "4f27404626ff416d75a8c670938f69d7fe1bfb3e418b2dad8e190880910fe7e6"
             }
           },
           {
@@ -21141,8 +21141,8 @@
               "sha256": "a87e0b6c91320db652cce772dd3da4f5b049957bd3e7f8128e650e94d78ff635"
             },
             "fr": {
-              "file": "generated-corporation-upgrades/onr_proteus_062_lesley-major-fr-ca0127fe586e9fdf.webp",
-              "sha256": "ca0127fe586e9fdf3802542af8a25e24a702d13447adcb3e64ddcc086b71cc79"
+              "file": "generated-corporation-upgrades/onr_proteus_062_lesley-major-fr-c91f32b3c0a10f9b.webp",
+              "sha256": "c91f32b3c0a10f9bacb8b9a8bcebea1c7d89fe2d011cbaebff5af38654f8809c"
             }
           },
           {
@@ -21158,8 +21158,8 @@
               "sha256": "9a596e19c55965b8bfab47ccc23b40ec93e28d0ce8099b5ac815082a8bbab3b2"
             },
             "fr": {
-              "file": "generated-corporation-upgrades/onr_proteus_063_lisa-blight-fr-eebbdec2b93814c2.webp",
-              "sha256": "eebbdec2b93814c264ddab4c919e004dcf0ef8e050cfa56888a3c5f422c51498"
+              "file": "generated-corporation-upgrades/onr_proteus_063_lisa-blight-fr-0af82642fb993f7f.webp",
+              "sha256": "0af82642fb993f7f796115cc1f51b4db7ac0ff5135330b404bf5c9c12a0a3972"
             }
           },
           {
@@ -21175,8 +21175,8 @@
               "sha256": "b003ddb96d91095cb9f69012c699bd31a9b4809fe9055d6d6438ea30f93c7515"
             },
             "fr": {
-              "file": "generated-corporation-upgrades/onr_proteus_064_marcel-desoleil-fr-e990b481aa79f13b.webp",
-              "sha256": "e990b481aa79f13bf2cbf17f8a045e3fa4a656261aa5e39047e9ca0ab1fdd9ad"
+              "file": "generated-corporation-upgrades/onr_proteus_064_marcel-desoleil-fr-0df15beedf9f3ff2.webp",
+              "sha256": "0df15beedf9f3ff26ce67651bfdf15c20fdb6ee908ebf2c8926c59012db2bbdb"
             }
           },
           {
@@ -21185,15 +21185,15 @@
             "title": {
               "de": "Vernetzte Zentrale",
               "en": "Networked Center",
-              "fr": "Networked Center"
+              "fr": "Centre en réseau"
             },
             "en": {
               "file": "generated-corporation-upgrades/onr_proteus_065_networked-center-en-5ccbe6ba4a78c82e.webp",
               "sha256": "5ccbe6ba4a78c82ede61d603603289406e783e04d19d09833ef405851c46bbb0"
             },
             "fr": {
-              "file": "generated-corporation-upgrades/onr_proteus_065_networked-center-fr-3a0299ebb0babdb7.webp",
-              "sha256": "3a0299ebb0babdb72f7bd8af101afd2641e3ae0042fc688f3ca0daa35d9a95b7"
+              "file": "generated-corporation-upgrades/onr_proteus_065_networked-center-fr-4fb0e813b3f68527.webp",
+              "sha256": "4fb0e813b3f68527e6deb773c85e5c47d843eef1e20d359040b1fee81290c199"
             }
           },
           {
@@ -21202,15 +21202,15 @@
             "title": {
               "de": "Verschleierte Festung",
               "en": "Obfuscated Fortress",
-              "fr": "Obfuscated Fortress"
+              "fr": "Forteresse masquée"
             },
             "en": {
               "file": "generated-corporation-upgrades/onr_proteus_066_obfuscated-fortress-en-1e56866f00e9e08b.webp",
               "sha256": "1e56866f00e9e08b824c352e82059ddf9483aba1945bace8704abc724c10612f"
             },
             "fr": {
-              "file": "generated-corporation-upgrades/onr_proteus_066_obfuscated-fortress-fr-69880d550534f86f.webp",
-              "sha256": "69880d550534f86fb6ace387477cb1e85a80f4b4f88452246deb34eacbec0fa0"
+              "file": "generated-corporation-upgrades/onr_proteus_066_obfuscated-fortress-fr-5375c4e20f6f7334.webp",
+              "sha256": "5375c4e20f6f7334d222b6f19fd08a0404f5d52c7d998385acd378851d5b260a"
             }
           },
           {
@@ -21219,15 +21219,15 @@
             "title": {
               "de": "Alarmknopf",
               "en": "Panic Button",
-              "fr": "Panic Button"
+              "fr": "Bouton de panique"
             },
             "en": {
               "file": "generated-corporation-upgrades/onr_proteus_067_panic-button-en-912f7f48a801fa17.webp",
               "sha256": "912f7f48a801fa1750d0242ec66e842ce67618d1fc048daa7a39dd8583caf800"
             },
             "fr": {
-              "file": "generated-corporation-upgrades/onr_proteus_067_panic-button-fr-4cf0b13584225081.webp",
-              "sha256": "4cf0b13584225081e6f4cae4068374a2351892fd7cb39758da110bdead091867"
+              "file": "generated-corporation-upgrades/onr_proteus_067_panic-button-fr-836cd1e6dfc5620d.webp",
+              "sha256": "836cd1e6dfc5620d85e42776a7db08d123da1dae8ce01984b5fdeb0d79a74da2"
             }
           },
           {
@@ -21243,8 +21243,8 @@
               "sha256": "8b6ad77b2a2c6c6d80f327eaaef08eb8fec0414ea926370f5f23330816eab08a"
             },
             "fr": {
-              "file": "generated-corporation-upgrades/onr_proteus_069_pavit-bharat-fr-4737ad83cc2a745c.webp",
-              "sha256": "4737ad83cc2a745c50dac5c4b032d50c199de42cf74095d5d4573dcdf6e85bfc"
+              "file": "generated-corporation-upgrades/onr_proteus_069_pavit-bharat-fr-c991c30030365c35.webp",
+              "sha256": "c991c30030365c350410e3b9ead7515bba92bba9a4c8db0bce46e7d0432526c5"
             }
           },
           {
@@ -21260,8 +21260,8 @@
               "sha256": "edf51a9c56a154233384e7661e6b36897e4b3ca694c56d6c23d24cf0c95cead2"
             },
             "fr": {
-              "file": "generated-corporation-upgrades/onr_proteus_070_rasmin-bridger-fr-2701b2d472bd7d01.webp",
-              "sha256": "2701b2d472bd7d01e31800b3620bf9230b041517d696c2346ad02bd89f561140"
+              "file": "generated-corporation-upgrades/onr_proteus_070_rasmin-bridger-fr-f54089e6a90141b2.webp",
+              "sha256": "f54089e6a90141b26e32d3f2e66294b5e5177947efe7f37618ee1b815bea22b1"
             }
           },
           {
@@ -21277,8 +21277,8 @@
               "sha256": "3c75547e417bead6b8297de443ba2fb0ab285ca85c787603fe07877867ab3772"
             },
             "fr": {
-              "file": "generated-corporation-upgrades/onr_proteus_071_raymond-ellison-fr-b691e1172e0c166c.webp",
-              "sha256": "b691e1172e0c166c64b0a2f8eef121420cd54230c2f535e161f9d13419f2ba00"
+              "file": "generated-corporation-upgrades/onr_proteus_071_raymond-ellison-fr-8a4069c4bb96ec22.webp",
+              "sha256": "8a4069c4bb96ec22fdf502e8076a5a2bf2accf1b4b18690369ced81919bfb5d7"
             }
           },
           {
@@ -21287,15 +21287,15 @@
             "title": {
               "de": "Forschungsbunker",
               "en": "Research Bunker",
-              "fr": "Research Bunker"
+              "fr": "Bunker de recherche"
             },
             "en": {
               "file": "generated-corporation-upgrades/onr_proteus_072_research-bunker-en-257b2842a40c7c1f.webp",
               "sha256": "257b2842a40c7c1fee7cdd0e9c4171d2a4a4ae1248b21115b12475ea66180e79"
             },
             "fr": {
-              "file": "generated-corporation-upgrades/onr_proteus_072_research-bunker-fr-63a912102fd0488d.webp",
-              "sha256": "63a912102fd0488d0fbba46bfca59dad389d5656a5e77df8ed96205deb112da8"
+              "file": "generated-corporation-upgrades/onr_proteus_072_research-bunker-fr-df40d3812057ce13.webp",
+              "sha256": "df40d3812057ce13bbb8840e5921ee71c69b57c2390dd45e33408867389f3b42"
             }
           },
           {
@@ -21311,8 +21311,8 @@
               "sha256": "211caed524019a069856bd60fd394dae072bfb6994f497b328d5452847d6c90c"
             },
             "fr": {
-              "file": "generated-corporation-upgrades/onr_proteus_073_simon-francisco-fr-cec0aae5b98dc8cd.webp",
-              "sha256": "cec0aae5b98dc8cd16dc4d76ecf767e7f6116ef9de4eae94348b3da5673b8883"
+              "file": "generated-corporation-upgrades/onr_proteus_073_simon-francisco-fr-faee50cba02b78e3.webp",
+              "sha256": "faee50cba02b78e33122e5e0160a8c4eb34e860502800cfea172635f4c249e56"
             }
           },
           {
@@ -21321,15 +21321,15 @@
             "title": {
               "de": "Waffendepot",
               "en": "Weapons Depot",
-              "fr": "Weapons Depot"
+              "fr": "Dépôt d’armes"
             },
             "en": {
               "file": "generated-corporation-upgrades/onr_proteus_077_weapons-depot-en-f01225ca458e87f3.webp",
               "sha256": "f01225ca458e87f325d76271381070d4ed4d4a920360f34c0b20a1c555e58758"
             },
             "fr": {
-              "file": "generated-corporation-upgrades/onr_proteus_077_weapons-depot-fr-c877bbab3080afb7.webp",
-              "sha256": "c877bbab3080afb7a5b44e10057d93e228befcc33b09a18b5214faee906cf0bf"
+              "file": "generated-corporation-upgrades/onr_proteus_077_weapons-depot-fr-ed9292a0b5f44e72.webp",
+              "sha256": "ed9292a0b5f44e72bae0b8bf7f3cec7833efe1e7708d5984be14c57fffecc6bb"
             }
           },
           {
@@ -21892,15 +21892,15 @@
             "title": {
               "de": "Corporate Guard®-Zeitarbeiter",
               "en": "Corporate Guard(R) Temps",
-              "fr": "Corporate Guard(R) Temps"
+              "fr": "Intérimaires Corporate Guard®"
             },
             "en": {
               "file": "generated-corporation-operations/onr_proteus_046_corporate-guard-r-temps-en-9c97fb3b719bee27.webp",
               "sha256": "9c97fb3b719bee2736e843d4c457e20ef983a996505a891212809c13c2a59323"
             },
             "fr": {
-              "file": "generated-corporation-operations/onr_proteus_046_corporate-guard-r-temps-fr-d0c0e6e6119eb559.webp",
-              "sha256": "d0c0e6e6119eb55952f32718c16858053e6d73b8c0718a89f77e40557844600d"
+              "file": "generated-corporation-operations/onr_proteus_046_corporate-guard-r-temps-fr-b414fb61090c18b2.webp",
+              "sha256": "b414fb61090c18b2cf8eedc3bcf91e753af04887e6998225d70bffcc42233256"
             }
           },
           {
@@ -21909,15 +21909,15 @@
             "title": {
               "de": "Kreditkonsolidierung",
               "en": "Credit Consolidation",
-              "fr": "Credit Consolidation"
+              "fr": "Consolidation de crédits"
             },
             "en": {
               "file": "generated-corporation-operations/onr_proteus_047_credit-consolidation-en-4eb63d142e4b78c8.webp",
               "sha256": "4eb63d142e4b78c8f8d744ce1ae9140848641e0b0a8be9c8c30078384b628344"
             },
             "fr": {
-              "file": "generated-corporation-operations/onr_proteus_047_credit-consolidation-fr-53a2864ebe701e67.webp",
-              "sha256": "53a2864ebe701e67c778be76678ac7dc7b2d2accb244dec6025d984e15bb088c"
+              "file": "generated-corporation-operations/onr_proteus_047_credit-consolidation-fr-d7a788d14c5bce77.webp",
+              "sha256": "d7a788d14c5bce77494f32ae71c953883ba42a53fe36181ea801a1a809e5f96f"
             }
           },
           {
@@ -21926,15 +21926,15 @@
             "title": {
               "de": "Datensieber",
               "en": "Data Sifters",
-              "fr": "Data Sifters"
+              "fr": "Tamiseurs de données"
             },
             "en": {
               "file": "generated-corporation-operations/onr_proteus_048_data-sifters-en-3a74109d11bb0160.webp",
               "sha256": "3a74109d11bb0160a354ef06056091faf5720a5099f253ae44f58bae7b2f6f77"
             },
             "fr": {
-              "file": "generated-corporation-operations/onr_proteus_048_data-sifters-fr-06072b90fb3bbfad.webp",
-              "sha256": "06072b90fb3bbfad37631d04d926c728bb0fdeb80d60c6d3fab2de298bf224e5"
+              "file": "generated-corporation-operations/onr_proteus_048_data-sifters-fr-3ecf6375af315bae.webp",
+              "sha256": "3ecf6375af315bae352416a62b4d5be4b662a978f6d377b541d3ca2b10e12db6"
             }
           },
           {
@@ -21943,15 +21943,15 @@
             "title": {
               "de": "Notverschaltung",
               "en": "Emergency Rig",
-              "fr": "Emergency Rig"
+              "fr": "Montage de secours"
             },
             "en": {
               "file": "generated-corporation-operations/onr_proteus_049_emergency-rig-en-ed02d9eee61c09f6.webp",
               "sha256": "ed02d9eee61c09f6569bee5b8f2cba9e825913f93fffb0bc49d68977b2bcf16e"
             },
             "fr": {
-              "file": "generated-corporation-operations/onr_proteus_049_emergency-rig-fr-ff584c05a9becb2f.webp",
-              "sha256": "ff584c05a9becb2fbbd0d2bf9276ff8d0803cc91f0a444f4c80bdd8961cc9393"
+              "file": "generated-corporation-operations/onr_proteus_049_emergency-rig-fr-b562ebc1a5074b14.webp",
+              "sha256": "b562ebc1a5074b14f94944563881a7872ecafda40dc5a7b48fac8665f597dc54"
             }
           },
           {
@@ -21960,15 +21960,15 @@
             "title": {
               "de": "Menschenjagd",
               "en": "Manhunt",
-              "fr": "Manhunt"
+              "fr": "Chasse à l’homme"
             },
             "en": {
               "file": "generated-corporation-operations/onr_proteus_050_manhunt-en-5b5d0d4a7d29237c.webp",
               "sha256": "5b5d0d4a7d29237c7b42ac8b98a0c44e4c10d2d67d01bf154c417170a9b3f611"
             },
             "fr": {
-              "file": "generated-corporation-operations/onr_proteus_050_manhunt-fr-aa5cd7e3fcf2e871.webp",
-              "sha256": "aa5cd7e3fcf2e871e8638a32aa90fb610f5fd47cc9eec293154ffc3e103ba43d"
+              "file": "generated-corporation-operations/onr_proteus_050_manhunt-fr-1fb373f801c101c9.webp",
+              "sha256": "1fb373f801c101c92560efafdc0a677c9d4661d44a88048cf414b74245842236"
             }
           },
           {
@@ -21977,15 +21977,15 @@
             "title": {
               "de": "Mietkaufvertrag",
               "en": "Rent-to-Own Contract",
-              "fr": "Rent-to-Own Contract"
+              "fr": "Contrat de location-vente"
             },
             "en": {
               "file": "generated-corporation-operations/onr_proteus_051_rent-to-own-contract-en-15185991be769bca.webp",
               "sha256": "15185991be769bca2e469406c0ce36e67745432a5faa357e2d755c87578a8c39"
             },
             "fr": {
-              "file": "generated-corporation-operations/onr_proteus_051_rent-to-own-contract-fr-bc63a59276edbe0d.webp",
-              "sha256": "bc63a59276edbe0d8dc9b19db9d3db1a0ce79660eb8232b2fe5577a14ca85547"
+              "file": "generated-corporation-operations/onr_proteus_051_rent-to-own-contract-fr-0b0ba826d18d1893.webp",
+              "sha256": "0b0ba826d18d18933e2ef619766a61cc2b0303c7d63c91f988025e996dffccc9"
             }
           },
           {
@@ -21994,15 +21994,15 @@
             "title": {
               "de": "Schlaghund-Peiler",
               "en": "Schlaghund Pointers",
-              "fr": "Schlaghund Pointers"
+              "fr": "Balises Schlaghund"
             },
             "en": {
               "file": "generated-corporation-operations/onr_proteus_052_schlaghund-pointers-en-3923e8c192d09d3e.webp",
               "sha256": "3923e8c192d09d3ed29d9a60e56a7484fbf5fd54971ddcd37fa7d7c5fd2ecb73"
             },
             "fr": {
-              "file": "generated-corporation-operations/onr_proteus_052_schlaghund-pointers-fr-75ddda8a318c7cea.webp",
-              "sha256": "75ddda8a318c7cea64fbfffac4b26f94c6fa22d00f36fc5fba6a00766f8ca146"
+              "file": "generated-corporation-operations/onr_proteus_052_schlaghund-pointers-fr-5642f1577f833a29.webp",
+              "sha256": "5642f1577f833a296bd39ce158c25499c1e4e7139c01ac876b6aab940332e2a9"
             }
           },
           {
@@ -22011,15 +22011,15 @@
             "title": {
               "de": "Unterweltspitzel",
               "en": "Underworld Mole",
-              "fr": "Underworld Mole"
+              "fr": "Taupe de la pègre"
             },
             "en": {
               "file": "generated-corporation-operations/onr_proteus_053_underworld-mole-en-a7808cdb0bf54765.webp",
               "sha256": "a7808cdb0bf54765d14494fc202718108bb528244655eda8f2fffed488aa89a2"
             },
             "fr": {
-              "file": "generated-corporation-operations/onr_proteus_053_underworld-mole-fr-1516332294aef621.webp",
-              "sha256": "1516332294aef621a0219513ddc4107adb2e51ff2880ae6078ee7ecf270a5c9c"
+              "file": "generated-corporation-operations/onr_proteus_053_underworld-mole-fr-0915a27bd0cac2ca.webp",
+              "sha256": "0915a27bd0cac2caac26d3fd3d77af6040a493f45460ac8917cec18a3b3e277f"
             }
           },
           {
