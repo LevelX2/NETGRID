@@ -84,6 +84,7 @@ export function buildRunnerCardDevelopmentSignals({
   confirmedDamageTaxedDrawActionIdSet,
   input,
   coverageOwnedActionIds,
+  suspendedSpecialistInstallActionId,
   coverageGaps,
   centralPressure,
   runTargets,
@@ -112,6 +113,7 @@ export function buildRunnerCardDevelopmentSignals({
   confirmedDamageTaxedDrawActionIdSet: ReadonlySet<string>;
   input: AiDecisionInput;
   coverageOwnedActionIds: ReadonlySet<string>;
+  suspendedSpecialistInstallActionId?: string;
   coverageGaps: RunnerPlanDomain["coverageGaps"];
   centralPressure: RunnerPlanDomain["centralPressure"];
   runTargets: readonly RunnerRunTargetEvaluation[];
@@ -156,6 +158,9 @@ export function buildRunnerCardDevelopmentSignals({
     minimumHandBuffer,
   );
   const specialistOwnedActionIds = new Set([
+    ...(suspendedSpecialistInstallActionId
+      ? [suspendedSpecialistInstallActionId]
+      : []),
     ...publicity.flatMap((signal) => signal.actionIds),
     ...input.legalActions
       .filter((action) => currentRunnerReserveTradePreparation(input, action))

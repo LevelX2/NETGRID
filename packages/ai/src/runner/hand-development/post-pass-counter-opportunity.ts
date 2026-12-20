@@ -30,7 +30,8 @@ export function postPassCounterOpportunity(
     for (const consumer of consumers.filter(
       (c) => c.rezzed && !c.maintenance,
     )) {
-      const rig = (input.playerView.own.rig ?? []).filter(
+      const bindingRig = input.playerView.own.rig ?? [];
+      const rig = bindingRig.filter(
         (c) =>
           c.instanceId === consumer.instanceId ||
           !getStructuredBreakerProfileForCard(c.definitionId)?.coverage?.length,
@@ -42,7 +43,10 @@ export function postPassCounterOpportunity(
           runnerRunPathCreditBudgetWithVisiblePools(cash, rig),
           visibleInstalledRoot(server),
           input.playerView.opponent.credits,
-          visibleRunnerPathTraceContext(input),
+          {
+            ...visibleRunnerPathTraceContext(input),
+            conditionalStrengthBindingRig: bindingRig,
+          },
         );
         if (
           !path.canReachAccess ||

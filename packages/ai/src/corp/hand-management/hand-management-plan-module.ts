@@ -62,6 +62,7 @@ export function handModule(): PlanModule {
             signal.parentPlanInstanceId && signal.parentNeedId
               ? "flexible_support"
               : signal.phase === "unique_cleanup" ||
+                  signal.phase === "fort_capacity_cleanup" ||
                   signal.phase === "discard_window" ||
                   signal.phase === "draw_filter_window" ||
                   signal.phase === "hq_shuffle_window" ||

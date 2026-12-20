@@ -320,8 +320,11 @@ export function reconcileSelectedRunnerCostPenaltySupportOrigin(
         .every(
           (event) =>
             event.publicPayload?.actor === "corp" &&
-            event.publicPayload.actionType === "rez_ice" &&
-            event.publicPayload.serverId === run?.attackedServerId,
+            ((event.publicPayload.actionType === "rez_ice" &&
+              event.publicPayload.serverId === run?.attackedServerId) ||
+              (event.publicPayload.actionType === "decline_rez" &&
+                (event.publicPayload.serverId === undefined ||
+                  event.publicPayload.serverId === run?.attackedServerId))),
         );
     const requirement = selectedAction?.choiceRequirements?.[0];
     const choiceOptionIds = choice?.options.map((option) => option.id) ?? [];

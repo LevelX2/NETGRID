@@ -1,3 +1,4 @@
+import { fortCapacityCleanupSource } from "../../corp/hand-management/fort-capacity-cleanup";
 import { mandatoryRunOnlyAction } from "../../runner/run-window/mandatory-run-only-action";
 import { aubreyRunPairWindow } from "../../runner/run-window/aubrey-run-pair";
 import { selectiveVirusStartAction } from "../../corp/defense/selective-virus-removal";
@@ -107,6 +108,8 @@ export function resolveEngineWindow(
         instance.moduleId === "runner.expose_information",
     )
   )
+    return undefined;
+  if (context.input.side === "corp" && context.input.playerView.pendingChoice?.source === fortCapacityCleanupSource)
     return undefined;
   if (context.input.playerView.pendingChoice?.source === "rules.unique_cleanup")
     return undefined;
