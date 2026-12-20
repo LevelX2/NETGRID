@@ -3,6 +3,15 @@
     "preview": "Aperçu de carte",
     "chronicle": "Journal de partie",
     "chat": "Discussion",
+    "system": {
+      "undoRequested": "{name} demande à annuler la dernière action.",
+      "undoAccepted": "{name} a accepté la demande d’annulation.",
+      "undoDeclined": "{name} a refusé la demande d’annulation.",
+      "undoUnavailable": "L’annulation n’est plus possible.",
+      "disconnected": "{name} a perdu la connexion.",
+      "reconnected": "{name} a rétabli la connexion.",
+      "left": "{name} a quitté la partie."
+    },
     "layout": "Disposition des fenêtres",
     "expand": "Développer la section {panel}",
     "collapse": "Réduire la section {panel}",
@@ -2430,6 +2439,7 @@
         "runner": "Runner",
         "corp": "Corp"
       },
+      "offline": "Hors ligne",
       "tagHelp": "Les balises identifient le Runner. De nombreuses balises permettent des actions de suivi plus fortes de la part du Corp contre le Runner ou ses ressources.",
       "coreDamageHelp": "Les dégâts cérébraux persistent jusqu’à ce qu’un effet de carte les retire explicitement. Cela réduit la taille maximale de la main et est provoqué par des effets qui infligent explicitement des dégâts de base.",
       "deciding": "Décider",
@@ -2602,6 +2612,8 @@
       "offline": "Hors ligne",
       "grace": "Grâce {duration}",
       "graceOver": "Délai de grâce terminé",
+      "leaveGame": "Quitter la partie",
+      "leaveGameHint": "La partie continue.",
       "activeGameStatus": "Statut de jeu actif",
       "status": "Statut",
       "match": "Match",

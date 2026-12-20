@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {
+  MATCH_LEAVE_CLOSE_CODE,
   BASE_CARD_SET_ID,
   isCardDefinitionId,
   PLAYER_CLOCK_VISIBILITY_LEASE_MS,
@@ -11909,6 +11910,7 @@ describe("MVP 0.2 multiplayer service", () => {
       for (const invalid of [
         { ...payload, matchId: "unrelated" },
         { ...payload, side: "runner" },
+        { ...payload, kind: "system", event: "left" },
         { ...payload, identityKind: "account" },
         { ...payload, text: " " },
         { ...payload, text: "x".repeat(501) },
@@ -11942,13 +11944,34 @@ describe("MVP 0.2 multiplayer service", () => {
         corp.sessionToken,
       );
       expect(JSON.stringify(bootstrap)).not.toContain(text);
+
+      const departure = waitForMessage(b, "match_chat");
+      const offline = waitForMessage(b, "state_update");
+      a.close(MATCH_LEAVE_CLOSE_CODE);
+      expect(messagePayload(await departure)).toMatchObject({
+        message: { kind: "system", event: "left", displayName: message.displayName },
+      });
+      expect(messagePayload(await offline)).toMatchObject({
+        opponentStatus: { connected: false },
+      });
+      const back = waitForMessage(b, "match_chat");
+      const online = waitForMessage(b, "state_update");
+      await send(stranger, "join_match", {
+        matchId, side: "corp", sessionToken: corp.sessionToken,
+      }, "match_joined");
+      expect(messagePayload(await back)).toMatchObject({
+        message: { kind: "system", event: "reconnected", displayName: message.displayName },
+      });
+      expect(messagePayload(await online)).toMatchObject({
+        opponentStatus: { connected: true },
+      });
     } finally {
       for (const socket of [a, b, stranger]) socket.terminate();
       await handle.close();
     }
   });
 
-  it("clears pending undo prompts over WebSocket after a response", async () => {
+  it.each(["accept_undo", "decline_undo"])("clears pending undo prompts over WebSocket after %s", async (response) => {
     const match = await joinedMatch("ws-undo-clear");
     const mandatory = await submit(
       match.service,
@@ -11996,7 +12019,15 @@ describe("MVP 0.2 multiplayer service", () => {
       );
       const [corpCurrent] = await Promise.all([corpRefreshed, runnerJoined]);
       const { matchVersion } = messagePayload(corpCurrent) as SidePayload;
-
+      const failure = waitForMessage(corpSocket, "match_chat");
+      corpSocket.send(JSON.stringify({
+        type: "request_undo",
+        payload: { targetEventId, clientKnownMatchVersion: matchVersion - 1 },
+      }));
+      expect(messagePayload(await failure)).toMatchObject({
+        message: { id: 1, kind: "system", event: "undoUnavailable" },
+      });
+      const requested = waitForMessage(runnerSocket, "match_chat");
       const corpPendingUpdate = waitForMessage(corpSocket, "state_update");
       const runnerPendingUpdate = waitForMessage(runnerSocket, "state_update");
       corpSocket.send(
@@ -12014,6 +12045,11 @@ describe("MVP 0.2 multiplayer service", () => {
       const runnerUpdate = messagePayload(
         await runnerPendingUpdate,
       ) as SidePayload;
+      const announcement = messagePayload(await requested);
+      expect(announcement).toMatchObject({
+        message: { id: 1, kind: "system", event: "undoRequested", displayName: runnerUpdate.opponentStatus.displayName },
+      });
+      expect(JSON.stringify(announcement)).not.toContain("Misclick");
       expect(corpUpdate.pendingUndo?.needsResponse).toBe(false);
       const runnerUndoPayload = runnerUpdate.pendingUndo;
       expect(runnerUndoPayload?.needsResponse).toBe(true);
@@ -12022,17 +12058,24 @@ describe("MVP 0.2 multiplayer service", () => {
       );
       expect(runnerUndoPayload?.undoRequestId).toBeTruthy();
 
+      const answered = waitForMessage(corpSocket, "match_chat");
       const corpClearedUpdate = waitForMessage(corpSocket, "state_update");
       const runnerClearedUpdate = waitForMessage(runnerSocket, "state_update");
       runnerSocket.send(
         JSON.stringify({
-          type: "accept_undo",
+          type: response,
           payload: { undoRequestId: runnerUndoPayload!.undoRequestId },
         }),
       );
 
       const corpAfterUndo = messagePayload(await corpClearedUpdate) as ApiSidePayload;
       const runnerAfterUndo = messagePayload(await runnerClearedUpdate) as ApiSidePayload;
+      expect(messagePayload(await answered)).toMatchObject({
+        message: {
+          id: 3, kind: "system", displayName: corpUpdate.opponentStatus.displayName,
+          event: response === "accept_undo" ? "undoAccepted" : "undoDeclined",
+        },
+      });
       expect(corpAfterUndo.pendingUndo).toBeUndefined();
       expect(runnerAfterUndo.pendingUndo).toBeUndefined();
       const corpBootstrap = await match.service.bootstrap(

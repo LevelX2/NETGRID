@@ -161,6 +161,13 @@ Lesestand. Der Client hält den Entwurf für dieselbe Partie und Seite, bis
 der Server die Nachricht bestätigt. Eine Wiederverbindung gleicht ausstehende
 Nachrichten mit dem bestätigten Verlauf ab.
 
+Systemmeldungen im privaten Partiechat erscheinen mit Uhrzeit in kleiner,
+kursiver Schrift. Sie bleiben stumm und zählen bei ungelesenen Nachrichten
+nicht mit. Sobald die eigene Verbindung steht, zeigt der Spielbereich
+eine Unterbrechung direkt beim Namen des Gegenübers an. Über „Partie
+verlassen“ in den Partiedetails kehrt man zur Wiederaufnahme zurück.
+Die Partie läuft weiter. Eine Aufgabe bleibt eine eigene Aktion.
+
 ## CSS-Kaskade
 
 `app/globals.css` importiert die benannten Abschnitte unter `app/styles/` in

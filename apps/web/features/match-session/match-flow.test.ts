@@ -108,7 +108,11 @@ beforeEach(() => {
   io.removeRecentSession.mockReturnValue({ ok: true });
 });
 
-function setup(initial: SessionInfo | null = session, view = active) {
+function setup(
+  initial: SessionInfo | null = session,
+  view = active,
+  canStartNextSeriesGame = true,
+) {
   const sessionState = createMatchSessionState();
   const binding = sessionState.setSession(initial);
   if (initial) sessionState.acceptView(view, binding);
@@ -155,7 +159,7 @@ function setup(initial: SessionInfo | null = session, view = active) {
     setConfirmationDialog,
     updateLocalAiPacingMode: vi.fn(),
     presentMatchStartLogo,
-    canStartNextSeriesGame: true,
+    canStartNextSeriesGame,
     seriesTransitioning: false,
     canCancelSimulation: false,
     isAiVsAiMatch: false,
@@ -504,9 +508,22 @@ describe("ending and continuing a match", () => {
     expect(io.postJson).not.toHaveBeenCalled();
     expect(ui.sessionRef.current).toBeNull();
   });
+  it("keeps a running human game resumable after deliberate departure", () => {
+    const ui = setup(session, { ...active, matchChatAvailable: true }, false);
+    ui.lifecycle.returnToStartFromGame();
+    expect(ui.closeSocket).toHaveBeenCalledWith("leave");
+    expect(io.updateSessionRecovery).toHaveBeenCalledWith(
+      session,
+      expect.objectContaining({ matchId: active.matchId }),
+    );
+    expect(io.removeRecentSession).not.toHaveBeenCalled();
+    expect(io.clearStoredSession).not.toHaveBeenCalled();
+    expect(ui.selectStartTab).toHaveBeenCalledWith("resume");
+  });
   it("keeps the series available on return to setup", () => {
     const ui = setup();
     ui.lifecycle.returnToStartFromGame();
+    expect(ui.closeSocket).toHaveBeenCalledWith("leave");
     expect(io.updateSessionRecovery).toHaveBeenCalledWith(session, active);
     expect(io.removeRecentSession).not.toHaveBeenCalled();
     expect(ui.selectStartTab).toHaveBeenCalledWith("resume");

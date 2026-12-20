@@ -349,8 +349,8 @@ export function useMatchTransport({
     );
   };
 
-  const closeSocket = () => {
-    socketRef.current?.close();
+  const closeSocket = (reason?: "leave") => {
+    socketRef.current?.close(reason);
   };
 
   return {
