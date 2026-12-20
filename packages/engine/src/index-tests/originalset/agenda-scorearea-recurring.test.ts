@@ -10,6 +10,7 @@ import {
   eventVisibilityForAction,
   getLegalActions,
   getPlayerView,
+  buildMatchPlayerOffer,
   hashState,
   isHiddenInfoBarrierEvent,
   quoteCorpRezCost,
@@ -1266,6 +1267,10 @@ describe("Originalset Spotcheck 2026-05-15 Agenda/Run/Recurring Nachtest", () =>
       "successful_run.credit_loss_spend",
     );
     expect(priorityState.run?.breach).toBeUndefined();
+    const priorityStateView = getPlayerView(priorityState, "runner");
+    for (const view of [priorityStateView, buildMatchPlayerOffer(priorityStateView)])
+      expect(view.pendingChoice?.sourceCardDefinitionId).toBe(317);
+    expect(getPlayerView(priorityState, "corp").pendingChoice).toBeUndefined();
     priorityState = applyChoice(priorityState, "runner", "pay_3");
     expect(priorityState.runner.credits).toBe(5);
     expect(priorityState.corp.credits).toBe(3);
@@ -1582,6 +1587,10 @@ describe("Originalset Spotcheck 2026-05-15 Agenda/Run/Recurring Nachtest", () =>
     expect(microtechState.pendingChoice?.source).toContain(
       "pre_access.top_rd_reorder",
     );
+    const microtechStateView = getPlayerView(microtechState, "runner");
+    for (const view of [microtechStateView, buildMatchPlayerOffer(microtechStateView)])
+      expect(view.pendingChoice?.sourceCardDefinitionId).toBe(253);
+    expect(getPlayerView(microtechState, "corp").pendingChoice).toBeUndefined();
     microtechState = applyChoice(microtechState, "runner", "cut_1");
     expect(microtechState.run?.breach?.queue[0]?.cardInstanceId).toBe(
       microtechState.corp.rd[0],
