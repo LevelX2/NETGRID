@@ -23,6 +23,21 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Porte dérobée des rivaux",
+        rulesText:
+          "[0] : Link de base 2.\n\n[3] : +1 Link. Gagnez [1] chaque fois que vous utilisez avec succès « Porte dérobée des rivaux » pour éviter une Trace.\n\n(N’utilisez qu’une seule carte de Link de base par tentative de Trace contre vous.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("trace_base_link_two"),
+            actionLabel: "Utiliser un Link de base de 2",
+          },
+          {
+            capabilityKey: capabilityKey("trace_post_bid_link_plus_one"),
+            actionLabel: "+1 Link",
+          },
+        ],
+      },
       de: {
         title: "Hintertür zur Konkurrenz",
         rulesText:

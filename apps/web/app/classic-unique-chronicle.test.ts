@@ -119,11 +119,9 @@ describe("native Unique choice and public chronicle", () => {
         keep,
       );
       for (const locale of ["de", "en", "fr"] as const) {
+        const card = cards.find((card) => card.cardDefinitionId === 204)!;
         const title =
-          locale === "de"
-            ? (cards.find((card) => card.cardDefinitionId === 204)!
-                .localizations?.de?.title ?? "Precision Bribery")
-            : "Precision Bribery";
+          locale === "en" ? card.title : card.localizations![locale]!.title;
         const translate = createTranslator({
           locale,
           messages: messages[locale],

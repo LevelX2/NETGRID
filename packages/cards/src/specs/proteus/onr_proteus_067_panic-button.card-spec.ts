@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Bouton de panique",
+        rulesText:
+          "N’installez Bouton de panique que dans le HQ.\n\n[1] : piochez une carte. N’utilisez cette capacité que pendant un piratage du HQ.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("hq_run_pay_one_draw_one"),
+            actionLabel: "Payer 1 crédit pour piocher une carte",
+          },
+        ],
+      },
       de: {
         title: "Alarmknopf",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[T]: The Corp loses [3]. Use this ability immediately after a successful run on HQ.\n\n(Hidden resources are installed face down and enter the heap face up.)",
     localizations: {
+      fr: {
+        title: "Sabotage des crédits",
+        rulesText:
+          "[T]: La Corpo perd [3]. N’utilisez cette capacité qu’immédiatement après un piratage réussi du HQ.\n\n(Les ressources cachées sont installées face cachée et arrivent dans le tas face visible.)",
+      },
       de: {
         title: "Credit-Unterwanderung",
         rulesText:

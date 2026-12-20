@@ -493,6 +493,30 @@ test("crowded cards omit only the optional reminder without shrinking or replaci
   }
 });
 
+test("French title layout includes the right edge of the final glyph", async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    const card = {
+      ...sample("proteus-135", "fr", false),
+      title: "Stimulateurs corticaux",
+      family: "hardware",
+      geometry: geometry("hardware"),
+    };
+    const { width } = card.geometry.title;
+    const layouts = await layoutCardFaces(page, [card], { titlesOnly: true });
+    const { titleFont, titleFitWidth } = layouts[card.id];
+    const fit = titleFitWidth ? `textLength="${titleFitWidth}" lengthAdjust="spacingAndGlyphs"` : "";
+    await page.setContent(
+      `<svg width="756" height="130"><text x="54" y="98" font-family="Impact" font-size="${titleFont}" ${fit}>${card.title}</text></svg>`,
+    );
+    const bounds = await page.locator("text").evaluate((text) => text.getBBox().width);
+    assert.ok(bounds <= width + 1, `Visible width ${bounds} exceeds title field ${width}`);
+  } finally {
+    await browser.close();
+  }
+});
+
 test("long French titles use two complete Impact lines in the standard field", async () => {
   const browser = await chromium.launch();
   try {

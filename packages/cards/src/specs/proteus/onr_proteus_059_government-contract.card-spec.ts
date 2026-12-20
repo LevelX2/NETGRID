@@ -22,6 +22,20 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Contrat gouvernemental",
+        rulesText:
+          "Vous pouvez avancer Contrat gouvernemental avant et après l’avoir rezzé.\nPion d’avancement de Contrat gouvernemental : gagnez [3]. N’utilisez ces crédits que pour installer ou rezzer des cartes. À la fin du tour, rendez à la banque la part de ces [3] que vous n’avez pas dépensée.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "corp_paid_spend_advancement_for_install_rez_credits",
+            ),
+            actionLabel:
+              "Dépenser un pion d’avancement pour 3 crédits d’installation ou de rez",
+          },
+        ],
+      },
       de: {
         title: "Staatsauftrag",
         rulesText:

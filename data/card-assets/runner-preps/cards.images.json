@@ -1909,11 +1909,11 @@
       "printingId": "onr_proteus_101_all-hands",
       "sourceSetId": "proteus",
       "collectorNumber": "P101",
-      "printedSpecSHA256": "81d0b2794447b3c25a274b55a302b787ca67cd123ebeaca1efcc0e5abf825604",
+      "printedSpecSHA256": "d062060138fbd6fc20b8c65b837718f0ceaa47b00d6c7dd406ceab60d8671968",
       "title": {
         "de": "Alle an Deck",
         "en": "All-Hands",
-        "fr": "All-Hands"
+        "fr": "Tout le monde sur le pont"
       },
       "artwork": {
         "file": "art/onr_proteus_101_all-hands.png",
@@ -1944,8 +1944,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_101_all-hands-fr-af8c672764b9acf6.webp",
-        "sha256": "af8c672764b9acf6de0321cda2ae6273df0faa6c61fb67cbda63a66fc0291cdd"
+        "file": "generated-runner-preps/onr_proteus_101_all-hands-fr-04d4d93da6d1a554.webp",
+        "sha256": "04d4d93da6d1a554378c49f7cb95cd48a2c102c828f89e57a8758dc514f3888b"
       }
     },
     {
@@ -1953,11 +1953,11 @@
       "printingId": "onr_proteus_102_blackmail",
       "sourceSetId": "proteus",
       "collectorNumber": "P102",
-      "printedSpecSHA256": "cbfbaa38364b10b158353eeb6f603a3e297733ce1940ae0a339700690fd22ebc",
+      "printedSpecSHA256": "f6f6d69068cf4907cbb6aec38d89123abd0dad5cd7a64bb4fb15f32d81984127",
       "title": {
         "de": "Erpressung",
         "en": "Blackmail",
-        "fr": "Blackmail"
+        "fr": "Chantage"
       },
       "artwork": {
         "file": "art/onr_proteus_102_blackmail.png",
@@ -1988,8 +1988,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_102_blackmail-fr-5ce8595164e9afe5.webp",
-        "sha256": "5ce8595164e9afe5ef3d61239174e5f50972647175bf2cf2412e6d8db9c7ef52"
+        "file": "generated-runner-preps/onr_proteus_102_blackmail-fr-f62b811aa3bb7636.webp",
+        "sha256": "f62b811aa3bb76361ff5dce24d79fe63a182830cffded1f0092434b992630fb1"
       }
     },
     {
@@ -1997,11 +1997,11 @@
       "printingId": "onr_proteus_103_cruising-for-netwatch",
       "sourceSetId": "proteus",
       "collectorNumber": "P103",
-      "printedSpecSHA256": "b087c58ada00a7de2d7a809c6c545eedb12fb97b3179b82023d98778a24c373d",
+      "printedSpecSHA256": "ba5a66be28e71e2333a5908e61413a99b2451f6ac5d3a3212ed9cd9bd5d6627c",
       "title": {
         "de": "Auf Netwatch-Fang",
         "en": "Cruising for Netwatch",
-        "fr": "Cruising for Netwatch"
+        "fr": "À la pêche à Netwatch"
       },
       "artwork": {
         "file": "art/onr_proteus_103_cruising-for-netwatch.png",
@@ -2032,8 +2032,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_103_cruising-for-netwatch-fr-add4613215d99da3.webp",
-        "sha256": "add4613215d99da3fc64278b788d53cc54e90b9b5ad6a4fefdf0f3b24e61bbfa"
+        "file": "generated-runner-preps/onr_proteus_103_cruising-for-netwatch-fr-1a9069ce5cf5a934.webp",
+        "sha256": "1a9069ce5cf5a934663dfadb17e7cb863917a76fcb1f2fe5ce5dcc3c8a2145a2"
       }
     },
     {
@@ -2041,11 +2041,11 @@
       "printingId": "onr_proteus_104_decoy-signal",
       "sourceSetId": "proteus",
       "collectorNumber": "P104",
-      "printedSpecSHA256": "eaad0d2b266fa6ee67d14f6104ee6772e2259dd4b45b140dc65d7361ca5b8e34",
+      "printedSpecSHA256": "5bb1c89648e69cdf49ba7006e54a7086cf9aa7015c0b1d09778d6cc60f810df5",
       "title": {
         "de": "Locksignal",
         "en": "Decoy Signal",
-        "fr": "Decoy Signal"
+        "fr": "Signal-leurre"
       },
       "artwork": {
         "file": "art/onr_proteus_104_decoy-signal.png",
@@ -2076,8 +2076,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_104_decoy-signal-fr-c83efa30a5c6c73e.webp",
-        "sha256": "c83efa30a5c6c73e787bab79e157728aff78b67deeb6a1bc2930d60cad604cc1"
+        "file": "generated-runner-preps/onr_proteus_104_decoy-signal-fr-29e8712895c0cf6f.webp",
+        "sha256": "29e8712895c0cf6fa93333f41494a12e1fcb6891704dbbb4cce8a64efad8b5d5"
       }
     },
     {
@@ -2085,11 +2085,11 @@
       "printingId": "onr_proteus_105_demolition-run",
       "sourceSetId": "proteus",
       "collectorNumber": "P105",
-      "printedSpecSHA256": "2a6745e9996f9797443cd655e7f0f842fd0a0b7091fb3010d2279fff764b248b",
+      "printedSpecSHA256": "0524ba88db4657e433092e2aac23c31b5094ccd85285c9e90a5d6a00ee93fa3a",
       "title": {
         "de": "Abriss-Run",
         "en": "Demolition Run",
-        "fr": "Demolition Run"
+        "fr": "Piratage de démolition"
       },
       "artwork": {
         "file": "art/onr_proteus_105_demolition-run.png",
@@ -2120,8 +2120,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_105_demolition-run-fr-7c3f83743acbb2b1.webp",
-        "sha256": "7c3f83743acbb2b167d40f6a3ea139adafa1ebe37c0101355a5c5ca84ff25aed"
+        "file": "generated-runner-preps/onr_proteus_105_demolition-run-fr-eb6ef34562060c21.webp",
+        "sha256": "eb6ef34562060c2122cf35b3c418418d0bc015ae7542418657df2f540bef1cd1"
       }
     },
     {
@@ -2129,11 +2129,11 @@
       "printingId": "onr_proteus_106_disgruntled-ice-technician",
       "sourceSetId": "proteus",
       "collectorNumber": "P106",
-      "printedSpecSHA256": "3bfcc15986b8dcc3ac1dfc64467b8182c241c34cfc595565e5ef2ad15be512ae",
+      "printedSpecSHA256": "0b542a7d40cdaa2903478e6075851ef3431dc84870449949df52945eb75253f6",
       "title": {
         "de": "Frustrierter ICE-Techniker",
         "en": "Disgruntled Ice Technician",
-        "fr": "Disgruntled Ice Technician"
+        "fr": "Technicien des glaces mécontent"
       },
       "artwork": {
         "file": "art/onr_proteus_106_disgruntled-ice-technician.png",
@@ -2164,8 +2164,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_106_disgruntled-ice-technician-fr-925c71077abef04b.webp",
-        "sha256": "925c71077abef04b6d72cb978b21fac8191a2182c20fec940bf39c01bf28fb9d"
+        "file": "generated-runner-preps/onr_proteus_106_disgruntled-ice-technician-fr-2915115eab141afc.webp",
+        "sha256": "2915115eab141afca7ee579d3e79b91965350d144fb9d2e8acda3019aaab19e2"
       }
     },
     {
@@ -2173,11 +2173,11 @@
       "printingId": "onr_proteus_107_drone-for-a-day",
       "sourceSetId": "proteus",
       "collectorNumber": "P107",
-      "printedSpecSHA256": "2ec394bee6ff785280f9ef9283f893f96058b37de45e0e035f0cc013adc0d3db",
+      "printedSpecSHA256": "460b9ee2cef3577bf9550af8b34cdd1489ff67010c1ac9afc42d45421a9d1a9e",
       "title": {
         "de": "Ein Tag als Drohne",
         "en": "Drone for a Day",
-        "fr": "Drone for a Day"
+        "fr": "Drone d’un jour"
       },
       "artwork": {
         "file": "art/onr_proteus_107_drone-for-a-day.png",
@@ -2208,8 +2208,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_107_drone-for-a-day-fr-d2e4475ca7152e7a.webp",
-        "sha256": "d2e4475ca7152e7a5dbb18c2f0bc1b584bb3df25e14b4de315d69e84fb60b0d2"
+        "file": "generated-runner-preps/onr_proteus_107_drone-for-a-day-fr-3cbbf7c17cb1b8e3.webp",
+        "sha256": "3cbbf7c17cb1b8e3e36ea2a608544ade230d9116876f2e597cbfe56e9ff536df"
       }
     },
     {
@@ -2217,11 +2217,11 @@
       "printingId": "onr_proteus_108_faked-hit",
       "sourceSetId": "proteus",
       "collectorNumber": "P108",
-      "printedSpecSHA256": "f30e2629a8158732376a0fdcce28b2ce2c463597b8fdc72babb2c2576aafe0c9",
+      "printedSpecSHA256": "72d41dd64aa9669ca307fd462cc4230868a166907f2a34accad9110fc7ba5e17",
       "title": {
         "de": "Vorgetäuschter Anschlag",
         "en": "Faked Hit",
-        "fr": "Faked Hit"
+        "fr": "Attentat simulé"
       },
       "artwork": {
         "file": "art/onr_proteus_108_faked-hit.png",
@@ -2252,8 +2252,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_108_faked-hit-fr-d2c275766859b832.webp",
-        "sha256": "d2c275766859b8324bd8feaff172399184de8068db04d259458c1865cf414e5d"
+        "file": "generated-runner-preps/onr_proteus_108_faked-hit-fr-2a54b930862387a6.webp",
+        "sha256": "2a54b930862387a605bff5cdacd2563fbc16d2f373762754fd757e49278b3ff3"
       }
     },
     {
@@ -2261,11 +2261,11 @@
       "printingId": "onr_proteus_109_frame-up",
       "sourceSetId": "proteus",
       "collectorNumber": "P109",
-      "printedSpecSHA256": "98548bb27661fef3266196183a12233a6379280e0c82576dbd05123ae6b53aa2",
+      "printedSpecSHA256": "a69f15d1d56833f030a91a50393813abfba96eff9b30d9a52a46dc3dd92a3a71",
       "title": {
         "de": "Untergeschoben",
         "en": "Frame-Up",
-        "fr": "Frame-Up"
+        "fr": "Coup monté"
       },
       "artwork": {
         "file": "art/onr_proteus_109_frame-up.png",
@@ -2296,8 +2296,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_109_frame-up-fr-d7f55e30ae52e057.webp",
-        "sha256": "d7f55e30ae52e057db17ad69e895a65510d5fdfcea7cb18bba4273a0333e4b17"
+        "file": "generated-runner-preps/onr_proteus_109_frame-up-fr-777dbb8e1c26574e.webp",
+        "sha256": "777dbb8e1c26574e829983779d4fb406a31a270581bf707c30b900f9a668a935"
       }
     },
     {
@@ -2305,11 +2305,11 @@
       "printingId": "onr_proteus_110_hijack",
       "sourceSetId": "proteus",
       "collectorNumber": "P110",
-      "printedSpecSHA256": "d6554c87107be7af365c3087507e6bd3af712187eb753c13792563189dea520c",
+      "printedSpecSHA256": "096f67f2c9519f99ae3ca09723c0706f85e537fd26c7620b753414bfbf86f94b",
       "title": {
         "de": "Gekapert",
         "en": "Hijack",
-        "fr": "Hijack"
+        "fr": "Détournement"
       },
       "artwork": {
         "file": "art/onr_proteus_110_hijack.png",
@@ -2340,8 +2340,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_110_hijack-fr-5150017c7d77c087.webp",
-        "sha256": "5150017c7d77c087857f6e456313b52284df5cd5598328f57155f51c450a1a18"
+        "file": "generated-runner-preps/onr_proteus_110_hijack-fr-cbac8b175904cf66.webp",
+        "sha256": "cbac8b175904cf66940f766b302414916d25bc548695c55cf27e1d644c93e967"
       }
     },
     {
@@ -2349,11 +2349,11 @@
       "printingId": "onr_proteus_111_ice-and-data-special-report",
       "sourceSetId": "proteus",
       "collectorNumber": "P111",
-      "printedSpecSHA256": "49d03335d964fa0e7d62575ff60e9d868ea5dbc9269cbcf0015aad7a2ff00687",
+      "printedSpecSHA256": "9f6ecf6aa8674096de14fedf72c945f33b0d114fd0bf20c71613081464e2f137",
       "title": {
         "de": "Ice & Data: Sonderbericht",
         "en": "Ice and Data Special Report",
-        "fr": "Ice and Data Special Report"
+        "fr": "Glaces et données : dossier spécial"
       },
       "artwork": {
         "file": "art/onr_proteus_111_ice-and-data-special-report.png",
@@ -2384,8 +2384,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_111_ice-and-data-special-report-fr-eeab1dfff1758339.webp",
-        "sha256": "eeab1dfff1758339068779b10dc155f7a8039a73093af3d074108ceb2d6ee6ed"
+        "file": "generated-runner-preps/onr_proteus_111_ice-and-data-special-report-fr-a6b02259ac0c2062.webp",
+        "sha256": "a6b02259ac0c206260ca9f112b915e4665ffbe0f18a24fafdc3abd88f122eb7c"
       }
     },
     {
@@ -2393,11 +2393,11 @@
       "printingId": "onr_proteus_112_identity-donor",
       "sourceSetId": "proteus",
       "collectorNumber": "P112",
-      "printedSpecSHA256": "61988e79210ee24673f063e79676a0011fd7bb69e3849e12ed17994b587a564d",
+      "printedSpecSHA256": "bbf7b11309e98e60f438502f40bca848c185c8c4c1287b2466d0fb0ef722512d",
       "title": {
         "de": "Identitätsspender",
         "en": "Identity Donor",
-        "fr": "Identity Donor"
+        "fr": "Donneur d’identité"
       },
       "artwork": {
         "file": "art/onr_proteus_112_identity-donor.png",
@@ -2428,8 +2428,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_112_identity-donor-fr-948c0e0e6d161719.webp",
-        "sha256": "948c0e0e6d161719d968c8173f43a52a520db653717dfd61f95b63912e82e977"
+        "file": "generated-runner-preps/onr_proteus_112_identity-donor-fr-57887632e62afea6.webp",
+        "sha256": "57887632e62afea6aaca50b05285e4064812752e4ad40c43adb75ecc47e4e5f2"
       }
     },
     {
@@ -2437,11 +2437,11 @@
       "printingId": "onr_proteus_113_live-news-feed",
       "sourceSetId": "proteus",
       "collectorNumber": "P113",
-      "printedSpecSHA256": "aa794cd470e0863a389b91672733288f3d9046287d7bdefba48b1c0d636f53c8",
+      "printedSpecSHA256": "40a7e26445006cadcf43bb0001ae1a48d8e63eadc6587acf731a3ae848af2b08",
       "title": {
         "de": "Live auf Sendung",
         "en": "Live News Feed",
-        "fr": "Live News Feed"
+        "fr": "Journal en direct"
       },
       "artwork": {
         "file": "art/onr_proteus_113_live-news-feed.png",
@@ -2472,8 +2472,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_113_live-news-feed-fr-964e9f8d29c6824d.webp",
-        "sha256": "964e9f8d29c6824d660978b376f105fd9f1b663d84a939d38915c783e5fa6c26"
+        "file": "generated-runner-preps/onr_proteus_113_live-news-feed-fr-ac4612766123403b.webp",
+        "sha256": "ac4612766123403b6b10d6d74da9c2753cde6e5ae9c3e5d991afcddfcdcac225"
       }
     },
     {
@@ -2481,11 +2481,11 @@
       "printingId": "onr_proteus_114_on-the-fast-track",
       "sourceSetId": "proteus",
       "collectorNumber": "P114",
-      "printedSpecSHA256": "180c68ca5c264ca514bddb20d66e56ecb75058b35ca418a704e0495894cbf0f5",
+      "printedSpecSHA256": "42682f6ac8207533d44947f8caaba1e29b135e31aaa63639c7e71f0ae9975518",
       "title": {
         "de": "Auf der Überholspur",
         "en": "On the Fast Track",
-        "fr": "On the Fast Track"
+        "fr": "Sur la voie rapide"
       },
       "artwork": {
         "file": "art/onr_proteus_114_on-the-fast-track.png",
@@ -2516,8 +2516,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_114_on-the-fast-track-fr-fc3d5758cf002998.webp",
-        "sha256": "fc3d5758cf002998658e16cefd6bd147c6891e82df80fb987cc86cfecf4f22e8"
+        "file": "generated-runner-preps/onr_proteus_114_on-the-fast-track-fr-d5558493ae3dcd7c.webp",
+        "sha256": "d5558493ae3dcd7c2d0872b5d1d0e65e9384cfb8acbf52858249c6c0f44a7eca"
       }
     },
     {
@@ -2525,11 +2525,11 @@
       "printingId": "onr_proteus_115_personal-touch-the",
       "sourceSetId": "proteus",
       "collectorNumber": "P115",
-      "printedSpecSHA256": "a81d9e301ab643995f826ae13a5533fc8d45503609b6565c2596a06b1ba1d90f",
+      "printedSpecSHA256": "fb88126c2873a2b7b957537c2dc33a8cdbea5b6760657ade35ca5c497bfa9f43",
       "title": {
         "de": "Die persönliche Note",
         "en": "Personal Touch, The",
-        "fr": "Personal Touch, The"
+        "fr": "La touche personnelle"
       },
       "artwork": {
         "file": "art/onr_proteus_115_personal-touch-the.png",
@@ -2560,8 +2560,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_115_personal-touch-the-fr-cacdff71575f59ce.webp",
-        "sha256": "cacdff71575f59ce4001a821cb4c2efd61f26006d398b567becd416b53fc866b"
+        "file": "generated-runner-preps/onr_proteus_115_personal-touch-the-fr-4cc5a9256e8b1284.webp",
+        "sha256": "4cc5a9256e8b1284c188e509293f40508cf07fb4f164928e69c0064c220e7ec5"
       }
     },
     {
@@ -2569,11 +2569,11 @@
       "printingId": "onr_proteus_116_pirate-broadcast",
       "sourceSetId": "proteus",
       "collectorNumber": "P116",
-      "printedSpecSHA256": "adb1f4ebd1fa947cf597d92ebc23971077c94cce58843dcda8e7791636a7fea9",
+      "printedSpecSHA256": "9859fb3ca7022c94c89505bc95d908049cbe1ff4ca00e4980e9795eb1eddaf00",
       "title": {
         "de": "Piratensender",
         "en": "Pirate Broadcast",
-        "fr": "Pirate Broadcast"
+        "fr": "Émission pirate"
       },
       "artwork": {
         "file": "art/onr_proteus_116_pirate-broadcast.png",
@@ -2604,8 +2604,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_116_pirate-broadcast-fr-d89c9dd17e623c71.webp",
-        "sha256": "d89c9dd17e623c7128ef0119dfb6a22e4b3f7cb379edbb129712987bc2240547"
+        "file": "generated-runner-preps/onr_proteus_116_pirate-broadcast-fr-acf9d80420354a44.webp",
+        "sha256": "acf9d80420354a44a2fb756210e23874fa69a01e7d500d5226c3a55c3f281f95"
       }
     },
     {
@@ -2613,11 +2613,11 @@
       "printingId": "onr_proteus_117_poisoned-water-supply",
       "sourceSetId": "proteus",
       "collectorNumber": "P117",
-      "printedSpecSHA256": "b0ad1b292c5369049315f4a008d0b3f137ef89003482bd4ad19369d1f3034d8a",
+      "printedSpecSHA256": "6b70289767a9f6153817492da3a75dd15e7ca4f7dfd502473e5a39df1ead62c3",
       "title": {
         "de": "Vergiftetes Trinkwasser",
         "en": "Poisoned Water Supply",
-        "fr": "Poisoned Water Supply"
+        "fr": "Eau potable empoisonnée"
       },
       "artwork": {
         "file": "art/onr_proteus_117_poisoned-water-supply.png",
@@ -2648,8 +2648,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_117_poisoned-water-supply-fr-931c473cafd5c8e6.webp",
-        "sha256": "931c473cafd5c8e6500ef7f65c1d6079b2161ce806b9289c30dfd6c048fd22c7"
+        "file": "generated-runner-preps/onr_proteus_117_poisoned-water-supply-fr-c1f5883acb9d5fae.webp",
+        "sha256": "c1f5883acb9d5faeaf49566caa1de9b4868935c01446d0a785e084b234293a30"
       }
     },
     {
@@ -2657,11 +2657,11 @@
       "printingId": "onr_proteus_118_prearranged-drop",
       "sourceSetId": "proteus",
       "collectorNumber": "P118",
-      "printedSpecSHA256": "9695caa5638cb132135d11952de9da56a98c436f767622aa463e526d2da7c6b8",
+      "printedSpecSHA256": "44f407d102cb526b0ed71cd24ce113bcd0eeb6790e11a825f145e0820f94614d",
       "title": {
         "de": "Vereinbarte Übergabe",
         "en": "Prearranged Drop",
-        "fr": "Prearranged Drop"
+        "fr": "Dépôt convenu"
       },
       "artwork": {
         "file": "art/onr_proteus_118_prearranged-drop.png",
@@ -2692,8 +2692,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_118_prearranged-drop-fr-35c1427801269849.webp",
-        "sha256": "35c1427801269849bba8d7e9d5160020c6682b0753c97bb997c706f3f572665d"
+        "file": "generated-runner-preps/onr_proteus_118_prearranged-drop-fr-48c82ff0d339a507.webp",
+        "sha256": "48c82ff0d339a5079a642668efef5dbb1a570327255e84fc90e380a0abb698c4"
       }
     },
     {
@@ -2701,11 +2701,11 @@
       "printingId": "onr_proteus_119_promises-promises",
       "sourceSetId": "proteus",
       "collectorNumber": "P119",
-      "printedSpecSHA256": "8ab1bc8730d8adafaf7df4fcf06469409198d5e5703679c2bd1fb97cb2d1fe13",
+      "printedSpecSHA256": "4893c2f062e040cf1d22f6547517c2439084908a72cf796ccb961735a5c23a88",
       "title": {
         "de": "Versprochen ist versprochen",
         "en": "Promises, Promises",
-        "fr": "Promises, Promises"
+        "fr": "Des promesses, des promesses"
       },
       "artwork": {
         "file": "art/onr_proteus_119_promises-promises.png",
@@ -2736,8 +2736,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_119_promises-promises-fr-f60b7105e42567bd.webp",
-        "sha256": "f60b7105e42567bd796253e4743864a3760d9b9c2707718ee045b9dfb7416061"
+        "file": "generated-runner-preps/onr_proteus_119_promises-promises-fr-90b102236b5d1aeb.webp",
+        "sha256": "90b102236b5d1aeb87e3cc2acd5f367256f096fd6d847dac010fbe2f0fe16a9d"
       }
     },
     {
@@ -2745,7 +2745,7 @@
       "printingId": "onr_proteus_120_reconnaissance",
       "sourceSetId": "proteus",
       "collectorNumber": "P120",
-      "printedSpecSHA256": "47df812d712bce0f26e2e3baf1fb67dea3d3fc7e7e635d18191ae0612a803cfd",
+      "printedSpecSHA256": "d2bcb89c64e077a029a39bfd350ad8191946fd972dacb6d262c120dad31d2df9",
       "title": {
         "de": "Aufklärung",
         "en": "Reconnaissance",
@@ -2780,8 +2780,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_120_reconnaissance-fr-baf53631543103ed.webp",
-        "sha256": "baf53631543103ed14a6efd9c7a8d73e865d4920bbdaa21ea361c4aed0f2fd25"
+        "file": "generated-runner-preps/onr_proteus_120_reconnaissance-fr-3ba99e8c4fe646dd.webp",
+        "sha256": "3ba99e8c4fe646dd8adfc589567163f8fa6e152ed21e3259a94e1e574454cee0"
       }
     },
     {
@@ -2789,11 +2789,11 @@
       "printingId": "onr_proteus_121_remote-detonator",
       "sourceSetId": "proteus",
       "collectorNumber": "P121",
-      "printedSpecSHA256": "1273defdfc92730d70b655dd6a4ba44fe889dd7b598a4e6d029e8aa34cfb0aba",
+      "printedSpecSHA256": "7b5a58442011c21ecc449d1f7cf81ab34e3aef5bca1beb03dfff7be476794ecc",
       "title": {
         "de": "Fernzünder",
         "en": "Remote Detonator",
-        "fr": "Remote Detonator"
+        "fr": "Détonateur à distance"
       },
       "artwork": {
         "file": "art/onr_proteus_121_remote-detonator.png",
@@ -2824,8 +2824,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_121_remote-detonator-fr-00e436a94591e457.webp",
-        "sha256": "00e436a94591e4572bb9b86229818ea208e30eaecedeb9f835c344a53c68e6e9"
+        "file": "generated-runner-preps/onr_proteus_121_remote-detonator-fr-0ce537cb1ba607a8.webp",
+        "sha256": "0ce537cb1ba607a83cc0915cbab3c4582ada0abfc941acd1df8acb448870ab39"
       }
     },
     {
@@ -2833,11 +2833,11 @@
       "printingId": "onr_proteus_122_rush-hour",
       "sourceSetId": "proteus",
       "collectorNumber": "P122",
-      "printedSpecSHA256": "2cf21114e7fc3a958e96259ce9985dd649b352caf0ec554d5e787f244dae48d1",
+      "printedSpecSHA256": "a5b5ec9295d0b2fdc82026b987493c55c3f8a06c3a833ef46559bcae9758bb53",
       "title": {
         "de": "Rushhour",
         "en": "Rush Hour",
-        "fr": "Rush Hour"
+        "fr": "Heure de pointe"
       },
       "artwork": {
         "file": "art/onr_proteus_122_rush-hour.png",
@@ -2868,8 +2868,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_122_rush-hour-fr-e9d9a3cd760037b3.webp",
-        "sha256": "e9d9a3cd760037b3d4e1e8f43e2b9e287a14d769f8bb60d73bcbd88a9029358f"
+        "file": "generated-runner-preps/onr_proteus_122_rush-hour-fr-2196cfda11b84e69.webp",
+        "sha256": "2196cfda11b84e699e31aa88008f12ccf47d4eb11e39617f4ca9154c94711fa8"
       }
     },
     {
@@ -2877,11 +2877,11 @@
       "printingId": "onr_proteus_123_senatorial-field-trip",
       "sourceSetId": "proteus",
       "collectorNumber": "P123",
-      "printedSpecSHA256": "2ff405bf26be2a7040fe4d1a9f9f5e82bed92a8545d2a32a3ae659f60a608e44",
+      "printedSpecSHA256": "db2c6f5447ba35169e96dd69f1ac4f02369d8b41a6984fd99dad66903ddfcc60",
       "title": {
         "de": "Senatoren auf Ortstermin",
         "en": "Senatorial Field Trip",
-        "fr": "Senatorial Field Trip"
+        "fr": "Visite de terrain du Sénat"
       },
       "artwork": {
         "file": "art/onr_proteus_123_senatorial-field-trip.png",
@@ -2912,8 +2912,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_123_senatorial-field-trip-fr-ebe044d5f8f0c7f0.webp",
-        "sha256": "ebe044d5f8f0c7f039a738eb83ab2b214fc998821fe359f9fa8d079ec3651b9f"
+        "file": "generated-runner-preps/onr_proteus_123_senatorial-field-trip-fr-6a7fd695f5d8565c.webp",
+        "sha256": "6a7fd695f5d8565cbcae10d8215a8850311d6dc79bae9a7993b0cc603917f15f"
       }
     },
     {
@@ -2921,11 +2921,11 @@
       "printingId": "onr_proteus_124_stakeout",
       "sourceSetId": "proteus",
       "collectorNumber": "P124",
-      "printedSpecSHA256": "ef1c759b16e57dcaa5e6472d92a4c4f92fc2b7a75e6ea369181ee58e6a199305",
+      "printedSpecSHA256": "6643a49d060914ecad2949796a70182898c47ebb0cc563bdaf130029ea71ec9a",
       "title": {
         "de": "Observation",
         "en": "Stakeout",
-        "fr": "Stakeout"
+        "fr": "Planque"
       },
       "artwork": {
         "file": "art/onr_proteus_124_stakeout.png",
@@ -2956,8 +2956,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_124_stakeout-fr-73e07de4811ab257.webp",
-        "sha256": "73e07de4811ab257426b643a458c98cf2dd57e54ab657f451bb78b43c728dd57"
+        "file": "generated-runner-preps/onr_proteus_124_stakeout-fr-8802200d70f1f2c5.webp",
+        "sha256": "8802200d70f1f2c529a997813551dc14547c7860d4accd25d3700c772b166eaa"
       }
     },
     {
@@ -2965,11 +2965,11 @@
       "printingId": "onr_proteus_125_subliminal-corruption",
       "sourceSetId": "proteus",
       "collectorNumber": "P125",
-      "printedSpecSHA256": "a508bb3375bcbeed2456e33b9e0dffd775415d162b4542d6df2c0410dc23fa6b",
+      "printedSpecSHA256": "ba5b974ad51a4c1651337ddfe6e020946d1f4a8e6479d76e4476d86b237888e4",
       "title": {
         "de": "Unterschwellige Korruption",
         "en": "Subliminal Corruption",
-        "fr": "Subliminal Corruption"
+        "fr": "Corruption subliminale"
       },
       "artwork": {
         "file": "art/onr_proteus_125_subliminal-corruption.png",
@@ -3000,8 +3000,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_125_subliminal-corruption-fr-d366bfe075266e72.webp",
-        "sha256": "d366bfe075266e72dedcdeef5026bd4f25f76b8308d663ed0de8e6e9cb6b61a8"
+        "file": "generated-runner-preps/onr_proteus_125_subliminal-corruption-fr-cc52285b1cfa35ed.webp",
+        "sha256": "cc52285b1cfa35eda39c890bcd4011023bb7507f956c14b7dfdf7b8511dc3d62"
       }
     },
     {
@@ -3009,11 +3009,11 @@
       "printingId": "onr_proteus_126_test-spin",
       "sourceSetId": "proteus",
       "collectorNumber": "P126",
-      "printedSpecSHA256": "4b6414f414cc529179e31bfce4fe5c412a5cc1b57e6966ebe187901206ba9ba7",
+      "printedSpecSHA256": "5c139304f0b7442be9eaad601bdabe2bc6c6a37f293ae21336c3cef8ba6da1a2",
       "title": {
         "de": "Probelauf",
         "en": "Test Spin",
-        "fr": "Test Spin"
+        "fr": "Tour d’essai"
       },
       "artwork": {
         "file": "art/onr_proteus_126_test-spin.png",
@@ -3044,8 +3044,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_126_test-spin-fr-01eaff4831e2dac1.webp",
-        "sha256": "01eaff4831e2dac1d975e08fc59866561bc8ac3b55350c81e9a02c4e134723c6"
+        "file": "generated-runner-preps/onr_proteus_126_test-spin-fr-826448f5ef4a716a.webp",
+        "sha256": "826448f5ef4a716a18af04ec665243fab74d8f6ca05d23fcbc81285c721b9afd"
       }
     },
     {
@@ -3053,11 +3053,11 @@
       "printingId": "onr_proteus_127_weefle-initiation",
       "sourceSetId": "proteus",
       "collectorNumber": "P127",
-      "printedSpecSHA256": "50d3493d431581fb1096004b9ef697ae3cef7c3b7e7c68af2fb2b20d12c44986",
+      "printedSpecSHA256": "75ccd3ad5da2ddca37308ad722a3a92522144c8aa40569708267c2481250dcfc",
       "title": {
         "de": "Weefle-Taufe",
         "en": "Weefle Initiation",
-        "fr": "Weefle Initiation"
+        "fr": "Initiation auprès de Weefle"
       },
       "artwork": {
         "file": "art/onr_proteus_127_weefle-initiation.png",
@@ -3088,8 +3088,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_127_weefle-initiation-fr-c27ed8695a8fbe07.webp",
-        "sha256": "c27ed8695a8fbe07d260b7a680af0bc70709fdcc7aae712f57a781fda286a1eb"
+        "file": "generated-runner-preps/onr_proteus_127_weefle-initiation-fr-7c213601359f3006.webp",
+        "sha256": "7c213601359f3006400303b37ef6a284c57cd8350acf3079342fadb1af77b1cb"
       }
     },
     {

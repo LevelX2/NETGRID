@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "After each successful run on HQ, give the Corp a Crumble counter. Two or more Crumble counters allow you trash, at no cost, any cards accessed from HQ, even if the cards cannot normally be trashed.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
     localizations: {
+      fr: {
+        title: "Désagrégation",
+        rulesText:
+          "Après chaque piratage réussi du HQ, donnez à la Corpo un pion Crumble. Si elle en a au moins deux, vous pouvez effacer sans frais n’importe quelle carte à laquelle vous accédez depuis le HQ, même si elle ne peut normalement pas être effacée.\n\n(La Corpo peut retirer tous les pions Virus à tout moment, mais doit alors renoncer à ses trois prochaines actions.)",
+      },
       de: {
         title: "Zerbröseln",
         rulesText:

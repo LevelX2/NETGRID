@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*End the run.\n\nIf Runner passes Twisty Passages, pay [1], or uninstall it and store it in HQ.",
     localizations: {
+      fr: {
+        title: "Passages tortueux",
+        rulesText:
+          "*Mettez fin au piratage.\n\nSi le Runner franchit Passages tortueux, payez [1] ou désinstallez cette glace et remettez-la dans le HQ.",
+      },
       de: {
         title: "Verschlungene Gänge",
         rulesText:

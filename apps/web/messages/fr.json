@@ -1691,10 +1691,10 @@
       "error": "La vérification des formats a échoué.",
       "rules": {
         "unlimited": "Au moins 45 cartes, sans limite de copies. Corpo : au moins 18 points de projet pour 45 cartes, 20 pour 46–50 ; aucun plafond supplémentaire.",
-        "revised_constructed": "Copies illimitées. Tycho Extension et Enterprise, Inc., Shields sont interdites ; Scaldan et Viral Pipeline deviennent Unique. Son minimum de points suit les règles originales.",
+        "revised_constructed": "Copies illimitées. Les cartes « Tycho Extension » et « Boucliers Enterprise, Inc. » sont interdites. Scaldan et Pipeline viral deviennent uniques. Le minimum de points suit les règles originales.",
         "one_fifteenth": "Au plus une copie par tranche complète de 15 cartes : trois pour 45–59, quatre pour 60–74. Aucune interdiction supplémentaire de Revised ; son propre minimum classique de points."
       },
-      "generalErrata": "Dans les trois formats, la destruction de Code Viral Cache et de Precision Bribery payée par la Corpo ne peut pas être empêchée."
+      "generalErrata": "Dans les trois formats, lorsque la Corpo paie pour effacer « Code Viral Cache » ou « Pot-de-vin ciblé », cet effacement ne peut pas être empêché."
     }
   },
   "Catalog": {
@@ -3713,8 +3713,8 @@
       "breakSelectiveSurcharge": "{source} : {amount} {amount, plural, one {crédit supplémentaire} other {crédits supplémentaires}} pour les sous-routines de traçage.",
       "memoryAfter": "UM après résolution : {used}/{limit}.",
       "memoryFreed": "{amount} UM libérées.",
-      "highlighterAccess": "Highlighter : {counters} pions permettent des accès supplémentaires ; accès {number} sur {total}.",
-      "freeAccessTrash": "Garbage In permet cet effacement gratuit même pour les cartes qui ne peuvent normalement pas être effacées.",
+      "highlighterAccess": "Surligneur : {counters} pions Highlighter permettent des accès supplémentaires. Accès {number} sur {total}.",
+      "freeAccessTrash": "« Déchets en entrée » permet cet effacement gratuit même pour les cartes qui ne peuvent normalement pas être effacées.",
       "fortTrashPrice": "Coût d’effacement : {amount} crédits, dont {modifier} crédits supplémentaires.",
       "accessTrashDiscountPrice": "Coût d’effacement : {amount} {amount, plural, one {crédit} other {crédits}} ; réduction : {modifier} {modifier, plural, one {crédit} other {crédits}} (coût minimum 0).",
       "fortTrashPersists": "{source} : le surcoût d’effacement de {amount} crédits dans {server} persiste jusqu’à la fin de ce run.",
@@ -4275,7 +4275,7 @@
       "debtPaid": "{paid} des {before} {before, select, 1 {action} other {actions}} dues précédemment passées.",
       "accessDamage": "{subject} : {amount} {damage} subis à cause de {source} lors de l'accès.",
       "accessTrash": "{source} : effet d'accès avec {counters} pions avancement – {count} {count, select, 1 {programme} other {programmes}} effacés. {cards}",
-      "pattelTargets": "Pattel Antibody : {count} brise-glaces ont reçu 1 pion Pattel chacun. {cards}",
+      "pattelTargets": "Anticorps Pattel : {count} brise-glaces ont reçu 1 pion Pattel chacun. {cards}",
       "redirected": "{source} : la routine {number} redirige le piratage vers {server} ; {paid} {paid, select, 1 {crédit} other {crédits}} payés.",
       "corpPaidRunChoice": "{source} : la Corpo peut payer {paid, plural, one {un crédit} other {# crédits}} pour résoudre la routine {number}.",
       "corpPaidRunEnd": "{source} : la Corpo paie {paid, plural, one {un crédit} other {# crédits}} pour la routine {number} et met fin au piratage.",

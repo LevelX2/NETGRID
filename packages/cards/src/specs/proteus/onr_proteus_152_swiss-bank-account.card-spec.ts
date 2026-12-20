@@ -23,6 +23,21 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Compte bancaire suisse",
+        rulesText:
+          "Vous pouvez utiliser les capacités suivantes chaque fois que vous payez un coût ou une pénalité.\n\n[T]: Gagnez [2].\n\n[3], [T]: Gagnez [6].\n\n(Les ressources cachées sont installées face cachée et arrivent dans le tas face visible.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("trash_source_gain_two_credits"),
+            actionLabel: "Gagner 2 crédits",
+          },
+          {
+            capabilityKey: capabilityKey("pay_three_trash_source_gain_six"),
+            actionLabel: "Gagner 6 crédits",
+          },
+        ],
+      },
       de: {
         title: "Schweizer Bankkonto",
         rulesText:

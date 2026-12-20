@@ -2034,11 +2034,11 @@
       "printingId": "onr_proteus_128_airport-locker",
       "sourceSetId": "proteus",
       "collectorNumber": "P128",
-      "printedSpecSHA256": "84306cabd5fb3c1fa860db9d2cd1eb650a103c4ee7abd15a01feeedd1bcb6b79",
+      "printedSpecSHA256": "2539bd6ef86f254d4a71d7c7d483b8dbc586d8021369476f76a3c5c6d544696d",
       "title": {
         "de": "Flughafenschließfach",
         "en": "Airport Locker",
-        "fr": "Airport Locker"
+        "fr": "Consigne d’aéroport"
       },
       "subtypes": [
         "hidden"
@@ -2076,8 +2076,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_128_airport-locker-fr-38a6ef7e48544a53.webp",
-        "sha256": "38a6ef7e48544a5316d20fdeb2ed3a0f710b938d0b0f81a35348a8fd120aa6c4"
+        "file": "generated-runner-resources/onr_proteus_128_airport-locker-fr-eb3aff02f57dcb51.webp",
+        "sha256": "eb3aff02f57dcb511dbfa504b3b96b95106d487613144388ae604dc957408e05"
       }
     },
     {
@@ -2085,11 +2085,11 @@
       "printingId": "onr_proteus_129_back-door-to-netwatch",
       "sourceSetId": "proteus",
       "collectorNumber": "P129",
-      "printedSpecSHA256": "9a44fc58eeb8fe63c86715765b0416e6aa145f6e171a757751cb7a1447b303f5",
+      "printedSpecSHA256": "96b50babe65795195482ba8cea2c5f5854b5079e980b28b982c6508508dab9b7",
       "title": {
         "de": "Hintertür zu Netwatch",
         "en": "Back Door to Netwatch",
-        "fr": "Back Door to Netwatch"
+        "fr": "Porte dérobée de Netwatch"
       },
       "subtypes": [
         "bad_publicity",
@@ -2128,8 +2128,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_129_back-door-to-netwatch-fr-d0c0990e0fda848f.webp",
-        "sha256": "d0c0990e0fda848ff64421f81a17e5aa2b47b93a6db0155d7b8019fc930f169c"
+        "file": "generated-runner-resources/onr_proteus_129_back-door-to-netwatch-fr-e8d02d018a2d0d19.webp",
+        "sha256": "e8d02d018a2d0d197a161da1974e78472cdfece082fb41b3b38ed76fa6f3c1eb"
       }
     },
     {
@@ -2137,11 +2137,11 @@
       "printingId": "onr_proteus_130_back-door-to-rivals",
       "sourceSetId": "proteus",
       "collectorNumber": "P130",
-      "printedSpecSHA256": "ed8ed0aa0fc24184b82835a9e5c9a9c65b7fc6fa60e5f4041a3cfc5893c4cec8",
+      "printedSpecSHA256": "383d57c40b4973565a524f0e9cf89590d1c3433b52c71163c37029b95e443799",
       "title": {
         "de": "Hintertür zur Konkurrenz",
         "en": "Back Door to Rivals",
-        "fr": "Back Door to Rivals"
+        "fr": "Porte dérobée des rivaux"
       },
       "subtypes": [
         "base_link"
@@ -2179,8 +2179,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_130_back-door-to-rivals-fr-54285713336fe49f.webp",
-        "sha256": "54285713336fe49f6bdae30a2ff108e3b3a519b96bfbad5df7c6ae388c984703"
+        "file": "generated-runner-resources/onr_proteus_130_back-door-to-rivals-fr-3ecabcb168ef4c6e.webp",
+        "sha256": "3ecabcb168ef4c6e8428dd9fbfebcdd81469701748708431c3a10b0188289dd9"
       }
     },
     {
@@ -2188,11 +2188,11 @@
       "printingId": "onr_proteus_131_bargain-with-viacox",
       "sourceSetId": "proteus",
       "collectorNumber": "P131",
-      "printedSpecSHA256": "3a9331589278321a8f7a187af43c24e9b07da8914c9947ea929126fd5d425d2f",
+      "printedSpecSHA256": "04f2469ffb38ee730f79cdaa60b43ab260432433e29a3415e0805ebd37205326",
       "title": {
         "de": "Pakt mit Viacox",
         "en": "Bargain with Viacox",
-        "fr": "Bargain with Viacox"
+        "fr": "Pacte avec Viacox"
       },
       "subtypes": [
         "random"
@@ -2230,8 +2230,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_131_bargain-with-viacox-fr-ae35c81e923a9e66.webp",
-        "sha256": "ae35c81e923a9e669abeb520cffe21375fa7a3971fa6565d707e8344753aaf31"
+        "file": "generated-runner-resources/onr_proteus_131_bargain-with-viacox-fr-1f3d2bd3526c0861.webp",
+        "sha256": "1f3d2bd3526c086127439b7f4c72de613b2f0beb9cce567699b4789b6ca5347d"
       }
     },
     {
@@ -2239,11 +2239,11 @@
       "printingId": "onr_proteus_132_bolt-hole",
       "sourceSetId": "proteus",
       "collectorNumber": "P132",
-      "printedSpecSHA256": "eb6af206c045035c78ef3622e44c0ad9f13e1e5ea5d226ff2765ad6122c98d86",
+      "printedSpecSHA256": "f6b8b95b9adba93c0bf6280c2d9569e7c6e1364d278c23bec194c6cb5aee95c2",
       "title": {
         "de": "Unterschlupf",
         "en": "Bolt-Hole",
-        "fr": "Bolt-Hole"
+        "fr": "Refuge discret"
       },
       "subtypes": [
         "hidden"
@@ -2281,8 +2281,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_132_bolt-hole-fr-a84fe65206c3c08b.webp",
-        "sha256": "a84fe65206c3c08b32e15a897301fa73026afb7f0ac859bb6291a78ab0a82f2f"
+        "file": "generated-runner-resources/onr_proteus_132_bolt-hole-fr-7d5630252883cec0.webp",
+        "sha256": "7d5630252883cec0977bee23800224bcb1366a1baa03c95d0e082a7ead9eab29"
       }
     },
     {
@@ -2290,11 +2290,11 @@
       "printingId": "onr_proteus_133_chiba-bank-account",
       "sourceSetId": "proteus",
       "collectorNumber": "P133",
-      "printedSpecSHA256": "b8a856621f3eaedf36d6d113f63617199e13cad16d335f225511300b557bd589",
+      "printedSpecSHA256": "d64d8a88b3cffcfd1f35cdf05a139775430b158ba30e06f63f13d683154a212d",
       "title": {
         "de": "Chiba-Bankkonto",
         "en": "Chiba Bank Account",
-        "fr": "Chiba Bank Account"
+        "fr": "Compte bancaire de Chiba"
       },
       "subtypes": [
         "hidden"
@@ -2332,8 +2332,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_133_chiba-bank-account-fr-2da471560ee8799a.webp",
-        "sha256": "2da471560ee8799ae4e9cf52cbdcadc906a506535e9aff1eba79eead05bb33ac"
+        "file": "generated-runner-resources/onr_proteus_133_chiba-bank-account-fr-87193910d63a9ef5.webp",
+        "sha256": "87193910d63a9ef52a0c36af5591204f2e926f96df293e9369c72f653fd92445"
       }
     },
     {
@@ -2341,11 +2341,11 @@
       "printingId": "onr_proteus_136_credit-subversion",
       "sourceSetId": "proteus",
       "collectorNumber": "P136",
-      "printedSpecSHA256": "05f072d358823c897c37bde440fe631a1939a5bee97448cdcd5d76615e569422",
+      "printedSpecSHA256": "4c2fc484031a2c5bed7445b65773dec04064b76e741de68710de8b449b83c25d",
       "title": {
         "de": "Credit-Unterwanderung",
         "en": "Credit Subversion",
-        "fr": "Credit Subversion"
+        "fr": "Sabotage des crédits"
       },
       "subtypes": [
         "hidden",
@@ -2384,8 +2384,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_136_credit-subversion-fr-f875024bbfb2d9de.webp",
-        "sha256": "f875024bbfb2d9de4af37e61501c9426c615db86005537c44feb9d72d3fb12e7"
+        "file": "generated-runner-resources/onr_proteus_136_credit-subversion-fr-ebd98f43d7257a8f.webp",
+        "sha256": "ebd98f43d7257a8f5b33d35cfe71110dbbe669b81f248db7db1d236e33f89b8f"
       }
     },
     {
@@ -2393,11 +2393,11 @@
       "printingId": "onr_proteus_137_death-from-above",
       "sourceSetId": "proteus",
       "collectorNumber": "P137",
-      "printedSpecSHA256": "b4fbe95672d618252d071f897d756ff8cd4961b93cfe34233643c834cd6792f8",
+      "printedSpecSHA256": "6733db55e00ce1f57f3d1d0ae559abd8624655c224452ecd95450769f3c2b0ae",
       "title": {
         "de": "Tod von oben",
         "en": "Death from Above",
-        "fr": "Death from Above"
+        "fr": "La mort venue d’en haut"
       },
       "subtypes": [
         "hidden",
@@ -2436,8 +2436,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_137_death-from-above-fr-7fbb1f8fc08b4b1f.webp",
-        "sha256": "7fbb1f8fc08b4b1f105e19ffd8c2bf35de6fe3b6f71c45fc048db4a029579c26"
+        "file": "generated-runner-resources/onr_proteus_137_death-from-above-fr-580a882c7f27cead.webp",
+        "sha256": "580a882c7f27cead23afbd1c3e1068c902c890a9c6da365296dccfd0f0623219"
       }
     },
     {
@@ -2445,11 +2445,11 @@
       "printingId": "onr_proteus_140_expendable-family-member",
       "sourceSetId": "proteus",
       "collectorNumber": "P140",
-      "printedSpecSHA256": "064a6d34a2d865428817b3742f388a759f63fea4314bfe660855e054ad8ae8b4",
+      "printedSpecSHA256": "bcb74a5d2cbd9abd55cd8f709a691b15aedb61c4cbb163a8782bc5ae518eabd1",
       "title": {
         "de": "Entbehrlicher Verwandter",
         "en": "Expendable Family Member",
-        "fr": "Expendable Family Member"
+        "fr": "Parent sacrifiable"
       },
       "subtypes": [
         "hidden"
@@ -2487,8 +2487,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_140_expendable-family-member-fr-1f519cf7243735be.webp",
-        "sha256": "1f519cf7243735be98e7e0b8e1559a91de47bd457fba61e8f8d5fd14013b6c03"
+        "file": "generated-runner-resources/onr_proteus_140_expendable-family-member-fr-2f6dc2abf85071a5.webp",
+        "sha256": "2f6dc2abf85071a5d3f6a2c21776c2872264db3ad8795c960114d7445190ec63"
       }
     },
     {
@@ -2496,11 +2496,11 @@
       "printingId": "onr_proteus_141_get-ready-to-rumble",
       "sourceSetId": "proteus",
       "collectorNumber": "P141",
-      "printedSpecSHA256": "715d7b18cb63e487680471ce1f8700db76879fe70237343e226a30396fb313ba",
+      "printedSpecSHA256": "b44ad7441518b3833b7aef76e72c48777a2b639f4ccd8b58a74353e03d87eb41",
       "title": {
         "de": "Auf zum Schlagabtausch",
         "en": "Get Ready to Rumble",
-        "fr": "Get Ready to Rumble"
+        "fr": "Place à la bagarre !"
       },
       "subtypes": [
         "connection",
@@ -2539,8 +2539,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_141_get-ready-to-rumble-fr-2310f97c0163ace8.webp",
-        "sha256": "2310f97c0163ace8d617dd160224c967a459be512143c6f5b09f15a6b582f85f"
+        "file": "generated-runner-resources/onr_proteus_141_get-ready-to-rumble-fr-43f8f6ce2890d728.webp",
+        "sha256": "43f8f6ce2890d7288ccffe56906d600ca5cf45740810a994bd493fa4aae1d908"
       }
     },
     {
@@ -2548,11 +2548,11 @@
       "printingId": "onr_proteus_142_hq-mole",
       "sourceSetId": "proteus",
       "collectorNumber": "P142",
-      "printedSpecSHA256": "2f40723516370ab2667a486ce9f25849aaa23fb8980e0cf7eeb1570a225cac9a",
+      "printedSpecSHA256": "07dd561a9c1ffe37d41af151d96a2693f036a0d4ac4f7a8a2c73f85d9d76a01e",
       "title": {
         "de": "HQ-Maulwurf",
         "en": "HQ Mole",
-        "fr": "HQ Mole"
+        "fr": "Taupe du HQ"
       },
       "subtypes": [
         "hidden"
@@ -2590,8 +2590,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_142_hq-mole-fr-65da3723044c8c41.webp",
-        "sha256": "65da3723044c8c411d8b14b5c1146b65a5168d900b905c4dddfa47ccc1bd8e20"
+        "file": "generated-runner-resources/onr_proteus_142_hq-mole-fr-57c7b340347517f9.webp",
+        "sha256": "57c7b340347517f953f0417350ce964730067963c09fc8a0e3907778e08566ce"
       }
     },
     {
@@ -2599,11 +2599,11 @@
       "printingId": "onr_proteus_143_liberated-savings-account",
       "sourceSetId": "proteus",
       "collectorNumber": "P143",
-      "printedSpecSHA256": "56b8e5aeb0f0994b538e62caf639390178919bbdfad90016e9dbb82928638112",
+      "printedSpecSHA256": "64d2f442ea59717220fca4b16081826f66c1fbe5ce98dcf2ceda3fb92f0c0cfc",
       "title": {
         "de": "Befreites Sparkonto",
         "en": "Liberated Savings Account",
-        "fr": "Liberated Savings Account"
+        "fr": "Épargne libérée"
       },
       "subtypes": [
         "hidden"
@@ -2641,8 +2641,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_143_liberated-savings-account-fr-a21d0f1b13375fbe.webp",
-        "sha256": "a21d0f1b13375fbe64d6f16efbeb1f4671f935423fe72970c0213c02886be969"
+        "file": "generated-runner-resources/onr_proteus_143_liberated-savings-account-fr-66651c7d3e394477.webp",
+        "sha256": "66651c7d3e3944779d9a8b7ab0b5a8f3d6aa11e2eddc9b2dc170f7c3bfaccd7b"
       }
     },
     {
@@ -2650,11 +2650,11 @@
       "printingId": "onr_proteus_145_mercenary-subcontract",
       "sourceSetId": "proteus",
       "collectorNumber": "P145",
-      "printedSpecSHA256": "637c31089d8c4c78552b2820dcd98eee1f3aa7d384e30b0a4c77b32a9928b487",
+      "printedSpecSHA256": "8fda0ac4a84149e577f623674a96b436010671b93a030a065eb96d4a090f9699",
       "title": {
         "de": "Söldner-Subauftrag",
         "en": "Mercenary Subcontract",
-        "fr": "Mercenary Subcontract"
+        "fr": "Contrat de mercenaires"
       },
       "subtypes": [
         "hidden",
@@ -2693,8 +2693,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_145_mercenary-subcontract-fr-f14d9c7cd6b0833a.webp",
-        "sha256": "f14d9c7cd6b0833a6898fc533fdcdab87ba7f7d16a38906c042d40d96f44ce3d"
+        "file": "generated-runner-resources/onr_proteus_145_mercenary-subcontract-fr-c6c5549357dbae33.webp",
+        "sha256": "c6c5549357dbae337887bbbdcf3a4a78a5e6dc3c1191da83b15ca8b645705fe4"
       }
     },
     {
@@ -2702,11 +2702,11 @@
       "printingId": "onr_proteus_146_precision-bribery",
       "sourceSetId": "proteus",
       "collectorNumber": "P146",
-      "printedSpecSHA256": "6ddb8c7b21ec0df6b037bde161e0a80e34b7bdfb938e6164cb14efae83aa5722",
+      "printedSpecSHA256": "70c074e6572a814b09a8d4454df6f090bc7d66fd51bcd67db267133e96bd3407",
       "title": {
         "de": "Gezielte Bestechung",
         "en": "Precision Bribery",
-        "fr": "Precision Bribery"
+        "fr": "Pot-de-vin ciblé"
       },
       "subtypes": [
         "unique"
@@ -2744,8 +2744,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_146_precision-bribery-fr-61085bb3156c954c.webp",
-        "sha256": "61085bb3156c954c06461ac49f7852d6946a3b19dad44354b3afd1494a94d1cb"
+        "file": "generated-runner-resources/onr_proteus_146_precision-bribery-fr-df8f1896b6685ccc.webp",
+        "sha256": "df8f1896b6685ccc2a5a01c542bb9e9651be78eaf24946992fbda44b736f0346"
       }
     },
     {
@@ -2753,11 +2753,11 @@
       "printingId": "onr_proteus_147_r-and-d-mole",
       "sourceSetId": "proteus",
       "collectorNumber": "P147",
-      "printedSpecSHA256": "aa0fb4a79bb9423a66ade4223282394b390194ec0ab79cb068f35ce8040ef01b",
+      "printedSpecSHA256": "f779db62833e5888e444959b0b9ba7505041ad05955a5ff735e98bb1aa8d9da8",
       "title": {
         "de": "F&E-Maulwurf",
         "en": "R&D Mole",
-        "fr": "R&D Mole"
+        "fr": "Taupe de la R&D"
       },
       "subtypes": [
         "hidden"
@@ -2795,8 +2795,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_147_r-and-d-mole-fr-6147dd36fb47492b.webp",
-        "sha256": "6147dd36fb47492b860736761e9f967d98d4f2f7cbfebf9807c9a4fa19a45097"
+        "file": "generated-runner-resources/onr_proteus_147_r-and-d-mole-fr-4b2875b2765c4f8f.webp",
+        "sha256": "4b2875b2765c4f8fe6d83b6e29eca2676d7c5cc9b9090871e1453fc2ffbe3788"
       }
     },
     {
@@ -2804,11 +2804,11 @@
       "printingId": "onr_proteus_148_runner-sensei",
       "sourceSetId": "proteus",
       "collectorNumber": "P148",
-      "printedSpecSHA256": "828f5d1b2b8d2e04195ab7585d5405fa5d4f9419edb74a48f51d6fae3230ad7b",
+      "printedSpecSHA256": "fea69ed8e5867751d266bc52d16d3a166dfc923761bec643052f68366db92684",
       "title": {
         "de": "Runner-Sensei",
         "en": "Runner Sensei",
-        "fr": "Runner Sensei"
+        "fr": "Sensei des Runners"
       },
       "subtypes": [
         "base_link",
@@ -2847,8 +2847,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_148_runner-sensei-fr-1fde5de18e6542f3.webp",
-        "sha256": "1fde5de18e6542f376c60f306210e19274f8ec80b4a9466697c836a01416be0e"
+        "file": "generated-runner-resources/onr_proteus_148_runner-sensei-fr-0d2565df6bd7eaf9.webp",
+        "sha256": "0d2565df6bd7eaf91965b0fc8512f30a98c11ef7538ecd93f694dc8e33a95896"
       }
     },
     {
@@ -2856,11 +2856,11 @@
       "printingId": "onr_proteus_149_simulacrum",
       "sourceSetId": "proteus",
       "collectorNumber": "P149",
-      "printedSpecSHA256": "23118b076372831f59eb38493850ae7fd9ddab6125dd2a95965d143b8398c53d",
+      "printedSpecSHA256": "2ea0860cbdeed449b45aad37f44e9d32a0c7347ea07f5f79667a6c4c3547ae56",
       "title": {
         "de": "Simulakrum",
         "en": "Simulacrum",
-        "fr": "Simulacrum"
+        "fr": "Simulacre"
       },
       "subtypes": [
         "connection",
@@ -2899,8 +2899,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_149_simulacrum-fr-0122d9ecbccb64a9.webp",
-        "sha256": "0122d9ecbccb64a96ce00cf0b8f779e9c9ec2beefd2ad553fc2fb39f09cffa89"
+        "file": "generated-runner-resources/onr_proteus_149_simulacrum-fr-da2d8b6f4cb5c4c9.webp",
+        "sha256": "da2d8b6f4cb5c4c95b36fd070420bb16ab4514f9fbc357953bb4731249d5971d"
       }
     },
     {
@@ -2908,11 +2908,11 @@
       "printingId": "onr_proteus_150_streetware-distributor",
       "sourceSetId": "proteus",
       "collectorNumber": "P150",
-      "printedSpecSHA256": "0056a9cf0d71b9215181b23971259e3b6ee4e1b6461f40a9732713cf63fabbb9",
+      "printedSpecSHA256": "88320a791b74a86b1a3fa152b6522fc45177e5d278ec1a8bf655934cc2d9f8d7",
       "title": {
         "de": "Streetware-Vertrieb",
         "en": "Streetware Distributor",
-        "fr": "Streetware Distributor"
+        "fr": "Distributeur de streetware"
       },
       "subtypes": [
         "bbs",
@@ -2951,8 +2951,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_150_streetware-distributor-fr-b9c99003e239daaa.webp",
-        "sha256": "b9c99003e239daaa10fa5313d22f22b2708341eecaf367918f2273c9c5884ea3"
+        "file": "generated-runner-resources/onr_proteus_150_streetware-distributor-fr-65cfc3fa5eae3bde.webp",
+        "sha256": "65cfc3fa5eae3bde9b8754a4bf7855b52196d4325ac2e8a9c032d07d5916e60a"
       }
     },
     {
@@ -2960,11 +2960,11 @@
       "printingId": "onr_proteus_152_swiss-bank-account",
       "sourceSetId": "proteus",
       "collectorNumber": "P152",
-      "printedSpecSHA256": "7568b19a8f3420f1e11886d397b981039cc89b346c9d82dcb126f259a496356a",
+      "printedSpecSHA256": "4bea63d74363320617962d9c5a6f7cce411c36d5724e58541248e680c98dc94d",
       "title": {
         "de": "Schweizer Bankkonto",
         "en": "Swiss Bank Account",
-        "fr": "Swiss Bank Account"
+        "fr": "Compte bancaire suisse"
       },
       "subtypes": [
         "hidden"
@@ -3002,8 +3002,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_152_swiss-bank-account-fr-7af2aebf73139229.webp",
-        "sha256": "7af2aebf73139229acc19e3371563832c445922bce711152a0bdd0d40cb68b5d"
+        "file": "generated-runner-resources/onr_proteus_152_swiss-bank-account-fr-68785c05f4164d45.webp",
+        "sha256": "68785c05f4164d4507a65f686bd6f4f5cc443b048e30028855e56604c0064b66"
       }
     },
     {
@@ -3011,11 +3011,11 @@
       "printingId": "onr_proteus_153_time-to-collect",
       "sourceSetId": "proteus",
       "collectorNumber": "P153",
-      "printedSpecSHA256": "a142b81e2d87832382c2f01c5859eb20a0064f017fc97014eb796b74a21c7a73",
+      "printedSpecSHA256": "7edccd10e5544b0ff39a60f57723427a9a29976d526caa455a5685513cd23962",
       "title": {
         "de": "Zeit zum Kassieren",
         "en": "Time to Collect",
-        "fr": "Time to Collect"
+        "fr": "L’heure d’encaisser"
       },
       "subtypes": [
         "hidden"
@@ -3053,8 +3053,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_153_time-to-collect-fr-e35eb22d96f26e6f.webp",
-        "sha256": "e35eb22d96f26e6ff7c39711a647fff03b8765948c79edee8b03ed8436c21783"
+        "file": "generated-runner-resources/onr_proteus_153_time-to-collect-fr-3f625c631b6372da.webp",
+        "sha256": "3f625c631b6372dae9d5cae3d96280dd657914b8532903263ecd1bc2a47cca41"
       }
     },
     {
@@ -3062,11 +3062,11 @@
       "printingId": "onr_proteus_154_wired-switchboard",
       "sourceSetId": "proteus",
       "collectorNumber": "P154",
-      "printedSpecSHA256": "6306eebefa9d18e9fad42f4510f1989db809955c8e807c83e13a46582aac39d0",
+      "printedSpecSHA256": "e022478c4cafd48dd4e39ab0c39694f35d518768523b15807a7862138c5fcafe",
       "title": {
         "de": "Verkabelte Vermittlung",
         "en": "Wired Switchboard",
-        "fr": "Wired Switchboard"
+        "fr": "Standard câblé"
       },
       "subtypes": [
         "hidden"
@@ -3104,8 +3104,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_154_wired-switchboard-fr-64dc7b62fbcfcbb7.webp",
-        "sha256": "64dc7b62fbcfcbb7c25184db457781c1b3f637d8a15ee80e4f70abdc15a94c12"
+        "file": "generated-runner-resources/onr_proteus_154_wired-switchboard-fr-af598679e1daec60.webp",
+        "sha256": "af598679e1daec607dd718b9b32ad97f3eef0eb5ca25e9c99eca92ae5fd20407"
       }
     },
     {

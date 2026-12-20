@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Shuffle Bel-Digmo Antibody into R&D when it is rezzed. When Runner accesses Bel-Digmo Antibody from R&D, do 1 Net damage, and Runner must show it to you.",
     localizations: {
+      fr: {
+        title: "Anticorps Bel-Digmo",
+        rulesText:
+          "Lorsque vous rezzez Anticorps Bel-Digmo, mélangez-le dans la R&D. Lorsque le Runner accède à Anticorps Bel-Digmo depuis la R&D, infligez-lui 1 point de dégâts réseau ; il doit vous montrer cette carte.",
+      },
       de: {
         title: "Bel-Digmo-Antikörper",
         rulesText:

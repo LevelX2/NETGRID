@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[1]: Prevent up to 2 Net damage.\n\n[1]: Prevent 1 brain damage.",
     localizations: {
+      fr: {
+        title: "Boucliers Enterprise, Inc.",
+        rulesText:
+          "[1]: Prévenez jusqu’à 2 dégâts réseau.\n\n[1]: Prévenez 1 dégât cérébral.",
+      },
       de: {
         title: "Enterprise-Schutzschilde",
         rulesText:

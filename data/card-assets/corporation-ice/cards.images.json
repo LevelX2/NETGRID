@@ -3256,9 +3256,9 @@
       "title": {
         "en": "Brain Wash",
         "de": "Gehirnwäsche",
-        "fr": "Brain Wash"
+        "fr": "Lavage de cerveau"
       },
-      "printedSpecSHA256": "8617ba72d3f44dbb183e7763b7c02670eeaf9e4a91d50962ce7b23b9fa75fc23",
+      "printedSpecSHA256": "a623ac972e222e9e94fd1bd9872d915035c5a924d18135d485f02478ede36ed8",
       "rulesTextSHA256": "138754f27142f1a67786e33881d242aeaa75bd969ca8a3f6b67e3e1c1d14b9bf",
       "subtypes": [
         "ap",
@@ -3300,8 +3300,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_011_brain-wash-fr-2e5390d81ab89dc6.webp",
-        "sha256": "2e5390d81ab89dc64ed6823ca4a72b4793e2b7eab6dc6d7f03967e207b7c67ca"
+        "file": "generated-corporation-ice/onr_proteus_011_brain-wash-fr-ec7e0229610459af.webp",
+        "sha256": "ec7e0229610459afb6b4461227866ad7d7468525af89d45dd105416e7a8f19b0"
       }
     },
     {
@@ -3312,9 +3312,9 @@
       "title": {
         "en": "Bug Zapper",
         "de": "Insektenfalle",
-        "fr": "Bug Zapper"
+        "fr": "Tue-insectes"
       },
-      "printedSpecSHA256": "2170099558843aba41c123c9809e5c2dd05763d32053116c8a5102963f1b35d8",
+      "printedSpecSHA256": "478bc7b549ac62b01d94a5fed974e2f6e417867f661268e1aed8b2581703aaaf",
       "rulesTextSHA256": "29c663c70c24c859c44f75a9712ba3eb3e06eb7f2d6a64674f91b2e6fb74ef95",
       "subtypes": [
         "ap",
@@ -3355,8 +3355,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_012_bug-zapper-fr-578d8573bc0ed1d4.webp",
-        "sha256": "578d8573bc0ed1d428e48836daaca8219df0195682acb6115dc2ebddaf864274"
+        "file": "generated-corporation-ice/onr_proteus_012_bug-zapper-fr-ab2e9c98ad1dca2d.webp",
+        "sha256": "ab2e9c98ad1dca2d30680969aa87a06ffb3ca89f1cfe1ee489c2eaba53f96295"
       }
     },
     {
@@ -3367,9 +3367,9 @@
       "title": {
         "en": "Caryatid",
         "de": "Karyatide",
-        "fr": "Caryatid"
+        "fr": "Cariatide"
       },
-      "printedSpecSHA256": "208297e0c4ccc85e1e50cb0b19bd1eefb8693a2e3de1f0b5a9de7fc8752654e9",
+      "printedSpecSHA256": "40c8532f2b23f5e7eadd6660918503e10cffd38a00e4fbae57830f3e41ab1fa2",
       "rulesTextSHA256": "fc5aa70bdf5b662838aa9bd0274f60163320f197e34df6c40eb87e67ae74afd0",
       "subtypes": [
         "wall"
@@ -3408,8 +3408,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_013_caryatid-fr-aa03c7739ec60c17.webp",
-        "sha256": "aa03c7739ec60c1746ae0b69cc6fd583f75966d174640964aa8cf9f6bfedc995"
+        "file": "generated-corporation-ice/onr_proteus_013_caryatid-fr-d60fdb1d94476e63.webp",
+        "sha256": "d60fdb1d94476e63a173a04680af59f1ff456765a3597e8f4b1316e89938afb6"
       }
     },
     {
@@ -3422,7 +3422,7 @@
         "de": "Chihuahua",
         "fr": "Chihuahua"
       },
-      "printedSpecSHA256": "4cda136a0cb5bde277444f6fc006a2512822de13eb78c24c32b1dbf8132c2d89",
+      "printedSpecSHA256": "93a6ac997d32f99fbd37d86aba1050aebd0db86f9038737270ac91e42dce0f59",
       "rulesTextSHA256": "5c4d4018048bd1a3cb52eaae167956d8944c57278e3d7bbfc965ef40c847d4d8",
       "subtypes": [
         "ap",
@@ -3463,8 +3463,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_014_chihuahua-fr-7d2e9e21bd9de944.webp",
-        "sha256": "7d2e9e21bd9de944b33d8cd787f7cc2568dba8e25592543bc153ca94255e420c"
+        "file": "generated-corporation-ice/onr_proteus_014_chihuahua-fr-06e94a40d4f1bd4c.webp",
+        "sha256": "06e94a40d4f1bd4ce2485b0139e3ce27ba66892401a5c8950c6ff21d65bf7622"
       }
     },
     {
@@ -3475,9 +3475,9 @@
       "title": {
         "en": "Colonel Failure",
         "de": "Oberst Fehlschlag",
-        "fr": "Colonel Failure"
+        "fr": "Colonel Fiasco"
       },
-      "printedSpecSHA256": "15fb9c7a53ed0c5e1e3a0b7b3f5a38a99526d77efb3dfe4fc3ed8c5d067c09b3",
+      "printedSpecSHA256": "2d2a4dac44af243d8f69d55c26a63cbb19b7d16f7fd26590e3ab40c41af1e056",
       "rulesTextSHA256": "e9a04a06a2a69096d3497af8f258379960d1b1605f21f0b6b50f8d5fe5818a58",
       "subtypes": [
         "killer",
@@ -3517,8 +3517,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_015_colonel-failure-fr-901db43c7f32db29.webp",
-        "sha256": "901db43c7f32db29170c01ccea5e2172a1d7095aae695e606a4df213f2bae17b"
+        "file": "generated-corporation-ice/onr_proteus_015_colonel-failure-fr-4360121dc2feee30.webp",
+        "sha256": "4360121dc2feee3014cf7bec77621765161c008aabfaa05219edd7d1c02bf653"
       }
     },
     {
@@ -3531,7 +3531,7 @@
         "de": "Kojote",
         "fr": "Coyote"
       },
-      "printedSpecSHA256": "48d4608e03030ae2fb25060b6faf1ea3e4ec39e2dee55b07031786b3b92a9adc",
+      "printedSpecSHA256": "892b15daf9c4b3ea66528aabf8d4f6a82d7169a991264a25c7a5f675560fb25d",
       "rulesTextSHA256": "ecccc6bf026266716ac3107c4c41f9bbd7853d895fb7a6bae8f8c040cc51d475",
       "subtypes": [
         "sentry",
@@ -3571,8 +3571,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_016_coyote-fr-d123052351f177ef.webp",
-        "sha256": "d123052351f177ef97964ea39e6d406d9bcaad54c239c1278285642e66bd8f45"
+        "file": "generated-corporation-ice/onr_proteus_016_coyote-fr-e2d4b704e65f518d.webp",
+        "sha256": "e2d4b704e65f518dde0bf454ac9de35dba8e85b81dbf4d1da8d7652fa6a9dd8a"
       }
     },
     {
@@ -3583,9 +3583,9 @@
       "title": {
         "en": "Credit Blocks",
         "de": "Creditblöcke",
-        "fr": "Credit Blocks"
+        "fr": "Blocs de crédits"
       },
-      "printedSpecSHA256": "3a669956c7842418b9459573185014d6c6c2b81fe11f8bcbd7544f6d48677bb3",
+      "printedSpecSHA256": "2011bcc9d54c8d959b5ab590089ad133c498d26c56bb46a38a9f17a0b5bc6242",
       "rulesTextSHA256": "93d4bea51c7336e56ffc0628cece7adb2a7a04f06b3a02ea4c11e9510d2769be",
       "subtypes": [
         "sentry"
@@ -3624,8 +3624,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_017_credit-blocks-fr-892236c82b20fb2a.webp",
-        "sha256": "892236c82b20fb2ad37910953e0cdbe5dff739224acafe48ed1159bef47100a3"
+        "file": "generated-corporation-ice/onr_proteus_017_credit-blocks-fr-0df5fd8d0a1d3fc5.webp",
+        "sha256": "0df5fd8d0a1d3fc5ceb574ed6a7a49648d76b18f0eba4126c921dec5bcfd68ac"
       }
     },
     {
@@ -3636,9 +3636,9 @@
       "title": {
         "en": "Datacomb",
         "de": "Datenwabe",
-        "fr": "Datacomb"
+        "fr": "Alvéoles de données"
       },
-      "printedSpecSHA256": "95f7a8400d87c33ade08c9df651980b671deb388a36ce03a79e4b827540427d7",
+      "printedSpecSHA256": "2a07fb77b9711f4de3b55c3c202e64983f4e41b2467bb9f946a31d8db7763c57",
       "rulesTextSHA256": "cf5a02eaad442e3dc9ad6e5b05355354a123b1317075af914369e4f432d344e8",
       "subtypes": [
         "wall"
@@ -3677,8 +3677,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_018_datacomb-fr-14736fb569299149.webp",
-        "sha256": "14736fb569299149b5501b94d5191bc9bf58a2646333ab805714a0d6e126bd5c"
+        "file": "generated-corporation-ice/onr_proteus_018_datacomb-fr-5dca63baae5f453c.webp",
+        "sha256": "5dca63baae5f453ca2f2c34b8264c0d81c857a8e243dfd487dc8d889991549cb"
       }
     },
     {
@@ -3689,9 +3689,9 @@
       "title": {
         "en": "Death Yo-Yo",
         "de": "Todesjojo",
-        "fr": "Death Yo-Yo"
+        "fr": "Yoyo de la mort"
       },
-      "printedSpecSHA256": "ee36013d1c2e378732d18e27f3bfe3309d9318feb11e780c8ff596ea2113a9e2",
+      "printedSpecSHA256": "c0edc1a3f50ae012e0ff750efad9b3801911db770257ff811b67252482130a6e",
       "rulesTextSHA256": "ea2ece26b9a1fd721a4eef31ee1fad200fbaf41899ba8e0c4151322d5a98f706",
       "subtypes": [
         "ap",
@@ -3733,8 +3733,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_019_death-yo-yo-fr-154bdca92ca9cf17.webp",
-        "sha256": "154bdca92ca9cf176303f481a4d0af97d42eae2d13c745878dc9fa81bd27548c"
+        "file": "generated-corporation-ice/onr_proteus_019_death-yo-yo-fr-d81235469d8691b5.webp",
+        "sha256": "d81235469d8691b5773cfd9c15b6a6ba282758b4966c6e29154dd24fea99bc05"
       }
     },
     {
@@ -3747,7 +3747,7 @@
         "de": "Digiconda",
         "fr": "Digiconda"
       },
-      "printedSpecSHA256": "067e3cebdbe2ddf3c3ea57775403d85ba64a8d1b04b929d35a45ea157a6a4986",
+      "printedSpecSHA256": "f0356198502b65996d343cf0899ec62b7f9ca63d5eb2c7e51fc64896ea27c19f",
       "rulesTextSHA256": "c7869f1453e696f1e748818a0361a947b1840fbca612f946dd02e07da07894bf",
       "subtypes": [
         "ap",
@@ -3789,8 +3789,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_020_digiconda-fr-ed45b01bcdbdcb11.webp",
-        "sha256": "ed45b01bcdbdcb11d980ebd1fe527723884a353c5decc20826c1bb095f0bf3d0"
+        "file": "generated-corporation-ice/onr_proteus_020_digiconda-fr-94600506a2f98425.webp",
+        "sha256": "94600506a2f9842548648faf817b2a03c6504b803e4cbc9a21752685a6c2256e"
       }
     },
     {
@@ -3801,9 +3801,9 @@
       "title": {
         "en": "Dog Pile",
         "de": "Hunderudel",
-        "fr": "Dog Pile"
+        "fr": "Meute à l’assaut"
       },
-      "printedSpecSHA256": "72509967762f294e477c933c09312c0a723cede33912608ae178755b13b7662e",
+      "printedSpecSHA256": "7492cfc13d4be9c8afc20ba54e51eee7ed80e5505e68f7116e66c2e3e39260ca",
       "rulesTextSHA256": "b37772959da2aaab35ff41f6abb5e03647e6b572c0f48c100e47e0d758024bb7",
       "subtypes": [
         "ap",
@@ -3843,8 +3843,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_021_dog-pile-fr-5e04739a817df510.webp",
-        "sha256": "5e04739a817df510cabcb7ba4a9ccba56305bb19013fea3479432dd21f96c4b6"
+        "file": "generated-corporation-ice/onr_proteus_021_dog-pile-fr-d138a1f438425c23.webp",
+        "sha256": "d138a1f438425c2329d39d8a305fa0600748d70f2a2bdd8ecde03ddb336a51cf"
       }
     },
     {
@@ -3855,9 +3855,9 @@
       "title": {
         "en": "Food Fight",
         "de": "Essensschlacht",
-        "fr": "Food Fight"
+        "fr": "Bataille de nourriture"
       },
-      "printedSpecSHA256": "6558217b14c29a3a8c3c17fe563ff25331d7064ad9777fe6e885ad2e5e9b9eaf",
+      "printedSpecSHA256": "1591951c2f5ab6971f77a5b9986b1ee6c2c5e06490ca63f32493f66e97105ab1",
       "rulesTextSHA256": "ecb7787a55ba4dea2898c5e6e5bbf1f150dde02453c7e28a45b5b44ae926c035",
       "subtypes": [
         "deckrash",
@@ -3897,8 +3897,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_022_food-fight-fr-b3643729044f8f12.webp",
-        "sha256": "b3643729044f8f126af8d3b035e2f7a1ab7e38cc9c526ffe2603431d65a68cbf"
+        "file": "generated-corporation-ice/onr_proteus_022_food-fight-fr-4742985afb736a49.webp",
+        "sha256": "4742985afb736a499d233cded5cbb1eb607908d66d5ac90ebacc00a4706a9186"
       }
     },
     {
@@ -3909,9 +3909,9 @@
       "title": {
         "en": "Galatea",
         "de": "Galatea",
-        "fr": "Galatea"
+        "fr": "Galatée"
       },
-      "printedSpecSHA256": "7940419797e85000be7515cac7a23cbd43458e7de99ca8b7d05edfb42856b9d7",
+      "printedSpecSHA256": "3517109ddc47b59495349094db7ca40c88960afeebecefa2f9ebd250b3de719c",
       "rulesTextSHA256": "9bb04511fb006280ef9a038cbe1eea23394ee8a69ab772f32ffb68a4becdc501",
       "subtypes": [
         "wall"
@@ -3950,8 +3950,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_023_galatea-fr-920b9c51e2b87981.webp",
-        "sha256": "920b9c51e2b87981beead3027a614d43bd2b717e60bc2fa52cbb70cfdc8efa25"
+        "file": "generated-corporation-ice/onr_proteus_023_galatea-fr-77b5259a562a77ef.webp",
+        "sha256": "77b5259a562a77ef90141e2fcffcf32fcc0af2ddde19121e5601763cd096c8b6"
       }
     },
     {
@@ -3962,9 +3962,9 @@
       "title": {
         "en": "Gatekeeper",
         "de": "Torhüter",
-        "fr": "Gatekeeper"
+        "fr": "Gardien du seuil"
       },
-      "printedSpecSHA256": "16ff769fdce97ea3687bb08861d5a0692e55277c879ce9deca0a8b5ebc4931e4",
+      "printedSpecSHA256": "2f21ba9ba1f011292df493cf4a7ae66921a1a86c373069a22343f611379b9e46",
       "rulesTextSHA256": "18a5042b72378fc082d1b22a5692acba430cf322914e36bfc68220728650a212",
       "subtypes": [
         "code_gate"
@@ -4003,8 +4003,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_024_gatekeeper-fr-084099941dbd3032.webp",
-        "sha256": "084099941dbd303244ac7a65b2de0de9541d97f4bd6c9ab5f61d5805ca5b4231"
+        "file": "generated-corporation-ice/onr_proteus_024_gatekeeper-fr-d212b9ab86676651.webp",
+        "sha256": "d212b9ab866766512e9bcd47194dae61a2b1d9dccad1e9805578f44bf8301b2c"
       }
     },
     {
@@ -4015,9 +4015,9 @@
       "title": {
         "en": "Homing Missile",
         "de": "Lenkrakete",
-        "fr": "Homing Missile"
+        "fr": "Missile autoguidé"
       },
-      "printedSpecSHA256": "00246cd30afc25692fdc885e506ed2cad1fce4dfd1cc0b3980ea110ff0957bee",
+      "printedSpecSHA256": "2f44e62d2cb50572753660333b391db950cc070e0b3cabd95503d643b219c3da",
       "rulesTextSHA256": "9297c2cfc92717b78d502f8692ad5ee1a36b691de32409ec58e9e3d3f71ffcc2",
       "subtypes": [
         "sentry"
@@ -4057,8 +4057,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_025_homing-missile-fr-ead6d4d8226d6066.webp",
-        "sha256": "ead6d4d8226d606638e8591bdbb218dcb7a1d164ab5092158c908ef4c5592da7"
+        "file": "generated-corporation-ice/onr_proteus_025_homing-missile-fr-061bd189255a9a76.webp",
+        "sha256": "061bd189255a9a76ce4bf2de78f3dbae6d59b44a6e2de604c308bec15612d51c"
       }
     },
     {
@@ -4069,9 +4069,9 @@
       "title": {
         "en": "Hunting Pack",
         "de": "Jagdmeute",
-        "fr": "Hunting Pack"
+        "fr": "Meute de chasse"
       },
-      "printedSpecSHA256": "15fc97a28dd5e039627bfbe47ae975f9499c157ec04ef4acdc315a5dbe13a679",
+      "printedSpecSHA256": "a2df80f41dc36ac392cd6415f9a7aabf177e5c6f04d3d9b07c4db739c31071c8",
       "rulesTextSHA256": "28a0a16f54429be88a6a84a633fa205e757ab6e8e34e2c79d7621a39817942c3",
       "subtypes": [
         "bloodhound",
@@ -4111,8 +4111,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_026_hunting-pack-fr-8dd50d5f2d3f6254.webp",
-        "sha256": "8dd50d5f2d3f6254d7f98b24a2cf0f2a1352029ac8c163a6e23297cd68fb1fe1"
+        "file": "generated-corporation-ice/onr_proteus_026_hunting-pack-fr-beebc117e21110e3.webp",
+        "sha256": "beebc117e21110e3c4632fe57781b90629d7fb9b8a0879f6a611efd9ad0d1579"
       }
     },
     {
@@ -4125,7 +4125,7 @@
         "de": "Eisberg",
         "fr": "Iceberg"
       },
-      "printedSpecSHA256": "cdd953cfa2c05d4b17a2d48e3f38c2ecf80e3c2c5a621ed115fb1bbd56c15075",
+      "printedSpecSHA256": "4d141318205dd67783b3668acacd2498ab276bb12168b0b191f1f63dc91d14ff",
       "rulesTextSHA256": "f64ca40cd88292487a2a1e79fc5dc660dca11ae4a7a9b9782ed9a393dfd3ac9f",
       "subtypes": [
         "wall"
@@ -4164,8 +4164,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_027_iceberg-fr-213e8105148b16a7.webp",
-        "sha256": "213e8105148b16a7be21125691c687f2f25839dd038d1c06a5e94ddcc809952b"
+        "file": "generated-corporation-ice/onr_proteus_027_iceberg-fr-55a73b984efdfd6d.webp",
+        "sha256": "55a73b984efdfd6d9db51a790143424dafbc4cff79a01c866f66281a0331df4a"
       }
     },
     {
@@ -4176,9 +4176,9 @@
       "title": {
         "en": "Lesser Arcana",
         "de": "Kleine Arkana",
-        "fr": "Lesser Arcana"
+        "fr": "Arcanes mineurs"
       },
-      "printedSpecSHA256": "47b12b5310c643cbfc6f16320ac27b6fcd89df486ff60e6043bd7c93683daf10",
+      "printedSpecSHA256": "e1bd4315f27d063041633b8e77c711d2a8fd86e7dffe4652101b96d53e67ab46",
       "rulesTextSHA256": "c09da349b8f06bf98cde6cd9d4c13e26cb770e89df725887255c497c9e50e25c",
       "subtypes": [
         "sentry"
@@ -4217,8 +4217,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_028_lesser-arcana-fr-467cd499fad6550a.webp",
-        "sha256": "467cd499fad6550ae38b3093d03228457d5f89449a59d542c8566c18f4ed585b"
+        "file": "generated-corporation-ice/onr_proteus_028_lesser-arcana-fr-4e05a57ff43133c2.webp",
+        "sha256": "4e05a57ff43133c267c2c30af5b6917539b0f28d9c127ccdb7db7c5f7326f815"
       }
     },
     {
@@ -4229,9 +4229,9 @@
       "title": {
         "en": "Marionette",
         "de": "Marionette",
-        "fr": "Marionette"
+        "fr": "Marionnette"
       },
-      "printedSpecSHA256": "2fe37c1b1b14f7121330709ce92a5accefbe3483b1f423a2ff26f3389618464f",
+      "printedSpecSHA256": "a6ff1841a7b516b7d10b9e54a47fb4d753cca10004ba0cd3248ecb1d41a86a10",
       "rulesTextSHA256": "565e0e3e90184610cf8a90f060c6f6e5da5adf93c698905dbb55cb4dd6864ec5",
       "subtypes": [
         "killer",
@@ -4271,8 +4271,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_029_marionette-fr-8b64ffe85625be14.webp",
-        "sha256": "8b64ffe85625be14461c430ff3ccd0a6725bf1cc78463707755b5630bbf30390"
+        "file": "generated-corporation-ice/onr_proteus_029_marionette-fr-5e0504920c01e870.webp",
+        "sha256": "5e0504920c01e870d895859185fb348e05d190604e6017e6a9c338d1c2ab2e3f"
       }
     },
     {
@@ -4283,9 +4283,9 @@
       "title": {
         "en": "Mastermind",
         "de": "Drahtzieher",
-        "fr": "Mastermind"
+        "fr": "Tireur de ficelles"
       },
-      "printedSpecSHA256": "89fc6ff867ec8d14138522f2923a25ace5429712a50214e022e4a9f4a30208da",
+      "printedSpecSHA256": "29ef2fc0fdf1079e13f95d480788763bea82f5125a1241fee23a7f6dafa08c33",
       "rulesTextSHA256": "a8c33e8675dbec7eedf5a2a941b3982a65fc6a0c07c3265cbaa381845f6fb6ef",
       "subtypes": [
         "ap",
@@ -4327,8 +4327,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_030_mastermind-fr-ab6725102b8e8dae.webp",
-        "sha256": "ab6725102b8e8dae55ba99c3222d6eefa838ec136b8d2754555ac3fdb9018879"
+        "file": "generated-corporation-ice/onr_proteus_030_mastermind-fr-794174c437ba831c.webp",
+        "sha256": "794174c437ba831ca86759273f025f9ae8a5f93889ab7d9df910ecc0fc5875b4"
       }
     },
     {
@@ -4339,9 +4339,9 @@
       "title": {
         "en": "Minotaur",
         "de": "Minotaurus",
-        "fr": "Minotaur"
+        "fr": "Minotaure"
       },
-      "printedSpecSHA256": "cbfa69f30d662bf1fd0ae19e9bdb0167e878602ed40e6fbb4625527407d16ab9",
+      "printedSpecSHA256": "9bc7ba878ba5d72adc9b2c3b143525c400784b89ec569ed7f41f9d8d95fb47ce",
       "rulesTextSHA256": "8a79fd92fc181ec22631389b1c5b64791f3c702753588f08651cef8c1db61dc8",
       "subtypes": [
         "sentry"
@@ -4380,8 +4380,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_031_minotaur-fr-a6a46433dbd0eca1.webp",
-        "sha256": "a6a46433dbd0eca1617cc028bc608abab34434b1e26860ac29b71fc2421ceb37"
+        "file": "generated-corporation-ice/onr_proteus_031_minotaur-fr-658924a1f2a13986.webp",
+        "sha256": "658924a1f2a1398690ed431c9b0923ad1ca6acc09716230315e3fb4bf6121f89"
       }
     },
     {
@@ -4392,9 +4392,9 @@
       "title": {
         "en": "Misleading Access Menus",
         "de": "Trügerische Zugriffsmenüs",
-        "fr": "Misleading Access Menus"
+        "fr": "Menus d’accès trompeurs"
       },
-      "printedSpecSHA256": "38ae425e953f63fcf32fe31ad7ce6d31b6ba9b3dd397a74ed129c90d55489a25",
+      "printedSpecSHA256": "116a7e2676987a2b7aff522d39ff277e9b65b6300fce9d221ab9e36b538d857f",
       "rulesTextSHA256": "a7e13a10ff5b0bcf4edf7b083564a3715bd7c4b54dfa16d235b2e13d2c34872f",
       "subtypes": [
         "code_gate"
@@ -4433,8 +4433,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_032_misleading-access-menus-fr-6b48beae6994e09f.webp",
-        "sha256": "6b48beae6994e09f154c721cf5520b064d1406285defd20f708afe0d66bb422b"
+        "file": "generated-corporation-ice/onr_proteus_032_misleading-access-menus-fr-97b4d85a325dc46e.webp",
+        "sha256": "97b4d85a325dc46e37a89c5296998e552af290de22f26b0941e96b8610ae532c"
       }
     },
     {
@@ -4445,9 +4445,9 @@
       "title": {
         "en": "Mobile Barricade",
         "de": "Mobile Barrikade",
-        "fr": "Mobile Barricade"
+        "fr": "Barricade mobile"
       },
-      "printedSpecSHA256": "37c8ea5134f2dfab4751781df67ea43f139089b152a3dfa6b4395a1cfb8c57bc",
+      "printedSpecSHA256": "424488ee7c5817d9870540752f6a4129821f109daf55cd7ec2b5229052cbe94d",
       "rulesTextSHA256": "aa0a4d93a4023a88182c787576e0654095e0201f1b4291ec304894215bf40d32",
       "subtypes": [
         "wall"
@@ -4486,8 +4486,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_033_mobile-barricade-fr-a53cb7dfbc550059.webp",
-        "sha256": "a53cb7dfbc550059a1a8241199acf42a43fb00d59ce29d3d6efe2c92aea3ed48"
+        "file": "generated-corporation-ice/onr_proteus_033_mobile-barricade-fr-f9cb89bf306f868f.webp",
+        "sha256": "f9cb89bf306f868f547ede65260438e9bb98c06cc2f86d07349d6abea9571d5e"
       }
     },
     {
@@ -4498,9 +4498,9 @@
       "title": {
         "en": "Riddler",
         "de": "Rätselsteller",
-        "fr": "Riddler"
+        "fr": "Poseur d’énigmes"
       },
-      "printedSpecSHA256": "910d0d0a289e564485814effca8a4a305f4801608b2e85c62b4029bd95c8b93c",
+      "printedSpecSHA256": "f1c81197150802590edc4273c64a9ea8b342801d2a5340773dc45cf61c95c8a1",
       "rulesTextSHA256": "b65beae7f4c60c07d010be3ea501fe44fb4f867c198646114a7d479ee775495b",
       "subtypes": [
         "code_gate"
@@ -4539,8 +4539,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_034_riddler-fr-d556fe2343496f6e.webp",
-        "sha256": "d556fe2343496f6e27e1327851fe6d26a0efe55b67a0ff419d17093d6e27c522"
+        "file": "generated-corporation-ice/onr_proteus_034_riddler-fr-b573ce90c698567e.webp",
+        "sha256": "b573ce90c698567e5dc9a7a296ced1875854e5921bfd4ec69107c12e7832316a"
       }
     },
     {
@@ -4551,9 +4551,9 @@
       "title": {
         "en": "Roadblock",
         "de": "Straßensperre",
-        "fr": "Roadblock"
+        "fr": "Barrage routier"
       },
-      "printedSpecSHA256": "7719f440b37349362e78cce5d8c8968f498aa565fb627bac7cae9c4f28daa73f",
+      "printedSpecSHA256": "63f8f6f41eb39136d53d73ddc8bb41e8534cb38809787ee61dd8648d61f4c678",
       "rulesTextSHA256": "6b98c40af7a2cc4ac61760b8a6dab34ea13067ceb318ba6be277756438fa704f",
       "subtypes": [
         "code_gate",
@@ -4593,8 +4593,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_035_roadblock-fr-add7e99825462ab9.webp",
-        "sha256": "add7e99825462ab98ad3fd8db1a53b6437ede88365afe621c0935f4cc5de555e"
+        "file": "generated-corporation-ice/onr_proteus_035_roadblock-fr-5355e90d71366de4.webp",
+        "sha256": "5355e90d71366de4c39b5f99073fab5f0c763ef5dfc949911ec04b3c6585f079"
       }
     },
     {
@@ -4605,9 +4605,9 @@
       "title": {
         "en": "Sandstorm",
         "de": "Sandsturm",
-        "fr": "Sandstorm"
+        "fr": "Tempête de sable"
       },
-      "printedSpecSHA256": "12e8a3ba4098779de28e8de85c30b113de26975ae2ca2e6d946c2eebafa602f2",
+      "printedSpecSHA256": "02bb03a707105fc7bb3528e0c4abfb61e779a3abc7999120e5475cffe82415ab",
       "rulesTextSHA256": "27cd35db0aaa3efa08f011bf4b5c9c1d6cd9f4e6935394d80529e8f52b0a6ffe",
       "subtypes": [
         "wall"
@@ -4646,8 +4646,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_036_sandstorm-fr-cccbbb077b13b6fb.webp",
-        "sha256": "cccbbb077b13b6fbb5421b7ebb9a3b24824a4413d0aedd04dd9084ae04a9799e"
+        "file": "generated-corporation-ice/onr_proteus_036_sandstorm-fr-e7e19cc0a769878d.webp",
+        "sha256": "e7e19cc0a769878d8323eb8701c3c50c55f6d8a16ef12e26300682f879c4b9b0"
       }
     },
     {
@@ -4658,9 +4658,9 @@
       "title": {
         "en": "Scaffolding",
         "de": "Baugerüst",
-        "fr": "Scaffolding"
+        "fr": "Échafaudage"
       },
-      "printedSpecSHA256": "e94633032da1c2dc309406180ebabb30bb08601a0bcc481f0ca444ab344518d2",
+      "printedSpecSHA256": "8fb2f5ee0d40d73a47cc549679835640323db5f52c7d0bc5d31437524653ac18",
       "rulesTextSHA256": "92519c1bf75c3c00af3a7adc1ee63bc05e9ce61e1587b123cc37c9e0f54650ce",
       "subtypes": [
         "wall"
@@ -4699,8 +4699,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_037_scaffolding-fr-dbd5ddd1431b6fdd.webp",
-        "sha256": "dbd5ddd1431b6fddb391f1be2740154f98b845db494c6c38826044864b4a306e"
+        "file": "generated-corporation-ice/onr_proteus_037_scaffolding-fr-d37bbaaf643dac8e.webp",
+        "sha256": "d37bbaaf643dac8ec603bc016185d1855b65d40c685fccdb4dead7f84ef2e37d"
       }
     },
     {
@@ -4711,9 +4711,9 @@
       "title": {
         "en": "Snowbank",
         "de": "Schneewall",
-        "fr": "Snowbank"
+        "fr": "Congère"
       },
-      "printedSpecSHA256": "49eb507763667a302310e0901c4f6c2d7b1eb0a0cb1d09acbcb7bf2aab385eac",
+      "printedSpecSHA256": "a7db4af54a461b76ea823650fa99f7b84352e0777ace4213db76b7a56e423ed9",
       "rulesTextSHA256": "4ee5a4ae3540bc008250c5a82fef33674f47cdec9ce0f57f86e1a13bf7e9d5a8",
       "subtypes": [
         "wall"
@@ -4752,8 +4752,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_038_snowbank-fr-cca525893e6594e1.webp",
-        "sha256": "cca525893e6594e1b42fe651adb313e7540e1d50928c47ca3863a63c9ebe1eff"
+        "file": "generated-corporation-ice/onr_proteus_038_snowbank-fr-ff5aa696df6a099a.webp",
+        "sha256": "ff5aa696df6a099a2f62e5e227131f3f61a8c584f740e8cd09b0c7de31faf1ae"
       }
     },
     {
@@ -4766,7 +4766,7 @@
         "de": "Sphinx 2006",
         "fr": "Sphinx 2006"
       },
-      "printedSpecSHA256": "f977ded1095fde1eb54aee20b1cd494386b5f6b1cdc6f4492ed189d2c5e3b699",
+      "printedSpecSHA256": "41d56b4d36faf0c71505ac15477b9944a2fe5b85f570b8df30d0d97e54782b3b",
       "rulesTextSHA256": "a0b6e9e83d07fce8cedbc4bd3d6c748bf38e4a4f93aa0bea913d16d376dbca03",
       "subtypes": [
         "code_gate"
@@ -4805,8 +4805,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_039_sphinx-2006-fr-10c4e42f08c70bbc.webp",
-        "sha256": "10c4e42f08c70bbc38a0e2a86a82dbfb0f4068b467665c6d6e7886a45668b2aa"
+        "file": "generated-corporation-ice/onr_proteus_039_sphinx-2006-fr-adaba39a12d5f912.webp",
+        "sha256": "adaba39a12d5f912285dc482e1ebeeb2cd0185737834dbeb2e29db4b47e0b2bb"
       }
     },
     {
@@ -4819,7 +4819,7 @@
         "de": "Sumo 2008",
         "fr": "Sumo 2008"
       },
-      "printedSpecSHA256": "6776bb435a0e7f6a0872f10542d6ebe086d04b944595ca5903a5f6bebc6f33dd",
+      "printedSpecSHA256": "54a7d92456ebd4e6b5812d90c4fa943971800e779479a0877452c10a9cdf7374",
       "rulesTextSHA256": "1acb5e772b40c4786f16446716b5987c1a5941a17f19b4b356873587fd51b2e9",
       "subtypes": [
         "sentry"
@@ -4858,8 +4858,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_040_sumo-2008-fr-9c662518e86d2f6a.webp",
-        "sha256": "9c662518e86d2f6ac7a34af025474e7e720ffedcb4cfa7a16c73e5f442ffc933"
+        "file": "generated-corporation-ice/onr_proteus_040_sumo-2008-fr-9c1acbe8547e32b5.webp",
+        "sha256": "9c1acbe8547e32b54f1744c33e7013df934bcc8d8bf081d795efd1f1820d090f"
       }
     },
     {
@@ -4870,9 +4870,9 @@
       "title": {
         "en": "Toughonium™ Wall",
         "de": "Toughonium™-Mauer",
-        "fr": "Toughonium™ Wall"
+        "fr": "Mur Toughonium™"
       },
-      "printedSpecSHA256": "54ea1603f2a69eff05f6e32d89f554aa1ee7d632b8f17a679a560a2872bc1590",
+      "printedSpecSHA256": "1ab7f95c4589bd8d746682090378894e032cfc9b2f4506388a8d1d2247d4ea58",
       "rulesTextSHA256": "010641703acd0b840bdd47681136d6931c5453a3d7c2aad326ee87bb00856c36",
       "subtypes": [
         "wall"
@@ -4911,8 +4911,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_041_toughoniumtm-wall-fr-03457ee0d8a912d7.webp",
-        "sha256": "03457ee0d8a912d70bc0d28ccd005f67a77a80c909fcec88d24e8164c68dc2db"
+        "file": "generated-corporation-ice/onr_proteus_041_toughoniumtm-wall-fr-f2e6fdd0ee7b9d9b.webp",
+        "sha256": "f2e6fdd0ee7b9d9b989694a7137594b070b2362625da14c3f493e0070a3d7460"
       }
     },
     {
@@ -4923,9 +4923,9 @@
       "title": {
         "en": "Tumblers",
         "de": "Schließstifte",
-        "fr": "Tumblers"
+        "fr": "Goupilles"
       },
-      "printedSpecSHA256": "31740a4df19f5abde2df48d494d6af4185af1efcc17321de7196b32fa3d5082c",
+      "printedSpecSHA256": "cda19f8f0617679a2f78983d0b3532a12884f61282ce17b0094c2f77cbeba8e5",
       "rulesTextSHA256": "f59cccd69d7bb1212f0d17944710b1202039a2a6ae97fb6feb2f72d519ddbed9",
       "subtypes": [
         "code_gate"
@@ -4964,8 +4964,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_042_tumblers-fr-74fc93dc85456532.webp",
-        "sha256": "74fc93dc8545653275654c22063e52be0d39d856d42543b59fd684999d4026c0"
+        "file": "generated-corporation-ice/onr_proteus_042_tumblers-fr-6ab5abbd534af6fb.webp",
+        "sha256": "6ab5abbd534af6fb1207e6fd2e495b9cd69febeaf084f10e87b215a950426c49"
       }
     },
     {
@@ -4976,9 +4976,9 @@
       "title": {
         "en": "Twisty Passages",
         "de": "Verschlungene Gänge",
-        "fr": "Twisty Passages"
+        "fr": "Passages tortueux"
       },
-      "printedSpecSHA256": "d06cfb8e4985402ad6a27cc8dfca9334679c3112e675d58905d4ceedc30eb064",
+      "printedSpecSHA256": "360ecdb367cb36be593eeda050a87588f365cf8f5f4936125cba0347bfee8454",
       "rulesTextSHA256": "5f8876f1cc2dc2423abf5acd4389145e98fb8e153c269c235f3b6d948bbd805b",
       "subtypes": [
         "code_gate"
@@ -5017,8 +5017,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_043_twisty-passages-fr-901da3e70c723c7d.webp",
-        "sha256": "901da3e70c723c7d0716079da1aed485927efe057b313ee67daf383f6a47a64d"
+        "file": "generated-corporation-ice/onr_proteus_043_twisty-passages-fr-0a5f5eca21b3644f.webp",
+        "sha256": "0a5f5eca21b3644f9b8e2ee43b23fd02829779c7d4648165ce62a02efe58c6d5"
       }
     },
     {
@@ -5029,9 +5029,9 @@
       "title": {
         "en": "Walking Wall",
         "de": "Wandernde Mauer",
-        "fr": "Walking Wall"
+        "fr": "Mur ambulant"
       },
-      "printedSpecSHA256": "2488b8c0c6401be223f9b302333b8d51efafe7f50a7fc5da0d41e53a9fc838cc",
+      "printedSpecSHA256": "cd4a48db06766fbb162e18106fe3e1ca6e142bd5cf337f20cbe9ae032d32c893",
       "rulesTextSHA256": "c1ef7f6fd17dfe3a69a193c628c4d223f6b5069a84cbcbf1a52d07f5d1b2990b",
       "subtypes": [
         "wall"
@@ -5070,8 +5070,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_044_walking-wall-fr-d13ddc4274ba7f98.webp",
-        "sha256": "d13ddc4274ba7f982dc52dd2a7beda13f3c84b96db046acb6e6d05a9d7b32a4d"
+        "file": "generated-corporation-ice/onr_proteus_044_walking-wall-fr-52d4313cf6615faa.webp",
+        "sha256": "52d4313cf6615faa069eef0d02c196cb7fdcafe4b4017406462eba36958bbe2a"
       }
     },
     {
@@ -5082,9 +5082,9 @@
       "title": {
         "en": "Washed-Up Solo Construct",
         "de": "Ausgedientes Solo-Konstrukt",
-        "fr": "Washed-Up Solo Construct"
+        "fr": "Réplique d’un solo déchu"
       },
-      "printedSpecSHA256": "0c9ff5ab5c96a91879e8e35be634b3406418fa249697ea947dd140603ef1d17b",
+      "printedSpecSHA256": "aab51f29f418d544cda17800ee5cf50d50b99e90d37bfe8eac5fcfa272b9326a",
       "rulesTextSHA256": "3a2a5cb4beba88959eb15825cbc6e19e2217a11f1dc12b0b19399e97e2f86127",
       "subtypes": [
         "killer",
@@ -5124,8 +5124,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_045_washed-up-solo-construct-fr-6781f898a5c4c2e3.webp",
-        "sha256": "6781f898a5c4c2e372e2827deb24b92eabf2747cdad9429f63687dd91e21537e"
+        "file": "generated-corporation-ice/onr_proteus_045_washed-up-solo-construct-fr-0421165daccc7ec7.webp",
+        "sha256": "0421165daccc7ec7d98612d830e772ae66906a2ac491de45a5ae84f78881b996"
       }
     },
     {

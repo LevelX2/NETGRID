@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*End the run unless Runner pays [1].\n\nGain [3] when you rez Snowbank.",
     localizations: {
+      fr: {
+        title: "Congère",
+        rulesText:
+          "*Mettez fin au piratage, sauf si le Runner paie [1].\n\nGagnez [3] lorsque vous rezzez Congère.",
+      },
       de: {
         title: "Schneewall",
         rulesText:

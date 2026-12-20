@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*End the run unless Runner pays [1].\n\nGain [3] when you rez Misleading Access Menus.",
     localizations: {
+      fr: {
+        title: "Menus d’accès trompeurs",
+        rulesText:
+          "*Mettez fin au piratage, sauf si le Runner paie [1].\n\nGagnez [3] lorsque vous rezzez Menus d’accès trompeurs.",
+      },
       de: {
         title: "Trügerische Zugriffsmenüs",
         rulesText:

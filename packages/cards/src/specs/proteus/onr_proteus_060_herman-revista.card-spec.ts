@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[0]: Rearrange the ice installed on this fort. Use this ability only at the start of a run on this data fort.",
     localizations: {
+      fr: {
+        title: "Herman Revista",
+        rulesText:
+          "[0] : réorganisez les glaces installées sur ce fort. N’utilisez cette capacité qu’au début d’un piratage de ce fort de données.",
+      },
       de: {
         title: "Herman Revista",
         rulesText:

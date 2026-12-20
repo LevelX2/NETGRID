@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Gain [9] and 1 Bad Publicity point. If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fulfills victory conditions at the same time.",
     localizations: {
+      fr: {
+        title: "Rachat caritatif",
+        rulesText:
+          "Gagnez [9] et 1 point de mauvaise publicité. Si la Corpo totalise 7 points de mauvaise publicité ou plus, elle perd la partie, même si elle remplit en même temps les conditions de victoire.",
+      },
       de: {
         title: "Stiftungsübernahme",
         rulesText:

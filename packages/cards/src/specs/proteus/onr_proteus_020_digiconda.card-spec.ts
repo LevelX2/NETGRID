@@ -28,6 +28,25 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Digiconda",
+        rulesText:
+          "*Infligez 2 dégâts réseau.\n*Mettez fin au piratage.\n\nLorsque vous rezzez Digiconda, payez [X] en plus de son coût de rez. X est la force de Digiconda et ne peut pas dépasser 6.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("variable_rez_x"),
+            actionLabel: "Choisir X pour le rez",
+          },
+          {
+            capabilityKey: capabilityKey("net_damage_subroutine"),
+            actionLabel: "Infliger 2 dégâts réseau",
+          },
+          {
+            capabilityKey: capabilityKey("end_the_run_subroutine"),
+            actionLabel: "Mettre fin au piratage",
+          },
+        ],
+      },
       de: {
         title: "Digiconda",
         rulesText:

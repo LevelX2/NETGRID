@@ -1609,9 +1609,9 @@
       "title": {
         "en": "AI Board Member",
         "de": "KI-Vorstandsmitglied",
-        "fr": "AI Board Member"
+        "fr": "Une IA au conseil"
       },
-      "printedSpecSHA256": "c82a3d54d6f45d10832aa393786a6a365b2778c842d7629faced1c9c3bf48fe0",
+      "printedSpecSHA256": "806960748d05d8fe89b6ba0f32603b77ffeb587bf5a9567df6398dea741ee8bc",
       "rulesTextSHA256": "76ab83b8025595a7588b34454bb95d790710e209f1e756eb11407b3fd1dc0117",
       "subtypes": [
         "ai",
@@ -1647,8 +1647,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_proteus_001_ai-board-member-fr-a7d15b4cd778ba70.webp",
-        "sha256": "a7d15b4cd778ba703cec064baac5dfe94ac0f394410e5a0bd3f06951fccdf49a"
+        "file": "generated-corporation-agendas/onr_proteus_001_ai-board-member-fr-f7f652cf960e3827.webp",
+        "sha256": "f7f652cf960e38276127be4acd854fd3615896d79a32137241438e2e3761f47a"
       }
     },
     {
@@ -1659,9 +1659,9 @@
       "title": {
         "en": "Charity Takeover",
         "de": "Stiftungsübernahme",
-        "fr": "Charity Takeover"
+        "fr": "Rachat caritatif"
       },
-      "printedSpecSHA256": "0c7371872dc50baad12117af9b96c7fe5a7f15124e89310d7d66a4df145d335a",
+      "printedSpecSHA256": "05cb058019c90c7932915240e5845a8a83a273631e9209bd0cbda28a53b33aa1",
       "rulesTextSHA256": "53138ec5a7aaaf8725fb47d721f28d526ba9b36e98a2f06bcae68046d64b36da",
       "subtypes": [
         "bad_publicity",
@@ -1696,8 +1696,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_proteus_002_charity-takeover-fr-31f52ab60f6b661b.webp",
-        "sha256": "31f52ab60f6b661b12d7363c8b0af94b1cf180474c2383ce63313bc7e1d96f6f"
+        "file": "generated-corporation-agendas/onr_proteus_002_charity-takeover-fr-4f0b616b819a5e40.webp",
+        "sha256": "4f0b616b819a5e403c69828a7da26cc41399fbfd82d2423f3a81666eb987ebc4"
       }
     },
     {
@@ -1708,9 +1708,9 @@
       "title": {
         "en": "Corporate Headhunters",
         "de": "Konzern-Kopfgeldjäger",
-        "fr": "Corporate Headhunters"
+        "fr": "Chasseurs de têtes de la Corpo"
       },
-      "printedSpecSHA256": "5557bf41b88f8ec55977cc1bf18e4300b9fe2b857d4911efae6b77c07abf51c2",
+      "printedSpecSHA256": "5467efb93f884cb97b18413e1b170ea624e7cca504664e5f17017f5c9b326270",
       "rulesTextSHA256": "b1cfae5a299b4a4ad528d523930850e6efbe6380b751bff07608d080ef9e4ade",
       "subtypes": [
         "asset"
@@ -1744,8 +1744,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_proteus_003_corporate-headhunters-fr-0fd03554c5ba32e8.webp",
-        "sha256": "0fd03554c5ba32e8c07f0708673fb537361f8a0bd36de9dfdd222568a0726e4e"
+        "file": "generated-corporation-agendas/onr_proteus_003_corporate-headhunters-fr-c2c6bf938ee9bab0.webp",
+        "sha256": "c2c6bf938ee9bab0385b3819cc283f1a163a38809ad88a85bf94ebee6daa4882"
       }
     },
     {
@@ -1756,9 +1756,9 @@
       "title": {
         "en": "Fetal AI",
         "de": "Embryonale KI",
-        "fr": "Fetal AI"
+        "fr": "IA fœtale"
       },
-      "printedSpecSHA256": "ad335f4996018d0644089399be1acb787dc0e36cc26d82229bfaea831a7b7dc1",
+      "printedSpecSHA256": "63ba30c7d41d87ecc2cd580172de0f2f1aed528554151b7b7d762b853cdd2d9f",
       "rulesTextSHA256": "1213ffd0d595c647b4e495e4f5ba3014b43076146dc9bdbcae3d283fb1b9f4c9",
       "subtypes": [
         "ai",
@@ -1794,8 +1794,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_proteus_004_fetal-ai-fr-71aca2110159a0e6.webp",
-        "sha256": "71aca2110159a0e620a6a0507e2aaa2c48eac1f2439eeff5ab71d457e2e94f1d"
+        "file": "generated-corporation-agendas/onr_proteus_004_fetal-ai-fr-918a484692dfbf0c.webp",
+        "sha256": "918a484692dfbf0cdc5ce352b8680ee8be101acc71e35ef34457c966f59c430e"
       }
     },
     {
@@ -1806,9 +1806,9 @@
       "title": {
         "en": "Marked Accounts",
         "de": "Markierte Konten",
-        "fr": "Marked Accounts"
+        "fr": "Comptes surveillés"
       },
-      "printedSpecSHA256": "839eda2e6e3331afe054076f89813ca7de25606e1b9b87244e2992e01db9c53c",
+      "printedSpecSHA256": "b37d20b461ed4f37fb1ee0b792bbe7c793dd6deec24e48d79395183e7d03090c",
       "rulesTextSHA256": "5a1a6ffca7a7b4b8ed787fb103e6ec9025a5ee987b4b7700c7aff701bf30c88d",
       "subtypes": [
         "ambush",
@@ -1843,8 +1843,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_proteus_005_marked-accounts-fr-3567169f95da83c5.webp",
-        "sha256": "3567169f95da83c57deac4f544dee9c490bf06cf8f4f3c6c57cd865344d260b2"
+        "file": "generated-corporation-agendas/onr_proteus_005_marked-accounts-fr-d4f6fa0b18814627.webp",
+        "sha256": "d4f6fa0b18814627d9bb214b033917f34565dae6d1c3564efe77b448022b2ca6"
       }
     },
     {
@@ -1855,9 +1855,9 @@
       "title": {
         "en": "Please Don't Choke Anyone",
         "de": "Bitte niemanden würgen",
-        "fr": "Please Don't Choke Anyone"
+        "fr": "Prière de n’étrangler personne"
       },
-      "printedSpecSHA256": "6da59656a6da734c7bf1d80df968082e3a176c4eec3542dd2ddd44019a3152ad",
+      "printedSpecSHA256": "1e9e2f4fa42e13993f1a7c3666ae0b49f011eac059cb011c18204268b283b835",
       "rulesTextSHA256": "b33e63faa4d98952ffe578920e3acd93c969f3088728f529f5c600d072873482",
       "subtypes": [
         "gray_ops"
@@ -1891,8 +1891,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_proteus_006_please-dont-choke-anyone-fr-4177fa8ebfbf8185.webp",
-        "sha256": "4177fa8ebfbf81858a909c2f4a2597e2a0a2db52389158f3aa5200ed0f62bd7a"
+        "file": "generated-corporation-agendas/onr_proteus_006_please-dont-choke-anyone-fr-99f4794b151c769f.webp",
+        "sha256": "99f4794b151c769f24a97989023a7e6ccbf90b92ac528793e8a40061dad3b355"
       }
     },
     {
@@ -1903,9 +1903,9 @@
       "title": {
         "en": "Project Venice",
         "de": "Projekt Venedig",
-        "fr": "Project Venice"
+        "fr": "Projet Venise"
       },
-      "printedSpecSHA256": "e21e6230c6d16d46dd777a37012cf0c984f47037fcdb9cac1514afb4e41ed7f4",
+      "printedSpecSHA256": "0e431c00ea3b47d4d2ca12152b6352f207941656fe07ab32e52725153c29c2ed",
       "rulesTextSHA256": "e4ba1710302b4f095d282b6a9d252bbd52b10e28bf1f910c722c706728ca76fb",
       "subtypes": [
         "asset"
@@ -1939,8 +1939,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_proteus_007_project-venice-fr-920e2a9e57a9c970.webp",
-        "sha256": "920e2a9e57a9c970166236df02bca2989be9ba8bdac601190182ef157ce966c2"
+        "file": "generated-corporation-agendas/onr_proteus_007_project-venice-fr-d4928a78feefa23c.webp",
+        "sha256": "d4928a78feefa23c9e36965d970a7a12bf93e92781a6ae3fffb3b95b060d1e86"
       }
     },
     {
@@ -1951,9 +1951,9 @@
       "title": {
         "en": "Project Zurich",
         "de": "Projekt Zürich",
-        "fr": "Project Zurich"
+        "fr": "Projet Zurich"
       },
-      "printedSpecSHA256": "2750c6ecead046736d43a32b90154e31b3672adedda13c4650b22aa55972ebda",
+      "printedSpecSHA256": "bdddd698ad1a08b83974ec62aa1c632e394b3d5920838fd8b2630a2372261187",
       "rulesTextSHA256": "3e24ee428fc5603cfc4b691a2cf2519dbcf6812eadf43da419e6cc7b82366e8b",
       "subtypes": [
         "asset"
@@ -1987,8 +1987,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_proteus_008_project-zurich-fr-7725d183fe6a3aac.webp",
-        "sha256": "7725d183fe6a3aaceb038e071b071b03c0ac611cb5a677ee0736559efdfb99a0"
+        "file": "generated-corporation-agendas/onr_proteus_008_project-zurich-fr-df32efee642dfff7.webp",
+        "sha256": "df32efee642dfff72ef790d70fbe21540c846bc3d0ffb69758aad13ff0cafd15"
       }
     },
     {
@@ -1999,9 +1999,9 @@
       "title": {
         "en": "Viral Breeding Ground",
         "de": "Virus-Brutstätte",
-        "fr": "Viral Breeding Ground"
+        "fr": "Foyer viral"
       },
-      "printedSpecSHA256": "8aaab78b71a035a7eb7205717a66c66f9c2fd2f30b79a0f06b6ba1cab86a1a7e",
+      "printedSpecSHA256": "b68e7b0f3521b5a4bdbbbf370deb98d90d61bfdd8b3d06a5d832c6b2ecc315a8",
       "rulesTextSHA256": "50c56c256cefb6b075ec209c71e19560ba82a4916215777f3f5b5278992640cd",
       "subtypes": [
         "ambush",
@@ -2037,8 +2037,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_proteus_009_viral-breeding-ground-fr-c9a3266065f04c7e.webp",
-        "sha256": "c9a3266065f04c7eee90ff3fecfd34f2a8df386c5aff50e7b0a93baa0f92d298"
+        "file": "generated-corporation-agendas/onr_proteus_009_viral-breeding-ground-fr-60ca7aa2f50963d5.webp",
+        "sha256": "60ca7aa2f50963d5ebf53fbd7a635734104820e8f855e27ccc85aec85cbb766c"
       }
     },
     {
@@ -2049,9 +2049,9 @@
       "title": {
         "en": "World Domination",
         "de": "Weltherrschaft",
-        "fr": "World Domination"
+        "fr": "Domination mondiale"
       },
-      "printedSpecSHA256": "496126edbaf5bbd97f7af44b2283c76d7faec2a95e4572c9aade959c194161e7",
+      "printedSpecSHA256": "b57268abeeb8e1eacf3fc767817b01610afe706ceb92c0648cc81f21343cf029",
       "rulesTextSHA256": "5c1c9b6501e27c3fcf658c68109fdd79f0e621bbed384c7660cd6c7ce5f0b866",
       "subtypes": [
         "black_ops"
@@ -2085,8 +2085,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_proteus_010_world-domination-fr-4a1eb6a0d363e654.webp",
-        "sha256": "4a1eb6a0d363e654d774019e692bb2a00a647c96abe97bc9d865d5913d85db2f"
+        "file": "generated-corporation-agendas/onr_proteus_010_world-domination-fr-2497de0d4f38d53d.webp",
+        "sha256": "2497de0d4f38d53d8b344f31f34d8fcd4f37c5046d7b19a19433fce642776b04"
       }
     },
     {

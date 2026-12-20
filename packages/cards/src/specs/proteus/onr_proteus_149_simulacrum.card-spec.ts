@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Simulacre",
+        rulesText:
+          "[T]: Franchissez une glace AP. Vous pouvez utiliser cette capacité pendant une rencontre avec une glace.\n\n(Les ressources cachées sont installées face cachée et arrivent dans le tas face visible.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("during_run_trash_source_pass_ap_ice"),
+            actionLabel: "Franchir une glace AP",
+          },
+        ],
+      },
       de: {
         title: "Simulakrum",
         rulesText:

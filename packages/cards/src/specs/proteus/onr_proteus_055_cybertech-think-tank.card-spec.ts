@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "You may advance Cybertech Think Tank before and after you rez it.\nCybertech Think Tank advancement counter: Increase by 1 the meat damage dealt by another source.",
     localizations: {
+      fr: {
+        title: "Groupe de réflexion Cybertech",
+        rulesText:
+          "Vous pouvez avancer Groupe de réflexion Cybertech avant et après l’avoir rezzé.\nPion d’avancement de Groupe de réflexion Cybertech : augmentez de 1 les dégâts physiques infligés par une autre source.",
+      },
       de: {
         title: "Cybertech-Denkfabrik",
         rulesText:

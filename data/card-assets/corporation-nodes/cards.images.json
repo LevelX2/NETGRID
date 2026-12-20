@@ -2015,9 +2015,9 @@
       "title": {
         "en": "Bel-Digmo Antibody",
         "de": "Bel-Digmo-Antikörper",
-        "fr": "Bel-Digmo Antibody"
+        "fr": "Anticorps Bel-Digmo"
       },
-      "printedSpecSHA256": "aebbb40b16553ef3c4e9517dc6867f5dfc87f3435d980aec8caf1a8eedc662bb",
+      "printedSpecSHA256": "5f6f96d0d063002406902d7fccd95314712bfc26b13bd15325f4ddddae755b24",
       "rulesTextSHA256": "1d3c3805b8c598e0390d5490bd52ef14fbd5123ef8e16c1411cb9cea7d6eeb0c",
       "subtypes": [
         "ambush",
@@ -2054,8 +2054,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_proteus_054_bel-digmo-antibody-fr-697daa89dcc720e9.webp",
-        "sha256": "697daa89dcc720e99a9532930d7e6508ba035f9c291cd80a129936b3b44fdb68"
+        "file": "generated-corporation-nodes/onr_proteus_054_bel-digmo-antibody-fr-11567cbe4c8fb9a9.webp",
+        "sha256": "11567cbe4c8fb9a9e7db56c2dbd8ca58488af45d7e4a5d71e8404318e84d0cd0"
       }
     },
     {
@@ -2066,9 +2066,9 @@
       "title": {
         "en": "Cybertech Think Tank",
         "de": "Cybertech-Denkfabrik",
-        "fr": "Cybertech Think Tank"
+        "fr": "Groupe de réflexion Cybertech"
       },
-      "printedSpecSHA256": "bf3dfc78bb73a1e9b224fa9a667b413ee40b8d44541e66fc3220aa28e274df96",
+      "printedSpecSHA256": "f35628edc0fe881bd40ecc7769204e233c9616df4eaf551366146d7eaf640bde",
       "rulesTextSHA256": "4c52e448cc1129f6b4f15a50c4ee0d0eb35ce9618eeb0e5d43c748e4de15c730",
       "subtypes": [
         "asset",
@@ -2104,8 +2104,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_proteus_055_cybertech-think-tank-fr-15a0efed7714f01b.webp",
-        "sha256": "15a0efed7714f01b8ab94350b1c0c9bb7daed5e9bfd5eb34156dfcb40ab13097"
+        "file": "generated-corporation-nodes/onr_proteus_055_cybertech-think-tank-fr-ecfae83a60c38ece.webp",
+        "sha256": "ecfae83a60c38ece895c8f85d5c24fe2008e848d208c6b3c7c6461c4d6416c39"
       }
     },
     {
@@ -2116,9 +2116,9 @@
       "title": {
         "en": "Department of Misinformation",
         "de": "Desinformationsabteilung",
-        "fr": "Department of Misinformation"
+        "fr": "Service de désinformation"
       },
-      "printedSpecSHA256": "cdb79543208868faa72bd6343905e6667cfd7017e7c31e4d3b5d2caeadbfad38",
+      "printedSpecSHA256": "56854722e58fcee0825c8e6b7c4cb3ddeda09d097bc6923cf9c81ec16fe97ff9",
       "rulesTextSHA256": "8494d03c138b94193a5ef44538a4de7a894131ccba8095416996c1be3be8624b",
       "subtypes": [
         "asset",
@@ -2154,8 +2154,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_proteus_056_department-of-misinformation-fr-1c07beb73748babb.webp",
-        "sha256": "1c07beb73748babbe546dd6276de46ca5fb195ed9443c8f76295472fae33112d"
+        "file": "generated-corporation-nodes/onr_proteus_056_department-of-misinformation-fr-46f9540992783017.webp",
+        "sha256": "46f95409927830170f2b73aa11d571be5ab26df4b5783702b90c9d21c1bea39c"
       }
     },
     {
@@ -2166,9 +2166,9 @@
       "title": {
         "en": "Doppelganger Antibody",
         "de": "Doppelgänger-Antikörper",
-        "fr": "Doppelganger Antibody"
+        "fr": "Anticorps Doppelganger"
       },
-      "printedSpecSHA256": "efe75145a2ebeddeb8a9f1ddb04148633935efe3260ae39c1b3ba0341423f272",
+      "printedSpecSHA256": "7dbe1822dd9787edac8751c22ff28632d1716135aa634efb9b0e5222f29eb348",
       "rulesTextSHA256": "6186a712a2d6f153de7a1370af6965224ce388c3975915005ae127831fb82603",
       "subtypes": [
         "ambush",
@@ -2205,8 +2205,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_proteus_057_doppelganger-antibody-fr-4218b0faf5daef56.webp",
-        "sha256": "4218b0faf5daef5616bfa63918474d5657b56d4a5c18b15811740f3afcae856e"
+        "file": "generated-corporation-nodes/onr_proteus_057_doppelganger-antibody-fr-0122a75d58129a3c.webp",
+        "sha256": "0122a75d58129a3ce080fbd4e7c4634404bbfcd7a50796e3182b6b8467fb1838"
       }
     },
     {
@@ -2217,9 +2217,9 @@
       "title": {
         "en": "Executive Boot Camp",
         "de": "Führungskräfte-Drill",
-        "fr": "Executive Boot Camp"
+        "fr": "Stage intensif pour cadres"
       },
-      "printedSpecSHA256": "1cdcae8c66f9c1cbdfb12b25fed143c052ce4c8c8ae4123ab36381d45c8e6dcc",
+      "printedSpecSHA256": "4cf30f727be953df0aeea8d226b8ab5ad1da17a8e385a0a838eae6eaac51603a",
       "rulesTextSHA256": "f7b2e9980daaf488be3b92f61b5fc5ed58af2df2b223eeba02d62606c12ea695",
       "subtypes": [
         "node"
@@ -2254,8 +2254,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_proteus_058_executive-boot-camp-fr-6ac683726237a45f.webp",
-        "sha256": "6ac683726237a45fdefe7fc57b2b811e5898999c4943cf381b5bd6b87eeea5b6"
+        "file": "generated-corporation-nodes/onr_proteus_058_executive-boot-camp-fr-39b405543c2fe1dc.webp",
+        "sha256": "39b405543c2fe1dcd0ecae3189780b9cc7dc00c9c989fbfbaacd12a0b8a16bfb"
       }
     },
     {
@@ -2266,9 +2266,9 @@
       "title": {
         "en": "Government Contract",
         "de": "Staatsauftrag",
-        "fr": "Government Contract"
+        "fr": "Contrat gouvernemental"
       },
-      "printedSpecSHA256": "3c1fa8963937da5b455d3c16738c6251ac67fec804b66995ba419e4761b7e485",
+      "printedSpecSHA256": "f71daf537fbc374b1eaacd9afeace851753938263df1b1e7fa6376c0eb448a29",
       "rulesTextSHA256": "cc8686b22c32d2886bf132c58381d081d7a176b0e7544f8a0a9d179e527884fe",
       "subtypes": [
         "asset",
@@ -2304,8 +2304,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_proteus_059_government-contract-fr-ce9827b1358caf21.webp",
-        "sha256": "ce9827b1358caf21a616500667197959f421505b1bb416db8183690151e13962"
+        "file": "generated-corporation-nodes/onr_proteus_059_government-contract-fr-485f2a02ffa62681.webp",
+        "sha256": "485f2a02ffa6268138398314f84f427295cf4f25c28cb862981f720ee4216419"
       }
     },
     {
@@ -2316,9 +2316,9 @@
       "title": {
         "en": "LDL Traffic Analyzers",
         "de": "LDL-Verkehrsanalyse",
-        "fr": "LDL Traffic Analyzers"
+        "fr": "Analyseurs de trafic LDL"
       },
-      "printedSpecSHA256": "4a240b58f869001f9b7ae48610d08dff4aece882d9e9cae7de2e1a89d2f30abe",
+      "printedSpecSHA256": "8b9f7771c31a03fc754f5a527d5a14a4e46f62683452fff72457663d28777f16",
       "rulesTextSHA256": "3da81e3563861e24e779f50e3d69f8746777d898c1c46024f2bb7b4212026e2d",
       "subtypes": [
         "asset",
@@ -2354,8 +2354,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_proteus_061_ldl-traffic-analyzers-fr-d1f3933405d66a50.webp",
-        "sha256": "d1f3933405d66a50eac191ef5040ef7a3d76735d4fd3926a43da72de2be73200"
+        "file": "generated-corporation-nodes/onr_proteus_061_ldl-traffic-analyzers-fr-589886139dcc9c09.webp",
+        "sha256": "589886139dcc9c0924ad2b8bd2e67ef7eb0e55538a1d9532b01f6ac57cbf2014"
       }
     },
     {
@@ -2366,9 +2366,9 @@
       "title": {
         "en": "Pattel Antibody",
         "de": "Pattel-Antikörper",
-        "fr": "Pattel Antibody"
+        "fr": "Anticorps Pattel"
       },
-      "printedSpecSHA256": "01345ce27b42f5fd87e33479021c0924d1500637e19f05f9a604b1739ada3354",
+      "printedSpecSHA256": "639d7719d5a8204dccf1f3c4bffd8b18c21e656004f2bf3d51e3a83828380227",
       "rulesTextSHA256": "a70bb56377373a01b1f4ff2d34133f577f0930f84cc2bc90a784551a64f54fd2",
       "subtypes": [
         "ambush",
@@ -2405,8 +2405,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_proteus_068_pattel-antibody-fr-740866725646a6b7.webp",
-        "sha256": "740866725646a6b75053edad95d9339d199c688e52b67e7c69fa7ef2342117cf"
+        "file": "generated-corporation-nodes/onr_proteus_068_pattel-antibody-fr-0d43929c00f712a4.webp",
+        "sha256": "0d43929c00f712a42495a56ba3e1cddb5b05ae591307cc74afb3f77a875e3494"
       }
     },
     {
@@ -2417,9 +2417,9 @@
       "title": {
         "en": "Siren",
         "de": "Sirene",
-        "fr": "Siren"
+        "fr": "Sirène"
       },
-      "printedSpecSHA256": "1aac2e9a2a59da405ebe425ae3e0adf7517fc775762464160497ff008f4cfd43",
+      "printedSpecSHA256": "041ba6f2a8d8aa828a300580629e3a9f448f5174776291b2b56014d961279f23",
       "rulesTextSHA256": "ff2b4979dc4d2f9633fb4ab237e41d1606d51711db98e9458ddc1bfeefde41d2",
       "subtypes": [
         "node"
@@ -2454,8 +2454,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_proteus_074_siren-fr-840f67104b3891b7.webp",
-        "sha256": "840f67104b3891b77ab3c164e87fa0997c4cdb302da48cb56bf6481814b52c5b"
+        "file": "generated-corporation-nodes/onr_proteus_074_siren-fr-e9d678597803f6c0.webp",
+        "sha256": "e9d678597803f6c0141a5860ad2e9d9e9c59cf1095d41e9fa5ab887d6d5c8be6"
       }
     },
     {
@@ -2466,9 +2466,9 @@
       "title": {
         "en": "Stereogram Antibody",
         "de": "Stereogramm-Antikörper",
-        "fr": "Stereogram Antibody"
+        "fr": "Anticorps Stéréogramme"
       },
-      "printedSpecSHA256": "79f61f18e7673f5dd2c5a283d3d795fee8f910f7c38696bbd47bdddeae942228",
+      "printedSpecSHA256": "16f10c3e1f19401d58c68b6799ea921539f2aec0f23f35f75e62c120837b7be4",
       "rulesTextSHA256": "afc0f4e2c5d5a1cf24958ec646828f496116607b3eefee548f314b330142e0a0",
       "subtypes": [
         "ambush",
@@ -2505,8 +2505,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_proteus_075_stereogram-antibody-fr-a821443e698a2a4e.webp",
-        "sha256": "a821443e698a2a4e3baa9d5a644b2a7d20417740fae256db60a83f503d81dffc"
+        "file": "generated-corporation-nodes/onr_proteus_075_stereogram-antibody-fr-d21c7d7fc06ac69f.webp",
+        "sha256": "d21c7d7fc06ac69fc3b70013ab9b2671373251bc30eb963b7ba8b18814ac1378"
       }
     },
     {
@@ -2519,7 +2519,7 @@
         "de": "Syd-Meyer-Megamärkte",
         "fr": "Syd Meyer Superstores"
       },
-      "printedSpecSHA256": "b568e1390d6c0db51a944f55c2e2d675ebbfb0d2d0c111b1b399291abf1eb4d2",
+      "printedSpecSHA256": "9a73f9fc2b2b444a0adcb5b30346e0c85688ee94c2c4301e083f9ebdac786ad9",
       "rulesTextSHA256": "578f3e45a9ea340ea5271f038bc0315f9d8c4446000f80b309cb65581eabb990",
       "subtypes": [
         "asset",
@@ -2555,8 +2555,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_proteus_076_syd-meyer-superstores-fr-2d1172248e774cda.webp",
-        "sha256": "2d1172248e774cdad68c729ac04b9ad20f1d7eeb1a15bd88f3f0dc3ebec7935c"
+        "file": "generated-corporation-nodes/onr_proteus_076_syd-meyer-superstores-fr-7264fccc9b1c3123.webp",
+        "sha256": "7264fccc9b1c3123f402bc316289566b9cf8f2e05a1012501d246bd65d5aadec"
       }
     },
     {

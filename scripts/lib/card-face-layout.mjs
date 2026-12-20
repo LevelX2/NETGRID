@@ -4,7 +4,9 @@ export async function layoutCardFaces(page, cards, { titlesOnly = false } = {}) 
     const ctx = document.createElement("canvas").getContext("2d");
     const width = (text, font, size, bold = false, italic = false) => {
       ctx.font = `${italic ? "italic " : ""}${bold ? "bold " : ""}${size}px ${font}`;
-      return ctx.measureText(text).width;
+      const metrics = ctx.measureText(text);
+      // On the French overlay the final glyph may extend past its advance.
+      return titlesOnly ? Math.max(metrics.width, metrics.actualBoundingBoxRight) : metrics.width;
     };
     return Object.fromEntries(
       cards.map((card) => {
@@ -52,7 +54,13 @@ export async function layoutCardFaces(page, cards, { titlesOnly = false } = {}) 
           }
           throw Error(`Title does not fit: ${card.id}`);
         }
-        if (titlesOnly) return [card.id, { titleFont, titleFitWidth }];
+        if (titlesOnly) {
+          // SVG textLength scales the advance, not the visible glyph bounds.
+          const fit = titleFitWidth === null
+            ? null
+            : titleFitWidth * ctx.measureText(card.title).width / titleWidth;
+          return [card.id, { titleFont, titleFitWidth: fit }];
+        }
         let typeFont = g.type.max;
         const typeWidth = (font) =>
           width(card.typeLabel, g.type.fontFamily, font, true) +

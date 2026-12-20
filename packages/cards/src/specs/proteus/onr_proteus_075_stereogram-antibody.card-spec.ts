@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When Runner accesses Stereogram Antibody from the Archives, do 1 Net damage and shuffle Stereogram Antibody into R&D.",
     localizations: {
+      fr: {
+        title: "Anticorps Stéréogramme",
+        rulesText:
+          "Lorsque le Runner accède à Anticorps Stéréogramme depuis les Archives, infligez-lui 1 point de dégâts réseau et mélangez cette carte dans la R&D.",
+      },
       de: {
         title: "Stereogramm-Antikörper",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Gain [8] if you trashed an advertisement card this turn, or gain [6] if you trashed a transactions card this turn.",
     localizations: {
+      fr: {
+        title: "Sur la voie rapide",
+        rulesText:
+          "Gagnez [8] si vous avez effacé une carte Publicité ce tour-ci, ou gagnez [6] si vous avez effacé une carte Transactions ce tour-ci.",
+      },
       de: {
         title: "Auf der Überholspur",
         rulesText:

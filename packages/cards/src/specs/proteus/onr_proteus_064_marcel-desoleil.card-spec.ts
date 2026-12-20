@@ -19,6 +19,20 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Marcel DeSoleil",
+        rulesText:
+          "[2], effacez les deux cartes du dessus de la R&D : dupliquez une routine d’une glace de ce fort jusqu’à la fin du piratage. Traitez la copie comme si elle se trouvait immédiatement après la routine d’origine. N’utilisez cette capacité que pendant un piratage.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "during_run_trash_rd_and_copy_subroutine",
+            ),
+            actionLabel:
+              "Effacer les deux cartes du dessus de la R&D pour dupliquer une routine",
+          },
+        ],
+      },
       de: {
         title: "Marcel DeSoleil",
         rulesText:

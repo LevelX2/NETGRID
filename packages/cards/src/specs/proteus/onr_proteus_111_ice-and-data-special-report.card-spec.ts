@@ -12,6 +12,11 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Expose up to five cards installed in or on a single data fort.",
     localizations: {
+      fr: {
+        title: "Glaces et données : dossier spécial",
+        rulesText:
+          "Exposez jusqu’à cinq cartes installées dans ou sur un même fort de données.",
+      },
       de: {
         title: "Ice & Data: Sonderbericht",
         rulesText:

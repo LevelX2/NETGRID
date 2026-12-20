@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Install Pavit only in a subsidiary data fort. When you rez Pavit, uninstall all cards installed in this fort and store them in HQ. Install an equal number of cards from HQ in this fort. Rez Pavit only when Runner has passed the last piece of ice on this fort.",
     localizations: {
+      fr: {
+        title: "Pavit Bharat",
+        rulesText:
+          "N’installez Pavit Bharat que dans un fort de données secondaire. Lorsque vous rezzez Pavit Bharat, désinstallez toutes les cartes installées dans ce fort et placez-les dans le HQ. Installez dans ce fort un nombre égal de cartes du HQ. Ne rezzez Pavit Bharat que lorsque le Runner a passé la dernière glace de ce fort.",
+      },
       de: {
         title: "Pavit Bharat",
         rulesText:
