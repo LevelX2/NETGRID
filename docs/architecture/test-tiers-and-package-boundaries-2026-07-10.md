@@ -319,8 +319,12 @@ nicht stillschweigend zum Vertrag erklären.
   Ihre einzelnen Zeitfenster sind deshalb 30, 30 und 60
   Sekunden. Der allgemeine Vitest-Default und die CI-Joblimits bleiben bestehen.
   Der beobachtbare Server-Vollspieltest bindet seine Grenze von mehr als 120
-  und weniger als 400 Aktionen an die konkrete RD-/Region-Pilotpaarung mit
-  Seed `proteus-pilot-qualifier-02`. Die vorhandenen nativen Deckfixtures werden
+  und weniger als 600 Aktionen an die konkrete RD-/Region-Pilotpaarung mit
+  Seed `proteus-pilot-qualifier-02`. Die Partie erreichte am 20.12.2026 nach
+  493 Aktionen einen regulären Agendapunktsieg mit identischem Replay-Hash.
+  Alle 100 Aktionen einer laufenden Partie müssen die Zugnummer steigen und
+  entweder F&E schrumpfen oder die Agendapunkte einer Seite steigen.
+  Die vorhandenen nativen Deckfixtures werden
   vor dem Start für das aktuelle Unlimited-Format validiert.
   `aiDeckPolicy: "fixed"` würde die jeweils aktuellen Produktdefaults auswählen und
   den Test an deren Änderungen koppeln. Die Partie nutzt den regulären
