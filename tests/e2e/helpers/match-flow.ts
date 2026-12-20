@@ -319,7 +319,7 @@ export async function exerciseCardDisplayModes(page: Page): Promise<void> {
     }
   }
   await page.getByRole("button", { name: "Optionen öffnen" }).click();
-  await page.getByRole("tab", { name: "Darstellung" }).click();
+  await page.getByRole("tab", { name: "Karten" }).click();
   const textMode = page.getByTestId("card-display-text").first();
   const compactMode = page.getByTestId("card-display-compact").first();
   const imageMode = page.getByTestId("card-display-image").first();

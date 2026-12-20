@@ -8,12 +8,14 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { createPackageImport } from "./package-import";
 import { scanSet, type Summary } from "./catalog";
 import { listPackages, readImage, type Sizes } from "./storage";
 import { fullCardImageAsset } from "../cards/card-image-manifest";
 
 type Library = {
   owner: string;
+  job: ReturnType<typeof createPackageImport>;
   packages: Summary[];
   failed: boolean;
   refresh: () => void;
@@ -66,12 +68,17 @@ export function LocalImages({
       active = false;
     };
   }, [owner, version]);
+  const job = useMemo(
+    () => (owner ? createPackageImport(owner, refresh) : undefined),
+    [owner, refresh],
+  );
+  useEffect(() => job?.stop, [job]);
   const value = useMemo(
     () =>
-      snapshot && snapshot.owner === owner
-        ? { ...snapshot, refresh, reportError }
+      job && snapshot && snapshot.owner === owner
+        ? { ...snapshot, job, refresh, reportError }
         : null,
-    [snapshot, owner, refresh, reportError],
+    [snapshot, owner, job, refresh, reportError],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

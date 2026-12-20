@@ -41,6 +41,6 @@ describe("diagnostic AI panel display settings", () => {
     expect(optionsSource).toContain(
       'data-testid="ai-detail-information-toggle"',
     );
-    expect(optionsSource).toContain('t("aiDetails")');
+    expect(optionsSource).toContain('g("aiDetails")');
   });
 });

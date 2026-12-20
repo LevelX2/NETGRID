@@ -4,7 +4,7 @@ Stand: 2026-12-20
 
 ## Laufzeitvertrag
 
-Unter **Optionen → Darstellung → Kartenbilder und Sprache** ein vollständiges
+Unter **Optionen → Karten → Bilderpakete in diesem Browser** ein vollständiges
 privates IMG07-Paket als ZIP oder Paketordner auswählen und bestätigen.
 Unterstützt werden Originalset, Proteus und Classic. Die anderen Sets behalten
 ihre NETGRID-Bilder. Nur Bilder importieren, die man verwenden darf.
@@ -18,7 +18,8 @@ und weitere Beschriftungen der CSV werden nicht übernommen.
 Nach der Bestätigung prüft der Worker pro Datei SHA-256, Format und Maße,
 wendet den optionalen Zuschnitt nach EXIF-Ausrichtung an und erzeugt WebP für
 `thumb`, `preview` und `full` ohne Hochskalieren. Das Limit je Paket beträgt
-512 MiB Anzeigedaten. Die Importansicht bis zum Abschluss geöffnet lassen.
+512 MiB Anzeigedaten. Der Import läuft beim Wechsel des Optionentabs weiter.
+Ein Profilwechsel oder Neuladen beendet die laufende Aufbereitung.
 Ersetzen und Entfernen erfolgen je Set in einer IndexedDB-Transaktion.
 Fehler vor dem Abschluss lassen das bisherige Paket intakt.
 

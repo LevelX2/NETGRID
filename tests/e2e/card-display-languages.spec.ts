@@ -8,7 +8,7 @@ import { BASE_URL, waitForMatchStartPreferences } from "./helpers/match-flow";
 
 async function openDisplaySettings(page: Page) {
   await page.getByRole("button", { name: "Optionen", exact: true }).click();
-  await page.getByRole("tab", { name: "Darstellung", exact: true }).click();
+  await page.getByRole("tab", { name: "Karten", exact: true }).click();
 }
 
 async function openDeckCard(
@@ -83,7 +83,7 @@ test("Kartensprache und Tooltip-Sprache bleiben unabhängig und werden gespeiche
     exact: true,
   });
   const tooltips = page.getByRole("combobox", {
-    name: "Sprache der Tooltips",
+    name: "Vorschausprache",
     exact: true,
   });
   const imageSource = page.getByRole("combobox", {
@@ -101,7 +101,7 @@ test("Kartensprache und Tooltip-Sprache bleiben unabhängig und werden gespeiche
   await tooltips.selectOption("de");
   const cardBounds = await cards.boundingBox();
   const badgeBounds = await page
-    .locator(".cardImageSkinControls .deckBuilderToggle")
+    .locator(".cardImageSkinControls .optionSwitch")
     .boundingBox();
   if (!cardBounds || !badgeBounds)
     throw new Error("Karteneinstellungen sind nicht sichtbar.");
@@ -132,7 +132,7 @@ test("Kartensprache und Tooltip-Sprache bleiben unabhängig und werden gespeiche
     page.getByRole("combobox", { name: "Language of cards", exact: true }),
   ).toHaveValue("en");
   await expect(
-    page.getByRole("combobox", { name: "Language of tooltips", exact: true }),
+    page.getByRole("combobox", { name: "Preview language", exact: true }),
   ).toHaveValue("de");
   await expect(page.locator(".optionsHeaderLocaleSelect select")).toHaveValue(
     "en",

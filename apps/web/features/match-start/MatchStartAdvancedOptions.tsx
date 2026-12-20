@@ -7,7 +7,6 @@ import { useTranslations } from "use-intl/react";
 
 import {
   isAiDeckPolicyAvailable,
-  type HumanAiSideSelection,
   type MatchCardPoolSelection,
 } from "../../app/match-start";
 import type {
@@ -20,7 +19,6 @@ import {
   type DeckSlotSnapshot,
 } from "../decks/DeckSelectionControls";
 
-type AiDifficulty = "easy" | "normal" | "hard";
 type AiDeckPolicy =
   | "fixed"
   | "selected"
@@ -41,13 +39,11 @@ export function MatchStartAdvancedOptions({
   useSecondaryDeckSlots,
   showAiDeckPair,
   isHumanVsHuman,
-  isHumanVsAi,
   isAiVsAi,
   isAiVsAiSeries,
   hasAiOpponent,
   matchCardPool,
   traceRulesProfile,
-  humanAiSideSelection,
   countdownSeconds,
   isPublic,
   playerClockMode,
@@ -57,8 +53,6 @@ export function MatchStartAdvancedOptions({
   canStartAiTrace,
   aiTraceStartMode,
   testSetupMode,
-  runnerDifficulty,
-  corpDifficulty,
   aiDeckPolicy,
   runnerSnapshots,
   corpSnapshots,
@@ -80,8 +74,6 @@ export function MatchStartAdvancedOptions({
   onSeed,
   onAiTraceStartMode,
   onTestSetupMode,
-  onRunnerDifficulty,
-  onCorpDifficulty,
   onAiDeckPolicy,
   onParticipantBRunnerDeckSource,
   onParticipantBCorpDeckSource,
@@ -96,13 +88,11 @@ export function MatchStartAdvancedOptions({
   isHumanVsHuman: boolean;
   useSecondaryDeckSlots: boolean;
   showAiDeckPair: boolean;
-  isHumanVsAi: boolean;
   isAiVsAi: boolean;
   isAiVsAiSeries: boolean;
   hasAiOpponent: boolean;
   matchCardPool: MatchCardPoolSelection;
   traceRulesProfile: TraceRulesProfile;
-  humanAiSideSelection: HumanAiSideSelection;
   countdownSeconds: 3 | 5 | 10;
   isPublic: boolean;
   playerClockMode: MatchStartPlayerClockMode;
@@ -112,8 +102,6 @@ export function MatchStartAdvancedOptions({
   canStartAiTrace: boolean;
   aiTraceStartMode: AiTraceStartMode;
   testSetupMode: boolean;
-  runnerDifficulty: AiDifficulty;
-  corpDifficulty: AiDifficulty;
   aiDeckPolicy: AiDeckPolicy;
   runnerSnapshots: DeckSlotSnapshot[];
   corpSnapshots: DeckSlotSnapshot[];
@@ -135,8 +123,6 @@ export function MatchStartAdvancedOptions({
   onSeed(seed: string): void;
   onAiTraceStartMode(mode: AiTraceStartMode): void;
   onTestSetupMode(enabled: boolean): void;
-  onRunnerDifficulty(difficulty: AiDifficulty): void;
-  onCorpDifficulty(difficulty: AiDifficulty): void;
   onAiDeckPolicy(policy: AiDeckPolicy): void;
   onParticipantBRunnerDeckSource(source: DeckSlotSource): void;
   onParticipantBCorpDeckSource(source: DeckSlotSource): void;
@@ -303,36 +289,6 @@ export function MatchStartAdvancedOptions({
       </div>
       {hasAiOpponent ? (
         <div className="formGrid advancedMatchGrid">
-          {isHumanVsAi && humanAiSideSelection !== "runner" ? (
-            <label>
-              {t("runnerAi")}
-              <select
-                value={runnerDifficulty}
-                onChange={(event) =>
-                  onRunnerDifficulty(event.target.value as AiDifficulty)
-                }
-              >
-                <option value="easy">Easy</option>
-                <option value="normal">Normal</option>
-                <option value="hard">Hard</option>
-              </select>
-            </label>
-          ) : null}
-          {isHumanVsAi && humanAiSideSelection !== "corp" ? (
-            <label>
-              {t("corpAi")}
-              <select
-                value={corpDifficulty}
-                onChange={(event) =>
-                  onCorpDifficulty(event.target.value as AiDifficulty)
-                }
-              >
-                <option value="easy">Easy</option>
-                <option value="normal">Normal</option>
-                <option value="hard">Hard</option>
-              </select>
-            </label>
-          ) : null}
           <label>
             {t("aiDecks")}
             <select

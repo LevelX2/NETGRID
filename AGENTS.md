@@ -132,19 +132,37 @@ die verwendete Agentendatei kurz nennen. Rollenwahl löst keine Delegation aus.
 - Die Rules Engine ist die einzige Regelautorität.
 - UI, Server, menschliche Spieler und KI dürfen nur `PlayerActions` einreichen, die aus `LegalActions` abgeleitet wurden.
 - `applyAction` validiert Seite, actionId, stateVersion, Timingpunkt, Kosten, Ziele und Choices erneut.
-- Keine verdeckten Kartendaten dürfen in PlayerViews, PublicEvents, KI-Inputs, WebSocket-Payloads, Reconnect-Payloads, Undo-Previews, öffentlichen Replays, Logs oder Client-Fehlern leaken.
+- Keine verdeckten Kartendaten dürfen in PlayerViews, PublicEvents, KI-Inputs, WebSocket-Payloads, Reconnect-Payloads, Undo-Previews, öffentlichen Replays, normalen Betriebslogs oder Client-Fehlern leaken.
 - Die private, privilegierte Bug-/KI-Debuganzeige des lokalen Projektbetreibers
   ist ausdrücklich keine side-sichere Spieler- oder öffentliche
   Observability-Fläche: Sie darf und soll zur Playtest-Kontrolle die
   vollständige Hand der jeweils aktiven KI und ihre Zugplanung anzeigen, nicht
   jedoch die Hand des menschlichen Spielers. Diese Ausnahme darf
   nicht auf PlayerViews, PublicEvents, öffentliche Replays, normale
-  WebSocket-/Reconnect-Payloads, Logs oder Client-Fehler ausgeweitet werden.
+  WebSocket-/Reconnect-Payloads, normale Betriebslogs oder Client-Fehler ausgeweitet werden.
 - Deterministisches Replay und StateHash sind Pflicht.
 - Zufall läuft über Seed, RandomCounter und RandomDrawRecords.
 - Kartenpool, Mechaniken und Produktfunktionen werden nur über den aktuell gültigen Release- und Gate-Stand erweitert.
 - Keine offiziellen Artworks, Card Frames, Logos, Card Backs oder externen Kartendatenbank-Abhängigkeiten ohne eigenes Asset-/Rechts-Gate.
 - Agentendateien dürfen diese globalen NETGRID-Prinzipien konkretisieren, aber nicht abschwächen.
+
+### Vollständige Spielprotokolle für technische Analysen
+
+Bei technischen Auswertungen, Fehleranalysen und KI-Untersuchungen gibt es
+im Spielprotokoll keine Geheimnisse zwischen den Spielseiten. Codex und
+beauftragte Analysten einschließlich Dot im Netgrid-Space dürfen den
+vollständigen Verlauf beider Seiten einsehen und auswerten. Dazu gehören
+beide Hände, verdeckte Karten, Decklisten und Kartenreihenfolge, Seeds,
+Zufallsziehungen, Enginezustände, legale Aktionen sowie die aufgezeichneten
+KI-Eingaben, Pläne, Alternativen und Bewertungen. Bei einem entsprechenden
+Analyseauftrag diese Spieldaten ohne Sichtfilter und ohne gesonderte
+Freigabe für verdeckte Spielinformationen bereitstellen.
+
+Für die Beurteilung einer Entscheidung kenntlich machen, was die handelnde
+Seite damals wusste. Die vollständige Analysesicht ändert weder die
+Informationen der Spielenden und der KI während der Partie noch die
+öffentlichen Ausgaben. Zugangsdaten und personenbezogene Kontodaten gehören
+nicht zum Spielprotokoll. Die Regeln für Veröffentlichungen gelten weiter.
 
 ### Ursachenorientierte Fehlerbehebung und Fallback-Verbot
 

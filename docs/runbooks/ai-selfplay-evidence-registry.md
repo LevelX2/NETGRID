@@ -296,6 +296,13 @@ stoppt die Übernahme. Für getrennte Testziele gilt `--db <Ziel-DB>`.
 
 ### Austausch mit Dot und VPS
 
+Dieser Abschnitt beschreibt die Übertragung von Deckmessungen. Für eine
+beauftragte technische Analyse durch Dot gilt die [Projektregel für
+vollständige Spielprotokolle](../../AGENTS.md#vollständige-spielprotokolle-für-technische-analysen).
+Dabei dürfen die Spiel- und Debugdaten beider Seiten einschließlich
+verdeckter Karten vollständig im Netgrid-Space bereitgestellt werden.
+Das kompakte Messformat legt den Umfang einer solchen Analyse nicht fest.
+
 Beide Wege verwenden `netgrid-deck-transfer-1`. Die Daten enthalten
 Zugzähler, Ergebnisse, Spielrevision und bei belegter Zuordnung die
 Buildnummer. Die Übertragung ersetzt Match-ID und Seed durch

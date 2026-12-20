@@ -1,3 +1,4 @@
+export const BACKGROUND_MUTE_STORAGE_KEY = "netgrid.muteInBackground.v1";
 export const AUDIO_STORAGE_KEY = "netgrid-s01-audio";
 export const ACTION_CUE_SETTINGS_STORAGE_KEY = "netgrid.actionCueSettings.v1";
 export const ACTION_CUE_POSITION_STORAGE_KEY = "netgrid.actionCuePosition.v1";

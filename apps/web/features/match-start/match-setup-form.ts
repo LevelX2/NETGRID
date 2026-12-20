@@ -5,6 +5,11 @@ import {
 } from "../decks/deck-match-filters";
 import type { MatchStartStorageSettings } from "./match-start-storage";
 
+export const WEB_AI_LEVELS = {
+  runnerDifficulty: "hard",
+  corpDifficulty: "hard",
+} as const;
+
 /** A partial guest record never inherits fields from the previously active account. */
 export function guestMatchSetupSettings(
   stored: Partial<MatchStartStorageSettings> | null,
@@ -19,8 +24,6 @@ export function guestMatchSetupSettings(
     seriesGamesPlanned: 2,
     matchCardPool: "originalset",
     traceRulesProfile: "modern_open",
-    runnerDifficulty: "normal",
-    corpDifficulty: "normal",
     aiDeckPolicy: "selected",
     testSetupMode: false,
     countdownSeconds: 3,
@@ -40,5 +43,6 @@ export function guestMatchSetupSettings(
     selectedParticipantBRunnerLocalDeckId: "",
     selectedParticipantBCorpLocalDeckId: "",
     ...stored,
+    ...WEB_AI_LEVELS,
   };
 }

@@ -133,8 +133,7 @@
   box-shadow: inset 0 -3px #68eace;
 }
 
-:is(.matchStartSwitch, .workspaceSurface .settingsToggle)
-  input[type="checkbox"] {
+.matchStartSwitch input[type="checkbox"] {
   appearance: none;
   flex: none;
   width: 36px;
@@ -146,8 +145,7 @@
   border-radius: 20px;
   cursor: pointer;
 }
-:is(.matchStartSwitch, .workspaceSurface .settingsToggle)
-  input[type="checkbox"]::before {
+.matchStartSwitch input[type="checkbox"]::before {
   content: "";
   display: block;
   width: 15px;
@@ -155,21 +153,17 @@
   border-radius: 50%;
   background: var(--start-control);
 }
-:is(.matchStartSwitch, .workspaceSurface .settingsToggle)
-  input[type="checkbox"]:checked {
+.matchStartSwitch input[type="checkbox"]:checked {
   background: var(--start-accent);
 }
-:is(.matchStartSwitch, .workspaceSurface .settingsToggle)
-  input[type="checkbox"]:checked::before {
+.matchStartSwitch input[type="checkbox"]:checked::before {
   transform: translateX(15px);
 }
 @media (forced-colors: active) {
-  :is(.matchStartSwitch, .workspaceSurface .settingsToggle)
-    input[type="checkbox"] {
+  .matchStartSwitch input[type="checkbox"] {
     appearance: auto;
   }
-  :is(.matchStartSwitch, .workspaceSurface .settingsToggle)
-    input[type="checkbox"]::before {
+  .matchStartSwitch input[type="checkbox"]::before {
     display: none;
   }
 }
@@ -501,27 +495,10 @@
 .workspaceSurface .optionsPanel .catalogHeader {
   border: 0;
 }
-.workspaceSurface .optionsContent > div {
-  border-radius: 10px;
-  padding: clamp(10px, 2vw, 16px);
-}
+
 .workspaceSurface .settingsTitle {
   color: var(--start-accent);
   font-weight: 750;
-}
-.workspaceSurface .settingsToggleGroup {
-  justify-content: flex-start;
-}
-.workspaceSurface .settingsToggle {
-  cursor: pointer;
-  background: var(--start-panel);
-  min-height: 40px;
-  color: var(--text);
-  font-weight: 600;
-}
-.workspaceSurface .settingsToggle.checked {
-  border-color: var(--start-accent);
-  background: var(--start-highlight);
 }
 .workspaceSurface .accountPanel {
   padding: clamp(12px, 2vw, 22px);
