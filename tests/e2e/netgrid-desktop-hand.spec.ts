@@ -277,6 +277,8 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
         };
         function Fixture() {
           const [bars, setBars] = useState(true);
+          const [collapsed, setCollapsed] = useState(false);
+          const [zones, setZones] = useState(false);
           const [mode, setMode] = useState("docked");
           const [rows, setRows] = useState(2);
           const [handWidth, setHandWidth] = useState(0);
@@ -298,6 +300,8 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
                   <button onClick={()=>setRows(5)}>Mehr</button>
                   <button onClick={()=>setRows(40)}>Lang</button>
                   <button onClick={()=>setBars(!bars)}>Leisten</button>
+                  <button onClick={()=>setCollapsed(!collapsed)}>Chronik</button>
+                  <button onClick={()=>setZones(!zones)}>Sonderzonen</button>
                   <button onClick={()=>setRows(0)}>Run</button>
                   <button onClick={()=>setHandWidth(handWidth === 1100 ? 350 : 1100)}>Handbreite</button>
                   <button onClick={()=>setNotice(!notice)}>Hinweis</button>
@@ -305,7 +309,9 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
                 </div>
               </ActiveMatchChrome>
               {notice && <div className="matchNotice" role="status">Über die Starthand entscheiden</div>}
-              <GameScreen chronicleWidth="wide" playerBars={bars} inlineRun={mode==="docked"}
+              <GameScreen chronicleWidth={collapsed ? "off" : "wide"} rightRailCollapsed={collapsed}
+                playerBars={bars} inlineRun={mode==="docked"}
+                specialZones={zones && <div className="specialZoneStrip">Zone</div>}
                 playerPanel={<PlayerPanel view={view} title="Du" showResourceStats={false} scoreAreaCards={[]} windowControls={controls} />}
                 runWindow={!rows && <RunTimelineOverlay inline view={view} legalActions={[]} runActions={[]} cardDetailsById={{}} />}
                 actions={rows && mode==="docked" ? actions : null}
@@ -374,8 +380,27 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
   await expect(toggle).toHaveAccessibleName("Aktionsfenster schweben lassen");
   await toggle.hover();
   await expect(page.getByRole("tooltip")).toBeInViewport({ ratio: 1 });
+  const field = page.getByTestId("active-board");
+  const sidebar = page.locator(".main > .sidePanel");
+  const docked = (await field.boundingBox())!;
+  const left = (await sidebar.boundingBox())!.x;
   await toggle.click();
   await expect(dock).toBeHidden();
+  await expect(sidebar).toBeHidden();
+  const expanded = (await field.boundingBox())!;
+  expect(expanded.x).toBe(left);
+  expect(expanded.width).toBeGreaterThan(docked.width);
+  expect(expanded.x + expanded.width).toBe(docked.x + docked.width);
+  await button("Chronik").click();
+  const full = (await field.boundingBox())!;
+  expect(full.x).toBe(left);
+  expect(full.width).toBeGreaterThan(expanded.width);
+  await button("Chronik").click();
+  await button("Sonderzonen").click();
+  await expect(sidebar.locator(".specialZoneStrip")).toBeVisible();
+  expect((await field.boundingBox())!.x).toBe(docked.x);
+  await button("Sonderzonen").click();
+  await expect(sidebar).toBeHidden();
   await expect(page.getByTestId("floating-legal-actions")).toBeVisible();
   await expect(toggle).toHaveAccessibleName("Aktionsfenster andocken");
   await button("Option 0").hover();
@@ -385,8 +410,12 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
     "aria-pressed",
     "false",
   );
+  await button("Handbreite").click();
   await toggle.press("Enter");
   await expect(dock).toBeVisible();
+  expect((await field.boundingBox())!.width).toBe(docked.width);
+  await checkDockWhileScrolling(".desktopHandCards");
+  await button("Handbreite").click();
   await checkDockWhileScrolling();
   await page.setViewportSize({ width: 1181, height: 560 });
   await button("Kopfzeile").click();
