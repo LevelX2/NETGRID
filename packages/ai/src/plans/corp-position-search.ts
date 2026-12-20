@@ -21,6 +21,10 @@ import { protectedSaleTargets } from "../corp/defense/corp-ice-liquidation";
 import { creditUse } from "./corp-credit-use";
 import type { AgendaWindowObservation } from "./corp-agenda-observation";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
+import {
+  agendaAfterIce,
+  type AgendaAfterIceReview,
+} from "./corp-agenda-after-ice";
 type Entry = ReturnType<typeof describeStrategyLine>;
 type Position = ReturnType<typeof positionBoard>;
 type Move = Pick<
@@ -79,6 +83,10 @@ export type VerifiedNext = Pick<
   "matches" | "source" | "server"
 > & { buildsFort?: boolean; provider?: Entry["option"]["provider"] };
 const nextSteps = new WeakMap<CorpPositionOutlook, readonly VerifiedNext[]>();
+const projects = new WeakMap<CorpPositionOutlook, AgendaAfterIceReview>();
+export function projectReviews(roots: CorpPositionOutlook[]) {
+  return roots.flatMap((root) => projects.get(root) ?? []);
+}
 // Full alternatives stay private until all roots have finished. The map
 // keeps source-bound action matchers out of the evaluator's DTO.
 type CompletedEnd = Pick<CorpPositionOutlook, "steps" | "after" | "income"> & {
@@ -157,6 +165,7 @@ export function positionOutlooks(
   observation?: import("./corp-decision-observation").CorpDecisionObservation,
   fundingPurposes?: ReadonlyMap<Entry, string>,
   collection?: EndCollection,
+  reviewProject = false,
 ) {
   const { input } = s;
   if (forecast.version !== input.playerView.stateVersion)
@@ -170,6 +179,7 @@ export function positionOutlooks(
     goalPressure,
     !!fundingPurposes,
     collection,
+    reviewProject,
     entries.map((x) => [x.binding.action, x.binding.candidate]),
   ]);
   const memo = cache.get(forecast) ?? new Map<string, CorpPositionOutlook[]>();
@@ -235,6 +245,9 @@ export function positionOutlooks(
   }));
   const quality = entries.map(() => -Infinity);
   let budget = limit;
+  // First exhaust the unmodified queues. A new line must not evict an
+  // existing leaf merely because its parent was visited earlier.
+  const pendingProjects = reviewProject ? new Map<number, Node>() : undefined;
   const queues: Node[][] = entries.map((e, root) => [
     {
       root,
@@ -296,6 +309,19 @@ export function positionOutlooks(
         value: null,
         preferred: false,
       });
+    let inspect: ReturnType<PlanCheck> | undefined;
+    const project =
+      reviewProject && !n.path.length && !q.terminal
+        ? agendaAfterIce(input, entries[n.root]!, head, view, q.continuations)
+        : undefined;
+    if (project) {
+      projects.set(b, {
+        ...project.evidence,
+        option: n.root,
+        extra: false,
+        reason: project.move ? "already_ranked" : "not_projected",
+      });
+    }
     const options = q.continuations
       .flatMap((move) => {
         const { source, type, server } = move;
@@ -400,6 +426,37 @@ export function positionOutlooks(
         const slots = support ? entries[offered]!.remoteSlots : undefined;
         if (planCheck && support && slots === undefined)
           throw Error("corp_position:missing_remote_budget");
+        if (rank === null && project?.move === move) {
+          if (!planCheck || !b.review || !pendingProjects)
+            throw Error("corp_agenda_followup:missing_review");
+          inspect ??= planCheck(head.actionId, n.path, view);
+          const reason = inspect(move, "score");
+          b.review.checked++;
+          const record = projects.get(b)!;
+          record.reason = reason === null ? null : reason.split(":", 1)[0]!;
+          if (record.reason !== null) {
+            b.review.refused.push({
+              type,
+              depth: 2,
+              provider: "score",
+              reason: record.reason,
+            });
+            skipped(move, record.reason);
+          } else {
+            record.extra = true;
+            pendingProjects.set(n.root, {
+              root: n.root,
+              remoteUsed: n.remoteUsed,
+              steps,
+              move,
+              financed,
+              path: [
+                { source, server, matches: move.matches, provider: "score" },
+              ],
+            });
+          }
+          return [];
+        }
         if (rank === null) skipped(move, "no_continuation_rank");
         return rank === null ? [] : [{ move, rank, financed, provider, slots }];
       })
@@ -409,7 +466,6 @@ export function positionOutlooks(
     const skippedReasons = observation
       ? new Map<(typeof options)[number], string>()
       : undefined;
-    let inspect: ReturnType<PlanCheck> | undefined;
     for (const option of options) {
       if (branches.length === 3) {
         if (skippedReasons)
@@ -648,12 +704,19 @@ export function positionOutlooks(
       }
     }
   }
-  while (budget > 0 && queues.some((q) => q.length)) {
-    for (const q of queues) {
-      if (!budget) break;
-      const node = q.shift();
-      if (node) visit(node);
+  function drain() {
+    while (budget > 0 && queues.some((q) => q.length)) {
+      for (const q of queues) {
+        if (!budget) break;
+        const node = q.shift();
+        if (node) visit(node);
+      }
     }
+  }
+  drain();
+  if (pendingProjects?.size) {
+    for (const [option, node] of pendingProjects) queues[option]!.push(node);
+    drain();
   }
   best.forEach((b, i) => {
     b.limited = queues[i]!.length > 0;

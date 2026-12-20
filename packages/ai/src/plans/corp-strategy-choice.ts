@@ -3,6 +3,7 @@ import { basicCreditPurpose, fundedCard } from "./corp-funding-orders";
 import { observeHead, observeLine } from "./corp-decision-observation";
 import {
   completedSiblings,
+  projectReviews,
   type EndCollection,
   positionOutlooks,
   type CorpPositionOutlook,
@@ -84,6 +85,8 @@ export type CorpStrategyExperiment =
       measuredAt?: number;
       /** Price all already visited measured turn ends at one simulator decision. */
       endingsAt?: number;
+      /** Recheck a missing agenda installation behind the project's own ICE. */
+      agendaAfterIceAt?: number;
       planReview?: true;
       goalPressure?: true;
       evaluate: CorpStrategicEvaluator;
@@ -109,6 +112,7 @@ export type CorpStrategyRequest = {
   fundingPurposes?: true;
   fundedInstallations?: true;
   collectEndings?: true;
+  agendaAfterIce?: true;
   planCheck?: import("./corp-position-search").PlanCheck;
   goalPressure?: true;
   protectionTrial?:
@@ -560,6 +564,7 @@ export function compareCorpStrategies(
           observation,
           purposes,
           collection,
+          request.agendaAfterIce,
         )
       : undefined;
   const facts: CorpStrategicInput = {
@@ -642,6 +647,9 @@ export function compareCorpStrategies(
       index: request.index,
       version: request.version,
       block,
+      ...(request.agendaAfterIce && outlooks
+        ? { agendaAfterIce: projectReviews(outlooks) }
+        : {}),
       reference: referenceIndex,
       selected,
       ...(trial ? { measuredTrial: trial } : {}),

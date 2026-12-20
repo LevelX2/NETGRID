@@ -297,8 +297,15 @@ export function createAiGameSimulator(
     } = settings;
     const trialIndex =
       corpStrategyExperiment?.mode === "evaluate"
-        ? corpStrategyExperiment.measuredAt ?? corpStrategyExperiment.endingsAt
+        ? corpStrategyExperiment.measuredAt ??
+          corpStrategyExperiment.endingsAt ??
+          corpStrategyExperiment.agendaAfterIceAt
         : undefined;
+    const trialCount = corpStrategyExperiment
+      ? Number("measuredAt" in corpStrategyExperiment) +
+        Number("endingsAt" in corpStrategyExperiment) +
+        Number("agendaAfterIceAt" in corpStrategyExperiment)
+      : 0;
     if (
       corpStrategyExperiment &&
       (!corpStrategyCapture ||
@@ -310,11 +317,9 @@ export function createAiGameSimulator(
           corpStrategyExperiment.scope !== "portfolio") ||
         ("fundingPurposes" in corpStrategyExperiment &&
           corpStrategyExperiment.mode !== "evaluate") ||
-        (("measuredAt" in corpStrategyExperiment ||
-          "endingsAt" in corpStrategyExperiment) &&
+        (trialCount > 0 &&
           (corpStrategyExperiment.mode !== "evaluate" ||
-            ("measuredAt" in corpStrategyExperiment &&
-              "endingsAt" in corpStrategyExperiment) ||
+            trialCount > 1 ||
             trialIndex === undefined ||
             !Number.isSafeInteger(trialIndex) ||
             trialIndex < 0 ||
@@ -669,6 +674,9 @@ export function createAiGameSimulator(
                               : {}),
                             ...(corpStrategyExperiment.endingsAt === index
                               ? { collectEndings: true as const }
+                              : {}),
+                            ...(corpStrategyExperiment.agendaAfterIceAt === index
+                              ? { agendaAfterIce: true as const }
                               : {}),
                             ...(corpStrategyExperiment.planReview
                               ? {
