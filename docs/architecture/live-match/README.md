@@ -199,11 +199,13 @@ die Kontobindung und den aktiven Spielerplatz erneut und erneuert nur dessen
 Sitzung. Private Partien bleiben aus der öffentlichen Liste und dem
 Zuschauerzugang ausgeschlossen.
 
-Die Kontobindung wird beim Beitritt nach der Prüfung der Einladung und der
-Decks innerhalb der Match-Sperre geprüft. Ist der Platz bereits an ein anderes
-Konto gebunden, wird der Beitritt vor dem Speichern abgewiesen. Spielt auf
-diesem Platz ein Gast, lässt sich die Partie über die frühere Kontobindung
-weder auflisten noch fortsetzen.
+Beim Beitritt prüft der Server die Einladung und die Decks und bindet das
+Konto vor dem Speichern an den freien Platz. Verlässt der Mitspieler die
+Lobby vor Spielbeginn, entfernt der Server unter derselben Match-Sperre
+die Zuordnung von `player_b` für diese Partie. Der Gastgeber behält seinen
+Platz. Über dieselbe Einladung kann ein anderes Konto beitreten. Ein
+Verbindungsabbruch allein gibt den Platz nicht frei. Nach dem Spielstart
+bleiben die Kontobindungen bestehen.
 
 ## Fehler beim lokalen Speichern der Wiederaufnahme
 

@@ -5033,6 +5033,9 @@ async function routeHttp(
         const body = await readMatchUpdate(request);
         const side = body.side === "corp" ? "corp" : "runner";
         const result = await service.leaveMatch({
+          ...(accountStatistics && {
+            releaseLobbyJoiner: (id) => accountStatistics.releaseLobbyJoiner(id),
+          }),
           matchId,
           side,
           sessionToken:
