@@ -2270,6 +2270,26 @@ describe("Corp strategic offer comparison before commitment", () => {
       const subset = changed!.decision!.measuredComparison!;
       expect(subset).toMatchObject({ leaders: [1], referenceGap: 8 });
       expect(subset).toEqual(old!.decision!.measuredComparison);
+      expect(changed!.decision!.linear?.known).toEqual(
+        old!.decision!.linear?.known,
+      );
+      expect(old!.decision!.linear?.basic.rows).toBeNull();
+      const short = old!.decision!.immediate!;
+      expect(short).toHaveLength(c.options.length);
+      for (const [i, row] of short.entries()) {
+        expect(row.quote).toEqual(c.options[i]!.immediate);
+        const head = c.options[i]!.outlook!.steps[0];
+        expect(row.after).toEqual(
+          head ? { credits: head.cashAfter, clicks: head.clicksAfter } : null,
+        );
+      }
+      const copy = structuredClone(control.batch);
+      const tampered = copy.windows.find((w) => w.index === index)!.domain!
+        .search.strategicChoice!.options[0]!.forecast.steps[0]!;
+      Object.assign(tampered, { credits: tampered.credits + 1 });
+      expect(() => explainCorpDecisions(copy)).toThrow(
+        "corp_explanation:head_quote",
+      );
       expect(old!.execution.command).toBe("install_card");
       expect(changed!.execution.command).toBe("gain_credit");
       expect(changed!.execution.action).toBe(c.bindings[1]!.action);
