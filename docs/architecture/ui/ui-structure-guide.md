@@ -212,6 +212,17 @@ Titel im Inhaltsfluss. Tooltip-Auslöser bleiben bedienbar. Setangaben,
 Instanz-/Lebenszyklusmarkierungen, ICE-Position und Run-/Ansichtsmarker behalten
 ihre eigenen semantischen Plätze.
 
+Der Schalter „Set-Symbole“ steuert pro bekannter Vorderseite ein einzelnes
+SVG in der Farbe der Setpackung. Die Legende in den Kartenoptionen ordnet
+die Formen den lokalisierten Setnamen zu. Auf Kartenbildern sitzt das Zeichen
+rechts unten in der Illustration. Bei Mauern und Code-Toren bestimmt der
+gedruckte Untertyp das hohe Bildfenster. Beim Doppelgänger-Antikörper gilt
+der gemeinsame Bildbereich der drei Sprachfassungen. Die Breite beträgt
+12 % der Karte, höchstens 40 px. Die Mindestgröße von 10 px sinkt auf
+kleinen Karten auf 18 % der Kartenbreite. Spielmarker lassen den Platz frei.
+Text- und Kompaktkarten zeigen das Zeichen unter dem Titel. Unbekannte
+Karten und angezeigte Rückseiten tragen kein Set-Symbol.
+
 Credits auf Karten erscheinen zentral als kantige Credit-Chips mit
 Graphitkern, Cyanrand und weißem Creditsymbol. Bis neun Credits sind einzeln
 sichtbar; ab zehn zeigt ein Chip den genauen Betrag als helle Zahl daneben.

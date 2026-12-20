@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { useTranslations } from "use-intl/react";
 
 import { shouldActivateChronicleCardTouchDoubleTap } from "./chronicle-interaction";
+import { CatalogSetSymbol } from "../cards/CardSetSymbol";
 import { CardImage } from "../cards/card-image-service";
 import {
   HardwareImageOverlay,
@@ -35,6 +36,8 @@ import { chronicleCardTooltipContentMode } from "./chronicle-card-tooltip-model"
 import { ChronicleCardDetailContext } from "./chronicle-card-detail-context";
 
 type ChronicleTriggerCard = {
+  setId?: string;
+  subtypes?: string[];
   catalogCardId: CardDefinitionId;
   title: string;
   type: string;
@@ -376,6 +379,12 @@ export function ChronicleCardTrigger({
               priority
               alt={t("imageAlt", { title: tooltipTitle })}
               onUnavailable={() => setImageUnavailable(true)}
+            />
+            <CatalogSetSymbol
+              cardId={card.catalogCardId}
+              setId={card.setId}
+              type={card.type}
+              subtypes={card.subtypes}
             />
             {showHardwareOverlay ? (
               <HardwareImageOverlay
