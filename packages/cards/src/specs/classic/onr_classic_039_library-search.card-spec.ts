@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Make a run on R&D or HQ. If run is successful, access two additional cards if you used no noisy icebreakers during the run and if no trace attempts were made during the run.",
     localizations: {
+      fr: {
+        title: "Recherche en bibliothèque",
+        rulesText:
+          "Effectuez un piratage de la R&D ou du HQ. S’il réussit, accédez à deux cartes supplémentaires si vous n’avez utilisé aucun brise-glace Bruyant et qu’aucune tentative de Trace n’a eu lieu durant ce piratage.",
+      },
       de: {
         title: "Bibliotheksrecherche",
         rulesText:

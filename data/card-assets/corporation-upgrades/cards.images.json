@@ -1923,9 +1923,9 @@
       "title": {
         "en": "London City Grid",
         "de": "Stadtnetz London",
-        "fr": "London City Grid"
+        "fr": "Réseau urbain de Londres"
       },
-      "printedSpecSHA256": "bfc61e9b41da64056790b87da5a6973ae1026b4afdb3e7a73c8e8c02cc871f73",
+      "printedSpecSHA256": "88edb968ad6d8cb771d8ac9bcf7dacf809eda22d66ea0a11c37f85a1306740d5",
       "rulesTextSHA256": "7a3e20a2b07d5e4b832e3c8ab822b60f2e95a7d4790f416ae703dd3d4a0be502",
       "subtypes": [
         "region"
@@ -1960,8 +1960,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_classic_020_london-city-grid-fr-41eb98490489ad14.webp",
-        "sha256": "41eb98490489ad14aea63b49bbb0a2b3054010d76709d6da242bb9ef28a22889"
+        "file": "generated-corporation-upgrades/onr_classic_020_london-city-grid-fr-0aa8e303afe16d27.webp",
+        "sha256": "0aa8e303afe16d2784cce1d56f1ca12d5284e13def99ef2567897dd972128e41"
       }
     },
     {
@@ -1972,9 +1972,9 @@
       "title": {
         "en": "Self-Destruct",
         "de": "Selbstzerstörung",
-        "fr": "Self-Destruct"
+        "fr": "Autodestruction"
       },
-      "printedSpecSHA256": "65f9546410c22da48bb391144e87126be4e36b4c95a236ca2bf7f343f751bf07",
+      "printedSpecSHA256": "328116743ddf65b8871837216ef5dc83ffdecd4cbf8ab24af3044ae703056107",
       "rulesTextSHA256": "eb1d55c2d1b7533ddb31df6f153480eb267974092421987cd32a4b86dd55fa93",
       "subtypes": [
         "ambush"
@@ -2009,8 +2009,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_classic_022_self-destruct-fr-6c0e4da7a030cff1.webp",
-        "sha256": "6c0e4da7a030cff1f1344ae4146020d58c630727e202f492788808d5b6e882dd"
+        "file": "generated-corporation-upgrades/onr_classic_022_self-destruct-fr-8bbde2a34d4d89f5.webp",
+        "sha256": "8bbde2a34d4d89f5a6ad1d9e0dc6d50571d2be75bf8d94eace91fb3e7eb6aec7"
       }
     },
     {
@@ -2021,9 +2021,9 @@
       "title": {
         "en": "Shock Treatment",
         "de": "Schocktherapie",
-        "fr": "Shock Treatment"
+        "fr": "Traitement de choc"
       },
-      "printedSpecSHA256": "1636f98ca44b9398d794271889e4777c153b8e316ed35d729bce3b9f0cc44b1b",
+      "printedSpecSHA256": "c12737aa7044bb8cfcd72d463040a022dcf7cd1046625a287fbd12446ef9c2e3",
       "rulesTextSHA256": "ad55d9d65359e9fdc15842f465bddea7811fb8decfc99abbc38d59d19d44c74f",
       "subtypes": [
         "ambush"
@@ -2058,8 +2058,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_classic_023_shock-treatment-fr-5fabe48c2aea039e.webp",
-        "sha256": "5fabe48c2aea039e1a0320a2bf4fcb12a53df8f5f82320855056f0c059b69c54"
+        "file": "generated-corporation-upgrades/onr_classic_023_shock-treatment-fr-c1076b0f37862daa.webp",
+        "sha256": "c1076b0f37862daa8b71d985d53bc401437a4f64087ab18d10a6466ab1384ec9"
       }
     },
     {
@@ -2072,7 +2072,7 @@
         "de": "Sterdroid",
         "fr": "Sterdroid"
       },
-      "printedSpecSHA256": "fc930eba1c87098452db96dae8bd3012b462e4d476b050195a420b01b42ec32c",
+      "printedSpecSHA256": "1b64ccbc5d43abc60503960630a2e028308ebf055805780417730f42cabc3483",
       "rulesTextSHA256": "8a9d3be5eef4ec40dbecd339b0970a8512936d9435cc278e292c46fc1cdfa5c6",
       "subtypes": [],
       "frame": {
@@ -2105,8 +2105,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_classic_024_sterdroid-fr-19db823dec2bc51f.webp",
-        "sha256": "19db823dec2bc51fdb8d1d84d2c9db195b01e4158c9858870d0bd1f82b87785c"
+        "file": "generated-corporation-upgrades/onr_classic_024_sterdroid-fr-087f22b566dac49f.webp",
+        "sha256": "087f22b566dac49fb2bcb45b50778d167ec6e1cfe30511cc0e1772d4858fa06d"
       }
     },
     {
@@ -2117,9 +2117,9 @@
       "title": {
         "en": "Street Enforcer",
         "de": "Straßen-Vollstrecker",
-        "fr": "Street Enforcer"
+        "fr": "Homme de main des rues"
       },
-      "printedSpecSHA256": "c73c34261578f8ef32a87051f41f19c080c4c3ac1e1c64b9d2f8d1777f03ec53",
+      "printedSpecSHA256": "373bdd519729fd3121255562ada80eb01c93ad1731acd6360bd33237326c81db",
       "rulesTextSHA256": "522cebe82978795e17d0b7344197fd7f47c5559470cd2958f8cc4fb2ffcfc062",
       "subtypes": [
         "sysop"
@@ -2154,8 +2154,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_classic_026_street-enforcer-fr-0ffb52e7405c2c8f.webp",
-        "sha256": "0ffb52e7405c2c8faa49ece67cd6e30f8388cd691fa67c0efd80fe140f5928e1"
+        "file": "generated-corporation-upgrades/onr_classic_026_street-enforcer-fr-bf92819f5e43a215.webp",
+        "sha256": "bf92819f5e43a2159a6ac663e33f2d406555098d39512bce19db3e0381efa803"
       }
     }
   ]

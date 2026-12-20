@@ -3097,11 +3097,11 @@
       "printingId": "onr_classic_034_boostergang-connections",
       "sourceSetId": "classic",
       "collectorNumber": "C034",
-      "printedSpecSHA256": "b33a7c904ac7a136064406b1c1ac3e1fcaa5f24f3ee1be334d33cc1a91e643a9",
+      "printedSpecSHA256": "8035792c3c66fc9ac43b7f9907fe6078110de6992d7451cf4c2606cd8b53e9f9",
       "title": {
         "de": "Kontakte zur Boostergang",
         "en": "Boostergang Connections",
-        "fr": "Boostergang Connections"
+        "fr": "Contacts du Boostergang"
       },
       "artwork": {
         "file": "art/onr_classic_034_boostergang-connections.png",
@@ -3132,8 +3132,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_classic_034_boostergang-connections-fr-305826f86cb10a4c.webp",
-        "sha256": "305826f86cb10a4cd03f366486660c2ecceb74d10d5871f589abaa65a8ba5a14"
+        "file": "generated-runner-preps/onr_classic_034_boostergang-connections-fr-98e2c75d22bfed7a.webp",
+        "sha256": "98e2c75d22bfed7ad92bda5ea8d2d37d8f4ff79195db163869eaa137c9814fe7"
       }
     },
     {
@@ -3141,7 +3141,7 @@
       "printingId": "onr_classic_035_corruption",
       "sourceSetId": "classic",
       "collectorNumber": "C035",
-      "printedSpecSHA256": "23dc29d5eb63b359158f0c9dc92071ad2522305d142d9a5eb985c3764a7f605c",
+      "printedSpecSHA256": "e324f39217f2513d29cfbfb339a8f4e303e97e32cc052fa40136238817911aea",
       "title": {
         "de": "Bestechlich",
         "en": "Corruption",
@@ -3176,8 +3176,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_classic_035_corruption-fr-59ba7e55470ee15f.webp",
-        "sha256": "59ba7e55470ee15f39d863fcca24c646cd887ee7a5806559d94e31bb5c4a3bf5"
+        "file": "generated-runner-preps/onr_classic_035_corruption-fr-555c9aa4a16f7b2b.webp",
+        "sha256": "555c9aa4a16f7b2b80d4b460a47167ab45be949c3ab3168511474fc0cb0aed57"
       }
     },
     {
@@ -3185,11 +3185,11 @@
       "printingId": "onr_classic_036_do-the-drine",
       "sourceSetId": "classic",
       "collectorNumber": "C036",
-      "printedSpecSHA256": "23335908f0981c67a184cbe74d80debf410145b2108dcdc995591263f31c3e67",
+      "printedSpecSHA256": "b48f669b09f27b1765c60cbe78ba2207d3699c0a8565e4765374ba4f01f6e993",
       "title": {
         "de": "Her mit dem ’Drine",
         "en": "Do the 'Drine",
-        "fr": "Do the 'Drine"
+        "fr": "Prenez de la ’Drine"
       },
       "artwork": {
         "file": "art/onr_classic_036_do-the-drine.png",
@@ -3220,8 +3220,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_classic_036_do-the-drine-fr-d55448eefe2a3777.webp",
-        "sha256": "d55448eefe2a3777cc2ba24696e5383c1d781153e2076d96d25ca11a95fcaee1"
+        "file": "generated-runner-preps/onr_classic_036_do-the-drine-fr-a7cb5f45d404cf35.webp",
+        "sha256": "a7cb5f45d404cf353ffbc18271efb6c42ee930f9169331c098ee93d729bfdf62"
       }
     },
     {
@@ -3229,11 +3229,11 @@
       "printingId": "onr_classic_037_finders-keepers",
       "sourceSetId": "classic",
       "collectorNumber": "C037",
-      "printedSpecSHA256": "ce4607e0439f5743a263827f17114550ca5cc36fa7f64fbabdf19ec5f99abd61",
+      "printedSpecSHA256": "1a7e38841b4c255e021a0cc8c45682c29041ed8fdf581c01ee07e123eb8f85c6",
       "title": {
         "de": "Gefunden, behalten",
         "en": "Finders Keepers",
-        "fr": "Finders Keepers"
+        "fr": "Qui trouve, garde"
       },
       "artwork": {
         "file": "art/onr_classic_037_finders-keepers.png",
@@ -3264,8 +3264,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_classic_037_finders-keepers-fr-44df5edcf949a51e.webp",
-        "sha256": "44df5edcf949a51e03ed4e84bf6f723622e7f9bab1ec99ec9af9c87e360d5f71"
+        "file": "generated-runner-preps/onr_classic_037_finders-keepers-fr-50f032aaf70c5cb9.webp",
+        "sha256": "50f032aaf70c5cb9d5a52f4f95f069e12a55131125e6f850c00f4898b0a28473"
       }
     },
     {
@@ -3273,11 +3273,11 @@
       "printingId": "onr_classic_038_gypsytm-schedule-analyzer",
       "sourceSetId": "classic",
       "collectorNumber": "C038",
-      "printedSpecSHA256": "cd41eee9f41f690315cacea605569dad382e645e2d7e4db09b09c3875ee1fe40",
+      "printedSpecSHA256": "30ebc77edea2c1961a8ccfb550a18078feb734d9ac4871ac4aa68e979e0cec11",
       "title": {
         "de": "Gypsy-Zeitplananalyse",
         "en": "Gypsy™ Schedule Analyzer",
-        "fr": "Gypsy™ Schedule Analyzer"
+        "fr": "Analyseur de planning Gypsy™"
       },
       "artwork": {
         "file": "art/onr_classic_038_gypsytm-schedule-analyzer.png",
@@ -3308,8 +3308,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_classic_038_gypsytm-schedule-analyzer-fr-7390218f6a3bb567.webp",
-        "sha256": "7390218f6a3bb567f70e45f5f5d544f3aee42af030c10dbecc4a3c3ba750dc51"
+        "file": "generated-runner-preps/onr_classic_038_gypsytm-schedule-analyzer-fr-48e81a40fa8084c1.webp",
+        "sha256": "48e81a40fa8084c15e1bd96f43b96627ccaad2510b38e1b8ecfb9b35f18ec1dd"
       }
     },
     {
@@ -3317,11 +3317,11 @@
       "printingId": "onr_classic_039_library-search",
       "sourceSetId": "classic",
       "collectorNumber": "C039",
-      "printedSpecSHA256": "83611c2fa293992a21bd6ddeee73c3c243197559d74941c87f5b63af41d5a1c3",
+      "printedSpecSHA256": "5ea49e101e42564003302c7eb07a5f9130f543c8701b67d2ac325ba5595b9ce8",
       "title": {
         "de": "Bibliotheksrecherche",
         "en": "Library Search",
-        "fr": "Library Search"
+        "fr": "Recherche en bibliothèque"
       },
       "artwork": {
         "file": "art/onr_classic_039_library-search.png",
@@ -3352,8 +3352,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_classic_039_library-search-fr-de1fea67e1b7c332.webp",
-        "sha256": "de1fea67e1b7c3327b7b645ddf4c3a50aa7120e0fa24eb7b13c2a0ecf0ba73cc"
+        "file": "generated-runner-preps/onr_classic_039_library-search-fr-93b12379b904064a.webp",
+        "sha256": "93b12379b904064ae8505e35076c2808e3d1f7e2436128529ca96c4e0d190ab1"
       }
     },
     {
@@ -3361,11 +3361,11 @@
       "printingId": "onr_classic_040_meat-upgrade",
       "sourceSetId": "classic",
       "collectorNumber": "C040",
-      "printedSpecSHA256": "b2f9eb4bdd8030f1f5251b865a9b6f82124b34097f368ee282cc0803fd7e9ecf",
+      "printedSpecSHA256": "050eba0af9110f36b6552f44f752f6a3364e0736cc83e7415f60f158e95cff2a",
       "title": {
         "de": "Körper-Upgrade",
         "en": "Meat Upgrade",
-        "fr": "Meat Upgrade"
+        "fr": "Augmentation corporelle"
       },
       "artwork": {
         "file": "art/onr_classic_040_meat-upgrade.png",
@@ -3396,8 +3396,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_classic_040_meat-upgrade-fr-a6d6b5e8840c12be.webp",
-        "sha256": "a6d6b5e8840c12be49fe74c589ad4f8a06a62671336374ea8cddcbb15059441e"
+        "file": "generated-runner-preps/onr_classic_040_meat-upgrade-fr-f3fa9344b3d10745.webp",
+        "sha256": "f3fa9344b3d10745ac3ca7b2c55baddd899a80bd608a95ff945c8db10b210536"
       }
     },
     {
@@ -3405,11 +3405,11 @@
       "printingId": "onr_classic_041_networking",
       "sourceSetId": "classic",
       "collectorNumber": "C041",
-      "printedSpecSHA256": "ca87854067212faf316eca66368076dac4f4dd49f40f6e585be4d722a674f765",
+      "printedSpecSHA256": "3f2142c3a8d7708585a9b27964487867f5dd8f68408a69ef0f0d1827206db9d6",
       "title": {
         "de": "Beziehungen spielen lassen",
         "en": "Networking",
-        "fr": "Networking"
+        "fr": "Réseautage"
       },
       "artwork": {
         "file": "art/onr_classic_041_networking.png",
@@ -3440,8 +3440,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_classic_041_networking-fr-1cab541ea1832c33.webp",
-        "sha256": "1cab541ea1832c3369eda44e571e84c4c5863d6259fb4efc1e4e4c7f5d30f0e3"
+        "file": "generated-runner-preps/onr_classic_041_networking-fr-3baa5efe9bedde5c.webp",
+        "sha256": "3baa5efe9bedde5c0f956e7e6072bf78a0ef446cce8873a1b6371b3f77b50a13"
       }
     },
     {
@@ -3449,11 +3449,11 @@
       "printingId": "onr_classic_042_panzer-run",
       "sourceSetId": "classic",
       "collectorNumber": "C042",
-      "printedSpecSHA256": "ea6bbf41f7c8bfe94bb1d3c19b296e65b9e0339c04bccbaf90a576633a073e7c",
+      "printedSpecSHA256": "d365c1711373e0193cdb67f4eb2e6a95dd9e20c090c572d3f0fb3a972a699e24",
       "title": {
         "de": "Panzer-Run",
         "en": "Panzer Run",
-        "fr": "Panzer Run"
+        "fr": "Ruée du Panzer"
       },
       "artwork": {
         "file": "art/onr_classic_042_panzer-run.png",
@@ -3484,8 +3484,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_classic_042_panzer-run-fr-5860ce700f3708f9.webp",
-        "sha256": "5860ce700f3708f95582ddfe7469ac9dd8ef52a3595b4833e09f8888a62998e7"
+        "file": "generated-runner-preps/onr_classic_042_panzer-run-fr-2cb13a5f214104a7.webp",
+        "sha256": "2cb13a5f214104a7623936b590d1c1212f7948eb6c84ab7e76ca59e10afec87d"
       }
     },
     {
@@ -3493,11 +3493,11 @@
       "printingId": "onr_classic_043_running-interference",
       "sourceSetId": "classic",
       "collectorNumber": "C043",
-      "printedSpecSHA256": "525816a8f2289644ca805f57454021d40600970ef71ea15af82746b0ffde2eb6",
+      "printedSpecSHA256": "b3573e37dbb08baf4ad64e95239c8923d44993eed6fa21fd054e91f8caeacfff",
       "title": {
         "de": "Störfeuer",
         "en": "Running Interference",
-        "fr": "Running Interference"
+        "fr": "Brouillage en cours de piratage"
       },
       "artwork": {
         "file": "art/onr_classic_043_running-interference.png",
@@ -3528,8 +3528,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_classic_043_running-interference-fr-f5ad20dae0e26a3f.webp",
-        "sha256": "f5ad20dae0e26a3fc00f785ef7a5136ea4eac00ddabc816ae07aae1c886c4d69"
+        "file": "generated-runner-preps/onr_classic_043_running-interference-fr-e0c1684ea8f492ac.webp",
+        "sha256": "e0c1684ea8f492ac0c5b1b89cf2103210cc13b1ee2636a90692bde5088699f4e"
       }
     }
   ]

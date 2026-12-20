@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Put 3 credits from the bank on Phone Freak when it is installed. Use these bits only to pay for increasing your link. If you use any of these bits, replace them from the bank at the start of your next turn.",
     localizations: {
+      fr: {
+        title: "Pirate téléphonique",
+        rulesText:
+          "À l’installation, placez 3 crédits de la banque sur Pirate téléphonique. N’utilisez ces crédits que pour augmenter votre Link. Si vous en utilisez, remettez les crédits dépensés depuis la banque au début de votre prochain tour.",
+      },
       de: {
         title: "Telefonfreak",
         rulesText:

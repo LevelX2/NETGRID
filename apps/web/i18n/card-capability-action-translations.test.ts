@@ -340,13 +340,31 @@ describe("card capability action translations", () => {
       "Data Fort Remapping: End the run",
     );
     expect(actionButtonLabel(action, undefined, "fr")).toBe(
-      "Data Fort Remapping : Mettre fin au piratage",
+      "Reconfiguration des forts : Mettre fin au piratage",
     );
     expect(contextualCardActionLabel(action, undefined, "en")).toBe(
       "End the run",
     );
     expect(action).toEqual(original);
   });
+
+  it.each([
+    [71, "déposer des crédits"],
+    [72, "retirer des crédits"],
+  ] as const)(
+    "uses the French title of Protected Resources for action %i",
+    (id, label) => {
+      const action = {
+        type: "activated_card_ability" as const,
+        source: "protected_resources",
+        costs: [],
+        payload: { cardImplementationAbilityId: id },
+      };
+      expect(localizedCardCapabilityActionLabel(action, "fr")).toBe(
+        `Réserves protégées : ${label}`,
+      );
+    },
+  );
 
   it("covers every public card with multiple capability authoring labels", () => {
     const multiCapabilityCards = listPublicCardViews().filter(

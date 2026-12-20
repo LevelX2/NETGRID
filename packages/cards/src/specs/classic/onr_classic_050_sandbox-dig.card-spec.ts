@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Fouille en bac à sable",
+        rulesText:
+          "[3], [T] : Regardez les trois cartes du dessus de la R&D.\n\n(Les ressources cachées sont installées face cachée et arrivent dans le tas face visible.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("trash_source_look_at_rd_top_three"),
+            actionLabel: "Regarder les trois cartes du dessus de la R&D",
+          },
+        ],
+      },
       de: {
         title: "Sandbox-Schürfung",
         rulesText:

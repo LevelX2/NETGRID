@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[1]: Break ice subroutine. At the end of this run, trash Rent-I-Con.\n\n[1]: +1 strength",
     localizations: {
+      fr: {
+        title: "Icône à louer",
+        rulesText:
+          "[1]: Neutralisez une routine d’une glace. À la fin de ce piratage, effacez Icône à louer.\n\n[1]: +1 en force.",
+      },
       de: {
         title: "Miet-Ikone",
         rulesText:

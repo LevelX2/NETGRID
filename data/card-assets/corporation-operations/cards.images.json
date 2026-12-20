@@ -1631,9 +1631,9 @@
       "title": {
         "en": "Badtimes",
         "de": "Schlechte Zeiten",
-        "fr": "Badtimes"
+        "fr": "Sale temps"
       },
-      "printedSpecSHA256": "04203078f83a6b41e5fe711d1cb1c0c5e4434fba3ebaed8d72c22e4531a1ae96",
+      "printedSpecSHA256": "7e3c566e8ca6efa3fd1a37d6670deefdfe075a7dc467f95d310703b83c4d3608",
       "rulesTextSHA256": "25cc00d3a0457566c8dadaa8e39d7c01bf391a539dc0f818c77f167f823310f8",
       "subtypes": [
         "virus"
@@ -1666,8 +1666,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-operations/onr_classic_016_badtimes-fr-526a7cfbbbd4b29b.webp",
-        "sha256": "526a7cfbbbd4b29bc0bc30cdc2279e4d238c0141a02e04bc11726091001e09d1"
+        "file": "generated-corporation-operations/onr_classic_016_badtimes-fr-71a371a0690b871d.webp",
+        "sha256": "71a371a0690b871d0c2c4ad30e4a822957d0d22cd3a8be364ad8eef4ddfea867"
       }
     },
     {
@@ -1678,9 +1678,9 @@
       "title": {
         "en": "Corporate Shuffle",
         "de": "Konzernrochade",
-        "fr": "Corporate Shuffle"
+        "fr": "Brassage de la Corpo"
       },
-      "printedSpecSHA256": "7e52383523973f16a65a8d5a54b44c3e008c4e98665083ea32a14beabbbd5425",
+      "printedSpecSHA256": "db3a0739214d681d7f16f41f0113944e870ff5022d03b495a5a52338c1ad0e9c",
       "rulesTextSHA256": "c61719e0754bbfdcb7e3ad98b5208633f54a341986f36e430be50bb6cbb468b7",
       "subtypes": [
         "double"
@@ -1713,8 +1713,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-operations/onr_classic_017_corporate-shuffle-fr-c24f15794057d78f.webp",
-        "sha256": "c24f15794057d78f2d3152e086838eb02f253487f775d49bf3dc96eb92c49238"
+        "file": "generated-corporation-operations/onr_classic_017_corporate-shuffle-fr-4b2d110b8c19bbf5.webp",
+        "sha256": "4b2d110b8c19bbf5d9762874b50c63d21f1eb64a676403933254736e2c9d108f"
       }
     },
     {
@@ -1725,9 +1725,9 @@
       "title": {
         "en": "Reclamation Project",
         "de": "Rückgewinnungsprojekt",
-        "fr": "Reclamation Project"
+        "fr": "Projet de récupération"
       },
-      "printedSpecSHA256": "47d0da93f06c8db78f38c865d32902f616e11e468476438a22a0d4d5843a2381",
+      "printedSpecSHA256": "e96dcae4235afd0cc03099e5942f559ae76844a955bc9cc3166d639f23b063ad",
       "rulesTextSHA256": "18c57e6f8ec8dd33299d7983c15c00f91c04886f5e5f34702080ff2a19e50471",
       "subtypes": [
         "double"
@@ -1760,8 +1760,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-operations/onr_classic_018_reclamation-project-fr-b7763531006ff7a8.webp",
-        "sha256": "b7763531006ff7a8defab939ba3f2f33e1efef9872b71eed46d3c48793394ba7"
+        "file": "generated-corporation-operations/onr_classic_018_reclamation-project-fr-b8dd8821c9905f47.webp",
+        "sha256": "b8dd8821c9905f47803cc11e24d56dfa15069efa4540f06fa8a98b9309973d5b"
       }
     }
   ]

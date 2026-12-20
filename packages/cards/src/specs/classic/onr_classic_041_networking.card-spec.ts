@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Gain [9]. \n\n(Double prep: Playing this costs two consecutive actions instead of one.)",
     localizations: {
+      fr: {
+        title: "Réseautage",
+        rulesText:
+          "Gagnez [9].\n\n(Double préparation : jouer cette carte coûte deux actions consécutives au lieu d’une.)",
+      },
       de: {
         title: "Beziehungen spielen lassen",
         rulesText:

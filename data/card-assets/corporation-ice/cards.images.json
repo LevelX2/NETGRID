@@ -5138,7 +5138,7 @@
         "de": "Baskerville",
         "fr": "Baskerville"
       },
-      "printedSpecSHA256": "8b0b1dc1bb913380582e73fb388af5252a71114121de293a5d97f5863e15b81a",
+      "printedSpecSHA256": "301c6ac2aeaa5a888306ab3f6bc52d78b474787d65417e9ca08e3d57a735d782",
       "rulesTextSHA256": "85e6f127b4107e46914f98735f8f18506426be1ac8cc777341e595fbe1ab6401",
       "subtypes": [
         "sentry",
@@ -5180,8 +5180,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_classic_005_baskerville-fr-3707fc005227f6ee.webp",
-        "sha256": "3707fc005227f6ee9cba25ff96434d1a3f5192d47c9f7c652d6dc819370dbaae"
+        "file": "generated-corporation-ice/onr_classic_005_baskerville-fr-4a59b14072729d4b.webp",
+        "sha256": "4a59b14072729d4b83ac2cc181f1725316a92548ae2232924de45845eabb08c9"
       }
     },
     {
@@ -5192,9 +5192,9 @@
       "title": {
         "en": "Bolter Swarm",
         "de": "Bolter-Schwarm",
-        "fr": "Bolter Swarm"
+        "fr": "Essaim de Bolters"
       },
-      "printedSpecSHA256": "6545053de0f0f86f99fd2757e84c5f2a1b094d1fe691eecace06a356a95a478b",
+      "printedSpecSHA256": "9cdb7d6cee9518605095cffa73f6b24c967c1dc1f17ebdf16b9d058e0838c9e6",
       "rulesTextSHA256": "b30480a405e7fd39785ef4e1208b153b9bdb356f326414008472d7e97cad1209",
       "subtypes": [
         "sentry",
@@ -5236,8 +5236,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_classic_006_bolter-swarm-fr-dace90f59f9654ea.webp",
-        "sha256": "dace90f59f9654ea97c49c0ce5b7e0d1a2534bc33c1e1d1429e6ebfc940f1614"
+        "file": "generated-corporation-ice/onr_classic_006_bolter-swarm-fr-c8e1a1c271d992e5.webp",
+        "sha256": "c8e1a1c271d992e5fe254a689f60d1433ba9fdf1cc99cef9fbeadaaa061dae7a"
       }
     },
     {
@@ -5248,9 +5248,9 @@
       "title": {
         "en": "Brain Drain",
         "de": "Hirnentzug",
-        "fr": "Brain Drain"
+        "fr": "Drainage cérébral"
       },
-      "printedSpecSHA256": "44d87af188eb676c04463d6871c471b4883b94fa2c027f426abb4e3fa3ae6e5c",
+      "printedSpecSHA256": "a75563d68737b442b67146cdbf9f24a4d98ae44ab6f464e25d1087c59908e207",
       "rulesTextSHA256": "daf7eb119fe70e6c28ef6139c273115a22b0e5001ee54badbac876021031c271",
       "subtypes": [
         "sentry",
@@ -5291,8 +5291,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_classic_007_brain-drain-fr-b732660722b84147.webp",
-        "sha256": "b732660722b84147a205a27c53c418006199ce20fc33590211ba41ff394c7357"
+        "file": "generated-corporation-ice/onr_classic_007_brain-drain-fr-b90a73a07c5076ab.webp",
+        "sha256": "b90a73a07c5076abf7085f563fee3680f786e621ed2a39109cb9d7ebe28069f5"
       }
     },
     {
@@ -5303,9 +5303,9 @@
       "title": {
         "en": "Deadeye",
         "de": "Scharfschütze",
-        "fr": "Deadeye"
+        "fr": "Tireur d’élite"
       },
-      "printedSpecSHA256": "dfef295d111913f321c25f746c862c667dc6cf04810262d4f90d920985ce891c",
+      "printedSpecSHA256": "2cc50547924008f4d5082c39362bffa75471a402b3a0f6afb12b3c811979cf1e",
       "rulesTextSHA256": "edf33eb59cf9ccb55c148d499fab5f00e97d287a62cc7beee6d5a5bd560805c8",
       "subtypes": [
         "sentry",
@@ -5346,8 +5346,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_classic_008_deadeye-fr-d80c7ab66ee6a4a7.webp",
-        "sha256": "d80c7ab66ee6a4a7b2bb187b3981ec611ce73b8e3e0dd5d750a426739b976b48"
+        "file": "generated-corporation-ice/onr_classic_008_deadeye-fr-5818ffb1c0a89e48.webp",
+        "sha256": "5818ffb1c0a89e485f9b162181f36a0aa74989e1038a439217ae0b4c6ef183cc"
       }
     },
     {
@@ -5358,9 +5358,9 @@
       "title": {
         "en": "Dumpster",
         "de": "Müllcontainer",
-        "fr": "Dumpster"
+        "fr": "Benne à ordures"
       },
-      "printedSpecSHA256": "5a8b0da858dac6498a90e40ef5d5bdeee84f2de10cfb34ffcaa7e601aecd2b11",
+      "printedSpecSHA256": "2732c7ceaa3693a7d3205dc130181ae8ca3ea2327676754199d175ded4762863",
       "rulesTextSHA256": "0fe49033f2084678694042243c9207f2f9b2faf73084df5d1adbac5c05236db8",
       "subtypes": [
         "code_gate",
@@ -5400,8 +5400,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_classic_009_dumpster-fr-790eaf57533076be.webp",
-        "sha256": "790eaf57533076bef59ec117fd8ddb2e08201b42cbccc4ae17c89cf3769a012f"
+        "file": "generated-corporation-ice/onr_classic_009_dumpster-fr-c1abd6ccb5b61efb.webp",
+        "sha256": "c1abd6ccb5b61efb868b9a33904abcba9d8f5741bc76921fa891cb2edac004b9"
       }
     },
     {
@@ -5412,9 +5412,9 @@
       "title": {
         "en": "Entrapment",
         "de": "Fangfalle",
-        "fr": "Entrapment"
+        "fr": "Guet-apens"
       },
-      "printedSpecSHA256": "8b06c1856f53345fd8b3890387591c195101e5be28f40229d97905f4afcbac77",
+      "printedSpecSHA256": "80e33e5f8a8ed3e757a55c787d383d8f0e44063e514587cc913d1e9073629838",
       "rulesTextSHA256": "8d42144f6beb16227827a756f4ca5500e0040c58ae01154156edbd0b116d65b7",
       "subtypes": [
         "code_gate",
@@ -5454,8 +5454,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_classic_010_entrapment-fr-363f65779c028a6f.webp",
-        "sha256": "363f65779c028a6f4053bbda987fba2c0fd0301be76b5392afb945baf706c82b"
+        "file": "generated-corporation-ice/onr_classic_010_entrapment-fr-9e7b76ddeefc56a7.webp",
+        "sha256": "9e7b76ddeefc56a79e96b48865e09e3fe3ca13095d204e03aa57c7352a1ac075"
       }
     },
     {
@@ -5468,7 +5468,7 @@
         "de": "Gletscher",
         "fr": "Glacier"
       },
-      "printedSpecSHA256": "f0b6c5538809351ab78eaa834bff3ba13f9c95ea6c0650743abbe0317c277072",
+      "printedSpecSHA256": "749f05c77b109b53f6eda42c94edba8beac189ed7c95200519152175fc8a2841",
       "rulesTextSHA256": "bb4440f6be1dffd3b12cdc5b097f6912cb2e59d47e7c974f2e824c6dd33cec7a",
       "subtypes": [
         "wall"
@@ -5507,8 +5507,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_classic_011_glacier-fr-ee10505ca5ab9957.webp",
-        "sha256": "ee10505ca5ab9957cc0721dfa5ea0c845d9b7eabbdfd85be1c1363c737a9837b"
+        "file": "generated-corporation-ice/onr_classic_011_glacier-fr-6660dc73b01dcafb.webp",
+        "sha256": "6660dc73b01dcafb7a1c8eb4935dd0495b74fce4ef4f937db817a5649743d7b6"
       }
     },
     {
@@ -5519,9 +5519,9 @@
       "title": {
         "en": "Imperial Guard",
         "de": "Imperiale Garde",
-        "fr": "Imperial Guard"
+        "fr": "Garde impériale"
       },
-      "printedSpecSHA256": "d42c2bca55b93d5909a5ca1467de7987363f3cb28bbfd3f84d98e0c8002804b4",
+      "printedSpecSHA256": "4ab91770db403c430c4b41e5b956f8dd0da5113d8ca1797ddcc2cbbd6a67424c",
       "rulesTextSHA256": "2b174f1791246168036f8f7996df2b60923b2ba47ed590d8bccfb9f94d03f9dd",
       "subtypes": [
         "sentry",
@@ -5562,8 +5562,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_classic_012_imperial-guard-fr-bf0c9eec8407a052.webp",
-        "sha256": "bf0c9eec8407a05220f6ab453e06e572821877f0563421fa6fae978fa8f99b95"
+        "file": "generated-corporation-ice/onr_classic_012_imperial-guard-fr-ecb261342b6a7635.webp",
+        "sha256": "ecb261342b6a763519d1520e8479a2e41cda7a102ffb026f54243c17a83eac19"
       }
     },
     {
@@ -5574,9 +5574,9 @@
       "title": {
         "en": "Puzzle",
         "de": "Rätsel",
-        "fr": "Puzzle"
+        "fr": "Énigme"
       },
-      "printedSpecSHA256": "24e056b90f9f2e36e6551f6925aab723b9c4a1df68951396fcd9bb4734be0cc8",
+      "printedSpecSHA256": "a048dfae8393a7cc98ca6c003efb8cbff6af19b2c5da4b610cec59a7034f1f59",
       "rulesTextSHA256": "0b913bae3c1fa228ae9d79ccd41d3aa606166fe94ae1f68b3b181ef47f356d91",
       "subtypes": [
         "code_gate"
@@ -5615,8 +5615,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_classic_013_puzzle-fr-981e71dc141eeeed.webp",
-        "sha256": "981e71dc141eeeed2a4640d08abde37471d1ee76d59001299caf7c2bbad86737"
+        "file": "generated-corporation-ice/onr_classic_013_puzzle-fr-fcf281f6913921aa.webp",
+        "sha256": "fcf281f6913921aadee4fff36c819afe42474730f8bcb2039d5ceb0bb112d3c0"
       }
     },
     {
@@ -5627,9 +5627,9 @@
       "title": {
         "en": "Trapdoor",
         "de": "Falltür",
-        "fr": "Trapdoor"
+        "fr": "Trappe"
       },
-      "printedSpecSHA256": "0cfe0b105e84dc1e97b5bfc3fd735d27b398980ba005379c235eda457ad3e779",
+      "printedSpecSHA256": "51103169c546dec0d9609a2481d4c7812794c084aef31ee62793bb6422906632",
       "rulesTextSHA256": "018925906c753199983833d87cca3067f52aeb4a8c922a476480e457054a2cf0",
       "subtypes": [
         "code_gate",
@@ -5669,8 +5669,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_classic_014_trapdoor-fr-6289e726183f15f2.webp",
-        "sha256": "6289e726183f15f2dfe50d1ba9e82f5c5d941b0ad9d67a5e6f1531830e84c6de"
+        "file": "generated-corporation-ice/onr_classic_014_trapdoor-fr-f931c9ba7e8b2528.webp",
+        "sha256": "f931c9ba7e8b25282df989a777715ddcc5c4f4961f46805e943b191c19dad05e"
       }
     },
     {
@@ -5683,7 +5683,7 @@
         "de": "Wirbel",
         "fr": "Vortex"
       },
-      "printedSpecSHA256": "2769961c13c1b5f3ce853345d28bf1015f3c9a6cc8db373b21b54033066ac49f",
+      "printedSpecSHA256": "6b59b09b1e37113ad2fad5f58da3cf67183f8f15ae97c316ed68865be284be24",
       "rulesTextSHA256": "3595d9de817d90d39367e530e9f0376eac1cf425e344120a4e929cacabf8d052",
       "subtypes": [
         "code_gate",
@@ -5723,8 +5723,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_classic_015_vortex-fr-20525713e60d1f50.webp",
-        "sha256": "20525713e60d1f50a6fdb62098326149c3806d84a058b998dfc81c5f396da674"
+        "file": "generated-corporation-ice/onr_classic_015_vortex-fr-c0a4bbb6fe547c2f.webp",
+        "sha256": "c0a4bbb6fe547c2f76f85632cd1f7db5e0667af0def19589f43b3ff269c145ea"
       }
     }
   ]

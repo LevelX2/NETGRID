@@ -12,6 +12,11 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Roll three dice. Gain that many bits.",
     localizations: {
+      fr: {
+        title: "Qui trouve, garde",
+        rulesText:
+          "Lancez trois dés. Gagnez autant de crédits que la somme des résultats.",
+      },
       de: {
         title: "Gefunden, behalten",
         rulesText: "Wirf 3 Würfel. Erhalte Credits in Höhe ihrer Summe.",

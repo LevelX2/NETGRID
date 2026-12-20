@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Dumpster cannot be installed on the Archives.\n*Runner is now encountering the outermost piece of rezzed ice on the Archives, instead of passing Dumpster. The run is now considered to be a run on the Archives. If there is no rezzed ice on the Archives, Runner is considered to have passed the last piece of ice on the Archives.",
     localizations: {
+      fr: {
+        title: "Benne à ordures",
+        rulesText:
+          "« Benne à ordures » ne peut pas être installée sur les Archives.\n*Au lieu de franchir « Benne à ordures », le Runner rencontre la glace rezzée la plus extérieure des Archives. Le piratage cible désormais les Archives. Si aucune glace n’y est rezzée, le Runner est considéré comme ayant franchi la dernière glace des Archives.",
+      },
       de: {
         title: "Müllcontainer",
         rulesText:

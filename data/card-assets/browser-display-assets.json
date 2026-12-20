@@ -12411,7 +12411,7 @@
             "title": {
               "de": "Kontakte zur Boostergang",
               "en": "Boostergang Connections",
-              "fr": "Boostergang Connections"
+              "fr": "Contacts du Boostergang"
             },
             "en": {
               "file": "generated-runner-preps/onr_classic_034_boostergang-connections-en-0bd8cda449f8490f.webp",
@@ -12422,8 +12422,8 @@
               "sha256": "126f60545422157cce8f3ee8a1e9448d5c7458684308903888d4bda115061977"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_classic_034_boostergang-connections-fr-305826f86cb10a4c.webp",
-              "sha256": "305826f86cb10a4cd03f366486660c2ecceb74d10d5871f589abaa65a8ba5a14"
+              "file": "generated-runner-preps/onr_classic_034_boostergang-connections-fr-98e2c75d22bfed7a.webp",
+              "sha256": "98e2c75d22bfed7ad92bda5ea8d2d37d8f4ff79195db163869eaa137c9814fe7"
             }
           },
           {
@@ -12443,8 +12443,8 @@
               "sha256": "a2fc10b70074d7a973fd50078da7e068db72effb6e2a0e1b1fc499a38463b63b"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_classic_035_corruption-fr-59ba7e55470ee15f.webp",
-              "sha256": "59ba7e55470ee15f39d863fcca24c646cd887ee7a5806559d94e31bb5c4a3bf5"
+              "file": "generated-runner-preps/onr_classic_035_corruption-fr-555c9aa4a16f7b2b.webp",
+              "sha256": "555c9aa4a16f7b2b80d4b460a47167ab45be949c3ab3168511474fc0cb0aed57"
             }
           },
           {
@@ -12453,7 +12453,7 @@
             "title": {
               "de": "Her mit dem ’Drine",
               "en": "Do the 'Drine",
-              "fr": "Do the 'Drine"
+              "fr": "Prenez de la ’Drine"
             },
             "en": {
               "file": "generated-runner-preps/onr_classic_036_do-the-drine-en-76ced355398e3e14.webp",
@@ -12464,8 +12464,8 @@
               "sha256": "66d781f1b006dce41907f708701f249e2689d6f7fc195756e48ab153c227d92f"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_classic_036_do-the-drine-fr-d55448eefe2a3777.webp",
-              "sha256": "d55448eefe2a3777cc2ba24696e5383c1d781153e2076d96d25ca11a95fcaee1"
+              "file": "generated-runner-preps/onr_classic_036_do-the-drine-fr-a7cb5f45d404cf35.webp",
+              "sha256": "a7cb5f45d404cf353ffbc18271efb6c42ee930f9169331c098ee93d729bfdf62"
             }
           },
           {
@@ -12474,7 +12474,7 @@
             "title": {
               "de": "Gefunden, behalten",
               "en": "Finders Keepers",
-              "fr": "Finders Keepers"
+              "fr": "Qui trouve, garde"
             },
             "en": {
               "file": "generated-runner-preps/onr_classic_037_finders-keepers-en-a51cdf0c5fd1e15a.webp",
@@ -12485,8 +12485,8 @@
               "sha256": "95d5bb5269b43a6f26ffea461a32734e4bf56154c6c37f8680fbb3a35ad15198"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_classic_037_finders-keepers-fr-44df5edcf949a51e.webp",
-              "sha256": "44df5edcf949a51e03ed4e84bf6f723622e7f9bab1ec99ec9af9c87e360d5f71"
+              "file": "generated-runner-preps/onr_classic_037_finders-keepers-fr-50f032aaf70c5cb9.webp",
+              "sha256": "50f032aaf70c5cb9d5a52f4f95f069e12a55131125e6f850c00f4898b0a28473"
             }
           },
           {
@@ -12495,7 +12495,7 @@
             "title": {
               "de": "Gypsy-Zeitplananalyse",
               "en": "Gypsy™ Schedule Analyzer",
-              "fr": "Gypsy™ Schedule Analyzer"
+              "fr": "Analyseur de planning Gypsy™"
             },
             "en": {
               "file": "generated-runner-preps/onr_classic_038_gypsytm-schedule-analyzer-en-38987db325337fa5.webp",
@@ -12506,8 +12506,8 @@
               "sha256": "493b2339d2581e8c76a7a06882bcf3beb34a05d7b56afecd0051dc02b0cfaccb"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_classic_038_gypsytm-schedule-analyzer-fr-7390218f6a3bb567.webp",
-              "sha256": "7390218f6a3bb567f70e45f5f5d544f3aee42af030c10dbecc4a3c3ba750dc51"
+              "file": "generated-runner-preps/onr_classic_038_gypsytm-schedule-analyzer-fr-48e81a40fa8084c1.webp",
+              "sha256": "48e81a40fa8084c15e1bd96f43b96627ccaad2510b38e1b8ecfb9b35f18ec1dd"
             }
           },
           {
@@ -12516,7 +12516,7 @@
             "title": {
               "de": "Bibliotheksrecherche",
               "en": "Library Search",
-              "fr": "Library Search"
+              "fr": "Recherche en bibliothèque"
             },
             "en": {
               "file": "generated-runner-preps/onr_classic_039_library-search-en-c99d0d0052da7601.webp",
@@ -12527,8 +12527,8 @@
               "sha256": "bd90da4d202695aedae16cb0437ebab055140389758cdf6ea5436fd44758b051"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_classic_039_library-search-fr-de1fea67e1b7c332.webp",
-              "sha256": "de1fea67e1b7c3327b7b645ddf4c3a50aa7120e0fa24eb7b13c2a0ecf0ba73cc"
+              "file": "generated-runner-preps/onr_classic_039_library-search-fr-93b12379b904064a.webp",
+              "sha256": "93b12379b904064ae8505e35076c2808e3d1f7e2436128529ca96c4e0d190ab1"
             }
           },
           {
@@ -12537,7 +12537,7 @@
             "title": {
               "de": "Körper-Upgrade",
               "en": "Meat Upgrade",
-              "fr": "Meat Upgrade"
+              "fr": "Augmentation corporelle"
             },
             "en": {
               "file": "generated-runner-preps/onr_classic_040_meat-upgrade-en-f673074088ba7a6b.webp",
@@ -12548,8 +12548,8 @@
               "sha256": "f2704a8e680ff0072341d323896bb9b04aff6534a4297f241aa80cda50da2d29"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_classic_040_meat-upgrade-fr-a6d6b5e8840c12be.webp",
-              "sha256": "a6d6b5e8840c12be49fe74c589ad4f8a06a62671336374ea8cddcbb15059441e"
+              "file": "generated-runner-preps/onr_classic_040_meat-upgrade-fr-f3fa9344b3d10745.webp",
+              "sha256": "f3fa9344b3d10745ac3ca7b2c55baddd899a80bd608a95ff945c8db10b210536"
             }
           },
           {
@@ -12558,7 +12558,7 @@
             "title": {
               "de": "Beziehungen spielen lassen",
               "en": "Networking",
-              "fr": "Networking"
+              "fr": "Réseautage"
             },
             "en": {
               "file": "generated-runner-preps/onr_classic_041_networking-en-3b7b27a82407b175.webp",
@@ -12569,8 +12569,8 @@
               "sha256": "56672dc6fc6fc51d847a6ed100aaf176dea67e82a0a1fcd1ddc2e796f6d6d474"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_classic_041_networking-fr-1cab541ea1832c33.webp",
-              "sha256": "1cab541ea1832c3369eda44e571e84c4c5863d6259fb4efc1e4e4c7f5d30f0e3"
+              "file": "generated-runner-preps/onr_classic_041_networking-fr-3baa5efe9bedde5c.webp",
+              "sha256": "3baa5efe9bedde5c0f956e7e6072bf78a0ef446cce8873a1b6371b3f77b50a13"
             }
           },
           {
@@ -12579,7 +12579,7 @@
             "title": {
               "de": "Panzer-Run",
               "en": "Panzer Run",
-              "fr": "Panzer Run"
+              "fr": "Ruée du Panzer"
             },
             "en": {
               "file": "generated-runner-preps/onr_classic_042_panzer-run-en-e0f7514ebc651904.webp",
@@ -12590,8 +12590,8 @@
               "sha256": "e44ca0d1885f5975935bbb5cd8f9212d60604ce29b54f576ba98418f0db07214"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_classic_042_panzer-run-fr-5860ce700f3708f9.webp",
-              "sha256": "5860ce700f3708f95582ddfe7469ac9dd8ef52a3595b4833e09f8888a62998e7"
+              "file": "generated-runner-preps/onr_classic_042_panzer-run-fr-2cb13a5f214104a7.webp",
+              "sha256": "2cb13a5f214104a7623936b590d1c1212f7948eb6c84ab7e76ca59e10afec87d"
             }
           },
           {
@@ -12600,7 +12600,7 @@
             "title": {
               "de": "Störfeuer",
               "en": "Running Interference",
-              "fr": "Running Interference"
+              "fr": "Brouillage en cours de piratage"
             },
             "en": {
               "file": "generated-runner-preps/onr_classic_043_running-interference-en-d1a9591ee08d8885.webp",
@@ -12611,8 +12611,8 @@
               "sha256": "30cc325730dd0361768bf320d9c3f7679bf0e61e81e0de9df79215fdd7679c94"
             },
             "fr": {
-              "file": "generated-runner-preps/onr_classic_043_running-interference-fr-f5ad20dae0e26a3f.webp",
-              "sha256": "f5ad20dae0e26a3fc00f785ef7a5136ea4eac00ddabc816ae07aae1c886c4d69"
+              "file": "generated-runner-preps/onr_classic_043_running-interference-fr-e0c1684ea8f492ac.webp",
+              "sha256": "e0c1684ea8f492ac0c5b1b89cf2103210cc13b1ee2636a90692bde5088699f4e"
             }
           }
         ]
@@ -14689,7 +14689,7 @@
             "title": {
               "de": "Frühwurm",
               "en": "Early Worm",
-              "fr": "Early Worm"
+              "fr": "Ver matinal"
             },
             "en": {
               "file": "generated-runner-programs/onr_classic_027_early-worm-en-bbbbfba667a53e1f.webp",
@@ -14700,8 +14700,8 @@
               "sha256": "7122b8d460f39d64ae0382c701de811172108ad3e3c81b58de7203f0756f3af2"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_classic_027_early-worm-fr-8bb9b082199818a3.webp",
-              "sha256": "8bb9b082199818a3ffe446ae9ee1e89b2c6bd484dd7a0607f4491125a2d01143"
+              "file": "generated-runner-programs/onr_classic_027_early-worm-fr-9bbc7ac5089feca0.webp",
+              "sha256": "9bbc7ac5089feca087c8f5a5f1120ca240ab4801332c0702dc2bdadf1451b327"
             }
           },
           {
@@ -14721,8 +14721,8 @@
               "sha256": "40da53d5f4f0016b180720eece03a89b82999b64d0d2fe19e470c7de5831193a"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_classic_028_matador-fr-ffa9ee0324e37722.webp",
-              "sha256": "ffa9ee0324e37722eb9786d06fdcd9df039f79620097db211a035f645f5d00ca"
+              "file": "generated-runner-programs/onr_classic_028_matador-fr-e246c0df83ca52f3.webp",
+              "sha256": "e246c0df83ca52f3dbefa0d86d89c241d3364a1ea5750aa793d588d883cb048a"
             }
           },
           {
@@ -14742,8 +14742,8 @@
               "sha256": "cb31df00837ae7df9b67f2761027e735f913b2e8544748d94a0d70e2980d81d6"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_classic_029_ms-todon-fr-678f3ce4edef4776.webp",
-              "sha256": "678f3ce4edef477682e49d96ffc96d4d4b4700bfe87760f80cd7053e895df576"
+              "file": "generated-runner-programs/onr_classic_029_ms-todon-fr-8ee1a13e52554376.webp",
+              "sha256": "8ee1a13e525543768a1c76dea54aedbdb3a338b6662eb12bced238d8afccb1bf"
             }
           },
           {
@@ -14752,7 +14752,7 @@
             "title": {
               "de": "Gedankenfreund",
               "en": "Psychic Friend",
-              "fr": "Psychic Friend"
+              "fr": "Ami télépathe"
             },
             "en": {
               "file": "generated-runner-programs/onr_classic_030_psychic-friend-en-8206d5642763a0c2.webp",
@@ -14763,8 +14763,8 @@
               "sha256": "5e1411c25597d1ab937f47649b5bdfe4486a535c8687945f2d1daeac857991ca"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_classic_030_psychic-friend-fr-7f2f3440dedd0b29.webp",
-              "sha256": "7f2f3440dedd0b2999a5c890a8090793a05af277a67f55e53a77d68ec5325824"
+              "file": "generated-runner-programs/onr_classic_030_psychic-friend-fr-5e97e430b7d851d8.webp",
+              "sha256": "5e97e430b7d851d83d616b304b02caf7666ee94954668dc3abefbcff76a8bd48"
             }
           },
           {
@@ -14773,7 +14773,7 @@
             "title": {
               "de": "Miet-Ikone",
               "en": "Rent-I-Con",
-              "fr": "Rent-I-Con"
+              "fr": "Icône à louer"
             },
             "en": {
               "file": "generated-runner-programs/onr_classic_031_rent-i-con-en-866e883f53c3561d.webp",
@@ -14784,8 +14784,8 @@
               "sha256": "06b1a88f0c6b305f8c84bd487617ee7c092e816c44bff59d84f7c685c22811d8"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_classic_031_rent-i-con-fr-2a80b7daa9a62a89.webp",
-              "sha256": "2a80b7daa9a62a8931fb7478cbda674461083fecff735a07bc034c28f30a9064"
+              "file": "generated-runner-programs/onr_classic_031_rent-i-con-fr-e46137587c0f9108.webp",
+              "sha256": "e46137587c0f9108b8cb58ed622b09d6ba23b32d074b81fc4eaa0b8c2a39142e"
             }
           },
           {
@@ -14794,7 +14794,7 @@
             "title": {
               "de": "Bauplan-Suchmaschine",
               "en": "Schematics Search Engine",
-              "fr": "Schematics Search Engine"
+              "fr": "Moteur de recherche de plans"
             },
             "en": {
               "file": "generated-runner-programs/onr_classic_032_schematics-search-engine-en-f56e20e634c297e8.webp",
@@ -14805,8 +14805,8 @@
               "sha256": "6185a807024064d5deac1a23717dd55e9e47aaf0b8f9e8f5d3a90e2be3c3e565"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_classic_032_schematics-search-engine-fr-109acb1f1b9b9bf1.webp",
-              "sha256": "109acb1f1b9b9bf1c0b450d75f007c15dabe7f71e5dc8b5874b59e64a8636614"
+              "file": "generated-runner-programs/onr_classic_032_schematics-search-engine-fr-24bd3fa0f5e78484.webp",
+              "sha256": "24bd3fa0f5e7848460dd3587792dc0a2b6518c4714fb2e6f9257cc018b46bd35"
             }
           },
           {
@@ -14815,7 +14815,7 @@
             "title": {
               "de": "Sekundenkleber",
               "en": "Superglue",
-              "fr": "Superglue"
+              "fr": "Colle instantanée"
             },
             "en": {
               "file": "generated-runner-programs/onr_classic_033_superglue-en-7c2633aa0653a0df.webp",
@@ -14826,8 +14826,8 @@
               "sha256": "f63972bf84dc3db89ccb3017b4fd44ef33ee88adf6ebf70c9949b127a199c16d"
             },
             "fr": {
-              "file": "generated-runner-programs/onr_classic_033_superglue-fr-2c1ee208ec0c7142.webp",
-              "sha256": "2c1ee208ec0c7142a3992a64b3dbb64c63001d8d06344e9301135fb15e8f3f00"
+              "file": "generated-runner-programs/onr_classic_033_superglue-fr-a743587c12554d10.webp",
+              "sha256": "a743587c12554d103b77a410a431f0ec3482424a43486cdd81cb9dcac6c94f63"
             }
           }
         ]
@@ -15581,7 +15581,7 @@
             "title": {
               "de": "Kleine schwarze Box",
               "en": "Little Black Box",
-              "fr": "Little Black Box"
+              "fr": "Petite boîte noire"
             },
             "en": {
               "file": "generated-runner-hardware/onr_classic_047_little-black-box-en-7c9973de8105fe8e.webp",
@@ -15592,8 +15592,8 @@
               "sha256": "92073cfc1ded0804cba576a3d079351f848604f06ebbdc7c29dd8863dcad8e1b"
             },
             "fr": {
-              "file": "generated-runner-hardware/onr_classic_047_little-black-box-fr-2fc0089592b220b1.webp",
-              "sha256": "2fc0089592b220b1ce522da943a0423a9a713450a0bcac80590e7192ec87479f"
+              "file": "generated-runner-hardware/onr_classic_047_little-black-box-fr-d24b2afcadc8c2d1.webp",
+              "sha256": "d24b2afcadc8c2d1bd44fa086d6b16386f940f0e220f5c72171228c4a33c1cf0"
             }
           },
           {
@@ -15602,7 +15602,7 @@
             "title": {
               "de": "Omnitech „Spinal Tap“",
               "en": "Omnitech \"Spinal Tap\" Cybermodem",
-              "fr": "Omnitech \"Spinal Tap\" Cybermodem"
+              "fr": "Cybermodem Omnitech « Spinal Tap »"
             },
             "en": {
               "file": "generated-runner-hardware/onr_classic_048_omnitech-spinal-tap-cybermodem-en-21964740a6a0b92f.webp",
@@ -15613,8 +15613,8 @@
               "sha256": "4fc64ecc6011df52096c88d0fa5624699ee9fac87362da32c1f4cb024ea5415d"
             },
             "fr": {
-              "file": "generated-runner-hardware/onr_classic_048_omnitech-spinal-tap-cybermodem-fr-3d3fb6a6a8d6b9eb.webp",
-              "sha256": "3d3fb6a6a8d6b9ebd1c82066efe1bd9eeb7ae91678ec8ad1f940b8e2e7e47011"
+              "file": "generated-runner-hardware/onr_classic_048_omnitech-spinal-tap-cybermodem-fr-a119acceec86e2ac.webp",
+              "sha256": "a119acceec86e2ac1132c367a24ad72d30d61d9c1cdf9d80246d6d953dab0c2c"
             }
           },
           {
@@ -15623,7 +15623,7 @@
             "title": {
               "de": "Omnitech-Nassspeicher",
               "en": "Omnitech Wet Drive",
-              "fr": "Omnitech Wet Drive"
+              "fr": "Mémoire humide Omnitech"
             },
             "en": {
               "file": "generated-runner-hardware/onr_classic_049_omnitech-wet-drive-en-128c51a281e6d2c7.webp",
@@ -15634,8 +15634,8 @@
               "sha256": "eadf15fba6bbf76f1a7895adbb9bc01538a57c6f93d551733492b66987523e58"
             },
             "fr": {
-              "file": "generated-runner-hardware/onr_classic_049_omnitech-wet-drive-fr-7c879676507affaf.webp",
-              "sha256": "7c879676507affaf2142447e88ff4e526b5b13597182f0887cfea3c61065970f"
+              "file": "generated-runner-hardware/onr_classic_049_omnitech-wet-drive-fr-db6c0789dc1a60c0.webp",
+              "sha256": "db6c0789dc1a60c069cf568b510cf15bed0f823cd68622e1c6eacd11b473cfb3"
             }
           },
           {
@@ -15644,7 +15644,7 @@
             "title": {
               "de": "Camaro-Oldtimer",
               "en": "Vintage Camaro",
-              "fr": "Vintage Camaro"
+              "fr": "Camaro de collection"
             },
             "en": {
               "file": "generated-runner-hardware/onr_classic_051_vintage-camaro-en-fd7e6ca7dd4ec8e6.webp",
@@ -15655,8 +15655,8 @@
               "sha256": "d9fecfb85551965fcc84831f6a9140065b37e5d5f8124e0321243cc865a51167"
             },
             "fr": {
-              "file": "generated-runner-hardware/onr_classic_051_vintage-camaro-fr-9221a7e5ee698bad.webp",
-              "sha256": "9221a7e5ee698bad1bdaa942dcc6b929878996c84a5fd8b9d5f96c8c7ab9f8e6"
+              "file": "generated-runner-hardware/onr_classic_051_vintage-camaro-fr-18dd888bb299ece3.webp",
+              "sha256": "18dd888bb299ece396eb353e02d3222e3ec4a158face711853a2e7abd82fb193"
             }
           },
           {
@@ -15676,8 +15676,8 @@
               "sha256": "556ca5608b643eaae78163e6dab88a7308ae0b3c4d2072b45d0691190f6df88c"
             },
             "fr": {
-              "file": "generated-runner-hardware/onr_classic_052_zetatech-portastation-fr-69966a1f845d8cf2.webp",
-              "sha256": "69966a1f845d8cf2144f64228153a50a9e6e8d50a142cf2bd1df4e7e02b9c911"
+              "file": "generated-runner-hardware/onr_classic_052_zetatech-portastation-fr-57b9ef0d851a1d6f.webp",
+              "sha256": "57b9ef0d851a1d6ff32753fb580c0492f08c3ab86538867792ee015eb9b73480"
             }
           }
         ]
@@ -16977,7 +16977,7 @@
             "title": {
               "de": "Absteige",
               "en": "Crash Space",
-              "fr": "Crash Space"
+              "fr": "Piaule de secours"
             },
             "en": {
               "file": "generated-runner-resources/onr_classic_044_crash-space-en-f045f53f824986e7.webp",
@@ -16988,8 +16988,8 @@
               "sha256": "506bef22073111e4689e04046103fa58229e617b83d7ba0f372fc83515e20407"
             },
             "fr": {
-              "file": "generated-runner-resources/onr_classic_044_crash-space-fr-b7a2f33a7553bb5b.webp",
-              "sha256": "b7a2f33a7553bb5bcf102bbb2c05b87a7111fc66df2c06c0e75e60b9a4f21962"
+              "file": "generated-runner-resources/onr_classic_044_crash-space-fr-ba5d315e4e42792c.webp",
+              "sha256": "ba5d315e4e42792cdc28d534a06fbe49b20221fc957c3149d812a06e1ff8179e"
             }
           },
           {
@@ -17009,8 +17009,8 @@
               "sha256": "488e07177a34a6b9130c8dd6a2c5352f4529bfe05971e07100af617b02310b09"
             },
             "fr": {
-              "file": "generated-runner-resources/onr_classic_045_elena-laskova-fr-84e35b21a42f28b3.webp",
-              "sha256": "84e35b21a42f28b333469cbdc74f7c2f0a50512045f9c98be0835b6b9f0db7b2"
+              "file": "generated-runner-resources/onr_classic_045_elena-laskova-fr-8539bce5a367d07b.webp",
+              "sha256": "8539bce5a367d07bc91fb71927fd74effd5f9e73025fd93e1f5f6f4a7b31a713"
             }
           },
           {
@@ -17019,7 +17019,7 @@
             "title": {
               "de": "Chefarchivar",
               "en": "Executive File Clerk",
-              "fr": "Executive File Clerk"
+              "fr": "Archiviste de direction"
             },
             "en": {
               "file": "generated-runner-resources/onr_classic_046_executive-file-clerk-en-d7186819aef7d477.webp",
@@ -17030,8 +17030,8 @@
               "sha256": "38590a5995a199892f4795fe14278086da3532fd46dda818d14ad7778218388e"
             },
             "fr": {
-              "file": "generated-runner-resources/onr_classic_046_executive-file-clerk-fr-18bcfb6e55ff7b55.webp",
-              "sha256": "18bcfb6e55ff7b553b2726205d6cf5b67ab667138bba00cec236931a626014fa"
+              "file": "generated-runner-resources/onr_classic_046_executive-file-clerk-fr-5c36c311a96ec8a8.webp",
+              "sha256": "5c36c311a96ec8a85dea0f89fec28d3d74fafd1615fac2d5f5e70a62cb7ab80d"
             }
           },
           {
@@ -17040,7 +17040,7 @@
             "title": {
               "de": "Sandbox-Schürfung",
               "en": "Sandbox Dig",
-              "fr": "Sandbox Dig"
+              "fr": "Fouille en bac à sable"
             },
             "en": {
               "file": "generated-runner-resources/onr_classic_050_sandbox-dig-en-c326232b5dbe4a81.webp",
@@ -17051,8 +17051,8 @@
               "sha256": "9bb37dfaba7b16ada624773682ec140c5e07aeb043cfeffe49d4779d6f8289a8"
             },
             "fr": {
-              "file": "generated-runner-resources/onr_classic_050_sandbox-dig-fr-3e85075636cff313.webp",
-              "sha256": "3e85075636cff313c26078c22b9b11ea0fcf077a77ab6aee68461b9f15b506f3"
+              "file": "generated-runner-resources/onr_classic_050_sandbox-dig-fr-ee9af1e911c54ae7.webp",
+              "sha256": "ee9af1e911c54ae790da755b0dafdff4d829f531e04154594108aebb39b94ca5"
             }
           },
           {
@@ -17061,7 +17061,7 @@
             "title": {
               "de": "Telefonfreak",
               "en": "Phone Freak",
-              "fr": "Phone Freak"
+              "fr": "Pirate téléphonique"
             },
             "en": {
               "file": "generated-runner-resources/onr_classic_054_phone-freak-en-4db85b73629e2d19.webp",
@@ -17072,8 +17072,8 @@
               "sha256": "155ae0ab0cc082e7f822b5724be7f7d758ab4a087b0e98ad14f9f79c0b2d7e0d"
             },
             "fr": {
-              "file": "generated-runner-resources/onr_classic_054_phone-freak-fr-6458c638e07f86bf.webp",
-              "sha256": "6458c638e07f86bf7b60de31a199d4b54688785a8b88a2591c63c80483bf3a73"
+              "file": "generated-runner-resources/onr_classic_054_phone-freak-fr-dd26ed444a89bd62.webp",
+              "sha256": "dd26ed444a89bd62daa2a81637c27118de58de3f032357cf8d7ab60a1e8ac41e"
             }
           }
         ]
@@ -18714,8 +18714,8 @@
               "sha256": "1f510ab23699c469a3f3899aa3ddb6c620ec9d8dca00753bec515fa481368bcc"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_classic_005_baskerville-fr-3707fc005227f6ee.webp",
-              "sha256": "3707fc005227f6ee9cba25ff96434d1a3f5192d47c9f7c652d6dc819370dbaae"
+              "file": "generated-corporation-ice/onr_classic_005_baskerville-fr-4a59b14072729d4b.webp",
+              "sha256": "4a59b14072729d4b83ac2cc181f1725316a92548ae2232924de45845eabb08c9"
             }
           },
           {
@@ -18724,15 +18724,15 @@
             "title": {
               "de": "Bolter-Schwarm",
               "en": "Bolter Swarm",
-              "fr": "Bolter Swarm"
+              "fr": "Essaim de Bolters"
             },
             "en": {
               "file": "generated-corporation-ice/onr_classic_006_bolter-swarm-en-cb366f7875620f97.webp",
               "sha256": "cb366f7875620f97b856ab1b835654c1dacf16cb44bd6605fb9d43b8e4fbcc95"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_classic_006_bolter-swarm-fr-dace90f59f9654ea.webp",
-              "sha256": "dace90f59f9654ea97c49c0ce5b7e0d1a2534bc33c1e1d1429e6ebfc940f1614"
+              "file": "generated-corporation-ice/onr_classic_006_bolter-swarm-fr-c8e1a1c271d992e5.webp",
+              "sha256": "c8e1a1c271d992e5fe254a689f60d1433ba9fdf1cc99cef9fbeadaaa061dae7a"
             }
           },
           {
@@ -18741,15 +18741,15 @@
             "title": {
               "de": "Hirnentzug",
               "en": "Brain Drain",
-              "fr": "Brain Drain"
+              "fr": "Drainage cérébral"
             },
             "en": {
               "file": "generated-corporation-ice/onr_classic_007_brain-drain-en-9af2ef47c8e37c23.webp",
               "sha256": "9af2ef47c8e37c23ca395d423e3011b72ad8821b1f760dbb7a3968d53c44d8b4"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_classic_007_brain-drain-fr-b732660722b84147.webp",
-              "sha256": "b732660722b84147a205a27c53c418006199ce20fc33590211ba41ff394c7357"
+              "file": "generated-corporation-ice/onr_classic_007_brain-drain-fr-b90a73a07c5076ab.webp",
+              "sha256": "b90a73a07c5076abf7085f563fee3680f786e621ed2a39109cb9d7ebe28069f5"
             }
           },
           {
@@ -18758,15 +18758,15 @@
             "title": {
               "de": "Scharfschütze",
               "en": "Deadeye",
-              "fr": "Deadeye"
+              "fr": "Tireur d’élite"
             },
             "en": {
               "file": "generated-corporation-ice/onr_classic_008_deadeye-en-5296c0cb5bb9ddc9.webp",
               "sha256": "5296c0cb5bb9ddc96df8f3e52d4e6987ce07787dc94d8a89ef59067ab255ff27"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_classic_008_deadeye-fr-d80c7ab66ee6a4a7.webp",
-              "sha256": "d80c7ab66ee6a4a7b2bb187b3981ec611ce73b8e3e0dd5d750a426739b976b48"
+              "file": "generated-corporation-ice/onr_classic_008_deadeye-fr-5818ffb1c0a89e48.webp",
+              "sha256": "5818ffb1c0a89e485f9b162181f36a0aa74989e1038a439217ae0b4c6ef183cc"
             }
           },
           {
@@ -18775,15 +18775,15 @@
             "title": {
               "de": "Müllcontainer",
               "en": "Dumpster",
-              "fr": "Dumpster"
+              "fr": "Benne à ordures"
             },
             "en": {
               "file": "generated-corporation-ice/onr_classic_009_dumpster-en-68039112df84e11e.webp",
               "sha256": "68039112df84e11e0c4d6aa7bde6a24ce539ac878549b9cc8c84bc111ac2bd6c"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_classic_009_dumpster-fr-790eaf57533076be.webp",
-              "sha256": "790eaf57533076bef59ec117fd8ddb2e08201b42cbccc4ae17c89cf3769a012f"
+              "file": "generated-corporation-ice/onr_classic_009_dumpster-fr-c1abd6ccb5b61efb.webp",
+              "sha256": "c1abd6ccb5b61efb868b9a33904abcba9d8f5741bc76921fa891cb2edac004b9"
             }
           },
           {
@@ -18792,15 +18792,15 @@
             "title": {
               "de": "Fangfalle",
               "en": "Entrapment",
-              "fr": "Entrapment"
+              "fr": "Guet-apens"
             },
             "en": {
               "file": "generated-corporation-ice/onr_classic_010_entrapment-en-a280a906bae39eef.webp",
               "sha256": "a280a906bae39eef033b722154225160dfd26dcf15c5ca8495459a0f4a57d845"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_classic_010_entrapment-fr-363f65779c028a6f.webp",
-              "sha256": "363f65779c028a6f4053bbda987fba2c0fd0301be76b5392afb945baf706c82b"
+              "file": "generated-corporation-ice/onr_classic_010_entrapment-fr-9e7b76ddeefc56a7.webp",
+              "sha256": "9e7b76ddeefc56a79e96b48865e09e3fe3ca13095d204e03aa57c7352a1ac075"
             }
           },
           {
@@ -18816,8 +18816,8 @@
               "sha256": "b0195a7a4ff1279b99d855accfc635ea48cbf748544831dcfaef0d5b3e22d73e"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_classic_011_glacier-fr-ee10505ca5ab9957.webp",
-              "sha256": "ee10505ca5ab9957cc0721dfa5ea0c845d9b7eabbdfd85be1c1363c737a9837b"
+              "file": "generated-corporation-ice/onr_classic_011_glacier-fr-6660dc73b01dcafb.webp",
+              "sha256": "6660dc73b01dcafb7a1c8eb4935dd0495b74fce4ef4f937db817a5649743d7b6"
             }
           },
           {
@@ -18826,15 +18826,15 @@
             "title": {
               "de": "Imperiale Garde",
               "en": "Imperial Guard",
-              "fr": "Imperial Guard"
+              "fr": "Garde impériale"
             },
             "en": {
               "file": "generated-corporation-ice/onr_classic_012_imperial-guard-en-fe642cd9c30ab813.webp",
               "sha256": "fe642cd9c30ab8132f7ddc3c264f1290fb99fa22ba02b7fe5cac445bf5a78c59"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_classic_012_imperial-guard-fr-bf0c9eec8407a052.webp",
-              "sha256": "bf0c9eec8407a05220f6ab453e06e572821877f0563421fa6fae978fa8f99b95"
+              "file": "generated-corporation-ice/onr_classic_012_imperial-guard-fr-ecb261342b6a7635.webp",
+              "sha256": "ecb261342b6a763519d1520e8479a2e41cda7a102ffb026f54243c17a83eac19"
             }
           },
           {
@@ -18843,15 +18843,15 @@
             "title": {
               "de": "Rätsel",
               "en": "Puzzle",
-              "fr": "Puzzle"
+              "fr": "Énigme"
             },
             "en": {
               "file": "generated-corporation-ice/onr_classic_013_puzzle-en-f3e01b5841490f89.webp",
               "sha256": "f3e01b5841490f89b04559250cdb14c2a3c3994a17ee781ad2a76d346ab8a30d"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_classic_013_puzzle-fr-981e71dc141eeeed.webp",
-              "sha256": "981e71dc141eeeed2a4640d08abde37471d1ee76d59001299caf7c2bbad86737"
+              "file": "generated-corporation-ice/onr_classic_013_puzzle-fr-fcf281f6913921aa.webp",
+              "sha256": "fcf281f6913921aadee4fff36c819afe42474730f8bcb2039d5ceb0bb112d3c0"
             }
           },
           {
@@ -18860,15 +18860,15 @@
             "title": {
               "de": "Falltür",
               "en": "Trapdoor",
-              "fr": "Trapdoor"
+              "fr": "Trappe"
             },
             "en": {
               "file": "generated-corporation-ice/onr_classic_014_trapdoor-en-1eba54d32c5fef0c.webp",
               "sha256": "1eba54d32c5fef0cef45d6dc8e5716444b4b6df8ecfd5fa378a82eb8f017fd3e"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_classic_014_trapdoor-fr-6289e726183f15f2.webp",
-              "sha256": "6289e726183f15f2dfe50d1ba9e82f5c5d941b0ad9d67a5e6f1531830e84c6de"
+              "file": "generated-corporation-ice/onr_classic_014_trapdoor-fr-f931c9ba7e8b2528.webp",
+              "sha256": "f931c9ba7e8b25282df989a777715ddcc5c4f4961f46805e943b191c19dad05e"
             }
           },
           {
@@ -18884,8 +18884,8 @@
               "sha256": "180d9d319542698340675986af3751db4085aaf1ca34945fc97bdcb963f06eb3"
             },
             "fr": {
-              "file": "generated-corporation-ice/onr_classic_015_vortex-fr-20525713e60d1f50.webp",
-              "sha256": "20525713e60d1f50a6fdb62098326149c3806d84a058b998dfc81c5f396da674"
+              "file": "generated-corporation-ice/onr_classic_015_vortex-fr-c0a4bbb6fe547c2f.webp",
+              "sha256": "c0a4bbb6fe547c2f76f85632cd1f7db5e0667af0def19589f43b3ff269c145ea"
             }
           }
         ]
@@ -19788,15 +19788,15 @@
             "title": {
               "de": "Rücksichtsloses Einsatzteam",
               "en": "Indiscriminate Response Team",
-              "fr": "Indiscriminate Response Team"
+              "fr": "Escouade d’intervention aveugle"
             },
             "en": {
               "file": "generated-corporation-nodes/onr_classic_019_indiscriminate-response-team-en-62fa811d28cba68e.webp",
               "sha256": "62fa811d28cba68e4372053ec2c0c305f41be077a3587daf7273d1048247eb02"
             },
             "fr": {
-              "file": "generated-corporation-nodes/onr_classic_019_indiscriminate-response-team-fr-dd8e7c9297f99fc2.webp",
-              "sha256": "dd8e7c9297f99fc2e3d71cd9ec87c2a1241b4e10f95a4d51ce346f03e5ff86a8"
+              "file": "generated-corporation-nodes/onr_classic_019_indiscriminate-response-team-fr-84824260d53e2453.webp",
+              "sha256": "84824260d53e2453536854311797484fd9e43454f0566bc8f0235c0e6f43d955"
             }
           },
           {
@@ -19805,15 +19805,15 @@
             "title": {
               "de": "Satellitenüberwachung",
               "en": "Satellite Monitors",
-              "fr": "Satellite Monitors"
+              "fr": "Surveillance satellitaire"
             },
             "en": {
               "file": "generated-corporation-nodes/onr_classic_021_satellite-monitors-en-9603953f0e7f675f.webp",
               "sha256": "9603953f0e7f675fc3164265662063f0e22d947a950c02a43cc3e4a6b6650317"
             },
             "fr": {
-              "file": "generated-corporation-nodes/onr_classic_021_satellite-monitors-fr-9bb4db385045e3d3.webp",
-              "sha256": "9bb4db385045e3d31447b9954b6fa2a9df567ea646ddcb49fd60de621858ece4"
+              "file": "generated-corporation-nodes/onr_classic_021_satellite-monitors-fr-9cbc72eee059b0b7.webp",
+              "sha256": "9cbc72eee059b0b78df39b00c99337eb9d6c67d2627ede919dfc7cc936de4ec3"
             }
           },
           {
@@ -19822,15 +19822,15 @@
             "title": {
               "de": "Strategieplanungsgruppe",
               "en": "Strategic Planning Group",
-              "fr": "Strategic Planning Group"
+              "fr": "Groupe de planification stratégique"
             },
             "en": {
               "file": "generated-corporation-nodes/onr_classic_025_strategic-planning-group-en-38db10f6d4d02714.webp",
               "sha256": "38db10f6d4d027148811af9c0b199c687e839520da975c4e7d6b0ce050f48fdf"
             },
             "fr": {
-              "file": "generated-corporation-nodes/onr_classic_025_strategic-planning-group-fr-e145441164a18680.webp",
-              "sha256": "e145441164a186801cbe33a64a5024d051864ecc33f31f29366acb3507148066"
+              "file": "generated-corporation-nodes/onr_classic_025_strategic-planning-group-fr-6abdc991e9e1787c.webp",
+              "sha256": "6abdc991e9e1787c195289d0a57aff13fa79c34eb273a18c7dcc625af01b3d91"
             }
           },
           {
@@ -19839,15 +19839,15 @@
             "title": {
               "de": "Geschützte Reserven",
               "en": "Protected Resources",
-              "fr": "Protected Resources"
+              "fr": "Réserves protégées"
             },
             "en": {
               "file": "generated-corporation-nodes/onr_classic_053_protected-resources-en-7bec50524e5ca2b3.webp",
               "sha256": "7bec50524e5ca2b3af4a8aae6907e4654326bb628f91d16d4b84e81dc1e94856"
             },
             "fr": {
-              "file": "generated-corporation-nodes/onr_classic_053_protected-resources-fr-7cfa3d602912fc6a.webp",
-              "sha256": "7cfa3d602912fc6a2b7d7c4780e37f9d4b42a09ba9dd44635cd5034b2548a33c"
+              "file": "generated-corporation-nodes/onr_classic_053_protected-resources-fr-aa036420370e3a80.webp",
+              "sha256": "aa036420370e3a80984e23bdab1d0b8cd643b4eb0164d86442a8426e4c6f81d4"
             }
           }
         ]
@@ -20597,15 +20597,15 @@
             "title": {
               "de": "Datenfort-Neukartierung",
               "en": "Data Fort Remapping",
-              "fr": "Data Fort Remapping"
+              "fr": "Reconfiguration des forts"
             },
             "en": {
               "file": "generated-corporation-agendas/onr_classic_001_data-fort-remapping-en-95cffa94d7c3d932.webp",
               "sha256": "95cffa94d7c3d9326635f454650f5dc062c1872d23d82193c40cf5b796816a22"
             },
             "fr": {
-              "file": "generated-corporation-agendas/onr_classic_001_data-fort-remapping-fr-4b319c60e46cdcad.webp",
-              "sha256": "4b319c60e46cdcadb4c36a0d4492940b68a8596fefc9e0fc2f50f54264a470f7"
+              "file": "generated-corporation-agendas/onr_classic_001_data-fort-remapping-fr-d37ed937fceababe.webp",
+              "sha256": "d37ed937fceababedceb4ed3f6c6145a52d86649195804d79fe923b6967099a5"
             }
           },
           {
@@ -20614,15 +20614,15 @@
             "title": {
               "de": "Superserum",
               "en": "Superserum",
-              "fr": "Superserum"
+              "fr": "Supersérum"
             },
             "en": {
               "file": "generated-corporation-agendas/onr_classic_002_superserum-en-74d6032da58c2ba7.webp",
               "sha256": "74d6032da58c2ba7b16ab31601de1440c6e6b1baf80f14df2e095daea9edf1ad"
             },
             "fr": {
-              "file": "generated-corporation-agendas/onr_classic_002_superserum-fr-dbe3314708391ac4.webp",
-              "sha256": "dbe3314708391ac4d9816d5780c14bdecaad2f211c70c43689998f5a944ad978"
+              "file": "generated-corporation-agendas/onr_classic_002_superserum-fr-bad26d3c02619c3e.webp",
+              "sha256": "bad26d3c02619c3e014892f8700a998eb014cfd730f10ff1c44940a262bf2867"
             }
           },
           {
@@ -20631,15 +20631,15 @@
             "title": {
               "de": "Unregistriertes Labor",
               "en": "Unlisted Research Lab",
-              "fr": "Unlisted Research Lab"
+              "fr": "Laboratoire non répertorié"
             },
             "en": {
               "file": "generated-corporation-agendas/onr_classic_003_unlisted-research-lab-en-821c23639cabf891.webp",
               "sha256": "821c23639cabf891f2c88e21adece1da04e31aa6157037ec6088c5b2e27eeccf"
             },
             "fr": {
-              "file": "generated-corporation-agendas/onr_classic_003_unlisted-research-lab-fr-879ea69d91ddb4e8.webp",
-              "sha256": "879ea69d91ddb4e82ae5890b6609205a47e6da2ee9dd4dd48926d13279e68e6a"
+              "file": "generated-corporation-agendas/onr_classic_003_unlisted-research-lab-fr-5175c5b609527494.webp",
+              "sha256": "5175c5b60952749444ab292d5f8c898f10fe4a1e76a338613dcdda4366b89ec8"
             }
           },
           {
@@ -20648,15 +20648,15 @@
             "title": {
               "de": "Theorembeweis",
               "en": "Theorem Proof",
-              "fr": "Theorem Proof"
+              "fr": "Démonstration de théorème"
             },
             "en": {
               "file": "generated-corporation-agendas/onr_classic_004_theorem-proof-en-a29f47ea7b4240dd.webp",
               "sha256": "a29f47ea7b4240dd003362d37222180b6ac31c61f8ab51996bb57786891fbe85"
             },
             "fr": {
-              "file": "generated-corporation-agendas/onr_classic_004_theorem-proof-fr-0e80788f590208df.webp",
-              "sha256": "0e80788f590208df7eb68467bdcec4bc318e23ff31a2a2a117024911d1746329"
+              "file": "generated-corporation-agendas/onr_classic_004_theorem-proof-fr-bc0ee9ec062b12f2.webp",
+              "sha256": "bc0ee9ec062b12f2cce5731775cf135fd3a29961a31c1d641cffac7bb46edae1"
             }
           }
         ]
@@ -21338,15 +21338,15 @@
             "title": {
               "de": "Stadtnetz London",
               "en": "London City Grid",
-              "fr": "London City Grid"
+              "fr": "Réseau urbain de Londres"
             },
             "en": {
               "file": "generated-corporation-upgrades/onr_classic_020_london-city-grid-en-24bdc825c23395ff.webp",
               "sha256": "24bdc825c23395fff30ad1df749e19602fbe69b12907d4ae0b2fb8d5b8fd6b6b"
             },
             "fr": {
-              "file": "generated-corporation-upgrades/onr_classic_020_london-city-grid-fr-41eb98490489ad14.webp",
-              "sha256": "41eb98490489ad14aea63b49bbb0a2b3054010d76709d6da242bb9ef28a22889"
+              "file": "generated-corporation-upgrades/onr_classic_020_london-city-grid-fr-0aa8e303afe16d27.webp",
+              "sha256": "0aa8e303afe16d2784cce1d56f1ca12d5284e13def99ef2567897dd972128e41"
             }
           },
           {
@@ -21355,15 +21355,15 @@
             "title": {
               "de": "Selbstzerstörung",
               "en": "Self-Destruct",
-              "fr": "Self-Destruct"
+              "fr": "Autodestruction"
             },
             "en": {
               "file": "generated-corporation-upgrades/onr_classic_022_self-destruct-en-3680fa691e0902aa.webp",
               "sha256": "3680fa691e0902aa04b7e602372d80fcaf17af94ba77b1229dd1fa644b5bc24c"
             },
             "fr": {
-              "file": "generated-corporation-upgrades/onr_classic_022_self-destruct-fr-6c0e4da7a030cff1.webp",
-              "sha256": "6c0e4da7a030cff1f1344ae4146020d58c630727e202f492788808d5b6e882dd"
+              "file": "generated-corporation-upgrades/onr_classic_022_self-destruct-fr-8bbde2a34d4d89f5.webp",
+              "sha256": "8bbde2a34d4d89f5a6ad1d9e0dc6d50571d2be75bf8d94eace91fb3e7eb6aec7"
             }
           },
           {
@@ -21372,15 +21372,15 @@
             "title": {
               "de": "Schocktherapie",
               "en": "Shock Treatment",
-              "fr": "Shock Treatment"
+              "fr": "Traitement de choc"
             },
             "en": {
               "file": "generated-corporation-upgrades/onr_classic_023_shock-treatment-en-e825a3a9a983a4ad.webp",
               "sha256": "e825a3a9a983a4adc2ed4d1636b85649ae3529244ce830c13c85afd452a9fb90"
             },
             "fr": {
-              "file": "generated-corporation-upgrades/onr_classic_023_shock-treatment-fr-5fabe48c2aea039e.webp",
-              "sha256": "5fabe48c2aea039e1a0320a2bf4fcb12a53df8f5f82320855056f0c059b69c54"
+              "file": "generated-corporation-upgrades/onr_classic_023_shock-treatment-fr-c1076b0f37862daa.webp",
+              "sha256": "c1076b0f37862daa8b71d985d53bc401437a4f64087ab18d10a6466ab1384ec9"
             }
           },
           {
@@ -21396,8 +21396,8 @@
               "sha256": "ae7d4bd0c876a6320df8991a6d5849f1b4c7038f46fa103010f3b854695e65dc"
             },
             "fr": {
-              "file": "generated-corporation-upgrades/onr_classic_024_sterdroid-fr-19db823dec2bc51f.webp",
-              "sha256": "19db823dec2bc51fdb8d1d84d2c9db195b01e4158c9858870d0bd1f82b87785c"
+              "file": "generated-corporation-upgrades/onr_classic_024_sterdroid-fr-087f22b566dac49f.webp",
+              "sha256": "087f22b566dac49fb2bcb45b50778d167ec6e1cfe30511cc0e1772d4858fa06d"
             }
           },
           {
@@ -21406,15 +21406,15 @@
             "title": {
               "de": "Straßen-Vollstrecker",
               "en": "Street Enforcer",
-              "fr": "Street Enforcer"
+              "fr": "Homme de main des rues"
             },
             "en": {
               "file": "generated-corporation-upgrades/onr_classic_026_street-enforcer-en-7617341bf4f804ac.webp",
               "sha256": "7617341bf4f804ac969dc77da1ac2f733f01261e62f8319209c548e5275d4c77"
             },
             "fr": {
-              "file": "generated-corporation-upgrades/onr_classic_026_street-enforcer-fr-0ffb52e7405c2c8f.webp",
-              "sha256": "0ffb52e7405c2c8faa49ece67cd6e30f8388cd691fa67c0efd80fe140f5928e1"
+              "file": "generated-corporation-upgrades/onr_classic_026_street-enforcer-fr-bf92819f5e43a215.webp",
+              "sha256": "bf92819f5e43a2159a6ac663e33f2d406555098d39512bce19db3e0381efa803"
             }
           }
         ]
@@ -22028,15 +22028,15 @@
             "title": {
               "de": "Schlechte Zeiten",
               "en": "Badtimes",
-              "fr": "Badtimes"
+              "fr": "Sale temps"
             },
             "en": {
               "file": "generated-corporation-operations/onr_classic_016_badtimes-en-557716772c84733f.webp",
               "sha256": "557716772c84733f99c92f1a8ffe77bc91ab9c2960d9152bef3fde59378dbeaa"
             },
             "fr": {
-              "file": "generated-corporation-operations/onr_classic_016_badtimes-fr-526a7cfbbbd4b29b.webp",
-              "sha256": "526a7cfbbbd4b29bc0bc30cdc2279e4d238c0141a02e04bc11726091001e09d1"
+              "file": "generated-corporation-operations/onr_classic_016_badtimes-fr-71a371a0690b871d.webp",
+              "sha256": "71a371a0690b871d0c2c4ad30e4a822957d0d22cd3a8be364ad8eef4ddfea867"
             }
           },
           {
@@ -22045,15 +22045,15 @@
             "title": {
               "de": "Konzernrochade",
               "en": "Corporate Shuffle",
-              "fr": "Corporate Shuffle"
+              "fr": "Brassage de la Corpo"
             },
             "en": {
               "file": "generated-corporation-operations/onr_classic_017_corporate-shuffle-en-8d60555e34ab45b0.webp",
               "sha256": "8d60555e34ab45b0e808e469bba758a0648ed55a0d4ffdffff0674b3f40707ff"
             },
             "fr": {
-              "file": "generated-corporation-operations/onr_classic_017_corporate-shuffle-fr-c24f15794057d78f.webp",
-              "sha256": "c24f15794057d78f2d3152e086838eb02f253487f775d49bf3dc96eb92c49238"
+              "file": "generated-corporation-operations/onr_classic_017_corporate-shuffle-fr-4b2d110b8c19bbf5.webp",
+              "sha256": "4b2d110b8c19bbf5d9762874b50c63d21f1eb64a676403933254736e2c9d108f"
             }
           },
           {
@@ -22062,15 +22062,15 @@
             "title": {
               "de": "Rückgewinnungsprojekt",
               "en": "Reclamation Project",
-              "fr": "Reclamation Project"
+              "fr": "Projet de récupération"
             },
             "en": {
               "file": "generated-corporation-operations/onr_classic_018_reclamation-project-en-9b5b03784b1c3e63.webp",
               "sha256": "9b5b03784b1c3e63c6592dc9dddd6a971e3a47552a1eebec235b5a3fffff5f5f"
             },
             "fr": {
-              "file": "generated-corporation-operations/onr_classic_018_reclamation-project-fr-b7763531006ff7a8.webp",
-              "sha256": "b7763531006ff7a8defab939ba3f2f33e1efef9872b71eed46d3c48793394ba7"
+              "file": "generated-corporation-operations/onr_classic_018_reclamation-project-fr-b8dd8821c9905f47.webp",
+              "sha256": "b8dd8821c9905f47803cc11e24d56dfa15069efa4540f06fa8a98b9309973d5b"
             }
           }
         ]

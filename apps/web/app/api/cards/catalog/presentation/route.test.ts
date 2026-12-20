@@ -45,6 +45,19 @@ describe("catalog browse route", () => {
     expect(await revalidated.text()).toBe("");
   });
 
+  it("publishes the Classic French title and finds it using the same card ID", async () => {
+    const { cards } = await GET(new Request(url)).json();
+    expect(
+      cards.find((card: { catalogCardId: number }) => card.catalogCardId === 8),
+    ).toMatchObject({
+      title: "Theorem Proof",
+      localizedTitles: { de: "Theorembeweis", fr: "Démonstration de théorème" },
+    });
+    const query = encodeURIComponent("Démonstration de théorème");
+    const result = await GET(new Request(url + "&q=" + query)).json();
+    expect(result.cards).toContainEqual({ catalogCardId: 8 });
+  });
+
   it("returns only canonical full-text match IDs for a search query", async () => {
     const response = GET(new Request(url + "&q=Afreet"));
     const { cards } = await response.json();
