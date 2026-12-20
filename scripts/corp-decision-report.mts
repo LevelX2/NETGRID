@@ -6,6 +6,7 @@ import { gunzipSync } from "node:zlib";
 import {
   simulateAiGame,
   evaluateDeterministicCorpStrategy,
+  compareCorpFirstClick,
   explainCorpDecisions,
   assertAiInputIsSideSafe,
   type CorpStrategyBatch,
@@ -49,15 +50,20 @@ assert(
   "corp_report:multiple_linear_modes",
 );
 const linearAt = fixedAt ?? endingsAt;
+const firstClick = args.at(-1) === "--first-click";
 const standard = args.at(-1) === "--standard";
 const fundedInstallations = args.at(-1) === "--funded-installations";
 const fundingPurposes =
   fundedInstallations || args.at(-1) === "--funding-purposes";
-if (standard || fundingPurposes) args.pop();
+if (standard || fundingPurposes || firstClick) args.pop();
 const [file, limit] = args;
 assert(
   file &&
     args.length <= 2 &&
+    (!firstClick ||
+      [agendaAt, linearAt, measuredAt, handAt, developmentAt].every(
+        (i) => i === undefined,
+      )) &&
     (agendaAt === undefined ||
       (!standard &&
         !fundingPurposes &&
@@ -66,12 +72,19 @@ assert(
     (measuredAt === undefined || (!standard && !fundingPurposes)) &&
     (linearAt === undefined ||
       (!standard && !fundingPurposes && measuredAt === undefined)),
-  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz> [actions] [--standard | --funding-purposes | --funded-installations | --measured-at index | --linear-at index | --linear-search-at index | --agenda-after-ice-at index] [--hand-at index] [--development-at index]",
+  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz | dev01 (--first-click)> [actions] [--standard | --first-click | --funding-purposes | --funded-installations | --measured-at index | --linear-at index | --linear-search-at index | --agenda-after-ice-at index] [--hand-at index] [--development-at index]",
 );
-const bytes = readFileSync(file);
-const source = JSON.parse(
-  (file.endsWith(".gz") ? gunzipSync(bytes) : bytes).toString("utf8"),
-);
+async function readSource(path: string) {
+  if (firstClick && path === "dev01") {
+    const { start } = await import("./corp-linear-full-dev01.mts");
+    return { start: { ...start, id: start.matchId } };
+  }
+  const bytes = readFileSync(path);
+  return JSON.parse(
+    (path.endsWith(".gz") ? gunzipSync(bytes) : bytes).toString("utf8"),
+  );
+}
+const source = await readSource(file);
 const start: G2Start = source.start ?? source;
 for (const key of [
   "id",
@@ -146,6 +159,7 @@ function run(
       : undefined
     : {
         ...G2_REFERENCE,
+        ...(firstClick ? { firstClick: true as const } : {}),
         ...(agendaAfterIceAt === undefined ? {} : { agendaAfterIceAt }),
         ...(linear && endingsAt !== undefined ? { endingsAt } : {}),
         ...(measure !== undefined ? { measuredAt: measure } : {}),
@@ -155,6 +169,13 @@ function run(
         evaluate(input) {
           const identity = hash(input);
           inputs.push(identity);
+          if (firstClick) {
+            const comparison = compareCorpFirstClick(input);
+            // B owns the whole decision whenever this one-click trial abstains.
+            return (
+              comparison.values ?? evaluateDeterministicCorpStrategy(input)
+            );
+          }
           // There is one callback per free comparison. commands contains
           // only earlier, already applied actions. No played future enters.
           if (linearAt !== undefined && commands.length === linearAt) {
@@ -312,7 +333,19 @@ if (standard)
 for (const w of windows) {
   const d = w.decision;
   if (!d?.evaluated) continue;
-  if (w.index === linearAt) {
+  if (firstClick) {
+    const result = d.firstClick;
+    assert(
+      result &&
+        result.rows.length === d.options.length &&
+        d.options.every(
+          (o, i) =>
+            o.command === result.rows[i]!.command &&
+            (result.values ? o.value === result.values[i] : o.adjustment === 0),
+        ),
+      "corp_report:first_click_drift",
+    );
+  } else if (w.index === linearAt) {
     const result = d.linear?.basic;
     assert(
       result?.rows &&
@@ -811,27 +844,51 @@ const report = {
   ...(agenda ? { agenda } : {}),
   windows,
 };
-const markdown = renderCorpDecisions(report);
-const parent = resolve("docs/Berichte");
-mkdirSync(parent, { recursive: true });
-const output = mkdtempSync(
-  join(
-    parent,
-    linear
-      ? "Corp-Linear-"
-      : measured
-        ? "Corp-Teilwahl-"
-        : standard
-          ? "Corp-Standardwahl-"
-          : fundedInstallations
-            ? "Corp-Einbaufolgen-"
-            : fundingPurposes
-              ? "Corp-Geldauftraege-"
-              : "Corp-Planvergleich-",
-  ),
-);
-writeFileSync(join(output, "Entscheidungen.json"), JSON.stringify(report), {
-  flag: "wx",
-});
-writeFileSync(join(output, "Bericht.md"), markdown, { flag: "wx" });
-console.log(output);
+if (firstClick) {
+  // A short, repeatable check needs no new private archive.
+  console.log(
+    JSON.stringify({
+      schema: "corp-first-click-v1",
+      version,
+      actions: game.actions,
+      control,
+      comparisons: windows.flatMap((w) =>
+        w.decision?.firstClick
+          ? [
+              {
+                index: w.index,
+                selected: w.decision.selected,
+                command: w.execution.command,
+                ...w.decision.firstClick,
+              },
+            ]
+          : [],
+      ),
+    }),
+  );
+} else {
+  const markdown = renderCorpDecisions(report);
+  const parent = resolve("docs/Berichte");
+  mkdirSync(parent, { recursive: true });
+  const output = mkdtempSync(
+    join(
+      parent,
+      linear
+        ? "Corp-Linear-"
+        : measured
+          ? "Corp-Teilwahl-"
+          : standard
+            ? "Corp-Standardwahl-"
+            : fundedInstallations
+              ? "Corp-Einbaufolgen-"
+              : fundingPurposes
+                ? "Corp-Geldauftraege-"
+                : "Corp-Planvergleich-",
+    ),
+  );
+  writeFileSync(join(output, "Entscheidungen.json"), JSON.stringify(report), {
+    flag: "wx",
+  });
+  writeFileSync(join(output, "Bericht.md"), markdown, { flag: "wx" });
+  console.log(output);
+}

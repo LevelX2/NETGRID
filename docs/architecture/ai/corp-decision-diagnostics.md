@@ -418,6 +418,69 @@ Zahlungen, weitere Geldklicks und getrennte Reserven berücksichtigt sind.
 Bei unklarem Bestand bleibt die Obergrenze offen. Sie ist keine
 Trefferwahrscheinlichkeit.
 
+### Geld, Ziehen und Operationen vor dem Klick
+
+Der private [Vergleich](../../../packages/ai/src/simulation/corp-first-click-comparison.ts)
+verwendet für jedes Angebot die erste [Vorschau](../../../packages/ai/src/simulation/corp-first-click.ts)
+der laufenden Suche. Er lässt alle Angebotsplätze erhalten und verbraucht
+keine zusätzlichen Suchschritte. Für den synthetischen Entwicklungsstart
+genügt der folgende Aufruf. Er prüft die Wiederholung mit und ohne
+Entscheidungsdiagnose und gibt das Ergebnis als JSON auf der Konsole aus.
+
+```powershell
+node --import tsx scripts/corp-decision-report.mts dev01 89 --first-click
+```
+
+Anstelle von `dev01` kann ein lokaler G2-Start stehen. Im gewöhnlichen
+Spiel und ohne `firstClick` bleibt die Zusatzrechnung ausgeschaltet.
+
+* **Geld.** Der [Finanzierungstest](../../../packages/ai/src/simulation/corp-one-credit-threshold.native.test.ts)
+  zeigt, wann vier Credits für eine Operation mit Preis fünf genügen.
+  Es müssen noch zwei Klicks verfügbar sein. `newly_payable` verlangt
+  nach dem Geldklick ein eindeutiges natives Angebot für denselben Empfänger
+  zum gebundenen Preis. Eine schon vorher mögliche Zahlung, eine andere
+  Kopie oder ein bloß erreichter Reservewert genügen dafür nicht.
+* **Ziehen.** `utilityToTieCredit` gibt den fehlenden Nutzen in
+  Bewertungspunkten für eine gewöhnliche Ziehung an. `ordinaryInstallUpperBound`
+  zählt höchstens die geeigneten Kopien, die zeitlich noch einzubauen wären.
+  Ihr gemeinsamer Preis für Einbau und Rez kann offen sein.
+* **Operation.** Preis, Bruttoeffekt und projizierte Nettoänderung stehen
+  getrennt. Bei Index 88 verlässt eine Operation die volle Hand und eine
+  Karte käme hinzu. Zwei Credits sind brutto angeboten. Eine Gutschrift
+  von einem Credit würde den Kassenstand des Geldklicks erreichen.
+  Die Informationsgrenze lässt den tatsächlichen Nettoeffekt offen.
+  Die [Gegenprobe mit Night Shift](../../../scripts/lib/corp-operation-gross-draw.native.test.mts)
+  erklärt die Trennung. Bei aktiver Investment Firm entscheidet erst
+  eine weitere Wahl, ob null, ein oder zwei Credits frei verfügbar werden.
+  Auch beim einfachen Geldklick kann diese Wahl anstehen.
+  Die Reihenfolge der verdeckten Karten verändert die Vorabaussage nicht.
+
+Für jeden Zweck zählt die Änderung derselben drei Bestandteile wie
+bei der [linearen Endbewertung](../../../packages/ai/src/simulation/corp-linear-comparison.ts).
+Ein fehlender Credit kostet sechs Punkte. Die ersten beiden freien
+Credits bringen je einen Punkt. Ein verbrauchter Klick kostet drei,
+eine weitere Karte über dem Handlimit fünf. Die Rechnung prüft Rez,
+aktuelles Sparziel und Wertungsreserve getrennt, da sie sich überschneiden
+können. Bei Index 22 liegen acht Credits schon über beiden Zielen.
+Sowohl ein als auch drei sichere zusätzliche Credits ergeben deshalb
+mit Klickkosten jeweils −3.
+
+Die [Gegenprobe am selben Fort](../../../packages/engine/src/game/payment/corp-rez-reserve-overlap.native.test.ts)
+zeigt die Bedeutung der Zahlungsquelle. Der Rez kostet drei Credits.
+Bei zwei freien und zwei automatisch gebundenen Credits fließt nur ein
+freier Credit ab. Der verbliebene freie Credit ermöglicht zusammen mit
+einem Geldklick zwei Entwicklungen. Bei drei freien Credits ohne
+gebundene Quelle reicht derselbe Geldklick für eine Entwicklung.
+Der passende Breaker ermöglicht trotz derselben Zahlung den Zugriff.
+Solange die Vorschau den freien Anteil nicht belegt, bleibt die
+Verfügbarkeit für eine zweite Zahlung offen.
+
+Nur ein vollständiger Vergleich sicherer Einnahmen mit demselben
+eindeutigen Sieger unter allen geprüften Zielen darf die Wahl übernehmen.
+Sonst benennt `abstain` den Grund und die deterministische Referenz B
+entscheidet über die ganze Gruppe. Der Wert einer unbekannten Karte
+bleibt offen. Widersprüchliche Eingaben brechen den Versuch ab.
+
 ### Lineare Auswahl im Simulator prüfen
 
 Die beiden Befehle zeigen die festgelegten Eingaben ohne Spielstart.

@@ -10,6 +10,18 @@ import type { CorpStrategyBatch } from "./corp-strategy-recorder";
 type Frame = CorpStrategyBatch["windows"][number];
 const schema = "corp-protection-draw-copy-bound-v1";
 
+export function protectionPopulation(
+  input: AiDecisionInput,
+  need: CorpFundedRemoteAccessRiskNeed,
+) {
+  const population = knownCorpRdDefinitionCounts(input);
+  const fitting = corpScoreDefenseEffectSuitableIceDensity(input, need);
+  const ids = [...new Set(fitting.suitableDefinitionIds)];
+  const count =
+    population && ids.reduce((n, id) => n + (population.get(id) ?? 0), 0);
+  return { population, fitting, ids, count };
+}
+
 type FundingEnvelope = Readonly<{
   stateVersion: number;
   drawActionId: string;
@@ -149,11 +161,7 @@ export function explainProtectionDrawCopyBound(
   )
     return null;
 
-  const population = knownCorpRdDefinitionCounts(input);
-  const fitting = corpScoreDefenseEffectSuitableIceDensity(input, need);
-  const ids = [...new Set(fitting.suitableDefinitionIds)];
-  const count =
-    population && ids.reduce((n, id) => n + (population.get(id) ?? 0), 0);
+  const { population, fitting, ids, count } = protectionPopulation(input, need);
   const inventory =
     !population ||
     fitting.confidence !== "deck_snapshot" ||

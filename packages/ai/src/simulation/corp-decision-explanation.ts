@@ -1,3 +1,4 @@
+import { compareCorpFirstClick } from "./corp-first-click-comparison";
 import type { CorpStrategyBatch } from "./corp-strategy-recorder";
 import type { CorpStrategicInput } from "../plans/corp-strategy-choice";
 import { explainCorpStrategy } from "../plans/corp-strategy-evaluation";
@@ -328,6 +329,9 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
       }
     : null;
   const deterministic = input ? explainCorpStrategy(input) : null;
+  const firstClick = input?.alternatives.some((o) => o.firstClick)
+    ? compareCorpFirstClick(input)
+    : undefined;
   const open = c.options.flatMap((o, i) => {
     const outlook = o.outlook;
     if (
@@ -469,6 +473,7 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
   return {
     block: c.block,
     evaluated: !!values,
+    ...(firstClick ? { firstClick } : {}),
     ...(c.agendaAfterIce
       ? { agendaAfterIce: explainAgendaAfterIce(c, w.observation!) }
       : {}),

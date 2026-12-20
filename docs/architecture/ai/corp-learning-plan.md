@@ -21,7 +21,7 @@ Das Haupttraining bleibt zurückgestellt.
 
 | Entscheidung | Nächster Nachweis |
 | --- | --- |
-| Was steht jetzt an? | [Geld und Ziehen vor dem Klick vergleichen](#arbeitsstand-nach-den-ersten-versuchen). Prüfen, wann der Credit einen rechtzeitigen Anschluss ermöglicht. |
+| Was steht jetzt an? | Der [Vergleich vor dem Klick](corp-decision-diagnostics.md#geld-ziehen-und-operationen-vor-dem-klick) trennt einen erreichbaren Anschluss von einer Reserve. Als Nächstes klären, wie viele passende ICE noch rechtzeitig bezahlbar sind. |
 | Wann lohnt sich Training? | Wenn ein [neuer Pilotversuch](#3-einen-neuen-pilotversuch-vorbereiten) genügend tatsächlich bewertbare Vergleiche mit Gewinnen und Verlusten liefert. |
 | Wann lohnt sich der Einsatz? | Wenn der Zusatz in [freien Partien](#5-spielstärke-unabhängig-prüfen) sowohl die deterministische Versuchsreferenz als auch die reguläre Corp auf neuen Deckfamilien überzeugend schlägt. |
 
@@ -250,12 +250,17 @@ Gleichstandsregel. Welche Wahl die Partie verbessert, bleibt offen.
    verdrängten sie vier bzw. drei andere Zugenden. Bei weiteren Vergleichen
    gewonnene und verlorene Folgen gemeinsam mit den Kosten der Fachprüfung
    ausweisen. Eine mögliche Wertung behält Vorrang vor dem Agendaeinbau.
-2. Geld und Ziehen am gemeinsamen Zeitpunkt vor dem Klick vergleichen.
-   Die [Obergrenze für rechtzeitigen Schutz](corp-decision-diagnostics.md#schutzsuche-vor-dem-kartenziehen)
-   schließt nach dem letzten Klick den gewöhnlichen Einbau aus. Bei einem
-   freien Anschlussklick prüfen, ob der Credit eine konkrete, noch unbezahlt
-   gebliebene Folge ermöglicht. Ein unbekannter Preis bleibt offen.
-   Den späteren Fund nur zur Kontrolle verwenden.
+2. Der [Vergleich vor dem Klick](corp-decision-diagnostics.md#geld-ziehen-und-operationen-vor-dem-klick)
+   ist im Simulator verfügbar. Er prüft für einen gebundenen Geldzweck,
+   ob der Credit eine konkrete Zahlung rechtzeitig ermöglicht. Beim Ziehen
+   zeigt er, welchen Nutzen die unbekannte Karte für Gleichstand bräuchte.
+   Im Entwicklungsstart ist bei acht Credits der Geldklick nach Abzug
+   der Klickkosten genauso viel wert wie der reine Ziehvorgang ohne
+   Kartenwert. Bei leerer Kasse fehlen je nach Ziel ein oder sechs
+   Bewertungspunkte. Die Wahl des tatsächlich fälligen Ziels ist damit
+   entscheidend. Zunächst den Preis für Einbau und Rez je passender Kopie
+   unter Berücksichtigung von Zahlungsquellen und Pflichtklicks eingrenzen.
+   Die gezogene Karte bleibt der späteren Kontrolle vorbehalten.
 3. Das Ziel eines ICE mit der erreichbaren Agenda und dem gemeinsamen
    Verteidigungsbudget verbinden. 70/69 kontrolliert den Ort, 24/27 die
    Kopie und 67/326 den Unterschied zwischen direktem Einbau und Aufbau.
