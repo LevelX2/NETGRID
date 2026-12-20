@@ -29,11 +29,11 @@ export const cardSpec = {
       de: {
         title: "Arasaka-Lizenz",
         rulesText:
-          "A, [2]: Führe einen Run durch. Begegnetes ICE hat −1 Stärke.\nA, A, [2]: Wähle Code Gate oder Wall und führe einen Run durch. ICE dieses Typs hat dabei Grundstärke 0.\nTrasht die Korp diese Lizenz, darf sie zwei Icebreaker kostenlos trashen.\nNur eine Lizenz darf im Spiel sein. Du kannst keine weitere installieren.",
+          "A, [2]: Führe einen Run durch. Jedes ICE, dem du dabei begegnest, hat −1 Stärke.\nA, A, [2]: Wähle Code Gate oder Wall und führe einen Run durch. ICE dieses Typs hat dabei die Grundstärke 0.\nTrasht die Korp diese Lizenz, darf sie 2 Icebreaker kostenlos trashen.\nSolange eine Lizenz im Spiel ist, darfst du keine weitere installieren.",
         capabilityText: [
           {
             capabilityKey: reduced,
-            actionLabel: "Run mit −1 Stärke für begegnetes ICE",
+            actionLabel: "Run mit −1 Stärke für jedes ICE, dem du begegnest",
           },
           {
             capabilityKey: baseZero,
@@ -44,7 +44,7 @@ export const cardSpec = {
       fr: {
         title: "Licence Arasaka",
         rulesText:
-          "A, [2] : Lancez un piratage. Les glaces rencontrées pendant ce piratage ont −1 en force.\n\nA, A, [2] : Choisissez un type de glace : verrou ou mur. Lancez un piratage. Les glaces du type choisi ont une force de base de 0 pendant ce piratage.\n\nSi la Corpo détruit la licence Arasaka, elle peut détruire gratuitement deux brise-glaces.\n\nUne seule licence peut être en jeu. Vous ne pouvez pas jouer de licence si vous en avez déjà une en jeu.",
+          "A, [2] : Effectuez un piratage. Chaque glace rencontrée pendant ce piratage a −1 en force.\nA, A, [2] : Choisissez Porte de code ou Mur et effectuez un piratage. Les glaces de ce type ont une force de base de 0 pendant ce piratage.\nSi la Corpo efface Licence Arasaka, elle peut effacer gratuitement 2 brise-glaces.\nTant qu’une Licence est en jeu, vous ne pouvez pas en installer une autre.",
         capabilityText: [
           {
             capabilityKey: reduced,

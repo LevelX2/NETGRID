@@ -50,7 +50,7 @@ it.each(
       {
         de: "bleibt aber ungerezzt",
         en: "remains unrezzed",
-        fr: "reste non activé",
+        fr: "reste non rezzé",
       }[locale],
     );
   },

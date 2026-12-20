@@ -49,7 +49,7 @@ it.each([
     "fr",
     fr,
     "Mise à niveau – Sysop / Embuscade",
-    "avec des marqueurs RIP à effacer",
+    "avec des pions RIP à effacer",
   ],
 ] as const)(
   "shows Ghost's mandatory marked choice and actual public result in %s",

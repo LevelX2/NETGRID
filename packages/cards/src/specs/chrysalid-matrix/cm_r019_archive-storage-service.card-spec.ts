@@ -16,13 +16,13 @@ export const cardSpec = {
     localizations: {
       de: {
         title:"Archivierungsdienst",
-        rulesText:"A: Run auf das Archiv. Bei Erfolg und leerem Archiv lege dort einen Dienstmarker ab. Die Korp gibt dir dann einen Tag.\nMit Dienstmarkern muss die Korp jede Karte offen trashen. Du erhältst dabei [1] je Marker und Karte.\nKorp, A, [1]: Entferne einen Dienstmarker.\nNur eine einzigartige Karte je Titel im Spiel. Trashe alle überzähligen Kopien.",
-        capabilityText:[{capabilityKey:capabilityKey("run_empty_archives_add_service_counter"),actionLabel:"Run aufs Archiv für einen Dienstmarker"}],
+        rulesText:"A: Führe einen Run auf das Archiv durch. Ist es bei Erfolg leer, lege dort einen Dienstmarker ab und erhalte einen Tag von der Korp.\nMit Dienstmarkern muss die Korp Karten offen trashen. Du erhältst [1] je Marker und Karte.\nKorp, A, [1]: Entferne einen Dienstmarker.\nJede einzigartige Karte darf nur einmal im Spiel sein. Trashe alle Kopien bis auf eine.",
+        capabilityText:[{capabilityKey:capabilityKey("run_empty_archives_add_service_counter"),actionLabel:"Einen Run auf das Archiv durchführen, um einen Dienstmarker zu platzieren"}],
       },
       fr: {
         title: "Service de stockage des archives",
         rulesText:
-          "A: Effectuez un piratage des Archives. S’il réussit et si les Archives sont vides, placez-y un pion Service et recevez un tag de la Corpo.\nTant qu’il y a des pions Service, la Corpo doit effacer les cartes face visible. Gagnez [1] par pion pour chaque carte qu’elle efface.\nCorpo, A, [1] : retirez un pion Service.\nUne seule carte unique de chaque titre peut être en jeu. Effacez tous les exemplaires supplémentaires.",
+          "A : Effectuez un piratage des Archives. S’il réussit et si les Archives sont vides, placez-y un pion Service et recevez un tag de la Corpo.\nTant qu’il y a des pions Service, la Corpo doit effacer les cartes face visible. Gagnez [1] par pion pour chaque carte qu’elle efface.\nCorpo, A, [1] : Retirez un pion Service.\nUn seul exemplaire de chaque carte unique peut être en jeu. Effacez les exemplaires en trop.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("run_empty_archives_add_service_counter"),

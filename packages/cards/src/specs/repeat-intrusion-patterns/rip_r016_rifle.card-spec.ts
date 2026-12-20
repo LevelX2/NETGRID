@@ -19,7 +19,7 @@ export const cardSpec = {
       de: {
         title: "Gewehr",
         rulesText:
-          "[2]: Hat Gewehr mindestens die Stärke des ICE in dieser Begegnung, würfle: 1–4 passieren; 5–6 erleide 1 Hirnschaden. Bei Nutzung verlierst du alle Credits auf Tarnkarten.\n[3]: +1 Stärke.",
+          "[2]: Würfle, falls Gewehr mindestens die Stärke des ICE hat, dem du begegnest. Bei 1 bis 4 passierst du das ICE. Bei 5 oder 6 erleidest du 1 Hirnschaden. In beiden Fällen verlierst du alle Credits auf Karten mit Tarnung.\n[3]: +1 Stärke.",
         capabilityText: [{ capabilityKey: bypass, actionLabel: "Zum Passieren würfeln oder Stärke erhöhen" }],
       },
       fr: {

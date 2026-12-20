@@ -53,7 +53,7 @@ it.each(
       {
         de: "Agendapunkte bezahlt: 1. Schlechte Publicity entfernt: 1",
         en: "Agenda points paid: 1. Bad Publicity removed: 1",
-        fr: "points de projet payés : 1. Mauvaise publicité retirée : 1",
+        fr: "points d’Agenda payés : 1. Mauvaise publicité retirée : 1",
       }[locale],
     );
   },

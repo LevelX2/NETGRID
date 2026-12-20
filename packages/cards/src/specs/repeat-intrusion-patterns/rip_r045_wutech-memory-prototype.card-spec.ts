@@ -16,12 +16,12 @@ export const cardSpec = {
       de: {
         title: "WuTech-Speicherprototyp",
         rulesText:
-          "+2 MU.\nErhalte [1], wenn du diese Hardware installierst. Verlässt eines deiner Programme oder eine deiner Hardwarekarten das Spiel, trashe diese Hardware.",
+          "Du erhältst 2 zusätzliche MU.\nErhalte [1], wenn du diese Hardware installierst. Verlässt eines deiner Programme oder eine deiner Hardwarekarten das Spiel, trashe diese Hardware.",
       },
       fr: {
         title: "Prototype de mémoire WuTech",
         rulesText:
-          "+2 MU.\nGagnez [1] lorsque vous installez Prototype de mémoire WuTech. Si un de vos programmes ou matériels quitte le jeu, effacez Prototype de mémoire WuTech.",
+          "Vous gagnez 2 MU.\nGagnez [1] lorsque vous installez Prototype de mémoire WuTech. Si un de vos programmes ou matériels quitte le jeu, effacez Prototype de mémoire WuTech.",
       },
     },
   },

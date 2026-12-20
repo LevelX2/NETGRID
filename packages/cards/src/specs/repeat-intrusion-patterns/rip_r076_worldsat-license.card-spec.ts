@@ -16,12 +16,12 @@ export const cardSpec = {
       de: {
         title: "WorldSat-Lizenz",
         rulesText:
-          "Verzichte auf deine nächste Aktion: Brich alle Subroutinen des ICE, dem du gerade begegnest. Nur einmal pro Zug.\nTrasht die Korp diese Lizenz, verzichte auf deine nächsten 2 Aktionen.\nNicht installierbar, solange eine Lizenz im Spiel ist.",
+          "Verzichte auf deine nächste Aktion: Brich alle Subroutinen des ICE, dem du gerade begegnest. Nutze diese Fähigkeit nur einmal pro Zug.\nTrasht die Korp diese Lizenz, verzichte auf deine nächsten 2 Aktionen.\nSolange eine Lizenz im Spiel ist, darfst du keine weitere installieren.",
       },
       fr: {
         title: "Licence WorldSat",
         rulesText:
-          "Renoncez à votre prochaine action : brisez toutes les sous-routines de la glace rencontrée. Une fois par tour.\nSi la Corpo détruit cette licence, renoncez à vos 2 prochaines actions.\nImpossible d’installer si une autre licence est en jeu.",
+          "Renoncez à votre prochaine action : Neutralisez toutes les routines de la glace rencontrée. N’utilisez cette capacité qu’une fois par tour.\nSi la Corpo efface cette Licence, renoncez à vos 2 prochaines actions.\nTant qu’une Licence est en jeu, vous ne pouvez pas en installer une autre.",
       },
     },
   },

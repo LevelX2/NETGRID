@@ -16,12 +16,12 @@ export const cardSpec = {
       fr: {
         title: "Personnalisation câblée",
         rulesText:
-          "À chacun de vos tours, gagnez une action supplémentaire que vous devez utiliser pour effectuer un piratage. Vous ne pouvez effacer aucune carte de la Corpo à laquelle vous accédez pendant un piratage.\n\n(Une seule carte unique de chaque titre peut être en jeu. Effacez tous les exemplaires supplémentaires.)",
+          "À chacun de vos tours, gagnez une action supplémentaire que vous devez utiliser pour effectuer un piratage. Vous ne pouvez effacer aucune carte de la Corpo à laquelle vous accédez pendant un piratage.\n\n(Un seul exemplaire de chaque carte unique peut être en jeu. Effacez les exemplaires en trop.)",
       },
       de: {
         title: "Fest verdrahtet",
         rulesText:
-          "Erhalte in jedem deiner Züge eine zusätzliche Aktion. Du musst sie für einen Run nutzen. Du darfst keine Korp-Karte trashen, auf die du während eines Runs zugreifst.\n\n(Nur eine einzigartige Karte je Titel im Spiel. Trashe alle überzähligen Kopien.)",
+          "Erhalte in jedem deiner Züge eine zusätzliche Aktion. Du musst sie für einen Run nutzen. Du darfst keine Korp-Karte trashen, auf die du während eines Runs zugreifst.\n\nJede einzigartige Karte darf nur einmal im Spiel sein. Trashe alle Kopien bis auf eine.",
       },
     },
   },

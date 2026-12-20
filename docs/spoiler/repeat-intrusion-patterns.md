@@ -12,7 +12,7 @@ Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Di
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 68 von 77 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 77 von 77 Karten spielbar
 
 ### Agenda
 
@@ -49,7 +49,7 @@ If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fu
 **Agenda – Gray Ops** · Entwicklungsbedarf 4 · Agendapunkte 2 · Rare · [ID 1104](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c004_employee-owned-franchise.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 1 · Spalte 4
 
 **DE** Wenn du diese Agenda wertest, lege 6 Franchisemarker darauf.<br>
-Franchisemarker: Überspringe in diesem Zug das Pflichtziehen. Nutze diese Fähigkeit nur zu Beginn deines Zuges.
+Gib 1 Franchisemarker aus: Überspringe in diesem Zug das Pflichtziehen. Nutze diese Fähigkeit nur zu Beginn deines Zuges.
 
 **EN** Place 6 franchise counters on Employee-Owned Franchise when you score it.<br>
 Franchise counter: Do not take your mandatory draw this turn. You may only use this ability at the start of your turn.
@@ -214,8 +214,8 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 **ICE – Sentry / AP / Sword** · Rez 3 · Stärke 1 · Uncommon · [ID 1119](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c019_electric-tripwire.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 1 · Spalte 3
 
-**DE** → Verursache 1 Netzschaden.<br><br>
-→ Verursache 1 Netzschaden.
+**DE** → Verursache 1 Netzwerkschaden.<br><br>
+→ Verursache 1 Netzwerkschaden.
 
 **EN** → Do 1 Net damage.<br><br>
 → Do 1 Net damage.
@@ -308,9 +308,9 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 **ICE – Sentry / AP / Hellbolt** · Rez 6 · Stärke 5 · Rare · [ID 1126](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c026_legionnaire.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 1 · Spalte 2
 
-**DE** → Aufspüren 3: Verursache bei Erfolg 1 Netzschaden.<br><br>
-→ Aufspüren 4: Verursache bei Erfolg 1 Netzschaden.<br><br>
-→ Aufspüren 5: Verursache bei Erfolg 1 Netzschaden.<br><br>
+**DE** → Trace 3: Verursache bei Erfolg 1 Netzwerkschaden.<br><br>
+→ Trace 4: Verursache bei Erfolg 1 Netzwerkschaden.<br><br>
+→ Trace 5: Verursache bei Erfolg 1 Netzwerkschaden.<br><br>
 → Beende den Run.
 
 **EN** → Trace 3–Do 1 Net damage.<br><br>
@@ -472,8 +472,8 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 **ICE – Sentry / AP / Sword / Killer** · Rez 8 · Stärke 3 · Common · [ID 1139](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c039_pretty-boy.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 2 · Spalte 3
 
-**DE** → Zerstöre ein Programm.<br><br>
-→ Verursache 1 Netzschaden.<br><br>
+**DE** → Trashe ein Programm.<br><br>
+→ Verursache 1 Netzwerkschaden.<br><br>
 → Beende den Run.
 
 **EN** → Trash a program.<br><br>
@@ -681,7 +681,7 @@ If a Runner trashes Damage Control Center, remove up to 4 Bad Publicity points.
 **Node** · Rez 0 · Trashkosten 2 · Common · [ID 1158](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c058_esa-quality-organization.card-spec.ts) · **Spielbar** · PDF S. 8 · Zeile 1 · Spalte 2
 
 **DE** Lege beim Rezzen dieser Node einen Qualitätsmarker darauf. Verwendest du den Marker, ersetze ihn zu Beginn deines nächsten Zuges.<br>
-Qualitätsmarker: Erhalte [1].
+Gib 1 Qualitätsmarker aus: Erhalte [1].
 
 **EN** Place a quality counter on ESA Quality Organization when it is rezzed. If you use the counter, replace it at the start of your next turn.<br>
 Quality counter: Gain [1].
@@ -717,7 +717,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 **Node** · Rez 1 · Trashkosten 0 · Uncommon · [ID 1162](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c062_ldl-router.card-spec.ts) · **Spielbar** · PDF S. 8 · Zeile 2 · Spalte 2
 
 **DE** Wenn der Runner einen Run beginnt, lege einen LDL-Marker auf den LDL-Router. Du darfst den LDL-Router zu Beginn eines Runs rezzen.<br>
-LDL-Marker: Erhalte [1].
+Gib 1 LDL-Marker aus: Erhalte [1].
 
 **EN** When the Runner starts a run put an LDL counter on LDL Router. You may rez LDL Router at the start of a run.<br>
 LDL counter: Gain [1].
@@ -870,7 +870,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 71 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 77 von 77 Karten spielbar
 
 ### Programm
 
@@ -930,7 +930,7 @@ Camouflage can only use stealth bits and may use them as if it is an icebreaker.
 
 **Programm** · Installation 0 · MU 1 · Common · [ID 1182](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r005_code-net-prototype.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 2 · Spalte 1
 
-**DE** [0]: Verhindere, dass eines deiner Programme zerstört wird, und nimm Code-Net™-Prototyp auf deine Hand zurück.<br><br>
+**DE** [0]: Verhindere, dass eines deiner Programme getrasht wird, und nimm Code-Net™-Prototyp auf deine Hand zurück.<br><br>
 Wenn du Code-Net™-Prototyp installierst, erhältst du [1].
 
 **EN** [0]: Prevent one of your programs from being trashed, and return Code-Net™ Prototype to your hand.<br><br>
@@ -940,12 +940,12 @@ Gain [1] when you install Code-Net™ Prototype.
 
 #### RIP-R006 · Verschlüsselungsalgorithmus / Encryption Algorithm
 
-**Programm – Icebreaker / Basislink** · Installation 3 · MU 1 · Stärke 2 · Basis-Link 2 · Common · [ID 1183](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r006_encryption-algorithm.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 2 · Spalte 2
+**Programm – Icebreaker / Basis-Link** · Installation 3 · MU 1 · Stärke 2 · Basis-Link 2 · Common · [ID 1183](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r006_encryption-algorithm.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 2 · Spalte 2
 
-**DE** [1]: Schalte 1 Code-Gate-Subroutine aus.<br><br>
-[1]: Basisverbindung 2.<br><br>
-[2]: +1 Verbindung.<br><br>
-Verwende bei jedem Aufspürversuch gegen dich nur eine Basisverbindungskarte.
+**DE** [1]: Brich eine Code-Gate-Subroutine.<br><br>
+[1]: Setze deinen Basis-Link auf 2.<br><br>
+[2]: Erhöhe deinen Link um 1.<br><br>
+Verwende bei jedem Trace gegen dich nur eine Karte für den Basis-Link.
 
 **EN** [1]: Break code gate subroutine.<br><br>
 [1]: Base link 2.<br><br>
@@ -1224,7 +1224,7 @@ Redirector can only use stealth bits.
 
 **Hardware – Deck** · Installation 4 · Rare · [ID 1214](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r037_adaptekt-2100.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 2 · Spalte 1
 
-**DE** +1 MU.<br>
+**DE** Du erhältst 1 zusätzliche MU.<br>
 Senke die Installationskosten jeder nicht kybernetischen Chip-Hardware um [3] auf mindestens [0].
 
 **EN** +1 MU.<br>
@@ -1292,7 +1292,7 @@ Reduce the installation cost of any non-cybernetic chip hardware by [3], to a mi
 
 **Hardware – Chip** · Installation 0 · Common · [ID 1259](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r045_wutech-memory-prototype.card-spec.ts) · **Spielbar** · PDF S. 6 · Zeile 2 · Spalte 1
 
-**DE** +2 MU.<br>
+**DE** Du erhältst 2 zusätzliche MU.<br>
 Erhalte [1], wenn du diese Hardware installierst. Verlässt eines deiner Programme oder eine deiner Hardwarekarten das Spiel, trashe diese Hardware.
 
 **EN** +2 MU.<br>

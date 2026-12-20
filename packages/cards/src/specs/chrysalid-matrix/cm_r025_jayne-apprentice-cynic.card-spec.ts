@@ -34,15 +34,15 @@ export const cardSpec = {
       fr: {
         title: "Jayne, apprentie cynique",
         rulesText:
-          "Effacez une ressource installée : gagnez une action utilisable uniquement pour un piratage d’un fort de données secondaire. Pendant ce piratage, vous ne pouvez effacer aucune carte à laquelle vous accédez. N’utilisez cette capacité que pendant votre tour et une seule fois par tour.\nT: Prévenez autant de dégâts physiques que vous le souhaitez.\nA, [2]: Regardez toutes les cartes stockées dans le HQ. N’utilisez cette capacité que si vous avez réussi un piratage du HQ ce tour-ci.",
+          "Effacez une ressource installée : Gagnez une action utilisable uniquement pour un piratage d’un fort de données secondaire. Pendant ce piratage, vous ne pouvez effacer aucune carte à laquelle vous accédez. N’utilisez cette capacité que pendant votre tour et une seule fois par tour.\nT : Prévenez autant de dégâts physiques que vous le souhaitez.\nA, [2] : Regardez toutes les cartes stockées dans le HQ. N’utilisez cette capacité que si vous avez réussi un piratage du HQ ce tour-ci.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("resource_sacrifice_remote_run_no_access_trash"),
-            actionLabel: "Effacer une ressource pour gagner une action de piratage d’un fort secondaire",
+            actionLabel: "Effacer une ressource pour gagner une action de piratage d’un fort de données secondaire",
           },
           {
             capabilityKey: capabilityKey("damage_prevention_sources_damage_prevention"),
-            actionLabel: "Effacer Jayne pour prévenir les dégâts physiques",
+            actionLabel: "Effacer cette carte pour prévenir les dégâts physiques",
           },
           {
             capabilityKey: capabilityKey("successful_hq_run_inspect_all_hq"),
@@ -53,7 +53,7 @@ export const cardSpec = {
       de: {
         title: "Jayne, angehende Zynikerin",
         rulesText:
-          "Trashe eine installierte Ressource: Einmal im eigenen Zug eine Aktion nur für einen Run auf ein Nebenfort erhalten. Trashe dabei keine Karte, auf die du zugreifst.\nT: Verhindere beliebig viel Fleischschaden.\nA, [2]: Sieh dir alle Karten im HQ an. Nur nach einem erfolgreichen Run auf HQ in diesem Zug.",
+          "Trashe eine installierte Ressource: Erhalte einmal in deinem Zug eine Aktion für einen Run auf ein Neben-Datenfort. Du darfst dabei keine Karte trashen, auf die du zugreifst.\nT: Verhindere beliebig viel Fleischschaden.\nA, [2]: Sieh dir alle Karten im HQ an. Nutze diese Fähigkeit nur, wenn du in diesem Zug einen erfolgreichen Run auf HQ durchgeführt hast.",
         capabilityText: [
           {
             capabilityKey: run,
@@ -62,7 +62,7 @@ export const cardSpec = {
           },
           {
             capabilityKey: prevention,
-            actionLabel: "Jayne trashen, um Fleischschaden zu verhindern",
+            actionLabel: "Diese Karte trashen, um Fleischschaden zu verhindern",
           },
           {
             capabilityKey: inspection,

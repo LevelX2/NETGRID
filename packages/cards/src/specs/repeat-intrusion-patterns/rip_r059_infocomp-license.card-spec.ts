@@ -16,12 +16,12 @@ export const cardSpec = {
       de: {
         title: "Infocomp-Lizenz",
         rulesText:
-          "Wähle bei Installation Schwarze Operation, Graue Operation oder Forschung.\nA, A, [5]: Wähle einen dieser Agendatypen.\nStiehlst du eine Agenda des gewählten Typs, erhältst du 1 zusätzlichen Agendapunkt.\nNicht installierbar, solange eine Lizenz im Spiel ist.",
+          "Wähle bei der Installation Schwarze Operation, Graue Operation oder Forschung als Agendatyp.\nA, A, [5]: Wähle erneut einen dieser Agendatypen.\nStiehlst du eine Agenda des gewählten Typs, erhältst du 1 zusätzlichen Agendapunkt.\nSolange eine Lizenz im Spiel ist, darfst du keine weitere installieren.",
       },
       fr: {
         title: "Licence Infocomp",
         rulesText:
-          "À l’installation, choisissez Opérations noires, Opérations grises ou Recherche.\nA, A, [5] : Choisissez un de ces types de projet.\nSi vous volez un projet du type choisi, gagnez 1 point de projet supplémentaire.\nVous ne pouvez pas l’installer si une licence est en jeu.",
+          "À l’installation, choisissez un type d’Agenda parmi Opération secrète, Opération grise et Recherche.\nA, A, [5] : Choisissez à nouveau un de ces types d’Agenda.\nSi vous volez un Agenda du type choisi, gagnez 1 point d’Agenda supplémentaire.\nTant qu’une Licence est en jeu, vous ne pouvez pas en installer une autre.",
       },
     },
   },

@@ -16,12 +16,12 @@ export const cardSpec = {
       de: {
         title: "Virtueller Feuersturm",
         rulesText:
-          "→ Trashe je RIP-Marker auf Icebreakern ein installiertes Programm.\n→ Beende den Run.\nNach Begegnung: je 1 RIP-Marker auf benutzte Icebreaker.\nRunner, 1 Aktion + [1]: 1 RIP-Marker entfernen.",
+          "→ Trashe für jeden RIP-Marker auf Icebreakern ein installiertes Programm.\n→ Beende den Run.\nNach der Begegnung erhält jeder hier eingesetzte Icebreaker 1 RIP-Marker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
       },
       fr: {
         title: "Tempête de feu virtuelle",
         rulesText:
-          "→ Effacez un programme installé par pion RIP sur les brise-glaces du Runner.\n→ Mettez fin au piratage.\nAprès la rencontre : 1 pion RIP par brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+          "→ Effacez un programme installé par pion RIP sur les brise-glaces du Runner.\n→ Mettez fin au piratage.\nAprès la rencontre, placez 1 pion RIP sur chaque brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
       },
     },
   },

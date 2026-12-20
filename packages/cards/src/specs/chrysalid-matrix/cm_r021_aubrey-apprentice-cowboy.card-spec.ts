@@ -26,7 +26,7 @@ export const cardSpec = {
       fr: {
         title: "Aubrey, apprenti cow-boy",
         rulesText:
-          "Au début de votre tour, placez [1] de la banque sur Aubrey.\nA: Prenez tous les crédits sur Aubrey.\n[2]: Une fois à la fin de votre tour, effectuez deux piratages consécutifs. Si les deux réussissent, renoncez à votre prochaine action. Sinon, renoncez à vos deux prochaines actions.\nUne seule carte unique de chaque titre peut être en jeu. Effacez toutes les copies supplémentaires.",
+          "Au début de votre tour, placez [1] de la banque sur Aubrey.\nA : Prenez tous les crédits sur Aubrey.\n[2] : Une fois à la fin de votre tour, effectuez deux piratages consécutifs. Si les deux réussissent, renoncez à votre prochaine action. Sinon, renoncez à vos deux prochaines actions.\nUn seul exemplaire de chaque carte unique peut être en jeu. Effacez les exemplaires en trop.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("aubrey_withdraw_hosted_credits"),
@@ -41,7 +41,7 @@ export const cardSpec = {
       de: {
         title: "Aubrey, Cowboy in Ausbildung",
         rulesText:
-          "Lege zu Beginn deines Zuges [1] aus der Bank auf Aubrey.\nA: Nimm alle Credits von Aubrey.\n[2]: Einmal am Ende deines Zuges zwei Runs in Folge durchführen. Verzichte bei zwei Erfolgen auf deine nächste Aktion, sonst auf die nächsten zwei.\nNur eine einzigartige Karte je Titel im Spiel. Trashe alle überzähligen Kopien.",
+          "Lege zu Beginn deines Zuges [1] aus der Bank auf Aubrey.\nA: Nimm alle Credits von Aubrey.\n[2]: Führe einmal am Ende deines Zuges zwei Runs in Folge durch. Gelingen beide, verzichte auf deine nächste Aktion, sonst auf die nächsten zwei.\nJede einzigartige Karte darf nur einmal im Spiel sein. Trashe alle Kopien bis auf eine.",
         capabilityText: [
           {
             capabilityKey: withdraw,
@@ -50,7 +50,7 @@ export const cardSpec = {
           {
             capabilityKey: pair,
             actionLabel:
-              "Zahle 2 Credits für zwei aufeinanderfolgende Runs am Zugende",
+              "Am Zugende für 2 Credits zwei Runs in Folge durchführen",
           },
         ],
       },

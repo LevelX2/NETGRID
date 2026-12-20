@@ -16,12 +16,12 @@ export const cardSpec = {
       de: {
         title: "Gladiator 2.0",
         rulesText:
-          "→ 1 Netzwerkschaden je RIP-Marker auf Icebreakern.\n→ Beende den Run.\nNach Begegnung: je 1 RIP-Marker auf benutzte Icebreaker.\nRunner, 1 Aktion + [1]: 1 RIP-Marker entfernen.",
+          "→ Verursache 1 Netzwerkschaden pro RIP-Marker auf Icebreakern.\n→ Beende den Run.\nNach der Begegnung erhält jeder hier eingesetzte Icebreaker 1 RIP-Marker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
       },
       fr: {
         title: "Gladiateur 2.0",
         rulesText:
-          "→ Infligez 1 dégât réseau par pion RIP sur les brise-glaces du Runner.\n→ Mettez fin au piratage.\nAprès la rencontre : 1 pion RIP par brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+          "→ Infligez 1 dégât réseau par pion RIP sur les brise-glaces du Runner.\n→ Mettez fin au piratage.\nAprès la rencontre, placez 1 pion RIP sur chaque brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
       },
     },
   },

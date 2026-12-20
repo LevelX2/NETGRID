@@ -16,12 +16,12 @@ export const cardSpec = {
       de: {
         title: "Stadtnetz von Shanghai",
         rulesText:
-          "Würfle beim Passieren des letzten ICE hier. Bei 1 zurück zum ersten ICE. Um den Run abzubrechen, zahlt der Runner dann [4] zusätzlich.\nRegion: Beim Einbau Rez zahlen, ältere Regionen hier trashen.",
+          "Würfle, wenn der Runner das letzte ICE an diesem Fort passiert. Bei einer 1 setzt er den Run am ersten ICE fort und muss [4] zusätzlich zahlen, um den Run abzubrechen.\nRezze jede Region bei der Installation, bezahle ihre Rezkosten und trashe alle älteren Regionen in diesem Fort.",
       },
       fr: {
         title: "Réseau de Shanghai",
         rulesText:
-          "Lancez un dé lorsque le Runner franchit la dernière glace de ce fort. Sur 1, revenez à sa première glace, et le Runner doit payer [4] de plus pour se déconnecter.\nRégion : Payez le coût de rez à l’installation et effacez les Régions plus anciennes ici.",
+          "Lancez un dé lorsque le Runner franchit la dernière glace de ce fort. Sur 1, il revient à la première glace et doit payer [4] de plus pour se déconnecter.\nRezzez chaque Région à l’installation, payez son coût de rez et effacez les Régions plus anciennes de ce fort.",
       },
     },
   },

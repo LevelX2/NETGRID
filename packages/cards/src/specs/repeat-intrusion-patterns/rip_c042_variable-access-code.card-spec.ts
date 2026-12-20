@@ -16,12 +16,12 @@ export const cardSpec = {
       de: {
         title: "Variabler Zugangscode",
         rulesText:
-          "→ Beende den Run.\nJe Subroutine: +[1] beim Bruch pro RIP-Marker auf den Icebreakern des Runners.\nNach Begegnung: 1 RIP-Marker je hier benutztem Icebreaker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
+          "→ Beende den Run.\nDas Brechen jeder Subroutine dieses ICE kostet [1] mehr pro RIP-Marker auf Icebreakern.\nNach der Begegnung erhält jeder hier eingesetzte Icebreaker 1 RIP-Marker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
       },
       fr: {
         title: "Code d’accès variable",
         rulesText:
-          "→ Mettez fin au piratage.\nNeutraliser chaque routine coûte +[1] par pion RIP sur les brise-glaces du Runner.\nAprès la rencontre, placez 1 pion RIP sur chaque brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+          "→ Mettez fin au piratage.\nNeutraliser chaque routine de cette glace coûte [1] de plus par pion RIP sur les brise-glaces du Runner.\nAprès la rencontre, placez 1 pion RIP sur chaque brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
       },
     },
   },

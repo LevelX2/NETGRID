@@ -18,7 +18,7 @@ export const cardSpec = {
       fr: {
         title: "Mateo, apprenti incapable",
         rulesText:
-          "Gagnez [1] au début de chacun de vos tours. Si Mateo, apprenti incapable quitte le jeu, subissez 1 dégât cérébral et 1 dégât physique.\nEffacez une carte Matériel : gagnez une action pour effectuer un piratage. Pendant ce piratage, vous ne pouvez neutraliser aucune routine dont l’effet inflige des dégâts, sauf les routines de Trace. N’utilisez cette capacité que pendant votre tour et une seule fois par tour.",
+          "Gagnez [1] au début de chacun de vos tours. Si Mateo, apprenti incapable quitte le jeu, subissez 1 dégât cérébral et 1 dégât physique.\nEffacez une carte Matériel : Gagnez une action pour effectuer un piratage. Pendant ce piratage, vous ne pouvez neutraliser aucune routine dont l’effet inflige des dégâts, sauf les routines de Trace. N’utilisez cette capacité que pendant votre tour et une seule fois par tour.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("trash_hardware_bank_nontrace_damage_restricted_run"),

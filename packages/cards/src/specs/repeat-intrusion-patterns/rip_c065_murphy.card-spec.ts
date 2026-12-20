@@ -16,12 +16,12 @@ export const cardSpec = {
       de: {
         title: "Murphy",
         rulesText:
-          "Beim Zugriff: Lege 1 Murphy-Marker auf ein Programm, außer bei Zugriff aus dem Archiv. Zeige Murphy der Korp beim Zugriff aus F&E.\nBezahlt der Runner eine Fähigkeit eines markierten Programms, würfle je Murphy-Marker einmal. Bei einer 5 oder 6: Trashe das Programm.\nRunner, 1 Aktion + [5]: Entferne 1 Murphy-Marker.",
+          "Greift der Runner auf Murphy zu, lege 1 Murphy-Marker auf ein Programm. Das gilt nicht im Archiv. Bei Zugriff aus F&E muss er dir Murphy zeigen.\nBezahlt er eine Programmfähigkeit, würfle pro Murphy-Marker auf dem Programm einmal. Bei einer 5 oder 6 trashe das Programm.\nRunner, 1 Aktion + [5]: Entferne 1 Murphy-Marker.",
       },
       fr: {
         title: "Murphy",
         rulesText:
-          "Lors d’un accès, placez 1 pion Murphy sur un programme, sauf si l’accès a lieu depuis les Archives. En cas d’accès depuis la R&D, révélez Murphy à la Corpo.\nLorsque le Runner paie pour utiliser une capacité d’un programme marqué, lancez un dé par pion Murphy. Si au moins un résultat est 5 ou 6, effacez le programme.\nRunner, 1 action + [5] : Retirez 1 pion Murphy.",
+          "Si le Runner accède à Murphy ailleurs que dans les Archives, placez 1 pion Murphy sur un programme. S’il y accède depuis la R&D, il doit vous montrer Murphy.\nLorsqu’il paie pour utiliser une capacité d’un programme, lancez un dé par pion Murphy sur ce programme. Sur un 5 ou un 6, effacez le programme.\nRunner, 1 action + [5] : Retirez 1 pion Murphy.",
       },
     },
   },

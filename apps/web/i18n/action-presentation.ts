@@ -2183,7 +2183,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{card} spielen (HQ-Position {position}, {credits} Credits), Trace {trace}",
   choicePromptPrintedSubroutineMode: "Subroutine {number} · Modus wählen",
   actionRootSupportInstall:
-    "Verschrotten, um einen Sysop aus dem HQ zu installieren und zu rezzen",
+    "Trashen, um einen Sysop aus dem HQ zu installieren und zu rezzen",
   actionRootSupportMove:
     "{card} (Position {position}) derezzen und von {from} nach {to} verschieben",
   choicePromptCriticalPath: "Eine Karte aus F&E wählen und den Rest mischen.",
@@ -2198,7 +2198,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceMulticompileAdd:
     "{card} (HQ {position}) → {server}: {amount} {credits}",
   choicePromptRootSupportInstall:
-    "Die Quelle verschrotten, um einen Sysop aus dem HQ zu installieren und zu rezzen?",
+    "Die Quelle trashen, um einen Sysop aus dem HQ zu installieren und zu rezzen?",
   choicePromptRootSupportRez: "Den verschobenen Sysop rezzen?",
   choiceRootSupportInstall:
     "{card} (HQ {position}) → {server}: für {amount} {credits} installieren und rezzen",
@@ -2411,7 +2411,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptCorpRunStartSelfMove:
     "Déplacer votre glace au début de ce piratage ?",
   choicePromptCorpSwappedIceRez:
-    "Activer l’une des glaces échangées à son coût normal ?",
+    "Rezzer l’une des glaces échangées à son coût normal ?",
   choicePromptCorpFortAdvance:
     "Payer 1 crédit pour avancer une carte dans ce fort ?",
   choicePromptBadPublicityTradeAmount:
@@ -2520,7 +2520,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceMurphyProgramCounterTarget:
     "Choisissez un programme installé pour y placer un marqueur Murphy.",
   counterMurphyMarker: "Marqueur Murphy",
-  actionRemoveRipCounter: "Retirer 1 marqueur RIP de {target}",
+  actionRemoveRipCounter: "Retirer 1 pion RIP de {target}",
   actionRequiredInstallRun: "Exécution obligatoire sur {server}",
   actionRequiredInstallRunUnavailable:
     "Aucune cible légale pour l’exécution obligatoire",
@@ -2538,12 +2538,12 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionPostPassReturnIceGain: "{card} : reprendre en HQ (+{count} {credits})",
   actionPostPassPayCredits: "{card} : payer {count} {credits}",
   actionPostPassPayTax: "Payer les frais de passage ({count} {credits})",
-  strengthCounterPuzzleOne: "marqueur Puzzle",
-  strengthCounterAcidOne: "marqueur Acide",
-  strengthCounterLeechOne: "marqueur Sangsue",
-  strengthCounterPuzzle: "marqueurs Puzzle",
-  strengthCounterAcid: "marqueurs Acide",
-  strengthCounterLeech: "marqueurs Sangsue",
+  strengthCounterPuzzleOne: "pion Puzzle",
+  strengthCounterAcidOne: "pion Acide",
+  strengthCounterLeechOne: "pion Sangsue",
+  strengthCounterPuzzle: "pions Puzzle",
+  strengthCounterAcid: "pions Acide",
+  strengthCounterLeech: "pions Sangsue",
   actionStrengthCounterTarget: "Choisir {target} pour {amount} {counter}",
   actionStrengthCounterAccept: "Placer {amount} {counter} sur {target}",
   actionStrengthCounterPay: "Payer {price} crédits pour protéger {target}",
@@ -2768,20 +2768,20 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipTerm:
     "Marqueurs Terme : {amount}. Contrat de location-vente en place autant que le coût d’activation de la glace. Au début de son tour, la Corpo perd 2 crédits et retire un marqueur si elle a au moins 2 crédits. Sinon, ajoutez-en un.",
   badgeDeus: "Deus",
-  tooltipDeus: "Retirez un marqueur Deus après chaque rencontre.",
+  tooltipDeus: "Retirez un pion Deus après chaque rencontre.",
   badgeKludge: "Kludge",
   tooltipKludge:
     "Marqueurs Kludge : {amount}. Montage de secours en place un par crédit payé pour X. Retirez-en un au début de chaque tour de la Corpo. Effacez cette glace au retrait du dernier marqueur.",
-  actionSpendLdlCounter: "Dépenser un marqueur LDL : gagner 1 crédit",
+  actionSpendLdlCounter: "Dépenser un pion LDL : gagner 1 crédit",
   badgeBug: "Bug",
   tooltipBug:
-    "Marqueurs Bug : {amount}. À partir de 2, la Corpo ne peut pas activer cette glace. Une purge virale les retire.",
+    "Pions Bug : {amount}. À partir de 2, la Corpo ne peut pas rezzer cette glace. Une purge virale les retire.",
   badgeLdl: "LDL",
   tooltipLdl:
-    "Marqueurs LDL : {amount}. Chaque marqueur dépensé rapporte un crédit libre.",
+    "Pions LDL : {amount}. Chaque pion dépensé rapporte un crédit libre.",
   choiceRunStartCounterRez:
-    "Activer le routeur LDL au début du piratage pour {credits} ?",
-  choiceRunStartCounterPay: "Payer {credits} et activer",
+    "Rezzer Routeur LDL au début du piratage pour {credits} ?",
+  choiceRunStartCounterPay: "Payer {credits} et rezzer",
   choiceRunCounterBypassAllocate:
     "Dépenser des marqueurs Virus pour préparer des contournements pendant cette intrusion ?",
   choiceRunCounterBypassApproach: "Contourner la glace dont vous approchez ?",
@@ -2789,11 +2789,11 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceRunCounterBypassSpend: "Dépenser {amount} marqueurs Virus",
   choiceRunCounterBypassUse: "Contourner cette glace",
   choiceRunCounterBypassContinue: "Poursuivre normalement",
-  choiceRunStartCounterDecline: "Ne pas activer",
-  actionSpendQualityCounter: "Dépenser un marqueur qualité : gagner 1 crédit",
+  choiceRunStartCounterDecline: "Ne pas rezzer",
+  actionSpendQualityCounter: "Dépenser un pion Qualité : gagner 1 crédit",
   badgeQuality: "Qualité",
   tooltipQuality:
-    "Marqueurs qualité : {amount}. Dépensez un marqueur pour un crédit libre. Remplacez-le au début du prochain tour de la Corpo.",
+    "Pions Qualité : {amount}. Dépensez un pion pour un crédit libre. Remplacez-le au début du prochain tour de la Corpo.",
   badgeDrip: "Drip",
   tooltipDrip:
     "Marqueurs Drip : {amount}. Au début du tour du Runner, Perfusion de Lucidrine™ ajoute un marqueur et accorde une action. S’il y en a déjà deux, retirez les deux à la place et le Runner subit 1 dégât cérébral inévitable.",
@@ -2833,7 +2833,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionStrengthMarkerCentralRun:
     "{source} : pirater {server} (pion −1 de force sur {breaker})",
   choiceAccessedIceInstallation:
-    "Choisissez une glace effectivement accédée et un fort. La Corpo installe et active gratuitement cette glace en position extérieure.",
+    "Choisissez une glace à laquelle vous venez d’accéder et un fort. La Corpo installe et rezze gratuitement cette glace en position extérieure.",
   choiceAccessedIceFort: "{ice} → {fort} (gratuit)",
   tooltipCam:
     "La Corpo a {amount} pion(s) Caméra. Chaque exemplaire actif de ce programme en ajoute un après un piratage réussi des Archives. À partir de trois, les cartes défaussées du HQ vont face visible aux Archives. Une purge retire tous les pions Virus et prive la Corpo de ses trois prochaines actions.",
@@ -2857,10 +2857,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipVariableSubtype:
     "{card} est actuellement activée en tant que {current}. Sous-types imprimés : {printed}.",
   statusRunProhibitedByDestinationLock:
-    "{source} : le Runner ne peut pirater que le fort qui porte le marqueur Bocal.",
+    "{source} : le Runner ne peut pirater que le fort qui porte le pion Bocal.",
   badgeJar: "Bocal",
   tooltipJar:
-    "Marqueur Bocal : seul ce fort peut être piraté jusqu’à un piratage réussi ici.",
+    "Pion Bocal : seul ce fort peut être piraté jusqu’à un piratage réussi ici.",
   statusRunProhibitedUntilTurnEnd:
     "{source} : aucun nouveau piratage de ce fort jusqu’à la fin du tour. Le piratage en cours continue.",
   statusRunProhibited:
@@ -2898,22 +2898,22 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceMulligan: "Faire un mulligan",
   choiceSkip: "Passer",
   choiceDone: "Terminé",
-  choiceConnectionUpkeepTag: "Recevoir une balise",
-  choiceConnectionUpkeepTrash: "Détruire {card}",
+  choiceConnectionUpkeepTag: "Recevoir un tag",
+  choiceConnectionUpkeepTrash: "Effacer {card}",
   choiceConnectionUpkeepPrompt:
-    "Détruisez un contact installé ou recevez une balise. Gagnez ensuite un crédit par paire de contacts installés.",
+    "Effacez un Contact installé ou recevez un tag. Gagnez ensuite un crédit par paire de Contacts installés.",
   actionStoredAccessTrashBank:
-    "Préparer une intrusion au QG ou en R&D (taille de main permanente −2)",
+    "Préparer un piratage du HQ ou de la R&D (taille de main permanente −2)",
   actionStoredAccessTrashRedraw:
     "Mélanger la main à la pile et piocher deux cartes",
   actionStoredAccessTrashRun:
-    "Utiliser l’action préparée pour une intrusion sur {server}",
+    "Utiliser l’action préparée pour un piratage sur {server}",
   actionStoredAccessTrashCurrent:
-    "Détruire gratuitement la carte stockée actuellement consultée",
+    "Effacer gratuitement la carte stockée actuellement consultée",
   actionDistinctFortProgramme:
-    "Préparer des intrusions sur trois forts distincts",
+    "Préparer des piratages sur trois forts distincts",
   actionDistinctFortProgrammeForfeit:
-    "Abandonner les intrusions restantes impossibles",
+    "Abandonner les piratages restants impossibles",
   choicePass: "Passer",
   choicePreventDamagePaid:
     "{card} : payer {credits} {creditUnit} pour prévenir {amount} dégâts",
@@ -2968,14 +2968,14 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptDamageControlInstall:
     "Choisissez la prochaine installation depuis le QG. Restantes : {remaining}.",
   choicePromptSelectiveVirusRemoval:
-    "Choisissez jusqu’à deux marqueurs Virus distincts.",
+    "Choisissez jusqu’à deux pions Virus distincts.",
   choiceSelectiveVirusIceLocation:
     "{location} · position de la glace {position}",
-  choiceSelectiveVirusCounter: "{location} · marqueur Virus {number} {name}",
+  choiceSelectiveVirusCounter: "{location} · pion Virus {number} {name}",
   actionBankHardwareTrashRun:
     "Effacer {hardware} pour gagner une action de piratage",
   actionSpendHardwareTrashRun:
-    "Pirater {server} (action réservée ; sous-routines de dégâts incassables sauf traques)",
+    "Pirater {server} (action réservée ; neutralisation des routines de dégâts interdite, sauf pour les routines de Trace)",
   actionHardwareCostTarget: "un matériel",
   actionMandatoryRunOnly: "{source} : piratage obligatoire sur {server}",
   actionSelectiveVirusAtTurnStart:
@@ -3070,7 +3070,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionTrashSourceAndGain: "Effacer cette carte : gagner {amount} {credits}",
   choicePromptGenericSelectCards: "Choisir des cartes",
   choicePromptTrashRipMarkedPrograms:
-    "Choisissez les programmes installés avec des marqueurs RIP à effacer ({count})",
+    "Choisissez les programmes installés avec des pions RIP à effacer ({count})",
   choicePromptTrashOwnInstalledCards:
     "Choisissez {count} de vos cartes installées à effacer",
   choicePromptUniqueCleanup:
@@ -3405,40 +3405,40 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptPaidBreakCountertrace:
     "Réagir à l’activation payée du brise-glace ?",
   choicePaidBreakCountertracePlay:
-    "Jouer {card} (position {position} du QG, {credits} crédits), traque {trace}",
+    "Jouer {card} (position {position} du HQ, {credits} crédits), Trace {trace}",
   choicePromptPrintedSubroutineMode: "Sous-routine {number} · Choisir un mode",
   actionRootSupportInstall:
-    "Détruire pour installer et activer un Sysop depuis le QG",
+    "Effacer pour installer et rezzer un Sysop depuis le HQ",
   actionRootSupportMove:
-    "Désactiver et déplacer {card} (position {position}) de {from} vers {to}",
+    "Dérezzer et déplacer {card} (position {position}) de {from} vers {to}",
   choicePromptCriticalPath: "Choisir une carte de R&D et mélanger le reste.",
-  choiceCriticalPathTake: "Ajouter {card} au QG",
+  choiceCriticalPathTake: "Ajouter {card} au HQ",
   actionCriticalPathClick:
-    "Fouiller R&D : 1 action + 2 crédits ; aussi 1 point de projet, une défausse aléatoire du QG et une limite de main réduite de 1",
+    "Fouiller R&D : 1 action + 2 crédits ; aussi 1 point d’Agenda, une défausse aléatoire du HQ et une limite de main réduite de 1",
   actionCriticalPathCredits:
-    "Fouiller R&D : 6 crédits ; aussi 1 point de projet, une défausse aléatoire du QG et une limite de main réduite de 1",
+    "Fouiller R&D : 6 crédits ; aussi 1 point d’Agenda, une défausse aléatoire du HQ et une limite de main réduite de 1",
   choicePromptMulticompile:
-    "Planifier jusqu’à cinq copies du QG de même nom à installer et à activer.",
+    "Planifier jusqu’à cinq copies du HQ de même nom à installer et à rezzer.",
   choiceMulticompileCommit:
-    "Confirmer l’installation et l’activation ({count})",
+    "Confirmer l’installation et le rez ({count})",
   choiceMulticompileAdd:
-    "{card} (QG {position}) → {server} : {amount} {credits}",
+    "{card} (HQ {position}) → {server} : {amount} {credits}",
   choicePromptRootSupportInstall:
-    "Détruire la source pour installer et activer un Sysop depuis le QG ?",
-  choicePromptRootSupportRez: "Activer le Sysop déplacé ?",
+    "Effacer cette carte pour installer et rezzer un Sysop depuis le HQ ?",
+  choicePromptRootSupportRez: "Rezzer le Sysop déplacé ?",
   choiceRootSupportInstall:
-    "{card} (QG {position}) → {server} : installer et activer pour {amount} {credits}",
-  choiceRootSupportRez: "Activer pour {amount} {credits}",
+    "{card} (HQ {position}) → {server} : installer et rezzer pour {amount} {credits}",
+  choiceRootSupportRez: "Rezzer pour {amount} {credits}",
   choicePromptCorpPaidRunSubroutine: "Payer pour résoudre cette routine ?",
   choicePromptRunnerBadPublicity:
     "Réagir avant que la Corpo ne reçoive de la mauvaise publicité ?",
   choiceRunnerBadPublicityRez:
-    "Activer {card} dans {server} pour {amount} {credits}",
+    "Rezzer {card} dans {server} pour {amount} {credits}",
   choiceRunnerBadPublicityPrevent:
-    "Payer {amount} {credits} et détruire {sysop} pour prévenir la mauvaise publicité",
+    "Payer {amount} {credits} et effacer {sysop} pour prévenir la mauvaise publicité",
   choicePromptRunnerRandomFortOrJackOut:
-    "Se déconnecter ou poursuivre sur une autre forteresse tirée au sort ?",
-  choiceRandomOtherFort: "Poursuivre sur une autre forteresse tirée au sort",
+    "Se déconnecter ou poursuivre sur un autre fort tiré au sort ?",
+  choiceRandomOtherFort: "Poursuivre sur un autre fort tiré au sort",
   choicePromptPrintedSubroutinePayment:
     "Payer le coût choisi ou terminer le piratage",
   choiceContinueTrace: "Conserver la source ; poursuivre la traque normalement",
@@ -3470,7 +3470,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "{card} : continuer le piratage depuis la glace désignée ou se déconnecter ?",
   choicePayOneCredit: "Payer 1 crédit",
   choiceTakeOneTag: "Prendre 1 tag",
-  choiceRezCardForCredits: "Activer {card} pour {amount} {credits}",
+  choiceRezCardForCredits: "Rezzer {card} pour {amount} {credits}",
   choicePayCredits: "Payer {amount} {credits}",
   choiceUseAbility: "Utiliser la capacité",
   choiceUseAbilityAndTrashSource: "Utiliser la capacité et effacer la source",

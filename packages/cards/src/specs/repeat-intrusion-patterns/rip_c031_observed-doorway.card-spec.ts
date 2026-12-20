@@ -16,12 +16,12 @@ export const cardSpec = {
       de: {
         title: "Überwachter Durchgang",
         rulesText:
-          "→ Beende den Run, falls ein Icebreaker einen RIP-Marker hat.\nNach der Begegnung: Lege 1 RIP-Marker auf jeden hier benutzten Icebreaker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
+          "→ Beende den Run, falls ein Icebreaker einen RIP-Marker hat.\nNach der Begegnung erhält jeder hier eingesetzte Icebreaker 1 RIP-Marker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
       },
       fr: {
         title: "Passage sous surveillance",
         rulesText:
-          "→ Mettez fin au piratage si un brise-glace porte un pion RIP.\nAprès la rencontre, placez 1 pion RIP sur chaque brise-glace utilisé contre cette glace.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+          "→ Mettez fin au piratage si un brise-glace porte un pion RIP.\nAprès la rencontre, placez 1 pion RIP sur chaque brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
       },
     },
   },

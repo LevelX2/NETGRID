@@ -23,7 +23,7 @@ export const cardSpec = {
       fr: {
         title: "Booster Celeritine™",
         rulesText:
-          "Gagnez [6] et lancez un piratage. Une fois ce piratage terminé, rendez [6] à la banque et subissez 1 dégât physique. Ce dégât ne peut pas être prévenu.",
+          "Gagnez [6] et effectuez un piratage. Une fois ce piratage terminé, rendez [6] à la banque et subissez 1 dégât physique. Ce dégât ne peut pas être prévenu.",
       },
     },
   },

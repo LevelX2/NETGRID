@@ -16,12 +16,12 @@ export const cardSpec = {
       fr: {
         title: "Patience",
         rulesText:
-          "Au début de chacun de vos tours, placez 1 crédit de la banque sur Patience.\n2 crédits : neutralisez 1 routine d’une glace. Si vous y parvenez, placez 1 crédit de la banque sur Patience à la fin de ce piratage.\n2 crédits : +3 en force.\nNe dépensez les crédits de Patience que pour l’utiliser. N’utilisez que des crédits de sources Furtivité pour payer son utilisation.",
+          "Au début de chacun de vos tours, placez 1 crédit de la banque sur Patience.\n2 crédits : Neutralisez une routine d’une glace. Si vous y parvenez, placez 1 crédit de la banque sur Patience à la fin de ce piratage.\n2 crédits : +3 en force.\nNe dépensez les crédits de Patience que pour l’utiliser. N’utilisez que des crédits de sources Furtivité pour payer son utilisation.",
       },
       de: {
         title: "Geduld",
         rulesText:
-          "Zu Beginn deines Zuges: Lege 1 Credit aus der Bank darauf.\n2 Credits: Breche 1 ICE-Subroutine. Bei Erfolg: Lege am Ende des Runs 1 Credit aus der Bank darauf.\n2 Credits: +3 Stärke.\nCredits darauf sind nur für dieses Programm. Zahle nur aus Quellen mit Tarnung.",
+          "Lege zu Beginn jedes deiner Züge 1 Credit aus der Bank auf Geduld.\n2 Credits: Brich eine ICE-Subroutine. Gelingt das, lege am Ende des Runs 1 Credit aus der Bank auf Geduld.\n2 Credits: +3 Stärke.\nNutze Credits auf Geduld nur für dieses Programm. Zahle dafür nur mit Credits aus Quellen mit Tarnung.",
       },
     },
   },

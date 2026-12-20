@@ -137,7 +137,7 @@ it.each(
       {
         de: "aus dem Archiv ins HQ genommen",
         en: "moved it from Archives to HQ",
-        fr: "déplacée des Archives vers le QG",
+        fr: "déplacée des Archives vers le HQ",
       }[locale],
     );
   },

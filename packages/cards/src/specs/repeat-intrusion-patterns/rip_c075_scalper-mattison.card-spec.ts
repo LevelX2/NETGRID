@@ -16,12 +16,12 @@ export const cardSpec = {
       de: {
         title: "Scalper Mattison",
         rulesText:
-          "Nur im Nebenfort.\nGerezzt verbietet Scalper dem Runner, andere Karten in/an diesem Fort zu trashen, auch im Run, der ihn trasht.\nTrasht ihn der Runner, gehen Karten mit Entwicklungsmarkern im Fort zurück ins HQ.",
+          "Installiere diese Karte nur in einem Neben-Datenfort.\nSolange Scalper Mattison gerezzt ist, darf der Runner keine anderen Karten in oder an diesem Fort trashen. Das gilt auch für den Run, in dem er Scalper Mattison trasht. Trasht er ihn, nimm alle Karten mit Entwicklungsmarkern aus diesem Fort ins HQ zurück.",
       },
       fr: {
         title: "Scalper Mattison",
         rulesText:
-          "Fort secondaire uniquement. Tant que l’Extension Scalper Mattison est rezzée, le Runner ne peut pas effacer d’autres cartes dans ou sur ce fort, même pendant le piratage au cours duquel il efface cette carte. S’il efface cette carte, renvoyez toutes les cartes avancées à l’intérieur de ce fort dans le HQ.",
+          "N’installez cette carte que dans un fort secondaire.\nTant que Scalper Mattison est rezzé, le Runner ne peut effacer aucune autre carte dans ou sur ce fort, même pendant le piratage où il efface Scalper Mattison. S’il l’efface, renvoyez dans le HQ toutes les cartes de ce fort portant des pions Avancement.",
       },
     },
   },

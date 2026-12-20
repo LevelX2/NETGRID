@@ -77,7 +77,7 @@ it.each(
       {
         de: "1 Deus-Marker entfernt",
         en: "Removed 1 Deus counter",
-        fr: "1 marqueur Deus retiré",
+        fr: "1 pion Deus retiré",
       }[locale],
     );
     expect(html).toContain(
