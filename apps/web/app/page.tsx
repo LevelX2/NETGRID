@@ -2285,6 +2285,7 @@ function GamePage({
   });
   const {
     startNextSeriesGame,
+    forfeitBetweenGames,
     cancelMatchLifecycle,
     completeLobbyCancellation,
     cancelPracticeLobby,
@@ -2325,7 +2326,9 @@ function GamePage({
     if (
       lobby?.matchStatus === "cancelled" &&
       lobby.lifecycleResult &&
-      lobby.lifecycleResult.actorSide !== lobby.side
+      (lobby.lifecycleResult.actorSide !== lobby.side ||
+        lobby.lifecycleResult.reason === "series_forfeit" ||
+        lobby.lifecycleResult.reason === "series_timeout")
     )
       completeLobbyCancellation();
   }, [lobby, completeLobbyCancellation]);
@@ -4186,6 +4189,7 @@ function GamePage({
                 if (resultKey) setDismissedResultKey(resultKey);
               }}
               onNewMatch={returnToMatchCreation}
+              onForfeitSeries={forfeitBetweenGames}
               {...(payload?.isPublic
                 ? {
                     onReplay: () =>

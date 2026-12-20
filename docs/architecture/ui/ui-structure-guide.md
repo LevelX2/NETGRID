@@ -940,9 +940,14 @@ eine weitere Bestätigung. Beim letzten Spiel weist der Dialog auf die
 Punktewertung bei alleiniger Spielaufgabe hin. Eine laufende Serie zeigt
 den Zwischenstand, eine durch Aufgabe beendete Serie den Grund und den Sieger.
 
-„Serie verlassen“ öffnet bei verfügbarem Folgespiel den gemeinsamen
+„Matchserie aufgeben“ öffnet bei verfügbarem Folgespiel den gemeinsamen
 Bestätigungsdialog über dem Ergebnisfenster. Die Ergebnisaktionen sind während
-der Abfrage gesperrt. Beim Abbrechen kehrt der Fokus zu „Serie verlassen“ zurück.
+der Abfrage gesperrt. Beim Abbrechen kehrt der Fokus zur Schaltfläche zurück.
+Die Bestätigung gibt dem Gegenüber den Seriensieg. Sobald ein Mensch das
+Folgespiel öffnet, zeigen die Wartelobby und das Ergebnis des Gegenübers
+die Uhrzeit für den Beitritt an. Beide können die Serie weiterhin aufgeben.
+Bei Ablauf der fünf Minuten sieht der wartende Spieler den Grund für seinen
+Seriensieg. Die andere Seite sieht den Sieger im Ergebnisfenster.
 
 [useShellBackgrounds](../../../apps/web/features/app-shell/useShellBackgrounds.ts)
 lädt das Startmotiv und nach dem Einlesen der Einstellungen das gewählte
