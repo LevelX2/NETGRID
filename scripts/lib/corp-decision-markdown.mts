@@ -1288,6 +1288,61 @@ function scoreRoute(w: W, p: W["proposals"][number]) {
     .join(" · ");
 }
 
+function showProtectionDraws(w: W, lines: string[]) {
+  if (!w.protectionDraws.length) return;
+  lines.push(
+    "",
+    "**Karte für den Schutz einer Agenda suchen**",
+    "",
+    "Der Zähler umfasst mögliche ICE, die in aktivem Zustand den modellierten Zugriff am Ziel senken. Einbau, Bezahlbarkeit und ausreichender Schutz bleiben offen. Die Deckreihenfolge ist unbekannt.",
+    "",
+    "| Aktion und Ziel | HQ nach Ziehen | Freie Klicks danach | Für Wertung gebunden | Geeignete ICE in F&E laut Suche | Abgleich mit sichtbaren Zonen | Weg zur Auswahl |",
+    "|---|---:|---|---|---|---|---|",
+    ...w.protectionDraws.map((d) => {
+      const state =
+        d.option !== null
+          ? "#" + d.option + (d.selected ? " gewählt" : " vorgelegt")
+          : !d.present
+            ? "Vor dem Angebot entfallen"
+            : d.sameCommand
+              ? "Gleicher Befehl für anderen Auftrag"
+              : "Im Plan, außerhalb der Auswahl";
+      const stock =
+        d.inventory === "confirmed"
+          ? "bestätigt"
+          : d.inventory === "disagrees"
+            ? "abweichend (" + d.reconciled + ")"
+            : "offen";
+      return (
+        "| " +
+        cell(action(w, d.action)) +
+        " · " +
+        cell(d.fort) +
+        " | " +
+        d.handAfter +
+        " / " +
+        d.capacity +
+        (d.cleanup ? " · Abbau nötig" : "") +
+        " | " +
+        d.clicksAvailable +
+        (d.sameTurn ? " · Einbau zeitlich möglich" : " · erst später") +
+        " | " +
+        d.hardClicks +
+        " Klicks, " +
+        d.creditReserve +
+        " Credits | " +
+        d.suitable +
+        " von " +
+        d.remaining +
+        " | " +
+        stock +
+        " | " +
+        state +
+        " |"
+      );
+    }),
+  );
+}
 function details(
   w: W,
   hand?: HandReview,
@@ -1312,6 +1367,7 @@ function details(
     "",
   ];
   if (d) explainChoice(w, d, lines, linear);
+  showProtectionDraws(w, lines);
   if (hand?.index === w.index) showHand(w, hand, lines);
   if (development?.index === w.index) showDevelopment(w, development, lines);
   showAgendaWindows(w, lines);

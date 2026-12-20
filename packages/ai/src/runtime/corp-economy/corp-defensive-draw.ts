@@ -101,8 +101,33 @@ export type CorpMissingConcreteScoreDefenseDrawNeedInput = Readonly<{
   deterministicParentContinuationActionId?: string;
 }>;
 
+// Private simulator observation. These are the facts of this scan before
+// drawing, never a quote for a future installation or a glimpse of R&D.
+export type CorpScoreDrawObservation = {
+  version: number;
+  action: string;
+  project: string;
+  need: string;
+  fort: string;
+  clicks: number;
+  drawClicks: number;
+  hardClicks: number;
+  creditReserve: number;
+  exposed: boolean;
+  hand: number;
+  capacity: number;
+  cards: number;
+  net: number;
+  sameTurn: boolean;
+  cleanup: boolean;
+  remaining: number;
+  suitable: number;
+  reconciled: number | null;
+};
+
 export function corpMissingConcreteScoreDefenseDrawNeed(
   args: CorpMissingConcreteScoreDefenseDrawNeedInput,
+  observations?: CorpScoreDrawObservation[],
 ): CorpScoreDefenseDrawNeed | undefined {
   const {
     input,
@@ -220,6 +245,38 @@ export function corpMissingConcreteScoreDefenseDrawNeed(
     targetDensity.remainingSuitableIceDensity <= 0
   ) {
     return undefined;
+  }
+  if (observations) {
+    // Independently reconcile the deck balance with the visible zones.
+    // A missing or divergent inventory must stay distinguishable.
+    const inventory = knownCorpRdDefinitionCounts(input);
+    const ids = new Set(targetDensity.suitableDefinitionIds);
+    observations.push({
+      version: stateVersion,
+      action: action.actionId,
+      project: protectionNeed.parentProjectId,
+      need: protectionNeed.needId,
+      fort: protectionNeed.targetServerId,
+      clicks,
+      drawClicks: exactClickCost,
+      hardClicks: hardClickReserve,
+      creditReserve: protectionNeed.baseline.totalScoreReserveCredits,
+      exposed: exposedAgendaParent,
+      hand: handCount,
+      capacity: maxHandSize,
+      cards: exactDrawCount,
+      net: drawActionProjection.netHandDelta,
+      sameTurn: sameTurnFollowupAvailable,
+      cleanup: cleanupReplacementDraw,
+      remaining: targetDensity.remainingDeckCount,
+      suitable: targetDensity.remainingSuitableIceCount,
+      reconciled: inventory
+        ? [...inventory].reduce(
+            (n, [id, copies]) => n + (ids.has(id) ? copies : 0),
+            0,
+          )
+        : null,
+    });
   }
   return {
     needId: `score-defense-draw:${protectionNeed.needId}:${action.actionId}`,
