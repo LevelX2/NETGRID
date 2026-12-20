@@ -23,6 +23,90 @@ type Receipt = NonNullable<
 
 type Preview = NonNullable<Frame["observation"]>["previews"][number];
 
+function explainAgendaAfterIce(
+  c: Receipt,
+  observation: NonNullable<Frame["observation"]>,
+) {
+  const projects = c.agendaAfterIce!;
+  if (
+    !c.values ||
+    c.paths ||
+    !projects.length ||
+    new Set(projects.map((p) => p.option)).size !== projects.length
+  )
+    throw Error("corp_explanation:agenda_after_ice_receipt");
+  return projects.map((row) => {
+    const o = c.options[row.option];
+    const binding = c.bindings[row.option];
+    const action = observation.legal.find((a) => a.action === binding?.action);
+    const siblings = observation.previews.filter(
+      (p) => p.option === row.option,
+    );
+    const branch = siblings.filter(
+      (p) =>
+        p.path[0] === "install_card" &&
+        p.path[1] === "install_card" &&
+        p.followUps[0]?.source === row.agenda &&
+        p.followUps[0].server === row.fort,
+    );
+    const direct = branch.filter((p) => p.path.length === 2);
+    const first = direct[0];
+    const winner = siblings.filter((p) => p.preferred).at(-1);
+    const refused =
+      row.reason !== "not_projected" &&
+      row.reason !== "already_ranked" &&
+      !row.extra;
+    if (
+      !binding ||
+      !row.need ||
+      binding.need !== row.need ||
+      binding.site !== row.requested ||
+      action?.type !== "install_card" ||
+      action.card !== row.iceTitle ||
+      action.site !== row.requested ||
+      !row.fort ||
+      !row.title ||
+      (row.requested !== "new_remote" && row.requested !== row.fort) ||
+      !row.ice ||
+      !row.agenda ||
+      row.ice === row.agenda ||
+      o?.role !== "score" ||
+      o.provider !== "defense" ||
+      o.defense?.kind !== row.kind ||
+      o.score?.points !== row.points ||
+      !!o.score?.afterDefense !== row.quoted ||
+      o.outlook?.steps[0]?.type !== "install_card" ||
+      row.extra !== (row.reason === null) ||
+      direct.length !== Number(row.reason !== "not_projected") ||
+      (row.reason === "not_projected" && branch.length > 0) ||
+      (refused &&
+        (first?.stop !== row.reason ||
+          first?.value !== null ||
+          !o.outlook.review?.refused.some(
+            (r) =>
+              r.type === "install_card" &&
+              r.depth === 2 &&
+              r.provider === "score" &&
+              r.reason === row.reason,
+          ))) ||
+      (row.extra &&
+        (first?.stop === "no_continuation_rank" ||
+          (first?.stop === "budget" && !o.outlook.limited)))
+    )
+      throw Error("corp_explanation:agenda_after_ice_binding");
+    const measured = branch.filter(
+      (p) => p.stop === "turn_complete" && !!p.position?.after.attack,
+    );
+    return {
+      ...row,
+      stop: first?.stop ?? null,
+      measured: measured.length,
+      retained: !!winner && branch.includes(winner),
+      limited: o.outlook.limited,
+    };
+  });
+}
+
 // The preview selects one continuation per offer before the common
 // evaluator runs. Compare siblings of that offer only. A preview marked
 // preferred may have been superseded later in the same search.
@@ -383,6 +467,9 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
   return {
     block: c.block,
     evaluated: !!values,
+    ...(c.agendaAfterIce
+      ? { agendaAfterIce: explainAgendaAfterIce(c, w.observation!) }
+      : {}),
     paths: expanded?.paths ?? null,
     linear:
       linear && input

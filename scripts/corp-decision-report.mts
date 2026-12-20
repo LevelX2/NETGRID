@@ -43,6 +43,7 @@ assert(
 const measuredAt = readIndex("--measured-at");
 const fixedAt = readIndex("--linear-at");
 const endingsAt = readIndex("--linear-search-at");
+const agendaAt = readIndex("--agenda-after-ice-at");
 assert(
   fixedAt === undefined || endingsAt === undefined,
   "corp_report:multiple_linear_modes",
@@ -57,10 +58,15 @@ const [file, limit] = args;
 assert(
   file &&
     args.length <= 2 &&
+    (agendaAt === undefined ||
+      (!standard &&
+        !fundingPurposes &&
+        measuredAt === undefined &&
+        linearAt === undefined)) &&
     (measuredAt === undefined || (!standard && !fundingPurposes)) &&
     (linearAt === undefined ||
       (!standard && !fundingPurposes && measuredAt === undefined)),
-  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz> [actions] [--standard | --funding-purposes | --funded-installations | --measured-at index | --linear-at index | --linear-search-at index] [--hand-at index] [--development-at index]",
+  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz> [actions] [--standard | --funding-purposes | --funded-installations | --measured-at index | --linear-at index | --linear-search-at index | --agenda-after-ice-at index] [--hand-at index] [--development-at index]",
 );
 const bytes = readFileSync(file);
 const source = JSON.parse(
@@ -79,6 +85,11 @@ for (const key of [
     "corp_report:invalid_start",
   );
 const actions = limit === undefined ? maxActions : Number(limit);
+assert(
+  agendaAt === undefined ||
+    (Number.isSafeInteger(agendaAt) && agendaAt < actions),
+  "corp_report:agenda_index",
+);
 assert(
   linearAt === undefined ||
     (Number.isSafeInteger(linearAt) && linearAt < actions),
@@ -121,6 +132,7 @@ function run(
   focus?: number,
   measure?: number,
   linear = false,
+  agendaAfterIceAt?: number,
 ) {
   let initial: Capture["stateBefore"] | undefined;
   let capture: Capture | undefined;
@@ -134,6 +146,7 @@ function run(
       : undefined
     : {
         ...G2_REFERENCE,
+        ...(agendaAfterIceAt === undefined ? {} : { agendaAfterIceAt }),
         ...(linear && endingsAt !== undefined ? { endingsAt } : {}),
         ...(measure !== undefined ? { measuredAt: measure } : {}),
         ...(split ? { fundingPurposes: true as const } : {}),
@@ -256,6 +269,7 @@ const baseline = run(
   undefined,
   measuredAt,
   linearAt !== undefined,
+  agendaAt,
 ).control;
 const {
   game,
@@ -273,6 +287,7 @@ const {
   handAt ?? developmentAt,
   measuredAt,
   linearAt !== undefined,
+  agendaAt,
 );
 assert.equal(control, baseline, "corp_report:decision_drift");
 const windows = explainCorpDecisions(batch);
@@ -446,7 +461,7 @@ function fundingComparison() {
 const comparison = fundingPurposes ? fundingComparison() : undefined;
 // This trial starts a new trajectory. Bind the input and the actual
 // command at the intervention, never compare later indices as pairs.
-function comparisonAt(index: number, kind: "linear" | "measured") {
+function comparisonAt(index: number, kind: "linear" | "measured" | "agenda") {
   const reference = run(true, false);
   const prior = explainCorpDecisions(reference.batch);
   const old = prior.find((w) => w.index === index);
@@ -477,14 +492,16 @@ function comparisonAt(index: number, kind: "linear" | "measured") {
       w.features,
       w.hand,
       w.observation.legal,
-      w.observation.previews,
+      ...(kind === "agenda" ? [] : [w.observation.previews]),
       ...(kind === "measured" ? [w.observation.scoring] : []),
       c.index,
       c.version,
       c.reference,
-      c.paths?.measured
-        ? c.options.map((o, i) => ({ ...o, outlook: c.paths!.original[i]! }))
-        : c.options,
+      kind === "agenda"
+        ? c.options.map(({ outlook: _outlook, ...o }) => o)
+        : c.paths?.measured
+          ? c.options.map((o, i) => ({ ...o, outlook: c.paths!.original[i]! }))
+          : c.options,
       c.bindings,
       c.rejected,
       ...(kind === "measured" ? [c.values] : []),
@@ -505,6 +522,106 @@ const outcome = (g: typeof game) => ({
   winner: g.winner,
   finalHash: g.finalStateHash,
 });
+function agendaComparison(index: number) {
+  const { reference, old, active, input } = comparisonAt(index, "agenda");
+  const b = old.decision!,
+    d = active.decision!;
+  const rows = d.agendaAfterIce;
+  assert(
+    rows?.length &&
+      !b.agendaAfterIce &&
+      !b.paths &&
+      !d.paths &&
+      windows.filter((w) => w.decision?.agendaAfterIce).length === 1,
+    "corp_report:agenda_window",
+  );
+  const before = old.observation.previews;
+  const after = active.observation.previews;
+  const preserved = before.filter((p) => p.value !== null);
+  const visited = after.filter((p) => p.value !== null);
+  assert.deepEqual(
+    visited.slice(0, preserved.length),
+    preserved,
+    "corp_report:agenda_displaced",
+  );
+  const nodes = (batch: CorpStrategyBatch) =>
+    batch.windows
+      .find((w) => w.index === index)!
+      .domain!.search.strategicChoice!.options.reduce(
+        (n, o) => n + o.outlook!.nodes,
+        0,
+      );
+  const originalNodes = nodes(reference.batch),
+    totalNodes = nodes(batch);
+  assert(
+    totalNodes >= originalNodes && totalNodes <= 24,
+    "corp_report:agenda_budget",
+  );
+  const projects = rows.map((row) => {
+    const first = before.filter(
+      (p) =>
+        p.option === row.option &&
+        p.path.length === 2 &&
+        p.path[1] === "install_card" &&
+        p.followUps[0]?.source === row.agenda &&
+        p.followUps[0].server === row.fort,
+    );
+    if (row.reason === "not_projected")
+      assert(!first.length, "corp_report:agenda_offer");
+    else {
+      assert(first.length === 1, "corp_report:agenda_project");
+      if (row.reason !== "already_ranked")
+        assert(
+          first[0]!.stop === "no_continuation_rank" && first[0]!.value === null,
+          "corp_report:agenda_rank",
+        );
+    }
+    return { ...row, originalStop: first[0]?.stop ?? null };
+  });
+  const changed = old.execution.action !== active.execution.action;
+  assert(
+    changed === (commands[index] !== reference.commands[index]) &&
+      changed === (old.execution.hash !== active.execution.hash),
+    "corp_report:agenda_execution",
+  );
+  const first = commands.findIndex((v, i) => v !== reference.commands[i]);
+  const firstDifferentCommand =
+    first >= 0
+      ? first
+      : commands.length < reference.commands.length
+        ? commands.length
+        : null;
+  if (firstDifferentCommand === null)
+    assert.deepEqual(
+      game.actionSequence.map((s) => s.stateHashAfter),
+      reference.game.actionSequence.map((s) => s.stateHashAfter),
+      "corp_report:agenda_hash",
+    );
+  const projection = (o: (typeof d.options)[number]) =>
+    hash([o.projected, o.stop, o.after]);
+  return {
+    index,
+    input,
+    projects,
+    originalNodes,
+    totalNodes,
+    referenceControl: reference.control,
+    referenceExecution: old.execution,
+    referenceSelected: b.selected,
+    selected: d.selected,
+    referenceValues: b.options.map((o) => o.value!),
+    activeValues: d.options.map((o) => o.value!),
+    referencePaths: b.options.map((o) => o.projected),
+    changedPlan: b.selected !== d.selected,
+    changed,
+    changedProjection: b.options.flatMap((o, i) =>
+      projection(o) === projection(d.options[i]!) ? [] : [i],
+    ),
+    firstDifferentCommand,
+    reference: outcome(reference.game),
+    experiment: outcome(game),
+  };
+}
 function linearComparison(index: number) {
   const { reference, old, active, input } = comparisonAt(index, "linear");
   const b = old.decision!,
@@ -647,6 +764,7 @@ function measuredComparison(index: number) {
 const measured =
   measuredAt === undefined ? undefined : measuredComparison(measuredAt);
 const linear = linearAt === undefined ? undefined : linearComparison(linearAt);
+const agenda = agendaAt === undefined ? undefined : agendaComparison(agendaAt);
 // Compare the historical state hashes only after the current runs have
 // finished. The first deviation ends the shared historical prefix.
 function archiveComparison() {
@@ -690,6 +808,7 @@ const report = {
   ...(comparison ? { comparison } : {}),
   ...(measured ? { measured } : {}),
   ...(linear ? { linear } : {}),
+  ...(agenda ? { agenda } : {}),
   windows,
 };
 const markdown = renderCorpDecisions(report);

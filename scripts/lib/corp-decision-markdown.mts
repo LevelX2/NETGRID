@@ -76,6 +76,10 @@ const labels: Record<string, string> = {
   uncertified: "Unbestätigt",
   unresolved: "Offen",
   corp_score_protection_required: "Schutz erforderlich",
+  corp_recently_compromised_score_remote_requires_reprotection:
+    "Das kürzlich angegriffene Fort braucht erneut Schutz",
+  already_ranked: "Bereits in der ursprünglichen Suche berücksichtigt",
+  not_projected: "Keine passende Folgeaktion der Engine",
   corp_last_click_score_install_deferred:
     "Einbau am letzten Klick zurückgestellt",
   prepared_install: "Vorbereiteter Ort bevorzugt",
@@ -1605,6 +1609,74 @@ function fundingSection(c: FundingComparison) {
     "",
   ];
 }
+type AgendaComparison = {
+  index: number;
+  projects: NonNullable<D["agendaAfterIce"]>;
+  originalNodes: number;
+  totalNodes: number;
+  referenceValues: number[];
+  activeValues: number[];
+  referenceSelected: number;
+  selected: number;
+  firstDifferentCommand: number | null;
+};
+function agendaSection(a: AgendaComparison) {
+  return [
+    "## Agenda nach dem eigenen ICE bei [Aktion " +
+      a.index +
+      "](#aktion-" +
+      a.index +
+      ")",
+    "",
+    "Der Kontrolllauf mit B bestätigt denselben Ausgangszustand und dieselben gebundenen Angebote. Die Suche behält alle ursprünglich bewerteten Schritte in ihrer Reihenfolge. Sie verwendet jetzt " +
+      a.totalNodes +
+      " von 24 Übergängen, vorher waren es " +
+      a.originalNodes +
+      ".",
+    "",
+    "| Angebot | ICE und Fort | Geschützte Agenda | Schutz vorher kalkuliert | Erneute Prüfung nach dem Einbau | Messbare Zugenden | Für das Angebot behalten | Wert B → Versuch |",
+    "|---|---|---|---|---|---:|---|---|",
+    ...a.projects.map(
+      (p) =>
+        "| #" +
+        p.option +
+        " | " +
+        cell(p.iceTitle) +
+        " · " +
+        cell(p.requested === p.fort ? p.fort : p.requested + " → " + p.fort) +
+        " | " +
+        cell(p.title) +
+        " (" +
+        p.points +
+        ") | " +
+        (p.quoted ? "ja" : "nein") +
+        " | " +
+        cell(p.extra ? "zugelassen · " + label(p.stop!) : label(p.reason!)) +
+        " | " +
+        p.measured +
+        " | " +
+        (p.retained ? "ja" : "nein") +
+        " | " +
+        a.referenceValues[p.option] +
+        " → " +
+        a.activeValues[p.option] +
+        " |",
+    ),
+    "",
+    "B wählt #" +
+      a.referenceSelected +
+      ", der Versuch #" +
+      a.selected +
+      ". " +
+      (a.firstDifferentCommand === null
+        ? "Bis zum Ende des Abschnitts bleiben Befehle und Zustandsprüfsummen gleich."
+        : "Der erste abweichende Befehl liegt bei Aktion " +
+          a.firstDifferentCommand +
+          ".") +
+      " Die Spalte zum Behalten beschreibt die Vorschau. Die KI prüft die Ausführung im nächsten Entscheidungsfenster erneut.",
+    "",
+  ];
+}
 export function renderCorpDecisions(d: {
   standard: boolean;
   hand?: HandReview;
@@ -1613,6 +1685,7 @@ export function renderCorpDecisions(d: {
   version: string;
   actions: number;
   comparison?: FundingComparison;
+  agenda?: AgendaComparison;
   linear?: {
     index: number;
     schema: string;
@@ -1655,6 +1728,7 @@ export function renderCorpDecisions(d: {
       : "Die Läufe mit und ohne Diagnose stimmen bei Befehlen, Bewertungsdaten, Bindungen und Zustandsprüfsummen überein. Replays geprüft.",
     "",
     ...(d.comparison ? fundingSection(d.comparison) : []),
+    ...(d.agenda ? agendaSection(d.agenda) : []),
     ...(d.linear
       ? [
           "**Einmaliger linearer Vergleich bei [Aktion " +

@@ -2094,6 +2094,96 @@ describe("Corp strategic offer comparison before commitment", () => {
     explainDecisions: true,
   } as const;
   it(
+    "rechecks only the bound agenda in the physical fort opened by its own ICE",
+    { timeout: 120000 },
+    () => {
+      const decks = {
+        corp: deck("standard_corp_ivory_bastion"),
+        runner: deck("standard_runner_trq25_p2r_1"),
+      };
+      const probe = (experiment: CorpStrategyExperiment) =>
+        run(experiment, "corp-ice-project-32", decks, 36);
+      const reference = probe(measuredConfig);
+      const trial = probe({ ...measuredConfig, agendaAfterIceAt: 32 });
+      expect(trial.game.actionSequence).toEqual(reference.game.actionSequence);
+      const b = reference.choices.find((c) => c.index === 32)!;
+      const c = trial.choices.find((t) => t.index === 32)!;
+      expect(trial.choices.filter((t) => t.agendaAfterIce)).toEqual([c]);
+      expect(b.agendaAfterIce).toBeUndefined();
+      expect(c.bindings).toEqual(b.bindings);
+      expect(b.values).toEqual([-8, -9, -4]);
+      expect(c.values).toEqual([-8, -9, 28]);
+      expect(c.paths).toBeUndefined();
+      expect(c.selected).toBe(2);
+      const w = explainCorpDecisions(trial.batch).find((t) => t.index === 32)!;
+      expect(w.decision!.agendaAfterIce).toMatchObject([
+        {
+          option: 2,
+          agenda: "c2o6",
+          ice: "c2s5",
+          fort: "r1",
+          requested: "new_remote",
+          points: 4,
+          quoted: true,
+          extra: true,
+          reason: null,
+          stop: "expanded",
+          measured: 2,
+          retained: true,
+        },
+      ]);
+      expect(w.observation.previews).toContainEqual(
+        expect.objectContaining({
+          option: 2,
+          path: ["install_card", "install_card"],
+          followUps: [{ source: "c2o6", server: "new_remote" }],
+          stop: "no_continuation_rank",
+        }),
+      );
+      const previous = reference.batch.windows.find((t) => t.index === 32)!
+        .observation!.previews;
+      const priced = previous.filter((p) => p.value !== null);
+      expect(
+        w.observation.previews
+          .filter((p) => p.value !== null)
+          .slice(0, priced.length),
+      ).toEqual(priced);
+      expect(
+        c.options.reduce((n, o) => n + o.outlook!.nodes, 0),
+      ).toBeLessThanOrEqual(24);
+      expect(
+        trial.batch.positionReviews!.filter((r) => r.origin === 32),
+      ).toMatchObject([
+        {
+          index: 33,
+          type: "install_card",
+          source: "c2o6",
+          target: "r1",
+          reason: "continued",
+          matched: true,
+        },
+        { index: 34, type: "advance_card", reason: "priority", matched: true },
+      ]);
+      c.agendaAfterIce![0]!.fort = "r2";
+      expect(() => explainCorpDecisions(trial.batch)).toThrow(
+        "corp_explanation:agenda_after_ice_binding",
+      );
+    },
+  );
+  it("rejects conflicting and unreachable checks after ICE", () => {
+    for (const patch of [
+      { agendaAfterIceAt: NaN },
+      { agendaAfterIceAt: 3, endingsAt: 3 },
+      { agendaAfterIceAt: 3, measuredAt: 3 },
+    ] as const)
+      expect(() => run({ ...measuredConfig, ...patch })).toThrow(
+        "corp_strategy:experiment_config",
+      );
+    expect(() => run({ ...measuredConfig, agendaAfterIceAt: 4 })).toThrow(
+      "corp_agenda_followup:unavailable_choice",
+    );
+  });
+  it(
     "binds every measured sibling to one original offer and keeps the held path on equal scores",
     { timeout: 120000 },
     () => {

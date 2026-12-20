@@ -581,6 +581,13 @@ export function createCorpStrategyRecorder(
             ?.search.strategicChoice?.paths?.measured
         )
           throw Error("corp_endings:unavailable_choice");
+        if (
+          experiment.mode === "evaluate" &&
+          experiment.agendaAfterIceAt !== undefined &&
+          !windows.find((w) => w.index === experiment.agendaAfterIceAt)?.domain
+            ?.search.strategicChoice?.agendaAfterIce?.length
+        )
+          throw Error("corp_agenda_followup:unavailable_choice");
       }
       return {
         schema: "corp-strategy-v8" as const,
