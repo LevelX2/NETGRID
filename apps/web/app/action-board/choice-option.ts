@@ -564,6 +564,16 @@ function specificOptionLabel(data: OptionContext): string | undefined {
       return corpInstallOption(data);
     case "corp_archives_root_rez":
       return corpArchivesRootRezOption(data);
+    case "ice_reserve_prepare_hq_or_archives": {
+      const zone = metadata?.iceReserveSourceZone;
+      if (!cardTitle || (zone !== "hq" && zone !== "archives"))
+        throw Error("ice_reserve_prepare_source_binding_missing");
+      return actionPresentationText(
+        locale,
+        zone === "hq" ? "actionPrepareIceReserveHq" : "actionPrepareIceReserve",
+        { card: cardTitle },
+      );
+    }
     case "ice_reserve_prepare":
       if (!cardTitle) throw Error("ice_reserve_prepare_title_missing");
       return actionPresentationText(locale, "actionPrepareIceReserve", {

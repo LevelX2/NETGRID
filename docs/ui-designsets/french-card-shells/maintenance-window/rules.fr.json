@@ -216,9 +216,6 @@
   "maintenance_window_mw-c68": {
     "rulesText": "Tant que cet Agenda est dans la zone de score de la Corpo, la Corpo a la capacité suivante :\n1 action : Gagnez 2 crédits."
   },
-  "maintenance_window_mw-c69": {
-    "rulesText": "Lorsque vous marquez cet Agenda, vous pouvez y placer jusqu’à 2 glaces des Archives, face visible, comme pièces de rechange.\nCes pièces ne sont pas installées ; leurs capacités sont inactives.\nTant que cet Agenda est dans votre zone de score, au début de votre tour, vous pouvez installer 1 de ses pièces sans action supplémentaire. Réduisez son coût d’installation de 2 crédits, jusqu’à un minimum de 0.\nSi cet Agenda quitte votre zone de score, placez ses pièces restantes face visible dans les Archives."
-  },
   "maintenance_window_mw-c70": {
     "rulesText": "Vous pouvez avancer cette carte avant ou après son rez. Lorsque le Runner accède à cette carte installée, vous pouvez en retirer tous les pions Avancement, même si elle n’est pas rezzée. Le Runner perd jusqu’à 2 crédits par pion retiré.\n\n1 action : Défaussez 1 glace du HQ et gagnez 3 crédits."
   },

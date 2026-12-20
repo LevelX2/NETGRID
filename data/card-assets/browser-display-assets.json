@@ -5556,19 +5556,19 @@
             "title": {
               "de": "Reservehalle Delta",
               "en": "Delta Reserve Hall",
-              "fr": "Delta Reserve Hall"
+              "fr": "Halle de réserve Delta"
             },
             "en": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c69-en-4345ca69aa26e9c0.webp",
-              "sha256": "4345ca69aa26e9c03d6715f26556c2b2ef0eb6aeda0ff7f505aee3ff77950a7c"
+              "file": "generated-maintenance-window/maintenance_window_mw-c69-en-64c2e5daeece557d.webp",
+              "sha256": "64c2e5daeece557df931c8c4970126524870e9c553f968cc091c4c5de0832d4c"
             },
             "de": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c69-de-374762d6871a5676.webp",
-              "sha256": "374762d6871a56765533ebbf2123a9e10907fae6c06953b3698575d12ce26a3d"
+              "file": "generated-maintenance-window/maintenance_window_mw-c69-de-42fc200f2ba129a9.webp",
+              "sha256": "42fc200f2ba129a9536076e16d60268ce1751e4dc98d12fd8a65ec7f97e59a03"
             },
             "fr": {
-              "file": "generated-maintenance-window/maintenance_window_mw-c69-fr-fe589d34c4c9e335.webp",
-              "sha256": "fe589d34c4c9e335892787ba5237ee76030255c6102879a1a22c9ca4cd86b11a"
+              "file": "generated-maintenance-window/maintenance_window_mw-c69-fr-0f37d4d48aec8e84.webp",
+              "sha256": "0f37d4d48aec8e84c3b47a1d73d9ab5c51135319406de0093f1682d081a2134a"
             }
           },
           {

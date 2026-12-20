@@ -885,14 +885,14 @@
       "cardDefinitionId": 1243,
       "printingId": "maintenance_window_mw-c69",
       "collectorNumber": "MW-C69",
-      "title": "Delta Reserve Hall",
+      "title": "Halle de réserve Delta",
       "art": "data/card-assets/french-card-shells/maintenance-window/art/maintenance_window_mw-c69.png",
       "artSHA256": "28f1029db0edd40a77a8042058ba08fb8f4c66015017b3093866f0de5e4adff9",
-      "frenchRulesSHA256": "e5d9d3bdd3e648a67c1a4e61098261246f0f7594817ae08e4c532e7187b5b649",
-      "printedSpecSHA256": "8b9a2a58f2fe737fc302f1cb36dacd58963d944b8991605cd84b850015a90f12",
+      "frenchRulesSHA256": "30f8eadc4ff849269cf84698f3a11834fc48348e61bd24a990cdc0264451378e",
+      "printedSpecSHA256": "ff1dc2f218d64df561b1e397a9b27754925ff2d67e950079e7ffa1785645cd04",
       "file": "maintenance_window_mw-c69-fr-sans-titre.webp",
-      "sha256": "16b4366d32e7e48fe75d9857555a1347cd7793f9840883dcfc5e419162fc0df0",
-      "ruleFont": 28
+      "sha256": "2428e958cf69ed9836ac92bae6c91f6f7728b1eefc540f5b7176e5f8f4709167",
+      "ruleFont": 28.5
     },
     {
       "cardDefinitionId": 1245,

@@ -103,6 +103,30 @@ export function currentIceReserveQuote(
         ))
     )
       return fail();
+    if (q.context === "score_prepare") {
+      const zone = t.sourceZone;
+      const option = choice!.options.find((o) => o.id === t.optionId);
+      if (
+        (zone !== "hq" && zone !== "archives") ||
+        option?.metadata?.iceReserveSourceZone !== zone ||
+        option.value !== t.targetId
+      )
+        return fail();
+      const contents =
+        zone === "hq"
+          ? input.playerView.own.gripOrHq
+          : input.playerView.own.heapOrArchives;
+      if (
+        !contents.some(
+          (c) =>
+            c.known &&
+            c.type === "ice" &&
+            c.instanceId === t.targetId &&
+            c.definitionId === t.targetDefinitionId,
+        )
+      )
+        return fail();
+    } else if (t.sourceZone !== undefined) return fail();
     if (t.complete) {
       if (
         ![
@@ -363,21 +387,43 @@ export function currentCorpIceReserveSelection(input: AiDecisionInput) {
   const q = currentIceReserveQuote(input, action);
   if (!q || !["resolve", "score_prepare", "turn_install"].includes(q.context))
     throw Error("corp_ice_reserve_current_quote_missing");
-  const ranked = q.targets
-    .filter((t) => payoff(input, q, t) > 0)
-    .sort(
-      (a, b) =>
-        payoff(input, q, b) - payoff(input, q, a) ||
-        a.targetId.localeCompare(b.targetId) ||
-        a.serverId.localeCompare(b.serverId),
-    );
-  const distinct = ranked.filter(
-    (t, i) => ranked.findIndex((o) => o.targetId === t.targetId) === i,
-  );
-  const selected = distinct.slice(
-    0,
-    q.context === "score_prepare" ? choice.maxSelections : 1,
-  );
+  const ranked = q.targets.map((target) => ({
+    target,
+    gain: payoff(input, q, target),
+  }));
+  const selected: CorpIceReserveQuote["targets"] = [];
+  let hqIceRemaining = input.playerView.own.gripOrHq.filter(
+    (card) => card.known && card.type === "ice",
+  ).length;
+  const max = q.context === "score_prepare" ? choice.maxSelections : 1;
+  while (selected.length < max) {
+    const best = ranked
+      .filter(
+        ({ target }) => !selected.some((s) => s.targetId === target.targetId),
+      )
+      .map(({ target, gain }) => ({
+        target,
+        value:
+          target.sourceZone !== "hq"
+            ? gain
+            : // A recovered Archives part does not take a ready deployable
+              // card out of HQ. Preparing hidden HQ ICE pays a material and
+              // information cost; keep the last current-turn deployable copy.
+              hqIceRemaining === 1 && input.playerView.own.clicks > 0
+              ? 0
+              : gain * (2 / 3) - 1,
+      }))
+      .filter(({ value }) => value > 0)
+      .sort(
+        (a, b) =>
+          b.value - a.value ||
+          a.target.targetId.localeCompare(b.target.targetId) ||
+          a.target.serverId.localeCompare(b.target.serverId),
+      )[0];
+    if (!best) break;
+    selected.push(best.target);
+    if (best.target.sourceZone === "hq") hqIceRemaining--;
+  }
   const selectedOptionIds = selected.length
     ? selected.map((t) => t.optionId!)
     : q.context === "score_prepare"
