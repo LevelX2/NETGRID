@@ -79,6 +79,11 @@ const labels: Record<string, string> = {
   corp_last_click_score_install_deferred:
     "Einbau am letzten Klick zurückgestellt",
   prepared_install: "Vorbereiteter Ort bevorzugt",
+  corp_resident_score_parent_dominates_sibling_route:
+    "Bestehender Schutzauftrag hat Vorrang",
+  corp_comparable_contested_score_window: "Zugriffslage vergleichbar",
+  corp_funded_protected_score_install: "Geschützter Einbau finanziert",
+  same_project: "Mit gleichem Projekt zusammengeführt",
   no_install_projection: "Einbaufolge ungeklärt",
   corp_score_horizon_unbounded: "Wertung nicht rechtzeitig belegt",
   corp_score_protection_funding_gap: "Schutz noch nicht finanziert",
@@ -1001,6 +1006,38 @@ function showDevelopment(w: W, review: DevelopmentReview, lines: string[]) {
   }
 }
 
+function scoreRoute(w: W, p: W["proposals"][number]) {
+  if (p.scoreOrigin === undefined) return null;
+  const q = w.score[p.scoreOrigin]!;
+  if (q.phase !== "install_agenda") return null;
+  const same = q.sameTurn;
+  const cost = same
+    ? "Abschlussweg mit " +
+      same.clicks +
+      (same.clicks === 1 ? " Klick" : " Klicks") +
+      " und " +
+      same.credits +
+      (same.credits === 1 ? " Credit" : " Credits")
+    : q.advanceClicks !== null && q.scoreCredits !== null
+      ? "Entwicklung mit " +
+        q.advanceClicks +
+        (q.advanceClicks === 1 ? " Klick" : " Klicks") +
+        " und " +
+        q.scoreCredits +
+        (q.scoreCredits === 1 ? " Credit" : " Credits")
+      : q.closeout
+        ? "Abschluss im laufenden Zug"
+        : "Einbau";
+  return [
+    "Vorschlag " + p.scoreOrigin,
+    cost,
+    q.feasible ? "zunächst machbar" : "Voraussetzungen offen",
+    q.disposition && q.disposition !== p.reason && label(q.disposition),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 function details(w: W, hand?: HandReview, development?: DevelopmentReview) {
   const d = w.decision;
   const lines = [
@@ -1121,6 +1158,10 @@ function details(w: W, hand?: HandReview, development?: DevelopmentReview) {
           b.agenda,
           b.fort && label(b.fort),
           action(w, b.actionId),
+          scoreRoute(w, p),
+          p.consolidation &&
+            p.consolidation !== p.reason &&
+            label(p.consolidation),
           label(p.reason),
           p.quoteFailure && label(p.quoteFailure.reason),
         ]
@@ -1177,6 +1218,17 @@ function details(w: W, hand?: HandReview, development?: DevelopmentReview) {
       "",
       "**Zurückgestellte, verworfene oder ungeklärte Wege**",
       "",
+      ...(w.proposals.some(
+        (p) =>
+          p.scoreOrigin !== undefined &&
+          p.outcome !== "retained" &&
+          w.score[p.scoreOrigin]?.phase === "install_agenda",
+      )
+        ? [
+            "Die Vorschlagsnummer verweist auf die erste Prüfung im Wertungsmodul. Ein Einbau kann mehrere Fortsetzungen mit unterschiedlichen Kosten haben. Dahinter steht das Ergebnis des weiteren Abgleichs.",
+            "",
+          ]
+        : []),
       ...cuts.map((s) => "- " + cell(s)),
     );
   lines.push(

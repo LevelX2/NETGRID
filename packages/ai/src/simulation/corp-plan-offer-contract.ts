@@ -134,6 +134,9 @@ export type OfferTrace = {
   reason: string;
   quoteFailure?: { source: "engine" | "reserve"; reason: string };
   consolidation?: "same_project";
+  /** Private index into discovered Score claims. Same project and first
+   * command can describe both ordinary development and a conversion. */
+  scoreOrigin?: number;
 };
 
 export type OfferRow = {

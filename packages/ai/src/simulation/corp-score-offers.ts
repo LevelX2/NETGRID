@@ -65,7 +65,7 @@ export function scoreOffers(d: CorpOfferDomain) {
     p: Claim,
     actionId: string | null,
     cut: CorpOfferDomain["scoreCuts"][number],
-    late: boolean,
+    origin: number | null,
   ) {
     const { project, agenda, fort, protection } = p;
     const retained = d.reconciled.find(
@@ -136,7 +136,8 @@ export function scoreOffers(d: CorpOfferDomain) {
         ],
       },
       trace: {
-        stage: late ? "score_reconciliation" : "score_discovery",
+        stage: origin === null ? "score_reconciliation" : "score_discovery",
+        ...(origin === null ? {} : { scoreOrigin: origin }),
         outcome: scoreOutcome(retained, cut),
         ...(cut === "same_project" ? { consolidation: cut } : {}),
         reason:
@@ -154,7 +155,7 @@ export function scoreOffers(d: CorpOfferDomain) {
   }
   d.discovered.forEach((p, i) => {
     for (const id of p.actions.length ? p.actions : [null])
-      add(p, id, d.scoreCuts[i]!, false);
+      add(p, id, d.scoreCuts[i]!, i);
   });
   // Reconciliation can also introduce a distinct continuation or custody.
   for (const p of d.reconciled)
@@ -169,7 +170,7 @@ export function scoreOffers(d: CorpOfferDomain) {
             r.facts.purpose.milestone === p.phase,
         )
       )
-        add(p, id, null, true);
+        add(p, id, null, null);
     }
   return rows;
 }

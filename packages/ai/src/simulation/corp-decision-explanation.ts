@@ -510,6 +510,39 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
         budget: offer.budget,
         risk: offer.risk,
       })) ?? [];
+    for (const p of proposals) {
+      if (p.stage !== "score_discovery") {
+        if (p.scoreOrigin !== undefined)
+          throw Error("corp_explanation:unexpected_score_origin");
+        continue;
+      }
+      const source =
+        p.scoreOrigin === undefined
+          ? undefined
+          : w.domain?.discovered[p.scoreOrigin];
+      const id = p.binding.actionId;
+      const cost = p.budget.conversion;
+      if (
+        !source ||
+        !cost ||
+        p.purpose.module !== "corp.score_agenda" ||
+        source.project !== p.binding.project ||
+        source.agenda !== p.binding.agenda ||
+        source.fort !== p.binding.fort ||
+        source.phase !== p.purpose.milestone ||
+        source.feasible !== p.purpose.feasible ||
+        source.closeout !== p.purpose.closeout ||
+        source.points !== p.purpose.points ||
+        source.scoreCredits !== cost.credits ||
+        source.advanceClicks !== cost.advanceClicks ||
+        source.sameTurn?.credits !== cost.sameTurn?.credits ||
+        source.sameTurn?.clicks !== cost.sameTurn?.clicks ||
+        (id === null
+          ? source.actions.length !== 0
+          : !source.actions.includes(id))
+      )
+        throw Error("corp_explanation:score_origin");
+    }
     return {
       index: w.index,
       turn: applied.turnSerial,
