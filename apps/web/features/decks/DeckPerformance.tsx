@@ -9,7 +9,8 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { useTranslations } from "use-intl/react";
+import { standardDeckName } from "../../i18n/standard-deck-names";
+import { useLocale, useTranslations } from "use-intl/react";
 import {
   ChartColumn,
   Bot,
@@ -48,6 +49,7 @@ export function DeckPerformanceButton({
   slot?: boolean;
   disabled?: boolean;
 }) {
+  const locale = useLocale();
   const library = useContext(DeckPerformanceContext);
   const t = useTranslations("Decks.performance");
   const [host, setHost] = useState<HTMLElement | null>(null);
@@ -55,6 +57,7 @@ export function DeckPerformanceButton({
     ? library?.standards.find((d) => d.standardDeckId === id)
     : library?.personal.find((d) => d.deckId === id);
   if (!library || !deck) return null;
+  const displayName = standard ? standardDeckName(id, locale) : deck.name;
   const close = () => setHost(null);
   return (
     <>
@@ -68,7 +71,7 @@ export function DeckPerformanceButton({
         disabled={disabled}
         title={slot ? undefined : t("title")}
         data-deck-help={slot ? "" : undefined}
-        aria-label={t("open", { deck: deck.name })}
+        aria-label={t("open", { deck: displayName })}
         onClick={(e) => {
           e.currentTarget.focus();
           setHost(
@@ -87,6 +90,7 @@ export function DeckPerformanceButton({
           <PerformanceDialog
             key={JSON.stringify([library.session, standard, id])}
             deck={deck}
+            displayName={displayName}
             library={library}
             onDismiss={close}
           />,
@@ -98,10 +102,12 @@ export function DeckPerformanceButton({
 
 function PerformanceDialog({
   deck,
+  displayName,
   library,
   onDismiss,
 }: {
   deck: StandardDeck | EditableDeck;
+  displayName: string;
   library: Library;
   onDismiss(): void;
 }) {
@@ -126,7 +132,7 @@ function PerformanceDialog({
   return (
     <DeckPerformanceFrame
       side={deck.side}
-      name={deck.name}
+      name={displayName}
       subtitle={
         <>
           {standard ? t("standard") : t("own")} · {t(deck.side)} ·{" "}

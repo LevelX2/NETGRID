@@ -1640,6 +1640,7 @@
       "side": "Côté",
       "corp": "Corp",
       "standardDeck": "Deck standard",
+      "copySuggestion": "Copie de {name}",
       "copyName": "Nom de la copie",
       "guide": {
         "available": "Guide du deck",

@@ -11,17 +11,17 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "→ End the run.\nBreak each subroutine: +[1] per RIP counter on Runner icebreakers.\nAfter the encounter, put 1 RIP counter on each icebreaker used here.\nRunner, 1 action + [1]: Remove 1 RIP counter.",
+      "→ End the run.\nBreaking each subroutine on this ice costs [1] extra per RIP counter on the Runner’s icebreakers.\nAfter the encounter, put 1 RIP counter on each icebreaker used here.\nRunner, 1 action + [1]: Remove 1 RIP counter.",
     localizations: {
       de: {
         title: "Variabler Zugangscode",
         rulesText:
-          "→ Beende den Run.\nDas Brechen jeder Subroutine dieses ICE kostet [1] mehr pro RIP-Marker auf Icebreakern.\nNach der Begegnung erhält jeder hier eingesetzte Icebreaker 1 RIP-Marker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
+          "→ Beende den Run.\nDas Brechen jeder Subroutine dieses ICE kostet pro RIP-Marker auf den Icebreakern des Runners [1] mehr.\nNach der Begegnung erhält jeder hier genutzte Icebreaker 1 RIP-Marker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
       },
       fr: {
         title: "Code d’accès variable",
         rulesText:
-          "→ Mettez fin au piratage.\nNeutraliser chaque routine de cette glace coûte [1] de plus par pion RIP sur les brise-glaces du Runner.\nAprès la rencontre, placez 1 pion RIP sur chaque brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+          "→ Mettez fin au piratage.\nPour chaque routine de cette glace qu’il neutralise, le Runner paie [1] de plus par pion RIP sur ses brise-glaces.\nAprès la rencontre, placez 1 pion RIP sur chaque brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
       },
     },
   },

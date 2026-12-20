@@ -299,9 +299,12 @@ describe("AI deck readiness stages", () => {
     );
     const copied = structuredClone(participants.player_a.runnerSnapshot);
     copied.deckSnapshotId = "account_snapshot_copy";
-    copied.name = "My modified copy";
-
     expect(standardDeckGuideRefForSnapshot(copied)).toBeUndefined();
+
+    const renamed = structuredClone(participants.player_a.runnerSnapshot);
+    renamed.name = "My modified copy";
+    renamed.publicMetadata.deckName = renamed.name;
+    expect(standardDeckGuideRefForSnapshot(renamed)).toBeUndefined();
   });
 
   it("allows selected Proteus playtest decks at the approved stage", () => {

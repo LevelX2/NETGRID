@@ -60,6 +60,7 @@ export function usePersonalDeckLibrary({
   onDraftChanged,
 }: PersonalDeckLibraryOptions) {
   const noticeT = useTranslations("Notices");
+  const editorT = useTranslations("Decks.editor");
   const callbacks = useRef({ onLoadedDecks, onSelectDeck, onDraftChanged });
   callbacks.current = { onLoadedDecks, onSelectDeck, onDraftChanged };
   const deckLibraryContextRef = useRef({
@@ -316,7 +317,7 @@ export function usePersonalDeckLibrary({
       ...selectedLocalDeck,
       deckId: `local_${selectedLocalDeck.side}_copy_${runtimeRandomId().slice(0, 8)}`,
       iconId: deckIconFor(runtimeRandomId()),
-      name: `${selectedLocalDeck.name} Kopie`,
+      name: editorT("copySuggestion", { name: selectedLocalDeck.name }),
       createdAt: now,
       updatedAt: now,
     };

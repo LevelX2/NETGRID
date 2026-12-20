@@ -25,7 +25,7 @@
       },
       "contentByLocale": {
         "en": {
-          "summary": "Express Shutdown attacks fast central multiaccess through access damage and a complete tag-and-bag sequence during the Corp turn. Its primary finish is flatline; protected agenda scoring remains a secondary route.",
+          "summary": "“{deckName}” attacks fast central multiaccess through access damage and a complete tag-and-bag sequence during the Corp turn. Its primary finish is flatline; protected agenda scoring remains a secondary route.",
           "deckIdea": "Retain a tag source and enough damage to exceed the Runner's current grip. Chance Observation follows an attempted run; Trojan Horse follows a stolen agenda. Scorched Earth plus Punitive Counterstrike delivers six meat damage for three credits after tagging. Fetal AI, Setup! and TRAP! make central accesses dangerous even when the Runner can break every ICE.",
           "gamePlan": {
             "opening": "Establish liquidity and affordable HQ/R&D protection. Misleading Access Menus and Snowbank provide one-time rez income; Quandary and Wall of Static buy early stopping windows.",
@@ -71,7 +71,7 @@
           ]
         },
         "de": {
-          "summary": "Express Shutdown greift schnellen Zentral-Multiaccess mit Zugriffsschaden und einer vollständigen Tag-and-Bag-Folge im Corp-Zug an. Primärer Abschluss ist die Flatline; geschütztes Agenda-Scoring bleibt ein zweiter Weg.",
+          "summary": "„{deckName}“ greift schnellen Zentral-Multiaccess mit Zugriffsschaden und einer vollständigen Tag-and-Bag-Folge im Corp-Zug an. Primärer Abschluss ist die Flatline; geschütztes Agenda-Scoring bleibt ein zweiter Weg.",
           "deckIdea": "Halte eine Tagquelle und genug Schaden zusammen, um die aktuelle Runner-Hand zu übertreffen. Chance Observation folgt auf einen versuchten Run, Trojan Horse auf eine gestohlene Agenda. Scorched Earth und Punitive Counterstrike erzeugen nach dem Tag sechs Meat Damage für drei Credits. Fetal AI, Setup! und TRAP! machen Zentralzugriffe auch dann gefährlich, wenn der Runner jedes ICE brechen kann.",
           "gamePlan": {
             "opening": "Baue Liquidität und bezahlbaren HQ-/R&D-Schutz auf. Misleading Access Menus und Snowbank liefern einmaliges Rez-Einkommen; Quandary und Wall of Static kaufen frühe Stopfenster.",
@@ -241,8 +241,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:f484b259",
       "contentByLocale": {
         "en": {
-          "summary": "Chrome Rush Bureau primarily relies on a protected remote scoring line, accelerated scoring and targeted overadvance value. In addition, the deck uses early rush score windows.",
-          "deckIdea": "Chrome Rush Bureau combines a protected remote scoring line, accelerated scoring and targeted overadvance value. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Save advance tempo for a specific scoring window rather than handing it out without a finishing line. Only use Project Babylon and similar overadvance payoffs when additional advancement counters justify the delayed score.",
+          "summary": "“{deckName}” primarily relies on a protected remote scoring line, accelerated scoring and targeted overadvance value. In addition, the deck uses early rush score windows.",
+          "deckIdea": "This deck combines a protected remote scoring line, accelerated scoring and targeted overadvance value. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Save advance tempo for a specific scoring window rather than handing it out without a finishing line. Only use Project Babylon and similar overadvance payoffs when additional advancement counters justify the delayed score.",
           "gamePlan": {
             "opening": "First secure economy, a sensible early ICE pattern and a credit reserve. Pay particular attention to Executive Extraction and Crystal Wall without leaving an unbalanced starting hand.",
             "midgame": "Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Save advance tempo for a specific scoring window rather than handing it out without a finishing line. Only use Overadvance if the additional counters create concrete added value.",
@@ -285,8 +285,8 @@
           ]
         },
         "de": {
-          "summary": "Chrome Rush Bureau setzt vor allem auf eine geschützte Remote-Scorelinie, beschleunigtes Scoring und gezielten Overadvance-Wert. Ergänzend nutzt das Deck frühe Rush-Scorefenster.",
-          "deckIdea": "Chrome Rush Bureau verbindet eine geschützte Remote-Scorelinie, beschleunigtes Scoring und gezielten Overadvance-Wert. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Bewahre Advance-Tempo für ein konkretes Scorefenster auf, statt es ohne Abschlusslinie zu verteilen. Nutze Project Babylon und ähnliche Overadvance-Payoffs nur, wenn zusätzliche Advancement Counter den verzögerten Score rechtfertigen.",
+          "summary": "„{deckName}“ setzt vor allem auf eine geschützte Remote-Scorelinie, beschleunigtes Scoring und gezielten Overadvance-Wert. Ergänzend nutzt das Deck frühe Rush-Scorefenster.",
+          "deckIdea": "Das Deck verbindet eine geschützte Remote-Scorelinie, beschleunigtes Scoring und gezielten Overadvance-Wert. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Bewahre Advance-Tempo für ein konkretes Scorefenster auf, statt es ohne Abschlusslinie zu verteilen. Nutze Project Babylon und ähnliche Overadvance-Payoffs nur, wenn zusätzliche Advancement Counter den verzögerten Score rechtfertigen.",
           "gamePlan": {
             "opening": "Sichere zuerst Economy, ein sinnvolles frühes ICE-Muster und eine Creditreserve. Achte besonders auf Executive Extraction und Crystal Wall, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Bewahre Advance-Tempo für ein konkretes Scorefenster auf, statt es ohne Abschlusslinie zu verteilen. Nutze Overadvance nur, wenn die zusätzlichen Counter einen konkreten Mehrwert erzeugen.",
@@ -463,7 +463,7 @@
       "sourceAnalysisInputHash": "deck-analysis-input:90c87c91",
       "contentByLocale": {
         "en": {
-          "summary": "Sperrbezirk (Restricted Area) scores agendas behind affordable protection and redirects runs into prepared, rezzed ICE. Indiscriminate Response Team and City Surveillance add a linked control package: the Runner pays for the redrawn grip or takes tags.",
+          "summary": "“{deckName}” scores agendas behind affordable protection and redirects runs into prepared, rezzed ICE. Indiscriminate Response Team and City Surveillance add a linked control package: the Runner pays for the redrawn grip or takes tags.",
           "deckIdea": "Establish income and lasting run stoppers first. A protected scoring remote also becomes the destination for Entrapment, Trapdoor and Vortex. Baskerville, Deadeye or Bolter Swarm make the extra encounter costly. After a successful run, Response Team redraws the Runner grip; City Surveillance demands one credit or one tag for each card. Convert the credit drain into a scoring window and actual tags into Badtimes or Shock Treatment. Noisy discounts provide additional savings. Scoring Priority Requisition rezzes an already installed ICE at no cost. Data Fort Reclamation prepares a new remote with HQ cards and ten temporary credits restricted to its installation and rez sequence.",
           "gamePlan": {
             "opening": "Look for Night Shift or BBS Whispering Campaign and an affordable lasting stopper such as Data Wall 2.0 or Wall of Static. Keeper provides a code-gate stop for four credits. Protect HQ and R&D according to the threat. Accounts Receivable needs five credits up front. Hands consisting of deflectors, expensive sentries and specialist cards develop too slowly.",
@@ -523,7 +523,7 @@
           ]
         },
         "de": {
-          "summary": "Sperrbezirk wertet Agenden hinter bezahlbarem Schutz und lenkt Runs auf vorbereitete, gerezzte ICE um. Indiscriminate Response Team und City Surveillance ergänzen den Plan: Der Runner bezahlt für seine neu gezogene Hand oder nimmt Tags.",
+          "summary": "„{deckName}“ wertet Agenden hinter bezahlbarem Schutz und lenkt Runs auf vorbereitete, gerezzte ICE um. Indiscriminate Response Team und City Surveillance ergänzen den Plan: Der Runner bezahlt für seine neu gezogene Hand oder nimmt Tags.",
           "deckIdea": "Baue zuerst Einkommen und dauerhafte Run-Stopper auf. Ein geschützter Wertungs-Remote dient zugleich als Ziel für Entrapment, Trapdoor und Vortex. Baskerville, Deadeye oder Bolter Swarm machen die zusätzliche Begegnung unangenehm. Nach erfolgreichen Runs lässt das Response Team die Runnerhand neu ziehen; City Surveillance verlangt für jede Karte einen Credit oder einen Tag. Nutze den Geldverlust für ein Scorefenster und tatsächlich vorhandene Tags für Badtimes oder Shock Treatment. Noisy-Rabatte sind eine zusätzliche Ersparnis. Priority Requisition rezzt beim Werten ein bereits installiertes ICE kostenlos. Data Fort Reclamation bereitet einen neuen Remote mit Karten aus HQ und einem auf diese Installations-/Rezfolge begrenzten Vorrat von zehn Credits vor.",
           "gamePlan": {
             "opening": "Suche Night Shift oder BBS Whispering Campaign und einen günstigen dauerhaften Stopp wie Data Wall 2.0 oder Wall of Static. Keeper liefert für vier Credits einen Code-Gate-Stopp. Sichere HQ und R&D passend zur Bedrohung. Accounts Receivable benötigt fünf Credits Vorleistung. Reine Hände aus Umleitern, teuren Sentries und Spezialkarten bauen zu langsam auf.",
@@ -606,8 +606,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:0cf8163e",
       "contentByLocale": {
         "en": {
-          "summary": "CODE ROT: Bitte eintreten v2 relies primarily on tag and trace punishment, a protected remote scoring line and concrete flatline pressure. In addition, the deck uses early rush score windows.",
-          "deckIdea": "CODE ROT: Bitte eintreten v2 combines tag and trace punishment, a protected remote scoring line and concrete flatline pressure. Only create tags or robust trace windows when real punishment can follow. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Keep damage cards and credits together so hand pressure turns into a credible flatline threat.",
+          "summary": "“{deckName}” relies primarily on tag and trace punishment, a protected remote scoring line and concrete flatline pressure. In addition, the deck uses early rush score windows.",
+          "deckIdea": "This deck combines tag and trace punishment, a protected remote scoring line and concrete flatline pressure. Only create tags or robust trace windows when real punishment can follow. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Keep damage cards and credits together so hand pressure turns into a credible flatline threat.",
           "gamePlan": {
             "opening": "First secure economy, a sensible early ICE pattern and a credit reserve. Pay particular attention to Marked Accounts and Data Fort Reclamation without leaving an unbalanced starting hand.",
             "midgame": "Only create tags or robust trace windows when real punishment can follow. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Keep damage cards and credits together so hand pressure turns into a credible flatline threat.",
@@ -650,8 +650,8 @@
           ]
         },
         "de": {
-          "summary": "CODE ROT: Bitte eintreten v2 setzt vor allem auf Tag- und Trace-Bestrafung, eine geschützte Remote-Scorelinie und konkreten Flatline-Druck. Ergänzend nutzt das Deck frühe Rush-Scorefenster.",
-          "deckIdea": "CODE ROT: Bitte eintreten v2 verbindet Tag- und Trace-Bestrafung, eine geschützte Remote-Scorelinie und konkreten Flatline-Druck. Erzeuge Tags oder belastbare Tracefenster erst dann, wenn eine echte Bestrafung folgen kann. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet.",
+          "summary": "„{deckName}“ setzt vor allem auf Tag- und Trace-Bestrafung, eine geschützte Remote-Scorelinie und konkreten Flatline-Druck. Ergänzend nutzt das Deck frühe Rush-Scorefenster.",
+          "deckIdea": "Das Deck verbindet Tag- und Trace-Bestrafung, eine geschützte Remote-Scorelinie und konkreten Flatline-Druck. Erzeuge Tags oder belastbare Tracefenster erst dann, wenn eine echte Bestrafung folgen kann. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet.",
           "gamePlan": {
             "opening": "Sichere zuerst Economy, ein sinnvolles frühes ICE-Muster und eine Creditreserve. Achte besonders auf Marked Accounts und Data Fort Reclamation, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Erzeuge Tags oder belastbare Tracefenster erst dann, wenn eine echte Bestrafung folgen kann. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet.",
@@ -719,8 +719,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:b16f08b1",
       "contentByLocale": {
         "en": {
-          "summary": "Fast Advance, Baby relies primarily on taxing ICE layers, targeted overadvance values and a protected remote scoring line. Additionally, the deck uses uncertain remotes with ambush pressure, accelerated scoring, a distributed asset economy, early rush scoring windows and concrete flatline pressure.",
-          "deckIdea": "Fast Advance, Baby combines taxing ICE layers, targeted overadvance value and a protected remote scoring line. Stagger ICE so that the Runner has to pay repeatedly and your scoring window actually gets bigger. Only use additional advancement counters if their bonus justifies the delayed score. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up.",
+          "summary": "“{deckName}” relies primarily on taxing ICE layers, targeted overadvance values and a protected remote scoring line. Additionally, the deck uses uncertain remotes with ambush pressure, accelerated scoring, a distributed asset economy, early rush scoring windows and concrete flatline pressure.",
+          "deckIdea": "This deck combines taxing ICE layers, targeted overadvance value and a protected remote scoring line. Stagger ICE so that the Runner has to pay repeatedly and your scoring window actually gets bigger. Only use additional advancement counters if their bonus justifies the delayed score. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up.",
           "gamePlan": {
             "opening": "First secure economy, a sensible early ICE pattern and a credit reserve. Pay particular attention to Caryatid and Vapor Ops without leaving an unbalanced starting hand.",
             "midgame": "Stagger ICE so that the Runner has to pay repeatedly and your scoring window actually gets bigger. Only use additional advancement counters if their bonus justifies the delayed score. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up.",
@@ -763,8 +763,8 @@
           ]
         },
         "de": {
-          "summary": "Fast Advance, Baby setzt vor allem auf taxierende ICE-Staffeln, gezielten Overadvance-Wert und eine geschützte Remote-Scorelinie. Ergänzend nutzt das Deck unsichere Remotes mit Ambush-Druck, beschleunigtes Scoring, eine verteilte Asset-Economy, frühe Rush-Scorefenster und konkreten Flatline-Druck.",
-          "deckIdea": "Fast Advance, Baby verbindet taxierende ICE-Staffeln, gezielten Overadvance-Wert und eine geschützte Remote-Scorelinie. Staffele ICE so, dass der Runner wiederholt zahlen muss und dein Scoringfenster tatsächlich größer wird. Nutze zusätzliche Advancement Counter nur, wenn ihr Bonus den verzögerten Score rechtfertigt. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen.",
+          "summary": "„{deckName}“ setzt vor allem auf taxierende ICE-Staffeln, gezielten Overadvance-Wert und eine geschützte Remote-Scorelinie. Ergänzend nutzt das Deck unsichere Remotes mit Ambush-Druck, beschleunigtes Scoring, eine verteilte Asset-Economy, frühe Rush-Scorefenster und konkreten Flatline-Druck.",
+          "deckIdea": "Das Deck verbindet taxierende ICE-Staffeln, gezielten Overadvance-Wert und eine geschützte Remote-Scorelinie. Staffele ICE so, dass der Runner wiederholt zahlen muss und dein Scoringfenster tatsächlich größer wird. Nutze zusätzliche Advancement Counter nur, wenn ihr Bonus den verzögerten Score rechtfertigt. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen.",
           "gamePlan": {
             "opening": "Sichere zuerst Economy, ein sinnvolles frühes ICE-Muster und eine Creditreserve. Achte besonders auf Caryatid und Vapor Ops, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Staffele ICE so, dass der Runner wiederholt zahlen muss und dein Scoringfenster tatsächlich größer wird. Nutze zusätzliche Advancement Counter nur, wenn ihr Bonus den verzögerten Score rechtfertigt. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen.",
@@ -829,8 +829,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:ca2583ed",
       "contentByLocale": {
         "en": {
-          "summary": "Ivory Bastion relies primarily on taxing ICE layers, a protected remote scoring line and a distributed asset economy. In addition, the deck uses early rush score windows and accelerated scoring.",
-          "deckIdea": "Ivory Bastion combines taxing ICE layers, a protected remote scoring line and a distributed asset economy. Stagger ICE so that the Runner has to pay repeatedly and your scoring window actually gets bigger. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Develop economy assets so that the Runner has to choose between losing speed and your growing income.",
+          "summary": "“{deckName}” relies primarily on taxing ICE layers, a protected remote scoring line and a distributed asset economy. In addition, the deck uses early rush score windows and accelerated scoring.",
+          "deckIdea": "This deck combines taxing ICE layers, a protected remote scoring line and a distributed asset economy. Stagger ICE so that the Runner has to pay repeatedly and your scoring window actually gets bigger. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Develop economy assets so that the Runner has to choose between losing speed and your growing income.",
           "gamePlan": {
             "opening": "First secure economy, a sensible early ICE pattern and a credit reserve. Pay particular attention to Priority Requisition and BBS Whispering Campaign without leaving an unbalanced starting hand.",
             "midgame": "Stagger ICE so that the Runner has to pay repeatedly and your scoring window actually gets bigger. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Develop economy assets so that the Runner has to choose between losing speed and your growing income.",
@@ -873,8 +873,8 @@
           ]
         },
         "de": {
-          "summary": "Ivory Bastion setzt vor allem auf taxierende ICE-Staffeln, eine geschützte Remote-Scorelinie und eine verteilte Asset-Economy. Ergänzend nutzt das Deck frühe Rush-Scorefenster und beschleunigtes Scoring.",
-          "deckIdea": "Ivory Bastion verbindet taxierende ICE-Staffeln, eine geschützte Remote-Scorelinie und eine verteilte Asset-Economy. Staffele ICE so, dass der Runner wiederholt zahlen muss und dein Scoringfenster tatsächlich größer wird. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Entwickle Economy-Assets so, dass der Runner zwischen Tempoverlust und deinem wachsenden Einkommen wählen muss.",
+          "summary": "„{deckName}“ setzt vor allem auf taxierende ICE-Staffeln, eine geschützte Remote-Scorelinie und eine verteilte Asset-Economy. Ergänzend nutzt das Deck frühe Rush-Scorefenster und beschleunigtes Scoring.",
+          "deckIdea": "Das Deck verbindet taxierende ICE-Staffeln, eine geschützte Remote-Scorelinie und eine verteilte Asset-Economy. Staffele ICE so, dass der Runner wiederholt zahlen muss und dein Scoringfenster tatsächlich größer wird. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Entwickle Economy-Assets so, dass der Runner zwischen Tempoverlust und deinem wachsenden Einkommen wählen muss.",
           "gamePlan": {
             "opening": "Sichere zuerst Economy, ein sinnvolles frühes ICE-Muster und eine Creditreserve. Achte besonders auf Priority Requisition und BBS Whispering Campaign, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Staffele ICE so, dass der Runner wiederholt zahlen muss und dein Scoringfenster tatsächlich größer wird. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Entwickle Economy-Assets so, dass der Runner zwischen Tempoverlust und deinem wachsenden Einkommen wählen muss.",
@@ -939,8 +939,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:c6eee75a",
       "contentByLocale": {
         "en": {
-          "summary": "Manhunt Pressure Bureau relies primarily on tag and trace punishment, concrete flatline pressure, a protected remote scoring line and early rush score windows.",
-          "deckIdea": "Manhunt Pressure Bureau combines tag and trace punishment, concrete flatline pressure, a protected remote scoring line and early rush score windows. Only create tags or robust trace windows when real punishment can follow. Keep damage cards and credits together so hand pressure turns into a credible flatline threat. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up.",
+          "summary": "“{deckName}” relies primarily on tag and trace punishment, concrete flatline pressure, a protected remote scoring line and early rush score windows.",
+          "deckIdea": "This deck combines tag and trace punishment, concrete flatline pressure, a protected remote scoring line and early rush score windows. Only create tags or robust trace windows when real punishment can follow. Keep damage cards and credits together so hand pressure turns into a credible flatline threat. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up.",
           "gamePlan": {
             "opening": "First secure economy, a sensible early ICE pattern and a credit reserve. Pay particular attention to Audit of Call Records and Scorched Earth without leaving an unbalanced starting hand.",
             "midgame": "Only create tags or robust trace windows when real punishment can follow. Keep damage cards and credits together so hand pressure turns into a credible flatline threat. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up.",
@@ -983,8 +983,8 @@
           ]
         },
         "de": {
-          "summary": "Manhunt Pressure Bureau setzt vor allem auf Tag- und Trace-Bestrafung, konkreten Flatline-Druck, eine geschützte Remote-Scorelinie und frühe Rush-Scorefenster.",
-          "deckIdea": "Manhunt Pressure Bureau verbindet Tag- und Trace-Bestrafung, konkreten Flatline-Druck, eine geschützte Remote-Scorelinie und frühe Rush-Scorefenster. Erzeuge Tags oder belastbare Tracefenster erst dann, wenn eine echte Bestrafung folgen kann. Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen.",
+          "summary": "„{deckName}“ setzt vor allem auf Tag- und Trace-Bestrafung, konkreten Flatline-Druck, eine geschützte Remote-Scorelinie und frühe Rush-Scorefenster.",
+          "deckIdea": "Das Deck verbindet Tag- und Trace-Bestrafung, konkreten Flatline-Druck, eine geschützte Remote-Scorelinie und frühe Rush-Scorefenster. Erzeuge Tags oder belastbare Tracefenster erst dann, wenn eine echte Bestrafung folgen kann. Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen.",
           "gamePlan": {
             "opening": "Sichere zuerst Economy, ein sinnvolles frühes ICE-Muster und eine Creditreserve. Achte besonders auf Audit of Call Records und Scorched Earth, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Erzeuge Tags oder belastbare Tracefenster erst dann, wenn eine echte Bestrafung folgen kann. Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen.",
@@ -1051,8 +1051,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:e2a084a4",
       "contentByLocale": {
         "en": {
-          "summary": "Mumie primarily relies on a protected remote scoring line, accelerated scoring and early rush score windows. In addition, the deck uses insecure remotes with ambush pressure and concrete flatline pressure.",
-          "deckIdea": "Mumie combines a protected remote scoring line, accelerated scoring and early rush scoring windows. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Save advance tempo for a specific scoring window rather than handing it out without a finishing line. Use cheap early ICE before the Runner rig is complete and force a quick response.",
+          "summary": "“{deckName}” primarily relies on a protected remote scoring line, accelerated scoring and early rush score windows. In addition, the deck uses insecure remotes with ambush pressure and concrete flatline pressure.",
+          "deckIdea": "This deck combines a protected remote scoring line, accelerated scoring and early rush scoring windows. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Save advance tempo for a specific scoring window rather than handing it out without a finishing line. Use cheap early ICE before the Runner rig is complete and force a quick response.",
           "gamePlan": {
             "opening": "First secure economy, a sensible early ICE pattern and a credit reserve. Pay particular attention to Encryption Breakthrough and Genetics-Visionary Acquisition without leaving an unbalanced starting hand.",
             "midgame": "Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Save advance tempo for a specific scoring window rather than handing it out without a finishing line. Use early scoring windows before the Runner rig is complete.",
@@ -1095,8 +1095,8 @@
           ]
         },
         "de": {
-          "summary": "Mumie setzt vor allem auf eine geschützte Remote-Scorelinie, beschleunigtes Scoring und frühe Rush-Scorefenster. Ergänzend nutzt das Deck unsichere Remotes mit Ambush-Druck und konkreten Flatline-Druck.",
-          "deckIdea": "Mumie verbindet eine geschützte Remote-Scorelinie, beschleunigtes Scoring und frühe Rush-Scorefenster. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Bewahre Advance-Tempo für ein konkretes Scorefenster auf, statt es ohne Abschlusslinie zu verteilen. Nutze günstiges frühes ICE, bevor das Runner-Rig vollständig ist, und zwinge eine schnelle Antwort.",
+          "summary": "„{deckName}“ setzt vor allem auf eine geschützte Remote-Scorelinie, beschleunigtes Scoring und frühe Rush-Scorefenster. Ergänzend nutzt das Deck unsichere Remotes mit Ambush-Druck und konkreten Flatline-Druck.",
+          "deckIdea": "Das Deck verbindet eine geschützte Remote-Scorelinie, beschleunigtes Scoring und frühe Rush-Scorefenster. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Bewahre Advance-Tempo für ein konkretes Scorefenster auf, statt es ohne Abschlusslinie zu verteilen. Nutze günstiges frühes ICE, bevor das Runner-Rig vollständig ist, und zwinge eine schnelle Antwort.",
           "gamePlan": {
             "opening": "Sichere zuerst Economy, ein sinnvolles frühes ICE-Muster und eine Creditreserve. Achte besonders auf Encryption Breakthrough und Genetics-Visionary Acquisition, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Bewahre Advance-Tempo für ein konkretes Scorefenster auf, statt es ohne Abschlusslinie zu verteilen. Nutze frühe Scorefenster, bevor das Runner-Rig vollständig ist.",
@@ -1159,8 +1159,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:3bccc782",
       "contentByLocale": {
         "en": {
-          "summary": "Neon Guillotine relies primarily on tag and trace punishment, concrete flatline pressure and early rush score windows. In addition, the deck uses a protected remote scoring line.",
-          "deckIdea": "Neon Guillotine combines tag and trace punishment, concrete flatline pressure and early rush scoring windows. Only create tags or robust trace windows when real punishment can follow. Keep damage cards and credits together so hand pressure turns into a credible flatline threat. Use cheap early ICE before the Runner rig is complete and force a quick response.",
+          "summary": "“{deckName}” relies primarily on tag and trace punishment, concrete flatline pressure and early rush score windows. In addition, the deck uses a protected remote scoring line.",
+          "deckIdea": "This deck combines tag and trace punishment, concrete flatline pressure and early rush scoring windows. Only create tags or robust trace windows when real punishment can follow. Keep damage cards and credits together so hand pressure turns into a credible flatline threat. Use cheap early ICE before the Runner rig is complete and force a quick response.",
           "gamePlan": {
             "opening": "First secure economy, a sensible early ICE pattern and a credit reserve. Pay particular attention to Netwatch Operations Office and Bioweapons Engineering without leaving an unbalanced starting hand.",
             "midgame": "Only create tags or robust trace windows when real punishment can follow. Keep damage cards and credits together so hand pressure turns into a credible flatline threat. Use cheap early ICE before the Runner rig is complete and force a quick response.",
@@ -1198,8 +1198,8 @@
           ]
         },
         "de": {
-          "summary": "Neon Guillotine setzt vor allem auf Tag- und Trace-Bestrafung, konkreten Flatline-Druck und frühe Rush-Scorefenster. Ergänzend nutzt das Deck eine geschützte Remote-Scorelinie.",
-          "deckIdea": "Neon Guillotine verbindet Tag- und Trace-Bestrafung, konkreten Flatline-Druck und frühe Rush-Scorefenster. Erzeuge Tags oder belastbare Tracefenster erst dann, wenn eine echte Bestrafung folgen kann. Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet. Nutze günstiges frühes ICE, bevor das Runner-Rig vollständig ist, und zwinge eine schnelle Antwort.",
+          "summary": "„{deckName}“ setzt vor allem auf Tag- und Trace-Bestrafung, konkreten Flatline-Druck und frühe Rush-Scorefenster. Ergänzend nutzt das Deck eine geschützte Remote-Scorelinie.",
+          "deckIdea": "Das Deck verbindet Tag- und Trace-Bestrafung, konkreten Flatline-Druck und frühe Rush-Scorefenster. Erzeuge Tags oder belastbare Tracefenster erst dann, wenn eine echte Bestrafung folgen kann. Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet. Nutze günstiges frühes ICE, bevor das Runner-Rig vollständig ist, und zwinge eine schnelle Antwort.",
           "gamePlan": {
             "opening": "Sichere zuerst Economy, ein sinnvolles frühes ICE-Muster und eine Creditreserve. Achte besonders auf Netwatch Operations Office und Bioweapons Engineering, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Erzeuge Tags oder belastbare Tracefenster erst dann, wenn eine echte Bestrafung folgen kann. Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet. Nutze günstiges frühes ICE, bevor das Runner-Rig vollständig ist, und zwinge eine schnelle Antwort.",
@@ -1262,8 +1262,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:205e3bcf",
       "contentByLocale": {
         "en": {
-          "summary": "Neon Escrow relies primarily on a protected remote scoring line, accelerated scoring and targeted overadvance value. Additionally, the deck uses uncertain remotes with ambush pressure and early rush score windows.",
-          "deckIdea": "Neon Escrow combines a protected remote scoring line, accelerated scoring and targeted overadvance value. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Save advance tempo for a specific scoring window rather than handing it out without a finishing line. Only use additional advancement counters if their bonus justifies the delayed score.",
+          "summary": "“{deckName}” relies primarily on a protected remote scoring line, accelerated scoring and targeted overadvance value. Additionally, the deck uses uncertain remotes with ambush pressure and early rush score windows.",
+          "deckIdea": "This deck combines a protected remote scoring line, accelerated scoring and targeted overadvance value. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Save advance tempo for a specific scoring window rather than handing it out without a finishing line. Only use additional advancement counters if their bonus justifies the delayed score.",
           "gamePlan": {
             "opening": "First secure economy, a sensible early ICE pattern and a credit reserve. Pay particular attention to Data Wall and Falsified-Transactions Expert without leaving an unbalanced starting hand.",
             "midgame": "Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Save advance tempo for a specific scoring window rather than handing it out without a finishing line. Use additional advancement counters only for a specific overadvance payoff.",
@@ -1306,8 +1306,8 @@
           ]
         },
         "de": {
-          "summary": "Neon Escrow setzt vor allem auf eine geschützte Remote-Scorelinie, beschleunigtes Scoring und gezielten Overadvance-Wert. Ergänzend nutzt das Deck unsichere Remotes mit Ambush-Druck und frühe Rush-Scorefenster.",
-          "deckIdea": "Neon Escrow verbindet eine geschützte Remote-Scorelinie, beschleunigtes Scoring und gezielten Overadvance-Wert. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Bewahre Advance-Tempo für ein konkretes Scorefenster auf, statt es ohne Abschlusslinie zu verteilen. Nutze zusätzliche Advancement Counter nur, wenn ihr Bonus den verzögerten Score rechtfertigt.",
+          "summary": "„{deckName}“ setzt vor allem auf eine geschützte Remote-Scorelinie, beschleunigtes Scoring und gezielten Overadvance-Wert. Ergänzend nutzt das Deck unsichere Remotes mit Ambush-Druck und frühe Rush-Scorefenster.",
+          "deckIdea": "Das Deck verbindet eine geschützte Remote-Scorelinie, beschleunigtes Scoring und gezielten Overadvance-Wert. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Bewahre Advance-Tempo für ein konkretes Scorefenster auf, statt es ohne Abschlusslinie zu verteilen. Nutze zusätzliche Advancement Counter nur, wenn ihr Bonus den verzögerten Score rechtfertigt.",
           "gamePlan": {
             "opening": "Sichere zuerst Economy, ein sinnvolles frühes ICE-Muster und eine Creditreserve. Achte besonders auf Data Wall und Falsified-Transactions Expert, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Bewahre Advance-Tempo für ein konkretes Scorefenster auf, statt es ohne Abschlusslinie zu verteilen. Nutze zusätzliche Advancement Counter nur für einen konkreten Overadvance-Payoff.",
@@ -1374,8 +1374,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:a816a2bf",
       "contentByLocale": {
         "en": {
-          "summary": "Original Speed v1.0 primarily relies on a protected remote scoring line, accelerated scoring and unsafe remotes with ambush pressure. In addition, the deck uses early rush score windows, targeted overadvance value and a repeatable draw engine.",
-          "deckIdea": "Original Speed v1.0 combines a protected remote scoring line, accelerated scoring and unsafe remotes with ambush pressure. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Save advance tempo for a specific scoring window rather than handing it out without a finishing line. Use similar installation patterns for agendas, assets and traps to prevent the Runner from safely reading your remotes.",
+          "summary": "“{deckName}” primarily relies on a protected remote scoring line, accelerated scoring and unsafe remotes with ambush pressure. In addition, the deck uses early rush score windows, targeted overadvance value and a repeatable draw engine.",
+          "deckIdea": "This deck combines a protected remote scoring line, accelerated scoring and unsafe remotes with ambush pressure. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Save advance tempo for a specific scoring window rather than handing it out without a finishing line. Use similar installation patterns for agendas, assets and traps to prevent the Runner from safely reading your remotes.",
           "gamePlan": {
             "opening": "First secure economy, a sensible early ICE pattern and a credit reserve. Pay particular attention to Canis Major and Encoder, Inc. without leaving an unbalanced starting hand.",
             "midgame": "Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Save advance tempo for a specific scoring window rather than handing it out without a finishing line. Use similar installation patterns for agendas, assets and traps to prevent the Runner from safely reading your remotes.",
@@ -1418,8 +1418,8 @@
           ]
         },
         "de": {
-          "summary": "Original Speed v1.0 setzt vor allem auf eine geschützte Remote-Scorelinie, beschleunigtes Scoring und unsichere Remotes mit Ambush-Druck. Ergänzend nutzt das Deck frühe Rush-Scorefenster, gezielten Overadvance-Wert und eine wiederholbare Draw-Engine.",
-          "deckIdea": "Original Speed v1.0 verbindet eine geschützte Remote-Scorelinie, beschleunigtes Scoring und unsichere Remotes mit Ambush-Druck. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Bewahre Advance-Tempo für ein konkretes Scorefenster auf, statt es ohne Abschlusslinie zu verteilen. Nutze ähnliche Installationsmuster für Agendas, Assets und Fallen, damit der Runner deine Remotes nicht sicher lesen kann.",
+          "summary": "„{deckName}“ setzt vor allem auf eine geschützte Remote-Scorelinie, beschleunigtes Scoring und unsichere Remotes mit Ambush-Druck. Ergänzend nutzt das Deck frühe Rush-Scorefenster, gezielten Overadvance-Wert und eine wiederholbare Draw-Engine.",
+          "deckIdea": "Das Deck verbindet eine geschützte Remote-Scorelinie, beschleunigtes Scoring und unsichere Remotes mit Ambush-Druck. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Bewahre Advance-Tempo für ein konkretes Scorefenster auf, statt es ohne Abschlusslinie zu verteilen. Nutze ähnliche Installationsmuster für Agendas, Assets und Fallen, damit der Runner deine Remotes nicht sicher lesen kann.",
           "gamePlan": {
             "opening": "Sichere zuerst Economy, ein sinnvolles frühes ICE-Muster und eine Creditreserve. Achte besonders auf Canis Major und Encoder, Inc., ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Bewahre Advance-Tempo für ein konkretes Scorefenster auf, statt es ohne Abschlusslinie zu verteilen. Nutze ähnliche Installationsmuster für Agendas, Assets und Fallen, damit der Runner deine Remotes nicht sicher lesen kann.",
@@ -1487,8 +1487,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:c9b2ee73",
       "contentByLocale": {
         "en": {
-          "summary": "Proteus Korp - Hidden Node & Region Trap relies primarily on insecure remotes with ambush pressure, a protected remote scoring line and concrete flatline pressure. Additionally, the deck uses tag and trace punishment, early rush score windows, and a resilient rez and trace reserve.",
-          "deckIdea": "Proteus Korp - Hidden Node & Region Trap combines a protected remote scoring line, insecure remotes with ambush pressure and concrete flatline pressure. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Use similar installation patterns for agendas, assets and traps to prevent the Runner from safely reading your remotes. Keep damage cards and credits together so hand pressure turns into a credible flatline threat.",
+          "summary": "“{deckName}” relies primarily on insecure remotes with ambush pressure, a protected remote scoring line and concrete flatline pressure. Additionally, the deck uses tag and trace punishment, early rush score windows, and a resilient rez and trace reserve.",
+          "deckIdea": "This deck combines a protected remote scoring line, insecure remotes with ambush pressure and concrete flatline pressure. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Use similar installation patterns for agendas, assets and traps to prevent the Runner from safely reading your remotes. Keep damage cards and credits together so hand pressure turns into a credible flatline threat.",
           "gamePlan": {
             "opening": "First secure economy, a sensible early ICE pattern and a credit reserve. Pay particular attention to Bug Zapper and Fetal AI without leaving an unbalanced starting hand.",
             "midgame": "Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Use similar installation patterns for agendas, assets and traps to prevent the Runner from safely reading your remotes. Keep damage cards and credits together so hand pressure turns into a credible flatline threat.",
@@ -1531,8 +1531,8 @@
           ]
         },
         "de": {
-          "summary": "Proteus Korp - Hidden Node & Region Trap setzt vor allem auf unsichere Remotes mit Ambush-Druck, eine geschützte Remote-Scorelinie und konkreten Flatline-Druck. Ergänzend nutzt das Deck Tag- und Trace-Bestrafung, frühe Rush-Scorefenster und eine belastbare Rez- und Trace-Reserve.",
-          "deckIdea": "Proteus Korp - Hidden Node & Region Trap verbindet eine geschützte Remote-Scorelinie, unsichere Remotes mit Ambush-Druck und konkreten Flatline-Druck. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Nutze ähnliche Installationsmuster für Agendas, Assets und Fallen, damit der Runner deine Remotes nicht sicher lesen kann. Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet.",
+          "summary": "„{deckName}“ setzt vor allem auf unsichere Remotes mit Ambush-Druck, eine geschützte Remote-Scorelinie und konkreten Flatline-Druck. Ergänzend nutzt das Deck Tag- und Trace-Bestrafung, frühe Rush-Scorefenster und eine belastbare Rez- und Trace-Reserve.",
+          "deckIdea": "Das Deck verbindet eine geschützte Remote-Scorelinie, unsichere Remotes mit Ambush-Druck und konkreten Flatline-Druck. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Nutze ähnliche Installationsmuster für Agendas, Assets und Fallen, damit der Runner deine Remotes nicht sicher lesen kann. Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet.",
           "gamePlan": {
             "opening": "Sichere zuerst Economy, ein sinnvolles frühes ICE-Muster und eine Creditreserve. Achte besonders auf Bug Zapper und Fetal AI, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Nutze ähnliche Installationsmuster für Agendas, Assets und Fallen, damit der Runner deine Remotes nicht sicher lesen kann. Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet.",
@@ -1599,8 +1599,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:08bf19ee",
       "contentByLocale": {
         "en": {
-          "summary": "Proteus Korp - Variable ICE Gauntlet relies primarily on concrete flatline pressure, additional action speed and early rush score windows. Additionally, the deck uses a protected remote scoring line and unsafe remotes with ambush pressure.",
-          "deckIdea": "Proteus Korp - Variable ICE Gauntlet combines concrete flatline pressure, additional action speed and early rush score windows. Keep damage cards and credits together so hand pressure turns into a credible flatline threat. Use additional actions only for a specific Rez, Advance or Score sequence. Use cheap early ICE before the Runner rig is complete and force a quick response.",
+          "summary": "“{deckName}” relies primarily on concrete flatline pressure, additional action speed and early rush score windows. Additionally, the deck uses a protected remote scoring line and unsafe remotes with ambush pressure.",
+          "deckIdea": "This deck combines concrete flatline pressure, additional action speed and early rush score windows. Keep damage cards and credits together so hand pressure turns into a credible flatline threat. Use additional actions only for a specific Rez, Advance or Score sequence. Use cheap early ICE before the Runner rig is complete and force a quick response.",
           "gamePlan": {
             "opening": "First secure economy, a sensible early ICE pattern and a credit reserve. Pay particular attention to Brain Wash and Lesley Major without leaving an unbalanced starting hand.",
             "midgame": "Keep damage cards and credits together so hand pressure turns into a credible flatline threat. Use additional actions only for a specific Rez, Advance or Score sequence. Use early scoring windows before the Runner rig is complete.",
@@ -1643,8 +1643,8 @@
           ]
         },
         "de": {
-          "summary": "Proteus Korp - Variable ICE Gauntlet setzt vor allem auf konkreten Flatline-Druck, zusätzliches Aktionstempo und frühe Rush-Scorefenster. Ergänzend nutzt das Deck eine geschützte Remote-Scorelinie und unsichere Remotes mit Ambush-Druck.",
-          "deckIdea": "Proteus Korp - Variable ICE Gauntlet verbindet konkreten Flatline-Druck, zusätzliches Aktionstempo und frühe Rush-Scorefenster. Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet. Nutze zusätzliche Aktionen nur für eine konkrete Rez-, Advance- oder Scoresequenz. Nutze günstiges frühes ICE, bevor das Runner-Rig vollständig ist, und zwinge eine schnelle Antwort.",
+          "summary": "„{deckName}“ setzt vor allem auf konkreten Flatline-Druck, zusätzliches Aktionstempo und frühe Rush-Scorefenster. Ergänzend nutzt das Deck eine geschützte Remote-Scorelinie und unsichere Remotes mit Ambush-Druck.",
+          "deckIdea": "Das Deck verbindet konkreten Flatline-Druck, zusätzliches Aktionstempo und frühe Rush-Scorefenster. Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet. Nutze zusätzliche Aktionen nur für eine konkrete Rez-, Advance- oder Scoresequenz. Nutze günstiges frühes ICE, bevor das Runner-Rig vollständig ist, und zwinge eine schnelle Antwort.",
           "gamePlan": {
             "opening": "Sichere zuerst Economy, ein sinnvolles frühes ICE-Muster und eine Creditreserve. Achte besonders auf Brain Wash und Lesley Major, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet. Nutze zusätzliche Aktionen nur für eine konkrete Rez-, Advance- oder Scoresequenz. Nutze frühe Scorefenster, bevor das Runner-Rig vollständig ist.",
@@ -1709,8 +1709,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:086a8776",
       "contentByLocale": {
         "en": {
-          "summary": "Rent to Own War Engine relies primarily on concrete flatline pressure, tag and trace punishment, a protected remote scoring line and early rush score windows. In addition, the deck uses accelerated scoring.",
-          "deckIdea": "Rent to Own War Engine combines concrete flatline pressure, tag and trace punishment, a protected remote scoring line and early rush score windows. Keep damage cards and credits together so hand pressure turns into a credible flatline threat. Only create tags or robust trace windows when real punishment can follow. Only lay out agendas if protection and a specific scoring move fit together.",
+          "summary": "“{deckName}” relies primarily on concrete flatline pressure, tag and trace punishment, a protected remote scoring line and early rush score windows. In addition, the deck uses accelerated scoring.",
+          "deckIdea": "This deck combines concrete flatline pressure, tag and trace punishment, a protected remote scoring line and early rush score windows. Keep damage cards and credits together so hand pressure turns into a credible flatline threat. Only create tags or robust trace windows when real punishment can follow. Only lay out agendas if protection and a specific scoring move fit together.",
           "gamePlan": {
             "opening": "First secure economy, a sensible early ICE pattern and a credit reserve. Pay particular attention to Fetch 4.0.1 and Project Consultants without leaving an unbalanced starting hand.",
             "midgame": "Keep damage cards and credits together so hand pressure turns into a credible flatline threat. Only create tags or robust trace windows when real punishment can follow. Only lay out agendas if protection and a specific scoring move fit together.",
@@ -1753,8 +1753,8 @@
           ]
         },
         "de": {
-          "summary": "Rent to Own War Engine setzt vor allem auf konkreten Flatline-Druck, Tag- und Trace-Bestrafung, eine geschützte Remote-Scorelinie und frühe Rush-Scorefenster. Ergänzend nutzt das Deck beschleunigtes Scoring.",
-          "deckIdea": "Rent to Own War Engine verbindet konkreten Flatline-Druck, Tag- und Trace-Bestrafung, eine geschützte Remote-Scorelinie und frühe Rush-Scorefenster. Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet. Erzeuge Tags oder belastbare Tracefenster erst dann, wenn eine echte Bestrafung folgen kann. Lege Agendas nur aus, wenn Schutz und ein konkreter Scorezug zusammenpassen.",
+          "summary": "„{deckName}“ setzt vor allem auf konkreten Flatline-Druck, Tag- und Trace-Bestrafung, eine geschützte Remote-Scorelinie und frühe Rush-Scorefenster. Ergänzend nutzt das Deck beschleunigtes Scoring.",
+          "deckIdea": "Das Deck verbindet konkreten Flatline-Druck, Tag- und Trace-Bestrafung, eine geschützte Remote-Scorelinie und frühe Rush-Scorefenster. Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet. Erzeuge Tags oder belastbare Tracefenster erst dann, wenn eine echte Bestrafung folgen kann. Lege Agendas nur aus, wenn Schutz und ein konkreter Scorezug zusammenpassen.",
           "gamePlan": {
             "opening": "Sichere zuerst Economy, ein sinnvolles frühes ICE-Muster und eine Creditreserve. Achte besonders auf Fetch 4.0.1 und Project Consultants, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet. Erzeuge Tags oder belastbare Tracefenster erst dann, wenn eine echte Bestrafung folgen kann. Lege Agendas nur aus, wenn Schutz und ein konkreter Scorezug zusammenpassen.",
@@ -1820,8 +1820,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:db25bab4",
       "contentByLocale": {
         "en": {
-          "summary": "Shadoe Tag & Bag relies primarily on tag and trace punishment, concrete flatline pressure and a protected remote scoring line. In addition, the deck uses additional action speed, accelerated scoring and early rush score windows.",
-          "deckIdea": "Shadoe Tag & Bag combines tag and trace punishment, concrete flatline pressure and a protected remote scoring line. Only create tags or robust trace windows when real punishment can follow. Keep damage cards and credits together so hand pressure turns into a credible flatline threat. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up.",
+          "summary": "“{deckName}” relies primarily on tag and trace punishment, concrete flatline pressure and a protected remote scoring line. In addition, the deck uses additional action speed, accelerated scoring and early rush score windows.",
+          "deckIdea": "This deck combines tag and trace punishment, concrete flatline pressure and a protected remote scoring line. Only create tags or robust trace windows when real punishment can follow. Keep damage cards and credits together so hand pressure turns into a credible flatline threat. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up.",
           "gamePlan": {
             "opening": "First secure economy, a sensible early ICE pattern and a credit reserve. Pay particular attention to Netwatch Operations Office and Punitive Counterstrike without leaving an unbalanced starting hand.",
             "midgame": "Only create tags or robust trace windows when real punishment can follow. Keep damage cards and credits together so hand pressure turns into a credible flatline threat. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up.",
@@ -1864,8 +1864,8 @@
           ]
         },
         "de": {
-          "summary": "Shadoe Tag & Bag setzt vor allem auf Tag- und Trace-Bestrafung, konkreten Flatline-Druck und eine geschützte Remote-Scorelinie. Ergänzend nutzt das Deck zusätzliches Aktionstempo, beschleunigtes Scoring und frühe Rush-Scorefenster.",
-          "deckIdea": "Shadoe Tag & Bag verbindet Tag- und Trace-Bestrafung, konkreten Flatline-Druck und eine geschützte Remote-Scorelinie. Erzeuge Tags oder belastbare Tracefenster erst dann, wenn eine echte Bestrafung folgen kann. Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen.",
+          "summary": "„{deckName}“ setzt vor allem auf Tag- und Trace-Bestrafung, konkreten Flatline-Druck und eine geschützte Remote-Scorelinie. Ergänzend nutzt das Deck zusätzliches Aktionstempo, beschleunigtes Scoring und frühe Rush-Scorefenster.",
+          "deckIdea": "Das Deck verbindet Tag- und Trace-Bestrafung, konkreten Flatline-Druck und eine geschützte Remote-Scorelinie. Erzeuge Tags oder belastbare Tracefenster erst dann, wenn eine echte Bestrafung folgen kann. Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen.",
           "gamePlan": {
             "opening": "Sichere zuerst Economy, ein sinnvolles frühes ICE-Muster und eine Creditreserve. Achte besonders auf Netwatch Operations Office und Punitive Counterstrike, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Erzeuge Tags oder belastbare Tracefenster erst dann, wenn eine echte Bestrafung folgen kann. Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen.",
@@ -2059,7 +2059,7 @@
       "sourceAnalysisInputHash": "deck-analysis-input:2eee20dd",
       "contentByLocale": {
         "en": {
-          "summary": "Siren Fortress layers taxing ICE around a scoring remote. Three copies each of Efficiency Experts and Night Shift fund early rezzes. BBS Whispering Campaign replenishes the reserve between scores.",
+          "summary": "“{deckName}” layers taxing ICE around a scoring remote. Three copies each of Efficiency Experts and Night Shift fund early rezzes. BBS Whispering Campaign replenishes the reserve between scores.",
           "deckIdea": "Build a remote where successive ICE reinforce each other. Shock.r can stop the Runner from breaking the next ICE, and Haunting Inquisition can buy time to score. Use credit operations early and a protected BBS to fund the next agenda.",
           "gamePlan": {
             "opening": "Use Night Shift to gain two credits and draw toward the next ICE or agenda. Use Efficiency Experts when the extra credit makes a central ICE rez affordable. Keep enough credits to protect an installed BBS.",
@@ -2108,7 +2108,7 @@
           ]
         },
         "de": {
-          "summary": "Siren Fortress schützt einen Wertungs-Remote mit mehreren ICE-Schichten. Je drei Efficiency Experts und Night Shift finanzieren frühe Rezzes. BBS Whispering Campaign füllt die Bank zwischen den Wertungen auf.",
+          "summary": "„{deckName}“ schützt einen Wertungs-Remote mit mehreren ICE-Schichten. Je drei Efficiency Experts und Night Shift finanzieren frühe Rezzes. BBS Whispering Campaign füllt die Bank zwischen den Wertungen auf.",
           "deckIdea": "Baue einen Remote, dessen ICE in der richtigen Reihenfolge zusammenwirken. Shock.r kann das Brechen am nächsten ICE verhindern. Haunting Inquisition kann dir Zeit zum Werten verschaffen. Nutze am Anfang Creditoperationen und finanziere die nächste Agenda über eine geschützte BBS.",
           "gamePlan": {
             "opening": "Nutze Night Shift für zwei Credits und eine weitere Karte auf der Suche nach ICE oder einer Agenda. Spiele Efficiency Experts, wenn der zusätzliche Credit ein frühes Rez vor HQ oder R&D ermöglicht. Halte nach der Installation einer BBS genug Credits für ihren Schutz bereit.",
@@ -2181,8 +2181,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:2e45b4bc",
       "contentByLocale": {
         "en": {
-          "summary": "Syds ICE-Pfandhaus relies primarily on a protected remote scoring line, a resilient rez and trace reserve and concrete flatline pressure. In addition, the deck uses early rush score windows.",
-          "deckIdea": "Syds ICE-Pfandhaus combines a protected remote scoring line, a resilient rez and trace reserve and concrete flatline pressure. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Only spend credits if there is still enough reserve left for relevant ICE, traces or the score move. Keep damage cards and credits together so hand pressure turns into a credible flatline threat.",
+          "summary": "“{deckName}” relies primarily on a protected remote scoring line, a resilient rez and trace reserve and concrete flatline pressure. In addition, the deck uses early rush score windows.",
+          "deckIdea": "This deck combines a protected remote scoring line, a resilient rez and trace reserve and concrete flatline pressure. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Only spend credits if there is still enough reserve left for relevant ICE, traces or the score move. Keep damage cards and credits together so hand pressure turns into a credible flatline threat.",
           "gamePlan": {
             "opening": "First secure economy, a sensible early ICE pattern and a credit reserve. Pay particular attention to Data Fort Reclamation and Executive Boot Camp without leaving an unbalanced starting hand.",
             "midgame": "Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Only spend credits if there is still enough reserve left for relevant ICE, traces or the score move. Keep damage cards and credits together so hand pressure turns into a credible flatline threat.",
@@ -2225,8 +2225,8 @@
           ]
         },
         "de": {
-          "summary": "Syds ICE-Pfandhaus setzt vor allem auf eine geschützte Remote-Scorelinie, eine belastbare Rez- und Trace-Reserve und konkreten Flatline-Druck. Ergänzend nutzt das Deck frühe Rush-Scorefenster.",
-          "deckIdea": "Syds ICE-Pfandhaus verbindet eine geschützte Remote-Scorelinie, eine belastbare Rez- und Trace-Reserve und konkreten Flatline-Druck. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Gib Credits nur aus, wenn danach noch genug Reserve für relevantes ICE, Traces oder den Scorezug bleibt. Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet.",
+          "summary": "„{deckName}“ setzt vor allem auf eine geschützte Remote-Scorelinie, eine belastbare Rez- und Trace-Reserve und konkreten Flatline-Druck. Ergänzend nutzt das Deck frühe Rush-Scorefenster.",
+          "deckIdea": "Das Deck verbindet eine geschützte Remote-Scorelinie, eine belastbare Rez- und Trace-Reserve und konkreten Flatline-Druck. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Gib Credits nur aus, wenn danach noch genug Reserve für relevantes ICE, Traces oder den Scorezug bleibt. Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet.",
           "gamePlan": {
             "opening": "Sichere zuerst Economy, ein sinnvolles frühes ICE-Muster und eine Creditreserve. Achte besonders auf Data Fort Reclamation und Executive Boot Camp, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Gib Credits nur aus, wenn danach noch genug Reserve für relevantes ICE, Traces oder den Scorezug bleibt. Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet.",
@@ -2292,8 +2292,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:83394bc8",
       "contentByLocale": {
         "en": {
-          "summary": "The Korp Master relies primarily on tag and trace punishment, a protected remote scoring line and concrete flatline pressure. In addition, the deck uses uncertain remotes with ambush pressure, accelerated scoring and early rush scoring windows.",
-          "deckIdea": "The Korp Master combines tag and trace punishment, a protected remote scoring line and concrete flatline pressure. Only create tags or robust trace windows when real punishment can follow. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Keep damage cards and credits together so hand pressure turns into a credible flatline threat.",
+          "summary": "“{deckName}” relies primarily on tag and trace punishment, a protected remote scoring line and concrete flatline pressure. In addition, the deck uses uncertain remotes with ambush pressure, accelerated scoring and early rush scoring windows.",
+          "deckIdea": "This deck combines tag and trace punishment, a protected remote scoring line and concrete flatline pressure. Only create tags or robust trace windows when real punishment can follow. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Keep damage cards and credits together so hand pressure turns into a credible flatline threat.",
           "gamePlan": {
             "opening": "First secure economy, a sensible early ICE pattern and a credit reserve. Pay particular attention to Netwatch Operations Office and Priority Requisition without leaving an unbalanced starting hand.",
             "midgame": "Only create tags or robust trace windows when real punishment can follow. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Keep damage cards and credits together so hand pressure turns into a credible flatline threat.",
@@ -2336,8 +2336,8 @@
           ]
         },
         "de": {
-          "summary": "The Korp Master setzt vor allem auf Tag- und Trace-Bestrafung, eine geschützte Remote-Scorelinie und konkreten Flatline-Druck. Ergänzend nutzt das Deck unsichere Remotes mit Ambush-Druck, beschleunigtes Scoring und frühe Rush-Scorefenster.",
-          "deckIdea": "The Korp Master verbindet Tag- und Trace-Bestrafung, eine geschützte Remote-Scorelinie und konkreten Flatline-Druck. Erzeuge Tags oder belastbare Tracefenster erst dann, wenn eine echte Bestrafung folgen kann. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet.",
+          "summary": "„{deckName}“ setzt vor allem auf Tag- und Trace-Bestrafung, eine geschützte Remote-Scorelinie und konkreten Flatline-Druck. Ergänzend nutzt das Deck unsichere Remotes mit Ambush-Druck, beschleunigtes Scoring und frühe Rush-Scorefenster.",
+          "deckIdea": "Das Deck verbindet Tag- und Trace-Bestrafung, eine geschützte Remote-Scorelinie und konkreten Flatline-Druck. Erzeuge Tags oder belastbare Tracefenster erst dann, wenn eine echte Bestrafung folgen kann. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet.",
           "gamePlan": {
             "opening": "Sichere zuerst Economy, ein sinnvolles frühes ICE-Muster und eine Creditreserve. Achte besonders auf Netwatch Operations Office und Priority Requisition, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Erzeuge Tags oder belastbare Tracefenster erst dann, wenn eine echte Bestrafung folgen kann. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet.",
@@ -2402,8 +2402,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:941f3639",
       "contentByLocale": {
         "en": {
-          "summary": "Tycho Ice Stack primarily relies on a protected remote scoring line, a distributed asset economy and early rush score windows. In addition, the deck uses accelerated scoring.",
-          "deckIdea": "Tycho Ice Stack combines a protected remote scoring line, a distributed asset economy and early rush score windows. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Develop economy assets so that the Runner has to choose between losing speed and your growing income. Use cheap early ICE before the Runner rig is complete and force a quick response.",
+          "summary": "“{deckName}” primarily relies on a protected remote scoring line, a distributed asset economy and early rush score windows. In addition, the deck uses accelerated scoring.",
+          "deckIdea": "This deck combines a protected remote scoring line, a distributed asset economy and early rush score windows. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Develop economy assets so that the Runner has to choose between losing speed and your growing income. Use cheap early ICE before the Runner rig is complete and force a quick response.",
           "gamePlan": {
             "opening": "First secure economy, a sensible early ICE pattern and a credit reserve. Pay particular attention to Crystal Wall and Roving Submarine without leaving an unbalanced starting hand.",
             "midgame": "Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Develop economy assets so that the Runner has to choose between losing speed and your growing income. Use early scoring windows before the Runner rig is complete.",
@@ -2446,8 +2446,8 @@
           ]
         },
         "de": {
-          "summary": "Tycho Ice Stack setzt vor allem auf eine geschützte Remote-Scorelinie, eine verteilte Asset-Economy und frühe Rush-Scorefenster. Ergänzend nutzt das Deck beschleunigtes Scoring.",
-          "deckIdea": "Tycho Ice Stack verbindet eine geschützte Remote-Scorelinie, eine verteilte Asset-Economy und frühe Rush-Scorefenster. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Entwickle Economy-Assets so, dass der Runner zwischen Tempoverlust und deinem wachsenden Einkommen wählen muss. Nutze günstiges frühes ICE, bevor das Runner-Rig vollständig ist, und zwinge eine schnelle Antwort.",
+          "summary": "„{deckName}“ setzt vor allem auf eine geschützte Remote-Scorelinie, eine verteilte Asset-Economy und frühe Rush-Scorefenster. Ergänzend nutzt das Deck beschleunigtes Scoring.",
+          "deckIdea": "Das Deck verbindet eine geschützte Remote-Scorelinie, eine verteilte Asset-Economy und frühe Rush-Scorefenster. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Entwickle Economy-Assets so, dass der Runner zwischen Tempoverlust und deinem wachsenden Einkommen wählen muss. Nutze günstiges frühes ICE, bevor das Runner-Rig vollständig ist, und zwinge eine schnelle Antwort.",
           "gamePlan": {
             "opening": "Sichere zuerst Economy, ein sinnvolles frühes ICE-Muster und eine Creditreserve. Achte besonders auf Crystal Wall und Roving Submarine, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Entwickle Economy-Assets so, dass der Runner zwischen Tempoverlust und deinem wachsenden Einkommen wählen muss. Nutze frühe Scorefenster, bevor das Runner-Rig vollständig ist.",
@@ -2701,8 +2701,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:a1f48bce",
       "contentByLocale": {
         "en": {
-          "summary": "Blink Pressure Rig is currently only reliably detected through protection against tags, traces and damage. Run event tempo, breaker search and rig construction remain plausible playtest hypotheses.",
-          "deckIdea": "Blink Pressure Rig combines short run event pace lines, targeted breaker search and protection against tags, traces and damage. Combine run events with the right goal and use the gained speed in the same turn. Use search, draw and recall to specifically close missing ICE coverage. Have enough hand cards, credits or protection ready so that a successful run doesn't end in punishment.",
+          "summary": "“{deckName}” is currently only reliably detected through protection against tags, traces and damage. Run event tempo, breaker search and rig construction remain plausible playtest hypotheses.",
+          "deckIdea": "This deck combines short run event pace lines, targeted breaker search and protection against tags, traces and damage. Combine run events with the right goal and use the gained speed in the same turn. Use search, draw and recall to specifically close missing ICE coverage. Have enough hand cards, credits or protection ready so that a successful run doesn't end in punishment.",
           "gamePlan": {
             "opening": "Secure credits first, basic coverage and affordable first access. Pay particular attention to All-Nighter and Temple Microcode Outlet without leaving an unbalanced starting hand.",
             "midgame": "Combine run events with the right goal and use the gained speed in the same turn. Use search, draw and recall to specifically close missing ICE coverage. Have enough hand cards, credits or protection ready so that a successful run doesn't end in punishment.",
@@ -2745,8 +2745,8 @@
           ]
         },
         "de": {
-          "summary": "Blink Pressure Rig wird aktuell nur über Schutz gegen Tags, Traces und Schaden belastbar erkannt. Run-Event-Tempo, Breaker-Suche und Rig-Aufbau bleiben plausible Playtest-Hypothesen.",
-          "deckIdea": "Blink Pressure Rig verbindet kurze Run-Event-Tempolinien, gezielte Breaker-Suche und Schutz gegen Tags, Traces und Schaden. Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug. Nutze Suche, Draw und Rückholung, um fehlende ICE-Coverage gezielt zu schließen. Halte genügend Handkarten, Credits oder Schutz bereit, damit ein erfolgreicher Run nicht in Bestrafung endet.",
+          "summary": "„{deckName}“ wird aktuell nur über Schutz gegen Tags, Traces und Schaden belastbar erkannt. Run-Event-Tempo, Breaker-Suche und Rig-Aufbau bleiben plausible Playtest-Hypothesen.",
+          "deckIdea": "Das Deck verbindet kurze Run-Event-Tempolinien, gezielte Breaker-Suche und Schutz gegen Tags, Traces und Schaden. Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug. Nutze Suche, Draw und Rückholung, um fehlende ICE-Coverage gezielt zu schließen. Halte genügend Handkarten, Credits oder Schutz bereit, damit ein erfolgreicher Run nicht in Bestrafung endet.",
           "gamePlan": {
             "opening": "Sichere zuerst Credits, Grund-Coverage und einen bezahlbaren ersten Zugriff. Achte besonders auf All-Nighter und Temple Microcode Outlet, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug. Nutze Suche, Draw und Rückholung, um fehlende ICE-Coverage gezielt zu schließen. Halte genügend Handkarten, Credits oder Schutz bereit, damit ein erfolgreicher Run nicht in Bestrafung endet.",
@@ -2906,8 +2906,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:53d2f0ab",
       "contentByLocale": {
         "en": {
-          "summary": "Classic Runner - Prep Economy Pressure relies primarily on targeted HQ pressure, short run event pace lines and repeated R&D pressure. In addition, the deck uses a multi-access conclusion, protection against tags, traces and damage, consistent remote contest and a reliable rig structure.",
-          "deckIdea": "Classic Runner - Prep Economy Pressure combines targeted HQ pressure, short run event pace lines and repeated R&D pressure. Keep HQ under surveillance and use appropriate access windows before the Korp exploits their hand. Combine run events with the right goal and use the gained speed in the same turn. Attack R&D repeatedly and turn information or multiaccess into real agenda opportunities.",
+          "summary": "“{deckName}” relies primarily on targeted HQ pressure, short run event pace lines and repeated R&D pressure. In addition, the deck uses a multi-access conclusion, protection against tags, traces and damage, consistent remote contest and a reliable rig structure.",
+          "deckIdea": "This deck combines targeted HQ pressure, short run event pace lines and repeated R&D pressure. Keep HQ under surveillance and use appropriate access windows before the Korp exploits their hand. Combine run events with the right goal and use the gained speed in the same turn. Attack R&D repeatedly and turn information or multiaccess into real agenda opportunities.",
           "gamePlan": {
             "opening": "Secure credits first, basic coverage and affordable first access. Pay particular attention to Schematics Search Engine and Gypsy™ Schedule Analyzer without leaving an unbalanced starting hand.",
             "midgame": "Keep HQ under surveillance and use appropriate access windows before the Korp exploits their hand. Combine run events with the right goal and use the gained speed in the same turn. Attack R&D repeatedly and turn information or multiaccess into real agenda opportunities.",
@@ -2950,8 +2950,8 @@
           ]
         },
         "de": {
-          "summary": "Classic Runner - Prep Economy Pressure setzt vor allem auf gezielten HQ-Druck, kurze Run-Event-Tempolinien und wiederholten R&D-Druck. Ergänzend nutzt das Deck einen Multiaccess-Abschluss, Schutz gegen Tags, Traces und Schaden, konsequenten Remote Contest und einen verlässlichen Rig-Aufbau.",
-          "deckIdea": "Classic Runner - Prep Economy Pressure verbindet gezielten HQ-Druck, kurze Run-Event-Tempolinien und wiederholten R&D-Druck. Halte HQ unter Beobachtung und nutze passende Zugriffsfenster, bevor die Korp ihre Hand verwertet. Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug. Greife R&D wiederholt an und verwandle Informationen oder Multiaccess in echte Agenda-Chancen.",
+          "summary": "„{deckName}“ setzt vor allem auf gezielten HQ-Druck, kurze Run-Event-Tempolinien und wiederholten R&D-Druck. Ergänzend nutzt das Deck einen Multiaccess-Abschluss, Schutz gegen Tags, Traces und Schaden, konsequenten Remote Contest und einen verlässlichen Rig-Aufbau.",
+          "deckIdea": "Das Deck verbindet gezielten HQ-Druck, kurze Run-Event-Tempolinien und wiederholten R&D-Druck. Halte HQ unter Beobachtung und nutze passende Zugriffsfenster, bevor die Korp ihre Hand verwertet. Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug. Greife R&D wiederholt an und verwandle Informationen oder Multiaccess in echte Agenda-Chancen.",
           "gamePlan": {
             "opening": "Sichere zuerst Credits, Grund-Coverage und einen bezahlbaren ersten Zugriff. Achte besonders auf Schematics Search Engine und Gypsy™ Schedule Analyzer, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Halte HQ unter Beobachtung und nutze passende Zugriffsfenster, bevor die Korp ihre Hand verwertet. Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug. Greife R&D wiederholt an und verwandle Informationen oder Multiaccess in echte Agenda-Chancen.",
@@ -3012,8 +3012,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:469a84f6",
       "contentByLocale": {
         "en": {
-          "summary": "Deep Market Engine currently does not have a reliably identified strategy profile. Breaker search and rig construction remain a plausible playtest hypothesis and should be carefully monitored.",
-          "deckIdea": "Deep Market Engine combines targeted breaker search and reliable rig construction. Use search, draw and recall to specifically close missing ICE coverage. Establish a resilient program base before committing to expensive runs.",
+          "summary": "“{deckName}” currently does not have a reliably identified strategy profile. Breaker search and rig construction remain a plausible playtest hypothesis and should be carefully monitored.",
+          "deckIdea": "This deck combines targeted breaker search and reliable rig construction. Use search, draw and recall to specifically close missing ICE coverage. Establish a resilient program base before committing to expensive runs.",
           "gamePlan": {
             "opening": "Secure credits first, basic coverage and affordable first access. Pay particular attention to Self-Modifying Code and Forgotten Backup Chip without leaving an unbalanced starting hand.",
             "midgame": "Use search, draw and recall to specifically close missing ICE coverage. Establish a resilient program base before committing to expensive runs.",
@@ -3041,8 +3041,8 @@
           ]
         },
         "de": {
-          "summary": "Deep Market Engine besitzt derzeit kein belastbar erkanntes Strategieprofil. Breaker-Suche und Rig-Aufbau bleiben eine plausible Playtest-Hypothese und sollten gezielt beobachtet werden.",
-          "deckIdea": "Deep Market Engine verbindet gezielte Breaker-Suche und einen verlässlichen Rig-Aufbau. Nutze Suche, Draw und Rückholung, um fehlende ICE-Coverage gezielt zu schließen. Stelle erst eine belastbare Programmbasis her, bevor du dich auf teure Runs festlegst.",
+          "summary": "„{deckName}“ besitzt derzeit kein belastbar erkanntes Strategieprofil. Breaker-Suche und Rig-Aufbau bleiben eine plausible Playtest-Hypothese und sollten gezielt beobachtet werden.",
+          "deckIdea": "Das Deck verbindet gezielte Breaker-Suche und einen verlässlichen Rig-Aufbau. Nutze Suche, Draw und Rückholung, um fehlende ICE-Coverage gezielt zu schließen. Stelle erst eine belastbare Programmbasis her, bevor du dich auf teure Runs festlegst.",
           "gamePlan": {
             "opening": "Sichere zuerst Credits, Grund-Coverage und einen bezahlbaren ersten Zugriff. Achte besonders auf Self-Modifying Code und Forgotten Backup Chip, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Nutze Suche, Draw und Rückholung, um fehlende ICE-Coverage gezielt zu schließen. Stelle erst eine belastbare Programmbasis her, bevor du dich auf teure Runs festlegst.",
@@ -3093,7 +3093,7 @@
       "sourceAnalysisInputHash": "deck-analysis-input:5aaa0a79",
       "contentByLocale": {
         "en": {
-          "summary": "Ghost Circuit v2 uses recon to select the right non-noisy breaker profile, pays for the resulting path with recurring stealth credits, and converts successful HQ or R&D runs into multiaccess.",
+          "summary": "“{deckName}” v2 uses recon to select the right non-noisy breaker profile, pays for the resulting path with recurring stealth credits, and converts successful HQ or R&D runs into multiaccess.",
           "deckIdea": "Do not build the largest possible rig. Expose the relevant ICE first, then install only the economical answer for that path. Dwarf and Grubb cover walls with different install and pump profiles; Codecracker and Cyfermaster do the same for code gates; Loony Goon and Raptor cover sentries. Temple Microcode Outlet searches before a run, while Self-Modifying Code can supply the missing role during a run. HQ Interface and R&D Interface turn the best reconnoitred central into the repeated payoff line.",
           "gamePlan": {
             "opening": "Keep economy plus at least one realistic breaker or tutor line. Use Ice and Data’s Guide to the Net or Smarteye to learn the path. Do not install programs at random; install only coverage that the visible route requires.",
@@ -3145,7 +3145,7 @@
           ]
         },
         "de": {
-          "summary": "Ghost Circuit v2 nutzt Recon, um das passende nicht-noisy Breaker-Profil auszuwählen, finanziert den erschlossenen Pfad mit wiederkehrenden Stealth-Bits und verwandelt erfolgreiche HQ- oder R&D-Runs in Multiaccess.",
+          "summary": "„{deckName}“ v2 nutzt Recon, um das passende nicht-noisy Breaker-Profil auszuwählen, finanziert den erschlossenen Pfad mit wiederkehrenden Stealth-Bits und verwandelt erfolgreiche HQ- oder R&D-Runs in Multiaccess.",
           "deckIdea": "Baue nicht das größtmögliche Rig. Expose zuerst das relevante ICE und installiere dann nur die wirtschaftliche Antwort für diesen Pfad. Dwarf und Grubb decken Walls mit unterschiedlichen Installations- und Pump-Profilen ab; Codecracker und Cyfermaster erfüllen dieselbe Rolle gegen Code Gates; Loony Goon und Raptor decken Sentries. Temple Microcode Outlet sucht vor dem Run, während Self-Modifying Code die fehlende Rolle noch im laufenden Run nachladen kann. HQ Interface und R&D Interface machen aus dem am besten ausgekundschafteten Central die wiederholte Payoff-Linie.",
           "gamePlan": {
             "opening": "Behalte Economy plus mindestens eine realistische Breaker- oder Tutor-Linie. Nutze Ice and Data’s Guide to the Net oder Smarteye, um den Pfad kennenzulernen. Installiere Programme nicht wahllos, sondern nur die Coverage, die der sichtbare Weg verlangt.",
@@ -3218,8 +3218,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:f3a084e6",
       "contentByLocale": {
         "en": {
-          "summary": "Ice Destruction Runner is currently only reliably detected through protection against tags, traces and damage. Run event tempo, HQ pressure, rig setup and remote contest remain plausible playtest hypotheses.",
-          "deckIdea": "Ice Destruction Runner combines short run event pace lines, protection against tags, traces and damage and targeted HQ pressure. Combine run events with the right goal and use the gained speed in the same turn. Have enough hand cards, credits or protection ready so that a successful run doesn't end in punishment. Keep HQ under surveillance and use appropriate access windows before the Korp exploits their hand.",
+          "summary": "“{deckName}” is currently only reliably detected through protection against tags, traces and damage. Run event tempo, HQ pressure, rig setup and remote contest remain plausible playtest hypotheses.",
+          "deckIdea": "This deck combines short run event pace lines, protection against tags, traces and damage and targeted HQ pressure. Combine run events with the right goal and use the gained speed in the same turn. Have enough hand cards, credits or protection ready so that a successful run doesn't end in punishment. Keep HQ under surveillance and use appropriate access windows before the Korp exploits their hand.",
           "gamePlan": {
             "opening": "Secure credits first, basic coverage and affordable first access. Pay particular attention to Inside Job and Wilson, Weeflerunner Apprentice without leaving an unbalanced starting hand.",
             "midgame": "Combine run events with the right goal and use the gained speed in the same turn. Have enough hand cards, credits or protection ready so that a successful run doesn't end in punishment. Keep HQ under surveillance and use appropriate access windows before the Korp exploits their hand.",
@@ -3262,8 +3262,8 @@
           ]
         },
         "de": {
-          "summary": "Ice Destruction Runner wird aktuell nur über Schutz gegen Tags, Traces und Schaden belastbar erkannt. Run-Event-Tempo, HQ-Druck, Rig-Aufbau und Remote Contest bleiben plausible Playtest-Hypothesen.",
-          "deckIdea": "Ice Destruction Runner verbindet kurze Run-Event-Tempolinien, Schutz gegen Tags, Traces und Schaden und gezielten HQ-Druck. Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug. Halte genügend Handkarten, Credits oder Schutz bereit, damit ein erfolgreicher Run nicht in Bestrafung endet. Halte HQ unter Beobachtung und nutze passende Zugriffsfenster, bevor die Korp ihre Hand verwertet.",
+          "summary": "„{deckName}“ wird aktuell nur über Schutz gegen Tags, Traces und Schaden belastbar erkannt. Run-Event-Tempo, HQ-Druck, Rig-Aufbau und Remote Contest bleiben plausible Playtest-Hypothesen.",
+          "deckIdea": "Das Deck verbindet kurze Run-Event-Tempolinien, Schutz gegen Tags, Traces und Schaden und gezielten HQ-Druck. Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug. Halte genügend Handkarten, Credits oder Schutz bereit, damit ein erfolgreicher Run nicht in Bestrafung endet. Halte HQ unter Beobachtung und nutze passende Zugriffsfenster, bevor die Korp ihre Hand verwertet.",
           "gamePlan": {
             "opening": "Sichere zuerst Credits, Grund-Coverage und einen bezahlbaren ersten Zugriff. Achte besonders auf Inside Job und Wilson, Weeflerunner Apprentice, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug. Halte genügend Handkarten, Credits oder Schutz bereit, damit ein erfolgreicher Run nicht in Bestrafung endet. Halte HQ unter Beobachtung und nutze passende Zugriffsfenster, bevor die Korp ihre Hand verwertet.",
@@ -3324,8 +3324,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:4a4b5b38",
       "contentByLocale": {
         "en": {
-          "summary": "Inside Forgery Loop currently does not have a reliably identified strategy profile. Run event tempo and rig setup remain a plausible playtest hypothesis and should be carefully monitored.",
-          "deckIdea": "Inside Forgery Loop combines short run event pace lines and a reliable rig setup. Combine run events with the right goal and use the gained speed in the same turn. Establish a resilient program base before committing to expensive runs.",
+          "summary": "“{deckName}” currently does not have a reliably identified strategy profile. Run event tempo and rig setup remain a plausible playtest hypothesis and should be carefully monitored.",
+          "deckIdea": "This deck combines short run event pace lines and a reliable rig setup. Combine run events with the right goal and use the gained speed in the same turn. Establish a resilient program base before committing to expensive runs.",
           "gamePlan": {
             "opening": "Secure credits first, basic coverage and affordable first access. Pay particular attention to Inside Job without leaving an unbalanced starting hand.",
             "midgame": "Combine run events with the right goal and use the gained speed in the same turn. Establish a resilient program base before committing to expensive runs.",
@@ -3348,8 +3348,8 @@
           ]
         },
         "de": {
-          "summary": "Inside Forgery Loop besitzt derzeit kein belastbar erkanntes Strategieprofil. Run-Event-Tempo und Rig-Aufbau bleiben eine plausible Playtest-Hypothese und sollten gezielt beobachtet werden.",
-          "deckIdea": "Inside Forgery Loop verbindet kurze Run-Event-Tempolinien und einen verlässlichen Rig-Aufbau. Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug. Stelle erst eine belastbare Programmbasis her, bevor du dich auf teure Runs festlegst.",
+          "summary": "„{deckName}“ besitzt derzeit kein belastbar erkanntes Strategieprofil. Run-Event-Tempo und Rig-Aufbau bleiben eine plausible Playtest-Hypothese und sollten gezielt beobachtet werden.",
+          "deckIdea": "Das Deck verbindet kurze Run-Event-Tempolinien und einen verlässlichen Rig-Aufbau. Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug. Stelle erst eine belastbare Programmbasis her, bevor du dich auf teure Runs festlegst.",
           "gamePlan": {
             "opening": "Sichere zuerst Credits, Grund-Coverage und einen bezahlbaren ersten Zugriff. Achte besonders auf Inside Job, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug. Stelle erst eine belastbare Programmbasis her, bevor du dich auf teure Runs festlegst.",
@@ -3492,8 +3492,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:01300c9a",
       "contentByLocale": {
         "en": {
-          "summary": "Crash course: Clown credit machine currently does not have a reliably identified strategy profile. Breaker search, run event tempo and rig setup remain plausible playtest hypotheses.",
-          "deckIdea": "Krashkurs: Clown-Kreditmaschine combines targeted breaker search, short run event pace lines and a reliable rig setup. Use search, draw and recall to specifically close missing ICE coverage. Combine run events with the right goal and use the gained speed in the same turn. Establish a resilient program base before committing to expensive runs.",
+          "summary": "“{deckName}” currently does not have a reliably identified strategy profile. Breaker search, run event tempo and rig setup remain plausible playtest hypotheses.",
+          "deckIdea": "This deck combines targeted breaker search, short run event pace lines and a reliable rig setup. Use search, draw and recall to specifically close missing ICE coverage. Combine run events with the right goal and use the gained speed in the same turn. Establish a resilient program base before committing to expensive runs.",
           "gamePlan": {
             "opening": "Secure credits first, basic coverage and affordable first access. Pay particular attention to Temple Microcode Outlet and Disgruntled Ice Technician without leaving an unbalanced starting hand.",
             "midgame": "Use search, draw and recall to specifically close missing ICE coverage. Combine run events with the right goal and use the gained speed in the same turn. Establish a resilient program base before committing to expensive runs.",
@@ -3526,8 +3526,8 @@
           ]
         },
         "de": {
-          "summary": "Krashkurs: Clown-Kreditmaschine besitzt derzeit kein belastbar erkanntes Strategieprofil. Breaker-Suche, Run-Event-Tempo und Rig-Aufbau bleiben plausible Playtest-Hypothesen.",
-          "deckIdea": "Krashkurs: Clown-Kreditmaschine verbindet gezielte Breaker-Suche, kurze Run-Event-Tempolinien und einen verlässlichen Rig-Aufbau. Nutze Suche, Draw und Rückholung, um fehlende ICE-Coverage gezielt zu schließen. Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug. Stelle erst eine belastbare Programmbasis her, bevor du dich auf teure Runs festlegst.",
+          "summary": "„{deckName}“ besitzt derzeit kein belastbar erkanntes Strategieprofil. Breaker-Suche, Run-Event-Tempo und Rig-Aufbau bleiben plausible Playtest-Hypothesen.",
+          "deckIdea": "Das Deck verbindet gezielte Breaker-Suche, kurze Run-Event-Tempolinien und einen verlässlichen Rig-Aufbau. Nutze Suche, Draw und Rückholung, um fehlende ICE-Coverage gezielt zu schließen. Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug. Stelle erst eine belastbare Programmbasis her, bevor du dich auf teure Runs festlegst.",
           "gamePlan": {
             "opening": "Sichere zuerst Credits, Grund-Coverage und einen bezahlbaren ersten Zugriff. Achte besonders auf Temple Microcode Outlet und Disgruntled Ice Technician, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Nutze Suche, Draw und Rückholung, um fehlende ICE-Coverage gezielt zu schließen. Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug. Stelle erst eine belastbare Programmbasis her, bevor du dich auf teure Runs festlegst.",
@@ -3582,7 +3582,7 @@
       "sourceAnalysisInputHash": "deck-analysis-input:49dbf224",
       "contentByLocale": {
         "en": {
-          "summary": "Last Call at R&D builds a complete rig and then consolidates the R&D accesses with information, multiaccess and a free second run.",
+          "summary": "“{deckName}” builds a complete rig and then consolidates the R&D accesses with information, multiaccess and a free second run.",
           "deckIdea": "This deck first prepares Codecracker, Raptor and Worm and then sets up the saloon machine: Silicon Saloon Franchise keeps cards and credits moving while Newsgroup Filter helps finance the expensive setup package. Bodyweight™ Data Crèche turns the first successful run of the turn into another free run; On R&D, together with Deep Thought and R&D Interface, this becomes targeted, repeated access. The Short Circuit looks for the missing program at the right moment.",
           "gamePlan": {
             "opening": "Hold a draw or economy hand and work toward breaker coverage. Zetatech Software Installer accelerates early program deployment; the Short Circuit is reserved for the program that closes the current ICE gap. Only install the expensive individual cards once you have credits and memory available for them.",
@@ -3633,7 +3633,7 @@
           ]
         },
         "de": {
-          "summary": "Last Call at R&D baut ein vollständiges Rig auf und verdichtet danach die R&D-Zugriffe mit Information, Multiaccess und einem kostenlosen zweiten Run.",
+          "summary": "„{deckName}“ baut ein vollständiges Rig auf und verdichtet danach die R&D-Zugriffe mit Information, Multiaccess und einem kostenlosen zweiten Run.",
           "deckIdea": "Dieses Deck bereitet erst Codecracker, Raptor und Worm vor und richtet dann die Saloon-Maschine ein: Silicon Saloon Franchise hält Karten und Credits in Bewegung, während Newsgroup Filter das teure Aufbaupaket mitfinanziert. Bodyweight™ Data Crèche macht aus dem ersten erfolgreichen Run des Zuges einen weiteren kostenlosen Run; auf R&D wird daraus zusammen mit Deep Thought und R&D Interface gezielter, wiederholter Zugriff. The Short Circuit sucht im richtigen Moment das fehlende Programm.",
           "gamePlan": {
             "opening": "Halte eine Hand mit Draw oder Economy und arbeite auf Breaker-Coverage hin. Zetatech Software Installer beschleunigt den frühen Programmeinsatz; The Short Circuit ist für das Programm reserviert, das die aktuelle ICE-Lücke schließt. Installiere die teuren Einzelkarten erst, wenn Credits und Speicher dafür vorhanden sind.",
@@ -3706,8 +3706,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:63070581",
       "contentByLocale": {
         "en": {
-          "summary": "Lucidrine Shell Traders relies primarily on repeated R&D pressure, a multiaccess closure and protection against tags, traces and damage. In addition, the deck uses short run event pace lines and a reliable rig structure.",
-          "deckIdea": "Lucidrine Shell Traders combines short run event pace lines, repeated R&D pressure and a multiaccess finish. Combine run events with the right goal and use the gained speed in the same turn. Attack R&D repeatedly and turn information or multiaccess into real agenda opportunities. Use interface effects as a finishing engine and bundle them with affordable central runs.",
+          "summary": "“{deckName}” relies primarily on repeated R&D pressure, a multiaccess closure and protection against tags, traces and damage. In addition, the deck uses short run event pace lines and a reliable rig structure.",
+          "deckIdea": "This deck combines short run event pace lines, repeated R&D pressure and a multiaccess finish. Combine run events with the right goal and use the gained speed in the same turn. Attack R&D repeatedly and turn information or multiaccess into real agenda opportunities. Use interface effects as a finishing engine and bundle them with affordable central runs.",
           "gamePlan": {
             "opening": "Secure credits first, basic coverage and affordable first access. Pay particular attention to Lucidrine™ Booster Drug and R&D Interface without leaving an unbalanced starting hand.",
             "midgame": "Combine run events with the right goal and use the gained speed in the same turn. Attack R&D repeatedly and turn information or multiaccess into real agenda opportunities. Use interface effects as a finishing engine and bundle them with affordable central runs.",
@@ -3745,8 +3745,8 @@
           ]
         },
         "de": {
-          "summary": "Lucidrine Shell Traders setzt vor allem auf wiederholten R&D-Druck, einen Multiaccess-Abschluss und Schutz gegen Tags, Traces und Schaden. Ergänzend nutzt das Deck kurze Run-Event-Tempolinien und einen verlässlichen Rig-Aufbau.",
-          "deckIdea": "Lucidrine Shell Traders verbindet kurze Run-Event-Tempolinien, wiederholten R&D-Druck und einen Multiaccess-Abschluss. Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug. Greife R&D wiederholt an und verwandle Informationen oder Multiaccess in echte Agenda-Chancen. Nutze Interface-Effekte als Abschlussmotor und bündele sie mit bezahlbaren Zentralruns.",
+          "summary": "„{deckName}“ setzt vor allem auf wiederholten R&D-Druck, einen Multiaccess-Abschluss und Schutz gegen Tags, Traces und Schaden. Ergänzend nutzt das Deck kurze Run-Event-Tempolinien und einen verlässlichen Rig-Aufbau.",
+          "deckIdea": "Das Deck verbindet kurze Run-Event-Tempolinien, wiederholten R&D-Druck und einen Multiaccess-Abschluss. Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug. Greife R&D wiederholt an und verwandle Informationen oder Multiaccess in echte Agenda-Chancen. Nutze Interface-Effekte als Abschlussmotor und bündele sie mit bezahlbaren Zentralruns.",
           "gamePlan": {
             "opening": "Sichere zuerst Credits, Grund-Coverage und einen bezahlbaren ersten Zugriff. Achte besonders auf Lucidrine™ Booster Drug und R&D Interface, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug. Greife R&D wiederholt an und verwandle Informationen oder Multiaccess in echte Agenda-Chancen. Nutze Interface-Effekte als Abschlussmotor und bündele sie mit bezahlbaren Zentralruns.",
@@ -3806,8 +3806,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:fa4f4855",
       "contentByLocale": {
         "en": {
-          "summary": "Mit Ansage: Der perfekte Coup relies primarily on a multi-access finish, repeated R&D pressure and short run event pace lines. In addition, the deck uses targeted HQ pressure and a reliable rig construction.",
-          "deckIdea": "Mit Ansage: Der perfekte Coup combines a multi-access finish, repeated R&D pressure and short run event pace lines. Use interface effects as a finishing engine and bundle them with affordable central runs. Attack R&D repeatedly and turn information or multiaccess into real agenda opportunities. Combine run events with the right goal and use the gained speed in the same turn.",
+          "summary": "“{deckName}” relies primarily on a multi-access finish, repeated R&D pressure and short run event pace lines. In addition, the deck uses targeted HQ pressure and a reliable rig construction.",
+          "deckIdea": "This deck combines a multi-access finish, repeated R&D pressure and short run event pace lines. Use interface effects as a finishing engine and bundle them with affordable central runs. Attack R&D repeatedly and turn information or multiaccess into real agenda opportunities. Combine run events with the right goal and use the gained speed in the same turn.",
           "gamePlan": {
             "opening": "Secure credits first, basic coverage and affordable first access. Pay particular attention to All-Hands and Gypsy™ Schedule Analyzer without leaving an unbalanced starting hand.",
             "midgame": "Use interface effects as a finishing engine and bundle them with affordable central runs. Attack R&D repeatedly and turn information or multiaccess into real agenda opportunities. Combine run events with the right goal and use the gained speed in the same turn.",
@@ -3850,8 +3850,8 @@
           ]
         },
         "de": {
-          "summary": "Mit Ansage: Der perfekte Coup setzt vor allem auf einen Multiaccess-Abschluss, wiederholten R&D-Druck und kurze Run-Event-Tempolinien. Ergänzend nutzt das Deck gezielten HQ-Druck und einen verlässlichen Rig-Aufbau.",
-          "deckIdea": "Mit Ansage: Der perfekte Coup verbindet einen Multiaccess-Abschluss, wiederholten R&D-Druck und kurze Run-Event-Tempolinien. Nutze Interface-Effekte als Abschlussmotor und bündele sie mit bezahlbaren Zentralruns. Greife R&D wiederholt an und verwandle Informationen oder Multiaccess in echte Agenda-Chancen. Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug.",
+          "summary": "„{deckName}“ setzt vor allem auf einen Multiaccess-Abschluss, wiederholten R&D-Druck und kurze Run-Event-Tempolinien. Ergänzend nutzt das Deck gezielten HQ-Druck und einen verlässlichen Rig-Aufbau.",
+          "deckIdea": "Das Deck verbindet einen Multiaccess-Abschluss, wiederholten R&D-Druck und kurze Run-Event-Tempolinien. Nutze Interface-Effekte als Abschlussmotor und bündele sie mit bezahlbaren Zentralruns. Greife R&D wiederholt an und verwandle Informationen oder Multiaccess in echte Agenda-Chancen. Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug.",
           "gamePlan": {
             "opening": "Sichere zuerst Credits, Grund-Coverage und einen bezahlbaren ersten Zugriff. Achte besonders auf All-Hands und Gypsy™ Schedule Analyzer, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Nutze Interface-Effekte als Abschlussmotor und bündele sie mit bezahlbaren Zentralruns. Greife R&D wiederholt an und verwandle Informationen oder Multiaccess in echte Agenda-Chancen. Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug.",
@@ -4141,8 +4141,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:63ed3d76",
       "contentByLocale": {
         "en": {
-          "summary": "R&D Express puts pressure on R&D with redundant breaker coverage, fast search, additional MU, and general-purpose recurring run credits. Multiaccess via R&D Interface and Rush Hour completes it; HQ and acute remotes remain clear alternative targets.",
-          "deckIdea": "R&D Express relies on a simple tool chain instead of special combinations. First establish the missing ICE coverage and use Temple Microcode Outlet as a unique search path. Zetatech Mem Chip creates space for the complete rig, Vewy Vewy Quiet finances all three non-noisy breakers and Corolla Speed Chip also cheapens Loony Goon inserts. If necessary, Gideon’s Pawnshop specifically retrieves a lost breaker, a used short-term contract or another central building block. Once an affordable R&D path exists, turn R&D Interface and Rush Hour into multiple accesses. HQ is the deliberate fallback line when it is significantly cheaper or exposed due to an impending same-turn scoreline; Inside Job also keeps important remotes vulnerable.",
+          "summary": "“{deckName}” puts pressure on R&D with redundant breaker coverage, fast search, additional MU, and general-purpose recurring run credits. Multiaccess via R&D Interface and Rush Hour completes it; HQ and acute remotes remain clear alternative targets.",
+          "deckIdea": "This deck relies on a simple tool chain instead of special combinations. First establish the missing ICE coverage and use Temple Microcode Outlet as a unique search path. Zetatech Mem Chip creates space for the complete rig, Vewy Vewy Quiet finances all three non-noisy breakers and Corolla Speed Chip also cheapens Loony Goon inserts. If necessary, Gideon’s Pawnshop specifically retrieves a lost breaker, a used short-term contract or another central building block. Once an affordable R&D path exists, turn R&D Interface and Rush Hour into multiple accesses. HQ is the deliberate fallback line when it is significantly cheaper or exposed due to an impending same-turn scoreline; Inside Job also keeps important remotes vulnerable.",
           "gamePlan": {
             "opening": "Keep a hand with a breaker or Temple Microcode Outlet plus economy or draw. Only install the type of breaker that is still missing and build up credits until you reach a specific next installation or run target. Zetatech Mem Chip creates rig space when needed; Vewy Vewy Quiet follows if his two recurring credits can be used in foreseeable runs.",
             "midgame": "Attack R&D repeatedly as soon as the coverage and costs are right. Install R&D Interface for an accessible server first and reserve Rush Hour for the affordable multiaccess train. Switch to HQ if it's significantly cheaper or clearly agenda-exposed, and use Inside Job for an acute scoring or economy remote.",
@@ -4192,8 +4192,8 @@
           ]
         },
         "de": {
-          "summary": "R&D Express baut mit redundanter Breaker-Coverage, schneller Suche, zusätzlicher MU und allgemein nutzbaren wiederkehrenden Run-Credits Druck auf R&D auf. Multiaccess über R&D Interface und Rush Hour bildet den Abschluss; HQ und akute Remotes bleiben klare Ausweichziele.",
-          "deckIdea": "R&D Express setzt auf eine einfache Werkzeugkette statt auf Spezialkombinationen. Stelle zuerst die fehlende ICE-Coverage her und nutze Temple Microcode Outlet als eindeutigen Suchweg. Zetatech Mem Chip schafft Platz für das vollständige Rig, Vewy Vewy Quiet finanziert alle drei nicht-noisy Breaker und Corolla Speed Chip verbilligt zusätzlich Loony-Goon-Einsätze. Gideon’s Pawnshop holt bei Bedarf gezielt einen verlorenen Breaker, ein verbrauchtes Short-Term Contract oder einen anderen zentralen Baustein zurück. Sobald ein bezahlbarer R&D-Pfad besteht, verwandle R&D Interface und Rush Hour in mehrere Zugriffe. HQ ist die bewusste Ausweichlinie, wenn es deutlich günstiger oder wegen einer drohenden Same-Turn-Scorelinie exponiert ist; Inside Job hält zudem wichtige Remotes angreifbar.",
+          "summary": "„{deckName}“ baut mit redundanter Breaker-Coverage, schneller Suche, zusätzlicher MU und allgemein nutzbaren wiederkehrenden Run-Credits Druck auf R&D auf. Multiaccess über R&D Interface und Rush Hour bildet den Abschluss; HQ und akute Remotes bleiben klare Ausweichziele.",
+          "deckIdea": "Das Deck setzt auf eine einfache Werkzeugkette statt auf Spezialkombinationen. Stelle zuerst die fehlende ICE-Coverage her und nutze Temple Microcode Outlet als eindeutigen Suchweg. Zetatech Mem Chip schafft Platz für das vollständige Rig, Vewy Vewy Quiet finanziert alle drei nicht-noisy Breaker und Corolla Speed Chip verbilligt zusätzlich Loony-Goon-Einsätze. Gideon’s Pawnshop holt bei Bedarf gezielt einen verlorenen Breaker, ein verbrauchtes Short-Term Contract oder einen anderen zentralen Baustein zurück. Sobald ein bezahlbarer R&D-Pfad besteht, verwandle R&D Interface und Rush Hour in mehrere Zugriffe. HQ ist die bewusste Ausweichlinie, wenn es deutlich günstiger oder wegen einer drohenden Same-Turn-Scorelinie exponiert ist; Inside Job hält zudem wichtige Remotes angreifbar.",
           "gamePlan": {
             "opening": "Behalte eine Hand mit einem Breaker oder Temple Microcode Outlet plus Economy oder Draw. Installiere nur die noch fehlende Breaker-Art und baue Credits bis zu einem konkreten nächsten Installations- oder Runziel auf. Zetatech Mem Chip schafft bei Bedarf Rig-Platz; Vewy Vewy Quiet folgt, wenn seine zwei wiederkehrenden Credits in absehbaren Runs genutzt werden können.",
             "midgame": "Greife R&D wiederholt an, sobald Coverage und Kosten stimmen. Installiere R&D Interface erst für einen erreichbaren Server und halte Rush Hour für den bezahlbaren Multiaccess-Zug zurück. Wechsle zu HQ, wenn es wesentlich günstiger oder klar agendaexponiert ist, und nutze Inside Job für ein akutes Scoring- oder Economy-Remote.",
@@ -4266,8 +4266,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:e8402c11",
       "contentByLocale": {
         "en": {
-          "summary": "R&D Express - Switchyard further develops V1's straight-line R&D pressure with three selectable breaker pairs. Temple Microcode Outlet is not only looking for a missing coverage role, but also for the sidegrade that is more economical for the visible run path. Armadillo adds tag clear support and one-time meat damage protection without changing the R&D mainline.",
-          "deckIdea": "Switchyard retains the tool chain from R&D Express: build complete non-noisy coverage, finance the next affordable central run and implement R&D Interface or Rush Hour in multiaccess. Each breaker reel has two different cost profiles. Codecracker is the cheap linear decoder, while Skeleton Passkeys overcomes high code gate strength in large steps. Corrosion is efficient at low strength and several wall subroutines, while Boring Bit starts with strength 5. Loony Goon pays small sentries in fine stages, Big Frackin' Gun covers strong or dense sentries with strength 7 and a collection break up to five subroutines. Temple is intended to compare the full known installation and path costs. Armadillo replaces the third long-term short-term contract and protects an aggressive line against visible tag/meat damage pressure.",
+          "summary": "“{deckName}” further develops V1's straight-line R&D pressure with three selectable breaker pairs. Temple Microcode Outlet is not only looking for a missing coverage role, but also for the sidegrade that is more economical for the visible run path. Armadillo adds tag clear support and one-time meat damage protection without changing the R&D mainline.",
+          "deckIdea": "As in “{deckName:standard_runner_rd_express}”, start by covering every ICE type with non-noisy breakers. Fund your next central run and use R&D Interface or Rush Hour for multiple accesses. Each breaker reel has two different cost profiles. Codecracker is the cheap linear decoder, while Skeleton Passkeys overcomes high code gate strength in large steps. Corrosion is efficient at low strength and several wall subroutines, while Boring Bit starts with strength 5. Loony Goon pays small sentries in fine stages, Big Frackin' Gun covers strong or dense sentries with strength 7 and a collection break up to five subroutines. Temple is intended to compare the full known installation and path costs. Armadillo replaces the third long-term short-term contract and protects an aggressive line against visible tag/meat damage pressure.",
           "gamePlan": {
             "opening": "Keep a breaker or Temple Microcode Outlet along with economy or draw. If a role is missing, first look for a solid entry that can be installed cheaply; if the relevant ICE path is already visible, compare the total installation, pumping and break costs of both sidegrades instead. Only install Zetatech Mem Chip or Vewy Vewy Quiet for specific rig or run needs.",
             "midgame": "Attack R&D repeatedly as soon as the coverage, path cost and reserve are correct. Only use Skeleton Passkeys, Boring Bit or Big Frackin’ Gun as a targeted alternative if their cost profile is actually better on the known path. R&D Interface and Rush Hour remain the main degrees; HQ and Inside Job are alternate lines. If there is a visible tag/meat damage risk, install Armadillo well before the dangerous run.",
@@ -4318,8 +4318,8 @@
           ]
         },
         "de": {
-          "summary": "R&D Express – Switchyard entwickelt den geradlinigen R&D-Druck von V1 mit drei gezielt wählbaren Breaker-Paaren weiter. Temple Microcode Outlet sucht nicht nur eine fehlende Coverage-Rolle, sondern den für den sichtbaren Runpfad wirtschaftlicheren Sidegrade. Armadillo ergänzt Tag-Clear-Unterstützung und eine einmalige Meat-Damage-Absicherung, ohne die R&D-Hauptlinie zu verändern.",
-          "deckIdea": "Switchyard behält die Werkzeugkette von R&D Express bei: vollständige nicht-noisy Coverage aufbauen, den nächsten bezahlbaren Zentralrun finanzieren und R&D Interface beziehungsweise Rush Hour in Multiaccess umsetzen. Jede Breaker-Rolle besitzt zwei unterschiedliche Kostenprofile. Codecracker ist der günstige lineare Decoder, während Skeleton Passkeys hohe Code-Gate-Stärke in großen Schritten überwindet. Corrosion ist bei niedriger Stärke und mehreren Wall-Subroutinen effizient, Boring Bit startet dagegen mit Stärke 5. Loony Goon bezahlt kleine Sentries fein abgestuft, Big Frackin’ Gun deckt mit Stärke 7 und einem Sammel-Break bis zu fünf Subroutinen starke oder dichte Sentries ab. Temple soll die vollständigen bekannten Installations- und Pfadkosten vergleichen. Armadillo ersetzt den dritten langfristigen Short-Term Contract und schützt eine aggressive Linie gegen sichtbaren Tag-/Meat-Damage-Druck.",
+          "summary": "„{deckName}“ entwickelt den geradlinigen R&D-Druck von V1 mit drei gezielt wählbaren Breaker-Paaren weiter. Temple Microcode Outlet sucht nicht nur eine fehlende Coverage-Rolle, sondern den für den sichtbaren Runpfad wirtschaftlicheren Sidegrade. Armadillo ergänzt Tag-Clear-Unterstützung und eine einmalige Meat-Damage-Absicherung, ohne die R&D-Hauptlinie zu verändern.",
+          "deckIdea": "Wie bei „{deckName:standard_runner_rd_express}“ deckst du zuerst alle ICE-Typen mit leisen Breakern ab. Finanziere dann den nächsten Run auf eine Zentrale und nutze R&D Interface oder Rush Hour für mehrere Zugriffe. Jede Breaker-Rolle besitzt zwei unterschiedliche Kostenprofile. Codecracker ist der günstige lineare Decoder, während Skeleton Passkeys hohe Code-Gate-Stärke in großen Schritten überwindet. Corrosion ist bei niedriger Stärke und mehreren Wall-Subroutinen effizient, Boring Bit startet dagegen mit Stärke 5. Loony Goon bezahlt kleine Sentries fein abgestuft, Big Frackin’ Gun deckt mit Stärke 7 und einem Sammel-Break bis zu fünf Subroutinen starke oder dichte Sentries ab. Temple soll die vollständigen bekannten Installations- und Pfadkosten vergleichen. Armadillo ersetzt den dritten langfristigen Short-Term Contract und schützt eine aggressive Linie gegen sichtbaren Tag-/Meat-Damage-Druck.",
           "gamePlan": {
             "opening": "Behalte einen Breaker oder Temple Microcode Outlet zusammen mit Economy oder Draw. Fehlt eine Rolle, suche zunächst den günstig installierbaren soliden Einstieg; ist der relevante ICE-Pfad bereits sichtbar, vergleiche stattdessen die gesamten Installations-, Pump- und Breakkosten beider Sidegrades. Installiere Zetatech Mem Chip oder Vewy Vewy Quiet nur für einen konkret nutzbaren Rig- beziehungsweise Runbedarf.",
             "midgame": "Greife R&D wiederholt an, sobald Coverage, Pfadkosten und Reserve stimmen. Nutze Skeleton Passkeys, Boring Bit oder Big Frackin’ Gun nur dann als gezielte Alternative, wenn ihr Kostenprofil auf dem bekannten Pfad tatsächlich besser ist. R&D Interface und Rush Hour bleiben die Hauptabschlüsse; HQ und Inside Job sind Ausweichlinien. Installiere Armadillo bei sichtbarem Tag-/Meat-Damage-Risiko rechtzeitig vor dem gefährlichen Run.",
@@ -4392,8 +4392,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:0976acbe",
       "contentByLocale": {
         "en": {
-          "summary": "R&D Interface Dig relies primarily on repeated R&D pressure, targeted breaker search and a multiaccess conclusion. In addition, the deck uses short run event pace lines and a reliable rig structure.",
-          "deckIdea": "R&D Interface Dig combines repeated R&D pressure, targeted breaker search and multiaccess termination. Attack R&D repeatedly and turn information or multiaccess into real agenda opportunities. Use search, draw and recall to specifically close missing ICE coverage. Use interface effects as a finishing engine and bundle them with affordable central runs.",
+          "summary": "“{deckName}” relies primarily on repeated R&D pressure, targeted breaker search and a multiaccess conclusion. In addition, the deck uses short run event pace lines and a reliable rig structure.",
+          "deckIdea": "This deck combines repeated R&D pressure, targeted breaker search and multiaccess termination. Attack R&D repeatedly and turn information or multiaccess into real agenda opportunities. Use search, draw and recall to specifically close missing ICE coverage. Use interface effects as a finishing engine and bundle them with affordable central runs.",
           "gamePlan": {
             "opening": "Secure credits first, basic coverage and affordable first access. Pay particular attention to R&D-Protocol Files and Self-Modifying Code without leaving an unbalanced starting hand.",
             "midgame": "Attack R&D repeatedly and turn information or multiaccess into real agenda opportunities. Use search, draw and recall to specifically close missing ICE coverage. Use interface effects as a finishing engine and bundle them with affordable central runs.",
@@ -4436,8 +4436,8 @@
           ]
         },
         "de": {
-          "summary": "R&D Interface Dig setzt vor allem auf wiederholten R&D-Druck, gezielte Breaker-Suche und einen Multiaccess-Abschluss. Ergänzend nutzt das Deck kurze Run-Event-Tempolinien und einen verlässlichen Rig-Aufbau.",
-          "deckIdea": "R&D Interface Dig verbindet wiederholten R&D-Druck, gezielte Breaker-Suche und einen Multiaccess-Abschluss. Greife R&D wiederholt an und verwandle Informationen oder Multiaccess in echte Agenda-Chancen. Nutze Suche, Draw und Rückholung, um fehlende ICE-Coverage gezielt zu schließen. Nutze Interface-Effekte als Abschlussmotor und bündele sie mit bezahlbaren Zentralruns.",
+          "summary": "„{deckName}“ setzt vor allem auf wiederholten R&D-Druck, gezielte Breaker-Suche und einen Multiaccess-Abschluss. Ergänzend nutzt das Deck kurze Run-Event-Tempolinien und einen verlässlichen Rig-Aufbau.",
+          "deckIdea": "Das Deck verbindet wiederholten R&D-Druck, gezielte Breaker-Suche und einen Multiaccess-Abschluss. Greife R&D wiederholt an und verwandle Informationen oder Multiaccess in echte Agenda-Chancen. Nutze Suche, Draw und Rückholung, um fehlende ICE-Coverage gezielt zu schließen. Nutze Interface-Effekte als Abschlussmotor und bündele sie mit bezahlbaren Zentralruns.",
           "gamePlan": {
             "opening": "Sichere zuerst Credits, Grund-Coverage und einen bezahlbaren ersten Zugriff. Achte besonders auf R&D-Protocol Files und Self-Modifying Code, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Greife R&D wiederholt an und verwandle Informationen oder Multiaccess in echte Agenda-Chancen. Nutze Suche, Draw und Rückholung, um fehlende ICE-Coverage gezielt zu schließen. Nutze Interface-Effekte als Abschlussmotor und bündele sie mit bezahlbaren Zentralruns.",
@@ -4503,8 +4503,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:ba0047d4",
       "contentByLocale": {
         "en": {
-          "summary": "Redline Riot primarily relies on a multi-access finish, short run event pace lines and targeted HQ pressure. In addition, the deck uses repeated R&D pressure, a reliable rig construction and targeted breaker search.",
-          "deckIdea": "Redline Riot combines a multi-access finish, short run event pace lines and targeted HQ pressure. Use interface effects as a finishing engine and bundle them with affordable central runs. Combine run events with the right goal and use the gained speed in the same turn. Keep HQ under surveillance and use appropriate access windows before the Korp exploits their hand.",
+          "summary": "“{deckName}” primarily relies on a multi-access finish, short run event pace lines and targeted HQ pressure. In addition, the deck uses repeated R&D pressure, a reliable rig construction and targeted breaker search.",
+          "deckIdea": "This deck combines a multi-access finish, short run event pace lines and targeted HQ pressure. Use interface effects as a finishing engine and bundle them with affordable central runs. Combine run events with the right goal and use the gained speed in the same turn. Keep HQ under surveillance and use appropriate access windows before the Korp exploits their hand.",
           "gamePlan": {
             "opening": "Secure credits first, basic coverage and affordable first access. Pay particular attention to Custodial Position and All-Nighter without leaving an unbalanced starting hand.",
             "midgame": "Use interface effects as a finishing engine and bundle them with affordable central runs. Combine run events with the right goal and use the gained speed in the same turn. Keep HQ under surveillance and use appropriate access windows before the Korp exploits their hand.",
@@ -4547,8 +4547,8 @@
           ]
         },
         "de": {
-          "summary": "Redline Riot setzt vor allem auf einen Multiaccess-Abschluss, kurze Run-Event-Tempolinien und gezielten HQ-Druck. Ergänzend nutzt das Deck wiederholten R&D-Druck, einen verlässlichen Rig-Aufbau und gezielte Breaker-Suche.",
-          "deckIdea": "Redline Riot verbindet einen Multiaccess-Abschluss, kurze Run-Event-Tempolinien und gezielten HQ-Druck. Nutze Interface-Effekte als Abschlussmotor und bündele sie mit bezahlbaren Zentralruns. Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug. Halte HQ unter Beobachtung und nutze passende Zugriffsfenster, bevor die Korp ihre Hand verwertet.",
+          "summary": "„{deckName}“ setzt vor allem auf einen Multiaccess-Abschluss, kurze Run-Event-Tempolinien und gezielten HQ-Druck. Ergänzend nutzt das Deck wiederholten R&D-Druck, einen verlässlichen Rig-Aufbau und gezielte Breaker-Suche.",
+          "deckIdea": "Das Deck verbindet einen Multiaccess-Abschluss, kurze Run-Event-Tempolinien und gezielten HQ-Druck. Nutze Interface-Effekte als Abschlussmotor und bündele sie mit bezahlbaren Zentralruns. Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug. Halte HQ unter Beobachtung und nutze passende Zugriffsfenster, bevor die Korp ihre Hand verwertet.",
           "gamePlan": {
             "opening": "Sichere zuerst Credits, Grund-Coverage und einen bezahlbaren ersten Zugriff. Achte besonders auf Custodial Position und All-Nighter, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Nutze Interface-Effekte als Abschlussmotor und bündele sie mit bezahlbaren Zentralruns. Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug. Halte HQ unter Beobachtung und nutze passende Zugriffsfenster, bevor die Korp ihre Hand verwertet.",
@@ -4615,8 +4615,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:e43f4c14",
       "contentByLocale": {
         "en": {
-          "summary": "Rent-I-Con: The shell game currently does not have a reliably identified strategy profile. Breaker search, run event tempo, R&D pressure and remote contest remain plausible playtest hypotheses.",
-          "deckIdea": "Rent-I-Con: Das Shellspiel combines targeted breaker searching, short run event pace lines and repeated R&D pressure. Use search, draw and recall to specifically close missing ICE coverage. Combine run events with the right goal and use the gained speed in the same turn. Attack R&D repeatedly and turn information or multiaccess into real agenda opportunities.",
+          "summary": "“{deckName}” currently does not have a reliably identified strategy profile. Breaker search, run event tempo, R&D pressure and remote contest remain plausible playtest hypotheses.",
+          "deckIdea": "This deck combines targeted breaker searching, short run event pace lines and repeated R&D pressure. Use search, draw and recall to specifically close missing ICE coverage. Combine run events with the right goal and use the gained speed in the same turn. Attack R&D repeatedly and turn information or multiaccess into real agenda opportunities.",
           "gamePlan": {
             "opening": "Secure credits first, basic coverage and affordable first access. Pay particular attention to Airport Locker and Running Interference without leaving an unbalanced starting hand.",
             "midgame": "Use search, draw and recall to specifically close missing ICE coverage. Combine run events with the right goal and use the gained speed in the same turn. Attack R&D repeatedly and turn information or multiaccess into real agenda opportunities.",
@@ -4659,8 +4659,8 @@
           ]
         },
         "de": {
-          "summary": "Rent-I-Con: Das Shellspiel besitzt derzeit kein belastbar erkanntes Strategieprofil. Breaker-Suche, Run-Event-Tempo, R&D-Druck und Remote Contest bleiben plausible Playtest-Hypothesen.",
-          "deckIdea": "Rent-I-Con: Das Shellspiel verbindet gezielte Breaker-Suche, kurze Run-Event-Tempolinien und wiederholten R&D-Druck. Nutze Suche, Draw und Rückholung, um fehlende ICE-Coverage gezielt zu schließen. Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug. Greife R&D wiederholt an und verwandle Informationen oder Multiaccess in echte Agenda-Chancen.",
+          "summary": "„{deckName}“ besitzt derzeit kein belastbar erkanntes Strategieprofil. Breaker-Suche, Run-Event-Tempo, R&D-Druck und Remote Contest bleiben plausible Playtest-Hypothesen.",
+          "deckIdea": "Das Deck verbindet gezielte Breaker-Suche, kurze Run-Event-Tempolinien und wiederholten R&D-Druck. Nutze Suche, Draw und Rückholung, um fehlende ICE-Coverage gezielt zu schließen. Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug. Greife R&D wiederholt an und verwandle Informationen oder Multiaccess in echte Agenda-Chancen.",
           "gamePlan": {
             "opening": "Sichere zuerst Credits, Grund-Coverage und einen bezahlbaren ersten Zugriff. Achte besonders auf Airport Locker und Running Interference, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Nutze Suche, Draw und Rückholung, um fehlende ICE-Coverage gezielt zu schließen. Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug. Greife R&D wiederholt an und verwandle Informationen oder Multiaccess in echte Agenda-Chancen.",
@@ -4724,8 +4724,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:4bfa28f3",
       "contentByLocale": {
         "en": {
-          "summary": "Run til End relies primarily on targeted HQ pressure, a multiaccess closure and targeted breaker search. In addition, the deck uses a reliable rig structure.",
-          "deckIdea": "Run til End combines targeted HQ pressure, a multiaccess termination and targeted breaker search. Keep HQ under surveillance and use appropriate access windows before the Korp exploits their hand. Use interface effects as a finishing engine and bundle them with affordable central runs. Use search, draw and recall to specifically close missing ICE coverage.",
+          "summary": "“{deckName}” relies primarily on targeted HQ pressure, a multiaccess closure and targeted breaker search. In addition, the deck uses a reliable rig structure.",
+          "deckIdea": "This deck combines targeted HQ pressure, a multiaccess termination and targeted breaker search. Keep HQ under surveillance and use appropriate access windows before the Korp exploits their hand. Use interface effects as a finishing engine and bundle them with affordable central runs. Use search, draw and recall to specifically close missing ICE coverage.",
           "gamePlan": {
             "opening": "Secure credits first, basic coverage and affordable first access. Pay particular attention to Expert Schedule Analyzer and HQ Interface without leaving an unbalanced starting hand.",
             "midgame": "Keep HQ under surveillance and use appropriate access windows before the Korp exploits their hand. Use interface effects as a finishing engine and bundle them with affordable central runs. Use search, draw and recall to specifically close missing ICE coverage.",
@@ -4758,8 +4758,8 @@
           ]
         },
         "de": {
-          "summary": "Run til End setzt vor allem auf gezielten HQ-Druck, einen Multiaccess-Abschluss und gezielte Breaker-Suche. Ergänzend nutzt das Deck einen verlässlichen Rig-Aufbau.",
-          "deckIdea": "Run til End verbindet gezielten HQ-Druck, einen Multiaccess-Abschluss und gezielte Breaker-Suche. Halte HQ unter Beobachtung und nutze passende Zugriffsfenster, bevor die Korp ihre Hand verwertet. Nutze Interface-Effekte als Abschlussmotor und bündele sie mit bezahlbaren Zentralruns. Nutze Suche, Draw und Rückholung, um fehlende ICE-Coverage gezielt zu schließen.",
+          "summary": "„{deckName}“ setzt vor allem auf gezielten HQ-Druck, einen Multiaccess-Abschluss und gezielte Breaker-Suche. Ergänzend nutzt das Deck einen verlässlichen Rig-Aufbau.",
+          "deckIdea": "Das Deck verbindet gezielten HQ-Druck, einen Multiaccess-Abschluss und gezielte Breaker-Suche. Halte HQ unter Beobachtung und nutze passende Zugriffsfenster, bevor die Korp ihre Hand verwertet. Nutze Interface-Effekte als Abschlussmotor und bündele sie mit bezahlbaren Zentralruns. Nutze Suche, Draw und Rückholung, um fehlende ICE-Coverage gezielt zu schließen.",
           "gamePlan": {
             "opening": "Sichere zuerst Credits, Grund-Coverage und einen bezahlbaren ersten Zugriff. Achte besonders auf Expert Schedule Analyzer und HQ Interface, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Halte HQ unter Beobachtung und nutze passende Zugriffsfenster, bevor die Korp ihre Hand verwertet. Nutze Interface-Effekte als Abschlussmotor und bündele sie mit bezahlbaren Zentralruns. Nutze Suche, Draw und Rückholung, um fehlende ICE-Coverage gezielt zu schließen.",
@@ -4816,7 +4816,7 @@
       "sourceAnalysisInputHash": "deck-analysis-input:a27a858c",
       "contentByLocale": {
         "en": {
-          "summary": "Skivviss Mill Pressure combines targeted HQ pressure and breaker search with R&D pressure through Skivviss. Successful R&D runs force additional Corp draws; rig development, run events, multi-access and protection against tags, traces and damage support the plan.",
+          "summary": "“{deckName}” combines targeted HQ pressure and breaker search with R&D pressure through Skivviss. Successful R&D runs force additional Corp draws; rig development, run events, multi-access and protection against tags, traces and damage support the plan.",
           "deckIdea": "Install Skivviss when you can repeatedly reach R&D safely. Each successful R&D run increases the Corp’s forced draw. Combine this pressure with useful HQ accesses and targeted breaker search. Weigh additional Corp draws against the options those cards provide, and retain protection against punishment.",
           "gamePlan": {
             "opening": "Secure credits, basic coverage and an affordable access. Skivviss needs repeatable R&D runs; use If You Want It Done Right... to find the missing breakers without keeping an unbalanced opening hand.",
@@ -4865,7 +4865,7 @@
           ]
         },
         "de": {
-          "summary": "Skivviss Mill Pressure verbindet gezielten HQ-Druck und Breaker-Suche mit R&D-Druck durch Skivviss. Erfolgreiche R&D-Runs erzwingen zusätzliche Korpdraws; Rig-Aufbau, Run-Events, Multiaccess und Schutz gegen Tags, Traces und Schaden stützen die Linie.",
+          "summary": "„{deckName}“ verbindet gezielten HQ-Druck und Breaker-Suche mit R&D-Druck durch Skivviss. Erfolgreiche R&D-Runs erzwingen zusätzliche Korpdraws; Rig-Aufbau, Run-Events, Multiaccess und Schutz gegen Tags, Traces und Schaden stützen die Linie.",
           "deckIdea": "Installiere Skivviss, wenn du R&D wiederholt sicher erreichen kannst. Jeder erfolgreiche R&D-Run erhöht den erzwungenen Pflichtdraw der Korp. Verbinde diesen Druck mit passenden HQ-Zugriffen und gezielter Breaker-Suche. Wäge zusätzliche Korpdraws gegen die damit verfügbaren Korpoptionen ab und halte Schutz gegen Bestrafung bereit.",
           "gamePlan": {
             "opening": "Sichere Credits, Grund-Coverage und einen bezahlbaren Zugriff. Skivviss braucht wiederholbare R&D-Runs; nutze If You Want It Done Right... für die dazu fehlenden Breaker, ohne eine unausgewogene Starthand zu behalten.",
@@ -4937,8 +4937,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:d36fcaeb",
       "contentByLocale": {
         "en": {
-          "summary": "Stealth Interface Starter relies primarily on a multiaccess closure, targeted HQ pressure and targeted breaker search. Additionally, the deck utilizes repeated R&D pressure, short run event tempo lines and a reliable rig setup.",
-          "deckIdea": "Stealth Interface Starter combines a multiaccess closure, targeted HQ pressure and targeted breaker search. Use interface effects as a finishing engine and bundle them with affordable central runs. Keep HQ under surveillance and use appropriate access windows before the Korp exploits their hand. Use search, draw and recall to specifically close missing ICE coverage.",
+          "summary": "“{deckName}” relies primarily on a multiaccess closure, targeted HQ pressure and targeted breaker search. Additionally, the deck utilizes repeated R&D pressure, short run event tempo lines and a reliable rig setup.",
+          "deckIdea": "This deck combines a multiaccess closure, targeted HQ pressure and targeted breaker search. Use interface effects as a finishing engine and bundle them with affordable central runs. Keep HQ under surveillance and use appropriate access windows before the Korp exploits their hand. Use search, draw and recall to specifically close missing ICE coverage.",
           "gamePlan": {
             "opening": "Secure credits first, basic coverage and affordable first access. Pay particular attention to Executive Wiretaps and If You Want It Done Right... without leaving an unbalanced starting hand.",
             "midgame": "Use interface effects as a finishing engine and bundle them with affordable central runs. Keep HQ under surveillance and use appropriate access windows before the Korp exploits their hand. Use search, draw and recall to specifically close missing ICE coverage.",
@@ -4981,8 +4981,8 @@
           ]
         },
         "de": {
-          "summary": "Stealth Interface Starter setzt vor allem auf einen Multiaccess-Abschluss, gezielten HQ-Druck und gezielte Breaker-Suche. Ergänzend nutzt das Deck wiederholten R&D-Druck, kurze Run-Event-Tempolinien und einen verlässlichen Rig-Aufbau.",
-          "deckIdea": "Stealth Interface Starter verbindet einen Multiaccess-Abschluss, gezielten HQ-Druck und gezielte Breaker-Suche. Nutze Interface-Effekte als Abschlussmotor und bündele sie mit bezahlbaren Zentralruns. Halte HQ unter Beobachtung und nutze passende Zugriffsfenster, bevor die Korp ihre Hand verwertet. Nutze Suche, Draw und Rückholung, um fehlende ICE-Coverage gezielt zu schließen.",
+          "summary": "„{deckName}“ setzt vor allem auf einen Multiaccess-Abschluss, gezielten HQ-Druck und gezielte Breaker-Suche. Ergänzend nutzt das Deck wiederholten R&D-Druck, kurze Run-Event-Tempolinien und einen verlässlichen Rig-Aufbau.",
+          "deckIdea": "Das Deck verbindet einen Multiaccess-Abschluss, gezielten HQ-Druck und gezielte Breaker-Suche. Nutze Interface-Effekte als Abschlussmotor und bündele sie mit bezahlbaren Zentralruns. Halte HQ unter Beobachtung und nutze passende Zugriffsfenster, bevor die Korp ihre Hand verwertet. Nutze Suche, Draw und Rückholung, um fehlende ICE-Coverage gezielt zu schließen.",
           "gamePlan": {
             "opening": "Sichere zuerst Credits, Grund-Coverage und einen bezahlbaren ersten Zugriff. Achte besonders auf Executive Wiretaps und If You Want It Done Right..., ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Nutze Interface-Effekte als Abschlussmotor und bündele sie mit bezahlbaren Zentralruns. Halte HQ unter Beobachtung und nutze passende Zugriffsfenster, bevor die Korp ihre Hand verwertet. Nutze Suche, Draw und Rückholung, um fehlende ICE-Coverage gezielt zu schließen.",
@@ -5047,8 +5047,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:02763ac5",
       "contentByLocale": {
         "en": {
-          "summary": "Purge Window primarily relies on repeated R&D pressure, a multi-access finish and short run event pace lines. In addition, the deck uses a reliable rig construction and targeted breaker search.",
-          "deckIdea": "Purge Window combines repeated R&D pressure, a multiaccess finish, and short run event pace lines. Attack R&D repeatedly and turn information or multiaccess into real agenda opportunities. Use interface effects as a finishing engine and bundle them with affordable central runs. Combine run events with the right goal and use the gained speed in the same turn.",
+          "summary": "“{deckName}” primarily relies on repeated R&D pressure, a multi-access finish and short run event pace lines. In addition, the deck uses a reliable rig construction and targeted breaker search.",
+          "deckIdea": "This deck combines repeated R&D pressure, a multiaccess finish, and short run event pace lines. Attack R&D repeatedly and turn information or multiaccess into real agenda opportunities. Use interface effects as a finishing engine and bundle them with affordable central runs. Combine run events with the right goal and use the gained speed in the same turn.",
           "gamePlan": {
             "opening": "Secure credits first, basic coverage and affordable first access. Pay particular attention to Garbage In and Highlighter without leaving an unbalanced starting hand.",
             "midgame": "Attack R&D repeatedly and turn information or multiaccess into real agenda opportunities. Use interface effects as a finishing engine and bundle them with affordable central runs. Combine run events with the right goal and use the gained speed in the same turn.",
@@ -5091,8 +5091,8 @@
           ]
         },
         "de": {
-          "summary": "Purge Window setzt vor allem auf wiederholten R&D-Druck, einen Multiaccess-Abschluss und kurze Run-Event-Tempolinien. Ergänzend nutzt das Deck einen verlässlichen Rig-Aufbau und gezielte Breaker-Suche.",
-          "deckIdea": "Purge Window verbindet wiederholten R&D-Druck, einen Multiaccess-Abschluss und kurze Run-Event-Tempolinien. Greife R&D wiederholt an und verwandle Informationen oder Multiaccess in echte Agenda-Chancen. Nutze Interface-Effekte als Abschlussmotor und bündele sie mit bezahlbaren Zentralruns. Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug.",
+          "summary": "„{deckName}“ setzt vor allem auf wiederholten R&D-Druck, einen Multiaccess-Abschluss und kurze Run-Event-Tempolinien. Ergänzend nutzt das Deck einen verlässlichen Rig-Aufbau und gezielte Breaker-Suche.",
+          "deckIdea": "Das Deck verbindet wiederholten R&D-Druck, einen Multiaccess-Abschluss und kurze Run-Event-Tempolinien. Greife R&D wiederholt an und verwandle Informationen oder Multiaccess in echte Agenda-Chancen. Nutze Interface-Effekte als Abschlussmotor und bündele sie mit bezahlbaren Zentralruns. Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug.",
           "gamePlan": {
             "opening": "Sichere zuerst Credits, Grund-Coverage und einen bezahlbaren ersten Zugriff. Achte besonders auf Garbage In und Highlighter, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Greife R&D wiederholt an und verwandle Informationen oder Multiaccess in echte Agenda-Chancen. Nutze Interface-Effekte als Abschlussmotor und bündele sie mit bezahlbaren Zentralruns. Kombiniere Run-Events mit dem passenden Ziel und nutze das gewonnene Tempo noch im selben Zug.",
@@ -5154,8 +5154,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:e0b5c3ad",
       "contentByLocale": {
         "en": {
-          "summary": "Universal Fast Advance primarily relies on accelerated scoring, a protected remote scoring line and early rush scoring windows.",
-          "deckIdea": "Universal Fast Advance combines accelerated scoring, a protected remote scoring line and early rush scoring windows. Save advance tempo for a specific scoring window rather than handing it out without a finishing line. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Use cheap early ICE before the Runner rig is complete and force a quick response.",
+          "summary": "“{deckName}” primarily relies on accelerated scoring, a protected remote scoring line and early rush scoring windows.",
+          "deckIdea": "This deck combines accelerated scoring, a protected remote scoring line and early rush scoring windows. Save advance tempo for a specific scoring window rather than handing it out without a finishing line. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Use cheap early ICE before the Runner rig is complete and force a quick response.",
           "gamePlan": {
             "opening": "First secure economy, a sensible early ICE pattern and a credit reserve. Pay particular attention to Management Shake-Up and Chicago Branch without leaving an unbalanced starting hand.",
             "midgame": "Save advance tempo for a specific scoring window rather than handing it out without a finishing line. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up. Use cheap early ICE before the Runner rig is complete and force a quick response.",
@@ -5193,8 +5193,8 @@
           ]
         },
         "de": {
-          "summary": "Universal Fast Advance setzt vor allem auf beschleunigtes Scoring, eine geschützte Remote-Scorelinie und frühe Rush-Scorefenster.",
-          "deckIdea": "Universal Fast Advance verbindet beschleunigtes Scoring, eine geschützte Remote-Scorelinie und frühe Rush-Scorefenster. Bewahre Advance-Tempo für ein konkretes Scorefenster auf, statt es ohne Abschlusslinie zu verteilen. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Nutze günstiges frühes ICE, bevor das Runner-Rig vollständig ist, und zwinge eine schnelle Antwort.",
+          "summary": "„{deckName}“ setzt vor allem auf beschleunigtes Scoring, eine geschützte Remote-Scorelinie und frühe Rush-Scorefenster.",
+          "deckIdea": "Das Deck verbindet beschleunigtes Scoring, eine geschützte Remote-Scorelinie und frühe Rush-Scorefenster. Bewahre Advance-Tempo für ein konkretes Scorefenster auf, statt es ohne Abschlusslinie zu verteilen. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Nutze günstiges frühes ICE, bevor das Runner-Rig vollständig ist, und zwinge eine schnelle Antwort.",
           "gamePlan": {
             "opening": "Sichere zuerst Economy, ein sinnvolles frühes ICE-Muster und eine Creditreserve. Achte besonders auf Management Shake-Up und Chicago Branch, ohne dafür eine unausgewogene Starthand zu behalten.",
             "midgame": "Bewahre Advance-Tempo für ein konkretes Scorefenster auf, statt es ohne Abschlusslinie zu verteilen. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen. Nutze günstiges frühes ICE, bevor das Runner-Rig vollständig ist, und zwinge eine schnelle Antwort.",
@@ -5254,8 +5254,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:a41e2029",
       "contentByLocale": {
         "en": {
-          "summary": "Dead Channel compresses the Runner hand via access and ICE damage, creates tag and flatline windows from it, and uses its rules-compliant 21 agenda points as a true second way to finish. Flatlining remains the preferred plan.",
-          "deckIdea": "Dead Channel prefers to win by having lots of small sources of damage reducing the Runner's safe hand size. Setup!, Virus Test Site, TRAP!, Fetal AI and damage-heavy ICE force the Runner to weigh each access against the current hand. City Surveillance and Manhunt open day window; Scorched Earth turns such a window into a conclusion. Marked Accounts and Bioweapons Engineering give the deck a scoreline that is closely linked to the damage plan, instead of just filling in extraneous agenda points.",
+          "summary": "“{deckName}” compresses the Runner hand via access and ICE damage, creates tag and flatline windows from it, and uses its rules-compliant 21 agenda points as a true second way to finish. Flatlining remains the preferred plan.",
+          "deckIdea": "This deck prefers to win by having lots of small sources of damage reducing the Runner's safe hand size. Setup!, Virus Test Site, TRAP!, Fetal AI and damage-heavy ICE force the Runner to weigh each access against the current hand. City Surveillance and Manhunt open day window; Scorched Earth turns such a window into a conclusion. Marked Accounts and Bioweapons Engineering give the deck a scoreline that is closely linked to the damage plan, instead of just filling in extraneous agenda points.",
           "gamePlan": {
             "opening": "First, build a resilient economy and a mixed ICE pattern. Only install early remotes with a specific purpose: access damage, bluff, or a protected agenda. Don't spend credits if it means losing a nearby Rez, Trace, or Scorched Earth window.",
             "midgame": "Don't just stack a big hit, add small damage. One access to Fetal AI, Setup!, Virus Test Site or TRAP! is supposed to squeeze the hand so far that the next run or a tag payoff becomes fatal. Marked Accounts can be a cheap score project or a credible damage bluff; Bioweapons Engineering reinforces the line without requiring a separate deck plan.",
@@ -5289,7 +5289,7 @@
             }
           ],
           "pilotingTips": [
-            "Before each run window, count the current Runner hand and all damage sources already bound; Dead Channel wins by cumulative damage, not by blindly hoping for a single ambush.",
+            "Before each run window, count the current Runner hand and all damage sources already bound. With “{deckName}”, combine several sources of damage instead of relying on one ambush.",
             "Shooter credits as part of the kill line. An unnecessary rez can close the very scorched earth or trace window that the Runner would otherwise not survive.",
             "Deliberately treat similar-looking remotes the same: Agenda, Setup!, Virus Test Site and TRAP! should remain difficult to distinguish for the Runner until accessed."
           ],
@@ -5300,8 +5300,8 @@
           ]
         },
         "de": {
-          "summary": "Dead Channel komprimiert die Runner-Hand über Zugriffs- und ICE-Schaden, erzeugt daraus Tag- und Flatlinefenster und nutzt seine regelkonformen 21 Agenda-Punkte als echten zweiten Abschlussweg. Flatlining bleibt der bevorzugte Plan.",
-          "deckIdea": "Dead Channel gewinnt bevorzugt, indem viele kleine Schadensquellen die sichere Handgröße des Runners verkleinern. Setup!, Virus Test Site, TRAP!, Fetal AI und schadenslastiges ICE zwingen den Runner, jeden Zugriff gegen die aktuelle Hand abzuwägen. City Surveillance und Manhunt öffnen Tagfenster; Scorched Earth verwandelt ein solches Fenster in den Abschluss. Marked Accounts und Bioweapons Engineering geben dem Deck eine eng mit dem Schadensplan verzahnte Scorelinie, statt lediglich fremde Agenda-Punkte aufzufüllen.",
+          "summary": "„{deckName}“ komprimiert die Runner-Hand über Zugriffs- und ICE-Schaden, erzeugt daraus Tag- und Flatlinefenster und nutzt seine regelkonformen 21 Agenda-Punkte als echten zweiten Abschlussweg. Flatlining bleibt der bevorzugte Plan.",
+          "deckIdea": "Das Deck gewinnt bevorzugt, indem viele kleine Schadensquellen die sichere Handgröße des Runners verkleinern. Setup!, Virus Test Site, TRAP!, Fetal AI und schadenslastiges ICE zwingen den Runner, jeden Zugriff gegen die aktuelle Hand abzuwägen. City Surveillance und Manhunt öffnen Tagfenster; Scorched Earth verwandelt ein solches Fenster in den Abschluss. Marked Accounts und Bioweapons Engineering geben dem Deck eine eng mit dem Schadensplan verzahnte Scorelinie, statt lediglich fremde Agenda-Punkte aufzufüllen.",
           "gamePlan": {
             "opening": "Baue zuerst eine belastbare Economy und ein gemischtes ICE-Muster auf. Installiere frühe Remotes nur mit konkretem Zweck: Zugriffsschaden, Bluff oder eine geschützte Agenda. Gib Credits nicht aus, wenn dadurch ein nahes Rez-, Trace- oder Scorched-Earth-Fenster verloren geht.",
             "midgame": "Staple nicht nur einen großen Treffer, sondern addiere kleine Schäden. Ein Zugriff auf Fetal AI, Setup!, Virus Test Site oder TRAP! soll die Hand so weit drücken, dass der nächste Run oder ein Tag-Payoff tödlich wird. Marked Accounts kann dabei ein billiges Scoreprojekt oder ein glaubwürdiger Schadensbluff sein; Bioweapons Engineering verstärkt die Linie, ohne einen separaten Deckplan zu verlangen.",
@@ -5335,7 +5335,7 @@
             }
           ],
           "pilotingTips": [
-            "Zähle vor jedem Runfenster die aktuelle Runner-Hand und alle bereits gebundenen Schadensquellen; Dead Channel gewinnt durch kumulierten Schaden, nicht durch blindes Hoffen auf einen einzelnen Ambush.",
+            "Zähle vor jedem Runfenster die aktuelle Runner-Hand und alle bereits gebundenen Schadensquellen. Kombiniere bei „{deckName}“ mehrere Schadensquellen, statt auf einen einzigen Hinterhalt zu setzen.",
             "Schütze Credits als Teil der Kill-Linie. Ein unnötiges Rez kann genau das Scorched-Earth- oder Tracefenster schließen, das der Runner sonst nicht überlebt.",
             "Behandle ähnlich aussehende Remotes bewusst gleich: Agenda, Setup!, Virus Test Site und TRAP! sollen für den Runner bis zum Zugriff schwer unterscheidbar bleiben."
           ],
@@ -5369,8 +5369,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:ba7f7055",
       "contentByLocale": {
         "en": {
-          "summary": "Counter Shell stores advancement counters on credible traps and Vapor Ops, then converts that prepared board into same-turn scores and efficient overadvance payoffs.",
-          "deckIdea": "Counter Shell treats advancement counters as flexible capital. Three Virus Test Sites and two Vacant Soulkillers make early counters dangerous to access, while Vapor Ops safely banks counters for later. Once an agenda and a transfer effect line up, Vapor Ops or the single Falsified-Transactions Expert moves stored counters onto the agenda for an immediate score. Team Restructuring advances the current agenda and a second trap or bank at the same time. The nine-agenda suite preserves Project Babylon, Project Zurich and Project Venice as overadvance payoffs while Employee Empowerment and Main-Office Relocation concentrate more points in fewer cards.",
+          "summary": "“{deckName}” stores advancement counters on credible traps and Vapor Ops, then converts that prepared board into same-turn scores and efficient overadvance payoffs.",
+          "deckIdea": "This deck treats advancement counters as flexible capital. Three Virus Test Sites and two Vacant Soulkillers make early counters dangerous to access, while Vapor Ops safely banks counters for later. Once an agenda and a transfer effect line up, Vapor Ops or the single Falsified-Transactions Expert moves stored counters onto the agenda for an immediate score. Team Restructuring advances the current agenda and a second trap or bank at the same time. The nine-agenda suite preserves Project Babylon, Project Zurich and Project Venice as overadvance payoffs while Employee Empowerment and Main-Office Relocation concentrate more points in fewer cards.",
           "gamePlan": {
             "opening": "Protect the centrals and the first scoring remote with real stopping ICE before expanding. Quandary and Wall of Static supply affordable stops, while Fire Wall, Credit Blocks and Reinforced Wall form the durable middle and upper rez curve; Snowbank and Misleading Access Menus are supplemental economy taxes, not reliable barriers. Establish one purposeful counter remote only after the essential servers are covered.",
             "midgame": "Force the Runner to choose between testing the advanced remote and respecting it. Preserve enough credits and actions to install an agenda and complete the counter handoff in the same turn. Team Restructuring is strongest when one counter closes the agenda gap and the other improves a real trap or bank.",
@@ -5421,8 +5421,8 @@
           ]
         },
         "de": {
-          "summary": "Counter Shell speichert Advancement-Counter auf glaubwürdigen Traps und Vapor Ops und verwandelt diesen vorbereiteten Boardzustand später in Same-Turn-Scores und effiziente Overadvance-Payoffs.",
-          "deckIdea": "Counter Shell behandelt Advancement-Counter als flexibles Kapital. Drei Virus Test Sites und zwei Vacant Soulkiller machen frühe Counter beim Zugriff gefährlich, während Vapor Ops sie sicher für später lagert. Sobald Agenda und Transfer zusammenkommen, verschieben Vapor Ops oder der einzelne Falsified-Transactions Expert gespeicherte Counter auf die Agenda, die sofort gescort wird. Team Restructuring entwickelt zugleich die aktuelle Agenda und einen zweiten Trap oder eine Bank weiter. Das Neun-Agenda-Paket behält Project Babylon, Project Zurich und Project Venice als Overadvance-Payoffs; Employee Empowerment und Main-Office Relocation bündeln zugleich mehr Punkte in weniger Karten.",
+          "summary": "„{deckName}“ speichert Advancement-Counter auf glaubwürdigen Traps und Vapor Ops und verwandelt diesen vorbereiteten Boardzustand später in Same-Turn-Scores und effiziente Overadvance-Payoffs.",
+          "deckIdea": "Das Deck behandelt Advancement-Counter als flexibles Kapital. Drei Virus Test Sites und zwei Vacant Soulkiller machen frühe Counter beim Zugriff gefährlich, während Vapor Ops sie sicher für später lagert. Sobald Agenda und Transfer zusammenkommen, verschieben Vapor Ops oder der einzelne Falsified-Transactions Expert gespeicherte Counter auf die Agenda, die sofort gescort wird. Team Restructuring entwickelt zugleich die aktuelle Agenda und einen zweiten Trap oder eine Bank weiter. Das Neun-Agenda-Paket behält Project Babylon, Project Zurich und Project Venice als Overadvance-Payoffs; Employee Empowerment und Main-Office Relocation bündeln zugleich mehr Punkte in weniger Karten.",
           "gamePlan": {
             "opening": "Schütze Zentralserver und das erste Score-Remote zuerst mit echtem Stopper-ICE. Quandary und Wall of Static liefern günstige Stopps; Fire Wall, Credit Blocks und Reinforced Wall bilden die belastbare mittlere und obere Rez-Kurve. Snowbank und Misleading Access Menus sind ergänzende Economy-Taxes, keine verlässlichen Barrieren. Errichte erst danach genau ein Counter-Remote mit klarem Zweck.",
             "midgame": "Zwinge den Runner zur Entscheidung zwischen Testen und Respektieren des advanced Remotes. Bewahre genug Credits und Aktionen, um eine Agenda zu installieren und den Counter-Transfer im selben Zug abzuschließen. Team Restructuring ist am stärksten, wenn ein Counter die Agendalücke schließt und der zweite einen echten Trap oder eine Bank verbessert.",
@@ -5495,8 +5495,8 @@
       "sourceAnalysisInputHash": "deck-analysis-input:93436dbd",
       "contentByLocale": {
         "en": {
-          "summary": "Lucidrine Lockdown combines minimum agenda density, access punishment, central taxation, and fort-wide steal costs against repeated R&D multiaccess.",
-          "deckIdea": "Lucidrine Lockdown carries only seven three-point agendas, the legal minimum for twenty-one agenda points. Three Fetal AI punish every HQ or R&D hit with damage and an additional steal cost, while Red Herrings adds a fort-wide tax. Eighteen ICE include six zero-cost, credit-positive tax layers plus direct end-the-run ICE. Sphinx 2006 is the only expensive flexible stopper, so the Corp can protect both centrals without waiting for an unrealistic all-layers rez reserve.",
+          "summary": "“{deckName}” combines minimum agenda density, access punishment, central taxation, and fort-wide steal costs against repeated R&D multiaccess.",
+          "deckIdea": "This deck carries only seven three-point agendas, the legal minimum for twenty-one agenda points. Three Fetal AI punish every HQ or R&D hit with damage and an additional steal cost, while Red Herrings adds a fort-wide tax. Eighteen ICE include six zero-cost, credit-positive tax layers plus direct end-the-run ICE. Sphinx 2006 is the only expensive flexible stopper, so the Corp can protect both centrals without waiting for an unrealistic all-layers rez reserve.",
           "gamePlan": {
             "opening": "Install a zero-cost tax layer or an affordable stopper on R&D and cover HQ before expanding. If the Runner reveals R&D Interface or repeats R&D runs, give R&D the next meaningful layer, but do not abandon HQ. Fetal AI and the lower agenda density make early blind accesses less reliable even before both centrals are fully built.",
             "midgame": "Layer different ICE types across R&D and HQ so one breaker cannot solve both centrals cheaply. Place Red Herrings on the central selected by the current access-pressure assessment, usually R&D against Interface turns, and keep one credit available to rez it at the final relevant run window. Use the resulting credit and action gap to build one scoring remote and convert Vapor Ops counters rather than continuing to stack ICE without a scoring plan.",
@@ -5546,8 +5546,8 @@
           ]
         },
         "de": {
-          "summary": "Lucidrine Lockdown verbindet minimale Agendadichte, Zugriffsschaden, Zentralserver-Tax und fortweite Stehlkosten gegen wiederholten R&D-Multiaccess.",
-          "deckIdea": "Lucidrine Lockdown spielt nur sieben 3-Punkte-Agenden und damit die regelkonforme Mindestzahl für ein Deck mit 21 Agendapunkten. Drei Fetal AI bestrafen jeden Treffer in HQ oder R&D mit Schaden und zusätzlichen Stehlkosten, während Red Herrings den gesamten Server verteuert. Achtzehn ICE enthalten sechs kostenlose, kreditpositive Tax-Schichten sowie direkte End-the-Run-ICE. Sphinx 2006 bleibt der einzige teure flexible Stopper, damit die Corp beide Zentralen schützen kann, ohne zuerst eine unrealistische Reserve für sämtliche ICE-Schichten anzusparen.",
+          "summary": "„{deckName}“ verbindet minimale Agendadichte, Zugriffsschaden, Zentralserver-Tax und fortweite Stehlkosten gegen wiederholten R&D-Multiaccess.",
+          "deckIdea": "Das Deck spielt nur sieben 3-Punkte-Agenden und damit die regelkonforme Mindestzahl für ein Deck mit 21 Agendapunkten. Drei Fetal AI bestrafen jeden Treffer in HQ oder R&D mit Schaden und zusätzlichen Stehlkosten, während Red Herrings den gesamten Server verteuert. Achtzehn ICE enthalten sechs kostenlose, kreditpositive Tax-Schichten sowie direkte End-the-Run-ICE. Sphinx 2006 bleibt der einzige teure flexible Stopper, damit die Corp beide Zentralen schützen kann, ohne zuerst eine unrealistische Reserve für sämtliche ICE-Schichten anzusparen.",
           "gamePlan": {
             "opening": "Installiere eine kostenlose Tax-Schicht oder ein bezahlbares Stopper-ICE auf R&D und decke HQ ab, bevor du expandierst. Zeigt der Runner R&D Interface oder läuft wiederholt auf R&D, erhält R&D die nächste relevante Schicht; HQ darf dabei nicht aufgegeben werden. Fetal AI und die niedrigere Agendadichte machen frühe Blindzugriffe bereits riskanter, bevor beide Zentralen vollständig aufgebaut sind.",
             "midgame": "Staffele unterschiedliche ICE-Typen über R&D und HQ, damit ein einzelner Breaker nicht beide Zentralen günstig löst. Lege Red Herrings auf die von der aktuellen Zugriffsdruck-Bewertung gewählte Zentrale – gegen Interface-Züge meist R&D – und halte einen Credit für das Rezzen im letzten relevanten Runfenster bereit. Nutze die gewonnene Credit- und Aktionslücke für genau ein Score-Remote und die Konversion von Vapor-Ops-Countern, statt ohne Scoreplan immer weiter ICE zu stapeln.",
@@ -5620,7 +5620,7 @@
       },
       "contentByLocale": {
         "en": {
-          "summary": "Dr. Dreffs letzte Visite combines affordable central defense with surprising temporary ICE encounters to create protected agenda-scoring windows. Program destruction and brain damage reinforce this control plan.",
+          "summary": "“{deckName}” combines affordable central defense with surprising temporary ICE encounters to create protected agenda-scoring windows. Program destruction and brain damage reinforce this control plan.",
           "deckIdea": "Keep a choice of strong ICE in HQ. Once the Runner has passed the installed defenses, Dr. Dreff forces an additional encounter at half the printed rez cost. Reclamation Project recovers spent ICE, while Crystal Palace Station Grid taxes multi-subroutine encounters. Marionette adds an affordable encounter for one Dreff credit: after being passed, it can return to HQ before the trash and be used on a later run. A single Dieter Esslin adds an inexpensive access ambush alongside Dreff and an agenda. One Reclamation Project and one Corporate Shuffle remain as selective recycling options. Red Herrings taxes agenda steals; Data Masons strengthens walls and reduces their normal rez costs.",
           "gamePlan": {
             "opening": "Establish credits with Efficiency Experts, Accounts Receivable and BBS Whispering Campaign. Protect HQ and R&D with affordable ICE and prepare a Dreff scoring remote. Keep Glacier available as a zero-credit temporary stop.",
@@ -5676,7 +5676,7 @@
           ]
         },
         "de": {
-          "summary": "Dr. Dreffs letzte Visite verbindet günstigen Zentralschutz mit überraschenden temporären ICE-Begegnungen und schafft dadurch geschützte Agenda-Fenster. Programmzerstörung und Hirnschaden verstärken diesen Kontrollplan.",
+          "summary": "„{deckName}“ verbindet günstigen Zentralschutz mit überraschenden temporären ICE-Begegnungen und schafft dadurch geschützte Agenda-Fenster. Programmzerstörung und Hirnschaden verstärken diesen Kontrollplan.",
           "deckIdea": "Halte unterschiedliche starke ICE in HQ. Nach der installierten Verteidigung erzwingt Dr. Dreff eine weitere Begegnung für die halben gedruckten Rezkosten. Reclamation Project holt verbrauchte ICE zurück; Crystal Palace Station Grid verteuert Begegnungen mit vielen Subroutinen. Marionette ergänzt für einen Dreff-Credit eine günstige Begegnung: Nach dem Passieren kann sie vor dem Trash nach HQ zurückkehren und bei einem späteren Run erneut eingesetzt werden. Dieter Esslin ergänzt als einzelnes Upgrade eine günstige Zugriffsfalle neben Dreff und einer Agenda. Je ein Reclamation Project und Corporate Shuffle bleiben als gezielte Recyclingoptionen. Red Herrings verteuert den Agendadiebstahl; Data Masons stärkt die Walls und verbilligt ihr normales Rezzen.",
           "gamePlan": {
             "opening": "Baue mit Efficiency Experts, Accounts Receivable und BBS Whispering Campaign Credits auf. Schütze HQ und R&D mit bezahlbaren ICE und bereite einen Scoring-Remote mit Dreff vor. Halte Glacier als temporären Stopp für null Credits bereit.",
@@ -11339,7 +11339,7 @@
       "contentByLocale": {
         "en": {
           "summary": "ICE destruction opens HQ and obstructs lasting reconstruction.",
-          "deckIdea": "Security Code WORM Chip and Core Command: Jettison Ice remove defenses. Junkyard BBS reuses sabotage; Restrictive Net Zoning makes new ICE layers harder. Fitzgerald’s version has higher WORM/Zoning quantities than Ice Destruction Runner and funds itself with Livewire’s Contacts and Score! List emphasis: 4 × Security Code WORM Chip, 2 × Core Command: Jettison Ice, 3 × Junkyard BBS.",
+          "deckIdea": "Security Code WORM Chip and Core Command: Jettison Ice remove defenses. Junkyard BBS reuses sabotage; Restrictive Net Zoning makes new ICE layers harder. Fitzgerald’s version runs more copies of Security Code WORM Chip and Restrictive Net Zoning than “{deckName:standard_runner_ice_destruction_runner}”. Livewire’s Contacts and Score! fund the runs. List emphasis: 4 × Security Code WORM Chip, 2 × Core Command: Jettison Ice, 3 × Junkyard BBS.",
           "gamePlan": {
             "opening": "Attack HQ early, using Inside Job or Social Engineering for the first successful entry.",
             "midgame": "Recycle the appropriate sabotage and concentrate destruction on the route enabling the next effect.",
@@ -11374,7 +11374,7 @@
           ],
           "pilotingTips": [
             "An early sealed HQ can stop the chain. Retain backup breakers and recovery resources for that case.",
-            "Fitzgerald’s version has higher WORM/Zoning quantities than Ice Destruction Runner and funds itself with Livewire’s Contacts and Score!"
+            "Fitzgerald’s version runs more copies of Security Code WORM Chip and Restrictive Net Zoning than “{deckName:standard_runner_ice_destruction_runner}”. Livewire’s Contacts and Score! fund the runs."
           ],
           "weaknesses": [
             "Cheap early double defense, fast advancement and losing single-copy backup breakers make the plan difficult."
@@ -11382,7 +11382,7 @@
         },
         "de": {
           "summary": "ICE-Abbau öffnet HQ und verhindert den nachhaltigen Wiederaufbau.",
-          "deckIdea": "Security Code WORM Chip und Core Command: Jettison Ice beseitigen Verteidigung. Junkyard BBS nutzt Sabotage erneut; Restrictive Net Zoning erschwert neue ICE-Schichten. Fitzgeralds Fassung arbeitet mit höheren WORM-/Zoning-Mengen als das vorhandene Ice Destruction Runner und nutzt Livewire’s Contacts sowie Score! zur Finanzierung. Schwerpunkte der Liste: 4 × Security Code WORM Chip, 2 × Core Command: Jettison Ice, 3 × Junkyard BBS.",
+          "deckIdea": "Security Code WORM Chip und Core Command: Jettison Ice beseitigen Verteidigung. Junkyard BBS nutzt Sabotage erneut; Restrictive Net Zoning erschwert neue ICE-Schichten. Fitzgeralds Fassung enthält mehr Exemplare von Security Code WORM Chip und Restrictive Net Zoning als „{deckName:standard_runner_ice_destruction_runner}“. Livewire’s Contacts und Score! finanzieren die Runs. Schwerpunkte der Liste: 4 × Security Code WORM Chip, 2 × Core Command: Jettison Ice, 3 × Junkyard BBS.",
           "gamePlan": {
             "opening": "Greife HQ früh an und nutze Inside Job oder Social Engineering für den ersten erfolgreichen Zugang.",
             "midgame": "Recycle die passenden Sabotagekarten und konzentriere den Abbau auf den Zugang, der die nächste Wirkung ermöglicht.",
@@ -11417,7 +11417,7 @@
           ],
           "pilotingTips": [
             "Ein früh verschlossenes HQ kann die ganze Kette stoppen. Bewahre die Breakerreserve und Recycle-Mittel für genau diesen Fall.",
-            "Fitzgeralds Fassung arbeitet mit höheren WORM-/Zoning-Mengen als das vorhandene Ice Destruction Runner und nutzt Livewire’s Contacts sowie Score! zur Finanzierung."
+            "Fitzgeralds Fassung enthält mehr Exemplare von Security Code WORM Chip und Restrictive Net Zoning als „{deckName:standard_runner_ice_destruction_runner}“. Livewire’s Contacts und Score! finanzieren die Runs."
           ],
           "weaknesses": [
             "Billige frühe Doppelverteidigung, Fast Advance und das Verlieren der einzigen Ersatzbreaker erschweren den Plan."
@@ -13587,7 +13587,7 @@
       "contentByLocale": {
         "de": {
           "summary": "Ein Mietkauf schützt das Wertungsfort. Günstiges ICE hält dir die Zentralen frei.",
-          "deckIdea": "Panzerverbund ist eine eigenständige Variante von Panzer Division aus TRQ 16. Fünf Exemplare von Colonel Failure bleiben als schwerer Schutz. Die übrigen neun ICE verlangen unterschiedliche Brecher. Forderungseinzug finanziert ihre Aktivierung und die nächste Wertung.",
+          "deckIdea": "Das Deck ist eine eigenständige Variante von Panzer Division aus TRQ 16. Fünf Exemplare von Colonel Failure bleiben als schwerer Schutz. Die übrigen neun ICE verlangen unterschiedliche Brecher. Forderungseinzug finanziert ihre Aktivierung und die nächste Wertung.",
           "gamePlan": {
             "opening": "Hast du eine kurze Agenda, Colonel Failure und einen Mietkaufvertrag, richte ein Nebenfort ein. Plane nach der nächsten Rate drei Credits für die Entwicklung ein. Fehlt der Vertrag, sichere das gefährdetste Ziel mit bezahlbarem ICE.",
             "midgame": "Prüfe vor jedem zweiten Vertrag, ob die vorhandenen Brecher den Weg schon öffnen. Verteile Datenwall und Labyrinthbauer nach den Lücken im Rig. Spiele Forderungseinzug, solange du noch fünf Credits hast.",
@@ -13637,7 +13637,7 @@
         },
         "en": {
           "summary": "Lease the heavy ICE for a scoring fort. Cover the centrals with cheaper layers.",
-          "deckIdea": "Panzerverbund is an independent variant of Panzer Division from TRQ 16. Five copies of Colonel Failure anchor the defence. The other nine ICE demand different breakers. Accounts Receivable funds their rez costs and the next score.",
+          "deckIdea": "This deck is an independent variant of Panzer Division from TRQ 16. Five copies of Colonel Failure anchor the defence. The other nine ICE demand different breakers. Accounts Receivable funds their rez costs and the next score.",
           "gamePlan": {
             "opening": "With a short agenda, Colonel Failure and a Rent-to-Own Contract, set up a remote. Leave three credits for advancement after the next payment. Without a contract, put affordable ICE in front of the most exposed target.",
             "midgame": "Check the Runner’s breakers before adding a second contract. Use Data Wall and Mazer to exploit gaps in the rig. Play Accounts Receivable while you still have five credits.",

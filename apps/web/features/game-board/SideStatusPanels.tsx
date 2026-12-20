@@ -7,7 +7,8 @@ import { CounterHelpTooltipTrigger } from "./CounterHelpTooltip";
 import type { DeckIconId, PortraitId, Side, VisibleCard } from "@netgrid/shared";
 import { PlayerIdentity } from "../account/PlayerPortrait";
 import type { PlayerView } from "../../lib/presented-player-view";
-import { useTranslations } from "use-intl/react";
+import { matchDeckName } from "../../i18n/standard-deck-names";
+import { useLocale, useTranslations } from "use-intl/react";
 
 import { CreditBadge, ScoreAreaStat, Stat } from "./ResourceStrip";
 import { IdentityCounterStrip } from "./CounterStrips";
@@ -67,6 +68,7 @@ export function OpponentPanel({
   onToggleScoreArea(): void;
 }) {
   const t = useTranslations("Board.status");
+  const locale = useLocale();
   const side = opponentSide(view.side);
   const { isTurn, headingStatus, statusLine } = useSideStatus(view, side);
   const RoleIcon = side === "runner" ? Fingerprint : Building2;
@@ -79,7 +81,7 @@ export function OpponentPanel({
           <MatchDeckIcon
             id={deckIconId}
             name={
-              aiControlled ? view.deckMetadata?.opponent.deckName : undefined
+              aiControlled ? matchDeckName(view, "opponent", locale) : undefined
             }
           />
         ) : (
@@ -177,6 +179,7 @@ export function PlayerPanel({
   children?: ReactNode;
 }) {
   const t = useTranslations("Board.status");
+  const locale = useLocale();
   const { isTurn, headingStatus, statusLine } = useSideStatus(view, view.side);
   const RoleIcon = view.side === "runner" ? Fingerprint : Building2;
   return (
@@ -187,7 +190,7 @@ export function PlayerPanel({
         {deckIconId ? (
           <MatchDeckIcon
             id={deckIconId}
-            name={view.deckMetadata?.own.deckName}
+            name={matchDeckName(view, "own", locale)}
           />
         ) : (
           <RoleIcon size={16} />

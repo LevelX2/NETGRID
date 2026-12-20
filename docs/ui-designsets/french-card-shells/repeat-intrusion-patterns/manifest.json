@@ -327,11 +327,11 @@
       "title": "Labyrinthe",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c025.png",
       "artSHA256": "0ddd284f5b83805c072d4664f69c4db832b390f3c4cf124ba44ec2482daf3886",
-      "frenchRulesSHA256": "2aa1a5ad3b5d44e0bd9f9c90f7c250579adbe3e8717fbe050860af0b81f08065",
-      "printedSpecSHA256": "c8c0404214431c6a62c648e78674de83a86033416954f63f8388988b8cb0c459",
+      "frenchRulesSHA256": "2782236dbbc0186aae8b68e927781913e5105c090149f1d0ae36debc823cc068",
+      "printedSpecSHA256": "96abe859cb92f02d22313f7d18c489d4a06c18df67016042689f706a5b7ae8cf",
       "file": "repeat_intrusion_patterns_rip-c025-fr-sans-titre.webp",
-      "sha256": "e6098ad5349a72a8bc97c6b9d48e522b18abba276c6dd9d13c5aade6c7837303",
-      "ruleFont": 28.5
+      "sha256": "5de3a1b42d45f146185be8cbfd5da5718c9424ca5b60082d97e5197ef63c3980",
+      "ruleFont": 28
     },
     {
       "cardDefinitionId": 1126,
@@ -548,11 +548,11 @@
       "title": "Code d’accès variable",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c042.png",
       "artSHA256": "cd5ac05634c352213c527ce4e4c6238c5945bbbbc364095fb480990b6c8a5d72",
-      "frenchRulesSHA256": "6db1e717f2144ea272b67b930ee48b52a0a9af2f9bfcb6e124f6ccadfd84893e",
-      "printedSpecSHA256": "68a4176cdc70858d18ef7211617cad486c3b962cee10f05b3b2b586edf431958",
+      "frenchRulesSHA256": "334794a2a3e30544e00ae588182cd913800b44944c5cda3eb51da0ddd22b2744",
+      "printedSpecSHA256": "895b832244a97f828d0bf2f9bb6ad3b76e05bb1e56fbf6bdc1460d3e2e1afaa8",
       "file": "repeat_intrusion_patterns_rip-c042-fr-sans-titre.webp",
-      "sha256": "8454ce5531b30bc7373934beab934601c24349a5309d1ef3c4203864a2ad0e3e",
-      "ruleFont": 34
+      "sha256": "e10fc9c496995513e80136e915172044c03a5caf54f76276ee6d37fd7e2aa339",
+      "ruleFont": 32
     },
     {
       "cardDefinitionId": 1143,
@@ -613,10 +613,10 @@
       "title": "Pot-de-vin",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c047.png",
       "artSHA256": "b42a7339dbde3cfc95c318082c01f3c6946c7623d7167807520029a0e8075d4c",
-      "frenchRulesSHA256": "9c740bb9df6fc1e6e5555a02ee5e368cd79e9266d58644cf37629dba7cf6c270",
-      "printedSpecSHA256": "3f72b3bc0ccaf073572a393c962ff0c70931e0430fd98285186ab6c36736a56d",
+      "frenchRulesSHA256": "cb882bc296b4d65ec88b64683455ee911a2c436d989dcfa01834edd9e771a4fb",
+      "printedSpecSHA256": "aa0d2e7f6e366f9125adda920c948e67b2706eb50e98691e4dfeab8cdc7809b6",
       "file": "repeat_intrusion_patterns_rip-c047-fr-sans-titre.webp",
-      "sha256": "2e68d8045d0f4ad0be5a63bc264fdfcba2310431fd793884220805b5ff321df8",
+      "sha256": "4f235b7395a1d1a95094cb77faa35ed628bdaae5b0f5b5c385c47088465c2d8c",
       "ruleFont": 36
     },
     {
@@ -964,11 +964,11 @@
       "title": "Réseau de Roanoke",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c074.png",
       "artSHA256": "37e338a6084c19f91c172699c031507b1932ce47646b4a335b0efd9ec564c585",
-      "frenchRulesSHA256": "35a783c19a42759b57fe4e3dfd366314e459da1122e03ef8d89bb1d3d0822478",
-      "printedSpecSHA256": "1c6cf1cbb58ac837f94159ffda5753001452b8e8015a6b81dc34bcfe41d38d5b",
+      "frenchRulesSHA256": "3dfead3b449b5a34748452e7e328c469106ed2196cee5ae21073507b1879345b",
+      "printedSpecSHA256": "f44ac57a61adcef58fc007514d6dc00464f28febb3cdd60d78a0d2db0ff20362",
       "file": "repeat_intrusion_patterns_rip-c074-fr-sans-titre.webp",
-      "sha256": "e1855971afdfb001b3d770354789a2c651a17d2a24b40fab42c231d13415d4b5",
-      "ruleFont": 30.5
+      "sha256": "e8d4e2f6902c83f0c3441283f873bf04ac23a2d13857221f84cb71cab3b64da1",
+      "ruleFont": 29.5
     },
     {
       "cardDefinitionId": 1310,
@@ -990,11 +990,11 @@
       "title": "Réseau de Shanghai",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-c076.png",
       "artSHA256": "8a48c4c170639c48cb81f957d0818f7841061db0899c235fc58e151e731a183e",
-      "frenchRulesSHA256": "c589a3ff563eafa7862bb37dba01e5fb03cad75b4277fc088952ab475aa88bc4",
-      "printedSpecSHA256": "bcb9f609e8af396336fe66b0df39e4a5609499d31395865129858fba91f93069",
+      "frenchRulesSHA256": "9db1a096660588bc2eaf0710d20478243f979a60d8a805401459999548a495b4",
+      "printedSpecSHA256": "1ca8bd2563c07ea13dbebcea6c0f78869c5406a51ca0e401f9e65c1a8fd9445c",
       "file": "repeat_intrusion_patterns_rip-c076-fr-sans-titre.webp",
-      "sha256": "745a0b05d7034ecdba0786e1e13e8695c862025a6a26b3a4840c14bee360aa37",
-      "ruleFont": 36
+      "sha256": "4d5c1ab09332864fb006b86b53305a1c7f8b27f6c7f4886550653aafd94a3eae",
+      "ruleFont": 34
     },
     {
       "cardDefinitionId": 1177,

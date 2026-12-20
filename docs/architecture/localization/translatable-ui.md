@@ -623,6 +623,28 @@ als complete.
   technische IDs, Trace-Payloads und persistierte Matchdaten bleiben
   sprachneutral und werden nicht zur Präsentationsautorität.
 
+### Namen der Standarddecks
+
+Der Webclient liest den sichtbaren Titel über die `standardDeckId` aus
+[standard-deck-names.json](../../../apps/web/i18n/standard-deck-names.json).
+Jede aktive ID braucht einen Titel in Deutsch, Englisch und Französisch.
+Historische Originaltitel und Personennamen bleiben erhalten, redaktionelle
+Zusätze werden übersetzt. Der [Katalogtest](../../../apps/web/i18n/standard-deck-names.test.ts)
+prüft die IDs und die Sprachfelder. Die Sprache der Oberfläche bestimmt auch
+den Titel der Anleitung, unabhängig von der Sprache des Anleitungstexts.
+
+Der Katalogname in der Deckliste, im Snapshot und im Guide-Quellhash bleibt
+unverändert. Die persönliche Kopie erhält einmalig einen übersetzten
+Namensvorschlag. Eigene Eingaben bleiben beim Sprachwechsel erhalten.
+
+Im Spiel identifiziert `ownDeckGuideRef.standardDeckId` die eigene Liste.
+Nur für einen KI-Gegner liefert die Spielersicht zusätzlich
+`aiOpponentStandardDeckId`. Der Server prüft jeweils den zugewiesenen
+Snapshot gegen die kuratierte Liste. Abgeschlossene Partien enthalten bei
+diesen Listen pro Seite die `standardDeckId` neben dem gespeicherten
+`deckName`. Eigene Decks und frühere Ergebnisse ohne Zuordnung zeigen
+den gespeicherten Namen. Aus übereinstimmenden Namen wird keine ID abgeleitet.
+
 ### Deckguide-Erweiterung
 
 - Standarddeck-Guides verwenden ein eigenes mehrsprachiges Inhaltsformat mit
