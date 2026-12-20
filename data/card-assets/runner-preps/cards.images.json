@@ -2261,11 +2261,11 @@
       "printingId": "onr_proteus_109_frame-up",
       "sourceSetId": "proteus",
       "collectorNumber": "P109",
-      "printedSpecSHA256": "a69f15d1d56833f030a91a50393813abfba96eff9b30d9a52a46dc3dd92a3a71",
+      "printedSpecSHA256": "73d6a57ea5e935dac166f85d873241bd8fcc9bfdd85765cba55aae8143d8ae6a",
       "title": {
         "de": "Untergeschoben",
         "en": "Frame-Up",
-        "fr": "Coup monté"
+        "fr": "Fausse accusation"
       },
       "artwork": {
         "file": "art/onr_proteus_109_frame-up.png",
@@ -2296,8 +2296,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_proteus_109_frame-up-fr-777dbb8e1c26574e.webp",
-        "sha256": "777dbb8e1c26574e829983779d4fb406a31a270581bf707c30b900f9a668a935"
+        "file": "generated-runner-preps/onr_proteus_109_frame-up-fr-49edbb0958f7443c.webp",
+        "sha256": "49edbb0958f7443c99a456068dafaf7800861195ba19eddba65b3461a7e6daa0"
       }
     },
     {
