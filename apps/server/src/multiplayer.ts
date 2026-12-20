@@ -180,6 +180,7 @@ import {
   LOCAL_DEFAULT_SERVER_BASE_URL,
   LOCAL_DEFAULT_TOKEN_SALT,
   LOCAL_DEFAULT_WEB_BASE_URL,
+  trimTrailingSlash,
 } from "./internet-hardening";
 import {
   buildSidePayload,
@@ -1329,14 +1330,18 @@ export class MultiplayerService {
       envValue(process.env, "NETGRID_TOKEN_SALT") ??
       LOCAL_DEFAULT_TOKEN_SALT;
     this.webBaseUrl = trimTrailingSlash(
-      options.publicWebBaseUrl ??
+      (
+        options.publicWebBaseUrl ??
         envValue(process.env, "NETGRID_WEB_BASE_URL") ??
-        LOCAL_DEFAULT_WEB_BASE_URL,
+        LOCAL_DEFAULT_WEB_BASE_URL
+      ).trim(),
     );
     this.serverBaseUrl = trimTrailingSlash(
-      options.publicServerBaseUrl ??
+      (
+        options.publicServerBaseUrl ??
         envValue(process.env, "NETGRID_SERVER_BASE_URL") ??
-        LOCAL_DEFAULT_SERVER_BASE_URL,
+        LOCAL_DEFAULT_SERVER_BASE_URL
+      ).trim(),
     );
     this.allowHiddenInfoUndo = options.allowHiddenInfoUndo ?? false;
     this.allowTestCards = options.allowTestCards;
@@ -11415,8 +11420,4 @@ function cloneGameStateWithoutEventLog(gameState: GameState): GameState {
     ...clone({ ...gameState, eventLog: [] }),
     eventLog: [],
   };
-}
-
-function trimTrailingSlash(value: string): string {
-  return value.trim().replace(/\/+$/, "");
 }

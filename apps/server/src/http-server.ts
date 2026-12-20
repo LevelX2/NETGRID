@@ -3985,14 +3985,7 @@ async function routeHttp(
         }
         sendJson(response, 200, { match });
       } catch (error) {
-        const code = error instanceof Error ? error.message : String(error);
-        const message =
-          code === "ai_trace_match_has_no_ai"
-            ? "Für dieses Match gibt es keine KI-Seite, daher kann kein KI-Entscheidungslog aufgezeichnet werden."
-            : code === "ai_trace_match_terminal"
-              ? "Dieses Match ist bereits beendet. KI-Tracing kann nur für laufende KI-Matches ab jetzt aktiviert werden."
-              : "KI-Tracing konnte für dieses Match nicht aktiviert werden.";
-        sendJson(response, 409, { error: { code, message } });
+        sendJson(response, 409, { error: publicTraceActivationError(error) });
       }
       return;
     }
@@ -5821,6 +5814,28 @@ async function readBinary(
     chunks.push(content);
   }
   return Buffer.concat(chunks);
+}
+
+function publicTraceActivationError(error: unknown) {
+  switch (error instanceof Error ? error.message : error) {
+    case "ai_trace_match_has_no_ai":
+      return {
+        code: "ai_trace_match_has_no_ai",
+        message:
+          "Für dieses Match gibt es keine KI-Seite, daher kann kein KI-Entscheidungslog aufgezeichnet werden.",
+      };
+    case "ai_trace_match_terminal":
+      return {
+        code: "ai_trace_match_terminal",
+        message:
+          "Dieses Match ist bereits beendet. KI-Tracing kann nur für laufende KI-Matches ab jetzt aktiviert werden.",
+      };
+    default:
+      return {
+        code: "ai_trace_enable_failed",
+        message: "KI-Tracing konnte für dieses Match nicht aktiviert werden.",
+      };
+  }
 }
 
 function sendJson(
