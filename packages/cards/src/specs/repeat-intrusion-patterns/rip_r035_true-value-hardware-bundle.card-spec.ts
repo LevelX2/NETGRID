@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Installiere bis zu fünf Hardwarekarten. Senke die Installationskosten einer einzelnen Hardwarekarte deiner Wahl um [2] auf mindestens [0].",
       },
+      fr: {
+        title: "Lot de matériel à prix réduit",
+        rulesText:
+          "Installez jusqu’à cinq matériels. Réduisez de [2] le coût d’installation d’un seul de ces matériels, jusqu’à un minimum de [0].",
+      },
     },
   },
   rules: {

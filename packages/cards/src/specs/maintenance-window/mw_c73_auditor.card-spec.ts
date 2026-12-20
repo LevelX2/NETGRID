@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When you install this ice from HQ with a normal install action, you may choose any position for it on the chosen fort.\n→ Do 1 Net damage.\n→ End the run if at least 1 subroutine resolved during the encounter associated with the last ice passage completed in this run before this encounter began.\nPassing unrezzed ice or bypassing ice counts as a passage with no resolved subroutines.",
     localizations: {
+      fr: {
+        title: "Auditeur",
+        rulesText:
+          "Lorsque vous installez cette glace depuis le HQ au moyen d’une action d’installation normale, vous pouvez choisir n’importe quelle position sur le fort choisi.\n→ Infligez 1 dégât réseau.\n→ Mettez fin au piratage si au moins 1 routine s’est résolue lors de la rencontre du dernier franchissement de glace achevé dans ce piratage avant la rencontre actuelle.\nFranchir une glace non rezzée ou la contourner compte comme un franchissement sans routine résolue.",
+      },
       de: {
         title: "Revisor",
         rulesText:

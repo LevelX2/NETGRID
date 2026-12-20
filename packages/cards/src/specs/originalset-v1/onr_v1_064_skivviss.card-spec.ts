@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Whenever you make a successful run on R&D, give the Corp a Skivviss counter. Each Skivviss counter requires the Corp to draw one extra card at the start of each of its turns.\n\n(The Corp may remove all Virus counters by forgoing its next three actions.)",
     localizations: {
+      fr: {
+        title: "Skivviss",
+        rulesText:
+          "Chaque fois que vous effectuez un piratage réussi sur la R&D, donnez un pion Skivviss à la Corpo. Pour chaque pion Skivviss, la Corpo pioche une carte supplémentaire au début de chacun de ses tours.\n\n(La Corpo peut retirer tous ses pions Virus en renonçant à ses trois prochaines actions.)",
+      },
       de: {
         title: "Skivviss",
         rulesText:

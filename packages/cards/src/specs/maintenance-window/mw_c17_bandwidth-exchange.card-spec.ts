@@ -14,6 +14,12 @@ export const cardSpec = {
     flavorText:
       "“Your connection keeps working while you sleep.” — South Ring Bandwidth",
     localizations: {
+      fr: {
+        title: "Central du périphérique sud",
+        rulesText:
+          "Gagnez 1 crédit au début de chacun de vos tours.",
+        flavorText: "« Votre connexion reste active pendant votre sommeil. » — South Ring Bandwidth",
+      },
       de: {
         title: "Börse am Südring",
         rulesText: "Erhalte zu Beginn jedes deiner Züge 1 Credit.",

@@ -26,10 +26,10 @@ it.each([
       const html = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <ChroniclePanel events={events} side={side} cardDetailsById={{}} cardPresentationsById={catalog}
-            displayMode="text-card" detailMode="full" cardLanguage={locale === "de" ? "de" : "en"} onFocusCard={() => {}} />
+            displayMode="text-card" detailMode="full" cardLanguage={locale} onFocusCard={() => {}} />
         </IntlProvider>,
       ).replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ");
-      expect(html).toContain("Arena");
+      expect(html).toContain(locale === "fr" ? "Arène" : "Arena");
       expect(html).toContain(expected);
       expect(html).not.toContain(f.secret);
       expect(html).not.toContain("Shanghai");

@@ -13,6 +13,12 @@ export const cardSpec = {
       "When you score this agenda, you may draw up to 3 cards.",
     flavorText: "The posters showed the new skyline. The former residents were nowhere to be seen.",
     localizations: {
+      fr: {
+        title: "Pour un avenir meilleur",
+        rulesText:
+          "Lorsque vous marquez cet Agenda, vous pouvez piocher jusqu’à 3 cartes.",
+        flavorText: "Les affiches montraient les nouveaux immeubles. Les anciens habitants avaient disparu.",
+      },
       de: {
         title: "Für eine bessere Zukunft",
         rulesText:

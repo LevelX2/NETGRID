@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Archiviste de direction",
+        rulesText:
+          "[2], [T] : Regardez toutes les cartes conservées dans le HQ.\n\n(Les ressources cachées sont installées face cachée et arrivent dans le tas face visible.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("trash_source_look_at_hq"),
+            actionLabel: "Regarder les cartes du HQ",
+          },
+        ],
+      },
       de: {
         title: "Chefarchivar",
         rulesText:

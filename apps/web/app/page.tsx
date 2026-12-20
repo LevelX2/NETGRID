@@ -448,10 +448,6 @@ function GamePage({
     setPlayerClockMinutes,
     playerClockGraceSeconds,
     setPlayerClockGraceSeconds,
-    runnerDifficulty,
-    setRunnerDifficulty,
-    corpDifficulty,
-    setCorpDifficulty,
     setAiDeckPolicy,
     aiDecks,
     setAiDecks,
@@ -629,12 +625,16 @@ function GamePage({
     storageIssues: audioStorageIssues,
     audioLoaded,
     audioEnabled,
-    audioVolume,
+    audioVolume: masterVolume,
+    muteInBackground,
+    setMuteInBackground,
     audioMix,
     setAudioMix,
     updateAudioEnabled,
     setAudioVolume,
   } = useAudioPreferences();
+  // Event sources keep their own safety limits. The common buses apply master volume once.
+  const audioVolume = masterVolume > 0 ? 1 : 0;
 
   const [audioLabEnabled, setAudioLabEnabled] = useState(false);
   const boardZoneCollapsedFor = (key: string): boolean =>
@@ -2219,8 +2219,6 @@ function GamePage({
       currentAccountMatchStartPreferences,
       accountMatchStartPreferencesBaselineRef,
       matchStart,
-      runnerDifficulty,
-      corpDifficulty,
       aiTraceStartMode,
       countdownSeconds,
       practice,
@@ -2236,7 +2234,6 @@ function GamePage({
       playerClockMode,
       playerClockMinutes,
       playerClockGraceSeconds,
-      updateLocalAiPacingMode,
       aiDeckPolicyUsesPrimaryDeckSlots,
       aiDeckPolicy,
       playMode,
@@ -2789,7 +2786,7 @@ function GamePage({
   const audioLab = audioLabEnabled ? (
     <AudioLab
       audioEnabled={audioEnabled}
-      audioVolume={audioVolume}
+      audioVolume={masterVolume}
       onAudioEnabled={updateAudioEnabled}
       onAudioVolume={setAudioVolume}
     />
@@ -3033,7 +3030,9 @@ function GamePage({
     exposedCardHighlightEnabled,
     playableHandHighlightEnabled,
     audioEnabled,
-    audioVolume,
+    audioVolume: masterVolume,
+    muteInBackground,
+    onMuteInBackground: setMuteInBackground,
     cardTooltipHoverDelayMs,
     cardTooltipMode,
     cardTooltipLanguage,
@@ -3215,8 +3214,6 @@ function GamePage({
                   isHumanVsAi={isHumanVsAi}
                   humanAiSideSelection={humanAiSideSelection}
                   gameMode={gameMode}
-                  runnerDifficulty={runnerDifficulty}
-                  corpDifficulty={corpDifficulty}
                   aiDeckPolicyUsesPrimaryDeckSlots={
                     aiDeckPolicyUsesPrimaryDeckSlots
                   }
@@ -3251,8 +3248,6 @@ function GamePage({
                   onMatchCardPool={setMatchCardPool}
                   onTraceRulesProfile={setTraceRulesProfile}
                   onHumanAiSideSelection={setHumanAiSideSelection}
-                  onRunnerDifficulty={setRunnerDifficulty}
-                  onCorpDifficulty={setCorpDifficulty}
                   onRunnerDeckSource={setRunnerDeckSource}
                   onCorpDeckSource={setCorpDeckSource}
                   onSelectedRunnerSnapshotId={setSelectedRunnerSnapshotId}
@@ -4122,8 +4117,10 @@ function GamePage({
           )}
           {activeMatchIsGame && showResultModal && resultSummary ? (
             <GameOverModal
+              key={`${session.matchId}:${session.side}`}
               result={resultSummary}
               side={session.side}
+              {...(matchEnded ? { deckPerformanceSession: session } : {})}
               playerName={
                 isAiVsAiMatch ? gameT("runnerAi") : session.displayName
               }

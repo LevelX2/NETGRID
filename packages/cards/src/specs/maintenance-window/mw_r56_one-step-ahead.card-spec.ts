@@ -14,6 +14,12 @@ export const cardSpec = {
     flavorText:
       "“They’re looking for a man in a yellow coat.”\n“Good. How much for the blue one?”",
     localizations: {
+      fr: {
+        title: "Un temps d’avance",
+        rulesText:
+          "Piochez 3 cartes.\nVous pouvez retirer 1 tag.",
+        flavorText: "« Ils cherchent un homme en manteau jaune. »\n« Bien. Combien pour le bleu ? »",
+      },
       de: {
         title: "Einen Schritt voraus",
         rulesText: "Ziehe 3 Karten.\nDu darfst 1 Tag entfernen.",

@@ -15,6 +15,11 @@ export const cardSpec = {
     rulesText:
       "All ice on this fort has the following additional subroutine after all other subroutines:\n\n→ End the run unless Runner pays [1].",
     localizations: {
+      fr: {
+        title: "Construction de forts Tesseract",
+        rulesText:
+          "Toutes les glaces qui protègent ce fort gagnent la routine supplémentaire suivante, après toutes leurs autres routines :\n\n→ Mettez fin au piratage, sauf si le Runner paie [1].",
+      },
       de: {
         title: "Tesserakt-Fortbau",
         rulesText:

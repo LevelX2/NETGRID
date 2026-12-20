@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Play only if you scored any agendas this turn. Lose all agenda points you scored this turn, and the Corp scores that many agenda points. Gain [10] per agenda point lost in this way, and the Corp gives you a tag.",
     localizations: {
+      fr: {
+        title: "Corruption",
+        rulesText:
+          "Ne jouez cette carte que si vous avez volé au moins un Agenda ce tour-ci. Perdez tous les points d’Agenda marqués ce tour-ci. La Corpo marque autant de points d’Agenda. Gagnez [10] par point d’Agenda perdu de cette manière, puis la Corpo vous donne un tag.",
+      },
       de: {
         title: "Bestechlich",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Runner must pay [5], in addition to any other costs, to steal agendas accessed from this fort, even on the run during which Runner trashes Red Herrings.",
     localizations: {
+      fr: {
+        title: "Fausses pistes",
+        rulesText:
+          "Le Runner doit payer [5] en plus de tout autre coût pour voler les Agendas auxquels il accède dans ce fort, même pendant le piratage au cours duquel il efface Fausses pistes.",
+      },
       de: {
         title: "Falsche Fährten",
         rulesText:

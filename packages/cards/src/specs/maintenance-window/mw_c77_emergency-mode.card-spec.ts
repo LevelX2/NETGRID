@@ -12,6 +12,11 @@ export const cardSpec = {
     rulesText:
       "After your first normal maintenance action on your turn, you may remove 1 wear counter from 1 ice you control at this fort.\n→ The Runner loses 2 credits or all remaining credits if fewer.\n→ End the run.\n→ End the run.",
     localizations: {
+      fr: {
+        title: "Mode d’urgence",
+        rulesText:
+          "Après votre première action de Maintenance normale pendant votre tour, vous pouvez retirer 1 marqueur de tension de 1 glace que vous contrôlez à ce fort.\n→ Le Runner perd 2 crédits, ou tous ses crédits s’il en a moins.\n→ Mettez fin au piratage.\n→ Mettez fin au piratage.",
+      },
       de: {
         title: "Notbetrieb",
         rulesText:

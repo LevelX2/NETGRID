@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Play only if Runner attempted two or more runs during last turn. Trace 5 — If successful, give Runner 1 tag.",
     localizations: {
+      fr: {
+        title: "Audit des appels",
+        rulesText:
+          "Ne jouez cette carte que si le Runner a tenté au moins deux piratages lors de son dernier tour. Trace 5 — Si la Trace réussit, donnez 1 tag au Runner.",
+      },
       de: {
         title: "Verbindungsdatenprüfung",
         rulesText:

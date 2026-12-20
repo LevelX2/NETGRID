@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "At the start of your turn, place 2 credits from the bank on each of the HQ, R&D and Archives fields on Three Bridges. After a successful run on one of those forts, take all credits from the corresponding field. At the end of your turn, remove all remaining credits from Three Bridges.",
     localizations: {
+      fr: {
+        title: "Trois Ponts",
+        rulesText:
+          "Au début de votre tour, placez 2 crédits de la banque sur chacune des cases HQ, R&D et Archives de « Trois Ponts ». Après un piratage réussi contre l’un de ces forts, prenez tous les crédits de la case correspondante. À la fin de votre tour, retirez tous les crédits restants de « Trois Ponts ».",
+      },
       de: {
         title: "Dreibrücken",
         rulesText:

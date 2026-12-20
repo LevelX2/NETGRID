@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Gain [1] after each successful run.\n\n(Only one unique card of each name may be in play. Trash all but one.)",
     localizations: {
+      fr: {
+        title: "Karl de Veres, homme de paille de la Corpo",
+        rulesText:
+          "Gagnez [1] après chaque piratage réussi.\n\n(Une seule carte unique de chaque nom peut être en jeu. Effacez tous les exemplaires sauf un.)",
+      },
       de: {
         title: "Karl de Veres, Konzernlakei",
         rulesText:

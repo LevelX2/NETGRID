@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Durchsuche deinen Stack nach bis zu 3 Cyberpunk-Ressourcen, zeige sie der Korp und nimm sie auf die Hand. Mische danach deinen Stack.",
       },
+      fr: {
+        title: "La rumeur court",
+        rulesText:
+          "Cherchez jusqu’à 3 ressources Cyberpunk dans votre pile, montrez-les à la Corpo et prenez-les en main. Mélangez ensuite votre pile.",
+      },
     },
   },
   rules: {

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Move up to three advancement counters from one card to another installed card that can be advanced.",
     localizations: {
+      fr: {
+        title: "Expert en transactions falsifiées",
+        rulesText:
+          "Déplacez jusqu’à trois pions d’avancement d’une carte vers une autre carte installée qui peut être avancée.",
+      },
       de: {
         title: "Transaktionsfälscher",
         rulesText:

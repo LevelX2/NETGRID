@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Bei Runs auf dieses Fort kostet jede Trace-Subroutine zusätzlich [2] zum Brechen.",
       },
+      fr: {
+        title: "Bender Harlow",
+        rulesText:
+          "Pendant les piratages de ce fort, il coûte [2] de plus pour neutraliser chaque routine de Trace.",
+      },
     },
   },
   rules: {

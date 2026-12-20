@@ -772,7 +772,12 @@ export function assertCardSpecContract(spec: CardSpec): void {
     );
     if (
       identity.side !== "corp" ||
-      !["archives", "hq"].includes(String(reserve.fromZone)) ||
+      !["archives", "hq", "hq_or_archives"].includes(
+        String(reserve.fromZone),
+      ) ||
+      (reserve.fromZone === "hq_or_archives" &&
+        (reserve.preparation !== "on_score" ||
+          reserve.installWindow !== "start_of_owner_turn")) ||
       (reserve.fromZone === "hq" &&
         (reserve.availability !== "installed" ||
           reserve.preparation !== "action" ||
@@ -1658,6 +1663,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
         "trigger",
         "optional",
         "creditCost",
+        "creditCostBasis",
         "amount",
         "visibility",
       ]),
@@ -1667,6 +1673,8 @@ export function assertCardSpecContract(spec: CardSpec): void {
       identity.side !== "corp" ||
       reward.availability !== "corp_installed" ||
       reward.trigger !== "first_own_root_basic_advance_per_fort" ||
+      (reward.creditCostBasis !== "fixed" &&
+        reward.creditCostBasis !== "per_active_copy_in_fort") ||
       reward.optional !== true ||
       reward.visibility !== "public" ||
       !Number.isSafeInteger(reward.creditCost) ||

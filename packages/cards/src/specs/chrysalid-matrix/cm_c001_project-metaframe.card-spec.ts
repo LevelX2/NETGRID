@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Choose a fort when you score Project Metaframe.\n[X]: During Runner’s next turn, all pieces of ice on that fort get +1 strength. X is the number of pieces of ice on that fort. Use this ability only at the end of your turn.",
     localizations: {
+      fr: {
+        title: "Projet Metaframe",
+        rulesText:
+          "Lorsque vous marquez « Projet Metaframe », choisissez un fort.\n[X]: Pendant le prochain tour du Runner, toutes les glaces de ce fort gagnent +1 en force. X est le nombre de glaces de ce fort. N’utilisez cette capacité qu’à la fin de votre tour.",
+      },
       de: {
         title: "Projekt Metaframe",
         rulesText:

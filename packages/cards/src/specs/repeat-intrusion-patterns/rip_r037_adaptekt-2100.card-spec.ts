@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "+1 MU.\nSenke die Installationskosten jeder nicht kybernetischen Chip-Hardware um [3] auf mindestens [0].",
       },
+      fr: {
+        title: "Adaptek™ 2100",
+        rulesText:
+          "+1 MU.\nRéduisez de [3] le coût d’installation de tout matériel Puce non Cybernétique, jusqu’à un minimum de [0].",
+      },
     },
   },
   rules: {

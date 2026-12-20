@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Look through the top five cards of your stack. Bring one of those cards into your hand, and arrange the rest in any order you choose.",
     localizations: {
+      fr: {
+        title: "On n’est jamais mieux servi…",
+        rulesText:
+          "Consultez les cinq premières cartes de votre pile. Ajoutez-en une à votre main et replacez les autres dans l’ordre de votre choix.",
+      },
       de: {
         title: "Wenn es richtig werden soll …",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Put [12] from the bank on Holovid Campaign when you rez it. Take [1] from Holovid Campaign at the start of each of your turns. When all the bits have been removed, trash Holovid Campaign.",
     localizations: {
+      fr: {
+        title: "Campagne Holovid",
+        rulesText:
+          "Lorsque vous rezzez Campagne Holovid, placez-y [12] de la banque. Au début de chacun de vos tours, prenez [1] sur cette carte. Une fois tous les crédits retirés, effacez-la.",
+      },
       de: {
         title: "Holovid-Kampagne",
         rulesText:

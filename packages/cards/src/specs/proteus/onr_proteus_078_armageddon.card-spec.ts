@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "After each successful run on R&D, you may choose to give the Corp a Doom counter instead of accessing cards from R&D. Each Doom counter forces the Corp to roll a die whenever it installs a card. On a 6, the card is trashed after it is installed, and the Corp removes a Doom counter.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
     localizations: {
+      fr: {
+        title: "Armageddon",
+        rulesText:
+          "Après chaque piratage réussi de la R&D, vous pouvez donner à la Corpo un pion Doom au lieu d’accéder aux cartes de la R&D. Chaque pion Doom oblige la Corpo à lancer un dé chaque fois qu’elle installe une carte. Sur un 6, la carte est effacée après son installation, et la Corpo retire un pion Doom.\n\n(La Corpo peut retirer tous les pions Virus à tout moment, mais elle doit alors renoncer à ses trois prochaines actions.)",
+      },
       de: {
         title: "Armageddon",
         rulesText:

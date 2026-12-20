@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Make a run on HQ. If run is successful, do not access cards from HQ; instead, pay any number of bits to force the Corp to lose that many bits.",
     localizations: {
+      fr: {
+        title: "Sabotage des priorités",
+        rulesText:
+          "Effectuez un piratage sur le HQ. S’il réussit, n’accédez à aucune carte du HQ. À la place, payez autant de crédits que vous le souhaitez pour faire perdre autant de crédits à la Corpo.",
+      },
       de: {
         title: "Priorität: Totalschaden",
         rulesText:

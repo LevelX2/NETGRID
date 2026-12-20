@@ -1,3 +1,4 @@
+import { testCardTitle } from "../../../../tests/fixtures/card-title";
 import { getPlayerView } from "../../../../packages/engine/src/index";
 import {
   activateCritical,
@@ -98,7 +99,7 @@ it.each(
             presentations,
             openView,
           ),
-        ).toContain(locale === "de" ? "Kristallmauer" : "Crystal Wall");
+        ).toContain(locale === "de" ? "Kristallmauer" : testCardTitle(444, locale));
       } else {
         expect(openView.pendingChoice?.options ?? []).toHaveLength(0);
       }

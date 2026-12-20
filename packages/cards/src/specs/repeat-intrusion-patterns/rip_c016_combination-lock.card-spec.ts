@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "→ Beende den Run.\n+1 Stärke pro RIP-Marker auf den Icebreakern des Runners.\nNach der Begegnung: Lege 1 RIP-Marker auf jeden hier benutzten Icebreaker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
       },
+      fr: {
+        title: "Serrure à combinaison",
+        rulesText:
+          "→ Mettez fin au piratage.\n+1 en force par pion RIP sur les brise-glaces du Runner.\nAprès la rencontre, placez 1 pion RIP sur chaque brise-glace utilisé contre cette glace.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+      },
     },
   },
   rules: {

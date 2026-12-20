@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Give Runner a tag at the end of each turn during which Runner received a tag.",
     localizations: {
+      fr: {
+        title: "Fondation Omniscience",
+        rulesText:
+          "À la fin de chaque tour pendant lequel le Runner a reçu un tag, donnez-lui un tag.",
+      },
       de: {
         title: "Allwissenheitsstiftung",
         rulesText:

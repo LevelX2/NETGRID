@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Draw five cards, then shuffle a card stored in HQ into R&D.\n\nPlaying a double operation costs two consecutive actions this turn instead of one.",
     localizations: {
+      fr: {
+        title: "Brassage de la Corpo",
+        rulesText:
+          "Piochez cinq cartes, puis mélangez une carte du HQ dans la R&D.\n\nCe tour-ci, jouer une opération double coûte deux actions consécutives au lieu d’une.",
+      },
       de: {
         title: "Konzernrochade",
         rulesText:

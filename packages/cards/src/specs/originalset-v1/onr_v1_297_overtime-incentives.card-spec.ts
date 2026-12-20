@@ -12,6 +12,10 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Gain two actions.",
     localizations: {
+      fr: {
+        title: "Primes d’heures supplémentaires",
+        rulesText: "Gagnez deux actions.",
+      },
       de: { title: "Überstundenprämien", rulesText: "Erhalte zwei Aktionen." },
     },
   },

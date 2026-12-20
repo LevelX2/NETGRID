@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Solange mindestens eine Kopie von „Lylewood, freier Techniker“ im Spiel ist, kann die Korp keine deiner Hardwarekarten trashen.\n\nDie Korp darf eine Aktion ausgeben und [2] zahlen, um „Lylewood, freier Techniker“ zu trashen.",
       },
+      fr: {
+        title: "Lylewood, technicien indépendant",
+        rulesText:
+          "Tant qu’un exemplaire de Lylewood, technicien indépendant est en jeu, la Corpo ne peut effacer aucun de vos matériels.\n\nLa Corpo peut effacer un exemplaire de Lylewood, technicien indépendant en dépensant une action et [2].",
+      },
     },
   },
   rules: {

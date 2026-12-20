@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "[1]: Brich eine Subroutine und nimm dieses Programm zurück auf die Hand.\nErhalte [1], wenn du dieses Programm installierst.",
       },
+      fr: {
+        title: "Prototype Icepick™",
+        rulesText:
+          "[1] : Neutralisez une routine et reprenez ce programme dans votre main.\nGagnez [1] lorsque vous installez ce programme.",
+      },
     },
   },
   rules: {

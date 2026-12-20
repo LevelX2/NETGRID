@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When you score this agenda, put 5 credits from the bank on it.\n\nPay the rez costs of your ice using as many credits from this agenda as possible before using other sources. Use multiple scored copies in scoring order, oldest first.",
     localizations: {
+      fr: {
+        title: "En veille",
+        rulesText:
+          "Lorsque vous marquez cet Agenda, placez-y 5 crédits de la banque.\n\nPour payer le rez de vos glaces, utilisez autant de crédits de cet Agenda que possible avant d’utiliser d’autres sources. Utilisez les exemplaires marqués dans l’ordre où vous les avez marqués, du plus ancien au plus récent.",
+      },
       de: {
         title: "Auf Abruf",
         rulesText:

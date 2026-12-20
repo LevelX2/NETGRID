@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "For each 1 damage you successfully do, you may choose instead to prevent that damage and put a PDCA counter on Please Don't Choke Anyone.\n\nPDCA counter: Gain an action. Use this ability only once per turn and only during your turn.",
     localizations: {
+      fr: {
+        title: "Prière de n’étrangler personne",
+        rulesText:
+          "Pour chaque point de dégâts que vous infligez effectivement, vous pouvez à la place prévenir 1 point de ces dégâts et placer un pion PDCA sur « Prière de n’étrangler personne ».\n\nPion PDCA : gagnez une action. N’utilisez cette capacité qu’une fois par tour et uniquement pendant votre tour.",
+      },
       de: {
         title: "Bitte niemanden würgen",
         rulesText:

@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Cavitation",
+        rulesText:
+          "Une fois par piratage, immédiatement après avoir franchi une glace rezzée qui a au moins 1 routine, si vous avez neutralisé toutes ses routines pendant cette rencontre, vous pouvez placer 2 marqueurs de tension sur cette glace.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("strain_fully_broken_passed_ice"),
+            actionLabel: "Placer 2 marqueurs de tension sur la glace tout juste franchie",
+          },
+        ],
+      },
       de: {
         title: "Kavitation",
         rulesText:

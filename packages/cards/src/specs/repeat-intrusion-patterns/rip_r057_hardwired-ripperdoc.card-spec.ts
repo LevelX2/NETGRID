@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "A, [6]: Entferne 1 Hirnschaden.\nSenke die Installationskosten kybernetischer Hardware um [2] auf mindestens [0].\nDie Korp darf eine Aktion ausgeben und [4] zahlen, um „Hardwired, Ripperdoc“ zu trashen.",
       },
+      fr: {
+        title: "Hardwired, chirurgien clandestin",
+        rulesText:
+          "A, [6] : Retirez 1 dégât cérébral.\nRéduisez de [2] le coût d’installation des matériels Cybernétique, jusqu’à un minimum de [0].\nLa Corpo peut effacer Hardwired, chirurgien clandestin en dépensant une action et [4].",
+      },
     },
   },
   rules: {

@@ -17,6 +17,11 @@ export const cardSpec = {
         rulesText:
           "Sieh dir zu Beginn deines Zuges für jede Kopie von „Weasel, Straßenpunk“ im Spiel eine Karte von oben aus deinem Stack an. Lege die Karten in derselben Reihenfolge zurück auf den Stack.\nDie Korp darf eine Aktion ausgeben und [1] zahlen, um „Weasel, Straßenpunk“ zu trashen.",
       },
+      fr: {
+        title: "Weasel, punk des rues",
+        rulesText:
+          "Au début de votre tour, regardez une carte du sommet de votre pile par exemplaire de Weasel, punk des rues en jeu. Replacez ces cartes sur votre pile dans le même ordre.\nLa Corpo peut effacer un exemplaire de Weasel, punk des rues en dépensant une action et [1].",
+      },
     },
   },
   rules: {

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Play only if you made a successful run on HQ this turn. Trash a piece of unrezzed ice.",
     localizations: {
+      fr: {
+        title: "Puce WORM pour codes de sécurité",
+        rulesText:
+          "Ne jouez cette carte que si vous avez effectué un piratage réussi sur le HQ ce tour-ci. Effacez une glace non rezzée.",
+      },
       de: {
         title: "Sicherheitscode auf WORM",
         rulesText:

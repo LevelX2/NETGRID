@@ -12,6 +12,10 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Gain [1] at the start of each of your turns.",
     localizations: {
+      fr: {
+        title: "Percée dans les polymères",
+        rulesText: "Gagnez [1] au début de chacun de vos tours.",
+      },
       de: {
         title: "Polymer-Durchbruch",
         rulesText: "Zu Beginn jedes deiner Züge: Erhalte 1 Credit.",

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Put [1] from the bank on Bride of Krumz when you rez it. Use this bit only to pay for traces. If you use this bit, replace it from the bank at the start of your next turn. All ice that has only subroutines that trace gets +1 strength.",
     localizations: {
+      fr: {
+        title: "La fiancée de Krumz",
+        rulesText:
+          "Lorsque vous rezzez « La fiancée de Krumz », placez-y [1] de la banque. N’utilisez ce crédit que pour payer des Traces. Si vous le dépensez, remplacez-le depuis la banque au début de votre prochain tour. Toute glace dont toutes les routines lancent des Traces gagne +1 en force.",
+      },
       de: {
         title: "Krumz’ Braut",
         rulesText:

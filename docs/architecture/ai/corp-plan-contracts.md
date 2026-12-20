@@ -968,6 +968,16 @@ Grundaktionskosten, den noch unverbrauchten Fortanlass und aktive Quellen
 beziehungsweise exakte aktuelle Rez-Vorbereitungen. Score vergleicht vollständige
 Abschlüsse einschließlich unabhängiger Kopienzahlungen und vorheriger Rezkosten;
 der günstigere finanzierte Abschluss bleibt vor einer bloß kürzeren Linie.
+Die Engine liefert in `corp-basic-advance-plan-v2` für jede Quelle
+`creditsByActiveCopies` mit dem Preis bei einer bis zur maximalen Anzahl
+aktiver Kopien derselben Definition. Score bestimmt die Zahl aus den
+bereits aktiven Kopien und den für diesen Weg geplanten Rezzes. Auch eine
+Kopie, deren Angebot abgelehnt wird, zählt für die anderen Zahlungen mit.
+Score, Ambush und Economy verwenden im Zahlungsfenster das aktuelle Angebot.
+Während der Entscheidung liefert die Quote nur noch die Preise der nächsten
+Grundaktionen. Kann Score die Agenda damit im selben Zug günstiger werten,
+verzichtet er auf den teureren Zusatzmarker. Fehlen dafür Aktionen, bleibt
+die Beschleunigung verfügbar.
 Quellenändernde Präfixe dürfen die Quote nicht weiterverwenden. Fehlende oder
 veraltete Quotes für vorhandene Markerquellen scheitern sichtbar. Installieren,
 Rezzen und Entwickeln werden an jedem echten Zustand mit aktuellen LegalActions
@@ -3558,7 +3568,11 @@ Für den an einen Agenda-Score gebundenen kostenlosen ICE-Rez bestimmt
 `scored-agenda-free-rez-defense-target.ts` nach einem nichtterminalen
 Score-Ausblick das installierte Ziel vor dem Score. Einen exakt ausgewählten,
 spielentscheidenden Score führt der Score-Executor ohne Gratis-Rez-Zielbindung
-aus. Die Engine beendet das Spiel mit der Wertung. Bei mehreren Zielservern steht ihre aktuelle erwartete
+aus. Die Engine beendet das Spiel mit der Wertung. Ist die maximale
+Agenda-Exposition eines Zentrums exakt null, ist auch sein erwarteter
+Agenda-Verlust null, unabhängig von einem nicht quotierten Zugriffspfad.
+Bei positiver oder unbekannter Exposition bleibt der Zugriffsnachweis Pflicht.
+Bei mehreren Zielservern steht ihre aktuelle erwartete
 Agendapunkt-Exposition vor der ersparten normalen Rez-Zahlung. HQ/R&D
 nutzen für jeden tatsächlich angebotenen Zielserver die bestehende
 Verlustberechnung der zentralen Verteidigung. Ein unbekannter Runpfad
@@ -4710,6 +4724,14 @@ Stärke und Subroutinen. Diese Fakten erscheinen ausschließlich in der
 Corp-Choice und werden durch die positive DTO-Allowlist übernommen.
 Eine fehlende oder veraltete Variantenquote scheitert fail-closed.
 
+Bei genau einem festen, aus freien Credits allein nicht bezahlbaren Rez
+weist `forcedIceRezPayment` dem Corp-Owner die kanonische Zahlung aus
+der Engine nach. Die Bindung umfasst Choice, Option, Karte, Fort und
+StateVersion. Defense validiert die sichtbaren Quellen mit der bestehenden
+Zahlungsallokation und belastet die Score-Reserve nur mit dem freien Anteil.
+Die Engine bestimmt weiter Zulassung, Zahlung und ein etwaiges Folgefenster;
+der Runner und das öffentliche Aktionsangebot erhalten den Quote nicht.
+
 Defense vergleicht die vollständig quotierten Varianten. Zusätzliche Zahlung
 benötigt bekannten marginalen Zugriffsschutz oder zusätzliche bekannte
 Zugriffskosten und erhält veröffentlichte Score-Reserven. Bei unbekanntem
@@ -5490,7 +5512,14 @@ Quellen über echte native Entscheidungen und erfolgreiche Anwendung.
 
 Bei Nordkai Leasing (MW-C61) bewertet `corp.economy` Installation und Rez
 über `corpHostedCreditBankProfile` als endliche automatische Einnahme.
-Die Engine zahlt zu Zugbeginn ohne Mengenwahl aus.
+Die Engine zahlt zu Zugbeginn ohne Mengenwahl aus. In einer gemischten
+Engine-Reihenfolge bindet `automaticFiniteHostedWithdrawalProfile` den
+aktiven, endlichen Vorrat als obligatorische Einnahmequelle, getrennt vom
+optionalen Mengenfenster. Ein nachfolgender ICE-Konvoi verwendet die frisch
+angebotenen Ziele der Engine nach Auszahlung und möglichem Selbsttrash.
+Die KI berechnet weder Auszahlung noch verbleibende Ziele aus der vorherigen
+Reihenfolge. `mw-jormungand.native.test.ts` prüft die Kombination samt
+fehlender aktueller Reserve und Replay.
 `north-quay-leasing.native.test.ts` prüft die Finanzierung, drei Auszahlungen,
 Restmengen, mehrere Kopien und den Übergang zur Pflichtziehung.
 

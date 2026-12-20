@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "For half cost, rounded down, rez a piece of ice installed on this fort. Derez that ice at the end of the run. Use this ability only once during each run on this fort.",
     localizations: {
+      fr: {
+        title: "Olivia Salazar",
+        rulesText:
+          "Rezzez une glace qui protège ce fort en payant la moitié de son coût de rez, arrondie à l’inférieur. Dérezzez cette glace à la fin du piratage. N’utilisez cette capacité qu’une fois pendant chaque piratage de ce fort.",
+      },
       de: {
         title: "Olivia Salazar",
         rulesText:

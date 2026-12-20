@@ -46,6 +46,29 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Outil métamorphe",
+        rulesText:
+          "[2]: Neutralisez une routine du dernier type de glace choisi pour Outil métamorphe.\n\n[1]: +1 en force.\n\n[1], A: Choisissez un type de glace : Porte de code, Sentinelle ou Mur.\n\nLorsque vous installez Outil métamorphe, choisissez l’un de ces types.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("select_breaker_subtype"),
+            actionLabel: "Choisir le type de glace",
+          },
+          {
+            capabilityKey: capabilityKey("change_breaker_subtype"),
+            actionLabel: "Changer le type de glace",
+          },
+          {
+            capabilityKey: capabilityKey("break_selected_subtype"),
+            actionLabel: "Neutraliser une routine du type choisi",
+          },
+          {
+            capabilityKey: capabilityKey("increase_strength"),
+            actionLabel: "+1 en force",
+          },
+        ],
+      },
       de: {
         title: "Wandelwerkzeug",
         rulesText:

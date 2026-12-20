@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Whenever Corporate Headhunters successfully does damage, Runner's hand size is reduced by 1.\n\nA: Do 1 meat damage. Use this ability only if Runner is tagged.",
     localizations: {
+      fr: {
+        title: "Chasseurs de têtes de la Corpo",
+        rulesText:
+          "Chaque fois que « Chasseurs de têtes de la Corpo » inflige effectivement des dégâts, la taille maximale de la main du Runner diminue de 1.\n\nA: Infligez 1 dégât physique. N’utilisez cette capacité que si le Runner est tagué.",
+      },
       de: {
         title: "Konzern-Kopfgeldjäger",
         rulesText:

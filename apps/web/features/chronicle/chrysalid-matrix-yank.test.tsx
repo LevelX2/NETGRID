@@ -65,7 +65,7 @@ it.each(
         ? "Hirnrissmarker"
         : locale === "en"
           ? "Yank counter"
-          : "pions Yank",
+          : "pions Arrachement",
     );
     expect(html).toMatch(
       locale === "de"

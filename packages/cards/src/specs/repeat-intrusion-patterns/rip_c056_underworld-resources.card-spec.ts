@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Trashe kostenlos eine einzigartige, nicht verborgene Ressource oder nimm eine Karte aus der Ablage des Runners und entferne sie aus dem Spiel. Erhalte 2 Punkte schlechte Publicity.",
       },
+      fr: {
+        title: "Contacts de la pègre",
+        rulesText:
+          "Effacez gratuitement une ressource unique non cachée ou retirez de la partie une carte du tas du Runner. Gagnez 2 points de Mauvaise publicité.",
+      },
     },
   },
   rules: {

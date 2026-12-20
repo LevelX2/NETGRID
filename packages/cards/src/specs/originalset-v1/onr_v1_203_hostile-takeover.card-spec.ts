@@ -12,6 +12,10 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Gain [5] when you score Hostile Takeover.",
     localizations: {
+      fr: {
+        title: "OPA hostile",
+        rulesText: "Gagnez [5] lorsque vous marquez OPA hostile.",
+      },
       de: {
         title: "Feindliche Übernahme",
         rulesText: "Wenn du diese Agenda wertest, erhalte 5 Credits.",

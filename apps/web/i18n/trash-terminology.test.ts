@@ -123,7 +123,7 @@ describe("trash actions and discard-pile terminology", () => {
     expect(rules(199, "en")).toContain("discards two cards at random from HQ");
     expect(rules(199, "de")).toContain("wirft zufällig zwei Karten aus HQ ab");
     expect(rules(199, "de")).toContain("in die Ablage");
-    expect(rules(199, "fr")).toContain("défausse deux cartes au hasard de HQ");
+    expect(rules(199, "fr")).toContain("défausse deux cartes au hasard du HQ");
     expect(rules(199, "fr")).toContain("dans le tas");
   });
 

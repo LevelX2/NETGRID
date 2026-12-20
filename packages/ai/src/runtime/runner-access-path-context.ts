@@ -230,7 +230,9 @@ export function createRunnerAccessPathContext(
       ],
       ...(trashProjection.declineReason === "reserve_would_break"
         ? { constraint: "remote_payoff_reserve" as const }
-        : {}),
+        : trashProjection.declineReason === "low_value_target"
+          ? { constraint: "remote_single_target_value" as const }
+          : {}),
     };
   };
 

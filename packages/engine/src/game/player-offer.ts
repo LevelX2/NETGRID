@@ -83,6 +83,7 @@ function offerChoiceOption(
     card,
     metadata,
     forcedIceRezQuote: _forcedIceRezQuote,
+    forcedIceRezPayment: _forcedIceRezPayment,
     hqInstallRezOptionQuote: _hqInstallRezOptionQuote,
     corpIceInstallQuote: _corpIceInstallQuote,
     corpDrawChoiceQuote: _corpDrawChoiceQuote,

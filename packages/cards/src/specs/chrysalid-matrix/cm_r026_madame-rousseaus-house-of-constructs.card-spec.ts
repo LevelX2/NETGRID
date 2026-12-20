@@ -16,6 +16,17 @@ export const cardSpec = {
       { capabilityKey: base, actionLabel: "Roll a die for Base Link" },
     ],
     localizations: {
+      fr: {
+        title: "Maison des constructions de Madame Rousseau",
+        rulesText:
+          "[0]: Lancez un dé. Lien de base X, où X est le résultat du dé. N’utilisez cette capacité qu’une fois par tentative de Trace. Gagnez [1] chaque fois que vous utilisez avec succès la Maison des constructions de Madame Rousseau pour éviter une Trace. N’utilisez qu’une seule carte de Lien de base par tentative de Trace vous visant.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("roll_base_link_per_trace"),
+            actionLabel: "Lancer un dé pour le Lien de base",
+          },
+        ],
+      },
       de: {
         title: "Madame Rousseaus Haus der Konstrukte",
         rulesText:

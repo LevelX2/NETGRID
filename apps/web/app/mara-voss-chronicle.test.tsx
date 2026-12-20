@@ -38,8 +38,7 @@ it.each(["de", "en", "fr"] as const)(
         { ...c, title: c.localizations?.[locale]?.title ?? c.title },
       ]),
     );
-    const title =
-      locale === "de" ? "Mara Voss, Außendienst" : "Mara Voss, Field Service";
+    const title = presentations[708]!.title;
     const translate = createTranslator({
       locale,
       messages: messages[locale],

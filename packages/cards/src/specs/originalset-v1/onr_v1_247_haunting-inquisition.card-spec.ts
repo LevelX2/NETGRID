@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[Subroutine] Runner cannot make another run during his or her next six actions.\n[Subroutine] End the run.",
     localizations: {
+      fr: {
+        title: "Inquisition obsédante",
+        rulesText:
+          "[Subroutine] Le Runner ne peut effectuer aucun autre piratage pendant ses six prochaines actions.\n[Subroutine] Mettez fin au piratage.",
+      },
       de: {
         title: "Geisterinquisition",
         rulesText:

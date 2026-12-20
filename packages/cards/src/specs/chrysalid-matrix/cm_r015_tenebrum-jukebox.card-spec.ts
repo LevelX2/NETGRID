@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Only the top program here is in play. At the start of your turn, pay [1] or move it to the bottom. If Jukebox leaves play, trash all programs on it.\nA: Install a non-icebreaker program on top here.\nA, [1]: Move the top program to the bottom.",
     localizations: {
+      fr: {
+        title: "TENEBRUM™ Jukebox",
+        rulesText:
+          "Seul le programme du dessus est en jeu. Au début de votre tour, payez [1] ou placez-le sous la pile de cette carte. Si TENEBRUM™ Jukebox quitte le jeu, effacez tous les programmes qui s’y trouvent.\nA: Installez ici, sur le dessus, un programme qui n’est pas un brise-glace.\nA, [1] : placez le programme du dessus sous cette pile.",
+      },
       de: {
         title: "TENEBRUM™ Musikbox",
         rulesText:

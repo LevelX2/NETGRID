@@ -34,11 +34,11 @@ export const cardSpec = {
       fr: {
         title: "Rusty, apprenti vandale",
         rulesText:
-          "Réduisez de 2 la taille de votre main pour le reste de la partie : gagnez une action utilisable uniquement pour lancer une intrusion sur le QG ou la R&D. Si l’intrusion réussit, vous pouvez détruire gratuitement une carte stockée à laquelle vous accédez, même si elle ne peut normalement pas être détruite. Une seule utilisation par tour, et seulement pendant votre tour.\nA, [2] : mélangez votre main à votre pile, puis piochez deux cartes.\nUn seul exemplaire d’une carte unique donnée peut être en jeu. S’il y en a plusieurs, détruisez-les tous sauf un.",
+          "Réduisez de 2 la taille maximale de votre main pour le reste de la partie : une fois pendant votre tour, gagnez une action utilisable uniquement pour un piratage du HQ ou de la R&D. S’il réussit, vous pouvez effacer sans frais une carte stockée à laquelle vous accédez, même si elle ne peut normalement pas être effacée.\nA, [2]: Mélangez votre main à votre pile et piochez deux cartes.\nUne seule carte unique de chaque titre peut être en jeu. Effacez toutes les copies supplémentaires.",
         capabilityText: [
           {
-            capabilityKey: capability,
-            actionLabel: "Préparer une intrusion au QG ou en R&D, ou repiocher",
+            capabilityKey: capabilityKey("central_stored_access_trash_and_grip_redraw"),
+            actionLabel: "Préparer un piratage du HQ ou de la R&D, ou repiocher",
           },
         ],
       },

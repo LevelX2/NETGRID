@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*End the run.\n\n[1]: Move Walking Wall and insert it in a different position on this data fort. Use this ability only at the start of a run on this data fort. You may use this ability even if Walking Wall is unrezzed, in which case, you reveal it.",
     localizations: {
+      fr: {
+        title: "Mur ambulant",
+        rulesText:
+          "*Mettez fin au piratage.\n\n[1]: Déplacez Mur ambulant vers une autre position de glace sur ce fort de données. N’utilisez cette capacité qu’au début d’un piratage de ce fort. Vous pouvez l’utiliser même si Mur ambulant n’est pas rezzé ; dans ce cas, révélez-le.",
+      },
       de: {
         title: "Wandernde Mauer",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "2 credits: Prevent 1 Net damage.\n\nOverload: During your run, 1 credit: Prevent up to 3 Net or meat damage.\n\nMaintenance: 1 action + 2 credits.\n\n(Overload counter: no active abilities.)",
     localizations: {
+      fr: {
+        title: "Chariot de réanimation",
+        rulesText:
+          "2 crédits : Prévenez 1 dégât réseau.\n\nSurcharge : Pendant votre piratage, 1 crédit : Prévenez jusqu’à 3 dégâts réseau ou physiques.\n\nMaintenance : 1 action + 2 crédits.\n\n(Pion Surcharge : aucune capacité active.)",
+      },
       de: {
         title: "Notfallwagen",
         rulesText:

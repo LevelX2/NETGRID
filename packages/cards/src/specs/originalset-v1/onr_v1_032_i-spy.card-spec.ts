@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[T]: Put a Spy counter in a data fort. A Spy counter exposes all cards installed inside or on a fort containing it. The Corp may remove a Spy counter by taking an action to pay [4]. Use this ability only immediately after a successful run on that fort.",
     localizations: {
+      fr: {
+        title: "Je vous espionne",
+        rulesText:
+          "[T]: Placez un pion Spy dans un fort de données. Un pion Spy expose toutes les cartes installées dans ou sur le fort qui le contient. La Corpo peut retirer un pion Spy en consacrant une action à payer [4]. N’utilisez cette capacité qu’immédiatement après un piratage réussi sur ce fort.",
+      },
       de: {
         title: "Ich sehe was",
         rulesText:

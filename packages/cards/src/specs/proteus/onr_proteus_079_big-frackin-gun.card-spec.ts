@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[6]: Break up to five sentry subroutines on a single piece of ice.\n\n[1]: +1 strength",
     localizations: {
+      fr: {
+        title: "Sacré gros flingue",
+        rulesText:
+          "[6]: Neutralisez jusqu’à cinq routines de Sentinelle sur une même glace.\n\n[1]: +1 en force.",
+      },
       de: {
         title: "Verdammt große Wumme",
         rulesText:

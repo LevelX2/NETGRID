@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Du darfst diese Node erst nach dem Rezzen entwickeln. Du darfst sie nur rezzen, wenn der Runner getaggt ist. Für jeden Entwicklungsmarker auf dieser Node muss der Runner zu Beginn seines Zuges [1] zahlen.",
       },
+      fr: {
+        title: "Débit frauduleux",
+        rulesText:
+          "Vous ne pouvez avancer Débit frauduleux qu’après l’avoir rezzé. Vous ne pouvez le rezzer que si le Runner est tagué. Au début de son tour, le Runner doit payer [1] par pion Avancement sur Débit frauduleux.",
+      },
     },
   },
   rules: {

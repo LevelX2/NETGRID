@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Alle RIP-ICE erhalten +1 Stärke.\nBei Zugriff auf diese gerezzte Node: 1 RIP-Marker auf einen installierten Icebreaker legen.\nRunner, 1 Aktion + [1]: 1 RIP-Marker entfernen.",
       },
+      fr: {
+        title: "Base de données RIP",
+        rulesText:
+          "Toutes les glaces RIP gagnent +1 en force.\nLorsque le Runner accède à cette carte rezzée, placez 1 pion RIP sur un brise-glace installé.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+      },
     },
   },
   rules: {

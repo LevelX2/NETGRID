@@ -17,6 +17,11 @@ export const cardSpec = {
         rulesText:
           "Senke beim Rezzen eines ICE die Rezkosten um [1] auf mindestens [0], es sei denn, es ist bereits ein ICE desselben Namens gerezzt.",
       },
+      fr: {
+        title: "Sortir des sentiers battus",
+        rulesText:
+          "Lorsque vous rezzez une glace, réduisez son coût de rez de [1] jusqu’à un minimum de [0], sauf si une glace du même titre est déjà rezzée.",
+      },
     },
   },
   rules: {

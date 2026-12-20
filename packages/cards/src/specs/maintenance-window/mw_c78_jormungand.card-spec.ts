@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Jormungand",
+        rulesText:
+          "Au début de votre tour, vous pouvez déplacer « Jormungand » en position la plus externe d’un autre fort. Vous pouvez aussi déplacer la glace qui le suivait immédiatement pour la placer juste derrière lui. Placez sur « Jormungand » 2 marqueurs de tension par glace déplacée, lui compris.\n→ Mettez fin au piratage.\n→ Mettez fin au piratage.\n→ Mettez fin au piratage.\nRéparation : 1 action + 3 crédits : Retirez tous les marqueurs de tension de « Jormungand ».",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("repair_own_strain"),
+            actionLabel: "Jormungand : retirer tous les marqueurs de tension",
+          },
+        ],
+      },
       de: {
         title: "Jormungand",
         capabilityText: [

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[Subroutine] Roll a die. If you roll a 1, 2, or 3, Runner resumes the run from that many pieces of rezzed ice back, or jacks out. If there are not that many pieces of ice, Runner returns to the first piece of ice.",
     localizations: {
+      fr: {
+        title: "Link à vide",
+        rulesText:
+          "[Subroutine] Lancez un dé. Si vous obtenez 1, 2 ou 3, le Runner recule d’autant de glaces rezzées pour reprendre le piratage, ou se déconnecte. S’il n’y a pas assez de glaces, le Runner revient à la première glace.",
+      },
       de: {
         title: "Vakuumverbindung",
         rulesText:

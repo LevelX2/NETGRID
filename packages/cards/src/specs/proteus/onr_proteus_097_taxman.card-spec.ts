@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "After each successful run on HQ, give the Corp a Tax counter. Every two Tax counters cause the Corp to lose [1] at the start of each of its turns.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
     localizations: {
+      fr: {
+        title: "Percepteur",
+        rulesText:
+          "Après chaque piratage réussi du HQ, donnez à la Corpo un pion Tax. Au début de chacun de ses tours, la Corpo perd [1] par paire de pions Tax.\n\n(La Corpo peut retirer tous les pions Virus à tout moment, mais doit alors renoncer à ses trois prochaines actions.)",
+      },
       de: {
         title: "Steuereintreiber",
         rulesText:

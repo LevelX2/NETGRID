@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "1 action: Place 1 program or hardware from your hand face up here as a spare part (limit 1).\nAt the start of your next turn, install it for 2 credits less without spending an action, or remove it from the game and gain 4 credits.\nIf this card leaves play, put its spare part into your heap.",
     localizations: {
+      fr: {
+        title: "Marché gris du périphérique",
+        rulesText:
+          "1 action : Placez ici 1 programme ou matériel de votre main, face visible, comme pièce de rechange (limite 1).\nAu début de votre prochain tour, installez-le pour 2 crédits de moins sans dépenser d’action, ou retirez-le de la partie et gagnez 4 crédits.\nSi cette carte quitte le jeu, placez sa pièce dans votre tas.",
+      },
       de: {
         title: "Graumarkt am Ring",
         rulesText:

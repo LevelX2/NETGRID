@@ -181,6 +181,18 @@ späteres Rezzen, neue Kopien, Zielwechsel und aus Markern gewonnene Aktionen
 erneuern den Anlass nicht. Bereits platzierte Marker hängen nicht mehr von
 der Quelle ab.
 
+Die CardSpec gibt mit `creditCostBasis` entweder einen festen Preis
+(`fixed`) oder einen Betrag pro aktiver Kopie derselben Kartendefinition
+im Fort (`per_active_copy_in_fort`) vor. `quoteNormalAdvanceReward` berechnet
+den Preis je Angebot aus `creditCost` und der aktiven Kopienzahl. Die
+Markermenge `amount` bleibt ein eigener Parameter. Für Linie Neun kosten
+bei einer, zwei oder drei aktiven Kopien alle Zusatzmarker zusammen 1, 4
+oder 9 Credits. Mit drei aktiven Kopien kostet ein einzelner Zusatzmarker
+3 Credits, auch nach einem Verzicht. Die Grundaktion wird separat bezahlt.
+Für den Preis zählen alle aktiven Kopien einschließlich der schon
+abgehandelten. Verdeckte, überlastete und in anderen Forts installierte
+Kopien zählen nicht mit.
+
 Die aktuelle Choice bindet ausschließlich das schon entwickelte Ziel.
 Die normale Kartenbedienung bietet vorab zusätzlich gebundene
 `advance_card`-Varianten für die Grundentwicklung und jede bezahlbare

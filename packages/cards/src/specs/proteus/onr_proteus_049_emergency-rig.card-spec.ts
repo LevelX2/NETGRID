@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Rez a piece of ice, at no cost. Put X Kludge counters on that piece of ice; X cannot be 0. At the start of each of your turns, remove a Kludge counter. Trash that piece of ice when the last Kludge counter is removed from it.",
     localizations: {
+      fr: {
+        title: "Montage de secours",
+        rulesText:
+          "Rezzez une glace sans frais. Placez X pions Kludge sur cette glace ; X ne peut pas être égal à 0. Au début de chacun de vos tours, retirez un pion Kludge. Effacez cette glace lorsque le dernier de ses pions Kludge est retiré.",
+      },
       de: {
         title: "Notverschaltung",
         rulesText:

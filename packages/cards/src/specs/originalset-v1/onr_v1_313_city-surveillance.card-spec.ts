@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "For each card Runner draws, give Runner a tag unless Runner pays [1], in addition to any other costs, to avoid receiving that tag. You may rez City Surveillance just before the card is drawn.",
     localizations: {
+      fr: {
+        title: "Surveillance urbaine",
+        rulesText:
+          "Pour chaque carte que le Runner pioche, donnez-lui un tag, sauf s’il paie [1] en plus de tout autre coût pour éviter de recevoir ce tag. Vous pouvez rezzer Surveillance urbaine juste avant la pioche de la carte.",
+      },
       de: {
         title: "Stadtüberwachung",
         rulesText:

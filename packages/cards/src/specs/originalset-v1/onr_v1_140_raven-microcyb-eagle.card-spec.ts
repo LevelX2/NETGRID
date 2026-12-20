@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Provides +1 MU.\n\nPrevents up to 1 Net damage each turn.\n\nPut [1] from the bank on Microcyb Eagle when it is installed. Use this bit only to pay for using icebreakers during runs. If you use the bit, replace it from the bank at the start of your next turn.\n\n(Only one deck can be in play at a time. Trash any older decks.)",
     localizations: {
+      fr: {
+        title: "Raven Microcyb Eagle",
+        rulesText:
+          "+1 MU.\n\nPrévient jusqu’à 1 point de dégâts réseau par tour.\n\nÀ l’installation, placez [1] de la banque sur Raven Microcyb Eagle. N’utilisez ce crédit que pour utiliser des brise-glaces pendant les piratages. Si vous l’utilisez, remettez-le depuis la banque au début de votre prochain tour.\n\n(Un seul deck peut être en jeu à la fois. Effacez les decks plus anciens.)",
+      },
       de: {
         title: "Raven Microcyb „Adler“",
         rulesText:

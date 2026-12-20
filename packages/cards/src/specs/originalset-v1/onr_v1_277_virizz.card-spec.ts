@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[Subroutine] For the remainder of the run, Runner must pay an additional [1] to break each ice subroutine.",
     localizations: {
+      fr: {
+        title: "Virizz",
+        rulesText:
+          "[Subroutine] Jusqu’à la fin du piratage, le Runner doit payer [1] de plus pour neutraliser chaque routine de glace.",
+      },
       de: {
         title: "Virizz",
         rulesText:

@@ -16,6 +16,10 @@ export const cardSpec = {
         title: "Teamarbeit",
         rulesText: "Erhalte [1] für jede deiner Cyberpunk-Ressourcen im Spiel.",
       },
+      fr: {
+        title: "Travail d’équipe",
+        rulesText: "Gagnez [1] par ressource Cyberpunk que vous avez en jeu.",
+      },
     },
   },
   rules: {

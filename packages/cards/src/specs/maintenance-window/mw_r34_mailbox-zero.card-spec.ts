@@ -21,6 +21,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Boîte de réception zéro",
+        rulesText:
+          "La taille maximale de votre main augmente de 1.\nSurcharge : 1 action : Piochez 3 cartes.\nMaintenance : 1 action + 2 crédits : Retirez le pion Surcharge.\n\n(Surcharge : 1 pion Surcharge sur cette carte ; aucune capacité active.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("abilities_activated_runner_main_draw_cards"),
+            actionLabel: "Piocher 3 cartes",
+          },
+        ],
+      },
       de: {
         title: "Briefkasten Null",
         rulesText:

@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Wenn du diese Agenda wertest, erhältst du 1 zusätzlichen Agendapunkt.",
       },
+      fr: {
+        title: "Fusion avantageuse",
+        rulesText:
+          "Marquez 1 point d’Agenda supplémentaire lorsque vous marquez Fusion avantageuse.",
+      },
     },
   },
   rules: {

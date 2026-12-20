@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Whenever you make a successful run on HQ, give the Corp a Cockroach counter. Two or more Cockroach counters cause all discards from HQ to become random.\n\n(The Corp may remove all Virus counters by forgoing its next three actions.)",
     localizations: {
+      fr: {
+        title: "Cafard",
+        rulesText:
+          "Chaque fois que vous réussissez un piratage sur le HQ, donnez un pion Cockroach à la Corpo. Tant qu’il y a au moins deux pions Cockroach, toutes les défausses du HQ se font au hasard.\n\n(La Corpo peut retirer tous les pions Virus en renonçant à ses trois prochaines actions.)",
+      },
       de: {
         title: "Kakerlake",
         rulesText:

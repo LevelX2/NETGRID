@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Dans cet ordre",
+        rulesText:
+          "Effectuez un piratage contre la R&D. S’il réussit contre la R&D, avant le premier accès, regardez en privé jusqu’aux 3 premières cartes de la R&D et replacez-les au sommet dans l’ordre de votre choix. Résolvez ensuite les accès normalement, y compris les accès supplémentaires et à la racine. Cette carte n’accorde aucun accès supplémentaire.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("rd_run_with_private_top_reorder"),
+            actionLabel: "Pirater la R&D puis réorganiser ses 3 premières cartes avant l’accès",
+          },
+        ],
+      },
       de: {
         title: "In dieser Reihenfolge",
         rulesText:

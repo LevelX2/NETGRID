@@ -21,6 +21,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Cargaison scellée",
+        rulesText:
+          "Lorsque le Runner accède à ce nœud de données installé, vous pouvez payer 2 crédits pour lui infliger 3 points de dégâts réseau, même si ce nœud n’est pas rezzé.\n\n1 action + effacez ce nœud : piochez 3 cartes.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("abilities_activated_corp_main_draw_cards"),
+            actionLabel: "Piocher 3 cartes",
+          },
+        ],
+      },
       de: {
         title: "Versiegelte Lieferung",
         capabilityText: [

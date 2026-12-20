@@ -12,6 +12,11 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "All ice on this fort has +1 strength.",
     localizations: {
+      fr: {
+        title: "Routines d’interface vétustes",
+        rulesText:
+          "Toutes les glaces qui protègent ce fort gagnent +1 en force.",
+      },
       de: {
         title: "Veraltete Schnittstellenroutinen",
         rulesText: "Alle ICE auf diesem Datenfort haben +1 Stärke.",

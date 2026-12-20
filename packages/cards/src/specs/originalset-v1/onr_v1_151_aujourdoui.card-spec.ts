@@ -21,6 +21,20 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Aujourd’Oui",
+        rulesText:
+          "A: Regardez les cinq cartes du dessus de votre pile. Vous pouvez ajouter à votre main les programmes de votre choix parmi ces cartes. Payez [1] par carte prise de cette façon et montrez ces cartes à la Corpo. Mélangez votre pile.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_look_top_stack_take_matching",
+            ),
+            actionLabel:
+              "Examiner les cinq cartes du dessus pour trouver des programmes",
+          },
+        ],
+      },
       de: {
         title: "Aujourd’Oui",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Whenever you install a piece of hardware, Spindle S-2 gets +2 strength until the end of the turn.\n1 credit: Break 1 code gate subroutine.\n1 credit: +1 strength for this encounter.",
     localizations: {
+      fr: {
+        title: "Spindle S-2",
+        rulesText:
+          "Chaque fois que vous installez un matériel, Spindle S-2 gagne +2 en force jusqu’à la fin du tour.\n1 crédit : Neutralisez 1 routine d’une Porte de code.\n1 crédit : +1 en force pour cette rencontre.",
+      },
       de: {
         title: "Spindel S-2",
         rulesText:

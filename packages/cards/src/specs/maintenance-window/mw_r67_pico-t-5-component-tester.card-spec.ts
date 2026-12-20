@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When you install this hardware, look at the top 4 cards of your stack. You may reveal 1 hardware card from among them and add it to your hand. Put the remaining cards you looked at on the bottom of your stack in any order.",
     localizations: {
+      fr: {
+        title: "Cartouche de tri Pico T-5",
+        rulesText:
+          "Lorsque vous installez ce matériel, regardez les 4 cartes du dessus de votre pile. Vous pouvez révéler 1 carte Matériel parmi elles et le prendre en main. Placez les autres cartes regardées au bas de votre pile dans l’ordre de votre choix.",
+      },
       de: {
         title: "Pico T-5, Sortierkartusche",
         rulesText:

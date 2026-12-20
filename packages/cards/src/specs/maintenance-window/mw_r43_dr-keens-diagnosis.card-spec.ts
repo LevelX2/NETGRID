@@ -14,6 +14,12 @@ export const cardSpec = {
       "While you are encountering ice with at least 1 wear counter, your active installed icebreakers get +2 strength.",
     flavorText: "Keen did not need a floor plan. The cracks were enough.",
     localizations: {
+      fr: {
+        title: "Diagnostic du Dr Keen",
+        rulesText:
+          "Tant que vous rencontrez une glace qui porte au moins 1 marqueur de tension, vos brise-glaces actifs installés gagnent +2 en force.",
+        flavorText: "Keen n’avait pas besoin de plan. Les fissures lui suffisaient.",
+      },
       de: {
         title: "Dr. Keens Diagnose",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*Trash a program.\n*End the run.\n\nIf Runner has used a noisy icebreaker during this run, the cost to rez Deadeye is reduced by [5].",
     localizations: {
+      fr: {
+        title: "Tireur d’élite",
+        rulesText:
+          "*Effacez un programme.\n*Mettez fin au piratage.\n\nSi le Runner a utilisé un brise-glace bruyant pendant ce piratage, réduisez de [5] le coût de rez de « Tireur d’élite ».",
+      },
       de: {
         title: "Scharfschütze",
         rulesText:

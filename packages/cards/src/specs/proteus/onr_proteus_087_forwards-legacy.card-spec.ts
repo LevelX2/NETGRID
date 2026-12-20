@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[0]: Break sentry subroutine.\n\nAt the start of each run, roll a die and add the result to Legacy's strength for that run.",
     localizations: {
+      fr: {
+        title: "L’Héritage de Forward",
+        rulesText:
+          "[0]: Neutralisez une routine de Sentinelle.\n\nAu début de chaque piratage, lancez un dé et ajoutez le résultat à la force de L’Héritage de Forward pour ce piratage.",
+      },
       de: {
         title: "Forwards Vermächtnis",
         rulesText:

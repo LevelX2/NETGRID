@@ -12,6 +12,10 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "A, [T], 1 agenda point: Gain [10].",
     localizations: {
+      fr: {
+        title: "Courtier en données",
+        rulesText: "A, [T], 1 point d’Agenda : gagnez [10].",
+      },
       de: {
         title: "Datenmakler",
         rulesText: "A, [T], 1 Agendapunkt: Erhalte [10].",

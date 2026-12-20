@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[1]: Break wall subroutine.\n\n[2]: +1 strength.\n\nIf Bulldozer breaks all subroutines of a wall and the next ice this run is a sentry, break one of its subroutines for free.\n\nWhenever Bulldozer breaks a wall subroutine, lose a total of [2] from stealth cards.",
     localizations: {
+      fr: {
+        title: "Bulldozer",
+        rulesText:
+          "[1]: Neutralisez une routine de Mur.\n\n[2]: +1 en force.\n\nSi Bulldozer neutralise toutes les routines d’un Mur et que la prochaine glace de ce piratage est une Sentinelle, neutralisez gratuitement l’une des routines de cette Sentinelle.\n\nChaque fois que Bulldozer neutralise une routine de Mur, perdez au total [2] depuis vos cartes avec Furtivité.",
+      },
       de: {
         title: "Planierraupe",
         rulesText:

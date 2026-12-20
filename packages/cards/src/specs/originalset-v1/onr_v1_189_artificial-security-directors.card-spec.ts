@@ -12,6 +12,11 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Difficulty of Black Ops agendas is reduced by 1.",
     localizations: {
+      fr: {
+        title: "Direction de la sécurité artificielle",
+        rulesText:
+          "La difficulté des Agendas de type Opération secrète est réduite de 1.",
+      },
       de: {
         title: "KI-Sicherheitsdirektoren",
         rulesText:

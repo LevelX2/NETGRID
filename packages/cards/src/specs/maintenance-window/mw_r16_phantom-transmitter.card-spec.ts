@@ -13,6 +13,17 @@ export const cardSpec = {
     rulesText:
       "At trace start during your run, before payments, you may trash Phantom Transmitter as a cost: End the trace with a final unsuccessful result.\n\nAllowed even with Crash Space active, overriding its automatic success and extra tag. No success effects of this trace occur.",
     localizations: {
+      fr: {
+        title: "Émetteur fantôme",
+        rulesText:
+          "Au début d’une Trace pendant votre piratage, avant les paiements, vous pouvez effacer « Émetteur fantôme » comme coût : mettez fin à la Trace sur un résultat définitif d’échec.\n\nVous pouvez utiliser cette capacité même si « Piaule de secours » est active : elle annule sa réussite automatique et son tag supplémentaire. Aucun effet de réussite de cette Trace ne se produit.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("trace_start_final_failure"),
+            actionLabel: "Faire échouer cette Trace",
+          },
+        ],
+      },
       de: {
         title: "Phantomsender",
         capabilityText: [

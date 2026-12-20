@@ -20,6 +20,17 @@ export const cardSpec = {
           "[2], T: Verhindere, dass eine ICE-Subroutine wirksam wird.\n\nVerborgene Ressourcen werden verdeckt installiert, aber offen in die Ablage gelegt.",
         capabilityText: [{ capabilityKey: capabilityKey("prevent_encountered_ice_subroutine"), actionLabel: "Subroutine verhindern" }],
       },
+      fr: {
+        title: "Informations privilégiées",
+        rulesText:
+          "[2], T : Empêchez une routine d’une glace de produire son effet.\n\nLes ressources cachées sont installées face cachée, mais sont effacées face visible.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("prevent_encountered_ice_subroutine"),
+            actionLabel: "Empêcher une routine de produire son effet",
+          },
+        ],
+      },
     },
   },
   rules: {

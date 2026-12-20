@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "[0]: Verhindere, dass eines deiner Programme zerstört wird, und nimm Code-Net™-Prototyp auf deine Hand zurück.\n\nWenn du Code-Net™-Prototyp installierst, erhältst du [1].",
       },
+      fr: {
+        title: "Prototype Code-Net™",
+        rulesText:
+          "[0] : Prévenez l’effacement d’un de vos programmes et reprenez Prototype Code-Net™ dans votre main.\n\nGagnez [1] lorsque vous installez Prototype Code-Net™.",
+      },
     },
   },
   rules: {

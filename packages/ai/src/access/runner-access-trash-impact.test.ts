@@ -8,6 +8,39 @@ import { describe, expect, it } from "vitest";
 import { assessRunnerAccessTrashImpactFromPlanningCard } from "./runner-access-trash-impact";
 
 describe("assessRunnerAccessTrashImpactFromPlanningCard", () => {
+  it("uses the advancement mechanic on a different definition and respects bound funds", () => {
+    const source = lookupPlanningCard(722);
+    const definitionId = syntheticCardDefinitionId("central-advance-reward");
+    const params = {
+      planningCard: { ...source, cardDefinitionId: definitionId },
+      accessed: { known: true, definitionId, rezzed: false },
+      centralZone: "hq" as const,
+      runnerCredits: 12,
+      trashCost: 3,
+      economyReserve: 6,
+      minimumCreditFloor: 2,
+    };
+    expect(assessRunnerAccessTrashImpactFromPlanningCard(params)).toMatchObject(
+      {
+        recommendation: "trash",
+        impactClasses: expect.arrayContaining(["scoring_support"]),
+      },
+    );
+    for (const change of [{ parentReservedCredits: 10 }, { trashCost: 6 }]) {
+      const impact = assessRunnerAccessTrashImpactFromPlanningCard({
+        ...params,
+        ...change,
+      });
+      expect(impact?.recommendation).toBe("decline");
+    }
+    expect(
+      assessRunnerAccessTrashImpactFromPlanningCard({
+        ...params,
+        accessed: { ...params.accessed, known: false },
+      }),
+    ).toBeUndefined();
+  });
+
   it("recognizes an access limit without a tag or economy effect", () => {
     const impact = assess({
       definitionId: 1234,

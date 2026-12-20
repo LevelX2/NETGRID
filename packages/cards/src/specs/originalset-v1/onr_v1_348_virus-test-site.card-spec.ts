@@ -17,6 +17,11 @@ export const cardSpec = {
     rulesText:
       "Advanceable before and after rez.\nOn access outside Archives: 1 Net damage. If rezzed: 2 per advancement counter (minimum 1). On R&D access, Runner shows you this card.",
     localizations: {
+      fr: {
+        title: "Site d’essais de virus",
+        rulesText:
+          "Vous pouvez avancer cette carte avant ou après l’avoir rezzée.\nLorsque le Runner y accède hors des Archives, infligez-lui 1 point de dégâts réseau. Si cette carte est rezzée, infligez-lui à la place 2 points de dégâts réseau par pion Avancement sur celle-ci (minimum 1). S’il y accède depuis la R&D, le Runner vous montre cette carte.",
+      },
       de: {
         title: "Virustestgelände",
         rulesText:

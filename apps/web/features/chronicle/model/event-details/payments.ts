@@ -1,3 +1,4 @@
+import { INVESTMENT_FIRM_ID } from "../card-ids";
 import type { EventDetailContext } from "../event-detail-context";
 import { type ChronicleDetail } from "../detail-types";
 import { publicCardTitle } from "../../../cards/public-card-presentation";
@@ -143,24 +144,28 @@ export function creditGainReplacementDetail(
     const gainSource = [name(gainSourceId) ?? t("card.unknown"), gainFort]
       .filter(Boolean)
       .join(" · ");
-    const opening = opened
-      ? detail(
-          action === "play_operation"
-            ? "creditGainChoicePlayed"
-            : "creditGainChoiceOpened",
-          {
-            subject:
-              opened.reason === "unsuccessful_run" ? t("side.corp") : subject,
-            source: [
-              name(opened.sourceDefinitionId) ?? t("card.unknown"),
-              opened.serverLabel,
-            ]
-              .filter(Boolean)
-              .join(" · "),
-            amount: opened.requestedCredits,
-          },
-        )
-      : undefined;
+    let opening: string | undefined;
+    if (opened) {
+      const target = name(INVESTMENT_FIRM_ID);
+      if (!target) throw Error("chronicle_credit_gain_target_unbound");
+      opening = detail(
+        action === "play_operation"
+          ? "creditGainChoicePlayed"
+          : "creditGainChoiceOpened",
+        {
+          subject:
+            opened.reason === "unsuccessful_run" ? t("side.corp") : subject,
+          source: [
+            name(opened.sourceDefinitionId) ?? t("card.unknown"),
+            opened.serverLabel,
+          ]
+            .filter(Boolean)
+            .join(" · "),
+          target,
+          amount: opened.requestedCredits,
+        },
+      );
+    }
     const completion = resolved
       ? detail(
           resolved.redirectedCredits > 0

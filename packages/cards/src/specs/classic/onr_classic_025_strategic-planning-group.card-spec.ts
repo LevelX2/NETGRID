@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Whenever you draw one or more cards, draw an extra card. Then place one of the drawn cards on the bottom of R&D.\n\n(Only one unique card of a particular name can be in play at a time. If for some reason more than one is in play, trash all but one.)",
     localizations: {
+      fr: {
+        title: "Groupe de planification stratégique",
+        rulesText:
+          "Chaque fois que vous piochez une ou plusieurs cartes, piochez une carte supplémentaire. Placez ensuite l’une des cartes piochées sous la R&D.\n\n(Il ne peut y avoir qu’une seule carte unique de même nom en jeu à la fois. Si plusieurs exemplaires sont en jeu, effacez-les tous sauf un.)",
+      },
       de: {
         title: "Strategieplanungsgruppe",
         rulesText:

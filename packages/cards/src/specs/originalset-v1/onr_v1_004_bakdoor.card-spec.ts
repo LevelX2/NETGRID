@@ -27,6 +27,25 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Bakdoor™",
+        rulesText:
+          "[0]: Link de base 3.\n\n[2]: +1 Link. N’utilisez qu’une seule carte de Link de base par tentative de Trace contre vous.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_trace_base_link_window_use_base_link",
+            ),
+            actionLabel: "Utiliser le Link de base 3",
+          },
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_trace_post_bid_link_window_increase_trace_link",
+            ),
+            actionLabel: "+1 Link",
+          },
+        ],
+      },
       de: {
         title: "Hintertür",
         rulesText:

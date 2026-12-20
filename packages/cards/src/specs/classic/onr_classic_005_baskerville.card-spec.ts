@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*Do 2 Net damage.\n*Trace 5 - If trace is successful, give Runner a Baskerville counter. Each counter does 2 Net damage at the start of each run. Runner may remove a Baskerville counter by taking an action to spend [3].\n*End the run.\n\nIf Runner has used a noisy icebreaker during this run, the cost to rez Baskerville is reduced by [5].",
     localizations: {
+      fr: {
+        title: "Baskerville",
+        rulesText:
+          "*Infligez 2 dégâts réseau.\n*Trace 5 – Si la Trace réussit, donnez un pion Baskerville au Runner. Chaque pion inflige 2 dégâts réseau au début de chaque piratage. Le Runner peut retirer un pion Baskerville en dépensant une action et [3].\n*Mettez fin au piratage.\n\nSi le Runner a utilisé un brise-glace bruyant pendant ce piratage, réduisez de [5] le coût de rez de Baskerville.",
+      },
       de: {
         title: "Baskerville",
         rulesText:

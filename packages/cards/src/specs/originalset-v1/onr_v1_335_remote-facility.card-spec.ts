@@ -12,6 +12,10 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Gain an action during each of your turns.",
     localizations: {
+      fr: {
+        title: "Installation isolée",
+        rulesText: "Gagnez une action pendant chacun de vos tours.",
+      },
       de: {
         title: "Außenanlage",
         rulesText: "Erhalte während jedes deiner Züge eine Aktion.",

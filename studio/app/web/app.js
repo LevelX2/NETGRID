@@ -1026,6 +1026,33 @@
     return node;
   }
 
+  function reviewSections(finding, text) {
+    const section = (title, content) =>
+      el("div", "review-section", el("h4", "", title), content);
+    const paragraph = (title, value) =>
+      section(title, el("p", "", text(value)));
+    return [
+      paragraph("Einschätzung", finding.observation),
+      paragraph("Begründung", finding.evidence),
+      ...(finding.comparison
+        ? [paragraph("Vergleich", finding.comparison)]
+        : []),
+      ...(finding.options?.length
+        ? [
+            section(
+              "Möglichkeiten",
+              el(
+                "ol",
+                "review-options",
+                finding.options.map((option) => el("li", "", text(option))),
+              ),
+            ),
+          ]
+        : []),
+      paragraph("Empfehlung", finding.recommendation),
+      paragraph("Betroffene Karten", finding.affectedCards),
+    ];
+  }
   function findingNode(finding, task, text = (value) => value) {
     return el(
       "article",
@@ -1036,21 +1063,15 @@
         statusBadge(finding.severity, severityNames),
         badge(finding.category),
       ),
-      el("h3", "", text(finding.observation)),
       finding.affectedCards
-        ? [
-            el("span", "finding-label", "Betroffene Karten"),
-            el("p", "", text(finding.affectedCards)),
-          ]
-        : null,
-      el(
-        "span",
-        "finding-label",
-        finding.affectedCards ? "Warum ist das wichtig?" : "Beleg",
-      ),
-      el("p", "", text(finding.evidence)),
-      el("span", "finding-label", "Empfehlung"),
-      el("p", "", text(finding.recommendation)),
+        ? reviewSections(finding, text)
+        : [
+            el("h3", "", text(finding.observation)),
+            el("span", "finding-label", "Beleg"),
+            el("p", "", text(finding.evidence)),
+            el("span", "finding-label", "Empfehlung"),
+            el("p", "", text(finding.recommendation)),
+          ],
       task
         ? el(
             "div",
@@ -1486,6 +1507,7 @@
   });
 
   const catalogUI = window.NetgridCatalog?.create({
+    reviewSections,
     dialog,
     basicDesignUI,
     formDialog,

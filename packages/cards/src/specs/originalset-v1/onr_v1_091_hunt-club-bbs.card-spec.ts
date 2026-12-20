@@ -12,6 +12,10 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Expose up to three installed cards.",
     localizations: {
+      fr: {
+        title: "BBS du club de chasse",
+        rulesText: "Exposez jusqu’à trois cartes installées.",
+      },
       de: {
         title: "Hunt-Club-Mailbox",
         rulesText: "Exponiere bis zu drei installierte Karten.",

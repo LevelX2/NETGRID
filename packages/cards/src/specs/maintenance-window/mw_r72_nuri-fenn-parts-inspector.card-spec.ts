@@ -21,6 +21,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Nuri Fenn, inspecteur des pièces",
+        rulesText:
+          "1 action : Piochez 2 cartes. Puis défaussez 1 carte de votre choix de votre main et gagnez 1 crédit.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("abilities_activated_runner_main_draw_discard_gain"),
+            actionLabel: "Piocher 2 cartes, défausser 1 carte et gagner 1 crédit",
+          },
+        ],
+      },
       de: {
         title: "Nuri Fenn, Teileprüfer",
         rulesText:

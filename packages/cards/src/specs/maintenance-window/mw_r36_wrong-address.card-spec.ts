@@ -14,6 +14,12 @@ export const cardSpec = {
       "Play only if the Corp has at least 2 credits and at least 1 unrezzed piece of installed ice.\nThe Corp loses 2 credits. You gain 2 credits.",
     flavorText: "The address was right. The recipient was someone else.",
     localizations: {
+      fr: {
+        title: "Erreur d’adresse",
+        rulesText:
+          "Ne jouez cette carte que si la Corpo a au moins 2 crédits et au moins 1 glace installée non rezzée.\nLa Corpo perd 2 crédits. Vous gagnez 2 crédits.",
+        flavorText: "L’adresse était correcte. Le destinataire, non.",
+      },
       de: {
         title: "Falsch zugestellt",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When the Runner accesses this installed card, you may pay 2 credits, even if it is unrezzed. If you do, give the Runner 2 tags.\n\nOverload: On HQ run success, before first access: Put up to 2 HQ cards facedown on the bottom of R&D in any order. Draw that many.\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
     localizations: {
+      fr: {
+        title: "Coffre des registres",
+        rulesText:
+          "Lorsque le Runner accède à cette carte installée, même non rezzée, vous pouvez payer 2 crédits pour lui donner 2 tags.\n\nSurcharge : Lors d’un piratage réussi du HQ, avant le premier accès : Placez jusqu’à 2 cartes du HQ face cachée sous la R&D, dans l’ordre de votre choix. Piochez-en autant.\n\nMaintenance : 1 action + 2 crédits : Retirez le pion Surcharge.\n\n(Surcharge : 1 pion Surcharge sur cette carte ; aucune capacité active.)",
+      },
       de: {
         title: "Aktentresor",
         rulesText:

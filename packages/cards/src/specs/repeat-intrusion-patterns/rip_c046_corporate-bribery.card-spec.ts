@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Erhalte eine Aktion. Biete einem Runner einen deiner Agendapunkte an. Nimmt er an, übertrage diesen Punkt auf ihn. In diesem Fall darfst du bis zu 2 Karten, die keine Agenden sind, aus dem Spiel entfernen. Exponiere jede so aus dem Spiel entfernte Karte.",
       },
+      fr: {
+        title: "Corruption d’entreprise",
+        rulesText:
+          "Gagnez une action. Offrez au Runner un de vos points d’Agenda. S’il accepte, réduisez vos points d’Agenda et augmentez les siens en conséquence. Vous pouvez alors retirer de la partie jusqu’à 2 cartes qui ne sont pas des Agendas. Exposez toutes les cartes ainsi retirées de la partie.",
+      },
     },
   },
   rules: {

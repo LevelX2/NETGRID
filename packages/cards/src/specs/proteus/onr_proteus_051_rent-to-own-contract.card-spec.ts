@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Rez a piece of ice, at no cost. Put on that ice a number of Term counters equal to its rez cost. At the start of each of your turns, if you have at least [2], lose [2] and remove one of these Term counters; otherwise, put a Term counter on that piece of ice.",
     localizations: {
+      fr: {
+        title: "Contrat de location-vente",
+        rulesText:
+          "Rezzez une glace sans frais. Placez sur cette glace autant de pions Terme que son coût de rez. Au début de chacun de vos tours, si vous avez au moins [2], perdez [2] et retirez un de ces pions Terme ; sinon, placez un pion Terme sur cette glace.",
+      },
       de: {
         title: "Mietkaufvertrag",
         rulesText:

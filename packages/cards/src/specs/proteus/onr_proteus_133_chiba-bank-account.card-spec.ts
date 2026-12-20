@@ -19,6 +19,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Compte bancaire de Chiba",
+        rulesText:
+          "[1], [T]: Gagnez [4]. Vous pouvez utiliser cette capacité chaque fois que vous payez un coût ou une pénalité.\n\n(Les ressources cachées sont installées face cachée et arrivent dans le tas face visible.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "pay_and_trash_source_gain_four_credits",
+            ),
+            actionLabel: "Gagner 4 crédits",
+          },
+        ],
+      },
       de: {
         title: "Chiba-Bankkonto",
         rulesText:

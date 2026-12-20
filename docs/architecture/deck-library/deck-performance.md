@@ -10,6 +10,11 @@ allgemeine Grenzwerte für „gut spielbar“ sind bisher nicht belegt.
 
 ## Stand und Zuständigkeiten
 
+- Das [Decklabor](../../runbooks/deck-lab.md) führt lokale KI-Pläne über eine
+  Warteschlange aus. Es speichert die Ergebnisse isoliert. Fehlgeschlagene
+  Fälle bleiben zur Prüfung bei der Abholung erhalten. Erst eine gesonderte
+  Übernahme ergänzt die gemeinsame Deckwertung.
+
 - Die [Anzeige für Standarddecks und eigene Decks](README.md#deckleistung-in-auswahl-und-editor)
   ist in `main` enthalten. Build 12346 (`f7b7c284d9`) integriert die
   verdichtete Anzeige, gespeicherte Wertungen, Buildauswahl und Referenzdaten.
@@ -37,6 +42,44 @@ gemessene Partie aktualisiert die betroffenen Wertungen beim Speichern.
 Erneutes Öffnen liest diese Werte. Es gibt keine Auswahl einzelner Partien
 und keinen Start von KI-Serien im Dialog. Einzeldiagnosen, Gegnervergleiche
 und Serien gehören in die Auswertung außerhalb der Spieloberfläche.
+
+## Deckleistung nach Spielende
+
+„Deckleistung“ im Ergebnisdialog öffnet zunächst den bisherigen Durchschnitt.
+„Vergleich mit dieser Partie“ zeigt je Kennzahl zwei Balken übereinander.
+Oben steht der bisherige Durchschnitt (blau schraffiert), unten der Wert
+der Partie (türkis). Beide verwenden denselben Nullpunkt und Maßstab.
+Negative Werte reichen nach links. Beim Tempo steht ein kürzerer Balken
+für einen früheren Start. Die Skalen gelten je Kennzahl und stellen keine
+Zielwerte dar. Beim Aufklappen erscheinen Zahlen, Differenz und Erklärung.
+Ein fehlender Wert wird als Hinweis ausgewiesen. Eine gemessene Null hat
+eine Markierung am Nullpunkt.
+Ohne bisherige Vergleichsgruppe sind die verfügbaren Einzelwerte direkt
+sichtbar. Die Seitenauswahl wechselt das gespielte Deck. Die Wahl „Mensch“
+oder „KI“ wechselt nur die Vergleichsgruppe, nicht die angezeigte Einzelpartie
+oder ihre tatsächliche Steuerung. Eine bis vier Vergleichspartien bleiben
+als kleine Stichprobe erkennbar.
+
+`GET /api/matches/{matchId}/deck-performance` ist auf das gespeicherte Ergebnis
+begrenzt und übernimmt die Zugangsgrenze des Replays: öffentliches Ergebnis
+oder passende Teilnehmer-Session. Die mit `deckSide` betrachtete Seite und
+die mit `side` authentifizierte Teilnehmerseite sind getrennt. Der Server
+verwendet den gebundenen Spielschnappschuss und die bei der Speicherung
+erfasste Deckversion, nicht die aktuelle Deckbibliothek. Er gibt ausschließlich
+Steuerung, fünf Kennzahlen und Fallzahlen aus. Spielstände, Kennungen,
+Kartendaten und Vergleichsschlüssel verlassen den Server nicht.
+
+Der Durchschnitt verwendet die gültigen, deduplizierten Mitglieder der
+bisherigen Deckwertung, lässt aber alle Messfassungen dieser Partie weg.
+Die Anzeige bildet die Differenz aus den ungerundeten Dezimalwerten.
+Genau halbe Schritte rundet sie vom Nullpunkt weg. So ergibt der Anstieg
+von 1,12 auf 1,125 eine Differenz von +0,01, der Rückgang −0,01.
+Beispiel: Bei einer bisherigen Wirksamkeit von `(1 + 7) × 10 / (1 + 5)`
+und einem alternativen Sieg mit Punkteziel 7 nach einem eigenen Zug lautet
+der Vergleich 13,33 zu 70,00, Differenz +56,67 Punkte je zehn Züge.
+„Partie noch nicht gemessen“ ist kein Nullwert; die bisherige Gruppe kann
+trotzdem sichtbar sein. Ein Abruffehler wird getrennt angezeigt. Die
+vorberechnete Deckauswahl, der Editor und die Speicherung bleiben unverändert.
 
 ## Die fünf Werte zusammen lesen
 
@@ -86,6 +129,87 @@ In älteren Berichten stand **Streuung** an fünfter Stelle. Heute ist es
   Empfänger im beginnenden Zug und trennt Agendaprämien von Erträgen.
   Die historischen Wirtschaftswerte früherer Serien bleiben an ihr
   damaliges Messverfahren gebunden.
+
+### Was DOT-004 über die Gegnerauswahl zeigt
+
+[PR #54](https://github.com/LevelX2/NETGRID/pull/54) lieferte 72 Partien.
+Für den gleichmäßigen Vergleich zählen die ersten 64 auf `c991dbeb39`,
+vier Spiele je Paarung mit vier Decks je Seite auf Normal. Die weiteren
+acht verteilen sich ungleich, Fall 72 hat außerdem eine andere Spielrevision.
+Der lokale Probeimport aller 72 Partien erfasste 144 Seiten, beim zweiten
+Import kamen null Spiele hinzu. Das ist kein produktiver Import.
+
+Gegen Zoll oder Zunder und Neon Escrow gewannen die Runner je 14 von 16
+Partien, benötigten dafür aber 353 bzw. 219 eigene Züge. Alle vier Konzerne
+hatten gegen Risk Rig ihren niedrigsten Durchsatz und Spielfluss.
+Daraus folgt für das Labor, dieselben Gegner gleich oft anzusetzen und
+zusätzlich die Schwankungen innerhalb der Paarungen zu zeigen.
+Die einzelnen Ursachen bleiben zu untersuchen. Lokaler Bericht unter
+`docs/Berichte/DOT-004/Gegnereinfluss.html`.
+
+### Was Referenzfeld 01 über die fünf Kennzahlen zeigt
+
+Auf `e00566d3c1` (Build 12363, Normal gegen Normal) lieferten 360 Versuche
+355 gültige Partien. Fünf KI-Abbrüche waren bei der Abholung reproduzierbar.
+Die vollständigen Blöcke 2, 5, 7, 8, 9 und 10 umfassen 216 Partien. Jede
+der 36 Paarungen kommt sechsmal vor. Die 139 gültigen Partien der übrigen
+Blöcke und alle Gegenproben bleiben aus diesem Vergleich heraus.
+
+Für jeden Gegner wurden alle sechs eigenen Listen gleich oft eingesetzt.
+Eine explorative Permutationsprüfung innerhalb von eigenem Deck und Block
+(19.999 Vertauschungen, Holm-Korrektur über zehn Vergleiche) zeigte
+Gegnerunterschiede bei **Spielfluss und Wirksamkeit auf beiden Seiten**
+sowie beim **Durchsatz der Korp**. Bei Wirtschaftlichkeit, Startverteilung
+und Runner-Durchsatz blieb eine gemeinsame Verschiebung offen. Einzelne
+Paarungen können abweichen. Die Werte gelten für dieses Feld und diese KI.
+
+- Gegen Zoll oder Zunder und Salazar Toll Road gewannen die Runner jeweils
+  33 von 36 Partien. Sie benötigten 760 bzw. 506 eigene Züge. Der Spielfluss
+  lag bei 58,5 bzw. 75,3 %, die Wirksamkeit bei 3,14 bzw. 4,78.
+- Alle sechs Konzerne hatten gegen Umweg übers Archiv mehr Durchsatz und
+  Spielfluss als gegen Risk Rig und als gegen TRQ 21.
+- Shadoe Tag & Bag gewann 14 seiner 15 Siege durch Flatline. Acht davon
+  gelangen ohne den definierten Start. Tempo mit ausgebliebenen Starts
+  und Sieggründen lesen.
+
+Für weitere Vergleiche das [Referenzfeld 01](deck-lab.md#referenzfeld-01)
+zunächst unverändert und gleich besetzt lassen. Neue Gegner über gemeinsame
+Testdecks auf derselben Revision vergleichen. Zwei vollständig getrennte
+Felder erlauben keine direkte Rangfolge der Decks. Paarungsmatrizen,
+Streuung und Prüfung beim Weglassen einzelner Blöcke stehen lokal unter
+`docs/Berichte/Decklabor/referenz-01-normal/Gegnereinfluss-216.html`.
+
+### Spielpausen im Labor untersuchen
+
+Im selben Teilbestand hatten die Runner gegen Zoll oder Zunder in 23 von
+36 Partien mindestens drei vollständige eigene Züge in Folge ohne erfassten
+Fortschritt, gegen Salazar Toll Road in 8 von 36. Längere Spiele bieten
+mehr Gelegenheit für solche Serien. Als Gegenprobe wurden je Runnerliste
+und Block beide Verläufe auf die kürzere Zahl vollständiger Runner-Züge
+begrenzt. Über jeweils 432 Züge blieben 13 bzw. 8 Partien mit einer solchen
+Pause. Das ist eine beschreibende Kontrolle mit verschiedenen Seeds und
+kein Nachweis für eine bestimmte Ursache. Die regulären Kennzahlen
+verwenden weiterhin die ganzen Partien.
+
+Im Fall `b5-r4-c2` gewann Krashkurs gegen Zoll durch den leeren
+Konzernstapel. In den letzten zwölf vollständigen Runner-Zügen fehlte
+der gemessene Fortschritt. Die Messung erfasste dort 33 Wirtschaftsklicks
+und 41 Netto-Credits aus Geldquellen. Ob Abwarten sinnvoll war oder die
+KI Alternativen übersah, lässt sich aus den Zugsummen allein nicht ablesen.
+
+**Vorschlag für eine Diagnose außerhalb der Spielanzeige.** Nach dem
+Vorbild des [Entscheidungsprotokolls](https://github.com/Greenpaulo/netrunner-benchmark/blob/dev/harness/docs/DECISION_LOG.md)
+auffällige Verläufe gezielt nachspielen. Für die entscheidende Seite
+festhalten, welche Fortschrittsaktionen unmittelbar legal und bezahlbar
+waren, ob die KI sie erwog und was sie wählte. Erzwungene Folgeschritte
+getrennt zählen. Das [vollständige Spielprotokoll](../../../AGENTS.md#vollständige-spielprotokolle-für-technische-analysen)
+beider Seiten für die Analyse nutzen und den damaligen Wissensstand der
+entscheidenden Seite gesondert ausweisen. Für Vergleiche
+zweier KI-Stände die Prüfung des gemeinsamen Verlaufs aus dem
+[Korp-Training](../../runbooks/corp-paired-training.md) nutzen. Änderungen
+am Angebot von einer anderen Auswahl bei gleichem Angebot trennen.
+Wiederholungen derselben Startwerte sind Diagnosen und erhöhen die
+Stichprobe der Referenzserie nicht.
 
 ## Vergleich planen
 
@@ -161,9 +285,9 @@ In älteren Berichten stand **Streuung** an fünfter Stelle. Heute ist es
 
 Vorschlag für einen Folgeauftrag. Es läuft keine Serie aufgrund dieser Seite.
 
-1. Zuerst Datenabdeckung und tatsächlich eingesetzte Builds prüfen. Vor einer
-   neuen Serie den Rücklauf des Deckmessauftrags DOT-004 zu 80 geplanten
-   Partien klären. Nur geprüfte Ergebnisse als Datenbestand zählen.
+1. Beim ersten beauftragten Laborpilot Umfang und Dauer zunächst an einem
+   Block prüfen. Nach zehn vollständigen Blöcken beurteilen, ob die zwölf
+   Referenzdecks ihre vorgesehenen Spielweisen tatsächlich zeigen.
 2. Referenzen gezielt für unterrepräsentierte Standarddecks und mehrere
    Gegner ergänzen. Technische Abbrüche und auffällige KI-Entscheidungen
    mit reproduzierbaren Fällen getrennt dokumentieren.

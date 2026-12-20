@@ -12,6 +12,10 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "[Subroutine] End the run.",
     localizations: {
+      fr: {
+        title: "π en pleine face",
+        rulesText: "[Subroutine] Mettez fin au piratage.",
+      },
       de: {
         title: "π ins Gesicht",
         rulesText: "[Subroutine] Beende den Run.",

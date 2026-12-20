@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Nur spielen, wenn der Runner getaggt ist und im letzten Zug mindestens 2 Runs machte. Gib ihm 1 Netzpsychosemarker. Am Ende seines Zuges: Bei weniger Runs als Netzpsychosemarkern erleidet er 1 unverhinderbaren Fleischschaden. Für 1 Aktion darf er ein Programm trashen, um 1 Marker zu entfernen.",
       },
+      fr: {
+        title: "Psychose réseau",
+        rulesText:
+          "Ne jouez cette carte que si le Runner est tagué et a effectué au moins 2 piratages à son dernier tour. Donnez-lui 1 pion Psychose réseau. À la fin du tour du Runner, s’il a effectué moins de piratages qu’il n’a de pions Psychose réseau, infligez-lui 1 dégât physique qui ne peut pas être prévenu. Le Runner peut dépenser une action pour effacer un programme et retirer 1 pion Psychose réseau.",
+      },
     },
   },
   rules: {

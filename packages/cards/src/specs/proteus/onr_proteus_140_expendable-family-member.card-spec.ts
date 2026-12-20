@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[1], [T]: Avoid receiving a tag.\n\n(Hidden resources are installed face down and enter the heap face up.)",
     localizations: {
+      fr: {
+        title: "Parent sacrifiable",
+        rulesText:
+          "[1], [T]: Évitez de recevoir un tag.\n\n(Les ressources cachées sont installées face cachée et arrivent dans le tas face visible.)",
+      },
       de: {
         title: "Entbehrlicher Verwandter",
         rulesText:

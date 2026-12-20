@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[Subroutine] Runner cannot break any subroutines of the next piece of ice encountered during the run, and cannot jack out until after that encounter.",
     localizations: {
+      fr: {
+        title: "Shock.r",
+        rulesText:
+          "[Subroutine] Le Runner ne peut neutraliser aucune routine de la prochaine glace qu’il rencontre pendant ce piratage et ne peut pas se déconnecter avant la fin de cette rencontre.",
+      },
       de: {
         title: "Shock.r",
         rulesText:

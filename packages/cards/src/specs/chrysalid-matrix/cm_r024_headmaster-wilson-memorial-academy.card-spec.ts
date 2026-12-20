@@ -19,12 +19,19 @@ export const cardSpec={
           {capabilityKey:capabilityKey("damage_prevention_sources_damage_prevention"),actionLabel:"Trashen, um sämtlichen Fleischschaden zu verhindern"},
         ],
       },
-      fr:{
-        title:"Directeur de l’académie Wilson Memorial",
-        rulesText:"Au début de chacun de vos tours, détruisez un contact installé ou la Corpo vous donne une balise. Gagnez ensuite [1] pour deux contacts installés.\nA, A, [1] : gagnez trois actions à utiliser pour lancer trois intrusions sur trois forts différents. Une seule utilisation par tour.\nT : prévenez autant de dégâts physiques que vous le souhaitez.\nUn seul exemplaire d’une carte unique donnée peut être en jeu. S’il y en a plusieurs, détruisez-les tous sauf un.",
-        capabilityText:[
-          {capabilityKey:capabilityKey("connection_upkeep_distinct_fort_runs"),actionLabel:"Attaquer trois forts différents"},
-          {capabilityKey:capabilityKey("damage_prevention_sources_damage_prevention"),actionLabel:"Détruire pour prévenir tous les dégâts physiques"},
+      fr: {
+        title: "Directeur de l’académie Wilson Memorial",
+        rulesText:
+          "Au début de chacun de vos tours, effacez un Contact installé ou la Corpo vous donne un tag. Gagnez ensuite [1] par paire de Contacts installés.\nA, A, [1]: Gagnez trois actions. Vous devez les utiliser pour effectuer des piratages sur trois forts distincts. Une seule utilisation par tour.\nT: Prévenez autant de dégâts physiques que vous le souhaitez.\nUne seule carte unique de chaque titre peut être en jeu. Effacez toutes les copies supplémentaires.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("connection_upkeep_distinct_fort_runs"),
+            actionLabel: "Effectuer des piratages sur trois forts distincts",
+          },
+          {
+            capabilityKey: capabilityKey("damage_prevention_sources_damage_prevention"),
+            actionLabel: "Effacer pour prévenir tous les dégâts physiques",
+          },
         ],
       },
     },

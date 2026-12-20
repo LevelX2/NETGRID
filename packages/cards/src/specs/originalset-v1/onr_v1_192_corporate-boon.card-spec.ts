@@ -21,6 +21,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Aubaine pour la Corpo",
+        rulesText:
+          "Lorsque vous marquez Aubaine pour la Corpo, placez-y quatre pions Aubaine.\nPion Aubaine : gagnez une action. N’utilisez cette capacité qu’une fois par tour et uniquement pendant votre tour.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_gain_actions",
+            ),
+            actionLabel: "Dépenser un pion Aubaine pour gagner une action",
+          },
+        ],
+      },
       de: {
         title: "Konzernbonus",
         rulesText:

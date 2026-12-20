@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[Subroutine] For the remainder of the run, Runner cannot jack out.\n[Subroutine] Trace 5 - If trace is successful, give Runner a tag.",
     localizations: {
+      fr: {
+        title: "Attaque à la prise",
+        rulesText:
+          "[Subroutine] Jusqu’à la fin du piratage, le Runner ne peut pas se déconnecter.\n[Subroutine] Trace 5 — Si la Trace réussit, donnez un tag au Runner.",
+      },
       de: {
         title: "Steckerangriff",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[1]: Break code gate subroutine.\n\n[2]: +1 strength.\n\nPut a +1 strength counter on Dupré after each run during which it was used to break a subroutine. All strength counters on Dupré are lost if you use Dupré on a fort other than the one you last used it on.",
     localizations: {
+      fr: {
+        title: "Dupré",
+        rulesText:
+          "[1]: Neutralisez une routine de Porte de code.\n\n[2]: +1 en force.\n\nAprès chaque piratage durant lequel « Dupré » a servi à neutraliser une routine, placez-y un pion +1 en force. Si vous utilisez « Dupré » sur un autre fort que lors de sa dernière utilisation, il perd tous ses pions de force.",
+      },
       de: {
         title: "Dupré",
         rulesText:

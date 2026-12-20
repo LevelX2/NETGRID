@@ -1,12 +1,15 @@
 "use client";
 
 import { useTranslations } from "use-intl/react";
+import { AI_DETAIL_INFORMATION_STORAGE_KEY } from "./ai-detail-information-setting";
 import * as keys from "../../lib/storage-keys";
 import type messages from "../../messages/de.json";
 import type { PreferenceStorageIssue } from "./usePersistentPreference";
 
 const areas: Record<string, keyof typeof messages.Settings.storage.areas> = {
   profile: "profile",
+  [AI_DETAIL_INFORMATION_STORAGE_KEY]: "debug",
+  "netgrid.aiDecisionDebugOverlay.v1": "debug",
   [keys.PROFILE_SECTIONS_STORAGE_KEY]: "profile",
   [keys.GAMEPLAY_SETTINGS_STORAGE_KEY]: "gameplay",
   [keys.ACTION_PANEL_OVERLAY_POSITION_STORAGE_KEY]: "actionPanelPosition",
@@ -15,6 +18,7 @@ const areas: Record<string, keyof typeof messages.Settings.storage.areas> = {
   [keys.CARD_TOOLTIP_SETTINGS_STORAGE_KEY]: "cardTooltips",
   [keys.CHRONICLE_DETAIL_MODE_STORAGE_KEY]: "chronicle",
   [keys.MATCH_RAIL_LAYOUT_KEY]: "matchRail",
+  [keys.BACKGROUND_MUTE_STORAGE_KEY]: "audio",
   [keys.AUDIO_STORAGE_KEY]: "audio",
   [keys.ACTION_CUE_SETTINGS_STORAGE_KEY]: "actionCues",
   [keys.ACTION_CUE_POSITION_STORAGE_KEY]: "cuePosition",

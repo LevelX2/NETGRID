@@ -173,6 +173,12 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptCorpArchivesRootRez");
     case "corp_ice_rez_payment":
       return actionPresentationText(locale, "choicePromptCorpIceRezPayment");
+    case "ice_reserve_prepare_hq_or_archives":
+      if (choice.maxSelections === 0)
+        return actionPresentationText(locale, "choicePromptIceReservePrepareEmpty");
+      return actionPresentationText(locale, "choicePromptIceReservePrepareHqOrArchives", {
+        amount: choice.maxSelections,
+      });
     case "ice_reserve_prepare":
       return actionPresentationText(locale, "choicePromptIceReservePrepare", {
         amount: choice.maxSelections,

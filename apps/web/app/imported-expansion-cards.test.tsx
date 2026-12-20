@@ -1,3 +1,4 @@
+import { testCardTitle } from "../../../tests/fixtures/card-title";
 import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -74,8 +75,8 @@ const renamedGermanChronicleTitles: Partial<Record<number, string>> = {
 };
 
 function expectedChronicleTitle(id: number, locale: keyof typeof messages) {
-  return (locale === "de" ? renamedGermanChronicleTitles[id] : undefined)
-    ?? catalog[id]!.title;
+  const approved = locale === "de" ? renamedGermanChronicleTitles[id] : undefined;
+  return approved ?? testCardTitle(id, locale);
 }
 
 type Example = { id: number; before: GameState; after: GameState };
@@ -209,7 +210,7 @@ describe("imported expansion presentation", () => {
       for (const side of ["corp", "runner"] as const)
         for (const locale of ["de", "en", "fr"] as const) {
           const html = renderChronicle(example, side, locale);
-          expect(html).toContain("Research Technology");
+          expect(html).toContain(expectedChronicleTitle(1108, locale));
           expect(html).toContain(String(count));
         }
     },
@@ -247,7 +248,7 @@ describe("imported expansion presentation", () => {
           expect(html).toContain(expectedChronicleTitle(1139, locale));
           if (targetDefinitionId === 226)
             expect(html).toContain(
-              locale === "de" ? "Codeknacker" : "Codecracker",
+              testCardTitle(226, locale),
             );
         }
     },
@@ -343,7 +344,9 @@ describe("imported expansion presentation", () => {
                 "Stadtnetz von Long Island",
                 "Teamarbeit",
               ]
-            : ["Remote Research Center", "Long Island City Grid", "Teamwork"];
+            : locale === "fr"
+              ? ["Centre de recherche à distance", "Réseau de Long Island City", "Travail d’équipe"]
+              : ["Remote Research Center", "Long Island City Grid", "Teamwork"];
         for (const title of titles) expect(html).toContain(title);
         expect(html).toContain('data-credit-amount="1"');
         expect(html).toContain('data-credit-amount="2"');

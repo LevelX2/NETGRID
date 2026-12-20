@@ -23,6 +23,21 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Le Deck",
+        rulesText:
+          "+1 MU.\n\n[0]: Link de base 5.\n\n[1]: +1 Link.\n\n(N’utilisez qu’une seule carte de Link de base par tentative de Trace contre vous. Un seul deck peut être en jeu à la fois. Effacez les decks plus anciens.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("trace_base_link_five"),
+            actionLabel: "Utiliser un Link de base de 5",
+          },
+          {
+            capabilityKey: capabilityKey("trace_post_bid_link_plus_one"),
+            actionLabel: "+1 Link",
+          },
+        ],
+      },
       de: {
         title: "Das Deck",
         rulesText:

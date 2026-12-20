@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Senke die Trashkosten von Nodes und Upgrades um [1] auf mindestens [0].\n\nDie Korp darf eine Aktion ausgeben und [1] zahlen, um Derek, Straßenronin zu trashen.",
       },
+      fr: {
+        title: "Derek, rônin des rues",
+        rulesText:
+          "Réduisez le coût d’effacement des Nodes et des Extensions de [1], jusqu’à un minimum de [0].\n\nLa Corpo peut effacer Derek, rônin des rues en dépensant une action et [1].",
+      },
     },
   },
   rules: {

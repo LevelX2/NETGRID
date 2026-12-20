@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Make a run. You automatically pass the first piece of ice you encounter during that run.",
     localizations: {
+      fr: {
+        title: "Coup de l’intérieur",
+        rulesText:
+          "Effectuez un piratage. Vous franchissez automatiquement la première glace que vous rencontrez pendant ce piratage.",
+      },
       de: {
         title: "Hilfe von innen",
         rulesText:

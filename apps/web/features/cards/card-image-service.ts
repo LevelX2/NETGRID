@@ -1,15 +1,13 @@
 "use client";
 
+import { useImageUrl } from "../local-images/LocalImages";
 import { isCardDefinitionId, type CardDefinitionId } from "@netgrid/shared";
 import {
-  createContext,
   createElement,
   Fragment,
-  useContext,
   useEffect,
   useState,
   type ImgHTMLAttributes,
-  type ReactNode,
   type SyntheticEvent,
 } from "react";
 import {
@@ -39,17 +37,7 @@ type CardImageProps = Omit<
   variant?: "thumb" | "preview" | "full" | "master";
 };
 
-const CardImageCollectionRevisionContext = createContext<number | undefined>(
-  undefined,
-);
-
-export function CardImageCollectionRevisionProvider({
-  children,
-  revision,
-}: {
-  children: ReactNode;
-  revision: number | undefined;
-}) {
+export function CardImageWarmup() {
   useEffect(() => {
     if (process.env.NODE_ENV !== "development") return;
     // Next compiles the dynamic route on demand. OPTIONS loads the module
@@ -65,11 +53,7 @@ export function CardImageCollectionRevisionProvider({
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
-  return createElement(
-    CardImageCollectionRevisionContext.Provider,
-    { value: revision },
-    children,
-  );
+  return null;
 }
 
 export function localCardImageUrl(
@@ -109,23 +93,6 @@ export function withCardImageVariant(
   return `${url.pathname}${url.search}${url.hash}`;
 }
 
-export function withCardImageCollectionRevision(
-  src: string | undefined,
-  revision: number | undefined,
-): string | undefined {
-  if (
-    !src ||
-    !Number.isSafeInteger(revision) ||
-    revision === undefined ||
-    revision < 0 ||
-    !src.startsWith("/api/card-images/")
-  )
-    return src;
-  const url = new URL(src, "http://netgrid.local");
-  url.searchParams.set("collectionRevision", String(revision));
-  return `${url.pathname}${url.search}${url.hash}`;
-}
-
 export function CardImage({
   src,
   alt = "",
@@ -138,13 +105,10 @@ export function CardImage({
   onError,
   ...props
 }: CardImageProps) {
-  const collectionRevision = useContext(CardImageCollectionRevisionContext);
   const [loaded, setLoaded] = useState<string>();
-  if (!src) return null;
-  const variantSrc = withCardImageCollectionRevision(
-    withCardImageVariant(src, variant),
-    collectionRevision,
-  );
+  const resolved = useImageUrl(src, variant === "master" ? "full" : variant);
+  if (!resolved) return null;
+  const variantSrc = withCardImageVariant(resolved, variant);
   const image = createElement("img", {
     ...props,
     key: variantSrc,

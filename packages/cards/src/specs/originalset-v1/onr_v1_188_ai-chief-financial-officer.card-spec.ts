@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "A: Shuffle cards stored in HQ and the Archives into R&D; then draw five cards.",
     localizations: {
+      fr: {
+        title: "IA directrice financière",
+        rulesText:
+          "A: Mélangez dans la R&D les cartes stockées dans le HQ et dans les Archives, puis piochez cinq cartes.",
+      },
       de: {
         title: "KI-Finanzvorstand",
         rulesText:

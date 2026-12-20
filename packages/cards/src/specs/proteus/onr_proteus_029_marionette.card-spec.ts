@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*Trash a program.\n*End the run.\n\nIf Runner passes Marionette, pay [1], or uninstall it and store it in HQ.",
     localizations: {
+      fr: {
+        title: "Marionnette",
+        rulesText:
+          "*Effacez un programme.\n*Mettez fin au piratage.\n\nSi le Runner franchit Marionnette, payez [1] ou désinstallez cette glace et remettez-la dans le HQ.",
+      },
       de: {
         title: "Marionette",
         rulesText:

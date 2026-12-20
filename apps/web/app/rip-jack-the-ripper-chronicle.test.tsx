@@ -24,7 +24,7 @@ const locales = [
 it.each(locales)(
   "renders source, printed type line and actual damage in %s",
   (locale, messages, typeLine) => {
-    const title = "Jack the Ripper";
+    const title = locale === "fr" ? "Jack l’Éventreur" : "Jack the Ripper";
     const { encounter, ice } = jackEncounter({
       amount: 2,
       temporary: true,
@@ -61,10 +61,10 @@ it.each(locales)(
             events={view.publicEvents.slice(-3)}
             side={side}
             cardDetailsById={{}}
-            cardPresentationsById={{ [jack]: { title } }}
+            cardPresentationsById={{ [jack]: card }}
             displayMode="text-card"
             detailMode="full"
-            cardLanguage="en"
+            cardLanguage={locale}
             onFocusCard={() => {}}
           />
         </IntlProvider>,

@@ -1,68 +1,67 @@
 # Persönlicher Kartenbildimport
 
-Stand: 2026-12-03
+Stand: 2026-12-20
 
 ## Laufzeitvertrag
 
-Persönliche Kartenbilder werden ausschließlich in einer lokalen Installations-
-oder Vorbereitungsphase importiert. Dabei werden die Quellbilder geprüft,
-normalisiert und in den persistenten inhaltsadressierten Kartenbildspeicher
-übernommen. Spielruntime, Webclient und Multiplayer-Server verwenden danach nur
-die bereits lokal gespeicherten Varianten.
+Unter **Optionen → Karten → Bilderpakete in diesem Browser** ein vollständiges
+privates IMG07-Paket als ZIP oder Paketordner auswählen und bestätigen.
+Unterstützt werden Originalset, Proteus und Classic. Die anderen Sets behalten
+ihre NETGRID-Bilder. Nur Bilder importieren, die man verwenden darf.
 
-Der frühere direkte Laufzeitzugriff auf den lokalen ONR-Quellordner ist nicht
-mehr Bestandteil der Bildauflösung. Bestehende private Quelldateien werden
-einmalig zu vollständigen IMG07-Paketen gebaut und anschließend über denselben
-Paketimport wie auf einer übertragenen Installation in die persönliche
-Collection übernommen.
+Der [Web Worker](../../../apps/web/features/local-images/import.worker.ts)
+prüft Profil, Manifest, vollständige Druckkennungen und Katalogfingerabdruck.
+Für diese drei Sets entspricht die Reihenfolge der nummerierten `printingId`
+im Browsermanifest der Sammlernummer. Die CSV muss je Kennung hinsichtlich
+Set, Aktivierung, Pfad, Quellhash und Zuschnitt zum Manifest passen. Titel
+und weitere Beschriftungen der CSV werden nicht übernommen.
+Nach der Bestätigung prüft der Worker pro Datei SHA-256, Format und Maße,
+wendet den optionalen Zuschnitt nach EXIF-Ausrichtung an und erzeugt WebP für
+`thumb`, `preview` und `full` ohne Hochskalieren. Das Limit je Paket beträgt
+512 MiB Anzeigedaten. Der Import läuft beim Wechsel des Optionentabs weiter.
+Ein Profilwechsel oder Neuladen beendet die laufende Aufbereitung.
+Ersetzen und Entfernen erfolgen je Set in einer IndexedDB-Transaktion.
+Fehler vor dem Abschluss lassen das bisherige Paket intakt.
 
-Remote-URLs, lokale Quellpfade und Paketpfade werden weder in PlayerViews noch
-in Browserpayloads, Replays, Events oder StateHash übernommen. Kartenbilder
-bleiben reine Anzeigeinhalte und verändern keine Spielregeln oder
-Kartenlegalität.
+[IndexedDB](../../../apps/web/features/local-images/storage.ts) speichert die
+Bilder pro Browserprofil und Origin getrennt nach Konto oder lokalem Gast.
+Heimnetzadresse und VPS benötigen je einen Import. Andere Tabs derselben
+Herkunft laden bei Änderungen das Verzeichnis neu. Diese Zuordnung verhindert
+ein Verwechseln im normalen Spiel. Gegen Zugriff auf das Browserprofil selbst
+schützt sie nicht. Für getrennte lokale Zugriffsrechte getrennte Profile verwenden.
+Sofern verfügbar lässt sich dauerhafter Speicher anfragen. Das Löschen von
+Websitedaten, ein Profilwechsel oder ein privates Fenster können einen
+erneuten Import erfordern. Paketdateien privat sichern.
 
 ### Bevorzugte Bildquelle
 
-Die lokale Anzeigeeinstellung `cardImageSourcePreference` verwendet `netgrid`
-(NETGRID-Kartenbilder, Standard) oder `personal` (Originale und eigene Importe). Sie wird unabhängig von Oberflächen-, Karten- und
-Tooltip-Sprache im vorhandenen Browserwert
-`netgrid.cardImageSkinSettings.v1` gespeichert und auch für Replays geladen.
-Spielfeld, Katalog, Deckbau, Chronik und Bildtooltips verwenden dieselbe
-Quellenpräferenz; Bildtooltips behalten ihre eigene Sprachwahl.
+`cardImageSourcePreference` liegt bei angemeldeten Spielern in der
+[Profilgruppe images](../ui/options-defaults.md#profilspeicherung), bei
+Gästen unter `netgrid.cardImageSkinSettings.v1` im lokalen Browserspeicher.
+Die Auswahl gilt für Spiel, Katalog, Deckbau, Chronik, Bildtooltips und Replay.
+Die Voreinstellung `netgrid` verwendet NETGRID in der jeweiligen Karten-
+oder Tooltip-Sprache, ersatzweise Englisch. Bei `personal` hat ein
+installierter Scan Vorrang, auch vor einer deutschen oder französischen
+NETGRID-Fassung. Ohne entsprechendes Paket gilt die normale NETGRID-Auswahl.
+Die Sprache der Textanzeige und die Regelautorität ändern sich nicht.
 
-Die gewünschte Sprache hat Vorrang. Innerhalb einer Sprache wird zuerst die
-bevorzugte Quelle, danach die andere Quelle gewählt. Fehlt diese Sprachfassung,
-folgt Englisch mit derselben Quellenpriorität. Die aktuelle persönliche
-Collection enthält englische Kartenbilder; verfügbare deutsche oder französische
-NETGRID-Fassungen gewinnen daher bei entsprechender Sprachwahl auch gegenüber
-einem bevorzugten englischen Import. Originalscans gelten als persönliche
-Importe und gehören nicht zum ausgelieferten NETGRID-Bildbestand.
+[CardImage](../../../apps/web/features/cards/card-image-service.ts) löst
+für sichtbare Karten die passende lokale Variante als kurzlebige Blob-URL
+auf. Der Client überträgt keine Importdateien, Pfade oder Blob-URLs.
+Verdeckte Karten lösen keinen Bildabruf aus. Spielzustand, KI, Ereignisse,
+Replaydaten und StateHash bleiben unabhängig vom Bildbestand.
+Ein beschädigter Speicher wird in der Paketverwaltung gemeldet.
+Die [HTTP-Bildroute](../../../apps/web/app/api/card-images/card-image-lookup.ts)
+verwendet in allen Betriebsarten ausschließlich NETGRID-Dateien. Auch direkte
+Anfragen mit `source=personal`, `variant=master` oder einer Sammlungsrevision
+erhalten keinen Zugriff auf die persönliche Sammlung des Servers.
 
-Die gemeinsame Auflösung liegt in
-`apps/web/app/api/card-images/card-image-lookup.ts`. Bild-URLs enthalten die
-Präferenz ausdrücklich als `source=netgrid|personal`, damit unterschiedliche
-Quellenwahlen keine Cacheeinträge teilen. Ohne Parameter gilt `netgrid`;
-ungültige Werte werden mit `card_image_source_invalid` abgelehnt.
+## Lokale Vorbereitung und Wartung
 
-Die Sprachfassung wird unabhängig vom Registrierungsort aufgelöst. Die
-englischen ICE-Vollbilder der alten Sets verwenden das normale Vollbildmanifest;
-ihre bestehenden deutschen Fassungen bleiben im lokalisierten Bildbestand.
-`hasFullCardImageEdition` unterscheidet die deklarierte Vollbildfassung von
-einer anderen, separat gebundenen Sprache. Eine ungültige deklarierte Fassung
-bleibt ein Fehler und weicht nicht auf eine andere Registrierung aus.
-`apps/web/app/corporation-ice-card-images.test.tsx` prüft beide Bildpfade,
-Quellenpräferenzen, tatsächliche Dateien und den beschädigten Gegenfall.
-Ein NETGRID-Bild als Ersatz für einen noch fehlenden bevorzugten Import wird
-revalidiert, statt die fehlende Importbindung dauerhaft zu cachen. Persönliche
-Bilder behalten die Bindung an ihre Collectionrevision.
-
-Der automatische Wechsel gilt für fehlende Bildzuordnungen beziehungsweise
-Sprachfassungen. Eine beschädigte Importbindung oder eine fehlende Datei eines
-registrierten Assets bleibt ein strukturierter Fehler; der Client versucht
-nach einem HTTP-Fehler keine andere Bildquelle. Gibt es kein anzeigbares Bild,
-greift die vorhandene Textdarstellung.
-
-## Lokale Zuordnung
+Die folgenden Dateisystem- und Maintenance-Werkzeuge verwalten weiterhin
+den privaten Bestand der Installation. Ein Maintenance-Upload überträgt
+Dateien an diese Installation und ist vom rein lokalen Import in den
+Spieloptionen getrennt. Zur Anzeige ein Paket in der Spieloberfläche importieren.
 
 ### Entwicklungsumgebung und installierte Anwendung
 

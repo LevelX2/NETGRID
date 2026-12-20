@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "→ Put 1 −1 strength counter on an installed icebreaker.\n→ End the run.",
     localizations: {
+      fr: {
+        title: "Petit voyant clignotant",
+        rulesText:
+          "→ Placez 1 pion −1 en force sur un brise-glace installé.\n→ Mettez fin au piratage.",
+      },
       de: {
         title: "Kleines Blinklicht",
         rulesText:

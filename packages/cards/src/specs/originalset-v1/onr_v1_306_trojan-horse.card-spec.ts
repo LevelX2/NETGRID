@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Play only if Runner stole any agendas during his or her last turn. Give Runner a tag.",
     localizations: {
+      fr: {
+        title: "Cheval de Troie",
+        rulesText:
+          "Ne jouez cette carte que si le Runner a volé au moins un Agenda lors de son dernier tour. Donnez-lui un tag.",
+      },
       de: {
         title: "Trojanisches Pferd",
         rulesText:

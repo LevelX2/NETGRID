@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Make a run. If successful, gain 2 credits. Then you may salvage 1 face-up spare part from either side, on any fort or in a score area, to gain 1 additional credit. Put that part face up in its owner’s Archives or heap without trashing it.",
     localizations: {
+      fr: {
+        title: "Où est la livraison ?",
+        rulesText:
+          "Effectuez un piratage. S’il réussit, gagnez 2 crédits. Vous pouvez ensuite récupérer 1 pièce de rechange face visible de l’un ou l’autre camp, sur n’importe quel fort ou dans une zone de score, pour gagner 1 crédit supplémentaire. Placez la pièce face visible dans les Archives ou le tas de son propriétaire sans l’effacer.",
+      },
       de: {
         title: "Wo ist die Lieferung?",
         rulesText:

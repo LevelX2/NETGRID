@@ -21,6 +21,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Standard câblé",
+        rulesText:
+          "[T]: +3 Link. N’utilisez cette capacité qu’après que vous et la Corpo avez révélé la somme que chacun a dépensée pour cette tentative de Trace.\n\n(Les ressources cachées sont installées face cachée et arrivent dans le tas face visible.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "trace_post_bid_trash_source_link_plus_three",
+            ),
+            actionLabel: "+3 Link",
+          },
+        ],
+      },
       de: {
         title: "Verkabelte Vermittlung",
         rulesText:

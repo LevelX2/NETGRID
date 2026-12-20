@@ -190,12 +190,33 @@ export const resultSchema = {
 const validate = new Ajv({ allErrors: true }).compile(resultSchema);
 const finding = resultSchema.properties.findings.items;
 const { severity, ...copyFields } = finding.properties;
+const reviewOptions = {
+  type: "array",
+  items: { type: "string", minLength: 1, maxLength: 1200, pattern: "\\S" },
+};
 export const reviewCopySchema = {
   type: "object",
   additionalProperties: false,
-  required: [...Object.keys(copyFields), "affectedCards"],
+  required: [
+    ...Object.keys(copyFields),
+    "affectedCards",
+    "comparison",
+    "options",
+  ],
   properties: {
     ...copyFields,
+    comparison: {
+      type: "string",
+      minLength: 1,
+      maxLength: 4000,
+      pattern: "\\S",
+    },
+    options: {
+      anyOf: [
+        { ...reviewOptions, maxItems: 0 },
+        { ...reviewOptions, minItems: 3, maxItems: 3 },
+      ],
+    },
     affectedCards: {
       type: "string",
       minLength: 1,
@@ -234,5 +255,17 @@ export function validateResult(
     `Agentenergebnis verletzt den Vertrag: ${JSON.stringify(validator.errors)}`,
     422,
   );
-  return value as WorkerResult;
+  const result = value as WorkerResult;
+  if (assessment) {
+    for (const { options } of result.findings) {
+      ensure(
+        new Set(options?.map((option) => option.trim())).size ===
+          options?.length,
+        "INVALID_WORKER_RESULT",
+        "Die drei Möglichkeiten müssen sich unterscheiden.",
+        422,
+      );
+    }
+  }
+  return result;
 }

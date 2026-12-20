@@ -1,3 +1,4 @@
+import { localizedCardText } from "../../../../../tests/fixtures/card-localizations";
 import { expect, it } from "vitest";
 import { createRuntimeCardSnapshot } from "../../../../catalog/src/index";
 import {
@@ -20,11 +21,15 @@ import {
   IDENTIFICATION,
 } from "../../../../../tests/maintenance-window/identification-please/fixture";
 
-it("binds the approved bilingual card and normal discovery", () => {
+it("binds the approved localized card and normal discovery", () => {
   const card = getPublicCardView(IDENTIFICATION)!;
   expect(card.localizations?.de.title).toBe("Bitte ausweisen");
   expect(card.localizations?.en.title).toBe("Identification, Please");
-  expect(Object.keys(card.localizations!)).toEqual(["en", "de"]);
+  expect(card.localizations).toMatchObject({
+    de: localizedCardText,
+    en: localizedCardText,
+    fr: localizedCardText,
+  });
   const entry = createRuntimeCardSnapshot({
     excludedSetIds: ["testset"],
   }).cards.find((c) => c.catalogCardId === IDENTIFICATION);

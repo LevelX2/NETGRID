@@ -27,6 +27,25 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Liaison sous-marine",
+        rulesText:
+          "[0] : Link de base 4.\n\n[1] : +1 Link. Vous ne pouvez utiliser Liaison sous-marine que pendant un piratage. Son utilisation met fin au piratage à l’issue de la rencontre en cours.\n\n(N’utilisez qu’une carte de Link de base par tentative de Trace à votre encontre.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_trace_base_link_window_use_base_link",
+            ),
+            actionLabel: "Utiliser un Link de base de 4",
+          },
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_trace_post_bid_link_window_increase_trace_link",
+            ),
+            actionLabel: "+1 Link",
+          },
+        ],
+      },
       de: {
         title: "U-Boot-Uplink",
         rulesText:

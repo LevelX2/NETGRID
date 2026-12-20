@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Gain up to five consecutive actions, which you may use only to install programs, and gain [1]. If you do not spend the bit during these actions, return it to the bank afterwards.",
     localizations: {
+      fr: {
+        title: "Pack logiciel Valu-Pak",
+        rulesText:
+          "Gagnez jusqu’à cinq actions consécutives, que vous ne pouvez utiliser que pour installer des programmes, et gagnez [1]. Si vous ne dépensez pas ce crédit pendant ces actions, rendez-le ensuite à la banque.",
+      },
       de: {
         title: "Valu-Pak-Softwarepaket",
         rulesText:

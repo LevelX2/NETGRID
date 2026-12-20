@@ -4,10 +4,13 @@ import type { DeckPerformanceProfile, Side } from "@netgrid/shared";
 import { isStandardDeckId } from "./deck-performance";
 import { summarize, type Measurement } from "./deck-performance-profiles";
 
-export const privateId = (id: string) =>
-  "private-" + createHash("sha256").update(JSON.stringify(id)).digest("hex");
+export const performanceFingerprint = (value: unknown) =>
+  createHash("sha256").update(JSON.stringify(value)).digest("hex");
 
-function deckKey(
+export const privateId = (id: string) =>
+  "private-" + performanceFingerprint(id);
+
+export function performanceDeckKey(
   side: Side,
   id: string,
   hash: string,
@@ -32,7 +35,7 @@ export function deckSummaries(
   const { side, id, listHash, version } = selection;
   const row = db
     .prepare("SELECT profiles FROM deck_performance_summaries WHERE deck_key=?")
-    .get(deckKey(side, id, listHash, version));
+    .get(performanceDeckKey(side, id, listHash, version));
   return row ? JSON.parse(String(row.profiles)) : [];
 }
 
@@ -137,7 +140,12 @@ export function refreshDeckSummaries(db: DatabaseSync) {
     }
     for (const r of rows) {
       if (old.some((m) => m.side === r.side && m.id === r.id)) continue;
-      const key = deckKey(r.side, r.deck_id, r.list_hash, r.deck_version);
+      const key = performanceDeckKey(
+        r.side,
+        r.deck_id,
+        r.list_hash,
+        r.deck_version,
+      );
       changed.add(key);
       add.run(
         sample,
@@ -184,4 +192,44 @@ export function refreshDeckSummaries(db: DatabaseSync) {
   }
   db.exec("DELETE FROM deck_performance_pending");
   return changed.size;
+}
+
+/** Same selected member rows as the precalculated deck profile, minus every
+ * stored representation of the match. The group is aggregated at full precision. */
+export function matchDeckComparisonProfiles(
+  db: DatabaseSync,
+  selection: { side: Side; id: string; listHash: string; version: string },
+  matchId: string,
+): DeckPerformanceProfile[] {
+  const matchIds = [matchId, performanceFingerprint(matchId)] as const;
+  const rows = db
+    .prepare(
+      `
+    SELECT m.controller,m.opponent_list_hash,m.points,m.turns,m.economy,m.throughput,m.tempo,m.flow
+    FROM deck_performance_members m
+    JOIN deck_performance_games g ON g.id=m.id
+    WHERE m.deck_key=? AND g.result->>'$.matchId' NOT IN (?,?)
+    ORDER BY m.version DESC,m.recorded_at DESC,m.id
+  `,
+    )
+    .iterate(
+      performanceDeckKey(
+        selection.side,
+        selection.id,
+        selection.listHash,
+        selection.version,
+      ),
+      ...matchIds,
+    );
+  const groups = new Map<Measurement["controller"], Measurement[]>();
+  for (const raw of rows) {
+    const row = raw as unknown as Measurement;
+    const group = groups.get(row.controller);
+    if (group) group.push(row);
+    else groups.set(row.controller, [row]);
+  }
+  return [...groups].map(([controller, members]) => ({
+    controller,
+    ...summarize(members, false),
+  }));
 }

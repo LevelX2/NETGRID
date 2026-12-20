@@ -19,6 +19,17 @@ export const cardSpec = {
     rulesText:
       "Choose 1:\n\n• Trash 1 face-up installed Connection or Cyberpunk resource controlled by the Runner.\n\n• Look at the Runner’s grip.",
     localizations: {
+      fr: {
+        title: "On connaît vos amis",
+        rulesText:
+          "Choisissez 1 option :\n\n• Effacez 1 ressource Contact ou Cyberpunk installée face visible que contrôle le Runner.\n\n• Regardez la main du Runner.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("trash_open_runner_resource_or_look_grip"),
+            actionLabel: "Effacer une ressource visible du Runner ou regarder sa main",
+          },
+        ],
+      },
       de: {
         capabilityText: [
           {

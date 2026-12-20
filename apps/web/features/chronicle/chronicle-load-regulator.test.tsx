@@ -1,3 +1,4 @@
+import { testCardTitle } from "../../../../tests/fixtures/card-title";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { applyAction, getLegalActions, getPlayerView } from "@netgrid/engine";
 import type { GameState, PublicGameEvent, Side } from "@netgrid/shared";
@@ -130,12 +131,12 @@ function expected(
       : locale === "en"
         ? "HQ, ice 2"
         : "HQ, glace 2";
-  const target = rezzed ? `Boreas (${location})` : location;
+  const target = rezzed ? `${testCardTitle(622, locale)} (${location})` : location;
   if (locale === "de")
     return `Lastregler: ${amount} Verschleißmarker von ${target} entfernt; 0 übrig.`;
   if (locale === "en")
     return `Load Regulator: removed ${amount} wear counter${amount === 1 ? "" : "s"} from ${target}; 0 remaining.`;
-  return `Load Regulator : ${amount} marqueur${amount === 1 ? "" : "s"} de tension retiré${amount === 1 ? "" : "s"} de ${target} ; reste : 0.`;
+  return `${testCardTitle(624, locale)} : ${amount} marqueur${amount === 1 ? "" : "s"} de tension retiré${amount === 1 ? "" : "s"} de ${target} ; reste : 0.`;
 }
 
 function publicEvent(
@@ -207,7 +208,7 @@ describe.each(["de", "en", "fr"] as const)(
           turnSide: "runner",
         });
         expect(item.title).toContain(presentations[624]!.title);
-        expect(item.title).toContain("Boreas");
+        expect(item.title).toContain(presentations[622]!.title);
         expect(item.title).toContain("4");
         expect(item.actionUse).toBeUndefined();
         expect(
@@ -226,7 +227,7 @@ describe.each(["de", "en", "fr"] as const)(
               cardPresentationsById={presentations}
               displayMode="text-card"
               detailMode="simple"
-              cardLanguage="en"
+              cardLanguage={locale}
               onFocusCard={() => {}}
             />
           </IntlProvider>,
@@ -287,7 +288,7 @@ describe.each(["de", "en", "fr"] as const)(
                   cardPresentationsById={presentations}
                   displayMode={displayMode}
                   detailMode="simple"
-                  cardLanguage="en"
+                  cardLanguage={locale}
                   onFocusCard={() => {}}
                 />
               </IntlProvider>,

@@ -29,6 +29,25 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Opérations Vapeur",
+        rulesText:
+          "Vous pouvez avancer Opérations Vapeur avant ou après les avoir rezzées.\nPion Avancement d’Opérations Vapeur : Gagnez [1].\nA: Déplacez autant de pions Avancement que vous le souhaitez depuis Opérations Vapeur vers une autre carte installée qui peut être avancée.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_gain_credits",
+            ),
+            actionLabel: "Dépenser un pion Avancement pour gagner 1 crédit",
+          },
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_move_advancement_counters",
+            ),
+            actionLabel: "Déplacer des pions Avancement",
+          },
+        ],
+      },
       de: {
         title: "Scheinoperationen",
         rulesText:

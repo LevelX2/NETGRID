@@ -17,6 +17,11 @@ export const cardSpec = {
         rulesText:
           "Erhalte zu Beginn deines Zuges [1] für jede gerezzte Node und jedes gerezzte Upgrade.\nDie Korp darf eine Aktion ausgeben und [5] zahlen, um „Blackball, Rockstar“ auf die Hand des Runners zurückzugeben.",
       },
+      fr: {
+        title: "Blackball, star du rock",
+        rulesText:
+          "Au début de votre tour, gagnez [1] par Node rezzé ou Extension rezzée.\nLa Corpo peut dépenser une action et payer [5] pour renvoyer Blackball, star du rock dans la main du Runner.",
+      },
     },
   },
   rules: {

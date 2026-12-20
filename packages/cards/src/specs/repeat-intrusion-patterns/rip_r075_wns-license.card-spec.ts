@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Stiehlst du eine Agenda, erhält die Korp 1 Punkt schlechte Publicity. Mit der WNS-Lizenz kannst du nicht durch Agendapunkte gewinnen.\n\nTrasht die Korp diese Lizenz, verliert sie 3 Punkte schlechte Publicity.\n\nNur eine Lizenz darf im Spiel sein. Du kannst keine weitere installieren.",
       },
+      fr: {
+        title: "Licence WNS",
+        rulesText:
+          "Lorsque vous volez un Agenda, donnez à la Corpo un point de Mauvaise publicité. Tant que Licence WNS est en jeu, vous ne pouvez pas gagner aux points d’Agenda.\n\nSi la Corpo efface Licence WNS, retirez-lui 3 points de Mauvaise publicité.\n\nUne seule Licence peut être en jeu à la fois. Vous ne pouvez pas jouer de Licence si vous en avez déjà une en jeu.",
+      },
     },
   },
   rules: {

@@ -28,6 +28,17 @@ export const cardSpec = {
         rulesText:
           "A: Suche eine Hardwarekarte im Stack, zeige sie der Korp und nimm sie auf die Hand. Mische den Stack. Nur einmal pro Zug.\nZugbeginn: Zahle [1] oder trashe diese Karte.\nNur ein Territorium im Spiel. Installierst du eines, trashe alle älteren. Die Korp kann Territorien nicht trashen.",
       },
+      fr: {
+        title: "La ceinture de rouille",
+        rulesText:
+          "A : Cherchez un matériel dans votre pile. Révélez-le, prenez-le en main, puis mélangez votre pile. Une fois par tour.\nAu début de votre tour : Payez [1] ou effacez cette carte.\nUn seul Territoire peut être en jeu. L’installation d’un Territoire efface tous les précédents. La Corpo ne peut pas effacer de Territoires.",
+        capabilityText: [
+          {
+            capabilityKey: search,
+            actionLabel: "Chercher du matériel dans la pile",
+          },
+        ],
+      },
     },
   },
   rules: {

@@ -24,7 +24,7 @@ const locales = [
 it.each(locales)(
   "renders source, printed type line and actual damage in %s",
   (locale, messages, typeLine) => {
-    const title = "Gladiator 2.0";
+    const title = { de: "Gladiator 2.0", en: "Gladiator 2.0", fr: "Gladiateur 2.0" }[locale];
     const { encounter, ice } = gladiatorEncounter({
       amount: 3,
       temporary: true,
@@ -61,10 +61,10 @@ it.each(locales)(
             events={view.publicEvents.slice(-3)}
             side={side}
             cardDetailsById={{}}
-            cardPresentationsById={{ [gladiator]: { title } }}
+            cardPresentationsById={{ [gladiator]: card }}
             displayMode="text-card"
             detailMode="full"
-            cardLanguage="en"
+            cardLanguage={locale}
             onFocusCard={() => {}}
           />
         </IntlProvider>,

@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Führe einen Run auf HQ durch. Ist er erfolgreich, greife auf keine Karten zu. Stattdessen muss dir die Korp alle im HQ gespeicherten Karten zeigen. Du darfst beliebige im HQ gespeicherte Operationen für [1] pro Karte trashen.",
       },
+      fr: {
+        title: "La requête de Raldo",
+        rulesText:
+          "Effectuez un piratage contre le HQ. S’il réussit, n’accédez à aucune carte. À la place, la Corpo doit vous montrer toutes les cartes stockées dans le HQ. Vous pouvez effacer des opérations stockées dans le HQ pour [1] par carte.",
+      },
     },
   },
   rules: {

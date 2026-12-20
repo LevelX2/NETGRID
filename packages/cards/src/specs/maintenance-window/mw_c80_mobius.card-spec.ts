@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "→ The Runner loses up to 2 credits.\n→ Only during the first encounter with this Möbius this run, the Runner must jack out or continue the run before the outermost ICE on this data fort. If they go back, immediately end this encounter without resolving its remaining subroutine.\n→ End the run.",
     localizations: {
+      fr: {
+        title: "Möbius",
+        rulesText:
+          "→ Le Runner perd jusqu’à 2 crédits.\n→ Uniquement à la première rencontre avec cet exemplaire de « Möbius » durant ce piratage, le Runner doit se déconnecter ou reprendre le piratage devant la glace la plus externe de ce fort. Dans ce dernier cas, terminez aussitôt la rencontre sans résoudre la dernière routine.\n→ Mettez fin au piratage.",
+      },
       de: {
         title: "Möbius",
         rulesText:

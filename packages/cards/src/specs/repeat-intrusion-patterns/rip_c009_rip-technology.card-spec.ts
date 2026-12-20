@@ -17,6 +17,11 @@ export const cardSpec = {
         rulesText:
           "Die Rezkosten von RIP-ICE sinken um [1] auf mindestens [0].",
       },
+      fr: {
+        title: "Technologie RIP",
+        rulesText:
+          "Le coût de rez des glaces RIP est réduit de [1], jusqu’à un minimum de [0].",
+      },
     },
   },
   rules: {

@@ -14,6 +14,12 @@ export const cardSpec = {
       "Layered Wall has +1 strength for each other piece of ice installed outside it on the same data fort.\n\n→ End the run.\n\n→ End the run.",
     flavorText: "What stood outside kept the pressure off the inside.",
     localizations: {
+      fr: {
+        title: "Mur stratifié",
+        rulesText:
+          "« Mur stratifié » gagne +1 en force pour chaque autre glace installée plus à l’extérieur sur le même fort de données.\n\n→ Mettez fin au piratage.\n\n→ Mettez fin au piratage.",
+        flavorText: "Ce qui tenait dehors soulageait la pression à l’intérieur.",
+      },
       de: {
         title: "Schichtwall",
         rulesText:

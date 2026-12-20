@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "1 action: Place 1 ice from Archives face up on this card as a spare part if there is no spare part here.\nThe spare part is not installed and its abilities are inactive.\nAfter the Runner passes this fort’s last ice or starts a run here with no ice, you may install the spare part at this fort’s innermost position without spending an action. Reduce its installation cost by 2 credits (minimum 0). The Runner approaches the new ice.\nWhen this card ceases to be installed, put its remaining spare part into Archives face up.",
     localizations: {
+      fr: {
+        title: "Baie de maintenance",
+        rulesText:
+          "1 action : sans pièce de rechange ici, placez-y 1 glace des Archives face visible comme pièce. Elle reste non installée et ses capacités sont inactives.\nSi le Runner franchit la dernière glace de ce fort ou y lance un piratage sans glace, vous pouvez alors installer la pièce au plus près de ce fort, sans action, pour 2 crédits de moins (minimum 0). Le Runner approche cette glace.\nSi cette carte cesse d’être installée, mettez sa pièce restante face visible aux Archives.",
+      },
       de: {
         title: "Servicebucht",
         rulesText:

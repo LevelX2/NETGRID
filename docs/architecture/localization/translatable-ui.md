@@ -96,10 +96,10 @@ verändert keine der beiden Kartenpräferenzen.
 Die zusätzliche Einstellung `cardImageSourcePreference` bevorzugt NETGRID-Bilder
 (`netgrid`, Standard) oder eigene Importe (`personal`). Sie bleibt von allen
 drei Sprachwahlen unabhängig und gilt auch in Bildtooltips und Replays.
-Innerhalb der gewünschten Sprache wird zuerst die bevorzugte, dann die andere
-Quelle gewählt; danach folgt Englisch in derselben Quellenreihenfolge. Der
-aktuelle Importbestand enthält englische Bilder. Den Auflösungs- und
-Cachevertrag führt der
+Bei persönlicher Bildwahl hat ein im Browser installiertes Original auch
+vor übersetzten NETGRID-Bildern Vorrang. Ohne lokales Paket gilt die
+gewählte Bildsprache, ersatzweise Englisch. Text und Regeln behalten ihre
+Sprachwahl. Den Auflösungs- und Cachevertrag führt der
 [persönliche Kartenbildimport](../card-images/personal-card-image-import.md#bevorzugte-bildquelle).
 
 Kartennamen und ausgeschriebene Regeltexte in Kartenlisten, Deckbau,
@@ -164,11 +164,11 @@ Sprachwechsel stellt auch bereits vorhandene Chronikeinträge neu dar;
 Ereignisse und Katalogdaten bleiben unverändert.
 
 Die gewünschte Bildfassung wird pro Karte aus dem Bildmanifest gewählt. Fehlt
-sie, wird die englische Fassung verwendet. Aktuell gibt es englische und
-deutsche vollständige Wartungsfenster-Bilder sowie deutsche Skins einzelner
-Originalkarten. Argus besitzt zusätzlich eine französische vollständige
-Bildfassung aus seiner optionalen, vollständig geprüften französischen
-CardSpec-Übersetzung. Eine verfügbare
+sie, wird die englische Fassung verwendet. Die aktiven Bildfamilien führen
+[Vollkarten in allen drei Sprachen](../card-asset-retention-2026-07-10.md#französischer-titelsatz).
+Bei Repeat Intrusion Patterns sind die französischen Titel und Regeltexte
+aller 154 Karten direkt an die CardSpecs gebunden. Aus dieser Quelle beziehen
+auch Kartensuche, Chronik und Bildsatz die französischen Namen. Eine verfügbare
 Sprachfassung hat Vorrang vor dem persönlichen englischen Basisbild. Fehlerhafte
 registrierte Bildmetadaten werden weiterhin abgewiesen.
 

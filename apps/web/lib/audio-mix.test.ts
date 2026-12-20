@@ -76,6 +76,13 @@ describe("live audio mix", () => {
         3,
         0.008,
       );
+    setAudioMix(levels, true, 0.5);
+    expect(menu.gain.setTargetAtTime).toHaveBeenLastCalledWith(0.1, 3, 0.008);
+    expect(warnings.gain.setTargetAtTime).toHaveBeenLastCalledWith(
+      0.125,
+      3,
+      0.008,
+    );
     setAudioMix(levels, false);
     for (const bus of [actions, warnings, music, menu])
       expect(bus.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 3, 0.008);

@@ -65,7 +65,7 @@ it.each(
         ? "Verstrickungsmarker"
         : locale === "en"
           ? "Tangle counter"
-          : "pions Tangle",
+          : "pions Enchevêtrement",
     );
     expect(html).toMatch(
       locale === "de"

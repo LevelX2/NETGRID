@@ -144,6 +144,7 @@ export type ChoicePresentationKey =
   | "successful_run_tags_for_credits"
   | "ice_reserve"
   | "ice_reserve_prepare"
+  | "ice_reserve_prepare_hq_or_archives"
   | "ice_reserve_turn"
   | "program_reserve"
   | "stack_hardware_search"
@@ -298,7 +299,16 @@ export type CorpForcedIceRezChoiceQuote = {
   effectiveRunQuote: VisibleEffectiveIceRunQuote;
 };
 
+/** Corp-private payment evidence attached to a single current fixed forced rez. */
+export type CorpForcedIceRezPaymentOption = {
+  choiceId: string;
+  choiceSource: string;
+  optionId: "rez_ice";
+  payment: import("./corp-ice-rez-payment").CorpIceRezPaymentQuote;
+};
+
 export type ChoiceOption = {
+  forcedIceRezPayment?: CorpForcedIceRezPaymentOption;
   /** Actor-private replacement-aware count facts for one current draw option. */
   corpDrawChoiceQuote?: import("./corp-draw-choice-quote").CorpDrawChoiceQuote;
   /** Actor-private ordinary install route offered by a paid card effect. */
@@ -377,6 +387,8 @@ export type ChoiceOption = {
     damagePreventionTapsSource?: true;
     tagAvoidanceDrawAmount?: number;
     tagAvoidanceEndsRun?: true;
+    /** Corp-private source of an ICE offered for preparation at scoring. */
+    iceReserveSourceZone?: "hq" | "archives";
     /** Exact public reserve offer: current successful server and later install discount. */
     successfulRunServerId?: Exclude<ServerId, "new_remote">;
     installDiscount?: number;

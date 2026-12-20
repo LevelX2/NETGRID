@@ -1,5 +1,6 @@
 import type { GameState, LegalAction, PublicGameEvent } from "@netgrid/shared";
 import { SPARE_PART_RETURN_CHOICE } from "../run/successful-run-spare-part";
+import { corpIceReserveRule } from "../install/corp-ice-reserve";
 import {
   ICE_RESERVE_SCORE,
   ICE_RESERVE_TURN,
@@ -234,14 +235,19 @@ export function publicIceReserveChanges(
     opened.choiceId !== before.pendingChoice?.choiceId &&
     [ICE_RESERVE_SCORE, ICE_RESERVE_TURN].includes(opened.source)
   ) {
-    if (!opened.sourceCardDefinitionId)
+    if (!opened.sourceCardDefinitionId || !opened.sourceCardInstanceId)
       throw Error("ice_reserve_choice_source_missing");
+    const rule = corpIceReserveRule(after, opened.sourceCardInstanceId);
+    if (!rule) throw Error("ice_reserve_choice_rule_missing");
     result.push({
       status:
         opened.source === ICE_RESERVE_SCORE
           ? "preparation_opened"
           : "turn_opened",
       sourceDefinitionId: opened.sourceCardDefinitionId,
+      ...(opened.source === ICE_RESERVE_SCORE && rule.fromZone === "hq_or_archives"
+        ? { preparation: { sources: rule.fromZone, capacity: rule.capacity } }
+        : {}),
     });
   }
   return result;

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Install Simon Francisco only in R&D or HQ. During a run in which Simon is accessed, Runner accesses one less card stored in this fort.",
     localizations: {
+      fr: {
+        title: "Simon Francisco",
+        rulesText:
+          "N’installez Simon Francisco que dans la R&D ou le HQ. Pendant un piratage au cours duquel le Runner accède à Simon Francisco, il accède à une carte de moins parmi celles conservées dans ce fort.",
+      },
       de: {
         title: "Simon Francisco",
         rulesText:

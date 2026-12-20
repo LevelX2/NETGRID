@@ -19,6 +19,20 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Lisa Blight",
+        rulesText:
+          "[1], défaussez une carte au hasard : dupliquez une routine d’une glace de ce fort jusqu’à la fin du piratage. Traitez la copie comme si elle se trouvait immédiatement après la routine d’origine. N’utilisez cette capacité que pendant un piratage.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "during_run_discard_and_copy_subroutine",
+            ),
+            actionLabel:
+              "Défausser une carte au hasard pour dupliquer une routine",
+          },
+        ],
+      },
       de: {
         title: "Lisa Blight",
         rulesText:

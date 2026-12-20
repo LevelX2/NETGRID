@@ -22,6 +22,14 @@ export const cardSpec = {
           "Erhalte zu Beginn jedes deiner Züge [1]. Senke deinen Basis-Link um 2. Du darfst keine Trace-Subroutine brechen.\n\nDie Korp darf eine Aktion ausgeben und [2] zahlen, um Roberto zu trashen.",
         capabilityText: [{ capabilityKey: corpTrash, actionLabel: "Roberto trashen" }],
       },
+      fr: {
+        title: "Roberto, pirate peu discret",
+        rulesText:
+          "Gagnez [1] au début de chacun de vos tours. Réduisez votre Lien de base de 2. Vous ne pouvez neutraliser aucune routine de Trace.\n\nLa Corpo peut effacer Roberto, pirate peu discret en dépensant une action et [2].",
+        capabilityText: [
+          { capabilityKey: corpTrash, actionLabel: "Effacer cette ressource" },
+        ],
+      },
     },
   },
   rules: {

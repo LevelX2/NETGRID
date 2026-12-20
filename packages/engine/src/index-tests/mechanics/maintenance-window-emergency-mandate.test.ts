@@ -1,3 +1,4 @@
+import { localizedCardText } from "../../../../../tests/fixtures/card-localizations";
 import { expect, it } from "vitest";
 import { getPublicCardView } from "../../../../cards/src/server/index";
 import { applyAction, getPlayerView, hashState } from "../../index";
@@ -18,7 +19,7 @@ import {
   replay,
 } from "../../../../../tests/maintenance-window/emergency-mandate/fixture";
 
-it("registers the bound 5/3 rare agenda and both languages", () => {
+it("registers the bound 5/3 rare agenda and its translations", () => {
   const card = getPublicCardView(724)!;
   expect(card.title).toBe("Emergency Mandate");
   expect(card.localizations!.de.title).toBe("Notfallvollmacht");
@@ -27,7 +28,11 @@ it("registers the bound 5/3 rare agenda and both languages", () => {
     agendaPoints: 3,
   });
   expect(card.printings[0]?.rarity).toBe("rare");
-  expect(Object.keys(card.localizations!).sort()).toEqual(["de", "en"]);
+  expect(card.localizations).toMatchObject({
+    de: localizedCardText,
+    en: localizedCardText,
+    fr: localizedCardText,
+  });
 });
 it.each([1, 2])(
   "resolves %s scored copies separately on voluntary tags, with deterministic public outcomes",

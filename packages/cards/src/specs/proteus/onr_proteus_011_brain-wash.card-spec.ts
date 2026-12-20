@@ -12,6 +12,10 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "*Do 1 brain damage.",
     localizations: {
+      fr: {
+        title: "Lavage de cerveau",
+        rulesText: "*Infligez 1 dégât cérébral.",
+      },
       de: {
         title: "Gehirnwäsche",
         rulesText: "*Verursache 1 Hirnschaden.",

@@ -23,6 +23,21 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Aubrey, apprenti cow-boy",
+        rulesText:
+          "Au début de votre tour, placez [1] de la banque sur Aubrey.\nA: Prenez tous les crédits sur Aubrey.\n[2]: Une fois à la fin de votre tour, effectuez deux piratages consécutifs. Si les deux réussissent, renoncez à votre prochaine action. Sinon, renoncez à vos deux prochaines actions.\nUne seule carte unique de chaque titre peut être en jeu. Effacez toutes les copies supplémentaires.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("aubrey_withdraw_hosted_credits"),
+            actionLabel: "Prendre tous les crédits hébergés",
+          },
+          {
+            capabilityKey: capabilityKey("runner_end_turn_consecutive_run_pair"),
+            actionLabel: "Payer 2 crédits pour deux piratages consécutifs en fin de tour",
+          },
+        ],
+      },
       de: {
         title: "Aubrey, Cowboy in Ausbildung",
         rulesText:

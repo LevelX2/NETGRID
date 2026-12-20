@@ -1,5 +1,10 @@
 export { deckProfiles } from "./deck-performance-profiles";
-export { deckSummaries } from "./deck-performance-summaries";
+export {
+  deckSummaries,
+  matchDeckComparisonProfiles,
+  performanceFingerprint,
+  privateId,
+} from "./deck-performance-summaries";
 import {
   ensureSummaryTables,
   refreshDeckSummaries,

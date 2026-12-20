@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*Do 1 Net damage.\n*End the run.\n\n[1]: Move Mobile Barricade and insert it in a different position on this data fort. Use this ability only at the start of a run on this data fort. You may use this ability even if Mobile Barricade is unrezzed, in which case, you reveal it.",
     localizations: {
+      fr: {
+        title: "Barricade mobile",
+        rulesText:
+          "*Infligez 1 dégât réseau.\n*Mettez fin au piratage.\n\n[1]: Déplacez Barricade mobile vers une autre position de glace sur ce fort de données. N’utilisez cette capacité qu’au début d’un piratage de ce fort. Vous pouvez l’utiliser même si Barricade mobile n’est pas rezzée ; dans ce cas, révélez-la.",
+      },
       de: {
         title: "Mobile Barrikade",
         rulesText:

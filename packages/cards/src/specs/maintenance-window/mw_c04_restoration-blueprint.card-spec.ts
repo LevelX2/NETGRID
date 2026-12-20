@@ -14,6 +14,17 @@ export const cardSpec = {
     rulesText:
       "When you score this agenda, put 3 rebuild counters on it.\n\nAction, remove 1 rebuild counter: Install a face-up node or upgrade from your Archives.",
     localizations: {
+      fr: {
+        title: "Tiré des décombres",
+        rulesText:
+          "Lorsque vous marquez cet Agenda, placez-y 3 pions Reconstruction.\n\nAction, retirez 1 pion Reconstruction : installez un Node ou une mise à niveau face visible de vos Archives.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("abilities_activated_corp_main_install_corp_root_from_faceup_archives"),
+            actionLabel: "Installer un Node ou une mise à niveau face visible depuis les Archives",
+          },
+        ],
+      },
       de: {
         capabilityText: [
           {

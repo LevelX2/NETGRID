@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Succubus can host up to 3 MU of programs. If Succubus leaves play, trash all hosted programs.",
     localizations: {
+      fr: {
+        title: "Succube",
+        rulesText:
+          "Succube peut héberger jusqu’à 3 MU de programmes. Si Succube quitte le jeu, effacez tous les programmes hébergés.",
+      },
       de: {
         title: "Sukkubus",
         rulesText:

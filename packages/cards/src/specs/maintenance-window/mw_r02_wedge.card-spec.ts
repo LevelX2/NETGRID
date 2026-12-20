@@ -14,6 +14,12 @@ export const cardSpec = {
       "1 credit: Break a wall subroutine.\n\n2 credits: +2 strength for the current encounter.",
     flavorText: "The gap was barely visible. It was enough.",
     localizations: {
+      fr: {
+        title: "Cale",
+        rulesText:
+          "1 crédit : Neutralisez une routine d’un Mur.\n\n2 crédits : +2 en force pour la rencontre en cours.",
+        flavorText: "La fente se voyait à peine. Ça suffisait.",
+      },
       de: {
         title: "Keil",
         rulesText:

@@ -12,6 +12,11 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "The next time you access an agenda this turn, gain [6].",
     localizations: {
+      fr: {
+        title: "Dépôt convenu",
+        rulesText:
+          "La prochaine fois que vous accédez à un Agenda ce tour-ci, gagnez [6].",
+      },
       de: {
         title: "Vereinbarte Übergabe",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[Subroutine] For the remainder of the run, all further ice is encountered at +2 strength.",
     localizations: {
+      fr: {
+        title: "Canis Major",
+        rulesText:
+          "[Subroutine] Jusqu’à la fin de ce piratage, toutes les glaces rencontrées après celle-ci sont considérées comme ayant +2 en force.",
+      },
       de: {
         title: "Großer Hund",
         rulesText:

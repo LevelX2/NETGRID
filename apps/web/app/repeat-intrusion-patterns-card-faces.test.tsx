@@ -4,6 +4,7 @@ import { repeatIntrusionPatternsCardImageData } from "@netgrid/runtime-data/disp
 import { expectPrintedCardFaces } from "../test-utils/printed-card-face";
 import { cardImageLanguage, fullCardImageAsset } from "./card-image-manifest";
 import { localCardImageUrl } from "../features/cards/card-image-service";
+import { resolveCardDisplayText } from "../features/cards/card-display-text";
 
 const cards = [
   { cardId: 1315, kind: "resource", number: "r067" },
@@ -139,8 +140,41 @@ const cards = [
 ] as const;
 
 describe("Repeat Intrusion Patterns added card faces", () => {
+  it.each(repeatIntrusionPatternsCardImageData.cards)(
+    "binds the French title and rules for $printingId to the printed edition",
+    ({ cardId, title }) => {
+      const card = getPublicCardView(cardId)!;
+      const french = card.localizations?.fr;
+      if (!french) throw new Error(`Missing French RIP text: ${cardId}`);
+      expect(title.fr).toBe(french.title);
+      expect(
+        resolveCardDisplayText(cardId, card.title, card.rulesText, "fr", {
+          [cardId]: card,
+        }),
+      ).toEqual({ title: french.title, rulesText: french.rulesText });
+      if (french.title !== card.title) {
+        // A French title can contain the English spelling, e.g. Labyrinthe.
+        const remaining = french.rulesText.replaceAll(french.title, "");
+        expect(remaining).not.toContain(card.title);
+      }
+    },
+  );
+
+  it.each([
+    [1101, "Aveu de culpabilité", "Admission of Guilt"],
+    [1292, "Licence WNS", "Licensed by WNS"],
+  ] as const)(
+    "uses the French name in both references on %i",
+    (id, title, alias) => {
+      const french = getPublicCardView(id)!.localizations!.fr!;
+      expect(french.title).toBe(title);
+      expect(french.rulesText.split(title)).toHaveLength(3);
+      expect(french.rulesText).not.toContain(alias);
+    },
+  );
+
   it.each(cards)(
-    "publishes both full-card faces for $cardId in the deck and game views",
+    "publishes all three full-card faces for $cardId in the deck and game views",
     ({ cardId, kind, number }) => {
       const view = getPublicCardView(cardId);
       if (!view) throw new Error(`Missing RIP card view: ${cardId}`);
@@ -160,7 +194,7 @@ describe("Repeat Intrusion Patterns added card faces", () => {
       expect(entry!.title).toEqual({
         de: view.localizations?.de?.title,
         en: view.title,
-        fr: view.localizations?.fr?.title ?? view.title,
+        fr: view.localizations?.fr?.title,
       });
       for (const locale of ["de", "en", "fr"] as const) {
         expect(cardImageLanguage(cardId, locale)).toBe(locale);

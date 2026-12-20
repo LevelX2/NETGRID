@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*End the run.\n\nWhen you rez Caryatid, you may pay [1], above the rez cost, to make it a code gate instead of a wall.",
     localizations: {
+      fr: {
+        title: "Cariatide",
+        rulesText:
+          "*Mettez fin au piratage.\n\nLorsque vous rezzez « Cariatide », vous pouvez payer [1] en plus de son coût de rez pour en faire une Porte de code au lieu d’un Mur.",
+      },
       de: {
         title: "Karyatide",
         rulesText:

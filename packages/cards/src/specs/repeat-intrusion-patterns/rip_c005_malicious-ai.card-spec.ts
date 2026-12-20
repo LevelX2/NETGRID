@@ -17,6 +17,11 @@ export const cardSpec = {
         rulesText:
           "Greift der Runner auf diese Agenda zu, verursacht sie 1 Hirnschaden. Dieser Schaden kann nur verhindert werden, wenn der Runner zusätzlich zu allen anderen Kosten [3] zahlt.",
       },
+      fr: {
+        title: "IA malveillante",
+        rulesText:
+          "Si le Runner accède à IA malveillante, cette carte lui inflige 1 dégât cérébral. Ce dégât ne peut être prévenu que si le Runner paie [3] en plus de tous les autres coûts.",
+      },
     },
   },
   rules: {

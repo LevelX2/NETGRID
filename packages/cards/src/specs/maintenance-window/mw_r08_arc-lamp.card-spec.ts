@@ -22,6 +22,21 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Lampe à arc",
+        rulesText:
+          "1 action + 1 crédit : Exposez une glace non rezzée.\n\nSurcharge : Au début d’un piratage, 1 crédit : Exposez 1 ou 2 glaces non rezzées du fort de données attaqué.\n\nMaintenance : 1 action + 1 crédit : Retirez le pion Surcharge.\n\n(Surcharge : Placez 1 pion Surcharge sur cette carte ; aucune capacité active.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("expose_unrezzed_ice"),
+            actionLabel: "Exposer une glace non rezzée",
+          },
+          {
+            capabilityKey: capabilityKey("run_start_expose_ice"),
+            actionLabel: "Exposer jusqu’à deux glaces au début du piratage",
+          },
+        ],
+      },
       de: {
         title: "Lichtbogenlampe",
         rulesText:

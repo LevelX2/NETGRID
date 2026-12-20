@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When you install this ICE from HQ using a normal install action, you may choose any position for it at the chosen data fort.\n→ If there is a piece of ICE immediately inward, gain 3 credits. The Runner bypasses that piece of ICE the next time they approach it during this run, provided it still protects this data fort at that time.",
     localizations: {
+      fr: {
+        title: "Passerelle de secours",
+        rulesText:
+          "Lorsque vous installez cette glace depuis le HQ au moyen d’une action d’installation normale, vous pouvez choisir n’importe quelle position sur le fort choisi.\n→ S’il y a une glace juste derrière celle-ci, gagnez 3 crédits. Le Runner contourne cette glace à sa prochaine approche pendant ce piratage, à condition qu’elle protège toujours ce fort.",
+      },
       de: {
         title: "Notsteg",
         rulesText:

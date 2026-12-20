@@ -21,6 +21,18 @@ export const cardSpec = {
     flavorText:
       "One last trace remained in the glass after the light went out.",
     localizations: {
+      fr: {
+        title: "Image rémanente",
+        rulesText:
+          "1 action, retirez Image rémanente de la partie : Installez 1 programme face visible de votre tas pour 2 crédits de moins (minimum 0), sans autre action.",
+        flavorText: "Une dernière trace est restée dans le verre après l’extinction de la lumière.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("recover_faceup_heap_program"),
+            actionLabel: "Installer un programme face visible depuis le tas",
+          },
+        ],
+      },
       de: {
         capabilityText: [
           {

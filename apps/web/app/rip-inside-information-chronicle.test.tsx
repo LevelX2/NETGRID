@@ -13,7 +13,7 @@ import fr from "../messages/fr.json";
 it.each([
   ["de", de, "Interna", "ohne sie zu brechen"],
   ["en", en, "Inside Information", "without breaking it"],
-  ["fr", fr, "Inside Information", "sans la briser"],
+  ["fr", fr, "Informations privilégiées", "sans la briser"],
 ] as const)("shows prevention distinct from break on both sides in %s", (locale, messages, title, expected) => {
   const f = insideInformationFixture({ copies: 2 });
   const used = apply(f.encountered, "runner", (a) => a.source === f.resource && a.payload?.runnerAbility === preventSubroutine);
@@ -26,7 +26,7 @@ it.each([
     const markup = renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages} timeZone="UTC">
         <ChroniclePanel events={events} side={side} cardDetailsById={{}} cardPresentationsById={catalog}
-          displayMode="text-card" detailMode="full" cardLanguage={locale === "de" ? "de" : "en"} onFocusCard={() => {}} />
+          displayMode="text-card" detailMode="full" cardLanguage={locale} onFocusCard={() => {}} />
       </IntlProvider>,
     );
     const html = markup.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ");

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "As an additional cost to play this card, spend 1 action.\nInstall 1 program or 1 piece of hardware from your hand, paying its normal installation costs without spending an additional action. Then make a run on HQ or R&D. If successful, access 2 additional cards at the attacked data fort.",
     localizations: {
+      fr: {
+        title: "Montage de dernière minute",
+        rulesText:
+          "Comme coût supplémentaire pour jouer cette carte, dépensez 1 action.\nInstallez 1 programme ou 1 carte de matériel de votre main à son coût d’installation normal, sans dépenser d’action supplémentaire. Effectuez ensuite un piratage contre le HQ ou la R&D. S’il réussit, accédez à 2 cartes supplémentaires du fort attaqué.",
+      },
       de: {
         title: "Frisch zusammengesteckt",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When you rez Scrap Eater, host up to 4 pieces of ice from Archives here faceup. Each hosted piece of ice gives Scrap Eater +1 strength.\n→ You may remove a hosted piece of ice from the game to trash 1 installed Runner program of your choice.\n→ End the run.\nWhen Scrap Eater leaves its installation, return its remaining hosted ice to Archives faceup.",
     localizations: {
+      fr: {
+        title: "Dévoreur de ferraille",
+        rulesText:
+          "Lorsque vous rezzez « Dévoreur de ferraille », hébergez-y jusqu’à 4 glaces des Archives, face visible. Chacune donne +1 en force à « Dévoreur de ferraille ».\n→ Vous pouvez retirer de la partie une glace hébergée pour effacer 1 programme installé du Runner, à votre choix.\n→ Mettez fin au piratage.\nLorsque « Dévoreur de ferraille » cesse d’être installé, renvoyez ses glaces hébergées restantes face visible dans les Archives.",
+      },
       de: {
         title: "Schrottfresser",
         rulesText:

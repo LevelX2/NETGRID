@@ -21,6 +21,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Le Tremplin",
+        rulesText:
+          "[1] : +1 Link. N’utilisez cette capacité qu’une fois par tentative de Trace, et seulement après que vous et la Corpo avez révélé combien chacun a dépensé.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_trace_post_bid_link_window_increase_trace_link",
+            ),
+            actionLabel: "+1 Link",
+          },
+        ],
+      },
       de: {
         title: "Das Sprungbrett",
         rulesText:

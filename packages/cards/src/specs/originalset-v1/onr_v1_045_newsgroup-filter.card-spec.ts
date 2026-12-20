@@ -20,6 +20,18 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Filtre de groupes de discussion",
+        rulesText: "A: Gagnez [2].",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_gain_credits",
+            ),
+            actionLabel: "Gagner 2 crédits",
+          },
+        ],
+      },
       de: {
         title: "Newsgroup-Filter",
         rulesText: "A: Erhalte [2].",

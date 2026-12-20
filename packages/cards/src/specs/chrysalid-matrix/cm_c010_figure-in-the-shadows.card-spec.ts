@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "T: Choose from HQ a sysop for which you can pay for installing and rezzing it, install it in a fort it can be installed in, and rez it. You may use this ability at the start of a run.\nA, [2]: Choose a rezzed sysop, derez it, and move it to any other existing fort it can be installed in. You may then rez that sysop.",
     localizations: {
+      fr: {
+        title: "Silhouette dans l’ombre",
+        rulesText:
+          "T: Choisissez dans le HQ un Sysop dont vous pouvez payer l’installation et le rez. Installez-le dans un fort où il peut être installé, puis rezzez-le. Vous pouvez utiliser cette capacité au début d’un piratage.\nA, [2]: Choisissez un Sysop rezzé, dérezzez-le et déplacez-le dans un autre fort existant où il peut être installé. Vous pouvez ensuite rezzer ce Sysop.",
+      },
       de: {
         title: "Gestalt im Schatten",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "+3 MU.\n\nInstallation costs 1 agenda point in addition to the normal cost.\n\nInstall with [3] from the bank. Spend only on icebreakers during runs. Refill used credits from the bank at the start of your next turn.\n\n(Only one deck can be in play. Trash older decks.)",
     localizations: {
+      fr: {
+        title: "Prototype portable Arasaka",
+        rulesText:
+          "+3 MU.\n\nL’installation coûte 1 point d’Agenda en plus du coût normal.\n\nÀ l’installation, placez [3] de la banque sur cette carte. Ne dépensez ces crédits que pour des brise-glaces pendant les piratages. Au début de votre prochain tour, remplacez les crédits utilisés à partir de la banque.\n\n(Un seul Deck peut être en jeu. Effacez les Decks plus anciens.)",
+      },
       de: {
         title: "Arasaka-Tragprototyp",
         rulesText:

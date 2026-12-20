@@ -1,3 +1,4 @@
+import { FORGED_ACTIVATION_ORDERS_ID } from "../card-ids";
 import type { EventDetailContext } from "../event-detail-context";
 import { type CardDefinitionId } from "@netgrid/shared";
 import { type ChronicleDetail } from "../detail-types";
@@ -118,7 +119,9 @@ export function rezAndTrashDetail(
     known,
     say,
   } = facts;
-  if (ability === "force_rez_or_trash_ice")
+  if (ability === "force_rez_or_trash_ice") {
+    const source = name(FORGED_ACTIVATION_ORDERS_ID);
+    if (!source) throw Error("chronicle_forced_rez_source_unbound");
     return say(
       s("corpDecision") === "rez_ice"
         ? "forcedRez"
@@ -126,10 +129,12 @@ export function rezAndTrashDetail(
           ? "forcedTrash"
           : "forcedRezTarget",
       {
+        source,
         location: s("targetIcePositionLabel", "targetServerLabel") ?? server,
         amount: known(n("rezCostPaid")),
       },
     );
+  }
   if (
     hidden === "aardvark_rez_trash_worm" ||
     hidden === "aardvark_declined_worm_use"

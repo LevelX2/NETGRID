@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Play only if Runner attempted a run during last turn. Trace 5 — If successful, give Runner 1 tag.",
     localizations: {
+      fr: {
+        title: "Observation fortuite",
+        rulesText:
+          "Ne jouez cette carte que si le Runner a tenté un piratage lors de son dernier tour. Trace 5 — Si la Trace réussit, donnez 1 tag au Runner.",
+      },
       de: {
         title: "Zufallsbeobachtung",
         rulesText:

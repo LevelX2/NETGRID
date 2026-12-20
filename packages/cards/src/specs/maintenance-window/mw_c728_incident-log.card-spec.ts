@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Gain 2 credits.\nIf at least 1 of your ice has a strain counter, you may then initiate Trace 3. If that trace is successful, give the Runner 1 tag.",
     localizations: {
+      fr: {
+        title: "Journal des incidents",
+        rulesText:
+          "Gagnez 2 crédits.\nSi au moins 1 de vos glaces porte un marqueur de tension, vous pouvez lancer une Trace 3. Si elle réussit, donnez 1 tag au Runner.",
+      },
       de: {
         title: "Einsatzprotokoll",
         rulesText:

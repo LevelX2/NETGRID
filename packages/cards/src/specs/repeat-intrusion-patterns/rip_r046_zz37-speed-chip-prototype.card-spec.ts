@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Erhalte [1], wenn du diese Hardware installierst. Lege bei der Installation [1] aus der Bank darauf. Nutze diesen Credit nur für den Einsatz von Killern während eines Runs. Verwendest du ihn, ersetze ihn zu Beginn deines nächsten Zuges aus der Bank. Verlässt eines deiner Programme oder eine deiner Hardwarekarten das Spiel, trashe diese Hardware.",
       },
+      fr: {
+        title: "Prototype de puce accélératrice ZZ37",
+        rulesText:
+          "Gagnez [1] lorsque vous installez Prototype de puce accélératrice ZZ37. À son installation, placez-y [1] de la banque. N’utilisez ce crédit que pour payer l’utilisation de Tueurs pendant les piratages. Si vous le dépensez, remplacez-le depuis la banque au début de votre prochain tour. Si un de vos programmes ou matériels quitte le jeu, effacez Prototype de puce accélératrice ZZ37.",
+      },
     },
   },
   rules: {

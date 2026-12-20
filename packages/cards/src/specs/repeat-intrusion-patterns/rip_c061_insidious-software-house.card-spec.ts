@@ -26,6 +26,17 @@ export const cardSpec = {
           { capabilityKey: markAndTrash, actionLabel: "Programm mit Softwaremarker trashen" },
         ],
       },
+      fr: {
+        title: "Éditeur de logiciels sans scrupules",
+        rulesText:
+          "Lorsque le Runner installe un programme, vous pouvez payer [2] pour y placer un pion Logiciel. Si le Runner est tagué, vous pouvez dépenser une action et payer [2] pour effacer un programme portant un pion Logiciel.",
+        capabilityText: [
+          {
+            capabilityKey: markAndTrash,
+            actionLabel: "Effacer un programme portant un pion Logiciel",
+          },
+        ],
+      },
     },
   },
   rules: {

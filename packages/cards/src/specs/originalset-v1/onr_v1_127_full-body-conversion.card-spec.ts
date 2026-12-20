@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Prevents all meat damage. For each [1] the Corp pays when meat damage is done, 1 point of meat damage is not prevented by this card.",
     localizations: {
+      fr: {
+        title: "Conversion corporelle intégrale",
+        rulesText:
+          "Prévient tous les dégâts physiques. Pour chaque [1] que la Corpo paie lorsque ces dégâts sont infligés, 1 point de ces dégâts échappe à cette prévention.",
+      },
       de: {
         title: "Vollkörper-Konversion",
         rulesText:

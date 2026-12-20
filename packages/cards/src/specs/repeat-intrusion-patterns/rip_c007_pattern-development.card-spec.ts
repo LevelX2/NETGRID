@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Beim Zugriff auf diese Agenda: 1 RIP-Marker auf jeden installierten Icebreaker legen.\nRunner, 1 Aktion + [1]: 1 RIP-Marker entfernen.",
       },
+      fr: {
+        title: "Développement de motifs",
+        rulesText:
+          "Lorsque le Runner accède à cet Agenda, placez 1 pion RIP sur chaque brise-glace installé.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+      },
     },
   },
   rules: {

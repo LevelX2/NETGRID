@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Gain [2] at the start of each of your turns.\n\nTrash Top Runners' Conference when you make a run.",
     localizations: {
+      fr: {
+        title: "Conférence des meilleurs Runners",
+        rulesText:
+          "Gagnez [2] au début de chacun de vos tours.\n\nEffacez Conférence des meilleurs Runners lorsque vous effectuez un piratage.",
+      },
       de: {
         title: "Toprunner-Konferenz",
         rulesText:

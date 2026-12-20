@@ -13,6 +13,12 @@ export const cardSpec = {
     rulesText: "→ End the run.\n\n→ End the run.",
     flavorText: "They expected an obstacle. They got a certainty.",
     localizations: {
+      fr: {
+        title: "Bastion",
+        rulesText:
+          "→ Mettez fin au piratage.\n\n→ Mettez fin au piratage.",
+        flavorText: "Ils s’attendaient à un obstacle. Ils ont trouvé une certitude.",
+      },
       de: {
         title: "Bastion",
         rulesText: "→ Beende den Run.\n\n→ Beende den Run.",

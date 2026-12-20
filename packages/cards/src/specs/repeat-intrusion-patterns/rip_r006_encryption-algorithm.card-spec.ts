@@ -28,6 +28,21 @@ export const cardSpec = {
           },
         ],
       },
+      fr: {
+        title: "Algorithme de chiffrement",
+        rulesText:
+          "[1] : Neutralisez une routine d’une Porte de code.\n\n[1] : Lien de base 2.\n\n[2] : +1 au Lien.\n\nN’utilisez qu’une seule carte de Lien de base par tentative de Trace vous visant.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("use_base_link"),
+            actionLabel: "Utiliser un Lien de base de 2",
+          },
+          {
+            capabilityKey: capabilityKey("increase_trace_link"),
+            actionLabel: "Augmenter le Lien de 1",
+          },
+        ],
+      },
     },
     capabilityText: [
       {

@@ -12,6 +12,11 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "[0]: Break code gate subroutine.\n\n[2]: +1 strength.",
     localizations: {
+      fr: {
+        title: "Grimoire du sorcier",
+        rulesText:
+          "[0]: Neutralisez une routine d’une Porte de code.\n\n[2]: +1 en force.",
+      },
       de: {
         title: "Zauberbuch",
         rulesText: "[0]: Breche eine Code-Gate-Subroutine.\n\n[2]: +1 Stärke.",

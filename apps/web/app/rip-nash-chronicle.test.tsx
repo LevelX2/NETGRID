@@ -51,7 +51,7 @@ it.each([
             cardPresentationsById={cards}
             displayMode="text-card"
             detailMode="full"
-            cardLanguage={locale === "de" ? "de" : "en"}
+            cardLanguage={locale}
             onFocusCard={() => {}}
           />
         </IntlProvider>,
@@ -61,6 +61,7 @@ it.each([
       expect(html).toContain("Nash");
       expect(html).toContain(paid);
       expect(html).not.toContain("Hollow Victory");
+      expect(html).not.toContain(cards[1293]!.localizations![locale]!.title);
       expect(html).not.toContain(f.hidden);
     }
   },

@@ -22,6 +22,18 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Chantier d’assemblage numéro sept",
+        rulesText:
+          "1 action : installez 1 ou 2 extensions du HQ dans le même fort de données que vous contrôlez, en payant leurs coûts d’installation normaux. Piochez ensuite 1 carte.",
+        flavorText: "La porte sept était ouverte. Pas le reste de la ville.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("abilities_activated_corp_main_install_hq_upgrades_then_draw"),
+            actionLabel: "Installer des extensions, puis piocher 1 carte",
+          },
+        ],
+      },
       de: {
         title: "Bauhof Sieben",
         rulesText:

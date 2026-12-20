@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[2]: Break sentry subroutine.\n[1]: +1 strength.\n[1]: Prevent up to 1 brain damage. Use this ability only during a run; if you do so once or more during that run, put a –1 strength counter on Martyr at the end of that run.\nT: Prevent another installed icebreaker from being trashed. Use this ability only during an encounter with a piece of ice.",
     localizations: {
+      fr: {
+        title: "Martyr",
+        rulesText:
+          "[2] : neutralisez une routine d’une Sentinelle.\n[1] : +1 en force.\n[1] : prévenez jusqu’à 1 point de dégâts cérébraux. N’utilisez cette capacité que pendant un piratage. Si vous l’utilisez au moins une fois pendant ce piratage, placez un pion −1 en force sur Martyr à la fin de ce piratage.\nT : empêchez l’effacement d’un autre brise-glace installé. N’utilisez cette capacité que pendant une rencontre avec une glace.",
+      },
       de: {
         title: "Märtyrer",
         rulesText:

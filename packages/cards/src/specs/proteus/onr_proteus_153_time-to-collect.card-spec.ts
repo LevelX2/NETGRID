@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[T]: Prevent one or more of your other installed resources from being trashed. Use this ability only during the Corp 's turn.\n\n(Hidden resources are installed face down and enter the heap face up.)",
     localizations: {
+      fr: {
+        title: "L’heure d’encaisser",
+        rulesText:
+          "[T]: Empêchez l’effacement d’une ou plusieurs de vos autres ressources installées. N’utilisez cette capacité que pendant le tour de la Corpo.\n\n(Les ressources cachées sont installées face cachée et arrivent dans le tas face visible.)",
+      },
       de: {
         title: "Zeit zum Kassieren",
         rulesText:

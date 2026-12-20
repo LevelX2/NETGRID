@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Runner cannot use worms during runs on this fort. If Runner uses a worm during a run on this fort before Aardvark is rezzed, you may rez Aardvark to trash that worm, and any bits spent using that worm on the current piece of ice are lost to no effect. Runner may then use further icebreakers to break the ice.",
     localizations: {
+      fr: {
+        title: "Oryctérope",
+        rulesText:
+          "Le Runner ne peut pas utiliser de vers pendant les piratages de ce fort. S’il utilise un ver pendant un piratage de ce fort avant qu’Oryctérope soit rezzé, vous pouvez rezzer Oryctérope pour effacer ce ver. Les crédits dépensés pour utiliser le ver sur la glace actuelle sont perdus sans effet. Le Runner peut ensuite utiliser d’autres brise-glaces pour neutraliser les routines de cette glace.",
+      },
       de: {
         title: "Erdferkel",
         rulesText:

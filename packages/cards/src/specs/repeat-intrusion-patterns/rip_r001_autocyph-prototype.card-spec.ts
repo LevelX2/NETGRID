@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "[1]: Brich eine Code-Gate-Subroutine.\n[1]: +1 Stärke.\nFühre einen Run durch, wenn du dieses Programm installierst.",
       },
+      fr: {
+        title: "Prototype AutoCyph™",
+        rulesText:
+          "[1] : Neutralisez une routine d’une Porte de code.\n[1] : +1 en force.\nEffectuez un piratage lorsque vous installez Prototype AutoCyph™.",
+      },
     },
   },
   rules: {

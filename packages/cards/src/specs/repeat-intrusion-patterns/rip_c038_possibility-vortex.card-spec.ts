@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "→ 1 RIP-Marker auf einen Icebreaker, falls einer RIP hat.\n→ Runende.\n+1 Stärke je RIP-Marker auf Icebreakern.\nNach Begegnung: 1 RIP-Marker je benutztem Icebreaker.\nRunner, 1 Aktion + [1]: 1 RIP-Marker entfernen.",
       },
+      fr: {
+        title: "Tourbillon des possibles",
+        rulesText:
+          "→ Placez 1 pion RIP sur un brise-glace si au moins un brise-glace porte un pion RIP.\n→ Mettez fin au piratage.\n+1 en force par pion RIP sur l’ensemble des brise-glaces.\nAprès la rencontre : donnez 1 pion RIP à chaque brise-glace utilisé.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+      },
     },
   },
   rules: {

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*Trash a program.\n*Trash a program.\n*Trash a program.\n*End the run.\n*End the run.",
     localizations: {
+      fr: {
+        title: "Colonel Fiasco",
+        rulesText:
+          "*Effacez un programme.\n*Effacez un programme.\n*Effacez un programme.\n*Mettez fin au piratage.\n*Mettez fin au piratage.",
+      },
       de: {
         title: "Oberst Fehlschlag",
         rulesText:

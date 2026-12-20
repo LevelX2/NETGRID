@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "1 credit: Break a sentry subroutine.\n\n1 credit: +1 strength for this encounter.\n\nOverload: 1 credit: Break up to 2 sentry subroutines, ignoring strength.\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
     localizations: {
+      fr: {
+        title: "Engoulevent",
+        rulesText:
+          "1 crédit : Neutralisez une routine d’une Sentinelle.\n\n1 crédit : +1 en force pour cette rencontre.\n\nSurcharge : 1 crédit : Neutralisez jusqu’à 2 routines d’une Sentinelle en ignorant la force.\n\nMaintenance : 1 action + 2 crédits : Retirez le pion Surcharge.\n\n(Surcharge : Placez 1 pion Surcharge sur cette carte ; aucune capacité active.)",
+      },
       de: {
         title: "Nachtschwalbe",
         rulesText:

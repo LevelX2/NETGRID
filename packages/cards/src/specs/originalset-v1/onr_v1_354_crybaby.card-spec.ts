@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When Runner accesses Crybaby, give Runner a Crying counter. Each Crying counter reduces Runner's link by 2 during each trace attempt. Runner can remove a Crying counter by taking an action to pay [2].",
     localizations: {
+      fr: {
+        title: "Pleurnichard",
+        rulesText:
+          "Lorsque le Runner accède à Pleurnichard, donnez-lui un pion Pleurs. Chaque pion Pleurs réduit de 2 le Link du Runner pendant chaque tentative de Trace. Le Runner peut retirer un pion Pleurs en dépensant une action et [2].",
+      },
       de: {
         title: "Heulsuse",
         rulesText:

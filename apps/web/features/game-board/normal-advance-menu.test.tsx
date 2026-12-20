@@ -299,10 +299,10 @@ it.each([1, 2])(
         action.source === f.target &&
         action.payload?.normalAdvanceCounterAmount === copies + 1,
     )!;
-    expect(selected.costs).toEqual([{ clicks: 1, credits: copies }]);
+    expect(selected.costs).toEqual([{ clicks: 1, credits: copies * copies }]);
     const after = apply(f.state, selected);
     expect(bank.balance(after)).toBe(bank.before - 1);
-    expect(after.corp.credits).toBe(f.state.corp.credits - copies);
+    expect(after.corp.credits).toBe(f.state.corp.credits - copies * copies);
     expect(
       after.eventLog
         .at(-1)!
@@ -337,7 +337,7 @@ it.each([1, 2])(
         );
         const text = accessibleCreditMarkup(html).replace(/<[^>]+>/g, "");
         expect(text).toMatch(
-          new RegExp(`${copies} (Credits?|credits?|crédits?)`),
+          new RegExp(`${copies * copies} (Credits?|credits?|crédits?)`),
         );
         expect(text).toMatch(/Rabatt|discount|réduction/);
         expect(

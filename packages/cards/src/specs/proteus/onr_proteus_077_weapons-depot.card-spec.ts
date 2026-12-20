@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "The difficulty of Black Ops agendas installed in this fort is reduced by 1.\n\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
     localizations: {
+      fr: {
+        title: "Dépôt d’armes",
+        rulesText:
+          "La difficulté des Agendas Opération secrète installés dans ce fort est réduite de 1.\n\nRezzez une région lorsque vous l’installez. N’installez une région que si vous pouvez payer son coût de rez. Il ne peut y avoir qu’une région installée par fort. Effacez les régions plus anciennes.",
+      },
       de: {
         title: "Waffendepot",
         rulesText:
