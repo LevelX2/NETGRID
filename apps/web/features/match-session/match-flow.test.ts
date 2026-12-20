@@ -108,7 +108,7 @@ beforeEach(() => {
   io.removeRecentSession.mockReturnValue({ ok: true });
 });
 
-function setup(initial: SessionInfo | null = session) {
+function setup(initial: SessionInfo | null = session, activeChat = false) {
   const sessionState = createMatchSessionState();
   const binding = sessionState.setSession(initial);
   if (initial) sessionState.acceptView(active, binding);
@@ -148,14 +148,14 @@ function setup(initial: SessionInfo | null = session) {
   });
   const lifecycle = matchLifecycle({
     ...common,
-    payload: active,
+    payload: activeChat ? { ...active, matchChatAvailable: true } : active,
     closeSocket,
     setSeriesTransitioning: vi.fn(),
     setDismissedResultKey: vi.fn(),
     setConfirmationDialog,
     updateLocalAiPacingMode: vi.fn(),
     presentMatchStartLogo,
-    canStartNextSeriesGame: true,
+    canStartNextSeriesGame: !activeChat,
     seriesTransitioning: false,
     canCancelSimulation: false,
     isAiVsAiMatch: false,
@@ -481,9 +481,22 @@ describe("ending and continuing a match", () => {
     expect(io.postJson).not.toHaveBeenCalled();
     expect(ui.sessionRef.current).toBeNull();
   });
+  it("keeps a running human game resumable after deliberate departure", () => {
+    const ui = setup(session, true);
+    ui.lifecycle.returnToStartFromGame();
+    expect(ui.closeSocket).toHaveBeenCalledWith("leave");
+    expect(io.updateSessionRecovery).toHaveBeenCalledWith(
+      session,
+      expect.objectContaining({ matchId: active.matchId }),
+    );
+    expect(io.removeRecentSession).not.toHaveBeenCalled();
+    expect(io.clearStoredSession).not.toHaveBeenCalled();
+    expect(ui.selectStartTab).toHaveBeenCalledWith("resume");
+  });
   it("keeps the series available on return to setup", () => {
     const ui = setup();
     ui.lifecycle.returnToStartFromGame();
+    expect(ui.closeSocket).toHaveBeenCalledWith("leave");
     expect(io.updateSessionRecovery).toHaveBeenCalledWith(session, active);
     expect(io.removeRecentSession).not.toHaveBeenCalled();
     expect(ui.selectStartTab).toHaveBeenCalledWith("resume");

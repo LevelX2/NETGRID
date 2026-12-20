@@ -3399,6 +3399,11 @@ function GamePage({
       {...resourcesFor(otherSide)}
       aiControlled={humanOpponentIsAi || isAiVsAiMatch}
       deckIconId={payload.deckIcons?.[otherSide]}
+      disconnected={Boolean(
+        payload.matchChatAvailable &&
+        connection === "online" &&
+        !payload.opponentStatus.connected,
+      )}
       portraitId={payload.opponentStatus.portraitId}
       {...(payload.opponentStatus.displayName
         ? { displayName: payload.opponentStatus.displayName }
@@ -3818,6 +3823,19 @@ function GamePage({
                   <dd>{activeView.stateVersion}</dd>
                 </div>
               </dl>
+              {payload.matchChatAvailable && (
+                <div className="matchDetailsLeave">
+                  <button
+                    className="button"
+                    type="button"
+                    onClick={returnToStartFromGame}
+                    disabled={connection !== "online" || actionPending}
+                  >
+                    {gameT("leaveGame")}
+                  </button>
+                  <span>{gameT("leaveGameHint")}</span>
+                </div>
+              )}
               {notice ? (
                 <p className="matchStripNotice" role="status">
                   {notice}

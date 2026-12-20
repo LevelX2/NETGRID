@@ -142,8 +142,23 @@ Antworten sind an Partie und Empfängerseite gebunden. Ein Fehler im Chat
 ändert keine ausstehende Spielaktion. Die Begrenzung auf 40 Chatanfragen
 je Verbindung und zehn Sekunden gilt nur für den Chat.
 
-`apps/server/src/match-chat.ts` hält je Partie die letzten 100 Nachrichten
-und beide Lesestände im Speicher der Serverinstanz. Ein erneuter Versand mit
+Im Verlauf kennzeichnet `kind` Spielertexte als `player` und serverseitige
+Meldungen als `system`. Der Server gibt für Systemmeldungen nur den Ereignistyp
+und gegebenenfalls den öffentlichen Anzeigenamen mit. Anfragen zur
+Zurücknahme sowie Zustimmung und Ablehnung erreichen beide Seiten.
+Scheitert die Zurücknahme, bekommt allein die handelnde Seite die Meldung.
+Grund, Ziel und Spielinformationen stehen in keiner Chatmeldung des Systems.
+
+Für den Verbindungsstatus am Namen zählt der aktuelle Spieler-WebSocket.
+Ein Abbruch erscheint nach fünf Sekunden im Chat. Kehrt die Seite früher
+zurück, entfallen beide Meldungen. „Partie verlassen“ schließt die Verbindung
+mit `MATCH_LEAVE_CLOSE_CODE` und erscheint sofort im Chat. Die Partie bleibt
+aktiv. Erst der nächste bestätigte Beitritt meldet die Rückkehr.
+
+`apps/server/src/match-chat.ts` hält je Partie und Empfängerseite die letzten
+100 Einträge und den Lesestand im Speicher der Serverinstanz. Jede Seite
+hat eine eigene lückenlose Nummerierung, damit private Meldungen auch über
+die Nummern verborgen bleiben. Ein erneuter Versand mit
 derselben Kennung, Seite und demselben Text bestätigt im vorhandenen Verlauf
 die ursprüngliche Nachricht. Ein Endstand verwirft den Raum. Nach 24 Stunden
 ohne Chataktivität verfällt der Verlauf beim nächsten Zugriff. Ein Neustart

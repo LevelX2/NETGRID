@@ -3,6 +3,15 @@
     "preview": "Kartenvorschau",
     "chronicle": "Spielchronik",
     "chat": "Chat",
+    "system": {
+      "undoRequested": "{name} bittet um Zurücknahme der letzten Aktion.",
+      "undoAccepted": "{name} hat der Zurücknahme zugestimmt.",
+      "undoDeclined": "{name} hat die Zurücknahme abgelehnt.",
+      "undoUnavailable": "Eine Zurücknahme ist nicht mehr möglich.",
+      "disconnected": "{name} hat die Verbindung verloren.",
+      "reconnected": "{name} ist wieder verbunden.",
+      "left": "{name} hat die Partie verlassen."
+    },
     "layout": "Fensteraufteilung",
     "expand": "{panel} ausklappen",
     "collapse": "{panel} einklappen",
@@ -2425,6 +2434,7 @@
         "runner": "Runner",
         "corp": "Korp"
       },
+      "offline": "Offline",
       "tagHelp": "Tags markieren den Runner. Viele Tags erlauben der Korp stärkere Folgeaktionen gegen den Runner oder seine Ressourcen.",
       "coreDamageHelp": "Core Damage bleibt bestehen, bis ein Karteneffekt ihn ausdrücklich entfernt. Er senkt die maximale Handkartenzahl und entsteht durch Effekte, die ausdrücklich Core Damage verursachen.",
       "deciding": "Entscheidet",
@@ -2597,6 +2607,8 @@
       "offline": "Offline",
       "grace": "Kulanz {duration}",
       "graceOver": "Kulanz vorbei",
+      "leaveGame": "Partie verlassen",
+      "leaveGameHint": "Die Partie läuft weiter.",
       "activeGameStatus": "Status zum aktiven Spiel",
       "status": "Status",
       "match": "Match",

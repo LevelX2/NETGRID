@@ -94,15 +94,37 @@ export function ChatPanel({
               <article
                 key={m.id}
                 data-read-key={m.id}
-                className={m.side === chat.side ? "mine" : "theirs"}
+                className={
+                  m.kind === "system"
+                    ? "system"
+                    : m.side === chat.side
+                      ? "mine"
+                      : "theirs"
+                }
               >
-                <div>
-                  <strong dir="auto">{m.displayName}</strong>
-                  <time dateTime={m.sentAt}>
-                    {clock.format(new Date(m.sentAt))}
-                  </time>
-                </div>
-                <p dir="auto">{m.text}</p>
+                {m.kind === "system" ? (
+                  <p>
+                    <time dateTime={m.sentAt}>
+                      {clock.format(new Date(m.sentAt))}
+                    </time>
+                    {" · "}
+                    {m.event === "undoUnavailable"
+                      ? t("system.undoUnavailable")
+                      : t(`system.${m.event}`, {
+                          name: `\u2068${m.displayName}\u2069`,
+                        })}
+                  </p>
+                ) : (
+                  <>
+                    <div>
+                      <strong dir="auto">{m.displayName}</strong>
+                      <time dateTime={m.sentAt}>
+                        {clock.format(new Date(m.sentAt))}
+                      </time>
+                    </div>
+                    <p dir="auto">{m.text}</p>
+                  </>
+                )}
                 {index === messages.length - 1 && (
                   <span aria-hidden ref={end} className="matchChatEnd" />
                 )}

@@ -45,6 +45,7 @@ function MatchDeckIcon({
 export function OpponentPanel({
   view,
   displayName,
+  disconnected,
   aiControlled = false,
   deckIconId,
   portraitId,
@@ -57,6 +58,7 @@ export function OpponentPanel({
 }: {
   view: PlayerView;
   displayName?: string;
+  disconnected?: boolean;
   aiControlled?: boolean;
   deckIconId?: DeckIconId | undefined;
   portraitId?: PortraitId | undefined;
@@ -95,6 +97,11 @@ export function OpponentPanel({
         ) : displayName ? (
           <PlayerIdentity name={displayName} portraitId={portraitId} />
         ) : null}
+        {disconnected && (
+          <small className="opponentOffline" role="status">
+            {t("offline")}
+          </small>
+        )}
         {displayName && " · "}
         {t(`side.${side}`)}
         {headingStatus}

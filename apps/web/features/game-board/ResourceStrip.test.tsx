@@ -118,6 +118,7 @@ function renderTurn(
   side: Side,
   playerBars = true,
   locale: "de" | "en" | "fr" = "de",
+  disconnected = false,
 ) {
   const view = buildMatchPlayerOffer(
     getPlayerView(state, side, {
@@ -147,7 +148,7 @@ function renderTurn(
           playerBars,
         }}
       >
-        <OpponentPanel {...props} />
+        <OpponentPanel {...props} disconnected={disconnected} />
         <PlayerPanel {...props} title="Du" />
         <TurnActionSummary
           view={view}
@@ -326,4 +327,15 @@ describe("turn actions in the resource strip", () => {
       }
     }
   });
+});
+
+it("shows an offline opponent immediately in the board heading", () => {
+  const state = createGameAfterSetup({ seed: "opponent-offline" });
+  expect(renderTurn(state, "corp", true, "de", true)).toContain(
+    'role="status">Offline',
+  );
+  expect(renderTurn(state, "corp", true, "fr", true)).toContain(
+    'role="status">Hors ligne',
+  );
+  expect(renderTurn(state, "corp")).not.toContain("opponentOffline");
 });

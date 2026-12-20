@@ -317,6 +317,18 @@ html:has(.matchPopup) {
   line-height: 1.35;
   white-space: pre-wrap;
 }
+.matchChatList article.system {
+  align-self: center;
+  background: transparent;
+  padding: 2px 4px;
+  color: var(--muted);
+  text-align: center;
+}
+.matchChatList .system p {
+  margin: 0;
+  font-size: 12px;
+  font-style: italic;
+}
 .matchChatForm {
   display: flex;
   align-items: center;
