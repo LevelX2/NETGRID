@@ -38,6 +38,7 @@ it.each(["de", "en", "fr"] as const)(
         { kind: "system", event: "undoUnavailable", sentAt, id: 7 },
         {
           kind: "player",
+          identityKind: "guest",
           side: "runner",
           clientId: "p",
           displayName: "Ada",
@@ -65,6 +66,7 @@ it.each(["de", "en", "fr"] as const)(
       );
     expect(html).toContain(messages.MatchRail.system.undoUnavailable);
     expect(html).toContain('class="theirs"');
+    expect(html).toContain("<bdi>Ada</bdi> (" + messages.MatchStart.join.guest + ")");
     expect(chat.unread()).toBe(1);
   },
 );

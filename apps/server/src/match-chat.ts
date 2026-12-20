@@ -1,6 +1,7 @@
 import {
   MATCH_CHAT_HISTORY_LIMIT,
   MATCH_CHAT_TEXT_LIMIT,
+  type ApiLobbyChatMessage,
   type ApiMatchChatSystem,
   type ApiMatchChatEntry,
   type ApiMatchChatMessage,
@@ -177,7 +178,7 @@ export class MatchChat {
   append(
     input: Extract<ApiMatchChatRequest, { type: "send_match_chat" }>["payload"],
     side: Side,
-    displayName: string,
+    author: Pick<ApiLobbyChatMessage, "displayName" | "identityKind">,
   ) {
     // Private notices advance only the recipient's sequence.
     const room = this.room(input.matchId);
@@ -193,7 +194,8 @@ export class MatchChat {
       kind: "player",
       clientId: input.clientId,
       side,
-      displayName,
+      displayName: author.displayName,
+      identityKind: author.identityKind,
       text,
     } as const;
     const sentAt = new Date().toISOString();

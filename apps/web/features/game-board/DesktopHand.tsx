@@ -90,6 +90,7 @@ export function DesktopHand({
     observer.observe(panel);
     if (bar) observer.observe(bar);
     if (cards) observer.observe(cards);
+    if (rail) observer.observe(rail);
     observer.observe(main);
     return () => {
       observer.disconnect();

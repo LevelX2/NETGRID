@@ -8,7 +8,7 @@ it("bounds history and read cursors separately for each side and match", () => {
     chat.append(
       { matchId: "a", text: "hello", clientId: String(i) },
       "runner",
-      "Player",
+      { displayName: "Player", identityKind: "guest" },
     );
   for (let i = 1; i <= MATCH_CHAT_HISTORY_LIMIT + 5; i++) append(i);
   const last = MATCH_CHAT_HISTORY_LIMIT + 5;
@@ -62,9 +62,10 @@ it("keeps a private failure out of the peer history and its sequence", () => {
   const chat = new MatchChat();
   chat.system("a", { event: "undoUnavailable" }, "runner");
   const input = { matchId: "a", text: "ok", clientId: "ok" };
-  const sent = chat.append(input, "runner", "R");
+  const author = { displayName: "R", identityKind: "guest" } as const;
+  const sent = chat.append(input, "runner", author);
   expect(sent?.message.id).toBe(2);
   expect(sent?.peerMessage?.id).toBe(1);
-  expect(chat.append(input, "runner", "R")?.peerMessage).toBeUndefined();
+  expect(chat.append(input, "runner", author)?.peerMessage).toBeUndefined();
   expect(chat.history("a", "corp").messages).toEqual([sent?.peerMessage]);
 });

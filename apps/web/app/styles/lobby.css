@@ -246,7 +246,11 @@
 }
 
 .lobbyChatMessages strong {
-  color: var(--start-accent);
+  color: var(--ice);
+}
+
+.lobbyChatMessages .mine strong {
+  color: var(--runner);
 }
 
 .lobbyChatMessages time {

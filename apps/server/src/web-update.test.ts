@@ -135,6 +135,14 @@ describe("Linux release changes", () => {
     let pause: string | undefined;
     const gate = webUpdateGate(service, () => pause);
     try {
+      const offline = await service.createMatch({ hostSide: "runner" });
+      await service.setConnected(
+        offline.matchId,
+        offline.hostSide,
+        offline.hostSessionToken,
+        false,
+      );
+      now += 240_000;
       const match = await service.createMatch({
         hostSide: "corp",
         mode: "human_corp_vs_runner_ai",
@@ -199,11 +207,16 @@ describe("Linux release changes", () => {
         createRateLimiter("test"),
       );
       const timer = realtime["activateCountdown"](matchId);
+      const expiry = service.expireDisconnectedLobby(offline.matchId);
+      expect((await storage.load(offline.matchId))!.match.status).toBe("pending");
       resumeClocks(dbPath, from, "live", now);
       resumeClocks(dbPath, from, "live", now + 500);
       pause = undefined;
       await gate.refresh();
       await timer;
+      expect((await expiry)?.actorPayload.lifecycleResult?.reason).toBe(
+        "host_timeout",
+      );
       const after = (await storage.load(match.matchId))!;
       expect(after.sessions).toEqual(before.sessions);
       expect(after.match.playerClock?.activity?.startedAtMs).toBe(

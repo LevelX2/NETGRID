@@ -429,7 +429,7 @@ export type ApiLifecycleResultSummary = {
     ApiMatchStatus,
     "cancelled" | "abandoned" | "forfeited" | "finished"
   >;
-  reason: "cancel" | "leave" | "forfeit" | "time_expired";
+  reason: "cancel" | "host_timeout" | "leave" | "forfeit" | "time_expired";
   occurredAt: string;
   actorSide: Side;
   winnerSide?: Side;
@@ -470,6 +470,7 @@ export type ApiLobbyParticipantPayload = {
 
 export type ApiLobbyChatMessage = {
   id: number;
+  identityKind: ApiPlayerIdentityKind;
   side: Side;
   displayName: string;
   sentAt: string;
@@ -518,13 +519,10 @@ export type ApiMatchChatSystem =
     };
 
 export type ApiMatchChatEntry =
-  | {
+  | (Omit<ApiLobbyChatMessage, "id" | "sentAt"> & {
       kind: "player";
       clientId: string;
-      side: Side;
-      displayName: string;
-      text: string;
-    }
+    })
   | ({ kind: "system" } & ApiMatchChatSystem);
 
 export type ApiMatchChatMessage = ApiMatchChatEntry & {
@@ -583,6 +581,7 @@ export type ApiSidePayload = {
 
 export type ApiLobbyPayload = {
   matchId: string;
+  hostReturnDeadline?: string;
   matchStatus: ApiMatchStatus;
   matchVersion: number;
   isPublic: boolean;

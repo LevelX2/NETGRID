@@ -249,6 +249,20 @@ describe("start screen", () => {
       expect(html).toContain(t.statusNotReady);
       expect(html).toContain(t.withdrawReady);
       expect(html).not.toContain(t.connection.offline);
+      const paused = {
+        ...joinedLobby,
+        lobby: {
+          ...joinedLobby.lobby,
+          side: "runner" as const,
+          opponentStatus: { side: "corp" as const, connected: false },
+          hostReturnDeadline: "2026-12-01T10:05:00Z",
+        },
+      };
+      for (const entryTab of ["play", "games"] as const) {
+        const waiting = screen({ lobbyProps: paused, entryTab }, locale);
+        expect(waiting).toContain(t.hostReturn.split("{time}")[0]);
+        expect(waiting).not.toContain("{time}");
+      }
     }
     const host = screen({ lobbyProps: joinedLobby });
     const guest = screen({
