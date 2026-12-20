@@ -138,7 +138,9 @@ beendet den Lauf vor dem Browseraufbau.
 
 Browser-E2E übernimmt die Browserwahl aus `playwright.config.ts` (Firefox als
 NETGRID-UI-Standard). Fachliche Szenarien setzen keinen eigenen `browserName`;
-Locale und fachliche Fixtures dürfen lokal festgelegt werden. Der Nachtlauf verteilt die Browserdateien auf drei unabhängige Playwright-Shards
+Locale und fachliche Fixtures dürfen lokal festgelegt werden. Die Browserprüfung
+lässt sich über `NETGRID Browser Verification` auch einzeln starten.
+Der Nachtlauf verteilt die Browserdateien auf drei unabhängige Playwright-Shards
 mit jeweils einem Worker auf Ubuntu 24.04. Die im Lockfile festgelegte Playwright-Version
 unterstützt Firefox auf Ubuntu 26.04 noch nicht. Jeder Shard
 installiert Firefox sowie Chromium für den ausdrücklich eigenständigen

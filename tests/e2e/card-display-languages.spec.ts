@@ -4,7 +4,7 @@ import {
   CARD_TOOLTIP_SETTINGS_STORAGE_KEY,
   CARD_SIZE_SETTINGS_STORAGE_KEY,
 } from "../../apps/web/lib/storage-keys";
-import { BASE_URL } from "./helpers/match-flow";
+import { BASE_URL, waitForMatchStartPreferences } from "./helpers/match-flow";
 
 async function openDisplaySettings(page: Page) {
   await page.getByRole("button", { name: "Optionen", exact: true }).click();
@@ -70,6 +70,7 @@ test("Kartensprache und Tooltip-Sprache bleiben unabhängig und werden gespeiche
   page,
 }, testInfo) => {
   await page.goto(BASE_URL);
+  await waitForMatchStartPreferences(page);
   await openDisplaySettings(page);
   const cards = page.getByRole("combobox", {
     name: "Sprache der Karten",
@@ -86,6 +87,7 @@ test("Kartensprache und Tooltip-Sprache bleiben unabhängig und werden gespeiche
   await expect(imageSource).toHaveValue("netgrid");
   await expect(imageSource.locator("option")).toHaveCount(2);
   await imageSource.selectOption("personal");
+  await expect(imageSource).toHaveValue("personal");
   await expect(cards.locator("option")).toHaveCount(3);
   await expect(tooltips.locator("option")).toHaveCount(3);
   await expect(tooltips).toBeEnabled();
@@ -114,6 +116,7 @@ test("Kartensprache und Tooltip-Sprache bleiben unabhängig und werden gespeiche
     fullPage: true,
   });
   await page.reload();
+  await waitForMatchStartPreferences(page);
   await openDisplaySettings(page);
   await expect(cards).toHaveValue("en");
   await expect(imageSource).toHaveValue("personal");
@@ -142,19 +145,19 @@ for (const scenario of [
     const cardImage = card.locator(".deckCardThumb img");
     const cardSrc = await cardImage.getAttribute("src");
     expect(cardSrc?.includes("skin=de")).toBe(scenario.card === "de");
-    expect(cardSrc).not.toContain("skin=fr");
+    expect(cardSrc?.includes("skin=fr")).toBe(scenario.card === "fr");
     await card.hover();
     const tooltipImage = page.locator("body > .cardTooltip img");
     await expect(tooltipImage).toBeVisible();
     const tooltipSrc = await tooltipImage.getAttribute("src");
     expect(tooltipSrc?.includes("skin=de")).toBe(scenario.tooltip === "de");
-    expect(tooltipSrc).not.toContain("skin=fr");
+    expect(tooltipSrc?.includes("skin=fr")).toBe(scenario.tooltip === "fr");
   });
 }
 
 for (const mode of ["enhanced", "simple"]) {
   for (const language of ["de", "fr"]) {
-    test(`${mode}-Tooltip verwendet ${language} oder die englische Ersatzanzeige`, async ({
+    test(`${mode}-Tooltip verwendet ${language} für den Regeltext`, async ({
       page,
     }) => {
       const card = await openDeckCard(page, {
@@ -166,7 +169,7 @@ for (const mode of ["enhanced", "simple"]) {
       const tooltip = page.locator("body > .cardTooltip");
       await expect(tooltip).toBeVisible();
       await expect(tooltip).toContainText(
-        language === "de" ? "+1 maximale Handgröße." : "+1 maximum hand size.",
+        language === "de" ? "+1 maximale Handgröße." : "+1 à la taille maximale de votre main.",
       );
       await expect(tooltip).toContainText(
         language === "de" ? "Wechselschacht" : "Hot-Plug Bay",

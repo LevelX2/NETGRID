@@ -32,7 +32,11 @@ export async function openApp(page: Page): Promise<void> {
   if (await hasAccountSession(page)) {
     await expect(page.getByTestId("match-start-account-name")).toBeVisible();
   }
-  // Guest settings also hydrate asynchronously and can overwrite an early mode selection.
+  await waitForMatchStartPreferences(page);
+}
+
+export async function waitForMatchStartPreferences(page: Page): Promise<void> {
+  // Guest settings also hydrate asynchronously and can overwrite an early selection.
   await expect(page.locator(".matchStartConsole")).toHaveAttribute(
     "aria-busy",
     "false",
@@ -598,7 +602,12 @@ async function resolveSetupChoices(...pages: Page[]): Promise<void> {
 }
 
 async function advanceAiUntilHumanTurn(page: Page): Promise<void> {
+  const actions = page
+    .locator(".phoneBoardBar")
+    .getByRole("button", { name: "Aktionen", exact: true });
   for (let attempt = 0; attempt < 8; attempt += 1) {
+    if (await actions.isVisible() && (await actions.getAttribute("aria-expanded")) === "false")
+      await actions.click();
     const humanCreditAction = page
       .locator('[data-testid="action-button"][data-action-type="gain_credit"]')
       .first();

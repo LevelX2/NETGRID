@@ -1,10 +1,8 @@
-name: NETGRID CI fix browser verification
+name: NETGRID Browser Verification
 
 on:
   workflow_call:
-  push:
-    branches:
-      - codex/verify-ci-fixes-8e29ddd
+  workflow_dispatch:
 
 concurrency:
   group: netgrid-browser-${{ github.workflow }}-${{ github.ref }}

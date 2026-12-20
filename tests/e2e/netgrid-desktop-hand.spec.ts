@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { expect, test, type Page } from "@playwright/test";
 
+import { GAMEPLAY_SETTINGS_STORAGE_KEY } from "../../apps/web/lib/storage-keys";
 import {
   createHumanVsHumanLobby,
   createHumanVsAiGame,
@@ -117,6 +118,15 @@ test("Corp and Runner can pin their own hand and scroll every board card clear",
   const runnerContext = await browser.newContext({ viewport: desktop });
   try {
     const runner = await runnerContext.newPage();
+    for (const page of [corp, runner]) {
+      await page.addInitScript((key) => {
+        if (!localStorage.getItem(key))
+          localStorage.setItem(
+            key,
+            JSON.stringify({ handPlacement: "board", handInfo: false, fortColumns: false }),
+          );
+      }, GAMEPLAY_SETTINGS_STORAGE_KEY);
+    }
     await corp.setViewportSize(desktop);
     const joinUrl = await createHumanVsHumanLobby(corp, "corp");
     await joinHumanVsHumanLobby(runner, joinUrl);
