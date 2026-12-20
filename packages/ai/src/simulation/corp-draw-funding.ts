@@ -262,11 +262,19 @@ export function drawFundingReview(
     // A hosted payment can replace only part of the future bill. No gross
     // rez subtraction is safe until the post-payment balance is certified.
     if (restrictedRezSource(view)) return { status: "payment_source" as const };
-    const samples = ordinaryDrawSamples(state, input, actionId, population);
-    const cases = samples.map((sample) => ({
-      copies: sample.copies,
-      ...inspect(sample, need, agenda),
-    }));
+    const samples = ordinaryDrawSamples(
+      state,
+      input,
+      actionId,
+      population,
+      record ? "all" : "ice",
+    );
+    const cases = samples
+      .filter((s) => s.isIce)
+      .map((sample) => ({
+        copies: sample.copies,
+        ...inspect(sample, need, agenda),
+      }));
     // Only the private recorder receives the comparisons. The evaluator's
     // input, its projection budget and the ordinary funding cases stay intact.
     if (record) {

@@ -21,7 +21,7 @@ Das Haupttraining bleibt zurückgestellt.
 
 | Entscheidung | Nächster Nachweis |
 | --- | --- |
-| Was steht jetzt an? | Der [Vergleich der drei Wege](corp-decision-diagnostics.md#drei-wege-bis-zum-runner-zug-vergleichen) ist im Simulator verfügbar. Als Nächstes den finanzierbaren Schutzgewinn und das verbleibende HQ-Risiko in einer linearen Gegenrechnung prüfen. Die Zugwahl bleibt bis zur Auswertung unverändert. |
+| Was steht jetzt an? | Die [lineare Rechnung für Geld und Ziehen](corp-decision-diagnostics.md#geld-und-ziehen-linear-bewerten) läuft im Simulator neben der Zugwahl. Als Nächstes prüfen, wann der sofortige Einsatz einer gezogenen Geldoperation die Empfehlung ändert und wie stark der Abschlag für einen möglichen Runner-Sieg wirkt. |
 | Wann lohnt sich Training? | Wenn ein [neuer Pilotversuch](#3-einen-neuen-pilotversuch-vorbereiten) genügend tatsächlich bewertbare Vergleiche mit Gewinnen und Verlusten liefert. |
 | Wann lohnt sich der Einsatz? | Wenn der Zusatz in [freien Partien](#5-spielstärke-unabhängig-prüfen) sowohl die deterministische Versuchsreferenz als auch die reguläre Corp auf neuen Deckfamilien überzeugend schlägt. |
 
@@ -264,15 +264,16 @@ Gleichstandsregel. Welche Wahl die Partie verbessert, bleibt offen.
    sieben Kopien den Schutzbedarf, doch der Klick für die Agenda fehlt.
    Bei leerer Kasse ändert sich die erste Wahl von Ziehen auf Geld.
    Die tatsächlich gezogene Karte bleibt der Kontrolle vorbehalten.
-3. Der Simulator vergleicht den Geldklick, das Behalten und den Einbau
-   eines gezogenen ICE für dieselbe Agenda. Von 18 ICE-Kopien schützen im
-   kontrollierten Fall mit drei Klicks acht die Agenda und sieben erhalten
-   außerdem die Reserve. Mit zwei Klicks bleibt die Agenda in HQ.
-   Für die lineare Gegenrechnung den Einbau nach jeder möglichen Ziehung
-   mit dem Behalten vergleichen. Danach den Nutzen über den bekannten
-   Deckbestand mitteln und dem Geldklick gegenüberstellen. Die Kosten nur
-   einmal ansetzen. HQ und Fort sind alternative Angriffsziele. Bleibt die
-   Agenda in HQ, braucht diese Stellung eine eigene Bewertung.
+3. Die [Gegenrechnung](corp-decision-diagnostics.md#geld-und-ziehen-linear-bewerten)
+   wählt nach jeder möglichen Ziehung die beste betrachtete Fortsetzung
+   und mittelt über den bekannten Deckbestand. Geld, Behalten und Einbau
+   verwenden dasselbe Budget für Verteidigung und Wertung. Bei acht
+   Credits und drei Klicks lohnen sich trotz sieben lokal bezahlbarer
+   ICE keine Einbauten, bei zwölf Credits sieben. Für die nächste Probe
+   die beste legale Verwendung einer sofort zahlenden Operation ergänzen
+   und die Empfehlung mit und ohne den Abschlag von 238 vergleichen.
+   Der übrige Nutzen gezogener Karten bleibt offen. Die reguläre KI und
+   die Gewichte bleiben bis zur Auswertung unverändert.
    70/69 kontrolliert den Ort, 24/27 die
    Kopie und 67/326 den Unterschied zwischen direktem Einbau und Aufbau.
    Erst nach einer nachweislich anderen erreichbaren Wirkung die

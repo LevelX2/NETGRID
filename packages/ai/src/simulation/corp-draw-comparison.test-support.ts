@@ -20,17 +20,22 @@ export function compareNativeDraw(
   const population = knownCorpRdDefinitionCounts(input);
   if (!population) throw Error("Missing test population");
   const draw = offered(before, "corp", (a) => a.type === "draw_card");
-  const samples = ordinaryDrawSamples(before, input, draw.actionId, population);
-  const index = samples.findIndex(({ branch, id }) =>
-    branch?.input.playerView.own.gripOrHq.some(
-      (c) => c.instanceId === id && c.definitionId === definitionId,
-    ),
+  const samples = ordinaryDrawSamples(
+    before,
+    input,
+    draw.actionId,
+    population,
+    "all",
   );
-  if (index < 0) throw Error("Missing synthetic ICE");
   const result = compareDrawWindows(
     { input, agenda, target, maximum: { numerator: 0, denominator: 1 } },
     createCorpTurnForecast(before),
     samples,
   );
-  return { credit: result.credit, ...result.cases[index]! };
+  const row = result.cases.find((c) => c.definitionId === definitionId);
+  const drawn = result.linear.cases.find(
+    (c) => c.definitionId === definitionId,
+  );
+  if (!row || !drawn) throw Error("Missing synthetic ICE");
+  return { credit: result.credit, ...row, linear: result.linear, drawn };
 }

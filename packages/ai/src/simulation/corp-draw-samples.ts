@@ -17,6 +17,7 @@ export function ordinaryDrawSamples(
   input: AiDecisionInput,
   actionId: string,
   population: ReadonlyMap<number, number>,
+  scope: "ice" | "all" = "ice",
 ) {
   const view = input.playerView;
   const action = input.legalActions.filter((a) => a.actionId === actionId);
@@ -39,7 +40,12 @@ export function ordinaryDrawSamples(
     ),
   );
   const rd: string[] = [];
-  const ice: { id: string; definitionId: number; copies: number }[] = [];
+  const groups: {
+    id: string;
+    definitionId: number;
+    copies: number;
+    isIce: boolean;
+  }[] = [];
   const size = view.own.stackOrRdCount;
   if (!Number.isSafeInteger(size) || size < 1 || state.corp.rd.length !== size)
     throw Error("corp_draw:population");
@@ -70,7 +76,8 @@ export function ordinaryDrawSamples(
         advancementCounters: 0,
         strengthModifier: 0,
       };
-      if (i === 0 && def.type === "ice") ice.push({ id, definitionId, copies });
+      if (i === 0 && (scope === "all" || def.type === "ice"))
+        groups.push({ id, definitionId, copies, isIce: def.type === "ice" });
     }
   }
   if (rd.length !== size) throw Error("corp_draw:population");
@@ -134,10 +141,11 @@ export function ordinaryDrawSamples(
     if (!assertAiInputIsSideSafe(fresh)) throw Error("corp_draw:unsafe");
     return { input: fresh, forecast: createCorpTurnForecast(next) };
   }
-  return ice.map(({ id, definitionId, copies }) => ({
+  return groups.map(({ id, definitionId, copies, isIce }) => ({
     id,
     definitionId,
     copies,
+    isIce,
     branch: sample(id),
   }));
 }

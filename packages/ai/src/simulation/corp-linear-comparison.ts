@@ -30,7 +30,21 @@ function measured(b: Board): b is Measured {
 
 // At most one ordinary project. A winning window replaces both ordinary
 // bonuses. Use the earlier winning window before considering a later one.
-function opportunity(b: Measured, target: number) {
+type LinearBoard = Pick<
+  Measured,
+  | "points"
+  | "runnerPoints"
+  | "free"
+  | "clicks"
+  | "overload"
+  | "nextTurn"
+  | "secondTurn"
+  | "horizon"
+> & {
+  attack: Pick<Measured["attack"], "rez" | "maximum" | "exposure" | "terminal">;
+};
+
+function opportunity(b: LinearBoard, target: number) {
   const { draws, nextPoints, secondPoints } = b.horizon;
   const needed = target - b.points;
   const next = draws >= 1 && b.nextTurn > 0;
@@ -97,7 +111,11 @@ export function linearExposurePrice(pointsNeededByRunner: number) {
   return pointsNeededByRunner <= 2 ? 22 : 13;
 }
 
-function value(b: Measured, target: number, extra: number) {
+export function linearPositionValue(
+  b: LinearBoard,
+  target: number,
+  extra: number,
+) {
   if (
     ![
       b.points,
@@ -196,10 +214,10 @@ export function compareLinearEndings(
   }
   const origin =
     measured(before) && before.horizon.draws > 0
-      ? value(before, target, extra)
+      ? linearPositionValue(before, target, extra)
       : null;
   const rows = ends.map((end, index) => {
-    const { kind, components } = value(end, target, extra);
+    const { kind, components } = linearPositionValue(end, target, extra);
     if (origin)
       for (const key of Object.keys(components) as (keyof typeof components)[])
         components[key] -= origin.components[key];
