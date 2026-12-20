@@ -1,0 +1,253 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { getPlayerView, hashState } from "../../packages/engine/src/index.ts";
+import {
+  simulateAiGame,
+  compareCorpFirstClick,
+  evaluateDeterministicCorpStrategy,
+  type CorpStrategicInput,
+} from "../../packages/ai/src/simulation";
+import type { AiSimulationAppliedActionCapture as Capture } from "../../packages/ai/src/simulation/ai-simulation-config";
+import { knownCorpRdDefinitionCounts } from "../../packages/ai/src/corp/defense/corp-central-defense-facts-adapter";
+import { ordinaryDrawSamples } from "../../packages/ai/src/simulation/corp-draw-samples";
+import { G2_REFERENCE } from "../corp-g2-native.mts";
+import { start } from "../corp-linear-full-dev01.mts";
+import { prepare } from "../corp-paired-decks.mts";
+
+function trial() {
+  const inputs = new Map<number, CorpStrategicInput>();
+  const frames = new Map<number, Capture>();
+  const game = simulateAiGame({
+    ...start,
+    maxActions: 51,
+    deckSnapshots: {
+      corp: prepare(start.corp).snapshot,
+      runner: prepare(start.runner).snapshot,
+    },
+    corpStrategyCapture(batch) {
+      assert.equal(
+        batch.windows.filter((w) => w.domain?.search.strategicChoice?.values)
+          .length,
+        inputs.size,
+      );
+    },
+    corpStrategyExperiment: {
+      ...G2_REFERENCE,
+      firstClick: true,
+      drawFunding: true,
+      evaluate(input) {
+        const c = compareCorpFirstClick(input);
+        inputs.set(c.version, input);
+        return c.values ?? evaluateDeterministicCorpStrategy(input);
+      },
+    },
+    diagnosticAppliedActionCapture(c) {
+      if (c.actionIndex === 21 || c.actionIndex === 50)
+        frames.set(c.actionIndex, c);
+    },
+  });
+  assert(game.replayOk);
+  assert.deepEqual(game.errors, []);
+  return { frames, inputs };
+}
+
+test("one-click funding uses the deck population, not the next card or its observed outcome", async (t) => {
+  const { inputs, frames } = trial();
+  const early = inputs.get(21)!;
+  const late = inputs.get(50)!;
+  await t.test(
+    "the same reserve of four excludes a fifth credit of rez, then the whole immediate route",
+    () => {
+      const a = compareCorpFirstClick(early),
+        b = compareCorpFirstClick(late);
+      const first = a.protection?.[0],
+        second = b.protection?.[0];
+      assert(first?.status === "sampled" && second?.status === "sampled");
+      assert.equal(first.installed, false);
+      assert.equal(first.target, 4);
+      assert.equal(first.exposure, 39);
+      assert.equal(first.marginWithoutUse, 0);
+      assert.deepEqual(first.counts, {
+        met: 7,
+        progress: 0,
+        no_install: 0,
+        short: 1,
+        no_improvement: 10,
+        open: 0,
+      });
+      assert.equal(first.otherCards, 28);
+      assert.deepEqual(first.metShare, { lower: 7 / 46, upper: 7 / 46 });
+      // 3 points x 13 per prevented access. Five copies consume the last
+      // two free buffer credits, two others leave them intact.
+      assert.equal(first.optionValue, (5 * (39 - 3 - 2) + 2 * (39 - 3)) / 46);
+      assert.equal(first.window.no_click, 7);
+      assert.equal(first.immediateValue, 0);
+      assert.equal(a.abstain, "agenda_window");
+      assert.equal(a.values, null);
+      for (const row of [a, b])
+        assert.deepEqual(
+          row.rows.find((r) => r.command === "draw_card")!.quote?.protection
+            ?.reserve,
+          { central: 0, action: 0, advancement: 4, afterScore: 0 },
+        );
+      assert.equal(frames.get(21)!.legalAction.type, "draw_card");
+      assert.equal(second.marginWithoutUse, -6);
+      assert.equal(second.counts.short, 17);
+      assert.equal(second.remaining, 43);
+      assert.equal(second.counts.met, 0);
+      assert.deepEqual(b.values, [6, 0]);
+      assert.equal(frames.get(50)!.legalAction.type, "gain_credit");
+      assert.deepEqual(
+        compareCorpFirstClick({
+          ...late,
+          alternatives: [...late.alternatives].reverse(),
+        }).values,
+        [0, 6],
+      );
+      assert.equal(compareCorpFirstClick(inputs.get(22)!).abstain, "tie");
+    },
+  );
+  await t.test(
+    "identical samples after reversing hidden order, no source mutation or instance leakage",
+    () => {
+      const frame = frames.get(21)!;
+      const state = frame.stateBefore;
+      const initial = hashState(state);
+      const input = frame.input;
+      const population = knownCorpRdDefinitionCounts(input);
+      assert(population);
+      const reversed = structuredClone(state);
+      reversed.corp.rd.reverse();
+      assert.notEqual(state.corp.rd[0], reversed.corp.rd[0]);
+      assert.deepEqual(
+        getPlayerView(state, "corp"),
+        getPlayerView(reversed, "corp"),
+      );
+      const action = frame.legalAction.actionId;
+      const samples = ordinaryDrawSamples(state, input, action, population);
+      assert.equal(samples.length, 9);
+      const evidence = ({ id, copies, branch }: (typeof samples)[number]) => ({
+        id,
+        copies,
+        input: branch?.input,
+      });
+      assert.deepEqual(
+        samples.map(evidence),
+        ordinaryDrawSamples(reversed, input, action, population).map(evidence),
+      );
+      assert.equal(hashState(state), initial);
+      assert(!JSON.stringify(early).includes("drawsample"));
+      assert.throws(
+        () => ordinaryDrawSamples(state, input, action, new Map()),
+        /population/,
+      );
+      const invalid = new Map(population);
+      invalid.set(-1, NaN);
+      assert.throws(
+        () => ordinaryDrawSamples(state, input, action, invalid),
+        /population/,
+      );
+      assert.throws(
+        () => ordinaryDrawSamples(reversed, input, "other", population),
+        /binding/,
+      );
+    },
+  );
+  await t.test(
+    "no inferred price for a missing payment or an open defense case",
+    () => {
+      const idx = early.alternatives.findIndex(
+        (o) =>
+          o.firstClick?.kind === "resource" &&
+          o.firstClick.type === "draw_card",
+      );
+      const offer = early.alternatives[idx]!,
+        q = offer.firstClick;
+      assert(
+        q?.kind === "resource" && q.protection?.funding?.status === "sampled",
+      );
+      const p = q.protection;
+      const originalInstalled = p.installed;
+      assert(typeof originalInstalled === "boolean");
+      const change = (
+        funding: NonNullable<typeof p.funding>,
+        installed = originalInstalled,
+      ) =>
+        compareCorpFirstClick({
+          ...early,
+          alternatives: early.alternatives.map((o, i) =>
+            i !== idx
+              ? o
+              : {
+                  ...offer,
+                  firstClick: {
+                    ...q,
+                    protection: { ...p, funding, installed },
+                  },
+                },
+          ),
+        });
+      for (const status of [
+        "no_time",
+        "payment_source",
+        "unknown_inventory",
+      ] as const) {
+        const c = change({ status });
+        assert.equal(c.values, null);
+        assert.equal(
+          c.protection?.[0]?.optionValue,
+          status === "no_time" ? 0 : null,
+        );
+      }
+      const cases = q.protection.funding.cases;
+      // Sensitivity of the price only. The native two-ICE test checks an
+      // actually installed target and real payments independently.
+      const window = (agendaWindow: "installed" | "projected" | "open") =>
+        change(
+          {
+            status: "sampled",
+            cases: cases.map((row) =>
+              row.use ? { ...row, use: { ...row.use, agendaWindow } } : row,
+            ),
+          },
+          agendaWindow === "installed",
+        );
+      assert.deepEqual(window("installed").values, [0, 242 / 46]);
+      for (const state of ["projected", "open"] as const) {
+        const result = window(state);
+        assert.equal(result.values, null);
+        const estimate = result.protection?.[0];
+        assert(estimate?.status === "sampled");
+        assert.equal(estimate.immediateValue, null);
+      }
+      const noHelp = change({
+        status: "sampled",
+        cases: cases.map((row) => ({
+          copies: row.copies,
+          status: "no_improvement",
+        })),
+      });
+      assert.equal(noHelp.abstain, "tie");
+      assert.equal(noHelp.values, null);
+      const c = change({
+        status: "sampled",
+        cases: cases.map((row, i) =>
+          i === 0 ? { copies: row.copies, status: "open" } : row,
+        ),
+      });
+      const result = c.protection?.[0];
+      assert(result?.status === "sampled");
+      assert.equal(result.optionValue, null);
+      assert.equal(c.values, null);
+      assert.deepEqual(result.metShare, { lower: 7 / 46, upper: 9 / 46 });
+      assert.throws(
+        () =>
+          change({
+            status: "sampled",
+            cases: [...cases, { status: "open", copies: 46 }],
+          }),
+        /copy_binding/,
+      );
+    },
+  );
+});

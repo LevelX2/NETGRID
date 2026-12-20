@@ -73,6 +73,8 @@ export type CorpStrategyExperiment =
       positionPlanning?: true;
       /** Reuse the initial projection of each current portfolio offer. */
       firstClick?: true;
+      /** Conditional samples for the immediate use of a drawn ICE. */
+      drawFunding?: true;
       continuation?: "observe" | "bind";
       purposeCredits?: true;
       followUpOffers?: true;

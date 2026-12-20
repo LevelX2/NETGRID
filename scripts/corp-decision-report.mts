@@ -50,7 +50,8 @@ assert(
   "corp_report:multiple_linear_modes",
 );
 const linearAt = fixedAt ?? endingsAt;
-const firstClick = args.at(-1) === "--first-click";
+const drawFunding = args.at(-1) === "--draw-funding";
+const firstClick = drawFunding || args.at(-1) === "--first-click";
 const standard = args.at(-1) === "--standard";
 const fundedInstallations = args.at(-1) === "--funded-installations";
 const fundingPurposes =
@@ -72,7 +73,7 @@ assert(
     (measuredAt === undefined || (!standard && !fundingPurposes)) &&
     (linearAt === undefined ||
       (!standard && !fundingPurposes && measuredAt === undefined)),
-  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz | dev01 (--first-click)> [actions] [--standard | --first-click | --funding-purposes | --funded-installations | --measured-at index | --linear-at index | --linear-search-at index | --agenda-after-ice-at index] [--hand-at index] [--development-at index]",
+  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz | dev01 (--first-click or --draw-funding)> [actions] [--standard | --first-click | --draw-funding | --funding-purposes | --funded-installations | --measured-at index | --linear-at index | --linear-search-at index | --agenda-after-ice-at index] [--hand-at index] [--development-at index]",
 );
 async function readSource(path: string) {
   if (firstClick && path === "dev01") {
@@ -146,6 +147,7 @@ function run(
   measure?: number,
   linear = false,
   agendaAfterIceAt?: number,
+  sampleDraws = drawFunding,
 ) {
   let initial: Capture["stateBefore"] | undefined;
   let capture: Capture | undefined;
@@ -160,6 +162,7 @@ function run(
     : {
         ...G2_REFERENCE,
         ...(firstClick ? { firstClick: true as const } : {}),
+        ...(sampleDraws ? { drawFunding: true as const } : {}),
         ...(agendaAfterIceAt === undefined ? {} : { agendaAfterIceAt }),
         ...(linear && endingsAt !== undefined ? { endingsAt } : {}),
         ...(measure !== undefined ? { measuredAt: measure } : {}),
@@ -845,10 +848,55 @@ const report = {
   windows,
 };
 if (firstClick) {
+  // Only compare commands on the common prefix. After a difference, the
+  // corresponding indices in the two runs no longer describe the same state.
+  const reference = drawFunding
+    ? run(false, false, false, undefined, undefined, false, undefined, false)
+    : undefined;
+  function drawComparison() {
+    if (!reference) return;
+    const count = Math.min(reference.commands.length, commands.length);
+    for (let i = 0; i < count; i++) {
+      if (reference.commands[i] !== commands[i]) {
+        const row = windows.find((w) => w.index === i)?.decision?.firstClick;
+        const old = reference.batch.windows.find((w) => w.index === i)?.domain
+          ?.search.strategicChoice;
+        const now = batch.windows.find((w) => w.index === i)?.domain?.search
+          .strategicChoice;
+        assert(
+          row?.protection?.length &&
+            old &&
+            now &&
+            hash(old.bindings) === hash(now.bindings),
+          "corp_draw:comparison_binding",
+        );
+        return {
+          equalActions: i,
+          firstDifference: {
+            index: i,
+            before: reference.game.actionSequence[i]!.actionType,
+            after: game.actionSequence[i]!.actionType,
+          },
+        };
+      }
+      assert.equal(
+        reference.game.actionSequence[i]!.stateHashAfter,
+        game.actionSequence[i]!.stateHashAfter,
+        "corp_draw:state_drift",
+      );
+    }
+    assert.equal(
+      reference.commands.length,
+      commands.length,
+      "corp_draw:length",
+    );
+    return { equalActions: count, firstDifference: null };
+  }
   // A short, repeatable check needs no new private archive.
   console.log(
     JSON.stringify({
-      schema: "corp-first-click-v1",
+      schema: drawFunding ? "corp-draw-funding-v1" : "corp-first-click-v1",
+      ...(drawFunding ? { reference: drawComparison() } : {}),
       version,
       actions: game.actions,
       control,

@@ -13,6 +13,7 @@
     "corp-operation-boundary-*.mts",
     "lib/corp-linear-*.test.mts",
     "lib/corp-operation-boundary.test.mts",
+    "lib/corp-draw-funding.test.mts",
     "lib/corp-operation-gross-draw.native.test.mts"
   ]
 }

@@ -93,6 +93,10 @@ export function marginalCredit(cash: number, target: number) {
   };
 }
 
+export function linearExposurePrice(pointsNeededByRunner: number) {
+  return pointsNeededByRunner <= 2 ? 22 : 13;
+}
+
 function value(b: Measured, target: number, extra: number) {
   if (
     ![
@@ -122,7 +126,7 @@ function value(b: Measured, target: number, extra: number) {
     scored: b.points * 100 - b.runnerPoints * 110,
     timing,
     potential,
-    exposure: -(target - b.runnerPoints <= 2 ? 22 : 13) * b.attack.exposure,
+    exposure: -linearExposurePrice(target - b.runnerPoints) * b.attack.exposure,
     threat: b.attack.terminal ? -238 : 0,
     ...linearResources(funds, b.clicks, b.overload),
   };

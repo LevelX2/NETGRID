@@ -161,7 +161,9 @@ wichtiger als der Kontostand allein. Bei 5/212 decken 15 Credits die
 Wertungsreserve von vier mit reichlich Spielraum, die Verteidigung
 beim Warten kostet aber 14.
 
-Für eine spätere Schätzung der gezogenen Karte folgende Fragen trennen.
+Der [bedingte Ziehvergleich](corp-decision-diagnostics.md#bezahlbaren-schutz-vor-dem-ziehen-schätzen)
+prüft den direkten Einbau einer gezogenen ICE-Kopie. Für einen
+allgemeinen Kartenwert bleiben drei Fragen zu unterscheiden.
 
 1. Bleibt nach dem Ziehen und nach allen Pflichtklicks noch Zeit für
    eine legale Verwendung? Ohne Restklick kann ein erst einzubauendes
