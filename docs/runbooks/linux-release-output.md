@@ -152,6 +152,11 @@ Der Spielserver vertraut den von nginx gesetzten Clientadressen zur
 Begrenzung von Anfragen. Beide internen Ports bleiben auf Loopback.
 Die Firewall erlaubt SSH, HTTP und HTTPS.
 
+Beim Stoppen von `netgrid-web` leitet `runtime.mjs web` das `SIGTERM` von
+systemd an Next.js weiter. Next.js beendet sich danach mit Code 143.
+Nur nach erfolgreicher Weiterleitung meldet der Starter dafür Code 0 an
+systemd. Ein unerwarteter Abbruch mit Code 143 bleibt als Fehler sichtbar.
+
 Für die Spiel-Datenbank einen einzigen Spielserver betreiben. Der
 [Multiplayer-Dienst](../../apps/server/src/multiplayer.ts) verarbeitet mit
 `withMatchLock` die Aktionen einer Partie nacheinander. Diese Sperre gilt

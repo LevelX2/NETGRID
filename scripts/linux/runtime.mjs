@@ -148,6 +148,26 @@ export function configuration(role, env) {
         : undefined,
   };
 }
+export function superviseChild(role, child, parent = process) {
+  let terminationRequested = false;
+  function terminate() {
+    if (child.kill("SIGTERM")) terminationRequested = true;
+  }
+  const interrupt = () => child.kill("SIGINT");
+  parent.on("SIGTERM", terminate);
+  parent.on("SIGINT", interrupt);
+  child.once("exit", (code, signal) => {
+    parent.off("SIGTERM", terminate);
+    parent.off("SIGINT", interrupt);
+    // Next.js exits with 128 + SIGTERM after completing its shutdown.
+    if (role === "web" && (code === 143 || signal === "SIGTERM")) {
+      parent.exitCode = terminationRequested ? 0 : 143;
+      return;
+    }
+    parent.exitCode = code ?? (signal === "SIGTERM" ? 0 : 1);
+  });
+}
+
 if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
@@ -177,10 +197,6 @@ if (
         stdio: "inherit",
       },
     );
-    for (const signal of ["SIGINT", "SIGTERM"])
-      process.on(signal, () => child.kill(signal));
-    child.on("exit", (code, signal) => {
-      process.exitCode = code ?? (signal === "SIGTERM" ? 0 : 1);
-    });
+    superviseChild(role, child);
   }
 }
