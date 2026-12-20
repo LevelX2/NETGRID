@@ -1,17 +1,18 @@
 # Lernende Corporation – Entscheidungen und nächste Schritte
 
-Stand 20.12.2026 · Phase 1 ausgewertet · Entscheidungsdiagnose im Simulator
+Stand 20.12.2026 · Phase 1 ausgewertet · Schritt 2 im Simulator erprobt
 
 **Die gemeinsame Planwahl und den linearen Bewerter weiterverfolgen.**
 Die [Prüfung der zehn Module und der zentralen Bewertung](corp-linear-evaluation.md)
-zeigt, wo Standorte, Empfänger und Zahlungswege zu früh entfallen. Zuerst
-den Vergleich von Wertung, Fortaufbau, Verteidigung und Finanzierung öffnen.
+zeigt, wo Standorte, Empfänger und Zahlungswege zu früh entfallen. Der
+erste Vergleich von Wertung, Fortaufbau, Verteidigung und Finanzierung
+ist im [Simulator untersucht](#arbeitsstand-nach-den-ersten-versuchen).
 Die 80 Geldzüge dienen als Prüfstellungen. Das Haupttraining bleibt
 zurückgestellt. Im regulären Spiel ist kein gelerntes Modell aktiv.
 
 | Entscheidung | Nächster Nachweis |
 | --- | --- |
-| Was zuerst umsetzen? | Mit der [Entscheidungsdiagnose](corp-decision-diagnostics.md) [getrennt prüfen](corp-linear-evaluation.md#empfohlene-reihenfolge), was zusätzliche Angebote, vergleichbare Vorschauen und geänderte Gewichte bewirken. |
+| Was steht jetzt an? | [Suchbudget und unbekannte Ziehkarten](#arbeitsstand-nach-den-ersten-versuchen) prüfen. Die Abstimmung der Gewichte folgt auf den Nachweis unterscheidbarer Folgen. |
 | Wann lohnt sich Training? | Wenn ein [neuer Pilotversuch](#3-einen-neuen-pilotversuch-vorbereiten) genügend tatsächlich bewertbare Vergleiche mit Gewinnen und Verlusten liefert. |
 | Wann lohnt sich der Einsatz? | Wenn der Zusatz in [freien Partien](#5-spielstärke-unabhängig-prüfen) sowohl die deterministische Versuchsreferenz als auch die reguläre Corp auf neuen Deckfamilien überzeugend schlägt. |
 
@@ -175,6 +176,80 @@ Wertungen und das Endergebnis sind daher zusätzlich zum unmittelbaren
 Diebstahl zu messen. Diese neue Stellung zählt nicht zu den historischen 80.
 
 ### 2. Gemeinsame Planwahl und lineare Bewertung
+
+#### Arbeitsstand nach den ersten Versuchen
+
+**Schritt 1 ist lokal auf `main`.** Die reguläre Corporation führt ihre
+gewohnte Planwahl aus. In vier wiederholt gespielten Kontrollabschnitten
+mit insgesamt 604 Corp-Entscheidungen je Stand waren ohne Erfassung alle
+Befehle und Zustandsprüfsummen gleich. Die mittlere Entscheidungszeit
+betrug vorher 13,56 und anschließend 13,47 ms. Speicher, Webserver und
+eingeschaltete Diagnose wurden dabei nicht verglichen.
+
+**Schritt 2 ist im separaten Simulator erprobt.** Die vier Aufgaben
+Wertung, Fort, Verteidigung und Wirtschaft haben einen gemeinsamen
+linearen Vergleich für belegte Endstellungen. Die [Auswertung aller
+bereits besuchten Folgen](corp-linear-evaluation.md#was-zusätzliche-folgen-wirklich-ändern)
+zeigt fünf andere Spitzengruppen bei 410 vollständig auswertbaren
+Vergleichen. Die [Schutzsuche](corp-linear-evaluation.md#einen-credit-gegen-eine-unbekannte-karte-abwägen)
+erklärt die nächste offene Grenze. Der Wert des sicheren Credits ist
+nachrechenbar. Für den Nutzen der unbekannten Karte fehlt die Schätzung.
+
+Die lokalen Berichte `docs/Berichte/DOT-001/Weiterarbeit.md` und
+`docs/Berichte/DOT-001/Entscheidungen.html` führen von der Entscheidung
+zu den Einzelbelegen. A bezeichnet die reguläre Corp, B die deterministische
+Versuchsreferenz. Ein Wechsel gegenüber B belegt keine Verbesserung
+gegenüber A. Die bisherigen Versuche bleiben von beiden getrennt.
+
+**Nächste Schritte in dieser Reihenfolge**
+
+1. Die erste Gegenprobe mit einem messbaren Ende je Einstieg und
+   [bestätigtem Agendaanschluss](corp-decision-diagnostics.md#agenda-nach-dem-eigenen-ice)
+   bei 24 Übergängen auf Gegenfälle mit konkurrierenden Abschlüssen
+   erweitern. Auch zuvor vorhandene, jetzt verlorene
+   Enden und die Wirkung einer umgekehrten Besuchsreihenfolge ausweisen.
+   Die Kosten der Fachprüfung und der eigentlichen Projektion getrennt messen.
+2. Für Geld gegen Ziehen Merkmale zum Zeitpunkt vor dem Klick festlegen.
+   Verbleibende Zeit, Handplatz, bezahlbarer Schutz, alternative Verwendung
+   und Kosten bis zum nächsten Zugriff getrennt prüfen. Den späteren Fund
+   und die tatsächlich gespielte Folge nur zur Kontrolle verwenden.
+   Ein offener Weg darf keinen erfundenen Preis erhalten.
+3. Das Ziel eines ICE mit der erreichbaren Agenda und dem gemeinsamen
+   Verteidigungsbudget verbinden. 70/69 kontrolliert den Ort, 24/27 die
+   Kopie und 67/326 den Unterschied zwischen direktem Einbau und Aufbau.
+   Erst nach einer nachweislich anderen erreichbaren Wirkung die
+   [Gewichte](corp-linear-evaluation.md#entwurf-der-linearen-bewertung)
+   ändern. Die [Gefährdung am Ende der Folge](corp-linear-evaluation.md#was-ein-lernender-bewerter-unterscheiden-kann)
+   als zusätzliches Merkmal ohne Einfluss auf die Wahl erproben.
+4. Eine einzige vorab festgelegte Variante auf neuen Entwicklungsstarts
+   frei spielen lassen. Wahl, Neuprüfung, Ausführung, Zeit und Sieger
+   zusammen messen. Den unabhängigen Testsatz bis zur Entscheidung über
+   den [neuen Pilotversuch](#3-einen-neuen-pilotversuch-vorbereiten)
+   unangetastet lassen.
+
+**Gegenprobe bei genau 24 Projektionen.** Je sieben Einstiege bei
+24/27 und 67/326 wurden in fünf Verfahren mit jeweils normaler und
+umgekehrter Besuchsreihenfolge verglichen. Die Bewertung blieb B.
+Nur den Agendaeinbau vor Geld zu schieben verringerte die Abdeckung
+von sechs auf fünf bzw. von vier auf einen Einstieg. Wer je Einstieg
+zunächst die erste Folge abschließt, erreicht in beiden Fällen sieben
+messbare Enden. Bei 24/27 gewinnt dann Crystal Wall die Auswahl,
+obwohl die eigene Agenda in beiden ICE-Vorschauen fehlt. Die Corp
+verliert 6 zu 9. Wird je Einstieg zuerst die frisch bestätigte eigene
+Agenda verfolgt, gewinnt Wall of Static mit 14 vor 8. Die Corp gewinnt
+wie in B 10 zu 0. Bei 67/326 wird die Agenda direkt eingebaut. Beide
+Verläufe gewinnt die Corp. Die Befehle bleiben je Verfahren auch bei
+umgekehrter Besuchsreihenfolge gleich.
+
+Das Vorziehen des eigenen Projekts verdrängt gegenüber der bisherigen
+Reihenfolge ein bzw. drei andere gemessene Enden. Insgesamt beruhen die
+20 Verläufe mit 6.368 Aktionen auf zwei ausgewählten Stellungen.
+Die ursprüngliche Suche bleibt
+unverändert. Für die nächste Kontrolle die
+[Verteilung je Einstieg](corp-decision-diagnostics.md#wie-die-24-schritte-verteilt-sind)
+und die Neuprüfung des tatsächlichen Empfängers gemeinsam ausweisen.
+
+#### Nachweise der einzelnen Arbeitsschritte
 
 **Erster Schritt umgesetzt.** Die [Entscheidungsdiagnose](corp-decision-diagnostics.md)
 zeigt die erfassten Ausschlüsse, die Suche, die einzelnen Wertbeiträge,
