@@ -1001,6 +1001,13 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
         .click();
       const lobby = joiner.page.getByTestId("start-lobby");
       await expect(lobby).toContainText("gewinnst du die Matchserie");
+      const result = page.getByRole("dialog");
+      await expect(result).toContainText("Dein Gegenüber wartet");
+      await joiner.page.goto("about:blank");
+      await expect(result).not.toContainText("Dein Gegenüber wartet");
+      await expect(result.getByRole("button", { name: "Nächstes Serienspiel" })).toBeVisible();
+      await joiner.page.goto(BASE_URL);
+      await expect(lobby).toContainText("gewinnst du die Matchserie");
       await expect(
         lobby.getByRole("button", { name: "Matchserie aufgeben" }),
       ).toBeVisible();

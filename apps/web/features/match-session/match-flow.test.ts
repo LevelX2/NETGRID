@@ -873,6 +873,7 @@ describe("shared HTTP and WebSocket view ordering", () => {
   });
   it.each([
     ["host_timeout", de.Notices.lobbyHostTimedOut],
+    ["series_abandoned", de.Notices.seriesAbandoned],
     ["series_timeout", de.Notices.seriesWonByTimeout],
     ["series_forfeit", de.Notices.seriesWonByForfeit],
   ] as const)("explains %s when returning the waiting player to setup", (reason, message) => {

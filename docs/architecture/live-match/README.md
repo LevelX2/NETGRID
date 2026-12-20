@@ -250,15 +250,24 @@ ihre Wertung. Die Kontostatistik zählt weder eine gewonnene, verlorene
 noch eine unentschiedene Serie. Ein späterer Beitritt oder eine Aufgabe
 kann das Ergebnis nicht mehr ändern.
 
-Erst die erste erfolgreiche Anforderung des nächsten Spiels zwischen zwei
-Menschen startet eine Frist von fünf Minuten. Der Server speichert den
-Zeitpunkt als `seriesJoinDeadline` am wartenden Folgespiel und zeigt ihn am
-vorherigen Ergebnis als `waitingUntil`. Dieser Termin ersetzt in diesem
-Wartezustand die Rückkehrfrist des Gastgebers. Ein erneuter Aufruf, ein
-Verbindungswechsel oder ein Neustart verschiebt ihn nicht. Ein rechtzeitiger
-Beitritt hebt die Frist auf. Ab dem Termin kann der andere Spieler nicht
-mehr beitreten und der wartende Spieler gewinnt die Serie durch
-Nichterscheinen (`no_show`).
+Beim Öffnen des Folgespiels beginnt eine Beitrittsfrist von fünf Minuten.
+Der Server speichert sie als `seriesJoinDeadline` am wartenden Folgespiel
+und zeigt sie am vorherigen Ergebnis als `waitingUntil`. Nur wer im
+Folgespiel verbunden wartet, kann durch Nichterscheinen gewinnen (`no_show`).
+Ein erneuter Abruf oder eine doppelte Anmeldung verlängert die Frist nicht.
+
+Verliert der Wartende die Verbindung, entfällt der bisherige Termin.
+Ist noch jemand im vorherigen Ergebnis online, läuft keine Offline-Frist.
+Ist die letzte Verbindung in beiden Ansichten getrennt, gilt die gemeinsame
+Frist von fünf Minuten auch für das reservierte Folgespiel. Der Server
+speichert `offlineDeadline` dann am Folgespiel. Beim Neustart bleibt diese
+Frist erhalten. Ohne gespeicherte Offline-Frist beginnt sie beim Neustart.
+Nach Ablauf endet die Serie ohne Gesamtsieger. Das reservierte Spiel wird
+ohne Wertung abgebrochen (`series_abandoned`).
+
+Wer sich vor Ablauf in der Wartelobby verbindet, erhält wieder volle fünf
+Minuten. Das gilt auch, wenn der andere Spieler inzwischen die Warteposition
+übernimmt. Sobald beide das Folgespiel erreicht haben, endet die Wartephase.
 
 Mit `scope: "between_games"` am Endpunkt `forfeit` kann ein Spieler im
 Ergebnis oder beim Warten die Matchserie aufgeben. Der Server sperrt zuerst

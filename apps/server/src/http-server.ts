@@ -378,25 +378,24 @@ export class NetgridRealtimeServer {
           match.series?.offlineDeadline ??
           match.seriesJoinDeadline ??
           match.hostReturnDeadline;
-        if (Boolean(deadline) !== this.lobbyTimers.has(match.matchId))
+        if (deadline || this.lobbyTimers.has(match.matchId))
           this.scheduleLobbyTimeout(
             match.matchId,
             deadline,
-            match.series?.offlineDeadline
-              ? "offline"
-              : match.seriesJoinDeadline
-                ? "join"
-                : "host",
+            match.status === "pending" && match.series?.previousMatchId
+              ? "join"
+              : match.series?.offlineDeadline ? "offline" : "host",
           );
       },
     );
-    void this.service.listLobbyDeadlines().then((lobbies) => {
-      for (const { matchId, deadline, seriesWait } of lobbies)
-        this.scheduleLobbyTimeout(
-          matchId,
-          deadline,
-          seriesWait ? "join" : "host",
-        );
+    void this.service.listLobbyDeadlines().then(async (lobbies) => {
+      for (const { matchId, deadline, seriesWait } of lobbies) {
+        if (!this.stopWatchingLobbies) return;
+        if (seriesWait) {
+          if (deadline) this.scheduleLobbyTimeout(matchId, deadline, "join");
+          await this.service.restoreSeriesWait(matchId);
+        } else if (deadline) this.scheduleLobbyTimeout(matchId, deadline, "host");
+      }
     });
     // After a restart no socket has survived. Preserve an existing deadline
     // and start a fresh grace period only for a previously connected pair.
@@ -890,6 +889,7 @@ export class NetgridRealtimeServer {
       payload.side,
       payload.sessionToken,
       true,
+      (change) => this.broadcastLifecycle(change),
     );
     if ("error" in connected) {
       if (connected.assignedSide) {
@@ -912,7 +912,10 @@ export class NetgridRealtimeServer {
 
     if (socket.readyState !== WebSocket.OPEN) {
       if (!this.connection(payload.matchId, payload.side))
-        await this.service.setConnected(payload.matchId, payload.side, payload.sessionToken, false);
+        await this.service.setConnected(
+          payload.matchId, payload.side, payload.sessionToken, false,
+          (change) => this.broadcastLifecycle(change),
+        );
       return;
     }
     const bySide =
@@ -1171,6 +1174,7 @@ export class NetgridRealtimeServer {
       context.side,
       context.sessionToken,
       false,
+      (change) => this.broadcastLifecycle(change),
     );
     if ("error" in disconnected || this.connection(context.matchId, context.side))
       return;

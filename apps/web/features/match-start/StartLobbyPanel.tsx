@@ -159,7 +159,8 @@ export function StartLobbyPanel({
     lobby.matchStatus === "forfeited" ||
     lobby.matchStatus === "finished";
   const isHost = selfPlayer === "player_a";
-  const exitLabel = lobby.seriesJoinDeadline
+  const seriesWait = lobby.seriesJoinDeadline || lobby.seriesWaitPaused;
+  const exitLabel = seriesWait
     ? t("forfeitSeries")
     : isHost
       ? t("cancelMatch")
@@ -169,7 +170,7 @@ export function StartLobbyPanel({
     (lobby.matchStatus === "ready_check" || lobby.matchStatus === "countdown"),
   );
   const canInvite =
-    !lobby.seriesJoinDeadline &&
+    !seriesWait &&
     isHost &&
     !lobby.isPublic &&
     lobby.matchStatus === "pending";
@@ -554,7 +555,7 @@ export function StartLobbyPanel({
         </>
       ) : (
         <>
-          {!lobby.seriesJoinDeadline && (
+          {!seriesWait && (
             <p className="muted">
               {lobby.pendingDeckHandshake?.presentation.code ===
               "lobby_waiting_for_participant_deck"

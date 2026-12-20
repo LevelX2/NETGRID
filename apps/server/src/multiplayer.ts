@@ -807,7 +807,7 @@ export type MultiplayerStorage = {
     matchIds: readonly string[],
   ): Promise<MatchStartupReconciliationMetadata[]>;
   listSeriesIntermissions?(): Promise<{ matchId: string; deadline: string | null }[]>;
-  listLobbyDeadlines?(): Promise<{ matchId: string; deadline: string; seriesWait: number }[]>;
+  listLobbyDeadlines?(): Promise<{ matchId: string; deadline: string | null; seriesWait: number }[]>;
   listOpenMatchCandidates?(): Promise<StoredMatch[]>;
   listPublicMatchCandidates?(): Promise<StoredMatch[]>;
   listPublicMatchSummaries?(): Promise<PublicMatchListCandidate[]>;
@@ -1018,6 +1018,7 @@ export type SafeErrorPayload = {
 
 export type CreateMatchResult = {
   seriesJoinDeadline?: string;
+  seriesWaitPaused?: true;
   seriesGame?: NonNullable<ApiSidePayload["seriesGame"]>;
   cardOrders?: NonNullable<ApiSidePayload["cardOrders"]>;
   opponentStatus: ApiSidePayload["opponentStatus"];
@@ -1046,6 +1047,7 @@ export type CreateMatchResult = {
 
 export type JoinMatchResult = {
   seriesJoinDeadline?: string;
+  seriesWaitPaused?: true;
   seriesGame?: NonNullable<ApiSidePayload["seriesGame"]>;
   cardOrders?: NonNullable<ApiSidePayload["cardOrders"]>;
   opponentStatus: ApiSidePayload["opponentStatus"];
@@ -1850,6 +1852,7 @@ export class MultiplayerService {
         ...(lobbyPayload.playerClock
           ? { playerClock: lobbyPayload.playerClock }
           : {}),
+        ...(lobbyPayload.seriesWaitPaused && { seriesWaitPaused: true as const }),
         ...(lobbyPayload.startLobby ? { lobby: lobbyPayload.startLobby } : {}),
       };
     }
@@ -2276,7 +2279,6 @@ export class MultiplayerService {
         record.lobbyPinVerifier,
       );
       series.nextMatchId = next.matchId;
-      this.liveSeriesSeats.delete(matchId);
       delete series.offlineDeadline;
       if (next.seriesJoinDeadline) {
         series.waitingUntil = next.seriesJoinDeadline;
@@ -2315,6 +2317,8 @@ export class MultiplayerService {
       (candidate) => candidate.side === side,
     );
     if (!side || this.hostTimedOut(record.match)) return undefined;
+    const paused = this.lobbyPauseError(record.match);
+    if (paused) return { error: paused };
 
     const now = this.now();
     const sessionToken = generateToken();
@@ -2337,8 +2341,6 @@ export class MultiplayerService {
         invitation?.allowedSide !== side
       )
         return undefined;
-      const paused = this.lobbyPauseError(record.match);
-      if (paused) return { error: paused };
       invitation.usedAt = now;
       record.sessions.push({
         sessionId: randomId("session"),
@@ -2356,8 +2358,7 @@ export class MultiplayerService {
           ...record.match.participantPortraits,
           player_b: input.portraitId,
         };
-      record.match.status = "active";
-      delete record.match.seriesJoinDeadline;
+      this.activateJoinedGame(record);
     }
     record.tokens.push(
       this.tokenRecord(
@@ -2703,8 +2704,7 @@ export class MultiplayerService {
         };
       }
     } else {
-      record.match.status = "active";
-      delete record.match.seriesJoinDeadline;
+      this.activateJoinedGame(record);
     }
     record.match.matchVersion += 1;
     record.match.updatedAt = now;
@@ -2738,6 +2738,7 @@ export class MultiplayerService {
         ...(lobbyPayload.playerClock
           ? { playerClock: lobbyPayload.playerClock }
           : {}),
+        ...(lobbyPayload.seriesWaitPaused && { seriesWaitPaused: true as const }),
         ...(lobbyPayload.startLobby ? { lobby: lobbyPayload.startLobby } : {}),
       };
     }
@@ -3136,6 +3137,17 @@ export class MultiplayerService {
     });
   }
 
+  private activateJoinedGame(record: StoredMatch) {
+    // When the first player has left, the second may take over the wait.
+    // The game must not start against an empty seat.
+    if (isWaitingSeriesGame(record.match) && !record.match.seriesJoinDeadline)
+      return;
+    record.match.status = "active";
+    delete record.match.seriesJoinDeadline;
+    const previousId = record.match.series?.previousMatchId;
+    if (previousId) this.liveSeriesSeats.delete(previousId);
+  }
+
   private trackSeriesSeat(
     record: StoredMatch,
     session: SessionRecord,
@@ -3144,7 +3156,6 @@ export class MultiplayerService {
     const { matchId, mode, series } = record.match;
     if (mode !== "human_vs_human" || !series) return;
     if (
-      series.nextMatchId ||
       series.status === "finished" ||
       series.status === "abandoned"
     ) {
@@ -3226,11 +3237,11 @@ export class MultiplayerService {
     const records = await this.storage.list?.();
     return (
       records?.flatMap(({ match }) =>
-        match.seriesJoinDeadline
+        isWaitingSeriesGame(match)
           ? [
               {
                 matchId: match.matchId,
-                deadline: match.seriesJoinDeadline,
+                deadline: match.series?.offlineDeadline ?? match.seriesJoinDeadline ?? null,
                 seriesWait: 1,
               },
             ]
@@ -3260,8 +3271,9 @@ export class MultiplayerService {
 
   private lobbyPauseError(match: MatchRecord) {
     if (
-      match.seriesJoinDeadline &&
-      this.lobbyDeadlineDelay(match.seriesJoinDeadline) === 0
+      (match.seriesJoinDeadline && this.lobbyDeadlineDelay(match.seriesJoinDeadline) === 0) ||
+      (isWaitingSeriesGame(match) && match.series?.offlineDeadline &&
+        this.lobbyDeadlineDelay(match.series.offlineDeadline) === 0)
     )
       return safeError(
         "series_finished",
@@ -3305,10 +3317,12 @@ export class MultiplayerService {
     side: Side,
     sessionToken: string,
     connected: boolean,
+    notify?: (change: LifecycleActionResult) => void,
   ): Promise<
     ServicePayload | { error: SafeErrorPayload; assignedSide?: Side }
   > {
-    return this.withMatchLock(matchId, async () => {
+    let pendingId: string | undefined;
+    const view = await this.withMatchLock(matchId, async () => {
       const record = await this.loadConnection(matchId);
       if (!record)
         return {
@@ -3330,6 +3344,13 @@ export class MultiplayerService {
       }
       if (this.hostTimedOut(record.match))
         return { error: safeError("match_terminal", "Die Lobby ist abgelaufen.") };
+      if (isWaitingSeriesGame(record.match)) {
+        const expired = this.lobbyPauseError(record.match);
+        if (connected && expired) return { error: expired };
+        pendingId = matchId;
+      } else if (record.match.series?.status === "between_games") {
+        pendingId = record.match.series.nextMatchId;
+      }
       session.connected = connected;
       session.lastSeenAt = this.now();
       this.trackSeriesSeat(record, session, connected);
@@ -3337,7 +3358,7 @@ export class MultiplayerService {
       const hostPresenceChanged =
         record.match.mode === "human_vs_human" &&
         isCancellableLobbyStatus(record.match.status) &&
-        !record.match.seriesJoinDeadline &&
+        !isWaitingSeriesGame(record.match) &&
         isHostSession(record, session) &&
         (connected
           ? !!record.match.hostReturnDeadline
@@ -3408,6 +3429,25 @@ export class MultiplayerService {
         return this.lobbyPayloadFor(record, side);
       return this.payloadFor(record, side);
     });
+    // Release the socket's lock first. Series transitions always lock the
+    // completed game before its successor, regardless of which socket changed.
+    if (pendingId && !("error" in view)) {
+      const { result, related } = await this.updateAdmission.run(() =>
+        this.updateSeriesWait(pendingId!, "presence"),
+      );
+      if (related) notify?.(related);
+      if (result.ok && pendingId === matchId) {
+        const payload = result.actorPayload.side === side
+          ? result.actorPayload : result.opponentPayload;
+        if (payload) return payload;
+      }
+      if (related?.ok && pendingId !== matchId) {
+        const payload = related.actorPayload.side === side
+          ? related.actorPayload : related.opponentPayload;
+        if (payload) return payload;
+      }
+    }
+    return view;
   }
 
   async setPlayerClockPresence(
@@ -3681,7 +3721,7 @@ export class MultiplayerService {
       const activeAiSimulation =
         record.match.mode === "ai_vs_ai" && record.match.status === "active";
       if (
-        record.match.seriesJoinDeadline ||
+        isWaitingSeriesGame(record.match) ||
         (!isCancellableLobbyStatus(record.match.status) && !activeAiSimulation)
       ) {
         return {
@@ -3768,20 +3808,27 @@ export class MultiplayerService {
     player: { side: Side; sessionToken: string },
   ) {
     return this.updateAdmission.run(() =>
-      this.finishSeriesWait(matchId, player),
+      this.updateSeriesWait(matchId, "forfeit", player),
     );
   }
 
   async expireSeriesWait(matchId: string) {
     return this.updateAdmission.runWhenOpen(() =>
-      this.finishSeriesWait(matchId),
+      this.updateSeriesWait(matchId, "timeout"),
+    );
+  }
+
+  async restoreSeriesWait(matchId: string) {
+    return this.updateAdmission.runWhenOpen(() =>
+      this.updateSeriesWait(matchId, "restart"),
     );
   }
 
   // Always lock the completed game before its successor, just like series-next.
   // The pending game has no result of its own. Only the previous series is scored.
-  private async finishSeriesWait(
+  private async updateSeriesWait(
     matchId: string,
+    event: "forfeit" | "timeout" | "presence" | "restart",
     player?: { side: Side; sessionToken: string },
   ): Promise<{
     result: LifecycleActionResult;
@@ -3794,9 +3841,9 @@ export class MultiplayerService {
       },
     } as const;
     const source = await this.mustLoad(matchId);
-    if (!source || (!player && !source.match.seriesJoinDeadline))
+    if (!source || (!player && !isWaitingSeriesGame(source.match)))
       return unavailable;
-    const previousId = source.match.seriesJoinDeadline
+    const previousId = isWaitingSeriesGame(source.match)
       ? source.match.series?.previousMatchId
       : matchId;
     if (!previousId) return unavailable;
@@ -3829,21 +3876,78 @@ export class MultiplayerService {
             },
           } as const;
         }
-        const waiting = pending?.sessions[0];
+        const live = pending && this.liveSeriesSeats.get(pending.match.matchId);
+        const online = pending?.sessions.filter((seat) => live?.has(seat.sessionId)) ?? [];
+        const waiting = online[0] ?? pending?.sessions[0];
         const deadline = pending?.match.seriesJoinDeadline;
+        const offline = pending?.match.series?.offlineDeadline;
         if (
           pending &&
-          (pending.match.status !== "pending" ||
-            !deadline ||
+          (!isWaitingSeriesGame(pending.match) ||
             !waiting ||
             pending.match.series?.seriesId !== series.seriesId ||
-            pending.match.series.previousMatchId !== previousId ||
-            pending.sessions.length !== 1)
+            pending.match.series.previousMatchId !== previousId)
         )
           return unavailable;
 
-        const expired = !!deadline && this.lobbyDeadlineDelay(deadline) === 0;
-        if (!player && !expired) return unavailable;
+        const abandoned = !!offline && !this.lobbyDeadlineDelay(offline);
+        const expired = !!deadline && !this.lobbyDeadlineDelay(deadline) &&
+          online.length === 1;
+        if (!abandoned && !expired && !player) {
+          if (!pending || !waiting || !pending.match.series) return unavailable;
+          // A stale timer must never restart or stop a newer wait.
+          if (event === "timeout" && (!deadline || this.lobbyDeadlineDelay(deadline)))
+            return unavailable;
+          const now = this.now();
+          const bothHere = online.length === 2;
+          const joinUntil = online.length === 1
+            ? deadline ?? new Date(Date.parse(now) + SERIES_JOIN_MS).toISOString()
+            : undefined;
+          const offlineUntil = !online.length && !this.liveSeriesSeats.has(previousId)
+            ? offline ?? new Date(Date.parse(now) + SERIES_OFFLINE_MS).toISOString()
+            : undefined;
+          if (!bothHere && joinUntil === deadline && offlineUntil === offline)
+            return unavailable;
+
+          if (joinUntil) pending.match.seriesJoinDeadline = joinUntil;
+          else delete pending.match.seriesJoinDeadline;
+          if (offlineUntil) pending.match.series.offlineDeadline = offlineUntil;
+          else delete pending.match.series.offlineDeadline;
+          if (bothHere) {
+            pending.match.status = "active";
+            this.liveSeriesSeats.delete(previousId);
+            this.syncPlayerClock(pending, now);
+          }
+          pending.match.matchVersion += 1;
+          pending.match.updatedAt = now;
+          await this.persist(pending);
+
+          const result = this.lifecycleResultFor(pending, waiting.side);
+          if (series.waitingUntil === joinUntil) return { result };
+          if (joinUntil) series.waitingUntil = joinUntil;
+          else delete series.waitingUntil;
+          previous.match.matchVersion += 1;
+          previous.match.updatedAt = now;
+          await this.persist(previous);
+          return {
+            result,
+            related: this.lifecycleResultFor(previous, previous.sessions[0]!.side),
+          };
+        }
+        if (abandoned && pending && waiting) {
+          series.status = "abandoned";
+          delete series.waitingUntil;
+          this.liveSeriesSeats.delete(previousId);
+          previous.match.matchVersion += 1;
+          previous.match.updatedAt = this.now();
+          await this.persist(previous);
+          this.terminalizeLifecycle(pending, "cancelled", "series_abandoned", waiting.side);
+          await this.persist(pending);
+          const completed = this.lifecycleResultFor(previous, previous.sessions[0]!.side);
+          const lobby = this.lifecycleResultFor(pending, waiting.side);
+          if (player) return unavailable;
+          return { result: lobby, related: completed };
+        }
         const loser =
           expired && pending?.match.series && waiting
             ? oppositeSeriesPlayer(
@@ -3856,6 +3960,7 @@ export class MultiplayerService {
         const previousSide = sideForPlayerSlot(previous, loser);
         const pendingSide = pending && sideForPlayerSlot(pending, loser);
         if (!previousSide || (pending && !pendingSide)) return unavailable;
+        this.liveSeriesSeats.delete(previousId);
         series.forfeitedBy = loser;
         if (expired) series.noShow = true;
         series.status = "finished";
@@ -3876,7 +3981,9 @@ export class MultiplayerService {
           pendingSide,
         );
         await this.persist(pending);
-        const lobby = this.lifecycleResultFor(pending, waiting.side);
+        const lobby = this.lifecycleResultFor(
+          pending, player && matchId !== previousId ? player.side : waiting.side,
+        );
         return previousId === matchId
           ? { result: completed, related: lobby }
           : { result: lobby, related: completed };
@@ -6636,6 +6743,7 @@ export class MultiplayerService {
     reason:
       | "cancel"
       | "host_timeout"
+      | "series_abandoned"
       | "series_timeout"
       | "series_forfeit"
       | "leave",
@@ -6645,6 +6753,7 @@ export class MultiplayerService {
     this.clearCountdown(record);
     delete record.match.hostReturnDeadline;
     delete record.match.seriesJoinDeadline;
+    if (record.match.series) delete record.match.series.offlineDeadline;
     this.liveSeriesSeats.delete(record.match.matchId);
     record.match.status = status;
     delete record.match.winner;
@@ -7113,6 +7222,9 @@ export class MultiplayerService {
       matchVersion: record.match.matchVersion,
       isPublic: record.match.isPublic,
       side,
+      ...(isWaitingSeriesGame(record.match) && !record.match.seriesJoinDeadline && {
+        seriesWaitPaused: true as const,
+      }),
       ...(record.match.seriesJoinDeadline && {
         seriesJoinDeadline: record.match.seriesJoinDeadline,
       }),
@@ -8251,6 +8363,7 @@ function assignedStandardDeckRef(
 function matchResponseIdentity(payload: ServicePayload) {
   return {
     opponentStatus: payload.opponentStatus,
+    ...(!isSidePayload(payload) && payload.seriesWaitPaused && { seriesWaitPaused: true as const }),
     ...(!isSidePayload(payload) && payload.seriesJoinDeadline && { seriesJoinDeadline: payload.seriesJoinDeadline }),
     ...(isSidePayload(payload) && payload.seriesGame && { seriesGame: payload.seriesGame }),
     ...(isSidePayload(payload) && payload.cardOrders && { cardOrders: payload.cardOrders }),
@@ -8347,6 +8460,11 @@ function isSeriesGameCompleteForNext(record: StoredMatch): boolean {
     record.lifecycleResult?.reason === "forfeit" &&
     Boolean(record.lifecycleResult.winnerSide)
   );
+}
+
+function isWaitingSeriesGame(match: MatchRecord) {
+  return match.status === "pending" && match.mode === "human_vs_human" &&
+    !!match.series?.previousMatchId;
 }
 
 function isCancellableLobbyStatus(status: MatchStatus): boolean {

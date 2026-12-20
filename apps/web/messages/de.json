@@ -2895,6 +2895,7 @@
     "simulationCancelled": "Simulation abgebrochen. Der letzte echte Spielzustand bleibt sichtbar; es wurde kein Sieger erzeugt.",
     "lobbyCancelled": "Lobby abgebrochen.",
     "betweenGamesConfirm": "Dein Gegenüber gewinnt die Matchserie. Die bisherigen Spielergebnisse bleiben erhalten. Ungespielte Partien zählen nicht.",
+    "seriesAbandoned": "Die Matchserie endet ohne Gesamtsieger. Beide Spieler waren fünf Minuten offline. Die bisherigen Spiele bleiben gewertet.",
     "seriesWonByTimeout": "Du hast die Matchserie gewonnen. Dein Gegenüber ist nicht innerhalb von fünf Minuten zum nächsten Spiel erschienen.",
     "seriesWonByForfeit": "Du hast die Matchserie gewonnen. Dein Gegenüber hat aufgegeben.",
     "lobbyHostTimedOut": "Die Lobby wurde beendet, weil der Gastgeber nicht innerhalb von fünf Minuten zurückgekehrt ist.",
