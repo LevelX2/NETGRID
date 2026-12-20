@@ -10,6 +10,7 @@ import {
   MECHANIC_SMOKE_DECKS,
   putCorpRootInRemote,
 } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { chronicleCorpusTitles } from "../../../../tests/fixtures/card-title";
 import corpus from "../../app/__fixtures__/chronicle-localization-corpus.json";
 import {
   chronicleStartTurnEffectGroupFromEvent,
@@ -63,7 +64,10 @@ describe.each(["de", "en", "fr"] as const)(
           translate: t,
           turnSide: row.payload.actor,
           omitTurnActorPrefix: true,
-          cardPresentationsById: corpus.catalogs[row.catalog],
+          cardPresentationsById: {
+            ...chronicleCorpusTitles(locale),
+            ...corpus.catalogs[row.catalog],
+          },
         } as unknown as Omit<ChronicleContext, "side">;
         const items =
           row.kind === "event"
