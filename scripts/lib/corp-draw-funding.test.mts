@@ -133,6 +133,53 @@ test("one-click funding uses the deck population, not the next card or its obser
     },
   );
   await t.test(
+    "reprices the same offers with optional operation income and forced discards",
+    () => {
+      const [early, late] = comparisons;
+      assert(early && late);
+      const a = early.income,
+        b = late.income;
+      assert(a.status === "known" && b.status === "known");
+      assert.equal(a.change, 0);
+      assert.equal(a.quoted, 46);
+      assert.equal(
+        a.cases.reduce((count, row) => count + row.copies, 0),
+        7,
+      );
+      assert(a.cases.every((row) => row.gain === 0));
+      assert.equal(b.quoted, 43);
+      assert.equal(b.cashOnly.margin, -6);
+      assert.equal(b.preference, "gain_credit");
+      assert(Math.abs(b.margin + 6 - (3 * 9 + 3 * 3) / 43) < 1e-9);
+      assert(Math.abs(b.withoutThreat.margin - b.margin) < 1e-9);
+      const played = b.cases.map((row) => {
+        assert(row.status === "known" && row.choice.status === "known");
+        const best = row.choice.leaders[0]!;
+        const route = row.options[best.index]!;
+        assert(
+          route.lane === "play_operation" && route.price.status === "expected",
+        );
+        return [
+          row.copies,
+          row.net,
+          row.gain,
+          route.price.weight,
+          route.price.holdRequiresDiscard,
+        ];
+      });
+      assert.deepEqual(
+        played.sort((x, y) => Number(x[1]) - Number(y[1])),
+        [
+          [3, 1, 3, 42 * 41, 42 * 41],
+          [3, 2, 9, 42, 0],
+        ],
+      );
+      assert(
+        !JSON.stringify([...inputs.values()]).includes("holdRequiresDiscard"),
+      );
+    },
+  );
+  await t.test(
     "a single unknown legal continuation blocks the price even alongside a measured one",
     () => {
       const row = comparisons[0]!.linear;

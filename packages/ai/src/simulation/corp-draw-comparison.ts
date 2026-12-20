@@ -1,4 +1,11 @@
 import type { CorpTurnForecast, CorpTurnStep } from "@netgrid/engine";
+import type { PlayerView } from "@netgrid/shared";
+import {
+  compareIncome,
+  drawnIncome,
+  type IncomeCase,
+  type Redraw,
+} from "./corp-draw-income";
 import { agendaOfferBehindIce } from "../plans/corp-agenda-after-ice";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import type { ordinaryDrawSamples } from "./corp-draw-samples";
@@ -78,6 +85,14 @@ function money(
     cash.view.own.stackOrRdCount !== view.own.stackOrRdCount
   )
     return unavailable("credit_effect");
+  return afterCash(project, cash, inHand);
+}
+
+function afterCash(
+  project: DrawProject,
+  cash: Extract<CorpTurnStep, { known: true }>,
+  inHand: boolean,
+): Path {
   if (!inHand) return finish(project, cash);
   const moves = cash.continuations.filter(
     (a) =>
@@ -98,35 +113,72 @@ function money(
     : missingAgenda(project, cash.view.own.clicks, cash.runnerWindow);
 }
 
-function installs({ input, forecast }: Branch, source: string, site: string) {
-  return input.legalActions.filter(
+function installs(view: PlayerView, source: string, site: string) {
+  return view.legalActions.filter(
     (a) =>
       a.type === "install_card" &&
       a.source === source &&
       a.payload?.serverId === site &&
-      a.expiresAtStateVersion === forecast.version,
+      a.expiresAtStateVersion === view.stateVersion,
   );
 }
 
 function keep(
   project: DrawProject,
-  branch: Branch,
-  id: string,
+  view: PlayerView,
+  forecast: CorpTurnForecast,
+  id: string | undefined,
   inHand: boolean,
 ): Path {
-  const drawn = { id, installedAt: null };
-  const clicks = branch.input.playerView.own.clicks;
-  if (!inHand)
-    return assessDrawWindow(project, branch.forecast.wait(), clicks, drawn);
-  const offers = installs(branch, project.agenda, project.target);
+  const drawn = id ? { id, installedAt: null } : undefined;
+  const clicks = view.own.clicks;
+  if (!inHand) return assessDrawWindow(project, forecast.wait(), clicks, drawn);
+  const offers = installs(view, project.agenda, project.target);
   if (offers.length > 1) return unavailable("ambiguous_agenda");
   return offers.length
     ? {
-        ...finish(project, branch.forecast.start(offers[0]!.actionId), drawn),
-        hold: remainingAgendaInHq(project, branch.forecast.wait(), clicks)
-          .linear,
+        ...finish(project, forecast.start(offers[0]!.actionId), drawn),
+        hold: remainingAgendaInHq(project, forecast.wait(), clicks).linear,
       }
-    : missingAgenda(project, clicks, branch.forecast.wait());
+    : missingAgenda(project, clicks, forecast.wait());
+}
+
+// The operation has been played before these cards were observed. If keeping
+// the agenda would overflow HQ, price each native discard that retains it.
+function afterRedraw(
+  project: DrawProject,
+  { view, forecast, discard }: Redraw,
+  inHand: boolean,
+) {
+  const { own } = view;
+  if (own.gripOrHq.length !== own.maxHandSize + 1) {
+    const path = keep(project, view, forecast, undefined, inHand);
+    return drawOptions("play_operation", path, path.hold);
+  }
+  const options = discard(inHand ? project.agenda : undefined).flatMap(
+    (window) => {
+      if (!inHand)
+        return drawOptions(
+          "play_operation",
+          assessDrawWindow(project, window, own.clicks),
+        );
+      const { linear } = remainingAgendaInHq(project, window, own.clicks);
+      return drawOptions("play_operation", { status: "reached", linear });
+    },
+  );
+  if (inHand) {
+    const offers = installs(view, project.agenda, project.target);
+    if (offers.length > 1)
+      return drawOptions("play_operation", unavailable("ambiguous_agenda"));
+    if (offers.length)
+      options.push(
+        ...drawOptions(
+          "play_operation",
+          finish(project, forecast.start(offers[0]!.actionId)),
+        ),
+      );
+  }
+  return options;
 }
 
 function install(
@@ -135,7 +187,7 @@ function install(
   id: string,
   inHand: boolean,
 ): Path {
-  const offers = installs(branch, id, project.target).filter(
+  const offers = installs(branch.input.playerView, id, project.target).filter(
     (a) => a.payload?.placement === "ice",
   );
   if (!offers.length) return absent();
@@ -228,6 +280,8 @@ export function compareDrawWindows(
   let copiesSeen = 0;
   const definitions = new Set<number>();
   const groups: Parameters<typeof priceProtectionDraw>[2][number][] = [];
+  const operations: IncomeCase[] = [];
+  const play = (path: Path) => drawOptions("play_operation", path, path.hold);
   const cases = samples.flatMap(
     ({ branch, id, definitionId, copies, isIce }) => {
       if (
@@ -250,11 +304,22 @@ export function compareDrawWindows(
         throw Error("corp_draw:sample_binding");
       definitions.add(definitionId);
       const withoutIce: Path = branch
-        ? keep(project, branch, id, inHand)
+        ? keep(project, branch.input.playerView, branch.forecast, id, inHand)
         : unavailable("draw_boundary");
       const options = drawOptions("keep", withoutIce, withoutIce.hold);
       groups.push({ definitionId, copies, options });
-      if (!isIce) return [];
+      if (!isIce) {
+        if (branch) {
+          const income = drawnIncome(
+            branch,
+            id,
+            (step) => play(afterCash(project, step, inHand)),
+            (result) => afterRedraw(project, result, inHand),
+          );
+          if (income) operations.push({ definitionId, copies, ...income });
+        }
+        return [];
+      }
       const withIce: Path = branch
         ? install(project, branch, id, inHand)
         : unavailable("draw_boundary");
@@ -294,6 +359,11 @@ export function compareDrawWindows(
     }
     return counts;
   }
+  const linear = priceProtectionDraw(
+    view.own.stackOrRdCount,
+    drawOptions("credit", credit, credit.hold),
+    groups,
+  );
   return {
     index: input.actionNumber,
     version: view.stateVersion,
@@ -303,11 +373,8 @@ export function compareDrawWindows(
     credit: facts(credit),
     otherCards:
       view.own.stackOrRdCount - cases.reduce((n, c) => n + c.copies, 0),
-    linear: priceProtectionDraw(
-      view.own.stackOrRdCount,
-      drawOptions("credit", credit, credit.hold),
-      groups,
-    ),
+    linear,
+    income: compareIncome(linear, operations),
     counts: tally("accessReduction"),
     reservedCounts: tally("reservedAccessReduction"),
     cases,

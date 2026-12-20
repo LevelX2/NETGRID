@@ -21,7 +21,7 @@ Das Haupttraining bleibt zurückgestellt.
 
 | Entscheidung | Nächster Nachweis |
 | --- | --- |
-| Was steht jetzt an? | Die [lineare Rechnung für Geld und Ziehen](corp-decision-diagnostics.md#geld-und-ziehen-linear-bewerten) läuft im Simulator neben der Zugwahl. Als Nächstes prüfen, wann der sofortige Einsatz einer gezogenen Geldoperation die Empfehlung ändert und wie stark der Abschlag für einen möglichen Runner-Sieg wirkt. |
+| Was steht jetzt an? | Der [Vergleich mit Geldoperationen](corp-decision-diagnostics.md#gezogene-geldoperationen-bewerten) läuft neben der Zugwahl. Als Nächstes bei beiden Einstiegen denselben zusätzlichen Geldklick zulassen und prüfen, wann der bisherige Wert eines freien Klicks die Empfehlung verändert. |
 | Wann lohnt sich Training? | Wenn ein [neuer Pilotversuch](#3-einen-neuen-pilotversuch-vorbereiten) genügend tatsächlich bewertbare Vergleiche mit Gewinnen und Verlusten liefert. |
 | Wann lohnt sich der Einsatz? | Wenn der Zusatz in [freien Partien](#5-spielstärke-unabhängig-prüfen) sowohl die deterministische Versuchsreferenz als auch die reguläre Corp auf neuen Deckfamilien überzeugend schlägt. |
 
@@ -269,11 +269,13 @@ Gleichstandsregel. Welche Wahl die Partie verbessert, bleibt offen.
    und mittelt über den bekannten Deckbestand. Geld, Behalten und Einbau
    verwenden dasselbe Budget für Verteidigung und Wertung. Bei acht
    Credits und drei Klicks lohnen sich trotz sieben lokal bezahlbarer
-   ICE keine Einbauten, bei zwölf Credits sieben. Für die nächste Probe
-   die beste legale Verwendung einer sofort zahlenden Operation ergänzen
-   und die Empfehlung mit und ohne den Abschlag von 238 vergleichen.
-   Der übrige Nutzen gezogener Karten bleibt offen. Die reguläre KI und
-   die Gewichte bleiben bis zur Auswertung unverändert.
+   ICE keine Einbauten, bei zwölf Credits sieben. Das [Ausspielen einer
+   gezogenen Geldoperation](corp-decision-diagnostics.md#gezogene-geldoperationen-bewerten)
+   kann die Wahl zugunsten des Ziehens ändern. In den beiden untersuchten
+   Stellungen von `dev01` bleibt Geld vorn. Bei leerer Kasse ist ein
+   fehlender Credit sechs Punkte wert, ein ungenutzter Klick drei.
+   Vor einer Änderung der Gewichte die erreichbare Verwendung dieses
+   Klicks auf beiden Wegen vergleichen. Die reguläre KI bleibt unverändert.
    70/69 kontrolliert den Ort, 24/27 die
    Kopie und 67/326 den Unterschied zwischen direktem Einbau und Aufbau.
    Erst nach einer nachweislich anderen erreichbaren Wirkung die

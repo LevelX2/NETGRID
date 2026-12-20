@@ -5,7 +5,8 @@ import {
   getPlayerView,
 } from "@netgrid/engine";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
-import type { AiDecisionInput, GameState } from "@netgrid/shared";
+import type { AiDecisionInput, GameState, LegalAction } from "@netgrid/shared";
+import { incomeOutcomes } from "./corp-draw-income-outcomes";
 import { buildAiDecisionInputDto } from "../input-dto";
 import { assertAiInputIsSideSafe } from "./side-safe-input";
 
@@ -139,7 +140,12 @@ export function ordinaryDrawSamples(
       profileId: input.profileId,
     });
     if (!assertAiInputIsSideSafe(fresh)) throw Error("corp_draw:unsafe");
-    return { input: fresh, forecast: createCorpTurnForecast(next) };
+    return {
+      input: fresh,
+      forecast: createCorpTurnForecast(next),
+      redraw: (operation: LegalAction, count: number) =>
+        incomeOutcomes(next, operation, count),
+    };
   }
   return groups.map(({ id, definitionId, copies, isIce }) => ({
     id,

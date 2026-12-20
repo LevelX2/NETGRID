@@ -653,10 +653,10 @@ Vorsprung = Ziehen − Geld
 Die Corp kann eine Agenda in HQ behalten oder am vorgesehenen Fort
 einbauen. Erst wenn die gezogene Karte bekannt wäre, kann sie zusätzlich
 zwischen Behalten und legalem ICE-Einbau wählen. Der Mittelwert umfasst
-auch alle anderen Karten. Sie bleiben in HQ und verändern die Risiken in
-HQ und F&E. Ihr Einsatz etwa als Geldoperation bleibt außerhalb dieser
-Rechnung. Die Reihenfolge in F&E und das tatsächliche Ziehergebnis
-bleiben unbekannt.
+auch alle anderen Karten. Sie bleiben für diese Kontrollrechnung in HQ
+und verändern die Risiken in HQ und F&E. Die [Erweiterung um Geldoperationen](#gezogene-geldoperationen-bewerten)
+prüft zusätzlich das sofortige Ausspielen. Die echte Reihenfolge in F&E
+und das tatsächliche Ziehergebnis bleiben unbekannt.
 
 Die [Verteidigung](../../../packages/ai/src/corp/defense/corp-agenda-window-risk.ts)
 begrenzt die möglichen Zugriffe auf alle Ziele zusammen durch die Klicks
@@ -692,6 +692,62 @@ allen sieben Fällen. Auch die [Anzahl der HQ-Zugriffe](../../../packages/ai/src
 zählt. Bei einer Agenda für zwei Punkte und einem ICE in HQ sinkt der
 Erwartungswert eines Zugriffs auf einen Punkt. Bei zwei verschiedenen
 Zugriffen bleiben beide Punkte gefährdet.
+
+### Gezogene Geldoperationen bewerten
+
+Der [Einkommensvergleich](../../../packages/ai/src/simulation/corp-draw-income.ts)
+erweitert dieselbe Rechnung unter `drawComparisons[].income`. Mit
+`linear` bleibt die gezogene Operation in HQ. `income.cashOnly` erlaubt
+zusätzlich die sofortige Auszahlung ohne weitere Ziehung. `income`
+umfasst auch Auszahlungen mit einer oder zwei weiteren Karten.
+`change` misst den Unterschied zum bisherigen Vorsprung von Ziehen.
+Alle drei Rechnungen verwenden dieselben Gewichte und dieselbe
+Ausgangsstellung. Sie laufen nur im privaten Erklärungsbericht.
+
+1. Nach dem Ziehen muss ein aktuelles Angebot genau diese Kopie betreffen.
+   Ohne Angebot bleibt Behalten möglich. Der Ausspielpreis muss vor der
+   Auszahlung finanzierbar sein. Bei *Accounts Receivable* reichen vier
+   Credits nicht. Bei fünf zahlt die Corp fünf und erhält neun. Das ergibt
+   vier zusätzliche Credits. Der Einbau der Agenda braucht einen eigenen
+   Klick. Die Beiträge ergeben sich aus dem erreichten Zustand.
+2. Zieht die Operation weitere Karten, spielt die Engine die
+   [möglichen Folgen](../../../packages/ai/src/simulation/corp-draw-income-outcomes.ts)
+   auf getrennten Kopien des rekonstruierten Decks durch. Jede Kartenfolge
+   zählt mit ihrer Häufigkeit ohne Zurücklegen. Erst danach kann die Corp
+   den Ort der Agenda wählen. Bei einer erforderlichen
+   [Ablage](../../../packages/ai/src/simulation/corp-draw-income-discard.ts)
+   prüft sie jeden legalen Abwurf, der das betrachtete Projekt erhält.
+   Die Folge endet am Beginn des Runner-Zugs. Weitere gezogene Karten
+   verändern die Stellung, werden in diesem Vergleich aber nicht gespielt.
+3. Der **Mittelwert nach Ausspielen** tritt gegen Behalten an. Die Corp
+   kennt die zusätzlichen Karten beim Ausspielen noch nicht. `cases[].gain`
+   misst den Vorteil der zusätzlichen Option für diese Kartensorte.
+   Erst für die Wahl des ersten Klicks zählt ihr Anteil am gesamten Deck.
+
+```text
+Karte(k) = max(Wert beim Behalten, Mittelwert nach Ausspielen)
+Änderung = Summe über k von Kopien(k) × Vorteil(k) / verbleibende Karten
+```
+
+Offene Zahlungen, unklare Wirkungen, eine ungeklärte Pflichtziehreserve
+oder eine ausstehende weitere Wahl lassen die betroffene Rechnung offen.
+`reason` benennt die Grenze. Ein Bruttobetrag allein belegt kein Einkommen.
+Der vollständige Vergleich kann wegen der zusätzlichen Ziehungen und
+Ablagen erheblich mehr Rechenzeit als die bisherige Rechnung benötigen.
+
+| [Entwicklungsstart](../../../scripts/lib/corp-draw-funding.test.mts) | Ohne Ausspielen | Mit Ausspielen | Grund |
+| --- | ---: | ---: | --- |
+| `dev01`, Index 21 | −32,52 | −32,52 | Nach dem Ziehen bleibt ein Klick. Für alle sieben Kopien ist der Einbau der Agenda wertvoller als das sofortige Einkommen. Ohne den Abschlag für einen möglichen Runner-Sieg bleibt der Geldklick um 6,65 Punkte vorn. |
+| `dev01`, Index 50 | −6 | −5,16 | Bei leerer Kasse bringt die Nachtschicht zwölf Punkte Liquidität und kostet drei für den Klick. Bei der Tagschicht sind es sechs abzüglich drei. Je drei Kopien ergeben (3 × 9 + 3 × 3) / 43 ≈ 0,84 Punkte Zusatznutzen. |
+
+In der [kontrollierten Gegenprobe](../../../packages/ai/src/simulation/corp-draw-income.native.test.ts)
+hat die Corp einen Credit und drei Klicks. Eine sofortige Auszahlung von
+drei Credits ermöglicht noch den Einbau und finanziert die vier fehlenden
+Entwicklungen. Das bringt 18 Punkte für Liquidität, acht für das mögliche
+Wertungsfenster und kostet gegenüber Behalten zwei Klicks zu je drei
+Punkten. Bei zwei passenden Kopien unter acht liegt Geld um einen Punkt
+vorn, bei drei Kopien Ziehen um 1,5. Der Vergleich prüft die Bewertung
+dieser Möglichkeiten. Ob sie eine Partie verbessern, ist offen.
 
 ### Lineare Auswahl im Simulator prüfen
 
