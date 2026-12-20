@@ -14,7 +14,7 @@ import fr from "../messages/fr.json";
 it.each([
   ["de", de, "opfert", "Stärke", "Unsichtbarkeit"],
   ["en", en, "sacrifices", "strength", "Invisibility"],
-  ["fr", fr, "sacrifie", "force", "Invisibility"],
+  ["fr", fr, "sacrifie", "force", "Invisibilité"],
 ] as const)(
   "renders the numbered actual costs and exact trash in %s",
   (locale, messages, phrase, strength, costName) => {
@@ -48,6 +48,13 @@ it.each([
     const label = actionButtonLabel(selected, cards, locale);
     expect(label).toContain(cards[247]!.title);
     expect(label).toContain(cards[491]!.title);
+    const englishCards = {
+      247: { title: "Invisibility", displayTitle: "Invisibility" },
+      491: { title: "Wall of Static", displayTitle: "Wall of Static" },
+    };
+    const mixed = actionButtonLabel(selected, englishCards, locale);
+    expect(mixed).toContain("Invisibility");
+    expect(mixed).toContain("Wall of Static");
     expect(selected.costs[0]?.credits).toBe(0);
     s = apply(s, "runner", (a) => a.actionId === selected.actionId);
     for (const side of ["corp", "runner"] as const) {
@@ -68,7 +75,7 @@ it.each([
       for (const word of [
         phrase,
         strength,
-        cards[247]!.title ?? costName,
+        costName,
         cards[491]!.title,
         "Ninja",
       ])

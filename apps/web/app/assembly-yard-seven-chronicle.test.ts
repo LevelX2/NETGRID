@@ -1,3 +1,4 @@
+import { testCardTitle } from "../../../tests/fixtures/card-title";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import { createTranslator } from "use-intl/core";
@@ -38,10 +39,7 @@ it.each(["de", "en", "fr"] as const)(
     const presentations = Object.fromEntries(
       listPublicCardViews().map((c) => [
         c.cardDefinitionId,
-        {
-          title:
-            locale === "de" ? (c.localizations?.de?.title ?? c.title) : c.title,
-        },
+        { title: c.localizations?.[locale]?.title ?? c.title },
       ]),
     );
     for (const count of [1, 2]) {
@@ -134,7 +132,7 @@ it.each(["de", "en", "fr"] as const)(
       },
     );
     const presentations = {
-      707: { title: locale === "de" ? "Bauhof Sieben" : "Assembly Yard Seven" },
+      707: { title: testCardTitle(707, locale) },
     };
     for (const side of ["corp", "runner"] as const) {
       for (const [s, status] of [

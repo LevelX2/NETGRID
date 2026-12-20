@@ -1,3 +1,4 @@
+import { testCardTitle } from "../../../tests/fixtures/card-title";
 import { it, expect } from "vitest";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { corpBoard } from "../../../tests/maintenance-window/extension-fixture";
@@ -52,7 +53,7 @@ it.each(["de", "en", "fr"] as const)(
       );
       expect(label).toContain("ICE 2");
       expect(label).toContain(
-        locale === "de" ? "Notbetrieb" : "Emergency Mode",
+        testCardTitle(1254, locale),
       );
     }
     for (const side of ["corp", "runner"] as const)

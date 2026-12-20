@@ -1,3 +1,4 @@
+import { testCardTitle } from "../../../../tests/fixtures/card-title";
 import {
   createGameAfterSetup,
   getPlayerView,
@@ -131,7 +132,7 @@ describe("card language in the run dialog", () => {
       (cardLanguage) => {
         const { view } = fixture();
         const before = structuredClone(view);
-        const title = cardLanguage === "de" ? "Zwickmühle" : "Quandary";
+        const title = testCardTitle(473, cardLanguage);
         const label =
           locale === "de"
             ? `${title} rezzen`
@@ -172,7 +173,7 @@ describe("card language in the run dialog", () => {
         const expected = {
           de: ["Verursache 1 Netzwerkschaden.", "Beende den Run."],
           en: ["Do 1 net damage.", "End the run."],
-          fr: ["Faites 1 dégâts réseau.", "Terminer l'piratage."],
+          fr: ["Infligez 1 dégât réseau.", "Mettez fin au piratage."],
         }[cardLanguage];
         for (const text of expected)
           expect(rules).toContain(renderToStaticMarkup(<span>{text}</span>));

@@ -305,16 +305,15 @@ export function actionButtonLabel(
   if (action.payload?.runnerAbility === "runner_distinct_fort_run_programme_forfeit")
     return actionPresentationText(locale,"actionDistinctFortProgrammeForfeit");
   if (action.payload?.runnerAbility === "paid_strength_bound_stealth_trash") {
-    const language = locale === "de" ? "de" : "en";
     const cost = publicCardTitle(
       Number(action.payload.stealthTrashCostDefinitionId),
       cardPresentationsById,
-      language,
+      locale,
     );
     const target = publicCardTitle(
       Number(action.payload.targetIceDefinitionId),
       cardPresentationsById,
-      language,
+      locale,
     );
     if (!cost || !target) return normalizeVisibleTerms(action.label);
     return actionPresentationText(locale, "actionTrashStealthToTrashIce", {

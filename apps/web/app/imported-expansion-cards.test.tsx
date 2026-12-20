@@ -1,3 +1,4 @@
+import { testCardTitle } from "../../../tests/fixtures/card-title";
 import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -74,10 +75,8 @@ const renamedGermanChronicleTitles: Partial<Record<number, string>> = {
 };
 
 function expectedChronicleTitle(id: number, locale: keyof typeof messages) {
-  if (locale === "fr" && catalog[id]!.setId === "repeat-intrusion-patterns")
-    return catalog[id]!.localizations!.fr!.title;
-  return (locale === "de" ? renamedGermanChronicleTitles[id] : undefined)
-    ?? catalog[id]!.title;
+  const approved = locale === "de" ? renamedGermanChronicleTitles[id] : undefined;
+  return approved ?? testCardTitle(id, locale);
 }
 
 type Example = { id: number; before: GameState; after: GameState };
@@ -249,7 +248,7 @@ describe("imported expansion presentation", () => {
           expect(html).toContain(expectedChronicleTitle(1139, locale));
           if (targetDefinitionId === 226)
             expect(html).toContain(
-              locale === "de" ? "Codeknacker" : "Codecracker",
+              testCardTitle(226, locale),
             );
         }
     },

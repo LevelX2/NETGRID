@@ -1,3 +1,4 @@
+import { testCardTitle } from "../../../tests/fixtures/card-title";
 import { boardCardActionLabel } from "./action-board-ui";
 import { addRezzedCorpIceForTest } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
 import {
@@ -48,8 +49,8 @@ describe("native zero-credit Overhaul chronicle", () => {
           targetPublic ? 674 : undefined,
         );
         for (const locale of ["de", "en", "fr"] as const) {
-          const source = locale === "de" ? "Generalüberholung" : "Overhaul";
-          const target = locale === "de" ? "Aktentresor" : "Records Vault";
+          const source = testCardTitle(669, locale);
+          const target = testCardTitle(674, locale);
           const translate = createTranslator({
             locale,
             messages: messages[locale],
@@ -98,8 +99,8 @@ it.each([1, 2])(
     });
     if (!result.ok) throw Error(result.error.message);
     for (const locale of ["de", "en", "fr"] as const) {
-      const source = locale === "de" ? "Generalüberholung" : "Overhaul",
-        target = locale === "de" ? "Rauschwall" : "Wall of Static";
+      const source = testCardTitle(669, locale),
+        target = testCardTitle(491, locale);
       const cards = { 669: { title: source }, 491: { title: target } };
       for (const view of [native, buildMatchPlayerOffer(native)]) {
         const offered = view.legalActions.find(

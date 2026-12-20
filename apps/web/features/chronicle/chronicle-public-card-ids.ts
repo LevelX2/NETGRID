@@ -1,3 +1,9 @@
+import { payloadAbilityId } from "../actions/action-payload";
+import {
+  FORGED_ACTIVATION_ORDERS_ID,
+  HACKER_TRACKER_CENTRAL_ID,
+  INVESTMENT_FIRM_ID,
+} from "./model/card-ids";
 import {
   isCardDefinitionId,
   type CardDefinitionId,
@@ -11,6 +17,12 @@ export function publicChronicleCardDefinitionIds(
 ): CardDefinitionId[] {
   const ids = new Set<CardDefinitionId>();
   collectPublicCardDefinitionIds(event.publicPayload, ids);
+  if (payloadAbilityId(event.publicPayload) === "force_rez_or_trash_ice")
+    ids.add(FORGED_ACTIVATION_ORDERS_ID);
+  if (event.publicPayload.creditGainReplacement?.opened)
+    ids.add(INVESTMENT_FIRM_ID);
+  if (typeof event.publicPayload.hackerTrackerCountersAdded === "number")
+    ids.add(HACKER_TRACKER_CENTRAL_ID);
   for (const source of traceLinkPaymentSources(event.publicPayload))
     ids.add(source.sourceDefinitionId);
   return Array.from(ids);

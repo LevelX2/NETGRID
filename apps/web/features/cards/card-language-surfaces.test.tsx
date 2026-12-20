@@ -1,3 +1,4 @@
+import { testCardTitle } from "../../../../tests/fixtures/card-title";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -28,6 +29,10 @@ const card: CatalogCardDetail = {
   title: "Hot-Plug Bay",
   text: "Your maximum hand size is increased by 1.",
   localizations: {
+    fr: {
+      title: "Baie de branchement à chaud",
+      rulesText: "+1 à la taille maximale de votre main.",
+    },
     de: {
       title: "Wechselschacht",
       rulesText: "Deine maximale Handgröße ist um 1 erhöht.",
@@ -96,7 +101,7 @@ function render(children: ReactNode, cardLanguage: CardLanguage) {
 describe.each(["de", "en", "fr"] as const)(
   "%s card language across card lists",
   (language) => {
-    const title = language === "de" ? "Wechselschacht" : "Hot-Plug Bay";
+    const title = testCardTitle(650, language);
     const rules = {
       de: "Deine maximale Handgröße",
       en: "Your maximum hand size",
