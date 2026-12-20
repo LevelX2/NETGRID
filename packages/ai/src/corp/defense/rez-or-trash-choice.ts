@@ -10,7 +10,9 @@ import { scoreContinuationClaims } from "./corp-defense-score-reserve";
 import {
   forcedIceRezChoiceIceId,
   sanitizeForcedIceRezChoiceQuote,
+  sanitizeForcedIceRezPaymentOption,
 } from "../../runtime/forced-ice-rez-choice-quote";
+import { allocateCurrentIceRezPayment } from "./ice-rez-payment-current";
 import { selectForcedRezVariant } from "./forced-rez-variant-selection";
 
 export function validCorpRezOrTrashChoiceResolution(
@@ -109,15 +111,33 @@ export function currentCorpRezOrTrashChoice(
         targetServerId: server.id,
       })
     : undefined;
+  const variable = rez?.quote.costKind === "variable";
+  const fixedOption =
+    !variable && rezOptions.length === 1 ? rezOptions[0] : undefined;
+  const fixedPayment =
+    fixedOption &&
+    sanitizeForcedIceRezPaymentOption(fixedOption, {
+      choice,
+      stateVersion: input.playerView.stateVersion,
+      ownCredits: input.playerView.own.credits,
+      ice,
+      serverId: server.id,
+    });
+  const funding =
+    fixedPayment && fixedPayment.payment.creditCost === rez?.totalRezCredits
+      ? allocateCurrentIceRezPayment(input, fixedPayment.payment)
+      : undefined;
+  const regularRezCredits = funding?.regularCredits ?? rez?.totalRezCredits;
   if (
     rezOffered &&
     (!rez ||
-      rez.totalRezCredits > input.playerView.own.credits ||
+      regularRezCredits === undefined ||
+      (fixedOption?.forcedIceRezPayment !== undefined && !funding) ||
+      regularRezCredits > input.playerView.own.credits ||
       rez.quote.mandatoryAdditionalCosts.agendaPoints >
         input.playerView.own.agendaPoints)
   )
     return undefined;
-  const variable = rez?.quote.costKind === "variable";
   if (
     rezOffered &&
     !variable &&
@@ -163,6 +183,7 @@ export function currentCorpRezOrTrashChoice(
     ice,
     rezOffered,
     rez,
+    regularRezCredits,
     variants: variants.filter(
       (quote): quote is NonNullable<typeof quote> => quote !== undefined,
     ),
@@ -211,7 +232,9 @@ export function corpRezOrTrashDefenseChoiceSignal(
             },
           },
         }
-      : context.rez;
+      : context.rez && context.regularRezCredits !== undefined
+        ? { ...context.rez, totalRezCredits: context.regularRezCredits }
+        : undefined;
   let selectedOptionId: string = context.rezOffered
     ? context.variants.length
       ? selectedVariant!.optionId

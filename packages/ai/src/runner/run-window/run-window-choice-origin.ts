@@ -1,6 +1,7 @@
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
+import type { RunnerRunWindowSignal } from "../../plans/runner-tactical-plan-contracts";
 
 export function boundOwner(
   input: AiDecisionInput,
@@ -15,7 +16,7 @@ export function boundOwner(
   const run = input.playerView.run;
   const origin = previous?.selectedActionOrigin;
   const state = executor?.moduleState as
-    | { kind?: string; signal?: { windowId?: string; serverId?: string } }
+    | { kind?: string; signal?: RunnerRunWindowSignal }
     | undefined;
   const started =
     origin?.immediateChoicePolicy === "resolve_runner_run_start_order" &&
@@ -36,6 +37,30 @@ export function boundOwner(
       e.stateVersionBefore >= previous.stateVersion &&
       e.stateVersionAfter <= input.playerView.stateVersion,
   );
+  const choice = input.playerView.pendingChoice;
+  const prevention = state?.signal?.maintenancePreventionChoice;
+  const priorToll = state?.signal?.successfulRunTagTollPrevention;
+  const resumedToll =
+    run?.successful === true &&
+    typeof run.runId === "number" &&
+    choice?.side === "runner" &&
+    choice.source === "successful_run.tag_toll" &&
+    choice.choiceId.startsWith(`successful_run.tag_toll:${run.runId}:`) &&
+    priorToll?.runId === run.runId &&
+    priorToll.priorChoiceId !== choice.choiceId &&
+    state?.kind === "run_window" &&
+    prevention !== undefined &&
+    prevention.stateVersion === previous?.stateVersion &&
+    state.signal?.purposeCode === "resolve_current_paid_prevention" &&
+    state.signal.windowId === `maintenance-prevention:${prevention.choiceId}` &&
+    state.signal.rootPlanInstanceId === root?.instanceId &&
+    state.signal.leafPlanInstanceId === executor?.instanceId &&
+    executor?.moduleId === "runner.convert_run_window" &&
+    executor.parentInstanceId === root?.instanceId &&
+    events.length === 1 &&
+    events[0]?.type === "resolve_choice" &&
+    events[0].publicPayload.actor === "runner" &&
+    events[0].publicPayload.abilityFamily === "trace-tags";
   if (
     !run ||
     !root ||
@@ -45,7 +70,7 @@ export function boundOwner(
     root.side !== "runner" ||
     executor.side !== "runner" ||
     executor.executionState !== "executor" ||
-    (!started && !ongoing && !continuedChoice) ||
+    (!started && !ongoing && !continuedChoice && !resumedToll) ||
     events.length === 0 ||
     events[0]?.stateVersionBefore !== previous.stateVersion ||
     events.at(-1)?.stateVersionAfter !== input.playerView.stateVersion ||

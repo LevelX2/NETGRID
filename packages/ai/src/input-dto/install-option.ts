@@ -5,7 +5,10 @@ import {
 } from "@netgrid/shared";
 import { sanitizeVisibleEffectiveIceRunQuote } from "../actions/visible-effective-ice-run-quote";
 import { sanitizeCorpArchivesRootRezQuote } from "../runtime/corp-archives-root-input";
-import { sanitizeForcedIceRezChoiceQuote } from "../runtime/forced-ice-rez-choice-quote";
+import {
+  sanitizeForcedIceRezChoiceQuote,
+  sanitizeForcedIceRezPaymentOption,
+} from "../runtime/forced-ice-rez-choice-quote";
 import { LEGAL_ACTION_PAYLOAD_KEYS } from "./action-fields";
 import { sanitizeAllowedPrimitiveRecord } from "./values";
 import { sanitizeCorpOptionalRezChoiceQuote } from "./optional-rez";
@@ -120,6 +123,16 @@ export function sanitizeInstallQuotes(
           sanitizeVisibleEffectiveIceRunQuote,
         )
       : undefined;
+  const forcedIceRezPayment =
+    playerViewSide === "corp" && choice.side === "corp"
+      ? sanitizeForcedIceRezPaymentOption(option, {
+          choice,
+          stateVersion: playerViewStateVersion,
+          ownCredits,
+          ice: forcedIce,
+          serverId: forcedServer?.id,
+        })
+      : undefined;
   const archivesRezQuote =
     playerViewSide === "corp" &&
     choice.side === "corp" &&
@@ -130,6 +143,7 @@ export function sanitizeInstallQuotes(
     hqInstallRezOptionQuote,
     corpIceInstallQuote,
     forcedIceRezQuote,
+    forcedIceRezPayment,
     archivesRezQuote,
   };
 }

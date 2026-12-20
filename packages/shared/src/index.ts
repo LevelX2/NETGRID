@@ -254,6 +254,7 @@ export type {
   ChoiceKind,
   ChoicePresentationKey,
   CorpForcedIceRezChoiceQuote,
+  CorpForcedIceRezPaymentOption,
   ChoiceOption,
   StackSearchResolution,
   CardSearchPresentation,

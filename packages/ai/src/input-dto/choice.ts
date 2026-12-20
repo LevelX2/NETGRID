@@ -753,6 +753,7 @@ export function sanitizeVisibleChoiceRequest(
         hqInstallRezOptionQuote,
         corpIceInstallQuote,
         forcedIceRezQuote,
+        forcedIceRezPayment,
         archivesRezQuote,
       } = sanitizeInstallQuotes(context, option, forcedIce, forcedServer);
       metadata = sanitizeAdvanceReward(context, option, metadata);
@@ -881,6 +882,7 @@ export function sanitizeVisibleChoiceRequest(
         ...(hqInstallRezOptionQuote ? { hqInstallRezOptionQuote } : {}),
         ...(corpIceInstallQuote ? { corpIceInstallQuote } : {}),
         ...(forcedIceRezQuote ? { forcedIceRezQuote } : {}),
+        ...(forcedIceRezPayment ? { forcedIceRezPayment } : {}),
         ...(archivesRezQuote
           ? { corpArchivesRootRezQuote: archivesRezQuote }
           : {}),

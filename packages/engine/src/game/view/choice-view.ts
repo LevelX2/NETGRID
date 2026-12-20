@@ -339,6 +339,13 @@ export function visibleChoice(
             : {}),
           ...(card ? { card } : {}),
           ...(hqInstallRezOptionQuote ? { hqInstallRezOptionQuote } : {}),
+          ...(choice.side === "corp" && option.forcedIceRezPayment
+            ? {
+                forcedIceRezPayment: structuredClone(
+                  option.forcedIceRezPayment,
+                ),
+              }
+            : {}),
           ...(choice.side === "corp" && option.forcedIceRezQuote
             ? { forcedIceRezQuote: structuredClone(option.forcedIceRezQuote) }
             : {}),

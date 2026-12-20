@@ -299,7 +299,16 @@ export type CorpForcedIceRezChoiceQuote = {
   effectiveRunQuote: VisibleEffectiveIceRunQuote;
 };
 
+/** Corp-private payment evidence attached to a single current fixed forced rez. */
+export type CorpForcedIceRezPaymentOption = {
+  choiceId: string;
+  choiceSource: string;
+  optionId: "rez_ice";
+  payment: import("./corp-ice-rez-payment").CorpIceRezPaymentQuote;
+};
+
 export type ChoiceOption = {
+  forcedIceRezPayment?: CorpForcedIceRezPaymentOption;
   /** Actor-private replacement-aware count facts for one current draw option. */
   corpDrawChoiceQuote?: import("./corp-draw-choice-quote").CorpDrawChoiceQuote;
   /** Actor-private ordinary install route offered by a paid card effect. */
