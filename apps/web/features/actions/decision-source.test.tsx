@@ -19,6 +19,10 @@ import {
   preparedTrade,
 } from "../../../../packages/engine/src/test-fixtures/reserve-trade-fixture";
 import { reserveFixture } from "../../../../tests/cards/rez-reserves/fixture";
+import {
+  franchise,
+  franchisePosition,
+} from "../../../../tests/cards/employee-owned-franchise/fixture";
 import { normalMaintenanceRewardFixture } from "../../../../packages/engine/src/test-fixtures/normal-maintenance-reward-fixture";
 import { rebuildNetFixture } from "../../../../packages/engine/src/test-fixtures/mw-rebuild-net-fixture";
 import {
@@ -52,7 +56,20 @@ const presentations = Object.fromEntries(
   listPublicCardViews()
     .filter((card) =>
       [
-        108, 351, 461, 589, 657, 694, 703, 1238, 1246, 1257, 1317, 1318, 1320,
+        108,
+        351,
+        461,
+        589,
+        657,
+        694,
+        703,
+        franchise,
+        1238,
+        1246,
+        1257,
+        1317,
+        1318,
+        1320,
       ].includes(card.cardDefinitionId),
     )
     .map((card) => [card.cardDefinitionId, card]),
@@ -184,6 +201,49 @@ describe("ICE rez payment during approach", () => {
 });
 
 describe("decision source card", () => {
+  it("distinguishes the mandatory draw from spending a franchise counter", () => {
+    const native = getPlayerView(franchisePosition().offered, "corp");
+    const offer = buildMatchPlayerOffer(native);
+    for (const view of [native, offer]) {
+      const choice = view.pendingChoice!;
+      for (const [locale, draw, skip] of [
+        [
+          "de",
+          "Pflichtziehen ausführen",
+          "1 Franchisemarker einsetzen · Pflichtziehen auslassen",
+        ],
+        [
+          "en",
+          "Take the mandatory draw",
+          "Spend 1 franchise counter · skip mandatory draw",
+        ],
+        [
+          "fr",
+          "Effectuer la pioche obligatoire",
+          "Dépenser un marqueur · ignorer la pioche obligatoire",
+        ],
+      ] as const) {
+        const html = renderPanel(view, locale);
+        for (const [value, label] of [
+          ["draw", draw],
+          ["skip", skip],
+        ] as const) {
+          const option = choice.options.find((o) => o.value === value)!;
+          expect(choiceOptionPresentationLabel(choice, option, locale)).toBe(
+            label,
+          );
+          expect(html).toContain(label);
+        }
+      }
+    }
+    const choice = offer.pendingChoice!;
+    const unbound = { ...choice.options[0]! };
+    delete unbound.presentation;
+    expect(() => choiceOptionPresentationLabel(choice, unbound)).toThrow(
+      "franchise_mandatory_draw_option_missing",
+    );
+  });
+
   it("names the current ICE at each placement while keeping the operation link", () => {
     const f = rebuildNetFixture();
     const played = apply(
