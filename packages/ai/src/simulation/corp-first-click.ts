@@ -12,6 +12,7 @@ import type {
 import { quoteCorpAction } from "./corp-action-quote";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import { protectionPopulation } from "./corp-protection-draw-copy-bound";
+import type { DrawFundingReview } from "./corp-draw-funding";
 
 type Entry = ReturnType<typeof describeStrategyLine>;
 type Projected = Extract<CorpTurnStep, { known: true }>;
@@ -103,7 +104,46 @@ export function creditThreshold(
   };
 }
 
-function protection(s: CorpStrategySources, entry: Entry) {
+// Preserve the score owner's budget without exposing action or card IDs.
+function projectBudget(
+  input: AiDecisionInput,
+  need: Parameters<DrawFundingReview>[2],
+  agenda: string,
+) {
+  const installed = input.playerView.servers.some(
+    (s) =>
+      s.id === need.targetServerId &&
+      visibleInstalledRoot(s).some(
+        (c) => c.instanceId === agenda && c.type === "agenda",
+      ),
+  );
+  const inHand = input.playerView.own.gripOrHq.some(
+    (c) => c.instanceId === agenda && c.type === "agenda",
+  );
+  if (installed === inHand) throw Error("corp_draw:agenda_location");
+  const reserve = { central: 0, action: 0, advancement: 0, afterScore: 0 };
+  for (const { reserveId, credits } of need.scoreReserve.creditBreakdown) {
+    if (reserveId === "defense_central_protection") reserve.central += credits;
+    else if (reserveId.startsWith("score_action:")) reserve.action += credits;
+    else if (reserveId === "remaining_advancement:" + agenda)
+      reserve.advancement += credits;
+    else if (reserveId === "post_score_floor:" + agenda)
+      reserve.afterScore += credits;
+    else throw Error("corp_draw:unbound_reserve");
+  }
+  if (
+    Object.values(reserve).reduce((a, b) => a + b, 0) !==
+    need.baseline.totalScoreReserveCredits
+  )
+    throw Error("corp_draw:reserve_sum");
+  return { installed, reserve };
+}
+
+function protection(
+  s: CorpStrategySources,
+  entry: Entry,
+  review?: DrawFundingReview,
+) {
   if (entry.option.defense?.kind !== "score_protection_draw") return null;
   const { input } = s;
   const { own, stateVersion } = input.playerView;
@@ -131,6 +171,8 @@ function protection(s: CorpStrategySources, entry: Entry) {
     b.hardClickReserve !== need.scoreReserve.hardClickReserve
   )
     throw Error("corp_click:protection_budget");
+  const agenda = projects[0]!.agendaInstanceId;
+  if (review && !agenda) throw Error("corp_draw:missing_agenda");
   const { population, fitting, count } = protectionPopulation(input, need);
   const remaining = own.stackOrRdCount;
   const suitable =
@@ -151,10 +193,29 @@ function protection(s: CorpStrategySources, entry: Entry) {
     suitable,
     // Optimistic time bound only. No known combined install and rez price.
     ordinaryInstallUpperBound: freeClicks === 0 ? 0 : suitable,
+    ...(review && agenda
+      ? {
+          funding: review(
+            input,
+            entry.binding.action,
+            need,
+            population,
+            agenda,
+          ),
+          selectedRez: b.totalSelectedRezCost,
+          projectPoints: projects[0]!.agendaPoints,
+          ...projectBudget(input, need, agenda),
+        }
+      : {}),
   };
 }
 
-function firstClick(s: CorpStrategySources, entry: Entry, step?: CorpTurnStep) {
+function firstClick(
+  s: CorpStrategySources,
+  entry: Entry,
+  step?: CorpTurnStep,
+  review?: DrawFundingReview,
+) {
   const { input } = s;
   const { own, stateVersion } = input.playerView;
   const matches = input.legalActions.filter(
@@ -206,7 +267,19 @@ function firstClick(s: CorpStrategySources, entry: Entry, step?: CorpTurnStep) {
       a.type === "gain_credit" && step?.known
         ? creditThreshold(input, order, step)
         : null,
-    protection: a.type === "draw_card" ? protection(s, entry) : null,
+    protection:
+      a.type === "draw_card"
+        ? protection(
+            s,
+            entry,
+            quote.required.clicks === 1 &&
+              quote.required.credits === 0 &&
+              quote.payment === "quoted_current_offer" &&
+              quote.boundary === "information_boundary"
+              ? review
+              : undefined,
+          )
+        : null,
   };
 }
 
@@ -216,11 +289,12 @@ export type ClickQuote = (
   entry: Entry,
 ) => CorpFirstClick;
 
-// This map lives for one decision. Only the scalar quote leaves the simulator.
-// No second start(), deeper projection or share of the search budget.
+// This map lives for one decision. No second start() or share of the search
+// budget. Optional hypothetical draws are isolated from the plan search.
 export function comparisonForecast(
   forecast: CorpTurnForecast,
   enabled?: true,
+  review?: DrawFundingReview,
 ): {
   forecast: CorpTurnForecast;
   clickQuote?: ClickQuote;
@@ -239,7 +313,7 @@ export function comparisonForecast(
     clickQuote(s, entry) {
       if (s.input.playerView.stateVersion !== forecast.version)
         throw Error("corp_click:stale");
-      return firstClick(s, entry, roots.get(entry.binding.action));
+      return firstClick(s, entry, roots.get(entry.binding.action), review);
     },
   };
 }

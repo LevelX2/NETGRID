@@ -25,8 +25,10 @@ erklärt im privaten Simulator den Weg bis zum ausgeführten Befehl.
 Der lokale Bericht steht unter `docs/Berichte/DOT-001/Bewertungsdiagnose.html`.
 Im privaten Simulator gibt es eine lineare Bewertung für belegte
 Zugenden und einen [Vergleich vor dem ersten Klick](../architecture/ai/corp-decision-diagnostics.md#geld-ziehen-und-operationen-vor-dem-klick)
-für Geld, Ziehen und Operationen. Die Schutzsuche lässt den Nutzen einer
-unbekannten Karte offen. Lokale Berichte unter
+für Geld, Ziehen und Operationen. Die optionale [Schutzsuche](../architecture/ai/corp-decision-diagnostics.md#bezahlbaren-schutz-vor-dem-ziehen-schätzen)
+vergleicht den Geldklick mit dem bedingten Nutzen eines gezogenen ICE.
+Sie trennt bezahlbaren Schutz von der Frist für die Agenda.
+Lokale Berichte unter
 `docs/Berichte/DOT-001/Geldzuege.md` und `docs/Berichte/DOT-001/Planvergleich.md`.
 
 ## Wartungsfenster in Revised Constructed

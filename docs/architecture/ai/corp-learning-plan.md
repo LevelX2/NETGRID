@@ -21,7 +21,7 @@ Das Haupttraining bleibt zurückgestellt.
 
 | Entscheidung | Nächster Nachweis |
 | --- | --- |
-| Was steht jetzt an? | Der [Vergleich vor dem Klick](corp-decision-diagnostics.md#geld-ziehen-und-operationen-vor-dem-klick) trennt einen erreichbaren Anschluss von einer Reserve. Als Nächstes klären, wie viele passende ICE noch rechtzeitig bezahlbar sind. |
+| Was steht jetzt an? | Der [Ziehvergleich](corp-decision-diagnostics.md#bezahlbaren-schutz-vor-dem-ziehen-schätzen) prüft Preis und Frist. Als Nächstes nach dem Agendaeinbau am selben Fort erneut prüfen, ob der Schutz bis zum Runner-Zug bezahlbar bleibt. |
 | Wann lohnt sich Training? | Wenn ein [neuer Pilotversuch](#3-einen-neuen-pilotversuch-vorbereiten) genügend tatsächlich bewertbare Vergleiche mit Gewinnen und Verlusten liefert. |
 | Wann lohnt sich der Einsatz? | Wenn der Zusatz in [freien Partien](#5-spielstärke-unabhängig-prüfen) sowohl die deterministische Versuchsreferenz als auch die reguläre Corp auf neuen Deckfamilien überzeugend schlägt. |
 
@@ -201,8 +201,9 @@ linearen Vergleich für belegte Endstellungen. Die [Auswertung aller
 bereits besuchten Folgen](corp-linear-evaluation.md#was-zusätzliche-folgen-wirklich-ändern)
 zeigt fünf andere Spitzengruppen bei 410 vollständig auswertbaren
 Vergleichen. Die [Schutzsuche](corp-linear-evaluation.md#einen-credit-gegen-eine-unbekannte-karte-abwägen)
-erklärt die nächste offene Grenze. Der Wert des sicheren Credits ist
-nachrechenbar. Für den Nutzen der unbekannten Karte fehlt die Schätzung.
+hat einen ersten bedingten Wert für den direkten Einsatz gezogener
+ICE. Ein allgemeiner Kartenwert und die Häufigkeit eines Angriffs
+bleiben offen.
 
 Die lokalen Berichte `docs/Berichte/DOT-001/Weiterarbeit.md` und
 `docs/Berichte/DOT-001/Entscheidungen.html` führen von der Entscheidung
@@ -258,11 +259,16 @@ Gleichstandsregel. Welche Wahl die Partie verbessert, bleibt offen.
    der Klickkosten genauso viel wert wie der reine Ziehvorgang ohne
    Kartenwert. Bei leerer Kasse fehlen je nach Ziel ein oder sechs
    Bewertungspunkte. Die Wahl des tatsächlich fälligen Ziels ist damit
-   entscheidend. Zunächst den Preis für Einbau und Rez je passender Kopie
-   unter Berücksichtigung von Zahlungsquellen und Pflichtklicks eingrenzen.
-   Die gezogene Karte bleibt der späteren Kontrolle vorbehalten.
-3. Das Ziel eines ICE mit der erreichbaren Agenda und dem gemeinsamen
-   Verteidigungsbudget verbinden. 70/69 kontrolliert den Ort, 24/27 die
+   entscheidend. Der [Versuch mit bezahlbarem Schutz](corp-decision-diagnostics.md#bezahlbaren-schutz-vor-dem-ziehen-schätzen)
+   hält vier Credits für die Entwicklung frei. Bei acht Credits erfüllen
+   sieben Kopien den Schutzbedarf, doch der Klick für die Agenda fehlt.
+   Bei leerer Kasse ändert sich die erste Wahl von Ziehen auf Geld.
+   Die tatsächlich gezogene Karte bleibt der Kontrolle vorbehalten.
+3. Nach Ziehen und ICE die gebundene Agenda am selben Fort verfolgen.
+   Für einen erreichbaren Einbau die neue Rez-Rechnung und das
+   Zugriffsrisiko mit der Agenda im Fort prüfen. Zentralverteidigung
+   und Weiterentwicklung müssen aus derselben Kasse finanzierbar
+   bleiben. 70/69 kontrolliert den Ort, 24/27 die
    Kopie und 67/326 den Unterschied zwischen direktem Einbau und Aufbau.
    Erst nach einer nachweislich anderen erreichbaren Wirkung die
    [Gewichte](corp-linear-evaluation.md#entwurf-der-linearen-bewertung)

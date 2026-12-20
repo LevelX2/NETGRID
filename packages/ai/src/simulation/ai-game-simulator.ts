@@ -1,5 +1,6 @@
 import { CorpPositionPlan } from "../plans/corp-position-plan";
 import { comparisonForecast } from "./corp-first-click";
+import { drawFundingReview } from "./corp-draw-funding";
 import { createPerformanceObserver, type PerformancePlayer } from "../deck-performance";
 import { simulationPerformanceSink } from "./simulation-performance";
 import { reportPerformanceFailure } from "../deck-performance-local";
@@ -318,6 +319,10 @@ export function createAiGameSimulator(
           corpStrategyExperiment.scope !== "portfolio") ||
         ("fundingPurposes" in corpStrategyExperiment &&
           corpStrategyExperiment.mode !== "evaluate") ||
+        ("drawFunding" in corpStrategyExperiment &&
+          (corpStrategyExperiment.mode !== "evaluate" ||
+            corpStrategyExperiment.drawFunding !== true ||
+            corpStrategyExperiment.firstClick !== true)) ||
         ("firstClick" in corpStrategyExperiment &&
           (corpStrategyExperiment.mode !== "evaluate" ||
             corpStrategyExperiment.firstClick !== true ||
@@ -668,6 +673,9 @@ export function createAiGameSimulator(
                                 corpStrategyExperiment.incomeActions === true,
                               ),
                               corpStrategyExperiment.firstClick,
+                              corpStrategyExperiment.drawFunding
+                                ? drawFundingReview(state)
+                                : undefined,
                             ),
                             ...(corpStrategyExperiment.incomeActions
                               ? { incomeActions: true as const }

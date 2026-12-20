@@ -5,6 +5,36 @@ import type { describeStrategyLine } from "./corp-strategic-offers";
 type View = Extract<CorpTurnStep, { known: true }>["view"];
 type Entry = ReturnType<typeof describeStrategyLine>;
 
+// Resolve the exact server created by the ICE, even when the HQ agenda
+// and other copies can also be installed at a different new remote.
+export function agendaOfferBehindIce(
+  input: AiDecisionInput,
+  head: LegalAction,
+  view: View,
+  moves: readonly CorpTurnOption[],
+  agenda: string,
+) {
+  const requested = head.payload?.serverId;
+  const forts = view.servers.filter((s) =>
+    s.ice.some((c) => c.instanceId === head.source),
+  );
+  const fort = forts[0]?.id;
+  if (
+    !fort ||
+    forts.length !== 1 ||
+    (requested === "new_remote"
+      ? input.playerView.servers.some((s) => s.id === fort)
+      : requested !== fort)
+  )
+    throw Error("corp_agenda_followup:unbound_project");
+  const matches = moves.filter(
+    (m) =>
+      m.type === "install_card" && m.source === agenda && m.server === fort,
+  );
+  if (matches.length > 1) throw Error("corp_agenda_followup:ambiguous_install");
+  return { fort, move: matches[0] };
+}
+
 // A recipient is private evidence for the original score order. In
 // particular, "new_remote" is not a server ID to search for in the next state.
 export function agendaAfterIce(
@@ -26,10 +56,6 @@ export function agendaAfterIce(
   )
     return;
   const requested = head.payload.serverId;
-  const forts = view.servers.filter((s) =>
-    s.ice.some((c) => c.instanceId === head.source),
-  );
-  const fort = forts[0]?.id;
   const agenda = input.playerView.own.gripOrHq.find(
     (c) => c.instanceId === recipient?.agenda && c.type === "agenda",
   );
@@ -44,23 +70,18 @@ export function agendaAfterIce(
     typeof requested !== "string" ||
     recipient.site !== requested ||
     !agenda?.title ||
-    !ice?.title ||
-    !fort ||
-    forts.length !== 1 ||
-    (requested === "new_remote"
-      ? input.playerView.servers.some((s) => s.id === fort)
-      : requested !== fort)
+    !ice?.title
   )
     throw Error("corp_agenda_followup:unbound_project");
-  const matches = moves.filter(
-    (m) =>
-      m.type === "install_card" &&
-      m.source === recipient.agenda &&
-      m.server === fort,
+  const { fort, move } = agendaOfferBehindIce(
+    input,
+    head,
+    view,
+    moves,
+    agenda.instanceId,
   );
-  if (matches.length > 1) throw Error("corp_agenda_followup:ambiguous_install");
   return {
-    move: matches[0],
+    move,
     evidence: {
       ice: ice.instanceId,
       iceTitle: ice.title,

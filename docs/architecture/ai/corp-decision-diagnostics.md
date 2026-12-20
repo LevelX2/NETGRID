@@ -481,6 +481,81 @@ Sonst benennt `abstain` den Grund und die deterministische Referenz B
 entscheidet über die ganze Gruppe. Der Wert einer unbekannten Karte
 bleibt offen. Widersprüchliche Eingaben brechen den Versuch ab.
 
+### Bezahlbaren Schutz vor dem Ziehen schätzen
+
+Wie viel bringt ein freiwilliger Ziehklick, wenn die Corp das gezogene
+ICE mit dem nächsten Klick am vorgesehenen Fort einbauen will?
+Im privaten Simulator prüft `--draw-funding` genau diese Verwendung.
+
+```powershell
+node --import tsx scripts/corp-decision-report.mts dev01 51 --draw-funding
+```
+
+Der [Simulator](../../../packages/ai/src/simulation/corp-draw-samples.ts)
+baut für jede noch mögliche ICE-Sorte einen getrennten F&E-Stapel aus
+Deckliste und sichtbarem Bestand. Die Engine zieht auf dieser Kopie und
+liefert aktuelle Einbauangebote. Die echte Reihenfolge und der tatsächliche
+Fund gehen in keine Rechnung ein. Jede verbliebene Kopie zählt gleich viel.
+Das ist eine Modellannahme. Andere Karten tragen zu diesem direkten
+ICE-Einsatz null bei. Ihr Nutzen für andere Zwecke bleibt offen. Der
+zusätzliche Rechenaufwand fällt nur bei diesem Schalter an.
+
+* **Geld und Zeit.** Die [Schutzprüfung](../../../packages/ai/src/simulation/corp-draw-funding.ts)
+  hält die Pflichtklicks und die ausgewiesenen Credits frei. `reserve`
+  trennt Zentralschutz, Aktion, weitere Entwicklungen und den Betrag nach
+  der Wertung. Zum Geldziel kommt nur der bereits ausgewählte Rez am
+  Projekt hinzu. Andere Sparziele werden getrennt geprüft. `short` gilt
+  für die jetzige Kasse ohne weiteren Geldklick. Bei ungeklärten
+  Zahlungsquellen oder offenen Fällen bleibt die Entscheidung bei B.
+* **Wirkung.** `metShare` zählt die Kopien mit erfülltem Schutzbedarf
+  im Verhältnis zu allen verbliebenen Karten. Ungeklärte Fälle erweitern
+  die obere Grenze. Auch ein kleinerer Rückgang des Zugriffsrisikos
+  kann einen Beitrag leisten. Die [Bewertung](../../../packages/ai/src/simulation/corp-draw-value.ts)
+  nimmt einen Angriff auf das vorgesehene Fort an. Sie multipliziert
+  die Verringerung der Zugriffswahrscheinlichkeit mit den Agendapunkten
+  und dem bisherigen Risikopreis von 13. Fehlen dem Runner höchstens
+  zwei Punkte zum Sieg, gilt 22. Hinzu kommen die Änderungen bei
+  freien Credits, Klicks und überzähligen Handkarten.
+  Der Einbau bleibt freiwillig. Negative Beiträge zählen deshalb null.
+* **Frist.** `optionValue` mittelt den bedingten Nutzen. `window` zeigt
+  für wirksame Kopien, ob die Agenda schon dort liegt, im selben Fort
+  erreichbar ist oder ein Klick bzw. Angebot fehlt. Nach einem neu
+  projizierten Agendaeinbau bleibt `immediateValue` bis zur erneuten
+  Prüfung der Verteidigung offen. Ohne verbleibenden Agenda-Klick
+  entsteht vor dem nächsten Runner-Zug kein Schutz dieser Agenda im Fort.
+
+Nur beim direkten Paar aus einem gewöhnlichen Credit und einer
+Schutzsuche ohne konkurrierenden Zahlungsauftrag darf die Schätzung
+die Wahl verändern. Der Geldpreis `hurdle` enthält auch den Unterschied
+am Handlimit. Der sofortige und der bedingte Vergleich müssen unter
+allen geprüften Geldzielen dieselbe eindeutige Richtung ergeben.
+Bei einer abweichenden Frist steht in `abstain` der Grund `agenda_window`.
+
+| Entwicklungsstart `dev01` | Ergebnis vor dem Ziehen | Ausgeführter Befehl |
+| --- | --- | --- |
+| Index 21, acht Credits, zwei Klicks | Sieben von 46 Karten erfüllen den Schutzbedarf. Die achte geeignete Kopie kostet fünf Credits beim Rez. Drei verbleibende Credits reichen für die vier Entwicklungen nicht aus. | B zieht. Nach Ziehen und ICE fehlt in allen sieben Fällen der Klick für die Agenda aus HQ. |
+| Index 50, null Credits, drei Klicks | Keine der 43 Karten finanziert sofortigen Schutz mit vier Credits Reserve. Der Geldklick bringt sechs Bewertungspunkte. | Der Versuch nimmt einen Credit. Der Vergleich ohne Schätzung zieht. |
+
+Bei Index 21 ergibt ein verhinderter Zugriff auf drei Agendapunkte
+einen Wert von 3 × 13 = 39. Der Einbauklick kostet drei Punkte. Fünf
+Kopien verbrauchen zusätzlich zwei Punkte Liquidität, zwei weitere
+lassen den Puffer intakt. Der bedingte Mittelwert beträgt damit
+(5 × 34 + 2 × 36) / 46 ≈ 5,26. Ohne rechtzeitigen Agendaeinbau entfällt
+dieser Vorteil. Der zusätzliche Credit bringt bei acht Credits ebenfalls
+null Punkte. Die ersten 50 Befehle und Zustandsprüfsummen sind in beiden
+Läufen gleich. `reference.firstDifference`
+vergleicht am ersten Wechsel noch die Angebotsbindungen. Spätere
+Stellungen sind keine gepaarten Vergleiche mehr.
+
+Die [native Gegenprobe](../../../packages/ai/src/simulation/corp-draw-install-funding.native.test.ts)
+hat die Agenda bereits im Fort. Beide ICE stoppen den kontrollierten
+Run. Bei vier Credits lässt ein Rez für zwei die beiden Entwicklungen
+und die Wertung zu. Nach einem Rez für drei fehlt die zweite Entwicklung.
+Ein zusätzlicher Geldklick vor dem Ziehen macht auch diesen Schutz
+mit Reserve bezahlbar. Der [Vergleichstest](../../../scripts/lib/corp-draw-funding.test.mts)
+prüft außerdem die verdeckte Reihenfolge, Enthaltungen und den
+tatsächlich ausgeführten Befehl. Die Spielstärke bleibt offen.
+
 ### Lineare Auswahl im Simulator prüfen
 
 Die beiden Befehle zeigen die festgelegten Eingaben ohne Spielstart.

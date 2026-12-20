@@ -1,5 +1,6 @@
 import type { CorpStrategicInput } from "../plans/corp-strategy-choice";
 import { linearResources } from "./corp-linear-comparison";
+import { protectionDrawValue } from "./corp-draw-value";
 
 type Offer = CorpStrategicInput["alternatives"][number];
 type Resource = Extract<NonNullable<Offer["firstClick"]>, { kind: "resource" }>;
@@ -191,6 +192,68 @@ export function compareCorpFirstClick(input: CorpStrategicInput) {
     return { reason, target, scores, leaders };
   });
   const top = scenarios[0]!.leaders[0];
+  const protection = rows.flatMap((r) => {
+    if (r.reason !== "information_boundary" || !r.quote?.protection?.funding)
+      return [];
+    const result = protectionDrawValue(
+      r.quote,
+      credit,
+      input.context.pointsToWin - position.runnerPoints,
+    );
+    return result ? [{ index: r.index, ...result }] : [];
+  });
+  // Explicit simulator trial only. Compare the optional defense with the
+  // incremental value of cash, both relative to the ordinary draw. Another
+  // purpose, missing prices or a direction sensitive to the reserve abstains.
+  const pair =
+    protection.length === 1 &&
+    rows.length === 2 &&
+    credit &&
+    !credit.threshold &&
+    credit.required.credits === 0 &&
+    credit.effects.offeredGrossCredit === 1 &&
+    credit.effects.netCreditsAfterKnownAction === 1
+      ? protection[0]
+      : undefined;
+  if (
+    pair?.status === "sampled" &&
+    pair.margin !== null &&
+    pair.hurdle !== null &&
+    pair.optionValue !== null &&
+    pair.immediateValue !== null &&
+    measured
+  ) {
+    const { index, margin, optionValue, immediateValue, hurdle } = pair;
+    const sameWindow = Math.sign(immediateValue - hurdle) === Math.sign(margin);
+    const agrees =
+      sameWindow &&
+      margin !== 0 &&
+      scenarios.every((s) => {
+        const cost = s.scores[index]!.utilityToTieCredit;
+        return (
+          cost != null &&
+          Math.sign(optionValue - cost) === Math.sign(margin) &&
+          Math.sign(immediateValue - cost) === Math.sign(margin)
+        );
+      });
+    return {
+      version,
+      rows,
+      scenarios,
+      protection,
+      basis: "conditional_protection" as const,
+      abstain: agrees
+        ? null
+        : !sameWindow
+          ? "agenda_window"
+          : margin === 0
+            ? "tie"
+            : "different_goals",
+      values: agrees
+        ? rows.map((r) => (r.index === index ? immediateValue : hurdle))
+        : null,
+    };
+  }
   const abstain = rows.some((r) => r.reason)
     ? "incomplete"
     : !measured
@@ -206,6 +269,7 @@ export function compareCorpFirstClick(input: CorpStrategicInput) {
     version,
     rows,
     scenarios,
+    ...(protection.length ? { protection } : {}),
     abstain,
     values: abstain ? null : scenarios[0]!.scores.map((s) => s.delta!.total),
   };
