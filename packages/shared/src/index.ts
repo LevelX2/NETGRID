@@ -2,6 +2,8 @@ export * from "./deck-icons";
 export type {
   DeckPerformanceProfile,
   DeckPerformanceResponse,
+  DeckPerformanceValues,
+  MatchDeckPerformanceResponse,
 } from "./deck-performance";
 export * from "./invitation-email";
 export type { ArchiveServiceRule, ArchiveServiceState } from "./archive-service";

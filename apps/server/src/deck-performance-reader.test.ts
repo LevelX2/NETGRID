@@ -10,6 +10,7 @@ import { DatabaseSync } from "node:sqlite";
 import {
   deckSummaries,
   ensurePerformanceSchema,
+  setBuildExcluded,
   initializePerformanceSummaries,
   performanceBatch,
   recordPerformance,
@@ -22,6 +23,8 @@ import {
 } from "./account-decks";
 import {
   readDeckPerformance,
+  readMatchDeckPerformance,
+  type MatchDeckPerformanceBinding,
   resolvePerformanceDeck,
 } from "./deck-performance-reader";
 
@@ -369,3 +372,172 @@ it("backfills existing games once, then serves the persisted values without read
     db.close();
   }
 });
+
+function matchBinding(g: PerformanceGame, side: "runner" | "corp") {
+  const p = g.players[side];
+  const controller = p.controller === "human" ? "human" : "ai";
+  return {
+    controller,
+    game: {
+      matchId: g.matchId,
+      seed: g.seed,
+      finalHash: g.finalHash,
+      status: g.status === "finished" ? "finished" : "interrupted",
+      side,
+      id: p.deckId,
+      listHash: p.listHash,
+      version: p.deckVersion!,
+      snapshot: p.snapshot,
+      deckHash: p.hash,
+    },
+  } as const satisfies MatchDeckPerformanceBinding;
+}
+
+it("recomputes the same comparison before and after the current match is counted", () => {
+  const file = path();
+  const current = game("shown-match");
+  current.players.runner.controller = "human";
+  current.winner = "runner";
+  current.reason = "corp_deck_empty";
+  current.points.runner = 0;
+  current.turns[0]!.economy.runner.clicks = 0;
+  current.turns[0]!.accesses = 0;
+
+  const short = game("older-short");
+  short.players.runner.controller = "human";
+  short.players.corp.listHash = "same-opponent-as-long";
+  short.turns[0]!.economy.runner = {
+    net: 7,
+    clicks: 3,
+    unassigned: 0,
+    agendaCredits: 0,
+  };
+  const long = game("older-long");
+  long.players.runner.controller = "human";
+  long.players.corp.listHash = "same-opponent-as-long";
+  long.winner = "runner";
+  long.reason = "corp_deck_empty";
+  long.turns = Array.from({ length: 5 }, (_, i) => ({
+    ...long.turns[0]!,
+    serial: i + 1,
+    agenda: i === 3,
+    accesses: 0,
+    progress: i === 3,
+    economy: {
+      ...long.turns[0]!.economy,
+      runner: { net: 0, clicks: 0, unassigned: 0, agendaCredits: 0 },
+    },
+  }));
+  const ai = game("older-ai");
+  recordPerformance(file, ai, origin);
+  recordPerformance(file, short, origin);
+  recordPerformance(file, long, origin);
+  const mismatch = game("different-list");
+  mismatch.players.runner.controller = "human";
+  mismatch.players.runner.listHash = "different-list";
+  recordPerformance(file, mismatch, origin);
+  const version = game("different-version");
+  version.players.runner.controller = "human";
+  version.players.runner.deckVersion = "1.0.987";
+  recordPerformance(file, version, origin);
+  const excluded = game("excluded-build");
+  excluded.players.runner.controller = "human";
+  const revision = "f".repeat(40);
+  recordPerformance(file, excluded, {
+    ...origin,
+    revision,
+    buildNumber: "12311",
+  });
+  const database = new DatabaseSync(file);
+  try {
+    setBuildExcluded(database, revision, true);
+  } finally {
+    database.close();
+  }
+  const lookup = matchBinding(current, "runner");
+  const read = () => readMatchDeckPerformance(file, lookup);
+  const before = read();
+  expect(before).toMatchObject({ measurement: "missing", current: null });
+  expect(before.profiles.find((p) => p.controller === "human")).toMatchObject({
+    games: 2,
+    opponents: 1,
+    economy: 7 / 3,
+    tempo: 2.5,
+    flow: 60,
+    effectiveness: 80 / 6,
+    missingEconomy: 1,
+  });
+  expect(before.profiles.find((p) => p.controller === "ai")?.games).toBe(1);
+
+  recordPerformance(file, { ...current, version: 2 }, origin);
+  expect(read().profiles).toEqual(before.profiles);
+  recordPerformance(file, current, origin);
+  recordPerformance(file, portableGame(current), { ...origin, source: "vps" });
+  const after = read();
+  expect(after).toEqual(read());
+  expect(after.profiles).toEqual(before.profiles);
+  expect(after).toMatchObject({
+    controller: "human",
+    measurement: "ready",
+    current: {
+      economy: null,
+      tempo: null,
+      throughput: 2,
+      flow: 100,
+      effectiveness: 70,
+    },
+  });
+  expect(JSON.stringify(after)).not.toMatch(
+    /sensitive|Private name|snapshot|matchId|listHash|hidden|seed|deckId|finalHash/,
+  );
+  expect(
+    readDeckPerformance(file, {
+      id: runner.standardDeckId,
+      list: runner,
+      version: runner.version,
+    }).profiles.find((p) => p.controller === "human")!.games,
+  ).toBeGreaterThan(2);
+});
+
+it.each(["local-my-deck", "cloud_deck_demo"])(
+  "binds the private deck %s to the saved side, snapshot and final result",
+  (id) => {
+    const file = path();
+    const current = game("private-current");
+    current.players.runner.deckId = id;
+    current.players.runner.deckVersion = "file-v3";
+    const history = game("private-history");
+    history.players.runner.deckId = id;
+    history.players.runner.deckVersion = "file-v1";
+    recordPerformance(file, history, origin);
+    const v2 = structuredClone(current);
+    v2.version = 2;
+    v2.turns[0]!.economy.runner.net = 0;
+    recordPerformance(file, v2, origin);
+    recordPerformance(file, portableGame(current), {
+      ...origin,
+      source: "vps",
+    });
+    const lookup = matchBinding(current, "runner");
+    expect(readMatchDeckPerformance(file, lookup)).toMatchObject({
+      measurement: "ready",
+      current: { economy: 2.5 },
+      profiles: [{ games: 1, opponents: 1 }],
+    });
+    for (const mismatch of [
+      { seed: "different-seed" },
+      { finalHash: "still-active" },
+      { snapshot: "different-snapshot" },
+      { deckHash: "different-hash" },
+      { listHash: "different-cards" },
+      { id: "another-deck" },
+    ]) {
+      expect(
+        readMatchDeckPerformance(file, {
+          ...lookup,
+          game: { ...lookup.game, ...mismatch },
+        }).measurement,
+      ).toBe("missing");
+    }
+  },
+);
