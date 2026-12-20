@@ -40,6 +40,12 @@ und anschließend das Ergebnis des Abgleichs. `feasible` gilt für die
 ursprüngliche Prüfung. Eine Zusammenführung (`consolidation`), ein anderer
 Standort oder ein Vorrang kann den Weg danach noch aus dem Vergleich nehmen.
 Erst im Abgleich entstandene Wege haben keinen solchen Ursprung.
+Der Preis unter `sameTurn` gilt für den gesamten Abschlussweg. Ohne
+diesen Beleg bezeichnet `advanceClicks` die verbleibenden einfachen
+Entwicklungen. Null lässt einen Einbau und Operationen zu. Bei einer
+vorgeschalteten Finanzierung gibt `fundingGap` den Fehlbetrag vor
+dieser Finanzierung an. Daher kann das Modul einen Weg schon für
+machbar halten, der zunächst eine Geldaktion voraussetzt.
 
 ## Drei Entscheidungen nach der Vorauswahl
 
