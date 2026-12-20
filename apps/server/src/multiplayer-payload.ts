@@ -51,6 +51,7 @@ export type SidePayloadBuilderDeps = {
   };
   playerClockSnapshot?: ApiPlayerClockSnapshot;
   ownDeckGuideRef?: StandardDeckGuideRef;
+  aiOpponentStandardDeckId?: string;
 };
 
 export function playerSlotForSession(
@@ -99,6 +100,7 @@ export function buildSidePayload(
 ): SidePayload {
   if (!record.gameState) throw new Error("match_not_active");
   const opponentSide = opposite(side);
+  const opponentIsAi = deps.isAiSide(opponentSide);
   const tail = record.eventLog.slice(-SIDE_PAYLOAD_EVENT_TAIL_LIMIT);
   let prefix = tail[0]?.history?.before;
   if (!prefix) {
@@ -129,12 +131,14 @@ export function buildSidePayload(
     ...(deps.ownDeckGuideRef
       ? { ownDeckGuideRef: { ...deps.ownDeckGuideRef } }
       : {}),
+    ...(deps.aiOpponentStandardDeckId && opponentIsAi
+      ? { aiOpponentStandardDeckId: deps.aiOpponentStandardDeckId }
+      : {}),
     publicEvents: eventTail,
   };
   const opponent = record.sessions.find(
     (session) => session.side === opponentSide,
   );
-  const opponentIsAi = deps.isAiSide(opponentSide);
   const pendingUndo = record.pendingUndo
     ? opponentIsAi
       ? undefined

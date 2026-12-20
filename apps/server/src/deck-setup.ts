@@ -195,6 +195,7 @@ export function standardDeckGuideRefForSnapshot(
     JSON.stringify(binding.snapshot.cards) !== JSON.stringify(snapshot.cards) ||
     binding.snapshot.identityCardId !== snapshot.identityCardId ||
     binding.snapshot.sourceDeckId !== snapshot.sourceDeckId ||
+    binding.snapshot.name !== snapshot.name ||
     binding.snapshot.side !== snapshot.side
   ) {
     return undefined;
