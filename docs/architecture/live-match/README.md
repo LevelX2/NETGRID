@@ -210,6 +210,15 @@ Platz. Über dieselbe Einladung kann ein anderes Konto beitreten. Ein
 Verbindungsabbruch allein gibt den Platz nicht frei. Nach dem Spielstart
 bleiben die Kontobindungen bestehen.
 
+Ein privater Einladungslink bleibt beim Wiedereinstieg gültig. Fehlt er
+im Browser, kann der Gastgeber einer wartenden privaten Lobby mit freiem
+Platz über `POST /api/matches/:id/renew-invitation` einen neuen anfordern.
+Der Server prüft die Gastgebersitzung unter der Match-Sperre. Er widerruft
+die bisherige Einladung und speichert den Prüfwert der neuen Einladung
+im selben Schreibvorgang. Nur die Antwort an den Gastgeber enthält den
+neuen Link (`Cache-Control: no-store`). Die Sitzung des Gastgebers bleibt
+unverändert.
+
 ## Fehler beim lokalen Speichern der Wiederaufnahme
 
 Eine erfolgreiche Serverantwort wird zuerst als aktuelle Sitzung und Sicht

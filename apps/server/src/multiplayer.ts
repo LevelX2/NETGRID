@@ -1820,7 +1820,7 @@ export class MultiplayerService {
         hostReconnectToken,
         ...(joinToken && (!lobbyOptions || lobbyOptions.access === "private")
           ? {
-              joinUrl: `${this.webBaseUrl}/?matchId=${encodeURIComponent(matchId)}&joinToken=${encodeURIComponent(joinToken)}`,
+              joinUrl: this.joinUrl(matchId, joinToken),
             }
           : {}),
         webSocketUrl: this.webSocketUrl(),
@@ -2039,7 +2039,7 @@ export class MultiplayerService {
       (!record.match.lobbyOptions ||
         record.match.lobbyOptions.access === "private")
         ? {
-            joinUrl: `${this.webBaseUrl}/?matchId=${encodeURIComponent(matchId)}&joinToken=${encodeURIComponent(joinToken)}`,
+            joinUrl: this.joinUrl(matchId, joinToken),
           }
         : {}),
       webSocketUrl: this.webSocketUrl(),
@@ -2314,24 +2314,7 @@ export class MultiplayerService {
       record.match.mode === "human_vs_human" &&
       !record.sessions.some((candidate) => candidate.side === joinSide)
     ) {
-      record.tokens = record.tokens.map((candidate) =>
-        candidate.kind === "join" &&
-        candidate.allowedSide === joinSide &&
-        !candidate.usedAt &&
-        !candidate.revokedAt
-          ? { ...candidate, revokedAt: now }
-          : candidate,
-      );
-      joinToken = generateToken();
-      record.tokens.push(
-        this.tokenRecord(
-          record.match.matchId,
-          joinSide,
-          "join",
-          joinToken,
-          now,
-        ),
-      );
+      joinToken = this.replaceOpenJoinToken(record, joinSide, now);
     }
 
     this.syncPlayerClock(record, now);
@@ -2352,7 +2335,7 @@ export class MultiplayerService {
       (!record.match.lobbyOptions ||
         record.match.lobbyOptions.access === "private")
         ? {
-            joinUrl: `${this.webBaseUrl}/?matchId=${encodeURIComponent(record.match.matchId)}&joinToken=${encodeURIComponent(joinToken)}`,
+            joinUrl: this.joinUrl(record.match.matchId, joinToken),
           }
         : {}),
       webSocketUrl: this.webSocketUrl(),
@@ -3337,6 +3320,47 @@ export class MultiplayerService {
       record.match.updatedAt = this.now();
       await this.persist(record);
       return this.lobbyResultFor(record, input.side);
+    });
+  }
+
+  async renewLobbyInvitation(input: {
+    matchId: string;
+    side: Side;
+    sessionToken: string;
+  }): Promise<{ joinUrl: string } | { error: SafeErrorPayload }> {
+    return this.withMatchLock(input.matchId, async () => {
+      const record = await this.mustLoad(input.matchId);
+      const session =
+        record && this.authenticate(record, input.side, input.sessionToken);
+      if (!record || !session || !isHostSession(record, session))
+        return {
+          error: safeError("unauthorized", "Kein Zugriff auf die Einladung."),
+        };
+      if (
+        record.match.mode !== "human_vs_human" ||
+        record.match.status !== "pending" ||
+        record.match.isPublic ||
+        (record.match.lobbyOptions &&
+          record.match.lobbyOptions.access !== "private") ||
+        record.sessions.length !== 1
+      )
+        return {
+          error: safeError(
+            "lobby_not_available",
+            "Keine offene private Lobby.",
+          ),
+        };
+
+      const now = this.now();
+      const token = this.replaceOpenJoinToken(
+        record,
+        opposite(session.side),
+        now,
+      );
+      record.match.matchVersion += 1;
+      record.match.updatedAt = now;
+      await this.persist(record);
+      return { joinUrl: this.joinUrl(input.matchId, token) };
     });
   }
 
@@ -7576,6 +7600,30 @@ export class MultiplayerService {
         !candidate.revokedAt &&
         !candidate.usedAt,
     );
+  }
+
+  private joinUrl(matchId: string, token: string): string {
+    return `${this.webBaseUrl}/?matchId=${encodeURIComponent(matchId)}&joinToken=${encodeURIComponent(token)}`;
+  }
+
+  private replaceOpenJoinToken(
+    record: StoredMatch,
+    joinSide: Side,
+    now: string,
+  ): string {
+    record.tokens = record.tokens.map((candidate) =>
+      candidate.kind === "join" &&
+      candidate.allowedSide === joinSide &&
+      !candidate.usedAt &&
+      !candidate.revokedAt
+        ? { ...candidate, revokedAt: now }
+        : candidate,
+    );
+    const token = generateToken();
+    record.tokens.push(
+      this.tokenRecord(record.match.matchId, joinSide, "join", token, now),
+    );
+    return token;
   }
 
   private resolveJoinTokenForJoinInput(

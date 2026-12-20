@@ -26,6 +26,7 @@ const lobby: NonNullable<Props["lobbyProps"]> = {
   onRecreate: noop,
   onDiscardLocal: noop,
   onCopyJoinLink: noop,
+  onRenewJoinLink: async () => undefined,
 };
 const defaults: Props = {
   entryTab: "play",
@@ -64,6 +65,40 @@ function screen(props: Partial<Props>, locale: keyof typeof messages = "de") {
   );
 }
 describe("start screen", () => {
+  it.each(["de", "en", "fr"] as const)(
+    "offers a new invitation only when the private host has no link in %s",
+    (locale) => {
+      const t = messages[locale].MatchStart.lobby;
+      const waiting = {
+        ...lobby,
+        lobby: { ...lobby.lobby, matchStatus: "pending" as const },
+      };
+      const missing = screen({ lobbyProps: waiting }, locale);
+      expect(missing).toContain(t.renewJoinLink);
+      expect(missing).toContain(t.renewJoinLinkHint);
+      expect(missing).not.toContain('data-testid="join-link"');
+      const available = screen(
+        {
+          lobbyProps: { ...waiting, joinUrl: "https://example.invalid/invite" },
+        },
+        locale,
+      );
+      expect(available).toContain(t.copyJoinLink);
+      expect(available).not.toContain(t.renewJoinLink);
+      expect(
+        screen(
+          {
+            lobbyProps: {
+              ...waiting,
+              lobby: { ...waiting.lobby, isPublic: true },
+            },
+          },
+          locale,
+        ),
+      ).not.toContain(t.renewJoinLink);
+    },
+  );
+
   it("offers manual recovery in both offline lobby layouts", () => {
     const lobbyProps = { ...lobby, onReconnect: noop };
     for (const entryTab of ["play", "games"] as const) {
@@ -206,6 +241,7 @@ describe("start screen", () => {
     for (const locale of ["de", "en", "fr"] as const) {
       const t = messages[locale].MatchStart.lobby;
       const html = screen({ lobbyProps: joinedLobby }, locale);
+      expect(html).not.toContain(t.renewJoinLink);
       expect(html).toContain('data-portrait="corp-1"');
       expect(html.match(/class="playerPortrait lobbyGuest"/g)).toHaveLength(1);
       expect(html.match(/class="lobbyReadyBadge"/g)).toHaveLength(2);

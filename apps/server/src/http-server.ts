@@ -4982,6 +4982,42 @@ async function routeHttp(
         );
         return;
       }
+      if (request.method === "POST" && action === "renew-invitation") {
+        response.setHeader("cache-control", "no-store");
+        if (
+          !checkRateLimit(
+            response,
+            rateLimiter,
+            "lifecycle",
+            request,
+            deploymentConfig,
+            `renew-invitation:${matchId}`,
+          )
+        )
+          return;
+        const body = await readMatchUpdate(request);
+        if (body.side !== "corp" && body.side !== "runner")
+          return sendJson(response, 400, {
+            error: apiUserErrorPayload({ code: "bad_request" }),
+          });
+        const result = await service.renewLobbyInvitation({
+          matchId,
+          side: body.side,
+          sessionToken:
+            bearerToken(request) ??
+            (typeof body.sessionToken === "string" ? body.sessionToken : ""),
+        });
+        sendJson(
+          response,
+          "error" in result
+            ? result.error.code === "unauthorized"
+              ? 403
+              : 409
+            : 200,
+          localeNeutralServiceResult(result),
+        );
+        return;
+      }
       if (request.method === "POST" && action === "cancel") {
         if (
           !checkRateLimit(

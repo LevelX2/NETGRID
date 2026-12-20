@@ -385,6 +385,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     try {
       await loginStatisticsAdmin(host.page);
       const invite = await createHumanVsHumanLobby(host.page, "corp");
+      await expect(host.page.getByTestId("renew-invitation")).toHaveCount(0);
       await host.context.close();
       await loginStatisticsAdmin(fresh.page);
       const mine = fresh.page.getByRole("button", {
@@ -399,7 +400,42 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       await expect(waiting).toContainText("Privat");
       await waiting.getByRole("button", { name: "Zur Lobby" }).click();
       await expect(fresh.page.getByTestId("cancel-match")).toBeEnabled();
-      await joinHumanVsHumanLobby(page, invite);
+      const renew = fresh.page.getByTestId("renew-invitation");
+      await expect(renew).toHaveAccessibleDescription(
+        "Dadurch wird der bisherige Einladungslink ungültig.",
+      );
+      await fresh.page.evaluate(() => {
+        let copied = "";
+        Object.defineProperty(navigator, "clipboard", {
+          value: {
+            writeText: async (value: string) => {
+              copied = value;
+            },
+            readText: async () => copied,
+          },
+        });
+      });
+      const response = fresh.page.waitForResponse(
+        (result) =>
+          result.url().endsWith("/renew-invitation") &&
+          result.request().method() === "POST",
+      );
+      await renew.click();
+      expect((await response).headers()["cache-control"]).toContain("no-store");
+      await expect(renew).toHaveCount(0);
+      const renewed = await fresh.page.getByTestId("join-link").inputValue();
+      expect(renewed !== invite).toBe(true);
+      await fresh.page
+        .getByRole("button", { name: "Link kopieren", exact: true })
+        .click();
+      await expect(
+        fresh.page.getByText("Einladungslink kopiert.", { exact: true }),
+      ).toBeVisible();
+      const copied = await fresh.page.evaluate(() =>
+        navigator.clipboard.readText(),
+      );
+      expect(copied === renewed).toBe(true);
+      await joinHumanVsHumanLobby(page, copied);
       await expect(fresh.page.getByTestId("ready-toggle")).toBeEnabled();
       await mine.click();
       const ready = entries.filter({ hasText: "Startbereitschaft" });

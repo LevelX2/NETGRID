@@ -12,6 +12,7 @@ import {
   ChevronUp,
   ChevronDown,
   Clipboard,
+  Link2,
   CopyPlus,
   RotateCcw,
   Trash2,
@@ -67,6 +68,8 @@ export function StartLobbyPanel({
   onChatText,
   onSendChat,
   onCopyJoinLink,
+  onRenewJoinLink,
+  renewingLink,
   onReconnect,
 }: {
   practiceAction?: import("react").ReactNode;
@@ -83,7 +86,9 @@ export function StartLobbyPanel({
   onDiscardLocal: () => void;
   onChatText: (value: string) => void;
   onSendChat: () => void;
-  onCopyJoinLink: () => void;
+  onCopyJoinLink: (url: string) => void;
+  onRenewJoinLink: () => void;
+  renewingLink: boolean;
   onReconnect?: () => void;
 }) {
   const locale = useLocale();
@@ -155,12 +160,7 @@ export function StartLobbyPanel({
     start &&
     (lobby.matchStatus === "ready_check" || lobby.matchStatus === "countdown"),
   );
-  const showJoinLink = Boolean(
-    joinUrl &&
-    !lobby.isPublic &&
-    !terminal &&
-    (lobby.pendingDeckHandshake || lobby.matchStatus === "pending"),
-  );
+  const canInvite = isHost && !lobby.isPublic && lobby.matchStatus === "pending";
   const opponentName =
     lobby.opponentStatus.displayName ??
     (opponent?.connected ? opponent.displayName : t("waitingForOpponent"));
@@ -335,7 +335,7 @@ export function StartLobbyPanel({
           )}
         </div>
       </div>
-      {showJoinLink ? (
+      {canInvite && joinUrl ? (
         <div className="joinLinkRow">
           <input
             value={joinUrl}
@@ -343,10 +343,31 @@ export function StartLobbyPanel({
             aria-label={t("joinLink")}
             data-testid="join-link"
           />
-          <button className="button" onClick={onCopyJoinLink} type="button">
+          <button
+            className="button"
+            onClick={() => onCopyJoinLink(joinUrl)}
+            type="button"
+          >
             <Clipboard size={15} />
             {t("copyJoinLink")}
           </button>
+        </div>
+      ) : canInvite ? (
+        <div className="lobbyActions">
+          <button
+            className="button primary"
+            type="button"
+            onClick={onRenewJoinLink}
+            disabled={connection !== "online" || renewingLink}
+            aria-describedby="renew-invitation-hint"
+            data-testid="renew-invitation"
+          >
+            <Link2 size={16} aria-hidden="true" />
+            {t(renewingLink ? "renewingJoinLink" : "renewJoinLink")}
+          </button>
+          <span id="renew-invitation-hint" className="muted">
+            {t("renewJoinLinkHint")}
+          </span>
         </div>
       ) : null}
       {terminal ? (

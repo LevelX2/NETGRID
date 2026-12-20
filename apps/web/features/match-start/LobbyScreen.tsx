@@ -4,8 +4,18 @@ import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { StartLobbyPanel } from "./StartLobbyPanel";
 export type LobbyScreenProps = Omit<
   ComponentProps<typeof StartLobbyPanel>,
-  "onReady" | "onCancel" | "onSendChat" | "chatText" | "onChatText"
-> & { joinVolume?: number; send: (type: string, payload: unknown) => boolean };
+  | "onReady"
+  | "onCancel"
+  | "onSendChat"
+  | "chatText"
+  | "onChatText"
+  | "onRenewJoinLink"
+  | "renewingLink"
+> & {
+  joinVolume?: number;
+  send: (type: string, payload: unknown) => boolean;
+  onRenewJoinLink: () => Promise<string | undefined>;
+};
 
 export function lobbyActions(
   send: LobbyScreenProps["send"],
@@ -27,6 +37,7 @@ export function lobbyActions(
 export function LobbyScreen({
   send,
   joinVolume = 0,
+  onRenewJoinLink,
   ...panel
 }: LobbyScreenProps) {
   const status = panel.lobby.matchStatus;
@@ -41,10 +52,24 @@ export function LobbyScreen({
     previous.current = status;
   }, [status, joinVolume]);
   const [chatText, setChatText] = useState("");
+  const [renewedLink, setRenewedLink] = useState<string>();
+  const [renewingLink, setRenewingLink] = useState(false);
+  async function renewLink() {
+    if (renewingLink || renewedLink || panel.joinUrl) return;
+    setRenewingLink(true);
+    try {
+      setRenewedLink(await onRenewJoinLink());
+    } finally {
+      setRenewingLink(false);
+    }
+  }
   return (
     <StartLobbyPanel
       key={panel.entryTab}
       {...panel}
+      joinUrl={panel.joinUrl ?? renewedLink}
+      onRenewJoinLink={renewLink}
+      renewingLink={renewingLink}
       chatText={chatText}
       onChatText={setChatText}
       {...lobbyActions(send, chatText, () => setChatText(""))}
