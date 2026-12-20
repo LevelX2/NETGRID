@@ -21,7 +21,7 @@ Das Haupttraining bleibt zurückgestellt.
 
 | Entscheidung | Nächster Nachweis |
 | --- | --- |
-| Was steht jetzt an? | Der [Ziehvergleich](corp-decision-diagnostics.md#bezahlbaren-schutz-vor-dem-ziehen-schätzen) prüft Preis und Frist. Als Nächstes das Risiko für dieselbe erreichbare Agenda mit und ohne das neu gezogene ICE am Beginn des Runner-Zugs vergleichen. |
+| Was steht jetzt an? | Vier [Gegenproben](corp-decision-diagnostics.md#was-bringt-das-zusätzliche-ice) liegen vor. Als Nächstes im Simulator den zusätzlichen Schutz derselben Agenda, die verbleibenden Mittel für die Wertung und das Risiko in HQ getrennt ausweisen. Die Wahl bleibt zunächst unverändert. |
 | Wann lohnt sich Training? | Wenn ein [neuer Pilotversuch](#3-einen-neuen-pilotversuch-vorbereiten) genügend tatsächlich bewertbare Vergleiche mit Gewinnen und Verlusten liefert. |
 | Wann lohnt sich der Einsatz? | Wenn der Zusatz in [freien Partien](#5-spielstärke-unabhängig-prüfen) sowohl die deterministische Versuchsreferenz als auch die reguläre Corp auf neuen Deckfamilien überzeugend schlägt. |
 
@@ -267,9 +267,12 @@ Gleichstandsregel. Welche Wahl die Partie verbessert, bleibt offen.
 3. Nach Ziehen und ICE die gebundene Agenda am selben Fort verfolgen.
    Mit einem zusätzlichen Klick halten alle sieben Kopien in der
    kontrollierten Stellung die Reserve bis zum Runner-Zug. Diesen
-   Vergleich verallgemeinern und für beide Wege die Preise, das
-   Zugriffsrisiko und die verbliebenen Mittel neu ermitteln. Erst die
-   Differenz zum Weg ohne zusätzliches ICE ergibt den Schutzgewinn.
+   Vergleich auf den Weg ohne zusätzlichen ICE-Einbau erweitern. Am
+   Beginn des Runner-Zugs für beide Wege den notwendigen Rez, die
+   Entwicklungsreserve und das Zugriffsrisiko neu bewerten. Nur die
+   Differenz beim Zugriff zählt als Schutzgewinn am Fort. Die Gefahr
+   für HQ getrennt ausweisen. Für die Wahl vor dem Ziehen zusätzlich
+   den Geldklick mit dem vorhandenen Schutz durchrechnen.
    70/69 kontrolliert den Ort, 24/27 die
    Kopie und 67/326 den Unterschied zwischen direktem Einbau und Aufbau.
    Erst nach einer nachweislich anderen erreichbaren Wirkung die

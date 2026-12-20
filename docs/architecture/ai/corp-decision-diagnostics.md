@@ -565,8 +565,33 @@ Die vier Credits für Entwicklungen bleiben jeweils frei. Der
 [unabhängige Test mit ausgeführtem Run](../../../packages/ai/src/simulation/corp-drawn-ice-agenda-window.native.test.ts)
 zeigt die Frist bei gleicher Kasse und gleichem ICE. Mit zwei Klicks
 stoppt das ICE den Run auf ein leeres Fort, mit drei Klicks schützt es
-die eingebaute Agenda. Für den allgemeinen Vergleich fehlt noch die
-Gegenrechnung für dieselbe Agenda ohne das zusätzlich gezogene ICE.
+die eingebaute Agenda.
+
+### Was bringt das zusätzliche ICE?
+
+Für den Schutzgewinn zählt, wie sich das Zugriffsrisiko für dieselbe
+Agenda am Beginn des Runner-Zugs ändert. Drei Gegenproben vergleichen
+nach derselben Ziehung den Einbau mit dem Verbleib des ICE in HQ.
+Der freie Klick ohne Einbau bleibt ungenutzt. Die Werte gelten jeweils
+für einen Angriff auf das angegebene Ziel.
+
+| Stellung | Ergebnis der Gegenprobe |
+| --- | --- |
+| [Neues Fort](../../../packages/ai/src/simulation/corp-draw-agenda-access-pair.native.test.ts) | Ohne ICE stiehlt der Runner die Agenda für zwei Punkte. Mit ICE stoppt der Run. Der Rez kostet drei der vier Credits. Die Probe prüft den Zugriff ohne Reserve für Entwicklungen. |
+| [Bereits geschütztes Fort](../../../packages/ai/src/simulation/corp-draw-redundant-ice.native.test.ts) | Das aktive ICE stoppt beide Runs. Die zweite Schicht kostet einen Klick und einen Credit. Ihr Rez wäre bezahlbar, bleibt aber ungenutzt. Der Schutzgewinn ist null. |
+| [Zweite Agenda in HQ](../../../packages/ai/src/simulation/corp-draw-hq-remote-tradeoff.native.test.ts) | Der Einbau schützt das Fort. In HQ bleibt die zweite Agenda allein zurück. Bei einem HQ-Zugriff steigt der Erwartungswert von einem auf zwei Agendapunkte. Ohne zweite Agenda bleibt er bei null. HQ und Fort sind alternative Angriffsziele. |
+
+Die [Wahl zwischen Geld und Ziehen](../../../packages/ai/src/simulation/corp-credit-or-drawn-ice.native.test.ts)
+beginnt bereits vor dem ersten Klick. Bei fünf Credits stoppt das
+vorhandene ICE nach einem Geldklick den Run. Die übrigen drei Credits
+reichen im nächsten Corp-Zug für die drei Entwicklungen und die Wertung.
+Nach Ziehen und Einbau stoppt der Run ebenfalls. Je nach aktiviertem ICE
+bleiben jedoch nur ein oder zwei Credits. Bei sechs Startcredits reicht
+das Geld nach dem Einbau, wenn die Corp das günstigere neue ICE aktiviert.
+
+Für die Bewertung vor dem Ziehen bleibt die Karte unbekannt. Die
+Gegenproben liefern Vergleichsfälle für den Simulator. Sie zeigen weder
+die Häufigkeit dieser Stellungen noch die Spielstärke der Auswahl.
 
 ### Lineare Auswahl im Simulator prüfen
 
