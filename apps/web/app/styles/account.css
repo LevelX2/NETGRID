@@ -82,6 +82,43 @@
   padding: 16px;
 }
 
+.serverUpdateNotice {
+  position: fixed;
+  inset: auto 50% max(10px, env(safe-area-inset-bottom)) auto;
+  transform: translateX(50%);
+  z-index: 2147483646;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 4px 12px;
+  pointer-events: none;
+  width: max-content;
+  max-width: 94vw;
+  padding: 9px 16px;
+  border: 1px solid #53dcdf;
+  border-radius: 12px;
+  background: #071821f5;
+  box-shadow: 0 4px 20px #0007;
+  color: #edfefe;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.serverUpdateNotice[data-urgent="true"] {
+  border-color: #ffba68;
+  color: #ffd499;
+}
+
+.serverUpdate :is(input, select) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.serverUpdate li {
+  overflow-wrap: anywhere;
+}
+
 .accountRoleBadge {
   padding: 6px 10px;
   border: 1px solid var(--line);

@@ -503,6 +503,11 @@ try {
   mkdirSync(restored);
   assert.equal(storage(restored, "restore", backup.backupDir).ok, true);
   assert.equal(storage(restored, "inspect").ok, true);
+  assert.equal(info.updateProtocol, 1);
+  const probe = storage(restored, "update-probe");
+  assert.ok(probe.matches.every((match) => match.compatible));
+  assert.equal(storage(restored, "update-resume", String(Date.now())).ok, true);
+  assert.equal(storage(restored, "update-probe").players, probe.players);
   console.log(
     "LINUX_SMOKE_OK",
     info.commit,

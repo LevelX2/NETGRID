@@ -31,6 +31,7 @@ export type AccountSessionSelf = {
 export type AccountAccessMode = "invite_only" | "simple" | "protected";
 
 export type AccountAccessPolicy = {
+  webUpdatesEnabled?: boolean;
   issueReportingEnabled?: boolean;
   invitationMailEnabled?: boolean;
   accountEmailMode?: "off" | "optional" | "required";

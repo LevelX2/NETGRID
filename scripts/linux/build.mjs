@@ -188,9 +188,16 @@ for (const pkg of [
     });
 }
 cpSync("scripts/linux/runtime.mjs", path.join(out, "runtime.mjs"));
+for (const name of [
+  "update-service.mjs",
+  "update-plan.mjs",
+  "netgrid-updater.service",
+]) {
+  cpSync(path.join("scripts/linux", name), path.join(out, "updater", name));
+}
 writeFileSync(
   path.join(out, "build.json"),
-  JSON.stringify({ ...info, revision }, null, 2) + "\n",
+  JSON.stringify({ ...info, revision, updateProtocol: 1 }, null, 2) + "\n",
 );
 checkTree(out);
 execFileSync("tar", ["-czf", name + ".tar.gz", name], {

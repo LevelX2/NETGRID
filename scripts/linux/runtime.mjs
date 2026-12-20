@@ -17,6 +17,9 @@ export function checkTree(root) {
   for (const p of [
     "server.mjs",
     "storage-admin.mjs",
+    "updater/update-service.mjs",
+    "updater/update-plan.mjs",
+    "updater/netgrid-updater.service",
     "deck-export.mjs",
     "account-auth.mjs",
     "apps/web/server.js",
@@ -103,6 +106,11 @@ export function configuration(role, env) {
     config.NETGRID_VPS_DECK_PERFORMANCE = "enabled";
   }
   if (role === "server") {
+    if (env.NETGRID_WEB_UPDATES === "enabled") {
+      if (data !== "/var/lib/netgrid")
+        throw Error("linux_update_data_root_invalid");
+      config.NETGRID_WEB_UPDATES = "enabled";
+    }
     for (const key of [
       "NETGRID_ACCOUNT_EMAIL",
       "NETGRID_SMTP_HOST",

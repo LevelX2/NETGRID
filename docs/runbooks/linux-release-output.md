@@ -197,7 +197,119 @@ erhält den beständigen Token-Salt aus der nur für root lesbaren Datei
 diesen Wert erhalten. Das Programmarchiv enthält keine Spielstände.
 Die automatische externe Sicherung umfasst ausschließlich Spielerdaten.
 
-### Versionswechsel
+### Geplante Updates mit laufenden Partien
+
+Der NETGRID-Webserver kann ein vorbereitetes Linux-Paket zum gewählten
+Zeitpunkt aktivieren. Lokal/LAN und der Windows-Launcher behalten ihre
+bisherigen Regeln. Der erste Wechsel von einer Version ohne Updateprotokoll
+erfolgt noch nach dem [manuellen Verfahren](#manueller-versionswechsel).
+
+#### Einmalige Einrichtung auf dem VPS
+
+Beide Pakete benötigen `updateProtocol: 1` in `build.json`. Vor dem ersten
+Betrieb den Pakettest oben ausführen. Die Freigabe eines Pakets bleibt
+eine Betreiberentscheidung. Beide entpackten Releases unter `/opt/netgrid`
+einschließlich der Dateien müssen root gehören und für den Dienst lesbar,
+aber nicht schreibbar sein. Prüfen, dass der Node-24-Pfad der Unit,
+`/opt/netgrid/current`, Spielserver-Port 19125, Web-Port 19124, Datenwurzel
+`/var/lib/netgrid` und die öffentliche Origin zum Zielsystem passen.
+Der Planer benötigt für beide Versionen dieselbe Zugangsschicht,
+Bildinstallation und Laufzeit. Bei Änderungen daran die benötigten
+Betriebsmittel zuerst separat prüfen und bereitstellen. Unvereinbare
+Änderungen benötigen einen manuellen Wechsel.
+
+Aus dem geprüften, bereits installierten Paket die Steuerung einmalig
+außerhalb von `current` einrichten. Die Unit benötigt keinen Zugriff auf
+`server.env`. Nur der Spielserver erhält zusätzlich über ein systemd-Drop-in
+im Abschnitt `[Service]` die Zeile `Environment=NETGRID_WEB_UPDATES=enabled`.
+Die nginx-Location `/_netgrid_update/` aus `scripts/linux/private-access/contabo.conf`
+übernehmen. Den Betrieb vor Freigabe der Administration prüfen.
+
+```bash
+cd /opt/netgrid/current
+sudo install -d -o root -g root -m 755 /opt/netgrid/updater
+sudo install -o root -g root -m 644 updater/update-*.mjs /opt/netgrid/updater/
+sudo install -o root -g root -m 644 updater/netgrid-updater.service /etc/systemd/system/
+sudo systemd-analyze verify /etc/systemd/system/netgrid-updater.service
+sudo nginx -t -c /etc/netgrid/nginx.conf
+sudo systemctl daemon-reload
+sudo systemctl enable --now netgrid-updater.service
+sudo systemctl reload nginx
+```
+
+Den Spielserver beim manuellen Erstwechsel mit der neuen Konfiguration
+starten. Unter `/health` muss dann `updateHeld: false` stehen. Der Planer
+verwaltet nur die beiden fest benannten systemd-Dienste und den atomaren
+Wechsel von `current`. Der Spielserver erreicht ihn über den lokalen
+Unix-Socket `/run/netgrid-updater/control.sock` mit Gruppe `netgrid`.
+Er erhält keine sudo-Rechte. Die Speicherbefehle laufen als Benutzer
+`netgrid` mit separater Umgebung.
+
+#### Vorbereitung und Termin
+
+1. Genau das freigegebene, geprüfte Release mit seinen relativen Links
+   bereitstellen. Vor der Ankündigung und vor dem Anhalten prüft der
+   Dienst den freien Platz für die Sicherung und eine Prüfkopie anhand
+   von Datenbank- und WAL-Größe.
+   Als Betreiber `/opt/netgrid/candidate` auf dessen unveränderliches
+   Verzeichnis zeigen lassen. Der Webclient kann weder Pfade vorgeben noch
+   Pakete herunterladen. Bei einem neuen Ziel den bisherigen Termin absagen.
+2. Unter **Administration → Serverupdate** Build und Termin prüfen.
+   Ein gespeicherter Standard von zunächst 15 Minuten, 15/30/60 Minuten,
+   ein lokales Datum mit Uhrzeit oder sofort sind möglich. Eine Änderung
+   des Standards lässt einen laufenden Termin unverändert. Die Vorlaufzeit
+   beginnt nach erfolgreicher Vorprüfung. Ein während der Prüfung
+   verstrichener fester Termin verfällt. Bis zum Stichtag lassen sich
+   Update und Zeitpunkt ändern oder absagen.
+3. Der Spielserver verlangt das mit Passwort angemeldete Administratorkonto
+   und für Änderungen CSRF-Schutz. Angemeldete Spieler sehen Termin und
+   Countdown mit Hinweisen bei fünf und einer Minute. Das gilt auch beim
+   späteren Beitritt. Für „Sofort“ gibt es keinen garantierten Vorlauf.
+   Während des Dienstwechsels liefert nginx für die Auftrags-ID nur
+   die jeweilige Phase aus einer separaten JSON-Datei. Partien, Konten
+   und Versionsdetails bleiben aus dieser Antwort ausgeschlossen.
+
+#### Sicherung, Prüfung und Wiederanlauf
+
+Der unabhängige Dienst speichert den Auftrag und die letzten 30 Ergebnisse
+in `/var/lib/netgrid-updater/schedule.sqlite`. Der laufende Server sperrt
+bei vorhandener Datei `pause` neue Aktionen und lässt begonnene Aktionen
+abschließen. Er bestätigt die Sperre mit `updateHeld`. WebSockets schließen
+mit 1012. Nach dem Dienststopp erstellt die alte Version die vollständige
+SQLite-Sicherung `backup-update`. Erst danach prüfen beide Versionen den
+ruhenden Bestand erneut auf getrennten Kopien. Die Prüfung umfasst die
+unterstützten Speicheranpassungen, Konten, Decks, Einstellungen, Einladungen,
+Sitzungen, Partieverknüpfungen, offene Entscheidungen, beide Spielersichten
+und den StateHash jeder laufenden Partie.
+
+Bei einer Abweichung im StateHash bleibt die alte Version zuständig.
+Die Administration kann erneut planen oder ausdrücklich den Abbruch
+der markierten Partien beim Wechsel bestätigen. Die Zustimmung gilt nur
+für exakt die geprüften Stände. Bei geänderten Konflikten wird erneut
+angehalten. Abbrüche werden nach der Sicherung in einer Transaktion ohne
+Sieger verbucht und bleiben auch bei einer anschließenden Rückkehr bestehen.
+Unbekannte Schemata und fehlerhafte Daten erfordern eine eigene geprüfte
+Migration. Ein neuer StateHash allein ersetzt keinen Kompatibilitätsnachweis.
+
+Nach Start der Zielversion bleiben Aktionen bis zur Prüfung von Webbuild,
+Serverbuild, SQLite, Anmeldung, nginx und der erneuten Spielstandsprüfung
+gesperrt. Die Unterbrechung wird bei Spieleruhren und Lobbycountdown
+einmalig ausgeglichen. Der Browser lädt bei geänderter Servergeneration
+automatisch neu und verwendet die normale Sitzungswiederaufnahme.
+Bei Fehlern wird die vorherige Version nur nach erneuter Verträglichkeitsprüfung
+mit dem aktuellen Bestand gestartet. Keine automatische Rücksicherung.
+
+Bei `manual` die Dienste, `current`, Sicherung, Spielstände und
+`journalctl -u netgrid-updater -u netgrid-server -u netgrid-web` prüfen.
+Den Planer stoppen. Erst nach fachlicher Klärung die verträgliche Version
+mit bestehender Sperre starten und beide Builds sowie den Datenbestand
+prüfen. Der lokale Betreiber kann dann mit
+`sudo /opt/netgrid/node/bin/node /opt/netgrid/updater/update-service.mjs --acknowledge-recovery`
+die Wiederherstellung bestätigen. Bei bestehender Sperre prüft das Kommando
+den laufenden Build und die Spielstände erneut und gibt die Uhren frei.
+Erst anschließend den Planer wieder starten. Den Marker nie von Hand entfernen.
+
+### Manueller Versionswechsel
 
 Die Anmeldeseite liegt unter `/opt/netgrid/private-access/`.
 nginx verwendet `/etc/netgrid/nginx.conf`.
@@ -244,7 +356,7 @@ geprüfte Loopback-Zertifikat erneut eingerichtet werden.
 Die zugehörigen Archive mit SHA-256-Prüfsummen liegen unter
 `/home/ubuntu/netgrid-packages/`.
 
-Vor einem Wechsel den Abschluss aller offenen Partien und das Ende
+Vor einem manuellen Wechsel den Abschluss aller offenen Partien und das Ende
 aktiver Spielverbindungen abwarten. Bei freien Diensten die Zugangsschicht
 der Zielversion installieren, die nginx-Konfiguration prüfen und
 `current` atomar auf das zugehörige Release umstellen. Beide NETGRID-Dienste

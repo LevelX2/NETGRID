@@ -52,6 +52,23 @@ test("isoliert Programm, Datenbank und private Origin vom Entwicklungsprofil", (
   assert.equal(server.NETGRID_ACCOUNT_BOOTSTRAP_PASSWORD, undefined);
   assert.equal(server.NODE_OPTIONS, undefined);
 });
+test("aktiviert die Terminplanung nur für die vorgesehene Linux-Datenbank", () => {
+  const config = { ...env, NETGRID_WEB_UPDATES: "enabled" };
+  assert.throws(
+    () => configuration("server", config),
+    /linux_update_data_root_invalid/,
+  );
+  assert.equal(configuration("web", config).NETGRID_WEB_UPDATES, undefined);
+  assert.equal(configuration("server", env).NETGRID_WEB_UPDATES, undefined);
+  if (process.platform === "linux")
+    assert.equal(
+      configuration("server", {
+        ...config,
+        NETGRID_DATA_ROOT: "/var/lib/netgrid",
+      }).NETGRID_WEB_UPDATES,
+      "enabled",
+    );
+});
 test("übergibt Mailkonfiguration nur dem Spielserver", () => {
   const mail = {
     NETGRID_ACCOUNT_EMAIL: "required",
