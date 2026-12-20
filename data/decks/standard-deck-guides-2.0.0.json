@@ -6585,10 +6585,10 @@
       "contentByLocale": {
         "de": {
           "summary": "45 Karten, 20 Agendapunkte und 14 Walls. Örtliche ICE-Rabatte finanzieren schnelle Wertungen mit zwei Exemplaren von Linie Neun; drei Personalabbau und drei Nachtschicht erleichtern den Spielfluss. 28 Karten stammen aus Wartungsfenster.",
-          "deckIdea": "Kalibrierstation und Chester Mix bauen günstige Wall-Verteidigung auf. Das gesparte Geld ermöglicht schnelle Agenda-Wertungen: Personalabbau und Der nächste Großauftrag benötigen drei Entwicklungsmarker und können mit Systematischer Stellenabbau noch im Installationszug gewertet werden. Experimentelle KI bedroht den Wallbreaker als angenommener Zugriffsköder. Alle ICE bleiben Walls. Zwei Exemplare von Linie Neun beschleunigen normale Entwicklungen im Wertungsfort. Eine Linie ermöglicht eine 3/x-Agenda aus HQ in drei Aktionen, zwei aktive Linien schaffen sie in zwei Aktionen. Jede Linie kostet vorher drei Rezkredits; jeder Zusatzmarker kostet einen Credit.",
+          "deckIdea": "Kalibrierstation und Chester Mix bauen günstige Wall-Verteidigung auf. Das gesparte Geld ermöglicht schnelle Agenda-Wertungen: Personalabbau und Der nächste Großauftrag benötigen drei Entwicklungsmarker und können mit Systematischer Stellenabbau noch im Installationszug gewertet werden. Experimentelle KI bedroht den Wallbreaker als angenommener Zugriffsköder. Alle ICE bleiben Walls. Zwei Exemplare von Linie Neun beschleunigen normale Entwicklungen im Wertungsfort. Eine Linie ermöglicht eine 3/x-Agenda aus HQ in drei Aktionen, zwei aktive Linien schaffen sie in zwei Aktionen. Jede Linie kostet drei Credits zum Rezzen. Pro aktiver Linie in diesem Fort kostet jeder Zusatzmarker einen Credit.",
           "gamePlan": {
             "opening": "Wirtschaft und bezahlbare Walls halten. Bedrohte Zentralen zunächst knapp absichern und einen Wertungsfort mit Kalibrierstation oder Chester Mix aufbauen. Sicherheit zahlt sich aus bevorzugt nach einer ungerezzten ICE-Installation spielen; Nachtschicht liefert zwei Credits und eine Karte.",
-            "midgame": "Exemplare von Linie Neun im geschützten Wertungsfort aufbauen und vor dessen erster normaler Entwicklung rezzen. Eine 3/x-Agenda aus HQ benötigt mit einer aktiven Linie drei Aktionen und drei Entwicklungscredits, mit zwei aktiven Linien zwei Aktionen und drei Entwicklungscredits. Zwei Linien ermöglichen auch Auf Abruf aus HQ für drei Aktionen und vier Entwicklungscredits. Die vorherigen Rezkosten kommen hinzu. Drei Personalabbau erhöhen den Anteil schneller 3/2-Wertungen und können weitere HQ-Agenden für Geld nach R&D zurückmischen. Einen Systematischen Stellenabbau als unabhängigen Beschleuniger behalten. Die örtlichen ICE-Rabatte finanzieren den Aufbau.",
+            "midgame": "Exemplare von Linie Neun im geschützten Wertungsfort aufbauen und vor dessen erster normaler Entwicklung rezzen. Eine 3/x-Agenda aus HQ benötigt mit einer aktiven Linie drei Aktionen und drei Entwicklungscredits, mit zwei aktiven Linien zwei Aktionen und fünf Entwicklungscredits. Wer mit zwei aktiven Linien nur einen Zusatzmarker kauft, braucht drei Aktionen und vier Credits. Für Auf Abruf aus HQ brauchst du mit zwei aktiven Linien drei Aktionen und sechs Entwicklungscredits. Die vorherigen Rezkosten kommen hinzu. Drei Personalabbau erhöhen den Anteil schneller 3/2-Wertungen und können weitere HQ-Agenden für Geld nach R&D zurückmischen. Einen Systematischen Stellenabbau als unabhängigen Beschleuniger behalten. Die örtlichen ICE-Rabatte finanzieren den Aufbau.",
             "endgame": "Erreichbare Wertungen vor weiterem Ausbau priorisieren. Nach dem Verlust des passenden Runner-Breakers das Wiederaufbaufenster nutzen. Auf Abruf finanziert Rezzes; Betrieb auf Verschleiß ergänzt Run-Ende-Subroutinen auf verschlissenem ICE. Wiederhergestellte Stärke und den Verlust dieser Zusatzsubroutine beim Reparieren abwägen."
           },
           "keyCards": [
@@ -6620,7 +6620,7 @@
             {
               "cardId": 722,
               "title": "Line Nine",
-              "role": "Nach der ersten normalen Entwicklung im eigenen Zug auf diesem Fort einen Credit für einen Zusatzmarker bezahlen. Kopien wirken gemeinsam; vor dem Anlass rezzen. Auch Experimentelle KI kann zwei Marker mit einer einzigen Entwicklung erhalten."
+              "role": "Rezze die benötigten Kopien vor der ersten Grundaktion Entwickeln in diesem Fort. Bei zwei aktiven Kopien kostet jeder Zusatzmarker zwei Credits. Auch Experimentelle KI kann zwei Marker mit einer einzigen Entwicklung erhalten."
             }
           ],
           "pilotingTips": [
@@ -6641,10 +6641,10 @@
         },
         "en": {
           "summary": "45 cards, 20 agenda points and 14 Walls. Local ICE discounts fund fast scores with two copies of Line Nine; three Corporate Downsizing and three Night Shift improve access to scoring and economy. 28 cards come from Maintenance Window.",
-          "deckIdea": "Calibration Station and Chester Mix build affordable Wall protection. Savings finance fast scores: Corporate Downsizing and The Next Big Contract require three advancement counters and can be scored on their installation turn with Systematic Layoffs. Experimental AI threatens the Wallbreaker as an access ambush. All ICE remain Walls. Two copies of Line Nine accelerate basic advancement on the scoring fort. One line finishes a 3/x agenda from HQ in three actions; two active lines need two actions. Each line first costs three credits to rez, and each extra counter costs one credit.",
+          "deckIdea": "Calibration Station and Chester Mix build affordable Wall protection. Savings finance fast scores: Corporate Downsizing and The Next Big Contract require three advancement counters and can be scored on their installation turn with Systematic Layoffs. Experimental AI threatens the Wallbreaker as an access ambush. All ICE remain Walls. Two copies of Line Nine accelerate basic advancement on the scoring fort. One line finishes a 3/x agenda from HQ in three actions; two active lines need two actions. Each line costs three credits to rez. Each extra counter costs one credit per active line in this fort.",
           "gamePlan": {
             "opening": "Keep economy and affordable Walls. Cover pressured centrals lightly and develop a scoring fort with Calibration Station or Chester Mix. Play Security Pays after installing unrezzed ICE when possible; Night Shift provides two credits and one card.",
-            "midgame": "Build copies of Line Nine on the protected scoring fort and rez them before its first basic advancement. A 3/x agenda from HQ needs three actions and three advancement credits with one active line, or two actions and three advancement credits with two active lines. Two lines also finish On Standby from HQ in three actions for four advancement credits. Earlier rez costs are additional. Three Corporate Downsizing increase access to fast 3/2 scores and can shuffle other HQ agendas into R&D for credits. Keep one Systematic Layoffs as independent acceleration. Local ICE discounts fund the setup.",
+            "midgame": "Build copies of Line Nine on the protected scoring fort and rez them before its first basic advancement. A 3/x agenda from HQ needs three actions and three advancement credits with one active line, or two actions and five advancement credits with two active lines. Buying only one extra counter with both lines active takes three actions and four credits. Two active lines also finish On Standby from HQ in three actions for six advancement credits. Earlier rez costs are additional. Three Corporate Downsizing increase access to fast 3/2 scores and can shuffle other HQ agendas into R&D for credits. Keep one Systematic Layoffs as independent acceleration. Local ICE discounts fund the setup.",
             "endgame": "Prioritize reachable scores over further construction. Use the rebuilding window after the Runner loses the relevant breaker. On Standby funds ICE rezzes; Running on Borrowed Time adds stopping subroutines to worn ICE. Balance restored strength against losing that bonus subroutine before repairing."
           },
           "keyCards": [
@@ -6676,7 +6676,7 @@
             {
               "cardId": 722,
               "title": "Line Nine",
-              "role": "Pay one credit for one extra counter after the first basic advancement on this fort in your turn. Copies stack; rez before the trigger. Experimental AI can also gain two counters with a single basic advancement."
+              "role": "Rez the copies you need before the first basic advance in this fort. With two active copies, each extra counter costs two credits. Experimental AI can also gain two counters with a single basic advancement."
             }
           ],
           "pilotingTips": [
@@ -12906,7 +12906,7 @@
             {
               "cardId": 722,
               "title": "Line Nine",
-              "role": "Five copies; the first basic advance in this fort each turn can buy an extra counter from each active copy."
+              "role": "The first basic advance in this fort each turn can buy one extra counter from each active copy. With two active copies, both extra counters cost four credits in total."
             },
             {
               "cardId": 690,
@@ -12953,7 +12953,7 @@
             {
               "cardId": 722,
               "title": "Line Nine",
-              "role": "Fünf Kopien; beim ersten grundlegenden Entwickeln im Fort je Zug kann jede aktive Kopie einen Zusatzmarker kaufen."
+              "role": "Jede aktive Kopie kann bei der ersten Grundaktion Entwickeln im Fort einen Zusatzmarker liefern. Bei zwei aktiven Kopien kosten beide Zusatzmarker zusammen vier Credits."
             },
             {
               "cardId": 690,
@@ -14585,7 +14585,7 @@
             {
               "cardId": 722,
               "title": "Line Nine",
-              "role": "Pay one extra credit for a bonus counter on your first basic advance here each turn."
+              "role": "On your first basic advance here each turn, each extra counter costs one credit per active Line Nine in this fort."
             },
             {
               "cardId": 721,
@@ -14633,7 +14633,7 @@
             {
               "cardId": 722,
               "title": "Line Nine",
-              "role": "Zahle bei der ersten Grundaktion Entwickeln hier einen weiteren Credit für einen Zusatzmarker."
+              "role": "Bei der ersten Grundaktion Entwickeln hier kostet jeder Zusatzmarker einen Credit pro aktiver Linie Neun in diesem Fort."
             },
             {
               "cardId": 721,
