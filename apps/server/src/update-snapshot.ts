@@ -169,7 +169,12 @@ export function cancelIncompatible(
 
 // No state, journal or player action is rewritten during a normal switch.
 // Shift the origin of running clocks, keeping previously charged time intact.
-export function resumeClocks(path: string, from: number, now = Date.now()) {
+export function resumeClocks(
+  path: string,
+  from: number,
+  server: "live" | "restarted",
+  now = Date.now(),
+) {
   if (!Number.isSafeInteger(from) || from <= 0 || from > now)
     throw Error("update_pause_invalid");
   const db = new DatabaseSync(path, { timeout: 10000 });
@@ -187,14 +192,16 @@ export function resumeClocks(path: string, from: number, now = Date.now()) {
     db.prepare(
       "INSERT OR REPLACE INTO storage_meta(key,value,updated_at) VALUES ('last_web_update_pause',?,?)",
     ).run(String(from), new Date(now).toISOString());
-    db.exec("UPDATE sessions SET connected=0 WHERE connected=1");
+    if (server === "restarted")
+      db.exec("UPDATE sessions SET connected=0 WHERE connected=1");
     for (const row of db
       .prepare(
         "SELECT match_id,record_json FROM matches WHERE status IN ('active','countdown')",
       )
       .all()) {
       const record = JSON.parse(String(row.record_json)) as StoredMatch;
-      for (const session of record.sessions) session.connected = false;
+      if (server === "restarted")
+        for (const session of record.sessions) session.connected = false;
       const clock = record.match.playerClock;
       const activity = clock?.activity;
       const delta = now - from;

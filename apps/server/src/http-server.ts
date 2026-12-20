@@ -1228,7 +1228,14 @@ export class NetgridRealtimeServer {
     this.countdownTimers.delete(matchId);
     const result = await this.service.activateLobbyCountdown(matchId);
     if (!result.ok) {
-      if (result.payload) this.broadcastPayload(result.payload);
+      if (result.payload) {
+        this.broadcastPayload(result.payload);
+        // A timer deferred by update admission can wake before the shifted deadline.
+        if (result.error.code === "countdown_not_due") {
+          this.scheduleCountdownFromPayload(result.payload);
+          await this.refreshSide(matchId, opposite(result.payload.side));
+        }
+      }
       return;
     }
     if (result.sidesSwapped) {
