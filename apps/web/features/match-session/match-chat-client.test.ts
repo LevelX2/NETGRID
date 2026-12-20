@@ -9,6 +9,7 @@ const first: ApiMatchChatMessage = {
   text: "A",
   side: "runner",
   displayName: "R",
+  identityKind: "guest",
   sentAt: new Date(0).toISOString(),
 };
 const history = {

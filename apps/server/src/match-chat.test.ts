@@ -8,7 +8,7 @@ it("bounds history and read cursors separately for each side and match", () => {
     chat.append(
       { matchId: "a", text: "hello", clientId: String(i) },
       "runner",
-      "Player",
+      { displayName: "Player", identityKind: "guest" },
     );
   for (let i = 1; i <= MATCH_CHAT_HISTORY_LIMIT + 5; i++) append(i);
   const last = MATCH_CHAT_HISTORY_LIMIT + 5;

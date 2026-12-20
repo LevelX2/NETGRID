@@ -1,4 +1,5 @@
 import { LobbyBadges } from "./LobbyControls";
+import { ChatAuthor } from "../account/ChatAuthor";
 import { PlayerPortrait } from "../account/PlayerPortrait";
 import {
   Check,
@@ -475,10 +476,14 @@ export function StartLobbyPanel({
                     <p className="muted">{t("noMessages")}</p>
                   ) : null}
                   {start.chatMessages.map((message) => (
-                    <p key={message.id}>
-                      <strong>
-                        <bdi>{message.displayName}</bdi>
-                      </strong>
+                    <p
+                      key={message.id}
+                      className={message.side === lobby.side ? "mine" : "theirs"}
+                    >
+                      <ChatAuthor
+                        displayName={message.displayName}
+                        identityKind={message.identityKind}
+                      />
                       <time dateTime={message.sentAt}>
                         {formatLobbyTime(message.sentAt, locale)}
                       </time>

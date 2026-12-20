@@ -93,7 +93,7 @@ export class MatchChat {
   append(
     input: Extract<ApiMatchChatRequest, { type: "send_match_chat" }>["payload"],
     side: Side,
-    displayName: string,
+    author: Pick<ApiMatchChatMessage, "displayName" | "identityKind">,
   ) {
     const { messages } = this.room(input.matchId);
     const previous = messages.find(
@@ -108,7 +108,8 @@ export class MatchChat {
       id: (messages.at(-1)?.id ?? 0) + 1,
       clientId: input.clientId,
       side,
-      displayName,
+      displayName: author.displayName,
+      identityKind: author.identityKind,
       sentAt: new Date().toISOString(),
       text,
     };

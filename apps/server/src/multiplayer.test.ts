@@ -6993,9 +6993,9 @@ describe("MVP 0.2 multiplayer service", () => {
     if (!chat.ok) throw new Error(chat.error.message);
     expect(
       "startLobby" in chat.actorPayload
-        ? chat.actorPayload.startLobby?.chatMessages.at(-1)?.text
-        : "",
-    ).toBe("Hallo zum Start <b>");
+        ? chat.actorPayload.startLobby?.chatMessages.at(-1)
+        : undefined,
+    ).toMatchObject({ text: "Hallo zum Start <b>", identityKind: "guest" });
     expect(JSON.stringify(chat.actorPayload)).not.toContain("sessionToken");
     expect(JSON.stringify(chat.actorPayload)).not.toContain("deckHash");
 
@@ -11859,6 +11859,7 @@ describe("MVP 0.2 multiplayer service", () => {
         id: 1,
         side: "corp",
         text,
+        identityKind: "guest",
         displayName: before!.sessions.find((s) => s.side === "corp")!
           .displayName,
       };
@@ -11883,6 +11884,7 @@ describe("MVP 0.2 multiplayer service", () => {
       for (const invalid of [
         { ...payload, matchId: "unrelated" },
         { ...payload, side: "runner" },
+        { ...payload, identityKind: "account" },
         { ...payload, text: " " },
         { ...payload, text: "x".repeat(501) },
       ])
