@@ -1050,7 +1050,12 @@
           ]
         : []),
       paragraph("Empfehlung", finding.recommendation),
-      paragraph("Betroffene Karten", finding.affectedCards),
+      section(
+        "Betroffene Karten",
+        text.cards
+          ? text.cards(finding)
+          : el("p", "", text(finding.affectedCards)),
+      ),
     ];
   }
   function findingNode(finding, task, text = (value) => value) {
@@ -1071,6 +1076,7 @@
             el("p", "", text(finding.evidence)),
             el("span", "finding-label", "Empfehlung"),
             el("p", "", text(finding.recommendation)),
+            text.cards?.(finding),
           ],
       task
         ? el(
