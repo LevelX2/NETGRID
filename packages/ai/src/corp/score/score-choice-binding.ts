@@ -1,6 +1,7 @@
 import { selectedPaidAdvancementOption } from "./score-paid-advancement-choice";
 import { type AiDecisionInput, type LegalAction } from "@netgrid/shared";
 import type { HandState } from "../hand-management/hand-management-plan-module";
+import { decisionEventHistory } from "../../decision-event-history";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
@@ -69,9 +70,10 @@ export function selectedCorpScoredAgendaStartDrawChoiceOptionId(
     (instance) => instance.instanceId === portfolio.executorInstanceId,
   );
   const hand = executor?.moduleState as HandState | undefined;
-  const binding = hand?.signal.phase === "optional_start_draw_window"
-    ? hand.signal.optionalStartDrawChoiceBinding
-    : undefined;
+  const binding =
+    hand?.signal.phase === "optional_start_draw_window"
+      ? hand.signal.optionalStartDrawChoiceBinding
+      : undefined;
   if (
     executor?.moduleId !== "corp.hand_and_agenda_management" ||
     executor.executionState !== "executor" ||
@@ -466,7 +468,7 @@ export function selectedCorpScoredAgendaFreeRezOptionId(
   const moduleState = executor?.moduleState as
     | {
         kind?: unknown;
-        signal?: { agendaInstanceId?: unknown };
+        signal?: { agendaInstanceId?: unknown; serverId?: unknown };
         choiceContinuation?: {
           family?: unknown;
           selectedActionId?: unknown;
@@ -515,10 +517,13 @@ export function selectedCorpScoredAgendaFreeRezOptionId(
     choice.maxSelections === 1 &&
     portfolio !== undefined &&
     portfolio.side === "corp" &&
-    // Opening Priority Requisition's Engine-owned choice is the single
-    // committed score transition. The resident executor therefore remains
-    // bound to the exact pre-score state, one version earlier.
-    portfolio.stateVersion === input.playerView.stateVersion - 1 &&
+    (portfolio.stateVersion === input.playerView.stateVersion - 1 ||
+      confirmedRunnerPassOpenedScoredFreeRez(
+        input,
+        portfolio.stateVersion,
+        sourceAgenda?.definitionId,
+        moduleState?.signal?.serverId,
+      )) &&
     executor !== undefined &&
     moduleState?.kind === "score" &&
     moduleState.signal?.agendaInstanceId === sourceAgendaId &&
@@ -564,6 +569,48 @@ export function selectedCorpScoredAgendaFreeRezOptionId(
     });
   }
   return [matchingTargetOptions[0]!.id];
+}
+
+/** A Runner response is the only supported extra step: the public Engine
+ * journal must prove it actually opened this agenda's free-Rez continuation.
+ * A two-version distance alone does not establish an origin. */
+function confirmedRunnerPassOpenedScoredFreeRez(
+  input: AiDecisionInput,
+  scoreVersion: number,
+  agendaDefinitionId: number | undefined,
+  fort: unknown,
+): boolean {
+  const view = input.playerView;
+  if (
+    scoreVersion + 2 !== view.stateVersion ||
+    !agendaDefinitionId ||
+    typeof fort !== "string"
+  )
+    return false;
+  const [scored, passed, extra] = decisionEventHistory(input).filter(
+    (event) => event.stateVersionBefore >= scoreVersion,
+  );
+  return (
+    !!scored &&
+    !!passed &&
+    !extra &&
+    scored.stateVersionBefore === scoreVersion &&
+    scored.stateVersionAfter === scoreVersion + 1 &&
+    passed.stateVersionBefore === scored.stateVersionAfter &&
+    passed.stateVersionAfter === view.stateVersion &&
+    scored.turnSerial === view.turnSerial &&
+    passed.turnSerial === scored.turnSerial &&
+    scored.type === "score_agenda" &&
+    scored.publicPayload.actionType === "score_agenda" &&
+    scored.publicPayload.actor === "corp" &&
+    scored.publicPayload.cardDefinitionId === agendaDefinitionId &&
+    scored.publicPayload.serverId === fort &&
+    passed.type === "resolve_choice" &&
+    passed.publicPayload.actionType === "resolve_choice" &&
+    passed.publicPayload.actor === "runner" &&
+    passed.publicPayload.targets?.scoredFromServerId === fort &&
+    passed.publicPayload.scoredAgendaFreeRezChoiceOpened === true
+  );
 }
 
 export function residentCorpScoredAgendaHqShuffleBinding(

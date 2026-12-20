@@ -509,3 +509,62 @@ it("binds the scored ICE choice without pricing an unknown approach to an agenda
     replayEvents(state, after.eventLog.slice(state.eventLog.length)),
   ).toMatchObject({ ok: true, actualFinalStateHash: hashState(after) });
 });
+
+it("resolves an optional scored install without requiring R&D odds when visible in-run stack search makes the route unknown", () => {
+  const f = networkExpansionFixture();
+  const guard = f.before.corp.servers.find((s) => s.id === "rd")!.ice[0]!;
+  // A fixed rezzed stopping encounter can be crossed by an unknown program
+  // installed from stack. This does not certify the existing path or a new one.
+  Object.assign(f.before.cardInstances[guard]!, {
+    definitionId: 622,
+    rezzed: true,
+    faceup: true,
+  });
+  addInstalledRunnerProgramForTest(
+    f.before,
+    271,
+    "public-in-run-stack-install",
+  );
+  f.before.runner.memoryUsed++;
+  const state = apply(
+    f.before,
+    offered(
+      f.before,
+      "corp",
+      (a) => a.type === "score_agenda" && a.source === f.agenda,
+    ),
+  );
+  const input = nativeInput(state, "corp");
+  const pending = input.playerView.pendingChoice!;
+  expect(pending.minSelections).toBe(0);
+  expect(pending.options.some((o) => o.metadata?.targetServerId === "rd")).toBe(
+    true,
+  );
+  expect(
+    readCorpCentralAgendaExposure(input, "rd")?.maximumPoints,
+  ).toBeGreaterThan(0);
+  expect(readCorpCentralDefenseAgendaLoss(input, "rd")).toBeUndefined();
+  const choiceAction = input.legalActions.find(
+    (a) => a.type === "resolve_choice",
+  )!;
+  const decision = chooseCorpAction(input);
+  const plan = decision.decisionDebug?.planFirstDecision;
+  expect(decision).toMatchObject({
+    actionId: choiceAction.actionId,
+    fallbackUsed: false,
+    timeoutUsed: false,
+  });
+  expect(plan?.selectedPlan?.moduleId).toBe("corp.defend_servers");
+  expect(plan?.route).toMatchObject({
+    actionId: choiceAction.actionId,
+    stateVersion: state.stateVersion,
+  });
+  expect(decision.selectedChoices?.selectedOptionIds).toEqual([]);
+  const after = apply(state, choiceAction, decision.selectedChoices);
+  expect(after.pendingChoice).toBeUndefined();
+  expect(after.corp.servers).toEqual(state.corp.servers);
+  expect(after.corp.credits).toBe(state.corp.credits);
+  expect(
+    replayEvents(f.before, after.eventLog.slice(f.before.eventLog.length)),
+  ).toMatchObject({ ok: true, actualFinalStateHash: hashState(after) });
+});

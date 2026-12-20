@@ -21,6 +21,7 @@ import { corpRootToHqSignal } from "./root-to-hq";
 import { corpMaintenancePairStrainRepairSignal } from "./maintenance-pair-strain-repair";
 import { corpStartSubtypeStrainRepairSignal } from "./start-subtype-strain-repair";
 import { corpSuccessfulRunIceStrainSignal } from "./successful-run-ice-strain";
+import { corpSuccessfulRunGripShuffleSignal } from "./successful-run-grip-shuffle";
 import {
   isStoredAccessLimitSource,
   storedAccessLimitPreparationSignal,
@@ -595,6 +596,7 @@ function bindDefenseCandidates(
     signal.phase === "resolve_encounter_augmentation" ||
     signal.phase === "resolve_root_to_hq" ||
     signal.phase === "resolve_global_ice_strain" ||
+    signal.phase === "resolve_successful_run_grip_shuffle" ||
     signal.phase === "resolve_maintenance_pair_strain_repair" ||
     signal.phase === "resolve_start_subtype_strain_repair" ||
     signal.phase === "resolve_corp_maintenance" ||
@@ -609,6 +611,8 @@ function bindDefenseCandidates(
           ? corpRezSubtypeChoiceSignal
           : signal.phase === "resolve_start_subtype_strain_repair"
             ? corpStartSubtypeStrainRepairSignal
+          : signal.phase === "resolve_successful_run_grip_shuffle"
+            ? corpSuccessfulRunGripShuffleSignal
           : signal.phase === "resolve_global_ice_strain"
             ? corpSuccessfulRunIceStrainSignal
             : signal.phase === "resolve_root_to_hq"

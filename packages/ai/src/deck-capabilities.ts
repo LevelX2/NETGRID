@@ -885,6 +885,7 @@ function searchAccessToolForRecord(
       (e) =>
         e.target === "hardware" ||
         e.target === "resource" ||
+        e.target === "connection" ||
         e.target === "event",
     );
   // An explicit type filter is authoritative; prose saying "search your stack"
