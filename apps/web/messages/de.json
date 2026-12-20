@@ -271,6 +271,18 @@
       "diagnostics": "KI-Diagnose auf diesem Gerät"
     },
     "aiPacing": {
+      "simulationControls": "Simulationssteuerung",
+      "aiControls": "KI-Steuerung",
+      "simulationSpeed": "Simulationstempo",
+      "pause": "Pause",
+      "resume": "Weiter",
+      "aiStep": "KI-Schritt",
+      "resumeAi": "KI fortsetzen",
+      "hint": {
+        "manual": "Pausiert. Der letzte echte Spielzustand bleibt sichtbar.",
+        "paced": "Getakteter Automatiklauf: jede KI-Aktion wird einzeln angezeigt.",
+        "fast": "Schneller Automatiklauf: weiterhin genau eine sichtbare KI-Aktion pro Schritt."
+      },
       "title": "KI-Tempo",
       "manual": "Einzelschritt",
       "paced": "Mit Pausen",
@@ -2093,6 +2105,54 @@
       "continue": "Weiter"
     },
     "access": {
+      "review": {
+        "rdReveal": "F&E aufgedeckt",
+        "hqReveal": "HQ aufgedeckt",
+        "revealedHq": "Aus HQ vorgezeigt",
+        "finishViewing": "Ansehen beenden",
+        "seen": "Gesehen",
+        "accessed": "{actor, select, you {Du hast} runner {Der Runner hat} other {Die Korp hat}} auf {root, select, yes {ein Root-Upgrade} other {eine Karte}} {location} zugegriffen.",
+        "rootTitle": "{server}-Root",
+        "unknownServer": "einen Server",
+        "location": {
+          "root": "im {server}-Root",
+          "archives": "im Archiv",
+          "hq": "in HQ",
+          "rd": "in F&E",
+          "server": "in {server}",
+          "remote": "in {server}"
+        },
+        "source": {
+          "hq": "Zufällige HQ-Handkarte",
+          "rd": "Oberste F&E-Karte",
+          "archives": "Archivkarte",
+          "upgrade": "Installiertes {server}-Upgrade",
+          "root": "Installierte Karte im {server}-Root",
+          "remote": "Installierte Karte in {server}",
+          "card": "Karte aus {server}"
+        },
+        "archivesDescription": "{actor, select, you {Du hast} runner {Der Runner hat} other {Die Korp hat}} {count, plural, one {eine verdeckte Karte} other {# verdeckte Karten}} im Archiv aufgedeckt.",
+        "status": {
+          "archive": "{count, plural, one {Diese Karte liegt} other {Diese Karten liegen}} jetzt offen im Archiv.",
+          "hq": "{count, plural, one {Diese Agenda wurde öffentlich vorgezeigt und bleibt} other {Diese Agenden wurden öffentlich vorgezeigt und bleiben}} hier sichtbar, bis du das Ansehen beendest.",
+          "purge": "{ice, plural, one {1 ICE kann} other {# ICE können}} installiert und gerezzt werden. {count, plural, one {Die übrige Karte wird} other {# übrige Karten werden}} anschließend getrasht.",
+          "noIce": "Kein ICE gefunden. {count, plural, one {Diese Karte wurde} other {Diese Karten wurden}} getrasht.",
+          "first": "Bereit: Decke die erste F&E-Karte auf.",
+          "next": "{count, plural, one {# Karte ist} other {# Karten sind}} aufgedeckt. Decke die nächste F&E-Karte auf.",
+          "agenda": "Agenda gefunden. Bestätige, um die Agenda nach HQ zu legen und die übrigen Karten in F&E zu mischen.",
+          "noAgenda": "Keine Agenda in F&E gefunden. Bestätige, um die aufgedeckten Karten in F&E zu mischen.",
+          "empty": "F&E ist leer. Bestätige, um den Effekt abzuschließen.",
+          "highlighter": "Zusätzlicher F&E-Zugriff {current} von {total}: Die Korp hat {count} Highlighter-Counter.",
+          "paid": "Die Korp hat {amount, plural, one {# Credit} other {# Credits}} für den Access-Ambush bezahlt.",
+          "declined": "Die Korp hat den Access-Ambush nicht bezahlt.",
+          "pending": "{own, select, yes {Du entscheidest jetzt, ob du {price} für den Access-Ambush zahlst.} other {Die Korp entscheidet jetzt, ob sie {price} für den Access-Ambush zahlt.}}",
+          "damage": "{amount} {type} wurden beim Zugriff sofort aufgelöst. {own, select, yes {Du wurdest dadurch flatlined} other {Der Runner wurde dadurch flatlined}}{before}. Die Agenda konnte deshalb nicht mehr gestohlen werden."
+        },
+        "gripBefore": "{own, select, yes {, vorher hattest du} other {, vorher hatte er}} {count, plural, one {# Handkarte} other {# Handkarten}}",
+        "price": "{amount, plural, one {# Credit} other {# Credits}}",
+        "damageGeneric": "Schaden",
+        "credits": "Credits"
+      },
       "archivesRevealed": "Archivkarten aufgedeckt",
       "sourceDescription": {
         "hq_agendas": "{actor, select, you {Du hast} runner {Der Runner hat} other {Die Korp hat}} {count, plural, one {eine Agenda} other {# Agenden}} aus HQ durch {source} vorgezeigt.",
@@ -2365,6 +2425,12 @@
       "serverStatus": "{server}-Status"
     },
     "runnerZones": {
+      "groups": {
+        "program": "Programme",
+        "hardware": "Hardware",
+        "resource": "Ressourcen",
+        "other": "Sonstiges"
+      },
       "runnerZones": "Runner-Zonen",
       "grip": "Hand",
       "stack": "Stack",
