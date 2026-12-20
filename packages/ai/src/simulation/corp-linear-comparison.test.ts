@@ -2,7 +2,39 @@ import { expect, it } from "vitest";
 import {
   compareKnownLinearEndings,
   compareLinearEndings,
+  marginalCredit,
 } from "./corp-linear-comparison";
+
+it("prices exactly one credit against a single stated target and locates its thresholds", () => {
+  expect(marginalCredit(7, 8)).toEqual({
+    target: 8,
+    buffer: -1,
+    gain: 6,
+    firstPositiveExtraCost: 0,
+    exactClosureExtraCost: 0,
+  });
+  expect(marginalCredit(7, 9)).toMatchObject({
+    gain: 6,
+    exactClosureExtraCost: null,
+  });
+  expect(marginalCredit(7, 7)).toMatchObject({
+    gain: 1,
+    exactClosureExtraCost: 1,
+  });
+  expect(marginalCredit(7, 6)).toMatchObject({
+    gain: 1,
+    firstPositiveExtraCost: 0,
+  });
+  expect(marginalCredit(7, 5)).toMatchObject({
+    gain: 0,
+    firstPositiveExtraCost: 1,
+    exactClosureExtraCost: 3,
+  });
+  for (const n of [NaN, -1, 1.5, Infinity])
+    expect(() => marginalCredit(7, n)).toThrow(
+      "corp_linear:invalid_credit_target",
+    );
+});
 
 type Offer = Parameters<typeof compareLinearEndings>[1][number];
 type Board = NonNullable<Offer["outlook"]>["after"];

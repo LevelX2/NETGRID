@@ -2152,6 +2152,18 @@ describe("Corp strategic offer comparison before commitment", () => {
         },
       ]);
       const observed = w.observation.draws[0]!;
+      expect(w.protectionDraws[0]!.oneClick).toMatchObject({
+        cash: 8,
+        creditIndex: 0,
+        clicksAfter: 2,
+        scoreReserve: {
+          target: 5,
+          buffer: 3,
+          gain: 0,
+          firstPositiveExtraCost: 2,
+          exactClosureExtraCost: 4,
+        },
+      });
       const index = w.protectionDraws[0]!.option!;
       expect(w.decision!.options[index]!.stop).toBe("information_boundary");
       expect(w.decision!.immediate![index]!.after).toBeNull();

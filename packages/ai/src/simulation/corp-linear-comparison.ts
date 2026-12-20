@@ -56,6 +56,31 @@ function opportunity(b: Measured, target: number) {
   return { kind: "none" as const, timing: 0, potential: 0 };
 }
 
+function liquidity(funds: number) {
+  return Math.min(2, Math.max(0, funds)) - 6 * Math.max(0, -funds);
+}
+
+// Price the single additional credit against ONE stated target at a time.
+// The sensitivity thresholds are costs, not estimates of a future card.
+export function marginalCredit(cash: number, target: number) {
+  if (
+    !Number.isSafeInteger(cash) ||
+    !Number.isSafeInteger(cash + 1) ||
+    cash < 0 ||
+    !Number.isSafeInteger(target) ||
+    target < 0
+  )
+    throw Error("corp_linear:invalid_credit_target");
+  const buffer = cash - target;
+  return {
+    target,
+    buffer,
+    gain: liquidity(buffer + 1) - liquidity(buffer),
+    firstPositiveExtraCost: Math.max(0, buffer - 1),
+    exactClosureExtraCost: buffer + 1 >= 0 ? buffer + 1 : null,
+  };
+}
+
 function value(b: Measured, target: number, extra: number) {
   if (
     ![
@@ -87,7 +112,7 @@ function value(b: Measured, target: number, extra: number) {
     potential,
     exposure: -(target - b.runnerPoints <= 2 ? 22 : 13) * b.attack.exposure,
     threat: b.attack.terminal ? -238 : 0,
-    liquidity: Math.min(2, Math.max(0, funds)) - 6 * Math.max(0, -funds),
+    liquidity: liquidity(funds),
     clicks: b.clicks * 3,
     overload: -b.overload * 5,
   };
