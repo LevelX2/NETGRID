@@ -4117,8 +4117,10 @@ function GamePage({
           )}
           {activeMatchIsGame && showResultModal && resultSummary ? (
             <GameOverModal
+              key={`${session.matchId}:${session.side}`}
               result={resultSummary}
               side={session.side}
+              {...(matchEnded ? { deckPerformanceSession: session } : {})}
               playerName={
                 isAiVsAiMatch ? gameT("runnerAi") : session.displayName
               }

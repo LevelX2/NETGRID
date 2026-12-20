@@ -43,6 +43,37 @@ Erneutes Öffnen liest diese Werte. Es gibt keine Auswahl einzelner Partien
 und keinen Start von KI-Serien im Dialog. Einzeldiagnosen, Gegnervergleiche
 und Serien gehören in die Auswertung außerhalb der Spieloberfläche.
 
+## Deckleistung nach Spielende
+
+„Deckleistung“ im Ergebnisdialog öffnet zunächst den bisherigen Durchschnitt.
+„Vergleich mit dieser Partie“ ergänzt die fünf Einzelwerte und ihre Differenz.
+Ohne bisherige Vergleichsgruppe sind die verfügbaren Einzelwerte direkt
+sichtbar. Die Seitenauswahl wechselt das gespielte Deck. Die Wahl „Mensch“
+oder „KI“ wechselt nur die Vergleichsgruppe, nicht die angezeigte Einzelpartie
+oder ihre tatsächliche Steuerung. Eine bis vier Vergleichspartien bleiben
+als kleine Stichprobe erkennbar.
+
+`GET /api/matches/{matchId}/deck-performance` ist auf das gespeicherte Ergebnis
+begrenzt und übernimmt die Zugangsgrenze des Replays: öffentliches Ergebnis
+oder passende Teilnehmer-Session. Die mit `deckSide` betrachtete Seite und
+die mit `side` authentifizierte Teilnehmerseite sind getrennt. Der Server
+verwendet den gebundenen Spielschnappschuss und die bei der Speicherung
+erfasste Deckversion, nicht die aktuelle Deckbibliothek. Er gibt ausschließlich
+Steuerung, fünf Kennzahlen und Fallzahlen aus. Spielstände, Kennungen,
+Kartendaten und Vergleichsschlüssel verlassen den Server nicht.
+
+Der Durchschnitt verwendet die gültigen, deduplizierten Mitglieder der
+bisherigen Deckwertung, lässt aber alle Messfassungen dieser Partie weg.
+Die Anzeige bildet die Differenz aus den ungerundeten Dezimalwerten.
+Genau halbe Schritte rundet sie vom Nullpunkt weg. So ergibt der Anstieg
+von 1,12 auf 1,125 eine Differenz von +0,01, der Rückgang −0,01.
+Beispiel: Bei einer bisherigen Wirksamkeit von `(1 + 7) × 10 / (1 + 5)`
+und einem alternativen Sieg mit Punkteziel 7 nach einem eigenen Zug lautet
+der Vergleich 13,33 zu 70,00, Differenz +56,67 Punkte je zehn Züge.
+„Partie noch nicht gemessen“ ist kein Nullwert; die bisherige Gruppe kann
+trotzdem sichtbar sein. Ein Abruffehler wird getrennt angezeigt. Die
+vorberechnete Deckauswahl, der Editor und die Speicherung bleiben unverändert.
+
 ## Die fünf Werte zusammen lesen
 
 | Kennzahl | Frage und Einheit | Wichtige Grenze |

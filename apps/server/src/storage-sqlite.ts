@@ -1007,6 +1007,23 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     }
   }
 
+  loadPerformanceDeckVersions(matchId: string) {
+    if (
+      !this.db
+        .prepare("SELECT 1 FROM sqlite_schema WHERE name='performance_origins'")
+        .get()
+    )
+      return undefined;
+    const row = this.db
+      .prepare("SELECT decks FROM performance_origins WHERE match_id=?")
+      .get(matchId);
+    return row
+      ? (JSON.parse(String(row.decks)) as ReturnType<
+          typeof captureDeckVersions
+        >)
+      : undefined;
+  }
+
   async load(
     matchId: string,
     options: { includeStateSnapshots?: boolean } = {},

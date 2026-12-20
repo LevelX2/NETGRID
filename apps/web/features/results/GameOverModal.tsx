@@ -1,10 +1,12 @@
-import { Award, Save } from "lucide-react";
+import { Award, ChartColumn, Save } from "lucide-react";
 import type { ApiGameResultSummary, Side } from "@netgrid/shared";
 import { useId, useRef, useState } from "react";
 import { useFormatter, useTranslations } from "use-intl/react";
 
 import { ConfirmationDialog } from "../app-shell/ConfirmationDialog";
 import { Stat } from "../game-board/ResourceStrip";
+import { MatchDeckPerformanceDialog } from "./MatchDeckPerformanceDialog";
+import type { MatchDeckPerformanceSession } from "./match-deck-performance-client";
 import { shortDiagnosticsHash } from "./short-diagnostics-hash";
 import {
   gameStandingForResult,
@@ -30,6 +32,7 @@ export function GameOverModal({
   playerName,
   retentionProtected,
   onRetentionProtection,
+  deckPerformanceSession,
   observerMode = false,
   nextSeriesPending = false,
 }: {
@@ -43,11 +46,15 @@ export function GameOverModal({
   playerName?: string;
   retentionProtected: boolean;
   onRetentionProtection(protectedValue: boolean): void;
+  deckPerformanceSession?: MatchDeckPerformanceSession;
   observerMode?: boolean;
   nextSeriesPending?: boolean;
 }) {
   const t = useTranslations("Results.gameOver");
+  const performanceT = useTranslations("Decks.performance");
+  const [showPerformance, setShowPerformance] = useState(false);
   const [confirmingSeriesExit, setConfirmingSeriesExit] = useState(false);
+  const performanceButtonRef = useRef<HTMLButtonElement>(null);
   const exitButtonRef = useRef<HTMLButtonElement>(null);
   const sideName = (value: Side) => t(value);
   const playerLabel = (value: Side) => {
@@ -133,7 +140,7 @@ export function GameOverModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="game-over-title"
-        inert={showExitConfirmation}
+        inert={showExitConfirmation || showPerformance}
       >
         <div
           className={`gameOverHero ${winnerMotifImage ? "withVisualMotif" : ""}`}
@@ -231,6 +238,21 @@ export function GameOverModal({
                 {t("viewReplay")}
               </button>
             ) : null}
+            {deckPerformanceSession ? (
+              <button
+                className="button"
+                type="button"
+                aria-haspopup="dialog"
+                ref={performanceButtonRef}
+                onClick={(event) => {
+                  event.currentTarget.focus();
+                  setShowPerformance(true);
+                }}
+              >
+                <ChartColumn aria-hidden="true" size={15} />
+                {performanceT("title")}
+              </button>
+            ) : null}
             <button
               className="button"
               onClick={() => onRetentionProtection(!retentionProtected)}
@@ -264,6 +286,16 @@ export function GameOverModal({
           </div>
         </div>
       </section>
+      {showPerformance && deckPerformanceSession ? (
+        <MatchDeckPerformanceDialog
+          session={deckPerformanceSession}
+          observerMode={observerMode}
+          onDismiss={() => {
+            setShowPerformance(false);
+            requestAnimationFrame(() => performanceButtonRef.current?.focus());
+          }}
+        />
+      ) : null}
       {showExitConfirmation ? (
         <ConfirmationDialog
           request={{
