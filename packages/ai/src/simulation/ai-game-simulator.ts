@@ -674,7 +674,10 @@ export function createAiGameSimulator(
                               ),
                               corpStrategyExperiment.firstClick,
                               corpStrategyExperiment.drawFunding
-                                ? drawFundingReview(state)
+                                ? drawFundingReview(
+                                    state,
+                                    strategy?.recordDrawComparison,
+                                  )
                                 : undefined,
                             ),
                             ...(corpStrategyExperiment.incomeActions

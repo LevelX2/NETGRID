@@ -593,6 +593,45 @@ Für die Bewertung vor dem Ziehen bleibt die Karte unbekannt. Die
 Gegenproben liefern Vergleichsfälle für den Simulator. Sie zeigen weder
 die Häufigkeit dieser Stellungen noch die Spielstärke der Auswahl.
 
+### Drei Wege bis zum Runner-Zug vergleichen
+
+`--draw-funding` liefert im privaten Bericht zusätzlich
+[`drawComparisons`](../../../packages/ai/src/simulation/corp-draw-comparison.ts).
+Der [Recorder](../../../packages/ai/src/simulation/corp-strategy-recorder.ts)
+übernimmt die Daten bei eingeschalteter Erklärung nach erfolgreichem Replay.
+Der Kontrolllauf ohne diese Erklärung prüft dieselben Bewertereingaben,
+Befehle und Zustandsprüfsummen. Der bisherige Vergleich mit und ohne
+Ziehschätzung steht weiterhin unter `reference`.
+
+* `credit` nimmt vor der Ziehung einen Credit und nutzt den vorhandenen
+  Schutz. `withIce` und `withoutIce` beginnen mit derselben hypothetischen
+  Ziehung. Eine Agenda aus HQ wird, soweit möglich, am gebundenen Ort
+  installiert. Bereits installierte Agenden bleiben dort. Freie Klicks
+  bleiben ungenutzt. `definitionId` benennt die ICE-Sorte aus dem bekannten
+  Deckbestand. `copies` gewichtet ihre Kopien. `otherCards` bleibt außerhalb
+  dieses Vergleichs.
+* Die [Schutzprüfung](../../../packages/ai/src/simulation/corp-draw-runner-window.ts)
+  liest den Beginn des Runner-Zugs für jeden Weg neu. `defense` darf die
+  verfügbare Kasse einsetzen. `scoring` hält zusätzlich den Schutz der
+  Zentralen, die verbleibenden Entwicklungen und den Betrag nach der Wertung
+  frei. `balanceAfterDefense` zeigt den Überschuss oder Fehlbetrag nach dem
+  Rez aus `defense`. Die Reserve belegt die Finanzierung, der tatsächliche
+  Wertungszeitpunkt bleibt offen.
+* In `vsKeep` und `vsCredit` bedeutet ein positiver Wert von
+  `accessReduction` weniger Zugriff durch den Einbau. Für
+  `reservedAccessReduction` gilt dasselbe mit Reserve. `hqExpectedIncrease`
+  beschreibt zusätzlich gefährdete Punkte bei erfolgreichem HQ-Zugriff.
+  Die beiden Angriffsziele werden getrennt ausgewiesen. Fehlt auf einem Weg
+  die Agenda im Fort, entfällt die Differenz. Die Zählungen `counts` und
+  `reservedCounts` beziehen sich auf `vsKeep` und trennen unerreichbare
+  Folgen (`unreachable`) von fehlendem Wissen (`open`).
+
+| [Kontrolle](../../../scripts/lib/corp-draw-funding.test.mts) | Ergebnis |
+| --- | --- |
+| `dev01` bei Index 21, zwei Klicks | Bei allen 18 ICE-Kopien fehlt nach dem Einbau der Klick für die Agenda. Sie bleibt unter drei Karten in HQ. Ein HQ-Zugriff gefährdet durchschnittlich einen Punkt, höchstens drei. |
+| Dieselbe Stellung mit einem zusätzlichen Klick | Acht der 18 ICE-Kopien verhindern den Zugriff auf die Agenda. Sieben davon lassen die vier Credits für die Entwicklung frei. Zehn verändern die Zugriffschance nicht. Insgesamt liegen noch 46 Karten in F&E. |
+| `dev01` bei Index 50, keine Credits | Die Agenda erreicht das Fort. Keine der 17 ICE-Kopien senkt die Zugriffschance. Auch der Geldklick allein schützt die Agenda noch nicht. |
+
 ### Lineare Auswahl im Simulator prüfen
 
 Die beiden Befehle zeigen die festgelegten Eingaben ohne Spielstart.

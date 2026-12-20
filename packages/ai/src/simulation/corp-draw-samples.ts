@@ -39,7 +39,7 @@ export function ordinaryDrawSamples(
     ),
   );
   const rd: string[] = [];
-  const ice: { id: string; copies: number }[] = [];
+  const ice: { id: string; definitionId: number; copies: number }[] = [];
   const size = view.own.stackOrRdCount;
   if (!Number.isSafeInteger(size) || size < 1 || state.corp.rd.length !== size)
     throw Error("corp_draw:population");
@@ -70,7 +70,7 @@ export function ordinaryDrawSamples(
         advancementCounters: 0,
         strengthModifier: 0,
       };
-      if (i === 0 && def.type === "ice") ice.push({ id, copies });
+      if (i === 0 && def.type === "ice") ice.push({ id, definitionId, copies });
     }
   }
   if (rd.length !== size) throw Error("corp_draw:population");
@@ -134,5 +134,10 @@ export function ordinaryDrawSamples(
     if (!assertAiInputIsSideSafe(fresh)) throw Error("corp_draw:unsafe");
     return { input: fresh, forecast: createCorpTurnForecast(next) };
   }
-  return ice.map(({ id, copies }) => ({ id, copies, branch: sample(id) }));
+  return ice.map(({ id, definitionId, copies }) => ({
+    id,
+    definitionId,
+    copies,
+    branch: sample(id),
+  }));
 }

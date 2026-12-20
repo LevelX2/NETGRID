@@ -301,6 +301,7 @@ export function assessCorpAgendaProtectionWindow(
     denominator: number;
   },
   availableCorpClicks: number,
+  options?: { requireCompleteRezAssessment: true },
 ) {
   const server = view.servers.find((item) => item.id === serverId);
   if (!server)
@@ -351,5 +352,8 @@ export function assessCorpAgendaProtectionWindow(
     availableCorpAgendaPoints: view.own.agendaPoints,
     scoreReserve: reserve,
     maximumRunnerAccessSuccessProbability,
+    ...(options?.requireCompleteRezAssessment
+      ? { requireCompleteRezAssessment: true }
+      : {}),
   });
 }

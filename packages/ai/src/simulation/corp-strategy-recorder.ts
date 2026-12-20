@@ -1,4 +1,5 @@
 import type { AiDecisionInputWithDeckCapabilities } from "../runtime/ai-decision-input-types";
+import type { DrawComparison } from "./corp-draw-comparison";
 import type { CorpRankingProbe } from "../runtime/corp-ranking-probe";
 import type { CorpStrategyProbe } from "../plans/corp-strategy-probe";
 import {
@@ -367,10 +368,21 @@ export function createCorpStrategyRecorder(
   experiment?: import("../plans/corp-strategy-choice").CorpStrategyExperiment,
 ) {
   const offerDeck = corpOfferDeck(preparation, advice);
+  const drawComparisons: DrawComparison[] | undefined =
+    experiment?.mode === "evaluate" &&
+    experiment.drawFunding &&
+    experiment.explainDecisions
+      ? []
+      : undefined;
   const frames: Frame[] = [],
     transitions: Transition[] = [];
   let closed = false;
   return {
+    recordDrawComparison: drawComparisons
+      ? (row: DrawComparison) => {
+          drawComparisons.push(row);
+        }
+      : undefined,
     beforeChoice(
       input: Input,
       ranking: CorpRankingProbe,
@@ -592,6 +604,7 @@ export function createCorpStrategyRecorder(
       }
       return {
         schema: "corp-strategy-v8" as const,
+        ...(drawComparisons ? { drawComparisons } : {}),
         ...(reviews ? { positionReviews: structuredClone(reviews) } : {}),
         allocations: traceAllocationOrders(windows, study.agendaWindows),
         offerDeck,

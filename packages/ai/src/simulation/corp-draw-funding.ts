@@ -1,4 +1,9 @@
-import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import { createCorpTurnForecast } from "@netgrid/engine";
+import {
+  compareDrawWindows,
+  type DrawComparison,
+} from "./corp-draw-comparison";
+import { restrictedRezSource } from "./corp-draw-runner-window";
 import type { AiDecisionInput, GameState, LegalAction } from "@netgrid/shared";
 import { agendaOfferBehindIce } from "../plans/corp-agenda-after-ice";
 import { scoreProtectionRunnerFacts } from "../corp/defense/score-protection-runner-facts";
@@ -233,7 +238,10 @@ function inspect(
   };
 }
 
-export function drawFundingReview(state: GameState) {
+export function drawFundingReview(
+  state: GameState,
+  record?: (row: DrawComparison) => void,
+) {
   return (
     input: AiDecisionInput,
     actionId: string,
@@ -253,29 +261,28 @@ export function drawFundingReview(state: GameState) {
       return { status: "unknown_inventory" as const };
     // A hosted payment can replace only part of the future bill. No gross
     // rez subtraction is safe until the post-payment balance is certified.
-    const sources = [
-      ...view.own.scoreArea,
-      ...view.servers.flatMap((s) =>
-        visibleInstalledRoot(s).filter((c) => c.rezzed),
-      ),
-    ];
-    if (
-      view.own.installRezOnlyCredits ||
-      sources.some(
-        (c) =>
-          c.known &&
-          c.definitionId !== undefined &&
-          planningCardByDefinitionId(
-            c.definitionId,
-          )?.engine.restrictedHostedCreditSource?.usableFor.includes("rez_ice"),
-      )
-    )
-      return { status: "payment_source" as const };
+    if (restrictedRezSource(view)) return { status: "payment_source" as const };
     const samples = ordinaryDrawSamples(state, input, actionId, population);
     const cases = samples.map((sample) => ({
       copies: sample.copies,
       ...inspect(sample, need, agenda),
     }));
+    // Only the private recorder receives the comparisons. The evaluator's
+    // input, its projection budget and the ordinary funding cases stay intact.
+    if (record) {
+      record(
+        compareDrawWindows(
+          {
+            input,
+            agenda,
+            target: need.targetServerId,
+            maximum: need.objective.maximumRunnerAccessSuccessProbability,
+          },
+          createCorpTurnForecast(state),
+          samples,
+        ),
+      );
+    }
     return { status: "sampled" as const, cases };
   };
 }

@@ -21,7 +21,7 @@ Das Haupttraining bleibt zurückgestellt.
 
 | Entscheidung | Nächster Nachweis |
 | --- | --- |
-| Was steht jetzt an? | Vier [Gegenproben](corp-decision-diagnostics.md#was-bringt-das-zusätzliche-ice) liegen vor. Als Nächstes im Simulator den zusätzlichen Schutz derselben Agenda, die verbleibenden Mittel für die Wertung und das Risiko in HQ getrennt ausweisen. Die Wahl bleibt zunächst unverändert. |
+| Was steht jetzt an? | Der [Vergleich der drei Wege](corp-decision-diagnostics.md#drei-wege-bis-zum-runner-zug-vergleichen) ist im Simulator verfügbar. Als Nächstes den finanzierbaren Schutzgewinn und das verbleibende HQ-Risiko in einer linearen Gegenrechnung prüfen. Die Zugwahl bleibt bis zur Auswertung unverändert. |
 | Wann lohnt sich Training? | Wenn ein [neuer Pilotversuch](#3-einen-neuen-pilotversuch-vorbereiten) genügend tatsächlich bewertbare Vergleiche mit Gewinnen und Verlusten liefert. |
 | Wann lohnt sich der Einsatz? | Wenn der Zusatz in [freien Partien](#5-spielstärke-unabhängig-prüfen) sowohl die deterministische Versuchsreferenz als auch die reguläre Corp auf neuen Deckfamilien überzeugend schlägt. |
 
@@ -264,15 +264,15 @@ Gleichstandsregel. Welche Wahl die Partie verbessert, bleibt offen.
    sieben Kopien den Schutzbedarf, doch der Klick für die Agenda fehlt.
    Bei leerer Kasse ändert sich die erste Wahl von Ziehen auf Geld.
    Die tatsächlich gezogene Karte bleibt der Kontrolle vorbehalten.
-3. Nach Ziehen und ICE die gebundene Agenda am selben Fort verfolgen.
-   Mit einem zusätzlichen Klick halten alle sieben Kopien in der
-   kontrollierten Stellung die Reserve bis zum Runner-Zug. Diesen
-   Vergleich auf den Weg ohne zusätzlichen ICE-Einbau erweitern. Am
-   Beginn des Runner-Zugs für beide Wege den notwendigen Rez, die
-   Entwicklungsreserve und das Zugriffsrisiko neu bewerten. Nur die
-   Differenz beim Zugriff zählt als Schutzgewinn am Fort. Die Gefahr
-   für HQ getrennt ausweisen. Für die Wahl vor dem Ziehen zusätzlich
-   den Geldklick mit dem vorhandenen Schutz durchrechnen.
+3. Der Simulator vergleicht den Geldklick, das Behalten und den Einbau
+   eines gezogenen ICE für dieselbe Agenda. Von 18 ICE-Kopien schützen im
+   kontrollierten Fall mit drei Klicks acht die Agenda und sieben erhalten
+   außerdem die Reserve. Mit zwei Klicks bleibt die Agenda in HQ.
+   Für die lineare Gegenrechnung den Einbau nach jeder möglichen Ziehung
+   mit dem Behalten vergleichen. Danach den Nutzen über den bekannten
+   Deckbestand mitteln und dem Geldklick gegenüberstellen. Die Kosten nur
+   einmal ansetzen. HQ und Fort sind alternative Angriffsziele. Bleibt die
+   Agenda in HQ, braucht diese Stellung eine eigene Bewertung.
    70/69 kontrolliert den Ort, 24/27 die
    Kopie und 67/326 den Unterschied zwischen direktem Einbau und Aufbau.
    Erst nach einer nachweislich anderen erreichbaren Wirkung die
