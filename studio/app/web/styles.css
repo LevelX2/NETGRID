@@ -2383,6 +2383,18 @@
     margin: 0 0 4px;
     color: var(--accent);
   }
+  .review-options {
+    margin: 0;
+    padding-inline-start: 1.6em;
+    list-style: decimal;
+  }
+  .review-options li + li {
+    margin-top: 0.5em;
+  }
+  .review-options li::marker {
+    font-weight: 700;
+    color: var(--accent);
+  }
   .review-card-link {
     display: inline;
     padding: 0;

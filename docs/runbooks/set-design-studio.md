@@ -78,8 +78,11 @@ eine Überarbeitung ist in der Kartenauswahl des Grunddesigns sichtbar.
 - **Zurückstellen** und **Verwerfen** nehmen die Empfehlung aus der offenen
   Liste. Über den Statusfilter lässt sie sich wieder öffnen.
 
-Die aufgeklappte Empfehlung nennt das Problem, die Karten, die Folgen im
-Spiel und einen konkreten Vorschlag. Bei redaktionell überarbeiteten Texten
+Der Titel nennt das Urteil. Aufgeklappt folgen Einschätzung, Begründung,
+Vergleich und bei Balancefragen drei nummerierte Möglichkeiten mit ihren
+Folgen. Die bevorzugte steht zuerst. Ins Grunddesign gelangt die begründete
+Empfehlung mit Titel, Einschätzung und Karten. Wer eine andere Variante
+wählt, passt die Direktiven vor dem Start an. Bei redaktionell überarbeiteten Texten
 zeigt **Ursprünglicher Befund** den Wortlaut der Prüfung. Die lokale Datei
 `studio/data/review-edits.json` ordnet die Lesefassung der jeweiligen
 Empfehlungskennung zu. Das Studio liest sie beim Start neben der Datenbank.

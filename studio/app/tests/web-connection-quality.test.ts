@@ -256,7 +256,13 @@ async function fixture(t: TestContext, basicDesign = false) {
     rmSync(directory, { recursive: true });
   });
   await start(true);
-  browser = await firefox.launch({ headless: true });
+  browser = await firefox.launch({
+    headless: true,
+    firefoxUserPrefs: {
+      "media.volume_scale": "0.0",
+      "media.autoplay.default": 5,
+    },
+  });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
@@ -2134,6 +2140,12 @@ test("Prüfungen zählen Empfehlungen separat und übernehmen erst nach Bestäti
       "Früheres Rack (MW-C16), Rückweg (MW-R04) und Vorabzugang (110)",
     observation: "Die beiden Karten kosten zusammen drei Credits.",
     evidence: "Sie lassen sich früh spielen. Vergleichswert (110).",
+    comparison: "Wirbel (C015) kostet zwei Credits weniger.",
+    options: [
+      "Den Preis erhöhen.",
+      "Den Ertrag begrenzen.",
+      "Den Preis beibehalten.",
+    ],
     recommendation: "Teste beide im ersten Zug.",
   };
   Object.assign(row, { edited });
@@ -2141,16 +2153,27 @@ test("Prüfungen zählen Empfehlungen separat und übernehmen erst nach Bestäti
   await page.reload();
   await page.getByText(edited.category, { exact: true }).click();
   await expect(page.locator(".review-section h4")).toHaveText([
-    "Worum geht es?",
-    "Betroffene Karten",
-    "Warum ist das wichtig?",
+    "Einschätzung",
+    "Begründung",
+    "Vergleich",
+    "Möglichkeiten",
     "Empfehlung",
+    "Betroffene Karten",
   ]);
-  await expect(page.locator(".review-section").nth(1)).toHaveText(
+  await expect(page.locator(".review-section ol li")).toHaveText(
+    edited.options,
+  );
+  await expect(
+    page
+      .locator(".review-section")
+      .nth(2)
+      .getByRole("button", { name: "Wirbel (C015)" }),
+  ).toBeVisible();
+  await expect(page.locator(".review-section").last()).toHaveText(
     "Betroffene Karten" + edited.affectedCards,
   );
   await expect(page.locator(".review-section .review-card-link")).toHaveCount(
-    3,
+    4,
   );
   await expect(page.getByText(edited.evidence, { exact: true })).toBeVisible();
   await page.getByText("Ursprünglicher Befund", { exact: true }).click();
