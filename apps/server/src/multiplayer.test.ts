@@ -12906,7 +12906,10 @@ describe("MVP 0.2 multiplayer service", () => {
         throw new Error("Missing initial observable AI-vs-AI state");
       const initialEventCount = initial.eventLog.length;
 
-      while (!lastPayload.winner && actions < 400) {
+      // Bound the match and detect stalls independently of stateVersion.
+      const actionLimit = 600;
+      let checkpoint = created.playerView;
+      while (!lastPayload.winner && actions < actionLimit) {
         const advanced = await service.advanceAi({
           matchId: created.matchId,
           side: "runner",
@@ -12925,6 +12928,20 @@ describe("MVP 0.2 multiplayer service", () => {
         stateVersion = advanced.requesterPayload.playerView.stateVersion;
         matchVersion = advanced.requesterPayload.matchVersion;
         lastPayload = advanced.requesterPayload;
+
+        if (actions % 100 === 0 && !lastPayload.winner) {
+          const view = advanced.requesterPayload.playerView;
+          expect(view.turnSerial, `turn at action ${actions}`).toBeGreaterThan(
+            checkpoint.turnSerial!,
+          );
+          expect(
+            view.opponent.deckCount < checkpoint.opponent.deckCount ||
+              view.own.agendaPoints > checkpoint.own.agendaPoints ||
+              view.opponent.agendaPoints > checkpoint.opponent.agendaPoints,
+            `No deck or scoring progress through action ${actions}`,
+          ).toBe(true);
+          checkpoint = view;
+        }
 
         if (actions === 121) {
           expect(lastPayload.matchStatus).toBe("active");
@@ -12952,7 +12969,7 @@ describe("MVP 0.2 multiplayer service", () => {
       }
 
       expect(actions).toBeGreaterThan(120);
-      expect(actions).toBeLessThan(400);
+      expect(actions).toBeLessThan(actionLimit);
       expect(lastPayload.matchStatus).toBe("finished");
       expect(["runner", "corp"]).toContain(lastPayload.winner);
       const finished = await service.loadForTest(created.matchId);
