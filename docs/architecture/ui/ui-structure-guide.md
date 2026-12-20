@@ -341,15 +341,22 @@ Die Auswahlknöpfe bleiben im sichtbaren Kartenstreifen. Bei vielen Karten
 bleibt der horizontale Abstand mindestens 38 Pixel. Überlange Hände lassen
 sich horizontal scrollen.
 
-## Karten mit der Maus anordnen
+## Karten mit der Maus oder auf dem Telefon anordnen
 
 Im laufenden Spiel teilen sich Hand, Handfächer und die drei Rig-Reihen
-des Runners die Bedienung über `useBoardCardRows`. Ziehen beginnt nach
+des Runners die Bedienung über `useBoardCardRows`. Mit der Maus beginnt das Ziehen nach
 sieben Pixeln horizontaler Bewegung, bei mehreren Zeilen auch vertikal.
 Die übrigen Karten weichen aus und die markierte Lücke zeigt die Einfügestelle.
 Erst das Loslassen innerhalb des Bereichs bestätigt die neue Anordnung.
 Escape, Loslassen außerhalb und Fokusverlust brechen den Vorgang ab.
 Kartenknöpfe für Aktionen und Auswahlen bleiben eigenständig bedienbar.
+
+Auf dem Telefon lässt sich die eigene Hand (HQ oder Grip) mit einem Finger
+sortieren. Nach 400 Millisekunden ruhigem Halten hebt sich die Karte mit
+einem Rahmen ab. Sie folgt dem Finger nach links oder rechts. Am Rand
+scrollt eine überbreite Hand weiter. Sofortiges Wischen scrollt wie gewohnt.
+Ein zweiter Finger oder eine vom Gerät abgebrochene Geste verwirft die
+Vorschau. Die Browserprüfung steht in `netgrid-card-order.spec.ts`.
 
 Die Darstellung folgt den [Reihen der Partie](../live-match/README.md#anordnung-von-hand-und-runner-rig).
 Positionsangaben in Menüs folgen den sichtbaren Plätzen. Exemplarnummern

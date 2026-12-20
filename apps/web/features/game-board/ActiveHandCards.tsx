@@ -1,5 +1,5 @@
 import type { Side, VisibleCard } from "@netgrid/shared";
-import { useRef, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { useFittedHandStyle } from "./card-row-fit";
 
 import type { ActionContext } from "../../app/action-board-ui";
@@ -62,6 +62,18 @@ export function ActiveHandCards({
   const rowFor = useBoardCardRows(view.own.gripOrHq, true);
   const { cards: hand, dragProps } = rowFor("hand", view.own.gripOrHq);
   const phoneRow = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const row = phoneRow.current;
+    if (!row) return;
+    // Register before contact. Changing touch-action after a hold is too late
+    // to keep the browser from taking over the drag as a scroll.
+    const keepDrag = (event: TouchEvent) => {
+      if (event.cancelable && row.querySelector("[data-card-lifted]"))
+        event.preventDefault();
+    };
+    row.addEventListener("touchmove", keepDrag, { passive: false });
+    return () => row.removeEventListener("touchmove", keepDrag);
+  }, [phone]);
   const phoneStyle = useFittedHandStyle(
     phoneRow,
     handCardsStyle,

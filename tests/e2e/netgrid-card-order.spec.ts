@@ -1,6 +1,13 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import {
+  chromium,
+  expect,
+  test,
+  type Locator,
+  type Page,
+} from "@playwright/test";
+import { testAudioOptions } from "./helpers/browser-audio";
 import { captureServerFrames, type FrameCapture } from "./helpers/leak-scan";
 import {
   BASE_URL,
@@ -90,6 +97,92 @@ async function drag(
   await page.mouse.up();
   await expect(page.locator(".cardOrderGap")).toHaveCount(0);
 }
+
+test("phone hand scrolls on swipe and reorders only after a hold", async ({
+  page: corp,
+}) => {
+  // Playwright's touchscreen API only supports taps. Use native touch sequences
+  // so the test also exercises browser scrolling and implicit pointer capture.
+  const browser = await chromium.launch(testAudioOptions("chromium"));
+  try {
+    const runner = await browser.newPage({ viewport: desktop, hasTouch: true });
+    const frames = captureServerFrames(runner);
+    const other = captureServerFrames(corp);
+    await openPosition(runner, corp, "resources");
+    await runner.setViewportSize({ width: 320, height: 740 });
+    const panel = runner.locator(".phoneHand");
+    const row = panel.locator("button.card");
+    await runner
+      .locator(".phoneBoardBar nav")
+      .getByRole("button", { name: /^Hand / })
+      .click();
+    await expect(row.first()).toBeVisible();
+    const before = await titles(row);
+    const scrollLeft = () => panel.evaluate((el) => el.scrollLeft);
+    const end = await panel.evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(end).toBeGreaterThan(0);
+    const start = (await row.first().boundingBox())!;
+    const x = start.x + start.width / 2;
+    const y = start.y + start.height / 2;
+    const cdp = await runner.context().newCDPSession(runner);
+    const touch = (
+      type: "touchStart" | "touchMove" | "touchEnd" | "touchCancel",
+      left?: number,
+      top = y,
+    ) =>
+      cdp.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: left === undefined ? [] : [{ x: left, y: top }],
+      });
+    const lifted = panel.locator("[data-card-lifted]");
+    await touch("touchStart", x);
+    await expect(lifted).toBeVisible();
+    await expect(lifted.locator("button.card")).toHaveCSS(
+      "outline-style",
+      "solid",
+    );
+    await touch("touchMove", x + start.width);
+    await expect
+      .poll(() => titles(row))
+      .toEqual([before[1], before[0], ...before.slice(2)]);
+    await touch("touchCancel");
+    await expect(lifted).toHaveCount(0);
+    await expect.poll(() => titles(row)).toEqual(before);
+    expect(orders(frames)).toEqual([]);
+
+    await touch("touchStart", x);
+    await expect(lifted).toBeVisible();
+    await touch("touchMove", 305);
+    await expect.poll(scrollLeft).toBe(end);
+    const sorted = [...before.slice(1), before[0]];
+    await expect.poll(() => titles(row)).toEqual(sorted);
+    await touch("touchEnd");
+    await expect.poll(() => orders(frames)).toEqual(["hand"]);
+    await expect(lifted).toHaveCount(0);
+    expect(await titles(row)).toEqual(sorted);
+
+    const last = (await row.last().boundingBox())!;
+    const right = last.x + last.width / 2;
+    await touch("touchStart", right);
+    await expect(lifted).toBeVisible();
+    await touch("touchMove", right - last.width);
+    await expect.poll(() => titles(row)).not.toEqual(sorted);
+    await touch("touchMove", right - last.width, y - last.height);
+    await touch("touchEnd");
+    await expect.poll(() => titles(row)).toEqual(sorted);
+
+    await touch("touchStart", right - last.width);
+    await touch("touchMove", right);
+    await touch("touchEnd");
+    await expect.poll(scrollLeft).toBeLessThan(end);
+    await expect(lifted).toHaveCount(0);
+    expect(await titles(row)).toEqual(sorted);
+    expect(orders(frames)).toEqual(["hand"]);
+    expect(orders(other)).toEqual([]);
+  } finally {
+    await browser.close();
+  }
+});
 
 test("private hands, public Runner row and a fresh device", async ({
   browser,

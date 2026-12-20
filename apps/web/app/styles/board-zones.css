@@ -389,6 +389,16 @@ button.card[data-card-sortable] {
   user-select: none;
 }
 
+.phoneHandCards button.card[data-card-sortable] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+}
+
+.phoneHandCards [data-card-lifted] button.card {
+  outline: 3px solid var(--cue);
+  outline-offset: 1px;
+}
+
 body[data-card-dragging],
 body[data-card-dragging] * {
   cursor: grabbing !important;
