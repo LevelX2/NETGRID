@@ -150,11 +150,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/ci-regressions.mjs
 
-  # Preserve the existing overall check name: it may only pass when all
-  # matrix jobs succeeded, even if one failed or was cancelled.
+  # A superseded run is cancelled. In a live run every matrix job must pass.
   tests:
     name: Test suite
-    if: ${{ always() }}
+    if: ${{ !cancelled() }}
     needs: package-tests
     runs-on: ubuntu-latest
     timeout-minutes: 5
