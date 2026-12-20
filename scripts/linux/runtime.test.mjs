@@ -1,7 +1,44 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { configuration } from "./runtime.mjs";
+import { EventEmitter } from "node:events";
+import { configuration, superviseChild } from "./runtime.mjs";
+
+function simulateExit(role, request, code, signal = null, delivered = true) {
+  const parent = new EventEmitter();
+  const child = new EventEmitter();
+  const forwarded = [];
+  child.kill = (value) => {
+    forwarded.push(value);
+    return delivered;
+  };
+  superviseChild(role, child, parent);
+  if (request) parent.emit(request);
+  assert.deepEqual(forwarded, request ? [request] : []);
+  assert.equal(parent.exitCode, undefined);
+  child.emit("exit", code, signal);
+  return parent.exitCode;
+}
+
+test("wertet den angeforderten Webstopp per SIGTERM als Erfolg", () => {
+  assert.equal(simulateExit("web", "SIGTERM", 143), 0);
+  assert.equal(simulateExit("web", "SIGTERM", null, "SIGTERM"), 0);
+  assert.equal(simulateExit("web", "SIGTERM", 0), 0);
+});
+
+test("meldet 143 ohne zugestelltes SIGTERM an den Webclient als Fehler", () => {
+  assert.equal(simulateExit("web", null, 143), 143);
+  assert.equal(simulateExit("web", null, null, "SIGTERM"), 143);
+  assert.equal(simulateExit("web", "SIGINT", 143), 143);
+  assert.equal(simulateExit("web", "SIGTERM", 143, null, false), 143);
+});
+
+test("erhält andere Fehler beim Webstopp und den Status des Spielservers", () => {
+  assert.equal(simulateExit("web", "SIGTERM", 2), 2);
+  assert.equal(simulateExit("web", "SIGTERM", null, "SIGKILL"), 1);
+  assert.equal(simulateExit("server", "SIGTERM", 143), 143);
+  assert.equal(simulateExit("server", "SIGTERM", null, "SIGTERM"), 0);
+});
 
 const env = {
   NETGRID_WEB_BASE_URL: "https://netgrid.example",

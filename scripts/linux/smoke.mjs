@@ -72,7 +72,7 @@ function start(role, port) {
     },
   });
   children.push(child);
-  return "http://" + host + ":" + port;
+  return { url: "http://" + host + ":" + port, child };
 }
 async function ready(url) {
   for (let attempt = 0; attempt < 120; attempt++) {
@@ -415,8 +415,8 @@ try {
       timeout: 30000,
     },
   );
-  const server = start("server", serverPort);
-  const web = start("web", webPort);
+  const { url: server } = start("server", serverPort);
+  const { url: web, child: webChild } = start("web", webPort);
   const health = await (await ready(server + "/health")).json();
   assert.equal(health.ok, true);
   assert.equal(health.profile, "private_internet");
@@ -513,6 +513,9 @@ try {
   );
   assert.equal(storage(restored, "update-resume", String(pause)).ok, true);
   assert.equal(storage(restored, "update-probe").players, probe.players);
+  const webExit = once(webChild, "exit");
+  assert.ok(webChild.kill("SIGTERM"), "linux_web_stop_failed");
+  assert.deepEqual(await webExit, [0, null], "linux_web_exit_failed");
   console.log(
     "LINUX_SMOKE_OK",
     info.commit,
