@@ -675,6 +675,7 @@ export function genericDefensePhase(
     value === "resolve_root_to_hq" ||
     value === "resolve_maintenance_pair_strain_repair" ||
     value === "resolve_global_ice_strain" ||
+    value === "resolve_successful_run_grip_shuffle" ||
     value === "resolve_start_subtype_strain_repair" ||
     value === "resolve_corp_maintenance" ||
     value === "resolve_ice_reserve" ||
@@ -1798,6 +1799,21 @@ function validDefenseChoiceResolution(
         knownNonNegativeInteger(r.sourceStateVersion) &&
         Array.isArray(signal.actionIds) &&
         signal.actionIds.length === 1
+      );
+    }
+    case "resolve_successful_run_grip_shuffle": {
+      const r = defenseRecord(resolution);
+      return (
+        !!r &&
+        hasOnlyKeys(r, new Set(["kind", "choiceId", "choiceSource", "sourceStateVersion", "sourceCardId", "runId", "selectedOptionId"])) &&
+        r.kind === "successful_run_grip_shuffle" &&
+        typeof r.choiceSource === "string" &&
+        r.choiceSource === `classic.indiscriminate_response_team:${r.sourceCardId}:${r.runId}:${r.sourceStateVersion}` &&
+        [r.choiceId, r.sourceCardId].every(nonEmptyString) &&
+        ["decline", "shuffle_grip"].includes(String(r.selectedOptionId)) &&
+        isRunId(r.runId) &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
+        Array.isArray(signal.actionIds) && signal.actionIds.length === 1
       );
     }
     case "resolve_global_ice_strain": {

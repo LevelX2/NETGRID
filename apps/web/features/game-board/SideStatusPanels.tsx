@@ -3,10 +3,12 @@ import { RunnerCyberPsychosisBadge } from "./RunnerCyberPsychosisBadge";
 import { Brain, Building2, Fingerprint, Goal } from "lucide-react";
 import type { ReactNode } from "react";
 import { DeckIcon } from "../decks/DeckIcon";
+import { CounterHelpTooltipTrigger } from "./CounterHelpTooltip";
 import type { DeckIconId, PortraitId, Side, VisibleCard } from "@netgrid/shared";
 import { PlayerIdentity } from "../account/PlayerPortrait";
 import type { PlayerView } from "../../lib/presented-player-view";
-import { useTranslations } from "use-intl/react";
+import { matchDeckName } from "../../i18n/standard-deck-names";
+import { useLocale, useTranslations } from "use-intl/react";
 
 import { CreditBadge, ScoreAreaStat, Stat } from "./ResourceStrip";
 import { IdentityCounterStrip } from "./CounterStrips";
@@ -17,6 +19,28 @@ import {
   opponentSide,
   turnSideForView,
 } from "./board-view-helpers";
+
+function MatchDeckIcon({
+  id,
+  name,
+}: {
+  id: DeckIconId;
+  name: string | undefined;
+}) {
+  const icon = <DeckIcon id={id} />;
+  if (!name) return icon;
+  return (
+    <CounterHelpTooltipTrigger
+      className="matchDeckIcon"
+      tooltipClassName="matchDeckTooltip"
+      role="img"
+      ariaLabel={name}
+      tooltip={name}
+    >
+      {icon}
+    </CounterHelpTooltipTrigger>
+  );
+}
 
 export function OpponentPanel({
   view,
@@ -44,6 +68,7 @@ export function OpponentPanel({
   onToggleScoreArea(): void;
 }) {
   const t = useTranslations("Board.status");
+  const locale = useLocale();
   const side = opponentSide(view.side);
   const { isTurn, headingStatus, statusLine } = useSideStatus(view, side);
   const RoleIcon = side === "runner" ? Fingerprint : Building2;
@@ -52,7 +77,16 @@ export function OpponentPanel({
       className={`section sideStatusPanel side-${side} ${isTurn ? "turnActive" : ""}`}
     >
       <h2>
-        {deckIconId ? <DeckIcon id={deckIconId} /> : <RoleIcon size={16} />}
+        {deckIconId ? (
+          <MatchDeckIcon
+            id={deckIconId}
+            name={
+              aiControlled ? matchDeckName(view, "opponent", locale) : undefined
+            }
+          />
+        ) : (
+          <RoleIcon size={16} />
+        )}
         {aiControlled ? (
           <span className="playerIdentity">
             <AiPortrait />
@@ -145,6 +179,7 @@ export function PlayerPanel({
   children?: ReactNode;
 }) {
   const t = useTranslations("Board.status");
+  const locale = useLocale();
   const { isTurn, headingStatus, statusLine } = useSideStatus(view, view.side);
   const RoleIcon = view.side === "runner" ? Fingerprint : Building2;
   return (
@@ -152,7 +187,14 @@ export function PlayerPanel({
       className={`section sideStatusPanel side-${view.side} ${isTurn ? "turnActive" : ""}`}
     >
       <h2>
-        {deckIconId ? <DeckIcon id={deckIconId} /> : <RoleIcon size={16} />}
+        {deckIconId ? (
+          <MatchDeckIcon
+            id={deckIconId}
+            name={matchDeckName(view, "own", locale)}
+          />
+        ) : (
+          <RoleIcon size={16} />
+        )}
         {aiControlled ? (
           <span className="playerIdentity"><AiPortrait /></span>
         ) : portraitId && displayName ? (

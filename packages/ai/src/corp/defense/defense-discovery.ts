@@ -105,6 +105,7 @@ import { corpRootToHqSignal } from "./root-to-hq";
 import { corpMaintenancePairStrainRepairSignal } from "./maintenance-pair-strain-repair";
 import { corpStartSubtypeStrainRepairSignal } from "./start-subtype-strain-repair";
 import { corpSuccessfulRunIceStrainSignal } from "./successful-run-ice-strain";
+import { corpSuccessfulRunGripShuffleSignal } from "./successful-run-grip-shuffle";
 import {
   isStoredAccessLimitSource,
   storedAccessLimitPreparationSignal,
@@ -1033,6 +1034,7 @@ export function buildCorpDefenseNeeds({
         corpEncounterAugmentationSignal(input, candidates),
         corpRootToHqSignal(input, candidates),
         corpSuccessfulRunIceStrainSignal(input, candidates),
+        corpSuccessfulRunGripShuffleSignal(input, candidates),
         corpMaintenancePairStrainRepairSignal(input, candidates),
         corpStartSubtypeStrainRepairSignal(input, candidates),
         corpMaintenanceChoiceSignal(input, candidates),

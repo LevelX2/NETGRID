@@ -26,7 +26,7 @@ export const cardSpec = {
       de: {
         title: "LDL-Router",
         rulesText:
-          "Wenn der Runner einen Run beginnt, lege einen LDL-Marker auf den LDL-Router. Du darfst den LDL-Router zu Beginn eines Runs rezzen.\n\nLDL-Marker: Erhalte [1].",
+          "Wenn der Runner einen Run beginnt, lege einen LDL-Marker auf den LDL-Router. Du darfst den LDL-Router zu Beginn eines Runs rezzen.\n\nGib 1 LDL-Marker aus: Erhalte [1].",
         capabilityText: [
           {
             capabilityKey: ldlCounterCredit,
@@ -37,11 +37,11 @@ export const cardSpec = {
       fr: {
         title: "Routeur LDL",
         rulesText:
-          "Lorsque le Runner lance un piratage, placez un marqueur LDL sur le routeur LDL. Vous pouvez activer le routeur LDL au début d’un piratage.\n\nMarqueur LDL : gagnez [1].",
+          "Lorsque le Runner commence un piratage, placez 1 pion LDL sur Routeur LDL. Vous pouvez rezzer Routeur LDL au début d’un piratage.\n\nDépensez 1 pion LDL : Gagnez [1].",
         capabilityText: [
           {
             capabilityKey: ldlCounterCredit,
-            actionLabel: "Dépenser un marqueur LDL : gagner 1 crédit",
+            actionLabel: "Dépenser un pion LDL : gagner 1 crédit",
           },
         ],
       },

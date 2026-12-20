@@ -726,9 +726,9 @@ Maintenance: 1 action + 2 credits.<br><br>
 
 **Upgrade – Anlage** · Rez 3 · Trashkosten 3 · Uncommon · [ID 722](../../packages/cards/src/specs/maintenance-window/mw_c51_prefabrication-line.card-spec.ts)
 
-**DE** Wenn du in deinem Zug zum ersten Mal eine eigene Karte im Inneren dieses Forts mit der Grundaktion Entwickeln entwickelst, darfst du 1 Credit bezahlen, um 1 zusätzlichen Entwicklungsmarker auf diese Karte zu legen.
+**DE** Wenn du in deinem Zug zum ersten Mal eine eigene Karte im Inneren dieses Forts mit der Grundaktion Entwickeln entwickelst, darfst du 1 Credit pro aktiver Linie Neun in diesem Fort bezahlen, um 1 zusätzlichen Entwicklungsmarker auf diese Karte zu legen.
 
-**EN** The first time during your turn that you advance one of your cards installed inside this fort using the basic Advance action, you may pay 1 credit to place 1 additional advancement counter on that card.
+**EN** The first time during your turn that you advance one of your cards installed inside this fort using the basic Advance action, you may pay 1 credit per active copy of Line Nine in this fort to place 1 additional advancement counter on that card.
 
 #### MW-C54 · Bitte ausweisen / Identification, Please
 

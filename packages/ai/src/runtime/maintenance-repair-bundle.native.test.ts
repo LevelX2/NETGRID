@@ -126,3 +126,45 @@ it("keeps mixed repair payoff unassessed while other actual owned routes remain 
   const after = apply(f.state, action, d.selectedChoices);
   assertReplay(before, after);
 });
+
+it("accounts for the exact prevention-only normal repair without inventing a damage opportunity", () => {
+  const f = fixture([676]);
+  const source = f.installed[676]![0]!;
+  f.state.cardInstances[source]!.maintenance = true;
+  f.state.runner.clicks = 2;
+  f.state.runner.credits = 7;
+  const i = input(f.state);
+  const repair = offer(
+    f.state,
+    "runner",
+    (a) => a.type === "repair_card" && a.source === source,
+  );
+  expect(repair.runnerNormalMaintenancePreparationQuote).toMatchObject({
+    complete: true,
+    mode: "normal_repair",
+    sourceCardInstanceId: source,
+    options: [],
+    fundingOptions: [],
+  });
+  const ai = chooseRunnerAction(i);
+  expect(ai.fallbackUsed).toBe(false);
+  expect(ai.actionId).not.toBe(repair.actionId);
+  expect(ai.decisionDebug?.planFirstDecision?.dispositions).toContainEqual(
+    expect.objectContaining({
+      actionId: repair.actionId,
+      ownerModuleId: "runner.defense_and_recovery",
+      evidenceCode: expect.stringMatching(/^runner_prevention_repair_/),
+    }),
+  );
+  const actual = offer(f.state, "runner", (a) => a.actionId === ai.actionId);
+  const after = apply(f.state, actual, ai.selectedChoices);
+  expect(after.cardInstances[source]!.maintenance).toBe(true);
+  assertReplay(f.state, after);
+  // Controlled sibling only: repair is genuinely legal and restores the
+  // source; the free planner above must not fabricate a future prevention.
+  const repaired = apply(f.state, repair);
+  expect(repaired.cardInstances[source]!.maintenance).toBeUndefined();
+  expect(repaired.runner.credits).toBe(f.state.runner.credits - 2);
+  expect(repaired.runner.clicks).toBe(f.state.runner.clicks - 1);
+  assertReplay(f.state, repaired);
+});

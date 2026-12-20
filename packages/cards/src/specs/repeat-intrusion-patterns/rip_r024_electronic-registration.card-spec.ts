@@ -36,7 +36,7 @@ export const cardSpec = {
       fr: {
         title: "Enregistrement électronique",
         rulesText:
-          "Reprenez en main un programme installé et réinstallez-le immédiatement sans frais. Le Corps vous donne un tag.",
+          "Reprenez en main un programme installé et réinstallez-le immédiatement sans frais. La Corpo vous donne 1 tag.",
         capabilityText: [
           {
             capabilityKey: capability,

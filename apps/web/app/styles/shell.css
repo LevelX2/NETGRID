@@ -243,6 +243,14 @@
   filter: drop-shadow(0 0 10px rgb(122 216 255 / 0.38));
 }
 
+.topbarConnection {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  max-width: 100%;
+}
+
 .topbarMeta {
   min-width: 0;
   display: flex;

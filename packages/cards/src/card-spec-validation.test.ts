@@ -17,6 +17,7 @@ import { minimalCardSpec } from "./test-fixtures";
 import type { CardSpec } from "./contracts";
 import { cardSpec as borrowedTimeSpec } from "./specs/maintenance-window/mw_c41_running-on-borrowed-time.card-spec";
 import { cardSpec as installedCountSpec } from "./specs/chrysalid-matrix/cm_c026_juniper-samurai.card-spec";
+import { cardSpec as lineNineSpec } from "./specs/maintenance-window/mw_c51_prefabrication-line.card-spec";
 import { cardSpec as incidentLogSpec } from "./specs/maintenance-window/mw_c728_incident-log.card-spec";
 import { cardSpec as patienceSpec } from "./specs/chrysalid-matrix/cm_r004_patience.card-spec";
 import { cardSpec as dummyPlugSpec } from "./specs/maintenance-window/mw_r58_dummy-plug.card-spec";
@@ -44,6 +45,24 @@ function validateUntyped(spec: Record<string, unknown>): void {
 }
 
 describe("CardSpec validation", () => {
+  it("binds the price basis independently of normal advancement reward amount", () => {
+    const spec = JSON.parse(JSON.stringify(lineNineSpec));
+    const reward = spec.engine.normalAdvanceReward;
+    for (const creditCostBasis of ["fixed", "per_active_copy_in_fort"]) {
+      Object.assign(reward, { creditCostBasis, creditCost: 0, amount: 3 });
+      expect(() =>
+        finalizeCardSpec(JSON.parse(JSON.stringify(spec))),
+      ).not.toThrow();
+    }
+    delete reward.creditCostBasis;
+    expect(() => assertCardSpecContract(spec)).toThrow(CardSpecValidationError);
+    for (const creditCostBasis of ["per_selected_copy", 1]) {
+      reward.creditCostBasis = creditCostBasis;
+      expect(() => assertCardSpecContract(spec)).toThrow(
+        CardSpecValidationError,
+      );
+    }
+  });
   it.each(["grip", "heap"])(
     "accepts reserve-trade preparation from %s",
     (fromZone) => {

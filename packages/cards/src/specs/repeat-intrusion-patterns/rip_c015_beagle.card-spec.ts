@@ -16,12 +16,12 @@ export const cardSpec = {
       de: {
         title: "Beagle",
         rulesText:
-          "→ Trace 0: +1 Limit je RIP-Marker auf Icebreakern. Bei Erfolg erhält der Runner 1 Tag.\nNach der Begegnung: Lege 1 RIP-Marker auf jeden hier benutzten Icebreaker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
+          "→ Trace 0: Erhöhe das Trace-Limit um 1 pro RIP-Marker auf Icebreakern. Bei Erfolg erhält der Runner 1 Tag.\nNach der Begegnung erhält jeder hier eingesetzte Icebreaker 1 RIP-Marker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
       },
       fr: {
         title: "Beagle",
         rulesText:
-          "→ Trace 0 : +1 à la limite par pion RIP sur les brise-glaces du Runner. En cas de réussite, donnez 1 tag au Runner.\nAprès la rencontre, placez 1 pion RIP sur chaque brise-glace utilisé contre cette glace.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+          "→ Trace 0 : Augmentez la limite de Trace de 1 par pion RIP sur les brise-glaces du Runner. En cas de réussite, donnez 1 tag au Runner.\nAprès la rencontre, placez 1 pion RIP sur chaque brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
       },
     },
   },

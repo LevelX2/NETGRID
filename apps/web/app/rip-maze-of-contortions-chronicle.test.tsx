@@ -16,7 +16,7 @@ import fr from "../messages/fr.json";
 it.each([
   ["de", de, "solange ein Icebreaker einen RIP-Marker hat", "3 Credits"],
   ["en", en, "while any icebreaker has a RIP counter", "3 credits"],
-  ["fr", fr, "tant qu’un brise-glace a un marqueur RIP", "3 crédits"],
+  ["fr", fr, "tant qu’un brise-glace porte un pion RIP", "3 crédits"],
 ] as const)(
   "shows the conditional tax and actual break payment in %s",
   (locale, messages, condition, paid) => {

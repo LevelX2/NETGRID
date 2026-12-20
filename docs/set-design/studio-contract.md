@@ -137,10 +137,21 @@ den betreffenden Karten. Die vier Berichte ändern weder Karten noch Freigaben.
 Echte Partien und eine menschliche Entscheidung sind eigenständige Nachweise.
 
 Setprüfungen richten sich an die Person, die über Änderungen entscheidet.
-Jeder Befund hat einen konkreten Titel. Er beschreibt in kurzen deutschen
-Sätzen das Problem, nennt die betroffenen Karten mit deutschem Namen und
-Nummer, erklärt die Auswirkung im Spiel und schlägt eine konkrete Maßnahme
-vor. Bei setweiten Fragen genügt der betroffene Bereich. Technische
+Der Titel nennt Karte und Urteil. Die erste Aussage erklärt, wie der
+Verfasser die Karte einschätzt und unter welchen Bedingungen das gilt.
+Eine konkrete Spielsituation zeigt Ursache und Gegenspiel. Vergleiche
+nennen ähnliche Karten mit deutschem Namen und Nummer, Kostenunterschiede,
+Ertrag und Voraussetzungen. Bei fehlendem Vergleich ist der Grund zu nennen.
+Vergleiche jede Variante mit der einfachen Standardkarte und einer
+thematischen Alternative. Rechne den Nettoertrag bei Erfolg, typischen
+Kosten und Misserfolg vor. Begründe, ob vorhandene Einschränkungen den
+Vorteil ausgleichen. Nenne die Hauptkarte zuerst in der Kartenliste und
+führe die Vergleichskarten mit auf.
+Bei Textfragen stehen die betreffenden Formulierungen im Mittelpunkt.
+Für eine Balanceentscheidung gibt es drei eigenständige Möglichkeiten
+mit Folgen. Die bevorzugte steht zuerst. Die Empfehlung begründet sie
+und bleibt allein verständlich. Bei eindeutigen Korrekturen genügt
+der Lösungsvorschlag. Bei setweiten Fragen genügt der Bereich. Technische
 Statuswerte und interne Bezeichner bleiben außerhalb des Lesetexts.
 Vermutungen und offene Prüfungen sind als solche zu benennen.
 

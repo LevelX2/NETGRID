@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import ts from "typescript";
 import {
@@ -353,7 +354,103 @@ export function reviewSourceCommit(
   return main;
 }
 
+type GermanFace = {
+  cardId: number;
+  printingId: string;
+  path: string;
+  sha256?: string;
+};
+function germanFaces(repository: string, commit: string): GermanFace[] {
+  const [json] = objects(repository, commit, [
+    "data/card-assets/browser-display-assets.json",
+  ]);
+  type Printing = Pick<GermanFace, "cardId" | "printingId">;
+  const manifest: {
+    schemaVersion: string;
+    localizedDeCardSkinData: {
+      cards: (Printing & { rendered: { full: string } })[];
+    };
+    fullCardImageCollections: {
+      data: { cards: (Printing & { de?: { file: string; sha256: string } })[] };
+    }[];
+  } = JSON.parse(json!);
+  valid(
+    manifest.schemaVersion === "browser-display-assets-v1",
+    "Unbekannter Bildkatalog im Prüfstand.",
+  );
+  return [
+    ...manifest.localizedDeCardSkinData.cards.map(
+      ({ cardId, printingId, rendered }) => ({
+        cardId,
+        printingId,
+        path: "data/card-assets/localized/de/" + rendered.full,
+      }),
+    ),
+    ...manifest.fullCardImageCollections.flatMap(({ data }) =>
+      data.cards.flatMap(({ cardId, printingId, de }) =>
+        de
+          ? [
+              {
+                cardId,
+                printingId,
+                path: "data/local-assets/card-images/" + de.file,
+                sha256: de.sha256,
+              },
+            ]
+          : [],
+      ),
+    ),
+  ];
+}
+
 export class CardEditions {
+  private faces?: { commit: string; entries: GermanFace[] };
+  germanCardImage(edition: Edition, definitionId: number) {
+    const matches = edition.cards.filter(
+      (c) => c.definitionId === definitionId,
+    );
+    const card = matches[0];
+    ensure(
+      card && matches.length === 1 && card.origin !== "draft",
+      "REVIEW_IMAGE_UNAVAILABLE",
+      "Keine eindeutige gedruckte Karte im Prüfstand.",
+      404,
+    );
+    const commit =
+      card.origin === "production" ? edition.production : edition.main;
+    valid(
+      commit && /^[a-f0-9]{40}$/.test(commit),
+      "Bildquelle im Prüfstand fehlt.",
+    );
+    if (this.faces?.commit !== commit)
+      this.faces = { commit, entries: germanFaces(this.repository, commit) };
+    const faces = this.faces.entries.filter(
+      (f) =>
+        f.cardId === definitionId && f.printingId === card.facts.printingId,
+    );
+    const face = faces[0];
+    ensure(
+      face && faces.length === 1,
+      "REVIEW_IMAGE_UNAVAILABLE",
+      "Deutsches Kartenbild dieser Druckfassung fehlt oder ist mehrdeutig.",
+      404,
+    );
+    valid(
+      /^data\/(?:card-assets\/localized\/de\/rendered\/full|local-assets\/card-images\/generated-[a-z-]+)\/[a-zA-Z0-9._-]+\.webp$/.test(
+        face.path,
+      ),
+      "Ungültiger Kartenbildpfad im Prüfstand.",
+    );
+    const bytes = git(this.repository, ["show", commit + ":" + face.path]);
+    valid(
+      bytes.toString("ascii", 0, 4) === "RIFF" &&
+        bytes.toString("ascii", 8, 12) === "WEBP" &&
+        (!face.sha256 ||
+          createHash("sha256").update(bytes).digest("hex") === face.sha256),
+      "Kartenbild stimmt nicht mit dem Prüfstand überein.",
+    );
+    return bytes;
+  }
   repository: string;
   cache = new Map<string, Inventory>();
   constructor(repository: string) {

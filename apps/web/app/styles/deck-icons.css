@@ -51,6 +51,13 @@
 .sideStatusPanel .deckIcon {
   --deck-icon-size: 1.55em;
 }
+.matchDeckIcon {
+  display: inline-flex;
+  cursor: help;
+}
+.matchDeckTooltip.visible {
+  pointer-events: none;
+}
 .deckDetailsHeader:has(.deckIconTrigger) {
   align-items: center;
 }

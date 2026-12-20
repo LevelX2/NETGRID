@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "TENEBRUM™ Jukebox",
         rulesText:
-          "Seul le programme du dessus est en jeu. Au début de votre tour, payez [1] ou placez-le sous la pile de cette carte. Si TENEBRUM™ Jukebox quitte le jeu, effacez tous les programmes qui s’y trouvent.\nA: Installez ici, sur le dessus, un programme qui n’est pas un brise-glace.\nA, [1] : placez le programme du dessus sous cette pile.",
+          "Seul le programme du dessus est en jeu. Au début de votre tour, payez [1] ou placez-le sous la pile de cette carte. Si TENEBRUM™ Jukebox quitte le jeu, effacez tous les programmes qui s’y trouvent.\nA : Installez ici, sur le dessus, un programme qui n’est pas un brise-glace.\nA, [1] : Placez le programme du dessus sous cette pile.",
       },
       de: {
         title: "TENEBRUM™ Musikbox",

@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Amateurhack",
         rulesText:
-          "Lege 3 Hackmarker auf einen Icebreaker ohne Hackmarker. Jeder gibt +1 Stärke. Nach jedem Run: Entferne einen Hackmarker von einem Programm deiner Wahl.",
+          "Lege 3 Hackmarker auf einen Icebreaker ohne Hackmarker. Jeder Hackmarker erhöht seine Stärke um 1. Entferne nach jedem Run 1 Hackmarker von einem Programm deiner Wahl.",
       },
       fr: {
         title: "Piratage amateur",

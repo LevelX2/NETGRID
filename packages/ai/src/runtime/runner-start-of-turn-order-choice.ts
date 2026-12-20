@@ -2,6 +2,7 @@ import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 
 import {
+  runnerStartOfTurnAlternatingHostedCredit,
   runnerStartOfTurnCreditProfile,
   runnerStartOfTurnDelayedInstallCountdownProfile,
   runnerStartOfTurnOptionalInstalledCardConversionProfile,
@@ -22,6 +23,8 @@ type BoundStartOfTurnOption = {
     | "random_effect"
     | "credit_loss"
     | "credit_gain"
+    | "hosted_credit_setup"
+    | "connection_upkeep"
     | "optional_installed_card_conversion"
     | "reserve_install"
     | "grip_install"
@@ -117,6 +120,21 @@ function boundStartOfTurnOption(
       optionId: option.id,
       sourceCardInstanceId: source.instanceId,
     };
+    if (runnerStartOfTurnAlternatingHostedCredit(source.definitionId)) {
+      const current = source.counters?.bit ?? 0;
+      if (!Number.isSafeInteger(current) || current < 0) return undefined;
+      // Preserve current cash-loss/income ordering; an empty deposit does
+      // not fund the current turn. Resolve it before a possible conversion.
+      return current > 0
+        ? { ...binding, orderClass: "credit_gain", amount: 1 }
+        : { ...binding, orderClass: "hosted_credit_setup", amount: 0 };
+    }
+    if (
+      engine?.runnerConnectionRunProgramme?.kind ===
+        "connection_upkeep_distinct_fort_runs" &&
+      engine.runnerConnectionRunProgramme.visibility === "public"
+    )
+      return { ...binding, orderClass: "connection_upkeep", amount: 0 };
     if (
       engine?.uniqueDirectLongtail?.kind ===
       "runner_start_grip_install_then_overload"
@@ -191,8 +209,10 @@ function startOfTurnOrderRank(
   if (orderClass === "delayed_agenda_score") return 5;
   // Apply income first. Offer the reserved card before committing hand
   // resources, so the subsequent hand evaluation sees the actual new rig.
+  if (orderClass === "hosted_credit_setup") return 1.75;
   if (orderClass === "reserve_install") return 1.5;
   if (orderClass === "grip_install") return 1.25;
+  if (orderClass === "connection_upkeep") return 1.125;
   // Credit losses resolve before gains. The order is neutral while sufficient
   // credits exist and strictly better for the Runner at the zero-credit floor.
   return orderClass === "random_effect"

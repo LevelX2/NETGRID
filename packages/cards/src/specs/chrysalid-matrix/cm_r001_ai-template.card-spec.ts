@@ -21,11 +21,11 @@ export const cardSpec = {
       fr: {
         title: "Modèle d’IA",
         rulesText:
-          "Retirez Modèle d’IA de la partie, effacez une ressource installée : franchissez une glace. N’utilisez cette capacité que lors d’une rencontre avec une glace.",
+          "Retirez Modèle d’IA de la partie, effacez une ressource installée : Franchissez une glace. N’utilisez cette capacité que lors d’une rencontre avec une glace.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("remove_source_and_sacrifice_resource_pass_ice"),
-            actionLabel: "Effacer une ressource pour franchir la glace",
+            actionLabel: "Effacer une ressource installée pour franchir la glace",
           },
         ],
       },
@@ -36,7 +36,7 @@ export const cardSpec = {
         capabilityText: [
           {
             capabilityKey: pass,
-            actionLabel: "Eine Ressource trashen und ICE passieren",
+            actionLabel: "Eine installierte Ressource trashen und das ICE passieren",
           },
         ],
       },

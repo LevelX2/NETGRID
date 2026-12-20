@@ -16,12 +16,12 @@ export const cardSpec = {
       de: {
         title: "Palisade",
         rulesText:
-          "→ Beende den Run.\n+1 Stärke pro RIP-Marker auf den Icebreakern des Runners.\nNach der Begegnung: Lege 1 RIP-Marker auf jeden hier benutzten Icebreaker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
+          "→ Beende den Run.\nDieses ICE erhält +1 Stärke pro RIP-Marker auf Icebreakern.\nNach der Begegnung erhält jeder hier eingesetzte Icebreaker 1 RIP-Marker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
       },
       fr: {
         title: "Palissade",
         rulesText:
-          "→ Mettez fin au piratage.\n+1 en force par pion RIP sur les brise-glaces du Runner.\nAprès la rencontre, placez 1 pion RIP sur chaque brise-glace utilisé contre cette glace.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+          "→ Mettez fin au piratage.\nCette glace gagne +1 en force par pion RIP sur les brise-glaces du Runner.\nAprès la rencontre, placez 1 pion RIP sur chaque brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
       },
     },
   },

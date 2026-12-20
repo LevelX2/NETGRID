@@ -16,12 +16,12 @@ export const cardSpec = {
       de: {
         title: "Golden-Master-Sicherung",
         rulesText:
-          "Du darfst rezzen, wenn der Runner versucht, ein ICE zu trashen.\n[3]: Verhindere, dass der Runner in seinem Zug ein installiertes ICE trasht. Nur einmal je Versuch.\nA, [1]: Suche im Archiv ein ICE, zeige es dem Runner und nimm es ins HQ.",
+          "Du darfst diese Karte rezzen, wenn der Runner versucht, ein ICE zu trashen.\n[3]: Verhindere, dass der Runner das installierte ICE trasht. Nutze diese Fähigkeit nur bei einem solchen Versuch im Zug des Runners und nur einmal pro Versuch.\nA, [1]: Suche im Archiv ein ICE, zeige es dem Runner und nimm es ins HQ.",
       },
       fr: {
         title: "Sécurité de la copie maîtresse",
         rulesText:
-          "Vous pouvez rezzer « Sécurité de la copie maîtresse » chaque fois que le Runner tente d’effacer une glace.\n[3]: Empêchez l’effacement d’une glace installée. N’utilisez cette capacité que pendant le tour du Runner, lorsqu’il tente d’effacer cette glace, et une seule fois par tentative.\nA, [1]: Cherchez une carte glace dans les Archives, montrez-la au Runner, puis placez-la dans le HQ.",
+          "Vous pouvez rezzer « Sécurité de la copie maîtresse » chaque fois que le Runner tente d’effacer une glace.\n[3] : Empêchez l’effacement d’une glace installée. N’utilisez cette capacité que pendant le tour du Runner, lorsqu’il tente d’effacer cette glace, et une seule fois par tentative.\nA, [1] : Cherchez une carte glace dans les Archives, montrez-la au Runner, puis placez-la dans le HQ.",
       },
     },
   },

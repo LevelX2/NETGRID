@@ -27,8 +27,8 @@ const cases = {
   ],
   fr: [
     "un pion −1 de force sur Fracter",
-    "la Corpo installe et active gratuitement Bastion en position extérieure",
-    "Frais de base annulés ; suppléments : 1 crédit d’installation, 0 crédit d’activation, 1 point de projet.",
+    "la Corpo installe et rezze gratuitement Bastion en position extérieure",
+    "Frais de base annulés ; suppléments : 1 crédit d’installation, 0 crédit de rez, 1 point d’Agenda.",
   ],
 };
 it.each(

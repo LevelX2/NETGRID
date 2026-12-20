@@ -3080,10 +3080,10 @@ describe("V1.0.5 action board UI helpers", () => {
       card("resource_1", "Resource", "resource"),
     ]);
 
-    expect(groups.map((group) => group.label)).toEqual([
-      "Programme",
-      "Hardware",
-      "Ressourcen",
+    expect(groups.map((group) => group.key)).toEqual([
+      "program",
+      "hardware",
+      "resource",
     ]);
     expect(
       groups.flatMap((group) => group.cards.map((entry) => entry.instanceId)),
@@ -3117,7 +3117,7 @@ describe("V1.0.5 action board UI helpers", () => {
 
     expect(defaultGroups).toEqual([]);
     expect(visibleProgramGroups).toEqual([
-      { key: "program", label: "Programme", cards: [] },
+      { key: "program", cards: [] },
     ]);
   });
 
@@ -3138,7 +3138,6 @@ describe("V1.0.5 action board UI helpers", () => {
       used: 2,
       limit: 4,
       text: "2/4",
-      ariaLabel: "MU 2 von 4",
     });
 
     const updatedCorpView = view("corp", {
@@ -3671,10 +3670,10 @@ describe("V1.0.5 action board UI helpers", () => {
     const mysteryBoxCorpReviewChoice: NonNullable<PlayerView["pendingChoice"]> =
       {
         ...technicianPrivateLookChoice,
-        choiceId: "p3_38_mystery_box_corp_review_7",
+        choiceId: "p3_38_revealed_stack_program_install_corp_review_7",
         side: "corp",
         source:
-          "p3_38.mystery_box_corp_review:mystery_box:onr_v1_043_mystery-box:stack_a,stack_b:7",
+          "p3_38.revealed_stack_program_install_corp_review:box:255:stack_a,stack_b:7",
         prompt: "Mystery Box: Stack-Spitze ansehen",
         options: [
           {

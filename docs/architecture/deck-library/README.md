@@ -21,6 +21,11 @@ oder ein eigenes Deck. Im Kontomodus beziehen sich die Messungen auf den
 gespeicherten Stand. Vor dem Abruf geänderte Entwürfe speichern. Die
 Zufallsauswahl hat noch keine feste Liste. Sie zeigt deshalb keinen Abruf an.
 
+Deckauswahl und Editor zeigen für jede der fünf Kennzahlen den Durchschnitt
+als blau schraffierten Balken wie im [Ergebnisdialog](deck-performance.md#deckleistung-nach-spielende).
+Beim Tempo bedeutet ein kürzerer Balken einen früheren Start. Aufklappen
+zeigt den genauen Wert, die Einheit und die Erklärung der Kennzahl.
+
 `POST /api/decks/performance` liest beim Öffnen über den Deckschlüssel die
 fertige Wertung aus `deck_performance_summaries`. Der Abruf liest keine
 Partienzeilen. Die Antwort enthält für „KI“ und „Mensch“ jeweils höchstens eine
@@ -32,7 +37,8 @@ und der private Linux-Server lesen ihre eigene dauerhafte Messdatei. Neue
 [KI-Referenzen für Standarddecks](../../runbooks/ai-selfplay-evidence-registry.md#installierte-versionen-und-referenzpartien)
 ergänzen beim Start die Partien dieser Installation. Ausgeschlossene
 Code-Stände bleiben bei der Wertung unberücksichtigt. Der tägliche Abruf
-vom VPS läuft weiterhin in Richtung der lokalen Registry.
+vom VPS läuft weiterhin in Richtung der lokalen Registry. In Gegenrichtung
+enthält das private Linux-Paket die [geprüften KI-Partien aus dem Decklabor](../../runbooks/deck-lab.md#automatischer-abgleich).
 
 - Bei Standarddecks prüft der Server Katalog-ID, Version und Listenhash.
   Kontodecks lädt er unter der angemeldeten Konto-ID. Für die Dateien der
@@ -51,9 +57,9 @@ vom VPS läuft weiterhin in Richtung der lokalen Registry.
   behält ihre Vergleichsgruppen.
 - Der Dialog bevorzugt eine überprüfte Nachmessung der Fassung 3 gegenüber
   Fassung 2 desselben Spiels. Beide Datensätze bleiben für die getrennte
-  historische Auswertung per CLI erhalten. Fehlende Werte erscheinen als
-  Strich. Abweichende Fallzahlen und ausgebliebene Starts stehen direkt an
-  der Kennzahl. Ohne vergleichbare Partien erscheint ein eigener Hinweis.
+  historische Auswertung per CLI erhalten. Fehlende Werte erhalten einen Hinweis,
+  eine gemessene Null eine Markierung am Nullpunkt. Abweichende Fallzahlen
+  und ausgebliebene Starts stehen direkt an der Kennzahl. Ohne vergleichbare Partien erscheint ein eigener Hinweis.
 
 ## Zweck und Kuration der Standarddecks
 
@@ -69,6 +75,17 @@ konkreten anderen Einsatzplatz. Bloße Aufnahme ohne erreichbare Bedingung,
 finanzierbare Nutzung oder Beitrag zum Spielplan erfüllt den Testzweck nicht.
 Diese redaktionelle Prüfung gehört zum Deckumbau und benötigt keinen
 zusätzlichen Freigabeprozess.
+
+### Neues Standarddeck anlegen
+
+Lege für jedes neue Standarddeck bei der Aufnahme in den aktiven Katalog
+unter seiner `standardDeckId` im [Namenskatalog](../../../apps/web/i18n/standard-deck-names.json)
+einen Namen auf Deutsch (`de`), Englisch (`en`) und Französisch (`fr`) fest.
+Übersetze redaktionelle Zusätze und behalte historische Originaltitel und
+Personennamen gemäß dem [Sprachvertrag](../localization/translatable-ui.md#namen-der-standarddecks) bei.
+
+Der [Katalogtest](../../../apps/web/i18n/standard-deck-names.test.ts) prüft
+für alle aktiven Standarddecks, ob die drei Namen vorhanden und nicht leer sind.
 
 ## Chrysalid Matrix und Repeat Intrusion Patterns
 

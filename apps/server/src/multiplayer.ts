@@ -15,7 +15,7 @@ import {
   isRulesFormatId,
   type RulesFormatId,
 } from "@netgrid/shared";
-import { rebindSnapshotFormat, snapshotLegalForFormat } from "./deck-setup";
+import { validLobbySnapshot } from "./deck-setup";
 import {
   advanceCardOrders,
   changeCardOrder,
@@ -95,6 +95,7 @@ import {
 import {
   AI_DECISION_DEBUG_SCHEMA_VERSION,
   CURRENT_RULES_BASELINE,
+  isAccountMatchStatus,
   isApiMatchCardPool,
   sanitizeAiDecisionDebug,
   type ApiAiPacingMode,
@@ -129,6 +130,7 @@ import {
   type ApiPlayerIdentityKind,
   type PortraitId,
   type ApiPublicMatchListEntry,
+  type ApiAccountActiveMatch,
   type ApiReplayAnalysisFrame,
   type AiDecision,
   type AiDifficulty,
@@ -796,6 +798,9 @@ export type MultiplayerStorage = {
   listOpenMatchCandidates?(): Promise<StoredMatch[]>;
   listPublicMatchCandidates?(): Promise<StoredMatch[]>;
   listPublicMatchSummaries?(): Promise<PublicMatchListCandidate[]>;
+  listActiveMatchSummariesByMatchIds?(
+    matchIds: readonly string[],
+  ): Promise<Pick<StoredMatch, "match" | "sessions">[]>;
   listResultSnapshotCandidates?(): Promise<StoredMatch[]>;
   listResultSnapshotCandidatesByMatchIds?(
     matchIds: readonly string[],
@@ -1815,7 +1820,7 @@ export class MultiplayerService {
         hostReconnectToken,
         ...(joinToken && (!lobbyOptions || lobbyOptions.access === "private")
           ? {
-              joinUrl: `${this.webBaseUrl}/?matchId=${encodeURIComponent(matchId)}&joinToken=${encodeURIComponent(joinToken)}`,
+              joinUrl: this.joinUrl(matchId, joinToken),
             }
           : {}),
         webSocketUrl: this.webSocketUrl(),
@@ -2034,7 +2039,7 @@ export class MultiplayerService {
       (!record.match.lobbyOptions ||
         record.match.lobbyOptions.access === "private")
         ? {
-            joinUrl: `${this.webBaseUrl}/?matchId=${encodeURIComponent(matchId)}&joinToken=${encodeURIComponent(joinToken)}`,
+            joinUrl: this.joinUrl(matchId, joinToken),
           }
         : {}),
       webSocketUrl: this.webSocketUrl(),
@@ -2309,24 +2314,7 @@ export class MultiplayerService {
       record.match.mode === "human_vs_human" &&
       !record.sessions.some((candidate) => candidate.side === joinSide)
     ) {
-      record.tokens = record.tokens.map((candidate) =>
-        candidate.kind === "join" &&
-        candidate.allowedSide === joinSide &&
-        !candidate.usedAt &&
-        !candidate.revokedAt
-          ? { ...candidate, revokedAt: now }
-          : candidate,
-      );
-      joinToken = generateToken();
-      record.tokens.push(
-        this.tokenRecord(
-          record.match.matchId,
-          joinSide,
-          "join",
-          joinToken,
-          now,
-        ),
-      );
+      joinToken = this.replaceOpenJoinToken(record, joinSide, now);
     }
 
     this.syncPlayerClock(record, now);
@@ -2347,7 +2335,7 @@ export class MultiplayerService {
       (!record.match.lobbyOptions ||
         record.match.lobbyOptions.access === "private")
         ? {
-            joinUrl: `${this.webBaseUrl}/?matchId=${encodeURIComponent(record.match.matchId)}&joinToken=${encodeURIComponent(joinToken)}`,
+            joinUrl: this.joinUrl(record.match.matchId, joinToken),
           }
         : {}),
       webSocketUrl: this.webSocketUrl(),
@@ -2387,6 +2375,7 @@ export class MultiplayerService {
         cardPool?: MatchCardPool;
         rulesFormatId?: RulesFormatId;
         rulesFormatRevision?: string;
+        preselectedDecks?: boolean;
       }
     | SafeErrorPayload
   > {
@@ -2441,8 +2430,47 @@ export class MultiplayerService {
         : {}),
       rulesFormatId: record.match.settings.rulesFormatId!,
       rulesFormatRevision: RULES_FORMAT_REVISION,
+      preselectedDecks: Boolean(
+        record.startLobby?.preselectedDecks || record.gameState,
+      ),
       cardPool,
     };
+  }
+
+  async verifyLobbyPin(matchId: string, pin: string | undefined) {
+    return this.withMatchLock(matchId, async () => {
+      const record = await this.mustLoad(matchId);
+      if (
+        !record ||
+        record.match.lobbyOptions?.access !== "pin" ||
+        !this.resolveJoinTokenForJoinInput(record, undefined)
+      )
+        return { error: safeError("not_found", "Die Lobby ist nicht verfügbar.") };
+      const error = await this.validateLobbyPin(record, pin);
+      return error ? { error } : { matchId, verified: true };
+    });
+  }
+
+  private async validateLobbyPin(
+    record: StoredMatch,
+    pin: string | undefined,
+  ): Promise<SafeErrorPayload | undefined> {
+    if (record.match.lobbyOptions?.access !== "pin") return;
+    const verifier = record.lobbyPinVerifier;
+    if (!verifier)
+      return {
+        ...safeError("server_operation_failed", "Die PIN kann nicht geprüft werden."),
+        diagnosticCode: "lobby_pin_verifier_missing",
+      };
+    const result = checkLobbyPin(
+      verifier, pin, this.tokenSalt, Date.parse(this.now()),
+    );
+    if (result === "rate_limited")
+      return safeError(result, "Zu viele Versuche. Bitte warte kurz.");
+    if (result === "invalid_lobby_pin") {
+      await this.persist(record);
+      return safeError(result, "Die Spiel-PIN stimmt nicht.");
+    }
   }
 
   async joinMatch(
@@ -2454,16 +2482,18 @@ export class MultiplayerService {
       identityKind?: Exclude<ApiPlayerIdentityKind, "ai">;
       portraitId?: PortraitId;
     } & ParticipantDeckPairInput,
+    bindAccount?: () => Promise<void>,
   ): Promise<JoinMatchResult | { error: SafeErrorPayload }> {
     if (containsSeed(input)) return { error: new MatchSeedError() };
     return this.withMatchLock(matchId, () =>
-      this.joinAdmittedMatch(matchId, input),
+      this.joinAdmittedMatch(matchId, input, bindAccount),
     );
   }
 
   private async joinAdmittedMatch(
     matchId: string,
     input: Parameters<MultiplayerService["joinMatch"]>[1],
+    bindAccount?: () => Promise<void>,
   ): Promise<JoinMatchResult | { error: SafeErrorPayload }> {
     const record = await this.mustLoad(matchId);
     if (!record)
@@ -2488,33 +2518,8 @@ export class MultiplayerService {
           "Der Join-Link ist nicht gültig oder abgelaufen.",
         ),
       };
-    if (record.match.lobbyOptions?.access === "pin") {
-      const verifier = record.lobbyPinVerifier;
-      if (!verifier)
-        return {
-          error: {
-            ...safeError(
-              "server_operation_failed",
-              "Die PIN kann nicht geprüft werden.",
-            ),
-            diagnosticCode: "lobby_pin_verifier_missing",
-          },
-        };
-      const result = checkLobbyPin(
-        verifier,
-        input.lobbyPin,
-        this.tokenSalt,
-        Date.parse(this.now()),
-      );
-      if (result === "rate_limited")
-        return {
-          error: safeError(result, "Zu viele Versuche. Bitte warte kurz."),
-        };
-      if (result === "invalid_lobby_pin") {
-        await this.persist(record);
-        return { error: safeError(result, "Die Spiel-PIN stimmt nicht.") };
-      }
-    }
+    const pinError = await this.validateLobbyPin(record, input.lobbyPin);
+    if (pinError) return { error: pinError };
     if (
       record.sessions.some(
         (session) => session.side === tokenRecord.allowedSide,
@@ -2630,6 +2635,8 @@ export class MultiplayerService {
     record.match.updatedAt = now;
     if (record.match.status === "active")
       await this.maybeRunAiAfterTransition(record);
+    // A conflicting account must not occupy the seat, even temporarily.
+    await bindAccount?.();
     await this.persist(record);
 
     const currentStatus = record.match.status as MatchStatus;
@@ -2866,16 +2873,34 @@ export class MultiplayerService {
     record.match.updatedAt = now;
     await this.persist(record);
 
+    return this.reconnectResult(
+      record,
+      session,
+      sessionToken,
+      reconnectToken,
+      input.side,
+    );
+  }
+
+  private reconnectResult(
+    record: StoredMatch,
+    session: SessionRecord,
+    sessionToken: string,
+    reconnectToken: string,
+    previousSide = session.side,
+  ): ReconnectResult {
     const payload = this.shouldUseLobbyPayload(record)
       ? this.lobbyPayloadFor(record, session.side)
       : this.payloadFor(record, session.side);
     return {
-      matchId,
+      matchId: record.match.matchId,
       isPublic: record.match.isPublic,
       sessionToken,
       reconnectToken,
       side: session.side,
-      ...(session.side !== input.side ? { previousLobbySide: input.side } : {}),
+      ...(session.side !== previousSide
+        ? { previousLobbySide: previousSide }
+        : {}),
       webSocketUrl: this.webSocketUrl(),
       ...matchResponseIdentity(payload),
       ...(isSidePayload(payload) ? { playerView: payload.playerView } : {}),
@@ -2906,11 +2931,17 @@ export class MultiplayerService {
 
   async rejoinBoundAccountMatch(
     matchId: string,
-    participantSlot: ApiSeriesPlayerSlot,
+    resolveSlot: () => Promise<ApiSeriesPlayerSlot | undefined>,
   ): Promise<ReconnectResult | { error: SafeErrorPayload }> {
-    return this.withMatchLock(matchId, () =>
-      this.rejoinAdmittedAccountMatch(matchId, participantSlot),
-    );
+    return this.withMatchLock(matchId, async () => {
+      // The joiner can leave and be replaced between listing and opening.
+      const slot = await resolveSlot();
+      if (!slot)
+        return {
+          error: safeError("not_found", "Dieses Match ist nicht verfügbar."),
+        };
+      return this.rejoinAdmittedAccountMatch(matchId, slot);
+    });
   }
 
   private async rejoinAdmittedAccountMatch(
@@ -2918,22 +2949,20 @@ export class MultiplayerService {
     participantSlot: ApiSeriesPlayerSlot,
   ): Promise<ReconnectResult | { error: SafeErrorPayload }> {
     const record = await this.mustLoad(matchId);
-    if (!record || !record.match.isPublic || record.match.status !== "active")
+    if (
+      !record ||
+      !isAccountMatchStatus(record.match.status) ||
+      record.match.participantIdentities?.[participantSlot] !== "account"
+    )
       return {
         error: safeError("not_found", "Dieses Match ist nicht verfügbar."),
       };
-    const side = sideForPlayerSlot(record, participantSlot);
-    if (!side)
-      return {
-        error: safeError("not_found", "Dieses Match ist nicht verfügbar."),
-      };
-    const session = record.sessions.find(
-      (candidate) => candidate.side === side,
-    );
+    const session = accountMatchSession(record, participantSlot);
     if (!session)
       return {
         error: safeError("not_found", "Dieses Match ist nicht verfügbar."),
       };
+    const side = session.side;
 
     const now = this.now();
     const sessionToken = generateToken();
@@ -2967,31 +2996,7 @@ export class MultiplayerService {
     record.match.updatedAt = now;
     await this.persist(record);
 
-    const payload = this.payloadFor(record, side);
-    return {
-      matchId,
-      isPublic: record.match.isPublic,
-      sessionToken,
-      reconnectToken,
-      side,
-      webSocketUrl: this.webSocketUrl(),
-      ...matchResponseIdentity(payload),
-      playerView: payload.playerView,
-      matchVersion: record.match.matchVersion,
-      matchStatus: payload.matchStatus,
-      ...(payload.pendingUndo ? { pendingUndo: payload.pendingUndo } : {}),
-      ...(payload.playerClock ? { playerClock: payload.playerClock } : {}),
-      ...(payload.aiTurnPresentation
-        ? { aiTurnPresentation: payload.aiTurnPresentation }
-        : {}),
-      ...(payload.winner ? { winner: payload.winner } : {}),
-      ...(payload.finalStateHash
-        ? { finalStateHash: payload.finalStateHash }
-        : {}),
-      ...(payload.resultSummary
-        ? { resultSummary: payload.resultSummary }
-        : {}),
-    };
+    return this.reconnectResult(record, session, sessionToken, reconnectToken);
   }
 
   async bootstrap(
@@ -3197,65 +3202,6 @@ export class MultiplayerService {
     });
   }
 
-  async setLobbyRulesFormat(input: {
-    matchId: string;
-    side: Side;
-    sessionToken: string;
-    rulesFormatId: RulesFormatId;
-  }): Promise<LobbyActionResult> {
-    if (containsSeed(input)) return { ok: false, error: new MatchSeedError() };
-    return this.withMatchLock(input.matchId, async () => {
-      const record = await this.mustLoad(input.matchId, {
-        includeStateSnapshots: false,
-      });
-      if (!record)
-        return {
-          ok: false,
-          error: safeError("not_found", "Dieses Match ist nicht verfügbar."),
-        };
-      const session = this.authenticate(record, input.side, input.sessionToken);
-      if (!session)
-        return {
-          ok: false,
-          error: safeError("unauthorized", "Die Session ist nicht gültig."),
-        };
-      if (playerSlotForSession(record, session) !== "player_a")
-        return {
-          ok: false,
-          error: safeError(
-            "host_required",
-            "Nur der Host darf das Regelformat ändern.",
-          ),
-        };
-      if (
-        record.gameState ||
-        !record.startLobby ||
-        !["pending", "ready_check", "countdown"].includes(record.match.status)
-      )
-        return {
-          ok: false,
-          error: safeError(
-            "lobby_not_available",
-            "Das Regelformat ist nach dem Spielstart festgelegt.",
-          ),
-        };
-      if (!isRulesFormatId(input.rulesFormatId))
-        return {
-          ok: false,
-          error: safeError("bad_request", "Das Regelformat ist ungültig."),
-        };
-      record.match.settings.rulesFormatId = input.rulesFormatId;
-      record.startLobby.rulesFormatId = input.rulesFormatId;
-      record.startLobby.hostReady = false;
-      record.startLobby.joinerReady = false;
-      this.clearCountdown(record);
-      record.match.matchVersion += 1;
-      record.match.updatedAt = this.now();
-      await this.persist(record);
-      return this.lobbyResultFor(record, input.side);
-    });
-  }
-
   async setLobbyReady(input: {
     matchId: string;
     side: Side;
@@ -3298,12 +3244,13 @@ export class MultiplayerService {
       if (input.ready) {
         const player = playerSlotForSession(record, session);
         const pair = record.privateDeckSnapshots?.participants?.[player];
-        const format = record.startLobby.rulesFormatId,
+        const format = record.match.settings.rulesFormatId,
           pool = record.startLobby.cardPool;
         if (
           !pair ||
-          !snapshotLegalForFormat(pair.runner, format, pool) ||
-          !snapshotLegalForFormat(pair.corp, format, pool)
+          format !== record.startLobby.rulesFormatId ||
+          !validLobbySnapshot(pair.runner, format, pool) ||
+          !validLobbySnapshot(pair.corp, format, pool)
         )
           return {
             ok: false,
@@ -3312,8 +3259,6 @@ export class MultiplayerService {
               "Die Decks erfüllen das gewählte Regelformat nicht.",
             ),
           };
-        pair.runner = rebindSnapshotFormat(pair.runner, format, pool);
-        pair.corp = rebindSnapshotFormat(pair.corp, format, pool);
       }
       this.setReadyFlagForSession(record, session, input.ready);
       if (!input.ready) this.clearCountdown(record);
@@ -3378,6 +3323,47 @@ export class MultiplayerService {
     });
   }
 
+  async renewLobbyInvitation(input: {
+    matchId: string;
+    side: Side;
+    sessionToken: string;
+  }): Promise<{ joinUrl: string } | { error: SafeErrorPayload }> {
+    return this.withMatchLock(input.matchId, async () => {
+      const record = await this.mustLoad(input.matchId);
+      const session =
+        record && this.authenticate(record, input.side, input.sessionToken);
+      if (!record || !session || !isHostSession(record, session))
+        return {
+          error: safeError("unauthorized", "Kein Zugriff auf die Einladung."),
+        };
+      if (
+        record.match.mode !== "human_vs_human" ||
+        record.match.status !== "pending" ||
+        record.match.isPublic ||
+        (record.match.lobbyOptions &&
+          record.match.lobbyOptions.access !== "private") ||
+        record.sessions.length !== 1
+      )
+        return {
+          error: safeError(
+            "lobby_not_available",
+            "Keine offene private Lobby.",
+          ),
+        };
+
+      const now = this.now();
+      const token = this.replaceOpenJoinToken(
+        record,
+        opposite(session.side),
+        now,
+      );
+      record.match.matchVersion += 1;
+      record.match.updatedAt = now;
+      await this.persist(record);
+      return { joinUrl: this.joinUrl(input.matchId, token) };
+    });
+  }
+
   async cancelMatch(input: {
     matchId: string;
     side: Side;
@@ -3438,6 +3424,7 @@ export class MultiplayerService {
   }
 
   async leaveMatch(input: {
+    releaseLobbyJoiner?: (matchId: string) => Promise<void>;
     matchId: string;
     side: Side;
     sessionToken: string;
@@ -3484,6 +3471,8 @@ export class MultiplayerService {
       ) {
         this.removeJoinerFromOpenLobby(record, session);
         await this.persist(record);
+        // Keep the match locked until another account can claim the open seat.
+        await input.releaseLobbyJoiner?.(input.matchId);
         return this.lifecycleResultFor(record, input.side);
       }
       return {
@@ -5016,6 +5005,50 @@ export class MultiplayerService {
       .sort((left, right) => right.createdAt.localeCompare(left.createdAt));
   }
 
+  async listAccountActiveMatches(
+    bindings: readonly {
+      matchId: string;
+      participantSlot: ApiSeriesPlayerSlot;
+    }[],
+  ): Promise<ApiAccountActiveMatch[]> {
+    const slots = new Map<string, ApiSeriesPlayerSlot>();
+    for (const { matchId, participantSlot } of bindings) {
+      // Resolve self-play in the same slot order as bindingsForMatch on rejoin.
+      if (participantSlot === "player_a" || !slots.has(matchId))
+        slots.set(matchId, participantSlot);
+    }
+    if (!slots.size) return [];
+    const records = this.storage.listActiveMatchSummariesByMatchIds
+      ? await this.storage.listActiveMatchSummariesByMatchIds([...slots.keys()])
+      : await this.storage.list?.();
+    if (!records) throw new Error("account_active_match_list_unavailable");
+    const matches: ApiAccountActiveMatch[] = [];
+    for (const record of records) {
+      const { match } = record;
+      const slot = slots.get(match.matchId);
+      if (
+        !slot ||
+        !isAccountMatchStatus(match.status) ||
+        match.participantIdentities?.[slot] !== "account" ||
+        !accountMatchSession(record, slot)
+      )
+        continue;
+      matches.push({
+        matchId: match.matchId,
+        status: match.status,
+        isPublic: match.isPublic,
+        matchMode: match.mode,
+        participantNames: participantNamesForReplay(record),
+        updatedAt: match.updatedAt,
+      });
+    }
+    return matches.sort(
+      (left, right) =>
+        right.updatedAt.localeCompare(left.updatedAt) ||
+        left.matchId.localeCompare(right.matchId),
+    );
+  }
+
   async listPublicMatches(): Promise<PublicMatchListEntry[]> {
     const candidates = this.storage.listPublicMatchSummaries
       ? await this.storage.listPublicMatchSummaries()
@@ -5084,6 +5117,16 @@ export class MultiplayerService {
           status,
           matchMode: record.match.mode,
           matchFormat: record.match.settings.matchFormat,
+          ...(status === "open" ? {
+            lobbyRules: {
+              rulesFormatId: record.match.settings.rulesFormatId,
+              traceRulesProfile: normalizeTraceRulesProfile(record.match.settings.traceRulesProfile),
+              agendaPointsToWin: record.match.settings.agendaPointsToWin,
+              playerClock: normalizePlayerClockConfig(record.match.settings.playerClock),
+              ...(record.countdownSeconds ? {countdownSeconds: record.countdownSeconds} : {}),
+              preselectedDecks: Boolean(record.preselectedDecks || record.hasGameState),
+            },
+          } : {}),
           cardPool: record.match.settings.cardPool ?? "originalset",
           createdAt: record.match.createdAt,
           updatedAt: record.match.updatedAt,
@@ -6205,6 +6248,8 @@ export class MultiplayerService {
     );
     if (record.match.participantPortraits)
       delete record.match.participantPortraits.player_b;
+    if (record.match.participantIdentities)
+      delete record.match.participantIdentities.player_b;
     record.tokens = record.tokens.map((token) => {
       if (
         token.kind !== "join" ||
@@ -6606,7 +6651,11 @@ export class MultiplayerService {
 
   private payloadFor(record: StoredMatch, side: Side): SidePayload {
     const playerClockSnapshot = this.playerClockSnapshotFor(record);
-    const ownDeckGuideRef = ownDeckGuideRefFor(record, side);
+    const ownDeckGuideRef = assignedStandardDeckRef(record, side);
+    const opponent = opposite(side);
+    const aiOpponentStandardDeckId = this.isAiSide(record, opponent)
+      ? assignedStandardDeckRef(record, opponent)?.standardDeckId
+      : undefined;
     return buildSidePayload(record, side, {
       isAiSide: (candidateSide) => this.isAiSide(record, candidateSide),
       safeDisplayNameFor: (candidateSide) =>
@@ -6617,6 +6666,7 @@ export class MultiplayerService {
         resultSummaryFor(record, candidateSide, finalStateHash),
       retentionProtectionPayload: retentionProtectionPayload(record),
       ...(ownDeckGuideRef ? { ownDeckGuideRef } : {}),
+      ...(aiOpponentStandardDeckId ? { aiOpponentStandardDeckId } : {}),
       ...(playerClockSnapshot ? { playerClockSnapshot } : {}),
     });
   }
@@ -6727,7 +6777,7 @@ export class MultiplayerService {
         hasParticipantSession &&
         Boolean(
           decks?.runner &&
-          snapshotLegalForFormat(
+          validLobbySnapshot(
             decks.runner,
             lobby.rulesFormatId,
             lobby.cardPool,
@@ -6737,7 +6787,7 @@ export class MultiplayerService {
         hasParticipantSession &&
         Boolean(
           decks?.corp &&
-          snapshotLegalForFormat(
+          validLobbySnapshot(
             decks.corp,
             lobby.rulesFormatId,
             lobby.cardPool,
@@ -7563,6 +7613,30 @@ export class MultiplayerService {
     );
   }
 
+  private joinUrl(matchId: string, token: string): string {
+    return `${this.webBaseUrl}/?matchId=${encodeURIComponent(matchId)}&joinToken=${encodeURIComponent(token)}`;
+  }
+
+  private replaceOpenJoinToken(
+    record: StoredMatch,
+    joinSide: Side,
+    now: string,
+  ): string {
+    record.tokens = record.tokens.map((candidate) =>
+      candidate.kind === "join" &&
+      candidate.allowedSide === joinSide &&
+      !candidate.usedAt &&
+      !candidate.revokedAt
+        ? { ...candidate, revokedAt: now }
+        : candidate,
+    );
+    const token = generateToken();
+    record.tokens.push(
+      this.tokenRecord(record.match.matchId, joinSide, "join", token, now),
+    );
+    return token;
+  }
+
   private resolveJoinTokenForJoinInput(
     record: StoredMatch,
     token: string | undefined,
@@ -7719,7 +7793,7 @@ export class MultiplayerService {
   }
 }
 
-function ownDeckGuideRefFor(
+function assignedStandardDeckRef(
   record: StoredMatch,
   side: Side,
 ): StandardDeckGuideRef | undefined {
@@ -7784,8 +7858,19 @@ function publicMatchStatusPriority(
   return 2;
 }
 
+function accountMatchSession(
+  record: Pick<StoredMatch, "match" | "sessions" | "startLobby">,
+  slot: ApiSeriesPlayerSlot,
+): SessionRecord | undefined {
+  // Before the start, a random side may still be undecided.
+  if (record.match.status !== "active")
+    return record.sessions[slot === "player_a" ? 0 : 1];
+  const side = sideForPlayerSlot(record, slot);
+  return record.sessions.find((session) => session.side === side);
+}
+
 function sideForPlayerSlot(
-  record: StoredMatch,
+  record: Pick<StoredMatch, "match" | "sessions" | "startLobby">,
   participantSlot: ApiSeriesPlayerSlot,
 ): Side | undefined {
   const series = record.match.series;
@@ -8106,6 +8191,8 @@ export type PublicMatchListCandidate = Pick<
   StoredMatch,
   "match" | "sessions" | "tokens" | "resultSnapshot"
 > & {
+  countdownSeconds?: 3 | 5 | 10;
+  preselectedDecks?: boolean;
   hasGameState: boolean;
   winner?: NonNullable<GameState["winner"]>;
 };
@@ -8114,6 +8201,12 @@ function publicMatchListCandidateFor(
   record: StoredMatch,
 ): PublicMatchListCandidate {
   return {
+    ...(record.startLobby
+      ? {
+          countdownSeconds: record.startLobby.countdownSeconds,
+          preselectedDecks: Boolean(record.startLobby.preselectedDecks),
+        }
+      : {}),
     match: record.match,
     sessions: record.sessions,
     tokens: record.tokens,
@@ -10153,6 +10246,7 @@ function matchResultSnapshotFor(
       identityKind: identityKindForSide(record, "runner"),
       agendaPoints: runnerAgendaPoints,
       matchPoints: runnerMatchPoints,
+      ...assignedStandardDeckRef(record, "runner"),
       ...(record.match.deckSetup.runner.deckName
         ? { deckName: record.match.deckSetup.runner.deckName }
         : {}),
@@ -10163,6 +10257,7 @@ function matchResultSnapshotFor(
       identityKind: identityKindForSide(record, "corp"),
       agendaPoints: corpAgendaPoints,
       matchPoints: corpMatchPoints,
+      ...assignedStandardDeckRef(record, "corp"),
       ...(record.match.deckSetup.corp.deckName
         ? { deckName: record.match.deckSetup.corp.deckName }
         : {}),

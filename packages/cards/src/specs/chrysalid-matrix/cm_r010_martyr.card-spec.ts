@@ -16,12 +16,12 @@ export const cardSpec = {
       fr: {
         title: "Martyr",
         rulesText:
-          "[2] : neutralisez une routine d’une Sentinelle.\n[1] : +1 en force.\n[1] : prévenez jusqu’à 1 point de dégâts cérébraux. N’utilisez cette capacité que pendant un piratage. Si vous l’utilisez au moins une fois pendant ce piratage, placez un pion −1 en force sur Martyr à la fin de ce piratage.\nT : empêchez l’effacement d’un autre brise-glace installé. N’utilisez cette capacité que pendant une rencontre avec une glace.",
+          "[2] : Neutralisez une routine d’une Sentinelle.\n[1] : +1 en force.\n[1] : Prévenez jusqu’à 1 point de dégâts cérébraux. N’utilisez cette capacité que pendant un piratage. Si vous l’utilisez au moins une fois pendant ce piratage, placez un pion −1 en force sur Martyr à la fin de ce piratage.\nT : Empêchez l’effacement d’un autre brise-glace installé. N’utilisez cette capacité que pendant une rencontre avec une glace.",
       },
       de: {
         title: "Märtyrer",
         rulesText:
-          "[2]: Brich eine Sentry-Subroutine.\n[1]: +1 Stärke.\n[1]: Verhindere im Run bis zu 1 Hirnschaden. Bei Nutzung erhält Märtyrer am Runende genau 1 −1-Stärkemarker pro Run.\nT: Verhindere während einer ICE-Begegnung den Trash eines anderen installierten Icebreakers.",
+          "[2]: Brich eine Sentry-Subroutine.\n[1]: +1 Stärke.\n[1]: Verhindere während eines Runs bis zu 1 Hirnschaden. Nutzt du diese Fähigkeit im selben Run ein- oder mehrmals, lege am Ende des Runs genau 1 −1-Stärkemarker auf Märtyrer.\nT: Verhindere während einer ICE-Begegnung, dass ein anderer installierter Icebreaker getrasht wird.",
       },
     },
   },

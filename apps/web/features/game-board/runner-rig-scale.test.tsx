@@ -62,12 +62,12 @@ function renderRig(
 describe.each(["placeholder", "text-card", "compact"] as const)(
   "opponent Runner Rig scaling in %s mode",
   (mode) => {
-    it.each([50, 100, 170])(
+    it.each([25, 50, 100, 170])(
       "uses the Rig setting at %i percent independently of Stack/Heap",
       (rigPercent) => {
         const expectedWidth = Math.round((108 * rigPercent) / 100);
         const expectedStyle = `--zone-card-scale:${rigPercent / 100};--mini-cards-min-width:${expectedWidth}px`;
-        for (const zonePercent of [50, 100, 170]) {
+        for (const zonePercent of [25, 50, 100, 170]) {
           const html = renderRig(rigPercent, zonePercent, mode);
           expect(html).toContain(`style="${expectedStyle}"`);
           expect(html).toContain(

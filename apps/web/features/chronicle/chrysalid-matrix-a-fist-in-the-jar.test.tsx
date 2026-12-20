@@ -20,7 +20,7 @@ const messages = { de, en, fr };
 const words = {
   de: [/Glasmarker auf Remote 1/, /Fort-Sperre endet/, "Glas"],
   en: [/Jar counter on Remote 1/, /ends the fort restriction/, "Jar"],
-  fr: [/marqueur Bocal sur.*1/, /met fin à la restriction/, "Bocal"],
+  fr: [/pion Bocal sur.*1/, /met fin à la restriction/, "Bocal"],
 } as const;
 
 it.each(

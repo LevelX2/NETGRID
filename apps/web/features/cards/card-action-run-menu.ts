@@ -6,11 +6,17 @@ import {
 } from "../../app/action-board-ui";
 import type { AppLocale } from "../../i18n/locale";
 
+import {
+  groupAmountActions,
+  type AmountGroup,
+} from "../../app/action-board/amount-actions";
+
 export type CardActionMenuEntry =
+  | AmountGroup
   | { kind: "action"; action: LegalAction }
   | { kind: "run" | "install"; key: string; actions: LegalAction[] };
 
-/** Keep every concrete action intact. Only the choice of payment or run target varies. */
+/** Keep every concrete action intact. Group amounts, payments and run targets independently. */
 export function cardActionMenuEntries(
   actions: LegalAction[],
 ): CardActionMenuEntry[] {
@@ -29,7 +35,12 @@ export function cardActionMenuEntries(
       entries.push({ kind, key, actions });
     }
   };
-  for (const action of actions) {
+  for (const entry of groupAmountActions(actions)) {
+    if (entry.kind === "amount") {
+      entries.push(entry);
+      continue;
+    }
+    const { action } = entry;
     if (hasInstallPayment(action)) {
       const key = JSON.stringify([
         "install",

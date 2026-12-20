@@ -35,6 +35,7 @@ import {
   X,
 } from "lucide-react";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { standardDeckName } from "../../i18n/standard-deck-names";
 import { useLocale, useTranslations } from "use-intl/react";
 import type {
   CSSProperties,
@@ -325,7 +326,7 @@ export function DeckEditorPanel({
     );
   const [standardCopySide, setStandardCopySide] = useState<Side>("runner");
   const [standardCopyDeckId, setStandardCopyDeckId] = useState("");
-  const [standardCopyName, setStandardCopyName] = useState("");
+  const [editedCopyName, setEditedCopyName] = useState<string>();
   const [deckSideFilter, setDeckSideFilter] = useState<DeckSideFilter>("all");
   const [previewCardId, setPreviewCardId] = useState<CardDefinitionId | null>(
     null,
@@ -338,6 +339,9 @@ export function DeckEditorPanel({
   const selectedDeck = standardPreviewActive
     ? standardPreviewDraft
     : personalSelectedDeck;
+  const previewName = standardPreviewActive && standardDeckPreview
+    ? standardDeckName(standardDeckPreview.standardDeckId, locale)
+    : undefined;
   const formatComparison = useDeckFormatReports([
     ...localDecks,
     ...(selectedDeck ? [selectedDeck] : []),
@@ -460,6 +464,11 @@ export function DeckEditorPanel({
     standardCopyCandidates.find(
       (deck) => deck.standardDeckId === standardCopyDeckId,
     ) ?? standardCopyCandidates[0];
+  const copySuggestion = (deck: StandardDeck) =>
+    t("copySuggestion", { name: standardDeckName(deck.standardDeckId, locale) });
+  const standardCopyName =
+    editedCopyName ??
+    (selectedStandardCopy ? copySuggestion(selectedStandardCopy) : "");
   const standardCopyGuideControl = selectedStandardCopy
     ? standardDeckGuideControlState({
         source: "snapshot",
@@ -831,22 +840,19 @@ export function DeckEditorPanel({
     if (!first) return;
     setStandardCopySide(first.side);
     setStandardCopyDeckId(first.standardDeckId);
-    setStandardCopyName(`${first.name} Kopie`);
+    setEditedCopyName(undefined);
     setStandardCopyOpen(true);
   };
   const selectStandardCopySide = (side: Side) => {
     const first = standardDecks.find((deck) => deck.side === side);
     setStandardCopySide(side);
     setStandardCopyDeckId(first?.standardDeckId ?? "");
-    setStandardCopyName(first ? `${first.name} Kopie` : "");
+    setEditedCopyName(undefined);
     setStandardCopyGuideOpen(false);
   };
   const selectStandardCopyDeck = (deckId: string) => {
-    const deck = standardCopyCandidates.find(
-      (candidate) => candidate.standardDeckId === deckId,
-    );
     setStandardCopyDeckId(deckId);
-    if (deck) setStandardCopyName(`${deck.name} Kopie`);
+    setEditedCopyName(undefined);
     setStandardCopyGuideOpen(false);
   };
   const submitStandardCopy = () => {
@@ -866,7 +872,7 @@ export function DeckEditorPanel({
       return;
     void onCopyStandard(
       standardDeckPreview,
-      `${standardDeckPreview.name} Kopie`,
+      copySuggestion(standardDeckPreview),
       standardPreviewDraft,
     ).then((copied) => {
       if (copied) onStandardDeckPreviewCopied?.();
@@ -1585,7 +1591,7 @@ export function DeckEditorPanel({
                         key={deck.standardDeckId}
                         value={deck.standardDeckId}
                       >
-                        {deck.name}
+                        {standardDeckName(deck.standardDeckId, locale)}
                       </option>
                     ))}
                   </select>
@@ -1595,7 +1601,7 @@ export function DeckEditorPanel({
                   <input
                     value={standardCopyName}
                     onChange={(event) =>
-                      setStandardCopyName(event.target.value)
+                      setEditedCopyName(event.target.value)
                     }
                   />
                 </label>
@@ -1650,7 +1656,6 @@ export function DeckEditorPanel({
               standardCopyGuideControl?.guide &&
               selectedStandardCopy ? (
                 <StandardDeckGuideDialog
-                  deckName={selectedStandardCopy.name}
                   side={selectedStandardCopy.side}
                   guide={standardCopyGuideControl.guide}
                   onDismiss={() => setStandardCopyGuideOpen(false)}
@@ -2109,7 +2114,8 @@ export function DeckEditorPanel({
                             <label>
                               {t("changeDeckName")}
                               <input
-                                value={selectedDeck.name}
+                                value={previewName ?? selectedDeck.name}
+                                readOnly={standardPreviewActive}
                                 onChange={(event) =>
                                   onUpdateDeck({
                                     ...selectedDeck,
@@ -2173,7 +2179,7 @@ export function DeckEditorPanel({
                       layout={tableLayout}
                       deckIconPicker={deckIconPicker}
                       deckSets={deckSets}
-                      deckName={selectedDeck.name}
+                      deckName={previewName ?? selectedDeck.name}
                       deckSide={selectedDeck.side}
                       cardLookup={cardLookup}
                       cardDetailsById={cardDetailsById}

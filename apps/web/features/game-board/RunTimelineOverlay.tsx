@@ -66,6 +66,12 @@ import {
   useCardDisplayTextResolver,
 } from "../cards/card-display-settings";
 import { OverflowAwareActionButton } from "../actions/ActionControls";
+import {
+  groupAmountActions,
+  isAmountChoice,
+} from "../../app/action-board/amount-actions";
+import { AmountActions } from "../actions/AmountActions";
+import { requirePublicCardTitle } from "../../app/public-card-presentation";
 import { printedSubroutineModeOptionPresentation } from "../actions/printed-subroutine-mode-presentation";
 import { cardRulesText } from "../../i18n/card-rule-translations";
 import { normalizeAppLocale } from "../../i18n/locale";
@@ -239,6 +245,15 @@ export function RunTimelineOverlay({
   const showCorpRunAutoPassControl =
     view.side === "corp" && (corpRunAutoPassActive || canEnableCorpRunAutoPass);
   const runChoice = choiceAction ? view.pendingChoice : null;
+  const numericChoice = runChoice && isAmountChoice(runChoice);
+  const choiceSource =
+    numericChoice && runChoice.sourceCardDefinitionId !== undefined
+      ? requirePublicCardTitle(
+          runChoice.sourceCardDefinitionId,
+          cardPresentationsById,
+          locale,
+        )
+      : undefined;
   const runChoiceStatus = runChoice
     ? runChoiceStatusLabel(view, runChoice, {
         prompt: choicePromptPresentationLabel(
@@ -335,7 +350,7 @@ export function RunTimelineOverlay({
         </div>
         {runChoice && choiceAction ? (
           <div
-            className={`runActionBar${runChoice.presentationKey === "printed_subroutine_mode" ? " subroutineModeChoice" : ""}`}
+            className={`runActionBar${numericChoice ? " amountRunChoice" : ""}${runChoice.presentationKey === "printed_subroutine_mode" ? " subroutineModeChoice" : ""}`}
             role="group"
             aria-label={choicePromptPresentationLabel(
               runChoice,
@@ -344,6 +359,7 @@ export function RunTimelineOverlay({
             )}
             data-testid="run-choice-action-bar"
           >
+            {choiceSource && <strong>{choiceSource}</strong>}
             {runChoiceStatus ? (
               <p className="runChoiceHint">{runChoiceStatus}</p>
             ) : null}
@@ -375,7 +391,9 @@ export function RunTimelineOverlay({
                   label={
                     tooltip ? `${accessibleLabel}. ${tooltip}` : accessibleLabel
                   }
-                  displayLabel={optionLabel}
+                  displayLabel={
+                    numericChoice ? String(option.value) : optionLabel
+                  }
                   {...(tooltip ? { tooltipLabel: tooltip } : {})}
                   displayCostChips={
                     displayCostChips.length > 0 ? displayCostChips : undefined
@@ -403,7 +421,19 @@ export function RunTimelineOverlay({
             aria-label={t("runActions")}
             data-testid="run-action-bar"
           >
-            {currentServerActions.map((action) => {
+            {groupAmountActions(currentServerActions).map((entry) => {
+              if (entry.kind === "amount")
+                return (
+                  <AmountActions
+                    key={entry.options[0]!.action.actionId}
+                    group={entry}
+                    surface="run"
+                    view={view}
+                    disabled={actionDisabled}
+                    onAction={onAction}
+                  />
+                );
+              const { action } = entry;
               const compactLabel = runWindowActionButtonLabel(
                 view,
                 action,

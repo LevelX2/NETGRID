@@ -182,15 +182,25 @@ verwenden je Installation `deck-performance.sqlite` neben der Spiel-Datenbank.
 Der Standardpfad im dauerhaften Datenverzeichnis lautet
 `runtime/multiplayer/deck-performance.sqlite`. Bei einem Update dasselbe
 Datenverzeichnis verwenden. Die Messdatei separat sichern. Es gibt keinen
-automatischen Upload von Windows und keinen Rückabgleich der lokalen Registry
-zum VPS.
+automatischen Upload von Windows. Das private Linux-Paket nimmt zusätzlich
+die geprüften Laborreferenzen aus dem Hauptcheckout mit. Die lokale
+Registry selbst bleibt auf dem Entwicklungsrechner.
 
 Die beiden Paketbauer prüfen vor dem Einbetten die
 [ausgewählten Referenzpakete](../../data/decks/deck-references-1.json)
 über `scripts/deck-release.mts` in einer leeren Datenbank. Die Datei enthält
 ausschließlich einzeln geprüfte und zur Auslieferung freigegebene Dot-Exporte.
 Die ersten zehn stammen aus DOT-003, Build 12264, in Messfassung 3.
-Der Paketbau liest keine lokale Messdatenbank.
+Der Paketbau liest keine lokale Messdatenbank. Vor dem Linux-Paketbau
+erzeugt der [Laborabgleich](deck-lab.md#automatischer-abgleich) einen
+gesonderten komprimierten Zusatz. In ihn gelangen ausschließlich die über
+`deck_performance_lab` belegten, replaybestätigten KI-Partien aktueller
+Standarddecklisten mit Zügen beider Seiten. Laufende Etappen, Diagnosen,
+Training, Serverpartien und freie Exporte aus der Registry sind ausgeschlossen.
+Veraltete Deckstände und Partien ohne Züge beider Seiten meldet der Export
+gesondert. Lokal bleibt der ursprüngliche Zweck erhalten. Für die Auslieferung
+erhalten die Messungen den Zweck `reference` im bestehenden Dot-Format.
+Die Herkunft der Messung bleibt über Revision und Build unterscheidbar.
 
 - Für weitere Referenzen einen separaten, sauberen Stand mit vollständiger
   Git-Historie verwenden. Den [Dot-Export](#austausch-mit-dot-und-vps)

@@ -16,12 +16,12 @@ export const cardSpec = {
       de: {
         title: "Grabwächter",
         rulesText:
-          "Vor und nach Rezzen entwickelbar.\nBei Zugriff: 1 RIP-Marker je Entwicklungsmarker auf einen installierten Icebreaker.\nRunner, 1 Aktion + [1]: 1 RIP-Marker entfernen.",
+          "Du darfst diese Node vor und nach dem Rezzen entwickeln. Greift der Runner auf sie zu, wähle einen installierten Icebreaker. Lege für jeden Entwicklungsmarker auf dieser Node 1 RIP-Marker auf den gewählten Icebreaker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
       },
       fr: {
         title: "Gardien des tombes",
         rulesText:
-          "Vous pouvez avancer cette carte avant ou après son rez.\nLors d’un accès : Placez 1 pion RIP par pion Avancement sur un seul brise-glace installé.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+          "Vous pouvez avancer cette carte avant et après son rez. Lorsque le Runner y accède, choisissez un brise-glace installé. Placez-y 1 pion RIP par pion Avancement sur cette carte.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
       },
     },
   },

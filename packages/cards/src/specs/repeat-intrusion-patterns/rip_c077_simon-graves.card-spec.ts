@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Simon Graves",
         rulesText:
-          "Beim Zugriff auf dieses gerezzte Upgrade: 1 RIP-Marker auf jeden installierten Icebreaker legen.\nRunner, 1 Aktion + [1]: 1 RIP-Marker entfernen.",
+          "Greift der Runner auf dieses gerezzte Upgrade zu, lege 1 RIP-Marker auf jeden installierten Icebreaker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
       },
       fr: {
         title: "Simon Graves",

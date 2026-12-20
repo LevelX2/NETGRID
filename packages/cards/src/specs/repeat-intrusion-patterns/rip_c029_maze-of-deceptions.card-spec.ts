@@ -16,12 +16,12 @@ export const cardSpec = {
       de: {
         title: "Irrgarten der Täuschungen",
         rulesText:
-          "→ Runende bei RIP auf einem Icebreaker.\n+1 Stärke je RIP-Marker auf Icebreakern.\nNach Begegnung: je 1 RIP-Marker auf benutzte Icebreaker.\nRunner, 1 Aktion + [1]: 1 RIP-Marker entfernen.",
+          "→ Beende den Run, falls ein Icebreaker einen RIP-Marker hat.\nDieses ICE erhält +1 Stärke pro RIP-Marker auf Icebreakern.\nNach der Begegnung erhält jeder hier eingesetzte Icebreaker 1 RIP-Marker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
       },
       fr: {
         title: "Dédale d’illusions",
         rulesText:
-          "→ Mettez fin au piratage si un brise-glace porte un pion RIP.\n+1 en force par pion RIP sur les brise-glaces du Runner.\nAprès la rencontre : 1 pion RIP par brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+          "→ Mettez fin au piratage si un brise-glace porte un pion RIP.\nCette glace gagne +1 en force par pion RIP sur les brise-glaces du Runner.\nAprès la rencontre, placez 1 pion RIP sur chaque brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
       },
     },
   },

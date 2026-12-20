@@ -29,7 +29,7 @@ Ein gemeinsamer Reset könnte ungewollt automatische Spielaktionen aktivieren.
 | Darstellung | Farbschema, Hintergrund, Kopfzeile, Handposition, Markierungen, Spielfeld, ICE-Überdeckung, Spielerleisten, Spielstandsstreifen und Aktionsfenster. Der Prozentregler erscheint nur für feste ICE-Überdeckung. |
 | Karten | Karten im Spiel und Kartenvorschau haben getrennte Modi und Sprachen. Unter der Bildquelle lässt sich die [lokale Paketverwaltung](../card-images/personal-card-image-import.md) aufklappen. Die Bildwahl folgt dem Profil, die Pakete bleiben im Browser. Set-Symbole, Vorschauverzögerung und Größen stehen hier zusammen. |
 | Audio | Gesamtlautstärke, Stummschaltung, Hintergrundverhalten, Menümusik und drei Gruppen von Spielsignalen. |
-| System | Lokale KI-Diagnose, Versionsdaten und Fehler melden. In der Partie kommen Spielzugang und die festgelegte Trace-Regel hinzu. Das Entfernen des lokalen Zugangs erfordert eine Bestätigung. |
+| System | Lokale KI-Diagnose, Versionsdaten und Fehler melden. In der Partie wird zusätzlich die festgelegte Trace-Regel angezeigt. |
 
 ### Audio
 
@@ -44,6 +44,11 @@ Tags und den Runner-Zug. Menümusik ist außerhalb des Spielfelds direkt hörbar
 „Im Hintergrund stummschalten“ setzt die Ausgänge bei verborgenem Dokument
 oder fehlendem Fensterfokus auf null. Bei Rückkehr gelten die aktuellen Pegel.
 Menümusik bleibt in ausgeblendeten Tabs unabhängig von dieser Wahl stumm.
+Beim Wechsel vom Warten zur Startbereitschaft hört der Gastgeber einmal
+zwei aufsteigende Tonpaare. Der zweite Ruf endet höher und länger. Das
+Signal nutzt den Regler „Beitritt, Spielbeginn, Züge und Ergebnis“ und
+respektiert die Stummschalter.
+Ein Tabwechsel oder eine Wiederverbindung in derselben Phase bleibt stumm.
 
 ### KI bei Spielstart
 
@@ -100,8 +105,10 @@ Für fehlende Einstellungen gelten folgende Vorgaben.
 - Automatische Corp-Pflichtziehung, Abwurf und Zugende an.
 - Kartenvorschau als Bild auf Englisch, Verzögerung 1 Sekunde, Größe 135 %.
   Rig und Forts je 80 bis 115 %, übrige Kartengrößen jeweils 100 bis 100 %.
-  Hand, Archiv, Stack/Ablage, Forts, Rig und Spezialzonen haben getrennte
-  Unter- und Obergrenzen von 50 bis 170 % in Schritten von 5 Prozentpunkten.
+  Archiv, Stack/Ablage, Forts, Rig und Spezialzonen lassen sich jeweils
+  von 25 bis 170 % einstellen, Handkarten von 40 bis 170 %.
+  Für die Vorschau gelten 50 bis 170 %. Alle Regler haben eine Schrittweite
+  von 5 Prozentpunkten.
   Ein bisher gespeicherter Einzelwert gilt für beide Grenzen.
 - Kartendarstellung `placeholder`, Kartensprache Englisch, bevorzugte Bildquelle
   NETGRID (`cardImageSourcePreference: netgrid`), Setkennzeichen an,

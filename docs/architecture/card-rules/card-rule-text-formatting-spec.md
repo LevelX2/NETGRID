@@ -1,6 +1,6 @@
 # Card Rule Text Formatting Spec
 
-Stand: 2026-12-02
+Stand: 2026-12-20
 Status: verbindliche Symbol- und Layoutvorgaben; Import-/Anzeige-AST als Zielkonzept
 
 ## Zweck
@@ -128,7 +128,7 @@ Paid abilities werden als eigene Zeile dargestellt:
 
 ```txt
 1 Credit: +1 Stärke.
-1 Credit: Breche 1 Code-Gate-Subroutine.
+1 Credit: Brich eine Code-Gate-Subroutine.
 ```
 
 Wenn Kosten mehrere Ressourcen enthalten:
@@ -141,11 +141,12 @@ Die UI darf die Kostenseite zusätzlich als Chip darstellen, muss aber denselben
 
 ### Kanonische Regelbegriffe
 
-Für normalisierte deutsche Kartentexte gelten diese kanonischen Begriffe:
+Für normalisierte deutsche Kartentexte gelten die
+[Vorgaben für vollständige Spielanweisungen](card-rule-translation-glossary.md#vollständige-spielanweisungen).
 
 | Mechanik           | Kanonischer Text                      | Nicht verwenden                                              |
 | ------------------ | ------------------------------------- | ------------------------------------------------------------ |
-| `break_subroutine` | `Breche 1 <ICE-Typ>-Subroutine.`      | `Brich`, rohe `break_subroutine`-IDs                         |
+| `break_subroutine` | `Brich eine <ICE-Typ>-Subroutine.`    | `Breche`, `Schalte … aus`, rohe `break_subroutine`-IDs        |
 | `pump_strength`    | `+1 Stärke.`                          | `pump`, `strength pump`                                      |
 | `end_the_run`      | `Beende den Run.`                     | rohes `End the run`, wenn der Text deutsch normalisiert wird |
 | `gain_credits`     | `Erhalte X Credits.`                  | `Gain`, rohe Effekt-IDs                                      |
@@ -252,7 +253,7 @@ Beispiele:
 
 ```txt
 [1 Credit-Symbol]: +1 Stärke.
-[1 Credit-Symbol]: Breche 1 Barrier-Subroutine.
+[1 Credit-Symbol]: Brich eine Barrier-Subroutine.
 Erhalte [4 Credit-Symbol].
 ```
 
@@ -285,7 +286,7 @@ Beispiel für eine Programmkarte:
 
 ```txt
 [1 Credit-Symbol]: +1 Stärke.
-[1 Credit-Symbol]: Breche 1 Barrier-Subroutine.
+[1 Credit-Symbol]: Brich eine Barrier-Subroutine.
 ```
 
 Beispiel für ICE:
@@ -442,7 +443,7 @@ Kartentypen, Subtypen und technische Type-IDs werden nicht direkt aus Rohdaten i
 
 Beispiele:
 
-- `code_gate` wird sichtbar `Code-Gate`.
+- `code_gate` erscheint bei RIP und Chrysalid Matrix als `Code Gate`, bei Wartungsfenster als `Code-Tor`.
 - `end_the_run` wird nicht als roher ActionType angezeigt.
 - `trigger_ability` wird nicht sichtbar als Hauptlabel verwendet.
 
@@ -454,10 +455,10 @@ Für generierte lokale Demo-Karten ist Deutsch bevorzugt, solange bestehende Tes
 
 ### Lokalisierte Regeltexte im Karten-Tooltip
 
-Text-Tooltips dürfen den bestätigten Regeltext optional in der aktuell gewählten UI-Sprache anzeigen. Die Einstellung ist reine lokale Client-Präsentation und verändert weder CardSpec noch Matchzustand, Replay, LegalActions oder Engine-Vertrag.
+Text-Tooltips zeigen den bestätigten Regeltext in der gewählten Tooltip-Sprache. Diese lässt sich unabhängig von Kartenbild und Oberfläche einstellen. Die Einstellung verändert weder CardSpec noch Matchzustand, Replay, LegalActions oder Engine-Vertrag.
 
 - Kartentitel, Kartentypen, Subtypen und Mechanik-IDs werden dadurch nicht übersetzt.
-- Übersetzungen werden explizit pro `cardDefinitionId` in einem typisierten Anzeigekatalog gepflegt; die UI übersetzt oder interpretiert keinen freien Regeltext zur Laufzeit.
+- Die lokalisierte CardSpec führt den Kartentext. Für ältere Sets berücksichtigt `cardRulesText` nachrangig den Anzeigekatalog. Die UI übersetzt oder interpretiert keinen freien Regeltext zur Laufzeit.
 - Englisch ist die kanonische Rückfallebene. Fehlt die gewählte bestätigte Übersetzung, bleibt der englische Regeltext sichtbar.
 - Die Option gilt für kompakte und erweiterte Text-Tooltips. Ein Kartenbild-Tooltip bleibt das unveränderte Kartenbild.
 - Der lokalisierte Text darf nur verwendet werden, nachdem die Karte in der side-sicheren PlayerView als bekannt vorliegt. Die Übersetzung erweitert keine Hidden-Info-Projektion.

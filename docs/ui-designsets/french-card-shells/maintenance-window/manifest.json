@@ -654,11 +654,11 @@
       "title": "Ligne neuf",
       "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c51-1996.png",
       "artSHA256": "3c261b532c545410c4af4b17ed02fcaf33a8d3d0271238ee98afc809667c805c",
-      "frenchRulesSHA256": "5db7836860894dae47c4579ed69c2cc4cafa7bbf848cfa804b1e6b7c98904b57",
-      "printedSpecSHA256": "11879f3a222067d34743b6111e04f41483f5b682b60d6a6ab3d96762b883ea35",
+      "frenchRulesSHA256": "c3c66218a48f69f60ef193ce271beb12151524ea1cbf1d04336e0b01dc42fe9c",
+      "printedSpecSHA256": "278b08353e1f0673687cffbef49e7ca054f6a28b3af8df9709e768ca711545f0",
       "file": "maintenance_window_mw-c51-fr-sans-titre.webp",
-      "sha256": "7df48c561d4f7ca230e310fd1920cf2ab5693bc4524da2653b9623d237b08bdd",
-      "ruleFont": 36
+      "sha256": "6c5d45deb3482e34cb2cb4f7d418b8f8e4e56540f50709108dffa791346677ee",
+      "ruleFont": 34
     },
     {
       "cardDefinitionId": 723,

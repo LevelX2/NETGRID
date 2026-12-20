@@ -1,6 +1,6 @@
 # NETGRID-Decklabor
 
-Das Decklabor rechnet feste KI-Versuchspläne ohne Browser, Spielserver und Modellaufrufe. Die CLI antwortet mit JSON. Die normale Deckanzeige bleibt bis zur ausdrücklichen Übernahme unberührt. Für alle Beispiele aus dem NETGRID-Checkout arbeiten. Nur der Start eines beauftragten Laufs, ein Wiederholungsauftrag und die dokumentierten Gegenproben lösen Simulationen aus.
+Das Decklabor rechnet feste KI-Versuchspläne ohne Browser, Spielserver und Modellaufrufe. Die CLI antwortet mit JSON. Laufende Etappen bleiben isoliert. Nach Abschluss gelangen geprüfte KI-Partien in die lokale Deckwertung und beim nächsten VPS-Update in die Netzversion. Für alle Beispiele aus dem NETGRID-Checkout arbeiten. Nur der Start eines beauftragten Laufs, ein Wiederholungsauftrag und die dokumentierten Gegenproben lösen Simulationen aus.
 
 ## Start und Warteschlange
 
@@ -77,7 +77,35 @@ Index und Sperre liegen lokal unter `data/local/deck-lab/` des Hauptcheckouts. J
 
 Nach jedem Block und am Ende erscheinen unter `docs/Berichte/Decklabor/<ID>/` im Hauptcheckout eigenständige HTML- und JSON-Berichte. Sie unterscheiden vollständige Blöcke von sämtlichen gültigen Beobachtungen. Die [fünf Kennzahlen](../architecture/deck-library/deck-performance.md) werden mit den bestehenden Rechenregeln gebildet. Die JSON-Datei enthält zusätzlich Stichprobenstreuungen der bestimmbaren Einzelwerte, Spielenden, längste Pausen und einzelne Fälle. Fehlende Werte bleiben offen. Die Messdaten ersetzen kein privates Spieljournal.
 
-Erst auf ausdrücklichen Übernahmeauftrag darf `corepack pnpm --silent deck:lab adopt ID --through 10` die ersten zehn lückenlosen Blöcke in die zentrale Registry übernehmen. Das Labor sichert die Registry vor dem Schreiben, erhält Quelle, Revision und Zweck und nutzt die reguläre Dublettenprüfung. Diagnoseläufe sind ausgeschlossen. Dies ist eine Übernahme von [Deckmessungen](ai-selfplay-evidence-registry.md#automatische-deckmessung). Für eine gesondert beauftragte Metaserie mit vollständigen Aktionsnachweisen gilt weiterhin deren eigener Vertrag. Kein automatischer Versand, Paketbau oder Upload.
+### Automatischer Abgleich
+
+Der Dispatcher im Hauptcheckout prüft nach jeder vollständig abgearbeiteten
+Etappe die regulären Standarddeck-Aufträge mit Zweck `reference` oder
+`selfplay`. Auch bei `review` zählen alle bestätigten Partien. Fehlversuche
+bleiben separat zur Diagnose erhalten. Eine erfolgreiche Wiederholung ergänzt
+nur die fehlende Beobachtung. Bei ungleichen Fallzahlen sind für kontrollierte
+Vergleiche weiterhin die ausgewogenen Blöcke im Laborbericht maßgeblich.
+
+`corepack pnpm --silent deck:lab sync` holt den Abgleich für alle ruhenden
+Etappen mit Status `completed`, `stage` oder `review` nach. Der Befehl startet
+keine Spiele. Er prüft Plan, Simulator, Datenbank, Fehlversuche, Zuordnung
+der Partien, Replaybestätigung, Messwerte und Prüfsummen. Vor neuen Einträgen
+erstellt er eine SQLite-Sicherung unter `Backups/AI-Evidence`. Eine Transaktion
+schreibt Messungen, Deckwertungen und die Zuordnung in
+`deck_performance_lab`. Die Stichprobe bleibt eindeutig. Bei einem Fehler
+zeigt der betroffene Auftrag `lab_sync:` mit der Ursache. Die Warteschlange
+rechnet weiter. Nach Behebung erneut `sync` ausführen.
+
+Der [Linux-Export](linux-release-output.md#aus-einem-commit-bauen) ruft
+`deck:lab release-data` auf. Dieser Befehl synchronisiert ebenfalls und stellt
+die geprüften Referenzen lokal unter `data/local/deck-lab/releases/` bereit.
+Auch bei einer älteren laufenden Dispatcher-Version erfasst der nächste
+Export alle bis dahin abgeschlossenen Etappen. Ein lokaler Abgleich startet
+weder eine Netzwerkübertragung noch eine Veröffentlichung.
+
+### Manuelle Teilübernahme
+
+`corepack pnpm --silent deck:lab adopt ID --through 10` übernimmt auf ausdrücklichen Auftrag die ersten zehn lückenlosen Blöcke in die zentrale Registry. Die manuelle Teilübernahme allein gibt keine laufende oder vorzeitig gestoppte Serie für den VPS frei. Das Labor sichert die Registry vor dem Schreiben, erhält Quelle, Revision und Zweck und nutzt die reguläre Dublettenprüfung. Diagnoseläufe sind ausgeschlossen. Dies ist eine Übernahme von [Deckmessungen](ai-selfplay-evidence-registry.md#automatische-deckmessung). Für eine gesondert beauftragte Metaserie mit vollständigen Aktionsnachweisen gilt weiterhin deren eigener Vertrag. Kein automatischer Versand, Paketbau oder Upload.
 
 Die gezielten Prüfungen laufen über `corepack pnpm test:deck-lab`. Sie verwenden eigene Testziele. `NETGRID_LAB_TEST_DIR` dient ausschließlich isolierten Prüfungen, deaktiviert die Anmeldeaufgabe und sperrt die produktive Übernahme.
 

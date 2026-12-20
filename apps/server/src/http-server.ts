@@ -41,7 +41,7 @@ import { WebSocket, WebSocketServer } from "ws";
 import { isAiDeckSnapshotRuntimeError } from "@netgrid/ai";
 import { simulateAiGame } from "@netgrid/ai/product-simulation";
 import type {
-  ApiAccountActivePublicMatchIds,
+  ApiAccountActiveMatches,
   ApiMatchCardPool,
   ApiServerWireMessage,
   ApiMatchChatRequest,
@@ -155,6 +155,7 @@ import {
 } from "./account-session";
 import {
   AccountMatchStatisticsService,
+  AccountStatisticsError,
   SqliteAccountStatisticsStorage,
   type AccountMatchHistoryQuery,
   type AccountStatisticsQuery,
@@ -223,10 +224,6 @@ type ClientWsMessage =
   | { type: "accept_undo"; payload: { undoRequestId: string } }
   | { type: "decline_undo"; payload: { undoRequestId: string } }
   | { type: "set_ready"; payload: { ready: boolean } }
-  | {
-      type: "set_lobby_rules_format";
-      payload: { rulesFormatId: import("@netgrid/shared").RulesFormatId };
-    }
   | { type: "cancel_countdown"; payload: Record<string, never> }
   | { type: "send_lobby_chat"; payload: { text: string } }
   | { type: "player_clock_presence"; payload: { visible: boolean } }
@@ -603,17 +600,6 @@ export class NetgridRealtimeServer {
       return;
     }
 
-    if (message.type === "set_lobby_rules_format") {
-      await this.handleLobbyOperation(
-        this.service.setLobbyRulesFormat({
-          matchId: context.matchId,
-          side: context.side,
-          sessionToken: context.sessionToken,
-          rulesFormatId: message.payload.rulesFormatId,
-        }),
-      );
-      return;
-    }
     if (message.type === "set_ready") {
       await this.handleLobbyOperation(
         this.service.setLobbyReady({
@@ -690,7 +676,9 @@ export class NetgridRealtimeServer {
           undoRequestId: message.payload.undoRequestId,
         }),
       );
+      return;
     }
+    sendUserError(socket, { code: "bad_message" });
   }
 
   private async handleChat(
@@ -862,7 +850,7 @@ export class NetgridRealtimeServer {
     await this.sendOpponentBootstrap(
       payload.matchId,
       opposite(payload.side),
-      connected.opponentStatus,
+      { side: payload.side, connected: true },
     );
   }
 
@@ -1136,7 +1124,7 @@ export class NetgridRealtimeServer {
     if (!socket || socket.readyState !== WebSocket.OPEN) return;
     if (isLobbyPayload(payload)) {
       this.chronicleCursors.delete(socket);
-      send(socket, { type: "lobby_update", payload });
+      send(socket, { type: "lobby_update", payload: this.liveLobbyPayload(payload) });
       return;
     }
     const sidePayload = {
@@ -1153,6 +1141,39 @@ export class NetgridRealtimeServer {
     const cursor = matchChronicleCursor(sidePayload);
     if (cursor) this.chronicleCursors.set(socket, cursor);
     else this.chronicleCursors.delete(socket);
+  }
+
+  // A SQLite snapshot has no live socket presence. Project both seats from
+  // the registered connections on every update, including chat and readiness.
+  private liveLobbyPayload(payload: LobbyPayload): LobbyPayload {
+    const { matchId, startLobby, opponentStatus } = payload;
+    const peerOnline =
+      payload.matchStatus !== "pending" &&
+      this.connection(matchId, opponentStatus.side)?.socket.readyState === WebSocket.OPEN;
+    const live = {
+      ...payload,
+      opponentStatus: { ...opponentStatus, connected: peerOnline },
+    };
+    if (!startLobby) return live;
+    const { participants, sideAssignment } = startLobby;
+    const ownSlot = payload.side === "runner"
+      ? sideAssignment.runnerPlayer
+      : sideAssignment.corpPlayer;
+    const seat = (slot: keyof typeof participants) => {
+      const connected = slot === ownSlot || peerOnline;
+      return {
+        ...participants[slot],
+        connected,
+        connectionQuality: connected ? "online" as const : "offline" as const,
+      };
+    };
+    return {
+      ...live,
+      startLobby: {
+        ...startLobby,
+        participants: { player_a: seat("player_a"), player_b: seat("player_b") },
+      },
+    };
   }
 
   private async sendOpponentBootstrap(
@@ -2615,7 +2636,7 @@ async function routeHttp(
     }
 
     if (
-      url.pathname === "/api/account/active-public-match-ids" &&
+      url.pathname === "/api/account/active-matches" &&
       request.method === "GET"
     ) {
       if (!accountAuth || !accountStatistics)
@@ -2627,7 +2648,7 @@ async function routeHttp(
           "account_read",
           request,
           deploymentConfig,
-          "account-active-public-match-ids",
+          "account-active-matches",
         )
       )
         return;
@@ -2637,21 +2658,13 @@ async function routeHttp(
         accountAuth,
       );
       if (!auth) return;
-      const ownMatchIds = new Set(
-        (
-          await accountStatistics.bindingsForAccount(auth.account.accountId)
-        ).map((binding) => binding.matchId),
+      const bindings = await accountStatistics.bindingsForAccount(
+        auth.account.accountId,
       );
-      const matchIds = (await service.listPublicMatches())
-        .filter(
-          (entry) =>
-            entry.status === "active" && ownMatchIds.has(entry.matchId),
-        )
-        .map((entry) => entry.matchId);
-      const payload: ApiAccountActivePublicMatchIds = {
-        schemaVersion: "netgrid-account-active-public-match-ids-v1",
+      const payload: ApiAccountActiveMatches = {
+        schemaVersion: "netgrid-account-active-matches-v1",
         generatedAt: new Date().toISOString(),
-        matchIds,
+        matches: await service.listAccountActiveMatches(bindings),
       };
       response.setHeader("cache-control", "no-store");
       sendJson(response, 200, payload);
@@ -2683,19 +2696,12 @@ async function routeHttp(
         )
       )
         return;
-      const binding = (await accountStatistics.bindingsForMatch(matchId)).find(
-        (candidate) => candidate.accountId === auth.account.accountId,
-      );
-      if (!binding)
-        return sendJson(response, 404, {
-          error: {
-            code: "not_found",
-            message: "Dieses Match ist nicht verfügbar.",
-          },
-        });
       const rejoined = await service.rejoinBoundAccountMatch(
         matchId,
-        binding.participantSlot,
+        async () =>
+          (await accountStatistics.bindingsForMatch(matchId)).find(
+            (candidate) => candidate.accountId === auth.account.accountId,
+          )?.participantSlot,
       );
       if (!("error" in rejoined)) {
         realtime.detachSession(matchId, rejoined.side);
@@ -4943,7 +4949,10 @@ async function routeHttp(
         );
         return;
       }
-      if (request.method === "POST" && action === "join") {
+      if (
+        request.method === "POST" &&
+        (action === "join" || action === "join-pin")
+      ) {
         if (
           !checkRateLimit(
             response,
@@ -4956,6 +4965,18 @@ async function routeHttp(
         )
           return;
         const body = await readMatchUpdate(request);
+        if (action === "join-pin") {
+          const result = await service.verifyLobbyPin(
+            matchId,
+            typeof body.lobbyPin === "string" ? body.lobbyPin : undefined,
+          );
+          sendJson(
+            response,
+            "error" in result ? 403 : 200,
+            localeNeutralServiceResult(result),
+          );
+          return;
+        }
         const joinInput: Parameters<MultiplayerService["joinMatch"]>[1] = {
           token: typeof body.token === "string" ? body.token : "",
           ...(typeof body.lobbyPin === "string"
@@ -4977,15 +4998,27 @@ async function routeHttp(
           joinInput.displayName = body.displayName;
           joinInput.identityKind = "guest";
         }
-        const joined = await service.joinMatch(matchId, joinInput);
-        if (!("error" in joined) && accountIdentity && accountStatistics) {
-          await accountStatistics.bindAuthenticatedParticipant({
-            matchId,
-            participantSlot: "player_b",
-            accountId: accountIdentity.accountId,
-            bindingSource: "authenticated_join",
+        const bindAccount =
+          accountIdentity && accountStatistics
+            ? () =>
+                accountStatistics.bindAuthenticatedParticipant({
+                  matchId,
+                  participantSlot: "player_b",
+                  accountId: accountIdentity.accountId,
+                  bindingSource: "authenticated_join",
+                })
+            : undefined;
+        const joined = await service
+          .joinMatch(matchId, joinInput, bindAccount)
+          .catch((error: unknown) => {
+            if (!(error instanceof AccountStatisticsError)) throw error;
+            return {
+              error: {
+                code: "side_taken",
+                message: "Dieser Platz ist bereits belegt.",
+              },
+            };
           });
-        }
         if (!("error" in joined))
           void realtime.refreshSide(matchId, opposite(joined.side));
         sendJson(
@@ -5034,6 +5067,42 @@ async function routeHttp(
         );
         return;
       }
+      if (request.method === "POST" && action === "renew-invitation") {
+        response.setHeader("cache-control", "no-store");
+        if (
+          !checkRateLimit(
+            response,
+            rateLimiter,
+            "lifecycle",
+            request,
+            deploymentConfig,
+            `renew-invitation:${matchId}`,
+          )
+        )
+          return;
+        const body = await readMatchUpdate(request);
+        if (body.side !== "corp" && body.side !== "runner")
+          return sendJson(response, 400, {
+            error: apiUserErrorPayload({ code: "bad_request" }),
+          });
+        const result = await service.renewLobbyInvitation({
+          matchId,
+          side: body.side,
+          sessionToken:
+            bearerToken(request) ??
+            (typeof body.sessionToken === "string" ? body.sessionToken : ""),
+        });
+        sendJson(
+          response,
+          "error" in result
+            ? result.error.code === "unauthorized"
+              ? 403
+              : 409
+            : 200,
+          localeNeutralServiceResult(result),
+        );
+        return;
+      }
       if (request.method === "POST" && action === "cancel") {
         if (
           !checkRateLimit(
@@ -5078,6 +5147,9 @@ async function routeHttp(
         const body = await readMatchUpdate(request);
         const side = body.side === "corp" ? "corp" : "runner";
         const result = await service.leaveMatch({
+          ...(accountStatistics && {
+            releaseLobbyJoiner: (id) => accountStatistics.releaseLobbyJoiner(id),
+          }),
           matchId,
           side,
           sessionToken:

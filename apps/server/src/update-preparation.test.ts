@@ -96,6 +96,7 @@ describe("server-owned update preparation", () => {
       const { service, storage } = await start();
       const created = await service.createMatch({
         hostSide: "runner",
+        identityKind: kind === "account" ? "account" : "guest",
       });
       if (kind === "account") {
         const record = await storage.load(created.matchId);
@@ -127,7 +128,7 @@ describe("server-owned update preparation", () => {
                 reconnectToken: created.hostReconnectToken,
               })
             : kind === "account"
-              ? service.rejoinBoundAccountMatch(created.matchId, "player_a")
+              ? service.rejoinBoundAccountMatch(created.matchId, async () => "player_a")
               : service.bootstrap(
                   created.matchId,
                   "runner",
@@ -258,7 +259,7 @@ describe("server-owned update preparation", () => {
           side: "runner",
           reconnectToken: "fixture",
         }),
-      () => service.rejoinBoundAccountMatch("missing", "player_a"),
+      () => service.rejoinBoundAccountMatch("missing", async () => "player_a"),
       () => service.bootstrap("missing", "runner", "fixture"),
       () => service.setConnected("missing", "runner", "fixture", true),
       () =>

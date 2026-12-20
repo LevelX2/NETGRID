@@ -1800,6 +1800,10 @@ function evaluateRunnerRunPath(
     pathCost: routeQuote.guaranteedKnownCost + prefixCost,
     ...(futureClicksLost > 0 ? { futureClicksLost } : {}),
     routeQuote,
+    ...(routeQuote.reachability === "guaranteed_access" &&
+    path.runEndTrashSourceIds?.length
+      ? { guaranteedRunEndTrashSourceIds: path.runEndTrashSourceIds }
+      : {}),
     ...(params.quoteRedirectOutcome
       ? {
           redirectOutcome: quoteRunnerRedirectOutcome({

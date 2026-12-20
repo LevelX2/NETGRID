@@ -33,8 +33,8 @@ const cases = {
     "prevented 4 damage with Jayne, Apprentice Cynic; 0 damage remains",
   ],
   fr: [
-    "action de piratage d’un fort secondaire ce tour-ci",
-    "les projets peuvent être volés",
+    "action de piratage d’un fort de données secondaire ce tour-ci",
+    "les Agendas peuvent être volés",
     "consultation privée de 2 cartes de HQ",
     "4 dégâts évités avec Jayne, Apprentice Cynic ; il reste 0 dégâts",
   ],

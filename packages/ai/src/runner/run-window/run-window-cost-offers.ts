@@ -278,3 +278,61 @@ export function resolvePlanBoundRunnerCostPenaltyContinuation(
     },
   };
 }
+
+/** A suspended Economy payment is still the previously selected step. Do not
+ * offer its original event to another domain as a newly selectable card. */
+export function currentBoundRunnerEconomyPaymentContinuation(
+  input: AiDecisionInput,
+  previous: ResidentPlanPortfolio | undefined,
+) {
+  const origin = previous?.pendingRunnerCostPenaltySupportOrigin;
+  if (
+    input.side !== "runner" ||
+    input.playerView.activeSide !== "runner" ||
+    input.playerView.timingPoint !== "runner_action.main" ||
+    input.playerView.run ||
+    input.playerView.pendingChoice ||
+    !previous ||
+    previous.side !== "runner" ||
+    !origin ||
+    previous.rootForegroundInstanceId !== origin.rootPlanInstanceId ||
+    previous.executorInstanceId !== origin.executorInstanceId ||
+    !previous.instances.some(
+      (instance) =>
+        instance.instanceId === origin.executorInstanceId &&
+        instance.moduleId === "runner.economy" &&
+        instance.side === "runner" &&
+        instance.executionState === "executor",
+    ) ||
+    !paymentOriginHasResidentOwner(previous)
+  )
+    return undefined;
+  const continued = input.legalActions.filter(
+    (action) => action.payload?.runnerCostPenaltySupportContinuation === true,
+  );
+  const action = continued[0];
+  const windowId = action?.payload?.runnerCostPenaltySupportWindowId;
+  if (
+    continued.length !== 1 ||
+    !action ||
+    !actionMatchesCurrentDecision(input, action) ||
+    action.actionId !== origin.originalActionId ||
+    !isRunnerPaymentWindowId(windowId)
+  )
+    return undefined;
+  const opensCurrentWindow = input.eventTail?.some(
+    (event) =>
+      event.stateVersionBefore === origin.selectedAtStateVersion &&
+      event.stateVersionAfter === input.playerView.stateVersion &&
+      event.publicPayload.actor === "runner" &&
+      event.publicPayload.runnerCostPenaltySupportWindowOpened === true &&
+      event.publicPayload.runnerCostPenaltySupportWindowId === windowId &&
+      event.publicPayload.runnerCostPenaltySupportOriginalActionId ===
+        action.actionId,
+  );
+  return origin.windowId === windowId ||
+    (opensCurrentWindow &&
+      originalPaymentSelectionReachesWindow(input, previous, windowId))
+    ? action
+    : undefined;
+}

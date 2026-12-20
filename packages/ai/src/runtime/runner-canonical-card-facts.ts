@@ -451,6 +451,27 @@ export function runnerStartOfTurnCreditProfileFromPlanningCard(
   return creditEffects[0]!;
 }
 
+/** One deterministic public lifecycle operation; settlement uses the
+ * installed source's current hosted balance, not a second rules interpreter. */
+export function runnerStartOfTurnAlternatingHostedCredit(
+  definitionId: number | undefined,
+): boolean {
+  const card = definitionId
+    ? planningCardByDefinitionId(definitionId)
+    : undefined;
+  const abilities = card?.engine.lifecycle?.start_of_runner_turn;
+  const ability = abilities?.[0];
+  const effect = ability?.effects[0];
+  return (
+    card?.side === "runner" &&
+    abilities?.length === 1 &&
+    ability?.condition === undefined &&
+    ability?.effects.length === 1 &&
+    effect?.kind === "alternate_hosted_credit_at_turn_start" &&
+    effect.visibility === "public"
+  );
+}
+
 /**
  * Canonical profile for an Engine-owned Runner start-of-turn random table.
  * The AI orders sources deterministically without simulating or consuming RNG.
@@ -598,6 +619,30 @@ export function runnerRunStartTrashSourceProfileFromPlanningCard(
   ).flatMap((ability) => ability.effects);
   return effects.length === 1 && effects[0]?.kind === "trash_source"
     ? { sourceEffect: "trash_source" }
+    : undefined;
+}
+
+/** Complete public run-start consequence of an independently funded source. */
+export function runnerRunStartHostedCreditAddSourceProfile(
+  definitionId: number | undefined,
+):
+  | Readonly<{ sourceEffect: "add_hosted_credits"; amount: number }>
+  | undefined {
+  const card = definitionId
+    ? planningCardByDefinitionId(definitionId)
+    : undefined;
+  const abilities = card?.engine.lifecycle?.on_runner_run_start;
+  const ability = abilities?.[0];
+  const effect = ability?.effects[0];
+  return card?.side === "runner" &&
+    abilities?.length === 1 &&
+    ability?.condition?.kind === "source_has_no_hosted_credits" &&
+    ability.effects.length === 1 &&
+    effect?.kind === "add_hosted_credits" &&
+    effect.visibility === "public" &&
+    effect.target === "source" &&
+    positiveSafeInteger(effect.amount)
+    ? { sourceEffect: "add_hosted_credits", amount: effect.amount }
     : undefined;
 }
 

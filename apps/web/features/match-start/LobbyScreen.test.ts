@@ -1,15 +1,12 @@
 import { it, expect, vi } from "vitest";
-import { DEFAULT_RULES_FORMAT } from "@netgrid/shared";
 import { lobbyActions } from "./LobbyScreen";
-it("forwards the selected format, readiness and cancellation to the lobby", () => {
+it("forwards readiness and cancellation to the lobby", () => {
   const send = vi.fn(() => true);
   const actions = lobbyActions(send, "", vi.fn());
-  actions.onRulesFormat(DEFAULT_RULES_FORMAT);
   actions.onReady(true);
   actions.onReady(false);
   actions.onCancel();
   expect(send.mock.calls).toEqual([
-    ["set_lobby_rules_format", { rulesFormatId: DEFAULT_RULES_FORMAT }],
     ["set_ready", { ready: true }],
     ["set_ready", { ready: false }],
     ["cancel_countdown", {}],

@@ -992,8 +992,21 @@ Remotes und Rig-Aufbau die Obergrenze von 60. Zugriffe über dem liquiden
 Probenbudget behalten ihre eigene Bewertung, etwa am Matchpoint.
 Die Zielbindung bleibt im Assessment, die Vergleichswerte stehen an der
 konkreten Run-Action.
+
+Eine einfache HQ-Erkundung ohne bekannten Ertrag stellt der Zentralplan
+zurück, wenn ihr vollständig quotierter Pfad den letzten nachweisbaren
+Brecher am Runende verbraucht und der ebenso vollständig quotierte aktuelle
+F&E-Pfad genau von dieser Quelle abhängt. Der Nachweis bindet Rig, eigene
+Deckliste, sichtbaren Heap und verfügbare Ersatz- oder Suchmöglichkeiten.
+Ein einfacher Geldklick muss als Alternative verfügbar sein. Die KI setzt
+keine Kenntnis der Korp-Hand oder der künftigen F&E-Spitze voraus. Mehrfachzugriff,
+konkreter Ertrag, eine terminale Chance, verbleibende Ersatzmöglichkeiten und
+nicht vollständig quotierte Wege gehen nicht in diese enge Erhaltungsregel
+ein. Die Runfenster-Ausführung und der kanonische Selbsttrash bleiben
+unverändert.
 Die Gegenproben stehen in
-`runner/central-pressure/central-information-value.native.test.ts`.
+`runner/central-pressure/central-information-value.native.test.ts` und
+`runner/central-pressure/last-central-breaker-conservation.native.test.ts`.
 
 Ein möglicher Sieg kann einen Direktzugriff am eigenen
 Matchpoint zulassen. Vor einer teuren Informationsprobe braucht der
@@ -4417,7 +4430,23 @@ Die Ressourcenprüfung erzeugt keine zukünftigen Kartenidentitäten oder
 LegalActions. Das tatsächliche Nachziehen bleibt beim bestehenden Hand-Owner;
 jede Folgeentscheidung wird aus dem aktuellen Zustand neu geprüft.
 
+Ein nativer Gruppen-Break bindet sein ICE einmal als Kartenbezug und alle
+vom Engine-Angebot bereits ausgewählten Subroutinen als eine ungeordnete
+Menge im selben TurnPlanner-Aufruf. Die einzelnen Subroutinen sind keine
+alternativen Ziele. Quelle, StateVersion und beobachtete Zielbindungen
+bleiben zwingend; das Limit für echte alternative Zielkombinationen bleibt
+unverändert.
+
 ## 7. `runner.defense_and_recovery`
+
+Eine normale Reparatur, die ausschließlich die kanonische
+Schadensprävention derselben eigenen Quelle wiederherstellt, gehört
+ebenfalls Defense. Bei vollständigem nativen Reparaturangebot ohne
+zusätzlichen Ertrag behauptet die KI keinen zukünftigen Schadenspayoff.
+Ohne aktuellen Schadensbedarf bleibt der Schritt zurückgestellt; bei
+sichtbarer Gefahr ohne gebundene Nachher-Quote bleibt er ausdrücklich
+unbewertet. Andere Reparaturmechaniken und unabhängig produktive,
+gebundene Vorbereitungen behalten ihre Owner.
 
 Nach einem Run kann eine Reparatur vor zwei aufeinanderfolgenden
 Schadenspaketen schützen. Dafür muss der Runner sowohl den Schaden beim
@@ -6056,7 +6085,18 @@ und Ablehnung bleiben beim bestehenden Remote-Owner, nicht beim Choiceresolver.
 
 Die reine Trash-Bewertung liegt unter `access/`; der Runtime-Adapter bindet
 sie an die tatsächlich angebotene Trash-Action und deren zweckgebundene
-Credit-Quote. Wiederkehrende Draw-Tag-Effekte werden über die kanonische
+Credit-Quote.
+
+Beim laufenden Zugriff bewertet der Runner auch, ob ein Trash weitere
+RIP-Marker bei späteren Zugriffen auf dieselbe Installation verhindern kann.
+Die sichtbare Quelle muss in diesem Fort aktiv sein und mindestens einen
+offenen Icebreaker des Runners treffen können. Beim Grabwächter genügt
+dafür ein Entwicklungsmarker in beiden Rez-Zuständen. Die RIP-Datenbank muss
+gerezzt sein. Bereits vergebene Marker bleiben erhalten. Die Gefahr allein
+begründet keinen neuen Run. Der tatsächliche Trashpreis und die gebundenen
+Reserven bleiben Teil des Vergleichs.
+
+Wiederkehrende Draw-Tag-Effekte werden über die kanonische
 Capability `runner_draw_tax_tag` als Schadens-/Tag-Gefahr erkannt. Dadurch
 kann deren Beseitigung einen vorübergehenden Reservefehlbetrag rechtfertigen,
 ohne den Reservebedarf zu senken. Die Liquiditätskosten erfassen nur die durch
@@ -6092,10 +6132,27 @@ Wertungswege bleiben außerhalb seiner Aussage.
 Bei einem bekannten Entwicklungsbonus vergleicht der Runner vor dem Run
 und beim Zugriff dieselben Wertungsschwellen. Die Engine berechnet die
 möglichen Entwicklungsmarker nach einer normalen Agenda-Installation für
-jede bekannte Kombination. Die KI gewichtet verhinderte Sofortsiege am
+jede bekannte Kombination. Nach jeder angenommenen Entfernung zählt die
+Engine die verbliebenen aktiven Kopien je Kartendefinition neu. Ein
+zusätzlicher Rez vor der Grundaktion kann alle gewählten Zusatzmarker
+verteuern. Umgekehrt kann der Trash einer einzelnen Kopie der Korp mehr
+bezahlbare Marker ermöglichen. Die KI gewichtet verhinderte Sofortsiege am
 höchsten, danach andere beobachtete Wertungsschwellen. Bei gleichem Nutzen
 entscheidet der geringere Preis. Das gilt auch vor der Matchpoint-Phase.
 Unbekannte Karten in HQ und im Fort bleiben offen.
+
+Beim Zugriff auf eine Karte aus HQ oder F&E bewertet die KI zusätzliche
+Entwicklungsmarker durch `normalAdvanceReward` als künftige Wertungsgefahr.
+Dasselbe gilt bei der Runplanung für bereits bekannte HQ-Karten. Die KI
+setzt keine Agenda in HQ voraus. Installierte Upgrades im Zentralfort
+bewertet sie getrennt von den Karten aus HQ und F&E.
+
+Der Runner berücksichtigt den tatsächlichen Trashpreis und den zusätzlichen
+Fehlbetrag gegenüber seiner gewünschten Reserve. Fehlen der Korp höchstens
+zwei Punkte zum Sieg, gewichtet er den Entwicklungsbonus höher und darf
+seine gewöhnliche Kreditreserve unterschreiten. Die Mindestreserve und
+gebundene Mittel bleiben beim Entfernen einer solchen noch nicht
+installierten Karte geschützt.
 
 Ein aktives Upgrade kann auch dann ein eigenes Runziel sein, wenn der Korp
 momentan das Geld zur Wertung fehlt. Dafür muss ein öffentlicher
@@ -6105,7 +6162,16 @@ Zugriff haben die konkrete Kombination und die Kosten eines möglichen
 Agenda-Diebstahls Vorrang.
 
 Nach Bezahlung des bekannten Wegs muss der erforderliche Trashbetrag übrig
-bleiben. Bei genau einem unbekannten ICE und vorhandener Abdeckung durch
+bleiben. Sind mehrere Quellen gemeinsam zu entfernen, kann der Nutzen
+einer einzelnen Karte zu gering sein, um den Break zu rechtfertigen.
+Der Run-Owner prüft deshalb am selben Fort, ob eine bekannte Quelle zum
+gebundenen Ziel passt und ob nach vollständiger Bezahlung des Wegs noch
+die gesamte Reserve für die Kombination verfügbar ist. Beim Zugriff
+entscheidet die aktuelle Engine-Quote über jede Entfernung. Die Diagnose
+verwendet die endgültige Zulassung des Plans. Wenn eine Aktion den Run
+beendet, meldet sie den Zugriff nicht als gesichert.
+
+Bei genau einem unbekannten ICE und vorhandener Abdeckung durch
 passende Breakertypen oder einen stabilen universellen Breaker schützt die
 KI bei einem solchen Vorhaben den höheren Betrag aus dem allgemeinen
 Risikopuffer und dem teuersten installierten Programm. Der Trashpreis kommt
@@ -6365,6 +6431,17 @@ Credit, die finanzierte Alternative, den aktuellen Plan und die echte
 Engine-Auflösung einschließlich Replay.
 
 ## 9. `runner.expose_information`
+
+Eine aktuell gebundene Installation kann einen unabhängigen Informations-
+und Verteidigungszweck haben. Fehlender Informationsgewinn sperrt keine
+der Verteidigung zugebundene Ausführung; fehlender Verteidigungsbedarf
+sperrt keine konkret angebotene Informationsvorbereitung. Wenn beide den
+identischen Installationskopf verwerfen, bleibt dies genau eine
+Nichtausführbarkeits-Disposition beim Informationsowner. Der Scheduler
+prüft doppelte und widersprüchliche Klassifizierungen weiterhin streng.
+Aktivierungen, Optionen und Fortsetzungen behalten ihre eigenen Owner.
+Die native Jayne-Prüfung variiert unbekanntes ICE am selben legalen
+Installationsangebot und prüft die tatsächliche Entscheidung und Replay.
 
 Eine Installation für den privaten HQ-Einblick nach einem Archiv-Run
 verlangt unbekannte HQ-Karten und eine nutzbare Gelegenheit für den
@@ -8468,3 +8545,17 @@ wenn bereits alle übrigen Markerbedingungen unwirksam sind und kein
 Gesamtbruch nötig ist. `rip-labyrinth-icepick.native.test.ts` prüft beide
 Begegnungsarten mit und ohne weiteren markierten Breaker bis zur Wertung
 oder zum Runende.
+
+### Genaue Bindung bei Reihenfolge- und Zahlungsfenstern
+
+Gleichartige öffentliche Run-Start-Guthabenablagen sind nur bei vollständig
+gebundenem kanonischem Effekt und gleicher Definition reihenfolgenequivalent.
+Beim wechselseitigen Zugbeginn-Guthaben wird ein aktueller Guthabenabfluss
+als Einnahme, eine Ablage nicht als frei verfügbares Geld bewertet. Die
+Engine führt die angeforderten Optionen einzeln aus.
+
+Gibt die Engine in einem offenen Zahlungsfenster der zuvor ausgewählten
+Wirtschaftsaktion wieder exakt dieselbe bezahlbare Action frei, darf die
+Handentwicklung sie nicht als neue, ungebundene Aktion beanspruchen. Der
+aktuelle Fensterbeleg und die ursprüngliche Root-/Executor-Bindung bleiben
+Pflicht. Eigenständige Zahlungsunterstützung bleibt als Alternative erhalten.

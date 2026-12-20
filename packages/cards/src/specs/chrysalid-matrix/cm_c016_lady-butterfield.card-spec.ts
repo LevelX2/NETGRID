@@ -22,7 +22,7 @@ export const cardSpec = {
       fr: {
         title: "lady@butterfield.bm",
         rulesText:
-          "N’installez lady@butterfield.bm que dans le HQ.\nAu début de chacun de vos tours, prenez-y jusqu’à 2 crédits disponibles.\nSi une carte du Runner vous force à perdre des crédits de votre réserve, placez ici autant de crédits de la banque.\n1 action : placez ici 1 crédit de la banque par tranche de 5 crédits dans votre réserve.",
+          "N’installez lady@butterfield.bm que dans le HQ.\nAu début de votre tour, prenez-y jusqu’à 2 crédits.\nSi une carte du Runner vous force à perdre des crédits de votre réserve, placez ici autant de crédits de la banque.\n1 action : Pour chaque tranche de 5 crédits dans votre réserve, placez ici 1 crédit de la banque.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("load_credit_reserve"),

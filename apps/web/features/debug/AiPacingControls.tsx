@@ -1,3 +1,4 @@
+import { useTranslations } from "use-intl/react";
 import { Bot, FastForward, Pause, Play, StepForward } from "lucide-react";
 import type { ApiSidePayload } from "@netgrid/shared";
 
@@ -20,46 +21,41 @@ export function AiPacingControls({
   onAdvance(): void;
   onMode?(mode: AiPacingMode): void;
 }) {
+  const t = useTranslations("Settings.aiPacing");
   if (!presentation?.canAdvanceAi) return null;
   return (
     <section className="section aiPacingPanel" data-testid="ai-pacing">
       <div className="sectionTitleLine">
-        <h2>{observerMode ? "Simulationssteuerung" : "KI-Steuerung"}</h2>
+        <h2>{t(observerMode ? "simulationControls" : "aiControls")}</h2>
         <Bot size={16} />
       </div>
-      <p className="aiPacingHint">
-        {mode === "manual"
-          ? "Pausiert. Der letzte echte Spielzustand bleibt sichtbar."
-          : mode === "paced"
-            ? "Getakteter Automatiklauf: jede KI-Aktion wird einzeln angezeigt."
-            : "Schneller Automatiklauf: weiterhin genau eine sichtbare KI-Aktion pro Schritt."}
-      </p>
+      <p className="aiPacingHint">{t(`hint.${mode}`)}</p>
       {observerMode && onMode ? (
         <div
           className="aiPacingModeButtons"
           role="group"
-          aria-label="Simulationstempo"
+          aria-label={t("simulationSpeed")}
         >
           <button
             className={`button ${mode === "manual" ? "active" : ""}`}
             onClick={() => onMode("manual")}
             type="button"
           >
-            <Pause size={14} /> Pause
+            <Pause size={14} /> {t("pause")}
           </button>
           <button
             className={`button ${mode === "paced" ? "active" : ""}`}
             onClick={() => onMode("paced")}
             type="button"
           >
-            <Play size={14} /> Weiter
+            <Play size={14} /> {t("resume")}
           </button>
           <button
             className={`button ${mode === "fast" ? "active" : ""}`}
             onClick={() => onMode("fast")}
             type="button"
           >
-            <FastForward size={14} /> Schnell
+            <FastForward size={14} /> {t("fast")}
           </button>
         </div>
       ) : null}
@@ -70,11 +66,7 @@ export function AiPacingControls({
         type="button"
       >
         {observerMode ? <StepForward size={14} /> : <Bot size={14} />}
-        {observerMode
-          ? "Einzelschritt"
-          : mode === "manual"
-            ? "KI-Schritt"
-            : "KI fortsetzen"}
+        {t(observerMode ? "manual" : mode === "manual" ? "aiStep" : "resumeAi")}
       </button>
     </section>
   );

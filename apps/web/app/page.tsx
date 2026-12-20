@@ -72,6 +72,7 @@ import { type SelectionId } from "../lib/presented-player-view";
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { matchDeckName } from "../i18n/standard-deck-names";
 import { useLocale, useTranslations } from "use-intl/react";
 
 import type {
@@ -216,6 +217,7 @@ import {
 
 import { userErrorMessageKey } from "../i18n/presentation";
 import {
+  audioContext,
   playActionCueSound,
   playMatchStartJingle,
   playResultSound,
@@ -493,6 +495,8 @@ function GamePage({
     aiDeckPolicy,
     joinCardPool,
     joinRulesFormat,
+    joinPreselectedDecks,
+    joinInfoError,
     selectStartTab,
     updatePlayMode,
     updateJoinLinkInput,
@@ -916,8 +920,8 @@ function GamePage({
   const actionInputDisabled =
     Boolean(payload?.winner) || connection !== "online" || actionPending;
   const catalogDeckUsageDecks = useMemo(
-    () => catalogDeckLibrary(localDecks, standardDecks),
-    [localDecks, standardDecks],
+    () => catalogDeckLibrary(localDecks, standardDecks, locale),
+    [localDecks, standardDecks, locale],
   );
   const catalogDeckUsageStatus =
     accountSession.status === "loading" || !localDecksLoaded
@@ -1112,7 +1116,7 @@ function GamePage({
     openLanUpdatedAt,
     activeGamesError,
     serverUnavailable,
-    accountRejoinableMatchIds,
+    accountActiveMatches,
     recentGameResults,
     recentGameResultsLoading,
     recentGameResultsError,
@@ -1379,7 +1383,7 @@ function GamePage({
     joinCardPool !== undefined &&
     (joinLobbyOptions?.access !== "pin" || isLobbyPin(joinPin)) &&
     joinRulesFormat !== undefined &&
-    secondaryDecksEligible &&
+    (joinPreselectedDecks || secondaryDecksEligible) &&
     joinMatchIdTrimmed.length > 0 &&
     (joinTokenTrimmed.length > 0 || canJoinViaOpenLan);
   const standardDeckTablePreview =
@@ -2196,12 +2200,13 @@ function GamePage({
     storage: sessionStorage,
     presentMatchStartLogo,
   });
-  const { createMatch, joinMatch, rejoinAccountPublicGame } = matchEntry({
+  const { createMatch, joinMatch, rejoinAccountGame } = matchEntry({
     feedback,
     transitions,
     requests: matchEntryRequests,
     accountSession,
     gameT,
+    locale,
     displayName,
     rememberDisplayName,
     setupPreferencesStatus: preferencesLoadFailed
@@ -2248,6 +2253,7 @@ function GamePage({
       joinMatchIdTrimmed,
       joinTokenTrimmed,
       canJoinViaOpenLan,
+      preselectedDecks: joinPreselectedDecks,
       ...(joinLobbyOptions?.access === "pin"
         ? { lobbyPin: joinPin, clearPin: () => setJoinPin("") }
         : {}),
@@ -2280,14 +2286,14 @@ function GamePage({
   const {
     startNextSeriesGame,
     cancelMatchLifecycle,
+    completeLobbyCancellation,
     cancelPracticeLobby,
     leaveMatchLifecycle,
     recreateMatch,
     leaveMatch,
-    returnToSetupFromLobby,
     copyJoinLink,
+    renewJoinLink,
     copyReconnectLink,
-    discardLocalActiveSession,
     returnToStartFromGame,
     requestForfeitMatch,
     requestCancelSimulation,
@@ -2297,7 +2303,6 @@ function GamePage({
     feedback,
     transitions,
     session,
-    lobby,
     payload,
     closeSocket,
     setConnection,
@@ -2306,7 +2311,6 @@ function GamePage({
     setDismissedResultKey,
     selectStartTab,
     setEntryTab,
-    setOptionsDialogOpen,
     setConfirmationDialog,
     updateLocalAiPacingMode,
     presentMatchStartLogo,
@@ -2315,6 +2319,16 @@ function GamePage({
     canCancelSimulation,
     isAiVsAiMatch,
   });
+
+  useEffect(() => {
+    // Only the guest relies exclusively on the host's broadcast.
+    if (
+      lobby?.matchStatus === "cancelled" &&
+      lobby.lifecycleResult &&
+      lobby.lifecycleResult.actorSide !== lobby.side
+    )
+      completeLobbyCancellation();
+  }, [lobby, completeLobbyCancellation]);
 
   const practiceAction = usePracticeHost(
     lobby,
@@ -2348,8 +2362,9 @@ function GamePage({
     });
   }
 
-  const selectOpenLanMatch = (entry: PublicMatchEntry) => {
+  const selectOpenLanMatch = (entry: PublicMatchEntry, verifiedPin?: string) => {
     if (entry.status !== "open" || session) return;
+    setJoinPin(verifiedPin ?? "", entry.matchId);
     setEntryTab("play");
     selectStartTab("join");
     setJoinMatchId(entry.matchId);
@@ -2924,11 +2939,15 @@ function GamePage({
     loading: openLanLoading,
     error: openLanError || activeGamesError || "",
     updatedAt: openLanUpdatedAt,
-    rejoinableMatchIds: practice ? [] : accountRejoinableMatchIds,
+    rejoinableMatchIds: practice
+      ? []
+      : accountActiveMatches
+          .filter((entry) => entry.isPublic && entry.status === "active")
+          .map((entry) => entry.matchId),
     rejoiningMatchId: accountRejoiningMatchId,
     onRefresh: () => void refreshOpenLanMatches(),
     onJoinOpen: selectOpenLanMatch,
-    onRejoin: rejoinAccountPublicGame,
+    onRejoin: rejoinAccountGame,
   } satisfies Omit<ComponentProps<typeof PublicGamesPanel>, "canJoinOpen">;
   const deckEditorPanelProps = {
     ...deckEditorControls(
@@ -2973,23 +2992,25 @@ function GamePage({
     onCloseStandardDeckPreview: closeStandardDeckTablePreview,
     onStandardDeckPreviewCopied: finishStandardDeckTablePreviewCopy,
   } satisfies Omit<ComponentProps<typeof DeckEditorPanel>, "onUseForMatch">;
-  const ownedIds = new Set(publicGamesPanelProps.rejoinableMatchIds);
   const continueGames = (latest: boolean) =>
     accountSession.account && !practice ? (
       <ContinueGames
-        matches={openLanMatches}
-        ownedIds={ownedIds}
+        matches={accountActiveMatches}
         pending={accountRejoiningMatchId}
         loading={openLanLoading}
-        error={openLanError || activeGamesError}
+        error={activeGamesError}
         onResume={(entry) => {
-          if (
-            entry.matchId === session?.matchId &&
-            payload &&
-            connection === "online"
-          )
-            setActiveMatchWorkspace("game");
-          else void rejoinAccountPublicGame(entry);
+          if (entry.matchId === session?.matchId && connection === "online") {
+            if (lobby) {
+              setEntryTab("play");
+              return;
+            }
+            if (payload) {
+              setActiveMatchWorkspace("game");
+              return;
+            }
+          }
+          void rejoinAccountGame(entry);
         }}
         onAll={latest ? () => setEntryTab("recent") : undefined}
       />
@@ -3006,14 +3027,11 @@ function GamePage({
       void refreshOpenLanMatches();
     },
   } satisfies ComponentProps<typeof RecentGamesPanel>;
+  const reportCsrf =
+    accountSession.accessPolicy?.issueReportingEnabled && accountSession.account
+      ? accountSession.csrfToken
+      : undefined;
   const optionsPanelProps = {
-    reportOptions: {
-      csrf:
-        accountSession.accessPolicy?.issueReportingEnabled &&
-        accountSession.account
-          ? accountSession.csrfToken
-          : undefined,
-    },
     actionCueAutoDismissMs,
     actionCueDisplayMode,
     actionCuesEnabled,
@@ -3088,10 +3106,7 @@ function GamePage({
     onColorScheme: setColorScheme,
     onCuePosition: setCuePosition,
     onAiPacingMode: updateLocalAiPacingMode,
-  } satisfies Omit<
-    ComponentProps<typeof OptionsPanel>,
-    "session" | "matchView" | "onCopyReconnectLink" | "onDiscardLocalSession"
-  >;
+  } satisfies ComponentProps<typeof OptionsPanel>;
   if (accountSession.required && !accountSession.account) {
     return <AccountPanel accountSession={accountSession} />;
   }
@@ -3124,6 +3139,7 @@ function GamePage({
     } as const;
     return provideBoardLayout(
       <StartScreen
+        reportCsrf={reportCsrf}
         backgroundStyle={backgroundStyle}
         practiceStatus={practiceStatus}
         entryTab={entryTab}
@@ -3146,7 +3162,7 @@ function GamePage({
         audioLab={audioLab}
         notice={notice}
         lobbyProps={
-          session && lobby
+          session && lobby && lobby.matchStatus !== "cancelled"
             ? {
                 lobby,
                 joinUrl: session.joinUrl,
@@ -3157,8 +3173,9 @@ function GamePage({
                 onLeaveMatch: leaveMatchLifecycle,
                 onRecreate: recreateMatch,
                 onDiscardLocal: leaveMatch,
-                onReturnToSetup: returnToSetupFromLobby,
                 onCopyJoinLink: copyJoinLink,
+                onRenewJoinLink: renewJoinLink,
+                ...(session.reconnectToken ? { onReconnect: reconnect } : {}),
               }
             : null
         }
@@ -3173,7 +3190,9 @@ function GamePage({
               hasRecentSession={Boolean(
                 recentSession &&
                 (!accountSession.account || canResumeRecentSession) &&
-                !ownedIds.has(recentSession.matchId),
+                !accountActiveMatches.some(
+                  (entry) => entry.matchId === recentSession.matchId,
+                ),
               )}
               showingSessionRecovery={showingSessionRecovery}
               formatError={formatComparison.error}
@@ -3255,7 +3274,16 @@ function GamePage({
                   onSelectedRunnerLocalDeckId={setSelectedRunnerLocalDeckId}
                   onSelectedCorpLocalDeckId={setSelectedCorpLocalDeckId}
                   onReloadStandardDeckCatalog={reloadStandardDeckCatalog}
-                  onCreateMatch={createMatch}
+                  onCreateMatch={() => {
+                    if (
+                      isHumanVsHuman &&
+                      audioEnabled &&
+                      audioVolume > 0 &&
+                      audioMix.music > 0
+                    )
+                      audioContext();
+                    void createMatch();
+                  }}
                   onHumanSideSelection={setHumanSideSelection}
                   onCountdownSeconds={setCountdownSeconds}
                   onIsPublic={setIsPublic}
@@ -3287,7 +3315,15 @@ function GamePage({
               }
               join={
                 <MatchJoinConsole
+                  key={accountSession.account?.accountId}
                   {...participantProps}
+                  cardPool={joinCardPool}
+                  preselectedDecks={joinPreselectedDecks}
+                  loadingFormats={formatComparison.loading}
+                  joinInfoError={joinInfoError}
+                  localizedUserError={localizedUserError}
+                  catalogState={standardDeckCatalogState}
+                  onReloadCatalog={reloadStandardDeckCatalog}
                   entryPending={matchEntryPending?.kind ?? null}
                   rulesFormatId={selectionRulesFormat}
                   joinMatchIdTrimmed={joinMatchIdTrimmed}
@@ -3310,7 +3346,13 @@ function GamePage({
           games: (
             <PublicGamesPanel
               {...publicGamesPanelProps}
+              key={accountSession.account?.accountId}
               canJoinOpen={!session && !practice}
+              onJoinLink={() => {
+                updateJoinLinkInput("");
+                setEntryTab("play");
+                selectStartTab("join");
+              }}
             />
           ),
           catalog: (
@@ -3336,10 +3378,7 @@ function GamePage({
 
   const matchOptionsPanelProps = {
     ...optionsPanelProps,
-    session,
     matchView: activeView,
-    onCopyReconnectLink: copyReconnectLink,
-    onDiscardLocalSession: discardLocalActiveSession,
   } satisfies ComponentProps<typeof OptionsPanel>;
   const resourcesFor = (side: Side) => ({
     view: activeView,
@@ -3621,7 +3660,7 @@ function GamePage({
           <ActiveMatchChrome topbarHeight={topbarHeightPx}>
             <ActiveMatchTopbar
               reportOptions={{
-                ...optionsPanelProps.reportOptions,
+                csrf: reportCsrf,
                 match: {
                   matchVersion: payload.matchVersion,
                   stateVersion: payload.playerView.stateVersion,
@@ -3761,13 +3800,13 @@ function GamePage({
                 {activeView.deckMetadata ? (
                   <div>
                     <dt>{gameT("ownDeck")}</dt>
-                    <dd>{activeView.deckMetadata.own.deckName}</dd>
+                    <dd>{matchDeckName(activeView, "own", locale)}</dd>
                   </div>
                 ) : null}
                 {activeView.deckMetadata && humanOpponentIsAi ? (
                   <div>
                     <dt>{gameT("aiDeck")}</dt>
-                    <dd>{activeView.deckMetadata.opponent.deckName}</dd>
+                    <dd>{matchDeckName(activeView, "opponent", locale)}</dd>
                   </div>
                 ) : null}
                 <div>
@@ -4117,7 +4156,7 @@ function GamePage({
           )}
           {activeMatchIsGame && showResultModal && resultSummary ? (
             <GameOverModal
-              key={`${session.matchId}:${session.side}`}
+              key={`result:${session.matchId}:${session.side}`}
               result={resultSummary}
               side={session.side}
               {...(matchEnded ? { deckPerformanceSession: session } : {})}
@@ -4213,11 +4252,6 @@ function GamePage({
           ) : null}
           {matchDeckGuideOpen && activeStandardDeckGuide ? (
             <StandardDeckGuideDialog
-              deckName={
-                activeView.deckMetadata?.own.deckName ??
-                activeStandardDeck?.name ??
-                ""
-              }
               side={activeView.side}
               guide={activeStandardDeckGuide}
               onDismiss={() => setMatchDeckGuideOpen(false)}

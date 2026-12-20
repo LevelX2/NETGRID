@@ -148,12 +148,10 @@ function setup(initial: SessionInfo | null = session) {
   });
   const lifecycle = matchLifecycle({
     ...common,
-    lobby: null,
     payload: active,
     closeSocket,
     setSeriesTransitioning: vi.fn(),
     setDismissedResultKey: vi.fn(),
-    setOptionsDialogOpen: vi.fn(),
     setConfirmationDialog,
     updateLocalAiPacingMode: vi.fn(),
     presentMatchStartLogo,
@@ -178,6 +176,31 @@ function setup(initial: SessionInfo | null = session) {
     presentMatchStartLogo,
   };
 }
+
+describe("lobby invitation renewal", () => {
+  it("ignores an invitation arriving after a session change", async () => {
+    const ui = setup();
+    ui.sessionState.acceptView(
+      {
+        matchId: session.matchId,
+        side: session.side,
+        matchVersion: 2,
+        matchStatus: "pending",
+        isPublic: false,
+        eventTail: [],
+        opponentStatus: joined.opponentStatus,
+      },
+      ui.sessionState.captureSession(),
+    );
+    io.postJson.mockResolvedValue({
+      joinUrl: "https://example.invalid/invite",
+    });
+    const request = ui.lifecycle.renewJoinLink();
+    expect(io.postJson).toHaveBeenCalledOnce();
+    ui.sessionState.setSession(null);
+    await expect(request).resolves.toBeUndefined();
+  });
+});
 
 describe("entering a match", () => {
   function entry() {
@@ -215,6 +238,7 @@ describe("entering a match", () => {
       }),
       accountSession: { account: null, csrfToken: "" },
       gameT,
+      locale: "de",
       displayName: "Alex",
       rememberDisplayName: vi.fn(() => true),
       setupPreferencesStatus: "ready",
@@ -635,6 +659,9 @@ describe("cancelling the human lobby from the practice tab", () => {
         "/api/matches/example/cancel",
         { side: session.side, sessionToken: session.sessionToken },
       );
+      expect(ui.sessionRef.current).toBeNull();
+      expect(ui.selectStartTab).toHaveBeenCalledWith("host");
+      expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.lobbyCancelled);
       expect(ui.closeSocket).toHaveBeenCalledOnce();
     },
   );
@@ -803,6 +830,25 @@ describe("shared HTTP and WebSocket view ordering", () => {
     expect(ui.closeSocket).toHaveBeenCalledOnce();
     expect(ui.common.setEntryTab).toHaveBeenCalledWith("play");
     expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.lobbyLeftInactive);
+  });
+  it("returns to setup when the lobby cancellation arrives only over the socket", async () => {
+    const ui = setup();
+    ui.sessionState.acceptView(lobbyView(2), ui.sessionState.captureSession());
+    io.postJson.mockImplementationOnce(async () => {
+      applyMatchMessage(
+        {
+          type: "lobby_update",
+          payload: { ...lobbyView(3), matchStatus: "cancelled" },
+        },
+        messageContext(ui),
+      );
+      throw new Error("response lost");
+    });
+    await ui.lifecycle.cancelMatchLifecycle();
+    expect(ui.sessionRef.current).toBeNull();
+    expect(ui.selectStartTab).toHaveBeenCalledWith("host");
+    expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.lobbyCancelled);
+    expect(ui.closeSocket).toHaveBeenCalledOnce();
   });
   it("completes cancellation using the newer terminal view and its recovery data", async () => {
     const ui = setup();

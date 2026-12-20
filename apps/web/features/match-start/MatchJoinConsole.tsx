@@ -1,11 +1,21 @@
 "use client";
-import { LobbyBadges, LobbyPinField } from "./LobbyControls";
+import { LobbyBadges } from "./LobbyControls";
+import { PinCheck } from "./PinCheck";
 import type { LobbyOptions } from "@netgrid/shared";
 
-import type { RulesFormatId } from "@netgrid/shared";
+import {
+  isLobbyPin,
+  matchCardPoolDisplayName,
+  RULES_FORMAT_PRESENTATION,
+  type ApiMatchCardPool,
+  type RulesFormatId,
+} from "@netgrid/shared";
+import type { AppLocale } from "../../i18n/locale";
+import { StandardDeckCatalogStatus } from "./StandardDeckCatalogStatus";
+import type { StandardDeckCatalogState } from "../account/standard-deck-catalog-state";
 
 import { Keyboard, Link2, UserRound } from "lucide-react";
-import { useTranslations } from "use-intl/react";
+import { useLocale, useTranslations } from "use-intl/react";
 
 import {
   DeckSlotSelect,
@@ -25,6 +35,13 @@ type JoinLocalDeck = {
 };
 
 export function MatchJoinConsole({
+  cardPool,
+  preselectedDecks,
+  loadingFormats,
+  joinInfoError,
+  localizedUserError,
+  catalogState,
+  onReloadCatalog,
   entryPending,
   rulesFormatId,
   joinMatchIdTrimmed,
@@ -62,6 +79,13 @@ export function MatchJoinConsole({
   onJoinMatch,
 }: {
   entryPending: MatchEntryKind | null;
+  cardPool: ApiMatchCardPool | undefined;
+  preselectedDecks: boolean;
+  loadingFormats: boolean;
+  joinInfoError: string | undefined;
+  localizedUserError(error: { code: string }): string;
+  catalogState: StandardDeckCatalogState;
+  onReloadCatalog(): void;
   rulesFormatId: RulesFormatId | undefined;
   joinMatchIdTrimmed: string;
   joinTokenTrimmed: string;
@@ -98,6 +122,16 @@ export function MatchJoinConsole({
   onJoinMatch(): void;
 }) {
   const t = useTranslations("MatchStart.join");
+  const locale = useLocale() as AppLocale;
+  const lobbyT = useTranslations("MatchStart.lobby");
+  const eligible = (decks: DeckSlotSnapshot[]) =>
+    decks.filter((deck) =>
+      deck.formatReports?.some(
+        (report) => report.rulesFormatId === rulesFormatId && report.playable,
+      ),
+    ).length;
+  const needsPin = lobbyOptions?.access === "pin" && !isLobbyPin(pin);
+  const ready = Boolean(cardPool && rulesFormatId && !needsPin);
   return (
     <div className="matchStartConsole joinConsole">
       {(!joinMatchIdTrimmed || joinTokenTrimmed || joinLinkInput) && (
@@ -111,104 +145,172 @@ export function MatchJoinConsole({
         </label>
       )}
       {lobbyOptions && <LobbyBadges options={lobbyOptions} />}
-      {lobbyOptions?.access === "pin" && (
-        <LobbyPinField value={pin} onChange={setPin} />
+      {joinInfoError && (
+        <p role="alert" className="error">
+          {localizedUserError({ code: joinInfoError })}
+        </p>
       )}
-      {identityKind === "account" ? (
-        <MatchStartAccountIdentity
-          displayName={displayName}
-          profileLabel={t("playerProfile")}
-          accountLabel={t("account")}
-        />
-      ) : (
-        <section
-          className="matchStartIdentity guest"
-          aria-label={t("playerProfile")}
-        >
-          <div className="matchStartIdentityIcon" aria-hidden="true">
-            <UserRound size={22} />
-          </div>
-          <label>
-            <span className="matchStartIdentityLabel">
-              <span>{t("guestName")}</span>
-              <span className="playerIdentityBadge guest">{t("guest")}</span>
-            </span>
-            <input
-              aria-label={t("name")}
-              value={displayName}
-              onChange={(event) => onDisplayName(event.target.value)}
-            />
-            <small>{t("guestNameHelp")}</small>
-          </label>
-        </section>
+      {joinMatchIdTrimmed && !cardPool && !joinInfoError && (
+        <p role="status">{t("loadingRules")}</p>
       )}
-      <div className="deckSlotGrid matchStartDecks">
-        <DeckSlotSelect
-          rulesFormatId={rulesFormatId}
-          label={t("runnerDeck")}
-          side="runner"
-          snapshots={runnerSnapshots}
-          localDecks={localDecks.filter((deck) => deck.side === "runner")}
-          source={participantBRunnerDeckSource}
-          selectedSnapshotId={selectedParticipantBRunnerSnapshotId}
-          selectedLocalDeckId={selectedParticipantBRunnerLocalDeckId}
-          onSource={onParticipantBRunnerDeckSource}
-          onSnapshot={onSelectedParticipantBRunnerSnapshotId}
-          onLocalDeck={onSelectedParticipantBRunnerLocalDeckId}
-          onOpenStandardDeck={onOpenStandardDeck}
-          onOpenLocalDeck={onOpenLocalDeck}
-        />
-        <DeckSlotSelect
-          rulesFormatId={rulesFormatId}
-          label={t("corpDeck")}
-          side="corp"
-          snapshots={corpSnapshots}
-          localDecks={localDecks.filter((deck) => deck.side === "corp")}
-          source={participantBCorpDeckSource}
-          selectedSnapshotId={selectedParticipantBCorpSnapshotId}
-          selectedLocalDeckId={selectedParticipantBCorpLocalDeckId}
-          onSource={onParticipantBCorpDeckSource}
-          onSnapshot={onSelectedParticipantBCorpSnapshotId}
-          onLocalDeck={onSelectedParticipantBCorpLocalDeckId}
-          onOpenStandardDeck={onOpenStandardDeck}
-          onOpenLocalDeck={onOpenLocalDeck}
-        />
-      </div>
-      <details
-        className="advancedMatchOptions"
-        data-testid="manual-join-options"
-      >
-        <summary>
-          <Keyboard size={15} />
-          {t("manual")}
-        </summary>
-        <div className="formGrid advancedMatchGrid">
-          <label>
-            Match
-            <input
-              value={joinMatchId}
-              onChange={(event) => onJoinMatchId(event.target.value)}
-            />
-          </label>
-          <label>
-            Token
-            <input
-              value={joinToken}
-              onChange={(event) => onJoinToken(event.target.value)}
-            />
-          </label>
+      {cardPool && rulesFormatId && (
+        <div className="lobbyFacts" data-testid="join-rules">
+          <span>
+            {lobbyT("rulesFormat")} ·{" "}
+            {RULES_FORMAT_PRESENTATION[rulesFormatId].name}
+          </span>
+          <span>{matchCardPoolDisplayName(cardPool, locale)}</span>
         </div>
-      </details>
-      <button
-        className="button primary wide"
-        onClick={onJoinMatch}
-        disabled={entryPending !== null || !canSubmitJoin}
-        aria-busy={entryPending === "join"}
-        data-testid="join-match"
-      >
-        <Link2 size={16} />
-        {entryPending === "join" ? t("joining") : t("joinWithDecks")}
-      </button>
+      )}
+      {needsPin && (
+        <PinCheck
+          key={joinMatchIdTrimmed}
+          matchId={joinMatchIdTrimmed}
+          onVerified={setPin}
+        />
+      )}
+      {ready && (
+        <>
+          {identityKind === "account" ? (
+            <MatchStartAccountIdentity
+              displayName={displayName}
+              profileLabel={t("playerProfile")}
+              accountLabel={t("account")}
+            />
+          ) : (
+            <section
+              className="matchStartIdentity guest"
+              aria-label={t("playerProfile")}
+            >
+              <div className="matchStartIdentityIcon" aria-hidden="true">
+                <UserRound size={22} />
+              </div>
+              <label>
+                <span className="matchStartIdentityLabel">
+                  <span>{t("guestName")}</span>
+                  <span className="playerIdentityBadge guest">
+                    {t("guest")}
+                  </span>
+                </span>
+                <input
+                  aria-label={t("name")}
+                  value={displayName}
+                  onChange={(event) => onDisplayName(event.target.value)}
+                />
+                <small>{t("guestNameHelp")}</small>
+              </label>
+            </section>
+          )}
+          {preselectedDecks ? (
+            <p>{t("preselected")}</p>
+          ) : (
+            <>
+              <StandardDeckCatalogStatus
+                state={catalogState}
+                onRetry={onReloadCatalog}
+              />
+              {loadingFormats ? (
+                <p role="status">{t("checking")}</p>
+              ) : (
+                <>
+                  {catalogState.hasUsableCatalog && (
+                    <p className="meta" data-testid="join-eligible">
+                      {t("eligible", {
+                        runner: eligible(runnerSnapshots),
+                        corp: eligible(corpSnapshots),
+                      })}
+                    </p>
+                  )}
+                  <div className="deckSlotGrid matchStartDecks">
+                    <DeckSlotSelect
+                      rulesFormatId={rulesFormatId}
+                      label={t("runnerDeck")}
+                      side="runner"
+                      snapshots={runnerSnapshots}
+                      localDecks={localDecks.filter(
+                        (deck) => deck.side === "runner",
+                      )}
+                      source={participantBRunnerDeckSource}
+                      selectedSnapshotId={selectedParticipantBRunnerSnapshotId}
+                      selectedLocalDeckId={
+                        selectedParticipantBRunnerLocalDeckId
+                      }
+                      onSource={onParticipantBRunnerDeckSource}
+                      onSnapshot={onSelectedParticipantBRunnerSnapshotId}
+                      onLocalDeck={onSelectedParticipantBRunnerLocalDeckId}
+                      onOpenStandardDeck={onOpenStandardDeck}
+                      onOpenLocalDeck={onOpenLocalDeck}
+                    />
+                    <DeckSlotSelect
+                      rulesFormatId={rulesFormatId}
+                      label={t("corpDeck")}
+                      side="corp"
+                      snapshots={corpSnapshots}
+                      localDecks={localDecks.filter(
+                        (deck) => deck.side === "corp",
+                      )}
+                      source={participantBCorpDeckSource}
+                      selectedSnapshotId={selectedParticipantBCorpSnapshotId}
+                      selectedLocalDeckId={selectedParticipantBCorpLocalDeckId}
+                      onSource={onParticipantBCorpDeckSource}
+                      onSnapshot={onSelectedParticipantBCorpSnapshotId}
+                      onLocalDeck={onSelectedParticipantBCorpLocalDeckId}
+                      onOpenStandardDeck={onOpenStandardDeck}
+                      onOpenLocalDeck={onOpenLocalDeck}
+                    />
+                  </div>
+                </>
+              )}
+            </>
+          )}
+        </>
+      )}
+      {(!joinMatchIdTrimmed ||
+        joinTokenTrimmed ||
+        joinLinkInput ||
+        joinInfoError) && (
+        <details
+          className="advancedMatchOptions"
+          data-testid="manual-join-options"
+        >
+          <summary>
+            <Keyboard size={15} />
+            {t("manual")}
+          </summary>
+          <div className="formGrid advancedMatchGrid">
+            <label>
+              Match
+              <input
+                value={joinMatchId}
+                onChange={(event) => onJoinMatchId(event.target.value)}
+              />
+            </label>
+            <label>
+              Token
+              <input
+                value={joinToken}
+                onChange={(event) => onJoinToken(event.target.value)}
+              />
+            </label>
+          </div>
+        </details>
+      )}
+      {ready && (
+        <button
+          className="button primary wide"
+          onClick={onJoinMatch}
+          disabled={entryPending !== null || !canSubmitJoin}
+          aria-busy={entryPending === "join"}
+          data-testid="join-match"
+        >
+          <Link2 size={16} />
+          {entryPending === "join"
+            ? t("joining")
+            : preselectedDecks
+              ? t("joinOnly")
+              : t("joinWithDecks")}
+        </button>
+      )}
     </div>
   );
 }

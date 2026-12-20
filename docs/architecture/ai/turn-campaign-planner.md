@@ -124,6 +124,15 @@ Ein Server- oder KI-Runtime-Neustart löst unabhängig vom Fingerprint
 hartes `PlanCommitment` wird revalidiert und bleibt zwingende Vorgabe. Ein
 reiner Client-Reconnect ohne Runtime-Neustart ist kein Replan-Grund.
 
+Bei der bereits gebundenen Gratis-Rez-Wahl nach einem Score darf derselbe
+Score-Executor genau einen zusätzlichen gegnerischen Antwortschritt überdauern.
+Dafür müssen die zwei angrenzenden sichtbaren Engine-Ereignisse den ursprünglichen
+Score und das tatsächliche Öffnen der Gratis-Rez-Wahl durch den Runner-Verzicht
+für dieselbe Agenda und dasselbe Fort belegen. Ein Versionsabstand allein reicht
+nicht. Die vor dem Score gebundene ICE-Instanz, Rez-Variante und aktuelle
+Choice-Anbindung bleiben unverändert; identifizierende Daten verdeckter
+Runner-Optionen werden dafür nicht übernommen.
+
 ### 1.2 Routendefinierende Invocation
 
 Eine Action-ID allein identifiziert nicht immer die zu bewertende Variante.

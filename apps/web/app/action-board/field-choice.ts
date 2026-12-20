@@ -5,6 +5,7 @@ import {
   visibleServerCards,
 } from "../../lib/presented-player-view";
 import {
+  cardSearchZone,
   isDataFortReclamationRezChoice,
   isHandDiscardChoice,
   isHqBottomCardChoice,
@@ -45,12 +46,7 @@ export function shouldUseFieldCardChoice(
     return false;
   if (choice.source.startsWith("corp.start_of_run_redirect.herman_reorder"))
     return false;
-  if (
-    choice.cardSearchPresentation ||
-    choice.stackSearchResolution ||
-    choice.source.includes("search_stack")
-  )
-    return false;
+  if (cardSearchZone(choice)) return false;
   const selectableOptions = choice.options.filter(
     (option) => option.selectable !== false,
   );

@@ -14,7 +14,7 @@ export const cardSpec = {
     localizations: {
       de: {
         title: "Elektrischer Stolperdraht",
-        rulesText: "→ Verursache 1 Netzschaden.\n\n→ Verursache 1 Netzschaden.",
+        rulesText: "→ Verursache 1 Netzwerkschaden.\n\n→ Verursache 1 Netzwerkschaden.",
       },
       fr: {
         title: "Fil de détente électrifié",

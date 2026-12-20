@@ -152,6 +152,7 @@ export const RUNNER_TURN_PLANNING_MODULE_COVERAGE: readonly RunnerTurnPlanningMo
         "tag.*",
         "damage.*",
         "counter.*",
+        "card_state.repair",
       ],
     },
     {

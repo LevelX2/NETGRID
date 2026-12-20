@@ -11,17 +11,17 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Roll as Runner passes this fort’s last ice. On 1, return to its first ice and pay [4] extra to jack out.\nRegion: Pay rez on install and trash older regions here.",
+      "Roll as Runner passes this fort’s last ice. On 1, return to its first ice and pay [4] extra to jack out.\nInstall a region only if you can pay its rez cost. Rez it on install and trash older regions in this fort.",
     localizations: {
       de: {
         title: "Stadtnetz von Shanghai",
         rulesText:
-          "Würfle beim Passieren des letzten ICE hier. Bei 1 zurück zum ersten ICE. Um den Run abzubrechen, zahlt der Runner dann [4] zusätzlich.\nRegion: Beim Einbau Rez zahlen, ältere Regionen hier trashen.",
+          "Würfle, wenn der Runner das letzte ICE dieses Forts passiert. Bei 1 setzt er den Run am ersten ICE fort. Der Runabbruch kostet dann [4] mehr.\nInstalliere Regionen nur, wenn du den Rez bezahlen kannst. Rezze sie sofort und trashe ältere Regionen hier.",
       },
       fr: {
         title: "Réseau de Shanghai",
         rulesText:
-          "Lancez un dé lorsque le Runner franchit la dernière glace de ce fort. Sur 1, revenez à sa première glace, et le Runner doit payer [4] de plus pour se déconnecter.\nRégion : Payez le coût de rez à l’installation et effacez les Régions plus anciennes ici.",
+          "Lancez un dé lorsque le Runner franchit la dernière glace de ce fort. Sur 1, il revient à la première glace et doit payer [4] de plus pour se déconnecter.\nN’installez une Région que si vous pouvez payer son coût de rez. Rezzez-la à l’installation et effacez les anciennes Régions de ce fort.",
       },
     },
   },

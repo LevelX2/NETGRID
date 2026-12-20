@@ -58,7 +58,10 @@ import {
 } from "../../actions/risk-action-projection";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import { reconstructBeliefState } from "../../belief-state";
-import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
+import {
+  planningCardByDefinitionId,
+  planningCardFactsByDefinitionId,
+} from "@netgrid/cards/planning";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import {
   ActiveRunnerRunRoot,
@@ -1291,12 +1294,18 @@ function runnerRunWindowActionAssessment(
   const terminalRandomBreakRescue =
     encounterExclusion?.key === "random_break_damage_self_damage_risk" &&
     boundTerminalRandomBreakRescueBreak(input, runOrigin, action);
+  // The encounter projection prices individual roots. Only the run owner
+  // has the funded objective for a combination of scoring sources.
+  const paidScoringDenial =
+    encounterExclusion?.key === "encounter_remote_single_target_value" &&
+    runnerPreservesScoringDenial(input, runOrigin, paidRunRisk);
   const overriddenEncounterExclusion =
     encounterExclusion &&
     ((fullPathCommitmentPreserved &&
       runnerFullPathCommitmentCanOverrideEncounterExclusion(
         encounterExclusion,
       )) ||
+      paidScoringDenial ||
       boundRunReservePreserved ||
       terminalRandomBreakRescue)
       ? encounterExclusion
@@ -1427,8 +1436,12 @@ function runnerRunWindowActionAssessment(
       fortTrashObjective.sourceCardInstanceId &&
     activeFortTrash.tagsAdded === fortTrashObjective.tagsAdded &&
     activeFortTrash.stateVersion > fortTrashObjective.observedAtStateVersion;
+  const endsRun =
+    runnerRunExitAction(action) ||
+    (action.type === "continue_run" &&
+      action.payload?.encounterWillEndRun === true);
   const committedParentPayoff =
-    !fortTrashObjective || boundFortTrash
+    !endsRun && (!fortTrashObjective || boundFortTrash)
       ? runnerRunOriginCommittedPayoff(runOrigin)
       : undefined;
   const currentEncounterPayment = !exclusion
@@ -1598,10 +1611,13 @@ function runnerRunWindowActionAssessment(
           ...(committedParentPayoff
             ? [`runner_run_parent_payoff_preserved:${committedParentPayoff}`]
             : []),
-          ...(boundFortTrash
+          ...(boundFortTrash && !endsRun
             ? ["runner_run_parent_effect_preserved:fort_ice_trash"]
             : []),
-          ...(fullPathCommitmentPreserved
+          ...(paidScoringDenial
+            ? ["runner_paid_scoring_trash_reserve_preserved"]
+            : []),
+          ...(fullPathCommitmentPreserved && !endsRun
             ? ["runner_full_path_commitment_preserved"]
             : []),
           ...(terminalRandomBreakRescue
@@ -2504,6 +2520,36 @@ function runnerFullPathCommitmentIsPreserved(
     contract.reserveQuote.unknownIceCount === 0 &&
     reassessment?.decision === "preserve_continuation" &&
     reassessment.currentReserveQuote?.unknownIceCount === 0
+  );
+}
+
+function runnerPreservesScoringDenial(
+  input: AiDecisionInput,
+  origin: RunnerRunOrigin | undefined,
+  paid: RunnerRunRiskReassessmentSignal | undefined,
+): boolean {
+  const objective = origin?.accessCommitment;
+  const reserve = paid?.currentReserveQuote;
+  const run = input.playerView.run;
+  if (
+    !run ||
+    !paid ||
+    !runnerFullPathCommitmentIsPreserved(input, origin, paid) ||
+    objective?.intendedAction !== "trash" ||
+    objective.payoff !== "trash_affordable" ||
+    reserve?.status !== "satisfied" ||
+    !reserve.scoringRemoteTrashCredits ||
+    (run.accessServerOverride ?? run.attackedServerId) !== paid.serverId
+  )
+    return false;
+  const server = input.playerView.servers.find((s) => s.id === paid.serverId);
+  return !!server?.root.some(
+    (card) =>
+      card.known &&
+      !card.maintenance &&
+      card.definitionId !== undefined &&
+      objective.knownTargetDefinitionIds.includes(card.definitionId) &&
+      planningCardByDefinitionId(card.definitionId)?.engine.normalAdvanceReward,
   );
 }
 

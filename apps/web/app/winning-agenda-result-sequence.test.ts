@@ -70,7 +70,6 @@ describe("winning agenda access result sequence", () => {
       expect(reveal).toMatchObject({
         eventId: 102,
         outcome: { kind: "stolen" },
-        dismissLabel: "Agenda bestätigen",
         actions: [],
         card: {
           definitionId: 411,
@@ -179,7 +178,6 @@ describe("winning agenda access result sequence", () => {
         title: "Main-Office Relocation",
       },
       actions: [],
-      dismissLabel: "Agenda bestätigen",
       hasMoreAccesses: false,
     });
     const presentation = (confirmed: boolean) =>

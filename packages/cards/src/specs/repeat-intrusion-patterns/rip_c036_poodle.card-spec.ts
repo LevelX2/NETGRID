@@ -16,12 +16,12 @@ export const cardSpec = {
       de: {
         title: "Pudel",
         rulesText:
-          "→ Für den Rest des Runs haben alle ICE bei Begegnung +1 Stärke.\n→ Der Runner verliert je Tarnungsquelle 1 Credit.\n+1 Stärke je RIP-Marker auf Icebreakern.\nNach Begegnung: je 1 RIP-Marker auf benutzte Icebreaker.\nRunner, 1 Aktion + [1]: 1 RIP-Marker entfernen.",
+          "→ Für den Rest des Runs hat jedes ICE bei der Begegnung +1 Stärke.\n→ Der Runner entfernt [1] von jeder Karte mit Tarnung.\nDieses ICE erhält +1 Stärke pro RIP-Marker auf Icebreakern.\nNach der Begegnung erhält jeder hier eingesetzte Icebreaker 1 RIP-Marker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
       },
       fr: {
         title: "Caniche",
         rulesText:
-          "→ Jusqu’à la fin du piratage, toutes les glaces rencontrées gagnent +1 en force.\n→ Le Runner perd 1 crédit de chaque source Furtivité.\n+1 en force par pion RIP sur les brise-glaces du Runner.\nAprès la rencontre : 1 pion RIP par brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+          "→ Jusqu’à la fin du piratage, chaque glace rencontrée gagne +1 en force.\n→ Le Runner retire [1] de chaque carte Furtivité.\nCette glace gagne +1 en force par pion RIP sur les brise-glaces du Runner.\nAprès la rencontre, placez 1 pion RIP sur chaque brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
       },
     },
   },

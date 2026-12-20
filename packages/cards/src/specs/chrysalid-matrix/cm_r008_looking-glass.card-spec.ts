@@ -16,12 +16,12 @@ export const cardSpec = {
       fr: {
         title: "Miroir",
         rulesText:
-          "1 crédit : neutralisez 1 routine d’une glace dont la force est égale à celle de ce programme.\n2 crédits : +1 en force jusqu’à la fin du piratage.\n1 crédit : −1 en force jusqu’à la fin du piratage.\nÀ l’installation, placez 2 crédits de la banque sur cette carte. Dépensez-les uniquement pour ce programme. Remplacez les crédits dépensés depuis la banque au début de votre prochain tour.\nNe payez ce programme qu’avec des crédits de sources Furtivité.",
+          "1 crédit : Neutralisez une routine d’une glace dont la force est égale à celle de ce programme.\n2 crédits : +1 en force jusqu’à la fin du piratage.\n1 crédit : −1 en force jusqu’à la fin du piratage.\nÀ l’installation, placez 2 crédits de la banque sur cette carte. Dépensez-les uniquement pour ce programme. Remplacez les crédits dépensés depuis la banque au début de votre prochain tour.\nPour utiliser ce programme, ne dépensez que des crédits de sources Furtivité.",
       },
       de: {
         title: "Spiegel",
         rulesText:
-          "1 Credit: Breche 1 Subroutine eines gleich starken ICE.\n2 Credits: +1 Stärke bis zum Runende.\n1 Credit: −1 Stärke bis zum Runende.\nBei der Installation: Lege 2 Credits aus der Bank darauf. Nutze sie nur hierfür. Ersetze so verbrauchte Credits zu Beginn deines nächsten Zuges aus der Bank.\nZahle nur aus Quellen mit Tarnung.",
+          "1 Credit: Brich eine Subroutine eines gleich starken ICE.\n2 Credits: +1 Stärke bis zum Runende.\n1 Credit: −1 Stärke bis zum Runende.\nLege beim Installieren 2 Credits aus der Bank auf Spiegel. Nutze sie nur für Spiegel. Fülle sie zu Beginn deines nächsten Zuges aus der Bank auf.\nZahle nur aus Quellen mit Tarnung.",
       },
     },
   },

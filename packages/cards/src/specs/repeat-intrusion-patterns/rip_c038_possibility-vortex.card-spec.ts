@@ -16,12 +16,12 @@ export const cardSpec = {
       de: {
         title: "Wirbel der Möglichkeiten",
         rulesText:
-          "→ 1 RIP-Marker auf einen Icebreaker, falls einer RIP hat.\n→ Runende.\n+1 Stärke je RIP-Marker auf Icebreakern.\nNach Begegnung: 1 RIP-Marker je benutztem Icebreaker.\nRunner, 1 Aktion + [1]: 1 RIP-Marker entfernen.",
+          "→ Hat ein Icebreaker einen RIP-Marker, lege 1 RIP-Marker auf einen Icebreaker deiner Wahl.\n→ Beende den Run.\nDieses ICE erhält +1 Stärke pro RIP-Marker auf Icebreakern.\nNach der Begegnung erhält jeder hier eingesetzte Icebreaker 1 RIP-Marker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
       },
       fr: {
         title: "Tourbillon des possibles",
         rulesText:
-          "→ Placez 1 pion RIP sur un brise-glace si au moins un brise-glace porte un pion RIP.\n→ Mettez fin au piratage.\n+1 en force par pion RIP sur l’ensemble des brise-glaces.\nAprès la rencontre : donnez 1 pion RIP à chaque brise-glace utilisé.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+          "→ Si un brise-glace porte un pion RIP, placez 1 pion RIP sur un brise-glace de votre choix.\n→ Mettez fin au piratage.\nCette glace gagne +1 en force par pion RIP sur les brise-glaces du Runner.\nAprès la rencontre, placez 1 pion RIP sur chaque brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
       },
     },
   },

@@ -38,6 +38,7 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "resolve_maintenance_pair_strain_repair"
     | "resolve_start_subtype_strain_repair"
     | "resolve_global_ice_strain"
+    | "resolve_successful_run_grip_shuffle"
     | "resolve_ice_reserve"
     | "resolve_corp_maintenance"
     | "resolve_rez_subtype"
@@ -187,6 +188,15 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
         sourceStateVersion: number;
         sourceCardId: string;
         selectedOptionId: string;
+      }
+    | {
+        kind: "successful_run_grip_shuffle";
+        choiceId: string;
+        choiceSource: string;
+        sourceStateVersion: number;
+        sourceCardId: string;
+        runId: RunId;
+        selectedOptionId: "decline" | "shuffle_grip";
       }
     | {
         kind: "global_ice_strain";

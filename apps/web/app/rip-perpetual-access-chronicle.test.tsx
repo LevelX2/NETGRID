@@ -26,7 +26,7 @@ it.each([
     "fr",
     fr,
     "sur Accès permanent au lieu de",
-    "détruit à la fin du piratage avec 5",
+    "effacé à la fin du piratage avec 5",
   ],
 ] as const)(
   "shows both actual directions of the RIP receipt on the %s chronicle",

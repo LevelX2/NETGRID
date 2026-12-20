@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { GAMEPLAY_SETTINGS_STORAGE_KEY } from "../../apps/web/lib/storage-keys";
 import { stat } from "node:fs/promises";
 import path from "node:path";
+import names from "../../apps/web/i18n/standard-deck-names.json" with { type: "json" };
 import deckCatalog from "../../data/decks/standard-deck-catalog-1.0.0.json" with { type: "json" };
 import {
   PRODUCT_DEFAULT_CORP_SNAPSHOT_ID,
@@ -34,7 +35,7 @@ function standardDeckName(snapshotId: string): string {
     (entry) => `standard_${entry.standardDeckId}_${entry.version}` === snapshotId,
   );
   if (!deck) throw new Error(`Missing browser test deck for ${snapshotId}`);
-  return deck.name;
+  return names[deck.standardDeckId as keyof typeof names].de;
 }
 
 const runnerDeckName = standardDeckName(PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID);
@@ -375,6 +376,110 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     }
   });
 
+  test("Zur Lobby über Meine Spiele nach Schließen des Gastgeber-Browsers", async ({
+    browser,
+    page,
+  }) => {
+    const host = await newContextPage(browser, "desktop");
+    const fresh = await newContextPage(browser, "desktop");
+    try {
+      await loginStatisticsAdmin(host.page);
+      const invite = await createHumanVsHumanLobby(host.page, "corp");
+      await expect(host.page.getByTestId("renew-invitation")).toHaveCount(0);
+      await host.context.close();
+      await loginStatisticsAdmin(fresh.page);
+      const mine = fresh.page.getByRole("button", {
+        name: "Meine Spiele",
+        exact: true,
+      });
+      const entries = fresh.page
+        .getByTestId("recent-games-panel")
+        .locator(".continueGame");
+      await mine.click();
+      const waiting = entries.filter({ hasText: "Wartet auf Mitspieler" });
+      await expect(waiting).toContainText("Privat");
+      await waiting.getByRole("button", { name: "Zur Lobby" }).click();
+      await expect(fresh.page.getByTestId("cancel-match")).toBeEnabled();
+      const renew = fresh.page.getByTestId("renew-invitation");
+      await expect(renew).toHaveAccessibleDescription(
+        "Dadurch wird der bisherige Einladungslink ungültig.",
+      );
+      await fresh.page.evaluate(() => {
+        let copied = "";
+        Object.defineProperty(navigator, "clipboard", {
+          value: {
+            writeText: async (value: string) => {
+              copied = value;
+            },
+            readText: async () => copied,
+          },
+        });
+      });
+      const response = fresh.page.waitForResponse(
+        (result) =>
+          result.url().endsWith("/renew-invitation") &&
+          result.request().method() === "POST",
+      );
+      await renew.click();
+      expect((await response).headers()["cache-control"]).toContain("no-store");
+      await expect(renew).toHaveCount(0);
+      const renewed = await fresh.page.getByTestId("join-link").inputValue();
+      expect(renewed !== invite).toBe(true);
+      await fresh.page
+        .getByRole("button", { name: "Link kopieren", exact: true })
+        .click();
+      await expect(
+        fresh.page.getByText("Einladungslink kopiert.", { exact: true }),
+      ).toBeVisible();
+      const copied = await fresh.page.evaluate(() =>
+        navigator.clipboard.readText(),
+      );
+      expect(copied === renewed).toBe(true);
+      await joinHumanVsHumanLobby(page, copied);
+      await expect(fresh.page.getByTestId("ready-toggle")).toBeEnabled();
+      await mine.click();
+      const ready = entries.filter({ hasText: "Startbereitschaft" });
+      await expect(ready).toContainText("Joiner V107");
+      await ready.getByRole("button", { name: "Zur Lobby" }).click();
+      await expect(fresh.page.getByTestId("ready-toggle")).toBeEnabled();
+      await fresh.page.getByTestId("cancel-match").click();
+      await expect(fresh.page.getByTestId("start-lobby")).toHaveCount(0);
+    } finally {
+      await fresh.context.close();
+      await host.context.close();
+    }
+  });
+
+  test("Privater Spielzugang über Meine Spiele funktioniert im neuen Browser", async ({
+    browser,
+    page,
+  }) => {
+    const joiner = await newContextPage(browser, "desktop");
+    const fresh = await newContextPage(browser, "desktop");
+    try {
+      const joinUrl = await createHumanVsHumanLobby(page, "runner");
+      await loginStatisticsAdmin(joiner.page);
+      await joinHumanVsHumanLobby(joiner.page, joinUrl);
+      await readyAndWaitForActive(page, joiner.page);
+
+      await loginStatisticsAdmin(fresh.page);
+      await fresh.page
+        .getByRole("button", { name: "Meine Spiele", exact: true })
+        .click();
+      const entry = fresh.page
+        .getByTestId("recent-games-panel")
+        .locator(".continueGame")
+        .filter({ hasText: "Statistik Alpha" });
+      await expect(entry).toContainText("Privat");
+      await entry.getByRole("button", { name: "Spiel fortsetzen" }).click();
+      await expectActiveBoardBasics(fresh.page);
+      await expectActiveBoardBasics(page);
+    } finally {
+      await fresh.context.close();
+      await joiner.context.close();
+    }
+  });
+
   test("Das Profil merkt sich offene Bereiche bis zur nächsten Anmeldung", async ({
     page,
   }) => {
@@ -517,7 +622,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     }
   });
 
-  test("Lifecycle/Reconnect prüft Cancel, Recreate, Leave, Wieder verbinden, Forfeit und Verwerfen", async ({
+  test("Lobbyabbruch erhält die Auswahl nach Warten, Verlassen und Beitritt", async ({
     browser,
     page,
   }, testInfo) => {
@@ -526,10 +631,40 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     try {
       const firstJoinUrl = await createHumanVsHumanLobby(page, "runner");
       await page.getByTestId("cancel-match").click();
-      await expect(
-        page.getByRole("heading", { name: "Match abgebrochen" }),
-      ).toBeVisible();
-      await page.getByTestId("recreate-match").click();
+      const expectSetup = async () => {
+        await expect(
+          page.getByText("Lobby abgebrochen.", { exact: true }),
+        ).toBeVisible();
+        await expect(page.getByTestId("start-lobby")).toHaveCount(0);
+        await expect(page.getByTestId("create-match")).toBeEnabled();
+      };
+      await expectSetup();
+      const names = page.locator(
+        ".matchStartDecks .deckSlotTrigger .deckSlotName",
+      );
+      await expect(names).toHaveText([runnerDeckName, corpDeckName]);
+      for (const trigger of await page
+        .locator(".matchStartDecks .deckSlotTrigger")
+        .all()) {
+        await trigger.click();
+        await page
+          .locator(
+            '.deckSlotMenu:popover-open [data-deck-value^="standard_"]:enabled',
+          )
+          .last()
+          .click();
+      }
+      const selected = await names.allTextContents();
+      expect(selected).not.toEqual([runnerDeckName, corpDeckName]);
+      const advanced = page.getByTestId("advanced-match-options");
+      if ((await advanced.getAttribute("open")) === null)
+        await advanced.locator("summary").click();
+      await page.getByLabel("Deine Startseite").selectOption("corp");
+      await page.getByLabel("Countdown").selectOption("10");
+      await page
+        .getByTestId("trace-rules-profile")
+        .selectOption("classic_blind");
+      await page.getByTestId("create-match").click();
       await expect(page.getByTestId("join-link")).toBeVisible();
       const secondJoinUrl = await page.getByTestId("join-link").inputValue();
       expect(secondJoinUrl).not.toEqual(firstJoinUrl);
@@ -550,15 +685,34 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
         "desktop-lifecycle-host-waiting-after-leave",
       );
       await page.getByTestId("cancel-match").click();
+      await expectSetup();
+      await expect(names).toHaveText(selected);
+      await expect(page.getByLabel("Deine Startseite")).toHaveValue("corp");
+      await expect(page.getByLabel("Countdown")).toHaveValue("10");
+      await expect(page.getByTestId("trace-rules-profile")).toHaveValue(
+        "classic_blind",
+      );
+      await page.getByTestId("create-match").click();
+      const thirdJoinUrl = await page.getByTestId("join-link").inputValue();
+      await joinHumanVsHumanLobby(joiner.page, thirdJoinUrl);
+      await expect(page.getByTestId("ready-toggle")).toBeVisible();
+      await page.getByTestId("cancel-match").click();
+      await expectSetup();
+      await expect(names).toHaveText(selected);
       await expect(
-        page.getByRole("heading", { name: "Match abgebrochen" }),
+        joiner.page.getByText("Der Gastgeber hat die Lobby abgebrochen."),
       ).toBeVisible();
-      await page.getByTestId("discard-local-session").click();
-      await expect(page.getByTestId("setup-screen")).toBeVisible();
+      await expect(joiner.page.getByTestId("start-lobby")).toHaveCount(0);
+      await expect(joiner.page.getByTestId("create-match")).toBeVisible();
     } finally {
       await joiner.context.close();
     }
+  });
 
+  test("Lifecycle/Reconnect prüft Wiederverbinden und Aufgeben", async ({
+    page,
+  }) => {
+    await page.setViewportSize(VIEWPORTS.desktop);
     await createHumanVsAiGame(page, "v1-0-7-lifecycle-reconnect");
     await expect(page.getByTestId("active-game")).toBeVisible();
     await page.reload();
@@ -579,6 +733,43 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     await page.getByRole("button", { name: "Board ansehen" }).click();
     await page.getByRole("button", { name: "Startbildschirm" }).click();
     await expect(page.getByTestId("setup-screen")).toBeVisible();
+  });
+
+  test("Spielende auf dem Tablet behält das Board hinter dem Ergebnisfenster", async ({
+    page,
+  }) => {
+    await page.setViewportSize(VIEWPORTS.tablet);
+    await createHumanVsAiGame(page, "v1-0-7-ai-desktop", "runner");
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+      if (
+        /two children with the same key|maximum update depth/i.test(
+          message.text(),
+        )
+      )
+        errors.push(message.text());
+    });
+    const board = page.getByTestId("active-board");
+    const original = await board.evaluateHandle((element) => element);
+    await page.getByRole("button", { name: "Aufgeben", exact: true }).click();
+    await page
+      .getByRole("alertdialog", { name: "Spiel aufgeben?" })
+      .getByRole("button", { name: "Aufgeben" })
+      .click();
+
+    const result = page.getByRole("dialog");
+    await expect(
+      result.getByRole("button", { name: "Board ansehen" }),
+    ).toBeVisible();
+    await result.getByRole("button", { name: "Deckleistung" }).click();
+    await page.getByRole("button", { name: "Deckleistung schließen" }).click();
+    await result.getByRole("button", { name: "Board ansehen" }).click();
+    await expect(result).toBeHidden();
+    expect(
+      await board.evaluate((current, first) => current === first, original),
+    ).toBe(true);
+    expect(errors).toEqual([]);
   });
 
   test("bestätigt das Verlassen einer laufenden Matchserie im Ergebnisfenster", async ({

@@ -1,4 +1,4 @@
-import { testCardTitle } from "../../../tests/fixtures/card-title";
+import { chronicleCorpusTitles, testCardTitle } from "../../../tests/fixtures/card-title";
 import { createTranslator } from "use-intl/core";
 import { describe, expect, it } from "vitest";
 import type { PublicGameEvent, Side } from "@netgrid/shared";
@@ -53,8 +53,7 @@ function render(
             {
               ...row.context,
               cardPresentationsById: {
-                298: { title: testCardTitle(298, locale) },
-                537: { title: testCardTitle(537, locale) },
+                ...chronicleCorpusTitles(locale),
                 ...catalogs[row.catalog],
               },
               translate,

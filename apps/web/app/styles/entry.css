@@ -1,5 +1,6 @@
 /* Shared panels at the start screen and beside an active game. */
-.workspaceSurface {
+.workspaceSurface,
+.startLobbyPanel {
   --start-accent: #65e9ce;
   --start-highlight: #143f44;
   --start-panel: #0c202a;
@@ -9,7 +10,7 @@
   --start-action-text: #04242b;
 }
 
-:root[data-theme="white"] .workspaceSurface {
+:root[data-theme="white"] :is(.workspaceSurface, .startLobbyPanel) {
   --start-accent: #006a70;
   --start-highlight: #cdf6ee;
   --start-panel: #edf7f8;

@@ -175,6 +175,48 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "{card}: prevent +{amount} strength bonus ({count} {credits})",
   actionPostPassAllowStrength: "{card}: allow +{amount} strength bonus",
   actionAccessCard: "Access card",
+  accessWithServer: "Accessing {server}: {status}",
+  accessStealable: "You can steal this agenda now.",
+  accessSawArchive: "You viewed this card in Archives. Continue or end access.",
+  accessFreeSource: "Free trash",
+  accessCanFreeTrash: "{source}: You can trash this card for free, even if it normally has no trash cost.",
+  accessCanTrash: "You can trash this card or end access.",
+  accessCanContinue: "Access to this card is complete. You can move on to the next card.",
+  accessRdShown: "Card revealed from R&D.",
+  accessShown: "You can close this window after viewing the card.",
+  accessCannotTrash: "You don’t have enough credits to trash this card. You can end access.",
+  accessNoCost: "This card has no trash cost. You can end access.",
+  accessComplete: "This card has no trash cost. Access is complete.",
+  accessActorCorp: "The Corp",
+  accessActorRunner: "The Runner",
+  accessObservedAgenda: "{actor} can now steal this agenda.",
+  accessObservedArchives: "{actor} viewed this card in Archives.",
+  accessObservedTrash: "{actor} is deciding whether to trash this card or leave it in place.",
+  accessObservedDone: "{actor} viewed this card. Access is complete.",
+  accessStealCost: "{source}: Stealing this agenda costs an additional {amount} {credits}.",
+  accessCannotSteal: "You don’t have enough credits to steal this agenda.",
+  accessPay: "Pay {amount} {credits} because of {source}",
+  accessStealSource: "Steal cost",
+  accessAnd: "{first} and {last}",
+  accessNext: "Next card",
+  accessNextServer: "Next card from {server}",
+  accessStealServer: "Steal agenda from {server}",
+  accessPaySteal: "Pay & steal",
+  accessFreeTrashServer: "Trash from {server} for free",
+  accessFreeTrash: "Trash for free",
+  accessTrashServer: "Trash from {server}",
+  accessTrashResource: "Trash resource",
+  accessDontSteal: "Do not steal",
+  accessDontTrash: "Do not trash",
+  accessContinue: "Continue",
+  accessDeclineNext: "{choice} – next card",
+  accessDeclineEnd: "{choice} – end access",
+  accessEnd: "End access",
+  accessFinish: "Finish access",
+  accessInstallProgram: "Install {card} as a program",
+  accessDeclineInstall: "Do not install {card}",
+  accessProgramStatus: "You can install this agenda as a program.",
+  accessPaidSteal: "{payment} – {action}",
   actionFinishAccess: "Finish access",
   actionInstallDeckWithBits: "Install deck using {amount} deck-install bits",
   actionInstallDeckWithoutBits: "Install deck without deck-install bits",
@@ -816,7 +858,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Give up all accesses and gain {amount} {credits}",
   choicePromptCounterPrevention: "Prevent the virus counter?",
   choicePromptCrashDraw: "{card}: choose the drawn card",
-  choicePromptCreditLossSpend: "Choose the amount to pay for credit loss",
+  choicePromptCreditLossSpend:
+    "How many credits do you want to pay? The Corp loses that many credits.",
   choicePromptDamagePrevention: "Choose damage prevention",
   choicePromptTrashPrevention: "Choose trash prevention",
   choicePromptTrashPreventionTargets:
@@ -916,8 +959,31 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionTrashPublicUniqueResource: "Trash the installed resource {target}",
   actionRemoveRunnerHeapCard:
     "Remove {target} from the game from the Runner’s trash",
+  amountPromptTrashRd:
+    "How many cards do you want to trash face down from the top of R&D?",
+  amountPromptIncome: "Gain {amount} {credits} per card.",
+  amountPromptDamage:
+    "How much unpreventable brain damage do you want to take?",
+  amountPromptDamageIncome: "Gain {amount} {credits} per point of damage.",
+  amountPromptPump: "Gain X strength and forgo your next X actions. Choose X.",
+  amountPromptTags: "How many tags do you want to remove?",
+  amountPromptWithdraw: "How many credits do you want to take?",
+  amountPromptDeposit: "How many credits do you want to deposit?",
+  amountPromptTurns:
+    "For how many turns do you want 1 extra action each? Forfeit the next X credits you gain.",
+  amountPromptPartition:
+    "How many partition counters do you want to place? Each raises the trash cost by 1 credit.",
+  amountPromptHardware:
+    "How many non-cybernetic hardware cards do you want to trash?",
+  amountPromptKludge: "Rez this ICE for free and add how many Kludge counters?",
+  amountPromptRepair: "How much wear do you want to remove?",
+  amountPromptRezStrength: "What strength do you want to rez at?",
+  amountPromptRezTrace: "What strength and trace limit do you want to rez at?",
+  amountPromptRezCounters: "How many Deus counters do you want to rez with?",
+  amountPromptRezEnd:
+    "How many “End the run” subroutines do you want to rez with?",
   actionTrashRdForIncome:
-    "Trash {count} cards face down from R&D (+{credits} credits)",
+    "Trash {count} {cards} face down from R&D (+{credits} credits)",
   actionInstallIceInnermostWithOperation:
     "Install {card} (HQ card {position}) as the innermost ICE on {server}",
   choicePromptHardwareInstallBundle:
@@ -1347,6 +1413,48 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{card}: Stärke-Bonus +{amount} verhindern ({count} {credits})",
   actionPostPassAllowStrength: "{card}: Stärke-Bonus +{amount} zulassen",
   actionAccessCard: "Zugriff auf Karte",
+  accessWithServer: "{server}-Zugriff: {status}",
+  accessStealable: "Diese Agenda kann jetzt gestohlen werden.",
+  accessSawArchive: "Du hast diese Karte im Archiv gesehen. Du kannst weiter zugreifen oder den Zugriff abschließen.",
+  accessFreeSource: "Gratis trashen",
+  accessCanFreeTrash: "{source}: Du kannst diese Karte kostenlos trashen, auch wenn sie normalerweise keine Trashkosten hat.",
+  accessCanTrash: "Du kannst diese Karte jetzt trashen oder den Zugriff abschließen.",
+  accessCanContinue: "Der Zugriff auf diese Karte ist abgeschlossen. Du kannst direkt zur nächsten Karte weitergehen.",
+  accessRdShown: "Angezeigte Karte aus F&E.",
+  accessShown: "Angezeigte Karte. Du kannst das Fenster schließen.",
+  accessCannotTrash: "Du hast aktuell nicht genug Credits, um die Trashkosten zu bezahlen. Du kannst den Zugriff abschließen.",
+  accessNoCost: "Diese Karte hat keine Trashkosten. Du kannst den Zugriff abschließen.",
+  accessComplete: "Diese Karte hat keine Trashkosten. Der Zugriff ist abgeschlossen.",
+  accessActorCorp: "Die Korp",
+  accessActorRunner: "Der Runner",
+  accessObservedAgenda: "{actor} kann diese Agenda jetzt stehlen.",
+  accessObservedArchives: "{actor} hat diese Karte im Archiv gesehen.",
+  accessObservedTrash: "{actor} entscheidet jetzt, ob diese Karte getrasht oder liegen gelassen wird.",
+  accessObservedDone: "{actor} hat diese Karte gesehen. Der Zugriff ist abgeschlossen.",
+  accessStealCost: "{source}: {amount} {credits} zusätzliche Stehlkosten.",
+  accessCannotSteal: "Du hast nicht genug Credits, um diese Agenda zu stehlen.",
+  accessPay: "{amount} {credits} wegen {source} bezahlen",
+  accessStealSource: "Stehlkosten",
+  accessAnd: "{first} und {last}",
+  accessNext: "Nächste Karte",
+  accessNextServer: "Nächste {server}-Karte",
+  accessStealServer: "Agenda aus {server} stehlen",
+  accessPaySteal: "Zahlen & stehlen",
+  accessFreeTrashServer: "Kostenlos aus {server} trashen",
+  accessFreeTrash: "Kostenlos trashen",
+  accessTrashServer: "Aus {server} trashen",
+  accessTrashResource: "Resource trashen",
+  accessDontSteal: "Nicht stehlen",
+  accessDontTrash: "Nicht trashen",
+  accessContinue: "Weiter",
+  accessDeclineNext: "{choice} – nächste Karte",
+  accessDeclineEnd: "{choice} – Zugriff beenden",
+  accessEnd: "Zugriff beenden",
+  accessFinish: "Zugriff abschließen",
+  accessInstallProgram: "{card} als Programm installieren",
+  accessDeclineInstall: "{card} nicht installieren",
+  accessProgramStatus: "Du kannst diese Agenda als Programm installieren.",
+  accessPaidSteal: "{payment} und {action}",
   actionFinishAccess: "Zugriff abschließen",
   actionInstallDeckWithBits:
     "Deck mit {amount} Deck-Installations-Bits installieren",
@@ -2011,7 +2119,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Auf alle Zugriffe verzichten und {amount} {credits} erhalten",
   choicePromptCounterPrevention: "Virus-Counter vermeiden?",
   choicePromptCrashDraw: "{card}: gezogene Karte wählen",
-  choicePromptCreditLossSpend: "Betrag für den Credit-Verlust wählen",
+  choicePromptCreditLossSpend:
+    "Wie viele Credits zahlen? Die Korp verliert genauso viele.",
   choicePromptDamagePrevention: "Schadensverhinderung wählen",
   choicePromptTrashPrevention: "Trashverhinderung wählen",
   choicePromptTrashPreventionTargets:
@@ -2115,8 +2224,29 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionTrashPublicUniqueResource: "Installierte Ressource {target} trashen",
   actionRemoveRunnerHeapCard:
     "{target} aus der Runner-Ablage aus dem Spiel entfernen",
+  amountPromptTrashRd: "Wie viele Karten von oben aus F&E verdeckt trashen?",
+  amountPromptIncome: "Du erhältst {amount} {credits} pro Karte.",
+  amountPromptDamage: "Wie viel unverhinderbaren Hirnschaden nehmen?",
+  amountPromptDamageIncome: "Du erhältst {amount} {credits} pro Schadenspunkt.",
+  amountPromptPump:
+    "Um wie viel die Stärke erhöhen? Du setzt genauso viele der nächsten Aktionen aus.",
+  amountPromptTags: "Wie viele Tags entfernen?",
+  amountPromptWithdraw: "Wie viele Credits entnehmen?",
+  amountPromptDeposit: "Wie viele Credits einlagern?",
+  amountPromptTurns:
+    "Für wie viele Züge je 1 zusätzliche Aktion erhalten? Du verzichtest auf genauso viele Credits.",
+  amountPromptPartition:
+    "Wie viele Partitionsmarker legen? Jeder erhöht die Trashkosten um 1 Credit.",
+  amountPromptHardware: "Wie viele Hardwarekarten außer Cybernetik trashen?",
+  amountPromptKludge:
+    "ICE kostenlos rezzen und wie viele Kludge-Marker darauflegen?",
+  amountPromptRepair: "Wie viele Verschleißmarker entfernen?",
+  amountPromptRezStrength: "Mit welcher Stärke rezzen?",
+  amountPromptRezTrace: "Mit welcher Stärke und welchem Trace-Limit rezzen?",
+  amountPromptRezCounters: "Mit wie vielen Deus-Markern rezzen?",
+  amountPromptRezEnd: "Mit wie vielen „Beende den Run“-Subroutinen rezzen?",
   actionTrashRdForIncome:
-    "{count} Karten verdeckt von F&E trashen (+{credits} Credits)",
+    "{count} {cards} verdeckt von F&E trashen (+{credits} Credits)",
   actionInstallIceInnermostWithOperation:
     "{card} (HQ-Karte {position}) als innerstes ICE an {server} installieren",
   choicePromptHardwareInstallBundle:
@@ -2183,7 +2313,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{card} spielen (HQ-Position {position}, {credits} Credits), Trace {trace}",
   choicePromptPrintedSubroutineMode: "Subroutine {number} · Modus wählen",
   actionRootSupportInstall:
-    "Verschrotten, um einen Sysop aus dem HQ zu installieren und zu rezzen",
+    "Trashen, um einen Sysop aus dem HQ zu installieren und zu rezzen",
   actionRootSupportMove:
     "{card} (Position {position}) derezzen und von {from} nach {to} verschieben",
   choicePromptCriticalPath: "Eine Karte aus F&E wählen und den Rest mischen.",
@@ -2198,7 +2328,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceMulticompileAdd:
     "{card} (HQ {position}) → {server}: {amount} {credits}",
   choicePromptRootSupportInstall:
-    "Die Quelle verschrotten, um einen Sysop aus dem HQ zu installieren und zu rezzen?",
+    "Die Quelle trashen, um einen Sysop aus dem HQ zu installieren und zu rezzen?",
   choicePromptRootSupportRez: "Den verschobenen Sysop rezzen?",
   choiceRootSupportInstall:
     "{card} (HQ {position}) → {server}: für {amount} {credits} installieren und rezzen",
@@ -2411,7 +2541,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptCorpRunStartSelfMove:
     "Déplacer votre glace au début de ce piratage ?",
   choicePromptCorpSwappedIceRez:
-    "Activer l’une des glaces échangées à son coût normal ?",
+    "Rezzer l’une des glaces échangées à son coût normal ?",
   choicePromptCorpFortAdvance:
     "Payer 1 crédit pour avancer une carte dans ce fort ?",
   choicePromptBadPublicityTradeAmount:
@@ -2520,7 +2650,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceMurphyProgramCounterTarget:
     "Choisissez un programme installé pour y placer un marqueur Murphy.",
   counterMurphyMarker: "Marqueur Murphy",
-  actionRemoveRipCounter: "Retirer 1 marqueur RIP de {target}",
+  actionRemoveRipCounter: "Retirer 1 pion RIP de {target}",
   actionRequiredInstallRun: "Exécution obligatoire sur {server}",
   actionRequiredInstallRunUnavailable:
     "Aucune cible légale pour l’exécution obligatoire",
@@ -2538,12 +2668,12 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionPostPassReturnIceGain: "{card} : reprendre en HQ (+{count} {credits})",
   actionPostPassPayCredits: "{card} : payer {count} {credits}",
   actionPostPassPayTax: "Payer les frais de passage ({count} {credits})",
-  strengthCounterPuzzleOne: "marqueur Puzzle",
-  strengthCounterAcidOne: "marqueur Acide",
-  strengthCounterLeechOne: "marqueur Sangsue",
-  strengthCounterPuzzle: "marqueurs Puzzle",
-  strengthCounterAcid: "marqueurs Acide",
-  strengthCounterLeech: "marqueurs Sangsue",
+  strengthCounterPuzzleOne: "pion Puzzle",
+  strengthCounterAcidOne: "pion Acide",
+  strengthCounterLeechOne: "pion Sangsue",
+  strengthCounterPuzzle: "pions Puzzle",
+  strengthCounterAcid: "pions Acide",
+  strengthCounterLeech: "pions Sangsue",
   actionStrengthCounterTarget: "Choisir {target} pour {amount} {counter}",
   actionStrengthCounterAccept: "Placer {amount} {counter} sur {target}",
   actionStrengthCounterPay: "Payer {price} crédits pour protéger {target}",
@@ -2556,6 +2686,48 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "{card} : empêcher le bonus de force +{amount} ({count} {credits})",
   actionPostPassAllowStrength: "{card} : autoriser le bonus de force +{amount}",
   actionAccessCard: "Accéder à la carte",
+  accessWithServer: "Accès – {server} : {status}",
+  accessStealable: "Vous pouvez voler ce projet maintenant.",
+  accessSawArchive: "Vous avez vu cette carte dans les Archives. Vous pouvez poursuivre ou terminer l’accès.",
+  accessFreeSource: "Effacement gratuit",
+  accessCanFreeTrash: "{source} : vous pouvez effacer cette carte gratuitement, même si elle n’a normalement pas de coût d’effacement.",
+  accessCanTrash: "Vous pouvez effacer cette carte ou terminer l’accès.",
+  accessCanContinue: "L’accès à cette carte est terminé. Vous pouvez passer à la carte suivante.",
+  accessRdShown: "Carte révélée depuis la R&D.",
+  accessShown: "Vous pouvez fermer cette fenêtre après avoir consulté la carte.",
+  accessCannotTrash: "Vous n’avez pas assez de crédits pour effacer cette carte. Vous pouvez terminer l’accès.",
+  accessNoCost: "Cette carte n’a pas de coût d’effacement. Vous pouvez terminer l’accès.",
+  accessComplete: "Cette carte n’a pas de coût d’effacement. L’accès est terminé.",
+  accessActorCorp: "La Corpo",
+  accessActorRunner: "Le Runner",
+  accessObservedAgenda: "{actor} peut maintenant voler ce projet.",
+  accessObservedArchives: "{actor} a vu cette carte dans les Archives.",
+  accessObservedTrash: "{actor} décide d’effacer cette carte ou de la laisser en place.",
+  accessObservedDone: "{actor} a vu cette carte. L’accès est terminé.",
+  accessStealCost: "{source} : voler ce projet coûte {amount} {credits} de plus.",
+  accessCannotSteal: "Vous n’avez pas assez de crédits pour voler ce projet.",
+  accessPay: "Payer {amount} {credits} à cause de {source}",
+  accessStealSource: "Coût du vol",
+  accessAnd: "{first} et {last}",
+  accessNext: "Carte suivante",
+  accessNextServer: "Carte suivante – {server}",
+  accessStealServer: "Voler le projet – {server}",
+  accessPaySteal: "Payer et voler",
+  accessFreeTrashServer: "Effacer gratuitement – {server}",
+  accessFreeTrash: "Effacer gratuitement",
+  accessTrashServer: "Effacer – {server}",
+  accessTrashResource: "Effacer la ressource",
+  accessDontSteal: "Ne pas voler",
+  accessDontTrash: "Ne pas effacer",
+  accessContinue: "Continuer",
+  accessDeclineNext: "{choice} – carte suivante",
+  accessDeclineEnd: "{choice} – terminer l’accès",
+  accessEnd: "Terminer l’accès",
+  accessFinish: "Terminer l’accès",
+  accessInstallProgram: "Installer {card} comme programme",
+  accessDeclineInstall: "Ne pas installer {card}",
+  accessProgramStatus: "Vous pouvez installer ce projet comme programme.",
+  accessPaidSteal: "{payment} – {action}",
   actionFinishAccess: "Terminer l'accès",
   actionInstallDeckWithBits:
     "Installer le deck avec {amount} bits d’installation de deck",
@@ -2768,20 +2940,20 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipTerm:
     "Marqueurs Terme : {amount}. Contrat de location-vente en place autant que le coût d’activation de la glace. Au début de son tour, la Corpo perd 2 crédits et retire un marqueur si elle a au moins 2 crédits. Sinon, ajoutez-en un.",
   badgeDeus: "Deus",
-  tooltipDeus: "Retirez un marqueur Deus après chaque rencontre.",
+  tooltipDeus: "Retirez un pion Deus après chaque rencontre.",
   badgeKludge: "Kludge",
   tooltipKludge:
     "Marqueurs Kludge : {amount}. Montage de secours en place un par crédit payé pour X. Retirez-en un au début de chaque tour de la Corpo. Effacez cette glace au retrait du dernier marqueur.",
-  actionSpendLdlCounter: "Dépenser un marqueur LDL : gagner 1 crédit",
+  actionSpendLdlCounter: "Dépenser un pion LDL : gagner 1 crédit",
   badgeBug: "Bug",
   tooltipBug:
-    "Marqueurs Bug : {amount}. À partir de 2, la Corpo ne peut pas activer cette glace. Une purge virale les retire.",
+    "Pions Bug : {amount}. À partir de 2, la Corpo ne peut pas rezzer cette glace. Une purge virale les retire.",
   badgeLdl: "LDL",
   tooltipLdl:
-    "Marqueurs LDL : {amount}. Chaque marqueur dépensé rapporte un crédit libre.",
+    "Pions LDL : {amount}. Chaque pion dépensé rapporte un crédit libre.",
   choiceRunStartCounterRez:
-    "Activer le routeur LDL au début du piratage pour {credits} ?",
-  choiceRunStartCounterPay: "Payer {credits} et activer",
+    "Rezzer Routeur LDL au début du piratage pour {credits} ?",
+  choiceRunStartCounterPay: "Payer {credits} et rezzer",
   choiceRunCounterBypassAllocate:
     "Dépenser des marqueurs Virus pour préparer des contournements pendant cette intrusion ?",
   choiceRunCounterBypassApproach: "Contourner la glace dont vous approchez ?",
@@ -2789,11 +2961,11 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceRunCounterBypassSpend: "Dépenser {amount} marqueurs Virus",
   choiceRunCounterBypassUse: "Contourner cette glace",
   choiceRunCounterBypassContinue: "Poursuivre normalement",
-  choiceRunStartCounterDecline: "Ne pas activer",
-  actionSpendQualityCounter: "Dépenser un marqueur qualité : gagner 1 crédit",
+  choiceRunStartCounterDecline: "Ne pas rezzer",
+  actionSpendQualityCounter: "Dépenser un pion Qualité : gagner 1 crédit",
   badgeQuality: "Qualité",
   tooltipQuality:
-    "Marqueurs qualité : {amount}. Dépensez un marqueur pour un crédit libre. Remplacez-le au début du prochain tour de la Corpo.",
+    "Pions Qualité : {amount}. Dépensez un pion pour un crédit libre. Remplacez-le au début du prochain tour de la Corpo.",
   badgeDrip: "Drip",
   tooltipDrip:
     "Marqueurs Drip : {amount}. Au début du tour du Runner, Perfusion de Lucidrine™ ajoute un marqueur et accorde une action. S’il y en a déjà deux, retirez les deux à la place et le Runner subit 1 dégât cérébral inévitable.",
@@ -2833,7 +3005,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionStrengthMarkerCentralRun:
     "{source} : pirater {server} (pion −1 de force sur {breaker})",
   choiceAccessedIceInstallation:
-    "Choisissez une glace effectivement accédée et un fort. La Corpo installe et active gratuitement cette glace en position extérieure.",
+    "Choisissez une glace à laquelle vous venez d’accéder et un fort. La Corpo installe et rezze gratuitement cette glace en position extérieure.",
   choiceAccessedIceFort: "{ice} → {fort} (gratuit)",
   tooltipCam:
     "La Corpo a {amount} pion(s) Caméra. Chaque exemplaire actif de ce programme en ajoute un après un piratage réussi des Archives. À partir de trois, les cartes défaussées du HQ vont face visible aux Archives. Une purge retire tous les pions Virus et prive la Corpo de ses trois prochaines actions.",
@@ -2857,10 +3029,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipVariableSubtype:
     "{card} est actuellement activée en tant que {current}. Sous-types imprimés : {printed}.",
   statusRunProhibitedByDestinationLock:
-    "{source} : le Runner ne peut pirater que le fort qui porte le marqueur Bocal.",
+    "{source} : le Runner ne peut pirater que le fort qui porte le pion Bocal.",
   badgeJar: "Bocal",
   tooltipJar:
-    "Marqueur Bocal : seul ce fort peut être piraté jusqu’à un piratage réussi ici.",
+    "Pion Bocal : seul ce fort peut être piraté jusqu’à un piratage réussi ici.",
   statusRunProhibitedUntilTurnEnd:
     "{source} : aucun nouveau piratage de ce fort jusqu’à la fin du tour. Le piratage en cours continue.",
   statusRunProhibited:
@@ -2898,22 +3070,22 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceMulligan: "Faire un mulligan",
   choiceSkip: "Passer",
   choiceDone: "Terminé",
-  choiceConnectionUpkeepTag: "Recevoir une balise",
-  choiceConnectionUpkeepTrash: "Détruire {card}",
+  choiceConnectionUpkeepTag: "Recevoir un tag",
+  choiceConnectionUpkeepTrash: "Effacer {card}",
   choiceConnectionUpkeepPrompt:
-    "Détruisez un contact installé ou recevez une balise. Gagnez ensuite un crédit par paire de contacts installés.",
+    "Effacez un Contact installé ou recevez un tag. Gagnez ensuite un crédit par paire de Contacts installés.",
   actionStoredAccessTrashBank:
-    "Préparer une intrusion au QG ou en R&D (taille de main permanente −2)",
+    "Préparer un piratage du HQ ou de la R&D (taille de main permanente −2)",
   actionStoredAccessTrashRedraw:
     "Mélanger la main à la pile et piocher deux cartes",
   actionStoredAccessTrashRun:
-    "Utiliser l’action préparée pour une intrusion sur {server}",
+    "Utiliser l’action préparée pour un piratage sur {server}",
   actionStoredAccessTrashCurrent:
-    "Détruire gratuitement la carte stockée actuellement consultée",
+    "Effacer gratuitement la carte stockée actuellement consultée",
   actionDistinctFortProgramme:
-    "Préparer des intrusions sur trois forts distincts",
+    "Préparer des piratages sur trois forts distincts",
   actionDistinctFortProgrammeForfeit:
-    "Abandonner les intrusions restantes impossibles",
+    "Abandonner les piratages restants impossibles",
   choicePass: "Passer",
   choicePreventDamagePaid:
     "{card} : payer {credits} {creditUnit} pour prévenir {amount} dégâts",
@@ -2968,14 +3140,14 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptDamageControlInstall:
     "Choisissez la prochaine installation depuis le QG. Restantes : {remaining}.",
   choicePromptSelectiveVirusRemoval:
-    "Choisissez jusqu’à deux marqueurs Virus distincts.",
+    "Choisissez jusqu’à deux pions Virus distincts.",
   choiceSelectiveVirusIceLocation:
     "{location} · position de la glace {position}",
-  choiceSelectiveVirusCounter: "{location} · marqueur Virus {number} {name}",
+  choiceSelectiveVirusCounter: "{location} · pion Virus {number} {name}",
   actionBankHardwareTrashRun:
     "Effacer {hardware} pour gagner une action de piratage",
   actionSpendHardwareTrashRun:
-    "Pirater {server} (action réservée ; sous-routines de dégâts incassables sauf traques)",
+    "Pirater {server} (action réservée ; neutralisation des routines de dégâts interdite, sauf pour les routines de Trace)",
   actionHardwareCostTarget: "un matériel",
   actionMandatoryRunOnly: "{source} : piratage obligatoire sur {server}",
   actionSelectiveVirusAtTurnStart:
@@ -3070,7 +3242,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionTrashSourceAndGain: "Effacer cette carte : gagner {amount} {credits}",
   choicePromptGenericSelectCards: "Choisir des cartes",
   choicePromptTrashRipMarkedPrograms:
-    "Choisissez les programmes installés avec des marqueurs RIP à effacer ({count})",
+    "Choisissez les programmes installés avec des pions RIP à effacer ({count})",
   choicePromptTrashOwnInstalledCards:
     "Choisissez {count} de vos cartes installées à effacer",
   choicePromptUniqueCleanup:
@@ -3230,7 +3402,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptCounterPrevention: "Éviter le pion Virus ?",
   choicePromptCrashDraw: "{card} : choisir la carte piochée",
   choicePromptCreditLossSpend:
-    "Choisir le montant à payer pour la perte de crédits",
+    "Combien de crédits voulez-vous payer ? La Corpo en perd autant.",
   choicePromptDamagePrevention: "Choisir la prévention des dégâts",
   choicePromptTrashPrevention: "Choisir la prévention de destruction",
   choicePromptTrashPreventionTargets:
@@ -3337,8 +3509,35 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionTrashPublicUniqueResource: "Effacer la ressource installée {target}",
   actionRemoveRunnerHeapCard:
     "Retirer {target} de la partie depuis la défausse du Runner",
+  amountPromptTrashRd:
+    "Combien de cartes du dessus de R&D voulez-vous effacer face cachée ?",
+  amountPromptIncome: "Gagnez {amount} {credits} par carte.",
+  amountPromptDamage:
+    "Combien de dégâts neuro irréductibles voulez-vous subir ?",
+  amountPromptDamageIncome: "Gagnez {amount} {credits} par point de dégâts.",
+  amountPromptPump:
+    "Gagnez X en force et renoncez à vos X prochaines actions. Choisissez X.",
+  amountPromptTags: "Combien de tags voulez-vous retirer ?",
+  amountPromptWithdraw: "Combien de crédits voulez-vous retirer ?",
+  amountPromptDeposit: "Combien de crédits voulez-vous déposer ?",
+  amountPromptTurns:
+    "Pendant combien de tours voulez-vous 1 action supplémentaire par tour ? Renoncez aux X prochains crédits gagnés.",
+  amountPromptPartition:
+    "Combien de pions Partition voulez-vous placer ? Chacun augmente le coût d’effacement de 1 crédit.",
+  amountPromptHardware:
+    "Combien de matériels hors implants cybernétiques voulez-vous effacer ?",
+  amountPromptKludge:
+    "Activer cette glace gratuitement et y placer combien de marqueurs Kludge ?",
+  amountPromptRepair: "Combien de marqueurs de tension voulez-vous retirer ?",
+  amountPromptRezStrength: "Avec quelle force voulez-vous activer la glace ?",
+  amountPromptRezTrace:
+    "Avec quelle force et quelle limite de traque voulez-vous activer la glace ?",
+  amountPromptRezCounters:
+    "Avec combien de pions Deus voulez-vous rezzer cette glace ?",
+  amountPromptRezEnd:
+    "Avec combien de routines « Mettre fin au piratage » voulez-vous activer la glace ?",
   actionTrashRdForIncome:
-    "Effacer {count} cartes de R&D face cachée (+{credits} crédits)",
+    "Effacer {count} {cards} de R&D face cachée (+{credits} crédits)",
   actionInstallIceInnermostWithOperation:
     "Installer {card} (carte {position} du QG) au plus près de {server}",
   choicePromptHardwareInstallBundle:
@@ -3405,40 +3604,40 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptPaidBreakCountertrace:
     "Réagir à l’activation payée du brise-glace ?",
   choicePaidBreakCountertracePlay:
-    "Jouer {card} (position {position} du QG, {credits} crédits), traque {trace}",
+    "Jouer {card} (position {position} du HQ, {credits} crédits), Trace {trace}",
   choicePromptPrintedSubroutineMode: "Sous-routine {number} · Choisir un mode",
   actionRootSupportInstall:
-    "Détruire pour installer et activer un Sysop depuis le QG",
+    "Effacer pour installer et rezzer un Sysop depuis le HQ",
   actionRootSupportMove:
-    "Désactiver et déplacer {card} (position {position}) de {from} vers {to}",
+    "Dérezzer et déplacer {card} (position {position}) de {from} vers {to}",
   choicePromptCriticalPath: "Choisir une carte de R&D et mélanger le reste.",
-  choiceCriticalPathTake: "Ajouter {card} au QG",
+  choiceCriticalPathTake: "Ajouter {card} au HQ",
   actionCriticalPathClick:
-    "Fouiller R&D : 1 action + 2 crédits ; aussi 1 point de projet, une défausse aléatoire du QG et une limite de main réduite de 1",
+    "Fouiller R&D : 1 action + 2 crédits ; aussi 1 point d’Agenda, une défausse aléatoire du HQ et une limite de main réduite de 1",
   actionCriticalPathCredits:
-    "Fouiller R&D : 6 crédits ; aussi 1 point de projet, une défausse aléatoire du QG et une limite de main réduite de 1",
+    "Fouiller R&D : 6 crédits ; aussi 1 point d’Agenda, une défausse aléatoire du HQ et une limite de main réduite de 1",
   choicePromptMulticompile:
-    "Planifier jusqu’à cinq copies du QG de même nom à installer et à activer.",
+    "Planifier jusqu’à cinq copies du HQ de même nom à installer et à rezzer.",
   choiceMulticompileCommit:
-    "Confirmer l’installation et l’activation ({count})",
+    "Confirmer l’installation et le rez ({count})",
   choiceMulticompileAdd:
-    "{card} (QG {position}) → {server} : {amount} {credits}",
+    "{card} (HQ {position}) → {server} : {amount} {credits}",
   choicePromptRootSupportInstall:
-    "Détruire la source pour installer et activer un Sysop depuis le QG ?",
-  choicePromptRootSupportRez: "Activer le Sysop déplacé ?",
+    "Effacer cette carte pour installer et rezzer un Sysop depuis le HQ ?",
+  choicePromptRootSupportRez: "Rezzer le Sysop déplacé ?",
   choiceRootSupportInstall:
-    "{card} (QG {position}) → {server} : installer et activer pour {amount} {credits}",
-  choiceRootSupportRez: "Activer pour {amount} {credits}",
+    "{card} (HQ {position}) → {server} : installer et rezzer pour {amount} {credits}",
+  choiceRootSupportRez: "Rezzer pour {amount} {credits}",
   choicePromptCorpPaidRunSubroutine: "Payer pour résoudre cette routine ?",
   choicePromptRunnerBadPublicity:
     "Réagir avant que la Corpo ne reçoive de la mauvaise publicité ?",
   choiceRunnerBadPublicityRez:
-    "Activer {card} dans {server} pour {amount} {credits}",
+    "Rezzer {card} dans {server} pour {amount} {credits}",
   choiceRunnerBadPublicityPrevent:
-    "Payer {amount} {credits} et détruire {sysop} pour prévenir la mauvaise publicité",
+    "Payer {amount} {credits} et effacer {sysop} pour prévenir la mauvaise publicité",
   choicePromptRunnerRandomFortOrJackOut:
-    "Se déconnecter ou poursuivre sur une autre forteresse tirée au sort ?",
-  choiceRandomOtherFort: "Poursuivre sur une autre forteresse tirée au sort",
+    "Se déconnecter ou poursuivre sur un autre fort tiré au sort ?",
+  choiceRandomOtherFort: "Poursuivre sur un autre fort tiré au sort",
   choicePromptPrintedSubroutinePayment:
     "Payer le coût choisi ou terminer le piratage",
   choiceContinueTrace: "Conserver la source ; poursuivre la traque normalement",
@@ -3470,7 +3669,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "{card} : continuer le piratage depuis la glace désignée ou se déconnecter ?",
   choicePayOneCredit: "Payer 1 crédit",
   choiceTakeOneTag: "Prendre 1 tag",
-  choiceRezCardForCredits: "Activer {card} pour {amount} {credits}",
+  choiceRezCardForCredits: "Rezzer {card} pour {amount} {credits}",
   choicePayCredits: "Payer {amount} {credits}",
   choiceUseAbility: "Utiliser la capacité",
   choiceUseAbilityAndTrashSource: "Utiliser la capacité et effacer la source",

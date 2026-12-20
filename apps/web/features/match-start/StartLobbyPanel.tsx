@@ -1,19 +1,24 @@
 import { LobbyBadges } from "./LobbyControls";
-import { PlayerIdentity } from "../account/PlayerPortrait";
+import { PlayerPortrait } from "../account/PlayerPortrait";
 import {
+  Check,
+  CheckCheck,
+  CircleCheck,
+  Clock3,
+  Undo2,
+  UserRound,
+  UserRoundPlus,
+  WifiOff,
   ChevronUp,
   ChevronDown,
   Clipboard,
+  Link2,
   CopyPlus,
   RotateCcw,
   Trash2,
   X,
 } from "lucide-react";
-import {
-  RULES_FORMAT_IDS,
-  RULES_FORMAT_PRESENTATION,
-  type RulesFormatId,
-} from "@netgrid/shared";
+import { RULES_FORMAT_PRESENTATION } from "@netgrid/shared";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import type {
@@ -50,7 +55,6 @@ export function WaitTime({ createdAt }: { createdAt: string }) {
 export function StartLobbyPanel({
   practiceAction,
   entryTab = "play",
-  onRulesFormat,
   lobby,
   joinUrl,
   chatText,
@@ -61,14 +65,15 @@ export function StartLobbyPanel({
   onLeaveMatch,
   onRecreate,
   onDiscardLocal,
-  onReturnToSetup,
   onChatText,
   onSendChat,
   onCopyJoinLink,
+  onRenewJoinLink,
+  renewingLink,
+  onReconnect,
 }: {
   practiceAction?: import("react").ReactNode;
   entryTab?: string;
-  onRulesFormat(id: RulesFormatId): void;
   lobby: LobbyClientPayload;
   joinUrl?: string | undefined;
   chatText: string;
@@ -79,10 +84,12 @@ export function StartLobbyPanel({
   onLeaveMatch: () => void;
   onRecreate: () => void;
   onDiscardLocal: () => void;
-  onReturnToSetup: () => void;
   onChatText: (value: string) => void;
   onSendChat: () => void;
-  onCopyJoinLink: () => void;
+  onCopyJoinLink: (url: string) => void;
+  onRenewJoinLink: () => void;
+  renewingLink: boolean;
+  onReconnect?: () => void;
 }) {
   const locale = useLocale();
   const t = useTranslations("MatchStart.lobby");
@@ -144,7 +151,6 @@ export function StartLobbyPanel({
   const selfReady = self?.ready ?? false;
   const countdownActive =
     lobby.matchStatus === "countdown" && Boolean(start?.countdownEndsAt);
-  const opponentReady = opponent?.ready ?? false;
   const terminal =
     isInvalidatingTerminalStatus(lobby.matchStatus) ||
     lobby.matchStatus === "forfeited" ||
@@ -154,17 +160,26 @@ export function StartLobbyPanel({
     start &&
     (lobby.matchStatus === "ready_check" || lobby.matchStatus === "countdown"),
   );
-  const showJoinLink = Boolean(
-    joinUrl &&
-    !lobby.isPublic &&
-    !terminal &&
-    (lobby.pendingDeckHandshake || lobby.matchStatus === "pending"),
-  );
+  const canInvite = isHost && !lobby.isPublic && lobby.matchStatus === "pending";
   const opponentName =
     lobby.opponentStatus.displayName ??
     (opponent?.connected ? opponent.displayName : t("waitingForOpponent"));
   const [collapsed, setCollapsed] = useState(entryTab !== "play");
   const accessT = useTranslations("MatchStart.access");
+  const gameT = useTranslations("Board.page");
+  const reconnectButton =
+    !terminal && connection === "offline" && onReconnect ? (
+      <button
+        className="button primary"
+        type="button"
+        onClick={onReconnect}
+        data-manual-reconnect
+        data-testid="lobby-reconnect"
+      >
+        <RotateCcw size={15} />
+        {gameT("reconnect")}
+      </button>
+    ) : null;
   const formatLabel = start
     ? start.matchFormat === "two_game_side_swap"
       ? t("matchSeries", { count: start.seriesGamesPlanned ?? 0 })
@@ -186,7 +201,7 @@ export function StartLobbyPanel({
   useEffect(() => {
     const element = chatMessagesRef.current;
     if (element) element.scrollTop = element.scrollHeight;
-  }, [start?.chatMessages.length, collapsed]);
+  }, [start?.chatMessages.at(-1)?.id, collapsed]);
   useEffect(() => {
     if (!countdownActive || !start?.countdownEndsAt) return;
     setCountdownNowMs(Date.now());
@@ -214,6 +229,7 @@ export function StartLobbyPanel({
             : t("waitingForOpponent")}
         </strong>
         {formatLabel && <span>{formatLabel}</span>}
+        {reconnectButton}
         {practiceAction}
         {!canUseReadiness && start?.createdAt && (
           <WaitTime createdAt={start.createdAt} />
@@ -251,9 +267,14 @@ export function StartLobbyPanel({
       ) : null}
       <div className="startLobbyHeader">
         <div>
-          <p className="eyebrow">
-            {terminal ? t("terminalStatus") : t("readyLobby")}
-          </p>
+          <div className="lobbyHeading">
+            <p className="eyebrow">
+              {terminal ? t("terminalStatus") : t("readyLobby")}
+            </p>
+            {!terminal && start?.lobbyOptions && (
+              <LobbyBadges options={start.lobbyOptions} />
+            )}
+          </div>
           <h2>
             {terminal
               ? terminalTitle(
@@ -271,6 +292,7 @@ export function StartLobbyPanel({
           </p>
         </div>
         <div className="startLobbyHeaderActions">
+          {reconnectButton}
           {!terminal && !countdownActive && (
             <button
               className="button subtle"
@@ -289,7 +311,7 @@ export function StartLobbyPanel({
                 ? t("youConnecting")
                 : t("youOffline")}
           </span>
-          {terminal ? (
+          {terminal && (
             <>
               <button
                 className="button primary"
@@ -310,22 +332,10 @@ export function StartLobbyPanel({
                 {t("discard")}
               </button>
             </>
-          ) : (
-            <button
-              className="button subtle"
-              onClick={onReturnToSetup}
-              type="button"
-            >
-              <RotateCcw size={15} />
-              {t("backToSelection")}
-            </button>
           )}
         </div>
       </div>
-      {!terminal && start?.lobbyOptions && (
-        <LobbyBadges options={start.lobbyOptions} />
-      )}
-      {showJoinLink ? (
+      {canInvite && joinUrl ? (
         <div className="joinLinkRow">
           <input
             value={joinUrl}
@@ -333,10 +343,31 @@ export function StartLobbyPanel({
             aria-label={t("joinLink")}
             data-testid="join-link"
           />
-          <button className="button" onClick={onCopyJoinLink} type="button">
+          <button
+            className="button"
+            onClick={() => onCopyJoinLink(joinUrl)}
+            type="button"
+          >
             <Clipboard size={15} />
             {t("copyJoinLink")}
           </button>
+        </div>
+      ) : canInvite ? (
+        <div className="lobbyActions">
+          <button
+            className="button primary"
+            type="button"
+            onClick={onRenewJoinLink}
+            disabled={connection !== "online" || renewingLink}
+            aria-describedby="renew-invitation-hint"
+            data-testid="renew-invitation"
+          >
+            <Link2 size={16} aria-hidden="true" />
+            {t(renewingLink ? "renewingJoinLink" : "renewJoinLink")}
+          </button>
+          <span id="renew-invitation-hint" className="muted">
+            {t("renewJoinLinkHint")}
+          </span>
         </div>
       ) : null}
       {terminal ? (
@@ -346,24 +377,10 @@ export function StartLobbyPanel({
       ) : start ? (
         <>
           <div className="lobbyFacts">
-            <label>
-              {t("rulesFormat")}{" "}
-              <select
-                aria-label={t("rulesFormat")}
-                value={start.rulesFormatId}
-                disabled={!isHost || connection !== "online"}
-                onChange={(event) =>
-                  onRulesFormat(event.target.value as RulesFormatId)
-                }
-              >
-                {RULES_FORMAT_IDS.map((id) => (
-                  <option value={id} key={id}>
-                    {RULES_FORMAT_PRESENTATION[id].symbol}{" "}
-                    {RULES_FORMAT_PRESENTATION[id].name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <span>
+              {t("rulesFormat")} ·{" "}
+              {RULES_FORMAT_PRESENTATION[start.rulesFormatId].name}
+            </span>
             <span>{formatLabel}</span>
             <span title={t("agendaTargetHelp")}>
               {t("agendaTarget", { count: start.agendaPointsToWin })}
@@ -381,20 +398,25 @@ export function StartLobbyPanel({
             </span>
           </div>
           <div className="lobbyParticipants">
-            <LobbyParticipantCard title={t("you")} participant={self} />
+            <LobbyParticipantCard
+              title={t("you")}
+              participant={start.participants[selfPlayer]}
+              showReadiness={canUseReadiness}
+            />
             <LobbyParticipantCard
               title={t("opponent")}
-              participant={opponent}
+              participant={start.participants[opponentPlayer]}
+              showReadiness={canUseReadiness}
+              vacant={lobby.matchStatus === "pending"}
+              disconnected={
+                canUseReadiness &&
+                connection === "online" &&
+                !lobby.opponentStatus.connected
+              }
             />
           </div>
           {canUseReadiness ? (
             <>
-              <div className="readinessSummary">
-                <span>{selfReady ? t("youReady") : t("youNotReady")}</span>
-                <span>
-                  {opponentReady ? t("opponentReady") : t("opponentNotReady")}
-                </span>
-              </div>
               <div className="lobbyActions">
                 <button
                   className={`button lobbyReadyToggle${selfReady ? " is-ready" : ""}`}
@@ -412,6 +434,11 @@ export function StartLobbyPanel({
                   }
                   data-testid="ready-toggle"
                 >
+                  {selfReady ? (
+                    <Undo2 size={18} aria-hidden="true" />
+                  ) : (
+                    <Check size={20} strokeWidth={3} aria-hidden="true" />
+                  )}
                   {selfReady ? t("withdrawReady") : t("ready")}
                 </button>
                 {countdownActive ? (
@@ -439,15 +466,23 @@ export function StartLobbyPanel({
                 </span>
               </div>
               <div className="lobbyChat">
-                <div className="lobbyChatMessages" ref={chatMessagesRef}>
+                <div
+                  className="lobbyChatMessages"
+                  role="log"
+                  ref={chatMessagesRef}
+                >
                   {start.chatMessages.length === 0 ? (
                     <p className="muted">{t("noMessages")}</p>
                   ) : null}
                   {start.chatMessages.map((message) => (
                     <p key={message.id}>
-                      <strong>{message.displayName}</strong>
-                      <span>{formatLobbyTime(message.sentAt, locale)}</span>
-                      {message.text}
+                      <strong>
+                        <bdi>{message.displayName}</bdi>
+                      </strong>
+                      <time dateTime={message.sentAt}>
+                        {formatLobbyTime(message.sentAt, locale)}
+                      </time>
+                      <bdi>{message.text}</bdi>
                     </p>
                   ))}
                 </div>
@@ -459,6 +494,7 @@ export function StartLobbyPanel({
                     onKeyDown={(event) => {
                       if (event.key === "Enter") onSendChat();
                     }}
+                    aria-label={t("shortMessage")}
                     placeholder={t("shortMessage")}
                   />
                   <button className="button" onClick={onSendChat} type="button">
@@ -517,34 +553,65 @@ export function StartLobbyPanel({
 function LobbyParticipantCard({
   title,
   participant,
+  showReadiness,
+  vacant,
+  disconnected,
 }: {
   title: string;
-  participant?: LobbyParticipant | undefined;
+  participant: LobbyParticipant;
+  showReadiness: boolean;
+  vacant?: boolean;
+  disconnected?: boolean;
 }) {
   const t = useTranslations("MatchStart.lobby");
+  const checked = participant.runnerDeckReady && participant.corpDeckReady;
+  const ready = participant.ready;
+  const BadgeIcon = ready ? CircleCheck : Clock3;
+  const GuestIcon = vacant ? UserRoundPlus : UserRound;
   return (
-    <div className="lobbyParticipantCard">
-      <strong>{title}</strong>
-      <span>
-        <PlayerIdentity
-          portraitId={participant?.portraitId}
-          name={participant?.displayName ?? t("notConnected")}
-        />
-      </span>
-      <span>
-        {participant?.side
-          ? t(`side.${participant.side}`)
-          : t("sideRandomized")}
-      </span>
-      <span>
-        {participant?.runnerDeckReady && participant.corpDeckReady
-          ? t("decksChecked")
-          : t("decksOpen")}
-      </span>
-      <span>{participant?.ready ? t("statusReady") : t("statusNotReady")}</span>
-      <span>
-        {t(`connection.${participant?.connectionQuality ?? "offline"}`)}
-      </span>
+    <div
+      className="lobbyParticipantCard"
+      data-ready={showReadiness ? ready : undefined}
+    >
+      {participant.portraitId && !vacant ? (
+        <PlayerPortrait id={participant.portraitId} />
+      ) : (
+        <span className="playerPortrait lobbyGuest" aria-hidden="true">
+          <GuestIcon size={25} />
+        </span>
+      )}
+      <div className="lobbyParticipantInfo">
+        <span className="lobbySeat">
+          {title}
+          {!vacant && participant.side
+            ? ` · ${t(`side.${participant.side}`)}`
+            : null}
+        </span>
+        <strong>
+          <bdi>
+            {vacant ? t("waitingForOpponent") : participant.displayName}
+          </bdi>
+        </strong>
+        {!vacant && (
+          <span className="lobbyDeckStatus">
+            {checked && <CheckCheck size={15} aria-hidden="true" />}
+            {checked ? t("decksChecked") : t("decksOpen")}
+          </span>
+        )}
+        {disconnected && (
+          <span className="lobbyDisconnected" role="status">
+            <WifiOff size={15} aria-hidden="true" />
+            {t("connection.offline")}
+          </span>
+        )}
+      </div>
+      {showReadiness && (
+        <span className="lobbyReadyBadge" role="status" aria-atomic="true">
+          <BadgeIcon size={18} aria-hidden="true" />
+          <span className="srOnly">{title} · </span>
+          {ready ? t("statusReady") : t("statusNotReady")}
+        </span>
+      )}
     </div>
   );
 }

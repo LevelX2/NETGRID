@@ -97,21 +97,21 @@ for (const locale of ["de", "en", "fr"] as const) {
         {
           de: "für Runs auf verschiedenen Forts reserviert",
           en: "reserved for runs on different forts",
-          fr: "réservées à des intrusions sur des forts distincts",
+          fr: "réservées à des piratages sur des forts distincts",
         }[locale],
       );
       expect(html).toContain(
         {
           de: "Run 1 auf Archiv",
           en: "Started run 1 on Archives",
-          fr: "intrusion 1 lancée sur Archives",
+          fr: "piratage 1 lancé sur Archives",
         }[locale],
       );
       expect(html).toContain(
         {
           de: "2 nicht durchführbare Runs verfallen",
           en: "Forfeited 2 impossible runs",
-          fr: "2 intrusions impossibles abandonnées",
+          fr: "2 piratages impossibles abandonnés",
         }[locale],
       );
       expect(html).toContain('data-credit-amount="1"');
@@ -124,7 +124,7 @@ for (const locale of ["de", "en", "fr"] as const) {
         {
           de: "installierten Kontakt trashen",
           en: "Trash an installed connection",
-          fr: "Détruisez un contact installé",
+          fr: "Effacez un Contact installé",
         }[locale],
       );
     });

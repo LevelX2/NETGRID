@@ -146,6 +146,7 @@ const familyFor = (card) =>
           card.characteristics.subtypes.includes("icebreaker")
         ? "icebreaker"
         : card.cardType;
+const isMaintenanceWindow = setId === "maintenance-window";
 const labels = {
   fr: {
     agenda: "Agenda",
@@ -162,14 +163,16 @@ const labels = {
   de: {
     agenda: "Agenda",
     ice: "ICE",
-    node: maintenanceWindowGermanCardTerms.type.asset,
+    node: isMaintenanceWindow ? maintenanceWindowGermanCardTerms.type.asset : "Node",
     upgrade: "Upgrade",
     operation: "Operation",
     program: "Programm",
-    icebreaker: `Programm – ${maintenanceWindowGermanCardTerms.subtype.icebreaker}`,
+    icebreaker: isMaintenanceWindow
+      ? `Programm – ${maintenanceWindowGermanCardTerms.subtype.icebreaker}`
+      : "Programm – Icebreaker",
     hardware: "Hardware",
     resource: "Ressource",
-    prep: maintenanceWindowGermanCardTerms.type.event,
+    prep: isMaintenanceWindow ? maintenanceWindowGermanCardTerms.type.event : "Prep",
   },
   en: {
     agenda: "Agenda",
@@ -229,8 +232,11 @@ const subtypeLabel = (value, locale) => {
   if (value === "gray-ops" || value === "gray ops") value = "gray_ops";
   if (setId === "chrysalid-matrix" && locale === "de") {
     if (value === "detection") return "Erkennung";
+    if (value === "base_link" || value === "base link") return "Basis-Link";
+    if (value === "cybernetics") return "Kybernetik";
   }
   if (
+    isMaintenanceWindow &&
     locale === "de" &&
     Object.hasOwn(maintenanceWindowGermanCardTerms.subtype, value)
   ) {
@@ -430,7 +436,7 @@ for (const revision of revisions) {
       ruleGroups: text.rulesText.split(/\n\s*\n/).map((p) =>
         ruleTextGroups(p, {
           cardTitle: text.title,
-          germanMaintenanceWindowTerms: locale === "de",
+          germanMaintenanceWindowTerms: isMaintenanceWindow && locale === "de",
           cardType: content.cardType,
           cardTypeReferences:
             family === "agenda" ? ["node", "upgrade"] : family === "upgrade",

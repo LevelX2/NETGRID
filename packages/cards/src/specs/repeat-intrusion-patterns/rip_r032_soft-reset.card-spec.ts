@@ -15,7 +15,7 @@ export const cardSpec = {
       de: {
         title: "Sanfter Neustart",
         rulesText:
-          "Fülle alle Tarnungscredits wieder auf, als wäre es der Beginn deines Zuges.",
+          "Fülle alle Credits auf Karten mit Tarnung wieder auf, als wäre es der Beginn deines Zuges.",
       },
       fr: {
         title: "Redémarrage à chaud",
