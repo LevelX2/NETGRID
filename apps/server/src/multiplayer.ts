@@ -4207,6 +4207,7 @@ export class MultiplayerService {
       }
       if (!aiStepResult.ok && isAiDeckSnapshotErrorCode(aiStepResult.code)) {
         await this.persistAction(record);
+        // A side payload would project icons from the invalid deck assignment.
         return {
           ok: false,
           error: safeError(
@@ -4215,7 +4216,6 @@ export class MultiplayerService {
             record.gameState,
             input.side,
           ),
-          payload: this.payloadFor(record, input.side),
         };
       }
 
