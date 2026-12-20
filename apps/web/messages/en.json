@@ -27,18 +27,26 @@
   "IssueReport": {
     "title": "Report a bug",
     "close": "Close",
-    "privacy": "GitHub issues are public. Leave out names, credentials, links and hidden cards. Only your text and the versions shown here are sent. The server adds its build and the time.",
+    "area": "Area · {name}",
+    "areas": {
+      "play": "Game setup",
+      "lobby": "Lobby",
+      "game": "Active game",
+      "games": "Public games",
+      "catalog": "Card catalog",
+      "decks": "Deck editor",
+      "recent": "My games",
+      "options": "Options",
+      "account": "Profile"
+    },
+    "privacy": "GitHub issues are public. Leave out names, credentials, links and hidden cards. Your text, the area and the version details shown here will be sent. The server adds its build and the time.",
     "description": "What happened?",
     "prompt": "Describe what you did, expected and saw in at least 10 characters.",
     "clock": "Play and the clock continue. The versions reflect the moment you opened this dialog.",
-    "confirm": "I want to share this text and the version details publicly on GitHub.",
+    "confirm": "I want to share my text, the area and the version details publicly on GitHub.",
     "sending": "Sending …",
     "publish": "Publish issue",
-    "copy": "Copy summary",
     "list": "View issues",
-    "open": "Open GitHub issue",
-    "copied": "Text copied.",
-    "failed": "Could not copy. Select the text to copy it.",
     "invalid": "Check for addresses, links, credentials or special characters.",
     "limit": "Reporting limit reached. Check existing issues and try again later.",
     "unknown": "Publication unconfirmed. Check existing issues before reporting again.",
@@ -263,6 +271,18 @@
       "diagnostics": "AI diagnostics on this device"
     },
     "aiPacing": {
+      "simulationControls": "Simulation controls",
+      "aiControls": "AI controls",
+      "simulationSpeed": "Simulation speed",
+      "pause": "Pause",
+      "resume": "Resume",
+      "aiStep": "AI step",
+      "resumeAi": "Resume AI",
+      "hint": {
+        "manual": "Paused. The last game state remains visible.",
+        "paced": "The simulation pauses briefly between AI actions.",
+        "fast": "Fast mode still shows one AI action at a time."
+      },
       "title": "AI speed",
       "manual": "Single step",
       "paced": "Paced",
@@ -2097,6 +2117,54 @@
       "continue": "Continue"
     },
     "access": {
+      "review": {
+        "rdReveal": "R&D reveal",
+        "hqReveal": "HQ reveal",
+        "revealedHq": "Revealed from HQ",
+        "finishViewing": "Finish viewing",
+        "seen": "Got it",
+        "accessed": "{actor, select, you {You} runner {The Runner} other {The Corp}} accessed {root, select, yes {an upgrade} other {a card}} {location}.",
+        "rootTitle": "{server} root",
+        "unknownServer": "a server",
+        "location": {
+          "root": "in the root of {server}",
+          "archives": "in Archives",
+          "hq": "in HQ",
+          "rd": "in R&D",
+          "server": "in {server}",
+          "remote": "in {server}"
+        },
+        "source": {
+          "hq": "Random card from HQ",
+          "rd": "Top card of R&D",
+          "archives": "Card in Archives",
+          "upgrade": "Installed upgrade in {server}",
+          "root": "Card installed in the root of {server}",
+          "remote": "Card installed in {server}",
+          "card": "Card from {server}"
+        },
+        "archivesDescription": "{actor, select, you {You} runner {The Runner} other {The Corp}} revealed {count, plural, one {one facedown card} other {# facedown cards}} in Archives.",
+        "status": {
+          "archive": "{count, plural, one {This card is} other {These cards are}} now faceup in Archives.",
+          "hq": "{count, plural, one {This agenda was revealed to both players and remains} other {These agendas were revealed to both players and remain}} visible until you close this window.",
+          "purge": "You can install and rez {ice, plural, one {one piece of ice} other {# pieces of ice}}. Then trash {count, plural, one {the remaining card} other {the remaining # cards}}.",
+          "noIce": "No ice found. {count, plural, one {This card was trashed} other {These cards were trashed}}.",
+          "first": "Reveal the first card of R&D.",
+          "next": "{count, plural, one {# card revealed} other {# cards revealed}}. Reveal the next card of R&D.",
+          "agenda": "Agenda found. Confirm to put it in HQ and shuffle the remaining cards into R&D.",
+          "noAgenda": "No agenda found in R&D. Confirm to shuffle the revealed cards back into R&D.",
+          "empty": "R&D is empty. Confirm to finish resolving the effect.",
+          "highlighter": "Additional R&D access {current} of {total}. The Corp has {count} Highlighter counters.",
+          "paid": "The Corp paid {amount, plural, one {# credit} other {# credits}} for the ambush.",
+          "declined": "The Corp declined to pay for the ambush.",
+          "pending": "{own, select, yes {You decide} other {The Corp decides}} whether to pay {price} for the ambush.",
+          "damage": "Access immediately dealt {amount} {type}. {own, select, yes {You were flatlined} other {The Runner was flatlined}}{before}. The agenda could no longer be stolen."
+        },
+        "gripBefore": ". Before the damage, {own, select, yes {you had} other {the Runner had}} {count, plural, one {# card} other {# cards}} in grip",
+        "price": "{amount, plural, one {# credit} other {# credits}}",
+        "damageGeneric": "damage",
+        "credits": "credits"
+      },
       "sourceDescription": {
         "hq_agendas": "{actor, select, you {You revealed} runner {The Runner revealed} other {The Corp revealed}} {count, plural, one {one agenda} other {# agendas}} from HQ using {source}.",
         "rd_cards": "{actor, select, you {You revealed} runner {The Runner revealed} other {The Corp revealed}} {count, plural, one {the top R&D card} other {the top # R&D cards}} using {source}.",
@@ -2369,6 +2437,12 @@
       "serverStatus": "{server} status"
     },
     "runnerZones": {
+      "groups": {
+        "program": "Programs",
+        "hardware": "Hardware",
+        "resource": "Resources",
+        "other": "Other"
+      },
       "runnerZones": "Runner zones",
       "grip": "Grip",
       "stack": "Stack",

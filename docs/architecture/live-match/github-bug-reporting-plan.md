@@ -2,17 +2,20 @@
 
 ## Öffentliche Meldungen über den Spielserver
 
-**Fehler melden** steht in den Optionen und während einer Partie in der
-Kopfleiste. Der Dialog hält beim Öffnen die Web-Buildnummer und im Match
-zusätzlich `matchVersion` und `stateVersion` fest. Eine offene Meldung
-pausiert die Partie nicht. Wer als Gast spielt oder einen Server ohne
-GitHub-Konfiguration nutzt, kann den Kurztext kopieren und den festen
-[Issue-Link](https://github.com/LevelX2/NETGRID/issues/new) selbst öffnen.
-Die URL enthält keine Spieldaten. Der Browser unterdrückt den Referrer.
-
-Mit konfigurierter GitHub App können angemeldete Spieler nach ausdrücklicher
-Bestätigung ein öffentliches Ticket erstellen. Bei Änderungen am Text wird
-die Zustimmung zurückgesetzt. `POST /api/account/issues` prüft Sitzung,
+**Fehler melden** erscheint in der Kopfzeile neben dem Verbindungsstatus
+auf dem Startbildschirm und in der Partie einschließlich aller Arbeitsbereiche.
+Das Käfersymbol sehen angemeldete Spieler, wenn der Spielserver im Profil
+`private_internet` die GitHub App aktiviert hat und die Sitzung den
+Direktversand erlaubt. Im LAN und für Gäste bleibt die Funktion ausgeblendet.
+Der Dialog hält beim Öffnen den sichtbaren Bereich und die Web-Buildnummer
+sowie in der Partie zusätzlich `matchVersion` und `stateVersion` fest.
+Die geöffnete Lobby im Spiel-Tab zählt als eigener Bereich. Beim Wechsel
+in einen anderen Tab zählt der gewählte Tab. Der Dialog zeigt den Bereich
+vor der Bestätigung an. Der Server akzeptiert für `area` nur die festgelegten
+Werte aus `ApiIssueArea` und veröffentlicht die zugehörige deutsche Bezeichnung.
+Der Client sendet dafür weder URLs noch Profil- oder Decknamen.
+Die Partie läuft weiter. Spieler können nach ausdrücklicher Bestätigung ein öffentliches Ticket erstellen.
+Bei Änderungen am Text wird die Zustimmung zurückgesetzt. `POST /api/account/issues` prüft Sitzung,
 Origin, CSRF, Bestätigung und die erlaubten Angaben. Der Text umfasst 10 bis
 1600 Zeichen. Der Server verwirft unter anderem E-Mail-Adressen,
 @-Erwähnungen, HTTP-Links und lange Tokenfolgen. Diese Prüfungen erkennen

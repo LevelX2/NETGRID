@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslations } from "use-intl/react";
+import { ReportIssue, type ReportOptions } from "./ReportIssue";
 
 export type ActiveMatchWorkspace =
   | "game"
@@ -47,14 +48,24 @@ export function AppBrand({
   );
 }
 
-export function ConnectionBadge({
+export function ConnectionStatus({
   text,
   state,
+  reportOptions,
 }: {
   text: string;
   state: ConnectionState | "interrupted";
+  reportOptions: ReportOptions;
 }) {
-  return <span className={`connection ${state}`}>{text}</span>;
+  if (!text && !reportOptions.csrf) return null;
+  return (
+    <div className="topbarConnection">
+      {text && <span className={`connection ${state}`}>{text}</span>}
+      {reportOptions.csrf && (
+        <ReportIssue {...reportOptions} csrf={reportOptions.csrf} />
+      )}
+    </div>
+  );
 }
 
 export function ActiveMatchWorkspaceNav({

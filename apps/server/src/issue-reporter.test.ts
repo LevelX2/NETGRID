@@ -9,6 +9,7 @@ import {
 } from "./issue-reporter";
 
 const example = {
+  area: "game",
   confirmed: true,
   text: "Credits werden doppelt angezeigt",
   webBuild: "12214",
@@ -126,6 +127,10 @@ describe("GitHub issue delivery", () => {
     });
     for (const input of [
       { confirmed: false },
+      { area: undefined },
+      { area: "constructor" },
+      { area: "options\nprivate" },
+      { area: ["play"] },
       { text: "short" },
       { stateVersion: -1 },
       { webBuild: "secret" },
@@ -152,6 +157,7 @@ describe("GitHub issue delivery", () => {
       "private",
     );
     expect(JSON.stringify(published)).not.toContain("private");
+    expect(JSON.stringify(published)).toContain("Bereich · Aktives Spiel");
     expect(JSON.stringify(published)).toContain("state version 41");
     store.close();
   });

@@ -307,6 +307,7 @@ describe("closed account HTTP API", () => {
           headers: { ...headers, ...overrides },
           body: JSON.stringify({
             confirmed,
+            area: "options",
             text: "Die Anzeige friert ein.",
             webBuild: "123",
           }),
@@ -327,6 +328,9 @@ describe("closed account HTTP API", () => {
         number: 20,
       });
       expect(posted).toHaveLength(1);
+      expect(posted[0]).toMatchObject({
+        body: expect.stringContaining("Bereich · Optionen · Web build 123"),
+      });
     } finally {
       await handle.close();
     }

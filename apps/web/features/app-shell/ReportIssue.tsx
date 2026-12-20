@@ -1,34 +1,32 @@
 "use client";
+import type { ApiIssueArea } from "@netgrid/shared";
 import { useRef, useState } from "react";
 import { Bug, ExternalLink, X } from "lucide-react";
 import { useTranslations } from "use-intl/react";
 import { NETGRID_BUILD_INFO } from "../../lib/app-build-info";
-import { copyTextToClipboard } from "../../lib/clipboard";
 import { accountRequest, AccountClientError } from "../account/account-client";
 
-type Snapshot = { matchVersion: number; stateVersion: number };
+type MatchVersions = { matchVersion: number; stateVersion: number };
 export type ReportOptions = {
   csrf?: string | undefined;
-  match?: Snapshot | undefined;
+  area: ApiIssueArea;
+  match?: MatchVersions | undefined;
 };
 const issues = "https://github.com/LevelX2/NETGRID/issues";
 export function ReportIssue({
   csrf,
   match,
-  compact = false,
-}: ReportOptions & { compact?: boolean }) {
+  area,
+}: ReportOptions & { csrf: string }) {
   const t = useTranslations("IssueReport");
   const modal = useRef<HTMLDialogElement>(null);
-  const [snapshot, setSnapshot] = useState<Snapshot>();
+  const [snapshot, setSnapshot] = useState<{
+    area: ApiIssueArea;
+    match: MatchVersions | undefined;
+  }>();
   const [description, setDescription] = useState("");
   const [status, setStatus] = useState<
-    | "copied"
-    | "failed"
-    | "invalid"
-    | "limit"
-    | "unknown"
-    | "published"
-    | "duplicate"
+    "invalid" | "limit" | "unknown" | "published" | "duplicate"
   >();
   const [number, setNumber] = useState<number>();
   const [busy, setBusy] = useState(false);
@@ -40,15 +38,15 @@ export function ReportIssue({
     NETGRID_BUILD_INFO.productVersion +
     " · Web " +
     webBuild +
-    (snapshot
+    (snapshot?.match
       ? " · MatchVersion " +
-        snapshot.matchVersion +
+        snapshot.match.matchVersion +
         " · StateVersion " +
-        snapshot.stateVersion
+        snapshot.match.stateVersion
       : "");
   const ready = description.trim().length >= 10 && !busy;
   async function publish() {
-    if (!csrf || !consent || !ready || number || unconfirmed) return;
+    if (!snapshot || !consent || !ready || number || unconfirmed) return;
     setBusy(true);
     setStatus(undefined);
     try {
@@ -62,7 +60,8 @@ export function ReportIssue({
           text: description.trim(),
           webBuild,
           confirmed: true,
-          ...snapshot,
+          area: snapshot.area,
+          ...snapshot.match,
         }),
       });
       if (
@@ -88,19 +87,18 @@ export function ReportIssue({
   return (
     <>
       <button
-        className={compact ? "button iconOnly" : "button"}
+        className="button iconOnly"
         type="button"
         aria-label={t("title")}
         title={t("title")}
         onClick={() => {
-          setSnapshot(
-            match
-              ? {
-                  stateVersion: match.stateVersion,
-                  matchVersion: match.matchVersion,
-                }
-              : undefined,
-          );
+          setSnapshot({
+            area,
+            match: match && {
+              stateVersion: match.stateVersion,
+              matchVersion: match.matchVersion,
+            },
+          });
           setStatus(undefined);
           setDescription("");
           setConsent(false);
@@ -110,7 +108,6 @@ export function ReportIssue({
         }}
       >
         <Bug size={16} aria-hidden="true" />
-        {!compact && t("title")}
       </button>
       <dialog
         className="issueReport"
@@ -150,9 +147,12 @@ export function ReportIssue({
               }}
             />
           </label>
+          {snapshot && (
+            <small>{t("area", { name: t(`areas.${snapshot.area}`) })}</small>
+          )}
           <small>{version}</small>
-          {snapshot && <small>{t("clock")}</small>}
-          {csrf && !number && !unconfirmed && (
+          {snapshot?.match && <small>{t("clock")}</small>}
+          {!number && !unconfirmed && (
             <label className="issueConsent">
               <input
                 type="checkbox"
@@ -164,7 +164,7 @@ export function ReportIssue({
             </label>
           )}
           <div className="issueActions">
-            {csrf && !number && !unconfirmed && (
+            {!number && !unconfirmed && (
               <button
                 type="button"
                 className="button primary"
@@ -174,35 +174,15 @@ export function ReportIssue({
                 {t(busy ? "sending" : "publish")}
               </button>
             )}
-            {!csrf && (
-              <button
-                type="button"
-                className="button"
-                disabled={!ready}
-                onClick={async () =>
-                  setStatus(
-                    (await copyTextToClipboard(
-                      description.trim() + "\n\n" + version,
-                    ))
-                      ? "copied"
-                      : "failed",
-                  )
-                }
-              >
-                {t("copy")}
-              </button>
-            )}
             <a
               className="button"
               rel="noopener noreferrer"
               target="_blank"
               referrerPolicy="no-referrer"
-              href={
-                number ? issues + "/" + number : csrf ? issues : issues + "/new"
-              }
+              href={number ? issues + "/" + number : issues}
             >
               <ExternalLink size={15} />
-              {number ? "#" + number : t(csrf ? "list" : "open")}
+              {number ? "#" + number : t("list")}
             </a>
           </div>
           {status && <p role="status">{t(status)}</p>}
