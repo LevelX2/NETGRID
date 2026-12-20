@@ -2941,7 +2941,7 @@ function GamePage({
     rejoinableMatchIds: practice
       ? []
       : accountActiveMatches
-          .filter((entry) => entry.isPublic)
+          .filter((entry) => entry.isPublic && entry.status === "active")
           .map((entry) => entry.matchId),
     rejoiningMatchId: accountRejoiningMatchId,
     onRefresh: () => void refreshOpenLanMatches(),
@@ -2999,13 +2999,17 @@ function GamePage({
         loading={openLanLoading}
         error={activeGamesError}
         onResume={(entry) => {
-          if (
-            entry.matchId === session?.matchId &&
-            payload &&
-            connection === "online"
-          )
-            setActiveMatchWorkspace("game");
-          else void rejoinAccountGame(entry);
+          if (entry.matchId === session?.matchId && connection === "online") {
+            if (lobby) {
+              setEntryTab("play");
+              return;
+            }
+            if (payload) {
+              setActiveMatchWorkspace("game");
+              return;
+            }
+          }
+          void rejoinAccountGame(entry);
         }}
         onAll={latest ? () => setEntryTab("recent") : undefined}
       />

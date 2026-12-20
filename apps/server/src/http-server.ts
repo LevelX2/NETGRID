@@ -2611,19 +2611,12 @@ async function routeHttp(
         )
       )
         return;
-      const binding = (await accountStatistics.bindingsForMatch(matchId)).find(
-        (candidate) => candidate.accountId === auth.account.accountId,
-      );
-      if (!binding)
-        return sendJson(response, 404, {
-          error: {
-            code: "not_found",
-            message: "Dieses Match ist nicht verfügbar.",
-          },
-        });
       const rejoined = await service.rejoinBoundAccountMatch(
         matchId,
-        binding.participantSlot,
+        async () =>
+          (await accountStatistics.bindingsForMatch(matchId)).find(
+            (candidate) => candidate.accountId === auth.account.accountId,
+          )?.participantSlot,
       );
       if (!("error" in rejoined)) {
         realtime.detachSession(matchId, rejoined.side);

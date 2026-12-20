@@ -1,4 +1,8 @@
-import { isApiMatchCardPool, isRunId } from "@netgrid/shared";
+import {
+  ACCOUNT_MATCH_STATUSES,
+  isApiMatchCardPool,
+  isRunId,
+} from "@netgrid/shared";
 import { createHash, randomBytes } from "node:crypto";
 import {
   closeSync,
@@ -1287,10 +1291,10 @@ export class SqliteMatchStorage implements MultiplayerStorage {
         `SELECT json_extract(record_json, '$.match') AS matchJson,
                 json_extract(record_json, '$.sessions') AS sessionsJson
            FROM matches
-          WHERE status = 'active'
+          WHERE status IN (SELECT value FROM json_each(?))
             AND match_id IN (SELECT value FROM json_each(?))`,
       )
-      .all(JSON.stringify(matchIds)) as {
+      .all(JSON.stringify(ACCOUNT_MATCH_STATUSES), JSON.stringify(matchIds)) as {
       matchJson: string;
       sessionsJson: string;
     }[];

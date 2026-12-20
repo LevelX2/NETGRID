@@ -684,6 +684,11 @@
   flex-wrap: wrap;
   gap: 10px;
 }
+.continueLobbyStatus {
+  color: var(--runner);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
 .continueGame + .continueGame {
   border-top: 1px solid var(--line);
   padding-top: 10px;

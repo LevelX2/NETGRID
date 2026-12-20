@@ -58,5 +58,22 @@ it.each(["de", "en", "fr"] as const)(
     expect(all.indexOf("Latest")).toBeLessThan(all.indexOf("Earlier"));
     expect(start).toContain(messages.MatchStart.access.private);
     expect(all.match(/class="continueGame"/g)).toHaveLength(2);
+    for (const status of ["pending", "ready_check", "countdown"] as const) {
+      matches[0] = {
+        ...entry("Host", 3),
+        status,
+        participantNames: { runner: "Host" },
+      };
+      const list = render(false);
+      expect(list).toContain(
+        status === "pending"
+          ? messages.Games.recent.waitingForPlayer
+          : messages.MatchStart.resume.status[status],
+      );
+      expect(list).toContain(messages.Games.recent.openLobby);
+      expect(list).toContain(messages.Games.public.rejoin);
+      expect(render(true)).not.toContain(messages.Games.public.rejoin);
+      expect(render(true)).toContain(messages.Games.recent.latestLobby);
+    }
   },
 );

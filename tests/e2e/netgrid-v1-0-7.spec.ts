@@ -376,6 +376,44 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     }
   });
 
+  test("Zur Lobby über Meine Spiele nach Schließen des Gastgeber-Browsers", async ({
+    browser,
+    page,
+  }) => {
+    const host = await newContextPage(browser, "desktop");
+    const fresh = await newContextPage(browser, "desktop");
+    try {
+      await loginStatisticsAdmin(host.page);
+      const invite = await createHumanVsHumanLobby(host.page, "corp");
+      await host.context.close();
+      await loginStatisticsAdmin(fresh.page);
+      const mine = fresh.page.getByRole("button", {
+        name: "Meine Spiele",
+        exact: true,
+      });
+      const entries = fresh.page
+        .getByTestId("recent-games-panel")
+        .locator(".continueGame");
+      await mine.click();
+      const waiting = entries.filter({ hasText: "Wartet auf Mitspieler" });
+      await expect(waiting).toContainText("Privat");
+      await waiting.getByRole("button", { name: "Zur Lobby" }).click();
+      await expect(fresh.page.getByTestId("cancel-match")).toBeEnabled();
+      await joinHumanVsHumanLobby(page, invite);
+      await expect(fresh.page.getByTestId("ready-toggle")).toBeEnabled();
+      await mine.click();
+      const ready = entries.filter({ hasText: "Startbereitschaft" });
+      await expect(ready).toContainText("Joiner V107");
+      await ready.getByRole("button", { name: "Zur Lobby" }).click();
+      await expect(fresh.page.getByTestId("ready-toggle")).toBeEnabled();
+      await fresh.page.getByTestId("cancel-match").click();
+      await expect(fresh.page.getByTestId("start-lobby")).toHaveCount(0);
+    } finally {
+      await fresh.context.close();
+      await host.context.close();
+    }
+  });
+
   test("Privater Spielzugang über Meine Spiele funktioniert im neuen Browser", async ({
     browser,
     page,
