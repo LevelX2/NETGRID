@@ -163,6 +163,7 @@ export function lobbyFromInitialResponse(
           },
         }
       : {}),
+    ...(response.seriesJoinDeadline && { seriesJoinDeadline: response.seriesJoinDeadline }),
     ...(response.lobby ? { startLobby: response.lobby } : {}),
   };
 }
@@ -179,6 +180,7 @@ export function lobbyFromJoinedResponse(
     eventTail: response.eventTail ?? [],
     opponentStatus: response.opponentStatus,
     ...(response.playerClock ? { playerClock: response.playerClock } : {}),
+    ...(response.seriesJoinDeadline && { seriesJoinDeadline: response.seriesJoinDeadline }),
     ...(response.lobby ? { startLobby: response.lobby } : {}),
   };
 }

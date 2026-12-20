@@ -146,7 +146,8 @@ export type ApiSeriesResultSummary = {
   viewerAgendaPoints: number;
   opponentAgendaPoints: number;
   viewerSeriesOutcome: "won" | "lost" | "draw";
-  seriesDecision: "wins" | "match_points" | "agenda_points" | "draw" | "forfeit";
+  seriesDecision: "wins" | "match_points" | "agenda_points" | "draw" | "forfeit" | "no_show";
+  waitingUntil?: string;
   nextAvailable: boolean;
   nextMatchId?: string;
 };
@@ -401,7 +402,7 @@ export type ApiRecentSeriesResult = {
   gamesPlanned: number;
   winnerPlayer?: ApiSeriesPlayerSlot;
   outcome: "player_a" | "player_b" | "draw";
-  decision: "match_points" | "draw" | "forfeit";
+  decision: "match_points" | "draw" | "forfeit" | "no_show";
   players: Record<
     ApiSeriesPlayerSlot,
     {
@@ -429,7 +430,7 @@ export type ApiLifecycleResultSummary = {
     ApiMatchStatus,
     "cancelled" | "abandoned" | "forfeited" | "finished"
   >;
-  reason: "cancel" | "host_timeout" | "leave" | "forfeit" | "time_expired";
+  reason: "cancel" | "host_timeout" | "series_timeout" | "series_forfeit" | "leave" | "forfeit" | "time_expired";
   occurredAt: string;
   actorSide: Side;
   winnerSide?: Side;
@@ -582,6 +583,7 @@ export type ApiSidePayload = {
 
 export type ApiLobbyPayload = {
   matchId: string;
+  seriesJoinDeadline?: string;
   hostReturnDeadline?: string;
   matchStatus: ApiMatchStatus;
   matchVersion: number;
@@ -664,6 +666,7 @@ export type ApiPlayerClockUpdate = {
 };
 
 export type ApiCreateMatchResponse = {
+  seriesJoinDeadline?: string;
   seriesGame?: NonNullable<ApiSidePayload["seriesGame"]>;
   cardOrders?: BoardCardOrders;
   opponentStatus: ApiOpponentStatus;
@@ -693,6 +696,7 @@ export type ApiCreateMatchResponse = {
 };
 
 export type ApiJoinMatchResponse = {
+  seriesJoinDeadline?: string;
   seriesGame?: NonNullable<ApiSidePayload["seriesGame"]>;
   previousLobbySide?: Side;
   cardOrders?: BoardCardOrders;

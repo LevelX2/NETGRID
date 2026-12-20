@@ -1264,16 +1264,20 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     }));
   }
 
-  async listLobbyHostDeadlines() {
+  async listLobbyDeadlines() {
     return this.db
       .prepare(
-        `SELECT match_id AS matchId, json_extract(record_json, '$.match.hostReturnDeadline') AS deadline
+        `SELECT match_id AS matchId,
+                COALESCE(json_extract(record_json, '$.match.seriesJoinDeadline'),
+                         json_extract(record_json, '$.match.hostReturnDeadline')) AS deadline,
+                json_extract(record_json, '$.match.seriesJoinDeadline') IS NOT NULL AS seriesWait
            FROM matches
           WHERE mode = 'human_vs_human'
             AND status IN (SELECT value FROM json_each(?))
-            AND json_extract(record_json, '$.match.hostReturnDeadline') IS NOT NULL`,
+            AND (json_extract(record_json, '$.match.hostReturnDeadline') IS NOT NULL
+              OR json_extract(record_json, '$.match.seriesJoinDeadline') IS NOT NULL)`,
       )
-      .all(JSON.stringify(ACCOUNT_MATCH_STATUSES)) as { matchId: string; deadline: string }[];
+      .all(JSON.stringify(ACCOUNT_MATCH_STATUSES)) as { matchId: string; deadline: string; seriesWait: number }[];
   }
 
   async listOpenMatchCandidates(): Promise<StoredMatch[]> {

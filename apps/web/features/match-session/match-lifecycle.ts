@@ -92,6 +92,19 @@ export function matchLifecycle({
     )
       return;
     returnToMatchCreation();
+    const reason = view.lifecycleResult?.reason;
+    if (reason === "series_timeout" || reason === "series_forfeit") {
+      setNotice(
+        noticeT(
+          reason === "series_timeout"
+            ? "seriesWonByTimeout"
+            : view.lifecycleResult?.actorSide === view.side
+              ? "seriesForfeited"
+              : "seriesWonByForfeit",
+        ),
+      );
+      return view;
+    }
     setNotice(
       noticeT(
         view.lifecycleResult?.reason === "host_timeout"
@@ -179,7 +192,7 @@ export function matchLifecycle({
   async function finish(
     action: "cancel" | "leave" | "forfeit",
     failure: "matchCancelFailed" | "lobbyLeaveFailed" | "forfeitFailed",
-    scope?: "game" | "series",
+    scope?: "game" | "series" | "between_games",
   ) {
     if (!session || !isCurrentSession()) return;
     let result: LifecycleActionResponse;
@@ -208,7 +221,28 @@ export function matchLifecycle({
     }
     if (applyRemotePayload(result.actorPayload)) return result.actorPayload;
   }
+  const forfeitBetweenGames = async () => {
+    if (!isCurrentSession() || seriesTransitioning) return;
+    setSeriesTransitioning(true);
+    try {
+      await finish("forfeit", "forfeitFailed", "between_games");
+    } finally {
+      if (isCurrentSession()) setSeriesTransitioning(false);
+    }
+  };
+
   const cancelMatchLifecycle = async () => {
+    const { view } = sessionState.getSnapshot();
+    if (view && !("playerView" in view) && view.seriesJoinDeadline) {
+      setConfirmationDialog({
+        title: noticeT("forfeitSeriesTitle"),
+        message: noticeT("betweenGamesConfirm"),
+        confirmLabel: noticeT("forfeitSeriesLabel"),
+        tone: "danger",
+        onConfirm: forfeitBetweenGames,
+      });
+      return;
+    }
     const actor = await finish("cancel", "matchCancelFailed");
     if (!actor || !("playerView" in actor)) return;
     setNotice(
@@ -469,6 +503,7 @@ export function matchLifecycle({
 
   return {
     startNextSeriesGame,
+    forfeitBetweenGames,
     cancelMatchLifecycle,
     completeLobbyCancellation,
     cancelPracticeLobby,
