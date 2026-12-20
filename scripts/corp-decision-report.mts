@@ -15,6 +15,7 @@ import { G2_REFERENCE, type G2Start } from "./corp-g2-native.mts";
 import { prepare, maxActions, hash } from "./corp-paired-decks.mts";
 import { renderCorpDecisions } from "./lib/corp-decision-markdown.mjs";
 import { reviewHand } from "./lib/corp-hand-review.mts";
+import { reviewDevelopment } from "./lib/corp-development-review.mts";
 import type { AiSimulationAppliedActionCapture as Capture } from "../packages/ai/src/simulation/ai-simulation-config";
 
 // Local, synthetic G2 starts only. Historical scores and winners play no
@@ -30,6 +31,13 @@ function readIndex(flag: string) {
   return Number(args.splice(i, 2)[1]);
 }
 const handAt = readIndex("--hand-at");
+const developmentAt = readIndex("--development-at");
+assert(
+  developmentAt === undefined ||
+    handAt === undefined ||
+    handAt === developmentAt,
+  "corp_report:different_focus",
+);
 const measuredAt = readIndex("--measured-at");
 const standard = args.at(-1) === "--standard";
 const fundedInstallations = args.at(-1) === "--funded-installations";
@@ -41,7 +49,7 @@ assert(
   file &&
     args.length <= 2 &&
     (measuredAt === undefined || (!standard && !fundingPurposes)),
-  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz> [actions] [--standard | --funding-purposes | --funded-installations | --measured-at index] [--hand-at index]",
+  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz> [actions] [--standard | --funding-purposes | --funded-installations | --measured-at index] [--hand-at index] [--development-at index]",
 );
 const bytes = readFileSync(file);
 const source = JSON.parse(
@@ -60,6 +68,11 @@ for (const key of [
     "corp_report:invalid_start",
   );
 const actions = limit === undefined ? maxActions : Number(limit);
+assert(
+  developmentAt === undefined ||
+    (Number.isSafeInteger(developmentAt) && developmentAt < actions),
+  "corp_report:development_index",
+);
 assert(
   measuredAt === undefined ||
     (Number.isSafeInteger(measuredAt) && measuredAt < actions),
@@ -181,7 +194,7 @@ const { game, batch, control, commands, initial, capture } = run(
   true,
   fundingPurposes,
   fundedInstallations,
-  handAt,
+  handAt ?? developmentAt,
   measuredAt,
 );
 assert.equal(control, baseline, "corp_report:decision_drift");
@@ -190,6 +203,14 @@ function handReview() {
   const window = windows.find((w) => w.index === handAt);
   assert(window && initial && capture, "corp_report:missing_hand_window");
   return reviewHand(initial, capture, window);
+}
+function developmentReview() {
+  const window = windows.find((w) => w.index === developmentAt);
+  assert(
+    window && initial && capture,
+    "corp_report:missing_development_window",
+  );
+  return reviewDevelopment(initial, capture, window);
 }
 if (standard)
   assert(
@@ -456,6 +477,7 @@ const report = {
   schema: "corp-private-comparison-v1",
   standard,
   ...(handAt === undefined ? {} : { hand: handReview() }),
+  ...(developmentAt === undefined ? {} : { development: developmentReview() }),
   start: start.id,
   version,
   actions: game.actions,

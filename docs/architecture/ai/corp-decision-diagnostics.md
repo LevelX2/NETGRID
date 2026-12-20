@@ -172,11 +172,55 @@ Ein leerer Stapel oder ein bereits sicherer Zugang lösen diesen Hinweis
 nicht aus. Bei einer gültigen Gesamtquote bleiben verworfene Teilwege
 ohne Einfluss auf die Quote.
 
-Offene Ergebnisse enthalten keine Prognosezahlen. Wo schon die native
+Bei `joint_defense_and_score_budget_unfunded` beschreibt
+`obstacle.kind = joint_budget` die tatsächlich zusammengezählte Auswahl.
+Die Verteidigung berücksichtigt jeden physischen ICE einmal zum höchsten
+für ihn ausgewählten Preis über alle betrachteten Vorbereitungen. Die
+Summe `rez` plus Wertungsreserve `reserve` übersteigt den verfügbaren
+Betrag `available` um `shortfall`. Die Liste `items` nennt Fort,
+Karteninstanz und Betrag. Das belegt eine zu teure Kombination. Ob eine
+andere Auswahl finanzierbar wäre und welchen Schutz sie böte, erfordert
+eine neue Prüfung. Die [Gegenprobe mit zwei Forts](../../../packages/ai/src/corp/defense/corp-agenda-window-budget.native.test.ts)
+trennt die beiden Fragen.
+
+Offene Ergebnisse enthalten keine Zugriffsprognose. Wo schon die native
 Projektion oder die Frist fehlt, gibt es kein Paar. Dort bleibt der
 frühere Ablehnungsgrund in der Modulentscheidung maßgeblich. Eine
 Vergleichszeile belegt weder eine Zulassung noch einen Aufruf des
 zentralen Bewerters. Die Aufnahme löst keine weitere Vorschau aus.
+
+### Entwicklung vor dem nächsten Runner-Zug
+
+Mit `--development-at` prüft der [Bericht](../../../scripts/lib/corp-development-review.mts)
+alle von der Engine belegten Entwicklungsfolgen einer einzelnen
+Hauptentscheidung nach Abschluss der Simulation. Der Index zählt ab null.
+Die Option lässt sich am selben Index mit `--hand-at` kombinieren.
+
+```powershell
+corepack pnpm exec tsx scripts/corp-decision-report.mts C:\Projekte\NETGRID\data\local\phase1-geld\archive\43.gz 102 --standard --development-at 98
+```
+
+`development.wait` ist der sofortige Zugabschluss. Unter
+`development.rows` stehen die einzelnen Einbauten und Entwicklungen,
+ihre Bindung an die konkrete Agenda und den Ort, Ausschlussgründe
+und die tatsächliche Vorlage im Planvergleich. Die
+[Entwicklungsfolge der Engine](../../../packages/engine/src/game/view/corp-score-development-quote.ts)
+muss zum erfassten Angebot passen. Ein vollständiger Nachweis dieser
+Folge kann mit einer erneuten Prüfung enden. Er verspricht keine spätere
+Wertung. Nach jedem ausgeführten Schritt prüft ein eigener Zweig den
+sofortigen Zugabschluss. Aktion, Empfänger, Kosten, Punkte, Replay und
+Zustandsprüfsumme werden überprüft. Nach Wahlbedarf, Beobachtungsgrenzen
+oder offenen Reaktionen wird kein weiterer Schritt angenommen.
+
+Bei erreichtem Runner-Fenster stehen `exit.risk` für die Zugriffsrechnung
+ohne Wertungsreserve und `exit.withReserve` für die Rechnung mit dem
+[Mindestguthaben der installierten Agenda](../../../packages/engine/src/game/view/visible-corp-score-continuation-quote.ts).
+Ein fehlender Zeitnachweis lässt die zweite Rechnung offen. Eine
+nachgewiesene Reserve von null ist davon zu unterscheiden. Projektkosten
+nach einer Wertung und andere Pflichten können weitere Mittel erfordern.
+Die Rechnung verwendet die Corp-Sicht. Projektion und tatsächlicher
+Zugabschluss müssen dieselbe Zugriffslage liefern. Die Entscheidung der
+laufenden KI erhält keine Ergebnisse dieser Gegenprobe.
 
 ## Nachrechnung vollständiger Zugenden
 

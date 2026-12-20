@@ -140,9 +140,10 @@ describe("Corp score protection with a publicly active hidden-install ability", 
       reason: "unknown_protection:r1:subset_assessment_unknown",
     });
     const source = input.playerView.opponent.rig![0]!;
-    expect(notes.get(risk)?.inRunInstallers).toEqual([
-      { source: source.instanceId, title: source.title },
-    ]);
+    expect(notes.get(risk)).toMatchObject({
+      kind: "protection",
+      inRunInstallers: [{ source: source.instanceId, title: source.title }],
+    });
     // Same visible rig and stack size. The Corp cannot inspect whether the
     // Runner has this breaker left to install.
     const differentStack = position({ omitBreaker: true });

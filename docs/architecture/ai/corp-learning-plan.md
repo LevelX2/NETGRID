@@ -255,8 +255,11 @@ Je bestätigter Ursache nur eine Änderung gegen dieselbe Referenz prüfen.
    [Fenstervergleich](../../../packages/ai/src/corp/score/score-agenda-window-comparison.ts)
    kann direkt nach Einbau noch an der Zahl verbleibender Entwicklungen
    scheitern. Die Kosten der heute tatsächlich nötigen Schritte und den
-   Zustand danach verwenden. 2/208 gegen 43/98 prüfen. Zeitliche
-   Machbarkeit allein genügt nicht als Schutznachweis.
+   Zustand danach verwenden. Die [Gegenproben 2/208, 43/98 und 57/72](corp-linear-evaluation.md#welche-entwicklung-bis-zum-nächsten-zugriff-zählt)
+   trennen Zeitfenster, gemeinsame Finanzierung und beobachtete
+   Angriffe. Bei 40/262 und 40/285 weicht der aktuelle freie Verlauf
+   bereits bei Aktion 69 ab. Sie bleiben historische Vergleiche.
+   Zeitliche Machbarkeit allein genügt nicht als Schutznachweis.
 
 4. **Enthaltung und Unsicherheit trennen.** Die
    [einmalige Teilwahl](corp-decision-diagnostics.md#einmalige-teilwahl-im-simulator)

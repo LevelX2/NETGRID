@@ -304,6 +304,28 @@ erreichbarer Punkte ist keine Prognose der tatsächlich gestohlenen Punkte.
 Für die Empfindlichkeit des Vergleichs nur zum Auswahlzeitpunkt verfügbare
 Merkmale verwenden und dieselbe Zusatzannahme für alle Wege prüfen.
 
+### Welche Entwicklung bis zum nächsten Zugriff zählt
+
+Bei 2/208 und 43/98 zeigt der [Vergleich nach jedem Schritt](corp-decision-diagnostics.md#entwicklung-vor-dem-nächsten-runner-zug)
+zwei getrennte Hürden. Unmittelbar nach dem Einbau fehlen vier
+Entwicklungen bei drei garantierten Klicks. Eine Entwicklung heute
+öffnet das Zeitfenster und verlangt drei Credits zu Beginn des nächsten
+eigenen Zugs. Nach zwei Entwicklungen sinkt dieses Minimum auf einen
+Credit. In beiden Stellungen übersteigt die gemeinsame Auswahl der ICE
+weiterhin das verfügbare Guthaben. Eine finanzierbare Teilmenge kann
+andere Forts preisgeben. Ihre Kosten und Zugriffsfolgen gehören zusammen.
+
+In 57/72 ist die Lage anders. Ein liegendes Projekt wird trotz möglicher
+Entwicklung zurückgehalten. Bei 12 und bei 13 Credits am Zugende greift
+der Runner nach dem ersten Marker das Fort an. Ohne Marker nimmt er bei
+gleichem Guthaben zunächst Geld. In beiden Konstellationen sieht die
+Abwehr höchstens vier erreichbare Punkte. Die tatsächliche Reihenfolge
+und Zahl der vorbereitenden Klicks unterscheiden sich. Das ist eine
+Gegenprobe zum Einfluss des Guthabens und kein isolierter Nachweis für
+den Marker allein. Ein allgemeiner Fortschrittsbonus benötigt mindestens
+die Trennung von sofort erzielten Punkten, zeitlich möglicher Wertung
+und einem öffentlich erkennbaren, noch angreifbaren Projekt.
+
 ## Empfohlene Reihenfolge
 
 1. **Bestehenden Vergleich erklären.** Die [Diagnose im Simulator](corp-decision-diagnostics.md) verbindet Zulassung, Vorschau, Beiträge und Bindung mit der ausgeführten Folge. B/22 bei Index 80 bestätigt einen beibehaltenen Geldschritt mit drei Punkten Rückstand. B/64 bei Index 206 ist nur historisch verwendbar. Die Neuauflage weicht ab Aktion 7 ab. Auf demselben aktuellen Spielstand müssen die Spielzüge mit und ohne Erfassung übereinstimmen.
