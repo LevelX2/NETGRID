@@ -20,7 +20,8 @@ const premiumAudioEngine = new AudioAssetEngine({
 export function seriesAudioOutcome(
   result: GameResultSummary,
 ): GameResultSummary["viewerOutcome"] {
-  if (result.series?.status !== "finished") return result.viewerOutcome;
+  if (result.series?.status !== "finished" || result.series.viewerSeriesOutcome === "no_winner")
+    return result.viewerOutcome;
   return result.series.viewerSeriesOutcome;
 }
 

@@ -267,11 +267,13 @@ function RecentSeriesResultCard({
 }) {
   const t = useTranslations("Games.recent");
   const winnerLabel =
-    result.outcome === "draw"
-      ? t(result.status === "finished" ? "seriesDraw" : "seriesTied")
-      : t(result.status === "finished" ? "seriesWinner" : "seriesLeader", {
-          name: result.players[result.outcome].displayName,
-        });
+    result.outcome === "no_winner"
+      ? t("seriesNoWinner")
+      : result.outcome === "draw"
+        ? t(result.status === "finished" ? "seriesDraw" : "seriesTied")
+        : t(result.status === "finished" ? "seriesWinner" : "seriesLeader", {
+            name: result.players[result.outcome].displayName,
+          });
   return (
     <article className="recentGameCard recentSeriesCard">
       <div className="recentGamePrimary">
@@ -305,6 +307,7 @@ function RecentSeriesResultCard({
             · {t(`seriesStatus.${result.status}`)}
             {result.decision === "forfeit" && ` · ${t("seriesForfeit")}`}
             {result.decision === "no_show" && ` · ${t("seriesNoShow")}`}
+            {result.decision === "both_offline" && ` · ${t("seriesBothOffline")}`}
           </p>
         </div>
         <div

@@ -949,6 +949,11 @@ die Uhrzeit für den Beitritt an. Beide können die Serie weiterhin aufgeben.
 Bei Ablauf der fünf Minuten sieht der wartende Spieler den Grund für seinen
 Seriensieg. Die andere Seite sieht den Sieger im Ergebnisfenster.
 
+Waren vor dem Öffnen des Folgespiels beide Spieler fünf Minuten durchgehend
+offline, zeigen das Ergebnisfenster und „Letzte Spiele“ die beendete Serie
+ohne Gesamtsieger an. Der Punktestand und die einzelnen Ergebnisse bleiben
+sichtbar. Ein Unentschieden ist eine eigene Wertung.
+
 [useShellBackgrounds](../../../apps/web/features/app-shell/useShellBackgrounds.ts)
 lädt das Startmotiv und nach dem Einlesen der Einstellungen das gewählte
 Spielfeld. Bei ausgeschaltetem Cyberspace-Hintergrund entfällt der

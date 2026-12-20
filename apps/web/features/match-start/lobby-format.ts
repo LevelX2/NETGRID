@@ -99,6 +99,7 @@ export function seriesStatusText(
   opponentLabel = "Gegenseite",
 ): string {
   const wins = `${viewerLabel}: ${series.viewerWins} · ${opponentLabel}: ${series.opponentWins}`;
+  if (series.status === "abandoned") return `Serie ohne Gesamtsieger beendet. ${wins}`;
   if (series.status === "finished") {
     if (series.viewerSeriesOutcome === "won") return `Serie gewonnen. ${wins}`;
     if (series.viewerSeriesOutcome === "lost") return `Serie verloren. ${wins}`;
