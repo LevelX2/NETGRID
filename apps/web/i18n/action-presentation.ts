@@ -741,6 +741,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Install {card} at {server}, ICE {position} (outermost), for {credits} credits; rez separately",
   choicePromptIceReservePrepare:
     "Set aside up to {amount} ice from Archives as face-up, inactive spare parts?",
+  choicePromptIceReservePrepareHqOrArchives:
+    "Set aside up to {amount} ice in total from HQ and/or Archives as face-up, inactive spare parts?",
   choicePromptIceReserveTurn:
     "Install one spare part at the start of your turn? Rez remains separate.",
   actionPrepareIceReserve: "Set {card} aside from Archives as a spare part",
@@ -751,6 +753,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceLockSparePart: "Lock {card} for this run",
   choicePromptSparePartLock: "Which spare part should be locked for this run?",
   actionPrepareIceReserveHq: "Place {card} from HQ as a spare part",
+  choiceDeclineIceReservePrepare: "Do not store any spare parts",
+  choicePromptIceReservePrepareEmpty: "There is no eligible ice in HQ or Archives.",
   actionMaintainWithReserve:
     "{base} for {credits} credits using 1 advancement on {reserve} at {server}",
   choiceTerritoryUpkeep: "Pay upkeep or trash the Territory",
@@ -1931,9 +1935,11 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{card} an {server}, ICE {position} (ganz außen), für {credits} Credits installieren; separat rezzen",
   choicePromptIceReservePrepare:
     "Bis zu {amount} ICE aus Archives offen als inaktive Ersatzteile einlagern?",
+  choicePromptIceReservePrepareHqOrArchives:
+    "Insgesamt bis zu {amount} ICE aus HQ und/oder dem Archiv offen als inaktive Ersatzteile einlagern?",
   choicePromptIceReserveTurn:
     "Ein Ersatzteil zu Beginn deines Zuges installieren? Rez bleibt getrennt.",
-  actionPrepareIceReserve: "{card} aus Archives als Ersatzteil bereitstellen",
+  actionPrepareIceReserve: "{card} aus dem Archiv als Ersatzteil einlagern",
   choiceInstallIceReserve:
     "{card} an {server}, ICE 1 (ganz innen), für {credits} Credits installieren; separat rezzen",
   choicePromptIceReserve:
@@ -1942,6 +1948,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptSparePartLock:
     "Welches Ersatzteil soll für diesen Run gesperrt werden?",
   actionPrepareIceReserveHq: "{card} aus HQ als Ersatzteil einlagern",
+  choiceDeclineIceReservePrepare: "Keine Ersatzteile einlagern",
+  choicePromptIceReservePrepareEmpty: "In HQ und Archiv ist kein ICE für die Einlagerung verfügbar.",
   actionMaintainWithReserve:
     "{base} für {credits} Credits mit 1 Entwicklungsmarker von {reserve} an {server}",
   choiceTerritoryUpkeep: "Unterhalt zahlen oder das Territorium trashen",
@@ -3143,6 +3151,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Installer {card} à {server}, GLACE {position} (la plus extérieure), pour {credits} crédits ; rez séparé",
   choicePromptIceReservePrepare:
     "Mettre de côté jusqu’à {amount} glaces des Archives, face visible, comme pièces de rechange inactives ?",
+  choicePromptIceReservePrepareHqOrArchives:
+    "Mettre de côté jusqu’à {amount} glaces au total du QG et/ou des Archives, face visible, comme pièces de rechange inactives ?",
   choicePromptIceReserveTurn:
     "Installer une pièce de rechange au début de votre tour ? Le rez reste séparé.",
   actionPrepareIceReserve:
@@ -3154,6 +3164,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceLockSparePart: "Bloquer {card} pour ce run",
   choicePromptSparePartLock: "Quelle pièce bloquer pour ce run ?",
   actionPrepareIceReserveHq: "Stocker {card} du QG comme pièce de rechange",
+  choiceDeclineIceReservePrepare: "Ne stocker aucune pièce de rechange",
+  choicePromptIceReservePrepareEmpty: "Aucune glace du QG ni des Archives ne peut être stockée.",
   actionMaintainWithReserve:
     "{base} pour {credits} crédits avec 1 marqueur d’avancement de {reserve} sur {server}",
   choiceTerritoryUpkeep: "Payer l’entretien ou effacer le territoire",
