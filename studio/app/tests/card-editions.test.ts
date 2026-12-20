@@ -209,6 +209,8 @@ test("Prüfauftrag verwendet die vollständige registrierte Fassung, drei getren
             severity: "major",
             category: "Wirtschaft",
             affectedCards: "Altes Serverrack (MW-C16)",
+            comparison: "Die Alternative kostet einen Credit mehr.",
+            options: ["Preis erhöhen", "Ertrag senken", "Werte beibehalten"],
             observation: "Sehr billig",
             evidence: "MW-C16",
             recommendation: "Preis prüfen",
@@ -238,7 +240,30 @@ test("Prüfauftrag verwendet die vollständige registrierte Fassung, drei getren
   assert.throws(() => validateResult(missing, false, true), {
     code: "INVALID_WORKER_RESULT",
   });
+  delete missing.findings[0]!.options;
+  delete missing.findings[0]!.comparison;
   assert.doesNotThrow(() => validateResult(missing));
+  const alternative = structuredClone(original);
+  const item = alternative.findings[0]!;
+  for (const options of [
+    undefined,
+    ["Einzeln"],
+    ["A", "B"],
+    ["A", "B", " "],
+    ["A", "B", "A "],
+    ["A", "B", "C", "D"],
+  ]) {
+    Object.assign(item, { options });
+    assert.throws(() => validateResult(alternative, false, true), {
+      code: "INVALID_WORKER_RESULT",
+    });
+  }
+  item.options = [];
+  assert.doesNotThrow(() => validateResult(alternative, false, true));
+  item.comparison = " ";
+  assert.throws(() => validateResult(alternative, false, true), {
+    code: "INVALID_WORKER_RESULT",
+  });
   assert.throws(() => validateResult(original), {
     code: "INVALID_WORKER_RESULT",
   });
@@ -253,6 +278,8 @@ test("Prüfauftrag verwendet die vollständige registrierte Fassung, drei getren
     category: "Kosten vergleichen",
     affectedCards: "Altes Serverrack (MW-C16)",
     observation: "Die Karte ist günstig.",
+    comparison: "Der Regeltext nennt eine Aktion.",
+    options: [],
     evidence: "Eine Aktion genügt.",
     recommendation: "Preis prüfen.",
   };
