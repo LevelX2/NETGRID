@@ -1,3 +1,4 @@
+import { webUpdateGate, type UpdateChannel } from "./web-update";
 import { containsSeed, isHumanMatch, MatchSeedError } from "./match-seed";
 import { isDeckIconId } from "@netgrid/shared";
 import {
@@ -277,6 +278,7 @@ export type NetgridServerOptions = {
   accountUiPreferences?: AccountUiPreferenceService;
   accountStatistics?: AccountMatchStatisticsService;
   cardImageMaintenance?: CardImageMaintenanceService;
+  webUpdates?: UpdateChannel;
 };
 
 export class NetgridRealtimeServer {
@@ -312,6 +314,7 @@ export class NetgridRealtimeServer {
     private readonly connectionAudit: ConnectionAuditLogger = noopConnectionAuditLogger,
     private readonly socketAuth?: AccountAuthService,
     private readonly issueReporter?: IssueReporter,
+    private readonly updates?: UpdateChannel,
   ) {}
 
   attach(server: Server): void {
@@ -319,6 +322,7 @@ export class NetgridRealtimeServer {
       server,
       path: "/ws",
       verifyClient: (info, done) => {
+        if (this.updates?.held()) return done(false, 503, "update_preparing");
         const origin = info.origin || info.req.headers.origin;
         const clientKey = hashClientKey(
           clientIdentity(info.req, this.deploymentConfig),
@@ -429,6 +433,16 @@ export class NetgridRealtimeServer {
   close(): Promise<void> {
     if (this.sessionCheck) clearInterval(this.sessionCheck);
     return new Promise((resolve) => {
+      if (this.updates?.held()) {
+        for (const timer of this.countdownTimers.values()) clearTimeout(timer);
+        this.countdownTimers.clear();
+        for (const socket of this.wss?.clients ?? []) {
+          socket.close(1012, "server_update");
+          const deadline = setTimeout(() => socket.terminate(), 2000);
+          deadline.unref();
+          socket.once("close", () => clearTimeout(deadline));
+        }
+      }
       this.wss?.close(() => resolve());
       if (!this.wss) resolve();
     });
@@ -1047,6 +1061,7 @@ export class NetgridRealtimeServer {
       durationMs,
       ...(meta?.replacedByReconnect ? { ignoredAsReplaced: true } : {}),
     });
+    if (this.updates?.held()) return;
     const disconnected = await this.service.setConnected(
       context.matchId,
       context.side,
@@ -1309,6 +1324,15 @@ export function createNetgridHttpServer(
         );
       })()
     : Promise.resolve();
+  const gate =
+    deploymentConfig.profile === "private_internet" &&
+    process.env.NETGRID_WEB_UPDATES === "enabled"
+      ? webUpdateGate(activeService)
+      : undefined;
+  const updates =
+    deploymentConfig.profile === "private_internet"
+      ? (options.webUpdates ?? gate)
+      : undefined;
   const realtime = new NetgridRealtimeServer(
     activeService,
     deploymentConfig,
@@ -1316,6 +1340,7 @@ export function createNetgridHttpServer(
     connectionAudit,
     deploymentConfig.profile === "private_internet" ? accountAuth : undefined,
     options.issueReporter,
+    updates,
   );
   const server = createServer((request, response) => {
     if (!httpDrain.accept(request, response)) return;
@@ -1335,13 +1360,18 @@ export function createNetgridHttpServer(
       accountUiPreferences,
       accountStatistics,
       cardImageMaintenance,
+      updates,
       request,
       response,
     );
   });
   const httpDrain = new HttpConnectionDrain(server);
   realtime.attach(server);
-  const cleanupTimer = startMaintenanceCleanupTimer(activeService, server);
+  const cleanupTimer = startMaintenanceCleanupTimer(
+    activeService,
+    server,
+    updates,
+  );
   return {
     server,
     service: activeService,
@@ -1350,6 +1380,7 @@ export function createNetgridHttpServer(
     accountStatisticsReady,
     close: () =>
       new Promise<void>((resolve, reject) => {
+        gate?.close();
         httpDrain.begin();
         connectionAudit.record({
           event: "server_stop",
@@ -1496,13 +1527,14 @@ export function createConfiguredAccountUiPreferences(
 function startMaintenanceCleanupTimer(
   service: MultiplayerService,
   server: Server,
+  updates?: UpdateChannel,
 ): ReturnType<typeof setInterval> | undefined {
   if (!service.runStorageMaintenanceCleanupPolicy) return undefined;
-  server.once("listening", () => runMaintenanceCleanupPolicy(service));
-  const timer = setInterval(
-    () => runMaintenanceCleanupPolicy(service),
-    60 * 60 * 1000,
-  );
+  const run = () => {
+    if (!updates?.held()) runMaintenanceCleanupPolicy(service);
+  };
+  server.once("listening", run);
+  const timer = setInterval(run, 60 * 60 * 1000);
   timer.unref?.();
   return timer;
 }
@@ -1531,6 +1563,7 @@ async function routeHttp(
   accountUiPreferences: AccountUiPreferenceService | undefined,
   accountStatistics: AccountMatchStatisticsService | undefined,
   cardImageMaintenance: CardImageMaintenanceService,
+  updates: UpdateChannel | undefined,
   request: IncomingMessage,
   response: ServerResponse,
 ): Promise<void> {
@@ -1563,12 +1596,63 @@ async function routeHttp(
     )
       throw new MatchSeedError();
     if (request.method === "GET" && url.pathname === "/health") {
-      sendJson(
-        response,
-        200,
-        redactedHealth(await service.storageHealth(), deploymentConfig),
-      );
+      sendJson(response, 200, {
+        ...redactedHealth(await service.storageHealth(), deploymentConfig),
+        ...(updates ? { updateHeld: updates.ready() } : {}),
+      });
       return;
+    }
+
+    if (
+      updates?.held() &&
+      request.method === "GET" &&
+      url.pathname === "/api/account/session" &&
+      !accountSessionToken(request)
+    )
+      return sendJson(response, 401, accountAuthRequiredPayload());
+    if (updates?.held()) {
+      response.setHeader("retry-after", "3");
+      return sendJson(response, 503, {
+        error: { code: "update_preparing", message: "Serverupdate läuft." },
+      });
+    }
+    const adminUpdate = url.pathname === "/api/account/admin/web-update";
+    if (adminUpdate || url.pathname === "/api/account/web-update") {
+      response.setHeader("cache-control", "no-store");
+      const write = request.method === "POST" && adminUpdate;
+      if (!updates || !accountAuth || (!write && request.method !== "GET"))
+        return sendJson(response, 404, accountFlowUnavailablePayload());
+      const auth = write
+        ? await ensureAccountMutationAccess(
+            response,
+            request,
+            deploymentConfig,
+            accountAuth,
+            "admin",
+          )
+        : await ensureAccountAuthenticated(response, request, accountAuth);
+      if (!auth) return;
+      if (
+        adminUpdate &&
+        (auth.account.role !== "admin" ||
+          auth.session.authStrength !== "password")
+      )
+        return sendJson(response, 403, accountRequestRejectedPayload());
+      const command = write
+        ? await readJson(request)
+        : {
+            action: adminUpdate ? "status" : "notice",
+          };
+      try {
+        return sendJson(response, 200, await updates.query(command));
+      } catch {
+        return sendJson(response, 409, {
+          error: {
+            code: "web_update_rejected",
+            message: "Updateauftrag prüfen.",
+          },
+        });
+      }
     }
 
     if (
@@ -1686,6 +1770,7 @@ async function routeHttp(
         policy.mode === "invite_only"
           ? { accountEmailMode: accountAuth.email?.mode ?? "off" }
           : {}),
+        ...(updates ? { webUpdatesEnabled: true } : {}),
         ...(issueReporter && deploymentConfig.profile === "private_internet"
           ? { issueReportingEnabled: true }
           : {}),
