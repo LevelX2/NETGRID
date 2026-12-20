@@ -5,6 +5,32 @@ Fehlermeldung feststellen. Der Pflichtcheck `Test suite` ist nur grün,
 wenn alle Pakettestgruppen erfolgreich waren. Sein roter Status ist keine
 zusätzliche Fehlerursache.
 
+## CodeQL und Dependabot prüfen
+
+Bei einer Warnung die gemeldete Commit-ID und den vollständigen Datenfluss
+mit dem aktuellen Code abgleichen. Zeilennummern können sich seit dem
+Scan verschoben haben. Den Status nach der Korrektur im neuen Scan für
+denselben Branch und dieselbe Sprache prüfen.
+
+Für `js/insufficient-password-hash` entscheidet der Wert am Aufruf.
+In `apps/server/src/account-password.ts` verarbeitet die Passwortableitung
+das Passwort mit scrypt. Die Anmeldung über eine bestehende Sitzung reicht
+nur `session.sessionToken` an `authenticateSession` weiter.
+`AccountSessionService.hashSecret` bildet den HMAC für Sitzung oder
+CSRF. Bei Änderungen an diesen Pfaden die Trennung anhand von
+`account-password.test.ts`, `account-local-access.test.ts` und
+`account-session.test.ts` erneut prüfen.
+
+`scripts/benchmark-ai-checkpoints.mts` vergleicht Eingaben und Ergebnisse
+des KI-Benchmarks per SHA-256. Der im Datenfluss genannte
+`bypassCodeFixture` gehört zur Spielkarte Bypass Code. Prüfen, ob der
+Benchmark weiterhin ausschließlich Spiel- und Diagnosedaten verarbeitet.
+
+Bei Dependabot zusätzlich transitive Versionen in `pnpm-lock.yaml`
+nachverfolgen. Insbesondere kann `tsx` eine eigene Version von
+`esbuild` einbinden. Nach einem Update die aufgelösten Versionen gegen
+das Advisory prüfen und die Installation mit `--frozen-lockfile` bestätigen.
+
 ## Aufteilung der GitHub-Pakettests
 
 Die fünf KI-Shards, Server, Web und der restliche Workspace laufen in

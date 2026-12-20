@@ -1,9 +1,9 @@
 export function runtimeRandomId(): string {
-  if (
-    typeof globalThis !== "undefined" &&
-    typeof globalThis.crypto?.randomUUID === "function"
-  ) {
-    return globalThis.crypto.randomUUID();
-  }
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+  const crypto = globalThis.crypto;
+  if (typeof crypto?.randomUUID === "function") return crypto.randomUUID();
+  // HTTP in the local network supports getRandomValues even without randomUUID.
+  if (typeof crypto?.getRandomValues !== "function")
+    throw new Error("runtime_secure_random_unavailable");
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
