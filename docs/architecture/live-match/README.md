@@ -235,11 +235,30 @@ der Server die Serienverknüpfung und ordnet die Folgeseite nach Spielerplatz zu
 Ein freier Platz im Folgespiel ist für das bisherige Gegenüber reserviert
 und wird nicht in der offenen Spieleliste angeboten.
 
+Erst die erste erfolgreiche Anforderung des nächsten Spiels zwischen zwei
+Menschen startet eine Frist von fünf Minuten. Der Server speichert den
+Zeitpunkt als `seriesJoinDeadline` am wartenden Folgespiel und zeigt ihn am
+vorherigen Ergebnis als `waitingUntil`. Dieser Termin ersetzt in diesem
+Wartezustand die Rückkehrfrist des Gastgebers. Ein erneuter Aufruf, ein
+Verbindungswechsel oder ein Neustart verschiebt ihn nicht. Ein rechtzeitiger
+Beitritt hebt die Frist auf. Ab dem Termin kann der andere Spieler nicht
+mehr beitreten und der wartende Spieler gewinnt die Serie durch
+Nichterscheinen (`no_show`).
+
+Mit `scope: "between_games"` am Endpunkt `forfeit` kann ein Spieler im
+Ergebnis oder beim Warten die Matchserie aufgeben. Der Server sperrt zuerst
+das abgeschlossene und dann das eventuell bereits angelegte Folgespiel.
+Nach dem Start des Folgespiels sind Aufgabe und Fristablauf über das alte
+Ergebnis ausgeschlossen. Bei einer Entscheidung zwischen Spielen erhält
+das letzte gespielte Spiel die abschließende Serienwertung. Sein eigenes
+Ergebnis bleibt bestehen. Das wartende Folgespiel wird ohne Spielwertung
+abgebrochen. Beide Seiten erhalten die Entscheidung über ihre jeweilige
+Verbindung.
+
 Der Client erhält die lokale Matchsitzung, solange das Ergebnis ein weiteres
 Serienspiel anbietet. Ein Reload öffnet denselben Ergebnisstand. Über
 „Startbildschirm“ und „Fortsetzen“ lässt sich die Sitzung auch innerhalb
-des Browsers wieder öffnen. „Serie verlassen“ entfernt nach Bestätigung
-die Browser-Sitzung. Sobald der Client das Folgespiel übernimmt, ersetzt
+des Browsers wieder öffnen. Sobald der Client das Folgespiel übernimmt, ersetzt
 dessen Sitzung die vorherige. Nach einem abgeschlossenen Einzelmatch oder
 dem letzten Serienspiel entfernt der Client die gespeicherten Zugangsdaten
 für dieses Match. Die Rückkehr zum Startbildschirm öffnet „Spiel“ mit dem

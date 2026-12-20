@@ -163,9 +163,9 @@ export function resultExitButtonUi(hasNextSeriesGame: boolean): {
 } {
   return hasNextSeriesGame
     ? {
-        label: "Serie verlassen",
+        label: "Matchserie aufgeben",
         title:
-          "Verlässt die lokale Serie-Sitzung, ohne das nächste Serienspiel zu starten.",
+          "Das Gegenüber gewinnt die Matchserie.",
         needsConfirmation: true,
       }
     : {

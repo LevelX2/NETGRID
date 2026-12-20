@@ -304,6 +304,7 @@ function RecentSeriesResultCard({
             })}{" "}
             · {t(`seriesStatus.${result.status}`)}
             {result.decision === "forfeit" && ` · ${t("seriesForfeit")}`}
+            {result.decision === "no_show" && ` · ${t("seriesNoShow")}`}
           </p>
         </div>
         <div

@@ -1,8 +1,9 @@
 import { Award, ChartColumn, Save } from "lucide-react";
 import type { ApiGameResultSummary, Side } from "@netgrid/shared";
 import { useId, useRef, useState } from "react";
-import { useFormatter, useTranslations } from "use-intl/react";
+import { useFormatter, useLocale, useTranslations } from "use-intl/react";
 
+import { formatLobbyTime } from "../match-start/lobby-format";
 import { ConfirmationDialog } from "../app-shell/ConfirmationDialog";
 import { Stat } from "../game-board/ResourceStrip";
 import { MatchDeckPerformanceDialog } from "./MatchDeckPerformanceDialog";
@@ -26,6 +27,7 @@ export function GameOverModal({
   side,
   onDismiss,
   onNewMatch,
+  onForfeitSeries,
   onReplay,
   onNextSeriesGame,
   opponentName,
@@ -40,6 +42,7 @@ export function GameOverModal({
   side: Side;
   onDismiss(): void;
   onNewMatch(): void;
+  onForfeitSeries(): void;
   onReplay?: () => void;
   onNextSeriesGame?: () => void;
   opponentName?: string;
@@ -51,6 +54,8 @@ export function GameOverModal({
   nextSeriesPending?: boolean;
 }) {
   const t = useTranslations("Results.gameOver");
+  const locale = useLocale();
+  const noticeT = useTranslations("Notices");
   const performanceT = useTranslations("Decks.performance");
   const [showPerformance, setShowPerformance] = useState(false);
   const [confirmingSeriesExit, setConfirmingSeriesExit] = useState(false);
@@ -106,24 +111,34 @@ export function GameOverModal({
       : t("sideWins", { side: sideName(result.winner) });
   const resultReason = t(`reason.${result.reason}`);
   const reasonText =
-    series?.seriesDecision === "forfeit"
-      ? t("seriesForfeitReason", {
+    series?.seriesDecision === "no_show"
+      ? t("seriesNoShowReason", {
           player:
             series.viewerSeriesOutcome === "lost"
               ? playerSeriesLabel
               : opponentSeriesLabel,
         })
-      : seriesHeadline
-        ? t("lastGame", { outcome: lastGameOutcomeText, reason: resultReason })
-        : resultReason;
+      : series?.seriesDecision === "forfeit"
+        ? t("seriesForfeitReason", {
+            player:
+              series.viewerSeriesOutcome === "lost"
+                ? playerSeriesLabel
+                : opponentSeriesLabel,
+          })
+        : seriesHeadline
+          ? t("lastGame", {
+              outcome: lastGameOutcomeText,
+              reason: resultReason,
+            })
+          : resultReason;
   const retentionLabel = retentionProtected
     ? t("removeReplayProtection")
     : t("protectReplay");
   const retentionTitle = retentionProtected
     ? t("removeReplayProtectionHelp")
     : t("protectReplayHelp");
-  const exitNeedsConfirmation = Boolean(onNextSeriesGame);
-  const exitLabel = exitNeedsConfirmation ? t("leaveSeries") : t("backToStart");
+  const exitNeedsConfirmation = Boolean(onNextSeriesGame) && !observerMode;
+  const exitLabel = exitNeedsConfirmation ? t("forfeitSeries") : t("backToStart");
   const showExitConfirmation = exitNeedsConfirmation && confirmingSeriesExit;
   const handleNewMatch = () => {
     if (exitNeedsConfirmation) {
@@ -138,7 +153,7 @@ export function GameOverModal({
   };
   const confirmSeriesExit = () => {
     setConfirmingSeriesExit(false);
-    onNewMatch();
+    onForfeitSeries();
   };
   return (
     <div className={`gameOverOverlay ${result.viewerOutcome}`}>
@@ -157,6 +172,13 @@ export function GameOverModal({
             <p className="eyebrow">{t(`format.${result.matchFormat}`)}</p>
             <h2 id="game-over-title">{headlineText}</h2>
             <p>{reasonText}</p>
+            {series?.waitingUntil && (
+              <p role="status">
+                {t("seriesJoinBy", {
+                  time: formatLobbyTime(series.waitingUntil, locale),
+                })}
+              </p>
+            )}
           </div>
           <div className="gameOverScoreboard">
             {series ? (
@@ -307,8 +329,8 @@ export function GameOverModal({
       {showExitConfirmation ? (
         <ConfirmationDialog
           request={{
-            title: t("leaveSeriesTitle"),
-            message: t("leaveSeriesConfirm"),
+            title: t("forfeitSeriesTitle"),
+            message: noticeT("betweenGamesConfirm"),
             confirmLabel: exitLabel,
             tone: "danger",
             onConfirm: confirmSeriesExit,
