@@ -2,13 +2,22 @@
 
 Stand 20.12.2026 · Phase 1 ausgewertet · Schritt 2 im Simulator erprobt
 
-**Die gemeinsame Planwahl und den linearen Bewerter weiterverfolgen.**
-Die [Prüfung der zehn Module und der zentralen Bewertung](corp-linear-evaluation.md)
-zeigt, wo Standorte, Empfänger und Zahlungswege zu früh entfallen. Der
-erste Vergleich von Wertung, Fortaufbau, Verteidigung und Finanzierung
-ist im [Simulator untersucht](#arbeitsstand-nach-den-ersten-versuchen).
-Die 80 Geldzüge dienen als Prüfstellungen. Das Haupttraining bleibt
-zurückgestellt. Im regulären Spiel ist kein gelerntes Modell aktiv.
+**Ziel ist eine gemeinsame Wahl zwischen ausführbaren Plänen.** Die
+[zehn Planmodule](corp-linear-evaluation.md) liefern dafür unterschiedliche
+Ziele, Orte, Zahlungswege und Fortsetzungen. Sie prüfen Kosten, Termine und
+Pflichten. Ob etwa der nächste Credit, ein geschütztes Fort oder ein
+Agendaeinbau wichtiger ist, entscheidet bei freier Wahl die Meta-Ebene anhand
+der voraussichtlichen Folgen. Ein gemeinsamer erster Klick kann mehreren
+Plänen dienen. Deshalb muss der Planer bis zur Ausführung wissen, welchem
+Ziel der Klick dient.
+
+Zuerst soll eine nachvollziehbare lineare Bewertung diesen Vergleich über
+ganze Partien tragen. Ein späteres Netz kann dieselbe Schnittstelle nutzen.
+Es erhält nur das zum Entscheidungszeitpunkt verfügbare Wissen. Die Bewertung
+darf weder eine fehlende Alternative erfinden noch eine Pflicht aufheben.
+Die 80 Geldzüge helfen uns, solche Grenzen zu finden. Ob die neue Wahl
+besser spielt, prüfen wir mit frischen Starts. Die reguläre KI bleibt aktiv.
+Das Haupttraining bleibt zurückgestellt.
 
 | Entscheidung | Nächster Nachweis |
 | --- | --- |
@@ -201,7 +210,32 @@ zu den Einzelbelegen. A bezeichnet die reguläre Corp, B die deterministische
 Versuchsreferenz. Ein Wechsel gegenüber B belegt keine Verbesserung
 gegenüber A. Die bisherigen Versuche bleiben von beiden getrennt.
 
-**Nächste Schritte in dieser Reihenfolge**
+**Wie wir die nächste Variante beurteilen**
+
+Für den ersten technischen Vergleich bleiben Suche und Angebot zwischen
+der deterministischen Referenz B und dem linearen Versuch L gleich. L
+nutzt in jedem vollständig messbaren freien Vergleich die vorhandene
+lineare Grundbewertung. Bei einer offenen Folge gilt für den gesamten
+Vergleich die B-Regel. Den Grund zählen wir mit. Ein fehlerhafter Eingang
+bricht den Versuch ab. L ist ein eigener Entwicklungsversuch ohne gelernte
+Gewichte und bleibt vom G2-Modell C getrennt.
+
+Die reguläre Corp A, die Referenz B und der Versuch L spielen zunächst
+je zweimal vom selben Start aus. Die Wiederholung prüft, ob Befehle und
+Zustandsprüfsummen je Variante übereinstimmen. Wir erfassen, wie oft L
+bewerten konnte, wann L einen anderen Plan bevorzugte und wann die Corp
+tatsächlich einen anderen Befehl ausführte.
+Nach der ersten Abweichung sind gleiche Aktionsnummern kein Beleg für
+gleiche Stellungen.
+
+Bleibt die Wahl gleich, prüfen wir zuerst, ob Alternativen fehlten,
+die Vorschau offen blieb, beide Bewertungen denselben Plan bevorzugten
+oder eine Bindung den Ausschlag gab. Eine größere Serie lohnt sich erst,
+wenn der Bewerter nachweislich andere Befehle auslösen kann. Die Prüfungen zur
+Suchreihenfolge und zum Ziehen können parallel laufen. Ihren Einfluss
+prüfen wir jeweils einzeln, bevor wir eine Variante für neue Starts festlegen.
+
+**Nächste fachliche Entscheidungen**
 
 1. Die erste Gegenprobe mit einem messbaren Ende je Einstieg und
    [bestätigtem Agendaanschluss](corp-decision-diagnostics.md#agenda-nach-dem-eigenen-ice)
