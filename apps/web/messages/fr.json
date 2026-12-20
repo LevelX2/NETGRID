@@ -1285,6 +1285,7 @@
         "noCompleteTurns": "Aucun tour complet du camp",
         "noOwnTurns": "Aucun tour commencé par le camp",
         "noEffectiveness": "Non évaluée en cas de fin prématurée ou sans tour du camp",
+        "shorterEarlier": "Plus court = plus tôt",
         "noComparableValue": "Comparaison indéterminée"
       },
       "economy": {

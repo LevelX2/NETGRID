@@ -46,7 +46,14 @@ und Serien gehören in die Auswertung außerhalb der Spieloberfläche.
 ## Deckleistung nach Spielende
 
 „Deckleistung“ im Ergebnisdialog öffnet zunächst den bisherigen Durchschnitt.
-„Vergleich mit dieser Partie“ ergänzt die fünf Einzelwerte und ihre Differenz.
+„Vergleich mit dieser Partie“ zeigt je Kennzahl zwei Balken übereinander.
+Oben steht der bisherige Durchschnitt (blau schraffiert), unten der Wert
+der Partie (türkis). Beide verwenden denselben Nullpunkt und Maßstab.
+Negative Werte reichen nach links. Beim Tempo steht ein kürzerer Balken
+für einen früheren Start. Die Skalen gelten je Kennzahl und stellen keine
+Zielwerte dar. Beim Aufklappen erscheinen Zahlen, Differenz und Erklärung.
+Ein fehlender Wert wird als Hinweis ausgewiesen. Eine gemessene Null hat
+eine Markierung am Nullpunkt.
 Ohne bisherige Vergleichsgruppe sind die verfügbaren Einzelwerte direkt
 sichtbar. Die Seitenauswahl wechselt das gespielte Deck. Die Wahl „Mensch“
 oder „KI“ wechselt nur die Vergleichsgruppe, nicht die angezeigte Einzelpartie

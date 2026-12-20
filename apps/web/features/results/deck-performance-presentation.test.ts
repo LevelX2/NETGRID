@@ -3,7 +3,34 @@ import { describe, expect, it } from "vitest";
 import {
   formatPerformanceDifference as difference,
   formatPerformanceReading as reading,
+  performanceScale,
 } from "./deck-performance-presentation";
+
+describe("shared deck performance bar scale", () => {
+  it("keeps the same baseline and ratio for both sides of each comparison", () => {
+    const flow = performanceScale("flow", 68, 81);
+    expect(flow.position(68)).toEqual({ left: "0%", width: "68%" });
+    expect(flow.position(81)).toEqual({ left: "0%", width: "81%" });
+    const tempo = performanceScale("tempo", 12, 3);
+    expect(tempo.position(12).width).toBe("100%");
+    expect(tempo.position(3).width).toBe("25%");
+    expect(performanceScale("effectiveness", null, 70).position(70).width).toBe(
+      "100%",
+    );
+  });
+
+  it("plots negative income to the left of the common zero", () => {
+    const scale = performanceScale("economy", -1, 3);
+    expect(scale.zero).toBe(25);
+    expect(scale.position(-1)).toEqual({ left: "0%", width: "25%" });
+    expect(scale.position(3)).toEqual({ left: "25%", width: "75%" });
+    expect(performanceScale("economy", -2, -1).position(-1)).toEqual({
+      left: "50%",
+      width: "50%",
+    });
+    expect(performanceScale("economy", null, 0).position(0).width).toBe("0%");
+  });
+});
 
 describe("end-of-game deck performance presentation", () => {
   it("subtracts unrounded values, not the visibly identical rounded readings", () => {

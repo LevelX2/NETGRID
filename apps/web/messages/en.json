@@ -1285,6 +1285,7 @@
         "noCompleteTurns": "No completed own turns",
         "noOwnTurns": "No own turns started",
         "noEffectiveness": "Not rated after an early termination or without an own turn",
+        "shorterEarlier": "Shorter means earlier",
         "noComparableValue": "No measurable comparison"
       },
       "economy": {

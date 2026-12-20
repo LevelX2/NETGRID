@@ -347,13 +347,7 @@ export function DeckPerformanceReadings({ profiles }: { profiles: Profile[] }) {
   );
 }
 
-export function DeckPerformanceProfileReadings({
-  profile: p,
-  explainMissing = false,
-}: {
-  profile: Profile;
-  explainMissing?: boolean;
-}) {
+function DeckPerformanceProfileReadings({ profile: p }: { profile: Profile }) {
   const t = useTranslations("Decks.performance");
   const locale = useLocale();
   const [detail, setDetail] = useState<string | null>(null);
@@ -402,15 +396,6 @@ export function DeckPerformanceProfileReadings({
                     number
                   )}
                   {note && <small>{note}</small>}
-                  {explainMissing && value === null && (
-                    <small>
-                      {t(
-                        key === "tempo"
-                          ? "result.noMedian"
-                          : "result.noComparableValue",
-                      )}
-                    </small>
-                  )}
                 </span>
                 <ChevronDown size={14} aria-hidden="true" />
               </button>
