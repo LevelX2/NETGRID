@@ -329,8 +329,8 @@ export class NetgridRealtimeServer {
 
   private scheduleLobbyTimeout(
     matchId: string,
-    deadline?: string,
-    seriesWait = false,
+    deadline: string | undefined,
+    kind: "host" | "join" | "offline",
   ): void {
     const current = this.lobbyTimers.get(matchId);
     if (current) clearTimeout(current);
@@ -339,12 +339,16 @@ export class NetgridRealtimeServer {
     const timer = setTimeout(async () => {
       if (this.lobbyTimers.get(matchId) !== timer) return;
       if (this.service.lobbyDeadlineDelay(deadline) > 0) {
-        this.scheduleLobbyTimeout(matchId, deadline, seriesWait);
+        this.scheduleLobbyTimeout(matchId, deadline, kind);
         return;
       }
       this.lobbyTimers.delete(matchId);
       try {
-        if (seriesWait) {
+        if (kind === "offline") {
+          await this.service.checkSeriesPause(matchId);
+          return;
+        }
+        if (kind === "join") {
           const { result, related } =
             await this.service.expireSeriesWait(matchId);
           this.broadcastLifecycle(result);
@@ -355,7 +359,9 @@ export class NetgridRealtimeServer {
         if (result) this.broadcastLifecycle(result);
       } catch (error) {
         console.error(
-          seriesWait ? "series_timeout_failed" : "lobby_host_timeout_failed",
+          kind === "host"
+            ? "lobby_host_timeout_failed"
+            : "series_timeout_failed",
           matchId,
           error instanceof Error ? error.name : "unknown",
         );
@@ -368,18 +374,38 @@ export class NetgridRealtimeServer {
   attach(server: Server): void {
     this.stopWatchingLobbies = this.service.addPersistenceObserver(
       async ({ match }) => {
-        const deadline = match.seriesJoinDeadline ?? match.hostReturnDeadline;
+        const deadline =
+          match.series?.offlineDeadline ??
+          match.seriesJoinDeadline ??
+          match.hostReturnDeadline;
         if (Boolean(deadline) !== this.lobbyTimers.has(match.matchId))
           this.scheduleLobbyTimeout(
             match.matchId,
             deadline,
-            !!match.seriesJoinDeadline,
+            match.series?.offlineDeadline
+              ? "offline"
+              : match.seriesJoinDeadline
+                ? "join"
+                : "host",
           );
       },
     );
     void this.service.listLobbyDeadlines().then((lobbies) => {
       for (const { matchId, deadline, seriesWait } of lobbies)
-        this.scheduleLobbyTimeout(matchId, deadline, !!seriesWait);
+        this.scheduleLobbyTimeout(
+          matchId,
+          deadline,
+          seriesWait ? "join" : "host",
+        );
+    });
+    // After a restart no socket has survived. Preserve an existing deadline
+    // and start a fresh grace period only for a previously connected pair.
+    void this.service.listSeriesIntermissions().then(async (intermissions) => {
+      for (const { matchId, deadline } of intermissions) {
+        if (!this.stopWatchingLobbies) return;
+        if (deadline) this.scheduleLobbyTimeout(matchId, deadline, "offline");
+        else await this.service.checkSeriesPause(matchId);
+      }
     });
     this.wss = new WebSocketServer({
       server,

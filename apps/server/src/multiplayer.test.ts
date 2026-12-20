@@ -11278,6 +11278,62 @@ describe("MVP 0.2 multiplayer service", () => {
     expect((await service.loadForTest(matchId))?.match.status).toBe("active");
   });
 
+  it("starts the series pause only on the last socket close and cancels it on a live return", async () => {
+    const { service, matchId, corp, runner } = await joinedMatch(
+      "series-socket-pause",
+      { matchFormat: "two_game_side_swap", seriesGamesPlanned: 2 },
+    );
+    const handle = createNetgridHttpServer(service);
+    const url = (await listen(handle)).replace("http:", "ws:") + "/ws";
+    const sockets: WebSocket[] = [];
+    const connect = async (seat: typeof corp | typeof runner) => {
+      const socket = new WebSocket(url);
+      sockets.push(socket);
+      await waitForOpen(socket);
+      const joined = waitForMessage(socket, "match_joined");
+      socket.send(
+        JSON.stringify({
+          type: "join_match",
+          payload: {
+            matchId,
+            side: seat.side,
+            sessionToken: seat.sessionToken,
+          },
+        }),
+      );
+      await joined;
+      return socket;
+    };
+    try {
+      const a = await connect(corp);
+      const b = await connect(runner);
+      const result = await service.forfeitMatch({ matchId, ...runner });
+      expect(result.ok).toBe(true);
+      handle.realtime.broadcastLifecycle(result);
+      const paused = async () =>
+        (await service.loadForTest(matchId))!.match.series!;
+      expect((await paused()).offlineDeadline).toBeUndefined();
+      a.close();
+      await vi.waitFor(async () => {
+        const record = await service.loadForTest(matchId);
+        expect(
+          record?.sessions.find((s) => s.side === corp.side)?.connected,
+        ).toBe(false);
+      });
+      expect((await paused()).offlineDeadline).toBeUndefined();
+      b.close();
+      await vi.waitFor(async () =>
+        expect((await paused()).offlineDeadline).toBeDefined(),
+      );
+      await connect(corp);
+      expect((await paused()).offlineDeadline).toBeUndefined();
+      expect((await paused()).status).toBe("between_games");
+    } finally {
+      for (const socket of sockets) socket.terminate();
+      await handle.close();
+    }
+  });
+
   it("treats forfeit in game 1 of a private series as a single-game result and keeps series-next available", async () => {
     const match = await joinedMatch("series-forfeit-game-1", {
       agendaPointsToWin: 7,

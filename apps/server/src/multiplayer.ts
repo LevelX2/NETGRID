@@ -281,6 +281,7 @@ export type MatchSeriesState = {
   forfeitedBy?: SeriesPlayerSlot;
   noShow?: true;
   waitingUntil?: string;
+  offlineDeadline?: string;
   seriesId: string;
   mode: ApiSeriesMode;
   status: SeriesStatus;
@@ -324,6 +325,7 @@ export type MatchStartLobbyPayload = ApiMatchStartLobbyPayload;
 
 const HOST_RETURN_MS = 5 * 60 * 1000;
 const SERIES_JOIN_MS = 5 * 60 * 1000;
+const SERIES_OFFLINE_MS = 5 * 60 * 1000;
 
 export type MatchRecord = {
   seriesJoinDeadline?: string;
@@ -490,7 +492,7 @@ export type ActionPersistenceLoadInput = {
 
 export type ConnectionPersistenceInput = {
   sessionId: string;
-  kind: "heartbeat" | "time_expired" | "countdown_cancelled" | "lobby_host";
+  kind: "heartbeat" | "time_expired" | "countdown_cancelled" | "lobby_host" | "series_pause";
 };
 
 export type StoredMatch = {
@@ -804,6 +806,7 @@ export type MultiplayerStorage = {
   listStartupReconciliationMetadata?(
     matchIds: readonly string[],
   ): Promise<MatchStartupReconciliationMetadata[]>;
+  listSeriesIntermissions?(): Promise<{ matchId: string; deadline: string | null }[]>;
   listLobbyDeadlines?(): Promise<{ matchId: string; deadline: string; seriesWait: number }[]>;
   listOpenMatchCandidates?(): Promise<StoredMatch[]>;
   listPublicMatchCandidates?(): Promise<StoredMatch[]>;
@@ -1283,6 +1286,8 @@ export class InMemoryMatchStorage implements MultiplayerStorage {
 export class MultiplayerService {
   private readonly updateAdmission = new UpdateAdmission();
   private readonly locks = new Map<string, Promise<void>>();
+  // Socket presence belongs to this process. Persist only the joint deadline.
+  private readonly liveSeriesSeats = new Map<string, Set<string>>();
   private readonly tokenSalt: string;
   private readonly webBaseUrl: string;
   private readonly serverBaseUrl: string;
@@ -2122,8 +2127,10 @@ export class MultiplayerService {
         };
       }
 
+      this.updateSeriesPause(record);
       this.finalizeGameResult(record);
       if (
+        series.status === "abandoned" ||
         series.status === "finished" ||
         series.results.length >= series.gamesPlanned
       ) {
@@ -2269,6 +2276,8 @@ export class MultiplayerService {
         record.lobbyPinVerifier,
       );
       series.nextMatchId = next.matchId;
+      this.liveSeriesSeats.delete(matchId);
+      delete series.offlineDeadline;
       if (next.seriesJoinDeadline) {
         series.waitingUntil = next.seriesJoinDeadline;
         record.match.matchVersion += 1;
@@ -2816,9 +2825,10 @@ export class MultiplayerService {
     session.lastSeenAt = now;
     const timeExpired = this.syncPlayerClock(record, now);
     record.match.updatedAt = now;
+    const seriesPauseChanged = this.updateSeriesPause(record);
     await this.persistConnection(record, {
       sessionId: session.sessionId,
-      kind: timeExpired ? "time_expired" : "heartbeat",
+      kind: timeExpired ? "time_expired" : seriesPauseChanged ? "series_pause" : "heartbeat",
     });
 
     const payload = this.shouldUseLobbyPayload(record)
@@ -3104,10 +3114,11 @@ export class MultiplayerService {
       const now = this.now();
       session.lastSeenAt = now;
       const timeExpired = this.syncPlayerClock(record, now);
-      if (timeExpired || this.storage instanceof InMemoryMatchStorage) {
+      const seriesPauseChanged = this.updateSeriesPause(record);
+      if (timeExpired || seriesPauseChanged || this.storage instanceof InMemoryMatchStorage) {
         await this.persistConnection(record, {
           sessionId: session.sessionId,
-          kind: timeExpired ? "time_expired" : "heartbeat",
+          kind: timeExpired ? "time_expired" : seriesPauseChanged ? "series_pause" : "heartbeat",
         });
       }
       if (this.shouldUseLobbyPayload(record)) {
@@ -3123,6 +3134,90 @@ export class MultiplayerService {
       }
       return this.payloadFor(record, side);
     });
+  }
+
+  private trackSeriesSeat(
+    record: StoredMatch,
+    session: SessionRecord,
+    connected: boolean,
+  ) {
+    const { matchId, mode, series } = record.match;
+    if (mode !== "human_vs_human" || !series) return;
+    if (
+      series.nextMatchId ||
+      series.status === "finished" ||
+      series.status === "abandoned"
+    ) {
+      this.liveSeriesSeats.delete(matchId);
+      return;
+    }
+    const seats = this.liveSeriesSeats.get(matchId) ?? new Set<string>();
+    if (connected) seats.add(session.sessionId);
+    else seats.delete(session.sessionId);
+    if (seats.size) this.liveSeriesSeats.set(matchId, seats);
+    else this.liveSeriesSeats.delete(matchId);
+  }
+
+  private updateSeriesPause(record: StoredMatch): boolean {
+    const { match } = record;
+    const series = match.series;
+    if (
+      match.mode !== "human_vs_human" ||
+      series?.status !== "between_games" ||
+      series.nextMatchId
+    )
+      return false;
+
+    const now = this.now();
+    const deadline = series.offlineDeadline;
+    if (deadline && Date.parse(deadline) <= Date.parse(now)) {
+      // Even if the timer is queued, a late reconnect cannot reopen the series.
+      series.status = "abandoned";
+      this.liveSeriesSeats.delete(match.matchId);
+      delete series.offlineDeadline;
+    } else if (this.liveSeriesSeats.has(match.matchId)) {
+      if (!deadline) return false;
+      delete series.offlineDeadline;
+    } else {
+      if (deadline) return false;
+      series.offlineDeadline = new Date(
+        Date.parse(now) + SERIES_OFFLINE_MS,
+      ).toISOString();
+    }
+    match.matchVersion += 1;
+    match.updatedAt = now;
+    return true;
+  }
+
+  async listSeriesIntermissions() {
+    if (this.storage.listSeriesIntermissions)
+      return this.storage.listSeriesIntermissions();
+    const records = await this.storage.list?.();
+    return (
+      records?.flatMap(({ match }) =>
+        match.mode === "human_vs_human" &&
+        match.series?.status === "between_games" &&
+        !match.series.nextMatchId
+          ? [
+              {
+                matchId: match.matchId,
+                deadline: match.series.offlineDeadline ?? null,
+              },
+            ]
+          : [],
+      ) ?? []
+    );
+  }
+
+  async checkSeriesPause(matchId: string) {
+    return this.updateAdmission.runWhenOpen(() =>
+      this.withAdmittedMatchLock(matchId, async () => {
+        const record = await this.mustLoad(matchId);
+        if (!record) return;
+        if (this.updateSeriesPause(record)) await this.persist(record);
+        return record.match.series?.offlineDeadline;
+      }),
+    );
   }
 
   async listLobbyDeadlines() {
@@ -3237,6 +3332,8 @@ export class MultiplayerService {
         return { error: safeError("match_terminal", "Die Lobby ist abgelaufen.") };
       session.connected = connected;
       session.lastSeenAt = this.now();
+      this.trackSeriesSeat(record, session, connected);
+      const seriesPauseChanged = this.updateSeriesPause(record);
       const hostPresenceChanged =
         record.match.mode === "human_vs_human" &&
         isCancellableLobbyStatus(record.match.status) &&
@@ -3278,6 +3375,7 @@ export class MultiplayerService {
         this.storage instanceof InMemoryMatchStorage;
       if (
         timeExpired ||
+        seriesPauseChanged ||
         hostPresenceChanged ||
         countdownCancelled ||
         persistTransientConnectionState ||
@@ -3285,13 +3383,16 @@ export class MultiplayerService {
       ) {
         const kind = timeExpired
           ? "time_expired"
-          : hostPresenceChanged
-            ? "lobby_host"
-            : countdownCancelled
-              ? "countdown_cancelled"
-              : "heartbeat";
+          : seriesPauseChanged
+            ? "series_pause"
+            : hostPresenceChanged
+              ? "lobby_host"
+              : countdownCancelled
+                ? "countdown_cancelled"
+                : "heartbeat";
         if (
           !timeExpired &&
+          !seriesPauseChanged &&
           (hostPresenceChanged ||
             countdownCancelled ||
             persistTransientConnectionState)
@@ -3701,6 +3802,8 @@ export class MultiplayerService {
     if (!previousId) return unavailable;
     return this.withAdmittedMatchLock(previousId, async () => {
       const previous = await this.mustLoad(previousId);
+      if (previous && this.updateSeriesPause(previous))
+        await this.persist(previous);
       const series = previous?.match.series;
       if (
         !previous ||
@@ -3757,6 +3860,7 @@ export class MultiplayerService {
         if (expired) series.noShow = true;
         series.status = "finished";
         delete series.waitingUntil;
+        delete series.offlineDeadline;
         previous.match.matchVersion += 1;
         previous.match.updatedAt = this.now();
         await this.persist(previous);
@@ -6541,6 +6645,7 @@ export class MultiplayerService {
     this.clearCountdown(record);
     delete record.match.hostReturnDeadline;
     delete record.match.seriesJoinDeadline;
+    this.liveSeriesSeats.delete(record.match.matchId);
     record.match.status = status;
     delete record.match.winner;
     delete record.pendingUndo;
@@ -7336,7 +7441,7 @@ export class MultiplayerService {
     const series = record.match.series;
     const state = record.gameState;
     const winner = record.lifecycleResult?.winnerSide ?? state?.winner;
-    if (!series || !state || !winner) return;
+    if (!series || !state || !winner || series.status === "abandoned") return;
     const finalStateHash =
       record.lifecycleResult?.finalEngineStateHash ?? hashState(state);
     if (
@@ -7376,6 +7481,7 @@ export class MultiplayerService {
       series.forfeitedBy || series.results.length >= series.gamesPlanned
         ? "finished"
         : "between_games";
+    this.updateSeriesPause(record);
   }
 
   private async maybeRunAiAfterTransition(record: StoredMatch): Promise<void> {
@@ -8010,6 +8116,11 @@ export class MultiplayerService {
     tokenHash: string,
     now: string,
   ): void {
+    if (kind === "session" && record.match.series) {
+      const session = record.sessions.find((seat) => seat.sessionTokenHash === tokenHash);
+      if (session) this.trackSeriesSeat(record, session, false);
+      this.updateSeriesPause(record);
+    }
     record.tokens = record.tokens.map((token) =>
       token.kind === kind && token.tokenHash === tokenHash && !token.revokedAt
         ? { ...token, revokedAt: now }
@@ -10839,9 +10950,13 @@ function recentSeriesResultEntryFor(
     finishedAt,
     gamesPlayed: gameEntries.length,
     gamesPlanned: latestSeries.gamesPlanned,
-    ...(outcome === "draw" ? {} : { winnerPlayer: outcome }),
-    outcome,
-    decision: latestSeries.noShow ? "no_show" : decision.decision,
+    ...(latestSeries.status === "abandoned"
+      ? { outcome: "no_winner" as const, decision: "both_offline" as const }
+      : {
+          ...(outcome === "draw" ? {} : { winnerPlayer: outcome }),
+          outcome,
+          decision: latestSeries.noShow ? "no_show" : decision.decision,
+        }),
     players: playerStats,
     games: gameEntries,
   };
@@ -10956,8 +11071,12 @@ function seriesSummaryFor(
     opponentMatchPoints: matchPoints[opponentPlayer],
     viewerAgendaPoints: agendaPoints[viewerPlayer],
     opponentAgendaPoints: agendaPoints[opponentPlayer],
-    viewerSeriesOutcome: seriesDecision.outcome,
-    seriesDecision: series.noShow ? "no_show" : seriesDecision.decision,
+    viewerSeriesOutcome:
+      series.status === "abandoned" ? "no_winner" : seriesDecision.outcome,
+    seriesDecision:
+      series.status === "abandoned"
+        ? "both_offline"
+        : series.noShow ? "no_show" : seriesDecision.decision,
     ...(series.waitingUntil && { waitingUntil: series.waitingUntil }),
     nextAvailable:
       series.status === "between_games" &&
