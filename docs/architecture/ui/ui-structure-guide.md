@@ -499,6 +499,41 @@ erhalten diese Handkartenmarkierung nicht.
 
 ## Kartenaktionsmenüs
 
+Bei einer Mengenwahl stehen Quelle, Effekt und gemeinsame Kosten einmal
+über den Zahlen. Jede Zahl löst die zugehörige unveränderte Aktion aus.
+Die Auswahl übernimmt nur angebotene Werte, auch bei Lücken und bei einem
+Minimum über null. Variable Preise stehen an der jeweiligen Zahl. Bei
+„Einmal einschalten, bitte“ zählt der tatsächlich angebotene reduzierte
+Rez-Preis. Das Kartenmenü zeigt den Namen als Überschrift. In der
+Aktionsliste kann die ausgewählte Karte schon in der Überschrift stehen.
+
+`action-board/amount-actions.ts` gruppiert nach Quelle, Timing, Version,
+Fähigkeit, Ziel, Kosten und übrigen Bindungen. Für einen neuen Effekt
+benennt die Präsentation den Mengenparameter und die davon abhängigen
+Ergebnisfelder. Bei mehrdeutigen Werten bleiben Einzelangebote erhalten.
+Das Menü, die Liste und das Runfenster verwenden `AmountActions`.
+Die Zielanzeige kommt aus `boardCardActionLabel` mit `amountTarget`.
+
+| Mengenwahl | Kartenbeispiele |
+| --- | --- |
+| Karten oder Hirnschaden gegen Credits | Technologieausverkauf, Her mit dem ’Drine |
+| Tags entfernen | Spurenverwischung, Körper-Upgrade, Danshis Zweitidentität |
+| Credits einlagern oder entnehmen | Geschützte Reserven, Belegschaftskasse |
+| Marker auf einem bestimmten Ziel | Isolierte Partitionen, Notverschaltung, Generalüberholung |
+| Hardware oder zusätzliche Züge | Stromnetzüberlastung, Corporate Guard®-Zeitarbeiter |
+| Stärke, Trace-Limit, Marker oder Subroutinen beim Rezzen | Digiconda, Lenkrakete, Deus ex Machina, Torhüter, Essensschlacht, Sandsturm |
+| Stärke gegen Credits und künftige Aktionen | Steter Tropfen |
+
+Reine numerische Folgefragen wie bei Videorechte und lady@butterfield.bm
+verwenden die vorhandene Frage und die ursprünglichen Options-IDs. Bei
+Priorität: Totalschaden, Microtech-KI-Schnittstelle und Verschleierte Festung
+liefert die Engine der entscheidenden Seite auch die sichtbare Quelle.
+Moduswechsel, Ersatzzahlungen, verschiedene Ziele und die Verteilung auf
+mehrere Quellen behalten ihre eigenen Entscheidungen. Die Regressionen
+stehen in `features/actions/amount-actions.test.tsx`,
+`features/game-board/hand-card-action-targets.test.tsx` und
+`features/game-board/run-card-language.test.tsx`.
+
 Das Papierkorbsymbol an einer Karte folgt den Angeboten der aktuellen
 Spielersicht. `action-board/trash-targets.ts` ordnet einer gewählten Quelle
 und dem Zielexemplar genau eine Aktion zu, etwa bei „Hat noch Restwert“.
@@ -1183,7 +1218,11 @@ die auslösende Karte als kompakten Kartenlink aus der Chronik, ohne zusätzlich
 Hover und Tastaturfokus zeigen den gemeinsamen Chronik-Tooltip mit dessen
 Sprach-, Darstellungs- und Größeneinstellungen; ein Klick öffnet die
 Kartenvorschau. Dock und schwebendes Aktionspanel lesen dafür denselben
-Kartendetail-Cache und Abruf wie die Chronik. Der Titel kommt ausschließlich
+Kartendetail-Cache und Abruf wie die Chronik. Für alle Kartenlinks über
+der Frage rendert `ChoiceSourceCard` den Tooltip über ein Portal im
+Dokument des Links. So kann er über den Rand des verschiebbaren Fensters
+hinausragen und bleibt beim Scrollen am Link ausgerichtet.
+Der Titel kommt ausschließlich
 aus `pendingChoice.sourceCardDefinitionId` und dem Präsentationsindex der
 Kartensprache. Ohne Kartenbindung entfällt die Zeile; fehlt für eine
 gebundene Quelle die Präsentation, scheitert die Anzeige ausdrücklich.
@@ -1193,9 +1232,10 @@ DE/EN/FR unabhängig von der Kartensprache. Wieder am Netz bietet den
 Bonus-Run über die Aktionsliste an. `IceRezPaymentChoice.test.tsx` prüft
 den Vorrat des Alten Serverracks mit dem tatsächlichen Zahlungsangebot
 für Tribunal und den Titeln aus dem öffentlichen Kartenkatalog. Die Firefox-Prüfung
-`tests/e2e/decision-source-card.spec.ts` rendert dasselbe Aktionspanel mit
-nativer Spundwand-Auswahl und prüft Abstände, drei Tooltip-Arten, stabilen
-zugänglichen Linknamen, Vorschau-Klick sowie Lade- und Fehlerzustände.
+`tests/e2e/decision-source-card.spec.ts` prüft mit Spundwand Abstände,
+drei Tooltip-Arten, stabilen zugänglichen Linknamen, Vorschau-Klick sowie
+Lade- und Fehlerzustände. Bei Wu prüft sie zusätzlich, dass die ganze Karte
+im verschobenen Aktionspanel sichtbar und mit der Maus erreichbar ist.
 
 Gebotsauswahlen (`bid_amount`) ordnen ihre unveränderten angebotenen Optionen
 in drei Spalten an. Beträge bleiben mit vollständiger zugänglicher
