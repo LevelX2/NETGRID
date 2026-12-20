@@ -5230,7 +5230,16 @@ async function routeHttp(
           return;
         const body = await readMatchUpdate(request);
         const side = body.side === "corp" ? "corp" : "runner";
+        if (
+          body.scope !== undefined &&
+          body.scope !== "series" &&
+          body.scope !== "game"
+        ) {
+          sendJson(response, 400, { ok: false, error: { code: "bad_request" } });
+          return;
+        }
         const result = await service.forfeitMatch({
+          scope: body.scope === "series" ? "series" : "game",
           matchId,
           side,
           sessionToken:

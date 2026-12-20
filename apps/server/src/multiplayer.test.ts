@@ -11269,6 +11269,14 @@ describe("MVP 0.2 multiplayer service", () => {
     },
   );
 
+  it("single game rejects a series forfeit without ending play", async () => {
+    const { service, matchId, corp } = await joinedMatch("forfeit-no-series");
+    expect(
+      await service.forfeitMatch({ ...corp, matchId, scope: "series" }),
+    ).toMatchObject({ ok: false, error: { code: "series_not_available" } });
+    expect((await service.loadForTest(matchId))?.match.status).toBe("active");
+  });
+
   it("treats forfeit in game 1 of a private series as a single-game result and keeps series-next available", async () => {
     const match = await joinedMatch("series-forfeit-game-1", {
       agendaPointsToWin: 7,
@@ -11327,6 +11335,23 @@ describe("MVP 0.2 multiplayer service", () => {
     if ("error" in next) throw new Error(next.error.message);
     expect(next.hostSide).toBe("corp");
     expect(next.matchId).not.toBe(match.matchId);
+    const hostResult = await match.service.bootstrap(
+      match.matchId,
+      match.corp.side,
+      match.corp.sessionToken,
+    );
+    expect(hostResult).toMatchObject({
+      resultSummary: { series: { status: "between_games", nextAvailable: true } },
+    });
+    const continued = await match.service.startNextSeriesGame(match.matchId, match.corp);
+    expect(continued).toMatchObject({
+      matchId: next.matchId,
+      hostSide: "runner",
+      matchStatus: "active",
+      seriesGame: { gameNumber: 2, gamesPlanned: 2 },
+    });
+    const invitation = new URL(next.joinUrl!).searchParams.get("joinToken")!;
+    expect(await match.service.joinMatch(next.matchId, { token: invitation })).toHaveProperty("error");
     expect(
       (await match.service.loadForTest(match.matchId))?.match.series
         ?.nextMatchId,

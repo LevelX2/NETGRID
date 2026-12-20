@@ -179,13 +179,18 @@ export function matchLifecycle({
   async function finish(
     action: "cancel" | "leave" | "forfeit",
     failure: "matchCancelFailed" | "lobbyLeaveFailed" | "forfeitFailed",
+    scope?: "game" | "series",
   ) {
     if (!session || !isCurrentSession()) return;
     let result: LifecycleActionResponse;
     try {
       result = await postJson<LifecycleActionResponse>(
         `/api/matches/${encodeURIComponent(session.matchId)}/${action}`,
-        { side: session.side, sessionToken: session.sessionToken },
+        {
+          side: session.side,
+          sessionToken: session.sessionToken,
+          ...(scope && { scope }),
+        },
       );
     } catch {
       // The server broadcasts the committed cancellation before replying over HTTP.
@@ -246,7 +251,7 @@ export function matchLifecycle({
     setNotice(noticeT("lobbyLeftTerminal"));
   };
 
-  const forfeitMatch = async () => {
+  const forfeitMatch = async (scope: "game" | "series") => {
     if (
       !session ||
       !payload ||
@@ -254,8 +259,12 @@ export function matchLifecycle({
       payload.winner
     )
       return;
-    if (!(await finish("forfeit", "forfeitFailed"))) return;
-    setNotice(noticeT("forfeited"));
+    const result = await finish("forfeit", "forfeitFailed", scope);
+    if (!result || result.lifecycleResult?.actorSide !== session.side) return;
+    const conceded =
+      "playerView" in result &&
+      result.resultSummary?.series?.seriesDecision === "forfeit";
+    setNotice(noticeT(conceded ? "seriesForfeited" : "forfeited"));
   };
 
   const requestForfeitMatch = () => {
@@ -266,12 +275,41 @@ export function matchLifecycle({
       payload.winner
     )
       return;
+    const game = payload.seriesGame;
+    if (!game) {
+      setConfirmationDialog({
+        title: noticeT("forfeitTitle"),
+        message: noticeT("forfeitMessage"),
+        confirmLabel: noticeT("forfeitConfirm"),
+        tone: "danger",
+        onConfirm: () => forfeitMatch("game"),
+      });
+      return;
+    }
     setConfirmationDialog({
-      title: noticeT("forfeitTitle"),
-      message: noticeT("forfeitMessage"),
-      confirmLabel: noticeT("forfeitConfirm"),
+      title: noticeT("forfeitChoiceTitle", {
+        game: game.gameNumber,
+        total: game.gamesPlanned,
+      }),
+      message: noticeT(
+        game.gameNumber === game.gamesPlanned
+          ? "forfeitLastGame"
+          : "forfeitCurrentGame",
+      ),
+      confirmLabel: noticeT("forfeitGameLabel"),
       tone: "danger",
-      onConfirm: forfeitMatch,
+      onConfirm: () => forfeitMatch("game"),
+      alternative: {
+        label: noticeT("forfeitSeriesLabel"),
+        onSelect: () =>
+          setConfirmationDialog({
+            title: noticeT("forfeitSeriesTitle"),
+            message: noticeT("forfeitSeriesMessage"),
+            confirmLabel: noticeT("forfeitSeriesLabel"),
+            tone: "danger",
+            onConfirm: () => forfeitMatch("series"),
+          }),
+      },
     });
   };
 

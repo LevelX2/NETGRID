@@ -4266,6 +4266,7 @@ function GamePage({
           ) : null}
           {confirmationDialog ? (
             <ConfirmationDialog
+              key={confirmationDialog.title}
               request={confirmationDialog}
               onCancel={() => setConfirmationDialog(null)}
               onConfirm={() => {
