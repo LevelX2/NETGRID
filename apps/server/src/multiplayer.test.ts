@@ -13061,6 +13061,7 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(advanced.ok).toBe(false);
     if (advanced.ok) throw new Error("Expected missing snapshot rejection");
     expect(advanced.error.code).toBe("ai_deck_snapshot_missing");
+    expect(advanced).not.toHaveProperty("payload");
     const afterAdvance = await storage.load(created.matchId);
     expect(afterAdvance?.eventLog).toHaveLength(beforeEventCount);
     expect(afterAdvance?.gameState?.stateVersion).toBe(beforeStateVersion);
@@ -13110,6 +13111,7 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(advanced.ok).toBe(false);
     if (advanced.ok) throw new Error("Expected stale snapshot rejection");
     expect(advanced.error.code).toBe("ai_deck_snapshot_stale");
+    expect(advanced).not.toHaveProperty("payload");
     const afterAdvance = await storage.load(created.matchId);
     expect(afterAdvance?.eventLog).toHaveLength(beforeEventCount);
     expect(afterAdvance?.gameState?.stateVersion).toBe(beforeStateVersion);

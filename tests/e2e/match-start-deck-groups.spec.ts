@@ -11,6 +11,7 @@ import {
   createHumanVsHumanLobby,
   joinHumanVsHumanLobby,
   selectMatchStartDeck,
+  waitForMatchStartPreferences,
 } from "./helpers/match-flow";
 
 const template = catalog.decks.find(
@@ -33,6 +34,8 @@ test("Deckaktionen erklären ihre Symbole bei Maus- und Tastaturbedienung", asyn
   page,
 }) => {
   await page.goto(BASE_URL);
+  await waitForMatchStartPreferences(page);
+  await selectMatchStartDeck(page, "Dein Runner-Deck", PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID);
   const slot = page.locator(".matchStartDecks .deckSlotSelect.runner").first();
   const actions = slot.locator(".deckSlotControlRow > button");
   await expect(actions).toHaveCount(3);

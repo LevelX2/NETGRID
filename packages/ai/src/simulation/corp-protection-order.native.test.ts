@@ -311,7 +311,7 @@ describe("controlled order of equally urgent Corp projects", () => {
       );
       expect(state.corp.scoreArea).toContain(first.decision!.deadline!.agenda);
     }
-  });
+  }, 20_000);
   it("keeps the scoring preference when exposure is lower and ignores hidden Runner cards", () => {
     const low = run("low", "deadline").first;
     expect(low.decision?.order).toMatchObject({

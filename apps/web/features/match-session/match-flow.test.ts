@@ -299,7 +299,7 @@ describe("entering a match", () => {
     await matchEntry(ui.options).joinMatch();
     expect(ui.deckPairPayload).toHaveBeenCalledWith(
       "participant_b",
-      expect.any(String),
+      undefined, // The server owns the private seed for a human match.
     );
     expect(ui.sessionState.getSnapshot().view).toEqual(
       expect.objectContaining({ playerView, side: "runner" }),

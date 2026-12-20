@@ -109,6 +109,10 @@ async function expectTopbarItemsToFit(page: Page) {
 test("der Spielstandsstreifen bleibt unabhängig von der Kopfzeile fixiert", async ({
   page,
 }) => {
+  await page.addInitScript((key) => {
+    if (!localStorage.getItem(key))
+      localStorage.setItem(key, JSON.stringify({ handInfo: false }));
+  }, GAMEPLAY_SETTINGS_STORAGE_KEY);
   await page.setViewportSize({ width: 820, height: 760 });
   await createHumanVsAiGame(page, "e2e-resource-strip");
   await setResourceStrip(page, true, "Ein");
