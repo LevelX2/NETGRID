@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Piaule de secours",
+        rulesText:
+          "Gagnez [1] au début de chacun de vos tours.\n\nToutes les tentatives de Trace réussissent automatiquement et vous donnent un tag en plus de leurs autres effets.\n\nQuand Piaule de secours quitte le jeu, perdez [2].\n\nA: Effacez cette carte.\n\n(Une seule carte unique de chaque nom peut être en jeu. Effacez tous les exemplaires sauf un.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("trash_source_action"),
+            actionLabel: "Effacer",
+          },
+        ],
+      },
       de: {
         title: "Absteige",
         rulesText:

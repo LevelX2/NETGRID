@@ -23,6 +23,25 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Sterdroid",
+        rulesText:
+          "[3], [T]: Choisissez une glace. Doublez sa force jusqu’à la fin du tour. Si sa force devait ainsi dépasser 10, elle devient 10 à la place.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "corp_main_double_chosen_ice_strength",
+            ),
+            actionLabel: "Doubler la force de la glace choisie",
+          },
+          {
+            capabilityKey: capabilityKey(
+              "during_run_double_chosen_ice_strength",
+            ),
+            actionLabel: "Doubler la force de la glace choisie",
+          },
+        ],
+      },
       de: {
         title: "Sterdroid",
         rulesText:

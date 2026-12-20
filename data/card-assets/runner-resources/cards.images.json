@@ -3113,11 +3113,11 @@
       "printingId": "onr_classic_044_crash-space",
       "sourceSetId": "classic",
       "collectorNumber": "C044",
-      "printedSpecSHA256": "c2ade7a519e2e6dc73c2eb14ffcfdc3ca89db2680e5ff6f4e0938b0d01016fc5",
+      "printedSpecSHA256": "6c37da56d3242da3faeca7ff489f8daaf38b5ab65260f377388de57135d42302",
       "title": {
         "de": "Absteige",
         "en": "Crash Space",
-        "fr": "Crash Space"
+        "fr": "Piaule de secours"
       },
       "subtypes": [
         "unique"
@@ -3155,8 +3155,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_classic_044_crash-space-fr-b7a2f33a7553bb5b.webp",
-        "sha256": "b7a2f33a7553bb5bcf102bbb2c05b87a7111fc66df2c06c0e75e60b9a4f21962"
+        "file": "generated-runner-resources/onr_classic_044_crash-space-fr-ba5d315e4e42792c.webp",
+        "sha256": "ba5d315e4e42792cdc28d534a06fbe49b20221fc957c3149d812a06e1ff8179e"
       }
     },
     {
@@ -3164,7 +3164,7 @@
       "printingId": "onr_classic_045_elena-laskova",
       "sourceSetId": "classic",
       "collectorNumber": "C045",
-      "printedSpecSHA256": "ea75d322c9bd54f1a3a22d4ff2bade38c0530aac61ebc690c4f15427e660cf3b",
+      "printedSpecSHA256": "0b25e53b95ace1f4a70436cc0ffca34431b8e9377a98da3a032097b8175ad5e9",
       "title": {
         "de": "Elena Laskova",
         "en": "Elena Laskova",
@@ -3207,8 +3207,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_classic_045_elena-laskova-fr-84e35b21a42f28b3.webp",
-        "sha256": "84e35b21a42f28b333469cbdc74f7c2f0a50512045f9c98be0835b6b9f0db7b2"
+        "file": "generated-runner-resources/onr_classic_045_elena-laskova-fr-8539bce5a367d07b.webp",
+        "sha256": "8539bce5a367d07bc91fb71927fd74effd5f9e73025fd93e1f5f6f4a7b31a713"
       }
     },
     {
@@ -3216,11 +3216,11 @@
       "printingId": "onr_classic_046_executive-file-clerk",
       "sourceSetId": "classic",
       "collectorNumber": "C046",
-      "printedSpecSHA256": "1502a08d36fd1f89609b0b70283d19570300e264e9735fd2cc66c61de5849596",
+      "printedSpecSHA256": "3467fb45df0392ddb940dc20ee42bc1d97a0b1b08fafab437331863a58d0caf7",
       "title": {
         "de": "Chefarchivar",
         "en": "Executive File Clerk",
-        "fr": "Executive File Clerk"
+        "fr": "Archiviste de direction"
       },
       "subtypes": [
         "connection",
@@ -3259,8 +3259,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_classic_046_executive-file-clerk-fr-18bcfb6e55ff7b55.webp",
-        "sha256": "18bcfb6e55ff7b553b2726205d6cf5b67ab667138bba00cec236931a626014fa"
+        "file": "generated-runner-resources/onr_classic_046_executive-file-clerk-fr-5c36c311a96ec8a8.webp",
+        "sha256": "5c36c311a96ec8a85dea0f89fec28d3d74fafd1615fac2d5f5e70a62cb7ab80d"
       }
     },
     {
@@ -3268,11 +3268,11 @@
       "printingId": "onr_classic_050_sandbox-dig",
       "sourceSetId": "classic",
       "collectorNumber": "C050",
-      "printedSpecSHA256": "b106c5be00bf1bf72d6936e58fe45b75573d32f82b19489146f31ec2acbf1f7f",
+      "printedSpecSHA256": "9afff940b2b35a6bef7a49b508df8e4a6d9536529c209017fd8ec7bb72f33ddb",
       "title": {
         "de": "Sandbox-Schürfung",
         "en": "Sandbox Dig",
-        "fr": "Sandbox Dig"
+        "fr": "Fouille en bac à sable"
       },
       "subtypes": [
         "hidden"
@@ -3310,8 +3310,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_classic_050_sandbox-dig-fr-3e85075636cff313.webp",
-        "sha256": "3e85075636cff313c26078c22b9b11ea0fcf077a77ab6aee68461b9f15b506f3"
+        "file": "generated-runner-resources/onr_classic_050_sandbox-dig-fr-ee9af1e911c54ae7.webp",
+        "sha256": "ee9af1e911c54ae790da755b0dafdff4d829f531e04154594108aebb39b94ca5"
       }
     },
     {
@@ -3319,11 +3319,11 @@
       "printingId": "onr_classic_054_phone-freak",
       "sourceSetId": "classic",
       "collectorNumber": "C054",
-      "printedSpecSHA256": "1313a96fa179dad0dabb398e9e4ad007aeb4d1369d3141f8280586f1d93ce15e",
+      "printedSpecSHA256": "3d1d7a840feb150eb70cf4c67762caadbd4c2b7efb25c1b65893d0e3ff237648",
       "title": {
         "de": "Telefonfreak",
         "en": "Phone Freak",
-        "fr": "Phone Freak"
+        "fr": "Pirate téléphonique"
       },
       "subtypes": [
         "connection"
@@ -3361,8 +3361,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_classic_054_phone-freak-fr-6458c638e07f86bf.webp",
-        "sha256": "6458c638e07f86bf7b60de31a199d4b54688785a8b88a2591c63c80483bf3a73"
+        "file": "generated-runner-resources/onr_classic_054_phone-freak-fr-dd26ed444a89bd62.webp",
+        "sha256": "dd26ed444a89bd62daa2a81637c27118de58de3f032357cf8d7ab60a1e8ac41e"
       }
     }
   ]

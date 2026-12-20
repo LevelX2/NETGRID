@@ -23,6 +23,21 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Réserves protégées",
+        rulesText:
+          "[1] : Transférez autant de crédits que vous le souhaitez de votre réserve vers Réserves protégées.\nA: Transférez autant de crédits que vous le souhaitez de Réserves protégées vers votre réserve.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("deposit_hosted_credits"),
+            actionLabel: "Mettre des crédits en réserve",
+          },
+          {
+            capabilityKey: capabilityKey("withdraw_hosted_credits"),
+            actionLabel: "Retirer des crédits de la réserve",
+          },
+        ],
+      },
       de: {
         title: "Geschützte Reserven",
         rulesText:

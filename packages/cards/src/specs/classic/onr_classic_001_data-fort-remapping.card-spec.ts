@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Reconfiguration des forts",
+        rulesText:
+          "Lorsque vous marquez « Reconfiguration des forts », placez-y un pion Reconfiguration.\n\nPion Reconfiguration : mettez fin à un piratage.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("spend_remap_counter_end_run"),
+            actionLabel: "Mettre fin au piratage",
+          },
+        ],
+      },
       de: {
         title: "Datenfort-Neukartierung",
         rulesText:

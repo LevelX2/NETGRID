@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Install only on R&D or HQ.\n*Instead of passing Trapdoor, the Runner encounters the outermost rezzed ICE on a subsidiary data fort you choose. The run is now on that fort. If it has no rezzed ICE, the Runner is considered past its last ICE. The Runner automatically breaks this subroutine if there are no subsidiary data forts.",
     localizations: {
+      fr: {
+        title: "Trappe",
+        rulesText:
+          "Installez « Trappe » uniquement sur la R&D ou le HQ.\n*Au lieu de franchir « Trappe », le Runner rencontre la glace rezzée la plus extérieure d’un fort de données secondaire de votre choix. Le piratage cible désormais ce fort. Si aucune glace n’y est rezzée, le Runner est considéré comme ayant franchi la dernière glace de ce fort. S’il n’y a aucun fort de données secondaire, le Runner neutralise automatiquement cette routine.",
+      },
       de: {
         title: "Falltür",
         rulesText:

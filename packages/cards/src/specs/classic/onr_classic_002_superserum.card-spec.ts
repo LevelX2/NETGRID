@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When you score Superserum, remove all Virus counters, and avoid receiving the next two Virus counters Runner gives to you.",
     localizations: {
+      fr: {
+        title: "Supersérum",
+        rulesText:
+          "Lorsque vous marquez « Supersérum », retirez tous les pions Virus et évitez de recevoir les deux prochains pions Virus que le Runner vous donne.",
+      },
       de: {
         title: "Superserum",
         rulesText:

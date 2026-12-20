@@ -12,6 +12,10 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "*Roll a die. On a 1, do 3 brain damage.",
     localizations: {
+      fr: {
+        title: "Drainage cérébral",
+        rulesText: "*Lancez un dé. Sur un 1, infligez 3 dégâts cérébraux.",
+      },
       de: {
         title: "Hirnentzug",
         rulesText: "*Wirf einen Würfel. Bei einer 1: Verursache 3 Hirnschaden.",

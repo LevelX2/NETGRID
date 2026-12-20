@@ -4,6 +4,7 @@ import {
   PROTEUS_CARD_IDS,
   createRuntimeCardsById,
 } from "@netgrid/catalog";
+import { resolveCardDisplayText } from "../features/cards/card-display-text";
 import additionalFr from "./card-rule-translations/additional.fr.json";
 import { describe, expect, it } from "vitest";
 
@@ -71,6 +72,57 @@ describe("card rule translation catalogs", () => {
       de: 582,
       fr: 582 + Object.keys(additionalFr).length,
     });
+  });
+
+  it("uses explicit French Classic CardSpecs without changing rule tokens", () => {
+    const cards = createRuntimeCardsById();
+    const frenchCatalog = CARD_RULE_TRANSLATION_SET_CATALOGS.classic.fr;
+    for (const id of CLASSIC_CARD_IDS) {
+      const card = cards[id]!;
+      const canonical = card.localizations?.fr;
+      expect(canonical?.title.trim(), String(id)).toBeTruthy();
+      expect(canonical?.rulesText, String(id)).toBe(frenchCatalog[id]);
+      expect(
+        cardRuleTranslationIssues(
+          {
+            definitionId: id,
+            title: card.title,
+            localizedTitle: canonical!.title,
+            englishRulesText: card.text,
+          },
+          canonical!.rulesText,
+        ),
+        String(id),
+      ).toEqual([]);
+      expect(
+        canonical!.rulesText.split("\n").filter((line) => line.startsWith("*")),
+        String(id),
+      ).toHaveLength((card.text.match(/\*/g) ?? []).length);
+    }
+  });
+
+  it("resolves Classic preview and tooltip text only for the selected visible card", () => {
+    const card = createRuntimeCardsById()[8]!;
+    if (!card.localizations?.fr) throw Error("Missing French Theorem Proof");
+    const presentations = {
+      8: { title: card.title, localizations: card.localizations },
+    };
+    expect(
+      resolveCardDisplayText(8, card.title, card.text, "fr", presentations),
+    ).toEqual({
+      title: "Démonstration de théorème",
+      rulesText: CARD_RULE_TRANSLATION_SET_CATALOGS.classic.fr[8],
+    });
+    expect(
+      resolveCardDisplayText(8, card.title, card.text, "en", presentations),
+    ).toEqual({ title: "Theorem Proof", rulesText: card.text });
+    expect(
+      resolveCardDisplayText(8, card.title, card.text, "de", presentations)
+        .title,
+    ).toBe("Theorembeweis");
+    expect(
+      resolveCardDisplayText(undefined, "", "", "fr", presentations),
+    ).toEqual({ title: "", rulesText: "" });
   });
 
   it("resolves each additional French rule for its runtime card", () => {

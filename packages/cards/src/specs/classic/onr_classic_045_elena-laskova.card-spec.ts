@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Whenever you play a prep, gain an additional [1] the first time you gain bits from its effect.\n\n(Only one unique card of each name may be in play. Trash all but one.)",
     localizations: {
+      fr: {
+        title: "Elena Laskova",
+        rulesText:
+          "Chaque fois que vous jouez une préparation, gagnez [1] supplémentaire la première fois que son effet vous fait gagner des crédits.\n\n(Une seule carte unique de chaque nom peut être en jeu. Effacez tous les exemplaires sauf un.)",
+      },
       de: {
         title: "Elena Laskova",
         rulesText:

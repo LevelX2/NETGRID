@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Play only if Runner is tagged. Runner's MU is reduced by 2 until end of turn.",
     localizations: {
+      fr: {
+        title: "Sale temps",
+        rulesText:
+          "Ne jouez cette carte que si le Runner est tagué. La capacité mémoire du Runner diminue de 2 MU jusqu’à la fin du tour.",
+      },
       de: {
         title: "Schlechte Zeiten",
         rulesText:

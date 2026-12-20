@@ -2097,9 +2097,9 @@
       "title": {
         "en": "Data Fort Remapping",
         "de": "Datenfort-Neukartierung",
-        "fr": "Data Fort Remapping"
+        "fr": "Reconfiguration des forts"
       },
-      "printedSpecSHA256": "f984620f818806acffe148245f8b84f538a4d7620ff8a650e34e7207c4eb8e7c",
+      "printedSpecSHA256": "0864ec6a24cdc59e695ca5bcf01944ea8e0af40f934c125c32b7ca5fe614cb29",
       "rulesTextSHA256": "e15348b58e42a0b747bef857a0947cb8124e1a87a337672ab974fb20c0d73da2",
       "subtypes": [
         "gray_ops"
@@ -2133,8 +2133,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_classic_001_data-fort-remapping-fr-4b319c60e46cdcad.webp",
-        "sha256": "4b319c60e46cdcadb4c36a0d4492940b68a8596fefc9e0fc2f50f54264a470f7"
+        "file": "generated-corporation-agendas/onr_classic_001_data-fort-remapping-fr-d37ed937fceababe.webp",
+        "sha256": "d37ed937fceababedceb4ed3f6c6145a52d86649195804d79fe923b6967099a5"
       }
     },
     {
@@ -2145,9 +2145,9 @@
       "title": {
         "en": "Superserum",
         "de": "Superserum",
-        "fr": "Superserum"
+        "fr": "Supersérum"
       },
-      "printedSpecSHA256": "fbc9ac41205736d87f7d68b5f235f0813a2eb5d6b97afd51649b0f158e493b15",
+      "printedSpecSHA256": "08b8c8912f2bc9ab6624fac862fb0b880a60f8ca1786a3f0eaeb8c57b9973749",
       "rulesTextSHA256": "48d35bf1de68337566a9c53b444ad73dbfdc94a0f1a7393078ba26a293e373c3",
       "subtypes": [
         "research"
@@ -2181,8 +2181,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_classic_002_superserum-fr-dbe3314708391ac4.webp",
-        "sha256": "dbe3314708391ac4d9816d5780c14bdecaad2f211c70c43689998f5a944ad978"
+        "file": "generated-corporation-agendas/onr_classic_002_superserum-fr-bad26d3c02619c3e.webp",
+        "sha256": "bad26d3c02619c3e014892f8700a998eb014cfd730f10ff1c44940a262bf2867"
       }
     },
     {
@@ -2193,9 +2193,9 @@
       "title": {
         "en": "Unlisted Research Lab",
         "de": "Unregistriertes Labor",
-        "fr": "Unlisted Research Lab"
+        "fr": "Laboratoire non répertorié"
       },
-      "printedSpecSHA256": "22e55afdb1eb7ac617419b7747cca9c5d4ca988e7e0fd8bc081d914669e02759",
+      "printedSpecSHA256": "4dd092e1d3759b3674551a687b484aadbad463d38ba7739372c0aa33b1948adb",
       "rulesTextSHA256": "187c489245ba7f16abb5a321fae6bd8785673f62cfda1daf6e5a60fc9320e615",
       "subtypes": [
         "asset",
@@ -2230,8 +2230,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_classic_003_unlisted-research-lab-fr-879ea69d91ddb4e8.webp",
-        "sha256": "879ea69d91ddb4e82ae5890b6609205a47e6da2ee9dd4dd48926d13279e68e6a"
+        "file": "generated-corporation-agendas/onr_classic_003_unlisted-research-lab-fr-5175c5b609527494.webp",
+        "sha256": "5175c5b60952749444ab292d5f8c898f10fe4a1e76a338613dcdda4366b89ec8"
       }
     },
     {
@@ -2242,9 +2242,9 @@
       "title": {
         "en": "Theorem Proof",
         "de": "Theorembeweis",
-        "fr": "Theorem Proof"
+        "fr": "Démonstration de théorème"
       },
-      "printedSpecSHA256": "013b4c078699cb0ba38495ef466d171c5cb8fb30f638a2fd9f61131a36c43d0b",
+      "printedSpecSHA256": "f380b6a2c82cc83a1d33db245e53f34c7f7403f71e88ad207195096106ec6640",
       "rulesTextSHA256": "5f44b73a597d7827725851a2d229a56d7b8246e9d9e0f413305680f66608b77f",
       "subtypes": [
         "research"
@@ -2278,8 +2278,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_classic_004_theorem-proof-fr-0e80788f590208df.webp",
-        "sha256": "0e80788f590208df7eb68467bdcec4bc318e23ff31a2a2a117024911d1746329"
+        "file": "generated-corporation-agendas/onr_classic_004_theorem-proof-fr-bc0ee9ec062b12f2.webp",
+        "sha256": "bc0ee9ec062b12f2cce5731775cf135fd3a29961a31c1d641cffac7bb46edae1"
       }
     }
   ]

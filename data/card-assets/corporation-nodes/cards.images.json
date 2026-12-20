@@ -2567,9 +2567,9 @@
       "title": {
         "en": "Indiscriminate Response Team",
         "de": "Rücksichtsloses Einsatzteam",
-        "fr": "Indiscriminate Response Team"
+        "fr": "Escouade d’intervention aveugle"
       },
-      "printedSpecSHA256": "50e010ee9f05fdd2c17a6283fb70a4e287b57510bb10784cb93e898ddc4a68fa",
+      "printedSpecSHA256": "051a625a40d795b167eb4ea5d2b77e93300a66ea97d71a5f1cf8ca589e8f95b1",
       "rulesTextSHA256": "be33140be3bf4c3e03b7eea31564ba8462e7f8dfe9fe1e8a01b7f10626f2fdfe",
       "subtypes": [
         "node",
@@ -2605,8 +2605,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_classic_019_indiscriminate-response-team-fr-dd8e7c9297f99fc2.webp",
-        "sha256": "dd8e7c9297f99fc2e3d71cd9ec87c2a1241b4e10f95a4d51ce346f03e5ff86a8"
+        "file": "generated-corporation-nodes/onr_classic_019_indiscriminate-response-team-fr-84824260d53e2453.webp",
+        "sha256": "84824260d53e2453536854311797484fd9e43454f0566bc8f0235c0e6f43d955"
       }
     },
     {
@@ -2617,9 +2617,9 @@
       "title": {
         "en": "Satellite Monitors",
         "de": "Satellitenüberwachung",
-        "fr": "Satellite Monitors"
+        "fr": "Surveillance satellitaire"
       },
-      "printedSpecSHA256": "f6db65aeb534fff74d50cc1ec1137a56079b621f9a86196a584eadb1d139e900",
+      "printedSpecSHA256": "39c369313b0d823233c57164edbbd7222481f46a6d3ab5511e5cef564ee39d06",
       "rulesTextSHA256": "f90b9851001f19d123fa3cc9ead1f3f59baed258761e9b27ce58af497a967d8f",
       "subtypes": [
         "node"
@@ -2654,8 +2654,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_classic_021_satellite-monitors-fr-9bb4db385045e3d3.webp",
-        "sha256": "9bb4db385045e3d31447b9954b6fa2a9df567ea646ddcb49fd60de621858ece4"
+        "file": "generated-corporation-nodes/onr_classic_021_satellite-monitors-fr-9cbc72eee059b0b7.webp",
+        "sha256": "9cbc72eee059b0b78df39b00c99337eb9d6c67d2627ede919dfc7cc936de4ec3"
       }
     },
     {
@@ -2666,9 +2666,9 @@
       "title": {
         "en": "Strategic Planning Group",
         "de": "Strategieplanungsgruppe",
-        "fr": "Strategic Planning Group"
+        "fr": "Groupe de planification stratégique"
       },
-      "printedSpecSHA256": "b3689d55be58e197d96cde354526418297c4d1b742c13feeca02c69c70b53c87",
+      "printedSpecSHA256": "2683b5e99b55f05921ff4180d2f215cfbde4b820d57df56f289752816ac332f8",
       "rulesTextSHA256": "4a797975424741212b5149a31acdcc4b6a8b4861f325bbd422d6bdf77594961f",
       "subtypes": [
         "node",
@@ -2704,8 +2704,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_classic_025_strategic-planning-group-fr-e145441164a18680.webp",
-        "sha256": "e145441164a186801cbe33a64a5024d051864ecc33f31f29366acb3507148066"
+        "file": "generated-corporation-nodes/onr_classic_025_strategic-planning-group-fr-6abdc991e9e1787c.webp",
+        "sha256": "6abdc991e9e1787c195289d0a57aff13fa79c34eb273a18c7dcc625af01b3d91"
       }
     },
     {
@@ -2716,9 +2716,9 @@
       "title": {
         "en": "Protected Resources",
         "de": "Geschützte Reserven",
-        "fr": "Protected Resources"
+        "fr": "Réserves protégées"
       },
-      "printedSpecSHA256": "abb9816aa0ddee6733db69945a28b5f3a5989c8e2efa7729bcac2d033c282ce9",
+      "printedSpecSHA256": "f4bd07e3fd30547e512d875fbfd05d569d76564d5af63e28045196de2e479ec7",
       "rulesTextSHA256": "fedc4865b21104cd4b8acc6355b649313f1c17d64b63b51c066d6791f922a3ff",
       "subtypes": [
         "transactions"
@@ -2753,8 +2753,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_classic_053_protected-resources-fr-7cfa3d602912fc6a.webp",
-        "sha256": "7cfa3d602912fc6a2b7d7c4780e37f9d4b42a09ba9dd44635cd5034b2548a33c"
+        "file": "generated-corporation-nodes/onr_classic_053_protected-resources-fr-aa036420370e3a80.webp",
+        "sha256": "aa036420370e3a80984e23bdab1d0b8cd643b4eb0164d86442a8426e4c6f81d4"
       }
     }
   ]

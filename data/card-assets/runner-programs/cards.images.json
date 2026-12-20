@@ -5253,11 +5253,11 @@
       "printingId": "onr_classic_027_early-worm",
       "sourceSetId": "classic",
       "collectorNumber": "C027",
-      "printedSpecSHA256": "3a776e24c67e685a4512eb789bc97c2db5b667d249ddd1b8e720f2860f5f4ba0",
+      "printedSpecSHA256": "36de9190cc3c24fb410643345937d81015f781f1e9c88b37a716a62b514f6fa2",
       "title": {
         "de": "Frühwurm",
         "en": "Early Worm",
-        "fr": "Early Worm"
+        "fr": "Ver matinal"
       },
       "family": "icebreaker",
       "consoleKind": "wall",
@@ -5298,8 +5298,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_classic_027_early-worm-fr-8bb9b082199818a3.webp",
-        "sha256": "8bb9b082199818a3ffe446ae9ee1e89b2c6bd484dd7a0607f4491125a2d01143"
+        "file": "generated-runner-programs/onr_classic_027_early-worm-fr-9bbc7ac5089feca0.webp",
+        "sha256": "9bbc7ac5089feca087c8f5a5f1120ca240ab4801332c0702dc2bdadf1451b327"
       }
     },
     {
@@ -5307,7 +5307,7 @@
       "printingId": "onr_classic_028_matador",
       "sourceSetId": "classic",
       "collectorNumber": "C028",
-      "printedSpecSHA256": "204aae49f20092b8effa8d47a3cd4b18cd5f4c8651e16a8f54f526f33120591f",
+      "printedSpecSHA256": "5208f02c1a715dddeaf444d00b45cde802f5286cf9b09103de75f3861cd6f767",
       "title": {
         "de": "Matador",
         "en": "Matador",
@@ -5352,8 +5352,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_classic_028_matador-fr-ffa9ee0324e37722.webp",
-        "sha256": "ffa9ee0324e37722eb9786d06fdcd9df039f79620097db211a035f645f5d00ca"
+        "file": "generated-runner-programs/onr_classic_028_matador-fr-e246c0df83ca52f3.webp",
+        "sha256": "e246c0df83ca52f3dbefa0d86d89c241d3364a1ea5750aa793d588d883cb048a"
       }
     },
     {
@@ -5361,7 +5361,7 @@
       "printingId": "onr_classic_029_ms-todon",
       "sourceSetId": "classic",
       "collectorNumber": "C029",
-      "printedSpecSHA256": "10f20256c0a0da044a36704edc47b0f129302c86c4d081ce3781874d1c97f9d3",
+      "printedSpecSHA256": "ccb0694e0d363e7dab6e6cc08d807a6f4b9a4a3c08ee230fd7bfda36b50295fd",
       "title": {
         "de": "MS-todon",
         "en": "MS-todon",
@@ -5406,8 +5406,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_classic_029_ms-todon-fr-678f3ce4edef4776.webp",
-        "sha256": "678f3ce4edef477682e49d96ffc96d4d4b4700bfe87760f80cd7053e895df576"
+        "file": "generated-runner-programs/onr_classic_029_ms-todon-fr-8ee1a13e52554376.webp",
+        "sha256": "8ee1a13e525543768a1c76dea54aedbdb3a338b6662eb12bced238d8afccb1bf"
       }
     },
     {
@@ -5415,11 +5415,11 @@
       "printingId": "onr_classic_030_psychic-friend",
       "sourceSetId": "classic",
       "collectorNumber": "C030",
-      "printedSpecSHA256": "27b0471e2cf979a50f209e20e7267be00f07b844397ba0b6877ee579e4f305ee",
+      "printedSpecSHA256": "1cb064dacc9036c9aad4b21589e4986de1f007d93ef8582382ce8e51b41cf234",
       "title": {
         "de": "Gedankenfreund",
         "en": "Psychic Friend",
-        "fr": "Psychic Friend"
+        "fr": "Ami télépathe"
       },
       "family": "icebreaker",
       "consoleKind": "decoder",
@@ -5460,8 +5460,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_classic_030_psychic-friend-fr-7f2f3440dedd0b29.webp",
-        "sha256": "7f2f3440dedd0b2999a5c890a8090793a05af277a67f55e53a77d68ec5325824"
+        "file": "generated-runner-programs/onr_classic_030_psychic-friend-fr-5e97e430b7d851d8.webp",
+        "sha256": "5e97e430b7d851d83d616b304b02caf7666ee94954668dc3abefbcff76a8bd48"
       }
     },
     {
@@ -5469,11 +5469,11 @@
       "printingId": "onr_classic_031_rent-i-con",
       "sourceSetId": "classic",
       "collectorNumber": "C031",
-      "printedSpecSHA256": "4ea43e8bb3d71e7698a9ebfb60532ec84b2609273c5b9d342c0da63c9ec8f244",
+      "printedSpecSHA256": "fac972e6cee1a47ada736f5578aaf2c2ae869391a5342e215b2f23148fd8964d",
       "title": {
         "de": "Miet-Ikone",
         "en": "Rent-I-Con",
-        "fr": "Rent-I-Con"
+        "fr": "Icône à louer"
       },
       "family": "icebreaker",
       "consoleKind": "universal",
@@ -5514,8 +5514,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_classic_031_rent-i-con-fr-2a80b7daa9a62a89.webp",
-        "sha256": "2a80b7daa9a62a8931fb7478cbda674461083fecff735a07bc034c28f30a9064"
+        "file": "generated-runner-programs/onr_classic_031_rent-i-con-fr-e46137587c0f9108.webp",
+        "sha256": "e46137587c0f9108b8cb58ed622b09d6ba23b32d074b81fc4eaa0b8c2a39142e"
       }
     },
     {
@@ -5523,11 +5523,11 @@
       "printingId": "onr_classic_032_schematics-search-engine",
       "sourceSetId": "classic",
       "collectorNumber": "C032",
-      "printedSpecSHA256": "57f31bbc7b5c950687c23ee6e205523721ebbc9b7655f537d5bdf56c33ae63ab",
+      "printedSpecSHA256": "0e400a56323ff08ac9a6623ac72580d3b3b0f348921d100cf3417b34ea8ecdc7",
       "title": {
         "de": "Bauplan-Suchmaschine",
         "en": "Schematics Search Engine",
-        "fr": "Schematics Search Engine"
+        "fr": "Moteur de recherche de plans"
       },
       "family": "program",
       "consoleKind": "program",
@@ -5567,8 +5567,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_classic_032_schematics-search-engine-fr-109acb1f1b9b9bf1.webp",
-        "sha256": "109acb1f1b9b9bf1c0b450d75f007c15dabe7f71e5dc8b5874b59e64a8636614"
+        "file": "generated-runner-programs/onr_classic_032_schematics-search-engine-fr-24bd3fa0f5e78484.webp",
+        "sha256": "24bd3fa0f5e7848460dd3587792dc0a2b6518c4714fb2e6f9257cc018b46bd35"
       }
     },
     {
@@ -5576,11 +5576,11 @@
       "printingId": "onr_classic_033_superglue",
       "sourceSetId": "classic",
       "collectorNumber": "C033",
-      "printedSpecSHA256": "193782a8c662c0c6eff2fc2a78e69dee4a7c2deb1d484cc1eeb156f9f56bf37c",
+      "printedSpecSHA256": "7d30ab5c7b3becf69b7997621b7a29330ab1f24a6e1bf56894ed40bb7c75f610",
       "title": {
         "de": "Sekundenkleber",
         "en": "Superglue",
-        "fr": "Superglue"
+        "fr": "Colle instantanée"
       },
       "family": "program",
       "consoleKind": "program",
@@ -5620,8 +5620,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_classic_033_superglue-fr-2c1ee208ec0c7142.webp",
-        "sha256": "2c1ee208ec0c7142a3992a64b3dbb64c63001d8d06344e9301135fb15e8f3f00"
+        "file": "generated-runner-programs/onr_classic_033_superglue-fr-a743587c12554d10.webp",
+        "sha256": "a743587c12554d103b77a410a431f0ec3482424a43486cdd81cb9dcac6c94f63"
       }
     }
   ]
