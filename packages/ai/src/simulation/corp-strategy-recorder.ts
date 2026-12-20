@@ -411,6 +411,7 @@ export function createCorpStrategyRecorder(
         ? {
             ownerDecisions: observation.ownerDecisions,
             windowPairs: observation.windowPairs,
+            draws: observation.draws,
           }
         : {};
       measurement.probe.strategy = probe;

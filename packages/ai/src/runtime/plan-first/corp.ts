@@ -635,6 +635,7 @@ function buildCorpDomain(
     defenseDrawSignals,
   } = buildCorpDefenseProtectionSignals({
     scoreProjects: initialScoreProjects,
+    ...(strategy?.draws ? { drawObservations: strategy.draws } : {}),
     compareOrders: !!allowOrder,
     ...(resources ? { resources } : {}),
     input,

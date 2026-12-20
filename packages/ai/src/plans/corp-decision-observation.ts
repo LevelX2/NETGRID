@@ -8,6 +8,7 @@ import type { observeIceInstall } from "./corp-installation-review";
 import type { AgendaWindowObservation } from "./corp-agenda-observation";
 import type { CorpAgendaWindowPair } from "../corp/score/score-agenda-window-comparison";
 import type { CorpHandInventoryFacts } from "../corp/hand-management/hand-inventory-facts";
+import type { CorpScoreDrawObservation } from "../runtime/corp-economy/corp-defensive-draw";
 
 // Local evidence only. No observation is a scoring input or an execution
 // witness. Keep command, beneficiary and route separate even for equal clicks.
@@ -21,6 +22,7 @@ export type CorpOwnerObservation = {
 };
 
 export type ObservedCorpProbe = CorpStrategyProbe & {
+  draws?: CorpScoreDrawObservation[];
   ownerDecisions?: CorpOwnerObservation[];
   windowPairs?: CorpAgendaWindowPair[];
 };
@@ -80,6 +82,7 @@ export type CorpDecisionObservation = {
   merged: { candidate: string; into: string; reason: string }[];
   ownerDecisions: CorpOwnerObservation[];
   windowPairs: CorpAgendaWindowPair[];
+  draws: CorpScoreDrawObservation[];
   admission?: ReturnType<typeof observeCorpAdmission>;
   hand?: ReturnType<typeof observeHandInventory>;
   heads: (ReturnType<typeof observeHead> & {
@@ -137,6 +140,7 @@ export function beginCorpObservation(
     })),
     ownerDecisions: [],
     windowPairs: [],
+    draws: [],
     merged: [],
     heads: [],
     lines: [],

@@ -1105,6 +1105,7 @@ export function buildCorpDefenseNeeds({
 export function buildCorpDefenseProtectionSignals({
   scoreProjects: initialScoreProjects,
   resources,
+  drawObservations,
   compareOrders,
   input,
   residentScoreAgendaInstanceId,
@@ -1118,6 +1119,7 @@ export function buildCorpDefenseProtectionSignals({
 }: {
   scoreProjects: readonly CorpScoreProjectSignal[];
   resources?: import("../../plans/corp-resource-probe").CorpResourceObserver;
+  drawObservations?: import("../../runtime/corp-economy/corp-defensive-draw").CorpScoreDrawObservation[];
   compareOrders?: boolean;
   input: AiDecisionInput;
   residentScoreAgendaInstanceId: string | undefined;
@@ -1464,23 +1466,26 @@ export function buildCorpDefenseProtectionSignals({
               ),
             )
           : undefined;
-      const need = corpMissingConcreteScoreDefenseDrawNeed({
-        input,
-        action,
-        protectionNeed,
-        directInstallRouteState: scan.directInstallRouteState,
-        drawActionProjection,
-        agendaCapacityDefenseConversionAvailable,
-        ...(deterministicParentContinuationActionId
-          ? {
-              deterministicParentContinuationActionId,
-            }
-          : {}),
-        attemptState: {
-          residentAttemptedThisTurn: residentDrawAttempt !== undefined,
-          eventTailAttemptedThisTurn: eventDrawAttempted,
+      const need = corpMissingConcreteScoreDefenseDrawNeed(
+        {
+          input,
+          action,
+          protectionNeed,
+          directInstallRouteState: scan.directInstallRouteState,
+          drawActionProjection,
+          agendaCapacityDefenseConversionAvailable,
+          ...(deterministicParentContinuationActionId
+            ? {
+                deterministicParentContinuationActionId,
+              }
+            : {}),
+          attemptState: {
+            residentAttemptedThisTurn: residentDrawAttempt !== undefined,
+            eventTailAttemptedThisTurn: eventDrawAttempted,
+          },
         },
-      });
+        drawObservations,
+      );
       if (!need) return [];
       return [
         {

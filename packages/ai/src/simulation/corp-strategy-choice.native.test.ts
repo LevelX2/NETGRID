@@ -2094,6 +2094,84 @@ describe("Corp strategic offer comparison before commitment", () => {
     explainDecisions: true,
   } as const;
   it(
+    "keeps the protection draw inventory and horizon outside the evaluator and before the blind draw",
+    { timeout: 120000 },
+    () => {
+      const start = "741b94cf8371a8e40381106bbe6bb3ee";
+      const decks = {
+        corp: deck("standard_corp_ivory_bastion"),
+        runner: deck("standard_runner_rnd_interface_dig"),
+      };
+      const { explainDecisions: _trace, ...config } = measuredConfig;
+      function collect(explain: boolean) {
+        const inputs: CorpStrategicInput[] = [];
+        const data = run(
+          {
+            ...config,
+            ...(explain ? { explainDecisions: true as const } : {}),
+            evaluate(input) {
+              inputs.push(input);
+              return evaluateDeterministicCorpStrategy(input);
+            },
+          },
+          start,
+          decks,
+          16,
+        );
+        return { ...data, inputs };
+      }
+      const old = collect(false),
+        current = collect(true);
+      expect(current.inputs).toEqual(old.inputs);
+      expect(current.inputs.length).toBeGreaterThan(0);
+      expect(current.game.actionSequence).toEqual(old.game.actionSequence);
+      expect(current.choices).toEqual(old.choices);
+      const inspect = () =>
+        explainCorpDecisions(current.batch).find((w) => w.index === 13)!;
+      const w = inspect();
+      expect(w.execution.command).toBe("draw_card");
+      expect(w.protectionDraws).toMatchObject([
+        {
+          version: 13,
+          selected: true,
+          fort: "new_remote",
+          present: true,
+          inventory: "confirmed",
+          suitable: 16,
+          remaining: 45,
+          reconciled: 16,
+          hand: 4,
+          handAfter: 5,
+          capacity: 5,
+          clicksAvailable: 2,
+          creditReserve: 5,
+          sameTurn: true,
+          cleanup: false,
+          exposed: false,
+          cards: 1,
+        },
+      ]);
+      const observed = w.observation.draws[0]!;
+      const index = w.protectionDraws[0]!.option!;
+      expect(w.decision!.options[index]!.stop).toBe("information_boundary");
+      expect(w.decision!.immediate![index]!.after).toBeNull();
+      observed.reconciled = null;
+      expect(inspect().protectionDraws[0]!.inventory).toBe("unresolved");
+      observed.reconciled = 15;
+      expect(inspect().protectionDraws[0]!.inventory).toBe("disagrees");
+      observed.reconciled = 16;
+      observed.sameTurn = false;
+      expect(() => inspect()).toThrow(
+        "corp_explanation:protection_draw_binding",
+      );
+      observed.sameTurn = true;
+      observed.fort = "hq";
+      expect(() => inspect()).toThrow(
+        "corp_explanation:protection_draw_binding",
+      );
+    },
+  );
+  it(
     "rechecks only the bound agenda in the physical fort opened by its own ICE",
     { timeout: 120000 },
     () => {

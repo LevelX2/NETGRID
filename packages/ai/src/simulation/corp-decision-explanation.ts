@@ -6,6 +6,7 @@ import {
   measuredTrial,
 } from "../plans/corp-measured-choice";
 import { explainCorpCredits } from "./corp-credit-follow-up";
+import { explainProtectionDraws } from "./corp-protection-draw";
 import {
   compareKnownLinearEndings,
   inspectLinearEndings,
@@ -713,6 +714,7 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
       version: applied.stateVersion,
       kind: w.kind,
       credits: w.features.corpCredits,
+      protectionDraws: explainProtectionDraws(w),
       creditUse: credits.get(w.index) ?? null,
       clicks: w.features.clicks,
       observation,
