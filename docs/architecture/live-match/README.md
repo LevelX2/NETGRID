@@ -191,8 +191,21 @@ für dieses Match. Die Rückkehr zum Startbildschirm öffnet „Spiel“ mit dem
 ausgewählten Reiter „Match erstellen“.
 
 Dieser Weg verwendet die vorhandenen Match-Zugangsdaten im Browser.
-Die kontogebundene Wiederaufnahme erfasst aktive öffentliche Spiele mit
-eigener Teilnehmerbindung.
+Für angemeldete Spieler liefert `GET /api/account/active-matches` die aktiven
+öffentlichen und privaten Partien mit eigener Kontobindung. Die Liste enthält
+nur Match-ID, Modus, Status, Sichtbarkeit, Anzeigenamen und Änderungszeit.
+Beim Fortsetzen über `POST /api/account/matches/:id/rejoin` prüft der Server
+die Kontobindung und den aktiven Spielerplatz erneut und erneuert nur dessen
+Sitzung. Private Partien bleiben aus der öffentlichen Liste und dem
+Zuschauerzugang ausgeschlossen.
+
+Beim Beitritt prüft der Server die Einladung und die Decks und bindet das
+Konto vor dem Speichern an den freien Platz. Verlässt der Mitspieler die
+Lobby vor Spielbeginn, entfernt der Server unter derselben Match-Sperre
+die Zuordnung von `player_b` für diese Partie. Der Gastgeber behält seinen
+Platz. Über dieselbe Einladung kann ein anderes Konto beitreten. Ein
+Verbindungsabbruch allein gibt den Platz nicht frei. Nach dem Spielstart
+bleiben die Kontobindungen bestehen.
 
 ## Fehler beim lokalen Speichern der Wiederaufnahme
 

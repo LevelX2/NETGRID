@@ -148,12 +148,10 @@ function setup(initial: SessionInfo | null = session) {
   });
   const lifecycle = matchLifecycle({
     ...common,
-    lobby: null,
     payload: active,
     closeSocket,
     setSeriesTransitioning: vi.fn(),
     setDismissedResultKey: vi.fn(),
-    setOptionsDialogOpen: vi.fn(),
     setConfirmationDialog,
     updateLocalAiPacingMode: vi.fn(),
     presentMatchStartLogo,

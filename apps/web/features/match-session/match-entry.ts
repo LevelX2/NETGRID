@@ -14,7 +14,7 @@ import type {
 } from "../../app/match-start";
 import { createMatchSeed, normalizeMatchSeed } from "../../app/match-seed";
 import { postJson, type PublicMatchEntry } from "../../lib/client-api";
-import { rejoinAccountPublicMatch } from "../account/account-client";
+import { rejoinAccountMatch } from "../account/account-client";
 import {
   saveAccountMatchStartPreferences,
   type AccountMatchStartPreferences,
@@ -319,7 +319,9 @@ export function matchEntry({
     }
   };
 
-  const rejoinAccountPublicGame = async (entry: PublicMatchEntry) => {
+  const rejoinAccountGame = async (
+    entry: Pick<PublicMatchEntry, "matchId" | "status">,
+  ) => {
     const account = accountSession.account;
     if (entry.status !== "active" || !account || !accountSession.csrfToken)
       return;
@@ -329,7 +331,7 @@ export function matchEntry({
     );
     if (!request) return;
     try {
-      const rejoined = await rejoinAccountPublicMatch({
+      const rejoined = await rejoinAccountMatch({
         matchId: entry.matchId,
         csrfToken: accountSession.csrfToken,
       });
@@ -417,5 +419,5 @@ export function matchEntry({
     }
   };
 
-  return { createMatch, joinMatch, rejoinAccountPublicGame };
+  return { createMatch, joinMatch, rejoinAccountGame };
 }

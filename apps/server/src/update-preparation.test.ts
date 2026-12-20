@@ -96,6 +96,7 @@ describe("server-owned update preparation", () => {
       const { service, storage } = await start();
       const created = await service.createMatch({
         hostSide: "runner",
+        identityKind: kind === "account" ? "account" : "guest",
       });
       if (kind === "account") {
         const record = await storage.load(created.matchId);

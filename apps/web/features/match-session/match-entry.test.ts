@@ -49,7 +49,7 @@ vi.mock("../account/account-match-start-preferences-client", () => ({
   saveAccountMatchStartPreferences: io.savePreferences,
 }));
 vi.mock("../account/account-client", () => ({
-  rejoinAccountPublicMatch: io.rejoin,
+  rejoinAccountMatch: io.rejoin,
 }));
 
 function deferred<T>() {
@@ -582,10 +582,10 @@ describe("match entry request ownership", () => {
     ui.options.setupPreferencesStatus = "failed";
     const response = deferred<ApiJoinMatchResponse>();
     io.rejoin.mockReturnValue(response.promise);
-    const request = matchEntry(ui.options).rejoinAccountPublicGame(
+    const request = matchEntry(ui.options).rejoinAccountGame(
       activePublicMatch,
     );
-    await matchEntry(ui.options).rejoinAccountPublicGame(activePublicMatch);
+    await matchEntry(ui.options).rejoinAccountGame(activePublicMatch);
     await matchEntry(ui.options).createMatch();
     await matchEntry(ui.options).joinMatch();
     expect(io.rejoin).toHaveBeenCalledOnce();
@@ -615,7 +615,7 @@ describe("match entry request ownership", () => {
     const ui = setup(true);
     const response = deferred<ApiJoinMatchResponse>();
     io.rejoin.mockReturnValue(response.promise);
-    const request = matchEntry(ui.options).rejoinAccountPublicGame(
+    const request = matchEntry(ui.options).rejoinAccountGame(
       activePublicMatch,
     );
     ui.sessionState.setSession(otherSession);

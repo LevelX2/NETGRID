@@ -64,7 +64,6 @@ export function StartLobbyPanel({
   onLeaveMatch,
   onRecreate,
   onDiscardLocal,
-  onReturnToSetup,
   onChatText,
   onSendChat,
   onCopyJoinLink,
@@ -82,7 +81,6 @@ export function StartLobbyPanel({
   onLeaveMatch: () => void;
   onRecreate: () => void;
   onDiscardLocal: () => void;
-  onReturnToSetup: () => void;
   onChatText: (value: string) => void;
   onSendChat: () => void;
   onCopyJoinLink: () => void;
@@ -313,7 +311,7 @@ export function StartLobbyPanel({
                 ? t("youConnecting")
                 : t("youOffline")}
           </span>
-          {terminal ? (
+          {terminal && (
             <>
               <button
                 className="button primary"
@@ -334,15 +332,6 @@ export function StartLobbyPanel({
                 {t("discard")}
               </button>
             </>
-          ) : (
-            <button
-              className="button subtle"
-              onClick={onReturnToSetup}
-              type="button"
-            >
-              <RotateCcw size={15} />
-              {t("backToSelection")}
-            </button>
           )}
         </div>
       </div>
