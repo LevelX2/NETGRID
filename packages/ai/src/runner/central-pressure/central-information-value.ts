@@ -1,9 +1,19 @@
 import type { AiDecisionInput } from "@netgrid/shared";
 import { runnerRunProjectionPreservesNormalAccess } from "../../actions/run-action-projection";
-import { runnerCentralProbeLiquidCost } from "../../plans/runner-run-purpose";
+import {
+  INFORMATION_PROBE_KNOWN_PATH_CREDIT_BUDGET,
+  runnerCentralProbeLiquidCost,
+} from "../../plans/runner-run-purpose";
 import { mergedPublicHistory } from "../../public-event-history";
 import { scoreForPayoff } from "../../run-analysis/access-payoff-value";
 import type { RunnerRunTargetEvaluation } from "../../runner-run-target-evaluation";
+
+export function centralRunMarginalValue(
+  target: RunnerRunTargetEvaluation,
+  benefit = target.score,
+) {
+  return target.recommendation === "run_now" ? benefit : Math.min(60, benefit);
+}
 
 /** Compare fresh, directly paid central probes on the same access scale.
  * No assumed agenda identity, probability of stealing, or terminal priority. */
@@ -15,6 +25,8 @@ export function centralInformationValue(
   const view = input.playerView;
   if (
     liquid === undefined ||
+    // Matchpoint can admit a more expensive route on its own merits.
+    liquid > INFORMATION_PROBE_KNOWN_PATH_CREDIT_BUDGET ||
     target.knownAccessState !== "unknown" ||
     !runnerRunProjectionPreservesNormalAccess(
       input,
@@ -62,7 +74,12 @@ export function centralInformationValue(
         unit * Math.min(1, 2 * urgency) * Math.min(1, handShare) * novelty,
       )
     : 0;
-  const value = Math.round(target.score * novelty) + pressure - risk - cost;
+  const benefit = Math.round(target.score * novelty) - risk - cost;
+  // An immediate window after scoring warrants a direct comparison with
+  // fresh R&D. Ordinary free probes retain the owner's speculative ceiling.
+  const value = pressure > 0
+    ? benefit + pressure
+    : centralRunMarginalValue(target, benefit);
   return {
     value,
     evidenceCode: `runner_central_information:${target.targetServerId}:liquid_${liquid}:restricted_${spent}:risk_${risk}:pressure_${pressure}`,
