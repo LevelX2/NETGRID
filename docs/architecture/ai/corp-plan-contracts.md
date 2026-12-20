@@ -165,6 +165,15 @@ benutzt weiterhin den regulären Zugplaner.
 
 ### Stellungsvergleich nach dem ersten Schritt
 
+Für die Zahl installierter Agenden, ihre Fortschrittsmarker und beide
+Wertungsfristen gilt derselbe [Blick auf installierte Karten](../../../packages/ai/src/runtime/visible-server-cards.ts)
+wie für die Diagnose und das aufgezeichnete Merkmal `installedAgendas`.
+Eine abgeworfene Agenda kann dem Runner weiter Punkte im Archiv liefern.
+Sie verschafft der Corp keine Wertungsfrist. Der Einbau einer anderen
+Kopie kann daher das erste Wertungsfenster eröffnen. Frühere Versuchsstände
+mit der gesamten Ablage in der Projektzahl sind für diesen Vergleich
+getrennt zu halten.
+
 Der private Simulator kann den Vergleich mit `mode: "evaluate"`,
 `scope: "portfolio"` und `positionPlanning: true` erweitern.
 Angebotsbildung, geschützte Prioritäten, laufende Aufträge und

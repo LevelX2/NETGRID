@@ -4,6 +4,7 @@ import { corpExactCurrentBasicLiquidCreditAction } from "../corp/economy/economy
 import { assessOpeningDefense } from "../corp/defense/corp-opening-defense";
 import { readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
 import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
+import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import { corpInstalledScoreResourceCost } from "../corp/score/score-reserve-restoration";
 import type {
   CorpTurnRoute,
@@ -58,7 +59,7 @@ function agendaBill(
   planned: string,
 ): CorpTurnRoute["agenda"] {
   const roots = input.playerView.servers.flatMap((s) =>
-    s.root.map((card) => ({ s, card })),
+    visibleInstalledRoot(s).map((card) => ({ s, card })),
   );
   if (!roots.length) return null;
   const first = roots[0]!;
@@ -111,7 +112,7 @@ function describe(
   if (
     a.type === "advance_card" &&
     input.playerView.servers.some((s) =>
-      s.root.some(
+      visibleInstalledRoot(s).some(
         (c) => c.type === "agenda" && c.instanceId === a.payload?.cardId,
       ),
     )

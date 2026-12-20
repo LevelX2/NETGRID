@@ -1,4 +1,5 @@
 import type { AiDecisionInput } from "@netgrid/shared";
+import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import { readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
 import { readCorpAgendaInstallRiskProjection } from "../corp/defense/agenda-install-risk-projection";
 import { priceRunnerWindow } from "../corp/defense/corp-opening-defense";
@@ -9,7 +10,10 @@ import type { CorpStrategicOffer } from "./corp-strategic-offers";
 export function midgameWindow(
   input: AiDecisionInput,
   actionId: string,
-  offer: CorpStrategicOffer,
+  offer: {
+    immediate: Pick<CorpStrategicOffer["immediate"], "clicks">;
+    forecast: Pick<CorpStrategicOffer["forecast"], "reserve">;
+  },
 ) {
   const a = input.legalActions.find((a) => a.actionId === actionId);
   if (!a) throw Error("corp_midgame:unbound_action");
@@ -19,7 +23,9 @@ export function midgameWindow(
   const agendas = v.own.gripOrHq.filter((c) => c.type === "agenda");
   if (
     !agendas.length &&
-    !v.servers.some((s) => s.root.some((c) => c.known && c.type === "agenda"))
+    !v.servers.some((s) =>
+      visibleInstalledRoot(s).some((c) => c.known && c.type === "agenda"),
+    )
   )
     return { known: false, reason: "no_current_agenda" } as const;
   const installing =

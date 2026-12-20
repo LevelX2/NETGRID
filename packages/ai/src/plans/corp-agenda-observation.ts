@@ -1,4 +1,5 @@
 import type { PlayerView } from "@netgrid/shared";
+import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import type { CorpAgendaWindowRisk } from "../corp/defense/corp-agenda-window-risk";
 
 type Board = Omit<PlayerView, "legalActions" | "publicEvents">;
@@ -7,7 +8,7 @@ type Board = Omit<PlayerView, "legalActions" | "publicEvents">;
 // the attack value. A hidden face says nothing about Runner memory or intent.
 function installed(view: Board) {
   return view.servers.flatMap((server) =>
-    server.root.flatMap((a) => {
+    visibleInstalledRoot(server).flatMap((a) => {
       if (!a.known || a.type !== "agenda") return [];
       const q = a.scoreContinuationQuote;
       if (

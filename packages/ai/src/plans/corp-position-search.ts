@@ -20,6 +20,7 @@ import {
 import { protectedSaleTargets } from "../corp/defense/corp-ice-liquidation";
 import { creditUse } from "./corp-credit-use";
 import type { AgendaWindowObservation } from "./corp-agenda-observation";
+import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 type Entry = ReturnType<typeof describeStrategyLine>;
 type Position = ReturnType<typeof positionBoard>;
 type Move = Pick<
@@ -314,7 +315,9 @@ export function positionOutlooks(
           return [];
         }
         const agenda = view.servers.some((s) =>
-          s.root.some((a) => a.instanceId === source && a.type === "agenda"),
+          visibleInstalledRoot(s).some(
+            (a) => a.instanceId === source && a.type === "agenda",
+          ),
         );
         const offered = heads.findIndex(
           (h) =>

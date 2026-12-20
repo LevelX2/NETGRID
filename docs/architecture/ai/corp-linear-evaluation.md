@@ -326,6 +326,30 @@ den Marker allein. Ein allgemeiner Fortschrittsbonus benötigt mindestens
 die Trennung von sofort erzielten Punkten, zeitlich möglicher Wertung
 und einem öffentlich erkennbaren, noch angreifbaren Projekt.
 
+### Was das sichtbare Rig schon vor dem Angriff ändern kann
+
+Die aktuelle Klasse eines installierten Icebreakers kann veränderlich
+sein. Bei der Nachrechnung von 77 vollständig bestätigten B-Verläufen
+zeigten 94 einzeln belegte, verdeckte und direkt angreifbare Agenda-Forts
+zunächst keinen Zugriff. In sechs Fällen öffnet ein sofort bezahlbarer
+Typwechsel einen Weg in der erneuten Abwehrrechnung. Viermal gewann der
+Runner dort Punkte, zweimal griff er gar nicht an. Geprüft wurde die
+erste Hauptentscheidung des Runners ohne zusätzliche Wertungsreserve.
+
+Bei 42/239 genügt diese Gegenrechnung vor dem ersten Angriff noch nicht.
+Die Corp wählt für Credit Blocks zunächst einen Typ, gegen den das
+aktuelle Morphing Tool nicht hilft. Erst nach diesem gestoppten Angriff
+stellt der Runner sein Programm um. Im zweiten Angriff bleibt die Klasse
+des aktivierten ICE gebunden. Die gesamte Folge kostet drei Klicks
+und drei Runner-Credits. Alle neun Kombinationen aus anfänglichem Typ
+und Aktivierungsentscheidung einschließlich Verzicht sind nativ geprüft.
+
+Für weitere Versuche die Kosten je Vorbereitung, den verbleibenden
+Angriff und die tatsächlich noch offenen ICE-Varianten belegen.
+Einen erst später installierten Breaker aus der Hand oder ein gezogenes
+Ereignis darf der Bewerter vorher nicht kennen. Die lokale Auswertung
+liegt unter `docs/Berichte/DOT-001/Fortzugriff/Bericht.md`.
+
 ## Empfohlene Reihenfolge
 
 1. **Bestehenden Vergleich erklären.** Die [Diagnose im Simulator](corp-decision-diagnostics.md) verbindet Zulassung, Vorschau, Beiträge und Bindung mit der ausgeführten Folge. B/22 bei Index 80 bestätigt einen beibehaltenen Geldschritt mit drei Punkten Rückstand. B/64 bei Index 206 ist nur historisch verwendbar. Die Neuauflage weicht ab Aktion 7 ab. Auf demselben aktuellen Spielstand müssen die Spielzüge mit und ohne Erfassung übereinstimmen.
