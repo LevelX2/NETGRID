@@ -21,7 +21,7 @@ Das Haupttraining bleibt zurückgestellt.
 
 | Entscheidung | Nächster Nachweis |
 | --- | --- |
-| Was steht jetzt an? | [Suchbudget und unbekannte Ziehkarten](#arbeitsstand-nach-den-ersten-versuchen) prüfen. Die Abstimmung der Gewichte folgt auf den Nachweis unterscheidbarer Folgen. |
+| Was steht jetzt an? | [Geld und Ziehen vor dem Klick vergleichen](#arbeitsstand-nach-den-ersten-versuchen). Prüfen, wann der Credit einen rechtzeitigen Anschluss ermöglicht. |
 | Wann lohnt sich Training? | Wenn ein [neuer Pilotversuch](#3-einen-neuen-pilotversuch-vorbereiten) genügend tatsächlich bewertbare Vergleiche mit Gewinnen und Verlusten liefert. |
 | Wann lohnt sich der Einsatz? | Wenn der Zusatz in [freien Partien](#5-spielstärke-unabhängig-prüfen) sowohl die deterministische Versuchsreferenz als auch die reguläre Corp auf neuen Deckfamilien überzeugend schlägt. |
 
@@ -210,44 +210,52 @@ zu den Einzelbelegen. A bezeichnet die reguläre Corp, B die deterministische
 Versuchsreferenz. Ein Wechsel gegenüber B belegt keine Verbesserung
 gegenüber A. Die bisherigen Versuche bleiben von beiden getrennt.
 
-**Wie wir die nächste Variante beurteilen**
+**Was eine andere Bewertung tatsächlich ändert**
 
-Für den ersten technischen Vergleich bleiben Suche und Angebot zwischen
-der deterministischen Referenz B und dem linearen Versuch L gleich. L
-nutzt in jedem vollständig messbaren freien Vergleich die vorhandene
-lineare Grundbewertung. Bei einer offenen Folge gilt für den gesamten
-Vergleich die B-Regel. Den Grund zählen wir mit. Ein fehlerhafter Eingang
-bricht den Versuch ab. L ist ein eigener Entwicklungsversuch ohne gelernte
-Gewichte und bleibt vom G2-Modell C getrennt.
+Im [Partievergleich](../../../scripts/corp-linear-full-dev01.mts) haben die
+deterministische Referenz B und der lineare Versuch L dieselbe Suche und
+dieselben Angebote am selben Ausgangspunkt. L bewertet nur vollständig
+messbare freie Vergleiche. Bei offenen Folgen gilt für die ganze Auswahl
+die B-Regel mit ausgewiesenem Grund. Fehlerhafte Eingaben brechen den
+Versuch ab. L arbeitet ohne gelernte Gewichte und bleibt vom Modell C getrennt.
 
-Die reguläre Corp A, die Referenz B und der Versuch L spielen zunächst
-je zweimal vom selben Start aus. Die Wiederholung prüft, ob Befehle und
-Zustandsprüfsummen je Variante übereinstimmen. Wir erfassen, wie oft L
-bewerten konnte, wann L einen anderen Plan bevorzugte und wann die Corp
-tatsächlich einen anderen Befehl ausführte.
-Nach der ersten Abweichung sind gleiche Aktionsnummern kein Beleg für
-gleiche Stellungen.
+Am ersten synthetischen Entwicklungsstart ließen sich A, B und L je einmal
+mit identischen Befehlen und Zustandsprüfsummen wiederholen. L bewertete
+3 von 11 Vergleichen linear. Die Spitzen blieben gleich. B und L spielten
+dieselben 141 Aktionen. Die [acht Enthaltungen](../../../scripts/corp-linear-gaps-dev02.mts)
+lassen sich am ersten Hindernis unterscheiden.
 
-Bleibt die Wahl gleich, prüfen wir zuerst, ob Alternativen fehlten,
-die Vorschau offen blieb, beide Bewertungen denselben Plan bevorzugten
-oder eine Bindung den Ausschlag gab. Eine größere Serie lohnt sich erst,
-wenn der Bewerter nachweislich andere Befehle auslösen kann. Die Prüfungen zur
-Suchreihenfolge und zum Ziehen können parallel laufen. Ihren Einfluss
-prüfen wir jeweils einzeln, bevor wir eine Variante für neue Starts festlegen.
+* Zweimal blieb die gezogene Karte unbekannt. Zweimal beendete schon die
+  [Operation](../../../scripts/corp-operation-boundary-dev06.mts) die Vorschau,
+  weil sich F&E verkleinerte. Vorher standen ein Klick, null Creditkosten,
+  zwei Credits brutto und eine Ziehung fest. Der Nettowert am Zugende blieb offen.
+* Dreimal war die Handplanung beteiligt, die L bisher ausklammert. Einmal
+  fehlte allein das aufgelöste Zugriffsfenster. Bei einem der Handangebote
+  kam dieses Problem hinzu. Mehr Suchschritte beheben keine dieser Grenzen.
+
+In einer von drei [kurzen Gegenproben](../../../scripts/corp-linear-command-probe-dev03.mts)
+änderte sich der ausgeführte Befehl. In `KEIN-AGENDA` installierte B bei
+Index 21 ICE. L behielt die vorgeschlagene Wirtschaftsfähigkeit bei.
+[Alle vier Angebote erhielten −3](../../../scripts/corp-linear-tie-dev04.mts).
+Der Klick kostete überall gleich viel. Sechs bis acht freie Credits lagen
+bereits über der Sättigungsgrenze. Das zusätzliche inaktive ICE änderte
+das gemessene Risiko nicht. Der Befehlswechsel belegt die Wirkung der
+Gleichstandsregel. Welche Wahl die Partie verbessert, bleibt offen.
 
 **Nächste fachliche Entscheidungen**
 
-1. Die erste Gegenprobe mit einem messbaren Ende je Einstieg und
-   [bestätigtem Agendaanschluss](corp-decision-diagnostics.md#agenda-nach-dem-eigenen-ice)
-   bei 24 Übergängen auf Gegenfälle mit konkurrierenden Abschlüssen
-   erweitern. Auch zuvor vorhandene, jetzt verlorene
-   Enden und die Wirkung einer umgekehrten Besuchsreihenfolge ausweisen.
-   Die Kosten der Fachprüfung und der eigentlichen Projektion getrennt messen.
-2. Für Geld gegen Ziehen Merkmale zum Zeitpunkt vor dem Klick festlegen.
-   Verbleibende Zeit, Handplatz, bezahlbarer Schutz, alternative Verwendung
-   und Kosten bis zum nächsten Zugriff getrennt prüfen. Den späteren Fund
-   und die tatsächlich gespielte Folge nur zur Kontrolle verwenden.
-   Ein offener Weg darf keinen erfundenen Preis erhalten.
+1. Die bisherige Suchreihenfolge beibehalten. Im [synthetischen Vergleich](../../../packages/ai/src/plans/corp-search-order-experiment.test.ts)
+   erreichten die Abschlussvarianten bei 24 Projektionen im Belastungsfall
+   fünf von fünf Einstiegen statt vier vorwärts und drei rückwärts. Dabei
+   verdrängten sie vier bzw. drei andere Zugenden. Bei weiteren Vergleichen
+   gewonnene und verlorene Folgen gemeinsam mit den Kosten der Fachprüfung
+   ausweisen. Eine mögliche Wertung behält Vorrang vor dem Agendaeinbau.
+2. Geld und Ziehen am gemeinsamen Zeitpunkt vor dem Klick vergleichen.
+   Die [Obergrenze für rechtzeitigen Schutz](corp-decision-diagnostics.md#schutzsuche-vor-dem-kartenziehen)
+   schließt nach dem letzten Klick den gewöhnlichen Einbau aus. Bei einem
+   freien Anschlussklick prüfen, ob der Credit eine konkrete, noch unbezahlt
+   gebliebene Folge ermöglicht. Ein unbekannter Preis bleibt offen.
+   Den späteren Fund nur zur Kontrolle verwenden.
 3. Das Ziel eines ICE mit der erreichbaren Agenda und dem gemeinsamen
    Verteidigungsbudget verbinden. 70/69 kontrolliert den Ort, 24/27 die
    Kopie und 67/326 den Unterschied zwischen direktem Einbau und Aufbau.

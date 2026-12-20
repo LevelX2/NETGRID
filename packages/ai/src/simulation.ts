@@ -41,6 +41,8 @@ export {
   explainCorpDecisions,
   type CorpDecisionExplanation,
 } from "./simulation/corp-decision-explanation";
+export { explainCreditVsProtectionDraw } from "./simulation/corp-credit-vs-protection-draw";
+export { explainProtectionDrawCopyBound } from "./simulation/corp-protection-draw-copy-bound";
 export type { CorpPlanOffer } from "./simulation/corp-plan-offer-contract";
 export type { CorpReviewedDeckAdvice } from "./simulation/corp-offer-deck";
 export {

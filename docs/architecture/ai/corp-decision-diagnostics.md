@@ -406,6 +406,43 @@ Der Beitrag beschreibt nur die Liquidität. Die unbekannte Karte, ihr
 Einsatz und ihr Nutzen bleiben offen. Daraus entsteht keine Rangfolge.
 Das tatsächliche Ziehergebnis gehört ausschließlich zur späteren Kontrolle.
 
+Im Simulator stellt [`explainCreditVsProtectionDraw`](../../../packages/ai/src/simulation/corp-credit-vs-protection-draw.ts)
+für dasselbe Projekt die Lücke vor und nach dem Credit den verbleibenden
+Klicks und Handplätzen gegenüber. [`explainProtectionDrawCopyBound`](../../../packages/ai/src/simulation/corp-protection-draw-copy-bound.ts)
+braucht zusätzlich die damalige Corp-Eingabe und den gebundenen Schutzbedarf.
+Es zählt nur der gewöhnliche Einbau im selben Zug. Acht geeignete Kopien
+ergeben im kontrollierten Fall auf dem letzten Klick null rechtzeitig
+einbaubare Kopien. Mit einem freien Klick bleiben bis zu acht möglich.
+Eine Kostengrenze darf Kopien erst ausschließen, wenn Rabatte, alternative
+Zahlungen, weitere Geldklicks und getrennte Reserven berücksichtigt sind.
+Bei unklarem Bestand bleibt die Obergrenze offen. Sie ist keine
+Trefferwahrscheinlichkeit.
+
+### Lineare Auswahl im Simulator prüfen
+
+Die beiden Befehle zeigen die festgelegten Eingaben ohne Spielstart.
+
+```powershell
+node --import tsx scripts/corp-linear-full-dev01.mts --spec
+node --import tsx scripts/corp-linear-command-probe-dev03.mts --spec
+```
+
+Beim [Partievergleich](corp-learning-plan.md#arbeitsstand-nach-den-ersten-versuchen)
+unterscheiden wir andere Zahlenwerte, andere Spitzen, eine andere Planwahl
+und den tatsächlich ausgeführten Befehl. Nur bis zur ersten Abweichung sind
+Aktionsindizes bei identischer Vorgeschichte direkt vergleichbar.
+Bei exaktem Gleichstand kann der bisherige Plan den Ausschlag geben.
+
+Die Nachprüfungen verwenden die über SHA-256 gebundenen Originalaggregate
+aus dem privaten Space. `dev02` liest `corp-linear-full-ergebnisse.json`,
+`dev04` liest `corp-command-probe-results.json` und `dev06` liest das
+Partieaggregat zusammen mit `corp-linear-gaps-ergebnisse.json`.
+Startbelege und Einzeldaten bleiben lokal unter `docs/Berichte/`.
+Bei einer Informationsgrenze prüft `dev06` erst nach der Partie den
+ersten nativen Schritt an der gebundenen Ausgangslage. Der Vorabbefund
+enthält nur die sichtbare Quote. Eine Änderung des Zufallszählers oder
+die Abnahme der Anzahl Karten in F&E gehört zur getrennten Ursachenprüfung.
+
 ### Einmalige Teilwahl im Simulator
 
 Für einen gezielten Gegenversuch auf der unveränderten G2-Referenz

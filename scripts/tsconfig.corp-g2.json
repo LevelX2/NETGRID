@@ -6,5 +6,12 @@
     "jsx": "react-jsx",
     "lib": ["ES2022", "DOM"]
   },
-  "include": ["corp-g2-*.mts", "corp-decision-report.mts"]
+  "include": [
+    "corp-g2-*.mts",
+    "corp-decision-report.mts",
+    "corp-linear-*.mts",
+    "corp-operation-boundary-*.mts",
+    "lib/corp-linear-*.test.mts",
+    "lib/corp-operation-boundary.test.mts"
+  ]
 }

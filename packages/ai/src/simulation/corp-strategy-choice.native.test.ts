@@ -18,6 +18,7 @@ import {
   evaluateDeterministicCorpStrategy,
   explainCorpStrategy,
   explainCorpDecisions,
+  explainCreditVsProtectionDraw,
   type CorpStrategicInput,
   type CorpStrategyBatch,
   type CorpStrategyExperiment,
@@ -2130,6 +2131,27 @@ describe("Corp strategic offer comparison before commitment", () => {
         explainCorpDecisions(current.batch).find((w) => w.index === 13)!;
       const w = inspect();
       expect(w.execution.command).toBe("draw_card");
+      const frame = current.batch.windows.find(
+        (entry) => entry.index === w.index,
+      )!;
+      expect(explainCreditVsProtectionDraw(frame)).toMatchObject([
+        {
+          version: 13,
+          credit: {
+            availableBefore: 8,
+            scoreReserve: { status: "already_met" },
+          },
+          draw: {
+            freeClicks: 2,
+            inventory: {
+              status: "confirmed",
+              suitableCopies: 16,
+              remaining: 45,
+            },
+            funding: { status: "open" },
+          },
+        },
+      ]);
       expect(w.protectionDraws).toMatchObject([
         {
           version: 13,

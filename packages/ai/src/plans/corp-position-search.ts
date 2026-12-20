@@ -144,6 +144,11 @@ function followUps(n: Node, extra?: CorpTurnOption) {
   return targets;
 }
 const limit = 24;
+// Offline experiment only. Visit order never changes offer indexes or ranking.
+type SearchExperiment = Readonly<{
+  mode: "breadth_first" | "first_end" | "agenda_first_end";
+  visitOrder: "forward" | "reverse";
+}>;
 const cache = new WeakMap<
   CorpTurnForecast,
   Map<string, CorpPositionOutlook[]>
@@ -166,11 +171,16 @@ export function positionOutlooks(
   fundingPurposes?: ReadonlyMap<Entry, string>,
   collection?: EndCollection,
   reviewProject = false,
+  experiment?: SearchExperiment,
 ) {
   const { input } = s;
   if (forecast.version !== input.playerView.stateVersion)
     throw Error("corp_position:stale");
-  const key = JSON.stringify([
+  if (experiment?.mode === "agenda_first_end" && (!reviewProject || !planCheck))
+    throw Error("corp_position:missing_experiment_review");
+  const firstEnd = experiment && experiment.mode !== "breadth_first";
+  const agendaFirst = experiment?.mode === "agenda_first_end";
+  const standardKey = JSON.stringify([
     purposeCredits,
     followUpOffers,
     incomeActions,
@@ -182,10 +192,15 @@ export function positionOutlooks(
     reviewProject,
     entries.map((x) => [x.binding.action, x.binding.candidate]),
   ]);
+  const key = experiment
+    ? JSON.stringify([experiment.mode, experiment.visitOrder, standardKey])
+    : standardKey;
   const memo = cache.get(forecast) ?? new Map<string, CorpPositionOutlook[]>();
   cache.set(forecast, memo);
   const hit = memo.get(key);
-  if (hit) return hit;
+  // Test observations count actual work. Warm experiment calls with an
+  // observer must reproduce visits instead of returning an empty trace.
+  if (hit && !(experiment && observation)) return hit;
   if (observation) {
     observation.searchLimit = limit;
     observation.previews = [];
@@ -265,6 +280,9 @@ export function positionOutlooks(
       },
     },
   ]);
+  const visitOrder =
+    experiment?.visitOrder === "reverse" ? [...queues].reverse() : queues;
+  const measurableEnd = firstEnd ? new Set<number>() : undefined;
   function visit(n: Node) {
     const b = best[n.root]!;
     b.nodes++;
@@ -633,6 +651,11 @@ export function positionOutlooks(
         completed.set(b, ends);
       }
     }
+    if (
+      measurableEnd &&
+      (stop === "game_over" || (stop === "turn_complete" && after.attack))
+    )
+      measurableEnd.add(n.root);
     const score =
       (stop === "game_over" || (stop === "turn_complete" && after.attack)
         ? 100000
@@ -671,6 +694,20 @@ export function positionOutlooks(
     }
     if (stop === "expanded") {
       const queue = queues[n.root]!;
+      const finish = measurableEnd && !measurableEnd.has(n.root);
+      const extraProject =
+        finish && agendaFirst ? pendingProjects?.get(n.root) : undefined;
+      // Only an extra, reviewed installation may jump the ordinary queue.
+      // A ranked installation already has rank 3. Preserve every higher
+      // priority (score, financed operation, advance and protected income).
+      if (extraProject) {
+        queue.unshift(extraProject);
+        pendingProjects!.delete(n.root);
+      }
+      const firstMove =
+        finish && (!extraProject || branches[0]!.rank < 3)
+          ? branches[0]!.move
+          : undefined;
       // Finish the paid campaign within its own fair share before
       // trying unrelated siblings. Score and advancement retain priority.
       const collectFirst =
@@ -703,14 +740,22 @@ export function positionOutlooks(
             },
           ],
         };
-        if (collectFirst && move === branches[0]!.move) queue.unshift(child);
+        if (move === firstMove || (collectFirst && move === branches[0]!.move))
+          queue.unshift(child);
         else queue.push(child);
+      }
+    } else if (agendaFirst && stop === "no_successor" && !n.path.length) {
+      // A checked project can be the only successor; its depth is two.
+      const projectOnly = pendingProjects?.get(n.root);
+      if (projectOnly) {
+        queues[n.root]!.unshift(projectOnly);
+        pendingProjects!.delete(n.root);
       }
     }
   }
   function drain() {
     while (budget > 0 && queues.some((q) => q.length)) {
-      for (const q of queues) {
+      for (const q of visitOrder) {
         if (!budget) break;
         const node = q.shift();
         if (node) visit(node);
