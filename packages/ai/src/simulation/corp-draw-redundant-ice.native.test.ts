@@ -1,3 +1,4 @@
+import { compareNativeDraw } from "./corp-draw-comparison.test-support";
 import {
   applyAction,
   createCorpTurnForecast,
@@ -130,6 +131,20 @@ it("does not credit a legal, affordable new layer for an already stopped run", (
     before.corp.rd[0]!,
   ];
   expect(validateGameState(before).ok).toBe(true);
+  expect(compareNativeDraw(before, agenda, FORT, EXTRA)).toMatchObject({
+    withIce: {
+      credits: 4,
+      defense: { access: 0, rez: 0, usesDrawnIce: false },
+      scoring: { funded: true },
+    },
+    withoutIce: { credits: 5, defense: { access: 0, rez: 0 } },
+    vsKeep: {
+      accessReduction: 0,
+      reservedAccessReduction: 0,
+      extraClicks: 1,
+      extraCreditsBeforeRez: 1,
+    },
+  });
   const drew = apply(
     before,
     offered(before, "corp", (a) => a.type === "draw_card"),

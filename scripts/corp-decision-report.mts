@@ -896,7 +896,12 @@ if (firstClick) {
   console.log(
     JSON.stringify({
       schema: drawFunding ? "corp-draw-funding-v1" : "corp-first-click-v1",
-      ...(drawFunding ? { reference: drawComparison() } : {}),
+      ...(drawFunding
+        ? {
+            reference: drawComparison(),
+            drawComparisons: batch.drawComparisons,
+          }
+        : {}),
       version,
       actions: game.actions,
       control,

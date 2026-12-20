@@ -1,3 +1,4 @@
+import { compareNativeDraw } from "./corp-draw-comparison.test-support";
 import {
   applyAction,
   createGameAfterSetup,
@@ -261,6 +262,19 @@ it("binds two actual hidden draw outcomes to different funded protection results
   );
   const forecast = review(cheapBefore, agenda);
   expect(forecast).toEqual(review(expensiveBefore, agenda));
+  const comparison = compareNativeDraw(cheapBefore, agenda, FORT, EXPENSIVE);
+  expect(comparison).toEqual(
+    compareNativeDraw(expensiveBefore, agenda, FORT, EXPENSIVE),
+  );
+  expect(comparison).toMatchObject({
+    withIce: {
+      advance: 2,
+      defense: { access: 0, rez: 3, cashAfterRez: 1 },
+      scoring: { funded: false, shortBy: 1 },
+    },
+    withoutIce: { advance: 2, defense: { access: 1 } },
+    vsKeep: { accessReduction: 1, reservedAccessReduction: 0 },
+  });
   expect(forecast).toMatchObject({
     status: "sampled",
     cases: [

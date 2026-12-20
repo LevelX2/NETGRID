@@ -1,3 +1,4 @@
+import { compareNativeDraw } from "./corp-draw-comparison.test-support";
 import {
   applyAction,
   createCorpTurnForecast,
@@ -54,7 +55,7 @@ function install(state: GameState, instanceId: string, fort: ServerId) {
   return a;
 }
 
-function fixture(second: boolean) {
+function fixture(second: boolean, centralClaim = false) {
   const deck = DEMO_DECKS.demo_corp_001;
   const setup = createGameAfterSetup({
     seed: "native-hq-remote-tradeoff",
@@ -64,6 +65,12 @@ function fixture(second: boolean) {
         ...deck.cards.filter(({ id }) => ![SECOND, ICE].includes(id)),
         { id: SECOND, quantity: 1 },
         { id: ICE, quantity: 1 },
+        ...(centralClaim
+          ? [
+              { id: 424, quantity: 1 },
+              { id: 450, quantity: 1 },
+            ]
+          : []),
       ],
     },
     runnerDeck: DEMO_DECKS.demo_runner_001,
@@ -77,6 +84,8 @@ function fixture(second: boolean) {
     .withCorpCardInHq(FIRST)
     .withCorpCredits(4);
   if (second) f.withCorpCardInHq(SECOND);
+  if (centralClaim)
+    f.withCorpCardInHq(424).withCorpIceOnServer("hq", 450).withCorpCredits(6);
   const first = before.corp.hq[0]!;
   const other = before.corp.hq[1];
   const top = before.corp.rd.findIndex(
@@ -154,6 +163,25 @@ function reachAccess(start: GameState) {
 
 function prepare(second: boolean) {
   const { before, first, other } = fixture(second);
+  expect(compareNativeDraw(before, first, "new_remote", ICE)).toMatchObject({
+    withIce: {
+      hq: {
+        cards: second ? 1 : 0,
+        accesses: 1,
+        expectedPoints: second ? 2 : 0,
+        maximumPoints: second ? 2 : 0,
+      },
+    },
+    withoutIce: {
+      hq: {
+        cards: second ? 2 : 1,
+        accesses: 1,
+        expectedPoints: second ? 1 : 0,
+        maximumPoints: second ? 2 : 0,
+      },
+    },
+    vsKeep: { accessReduction: 1, hqExpectedIncrease: second ? 1 : 0 },
+  });
   const drew = apply(
     before,
     offered(before, "corp", (a) => a.type === "draw_card"),
@@ -290,6 +318,38 @@ it("raises conditional HQ exposure while reducing access at the first agenda's f
   expect(bRemote.card).toBe(first);
   for (const after of [aHq.next, bHq.next, stopped, bRemote.next])
     replay(before, after);
+});
+
+it("re-quotes the central claim when the ICE leaves a more valuable agenda alone in HQ", () => {
+  const { before, first } = fixture(false, true);
+  const { withIce, withoutIce, vsKeep } = compareNativeDraw(
+    before,
+    first,
+    "new_remote",
+    ICE,
+  );
+  // Six credits cover the remote rez and three advances in isolation.
+  // Removing the other HQ card raises the conditional loss above two points.
+  expect(withIce).toMatchObject({
+    hq: { cards: 1, expectedPoints: 3 },
+    defense: { access: 0, rez: 3, cashAfterRez: 3 },
+    scoring: {
+      central: 2,
+      reserve: 5,
+      funded: false,
+      shortBy: 2,
+      balanceAfterDefense: -2,
+    },
+  });
+  expect(withoutIce).toMatchObject({
+    hq: { cards: 2, expectedPoints: 1.5 },
+    scoring: { central: 0, reserve: 3 },
+  });
+  expect(vsKeep).toMatchObject({
+    accessReduction: 1,
+    reservedAccessReduction: 0,
+    hqExpectedIncrease: 1.5,
+  });
 });
 
 it("has zero HQ agenda exposure when there is no second agenda", () => {

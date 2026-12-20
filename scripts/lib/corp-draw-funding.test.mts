@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { VisibleCard } from "../../packages/shared/src/index";
 import {
+  createCorpTurnForecast,
   getPlayerView,
   hashState,
   validateGameState,
@@ -20,6 +21,10 @@ import {
 import type { AiSimulationAppliedActionCapture as Capture } from "../../packages/ai/src/simulation/ai-simulation-config";
 import { knownCorpRdDefinitionCounts } from "../../packages/ai/src/corp/defense/corp-central-defense-facts-adapter";
 import { ordinaryDrawSamples } from "../../packages/ai/src/simulation/corp-draw-samples";
+import {
+  compareDrawWindows,
+  type DrawComparison,
+} from "../../packages/ai/src/simulation/corp-draw-comparison";
 import { G2_REFERENCE } from "../corp-g2-native.mts";
 import { start } from "../corp-linear-full-dev01.mts";
 import { prepare } from "../corp-paired-decks.mts";
@@ -27,6 +32,7 @@ import { prepare } from "../corp-paired-decks.mts";
 function trial() {
   const inputs = new Map<number, CorpStrategicInput>();
   const frames = new Map<number, Capture>();
+  const comparisons: DrawComparison[] = [];
   const game = simulateAiGame({
     ...start,
     maxActions: 51,
@@ -35,6 +41,8 @@ function trial() {
       runner: prepare(start.runner).snapshot,
     },
     corpStrategyCapture(batch) {
+      assert(batch.drawComparisons);
+      comparisons.push(...batch.drawComparisons);
       assert.equal(
         batch.windows.filter((w) => w.domain?.search.strategicChoice?.values)
           .length,
@@ -45,6 +53,7 @@ function trial() {
       ...G2_REFERENCE,
       firstClick: true,
       drawFunding: true,
+      explainDecisions: true,
       evaluate(input) {
         const c = compareCorpFirstClick(input);
         inputs.set(c.version, input);
@@ -58,13 +67,52 @@ function trial() {
   });
   assert(game.replayOk);
   assert.deepEqual(game.errors, []);
-  return { frames, inputs };
+  return { frames, inputs, comparisons };
 }
 
 test("one-click funding uses the deck population, not the next card or its observed outcome", async (t) => {
-  const { inputs, frames } = trial();
+  const { inputs, frames, comparisons } = trial();
   const early = inputs.get(21)!;
   const late = inputs.get(50)!;
+  await t.test(
+    "the private comparison includes every ICE, even if it missed the funding threshold",
+    () => {
+      assert.deepEqual(
+        comparisons.map((c) => [c.index, c.version]),
+        [
+          [21, 21],
+          [50, 50],
+        ],
+      );
+      const [earlyPair, latePair] = comparisons;
+      assert.equal(earlyPair!.counts.unreachable, 18);
+      assert.equal(earlyPair!.otherCards, 28);
+      assert.equal(earlyPair!.reservedCounts.unreachable, 18);
+      assert(
+        earlyPair!.cases.every(
+          (c) =>
+            c.withIce.status === "unreachable" &&
+            c.withIce.reason === "no_agenda_click" &&
+            "hq" in c.withIce &&
+            c.withIce.hq.status === "known" &&
+            c.withIce.hq.expectedPoints === 1 &&
+            c.withIce.hq.maximumPoints === 3 &&
+            c.withoutIce.status === "reached" &&
+            c.vsKeep === null,
+        ),
+      );
+      assert.equal(latePair!.counts.unchanged, 17);
+      assert(
+        latePair!.cases.every(
+          (c) =>
+            c.vsKeep?.accessReduction === 0 &&
+            c.vsCredit?.extraCreditsBeforeRez === 1,
+        ),
+      );
+      assert(!JSON.stringify(comparisons).includes("drawsample"));
+      assert(!JSON.stringify([...inputs.values()]).includes("vsKeep"));
+    },
+  );
   await t.test(
     "the same reserve of four excludes a fifth credit of rez, then the whole immediate route",
     () => {
@@ -145,6 +193,80 @@ test("one-click funding uses the deck population, not the next card or its obser
       )!.quote?.protection?.funding;
       assert(funding?.status === "sampled");
       assert.equal(funding.cases.length, samples.length);
+      const project = {
+        input,
+        agenda: agenda.instanceId,
+        target: "new_remote" as const,
+        maximum: { numerator: 0, denominator: 1 },
+      };
+      const comparison = compareDrawWindows(
+        project,
+        createCorpTurnForecast(state),
+        samples,
+      );
+      const copyCount = (
+        match: (row: (typeof comparison.cases)[number]) => boolean,
+      ) => comparison.cases.filter(match).reduce((n, c) => n + c.copies, 0);
+      assert.equal(
+        copyCount((c) => c.vsKeep?.reservedAccessReduction === 1),
+        7,
+      );
+      assert.equal(
+        copyCount(
+          (c) =>
+            c.vsKeep?.accessReduction === 1 &&
+            c.vsKeep.reservedAccessReduction === 0,
+        ),
+        1,
+      );
+      assert.equal(
+        copyCount((c) => c.vsKeep?.accessReduction === 0),
+        10,
+      );
+      assert.equal(
+        copyCount((c) => c.vsCredit?.reservedAccessReduction === 1),
+        7,
+      );
+      assert.equal(comparison.counts.improved, 8);
+      assert.equal(comparison.reservedCounts.improved, 7);
+      assert.equal(comparison.reservedCounts.unchanged, 11);
+      const sample = samples[0]!;
+      const branch = sample.branch!;
+      assert.throws(
+        () =>
+          compareDrawWindows(project, createCorpTurnForecast(state), [
+            {
+              ...sample,
+              branch: {
+                ...branch,
+                forecast: {
+                  ...branch.forecast,
+                  version: branch.forecast.version + 1,
+                },
+              },
+            },
+          ]),
+        /sample_binding/,
+      );
+      const unknown = compareDrawWindows(
+        project,
+        createCorpTurnForecast(state),
+        samples.map((s) => ({ ...s, branch: null })),
+      );
+      assert.equal(unknown.counts.open, 18);
+      assert(
+        unknown.cases.every((c) => c.vsKeep === null && c.vsCredit === null),
+      );
+      assert.equal(comparison.counts.unchanged, 10);
+      assert.throws(
+        () =>
+          compareDrawWindows(
+            { ...project, agenda: "wrong_copy" },
+            createCorpTurnForecast(state),
+            samples,
+          ),
+        /comparison_binding/,
+      );
       let funded = 0;
       for (const [i, { branch, id, copies }] of samples.entries()) {
         const before: (typeof funding.cases)[number] = funding.cases[i]!;
@@ -250,6 +372,21 @@ test("one-click funding uses the deck population, not the next card or its obser
         samples.map(evidence),
         ordinaryDrawSamples(reversed, input, action, population).map(evidence),
       );
+      const agenda = input.playerView.own.gripOrHq.find(
+        (c) => c.type === "agenda" && c.agendaPoints === 3,
+      )!;
+      const from = (s: typeof state) =>
+        compareDrawWindows(
+          {
+            input,
+            agenda: agenda.instanceId,
+            target: "new_remote",
+            maximum: { numerator: 0, denominator: 1 },
+          },
+          createCorpTurnForecast(s),
+          ordinaryDrawSamples(s, input, action, population),
+        );
+      assert.deepEqual(from(state), from(reversed));
       assert.equal(hashState(state), initial);
       assert(!JSON.stringify(early).includes("drawsample"));
       assert.throws(

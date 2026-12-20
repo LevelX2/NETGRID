@@ -1,3 +1,4 @@
+import { compareNativeDraw } from "./corp-draw-comparison.test-support";
 import {
   applyAction,
   createCorpTurnForecast,
@@ -156,6 +157,25 @@ function run(state: GameState, site: ServerId, agenda: string, ice?: string) {
 
 it("isolates the effect of the drawn ICE on access to the exact same agenda", () => {
   const { state: before, agenda } = fixture();
+  expect(compareNativeDraw(before, agenda, "new_remote", ICE)).toMatchObject({
+    withIce: {
+      status: "reached",
+      clicksLeft: 0,
+      defense: { access: 0, rez: 3, cashAfterRez: 1, usesDrawnIce: true },
+      scoring: { funded: false, shortBy: 2 },
+    },
+    withoutIce: {
+      status: "reached",
+      clicksLeft: 1,
+      defense: { access: 1, rez: 0, cashAfterRez: 4 },
+    },
+    vsKeep: {
+      accessReduction: 1,
+      reservedAccessReduction: 0,
+      extraClicks: 1,
+      hqExpectedIncrease: 0,
+    },
+  });
   const draw = offered(before, "corp", (a) => a.type === "draw_card");
   expect(createCorpTurnForecast(before).start(draw.actionId)).toEqual({
     known: false,

@@ -1,3 +1,4 @@
+import { compareNativeDraw } from "./corp-draw-comparison.test-support";
 import {
   applyAction,
   createCorpTurnForecast,
@@ -166,6 +167,41 @@ it.each([5, 6])(
   "tests credit versus live draw at %s starting credits",
   (credits) => {
     const { before, existing, agenda } = fixture(credits);
+    expect(compareNativeDraw(before, agenda, FORT, DRAWN)).toMatchObject({
+      credit: {
+        status: "reached",
+        credits: credits + 1,
+        clicksLeft: 1,
+        advance: 3,
+        scoring: { funded: true, rez: 3, cashAfterRez: credits - 2 },
+      },
+      withIce: {
+        credits: credits - 1,
+        clicksLeft: 0,
+        advance: 3,
+        defense: {
+          access: 0,
+          rez: 2,
+          cashAfterRez: credits - 3,
+          usesDrawnIce: true,
+        },
+        scoring: {
+          funded: credits === 6,
+          shortBy: 6 - credits,
+          balanceAfterDefense: credits - 6,
+        },
+      },
+      withoutIce: {
+        credits,
+        scoring: { funded: credits === 6, shortBy: 6 - credits },
+      },
+      vsCredit: {
+        accessReduction: 0,
+        reservedAccessReduction: credits === 6 ? 0 : -1,
+        extraClicks: 1,
+        extraCreditsBeforeRez: 2,
+      },
+    });
     const cash = apply(
       before,
       offered(before, "corp", (a) => a.type === "gain_credit"),
