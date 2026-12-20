@@ -124,12 +124,12 @@ export function priceDrawPosition(
 }
 
 const open = (reason: string) => ({ status: "open" as const, reason });
-type Quote = ReturnType<typeof priceDrawPosition>;
-type Price = Exclude<Quote, { status: "alternatives" }>;
+export type DrawQuote = ReturnType<typeof priceDrawPosition>;
+type Price = Exclude<DrawQuote, { status: "alternatives" }>;
 type Path =
   | { status: "open"; reason: string }
-  | { status: "unreachable"; reason: string; linear?: Quote }
-  | { status: "reached"; linear: Quote };
+  | { status: "unreachable"; reason: string; linear?: DrawQuote }
+  | { status: "reached"; linear: DrawQuote };
 type Lane = "credit" | "keep" | "install" | "play_operation";
 export type Components = Extract<Price, { status: "known" }>["components"];
 // One decision to play, followed by a new choice after each possible redraw.
@@ -142,12 +142,31 @@ type Expected = {
   withoutThreat: number;
   combinations: number;
   holdRequiresDiscard: number;
+  extraCreditWeight?: { chosen: number; tied: number };
   weight: number;
 };
-export type DrawOptions = { lane: Lane; price: Price | Expected }[];
+export type DrawOptions = {
+  lane: Lane;
+  price: Price | Expected;
+  extraCredit?: true;
+}[];
+export type ClickComparison = { options: DrawOptions; withCredit: DrawOptions };
+export function compareFinalClick(
+  lane: Lane,
+  options: DrawOptions,
+  extra: DrawQuote[],
+): ClickComparison {
+  const follow = extra.flatMap((linear) =>
+    drawOptions(lane, { status: "reached", linear }).map((option) => ({
+      ...option,
+      extraCredit: true as const,
+    })),
+  );
+  return { options, withCredit: [...options, ...follow] };
+}
 
-export function drawOptions(lane: Lane, path: Path, hold?: Quote) {
-  function expand(quote: Quote) {
+export function drawOptions(lane: Lane, path: Path, hold?: DrawQuote) {
+  function expand(quote: DrawQuote) {
     const offers: Price[] =
       quote.status === "alternatives" ? quote.options : [quote];
     return offers.map((price) => ({ lane, price }));
@@ -170,7 +189,7 @@ const epsilon = 1e-9;
 export function bestDrawOption(options: DrawOptions, omitThreat = false) {
   if (!options.length) throw Error("corp_draw:missing_line");
   const scores = [];
-  for (const [index, { lane, price }] of options.entries()) {
+  for (const [index, { lane, price, extraCredit }] of options.entries()) {
     if (price.status === "open") return open(price.reason);
     const total = !omitThreat
       ? price.total
@@ -182,13 +201,16 @@ export function bestDrawOption(options: DrawOptions, omitThreat = false) {
       index,
       lane,
       at: price.at,
+      ...(extraCredit ? { extraCredit } : {}),
       total,
       components: price.components,
     });
   }
   const total = Math.max(...scores.map((s) => s.total));
   const top = scores.filter((s) => total - s.total <= epsilon);
-  const leaders = top.map(({ index, lane, at }) => ({ index, lane, at }));
+  const leaders = top.map(
+    ({ total: _total, components: _parts, ...leader }) => leader,
+  );
   // Different tied paths can have the same total for different reasons.
   // Leave their attribution open instead of choosing one by insertion order.
   const first = top[0]!.components;

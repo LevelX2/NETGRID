@@ -36,6 +36,15 @@ export function compareNativeDraw(
   const drawn = result.linear.cases.find(
     (c) => c.definitionId === definitionId,
   );
-  if (!row || !drawn) throw Error("Missing synthetic ICE");
-  return { credit: result.credit, ...row, linear: result.linear, drawn };
+  const remainingClicks = result.remainingClicks.cases.find(
+    (c) => c.definitionId === definitionId,
+  );
+  if (!row || !drawn || !remainingClicks) throw Error("Missing synthetic ICE");
+  return {
+    credit: result.credit,
+    ...row,
+    linear: result.linear,
+    drawn,
+    remainingClicks,
+  };
 }

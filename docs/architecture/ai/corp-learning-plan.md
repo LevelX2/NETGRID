@@ -21,7 +21,7 @@ Das Haupttraining bleibt zurückgestellt.
 
 | Entscheidung | Nächster Nachweis |
 | --- | --- |
-| Was steht jetzt an? | Der [Vergleich mit Geldoperationen](corp-decision-diagnostics.md#gezogene-geldoperationen-bewerten) läuft neben der Zugwahl. Als Nächstes bei beiden Einstiegen denselben zusätzlichen Geldklick zulassen und prüfen, wann der bisherige Wert eines freien Klicks die Empfehlung verändert. |
+| Was steht jetzt an? | Ein [weiterer Geldklick](corp-decision-diagnostics.md#einen-freien-klick-für-geld-nutzen) kann die Empfehlung bei unveränderten Gewichten drehen. Als Nächstes prüfen, wann derselbe Credit vor dem Einbau oder vor dem Ausspielen weitere legale Wege eröffnet. |
 | Wann lohnt sich Training? | Wenn ein [neuer Pilotversuch](#3-einen-neuen-pilotversuch-vorbereiten) genügend tatsächlich bewertbare Vergleiche mit Gewinnen und Verlusten liefert. |
 | Wann lohnt sich der Einsatz? | Wenn der Zusatz in [freien Partien](#5-spielstärke-unabhängig-prüfen) sowohl die deterministische Versuchsreferenz als auch die reguläre Corp auf neuen Deckfamilien überzeugend schlägt. |
 
@@ -274,8 +274,13 @@ Gleichstandsregel. Welche Wahl die Partie verbessert, bleibt offen.
    kann die Wahl zugunsten des Ziehens ändern. In den beiden untersuchten
    Stellungen von `dev01` bleibt Geld vorn. Bei leerer Kasse ist ein
    fehlender Credit sechs Punkte wert, ein ungenutzter Klick drei.
-   Vor einer Änderung der Gewichte die erreichbare Verwendung dieses
-   Klicks auf beiden Wegen vergleichen. Die reguläre KI bleibt unverändert.
+   Ein [weiterer Geldklick](corp-decision-diagnostics.md#einen-freien-klick-für-geld-nutzen)
+   am Ende beider Wege ändert den Abstand bei `dev01` nicht. Bei drei
+   passenden Operationen unter neun Karten kippt die Wahl von Ziehen
+   auf Geld. Die Gewichte bleiben gleich. Als Nächstes den Geldklick
+   auch vor dem Ausspielen oder Einbau prüfen, wenn dadurch ein neues
+   Angebot bezahlbar wird. Gleiche Endstellungen nur einmal bewerten.
+   Die reguläre KI bleibt unverändert.
    70/69 kontrolliert den Ort, 24/27 die
    Kopie und 67/326 den Unterschied zwischen direktem Einbau und Aufbau.
    Erst nach einer nachweislich anderen erreichbaren Wirkung die

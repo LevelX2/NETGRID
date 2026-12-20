@@ -10,7 +10,10 @@ import {
 import { DEMO_DECKS, type GameState, type LegalAction } from "@netgrid/shared";
 import { expect, it } from "vitest";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
-import { knownCorpRdDefinitionCounts } from "../corp/defense/corp-central-defense-facts-adapter";
+import {
+  knownCorpRdDefinitionCounts,
+  readCorpCentralAgendaExposure,
+} from "../corp/defense/corp-central-defense-facts-adapter";
 import { drawFundingReview } from "./corp-draw-funding";
 import {
   putCorpRootInRemote,
@@ -216,7 +219,11 @@ function assess(drawn: ReturnType<typeof draw>, agenda: string) {
   return { action, args, route: projectCorpFundedIceInstallRoute(args) };
 }
 
-function installAndRez(drawn: ReturnType<typeof draw>, action: LegalAction) {
+function installAndRez(
+  drawn: ReturnType<typeof draw>,
+  action: LegalAction,
+  finalCredit = false,
+) {
   const { after, copy } = drawn;
   const installed = apply(after, action);
   expect(installed.corp.credits).toBe(
@@ -225,7 +232,14 @@ function installAndRez(drawn: ReturnType<typeof draw>, action: LegalAction) {
   expect(installed.corp.clicks).toBe(
     after.corp.clicks - actionClickCost(action),
   );
-  const runnerTurn = toRunnerTurnFromCorpMain(installed);
+  const prepared = finalCredit
+    ? act(
+        installed,
+        "corp",
+        (a) => a.type === "gain_credit" && a.source === "basic_action",
+      )
+    : installed;
+  const runnerTurn = toRunnerTurnFromCorpMain(prepared);
   let state = act(
     runnerTurn,
     "runner",
@@ -320,6 +334,28 @@ it("binds two actual hidden draw outcomes to different funded protection results
   const expensiveEnd = installAndRez(expensive, high.action);
   expect(cheapEnd.corp.credits).toBe(2);
   expect(expensiveEnd.corp.credits).toBe(1);
+  // Only after draw and install: the last credit can pay for both the
+  // three-credit rez and two advances. Compare against the actual attack.
+  const final = comparison.remainingClicks;
+  // The protected fort is inaccessible. Four runs on R&D still contribute
+  // to the common exposure bound, even though the actual run stops at ICE.
+  const rd = readCorpCentralAgendaExposure(expensive.fresh, "rd")!;
+  expect(rd.expectedPoints).toBeGreaterThan(0);
+  expect(final.choice).toMatchObject({
+    status: "known",
+    leaders: [{ lane: "install", extraCredit: true }],
+  });
+  expect(
+    final.options.find((o) => o.lane === "install" && o.extraCredit)?.price,
+  ).toMatchObject({
+    status: "known",
+    reserve: 2,
+    balance: 0,
+    attack: { rez: 3, exposure: 4 * rd.expectedPoints },
+    components: { clicks: 0 },
+  });
+  const fundedEnd = installAndRez(expensive, high.action, true);
+  expect(fundedEnd.corp.credits).toBe(2);
   const advance = (a: LegalAction) =>
     a.type === "advance_card" && a.source === agenda;
   const cheapAdvance = act(toCorpTurnFromRunnerMain(cheapEnd), "corp", advance);
@@ -335,6 +371,14 @@ it("binds two actual hidden draw outcomes to different funded protection results
     advance,
   );
   expect(getLegalActions(expensiveAdvance, "corp").some(advance)).toBe(false);
+  const advanced = act(toCorpTurnFromRunnerMain(fundedEnd), "corp", advance);
+  const fundedScore = act(
+    act(advanced, "corp", advance),
+    "corp",
+    (a) => a.type === "score_agenda" && a.source === agenda,
+  );
+  expect(fundedScore.corp.scoreArea).toContain(agenda);
+  checkReplay(expensiveBefore, fundedScore);
   checkReplay(cheapBefore, scored);
   checkReplay(expensiveBefore, expensiveAdvance);
   // Native payment is legal, but the branch certifies neither protection

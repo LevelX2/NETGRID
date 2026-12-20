@@ -30,6 +30,7 @@ function setup(
   credits: number,
   clicks = 3,
   extra: number[] = [],
+  population = 8,
 ) {
   const started = createGameAfterSetup({
     seed: "corp-native-drawn-income",
@@ -38,7 +39,7 @@ function setup(
       cards: [
         { id: agenda, quantity: 1 },
         { id: operation, quantity: copies },
-        { id: other, quantity: 8 - copies },
+        { id: other, quantity: population - copies },
         ...extra.map((id) => ({ id, quantity: 1 })),
       ],
     },
@@ -62,7 +63,10 @@ function setup(
   expect(validateGameState(state).ok).toBe(true);
   return { state, source };
 }
-function compare(state: GameState) {
+function compare(
+  state: GameState,
+  adjust?: (samples: ReturnType<typeof ordinaryDrawSamples>) => void,
+) {
   const start = hashState(state);
   const input = nativeInput(state, "corp");
   const forecast = createCorpTurnForecast(state);
@@ -74,6 +78,7 @@ function compare(state: GameState) {
     knownCorpRdDefinitionCounts(input)!,
     "all",
   );
+  adjust?.(samples);
   const result = compareDrawWindows(
     {
       input,
@@ -93,7 +98,9 @@ it.each([2, 3])(
   "only a sufficient share of immediately useful operations can beat cash (%i copies)",
   (copies) => {
     const { state, source } = setup(cash, copies, 1);
-    const { linear, income } = compare(state);
+    const { linear, income, remainingClicks } = compare(state);
+    expect(remainingClicks.margin).toBe(-6 + (copies * 17) / 8);
+    expect(remainingClicks.preference).toBe(income.preference);
     expect(linear).toMatchObject({ margin: -6, preference: "gain_credit" });
     const row = income.cases[0]!;
     expect(row).toMatchObject({
@@ -143,6 +150,159 @@ it.each([2, 3])(
     assertReplay(state, installed);
   },
 );
+
+function credit(state: GameState) {
+  return apply(
+    state,
+    offered(
+      state,
+      "corp",
+      (a) => a.type === "gain_credit" && a.source === "basic_action",
+    ),
+  );
+}
+
+it("one more credit reverses a narrow draw lead when only some draws use every click", () => {
+  const { state } = setup(cash, 3, 1, 3, [], 9);
+  const { income, remainingClicks: q } = compare(state);
+  expect(income.preference).toBe("draw_card");
+  expect(income.margin).toBeCloseTo(2 / 3);
+  // Three draws use all three clicks. Only the six others can take the same
+  // final credit as the cash route (+6 liquidity, -3 for spending the click).
+  expect(q).toMatchObject({
+    status: "known",
+    creditGain: 3,
+    drawGain: 2,
+    change: -1,
+    preference: "gain_credit",
+    credit: { leaders: [{ at: "hq", extraCredit: true }] },
+  });
+  expect(q.margin).toBeCloseTo(-1 / 3);
+  expect(q.cases.find((c) => c.definitionId === cash)?.choice).toMatchObject({
+    leaders: [{ lane: "play_operation", at: "fort" }],
+  });
+  expect(q.cases.find((c) => c.definitionId === other)?.choice).toMatchObject({
+    leaders: [{ lane: "keep", at: "hq", extraCredit: true }],
+  });
+  const paid = credit(credit(state));
+  expect(paid.corp).toMatchObject({ credits: 3, clicks: 1, hq: state.corp.hq });
+  const end = apply(
+    paid,
+    offered(paid, "corp", (a) => a.type === "end_turn"),
+  );
+  expect(end.timingPoint).toBe("runner_action.main");
+  expect(validateGameState(end).ok).toBe(true);
+  assertReplay(state, end);
+});
+
+it("requotes the installed project when one last credit closes the funding gap", () => {
+  const { state } = setup(cash, 4, 2);
+  const { income, remainingClicks: q } = compare(state);
+  expect(income.margin).toBe(1.5);
+  expect(q).toMatchObject({
+    creditGain: 8,
+    drawGain: 1.5,
+    margin: -5,
+    credit: { leaders: [{ at: "fort", extraCredit: true }] },
+  });
+  const fort = q.creditOptions.filter(
+    (o) => o.price.status === "known" && o.price.at === "fort",
+  );
+  expect(fort).toMatchObject([
+    {
+      price: {
+        kind: "none",
+        balance: -1,
+        components: { clicks: 3, liquidity: -6 },
+        total: -29,
+      },
+    },
+    {
+      extraCredit: true,
+      price: {
+        kind: "second",
+        balance: 0,
+        components: { timing: 6, potential: 2, clicks: 0, liquidity: 0 },
+        total: -18,
+      },
+    },
+  ]);
+  const first = credit(state);
+  const installed = apply(
+    first,
+    offered(
+      first,
+      "corp",
+      (a) =>
+        a.type === "install_card" &&
+        a.source === state.corp.hq[0] &&
+        a.payload?.serverId === "new_remote",
+    ),
+  );
+  const paid = credit(installed);
+  expect(paid.corp).toMatchObject({ clicks: 0, credits: 4, hq: [] });
+  const end = apply(
+    paid,
+    offered(paid, "corp", (a) => a.type === "end_turn"),
+  );
+  expect(end.timingPoint).toBe("runner_action.main");
+  expect(end.corp.credits).toBe(4);
+  expect(validateGameState(end).ok).toBe(true);
+  assertReplay(state, end);
+});
+
+it("can decline a legal credit and never spends a click twice", () => {
+  const rich = compare(setup(cash, 2, 6).state).remainingClicks;
+  expect(rich.creditOptions.some((o) => o.extraCredit)).toBe(true);
+  expect(rich).toMatchObject({ creditGain: 0, drawGain: 0, preference: "tie" });
+  expect(
+    rich.credit.status === "known" &&
+      rich.credit.leaders.every((o) => !o.extraCredit),
+  ).toBe(true);
+  const last = compare(setup(cash, 1, 1, 1).state).remainingClicks;
+  expect(last).toMatchObject({
+    status: "known",
+    creditGain: 0,
+    drawGain: 0,
+    margin: -6,
+  });
+  expect(
+    [...last.creditOptions, ...last.cases.flatMap((c) => c.options)].some(
+      (o) => o.extraCredit,
+    ),
+  ).toBe(false);
+});
+
+it("preserves the previous valuation when only the optional continuation is unresolved", () => {
+  const { state } = setup(cash, 2, 1);
+  const reference = compare(state);
+  const blocked = compare(state, (samples) => {
+    const branch = samples.find((row) => row.definitionId === other)!.branch!;
+    const gain = branch.input.legalActions.find(
+      (a) => a.type === "gain_credit" && a.source === "basic_action",
+    )!;
+    const start = branch.forecast.start;
+    branch.forecast.start = (id) =>
+      id === gain.actionId
+        ? { known: false, reason: "pending_resolution" }
+        : start(id);
+  });
+  expect(reference.income.status).toBe("known");
+  expect(blocked.income).toEqual(reference.income);
+  expect(blocked.linear).toEqual(reference.linear);
+  expect(blocked.remainingClicks).toMatchObject({
+    status: "open",
+    reason: "open_draw_path",
+    quoted: 2,
+    margin: null,
+    preference: null,
+    change: null,
+    drawGain: null,
+  });
+  expect(
+    blocked.remainingClicks.cases.find((c) => c.definitionId === other)?.choice,
+  ).toEqual({ status: "open", reason: "pending_resolution" });
+});
 
 it("respects the upfront price and keeps an affordable operation when cash is already sufficient", () => {
   const poor = compare(setup(expensive, 1, 4).state).income;
@@ -248,7 +408,13 @@ it("does not price an unresolved replacement as freely available income", () => 
     rezzed: true,
   });
   expect(validateGameState(state).ok).toBe(true);
-  const { income } = compare(state);
+  const { income, remainingClicks } = compare(state);
+  expect(remainingClicks).toMatchObject({
+    status: "open",
+    margin: null,
+    preference: null,
+    change: null,
+  });
   expect(income).toMatchObject({
     status: "open",
     margin: null,

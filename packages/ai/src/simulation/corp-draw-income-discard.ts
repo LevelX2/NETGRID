@@ -1,11 +1,44 @@
 import { applyAction, getLegalActions, getPlayerView } from "@netgrid/engine";
-import type { GameState } from "@netgrid/shared";
+import type { GameState, LegalAction } from "@netgrid/shared";
 
 const open = (reason: string) => [{ complete: false as const, reason }];
 
 // A private comparison of the native ways to keep the project through one
 // forced discard. No representative hand, choice ID or command leaves here.
-export function discardWindows(state: GameState, retained?: string) {
+export function discardWindows(
+  origin: GameState,
+  retained?: string,
+  credit?: LegalAction,
+) {
+  let state = origin;
+  if (credit) {
+    if (
+      credit.type !== "gain_credit" ||
+      credit.source !== "basic_action" ||
+      credit.expiresAtStateVersion !== origin.stateVersion
+    )
+      throw Error("corp_draw:discard_credit_binding");
+    const result = applyAction(
+      origin,
+      {
+        matchId: origin.matchId,
+        side: "corp",
+        actionId: credit.actionId,
+        clientKnownStateVersion: credit.expiresAtStateVersion,
+      },
+      { publicEventsMode: "latest" },
+    );
+    if (!result.ok)
+      throw Error("corp_draw:discard_credit_rejected:" + result.error.code);
+    state = result.state;
+    if (
+      state.pendingChoice ||
+      state.pendingCorpCreditGainReplacement ||
+      state.corp.credits !== origin.corp.credits + 1 ||
+      state.corp.clicks !== origin.corp.clicks - 1
+    )
+      return open("operation_discard_credit");
+  }
   const end = getLegalActions(state, "corp").filter(
     (a) => a.type === "end_turn",
   );

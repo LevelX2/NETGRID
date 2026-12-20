@@ -116,7 +116,8 @@ export function* incomeOutcomes(
       weight,
       view,
       forecast: createCorpTurnForecast(after),
-      discard: (retained?: string) => discardWindows(after, retained),
+      discard: (retained?: string, credit?: LegalAction) =>
+        discardWindows(after, retained, credit),
     };
   }
 }
