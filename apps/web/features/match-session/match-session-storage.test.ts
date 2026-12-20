@@ -196,7 +196,6 @@ function setup(initial: SessionInfo | null = null) {
     feedback,
     transitions,
     session: initial,
-    lobby: initial ? lobby(initial) : null,
     payload: null,
     closeSocket,
     setConnection,

@@ -37,7 +37,6 @@ export function matchLifecycle({
   feedback,
   transitions,
   session,
-  lobby,
   payload,
   closeSocket,
   setConnection,
@@ -58,7 +57,6 @@ export function matchLifecycle({
   feedback: MatchFeedback;
   transitions: MatchTransitions;
   session: SessionInfo | null;
-  lobby: LobbyClientPayload | null;
   payload: ClientPayload | null;
   closeSocket: () => void;
   setConnection: (state: "offline") => void;
@@ -355,18 +353,6 @@ export function matchLifecycle({
     );
   };
 
-  const returnToSetupFromLobby = () => {
-    if (!session || !lobby) {
-      leaveMatch();
-      setEntryTab("play");
-      return;
-    }
-    const isHost = lobby.startLobby
-      ? playerSlotForSide(lobby.startLobby, lobby.side) === "player_a"
-      : true;
-    if (isHost) void cancelMatchLifecycle();
-    else void leaveMatchLifecycle();
-  };
   const clearMatchView = () => {
     closeSocket();
     setSession(null);
@@ -433,7 +419,6 @@ export function matchLifecycle({
     leaveMatchLifecycle,
     recreateMatch,
     leaveMatch,
-    returnToSetupFromLobby,
     copyJoinLink,
     copyReconnectLink,
     discardLocalActiveSession,
