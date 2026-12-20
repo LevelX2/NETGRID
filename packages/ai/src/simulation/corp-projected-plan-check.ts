@@ -14,7 +14,10 @@ import { strategicRole } from "../plans/corp-strategic-offers";
 import { strategicDefenseInvestments } from "../corp/defense/defense-plan-module";
 import { corpContext } from "../runtime/plan-first/corp";
 import { residentPlanPortfolioSnapshot } from "../plans/resident-plan-portfolio-memory";
-import { inspectInstallation } from "../plans/corp-installation-review";
+import {
+  inspectInstallation,
+  observeIceInstall,
+} from "../plans/corp-installation-review";
 import { reviewIceLayer, centralCover } from "../corp/defense/ice-layer-review";
 import type { CorpPlanDomain } from "../plans/corp-tactical-plan-contracts";
 import type { PlanCheck } from "../plans/corp-position-search";
@@ -99,7 +102,7 @@ export function projectedPlanCheck(
     );
     const domain = context.domain as CorpPlanDomain;
     const claims = corpHandDomainRouteClaims(domain);
-    return (step, provider) => {
+    return (step, provider, recordIce) => {
       const action = exact(input.legalActions, step);
       const claimed = claims.some(
         (r) =>
@@ -145,6 +148,12 @@ export function projectedPlanCheck(
           return "hand_route_blocked";
       }
       const review = inspectInstallation(context, action, provider);
+      if (
+        recordIce &&
+        provider === "defense" &&
+        action.payload?.placement === "ice"
+      )
+        recordIce(observeIceInstall(context, action));
       if (review.stage === "route") return null;
       if (
         provider === "defense" &&

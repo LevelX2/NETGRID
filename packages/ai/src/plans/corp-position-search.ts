@@ -34,7 +34,15 @@ export type PlanCheck = (
   head: string,
   path: readonly ReviewStep[],
   view: Extract<CorpTurnStep, { known: true }>["view"],
-) => (step: ReviewStep, provider: Entry["option"]["provider"]) => string | null;
+) => (
+  step: ReviewStep,
+  provider: Entry["option"]["provider"],
+  recordIce?: (
+    quote: ReturnType<
+      typeof import("./corp-installation-review").observeIceInstall
+    >,
+  ) => void,
+) => string | null;
 export type CorpPositionOutlook = {
   review?: {
     checked: number;
@@ -165,7 +173,10 @@ export function positionOutlooks(
   cache.set(forecast, memo);
   const hit = memo.get(key);
   if (hit) return hit;
-  if (observation) observation.previews = [];
+  if (observation) {
+    observation.previews = [];
+    observation.projectedIce = [];
+  }
   const opening = earlyDefense && c.position.turnSerial <= 4;
   const before = positionBoard(
     input,
@@ -441,8 +452,19 @@ export function positionOutlooks(
             ? "remote_investment_used"
             : otherIce
               ? "defense_recipient_changed"
-              : (inspect(move, provider) ??
-                (switched ? "score_recipient_changed" : null));
+              : (inspect(
+                  move,
+                  provider,
+                  observation
+                    ? (quote) =>
+                        observation.projectedIce.push({
+                          option: n.root,
+                          path: [...steps.map((s) => s.type), move.type],
+                          followUps: followUps(n, move),
+                          quote,
+                        })
+                    : undefined,
+                ) ?? (switched ? "score_recipient_changed" : null));
         b.review.checked++;
         if (reason !== null) {
           skippedReasons?.set(option, reason.split(":", 1)[0]!);

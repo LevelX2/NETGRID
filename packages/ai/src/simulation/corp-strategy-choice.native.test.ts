@@ -1869,6 +1869,27 @@ describe("Corp strategic offer comparison before commitment", () => {
         },
       });
       expect(review.matched).toBe(true);
+      const immediate = w.observation.projectedIce.find(
+        (p) => p.option === selected.option && p.path.length === 2,
+      )!;
+      expect(immediate.quote).toMatchObject({
+        credits: 2,
+        clicks: 2,
+        site: "hq",
+        source: selected.followUps[0]!.source,
+        routes: [
+          {
+            install: 0,
+            funded: true,
+            current: true,
+            gap: 0,
+            selected: [{ credits: 2 }],
+          },
+        ],
+      });
+      expect(
+        windows.find((p) => p.index === index + 1)!.observation.requestedIce,
+      ).toEqual(immediate.quote);
       // Same first action and board. The other ICE has no currently
       // executable owner route. Never force it from a promising preview.
       const withheld = chooseInstallation(4);
@@ -1898,6 +1919,34 @@ describe("Corp strategic offer comparison before commitment", () => {
         installation: { reason: "owner_signal_without_current_route" },
       });
       const pathEvidence = choice.paths!;
+      const later = other.observation.projectedIce.find(
+        (p) => p.option === rejected.option && p.path.length === 2,
+      )!;
+      expect(later.quote).toMatchObject({
+        credits: 2,
+        clicks: 2,
+        site: "hq",
+        source: rejected.followUps[0]!.source,
+        routes: [
+          {
+            install: 0,
+            disposition: "funding_only",
+            funded: false,
+            current: false,
+            gap: 2,
+            selected: [],
+            minimum: [{ credits: 4 }],
+          },
+        ],
+      });
+      const actual = explainCorpDecisions(withheld.batch).find(
+        (p) => p.index === index + 1,
+      )!;
+      expect(actual.observation.requestedIce).toEqual(later.quote);
+      later.quote.version++;
+      expect(() => explainCorpDecisions(withheld.batch)).toThrow(
+        "corp_explanation:projected_ice_binding",
+      );
       pathEvidence.selected[0] = pathEvidence.selected[1]!;
       expect(() => explainCorpDecisions(trial.batch)).toThrow(
         "corp_explanation:path_selection",

@@ -209,6 +209,24 @@ unterschiedlichen Zielen bis zum Zugende nur Geld nimmt, ist der nächste
 Prüfpunkt die belegte Fortsetzung. Ein Bonus allein für den genannten
 Zweck wäre dann unbegründet.
 
+Der nächste [Versuch mit mehreren Einbaufolgen](corp-decision-diagnostics.md#vollständige-einbaufolgen-im-selben-bewertungsaufruf)
+erhält alle ursprünglichen Wege und gibt auch die im Suchbudget erreichten
+vollständigen Einbauten desselben Empfängers an den Bewerter weiter.
+Bei der nativen HQ-Gegenprobe kommen so vier zusätzliche Wege zu drei
+bisherigen. Der lineare Wert favorisiert die reine Geldfolge mit neun
+gegen acht Punkte. Bei gezielter Wahl einer Installation ist die echte
+Fortsetzung für eine der beiden Karten möglich, für die andere fehlt
+die aktuelle Route. Deshalb den gemeldeten Bedarf, die Kostenbindung
+und die tatsächliche Zulassung getrennt ausweisen. Die Kenntnis eines
+günstigen Projektionsergebnisses berechtigt nie zur Ausführung.
+
+Bei gleichen Folgen zuerst die weggefallenen Alternativen im Suchbaum
+prüfen. Bei verschiedenen Folgen die Wertdifferenzen auf tatsächliche
+Zahlungen, verbleibende Pflichtreserven und messbare Schutzwirkung
+zurückführen. Erst danach die Bewertung an unveränderten Angeboten
+variieren. Zur Kontrolle bei gleichen ersten Befehlen den Plan und den
+ersten abweichenden Folgeschritt bis zur Bestätigung verfolgen.
+
 #### Gegenproben bis zum Vollzug
 
 Je bestätigter Ursache nur eine Änderung gegen dieselbe Referenz prüfen.

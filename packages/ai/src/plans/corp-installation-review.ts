@@ -1,4 +1,5 @@
 import { corpEconomyDevelopmentCampaigns } from "../corp/economy/economy-signals";
+import { exactInstallProjectionMatchesSignal } from "../corp/defense/defense-current-route-quotes";
 import type { LegalAction } from "@netgrid/shared";
 import type { PlanSchedulerContext } from "./plan-scheduler";
 import type { CorpPlanDomain } from "./corp-tactical-plan-contracts";
@@ -10,6 +11,80 @@ export type InstallationReview = {
   stage: "owner" | "route" | "search" | "comparison" | "offered" | "protected";
   reason: string;
 };
+
+// Evidence for the private simulator only. A matching need, the current
+// price check and the possible later rez are deliberately separate.
+export function observeIceInstall(
+  context: PlanSchedulerContext,
+  action: LegalAction,
+) {
+  const { input } = context;
+  const site = action.payload?.serverId;
+  if (
+    input.side !== "corp" ||
+    action.type !== "install_card" ||
+    action.payload?.placement !== "ice" ||
+    typeof site !== "string" ||
+    !input.legalActions.includes(action) ||
+    action.expiresAtStateVersion !== input.playerView.stateVersion
+  )
+    throw Error("corp_position:ice_review_binding");
+  const needs = (context.domain as CorpPlanDomain).defenseNeeds;
+  const routes = needs.flatMap((s) => {
+    if (
+      s.kind !== "generic" ||
+      s.phase !== "install_ice" ||
+      !s.actionIds?.includes(action.actionId) ||
+      !s.installRoute
+    )
+      return [];
+    const route = s.installRoute;
+    const p = route.projection;
+    if (
+      p.actionId !== action.actionId ||
+      p.sourceCardInstanceId !== action.source ||
+      p.targetServerId !== site ||
+      site !== s.serverId
+    )
+      throw Error("corp_position:ice_review_signal");
+    const costs = (items: typeof p.selectedRezCosts) =>
+      items.map((item) => ({
+        source: item.iceInstanceId,
+        credits: item.credits,
+        agendaPoints: item.agendaPoints ?? 0,
+      }));
+    return [
+      {
+        disposition: route.disposition,
+        progress: route.progressKind ?? null,
+        install: p.installCredits,
+        installClicks: p.installClicks,
+        funded: p.funded,
+        preservesReserves: p.preservesReserves,
+        reserve: p.after.totalScoreReserveCredits,
+        clickReserve: p.after.hardClickReserve,
+        complete: !p.after.rezSearchIncomplete,
+        gap: p.after.minimumAdditionalCreditsToSatisfy ?? null,
+        centralGap: s.centralPair?.gap ?? null,
+        selected: costs(p.selectedRezCosts),
+        minimum: p.after.minimumSatisfyingRezCosts
+          ? costs(p.after.minimumSatisfyingRezCosts)
+          : null,
+        current: exactInstallProjectionMatchesSignal(context, s, p),
+      },
+    ];
+  });
+  return {
+    index: input.actionNumber,
+    version: input.playerView.stateVersion,
+    action: action.actionId,
+    source: action.source,
+    site,
+    credits: input.playerView.own.credits,
+    clicks: input.playerView.own.clicks,
+    routes,
+  };
+}
 
 export function inspectInstallation(
   context: PlanSchedulerContext,
