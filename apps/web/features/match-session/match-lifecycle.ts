@@ -385,10 +385,36 @@ export function matchLifecycle({
     selectStartTab("resume");
   };
 
-  const copyJoinLink = async () => {
-    if (!session?.joinUrl) return;
-    const copied = await copyTextToClipboard(session.joinUrl);
-    setNotice(noticeT(copied ? "joinLinkCopied" : "copyFailed"));
+  const renewJoinLink = async (): Promise<string | undefined> => {
+    if (!session || session.joinUrl || !isCurrentSession()) return;
+    setNotice("");
+    try {
+      const result = await postJson<
+        { joinUrl: string } | { error: ApiUserErrorPayload }
+      >(`/api/matches/${encodeURIComponent(session.matchId)}/renew-invitation`, {
+        side: session.side,
+        sessionToken: session.sessionToken,
+      });
+      if (
+        !isCurrentSession() ||
+        sessionState.getSnapshot().view?.matchStatus !== "pending"
+      )
+        return;
+      if ("error" in result) {
+        setNotice(localizedUserError(result.error));
+        return;
+      }
+      return result.joinUrl;
+    } catch {
+      if (isCurrentSession()) setNotice(noticeT("renewJoinLinkFailed"));
+    }
+  };
+
+  const copyJoinLink = async (url: string) => {
+    if (!isCurrentSession()) return;
+    const copied = await copyTextToClipboard(url);
+    if (isCurrentSession())
+      setNotice(noticeT(copied ? "joinLinkCopied" : "copyFailed"));
   };
 
   const copyReconnectLink = async () => {
@@ -406,6 +432,7 @@ export function matchLifecycle({
     recreateMatch,
     leaveMatch,
     copyJoinLink,
+    renewJoinLink,
     copyReconnectLink,
     returnToStartFromGame,
     requestForfeitMatch,

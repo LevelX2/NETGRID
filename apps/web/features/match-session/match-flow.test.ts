@@ -177,6 +177,31 @@ function setup(initial: SessionInfo | null = session) {
   };
 }
 
+describe("lobby invitation renewal", () => {
+  it("ignores an invitation arriving after a session change", async () => {
+    const ui = setup();
+    ui.sessionState.acceptView(
+      {
+        matchId: session.matchId,
+        side: session.side,
+        matchVersion: 2,
+        matchStatus: "pending",
+        isPublic: false,
+        eventTail: [],
+        opponentStatus: joined.opponentStatus,
+      },
+      ui.sessionState.captureSession(),
+    );
+    io.postJson.mockResolvedValue({
+      joinUrl: "https://example.invalid/invite",
+    });
+    const request = ui.lifecycle.renewJoinLink();
+    expect(io.postJson).toHaveBeenCalledOnce();
+    ui.sessionState.setSession(null);
+    await expect(request).resolves.toBeUndefined();
+  });
+});
+
 describe("entering a match", () => {
   function entry() {
     const ui = setup(null);

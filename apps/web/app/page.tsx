@@ -2292,6 +2292,7 @@ function GamePage({
     recreateMatch,
     leaveMatch,
     copyJoinLink,
+    renewJoinLink,
     copyReconnectLink,
     returnToStartFromGame,
     requestForfeitMatch,
@@ -3173,6 +3174,7 @@ function GamePage({
                 onRecreate: recreateMatch,
                 onDiscardLocal: leaveMatch,
                 onCopyJoinLink: copyJoinLink,
+                onRenewJoinLink: renewJoinLink,
                 ...(session.reconnectToken ? { onReconnect: reconnect } : {}),
               }
             : null
