@@ -14,7 +14,7 @@ const stylesheet = readFileSync(stylesheetUrl, "utf8").replace(
   (_, path: string) => readFileSync(new URL(path, stylesheetUrl), "utf8"),
 );
 // The native fixture uses the same tsx JSON loader as the engine's own tools.
-const { card, presentations, view, traces, traceCard, searchView, orderView, rdView, recallView } =
+const { card, presentations, view, traces, traceCard, searchView, orderView, rdView, recallView, wuView, wuCard } =
   JSON.parse(
     execFileSync(
       process.execPath,
@@ -28,6 +28,9 @@ const { card, presentations, view, traces, traceCard, searchView, orderView, rdV
   import { listPublicCardViews } from "./packages/cards/src/server/index.ts";
   import { getPlayerView, buildMatchPlayerOffer } from "./packages/engine/src/index.ts";
   import { fixture } from "./tests/maintenance-window/sheet-pile/fixture.ts";
+  import { wu, beginWu, wuFixture } from "./tests/cards/wu/fixture.ts";
+  import { applyChoice as resolveChoice } from "./packages/engine/src/test-fixtures/mechanic-smoke-fixtures.ts";
+  const wuResponse = resolveChoice(beginWu(wuFixture({ copies: 1 })), "runner", "done");
   import { materialSampleFixture, reachSampleOffer, applyChoice } from "./packages/engine/src/test-fixtures/material-sample-fixture.ts";
   const search = applyChoice(reachSampleOffer(materialSampleFixture(), "archives"), "runner", "search");
   import { setupCritical, activateCritical } from "./tests/chrysalid-matrix/critical-path-maintenance/fixture.ts";
@@ -52,7 +55,9 @@ const { card, presentations, view, traces, traceCard, searchView, orderView, rdV
     rdView: buildMatchPlayerOffer(getPlayerView(rd, "corp")),
     recallView: buildMatchPlayerOffer(getPlayerView(playSelectiveRecall(recall.state, recall.source), "corp")),
     orderView: buildMatchPlayerOffer(getPlayerView(order, "corp")),
-    presentations: Object.fromEntries(listPublicCardViews().filter(card => [108, 683, 703, 1002, 1256, 1294].includes(card.cardDefinitionId)).map(card => [card.cardDefinitionId, card])),
+    wuView: buildMatchPlayerOffer(getPlayerView(wuResponse, "corp")),
+    wuCard: createRuntimeCardsById()[wu],
+    presentations: Object.fromEntries(listPublicCardViews().filter(card => [108, 683, 703, 1002, 1256, 1294, wu].includes(card.cardDefinitionId)).map(card => [card.cardDefinitionId, card])),
     view: buildMatchPlayerOffer(getPlayerView(fixture().state, "corp")), traces,
     traceCard: createRuntimeCardsById()[108] }));
 `,
@@ -73,16 +78,25 @@ const client = build({
     import { createRoot } from "react-dom/client";
     import { IntlProvider } from "use-intl/react";
     import { LegalActionsPanel } from "./features/actions/LegalActionsPanel";
+    import { FloatingActionPanelOverlay } from "./features/actions/FloatingActionPanelOverlay";
     import { runWindowActions, splitLegalActions } from "./app/action-board-ui";
     import { enrichVisibleCard } from "./features/cards/card-view-model";
     import { PhoneBoardBar } from "./features/game-board/PhoneBoardBar";
     import { CatalogCardPresentationsProvider } from "./features/catalog/catalog-card-presentations";
     import { CardImagePreferenceContext, CardTooltipSettingsContext } from "./features/cards/card-display-settings";
     const d = globalThis.decisionFixture;
-    const run = runWindowActions(d.view, d.view.legalActions);
+    // The classic dock keeps the full primary list. Only the floating panel
+    // and phone layout leave run decisions to the run window.
+    const run = d.floating || d.inspect ? runWindowActions(d.view, d.view.legalActions) : [];
     const primary = splitLegalActions(d.view.legalActions).primaryActions
       .filter(a => !run.some(r => r.actionId === a.actionId));
     const noop = () => {};
+    const Panel = ({ children }) => d.floating ? (
+      <FloatingActionPanelOverlay position={{ kind: "custom", xPercent: 55, yPercent: 12 }}
+        onPosition={noop} onDock={noop}>
+        {children}
+      </FloatingActionPanelOverlay>
+    ) : d.inspect ? children : <div className="actionDock">{children}</div>;
     createRoot(document.getElementById("root")).render(
       <IntlProvider locale="de" messages={d.messages} timeZone="Europe/Berlin">
         <CatalogCardPresentationsProvider value={d.presentations}>
@@ -98,6 +112,7 @@ const client = build({
                 <PhoneBoardBar view={d.view} hand={<span>Eigene Hand</span>} decision={null}
                   handRequired={false} log={null} logOpen={false} onLog={noop} serverContext={null} repairActive={false} />
               </>}
+              <Panel>
               <LegalActionsPanel view={d.view} primaryActions={primary} contextualActions={[]}
                 selectedContext={null} hasHiddenContextActions={false} actionCapacities={{ corp: 3, runner: 4 }}
                 priorityWindowHoldEnabled={false} disabled={false} selectedDiscardOptionIds={[]} selectedFieldCardChoiceOptionIds={[]}
@@ -109,6 +124,7 @@ const client = build({
                 onDiscardChoiceToggle={noop} onFieldCardChoiceClear={noop} onPriorityWindowHoldEnabled={noop}
                 enrichCard={card => enrichVisibleCard(card, {}, d.view)} connection="online" onClearContext={noop}
               />
+              </Panel>
             </CardTooltipSettingsContext.Provider>
           </CardImagePreferenceContext.Provider>
         </CatalogCardPresentationsProvider>
@@ -130,7 +146,7 @@ async function showChoice(
   mode: string,
   ready = true,
   failed = false,
-  fixture?: { view: unknown; card: unknown; inspect?: boolean },
+  fixture?: { view: unknown; card: unknown; inspect?: boolean; floating?: boolean },
 ) {
   await page.route("**/api/card-images/**", (route) =>
     route.fulfill({
@@ -356,6 +372,32 @@ for (const [mode, width] of [
     );
   });
 }
+
+test("Wu im verschobenen Aktionspanel zeigt die ganze Karte über den Fensterrand hinaus", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await showChoice(page, "image", true, false, {
+    view: wuView,
+    card: wuCard,
+    floating: true,
+  });
+  const panel = page.getByTestId("floating-legal-actions");
+  const link = panel.getByRole("button", { name: "Wu, Redaktionsreporter" });
+  await link.hover();
+  const tooltip = page.getByRole("tooltip");
+  const image = tooltip.locator("img");
+  await expect(image).toHaveAttribute("src", /1275.*variant=preview/);
+  await expect(image).toBeInViewport({ ratio: 0.99 });
+  await expect(tooltip).toBeInViewport({ ratio: 0.99 });
+  await image.hover();
+  await expect(tooltip).toBeVisible();
+  await page.mouse.move(0, 0);
+  await expect(tooltip).toBeHidden();
+  await link.click();
+  await expect(page.locator("body")).toHaveAttribute("data-focused-card", "1275");
+  await expect(page.locator("body")).not.toHaveAttribute("data-choice-submitted");
+});
 
 for (const failed of [false, true]) {
   test(`Der Quelllink zeigt ${failed ? "fehlgeschlagene" : "laufende"} Kartendetails ausdrücklich`, async ({

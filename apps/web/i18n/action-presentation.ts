@@ -816,7 +816,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
     "Give up all accesses and gain {amount} {credits}",
   choicePromptCounterPrevention: "Prevent the virus counter?",
   choicePromptCrashDraw: "{card}: choose the drawn card",
-  choicePromptCreditLossSpend: "Choose the amount to pay for credit loss",
+  choicePromptCreditLossSpend:
+    "How many credits do you want to pay? The Corp loses that many credits.",
   choicePromptDamagePrevention: "Choose damage prevention",
   choicePromptTrashPrevention: "Choose trash prevention",
   choicePromptTrashPreventionTargets:
@@ -916,8 +917,31 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionTrashPublicUniqueResource: "Trash the installed resource {target}",
   actionRemoveRunnerHeapCard:
     "Remove {target} from the game from the Runner’s trash",
+  amountPromptTrashRd:
+    "How many cards do you want to trash face down from the top of R&D?",
+  amountPromptIncome: "Gain {amount} {credits} per card.",
+  amountPromptDamage:
+    "How much unpreventable brain damage do you want to take?",
+  amountPromptDamageIncome: "Gain {amount} {credits} per point of damage.",
+  amountPromptPump: "Gain X strength and forgo your next X actions. Choose X.",
+  amountPromptTags: "How many tags do you want to remove?",
+  amountPromptWithdraw: "How many credits do you want to take?",
+  amountPromptDeposit: "How many credits do you want to deposit?",
+  amountPromptTurns:
+    "For how many turns do you want 1 extra action each? Forfeit the next X credits you gain.",
+  amountPromptPartition:
+    "How many partition counters do you want to place? Each raises the trash cost by 1 credit.",
+  amountPromptHardware:
+    "How many non-cybernetic hardware cards do you want to trash?",
+  amountPromptKludge: "Rez this ICE for free and add how many Kludge counters?",
+  amountPromptRepair: "How much wear do you want to remove?",
+  amountPromptRezStrength: "What strength do you want to rez at?",
+  amountPromptRezTrace: "What strength and trace limit do you want to rez at?",
+  amountPromptRezCounters: "How many Deus counters do you want to rez with?",
+  amountPromptRezEnd:
+    "How many “End the run” subroutines do you want to rez with?",
   actionTrashRdForIncome:
-    "Trash {count} cards face down from R&D (+{credits} credits)",
+    "Trash {count} {cards} face down from R&D (+{credits} credits)",
   actionInstallIceInnermostWithOperation:
     "Install {card} (HQ card {position}) as the innermost ICE on {server}",
   choicePromptHardwareInstallBundle:
@@ -2011,7 +2035,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "Auf alle Zugriffe verzichten und {amount} {credits} erhalten",
   choicePromptCounterPrevention: "Virus-Counter vermeiden?",
   choicePromptCrashDraw: "{card}: gezogene Karte wählen",
-  choicePromptCreditLossSpend: "Betrag für den Credit-Verlust wählen",
+  choicePromptCreditLossSpend:
+    "Wie viele Credits zahlen? Die Korp verliert genauso viele.",
   choicePromptDamagePrevention: "Schadensverhinderung wählen",
   choicePromptTrashPrevention: "Trashverhinderung wählen",
   choicePromptTrashPreventionTargets:
@@ -2115,8 +2140,29 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionTrashPublicUniqueResource: "Installierte Ressource {target} trashen",
   actionRemoveRunnerHeapCard:
     "{target} aus der Runner-Ablage aus dem Spiel entfernen",
+  amountPromptTrashRd: "Wie viele Karten von oben aus F&E verdeckt trashen?",
+  amountPromptIncome: "Du erhältst {amount} {credits} pro Karte.",
+  amountPromptDamage: "Wie viel unverhinderbaren Hirnschaden nehmen?",
+  amountPromptDamageIncome: "Du erhältst {amount} {credits} pro Schadenspunkt.",
+  amountPromptPump:
+    "Um wie viel die Stärke erhöhen? Du setzt genauso viele der nächsten Aktionen aus.",
+  amountPromptTags: "Wie viele Tags entfernen?",
+  amountPromptWithdraw: "Wie viele Credits entnehmen?",
+  amountPromptDeposit: "Wie viele Credits einlagern?",
+  amountPromptTurns:
+    "Für wie viele Züge je 1 zusätzliche Aktion erhalten? Du verzichtest auf genauso viele Credits.",
+  amountPromptPartition:
+    "Wie viele Partitionsmarker legen? Jeder erhöht die Trashkosten um 1 Credit.",
+  amountPromptHardware: "Wie viele Hardwarekarten außer Cybernetik trashen?",
+  amountPromptKludge:
+    "ICE kostenlos rezzen und wie viele Kludge-Marker darauflegen?",
+  amountPromptRepair: "Wie viele Verschleißmarker entfernen?",
+  amountPromptRezStrength: "Mit welcher Stärke rezzen?",
+  amountPromptRezTrace: "Mit welcher Stärke und welchem Trace-Limit rezzen?",
+  amountPromptRezCounters: "Mit wie vielen Deus-Markern rezzen?",
+  amountPromptRezEnd: "Mit wie vielen „Beende den Run“-Subroutinen rezzen?",
   actionTrashRdForIncome:
-    "{count} Karten verdeckt von F&E trashen (+{credits} Credits)",
+    "{count} {cards} verdeckt von F&E trashen (+{credits} Credits)",
   actionInstallIceInnermostWithOperation:
     "{card} (HQ-Karte {position}) als innerstes ICE an {server} installieren",
   choicePromptHardwareInstallBundle:
@@ -3230,7 +3276,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptCounterPrevention: "Éviter le pion Virus ?",
   choicePromptCrashDraw: "{card} : choisir la carte piochée",
   choicePromptCreditLossSpend:
-    "Choisir le montant à payer pour la perte de crédits",
+    "Combien de crédits voulez-vous payer ? La Corpo en perd autant.",
   choicePromptDamagePrevention: "Choisir la prévention des dégâts",
   choicePromptTrashPrevention: "Choisir la prévention de destruction",
   choicePromptTrashPreventionTargets:
@@ -3337,8 +3383,35 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionTrashPublicUniqueResource: "Effacer la ressource installée {target}",
   actionRemoveRunnerHeapCard:
     "Retirer {target} de la partie depuis la défausse du Runner",
+  amountPromptTrashRd:
+    "Combien de cartes du dessus de R&D voulez-vous effacer face cachée ?",
+  amountPromptIncome: "Gagnez {amount} {credits} par carte.",
+  amountPromptDamage:
+    "Combien de dégâts neuro irréductibles voulez-vous subir ?",
+  amountPromptDamageIncome: "Gagnez {amount} {credits} par point de dégâts.",
+  amountPromptPump:
+    "Gagnez X en force et renoncez à vos X prochaines actions. Choisissez X.",
+  amountPromptTags: "Combien de tags voulez-vous retirer ?",
+  amountPromptWithdraw: "Combien de crédits voulez-vous retirer ?",
+  amountPromptDeposit: "Combien de crédits voulez-vous déposer ?",
+  amountPromptTurns:
+    "Pendant combien de tours voulez-vous 1 action supplémentaire par tour ? Renoncez aux X prochains crédits gagnés.",
+  amountPromptPartition:
+    "Combien de pions Partition voulez-vous placer ? Chacun augmente le coût d’effacement de 1 crédit.",
+  amountPromptHardware:
+    "Combien de matériels hors implants cybernétiques voulez-vous effacer ?",
+  amountPromptKludge:
+    "Activer cette glace gratuitement et y placer combien de marqueurs Kludge ?",
+  amountPromptRepair: "Combien de marqueurs de tension voulez-vous retirer ?",
+  amountPromptRezStrength: "Avec quelle force voulez-vous activer la glace ?",
+  amountPromptRezTrace:
+    "Avec quelle force et quelle limite de traque voulez-vous activer la glace ?",
+  amountPromptRezCounters:
+    "Avec combien de pions Deus voulez-vous rezzer cette glace ?",
+  amountPromptRezEnd:
+    "Avec combien de routines « Mettre fin au piratage » voulez-vous activer la glace ?",
   actionTrashRdForIncome:
-    "Effacer {count} cartes de R&D face cachée (+{credits} crédits)",
+    "Effacer {count} {cards} de R&D face cachée (+{credits} crédits)",
   actionInstallIceInnermostWithOperation:
     "Installer {card} (carte {position} du QG) au plus près de {server}",
   choicePromptHardwareInstallBundle:

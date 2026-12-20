@@ -31,6 +31,8 @@ import {
 } from "./abilities";
 import { postPassActionButtonLabel } from "./post-pass";
 import {
+  installedIceActionTargetDetail,
+  installedIceTargetPresentation,
   actionTargetDetail,
   sparePartTargetDetail,
   archivesRootInstallActionTargetDetail,
@@ -41,7 +43,10 @@ import {
   serverTargetIdForAction,
   serverDisplayLabel,
 } from "./servers";
-import { actionPresentationText } from "../../i18n/action-presentation";
+import {
+  actionPresentationNoun,
+  actionPresentationText,
+} from "../../i18n/action-presentation";
 import { viewRezActionLabel, rezCardForAction, rezActionLabel } from "./rez";
 import type { VisibleCard } from "@netgrid/shared";
 import { localizedActionButtonLabel } from "./localized-label";
@@ -57,7 +62,7 @@ import {
 import { stealCostPaymentLabel } from "./access";
 import { normalAdvancePresentationActions } from "../normal-advance-actions";
 
-export type CardMenuLabel = InstallMenuLabel | "sparePart";
+export type CardMenuLabel = InstallMenuLabel | "sparePart" | "amountTarget";
 
 export function boardCardActionLabel(
   view: PlayerView,
@@ -66,6 +71,56 @@ export function boardCardActionLabel(
   locale: AppLocale = "de",
   menuLabel: CardMenuLabel = "full",
 ): string {
+  if (menuLabel === "amountTarget") {
+    const rootId = action.payload?.partitionTargetCardId;
+    if (rootId !== undefined) {
+      for (const server of view.servers) {
+        const position = server.root.findIndex((c) => c.instanceId === rootId);
+        const card = server.root[position];
+        if (!card?.known) continue;
+        const title =
+          publicCardTitle(card.definitionId, cardPresentationsById, locale) ??
+          card.title;
+        if (!title) throw Error("partition_target_title_missing");
+        return `${title} (${localizedServerDisplayLabel(server.id, locale)} · ${position + 1})`;
+      }
+      throw Error("partition_target_missing");
+    }
+    if (action.type === "rez_ice" || action.type === "rez_card") {
+      for (const server of view.servers) {
+        const index = server.ice.findIndex(
+          (c) => c.instanceId === action.source,
+        );
+        if (index >= 0)
+          return installedIceTargetPresentation(server.id, index, null, locale);
+      }
+    }
+    const target = installedIceActionTargetDetail(
+      view,
+      action,
+      cardPresentationsById,
+      locale,
+      "",
+    );
+    // A temporary encounter has no installed slot.
+    const encountered = view.run?.encounteredIce;
+    if (
+      !target &&
+      action.type === "pump_breaker" &&
+      encountered?.known &&
+      encountered.instanceId === action.payload?.iceId
+    ) {
+      const title =
+        publicCardTitle(
+          encountered.definitionId,
+          cardPresentationsById,
+          locale,
+        ) ?? encountered.title;
+      if (title) return title;
+    }
+    if (!target) throw Error("amount_action_target_missing");
+    return target;
+  }
   if (
     action.type === "trigger_ability" &&
     action.payload?.runnerDiscardHardwareSalvage === true
@@ -184,6 +239,11 @@ export function boardCardActionLabel(
   )
     return actionPresentationText(locale, "actionTrashRdForIncome", {
       count: action.payload.operationRdTrashAmount,
+      cards: actionPresentationNoun(
+        locale,
+        "card",
+        action.payload.operationRdTrashAmount,
+      ),
       credits: Number(action.payload.operationRdTrashCredits),
     });
   if (

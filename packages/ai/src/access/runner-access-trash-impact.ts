@@ -1,4 +1,5 @@
 import { activeCentralReducers } from "./central-reduction";
+import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import { visibleRunStartRedirects } from "@netgrid/engine";
 import {
   planningCardByDefinitionId,
@@ -23,6 +24,7 @@ export type RunnerAccessTrashImpactClass =
   | "defense_or_tax"
   | "damage_or_tags"
   | "program_or_hardware_loss"
+  | "icebreaker_rip"
   | "deck_preservation"
   | "other_visible_impact";
 
@@ -66,6 +68,76 @@ export function removesVisibleRunStartRedirect(
         option.sourceCardInstanceId !== source.sourceCardInstanceId &&
         option.costCredits <= source.costCredits,
     )
+  );
+}
+
+// Deny a repeat exposure at the current trash window. The marks already
+// placed stay on the breaker, and seeking out the trap earns no run value.
+function deniesRepeatRipAccess(
+  view: AccessImpactDecisionContext["playerView"],
+  planning: PlanningCardView,
+  instanceId: VisibleCard["instanceId"],
+): boolean {
+  const accessed = view.run?.accessedCard;
+  const serverId = view.run?.breach?.serverId;
+  if (
+    !planning.engine.accessEffects?.length ||
+    planning.cardType === "agenda" ||
+    !serverId ||
+    !accessed?.known ||
+    accessed.instanceId !== instanceId ||
+    accessed.definitionId !== planning.cardDefinitionId
+  )
+    return false;
+  const server = view.servers.find((s) => s.id === serverId);
+  const source = visibleInstalledRoot(server).find(
+    (card) =>
+      card.instanceId === instanceId &&
+      card.definitionId === accessed.definitionId,
+  );
+  if (!source || source.maintenance) return false;
+  const advances = source.advancementCounters;
+  const active = planning.engine.accessEffects.some((rule) => {
+    if (
+      !rule.sourceZones.includes("installed") ||
+      rule.ignoreIfAccessedFrom?.includes("installed") ||
+      rule.cost ||
+      rule.optional
+    )
+      return false;
+    const activation = rule.installedSourceActivation ?? "requires_rezzed";
+    if (
+      (activation === "requires_rezzed" && source.rezzed !== true) ||
+      (activation === "unrezzed_only" && source.rezzed !== false)
+    )
+      return false;
+    if (
+      rule.condition &&
+      (rule.condition.kind !== "source_has_advancement_counters" ||
+        advances === undefined ||
+        advances < rule.condition.minimum)
+    )
+      return false;
+    return rule.effects.some((step) => {
+      if (step.kind === "choose_installed_icebreaker_counter")
+        return !step.scaleBy || (advances !== undefined && advances > 0);
+      return (
+        step.kind === "add_counter_to_all_installed_runner_icebreakers" &&
+        step.counterType === "rip" &&
+        step.amount > 0
+      );
+    });
+  });
+  return (
+    active &&
+    view.own.rig?.some(
+      (card) =>
+        card.known &&
+        card.faceup &&
+        card.controller === "runner" &&
+        card.type === "program" &&
+        card.subtypes?.includes("icebreaker"),
+    ) === true
   );
 }
 
@@ -263,6 +335,10 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
       params.accessed.instanceId,
     );
   const view = params.decisionContext?.playerView;
+  const ripExposure =
+    view &&
+    params.accessed.instanceId !== undefined &&
+    deniesRepeatRipAccess(view, planning, params.accessed.instanceId);
   const deniesStoredAccess =
     view &&
     params.accessed.instanceId !== undefined &&
@@ -281,6 +357,7 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
       activeScoringSupport || deniesStoredAccess || urgentScoringSupport ? 3 : 0,
       prospectiveScoringSupport ? 2 : 0,
       tagRisk ? 3 : activeToll ? 2 : toll || limit || loss ? 1 : 0,
+      ripExposure ? 1 : 0,
     ) * 400;
   const hazardImpactValue = facts.damageOrTags ? 900 : 0;
   const storedScoreSupportValue = facts.transferableAdvancementCounters * 400;
@@ -362,6 +439,7 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
   )
     facts.impactClasses.push("defense_or_tax");
   if (loss) facts.impactClasses.push("program_or_hardware_loss");
+  if (ripExposure) facts.impactClasses.push("icebreaker_rip");
   const uncertaintyPenalty = facts.uncertainVisibleImpact ? 80 : 0;
   const opportunityCost = generalCreditCost * 180;
   const reserveDeficit = Math.max(0, requiredReserve - creditsAfterTrash);

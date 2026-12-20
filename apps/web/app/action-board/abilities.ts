@@ -78,7 +78,7 @@ export function installedIcebreakerActionLabel(
     throw new Error("card_action_breaker_target_missing");
   const target = installedIceActionTargetDetail(
     view,
-    { ...action, payload: { ...action.payload, targetCardId: iceId } },
+    action,
     presentations,
     locale,
     "",
