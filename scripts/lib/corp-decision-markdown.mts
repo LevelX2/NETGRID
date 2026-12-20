@@ -536,6 +536,54 @@ function iceReview(quote: NonNullable<W["observation"]["requestedIce"]>) {
   ].join(" · ");
 }
 
+function showSearchEndings(d: D, lines: string[]) {
+  const rows: string[] = [];
+  for (const o of d.options) {
+    const group = o.continuations;
+    if (!group) continue;
+    for (const [i, row] of group.rows.entries()) {
+      const path = row.path.map((type, step) => {
+        const target = row.followUps[step - 1];
+        if (!target || target.source === "basic_action") return label(type);
+        return [
+          label(type),
+          target.source,
+          target.server && label(target.server),
+        ]
+          .filter(Boolean)
+          .join(" ");
+      });
+      rows.push(
+        "| " +
+          [
+            "#" + o.index + " · " + i,
+            cell(path.join(" → ")),
+            row.rez,
+            row.free,
+            ...group.trials.map((t) => {
+              const value = signed(t.values[i]!);
+              return t.leaders[0] === i ? "**" + value + "**" : value;
+            }),
+          ].join(" | ") +
+          " |",
+      );
+    }
+  }
+  if (!rows.length) return;
+  lines.push(
+    "",
+    "**Welche Folge die Suche vor dem Vergleich vorzieht**",
+    "",
+    "Die Nummer mit # bezeichnet das erste Angebot. Die Suche vergleicht seine gemessenen Zugenden in der gezeigten Reihenfolge. Fett steht der jeweils erste Höchstwert innerhalb dieses Angebots. Die erste Wertspalte gilt heute. Die übrigen variieren den Abzug für fehlende Credits.",
+    "",
+    "| Angebot · Folge | Zugweg | Rez | Frei | Abzug 3 | Abzug 2 | Abzug 1 | Abzug 0 |",
+    "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ...rows,
+    "",
+    "Diese Positionswerte gelten vor dem zentralen Beitrag für Fähigkeiten. Ein anderes Angebot kann noch offen sein. Ob eine Folgehandlung tatsächlich verfügbar bleibt, prüft die Corp beim nächsten Schritt.",
+  );
+}
+
 function showReserve(d: D, lines: string[]) {
   const r = d.reserve;
   if (!r || new Set(r.rows.map((o) => o.gap)).size === 1) return;
@@ -597,7 +645,10 @@ function details(w: W) {
   ];
   if (d) explainChoice(w, d, lines);
   if (d) explainInstallations(w, d, lines);
-  if (d) showReserve(d, lines);
+  if (d) {
+    showSearchEndings(d, lines);
+    showReserve(d, lines);
+  }
   if (w.observation.projectedIce.length) {
     lines.push(
       "",

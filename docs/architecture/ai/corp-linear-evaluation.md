@@ -215,6 +215,37 @@ Punktexposition von vier auf zwei. Das zeigt, warum sich die Wahl
 an der Auswahl auch den Wert einer Reserve mit unmittelbar fälligem
 Gegenzweck und die tatsächliche Wirkung der eingeplanten Rez-Kosten prüfen.
 
+### Dasselbe Gewicht kann an zwei Stellen entscheiden
+
+Der Positionswert wählt zunächst innerhalb eines Angebots eine Folge aus.
+Der zentrale Bewerter vergleicht dann die vorgelegten Wege und bezieht
+zusätzlich Fähigkeiten ein. Für einen Versuch mit anderen Gewichten sind
+vier Rechnungen auf derselben Ausgangsstellung nötig. Die unveränderte
+Referenz, eine Änderung nur in der Suche, eine Änderung nur im zentralen
+Vergleich und eine gemeinsame Änderung haben unterschiedliche Aussagekraft.
+Die [Diagnose der Folgen](corp-decision-diagnostics.md#welche-folge-schon-in-der-suche-ausscheidet)
+rechnet den ersten und den zweiten Schritt getrennt auf den ursprünglich
+vorhandenen Alternativen nach. Die gemeinsame Änderung muss die Auswahl
+der Folge und deren erneute Vorlage tatsächlich durchlaufen.
+
+Ein konkreter Fall entsteht beim erneuten Start von B/47 bei Index 110.
+Hinter dem Geldklick liegen zwei Folgen mit einem Einbau und eine mit
+drei Geldklicks. Die Suche sieht 8, 8 und 9. Der zentrale Vergleich
+sieht für Geld und zwei sofortige Einbauten 9, 8 und 8. Bei einem Punkt
+Abzug je fehlendem Credit nur im zentralen Vergleich gewinnt ein
+sofortiger Einbau mit 4 gegen 3. Mit demselben Abzug auch in der Suche
+vertritt die Folge Geld, Einbau, Geld das erste Angebot. Es entsteht
+ein Gleichstand von 4, 4 und 4. Die erste Aktion bleibt Geld. Beim
+nächsten Klick lässt ein offener Vergleich diese Folge wieder fallen.
+Die Corp zieht eine Karte. Diese Stellung stammt aus dem neuen Verlauf,
+der ab Index 10 vom Archiv abweicht.
+
+Deshalb sind pro Variante die tatsächlich vorgelegte Folge, die
+Spitzengruppe, der gewählte erste Befehl und die spätere Ausführung
+getrennt zu protokollieren. Das gilt auch für ein späteres lernendes
+Verfahren. Eine vorab entfernte Folge kann es bei der Auswahl der
+verbleibenden Angebote nicht mehr bevorzugen.
+
 ## Empfohlene Reihenfolge
 
 1. **Bestehenden Vergleich erklären.** Die [Diagnose im Simulator](corp-decision-diagnostics.md) verbindet Zulassung, Vorschau, Beiträge und Bindung mit der ausgeführten Folge. B/22 bei Index 80 bestätigt einen beibehaltenen Geldschritt mit drei Punkten Rückstand. B/64 bei Index 206 ist nur historisch verwendbar. Die Neuauflage weicht ab Aktion 7 ab. Auf demselben aktuellen Spielstand müssen die Spielzüge mit und ohne Erfassung übereinstimmen.

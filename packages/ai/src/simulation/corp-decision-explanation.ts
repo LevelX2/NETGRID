@@ -2,7 +2,10 @@ import type { CorpStrategyBatch } from "./corp-strategy-recorder";
 import type { CorpStrategicInput } from "../plans/corp-strategy-choice";
 import { explainCorpStrategy } from "../plans/corp-strategy-evaluation";
 import { explainCorpCredits } from "./corp-credit-follow-up";
-import { compareReserveCharges } from "./corp-reserve-comparison";
+import {
+  compareReserveCharges,
+  compareSearchEndings,
+} from "./corp-reserve-comparison";
 
 type Frame = CorpStrategyBatch["windows"][number];
 type Receipt = NonNullable<
@@ -309,6 +312,8 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
     )
       throw Error("corp_explanation:score_total");
     const outlook = o.outlook;
+    const root = c.paths ? c.paths.original[i] : outlook;
+    const siblings = previews.filter((p) => p.option === i);
     const contributions = base && !open.length ? base.components : null;
     return {
       index: i,
@@ -318,13 +323,11 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
       command: o.forecast.steps[0]!.use,
       cost: o.immediate,
       funding: o.funding,
+      continuations:
+        input && root ? compareSearchEndings(input, root, siblings) : null,
       installation:
         outlook && o.forecast.steps[0]!.use === "gain_credit"
-          ? explainInstallation(
-              previews.filter((p) => p.option === i),
-              binding,
-              outlook.limited,
-            )
+          ? explainInstallation(siblings, binding, outlook.limited)
           : null,
       projected: outlook?.steps ?? null,
       stop: outlook?.stop ?? null,
