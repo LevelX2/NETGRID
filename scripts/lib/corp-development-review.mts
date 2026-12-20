@@ -16,6 +16,7 @@ import {
 import type { AiSimulationAppliedActionCapture as Capture } from "../../packages/ai/src/simulation/ai-simulation-config";
 import { observeAgendaWindow } from "../../packages/ai/src/plans/corp-agenda-observation";
 import { visibleInstalledRoot } from "../../packages/ai/src/runtime/visible-server-cards";
+import { inspectAgendaDefenseSets } from "../../packages/ai/src/corp/defense/corp-agenda-window-alternatives";
 import {
   assessCorpAgendaWindowRisk,
   type AgendaRiskNotes,
@@ -120,14 +121,15 @@ function windowAt(
   const reserve = continuation?.complete
     ? continuation.creditsRequiredBeforeNextCorpTurn
     : null;
+  const runnerInput = (v: typeof projected): Input => ({
+    ...input,
+    playerView: { ...v, publicEvents: [], legalActions: [] },
+    legalActions: [],
+  });
   function assess(v: typeof projected, amount: number) {
     const notes: AgendaRiskNotes = new WeakMap();
     const risk = assessCorpAgendaWindowRisk(
-      {
-        ...input,
-        playerView: { ...v, publicEvents: [], legalActions: [] },
-        legalActions: [],
-      },
+      runnerInput(v),
       amount,
       undefined,
       notes,
@@ -151,6 +153,17 @@ function windowAt(
     return actual;
   };
   const raw = check(0);
+  const withReserve =
+    reserve === null ? null : reserve === 0 ? raw : check(reserve);
+  const obstacle = (withReserve ?? raw).note;
+  const alternatives =
+    continuation && obstacle?.kind === "joint_budget"
+      ? inspectAgendaDefenseSets(
+          runnerInput(view),
+          continuation.serverId,
+          obstacle,
+        )
+      : null;
   return {
     reason: null,
     hash: confirm(initial, next),
@@ -158,7 +171,8 @@ function windowAt(
     continuation,
     reserve,
     risk: raw,
-    withReserve: reserve === null ? null : reserve === 0 ? raw : check(reserve),
+    withReserve,
+    alternatives,
   };
 }
 

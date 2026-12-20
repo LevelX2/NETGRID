@@ -66,6 +66,12 @@ export type AgendaRiskObstacle =
       items: { source: string; server: string; credits: number }[];
     };
 export type AgendaRiskNotes = WeakMap<CorpAgendaWindowRisk, AgendaRiskObstacle>;
+// Optional receipt for private re-pricing. This is the union actually used
+// in the upper bound, not a plan to activate every eligible ICE.
+export type AgendaRezLedger = WeakMap<
+  CorpAgendaWindowRisk,
+  ReadonlyMap<string, number>
+>;
 
 type AccessAttack = {
   serverId: string;
@@ -84,6 +90,7 @@ export function assessCorpAgendaWindowRisk(
   reservedScoreCredits = 0,
   eligibleRezSources?: ReadonlySet<string>,
   notes?: AgendaRiskNotes,
+  ledger?: AgendaRezLedger,
 ): CorpAgendaWindowRisk {
   const view = input.playerView;
   const unknown = (reason: string): CorpAgendaWindowRisk => ({
@@ -111,6 +118,7 @@ export function assessCorpAgendaWindowRisk(
       reservedScoreCredits,
       eligibleRezSources,
       notes,
+      ledger,
     );
   }
   if (view.activeSide !== "runner" || view.timingPoint !== "runner_action.main")
@@ -358,7 +366,7 @@ export function assessCorpAgendaWindowRisk(
     }
     return failure;
   }
-  return {
+  const result: CorpAgendaWindowRisk = {
     knowledge: "known",
     stateVersion: view.stateVersion,
     horizon: "next_runner_turn",
@@ -381,4 +389,6 @@ export function assessCorpAgendaWindowRisk(
         : []),
     ],
   };
+  ledger?.set(result, rezCosts);
+  return result;
 }
