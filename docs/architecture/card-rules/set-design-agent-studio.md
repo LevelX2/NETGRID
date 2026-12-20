@@ -106,6 +106,12 @@ Maßnahme samt Begründung. Die Arbeitsansicht ergänzt redaktionelle Fassungen 
 die vollständige Empfehlungskennung. Maßgeblich für diese Kennung, das
 Urteil, die Belege und den Verlauf bleibt der unveränderte Originalbericht.
 
+In der Prüfungsansicht stammen Werte und Regeltexte aus der gebundenen
+Katalogabfrage. Erst der Bilddialog lädt über
+`/api/review-card/<edition>/<definitionId>.webp` den deutschen Druck.
+Der Server liest Bildmanifest und WebP aus demselben Git-Stand wie die
+Karte und prüft die Druckkennung. Entwürfe erhalten kein Druckbild.
+
 Der Browser fordert mit `X-Studio-View: workspace` offene Arbeit und
 Archivzähler an. `/api/archive` liefert die angeforderte Seite.
 `task.activity` bleibt ein gespeichertes Ereignis und erhält eine eigene
