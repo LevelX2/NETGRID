@@ -581,6 +581,43 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     await expect(page.getByTestId("setup-screen")).toBeVisible();
   });
 
+  test("Spielende auf dem Tablet behält das Board hinter dem Ergebnisfenster", async ({
+    page,
+  }) => {
+    await page.setViewportSize(VIEWPORTS.tablet);
+    await createHumanVsAiGame(page, "v1-0-7-ai-desktop", "runner");
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+      if (
+        /two children with the same key|maximum update depth/i.test(
+          message.text(),
+        )
+      )
+        errors.push(message.text());
+    });
+    const board = page.getByTestId("active-board");
+    const original = await board.evaluateHandle((element) => element);
+    await page.getByRole("button", { name: "Aufgeben", exact: true }).click();
+    await page
+      .getByRole("alertdialog", { name: "Spiel aufgeben?" })
+      .getByRole("button", { name: "Aufgeben" })
+      .click();
+
+    const result = page.getByRole("dialog");
+    await expect(
+      result.getByRole("button", { name: "Board ansehen" }),
+    ).toBeVisible();
+    await result.getByRole("button", { name: "Deckleistung" }).click();
+    await page.getByRole("button", { name: "Deckleistung schließen" }).click();
+    await result.getByRole("button", { name: "Board ansehen" }).click();
+    await expect(result).toBeHidden();
+    expect(
+      await board.evaluate((current, first) => current === first, original),
+    ).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
   test("bestätigt das Verlassen einer laufenden Matchserie im Ergebnisfenster", async ({
     page,
     browser,
