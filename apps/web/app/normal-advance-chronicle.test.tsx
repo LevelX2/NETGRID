@@ -54,6 +54,7 @@ function nativeResult(
   deferredCopies = 0,
 ) {
   const f = fixture(deferredCopies || 2, BANK);
+  if (deferredCopies === 3) f.state.corp.credits = 15;
   if (deferredCopies !== 1) {
     putCorpRootInRemote(f.state, 720);
     putCorpRootInRemote(f.state, ON_CALL);
@@ -101,6 +102,8 @@ it.each([
   [0, 2],
   [1, 2],
   [2, 2],
+  [1, 3],
+  [3, 3],
 ] as const)(
   "summarizes %i payments with %i deferred choices, actual totals and a single target",
   (paidCopies, deferredCopies) => {
@@ -114,7 +117,8 @@ it.each([
       expect(state.cardInstances[target]!.advancementCounters).toBe(
         1 + paidCopies,
       );
-      expect(state.corp.credits).toBe(creditsBefore - 1 - paidCopies);
+      const total = 1 + paidCopies * (deferredCopies || 2);
+      expect(state.corp.credits).toBe(creditsBefore - total);
       for (const locale of ["de", "en", "fr"] as const) {
         const { cards } = presentation(locale);
         const amount = 1 + paidCopies;
@@ -170,11 +174,15 @@ it.each([
               .replace(/<[^>]+>/g, "");
             expect(headline).toContain(`+${amount}`);
             expect(headline).toMatch(
-              new RegExp(`${amount} (Credits?|credits?|crédits?)`),
+              new RegExp(`${total} (Credits?|credits?|crédits?)`),
             );
             expect(
               headline.match(
-                new RegExp("position " + (deferredCopies === 1 ? 2 : 5), "gi"),
+                new RegExp(
+                  "position " +
+                    (deferredCopies === 1 ? 2 : 3 + (deferredCopies || 2)),
+                  "gi",
+                ),
               ),
             ).toHaveLength(1);
             expect(headline).not.toMatch(/wählt|chooses|choisit/);
@@ -190,7 +198,7 @@ it.each([
               expect(headline).not.toMatch(/Korp bezahlt|Corp pays|Corpo paie/);
               if (locale === "de")
                 expect(headline).toContain(
-                  `+${amount} Entwicklungsmarker für 1 Aktion und ${amount} Credits (davon ${paidCopies} durch Linie Neun).`,
+                  `+${amount} Entwicklungsmarker für 1 Aktion und ${total} Credits (davon ${paidCopies} durch Linie Neun).`,
                 );
             } else expect(headline).toMatch(/verzichtet|Declined|refusés/);
           }
@@ -304,7 +312,7 @@ it("uses actual placement amounts and payments and rejects a different or repeat
   mutation.after = mutation.before + 2;
   outcomes[0]!.paidCredits = 3;
   expect(format(modified).title).toContain(
-    "+4 Entwicklungsmarker für 1 Aktion und 5 Credits (davon 3 durch Linie Neun).",
+    "+4 Entwicklungsmarker für 1 Aktion und 6 Credits (davon 3 durch Linie Neun).",
   );
   const wrongTarget = structuredClone(event);
   wrongTarget.publicPayload.normalAdvanceRootPosition = 1;

@@ -139,7 +139,7 @@ export type VisibleServers = Array<{
   };
   /** Corp-private current-turn quote; assumes unchanged installed sources. */
   corpAdvancePlanQuote?: {
-    schemaVersion: "corp-basic-advance-plan-v1";
+    schemaVersion: "corp-basic-advance-plan-v2";
     stateVersion: number;
     serverId: Exclude<ServerId, "new_remote">;
     basicCreditCosts: number[];
@@ -147,7 +147,8 @@ export type VisibleServers = Array<{
     rewards: Array<{
       sourceCardId: CardInstanceId;
       amount: number;
-      credits: number;
+      /** Per-source price at 1..N active copies of this definition in this fort. */
+      creditsByActiveCopies: number[];
       rez?: { actionId: string; credits: number };
     }>;
   };
