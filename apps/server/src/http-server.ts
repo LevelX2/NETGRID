@@ -222,10 +222,6 @@ type ClientWsMessage =
   | { type: "accept_undo"; payload: { undoRequestId: string } }
   | { type: "decline_undo"; payload: { undoRequestId: string } }
   | { type: "set_ready"; payload: { ready: boolean } }
-  | {
-      type: "set_lobby_rules_format";
-      payload: { rulesFormatId: import("@netgrid/shared").RulesFormatId };
-    }
   | { type: "cancel_countdown"; payload: Record<string, never> }
   | { type: "send_lobby_chat"; payload: { text: string } }
   | { type: "player_clock_presence"; payload: { visible: boolean } }
@@ -589,17 +585,6 @@ export class NetgridRealtimeServer {
       return;
     }
 
-    if (message.type === "set_lobby_rules_format") {
-      await this.handleLobbyOperation(
-        this.service.setLobbyRulesFormat({
-          matchId: context.matchId,
-          side: context.side,
-          sessionToken: context.sessionToken,
-          rulesFormatId: message.payload.rulesFormatId,
-        }),
-      );
-      return;
-    }
     if (message.type === "set_ready") {
       await this.handleLobbyOperation(
         this.service.setLobbyReady({
@@ -676,7 +661,9 @@ export class NetgridRealtimeServer {
           undoRequestId: message.payload.undoRequestId,
         }),
       );
+      return;
     }
+    sendUserError(socket, { code: "bad_message" });
   }
 
   private async handleChat(
@@ -4858,7 +4845,10 @@ async function routeHttp(
         );
         return;
       }
-      if (request.method === "POST" && action === "join") {
+      if (
+        request.method === "POST" &&
+        (action === "join" || action === "join-pin")
+      ) {
         if (
           !checkRateLimit(
             response,
@@ -4871,6 +4861,18 @@ async function routeHttp(
         )
           return;
         const body = await readMatchUpdate(request);
+        if (action === "join-pin") {
+          const result = await service.verifyLobbyPin(
+            matchId,
+            typeof body.lobbyPin === "string" ? body.lobbyPin : undefined,
+          );
+          sendJson(
+            response,
+            "error" in result ? 403 : 200,
+            localeNeutralServiceResult(result),
+          );
+          return;
+        }
         const joinInput: Parameters<MultiplayerService["joinMatch"]>[1] = {
           token: typeof body.token === "string" ? body.token : "",
           ...(typeof body.lobbyPin === "string"

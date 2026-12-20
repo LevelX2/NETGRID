@@ -106,6 +106,17 @@ sie wieder senken. Auch eine über HTTP erhaltene aktuelle Sicht erfüllt
 diesen Nachweis. Bestätigungscallbacks bleiben an die absendende Verbindung
 und deren Sitzungsrevision gebunden.
 
+## Verbindung in Lobby und Partie
+
+Nach einem Transportabbruch öffnet der nächste Klick im sichtbaren Fenster
+oder die Rückkehr des Netzwerks den WebSocket der aktuellen Sitzung neu.
+Der Client wartet auf die Bestätigung und die aktuelle Sicht. Er wiederholt
+keine Spielaktion. Bei einer Übernahme durch ein anderes Fenster
+(`reconnected_elsewhere` oder Schließcode 4000), einer abgewiesenen Anmeldung
+oder einem absichtlichen Schließen entfällt dieser automatische Versuch.
+„Wieder verbinden“ verwendet in der Lobby und im Spiel die manuelle
+Sitzungswiederherstellung.
+
 ## Privater Chat während einer Partie
 
 Bei einer aktiven Partie mit zwei menschlichen Spielern setzt der Server

@@ -334,6 +334,16 @@ describe("server-owned human match randomness", () => {
           }),
         );
         await joinedLobby;
+        const formatDenied = waitForMessage(socket, "error");
+        socket.send(
+          JSON.stringify({
+            type: "set_lobby_rules_format",
+            payload: { rulesFormatId: "revised_constructed" },
+          }),
+        );
+        expect(await formatDenied).toMatchObject({
+          payload: { code: "bad_message" },
+        });
         const denied = waitForMessage(socket, "error");
         socket.send(
           JSON.stringify({
@@ -350,6 +360,7 @@ describe("server-owned human match randomness", () => {
         });
       }
       expect((await service.loadForTest(matchId))!.startLobby).toMatchObject({
+        rulesFormatId: "unlimited",
         hostReady: false,
         joinerReady: false,
       });

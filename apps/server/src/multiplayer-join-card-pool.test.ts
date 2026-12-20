@@ -61,6 +61,7 @@ describe("join-info deck-pool provenance", () => {
       const { service, created, token } = await invitation(cardPool);
       const info = await service.getJoinInfo(created.matchId, token);
       expect(info).toEqual({
+        preselectedDecks: false,
         matchId: created.matchId,
         status: "pending",
         availableSide: "corp",

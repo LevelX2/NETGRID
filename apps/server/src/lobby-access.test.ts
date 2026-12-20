@@ -142,14 +142,33 @@ describe("lobby access", () => {
     const info = await service.getJoinInfo(matchId);
     expect(info).toMatchObject({ lobbyOptions });
     const listing = await service.listPublicMatches();
-    expect(listing).toMatchObject([{ matchId, lobbyOptions }]);
+    expect(listing).toMatchObject([
+      {
+        matchId,
+        lobbyOptions,
+        lobbyRules: {
+          rulesFormatId: "unlimited",
+          playerClock: { mode: "none" },
+          traceRulesProfile: expect.any(String),
+          countdownSeconds: expect.any(Number),
+          preselectedDecks: false,
+        },
+      },
+    ]);
     const stored = await storage.load(matchId);
     expect(stored?.lobbyPinVerifier).toBeDefined();
     expect(JSON.stringify(stored)).not.toContain('"0142"');
     expect(JSON.stringify([created, info, listing])).not.toContain(
       stored!.lobbyPinVerifier!.digest,
     );
-    for (let i = 0; i < 5; i++) {
+    expect(await service.verifyLobbyPin(matchId, "0142")).toEqual({
+      matchId,
+      verified: true,
+    });
+    expect(await service.verifyLobbyPin(matchId, "9999")).toMatchObject({
+      error: { code: "invalid_lobby_pin" },
+    });
+    for (let i = 0; i < 4; i++) {
       const attempt = await service.joinMatch(
         matchId,
         i === 0 ? decks : { ...decks, lobbyPin: "9999" },
@@ -158,6 +177,9 @@ describe("lobby access", () => {
     }
     const reopened = open();
     const correct = { ...decks, lobbyPin: "0142" };
+    expect(await reopened.verifyLobbyPin(matchId, "0142")).toMatchObject({
+      error: { code: "rate_limited" },
+    });
     expect(await reopened.joinMatch(matchId, correct)).toMatchObject({
       error: { code: "rate_limited" },
     });

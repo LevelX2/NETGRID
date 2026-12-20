@@ -86,6 +86,7 @@ type EntryOptions = {
     joinMatchIdTrimmed: string;
     joinTokenTrimmed: string;
     lobbyPin?: string;
+    preselectedDecks?: boolean;
     clearPin?: () => void;
     canJoinViaOpenLan: boolean;
   };
@@ -363,7 +364,9 @@ export function matchEntry({
       if (!setupPreferencesReady()) return;
       let deckPayload: Record<string, unknown>;
       try {
-        deckPayload = await deckPairPayload("participant_b", undefined);
+        deckPayload = join.preselectedDecks
+          ? {}
+          : await deckPairPayload("participant_b", undefined);
       } catch {
         if (!request.isCurrent()) return;
         setNotice(noticeT("deckNotReady"));

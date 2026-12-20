@@ -9,11 +9,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import {
-  RULES_FORMAT_IDS,
-  RULES_FORMAT_PRESENTATION,
-  type RulesFormatId,
-} from "@netgrid/shared";
+import { RULES_FORMAT_PRESENTATION } from "@netgrid/shared";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import type {
@@ -50,7 +46,6 @@ export function WaitTime({ createdAt }: { createdAt: string }) {
 export function StartLobbyPanel({
   practiceAction,
   entryTab = "play",
-  onRulesFormat,
   lobby,
   joinUrl,
   chatText,
@@ -65,10 +60,10 @@ export function StartLobbyPanel({
   onChatText,
   onSendChat,
   onCopyJoinLink,
+  onReconnect,
 }: {
   practiceAction?: import("react").ReactNode;
   entryTab?: string;
-  onRulesFormat(id: RulesFormatId): void;
   lobby: LobbyClientPayload;
   joinUrl?: string | undefined;
   chatText: string;
@@ -83,6 +78,7 @@ export function StartLobbyPanel({
   onChatText: (value: string) => void;
   onSendChat: () => void;
   onCopyJoinLink: () => void;
+  onReconnect?: () => void;
 }) {
   const locale = useLocale();
   const t = useTranslations("MatchStart.lobby");
@@ -165,6 +161,20 @@ export function StartLobbyPanel({
     (opponent?.connected ? opponent.displayName : t("waitingForOpponent"));
   const [collapsed, setCollapsed] = useState(entryTab !== "play");
   const accessT = useTranslations("MatchStart.access");
+  const gameT = useTranslations("Board.page");
+  const reconnectButton =
+    !terminal && connection === "offline" && onReconnect ? (
+      <button
+        className="button primary"
+        type="button"
+        onClick={onReconnect}
+        data-manual-reconnect
+        data-testid="lobby-reconnect"
+      >
+        <RotateCcw size={15} />
+        {gameT("reconnect")}
+      </button>
+    ) : null;
   const formatLabel = start
     ? start.matchFormat === "two_game_side_swap"
       ? t("matchSeries", { count: start.seriesGamesPlanned ?? 0 })
@@ -214,6 +224,7 @@ export function StartLobbyPanel({
             : t("waitingForOpponent")}
         </strong>
         {formatLabel && <span>{formatLabel}</span>}
+        {reconnectButton}
         {practiceAction}
         {!canUseReadiness && start?.createdAt && (
           <WaitTime createdAt={start.createdAt} />
@@ -271,6 +282,7 @@ export function StartLobbyPanel({
           </p>
         </div>
         <div className="startLobbyHeaderActions">
+          {reconnectButton}
           {!terminal && !countdownActive && (
             <button
               className="button subtle"
@@ -346,24 +358,10 @@ export function StartLobbyPanel({
       ) : start ? (
         <>
           <div className="lobbyFacts">
-            <label>
-              {t("rulesFormat")}{" "}
-              <select
-                aria-label={t("rulesFormat")}
-                value={start.rulesFormatId}
-                disabled={!isHost || connection !== "online"}
-                onChange={(event) =>
-                  onRulesFormat(event.target.value as RulesFormatId)
-                }
-              >
-                {RULES_FORMAT_IDS.map((id) => (
-                  <option value={id} key={id}>
-                    {RULES_FORMAT_PRESENTATION[id].symbol}{" "}
-                    {RULES_FORMAT_PRESENTATION[id].name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <span>
+              {t("rulesFormat")} ·{" "}
+              {RULES_FORMAT_PRESENTATION[start.rulesFormatId].name}
+            </span>
             <span>{formatLabel}</span>
             <span title={t("agendaTargetHelp")}>
               {t("agendaTarget", { count: start.agendaPointsToWin })}
