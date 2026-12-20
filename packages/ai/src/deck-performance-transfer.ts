@@ -1,5 +1,7 @@
-import { privateId } from "./deck-performance-summaries";
-import { createHash } from "node:crypto";
+import {
+  performanceFingerprint as hash,
+  privateId,
+} from "./deck-performance-summaries";
 import type { DatabaseSync } from "node:sqlite";
 import {
   isStandardDeckId,
@@ -25,8 +27,6 @@ type Entry = {
   game: PerformanceGame;
 };
 const schema = "netgrid-deck-transfer-1";
-const hash = (value: unknown) =>
-  createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const fingerprint = /^[0-9a-f]{64}$/;
 const version = /^\d+(?:\.\d+){0,3}$/;
 export { privateId } from "./deck-performance-summaries";
