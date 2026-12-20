@@ -74,6 +74,8 @@ const renamedGermanChronicleTitles: Partial<Record<number, string>> = {
 };
 
 function expectedChronicleTitle(id: number, locale: keyof typeof messages) {
+  if (locale === "fr" && catalog[id]!.setId === "repeat-intrusion-patterns")
+    return catalog[id]!.localizations!.fr!.title;
   return (locale === "de" ? renamedGermanChronicleTitles[id] : undefined)
     ?? catalog[id]!.title;
 }
@@ -209,7 +211,7 @@ describe("imported expansion presentation", () => {
       for (const side of ["corp", "runner"] as const)
         for (const locale of ["de", "en", "fr"] as const) {
           const html = renderChronicle(example, side, locale);
-          expect(html).toContain("Research Technology");
+          expect(html).toContain(expectedChronicleTitle(1108, locale));
           expect(html).toContain(String(count));
         }
     },
@@ -343,7 +345,9 @@ describe("imported expansion presentation", () => {
                 "Stadtnetz von Long Island",
                 "Teamarbeit",
               ]
-            : ["Remote Research Center", "Long Island City Grid", "Teamwork"];
+            : locale === "fr"
+              ? ["Centre de recherche à distance", "Réseau de Long Island City", "Travail d’équipe"]
+              : ["Remote Research Center", "Long Island City Grid", "Teamwork"];
         for (const title of titles) expect(html).toContain(title);
         expect(html).toContain('data-credit-amount="1"');
         expect(html).toContain('data-credit-amount="2"');

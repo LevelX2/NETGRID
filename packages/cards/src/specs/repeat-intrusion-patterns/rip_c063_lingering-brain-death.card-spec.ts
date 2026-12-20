@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Greift der Runner auf diese Node zu, verursacht sie für je [4], die du zahlst, 1 Hirnschaden. Ignoriere diesen Effekt, wenn der Runner aus dem Archiv auf sie zugreift. Greift er aus F&E auf sie zu, muss er sie dir zeigen.",
       },
+      fr: {
+        title: "Mort cérébrale progressive",
+        rulesText:
+          "Lorsque le Runner accède à Mort cérébrale progressive, cette carte inflige 1 dégât cérébral pour chaque [4] que vous payez. Ignorez cet effet si le Runner y accède depuis les Archives. S’il y accède depuis la R&D, il doit vous montrer cette carte.",
+      },
     },
   },
   rules: {

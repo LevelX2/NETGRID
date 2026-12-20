@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "→ Verursache 1 Netzwerkschaden. Der Runner kann diesen Schaden nicht verhindern.\n\n→ Beende den Run.",
       },
+      fr: {
+        title: "Grappin magnétique",
+        rulesText:
+          "→ Infligez 1 dégât réseau. Le Runner ne peut pas prévenir ce dégât.\n\n→ Mettez fin au piratage.",
+      },
     },
   },
   rules: {

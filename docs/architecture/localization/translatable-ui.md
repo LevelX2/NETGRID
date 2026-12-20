@@ -164,11 +164,11 @@ Sprachwechsel stellt auch bereits vorhandene Chronikeinträge neu dar;
 Ereignisse und Katalogdaten bleiben unverändert.
 
 Die gewünschte Bildfassung wird pro Karte aus dem Bildmanifest gewählt. Fehlt
-sie, wird die englische Fassung verwendet. Aktuell gibt es englische und
-deutsche vollständige Wartungsfenster-Bilder sowie deutsche Skins einzelner
-Originalkarten. Argus besitzt zusätzlich eine französische vollständige
-Bildfassung aus seiner optionalen, vollständig geprüften französischen
-CardSpec-Übersetzung. Eine verfügbare
+sie, wird die englische Fassung verwendet. Die aktiven Bildfamilien führen
+[Vollkarten in allen drei Sprachen](../card-asset-retention-2026-07-10.md#französischer-titelsatz).
+Bei Repeat Intrusion Patterns sind die französischen Titel und Regeltexte
+aller 154 Karten direkt an die CardSpecs gebunden. Aus dieser Quelle beziehen
+auch Kartensuche, Chronik und Bildsatz die französischen Namen. Eine verfügbare
 Sprachfassung hat Vorrang vor dem persönlichen englischen Basisbild. Fehlerhafte
 registrierte Bildmetadaten werden weiterhin abgewiesen.
 

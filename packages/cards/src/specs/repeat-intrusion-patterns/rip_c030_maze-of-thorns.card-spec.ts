@@ -17,6 +17,11 @@ export const cardSpec = {
         rulesText:
           "→ Für den Rest des Runs erleidet der Runner für jede Subroutine, der er begegnet und die nicht gebrochen wird, 1 Netzwerkschaden.",
       },
+      fr: {
+        title: "Dédale d’épines",
+        rulesText:
+          "→ Jusqu’à la fin du piratage, le Runner subit 1 dégât réseau pour chaque routine rencontrée qu’il ne neutralise pas.",
+      },
     },
   },
   rules: {

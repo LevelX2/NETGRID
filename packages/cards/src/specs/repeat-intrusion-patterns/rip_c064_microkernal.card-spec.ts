@@ -24,6 +24,17 @@ export const cardSpec = {
           },
         ],
       },
+      fr: {
+        title: "Micronoyau",
+        rulesText:
+          "Vous pouvez avancer Micronoyau avant et après son rez.\n\nPion Avancement de Micronoyau : Piochez 2 cartes.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("spend_advancement_to_draw"),
+            actionLabel: "Dépenser 1 pion Avancement pour piocher 2 cartes",
+          },
+        ],
+      },
     },
     capabilityText: [
       {

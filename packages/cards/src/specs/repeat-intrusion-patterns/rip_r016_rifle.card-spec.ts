@@ -22,6 +22,18 @@ export const cardSpec = {
           "[2]: Hat Gewehr mindestens die Stärke des ICE in dieser Begegnung, würfle: 1–4 passieren; 5–6 erleide 1 Hirnschaden. Bei Nutzung verlierst du alle Credits auf Tarnkarten.\n[3]: +1 Stärke.",
         capabilityText: [{ capabilityKey: bypass, actionLabel: "Zum Passieren würfeln oder Stärke erhöhen" }],
       },
+      fr: {
+        title: "Fusil",
+        rulesText:
+          "[2] : Si la force de Fusil est au moins égale à celle de la glace rencontrée, lancez un dé : sur 1 à 4, franchissez-la ; sur 5 ou 6, subissez 1 dégât cérébral. Lorsque vous utilisez cette capacité, perdez tous les crédits sur les cartes Furtivité.\n[3] : +1 en force.",
+        capabilityText: [
+          {
+            capabilityKey: bypass,
+            actionLabel:
+              "Lancer le dé pour franchir la glace ou augmenter la force",
+          },
+        ],
+      },
     },
   },
   rules: {

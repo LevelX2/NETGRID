@@ -14,16 +14,17 @@ Dieses Glossar hält die Regelbegriffe der englischen `CardSpec.text.rulesText`-
 | Spieleransprache   | `du`, Imperativ Singular   | `vous`, Imperativ Plural/Höflichkeitsform |
 | Korp-Perspektive   | `du` bezeichnet die Korp   | `vous` bezeichnet die Corpo               |
 | Runner-Perspektive | `du` bezeichnet den Runner | `vous` bezeichnet le Runner               |
-| Kartennamen        | unverändert                | unverändert                               |
+| Kartennamen        | gebundener Kartentitel     | gebundener Kartentitel                    |
 | Zahlen und Marker  | unverändert                | unverändert                               |
 
 ## Kanonische Begriffe
 
-Bei ausdrücklich beauftragten deutschen Kartenfassungen führt die CardSpec
-auch den deutschen Titel. Ein Selbstbezug darf den originalen oder diesen
-ausdrücklich gebundenen lokalisierten Titel verwenden. Die statische
-Textprüfung erhält dafür beide Namen derselben Karte; ein fremder oder
-frei geratener Ersatzname bleibt ein Fehler.
+Die CardSpec führt die beauftragten deutschen und französischen Titel.
+Bei Repeat Intrusion Patterns verwenden französische Regeltexte für namentliche
+Selbstbezüge den französischen Titel. Eigennamen und in beiden Sprachen
+gleichlautende Wörter können dabei mit dem Original übereinstimmen.
+Bei älteren Übersetzungen akzeptiert die statische Textprüfung den Originaltitel
+oder den ausdrücklich gebundenen lokalisierten Titel derselben Karte.
 
 | Englisch             | Deutsch                     | Französisch                |
 | -------------------- | --------------------------- | -------------------------- |

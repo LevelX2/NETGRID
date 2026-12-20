@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Nur spielbar, wenn der Runner mindestens 2 Tags hat. Trashe bis zu 2 kybernetische Hardwarekarten. Verursache danach 2 unverhinderbaren Fleischschaden.",
       },
+      fr: {
+        title: "Rétroaction biologique",
+        rulesText:
+          "Ne jouez cette carte que si le Runner a au moins 2 tags. Effacez jusqu’à 2 matériels Cybernétique, puis infligez 2 dégâts physiques qui ne peuvent pas être prévenus.",
+      },
     },
   },
   rules: {

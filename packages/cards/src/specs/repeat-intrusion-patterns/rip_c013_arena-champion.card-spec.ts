@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "→ Trashe ein Programm.\n\n→ Verursache 1 Hirnschaden. Der Runner darf diesen Schaden nicht verhindern.\n\n→ Verursache 1 Netzwerkschaden. Der Runner darf diesen Schaden nicht verhindern.",
       },
+      fr: {
+        title: "Champion de l’arène",
+        rulesText:
+          "→ Effacez un programme.\n\n→ Infligez 1 dégât cérébral. Le Runner ne peut pas prévenir ce dégât.\n\n→ Infligez 1 dégât réseau. Le Runner ne peut pas prévenir ce dégât.",
+      },
     },
   },
   rules: {

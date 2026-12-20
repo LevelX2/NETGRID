@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "[1]: Brich eine Code-Gate- oder Wall-Subroutine.\n\n[2]: Brich eine Sentry-Subroutine.\n\n[1]: +1 Stärke.\n\nUmleiter darf nur Credits aus Tarnquellen verwenden.",
       },
+      fr: {
+        title: "Redirecteur",
+        rulesText:
+          "[1] : Neutralisez une routine d’une Porte de code ou d’un Mur.\n\n[2] : Neutralisez une routine d’une Sentinelle.\n\n[1] : +1 en force.\n\nRedirecteur ne peut utiliser que des crédits de sources Furtivité.",
+      },
     },
   },
   rules: {

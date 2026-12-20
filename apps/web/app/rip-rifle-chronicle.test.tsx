@@ -13,7 +13,7 @@ import fr from "../messages/fr.json";
 it.each([
   ["de", de, "Gewehr", "würfelt 4 und passiert", "1 Hirnschaden droht"],
   ["en", en, "Rifle", "rolls 4 and passes", "1 brain damage is imminent"],
-  ["fr", fr, "Rifle", "obtient 4 et franchit", "1 dégât cérébral est imminent"],
+  ["fr", fr, "Fusil", "obtient 4 et franchit", "1 dégât cérébral est imminent"],
 ] as const)("renders the actual Rifle outcome, payment and Stealth drain in %s for both sides", (locale, messages, title, hit, miss) => {
   const catalog = Object.fromEntries(listPublicCardViews().map((c) => [c.cardDefinitionId, c]));
   for (const [die, text] of [[4, hit], [5, miss]] as const) {
@@ -27,7 +27,7 @@ it.each([
       const markup = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <ChroniclePanel events={e} side={side} cardDetailsById={{}} cardPresentationsById={catalog}
-            displayMode="text-card" detailMode="full" cardLanguage={locale === "de" ? "de" : "en"} onFocusCard={() => {}} />
+            displayMode="text-card" detailMode="full" cardLanguage={locale} onFocusCard={() => {}} />
         </IntlProvider>,
       );
       const html = markup.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ");

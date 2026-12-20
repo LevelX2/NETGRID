@@ -170,7 +170,7 @@ it.each(
                 cardPresentationsById={titles}
                 displayMode="text-card"
                 detailMode={detailMode}
-                cardLanguage="en"
+                cardLanguage={locale}
                 onFocusCard={() => {}}
               />
             </IntlProvider>,
@@ -245,7 +245,7 @@ it.each(["de", "en", "fr"] as const)(
                 cardPresentationsById={titles}
                 displayMode="text-card"
                 detailMode={detailMode}
-                cardLanguage="en"
+                cardLanguage={locale}
                 onFocusCard={() => {}}
               />
             </IntlProvider>,
@@ -297,7 +297,7 @@ it.each(["de", "en", "fr"] as const)(
                 cardPresentationsById={titles}
                 displayMode="text-card"
                 detailMode={detailMode}
-                cardLanguage="en"
+                cardLanguage={locale}
                 onFocusCard={() => {}}
               />
             </IntlProvider>,
@@ -348,7 +348,7 @@ it.each(["de", "en", "fr"] as const)(
               cardPresentationsById={titles}
               displayMode="text-card"
               detailMode={detailMode}
-              cardLanguage="en"
+              cardLanguage={locale}
               onFocusCard={() => {}}
             />
           </IntlProvider>,
@@ -398,7 +398,7 @@ it.each(
               cardPresentationsById={titles}
               displayMode="text-card"
               detailMode={detailMode}
-              cardLanguage="en"
+              cardLanguage={locale}
               onFocusCard={() => {}}
             />
           </IntlProvider>,
@@ -466,7 +466,7 @@ it.each(["de", "en", "fr"] as const)(
                 cardPresentationsById={titles}
                 displayMode="text-card"
                 detailMode={detailMode}
-                cardLanguage="en"
+                cardLanguage={locale}
                 onFocusCard={() => {}}
               />
             </IntlProvider>,
@@ -524,7 +524,7 @@ it.each(["de", "en", "fr"] as const)(
                 cardPresentationsById={titles}
                 displayMode="text-card"
                 detailMode={detailMode}
-                cardLanguage="en"
+                cardLanguage={locale}
                 onFocusCard={() => {}}
               />
             </IntlProvider>,

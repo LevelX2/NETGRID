@@ -12,7 +12,7 @@ import fr from "../messages/fr.json";
 it.each([
   ["de", de, "Roberto, unübersehbarer Hacker"],
   ["en", en, "Roberto, Obvious Hacker"],
-  ["fr", fr, "Roberto, Obvious Hacker"],
+  ["fr", fr, "Roberto, pirate peu discret"],
 ] as const)("projects the paid removal and the remaining copy's income to both sides in %s", (locale, messages, title) => {
   const f = robertoIncomeAndTrashFixture();
   const catalog = Object.fromEntries(listPublicCardViews().map((c) => [c.cardDefinitionId, c]));
@@ -26,7 +26,7 @@ it.each([
       const markup = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <ChroniclePanel events={events} side={side} cardDetailsById={{}} cardPresentationsById={catalog}
-            displayMode="text-card" detailMode="full" cardLanguage={locale === "de" ? "de" : "en"} onFocusCard={() => {}} />
+            displayMode="text-card" detailMode="full" cardLanguage={locale} onFocusCard={() => {}} />
         </IntlProvider>,
       );
       const html = markup.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ");

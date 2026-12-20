@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Trashe Kamikaze: Brich alle Subroutinen des ICE, dem du begegnest, wenn Kamikaze mindestens dessen Stärke hat. Verliere bei jeder Nutzung dieser Fähigkeit alle Credits auf Karten mit Tarnung.\n\n[2]: +1 Stärke.",
       },
+      fr: {
+        title: "Kamikaze",
+        rulesText:
+          "Effacez Kamikaze : Neutralisez toutes les routines de la glace rencontrée si la force de Kamikaze est au moins égale à la sienne. Chaque fois que vous utilisez cette capacité, perdez tous les crédits des cartes Furtivité.\n\n[2] : +1 en force.",
+      },
     },
   },
   rules: {

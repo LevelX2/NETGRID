@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Wenn du diese Agenda wertest, darfst du bis zu 5 Karten ziehen.",
       },
+      fr: {
+        title: "Technologie de recherche",
+        rulesText:
+          "Lorsque vous marquez Technologie de recherche, vous pouvez piocher jusqu’à 5 cartes.",
+      },
     },
   },
   rules: {

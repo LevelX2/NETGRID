@@ -82,7 +82,7 @@ it.each([
             cardPresentationsById={catalog}
             displayMode="text-card"
             detailMode="full"
-            cardLanguage={locale === "de" ? "de" : "en"}
+            cardLanguage={locale}
             onFocusCard={() => {}}
           />
         </IntlProvider>,

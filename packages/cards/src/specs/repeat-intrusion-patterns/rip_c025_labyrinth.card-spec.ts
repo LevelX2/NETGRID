@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "→ Runende bei RIP-Marker auf einem Icebreaker.\n→ Runende bei RIP-Marker auf einem Icebreaker.\nJe Bruch: +[1] pro RIP-Marker auf Icebreakern.\nNach Begegnung: 1 RIP-Marker je benutztem Icebreaker.\nRunner, 1 Aktion + [1]: 1 RIP-Marker entfernen.",
       },
+      fr: {
+        title: "Labyrinthe",
+        rulesText:
+          "→ Le piratage prend fin si un brise-glace porte un pion RIP.\n→ Le piratage prend fin si un brise-glace porte un pion RIP.\nChaque neutralisation : +[1] par pion RIP sur l’ensemble des brise-glaces.\nAprès la rencontre : 1 pion RIP sur chaque brise-glace utilisé.\nRunner, une action + [1] : Retirez 1 pion RIP.",
+      },
     },
   },
   rules: {

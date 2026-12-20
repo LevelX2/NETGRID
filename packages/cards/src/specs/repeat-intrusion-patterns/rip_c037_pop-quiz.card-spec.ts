@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "→ Beende den Run, falls ein Icebreaker einen RIP-Marker hat.\nNach der Begegnung: Lege 1 RIP-Marker auf jeden hier benutzten Icebreaker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
       },
+      fr: {
+        title: "Interro surprise",
+        rulesText:
+          "→ Mettez fin au piratage si un brise-glace porte un pion RIP.\nAprès la rencontre, placez 1 pion RIP sur chaque brise-glace utilisé contre cette glace.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+      },
     },
   },
   rules: {

@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "→ Runende bei RIP auf einem Icebreaker.\n+1 Stärke je RIP-Marker auf Icebreakern.\nNach Begegnung: je 1 RIP-Marker auf benutzte Icebreaker.\nRunner, 1 Aktion + [1]: 1 RIP-Marker entfernen.",
       },
+      fr: {
+        title: "Dédale d’illusions",
+        rulesText:
+          "→ Mettez fin au piratage si un brise-glace porte un pion RIP.\n+1 en force par pion RIP sur les brise-glaces du Runner.\nAprès la rencontre : 1 pion RIP par brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+      },
     },
   },
   rules: {

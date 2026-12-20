@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Wenn du diese Agenda wertest, lege 6 Franchisemarker darauf.\nFranchisemarker: Überspringe in diesem Zug das Pflichtziehen. Nutze diese Fähigkeit nur zu Beginn deines Zuges.",
       },
+      fr: {
+        title: "Franchise détenue par les salariés",
+        rulesText:
+          "Lorsque vous marquez Franchise détenue par les salariés, placez-y 6 pions Franchise.\nPion Franchise : Ne piochez pas la carte obligatoire ce tour-ci. N’utilisez cette capacité qu’au début de votre tour.",
+      },
     },
   },
   rules: {

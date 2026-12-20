@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "[0], trashe eine Karte mit Tarnung: Trashe das ICE, dem du begegnest, wenn Ninja mindestens dessen Stärke hat.\n\n[2]: +1 Stärke.\n\nNinja darf nur Credits aus Tarnquellen verwenden.",
       },
+      fr: {
+        title: "Ninja",
+        rulesText:
+          "[0], effacez une carte Furtivité : Effacez la glace rencontrée si la force de Ninja est au moins égale à la sienne.\n\n[2] : +1 en force.\n\nNinja ne peut utiliser que des crédits de sources Furtivité.",
+      },
     },
   },
   rules: {

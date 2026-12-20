@@ -5,21 +5,21 @@ cadres normaux, les symboles et les valeurs. Les seules zones laissées
 vides sont les bandeaux de titre. Ces WebP sans perte (756 × 1056) ne sont
 pas activés.
 
-`rules.fr.json` contient 136 nouvelles traductions. Les 18 traductions
-françaises déjà liées aux CardSpecs sont réutilisées sans modification.
-Les nouvelles traductions et les images restent des sources de
-finition : elles ne modifient ni les CardSpecs ni les images actives
-DE/EN. Aucune action, règle de jeu, donnée de moteur ou de simulation
-n’est modifiée.
+Les 154 titres et textes de règles français proviennent du champ
+`text.localizations.fr` de chaque CardSpec. Les renvois dans les règles
+reprennent le titre français. Les noms propres et les mots identiques
+dans les deux langues conservent leur orthographe. Le catalogue
+complémentaire `rules.fr.json` est donc vide.
 
-Validez les fichiers depuis la racine du dépôt :
+Après une modification, régénérez les cartes depuis la racine du dépôt.
+L’option `--check` permet aussi de vérifier les fichiers sans les modifier.
 
 ```sh
+node --import tsx scripts/render-french-card-shells.mjs repeat-intrusion-patterns --render
 node --import tsx scripts/render-french-card-shells.mjs repeat-intrusion-patterns --check
+node --import tsx scripts/render-french-card-shells.mjs repeat-intrusion-patterns --finish
 ```
 
 Le manifeste contient les 154 titres à poser avec Impact, ainsi que les
-liaisons aux sources et les empreintes des fichiers. Les titres sont les
-noms de source d’après le glossaire du projet. Après la pose locale du
-titre, vérifiez les noms longs puis utilisez, séparément, la procédure
-habituelle de publication si vous souhaitez activer ces images.
+liaisons aux sources et les empreintes des fichiers. Vérifiez le rendu des
+titres et des règles avant d’exécuter `corepack pnpm assets:activate`.

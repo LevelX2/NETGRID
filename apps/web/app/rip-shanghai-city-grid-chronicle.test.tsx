@@ -28,7 +28,7 @@ it.each([
       const markup = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <ChroniclePanel events={events} side={side} cardDetailsById={{}} cardPresentationsById={catalog}
-            displayMode="text-card" detailMode="full" cardLanguage={locale === "de" ? "de" : "en"} onFocusCard={() => {}} />
+            displayMode="text-card" detailMode="full" cardLanguage={locale} onFocusCard={() => {}} />
         </IntlProvider>,
       );
       const html = markup.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ").replace(/&amp;/gu, "&").replace(/&#x27;/gu, "'");

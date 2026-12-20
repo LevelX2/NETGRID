@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "A, wirf eine Karte ab: Ist die abgeworfene Karte eine Hardwarekarte, erhalte die Hälfte ihrer Spielkosten in Credits, aufgerundet.\nDie Korp darf eine Aktion ausgeben und [5] zahlen, um „Thane Kent, leitender Ingenieur“ auf die Hand des Runners zurückzugeben.",
       },
+      fr: {
+        title: "Thane Kent, ingénieur principal",
+        rulesText:
+          "A, défaussez une carte : Si la carte défaussée est un matériel, gagnez la moitié de son coût de jeu en crédits, arrondie au supérieur.\nLa Corpo peut dépenser une action et payer [5] pour renvoyer Thane Kent, ingénieur principal dans la main du Runner.",
+      },
     },
   },
   rules: {

@@ -16,6 +16,10 @@ export const cardSpec = {
         title: "Vorhängeschloss",
         rulesText: "→ Beende den Run.",
       },
+      fr: {
+        title: "Cadenas",
+        rulesText: "→ Mettez fin au piratage.",
+      },
     },
   },
   rules: {

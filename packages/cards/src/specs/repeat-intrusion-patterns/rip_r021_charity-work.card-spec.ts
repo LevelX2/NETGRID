@@ -17,6 +17,10 @@ export const cardSpec = {
         rulesText:
           "Hast du höchstens [2], erhalte [6]. Andernfalls erhalte [2].",
       },
+      fr: {
+        title: "Bénévolat",
+        rulesText: "Si vous avez [2] ou moins, gagnez [6] ; sinon, gagnez [2].",
+      },
     },
   },
   rules: {

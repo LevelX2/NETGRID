@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Erhalte [2], wenn du eine Node oder ein Upgrade trashst.\nDie Korp darf eine Aktion ausgeben und [1] zahlen, um „Poppy, Konzertrockerin“ zu trashen.",
       },
+      fr: {
+        title: "Poppy, rockeuse de scène",
+        rulesText:
+          "Chaque fois que vous effacez un Node ou une Extension, gagnez [2].\nLa Corpo peut effacer Poppy, rockeuse de scène en dépensant une action et [1].",
+      },
     },
   },
   rules: {

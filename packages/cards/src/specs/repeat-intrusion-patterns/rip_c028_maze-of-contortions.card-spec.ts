@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "→ Für diesen Run: +[1] je Bruch, solange ein Icebreaker einen RIP-Marker hat.\n\nNach Begegnung: je 1 RIP-Marker auf benutzte Icebreaker.\nRunner, 1 Aktion + [1]: 1 RIP-Marker entfernen.",
       },
+      fr: {
+        title: "Dédale de contorsions",
+        rulesText:
+          "→ Jusqu’à la fin du piratage : +[1] par neutralisation tant qu’un brise-glace porte un pion RIP.\n\nAprès la rencontre : 1 pion RIP par brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+      },
     },
   },
   rules: {

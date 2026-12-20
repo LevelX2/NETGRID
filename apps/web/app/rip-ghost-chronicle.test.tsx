@@ -103,7 +103,7 @@ it.each([
               <CardImagePreferenceContext.Provider
                 value={{
                   cardImageSourcePreference: "netgrid",
-                  cardLanguage: locale === "de" ? "de" : "en",
+                  cardLanguage: locale,
                   showSetBadges: true,
                 }}
               >
@@ -146,7 +146,7 @@ it.each([
                 cardPresentationsById={presentations}
                 displayMode="text-card"
                 detailMode="full"
-                cardLanguage={locale === "de" ? "de" : "en"}
+                cardLanguage={locale}
                 onFocusCard={() => {}}
               />
             </IntlProvider>,
