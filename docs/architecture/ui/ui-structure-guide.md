@@ -452,8 +452,12 @@ Tooltip zeigen die nächste Aktion. Ohne Spielerleisten stehen beide Knöpfe
 neben dem eigenen Spielernamen in der Seitenleiste. Sie bleiben beim Run,
 in der Startphase und während einer Auswahl erreichbar. Über den Aktionen
 entfällt die eigene Werkzeugzeile, im schwebenden Modus auch der Platzhalter.
-Ab 1181 Pixeln Breite ist die linke Spalte im aktiven Spiel am Fenster
-fixiert. Beim Scrollen bleiben die angedockten Aktionen und das Run-Fenster
+Ab 1181 Pixeln Breite nutzt das Spielfeld auch die linke Spalte samt
+Zwischenraum, sobald Aktionsdock und Seitenleiste leer sind. Bei schwebendem
+Aktionsfenster und aktiven Spielerleisten ist das der Regelfall. Spielerwerte
+ohne Spielerleisten, KI-Steuerung, Agenda-Aktionen oder Sonderzonen behalten
+bei Bedarf ihren Platz links. Die belegte Spalte ist am Fenster fixiert.
+Beim Scrollen bleiben die angedockten Aktionen und das Run-Fenster
 10 Pixel über der eigenen Spielerleiste. Ragt der Handfächer in die Spalte,
 gilt der Abstand zu seiner Oberkante. Ohne beide bleibt der Abstand zum
 unteren Fensterrand. Die Oberkante der Spalte folgt der sichtbaren Kopfzeile
