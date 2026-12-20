@@ -872,6 +872,91 @@ vorgezogene Klick ändert an Index 21 und 50 nichts. Die zusätzliche
 Gegenprobe mit drei Geldklicks an Index 50 erhöht den Vorsprung von
 Geld von 5,16 auf 5,58 Punkte. Das sind Modellwerte, keine Gewinnraten.
 
+### Finanzierungswege für dieselbe Agenda vergleichen
+
+**Welcher erste Zug lässt die beste Fortsetzung offen?** Der private
+[Vergleich](../../../packages/ai/src/simulation/corp-funding-comparison.ts)
+in `drawComparisons[].financing` hält Agenda und Zielfort fest. Er lässt
+auch den sofortigen Einbau zu. Mit `--draw-funding` läuft er neben der
+bisherigen Auswahl. Die Planmodule und die Gewichte bleiben unverändert.
+
+Die [Suche](../../../packages/ai/src/simulation/corp-funding-paths.ts)
+nimmt vor und nach einer hypothetischen Ziehung dieselben Arten von
+Angeboten an. Dazu zählen Grundgeld, sichtbare reine Geldoperationen,
+Auszahlungen aktiver Karten und der Einbau von Agenda oder ICE am Ziel.
+Die Engine liefert nach jedem Schritt die neuen Angebote und den
+tatsächlichen Kontostand. Bei einem neuen Fort bindet der erste Einbau
+dessen konkrete Kennung. Jede Zwischenstellung konkurriert mit ihren
+Fortsetzungen. Ein freier Klick ist nach der [gemeinsamen Formel](corp-linear-evaluation.md#entwurf-der-linearen-bewertung)
+drei Punkte wert.
+
+- `direct.starts` zeigt je erstem Zug den besten Wert, den Rückstand
+  `behind` auf den besten direkten Einstieg und die Indizes der gleich
+  guten Fortsetzungen in `direct.options`. `affordable` bedeutet, dass
+  mindestens eine Folge die eingebaute Agenda nach Abzug der angesetzten
+  Verteidigung im betrachteten Wertungsfenster finanzieren kann.
+- `protectedInTime` prüft zusätzlich, ob es dafür eine Folge gibt, die
+  auch die Schutzvorgabe des konkreten Forts erfüllt. Gibt es dafür
+  nur ungeklärte Aussichten, bleibt der Wert offen. Am einzelnen Weg
+  zeigt `protection` die [Schutzprüfung mit Rücklagen](../../../packages/ai/src/simulation/corp-draw-runner-window.ts)
+  beim Übergang zum Runner. Sie bleibt getrennt von der gemeinsamen
+  Angriffsbewertung über alle Ziele. Beides kann unterschiedliche
+  Aktivierungen erfordern.
+- `cases` optimiert erst nach der Ziehung je sichtbarer Karte. Für den
+  Erwartungswert `draw` zählt jede physische Kopie einmal, unabhängig
+  von der Zahl der Wege oder Gleichstände. Bei einer gezogenen Operation
+  mit weiteren Ziehungen gilt die [Bewertung vor dem Nachziehen](#gezogene-geldoperationen-bewerten).
+  In diesem Fall steht `steps: null` für die bedingte Fortsetzung.
+  Eine leere Folge bedeutet Behalten.
+- `margin` ist der Ziehwert abzüglich des besten direkten Werts.
+  `directGain`, `drawGain` und `change` messen die Änderung gegenüber
+  `beforePayment`, bei drei Startklicks gegenüber `cashControl.withPayment`.
+  Unvollständige Bestände, offene Übergänge oder eine erschöpfte Vorschau
+  lassen die Wahl offen. Pro Ausgangsstellung oder sichtbarem Ziehergebnis
+  gelten vier Vorschauaktionen je Folge und insgesamt 256 geprüfte
+  Übergänge. Verkauf von ICE und beliebige weitere Ziehungen während
+  einer Folge sind außerhalb dieses Vergleichs.
+
+Zwei unabhängige Engine-Prüfungen sichern die Grenzen der Suche.
+Bei der [Operationskette](../../../packages/ai/src/simulation/corp-draw-funding-chain.native.test.ts)
+reichen zwei Startcredits und drei Klicks für beide Operationen und den
+Agendaeinbau. Mit einem Startcredit benötigen Geldholen und beide
+Operationen alle drei Klicks. Bei der [Kampagne](../../../packages/ai/src/simulation/corp-draw-funding-payout.native.test.ts)
+mit drei Credits Vorrat zahlen die beiden Klicks zwei und einen Credit.
+Bei nur einem Credit entfällt das zweite Angebot vollständig.
+
+**Wann kippt die Wahl?** In der [Gegenprobe](../../../packages/ai/src/simulation/corp-funding-comparison.native.test.ts)
+liegt die Agenda bereits hinter ICE. Die Corp benötigt vier Credits für
+die Agenda und fünf für die Aktivierung. Efficiency Experts in HQ
+erhöht den Bestand von zwei auf fünf. Erst jetzt ist Accounts Receivable
+bezahlbar und lässt nach Zahlung und Auszahlung neun Credits übrig.
+
+| Lage bei der Entscheidung | Beste direkte Folge | Vorsprung von Ziehen |
+| --- | --- | ---: |
+| Beide Operationen in HQ, drei Klicks | Beide ausspielen, einen Klick behalten | −3 |
+| Zweite Operation zweimal unter acht Karten, drei Klicks | Efficiency Experts | +2,5 |
+| Derselbe Bestand, zwei Klicks | Efficiency Experts | −3 |
+
+Mit drei Klicks bringen zwei Treffer je 8 Punkte und die übrigen sechs
+Karten je −14. Der Mittelwert von −8,5 schlägt den direkten Wert von −11.
+Mit zwei Klicks verdrängt die Ziehung eine der benötigten Aktionen.
+
+Bei [`dev01`](../../../scripts/lib/corp-draw-funding.test.mts) an Index 21
+reichen acht Credits. Vier sind für die Entwicklung eingeplant und vier
+für Aktivierungen. Sofortiger Einbau erzielt −247 gegenüber −249 für
+Geld und Einbau. Der freie Klick bringt drei Punkte, der zusätzliche
+Credit nur einen. Bei einem Angriff sind weiterhin drei Punkte gefährdet.
+An Index 50 führen drei Geldklicks mit 5,58 Punkten vor Ziehen. Dennoch
+bleibt die Agenda im HQ und es fehlt ein Credit.
+
+**Warum fehlt der direkte Einbau in der bisherigen Auswahl?** In beiden
+Stellungen bietet ihn die Engine an. Das [Wertungsmodul](../../../packages/ai/src/corp/score/score-project-signals.ts)
+erkennt die Agenda und meldet `corp_score_protection_required:new_remote`.
+Der Einbau gelangt deshalb nicht als erster Zug in die gemeinsame Suche.
+An Index 21 ist er bezahlbar, doch die Schutzvorgabe bleibt unerfüllt.
+Der höhere lineare Wert allein rechtfertigt keine Freigabe. Die
+Versuchspartie zieht an Index 21 und nimmt an Index 50 Geld.
+
 ### Lineare Auswahl im Simulator prüfen
 
 Die beiden Befehle zeigen die festgelegten Eingaben ohne Spielstart.

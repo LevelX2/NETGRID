@@ -130,7 +130,7 @@ type Path =
   | { status: "open"; reason: string }
   | { status: "unreachable"; reason: string; linear?: DrawQuote }
   | { status: "reached"; linear: DrawQuote };
-type Lane = "credit" | "keep" | "install" | "play_operation";
+type Lane = "credit" | "keep" | "install" | "play_operation" | "funding";
 export type Components = Extract<Price, { status: "known" }>["components"];
 // One decision to play, followed by a new choice after each possible redraw.
 // The expectation may cover several agenda locations and distinct defenses.

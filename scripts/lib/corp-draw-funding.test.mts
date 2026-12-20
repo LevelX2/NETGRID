@@ -34,6 +34,7 @@ function trial() {
   const inputs = new Map<number, CorpStrategicInput>();
   const frames = new Map<number, Capture>();
   const comparisons: DrawComparison[] = [];
+  const blocked = new Map<number, string[]>();
   const game = simulateAiGame({
     ...start,
     maxActions: 51,
@@ -44,6 +45,20 @@ function trial() {
     corpStrategyCapture(batch) {
       assert(batch.drawComparisons);
       comparisons.push(...batch.drawComparisons);
+      for (const { index, domain } of batch.windows) {
+        if (!domain || (index !== 21 && index !== 50)) continue;
+        blocked.set(
+          index,
+          domain.admission.excluded
+            .filter(
+              (x) =>
+                x.owner === "corp.score_agenda" &&
+                x.reason === "corp_score_protection_required:new_remote" &&
+                !domain.search.heads.some((h) => h.actionId === x.actionId),
+            )
+            .map((x) => x.actionId),
+        );
+      }
       assert.equal(
         batch.windows.filter((w) => w.domain?.search.strategicChoice?.values)
           .length,
@@ -68,11 +83,11 @@ function trial() {
   });
   assert(game.replayOk);
   assert.deepEqual(game.errors, []);
-  return { frames, inputs, comparisons };
+  return { frames, inputs, comparisons, blocked };
 }
 
 test("one-click funding uses the deck population, not the next card or its observed outcome", async (t) => {
-  const { inputs, frames, comparisons } = trial();
+  const { inputs, frames, comparisons, blocked } = trial();
   const early = inputs.get(21)!;
   const late = inputs.get(50)!;
   await t.test(
@@ -280,6 +295,83 @@ test("one-click funding uses the deck population, not the next card or its obser
           JSON.stringify([...inputs.values()]),
         ),
       );
+    },
+  );
+  await t.test(
+    "the wider funding comparison can skip income, or use every click, without entering the chooser",
+    () => {
+      const first = comparisons[0]!.financing,
+        late = comparisons[1]!.financing;
+      assert(first.status === "known" && late.status === "known");
+      assert.deepEqual([first.quoted, late.quoted], [46, 43]);
+      assert.deepEqual(
+        [first.preference, late.preference],
+        ["direct", "direct"],
+      );
+      assert.deepEqual(
+        [first.directGain, first.drawGain, first.change],
+        [2, 0, -2],
+      );
+      assert.deepEqual(
+        [late.directGain, late.drawGain, late.change],
+        [0, 0, 0],
+      );
+      const leader = first.direct.leaders[0]!;
+      assert.deepEqual(
+        leader.steps?.map((s) => [s.kind, s.cashAfter, s.clicksLeft]),
+        [["agenda", 8, 1]],
+      );
+      assert(leader.price.status === "known");
+      assert(
+        leader.protection?.status === "known" &&
+          !leader.protection.funded &&
+          leader.protection.access === 1,
+      );
+      const agenda = leader.steps?.[0];
+      assert(agenda?.kind === "agenda");
+      for (const index of [21, 50]) {
+        const view = getPlayerView(frames.get(index)!.stateBefore, "corp");
+        const copies: VisibleCard[] = view.own.gripOrHq.filter(
+          (c) => c.definitionId === agenda.definitionId,
+        );
+        assert.equal(copies.length, 1);
+        const install = view.legalActions.find(
+          (a) =>
+            a.type === "install_card" &&
+            a.source === copies[0]!.instanceId &&
+            a.payload?.serverId === "new_remote",
+        );
+        assert(install && blocked.get(index)?.includes(install.actionId));
+      }
+      assert.deepEqual(
+        [leader.price.reserve, leader.price.attack.rez, leader.price.balance],
+        [4, 4, 0],
+      );
+      const cash = first.direct.starts.find((s) => s.first.kind === "credit");
+      assert(
+        cash?.status === "known" &&
+          cash.affordable &&
+          !cash.protectedInTime &&
+          cash.behind === 2,
+      );
+      assert.deepEqual(
+        late.direct.leaders[0]!.steps?.map((s) => s.kind),
+        ["credit", "credit", "credit"],
+      );
+      assert(
+        late.direct.starts.every((s) => s.status === "known" && !s.affordable),
+      );
+      assert.equal(
+        late.margin,
+        comparisons[1]!.beforePayment.cashControl!.withPayment.margin,
+      );
+      const mixed = late.cases.find((c) => c.definitionId === 507)!;
+      assert.equal(mixed.leaders[0]!.price.status, "expected");
+      assert.equal(mixed.leaders[0]!.steps, null);
+      assert(
+        !/"(financing|directGain)":/.test(JSON.stringify([...inputs.values()])),
+      );
+      assert(!JSON.stringify([first, late]).includes("drawsample"));
     },
   );
   await t.test(

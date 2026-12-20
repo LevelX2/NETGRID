@@ -21,7 +21,7 @@ Das Haupttraining bleibt zurückgestellt.
 
 | Entscheidung | Nächster Nachweis |
 | --- | --- |
-| Was steht jetzt an? | Die [Zahlungsreihenfolge](corp-decision-diagnostics.md#geld-vor-einbau-oder-ausspielen-nehmen) kann neue Angebote öffnen. Als Nächstes die noch erreichbaren Geldfolgen im gemeinsamen Vergleich berücksichtigen und gegen die bisherige Suche prüfen. |
+| Was steht jetzt an? | Der [Vergleich der Finanzierungswege](corp-decision-diagnostics.md#finanzierungswege-für-dieselbe-agenda-vergleichen) zeigt einen bezahlbaren, ungeschützten Einbau. Als Nächstes prüfen, wann der freie Klick den geforderten Schutz rechtzeitig herstellen kann und welchen Wert er sonst tatsächlich hat. |
 | Wann lohnt sich Training? | Wenn ein [neuer Pilotversuch](#3-einen-neuen-pilotversuch-vorbereiten) genügend tatsächlich bewertbare Vergleiche mit Gewinnen und Verlusten liefert. |
 | Wann lohnt sich der Einsatz? | Wenn der Zusatz in [freien Partien](#5-spielstärke-unabhängig-prüfen) sowohl die deterministische Versuchsreferenz als auch die reguläre Corp auf neuen Deckfamilien überzeugend schlägt. |
 
@@ -281,10 +281,16 @@ Gleichstandsregel. Welche Wahl die Partie verbessert, bleibt offen.
    kann eine gezogene Operation oder eine zweite ICE-Schicht ermöglichen.
    Eine neue Aktion verbessert den besten erreichbaren Weg nur manchmal.
    Beim Vergleich mit drei sicheren Geldklicks verschwindet einer der
-   vermeintlichen Ziehvorteile. Ein anderer bleibt bestehen. Vor einer
-   Gewichtsänderung die erreichbaren Geldfolgen auf beiden Seiten
-   anhand echter Angebote bis zur Finanzierungsgrenze prüfen. Die
-   reguläre KI bleibt unverändert.
+   vermeintlichen Ziehvorteile. Ein anderer bleibt bestehen.
+   Der [Vergleich der Finanzierungswege](corp-decision-diagnostics.md#finanzierungswege-für-dieselbe-agenda-vergleichen)
+   berücksichtigt auch Geld aus HQ und installierten Karten. Bei zwei
+   passenden Karten unter acht entscheidet der dritte Klick, ob die
+   gezogene Operation noch den Schutz bezahlt. Bei `dev01` an Index 21
+   liegt der direkte Agendaeinbau zwei Modellpunkte vor Geld und
+   Einbau. Der Schutz fehlt. Das Wertungsmodul schließt den Einstieg
+   vor der gemeinsamen Auswahl aus. Die Schutzvorgabe beibehalten und
+   zuerst vergleichen, ob ein freier Klick für eine konkrete sichere
+   Fortsetzung reicht. Die reguläre KI bleibt unverändert.
    70/69 kontrolliert den Ort, 24/27 die
    Kopie und 67/326 den Unterschied zwischen direktem Einbau und Aufbau.
    Erst nach einer nachweislich anderen erreichbaren Wirkung die
