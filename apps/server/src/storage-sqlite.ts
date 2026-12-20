@@ -1119,6 +1119,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
       );
     }
     const hostChanged = input.kind === "lobby_host";
+    const matchChanged = hostChanged || input.kind === "series_pause";
     const lobby = hostChanged || input.kind === "countdown_cancelled" ? record.startLobby : undefined;
     if (input.kind === "countdown_cancelled" && !lobby) {
       throw new StorageError(
@@ -1138,7 +1139,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
         const { status, matchVersion, updatedAt, playerClock } = record.match;
         const resultSnapshot = record.resultSnapshot;
         const jsonUpdates = [
-          ...(hostChanged ? ["'$.match', json(@lobbyMatch)"] : []),
+          ...(matchChanged ? ["'$.match', json(@changedMatch)"] : []),
           "'$.match.status', @status",
           "'$.match.matchVersion', @matchVersion",
           "'$.match.updatedAt', @updatedAt",
@@ -1162,7 +1163,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
           expectedStateVersion: baseline.stateVersion,
           expectedUpdatedAt: baseline.updatedAt,
           ...(playerClock ? { clock: JSON.stringify(playerClock) } : {}),
-          ...(hostChanged ? { lobbyMatch: JSON.stringify(record.match) } : {}),
+          ...(matchChanged ? { changedMatch: JSON.stringify(record.match) } : {}),
           ...(lobby ? { lobby: JSON.stringify(lobby) } : {}),
           ...(resultSnapshot ? { result: JSON.stringify(resultSnapshot) } : {}),
         });
@@ -1262,6 +1263,17 @@ export class SqliteMatchStorage implements MultiplayerStorage {
         ? { seriesNextMatchId: row.seriesNextMatchId }
         : {}),
     }));
+  }
+
+  async listSeriesIntermissions() {
+    return this.db.prepare(
+      `SELECT match_id AS matchId,
+              json_extract(record_json, '$.match.series.offlineDeadline') AS deadline
+         FROM matches
+        WHERE mode = 'human_vs_human' AND status IN ('finished', 'forfeited')
+          AND json_extract(record_json, '$.match.series.status') = 'between_games'
+          AND json_extract(record_json, '$.match.series.nextMatchId') IS NULL`,
+    ).all() as { matchId: string; deadline: string | null }[];
   }
 
   async listLobbyDeadlines() {

@@ -16,6 +16,7 @@ export function singleRecentMatchPoints(
 export function seriesStatusLabel(
   status: ApiRecentSeriesResult["status"],
 ): string {
+  if (status === "abandoned") return "beendet";
   if (status === "finished") return "abgeschlossen";
   if (status === "between_games") return "zwischen Spielen";
   return "aktiv";
@@ -30,6 +31,7 @@ export function recentResultsEmptyText(loading: boolean): string {
 export function recentSeriesWinnerLabel(
   result: Pick<ApiRecentSeriesResult, "outcome" | "players">,
 ): string {
+  if (result.outcome === "no_winner") return "Ohne Gesamtsieger";
   if (result.outcome === "draw") return "Serie unentschieden";
   return `${result.players[result.outcome].displayName} gewinnt die Serie`;
 }

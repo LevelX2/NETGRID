@@ -85,7 +85,10 @@ export function GameOverModal({
             side: sideName(result.winner),
           });
   const gameStanding = gameStandingForResult(result, side);
-  const winnerMotif = resultWinnerMotifFor(result.winner);
+  const winnerMotif =
+    result.series?.status === "abandoned"
+      ? undefined
+      : resultWinnerMotifFor(result.winner);
   const winnerMotifImage =
     winnerMotif === "runner"
       ? "/result-motifs/result-runner-victory.png"
@@ -97,13 +100,15 @@ export function GameOverModal({
   const playerSeriesLabel = observerMode ? t("aiA") : playerLabel(side);
   const opponentSeriesLabel = observerMode ? t("aiB") : playerLabel(opponent);
   const seriesHeadline =
-    series?.status === "finished"
-      ? series.viewerSeriesOutcome === "won"
-        ? t("seriesWon", { player: playerSeriesLabel })
-        : series.viewerSeriesOutcome === "lost"
-          ? t("seriesWon", { player: opponentSeriesLabel })
-          : t("seriesDraw")
-      : null;
+    series?.status === "abandoned"
+      ? t("seriesAbandoned")
+      : series?.status === "finished"
+        ? series.viewerSeriesOutcome === "won"
+          ? t("seriesWon", { player: playerSeriesLabel })
+          : series.viewerSeriesOutcome === "lost"
+            ? t("seriesWon", { player: opponentSeriesLabel })
+            : t("seriesDraw")
+        : null;
   const headlineText = seriesHeadline ?? outcomeText;
   const lastGameOutcomeText =
     result.winner === "draw"
@@ -111,26 +116,28 @@ export function GameOverModal({
       : t("sideWins", { side: sideName(result.winner) });
   const resultReason = t(`reason.${result.reason}`);
   const reasonText =
-    series?.seriesDecision === "no_show"
-      ? t("seriesNoShowReason", {
-          player:
-            series.viewerSeriesOutcome === "lost"
-              ? playerSeriesLabel
-              : opponentSeriesLabel,
-        })
-      : series?.seriesDecision === "forfeit"
-        ? t("seriesForfeitReason", {
+    series?.seriesDecision === "both_offline"
+      ? t("seriesOfflineReason")
+      : series?.seriesDecision === "no_show"
+        ? t("seriesNoShowReason", {
             player:
               series.viewerSeriesOutcome === "lost"
                 ? playerSeriesLabel
                 : opponentSeriesLabel,
           })
-        : seriesHeadline
-          ? t("lastGame", {
-              outcome: lastGameOutcomeText,
-              reason: resultReason,
+        : series?.seriesDecision === "forfeit"
+          ? t("seriesForfeitReason", {
+              player:
+                series.viewerSeriesOutcome === "lost"
+                  ? playerSeriesLabel
+                  : opponentSeriesLabel,
             })
-          : resultReason;
+          : seriesHeadline
+            ? t("lastGame", {
+                outcome: lastGameOutcomeText,
+                reason: resultReason,
+              })
+            : resultReason;
   const retentionLabel = retentionProtected
     ? t("removeReplayProtection")
     : t("protectReplay");
@@ -184,7 +191,7 @@ export function GameOverModal({
             {series ? (
               <MatchPointScore
                 title={t(
-                  series.status === "finished" ? "finalScore" : "interimScore",
+                  series.status === "finished" || series.status === "abandoned" ? "finalScore" : "interimScore",
                 )}
                 viewer={{
                   label: playerSeriesLabel,
@@ -227,7 +234,7 @@ export function GameOverModal({
               compact={Boolean(series)}
             />
           </div>
-          <ResultWinnerMotif motif={winnerMotif} />
+          {winnerMotif && <ResultWinnerMotif motif={winnerMotif} />}
         </div>
         <div className="gameOverStats">
           <Stat

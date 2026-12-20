@@ -86,7 +86,7 @@ export type ApiSeriesMode = Extract<
 >;
 export type ApiAiPacingMode = "fast" | "paced" | "manual";
 export type ApiSeriesPlayerSlot = "player_a" | "player_b";
-export type ApiSeriesStatus = "active" | "between_games" | "finished";
+export type ApiSeriesStatus = "active" | "between_games" | "finished" | "abandoned";
 export type ApiConnectionQuality = "online" | "unstable" | "offline";
 export type ApiGameResultReason =
   | "agenda_points"
@@ -145,8 +145,8 @@ export type ApiSeriesResultSummary = {
   opponentMatchPoints: number;
   viewerAgendaPoints: number;
   opponentAgendaPoints: number;
-  viewerSeriesOutcome: "won" | "lost" | "draw";
-  seriesDecision: "wins" | "match_points" | "agenda_points" | "draw" | "forfeit" | "no_show";
+  viewerSeriesOutcome: "won" | "lost" | "draw" | "no_winner";
+  seriesDecision: "wins" | "match_points" | "agenda_points" | "draw" | "forfeit" | "no_show" | "both_offline";
   waitingUntil?: string;
   nextAvailable: boolean;
   nextMatchId?: string;
@@ -401,8 +401,8 @@ export type ApiRecentSeriesResult = {
   gamesPlayed: number;
   gamesPlanned: number;
   winnerPlayer?: ApiSeriesPlayerSlot;
-  outcome: "player_a" | "player_b" | "draw";
-  decision: "match_points" | "draw" | "forfeit" | "no_show";
+  outcome: "player_a" | "player_b" | "draw" | "no_winner";
+  decision: "match_points" | "draw" | "forfeit" | "no_show" | "both_offline";
   players: Record<
     ApiSeriesPlayerSlot,
     {

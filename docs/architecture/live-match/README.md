@@ -235,6 +235,21 @@ der Server die Serienverknüpfung und ordnet die Folgeseite nach Spielerplatz zu
 Ein freier Platz im Folgespiel ist für das bisherige Gegenüber reserviert
 und wird nicht in der offenen Spieleliste angeboten.
 
+Wenn nach einem Spiel noch kein Folgespiel angelegt ist, dürfen beide
+Menschen das Ergebnis ohne Zeitlimit ansehen. Sobald beide WebSockets
+getrennt sind, speichert der Server an der Serie die gemeinsame Frist
+`offlineDeadline`. Eine erneute WebSocket-Anmeldung vor Ablauf der fünf
+Minuten hebt die Frist auf. Gehen beide später wieder offline, beginnen
+neue fünf Minuten. Ein Abruf des Ergebnisses verlängert die Frist nicht.
+
+Bei einem Serverneustart bleibt ein gespeicherter Termin verbindlich.
+War die Serie vor dem Neustart noch verbunden, beginnen die fünf Minuten
+beim Neustart. Nach Fristablauf endet die Serie ohne Gesamtsieger
+(`abandoned`, `no_winner`, `both_offline`). Alle Einzelspiele behalten
+ihre Wertung. Die Kontostatistik zählt weder eine gewonnene, verlorene
+noch eine unentschiedene Serie. Ein späterer Beitritt oder eine Aufgabe
+kann das Ergebnis nicht mehr ändern.
+
 Erst die erste erfolgreiche Anforderung des nächsten Spiels zwischen zwei
 Menschen startet eine Frist von fünf Minuten. Der Server speichert den
 Zeitpunkt als `seriesJoinDeadline` am wartenden Folgespiel und zeigt ihn am
