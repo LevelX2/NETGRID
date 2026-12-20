@@ -1,0 +1,21 @@
+[Unit]
+Description=NETGRID scheduled release switch
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/opt/netgrid/node/bin/node /opt/netgrid/updater/update-service.mjs
+Restart=on-failure
+RestartSec=5
+StateDirectory=netgrid-updater
+StateDirectoryMode=0755
+RuntimeDirectory=netgrid-updater
+RuntimeDirectoryMode=0755
+UMask=0077
+PrivateTmp=yes
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

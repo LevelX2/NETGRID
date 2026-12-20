@@ -5622,6 +5622,17 @@ export class MultiplayerService {
     );
   }
 
+  // Only the Linux supervisor may hold admission across non-terminal games.
+  // The launcher keeps its original, stricter contract.
+  prepareWebUpdate(owner: string) {
+    return this.updateAdmission.prepare(
+      owner,
+      async () => (await this.storageMaintenanceSummary())?.nonTerminalCount,
+      30_000,
+      true,
+    );
+  }
+
   cancelPreparedUpdate(owner: string): void {
     this.updateAdmission.cancel(owner);
   }

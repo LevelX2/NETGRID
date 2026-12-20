@@ -1,7 +1,12 @@
 "use client";
 
-import { createContext, useEffect } from "react";
-import { AccountClientError, restoreAccountSession } from "./account-client";
+import { createContext, useEffect, useState } from "react";
+import { UpdateNotice } from "./ServerUpdate";
+import {
+  AccountClientError,
+  restoreAccountSession,
+  loadAccountAccessPolicy,
+} from "./account-client";
 
 export const AccountRequired = createContext(false);
 const channelName = "netgrid-account-ended";
@@ -16,9 +21,11 @@ export function returnToLogin() {
 }
 
 export function PrivateAccess({ children }: { children: React.ReactNode }) {
+  const [updates, setUpdates] = useState(false);
   useEffect(() => {
     let active = true;
     let pending = false;
+    let checkedPolicy = false;
     let sessionId: string | undefined;
     const reload = () => window.location.replace("/");
     const check = async () => {
@@ -29,6 +36,11 @@ export function PrivateAccess({ children }: { children: React.ReactNode }) {
         if (!active) return;
         if (sessionId && sessionId !== session.sessionId) reload();
         sessionId = session.sessionId;
+        if (!checkedPolicy) {
+          const policy = await loadAccountAccessPolicy();
+          if (active) setUpdates(policy.webUpdatesEnabled === true);
+          checkedPolicy = true;
+        }
       } catch (error) {
         if (!active) return;
         if (error instanceof AccountClientError && error.status === 401)
@@ -56,6 +68,9 @@ export function PrivateAccess({ children }: { children: React.ReactNode }) {
     };
   }, []);
   return (
-    <AccountRequired.Provider value={true}>{children}</AccountRequired.Provider>
+    <AccountRequired.Provider value={true}>
+      {updates && <UpdateNotice />}
+      {children}
+    </AccountRequired.Provider>
   );
 }
