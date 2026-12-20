@@ -1,6 +1,7 @@
 import type { CorpFundingOrder } from "./corp-funding-orders";
 import type { CorpProtectionDecision } from "./corp-protection-allocation";
 import type { CorpDefenseSignal } from "./corp-defense-contracts";
+import { samePlanObligations } from "./corp-strategic-offers";
 import type { TurnPlanningHeadCandidate } from "./turn-planning-contracts";
 import {
   compareTurnLinePriorities,
@@ -37,13 +38,27 @@ export function selectedIceDestinationLine(
     (h) => h.candidateId === first.steps[0]?.candidateId,
   );
   if (
-    reference?.moduleId !== "corp.economy" ||
-    reference.rootPlanModuleId !== "corp.economy" ||
-    (next && reference.currentBinding.actionId !== next.income)
+    !reference ||
+    reference.priorityClass !== "P4" ||
+    reference.moduleId === "corp.execute_punish_sequence" ||
+    reference.rootPlanModuleId === "corp.execute_punish_sequence" ||
+    reference.rootPlanModuleId === "corp.complete_turn" ||
+    reference.ownsCurrentTurnScoreBudget ||
+    reference.scoreWindow === "same_turn_closeout" ||
+    // Only the old two-way follow-up is tied to one particular income.
+    (next &&
+      (reference.moduleId !== "corp.economy" ||
+        reference.rootPlanModuleId !== "corp.economy" ||
+        reference.currentBinding.actionId !== next.income))
   )
     return;
   const candidates = heads.filter((h) => {
-    if (h.priorityClass !== "P4" || h.rootPlanModuleId !== "corp.score_agenda")
+    if (
+      h.priorityClass !== "P4" ||
+      h.rootPlanModuleId !== "corp.score_agenda" ||
+      h.ownsCurrentTurnScoreBudget ||
+      h.scoreWindow === "same_turn_closeout"
+    )
       return false;
     if (next)
       return (
@@ -69,9 +84,7 @@ export function selectedIceDestinationLine(
     (l) =>
       candidates.some((h) => l.steps[0]?.candidateId === h.candidateId) &&
       compareTurnLinePriorities(first, l) === 0 &&
-      first.priorityCoverage.satisfiedObligationIds.every((id) =>
-        l.priorityCoverage.satisfiedObligationIds.includes(id),
-      ),
+      samePlanObligations(first, l, true),
   );
 }
 

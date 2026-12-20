@@ -52,17 +52,22 @@ assert(
 const linearAt = fixedAt ?? endingsAt;
 const drawFunding = args.at(-1) === "--draw-funding";
 const firstClick = drawFunding || args.at(-1) === "--first-click";
-const iceDestination = args.at(-1) === "--ice-destination";
+const orderTrial =
+  args.at(-1) === "--plan-competition"
+    ? "plan_competition"
+    : args.at(-1) === "--ice-destination"
+      ? "ice_destination"
+      : undefined;
 const standard = args.at(-1) === "--standard";
 const fundedInstallations = args.at(-1) === "--funded-installations";
 const fundingPurposes =
   fundedInstallations || args.at(-1) === "--funding-purposes";
-if (standard || fundingPurposes || firstClick || iceDestination) args.pop();
+if (standard || fundingPurposes || firstClick || orderTrial) args.pop();
 const [file, limit] = args;
 assert(
   file &&
     args.length <= 2 &&
-    (!(firstClick || iceDestination) ||
+    (!(firstClick || orderTrial) ||
       [agendaAt, linearAt, measuredAt, handAt, developmentAt].every(
         (i) => i === undefined,
       )) &&
@@ -74,10 +79,10 @@ assert(
     (measuredAt === undefined || (!standard && !fundingPurposes)) &&
     (linearAt === undefined ||
       (!standard && !fundingPurposes && measuredAt === undefined)),
-  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz | dev01 (--first-click or --draw-funding or --ice-destination)> [actions] [--standard | --first-click | --draw-funding | --ice-destination | --funding-purposes | --funded-installations | --measured-at index | --linear-at index | --linear-search-at index | --agenda-after-ice-at index] [--hand-at index] [--development-at index]",
+  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz | dev01 (--first-click or --draw-funding or --ice-destination or --plan-competition)> [actions] [--standard | --first-click | --draw-funding | --ice-destination | --plan-competition | --funding-purposes | --funded-installations | --measured-at index | --linear-at index | --linear-search-at index | --agenda-after-ice-at index] [--hand-at index] [--development-at index]",
 );
 async function readSource(path: string) {
-  if ((firstClick || iceDestination) && path === "dev01") {
+  if ((firstClick || orderTrial) && path === "dev01") {
     const { start } = await import("./corp-linear-full-dev01.mts");
     return { start: { ...start, id: start.matchId } };
   }
@@ -155,8 +160,16 @@ function run(
   const batches: CorpStrategyBatch[] = [];
   const inputs: string[] = [];
   const commands: string[] = [];
+  const played: {
+    index: number;
+    turn: number | undefined;
+    action: string;
+    placement?: string;
+    credits: number;
+    clicks: number;
+  }[] = [];
   let target: CorpStrategicInput | undefined;
-  const ordinary = standard || iceDestination;
+  const ordinary = standard || !!orderTrial;
   const experiment: CorpStrategyExperiment | undefined = ordinary
     ? explain && standard
       ? { mode: "observe", explainDecisions: true }
@@ -211,9 +224,7 @@ function run(
     deckSnapshots,
     corpStrategyCapture: (b) => batches.push(b),
     ...(experiment ? { corpStrategyExperiment: experiment } : {}),
-    ...(iceDestination && explain
-      ? { corpOrderTrial: { mode: "ice_destination" as const } }
-      : {}),
+    ...(orderTrial && explain ? { corpOrderTrial: { mode: orderTrial } } : {}),
     diagnosticAppliedActionCapture(d) {
       if (focus !== undefined) {
         if (d.actionIndex === 0) initial = d.stateBefore;
@@ -232,6 +243,23 @@ function run(
           ),
         "corp_report:binding",
       );
+      if (
+        orderTrial === "plan_competition" &&
+        d.side === "corp" &&
+        d.input.playerView.timingPoint === "corp_action.main"
+      ) {
+        const { type, payload } = d.legalAction;
+        played.push({
+          index: d.actionIndex,
+          turn: d.input.playerView.turnSerial,
+          action: type,
+          ...(type === "install_card" && typeof payload?.placement === "string"
+            ? { placement: payload.placement }
+            : {}),
+          credits: d.stateAfter.corp.credits,
+          clicks: d.stateAfter.corp.clicks,
+        });
+      }
       commands.push(
         hash([
           d.application.kind,
@@ -285,6 +313,7 @@ function run(
     game,
     batch,
     commands,
+    played,
     initial,
     capture,
     targetInput,
@@ -305,6 +334,7 @@ const {
   batch,
   control,
   commands,
+  played,
   initial,
   capture,
   targetInput,
@@ -318,9 +348,9 @@ const {
   linearAt !== undefined,
   agendaAt,
 );
-if (!iceDestination)
+if (!orderTrial)
   assert.equal(control, baseline.control, "corp_report:decision_drift");
-const windows = iceDestination ? [] : explainCorpDecisions(batch);
+const windows = orderTrial ? [] : explainCorpDecisions(batch);
 function handReview() {
   const window = windows.find((w) => w.index === handAt);
   assert(window && initial && capture, "corp_report:missing_hand_window");
@@ -853,9 +883,62 @@ const report = {
   ...(agenda ? { agenda } : {}),
   windows,
 };
-if (iceDestination) {
+if (orderTrial) {
   const rows = batch.iceDestinations;
   assert(rows && !baseline.batch.iceDestinations, "corp_ice:trial_capture");
+  const plans = batch.windows.flatMap((w) => {
+    const choice = w.domain?.search.strategicChoice;
+    if (!choice) return [];
+    const { reference, selected, competition, block, options } = choice;
+    return [
+      {
+        index: w.index,
+        kind: w.kind,
+        reference,
+        selected,
+        reason: block ?? competition?.reason,
+        basis: competition?.basis,
+        unpricedDraws:
+          competition && "hidden" in competition
+            ? competition.hidden
+            : undefined,
+        reserve:
+          competition && "reserve" in competition
+            ? competition.reserve
+            : undefined,
+        execution: batch.planExecutions?.find((r) => r.index === w.index),
+        nextBinding: batch.links.find((r) => r.from === w.index)?.event,
+        leaders: competition?.leaders,
+        rejected: choice.rejected.map(({ candidate, reason }) => {
+          const h = w.domain?.search.heads.find(
+            (head) => head.candidate === candidate,
+          );
+          return {
+            reason,
+            root: h?.root,
+            provider: h?.module,
+            priority: h?.priority,
+          };
+        }),
+        offers: options.map((o, i) => ({
+          role: o.role,
+          provider: o.provider,
+          action: o.forecast.steps[0]!.use,
+          priority: w.domain?.search.heads.find(
+            (h) => h.candidate === choice.bindings[i]!.candidate,
+          )?.priority,
+          site: o.site,
+          stop: o.outlook?.stop,
+          path: o.outlook?.steps.map((s) => s.type),
+          endCredits:
+            o.outlook?.stop === "turn_complete"
+              ? o.outlook.after.cash
+              : undefined,
+          price: competition?.rows?.find((r) => r.index === i),
+        })),
+      },
+    ];
+  });
   const shared = Math.min(commands.length, baseline.commands.length);
   let equalActions = 0;
   while (
@@ -880,16 +963,49 @@ if (iceDestination) {
     assert(
       rows.some(
         (r) =>
-          r.index <= equalActions &&
+          (orderTrial === "plan_competition"
+            ? r.index === equalActions
+            : r.index <= equalActions) &&
           r.result.status === "decided" &&
           r.result.choice === "fort",
-      ),
+      ) ||
+        plans.some(
+          (p) =>
+            p.index === equalActions &&
+            p.reason === "change" &&
+            p.reference !== p.selected,
+        ),
       "corp_ice:unexplained_change",
+    );
+  }
+  // Both runs start the divergent turn from a verified common prefix.
+  // Never interpret subsequent indices as paired decision windows.
+  function restOfTurn(actions: typeof played) {
+    const first = actions.find((a) => a.index === equalActions);
+    assert(first && first.turn !== undefined, "corp_competition:missing_turn");
+    return actions.filter(
+      (a) => a.index >= equalActions && a.turn === first.turn,
     );
   }
   console.log(
     JSON.stringify({
-      schema: "corp-ice-destination-v1",
+      schema:
+        orderTrial === "plan_competition"
+          ? "corp-plan-competition-v1"
+          : "corp-ice-destination-v1",
+      ...(orderTrial === "plan_competition"
+        ? {
+            plans,
+            ...(equalActions < shared
+              ? {
+                  played: {
+                    reference: restOfTurn(baseline.played),
+                    trial: restOfTurn(played),
+                  },
+                }
+              : {}),
+          }
+        : {}),
       start: start.id,
       version,
       reference: outcome(baseline.game),

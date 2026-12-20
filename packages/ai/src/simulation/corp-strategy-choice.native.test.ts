@@ -875,6 +875,47 @@ describe("Corp strategic offer comparison before commitment", () => {
       runner: deck("standard_classic_runner_prep_economy_pressure_2026_07_01"),
     };
     const reference = run(undefined, seed, decks, 24);
+    // The full portfolio keeps both agenda offers. A hidden draw has no
+    // executable turn end. Keep the original slots for the known options.
+    const probes: CorpStrategyBatch[] = [];
+    const trial = simulateAiGame({
+      ...setup,
+      seed,
+      simulationRngSeed: seed + ":sim-rng",
+      deckSnapshots: decks,
+      maxActions: 24,
+      corpOrderTrial: { mode: "plan_competition", actionIndex: 22 },
+      corpStrategyCapture: (b) => probes.push(b),
+    });
+    expect(trial.errors).toEqual([]);
+    expect(trial.replayOk).toBe(true);
+    expect(trial.actionSequence).toEqual(reference.game.actionSequence);
+    const plans = probes[0]!.windows.flatMap(
+      (w) => w.domain?.search.strategicChoice ?? [],
+    );
+    expect(plans).toHaveLength(1);
+    const free = plans[0]!;
+    expect(free.index).toBe(22);
+    expect(free.options.map((o) => o.role).sort()).toEqual([
+      "defense",
+      "economy",
+      "score",
+      "score",
+    ]);
+    expect(free.options.find((o) => o.role === "defense")?.outlook?.stop).toBe(
+      "information_boundary",
+    );
+    expect(free.selected).toBe(free.reference);
+    expect(free.values).toBeNull();
+    expect(free.competition).toMatchObject({
+      reason: "reference",
+      hidden: [0],
+      leaders: [free.reference],
+    });
+    expect(free.competition?.rows?.map((r) => r.index)).toEqual([1, 2, 3]);
+    expect(probes[0]?.planExecutions).toEqual([
+      { index: 22, expectedSteps: 2, confirmedSteps: 2, status: "confirmed" },
+    ]);
     const neutral = run(
       {
         mode: "evaluate",

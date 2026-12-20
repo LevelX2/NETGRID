@@ -2,6 +2,7 @@ import { centralCover } from "./corp-position-tie";
 import { basicCreditPurpose, fundedCard } from "./corp-funding-orders";
 import { observeHead, observeLine } from "./corp-decision-observation";
 import {
+  bestEndingSlots,
   completedSiblings,
   projectReviews,
   type EndCollection,
@@ -19,6 +20,7 @@ import {
   type Frozen,
   type CorpStrategicContext,
   describeStrategyLine,
+  samePlanObligations,
   type CorpStrategySources,
   type CorpStrategicOffer,
 } from "./corp-strategic-offers";
@@ -106,6 +108,9 @@ export type CorpStrategyRequest = {
   index: number;
   version: number;
   evaluate?: CorpStrategicEvaluator;
+  compete?: ReturnType<
+    typeof import("../simulation/corp-plan-competition").preparePlanCompetition
+  >["compete"];
   forecast?: import("@netgrid/engine").CorpTurnForecast;
   clickQuote?: import("../simulation/corp-first-click").ClickQuote;
   plan?: import("./corp-position-plan").CorpPositionPlan;
@@ -180,11 +185,7 @@ function evaluatePaths(
     { ...input, alternatives },
     evaluate,
   );
-  const selected = first.map((_, i) => i);
-  extra.forEach(({ option }, i) => {
-    const slot = first.length + i;
-    if (scores[slot]! > scores[selected[option]!]!) selected[option] = slot;
-  });
+  const selected = bestEndingSlots(first.length, extra, scores);
   return {
     values: selected.map((i) => scores[i]!),
     options: selected.map((i) => alternatives[i]!),
@@ -196,29 +197,6 @@ function evaluatePaths(
       scores,
     },
   };
-}
-
-function obligationsEqual(
-  a: TurnRemainderSearchLine,
-  b: TurnRemainderSearchLine,
-) {
-  const left = a.priorityCoverage,
-    right = b.priorityCoverage;
-  return (
-    !left.violatedObligationIds.length &&
-    !right.violatedObligationIds.length &&
-    (["requiredObligationIds", "satisfiedObligationIds"] as const).every(
-      (k) =>
-        left[k].length === right[k].length &&
-        left[k].every((id) => right[k].includes(id)),
-    )
-  );
-}
-
-function sameDeferrals(a: TurnRemainderSearchLine, b: TurnRemainderSearchLine) {
-  const x = a.priorityCoverage.deferredObligationIds;
-  const y = b.priorityCoverage.deferredObligationIds;
-  return x.length === y.length && x.every((id) => y.includes(id));
 }
 
 function strategicPurpose(x: ReturnType<typeof describeStrategyLine>) {
@@ -276,15 +254,16 @@ export function compareCorpStrategies(
     throw Error("corp_strategy:decision_binding");
   const reference = describeStrategyLine(s, first);
   const main = reference.option;
-  const portfolio = request.scope === "portfolio";
+  const portfolio = request.scope === "portfolio" || !!request.compete;
   const mid = request.scope === "midgame" || portfolio;
-  const task = request.scope !== undefined;
+  const task = request.scope !== undefined || !!request.compete;
   const core = (role: typeof main.role) =>
     portfolio
       ? role !== "completion" && role !== "execution"
       : role === "score" || role === "defense" || role === "economy";
   const unavailable =
     mid &&
+    !request.compete &&
     ((!request.context.position.turnSerial && !request.earlyDefense) ||
       !core(main.role));
   const restriction = unavailable
@@ -380,8 +359,7 @@ export function compareCorpStrategies(
                   h.priorityClass !== first.priorityClass
             )
           ? "other_priority"
-          : !obligationsEqual(first, line) ||
-              (task && !sameDeferrals(first, line))
+          : !samePlanObligations(first, line, task)
             ? "obligations"
             : item.option.role === "completion" ||
                 item.option.role === "execution" ||
@@ -549,20 +527,22 @@ export function compareCorpStrategies(
       inspection.reason = rejectedOffer.reason;
     }
   }
-  const collection = request.collectEndings
-    ? "measured"
-    : request.fundedInstallations
-      ? "funded"
-      : undefined;
+  const collection = request.compete
+    ? "competition"
+    : request.collectEndings
+      ? "measured"
+      : request.fundedInstallations
+        ? "funded"
+        : undefined;
   const outlooks =
-    portfolio && !block && request.forecast
+    portfolio && !block && request.forecast && (free || !request.compete)
       ? positionOutlooks(
           request.forecast,
           s,
           request.context,
           entries,
           request.purposeCredits,
-          request.followUpOffers,
+          request.compete ? true : request.followUpOffers,
           request.incomeActions,
           request.earlyDefense,
           request.planCheck,
@@ -570,7 +550,7 @@ export function compareCorpStrategies(
           observation,
           purposes,
           collection,
-          request.agendaAfterIce,
+          request.compete ? true : request.agendaAfterIce,
         )
       : undefined;
   const facts: CorpStrategicInput = {
@@ -612,10 +592,27 @@ export function compareCorpStrategies(
     free && !block && request.evaluate
       ? evaluatePaths(facts, request.evaluate, outlooks, collection)
       : null;
-  const values = evaluated?.values ?? null;
-  let selected = referenceIndex;
+  const trialPlans =
+    free && !block && request.compete
+      ? request.compete(s, entries, facts, referenceIndex, outlooks)
+      : undefined;
+  const competition = trialPlans?.receipt;
+  const completed =
+    trialPlans && "options" in trialPlans ? trialPlans : undefined;
+  const paths: ReturnType<typeof evaluatePaths>["paths"] =
+    completed?.paths ?? evaluated?.paths;
+  // Partial prices keep the original slots. The full evaluator vector
+  // stays absent whenever a first action crossed an information boundary.
+  const values = competition
+    ? competition.rows?.length === entries.length &&
+      ["change", "reference"].includes(competition.reason)
+      ? competition.rows.map((row) => row.total)
+      : null
+    : (evaluated?.values ?? null);
+  let selected =
+    competition?.reason === "change" ? competition.leaders[0]! : referenceIndex;
   let trial: import("./corp-measured-choice").MeasuredTrial | undefined;
-  if (values) {
+  if (values && !competition) {
     const best = Math.max(...values);
     if (values[referenceIndex] !== best) selected = values.indexOf(best);
     if (observation)
@@ -667,10 +664,11 @@ export function compareCorpStrategies(
         : {}),
       reference: referenceIndex,
       selected,
+      ...(competition ? { competition } : {}),
       ...(trial ? { measuredTrial: trial } : {}),
       values,
-      options: evaluated ? evaluated.options : facts.alternatives,
-      ...(evaluated?.paths ? { paths: evaluated.paths } : {}),
+      options: completed?.options ?? evaluated?.options ?? facts.alternatives,
+      ...(paths ? { paths } : {}),
       bindings: entries.map((x) => ({
         ...x.binding,
         ...(purposes?.has(x)

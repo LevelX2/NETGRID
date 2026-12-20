@@ -99,6 +99,10 @@ import {
   type IcePreview,
 } from "./corp-ice-destination";
 import { createIceDestinationTrace } from "./corp-ice-destination-trace";
+import {
+  createPlanExecutionTrace,
+  preparePlanCompetition,
+} from "./corp-plan-competition";
 import { SOAK_SEEDS } from "./soak-seed-data";
 
 type ActionSequenceEntryDiagnostics = Partial<
@@ -302,6 +306,8 @@ export function createAiGameSimulator(
       corpStrategyExperiment,
       ...config
     } = settings;
+    const choosePlans = corpOrderTrial?.mode === "plan_competition";
+    const chooseIce = choosePlans || corpOrderTrial?.mode === "ice_destination";
     const trialIndex =
       corpStrategyExperiment?.mode === "evaluate"
         ? corpStrategyExperiment.measuredAt ??
@@ -418,14 +424,13 @@ export function createAiGameSimulator(
     if (
       corpOrderTrial &&
       (!corpStrategyCapture ||
-        (corpOrderTrial.mode === "ice_destination" &&
-          config.corpControllerMode === "random_legal_bot") ||
+        (chooseIce && config.corpControllerMode === "random_legal_bot") ||
         (corpOrderTrial.actionIndex === undefined
-          ? corpOrderTrial.mode !== "ice_destination"
+          ? !chooseIce
           : !Number.isSafeInteger(corpOrderTrial.actionIndex) ||
             corpOrderTrial.actionIndex < 0 ||
             corpOrderTrial.actionIndex >= (config.maxActions ?? 120)) ||
-        !["reference", "deadline", "ice_destination"].includes(
+        !["reference", "deadline", "ice_destination", "plan_competition"].includes(
           corpOrderTrial.mode,
         ))
     )
@@ -463,10 +468,8 @@ export function createAiGameSimulator(
     )
       throw Error("corp_study:incompatible_controller_or_capture");
     const agendaStudy = withStudy ? createCorpAgendaRecorder() : undefined;
-    const iceTrace =
-      corpOrderTrial?.mode === "ice_destination"
-        ? createIceDestinationTrace()
-        : undefined;
+    const iceTrace = chooseIce ? createIceDestinationTrace() : undefined;
+    const planTrace = choosePlans ? createPlanExecutionTrace() : undefined;
     if (corpPositionCapture || withStudy || corpDeckPreparationCapture)
       checkCorpStudyDecks(corpDeckDefinition, runnerDeckDefinition);
     const source = config.deckSnapshots?.corp;
@@ -608,10 +611,6 @@ export function createAiGameSimulator(
       if (positions && side === "corp") positions.beforeChoice(input);
       const measurement =
         side === "corp" ? agendaStudy?.before(input) : undefined;
-      const strategyRequest =
-        strategy && ranking
-          ? strategy.beforeChoice(input, ranking, measurement)
-          : undefined;
       const projectTrial =
         followUp &&
         measurement &&
@@ -635,13 +634,13 @@ export function createAiGameSimulator(
                 mode: corpProjectTrial.mode,
               }
             : undefined;
-      if (
-        projectTrial &&
-        (!measurement || side !== "corp" || !measurement.probe.strategy)
-      )
-        throw Error("corp_project:main_window");
+      if (choosePlans && corpOrderTrial.actionIndex === index && !measurement)
+        throw Error("corp_order:main_window");
       let corpProtectionOrder;
-      if (corpOrderTrial?.mode === "ice_destination") {
+      if (
+        corpOrderTrial?.mode === "ice_destination" ||
+        corpOrderTrial?.mode === "plan_competition"
+      ) {
         if (measurement && side === "corp" && iceTrace) {
           const preview: IcePreview = (probe) =>
             chooseDecisionForSimulation(
@@ -668,7 +667,7 @@ export function createAiGameSimulator(
               createCorpTurnForecast(state, true),
               preview,
             );
-          else if (input.playerView.own.clicks === 1)
+          else if (!choosePlans && input.playerView.own.clicks === 1)
             corpProtectionOrder = iceTrace.followUp(
               input,
               createCorpTurnForecast(state, true),
@@ -686,6 +685,33 @@ export function createAiGameSimulator(
           corpOrderTrial.mode,
         );
       }
+      // A released P3 central is a conditional exchange of the same ICE.
+      // Only a genuinely free decision enters the ordinary portfolio vote.
+      const compete =
+        choosePlans &&
+        measurement &&
+        !corpProtectionOrder &&
+        (corpOrderTrial.actionIndex === undefined ||
+          corpOrderTrial.actionIndex === index);
+      const strategyRequest =
+        strategy && ranking
+          ? strategy.beforeChoice(
+              input,
+              ranking,
+              measurement,
+              compete
+                ? preparePlanCompetition(
+                    createCorpTurnForecast(state, true),
+                    projectedPlanCheck(state, input, deckSnapshots.corp, false),
+                  )
+                : undefined,
+            )
+          : undefined;
+      if (
+        projectTrial &&
+        (!measurement || side !== "corp" || !measurement.probe.strategy)
+      )
+        throw Error("corp_project:main_window");
       if (
         config.testOnlyDecisionCheckpointCapture?.actionIndices.includes(index)
       ) {
@@ -785,12 +811,7 @@ export function createAiGameSimulator(
           simulationRng,
         );
       } catch (error) {
-        if (
-          projectTrial ||
-          strategyRequest ||
-          corpOrderTrial?.mode === "ice_destination"
-        )
-          throw error;
+        if (projectTrial || strategyRequest || chooseIce) throw error;
         const failure = classifySimulationRuntimeFailure(error, {
           side,
           stateVersion: state.stateVersion,
@@ -904,6 +925,12 @@ export function createAiGameSimulator(
           ? corpProtectionOrder
           : undefined,
         measurement?.probe.strategy?.band?.decision?.iceDestination,
+      );
+      planTrace?.applied(
+        input,
+        action,
+        (decision.selectionKind ?? "direct") === "direct",
+        measurement?.probe.strategy?.search?.strategicChoice,
       );
       positionPlan?.applied(
         input,
@@ -1215,6 +1242,7 @@ export function createAiGameSimulator(
               study,
               positionPlan?.reviews,
               iceTrace?.rows,
+              planTrace?.rows,
             ),
           );
         else agendaCapture?.(study);

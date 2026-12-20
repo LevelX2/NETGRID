@@ -280,9 +280,15 @@ function completeFrame(
       (changed &&
         (choice.block ||
           kind !== "plan" ||
-          !choice.values ||
+          (!choice.values && choice.competition?.reason !== "change") ||
           window.selection !== "direct")) ||
       (choice.values && kind !== "plan") ||
+      (choice.competition?.reason === "change" &&
+        (!changed ||
+          choice.competition.leaders.length !== 1 ||
+          choice.competition.leaders[0] !== choice.selected ||
+          !choice.competition.rows?.some((r) => r.index === choice.reference) ||
+          !choice.competition.rows.some((r) => r.index === choice.selected))) ||
       (kind === "plan" &&
         (link.candidate !== winner.candidate ||
           link.root !== winner.rootPlan ||
@@ -387,6 +393,9 @@ export function createCorpStrategyRecorder(
       input: Input,
       ranking: CorpRankingProbe,
       measurement?: { probe: CorpAgendaProbe; features: CorpPositionFeatures },
+      competition?: ReturnType<
+        typeof import("./corp-plan-competition").preparePlanCompetition
+      >,
     ) {
       if (
         closed ||
@@ -437,7 +446,7 @@ export function createCorpStrategyRecorder(
         probe,
         ...(observation ? { observation } : {}),
       });
-      if (experiment) {
+      if (experiment || competition) {
         const { active, phase, decisions, reserve } = intent;
         return {
           context: {
@@ -452,8 +461,9 @@ export function createCorpStrategyRecorder(
           decisionId: input.decisionId,
           combinations: preparation.automatic.combinations,
           ...(observation ? { observation } : {}),
-          ...(experiment.scope ? { scope: experiment.scope } : {}),
-          ...(experiment.mode === "opening" && experiment.actionIndex === index
+          ...competition,
+          ...(experiment?.scope ? { scope: experiment.scope } : {}),
+          ...(experiment?.mode === "opening" && experiment.actionIndex === index
             ? {
                 protectionTrial: {
                   mode: "opening" as const,
@@ -474,7 +484,7 @@ export function createCorpStrategyRecorder(
                 },
               }
             : {}),
-          ...(experiment.mode === "protection" &&
+          ...(experiment?.mode === "protection" &&
           experiment.actionIndex === index
             ? {
                 protectionTrial: {
@@ -485,7 +495,7 @@ export function createCorpStrategyRecorder(
                 },
               }
             : {}),
-          ...(experiment.mode === "evaluate" &&
+          ...(experiment?.mode === "evaluate" &&
           (experiment.actionIndex === undefined ||
             experiment.actionIndex === index)
             ? { evaluate: experiment.evaluate }
@@ -498,6 +508,7 @@ export function createCorpStrategyRecorder(
       study: CorpStudyBatch,
       reviews?: readonly import("../plans/corp-position-plan").CorpPlanReview[],
       iceDestinations?: readonly import("./corp-ice-destination-trace").IceDestinationRecord[],
+      planExecutions?: readonly import("./corp-plan-competition").PlanExecution[],
     ) {
       if (
         closed ||
@@ -607,6 +618,7 @@ export function createCorpStrategyRecorder(
         schema: "corp-strategy-v8" as const,
         ...(drawComparisons ? { drawComparisons } : {}),
         ...(iceDestinations ? { iceDestinations } : {}),
+        ...(planExecutions ? { planExecutions } : {}),
         ...(reviews ? { positionReviews: structuredClone(reviews) } : {}),
         allocations: traceAllocationOrders(windows, study.agendaWindows),
         offerDeck,

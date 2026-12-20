@@ -94,6 +94,27 @@ export type CorpStrategySources = {
   funding: ReadonlyMap<string, CorpFundingOrder>;
 };
 
+// A competing plan must preserve the identity of each obligation, not
+// merely the number covered. The legacy task-free probe ignores deferrals.
+export function samePlanObligations(
+  a: TurnRemainderSearchLine,
+  b: TurnRemainderSearchLine,
+  compareDeferrals: boolean,
+) {
+  const left = a.priorityCoverage,
+    right = b.priorityCoverage;
+  const same = (x: readonly string[], y: readonly string[]) =>
+    x.length === y.length && x.every((id) => y.includes(id));
+  return (
+    !left.violatedObligationIds.length &&
+    !right.violatedObligationIds.length &&
+    same(left.requiredObligationIds, right.requiredObligationIds) &&
+    same(left.satisfiedObligationIds, right.satisfiedObligationIds) &&
+    (!compareDeferrals ||
+      same(left.deferredObligationIds, right.deferredObligationIds))
+  );
+}
+
 function currentStep(
   source: CorpStrategySources,
   h: TurnPlanningHeadCandidate,

@@ -1,0 +1,416 @@
+import type { CorpTurnForecast, CorpTurnStep } from "@netgrid/engine";
+import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import type {
+  CorpStrategySources,
+  describeStrategyLine,
+} from "../plans/corp-strategic-offers";
+import type {
+  CorpStrategicInput,
+  compareCorpStrategies,
+} from "../plans/corp-strategy-choice";
+import {
+  bestEndingSlots,
+  positionContinuation,
+  type VerifiedNext,
+  type PlanCheck,
+  completedSiblings,
+  type CorpPositionOutlook,
+} from "../plans/corp-position-search";
+import { protectedInTime } from "./corp-agenda-last-click";
+import type { Components } from "./corp-draw-linear";
+import {
+  assessDrawWindow,
+  remainingAgendaInHq,
+  type DrawProject,
+} from "./corp-draw-runner-window";
+import { fixedIncome } from "./corp-funding-paths";
+import { compareLinearEndings } from "./corp-linear-comparison";
+
+type Entry = ReturnType<typeof describeStrategyLine>;
+type Price = {
+  index: number;
+  components: Components;
+  total: number;
+  attack: { maximum: number; exposure: number; terminal: boolean };
+  protected?: boolean;
+  endings?: { path: string[]; total: number }[];
+};
+
+function open(reason: string) {
+  return { reason, rows: null, leaders: [] };
+}
+
+// Rank anonymous slots only. A recommendation needs one strict winner and
+// may not expose more points than the already executable reference.
+export function rankCorpPlans(rows: Price[], reference: number) {
+  const prior = rows.find((row) => row.index === reference);
+  if (
+    !prior ||
+    rows.length < 2 ||
+    rows.some(
+      (r, i) =>
+        !Number.isSafeInteger(r.index) ||
+        r.index < 0 ||
+        (i > 0 && r.index <= rows[i - 1]!.index) ||
+        !Number.isFinite(r.total) ||
+        !Number.isFinite(r.attack.exposure) ||
+        !Number.isFinite(r.attack.maximum),
+    )
+  )
+    throw Error("corp_competition:invalid_prices");
+  const values = rows.map((r) => r.total);
+  const best = Math.max(...values);
+  const leaders = rows
+    .filter((r) => best - r.total <= 1e-9)
+    .map((r) => r.index);
+  const winner = rows.find((row) => row.index === leaders[0])!;
+  const before = prior.attack,
+    after = winner.attack;
+  const reason =
+    leaders.length !== 1
+      ? "tie"
+      : winner === prior
+        ? "reference"
+        : winner.protected === false
+          ? "unfunded"
+          : after.maximum > before.maximum ||
+              after.exposure > before.exposure ||
+              (after.terminal && !before.terminal)
+            ? "increased_risk"
+            : "change";
+  return {
+    reason,
+    rows,
+    leaders,
+  };
+}
+
+// A single HQ project must carry the very same reserve on every path.
+// Only an actual offer by its owner identifies the agenda, fort and limit.
+function finalClick(
+  s: CorpStrategySources,
+  entries: Entry[],
+  roots: ReadonlyMap<string, CorpTurnStep>,
+  reference: number,
+  slots: number[],
+) {
+  const { input, domain } = s;
+  const view = input.playerView;
+  const moves = entries.map(
+    (e) => input.legalActions.find((a) => a.actionId === e.binding.action)!,
+  );
+  const agendaMove = (i: number) =>
+    moves[i]!.type === "install_card" &&
+    moves[i]!.payload?.placement === "root" &&
+    view.own.gripOrHq.some(
+      (c) => c.instanceId === moves[i]!.source && c.type === "agenda",
+    );
+  const first = entries.findIndex((_, i) => agendaMove(i));
+  if (first < 0 || view.own.clicks !== 1) return;
+  const agenda = moves[first]!.source;
+  const projects = new Map<number, DrawProject>();
+  for (const [i, move] of moves.entries()) {
+    if (!agendaMove(i)) {
+      if (
+        move.type === "gain_credit" ||
+        (move.type === "play_operation" &&
+          view.own.gripOrHq.some(
+            (c) => c.instanceId === move.source && fixedIncome(c),
+          )) ||
+        (move.type === "install_card" && move.payload?.placement === "ice")
+      )
+        continue;
+      return open("other_effect");
+    }
+    const e = entries[i]!;
+    const head = s.offers.find(
+      (o) => o.head.candidateId === e.binding.candidate,
+    )?.head;
+    const project = domain.scoreProjects.find(
+      (p) =>
+        p.projectId === head?.rootPlanDedupeKey &&
+        p.phase === "install_agenda" &&
+        p.actionIds?.includes(move.actionId) &&
+        p.agendaInstanceId === move.source &&
+        p.serverId === move.payload?.serverId,
+    );
+    if (move.source !== agenda) return open("different_projects");
+    if (
+      e.option.role !== "score" ||
+      e.option.provider !== "score" ||
+      !project?.protectionNeed ||
+      project.protectionNeed.targetServerId !== project.serverId
+    )
+      return open("missing_protection_contract");
+    projects.set(i, {
+      input,
+      agenda,
+      target: project.protectionNeed.targetServerId,
+      maximum:
+        project.protectionNeed.objective.maximumRunnerAccessSuccessProbability,
+    });
+  }
+  return compareFinalAgendaPlans(
+    projects.get(first)!,
+    moves.map((move, i) => ({
+      index: slots[i]!,
+      end: roots.get(move.actionId),
+      project: projects.get(i),
+    })),
+    reference,
+  );
+}
+
+// Each projected ending either keeps this agenda in HQ or installs it
+// under the protection contract for the exact target in that branch.
+export function compareFinalAgendaPlans(
+  held: DrawProject,
+  endings: readonly {
+    index: number;
+    end: CorpTurnStep | undefined;
+    project: DrawProject | undefined;
+  }[],
+  reference: number,
+) {
+  const rows: Price[] = [];
+  let reserve: number | undefined;
+  for (const { index, end, project } of endings) {
+    if (!end?.known || end.terminal || end.view.own.clicks !== 0)
+      return open("incomplete");
+    if (
+      project &&
+      (project.agenda !== held.agenda || project.input !== held.input)
+    )
+      throw Error("corp_competition:mixed_projects");
+    const fort = project && assessDrawWindow(project, end.runnerWindow, 0);
+    if (fort?.status === "open") return open(fort.reason);
+    const price = fort
+      ? fort.linear
+      : remainingAgendaInHq(held, end.runnerWindow, 0).linear;
+    if (price.status !== "known")
+      return open(price.status === "open" ? price.reason : "joint_rez_choice");
+    reserve ??= price.reserve;
+    if (reserve !== price.reserve) return open("different_reserves");
+    const secured =
+      fort &&
+      project &&
+      protectedInTime({ price, protection: fort.scoring }, project.maximum);
+    if (secured === null) return open("unknown_protection");
+    rows.push({
+      index,
+      total: price.total,
+      components: price.components,
+      attack: price.attack,
+      ...(secured === undefined ? {} : { protected: secured }),
+    });
+  }
+  return { ...rankCorpPlans(rows, reference), reserve };
+}
+
+// Reuse the engine projections already visited by the bounded portfolio
+// search. No extra starts, speculative command or future binding escape.
+export function preparePlanCompetition(
+  engine: CorpTurnForecast,
+  planCheck: PlanCheck,
+) {
+  const roots = new Map<string, CorpTurnStep>();
+  const forecast: CorpTurnForecast = {
+    ...engine,
+    start(id) {
+      const step = engine.start(id);
+      roots.set(id, step);
+      return step;
+    },
+  };
+  return {
+    forecast,
+    goalPressure: true as const,
+    incomeActions: true as const,
+    planCheck,
+    compete(
+      s: CorpStrategySources,
+      entries: Entry[],
+      facts: CorpStrategicInput,
+      reference: number,
+      outlooks: CorpPositionOutlook[] | undefined,
+    ) {
+      const v = s.input.playerView;
+      if (
+        engine.version !== v.stateVersion ||
+        entries.length !== facts.alternatives.length
+      )
+        throw Error("corp_competition:stale");
+      if (!outlooks || outlooks.length !== entries.length)
+        throw Error("corp_competition:missing_forecast");
+      if (
+        v.own.installRezOnlyCredits ||
+        v.own.corpEndTurnCreditObligation?.creditsDue
+      )
+        return { receipt: { basis: "turn", ...open("restricted_credits") } };
+      // An unknown first draw gets no synthetic price. It must not
+      // veto the comparison of two known plans, or lose as incumbent.
+      const hidden = outlooks.flatMap((o, i) =>
+        o.stop === "information_boundary" &&
+        !o.steps.length &&
+        facts.alternatives[i]!.forecast.steps[0]!.use === "draw_card"
+          ? [i]
+          : [],
+      );
+      const slots = entries.flatMap((_, i) => (hidden.includes(i) ? [] : [i]));
+      if (outlooks.some((o) => o.limited))
+        return { receipt: { basis: "turn", hidden, ...open("limited") } };
+      if (hidden.includes(reference) || slots.length < 2)
+        return {
+          receipt: {
+            basis: "turn",
+            hidden,
+            ...open(
+              hidden.includes(reference) ? "open_reference" : "single_known",
+            ),
+          },
+        };
+      const final = finalClick(
+        s,
+        slots.map((i) => entries[i]!),
+        roots,
+        reference,
+        slots,
+      );
+      if (final) return { receipt: { basis: "agenda", hidden, ...final } };
+      // Compare all measured continuations already admitted for each start.
+      // One executable first step still owns exactly one vote.
+      const extra = completedSiblings(
+        slots.map((i) => outlooks[i]!),
+        "competition",
+      );
+      const first = slots.map((i) => facts.alternatives[i]!);
+      const offers = [
+        ...first,
+        ...extra.map(({ option, outlook }) => ({ ...first[option]!, outlook })),
+      ];
+      const priced = compareLinearEndings(facts.context.pointsToWin, offers, 0);
+      if (!priced.rows)
+        return { receipt: { basis: "turn", hidden, ...open(priced.reason) } };
+      const scores = priced.rows.map((row) => row.total);
+      const selected = bestEndingSlots(first.length, extra, scores);
+      const options = [...facts.alternatives];
+      const rows = selected.map((slot, i) => {
+        const index = slots[i]!;
+        options[index] = offers[slot]!;
+        const { total, components } = priced.rows[slot]!;
+        return {
+          index,
+          endings: [
+            i,
+            ...extra.flatMap((e, j) =>
+              e.option === i ? [first.length + j] : [],
+            ),
+          ].map((k) => ({
+            path: offers[k]!.outlook!.steps.map((step) => step.type),
+            total: scores[k]!,
+          })),
+          total,
+          components,
+          attack: options[index]!.outlook!.after.attack!,
+        };
+      });
+      return {
+        receipt: {
+          basis: priced.origin ? "delta" : "turn",
+          hidden,
+          ...rankCorpPlans(rows, reference),
+        },
+        options,
+        ...(extra.length && !hidden.length
+          ? { paths: { original: outlooks, extra, selected, scores } }
+          : {}),
+      };
+    },
+  };
+}
+
+export type PlanExecution = {
+  index: number;
+  expectedSteps: number;
+  confirmedSteps: number;
+  status: "prefix" | "confirmed" | "replanned";
+};
+
+// Observe after application. A priced suffix is never a command. Several
+// forecasts may be outstanding when the next free click is compared again.
+export function createPlanExecutionTrace() {
+  const rows: PlanExecution[] = [];
+  let pending: {
+    row: PlanExecution;
+    match: string;
+    turn: number | undefined;
+    version: number;
+    path: readonly VerifiedNext[];
+  }[] = [];
+  return {
+    rows,
+    applied(
+      input: AiDecisionInput,
+      action: LegalAction,
+      direct: boolean,
+      choice?: ReturnType<typeof compareCorpStrategies>["receipt"],
+    ) {
+      const index = input.actionNumber;
+      const view = input.playerView;
+      pending = pending.filter(({ row, match, turn, version, path }) => {
+        const i = row.confirmedSteps;
+        const expected = path[i - 1]!;
+        if (
+          !direct ||
+          match !== input.matchId ||
+          input.side !== "corp" ||
+          view.timingPoint !== "corp_action.main" ||
+          view.pendingChoice ||
+          view.turnSerial !== turn ||
+          view.stateVersion !== version + i ||
+          index !== row.index + i ||
+          !expected.matches(action) ||
+          input.legalActions.filter(expected.matches).length !== 1
+        ) {
+          row.status = "replanned";
+          return false;
+        }
+        row.confirmedSteps++;
+        if (row.confirmedSteps < row.expectedSteps) return true;
+        row.status = "confirmed";
+        return false;
+      });
+      if (
+        !choice?.competition ||
+        !["change", "reference"].includes(choice.competition.reason)
+      )
+        return;
+      const outlook = choice.options[choice.selected]?.outlook;
+      if (
+        !direct ||
+        !input.matchId ||
+        !outlook ||
+        choice.index !== index ||
+        choice.version !== view.stateVersion ||
+        choice.bindings[choice.selected]?.action !== action.actionId
+      )
+        throw Error("corp_competition:execution");
+      const path = positionContinuation(outlook);
+      const row: PlanExecution = {
+        index,
+        expectedSteps: path.length + 1,
+        confirmedSteps: 1,
+        status: path.length ? "prefix" : "confirmed",
+      };
+      rows.push(row);
+      if (path.length)
+        pending.push({
+          row,
+          match: input.matchId,
+          turn: view.turnSerial,
+          version: view.stateVersion,
+          path,
+        });
+    },
+  };
+}
