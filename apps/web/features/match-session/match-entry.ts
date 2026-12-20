@@ -1,3 +1,5 @@
+import type { AppLocale } from "../../i18n/locale";
+import { matchDeckName } from "../../i18n/standard-deck-names";
 import { WEB_AI_LEVELS } from "../match-start/match-setup-form";
 import type { LobbySetup } from "../match-start/LobbyControls";
 import type {
@@ -31,6 +33,7 @@ type EntryOptions = {
   requests: MatchEntryRequests;
   feedback: MatchFeedback;
   transitions: MatchTransitions;
+  locale: AppLocale;
   gameT: ReturnType<typeof useTranslations<"Board.page">>;
   accountSession: Pick<
     ReturnType<typeof useAccountSession>,
@@ -93,6 +96,7 @@ export function matchEntry({
   transitions,
   accountSession,
   gameT,
+  locale,
   displayName,
   rememberDisplayName,
   setupPreferencesStatus,
@@ -293,8 +297,8 @@ export function matchEntry({
       const aiTraceNotice = traceRequested ? noticeT("aiTraceActive") : "";
       const resolvedDeckNotice = created.playerView?.deckMetadata
         ? noticeT("deckInfo", {
-            own: created.playerView.deckMetadata.own.deckName,
-            opponent: created.playerView.deckMetadata.opponent.deckName,
+            own: matchDeckName(created.playerView, "own", locale)!,
+            opponent: matchDeckName(created.playerView, "opponent", locale)!,
           })
         : "";
       setNotice(

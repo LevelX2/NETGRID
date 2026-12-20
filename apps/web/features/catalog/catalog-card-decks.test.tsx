@@ -1,3 +1,4 @@
+import names from "../../i18n/standard-deck-names.json";
 import { expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -26,7 +27,7 @@ const own: EditableDeck = {
   updatedAt: "2026-12-09",
 };
 const standard: StandardDeck = {
-  standardDeckId: "standard",
+  standardDeckId: "standard_runner_umweg_uebers_archiv",
   version: "1",
   status: "active",
   name: "Standarddeck",
@@ -40,10 +41,15 @@ const standard: StandardDeck = {
 const messages = { de, en, fr };
 it("uses both libraries, keeps their identities and counts actual copies without changing them", () => {
   const source = structuredClone({ own, standard });
-  const decks = catalogDeckLibrary([own], [standard]);
+  const decks = catalogDeckLibrary([own], [standard], "de");
   expect(catalogDecksWithCard(630, decks, "de")).toEqual([
     { id: "own", name: "Eigenes Deck", kind: "own", quantity: 3 },
-    { id: "standard", name: "Standarddeck", kind: "standard", quantity: 2 },
+    {
+      id: standard.standardDeckId,
+      name: "Umweg übers Archiv",
+      kind: "standard",
+      quantity: 2,
+    },
   ]);
   expect(catalogDecksWithCard(999999, decks, "de")).toEqual([]);
   expect(catalogDecksWithCard(587, decks, "de").map((d) => d.quantity)).toEqual(
@@ -99,7 +105,7 @@ it.each(["de", "en", "fr"] as const)(
                 ? []
                 : catalogDecksWithCard(
                     630,
-                    catalogDeckLibrary([own], [standard]),
+                    catalogDeckLibrary([own], [standard], locale),
                     locale,
                   )
             }
@@ -109,7 +115,7 @@ it.each(["de", "en", "fr"] as const)(
       );
     const html = render("ready");
     expect(html).toContain("Eigenes Deck");
-    expect(html).toContain("Standarddeck");
+    expect(html).toContain(names.standard_runner_umweg_uebers_archiv[locale]);
     expect(html).toContain("<td>3</td>");
     expect(html).toContain("<td>2</td>");
     expect(html).toContain("aria-labelledby=");

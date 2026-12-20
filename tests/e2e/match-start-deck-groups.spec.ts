@@ -1,5 +1,6 @@
 import { deckIconFor } from "../../packages/shared/src/deck-icons";
 import { expect, test } from "@playwright/test";
+import names from "../../apps/web/i18n/standard-deck-names.json" with { type: "json" };
 import de from "../../apps/web/messages/de.json" with { type: "json" };
 import en from "../../apps/web/messages/en.json" with { type: "json" };
 import fr from "../../apps/web/messages/fr.json" with { type: "json" };
@@ -20,6 +21,7 @@ const template = catalog.decks.find(
     PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID,
 );
 if (!template) throw new Error("match_start_test_runner_deck_missing");
+const defaultRunnerNames = names[template.standardDeckId as keyof typeof names];
 const personalDeck = {
   ...template,
   deckId: "e2e-personal-runner",
@@ -81,7 +83,7 @@ test.describe("Mobile Deckauswahl als Gast", () => {
     const corp = page.locator(".matchStartDecks .corp .deckSlotTrigger");
     await expect(runner).toContainText(empty.name);
     await expect(corp.locator(".deckSlotName")).toHaveText(
-      "Cheap Bag of Tricks",
+      names.standard_corp_cheap_bag_tricks.de,
     );
     await expect(page.getByTestId("create-match")).toBeDisabled();
     await runner.evaluate((button) =>
@@ -92,16 +94,16 @@ test.describe("Mobile Deckauswahl als Gast", () => {
     await expect(menu).toBeInViewport({ ratio: 0.99 });
     const deck = menu
       .locator(".deckSlotOption")
-      .filter({ hasText: "Bit-Denial Lock" });
+      .filter({ hasText: defaultRunnerNames.de });
     await expect(deck).toBeEnabled();
     const field = (await runner.boundingBox())!;
     const list = (await menu.boundingBox())!;
     expect(list.y - field.y - field.height).toBeCloseTo(5, 0);
     await deck.tap();
     await expect(menu).toBeHidden();
-    await expect(runner.locator(".deckSlotName")).toHaveText("Bit-Denial Lock");
+    await expect(runner.locator(".deckSlotName")).toHaveText(defaultRunnerNames.de);
     await expect(corp.locator(".deckSlotName")).toHaveText(
-      "Cheap Bag of Tricks",
+      names.standard_corp_cheap_bag_tricks.de,
     );
     await expect(page.getByTestId("create-match")).toBeEnabled();
     await runner.tap();
@@ -123,7 +125,7 @@ test.describe("Mobile Deckauswahl als Gast", () => {
     await expect(corp.locator(".deckSlotName")).toHaveText(
       de.Decks.selection.randomStandard,
     );
-    await expect(runner.locator(".deckSlotName")).toHaveText("Bit-Denial Lock");
+    await expect(runner.locator(".deckSlotName")).toHaveText(defaultRunnerNames.de);
   });
 });
 
@@ -158,7 +160,7 @@ for (const [locale, width] of [
       deckIconFor(template.standardDeckId),
     );
     const selectedName = trigger.locator(".deckSlotName");
-    await expect(selectedName).toHaveText(template.name);
+    await expect(selectedName).toHaveText(defaultRunnerNames[locale]);
     await trigger.click();
     const menu = slot.getByRole("dialog");
     const standardHeading = menu.getByRole("button", {
@@ -196,7 +198,7 @@ for (const [locale, width] of [
     await expect(personalOption).toBeVisible();
     await personalHeading.click();
     await expect(personalOption).toBeHidden();
-    await expect(selectedName).toHaveText(template.name);
+    await expect(selectedName).toHaveText(defaultRunnerNames[locale]);
     await personalHeading.click();
     await personalOption.click();
     await expect(menu).toBeHidden();

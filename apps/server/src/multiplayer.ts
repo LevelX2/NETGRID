@@ -6595,7 +6595,11 @@ export class MultiplayerService {
 
   private payloadFor(record: StoredMatch, side: Side): SidePayload {
     const playerClockSnapshot = this.playerClockSnapshotFor(record);
-    const ownDeckGuideRef = ownDeckGuideRefFor(record, side);
+    const ownDeckGuideRef = assignedStandardDeckRef(record, side);
+    const opponent = opposite(side);
+    const aiOpponentStandardDeckId = this.isAiSide(record, opponent)
+      ? assignedStandardDeckRef(record, opponent)?.standardDeckId
+      : undefined;
     return buildSidePayload(record, side, {
       isAiSide: (candidateSide) => this.isAiSide(record, candidateSide),
       safeDisplayNameFor: (candidateSide) =>
@@ -6606,6 +6610,7 @@ export class MultiplayerService {
         resultSummaryFor(record, candidateSide, finalStateHash),
       retentionProtectionPayload: retentionProtectionPayload(record),
       ...(ownDeckGuideRef ? { ownDeckGuideRef } : {}),
+      ...(aiOpponentStandardDeckId ? { aiOpponentStandardDeckId } : {}),
       ...(playerClockSnapshot ? { playerClockSnapshot } : {}),
     });
   }
@@ -7708,7 +7713,7 @@ export class MultiplayerService {
   }
 }
 
-function ownDeckGuideRefFor(
+function assignedStandardDeckRef(
   record: StoredMatch,
   side: Side,
 ): StandardDeckGuideRef | undefined {
@@ -10142,6 +10147,7 @@ function matchResultSnapshotFor(
       identityKind: identityKindForSide(record, "runner"),
       agendaPoints: runnerAgendaPoints,
       matchPoints: runnerMatchPoints,
+      ...assignedStandardDeckRef(record, "runner"),
       ...(record.match.deckSetup.runner.deckName
         ? { deckName: record.match.deckSetup.runner.deckName }
         : {}),
@@ -10152,6 +10158,7 @@ function matchResultSnapshotFor(
       identityKind: identityKindForSide(record, "corp"),
       agendaPoints: corpAgendaPoints,
       matchPoints: corpMatchPoints,
+      ...assignedStandardDeckRef(record, "corp"),
       ...(record.match.deckSetup.corp.deckName
         ? { deckName: record.match.deckSetup.corp.deckName }
         : {}),

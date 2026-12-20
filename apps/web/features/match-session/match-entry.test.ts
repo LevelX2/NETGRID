@@ -176,6 +176,7 @@ function setup(useAccount = false) {
       csrfToken: accountBindingRef.current.csrfToken,
     },
     gameT,
+    locale: "de",
     displayName: "Alex",
     rememberDisplayName: io.rememberDisplayName,
     setupPreferencesStatus: "ready",

@@ -1620,6 +1620,7 @@
       "side": "Seite",
       "corp": "Korp",
       "standardDeck": "Standard-Deck",
+      "copySuggestion": "{name} Kopie",
       "copyName": "Name der Kopie",
       "guide": {
         "available": "Deck-Anleitung",
