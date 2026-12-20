@@ -5,6 +5,7 @@ import {
   createGameAfterSetup,
   getLegalActions,
   getPlayerView,
+  buildMatchPlayerOffer,
   hashState,
   replayEvents,
 } from "../../index";
@@ -725,6 +726,10 @@ describe("PRO019 rule-contract baseline utilities", () => {
         action.type === "start_run" && action.payload?.serverId === "r1",
     );
     expect(state.pendingChoice?.source).toContain("runner_spend_cap");
+    const stateView = getPlayerView(state, "runner");
+    for (const view of [stateView, buildMatchPlayerOffer(stateView)])
+      expect(view.pendingChoice?.sourceCardDefinitionId).toBe(OBFUSCATED);
+    expect(getPlayerView(state, "corp").pendingChoice).toBeUndefined();
     state = applyChoice(state, "runner", "spend_3");
     expect(state.run?.runCreditSpendCap?.announcedSpendCap).toBe(3);
     expect(state.run?.runCreditSpendCap?.spentDuringRun).toBe(0);

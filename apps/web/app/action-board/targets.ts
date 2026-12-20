@@ -247,7 +247,7 @@ export function installedIceActionTargetDetail(
     action.type === "install_card" &&
     action.payload?.selectedCardId !== undefined;
   let targetCardId =
-    action.type === "break_subroutine"
+    action.type === "break_subroutine" || action.type === "pump_breaker"
       ? action.payload?.iceId
       : action.payload?.targetCardId;
   if (installTarget) {

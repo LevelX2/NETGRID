@@ -45,6 +45,8 @@ import {
   iceCounterRepairMenuActions,
 } from "../actions/ice-counter-repair-selection";
 
+import { AmountActions } from "../actions/AmountActions";
+
 export function CardActionsPopover({
   card,
   actions,
@@ -82,9 +84,9 @@ export function CardActionsPopover({
     : availableActions;
   const entries = cardActionMenuEntries(menuActions);
   const active = entries.find(
-    (entry) => entry.kind !== "action" && entry.key === activeMenuKey,
+    (entry) => "key" in entry && entry.key === activeMenuKey,
   );
-  const submenu = active?.kind !== "action" ? active : undefined;
+  const submenu = active && "key" in active ? active : undefined;
   const runMenu = submenu?.kind === "run";
   const installMenu = submenu?.kind === "install";
   const heading = submenu
@@ -224,6 +226,18 @@ export function CardActionsPopover({
           </div>
         ) : null}
         {displayedEntries.map((entry, index) => {
+          if (entry.kind === "amount")
+            return (
+              <AmountActions
+                key={entry.options[0]!.action.actionId}
+                group={entry}
+                surface="menu"
+                card={card}
+                labelFor={actionLabelForAction}
+                onAction={onAction}
+                disabled={disabled}
+              />
+            );
           if (entry.kind !== "action")
             return (
               <button
