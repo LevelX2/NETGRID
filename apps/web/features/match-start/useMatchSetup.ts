@@ -53,7 +53,6 @@ import type { MatchStartStorageSettings } from "./match-start-storage";
 
 type MatchFormat = MatchFormatSelection;
 type MatchCardPool = ApiMatchCardPool;
-type AiDifficulty = "easy" | "normal" | "hard";
 type AiDeckPolicy =
   | "fixed"
   | "selected"
@@ -97,9 +96,6 @@ export function useMatchSetup({
     useState<MatchStartPlayerClockMinutes>(10);
   const [playerClockGraceSeconds, setPlayerClockGraceSeconds] =
     useState<MatchStartPlayerClockGraceSeconds>(10);
-  const [runnerDifficulty, setRunnerDifficulty] =
-    useState<AiDifficulty>("normal");
-  const [corpDifficulty, setCorpDifficulty] = useState<AiDifficulty>("normal");
   const [storedAiPolicy, setAiDeckPolicy] = useState<AiDeckPolicy>("selected");
   const [aiDecks, setAiDecks] = useState<AiDeckPair>();
   const aiDeckPolicy = matchAiDeckPolicy(playMode, storedAiPolicy, aiDecks);
@@ -249,8 +245,6 @@ export function useMatchSetup({
     setSeriesGamesPlanned(settings.seriesGamesPlanned);
     setMatchCardPool(settings.matchCardPool);
     setTraceRulesProfile(settings.traceRulesProfile);
-    setRunnerDifficulty(settings.runnerDifficulty);
-    setCorpDifficulty(settings.corpDifficulty);
     setAiDeckPolicy(settings.aiDeckPolicy);
     setAiDecks(settings.aiDecks);
     setTestSetupMode(settings.testSetupMode);
@@ -387,10 +381,6 @@ export function useMatchSetup({
     setPlayerClockMinutes,
     playerClockGraceSeconds,
     setPlayerClockGraceSeconds,
-    runnerDifficulty,
-    setRunnerDifficulty,
-    corpDifficulty,
-    setCorpDifficulty,
     setAiDeckPolicy,
     aiDecks,
     setAiDecks,

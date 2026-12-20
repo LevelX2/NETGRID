@@ -38,7 +38,7 @@ nur im laufenden Spiel zur Verfügung.
 - `features/decks/useStandardDeckCatalog.ts` lädt Standarddecks und Snapshots gemeinsam. Der zuletzt gestartete Abruf hat Vorrang.
 - `features/game-board/useBoardChoices.ts` gleicht die lokale Auswahl mit dem aktuellen Angebot ab. Bei einem Wechsel der Auswahl bleiben keine vorherigen Markierungen erhalten. `useBoardCardStyles.ts` berechnet die Größen für Hand, Rig, Zonen und Forts.
 - In `features/settings/` verwalten `useAudioPreferences`, `useCardPreferences`, `useActionCuePreferences` und `useGameplayPreferences` die jeweiligen Einstellungen einschließlich lokaler Speicherung.
-- `useMenuMusic` spielt nach der ersten Eingabe außerhalb des sichtbaren Spielbretts (auch bei gespeicherter Sitzung und in den Arbeitsbereichen) den Loop `beyond-the-firewall.ogg`. Die Gruppe `menuMusic` regelt ihn separat von Spielbeginn, Zugwechsel und Ergebnis. Das Audio-Labor bleibt frei von Hintergrundmusik.
+- `useMenuMusic` spielt nach der ersten Eingabe außerhalb des sichtbaren Spielbretts (auch bei gespeicherter Sitzung und in den Arbeitsbereichen) den Loop `beyond-the-firewall.ogg`. Die Gruppe `menuMusic` regelt ihn separat von Beitritt, Spielbeginn, Zugwechsel und Ergebnis. Die [Audiosteuerung](options-defaults.md#audio) wendet Gesamtlautstärke und Stummschaltung auf alle vier Gruppen an. Das Audio-Labor bleibt frei von Hintergrundmusik.
 
 ## Fachliche Zuständigkeiten und Ladegrenzen
 
@@ -1497,8 +1497,11 @@ Auf schmalen Displays dürfen Kopfzeilen und Lobby-Aktionen umbrechen.
 wechseln. Die Inhaltsraster öffentlicher Spiele sowie von Lobby und Lobby-Chat
 begrenzen ihre Spalte mit `minmax(0, 1fr)`, damit Teilnehmernamen und Eingaben
 die Panels nicht verbreitern oder über deren Rand schieben.
-In den Optionen können Titel und Schalter umbrechen. Die Auswahl der
-Ressourcenleiste steht bis 520 Pixel Fensterbreite unter ihrer Beschriftung.
+Die [Optionen](options-defaults.md#aufbau-und-bedienung) nutzen die Breite
+ihres Containers. Bis 820 Pixel stehen die Gruppen untereinander, bis
+560 Pixel verteilen sich die fünf Tabs auf zwei Zeilen. Die Pfeiltasten
+wechseln den Tab, Pos1 und Ende springen zum ersten und letzten Tab.
+Die Steuerelemente bleiben in der Lesereihenfolge per Tabulator erreichbar.
 
 ## Gemeinsame Gestaltung der Startseiten und Match-Ansichten
 
