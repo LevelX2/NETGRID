@@ -20,10 +20,17 @@ import type { AiSimulationAppliedActionCapture as Capture } from "../packages/ai
 // Local, synthetic G2 starts only. Historical scores and winners play no
 // part in either run. Standard uses no strategic evaluator in either run.
 const args = process.argv.slice(2);
-const handFlag = args.indexOf("--hand-at");
-if (handFlag >= 0)
-  assert(/^\d+$/.test(args[handFlag + 1] ?? ""), "corp_report:hand_index");
-const handAt = handFlag < 0 ? undefined : Number(args.splice(handFlag, 2)[1]);
+function readIndex(flag: string) {
+  const i = args.indexOf(flag);
+  if (i < 0) return;
+  assert(
+    /^\d+$/.test(args[i + 1] ?? "") && args.lastIndexOf(flag) === i,
+    "corp_report:invalid_index",
+  );
+  return Number(args.splice(i, 2)[1]);
+}
+const handAt = readIndex("--hand-at");
+const measuredAt = readIndex("--measured-at");
 const standard = args.at(-1) === "--standard";
 const fundedInstallations = args.at(-1) === "--funded-installations";
 const fundingPurposes =
@@ -31,8 +38,10 @@ const fundingPurposes =
 if (standard || fundingPurposes) args.pop();
 const [file, limit] = args;
 assert(
-  file && args.length <= 2,
-  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz> [actions] [--standard | --funding-purposes | --funded-installations] [--hand-at index]",
+  file &&
+    args.length <= 2 &&
+    (measuredAt === undefined || (!standard && !fundingPurposes)),
+  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz> [actions] [--standard | --funding-purposes | --funded-installations | --measured-at index] [--hand-at index]",
 );
 const bytes = readFileSync(file);
 const source = JSON.parse(
@@ -51,6 +60,11 @@ for (const key of [
     "corp_report:invalid_start",
   );
 const actions = limit === undefined ? maxActions : Number(limit);
+assert(
+  measuredAt === undefined ||
+    (Number.isSafeInteger(measuredAt) && measuredAt < actions),
+  "corp_report:measured_index",
+);
 assert(
   handAt === undefined ||
     (Number.isSafeInteger(handAt) && handAt >= 0 && handAt < actions),
@@ -76,6 +90,7 @@ function run(
   split: boolean,
   installations = false,
   focus?: number,
+  measure?: number,
 ) {
   let initial: Capture["stateBefore"] | undefined;
   let capture: Capture | undefined;
@@ -88,6 +103,7 @@ function run(
       : undefined
     : {
         ...G2_REFERENCE,
+        ...(measure !== undefined ? { measuredAt: measure } : {}),
         ...(split ? { fundingPurposes: true as const } : {}),
         ...(installations ? { fundedInstallations: true as const } : {}),
         ...(explain ? { explainDecisions: true as const } : {}),
@@ -154,12 +170,19 @@ function run(
   ]);
   return { control, game, batch, commands, initial, capture };
 }
-const baseline = run(false, fundingPurposes, fundedInstallations).control;
+const baseline = run(
+  false,
+  fundingPurposes,
+  fundedInstallations,
+  undefined,
+  measuredAt,
+).control;
 const { game, batch, control, commands, initial, capture } = run(
   true,
   fundingPurposes,
   fundedInstallations,
   handAt,
+  measuredAt,
 );
 assert.equal(control, baseline, "corp_report:decision_drift");
 const windows = explainCorpDecisions(batch);
@@ -293,6 +316,114 @@ function fundingComparison() {
   };
 }
 const comparison = fundingPurposes ? fundingComparison() : undefined;
+// This trial starts a new trajectory. Bind the input and the actual
+// command at the intervention, never compare later indices as pairs.
+function measuredComparison(index: number) {
+  const reference = run(true, false);
+  const prior = explainCorpDecisions(reference.batch);
+  const old = prior.find((w) => w.index === index);
+  const active = windows.find((w) => w.index === index);
+  const trial = active?.decision?.measuredTrial;
+  assert(
+    old?.decision &&
+      active?.decision &&
+      trial &&
+      windows.filter((w) => w.decision?.measuredTrial).length === 1,
+    "corp_report:measured_window",
+  );
+  const prefix = (b: CorpStrategyBatch, cmds: string[], g: typeof game) =>
+    hash([
+      cmds.slice(0, index),
+      g.actionSequence.slice(0, index).map((a) => a.stateHashAfter),
+      b.windows.filter((w) => w.index < index),
+    ]);
+  assert(
+    prefix(batch, commands, game) ===
+      prefix(reference.batch, reference.commands, reference.game),
+    "corp_report:measured_prefix",
+  );
+  const identity = (b: CorpStrategyBatch) => {
+    const w = b.windows.find((x) => x.index === index);
+    const c = w?.domain?.search.strategicChoice;
+    assert(
+      w && c?.values && w.observation && !c.block,
+      "corp_report:measured_input",
+    );
+    return hash([
+      b.offerDeck,
+      w.before,
+      w.intent,
+      w.features,
+      w.hand,
+      w.observation.legal,
+      w.observation.previews,
+      w.observation.scoring,
+      c.index,
+      c.version,
+      c.reference,
+      c.options,
+      c.bindings,
+      c.rejected,
+      c.values,
+    ]);
+  };
+  const input = identity(batch);
+  assert(
+    input === identity(reference.batch) &&
+      trial.from === old.decision.selected &&
+      old.decision.options[trial.from]!.binding.action ===
+        old.execution.action &&
+      old.execution.selection === "direct" &&
+      active.execution.selection === "direct",
+    "corp_report:measured_binding",
+  );
+  const changed = trial.target !== null;
+  if (changed) {
+    assert(
+      old.decision.reference === trial.from &&
+        active.decision.selected === trial.target &&
+        old.execution.action !== active.execution.action &&
+        commands[index] !== reference.commands[index] &&
+        old.execution.hash !== active.execution.hash,
+      "corp_report:measured_execution",
+    );
+  } else {
+    assert(
+      hash([
+        commands,
+        game.actionSequence.map((s) => s.stateHashAfter),
+        batch.positionReviews,
+        batch.study.agendaWindows,
+      ]) ===
+        hash([
+          reference.commands,
+          reference.game.actionSequence.map((s) => s.stateHashAfter),
+          reference.batch.positionReviews,
+          reference.batch.study.agendaWindows,
+        ]),
+      "corp_report:measured_keep",
+    );
+  }
+  const outcome = (g: typeof game) => ({
+    actions: g.actions,
+    termination: g.terminationKind,
+    points: g.finalAgendaPoints,
+    winner: g.winner,
+    finalHash: g.finalStateHash,
+  });
+  return {
+    index,
+    changed,
+    reason: trial.reason,
+    input,
+    referenceControl: reference.control,
+    referenceExecution: old.execution,
+    reference: outcome(reference.game),
+    experiment: outcome(game),
+  };
+}
+const measured =
+  measuredAt === undefined ? undefined : measuredComparison(measuredAt);
 // Compare the historical state hashes only after the current runs have
 // finished. The first deviation ends the shared historical prefix.
 function archiveComparison() {
@@ -333,6 +464,7 @@ const report = {
   termination: game.terminationKind,
   archive: archiveComparison(),
   ...(comparison ? { comparison } : {}),
+  ...(measured ? { measured } : {}),
   windows,
 };
 const markdown = renderCorpDecisions(report);
@@ -341,13 +473,15 @@ mkdirSync(parent, { recursive: true });
 const output = mkdtempSync(
   join(
     parent,
-    standard
-      ? "Corp-Standardwahl-"
-      : fundedInstallations
-        ? "Corp-Einbaufolgen-"
-        : fundingPurposes
-          ? "Corp-Geldauftraege-"
-          : "Corp-Planvergleich-",
+    measured
+      ? "Corp-Teilwahl-"
+      : standard
+        ? "Corp-Standardwahl-"
+        : fundedInstallations
+          ? "Corp-Einbaufolgen-"
+          : fundingPurposes
+            ? "Corp-Geldauftraege-"
+            : "Corp-Planvergleich-",
   ),
 );
 writeFileSync(join(output, "Entscheidungen.json"), JSON.stringify(report), {

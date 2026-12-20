@@ -258,6 +258,18 @@ Je bestätigter Ursache nur eine Änderung gegen dieselbe Referenz prüfen.
    Zustand danach verwenden. 2/208 gegen 43/98 prüfen. Zeitliche
    Machbarkeit allein genügt nicht als Schutznachweis.
 
+4. **Enthaltung und Unsicherheit trennen.** Die
+   [einmalige Teilwahl](corp-decision-diagnostics.md#einmalige-teilwahl-im-simulator)
+   prüft die Auswirkung eines einzelnen besseren Teilwerts. In zehn
+   gezielt gewählten Abschnitten gab es 18 gemischte Vergleiche und vier
+   eindeutige Wechsel. In allen vier Paaren blieb die Siegerseite gleich.
+   In 51/36 verliert die Corp durch die andere Wahl eine Agenda direkt
+   im nächsten Runner-Zug. In 10/20 ist dieselbe Agenda auf beiden
+   Wegen verloren. Vor einer Ausweitung zunächst die
+   [Voraussetzungen der Zugriffslage](corp-linear-evaluation.md#eine-bekannte-zugriffslage-hat-voraussetzungen)
+   gegen die tatsächliche öffentliche Folge prüfen. Diese Auswahl ist
+   keine Schätzung einer Siegquote.
+
 Bei fehlenden Verteidigungswegen die 20 Fälle mit dringlicher Gefahr und
 die 23 offenen Positions- oder Rez-Fragen aus der ICE-Prüfung als
 Diagnosevorrat nutzen. `corp.defend_servers` behält die ICE-Zuteilung.

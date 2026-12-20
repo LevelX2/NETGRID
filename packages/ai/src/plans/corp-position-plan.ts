@@ -5,6 +5,8 @@ import {
 } from "./corp-installation-review";
 import type { PlanSchedulerContext } from "./plan-scheduler";
 import { compareTurnEnds, preferEqualTurn } from "./corp-position-tie";
+import { compareMeasuredEndings, measuredTrial } from "./corp-measured-choice";
+import type { CorpStrategicInput } from "./corp-strategy-choice";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import {
   positionContinuation,
@@ -232,7 +234,10 @@ export class CorpPositionPlan {
     | undefined
     | { index: number; action: string; verdict?: Verdict; order?: Intent };
   readonly reviews: CorpPlanReview[] = [];
-  constructor(private readonly bind: boolean) {}
+  constructor(
+    private readonly bind: boolean,
+    private readonly measuredAt?: number,
+  ) {}
   private reopened = false;
   installation?: InstallationReview;
   inspect(
@@ -278,6 +283,8 @@ export class CorpPositionPlan {
     candidates: Candidate[],
     values: number[],
     fresh: number,
+    facts: CorpStrategicInput,
+    reference: number,
     resolveTies = false,
     scoring?: import("./corp-decision-observation").CorpDecisionObservation["scoring"],
   ) {
@@ -313,8 +320,20 @@ export class CorpPositionPlan {
       verdict.reason = "safer_tie";
     }
     if (scoring && verdict) scoring.continuation = verdict.reason;
-    const selected = verdict?.selected ?? fresh,
-      c = candidates[selected]!;
+    const incumbent = verdict?.selected ?? fresh;
+    const trial =
+      this.measuredAt === input.actionNumber
+        ? measuredTrial(
+            compareMeasuredEndings(facts, reference),
+            reference,
+            incumbent,
+            values,
+            candidates.map((c) => c.action.actionId),
+            !!this.pending,
+          )
+        : undefined;
+    const selected = trial?.target ?? incumbent;
+    const c = candidates[selected]!;
     const v = input.playerView;
     if (v.turnSerial === undefined) throw Error("corp_position:turn_missing");
     const proposed = complete
@@ -326,7 +345,7 @@ export class CorpPositionPlan {
       ...(verdict ? { verdict } : {}),
       ...(proposed ? { order: proposed } : {}),
     };
-    return selected;
+    return { selected, trial };
   }
   applied(
     input: AiDecisionInput,

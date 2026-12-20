@@ -23,7 +23,10 @@ import {
   type CorpStrategyExperiment,
 } from "../simulation";
 import { standardSnapshot } from "./rd-express.test-support";
-import { compareMeasuredEndings } from "./corp-decision-explanation";
+import {
+  compareMeasuredEndings,
+  measuredTrial,
+} from "../plans/corp-measured-choice";
 import { compareReserveCharges } from "./corp-reserve-comparison";
 import {
   simulateCorpProbe,
@@ -2013,6 +2016,119 @@ describe("Corp strategic offer comparison before commitment", () => {
       );
     },
   );
+  const measuredConfig = {
+    ...receipts,
+    earlyDefense: true,
+    defenseVariants: true,
+    planReview: true,
+    goalPressure: true,
+    explainDecisions: true,
+  } as const;
+  it("binds a measured trial to one reachable evaluation in the full experiment", () => {
+    for (const measuredAt of [
+      -1,
+      0.5,
+      NaN,
+      Number.MAX_SAFE_INTEGER + 1,
+      setup.maxActions,
+    ])
+      expect(() => run({ ...measuredConfig, measuredAt })).toThrow(
+        "corp_strategy:experiment_config",
+      );
+    for (const overrides of [
+      { fundingPurposes: true },
+      { actionIndex: 3 },
+      { continuation: "observe" },
+      { defenseVariants: undefined },
+    ] as const)
+      expect(() =>
+        run({
+          ...measuredConfig,
+          measuredAt: 3,
+          ...overrides,
+        } as CorpStrategyExperiment),
+      ).toThrow("corp_strategy:experiment_config");
+    expect(() => run({ ...measuredConfig, measuredAt: 4 })).toThrow(
+      "corp_measured:unavailable_choice",
+    );
+  });
+  it(
+    "switches only a strict measured leader at the exact index and confirms its original binding",
+    { timeout: 120000 },
+    () => {
+      const index = 51;
+      const decks = {
+        corp: deck("standard_corp_chrome_rush_bureau"),
+        runner: deck("standard_runner_blink_pressure_rig"),
+      };
+      const start = "corp-measured-trial-8";
+      const control = run(measuredConfig, start, decks, index + 2);
+      const trial = run(
+        { ...measuredConfig, measuredAt: index },
+        start,
+        decks,
+        index + 2,
+      );
+      const prefix = (r: typeof trial) =>
+        r.game.actionSequence
+          .slice(0, index)
+          .map((s) => [s.selectedActionId, s.stateHashAfter]);
+      expect(prefix(trial)).toEqual(prefix(control));
+      const [old, changed] = [control, trial].map(
+        (r) => explainCorpDecisions(r.batch).find((w) => w.index === index)!,
+      );
+      const c = control.choices.find((o) => o.index === index)!;
+      const active = trial.choices.filter((o) => o.measuredTrial);
+      expect(active).toHaveLength(1);
+      const t = active[0]!;
+      expect(t.index).toBe(index);
+      expect(t.options).toEqual(c.options);
+      expect(t.bindings).toEqual(c.bindings);
+      expect(t.values).toEqual(c.values);
+      expect(t.values!.every((s) => s === 0)).toBe(true);
+      expect(c.selected).toBe(c.reference);
+      expect(c.measuredTrial).toBeUndefined();
+      expect(t.measuredTrial).toEqual({
+        from: 2,
+        target: 1,
+        reason: "changed",
+      });
+      expect(t.selected).toBe(1);
+      expect(changed!.decision!.open).toEqual(old!.decision!.open);
+      const subset = changed!.decision!.measuredComparison!;
+      expect(subset).toMatchObject({ leaders: [1], referenceGap: 8 });
+      expect(subset).toEqual(old!.decision!.measuredComparison);
+      expect(old!.execution.command).toBe("install_card");
+      expect(changed!.execution.command).toBe("gain_credit");
+      expect(changed!.execution.action).toBe(c.bindings[1]!.action);
+      expect(changed!.execution.hash).not.toBe(old!.execution.hash);
+      expect(trial.batch.positionReviews?.some((r) => r.origin === index)).toBe(
+        false,
+      );
+      const ids = t.bindings.map((b) => b.action);
+      const decide = (s: typeof subset, actions = ids, pending = false) =>
+        measuredTrial(s, 2, 2, t.values!, actions, pending);
+      expect(decide(subset, ids, true).reason).toBe("pending_order");
+      expect(
+        decide(
+          subset,
+          ids.map(() => ids[2]!),
+        ).reason,
+      ).toBe("same_action");
+      if (subset.reason !== null) throw Error("expected comparable subset");
+      expect(decide({ ...subset, leaders: [1, 3] }).reason).toBe("tied_best");
+      expect(decide({ ...subset, referenceGap: 0 }).reason).toBe(
+        "reference_best",
+      );
+      expect(() => decide(subset, ids.slice(1))).toThrow(
+        "corp_measured:unexpected_reference",
+      );
+      t.measuredTrial!.target = 0;
+      expect(() => explainCorpDecisions(trial.batch)).toThrow(
+        "corp_explanation:measured_trial_binding",
+      );
+    },
+  );
   it(
     "reports only comparable measured endings without replacing an open incumbent",
     { timeout: 120000 },
@@ -2020,12 +2136,8 @@ describe("Corp strategic offer comparison before commitment", () => {
       const inputs: CorpStrategicInput[] = [];
       const trial = run(
         {
-          ...receipts,
-          earlyDefense: true,
-          defenseVariants: true,
-          planReview: true,
-          goalPressure: true,
-          explainDecisions: true,
+          ...measuredConfig,
+          measuredAt: 58,
           evaluate(input) {
             inputs.push(input);
             return evaluateDeterministicCorpStrategy(input);
@@ -2059,6 +2171,11 @@ describe("Corp strategic offer comparison before commitment", () => {
       expect(firstPair.wait).not.toHaveProperty("exposure");
       expect(firstPair.install.knowledge).toBe("known");
       expect(d.open.map((o) => o.option)).toEqual([0, 2]);
+      expect(d.measuredTrial).toEqual({
+        from: 2,
+        target: null,
+        reason: "open_reference",
+      });
       expect(d.reference).toBe(2);
       expect(d.selected).toBe(d.reference);
       expect(w.execution.action).toBe(d.options[d.selected]!.binding.action);

@@ -79,6 +79,8 @@ export type CorpStrategyExperiment =
       fundingPurposes?: true;
       /** Include all completed, owner-checked installations of the exact recipient. */
       fundedInstallations?: true;
+      /** One explicit simulator decision, after the ordinary full comparison. */
+      measuredAt?: number;
       planReview?: true;
       goalPressure?: true;
       evaluate: CorpStrategicEvaluator;
@@ -583,6 +585,7 @@ export function compareCorpStrategies(
       : null;
   const values = evaluated?.values ?? null;
   let selected = referenceIndex;
+  let trial: import("./corp-measured-choice").MeasuredTrial | undefined;
   if (values) {
     const best = Math.max(...values);
     if (values[referenceIndex] !== best) selected = values.indexOf(best);
@@ -595,7 +598,7 @@ export function compareCorpStrategies(
       };
     if (request.plan) {
       if (!outlooks) throw Error("corp_position:missing_comparison");
-      selected = request.plan.compare(
+      const compared = request.plan.compare(
         input,
         entries.map((x, i) => ({
           action: input.legalActions.find(
@@ -613,9 +616,13 @@ export function compareCorpStrategies(
         })),
         values,
         selected,
+        facts,
+        referenceIndex,
         request.resolveTies,
         observation?.scoring,
       );
+      selected = compared.selected;
+      trial = compared.trial;
     }
   }
   const chosen = entries[selected]!;
@@ -628,6 +635,7 @@ export function compareCorpStrategies(
       block,
       reference: referenceIndex,
       selected,
+      ...(trial ? { measuredTrial: trial } : {}),
       values,
       options: evaluated ? evaluated.options : facts.alternatives,
       ...(evaluated?.paths ? { paths: evaluated.paths } : {}),

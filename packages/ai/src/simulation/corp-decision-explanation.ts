@@ -1,6 +1,10 @@
 import type { CorpStrategyBatch } from "./corp-strategy-recorder";
 import type { CorpStrategicInput } from "../plans/corp-strategy-choice";
 import { explainCorpStrategy } from "../plans/corp-strategy-evaluation";
+import {
+  compareMeasuredEndings,
+  measuredTrial,
+} from "../plans/corp-measured-choice";
 import { explainCorpCredits } from "./corp-credit-follow-up";
 import {
   compareReserveCharges,
@@ -11,71 +15,6 @@ type Frame = CorpStrategyBatch["windows"][number];
 type Receipt = NonNullable<
   NonNullable<Frame["domain"]>["search"]["strategicChoice"]
 >;
-
-// A diagnostic from the frozen alternatives after execution. Keep the
-// original slots and the full context, including features that were
-// computed in the presence of the open offers. No fresh search or tie rule.
-export function compareMeasuredEndings(
-  input: CorpStrategicInput,
-  reference: number,
-) {
-  const group = input.alternatives;
-  if (!input.portfolio || !group.some((o) => o.outlook)) return null;
-  if (!group[reference] || group.some((o) => !o.outlook))
-    throw Error("corp_explanation:missing_outlook");
-  const measured = group.flatMap(({ outlook: p }, index) =>
-    p!.stop === "game_over" || (p!.stop === "turn_complete" && p!.after.attack)
-      ? [index]
-      : [],
-  );
-  if (measured.length < 2 || measured.length === group.length) return null;
-  const subset = measured.map((i) => group[i]!);
-  const first = subset[0]!.outlook!;
-  const excluded = group.flatMap((_, i) => (measured.includes(i) ? [] : [i]));
-  const metadata = {
-    measured,
-    excluded,
-    referenceCovered: measured.includes(reference),
-  };
-  const stopped = (reason: string) => ({ ...metadata, reason, scores: null });
-  if (group.some((o) => o.outlook!.limited)) return stopped("budget");
-  if (subset.some((o) => o.outlook!.stop === "game_over"))
-    return stopped("terminal_in_subset");
-  if (subset.some((o) => o.outlook!.after.free < 0))
-    return stopped("reserve_gap");
-  if (
-    group.some(
-      ({ outlook: p }) =>
-        p!.goalPressure !== first.goalPressure ||
-        p!.earlyDefense !== first.earlyDefense ||
-        JSON.stringify(p!.before) !== JSON.stringify(first.before),
-    )
-  )
-    throw Error("corp_explanation:inconsistent_context");
-  if (subset.some((o) => o.outlook!.after.window !== "measured"))
-    throw Error("corp_explanation:inconsistent_horizon");
-  const scores = explainCorpStrategy({ ...input, alternatives: subset }).map(
-    ({ value, components }, i) => {
-      if (
-        !Number.isFinite(value) ||
-        Object.values(components).reduce((a, b) => a + b, 0) !== value
-      )
-        throw Error("corp_explanation:subset_total");
-      return { option: measured[i]!, value, components };
-    },
-  );
-  const high = Math.max(...scores.map((s) => s.value));
-  const low = Math.min(...scores.map((s) => s.value));
-  const base = scores.find((s) => s.option === reference);
-  return {
-    ...metadata,
-    reason: null,
-    scores,
-    spread: high - low,
-    referenceGap: base ? high - base.value : null,
-    leaders: scores.filter((s) => s.value === high).map((s) => s.option),
-  };
-}
 
 type Preview = NonNullable<Frame["observation"]>["previews"][number];
 
@@ -360,6 +299,29 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
           .filter((c) => c.delta !== 0)
       : [];
   const expanded = explainComparedPaths(c, input, previews);
+  const measuredComparison =
+    input && open.length ? compareMeasuredEndings(input, c.reference) : null;
+  if (c.measuredTrial) {
+    if (!input || !scoring || !values || c.paths)
+      throw Error("corp_explanation:missing_measured_comparison");
+    // Outside a mixed group an ordinary continuation can still win after
+    // the tie check. Inside it, the full comparison must have abstained.
+    const expected = measuredTrial(
+      measuredComparison,
+      c.reference,
+      measuredComparison ? scoring.afterTie : c.selected,
+      values,
+      c.bindings.map((b) => b.action),
+      scoring.continuation !== undefined,
+    );
+    if (
+      expected.reason !== c.measuredTrial.reason ||
+      expected.target !== c.measuredTrial.target ||
+      expected.from !== c.measuredTrial.from ||
+      c.selected !== (expected.target ?? expected.from)
+    )
+      throw Error("corp_explanation:measured_trial_binding");
+  }
   return {
     block: c.block,
     evaluated: !!values,
@@ -370,8 +332,8 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
         ? compareReserveCharges(input, deterministic)
         : null,
     open,
-    measuredComparison:
-      input && open.length ? compareMeasuredEndings(input, c.reference) : null,
+    measuredComparison,
+    ...(c.measuredTrial ? { measuredTrial: c.measuredTrial } : {}),
     leaders,
     reference: c.reference,
     byValue: scoring?.byValue ?? null,
