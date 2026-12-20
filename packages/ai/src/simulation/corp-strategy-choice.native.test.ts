@@ -24,6 +24,7 @@ import {
 } from "../simulation";
 import { standardSnapshot } from "./rd-express.test-support";
 import { compareMeasuredEndings } from "./corp-decision-explanation";
+import { compareReserveCharges } from "./corp-reserve-comparison";
 import {
   simulateCorpProbe,
   type CorpProbeOpening,
@@ -1792,6 +1793,15 @@ describe("Corp strategic offer comparison before commitment", () => {
         (w) => w.index === index,
       )!;
       const paths = log.decision!.paths!;
+      const gap = log.decision!.reserve!;
+      expect(gap.rows).toHaveLength(7);
+      expect(gap.trials[0]!.values).toEqual(paths.map((p) => p.value));
+      expect(gap.trials[0]!.leaders).toEqual([0, 1, 2]);
+      for (const [i, row] of gap.rows.entries()) {
+        expect(row.penalty + row.otherFunding).toBe(
+          paths[i]!.contributions.funding,
+        );
+      }
       expect(paths.map((p) => p.value)).toEqual([9, 9, 9, 8, 8, 8, 8]);
       expect(paths.filter((p) => p.selected)).toHaveLength(1);
       expect(paths.filter((p) => p.retained).map((p) => p.slot)).toEqual([
@@ -1838,6 +1848,7 @@ describe("Corp strategic offer comparison before commitment", () => {
       const windows = explainCorpDecisions(changed.batch);
       const w = windows.find((a) => a.index === index)!;
       const selected = w.decision!.paths!.find((p) => p.selected)!;
+      expect(w.decision!.reserve).toEqual(gap);
       expect(selected).toMatchObject({
         additional: true,
         value: 11,
@@ -1988,6 +1999,7 @@ describe("Corp strategic offer comparison before commitment", () => {
       const w = explanation.find((x) => x.index === index)!;
       const d = w.decision!;
       const subset = d.measuredComparison!;
+      expect(d.reserve).toBeNull();
       expect(d.open.map((o) => o.option)).toEqual([0, 2]);
       expect(d.reference).toBe(2);
       expect(d.selected).toBe(d.reference);
@@ -2038,6 +2050,47 @@ describe("Corp strategic offer comparison before commitment", () => {
         ...first,
         outlook: { ...first.outlook!, limited: true },
       };
+      const cut = { ...input, alternatives: [limited, keep[1]!] };
+      expect(compareReserveCharges(cut, explainCorpStrategy(cut))).toBeNull();
+      // Algebra only. Hold two endings fixed and move the free balance
+      // one credit above/below a common target, without playing a move.
+      const fixed = {
+        ...input,
+        context: {
+          ...input.context,
+          intent: {
+            ...input.context.intent,
+            reserve: {
+              kind: "credits",
+              required: 5,
+              available: 4,
+              satisfied: false,
+            },
+          },
+        },
+        alternatives: [6, 3].map((free) => ({
+          ...first,
+          outlook: {
+            ...first.outlook!,
+            before: { ...first.outlook!.before, free: 4 },
+            after: { ...first.outlook!.after, free },
+          },
+        })),
+      };
+      const scores = explainCorpStrategy(fixed);
+      const charges = compareReserveCharges(fixed, scores)!;
+      expect(charges.rows.map((r) => r.penalty)).toEqual([3, -3]);
+      expect(charges.trials.map((t) => t.rate)).toEqual([3, 2, 1, 0]);
+      expect(charges.trials.map((t) => t.values)).toEqual(
+        [0, 1, 2, 3].map((n) => [scores[0]!.value - n, scores[1]!.value + n]),
+      );
+      expect(() => compareReserveCharges(fixed, scores.slice(1))).toThrow(
+        "corp_reserve:missing_score_or_outlook",
+      );
+      scores[0]!.value++;
+      expect(() => compareReserveCharges(fixed, scores)).toThrow(
+        "corp_reserve:score_total",
+      );
       expect(
         compareMeasuredEndings(
           { ...input, alternatives: [...open, limited, keep[1]!] },

@@ -7,6 +7,7 @@ import {
 import type { CorpStrategicContext, Frozen } from "./corp-strategic-offers";
 
 type Context = Frozen<CorpStrategicContext>;
+export const reserveShortfallCost = 3;
 type Board = Omit<PlayerView, "legalActions" | "publicEvents">;
 function threats(r: CorpAgendaWindowRisk) {
   if (r.knowledge !== "known") return null;
@@ -282,7 +283,8 @@ export function positionComponents(c: Context, b: Position, purpose = false) {
       ? -(r.terminal ? 90 : 0) -
         Math.round((matchPoint ? 22 : 13) * r.exposure + 9 * focused)
       : 0,
-    funding: 3 * liquidity - 3 * Math.max(0, reserve - b.free),
+    funding:
+      3 * liquidity - reserveShortfallCost * Math.max(0, reserve - b.free),
     resources:
       Math.min(
         purpose ? Math.max(0, 2 - reserve) : 10,

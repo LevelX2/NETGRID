@@ -2,6 +2,7 @@ import type { CorpStrategyBatch } from "./corp-strategy-recorder";
 import type { CorpStrategicInput } from "../plans/corp-strategy-choice";
 import { explainCorpStrategy } from "../plans/corp-strategy-evaluation";
 import { explainCorpCredits } from "./corp-credit-follow-up";
+import { compareReserveCharges } from "./corp-reserve-comparison";
 
 type Frame = CorpStrategyBatch["windows"][number];
 type Receipt = NonNullable<
@@ -206,8 +207,9 @@ function explainComparedPaths(
     )
       throw Error("corp_explanation:path_selection");
   }
-  const scores = explainCorpStrategy({ ...input, alternatives });
-  return slots.map(({ option, outlook, followUps }, i) => ({
+  const complete = { ...input, alternatives };
+  const scores = explainCorpStrategy(complete);
+  const pathsScored = slots.map(({ option, outlook, followUps }, i) => ({
     option,
     slot: i,
     additional: i >= n,
@@ -219,6 +221,10 @@ function explainComparedPaths(
     retained: paths.selected[option] === i,
     selected: c.selected === option && paths.selected[option] === i,
   }));
+  return {
+    paths: pathsScored,
+    reserve: compareReserveCharges(complete, scores),
+  };
 }
 
 function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
@@ -350,10 +356,16 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
           })
           .filter((c) => c.delta !== 0)
       : [];
+  const expanded = explainComparedPaths(c, input, previews);
   return {
     block: c.block,
     evaluated: !!values,
-    paths: explainComparedPaths(c, input, previews),
+    paths: expanded?.paths ?? null,
+    reserve: expanded
+      ? expanded.reserve
+      : input && deterministic
+        ? compareReserveCharges(input, deterministic)
+        : null,
     open,
     measuredComparison:
       input && open.length ? compareMeasuredEndings(input, c.reference) : null,

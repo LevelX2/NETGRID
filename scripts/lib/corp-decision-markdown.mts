@@ -536,6 +536,47 @@ function iceReview(quote: NonNullable<W["observation"]["requestedIce"]>) {
   ].join(" · ");
 }
 
+function showReserve(d: D, lines: string[]) {
+  const r = d.reserve;
+  if (!r || new Set(r.rows.map((o) => o.gap)).size === 1) return;
+  const column = (values: number[]) => values.map(signed).join(" | ");
+  const options = r.rows.map((_, i) => {
+    const p = d.paths?.[i];
+    return p ? "#" + p.option + " Weg " + i : "#" + i;
+  });
+  lines.push(
+    "",
+    "**Einfluss der strategischen Reserve**",
+    "",
+    "Ziel " +
+      r.required +
+      " Credits für `" +
+      r.strategy +
+      "`. Zuvor waren " +
+      r.before +
+      " frei. Zum Ziel fehlten " +
+      r.gapBefore +
+      " Credits. Die Rez-Kosten sind in den freien Mitteln bereits berücksichtigt.",
+    "",
+    "| Beitrag | " + options.join(" | ") + " |",
+    "| --- |" + options.map(() => " ---: |").join(""),
+    "| Gemeinsame Rez-Kosten | " + r.rows.map((x) => x.rez).join(" | ") + " |",
+    "| Frei am Zugende | " + r.rows.map((x) => x.free).join(" | ") + " |",
+    "| Lücke am Zugende | " + r.rows.map((x) => x.gap).join(" | ") + " |",
+    "| Veränderung des Lückenabzugs | " +
+      column(r.rows.map((x) => x.penalty)) +
+      " |",
+    "| Sonstige Finanzierung | " +
+      column(r.rows.map((x) => x.otherFunding)) +
+      " |",
+    ...r.trials.map(
+      (t) => "| Gesamt bei Abzug " + t.rate + " | " + column(t.values) + " |",
+    ),
+    "",
+    "Nachrechnung des linearen Werts bei unveränderten Folgen. Nur der Abzug je fehlendem Credit variiert. Der erste Gesamtwert gilt mit dem bisherigen Faktor. Weder die Vorschau noch der gespielte Zug wird neu gewählt.",
+  );
+}
+
 function details(w: W) {
   const d = w.decision;
   const lines = [
@@ -556,6 +597,7 @@ function details(w: W) {
   ];
   if (d) explainChoice(w, d, lines);
   if (d) explainInstallations(w, d, lines);
+  if (d) showReserve(d, lines);
   if (w.observation.projectedIce.length) {
     lines.push(
       "",
