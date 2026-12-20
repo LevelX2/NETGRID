@@ -262,6 +262,13 @@ einem temporären Datenroot:
 corepack pnpm smoke:windows-launcher
 ```
 
+Bei abweichenden Buildpfaden übernimmt der Test die Verzeichnisse über
+`--release` und `--installer-input`. Der Installerbuild übergibt beide
+Pfade direkt. Der Test setzt die freien Ports bei `initialize` mit
+`--web-port` und `--server-port` und prüft vor dem Start die erzeugten
+Ports und Adressen. Die Laufzeitkonfiguration überschreibt die entsprechenden
+Vorlagenwerte bei der Initialisierung.
+
 Der Test startet Server und Webclient ausschließlich über `NETGRID.exe`,
 prüft beide Healthflächen, beendet den Webprozess zweimal kontrolliert für den
 einmaligen Recoveryvertrag und fordert beim Server den stdin-Shutdown an.
