@@ -6,7 +6,12 @@ import {
 } from "./useGameplayPreferences";
 import { DEFAULT_SCALE_SETTINGS } from "./settings-model";
 import { parseScaleSettings } from "../cards/usePersistentCardScaleSettings";
-import { createProfilePreference } from "./profile-storage";
+import { parseAudioPreferences } from "./useAudioPreferences";
+import {
+  AUDIO_STORAGE_KEY,
+  BACKGROUND_MUTE_STORAGE_KEY,
+} from "../../lib/storage-keys";
+import { profileGroup, createProfilePreference } from "./profile-storage";
 
 const config = {
   key: "gameplay",
@@ -15,6 +20,39 @@ const config = {
   serialize: JSON.stringify,
 };
 describe("profile preferences", () => {
+  it("preserves profile audio levels and keeps background mute device-specific", async () => {
+    const initial = {
+      enabled: false,
+      volume: 0.73,
+      mix: { actions: 0, warnings: 0.88, music: 0.03, menuMusic: 0.67 },
+    };
+    const save = vi.fn(async (group: string, raw: string) => {
+      expect(isProfileOptions({ [group]: raw })).toBe(true);
+    });
+    const store = createProfilePreference(
+      {
+        key: AUDIO_STORAGE_KEY,
+        defaultValue: initial,
+        parse: parseAudioPreferences,
+        serialize: JSON.stringify,
+      },
+      { values: { audio: JSON.stringify(initial) }, save },
+      "audio",
+    );
+    expect(profileGroup(AUDIO_STORAGE_KEY)).toBe("audio");
+    expect(profileGroup(BACKGROUND_MUTE_STORAGE_KEY)).toBeUndefined();
+    expect(store.getSnapshot().value).toEqual(initial);
+    expect(save).not.toHaveBeenCalled();
+    store.update((v) => ({ ...v, enabled: true }));
+    store.update((v) => ({ ...v, volume: 0.19 }));
+    await vi.waitFor(() => expect(store.getSnapshot().loaded).toBe(true));
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(store.getSnapshot().value).toEqual({
+      ...initial,
+      enabled: true,
+      volume: 0.19,
+    });
+  });
   it("uses the playmat, floating hand, player bars and flexible forts and rig only for missing values", () => {
     expect(parseGameplayPreferences("{}")).toMatchObject({
       handPlacement: "desktop",

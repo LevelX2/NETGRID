@@ -240,7 +240,6 @@ describe("entering a match", () => {
         effectiveStartMatchFormat: "rules_match",
         effectiveAgendaTarget: 7,
         gameMode: "human_vs_human",
-        updateLocalAiPacingMode: vi.fn(),
         aiDeckPolicyUsesPrimaryDeckSlots: true,
         testSetupMode: false,
         useSecondaryDeckSlots: false,

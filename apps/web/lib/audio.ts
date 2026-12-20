@@ -24,11 +24,6 @@ export function seriesAudioOutcome(
   return result.series.viewerSeriesOutcome;
 }
 
-export function primeAudio(volume: number): void {
-  playActionCueSound("choice", volume);
-  void premiumAudioEngine.preloadImportant().catch(() => undefined);
-}
-
 export function audioContext(): AudioContext | null {
   const AudioCtor =
     window.AudioContext ??

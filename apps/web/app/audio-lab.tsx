@@ -29,8 +29,8 @@ export function AudioLab({
   const [damageAmount, setDamageAmount] = useState(1);
 
   const play = (cue: PremiumAudioCueKey) => {
-    if (!audioEnabled) return;
-    playPremiumAudioCue(cue, audioVolume, {
+    if (!audioEnabled || !audioVolume) return;
+    playPremiumAudioCue(cue, 1, {
       forceFallback,
       intensity: cue.startsWith("damage-") ? damageAmount : 1,
     });

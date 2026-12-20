@@ -1,5 +1,6 @@
 "use client";
 import { DEFAULT_RULES_FORMAT } from "@netgrid/shared";
+import { WEB_AI_LEVELS } from "./match-setup-form";
 import { useMatchSetup } from "../match-start/useMatchSetup";
 
 import { useEffect, useRef, useState } from "react";
@@ -82,10 +83,6 @@ export function useMatchSetupPreferences({
     setPlayerClockMinutes,
     playerClockGraceSeconds,
     setPlayerClockGraceSeconds,
-    runnerDifficulty,
-    setRunnerDifficulty,
-    corpDifficulty,
-    setCorpDifficulty,
     setAiDeckPolicy,
     aiDecks,
     setAiDecks,
@@ -161,8 +158,7 @@ export function useMatchSetupPreferences({
       playerClockMode,
       playerClockMinutes,
       playerClockGraceSeconds,
-      runnerDifficulty,
-      corpDifficulty,
+      ...WEB_AI_LEVELS,
       aiDeckPolicy,
       ...(aiDecks ? { aiDecks } : {}),
       testSetupMode,
@@ -195,8 +191,6 @@ export function useMatchSetupPreferences({
     playerClockMode,
     playerClockMinutes,
     playerClockGraceSeconds,
-    runnerDifficulty,
-    corpDifficulty,
     aiDeckPolicy,
     aiDecks,
     testSetupMode,
@@ -229,8 +223,7 @@ export function useMatchSetupPreferences({
       seriesGamesPlanned,
       matchCardPool,
       traceRulesProfile,
-      runnerDifficulty,
-      corpDifficulty,
+      ...WEB_AI_LEVELS,
       aiDeckPolicy,
       ...(aiDecks ? { aiDecks } : {}),
       countdownSeconds,
@@ -260,8 +253,6 @@ export function useMatchSetupPreferences({
     setSeriesGamesPlanned(2);
     setMatchCardPool("originalset");
     setTraceRulesProfile("modern_open");
-    setRunnerDifficulty("normal");
-    setCorpDifficulty("normal");
     setAiDeckPolicy("selected");
     setAiDecks(undefined);
     setCountdownSeconds(3);
@@ -336,8 +327,6 @@ export function useMatchSetupPreferences({
     setSeriesGamesPlanned(preferences.seriesGamesPlanned);
     setMatchCardPool(preferences.matchCardPool);
     setTraceRulesProfile(preferences.traceRulesProfile ?? "modern_open");
-    setRunnerDifficulty(preferences.runnerDifficulty);
-    setCorpDifficulty(preferences.corpDifficulty);
     setAiDeckPolicy(preferences.aiDeckPolicy);
     setAiDecks(preferences.aiDecks);
     setCountdownSeconds(preferences.countdownSeconds);
