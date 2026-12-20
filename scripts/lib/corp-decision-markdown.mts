@@ -559,6 +559,15 @@ function showAgendaWindows(w: W, lines: string[]) {
       )
         ? ["Die Schutzprüfung kann einen ICE-Effekt nicht berechnen."]
         : []),
+      ...(note?.inRunInstallers.map((card) =>
+        [
+          card.title,
+          card.source,
+          "Der Runner kann im Run ein Programm aus dem Stapel installieren. Die Wirkung auf den Zugriff ist offen.",
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      ) ?? []),
       ...(note?.effects.map((e) =>
         [e.active ? "Aktiv" : "Inaktiv", e.title, e.source, label(e.kind)]
           .filter(Boolean)
