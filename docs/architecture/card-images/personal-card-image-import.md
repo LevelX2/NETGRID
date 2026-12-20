@@ -6,15 +6,18 @@ Stand: 2026-12-20
 
 Unter **Optionen → Karten → Bilderpakete in diesem Browser** ein vollständiges
 privates IMG07-Paket als ZIP oder Paketordner auswählen und bestätigen.
-Unterstützt werden Originalset, Proteus und Classic. Die anderen Sets behalten
-ihre NETGRID-Bilder. Nur Bilder importieren, die man verwenden darf.
+Unterstützt werden Originalset, Proteus, Classic und Chrysalid Matrix.
+Die anderen Sets behalten ihre NETGRID-Bilder. Nur Bilder importieren,
+die man verwenden darf.
 
 Der [Web Worker](../../../apps/web/features/local-images/import.worker.ts)
 prüft Profil, Manifest, vollständige Druckkennungen und Katalogfingerabdruck.
-Für diese drei Sets entspricht die Reihenfolge der nummerierten `printingId`
-im Browsermanifest der Sammlernummer. Die CSV muss je Kennung hinsichtlich
-Set, Aktivierung, Pfad, Quellhash und Zuschnitt zum Manifest passen. Titel
-und weitere Beschriftungen der CSV werden nicht übernommen.
+Für diese Sets entspricht die Reihenfolge der nummerierten `printingId`
+im Browsermanifest der Sammlernummer. Bei Chrysalid Matrix folgen auf
+CM-C001 bis CM-C037 die Runner-Karten CM-R001 bis CM-R037.
+Die CSV muss je Kennung hinsichtlich Set, Aktivierung, Pfad, Quellhash und
+Zuschnitt zum Manifest passen. Titel und weitere Beschriftungen der CSV
+werden nicht übernommen.
 Nach der Bestätigung prüft der Worker pro Datei SHA-256, Format und Maße,
 wendet den optionalen Zuschnitt nach EXIF-Ausrichtung an und erzeugt WebP für
 `thumb`, `preview` und `full` ohne Hochskalieren. Das Limit je Paket beträgt
@@ -186,6 +189,7 @@ Quellverzeichnis erzeugt:
 corepack pnpm --filter @netgrid/card-images cli pack-template --profile originalset
 corepack pnpm --filter @netgrid/card-images cli pack-template --profile proteus
 corepack pnpm --filter @netgrid/card-images cli pack-template --profile classic
+corepack pnpm --filter @netgrid/card-images cli pack-template --profile chrysalid-matrix
 ```
 
 Standardpfade im Repository:

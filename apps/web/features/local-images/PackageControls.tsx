@@ -1,6 +1,7 @@
 "use client";
 import { useTranslations } from "use-intl/react";
 import {
+  useId,
   useSyncExternalStore,
   useRef,
   useState,
@@ -20,6 +21,7 @@ function Controls({
   library: NonNullable<ReturnType<typeof useLibrary>>;
 }) {
   const t = useTranslations("Settings.cardImages");
+  const formatHintId = useId();
   const zip = useRef<HTMLInputElement>(null),
     folder = useRef<HTMLInputElement>(null);
   const { job } = library;
@@ -106,10 +108,16 @@ function Controls({
           onChange={select}
         />
         {!busy && (
+          <span className="meta" id={formatHintId}>
+            {t("packFormat")}
+          </span>
+        )}
+        {!busy && (
           <div className="packageActions">
             <button
               className="button"
               type="button"
+              aria-describedby={formatHintId}
               onClick={() => zip.current?.click()}
             >
               {t("zip")}
@@ -117,6 +125,7 @@ function Controls({
             <button
               className="button"
               type="button"
+              aria-describedby={formatHintId}
               onClick={() => folder.current?.click()}
             >
               {t("folder")}
