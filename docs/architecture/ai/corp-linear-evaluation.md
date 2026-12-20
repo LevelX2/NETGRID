@@ -163,7 +163,31 @@ Die Merkmale dürfen Schwellen enthalten. Linear bleibt die Summe für feststehe
 
 **Zuerst an festen Angeboten nachrechnen.** Bei B/74, Index 203, erhalten drei Wege je 29 Punkte. Die Vorschau zeigt drei, drei und vier mögliche Punkte im nächsten eigenen Zug. Allein der versuchsweise Zusatz von drei je möglichem Punkt ergibt 38, 38 und 41. Die bisherige Wahl traf bereits den dritten Weg. Bei B/1, Index 68, bringen die beiden Reihenfolgen von Geld und Entwicklung dieselben Aussichten. Dort soll dieses Merkmal den Gleichstand erhalten.
 
-Über alle 501 vollständigen Aufrufe veränderte ein isolierter Zuschlag von drei je möglichem Punkt im nächsten Zug die Spitzengruppe sechsmal. In allen sechs blieb die B-Auswahl unter den Führenden. Ein pauschaler Zuschlag von drei für die Rolle Wertung änderte 98 Spitzengruppen. In 60 dieser Fälle zeigten alle Angebote dieselbe zusammengefasste Endstellung. Das ist eine Nachrechnung einzelner Terme auf gespeicherten B-Werten. Die obige neue Gesamtfunktion ist noch nicht erprobt.
+Über alle 501 vollständigen Aufrufe veränderte ein isolierter Zuschlag von drei je möglichem Punkt im nächsten Zug die Spitzengruppe sechsmal. In allen sechs blieb die B-Auswahl unter den Führenden. Ein pauschaler Zuschlag von drei für die Rolle Wertung änderte 98 Spitzengruppen. In 60 dieser Fälle zeigten alle Angebote dieselbe zusammengefasste Endstellung. Das ist eine Nachrechnung einzelner Terme auf gespeicherten B-Werten.
+
+**Erster vollständiger Entwurf auf festen Wegen.** Die
+[Nachrechnung](../../../packages/ai/src/simulation/corp-linear-comparison.ts)
+`corp-linear-endings-v1` verwendet die Tabelle oben für Wertung, Wirtschaft,
+Fort und Verteidigung. Sie ersetzt die Beiträge von B für diesen Vergleich
+vollständig. Die gewählte Fortsetzung jedes Einstiegs bleibt zunächst fest.
+Das früheste mögliche Siegfenster hat Vorrang, sonst zählt das früheste
+gewöhnliche Fenster mit dem höchsten dort erreichbaren Punktwert. Ein
+möglicher Siegzugriff kostet einmal 238 und viertelt den Bonus für einen
+eigenen möglichen Sieg. Die Exposition bleibt ungerundet.
+
+Von 479 vollständigen Aufrufen ohne offene Suchschlange liegen 404 im
+betrachteten Aufgabenumfang. Eine fehlerhafte frühere Archivprojektion
+entfällt. Bei 403 Aufrufen aus 72 Starts verbleiben 1.080 Wege. In 282
+Aufrufen ist auch der Ausgangswert messbar. 121 erlauben nur die
+Gegenüberstellung der Endwerte. Ohne zusätzliches Sparziel steht die
+bisher ausgeführte Wahl 16-mal außerhalb der Spitzengruppe. Bei 15 davon
+hatte sie in B zur Spitze gehört. Nur 16/235 und 78/65 liegen bei **jedem**
+gemeinsamen ganzzahligen Sparziel außerhalb der Spitze. Die Zahl
+eindeutiger Spitzen fällt ohne zusätzliches Sparziel von 188 auf 88.
+Der Entwurf verliert also auch Unterscheidungen. Der nächste Nachweis
+muss für geänderte und neu gleich bewertete Wege die Fortsetzung,
+die gebundene Wahl und den tatsächlich ausgeführten Befehl prüfen.
+Diese Entwicklungsauswertung belegt keine höhere Spielstärke.
 
 **Dann die Ursache jedes strittigen Vergleichs bestimmen.**
 

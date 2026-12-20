@@ -6,6 +6,7 @@ import {
   measuredTrial,
 } from "../plans/corp-measured-choice";
 import { explainCorpCredits } from "./corp-credit-follow-up";
+import { inspectLinearEndings } from "./corp-linear-comparison";
 import {
   compareReserveCharges,
   compareSearchEndings,
@@ -326,6 +327,7 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
     block: c.block,
     evaluated: !!values,
     paths: expanded?.paths ?? null,
+    linear: input && !expanded ? inspectLinearEndings(input) : null,
     reserve: expanded
       ? expanded.reserve
       : input && deterministic

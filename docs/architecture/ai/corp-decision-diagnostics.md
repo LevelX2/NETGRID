@@ -486,6 +486,34 @@ Angebot noch offen ist, kann die lokale Auswahl damit sichtbar werden.
 Sie enthält weder den gesonderten Beitrag für Fähigkeiten noch die
 zentrale Gleichstandsregel oder die Prüfung beim nächsten Klick.
 
+## Den linearen Entwurf mit festen Zugenden vergleichen
+
+`decision.linear` entsteht nach der Partie bei einem regulären
+Strategievergleich im Simulator mit Angebotsportfolio. Zusätzliche
+Einbaufolgen im selben Aufruf sind hier ausgenommen. Der
+[Entwurf](corp-linear-evaluation.md#erster-zahlenvorschlag) sieht nur
+Zielpunktzahl, Aufgabe, Ausführer und die schon festgelegten Stellungen.
+Eine nicht abgedeckte Aufgabe, offene Enden, Suchgrenzen, Partieende oder
+fehlende Zeitfenster lassen den gesamten Vergleich offen. Erst wenn
+alle Enden messbar sind, werden Beiträge und Spitzengruppe ausgegeben.
+Abstände bis 0,000000001 zählen beim Nachrechnen als Gleichstand.
+
+* `basic` enthält den gemeinsamen Rez-Preis in den freien Credits. Die
+  Geldbewertung sättigt sich bei zwei verbleibenden Credits.
+* `separate` behandelt ein vorhandenes strategisches Sparziel probeweise
+  als vollständig zusätzlichen Anspruch. Der Ursprung der Reserve muss vor
+  einer Übernahme belegt sein. Beide Rechnungen verändern nur den Preis
+  freier Mittel. Sie erzeugen keine zusätzliche Zahlung oder Wertungsfrist.
+* Mit `origin` sind die Komponenten jeder Zeile Veränderungen gegenüber
+  der gemeinsamen Ausgangslage. Fehlt nur diese Messung, gelten absolute
+  Endwerte. Zum Vergleich zweier Wege derselben Entscheidung fällt der
+  gemeinsame Ausgangswert weg. Einen absoluten Wert nie als Gewinn
+  gegenüber der Ausgangslage lesen.
+
+Die Diagnose verändert weder die gewählte Fortsetzung noch die
+Entscheidung. Die lokale Auswertung steht in
+`docs/Berichte/DOT-001/Linear/Bericht.md`.
+
 ## Wie stark die Strategie das Ansparen gewichtet
 
 Im privaten Bericht rechnet `decision.reserve` auf denselben bewerteten

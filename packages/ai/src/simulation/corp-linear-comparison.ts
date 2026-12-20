@@ -1,0 +1,184 @@
+import type { CorpStrategicInput } from "../plans/corp-strategy-choice";
+
+type Offer = Pick<
+  CorpStrategicInput["alternatives"][number],
+  "role" | "provider" | "outlook"
+>;
+type Board = NonNullable<Offer["outlook"]>["after"];
+type Measured = Board & {
+  horizon: NonNullable<Board["horizon"]>;
+  attack: NonNullable<Board["attack"]>;
+};
+const roles = new Set(["score", "remote", "defense", "economy"]);
+const schema = "corp-linear-endings-v1";
+
+function measured(b: Board): b is Measured {
+  return (
+    !!b.horizon &&
+    b.futureBudget &&
+    !!b.attack &&
+    b.window === "measured" &&
+    b.free >= 0
+  );
+}
+
+// At most one ordinary project. A winning window replaces both ordinary
+// bonuses. Use the earlier winning window before considering a later one.
+function opportunity(b: Measured, target: number) {
+  const { draws, nextPoints, secondPoints } = b.horizon;
+  const needed = target - b.points;
+  const next = draws >= 1 && b.nextTurn > 0;
+  const second = draws >= 2 && b.secondTurn > 0;
+  const urgency = draws <= 2;
+  const factor = b.attack.terminal ? 0.25 : 1;
+  if (next && nextPoints >= needed)
+    return {
+      kind: "win_next" as const,
+      timing: (urgency ? 94 : 52) * factor,
+      potential: 0,
+    };
+  if (second && secondPoints >= needed)
+    return {
+      kind: "win_second" as const,
+      timing: (urgency ? 48 : 24) * factor,
+      potential: 0,
+    };
+  if (next)
+    return { kind: "next" as const, timing: 14, potential: 3 * nextPoints };
+  if (second)
+    return { kind: "second" as const, timing: 6, potential: secondPoints };
+  return { kind: "none" as const, timing: 0, potential: 0 };
+}
+
+function value(b: Measured, target: number, extra: number) {
+  if (
+    ![
+      b.points,
+      b.runnerPoints,
+      b.free,
+      b.clicks,
+      b.overload,
+      b.nextTurn,
+      b.secondTurn,
+      b.horizon.draws,
+      b.horizon.nextPoints,
+      b.horizon.secondPoints,
+      b.attack.rez,
+      b.attack.maximum,
+    ].every((n) => Number.isSafeInteger(n) && n >= 0) ||
+    !Number.isFinite(b.attack.exposure) ||
+    b.attack.exposure < 0 ||
+    typeof b.attack.terminal !== "boolean"
+  )
+    throw Error("corp_linear:invalid_metric");
+  const { kind, timing, potential } = opportunity(b, target);
+  // Free already includes the common rez quote. Change only a distinct
+  // liquidity goal here, never the reachability of the recorded project.
+  const funds = b.free - extra;
+  const components = {
+    scored: b.points * 100 - b.runnerPoints * 110,
+    timing,
+    potential,
+    exposure: -(target - b.runnerPoints <= 2 ? 22 : 13) * b.attack.exposure,
+    threat: b.attack.terminal ? -238 : 0,
+    liquidity: Math.min(2, Math.max(0, funds)) - 6 * Math.max(0, -funds),
+    clicks: b.clicks * 3,
+    overload: -b.overload * 5,
+  };
+  if (!Object.values(components).every(Number.isFinite))
+    throw Error("corp_linear:invalid_metric");
+  return { kind, components };
+}
+
+// Post-game comparison of fixed endpoints. No access to the chosen command,
+// actual future, hidden cards or evaluator. Every role in a group must be
+// covered. A missing common origin permits end levels only, never a delta.
+export function compareLinearEndings(
+  target: number,
+  offers: readonly Offer[],
+  extra: number,
+) {
+  if (
+    !Number.isSafeInteger(target) ||
+    target <= 0 ||
+    !Number.isSafeInteger(extra) ||
+    extra < 0
+  )
+    throw Error("corp_linear:invalid_context");
+
+  const open = (
+    reason:
+      | "single"
+      | "outside_scope"
+      | "missing_outlook"
+      | "limited"
+      | "terminal"
+      | "incomplete"
+      | "missing_horizon",
+  ) => ({ schema, reason, extra, rows: null }) as const;
+  if (offers.length < 2) return open("single");
+  if (offers.some((o) => !roles.has(o.role) || !roles.has(o.provider)))
+    return open("outside_scope");
+
+  const before = offers[0]!.outlook?.before;
+  if (!before) return open("missing_outlook");
+  const ends: Measured[] = [];
+  for (const offer of offers) {
+    const o = offer.outlook;
+    if (!o) return open("missing_outlook");
+    if (
+      o.before !== before &&
+      JSON.stringify(o.before) !== JSON.stringify(before)
+    )
+      throw Error("corp_linear:mixed_origins");
+    if (o.limited) return open("limited");
+    const b = o.after;
+    if (
+      o.stop === "game_over" ||
+      b.points >= target ||
+      b.runnerPoints >= target
+    )
+      return open("terminal");
+    if (
+      o.stop !== "turn_complete" ||
+      !b.attack ||
+      b.window !== "measured" ||
+      b.free < 0
+    )
+      return open("incomplete");
+    if (!measured(b) || !b.horizon.draws) return open("missing_horizon");
+    ends.push(b);
+  }
+  const origin =
+    measured(before) && before.horizon.draws > 0
+      ? value(before, target, extra)
+      : null;
+  const rows = ends.map((end, index) => {
+    const { kind, components } = value(end, target, extra);
+    if (origin)
+      for (const key of Object.keys(components) as (keyof typeof components)[])
+        components[key] -= origin.components[key];
+    const total = Object.values(components).reduce((a, b) => a + b, 0);
+    return { index, kind, components, total };
+  });
+  const maximum = Math.max(...rows.map((row) => row.total));
+  const leaders = rows
+    .filter((row) => maximum - row.total <= 1e-9)
+    .map((row) => row.index);
+  return { schema, reason: null, extra, origin, rows, leaders } as const;
+}
+
+export function inspectLinearEndings(input: CorpStrategicInput) {
+  if (!input.portfolio) return null;
+  const { pointsToWin, intent } = input.context;
+  const required =
+    intent.reserve.kind === "credits" ? intent.reserve.required : 0;
+  const basic = compareLinearEndings(pointsToWin, input.alternatives, 0);
+  // The intent does not prove independence from the priced ICE. Show the
+  // two assumptions separately, without treating either one as a decision.
+  const separate =
+    basic.rows && required !== 0
+      ? compareLinearEndings(pointsToWin, input.alternatives, required)
+      : null;
+  return { basic, separate };
+}
