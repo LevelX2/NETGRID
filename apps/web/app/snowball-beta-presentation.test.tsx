@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -21,7 +22,6 @@ import {
 } from "./chronicle";
 import { boardCardActionLabel } from "./action-board-ui";
 import { actionPresentationText } from "../i18n/action-presentation";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -174,7 +174,7 @@ it.each(["de", "en", "fr"] as const)(
           for (const text of expected) {
             expect(items.map((i) => i.title).join(" ")).toContain(text);
             expect(
-              accessibleCreditMarkup(html).replace(/<[^>]*>/g, ""),
+              accessibleCreditText(html),
             ).toContain(text);
           }
           expect(html).not.toMatch(/Aktion ausgeführt|Auswahl aufgelöst/);

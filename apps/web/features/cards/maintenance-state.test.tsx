@@ -1,3 +1,4 @@
+import { markupElementTexts } from "../../test-utils/markup";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
@@ -225,7 +226,12 @@ describe.each(locales)("maintenance presentation in $locale", (language) => {
     const badge = markup.match(/<span class="costChip maintenance"[^>]*>([\s\S]*?)<\/span>/);
     expect(badge?.[0]).toContain(`aria-label="${language.cost}"`);
     expect(badge?.[0]).toContain("lucide-wrench");
-    expect(badge?.[1]?.replace(/<[^>]*>/g, "")).toBe("");
+    expect(
+      markupElementTexts(markup, "span", {
+        name: "class",
+        value: "costChip maintenance",
+      })[0],
+    ).toBe("");
     expect(markup).not.toContain("maintenanceSourceCardId");
   });
 
@@ -304,8 +310,12 @@ it("shows the number of overloaded sources without restoring the long text badge
       />
     </IntlProvider>,
   );
-  const badge = markup.match(/<span class="costChip maintenance"[^>]*>([\s\S]*?)<\/span>/);
-  expect(badge?.[1]?.replace(/<[^>]*>/g, "")).toBe("2");
+  expect(
+    markupElementTexts(markup, "span", {
+      name: "class",
+      value: "costChip maintenance",
+    })[0],
+  ).toBe("2");
   expect(markup).toContain('data-tooltip="Activate. Cost: Overload 2 sources"');
 });
 

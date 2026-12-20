@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
@@ -122,7 +123,7 @@ it.each(
               />
             </IntlProvider>,
           );
-          const text = html.replace(/<[^>]*>/g, "");
+          const text = markupText(html);
           expect(text).toContain(titles[1248]!.title);
           expect(text).not.toMatch(
             /missing|undefined|NaN|Aktion ausgeführt|Auswahl aufgelöst/,

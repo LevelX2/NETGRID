@@ -1,6 +1,6 @@
 import type { CardInstanceId, GameState } from "@netgrid/shared";
 import { runnerInstalledCardIds } from "./runner-installed-cards";
-import { definitionFor } from "../game/state/card-server-lookup";
+import { definitionFor, mustInstance } from "../game/state/card-server-lookup";
 import { cardCounter, setCardCounter } from "../game/state/turn-flags-counters";
 import { restrictedHostedCreditSourceForDefinition } from "../game/run/run-duration-payment";
 import { effectiveCardHasNormalizedSubtype } from "../ability-engine/card-implementation-modifiers";
@@ -87,8 +87,8 @@ export function applyRunnerStartCreditRefresh(
     clearSpent: boolean;
   },
 ): void {
-  if (entry.clearSpent)
-    delete state.cardInstances[entry.cardId]!.hostedCreditsSpentSinceRefresh;
+  const card = mustInstance(state.cardInstances, entry.cardId);
+  if (entry.clearSpent) delete card.hostedCreditsSpentSinceRefresh;
   if (entry.before !== entry.after)
     setCardCounter(state, entry.cardId, entry.counterType, entry.after);
 }

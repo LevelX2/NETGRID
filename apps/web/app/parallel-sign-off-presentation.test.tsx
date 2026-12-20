@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -136,7 +137,7 @@ it.each(["de", "en", "fr"] as const)(
                 />
               </IntlProvider>,
             );
-            const text = html.replace(/<[^>]*>/g, "");
+            const text = markupText(html);
             expect(text).toContain(cards[CARD]!.title);
             expect(text).not.toContain(cards[AGENDA]!.title);
             expect(text).not.toMatch(

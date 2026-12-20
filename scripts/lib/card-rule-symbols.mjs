@@ -77,15 +77,13 @@ export function trashSymbolSvg(x, y, size, { value } = {}) {
 }
 
 function simpleCostFragment(text) {
-  return (
-    text
-      .replace(
-        /\b(?:(?:an?|one|two|eine|zwei|0|X|[1-9]\d*)\s+(?:actions?|Aktion(?:en)?|credits?)|action|Aktion)\b/giu,
-        "",
-      )
-      .replace(/\b(?:pay|spend|bezahle|bezahlen|zahle|zahlen|and|und)\b/giu, "")
-      .replace(/[\s,+]/gu, "") === ""
-  );
+  // Consume the entire fragment as cost words and separators.
+  const token =
+    /[\s,+]+|\b(?:(?:an?|one|two|eine|zwei|0|X|[1-9]\d*)\s+(?:actions?|Aktion(?:en)?|credits?)|action|Aktion|pay|spend|bezahle|bezahlen|zahle|zahlen|and|und)\b/iuy;
+  while (token.lastIndex < text.length) {
+    if (!token.test(text)) return false;
+  }
+  return true;
 }
 
 const SELF_TRASH_TYPE_REFERENCES = {

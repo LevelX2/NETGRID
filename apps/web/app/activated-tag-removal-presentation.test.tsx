@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -102,7 +103,7 @@ it.each(["de", "en", "fr"] as const)(
               onFocusCard={() => {}}
             />,
           );
-          const text = html.replace(/<[^>]*>/g, "");
+          const text = markupText(html);
           expect(text).toContain("Danshi");
           expect(text).toMatch(
             { de: /getrasht/, en: /trashed/, fr: /effacé/ }[locale],

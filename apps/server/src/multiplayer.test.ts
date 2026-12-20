@@ -97,6 +97,7 @@ import {
   loadDeploymentConfig,
   redactSensitiveText,
   redactedJoinUrl,
+  trimTrailingSlash,
   type DeploymentConfig,
 } from "./internet-hardening";
 import {
@@ -1317,6 +1318,13 @@ describe("V1.0.9 private internet hardening", () => {
     });
   });
 
+  it("only trims trailing slashes from deployment URLs", () => {
+    const base = "https://netgrid.example";
+    const path = base + "/".repeat(50000) + "matches";
+    expect(trimTrailingSlash(path + "//")).toBe(path);
+    expect(trimTrailingSlash(base + "/".repeat(50000))).toBe(base);
+  });
+
   it("uses explicit REST CORS origins and keeps health redacted", async () => {
     const service = new MultiplayerService(new InMemoryMatchStorage(), {
       tokenSalt: "private-health-salt",
@@ -1342,6 +1350,20 @@ describe("V1.0.9 private internet hardening", () => {
       expect(preflight.headers.get("access-control-allow-methods")).toBe(
         "GET,POST,OPTIONS",
       );
+
+      expect(preflight.headers.get("access-control-allow-credentials")).toBe(
+        "true",
+      );
+      for (const origin of ["https://netgrid.example/path", "null", "*"]) {
+        const response = await fetch(`${baseUrl}/health`, {
+          headers: { origin },
+        });
+        expect(response.status).toBe(403);
+        expect(response.headers.has("access-control-allow-origin")).toBe(false);
+        expect(response.headers.has("access-control-allow-credentials")).toBe(
+          false,
+        );
+      }
 
       const denied = await fetch(`${baseUrl}/health`, {
         headers: { origin: "https://evil.example" },
@@ -2063,6 +2085,37 @@ describe("Backend 0.5 private storage maintenance", () => {
         /sessionToken|reconnectToken|joinToken|tokenHash|sha256:[a-f0-9]{64}|cardInstances|privateDeckSnapshots|privatePayload|decklist|game_state_json/i,
       );
     } finally {
+      await maintenance.handle.close();
+    }
+  });
+
+  it("limits trace activation errors to public codes", async () => {
+    const service = new MultiplayerService(new InMemoryMatchStorage());
+    const maintenance = await authenticatedMaintenanceServer(service);
+    const enable = vi.spyOn(service, "enableStorageMaintenanceAiDecisionTrace");
+    try {
+      for (const [failure, expected] of [
+        [new Error("ai_trace_match_has_no_ai"), "ai_trace_match_has_no_ai"],
+        [new Error("ai_trace_match_terminal"), "ai_trace_match_terminal"],
+        [new Error("private diagnostic"), "ai_trace_enable_failed"],
+        ["private diagnostic", "ai_trace_enable_failed"],
+      ] as const) {
+        enable.mockRejectedValueOnce(failure);
+        const response = await maintenance.request(
+          "/api/storage/maintenance/ai-decision-traces/matches/example/enable",
+          {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: "{}",
+          },
+        );
+        expect(response.status).toBe(409);
+        const payload = await response.json();
+        expect(payload).toMatchObject({ error: { code: expected } });
+        expect(JSON.stringify(payload)).not.toContain("private diagnostic");
+      }
+    } finally {
+      enable.mockRestore();
       await maintenance.handle.close();
     }
   });

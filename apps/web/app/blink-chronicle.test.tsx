@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import {
   applyAction,
@@ -190,10 +191,7 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        const rendered = html
-          .replace(/<[^>]*>/g, "")
-          .replace(/&#x27;/g, "'")
-          .replace(/&amp;/g, "&");
+        const rendered = markupText(html);
         expect(rendered.toLocaleLowerCase()).toContain(
           item.title.toLocaleLowerCase(),
         );

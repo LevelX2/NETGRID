@@ -1,3 +1,4 @@
+import { accessibleCreditText, markupText } from "../../test-utils/markup";
 import type { LegalAction } from "@netgrid/shared";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -8,7 +9,6 @@ import type { ChronicleItem } from "../../app/chronicle";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
-import { accessibleCreditMarkup } from "../../test-utils/credit-markup";
 import {
   CostChips,
   OverflowAwareActionButton,
@@ -38,14 +38,12 @@ const wording = {
   },
 };
 
-const visibleText = (html: string) => html.replace(/<[^>]*>/g, "");
-
 describe("credit amounts", () => {
   it("announces qualified amounts once with their original wording", () => {
     const text = "Pay 1 additional credit; 2 recurring credits.";
     const html = renderToStaticMarkup(<CreditText text={text} />);
-    expect(visibleText(accessibleCreditMarkup(html))).toBe(text);
-    expect(visibleText(html)).toBe("Pay 1 additional; 2 recurring.");
+    expect(accessibleCreditText(html)).toBe(text);
+    expect(markupText(html)).toBe("Pay 1 additional; 2 recurring.");
   });
   it.each([0, 1, 2, 12, 100, "X"])(
     "centres the complete amount %s in the black coin",
@@ -53,7 +51,7 @@ describe("credit amounts", () => {
       const html = renderToStaticMarkup(
         <CreditAmount amount={amount} label={`${amount} credits`} />,
       );
-      expect(visibleText(html)).toBe(String(amount));
+      expect(markupText(html)).toBe(String(amount));
       expect(html).toContain(`title="${amount} credits"`);
       expect(html).toContain(`aria-label="${amount} credits"`);
       expect(html).toContain('role="img"');
@@ -90,7 +88,7 @@ describe("credit amounts", () => {
     "only converts complete localized credit amounts: %s",
     (text, expected, count) => {
       const html = renderToStaticMarkup(<CreditText text={text} />);
-      expect(visibleText(html)).toBe(expected);
+      expect(markupText(html)).toBe(expected);
       expect(html.match(/data-credit-amount=/g) ?? []).toHaveLength(count);
     },
   );
@@ -137,7 +135,7 @@ describe.each(["de", "en", "fr"] as const)(
             onFocusCard={() => {}}
           />,
         );
-        const text = visibleText(html);
+        const text = markupText(html);
         expect(text).toContain("Remote 2: ");
         expect(text).not.toMatch(/credits?|crédits?/i);
         expect(html).toContain('data-credit-amount="2"');
@@ -179,7 +177,7 @@ describe.each(["de", "en", "fr"] as const)(
       );
       expect(html.match(/data-credit-amount=/g)).toHaveLength(1);
       expect(html).toContain('data-credit-amount="2"');
-      expect(visibleText(html)).toContain(title);
+      expect(markupText(html)).toContain(title);
     });
 
     it.each([
@@ -216,8 +214,8 @@ describe.each(["de", "en", "fr"] as const)(
       );
       expect(html).toContain('class="costActionIcon"');
       expect(html).not.toContain('class="creditCoin"');
-      expect(visibleText(html)).not.toMatch(/credits?|crédits?/i);
-      expect(visibleText(html).match(/12/g)).toHaveLength(1);
+      expect(markupText(html)).not.toMatch(/credits?|crédits?/i);
+      expect(markupText(html).match(/12/g)).toHaveLength(1);
       expect(action).toEqual(before);
     });
 

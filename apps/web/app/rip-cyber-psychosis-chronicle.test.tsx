@@ -1,3 +1,4 @@
+import { spacedMarkupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -31,12 +32,12 @@ it.each([
       const events = getPlayerView(actual, side).publicEvents.filter((e) => e.publicPayload.resolvedEffects?.some(
         (effect) => effect.reason?.startsWith("cyber_psychosis_"),
       ));
-      const html = renderToStaticMarkup(
+      const html = spacedMarkupText(renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <ChroniclePanel events={events} side={side} cardDetailsById={{}} cardPresentationsById={catalog}
             displayMode="text-card" detailMode="full" cardLanguage={locale} onFocusCard={() => {}} />
         </IntlProvider>,
-      ).replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ").replace(/&amp;/gu, "&").replace(/&#x27;/gu, "'");
+      ));
       expect(html).toContain(result);
       expect(html).not.toContain(f.cyber);
     }

@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -23,7 +24,6 @@ import {
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 
 vi.mock("react-dom", async (original) => ({
   ...(await original<typeof import("react-dom")>()),
@@ -138,7 +138,7 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          const text = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
+          const text = accessibleCreditText(html);
           expect(text).toContain(cards[CARD]!.title);
           expect(text).toContain(locale === "fr" ? "À distance 1" : "Remote 1");
           expect(text.includes(cards[BANK]!.title)).toBe(publicTarget);

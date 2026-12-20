@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -65,7 +66,7 @@ it.each([
       expect(render(f.outerPassed)).toContain(cards[thorns]!.title);
       expect(render(f.outerPassed)).toContain(activation);
       expect(render(hit)).toContain(cards[thorns]!.title);
-      expect(render(hit).replace(/<[^>]+>/g, "")).toContain(target);
+      expect(markupText(render(hit))).toContain(target);
       expect(render(hit)).toContain(amount);
     }
   },

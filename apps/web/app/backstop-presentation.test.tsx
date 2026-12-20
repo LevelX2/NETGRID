@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -94,7 +95,7 @@ it.each(["de", "en", "fr"] as const)(
           expect(event.publicPayload.cardDefinitionId).toBeUndefined();
         for (const cardLanguage of ["de", "en"] as const)
           for (const detailMode of ["simple", "full"] as const) {
-            const text = renderToStaticMarkup(
+            const text = markupText(renderToStaticMarkup(
               <IntlProvider
                 locale={locale}
                 messages={messages[locale]}
@@ -111,7 +112,7 @@ it.each(["de", "en", "fr"] as const)(
                   onFocusCard={() => {}}
                 />
               </IntlProvider>,
-            ).replace(/<[^>]*>/gu, "");
+            ));
             if (!named) expect(text).toContain("HQ");
             if (named)
               expect(text).toContain(
@@ -139,7 +140,7 @@ it.each(["de", "en", "fr"] as const)(
       const events = getPlayerView(replaced, side).publicEvents.slice(
         f.state.eventLog.length,
       );
-      const text = renderToStaticMarkup(
+      const text = markupText(renderToStaticMarkup(
         <IntlProvider
           locale={locale}
           messages={messages[locale]}
@@ -156,7 +157,7 @@ it.each(["de", "en", "fr"] as const)(
             onFocusCard={() => {}}
           />
         </IntlProvider>,
-      ).replace(/<[^>]*>/gu, "");
+      ));
       expect(text).toContain("Backstop");
       expect(text).not.toMatch(
         /undefined|Aktion ausgeführt|Action executed|Action exécutée/,

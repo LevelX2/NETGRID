@@ -1,3 +1,4 @@
+import { markupText } from "../../test-utils/markup";
 import { getPlayerView } from "../../../../packages/engine/src/index";
 import { exposed } from "../../../../tests/chrysalid-matrix/background-profiler/fixture";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -51,10 +52,10 @@ it.each(
         />
       </IntlProvider>,
     );
-    expect(html.replace(/<[^>]+>/gu, "").replace(/\s+/gu, " ")).toContain(
+    expect(markupText(html).replace(/\s+/gu, " ")).toContain(
       locale === "de" ? "Hintergrundanalyse" : "Background Profiler",
     );
-    expect(html.replace(/<[^>]+>/gu, "").replace(/\s+/gu, " ")).toContain(
+    expect(markupText(html).replace(/\s+/gu, " ")).toContain(
       {
         de: "verborgene Ressource Unterschlupf wurde exponiert",
         en: "hidden resource Bolt-Hole was exposed",

@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import {
   applyMatchActionOffer,
@@ -33,7 +34,6 @@ import { CardImagePreferenceContext } from "../cards/card-display-settings";
 import { CardActionsPopover } from "../cards/CardActionsPopover";
 import { LegalActionsPanel } from "../actions/LegalActionsPanel";
 import { ChroniclePanel } from "../chronicle/ChroniclePanel";
-import { accessibleCreditMarkup } from "../../test-utils/credit-markup";
 
 const buttons = vi.hoisted(() => vi.fn());
 vi.mock("../actions/ActionControls", async (original) => {
@@ -260,7 +260,7 @@ it.each(["native", "numbered"] as const)(
           expect(html).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|undefined|Chronicle\./,
           );
-          const text = accessibleCreditMarkup(html).replace(/<[^>]+>/g, "");
+          const text = accessibleCreditText(html);
           if (count === 2) {
             expect(text).toMatch(
               /\+2 (Entwicklungsmarker|advancement counters|marqueurs de développement)/,
@@ -335,7 +335,7 @@ it.each([1, 2])(
             />
           </IntlProvider>,
         );
-        const text = accessibleCreditMarkup(html).replace(/<[^>]+>/g, "");
+        const text = accessibleCreditText(html);
         expect(text).toMatch(
           new RegExp(`${copies * copies} (Credits?|credits?|crédits?)`),
         );

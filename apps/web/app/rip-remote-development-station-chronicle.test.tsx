@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -72,7 +73,7 @@ it.each([
     );
     for (const side of ["corp", "runner"] as const) {
       const render = (s: typeof overwritten) =>
-        renderToStaticMarkup(
+        markupText(renderToStaticMarkup(
           <IntlProvider locale={locale} messages={messages} timeZone="UTC">
             <ChroniclePanel
               events={getPlayerView(s, side).publicEvents.slice(-1)}
@@ -85,7 +86,7 @@ it.each([
               onFocusCard={() => {}}
             />
           </IntlProvider>,
-        ).replace(/<[^>]+>/g, "");
+        ));
       expect(render(overwritten)).toContain(cards[station]!.title);
       expect(render(overwritten)).toContain(old);
       expect(render(overwritten)).toContain(draw);
