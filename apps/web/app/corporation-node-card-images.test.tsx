@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { expectPrintedCardFaces } from "../test-utils/printed-card-face";
 import { fullCardImageCollections } from "@netgrid/runtime-data/browser-display-assets";
 import { validateFullCardImage } from "@netgrid/card-images/full-card-encoding";
@@ -287,15 +288,13 @@ describe("English old-set Nodes reuse existing artwork and frames", () => {
                     />
                   </IntlProvider>,
                 );
-                const visible = html.replace(/<[^>]*>/gu, "");
-                const title = renderToStaticMarkup(
-                  <>{entry.title[cardLanguage]}</>,
-                );
+                const visible = markupText(html);
+                const title = entry.title[cardLanguage];
                 if (publicName) expect(visible).toContain(title);
                 else
                   for (const name of [entry.title.de, entry.title.en])
                     expect(visible).not.toContain(
-                      renderToStaticMarkup(<>{name}</>),
+                      name,
                     );
                 if (event.type === "rez_card" && entry.cardId === 520) {
                   expect(visible).toMatch(/\b12\b/u);

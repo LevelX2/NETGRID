@@ -1,10 +1,10 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getLegalActions, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { createTranslator } from "use-intl/core";
 import { expect, it } from "vitest";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import {
   amount,
   apply,
@@ -62,8 +62,7 @@ it.each(["de", "en", "fr"] as const)(
     const linkPaid = amount(link, 1);
     for (const side of ["corp", "runner"] as const) {
       const render = (state: typeof opened) =>
-        accessibleCreditMarkup(
-          renderToStaticMarkup(
+        accessibleCreditText(renderToStaticMarkup(
             <IntlProvider
               locale={locale}
               messages={messages[locale]}
@@ -86,8 +85,7 @@ it.each(["de", "en", "fr"] as const)(
                 onFocusCard={() => {}}
               />
             </IntlProvider>,
-          ),
-        ).replace(/<[^>]*>/g, "");
+          ));
       expect(render(zeroBid)).toContain(presentations[1216]!.title);
       const allocationText = render(allocated);
       expect(allocationText).toContain(presentations[1216]!.title);
@@ -141,8 +139,7 @@ it.each(["de", "en", "fr"] as const)(
         side: "corp" | "runner",
         from: number,
       ) =>
-        accessibleCreditMarkup(
-          renderToStaticMarkup(
+        accessibleCreditText(renderToStaticMarkup(
             <IntlProvider
               locale={locale}
               messages={messages[locale]}
@@ -159,8 +156,7 @@ it.each(["de", "en", "fr"] as const)(
                 onFocusCard={() => {}}
               />
             </IntlProvider>,
-          ),
-        ).replace(/<[^>]*>/g, "");
+          ));
       for (const side of ["corp", "runner"] as const) {
         const installText = render(f.state, side, f.initial.eventLog.length);
         expect(installText).toContain(presentations[1216]!.title);
@@ -262,7 +258,7 @@ it.each(["de", "en", "fr"] as const)(
           />
         </IntlProvider>,
       );
-      const text = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
+      const text = accessibleCreditText(html);
       expect(text).toContain(
         translate("details.drawInstall_installed", {
           source: presentations[719]!.title,

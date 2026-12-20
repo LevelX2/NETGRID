@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../../test-utils/markup";
 import { getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import type { PublicGameEvent } from "@netgrid/shared";
@@ -15,7 +16,6 @@ import {
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
-import { accessibleCreditMarkup } from "../../test-utils/credit-markup";
 import { ChroniclePanel } from "./ChroniclePanel";
 import { compactTurnStartIncomeEntries } from "./turn-start-income";
 
@@ -99,7 +99,7 @@ it.each(["de", "en", "fr"] as const)(
           );
           expect(summary).toContain(`data-credit-amount="${blocked ? 4 : 6}"`);
           expect(
-            accessibleCreditMarkup(summary!).replace(/<[^>]*>/g, ""),
+            accessibleCreditText(summary!),
           ).toContain(
             translate("details.turnStartIncomeSummary", {
               source: presentations[cycles.CARD]!.title,
@@ -109,7 +109,7 @@ it.each(["de", "en", "fr"] as const)(
           );
           for (const item of effects)
             expect(
-              accessibleCreditMarkup(details!).replace(/<[^>]*>/g, ""),
+              accessibleCreditText(details!),
             ).toContain(item.title);
           expect(details!.match(/data-credit-amount="2"/g)).toHaveLength(
             blocked ? 2 : 3,
@@ -118,7 +118,7 @@ it.each(["de", "en", "fr"] as const)(
             /wählt den nächsten|chooses the next|choisit le prochain/u,
           );
           expect(
-            accessibleCreditMarkup(summary!).replace(/<[^>]*>/g, ""),
+            accessibleCreditText(summary!),
           ).toContain(
             formatChronicleEvent(events[1]!, side, {
               translate,

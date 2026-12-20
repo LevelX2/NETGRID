@@ -1,3 +1,4 @@
+import { markupAttributes, markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -57,12 +58,12 @@ it.each(["de", "en", "fr"] as const)(
         >
           <SparePartBoard view={view} selected={f.source} />
         </IntlProvider>,
-      ).replaceAll("&amp;", "&");
+      );
       const labels = [
         ...html.matchAll(
           /<button[^>]*data-spare-part="true"[^>]*>.*?<span class="actionButtonLabel">([^<]+)<\/span>/gs,
         ),
-      ].map((m) => m[1]);
+      ].map((m) => markupText(m[1]!));
       expect(new Set(labels).size).toBe(offers.length);
       for (const action of offers) {
         const target = boardCardActionLabel(
@@ -73,8 +74,8 @@ it.each(["de", "en", "fr"] as const)(
           "sparePart",
         );
         expect(labels).toContain(target);
-        expect(html).toContain(
-          `data-tooltip="${boardCardActionLabel(view, action, undefined, locale)}"`,
+        expect(markupAttributes(html, "button", "data-tooltip")).toContain(
+          boardCardActionLabel(view, action, undefined, locale),
         );
       }
     }
@@ -157,7 +158,7 @@ it.each(["de", "en", "fr"] as const)(
             </IntlProvider>,
           );
           expect(html).toContain("card-action-button");
-          expect(html.replaceAll("&amp;", "&")).toContain(label);
+          expect(markupText(html)).toContain(label);
         }
         state = prepareTrade(state, f.source, f.target);
         const snapshots = [state];
@@ -241,10 +242,7 @@ it.each(["de", "en", "fr"] as const)(
                 />
               </IntlProvider>,
             );
-            const text = html
-              .replace(/<[^>]*>/g, "")
-              .replaceAll("&#x27;", "'")
-              .replaceAll("&amp;", "&");
+            const text = markupText(html);
             for (const line of expected)
               expect(text).toContain(
                 line.replace(/\s(?:Credits?|credits?|crédits?)\b/g, ""),

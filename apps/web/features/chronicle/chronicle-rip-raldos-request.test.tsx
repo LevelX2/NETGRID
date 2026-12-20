@@ -1,5 +1,5 @@
+import { accessibleCreditText } from "../../test-utils/markup";
 import { formatCardTypeLine } from "../cards/card-text-lines";
-import { accessibleCreditMarkup } from "../../test-utils/credit-markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, hashState } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -117,10 +117,7 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        const visible = accessibleCreditMarkup(html)
-          .replace(/<[^>]*>/g, "")
-          .replace(/&#x27;/g, "'")
-          .replace(/&amp;/g, "&");
+        const visible = accessibleCreditText(html);
         expect(visible).toContain(
           t("hqOperationReviewOpened", { source, count: 4 }),
         );

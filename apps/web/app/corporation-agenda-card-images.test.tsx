@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { expectPrintedCardFaces } from "../test-utils/printed-card-face";
 import { fullCardImageCollections } from "@netgrid/runtime-data/browser-display-assets";
 import { validateFullCardImage } from "@netgrid/card-images/full-card-encoding";
@@ -60,7 +61,7 @@ function visibleChronicle(
 ) {
   const localizations = cards[entry.cardId]!.localizations;
   if (!localizations?.de) throw Error("Missing canonical agenda translation");
-  return renderToStaticMarkup(
+  return markupText(renderToStaticMarkup(
     <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
       <ChroniclePanel
         events={[event]}
@@ -79,7 +80,7 @@ function visibleChronicle(
         onFocusCard={() => {}}
       />
     </IntlProvider>,
-  ).replace(/<[^>]*>/gu, "");
+  ));
 }
 
 describe("English old-set Agendas reuse existing artwork and frames", () => {
@@ -332,15 +333,13 @@ describe("English old-set Agendas reuse existing artwork and frames", () => {
                       />
                     </IntlProvider>,
                   );
-                  const visible = html.replace(/<[^>]*>/gu, "");
-                  const title = renderToStaticMarkup(
-                    <>{entry.title[cardLanguage]}</>,
-                  );
+                  const visible = markupText(html);
+                  const title = entry.title[cardLanguage];
                   if (record.named) expect(visible).toContain(title);
                   else
                     for (const name of [entry.title.de, entry.title.en])
                       expect(visible).not.toContain(
-                        renderToStaticMarkup(<>{name}</>),
+                        name,
                       );
                   if (record.named && entry.cardId === 68)
                     expect(visible).toMatch(/\b7\b/u);
@@ -440,14 +439,12 @@ describe("English old-set Agendas reuse existing artwork and frames", () => {
                   language,
                   detail,
                 );
-                const title = renderToStaticMarkup(
-                  <>{entry.title[language]}</>,
-                );
+                const title = entry.title[language];
                 if (publiclyNamed) expect(visible).toContain(title);
                 else
                   for (const name of [entry.title.de, entry.title.en])
                     expect(visible).not.toContain(
-                      renderToStaticMarkup(<>{name}</>),
+                      name,
                     );
                 if (["steal", "score"].includes(record.result)) {
                   const points =

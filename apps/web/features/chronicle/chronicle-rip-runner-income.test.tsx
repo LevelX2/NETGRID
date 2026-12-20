@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import {
   createGameAfterSetup,
@@ -18,7 +19,6 @@ import {
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
-import { accessibleCreditMarkup } from "../../test-utils/credit-markup";
 import { ChroniclePanel } from "./ChroniclePanel";
 import {
   formatChronicleEffectItems,
@@ -154,10 +154,7 @@ describe("RIP runner income chronicle", () => {
                 />
               </IntlProvider>,
             );
-            const visible = accessibleCreditMarkup(html).replace(
-              /<[^>]*>/g,
-              "",
-            );
+            const visible = accessibleCreditText(html);
             expect(visible.split(result)).toHaveLength(2);
             expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
             expect(html.match(/data-credit-amount="\d+"/g)).toEqual([

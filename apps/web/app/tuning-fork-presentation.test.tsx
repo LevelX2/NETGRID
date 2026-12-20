@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -86,7 +87,7 @@ it.each(["de", "en", "fr"] as const)(
           />
         </IntlProvider>,
       );
-      const rendered = markup.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&");
+      const rendered = markupText(markup);
       for (const label of labels) expect(rendered).toContain(label);
       expect(markup.match(/role="menuitem"/g)).toHaveLength(7);
       expect(actions).toEqual(original);
@@ -149,14 +150,11 @@ it.each(["de", "en", "fr"] as const)(
           />
         </IntlProvider>,
       );
-      const rendered = html
+      const rendered = markupText(html
         .replace(
           /<span\b(?=[^>]*\brole="img")(?=[^>]*\bdata-credit-amount=)[^>]*\baria-label="([^"]*)"[^>]*>[\s\S]*?<\/span>/g,
           "$1",
-        )
-        .replace(/<[^>]*>/g, "")
-        .replace(/&#x27;/g, "\'")
-        .replace(/&amp;/g, "&");
+        ));
       for (const item of items) expect(rendered).toContain(item.title);
       expect(rendered).not.toMatch(
         /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,

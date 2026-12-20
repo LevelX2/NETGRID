@@ -1,3 +1,4 @@
+import { markupText } from "../../test-utils/markup";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
@@ -49,7 +50,7 @@ it.each(
         />
       </IntlProvider>,
     );
-    const text = html.replace(/<[^>]+>/gu, "").replace(/\s+/gu, " ");
+    const text = markupText(html).replace(/\s+/gu, " ");
     expect(text).toContain(
       locale === "de" ? "Club der Monatsbeta" : "Beta-of-the-Month Club",
     );

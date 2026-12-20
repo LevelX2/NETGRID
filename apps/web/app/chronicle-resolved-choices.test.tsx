@@ -1,3 +1,4 @@
+import { accessibleCreditText, markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import type { GameState, PublicGameEvent, Side } from "@netgrid/shared";
@@ -20,7 +21,6 @@ import * as toll from "../../../tests/maintenance-window/identification-please/f
 import * as tab from "../../../tests/maintenance-window/an-open-tab/fixture";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { chronicleEventProjectionPlan } from "./chronicle";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -67,10 +67,7 @@ function panel(
     </IntlProvider>,
   );
   const titles = [...html.matchAll(/<strong>([\s\S]*?)<\/strong>/g)].map((m) =>
-    accessibleCreditMarkup(m[1]!)
-      .replace(/<[^>]*>/g, "")
-      .replaceAll("&amp;", "&")
-      .replaceAll("&#x27;", "'"),
+    accessibleCreditText(m[1]!),
   );
   return { html, titles };
 }
@@ -332,10 +329,7 @@ it("reports the settled Toll receipt and R22 removal once and under their own pu
     for (const lang of languages)
       for (const mode of ["simple", "full"] as const) {
         const { html } = panel(events, side, lang, mode);
-        const text = accessibleCreditMarkup(html)
-          .replace(/<[^>]*>/g, "")
-          .replaceAll("&amp;", "&")
-          .replaceAll("&#x27;", "'");
+        const text = accessibleCreditText(html);
         const removal = lang.messages.Chronicle.details.runTagReceiptRemovalPaid.replace(
           "{source}", lang.cards[678]!.title,
         );
@@ -378,7 +372,7 @@ it("attributes tag avoidance to the trashed reaction and preserves the next copy
             );
           expect(titles.join(" ")).toContain(trash(guard));
           expect(
-            html.replace(/<[^>]*>/g, "").replaceAll("&#x27;", "'"),
+            markupText(html),
           ).not.toContain(trash(source));
           expect(html).not.toContain('data-credit-amount="0"');
           if (source === 734)

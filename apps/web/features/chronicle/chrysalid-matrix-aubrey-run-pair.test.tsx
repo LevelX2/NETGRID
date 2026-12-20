@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getLegalActions, getPlayerView, hashState } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -15,7 +16,6 @@ import { localizedActionButtonLabel } from "../../app/action-board/localized-lab
 import { actionPresentationText } from "../../i18n/action-presentation";
 import { chronicleTurnSideByEventId } from "./model/projection";
 import { ChroniclePanel } from "./ChroniclePanel";
-import { accessibleCreditMarkup } from "../../test-utils/credit-markup";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
@@ -98,10 +98,7 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        const visible = accessibleCreditMarkup(html)
-          .replace(/<[^>]*>/g, "")
-          .replace(/&#x27;/g, "'")
-          .replace(/&amp;/g, "&");
+        const visible = accessibleCreditText(html);
         const archives = t("server.archives");
         const server = secondSuccess ? archives : t("server.rd");
         expect(visible).toContain(
