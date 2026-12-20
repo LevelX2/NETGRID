@@ -134,6 +134,19 @@ const labels: Record<string, string> = {
   score_recipient_changed: "Wechsel des Wertungsprojekts",
   terminal_in_subset: "Spielende und reguläres Zugende getrennt prüfen",
   defense_recipient_changed: "Anderes ICE oder anderes Schutzziel",
+  no_card_target: "kein bestimmter Kartenempfänger",
+  prepare_operation: "Operation vorbereiten",
+  unconfirmed_step: "nächster Auftrag nicht eindeutig belegt",
+  further_income: "weiterer Geldklick",
+  different_step: "andere Handlung",
+  different_card: "andere Kartenkopie",
+  different_site: "gleiche Karte an anderem Ort",
+  unconfirmed_site: "Ort nicht eindeutig belegt",
+  target_action: "gebundene Zielaktion ausgeführt",
+  unknown_payment: "Zahlungswirkung nicht isolierbar",
+  no_payment: "keine Grundkosten in Credits",
+  covered_before: "Grundkosten bereits vorher gedeckt",
+  crossed_cost: "Geldklick deckte die zuvor fehlenden Grundkosten",
   continued: "Auftrag beibehalten",
   better_line: "Besserer Weg",
   safer_tie: "Sicherere Folge bei Gleichstand",
@@ -394,6 +407,37 @@ function details(w: W) {
     "",
   ];
   if (d) explainChoice(w, d, lines);
+  const credit = w.creditUse;
+  if (credit) {
+    const goal = credit.goal;
+    const next = credit.next;
+    const parts = [
+      "**Geldklick im gespielten Verlauf**",
+      goal &&
+        [label(goal.kind), goal.card, goal.site && label(goal.site)]
+          .filter(Boolean)
+          .join(" "),
+      credit.after === null
+        ? "kein unmittelbar folgender eigener Entscheidungspunkt belegt"
+        : "Kontostand " + credit.before + " → " + credit.after,
+      credit.target !== null && "Ziel " + credit.target,
+      credit.targetReached === null
+        ? null
+        : credit.targetReached
+          ? "Zielbetrag erreicht"
+          : "Zielbetrag offen",
+      next &&
+        "Aktion " +
+          next.index +
+          " " +
+          [label(next.command), next.source, next.site && label(next.site)]
+            .filter(Boolean)
+            .join(" "),
+      next && label(credit.followUp),
+      credit.affordability && label(credit.affordability),
+    ];
+    lines.push("", cell(parts.filter(Boolean).join(" · ")) + ".");
+  }
   for (const r of w.reviews)
     lines.push(
       "",

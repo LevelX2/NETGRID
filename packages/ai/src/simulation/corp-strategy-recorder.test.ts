@@ -8,6 +8,7 @@ import { observeAllocationValues } from "./corp-allocation-shadow";
 import { corpAllocationRequests } from "./corp-allocation-requests";
 import { corpPlanOffers } from "./corp-plan-offers";
 import { traceCorpCreditUses } from "./corp-credit-uses";
+import { explainCorpCredits } from "./corp-credit-follow-up";
 import { imperialGuardStudy } from "./corp-imperial-guard.test-support";
 import { openingLine } from "./corp-plan-binding.test-support";
 import { simulateCorpProbe } from "./corp-probe-opening.test-support";
@@ -909,6 +910,23 @@ describe("private strategic Corp observation", () => {
     expect(truncated.uses).toEqual(credit.uses);
     expect(truncated.after).toBeNull();
     expect(truncated.next).toBeNull();
+    expect(
+      explainCorpCredits({
+        ...batch,
+        windows: prior,
+        creditUses: [truncated],
+      }).get(credit.index),
+    ).toMatchObject({
+      targetReached: null,
+      followUp: "observation_boundary",
+      affordability: null,
+      next: null,
+    });
+    const altered = structuredClone(credit);
+    altered.after!.credits++;
+    expect(() =>
+      explainCorpCredits({ ...batch, creditUses: [altered] }),
+    ).toThrow("corp_credit:follow_up_pool");
     const stale = structuredClone(batch.study.agendaWindows);
     stale[i + 1]!.stateVersion++;
     expect(() => traceCorpCreditUses(batch.windows, stale)).toThrow(
@@ -947,6 +965,33 @@ describe("private strategic Corp observation", () => {
       expect(rows.some((t) => t.outcome === "unresolved")).toBe(false);
       if (name === "C1") {
         const uses = batches[0]!.creditUses;
+        const paid = explainCorpCredits(batches[0]!);
+        expect(paid.get(53)).toMatchObject({
+          purpose: "defense",
+          goal: { site: "hq" },
+          next: { site: "rd" },
+          followUp: "different_site",
+          affordability: null,
+        });
+        expect(paid.get(65)).toMatchObject({
+          purpose: "score",
+          target: 6,
+          after: 4,
+          targetReached: false,
+          followUp: "different_step",
+        });
+        expect(paid.get(79)).toMatchObject({
+          purpose: "prepare_operation",
+          target: 5,
+          targetReached: true,
+          followUp: "target_action",
+          affordability: "crossed_cost",
+        });
+        const exchanged = structuredClone(uses.find((x) => x.index === 79)!);
+        exchanged.next!.source = "different-copy";
+        expect(() =>
+          explainCorpCredits({ ...batches[0]!, creditUses: [exchanged] }),
+        ).toThrow("corp_credit:follow_up_step");
         const shared = uses.find((x) => x.index === 65)!;
         expect(shared.uses).toHaveLength(3);
         expect(new Set(shared.uses.map((u) => u.plan)).size).toBe(3);

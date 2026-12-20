@@ -1,6 +1,7 @@
 import type { CorpStrategyBatch } from "./corp-strategy-recorder";
 import type { CorpStrategicInput } from "../plans/corp-strategy-choice";
 import { explainCorpStrategy } from "../plans/corp-strategy-evaluation";
+import { explainCorpCredits } from "./corp-credit-follow-up";
 
 type Frame = CorpStrategyBatch["windows"][number];
 type Receipt = NonNullable<
@@ -204,6 +205,7 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
 export function explainCorpDecisions(batch: CorpStrategyBatch) {
   if (batch.windows.length !== batch.study.agendaWindows.length)
     throw Error("corp_explanation:window_count");
+  const credits = explainCorpCredits(batch);
   return batch.windows.map((w, k) => {
     const observation = w.observation;
     const applied = batch.study.agendaWindows[k]!;
@@ -274,6 +276,7 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
       version: applied.stateVersion,
       kind: w.kind,
       credits: w.features.corpCredits,
+      creditUse: credits.get(w.index) ?? null,
       clicks: w.features.clicks,
       observation,
       proposals,

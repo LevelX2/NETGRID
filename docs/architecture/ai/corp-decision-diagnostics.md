@@ -113,6 +113,25 @@ Ausgangskontext ist ein Datenfehler. Ein offener Weg kann weiterhin
 besser als jeder bekannte Weg sein. Die Beträge gelten nur für die
 aufgezeichneten Fortsetzungen.
 
+## Nachweis nach einem Geldklick
+
+`creditUse` verbindet den tatsächlich ausgeführten Grundgeldklick mit
+dem gebundenen Finanzierungsauftrag und dem unmittelbar folgenden
+eigenen Hauptfenster. Nur ein unmittelbar anschließendes Fenster im
+selben Zug bestätigt den neuen Kontostand. Bei einer dazwischenliegenden
+Choice, einem anderen aktiven Spieler oder einem abgeschnittenen Abschnitt
+bleibt er offen. Ein erneuter Geldklick ist kein Nachweis einer Zahlung.
+
+Für den Zielschritt zählen Kartenkopie, Befehl und gegebenenfalls Ort.
+Ein anderes Fort für dieselbe ICE-Kopie ist ein anderer Einsatz.
+`targetReached` bezeichnet den Zielbetrag. `followUp` beschreibt die
+ausgeführte Handlung. `affordability` trennt bereits gedeckte Grundkosten
+von einer Schwelle, die erst der bestätigte Geldklick überschritten hat.
+Fehlen eine eindeutige Kostenangabe oder frei vergleichbare Mittel, bleibt
+die Zahlungswirkung offen. Ein Einbau belegt keine spätere Aktivierung.
+Diese Felder entstehen nach der Ausführung und bleiben aus Bewertung
+und Trainingsmerkmalen heraus.
+
 ## Ein Geldklick für mehrere Zwecke
 
 Im privaten Simulator erweitert `fundingPurposes: true` den
