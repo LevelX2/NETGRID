@@ -2291,7 +2291,6 @@ function GamePage({
     leaveMatchLifecycle,
     recreateMatch,
     leaveMatch,
-    returnToSetupFromLobby,
     copyJoinLink,
     copyReconnectLink,
     discardLocalActiveSession,
@@ -2304,7 +2303,6 @@ function GamePage({
     feedback,
     transitions,
     session,
-    lobby,
     payload,
     closeSocket,
     setConnection,
@@ -3173,7 +3171,6 @@ function GamePage({
                 onLeaveMatch: leaveMatchLifecycle,
                 onRecreate: recreateMatch,
                 onDiscardLocal: leaveMatch,
-                onReturnToSetup: returnToSetupFromLobby,
                 onCopyJoinLink: copyJoinLink,
                 ...(session.reconnectToken ? { onReconnect: reconnect } : {}),
               }
