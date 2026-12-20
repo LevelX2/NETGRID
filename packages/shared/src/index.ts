@@ -532,6 +532,7 @@ export {
   isAccountMatchStatus,
   PLAYER_CLOCK_VISIBILITY_LEASE_MS,
   PLAYER_CLOCK_VISIBILITY_RENEW_MS,
+  MATCH_LEAVE_CLOSE_CODE,
   MATCH_CHAT_TEXT_LIMIT,
   MATCH_CHAT_HISTORY_LIMIT,
 } from "./api-contracts";
@@ -561,6 +562,8 @@ export type {
   ApiJoinMatchResponse,
   ApiLifecycleResultSummary,
   ApiLobbyChatMessage,
+  ApiMatchChatSystem,
+  ApiMatchChatEntry,
   ApiMatchChatMessage,
   ApiMatchChatRequest,
   ApiMatchChatUpdate,

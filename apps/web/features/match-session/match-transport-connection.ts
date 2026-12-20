@@ -1,4 +1,5 @@
 import {
+  MATCH_LEAVE_CLOSE_CODE,
   applyMatchChronicleDelta,
   type ApiLobbyPayload,
   type ApiServerMessage,
@@ -26,7 +27,7 @@ export type MatchTransportConnection = {
     payload: MatchActionSubmission,
     onAccepted?: () => void,
   ): boolean;
-  close(): void;
+  close(reason?: "leave"): void;
   dispose(): void;
 };
 
@@ -337,7 +338,7 @@ export function openMatchConnection(
       options.setActionPending(true);
       return true;
     },
-    close() {
+    close(reason) {
       if (disposed) return;
       disposed = true;
       joined = false;
@@ -345,7 +346,9 @@ export function openMatchConnection(
       clearPendingAction();
       options.setConnection("offline");
       settle();
-      socket.close();
+      if (reason === "leave" && latestState?.matchChatAvailable)
+        socket.close(MATCH_LEAVE_CLOSE_CODE);
+      else socket.close();
     },
     dispose() {
       disposed = true;

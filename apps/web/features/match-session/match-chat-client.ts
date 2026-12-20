@@ -42,7 +42,10 @@ export class MatchChatClient {
   snapshot = () => this.state;
   unread = () =>
     this.state.messages.filter(
-      (m) => m.side !== this.side && m.id > this.state.readThrough,
+      (m) =>
+        m.kind === "player" &&
+        m.side !== this.side &&
+        m.id > this.state.readThrough,
     ).length;
   private update(patch: Partial<ChatState>) {
     this.state = { ...this.state, ...patch };
@@ -84,7 +87,7 @@ export class MatchChatClient {
     }
     const { messages, awaiting } = this.state;
     const confirmed = (m: ApiMatchChatMessage) =>
-      m.side === this.side && m.clientId === awaiting;
+      m.kind === "player" && m.side === this.side && m.clientId === awaiting;
     if (update.kind === "history") {
       const delivered = update.messages.some(confirmed);
       this.update({
@@ -107,8 +110,13 @@ export class MatchChatClient {
         !messages.some(
           (m) =>
             m.id === message.id &&
-            m.side === message.side &&
-            m.clientId === message.clientId,
+            (m.kind === "player"
+              ? message.kind === "player" &&
+                m.side === message.side &&
+                m.clientId === message.clientId
+              : message.kind === "system" &&
+                m.event === message.event &&
+                m.sentAt === message.sentAt),
         ))
     )
       return this.sync();

@@ -54,6 +54,7 @@ import type {
   Side,
 } from "@netgrid/shared";
 import {
+  MATCH_LEAVE_CLOSE_CODE,
   buildMatchChronicleDelta,
   isApiUserErrorCode,
   isApiMatchCardPool as isMatchCardPool,
@@ -279,7 +280,14 @@ export type NetgridServerOptions = {
 };
 
 export class NetgridRealtimeServer {
-  private readonly chat = new MatchChat();
+  private readonly chat = new MatchChat((matchId, side, message) => {
+    const current = this.connection(matchId, side);
+    if (!current || this.socketContexts.get(current.socket) !== current.context) return;
+    send(current.socket, {
+      type: "match_chat",
+      payload: { kind: "message", matchId, side, message },
+    });
+  });
   private readonly hostTimers = new Map<string, ReturnType<typeof setTimeout>>();
   private stopWatchingLobbies?: () => void;
   private readonly connections = new Map<string, Map<Side, Connection>>();
@@ -679,6 +687,7 @@ export class NetgridRealtimeServer {
     if (message.type === "request_undo") {
       await this.handleUndo(
         context,
+        "undoRequested",
         this.service.requestUndo({
           matchId: context.matchId,
           side: context.side,
@@ -694,6 +703,7 @@ export class NetgridRealtimeServer {
     if (message.type === "accept_undo") {
       await this.handleUndo(
         context,
+        "undoAccepted",
         this.service.acceptUndo({
           matchId: context.matchId,
           side: context.side,
@@ -707,6 +717,7 @@ export class NetgridRealtimeServer {
     if (message.type === "decline_undo") {
       await this.handleUndo(
         context,
+        "undoDeclined",
         this.service.declineUndo({
           matchId: context.matchId,
           side: context.side,
@@ -782,13 +793,13 @@ export class NetgridRealtimeServer {
     }
     const result = this.chat.append(request.payload, side, access);
     if (!result) return reject();
-    const { message, fresh } = result;
+    const { message, peerMessage } = result;
     send(socket, {
       type: "match_chat",
       payload: { kind: "message", matchId, side, message },
     });
     if (
-      fresh &&
+      peerMessage &&
       peer &&
       access.peerAuthorized &&
       this.connection(matchId, other) === peer &&
@@ -796,7 +807,7 @@ export class NetgridRealtimeServer {
     ) {
       send(peer.socket, {
         type: "match_chat",
-        payload: { kind: "message", matchId, side: other, message },
+        payload: { kind: "message", matchId, side: other, message: peerMessage },
       });
     }
   }
@@ -889,6 +900,8 @@ export class NetgridRealtimeServer {
       type: "match_joined",
       payload: { matchId: payload.matchId, side: payload.side },
     });
+    if (!isLobbyPayload(connected) && connected.matchChatAvailable)
+      this.chat.connected(payload.matchId, payload.side);
     this.scheduleCountdownFromPayload(connected);
     await this.sendOpponentBootstrap(
       payload.matchId,
@@ -969,6 +982,7 @@ export class NetgridRealtimeServer {
 
   private async handleUndo(
     context: WsContext,
+    event: "undoRequested" | "undoAccepted" | "undoDeclined",
     operation: Promise<UndoResult>,
   ): Promise<void> {
     const result = await operation;
@@ -976,10 +990,19 @@ export class NetgridRealtimeServer {
     if (!result.ok) {
       sendUserError(actor?.socket, result.error);
       if (result.payload) this.sendState(actor?.socket, result.payload);
+      if (result.payload?.matchChatAvailable)
+        this.chat.system(context.matchId, { event: "undoUnavailable" }, context.side);
       return;
     }
     this.broadcastPayload(result.requesterPayload);
     this.broadcastPayload(result.opponentPayload);
+    if (result.requesterPayload.matchChatAvailable) {
+      const peer = result.requesterPayload.side === context.side
+        ? result.opponentPayload : result.requesterPayload;
+      const displayName = peer.opponentStatus.displayName;
+      if (!displayName) throw new Error("MATCH_CHAT_ACTOR_MISSING");
+      this.chat.system(context.matchId, { event, displayName });
+    }
   }
 
   private async handleLobbyOperation(
@@ -1099,7 +1122,19 @@ export class NetgridRealtimeServer {
       context.sessionToken,
       false,
     );
-    if ("error" in disconnected) return;
+    if ("error" in disconnected || this.connection(context.matchId, context.side))
+      return;
+    if (!isLobbyPayload(disconnected) && disconnected.matchChatAvailable) {
+      const access = await this.service.matchChatAccess(context);
+      if (this.connection(context.matchId, context.side)) return;
+      if (access)
+        this.chat.disconnected(
+          context.matchId,
+          context.side,
+          access.displayName,
+          code === MATCH_LEAVE_CLOSE_CODE,
+        );
+    }
     await this.sendOpponentBootstrap(context.matchId, opposite(context.side), {
       side: context.side,
       connected: false,
@@ -1164,6 +1199,7 @@ export class NetgridRealtimeServer {
     payload: ServicePayload,
     update: "full" | "action" = "full",
   ): void {
+    if (payload.matchStatus !== "active") this.chat.finish(payload.matchId);
     if (!socket || socket.readyState !== WebSocket.OPEN) return;
     if (isLobbyPayload(payload)) {
       this.chronicleCursors.delete(socket);
@@ -1172,9 +1208,16 @@ export class NetgridRealtimeServer {
     }
     const sidePayload = {
       ...payload,
+      ...(payload.matchChatAvailable && {
+        opponentStatus: {
+          ...payload.opponentStatus,
+          connected:
+            this.connection(payload.matchId, payload.opponentStatus.side)?.socket
+              .readyState === WebSocket.OPEN,
+        },
+      }),
       playerView: buildMatchPlayerOffer(payload.playerView),
     };
-    if (payload.matchStatus !== "active") this.chat.finish(payload.matchId);
     const previous = this.chronicleCursors.get(socket);
     const delta =
       update === "action" && previous
