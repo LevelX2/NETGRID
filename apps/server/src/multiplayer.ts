@@ -3097,7 +3097,13 @@ export class MultiplayerService {
   }
 
   async expireDisconnectedLobby(matchId: string) {
-    return this.withMatchLock(matchId, async () => {
+    return this.updateAdmission.runWhenOpen(() =>
+      this.expireAdmittedLobby(matchId),
+    );
+  }
+
+  private async expireAdmittedLobby(matchId: string) {
+    return this.withAdmittedMatchLock(matchId, async () => {
       const record = await this.mustLoad(matchId);
       if (
         !record ||
