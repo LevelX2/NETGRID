@@ -871,14 +871,18 @@ describe("shared HTTP and WebSocket view ordering", () => {
     expect(ui.common.setEntryTab).toHaveBeenCalledWith("play");
     expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.lobbyLeftInactive);
   });
-  it("explains a host timeout when returning the waiting player to setup", () => {
+  it.each([
+    ["host_timeout", de.Notices.lobbyHostTimedOut],
+    ["series_timeout", de.Notices.seriesWonByTimeout],
+    ["series_forfeit", de.Notices.seriesWonByForfeit],
+  ] as const)("explains %s when returning the waiting player to setup", (reason, message) => {
     const ui = setup();
     ui.sessionState.acceptView(
       {
         ...lobbyView(3),
         matchStatus: "cancelled",
         lifecycleResult: {
-          reason: "host_timeout",
+          reason,
           status: "cancelled",
           actorSide: session.side === "runner" ? "corp" : "runner",
           occurredAt: "2026-12-01T00:05:00Z",
@@ -887,7 +891,7 @@ describe("shared HTTP and WebSocket view ordering", () => {
       ui.sessionState.captureSession(),
     );
     ui.lifecycle.completeLobbyCancellation();
-    expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.lobbyHostTimedOut);
+    expect(ui.setNotice).toHaveBeenLastCalledWith(message);
     expect(ui.sessionRef.current).toBeNull();
   });
   it("returns to setup when the lobby cancellation arrives only over the socket", async () => {

@@ -159,11 +159,20 @@ export function StartLobbyPanel({
     lobby.matchStatus === "forfeited" ||
     lobby.matchStatus === "finished";
   const isHost = selfPlayer === "player_a";
+  const exitLabel = lobby.seriesJoinDeadline
+    ? t("forfeitSeries")
+    : isHost
+      ? t("cancelMatch")
+      : t("leaveLobby");
   const canUseReadiness = Boolean(
     start &&
     (lobby.matchStatus === "ready_check" || lobby.matchStatus === "countdown"),
   );
-  const canInvite = isHost && !lobby.isPublic && lobby.matchStatus === "pending";
+  const canInvite =
+    !lobby.seriesJoinDeadline &&
+    isHost &&
+    !lobby.isPublic &&
+    lobby.matchStatus === "pending";
   const opponentName =
     lobby.opponentStatus.displayName ??
     (opponent?.connected ? opponent.displayName : t("waitingForOpponent"));
@@ -211,8 +220,11 @@ export function StartLobbyPanel({
     const handle = window.setInterval(() => setCountdownNowMs(Date.now()), 120);
     return () => window.clearInterval(handle);
   }, [countdownActive, start?.countdownEndsAt]);
-  const hostNotice =
-    !isHost && lobby.hostReturnDeadline
+  const hostNotice = lobby.seriesJoinDeadline
+    ? t("seriesWaiting", {
+        time: formatLobbyTime(lobby.seriesJoinDeadline, locale),
+      })
+    : !isHost && lobby.hostReturnDeadline
       ? t("hostReturn", {
           time: formatLobbyTime(lobby.hostReturnDeadline, locale),
         })
@@ -257,7 +269,7 @@ export function StartLobbyPanel({
           data-testid={isHost ? "cancel-match" : "leave-lobby"}
         >
           <X size={15} aria-hidden="true" />
-          {isHost ? t("cancelMatch") : t("leaveLobby")}
+          {exitLabel}
         </button>
       </section>
     );
@@ -466,7 +478,7 @@ export function StartLobbyPanel({
                   data-testid={isHost ? "cancel-match" : "leave-lobby"}
                 >
                   <X size={15} />
-                  {isHost ? t("cancelMatch") : t("leaveLobby")}
+                  {exitLabel}
                 </button>
                 <span className="countdownText">
                   {countdownActive
@@ -535,19 +547,21 @@ export function StartLobbyPanel({
                 data-testid={isHost ? "cancel-match" : "leave-lobby"}
               >
                 <X size={15} />
-                {isHost ? t("cancelMatch") : t("leaveLobby")}
+                {exitLabel}
               </button>
             </div>
           )}
         </>
       ) : (
         <>
-          <p className="muted">
-            {lobby.pendingDeckHandshake?.presentation.code ===
-            "lobby_waiting_for_participant_deck"
-              ? t("waitingForParticipantDeck")
-              : t("preparing")}
-          </p>
+          {!lobby.seriesJoinDeadline && (
+            <p className="muted">
+              {lobby.pendingDeckHandshake?.presentation.code ===
+              "lobby_waiting_for_participant_deck"
+                ? t("waitingForParticipantDeck")
+                : t("preparing")}
+            </p>
+          )}
           <div className="lobbyActions">
             <button
               className="button dangerButton"
@@ -556,7 +570,7 @@ export function StartLobbyPanel({
               data-testid={isHost ? "cancel-match" : "leave-lobby"}
             >
               <X size={15} />
-              {isHost ? t("cancelMatch") : t("leaveLobby")}
+              {exitLabel}
             </button>
           </div>
         </>

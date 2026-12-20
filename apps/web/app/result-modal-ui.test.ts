@@ -126,9 +126,9 @@ describe("result modal UI helpers", () => {
     expect(retentionProtectionUi(true).title).not.toContain("aufheben");
   });
 
-  it("makes the start-screen path secondary when a next series game is available", () => {
+  it("requires confirmation to concede a series between games", () => {
     expect(resultExitButtonUi(true)).toMatchObject({
-      label: "Serie verlassen",
+      label: "Matchserie aufgeben",
       needsConfirmation: true,
     });
     expect(resultExitButtonUi(false)).toMatchObject({

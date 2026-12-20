@@ -899,7 +899,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
           result.getByRole("button", { name: "Nächstes Serienspiel" }),
         ).toHaveCount(0);
         await expect(
-          result.getByRole("button", { name: "Serie verlassen" }),
+          result.getByRole("button", { name: "Matchserie aufgeben" }),
         ).toHaveCount(0);
       }
     } finally {
@@ -907,7 +907,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     }
   });
 
-  test("bestätigt das Verlassen einer laufenden Matchserie im Ergebnisfenster", async ({
+  test("bestätigt die Serienaufgabe zwischen zwei Spielen für beide Seiten", async ({
     page,
     browser,
   }) => {
@@ -925,42 +925,105 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
         .click();
 
       const result = page.getByRole("dialog");
-      const leaveSeries = result.getByRole("button", { name: "Serie verlassen" });
+      const forfeitSeries = result.getByRole("button", {
+        name: "Matchserie aufgeben",
+      });
       const confirmation = page.getByRole("alertdialog", {
-        name: "Matchserie verlassen?",
+        name: "Matchserie aufgeben?",
       });
       await expect(
         result.getByRole("region", { name: "Spiel 1 von 2 · Matchpunkte" }),
       ).toBeVisible();
-      await leaveSeries.click();
+      await forfeitSeries.click();
       await expect(confirmation).toBeVisible();
       const cancel = confirmation.getByRole("button", { name: "Abbrechen" });
       await expect(cancel).toBeFocused();
       await cancel.click();
       await expect(confirmation).toBeHidden();
-      await expect(leaveSeries).toBeFocused();
+      await expect(forfeitSeries).toBeFocused();
       await expect(
         result.getByRole("region", { name: "Spiel 1 von 2 · Matchpunkte" }),
       ).toBeVisible();
 
-      await leaveSeries.click();
+      await forfeitSeries.click();
       await page.keyboard.press("Escape");
       await expect(confirmation).toBeHidden();
-      await expect(leaveSeries).toBeFocused();
+      await expect(forfeitSeries).toBeFocused();
 
       await page.reload();
       await expect(
-        result.getByRole("button", { name: "Nächstes Serienspiel", exact: true }),
+        result.getByRole("button", {
+          name: "Nächstes Serienspiel",
+          exact: true,
+        }),
       ).toBeVisible();
-      await leaveSeries.click();
-      await confirmation.getByRole("button", { name: "Serie verlassen" }).click();
-      await expect(page.getByTestId("setup-screen")).toBeVisible();
-      await expect(result).toBeHidden();
+      await forfeitSeries.click();
+      await confirmation
+        .getByRole("button", { name: "Matchserie aufgeben" })
+        .click();
+      for (const p of [page, joiner.page]) {
+        await expect(p.getByRole("dialog")).toContainText(
+          "Joiner V107 hat die Matchserie gewonnen.",
+        );
+        await expect(
+          p
+            .getByRole("dialog")
+            .getByRole("button", { name: "Nächstes Serienspiel" }),
+        ).toHaveCount(0);
+      }
       await page.reload();
       await expect(page.getByTestId("setup-screen")).toBeVisible();
       await expect(
         page.getByRole("button", { name: "Fortsetzen", exact: true }),
       ).toHaveCount(0);
+    } finally {
+      await joiner.context.close();
+    }
+  });
+
+  test("Serienaufgabe beendet das Warten im bereits geöffneten Folgespiel", async ({
+    page,
+    browser,
+  }) => {
+    const joiner = await newContextPage(browser, "desktop");
+    try {
+      const invite = await createHumanVsHumanSeriesLobby(page);
+      await joinHumanVsHumanLobby(joiner.page, invite);
+      await readyAndWaitForActive(page, joiner.page);
+      await page.getByRole("button", { name: "Aufgeben", exact: true }).click();
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: "Aktuelles Spiel aufgeben" })
+        .click();
+      await joiner.page
+        .getByRole("dialog")
+        .getByRole("button", { name: "Nächstes Serienspiel" })
+        .click();
+      const lobby = joiner.page.getByTestId("start-lobby");
+      await expect(lobby).toContainText("gewinnst du die Matchserie");
+      await expect(
+        lobby.getByRole("button", { name: "Matchserie aufgeben" }),
+      ).toBeVisible();
+      await expect(page.getByRole("dialog")).toContainText(
+        "Dein Gegenüber wartet",
+      );
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "Matchserie aufgeben" })
+        .click();
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: "Matchserie aufgeben" })
+        .click();
+      await expect(page.getByRole("dialog")).toContainText(
+        "Joiner V107 hat die Matchserie gewonnen.",
+      );
+      await expect(lobby).toBeHidden();
+      await expect(
+        joiner.page.getByText(
+          "Du hast die Matchserie gewonnen. Dein Gegenüber hat aufgegeben.",
+        ),
+      ).toBeVisible();
     } finally {
       await joiner.context.close();
     }

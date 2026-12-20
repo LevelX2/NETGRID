@@ -288,7 +288,10 @@ export class NetgridRealtimeServer {
       payload: { kind: "message", matchId, side, message },
     });
   });
-  private readonly hostTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  private readonly lobbyTimers = new Map<
+    string,
+    ReturnType<typeof setTimeout>
+  >();
   private stopWatchingLobbies?: () => void;
   private readonly connections = new Map<string, Map<Side, Connection>>();
   private readonly chronicleCursors = new WeakMap<
@@ -324,38 +327,59 @@ export class NetgridRealtimeServer {
     private readonly updates?: UpdateChannel,
   ) {}
 
-  private scheduleHostTimeout(matchId: string, deadline?: string): void {
-    const current = this.hostTimers.get(matchId);
+  private scheduleLobbyTimeout(
+    matchId: string,
+    deadline?: string,
+    seriesWait = false,
+  ): void {
+    const current = this.lobbyTimers.get(matchId);
     if (current) clearTimeout(current);
-    this.hostTimers.delete(matchId);
+    this.lobbyTimers.delete(matchId);
     if (!deadline || !this.stopWatchingLobbies) return;
     const timer = setTimeout(async () => {
-      if (this.hostTimers.get(matchId) !== timer) return;
-      if (this.service.hostReturnDelay(deadline) > 0) {
-        this.scheduleHostTimeout(matchId, deadline);
+      if (this.lobbyTimers.get(matchId) !== timer) return;
+      if (this.service.lobbyDeadlineDelay(deadline) > 0) {
+        this.scheduleLobbyTimeout(matchId, deadline, seriesWait);
         return;
       }
-      this.hostTimers.delete(matchId);
+      this.lobbyTimers.delete(matchId);
       try {
+        if (seriesWait) {
+          const { result, related } =
+            await this.service.expireSeriesWait(matchId);
+          this.broadcastLifecycle(result);
+          if (related) this.broadcastLifecycle(related);
+          return;
+        }
         const result = await this.service.expireDisconnectedLobby(matchId);
         if (result) this.broadcastLifecycle(result);
       } catch (error) {
-        console.error("lobby_host_timeout_failed", matchId, error instanceof Error ? error.name : "unknown");
+        console.error(
+          seriesWait ? "series_timeout_failed" : "lobby_host_timeout_failed",
+          matchId,
+          error instanceof Error ? error.name : "unknown",
+        );
       }
-    }, this.service.hostReturnDelay(deadline));
+    }, this.service.lobbyDeadlineDelay(deadline));
     timer.unref();
-    this.hostTimers.set(matchId, timer);
+    this.lobbyTimers.set(matchId, timer);
   }
 
   attach(server: Server): void {
-    this.stopWatchingLobbies = this.service.addPersistenceObserver(async ({ match }) => {
-      const { matchId, hostReturnDeadline } = match;
-      if (Boolean(hostReturnDeadline) !== this.hostTimers.has(matchId))
-        this.scheduleHostTimeout(matchId, hostReturnDeadline);
-    });
-    void this.service.listLobbyHostDeadlines().then((lobbies) => {
-      for (const { matchId, deadline } of lobbies)
-        this.scheduleHostTimeout(matchId, deadline);
+    this.stopWatchingLobbies = this.service.addPersistenceObserver(
+      async ({ match }) => {
+        const deadline = match.seriesJoinDeadline ?? match.hostReturnDeadline;
+        if (Boolean(deadline) !== this.lobbyTimers.has(match.matchId))
+          this.scheduleLobbyTimeout(
+            match.matchId,
+            deadline,
+            !!match.seriesJoinDeadline,
+          );
+      },
+    );
+    void this.service.listLobbyDeadlines().then((lobbies) => {
+      for (const { matchId, deadline, seriesWait } of lobbies)
+        this.scheduleLobbyTimeout(matchId, deadline, !!seriesWait);
     });
     this.wss = new WebSocketServer({
       server,
@@ -472,8 +496,8 @@ export class NetgridRealtimeServer {
   close(): Promise<void> {
     this.stopWatchingLobbies?.();
     delete this.stopWatchingLobbies;
-    for (const timer of this.hostTimers.values()) clearTimeout(timer);
-    this.hostTimers.clear();
+    for (const timer of this.lobbyTimers.values()) clearTimeout(timer);
+    this.lobbyTimers.clear();
     if (this.sessionCheck) clearInterval(this.sessionCheck);
     return new Promise((resolve) => {
       if (this.updates?.held()) {
@@ -5273,6 +5297,27 @@ async function routeHttp(
           return;
         const body = await readMatchUpdate(request);
         const side = body.side === "corp" ? "corp" : "runner";
+        if (body.scope === "between_games") {
+          const { result, related } = await service.forfeitBetweenGames(
+            matchId,
+            {
+              side,
+              sessionToken:
+                bearerToken(request) ??
+                (typeof body.sessionToken === "string"
+                  ? body.sessionToken
+                  : ""),
+            },
+          );
+          realtime.broadcastLifecycle(result);
+          if (related) realtime.broadcastLifecycle(related);
+          sendJson(
+            response,
+            result.ok ? 200 : 409,
+            localeNeutralServiceResult(result),
+          );
+          return;
+        }
         if (
           body.scope !== undefined &&
           body.scope !== "series" &&
@@ -5422,6 +5467,8 @@ async function routeHttp(
         });
         if (!("error" in next))
           realtime.detachSession(next.matchId, next.hostSide);
+        if (!("error" in next) && next.seriesJoinDeadline)
+          await realtime.refreshSide(matchId, side === "corp" ? "runner" : "corp");
         if (!("error" in next) && accountStatistics) {
           await accountStatistics.inheritMatchParticipants({
             sourceMatchId: matchId,
