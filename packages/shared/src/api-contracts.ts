@@ -430,7 +430,7 @@ export type ApiLifecycleResultSummary = {
     ApiMatchStatus,
     "cancelled" | "abandoned" | "forfeited" | "finished"
   >;
-  reason: "cancel" | "host_timeout" | "series_timeout" | "series_forfeit" | "leave" | "forfeit" | "time_expired";
+  reason: "cancel" | "host_timeout" | "series_timeout" | "series_abandoned" | "series_forfeit" | "leave" | "forfeit" | "time_expired";
   occurredAt: string;
   actorSide: Side;
   winnerSide?: Side;
@@ -584,6 +584,7 @@ export type ApiSidePayload = {
 export type ApiLobbyPayload = {
   matchId: string;
   seriesJoinDeadline?: string;
+  seriesWaitPaused?: true;
   hostReturnDeadline?: string;
   matchStatus: ApiMatchStatus;
   matchVersion: number;
@@ -667,6 +668,7 @@ export type ApiPlayerClockUpdate = {
 
 export type ApiCreateMatchResponse = {
   seriesJoinDeadline?: string;
+  seriesWaitPaused?: true;
   seriesGame?: NonNullable<ApiSidePayload["seriesGame"]>;
   cardOrders?: BoardCardOrders;
   opponentStatus: ApiOpponentStatus;
@@ -697,6 +699,7 @@ export type ApiCreateMatchResponse = {
 
 export type ApiJoinMatchResponse = {
   seriesJoinDeadline?: string;
+  seriesWaitPaused?: true;
   seriesGame?: NonNullable<ApiSidePayload["seriesGame"]>;
   previousLobbySide?: Side;
   cardOrders?: BoardCardOrders;

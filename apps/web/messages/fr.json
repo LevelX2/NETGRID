@@ -2895,6 +2895,7 @@
     "simulationCancelled": "Simulation annulée. Le dernier état réel du jeu reste visible ; aucun gagnant n'a été créé.",
     "lobbyCancelled": "Salon annulé.",
     "betweenGamesConfirm": "Votre adversaire gagne la série. Les résultats acquis restent valables. Les parties non jouées ne comptent pas.",
+    "seriesAbandoned": "La série se termine sans vainqueur. Les deux joueurs étaient hors ligne pendant cinq minutes. Les parties déjà jouées restent comptabilisées.",
     "seriesWonByTimeout": "Vous avez gagné la série. Votre adversaire n’a pas rejoint la partie suivante dans les cinq minutes.",
     "seriesWonByForfeit": "Vous avez gagné la série. Votre adversaire a abandonné.",
     "lobbyHostTimedOut": "Le salon a été fermé, car l’hôte n’est pas revenu dans les cinq minutes.",

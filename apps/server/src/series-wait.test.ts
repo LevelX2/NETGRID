@@ -35,7 +35,11 @@ async function startWait(service: MultiplayerService) {
   const next = await service.startNextSeriesGame(game.matchId, game.b);
   if ("error" in next) throw Error(next.error.code);
   expect(next.seriesJoinDeadline).toBeDefined();
-  return { ...game, next };
+  const waiter = (online: boolean) =>
+    service.setConnected(next.matchId, next.hostSide, next.hostSessionToken, online);
+  await waiter(true);
+  await service.setConnected(game.matchId, game.b.side, game.b.sessionToken, false);
+  return { ...game, next, waiter };
 }
 
 describe("series intermission", () => {
@@ -91,13 +95,8 @@ describe("series intermission", () => {
     const service = new MultiplayerService(new InMemoryMatchStorage(), {
       now: () => new Date(now).toISOString(),
     });
-    const { matchId, a, b } = await gameOne(service);
+    const { matchId, a, next } = await startWait(service);
     await service.setConnected(matchId, a.side, a.sessionToken, false);
-    await service.setConnected(matchId, b.side, b.sessionToken, false);
-    now += 60_000;
-    const next = await service.startNextSeriesGame(matchId, b);
-    if ("error" in next) throw Error(next.error.code);
-    await service.setConnected(matchId, b.side, b.sessionToken, false);
     expect(await service.listSeriesIntermissions()).toEqual([]);
     now += 300_000;
     await service.checkSeriesPause(matchId);
@@ -107,7 +106,74 @@ describe("series intermission", () => {
     ]);
   });
 
-  it("restores the joint offline deadline from SQLite and keeps only the played game in statistics", async () => {
+  it("stops the win timer on disconnect and counts from the last socket across both games", async () => {
+    let now = Date.now();
+    const service = new MultiplayerService(new InMemoryMatchStorage(), {
+      now: () => new Date(now).toISOString(),
+    });
+    const { matchId, a, next, waiter } = await startWait(service);
+    now += 240_000;
+    await waiter(false);
+    expect((await service.loadForTest(matchId))?.match.series?.waitingUntil).toBeUndefined();
+    now += 360_000;
+    await service.expireSeriesWait(next.matchId);
+    expect((await service.loadForTest(next.matchId))?.match.series?.offlineDeadline).toBeUndefined();
+    await service.setConnected(matchId, a.side, a.sessionToken, false);
+    now += 299_999;
+    await service.expireSeriesWait(next.matchId);
+    expect((await service.loadForTest(next.matchId))?.match.status).toBe("pending");
+    now++;
+    expect(await waiter(true)).toMatchObject({ error: { code: "series_finished" } });
+    expect(await service.startNextSeriesGame(matchId, a)).toMatchObject({
+      error: { code: "series_finished" },
+    });
+    await service.expireSeriesWait(next.matchId);
+    expect(await service.listRecentGameResults()).toMatchObject([
+      { decision: "both_offline", outcome: "no_winner", gamesPlayed: 1 },
+    ]);
+    expect(await service.listLobbyDeadlines()).toEqual([]);
+  });
+
+  it("restarts all five minutes on return and ignores old timers and duplicate presence", async () => {
+    let now = Date.now();
+    const service = new MultiplayerService(new InMemoryMatchStorage(), {
+      now: () => new Date(now).toISOString(),
+    });
+    const { matchId, a, next, waiter } = await startWait(service);
+    await service.setConnected(matchId, a.side, a.sessionToken, false);
+    now += 120_000;
+    await waiter(false);
+    now += 299_999;
+    await service.expireSeriesWait(next.matchId);
+    const deadline = new Date(now + 300_000).toISOString();
+    expect(await waiter(true)).toMatchObject({ seriesJoinDeadline: deadline });
+    now++;
+    await service.expireSeriesWait(next.matchId);
+    expect(await waiter(true)).toMatchObject({ seriesJoinDeadline: deadline });
+    now += 299_998;
+    await service.expireSeriesWait(next.matchId);
+    expect((await service.loadForTest(matchId))?.match.series?.waitingUntil).toBe(deadline);
+    now++;
+    await service.expireSeriesWait(next.matchId);
+    expect(await service.listRecentGameResults()).toMatchObject([
+      { decision: "no_show", outcome: "player_b", gamesPlayed: 1 },
+    ]);
+  });
+
+  it("lets the other player wait while the first is away and starts only when both arrive", async () => {
+    const service = new MultiplayerService(new InMemoryMatchStorage());
+    const { matchId, a, next, waiter } = await startWait(service);
+    await waiter(false);
+    const other = await service.startNextSeriesGame(matchId, a);
+    if ("error" in other) throw Error(other.error.code);
+    expect(other).toMatchObject({ matchId: next.matchId, matchStatus: "pending", seriesWaitPaused: true });
+    expect(await service.setConnected(next.matchId, other.hostSide, other.hostSessionToken, true))
+      .toMatchObject({ matchStatus: "pending", seriesJoinDeadline: expect.any(String) });
+    expect(await waiter(true)).toMatchObject({ matchStatus: "active" });
+    expect(await service.listLobbyDeadlines()).toEqual([]);
+  });
+
+  it.each([false, true])("restores joint offline time and single-game statistics from SQLite (next game reserved: %s)", async (reserved) => {
     const dir = mkdtempSync(join(tmpdir(), "netgrid-series-offline-"));
     let now = Date.parse("2026-12-01T10:00:00Z");
     const open = () =>
@@ -124,6 +190,7 @@ describe("series intermission", () => {
     try {
       const first = open();
       const { matchId, a, b } = await gameOne(first);
+      let pendingId: string | undefined;
       try {
         for (const slot of ["player_a", "player_b"] as const) {
           await stats.bindAuthenticatedParticipant({
@@ -147,7 +214,16 @@ describe("series intermission", () => {
         expect(await first.listSeriesIntermissions()).toEqual([
           { matchId, deadline: null },
         ]);
-        await first.setConnected(matchId, b.side, b.sessionToken, false);
+        if (reserved) {
+          const next = await first.startNextSeriesGame(matchId, b);
+          if ("error" in next) throw Error(next.error.code);
+          pendingId = next.matchId;
+          await first.setConnected(next.matchId, next.hostSide, next.hostSessionToken, true);
+          await first.setConnected(matchId, b.side, b.sessionToken, false);
+          await first.setConnected(next.matchId, next.hostSide, next.hostSessionToken, false);
+        } else {
+          await first.setConnected(matchId, b.side, b.sessionToken, false);
+        }
       } finally {
         first.closeStorage();
       }
@@ -162,9 +238,14 @@ describe("series intermission", () => {
         await new Promise<void>((resolve) =>
           handle.server.listen(0, "127.0.0.1", resolve),
         );
-        expect(await service.listSeriesIntermissions()).toEqual([
-          { matchId, deadline: "2026-12-01T10:07:00.000Z" },
-        ]);
+        const deadline = "2026-12-01T10:07:00.000Z";
+        if (pendingId) {
+          expect(await service.listLobbyDeadlines()).toEqual([
+            { matchId: pendingId, deadline, seriesWait: 1 },
+          ]);
+        } else {
+          expect(await service.listSeriesIntermissions()).toEqual([{ matchId, deadline }]);
+        }
         now += 119_999;
         await vi.advanceTimersByTimeAsync(119_999);
         expect((await service.loadForTest(matchId))!.match.series?.status).toBe(
@@ -176,6 +257,13 @@ describe("series intermission", () => {
         expect((await service.loadForTest(matchId))!.match.series?.status).toBe(
           "abandoned",
         );
+        if (pendingId) {
+          expect(await service.listLobbyDeadlines()).toEqual([]);
+          expect(await service.loadForTest(pendingId)).toMatchObject({
+            match: { status: "cancelled" },
+            lifecycleResult: { reason: "series_abandoned" },
+          });
+        }
         const recent = await service.listRecentGameResults();
         expect(recent).toMatchObject([
           {
@@ -248,7 +336,7 @@ describe("series intermission", () => {
     }
   });
 
-  it("uses the original deadline after SQLite restart, awards the waiting player and scores only played games", async () => {
+  it("requires a fresh connected wait after SQLite restart and scores only played games", async () => {
     const dir = mkdtempSync(join(tmpdir(), "netgrid-series-wait-"));
     let now = Date.parse("2026-12-01T10:00:00Z");
     const open = () =>
@@ -293,8 +381,16 @@ describe("series intermission", () => {
         await new Promise<void>((resolve) =>
           handle.server.listen(0, "127.0.0.1", resolve),
         );
-        now += 119_999;
-        await vi.advanceTimersByTimeAsync(119_999);
+        await vi.waitFor(async () => {
+          expect((await service.loadForTest(next.matchId))?.match.series?.offlineDeadline)
+            .toBe("2026-12-01T10:08:00.000Z");
+        });
+        now += 60_000;
+        await vi.advanceTimersByTimeAsync(60_000);
+        expect(await service.setConnected(next.matchId, next.hostSide, next.hostSessionToken, true))
+          .toMatchObject({ seriesJoinDeadline: "2026-12-01T10:09:00.000Z" });
+        now += 299_999;
+        await vi.advanceTimersByTimeAsync(299_999);
         expect(broadcast).not.toHaveBeenCalled();
         now++;
         expect(await service.startNextSeriesGame(matchId, a)).toMatchObject({

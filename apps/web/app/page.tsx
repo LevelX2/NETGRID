@@ -2328,6 +2328,7 @@ function GamePage({
       lobby.lifecycleResult &&
       (lobby.lifecycleResult.actorSide !== lobby.side ||
         lobby.lifecycleResult.reason === "series_forfeit" ||
+        lobby.lifecycleResult.reason === "series_abandoned" ||
         lobby.lifecycleResult.reason === "series_timeout")
     )
       completeLobbyCancellation();

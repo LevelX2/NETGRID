@@ -93,6 +93,10 @@ export function matchLifecycle({
       return;
     returnToMatchCreation();
     const reason = view.lifecycleResult?.reason;
+    if (reason === "series_abandoned") {
+      setNotice(noticeT("seriesAbandoned"));
+      return view;
+    }
     if (reason === "series_timeout" || reason === "series_forfeit") {
       setNotice(
         noticeT(
@@ -233,7 +237,7 @@ export function matchLifecycle({
 
   const cancelMatchLifecycle = async () => {
     const { view } = sessionState.getSnapshot();
-    if (view && !("playerView" in view) && view.seriesJoinDeadline) {
+    if (view && !("playerView" in view) && (view.seriesJoinDeadline || view.seriesWaitPaused)) {
       setConfirmationDialog({
         title: noticeT("forfeitSeriesTitle"),
         message: noticeT("betweenGamesConfirm"),
