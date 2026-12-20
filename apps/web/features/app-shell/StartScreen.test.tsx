@@ -25,7 +25,6 @@ const lobby: NonNullable<Props["lobbyProps"]> = {
   onLeaveMatch: noop,
   onRecreate: noop,
   onDiscardLocal: noop,
-  onReturnToSetup: noop,
   onCopyJoinLink: noop,
 };
 const defaults: Props = {
@@ -215,6 +214,25 @@ describe("start screen", () => {
       expect(html).toContain(t.withdrawReady);
       expect(html).not.toContain(t.connection.offline);
     }
+    const host = screen({ lobbyProps: joinedLobby });
+    const guest = screen({
+      lobbyProps: {
+        ...joinedLobby,
+        lobby: {
+          ...joinedLobby.lobby,
+          side: "runner",
+          opponentStatus: { side: "corp", displayName: "Host", connected: true },
+        },
+      },
+    });
+    for (const html of [host, guest]) {
+      expect(html).not.toContain("Zurück zur Auswahl");
+      expect(html).toContain('data-testid="ready-toggle"');
+    }
+    expect(host).toContain('data-testid="cancel-match"');
+    expect(host).not.toContain('data-testid="leave-lobby"');
+    expect(guest).toContain('data-testid="leave-lobby"');
+    expect(guest).not.toContain('data-testid="cancel-match"');
     const joined = screen({ entryTab: "games", lobbyProps: joinedLobby });
     expect(joined).toContain("Ada ist beigetreten");
     expect(joined).toContain("games-visible");

@@ -285,10 +285,18 @@ export type ApiAdminInvitation = {
 
 export type ApiInvitationAction = "block" | "unblock" | "delete";
 
-export type ApiAccountActivePublicMatchIds = {
-  schemaVersion: "netgrid-account-active-public-match-ids-v1";
+export type ApiAccountActiveMatch = Pick<
+  ApiPublicMatchListEntry,
+  "matchId" | "matchMode" | "participantNames" | "updatedAt"
+> & {
+  status: "active";
+  isPublic: boolean;
+};
+
+export type ApiAccountActiveMatches = {
+  schemaVersion: "netgrid-account-active-matches-v1";
   generatedAt: string;
-  matchIds: string[];
+  matches: ApiAccountActiveMatch[];
 };
 
 export type ApiMatchResultSnapshot = {

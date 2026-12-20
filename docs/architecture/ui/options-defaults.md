@@ -29,7 +29,7 @@ Ein gemeinsamer Reset könnte ungewollt automatische Spielaktionen aktivieren.
 | Darstellung | Farbschema, Hintergrund, Kopfzeile, Handposition, Markierungen, Spielfeld, ICE-Überdeckung, Spielerleisten, Spielstandsstreifen und Aktionsfenster. Der Prozentregler erscheint nur für feste ICE-Überdeckung. |
 | Karten | Karten im Spiel und Kartenvorschau haben getrennte Modi und Sprachen. Unter der Bildquelle lässt sich die [lokale Paketverwaltung](../card-images/personal-card-image-import.md) aufklappen. Die Bildwahl folgt dem Profil, die Pakete bleiben im Browser. Set-Symbole, Vorschauverzögerung und Größen stehen hier zusammen. |
 | Audio | Gesamtlautstärke, Stummschaltung, Hintergrundverhalten, Menümusik und drei Gruppen von Spielsignalen. |
-| System | Lokale KI-Diagnose, Versionsdaten und Fehler melden. In der Partie kommen Spielzugang und die festgelegte Trace-Regel hinzu. Das Entfernen des lokalen Zugangs erfordert eine Bestätigung. |
+| System | Lokale KI-Diagnose, Versionsdaten und Fehler melden. In der Partie wird zusätzlich die festgelegte Trace-Regel angezeigt. |
 
 ### Audio
 

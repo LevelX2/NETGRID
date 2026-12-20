@@ -1116,7 +1116,7 @@ function GamePage({
     openLanUpdatedAt,
     activeGamesError,
     serverUnavailable,
-    accountRejoinableMatchIds,
+    accountActiveMatches,
     recentGameResults,
     recentGameResultsLoading,
     recentGameResultsError,
@@ -2200,7 +2200,7 @@ function GamePage({
     storage: sessionStorage,
     presentMatchStartLogo,
   });
-  const { createMatch, joinMatch, rejoinAccountPublicGame } = matchEntry({
+  const { createMatch, joinMatch, rejoinAccountGame } = matchEntry({
     feedback,
     transitions,
     requests: matchEntryRequests,
@@ -2291,10 +2291,8 @@ function GamePage({
     leaveMatchLifecycle,
     recreateMatch,
     leaveMatch,
-    returnToSetupFromLobby,
     copyJoinLink,
     copyReconnectLink,
-    discardLocalActiveSession,
     returnToStartFromGame,
     requestForfeitMatch,
     requestCancelSimulation,
@@ -2304,7 +2302,6 @@ function GamePage({
     feedback,
     transitions,
     session,
-    lobby,
     payload,
     closeSocket,
     setConnection,
@@ -2313,7 +2310,6 @@ function GamePage({
     setDismissedResultKey,
     selectStartTab,
     setEntryTab,
-    setOptionsDialogOpen,
     setConfirmationDialog,
     updateLocalAiPacingMode,
     presentMatchStartLogo,
@@ -2942,11 +2938,15 @@ function GamePage({
     loading: openLanLoading,
     error: openLanError || activeGamesError || "",
     updatedAt: openLanUpdatedAt,
-    rejoinableMatchIds: practice ? [] : accountRejoinableMatchIds,
+    rejoinableMatchIds: practice
+      ? []
+      : accountActiveMatches
+          .filter((entry) => entry.isPublic)
+          .map((entry) => entry.matchId),
     rejoiningMatchId: accountRejoiningMatchId,
     onRefresh: () => void refreshOpenLanMatches(),
     onJoinOpen: selectOpenLanMatch,
-    onRejoin: rejoinAccountPublicGame,
+    onRejoin: rejoinAccountGame,
   } satisfies Omit<ComponentProps<typeof PublicGamesPanel>, "canJoinOpen">;
   const deckEditorPanelProps = {
     ...deckEditorControls(
@@ -2991,15 +2991,13 @@ function GamePage({
     onCloseStandardDeckPreview: closeStandardDeckTablePreview,
     onStandardDeckPreviewCopied: finishStandardDeckTablePreviewCopy,
   } satisfies Omit<ComponentProps<typeof DeckEditorPanel>, "onUseForMatch">;
-  const ownedIds = new Set(publicGamesPanelProps.rejoinableMatchIds);
   const continueGames = (latest: boolean) =>
     accountSession.account && !practice ? (
       <ContinueGames
-        matches={openLanMatches}
-        ownedIds={ownedIds}
+        matches={accountActiveMatches}
         pending={accountRejoiningMatchId}
         loading={openLanLoading}
-        error={openLanError || activeGamesError}
+        error={activeGamesError}
         onResume={(entry) => {
           if (
             entry.matchId === session?.matchId &&
@@ -3007,7 +3005,7 @@ function GamePage({
             connection === "online"
           )
             setActiveMatchWorkspace("game");
-          else void rejoinAccountPublicGame(entry);
+          else void rejoinAccountGame(entry);
         }}
         onAll={latest ? () => setEntryTab("recent") : undefined}
       />
@@ -3103,10 +3101,7 @@ function GamePage({
     onColorScheme: setColorScheme,
     onCuePosition: setCuePosition,
     onAiPacingMode: updateLocalAiPacingMode,
-  } satisfies Omit<
-    ComponentProps<typeof OptionsPanel>,
-    "session" | "matchView" | "onCopyReconnectLink" | "onDiscardLocalSession"
-  >;
+  } satisfies ComponentProps<typeof OptionsPanel>;
   if (accountSession.required && !accountSession.account) {
     return <AccountPanel accountSession={accountSession} />;
   }
@@ -3173,7 +3168,6 @@ function GamePage({
                 onLeaveMatch: leaveMatchLifecycle,
                 onRecreate: recreateMatch,
                 onDiscardLocal: leaveMatch,
-                onReturnToSetup: returnToSetupFromLobby,
                 onCopyJoinLink: copyJoinLink,
                 ...(session.reconnectToken ? { onReconnect: reconnect } : {}),
               }
@@ -3190,7 +3184,9 @@ function GamePage({
               hasRecentSession={Boolean(
                 recentSession &&
                 (!accountSession.account || canResumeRecentSession) &&
-                !ownedIds.has(recentSession.matchId),
+                !accountActiveMatches.some(
+                  (entry) => entry.matchId === recentSession.matchId,
+                ),
               )}
               showingSessionRecovery={showingSessionRecovery}
               formatError={formatComparison.error}
@@ -3376,10 +3372,7 @@ function GamePage({
 
   const matchOptionsPanelProps = {
     ...optionsPanelProps,
-    session,
     matchView: activeView,
-    onCopyReconnectLink: copyReconnectLink,
-    onDiscardLocalSession: discardLocalActiveSession,
   } satisfies ComponentProps<typeof OptionsPanel>;
   const resourcesFor = (side: Side) => ({
     view: activeView,

@@ -141,16 +141,6 @@
       "sourceDirty": "Beim Start gab es lokale Änderungen.",
       "unavailable": "nicht verfügbar"
     },
-    "session": {
-      "title": "Spielzugang",
-      "subtitle": "Lokaler Zugang zu diesem Spiel",
-      "reconnectLink": "Wiederverbindungslink",
-      "copy": "Kopieren",
-      "help": "Wer diesen Link hat, kann als {side} weiterspielen. Halte ihn geheim.",
-      "corp": "Korp",
-      "discard": "Lokale Sitzung löschen",
-      "discardHelp": "Entfernt nur den Zugang in diesem Browser. Die Partie läuft weiter."
-    },
     "colorScheme": {
       "title": "Farbschema",
       "black": "Dunkel",
@@ -775,7 +765,7 @@
       "title": "Meine Spiele",
       "subtitle": "Meine abgeschlossenen Ergebnisse",
       "refresh": "Aktualisieren",
-      "signInHelp": "Melde dich an, um deine abgeschlossenen Spiele zu sehen.",
+      "signInHelp": "Melde dich an, um laufende Spiele fortzusetzen und Ergebnisse anzusehen.",
       "loading": "Letzte Spiele werden geladen …",
       "empty": "Noch keine vollständig beendeten Spiele gefunden.",
       "lastUpdated": "Zuletzt aktualisiert: {date}",
@@ -1179,7 +1169,6 @@
       "youOffline": "Du: getrennt",
       "recreate": "Neu erstellen",
       "discard": "Verwerfen",
-      "backToSelection": "Zurück zur Auswahl",
       "joinLink": "Join-Link",
       "copyJoinLink": "Join-Link kopieren",
       "terminal": {
@@ -2846,9 +2835,6 @@
     "joinLinkCopied": "Join-Link kopiert.",
     "reconnectLinkCopied": "Wiederverbindungslink kopiert.",
     "copyFailed": "Kopieren war nicht möglich. Bitte Link manuell markieren und kopieren.",
-    "discardSessionTitle": "Lokale Sitzung löschen?",
-    "discardSessionMessage": "Das Spiel wird nicht aufgegeben. Für den Wiedereinstieg brauchst Du den Wiederverbindungslink.",
-    "discardSessionConfirm": "Sitzung löschen",
     "personalStorage": "NETGRID-Server · persönliche Decks",
     "standardCopied": "Standard-Deck als persönliches Deck kopiert.",
     "standardCopyFailed": "Standard-Deck konnte nicht kopiert werden.",
