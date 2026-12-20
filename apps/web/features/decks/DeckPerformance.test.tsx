@@ -39,9 +39,23 @@ it.each(["de", "en", "fr"] as const)(
   "shows five localized metrics and their coverage in %s",
   (locale) => {
     const text = render(locale, [profile]);
-    expect(text).toContain(new Intl.NumberFormat(locale).format(2.36));
     expect(text).toContain("18");
-    expect(text.match(/aria-expanded="false"/g)).toHaveLength(5);
+    const rows = text.split('<details class="resultBarRow">').slice(1);
+    expect(rows).toHaveLength(5);
+    for (const row of rows) {
+      const [summary, detail] = row.split("</summary>");
+      expect(summary?.match(/class="resultBarTrack"/g)).toHaveLength(1);
+      expect(summary).toContain("resultBarHistory");
+      expect(detail).toContain(
+        messages[locale].Decks.performance.result.average,
+      );
+    }
+    expect(text).not.toContain("resultBarGame");
+    expect(text).toContain(
+      messages[locale].Decks.performance.result.shorterEarlier,
+    );
+    const value = new Intl.NumberFormat(locale).format(2.36);
+    expect(rows[0]?.split("</summary>")[1]).toContain("<b>" + value + "</b>");
     expect(text).toContain(messages[locale].Decks.performance.tempo.name);
     expect(render(locale, [])).toContain(
       messages[locale].Decks.performance.empty,
@@ -64,7 +78,10 @@ it("shows only the active controller and distinguishes missing measurements from
   expect(text).toContain("4 Gegnerdecks");
   expect(text).toContain("0 von 20");
   expect(text).toContain("20 ohne Start");
-  expect(text).toContain("0 %");
+  expect(text.match(/class="resultBarMissing"/g)).toHaveLength(2);
+  expect(text).toContain("Kein bestimmbarer Median");
+  expect(text).toContain('aria-label="Durchschnitt · 0 %"');
+  expect(text.match(/class="resultBarZero"/g)).toHaveLength(1);
   expect(text).not.toContain("8 Partien");
   expect(text).not.toContain("<select");
   expect(text).not.toContain("Messfassung");
