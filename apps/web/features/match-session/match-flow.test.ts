@@ -152,7 +152,6 @@ function setup(initial: SessionInfo | null = session) {
     closeSocket,
     setSeriesTransitioning: vi.fn(),
     setDismissedResultKey: vi.fn(),
-    setOptionsDialogOpen: vi.fn(),
     setConfirmationDialog,
     updateLocalAiPacingMode: vi.fn(),
     presentMatchStartLogo,

@@ -4,7 +4,7 @@ import { it, expect } from "vitest";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
-import type { PublicMatchEntry } from "../../lib/client-api";
+import type { ApiAccountActiveMatch } from "@netgrid/shared";
 import { ContinueGames } from "./ContinueGames";
 import {
   sessionStatus,
@@ -28,28 +28,20 @@ it.each(["de", "en", "fr"] as const)(
   "shows newest owned active game on start and all owned games in %s",
   (locale) => {
     const messages = { de, en, fr }[locale];
-    const entry = (id: string, day: number): PublicMatchEntry => ({
+    const entry = (id: string, day: number): ApiAccountActiveMatch => ({
       matchId: id,
       status: "active",
       matchMode: "human_runner_vs_corp_ai",
-      matchFormat: "single_game",
-      cardPool: "originalset",
+      isPublic: id === "Earlier",
       participantNames: { runner: id, corp: "Bot" },
       updatedAt: "2026-07-0" + day + "T09:00:00Z",
-      createdAt: "2026-07-01T09:00:00Z",
     });
-    const matches: PublicMatchEntry[] = [
-      entry("Earlier", 1),
-      entry("Latest", 2),
-      entry("Other", 3),
-      { ...entry("Ended", 4), status: "finished" },
-    ];
+    const matches = [entry("Latest", 2), entry("Earlier", 1)];
     const render = (start: boolean) =>
       renderToStaticMarkup(
         <IntlProvider messages={messages} locale={locale} timeZone="UTC">
           <ContinueGames
             matches={matches}
-            ownedIds={new Set(["Earlier", "Latest", "Ended"])}
             pending={null}
             onResume={() => {}}
             onAll={start ? () => {} : undefined}
@@ -64,6 +56,7 @@ it.each(["de", "en", "fr"] as const)(
     const all = render(false);
     expect(all).toContain("Earlier");
     expect(all.indexOf("Latest")).toBeLessThan(all.indexOf("Earlier"));
-    expect(all).not.toMatch(/Other|Ended/);
+    expect(start).toContain(messages.MatchStart.access.private);
+    expect(all.match(/class="continueGame"/g)).toHaveLength(2);
   },
 );

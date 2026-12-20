@@ -141,16 +141,6 @@
       "sourceDirty": "Local changes were present at startup.",
       "unavailable": "unavailable"
     },
-    "session": {
-      "title": "Game access",
-      "subtitle": "Local access to this game",
-      "reconnectLink": "Reconnect link",
-      "copy": "Copy",
-      "help": "Anyone with this link can play as {side}. Keep it private.",
-      "corp": "Corp",
-      "discard": "Delete local session",
-      "discardHelp": "Only removes access from this browser. The game continues."
-    },
     "colorScheme": {
       "title": "Theme",
       "black": "Dark",
@@ -775,7 +765,7 @@
       "title": "My games",
       "subtitle": "My completed results",
       "refresh": "Refresh",
-      "signInHelp": "Sign in to see your completed games.",
+      "signInHelp": "Sign in to resume active games and view results.",
       "loading": "Loading recent games …",
       "empty": "No fully completed games found yet.",
       "lastUpdated": "Last updated: {date}",
@@ -2845,9 +2835,6 @@
     "joinLinkCopied": "Join link copied.",
     "reconnectLinkCopied": "Reconnect link copied.",
     "copyFailed": "Copying failed. Select and copy the link manually.",
-    "discardSessionTitle": "Delete local session?",
-    "discardSessionMessage": "The game will not be forfeited. You need the reconnect link to return.",
-    "discardSessionConfirm": "Delete session",
     "personalStorage": "NETGRID server · personal decks",
     "standardCopied": "Standard deck copied as a personal deck.",
     "standardCopyFailed": "The standard deck could not be copied.",

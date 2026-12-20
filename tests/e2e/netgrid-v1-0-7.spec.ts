@@ -376,6 +376,36 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     }
   });
 
+  test("Privater Spielzugang über Meine Spiele funktioniert im neuen Browser", async ({
+    browser,
+    page,
+  }) => {
+    const joiner = await newContextPage(browser, "desktop");
+    const fresh = await newContextPage(browser, "desktop");
+    try {
+      const joinUrl = await createHumanVsHumanLobby(page, "runner");
+      await loginStatisticsAdmin(joiner.page);
+      await joinHumanVsHumanLobby(joiner.page, joinUrl);
+      await readyAndWaitForActive(page, joiner.page);
+
+      await loginStatisticsAdmin(fresh.page);
+      await fresh.page
+        .getByRole("button", { name: "Meine Spiele", exact: true })
+        .click();
+      const entry = fresh.page
+        .getByTestId("recent-games-panel")
+        .locator(".continueGame")
+        .filter({ hasText: "Statistik Alpha" });
+      await expect(entry).toContainText("Privat");
+      await entry.getByRole("button", { name: "Spiel fortsetzen" }).click();
+      await expectActiveBoardBasics(fresh.page);
+      await expectActiveBoardBasics(page);
+    } finally {
+      await fresh.context.close();
+      await joiner.context.close();
+    }
+  });
+
   test("Das Profil merkt sich offene Bereiche bis zur nächsten Anmeldung", async ({
     page,
   }) => {

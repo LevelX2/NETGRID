@@ -1549,7 +1549,7 @@ und hält bis dahin die automatische KI-Fortsetzung an.
 - Spielbrett-/Ressourcenanzeige: `features/game-board/`.
 - Action-Buttons, Kostenchips, Floating-/Dock-Controls: `features/actions/`.
 - Kartenbild-Overlays und Regelntext-Segmente: `features/cards/`.
-- Meine Spiele: `features/recent/` zeigt laufende Kontopartien vor den Ergebnissen. `features/games/ContinueGames.tsx` verwendet dafür und für den Schnellzugriff im Startbereich die aktiven öffentlichen Partien mit bestätigter Kontobindung, zuletzt aktualisierte zuerst. Nur die öffentliche Übersicht filtert standardmäßig auf Mensch gegen Mensch.
+- Meine Spiele: `features/recent/` zeigt laufende Kontopartien vor den Ergebnissen. `features/games/ContinueGames.tsx` verwendet dafür und für den Schnellzugriff im Startbereich die aktiven öffentlichen und privaten Partien mit bestätigter Kontobindung, zuletzt aktualisierte zuerst. Private Partien tragen eine eigene Kennzeichnung. Nur die öffentliche Übersicht filtert standardmäßig auf Mensch gegen Mensch.
 - Storage-Key oder LocalStorage-Legacy-Pfad: `lib/storage-keys.ts` oder `lib/local-storage.ts`.
 - Globale Farben, Z-Index und Theme-Tokens: `app/styles/tokens.css`.
 

@@ -129,6 +129,7 @@ import {
   type ApiPlayerIdentityKind,
   type PortraitId,
   type ApiPublicMatchListEntry,
+  type ApiAccountActiveMatch,
   type ApiReplayAnalysisFrame,
   type AiDecision,
   type AiDifficulty,
@@ -796,6 +797,9 @@ export type MultiplayerStorage = {
   listOpenMatchCandidates?(): Promise<StoredMatch[]>;
   listPublicMatchCandidates?(): Promise<StoredMatch[]>;
   listPublicMatchSummaries?(): Promise<PublicMatchListCandidate[]>;
+  listActiveMatchSummariesByMatchIds?(
+    matchIds: readonly string[],
+  ): Promise<Pick<StoredMatch, "match" | "sessions">[]>;
   listResultSnapshotCandidates?(): Promise<StoredMatch[]>;
   listResultSnapshotCandidatesByMatchIds?(
     matchIds: readonly string[],
@@ -2494,16 +2498,18 @@ export class MultiplayerService {
       identityKind?: Exclude<ApiPlayerIdentityKind, "ai">;
       portraitId?: PortraitId;
     } & ParticipantDeckPairInput,
+    bindAccount?: () => Promise<void>,
   ): Promise<JoinMatchResult | { error: SafeErrorPayload }> {
     if (containsSeed(input)) return { error: new MatchSeedError() };
     return this.withMatchLock(matchId, () =>
-      this.joinAdmittedMatch(matchId, input),
+      this.joinAdmittedMatch(matchId, input, bindAccount),
     );
   }
 
   private async joinAdmittedMatch(
     matchId: string,
     input: Parameters<MultiplayerService["joinMatch"]>[1],
+    bindAccount?: () => Promise<void>,
   ): Promise<JoinMatchResult | { error: SafeErrorPayload }> {
     const record = await this.mustLoad(matchId);
     if (!record)
@@ -2645,6 +2651,8 @@ export class MultiplayerService {
     record.match.updatedAt = now;
     if (record.match.status === "active")
       await this.maybeRunAiAfterTransition(record);
+    // A conflicting account must not occupy the seat, even temporarily.
+    await bindAccount?.();
     await this.persist(record);
 
     const currentStatus = record.match.status as MatchStatus;
@@ -2933,7 +2941,11 @@ export class MultiplayerService {
     participantSlot: ApiSeriesPlayerSlot,
   ): Promise<ReconnectResult | { error: SafeErrorPayload }> {
     const record = await this.mustLoad(matchId);
-    if (!record || !record.match.isPublic || record.match.status !== "active")
+    if (
+      !record ||
+      record.match.status !== "active" ||
+      record.match.participantIdentities?.[participantSlot] !== "account"
+    )
       return {
         error: safeError("not_found", "Dieses Match ist nicht verfügbar."),
       };
@@ -4969,6 +4981,49 @@ export class MultiplayerService {
       })
       .filter((entry): entry is OpenMatchListEntry => Boolean(entry))
       .sort((left, right) => right.createdAt.localeCompare(left.createdAt));
+  }
+
+  async listAccountActiveMatches(
+    bindings: readonly {
+      matchId: string;
+      participantSlot: ApiSeriesPlayerSlot;
+    }[],
+  ): Promise<ApiAccountActiveMatch[]> {
+    const slots = new Map<string, ApiSeriesPlayerSlot>();
+    for (const { matchId, participantSlot } of bindings) {
+      // Resolve self-play in the same slot order as bindingsForMatch on rejoin.
+      if (participantSlot === "player_a" || !slots.has(matchId))
+        slots.set(matchId, participantSlot);
+    }
+    if (!slots.size) return [];
+    const records = this.storage.listActiveMatchSummariesByMatchIds
+      ? await this.storage.listActiveMatchSummariesByMatchIds([...slots.keys()])
+      : await this.storage.list?.();
+    if (!records) throw new Error("account_active_match_list_unavailable");
+    const matches: ApiAccountActiveMatch[] = [];
+    for (const record of records) {
+      const { match } = record;
+      const slot = slots.get(match.matchId);
+      if (
+        !slot ||
+        match.status !== "active" ||
+        match.participantIdentities?.[slot] !== "account"
+      )
+        continue;
+      matches.push({
+        matchId: match.matchId,
+        status: "active",
+        isPublic: match.isPublic,
+        matchMode: match.mode,
+        participantNames: participantNamesForReplay(record),
+        updatedAt: match.updatedAt,
+      });
+    }
+    return matches.sort(
+      (left, right) =>
+        right.updatedAt.localeCompare(left.updatedAt) ||
+        left.matchId.localeCompare(right.matchId),
+    );
   }
 
   async listPublicMatches(): Promise<PublicMatchListEntry[]> {

@@ -1,5 +1,5 @@
 import type {
-  ApiAccountActivePublicMatchIds,
+  ApiAccountActiveMatches,
   ApiAdminInvitation,
   ApiInvitationAction,
   ApiJoinMatchResponse,
@@ -198,15 +198,15 @@ export function changeAccountPassword(
   });
 }
 
-export function loadAccountActivePublicMatchIds(
+export function loadAccountActiveMatches(
   fetcher: AccountFetch = fetch,
-): Promise<ApiAccountActivePublicMatchIds> {
-  return accountRequest(fetcher, "/api/account/active-public-match-ids", {
+): Promise<ApiAccountActiveMatches> {
+  return accountRequest(fetcher, "/api/account/active-matches", {
     method: "GET",
   });
 }
 
-export function rejoinAccountPublicMatch(
+export function rejoinAccountMatch(
   input: { matchId: string; csrfToken: string },
   fetcher: AccountFetch = fetch,
 ): Promise<ApiJoinMatchResponse> {

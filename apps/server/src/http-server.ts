@@ -40,7 +40,7 @@ import { WebSocket, WebSocketServer } from "ws";
 import { isAiDeckSnapshotRuntimeError } from "@netgrid/ai";
 import { simulateAiGame } from "@netgrid/ai/product-simulation";
 import type {
-  ApiAccountActivePublicMatchIds,
+  ApiAccountActiveMatches,
   ApiMatchCardPool,
   ApiServerWireMessage,
   ApiMatchChatRequest,
@@ -154,6 +154,7 @@ import {
 } from "./account-session";
 import {
   AccountMatchStatisticsService,
+  AccountStatisticsError,
   SqliteAccountStatisticsStorage,
   type AccountMatchHistoryQuery,
   type AccountStatisticsQuery,
@@ -2550,7 +2551,7 @@ async function routeHttp(
     }
 
     if (
-      url.pathname === "/api/account/active-public-match-ids" &&
+      url.pathname === "/api/account/active-matches" &&
       request.method === "GET"
     ) {
       if (!accountAuth || !accountStatistics)
@@ -2562,7 +2563,7 @@ async function routeHttp(
           "account_read",
           request,
           deploymentConfig,
-          "account-active-public-match-ids",
+          "account-active-matches",
         )
       )
         return;
@@ -2572,21 +2573,13 @@ async function routeHttp(
         accountAuth,
       );
       if (!auth) return;
-      const ownMatchIds = new Set(
-        (
-          await accountStatistics.bindingsForAccount(auth.account.accountId)
-        ).map((binding) => binding.matchId),
+      const bindings = await accountStatistics.bindingsForAccount(
+        auth.account.accountId,
       );
-      const matchIds = (await service.listPublicMatches())
-        .filter(
-          (entry) =>
-            entry.status === "active" && ownMatchIds.has(entry.matchId),
-        )
-        .map((entry) => entry.matchId);
-      const payload: ApiAccountActivePublicMatchIds = {
-        schemaVersion: "netgrid-account-active-public-match-ids-v1",
+      const payload: ApiAccountActiveMatches = {
+        schemaVersion: "netgrid-account-active-matches-v1",
         generatedAt: new Date().toISOString(),
-        matchIds,
+        matches: await service.listAccountActiveMatches(bindings),
       };
       response.setHeader("cache-control", "no-store");
       sendJson(response, 200, payload);
@@ -4927,15 +4920,27 @@ async function routeHttp(
           joinInput.displayName = body.displayName;
           joinInput.identityKind = "guest";
         }
-        const joined = await service.joinMatch(matchId, joinInput);
-        if (!("error" in joined) && accountIdentity && accountStatistics) {
-          await accountStatistics.bindAuthenticatedParticipant({
-            matchId,
-            participantSlot: "player_b",
-            accountId: accountIdentity.accountId,
-            bindingSource: "authenticated_join",
+        const bindAccount =
+          accountIdentity && accountStatistics
+            ? () =>
+                accountStatistics.bindAuthenticatedParticipant({
+                  matchId,
+                  participantSlot: "player_b",
+                  accountId: accountIdentity.accountId,
+                  bindingSource: "authenticated_join",
+                })
+            : undefined;
+        const joined = await service
+          .joinMatch(matchId, joinInput, bindAccount)
+          .catch((error: unknown) => {
+            if (!(error instanceof AccountStatisticsError)) throw error;
+            return {
+              error: {
+                code: "side_taken",
+                message: "Dieser Platz ist bereits belegt.",
+              },
+            };
           });
-        }
         if (!("error" in joined))
           void realtime.refreshSide(matchId, opposite(joined.side));
         sendJson(
