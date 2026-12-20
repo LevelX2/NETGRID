@@ -807,6 +807,71 @@ An Index 50 gewinnen beide drei Punkte. Geld bleibt um 32,52 bzw.
 5,16 Punkte vorn. Die Gegenprobe isoliert den Wert **einer** weiteren
 Aktion. Sie bewertet weder alle Restzüge noch die Spielstärke.
 
+### Geld vor Einbau oder Ausspielen nehmen
+
+Der [Vergleich vor der Zahlung](../../../packages/ai/src/simulation/corp-draw-before-payment.ts)
+ergänzt `remainingClicks` im privaten Bericht um `beforePayment`. Nach
+dem ersten Geldklick oder der ersten Ziehung prüft er den Einbau der
+gebundenen Agenda. Nach dem Ziehen prüft er außerdem das gezogene ICE
+am vorgesehenen Fort oder die gezogene Geldoperation.
+
+- `probes` unterscheidet ein schon vorhandenes Angebot (`already_offered`)
+  von einem neu erreichbaren (`opened`), fehlender Zeit (`no_time`),
+  einem fehlenden Geldklick (`no_credit`) und einem weiterhin fehlenden
+  Angebot (`not_offered`). Die Rechnung ergänzt nur bislang fehlende
+  Aktionen. Sie untersucht keine Reihenfolgeeffekte von zwei bereits
+  möglichen Aktionen. Eine offene Folge blockiert die betroffene Aussage.
+- Die Engine muss die passende Kopie am richtigen Ziel nach dem
+  Geldklick neu anbieten. Bei der gezogenen Karte müssen die Vorschau
+  und das [frische Angebot](../../../packages/ai/src/simulation/corp-draw-samples.ts)
+  übereinstimmen. Bei einer Operation zählt die Auszahlung erst nach
+  Zahlung. Der Geldklick darf danach kein zweites Mal eingesetzt werden.
+- `cases[].gain` misst den Vorteil je Kartensorte gegenüber ihrer
+  bisherigen besten Fortsetzung. `change` misst die Änderung des
+  Vorsprungs von Ziehen nach Gewichtung mit den Kopien. Die Gewichte
+  der Stellungsbewertung bleiben gleich.
+
+**Bei drei Startklicks ist `cashControl` die aussagekräftigere Gegenprobe.**
+Beide Einstiege dürfen zusätzlich die beiden übrigen Klicks für Geld
+verwenden. `withoutPayment` und `withPayment` vergleichen diesen erweiterten
+Bestand vor und nach Zulassung der neu bezahlbaren Aktionen. Die kürzeren
+Wege bleiben erhalten. Die Gegenprobe ist keine vollständige Restzugsuche.
+
+In der [Operationsprobe](../../../packages/ai/src/simulation/corp-draw-credit-before-operation.native.test.ts)
+hat die Corp vier Credits und drei Klicks. Nach Ziehen und Geldklick
+kann sie Accounts Receivable für fünf Credits ausspielen. Die Auszahlung
+von neun lässt neun Credits und keinen Klick für die Agenda in HQ.
+Bei fünf Startcredits führen beide Reihenfolgen zu zehn Credits. Bei
+drei reicht das Geld weiterhin nicht. In der [ICE-Probe](../../../packages/ai/src/simulation/corp-draw-credit-before-ice.native.test.ts)
+bezahlt der einzige Credit die zweite Schicht. Die drei Credits zur
+Aktivierung fehlen. Den Angriff stoppt die erste Schicht auch allein.
+
+Die [kontrollierten Vergleiche](../../../packages/ai/src/simulation/corp-draw-income.native.test.ts)
+beginnen mit einer bereits eingebauten Agenda, vier Credits und drei
+Klicks. Vier Credits sind für die Entwicklung reserviert. Zwei von acht
+Karten sind Accounts Receivable. Positive Werte sprechen für Ziehen,
+negative für Geld. Die Differenz der beiden rechten Spalten zeigt den Nutzen der
+Vorfinanzierung.
+
+| ICE-Aktivierung | Ein zusätzlicher Geldklick, mit Vorfinanzierung | Alle Geldklicks, ohne Vorfinanzierung | Alle Geldklicks, mit Vorfinanzierung |
+| ---: | ---: | ---: | ---: |
+| 2 Credits | −17,5 | −3 | −2,5 |
+| 3 Credits | +4,5 | −20 | −14,5 |
+| 5 Credits | +4 | −1 | +4 |
+
+Für drei Credits Aktivierung erreichen drei sichere Geldklicks genau
+die nötigen sieben Credits. Ein kürzerer Vergleich bevorzugt hier
+irrtümlich Ziehen. Bei fünf Credits Aktivierung sind neun Credits
+nötig. Nur die gezogene Operation erreicht dieses Ziel unter den
+betrachteten Wegen. Ihr Vorteil von 20 Punkten bei zwei Treffern unter
+acht Karten ergibt im Mittel fünf Punkte. Damit dreht sich die Wahl.
+
+Bei [`dev01`](../../../scripts/lib/corp-draw-funding.test.mts) waren alle
+betrachteten Einbauten und Geldoperationen schon angeboten. Der
+vorgezogene Klick ändert an Index 21 und 50 nichts. Die zusätzliche
+Gegenprobe mit drei Geldklicks an Index 50 erhöht den Vorsprung von
+Geld von 5,16 auf 5,58 Punkte. Das sind Modellwerte, keine Gewinnraten.
+
 ### Lineare Auswahl im Simulator prüfen
 
 Die beiden Befehle zeigen die festgelegten Eingaben ohne Spielstart.

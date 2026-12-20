@@ -12,8 +12,9 @@ import {
 } from "./corp-draw-linear";
 import type { ordinaryDrawSamples } from "./corp-draw-samples";
 
-type Branch = NonNullable<
-  ReturnType<typeof ordinaryDrawSamples>[number]["branch"]
+type Branch = Pick<
+  NonNullable<ReturnType<typeof ordinaryDrawSamples>[number]["branch"]>,
+  "input" | "forecast" | "redraw"
 >;
 type Step = Extract<CorpTurnStep, { known: true }>;
 export type Redraw = Extract<

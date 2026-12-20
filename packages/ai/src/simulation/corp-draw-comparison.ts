@@ -1,5 +1,6 @@
 import type { CorpTurnForecast, CorpTurnStep } from "@netgrid/engine";
 import type { PlayerView } from "@netgrid/shared";
+import { compareBeforePayment } from "./corp-draw-before-payment";
 import {
   compareIncome,
   drawnIncome,
@@ -29,7 +30,10 @@ import {
 } from "./corp-draw-runner-window";
 
 type Sample = ReturnType<typeof ordinaryDrawSamples>[number];
-type Branch = NonNullable<Sample["branch"]>;
+type Branch = Pick<
+  NonNullable<Sample["branch"]>,
+  "input" | "forecast" | "redraw"
+>;
 type Outcome = ReturnType<typeof assessDrawWindow>;
 const absent = () => ({
   status: "unreachable" as const,
@@ -99,21 +103,6 @@ function placement(
     hold: hand.linear,
     extra: [...(placed.extra ?? []), ...hand.extra],
   };
-}
-
-function money(
-  project: DrawProject,
-  forecast: CorpTurnForecast,
-  inHand: boolean,
-): Path {
-  const { playerView, legalActions } = project.input;
-  const cash = projectCredit({
-    view: { ...playerView, legalActions },
-    forecast,
-  });
-  if (cash.status === "absent") return unavailable("credit_offer");
-  if (cash.status === "open") return cash;
-  return afterCash(project, cash.step, inHand);
 }
 
 function afterCash(
@@ -296,7 +285,25 @@ export function compareDrawWindows(
   )
     throw Error("corp_draw:comparison_binding");
 
-  const credit = money(project, forecast, inHand);
+  const cash = projectCredit({
+    view: { ...view, legalActions: input.legalActions },
+    forecast,
+  });
+  const credit: Path =
+    cash.status === "known"
+      ? afterCash(project, cash.step, inHand)
+      : cash.status === "open"
+        ? cash
+        : unavailable("credit_offer");
+  function incomeFor(branch: Branch, id: string) {
+    return drawnIncome(
+      branch,
+      id,
+      (step) =>
+        alternatives("play_operation", afterCash(project, step, inHand)),
+      (result) => afterRedraw(project, result, inHand),
+    );
+  }
   let copiesSeen = 0;
   const definitions = new Set<number>();
   const groups: Parameters<typeof priceProtectionDraw>[2][number][] = [];
@@ -331,13 +338,7 @@ export function compareDrawWindows(
       extended.push({ definitionId, copies, options: withCredit });
       if (!isIce) {
         if (branch) {
-          const income = drawnIncome(
-            branch,
-            id,
-            (step) =>
-              alternatives("play_operation", afterCash(project, step, inHand)),
-            (result) => afterRedraw(project, result, inHand),
-          );
+          const income = incomeFor(branch, id);
           if (income) {
             const { withCredit: afterPlay, ...details } = income;
             operations.push({ definitionId, copies, ...details });
@@ -417,6 +418,19 @@ export function compareDrawWindows(
       drawGain: measured ? additional.draw - income.draw : null,
       change: measured ? additional.margin - income.margin : null,
     },
+    beforePayment: compareBeforePayment(
+      project,
+      inHand,
+      cash.status === "known" ? cash.step : undefined,
+      samples,
+      additional,
+      {
+        operations: new Set(operations.map((o) => o.definitionId)),
+        install: (branch, id) =>
+          alternatives("install", install(project, branch, id, inHand)).options,
+        income: incomeFor,
+      },
+    ),
     counts: tally("accessReduction"),
     reservedCounts: tally("reservedAccessReduction"),
     cases,

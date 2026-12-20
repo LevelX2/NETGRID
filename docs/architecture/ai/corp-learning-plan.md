@@ -21,7 +21,7 @@ Das Haupttraining bleibt zurückgestellt.
 
 | Entscheidung | Nächster Nachweis |
 | --- | --- |
-| Was steht jetzt an? | Ein [weiterer Geldklick](corp-decision-diagnostics.md#einen-freien-klick-für-geld-nutzen) kann die Empfehlung bei unveränderten Gewichten drehen. Als Nächstes prüfen, wann derselbe Credit vor dem Einbau oder vor dem Ausspielen weitere legale Wege eröffnet. |
+| Was steht jetzt an? | Die [Zahlungsreihenfolge](corp-decision-diagnostics.md#geld-vor-einbau-oder-ausspielen-nehmen) kann neue Angebote öffnen. Als Nächstes die noch erreichbaren Geldfolgen im gemeinsamen Vergleich berücksichtigen und gegen die bisherige Suche prüfen. |
 | Wann lohnt sich Training? | Wenn ein [neuer Pilotversuch](#3-einen-neuen-pilotversuch-vorbereiten) genügend tatsächlich bewertbare Vergleiche mit Gewinnen und Verlusten liefert. |
 | Wann lohnt sich der Einsatz? | Wenn der Zusatz in [freien Partien](#5-spielstärke-unabhängig-prüfen) sowohl die deterministische Versuchsreferenz als auch die reguläre Corp auf neuen Deckfamilien überzeugend schlägt. |
 
@@ -277,10 +277,14 @@ Gleichstandsregel. Welche Wahl die Partie verbessert, bleibt offen.
    Ein [weiterer Geldklick](corp-decision-diagnostics.md#einen-freien-klick-für-geld-nutzen)
    am Ende beider Wege ändert den Abstand bei `dev01` nicht. Bei drei
    passenden Operationen unter neun Karten kippt die Wahl von Ziehen
-   auf Geld. Die Gewichte bleiben gleich. Als Nächstes den Geldklick
-   auch vor dem Ausspielen oder Einbau prüfen, wenn dadurch ein neues
-   Angebot bezahlbar wird. Gleiche Endstellungen nur einmal bewerten.
-   Die reguläre KI bleibt unverändert.
+   auf Geld. Ein [vorgezogener Geldklick](corp-decision-diagnostics.md#geld-vor-einbau-oder-ausspielen-nehmen)
+   kann eine gezogene Operation oder eine zweite ICE-Schicht ermöglichen.
+   Eine neue Aktion verbessert den besten erreichbaren Weg nur manchmal.
+   Beim Vergleich mit drei sicheren Geldklicks verschwindet einer der
+   vermeintlichen Ziehvorteile. Ein anderer bleibt bestehen. Vor einer
+   Gewichtsänderung die erreichbaren Geldfolgen auf beiden Seiten
+   anhand echter Angebote bis zur Finanzierungsgrenze prüfen. Die
+   reguläre KI bleibt unverändert.
    70/69 kontrolliert den Ort, 24/27 die
    Kopie und 67/326 den Unterschied zwischen direktem Einbau und Aufbau.
    Erst nach einer nachweislich anderen erreichbaren Wirkung die

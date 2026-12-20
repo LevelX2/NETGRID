@@ -239,6 +239,50 @@ test("one-click funding uses the deck population, not the next card or its obser
     },
   );
   await t.test(
+    "paying earlier adds no second entry for an already legal install or operation",
+    () => {
+      for (const [row, ice, income] of [
+        [comparisons[0]!, 18, 7],
+        [comparisons[1]!, 17, 6],
+      ] as const) {
+        const before = row.beforePayment;
+        assert(before.status === "known");
+        assert.equal(before.margin, row.remainingClicks.margin);
+        assert.equal(before.drawGain, 0);
+        assert.equal(before.credit.gain, 0);
+        assert.equal(before.change, 0);
+        assert.deepEqual(before.credit.probes, [
+          { before: "agenda", status: "already_offered", options: [] },
+        ]);
+        const count = { agenda: 0, ice: 0, operation: 0 };
+        for (const c of before.cases) {
+          assert.equal(c.gain, 0);
+          for (const p of c.probes) {
+            assert.equal(p.status, "already_offered");
+            assert.deepEqual(p.options, []);
+            count[p.before] += c.copies;
+          }
+        }
+        assert.deepEqual(count, {
+          agenda: row.remaining,
+          ice,
+          operation: income,
+        });
+      }
+      assert.equal(comparisons[0]!.beforePayment.cashControl, null);
+      const full = comparisons[1]!.beforePayment.cashControl!;
+      assert.equal(full.change, 0);
+      assert.equal(full.withPayment.preference, "gain_credit");
+      assert(full.withPayment.status === "known");
+      assert(Math.abs(full.withPayment.margin + 6 - 18 / 43) < 1e-9);
+      assert(
+        !/"(beforePayment|cashControl)":/.test(
+          JSON.stringify([...inputs.values()]),
+        ),
+      );
+    },
+  );
+  await t.test(
     "a single unknown legal continuation blocks the price even alongside a measured one",
     () => {
       const row = comparisons[0]!.linear;
