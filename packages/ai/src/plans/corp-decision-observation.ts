@@ -5,6 +5,7 @@ import type { CorpStrategyProbe } from "./corp-strategy-probe";
 import type { observeCorpAdmission } from "./corp-resource-probe";
 import type { positionBoard, positionDelta } from "./corp-position-value";
 import type { observeIceInstall } from "./corp-installation-review";
+import type { AgendaWindowObservation } from "./corp-agenda-observation";
 import type { CorpAgendaWindowPair } from "../corp/score/score-agenda-window-comparison";
 import type { CorpHandInventoryFacts } from "../corp/hand-management/hand-inventory-facts";
 
@@ -87,6 +88,7 @@ export type CorpDecisionObservation = {
   lines: ReturnType<typeof observeLine>[];
   missedDefense: { action: string; reason: string }[];
   requestedIce?: ReturnType<typeof observeIceInstall>;
+  waitWindow?: AgendaWindowObservation;
   projectedIce: {
     option: number;
     path: string[];
@@ -100,6 +102,7 @@ export type CorpDecisionObservation = {
     stop: string;
     value: number | null;
     position?: {
+      agendaWindow?: AgendaWindowObservation;
       contributions: ReturnType<typeof positionDelta>;
       after: ReturnType<typeof positionBoard>;
     };

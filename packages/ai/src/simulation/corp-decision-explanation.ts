@@ -392,6 +392,38 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
         throw Error("corp_explanation:agenda_window_binding");
     }
     const c = w.domain?.search.strategicChoice;
+    const validateSites = (
+      scope: typeof observation.waitWindow,
+      steps: number,
+    ) => {
+      if (!scope) return;
+      const gap = scope.version - observation.version - steps;
+      if (
+        scope.from !== observation.version ||
+        !Number.isSafeInteger(gap) ||
+        gap < 0 ||
+        gap > 2 ||
+        new Set(scope.sites.map((a) => a.source)).size !== scope.sites.length ||
+        scope.sites.some(
+          (a) =>
+            a.firstMarker !==
+              (a.markers > 0 && (!a.prior || a.prior.markers === 0)) ||
+            (scope.unresolved !== null && a.access !== null) ||
+            (a.access !== null &&
+              (a.access.numerator < 0 ||
+                a.access.denominator <= 0 ||
+                a.access.numerator > a.access.denominator)),
+        )
+      )
+        throw Error("corp_explanation:agenda_site_binding");
+    };
+    validateSites(observation.waitWindow, 1);
+    for (const p of observation.previews) {
+      const scope = p.position?.agendaWindow;
+      validateSites(scope, p.path.length);
+      if (p.position?.after.attack && (!scope || scope.unresolved !== null))
+        throw Error("corp_explanation:missing_agenda_window");
+    }
     for (const x of observation.projectedIce) {
       const { quote, option, path, followUps } = x;
       const target = followUps.at(-1);

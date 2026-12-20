@@ -1583,6 +1583,26 @@ describe("Corp strategic offer comparison before commitment", () => {
         ),
       ).toBe(true);
       expect(windows.some((w) => w.observation.previews.length)).toBe(true);
+      const forecast = windows.flatMap((w) =>
+        w.observation.previews.flatMap((p) => p.position?.agendaWindow ?? []),
+      );
+      expect(forecast.length).toBeGreaterThan(0);
+      for (const result of forecast) {
+        expect(result.version).toBeGreaterThan(result.from);
+        for (const site of result.sites) {
+          expect(site.firstMarker).toBe(
+            site.markers > 0 &&
+              (site.prior === null || site.prior.markers === 0),
+          );
+          if (result.unresolved !== null) expect(site.access).toBeNull();
+        }
+      }
+      const bound = forecast[0]!;
+      bound.from++;
+      expect(() => explainCorpDecisions(traced.batch)).toThrow(
+        "corp_explanation:agenda_site_binding",
+      );
+      bound.from--;
       const pair = windows.find((w) => w.index === 29)!.observation
         .windowPairs[0]!;
       expect(pair).toMatchObject({

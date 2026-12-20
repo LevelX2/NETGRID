@@ -5,6 +5,10 @@ import {
   type CorpAgendaWindowRisk,
 } from "../corp/defense/corp-agenda-window-risk";
 import type { CorpStrategicContext, Frozen } from "./corp-strategic-offers";
+import {
+  observeAgendaWindow,
+  type AgendaWindowObservation,
+} from "./corp-agenda-observation";
 
 type Context = Frozen<CorpStrategicContext>;
 export const reserveShortfallCost = 3;
@@ -44,6 +48,7 @@ export function positionBoard(
   window: CorpRunnerWindowRiskProjection,
   earlyDefense = false,
   goalPressure = false,
+  observe?: (window: AgendaWindowObservation) => void,
 ) {
   const next = window.complete ? window.projectedView : undefined;
   const risk = next
@@ -54,6 +59,8 @@ export function positionBoard(
       })
     : undefined;
   const attack = risk ? threats(risk) : null;
+  if (observe && next && risk)
+    observe(observeAgendaWindow(input.playerView, next, risk));
   const own = v.own;
   const cash = own.credits - (own.installRezOnlyCredits ?? 0);
   const spendable = next
