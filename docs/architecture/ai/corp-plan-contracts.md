@@ -959,6 +959,16 @@ Grundaktionskosten, den noch unverbrauchten Fortanlass und aktive Quellen
 beziehungsweise exakte aktuelle Rez-Vorbereitungen. Score vergleicht vollständige
 Abschlüsse einschließlich unabhängiger Kopienzahlungen und vorheriger Rezkosten;
 der günstigere finanzierte Abschluss bleibt vor einer bloß kürzeren Linie.
+Die Engine liefert in `corp-basic-advance-plan-v2` für jede Quelle
+`creditsByActiveCopies` mit dem Preis bei einer bis zur maximalen Anzahl
+aktiver Kopien derselben Definition. Score bestimmt die Zahl aus den
+bereits aktiven Kopien und den für diesen Weg geplanten Rezzes. Auch eine
+Kopie, deren Angebot abgelehnt wird, zählt für die anderen Zahlungen mit.
+Score, Ambush und Economy verwenden im Zahlungsfenster das aktuelle Angebot.
+Während der Entscheidung liefert die Quote nur noch die Preise der nächsten
+Grundaktionen. Kann Score die Agenda damit im selben Zug günstiger werten,
+verzichtet er auf den teureren Zusatzmarker. Fehlen dafür Aktionen, bleibt
+die Beschleunigung verfügbar.
 Quellenändernde Präfixe dürfen die Quote nicht weiterverwenden. Fehlende oder
 veraltete Quotes für vorhandene Markerquellen scheitern sichtbar. Installieren,
 Rezzen und Entwickeln werden an jedem echten Zustand mit aktuellen LegalActions

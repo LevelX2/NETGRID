@@ -50,6 +50,7 @@ it.each([
 );
 it("keeps the native Score executor from the basic advance through both copies and the actual winning score", () => {
   const f = fixture(2);
+  f.state.corp.clicks = 1;
   f.state.cardInstances[f.target]!.advancementCounters = 1;
   f.state.corpBonusAgendaPoints = 6;
   let state = f.state;
@@ -82,13 +83,16 @@ it("keeps the native Score executor from the basic advance through both copies a
   expect(state.winner).toBe("corp");
 });
 it.each([
-  [AGENDA, "corp.score_agenda"],
-  [BANK, "corp.economy"],
-  [560, "corp.ambush_and_bluff"],
+  [AGENDA, "corp.score_agenda", 2, "pay"],
+  // One Pacifica counter buys one action worth one credit in this position.
+  [BANK, "corp.economy", 1, "pay"],
+  [BANK, "corp.economy", 2, "decline"],
+  [560, "corp.ambush_and_bluff", 2, "pay"],
 ] as const)(
-  "resolves each actual Engine payment for target %i through %s",
-  (targetId, owner) => {
-    const f = fixture(2, targetId);
+  "resolves the current price for target %i through %s with %i active copies",
+  (targetId, owner, copies, selectedOptionId) => {
+    const f = fixture(copies, targetId);
+    if (targetId === AGENDA) f.state.corp.clicks = 1;
     let state = advance(f.state, f.target);
     let executorId: string | undefined;
     while (state.pendingChoice) {
@@ -116,14 +120,17 @@ it.each([
             choiceId: state.pendingChoice.choiceId,
             stateVersion: state.stateVersion,
             targetCardId: f.target,
-            selectedOptionId: "pay",
+            selectedOptionId,
           },
         },
       });
       state = apply(state, action, decision.selectedChoices);
     }
-    expect(state.cardInstances[f.target]!.advancementCounters).toBe(3);
-    expect(state.corp.credits).toBe(7);
+    const payments = selectedOptionId === "pay" ? copies : 0;
+    expect(state.cardInstances[f.target]!.advancementCounters).toBe(
+      1 + payments,
+    );
+    expect(state.corp.credits).toBe(9 - copies * payments);
   },
 );
 it("binds an explicit decline when the Engine cannot fund the bonus", () => {
@@ -252,6 +259,7 @@ it.each([
 
 it("reassesses the next copy after the first payment has completed the agenda", () => {
   const f = fixture(2);
+  f.state.corp.clicks = 1;
   f.state.cardInstances[f.target]!.advancementCounters = 1;
   let state = advance(f.state, f.target);
   const selected: string[] = [];
