@@ -105,8 +105,10 @@ Für fehlende Einstellungen gelten folgende Vorgaben.
 - Automatische Corp-Pflichtziehung, Abwurf und Zugende an.
 - Kartenvorschau als Bild auf Englisch, Verzögerung 1 Sekunde, Größe 135 %.
   Rig und Forts je 80 bis 115 %, übrige Kartengrößen jeweils 100 bis 100 %.
-  Hand, Archiv, Stack/Ablage, Forts, Rig und Spezialzonen haben getrennte
-  Unter- und Obergrenzen von 50 bis 170 % in Schritten von 5 Prozentpunkten.
+  Archiv, Stack/Ablage, Forts, Rig und Spezialzonen lassen sich jeweils
+  von 25 bis 170 % einstellen, Handkarten von 40 bis 170 %.
+  Für die Vorschau gelten 50 bis 170 %. Alle Regler haben eine Schrittweite
+  von 5 Prozentpunkten.
   Ein bisher gespeicherter Einzelwert gilt für beide Grenzen.
 - Kartendarstellung `placeholder`, Kartensprache Englisch, bevorzugte Bildquelle
   NETGRID (`cardImageSourcePreference: netgrid`), Setkennzeichen an,

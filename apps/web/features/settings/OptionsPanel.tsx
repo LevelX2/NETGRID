@@ -40,6 +40,8 @@ import {
   CARD_TOOLTIP_HOVER_DELAY_OPTIONS,
   CARD_SCALE_PERCENT_MAX,
   CARD_SCALE_PERCENT_MIN,
+  HAND_SCALE_PERCENT_MIN,
+  TOOLTIP_SCALE_PERCENT_MIN,
   CARD_SCALE_PERCENT_STEP,
   CUE_AUTO_DISMISS_MAX_MS,
   CUE_AUTO_DISMISS_MIN_MS,
@@ -1105,7 +1107,7 @@ function CardSizeSettings({
       <CardSizeSliderRow
         label={t("tooltip")}
         value={tooltipPercent}
-        min={CARD_SCALE_PERCENT_MIN}
+        min={TOOLTIP_SCALE_PERCENT_MIN}
         max={CARD_SCALE_PERCENT_MAX}
         onChange={onTooltipPercent}
       />
@@ -1114,7 +1116,7 @@ function CardSizeSettings({
         zone="handPercent"
         label={t("hand")}
         value={handPercent}
-        min={CARD_SCALE_PERCENT_MIN}
+        min={HAND_SCALE_PERCENT_MIN}
         max={CARD_SCALE_PERCENT_MAX}
         onChange={onHandPercent}
       />

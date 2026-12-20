@@ -758,7 +758,7 @@
   border-radius: 6px;
   color: var(--muted);
   background: color-mix(in srgb, var(--lane-bg), transparent 18%);
-  font-size: calc(11px * var(--lane-card-scale, 1));
+  font-size: max(9px, calc(11px * var(--lane-card-scale, 1)));
   font-weight: 700;
   text-align: center;
   text-transform: uppercase;

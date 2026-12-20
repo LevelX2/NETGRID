@@ -378,7 +378,11 @@ bleiben an ihre Instanz gebunden.
 
 Für Hand, Archiv, Stack/Ablage, Forts, Rig und Spezialzonen legt der
 Spieler jeweils eine Unter- und Obergrenze fest. Gleiche Werte behalten
-die feste Skalierung bei. Die Tooltipgröße bleibt ein Einzelwert.
+die feste Skalierung bei. Die Untergrenze beträgt für Handkarten 40 %
+und für die übrigen Bereiche 25 % der Ausgangsgröße. Die Spielmatte
+verkleinert auch die Fortspalten und ordnet bei Bedarf die Run- und
+Einklappknöpfe unter dem Fortnamen an. Die Tooltipgröße bleibt ein
+unabhängiger Einzelwert.
 Die Einstellungen werden lokal gespeichert und gelten auch bei der
 Wiedergabe für die dort verwendeten Spielfeldkomponenten.
 

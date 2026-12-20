@@ -107,7 +107,7 @@ test("Rig resizes across rows and stays in place during program selection", asyn
   }
 });
 
-async function renderFortColumns(page: Page) {
+async function renderFortColumns(page: Page, minimum = 70) {
   const result = await build({
     stdin: {
       resolveDir: fileURLToPath(web),
@@ -265,7 +265,7 @@ async function renderFortColumns(page: Page) {
                 <CardScaleSettingsContext.Provider value={{
                   archivePercent: adaptive ? 120 : 100,
                   boardPercent: adaptive ? 120 : 100,
-                  minimums: adaptive ? { archivePercent: 70, boardPercent: 70 } : {},
+                  minimums: adaptive ? { archivePercent: ${minimum}, boardPercent: ${minimum} } : {},
                 }}>
                 <BoardLayoutContext.Provider
                   value={{ phone, columns: true, preferColumns: true, handInfo: false, runFortRef, iceOverlap, setIceOverlap }}
@@ -521,6 +521,51 @@ test("Corp agenda menu and advancement keep the playmat at the scroll limit", as
   await expect(gems).toHaveCount(4);
   await expect(menu).toHaveCount(0);
   expect(await position()).toEqual(before);
+});
+
+test("Small forts fit together without shrinking the run controls", async ({
+  page,
+}) => {
+  await renderFortColumns(page, 25);
+  const scroller = page.locator(".fortScroller");
+  const chooser = page.locator(".fortNav select");
+  await expect(chooser).toBeVisible();
+  await page.getByRole("button", { name: "Plan", exact: true }).click();
+  const run = scroller.locator(".serverRunButton").first();
+  const initial = await run.boundingBox();
+  await page.getByRole("button", { name: "Fit", exact: true }).click();
+  await page.setViewportSize({ width: 1080, height: 740 });
+  await expect(chooser).toHaveCount(0);
+  const forts = scroller.locator("article.server");
+  await expect(forts).toHaveCount(9);
+  for (const id of ["rd", "archives"]) {
+    const ice = scroller
+      .locator('[data-server-id="' + id + '"] .iceCardSlot')
+      .first();
+    await expect
+      .poll(async () => (await ice.boundingBox())!.width)
+      .toBeCloseTo(151 * 0.25, 0);
+  }
+  expect((await run.boundingBox())!.height).toBeCloseTo(initial!.height, 1);
+  const overflowing = await forts.evaluateAll((items) =>
+    items.flatMap((fort) => {
+      const bounds = fort.getBoundingClientRect();
+      return [...fort.querySelectorAll(".serverLead button, .fortExpand")]
+        .filter((button) => {
+          const rect = button.getBoundingClientRect();
+          if (rect.left < bounds.left || rect.right > bounds.right) return true;
+          // Only measure the label. Tooltips extend beyond their buttons.
+          const label = document.createRange();
+          label.selectNodeContents(button);
+          const text = label.getBoundingClientRect();
+          return text.top < rect.top - 1 || text.bottom > rect.bottom + 1;
+        })
+        .map((button) => button.outerHTML);
+    }),
+  );
+  expect(overflowing).toEqual([]);
+  await run.click();
+  await expect(page.getByTestId("run-result")).toHaveText("direct");
 });
 
 test("Fort columns preserve positions, focus and separate installed Archives cards", async ({
