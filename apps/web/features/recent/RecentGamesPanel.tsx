@@ -11,6 +11,7 @@ import {
   UserRound,
 } from "lucide-react";
 import Link from "next/link";
+import { displayDeckName } from "../../i18n/standard-deck-names";
 import { useLocale, useTranslations } from "use-intl/react";
 import type {
   ApiMatchFormat,
@@ -215,12 +216,24 @@ function RecentGameResultCard({
       <div className="recentGameDecks">
         <span>
           {result.runner.deckName
-            ? t("runnerDeckNamed", { name: result.runner.deckName })
+            ? t("runnerDeckNamed", {
+                name: displayDeckName(
+                  result.runner.deckName,
+                  result.runner.standardDeckId,
+                  locale,
+                ),
+              })
             : t("runnerDeck")}
         </span>
         <span>
           {result.corp.deckName
-            ? t("corpDeckNamed", { name: result.corp.deckName })
+            ? t("corpDeckNamed", {
+                name: displayDeckName(
+                  result.corp.deckName,
+                  result.corp.standardDeckId,
+                  locale,
+                ),
+              })
             : t("corpDeck")}
         </span>
         {result.isPublic ? (

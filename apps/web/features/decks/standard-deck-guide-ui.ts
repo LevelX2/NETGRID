@@ -6,7 +6,7 @@ import type {
 export type DeckSlotSnapshot = {
   formatReports?: import("@netgrid/decks").DeckFormatReport[];
   deckSnapshotId: string;
-  sourceDeckId?: string;
+  sourceDeckId: string;
   name: string;
   guideStatus?: StandardDeckGuideStatus;
   guide?: StandardDeckGuideEntry;

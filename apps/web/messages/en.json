@@ -1620,6 +1620,7 @@
       "side": "Side",
       "corp": "Corp",
       "standardDeck": "Standard deck",
+      "copySuggestion": "{name} Copy",
       "copyName": "Name of copy",
       "guide": {
         "available": "Deck guide",

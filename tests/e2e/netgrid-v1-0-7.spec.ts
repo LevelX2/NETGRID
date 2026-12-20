@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { GAMEPLAY_SETTINGS_STORAGE_KEY } from "../../apps/web/lib/storage-keys";
 import { stat } from "node:fs/promises";
 import path from "node:path";
+import names from "../../apps/web/i18n/standard-deck-names.json" with { type: "json" };
 import deckCatalog from "../../data/decks/standard-deck-catalog-1.0.0.json" with { type: "json" };
 import {
   PRODUCT_DEFAULT_CORP_SNAPSHOT_ID,
@@ -34,7 +35,7 @@ function standardDeckName(snapshotId: string): string {
     (entry) => `standard_${entry.standardDeckId}_${entry.version}` === snapshotId,
   );
   if (!deck) throw new Error(`Missing browser test deck for ${snapshotId}`);
-  return deck.name;
+  return names[deck.standardDeckId as keyof typeof names].de;
 }
 
 const runnerDeckName = standardDeckName(PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID);

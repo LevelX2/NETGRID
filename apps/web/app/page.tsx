@@ -72,6 +72,7 @@ import { type SelectionId } from "../lib/presented-player-view";
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { matchDeckName } from "../i18n/standard-deck-names";
 import { useLocale, useTranslations } from "use-intl/react";
 
 import type {
@@ -916,8 +917,8 @@ function GamePage({
   const actionInputDisabled =
     Boolean(payload?.winner) || connection !== "online" || actionPending;
   const catalogDeckUsageDecks = useMemo(
-    () => catalogDeckLibrary(localDecks, standardDecks),
-    [localDecks, standardDecks],
+    () => catalogDeckLibrary(localDecks, standardDecks, locale),
+    [localDecks, standardDecks, locale],
   );
   const catalogDeckUsageStatus =
     accountSession.status === "loading" || !localDecksLoaded
@@ -2202,6 +2203,7 @@ function GamePage({
     requests: matchEntryRequests,
     accountSession,
     gameT,
+    locale,
     displayName,
     rememberDisplayName,
     setupPreferencesStatus: preferencesLoadFailed
@@ -3761,13 +3763,13 @@ function GamePage({
                 {activeView.deckMetadata ? (
                   <div>
                     <dt>{gameT("ownDeck")}</dt>
-                    <dd>{activeView.deckMetadata.own.deckName}</dd>
+                    <dd>{matchDeckName(activeView, "own", locale)}</dd>
                   </div>
                 ) : null}
                 {activeView.deckMetadata && humanOpponentIsAi ? (
                   <div>
                     <dt>{gameT("aiDeck")}</dt>
-                    <dd>{activeView.deckMetadata.opponent.deckName}</dd>
+                    <dd>{matchDeckName(activeView, "opponent", locale)}</dd>
                   </div>
                 ) : null}
                 <div>
@@ -4213,11 +4215,6 @@ function GamePage({
           ) : null}
           {matchDeckGuideOpen && activeStandardDeckGuide ? (
             <StandardDeckGuideDialog
-              deckName={
-                activeView.deckMetadata?.own.deckName ??
-                activeStandardDeck?.name ??
-                ""
-              }
               side={activeView.side}
               guide={activeStandardDeckGuide}
               onDismiss={() => setMatchDeckGuideOpen(false)}

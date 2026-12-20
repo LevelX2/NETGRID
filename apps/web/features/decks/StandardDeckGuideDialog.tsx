@@ -6,24 +6,24 @@ import {
 } from "@netgrid/decks";
 import { BookOpen, Eye, X } from "lucide-react";
 import { useId, useRef, type ReactNode } from "react";
+import { standardDeckName } from "../../i18n/standard-deck-names";
 import { useLocale, useTranslations } from "use-intl/react";
 import { useCardDisplayTextResolver } from "../cards/card-display-settings";
 import { useModalFocus } from "../app-shell/useModalFocus";
 
 export function StandardDeckGuideDialog({
-  deckName,
   side,
   guide,
   onDismiss,
 }: {
-  deckName: string;
   side: "runner" | "corp";
   guide: StandardDeckGuideEntry;
   onDismiss(): void;
 }) {
   const t = useTranslations("Decks.guide");
   const displayText = useCardDisplayTextResolver();
-  const resolvedGuide = resolveStandardDeckGuideContent(guide, useLocale());
+  const locale = useLocale();
+  const resolvedGuide = resolveStandardDeckGuideContent(guide, locale);
   const content = resolvedGuide.content;
   const titleId = useId();
   const dialogRef = useRef<HTMLElement>(null);
@@ -51,7 +51,7 @@ export function StandardDeckGuideDialog({
         lang={resolvedGuide.locale}
         tabIndex={-1}
       >
-        <header className="standardDeckGuideHeader">
+        <header className="standardDeckGuideHeader" lang={locale}>
           <div>
             <span className="eyebrow">
               <BookOpen size={14} aria-hidden="true" />
@@ -59,8 +59,8 @@ export function StandardDeckGuideDialog({
                 side: side === "runner" ? t("runner") : t("corp"),
               })}
             </span>
-            <h2 id={titleId}>{deckName}</h2>
-            <p>{content.summary}</p>
+            <h2 id={titleId}>{standardDeckName(guide.standardDeckId, locale)}</h2>
+            <p lang={resolvedGuide.locale}>{content.summary}</p>
           </div>
           <button
             ref={closeButtonRef}

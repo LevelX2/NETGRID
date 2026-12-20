@@ -291,6 +291,7 @@ export type ApiMatchResultSnapshot = {
     agendaPoints: number;
     matchPoints?: number;
     deckName?: string;
+    standardDeckId?: string;
   };
   corp: {
     displayName: string;
@@ -299,6 +300,7 @@ export type ApiMatchResultSnapshot = {
     agendaPoints: number;
     matchPoints?: number;
     deckName?: string;
+    standardDeckId?: string;
   };
   actionCount: number;
   runCount: number;
