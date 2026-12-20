@@ -1757,6 +1757,154 @@ describe("Corp strategic offer comparison before commitment", () => {
     },
   );
   it(
+    "submits additional installation paths to one scorer and rechecks the chosen exact copy",
+    { timeout: 120000 },
+    () => {
+      const initial = "1b06e82190c5d6523990756e8707fbd3";
+      const index = 32;
+      const decks = {
+        corp: deck("standard_corp_chrome_rush_bureau"),
+        runner: deck("standard_runner_ice_destruction_runner"),
+      };
+      const config = {
+        ...receipts,
+        earlyDefense: true,
+        defenseVariants: true,
+        planReview: true,
+        goalPressure: true,
+        fundedInstallations: true,
+      } as const;
+      expect(() => run(config, initial, decks)).toThrow(
+        "corp_strategy:experiment_config",
+      );
+      const expanded = {
+        ...config,
+        fundingPurposes: true,
+        explainDecisions: true,
+      } as const;
+      const trial = run(expanded, initial, decks, index + 2);
+      const calls = trial.choices.filter((c) => c.values);
+      const call = calls.findIndex((c) => c.index === index);
+      expect(call).toBeGreaterThanOrEqual(0);
+      const choice = calls[call]!;
+      expect(choice.options).toHaveLength(3);
+      const log = explainCorpDecisions(trial.batch).find(
+        (w) => w.index === index,
+      )!;
+      const paths = log.decision!.paths!;
+      expect(paths.map((p) => p.value)).toEqual([9, 9, 9, 8, 8, 8, 8]);
+      expect(paths.filter((p) => p.selected)).toHaveLength(1);
+      expect(paths.filter((p) => p.retained).map((p) => p.slot)).toEqual([
+        0, 1, 2,
+      ]);
+      for (const p of paths.filter((p) => p.additional)) {
+        const bound = choice.bindings[p.option]!;
+        expect(p.followUps[p.path.indexOf("install_card") - 1]).toEqual({
+          source: bound.fundedCard!.copy,
+          server: "hq",
+        });
+      }
+      function chooseInstallation(target: number) {
+        let current = 0;
+        return run(
+          {
+            ...expanded,
+            evaluate(input) {
+              if (current++ !== call)
+                return evaluateDeterministicCorpStrategy(input);
+              expect(input.alternatives).toHaveLength(7);
+              for (const b of choice.bindings) {
+                if (b.fundedCard)
+                  expect(JSON.stringify(input)).not.toContain(
+                    b.fundedCard.copy,
+                  );
+              }
+              const scores = input.alternatives.map((o) =>
+                o.funding?.target === target &&
+                o.outlook?.steps[1]?.type === "install_card"
+                  ? 11
+                  : 9,
+              );
+              expect(scores.filter((v) => v === 11)).toHaveLength(1);
+              return scores;
+            },
+          },
+          initial,
+          decks,
+          index + 2,
+        );
+      }
+      const changed = chooseInstallation(2);
+      const windows = explainCorpDecisions(changed.batch);
+      const w = windows.find((a) => a.index === index)!;
+      const selected = w.decision!.paths!.find((p) => p.selected)!;
+      expect(selected).toMatchObject({
+        additional: true,
+        value: 11,
+        adjustment: 3,
+      });
+      expect(w.execution.action).toBe(log.execution.action);
+      expect(w.execution.hash).toBe(log.execution.hash);
+      const review = changed.batch.positionReviews!.find(
+        (r) => r.origin === index,
+      )!;
+      expect(review).toMatchObject({
+        index: index + 1,
+        type: "install_card",
+        source: selected.followUps[0]!.source,
+        target: "hq",
+      });
+      expect(w.decision!.options[selected.option]!.projected![1]!.type).toBe(
+        "install_card",
+      );
+      expect(w.creditUse).toMatchObject({
+        target: 2,
+        targetReached: true,
+        followUp: "target_action",
+        affordability: "no_payment",
+        next: {
+          command: "install_card",
+          source: selected.followUps[0]!.source,
+          site: "hq",
+        },
+      });
+      expect(review.matched).toBe(true);
+      // Same first action and board. The other ICE has no currently
+      // executable owner route. Never force it from a promising preview.
+      const withheld = chooseInstallation(4);
+      const other = explainCorpDecisions(withheld.batch).find(
+        (a) => a.index === index,
+      )!;
+      const rejected = other.decision!.paths!.find((p) => p.selected)!;
+      expect(rejected.additional).toBe(true);
+      expect(rejected.followUps[0]!.source).not.toBe(
+        selected.followUps[0]!.source,
+      );
+      expect(other.execution.hash).toBe(w.execution.hash);
+      expect(other.creditUse).toMatchObject({
+        target: 4,
+        targetReached: false,
+        followUp: "further_income",
+        next: { command: "gain_credit" },
+      });
+      expect(
+        withheld.batch.positionReviews!.find((r) => r.origin === index),
+      ).toMatchObject({
+        type: "install_card",
+        target: "hq",
+        source: rejected.followUps[0]!.source,
+        matched: false,
+        reason: "not_offered",
+        installation: { reason: "owner_signal_without_current_route" },
+      });
+      const pathEvidence = choice.paths!;
+      pathEvidence.selected[0] = pathEvidence.selected[1]!;
+      expect(() => explainCorpDecisions(trial.batch)).toThrow(
+        "corp_explanation:path_selection",
+      );
+    },
+  );
+  it(
     "reports only comparable measured endings without replacing an open incumbent",
     { timeout: 120000 },
     () => {

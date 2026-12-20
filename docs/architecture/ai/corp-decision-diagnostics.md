@@ -133,6 +133,45 @@ desselben Auftrags aus. Positive Beiträge sprechen für die übernommene
 Folge. Die abschließende Bewertung vergleicht anschließend die Angebote
 miteinander. Sie sieht die vorher ausgeschiedenen Fortsetzungen nicht.
 
+## Vollständige Einbaufolgen im selben Bewertungsaufruf
+
+Der private Versuch `fundedInstallations: true` setzt
+`fundingPurposes: true` und damit die Prüfung der Folgeschritte voraus.
+Ein lokaler Vergleich gegen die getrennten Geldaufträge funktioniert so
+
+```powershell
+corepack pnpm exec tsx scripts/corp-decision-report.mts C:\Projekte\NETGRID\data\local\phase1-geld\archive\73.gz 25 --funded-installations
+```
+
+Die Suche behält ihre 24 Schritte und alle ursprünglichen Angebote.
+Für jede Finanzierung einer Agenda oder eines ICE sammelt sie zusätzlich
+die bereits errechneten Folgen, die genau diese Karte am beauftragten
+Ort einbauen. Dafür müssen die Prüfung des zuständigen Moduls und die
+Projektion bis zum messbaren Runner-Fenster reichen. Das jeweilige
+Zugende muss die Reserve decken. Bei einem offenen ursprünglichen Weg,
+Spielende oder ausgeschöpftem Budget bleibt der Vergleich unverändert.
+
+Der [gemeinsame Aufruf](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+bewertet die ursprünglichen Wege und die zusätzlichen Folgen zusammen.
+Die Bindung an Auftrag, Kopie und Ort bleibt außerhalb des Bewerters.
+Je Auftrag zählt der höchste Wert. Bei Gleichstand mit der bisherigen
+Vorschau bleibt diese erhalten. Die bestehenden Regeln für Gleichstände
+zwischen Aufträgen, Vorrang und Fortsetzung gelten weiter.
+`decision.paths` zeigt alle tatsächlich bewerteten Folgen, den besten
+Weg je Auftrag und den schließlich ausgewählten Plan. Ein individueller
+Bewerter kann hier einen anderen Weg bevorzugen als die Vorschau.
+
+Die [Prüfung im vorausberechneten Zustand](../../../packages/ai/src/simulation/corp-projected-plan-check.ts)
+kann schon ein Bedarfssignal akzeptieren. Das ist keine Garantie für
+eine ausführbare Route im nächsten echten Fenster. Erst dort prüft der
+Planer die genaue Fortsetzung erneut. Im [nativen Test](../../../packages/ai/src/simulation/corp-strategy-choice.native.test.ts)
+für zwei HQ-Empfänger sieht der Bewerter drei bisherige und vier
+weitere Folgen. Bei gezielter Wahl zweier verschiedener Empfänger
+führt derselbe Geldbefehl zum selben Zustand. Ein gewünschter Einbau
+wird anschließend ausgeführt, der andere mangels aktueller Route
+verworfen. Bei der ausgeführten Installation betragen die Einbaukosten
+null. Ob das Geld einen späteren Rez ermöglicht, bleibt offen.
+
 ## Nachweis nach einem Geldklick
 
 `creditUse` verbindet den tatsächlich ausgeführten Grundgeldklick mit
