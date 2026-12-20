@@ -1,6 +1,7 @@
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import {
   assessCorpAgendaWindowRisk,
+  type AgendaRiskNotes,
   type CorpAgendaWindowRisk,
 } from "../defense/corp-agenda-window-risk";
 import { readCorpAgendaInstallRiskProjection } from "../defense/agenda-install-risk-projection";
@@ -136,10 +137,42 @@ export function protectedExtendedInstallWindow(
     )
   );
 }
+function describeWindow(risk: CorpAgendaWindowRisk, notes: AgendaRiskNotes) {
+  return risk.knowledge === "known"
+    ? {
+        version: risk.stateVersion,
+        knowledge: risk.knowledge,
+        maximum: risk.maximumAccessiblePoints,
+        exposure: risk.conditionalPointExposure,
+        terminal: risk.terminalAccessPossible,
+        rez: risk.jointRezCredits,
+      }
+    : {
+        version: risk.stateVersion,
+        knowledge: risk.knowledge,
+        reason: risk.reason,
+        obstacle: notes.get(risk) ?? null,
+      };
+}
+
+export type CorpAgendaWindowPair = {
+  version: number;
+  action: string;
+  project: string;
+  reserve: number;
+  wait: ReturnType<typeof describeWindow>;
+  install: ReturnType<typeof describeWindow>;
+};
+export type CorpAgendaWindowObserver = {
+  notes: AgendaRiskNotes;
+  pairs: CorpAgendaWindowPair[];
+};
+
 function projectedRunnerWindowRisk(
   input: AiDecisionInput,
   view: Omit<AiDecisionInput["playerView"], "legalActions" | "publicEvents">,
   reservedScoreCredits: number,
+  notes?: AgendaRiskNotes,
 ) {
   return assessCorpAgendaWindowRisk(
     {
@@ -148,6 +181,8 @@ function projectedRunnerWindowRisk(
       legalActions: [],
     },
     reservedScoreCredits,
+    undefined,
+    notes,
   );
 }
 
@@ -158,6 +193,7 @@ export function compareCorpAgendaInstallWindow(
   action: LegalAction,
   conditionalPostScoreCredits: number,
   purpose: "score" | "safekeeping" | "funded_development" = "score",
+  observation?: CorpAgendaWindowObserver & { project: string },
 ): CorpAgendaWindowComparison {
   const binding = {
     stateVersion: input.playerView.stateVersion,
@@ -203,13 +239,25 @@ export function compareCorpAgendaInstallWindow(
       conditionalPostScoreCredits;
   }
   const before = decisionDerivedValue(input, waitWindowRiskKey, () =>
-    assessCorpAgendaWindowRisk(input),
+    assessCorpAgendaWindowRisk(input, 0, undefined, observation?.notes),
   );
   const after = projectedRunnerWindowRisk(
     input,
     projection.runnerWindow.projectedView,
     reservedScoreCredits,
+    observation?.notes,
   );
+  // Both projections have already been computed. Preserve the second
+  // obstacle even if the first one stops the comparison immediately.
+  if (observation)
+    observation.pairs.push({
+      version: binding.stateVersion,
+      action: binding.actionId,
+      project: observation.project,
+      reserve: reservedScoreCredits,
+      wait: describeWindow(before, observation.notes),
+      install: describeWindow(after, observation.notes),
+    });
   if (before.knowledge !== "known") return unknown(`hq_wait:${before.reason}`);
   if (after.knowledge !== "known")
     return unknown(`agenda_install:${after.reason}`);

@@ -93,6 +93,35 @@ für die Erklärung kein zweites Mal aufgerufen. Die
 [native Gegenprobe](../../../packages/ai/src/simulation/corp-strategy-choice.native.test.ts)
 prüft auch fehlende oder veraltete Beobachtungen.
 
+## Bei einer Agenda beide Schutzprüfungen lesen
+
+`observation.windowPairs` enthält für direkt geprüfte Agendaeinbauten
+die beiden bereits berechneten Runner-Fenster. Jede Zeile bindet die
+Ausgangsversion, den legalen Einbaubefehl, das Projekt und die dafür
+vorgesehene Reserve. `wait` zeigt Warten mit der Agenda in HQ,
+`install` den Zustand nach Einbau. Jedes Ergebnis trägt seine eigene
+Version. Bei bekannter Lage nennt es die maximal erreichbaren Punkte,
+die bedingte Punktexposition, den möglichen Runner-Sieg und die
+gemeinsamen Rez-Kosten. Diese Größen beantworten verschiedene Fragen.
+Die Zahlen sind keine Vorhersage des nachfolgenden Diebstahls.
+
+Die [Wertungsprüfung](../../../packages/ai/src/corp/score/score-agenda-window-comparison.ts)
+bricht bei einer unbekannten Wartealternative mit ihrem Grund ab. Die
+Diagnose erhält auch den bereits berechneten Befund zum Einbau. Bleibt
+die [Verteidigung](../../../packages/ai/src/corp/defense/corp-agenda-window-risk.ts)
+an einer Schutzquote hängen, zeigt der private Bericht das Fort, den
+ersten betroffenen Vorbereitungsaufwand, die Hinweise aus der Prüfung
+und die sichtbaren bedingten ICE-Effekte dieses Forts. Ein aufgeführter
+Effekt allein ist noch kein Beleg für die Ursache. Nur ein gebundener
+Vergleich kann das klären. Der Hinweis bleibt an das Ergebnis derselben
+Prüfung gebunden, auch wenn mehrere Einbauten dasselbe Warten verwenden.
+
+Offene Ergebnisse enthalten keine Prognosezahlen. Wo schon die native
+Projektion oder die Frist fehlt, gibt es kein Paar. Dort bleibt der
+frühere Ablehnungsgrund in der Modulentscheidung maßgeblich. Eine
+Vergleichszeile belegt weder eine Zulassung noch einen Aufruf des
+zentralen Bewerters. Die Aufnahme löst keine weitere Vorschau aus.
+
 ## Nachrechnung vollständiger Zugenden
 
 Bei einer Enthaltung zeigt `measuredComparison` für mindestens zwei

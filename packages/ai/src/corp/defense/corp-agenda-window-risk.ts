@@ -35,6 +35,20 @@ export type CorpAgendaWindowRisk =
       uncertainties: string[];
     };
 
+// Optional local explanation only. Keep the strategic risk object unchanged.
+export type AgendaRiskObstacle = {
+  server: string;
+  preparationClicks: number;
+  evidence: string[];
+  effects: {
+    source: string;
+    title: string | null;
+    active: boolean;
+    kind: string;
+  }[];
+};
+export type AgendaRiskNotes = WeakMap<CorpAgendaWindowRisk, AgendaRiskObstacle>;
+
 type AccessAttack = {
   serverId: string;
   cost: number;
@@ -51,6 +65,7 @@ export function assessCorpAgendaWindowRisk(
   input: AiDecisionInput,
   reservedScoreCredits = 0,
   eligibleRezSources?: ReadonlySet<string>,
+  notes?: AgendaRiskNotes,
 ): CorpAgendaWindowRisk {
   const view = input.playerView;
   const unknown = (reason: string): CorpAgendaWindowRisk => ({
@@ -77,6 +92,7 @@ export function assessCorpAgendaWindowRisk(
       },
       reservedScoreCredits,
       eligibleRezSources,
+      notes,
     );
   }
   if (view.activeSide !== "runner" || view.timingPoint !== "runner_action.main")
@@ -172,10 +188,29 @@ export function assessCorpAgendaWindowRisk(
         },
         maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
       });
-      if (quote.knowledge !== "known")
-        return unknown(
+      if (quote.knowledge !== "known") {
+        const failure = unknown(
           `unknown_protection:${server.id}:${quote.unknownReason}`,
         );
+        notes?.set(failure, {
+          server: server.id,
+          preparationClicks,
+          evidence: [...quote.evidence],
+          effects: server.ice.flatMap((card) =>
+            card.known
+              ? (card.effectiveRunQuote?.conditionalEncounterEffects ?? []).map(
+                  (effect) => ({
+                    source: card.instanceId,
+                    title: card.title ?? null,
+                    active: card.rezzed === true,
+                    kind: effect.kind,
+                  }),
+                )
+              : [],
+          ),
+        });
+        return failure;
+      }
       for (const cost of quote.selectedRezCosts) {
         if ((cost.agendaPoints ?? 0) > 0)
           return unknown("agenda_point_rez_cost_changes_window");

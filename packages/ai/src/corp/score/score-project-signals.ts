@@ -3,6 +3,7 @@ import { currentCorpPlaybook, termBudget } from "../../corp-deck-playbook";
 import { isRemoteServerId } from "@netgrid/shared";
 import {
   compareCorpAgendaInstallWindow,
+  type CorpAgendaWindowObserver,
   ignoredRemoteDecoys,
   protectedExtendedInstallWindow,
 } from "./score-agenda-window-comparison";
@@ -421,6 +422,7 @@ export function scoreProjectForCandidate(
   residentScoreDefenseBinding?: CorpResidentScoreDefenseBinding,
   recentlyCompromisedRemoteIds: ReadonlySet<string> = new Set(),
   residentProjectIdentities?: ReadonlyMap<string, string>,
+  observation?: CorpAgendaWindowObserver,
 ): CorpScoreProjectSignal[] {
   const obligationRemovalAction = input.legalActions.find(
     (action) =>
@@ -846,6 +848,7 @@ export function scoreProjectForCandidate(
             installAction,
             postScoreCredits,
             considerBluff || fundedDevelopment ? "funded_development" : "score",
+            observation ? { ...observation, project: projectId } : undefined,
           )
         : undefined;
     const comparableContestedScoreWindow =

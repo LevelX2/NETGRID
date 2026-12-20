@@ -407,7 +407,10 @@ export function createCorpStrategyRecorder(
           ? beginCorpObservation(input)
           : undefined;
       const probe: ObservedCorpProbe = observation
-        ? { ownerDecisions: observation.ownerDecisions }
+        ? {
+            ownerDecisions: observation.ownerDecisions,
+            windowPairs: observation.windowPairs,
+          }
         : {};
       measurement.probe.strategy = probe;
       const hand = handSupply(input, preparation);

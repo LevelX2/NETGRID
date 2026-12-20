@@ -1569,6 +1569,19 @@ describe("Corp strategic offer comparison before commitment", () => {
         ),
       ).toBe(true);
       expect(windows.some((w) => w.observation.previews.length)).toBe(true);
+      const pair = windows.find((w) => w.index === 30)!.observation
+        .windowPairs[0]!;
+      expect(pair).toMatchObject({
+        version: 30,
+        reserve: 3,
+        wait: { knowledge: "known", maximum: 0, rez: 2 },
+        install: { knowledge: "known", maximum: 2, rez: 0 },
+      });
+      pair.version++;
+      expect(() => explainCorpDecisions(traced.batch)).toThrow(
+        "corp_explanation:agenda_window_binding",
+      );
+      pair.version--;
       expect(
         windows.some((w) => w.decision?.options.some((o) => o.contributions)),
       ).toBe(true);
@@ -2023,6 +2036,14 @@ describe("Corp strategic offer comparison before commitment", () => {
       const d = w.decision!;
       const subset = d.measuredComparison!;
       expect(d.reserve).toBeNull();
+      const firstPair = explanation.find((w) => w.index === 3)!.observation
+        .windowPairs[0]!;
+      expect(firstPair.wait).toMatchObject({
+        knowledge: "unknown",
+        reason: "wait_window:pending_resolution",
+      });
+      expect(firstPair.wait).not.toHaveProperty("exposure");
+      expect(firstPair.install.knowledge).toBe("known");
       expect(d.open.map((o) => o.option)).toEqual([0, 2]);
       expect(d.reference).toBe(2);
       expect(d.selected).toBe(d.reference);

@@ -5,6 +5,7 @@ import type { CorpStrategyProbe } from "./corp-strategy-probe";
 import type { observeCorpAdmission } from "./corp-resource-probe";
 import type { positionBoard, positionDelta } from "./corp-position-value";
 import type { observeIceInstall } from "./corp-installation-review";
+import type { CorpAgendaWindowPair } from "../corp/score/score-agenda-window-comparison";
 
 // Local evidence only. No observation is a scoring input or an execution
 // witness. Keep command, beneficiary and route separate even for equal clicks.
@@ -19,6 +20,7 @@ export type CorpOwnerObservation = {
 
 export type ObservedCorpProbe = CorpStrategyProbe & {
   ownerDecisions?: CorpOwnerObservation[];
+  windowPairs?: CorpAgendaWindowPair[];
 };
 
 export function observeHead(h: TurnPlanningHeadCandidate) {
@@ -59,6 +61,7 @@ export type CorpDecisionObservation = {
   }[];
   merged: { candidate: string; into: string; reason: string }[];
   ownerDecisions: CorpOwnerObservation[];
+  windowPairs: CorpAgendaWindowPair[];
   admission?: ReturnType<typeof observeCorpAdmission>;
   heads: (ReturnType<typeof observeHead> & {
     stage: "duplicate" | "other_executor" | "submitted" | "additional";
@@ -112,6 +115,7 @@ export function beginCorpObservation(
       site: typeof a.payload?.serverId === "string" ? a.payload.serverId : null,
     })),
     ownerDecisions: [],
+    windowPairs: [],
     merged: [],
     heads: [],
     lines: [],
