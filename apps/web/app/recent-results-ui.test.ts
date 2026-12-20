@@ -37,6 +37,10 @@ describe("recent result UI helpers", () => {
     expect(recentSeriesWinnerLabel({ ...result, outcome: "draw" })).toBe(
       "Serie unentschieden",
     );
+    expect(recentSeriesWinnerLabel({ ...result, outcome: "no_winner" })).toBe(
+      "Ohne Gesamtsieger",
+    );
+    expect(seriesStatusLabel("abandoned")).toBe("beendet");
     expect(seriesStatusLabel("finished")).toBe("abgeschlossen");
     expect(recentResultsEmptyText(true)).toBe("Lade letzte Spiele ...");
     expect(recentResultsEmptyText(false)).toBe(

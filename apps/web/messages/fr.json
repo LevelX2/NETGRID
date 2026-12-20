@@ -857,6 +857,8 @@
       "seriesDraw": "Série tirée",
       "seriesLeader": "{name} mène la série",
       "seriesTied": "Égalité de points",
+      "seriesNoWinner": "Aucun vainqueur",
+      "seriesBothOffline": "Les deux joueurs ont été hors ligne pendant cinq minutes",
       "seriesNoShow": "Victoire par absence de l’adversaire",
       "seriesForfeit": "Série décidée par abandon",
       "seriesWinner": "{name} remporte la série",
@@ -866,6 +868,7 @@
       "seriesGames": "Jeux {played}/{planned}",
       "seriesStatus": {
         "finished": "terminé",
+        "abandoned": "terminée",
         "between_games": "entre les jeux",
         "active": "actif"
       },
@@ -2306,6 +2309,8 @@
       "youWinAs": "Vous gagnez en tant que {side}.",
       "playerWinsAs": "{player} gagne sous le nom de {side}.",
       "sideWins": "{side} gagne.",
+      "seriesAbandoned": "Série terminée sans vainqueur",
+      "seriesOfflineReason": "Les deux joueurs ont été hors ligne pendant cinq minutes entre deux parties. Les parties déjà jouées restent comptabilisées.",
       "seriesNoShowReason": "{player} n’a pas rejoint la partie suivante dans les cinq minutes.",
       "seriesForfeitReason": "{player} a abandonné toute la série.",
       "seriesWon": "{player} a remporté la série de matchs.",
