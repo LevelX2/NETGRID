@@ -1342,6 +1342,47 @@ function showProtectionDraws(w: W, lines: string[]) {
       );
     }),
   );
+  for (const d of w.protectionDraws) {
+    const p = d.oneClick;
+    if (!p) continue;
+    const r = p.scoreReserve;
+    lines.push(
+      "",
+      "**Geld oder eine Karte im ersten Klick**",
+      "",
+      "Bei " +
+        p.cash +
+        " Credits hat der zusätzliche Credit aus #" +
+        p.creditIndex +
+        " für die Reserve des Wertungsplans (" +
+        r.target +
+        ") einen Geldwert von " +
+        signed(r.gain) +
+        " auf der linearen Skala. " +
+        (p.waitingRez
+          ? "Für die getrennte Rez-Rechnung beim Warten (" +
+            p.waitingRez.target +
+            ") beträgt er " +
+            signed(p.waitingRez.gain) +
+            ". "
+          : "Eine getrennte Rez-Rechnung beim Warten ist hier nicht belegt. ") +
+        "Die Ziele können sich überschneiden. Ihre Beiträge werden einzeln betrachtet.",
+      "",
+      (r.firstPositiveExtraCost
+        ? "Das Sparen erhält beim Wertungsplan erst ab zusätzlichen Kosten von " +
+          r.firstPositiveExtraCost +
+          " einen positiven Wert. "
+        : "") +
+        (r.exactClosureExtraCost === null
+          ? "Ein Credit allein schließt die Lücke noch nicht."
+          : r.exactClosureExtraCost === 0
+            ? "Ein Credit deckt genau die fehlende Reserve."
+            : "Bei zusätzlichen Kosten von " +
+              r.exactClosureExtraCost +
+              " würde der Credit die Lücke genau schließen.") +
+        " Der Preis einer künftigen Karte bleibt unbekannt. Die Rechnung gibt keine Rangfolge für Geld und Ziehen vor.",
+    );
+  }
 }
 function details(
   w: W,
