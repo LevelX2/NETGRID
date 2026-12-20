@@ -3167,6 +3167,7 @@
       "ripAccessChooseTarget": "{source} : la Corpo choisit un brise-glace installé pour {amount, plural, one {# marqueur RIP} other {# marqueurs RIP}}.",
       "ripAccessNoTargets": "{source} : aucun brise-glace installé, aucun marqueur RIP placé.",
       "iceReserve_preparation_opened": "{source} : des glaces des Archives peuvent être stockées face visible comme pièces de rechange inactives.",
+      "iceReserve_preparation_opened_hq_or_archives": "{source} : jusqu’à {capacity} glaces au total du QG et/ou des Archives peuvent être stockées face visible comme pièces de rechange inactives.",
       "iceReserve_preparation_declined": "{source} : aucune pièce de rechange stockée.",
       "iceReserve_score_prepared": "{source} : {target} stockée face visible comme pièce de rechange inactive.",
       "iceReserve_turn_opened": "{source} : une pièce de rechange peut être installée au début du tour.",
