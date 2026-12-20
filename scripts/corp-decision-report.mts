@@ -9,22 +9,30 @@ import {
   explainCorpDecisions,
   assertAiInputIsSideSafe,
   type CorpStrategyBatch,
+  type CorpStrategyExperiment,
 } from "../packages/ai/src/simulation";
 import { G2_REFERENCE, type G2Start } from "./corp-g2-native.mts";
 import { prepare, maxActions, hash } from "./corp-paired-decks.mts";
 import { renderCorpDecisions } from "./lib/corp-decision-markdown.mjs";
+import { reviewHand } from "./lib/corp-hand-review.mts";
+import type { AiSimulationAppliedActionCapture as Capture } from "../packages/ai/src/simulation/ai-simulation-config";
 
 // Local, synthetic G2 starts only. Historical scores and winners play no
-// part in either run. The ordinary G2 recording is the control.
+// part in either run. Standard uses no strategic evaluator in either run.
 const args = process.argv.slice(2);
+const handFlag = args.indexOf("--hand-at");
+if (handFlag >= 0)
+  assert(/^\d+$/.test(args[handFlag + 1] ?? ""), "corp_report:hand_index");
+const handAt = handFlag < 0 ? undefined : Number(args.splice(handFlag, 2)[1]);
+const standard = args.at(-1) === "--standard";
 const fundedInstallations = args.at(-1) === "--funded-installations";
 const fundingPurposes =
   fundedInstallations || args.at(-1) === "--funding-purposes";
-if (fundingPurposes) args.pop();
+if (standard || fundingPurposes) args.pop();
 const [file, limit] = args;
 assert(
   file && args.length <= 2,
-  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz> [actions] [--funding-purposes | --funded-installations]",
+  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz> [actions] [--standard | --funding-purposes | --funded-installations] [--hand-at index]",
 );
 const bytes = readFileSync(file);
 const source = JSON.parse(
@@ -44,6 +52,11 @@ for (const key of [
   );
 const actions = limit === undefined ? maxActions : Number(limit);
 assert(
+  handAt === undefined ||
+    (Number.isSafeInteger(handAt) && handAt >= 0 && handAt < actions),
+  "corp_report:hand_index",
+);
+assert(
   Number.isSafeInteger(actions) && actions > 0 && actions <= maxActions,
   "corp_report:limit",
 );
@@ -58,10 +71,31 @@ if (source.deckHashes)
       source.deckHashes[side],
       "corp_report:deck_changed",
     );
-function run(explain: boolean, split: boolean, installations = false) {
+function run(
+  explain: boolean,
+  split: boolean,
+  installations = false,
+  focus?: number,
+) {
+  let initial: Capture["stateBefore"] | undefined;
+  let capture: Capture | undefined;
   const batches: CorpStrategyBatch[] = [];
   const inputs: string[] = [];
   const commands: string[] = [];
+  const experiment: CorpStrategyExperiment | undefined = standard
+    ? explain
+      ? { mode: "observe", explainDecisions: true }
+      : undefined
+    : {
+        ...G2_REFERENCE,
+        ...(split ? { fundingPurposes: true as const } : {}),
+        ...(installations ? { fundedInstallations: true as const } : {}),
+        ...(explain ? { explainDecisions: true as const } : {}),
+        evaluate(input) {
+          inputs.push(hash(input));
+          return evaluateDeterministicCorpStrategy(input);
+        },
+      };
   const game = simulateAiGame({
     seed: start.seed,
     simulationRngSeed: start.simulationRngSeed,
@@ -73,17 +107,12 @@ function run(explain: boolean, split: boolean, installations = false) {
     corpDifficulty: "hard",
     deckSnapshots,
     corpStrategyCapture: (b) => batches.push(b),
-    corpStrategyExperiment: {
-      ...G2_REFERENCE,
-      ...(split ? { fundingPurposes: true as const } : {}),
-      ...(installations ? { fundedInstallations: true as const } : {}),
-      ...(explain ? { explainDecisions: true as const } : {}),
-      evaluate(input) {
-        inputs.push(hash(input));
-        return evaluateDeterministicCorpStrategy(input);
-      },
-    },
+    ...(experiment ? { corpStrategyExperiment: experiment } : {}),
     diagnosticAppliedActionCapture(d) {
+      if (focus !== undefined) {
+        if (d.actionIndex === 0) initial = d.stateBefore;
+        if (d.actionIndex === focus) capture = d;
+      }
       assert(
         assertAiInputIsSideSafe(d.input) &&
           !d.decision.fallbackUsed &&
@@ -119,18 +148,31 @@ function run(explain: boolean, split: boolean, installations = false) {
     inputs,
     batch.positionReviews,
     batch.study.agendaWindows,
-    batch.windows.map((w) => w.domain?.search.strategicChoice),
+    ...(standard
+      ? []
+      : [batch.windows.map((w) => w.domain?.search.strategicChoice)]),
   ]);
-  return { control, game, batch, commands };
+  return { control, game, batch, commands, initial, capture };
 }
 const baseline = run(false, fundingPurposes, fundedInstallations).control;
-const { game, batch, control, commands } = run(
+const { game, batch, control, commands, initial, capture } = run(
   true,
   fundingPurposes,
   fundedInstallations,
+  handAt,
 );
 assert.equal(control, baseline, "corp_report:decision_drift");
 const windows = explainCorpDecisions(batch);
+function handReview() {
+  const window = windows.find((w) => w.index === handAt);
+  assert(window && initial && capture, "corp_report:missing_hand_window");
+  return reviewHand(initial, capture, window);
+}
+if (standard)
+  assert(
+    windows.every((w) => !w.decision?.evaluated && !w.observation.scoring),
+    "corp_report:unexpected_evaluation",
+  );
 for (const w of windows) {
   const d = w.decision;
   if (!d?.evaluated) continue;
@@ -281,6 +323,8 @@ const version = execFileSync("git", ["rev-parse", "HEAD"], {
 }).trim();
 const report = {
   schema: "corp-private-comparison-v1",
+  standard,
+  ...(handAt === undefined ? {} : { hand: handReview() }),
   start: start.id,
   version,
   actions: game.actions,
@@ -297,11 +341,13 @@ mkdirSync(parent, { recursive: true });
 const output = mkdtempSync(
   join(
     parent,
-    fundedInstallations
-      ? "Corp-Einbaufolgen-"
-      : fundingPurposes
-        ? "Corp-Geldauftraege-"
-        : "Corp-Planvergleich-",
+    standard
+      ? "Corp-Standardwahl-"
+      : fundedInstallations
+        ? "Corp-Einbaufolgen-"
+        : fundingPurposes
+          ? "Corp-Geldauftraege-"
+          : "Corp-Planvergleich-",
   ),
 );
 writeFileSync(join(output, "Entscheidungen.json"), JSON.stringify(report), {

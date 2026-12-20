@@ -6,6 +6,7 @@ import type { observeCorpAdmission } from "./corp-resource-probe";
 import type { positionBoard, positionDelta } from "./corp-position-value";
 import type { observeIceInstall } from "./corp-installation-review";
 import type { CorpAgendaWindowPair } from "../corp/score/score-agenda-window-comparison";
+import type { CorpHandInventoryFacts } from "../corp/hand-management/hand-inventory-facts";
 
 // Local evidence only. No observation is a scoring input or an execution
 // witness. Keep command, beneficiary and route separate even for equal clicks.
@@ -50,6 +51,22 @@ export function observeLine(line: TurnRemainderSearchLine) {
   };
 }
 
+export function observeHandInventory(facts: CorpHandInventoryFacts) {
+  return {
+    version: facts.stateVersion,
+    size: facts.pressure.handSize,
+    limit: facts.pressure.maximumHandSize,
+    releases: facts.pressure.exactCapacityReleaseActions,
+    projections: facts.records.flatMap((card) =>
+      card.actionHandDeltas.map((entry) => ({
+        action: entry.actionId,
+        source: card.sourceInstanceId,
+        delta: entry.netHandDelta,
+      })),
+    ),
+  };
+}
+
 export type CorpDecisionObservation = {
   index: number;
   version: number;
@@ -63,6 +80,7 @@ export type CorpDecisionObservation = {
   ownerDecisions: CorpOwnerObservation[];
   windowPairs: CorpAgendaWindowPair[];
   admission?: ReturnType<typeof observeCorpAdmission>;
+  hand?: ReturnType<typeof observeHandInventory>;
   heads: (ReturnType<typeof observeHead> & {
     stage: "duplicate" | "other_executor" | "submitted" | "additional";
   })[];

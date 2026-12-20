@@ -560,6 +560,16 @@ describe("Corp strategic offer comparison before commitment", () => {
     });
     expect(base.choices).toHaveLength(0);
     expect(obs.game.actionSequence).toEqual(base.game.actionSequence);
+    const observed = run({ mode: "observe", explainDecisions: true });
+    expect(observed.game.actionSequence).toEqual(base.game.actionSequence);
+    expect(observed.batch.study.agendaWindows).toEqual(
+      base.batch.study.agendaWindows,
+    );
+    expect(observed.choices).toEqual(obs.choices);
+    const passive = explainCorpDecisions(observed.batch);
+    expect(passive.some((w) => w.decision?.options.length)).toBe(true);
+    expect(passive.every((w) => !w.decision?.evaluated)).toBe(true);
+    expect(passive.every((w) => !w.observation.scoring)).toBe(true);
     expect(tied.game.actionSequence).toEqual(base.game.actionSequence);
     expect(tied.batch.study.agendaWindows).toEqual(
       base.batch.study.agendaWindows,

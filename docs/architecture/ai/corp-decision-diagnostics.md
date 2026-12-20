@@ -75,16 +75,61 @@ Werte von B. Eine Abweichung bricht den Lauf ab. Erst danach wird der
 gemeinsame Anfang mit dem gegebenenfalls älteren Archiv ermittelt. Ein
 früherer abweichender Zustand beendet die Vergleichbarkeit nach Index.
 
+Mit `--standard` untersucht derselbe Bericht die reguläre Planwahl.
+Die Kontrolle läuft ohne Strategieversuch. Für die Beobachtung erhält
+der Simulator `mode: "observe"` und `explainDecisions: true`, ohne
+strategische Bewertungsfunktion. Beide Läufe müssen dieselben
+Engine-Befehle, Planbindungen und Zustandsprüfsummen liefern. Ein
+Bewertungsaufruf in der Standardspur bricht die Prüfung ab.
+Die Zahl der unter Beobachtung beschriebenen Angebote ist keine Zahl
+tatsächlich bewerteter Alternativen. Die Optionen für zusätzliche
+Geldaufträge oder Einbaufolgen gehören zur gesonderten Versuchsspur.
+
 Das Skript schreibt `Bericht.md` und `Entscheidungen.json` unter einem
 neuen lokalen Verzeichnis in `docs/Berichte/`. Die Daten enthalten
 private Corp-Informationen. Sie bleiben außerhalb von Spieleransichten,
 öffentlichen Replays, normalen Logs, Trainingsmerkmalen und Git.
+
+### Was eine Handkarte in einem Schritt bewirkt
+
+`--hand-at <Index>` ergänzt an einer ausgewählten Corp-Hauptentscheidung
+die [Prüfung der Handalternativen](../../../scripts/lib/corp-hand-review.mts).
+Die Prüfung läuft nach dem Abgleich beider Partieverläufe. Sie ist mit
+der Standardspur und mit der jeweiligen Versuchsspur kombinierbar.
+
+```powershell
+corepack pnpm exec tsx scripts/corp-decision-report.mts C:\Projekte\NETGRID\data\local\phase1-geld\archive\58.gz 394 --standard --hand-at 378
+```
+
+Jede Zeile verwendet denselben bestätigten Ausgangszustand. Die Prüfung
+umfasst die aktuellen legalen Befehle mit Quelle in HQ, Grundgeld,
+Ziehen und Zugende. Befehle mit noch zu bindenden Zielen oder Auswahlen
+bleiben offen. Alle anderen werden einzeln mit `applyAction` ausgeführt
+und aus dem Spielanfang per Replay geprüft. Die Prüfung endet nach
+einem Befehl, auch bei einer anschließenden Abwurfwahl. Die Engine
+bestätigt die Handgröße und den neuen Überhang. Inhalte gezogener
+Karten und gegnerische Handkarten erscheinen in diesem Vergleich nicht.
+
+`observation.hand` enthält die bereits vor der Entscheidung verfügbaren
+Handänderungen. Die Zahl `releases` zählt ausschließlich die im
+[Handbestand](../../../packages/ai/src/corp/hand-management/hand-inventory-facts.ts)
+belegten negativen Änderungen. Ein ICE-Einbau kann tatsächlich eine
+Handkarte verbrauchen, obwohl dieser Nachweis im Handbestand fehlt.
+Jede zugelassene Verwendung hat weiterhin einen Fachowner. Ob ein
+konkreter Einbau entfällt, zeigen die Ausschlussgründe der Aktion.
+Mehrere Einbauorte derselben Kopie bieten mehrere Wege, verbrauchen
+aber dieselbe Karte. Eine Entlastung des Überhangs ist höchstens einmal
+aus der Differenz vor und nach der Folge abzuleiten.
+
+Der Vergleich prüft die unmittelbare Auswirkung. Er belegt weder
+bezahlbaren Schutz noch den Wert im nächsten gegnerischen Zug.
+Die Nachrechnung liefert keine Eingaben für die KI.
 Ein begrenzter Lauf belegt die Entscheidung bis zu seiner Grenze.
 Er liefert keine Aussage über den späteren Sieger oder die Spielstärke.
 
 Die [Erfassung](../../../packages/ai/src/simulation/corp-strategy-recorder.ts)
-ist über `corpStrategyExperiment` mit `mode: "evaluate"` und
-`explainDecisions: true` aktivierbar. Die
+ist über `corpStrategyExperiment` mit `mode: "evaluate"` oder
+`mode: "observe"` und jeweils `explainDecisions: true` aktivierbar. Die
 [Auswertung](../../../packages/ai/src/simulation/corp-decision-explanation.ts)
 liest die bestätigte Aufzeichnung nach dem Spiel. Sie berechnet die
 deterministischen Beiträge aus den festgehaltenen Daten vor der Wahl.
