@@ -1,3 +1,4 @@
+import { readPaidFortIceStrengthOffer } from "../corp/defense/paid-fort-ice-strength";
 import { isCardDefinitionId } from "@netgrid/shared";
 import { validateEncounterStrengthPreparationQuote } from "../corp/defense/encounter-strength-preparation-quote";
 import { validateRunnerTrashCostReductionQuote } from "../actions/runner-trash-cost-reduction-facts";
@@ -88,6 +89,7 @@ export function sanitizeLegalActionPayload(
   const result: NonNullable<LegalAction["payload"]> = {
     ...sanitizeAllowedPrimitiveRecord(payload, LEGAL_ACTION_PAYLOAD_KEYS),
   };
+  Object.assign(result, readPaidFortIceStrengthOffer(action));
   const delayedDamage = runnerDelayedActionDamage(action);
   if (delayedDamage) Object.assign(result, delayedDamage);
   if (payload.randomTagThresholdDamage === true) {

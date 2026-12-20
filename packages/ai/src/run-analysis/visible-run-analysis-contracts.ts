@@ -41,6 +41,8 @@ export type RunPathProjection = {
 };
 
 export type VisibleDeflectorContext = {
+  /** The observed public rig behind a native quote, if pricing a subset of it. */
+  conditionalStrengthBindingRig?: readonly VisibleCard[];
   /** Only whole future encounters, never a partial current payment. */
   futureStrengthFrame?: {
     stateVersion: number;
