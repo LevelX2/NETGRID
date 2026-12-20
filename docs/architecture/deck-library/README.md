@@ -32,7 +32,8 @@ und der private Linux-Server lesen ihre eigene dauerhafte Messdatei. Neue
 [KI-Referenzen für Standarddecks](../../runbooks/ai-selfplay-evidence-registry.md#installierte-versionen-und-referenzpartien)
 ergänzen beim Start die Partien dieser Installation. Ausgeschlossene
 Code-Stände bleiben bei der Wertung unberücksichtigt. Der tägliche Abruf
-vom VPS läuft weiterhin in Richtung der lokalen Registry.
+vom VPS läuft weiterhin in Richtung der lokalen Registry. In Gegenrichtung
+enthält das private Linux-Paket die [geprüften KI-Partien aus dem Decklabor](../../runbooks/deck-lab.md#automatischer-abgleich).
 
 - Bei Standarddecks prüft der Server Katalog-ID, Version und Listenhash.
   Kontodecks lädt er unter der angemeldeten Konto-ID. Für die Dateien der

@@ -490,3 +490,111 @@ test("diagnostic mismatch, missing evidence, closed finding and guarded cleanup 
     j.db.close();
   }
 });
+
+test("reviewed lab runs publish only audited games, survive retries and never export unrelated rows", async () => {
+  const { reviewedJobs, syncReviewed, releaseSelection, synchronize } =
+    await import("./sync.mjs");
+  const { storePerformance } =
+    await import("../../packages/ai/src/deck-performance-local.ts");
+  const { installDeckReferences, exportPerformance } =
+    await import("../../packages/ai/src/deck-performance-transfer.ts");
+  const j = open("publish-lab", {
+    seedSet: "publish-cases",
+    stages: [1],
+    purpose: "selfplay",
+  });
+  const other = open("publish-active", { seedSet: "active", stages: [1] });
+  const diagnostics = open("publish-diagnostic", {
+    seedSet: "debug",
+    purpose: "diagnostic",
+    stages: [1],
+  });
+  const dest = new DatabaseSync(":memory:"),
+    vps = new DatabaseSync(":memory:");
+  const play = (p, c) => {
+    const m = success(p, c);
+    m.finalStateHash = m.measurements[0].finalHash = "fnv1a:12345678";
+    return m;
+  };
+  try {
+    await assert.rejects(synchronize(q, [j.id]), /lab_test_no_central_access/);
+    await execute(diagnostics, async (_, c) => play(diagnostics.p, c));
+    let n = 0;
+    await execute(j, async (_, c) =>
+      ++n === 1
+        ? {
+            terminationKind: "runtime_failure",
+            failures: [{ code: "fixture" }],
+          }
+        : play(j.p, c),
+    );
+    const { batches, skipped } = reviewedJobs(q, [
+      j.id,
+      other.id,
+      diagnostics.id,
+    ]);
+    assert.deepEqual(
+      skipped.map((x) => x.id),
+      [other.id, diagnostics.id],
+    );
+    assert.equal(batches.length, 1);
+    assert.equal(batches[0].failed, 1);
+    const unrelated = structuredClone(batches[0].rows[0].g);
+    unrelated.seed = "outside";
+    unrelated.matchId = "outside";
+    storePerformance(dest, unrelated, {
+      source: "simulation",
+      purpose: "reference",
+      revision: j.p.cfg.revision,
+      buildNumber: j.p.buildNumber,
+    });
+    assert.equal(releaseSelection(dest).count, 0);
+    const wrong = structuredClone(batches);
+    wrong[0].rows[0].sample = "corrupt";
+    assert.throws(() => syncReviewed(dest, wrong), /lab_registry_binding/);
+    assert.equal(
+      dest.prepare("select count(*) n from deck_performance_games").get().n,
+      1,
+    );
+    assert.equal(syncReviewed(dest, batches)[0].inserted, 1);
+    assert.equal(syncReviewed(dest, batches)[0].selected, 0);
+    const packet = releaseSelection(dest);
+    assert.equal(packet.count, 1);
+    assert.ok(!JSON.stringify(packet).includes(batches[0].rows[0].g.seed));
+    assert.equal(packet.packets[0].items[0].purpose, "reference");
+    assert.equal(
+      installDeckReferences(vps, packet.packets, {
+        revision: j.p.cfg.revision,
+        buildNumber: j.p.buildNumber,
+      }),
+      1,
+    );
+    control(j, "retry", { case: "b1-r1-c1" });
+    assert.equal(reviewedJobs(q, [j.id]).batches.length, 0);
+    await execute(j, async (_, c) => play(j.p, c));
+    const next = reviewedJobs(q, [j.id]).batches;
+    assert.equal(syncReviewed(dest, next)[0].inserted, 1);
+    const second = releaseSelection(dest);
+    assert.equal(second.count, 2);
+    const build = { revision: j.p.cfg.revision, buildNumber: j.p.buildNumber };
+    assert.equal(installDeckReferences(vps, second.packets, build), 1);
+    assert.equal(installDeckReferences(vps, second.packets, build), 0);
+    assert.equal(exportPerformance(vps, "vps").count, 0);
+    assert.equal(
+      vps.prepare("SELECT count(*) n FROM deck_performance_members").get().n,
+      4,
+    );
+    dest.exec(
+      "UPDATE deck_performance_games SET turns='[]' WHERE id IN (SELECT game FROM deck_performance_lab)",
+    );
+    assert.throws(() => releaseSelection(dest), /lab_measurement_changed/);
+    j.db.exec("UPDATE deck_performance_games SET metrics='{}'");
+    assert.throws(() => reviewedJobs(q, [j.id]), /lab_measurement_changed/);
+  } finally {
+    dest.close();
+    vps.close();
+    j.db.close();
+    other.db.close();
+    diagnostics.db.close();
+  }
+});

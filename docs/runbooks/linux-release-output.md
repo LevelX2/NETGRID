@@ -8,7 +8,7 @@ und der Windows-Release verwenden weiter ihre eigenen Befehle.
 
 ## Aus einem Commit bauen
 
-Der Export verwendet ausschließlich Dateien aus dem aktuellen Commit und
+Der Export bezieht den Programmstand aus dem aktuellen Commit und
 benötigt die vollständige lokale Git-Historie für die Buildnummer.
 Änderungen vor dem Export prüfen und im Arbeitszweig committen. Unter
 PowerShell ab 7.4 die Binärausgabe direkt in eine neue Datei umleiten.
@@ -22,10 +22,23 @@ New-Item -ItemType Directory -Force -Path output | Out-Null
 node scripts/linux/export.mjs > output/netgrid-source.tar.gz
 ```
 
-Das Quellarchiv enthält die erforderlichen Programme, Webdateien und
-versionierten JSON-Eingaben. Es gehört in einen privaten Buildordner.
-Git-Historie, lokale Daten, persönliche Bilder und Zugangsdaten bleiben auf
-dem Entwicklungsrechner. Der Export lässt die lokale Tutorialseite aus.
+Für den VPS das Quellarchiv aus dem Hauptcheckout mit der lokalen
+Laborwarteschlange erzeugen. Der Export synchronisiert automatisch
+[geprüfte Laborserien](deck-lab.md#automatischer-abgleich) und meldet auf
+stderr mit `LINUX_LAB_REFERENCES` die Zahl der enthaltenen Partien. Diese
+Zahl beim Update prüfen. Ohne lokalen Laborindex enthält das Archiv nur
+die versionierten Referenzen. Bei einem Fehler im Abgleich das Archiv
+nicht verwenden und nach der Korrektur neu erzeugen.
+
+Das private Quellarchiv enthält zusätzlich zu den Programmeingaben bei
+vorhandenen Laborreferenzen genau eine Datei `<SHA-256>.json.gz`. Die
+Prüfsumme steht im vierten Feld von `linux-source.txt` (sonst `-`). Der
+Linux-Build prüft die Datei und importiert beide Referenzbestände zur
+Kontrolle gemeinsam in eine leere Datenbank. Bei der Initialisierung
+ergänzt der Spielserver die bestehende Messdatei transaktional. Bereits
+bekannte Partien zählen auch nach mehreren Updates nur einmal.
+Git-Historie, Datenbanken, Spielprotokolle, persönliche Bilder und
+Zugangsdaten bleiben auf dem Entwicklungsrechner. Der Export lässt die lokale Tutorialseite aus.
 Der Release-Kartenindex und die Release-Deckdaten ersetzen die
 Entwicklungsbestände. Die KI-Simulation wertet für ihre Statistik nur die
 Holdout-Liste aus. Der Serverbuild prüft die tatsächlichen Eingabedateien.

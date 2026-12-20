@@ -4,7 +4,8 @@ import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { buildSync } from "esbuild";
 import {
@@ -632,4 +633,58 @@ test("job checks exact parties, backfills from read-only snapshots, blocks missi
   } finally {
     opened.close();
   }
+});
+
+test("Linux supplement is bound to the archive and adds only private internet references", () => {
+  const refs = JSON.parse(
+    readFileSync("data/decks/deck-references-1.json", "utf8"),
+  );
+  const extra = structuredClone(refs[0]);
+  extra.items = extra.items.slice(0, 1);
+  extra.count = 1;
+  extra.items[0].game.seed = "7".repeat(64);
+  extra.items[0].game.matchId = "7".repeat(64);
+  const bytes = gzipSync(JSON.stringify([sign(extra)]));
+  const hash = createHash("sha256").update(bytes).digest("hex");
+  const base = {
+    revision,
+    buildNumber: "13000",
+    references: refs,
+    lab: bytes.toString("base64"),
+  };
+  const local = {
+    NETGRID_RUNTIME_PROFILE: "release",
+    NETGRID_DEPLOYMENT_PROFILE: "private_lan",
+  };
+  const online = {
+    ...local,
+    NETGRID_DEPLOYMENT_PROFILE: "private_internet",
+    NETGRID_VPS_DECK_PERFORMANCE: "enabled",
+  };
+  const dbpath = join(dir, "linux", "netgrid.sqlite");
+  assert.deepEqual(
+    matchPerformanceTarget(dbpath, local, base)?.references,
+    refs,
+  );
+  const target = matchPerformanceTarget(dbpath, online, base)!;
+  assert.equal(initializeMatchPerformance(target), refs[0].count + 1);
+  assert.equal(initializeMatchPerformance(target), 0);
+  const root = process.cwd();
+  const run = () =>
+    execFileSync(
+      process.execPath,
+      [
+        "--import",
+        import.meta.resolve("tsx"),
+        join(root, "scripts/deck-release.mts"),
+        revision,
+        "13000",
+        hash,
+      ],
+      { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+    );
+  writeFileSync(join(dir, hash + ".json.gz"), bytes);
+  assert.deepEqual(JSON.parse(run()), base);
+  writeFileSync(join(dir, hash + ".json.gz"), gzipSync("[]"));
+  assert.throws(run, /performance_lab_digest/);
 });

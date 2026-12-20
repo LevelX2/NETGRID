@@ -11,9 +11,10 @@ allgemeine Grenzwerte für „gut spielbar“ sind bisher nicht belegt.
 ## Stand und Zuständigkeiten
 
 - Das [Decklabor](../../runbooks/deck-lab.md) führt lokale KI-Pläne über eine
-  Warteschlange aus. Es speichert die Ergebnisse isoliert. Fehlgeschlagene
-  Fälle bleiben zur Prüfung bei der Abholung erhalten. Erst eine gesonderte
-  Übernahme ergänzt die gemeinsame Deckwertung.
+  Warteschlange aus. Nach einer vollständig abgearbeiteten Etappe ergänzt der
+  Hauptcheckout die gemeinsame Deckwertung um alle einzeln geprüften Partien.
+  Fehlversuche bleiben zur Diagnose im Labor. Für die Netzversion nimmt der
+  nächste Linux-Export die freigegebenen Standarddeck-Messungen mit.
 
 - Die [Anzeige für Standarddecks und eigene Decks](README.md#deckleistung-in-auswahl-und-editor)
   ist in `main` enthalten. Build 12346 (`f7b7c284d9`) integriert die
@@ -277,8 +278,10 @@ Stichprobe der Referenzserie nicht.
   der Deckwertung.
 - Installierte Versionen führen eigene Messdateien. Beim Update kommen
   [geprüfte Standarddeck-Referenzen](../../runbooks/ai-selfplay-evidence-registry.md#installierte-versionen-und-referenzpartien)
-  hinzu. Die erste Auswahl enthält zehn synthetische Spiele aus DOT-003,
-  Build 12264, mit 20 Decklisten. Das ergibt je Liste nur eine Beobachtung.
+  hinzu. Die gemeinsame Grundauswahl enthält zehn synthetische Spiele aus
+  DOT-003, Build 12264, mit 20 Decklisten. Das private Linux-Paket ergänzt
+  die [geprüften Laborpartien](../../runbooks/deck-lab.md#automatischer-abgleich).
+  Die Spielrevision gehört zur Messung, auch nach einem späteren Update.
   Der [Transfer](../../runbooks/ai-selfplay-evidence-registry.md#austausch-mit-dot-und-vps)
   führt geprüfte Dot-Pakete und abgerufene VPS-Messungen zur lokalen
   Registry. Es gibt keinen automatischen Upload privater Installationen.

@@ -107,6 +107,8 @@ const schema = {
   "cleanup-plan": [],
   cleanup: ["expect"],
   list: [],
+  sync: [],
+  "release-data": [],
   drain: [],
   wake: [],
   status: [],
@@ -148,7 +150,9 @@ async function main() {
     "lab_usage",
   );
   check(
-    ["plan", "start", "list", "drain", "wake"].includes(cmd)
+    ["plan", "start", "list", "drain", "wake", "sync", "release-data"].includes(
+      cmd,
+    )
       ? id === undefined
       : !!id,
     "lab_id_required",
@@ -187,6 +191,15 @@ async function main() {
   }
   const q = queue();
   try {
+    if (cmd === "sync" || cmd === "release-data") {
+      check(root === primary, "lab_sync_primary_required");
+      const { synchronize } = await import("./sync.mjs");
+      const ids = q
+        .prepare("select id from jobs order by rowid")
+        .all()
+        .map((row) => row.id);
+      return await synchronize(q, ids, { publish: cmd === "release-data" });
+    }
     if (cmd === "drain") {
       let notified = false;
       await drain(q, (dispatch) => {
