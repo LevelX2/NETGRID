@@ -933,6 +933,13 @@ helle, deckende Panel- und Footerfläche mit dunkler Schrift. Die dunkle
 Gewinnerillustration bleibt als abgegrenztes Motiv erhalten. Auf schmalen
 Displays bleibt das Panel scrollbar und der Aktionsfooter hell.
 
+Bei einem Einzelspiel bestätigt „Aufgeben“ die Aufgabe dieses Spiels. In
+einer Matchserie zeigt der Dialog die Spielnummer und bietet „Aktuelles Spiel
+aufgeben“ sowie „Gesamte Matchserie aufgeben“ an. Die Serienaufgabe erfordert
+eine weitere Bestätigung. Beim letzten Spiel weist der Dialog auf die
+Punktewertung bei alleiniger Spielaufgabe hin. Eine laufende Serie zeigt
+den Zwischenstand, eine durch Aufgabe beendete Serie den Grund und den Sieger.
+
 „Serie verlassen“ öffnet bei verfügbarem Folgespiel den gemeinsamen
 Bestätigungsdialog über dem Ergebnisfenster. Die Ergebnisaktionen sind während
 der Abfrage gesperrt. Beim Abbrechen kehrt der Fokus zu „Serie verlassen“ zurück.
