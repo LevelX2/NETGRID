@@ -60,6 +60,18 @@ function liquidity(funds: number) {
   return Math.min(2, Math.max(0, funds)) - 6 * Math.max(0, -funds);
 }
 
+export function linearResources(
+  funds: number,
+  clicks: number,
+  overload: number,
+) {
+  return {
+    liquidity: liquidity(funds),
+    clicks: clicks * 3,
+    overload: -overload * 5,
+  };
+}
+
 // Price the single additional credit against ONE stated target at a time.
 // The sensitivity thresholds are costs, not estimates of a future card.
 export function marginalCredit(cash: number, target: number) {
@@ -112,9 +124,7 @@ function value(b: Measured, target: number, extra: number) {
     potential,
     exposure: -(target - b.runnerPoints <= 2 ? 22 : 13) * b.attack.exposure,
     threat: b.attack.terminal ? -238 : 0,
-    liquidity: liquidity(funds),
-    clicks: b.clicks * 3,
-    overload: -b.overload * 5,
+    ...linearResources(funds, b.clicks, b.overload),
   };
   if (!Object.values(components).every(Number.isFinite))
     throw Error("corp_linear:invalid_metric");

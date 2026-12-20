@@ -23,10 +23,10 @@ zeigt die Vorauswahl in allen zehn Modulen. Die optionale
 [Entscheidungsdiagnose](../architecture/ai/corp-decision-diagnostics.md)
 erklärt im privaten Simulator den Weg bis zum ausgeführten Befehl.
 Der lokale Bericht steht unter `docs/Berichte/DOT-001/Bewertungsdiagnose.html`.
-Als Nächstes sollen im
-Simulator Wertung, Fortaufbau, Schutz und Finanzierung gemeinsam vor der
-Bindung verglichen werden. Der Entwurf für die lineare Bewertung ist
-noch nicht umgesetzt. Lokale Berichte unter
+Im privaten Simulator gibt es eine lineare Bewertung für belegte
+Zugenden und einen [Vergleich vor dem ersten Klick](../architecture/ai/corp-decision-diagnostics.md#geld-ziehen-und-operationen-vor-dem-klick)
+für Geld, Ziehen und Operationen. Die Schutzsuche lässt den Nutzen einer
+unbekannten Karte offen. Lokale Berichte unter
 `docs/Berichte/DOT-001/Geldzuege.md` und `docs/Berichte/DOT-001/Planvergleich.md`.
 
 ## Wartungsfenster in Revised Constructed

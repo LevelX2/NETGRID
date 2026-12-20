@@ -1,4 +1,5 @@
 import { CorpPositionPlan } from "../plans/corp-position-plan";
+import { comparisonForecast } from "./corp-first-click";
 import { createPerformanceObserver, type PerformancePlayer } from "../deck-performance";
 import { simulationPerformanceSink } from "./simulation-performance";
 import { reportPerformanceFailure } from "../deck-performance-local";
@@ -317,6 +318,14 @@ export function createAiGameSimulator(
           corpStrategyExperiment.scope !== "portfolio") ||
         ("fundingPurposes" in corpStrategyExperiment &&
           corpStrategyExperiment.mode !== "evaluate") ||
+        ("firstClick" in corpStrategyExperiment &&
+          (corpStrategyExperiment.mode !== "evaluate" ||
+            corpStrategyExperiment.firstClick !== true ||
+            corpStrategyExperiment.scope !== "portfolio" ||
+            corpStrategyExperiment.positionPlanning !== true ||
+            corpStrategyExperiment.planReview !== true ||
+            corpStrategyExperiment.fundingPurposes !== undefined ||
+            trialCount > 0)) ||
         (trialCount > 0 &&
           (corpStrategyExperiment.mode !== "evaluate" ||
             trialCount > 1 ||
@@ -653,9 +662,12 @@ export function createAiGameSimulator(
                       corpStrategyExperiment.positionPlanning
                         ? {
                             ...strategyRequest,
-                            forecast: createCorpTurnForecast(
-                              state,
-                              corpStrategyExperiment.incomeActions === true,
+                            ...comparisonForecast(
+                              createCorpTurnForecast(
+                                state,
+                                corpStrategyExperiment.incomeActions === true,
+                              ),
+                              corpStrategyExperiment.firstClick,
                             ),
                             ...(corpStrategyExperiment.incomeActions
                               ? { incomeActions: true as const }

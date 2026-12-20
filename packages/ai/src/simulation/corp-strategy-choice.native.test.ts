@@ -2104,11 +2104,12 @@ describe("Corp strategic offer comparison before commitment", () => {
         runner: deck("standard_runner_rnd_interface_dig"),
       };
       const { explainDecisions: _trace, ...config } = measuredConfig;
-      function collect(explain: boolean) {
+      function collect(explain: boolean, firstClick = false) {
         const inputs: CorpStrategicInput[] = [];
         const data = run(
           {
             ...config,
+            ...(firstClick ? { firstClick: true as const } : {}),
             ...(explain ? { explainDecisions: true as const } : {}),
             evaluate(input) {
               inputs.push(input);
@@ -2131,6 +2132,66 @@ describe("Corp strategic offer comparison before commitment", () => {
         explainCorpDecisions(current.batch).find((w) => w.index === 13)!;
       const w = inspect();
       expect(w.execution.command).toBe("draw_card");
+      const trial = collect(true, true);
+      expect(trial.game.actionSequence).toEqual(current.game.actionSequence);
+      expect(
+        trial.inputs.map((input) => ({
+          ...input,
+          alternatives: input.alternatives.map(
+            ({ firstClick: _quote, ...o }) => o,
+          ),
+        })),
+      ).toEqual(current.inputs);
+      const compared = explainCorpDecisions(trial.batch).find(
+        (v) => v.index === 13,
+      )!;
+      expect(compared.observation.previews).toEqual(w.observation.previews);
+      expect(w.decision?.firstClick).toBeUndefined();
+      const click = compared.decision!.firstClick!;
+      expect(click).toMatchObject({
+        version: 13,
+        abstain: "incomplete",
+        values: null,
+        rows: [
+          {
+            command: "gain_credit",
+            reason: null,
+            quote: { effects: { netCreditsAfterKnownAction: 1 } },
+          },
+          {
+            command: "draw_card",
+            reason: "information_boundary",
+            quote: {
+              protection: {
+                remaining: 45,
+                suitable: 16,
+                scoreReserve: 5,
+                freeClicks: 2,
+                ordinaryInstallUpperBound: 16,
+              },
+              effects: {
+                netCreditsAfterKnownAction: null,
+                netHandAfterKnownAction: null,
+              },
+            },
+          },
+        ],
+      });
+      expect(
+        click.scenarios.find((s) => s.reason === "score_reserve"),
+      ).toMatchObject({
+        target: 5,
+        scores: [
+          { delta: { liquidity: 0, clicks: -3, overload: 0, total: -3 } },
+          {
+            delta: null,
+            handIfOrdinary: 5,
+            utilityToTieCredit: 0,
+            receiptToMatchCreditCash: 1,
+          },
+        ],
+        leaders: [],
+      });
       const frame = current.batch.windows.find(
         (entry) => entry.index === w.index,
       )!;

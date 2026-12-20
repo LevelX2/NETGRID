@@ -1,5 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { creditThreshold } from "../../packages/ai/src/simulation/corp-first-click.ts";
+import {
+  compareCorpFirstClick,
+  evaluateDeterministicCorpStrategy,
+  simulateAiGame,
+  type CorpStrategicInput,
+} from "../../packages/ai/src/simulation";
+import { start } from "../corp-linear-full-dev01.mts";
+import { G2_REFERENCE } from "../corp-g2-native.mts";
+import { prepare } from "../corp-paired-decks.mts";
 import {
   applyAction,
   createCorpTurnForecast,
@@ -164,6 +174,83 @@ test("fully predictable Accounts Receivable separates cost, gross and net", () =
   assert.equal(hashState(s), start);
 });
 
+test("the first credit only unlocks the exact native continuation at the quoted price", () => {
+  const { s, source } = testOrigin(493);
+  const check = (cash: number, clicks: number, recipient = source) => {
+    s.corp.credits = cash;
+    s.corp.clicks = clicks;
+    assert(validateGameState(s).ok);
+    const { input, action } = observe(s, (a) => a.type === "gain_credit");
+    const step = createCorpTurnForecast(s, true).start(action.actionId);
+    assert(step.known);
+    const order = {
+      kind: "prepare_operation",
+      funding: "probe",
+      operation: recipient,
+      target: 5,
+      gain: 1,
+      balance: cash + 1,
+      remaining: Math.max(0, 4 - cash),
+    } as const;
+    return creditThreshold(input, order, step);
+  };
+  assert.deepEqual(check(4, 2), {
+    purpose: "prepare_operation",
+    target: 5,
+    status: "newly_payable",
+    price: 5,
+    clicks: 1,
+  });
+  assert.equal(check(3, 2)?.status, "still_short");
+  assert.equal(check(5, 2)?.status, "already_covered");
+  assert.equal(check(4, 1)?.status, "no_time");
+  assert.equal(check(4, 2, "different-copy")?.status, "payment_unproven");
+});
+
+test("an advance without serverId still requires the bound agenda in the right fort", () => {
+  const { s, source } = testOrigin(656);
+  const install = getLegalActions(s, "corp").find(
+    (a) =>
+      a.type === "install_card" &&
+      a.source === source &&
+      a.payload?.serverId === "new_remote",
+  );
+  assert(install);
+  const ready = apply(s, install);
+  ready.corp.credits = 0;
+  assert(validateGameState(ready).ok);
+  const fort = ready.corp.servers.find((s) => s.root.includes(source))!.id;
+  const { input, action } = observe(ready, (a) => a.type === "gain_credit");
+  const step = createCorpTurnForecast(ready, true).start(action.actionId);
+  assert(step.known);
+  const order = {
+    kind: "score",
+    funding: "probe",
+    target: 1,
+    gain: 1,
+    balance: 1,
+    remaining: 0,
+    need: "advance",
+    project: "probe",
+    agenda: source,
+    fort,
+    basis: "score_route_gap",
+    deadline: "current_turn",
+  } as const;
+  assert.equal(creditThreshold(input, order, step)?.status, "newly_payable");
+  assert.equal(
+    creditThreshold(input, { ...order, fort: "hq" }, step)?.status,
+    "payment_unproven",
+  );
+  const after = apply(ready, action);
+  const advance = getLegalActions(after, "corp").find(
+    (a) => a.type === "advance_card" && a.source === source,
+  );
+  assert(advance);
+  assert.equal(advance.payload?.serverId, undefined);
+  assert.equal(apply(after, advance).corp.credits, 0);
+});
+
 test("direct basic draw crosses the boundary without a played operation or known future net", () => {
   const { s } = testOrigin(628);
   const a = observe(s, (x) => x.type === "draw_card");
@@ -181,6 +268,107 @@ test("direct basic draw crosses the boundary without a played operation or known
     safeOperationPrefix(a.input, { version: a.version, action: altered }),
     null,
   );
+});
+
+test("the one-click trial compares all slots before acting, including a blind operation at full HQ", () => {
+  const inputs = new Map<number, CorpStrategicInput>();
+  const game = simulateAiGame({
+    ...start,
+    maxActions: 89,
+    deckSnapshots: {
+      corp: prepare(start.corp).snapshot,
+      runner: prepare(start.runner).snapshot,
+    },
+    corpStrategyCapture(batch) {
+      assert.equal(
+        batch.windows.filter((w) => w.domain?.search.strategicChoice?.values)
+          .length,
+        inputs.size,
+      );
+    },
+    corpStrategyExperiment: {
+      ...G2_REFERENCE,
+      firstClick: true,
+      evaluate(input) {
+        const c = compareCorpFirstClick(input);
+        assert(!inputs.has(c.version));
+        inputs.set(c.version, input);
+        return c.values ?? evaluateDeterministicCorpStrategy(input);
+      },
+    },
+  });
+  assert(game.replayOk);
+  assert.deepEqual(game.errors, []);
+  const income = inputs.get(22)!;
+  const tied = compareCorpFirstClick(income);
+  assert.equal(tied.abstain, "tie");
+  assert.equal(tied.values, null);
+  assert.deepEqual(
+    tied.rows.map((r) => r.quote?.effects.netCreditsAfterKnownAction),
+    [3, 1],
+  );
+
+  // Sensitivity on the same captured resource terms, not another played state.
+  const cash = income.context.position.corpCredits;
+  const demand = {
+    ...income,
+    context: {
+      ...income.context,
+      intent: {
+        ...income.context.intent,
+        reserve: {
+          kind: "credits",
+          required: cash,
+          available: cash,
+          satisfied: true,
+        },
+      },
+    },
+    alternatives: income.alternatives.map((o) => {
+      const b = o.outlook!.before;
+      return {
+        ...o,
+        outlook: {
+          ...o.outlook!,
+          before: { ...b, free: 0, attack: { ...b.attack!, rez: cash } },
+        },
+      };
+    }),
+  };
+  assert.deepEqual(compareCorpFirstClick(demand).values, [-1, -2]);
+  assert.deepEqual(
+    compareCorpFirstClick({
+      ...demand,
+      alternatives: [...demand.alternatives].reverse(),
+    }).values,
+    [-2, -1],
+  );
+  assert.throws(
+    () =>
+      compareCorpFirstClick({
+        ...demand,
+        alternatives: [demand.alternatives[0]!, income.alternatives[1]!],
+      }),
+    /mixed_origins/,
+  );
+  const draw = compareCorpFirstClick(inputs.get(50)!);
+  assert.deepEqual(
+    draw.scenarios.map((s) => s.scores[1]!.utilityToTieCredit),
+    [1, 6, 6],
+  );
+  assert.equal(draw.values, null);
+  const mixed = compareCorpFirstClick(inputs.get(87)!);
+  assert.deepEqual(
+    mixed.rows.map((r) => r.reason),
+    [null, "information_boundary", "other_action"],
+  );
+  const op = compareCorpFirstClick(inputs.get(88)!);
+  assert.equal(op.rows[1]!.quote?.effects.offeredGrossCredit, 2);
+  assert.equal(op.rows[1]!.quote?.effects.netCreditsAfterKnownAction, null);
+  assert.equal(op.scenarios[0]!.scores[1]!.receiptToMatchCreditCash, 1);
+  assert.equal(op.scenarios[0]!.scores[1]!.handIfOrdinary, 5);
+  assert.equal(op.scenarios[0]!.scores[1]!.delta, null);
+  assert.equal(op.values, null);
 });
 
 test("rejects ambiguous or stale roots and never attributes a later stop to the first step", () => {

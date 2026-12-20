@@ -36,6 +36,7 @@ export type CorpStrategicInput = Frozen<{
     runnerWindow?: ReturnType<typeof midgameWindow>;
     abilities?: CorpAbilityEvidence;
     creditUse?: ReturnType<typeof creditUse>;
+    firstClick?: import("../simulation/corp-first-click").CorpFirstClick;
     outlook?: CorpPositionOutlook;
   })[];
 }>;
@@ -70,6 +71,8 @@ export type CorpStrategyExperiment =
       explainDecisions?: true;
       scope?: "tasks" | "midgame" | "portfolio";
       positionPlanning?: true;
+      /** Reuse the initial projection of each current portfolio offer. */
+      firstClick?: true;
       continuation?: "observe" | "bind";
       purposeCredits?: true;
       followUpOffers?: true;
@@ -102,6 +105,7 @@ export type CorpStrategyRequest = {
   version: number;
   evaluate?: CorpStrategicEvaluator;
   forecast?: import("@netgrid/engine").CorpTurnForecast;
+  clickQuote?: import("../simulation/corp-first-click").ClickQuote;
   plan?: import("./corp-position-plan").CorpPositionPlan;
   purposeCredits?: true;
   followUpOffers?: true;
@@ -576,6 +580,15 @@ export function compareCorpStrategies(
         ? {
             ...x.option,
             ...(outlooks ? { outlook: outlooks[index]! } : {}),
+            ...(free && request.clickQuote && outlooks
+              ? {
+                  firstClick: request.clickQuote(
+                    additionalLines.find((b) => b.line === selectedLines.get(x))
+                      ?.source ?? s,
+                    x,
+                  ),
+                }
+              : {}),
             ...(portfolio
               ? {
                   creditUse: creditUse(
