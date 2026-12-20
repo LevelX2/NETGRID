@@ -1,3 +1,5 @@
+import type { AppLocale } from "../../i18n/locale";
+import { standardDeckName } from "../../i18n/standard-deck-names";
 import type { CardDefinitionId } from "@netgrid/shared";
 import type { EditableDeck } from "../decks/deck-table-model";
 import type { StandardDeck } from "../account/account-deck-client";
@@ -19,11 +21,12 @@ export type CatalogCardDeckUsage = {
 export function catalogDeckLibrary(
   own: readonly EditableDeck[],
   standard: readonly StandardDeck[],
+  locale: AppLocale,
 ): CatalogUsageDeck[] {
   return [
     ...standard.map((deck) => ({
       id: deck.standardDeckId,
-      name: deck.name,
+      name: standardDeckName(deck.standardDeckId, locale),
       kind: "standard" as const,
       identityCardId: deck.identityCardId,
       cards: deck.cards,

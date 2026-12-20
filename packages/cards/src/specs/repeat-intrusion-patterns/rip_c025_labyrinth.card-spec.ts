@@ -11,17 +11,17 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "→ Run ends if a breaker has a RIP counter.\n→ Run ends if a breaker has a RIP counter.\nEach break: +[1] per RIP on all breakers.\nAfter encounter: 1 RIP to each breaker used.\nRunner, action + [1]: Remove 1 RIP counter.",
+      "→ End the run if an icebreaker has a RIP counter.\n→ End the run if an icebreaker has a RIP counter.\nBreaking each subroutine on this ice costs [1] extra per RIP counter on the Runner’s icebreakers.\nAfter the encounter, put 1 RIP counter on each icebreaker used here.\nRunner, 1 action + [1]: Remove 1 RIP counter.",
     localizations: {
       de: {
         title: "Labyrinth",
         rulesText:
-          "→ Beende den Run, falls ein Icebreaker einen RIP-Marker hat.\n→ Beende den Run, falls ein Icebreaker einen RIP-Marker hat.\nDas Brechen jeder Subroutine dieses ICE kostet [1] mehr pro RIP-Marker auf Icebreakern.\nNach der Begegnung erhält jeder hier eingesetzte Icebreaker 1 RIP-Marker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
+          "→ Beende den Run, falls ein Icebreaker einen RIP-Marker hat.\n→ Beende den Run, falls ein Icebreaker einen RIP-Marker hat.\nDas Brechen jeder Subroutine dieses ICE kostet pro RIP-Marker auf den Icebreakern des Runners [1] mehr.\nNach der Begegnung erhält jeder hier genutzte Icebreaker 1 RIP-Marker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
       },
       fr: {
         title: "Labyrinthe",
         rulesText:
-          "→ Mettez fin au piratage si un brise-glace porte un pion RIP.\n→ Mettez fin au piratage si un brise-glace porte un pion RIP.\nNeutraliser chaque routine de cette glace coûte [1] de plus par pion RIP sur les brise-glaces du Runner.\nAprès la rencontre, placez 1 pion RIP sur chaque brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+          "→ Mettez fin au piratage si un brise-glace porte un pion RIP.\n→ Mettez fin au piratage si un brise-glace porte un pion RIP.\nPour chaque routine de cette glace qu’il neutralise, le Runner paie [1] de plus par pion RIP sur ses brise-glaces.\nAprès la rencontre, placez 1 pion RIP sur chaque brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
       },
     },
   },

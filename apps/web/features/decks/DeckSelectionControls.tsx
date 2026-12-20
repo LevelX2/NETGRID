@@ -24,7 +24,8 @@ import {
   Move,
   UserRound,
 } from "lucide-react";
-import { useTranslations } from "use-intl/react";
+import { standardDeckName } from "../../i18n/standard-deck-names";
+import { useLocale, useTranslations } from "use-intl/react";
 import type { DeckFormatReport } from "@netgrid/decks";
 import type { RulesFormatId } from "@netgrid/shared";
 import { DeckFormatBadges } from "./DeckFormatBadges";
@@ -500,6 +501,7 @@ export function DeckSlotSelect({
   onOpenLocalDeck?(deckId: string): void;
 }) {
   const t = useTranslations("Decks.selection");
+  const locale = useLocale();
   const validationIssues = useDeckValidationIssues();
   const eligibility = (reports?: DeckFormatReport[]) => {
     const report = reports?.find(
@@ -609,10 +611,10 @@ export function DeckSlotSelect({
             },
             ...snapshots.map((snapshot) => ({
               value: snapshot.deckSnapshotId,
-              ...(snapshot.sourceDeckId && {
-                iconId: deckIconFor(snapshot.sourceDeckId),
+              iconId: deckIconFor(snapshot.sourceDeckId),
+              label: t("standard", {
+                name: standardDeckName(snapshot.sourceDeckId, locale),
               }),
-              label: t("standard", { name: snapshot.name }),
               ...eligibility(snapshot.formatReports),
             })),
           ]}
@@ -677,7 +679,6 @@ export function DeckSlotSelect({
       </DeckSlotControlRow>
       {guideOpen && guideControl?.guide && selectedStandardSnapshot ? (
         <StandardDeckGuideDialog
-          deckName={selectedStandardSnapshot.name}
           side={side}
           guide={guideControl.guide}
           onDismiss={dismissGuide}

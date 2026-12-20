@@ -215,6 +215,7 @@ describe("entering a match", () => {
       }),
       accountSession: { account: null, csrfToken: "" },
       gameT,
+      locale: "de",
       displayName: "Alex",
       rememberDisplayName: vi.fn(() => true),
       setupPreferencesStatus: "ready",
