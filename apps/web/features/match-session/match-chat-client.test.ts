@@ -4,6 +4,7 @@ import { MatchChatClient } from "./match-chat-client";
 
 const binding = { matchId: "test", side: "corp" } as const;
 const first: ApiMatchChatMessage = {
+  kind: "player",
   id: 1,
   clientId: "one",
   text: "A",
@@ -93,3 +94,28 @@ it.each([true, false])(
     expect(chat.unread()).toBe(1);
   },
 );
+
+it("keeps system messages silent and separate from delivery receipts and unread chat", () => {
+  const { chat, send } = connected();
+  chat.markRead();
+  chat.edit("hello");
+  chat.submit();
+  const awaiting = chat.snapshot().awaiting;
+  send.mockClear();
+  const message = {
+    kind: "system",
+    event: "undoUnavailable",
+    sentAt: first.sentAt,
+    id: 2,
+  } as const;
+  chat.receive({ ...binding, kind: "message", message });
+  chat.receive({ ...binding, kind: "message", message });
+  expect(chat.snapshot().messages).toEqual([first, message]);
+  expect(chat.snapshot().awaiting).toBe(awaiting);
+  expect(chat.snapshot().draft).toBe("hello");
+  expect(chat.unread()).toBe(0);
+  chat.markRead();
+  expect(send).not.toHaveBeenCalled();
+  chat.receive({ ...history, messages: [first, message], readThrough: 1 });
+  expect(chat.unread()).toBe(0);
+});

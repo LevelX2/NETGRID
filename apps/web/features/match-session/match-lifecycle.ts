@@ -57,7 +57,7 @@ export function matchLifecycle({
   transitions: MatchTransitions;
   session: SessionInfo | null;
   payload: ClientPayload | null;
-  closeSocket: () => void;
+  closeSocket: (reason?: "leave") => void;
   setConnection: (state: "offline") => void;
   setRecentSession: (recent: RecentSessionInfo | null) => void;
   setSeriesTransitioning: (value: boolean) => void;
@@ -352,7 +352,7 @@ export function matchLifecycle({
   };
 
   const clearMatchView = () => {
-    closeSocket();
+    closeSocket("leave");
     setSession(null);
     setConnection("offline");
     setSeriesTransitioning(false);
@@ -374,7 +374,11 @@ export function matchLifecycle({
   };
 
   const returnToStartFromGame = () => {
-    if (!session || !payload || !canStartNextSeriesGame) {
+    if (
+      !session ||
+      !payload ||
+      (!canStartNextSeriesGame && !payload.matchChatAvailable)
+    ) {
       returnToMatchCreation();
       return;
     }

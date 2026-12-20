@@ -502,13 +502,34 @@ export type ApiMatchStartLobbyPayload = {
 export const MATCH_CHAT_TEXT_LIMIT = 500;
 export const MATCH_CHAT_HISTORY_LIMIT = 100;
 
-export type ApiMatchChatMessage = {
+export const MATCH_LEAVE_CLOSE_CODE = 4002;
+
+export type ApiMatchChatSystem =
+  | { event: "undoUnavailable" }
+  | {
+      event:
+        | "undoRequested"
+        | "undoAccepted"
+        | "undoDeclined"
+        | "disconnected"
+        | "reconnected"
+        | "left";
+      displayName: string;
+    };
+
+export type ApiMatchChatEntry =
+  | {
+      kind: "player";
+      clientId: string;
+      side: Side;
+      displayName: string;
+      text: string;
+    }
+  | ({ kind: "system" } & ApiMatchChatSystem);
+
+export type ApiMatchChatMessage = ApiMatchChatEntry & {
   id: number;
-  clientId: string;
-  side: Side;
-  displayName: string;
   sentAt: string;
-  text: string;
 };
 
 export type ApiMatchChatRequest =

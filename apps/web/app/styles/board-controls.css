@@ -285,6 +285,11 @@
   font-family: inherit;
   font-size: var(--bar-font);
 }
+.sideStatusPanel .opponentOffline {
+  margin-inline-start: 0.4em;
+  color: var(--danger);
+  font-weight: 600;
+}
 .playerBar .sideStatusPanel h2 {
   overflow-wrap: anywhere;
 }

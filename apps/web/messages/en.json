@@ -3,6 +3,15 @@
     "preview": "Card preview",
     "chronicle": "Game log",
     "chat": "Chat",
+    "system": {
+      "undoRequested": "{name} requested to undo the last action.",
+      "undoAccepted": "{name} accepted the undo request.",
+      "undoDeclined": "{name} declined the undo request.",
+      "undoUnavailable": "An undo is no longer possible.",
+      "disconnected": "{name} lost connection.",
+      "reconnected": "{name} reconnected.",
+      "left": "{name} left the game."
+    },
     "layout": "Window layout",
     "expand": "Expand {panel}",
     "collapse": "Collapse {panel}",
@@ -2425,6 +2434,7 @@
         "runner": "Runner",
         "corp": "Corp"
       },
+      "offline": "Offline",
       "tagHelp": "Tags identify the Runner. Many tags enable stronger follow-up actions by the Corp against the Runner or their resources.",
       "coreDamageHelp": "Core damage persists until a card effect expressly removes it. It reduces the maximum hand size and is caused by effects that explicitly deal core damage.",
       "deciding": "Deciding",
@@ -2597,6 +2607,8 @@
       "offline": "Offline",
       "grace": "Grace {duration}",
       "graceOver": "Grace period over",
+      "leaveGame": "Leave game",
+      "leaveGameHint": "The game continues.",
       "activeGameStatus": "Active game status",
       "status": "Status",
       "match": "Match",
