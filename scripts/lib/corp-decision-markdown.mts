@@ -296,6 +296,44 @@ function explainChoice(w: W, d: D, lines: string[], linear: boolean) {
       ),
       "",
     );
+  const search = d.coverage;
+  if (search) {
+    lines.push(
+      "**Suchbudget** · " +
+        search.visits +
+        " von " +
+        search.limit +
+        " Projektionen. Verteilung auf den ersten, zweiten und weitere Schritte " +
+        search.byDepth.join(" / ") +
+        ". Bei " +
+        search.covered +
+        " von " +
+        search.byOption.length +
+        " Einstiegen ist mindestens ein messbares Zugende oder das Partieende belegt.",
+      "",
+    );
+    if (search.byOption.some((r) => r.pending || r.unknown))
+      lines.push(
+        "| Weg | Geprüft | Davon unbekannt | Messbare Enden | Vorher verworfen | Am Limit übrig |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
+        ...search.byOption.map(
+          (r) =>
+            "| #" +
+            [
+              r.option,
+              r.visits,
+              r.unknown,
+              r.endings,
+              r.excluded,
+              r.pending,
+            ].join(" | ") +
+            " |",
+        ),
+        "",
+        "Auch ein unbekannter Ausgang kostet einen Prüfschritt. Verworfene und noch wartende Fortsetzungen verbrauchen keinen. Die Zahlen beziehen sich auf die Schritte im Suchbaum.",
+        "",
+      );
+  }
   if (d.block || !d.evaluated)
     lines.push(
       "Der Bewerter wurde nicht aufgerufen. Die Spalte Wert bleibt leer.",

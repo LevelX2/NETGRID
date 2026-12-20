@@ -98,7 +98,9 @@ export type CorpDecisionObservation = {
     followUps: { source: string; server: string | null }[];
     quote: ReturnType<typeof observeIceInstall>;
   }[];
+  searchLimit?: number;
   previews: {
+    visit: number | "excluded" | "pending";
     option: number;
     path: string[];
     followUps: { source: string; server: string | null }[];
