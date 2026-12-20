@@ -17,8 +17,7 @@ import { useBoardCardActionLabel } from "../cards/use-board-card-action-label";
 import type { DisplayVisibleCard } from "../cards/card-view-model";
 import type { CardDisplayMode } from "../settings/settings-model";
 import { ActiveHandCards } from "./ActiveHandCards";
-import { useBoardLayout } from "./BoardLayout";
-import { bindPhoneCardRow } from "./card-row-drag";
+import { bindTouchCardRow } from "./card-row-drag";
 import { useFittedRows, useZoneCardStyle } from "./card-row-fit";
 import type { FieldChoiceCardProps } from "./RunnerBoardStrips";
 import { RunnerHostedCardCluster } from "./RunnerHostedCardCluster";
@@ -99,7 +98,6 @@ export function ActiveRunnerZoneBoard({
   const cardActionLabel = useBoardCardActionLabel(view);
   const fitZones = useFittedRows("zone");
   const fitRig = useFittedRows("rig");
-  const { phone } = useBoardLayout();
   const zoneCardsStyle = useZoneCardStyle(fixedZoneStyle);
   const runnerRig = view.own.rig ?? [];
   const rowFor = useBoardCardRows(runnerRig, true);
@@ -275,7 +273,7 @@ export function ActiveRunnerZoneBoard({
                   </div>
                   <div
                     className="cards rigGroupCards rigGroupCardsFull"
-                    ref={phone ? bindPhoneCardRow : undefined}
+                    ref={bindTouchCardRow}
                   >
                     {group.cards.length > 0 ? (
                       group.cards.map((card) => {
