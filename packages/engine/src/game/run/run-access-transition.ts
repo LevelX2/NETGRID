@@ -1541,9 +1541,13 @@ function startSuccessfulRunCreditLossSpendChoice(
 ): void {
   if (host.state.pendingChoice)
     throw new Error("Es ist bereits eine Choice offen.");
+  if (!run.successfulRunSourceCardId || !run.successfulRunSourceDefinitionId)
+    throw Error("RUN_CREDIT_LOSS_SOURCE_MISSING");
   host.state.run = { ...run, phase: "access", successful: true };
   const maxSpend = Math.max(0, Math.floor(host.state.runner.credits));
   host.state.pendingChoice = {
+    sourceCardInstanceId: run.successfulRunSourceCardId,
+    sourceCardDefinitionId: run.successfulRunSourceDefinitionId,
     choiceId: `successful_run_credit_loss_spend_${run.runId}_${host.state.stateVersion + 1}`,
     side: "runner",
     source: `successful_run.credit_loss_spend:${run.runId}:${host.state.stateVersion + 1}`,
@@ -1626,6 +1630,8 @@ function startPreAccessTopRdReorderChoice(
     side: "runner",
     source: `pre_access.top_rd_reorder:${run.runId}:${sourceCardId}:${host.state.stateVersion + 1}`,
     prompt: "R&D vor Zugriff cutten",
+    sourceCardInstanceId: sourceCardId,
+    sourceCardDefinitionId: host.cards.definitionFor(sourceCardId).id,
     presentationKey: "rd_cut",
     kind: "select_option",
     options: Array.from({ length: maxCut + 1 }, (_, amount) => ({

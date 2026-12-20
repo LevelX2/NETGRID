@@ -284,6 +284,8 @@ export function createPendingChoiceRuntimeHosts(
       side: "runner",
       source: `corp.start_of_run_redirect.runner_spend_cap:${run.runId}:${sourceCardId}:${serverId}`,
       prompt: "Run-Bit-Ausgabe ansagen",
+      sourceCardInstanceId: sourceCardId,
+      sourceCardDefinitionId: source.definitionId,
       presentationKey: "run_bit_spend",
       kind: "select_option",
       options: Array.from({ length: maxAnnouncement + 1 }, (_, amount) => ({
