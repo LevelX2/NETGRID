@@ -1218,7 +1218,11 @@ die auslösende Karte als kompakten Kartenlink aus der Chronik, ohne zusätzlich
 Hover und Tastaturfokus zeigen den gemeinsamen Chronik-Tooltip mit dessen
 Sprach-, Darstellungs- und Größeneinstellungen; ein Klick öffnet die
 Kartenvorschau. Dock und schwebendes Aktionspanel lesen dafür denselben
-Kartendetail-Cache und Abruf wie die Chronik. Der Titel kommt ausschließlich
+Kartendetail-Cache und Abruf wie die Chronik. Für alle Kartenlinks über
+der Frage rendert `ChoiceSourceCard` den Tooltip über ein Portal im
+Dokument des Links. So kann er über den Rand des verschiebbaren Fensters
+hinausragen und bleibt beim Scrollen am Link ausgerichtet.
+Der Titel kommt ausschließlich
 aus `pendingChoice.sourceCardDefinitionId` und dem Präsentationsindex der
 Kartensprache. Ohne Kartenbindung entfällt die Zeile; fehlt für eine
 gebundene Quelle die Präsentation, scheitert die Anzeige ausdrücklich.
@@ -1228,9 +1232,10 @@ DE/EN/FR unabhängig von der Kartensprache. Wieder am Netz bietet den
 Bonus-Run über die Aktionsliste an. `IceRezPaymentChoice.test.tsx` prüft
 den Vorrat des Alten Serverracks mit dem tatsächlichen Zahlungsangebot
 für Tribunal und den Titeln aus dem öffentlichen Kartenkatalog. Die Firefox-Prüfung
-`tests/e2e/decision-source-card.spec.ts` rendert dasselbe Aktionspanel mit
-nativer Spundwand-Auswahl und prüft Abstände, drei Tooltip-Arten, stabilen
-zugänglichen Linknamen, Vorschau-Klick sowie Lade- und Fehlerzustände.
+`tests/e2e/decision-source-card.spec.ts` prüft mit Spundwand Abstände,
+drei Tooltip-Arten, stabilen zugänglichen Linknamen, Vorschau-Klick sowie
+Lade- und Fehlerzustände. Bei Wu prüft sie zusätzlich, dass die ganze Karte
+im verschobenen Aktionspanel sichtbar und mit der Maus erreichbar ist.
 
 Gebotsauswahlen (`bid_amount`) ordnen ihre unveränderten angebotenen Optionen
 in drei Spalten an. Beträge bleiben mit vollständiger zugänglicher
