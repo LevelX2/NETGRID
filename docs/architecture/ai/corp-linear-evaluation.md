@@ -1,6 +1,6 @@
 # Corporation – welche Entscheidungen in den gemeinsamen Vergleich gehören
 
-Architekturprüfung am 19.12.2026 auf `main` bei `ef0efb0f0b` · KI und Versuchslogik unverändert bei `e4d6f6243f`. Die Abschnitte ab [Zielbild](#zielbild) sind ein Entwurf für den privaten Simulator. Das reguläre Spiel und die G2-Versuchsregeln bleiben unverändert.
+Architekturprüfung am 19.12.2026 auf `main` bei `ef0efb0f0b` · KI und Versuchslogik unverändert bei `e4d6f6243f`. Ab [Zielbild](#zielbild) folgen der Entwurf und die Versuche bis zum 20.12.2026 im privaten Simulator. Das reguläre Spiel und die G2-Versuchsregeln bleiben unverändert.
 
 ## Wichtigste Befunde
 
@@ -136,6 +136,52 @@ ist 92-mal möglich. 56-mal ist auch die bisherige Wahl berechenbar.
 In vier davon steht sie außerhalb der Spitze. Die offene Alternative
 bleibt in jedem Fall unbewertet. Das sind gezielte Prüffälle für die
 Entscheidungsgrenze. Sie begründen keinen allgemeinen Nachrang von Ziehen.
+
+### Einen Credit gegen eine unbekannte Karte abwägen
+
+Die vollständige Rechnung endet an einer Informationsgrenze. In den
+historischen B-Partien bleiben nach Ausschluss von sechs fehlerhaften
+Archivzuordnungen 682 offene Aufrufe. Bei 307 ist kein Zugende messbar,
+bei 224 eines und bei den oben untersuchten 151 mindestens zwei. In allen
+682 bleibt B bei der Vorauswahl. Ein Nulleintrag bedeutet hier Enthaltung.
+
+Die [Schutzsuche](corp-decision-diagnostics.md#schutzsuche-vor-dem-kartenziehen)
+liefert einen gemeinsamen Kürzestvergleich. In zehn gezielt untersuchten
+aktuellen Abschnitten gibt es 53 Suchaufträge, davon 44 im endgültigen
+Angebot der Verteidigung, 39 mit eigenem Zweck im Vergleich und 32
+gewählt. Sechsmal blieb der Ziehbefehl nach Wegfall eines solchen Auftrags
+für einen anderen Zweck erhalten. Die Bindung gehört zum Nachweis.
+
+In 23 freien Paaren kostet jede Alternative genau einen Klick. Gemessen
+an der Wertungsreserve bringt der eine Credit 16-mal null, dreimal einen
+und viermal sechs Punkte. Die getrennte Rechnung mit dem gemeinsamen
+Rez-Preis beim Warten ergibt 15-mal null und fünfmal einen Punkt.
+Dreimal ist dieser Preis offen. Die Differenz ist für die Gewichtung
+wichtiger als der Kontostand allein. Bei 5/212 decken 15 Credits die
+Wertungsreserve von vier mit reichlich Spielraum, die Verteidigung
+beim Warten kostet aber 14.
+
+Für eine spätere Schätzung der gezogenen Karte folgende Fragen trennen.
+
+1. Bleibt nach dem Ziehen und nach allen Pflichtklicks noch Zeit für
+   eine legale Verwendung? Ohne Restklick kann ein erst einzubauendes
+   ICE vor dem nächsten Runner-Zug keinen solchen Schutz liefern.
+2. Welche noch im eigenen Deck möglichen Kopien erfüllen den Bedarf
+   unter der Annahme der Aktivierung? Welche Kosten und Wirkungen sind
+   **vor** der Ziehung belegt? Ein niedrigerer bedingter Zugriff allein
+   belegt weder Bezahlbarkeit noch ein gehaltenes Fort.
+3. Welcher andere Nutzen ist am selben Horizont belegt, etwa sofortiges
+   Einkommen? Erst nach einer echten Ziehung sind Karte und Verwendung
+   prüfbar. Die beobachteten Folgen zum Prüfen der Schätzung aufheben.
+   Sie dürfen nicht in die Eingabe vor dem Ziehen gelangen.
+
+Bei 13 auf gleichem Spielanfang nachstellbaren Wechseln von geplantem
+Grundgeld zu Schutzsuche blieben zehn Sieger gleich. Ein Wechsel sprach
+für Ziehen, zwei für Geld. Die letzten beiden stammen aus demselben
+Start. Nur zweimal wurde noch in diesem Zug ICE am gesuchten Ort eingebaut.
+Das ist ein Gegenbeleg zu einer automatischen Wahl des Geldklicks oder
+der Schutzsuche. Für einen allgemeinen Kartenpreis reichen diese Fälle
+nicht aus. Lokaler Bericht unter `docs/Berichte/DOT-001/Ziehen/Bericht.md`.
 
 ## Entwurf der linearen Bewertung
 
@@ -302,6 +348,92 @@ Spitzengruppe, der gewählte erste Befehl und die spätere Ausführung
 getrennt zu protokollieren. Das gilt auch für ein späteres lernendes
 Verfahren. Eine vorab entfernte Folge kann es bei der Auswahl der
 verbleibenden Angebote nicht mehr bevorzugen.
+
+### Was zusätzliche Folgen wirklich ändern
+
+Für die erneute Berechnung der 79 B-Starts gilt jeweils das frühere
+Aktionslimit. In 18.665 geprüften Schritten kommen 1.116 Aufrufe zustande.
+410 davon lassen sich mit der linearen Formel vollständig vergleichen.
+Die 1.105 Einstiege haben 1.633 schon besuchte, messbare Enden. Von den
+528 zusätzlich vorgelegten Wegen sind acht strikt besser als die
+bisherige Folge. Sie verbessern sechs Einstiege. Bei fünf Entscheidungen
+ändert sich die Spitzengruppe. Drei dieser Entscheidungen liegen im
+identischen Anfang der alten und der neuen Partie. Die
+historische Nachrechnung mit 403 Aufrufen hat eine andere Grundlage.
+
+Der Fall 70/69 trennt Befehlsfolge und Standort. Der lineare Vergleich
+wählt Wall of Static am HQ. B nimmt zweimal Geld und gewinnt 8 zu 3.
+Der HQ-Einbau verliert hier 4 zu 7, auch mit einem anschließenden
+Geldklick. Bei vertauschter Reihenfolge von Geld und HQ-Einbau sind die
+Zustände nach dem zweiten Klick gleich. Geld und Einbau derselben Kopie
+vor Fort 1 kosten in Summe einen Credit mehr, führen aber zum Sieg mit
+8 zu 3. Teile der Gegenprobe sind vorgegebene Befehle. Der Runner reagiert
+frei. Ein reiner Zuschlag für ungenutzte Credits oder für das Vorhandensein
+eines ICE trennt diese Wirkungen nicht zuverlässig.
+
+Ein anderer Verlust tritt schon **vor** der Auswahl eines Zugendes auf.
+Bei zehn gezielt geprüften Entscheidungen erhielt der Einbau der
+[Agenda hinter dem eigenen ICE](corp-decision-diagnostics.md#agenda-nach-dem-eigenen-ice)
+13-mal keinen Rang. Eine frische Prüfung lehnt vier Folgen fachlich ab.
+Fünf der neun zulässigen Einbauten erreichen das Budgetlimit. Die vier
+besuchten verbessern die jeweilige Vorschau und verändern drei zentrale
+Werte. Alle ausgeführten Befehle bleiben in den geprüften Abschnitten
+gleich. Daraus folgen drei getrennte Messgrößen.
+
+- **Angebot.** Welche bisher fehlende Folge ist jetzt vom zuständigen
+  Modul für die richtige Karte und den richtigen Ort bestätigt?
+- **Abdeckung.** Welcher Einstieg erreicht ein messbares Ende und welche
+  bereits erreichten Wege fallen unter demselben Budget weg?
+- **Entscheidung.** Ändern sich die Spitzengruppe, der erste Befehl und
+  der tatsächlich ausgeführte Folgeauftrag nach der Neuprüfung?
+
+Eine andere Verteilung der 24 Übergänge zunächst nur im Simulator
+vergleichen. Die Einstiege und ihre Nummern bei der Bewertung beibehalten.
+Nur die Besuchsreihenfolge verändern. Die Entscheidung nach demselben
+Zuganfang erneut spielen. Unterschiede nach einem Zustandswechsel sind
+Folgen des ersten Eingriffs. Sie bilden kein weiteres unabhängiges Paar.
+
+### Was ein lernender Bewerter unterscheiden kann
+
+Für jeden weiteren Weg desselben Einstiegs ersetzt der
+[gemeinsame Aufruf](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+nur die Vorschau. Die übrigen Angebotsdaten bleiben gleich. Von den
+[38 G2-Merkmalen](../../../scripts/corp-g2-fit.mts) können dann nur die
+in diesem Zug erzielten Punkte, die Aussicht im nächsten und übernächsten
+Zug, die freien Mittel und ein von den erzielten Punkten abhängiger
+Klickterm abweichen. Die [Merkmalsfunktion](../../../scripts/corp-paired-model.mts)
+verwendet die Schutzquote am Einstieg. Ihr fehlt die bedingte
+Punktexposition der gesamten Endstellung.
+
+| Je weitere Folge gegen den bisherigen Weg des Einstiegs | Gleicher linearer Wert | Anderer linearer Wert |
+| --- | ---: | ---: |
+| Gleiche G2-Merkmale | 152 | 4 |
+| Andere G2-Merkmale | 256 | 116 |
+
+Alle vier Fälle mit gleichen Eingaben und unterschiedlichen linearen
+Werten betreffen die Exposition. In 33/215 ändert sich die Gefährdung
+bei gleicher Liquidität, in 77/142 sind die freien Mittel auf beiden Wegen
+oberhalb der G2-Grenze von 18. Umgekehrt unterscheidet bei allen 256
+Fällen mit gleichem Preis allein die Höhe der freien Mittel die Vektoren.
+Beide Wege haben bereits mindestens zwei Credits Puffer. In sieben
+ausgewählten nativen Vergleichen sind alle vier Unterschiede und alle
+acht Verbesserungen mit vollständigen G2-Vektoren nachgeprüft.
+
+Ein gelernter Zuschlag kann bei gleicher Eingabe einen vorhandenen
+Unterschied in B erhalten, ihn aber nicht korrigieren. Ein allein
+entscheidendes Netz mit derselben Eingabe müsste Gleichstand liefern.
+Deshalb zuerst die vorhergesagte Exposition am Ende als gesondertes
+Merkmal ohne Spieleingriff prüfen. Die beobachteten Diebstähle bleiben
+der späteren Kontrolle vorbehalten. Für Credits den jeweils erreichbaren
+Verwendungszweck prüfen. Suchzähler und Angebotsnummern bleiben Diagnose.
+
+Bei festem Angebot verändert ein bloßer Wechsel der Suchzähler weder
+die individuellen B-Werte noch die G2-Vektoren. Ein offener Weg liefert
+keinen Vektor. Der G2-Zuschlag entfällt dann für den gesamten Aufruf.
+Eine noch nicht geleerte Warteschlange allein verhindert diesen Zuschlag
+bei vollständigen Enden nicht. Der hier untersuchte lineare Entwurf
+schließt begrenzte Vergleiche zusätzlich aus. Die lokale Rechnung steht
+in `docs/Berichte/DOT-001/BeideStufen/Merkmale.md`.
 
 ### Offene Verteidigungsrechnung und Vorrang auseinanderhalten
 

@@ -21,7 +21,7 @@ und ersten Befehl zusammen lesen.
 | Was wurde zusammengelegt? | `candidates` zeigt den Auftrag samt Zweck, Ausführer und Ergebnis. `into` verweist auf den beibehaltenen Kandidaten. Ein gleicher erster Befehl kann zwei unterschiedliche Absichten bündeln. `equivalent_facts` bedeutet Gleichheit der verwendeten Vergleichsmerkmale. |
 | Wer gab die erste Präferenz vor? | Die reguläre Restzugsuche liefert `decision.reference`. `observation.lines` enthält für den ersten berücksichtigten Weg je Kandidat Priorität, Pflichten, Präferenz, Beiträge und Suchwert. Dieser Suchwert und die spätere Stellungsbewertung haben unterschiedliche Skalen. |
 | Wurde bewertet? | `decision.block` nennt z. B. einen Vorrang, einen laufenden Auftrag oder ein einziges verbleibendes Angebot. Nur `evaluated` belegt einen Aufruf. Ein reines Engine-Fenster kann ohne Planvergleich bleiben. |
-| Wo endet die Vorschau? | `observation.previews` verknüpft Wegnummer, Folge, Quellen und Orte der Anschlüsse mit ihrem Prüfgrund. `value: null` bezeichnet einen ungeprüften oder nicht berechenbaren Übergang. `preferred` gilt zum Zeitpunkt des Besuchs. Die übernommene Folge steht in `decision.options[].projected`. |
+| Wo endet die Vorschau? | `observation.previews` verknüpft Wegnummer, Folge, Quellen und Orte der Anschlüsse mit ihrem Prüfgrund. Bei `value: null` trennt `visit` unbekannte Ergebnisse von unbesuchten Wegen. [Suchbudget je Einstieg](#wie-die-24-schritte-verteilt-sind) in `decision.coverage`. `preferred` gilt zum Zeitpunkt des Besuchs. Die übernommene Folge steht in `decision.options[].projected`. |
 | Wie kam der Wert zustande? | Je Weg zeigen `before`, `after`, `cost` und `income` die verfügbaren Merkmale. `contributions` zerlegt den deterministischen Wert. `adjustment` ist die Differenz zum tatsächlich verwendeten Wert eines ggf. anderen Bewerters. `behind` misst den Abstand zur Spitze. `changes` vergleicht die Beiträge der endgültigen Wahl mit der Vorauswahl. |
 | Was wurde wirklich getan? | `reviews` verbindet die spätere Prüfung mit dem Ursprungsindex. `execution` enthält die bestätigte Auflösung, die Aktion und den Zustandshash danach. Bei einem bereits gebundenen Befehl kann die erneute Suche eine andere Vorauswahl liefern. |
 
@@ -353,6 +353,59 @@ Wertung zehn Punkte, zieht für die höhere Exposition aber rund 12,417 ab.
 Damit liegt Geld bei −4 vor der Entwicklung mit rund −6,417. Das
 zusätzliche Ziehen bleibt offen. Beide Teilrechnungen sind nachträglich.
 
+### Schutzsuche vor dem Kartenziehen
+
+Für einen erkannten Schutzbedarf zeigt `observation.draws` den damaligen
+[Suchauftrag der Verteidigung](../../../packages/ai/src/runtime/corp-economy/corp-defensive-draw.ts).
+`protectionDraws` im selben Fenster verbindet ihn mit dem Planvergleich.
+Den Ort aus `fort` und der Bindung ablesen. Der Projektname kann nach
+der Eröffnung eines neuen Forts noch auf den alten Wunsch verweisen.
+Beispiel für die Gegenüberstellung mit einem Geldklick bei Aktion 99
+
+```powershell
+corepack pnpm exec tsx scripts/corp-decision-report.mts C:\Projekte\NETGRID\data\local\phase1-geld\archive\25.gz 163
+```
+
+- `present` bedeutet, dass der Auftrag die endgültige Unterstützungsliste
+  erreicht. `option` gibt seinen Platz im Vergleich an, `selected` seine
+  Wahl. Bei `sameCommand` kann derselbe Befehl für einen anderen Zweck
+  übrig geblieben sein. Für den Vollzug weiterhin `execution` lesen.
+- `handAfter` zählt den Bestand nach dem Ziehen. `clicksAvailable` zieht
+  vom aktuellen Vorrat den Ziehpreis und die Pflichtklicks `hardClicks` ab.
+  `sameTurn` prüft Zeit und Handgrenze für einen anschließenden Einbau.
+  `cleanup` setzt dafür den Verbrauch einer Handkarte voraus.
+- `suitable` von `remaining` zählt die verbleibenden Kopien, die bei
+  [angenommener Aktivierung](../../../packages/ai/src/runtime/corp-economy/corp-score-defense-draw-density.ts)
+  den bedingten Zugriff am Ziel senken. Der Abgleich `reconciled` zählt
+  diese Kartentypen mit `knownCorpRdDefinitionCounts` erneut. `inventory`
+  unterscheidet Übereinstimmung, Abweichung und fehlende Bestandsrechnung.
+  Der Anteil allein sagt weder Bezahlbarkeit noch vollständigen Schutz voraus.
+
+Die [Rechnung für einen Klick](../../../packages/ai/src/simulation/corp-protection-draw.ts)
+steht in `oneClick`. Sie verlangt einen freien Planvergleich mit genau zwei
+Angeboten. Beide kosten je einen Klick, keine Credits und keine Punkte.
+Das eine zieht genau eine unbekannte Karte, das andere bringt nachweislich
+einen Credit. Bei abweichenden Voraussetzungen bleibt die Rechnung leer.
+
+`scoreReserve` betrachtet die bereits ausgewiesene Wertungsreserve.
+`waitingRez` betrachtet den gemeinsamen Rez-Preis beim sofortigen Warten,
+sofern die gemessene Ausgangslage Kasse, freie Mittel und Rez-Preis in
+Einklang bringt. Die beiden Ziele können gemeinsame Kosten enthalten.
+Sie werden einzeln gerechnet. Für jedes Ziel gilt mit dem Puffer
+`f = Kasse − Ziel` dieselbe [Liquiditätsfunktion](../../../packages/ai/src/simulation/corp-linear-comparison.ts)
+wie im linearen Entwurf.
+
+- `gain = L(f + 1) − L(f)` mit `L(f) = min(2, max(0, f)) − 6 max(0, −f)`.
+- `firstPositiveExtraCost = max(0, f − 1)` ist der kleinste weitere Bedarf,
+  bei dem der Credit einen positiven Wert hat.
+- `exactClosureExtraCost` ist der weitere Bedarf, bei dem der eine Credit
+  genau die Lücke schließt. Er beträgt `f + 1`. Bei bereits größerer
+  Unterdeckung ist das unmöglich und der Eintrag bleibt leer.
+
+Der Beitrag beschreibt nur die Liquidität. Die unbekannte Karte, ihr
+Einsatz und ihr Nutzen bleiben offen. Daraus entsteht keine Rangfolge.
+Das tatsächliche Ziehergebnis gehört ausschließlich zur späteren Kontrolle.
+
 ### Einmalige Teilwahl im Simulator
 
 Für einen gezielten Gegenversuch auf der unveränderten G2-Referenz
@@ -627,6 +680,83 @@ Ziehen einer Karte offen. Die Strategie enthält sich im gesamten Feld.
 Die bisherige Fortsetzung wird als `incomplete` verworfen, die Corp
 entwickelt. Eine vollständige Suche am ersten Klick löst die
 Entscheidung an der nächsten Informationsgrenze noch nicht.
+
+### Wie die 24 Schritte verteilt sind
+
+`observation.previews[].visit` zählt die tatsächlichen Projektionen ab
+eins über alle Einstiege. Auch ein Versuch mit unbekanntem Ergebnis
+verbraucht einen Schritt. `excluded` steht für eine vor dem Besuch
+verworfene Fortsetzung, `pending` für einen noch wartenden Weg. Beide
+haben keinen Wert und verbrauchen keinen weiteren Schritt. Die Reihenfolge
+der Diagnosezeilen enthält auch diese Hinweise und ist deshalb kein
+Besuchszähler.
+
+Die [Auswertung](../../../packages/ai/src/simulation/corp-search-coverage.ts)
+in `decision.coverage` prüft die lückenlose Reihenfolge sowie den Verbrauch
+und die verbliebene Warteschlange gegen die Suche. Ohne Stellungsprognose
+bleibt das Feld leer. Bei einer Erweiterung um zusätzliche Enden zählen die
+ursprünglichen Einstiege jeweils einmal.
+
+| Feld | Bedeutung |
+| --- | --- |
+| `visits` von `limit` | Anzahl verbrauchter Projektionen im gesamten Aufruf. |
+| `byDepth` | Versuche für den ersten, zweiten und jeden weiteren Schritt. Kostenlose Aktionen zählen als eigener Schritt. |
+| `covered` | Einstiege mit mindestens einem Ende des Spiels oder einem Zugende mit gemessener Zugriffslage. |
+| `byOption` | Je Einstieg die Versuche, davon unbekannte Ergebnisse, die Zahl messbarer Enden, vorher ausgeschlossene und am Limit verbleibende Wege. |
+
+In 24/27 verteilen sich die 24 Versuche auf 7, 11 und 6 Schritte je Tiefe.
+Sechs von sieben Einstiegen erreichen ein messbares Ende. Elf weitere
+Zweige stehen noch aus. In 25/99 reichen drei Versuche, um an der
+unbekannten Karte anzuhalten. Kein Zweig wartet mehr. Ein höheres Limit
+würde dort keine weitere Information liefern. `limited` sagt nur etwas
+über die verbleibende Warteschlange aus. Eine abgeschlossene Folge und
+weitere wartende Geschwister können gleichzeitig vorliegen.
+
+### Agenda nach dem eigenen ICE
+
+`--agenda-after-ice-at` prüft an einer einzelnen Entscheidung, ob nach
+einem ICE-Einbau für eine Agenda genau diese Agenda im geschützten Fort
+eingebaut werden kann. Der Simulator verwendet dafür `agendaAfterIceAt`
+in der G2-Versuchsspur. Diese Variante läuft getrennt von Standardspur,
+Teilwahl, Geldaufteilung und linearen Eingriffen.
+
+```powershell
+corepack pnpm exec tsx scripts/corp-decision-report.mts C:\Projekte\NETGRID\data\local\phase1-geld\archive\61.gz 61 --agenda-after-ice-at 56
+```
+
+Die [Zielprüfung](../../../packages/ai/src/plans/corp-agenda-after-ice.ts)
+bindet Bedarf, Agenda und ICE an die jeweiligen Kopien. Für `new_remote`
+identifiziert die eingebaute ICE-Kopie in der Projektion genau ein neues
+Fort. Bei einem vorhandenen Fort muss der Ort unverändert sein. Nur ein
+von der Engine angebotener Einbau am gebundenen Ort kommt infrage.
+Fehlende Bindungen oder mehrdeutige Einbauten brechen die Prüfung ab.
+
+`decision.agendaAfterIce` beschreibt jeden geprüften Auftrag.
+`agenda.projects` ergänzt dessen ursprüngliche Behandlung in B.
+
+- `quoted` zeigt, ob die Ausgangsplanung bereits eine Rechnung
+  `score.afterDefense` hatte. Die erneute fachliche Zulassung ist getrennt.
+- `not_projected` bedeutet, dass der Einbau in der Projektion fehlt.
+  `already_ranked` bezeichnet einen bereits berücksichtigten Anschluss.
+  Bei `originalStop: no_continuation_rank` hatte die Suche für den
+  Anschluss keinen Rang. Jetzt prüft das Wertungsmodul den Einbau
+  an der Folgestellung erneut. Seine Ablehnung steht in `reason`.
+- `extra` bezeichnet einen neu zugelassenen Weg. Erst wenn die bisherigen
+  Warteschlangen leer sind, nutzt die [Suche](../../../packages/ai/src/plans/corp-position-search.ts)
+  die restlichen der 24 Übergänge. `stop: budget` erklärt einen unbesuchten
+  Einbau. `limited` kann auch wegen anderer offener Wege desselben
+  Einstiegs gesetzt sein.
+- `measured` zählt die erreichten Zugenden mit berechneter Zugriffslage.
+  `retained` bedeutet, dass die bevorzugte Vorschau dieses Einstiegs den
+  Einbau enthält. Die Wahl des Einstiegs, ein geänderter Befehl und die
+  tatsächliche Fortsetzung sind drei weitere Prüfungen.
+
+Der Bericht prüft gegen B die Eingaben, die ursprünglichen Angebote,
+alle bisher bewerteten Schritte in ihrer Reihenfolge und die Befehle
+bis zur ersten Abweichung. Bei 61/56 erkennt die Suche hinter Endless
+Corridor jetzt den Einbau von Priority Requisition mit einer Entwicklung.
+Der Wert steigt von −4 auf 11. Die Corp hatte die Folge bereits beim
+nächsten Klick neu gefunden. Die ausgeführten Befehle bleiben gleich.
 
 ## Wie stark die Strategie das Ansparen gewichtet
 
