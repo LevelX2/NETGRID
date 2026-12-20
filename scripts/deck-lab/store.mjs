@@ -1,3 +1,4 @@
+import { intervals } from "./stalls.mjs";
 import { DatabaseSync } from "node:sqlite";
 import {
   existsSync,
@@ -130,6 +131,15 @@ export function status(j) {
     .prepare("select name from cases where state='running'")
     .get();
   const open = total - verified - failed;
+  const lastStall = db
+    .prepare("select 1 from sqlite_schema where type='table' and name='stalls'")
+    .get()
+    ? db
+        .prepare(
+          "select c.name,s.pauses from stalls s join cases c using(n) join attempts a using(n) where a.error is null and a.ended is not null order by a.id desc limit 1",
+        )
+        .get()
+    : undefined;
   const recent = db
     .prepare(
       "select started,ended from attempts where ended is not null order by id desc limit 1",
@@ -149,6 +159,9 @@ export function status(j) {
     open,
     inFlight,
     active: active?.name ?? null,
+    lastStall: lastStall
+      ? { case: lastStall.name, pauses: JSON.parse(lastStall.pauses) }
+      : null,
     secondsLastAttempt:
       recent && Number.isFinite(Date.parse(recent.started))
         ? (Date.parse(recent.ended) - Date.parse(recent.started)) / 1000
@@ -280,6 +293,15 @@ export function verify(p, x, m) {
 export function accept({ db, p }, x, m) {
   const g = verify(p, x, m);
   check(storePerformance(db, g, origin(p)), "lab_unexpected_duplicate");
+  db.exec(
+    "CREATE TABLE IF NOT EXISTS stalls(n INTEGER PRIMARY KEY, pauses TEXT NOT NULL)",
+  );
+  const pauses = intervals(g.turns);
+  if (pauses.length)
+    db.prepare("insert into stalls values(?,?)").run(
+      x.n,
+      JSON.stringify(pauses),
+    );
   const rec = db
     .prepare(
       "select id from deck_performance_games where result->>'$.matchId'=?",

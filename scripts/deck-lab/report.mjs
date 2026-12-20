@@ -1,3 +1,4 @@
+import { triage } from "./stalls.mjs";
 import { join } from "node:path";
 import { mkdirSync, writeFileSync, renameSync } from "node:fs";
 import { randomUUID } from "node:crypto";
@@ -234,6 +235,29 @@ function html(d) {
         f.action,
       ]),
     ) +
+    "<h2>Stillstände</h2><p>Vollständige eigene Züge in Folge ohne erfassten Fortschritt. Die Häufigkeit allein belegt keinen KI-Fehler. Ab 5 Zügen folgt die Fallliste. Ab 8 Zügen priorisiert das Labor die Diagnose.</p>" +
+    table(
+      [
+        "Fall",
+        "Seite",
+        "Züge",
+        "Wirtschaftsklicks",
+        "Netto-Credits",
+        "Beidseitig",
+      ],
+      d.stalls.candidates.flatMap((a) =>
+        a.pauses
+          .filter((v) => v.length >= d.stalls.thresholds.review)
+          .map((v) => [
+            a.case,
+            v.side,
+            v.from + "–" + v.to,
+            v.clicks,
+            v.net,
+            v.overlap ? "Ja" : "Nein",
+          ]),
+      ),
+    ) +
     "<h2>Ausgewogener Vergleich</h2>" +
     profilesTable(d.balanced) +
     "<h2>Alle geprüften Partien einschließlich Teilblöcken</h2>" +
@@ -252,6 +276,7 @@ export function report(j, state) {
     status: { ...s, report: null, state: state ?? s.state },
     conditions: j.p.cfg,
     failures: failures(j),
+    stalls: triage(games),
     all: profiles(games),
     balanced: profiles(balanced(j, games)),
     cases: games.map(({ x, g, metrics }) => ({
