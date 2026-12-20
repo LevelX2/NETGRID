@@ -1,4 +1,6 @@
 import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const cwd = fileURLToPath(new URL("../../", import.meta.url));
@@ -21,7 +23,7 @@ const inputs = policy.classifications
 if (!inputs.length || inputs.some((p) => !/^data\/[\w./-]+\.json$/.test(p)))
   throw new Error("linux_build_invalid_data_inputs");
 
-// Stream only immutable build inputs. Neither the worktree nor Git history travels.
+// Only the audited synthetic reference packet may supplement the Git inputs.
 const paths = [
   "package.json",
   "pnpm-lock.yaml",
@@ -59,12 +61,64 @@ const paths = [
 ];
 if (process.stdout.isTTY)
   throw new Error("redirect_linux_source_archive_to_file");
+const labDir = "data/local/deck-lab";
+const additions = [];
+let labHash = "-";
+if (existsSync(join(cwd, labDir, "index.sqlite"))) {
+  if (
+    git(
+      "status",
+      "--porcelain",
+      "--",
+      "scripts/deck-lab",
+      "scripts/linux",
+      "scripts/deck-release.mts",
+      "scripts/netgrid-work.mjs",
+      "packages",
+      "data/decks",
+      "pnpm-lock.yaml",
+    )
+  )
+    throw Error("linux_lab_requires_clean_inputs");
+  const sync = JSON.parse(
+    execFileSync(
+      process.execPath,
+      ["--import", "tsx", "scripts/deck-lab/cli.mjs", "release-data"],
+      { cwd, encoding: "utf8" },
+    ),
+  );
+  if (
+    !Number.isSafeInteger(sync.count) ||
+    sync.count < 0 ||
+    Boolean(sync.hash) !== sync.count > 0
+  )
+    throw Error("linux_lab_manifest_invalid");
+  if (sync.count) {
+    if (!/^[a-f0-9]{64}$/.test(sync.hash))
+      throw Error("linux_lab_manifest_invalid");
+    labHash = sync.hash;
+    additions.push(
+      "--add-file=" + labDir + "/releases/" + labHash + ".json.gz",
+    );
+  }
+  console.error(
+    "LINUX_LAB_REFERENCES",
+    sync.count,
+    "stale",
+    sync.stale,
+    "without turns",
+    sync.skipped,
+  );
+  if (git("rev-parse", "HEAD") !== commit)
+    throw Error("linux_lab_commit_changed");
+}
 execFileSync(
   "git",
   [
     "archive",
     "--format=tar.gz",
-    "--add-virtual-file=linux-source.txt:" + info,
+    "--add-virtual-file=linux-source.txt:" + info + "," + labHash,
+    ...additions,
     commit,
     "--",
     ...paths,

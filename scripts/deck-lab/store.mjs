@@ -92,7 +92,7 @@ export function enqueue(q, p, bytes) {
     return { id, dir, hash, package: pkg };
   });
 }
-export function job(q, id) {
+export function job(q, id, readOnly = false) {
   check(validId(id), "lab_invalid_id");
   const row = q.prepare("select * from jobs where id=?").get(id);
   check(row, "lab_unknown_id");
@@ -101,7 +101,13 @@ export function job(q, id) {
   check(p.cfg.id === id && digest(p) === row.hash, "lab_plan_changed");
   const file = join(dir, "lab.sqlite");
   check(existsSync(file), "lab_database_missing");
-  return { ...row, p, db: open(file) };
+  return {
+    ...row,
+    p,
+    db: readOnly
+      ? new DatabaseSync(file, { readOnly: true, timeout: 10000 })
+      : open(file),
+  };
 }
 export function run(j) {
   return j.db.prepare("select * from run").get();
@@ -323,7 +329,7 @@ export function audit(j) {
   check(p.measurementVersion === measurementVersion, "lab_measurement_version");
   const rows = db
     .prepare(
-      `select c.*,g.result,g.players,g.turns,g.metrics,g.revision,g.source,g.purpose from cases c left join deck_performance_games g on c.game=g.id where c.block<=? order by c.n`,
+      `select c.*,g.sample,g.result,g.players,g.turns,g.metrics,g.revision,g.source,g.purpose from cases c left join deck_performance_games g on c.game=g.id where c.block<=? order by c.n`,
     )
     .all(limit);
   check(rows.length === limit * p.size, "lab_case_count");
@@ -362,7 +368,14 @@ export function audit(j) {
       stamp(g) === row.checksum && JSON.stringify(metrics) === row.metrics,
       "lab_measurement_changed",
     );
-    games.push({ x, g, metrics });
+    games.push({
+      x,
+      g,
+      metrics,
+      game: row.game,
+      checksum: row.checksum,
+      sample: row.sample,
+    });
   }
   check(
     db.prepare("select count(*) n from deck_performance_games").get().n ===
@@ -382,37 +395,36 @@ export function adopt(j, dest, through) {
   const selected = audit(j).filter((row) => row.x.b <= through);
   check(selected.length === j.p.size * through, "lab_incomplete_blocks");
   return tx(dest, () =>
-    performanceBatch(dest, (append) => {
-      let inserted = 0;
-      const lookup = dest.prepare(
-        "select result,players from deck_performance_games where source='simulation' and revision=? and result->>'$.matchId'=?",
-      );
-      for (const { g } of selected) {
-        for (const row of lookup.all(j.p.cfg.revision, g.matchId)) {
-          const other = JSON.parse(row.result);
-          const players = JSON.parse(row.players);
-          const same = sides.every((s) =>
-            ["listHash", "controller", "difficulty", "profile"].every(
-              (k) => players[s][k] === g.players[s][k],
-            ),
-          );
-          if (
-            same &&
-            [
-              "version",
-              "format",
-              "target",
-              "rules",
-              "traceRules",
-              "seed",
-            ].every((k) => other[k] === g[k]) &&
-            other.status === "finished"
-          )
-            check(other.finalHash === g.finalHash, "lab_hash_conflict");
-        }
-        if (append(g, origin(j.p))) inserted++;
-      }
-      return { inserted, alreadyPresent: selected.length - inserted };
-    }),
+    performanceBatch(dest, (append) =>
+      appendVerified(dest, append, j.p, selected),
+    ),
   );
+}
+
+export function appendVerified(dest, append, p, selected) {
+  let inserted = 0;
+  const lookup = dest.prepare(
+    "select result,players from deck_performance_games where source='simulation' and revision=? and result->>'$.matchId'=?",
+  );
+  for (const { g } of selected) {
+    for (const row of lookup.all(p.cfg.revision, g.matchId)) {
+      const other = JSON.parse(row.result);
+      const players = JSON.parse(row.players);
+      const same = sides.every((s) =>
+        ["listHash", "controller", "difficulty", "profile"].every(
+          (k) => players[s][k] === g.players[s][k],
+        ),
+      );
+      if (
+        same &&
+        ["version", "format", "target", "rules", "traceRules", "seed"].every(
+          (k) => other[k] === g[k],
+        ) &&
+        other.status === "finished"
+      )
+        check(other.finalHash === g.finalHash, "lab_hash_conflict");
+    }
+    if (append(g, origin(p))) inserted++;
+  }
+  return { inserted, alreadyPresent: selected.length - inserted };
 }
