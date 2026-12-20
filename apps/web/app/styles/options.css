@@ -339,6 +339,22 @@
   gap: 12px;
   align-items: end;
 }
+.cardSetLegend {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 8px 12px;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+}
+
+.cardSetLegend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
 .cardImageSourceControl {
   grid-column: 1/-1;
 }

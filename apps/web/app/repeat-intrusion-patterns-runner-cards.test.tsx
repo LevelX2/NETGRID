@@ -1,3 +1,4 @@
+import { expectDeckAndGameSetSymbols } from "../test-utils/printed-card-face";
 import { getPublicCardView } from "@netgrid/cards/server";
 import { repeatIntrusionPatternsCardImageData } from "@netgrid/runtime-data/display-assets";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -56,6 +57,7 @@ describe("Repeat Intrusion Patterns Runner card faces", () => {
               }}
             >
               <DeckCardThumb
+                setId="repeat-intrusion-patterns"
                 cardId={cardId}
                 title={entry!.title.en}
                 cardType={type}
@@ -68,7 +70,7 @@ describe("Repeat Intrusion Patterns Runner card faces", () => {
                   title: entry!.title.en,
                   type,
                   known: true,
-                  setShortLabel: "RIP",
+                  setId: "repeat-intrusion-patterns",
                   rulesText: "Already printed in the complete face",
                 }}
                 displayMode="placeholder"
@@ -89,7 +91,7 @@ describe("Repeat Intrusion Patterns Runner card faces", () => {
             locale === "en" ? null : locale,
           );
         }
-        expect(html).not.toContain('class="cardImageSetBadge"');
+        expectDeckAndGameSetSymbols(html, "repeat-intrusion-patterns");
         expect(html).not.toContain('class="cardTitle"');
         expect(html).not.toContain('class="cardRulesPreview"');
       }

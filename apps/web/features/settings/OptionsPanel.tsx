@@ -1,3 +1,5 @@
+import { SELECTABLE_CARD_SETS } from "@netgrid/shared";
+import { CardSetSymbol } from "../cards/CardSetSymbol";
 import { PackageControls } from "../local-images/PackageControls";
 import { AudioSettings } from "./AudioSettings";
 import { DEFAULT_CUE_POSITION } from "../actions/cue-position";
@@ -773,6 +775,7 @@ export function CardImageSkinSettings({
   onShowSetBadges(value: boolean): void;
 }) {
   const t = useTranslations("Settings.cardImages");
+  const locale = normalizeAppLocale(useLocale());
   return (
     <div className="cardImageSkinSettings">
       <div className="cardImageSkinControls">
@@ -789,6 +792,16 @@ export function CardImageSkinSettings({
           />
           <span>{t("showSetBadges")}</span>
         </label>
+        {showSetBadges && (
+          <ul className="cardSetLegend" aria-label={t("showSetBadges")}>
+            {SELECTABLE_CARD_SETS.map((set) => (
+              <li key={set.setId}>
+                <CardSetSymbol setId={set.setId} />
+                {set.displayNames[locale]}
+              </li>
+            ))}
+          </ul>
+        )}
         <label className="cardLanguageControl cardImageSourceControl">
           <span>{t("preferredSource")}</span>
           <select
