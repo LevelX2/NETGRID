@@ -21,7 +21,7 @@ Das Haupttraining bleibt zurückgestellt.
 
 | Entscheidung | Nächster Nachweis |
 | --- | --- |
-| Was steht jetzt an? | Der [Ziehvergleich](corp-decision-diagnostics.md#bezahlbaren-schutz-vor-dem-ziehen-schätzen) prüft Preis und Frist. Als Nächstes nach dem Agendaeinbau am selben Fort erneut prüfen, ob der Schutz bis zum Runner-Zug bezahlbar bleibt. |
+| Was steht jetzt an? | Der [Ziehvergleich](corp-decision-diagnostics.md#bezahlbaren-schutz-vor-dem-ziehen-schätzen) prüft Preis und Frist. Als Nächstes das Risiko für dieselbe erreichbare Agenda mit und ohne das neu gezogene ICE am Beginn des Runner-Zugs vergleichen. |
 | Wann lohnt sich Training? | Wenn ein [neuer Pilotversuch](#3-einen-neuen-pilotversuch-vorbereiten) genügend tatsächlich bewertbare Vergleiche mit Gewinnen und Verlusten liefert. |
 | Wann lohnt sich der Einsatz? | Wenn der Zusatz in [freien Partien](#5-spielstärke-unabhängig-prüfen) sowohl die deterministische Versuchsreferenz als auch die reguläre Corp auf neuen Deckfamilien überzeugend schlägt. |
 
@@ -265,10 +265,12 @@ Gleichstandsregel. Welche Wahl die Partie verbessert, bleibt offen.
    Bei leerer Kasse ändert sich die erste Wahl von Ziehen auf Geld.
    Die tatsächlich gezogene Karte bleibt der Kontrolle vorbehalten.
 3. Nach Ziehen und ICE die gebundene Agenda am selben Fort verfolgen.
-   Für einen erreichbaren Einbau die neue Rez-Rechnung und das
-   Zugriffsrisiko mit der Agenda im Fort prüfen. Zentralverteidigung
-   und Weiterentwicklung müssen aus derselben Kasse finanzierbar
-   bleiben. 70/69 kontrolliert den Ort, 24/27 die
+   Mit einem zusätzlichen Klick halten alle sieben Kopien in der
+   kontrollierten Stellung die Reserve bis zum Runner-Zug. Diesen
+   Vergleich verallgemeinern und für beide Wege die Preise, das
+   Zugriffsrisiko und die verbliebenen Mittel neu ermitteln. Erst die
+   Differenz zum Weg ohne zusätzliches ICE ergibt den Schutzgewinn.
+   70/69 kontrolliert den Ort, 24/27 die
    Kopie und 67/326 den Unterschied zwischen direktem Einbau und Aufbau.
    Erst nach einer nachweislich anderen erreichbaren Wirkung die
    [Gewichte](corp-linear-evaluation.md#entwurf-der-linearen-bewertung)

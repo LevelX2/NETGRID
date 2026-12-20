@@ -1,6 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getPlayerView, hashState } from "../../packages/engine/src/index.ts";
+import type { VisibleCard } from "../../packages/shared/src/index";
+import {
+  getPlayerView,
+  hashState,
+  validateGameState,
+} from "../../packages/engine/src/index.ts";
+import { buildAiDecisionInput } from "../../packages/ai/src/runtime/ai-decision-input";
+import { agendaOfferBehindIce } from "../../packages/ai/src/plans/corp-agenda-after-ice";
+import { assessCorpAgendaProtectionWindow } from "../../packages/ai/src/corp/defense/agenda-install-risk-projection";
+import { corpFundedCentralProtectionReserve } from "../../packages/ai/src/corp/defense/corp-server-protection-reserve";
+import { corpConditionalScoreCreditReserve } from "../../packages/ai/src/corp/score/score-protection-needs";
 import {
   simulateAiGame,
   compareCorpFirstClick,
@@ -105,6 +115,111 @@ test("one-click funding uses the deck population, not the next card or its obser
         [0, 6],
       );
       assert.equal(compareCorpFirstClick(inputs.get(22)!).abstain, "tie");
+    },
+  );
+  await t.test(
+    "one additional click reaches the same new fort and leaves the development budget intact",
+    () => {
+      // Controlled change to a synthetic position, not a played continuation.
+      const state = structuredClone(frames.get(21)!.stateBefore);
+      state.corp.clicks++;
+      assert(validateGameState(state).ok);
+      const input = buildAiDecisionInput(state, "corp", {
+        ownDeckSnapshot: prepare(start.corp).snapshot,
+        difficulty: "hard",
+      });
+      const agenda = input.playerView.own.gripOrHq.find(
+        (c) => c.type === "agenda" && c.agendaPoints === 3,
+      );
+      const draw = input.legalActions.find((a) => a.type === "draw_card");
+      const population = knownCorpRdDefinitionCounts(input);
+      assert(agenda && draw && population);
+      const samples = ordinaryDrawSamples(
+        state,
+        input,
+        draw.actionId,
+        population,
+      );
+      const funding = compareCorpFirstClick(early).rows.find(
+        (r) => r.command === "draw_card",
+      )!.quote?.protection?.funding;
+      assert(funding?.status === "sampled");
+      assert.equal(funding.cases.length, samples.length);
+      let funded = 0;
+      for (const [i, { branch, id, copies }] of samples.entries()) {
+        const before: (typeof funding.cases)[number] = funding.cases[i]!;
+        if (!before.use) continue;
+        assert.equal(copies, before.copies);
+        assert.equal(before.use.agendaWindow, "no_click");
+        assert(branch);
+        const install = branch.input.legalActions.find(
+          (a) =>
+            a.type === "install_card" &&
+            a.source === id &&
+            a.payload?.serverId === "new_remote",
+        );
+        assert(install);
+        const ice = branch.forecast.start(install.actionId);
+        assert(ice.known);
+        const { fort, move } = agendaOfferBehindIce(
+          branch.input,
+          install,
+          ice.view,
+          ice.continuations,
+          agenda.instanceId,
+        );
+        assert(move);
+        const placed = move.project();
+        assert(placed.known && placed.runnerWindow.complete);
+        assert.equal(placed.view.own.clicks, 0);
+        const view = placed.runnerWindow.projectedView;
+        const card: VisibleCard | undefined = view.servers
+          .find((s) => s.id === fort)
+          ?.root.find((c) => c.instanceId === agenda.instanceId);
+        assert(
+          card &&
+            card.advancementRequirement === 4 &&
+            !card.advancementCounters,
+        );
+        const projected = {
+          ...branch.input,
+          playerView: { ...view, legalActions: [], publicEvents: [] },
+          legalActions: [],
+        };
+        assert.equal(
+          corpFundedCentralProtectionReserve(
+            projected,
+            undefined,
+            card.agendaPoints,
+          ),
+          0,
+        );
+        assert.equal(
+          corpConditionalScoreCreditReserve(projected, card, false),
+          0,
+        );
+        const protection = assessCorpAgendaProtectionWindow(
+          branch.input,
+          view,
+          fort,
+          {
+            hardClickReserve: 0,
+            creditBreakdown: [
+              {
+                reserveId: "remaining_advancement:" + agenda.instanceId,
+                credits: 4,
+              },
+            ],
+          },
+          { numerator: 0, denominator: 1 },
+          placed.view.own.clicks,
+        );
+        assert(protection.knowledge === "known" && protection.fundedProtection);
+        assert.equal(protection.totalSelectedRezCost, before.rez);
+        assert.equal(protection.creditsAfterDefense, before.use.afterCash);
+        funded += copies;
+      }
+      assert.equal(funded, 7);
     },
   );
   await t.test(

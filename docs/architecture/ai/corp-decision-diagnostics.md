@@ -556,6 +556,18 @@ mit Reserve bezahlbar. Der [Vergleichstest](../../../scripts/lib/corp-draw-fundi
 prüft außerdem die verdeckte Reihenfolge, Enthaltungen und den
 tatsächlich ausgeführten Befehl. Die Spielstärke bleibt offen.
 
+**Was ein zusätzlicher Klick ändert.** Im kontrollierten Gegenfall zu
+Index 21 erhält die Corp drei Klicks. Die Engine projiziert die Agenda
+bei allen sieben finanzierbaren Kopien in das durch das ICE eröffnete
+Fort. Die erneute Schutzprüfung am Anfang des Runner-Zugs bestätigt
+fünfmal einen Rez für vier und zweimal einen Rez für zwei Credits.
+Die vier Credits für Entwicklungen bleiben jeweils frei. Der
+[unabhängige Test mit ausgeführtem Run](../../../packages/ai/src/simulation/corp-drawn-ice-agenda-window.native.test.ts)
+zeigt die Frist bei gleicher Kasse und gleichem ICE. Mit zwei Klicks
+stoppt das ICE den Run auf ein leeres Fort, mit drei Klicks schützt es
+die eingebaute Agenda. Für den allgemeinen Vergleich fehlt noch die
+Gegenrechnung für dieselbe Agenda ohne das zusätzlich gezogene ICE.
+
 ### Lineare Auswahl im Simulator prüfen
 
 Die beiden Befehle zeigen die festgelegten Eingaben ohne Spielstart.
