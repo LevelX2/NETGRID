@@ -4,6 +4,7 @@ import {
   type AgendaRiskNotes,
 } from "../corp/defense/corp-agenda-window-risk";
 import { inspectAgendaDefenseSets } from "../corp/defense/corp-agenda-window-alternatives";
+import type { ExactProbability } from "../runtime/corp-score-protection-assessment";
 import { linearPositionValue } from "./corp-linear-comparison";
 
 // Only the bound agenda earns timing/potential. All threatened agendas enter
@@ -40,12 +41,15 @@ export function priceDrawPosition(
     notes,
   );
   const at = server === "hq" ? ("hq" as const) : ("fort" as const);
-  const price = (attack: {
-    rez: number;
-    maximum: number;
-    exposure: number;
-    terminal: boolean;
-  }) => {
+  const price = (
+    attack: {
+      rez: number;
+      maximum: number;
+      exposure: number;
+      terminal: boolean;
+    },
+    targetAccess?: ExactProbability,
+  ) => {
     const free = own.credits - attack.rez;
     const affordable = at === "fort" && free >= reserve;
     const next = affordable && advances <= turns[0];
@@ -76,6 +80,7 @@ export function priceDrawPosition(
       at,
       kind,
       attack,
+      ...(at === "fort" && targetAccess ? { targetAccess } : {}),
       reserve,
       balance: free - reserve,
       components,
@@ -83,12 +88,15 @@ export function priceDrawPosition(
     };
   };
   if (risk.knowledge === "known")
-    return price({
-      rez: risk.jointRezCredits,
-      maximum: risk.maximumAccessiblePoints,
-      exposure: risk.conditionalPointExposure,
-      terminal: risk.terminalAccessPossible,
-    });
+    return price(
+      {
+        rez: risk.jointRezCredits,
+        maximum: risk.maximumAccessiblePoints,
+        exposure: risk.conditionalPointExposure,
+        terminal: risk.terminalAccessPossible,
+      },
+      risk.servers.find((s) => s.serverId === server)?.accessProbability,
+    );
   // When locally preferred defenses compete, enumerate the permitted sets
   // through Defense. Each row has its own freshly quoted attacks and bill.
   const bill = notes.get(risk);
@@ -101,12 +109,15 @@ export function priceDrawPosition(
     row.kind === "quoted"
       ? [
           {
-            ...price({
-              rez: row.rez,
-              maximum: row.maximum,
-              exposure: row.exposure,
-              terminal: row.terminal,
-            }),
+            ...price(
+              {
+                rez: row.rez,
+                maximum: row.maximum,
+                exposure: row.exposure,
+                terminal: row.terminal,
+              },
+              row.access,
+            ),
             defense: {
               shortBy: bill.shortfall,
               mask: row.mask,

@@ -895,13 +895,11 @@ drei Punkte wert.
   guten Fortsetzungen in `direct.options`. `affordable` bedeutet, dass
   mindestens eine Folge die eingebaute Agenda nach Abzug der angesetzten
   Verteidigung im betrachteten Wertungsfenster finanzieren kann.
-- `protectedInTime` prüft zusätzlich, ob es dafür eine Folge gibt, die
-  auch die Schutzvorgabe des konkreten Forts erfüllt. Gibt es dafür
-  nur ungeklärte Aussichten, bleibt der Wert offen. Am einzelnen Weg
-  zeigt `protection` die [Schutzprüfung mit Rücklagen](../../../packages/ai/src/simulation/corp-draw-runner-window.ts)
-  beim Übergang zum Runner. Sie bleibt getrennt von der gemeinsamen
-  Angriffsbewertung über alle Ziele. Beides kann unterschiedliche
-  Aktivierungen erfordern.
+- `protectedInTime` prüft zusätzlich die [Schutzvorgabe mit Rücklagen](../../../packages/ai/src/simulation/corp-draw-runner-window.ts)
+  für das konkrete Fort. Die lokale Prüfung `protection` kann andere
+  Aktivierungen als die gemeinsame Angriffsbewertung vorsehen. Deshalb
+  muss auch `price.targetAccess` bei derselben Mittelverteilung die
+  Vorgabe erfüllen. Bei nur ungeklärten Aussichten bleibt der Wert offen.
 - `cases` optimiert erst nach der Ziehung je sichtbarer Karte. Für den
   Erwartungswert `draw` zählt jede physische Kopie einmal, unabhängig
   von der Zahl der Wege oder Gleichstände. Bei einer gezogenen Operation
@@ -956,6 +954,92 @@ Der Einbau gelangt deshalb nicht als erster Zug in die gemeinsame Suche.
 An Index 21 ist er bezahlbar, doch die Schutzvorgabe bleibt unerfüllt.
 Der höhere lineare Wert allein rechtfertigt keine Freigabe. Die
 Versuchspartie zieht an Index 21 und nimmt an Index 50 Geld.
+
+### Schutz mit dem letzten Klick
+
+**In der ursprünglichen Stellung ist der Ausschluss begründet.** Bei
+[`dev01`, Index 21](../../../scripts/lib/corp-draw-funding.test.mts) hat
+die Corp nach dem Einbau noch einen Klick und acht Credits. Das einzige
+ICE in HQ ist Virizz. Allein beendet es keinen Run. Nach dem Einbau
+dieses ICE oder einem Geldklick kann der Runner weiterhin mit Sicherheit
+auf die Agenda zugreifen.
+
+Der private [Vergleich](../../../packages/ai/src/simulation/corp-agenda-last-click.ts)
+unter `financing.direct.lastClick` gruppiert die Zeilen von `direct.options`
+nach dem konkreten Einbau mit genau einem freien Klick. `installation`
+und `followUps` verweisen auf die Lage danach und die angebotenen
+Fortsetzungen. `canHold` prüft das Fort ohne Rücklage. `protectedAfter`
+enthält die Fortsetzungen, bei denen die Wertung im betrachteten Zeitraum
+finanzierbar ist und das Fort bei derselben Aufteilung der
+Aktivierungskosten die Zugriffsvorgabe erfüllt. `withoutWinningAccess`
+beschränkt die Auswahl auf Wege ohne möglichen Runner-Sieg durch Zugriff,
+`withoutExposedPoints` auf Wege ohne erreichbare Agendapunkte im nächsten
+Runner-Zug. Bei unvollständiger Prüfung bleibt der Befund offen.
+
+**Kontrollstellungen mit vier Credits Entwicklungsreserve** verwenden
+einen Runner ohne sichtbaren Brecher und verlangen Zugriff 0. Die
+[beiden Einbaureihenfolgen](../../../packages/ai/src/simulation/corp-draw-protection-after-install.native.test.ts)
+erreichen dasselbe Schutzziel, wenn beide Karten im selben Fort landen.
+Ein zweites neues Fort oder nur ein Startklick genügt dafür nicht.
+Die [Einnahmeprobe](../../../packages/ai/src/simulation/corp-draw-protection-last-income.native.test.ts)
+spielt auch die Geldoperation vor dem Einbau und prüft beide Reihenfolgen
+mit einem echten Run.
+
+| Lage nach Agendaeinbau | Was der letzte Klick leistet |
+| --- | --- |
+| Neues Fort, Data Wall 2.0 in HQ | Einbau kostet hier nichts, Aktivierung zwei. Mit fünf Credits kann die Corp den Run stoppen, mit sechs bleiben auch vier für die Agenda. |
+| Wall of Static liegt bereits am Fort | Drei Credits zur Aktivierung ergeben sieben mit Reserve. Bei sechs reicht Grundgeld. Bei vier oder fünf reicht Efficiency Experts mit drei zusätzlichen Credits. Bei drei bleibt auch damit eine Lücke von einem Credit. |
+| Variante von `dev01` mit Quandary anstelle von Virizz | Bei acht oder neun Credits kann die Corp nach vier für die Agenda entweder das Fort für zwei oder F&E für vier schützen. Nur das Fort zu schützen lässt einen möglichen Runner-Sieg über F&E zu. Bei zehn reichen die Mittel für beide Ziele. |
+
+**Wo fällt die Folge heraus?** In der
+[Planerprobe](../../../packages/ai/src/simulation/corp-agenda-last-click.native.test.ts)
+lässt das Wertungsmodul den Einbau hinter Wall of Static bereits zur
+[Verwahrung](../../../packages/ai/src/corp/score/agenda-safekeeping.ts)
+zu. Das kann auch dann gelten, wenn die Entwicklung noch nicht voll
+finanziert ist. Beim leeren neuen Fort verwirft es den sofortigen
+Agendaeinbau. Die Verteidigung erkennt Data Wall 2.0 aber als finanzierte
+Vorbereitung für genau diese Agenda.
+
+Die folgenden Kontrollen verwenden dasselbe Deck mit acht erreichbaren
+Punkten, zwei Klicks und sechs Credits. Nur der Ort des bereits aktiven
+ICE wechselt. Die Zahlen sind lineare Modellwerte am Ende beider Klicks.
+
+| Ungeschütztes Ziel | Reguläre Wahl | Zentrale schützen, dann Geld | Fort mit ICE und Agenda |
+| --- | --- | ---: | ---: |
+| Keines | ICE ins neue Fort, dann die Agenda dorthin | entfällt | 8 |
+| HQ | ICE an HQ, dann Geld | 1 | 8 |
+| F&E | ICE an F&E, dann Geld | 1 | −31 |
+
+Die [Formel](../../../packages/ai/src/simulation/corp-linear-comparison.ts)
+gibt sechs Punkte für die mögliche Wertung im zweiten Folgezug und zwei
+für den Wert der Agenda. Beim Schutz der Zentrale bleibt stattdessen
+ein Credit Puffer mit einem Modellpunkt. Bei offenem F&E vermindert die
+bedingte Gefährdung von drei Punkten den Wert des Aufbaus um 3 × 13
+auf −31. Sechs Punkte wären dort im ungünstigsten Fall erreichbar.
+
+- Ist eine Zentrale offen, stellt die [Priorisierung](../../../packages/ai/src/plans/corp-protection-allocation.ts)
+  deren Schutz (P3) vor den Aufbau des Forts (P4). Damit fehlt auch der
+  umgekehrte Weg in der Suche. Im HQ-Fall bringt die Corp die Agenda mit
+  dem Einbau aus dem gefährdeten HQ. Beide Wege lassen dem Runner
+  hier keine erreichbaren Agendapunkte.
+- Wird das ICE zur Kontrolle trotzdem ans Fort gelegt, wählt die KI bei
+  offenem HQ anschließend die Agenda. Bei offenem F&E nimmt sie Geld.
+  Die [Prüfung für den erweiterten Wertungszeitraum](../../../packages/ai/src/corp/score/score-agenda-window-comparison.ts)
+  verlangt hier null erreichbare Punkte auf allen Servern. Die sechs
+  erreichbaren Punkte in F&E bestehen bereits. Sie bleiben beim Einbau
+  und beim Geldklick gleich. Deshalb lohnt ein Vergleich der Veränderung
+  am letzten Klick (Einbau −31, Geld −37), obwohl der Schutz von F&E
+  am ersten Klick im Modell besser abschneidet.
+- Die [erreichbare Siegpunktzahl](../../../packages/ai/src/runtime/corp-scoreline-feasibility.ts)
+  ist eine eigene Bedingung. Die kleine Geldprobe mit insgesamt nur zwei
+  Punkten reicht zum Prüfen der Kosten. Bei gesicherten Zentralen wählt die
+  KI damit nach dem ICE Geld, selbst wenn der Einbau finanziert ist.
+
+Als Nächstes im Simulator beide Verwendungen desselben ICE mit je einer
+gebundenen Fortsetzung zur Auswahl stellen. Beide Einbaureihenfolgen
+nur bei nachgewiesen gleicher Wirkung zusammenfassen. Den zweiten
+Schritt am frischen Angebot überprüfen. Ob sich dadurch die Siegquote
+verbessert, bleibt offen.
 
 ### Lineare Auswahl im Simulator prüfen
 
