@@ -405,20 +405,36 @@ describe("shared installed ICE targets in hand-card menus", () => {
   it.each(APP_LOCALES)(
     "preserves native variable rez choices in %s",
     (locale) => {
-      const view = getPlayerView(rezFixture("Digiconda", 9), "corp");
-      const source = view.own.gripOrHq.find(
-        (card) => card.definitionId === 649,
+      const native = getPlayerView(rezFixture("Digiconda", 9), "corp");
+      const source = native.own.gripOrHq.find(
+        (c) => c.definitionId === 649,
       )!.instanceId;
-      const actions = view.legalActions.filter(
-        (action) => action.source === source,
-      );
-      expect(actions.length).toBeGreaterThan(1);
-      const labels = menuLabels(renderHand(view, locale, source));
-      expect(new Set(labels).size).toBe(actions.length);
-      expect(
-        labels.every((label) => label.includes(`${rdNames[locale]} ICE 1`)),
-      ).toBe(true);
-      expect(labels.some((label) => label.includes("X=0"))).toBe(true);
+      for (const view of [native, buildMatchPlayerOffer(native)]) {
+        const actions = view.legalActions.filter((a) => a.source === source);
+        const html = renderHand(view, locale, source);
+        const target =
+          rdNames[locale].replace("&", "&amp;") + " ICE 1 · Digiconda";
+        expect(html).toContain("<strong>" + target + "</strong>");
+        expect(actions.length).toBeGreaterThan(1);
+        const buttons = [
+          ...html.matchAll(
+            /<button\b[^>]*data-amount="(\d+)"[^>]*>.*?<\/button>/gs,
+          ),
+        ];
+        expect(buttons).toHaveLength(actions.length);
+        for (const [button, amount] of buttons) {
+          const action = actions.find(
+            (a) => a.payload?.variableRezValue === Number(amount),
+          )!;
+          expect(button).toContain(target);
+          expect(button).toContain("X=" + amount);
+          expect(button).toContain(
+            'data-credit-amount="' +
+              action.payload?.operationRezCreditCost +
+              '"',
+          );
+        }
+      }
     },
   );
 

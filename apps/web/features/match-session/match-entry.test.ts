@@ -49,7 +49,7 @@ vi.mock("../account/account-match-start-preferences-client", () => ({
   saveAccountMatchStartPreferences: io.savePreferences,
 }));
 vi.mock("../account/account-client", () => ({
-  rejoinAccountPublicMatch: io.rejoin,
+  rejoinAccountMatch: io.rejoin,
 }));
 
 function deferred<T>() {
@@ -176,6 +176,7 @@ function setup(useAccount = false) {
       csrfToken: accountBindingRef.current.csrfToken,
     },
     gameT,
+    locale: "de",
     displayName: "Alex",
     rememberDisplayName: io.rememberDisplayName,
     setupPreferencesStatus: "ready",
@@ -576,15 +577,58 @@ describe("match entry request ownership", () => {
     expect(ui.pending()).toBeNull();
   });
 
+  it("opens a waiting lobby without joining again or choosing decks", async () => {
+    const ui = setup(true);
+    io.rejoin.mockResolvedValue({
+      ...joined,
+      matchStatus: "pending",
+      eventTail: [],
+    });
+    await matchEntry(ui.options).rejoinAccountGame({
+      matchId: joined.matchId,
+      status: "pending",
+    });
+    expect(ui.sessionState.getSnapshot().view).toMatchObject({
+      matchId: joined.matchId,
+      matchStatus: "pending",
+      side: joined.side,
+    });
+    expect(ui.options.join.setEntryTab).toHaveBeenCalledWith("play");
+    expect(ui.deckPairPayload).not.toHaveBeenCalled();
+    expect(io.postJson).not.toHaveBeenCalled();
+    expect(ui.pending()).toBeNull();
+  });
+
+  it("opens the board if the countdown ended after the list loaded", async () => {
+    const ui = setup(true);
+    const playerView = buildMatchPlayerOffer(
+      getPlayerView(
+        createGameAfterSetup({ seed: "account-countdown" }),
+        "runner",
+      ),
+    );
+    io.rejoin.mockResolvedValue({
+      ...joined,
+      matchStatus: "active",
+      playerView,
+    });
+    await matchEntry(ui.options).rejoinAccountGame({
+      matchId: joined.matchId,
+      status: "countdown",
+    });
+    expect(ui.sessionState.getSnapshot().view).toMatchObject({ playerView });
+    expect(ui.options.join.setActiveMatchWorkspace).toHaveBeenCalledWith(
+      "game",
+    );
+  });
+
   it("account rejoin shares the entry slot and opens the returned active view once", async () => {
     const ui = setup(true);
     ui.options.setupPreferencesStatus = "failed";
     const response = deferred<ApiJoinMatchResponse>();
     io.rejoin.mockReturnValue(response.promise);
-    const request = matchEntry(ui.options).rejoinAccountPublicGame(
-      activePublicMatch,
-    );
-    await matchEntry(ui.options).rejoinAccountPublicGame(activePublicMatch);
+    const request = matchEntry(ui.options).rejoinAccountGame(activePublicMatch);
+    await matchEntry(ui.options).rejoinAccountGame(activePublicMatch);
     await matchEntry(ui.options).createMatch();
     await matchEntry(ui.options).joinMatch();
     expect(io.rejoin).toHaveBeenCalledOnce();
@@ -614,9 +658,7 @@ describe("match entry request ownership", () => {
     const ui = setup(true);
     const response = deferred<ApiJoinMatchResponse>();
     io.rejoin.mockReturnValue(response.promise);
-    const request = matchEntry(ui.options).rejoinAccountPublicGame(
-      activePublicMatch,
-    );
+    const request = matchEntry(ui.options).rejoinAccountGame(activePublicMatch);
     ui.sessionState.setSession(otherSession);
     ui.setNotice("Chosen session");
     response.resolve(joined);

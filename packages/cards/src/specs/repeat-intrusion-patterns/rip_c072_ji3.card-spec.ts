@@ -21,11 +21,11 @@ export const cardSpec = {
       de: {
         title: "JI3",
         rulesText:
-          "Nur in F&E oder HQ installieren.\n[3]: Entferne einen Virusmarker.",
+          "Installiere diese Karte nur in F&E oder HQ.\n[3]: Entferne einen Virus-Counter.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("remove_one_public_virus_counter"),
-            actionLabel: "Einen Virusmarker entfernen",
+            actionLabel: "Einen Virus-Counter entfernen",
           },
         ],
       },

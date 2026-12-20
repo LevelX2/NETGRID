@@ -89,7 +89,7 @@
     .cuePositionPreviewSetting,
     .handPlacementSettings,
     .resourceStripSettings,
-    .sessionAccessSettings,
+    .matchRulesSettings,
     .buildInfoSettings
   ) {
   display: grid;
@@ -146,8 +146,7 @@
 }
 .optionSwitch + .optionSwitch,
 .audioChannel,
-.cardSizeRange,
-.sessionGroup > div + div {
+.cardSizeRange {
   border-top: 1px solid var(--line);
   padding-top: 11px;
 }
@@ -224,8 +223,7 @@
   accent-color: var(--runner);
   cursor: pointer;
 }
-.optionGroup select,
-.sessionAccessLink input {
+.optionGroup select {
   width: 100%;
   min-width: 0;
   min-height: 37px;
@@ -243,8 +241,7 @@
   :is(
     .cardLanguageControl,
     .cardTooltipDelayControl,
-    .settingsControlGrid label,
-    .sessionAccessLink label
+    .settingsControlGrid label
   ) {
   display: grid;
   gap: 5px;
@@ -255,8 +252,7 @@
 .optionGroup select {
   font-weight: 400;
 }
-.settingsControlGrid,
-.sessionAccessLink {
+.settingsControlGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 10px;
@@ -459,14 +455,8 @@
   color: var(--text);
   font-size: 14px;
 }
-.sessionGroup {
+.matchRulesGroup {
   grid-column: 1/-1;
-}
-.sessionDangerRow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
 }
 .buildInfoDetails {
   display: grid;
@@ -536,8 +526,7 @@
     display: none;
   }
   .cardSizeRange,
-  .settingsControlGrid,
-  .sessionAccessLink {
+  .settingsControlGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 }

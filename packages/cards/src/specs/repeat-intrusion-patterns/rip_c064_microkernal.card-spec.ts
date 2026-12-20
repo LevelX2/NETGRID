@@ -27,7 +27,7 @@ export const cardSpec = {
       fr: {
         title: "Micronoyau",
         rulesText:
-          "Vous pouvez avancer Micronoyau avant et après son rez.\n\nPion Avancement de Micronoyau : Piochez 2 cartes.",
+          "Vous pouvez avancer Micronoyau avant et après son rez.\n\nRetirez 1 pion Avancement de Micronoyau : Piochez 2 cartes.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("spend_advancement_to_draw"),

@@ -16,12 +16,12 @@ export const cardSpec = {
       de: {
         title: "Signalsperre",
         rulesText:
-          "→ Um diesen Run abzubrechen, zahlt der Runner [1] je RIP-Marker auf seinen Icebreakern.\n→ Beende den Run.\nNach Begegnung: je 1 RIP-Marker auf benutzte Icebreaker.\nRunner, 1 Aktion + [1]: 1 RIP-Marker entfernen.",
+          "→ Um diesen Run abzubrechen, zahlt der Runner [1] pro RIP-Marker auf seinen Icebreakern.\n→ Beende den Run.\nNach der Begegnung erhält jeder hier eingesetzte Icebreaker 1 RIP-Marker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
       },
       fr: {
         title: "Verrouillage du signal",
         rulesText:
-          "→ Pour ce piratage, se déconnecter coûte [1] par pion RIP sur les brise-glaces du Runner.\n→ Mettez fin au piratage.\nAprès la rencontre : 1 pion RIP par brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+          "→ Pour se déconnecter pendant ce piratage, le Runner doit payer [1] par pion RIP sur ses brise-glaces.\n→ Mettez fin au piratage.\nAprès la rencontre, placez 1 pion RIP sur chaque brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
       },
     },
   },

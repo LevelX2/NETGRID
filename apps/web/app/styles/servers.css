@@ -758,7 +758,7 @@
   border-radius: 6px;
   color: var(--muted);
   background: color-mix(in srgb, var(--lane-bg), transparent 18%);
-  font-size: calc(11px * var(--lane-card-scale, 1));
+  font-size: max(9px, calc(11px * var(--lane-card-scale, 1)));
   font-weight: 700;
   text-align: center;
   text-transform: uppercase;
@@ -991,8 +991,13 @@
   background: var(--panel-soft);
 }
 
-.iceReserveGroup > .cardSlot {
+.cardSlot.iceReserveGroup > .cardSlot {
   width: 100%;
+}
+
+.lane .iceReserveGroup > .cardSlot > .card {
+  height: auto;
+  aspect-ratio: 5 / 7;
 }
 
 .iceReserveBadge {

@@ -3,6 +3,7 @@ window.NetgridCatalog = {
   create({
     studioState,
     basicDesignUI,
+    reviewSections,
     dialog,
     formDialog,
     el,
@@ -93,7 +94,7 @@ window.NetgridCatalog = {
           }
         });
     }
-    function cardContent(card) {
+    function cardDetails(card) {
       const facts = card.facts,
         sketch = facts.sketch,
         values = facts.characteristics,
@@ -147,19 +148,24 @@ window.NetgridCatalog = {
             )
             .join(" · ")
         : sketch?.workingValues;
+      return {
+        numbers,
+        rules:
+          facts.rules ??
+          elaboration?.texts?.de?.rulesText ??
+          sketch?.proposedRulesText ??
+          sketch?.effect,
+      };
+    }
+    function cardContent(card) {
+      const { numbers, rules } = cardDetails(card);
+      const facts = card.facts;
       return el(
         "div",
         "catalog-copy",
-        el("strong", "", facts.titleEn ?? sketch?.workingTitleEn),
+        el("strong", "", facts.titleEn ?? facts.sketch?.workingTitleEn),
         el("p", "text-muted", numbers),
-        el(
-          "p",
-          "",
-          facts.rules ??
-            elaboration?.texts?.de?.rulesText ??
-            sketch?.proposedRulesText ??
-            sketch?.effect,
-        ),
+        el("p", "", rules),
         el(
           "details",
           "",
@@ -237,6 +243,29 @@ window.NetgridCatalog = {
       }
       return lookups.get(url);
     }
+    function hasPrint(card) {
+      return card.origin !== "draft" && Number.isInteger(card.definitionId);
+    }
+    function germanImage(card, assessment) {
+      if (!hasPrint(card)) return null;
+      const image = el("img", "review-face");
+      image.alt = card.title + " · Deutsche Karte im Prüfstand";
+      image.onerror = () =>
+        image.replaceWith(
+          el(
+            "p",
+            "form-error",
+            "Das deutsche Kartenbild konnte für diesen Prüfstand nicht geladen werden.",
+          ),
+        );
+      image.src =
+        "/api/review-card/" +
+        assessment.edition +
+        "/" +
+        card.definitionId +
+        ".webp";
+      return image;
+    }
     function cardLink(card, assessment, genitive) {
       const title = card.title + (card.number ? " (" + card.number + ")" : "");
       const link = button(
@@ -258,6 +287,7 @@ window.NetgridCatalog = {
                   " · " +
                   assessment.main.slice(0, 8),
               ),
+              germanImage(card, assessment),
               cardContent(card),
               card.facts.rulesEn
                 ? el(
@@ -274,7 +304,9 @@ window.NetgridCatalog = {
         "review-card-link",
       );
       link.setAttribute("aria-haspopup", "dialog");
-      link.title = "Kartentext im Prüfstand anzeigen";
+      link.title = hasPrint(card)
+        ? "Deutsches Kartenbild und Regeltext öffnen"
+        : "Kartentext im Prüfstand anzeigen";
       return link;
     }
     function reviewText(runId, result) {
@@ -284,24 +316,22 @@ window.NetgridCatalog = {
       )?.assessment;
       if (!assessment) return (value) => value;
       let index;
+      const fields = (f) => [
+        f.affectedCards,
+        f.observation,
+        f.evidence,
+        f.comparison,
+        ...(f.options ?? []),
+        f.recommendation,
+      ];
       function loadReferences() {
         const texts = [
           result.summary,
           result.nextStep,
           ...(state.recommendations ?? [])
             .filter((row) => row.runId === runId && row.edited)
-            .flatMap((row) => [
-              row.edited.affectedCards,
-              row.edited.observation,
-              row.edited.evidence,
-              row.edited.recommendation,
-            ]),
-          ...result.findings.flatMap((f) => [
-            f.affectedCards,
-            f.observation,
-            f.evidence,
-            f.recommendation,
-          ]),
+            .flatMap((row) => fields(row.edited)),
+          ...result.findings.flatMap(fields),
         ];
         const keys = [...new Set(texts.join(" ").match(reference))];
         const batches = [];
@@ -334,7 +364,7 @@ window.NetgridCatalog = {
           return byKey;
         });
       }
-      return (value) => {
+      const text = (value) => {
         if (!value?.match(reference)) return value;
         const span = el("span", "", value);
         index ??= loadReferences();
@@ -378,6 +408,66 @@ window.NetgridCatalog = {
           });
         return span;
       };
+      text.cards = (finding) => {
+        const list = el("div", "review-rules");
+        const values = fields(finding).filter(Boolean);
+        if (!values.some((value) => value.match(reference)))
+          return el("p", "", finding.affectedCards);
+        const area = el("div", "", list);
+        index ??= loadReferences();
+        index
+          .then((byKey) => {
+            const seen = new Set();
+            const names = [];
+            for (const value of values) {
+              for (const match of value.matchAll(reference)) {
+                const card = byKey.get(match[0]);
+                if (!card || seen.has(card)) continue;
+                if (
+                  /^\d+$/.test(match[0]) &&
+                  !value.slice(0, match.index).endsWith(card.title + " (")
+                )
+                  continue;
+                seen.add(card);
+                names.push(card.title + " (" + card.number + ")");
+                const { numbers, rules } = cardDetails(card);
+                const link = cardLink(card, assessment, false);
+                const heading = el("div", "review-rule-heading", link);
+                if (hasPrint(card)) {
+                  const hint = el("span", "review-image-hint", "Bild öffnen");
+                  hint.setAttribute("aria-hidden", "true");
+                  link.append(hint);
+                }
+                list.append(
+                  el(
+                    "article",
+                    "review-rule",
+                    heading,
+                    numbers ? el("p", "text-muted", numbers) : null,
+                    el("p", "review-rule-text", rules),
+                  ),
+                );
+              }
+            }
+            if (
+              finding.affectedCards &&
+              finding.affectedCards !== names.join(" · ")
+            )
+              area.prepend(el("p", "", text(finding.affectedCards)));
+          })
+          .catch((error) =>
+            area.replaceChildren(
+              el("p", "", finding.affectedCards),
+              el(
+                "p",
+                "form-error",
+                "Kartentexte konnten nicht geladen werden. " + error.message,
+              ),
+            ),
+          );
+        return area;
+      };
+      return text;
     }
     let filter = "open";
     const reports = new Map();
@@ -506,46 +596,38 @@ window.NetgridCatalog = {
         }
         const text = reviewText(row.runId, task.result);
         const finding = row.edited ?? original;
-        const section = (title, value) =>
-          el(
-            "div",
-            "review-section",
-            el("h4", "", title),
-            el("p", "", text(value)),
-          );
         body.replaceChildren(
-          section("Worum geht es?", finding.observation),
           ...(finding.affectedCards
-            ? [
-                section("Betroffene Karten", finding.affectedCards),
-                section("Warum ist das wichtig?", finding.evidence),
-              ]
-            : []),
-          section("Empfehlung", finding.recommendation),
-          ...(!finding.affectedCards || row.edited
-            ? [
-                el(
-                  "details",
-                  "",
-                  el(
-                    "summary",
-                    "",
-                    row.edited ? "Ursprünglicher Befund" : "Belege",
-                  ),
-                  ...(row.edited
-                    ? [
-                        el("h4", "", original.category),
-                        el("p", "catalog-copy", text(original.observation)),
-                      ]
-                    : []),
-                  el("p", "catalog-copy", text(original.evidence)),
-                  ...(row.edited
-                    ? [el("p", "catalog-copy", text(original.recommendation))]
-                    : []),
-                ),
-              ]
-            : []),
+            ? reviewSections(finding, text)
+            : [
+                el("p", "catalog-copy", text(finding.observation)),
+                el("h4", "", "Empfehlung"),
+                el("p", "catalog-copy", text(finding.recommendation)),
+                text.cards(finding),
+              ]),
         );
+        if (row.edited || !finding.affectedCards) {
+          const source = el(
+            "details",
+            "",
+            el("summary", "", row.edited ? "Ursprünglicher Befund" : "Belege"),
+          );
+          if (row.edited) source.append(el("h4", "", original.category));
+          if (original.affectedCards)
+            source.append(...reviewSections(original, text));
+          else {
+            if (row.edited)
+              source.append(
+                el("p", "catalog-copy", text(original.observation)),
+              );
+            source.append(el("p", "catalog-copy", text(original.evidence)));
+            if (row.edited)
+              source.append(
+                el("p", "catalog-copy", text(original.recommendation)),
+              );
+          }
+          body.append(source);
+        }
         if (row.status !== "open") {
           body.append(
             row.orderId

@@ -18,12 +18,12 @@ export const cardSpec = {
       de: {
         title: "Das Ödland",
         rulesText:
-          "Dein Handkartenlimit sinkt um 1. Verhindere die ersten 2 Fleischschaden pro Zug.\nNur ein Territorium im Spiel. Installierst du eines, trashe alle älteren. Die Korp kann Territorien nicht trashen.",
+          "Dein Handkartenlimit sinkt um 1. Verhindere die ersten 2 Punkte Fleischschaden jedes Zuges.\nEs darf nur ein Territorium im Spiel sein. Installierst du ein neues, trashe alle älteren. Die Korp kann keine Territorien trashen.",
       },
       fr: {
         title: "Les terres dévastées",
         rulesText:
-          "La taille de votre main est réduite de 1. Prévenez les 2 premiers dégâts physiques de chaque tour.\nUn seul Territoire peut être en jeu. L’installation d’un Territoire efface tous les précédents. La Corpo ne peut pas effacer de Territoires.",
+          "La taille maximale de votre main est réduite de 1. Prévenez les 2 premiers dégâts physiques de chaque tour.\nUn seul Territoire peut être en jeu. Si vous en installez un, effacez les précédents. La Corpo ne peut pas effacer de Territoires.",
       },
     },
   },

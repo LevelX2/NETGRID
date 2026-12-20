@@ -11,19 +11,19 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Subsidiary fort only.\nA, [1]: Install a card here at normal cost, then roll. 1–2: You may place 1 advancement counter on it if eligible. 6: Trash this grid.\nRegions rez on install; pay the rez cost and trash older regions here.",
+      "Subsidiary fort only.\nA, [1]: Install a card here at normal cost, then roll. 1–2: You may place 1 advancement counter on it if eligible. 6: Trash this grid.\nInstall a region only if you can pay its rez cost. Rez it on install and trash older regions in this fort.",
     capabilityText: [{ capabilityKey: capabilityKey("roanoke_install_and_roll"), actionLabel: "Install in this fort and roll" }],
     localizations: {
       de: {
         title: "Stadtnetz von Roanoke",
         capabilityText: [{ capabilityKey: capabilityKey("roanoke_install_and_roll"), actionLabel: "In diesem Fort installieren und würfeln" }],
         rulesText:
-          "Nur im Nebenfort.\nA, [1]: Installiere hier eine Karte zu Normalkosten und würfle. 1–2: Du darfst 1 Entwicklungsmarker auf sie legen, falls möglich. 6: Trashe dieses Stadtnetz.\nRegion: Beim Einbau Rez zahlen, ältere Regionen hier trashen.",
+          "Installiere nur in einem Neben-Datenfort.\nA, [1]: Installiere hier eine Karte zu normalen Kosten und würfle. Bei 1–2 darfst du 1 Entwicklungsmarker auf sie legen, falls sie entwickelbar ist. Bei 6 trashe diese Region.\nInstalliere Regionen nur, wenn du den Rez bezahlen kannst. Rezze sie sofort und trashe ältere Regionen hier.",
       },
       fr: {
         title: "Réseau de Roanoke",
         rulesText:
-          "Fort secondaire uniquement.\nA, [1] : Installez une carte ici au coût normal, puis lancez un dé. Sur 1 ou 2, vous pouvez y placer 1 pion Avancement si elle peut être avancée. Sur 6, effacez cette grille.\nRezzez les Régions à l’installation : payez le coût de rez et effacez les Régions plus anciennes ici.",
+          "N’installez cette carte que dans un fort secondaire.\nA, [1] : Installez une carte ici au coût normal, puis lancez un dé. Sur 1 ou 2, vous pouvez y placer 1 pion Avancement si elle peut être avancée. Sur 6, effacez Réseau de Roanoke.\nN’installez une Région que si vous pouvez payer son coût de rez. Rezzez-la à l’installation et effacez les anciennes Régions de ce fort.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("roanoke_install_and_roll"),

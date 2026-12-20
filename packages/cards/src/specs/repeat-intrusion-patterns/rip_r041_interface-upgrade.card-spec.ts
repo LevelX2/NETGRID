@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Mise à niveau de l’interface",
         rulesText:
-          "Lors de l’installation, placez [4] de la banque sur cette interface. Utilisez-les uniquement pour installer un deck. Remplacez à votre prochain début de tour les crédits dépensés. Si cette interface est détruite, détruisez votre deck ainsi que tous vos matériels non cybernétiques.",
+          "À l’installation de ce matériel, placez-y [4] de la banque. N’utilisez ces crédits que pour installer un Deck. Au début de votre prochain tour, remplacez les crédits dépensés en les prenant à la banque. Si ce matériel est effacé, effacez votre Deck et tous vos matériels non cybernétiques.",
       },
     },
   },

@@ -12,3 +12,12 @@ export function testCardTitle(
     throw new Error(`Missing public card title: ${id} (${language})`);
   return title;
 }
+
+// Shared by the two audits of the recorded Chronicle corpus. These abilities
+// name a public card even when their choice events omit its definition ID.
+export function chronicleCorpusTitles(language: "de" | "en" | "fr") {
+  return {
+    298: { title: testCardTitle(298, language) },
+    537: { title: testCardTitle(537, language) },
+  };
+}

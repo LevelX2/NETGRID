@@ -1,6 +1,7 @@
 import type { PlayerView, LegalAction } from "../../lib/presented-player-view";
 import type { ActionButtonTone } from "./board-types";
 import { actionButtonLabel } from "./action-label";
+import { cardSearchZone } from "./card-choice";
 import { activeRunIceInstanceId } from "./run-status";
 import { breakerIdFromAction, runnerRigForView } from "./breakers";
 import type { VisibleCard } from "@netgrid/shared";
@@ -125,6 +126,7 @@ export function isRunWindowChoice(
     action.payload?.choiceId === choice.choiceId &&
     choice.minSelections === 1 &&
     choice.maxSelections === 1 &&
+    !cardSearchZone(choice) &&
     !choice.corpIceRezPayment &&
     !choice.traceCorpPayment
   );

@@ -16,7 +16,7 @@ import { checkPlatform, checkTree } from "./runtime.mjs";
 checkPlatform();
 const root = fileURLToPath(new URL("../../", import.meta.url));
 process.chdir(root);
-const [buildNumber, revision, sourceDate, ...extra] = readFileSync(
+const [buildNumber, revision, sourceDate, labHash, ...extra] = readFileSync(
   "linux-source.txt",
   "utf8",
 )
@@ -26,6 +26,7 @@ if (
   !/^[1-9]\d*$/.test(buildNumber) ||
   !/^[a-f0-9]{40}$/.test(revision) ||
   !Number.isFinite(Date.parse(sourceDate)) ||
+  (labHash !== "-" && !/^[a-f0-9]{64}$/.test(labHash)) ||
   extra.length
 )
   throw Error("linux_source_identity_invalid");
@@ -82,7 +83,14 @@ const server = await build({
     __NETGRID_DECK_RELEASE__: JSON.stringify(
       execFileSync(
         process.execPath,
-        ["--import", "tsx", "scripts/deck-release.mts", revision, buildNumber],
+        [
+          "--import",
+          "tsx",
+          "scripts/deck-release.mts",
+          revision,
+          buildNumber,
+          labHash,
+        ],
         { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
       ),
     ),

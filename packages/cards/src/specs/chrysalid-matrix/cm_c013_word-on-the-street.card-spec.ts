@@ -16,12 +16,12 @@ export const cardSpec = {
       fr: {
         title: "Bruits de la rue",
         rulesText:
-          "Pour installer des ressources, le Runner doit payer [2] en plus de tous les autres coûts. Ignorez cet effet si le Runner n’est pas tagué.\nUne seule carte unique de chaque titre peut être en jeu. Si plusieurs exemplaires sont en jeu, effacez-les tous sauf un.",
+          "Pour installer des ressources, le Runner doit payer [2] en plus de tous les autres coûts. Ignorez cet effet si le Runner n’est pas tagué.\nUn seul exemplaire de chaque carte unique peut être en jeu. Effacez les exemplaires en trop.",
       },
       de: {
         title: "Stadtgespräch",
         rulesText:
-          "Der Runner muss zusätzlich zu allen anderen Kosten [2] zahlen, um Ressourcen zu installieren. Ignoriere diesen Effekt, solange der Runner nicht getaggt ist.\nEs darf jeweils nur eine einzigartige Karte desselben Namens im Spiel sein. Sind mehrere im Spiel, trashe alle bis auf eine.",
+          "Der Runner muss zusätzlich zu allen anderen Kosten [2] zahlen, um Ressourcen zu installieren. Ignoriere diesen Effekt, solange der Runner nicht getaggt ist.\nJede einzigartige Karte darf nur einmal im Spiel sein. Trashe alle Kopien bis auf eine.",
       },
     },
   },

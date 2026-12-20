@@ -16,12 +16,12 @@ export const cardSpec = {
       de: {
         title: "EBM-Lizenz",
         rulesText:
-          "Solange die EBM-Lizenz im Spiel ist, kehrt jede Hardware, die das Spiel verlässt, auf deine Hand zurück, anstatt in die Ablage zu gehen.\n\nTrasht eine Korp die EBM-Lizenz, darfst du sofort eine Hardwarekarte kostenlos installieren.\n\nEs darf nur eine Lizenz gleichzeitig im Spiel sein. Du kannst keine Lizenz spielen, solange du eine im Spiel hast.",
+          "Solange die EBM-Lizenz im Spiel ist, kehrt jede Hardware, die das Spiel verlässt, auf deine Hand zurück, anstatt in die Ablage zu gehen.\n\nTrasht die Korp die EBM-Lizenz, darfst du sofort eine Hardwarekarte kostenlos installieren.\n\nSolange eine Lizenz im Spiel ist, darfst du keine weitere installieren.",
       },
       fr: {
         title: "Licence EBM",
         rulesText:
-          "Tant que Licence EBM est en jeu, tout matériel qui quitte le jeu vous revient en main au lieu d’aller dans le tas.\n\nSi la Corpo efface Licence EBM, vous pouvez immédiatement installer gratuitement un matériel.\n\nUne seule Licence peut être en jeu à la fois. Vous ne pouvez pas jouer de Licence si vous en avez déjà une en jeu.",
+          "Tant que Licence EBM est en jeu, tout matériel qui quitte le jeu vous revient en main au lieu d’aller dans le tas.\n\nSi la Corpo efface Licence EBM, vous pouvez immédiatement installer gratuitement un matériel.\n\nTant qu’une Licence est en jeu, vous ne pouvez pas en installer une autre.",
       },
     },
   },

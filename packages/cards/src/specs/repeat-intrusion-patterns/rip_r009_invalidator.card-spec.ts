@@ -37,11 +37,11 @@ export const cardSpec = {
       fr: {
         title: "Invalidateur",
         rulesText:
-          "Lorsque vous accédez à un projet sans pouvoir le marquer, vous pouvez détruire ce projet.",
+          "Lorsque vous accédez à un Agenda sans pouvoir le voler, vous pouvez l’effacer.",
         capabilityText: [
           {
             capabilityKey: trashUnscorable,
-            actionLabel: "Détruire le projet qui ne peut pas être marqué",
+            actionLabel: "Effacer l’Agenda impossible à voler",
           },
         ],
       },

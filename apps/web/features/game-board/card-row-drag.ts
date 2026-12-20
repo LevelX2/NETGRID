@@ -3,22 +3,18 @@ import { flushSync } from "react-dom";
 
 type Point = Pick<PointerEvent, "clientX" | "clientY">;
 type SlotRect = Pick<DOMRect, "left" | "top" | "width" | "height">;
-const PHONE_HOLD_MS = 400;
+const TOUCH_HOLD_MS = 400;
 
 // Register before contact. Changing touch-action after a hold is too late
 // to keep the browser from taking over the drag as a scroll.
-export function bindPhoneCardRow(row: HTMLElement | null) {
+export function bindTouchCardRow(row: HTMLElement | null) {
   if (!row) return;
   const keepDrag = (event: TouchEvent) => {
     if (event.cancelable && row.querySelector("[data-card-lifted]"))
       event.preventDefault();
   };
-  row.dataset.phoneCardRow = "";
   row.addEventListener("touchmove", keepDrag, { passive: false });
-  return () => {
-    row.removeEventListener("touchmove", keepDrag);
-    row.removeAttribute("data-phone-card-row");
-  };
+  return () => row.removeEventListener("touchmove", keepDrag);
 }
 
 export function moveCard<T>(cards: readonly T[], from: number, to: number) {
@@ -39,7 +35,7 @@ function center(rect: SlotRect) {
   return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
 }
 
-function phoneEdgeScroll(
+function handEdgeScroll(
   panel: HTMLElement,
   bounds: DOMRect,
   follow: (point: Point) => void,
@@ -119,7 +115,7 @@ export function startCardDrag(
   const row = event.currentTarget.closest<HTMLElement>(
     ".handCardsRow, .phoneHandCards, .rigGroupCards",
   );
-  if (!row || (touch && !row.hasAttribute("data-phone-card-row"))) return;
+  if (!row) return;
   const original = slots(row);
   if (
     original.length !== count ||
@@ -130,7 +126,9 @@ export function startCardDrag(
   const rects = original.map((item) => item.getBoundingClientRect());
   const origin = rects[from]!;
   const grabbed = event.currentTarget.getBoundingClientRect();
-  const scroller = touch ? row.closest<HTMLElement>(".phoneHand") : null;
+  const scroller = touch
+    ? row.closest<HTMLElement>(".phoneHand, .desktopHandCards")
+    : null;
   const initialScroll = scroller?.scrollLeft ?? 0;
   const scrollDelta = () => (scroller?.scrollLeft ?? 0) - initialScroll;
   const bounds = (scroller ?? row).getBoundingClientRect();
@@ -187,7 +185,7 @@ export function startCardDrag(
     }
     current = index;
     lifted = items[index]!;
-    lifted.dataset.cardLifted = "";
+    lifted.dataset.cardLifted = event.pointerType;
     const slot = next[index]!;
     slotLeft = slot.left + scrollDelta();
     slotTop = slot.top;
@@ -250,10 +248,10 @@ export function startCardDrag(
     if (touch) follow(event);
   };
   const scrollAtEdge = scroller
-    ? phoneEdgeScroll(scroller, bounds, follow, controller.signal)
+    ? handEdgeScroll(scroller, bounds, follow, controller.signal)
     : undefined;
   if (touch) {
-    const hold = window.setTimeout(lift, PHONE_HOLD_MS);
+    const hold = window.setTimeout(lift, TOUCH_HOLD_MS);
     window.addEventListener("pointerdown", cancel, listen);
     row.addEventListener("contextmenu", (e) => e.preventDefault(), listen);
     controller.signal.addEventListener("abort", () => clearTimeout(hold));

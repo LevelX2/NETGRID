@@ -15,10 +15,10 @@
       "title": "Projet Metaframe",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c001.png",
       "artSHA256": "25e1a577a1ac088a203ad34cdc6173e262ed7d6d20b6227259072fde96dee541",
-      "frenchRulesSHA256": "5f392f49c1bc8a4b7ba3849bbde8a7f17ae9ad3dd42936e41b8381e5fc643f74",
-      "printedSpecSHA256": "cdf49fa785f986fe46a97d46621bf47e34a3827610f7b7ec807d92a3de2cf772",
+      "frenchRulesSHA256": "3d7787807098c93f08acb57d78c524f4bbb10d1b49b724295325df737f4c1301",
+      "printedSpecSHA256": "b31e9687d4b9da3146825711ef1f10e9d5e8fdfd5a401ec39e853c9215a9bb6f",
       "file": "chrysalid_matrix_cm-c001-fr-sans-titre.webp",
-      "sha256": "47e5d62e22b0004a52dbb32ad9e6065606cd9137eb6f04bae8ed1e8c9906dde1",
+      "sha256": "bc765885452ee6320fc613c5aa4276487ef23671c73fd41207184b6b8c8d2c8b",
       "ruleFont": 36
     },
     {
@@ -29,7 +29,7 @@
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c002.png",
       "artSHA256": "cac7800c0b76867b1ce7e221fed06fe06ff68e05509e47bb60fb2f9c4b6e7a24",
       "frenchRulesSHA256": "c086bb3e0380f6005d4a07e9cfe6375fcb21479cbb42c28aad1dbd90801986a1",
-      "printedSpecSHA256": "53e9962fde33386cb449dc941754b8417b4174bda3a0397b5850da5e08f1ee70",
+      "printedSpecSHA256": "f0c4060f745d0b1855f3426322db381397be26466f197014675ca296eef09cf4",
       "file": "chrysalid_matrix_cm-c002-fr-sans-titre.webp",
       "sha256": "d9b776dcd2cd0043bf9fc9905b6ab9e2186218cf78f87fc709ddb9af92577530",
       "ruleFont": 32
@@ -41,11 +41,11 @@
       "title": "Coffre des plans d’urgence",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c003.png",
       "artSHA256": "5e95f815cee844aa8269277cdfa6e57e42af9ddd2cfd8bdb417cfff0a691bf7d",
-      "frenchRulesSHA256": "1f0749d99b08b52bf9a12cdb005ab26f9600b7133bf29ef3f4365c24bb0d6ca6",
-      "printedSpecSHA256": "e7ecddd4a25d86a3f6436ff22d43933f307add871507d70e8979b405f4fa3000",
+      "frenchRulesSHA256": "c623158451f5ed12615b82652d83fabbbbf8c46692aa0149fdbd51de43eaa2f8",
+      "printedSpecSHA256": "4276f7d8597f270bab345064c396f840d0a6ae845acb56b93d561b005804ff66",
       "file": "chrysalid_matrix_cm-c003-fr-sans-titre.webp",
-      "sha256": "ff646ef0b93c54e79b5aeb59645a6d68702f7288fa4cd70d36e4ce1839f79af1",
-      "ruleFont": 31.5
+      "sha256": "b1e5e5249cbd0dfbab0a865e0bf85244f7ce0d16e77182bc473edebf8dd3ebce",
+      "ruleFont": 33.5
     },
     {
       "cardDefinitionId": 1004,
@@ -68,7 +68,7 @@
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c005.png",
       "artSHA256": "bc41f199a5f23f509084c07eaca119735765895a5587b387d4499ae385e6d27f",
       "frenchRulesSHA256": "946e543a4fea62e3f6676f8a38f49e0ca4252ea83cb5bd530dbce4180b18a349",
-      "printedSpecSHA256": "56922a5bc45dab39c272ab6c8ea35036f9afd0fc97112646dfe255b5168c790b",
+      "printedSpecSHA256": "53470876ef89440802e4825fb74c034b0c27e71223ebf6306e79ab8a9b1633eb",
       "file": "chrysalid_matrix_cm-c005-fr-sans-titre.webp",
       "sha256": "2eaaad80a70182a1ebb0e81501aed1557f8f203dd8e9d1afa58e3cfb74e33377",
       "ruleFont": 31.5
@@ -80,10 +80,10 @@
       "title": "Obsolescence ciblée",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c006.png",
       "artSHA256": "99d93b7f668a0aa3c39cc145a5836408ff2752ddb8e7316021fdcec39982741d",
-      "frenchRulesSHA256": "ff83a00653957f0934c0be98cec23d5914e538c716e3155a6b85518d2d1c836a",
-      "printedSpecSHA256": "62159b2c8f8570e3cb8b1af3dc84f3fb5044f32a132c3f3c299e2f7fd450e40a",
+      "frenchRulesSHA256": "0bf0c414adc8d26573169f99b876c870b3be11099afb736f5700906ad2d939c2",
+      "printedSpecSHA256": "d79695b67685347648a772c030b9981d3312af214d72395bf952ac33ffebf486",
       "file": "chrysalid_matrix_cm-c006-fr-sans-titre.webp",
-      "sha256": "00eeb098c5ac1ed8bdb4311705ff52d8791c86371a0fd9b7d562c0f5f963e78f",
+      "sha256": "9d1049d4fbfb5e127867ddc1ac73e0e49a93dcc697b7f617d371bc3b3fff17eb",
       "ruleFont": 33
     },
     {
@@ -93,10 +93,10 @@
       "title": "Profilage des antécédents",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c007.png",
       "artSHA256": "00ef6f58116204f9bdf891831df5ee642c726c301af2d84e982e28feda9632c7",
-      "frenchRulesSHA256": "7aa77ac0405312bce208f90c88aa3caf19b306a20660a045d8b4a62f1c553420",
-      "printedSpecSHA256": "aa520814d8d0cafc3631f450602a0678d534d1942af63cb2001acd352f3471d8",
+      "frenchRulesSHA256": "bf15be04555ebbcbc1892c600d0da1385ab0f3eab279dc7bf112d4995f4d30d6",
+      "printedSpecSHA256": "649f86398118431133a8b1581646d892be0d7c34a0952bb0a109dfbf99acaeae",
       "file": "chrysalid_matrix_cm-c007-fr-sans-titre.webp",
-      "sha256": "403e8ce536ec7fd16070796a410794b10e1d7b1c6eb2232024dcaa80b757a326",
+      "sha256": "4c89b8edb46a14493dd069fcd9f6abea63562ef016772e8562fa980b185eabf9",
       "ruleFont": 36
     },
     {
@@ -106,10 +106,10 @@
       "title": "Sécurité de la copie maîtresse",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c008.png",
       "artSHA256": "eae784b3f73dc8b0b63f98f242a28fbd5d72c232726232cb263fc108ec6f83f8",
-      "frenchRulesSHA256": "54c3cd8953529509da98e544445eb847f7ca060ca8c42a30a36b2173b85d6138",
-      "printedSpecSHA256": "96dfcdda9163d4f410d1953d83222e7270e357ef032412f36a697a601ce1101a",
+      "frenchRulesSHA256": "945c970809a594a762d540f96d58eff49417e5d8bac33893b100b5e55f7eef31",
+      "printedSpecSHA256": "bdf3f71a0e2c937343b88255c3fd9650bc540f9275e080f654cad93e29e1227b",
       "file": "chrysalid_matrix_cm-c008-fr-sans-titre.webp",
-      "sha256": "51d20c0987dc1ff5a00e95c81da62b95ebb6ac93eb91f8da5d67b06882dedfaf",
+      "sha256": "ff197e848d43a6958d3a659915f802911991a3464c163026f27b6dfdf4453a04",
       "ruleFont": 29.5
     },
     {
@@ -132,10 +132,10 @@
       "title": "Silhouette dans l’ombre",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c010.png",
       "artSHA256": "fc2189b475eed79972d09ee1bd339470417a6f1f2f8697daf6b0bad4c381f6f5",
-      "frenchRulesSHA256": "3a2ce255a25bd8a399bcb39b7e6fae216da7eb62693c17f5d352a1b726a3509e",
-      "printedSpecSHA256": "568189bee175d83f57ab69d00ab24bb67d4370c80c7cb9f7001948c349d17185",
+      "frenchRulesSHA256": "1410e4878858cae1b99781477e38b9af0b94d0abc27f2fe944c09b1523f88520",
+      "printedSpecSHA256": "b2cfc6e609981bef07d9e56c21c4e121ea24936db8ea2d29dfa2b5844ef2d0ff",
       "file": "chrysalid_matrix_cm-c010-fr-sans-titre.webp",
-      "sha256": "2aaea9be082cdbde84a5f2d53f7747acf7c968c7a0ba0a4851173f1cc0bdd1f5",
+      "sha256": "c2defcbfd4de43eda091cef16fb107e41e1c667c4672702d921ecab2bc83145d",
       "ruleFont": 33
     },
     {
@@ -145,10 +145,10 @@
       "title": "Un poing dans le bocal",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c011.png",
       "artSHA256": "39466b1259b0b43fb6a2c4278433d934785d4baeee1cd10ce457abb9b77a776e",
-      "frenchRulesSHA256": "149f879df5a1a98fe23989980b904a288dbed4eb24c1a7ee79d670670ba3d16c",
-      "printedSpecSHA256": "def29618e03e75cb9aa4231fd50e7b8cb4706be46e092f64ab91845ee572f866",
+      "frenchRulesSHA256": "b82e3f1614ac0ffc057574de67ec23120f8949c53effde18976da6867bd1714e",
+      "printedSpecSHA256": "f2f5bc567a48d93afa8f586538c4b39b572ab95183e9cd3c318315c166aed107",
       "file": "chrysalid_matrix_cm-c011-fr-sans-titre.webp",
-      "sha256": "8e17782ca721257237047d6c909e5d13f8e5c80cd274ec67c3f82d2da0e5487b",
+      "sha256": "1a0e87bf59b52d141e2d8f0d6e5512c1bcdf4b3868034e069b3a364b506e28e6",
       "ruleFont": 33
     },
     {
@@ -171,10 +171,10 @@
       "title": "Bruits de la rue",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c013.png",
       "artSHA256": "9d2ec8607bd795f9f455f7fda20b9b827b11acc868f15c7845051893f565c3f9",
-      "frenchRulesSHA256": "42990a8750f0a33291023a12abb5cb30c827a3e0ceb6a08bf0da1aaf86b962d5",
-      "printedSpecSHA256": "da10fe22ad5b599ea75d14ddd25ef106beb46b343c4fdfb2fd490aab07b03ea8",
+      "frenchRulesSHA256": "545fe3b35545815029681def4d210463278cac7fc8f6e84be3a085fe99117a61",
+      "printedSpecSHA256": "4d7c5ceabdf54422708f9e701713e3e71a582f944c0d6cc29335b5a86a39e135",
       "file": "chrysalid_matrix_cm-c013-fr-sans-titre.webp",
-      "sha256": "0531795e9748a2a44c5c19bd323dc47b89d992ffca8300487c86ec12fa291b7a",
+      "sha256": "64d1856056d4617cc668ce8fd823c257c6254d6937d62ac476e4c43ddf8d785a",
       "ruleFont": 36
     },
     {
@@ -184,10 +184,10 @@
       "title": "Service des démentis plausibles",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c014.png",
       "artSHA256": "333f887165b62bd51a852e25ac5f3e6eb2f5c5ba8681a7e4fa0aeca9696b492b",
-      "frenchRulesSHA256": "20197c0b6859aef899eb0998fbca298fe13e85c5c26e8126e643a71973d198b7",
-      "printedSpecSHA256": "9421c81f769b4ac613349db8accef993ea18644fd69be05b67f0dcd32594d078",
+      "frenchRulesSHA256": "9a24fa66265a2762dd83aec77e2875a48c9f4839478ca2509a661dae751e5238",
+      "printedSpecSHA256": "8b7221db68f63a60fa018768b5c049b5aedb9792d255caceab05e88314fc5155",
       "file": "chrysalid_matrix_cm-c014-fr-sans-titre.webp",
-      "sha256": "f954632f5f9cec5ca806f4eaeff5e40a6d7067efd2057aa5284b2de86c2087e5",
+      "sha256": "b08fe5090c0de06c5df7721c29d0bbea838db1d358f024773dfed666011a238f",
       "ruleFont": 33
     },
     {
@@ -210,11 +210,11 @@
       "title": "lady@butterfield.bm",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c016.png",
       "artSHA256": "741e7a3296679eb1f8499398b526b28d504d615d609609a6bfdd4c6eeacff651",
-      "frenchRulesSHA256": "dcfd224e55db57760023b1cf5798120b36b1fac15eee882a931b3c54a0ab7e5a",
-      "printedSpecSHA256": "de5dc968327f860a4d0e85f99ce4cb8a2c333d4ec0e1a5b30f29ade09362480a",
+      "frenchRulesSHA256": "41aa64c19317fce1146c440d8c0d57da80f72a704955ee150002a0277a4bd2df",
+      "printedSpecSHA256": "59cefb6794f54813bf5b853d2a3fa3b8c1c292058a0c85bba3d0371fee89cc17",
       "file": "chrysalid_matrix_cm-c016-fr-sans-titre.webp",
-      "sha256": "08e5c1016d70f503a04365d2a18f2c634e6aaf081503361201610570ed39e7b7",
-      "ruleFont": 31.5
+      "sha256": "33176d78f84a6cd6e0d9b27eeb0cd136e193c74daedfb186af9e698192a35c46",
+      "ruleFont": 32.5
     },
     {
       "cardDefinitionId": 1017,
@@ -236,10 +236,10 @@
       "title": "Réseau urbain de Berlin",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c018.png",
       "artSHA256": "5441d8c8a98fd320d672cbc42ccb218716f2897ea0ee42f354e63e7f15399d60",
-      "frenchRulesSHA256": "6745892a1b12ce669ff057de5f3b1256ec02d9491a28dea989cc814a8d2ae572",
-      "printedSpecSHA256": "b446cf360001749c1a8ff9600fc190d79febff935c3eb39ab017742005d11b2e",
+      "frenchRulesSHA256": "3a3d96d5c18b81534549947dfc6733f8cfc0536e36554505e8450e32017e105f",
+      "printedSpecSHA256": "7b7805f0b248fd8c32a6727b8064bbdf66d5c1e9093f95b93428da75cb4b7f15",
       "file": "chrysalid_matrix_cm-c018-fr-sans-titre.webp",
-      "sha256": "6eaa9dc99378fd4210e312c03bd53d6253729695cb72526d60d295fa288a43b1",
+      "sha256": "702f3660194de5cd5032ce1087ed1201575411d57681c863139aba8cf30fb555",
       "ruleFont": 34
     },
     {
@@ -250,7 +250,7 @@
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c019.png",
       "artSHA256": "7043fc46b1b3dcf4e6706782926bce827794aa42237174aedc1f0462bb4f6f3d",
       "frenchRulesSHA256": "c6d165d8b5d85cba245912c82d068be2c6ba256cdb2538d89b25ea4c86d411b5",
-      "printedSpecSHA256": "67bdbd9e320b6bd2d87426e44fdff80fda39798601ccc336ae1092d096461014",
+      "printedSpecSHA256": "6c5c60533c13ae303aef616056ad30bed0bacc4f0bf218691ecf6b5e1d5a39f0",
       "file": "chrysalid_matrix_cm-c019-fr-sans-titre.webp",
       "sha256": "07c36fb04bf9405483f6a09256bf0d173ce201fc1352108b622faaa35de2cb92",
       "ruleFont": 28
@@ -275,11 +275,11 @@
       "title": "Piège à doigts chinois",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c021.png",
       "artSHA256": "df767cc96b11489ead9d7309bd6683e6fa5a358bfa9881b2bbf782e70d52a36d",
-      "frenchRulesSHA256": "4f635ade7f0eeda6f73232d1223076790631ea34108d6ee1c6fb5a5699f7980d",
-      "printedSpecSHA256": "a51e9a8118720a96540709cbddadf233eb34aa7eca70ace6655ff1fc22c910e1",
+      "frenchRulesSHA256": "1192690bf56fcfd02627abf0290f6e961ae3f2d93a815cfc0e945808b572efe0",
+      "printedSpecSHA256": "4f83492e8750cdf4d625c680e9324816742ca6dcc3afd0804bc6eeadf723bc30",
       "file": "chrysalid_matrix_cm-c021-fr-sans-titre.webp",
-      "sha256": "31a139387ca461e1fc661a4c46c1581aabe36afae5d609635c125ef40d17f193",
-      "ruleFont": 28
+      "sha256": "c76357d1b62ec5bc9354695607d08bcc554c70f7beb517a5d81d0c14841622e2",
+      "ruleFont": 28.5
     },
     {
       "cardDefinitionId": 1022,
@@ -314,11 +314,11 @@
       "title": "Messagerie vocale",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c024.png",
       "artSHA256": "0f0b4acac61947c5b02dabfb72efd33e89b70da5fddb946600ed55fc2df325ff",
-      "frenchRulesSHA256": "9bf5ef32526fd60493c627a8d329518c45954a548c3b4b2680fbec5ba1ce0be1",
-      "printedSpecSHA256": "127f19922277f19fbe2946f1972ac69b1ffde60f68ed00e5e6a57e4c89c48a00",
+      "frenchRulesSHA256": "de32be45a2d5b73e35d4ab4ef3ff7dbca8567371df0c6c13596c86d059a132ba",
+      "printedSpecSHA256": "ac4b427b60c39e2a3decaef0639f51a32fe0411920fbadf19129560f58092d93",
       "file": "chrysalid_matrix_cm-c024-fr-sans-titre.webp",
-      "sha256": "0753e5d614cf98c4eec72a2cd2eb31159a9e049b509d4d99fe816a88a0010320",
-      "ruleFont": 30
+      "sha256": "84dc79031427943cb2b7e17ea7286098f6deacd185ad60a7f7cbec4f76949c90",
+      "ruleFont": 28
     },
     {
       "cardDefinitionId": 1025,
@@ -327,11 +327,11 @@
       "title": "Mur d’acide",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c025.png",
       "artSHA256": "98e39b02ab3b84336fc1bc2aad01140ce1ef797efdb7e49d0c048107d6cf71e4",
-      "frenchRulesSHA256": "fd2724f45f39b88e653a00e5ac224a3207dcfd6ef56817bc4b1ebeba4d8533cc",
-      "printedSpecSHA256": "25b57c989bdbb1b91b3bb2f8deca4c11edf08a0d8a1564c038586758865d72ec",
+      "frenchRulesSHA256": "730bc6f48769f9da3e90f53e9014c0ea054f84008ba945f4ee1ca5ed041f2b35",
+      "printedSpecSHA256": "33b53772b0058fafdb37d89d24b309056ccc057ddcb9c67c34e762f7d639af00",
       "file": "chrysalid_matrix_cm-c025-fr-sans-titre.webp",
-      "sha256": "ca1cb0166d826b71c7bcc39539d8936a94e935936af4946e42e04115a9e49364",
-      "ruleFont": 28
+      "sha256": "1180dbb9899d23d77799f45c245bdb4e3f8007badb496652adc33fc6f9cdba1d",
+      "ruleFont": 29
     },
     {
       "cardDefinitionId": 1026,
@@ -340,10 +340,10 @@
       "title": "Samouraï Juniper",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c026.png",
       "artSHA256": "719c469fe44bc7c940cb984ae127b854b4fdc26fa9b3084a3833b487c545415e",
-      "frenchRulesSHA256": "5dc3a0a41b8e782649699ed573688383a39e9928ee1e2d531d87838342932ebd",
-      "printedSpecSHA256": "e73ef8a7883ac18f43bcbeff9d3c401806acc8fdc65f46645dfa641414420e73",
+      "frenchRulesSHA256": "e0a7ffaa9e0a83af143e503f31abdb2b231f0d48eb3e5d60402ad8096b634c9c",
+      "printedSpecSHA256": "7be8ba89fd98dd5b89dd42f497d9c9ae8c3442d77e19fc85c329db39fe434ae6",
       "file": "chrysalid_matrix_cm-c026-fr-sans-titre.webp",
-      "sha256": "9ef291f292e601d3d9fe4087cf2b231c162ca0e1288b59ac84789e009b955c3b",
+      "sha256": "24d2fd8ebfd5352008b3e25f2136c7e75cdcbb1fe932a990618e380609445891",
       "ruleFont": 36
     },
     {
@@ -366,10 +366,10 @@
       "title": "Gargouille",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c028.png",
       "artSHA256": "a70e6d1f69eb6f6f2edf15cd427562c4492a9c26c66ec366828d2f85516ce883",
-      "frenchRulesSHA256": "1e96c0fb9110566339f0ac8bbd9dee1df67335b9debb55604cfd164bced2ff34",
-      "printedSpecSHA256": "f71134c40bde7b8ac83656d360cd2ba42a8dff33deb0ff98e87949c4e1210924",
+      "frenchRulesSHA256": "dddce540d69fce2d7fb5361b48b8b72dabd2ae748afcb56210cd7ab5fa9f67cc",
+      "printedSpecSHA256": "d24836aa2bfd52a6937c5093028ef198f19f337188194bed1633cc00a2c081f6",
       "file": "chrysalid_matrix_cm-c028-fr-sans-titre.webp",
-      "sha256": "654cd88782f8ff45bd650ad8dca3a0226f3c2fd0af1658901d8e70762812522a",
+      "sha256": "124f4438a9f8d4b069902db90e1e1315375ef8683678836510b632ca4afbeace",
       "ruleFont": 35.5
     },
     {
@@ -379,11 +379,11 @@
       "title": "Sangsue",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c029.png",
       "artSHA256": "707f899c7e485329284739395839ae39c21f2f3c8eb7df933d116b8895b83b68",
-      "frenchRulesSHA256": "db6355494ac5ee1366cdce5a2c7c6ed5f20119bafad73f73576c8a77209dbeff",
-      "printedSpecSHA256": "b060888eeb14a0acc0d7005fe1f5c6480490403f6e66c941d79f697b0f3824de",
+      "frenchRulesSHA256": "095a187cc0935d533c0b05a485f15fcc943961a982e74c573e0db3de1ce1089a",
+      "printedSpecSHA256": "66417e1e036b4aa156ad28ace73dc354c0c8ee666b9310370775138186c53cfe",
       "file": "chrysalid_matrix_cm-c029-fr-sans-titre.webp",
-      "sha256": "9f49c40323f54eb6f1f7a10850c9632a9036df22fe3b3b89cc1de80399e0f9b9",
-      "ruleFont": 28.5
+      "sha256": "f60514de34e40ff923546e6f494b095678d1cb8e50ef4d2f748f85f1ff5dad62",
+      "ruleFont": 30
     },
     {
       "cardDefinitionId": 1030,
@@ -458,7 +458,7 @@
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c035.png",
       "artSHA256": "f1dadbdf35ff416cb874c75a40ea090029e331b61c03a9f479a7cf25f9087a7c",
       "frenchRulesSHA256": "1878571bacdb28c2a04cbb6c94ca087f46455ca246d726c6b573557712656a95",
-      "printedSpecSHA256": "ffe2de50ef749db5a815c407df606c983c1c67524eae0705a54e43ef6f573e6e",
+      "printedSpecSHA256": "6b9e084fa90422ace54f8ad2c55e1ad3a1a05dd6fd624aed4032f32362803476",
       "file": "chrysalid_matrix_cm-c035-fr-sans-titre.webp",
       "sha256": "fd43f5c258f0e06683a1219022ec19953e6256943ee73bf92e6c51778aa9ade1",
       "ruleFont": 36
@@ -471,7 +471,7 @@
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c036.png",
       "artSHA256": "0dd66bb5c42438cdda5c10e889b2a2067cddbf21c1c9519f96ae565803b39ee3",
       "frenchRulesSHA256": "73ac46c7e5e1f179b5cdbfeec5c05c39c6ad0e2c1a3d16e10fb9256b29c33c41",
-      "printedSpecSHA256": "79aa0267c68c8e35220d8c1202df7a23888e35bfb3405c369b8ef6ce8b98c2b8",
+      "printedSpecSHA256": "378df975fd721f50a91acb10bdd1d84ced5feaa1f9dcad6f2e18a51742543a37",
       "file": "chrysalid_matrix_cm-c036-fr-sans-titre.webp",
       "sha256": "2fb16e448dcfe04935356b7d4cf2dedebd4bd98e0465a1527364e8297720b5b3",
       "ruleFont": 30
@@ -483,11 +483,11 @@
       "title": "Surtension ciblée",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-c037.png",
       "artSHA256": "c1d88429df6fb1f1cd9c25e1594ad6d403de17c5781065b4ae26f78d06b100fb",
-      "frenchRulesSHA256": "7a59a30b949ad218f76b8508016479b60ef7d8869f4f2bdbae704209d11fabc8",
-      "printedSpecSHA256": "280c491e6e6a88e9aa8f60e879b21d0799e8d33ba2a9df7f777191388f13af92",
+      "frenchRulesSHA256": "157927dfa2e9d394c5db616413531e62b5d8e6b17d6a88e641d0b2599a5a2333",
+      "printedSpecSHA256": "a08e816becc5f137e3b590df796669194ef61fc1b20526ba45976e242632eb9a",
       "file": "chrysalid_matrix_cm-c037-fr-sans-titre.webp",
-      "sha256": "a51812a60d6114a705c237074ce03639e2b5b1d17ceb0d708fe204f31d55bded",
-      "ruleFont": 29
+      "sha256": "49d8b8f02565fe207a24cd4f7fa793500765d1859ab6566899e244ebc7d24028",
+      "ruleFont": 28.5
     },
     {
       "cardDefinitionId": 1038,
@@ -496,10 +496,10 @@
       "title": "Modèle d’IA",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r001.png",
       "artSHA256": "5b221fd37b689cfb0cf3255fa0e18ff1f006f51b9acafdcf13e9f3656ac4ea9e",
-      "frenchRulesSHA256": "26c431f7c2cf53a9444a24b6a1b19a5e26eedb2c0513165330229b1d946ceb9c",
-      "printedSpecSHA256": "51685d7fca9ff884e4f851d1965e963b394eda8b23a8c23ad37b1343e043739b",
+      "frenchRulesSHA256": "4b5ae636527502275b541e8399fbf59cc7f7faff3a6a23d2a0fae93e14216ed9",
+      "printedSpecSHA256": "d67722ef1d7c1bf1194e3d897c5d344197e8ca92ab52a0996fda3db981b812b3",
       "file": "chrysalid_matrix_cm-r001-fr-sans-titre.webp",
-      "sha256": "4f4fa32972cdbe69463de353a1d77e8f64080d3e770bba1a5ff52426abf8297c",
+      "sha256": "35baed7e27785b1c9777c5065783b06a4231f6706f58e56ca2b8516de3ff9dc0",
       "ruleFont": 36
     },
     {
@@ -522,11 +522,11 @@
       "title": "Farce à l’infini",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r003.png",
       "artSHA256": "8ba30c99d5ac97f8afbb0e1ad8a82801e1f71b4ff388d1d6ed912aa307b48b8a",
-      "frenchRulesSHA256": "2318bf540fc49ed59fa7354fe36c4c383ddf503383641d46ecc6f8b660e810d2",
-      "printedSpecSHA256": "cc47ae28ccd82eec9bf4ef0b3971d41da4f6ba50525996211ae8d9a25f0dd062",
+      "frenchRulesSHA256": "6d7d83c97f995795273e5a08f420813aa139c336dc7fc87fa10730eab5402bf1",
+      "printedSpecSHA256": "4bdcdda52118b312d58a87aa0588718d736b1d5d06c32019f169b70f937e21d3",
       "file": "chrysalid_matrix_cm-r003-fr-sans-titre.webp",
-      "sha256": "f1e825ecafd9684deb23af169686705ce8fb2016b4784bc1d223881cf67956de",
-      "ruleFont": 31
+      "sha256": "cc6bfa7bfef8106a953f0996c6b94b6b3f5c4ef25989618596e172b0e2002d9e",
+      "ruleFont": 30
     },
     {
       "cardDefinitionId": 1041,
@@ -535,10 +535,10 @@
       "title": "Patience",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r004.png",
       "artSHA256": "9c88eecf4ac43c7c2136d67147e6e9db9121ea43cdd450ffcc95a6aa93e6cb49",
-      "frenchRulesSHA256": "cb78d166988082c4200683844c859c809c792ccdef4308046046c458dcbf4a0e",
-      "printedSpecSHA256": "bcb0f8195f77c1e1168d6e0403aa5409e023ef1abc3fcff2c91f2540adc0e9d0",
+      "frenchRulesSHA256": "a6cd09dc58d410d3cf35407419bb5a1ca73ebf067107801eb292d015bca7c242",
+      "printedSpecSHA256": "243d1920b99aaba3df5685c0de74cc2e57e130d1e9e378127f785fbcdb6d5c87",
       "file": "chrysalid_matrix_cm-r004-fr-sans-titre.webp",
-      "sha256": "305dd6330783fa2181bac7b27c02f7eb9f38edf809831c6aca6256bcad29e61f",
+      "sha256": "8c683ebbeda24f0ca5f94e2459406870e4c12b3cfcc7107f1de4f9d6b28da5eb",
       "ruleFont": 33
     },
     {
@@ -548,10 +548,10 @@
       "title": "Du bâillon au casse-tête",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r005.png",
       "artSHA256": "4627a5b1ce35647fd4e39e12736b08e6553243767ea1db6e87b625c37b5eca78",
-      "frenchRulesSHA256": "18a5dcc3927296bbc30bb51e6ecb52377f0137ebcd4c6b4a9beed84339c9582a",
-      "printedSpecSHA256": "2d54e7079a89f07d1e9583c90b6c1f912795e281bbd1e548cda5338246efa369",
+      "frenchRulesSHA256": "ca3395ed25cb8991691576094809f95240a55ab0f1932614970792f39f763969",
+      "printedSpecSHA256": "4ccdeb39ee8ee57dfcb6567d0a6d6dd2e3a35646f9d9cb86551bb5bfea47d2f4",
       "file": "chrysalid_matrix_cm-r005-fr-sans-titre.webp",
-      "sha256": "f427dbad849d8b481fdbec361847f636675e06611e30ea6eb04af7fdfee9cba6",
+      "sha256": "ada72ed4cfa6213db9aaad5a623d49532478055640191e35b849b6365215aa53",
       "ruleFont": 35.5
     },
     {
@@ -561,10 +561,10 @@
       "title": "Faiseur de pluie",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r006.png",
       "artSHA256": "d692f366e6f3a9fc2a40c5a662b51ef37a49ff6e69d70dc3af5a46875f6174be",
-      "frenchRulesSHA256": "b24c76473854800899811dfd63ddd4b195b2f2d6daf4ff7cd750f730d44d473d",
-      "printedSpecSHA256": "3cbe093eb91f3cc6008d860b7fc46843519245669cde8ae8bd44511eab0a67c1",
+      "frenchRulesSHA256": "a67a6580e24066856a0f80fcc6cf833be0443210900e55d3533ead06935f3656",
+      "printedSpecSHA256": "8e0155f5a2153b8eb752f44adc7204383f66eadb841915b2eefe0e0118a72a74",
       "file": "chrysalid_matrix_cm-r006-fr-sans-titre.webp",
-      "sha256": "224b8076774cb6a0759d5b00064c3dd705c6988640e58afded52702cc1a3c833",
+      "sha256": "86c27feb1e1672a00e986b55d0ab7f1b1415fba3e490b1de8bbfcd7250e1e55f",
       "ruleFont": 34
     },
     {
@@ -574,10 +574,10 @@
       "title": "Boule de neige en bêta",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r007.png",
       "artSHA256": "63bc21f46572c38ab35d570ae396f348abef8c8730ad10f47c7510dbb2c7d6b8",
-      "frenchRulesSHA256": "02f6b3a78b1fca5ae7b1dd8a74c96e1b4cd11163b1ca3794f89bd908b63913d4",
-      "printedSpecSHA256": "0dcb1933c4c1bdeaaaaa350fcb183180e8e4cfe328b4d0df27096bab1ebc5a3a",
+      "frenchRulesSHA256": "b1e2e21cfcba8c3d4f2ae276dce29d112ce074959f14c3f5cbcd52315458cff0",
+      "printedSpecSHA256": "de529606ee3cfb0d6c04eefecd41dc10577ed329df717c213f053db9a388713c",
       "file": "chrysalid_matrix_cm-r007-fr-sans-titre.webp",
-      "sha256": "f6dc17139cc3e4a6535fa49ccd91986ba06ff9a8e3b90fa7923efd28c936187a",
+      "sha256": "243b5fa45a9388d5ff108fae1305d97e96b8d8e0d9d46f5bc7ef7495bba3413c",
       "ruleFont": 29.5
     },
     {
@@ -587,10 +587,10 @@
       "title": "Miroir",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r008.png",
       "artSHA256": "752924e05efe8a1e2315af85c98a7f770479c34c87dfc31a312ea492191f5ac7",
-      "frenchRulesSHA256": "303f5dfbadb36ef0eed24dfa7fc1e57c2e6f0ba3c700953c8c78a652b25c1c03",
-      "printedSpecSHA256": "563948438edae8bce3cc7b3c5928dbbaf7f46adc827597a2fd70adb890f4a4a5",
+      "frenchRulesSHA256": "7d992b89609e02d491989c707ed688415a09754cb73a6dc83c6b23158621ac9e",
+      "printedSpecSHA256": "782e8706c843bb539b8040c562c7176e64215bf021b3caa925d6abe44de2e1a6",
       "file": "chrysalid_matrix_cm-r008-fr-sans-titre.webp",
-      "sha256": "ffd769fc60cc05c4a38d148f69c417ea60016e05c5c07f6a79655c9d18f59c4b",
+      "sha256": "05a0c8602a3ee7a22a9aaebca86b8bc4945949120c357b983d764bffe0e51ef3",
       "ruleFont": 29.5
     },
     {
@@ -600,10 +600,10 @@
       "title": "Claquement d’une seule main",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r009.png",
       "artSHA256": "4b1433afce3f8a8a3faed88b428ed995bf37520397952d2613073781c59d378b",
-      "frenchRulesSHA256": "2aa8b4bc85891289d5f80d544b14b6fbcbdfed2853c1caf991254917e8cd5c84",
-      "printedSpecSHA256": "1441e715fdfe471139fb6e8756c77efb7b4ca6ba6685c5347646bb920f9df465",
+      "frenchRulesSHA256": "a237ee1d01fe681b36b726adb69a1d0b3bd094ea78316df4c8b9698adf44ef90",
+      "printedSpecSHA256": "384ad5a3c2a0ed507648366f263b9284946c9851d6ed83b30d9c5184e7a5cf42",
       "file": "chrysalid_matrix_cm-r009-fr-sans-titre.webp",
-      "sha256": "2a4a477427e4e247c324138e637e4b1643d30fe50db802cdb5115ea59a2eebc0",
+      "sha256": "8aea9396973a767b6d765b0e57715690bf6ec3fea151e4234a89758fa75eecd9",
       "ruleFont": 31.5
     },
     {
@@ -613,10 +613,10 @@
       "title": "Martyr",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r010.png",
       "artSHA256": "759ee9eb3595bbe125bd09fbd0234e01902fd318342022dd1bc62ab969a1ce06",
-      "frenchRulesSHA256": "7325d1fff2d317e5db4f22377172532c50524e94ef7775730cc1006a6330fec6",
-      "printedSpecSHA256": "7a3fa43a13b2af0216d84eeaa40271645b8d86e3c0a0d7be132f5baa6732be49",
+      "frenchRulesSHA256": "1880eb5d529bb101b8b366cf7ae498d39653427860137adad17fe7f87d97eb4f",
+      "printedSpecSHA256": "d56b28e8297a5ccd24d351b7f343871acf95627bc6adb061be500c512702c41c",
       "file": "chrysalid_matrix_cm-r010-fr-sans-titre.webp",
-      "sha256": "b263588ab9eb3dde821f280c72d1447cf36a7106f80388dd796f3012f7925209",
+      "sha256": "5813753964d88576e20e673bee37e1891b16a5a945b25a776d77b8c47367ac5a",
       "ruleFont": 29.5
     },
     {
@@ -639,11 +639,11 @@
       "title": "Parasurtenseur",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r012.png",
       "artSHA256": "ad56528ddb35fd5f92ce282a873d360861227b0ebe8808e63e77e8627df25ddd",
-      "frenchRulesSHA256": "88e19c46d1b1cf31e6bea9f929fb28816efe7c1ad661d5db431f57f72ea3a4a4",
-      "printedSpecSHA256": "54a61e0364ed9e145382bff4066448215aad8a5424ca47d218800f0f0e483325",
+      "frenchRulesSHA256": "c9d122ac4864c68e6abae5ffa2e4ae892314ffc96081a60746b73535db877b09",
+      "printedSpecSHA256": "73c1fe8e2e05580d70e97b7f8027fa49c0b5e6f3f9cef64c30ecbe049fb97a68",
       "file": "chrysalid_matrix_cm-r012-fr-sans-titre.webp",
-      "sha256": "3e254b2b23fa7eeb2a620d58467980e8db70826a1ad8f651ab7cc1909a7d7935",
-      "ruleFont": 33
+      "sha256": "23648dc79753aef1df0606adf8b092d5f435a67413d036c3055d66cd0a94b8d6",
+      "ruleFont": 34
     },
     {
       "cardDefinitionId": 1050,
@@ -652,10 +652,10 @@
       "title": "Personnalisation câblée",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r013.png",
       "artSHA256": "40d9005673ceb92eb658faf0fed0ba22b7b80d68fc84ccf42286334490b3ae57",
-      "frenchRulesSHA256": "881516bdde2b9f4169b699b16960de83622d717ac9bcb27e6d091ea5aed64342",
-      "printedSpecSHA256": "6051752ff4f6ba787ec743b0568b2cad61b8b4b457e1010c45e37206debf2cd4",
+      "frenchRulesSHA256": "69fd26a8b1552635d7b16e851b40a9f759c043bdc7afe0cd70a6208738ed53a3",
+      "printedSpecSHA256": "d0f8835278d8aee4cca6e69c4f0e8c5069cef53eaedf1c6289d4cad298d04c1f",
       "file": "chrysalid_matrix_cm-r013-fr-sans-titre.webp",
-      "sha256": "ada1ce945b85ab03012d8a5c4deb0bc9f94e885904e7c7699cde48c7fed233f7",
+      "sha256": "a564c0967e74751c51f0fb611d9447d284f047ee646a3ebbe530f70ef608fdfb",
       "ruleFont": 36
     },
     {
@@ -665,10 +665,10 @@
       "title": "TENEBRUM™ Rotonde",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r014.png",
       "artSHA256": "ccda83be8d3faa87e776263ee98f5bf01197124d6c84e9c2784a1852d5465608",
-      "frenchRulesSHA256": "eac687679d489cdf2c0b9249b7e22c070295b65ff68e252391e23a824ee6441b",
-      "printedSpecSHA256": "b1a4fd9e19a397dac90cf9108ca6d8d793f1d926ae52475d4764df1163644573",
+      "frenchRulesSHA256": "cd7a1a0a42b4425e2e7696a82b11398843b295cc4c65ef088515eda08d59a969",
+      "printedSpecSHA256": "10225fab7fa489110cce77aaf93b36622dd24b3c407ef3986f3f9fec95929cdd",
       "file": "chrysalid_matrix_cm-r014-fr-sans-titre.webp",
-      "sha256": "177733d0799ff8dd3637ba65b3daa5d0f324e6c71c02aba5cdc6f2f566f1a3ea",
+      "sha256": "3bebd0841286dff0895c4a43c78d7f78242af45e0d5c3757fabe9324318f6159",
       "ruleFont": 33
     },
     {
@@ -678,10 +678,10 @@
       "title": "TENEBRUM™ Jukebox",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r015.png",
       "artSHA256": "991a70ad733ceeadfc85dcdb94228ccc7628e656de772ee81c27b806d2597df9",
-      "frenchRulesSHA256": "090e3716e86128efb2fdc4ab1fbfe93886deae8deecc36390c95bc418b7d1006",
-      "printedSpecSHA256": "de5eb29c43ab70d05751648579fcb00141141143672a27b9e7b8ce5749a63c89",
+      "frenchRulesSHA256": "4e4aee2723645d282c6d3094b82c1bd4cb6e782306800b82bd0238a7b2bf0110",
+      "printedSpecSHA256": "00cad9259bbdc2274ae170ec453744a5b836f043dd04e276c45d5176fec9565d",
       "file": "chrysalid_matrix_cm-r015-fr-sans-titre.webp",
-      "sha256": "9b29509bef2f59413f7b0951587344256c082824dd7d8ec499b6a37d9b621e93",
+      "sha256": "b5d5ef3b34a338f1db533b02ba4bf49c027a082b913d593d347c5abcf2a2355e",
       "ruleFont": 33
     },
     {
@@ -692,7 +692,7 @@
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r016.png",
       "artSHA256": "abc9b669237822b27898405c216de2fb84880d22ec4fabba640f3acae45c6284",
       "frenchRulesSHA256": "b8d769a55b5fca4e20e3cac236f4f199f1fb45687611de755808871422148342",
-      "printedSpecSHA256": "4ec3ea893ab59f61129525b250986dd0206393b8fd384fcb6e34060c5121809c",
+      "printedSpecSHA256": "a272df8ec20a85ff09191193ec69d993f75abc6783ab49729bc5a5f5156000dd",
       "file": "chrysalid_matrix_cm-r016-fr-sans-titre.webp",
       "sha256": "a2f9fcea2d83be53a6e2add6fb45c0483458caa4aa32c4b988a2530567b2f48e",
       "ruleFont": 36
@@ -704,10 +704,10 @@
       "title": "TENEBRUM™ Side-car",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r017.png",
       "artSHA256": "b1e8490255adcb2f1246765c4499a3d3072d29753951c3764b9b3e39b37d3059",
-      "frenchRulesSHA256": "1982b51a7b917d94e849dac5b1cb7fd419fef33ebff958f2ff1ea40b1e18dd73",
-      "printedSpecSHA256": "d91b222ec848b00d947c7cd1fd0dada541b4ac24c669ebb4e722776b4a7ec196",
+      "frenchRulesSHA256": "9b7f1807a528a8e536d4fd31f03b1a89c9ea48705ca82e56fe40413318bcba01",
+      "printedSpecSHA256": "b691274dbdc72544af52341b5f0a4db629d9bcb433e00f8b2e61664a12be8e1b",
       "file": "chrysalid_matrix_cm-r017-fr-sans-titre.webp",
-      "sha256": "25714418339d9850fd4c32867b674668936feb2c8400967ef46a4a61f2ca9d62",
+      "sha256": "4e03de762521e90692fc4c1a44533efbae3e488406b2a5e56f6b2baf98ab87f0",
       "ruleFont": 36
     },
     {
@@ -730,11 +730,11 @@
       "title": "Service de stockage des archives",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r019.png",
       "artSHA256": "d548df6a1455ba67b4ddaffde328db0eb7317bef7f13b31b4733f34b02c08b6c",
-      "frenchRulesSHA256": "4e6e82b127c042293e09797babf90826414cdaf757776f766a2879c800c3ab0d",
-      "printedSpecSHA256": "b381ae99905ce6f935c8df67dbbdeed30f4f5d889737a415f6a8da7ef0dc4e67",
+      "frenchRulesSHA256": "6628788e34467be8a13bc07077071d9a3e387741beac23547b0b155295bb1abf",
+      "printedSpecSHA256": "164bd51739b6376c512f7d5749725fd0b3f4442e7f0e613a61d7e8bd783b1ba6",
       "file": "chrysalid_matrix_cm-r019-fr-sans-titre.webp",
-      "sha256": "bb4072386347ec0a4556fd08ed4117a1c0b169f80c46cdac4f2c2a7d7d013255",
-      "ruleFont": 32
+      "sha256": "7df44e341c1efd8777db7e42ccba78621cef1d3a0fc09a297bf5a68519867c6e",
+      "ruleFont": 33
     },
     {
       "cardDefinitionId": 1057,
@@ -743,10 +743,10 @@
       "title": "Club de la bêta du mois",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r020.png",
       "artSHA256": "62863cd1dc5b46b2ac9c56138a27943169e84665c1cd1168e20af5ab878bc13c",
-      "frenchRulesSHA256": "63062aa716f996852627dc7134aa32bab985f477e620fb5bac85b7010c7ffba3",
-      "printedSpecSHA256": "cf7e646e5c5c8bbf7cd2bc4946639a4207cda17d78a3ee9775d22fb340b1a7b2",
+      "frenchRulesSHA256": "e59a5fd123bf354c0d6a5c55a89f012f0b9d498692fa93d4c32d3eee59fe1717",
+      "printedSpecSHA256": "6b8c3e78b4a566f92df128efe5e39e7a5f335045fab52235457c3f73d7208539",
       "file": "chrysalid_matrix_cm-r020-fr-sans-titre.webp",
-      "sha256": "28046a96a27d4a298e9db67ec4b39fca1600e1fcdec1027eb8c85f31b4c5ac34",
+      "sha256": "e1ab49b6eb875a584b7a5343f957352765e4fd87a86bf1a872507bab260a2f60",
       "ruleFont": 36
     },
     {
@@ -756,10 +756,10 @@
       "title": "Aubrey, apprenti cow-boy",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r021.png",
       "artSHA256": "7e7ca3821a1e7ec4370ea1fbf73984156c433accd24ffc01271b73bc90660785",
-      "frenchRulesSHA256": "fe61a0ef454fc8aada55782b83736c050393f39df54e77bf228ed798596d2ca4",
-      "printedSpecSHA256": "791d47d438f98c09a51c78eb6db1a516739c4d008faf0eda5a30f533bdaa5f5e",
+      "frenchRulesSHA256": "58d2c07fb5869d64f8cd9e2f9e61969e8a2eb6442492bb272ce1bd8e634ddd10",
+      "printedSpecSHA256": "52ffc2c2eacd205b547f6fff2c21027dcc21c2b36904d39403b1e395ad548777",
       "file": "chrysalid_matrix_cm-r021-fr-sans-titre.webp",
-      "sha256": "bada5b3defeb9fd68abaaee31b7277f199a809ca7eacc02c99cb1ba33e8b70ea",
+      "sha256": "73ee71b1313028e265f8f355a4079eef37b0c47ea08ada41b4aad0c5031e3757",
       "ruleFont": 33
     },
     {
@@ -769,10 +769,10 @@
       "title": "Markus, apprenti administrateur système",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r022.png",
       "artSHA256": "d3589c54112398afc013fa841c1885c57981829c96ca196c8e07b1c87292f90c",
-      "frenchRulesSHA256": "39f1a71c9fe57719ba45b971615c8d3b56c2c40f690c4c36d4daa2c8619e0348",
-      "printedSpecSHA256": "64c6dd0b23abe84c3d3a474de514f3ccbe5d13902289b7fcc4fe209a2628f9eb",
+      "frenchRulesSHA256": "19aae22c2e7ad622ed3b852062f4a48ee19f0d9dd5d315ab9652a0ac1b9481fe",
+      "printedSpecSHA256": "681cf7f02dde5915c02f426d270f72540c3bb924b1aaee34a2e6e4de13b49ec7",
       "file": "chrysalid_matrix_cm-r022-fr-sans-titre.webp",
-      "sha256": "6b09ca68a64e16153af5562ac1ab3f88cc9b6205f00bd14e8c5cdbbf9895e015",
+      "sha256": "8203e45b6047862ddd9bfff62e48fb45896e1779b6bcde6648770891d4e8eefb",
       "ruleFont": 29.5
     },
     {
@@ -782,10 +782,10 @@
       "title": "Pug Underwood, mécanicien franc-tireur",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r023.png",
       "artSHA256": "26b5c886bf7996d1c50460dba5e3b434984095d8080188dd81b5a4b0810a504a",
-      "frenchRulesSHA256": "ce070643a8ead55214a4eab24261ffa641b9421e19d859035e357eed613f0dc1",
-      "printedSpecSHA256": "5c431898ef5627d8cac1160c325dabfabeb1371ba386155deb2adab5f2e1a18b",
+      "frenchRulesSHA256": "6776bad51880cb60b8be6b42590abd39e8976dbc2340b808eadc655f97a14748",
+      "printedSpecSHA256": "6c837aa09f6a5dcb39b3df851b490ac18398c45533efae7176a6301a4c9a2942",
       "file": "chrysalid_matrix_cm-r023-fr-sans-titre.webp",
-      "sha256": "7f27f2699e7947b1889d2b5fbb7a791c8c3e55316b50ca7ba411124e0c543b04",
+      "sha256": "c5d943cfd90e9bc9325be5cc36db810bcc318cca6944f2cf7bf5996f492947e2",
       "ruleFont": 36
     },
     {
@@ -795,10 +795,10 @@
       "title": "Directeur de l’académie Wilson Memorial",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r024.png",
       "artSHA256": "575c773c89174f30572c5ffc7ca73f2870f027d33f1153cd681992fe9b587976",
-      "frenchRulesSHA256": "9b34c6f69c9735fd103ce95ced3903e153e7fd3ffe23eba0493706f9e48e4422",
-      "printedSpecSHA256": "db62345137c56b49416438c9169f5bb3bce4dc28500f0b3972996ebb312c718e",
+      "frenchRulesSHA256": "6bc4d7862d116ade6a728b95603390d96dbf97b37c7673e6cb55b447e00113f2",
+      "printedSpecSHA256": "db1fe7c9f5568f6f2b981b8d7968cc7719050b00815bb3e5ffb8b280a7cfa0b3",
       "file": "chrysalid_matrix_cm-r024-fr-sans-titre.webp",
-      "sha256": "b417a337a8907feab54ebcab47abac30129253d2554fae18ee24457fe054ef52",
+      "sha256": "b508da670d8dfac06c241063d0a56bd08582b23254799d648b1cd1ee156722cf",
       "ruleFont": 29.5
     },
     {
@@ -808,10 +808,10 @@
       "title": "Jayne, apprentie cynique",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r025.png",
       "artSHA256": "6ff2b44d5a85017ac451cd69ddc7c06d87392c9cf04b0713caf2bd02bea273e6",
-      "frenchRulesSHA256": "f56e9b57fc7f96465f21743e43338c8f71f403f8d06da3e388600924b49a7de4",
-      "printedSpecSHA256": "ce8a638775fe4e82486e4ddaa4fa60a375d8b514d9f388267a5a9684ea3b3000",
+      "frenchRulesSHA256": "7d1a0909a84d1746a8d64228d9598800a9dd3bae234d784bd8e48360b64f91ad",
+      "printedSpecSHA256": "9e3eda6138372446b34ca0c2e8472cacc3c4841e79d48d4e5661294dabe91e35",
       "file": "chrysalid_matrix_cm-r025-fr-sans-titre.webp",
-      "sha256": "e7b75bbcedb51a2d64feb9f5ca433134bbdd0d18ef6ae4e819a13d4e15a2c39d",
+      "sha256": "17acae3a739dd87243c7e5279bf005bb4ba3718e1bdf21872783b249c04b3c5b",
       "ruleFont": 28
     },
     {
@@ -821,10 +821,10 @@
       "title": "Maison des constructions de Madame Rousseau",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r026.png",
       "artSHA256": "6dc2fdaa9ff0f8e7d41263d04d96eee5bec0c8762a35c3bf624f0fa1ff1910a3",
-      "frenchRulesSHA256": "5c62e040b1ebb4d9e9c36d7e83c43460a34daf0bc2adca5f4d8642ab6b11dd6e",
-      "printedSpecSHA256": "ff8be1466f73751468ed05f45d941a17def285ff89c8e4c528be6dba35776650",
+      "frenchRulesSHA256": "c12d8efa6ecdef09b0e489a39906159692e57ef6e7ea0ffd53c3167d748f0fb2",
+      "printedSpecSHA256": "2325225bdcacb4b667e7bd25e98db6fb1df5e7e82f89116e7da92690d7b9d42a",
       "file": "chrysalid_matrix_cm-r026-fr-sans-titre.webp",
-      "sha256": "a149ffbe111ab0bc28775955d52ccec5a9a4877e17b28a2741efd906c88362f0",
+      "sha256": "cd70a56c3bd4fb0b4186d25f40fa004141d76fa22ac0a42e9828a7e9110a83a4",
       "ruleFont": 36
     },
     {
@@ -834,10 +834,10 @@
       "title": "Mateo, apprenti incapable",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r027.png",
       "artSHA256": "7f77c5c3d60c7423ad9699c3eed3f02fcc20292642f0fcfab6b02794358f801c",
-      "frenchRulesSHA256": "6c00c46d0f7bc5499da7ec8b407da20f32d82f195ac321998d7975786b6cf1c2",
-      "printedSpecSHA256": "2fba5fb502587d9330b74ddaf7346f4fb7eada4524ff36238e1b60d98fd1bc14",
+      "frenchRulesSHA256": "427a5edf0d3dcbf974d60fd5434f181a80a490879c8d6d6ae6ff713195e0aa88",
+      "printedSpecSHA256": "2b250d8c2753187c548cfe42a7997701a9481081e9c5ba642f637d17db7d1e55",
       "file": "chrysalid_matrix_cm-r027-fr-sans-titre.webp",
-      "sha256": "ea4e998b7781d90b322693bf74d930c62e1c2d4b68e66007d7f35c9cb9fecbe2",
+      "sha256": "256d8108f54188245162fb0dd8ea4863650fb4f2f58ff6d5e20841f6ee08d3ad",
       "ruleFont": 33
     },
     {
@@ -847,10 +847,10 @@
       "title": "Rusty, apprenti vandale",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r028.png",
       "artSHA256": "ce691ff0b13f27b1afa2bd94c7cbb057f1e00aab48375d61554e2362d88a592e",
-      "frenchRulesSHA256": "a33b6da927fc8a7352408f4c1640abec8ded26eb6d3c164ca75ca93b03967bf9",
-      "printedSpecSHA256": "363767c16dfc8ac8262db37eef8b42031034bfbc7abf8c40f99cd4c7299ea067",
+      "frenchRulesSHA256": "bcd167d77d87a8f12c638815b011138be5436a868bdf7f5a68ff03492618c257",
+      "printedSpecSHA256": "3e29a03c2e1825d7b331915f3f53c5d2a1cd15c7a7ee5be374fc4681fb864a66",
       "file": "chrysalid_matrix_cm-r028-fr-sans-titre.webp",
-      "sha256": "3c9734793d8f4942617432ab1c087cb26aaf9f02189da570a22b8b0524dafd7b",
+      "sha256": "5772f1876b09e52da86eecf595a8133634f6662cebce3ca1c8469eab7d18b420",
       "ruleFont": 29.5
     },
     {
@@ -860,10 +860,10 @@
       "title": "Lars Dali, défenseur des consommateurs",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r029.png",
       "artSHA256": "cee186d54c4c8ba5bf1f3019c86cc7a45a173d5f62787e5d60fe01296717398e",
-      "frenchRulesSHA256": "ad641787a7b7d8c4aa91bc38ec1775880f29515acae2fcad4d4488b8a661fa8e",
-      "printedSpecSHA256": "96876f98f5bfbcfa632b4abb91646ec919c064dcf2136c39e6a7fae14a8cafe2",
+      "frenchRulesSHA256": "af141cdc0fc88b37cbb848dc82662b8c0c9a2acec4207d8d00a70f0cce8c1b02",
+      "printedSpecSHA256": "dd6243d92f98fc9faad2b9ada033e4d21baaa3eb8c2d36f352a635a3ec51e5fc",
       "file": "chrysalid_matrix_cm-r029-fr-sans-titre.webp",
-      "sha256": "53a5ee75d25c1bcb6afbad9282ad9982f0bd7bc7cc063aeee3fd36d81f5cc35b",
+      "sha256": "cd3222a77d238c4b5216525e26b5bf8629e5e83783d41b31822fd9dc073ec5e7",
       "ruleFont": 33
     },
     {
@@ -873,10 +873,10 @@
       "title": "Délit d’initié",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r030.png",
       "artSHA256": "042d2c024d25db9eb2a18cf67382bd24a9b3b0a718584b629a4ee586f82b9a44",
-      "frenchRulesSHA256": "8630cd58dc7e12fc390b5d4bf7b87fb2db889f69e572e7a444d0cb849ec937b6",
-      "printedSpecSHA256": "23a6fdf8f20547c2c18e3302bebe85ee7c22d89fcdd9a2e51bf16e9af0acb286",
+      "frenchRulesSHA256": "526d69575f20c9a2797ce65cdae9dd6e14d8cfe038373105afb7daa18b9f5c87",
+      "printedSpecSHA256": "34952662624d35a569a673aba7c4a113af2a7451516a5a3807140b3e19e1947b",
       "file": "chrysalid_matrix_cm-r030-fr-sans-titre.webp",
-      "sha256": "44adb71165b44f8e97234de94c3656715c4bfc4463638b60237e3e4898c2bd9b",
+      "sha256": "c2199130654ba53ae831637752cc894d0ffc8eb67aa93b449a5cbbf93acd6476",
       "ruleFont": 36
     },
     {
@@ -886,10 +886,10 @@
       "title": "Code source recombinant",
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r031.png",
       "artSHA256": "7a0c9ed5c405d4d97dae99bb33c0bfa5c4a83e0cf8117d4cd877a853cff8cb59",
-      "frenchRulesSHA256": "729dd2b43034bb39615bee7b89bc2af36f96db621aa11262892ad73b64e3a0f4",
-      "printedSpecSHA256": "8b676c4cbe647234d54b6a6ebaf24303da6778e2cc2eec77c9a39a87f12a7a82",
+      "frenchRulesSHA256": "0910ddacaebac0db180d0dc0803211f2e6ba9e674692512d1b88cd76723d47b4",
+      "printedSpecSHA256": "f7339b3b327dcbab3b662d02b198b99c0bfdc976cc38ca8480419b4020f85138",
       "file": "chrysalid_matrix_cm-r031-fr-sans-titre.webp",
-      "sha256": "e5ab3d9dd9e4e1e3945f8d84f167ff4d0a5c91f8b542a3301f2f32aa46dabdcb",
+      "sha256": "96a87fa6e2c91700a3c3d2e82ec71ecd9dba21b05e4012b3cde7884a5d2fd9c5",
       "ruleFont": 36
     },
     {
@@ -965,7 +965,7 @@
       "art": "data/card-assets/chrysalid-matrix/art/chrysalid_matrix_cm-r037.png",
       "artSHA256": "1f5b55da52bc3e8cd681f5e10f6614d69ab0e55efc21b15294675331dcc004c1",
       "frenchRulesSHA256": "53cf6a49aa7db28919dd5995a4db5c0a2d3d243f3db4e0c21df79ecdf8e60cfb",
-      "printedSpecSHA256": "25e5017366cd05b24a5f67c2c30206c0d58130d14046be82801184ef131bbe88",
+      "printedSpecSHA256": "08cbc9d342fa9f2ec44129618bcff01de9bb2f54652bc0e8db54162ea661248a",
       "file": "chrysalid_matrix_cm-r037-fr-sans-titre.webp",
       "sha256": "dd05e7018a89f78a57d7eb90fe212898159ed3fd70038dd0fc3bfae8a61661c4",
       "ruleFont": 32.5

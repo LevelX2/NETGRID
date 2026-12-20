@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Cyberpsychose",
         rulesText:
-          "Nur bei getaggtem Runner mit installierter kybernetischer Hardware spielen. Gib ihm 1 Cyberpsychosemarker. Mit mindestens 1 Marker würfelt er bei jedem Runstart: 1 lenkt zu HQ, 2 zu F&E. Bei 3 muss er den Run vor jeder Begegnung und jedem Zugriff abbrechen. Für 1 Aktion darf er kybernetische Hardware trashen und 1 Marker entfernen.",
+          "Spiele diese Karte nur gegen einen getaggten Runner mit installierter kybernetischer Hardware. Gib ihm 1 Cyberpsychosemarker. Solange er einen hat, würfle zu Beginn jedes Runs. Bei 1 führt der Run auf HQ, bei 2 auf F&E. Bei 3 muss er den Run vor jeder Begegnung und jedem Zugriff abbrechen.\nRunner, 1 Aktion: Trashe eine kybernetische Hardwarekarte, um 1 Cyberpsychosemarker zu entfernen.",
       },
       fr: {
         title: "Cyberpsychose",

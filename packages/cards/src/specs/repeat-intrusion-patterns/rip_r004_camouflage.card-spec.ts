@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Tarnanstrich",
         rulesText:
-          "[1]: Passiere das ICE, dem du begegnest, wenn Tarnanstrich mindestens dessen Stärke hat.\n\n[2]: +1 Stärke.\n\nTarnanstrich nutzt nur Credits aus Tarnquellen, als wäre es ein Icebreaker.",
+          "[1]: Passiere das ICE, dem du begegnest, wenn Tarnanstrich mindestens dessen Stärke hat.\n\n[2]: +1 Stärke.\n\nTarnanstrich darf nur Credits von Karten mit Tarnung verwenden. Dabei gilt das Programm als Icebreaker.",
         capabilityText: [
           {
             capabilityKey: bypass,

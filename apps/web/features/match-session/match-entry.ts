@@ -1,6 +1,10 @@
+import type { AppLocale } from "../../i18n/locale";
+import { matchDeckName } from "../../i18n/standard-deck-names";
 import { WEB_AI_LEVELS } from "../match-start/match-setup-form";
 import type { LobbySetup } from "../match-start/LobbyControls";
+import { isAccountMatchStatus } from "@netgrid/shared";
 import type {
+  ApiAccountActiveMatch,
   ApiCreateMatchResponse as CreateMatchResponse,
   ApiJoinMatchResponse as JoinMatchResponse,
   ApiClientGameMode,
@@ -12,7 +16,7 @@ import type {
 } from "../../app/match-start";
 import { createMatchSeed, normalizeMatchSeed } from "../../app/match-seed";
 import { postJson, type PublicMatchEntry } from "../../lib/client-api";
-import { rejoinAccountPublicMatch } from "../account/account-client";
+import { rejoinAccountMatch } from "../account/account-client";
 import {
   saveAccountMatchStartPreferences,
   type AccountMatchStartPreferences,
@@ -31,6 +35,7 @@ type EntryOptions = {
   requests: MatchEntryRequests;
   feedback: MatchFeedback;
   transitions: MatchTransitions;
+  locale: AppLocale;
   gameT: ReturnType<typeof useTranslations<"Board.page">>;
   accountSession: Pick<
     ReturnType<typeof useAccountSession>,
@@ -83,6 +88,7 @@ type EntryOptions = {
     joinMatchIdTrimmed: string;
     joinTokenTrimmed: string;
     lobbyPin?: string;
+    preselectedDecks?: boolean;
     clearPin?: () => void;
     canJoinViaOpenLan: boolean;
   };
@@ -93,6 +99,7 @@ export function matchEntry({
   transitions,
   accountSession,
   gameT,
+  locale,
   displayName,
   rememberDisplayName,
   setupPreferencesStatus,
@@ -293,8 +300,8 @@ export function matchEntry({
       const aiTraceNotice = traceRequested ? noticeT("aiTraceActive") : "";
       const resolvedDeckNotice = created.playerView?.deckMetadata
         ? noticeT("deckInfo", {
-            own: created.playerView.deckMetadata.own.deckName,
-            opponent: created.playerView.deckMetadata.opponent.deckName,
+            own: matchDeckName(created.playerView, "own", locale)!,
+            opponent: matchDeckName(created.playerView, "opponent", locale)!,
           })
         : "";
       setNotice(
@@ -314,9 +321,15 @@ export function matchEntry({
     }
   };
 
-  const rejoinAccountPublicGame = async (entry: PublicMatchEntry) => {
+  const rejoinAccountGame = async (
+    entry: Pick<PublicMatchEntry | ApiAccountActiveMatch, "matchId" | "status">,
+  ) => {
     const account = accountSession.account;
-    if (entry.status !== "active" || !account || !accountSession.csrfToken)
+    if (
+      !isAccountMatchStatus(entry.status) ||
+      !account ||
+      !accountSession.csrfToken
+    )
       return;
     const request = requests.begin(
       { kind: "rejoin", matchId: entry.matchId },
@@ -324,7 +337,7 @@ export function matchEntry({
     );
     if (!request) return;
     try {
-      const rejoined = await rejoinAccountPublicMatch({
+      const rejoined = await rejoinAccountMatch({
         matchId: entry.matchId,
         csrfToken: accountSession.csrfToken,
       });
@@ -333,7 +346,11 @@ export function matchEntry({
         setNotice(localizedUserError(rejoined.error));
         return;
       }
-      if (!rejoined.playerView) {
+      const lobby =
+        rejoined.matchStatus !== undefined &&
+        isAccountMatchStatus(rejoined.matchStatus) &&
+        rejoined.matchStatus !== "active";
+      if (!rejoined.playerView && !lobby) {
         setNotice(noticeT("resumeNotActive"));
         return;
       }
@@ -341,7 +358,7 @@ export function matchEntry({
       transitions.openJoined(rejoined, account.displayName);
       setEntryTab("play");
       setActiveMatchWorkspace("game");
-      setNotice(noticeT("gameResumed"));
+      setNotice(lobby ? "" : noticeT("gameResumed"));
       void refreshOpenLanMatches(true);
     } catch {
       if (!request.isCurrent()) return;
@@ -359,7 +376,9 @@ export function matchEntry({
       if (!setupPreferencesReady()) return;
       let deckPayload: Record<string, unknown>;
       try {
-        deckPayload = await deckPairPayload("participant_b", undefined);
+        deckPayload = join.preselectedDecks
+          ? {}
+          : await deckPairPayload("participant_b", undefined);
       } catch {
         if (!request.isCurrent()) return;
         setNotice(noticeT("deckNotReady"));
@@ -410,5 +429,5 @@ export function matchEntry({
     }
   };
 
-  return { createMatch, joinMatch, rejoinAccountPublicGame };
+  return { createMatch, joinMatch, rejoinAccountGame };
 }

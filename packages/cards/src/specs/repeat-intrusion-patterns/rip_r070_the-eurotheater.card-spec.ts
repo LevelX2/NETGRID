@@ -26,12 +26,12 @@ export const cardSpec = {
           { capabilityKey: search, actionLabel: "Ressource im Stack suchen" },
         ],
         rulesText:
-          "A: Suche eine Ressource im Stack, zeige sie der Korp und nimm sie auf die Hand. Mische den Stack. Nur einmal pro Zug.\nZugbeginn: Zahle [1] oder trashe diese Karte.\nNur ein Territorium im Spiel. Installierst du eines, trashe alle älteren. Die Korp kann Territorien nicht trashen.",
+          "A: Suche eine Ressource in deinem Stack. Zeige sie der Korp, nimm sie auf die Hand und mische deinen Stack. Nutze diese Fähigkeit nur einmal pro Zug.\nZahle zu Beginn deines Zuges [1] oder trashe dieses Territorium.\nEs darf nur ein Territorium im Spiel sein. Installierst du ein neues, trashe alle älteren. Die Korp kann keine Territorien trashen.",
       },
       fr: {
         title: "Le théâtre européen",
         rulesText:
-          "A : Cherchez une ressource dans votre pile. Révélez-la, prenez-la en main, puis mélangez votre pile. Une fois par tour.\nAu début de votre tour : Payez [1] ou effacez cette carte.\nUn seul Territoire peut être en jeu. L’installation d’un Territoire efface tous les précédents. La Corpo ne peut pas effacer de Territoires.",
+          "A : Cherchez une ressource dans votre pile. Montrez-la à la Corpo, prenez-la en main, puis mélangez votre pile. N’utilisez cette capacité qu’une fois par tour.\nAu début de votre tour, payez [1] ou effacez ce Territoire.\nUn seul Territoire peut être en jeu. Si vous en installez un, effacez les précédents. La Corpo ne peut pas effacer de Territoires.",
         capabilityText: [
           {
             capabilityKey: search,

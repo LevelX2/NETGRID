@@ -334,6 +334,16 @@ describe("server-owned human match randomness", () => {
           }),
         );
         await joinedLobby;
+        const formatDenied = waitForMessage(socket, "error");
+        socket.send(
+          JSON.stringify({
+            type: "set_lobby_rules_format",
+            payload: { rulesFormatId: "revised_constructed" },
+          }),
+        );
+        expect(await formatDenied).toMatchObject({
+          payload: { code: "bad_message" },
+        });
         const denied = waitForMessage(socket, "error");
         socket.send(
           JSON.stringify({
@@ -350,6 +360,7 @@ describe("server-owned human match randomness", () => {
         });
       }
       expect((await service.loadForTest(matchId))!.startLobby).toMatchObject({
+        rulesFormatId: "unlimited",
         hostReady: false,
         joinerReady: false,
       });
@@ -8301,7 +8312,15 @@ describe("MVP 0.2 multiplayer service", () => {
     assert.ok(accessReconnect.playerView);
     expect(accessReconnect.playerView.run?.phase).toBe("access");
 
-    const encounterMatch = await joinedMatch("mp-enc-1");
+    let barrier: CardInstanceId;
+    const encounterMatch = await joinedMatch(
+      "mp-enc-1",
+      undefined,
+      undefined,
+      (state) => {
+        barrier = prepareCorpOpeningCard(state, 589);
+      },
+    );
     await submit(
       encounterMatch.service,
       encounterMatch.matchId,
@@ -8315,8 +8334,9 @@ describe("MVP 0.2 multiplayer service", () => {
       encounterMatch.corp,
       (action) =>
         action.type === "install_card" &&
-        action.payload?.serverId === "rd" &&
-        action.payload?.placement === "ice",
+        action.payload?.cardId === barrier &&
+        action.payload.serverId === "rd" &&
+        action.payload.placement === "ice",
       "install-ice",
     );
     await submit(
@@ -10019,27 +10039,7 @@ describe("MVP 0.2 multiplayer service", () => {
   });
 
   it("builds V1.5.0 private replay views with timeline checks and redacted export", async () => {
-    const match = await joinedMatch(
-      "v150-private-replay",
-      undefined,
-      undefined,
-      (state) => {
-        const target = Object.values(state.cardInstances).find(
-          (card) =>
-            card.owner === "corp" &&
-            CARD_DEFINITIONS_BY_ID[card.definitionId]?.type === "agenda",
-        );
-        if (!target) throw Error("replay_fixture_agenda_missing");
-        const handSize = state.corp.hq.length;
-        moveCorpCardToHqForTest(state, target.definitionId);
-        while (state.corp.hq.length > handSize) {
-          const extra = state.corp.hq.at(-1)!;
-          removeEverywhereForTest(state, extra);
-          state.corp.rd.push(extra);
-          state.cardInstances[extra]!.zone = { side: "corp", zone: "rd" };
-        }
-      },
-    );
+    const match = await joinedMatchForReplayAccess("v150-private-replay");
     await submit(
       match.service,
       match.matchId,
@@ -10053,7 +10053,8 @@ describe("MVP 0.2 multiplayer service", () => {
       match.corp,
       (action) =>
         action.type === "install_card" &&
-        action.payload?.serverId === "new_remote",
+        action.payload?.cardId === match.agendaId &&
+        action.payload.serverId === "new_remote",
       "v150-install",
     );
     await submit(
@@ -10342,27 +10343,7 @@ describe("MVP 0.2 multiplayer service", () => {
   });
 
   it("classifies V1.5.0 replay event families for access, damage, trace, replacement and special-zone flows", async () => {
-    const accessMatch = await joinedMatch(
-      "v150-family-access",
-      undefined,
-      undefined,
-      (state) => {
-        const target = Object.values(state.cardInstances).find(
-          (card) =>
-            card.owner === "corp" &&
-            CARD_DEFINITIONS_BY_ID[card.definitionId]?.type === "agenda",
-        );
-        if (!target) throw Error("replay_fixture_agenda_missing");
-        const handSize = state.corp.hq.length;
-        moveCorpCardToHqForTest(state, target.definitionId);
-        while (state.corp.hq.length > handSize) {
-          const extra = state.corp.hq.at(-1)!;
-          removeEverywhereForTest(state, extra);
-          state.corp.rd.push(extra);
-          state.cardInstances[extra]!.zone = { side: "corp", zone: "rd" };
-        }
-      },
-    );
+    const accessMatch = await joinedMatchForReplayAccess("v150-family-access");
     await submit(
       accessMatch.service,
       accessMatch.matchId,
@@ -10376,7 +10357,8 @@ describe("MVP 0.2 multiplayer service", () => {
       accessMatch.corp,
       (action) =>
         action.type === "install_card" &&
-        action.payload?.serverId === "new_remote",
+        action.payload?.cardId === accessMatch.agendaId &&
+        action.payload.serverId === "new_remote",
       "v150-family-access-install",
     );
     await submit(
@@ -12437,6 +12419,30 @@ describe("MVP 0.2 multiplayer service", () => {
       ).toBe(true);
       expect(JSON.stringify(hostPayload)).not.toContain("deckHash");
       expect(JSON.stringify(hostPayload)).not.toContain("cardInstances");
+
+      const chatUpdate = waitForMessage(hostSocket, "lobby_update");
+      joinerSocket.send(
+        JSON.stringify({ type: "send_lobby_chat", payload: { text: "Hallo!" } }),
+      );
+      const online = { connected: true, connectionQuality: "online" };
+      expect(messagePayload(await chatUpdate)).toMatchObject({
+        opponentStatus: { connected: true },
+        startLobby: {
+          participants: { player_a: online, player_b: online },
+          chatMessages: [{ text: "Hallo!" }],
+        },
+      });
+      const offlineUpdate = waitForMessage(hostSocket, "lobby_update");
+      joinerSocket.close();
+      expect(messagePayload(await offlineUpdate)).toMatchObject({
+        opponentStatus: { connected: false },
+        startLobby: {
+          participants: {
+            player_a: online,
+            player_b: { connected: false, connectionQuality: "offline" },
+          },
+        },
+      });
     } finally {
       hostSocket.close();
       joinerSocket?.close();
@@ -16645,7 +16651,7 @@ describe("MVP 0.2 multiplayer service", () => {
   });
 
   it("exposes finished public replay REST endpoints with verified full-information frames", async () => {
-    const match = await joinedMatch("v150-replay-rest");
+    const match = await joinedMatchForReplayAccess("v150-replay-rest");
     await submit(
       match.service,
       match.matchId,
@@ -16657,7 +16663,10 @@ describe("MVP 0.2 multiplayer service", () => {
       match.service,
       match.matchId,
       match.corp,
-      (action) => action.type === "install_card",
+      (action) =>
+        action.type === "install_card" &&
+        action.payload?.cardId === match.agendaId &&
+        action.payload.serverId === "new_remote",
       "v150-rest-install",
     );
     await submit(
@@ -17161,6 +17170,23 @@ async function joinedMatch(
     corp,
     runner,
   };
+}
+
+// A rezzable asset opens a movement window before access. Install an agenda
+// instead so every replay scenario reaches the same unprotected R&D access.
+async function joinedMatchForReplayAccess(scenario: string) {
+  let agendaId: CardInstanceId | undefined;
+  const match = await joinedMatch(scenario, undefined, undefined, (state) => {
+    const target = Object.values(state.cardInstances).find(
+      (card) =>
+        card.owner === "corp" &&
+        CARD_DEFINITIONS_BY_ID[card.definitionId]?.type === "agenda",
+    );
+    if (!target) throw Error("replay_fixture_agenda_missing");
+    agendaId = prepareCorpOpeningCard(state, target.definitionId);
+  });
+  if (!agendaId) throw Error("replay_fixture_setup_missing");
+  return { ...match, agendaId };
 }
 
 async function expectLiveWorkerTraceQuote(workers: AiDecisionWorkerPool) {
@@ -18334,6 +18360,22 @@ function putCorpCardOnTopOfRdForTest(
     rezzed: false,
   };
   return id;
+}
+
+// Prepare the opening position before forceSetupComplete records its replay snapshot.
+// Keep the original hand size so installing one card avoids a discard choice.
+function prepareCorpOpeningCard(
+  state: GameState,
+  definitionId: CardDefinitionId,
+): CardInstanceId {
+  const handSize = state.corp.hq.length;
+  const cardId = moveCorpCardToHqForTest(state, definitionId);
+  if (state.corp.hq.length > handSize) {
+    const extra = state.corp.hq.pop()!;
+    state.corp.rd.push(extra);
+    state.cardInstances[extra]!.zone = { side: "corp", zone: "rd" };
+  }
+  return cardId;
 }
 
 function moveCorpCardToHqForTest(

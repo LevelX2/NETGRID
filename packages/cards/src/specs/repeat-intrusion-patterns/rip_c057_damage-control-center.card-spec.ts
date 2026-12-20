@@ -28,7 +28,7 @@ export const cardSpec = {
         capabilityText: [
           {
             capabilityKey: capabilityKey("runner_choose_public_virus_counter"),
-            actionLabel: "Runner einen Virusmarker wählen lassen",
+            actionLabel: "Runner einen Virus-Counter wählen lassen",
           },
           {
             capabilityKey: capabilityKey("corp_install_three_hq_cards"),

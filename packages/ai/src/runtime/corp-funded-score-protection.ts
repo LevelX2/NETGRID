@@ -1882,6 +1882,30 @@ function readCompleteFundedRezQuote(
     )
       return { status: "unknown", reason: "missing_post_rez_run_quote" };
   }
+  if (
+    quote.costKind === "variable" &&
+    quote.variableParameter.kind === "paid_end_the_run_subroutines" &&
+    input.runnerRig.some(
+      (card) =>
+        card.known && conditionalBreakerStrengthModifier(card.definitionId),
+    )
+  ) {
+    const run =
+      quote.context === "installed"
+        ? quote.variableParameter.firstEndTheRunRunQuote
+        : ice.effectiveRunQuote;
+    if (!run?.conditionalIcebreakerStrength)
+      return { status: "unknown", reason: "missing_post_rez_run_quote" };
+    if (
+      run.conditionalIcebreakerStrength.stateVersion !==
+        input.observedAtStateVersion ||
+      run.iceInstanceId !== ice.instanceId ||
+      run.iceDefinitionId !== ice.definitionId ||
+      run.subroutines.filter((routine) => routine.type === "end_the_run")
+        .length !== quote.variableParameter.firstEndTheRunSubroutineCount
+    )
+      return { status: "unknown", reason: "post_rez_run_quote_drift" };
+  }
   const options = fundedRezOptionsForQuote(projectedIce, quote);
   if (!options) {
     return {
@@ -1976,9 +2000,16 @@ function fundedRezOptionsForQuote(
     // certify, while other exact ICE on the same server remain assessable.
     return [];
   }
+  const exactPaidStop =
+    parameter.kind === "paid_end_the_run_subroutines"
+      ? (parameter.firstEndTheRunRunQuote ??
+        (ice.effectiveRunQuote?.conditionalIcebreakerStrength
+          ? ice.effectiveRunQuote
+          : undefined))
+      : undefined;
   if (
     !nonNegativeSafeInteger(definition.strength) ||
-    ice.strength !== definition.strength
+    (!exactPaidStop && ice.strength !== definition.strength)
   ) {
     return undefined;
   }
@@ -1999,11 +2030,18 @@ function fundedRezOptionsForQuote(
           quote.finalCredits,
           parameter.firstEndTheRunSubroutineCount,
           parameter.additionalCreditsPerSubroutine,
-        )
+        ) ||
+      (exactPaidStop !== undefined &&
+        (exactPaidStop.iceInstanceId !== ice.instanceId ||
+          exactPaidStop.iceDefinitionId !== definition.id ||
+          !nonNegativeSafeInteger(exactPaidStop.effectiveStrength) ||
+          exactPaidStop.subroutines.filter(
+            (routine) => routine.type === "end_the_run",
+          ).length !== parameter.firstEndTheRunSubroutineCount))
     ) {
       return undefined;
     }
-    const effectiveRunQuote: VisibleEffectiveIceRunQuote = {
+    const effectiveRunQuote: VisibleEffectiveIceRunQuote = exactPaidStop ?? {
       iceInstanceId: ice.instanceId,
       iceDefinitionId: definition.id,
       effectiveStrength: definition.strength,

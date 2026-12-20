@@ -1,7 +1,7 @@
 import type { Side, VisibleCard } from "@netgrid/shared";
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { useFittedHandStyle } from "./card-row-fit";
-import { bindPhoneCardRow } from "./card-row-drag";
+import { bindTouchCardRow } from "./card-row-drag";
 
 import type { ActionContext } from "../../app/action-board-ui";
 import type {
@@ -63,7 +63,7 @@ export function ActiveHandCards({
   const rowFor = useBoardCardRows(view.own.gripOrHq, true);
   const { cards: hand, dragProps } = rowFor("hand", view.own.gripOrHq);
   const phoneRow = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => bindPhoneCardRow(phoneRow.current), [phone]);
+  useLayoutEffect(() => bindTouchCardRow(phoneRow.current), [phone]);
   const phoneStyle = useFittedHandStyle(
     phoneRow,
     handCardsStyle,

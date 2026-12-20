@@ -21,6 +21,7 @@ export function corpGenericDefensePriorityClass(
           signal.phase === "resolve_root_to_hq" ||
           signal.phase === "resolve_maintenance_pair_strain_repair" ||
           signal.phase === "resolve_global_ice_strain" ||
+          signal.phase === "resolve_successful_run_grip_shuffle" ||
           signal.phase === "resolve_start_subtype_strain_repair" ||
           signal.phase === "resolve_corp_maintenance" ||
           signal.phase === "resolve_ice_reserve" ||

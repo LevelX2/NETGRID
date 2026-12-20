@@ -62,6 +62,24 @@ const joined: ApiServerMessage = {
   payload: { matchId: "match-test", side: "runner" },
 };
 
+it("retries network interruptions but never takes over a replaced session", () => {
+  for (const replaced of [false, true]) {
+    const { socket, connection } = fixture();
+    socket.open();
+    socket.receive(joined);
+    if (replaced)
+      socket.receive({
+        type: "error",
+        payload: { code: "reconnected_elsewhere" },
+      });
+    socket.close();
+    expect(connection.canRetry()).toBe(!replaced);
+  }
+  const local = fixture();
+  local.connection.close();
+  expect(local.connection.canRetry()).toBe(false);
+});
+
 it("accepts only chat for a joined, chat-enabled current player socket", () => {
   const { socket, connection, options } = fixture();
   socket.open();

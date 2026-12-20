@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Piratage d’investigation",
         rulesText:
-          "Piratez un fort secondaire. Lorsque vous rencontrez une glace AP ou accédez à une Embuscade pendant ce piratage, gagnez [2] pour chaque ressource Cyberpunk Média ou Rockerboy que vous avez en jeu.",
+          "Effectuez un piratage contre un fort secondaire. Lorsque vous rencontrez une glace AP ou accédez à une Embuscade pendant ce piratage, gagnez [2] pour chaque ressource Cyberpunk Médias ou Rockerboy que vous avez en jeu.",
       },
     },
   },

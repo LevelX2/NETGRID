@@ -10,7 +10,7 @@ import {
   User,
 } from "lucide-react";
 import { useTranslations } from "use-intl/react";
-import { AppBrand, ConnectionBadge, type ConnectionState } from "./AppShell";
+import { AppBrand, ConnectionStatus, type ConnectionState } from "./AppShell";
 import { AppRuntimeStatus } from "./AppRuntimeStatus";
 import { LobbyScreen, type LobbyScreenProps } from "../match-start/LobbyScreen";
 import { matchStartLobbyBlocksSetup } from "../../app/match-start";
@@ -27,6 +27,7 @@ const tabs = [
 ] as const;
 export type EntryTab = (typeof tabs)[number][0];
 export function StartScreen({
+  reportCsrf,
   practiceStatus,
   entryTab,
   onTab,
@@ -47,6 +48,7 @@ export function StartScreen({
   notice,
   panels,
 }: {
+  reportCsrf?: string | undefined;
   practiceStatus?: ReactNode;
   entryTab: EntryTab;
   onTab: (tab: EntryTab) => void;
@@ -85,15 +87,14 @@ export function StartScreen({
           <AppBrand {...brand} />
           <div className="topbarMeta">
             <AppRuntimeStatus statusLabel={statusLabel} />
-            {statusText && (
-              <ConnectionBadge
-                text={statusText}
-                state={badgeState ?? connection}
-              />
-            )}
           </div>
         </div>
         {practiceStatus}
+        <ConnectionStatus
+          text={statusText}
+          state={badgeState ?? connection}
+          reportOptions={{ csrf: reportCsrf, area: blocked ? "lobby" : entryTab }}
+        />
       </header>
       <div className="setup v07Entry" data-testid="setup-screen">
         <nav

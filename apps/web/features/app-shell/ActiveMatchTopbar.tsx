@@ -19,12 +19,12 @@ import { useTranslations } from "use-intl/react";
 import {
   ActiveMatchWorkspaceNav,
   AppBrand,
-  ConnectionBadge,
+  ConnectionStatus,
   type ActiveMatchWorkspace,
   type ConnectionState,
 } from "./AppShell";
 import { AppRuntimeStatus } from "./AppRuntimeStatus";
-import { ReportIssue, type ReportOptions } from "./ReportIssue";
+import type { ReportOptions } from "./ReportIssue";
 import { nextChronicleWidth, type ChronicleWidth } from "../chronicle/chronicle-width";
 
 type PendingUndoState =
@@ -82,7 +82,7 @@ export function ActiveMatchTopbar({
   onCloseHumanAiAdvice,
 }: {
   practiceStatus?: import("react").ReactNode;
-  reportOptions?: ReportOptions;
+  reportOptions: Omit<ReportOptions, "area">;
   hidden: boolean;
   topbarRef: RefObject<HTMLElement | null>;
   appName: string;
@@ -163,7 +163,6 @@ export function ActiveMatchTopbar({
         />
         <div className="topbarMeta">
           <AppRuntimeStatus statusLabel={appStatusLabel} />
-          <ConnectionBadge text={statusText} state={badgeState ?? connection} />
         </div>
       </div>
       {practiceStatus}
@@ -173,7 +172,6 @@ export function ActiveMatchTopbar({
       />
       {activeMatchIsGame ? (
         <div className="toolbar">
-          {reportOptions && <ReportIssue {...reportOptions} compact />}
           <button
             className={`button iconOnly topbarUndoToggle ${undoPanelOpen ? "active" : ""} ${pendingUndo ? "attention" : ""}`}
             onClick={onToggleUndoPanel}
@@ -210,6 +208,7 @@ export function ActiveMatchTopbar({
             <button
               className="button"
               onClick={onReconnect}
+              data-manual-reconnect
               disabled={!canReconnect}
               title={t("reconnect")}
               type="button"
@@ -297,6 +296,11 @@ export function ActiveMatchTopbar({
           </button>
         </div>
       ) : null}
+      <ConnectionStatus
+        text={statusText}
+        state={badgeState ?? connection}
+        reportOptions={{ ...reportOptions, area: workspace }}
+      />
       {humanAiAdvice || humanAiAdviceError || humanAiAdviceLoading ? (
         <div className="humanAiAdviceOverlay" role="presentation">
           <section

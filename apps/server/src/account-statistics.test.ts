@@ -656,6 +656,18 @@ describe("AccountMatchStatisticsService participant binding", () => {
         accountId: account.accountId,
         bindingSource: "authenticated_create",
       });
+      for (const matchId of ["match_in_other_database", "another_match"]) {
+        await statistics.bindAuthenticatedParticipant({
+          matchId,
+          participantSlot: "player_b",
+          accountId: account.accountId,
+          bindingSource: "authenticated_join",
+        });
+      }
+      await statistics.releaseLobbyJoiner("match_in_other_database");
+      expect(await statistics.bindingsForMatch("another_match")).toMatchObject([
+        { accountId: account.accountId, participantSlot: "player_b" },
+      ]);
       expect(
         await statistics.bindingsForMatch("match_in_other_database"),
       ).toEqual([

@@ -19,7 +19,7 @@ export const cardSpec = {
       fr: {
         title: "Maison des constructions de Madame Rousseau",
         rulesText:
-          "[0]: Lancez un dé. Lien de base X, où X est le résultat du dé. N’utilisez cette capacité qu’une fois par tentative de Trace. Gagnez [1] chaque fois que vous utilisez avec succès la Maison des constructions de Madame Rousseau pour éviter une Trace. N’utilisez qu’une seule carte de Lien de base par tentative de Trace vous visant.",
+          "[0] : Lancez un dé. Le résultat du dé fixe votre Lien de base. N’utilisez cette capacité qu’une fois par tentative de Trace. Gagnez [1] chaque fois que vous utilisez avec succès la Maison des constructions de Madame Rousseau pour éviter une Trace. N’utilisez qu’une seule carte de Lien de base par tentative de Trace vous visant.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("roll_base_link_per_trace"),
@@ -30,7 +30,7 @@ export const cardSpec = {
       de: {
         title: "Madame Rousseaus Haus der Konstrukte",
         rulesText:
-          "[0]: Wirf einen Würfel. Basis-Link X, wobei X das Würfelergebnis ist. Nutze diese Fähigkeit nur einmal pro Trace-Versuch. Erhalte [1], wenn du mit dieser Karte erfolgreich einem Trace entgehst. Verwende bei jedem Trace-Versuch gegen dich nur eine Basis-Link-Karte.",
+          "[0]: Wirf einen Würfel. Das Würfelergebnis ist dein Basis-Link. Nutze diese Fähigkeit nur einmal pro Trace-Versuch. Erhalte [1], wenn du mit dieser Karte erfolgreich einem Trace entgehst. Verwende bei jedem Trace-Versuch gegen dich nur eine Basis-Link-Karte.",
         capabilityText: [
           { capabilityKey: base, actionLabel: "Für den Basis-Link würfeln" },
         ],

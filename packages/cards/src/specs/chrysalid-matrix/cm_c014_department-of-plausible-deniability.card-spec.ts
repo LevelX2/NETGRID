@@ -16,12 +16,12 @@ export const cardSpec = {
       fr: {
         title: "Service des démentis plausibles",
         rulesText:
-          "Lorsque le Runner est sur le point de vous donner de la mauvaise publicité, vous pouvez rezzer cette carte pour [1] au lieu de [3].\n[1], effacez un Sysop rezzé: Prévenez 1 point de mauvaise publicité que le Runner est sur le point de vous donner.\nA, [1]: Cherchez une mise à niveau dans les Archives, montrez-la au Runner et placez-la dans le HQ.",
+          "Lorsque le Runner est sur le point de vous donner de la Mauvaise publicité, vous pouvez rezzer cette carte pour [1] au lieu de [3].\n[1], effacez un Sysop rezzé : Prévenez 1 point de Mauvaise publicité que le Runner est sur le point de vous donner.\nA, [1] : Cherchez une mise à niveau dans les Archives, montrez-la au Runner et placez-la dans le HQ.",
       },
       de: {
         title: "Abteilung für glaubhafte Dementis",
         rulesText:
-          "Will der Runner dir schlechte Publicity geben, darfst du jetzt für [1] statt [3] rezzen.\n[1], trashe einen gerezzten Sysop: Verhindere 1 Punkt davon.\nA, [1]: Suche im Archiv ein Upgrade, zeige es dem Runner und nimm es ins HQ.",
+          "Wenn der Runner dir schlechte Publicity geben würde, darfst du diese Karte für [1] statt [3] rezzen.\n[1], trashe einen gerezzten Sysop: Verhindere 1 Punkt schlechte Publicity, den der Runner dir gerade geben würde.\nA, [1]: Suche im Archiv ein Upgrade, zeige es dem Runner und nimm es ins HQ.",
       },
     },
   },

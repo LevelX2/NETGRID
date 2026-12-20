@@ -84,14 +84,14 @@ for (const locale of ["de", "en", "fr"] as const)
         {
           de: "Reservierte Aktion für einen Run",
           en: "Used the reserved action for a run",
-          fr: "Action réservée utilisée pour une intrusion",
+          fr: "Action réservée utilisée pour un piratage",
         }[locale],
       );
       expect(html).toContain(
         {
           de: "kostenlos getrasht",
           en: "at no cost",
-          fr: "détruite gratuitement",
+          fr: "effacée gratuitement",
         }[locale],
       );
       expect(html).toContain("Scorched Earth");

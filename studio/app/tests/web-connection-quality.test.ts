@@ -256,7 +256,13 @@ async function fixture(t: TestContext, basicDesign = false) {
     rmSync(directory, { recursive: true });
   });
   await start(true);
-  browser = await firefox.launch({ headless: true });
+  browser = await firefox.launch({
+    headless: true,
+    firefoxUserPrefs: {
+      "media.volume_scale": "0.0",
+      "media.autoplay.default": 5,
+    },
+  });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
@@ -2002,6 +2008,7 @@ test("Prüfungen zählen Empfehlungen separat und übernehmen erst nach Bestäti
               setId,
               id: "card:mw-c16",
               title: "Früheres Rack",
+              definitionId: 657,
               number: "MW-C16",
               facts: {
                 rules: "Beziehe zwei Credits.",
@@ -2079,9 +2086,16 @@ test("Prüfungen zählen Empfehlungen separat und übernehmen erst nach Bestäti
     name: "Früheres Rack (MW-C16)",
     exact: true,
   });
-  await expect(rack).toHaveCount(2);
+  await expect(page.locator(".review-rule-text")).toHaveText([
+    "Beziehe zwei Credits.",
+    "Ziehe eine Karte.",
+    "Kehre zurück.",
+  ]);
+  await expect(rack).toHaveCount(3);
   await expect(
-    page.getByRole("button", { name: "Rückweg (MW-R04)", exact: true }),
+    page
+      .locator(".review-rule")
+      .getByRole("button", { name: "Rückweg (MW-R04)", exact: true }),
   ).toBeVisible();
   await expect(page.locator("#main")).toContainText("MW-C160 ist unbekannt.");
   await expect(
@@ -2096,9 +2110,9 @@ test("Prüfungen zählen Empfehlungen separat und übernehmen erst nach Bestäti
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByText("Belege", { exact: true }).click();
-  await expect(rack).toHaveCount(3);
+  await expect(rack).toHaveCount(4);
   await expect(
-    page.getByRole("button", { name: "Wirbel (C015)" }),
+    page.locator(".review-rule").getByRole("button", { name: "Wirbel (C015)" }),
   ).toBeVisible();
   await expect(page.locator("#main")).toContainText(
     "MW-R0400, 166, MW-C16xyz.",
@@ -2128,12 +2142,27 @@ test("Prüfungen zählen Empfehlungen separat und übernehmen erst nach Bestäti
   await page.getByRole("button", { name: "Wieder öffnen" }).click();
   await expect(count).toHaveText("1 offen");
   await page.locator("#review-status").selectOption("open");
+  let imageLoads = 0;
+  await page.route("**/api/review-card/**", (route) => {
+    imageLoads++;
+    assert.equal(
+      new URL(route.request().url()).pathname,
+      "/api/review-card/test/657.webp",
+    );
+    return route.fulfill({ status: 404 });
+  });
   const edited = {
     category: "Lohnt sich der Preis?",
     affectedCards:
       "Früheres Rack (MW-C16), Rückweg (MW-R04) und Vorabzugang (110)",
     observation: "Die beiden Karten kosten zusammen drei Credits.",
     evidence: "Sie lassen sich früh spielen. Vergleichswert (110).",
+    comparison: "Wirbel (C015) kostet zwei Credits weniger.",
+    options: [
+      "Den Preis erhöhen.",
+      "Den Ertrag begrenzen.",
+      "Den Preis beibehalten.",
+    ],
     recommendation: "Teste beide im ersten Zug.",
   };
   Object.assign(row, { edited });
@@ -2141,17 +2170,39 @@ test("Prüfungen zählen Empfehlungen separat und übernehmen erst nach Bestäti
   await page.reload();
   await page.getByText(edited.category, { exact: true }).click();
   await expect(page.locator(".review-section h4")).toHaveText([
-    "Worum geht es?",
-    "Betroffene Karten",
-    "Warum ist das wichtig?",
+    "Einschätzung",
+    "Begründung",
+    "Vergleich",
+    "Möglichkeiten",
     "Empfehlung",
+    "Betroffene Karten",
   ]);
-  await expect(page.locator(".review-section").nth(1)).toHaveText(
-    "Betroffene Karten" + edited.affectedCards,
+  await expect(page.locator(".review-section ol li")).toHaveText(
+    edited.options,
   );
-  await expect(page.locator(".review-section .review-card-link")).toHaveCount(
-    3,
-  );
+  await expect(
+    page
+      .locator(".review-section")
+      .nth(2)
+      .getByRole("button", { name: "Wirbel (C015)" }),
+  ).toBeVisible();
+  const rules = page.locator(".review-rule");
+  await expect(rules.locator(".review-rule-text")).toHaveText([
+    "Beziehe zwei Credits.",
+    "Ziehe eine Karte.",
+    "Beispiel.",
+    "Kehre zurück.",
+  ]);
+  await expect(rules.first()).toBeVisible();
+  assert.equal(imageLoads, 0);
+  await rules
+    .first()
+    .getByRole("button", { name: "Früheres Rack (MW-C16)" })
+    .click();
+  await expect(preview).toContainText("Das deutsche Kartenbild konnte");
+  await expect(preview).toContainText("Beziehe zwei Credits.");
+  assert.equal(imageLoads, 1);
+  await page.keyboard.press("Escape");
   await expect(page.getByText(edited.evidence, { exact: true })).toBeVisible();
   await page.getByText("Ursprünglicher Befund", { exact: true }).click();
   await expect(page.getByText(/MW-C160 ist unbekannt/)).toBeVisible();

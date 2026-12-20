@@ -315,6 +315,9 @@ export function resolveEngineWindow(
       "successful_run.corp_root_to_hq" ||
     context.input.playerView.pendingChoice?.source ===
       "successful_run.corp_ice_strain" ||
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "classic.indiscriminate_response_team:",
+    ) ||
     context.input.playerView.pendingChoice?.source ===
       "corp_start.subtype_strain_repair" ||
     context.input.playerView.pendingChoice?.source ===

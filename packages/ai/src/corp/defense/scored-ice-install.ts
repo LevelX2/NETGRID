@@ -114,15 +114,11 @@ export function selectScoredHqIceInstall(
   options: readonly Extract<ScoredIceInstallSelection, { kind: "install" }>[],
   avoidMandatoryDeckout = false,
 ): Extract<ScoredIceInstallSelection, { kind: "install" }> | undefined {
-  const existing = options.filter((o) => o.serverId !== "new_remote"),
-    serverIds = [...new Set(existing.map((o) => o.serverId))];
-  const needs = currentScoredAgendaServerDefenseNeeds(
-    input,
-    sourceId,
-    serverIds,
-  );
-  const selected = existing
-    .filter((o) => needs.get(o.serverId)!.numerator > 0)
+  // This is a scored install choice, not a mandatory free rez. First
+  // establish which live offers can provide independently proven protection.
+  // An unknown path has no comparable improvement, not zero agenda exposure.
+  const possibleProgress = options
+    .filter((option) => option.serverId !== "new_remote")
     .map((option) => ({
       option,
       route: scoredIceInstallProtection(input, sourceId, option),
@@ -138,7 +134,12 @@ export function selectScoredHqIceInstall(
           (entry.route.before.knowledge === "known" &&
             !entry.route.before.fundedProtection &&
             entry.route.after.minimumSatisfyingProtection !== undefined)),
-    )
+    );
+  const needs = currentScoredAgendaServerDefenseNeeds(input, sourceId, [
+    ...new Set(possibleProgress.map(({ option }) => option.serverId)),
+  ]);
+  const selected = possibleProgress
+    .filter(({ option }) => needs.get(option.serverId)!.numerator > 0)
     .sort(
       (a, b) =>
         Number(b.route.effect !== "no_progress") -
@@ -204,7 +205,7 @@ export function corpScoredIceInstallDefenseSignals(
       evidenceCode:
         selection.kind === "install"
           ? "corp_scored_ice_install_current_agenda_exposure"
-          : "corp_scored_ice_install_declines_without_current_agenda_exposure",
+          : "corp_scored_ice_install_declines_without_proved_protective_route",
       choiceResolution: {
         kind: "scored_ice_install",
         choiceId: choice.choiceId,

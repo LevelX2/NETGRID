@@ -1,4 +1,11 @@
-import type { ApiAiPacingMode } from "@netgrid/shared";
+import {
+  CARD_SCALE_PERCENT_MIN,
+  CARD_SCALE_PERCENT_MAX,
+  CARD_SCALE_PERCENT_STEP,
+  HAND_SCALE_PERCENT_MIN,
+  TOOLTIP_SCALE_PERCENT_MIN,
+  type ApiAiPacingMode,
+} from "@netgrid/shared";
 import { isAppLocale, type AppLocale } from "../../i18n/locale";
 
 export const CARD_TOOLTIP_HOVER_DELAY_OPTIONS = [
@@ -8,9 +15,13 @@ export const CARD_TOOLTIP_HOVER_OPEN_DELAY_MS = 1000;
 export const CARD_TOOLTIP_HOVER_CLOSE_DELAY_MS = 120;
 export const CARD_TOOLTIP_OUTSIDE_CARD_CLICK_CLOSE_DELAY_MS = 450;
 export const CARD_TOOLTIP_PIN_EVENT = "netgrid:card-tooltip-pin";
-export const CARD_SCALE_PERCENT_MIN = 50;
-export const CARD_SCALE_PERCENT_MAX = 170;
-export const CARD_SCALE_PERCENT_STEP = 5;
+export {
+  CARD_SCALE_PERCENT_MIN,
+  CARD_SCALE_PERCENT_MAX,
+  CARD_SCALE_PERCENT_STEP,
+  HAND_SCALE_PERCENT_MIN,
+  TOOLTIP_SCALE_PERCENT_MIN,
+};
 export const CARD_SCALE_DEFAULT_PERCENT = 100;
 export const CARD_TOOLTIP_SCALE_DEFAULT_PERCENT = 135;
 export const CUE_AUTO_DISMISS_MIN_MS = 1000;

@@ -159,6 +159,7 @@ it.each(["de", "en", "fr"] as const)(
               namespace: "Board.hosted",
             });
             expect(board).toContain(label("spareParts", { count: 2 }));
+            expect(board.match(/data-reserve-card="true"/g)).toHaveLength(2);
           }
         }
         state = nextReserveTurn(state);

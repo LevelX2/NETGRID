@@ -40,6 +40,8 @@ export type LocaleText = {
 };
 export type Finding = {
   affectedCards?: string;
+  comparison?: string;
+  options?: string[];
   severity: "critical" | "major" | "minor" | "idea";
   category: string;
   observation: string;

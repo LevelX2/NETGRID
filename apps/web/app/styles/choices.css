@@ -298,6 +298,93 @@
   display: none;
 }
 
+.amountActions {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--primary-border);
+  border-radius: 8px;
+  background: var(--section-bg);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.amountHeading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.amountHeading:empty {
+  display: none;
+}
+
+.amountHeading .costChips {
+  flex: none;
+}
+
+.runActionBar.amountRunChoice,
+.amountButtons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(28px, 1fr));
+  gap: 4px;
+}
+
+.amountRunChoice > :is(strong, .runChoiceHint) {
+  grid-column: 1 / -1;
+}
+
+.amountRunChoice .runActionButton {
+  display: flex;
+  padding: 4px 2px;
+  justify-content: center;
+}
+
+.amountRunChoice .runActionButton > svg {
+  display: none;
+}
+
+.amountButtons[data-priced] {
+  grid-template-columns: repeat(auto-fit, minmax(54px, 1fr));
+}
+
+.amountButtons .amountButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 4px 2px;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.amountButton > svg,
+.amountButton > .actionTargetServerIcon {
+  display: none;
+}
+
+.amountButton .costChips {
+  margin: 0;
+}
+
+.amountButton .actionButtonLabel {
+  flex: none;
+  text-align: center;
+  overflow-wrap: normal;
+}
+
+.amountButton:is(:hover, :focus-visible):enabled {
+  background: var(--button-hover-bg);
+  color: var(--text);
+  border-color: var(--runner);
+}
+
 .genericChoicePanel {
   display: grid;
   gap: 12px;

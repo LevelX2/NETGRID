@@ -16,9 +16,28 @@ export function isHandDiscardChoice(
   );
 }
 
+export function cardSearchZone(
+  choice: NonNullable<PlayerView["pendingChoice"]>,
+): "stack" | "heap" | "rd" | undefined {
+  // Recall selects one definition per title, not a particular stack copy.
+  if (choice.presentationKey === "runner_stack_recall") return "stack";
+  if (choice.kind !== "select_cards") return undefined;
+  if (
+    choice.presentationKey === "corp_paid_rd_maintenance_search" ||
+    choice.presentationKey === "corp_upgrade_exchange"
+  )
+    return "rd";
+  if (choice.cardSearchPresentation)
+    return choice.cardSearchPresentation.sourceZone;
+  if (choice.stackSearchResolution || choice.source.includes("search_stack"))
+    return "stack";
+  return undefined;
+}
+
 export function shouldUseCardChoicePanel(
   choice: NonNullable<PlayerView["pendingChoice"]>,
 ): boolean {
+  if (cardSearchZone(choice)) return true;
   if (choice.kind !== "select_cards" || isHandDiscardChoice(choice))
     return false;
   if (cardChoiceIsReadonlyPrivateLook(choice)) return true;
@@ -28,12 +47,6 @@ export function shouldUseCardChoicePanel(
   )
     return true;
   if (isHiddenZoneReadableCardChoiceSource(choice.source)) return true;
-  if (
-    choice.cardSearchPresentation ||
-    choice.stackSearchResolution ||
-    choice.source.includes("search_stack")
-  )
-    return true;
   if (choice.options.some((option) => option.card)) return true;
   const minSelections = Math.max(0, Math.floor(choice.minSelections));
   const maxSelections = Math.max(
@@ -68,16 +81,22 @@ export function isDataFortReclamationRezChoice(
 export function cardChoiceUsesReadableCards(
   choice: NonNullable<PlayerView["pendingChoice"]>,
 ): boolean {
+  if (cardSearchZone(choice)) return true;
   return (
     choice.kind === "select_cards" &&
     Boolean(
       cardChoiceIsReadonlyPrivateLook(choice) ||
-      choice.cardSearchPresentation ||
-      choice.stackSearchResolution ||
-      choice.source.includes("search_stack") ||
       isHiddenZoneReadableCardChoiceSource(choice.source) ||
       choice.options.some((option) => option.card),
     )
+  );
+}
+
+export function isRevealedStackProgramReview(
+  choice: NonNullable<PlayerView["pendingChoice"]>,
+): boolean {
+  return choice.source.startsWith(
+    "p3_38.revealed_stack_program_install_corp_review:",
   );
 }
 
@@ -92,7 +111,7 @@ export function cardChoiceIsReadonlyPrivateLook(
       choice.source === "runner_start.private_inspection_stack_view" ||
       choice.source === "runner_start.private_inspection_rd_view" ||
       choice.source.startsWith("p3_33.private_look:") ||
-      choice.source.startsWith("p3_38.mystery_box_corp_review:") ||
+      isRevealedStackProgramReview(choice) ||
       choice.source.startsWith(
         "card_implementation.agenda_purge_runner_review:",
       )

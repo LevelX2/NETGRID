@@ -232,6 +232,8 @@ describe("event-window card names follow the card language", () => {
               expect(markup).toContain(
                 `<p class="accessRevealStatus">${expected}</p>`,
               );
+              if (actionType === "steal_agenda")
+                expect(markup).toContain(messages[locale].Actions.access.confirmAgenda);
               expect(reveal.card?.title).toBe(titles[637].en);
             }
           }

@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Umleiter",
         rulesText:
-          "[1]: Brich eine Code-Gate- oder Wall-Subroutine.\n\n[2]: Brich eine Sentry-Subroutine.\n\n[1]: +1 Stärke.\n\nUmleiter darf nur Credits aus Tarnquellen verwenden.",
+          "[1]: Brich eine Code-Gate- oder Wall-Subroutine.\n\n[2]: Brich eine Sentry-Subroutine.\n\n[1]: +1 Stärke.\n\nUmleiter darf nur Credits von Karten mit Tarnung verwenden.",
       },
       fr: {
         title: "Redirecteur",

@@ -1663,6 +1663,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
         "trigger",
         "optional",
         "creditCost",
+        "creditCostBasis",
         "amount",
         "visibility",
       ]),
@@ -1672,6 +1673,8 @@ export function assertCardSpecContract(spec: CardSpec): void {
       identity.side !== "corp" ||
       reward.availability !== "corp_installed" ||
       reward.trigger !== "first_own_root_basic_advance_per_fort" ||
+      (reward.creditCostBasis !== "fixed" &&
+        reward.creditCostBasis !== "per_active_copy_in_fort") ||
       reward.optional !== true ||
       reward.visibility !== "public" ||
       !Number.isSafeInteger(reward.creditCost) ||

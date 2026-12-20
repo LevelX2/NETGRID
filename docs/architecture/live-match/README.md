@@ -106,6 +106,23 @@ sie wieder senken. Auch eine über HTTP erhaltene aktuelle Sicht erfüllt
 diesen Nachweis. Bestätigungscallbacks bleiben an die absendende Verbindung
 und deren Sitzungsrevision gebunden.
 
+## Verbindung in Lobby und Partie
+
+Bei jedem `lobby_update` ermittelt der Server den Verbindungsstatus beider
+Plätze aus den aktuell offenen WebSockets. Die SQLite-Sitzungsdaten bilden
+diese kurzlebige Information nicht zuverlässig ab. Das gilt auch für Updates
+nach Chatnachrichten und Änderungen der Bereitschaft. Die Zuordnung läuft
+über die interne Seitenzuweisung, auch vor der öffentlichen Seitenauslosung.
+
+Nach einem Transportabbruch öffnet der nächste Klick im sichtbaren Fenster
+oder die Rückkehr des Netzwerks den WebSocket der aktuellen Sitzung neu.
+Der Client wartet auf die Bestätigung und die aktuelle Sicht. Er wiederholt
+keine Spielaktion. Bei einer Übernahme durch ein anderes Fenster
+(`reconnected_elsewhere` oder Schließcode 4000), einer abgewiesenen Anmeldung
+oder einem absichtlichen Schließen entfällt dieser automatische Versuch.
+„Wieder verbinden“ verwendet in der Lobby und im Spiel die manuelle
+Sitzungswiederherstellung.
+
 ## Privater Chat während einer Partie
 
 Bei einer aktiven Partie mit zwei menschlichen Spielern setzt der Server
@@ -174,8 +191,33 @@ für dieses Match. Die Rückkehr zum Startbildschirm öffnet „Spiel“ mit dem
 ausgewählten Reiter „Match erstellen“.
 
 Dieser Weg verwendet die vorhandenen Match-Zugangsdaten im Browser.
-Die kontogebundene Wiederaufnahme erfasst aktive öffentliche Spiele mit
-eigener Teilnehmerbindung.
+Für angemeldete Spieler liefert `GET /api/account/active-matches` öffentliche
+und private Lobbys sowie laufende Partien mit eigener Kontobindung.
+`ACCOUNT_MATCH_STATUSES` führt die erlaubten Wartezustände, die Startbereitschaft,
+den Countdown und das laufende Spiel. Die Liste enthält
+nur Match-ID, Modus, Status, Sichtbarkeit, Anzeigenamen und Änderungszeit.
+Beim Fortsetzen über `POST /api/account/matches/:id/rejoin` prüft der Server
+die Kontobindung und den belegten Spielerplatz unter der Match-Sperre.
+Er erneuert nur dessen Sitzung und liefert den aktuellen Lobby- oder
+Spielstand. Hat die Partie inzwischen begonnen, öffnet sich das Spielfeld. Private Partien bleiben aus der öffentlichen Liste und dem
+Zuschauerzugang ausgeschlossen.
+
+Beim Beitritt prüft der Server die Einladung und die Decks und bindet das
+Konto vor dem Speichern an den freien Platz. Verlässt der Mitspieler die
+Lobby vor Spielbeginn, entfernt der Server unter derselben Match-Sperre
+die Zuordnung von `player_b` für diese Partie. Der Gastgeber behält seinen
+Platz. Über dieselbe Einladung kann ein anderes Konto beitreten. Ein
+Verbindungsabbruch allein gibt den Platz nicht frei. Nach dem Spielstart
+bleiben die Kontobindungen bestehen.
+
+Ein privater Einladungslink bleibt beim Wiedereinstieg gültig. Fehlt er
+im Browser, kann der Gastgeber einer wartenden privaten Lobby mit freiem
+Platz über `POST /api/matches/:id/renew-invitation` einen neuen anfordern.
+Der Server prüft die Gastgebersitzung unter der Match-Sperre. Er widerruft
+die bisherige Einladung und speichert den Prüfwert der neuen Einladung
+im selben Schreibvorgang. Nur die Antwort an den Gastgeber enthält den
+neuen Link (`Cache-Control: no-store`). Die Sitzung des Gastgebers bleibt
+unverändert.
 
 ## Fehler beim lokalen Speichern der Wiederaufnahme
 

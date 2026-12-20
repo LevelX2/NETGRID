@@ -26,6 +26,7 @@ export async function fetchJoinCardPool(
   fetcher: typeof fetch = fetch,
 ): Promise<{
   lobbyOptions?: LobbyOptions;
+  preselectedDecks?: boolean;
   cardPool: ApiMatchCardPool;
   rulesFormatId: RulesFormatId;
 }> {
@@ -75,6 +76,9 @@ export async function fetchJoinCardPool(
     throw new JoinCardPoolError("invalid_lobby_options");
   return {
     cardPool: pool,
+    ...("preselectedDecks" in payload && payload.preselectedDecks === true
+      ? { preselectedDecks: true }
+      : {}),
     rulesFormatId: payload.rulesFormatId,
     ...(lobbyOptions ? { lobbyOptions } : {}),
   };

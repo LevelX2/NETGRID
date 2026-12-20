@@ -95,7 +95,7 @@ const subtypeLabels = {
   code_gate: ["Code Gate", "Code Gate"],
   wall: ["Wall", "Wall"],
   killer: ["Killer", "Killer"],
-  "base link": ["Basisverbindung", "Base Link"],
+  "base link": ["Basis-Link", "Base Link"],
   stealth: [germanMessages.Cards.classification.subtype.stealth, "Stealth"],
   cybernetics: ["Kybernetik", "Cybernetics"],
   deck: ["Deck", "Deck"],
@@ -274,6 +274,18 @@ for (const source of catalog) {
     // Keep the complete, unabridged loss-condition reminder in the standard
     // agenda window, without shrinking the type below the published minimum.
     if (cardId === 1101) geometry.rules.lineHeight = 1.05;
+    // Keep the full German conditions in the standard rule windows.
+    if (
+      locale === "de" &&
+      ["RIP-C048", "RIP-C050", "RIP-C074", "RIP-C075"].includes(
+        source.collectorNumber,
+      )
+    ) {
+      geometry.rules.fontFamily = '"Arial Narrow",Arial,sans-serif';
+      geometry.rules.lineHeight = 1.04;
+    }
+    if (locale === "de" && source.collectorNumber === "RIP-C025")
+      geometry.rules.lineHeight = 1.06;
     return {
       id: `${printingId}-${locale}`,
       locale,

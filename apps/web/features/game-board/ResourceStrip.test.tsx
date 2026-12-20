@@ -159,6 +159,45 @@ function renderTurn(
 }
 
 it.each(["corp", "runner"] as const)(
+  "uses the assigned %s deck name and only names AI opponents",
+  (side) => {
+    const state = createGameAfterSetup({ seed: "deck-icons" });
+    const view = buildMatchPlayerOffer(getPlayerView(state, side));
+    const metadata = view.deckMetadata!;
+    const personalName = "Mein Deck " + "Ä".repeat(110);
+    metadata.own.deckName = personalName;
+    metadata.opponent.deckName = "Aufgelöstes Zufallsdeck";
+    const renderIcons = (aiControlled: boolean) => {
+      const props = {
+        view,
+        deckIconId: "Power" as const,
+        agendaPointsToWin: view.agendaPointsToWin,
+        scoreAreaCards: [],
+        scoreAreaOpen: false,
+        scoreAreaHighlighted: false,
+        onToggleScoreArea: () => {},
+      };
+      return renderToStaticMarkup(
+        <IntlProvider locale="de" messages={de} timeZone="UTC">
+          <PlayerPanel {...props} title="Du" />
+          <OpponentPanel {...props} aiControlled={aiControlled} />
+        </IntlProvider>,
+      );
+    };
+    const human = renderIcons(false);
+    expect(human).toContain(`aria-label="${personalName}"`);
+    expect(human).not.toContain(metadata.opponent.deckName);
+    expect(renderIcons(true)).toContain(
+      `aria-label="${metadata.opponent.deckName}"`,
+    );
+    delete view.deckMetadata;
+    const anonymous = renderIcons(true);
+    expect(anonymous.match(/data-deck-icon=/g)).toHaveLength(2);
+    expect(anonymous).not.toContain("matchDeckIcon");
+  },
+);
+
+it.each(["corp", "runner"] as const)(
   "marks the Runner tag count in the %s view until the last tag is removed",
   (side) => {
     const state = createGameAfterSetup({ seed: "bar-runner-tags" });

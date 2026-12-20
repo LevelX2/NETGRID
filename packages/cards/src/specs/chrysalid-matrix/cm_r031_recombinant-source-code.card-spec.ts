@@ -15,7 +15,7 @@ export const cardSpec = {
       fr: {
         title: "Code source recombinant",
         rulesText:
-          "Désinstallez deux de vos programmes installés et mélangez-les à votre pile. Cherchez ensuite un programme dans votre pile et gagnez [2], utilisables uniquement pour installer ce programme. Installez-le si vous le pouvez ; sinon, mélangez-le à votre pile. Mélangez ensuite votre pile. Rendez à la banque la part non dépensée des [2].",
+          "Désinstallez deux de vos programmes installés et mélangez-les à votre pile. Cherchez ensuite un programme dans votre pile et gagnez [2], utilisables uniquement pour installer ce programme. Installez-le si vous le pouvez. Sinon, mélangez-le à votre pile. Mélangez ensuite votre pile. Rendez à la banque la part non dépensée des [2].",
       },
       de: {
         title: "Rekombinanter Quellcode",

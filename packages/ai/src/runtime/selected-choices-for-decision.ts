@@ -147,6 +147,7 @@ import { selectedDefenseRootToHq } from "../corp/defense/root-to-hq";
 import { selectedCorpMaintenancePairStrainRepair } from "../corp/defense/maintenance-pair-strain-repair";
 import { selectedCorpStartSubtypeStrainRepair } from "../corp/defense/start-subtype-strain-repair";
 import { selectedCorpSuccessfulRunIceStrain } from "../corp/defense/successful-run-ice-strain";
+import { corpGripShufflePrefix, selectedCorpSuccessfulRunGripShuffle } from "../corp/defense/successful-run-grip-shuffle";
 import { selectedDefenseRezSubtype } from "../corp/defense/rez-subtype";
 import { selectedDefenseIceRezPayment } from "../corp/defense/ice-rez-payment";
 import { parseRunnerProgramInstallMemoryContinuation } from "@netgrid/engine";
@@ -1527,6 +1528,11 @@ export function selectedChoicesForDecision(
       selectedCorpSuccessfulRunIceStrain(input, action, currentPortfolio),
       "resident_corp_successful_run_ice_strain",
     );
+  if (input.side === "corp" && choice.source.startsWith(corpGripShufflePrefix))
+    return resolved(
+      selectedCorpSuccessfulRunGripShuffle(input, action, currentPortfolio),
+      "resident_corp_successful_run_grip_shuffle",
+    );
   if (input.side === "corp" && choice.source === "corp.maintenance_pair_strain_repair")
     return resolved(selectedCorpMaintenancePairStrainRepair(input, action, currentPortfolio), "resident_corp_maintenance_pair_strain_repair");
   if (
@@ -2009,7 +2015,7 @@ export function selectedChoicesForDecision(
       throw unresolvedChoiceFailure(
         input,
         action,
-        "Resolve Runner run-start ordering only from the exact current rule window and a complete canonical pure self-trash source profile.",
+        "Resolve Runner run-start ordering only from the exact current rule window and complete canonical order-equivalent source profiles.",
       );
     }
     return resolved([selectedOptionId], "runner_run_start_order");

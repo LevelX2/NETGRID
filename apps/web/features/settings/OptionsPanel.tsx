@@ -10,13 +10,11 @@ import {
   LayoutDashboard,
   Layers,
   Settings2,
-  Clipboard,
   Image,
   Keyboard,
   Moon,
   SlidersHorizontal,
   Sun,
-  Trash2,
   Volume2,
   ZoomIn,
 } from "lucide-react";
@@ -26,7 +24,6 @@ import { useRef, useState } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import type { PlayerView } from "../../lib/presented-player-view";
 
-import type { SessionInfo } from "../../app/session-recovery";
 import { APP_LOCALES, normalizeAppLocale } from "../../i18n/locale";
 import { LocaleSelect } from "../../i18n/LocaleSelect";
 import type {
@@ -34,12 +31,13 @@ import type {
   CuePositionPreset,
 } from "../../app/action-board-ui";
 import { NETGRID_BUILD_INFO } from "../../lib/app-build-info";
-import { reconnectUrlForSession } from "../../lib/session-url";
 import { formatAppDateTime } from "../../i18n/format";
 import {
   CARD_TOOLTIP_HOVER_DELAY_OPTIONS,
   CARD_SCALE_PERCENT_MAX,
   CARD_SCALE_PERCENT_MIN,
+  HAND_SCALE_PERCENT_MIN,
+  TOOLTIP_SCALE_PERCENT_MIN,
   CARD_SCALE_PERCENT_STEP,
   CUE_AUTO_DISMISS_MAX_MS,
   CUE_AUTO_DISMISS_MIN_MS,
@@ -65,10 +63,8 @@ import {
   type HandPlacement,
 } from "./settings-model";
 import { useAiDetailInformationSetting } from "./ai-detail-information-setting";
-import { ReportIssue, type ReportOptions } from "../app-shell/ReportIssue";
 
 export function OptionsPanel({
-  reportOptions,
   actionCueAutoDismissMs,
   actionCueDisplayMode,
   actionCuesEnabled,
@@ -109,7 +105,6 @@ export function OptionsPanel({
   cuePosition,
   aiPacingMode,
   modal = false,
-  session = null,
   matchView,
   onActionCueAutoDismissMs,
   onActionCueDisplayMode,
@@ -146,11 +141,8 @@ export function OptionsPanel({
   onColorScheme,
   onCuePosition,
   onAiPacingMode,
-  onCopyReconnectLink,
-  onDiscardLocalSession,
 }: {
   actionCueAutoDismissMs: CueAutoDismissMs;
-  reportOptions?: ReportOptions;
   actionCueDisplayMode: CueDisplayMode;
   actionCuesEnabled: boolean;
   automaticEffectCuesEnabled: boolean;
@@ -190,7 +182,6 @@ export function OptionsPanel({
   cuePosition: CuePositionPreference;
   aiPacingMode: AiPacingMode;
   modal?: boolean;
-  session?: SessionInfo | null;
   matchView?: Pick<PlayerView, "traceRulesProfile">;
   onActionCueAutoDismissMs(value: CueAutoDismissMs): void;
   onActionCueDisplayMode(value: CueDisplayMode): void;
@@ -227,8 +218,6 @@ export function OptionsPanel({
   onColorScheme(value: ColorScheme): void;
   onCuePosition(value: CuePositionPreference): void;
   onAiPacingMode(value: AiPacingMode): void;
-  onCopyReconnectLink?: (() => void) | undefined;
-  onDiscardLocalSession?: (() => void) | undefined;
 }) {
   const t = useTranslations("Settings");
   const profile = useProfileStorage();
@@ -546,14 +535,9 @@ export function OptionsPanel({
         )}
         {activeTab === "system" && (
           <>
-            {session && (
-              <section className="optionGroup sessionGroup">
-                <SessionAccessSettings
-                  session={session}
-                  onCopyReconnectLink={onCopyReconnectLink}
-                  onDiscardLocalSession={onDiscardLocalSession}
-                />
-                {matchView && <MatchRulesSettings view={matchView} />}
+            {matchView && (
+              <section className="optionGroup matchRulesGroup">
+                <MatchRulesSettings view={matchView} />
               </section>
             )}
             <section className="optionGroup">
@@ -576,7 +560,6 @@ export function OptionsPanel({
             </section>
             <section className="optionGroup">
               <BuildInfoSettings />
-              {reportOptions && <ReportIssue {...reportOptions} />}
             </section>
           </>
         )}
@@ -598,7 +581,7 @@ function MatchRulesSettings({
     classic_blind_corp_ties: startT("trace.classicCorpTies"),
   };
   return (
-    <div className="sessionAccessSettings">
+    <div className="matchRulesSettings">
       <span className="settingsTitle">{startT("traceRule")}</span>
       <p>
         {view.traceRulesProfile
@@ -645,61 +628,6 @@ function BuildInfoSettings() {
           <dd>{sourceDate}</dd>
         </div>
       </dl>
-    </div>
-  );
-}
-
-function SessionAccessSettings({
-  session,
-  onCopyReconnectLink,
-  onDiscardLocalSession,
-}: {
-  session: SessionInfo;
-  onCopyReconnectLink?: (() => void) | undefined;
-  onDiscardLocalSession?: (() => void) | undefined;
-}) {
-  const t = useTranslations("Settings.session");
-  const reconnectUrl = reconnectUrlForSession(session);
-  return (
-    <div className="sessionAccessSettings">
-      <div>
-        <h3>{t("title")}</h3>
-        <span className="meta">{t("subtitle")}</span>
-      </div>
-      <div className="sessionAccessLink">
-        <label>
-          {t("reconnectLink")}
-          <input
-            value={reconnectUrl}
-            readOnly
-            aria-label={t("reconnectLink")}
-          />
-        </label>
-        <button
-          className="button"
-          onClick={onCopyReconnectLink}
-          type="button"
-          disabled={!onCopyReconnectLink || !session.reconnectToken}
-        >
-          <Clipboard size={15} />
-          {t("copy")}
-        </button>
-      </div>
-      <p className="settingsHelp">
-        {t("help", { side: session.side === "runner" ? "Runner" : t("corp") })}
-      </p>
-      <div className="sessionDangerRow">
-        <button
-          className="button dangerButton"
-          onClick={onDiscardLocalSession}
-          type="button"
-          disabled={!onDiscardLocalSession}
-        >
-          <Trash2 size={15} />
-          {t("discard")}
-        </button>
-        <span className="settingsHelp">{t("discardHelp")}</span>
-      </div>
     </div>
   );
 }
@@ -1109,7 +1037,7 @@ function CardSizeSettings({
       <CardSizeSliderRow
         label={t("tooltip")}
         value={tooltipPercent}
-        min={CARD_SCALE_PERCENT_MIN}
+        min={TOOLTIP_SCALE_PERCENT_MIN}
         max={CARD_SCALE_PERCENT_MAX}
         onChange={onTooltipPercent}
       />
@@ -1118,7 +1046,7 @@ function CardSizeSettings({
         zone="handPercent"
         label={t("hand")}
         value={handPercent}
-        min={CARD_SCALE_PERCENT_MIN}
+        min={HAND_SCALE_PERCENT_MIN}
         max={CARD_SCALE_PERCENT_MAX}
         onChange={onHandPercent}
       />

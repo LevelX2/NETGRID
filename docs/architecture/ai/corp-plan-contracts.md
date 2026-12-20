@@ -959,6 +959,16 @@ Grundaktionskosten, den noch unverbrauchten Fortanlass und aktive Quellen
 beziehungsweise exakte aktuelle Rez-Vorbereitungen. Score vergleicht vollständige
 Abschlüsse einschließlich unabhängiger Kopienzahlungen und vorheriger Rezkosten;
 der günstigere finanzierte Abschluss bleibt vor einer bloß kürzeren Linie.
+Die Engine liefert in `corp-basic-advance-plan-v2` für jede Quelle
+`creditsByActiveCopies` mit dem Preis bei einer bis zur maximalen Anzahl
+aktiver Kopien derselben Definition. Score bestimmt die Zahl aus den
+bereits aktiven Kopien und den für diesen Weg geplanten Rezzes. Auch eine
+Kopie, deren Angebot abgelehnt wird, zählt für die anderen Zahlungen mit.
+Score, Ambush und Economy verwenden im Zahlungsfenster das aktuelle Angebot.
+Während der Entscheidung liefert die Quote nur noch die Preise der nächsten
+Grundaktionen. Kann Score die Agenda damit im selben Zug günstiger werten,
+verzichtet er auf den teureren Zusatzmarker. Fehlen dafür Aktionen, bleibt
+die Beschleunigung verfügbar.
 Quellenändernde Präfixe dürfen die Quote nicht weiterverwenden. Fehlende oder
 veraltete Quotes für vorhandene Markerquellen scheitern sichtbar. Installieren,
 Rezzen und Entwickeln werden an jedem echten Zustand mit aktuellen LegalActions
@@ -3417,7 +3427,13 @@ gemeinsamen Quellen-, Preis-, Ganzfort- und Rez-Domainlesern. Die vorhandene
 Schutzbewertung berücksichtigt öffentliche Breaker und Vorbereitung, aktuelle
 Mittel, zusätzliche Rezkosten und die neu abgeleiteten ICE-Schichten.
 Finanzierbarer Fortschritt, aktueller Agenda-Verlustbedarf und wirksamer Schutz
-gehen technischen Preis-/ID-Gleichständen voraus. Ein explizit quotierter
+gehen technischen Preis-/ID-Gleichständen voraus. Bei der optionalen Installation
+wird der exakte Agenda-Verlustbedarf nur für tatsächlich vergleichbare, mit
+Schutzfortschritt oder gebundener Mindestfinanzierung belegte Routen verlangt.
+Eine offene Installationswirkung, etwa bei einer möglichen verdeckten
+Breaker-Suche mitten im Run, bleibt offen und ist kein Vergleichswert von null.
+Ohne solche Route darf Defense die genau dafür angebotene Null-Auswahl
+binden. Der Pflichtnachweis für eine gebundene Gratis-Rez bleibt unverändert. Ein explizit quotierter
 Mindestfinanzierungsbedarf darf Aufbau begründen, behauptet aber keinen bereits
 finanzierten Schutz. Fehlende Bindungen scheitern sichtbar; eine unvollständige
 Projektion wird nicht durch billigstes ICE ersetzt. Die eigenständige
@@ -8312,3 +8328,22 @@ Ziehersatz und Pflichtbruttoreserve. Der nativ ausgewählte Handkopf reicht
 Quotes werden positiv durch den DTO-Leser übernommen und aus nummerierten
 Matchangeboten entfernt. Der allgemeine Dispositionstest hält eine echte
 Tag-Fähigkeit weiterhin im Punish-Owner.
+
+### Gebundener Grip-Tausch nach erfolgreichem Run
+
+Defense beurteilt das optionale native Fenster für den Grip-Tausch vor dem
+Zugriff. Die Wirkung ändert weder die Zahl der Handkarten noch verhindert sie
+den Zugriff. Entscheidend für einen Einsatz ist eine unmittelbar belegte
+eigene Sichtung einer vorbereiteten Hand, nicht verdeckte Runner-Information
+oder eine vermutete bessere Ziehung. Ohne aktuellen Beleg einer Störung wird
+die ausdrückliche Verzichtsoption gewählt. Das ist keine Auffangaktion bei
+fehlenden Regeln: Fenster, Quelle, Run, Variante, Action und StateVersion
+müssen vollständig und aktuell gebunden sein. Nach einer zwischenzeitlichen
+Änderung oder einem bereits ausgeführten Tausch wird kein alter Handbeleg
+wiederverwendet.
+
+Die beste bezahlte ETR-Variante einer variabel rezzbaren installierten
+ICE-Schicht verwendet bei bedingter Brecherstärke die native Projektion dieser
+einen bezahlten Variante. Ohne den passenden Frische-, ICE- und Rig-Nachweis
+bleibt ihre Wirkung unbekannt. Die Projektion behauptet keine beliebige
+andere Rez-Variante oder eine bereits finanzierte Zahlung.

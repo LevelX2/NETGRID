@@ -16,12 +16,12 @@ export const cardSpec = {
       de: {
         title: "Konzentrische Mauern",
         rulesText:
-          "→ Runende.\nJe RIP-Marker auf Icebreakern: +1 solche Subroutine.\nNach der Begegnung: Lege 1 RIP-Marker auf jeden hier benutzten Icebreaker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
+          "→ Beende den Run.\nFür jeden RIP-Marker auf Icebreakern hat dieses ICE eine weitere Kopie dieser Subroutine.\nNach der Begegnung erhält jeder hier eingesetzte Icebreaker 1 RIP-Marker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
       },
       fr: {
         title: "Murs concentriques",
         rulesText:
-          "→ Mettez fin au piratage.\n+1 copie de cette routine par pion RIP sur les brise-glaces du Runner.\nAprès la rencontre, placez 1 pion RIP sur chaque brise-glace utilisé contre cette glace.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+          "→ Mettez fin au piratage.\nCette glace gagne une copie de cette routine par pion RIP sur les brise-glaces du Runner.\nAprès la rencontre, placez 1 pion RIP sur chaque brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
       },
     },
   },

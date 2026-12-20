@@ -97,12 +97,20 @@ und `approve_basic_design_card` die Übergabe zusammen mit dem Folgeauftrag in
 derselben Transaktion. Der ursprüngliche Prüfbericht bleibt an seine
 Kartenfassung gebunden.
 
-Neue Setberichte ergänzen jedes Finding um `affectedCards`. Zusammen mit
-`observation`, `evidence` und `recommendation` ergibt sich die vierteilige
-Anzeige. Nur die Arbeitsansicht ergänzt redaktionelle Fassungen aus
+Neue Setberichte enthalten pro Befund `affectedCards`, `comparison` und
+`options`. Die geordnete Liste enthält drei Alternativen, bei eindeutigen
+Korrekturen bleibt sie leer. `observation` enthält das Urteil, `evidence`
+die Begründung. Nur `recommendation` enthält die zur Übergabe bestimmte
+Maßnahme samt Begründung. Die Arbeitsansicht ergänzt redaktionelle Fassungen aus
 `review-edits.json` neben der lokalen Datenbank. Die Zuordnung läuft über
 die vollständige Empfehlungskennung. Maßgeblich für diese Kennung, das
 Urteil, die Belege und den Verlauf bleibt der unveränderte Originalbericht.
+
+In der Prüfungsansicht stammen Werte und Regeltexte aus der gebundenen
+Katalogabfrage. Erst der Bilddialog lädt über
+`/api/review-card/<edition>/<definitionId>.webp` den deutschen Druck.
+Der Server liest Bildmanifest und WebP aus demselben Git-Stand wie die
+Karte und prüft die Druckkennung. Entwürfe erhalten kein Druckbild.
 
 Der Browser fordert mit `X-Studio-View: workspace` offene Arbeit und
 Archivzähler an. `/api/archive` liefert die angeforderte Seite.

@@ -2,6 +2,7 @@ import { createHash, createPrivateKey, sign } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
+import type { ApiIssueArea } from "@netgrid/shared";
 import { SERVER_BUILD_INFO } from "./server-build-info";
 
 const repo = "LevelX2/NETGRID";
@@ -19,12 +20,29 @@ type Result =
   | { status: "published" | "duplicate"; number: number }
   | { status: "limit" | "unconfirmed" | "invalid" };
 
+const issueAreas: Record<ApiIssueArea, string> = {
+  play: "Spielvorbereitung",
+  lobby: "Lobby",
+  game: "Aktives Spiel",
+  games: "Öffentliche Spiele",
+  catalog: "Kartenkatalog",
+  decks: "Deck-Editor",
+  recent: "Meine Spiele",
+  options: "Optionen",
+  account: "Profil",
+};
+
+function isIssueArea(value: unknown): value is ApiIssueArea {
+  return typeof value === "string" && Object.hasOwn(issueAreas, value);
+}
+
 function manualInput(data: unknown) {
   if (!data || typeof data !== "object") return;
-  const { text, confirmed, webBuild, stateVersion, matchVersion } =
+  const { text, confirmed, area, webBuild, stateVersion, matchVersion } =
     data as Record<string, unknown>;
   if (
     confirmed !== true ||
+    !isIssueArea(area) ||
     typeof text !== "string" ||
     text.trim().length < 10 ||
     text.length > 1600 ||
@@ -42,7 +60,9 @@ function manualInput(data: unknown) {
   return {
     text: text.trim(),
     details:
-      "Web build " +
+      "Bereich · " +
+      issueAreas[area] +
+      " · Web build " +
       webBuild +
       (match
         ? " · match version " +

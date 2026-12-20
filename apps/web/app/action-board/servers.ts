@@ -57,6 +57,7 @@ export function localizedServerDisplayLabel(
   locale: AppLocale,
 ): string {
   if (locale === "de") return serverDisplayLabel(serverIdOrLabel);
+  if (locale === "fr" && /^(hq|QG)$/i.test(serverIdOrLabel)) return "QG";
   if (serverIdOrLabel === "hq" || serverIdOrLabel === "HQ") return "HQ";
   const central = /^(rd|r&d|f&e|archiv(?:es?)?)(-root)?$/i.exec(
     serverIdOrLabel,
@@ -68,7 +69,7 @@ export function localizedServerDisplayLabel(
   }
   if (serverIdOrLabel === "new_remote")
     return actionPresentationText(locale, "serverNewRemote");
-  const remote = /^r(\d+)$/.exec(serverIdOrLabel);
+  const remote = /^(?:r|Remote )(\d+)$/.exec(serverIdOrLabel);
   if (remote?.[1])
     return actionPresentationText(locale, "serverRemote", {
       number: remote[1],

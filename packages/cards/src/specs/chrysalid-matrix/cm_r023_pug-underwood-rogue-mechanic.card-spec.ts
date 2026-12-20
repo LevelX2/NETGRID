@@ -22,7 +22,7 @@ export const cardSpec = {
       fr: {
         title: "Pug Underwood, mécanicien franc-tireur",
         rulesText:
-          "[1]: Gagnez une action utilisable uniquement pour installer du matériel. N’utilisez cette capacité que pendant votre tour et une seule fois par tour.\nUne seule carte unique de chaque titre peut être en jeu. S’il en existe plusieurs exemplaires, effacez-les tous sauf un.",
+          "[1] : Gagnez une action utilisable uniquement pour installer du matériel. N’utilisez cette capacité que pendant votre tour et une seule fois par tour.\nUn seul exemplaire de chaque carte unique peut être en jeu. Effacez les exemplaires en trop.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("paid_hardware_install_action"),
@@ -39,7 +39,7 @@ export const cardSpec = {
           },
         ],
         rulesText:
-          "[1]: Erhalte eine Aktion, die du nur zur Installation von Hardware nutzen darfst. Nutze diese Fähigkeit nur in deinem Zug und nur einmal pro Zug.\nEs darf jeweils nur eine einzigartige Karte desselben Namens im Spiel sein. Sind mehrere im Spiel, trashe alle bis auf eine.",
+          "[1]: Erhalte eine Aktion, die du nur zur Installation von Hardware nutzen darfst. Nutze diese Fähigkeit nur in deinem Zug und nur einmal pro Zug.\nJede einzigartige Karte darf nur einmal im Spiel sein. Trashe alle Kopien bis auf eine.",
       },
     },
   },

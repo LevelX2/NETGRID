@@ -53,7 +53,7 @@ it.each(
       {
         de: "Im letzten Korp-Zug erzielte Agendapunkte: 4. Erhaltene Credits: 12",
         en: "Agenda points scored last Corp turn: 4. Credits gained: 12",
-        fr: "points de projet marqués au dernier tour de la Corpo : 4. Crédits gagnés : 12",
+        fr: "points d’Agenda marqués au dernier tour de la Corpo : 4. Crédits gagnés : 12",
       }[locale],
     );
   },

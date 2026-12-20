@@ -37,7 +37,6 @@ export function matchLifecycle({
   feedback,
   transitions,
   session,
-  lobby,
   payload,
   closeSocket,
   setConnection,
@@ -46,7 +45,6 @@ export function matchLifecycle({
   setDismissedResultKey,
   selectStartTab,
   setEntryTab,
-  setOptionsDialogOpen,
   setConfirmationDialog,
   updateLocalAiPacingMode,
   presentMatchStartLogo,
@@ -58,7 +56,6 @@ export function matchLifecycle({
   feedback: MatchFeedback;
   transitions: MatchTransitions;
   session: SessionInfo | null;
-  lobby: LobbyClientPayload | null;
   payload: ClientPayload | null;
   closeSocket: () => void;
   setConnection: (state: "offline") => void;
@@ -67,7 +64,6 @@ export function matchLifecycle({
   setDismissedResultKey: (key: null) => void;
   selectStartTab: (tab: "host" | "resume") => void;
   setEntryTab: (tab: "play") => void;
-  setOptionsDialogOpen: (value: boolean) => void;
   setConfirmationDialog: (dialog: ConfirmationDialogRequest) => void;
   updateLocalAiPacingMode: (mode: "manual") => void;
   presentMatchStartLogo: (id: string) => void;
@@ -87,6 +83,24 @@ export function matchLifecycle({
     session !== null &&
     binding.session === session &&
     sessionState.isCurrent(binding);
+  function completeLobbyCancellation() {
+    const { view } = sessionState.getSnapshot();
+    if (
+      !isCurrentSession() ||
+      view?.matchStatus !== "cancelled" ||
+      "playerView" in view
+    )
+      return;
+    returnToMatchCreation();
+    setNotice(
+      noticeT(
+        view.lifecycleResult && view.lifecycleResult.actorSide !== view.side
+          ? "hostCancelledLobby"
+          : "lobbyCancelled",
+      ),
+    );
+    return view;
+  }
   function applyRemotePayload(remotePayload: MatchView) {
     if (!session || !isCurrentSession()) return false;
     if (
@@ -109,6 +123,7 @@ export function matchLifecycle({
       previousView.matchId === remotePayload.matchId
     )
       presentMatchStartLogo(remotePayload.matchId);
+    if (completeLobbyCancellation()) return true;
     if (currentView) {
       storage.update(session, currentView);
       refreshRecentSession();
@@ -171,6 +186,11 @@ export function matchLifecycle({
         { side: session.side, sessionToken: session.sessionToken },
       );
     } catch {
+      // The server broadcasts the committed cancellation before replying over HTTP.
+      if (action === "cancel") {
+        const confirmed = completeLobbyCancellation();
+        if (confirmed) return confirmed;
+      }
       if (isCurrentSession()) setNotice(noticeT(failure));
       return;
     }
@@ -182,7 +202,8 @@ export function matchLifecycle({
     if (applyRemotePayload(result.actorPayload)) return result.actorPayload;
   }
   const cancelMatchLifecycle = async () => {
-    if (!(await finish("cancel", "matchCancelFailed"))) return;
+    const actor = await finish("cancel", "matchCancelFailed");
+    if (!actor || !("playerView" in actor)) return;
     setNotice(
       noticeT(isAiVsAiMatch ? "simulationCancelled" : "matchCancelled"),
     );
@@ -203,9 +224,8 @@ export function matchLifecycle({
       playerSlotForSide(view.startLobby, view.side) !== "player_a"
     )
       return false;
-    await cancelMatchLifecycle();
-    const current = sessionState.getSnapshot().view;
-    return current?.matchId === matchId && current.matchStatus === "cancelled";
+    const actor = await finish("cancel", "matchCancelFailed");
+    return actor?.matchStatus === "cancelled";
   }
 
   const leaveMatchLifecycle = async () => {
@@ -331,18 +351,6 @@ export function matchLifecycle({
     );
   };
 
-  const returnToSetupFromLobby = () => {
-    if (!session || !lobby) {
-      leaveMatch();
-      setEntryTab("play");
-      return;
-    }
-    const isHost = lobby.startLobby
-      ? playerSlotForSide(lobby.startLobby, lobby.side) === "player_a"
-      : true;
-    if (isHost) void cancelMatchLifecycle();
-    else void leaveMatchLifecycle();
-  };
   const clearMatchView = () => {
     closeSocket();
     setSession(null);
@@ -377,10 +385,36 @@ export function matchLifecycle({
     selectStartTab("resume");
   };
 
-  const copyJoinLink = async () => {
-    if (!session?.joinUrl) return;
-    const copied = await copyTextToClipboard(session.joinUrl);
-    setNotice(noticeT(copied ? "joinLinkCopied" : "copyFailed"));
+  const renewJoinLink = async (): Promise<string | undefined> => {
+    if (!session || session.joinUrl || !isCurrentSession()) return;
+    setNotice("");
+    try {
+      const result = await postJson<
+        { joinUrl: string } | { error: ApiUserErrorPayload }
+      >(`/api/matches/${encodeURIComponent(session.matchId)}/renew-invitation`, {
+        side: session.side,
+        sessionToken: session.sessionToken,
+      });
+      if (
+        !isCurrentSession() ||
+        sessionState.getSnapshot().view?.matchStatus !== "pending"
+      )
+        return;
+      if ("error" in result) {
+        setNotice(localizedUserError(result.error));
+        return;
+      }
+      return result.joinUrl;
+    } catch {
+      if (isCurrentSession()) setNotice(noticeT("renewJoinLinkFailed"));
+    }
+  };
+
+  const copyJoinLink = async (url: string) => {
+    if (!isCurrentSession()) return;
+    const copied = await copyTextToClipboard(url);
+    if (isCurrentSession())
+      setNotice(noticeT(copied ? "joinLinkCopied" : "copyFailed"));
   };
 
   const copyReconnectLink = async () => {
@@ -389,29 +423,17 @@ export function matchLifecycle({
     setNotice(noticeT(copied ? "reconnectLinkCopied" : "copyFailed"));
   };
 
-  const discardLocalActiveSession = () => {
-    setConfirmationDialog({
-      title: noticeT("discardSessionTitle"),
-      message: noticeT("discardSessionMessage"),
-      confirmLabel: noticeT("discardSessionConfirm"),
-      tone: "danger",
-      onConfirm: () => {
-        setOptionsDialogOpen(false);
-        leaveMatch();
-      },
-    });
-  };
   return {
     startNextSeriesGame,
     cancelMatchLifecycle,
+    completeLobbyCancellation,
     cancelPracticeLobby,
     leaveMatchLifecycle,
     recreateMatch,
     leaveMatch,
-    returnToSetupFromLobby,
     copyJoinLink,
+    renewJoinLink,
     copyReconnectLink,
-    discardLocalActiveSession,
     returnToStartFromGame,
     requestForfeitMatch,
     requestCancelSimulation,

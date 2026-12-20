@@ -198,6 +198,104 @@ describe("Runner start-of-turn order choice", () => {
     expect(action).toEqual(actionBefore);
   });
 
+  it.each([0, 1])(
+    "orders actual Kelp and Mateo effects with %i hosted bit",
+    (hosted) => {
+      const kelp = 1055;
+      const mateo = 1064;
+      const runnerDeck = {
+        ...ONR_V1_9_9_RUNNER_DECK,
+        cards: [
+          ...ONR_V1_9_9_RUNNER_DECK.cards.filter(
+            (card) => card.id !== kelp && card.id !== mateo,
+          ),
+          { id: kelp, quantity: 1 },
+          { id: mateo, quantity: 1 },
+        ],
+      };
+      let state = toRunnerTurn(
+        createGameAfterSetup({
+          seed: "kelp-mateo-start-order",
+          runnerDeck,
+          corpDeck: ONR_V1_9_9_CORP_DECK,
+        }),
+      );
+      state.runner.credits = 15;
+      function install(id: number) {
+        const source = moveRunnerCardToGrip(state, id);
+        state = apply(
+          state,
+          "runner",
+          (a) => a.type === "install_card" && a.source === source,
+        );
+        return source;
+      }
+      const source = install(kelp);
+      const income = install(mateo);
+      state.cardInstances[source]!.counters = { bit: hosted };
+      const pending = toRunnerTurn(
+        apply(state, "runner", (a) => a.type === "end_turn"),
+      );
+      const input = buildAiDecisionInput(pending, "runner", {
+        difficulty: "hard",
+        ownDeckSnapshot: {
+          deckSnapshotId: runnerDeck.id,
+          side: "runner",
+          cards: runnerDeck.cards.map(({ id, quantity }) => ({
+            cardId: id,
+            quantity,
+          })),
+        },
+      });
+      const choice = input.playerView.pendingChoice!;
+      expect(choice.source).toBe("runner_start.order:" + pending.stateVersion);
+      expect(choice.options.map((x) => x.value)).toEqual(
+        expect.arrayContaining([source, income]),
+      );
+      const decision = chooseAiAction(input);
+      expect(decision.actionId).toBe(
+        currentOffer(input, "resolve_choice", undefined, choice.choiceId)
+          .actionId,
+      );
+      expect(
+        decision.decisionDebug?.planFirstDecision?.executionOrigin,
+      ).toMatchObject({
+        rootPlanInstanceId: "rules",
+        leafPlanInstanceId: "rules.window_resolution",
+        windowKind: "mandatory_choice",
+        stateVersion: pending.stateVersion,
+      });
+      if (!hosted)
+        expect(decision.selectedChoices?.selectedOptionIds).toEqual([
+          `source_${income}`,
+        ]);
+      if (!decision.actionId || !decision.selectedChoices)
+        throw Error("missing order decision");
+      const result = applyAction(pending, {
+        matchId: pending.matchId,
+        side: "runner",
+        actionId: decision.actionId,
+        clientKnownStateVersion: pending.stateVersion,
+        selectedChoices: decision.selectedChoices,
+      });
+      if (!result.ok) throw Error(result.error.code);
+      expect(result.state.cardInstances[source]?.counters?.bit ?? 0).toBe(
+        1 - hosted,
+      );
+      expect(result.state.runner.credits - pending.runner.credits).toBe(
+        1 + hosted,
+      );
+      const replay = replayEvents(
+        pending,
+        result.state.eventLog.slice(pending.eventLog.length),
+      );
+      expect(replay).toMatchObject({
+        ok: true,
+        actualFinalStateHash: hashGameState(result.state),
+      });
+    },
+  );
+
   it("settles an accessed agenda before due hosted credits in the native start window", () => {
     const runnerDeck = {
       ...ONR_V1_9_9_RUNNER_DECK,
@@ -262,7 +360,12 @@ describe("Runner start-of-turn order choice", () => {
     );
     expect(choice.source).toBe("runner_start.order:" + state.stateVersion);
     expect(input.legalActions).toHaveLength(1);
-    const resolve = currentOffer(input, "resolve_choice", undefined, choice.choiceId);
+    const resolve = currentOffer(
+      input,
+      "resolve_choice",
+      undefined,
+      choice.choiceId,
+    );
     expect(choice.options.map((option) => option.value)).toEqual(
       expect.arrayContaining([agendaId, resourceId]),
     );

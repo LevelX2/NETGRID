@@ -34,6 +34,14 @@ export type ApiMatchMode =
 export type ApiPublicMatchStatus = "open" | "active" | "finished";
 
 export type ApiPublicMatchListEntry = {
+  lobbyRules?: {
+    rulesFormatId: import("./rules-format").RulesFormatId;
+    playerClock: ApiPlayerClockConfig;
+    traceRulesProfile: TraceRulesProfile;
+    agendaPointsToWin: number;
+    countdownSeconds?: 3 | 5 | 10;
+    preselectedDecks: boolean;
+  };
   lobbyOptions?: import("./lobby-options").LobbyOptions;
   matchId: string;
   status: ApiPublicMatchStatus;
@@ -168,6 +176,17 @@ export type ApiGameResultSummary = {
 
 export type ApiPlayerIdentityKind = "account" | "guest" | "ai";
 
+export type ApiIssueArea =
+  | "play"
+  | "lobby"
+  | "game"
+  | "games"
+  | "catalog"
+  | "decks"
+  | "recent"
+  | "options"
+  | "account";
+
 export type ApiAccountStatisticsOutcome = "win" | "loss" | "draw" | "abandoned";
 export type ApiAccountStatisticsFinishKind =
   | "regular"
@@ -266,10 +285,34 @@ export type ApiAdminInvitation = {
 
 export type ApiInvitationAction = "block" | "unblock" | "delete";
 
-export type ApiAccountActivePublicMatchIds = {
-  schemaVersion: "netgrid-account-active-public-match-ids-v1";
+export const ACCOUNT_MATCH_STATUSES = [
+  "pending",
+  "waiting_for_runner",
+  "waiting_for_corp",
+  "waiting_for_joiner_decks",
+  "ready_check",
+  "countdown",
+  "active",
+] as const satisfies readonly ApiMatchStatus[];
+
+export function isAccountMatchStatus(
+  status: string,
+): status is (typeof ACCOUNT_MATCH_STATUSES)[number] {
+  return ACCOUNT_MATCH_STATUSES.some((value) => value === status);
+}
+
+export type ApiAccountActiveMatch = Pick<
+  ApiPublicMatchListEntry,
+  "matchId" | "matchMode" | "participantNames" | "updatedAt"
+> & {
+  status: (typeof ACCOUNT_MATCH_STATUSES)[number];
+  isPublic: boolean;
+};
+
+export type ApiAccountActiveMatches = {
+  schemaVersion: "netgrid-account-active-matches-v1";
   generatedAt: string;
-  matchIds: string[];
+  matches: ApiAccountActiveMatch[];
 };
 
 export type ApiMatchResultSnapshot = {
@@ -291,6 +334,7 @@ export type ApiMatchResultSnapshot = {
     agendaPoints: number;
     matchPoints?: number;
     deckName?: string;
+    standardDeckId?: string;
   };
   corp: {
     displayName: string;
@@ -299,6 +343,7 @@ export type ApiMatchResultSnapshot = {
     agendaPoints: number;
     matchPoints?: number;
     deckName?: string;
+    standardDeckId?: string;
   };
   actionCount: number;
   runCount: number;
