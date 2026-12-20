@@ -239,6 +239,43 @@ Die Rechnung verwendet die Corp-Sicht. Projektion und tatsächlicher
 Zugabschluss müssen dieselbe Zugriffslage liefern. Die Entscheidung der
 laufenden KI erhält keine Ergebnisse dieser Gegenprobe.
 
+### Was bei einer zu teuren gemeinsamen Verteidigung übrig bleibt
+
+Bei einer noch installierten Agenda verwendet die [Nachrechnung](../../../packages/ai/src/corp/defense/corp-agenda-window-alternatives.ts)
+die geprüfte Corp-Sicht nach dem tatsächlichen Zugabschluss des Zweigs.
+Übersteigt der gemeinsame Rez-Preis mit der belegten Mindestreserve die
+Kasse, enthält `exit.alternatives` den getrennten Versuch. Ohne Zeitnachweis
+gilt hier die Rechnung ohne Reserve. Die fehlende Frist bleibt offen.
+Ein unbekannter Einzelpreis löst keine solche Suche aus.
+
+Bis zu sieben inaktive ICE werden als physische Quellen einzeln zugelassen
+oder ausgeschlossen. Die leere und die volle Menge zählen mit. Bei mehr
+ICE meldet `limit` die Grenze, ohne einen Teil des Bretts zu unterschlagen.
+Die Verteidigung berechnet für jede erlaubte Menge alle örtlichen Antworten
+neu. Der volle Satz muss die ursprüngliche Rechnung reproduzieren.
+Bereits aktive ICE bleiben aktiv. Bei einer Auswahl mit variablem Preis
+werden die Preisvarianten derselben Quelle nicht einzeln erzwungen.
+
+* `eligible` erlaubt eine Quelle. `selected` nennt die in der Rechnung
+  tatsächlich verwendeten ICE mit dem höchsten je Instanz angesetzten
+  Preis. Mehrere Teilmengen können dieselbe Rechnung ergeben.
+* `quoted`, `unfunded` und `open` trennen bezahlbare Berechnungen, gemeinsame
+  Fehlbeträge und sonstige Unsicherheit. Nur die erste Gruppe liefert
+  Werte für die Gegenüberstellung. `minimumAccessMask` verweist auf eine
+  Zeile mit dem kleinsten bedingten Zugriff am betrachteten Fort, bei
+  Gleichstand mit dem niedrigsten Rez-Preis.
+* `blocksTarget` zählt Zeilen ohne modellierten Zugriff auf das Fort.
+  `blocksTerminal` zählt Zeilen unter der zum Sieg nötigen Punktegrenze
+  über alle Ziele. `blocksBoth` erfordert beides in derselben Rechnung.
+  Das Minimum der jeweils erreichbaren Punkte und der niedrigste örtliche
+  Zugriff können zu unterschiedlichen Antworten gehören.
+
+Die Zahlen gelten für den Angriffshorizont und die sichtbaren Mittel.
+Die Corp erhält keinen bindenden Rez-Auftrag. Tatsächliche Zahlungen,
+spätere Umrüstungen und wiederholte Begegnungskosten separat prüfen.
+Der ursprüngliche Befund `joint_defense_and_score_budget_unfunded`
+bleibt für die Entscheidung bestehen.
+
 ### Frist, erste Marker und Zugriffsweg am selben Fort
 
 Die private Beobachtung hält für das sofortige Zugende in

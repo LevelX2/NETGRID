@@ -895,12 +895,48 @@ function showAgendaSites(w: W, lines: string[]) {
 
 function showDevelopment(w: W, review: DevelopmentReview, lines: string[]) {
   type Exit = DevelopmentReview["wait"];
+  function subsets(e: Exit) {
+    const audit = e.risk && e.alternatives;
+    if (!audit) return "";
+    if (audit.kind === "limit")
+      return (
+        " · " +
+        audit.sources.length +
+        " inaktive ICE, Grenze " +
+        audit.sourceLimit +
+        ". Keine Teilmengen geprüft"
+      );
+    const parts = [
+      audit.quoted + "/" + audit.rows.length + " Teilmengen bezahlbar",
+      audit.unfunded + " zu teuer",
+      audit.open + " ungeklärt",
+    ];
+    if (audit.minimumAccessMask !== null) {
+      const local = audit.rows[audit.minimumAccessMask];
+      if (local?.kind !== "quoted")
+        throw Error("corp_report:missing_local_minimum");
+      parts.push(
+        "kleinster Zugriff auf " +
+          label(audit.target) +
+          " " +
+          local.access.numerator +
+          "/" +
+          local.access.denominator +
+          " bei Rez " +
+          local.rez,
+        "Zugriff dort ausgeschlossen bei " + audit.blocksTarget,
+        "Runner-Sieg über Zugriff ausgeschlossen bei " + audit.blocksTerminal,
+        "beides bei " + audit.blocksBoth,
+      );
+    }
+    return " · " + parts.join(" · ");
+  }
   function risk(e: Exit) {
     if (!e.risk) return label(e.reason);
     const { risk: r, note } = e.withReserve ?? e.risk;
     if (r.knowledge === "unknown")
       return note?.kind === "joint_budget"
-        ? explainBudget(note)
+        ? explainBudget(note) + subsets(e)
         : label(r.reason);
     return (
       "Max. " +
@@ -927,6 +963,15 @@ function showDevelopment(w: W, review: DevelopmentReview, lines: string[]) {
     lines.push("", "Keine Entwicklungsfolge in dieser Stellung.");
     return;
   }
+  if (
+    review.rows.some((row) =>
+      row.steps.some(({ exit }) => exit.risk && exit.alternatives),
+    )
+  )
+    lines.push(
+      "",
+      "Bei einer zu teuren gemeinsamen Verteidigung prüft der Bericht bis zu sieben inaktive ICE in allen Teilmengen. Jede Menge erlaubt neue Aktivierungen. Welche davon in die Rechnung eingehen, entscheidet die Verteidigungsprüfung je Fort neu. Verschiedene Mengen können dasselbe Ergebnis liefern. Alle Aussagen zum Zugriff gelten für die betrachteten Angriffe und sichtbaren Mittel. Ein offener Ausgang der ursprünglichen Rechnung bleibt offen.",
+    );
   for (const row of review.rows) {
     const q = row.quote;
     const reasons = [

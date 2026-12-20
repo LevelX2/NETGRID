@@ -7,6 +7,8 @@ import type { GameState, LegalAction } from "@netgrid/shared";
 import { expect, it } from "vitest";
 import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { readCorpActionRiskProjection } from "./corp-action-risk-projection";
+import { inspectAgendaDefenseSets } from "./corp-agenda-window-alternatives";
 import {
   assessCorpAgendaWindowRisk,
   type AgendaRiskNotes,
@@ -27,8 +29,12 @@ function corpStep(state: GameState, type: LegalAction["type"]): GameState {
   return result.state;
 }
 
-function budgetPosition(credits: number) {
-  const cards = [403, 449, 473, 588].map((id) => ({ id, quantity: 3 }));
+function budgetPosition(credits: number, extraIce = false) {
+  const extra = extraIce ? [441, 444, 450, 457, 464, 482] : [];
+  const cards = [403, 449, 473, 588, ...extra].map((id) => ({
+    id,
+    quantity: 3,
+  }));
   const state = corpStep(
     createGameAfterSetup({
       seed: "corp-joint-rez-cost",
@@ -57,6 +63,8 @@ function budgetPosition(credits: number) {
     .withCorpIceOnServer("r2", 473)
     .withCorpCredits(credits)
     .withRunnerGripSize(0);
+  for (const id of extra)
+    RealEngineFixtureBuilder.forState(state).withCorpIceOnServer("r3", id);
   return buildAiDecisionInput(state, "corp", {
     difficulty: "hard",
     ownDeckSnapshot: {
@@ -101,4 +109,74 @@ it("prices each shared ICE once and distinguishes an unfunded union from no defe
     knowledge: "known",
     jointRezCredits: 3,
   });
+});
+
+function reviewPosition(extraIce = false) {
+  const initial = budgetPosition(3, extraIce);
+  const end = initial.legalActions.find((a) => a.type === "end_turn")!;
+  const exit = readCorpActionRiskProjection(initial, end);
+  if (!exit.complete || !exit.runnerWindow.complete)
+    throw Error("missing_runner_exit");
+  const input = {
+    ...initial,
+    playerView: {
+      ...exit.runnerWindow.projectedView,
+      legalActions: [],
+      publicEvents: [],
+    },
+    legalActions: [],
+  };
+  const notes: AgendaRiskNotes = new WeakMap();
+  const risk = assessCorpAgendaWindowRisk(input, 1, undefined, notes);
+  const bill = notes.get(risk);
+  if (bill?.kind !== "joint_budget") throw Error("missing_joint_failure");
+  return { input, bill, risk };
+}
+
+it("re-quotes each allowed defense without granting all forts their local best protection", () => {
+  const { input, bill, risk } = reviewPosition();
+  const audit = inspectAgendaDefenseSets(input, "r1", bill);
+  if (audit.kind !== "enumerated") throw Error("missing_enumeration");
+  expect(audit).toMatchObject({
+    quoted: 3,
+    unfunded: 1,
+    open: 0,
+    blocksTarget: 1,
+  });
+  expect(audit.rows).toHaveLength(4);
+  const local = bill.items.find((i) => i.server === "r1")!;
+  const other = bill.items.find((i) => i.server === "r2")!;
+  expect(audit.rows[audit.minimumAccessMask!]).toMatchObject({
+    kind: "quoted",
+    eligible: [local.source],
+    selected: [local],
+    rez: 1,
+    access: { numerator: 0 },
+  });
+  const elsewhere = audit.rows.find(
+    (row) => row.eligible.length === 1 && row.eligible[0] === other.source,
+  );
+  expect(elsewhere).toMatchObject({
+    kind: "quoted",
+    selected: [other],
+    rez: 2,
+    access: { numerator: 1 },
+  });
+  expect(audit.rows[0]).toMatchObject({ kind: "quoted", selected: [], rez: 0 });
+  expect(audit.rows.at(-1)).toMatchObject({ kind: "unfunded", shortfall: 1 });
+  expect(assessCorpAgendaWindowRisk(input, 1)).toEqual(risk);
+  expect(() =>
+    inspectAgendaDefenseSets(input, "r1", { ...bill, items: [] }),
+  ).toThrow(/original/);
+  expect(() =>
+    inspectAgendaDefenseSets(input, "r1", { ...bill, available: 4 }),
+  ).toThrow(/window/);
+});
+
+it("reports the physical source bound without silently dropping defensive options", () => {
+  const { input, bill } = reviewPosition(true);
+  const review = inspectAgendaDefenseSets(input, "r1", bill);
+  expect(review).toMatchObject({ kind: "limit", sourceLimit: 7 });
+  expect(review.sources).toHaveLength(8);
+  expect(review).not.toHaveProperty("rows");
 });
