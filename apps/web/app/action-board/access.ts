@@ -1,18 +1,27 @@
+import {
+  actionPresentationText as text,
+  actionPresentationNoun,
+  normalizeActionPresentationLocale,
+} from "../../i18n/action-presentation";
 import type { LegalAction } from "../../lib/presented-player-view";
 import { positiveInteger } from "./costs";
 import { normalizeVisibleTerms } from "./terminology";
 import type { VisibleCard, Side } from "@netgrid/shared";
-import { serverDisplayLabel } from "./servers";
+import { serverDisplayLabel, localizedServerDisplayLabel } from "./servers";
 
 export function stealCostPaymentLabel(
   payload: LegalAction["payload"] | undefined,
+  locale = "de",
 ): string | null {
   const additionalCost =
     positiveInteger(payload?.stealAdditionalCost) ||
     positiveInteger(payload?.stealCost);
   if (additionalCost <= 0) return null;
-  const sourceLabel = stealCostSourceLabel(payload?.stealCostSourceTitles);
-  return `${additionalCost} ${additionalCost === 1 ? "Credit" : "Credits"} wegen ${sourceLabel} bezahlen`;
+  return text(locale, "accessPay", {
+    amount: additionalCost,
+    credits: actionPresentationNoun(locale, "credit", additionalCost),
+    source: stealCostSourceLabel(payload?.stealCostSourceTitles, locale),
+  });
 }
 
 export function stealAgendaActionButtonLabel(action: LegalAction): string {
@@ -36,58 +45,79 @@ export function accessRevealStatusLabel(
   actorSide: Side,
   viewerSide: Side,
   serverLabel: string,
+  locale = "de",
 ): string {
   const fromArchives = serverDisplayLabel(serverLabel) === "Archiv";
   const withServer = (status: string) =>
-    `${accessServerStatusPrefix(serverLabel)}: ${status}`;
-  if (actorSide !== viewerSide)
-    return withServer(observedAccessStatusLabel(card, actorSide, fromArchives));
-  const stealCostStatus = accessRevealStealCostStatus(actions);
+    text(locale, "accessWithServer", {
+      server: localizedServerDisplayLabel(
+        serverLabel,
+        normalizeActionPresentationLocale(locale),
+      ),
+      status,
+    });
+  if (actorSide !== viewerSide) {
+    const actor = text(
+      locale,
+      actorSide === "corp" ? "accessActorCorp" : "accessActorRunner",
+    );
+    const trashable = card.type === "asset" || card.type === "upgrade";
+    const key =
+      card.type === "agenda"
+        ? "accessObservedAgenda"
+        : fromArchives && trashable
+          ? "accessObservedArchives"
+          : trashable && typeof card.trashCost === "number"
+            ? "accessObservedTrash"
+            : "accessObservedDone";
+    return withServer(text(locale, key, { actor }));
+  }
+  if (
+    actions.some(
+      (a) => a.payload?.agendaAccessReplacement === "install_as_runner_program",
+    )
+  )
+    return withServer(text(locale, "accessProgramStatus"));
+  const stealCostStatus = accessRevealStealCostStatus(actions, locale);
   if (stealCostStatus) return withServer(stealCostStatus);
   if (actions.some((action) => action.type === "steal_agenda"))
-    return withServer("Diese Agenda kann jetzt gestohlen werden.");
-  if (fromArchives && (card.type === "asset" || card.type === "upgrade")) {
-    return withServer(
-      "Du hast diese Karte im Archiv gesehen. Du kannst weiter zugreifen oder den Zugriff abschließen.",
-    );
-  }
-  const freeTrashSource = accessFreeTrashSourceLabel(actions);
+    return withServer(text(locale, "accessStealable"));
+  if (fromArchives && (card.type === "asset" || card.type === "upgrade"))
+    return withServer(text(locale, "accessSawArchive"));
+  const freeTrashSource = accessFreeTrashSourceLabel(actions, locale);
   if (freeTrashSource)
     return withServer(
-      `${freeTrashSource}: Du kannst diese Karte kostenlos trashen, auch wenn sie normalerweise keine Trashkosten hat.`,
+      text(locale, "accessCanFreeTrash", { source: freeTrashSource }),
     );
   if (actions.some((action) => action.type === "trash_accessed_card"))
-    return withServer(
-      "Du kannst diese Karte jetzt trashen oder den Zugriff abschließen.",
-    );
+    return withServer(text(locale, "accessCanTrash"));
   if (actions.some((action) => action.type === "access_card"))
+    return withServer(text(locale, "accessCanContinue"));
+  if (actions.length === 0)
     return withServer(
-      "Der Zugriff auf diese Karte ist abgeschlossen. Du kannst direkt zur nächsten Karte weitergehen.",
+      text(
+        locale,
+        serverDisplayLabel(serverLabel) === "F&E"
+          ? "accessRdShown"
+          : "accessShown",
+      ),
     );
-  if (actions.length === 0) {
-    if (serverDisplayLabel(serverLabel) === "F&E")
-      return withServer("Angezeigte Karte aus F&E.");
-    return withServer("Angezeigte Karte. Du kannst das Fenster schließen.");
-  }
   if (card.type === "asset" || card.type === "upgrade")
-    return withServer(
-      "Du hast aktuell nicht genug Credits, um die Trashkosten zu bezahlen. Du kannst den Zugriff abschließen.",
-    );
-  if (actions.some((action) => action.type === "decline_trash"))
-    return withServer(
-      "Diese Karte hat keine Trashkosten. Du kannst den Zugriff abschließen.",
-    );
+    return withServer(text(locale, "accessCannotTrash"));
   return withServer(
-    "Diese Karte hat keine Trashkosten. Der Zugriff ist abgeschlossen.",
+    text(
+      locale,
+      actions.some((a) => a.type === "decline_trash")
+        ? "accessNoCost"
+        : "accessComplete",
+    ),
   );
 }
 
-function accessServerStatusPrefix(serverLabel: string): string {
-  const label = serverDisplayLabel(serverLabel);
-  return `${label}-Zugriff`;
-}
-
-function accessFreeTrashSourceLabel(actions: LegalAction[]): string | null {
+function accessFreeTrashSourceLabel(
+  actions: LegalAction[],
+  locale: string,
+): string | null {
   const freeTrashAction = actions.find(
     (action) =>
       action.type === "trash_accessed_card" &&
@@ -97,11 +127,14 @@ function accessFreeTrashSourceLabel(actions: LegalAction[]): string | null {
     freeTrashAction?.payload?.proteusRunnerVirusFreeTrashCounterType;
   if (counterType === "garbage") return "Garbage In";
   if (counterType === "crumble") return "Crumble";
-  if (freeTrashAction) return "Gratis trashen";
+  if (freeTrashAction) return text(locale, "accessFreeSource");
   return null;
 }
 
-function accessRevealStealCostStatus(actions: LegalAction[]): string | null {
+function accessRevealStealCostStatus(
+  actions: LegalAction[],
+  locale: string,
+): string | null {
   const stealAction = actions.find((action) => action.type === "steal_agenda");
   const blockedAction = actions.find(
     (action) =>
@@ -114,40 +147,41 @@ function accessRevealStealCostStatus(actions: LegalAction[]): string | null {
     positiveInteger(sourceAction.payload?.stealAdditionalCost) ||
     positiveInteger(sourceAction.payload?.stealCost);
   if (additionalCost <= 0) return null;
-  const sourceLabel = stealCostSourceLabel(
-    sourceAction.payload?.stealCostSourceTitles,
+
+  const costSummary = text(locale, "accessStealCost", {
+    source: stealCostSourceLabel(
+      sourceAction.payload?.stealCostSourceTitles,
+      locale,
+    ),
+    amount: additionalCost,
+    credits: actionPresentationNoun(locale, "credit", additionalCost),
+  });
+  return (
+    costSummary +
+    " " +
+    text(
+      locale,
+      blockedAction && !stealAction ? "accessCannotSteal" : "accessStealable",
+    )
   );
-  const costSummary = `${sourceLabel}: ${additionalCost} ${additionalCost === 1 ? "Credit" : "Credits"} zusätzliche Stehlkosten.`;
-  if (blockedAction && !stealAction)
-    return `${costSummary} Du hast nicht genug Credits, um diese Agenda zu stehlen.`;
-  return `${costSummary} Diese Agenda kann jetzt gestohlen werden.`;
 }
 
-function stealCostSourceLabel(value: unknown): string {
-  if (typeof value !== "string") return "Stehlkosten";
-  const titles = value
-    .split(",")
-    .map((title) => normalizeVisibleTerms(title.trim()))
-    .filter(Boolean);
-  if (titles.length === 0) return "Stehlkosten";
+function stealCostSourceLabel(value: unknown, locale: string): string {
+  const titles =
+    typeof value === "string"
+      ? value
+          .split(",")
+          .map((title) =>
+            locale === "de"
+              ? normalizeVisibleTerms(title.trim())
+              : title.trim(),
+          )
+          .filter(Boolean)
+      : [];
+  if (!titles.length) return text(locale, "accessStealSource");
   if (titles.length === 1) return titles[0]!;
-  return titles.slice(0, -1).join(", ") + " und " + titles.at(-1);
-}
-
-function observedAccessStatusLabel(
-  card: Pick<VisibleCard, "type" | "trashCost">,
-  actorSide: Side,
-  fromArchives: boolean,
-): string {
-  const subject = actorSide === "corp" ? "Die Korp" : "Der Runner";
-  if (card.type === "agenda")
-    return `${subject} kann diese Agenda jetzt stehlen.`;
-  if (fromArchives && (card.type === "asset" || card.type === "upgrade"))
-    return `${subject} hat diese Karte im Archiv gesehen.`;
-  if (
-    (card.type === "asset" || card.type === "upgrade") &&
-    typeof card.trashCost === "number"
-  )
-    return `${subject} entscheidet jetzt, ob diese Karte getrasht oder liegen gelassen wird.`;
-  return `${subject} hat diese Karte gesehen; der Zugriff ist abgeschlossen.`;
+  return text(locale, "accessAnd", {
+    first: titles.slice(0, -1).join(", "),
+    last: titles.at(-1)!,
+  });
 }

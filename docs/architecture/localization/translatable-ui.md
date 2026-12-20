@@ -138,6 +138,15 @@ Ein ungebundener Quellenname wird nicht aus Text erkannt.
 und Kartensprache sowie verdeckte Schadensquellen. Die Bild- und
 Tooltip-Sprache, Ereignisse und Aktionsidentitäten bleiben unverändert.
 
+Das Zugriffsfenster übernimmt Herkunft, handelnde Seite, Fortschritt, Kosten
+und Folgeeffekte als Daten. `access-review-text.ts` formuliert die Hinweise
+beim Rendern für die aktuelle Spielersicht. Dieselbe Darstellung gilt für
+laufende und nach einer Wiederverbindung angezeigte Zugriffe. Die
+Schaltflächen verwenden die angebotenen Aktionen und die Oberflächensprache.
+Auch die KI-Steuerung und die Gruppenüberschriften im eigenen und gegnerischen
+Rig folgen dieser Einstellung. `i18n/match-surface-language.test.tsx` prüft
+diese Anzeigen auf Deutsch, Englisch und Französisch.
+
 Decks speichern Karten ausschließlich über sprachunabhängige `cardId`-Werte
 und Mengen; die Identität liegt als `identityCardId` vor. Die Sprache wird erst
 bei der Darstellung aufgelöst. Ein Sprachwechsel schreibt keine Titel oder

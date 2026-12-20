@@ -2,7 +2,11 @@
 
 import { type SelectionId } from "../../lib/presented-player-view";
 import type { CSSProperties } from "react";
-import type { Side, VisibleCard, VisibleRunnerPaymentSupportAbility } from "@netgrid/shared";
+import type {
+  Side,
+  VisibleCard,
+  VisibleRunnerPaymentSupportAbility,
+} from "@netgrid/shared";
 import type { LegalAction, PlayerView } from "../../lib/presented-player-view";
 import { useTranslations } from "use-intl/react";
 
@@ -30,11 +34,7 @@ import {
   type HiddenResourcePaymentPreselection,
 } from "../../app/hidden-resource-payment-preselection";
 
-type RigGroup = {
-  key: string;
-  label: string;
-  cards: VisibleCard[];
-};
+import type { RigGroup } from "../../app/action-board/zones";
 
 type DiscardOption = {
   id: SelectionId;
@@ -243,7 +243,10 @@ export function ActiveRunnerZoneBoard({
           collapseLabel={t("rig")}
         >
           {groups.length > 0 ? (
-            <div className="rigGroups rigGroupsHorizontal rigGroupsTrack runnerRigZoneGroups" ref={fitRig}>
+            <div
+              className="rigGroups rigGroupsHorizontal rigGroupsTrack runnerRigZoneGroups"
+              ref={fitRig}
+            >
               {groups.map((group) => (
                 <div
                   className="rigGroup rigGroupHorizontal"
@@ -254,7 +257,7 @@ export function ActiveRunnerZoneBoard({
                     <h3
                       className={`rigGroupSideLabel ${zoneSideClass("runner")}`}
                     >
-                      {group.label}
+                      {t(`groups.${group.key}`)}
                     </h3>
                     {group.key === "program" ? (
                       <span

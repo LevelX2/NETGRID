@@ -28,12 +28,12 @@ function renderProgress(
     actorSide: "runner",
     viewerSide: "runner",
     serverLabel: locale === "de" ? "F&E" : "R&D",
-    serverTitleLabel: locale === "de" ? "F&E-Root" : "R&D-Root",
-    serverLocationPhrase: "",
-    description: "",
+    accessOrigin:
+      progress.currentAccessGroup === "installed_upgrades"
+        ? "central_root"
+        : progress.serverCardOrigin,
     accessProgress: progress,
     actions: [],
-    trashStatus: "",
   };
   return renderToStaticMarkup(
     <IntlProvider

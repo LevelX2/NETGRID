@@ -338,12 +338,15 @@ export function RunnerRigStrip({
             >
               <div className="rigGroupLead">
                 <h3 className={`rigGroupSideLabel ${zoneSideClass("runner")}`}>
-                  {group.label}
+                  {t(`groups.${group.key}`)}
                 </h3>
                 {group.key === "program" && memorySummary ? (
                   <span
                     className="zoneLimitBadge rigMemoryBadge"
-                    aria-label={memorySummary.ariaLabel}
+                    aria-label={t("memoryAria", {
+                      used: memorySummary.used,
+                      limit: memorySummary.limit,
+                    })}
                   >
                     MU <strong>{memorySummary.text}</strong>
                   </span>
