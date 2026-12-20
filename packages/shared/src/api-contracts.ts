@@ -470,6 +470,7 @@ export type ApiLobbyParticipantPayload = {
 
 export type ApiLobbyChatMessage = {
   id: number;
+  identityKind: ApiPlayerIdentityKind;
   side: Side;
   displayName: string;
   sentAt: string;
@@ -502,13 +503,8 @@ export type ApiMatchStartLobbyPayload = {
 export const MATCH_CHAT_TEXT_LIMIT = 500;
 export const MATCH_CHAT_HISTORY_LIMIT = 100;
 
-export type ApiMatchChatMessage = {
-  id: number;
+export type ApiMatchChatMessage = ApiLobbyChatMessage & {
   clientId: string;
-  side: Side;
-  displayName: string;
-  sentAt: string;
-  text: string;
 };
 
 export type ApiMatchChatRequest =

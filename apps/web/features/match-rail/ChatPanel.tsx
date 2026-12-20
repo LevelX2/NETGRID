@@ -8,6 +8,7 @@ import {
 import { useLocale, useTranslations } from "use-intl/react";
 import { SendHorizontal } from "lucide-react";
 import { MATCH_CHAT_TEXT_LIMIT } from "@netgrid/shared";
+import { ChatAuthor } from "../account/ChatAuthor";
 import type { MatchChatClient } from "../match-session/match-chat-client";
 import type { ReadingPosition } from "./reading-position";
 
@@ -97,7 +98,10 @@ export function ChatPanel({
                 className={m.side === chat.side ? "mine" : "theirs"}
               >
                 <div>
-                  <strong dir="auto">{m.displayName}</strong>
+                  <ChatAuthor
+                    displayName={m.displayName}
+                    identityKind={m.identityKind}
+                  />
                   <time dateTime={m.sentAt}>
                     {clock.format(new Date(m.sentAt))}
                   </time>

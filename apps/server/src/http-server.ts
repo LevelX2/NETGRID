@@ -728,7 +728,7 @@ export class NetgridRealtimeServer {
       if (!this.chat.markRead(matchId, side, request.payload.through)) reject();
       return;
     }
-    const result = this.chat.append(request.payload, side, access.displayName);
+    const result = this.chat.append(request.payload, side, access);
     if (!result) return reject();
     const { message, fresh } = result;
     send(socket, {

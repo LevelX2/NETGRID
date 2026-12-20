@@ -3648,6 +3648,7 @@ export class MultiplayerService {
     if (!session) return;
     return {
       displayName: session.displayName,
+      identityKind: identityKindForSide(record, session.side),
       peerAuthorized: Boolean(
         peerToken && this.authenticate(record, opposite(actor.side), peerToken),
       ),
@@ -3708,6 +3709,7 @@ export class MultiplayerService {
           id: lastId + 1,
           side: input.side,
           displayName: session.displayName,
+          identityKind: identityKindForSide(record, session.side),
           sentAt: this.now(),
           text,
         },

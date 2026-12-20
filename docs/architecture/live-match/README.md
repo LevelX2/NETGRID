@@ -123,6 +123,11 @@ oder einem absichtlichen Schließen entfällt dieser automatische Versuch.
 „Wieder verbinden“ verwendet in der Lobby und im Spiel die manuelle
 Sitzungswiederherstellung.
 
+Im Lobby- und Partiechat bestimmt der Server beim Senden den Anzeigenamen
+und die Identitätsart des Absenders. Die Oberfläche kennzeichnet Gäste
+in der gewählten Sprache mit „(Gast)“ und unterscheidet eigene und fremde
+Namen farblich. Eine spätere Platzbelegung ändert ältere Nachrichten nicht.
+
 ## Privater Chat während einer Partie
 
 Bei einer aktiven Partie mit zwei menschlichen Spielern setzt der Server
