@@ -60,6 +60,7 @@ it("records both unknown defense quotes even when the HQ wait ends the compariso
         reason: expected,
         obstacle: {
           server: "rd",
+          inRunInstallers: [],
           evidence: expect.arrayContaining([
             "protectionUnknownReason:unsupported_access_relevant_ice_effect",
           ]),

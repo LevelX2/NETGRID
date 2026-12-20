@@ -1,8 +1,15 @@
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { visibleRunnerNextTurnPreparationCreditGain } from "@netgrid/engine";
 import type { AiDecisionInput } from "@netgrid/shared";
-import { assessBestFundedCorpScoreProtection } from "../../runtime/corp-funded-score-protection";
-import type { ExactProbability } from "../../runtime/corp-score-protection-assessment";
+import {
+  assessBestFundedCorpScoreProtection,
+  type CorpBestFundedScoreProtectionInput,
+} from "../../runtime/corp-funded-score-protection";
+import {
+  type ExactProbability,
+  UNQUOTED_IN_RUN_INSTALL,
+  visibleRunnerInRunStackInstallPotential,
+} from "../../runtime/corp-score-protection-assessment";
 import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-heap-breaker-preparation";
 import { corpServerAgendaExposure } from "./corp-server-protection-reserve";
 import { readCorpCentralAgendaPointTotal } from "./corp-central-defense-facts-adapter";
@@ -40,6 +47,7 @@ export type AgendaRiskObstacle = {
   server: string;
   preparationClicks: number;
   evidence: string[];
+  inRunInstallers: { source: string; title: string | null }[];
   effects: {
     source: string;
     title: string | null;
@@ -154,7 +162,8 @@ export function assessCorpAgendaWindowRisk(
     const runSlots = runnerClicks - preparationClicks;
     const attacks: AccessAttack[] = [];
     for (const { server, exposure, inventoryTotal } of targets) {
-      const quote = assessBestFundedCorpScoreProtection({
+      const subsetEvidence = notes ? new Set<string>() : undefined;
+      const protection: CorpBestFundedScoreProtectionInput = {
         serverIce: server.ice,
         ...(eligibleRezSources ? { eligibleRezSources } : {}),
         serverRoot: visibleInstalledRoot(server),
@@ -187,7 +196,11 @@ export function assessCorpAgendaWindowRisk(
           hardClickReserve: 0,
         },
         maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
-      });
+      };
+      const quote = assessBestFundedCorpScoreProtection(
+        protection,
+        subsetEvidence,
+      );
       if (quote.knowledge !== "known") {
         const failure = unknown(
           `unknown_protection:${server.id}:${quote.unknownReason}`,
@@ -196,6 +209,21 @@ export function assessCorpAgendaWindowRisk(
           server: server.id,
           preparationClicks,
           evidence: [...quote.evidence],
+          inRunInstallers:
+            quote.unknownReason === "subset_assessment_unknown" &&
+            subsetEvidence?.has(UNQUOTED_IN_RUN_INSTALL)
+              ? rig
+                  .filter((card) =>
+                    visibleRunnerInRunStackInstallPotential(
+                      [card],
+                      view.opponent.deckCount,
+                    ),
+                  )
+                  .map((card) => ({
+                    source: card.instanceId,
+                    title: card.title ?? null,
+                  }))
+              : [],
           effects: server.ice.flatMap((card) =>
             card.known
               ? (card.effectiveRunQuote?.conditionalEncounterEffects ?? []).map(

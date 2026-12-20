@@ -468,6 +468,8 @@ type PostInstallRezQuoteRead =
 
 export function assessBestFundedCorpScoreProtection(
   input: CorpBestFundedScoreProtectionInput,
+  // Optional local trace. A rejected subset never changes a certified quote.
+  unknownSubsetEvidence?: Set<string>,
 ): CorpFundedScoreProtectionAssessment {
   const objective: Extract<
     CorpProtectionObjective,
@@ -708,6 +710,9 @@ export function assessBestFundedCorpScoreProtection(
       // subset is unknown we still fail closed below.
       unknownSubsetCount += 1;
       unknownSubsetReasons.add(protection.unknownReason);
+      if (unknownSubsetEvidence)
+        for (const entry of protection.evidence)
+          unknownSubsetEvidence.add(entry);
       continue;
     }
     const assessment: EnumeratedAssessment = {

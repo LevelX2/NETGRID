@@ -116,6 +116,16 @@ Effekt allein ist noch kein Beleg für die Ursache. Nur ein gebundener
 Vergleich kann das klären. Der Hinweis bleibt an das Ergebnis derselben
 Prüfung gebunden, auch wenn mehrere Einbauten dasselbe Warten verwenden.
 
+Bei ungeklärtem Schutz zeigt `obstacle.inRunInstallers` die sichtbaren
+aktiven Karten, mit denen der Runner im Run ein Programm aus dem Stapel
+installieren könnte. Dazu muss mindestens eine Teilprüfung des betroffenen
+Forts genau wegen dieser Fähigkeit offen geblieben sein. Der allgemeinere
+Grund `unsupported_runner_access_effect` genügt dafür nicht. Die Liste
+enthält ausschließlich sichtbare Quellen und keine möglichen Ziele.
+Ein leerer Stapel oder ein bereits sicherer Zugang lösen diesen Hinweis
+nicht aus. Bei einer gültigen Gesamtquote bleiben verworfene Teilwege
+ohne Einfluss auf die Quote.
+
 Offene Ergebnisse enthalten keine Prognosezahlen. Wo schon die native
 Projektion oder die Frist fehlt, gibt es kein Paar. Dort bleibt der
 frühere Ablehnungsgrund in der Modulentscheidung maßgeblich. Eine

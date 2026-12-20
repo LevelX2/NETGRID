@@ -460,6 +460,9 @@ function encounterStrengthBranches(
   return branches;
 }
 
+export const UNQUOTED_IN_RUN_INSTALL =
+  "publicRunnerInRunStackInstallUnquoted:true";
+
 /**
  * Assesses whether the currently rezzed (or projected as rezzed) ICE path
  * keeps the Runner's best access-success probability at or below the
@@ -763,10 +766,7 @@ export function assessCorpScoreProtection(
     return unknownAssessment(
       input.maximumRunnerAccessSuccessProbability,
       "unsupported_runner_access_effect",
-      [
-        "scoreProtectionKnown:false",
-        "publicRunnerInRunStackInstallUnquoted:true",
-      ],
+      ["scoreProtectionKnown:false", UNQUOTED_IN_RUN_INSTALL],
     );
   }
   let passProbability = supportedIce.reduce(

@@ -11,6 +11,10 @@ import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { assessCorpScoreProtection } from "../../runtime/corp-score-protection-assessment";
 import { assessCorpScoreRushRisk } from "../../runtime/corp-score-rush-risk";
 import { assessCorpTerminalAgendaDefense } from "../defense/corp-terminal-agenda-defense";
+import {
+  assessCorpAgendaWindowRisk,
+  type AgendaRiskNotes,
+} from "../defense/corp-agenda-window-risk";
 
 const sourceId = 271;
 const breakerId = 242;
@@ -40,6 +44,7 @@ function corpStep(state: GameState, type: LegalAction["type"]): GameState {
 function position({
   source = true,
   breaker = false,
+  omitBreaker = false,
   emptyStack = false,
   readyAgenda = false,
 } = {}) {
@@ -53,7 +58,7 @@ function position({
         identity: 587,
         cards: [
           sourceId,
-          breakerId,
+          omitBreaker ? 309 : breakerId,
           307,
           320,
         ].map((id) => ({ id, quantity: 3 })),
@@ -125,6 +130,49 @@ function quote(input: ReturnType<typeof position>) {
 }
 
 describe("Corp score protection with a publicly active hidden-install ability", () => {
+  it("explains an unquoted in-run install only on the affected protection path", () => {
+    const input = position();
+    const notes: AgendaRiskNotes = new WeakMap();
+    const risk = assessCorpAgendaWindowRisk(input, 0, undefined, notes);
+    expect(risk).toEqual(assessCorpAgendaWindowRisk(input));
+    expect(risk).toMatchObject({
+      knowledge: "unknown",
+      reason: "unknown_protection:r1:subset_assessment_unknown",
+    });
+    const source = input.playerView.opponent.rig![0]!;
+    expect(notes.get(risk)?.inRunInstallers).toEqual([
+      { source: source.instanceId, title: source.title },
+    ]);
+    // Same visible rig and stack size. The Corp cannot inspect whether the
+    // Runner has this breaker left to install.
+    const differentStack = position({ omitBreaker: true });
+    expect(differentStack.playerView.opponent.rig).toEqual(
+      input.playerView.opponent.rig,
+    );
+    expect(differentStack.playerView.opponent.deckCount).toEqual(
+      input.playerView.opponent.deckCount,
+    );
+    const hidden = assessCorpAgendaWindowRisk(
+      differentStack,
+      0,
+      undefined,
+      notes,
+    );
+    expect(hidden).toEqual(risk);
+    expect(notes.get(hidden)).toEqual(notes.get(risk));
+    for (const options of [
+      { emptyStack: true },
+      { source: false },
+      { breaker: true },
+    ]) {
+      const other = position(options);
+      const quoted = assessCorpAgendaWindowRisk(other, 0, undefined, notes);
+      expect(quoted).toEqual(assessCorpAgendaWindowRisk(other));
+      expect(quoted.knowledge).toBe("known");
+      expect(notes.has(quoted)).toBe(false);
+    }
+  });
+
   it("does not certify a stop based only on the installed breaker lineup", () => {
     const input = position();
     expect(
