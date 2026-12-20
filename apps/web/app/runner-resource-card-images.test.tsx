@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { expectDeckAndGameSetSymbols } from "../test-utils/printed-card-face";
 import { validateFullCardImage } from "@netgrid/card-images/full-card-encoding";
 import { createHash } from "node:crypto";
@@ -312,7 +313,7 @@ describe("old-set Resource cards are complete bilingual NETGRID faces", () => {
                       />
                     </IntlProvider>,
                   );
-                  const visibleText = html.replace(/<[^>]*>/gu, "");
+                  const visibleText = markupText(html);
                   if (installation.hidden) {
                     expect(visibleText).toMatch(
                       locale === "de"

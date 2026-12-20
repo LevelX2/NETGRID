@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -42,7 +43,7 @@ it.each(["de", "en", "fr"] as const)(
       actions.forEach((action, index) => {
         const label = boardCardActionLabel(view, action, presentations, locale);
         expect(label).toContain(String(index + 1));
-        expect(label).toContain("HQ");
+        expect(label).toContain(locale === "fr" ? "QG" : "HQ");
       });
     }
     for (const [rezzed, amount] of [
@@ -78,7 +79,7 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          const text = html.replace(/<[^>]*>/g, "");
+          const text = markupText(html);
           expect(text).toContain(presentations[FOOTBRIDGE]!.title);
           expect(text).toMatch(new RegExp(`(erhält|gains|gagne) ${amount}`));
           expect(text).toMatch(/umgeht|bypasses|contourne/);

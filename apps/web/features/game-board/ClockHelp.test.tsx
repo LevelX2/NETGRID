@@ -1,3 +1,4 @@
+import { markupText } from "../../test-utils/markup";
 import type { ApiPlayerClockSnapshot, Side } from "@netgrid/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -20,11 +21,11 @@ const timed: ApiPlayerClockSnapshot = {
 };
 
 function details(snapshot: ApiPlayerClockSnapshot, side: Side, nowMs: number) {
-  return renderToStaticMarkup(
+  return markupText(renderToStaticMarkup(
     <IntlProvider locale="de" messages={de} timeZone="UTC">
       <ClockDetails snapshot={snapshot} side={side} nowMs={nowMs} />
     </IntlProvider>,
-  ).replace(/<[^>]*>/g, "");
+  ));
 }
 
 test("distinguishes match duration, current decision and the selected side's time", () => {

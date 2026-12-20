@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -12,7 +13,6 @@ import {
   apply,
   offer,
 } from "../../../tests/maintenance-window/hourglass/fixture";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { printedSubroutineModeOptionPresentation } from "../features/actions/printed-subroutine-mode-presentation";
 import {
@@ -137,9 +137,7 @@ it.each(["de", "en", "fr"] as const)(
                 />
               </IntlProvider>,
             );
-            return accessibleCreditMarkup(html)
-              .replace(/<[^>]*>/g, "")
-              .replace(/&#x27;/g, "'");
+            return accessibleCreditText(html);
           };
           expect(render(opened)).toContain(begun);
           const rendered = render(state);

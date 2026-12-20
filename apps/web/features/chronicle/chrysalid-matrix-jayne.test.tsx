@@ -1,3 +1,4 @@
+import { markupText } from "../../test-utils/markup";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
@@ -70,7 +71,7 @@ it.each(
     );
     const done = choose(look, "done");
     function render(events: ReturnType<typeof getPlayerView>["publicEvents"]) {
-      return renderToStaticMarkup(
+      return markupText(renderToStaticMarkup(
         <IntlProvider
           locale={locale}
           messages={messages[locale]}
@@ -97,7 +98,7 @@ it.each(
             onFocusCard={() => {}}
           />
         </IntlProvider>,
-      ).replace(/<[^>]*>/g, "");
+      ));
     }
     const whole = render(getPlayerView(run, side).publicEvents);
     expect(whole).toContain(cases[locale][0]);

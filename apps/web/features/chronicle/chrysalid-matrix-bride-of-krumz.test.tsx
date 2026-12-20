@@ -1,3 +1,4 @@
+import { markupText } from "../../test-utils/markup";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
@@ -52,7 +53,7 @@ it.each(
         />
       </IntlProvider>,
     );
-    const visible = html.replace(/<[^>]+>/gu, "").replace(/\s+/gu, " ");
+    const visible = markupText(html).replace(/\s+/gu, " ");
     expect(visible).toContain(
       locale === "de" ? "Krumz’ Braut" : "Bride of Krumz",
     );

@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { choiceOptionPresentationLabel } from "./action-board-ui";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { cardSpec as station } from "../../../packages/cards/src/specs/maintenance-window/mw_c24_integrity-anchor.card-spec";
@@ -74,7 +75,7 @@ function nativeRez(inRun: boolean) {
 }
 
 function text(html: string) {
-  return html.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&");
+  return markupText(html);
 }
 
 it.each(cases)(

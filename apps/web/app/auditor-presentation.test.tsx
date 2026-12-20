@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { createRef } from "react";
@@ -83,7 +84,7 @@ it.each(["de", "en", "fr"] as const)(
         const expected = actionPresentationText(
           locale,
           "actionInstallProtectServerPosition",
-          { server: "HQ", position: index + 1 },
+          { server: locale === "fr" ? "QG" : "HQ", position: index + 1 },
         );
         expect(menu).toContain(expected);
         for (const label of [
@@ -178,7 +179,7 @@ it.each(["de", "en", "fr"] as const)(
                 />
               </IntlProvider>,
             );
-            const text = html.replace(/<[^>]*>/g, "");
+            const text = markupText(html);
             expect(text).toContain(
               translate("details.subroutineDrawChoiceOpened", {
                 source,
@@ -236,7 +237,7 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        expect(html.replace(/<[^>]*>/g, "")).toContain(
+        expect(markupText(html)).toContain(
           translate("details.subroutineLastPassageEndRun", {
             source,
             number: 2,

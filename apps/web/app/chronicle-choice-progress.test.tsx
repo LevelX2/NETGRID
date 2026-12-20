@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { createGameAfterSetup, getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import type { GameState, PublicGameEvent } from "@netgrid/shared";
@@ -9,7 +10,6 @@ import * as registry from "../../../packages/engine/src/card-implementations/reg
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import {
   ChroniclePanel,
   chronicleContextByEventId,
@@ -449,11 +449,7 @@ it.each(scenarios)(
           expect(html).not.toMatch(
             /missing|undefined|Aktion ausgeführt|Auswahl aufgelöst/,
           );
-          const text = accessibleCreditMarkup(html)
-            .replace(/<[^>]*>/g, "")
-            .replace(/&#x27;/g, "'")
-            .replace(/&quot;/g, '"')
-            .replace(/&amp;/g, "&");
+          const text = accessibleCreditText(html);
           for (const event of events) {
             if (plan.suppressedEventIds.has(event.eventId)) continue;
             const projected = plan.eventOverridesById[event.eventId] ?? event;

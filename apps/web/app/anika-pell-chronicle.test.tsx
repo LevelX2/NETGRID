@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -11,7 +12,6 @@ import {
 } from "../../../tests/maintenance-window/anika-pell/fixture";
 import { choiceOptionPresentationLabel } from "./action-board-ui";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -72,7 +72,7 @@ it.each(["de", "en", "fr"] as const)(
             </IntlProvider>,
           );
         const html = render(events);
-        const text = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
+        const text = accessibleCreditText(html);
         if (mode === "hidden")
           expect(text).not.toContain(presentations[CARD]!.title);
         else {
@@ -88,7 +88,7 @@ it.each(["de", "en", "fr"] as const)(
           )!;
           expect(opening.publicPayload.actor).toBe("runner");
           expect(
-            accessibleCreditMarkup(render([opening])).replace(/<[^>]*>/g, ""),
+            accessibleCreditText(render([opening])),
           ).toContain(
             messages[locale].Chronicle.side.corp +
               (locale === "fr"

@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -10,7 +11,6 @@ import {
   strong,
 } from "../../../tests/maintenance-window/front-money/fixture";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -40,34 +40,32 @@ it.each(["de", "en", "fr"] as const)(
       for (const side of ["runner", "corp"] as const)
         for (const detailMode of ["simple", "full"] as const) {
           const event = getPlayerView(after, side).publicEvents.at(-1)!;
-          const html = accessibleCreditMarkup(
-            renderToStaticMarkup(
-              <IntlProvider
-                locale={locale}
-                messages={messages[locale]}
-                timeZone="UTC"
-              >
-                <ChroniclePanel
-                  events={[event]}
-                  side={side}
-                  cardDetailsById={{}}
-                  cardPresentationsById={cards}
-                  displayMode="text-card"
-                  detailMode={detailMode}
-                  cardLanguage={locale}
-                  onFocusCard={() => {}}
-                />
-              </IntlProvider>,
-            ),
+          const html = renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <ChroniclePanel
+                events={[event]}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={cards}
+                displayMode="text-card"
+                detailMode={detailMode}
+                cardLanguage={locale}
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
           );
-          const text = html.replace(/<[^>]*>/g, "").replace(/\s+/g, " ");
+          const text = accessibleCreditText(html).replace(/\s+/gu, " ");
           expect(text).toContain(cards[651]!.title);
           expect(text).toMatch(
             new RegExp(
               `\\b${overloaded ? 4 : 2} (?:Credits|credits|crédits)\\b`,
             ),
           );
-          if (overloaded) expect(text).toMatch(/F&amp;E|R&amp;D/);
+          if (overloaded) expect(text).toMatch(/F&E|R&D/);
           for (const id of [...after.corp.hq, ...after.corp.rd])
             expect(html).not.toContain(id);
         }

@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -60,8 +61,9 @@ it.each(["de", "en", "fr"] as const)(
         expect(labels[index]).not.toContain(titles[1256]!.title);
         expect(buttons[index]).not.toContain(titles[1256]!.title);
         if (action.payload?.serverId === "hq") {
-          expect(labels[index]).toContain("HQ");
-          expect(buttons[index]).toContain("HQ");
+          const hq = locale === "fr" ? "QG" : "HQ";
+          expect(labels[index]).toContain(hq);
+          expect(buttons[index]).toContain(hq);
         }
       }
     }
@@ -177,10 +179,7 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        const rendered = html
-          .replace(/<[^>]*>/g, "")
-          .replaceAll("&amp;", "&")
-          .replaceAll("&#x27;", "'");
+        const rendered = markupText(html);
         expect(html.match(/<button class="chronicleGroup run\b/g)).toHaveLength(
           1,
         );
@@ -202,7 +201,7 @@ it.each(["de", "en", "fr"] as const)(
         if (installedAster) {
           const asterEntries = html
             .split("</article>")
-            .map((part) => part.replace(/<[^>]*>/g, ""))
+            .map((part) => markupText(part))
             .filter((part) => part.includes(titles[668]!.title));
           expect(asterEntries).toHaveLength(2);
           expect(

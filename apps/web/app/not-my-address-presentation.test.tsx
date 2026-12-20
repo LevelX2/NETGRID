@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { expect, it } from "vitest";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
@@ -8,7 +9,6 @@ import {
   choiceOptionPresentationLabel,
   choicePromptPresentationLabel,
 } from "./action-board-ui";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import {
   fixture,
   hunter,
@@ -89,7 +89,7 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        const text = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
+        const text = accessibleCreditText(html);
         expect(text).not.toMatch(
           /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,
         );

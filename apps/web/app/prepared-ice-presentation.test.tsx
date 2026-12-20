@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import {
   applyMatchActionOffer,
   buildMatchPlayerOffer,
@@ -29,7 +30,6 @@ import {
   runAwareActionButtonLabel,
 } from "./action-board-ui";
 import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -96,10 +96,7 @@ afterEach(() =>
 );
 const messages = { de, en, fr };
 const plain = (html: string) =>
-  accessibleCreditMarkup(html)
-    .replace(/<[^>]*>/g, "")
-    .replace(/&#x27;/g, "'")
-    .replace(/&amp;/g, "&");
+  accessibleCreditText(html);
 
 it.each(["de", "en", "fr"] as const)(
   "presents native/numbered measurement targets and real lifecycle chronicles in %s from both sides",

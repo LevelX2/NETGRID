@@ -1,3 +1,4 @@
+import { markupText } from "../../test-utils/markup";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
@@ -79,12 +80,11 @@ it.each(
       );
     }
     const text = (state: typeof after) =>
-      render(state)
+      markupText(render(state)
         .replace(
           /<span[^>]*aria-label="([^"]+)"[^>]*data-credit-amount="[^"]+"[^>]*>[\s\S]*?<\/span>/g,
           "$1",
-        )
-        .replace(/<[^>]*>/g, "");
+        ));
     expect(text(opened)).toContain(cases[locale][0]);
     expect(text(opened)).not.toContain(cases[locale][1]);
     expect(text(after)).toContain(cases[locale][1]);
