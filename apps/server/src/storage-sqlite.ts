@@ -1281,6 +1281,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
       .prepare(
         `SELECT match_id AS matchId,
                 COALESCE(json_extract(record_json, '$.match.series.offlineDeadline'),
+                         json_extract(record_json, '$.match.seriesInactivityDeadline'),
                          json_extract(record_json, '$.match.seriesJoinDeadline'),
                          json_extract(record_json, '$.match.hostReturnDeadline')) AS deadline,
                 status = 'pending' AND json_extract(record_json, '$.match.series.previousMatchId') IS NOT NULL AS seriesWait

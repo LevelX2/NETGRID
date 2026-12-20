@@ -146,8 +146,9 @@ export type ApiSeriesResultSummary = {
   viewerAgendaPoints: number;
   opponentAgendaPoints: number;
   viewerSeriesOutcome: "won" | "lost" | "draw" | "no_winner";
-  seriesDecision: "wins" | "match_points" | "agenda_points" | "draw" | "forfeit" | "no_show" | "both_offline";
+  seriesDecision: "wins" | "match_points" | "agenda_points" | "draw" | "forfeit" | "no_show" | "both_offline" | "inactivity";
   waitingUntil?: string;
+  inactivityUntil?: string;
   nextAvailable: boolean;
   nextMatchId?: string;
 };
@@ -402,7 +403,7 @@ export type ApiRecentSeriesResult = {
   gamesPlanned: number;
   winnerPlayer?: ApiSeriesPlayerSlot;
   outcome: "player_a" | "player_b" | "draw" | "no_winner";
-  decision: "match_points" | "draw" | "forfeit" | "no_show" | "both_offline";
+  decision: "match_points" | "draw" | "forfeit" | "no_show" | "both_offline" | "inactivity";
   players: Record<
     ApiSeriesPlayerSlot,
     {

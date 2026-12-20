@@ -376,6 +376,7 @@ export class NetgridRealtimeServer {
       async ({ match }) => {
         const deadline =
           match.series?.offlineDeadline ??
+          match.seriesInactivityDeadline ??
           match.seriesJoinDeadline ??
           match.hostReturnDeadline;
         if (deadline || this.lobbyTimers.has(match.matchId))

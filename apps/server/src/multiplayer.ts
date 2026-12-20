@@ -281,7 +281,9 @@ export type SeriesGameResult = {
 export type MatchSeriesState = {
   forfeitedBy?: SeriesPlayerSlot;
   noShow?: true;
+  endedByInactivity?: true;
   waitingUntil?: string;
+  inactivityUntil?: string;
   offlineDeadline?: string;
   seriesId: string;
   mode: ApiSeriesMode;
@@ -327,9 +329,11 @@ export type MatchStartLobbyPayload = ApiMatchStartLobbyPayload;
 const HOST_RETURN_MS = 5 * 60 * 1000;
 const SERIES_JOIN_MS = 5 * 60 * 1000;
 const SERIES_OFFLINE_MS = 5 * 60 * 1000;
+const SERIES_INACTIVITY_MS = 5 * 60 * 1000;
 
 export type MatchRecord = {
   seriesJoinDeadline?: string;
+  seriesInactivityDeadline?: string;
   hostReturnDeadline?: string;
   matchId: string;
   status: MatchStatus;
@@ -2173,10 +2177,12 @@ export class MultiplayerService {
         if (resumed) {
           if (
             !("error" in resumed) &&
-            resumed.matchStatus === "active" &&
-            series.waitingUntil
+            ((resumed.matchStatus === "active" && series.waitingUntil) ||
+              series.inactivityUntil)
           ) {
-            delete series.waitingUntil;
+            delete series.inactivityUntil;
+            if (resumed.seriesJoinDeadline) series.waitingUntil = resumed.seriesJoinDeadline;
+            else delete series.waitingUntil;
             record.match.matchVersion += 1;
             await this.persist(record);
           }
@@ -2364,6 +2370,11 @@ export class MultiplayerService {
           player_b: input.portraitId,
         };
       this.activateJoinedGame(record);
+    }
+    // A timely request counts even if the socket opens after the old cutoff.
+    if (record.match.seriesInactivityDeadline) {
+      delete record.match.seriesInactivityDeadline;
+      record.match.seriesJoinDeadline = new Date(Date.parse(now) + SERIES_JOIN_MS).toISOString();
     }
     record.tokens.push(
       this.tokenRecord(
@@ -3246,7 +3257,8 @@ export class MultiplayerService {
           ? [
               {
                 matchId: match.matchId,
-                deadline: match.series?.offlineDeadline ?? match.seriesJoinDeadline ?? null,
+                deadline: match.series?.offlineDeadline ?? match.seriesInactivityDeadline ??
+                  match.seriesJoinDeadline ?? null,
                 seriesWait: 1,
               },
             ]
@@ -3277,6 +3289,7 @@ export class MultiplayerService {
   private lobbyPauseError(match: MatchRecord) {
     if (
       (match.seriesJoinDeadline && this.lobbyDeadlineDelay(match.seriesJoinDeadline) === 0) ||
+      (match.seriesInactivityDeadline && this.lobbyDeadlineDelay(match.seriesInactivityDeadline) === 0) ||
       (isWaitingSeriesGame(match) && match.series?.offlineDeadline &&
         this.lobbyDeadlineDelay(match.series.offlineDeadline) === 0)
     )
@@ -3886,6 +3899,7 @@ export class MultiplayerService {
         const waiting = online[0] ?? pending?.sessions[0];
         const deadline = pending?.match.seriesJoinDeadline;
         const offline = pending?.match.series?.offlineDeadline;
+        const inactivity = pending?.match.seriesInactivityDeadline;
         if (
           pending &&
           (!isWaitingSeriesGame(pending.match) ||
@@ -3895,7 +3909,8 @@ export class MultiplayerService {
         )
           return unavailable;
 
-        const abandoned = !!offline && !this.lobbyDeadlineDelay(offline);
+        const inactive = !!inactivity && !this.lobbyDeadlineDelay(inactivity);
+        const abandoned = inactive || (!!offline && !this.lobbyDeadlineDelay(offline));
         const expired = !!deadline && !this.lobbyDeadlineDelay(deadline) &&
           online.length === 1;
         if (!abandoned && !expired && !player) {
@@ -3908,16 +3923,23 @@ export class MultiplayerService {
           const joinUntil = online.length === 1
             ? deadline ?? new Date(Date.parse(now) + SERIES_JOIN_MS).toISOString()
             : undefined;
-          const offlineUntil = !online.length && !this.liveSeriesSeats.has(previousId)
+          const resultOpen = this.liveSeriesSeats.has(previousId);
+          const offlineUntil = !online.length && !resultOpen
             ? offline ?? new Date(Date.parse(now) + SERIES_OFFLINE_MS).toISOString()
             : undefined;
-          if (!bothHere && joinUntil === deadline && offlineUntil === offline)
+          const inactivityUntil = !online.length && resultOpen
+            ? inactivity ?? new Date(Date.parse(now) + SERIES_INACTIVITY_MS).toISOString()
+            : undefined;
+          if (!bothHere && joinUntil === deadline && offlineUntil === offline &&
+              inactivityUntil === inactivity)
             return unavailable;
 
           if (joinUntil) pending.match.seriesJoinDeadline = joinUntil;
           else delete pending.match.seriesJoinDeadline;
           if (offlineUntil) pending.match.series.offlineDeadline = offlineUntil;
           else delete pending.match.series.offlineDeadline;
+          if (inactivityUntil) pending.match.seriesInactivityDeadline = inactivityUntil;
+          else delete pending.match.seriesInactivityDeadline;
           if (bothHere) {
             pending.match.status = "active";
             this.liveSeriesSeats.delete(previousId);
@@ -3928,7 +3950,10 @@ export class MultiplayerService {
           await this.persist(pending);
 
           const result = this.lifecycleResultFor(pending, waiting.side);
-          if (series.waitingUntil === joinUntil) return { result };
+          if (series.waitingUntil === joinUntil && series.inactivityUntil === inactivityUntil)
+            return { result };
+          if (inactivityUntil) series.inactivityUntil = inactivityUntil;
+          else delete series.inactivityUntil;
           if (joinUntil) series.waitingUntil = joinUntil;
           else delete series.waitingUntil;
           previous.match.matchVersion += 1;
@@ -3941,6 +3966,8 @@ export class MultiplayerService {
         }
         if (abandoned && pending && waiting) {
           series.status = "abandoned";
+          if (inactive) series.endedByInactivity = true;
+          delete series.inactivityUntil;
           delete series.waitingUntil;
           this.liveSeriesSeats.delete(previousId);
           previous.match.matchVersion += 1;
@@ -3950,7 +3977,7 @@ export class MultiplayerService {
           await this.persist(pending);
           const completed = this.lifecycleResultFor(previous, previous.sessions[0]!.side);
           const lobby = this.lifecycleResultFor(pending, waiting.side);
-          if (player) return unavailable;
+          if (player) return { ...unavailable, related: completed };
           return { result: lobby, related: completed };
         }
         const loser =
@@ -3970,6 +3997,7 @@ export class MultiplayerService {
         if (expired) series.noShow = true;
         series.status = "finished";
         delete series.waitingUntil;
+        delete series.inactivityUntil;
         delete series.offlineDeadline;
         previous.match.matchVersion += 1;
         previous.match.updatedAt = this.now();
@@ -6758,6 +6786,7 @@ export class MultiplayerService {
     this.clearCountdown(record);
     delete record.match.hostReturnDeadline;
     delete record.match.seriesJoinDeadline;
+    delete record.match.seriesInactivityDeadline;
     if (record.match.series) delete record.match.series.offlineDeadline;
     this.liveSeriesSeats.delete(record.match.matchId);
     record.match.status = status;
@@ -11074,7 +11103,10 @@ function recentSeriesResultEntryFor(
     gamesPlayed: gameEntries.length,
     gamesPlanned: latestSeries.gamesPlanned,
     ...(latestSeries.status === "abandoned"
-      ? { outcome: "no_winner" as const, decision: "both_offline" as const }
+      ? {
+          outcome: "no_winner" as const,
+          decision: latestSeries.endedByInactivity ? "inactivity" as const : "both_offline" as const,
+        }
       : {
           ...(outcome === "draw" ? {} : { winnerPlayer: outcome }),
           outcome,
@@ -11198,9 +11230,10 @@ function seriesSummaryFor(
       series.status === "abandoned" ? "no_winner" : seriesDecision.outcome,
     seriesDecision:
       series.status === "abandoned"
-        ? "both_offline"
+        ? series.endedByInactivity ? "inactivity" : "both_offline"
         : series.noShow ? "no_show" : seriesDecision.decision,
     ...(series.waitingUntil && { waitingUntil: series.waitingUntil }),
+    ...(series.inactivityUntil && { inactivityUntil: series.inactivityUntil }),
     nextAvailable:
       series.status === "between_games" &&
       (!series.nextMatchId || record.match.mode === "human_vs_human"),
