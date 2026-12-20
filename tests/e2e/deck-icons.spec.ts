@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { expect, test } from "@playwright/test";
+import names from "../../apps/web/i18n/standard-deck-names.json" with { type: "json" };
 import de from "../../apps/web/messages/de.json" with { type: "json" };
 import fr from "../../apps/web/messages/fr.json" with { type: "json" };
 import en from "../../apps/web/messages/en.json" with { type: "json" };
@@ -29,6 +30,10 @@ const client = build({
        const [icon,setIcon]=useState("Ghost");
        const [mode,setMode]=useState("human");
        const view={side:"runner",phase:"runner_action_phase",turnSerial:1,own:{identity:{}},opponent:{identity:{}},deckMetadata};
+       if(mode==="simulation"){
+         view.ownDeckGuideRef={standardDeckId:"standard_runner_umweg_uebers_archiv"};
+         view.aiOpponentStandardDeckId="standard_corp_noch_eine_tuer";
+       }
        const panel={view,showResourceStats:false,scoreAreaCards:[],agendaPointsToWin:7,onToggleScoreArea:noop};
        return <IntlProvider locale={locale} messages={messages} timeZone="Europe/Berlin">
          <div className="deckDetailsHeader">
@@ -171,6 +176,8 @@ for (const [locale, messages, width] of [
     await opponent.screenshot({ path: info.outputPath("deck-bars.png") });
     await page.getByRole("button", { name: "simulation", exact: true }).click();
     await expect(page.locator(".aiPortrait")).toHaveCount(2);
+    await expect(own.getByRole("img", {name: names.standard_runner_umweg_uebers_archiv[locale], exact:true})).toBeVisible();
+    await expect(opponent.getByRole("img", {name: names.standard_corp_noch_eine_tuer[locale], exact:true})).toBeVisible();
     await expect(page.locator("[data-portrait]")).toHaveCount(0);
     await expect(own.locator("[data-deck-icon=Vault]")).toBeVisible();
     await trigger.click();
