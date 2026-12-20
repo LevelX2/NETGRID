@@ -1,6 +1,6 @@
 "use client";
 
-import { RotateCw } from "lucide-react";
+import { ChevronDown, RotateCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import type {
@@ -12,12 +12,12 @@ import type {
 
 import {
   DeckPerformanceFrame,
-  DeckPerformanceProfileReadings,
   deckPerformanceMeasures,
 } from "../decks/DeckPerformance";
 import {
   formatPerformanceDifference,
   formatPerformanceReading,
+  performanceScale,
   type Measure,
 } from "./deck-performance-presentation";
 import {
@@ -178,7 +178,7 @@ export function MatchDeckPerformanceReadings({
           {t(controller === "human" ? "noHuman" : "noAi")}
         </div>
       )}
-      {profile && (
+      {profile && current && (
         <div className="resultPerformanceMode">
           <h3>{t(compare ? "result.comparison" : "result.average")}</h3>
           <button
@@ -190,25 +190,26 @@ export function MatchDeckPerformanceReadings({
           </button>
         </div>
       )}
-      {profile && !compare ? (
-        <DeckPerformanceProfileReadings
+      {(profile || current) && (
+        <PerformanceBars
           key={controller}
           profile={profile}
-          explainMissing
+          current={current}
+          compare={compare || !profile}
         />
-      ) : profile || current ? (
-        <ComparisonTable profile={profile} current={current} />
-      ) : null}
+      )}
     </>
   );
 }
 
-function ComparisonTable({
+export function PerformanceBars({
   profile,
   current,
+  compare,
 }: {
   profile: DeckPerformanceProfile | undefined;
   current: DeckPerformanceValues | null;
+  compare: boolean;
 }) {
   const t = useTranslations("Decks.performance");
   const locale = useLocale();
@@ -222,130 +223,149 @@ function ComparisonTable({
   };
   return (
     <>
-      <table className="resultPerformanceTable">
-        <caption className="srOnly">
-          {t(profile ? "result.comparison" : "result.thisGame")}
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col">{t("result.measure")}</th>
-            {profile && <th scope="col">{t("result.before")}</th>}
-            <th scope="col">{t("result.thisGame")}</th>
-            {profile && <th scope="col">{t("result.delta")}</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {deckPerformanceMeasures.map(([key, Icon]) => {
-            const previous = profile?.[key] ?? null;
-            const played = current?.[key] ?? null;
-            const delta = formatPerformanceDifference(
-              locale,
-              key,
-              previous,
-              played,
-            );
-            const missing =
-              key === "economy"
-                ? profile?.missingEconomy
-                : key === "flow"
-                  ? profile?.missingFlow
-                  : 0;
+      <div className="performanceReadings resultBars">
+        <div className="resultBarLegend">
+          {profile && (
+            <span>
+              <i className="resultBarHistory" />
+              {t("result.average")}
+            </span>
+          )}
+          {compare && current && (
+            <span>
+              <i className="resultBarGame" />
+              {t("result.thisGame")}
+            </span>
+          )}
+        </div>
+        {deckPerformanceMeasures.map(([key, Icon]) => {
+          const previous = profile?.[key] ?? null;
+          const played = current?.[key] ?? null;
+          const scale = performanceScale(key, previous, played);
+          const missing =
+            key === "economy"
+              ? profile?.missingEconomy
+              : key === "flow"
+                ? profile?.missingFlow
+                : 0;
+          const note =
+            profile && missing
+              ? t("coverage", {
+                  valid: profile.games - missing,
+                  total: profile.games,
+                })
+              : key === "tempo" && profile?.neverStarted
+                ? t("never", { count: profile.neverStarted })
+                : null;
+          const delta = formatPerformanceDifference(
+            locale,
+            key,
+            previous,
+            played,
+          );
+          const difference =
+            delta.kind === "number"
+              ? key === "flow"
+                ? t("result.percentagePoints", { value: delta.value })
+                : delta.value
+              : delta.kind === "earlier" || delta.kind === "later"
+                ? t(`result.${delta.kind}`, {
+                    count: delta.count,
+                    value: delta.value,
+                  })
+                : delta.kind === "equal"
+                  ? t("result.equal")
+                  : t("result.noComparableValue");
+
+          function bar(history: boolean, value: number | null) {
+            const label = t(history ? "result.average" : "result.thisGame");
+            if (value === null) {
+              const reason = history
+                ? key === "tempo"
+                  ? "noMedian"
+                  : "noComparableValue"
+                : (
+                    {
+                      tempo: "noStart",
+                      economy: "noEconomy",
+                      flow: "noCompleteTurns",
+                      effectiveness: "noEffectiveness",
+                      throughput: "noOwnTurns",
+                    } as const
+                  )[key];
+              return (
+                <small className="resultBarMissing">
+                  {label} · {t(`result.${reason}`)}
+                </small>
+              );
+            }
             return (
-              <tr key={key}>
-                <th scope="row">
-                  <Icon aria-hidden="true" size={16} />
-                  <b>{t(`${key}.name`)}</b>
-                  <small>
-                    {key === "tempo" ? t("result.tempoUnit") : t(`${key}.unit`)}
-                  </small>
-                </th>
-                {profile && (
-                  <td>
-                    {previous === null ? (
-                      <MissingReading
-                        reason={
-                          key === "tempo"
-                            ? t("result.noMedian")
-                            : t("result.noComparableValue")
-                        }
-                      />
-                    ) : (
-                      reading(key, previous)
-                    )}
-                    {missing ? (
-                      <small>
-                        {t("coverage", {
-                          valid: profile.games - missing,
-                          total: profile.games,
-                        })}
-                      </small>
-                    ) : key === "tempo" && profile.neverStarted ? (
-                      <small>
-                        {t("never", { count: profile.neverStarted })}
-                      </small>
-                    ) : null}
-                  </td>
+              <span
+                className="resultBarTrack"
+                role="img"
+                aria-label={label + " · " + reading(key, value)}
+              >
+                <span
+                  className={history ? "resultBarHistory" : "resultBarGame"}
+                  style={scale.position(value)}
+                  data-negative={value < 0 || undefined}
+                />
+                {(scale.zero > 0 || value === 0) && (
+                  <i
+                    className="resultBarZero"
+                    style={{ left: scale.zero + "%" }}
+                  />
                 )}
-                <td>
-                  {played === null ? (
-                    <MissingReading
-                      reason={
-                        !current
-                          ? t("result.missingMeasurementShort")
-                          : t(
-                              key === "tempo"
-                                ? "result.noStart"
-                                : key === "economy"
-                                  ? "result.noEconomy"
-                                  : key === "flow"
-                                    ? "result.noCompleteTurns"
-                                    : key === "effectiveness"
-                                      ? "result.noEffectiveness"
-                                      : "result.noOwnTurns",
-                            )
-                      }
-                    />
-                  ) : (
-                    reading(key, played)
-                  )}
-                </td>
-                {profile && (
-                  <td>
-                    {delta.kind === "unavailable" ? (
-                      <MissingReading reason={t("result.noComparableValue")} />
-                    ) : delta.kind === "equal" ? (
-                      t("result.equal")
-                    ) : delta.kind === "earlier" || delta.kind === "later" ? (
-                      t(`result.${delta.kind}`, {
-                        count: delta.count,
-                        value: delta.value,
-                      })
-                    ) : delta.kind === "number" ? (
-                      key === "flow" ? (
-                        t("result.percentagePoints", { value: delta.value })
-                      ) : (
-                        delta.value
-                      )
-                    ) : null}
-                  </td>
-                )}
-              </tr>
+              </span>
             );
-          })}
-        </tbody>
-      </table>
+          }
+
+          return (
+            <details className="resultBarRow" key={key}>
+              <summary>
+                <Icon size={17} aria-hidden="true" />
+                <b>{t(`${key}.name`)}</b>
+                {(note || key === "tempo") && (
+                  <small>
+                    {note}
+                    {note && key === "tempo" && " · "}
+                    {key === "tempo" && t("result.shorterEarlier")}
+                  </small>
+                )}
+                <ChevronDown size={15} aria-hidden="true" />
+                <span className="resultBarPair">
+                  {profile && bar(true, previous)}
+                  {compare && current && bar(false, played)}
+                </span>
+              </summary>
+              <div className="resultBarDetail">
+                {previous !== null && (
+                  <span>
+                    {t("result.before")} <b>{reading(key, previous)}</b>
+                  </span>
+                )}
+                {compare && played !== null && (
+                  <span>
+                    {t("result.thisGame")} <b>{reading(key, played)}</b>
+                  </span>
+                )}
+                {compare && profile && current && (
+                  <span>
+                    {t("result.delta")} <b>{difference}</b>
+                  </span>
+                )}
+                <small>
+                  {key === "tempo" ? t("result.tempoUnit") : t(`${key}.unit`)} ·{" "}
+                  {t(`${key}.help`)}
+                </small>
+              </div>
+            </details>
+          );
+        })}
+      </div>
       {profile && profile.games < 5 && (
         <small className="performanceSampleHint">{t("smallSample")}</small>
       )}
-    </>
-  );
-}
-
-function MissingReading({ reason }: { reason: string }) {
-  return (
-    <>
-      <span aria-hidden="true">—</span>
-      <small>{reason}</small>
     </>
   );
 }

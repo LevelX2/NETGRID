@@ -1285,6 +1285,7 @@
         "noCompleteTurns": "Keine vollständigen eigenen Züge",
         "noOwnTurns": "Keine begonnenen eigenen Züge",
         "noEffectiveness": "Keine Wertung bei vorzeitigem Ende oder ohne eigenen Zug",
+        "shorterEarlier": "Kürzer ist früher",
         "noComparableValue": "Kein bestimmbarer Vergleich"
       },
       "economy": {

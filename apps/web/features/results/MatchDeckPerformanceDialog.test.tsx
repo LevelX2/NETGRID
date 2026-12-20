@@ -9,7 +9,10 @@ import { describe, expect, it, vi } from "vitest";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
-import { MatchDeckPerformanceReadings } from "./MatchDeckPerformanceDialog";
+import {
+  MatchDeckPerformanceReadings,
+  PerformanceBars,
+} from "./MatchDeckPerformanceDialog";
 import { fetchMatchDeckPerformance } from "./match-deck-performance-client";
 
 const current = {
@@ -69,6 +72,40 @@ describe("end-of-game deck performance readings", () => {
     expect(html).toContain("68 %");
     expect(html).not.toContain("81 %");
     expect(html).not.toContain("44 %");
+  });
+
+  it("pairs the average above the game, keeping exact changes in collapsed details", () => {
+    const html = renderToStaticMarkup(
+      <IntlProvider locale="de" timeZone="UTC" messages={de}>
+        <PerformanceBars
+          profile={historical}
+          current={{ ...current, economy: 0, tempo: 3 }}
+          compare
+        />
+      </IntlProvider>,
+    );
+    const rows = html.split('<details class="resultBarRow">').slice(1);
+    expect(rows).toHaveLength(5);
+    for (const row of rows) {
+      const summary = row.split("</summary>")[0]!;
+      expect(summary.match(/class="resultBarTrack"/g)).toHaveLength(2);
+      expect(summary).toMatch(/resultBarHistory.*resultBarGame/);
+    }
+    expect(rows[0]).toContain("resultBarZero");
+    expect(rows[2]).toContain("1,5 Züge früher");
+    expect(rows[3]).toContain("+13 Prozentpunkte");
+  });
+
+  it("distinguishes a missing start from a zero reading", () => {
+    const html = render({
+      controller: "human",
+      measurement: "ready",
+      current: { ...current, flow: 0 },
+      profiles: [],
+    });
+    expect(html.match(/class="resultBarTrack"/g)).toHaveLength(3);
+    expect(html.match(/class="resultBarMissing"/g)).toHaveLength(2);
+    expect(html).toContain('aria-label="Diese Partie · 0 %"');
   });
 
   it("suppresses negative zero in the average view", () => {

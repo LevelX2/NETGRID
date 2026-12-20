@@ -78,3 +78,31 @@ export function formatPerformanceDifference(
     }).format(change),
   };
 }
+
+// Each pair shares one zero and scale. The initial display ranges are
+// layout units, not performance targets. Extend them for outlying values.
+const ranges: Record<Measure, number> = {
+  economy: 2,
+  throughput: 2,
+  tempo: 5,
+  flow: 100,
+  effectiveness: 10,
+};
+
+export function performanceScale(
+  measure: Measure,
+  previous: number | null,
+  played: number | null,
+) {
+  const values = [previous, played].filter((v): v is number => v !== null);
+  const base = ranges[measure];
+  const low = Math.min(0, ...values);
+  const high = Math.max(0, ...values);
+  const range = Math.max(base, high - low);
+  const zero = low < 0 && high === 0 ? 100 : (-low / range) * 100;
+  const position = (value: number) => ({
+    left: zero + (Math.min(0, value) / range) * 100 + "%",
+    width: (Math.abs(value) / range) * 100 + "%",
+  });
+  return { zero, position };
+}
