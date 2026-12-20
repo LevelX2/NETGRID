@@ -2,6 +2,7 @@ import type { CorpTurnForecast, CorpTurnStep } from "@netgrid/engine";
 import { agendaOfferBehindIce } from "../plans/corp-agenda-after-ice";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import type { ordinaryDrawSamples } from "./corp-draw-samples";
+import { drawOptions, priceProtectionDraw } from "./corp-draw-linear";
 import {
   assessDrawWindow,
   remainingAgendaInHq,
@@ -12,11 +13,15 @@ import {
 type Sample = ReturnType<typeof ordinaryDrawSamples>[number];
 type Branch = NonNullable<Sample["branch"]>;
 type Outcome = ReturnType<typeof assessDrawWindow>;
-const absent = (reason: string) => ({ status: "unreachable" as const, reason });
-type Path =
+const absent = () => ({
+  status: "unreachable" as const,
+  reason: "no_ice_offer" as const,
+});
+type Path = (
   | Outcome
   | ReturnType<typeof absent>
-  | ReturnType<typeof missingAgenda>;
+  | ReturnType<typeof missingAgenda>
+) & { hold?: ReturnType<typeof remainingAgendaInHq>["linear"] };
 
 function finish(
   project: DrawProject,
@@ -39,8 +44,12 @@ function missingAgenda(
   window: ReturnType<CorpTurnForecast["wait"]>,
 ) {
   return {
-    ...absent(clicks === 0 ? "no_agenda_click" : "no_agenda_offer"),
-    hq: remainingAgendaInHq(project, window),
+    status: "unreachable" as const,
+    reason:
+      clicks === 0
+        ? ("no_agenda_click" as const)
+        : ("no_agenda_offer" as const),
+    ...remainingAgendaInHq(project, window, clicks),
   };
 }
 
@@ -78,7 +87,14 @@ function money(
   );
   if (moves.length > 1) return unavailable("ambiguous_agenda");
   return moves.length
-    ? finish(project, moves[0]!.project())
+    ? {
+        ...finish(project, moves[0]!.project()),
+        hold: remainingAgendaInHq(
+          project,
+          cash.runnerWindow,
+          cash.view.own.clicks,
+        ).linear,
+      }
     : missingAgenda(project, cash.view.own.clicks, cash.runnerWindow);
 }
 
@@ -105,7 +121,11 @@ function keep(
   const offers = installs(branch, project.agenda, project.target);
   if (offers.length > 1) return unavailable("ambiguous_agenda");
   return offers.length
-    ? finish(project, branch.forecast.start(offers[0]!.actionId), drawn)
+    ? {
+        ...finish(project, branch.forecast.start(offers[0]!.actionId), drawn),
+        hold: remainingAgendaInHq(project, branch.forecast.wait(), clicks)
+          .linear,
+      }
     : missingAgenda(project, clicks, branch.forecast.wait());
 }
 
@@ -118,7 +138,7 @@ function install(
   const offers = installs(branch, id, project.target).filter(
     (a) => a.payload?.placement === "ice",
   );
-  if (!offers.length) return absent("no_ice_offer");
+  if (!offers.length) return absent();
   if (offers.length !== 1) return unavailable("ambiguous_ice");
   const action = offers[0]!;
   const ice = branch.forecast.start(action.actionId);
@@ -134,8 +154,25 @@ function install(
   const drawn = { id, installedAt: fort };
   if (!inHand) return finish(project, ice, drawn);
   return move
-    ? finish(project, move.project(), drawn)
+    ? {
+        ...finish(project, move.project(), drawn),
+        hold: remainingAgendaInHq(
+          project,
+          ice.runnerWindow,
+          ice.view.own.clicks,
+        ).linear,
+      }
     : missingAgenda(project, ice.view.own.clicks, ice.runnerWindow);
+}
+
+// Keep the raw access comparison separate. The price and its alternatives
+// appear once in the linear section, never in the chooser's funding input.
+function facts(path: Path) {
+  if (path.status === "open") return unavailable(path.reason);
+  if (path.status === "unreachable" && path.reason === "no_ice_offer")
+    return absent();
+  const { linear: _linear, hold: _hold, ...rest } = path;
+  return rest;
 }
 
 // Each difference is conditional on one attack at the given destination.
@@ -190,42 +227,51 @@ export function compareDrawWindows(
   const credit = money(project, forecast, inHand);
   let copiesSeen = 0;
   const definitions = new Set<number>();
-  const cases = samples.map(({ branch, id, definitionId, copies }) => {
-    if (
-      !Number.isSafeInteger(copies) ||
-      copies < 1 ||
-      (copiesSeen += copies) > view.own.stackOrRdCount ||
-      definitions.has(definitionId) ||
-      (branch &&
-        (branch.input.matchId !== input.matchId ||
-          branch.forecast.version !== view.stateVersion + 1 ||
-          branch.input.playerView.stateVersion !== branch.forecast.version ||
-          !branch.input.playerView.own.gripOrHq.some(
-            (c) =>
-              c.known &&
-              c.instanceId === id &&
-              c.definitionId === definitionId &&
-              c.type === "ice",
-          )))
-    )
-      throw Error("corp_draw:sample_binding");
-    definitions.add(definitionId);
-    const withIce = branch
-      ? install(project, branch, id, inHand)
-      : unavailable("draw_boundary");
-    const withoutIce = branch
-      ? keep(project, branch, id, inHand)
-      : unavailable("draw_boundary");
-    const vsKeep = compare(withIce, withoutIce);
-    return {
-      definitionId,
-      copies,
-      withIce,
-      withoutIce,
-      vsKeep,
-      vsCredit: compare(withIce, credit),
-    };
-  });
+  const groups: Parameters<typeof priceProtectionDraw>[2][number][] = [];
+  const cases = samples.flatMap(
+    ({ branch, id, definitionId, copies, isIce }) => {
+      if (
+        !Number.isSafeInteger(copies) ||
+        copies < 1 ||
+        (copiesSeen += copies) > view.own.stackOrRdCount ||
+        definitions.has(definitionId) ||
+        (branch &&
+          (branch.input.matchId !== input.matchId ||
+            branch.forecast.version !== view.stateVersion + 1 ||
+            branch.input.playerView.stateVersion !== branch.forecast.version ||
+            !branch.input.playerView.own.gripOrHq.some(
+              (c) =>
+                c.known &&
+                c.instanceId === id &&
+                c.definitionId === definitionId &&
+                (c.type === "ice") === isIce,
+            )))
+      )
+        throw Error("corp_draw:sample_binding");
+      definitions.add(definitionId);
+      const withoutIce: Path = branch
+        ? keep(project, branch, id, inHand)
+        : unavailable("draw_boundary");
+      const options = drawOptions("keep", withoutIce, withoutIce.hold);
+      groups.push({ definitionId, copies, options });
+      if (!isIce) return [];
+      const withIce: Path = branch
+        ? install(project, branch, id, inHand)
+        : unavailable("draw_boundary");
+      options.push(...drawOptions("install", withIce, withIce.hold));
+      const vsKeep = compare(withIce, withoutIce);
+      return [
+        {
+          definitionId,
+          copies,
+          withIce: facts(withIce),
+          withoutIce: facts(withoutIce),
+          vsKeep,
+          vsCredit: compare(withIce, credit),
+        },
+      ];
+    },
+  );
   function tally(metric: "accessReduction" | "reservedAccessReduction") {
     const counts = {
       improved: 0,
@@ -254,8 +300,14 @@ export function compareDrawWindows(
     target,
     installed,
     remaining: view.own.stackOrRdCount,
-    credit,
-    otherCards: view.own.stackOrRdCount - copiesSeen,
+    credit: facts(credit),
+    otherCards:
+      view.own.stackOrRdCount - cases.reduce((n, c) => n + c.copies, 0),
+    linear: priceProtectionDraw(
+      view.own.stackOrRdCount,
+      drawOptions("credit", credit, credit.hold),
+      groups,
+    ),
     counts: tally("accessReduction"),
     reservedCounts: tally("reservedAccessReduction"),
     cases,

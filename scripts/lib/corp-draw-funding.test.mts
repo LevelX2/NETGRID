@@ -21,6 +21,7 @@ import {
 import type { AiSimulationAppliedActionCapture as Capture } from "../../packages/ai/src/simulation/ai-simulation-config";
 import { knownCorpRdDefinitionCounts } from "../../packages/ai/src/corp/defense/corp-central-defense-facts-adapter";
 import { ordinaryDrawSamples } from "../../packages/ai/src/simulation/corp-draw-samples";
+import { priceProtectionDraw } from "../../packages/ai/src/simulation/corp-draw-linear";
 import {
   compareDrawWindows,
   type DrawComparison,
@@ -85,6 +86,24 @@ test("one-click funding uses the deck population, not the next card or its obser
         ],
       );
       const [earlyPair, latePair] = comparisons;
+      assert(earlyPair && latePair);
+      const a = earlyPair.linear,
+        b = latePair.linear;
+      assert(a.status === "known" && b.status === "known");
+      assert.equal(a.preference, "gain_credit");
+      assert.equal(a.quoted, 46);
+      // Five copies expose an additional winning attack. Twenty additional
+      // exposed points summed across copies, one credit of buffer lost.
+      assert.equal(a.contributions?.threat, (-5 * 238) / 46);
+      assert.equal(a.contributions?.exposure, (-20 * 13) / 46);
+      assert.equal(a.contributions?.liquidity, -1);
+      assert(Math.abs(a.margin + 1 + (5 * 238 + 20 * 13) / 46) < 1e-9);
+      assert(Math.abs(a.withoutThreat.margin + 1 + (20 * 13) / 46) < 1e-9);
+      assert.equal(b.quoted, 43);
+      assert.equal(b.preference, "gain_credit");
+      assert.equal(b.margin, -6);
+      assert.equal(b.contributions?.liquidity, -6);
+      assert.equal(b.withoutThreat.margin, -6);
       assert.equal(earlyPair!.counts.unreachable, 18);
       assert.equal(earlyPair!.otherCards, 28);
       assert.equal(earlyPair!.reservedCounts.unreachable, 18);
@@ -111,6 +130,31 @@ test("one-click funding uses the deck population, not the next card or its obser
       );
       assert(!JSON.stringify(comparisons).includes("drawsample"));
       assert(!JSON.stringify([...inputs.values()]).includes("vsKeep"));
+    },
+  );
+  await t.test(
+    "a single unknown legal continuation blocks the price even alongside a measured one",
+    () => {
+      const row = comparisons[0]!.linear;
+      assert(row.status === "known");
+      const [first, ...others] = row.cases;
+      assert(first && first.choice.status === "known");
+      const result = priceProtectionDraw(row.remaining, row.creditOptions, [
+        {
+          ...first,
+          options: [
+            ...first.options,
+            { lane: "keep", price: { status: "open", reason: "defense" } },
+          ],
+        },
+        ...others,
+      ]);
+      assert(result.status === "open");
+      assert.equal(result.covered, row.remaining);
+      assert.equal(result.quoted, row.remaining - first.copies);
+      assert.equal(result.reason, "open_draw_path");
+      assert.equal(result.preference, null);
+      assert.equal(result.margin, null);
     },
   );
   await t.test(
@@ -204,6 +248,60 @@ test("one-click funding uses the deck population, not the next card or its obser
         createCorpTurnForecast(state),
         samples,
       );
+      assert(comparison.linear.status === "open");
+      assert.equal(comparison.linear.reason, "incomplete_draw_population");
+      assert.equal(comparison.linear.preference, null);
+      const complete = (credits: number) => {
+        const setup = structuredClone(state);
+        setup.corp.credits = credits;
+        assert(validateGameState(setup).ok);
+        const first = buildAiDecisionInput(setup, "corp", {
+          ownDeckSnapshot: prepare(start.corp).snapshot,
+          difficulty: "hard",
+        });
+        const offer = first.legalActions.find((a) => a.type === "draw_card");
+        const counts = knownCorpRdDefinitionCounts(first);
+        assert(offer && counts);
+        return compareDrawWindows(
+          { ...project, input: first },
+          createCorpTurnForecast(setup),
+          ordinaryDrawSamples(setup, first, offer.actionId, counts, "all"),
+        ).linear;
+      };
+      const countInstalls = (result: DrawComparison["linear"]) =>
+        result.cases.reduce(
+          (n, c) =>
+            n +
+            (c.choice.status === "known" &&
+            c.choice.leaders.some((x) => x.lane === "install")
+              ? c.copies
+              : 0),
+          0,
+        );
+      const regular = complete(8),
+        enriched = complete(12);
+      assert.equal(regular.quoted, 46);
+      assert.equal(enriched.quoted, 46);
+      assert.equal(countInstalls(regular), 0);
+      assert.equal(countInstalls(enriched), 7);
+      assert(
+        regular.cases.some((c) =>
+          c.options.some(
+            (o) => o.price.status === "known" && "defense" in o.price,
+          ),
+        ),
+      );
+      for (const row of [regular, enriched]) {
+        assert(row.status === "known");
+        for (const { options } of row.cases)
+          for (const { price } of options) {
+            assert(price.status === "known");
+            assert.equal(
+              price.balance + price.reserve + price.attack.rez,
+              row === regular ? 8 : 12,
+            );
+          }
+      }
       const copyCount = (
         match: (row: (typeof comparison.cases)[number]) => boolean,
       ) => comparison.cases.filter(match).reduce((n, c) => n + c.copies, 0);
@@ -384,7 +482,7 @@ test("one-click funding uses the deck population, not the next card or its obser
             maximum: { numerator: 0, denominator: 1 },
           },
           createCorpTurnForecast(s),
-          ordinaryDrawSamples(s, input, action, population),
+          ordinaryDrawSamples(s, input, action, population, "all"),
         );
       assert.deepEqual(from(state), from(reversed));
       assert.equal(hashState(state), initial);

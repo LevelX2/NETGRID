@@ -1,4 +1,5 @@
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import { priceDrawPosition } from "./corp-draw-linear";
 import type { CorpTurnForecast } from "@netgrid/engine";
 import type { AiDecisionInput, PlayerView } from "@netgrid/shared";
 import { assessCorpAgendaProtectionWindow } from "../corp/defense/agenda-install-risk-projection";
@@ -76,16 +77,58 @@ function runnerInput(project: DrawProject, window: Window) {
   return { status: "known" as const, current };
 }
 
-export function remainingAgendaInHq(project: DrawProject, window: Window) {
-  const frame = runnerInput(project, window);
-  if (frame.status === "open") return frame;
+function terms(
+  current: AiDecisionInput,
+  card: PlayerView["own"]["gripOrHq"][number],
+) {
+  const view = current.playerView;
+  const { advancementRequirement: required, agendaPoints: points } = card;
   if (
-    !frame.current.playerView.own.gripOrHq.some(
-      (c) => c.known && c.type === "agenda" && c.instanceId === project.agenda,
-    )
+    !card.known ||
+    card.type !== "agenda" ||
+    required === undefined ||
+    points === undefined ||
+    !Number.isSafeInteger(required) ||
+    required < 0 ||
+    !Number.isSafeInteger(points) ||
+    points < 0
   )
-    return unavailable("agenda_not_in_hq");
-  return hqExposure(frame.current);
+    return unavailable("agenda_terms");
+  if (restrictedRezSource(view)) return unavailable("payment_source");
+
+  const advance = Math.max(0, required - (card.advancementCounters ?? 0));
+  const afterScore = corpConditionalScoreCreditReserve(
+    current,
+    card,
+    view.own.agendaPoints + points >= view.agendaPointsToWin,
+  );
+  return { status: "known" as const, points, advance, afterScore };
+}
+
+export function remainingAgendaInHq(
+  project: DrawProject,
+  window: Window,
+  clicks: number,
+) {
+  const frame = runnerInput(project, window);
+  if (frame.status === "open") return { hq: frame, linear: frame };
+  const { current } = frame;
+  const card = current.playerView.own.gripOrHq.find(
+    (c) => c.instanceId === project.agenda,
+  );
+  const info = card ? terms(current, card) : unavailable("agenda_not_in_hq");
+  if (info.status === "open") return { hq: info, linear: info };
+  return {
+    hq: hqExposure(current),
+    linear: priceDrawPosition(
+      current,
+      "hq",
+      info.points,
+      info.advance,
+      info.afterScore,
+      clicks,
+    ),
+  };
 }
 
 // The project has actually arrived at the runner window in this projection.
@@ -116,9 +159,7 @@ export function assessDrawWindow(
   if (
     drawn &&
     (drawn.installedAt === null
-      ? !view.own.gripOrHq.some(
-          (c) => c.instanceId === drawn.id && c.type === "ice",
-        )
+      ? !view.own.gripOrHq.some((c) => c.instanceId === drawn.id && c.known)
       : drawn.installedAt !== site.id ||
         !site.ice.some((c) => c.instanceId === drawn.id))
   )
@@ -127,27 +168,10 @@ export function assessDrawWindow(
   const card = visibleInstalledRoot(site).find(
     (c) => c.instanceId === project.agenda,
   )!;
-  const { advancementRequirement: required, agendaPoints: points } = card;
-  if (
-    !card.known ||
-    card.type !== "agenda" ||
-    required === undefined ||
-    points === undefined ||
-    !Number.isSafeInteger(required) ||
-    required < 0 ||
-    !Number.isSafeInteger(points) ||
-    points < 0
-  )
-    return unavailable("agenda_terms");
-  if (restrictedRezSource(view)) return unavailable("payment_source");
-
+  const info = terms(current, card);
+  if (info.status === "open") return info;
+  const { points, advance, afterScore } = info;
   const hq = hqExposure(current);
-  const advance = Math.max(0, required - (card.advancementCounters ?? 0));
-  const afterScore = corpConditionalScoreCreditReserve(
-    current,
-    card,
-    view.own.agendaPoints + points >= view.agendaPointsToWin,
-  );
   const quote = (creditBreakdown: { reserveId: string; credits: number }[]) =>
     assessCorpAgendaProtectionWindow(
       current,
@@ -183,6 +207,14 @@ export function assessDrawWindow(
   const base = {
     status: "reached" as const,
     fort: site.id,
+    linear: priceDrawPosition(
+      current,
+      site.id,
+      points,
+      advance,
+      afterScore,
+      clicksLeft,
+    ),
     clicksLeft,
     credits: view.own.credits,
     advance,

@@ -1,3 +1,4 @@
+import { compareNativeDraw } from "./corp-draw-comparison.test-support";
 import {
   applyAction,
   createCorpTurnForecast,
@@ -106,6 +107,16 @@ function prepare(withInterface: boolean) {
 
 function playFixture(withInterface: boolean) {
   const { s, ice, agenda, hqAgenda } = prepare(withInterface);
+  const comparison = compareNativeDraw(s, agenda, "new_remote", iceDefinition);
+  expect(comparison.vsKeep).toMatchObject({
+    hqExpectedIncrease: withInterface ? 0 : 1,
+  });
+  expect(comparison.withoutIce).toMatchObject({
+    hq: {
+      accesses: withInterface ? 2 : 1,
+      expectedPoints: withInterface ? 2 : 1,
+    },
+  });
   const draw = offered(s, "corp", (a) => a.type === "draw_card");
   expect(createCorpTurnForecast(s).start(draw.actionId)).toEqual({
     known: false,

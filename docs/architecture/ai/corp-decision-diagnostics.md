@@ -608,8 +608,8 @@ Ziehschätzung steht weiterhin unter `reference`.
   Ziehung. Eine Agenda aus HQ wird, soweit möglich, am gebundenen Ort
   installiert. Bereits installierte Agenden bleiben dort. Freie Klicks
   bleiben ungenutzt. `definitionId` benennt die ICE-Sorte aus dem bekannten
-  Deckbestand. `copies` gewichtet ihre Kopien. `otherCards` bleibt außerhalb
-  dieses Vergleichs.
+  Deckbestand. `copies` gewichtet ihre Kopien. Die übrigen Karten
+  (`otherCards`) fließen in die [lineare Bewertung](#geld-und-ziehen-linear-bewerten) ein.
 * Die [Schutzprüfung](../../../packages/ai/src/simulation/corp-draw-runner-window.ts)
   liest den Beginn des Runner-Zugs für jeden Weg neu. `defense` darf die
   verfügbare Kasse einsetzen. `scoring` hält zusätzlich den Schutz der
@@ -631,6 +631,67 @@ Ziehschätzung steht weiterhin unter `reference`.
 | `dev01` bei Index 21, zwei Klicks | Bei allen 18 ICE-Kopien fehlt nach dem Einbau der Klick für die Agenda. Sie bleibt unter drei Karten in HQ. Ein HQ-Zugriff gefährdet durchschnittlich einen Punkt, höchstens drei. |
 | Dieselbe Stellung mit einem zusätzlichen Klick | Acht der 18 ICE-Kopien verhindern den Zugriff auf die Agenda. Sieben davon lassen die vier Credits für die Entwicklung frei. Zehn verändern die Zugriffschance nicht. Insgesamt liegen noch 46 Karten in F&E. |
 | `dev01` bei Index 50, keine Credits | Die Agenda erreicht das Fort. Keine der 17 ICE-Kopien senkt die Zugriffschance. Auch der Geldklick allein schützt die Agenda noch nicht. |
+
+### Geld und Ziehen linear bewerten
+
+Im [privaten Bericht](#bezahlbaren-schutz-vor-dem-ziehen-schätzen) zeigt
+`drawComparisons[].linear`, welcher erste Klick für die gebundene Agenda
+günstiger wäre. Die [Rechnung](../../../packages/ai/src/simulation/corp-draw-linear.ts)
+verwendet dieselben [Gewichte](corp-linear-evaluation.md#erster-zahlenvorschlag)
+wie der Vergleich der Zugenden. Sie beeinflusst weder die angebotenen
+Pläne noch den ausgeführten Befehl.
+
+```text
+Stellung  = gewertete Punkte + Zeitbonus + mögliche Punkte
+          + Liquidität + Klickwert − Handüberhang − Zugriffsrisiko − Sieggefahr
+Geld      = höchster Stellungswert nach einem Credit
+Karte(k)  = höchster Stellungswert nach dem Ziehen der Sorte k
+Ziehen    = Summe über k von Kopien(k) × Karte(k) / verbleibende Karten
+Vorsprung = Ziehen − Geld
+```
+
+Die Corp kann eine Agenda in HQ behalten oder am vorgesehenen Fort
+einbauen. Erst wenn die gezogene Karte bekannt wäre, kann sie zusätzlich
+zwischen Behalten und legalem ICE-Einbau wählen. Der Mittelwert umfasst
+auch alle anderen Karten. Sie bleiben in HQ und verändern die Risiken in
+HQ und F&E. Ihr Einsatz etwa als Geldoperation bleibt außerhalb dieser
+Rechnung. Die Reihenfolge in F&E und das tatsächliche Ziehergebnis
+bleiben unbekannt.
+
+Die [Verteidigung](../../../packages/ai/src/corp/defense/corp-agenda-window-risk.ts)
+begrenzt die möglichen Zugriffe auf alle Ziele zusammen durch die Klicks
+und Credits des Runners. Sie liefert eine Obergrenze für gefährdete Punkte.
+Die Corp zahlt jeden Rez einmal und reserviert die fehlenden Entwicklungen
+sowie den nötigen Restbetrag nach der Wertung. Reicht die Kasse nur für
+einen Teil der gewünschten Verteidigung, bewertet der Simulator die
+[gemeinsam bezahlbaren Varianten](../../../packages/ai/src/corp/defense/corp-agenda-window-alternatives.ts)
+einzeln. Nur eine finanzierte Agenda im Fort erhält einen Zeitbonus,
+wenn Klicks und Pflichtziehungen bis zur möglichen Wertung reichen.
+
+* `creditOptions` und `cases[].options` zeigen die Wege und die Beiträge
+  je Stellung. `leaders` enthält alle besten Wege. `margin` ist bei einem
+  Vorteil für Ziehen positiv. `contributions` zerlegt den Vorsprung,
+  sofern die besten Wege denselben Wert nicht auf verschiedene Weise erzielen.
+* Für eine Empfehlung müssen alle Kopien und alle untersuchten legalen
+  Fortsetzungen bewertet sein. Andernfalls nennt der Bericht unter
+  `reason` den Grund für `open`. Fehlt ein legales Einbauangebot, bleibt
+  Behalten möglich.
+* `withoutThreat` ermittelt die besten Wege neu, wenn nur der Abschlag
+  von 238 für einen möglichen Runner-Sieg entfällt. Das übrige Risiko zählt weiter.
+
+| [Kontrolle](../../../scripts/lib/corp-draw-funding.test.mts) | Vorsprung Ziehen | Ohne Abschlag | Erklärung |
+| --- | ---: | ---: | --- |
+| `dev01`, Index 21 | −32,52 | −6,65 | Nach dem Geldklick bleibt ein Credit Puffer (9 − 4 Rez − 4 Entwicklungen). Beim Ziehen entfällt dieser eine Bewertungspunkt. Über 46 Kopien kommen 20 × 13 / 46 für gefährdete Punkte und 5 × 238 / 46 für einen möglichen Runner-Sieg hinzu. Der Versuch zieht hier weiterhin. |
+| `dev01`, Index 50 | −6 | −6 | Bei beiden Wegen bleibt die Agenda am besten in HQ. Der Credit verringert den Fehlbetrag für die Entwicklung. Der Versuch nimmt Geld. |
+| [Acht Karten, davon ein nützliches ICE](../../../packages/ai/src/simulation/corp-draw-visible-breaker.native.test.ts) | +2,625 | +2,625 | Der verhinderte Zugriff bringt 26 Punkte. Einbauklick und Puffer kosten fünf. Nur eine von acht Kopien erzielt diesen Vorteil. Mit sichtbarem Brecher bleibt das ICE besser in HQ und die ersten Klicks sind gleichauf. |
+
+Bei der Gegenprobe mit drei Klicks und acht Credits lassen die sieben
+lokal bezahlbaren ICE nach dem Schutz der Zentralen keinen Vorteil
+gegenüber Behalten übrig. Bei zwölf Credits lohnt sich ihr Einbau in
+allen sieben Fällen. Auch die [Anzahl der HQ-Zugriffe](../../../packages/ai/src/simulation/corp-draw-hq-multiaccess.native.test.ts)
+zählt. Bei einer Agenda für zwei Punkte und einem ICE in HQ sinkt der
+Erwartungswert eines Zugriffs auf einen Punkt. Bei zwei verschiedenen
+Zugriffen bleiben beide Punkte gefährdet.
 
 ### Lineare Auswahl im Simulator prüfen
 

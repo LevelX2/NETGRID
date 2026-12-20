@@ -1,3 +1,4 @@
+import { compareNativeDraw } from "./corp-draw-comparison.test-support";
 import {
   applyAction,
   createCorpTurnForecast,
@@ -51,10 +52,15 @@ function fixedCopies(deck: DeckDefinition, ids: number[]): DeckDefinition {
   };
 }
 
-function prepare(breakerVisible: boolean) {
+function prepare(breakerVisible: boolean, focused = false) {
   const started = createGameAfterSetup({
     seed: "native-visible-breaker-after-draw",
-    corpDeck: fixedCopies(DEMO_DECKS.demo_corp_001, [wall, agendaDefinition]),
+    corpDeck: fixedCopies(
+      focused
+        ? { ...DEMO_DECKS.demo_corp_001, cards: [{ id: 596, quantity: 7 }] }
+        : DEMO_DECKS.demo_corp_001,
+      [wall, agendaDefinition],
+    ),
     runnerDeck: fixedCopies(DEMO_DECKS.demo_runner_001, [wallBreaker]),
   });
   const s = step(
@@ -65,7 +71,7 @@ function prepare(breakerVisible: boolean) {
     .withCorpHqSize(0)
     .withCorpCardInHq(agendaDefinition)
     .withRunnerCredits(5)
-    .withCorpCredits(5)
+    .withCorpCredits(focused ? 6 : 5)
     .withRunnerCardInGrip(wallBreaker);
   const breaker = s.runner.grip.find(
     (id) => s.cardInstances[id]?.definitionId === wallBreaker,
@@ -94,6 +100,43 @@ function prepare(breakerVisible: boolean) {
   expect(drawn.corp.hq).toEqual([agenda, ice]);
   return { s, drawn, agenda, ice, breaker };
 }
+
+it.each([false, true])(
+  "prices a single effective ICE among seven other cards, visible breaker: %s",
+  (breakerVisible) => {
+    // The only agenda is in HQ and all seven non-ICE copies remain in R&D.
+    const { s, agenda } = prepare(breakerVisible, true);
+    const { linear, drawn } = compareNativeDraw(s, agenda, "new_remote", wall);
+    expect(linear).toMatchObject({
+      status: "known",
+      covered: 8,
+      quoted: 8,
+      remaining: 8,
+      preference: breakerVisible ? "tie" : "draw_card",
+      margin: breakerVisible ? 0 : 21 / 8,
+    });
+    expect(drawn.choice).toMatchObject({
+      leaders: [{ lane: breakerVisible ? "keep" : "install", at: "fort" }],
+    });
+    expect(
+      drawn.options.find(
+        (o) =>
+          o.lane === "install" &&
+          o.price.status === "known" &&
+          o.price.at === "fort",
+      )?.price,
+    ).toMatchObject({
+      balance: 0,
+      reserve: 4,
+      attack: { rez: 2, exposure: breakerVisible ? 2 : 0 },
+      kind: "second",
+    });
+    if (!breakerVisible)
+      expect(linear).toMatchObject({
+        contributions: { liquidity: -2 / 8, clicks: -3 / 8, exposure: 26 / 8 },
+      });
+  },
+);
 
 function run(
   s: GameState,
