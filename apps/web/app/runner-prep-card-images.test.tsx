@@ -1,3 +1,4 @@
+import { expectDeckAndGameSetSymbols } from "../test-utils/printed-card-face";
 import { validateFullCardImage } from "@netgrid/card-images/full-card-encoding";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -86,7 +87,7 @@ describe("old-set Preps are complete bilingual NETGRID faces", () => {
       expect(localizedCardTitle(entry.cardId, "de")).toBe(entry.title.de);
     }
   }, 30_000);
-  it("keeps deck/game images free of a second printed frame, name or set badge", () => {
+  it("shows one set symbol per face without duplicating printed frames or names", () => {
     for (const entry of runnerPrepCardImageData.cards)
       for (const cardLanguage of ["de", "en"] as const) {
         const html = renderToStaticMarkup(
@@ -99,6 +100,7 @@ describe("old-set Preps are complete bilingual NETGRID faces", () => {
               }}
             >
               <DeckCardThumb
+                setId={entry.sourceSetId}
                 cardId={entry.cardId}
                 title={entry.title.en}
                 cardType="event"
@@ -111,7 +113,7 @@ describe("old-set Preps are complete bilingual NETGRID faces", () => {
                   title: entry.title.en,
                   type: "event",
                   known: true,
-                  setShortLabel: entry.sourceSetId,
+                  setId: entry.sourceSetId,
                   rulesText: "Already printed",
                 }}
                 displayMode="placeholder"
@@ -125,7 +127,7 @@ describe("old-set Preps are complete bilingual NETGRID faces", () => {
           expect(image).toContain(`/api/card-images/${entry.cardId}?`);
           expect(image).toContain(`v=${entry[cardLanguage].sha256}`);
         }
-        expect(html).not.toContain('class="cardImageSetBadge"');
+        expectDeckAndGameSetSymbols(html, entry.sourceSetId);
         expect(html).not.toContain('class="cardTitle"');
         expect(html).not.toContain('class="cardRulesPreview"');
       }

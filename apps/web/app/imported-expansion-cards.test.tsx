@@ -1,3 +1,4 @@
+import { expectDeckAndGameSetSymbols } from "../test-utils/printed-card-face";
 import { testCardTitle } from "../../../tests/fixtures/card-title";
 import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -409,7 +410,7 @@ describe("imported expansion presentation", () => {
         sha256: edition.sha256,
       });
       const html = renderToStaticMarkup(
-        <IntlProvider locale={locale} messages={messages[locale]}>
+        <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
           <CardImagePreferenceContext.Provider
             value={{
               cardLanguage: locale,
@@ -418,6 +419,7 @@ describe("imported expansion presentation", () => {
             }}
           >
             <DeckCardThumb
+              setId={setId}
               cardId={entry.cardId}
               title={card.title}
               cardType={card.type}
@@ -430,7 +432,7 @@ describe("imported expansion presentation", () => {
                 title: card.title,
                 type: card.type,
                 known: true,
-                setShortLabel: setId,
+                setId,
                 rulesText: "Already printed in the full face",
               }}
               displayMode="placeholder"
@@ -445,7 +447,7 @@ describe("imported expansion presentation", () => {
         expect(image).toContain(`v=${edition.sha256}`);
         if (locale !== "en") expect(image).toContain(`skin=${locale}`);
       }
-      expect(html).not.toContain('class="cardImageSetBadge"');
+      expectDeckAndGameSetSymbols(html, setId);
       expect(html).not.toContain('class="cardTitle"');
       expect(html).not.toContain('class="cardRulesPreview"');
     },

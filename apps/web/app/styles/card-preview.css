@@ -132,13 +132,6 @@
   line-height: 1.12;
 }
 
-.card.textCard .cardSetBadge {
-  min-height: calc(15px * var(--text-card-scale));
-  margin-top: calc(3px * var(--text-card-scale));
-  padding: calc(1px * var(--text-card-scale)) calc(4px * var(--text-card-scale));
-  font-size: calc(8px * var(--text-card-scale));
-}
-
 .card.textCard .cardMeta {
   margin-top: calc(5px * var(--text-card-scale));
   font-size: calc(12px * var(--text-card-scale));

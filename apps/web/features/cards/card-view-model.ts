@@ -5,10 +5,7 @@ import {
   type PlayerView,
 } from "../../lib/presented-player-view";
 
-import {
-  catalogSetDetailLabel,
-  catalogSetShortLabelForSetId,
-} from "../catalog/catalog-model";
+import { catalogSetDetailLabel } from "../catalog/catalog-model";
 import { localCardImageUrl } from "./card-image-service";
 import { visibleKnownCardRulesText } from "../../app/card-text-source";
 
@@ -33,7 +30,6 @@ export type DisplayVisibleCard = VisibleCard & {
   setId?: string;
   setName?: string;
   collectorNumber?: string;
-  setShortLabel?: string;
   setDetailLabel?: string;
 };
 
@@ -312,12 +308,10 @@ function addCatalogSetDisplay(
   target: DisplayVisibleCard,
   detail: Pick<CardViewCatalogDetail, "setId" | "setName" | "collectorNumber">,
 ): void {
-  const shortLabel = catalogSetShortLabelForSetId(detail.setId);
   const detailLabel = catalogSetDetailLabel(detail);
   if (detail.setId) target.setId = detail.setId;
   if (detail.setName) target.setName = detail.setName;
   if (detail.collectorNumber) target.collectorNumber = detail.collectorNumber;
-  if (shortLabel) target.setShortLabel = shortLabel;
   if (detailLabel) target.setDetailLabel = detailLabel;
 }
 
