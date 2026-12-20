@@ -43,6 +43,10 @@ export type CorpHandManagementSignal = CorpHandPlanSignal &
         uniqueCleanupChoice: UniqueCleanupBinding;
       }
     | {
+        phase: "fort_capacity_cleanup";
+        fortCapacityCleanupChoice: CorpHandCardChoiceBinding;
+      }
+    | {
         phase: "draw_for_plan";
         punishDrawNeed?: CorpPunishDrawNeed;
         uncertainty?: {

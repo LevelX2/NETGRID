@@ -79,7 +79,8 @@ export function corpGenericDefensePriorityClass(
       (signal) =>
         (signal.phase === "rez_response" &&
           signal.rezWindowVerdict === "productive") ||
-        signal.phase === "repair_ice_counters",
+        signal.phase === "repair_ice_counters" ||
+        signal.phase === "purchase_paid_fort_ice_strength",
     )
   )
     return "P5";

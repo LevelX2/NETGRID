@@ -23,6 +23,26 @@ export function sanitizeChoiceContinuation(
     return undefined;
   }
   if (
+    value.family === "corp_fort_capacity_cleanup" &&
+    playerViewSide === "corp" &&
+    choiceSide === "corp" &&
+    !value.paidActivatedAbility &&
+    isCardDefinitionId(value.sourceCardDefinitionId) &&
+    value.sourceCardDefinitionId === sourceCardDefinitionId &&
+    /^r[1-9][0-9]*$/.test(value.serverId) &&
+    value.candidateCardInstanceIds.length > 1 &&
+    value.candidateCardInstanceIds.every(isNonEmptyString) &&
+    new Set(value.candidateCardInstanceIds).size === value.candidateCardInstanceIds.length
+  )
+    return {
+      family: value.family,
+      originActionId: value.originActionId,
+      createdAtStateVersion: stateVersion,
+      sourceCardDefinitionId: value.sourceCardDefinitionId,
+      serverId: value.serverId,
+      candidateCardInstanceIds: [...value.candidateCardInstanceIds],
+    };
+  if (
     value.family === "optional_trace" &&
     playerViewSide === "corp" &&
     choiceSide === "corp" &&

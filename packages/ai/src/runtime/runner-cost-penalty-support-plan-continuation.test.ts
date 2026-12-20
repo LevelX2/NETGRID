@@ -14,7 +14,12 @@ import {
   resolvePlanBoundRunnerCostPenaltyContinuation,
 } from "../runner/run-window/run-window-cost-continuation";
 
-import { currentBoundRunnerEconomyPaymentContinuation } from "../runner/run-window/run-window-cost-offers";
+import {
+  currentBoundRunnerCoveragePaymentInstall,
+  currentBoundRunnerCentralPaymentInstall,
+  reconcileBoundCentralPaymentPressure,
+  currentBoundRunnerEconomyPaymentContinuation,
+} from "../runner/run-window/run-window-cost-offers";
 
 const coverageRootId = planInstanceIdForProposal({
   moduleId: "runner.rig_and_coverage",
@@ -34,6 +39,113 @@ const remoteRootId = planInstanceIdForProposal({
 });
 
 describe("Runner cost/penalty support plan continuation", () => {
+  it.each(["current", "wrong_action", "wrong_step", "missing_event"] as const)(
+    "pins a multi-role installation to its original coverage gap: %s",
+    (variant) => {
+      const action: LegalAction = {
+        ...continuedPaymentAction(91, "runner.install"),
+        type: "install_card",
+      };
+      const current = input(91, [action, supportAction(91, action.actionId)]);
+      current.eventTail =
+        variant === "missing_event"
+          ? []
+          : ([
+              {
+                eventId: 91,
+                type: "install_card",
+                stateVersionBefore: 90,
+                stateVersionAfter: 91,
+                publicPayload: {
+                  actor: "runner",
+                  runnerCostPenaltySupportWindowOpened: true,
+                  runnerCostPenaltySupportWindowId: 91,
+                  runnerCostPenaltySupportOriginalActionId: action.actionId,
+                },
+              },
+            ] as NonNullable<AiDecisionInput["eventTail"]>);
+      const prior = portfolio(90, "rig-sentry");
+      prior.instances[0]!.moduleState = {
+        kind: "coverage",
+        phase: "install_answer",
+        gap: { gapId: "rig-sentry", requiredRole: "breaker_sentry" },
+      };
+      prior.pendingRunnerCostPenaltySupportOrigin = {
+        rootPlanInstanceId: prior.rootForegroundInstanceId!,
+        executorInstanceId: prior.executorInstanceId!,
+        sourceStepId: `${prior.executorInstanceId}:install:${variant === "wrong_step" ? "breaker_code_gate" : "breaker_sentry"}`,
+        originalActionId:
+          variant === "wrong_action" ? "other" : action.actionId,
+        selectedAtStateVersion: 90,
+      };
+      expect(currentBoundRunnerCoveragePaymentInstall(current, prior)).toEqual(
+        variant === "current"
+          ? { actionId: action.actionId, gapId: "rig-sentry" }
+          : undefined,
+      );
+    },
+  );
+  it.each(["current", "different_fort_step", "action_not_owned"] as const)(
+    "pins a payable pressure installation to its exact original pressure line: %s",
+    (variant) => {
+      const action: LegalAction = {
+        ...continuedPaymentAction(91, "runner.install"),
+        type: "install_card",
+      };
+      const current = input(91, [action, supportAction(91, action.actionId)]);
+      current.eventTail = [
+        {
+          eventId: 91,
+          type: "install_card",
+          stateVersionBefore: 90,
+          stateVersionAfter: 91,
+          publicPayload: {
+            actor: "runner",
+            runnerCostPenaltySupportWindowOpened: true,
+            runnerCostPenaltySupportWindowId: 91,
+            runnerCostPenaltySupportOriginalActionId: action.actionId,
+          },
+        },
+      ] as NonNullable<AiDecisionInput["eventTail"]>;
+      const prior = portfolio(90, "rig-pressure");
+      prior.instances[0]!.moduleId = "runner.pressure_central";
+      prior.instances[0]!.moduleState = {
+        kind: "central_pressure",
+        signal: {
+          pressureId: "payoff:rd",
+          serverId: "rd",
+          routePreparation: "develop_payoff",
+          reachable: true,
+          marginalValue: 80,
+          preparationActionIds:
+            variant === "action_not_owned" ? ["other"] : [action.actionId],
+        },
+      };
+      prior.pendingRunnerCostPenaltySupportOrigin = {
+        rootPlanInstanceId: prior.rootForegroundInstanceId!,
+        executorInstanceId: prior.executorInstanceId!,
+        sourceStepId: `${prior.executorInstanceId}:pressure:${variant === "different_fort_step" ? "hq" : "rd"}`,
+        originalActionId: action.actionId,
+        selectedAtStateVersion: 90,
+      };
+      expect(currentBoundRunnerCentralPaymentInstall(current, prior)).toEqual(
+        variant === "current"
+          ? { actionId: action.actionId, pressureId: "payoff:rd" }
+          : undefined,
+      );
+      expect(reconcileBoundCentralPaymentPressure([], current, prior)).toEqual(
+        variant === "current"
+          ? [
+              expect.objectContaining({
+                pressureId: "payoff:rd",
+                preparationActionIds: [action.actionId],
+              }),
+            ]
+          : [],
+      );
+    },
+  );
+
   it("keeps a witnessed payable Economy event out of fresh Development candidates", () => {
     const action = continuedPaymentAction(91, "runner.play.original");
     const support = supportAction(91, action.actionId);
@@ -818,140 +930,167 @@ describe("Runner cost/penalty support plan continuation", () => {
     },
   );
 
-  it("preserves a direct run-root owner when the mandatory trace starts before a run-window leaf exists", () => {
-    const originalAction = traceBidAction(69);
-    const choiceId = "68.runner.bid.69";
-    originalAction.choiceRequirements![0]!.choiceId = choiceId;
-    originalAction.payload = { choiceId, choiceKind: "bid_amount" };
-    const previous = directRunRootPortfolio(65);
-    previous.selectedActionOrigin = {
-      rootPlanInstanceId: remoteRootId,
-      executorInstanceId: remoteRootId,
-      selectedActionId: "rs.r1",
-      selectedAtStateVersion: 65,
-      immediateChoicePolicy: "resolve_runner_run_start_order",
-      continuedThroughStateVersion: 65,
-      sourceStepId: `${expectedPlanId("runner.contest_remote", "remote:r1")}:contest`,
-      sourceActionType: "start_run",
-    };
-    const traceInput = traceBidInput(69, [originalAction]);
-    traceInput.playerView.run = {
-      ...traceInput.playerView.run!,
-      runId: 66,
-      attackedServerId: "r1",
-      position: { kind: "ice", serverId: "r1", iceIndex: 0 },
-    } as never;
-    traceInput.playerView.trace = {
-      ...traceInput.playerView.trace!,
-      traceId: 68,
-      sourceRunId: 66,
-      sourceDefinitionId: 433,
-    };
-    traceInput.playerView.pendingChoice = {
-      ...traceInput.playerView.pendingChoice!,
-      choiceId,
-      source: "trace:68",
-      stateVersion: 69,
-    } as never;
-    traceInput.eventTail = [
-      {
-        eventId: 67,
-        type: "start_run",
-        stateVersionBefore: 65,
-        stateVersionAfter: 66,
-        publicPayload: {
-          actor: "runner",
-          actionType: "start_run",
-          effectKind: "run",
-          serverId: "r1",
-        },
-      },
-      {
-        eventId: 68,
-        type: "rez_ice",
-        stateVersionBefore: 66,
-        stateVersionAfter: 67,
-        publicPayload: {
-          actor: "corp",
-          actionType: "rez_ice",
-          serverId: "r1",
-        },
-      },
-      {
-        eventId: 69,
-        type: "continue_run",
-        stateVersionBefore: 67,
-        stateVersionAfter: 68,
-        publicPayload: {
-          actor: "runner",
-          actionType: "continue_run",
-          effectKind: "trace",
-          traceStarted: true,
-          traceId: 68,
-          traceSourceRunId: 66,
-          serverId: "r1",
-        },
-      },
-      {
-        eventId: 70,
-        type: "resolve_choice",
-        stateVersionBefore: 68,
-        stateVersionAfter: 69,
-        publicPayload: {
-          actor: "corp",
-          actionType: "resolve_choice",
-          effectKind: "trace",
-          traceStep: "corp_bid",
-        },
-      },
-    ] as never;
-    const engineWindowResult: Extract<
-      PlanSchedulerResult,
-      { lane: "engine_window" }
-    > = {
-      lane: "engine_window",
-      actionId: originalAction.actionId,
-      origin: {
-        rootPlanInstanceId: "run:66",
-        leafPlanInstanceId: "rules.window_resolution",
-        side: "runner",
-        windowKind: "mandatory_choice",
-        windowId: "run.encounter_ice:69",
+  it.each(["without_pass", "native_pass", "wrong_actor", "foreign_fort"])(
+    "binds a direct run-root trace across the exact rez prefix: %s",
+    (variant) => {
+      const withPass = variant !== "without_pass";
+      const originalAction = traceBidAction(69);
+      const choiceId = "68.runner.bid.69";
+      originalAction.choiceRequirements![0]!.choiceId = choiceId;
+      originalAction.payload = { choiceId, choiceKind: "bid_amount" };
+      const previous = directRunRootPortfolio(withPass ? 64 : 65);
+      previous.selectedActionOrigin = {
+        rootPlanInstanceId: remoteRootId,
+        executorInstanceId: remoteRootId,
+        selectedActionId: "rs.r1",
+        selectedAtStateVersion: withPass ? 64 : 65,
+        immediateChoicePolicy: "resolve_runner_run_start_order",
+        continuedThroughStateVersion: withPass ? 64 : 65,
+        sourceStepId: `${expectedPlanId("runner.contest_remote", "remote:r1")}:contest`,
+        sourceActionType: "start_run",
+      };
+      const traceInput = traceBidInput(69, [originalAction]);
+      traceInput.playerView.run = {
+        ...traceInput.playerView.run!,
+        runId: withPass ? 65 : 66,
+        attackedServerId: "r1",
+        position: { kind: "ice", serverId: "r1", iceIndex: 0 },
+      } as never;
+      traceInput.playerView.trace = {
+        ...traceInput.playerView.trace!,
+        traceId: 68,
+        sourceRunId: withPass ? 65 : 66,
+        sourceDefinitionId: 433,
+      };
+      traceInput.playerView.pendingChoice = {
+        ...traceInput.playerView.pendingChoice!,
+        choiceId,
+        source: "trace:68",
         stateVersion: 69,
-        timingPoint: "run.encounter_ice",
-      },
-      portfolio: structuredClone(previous),
-      diagnostics: [],
-    };
+      } as never;
+      traceInput.eventTail = [
+        {
+          eventId: 66,
+          type: "start_run",
+          stateVersionBefore: withPass ? 64 : 65,
+          stateVersionAfter: withPass ? 65 : 66,
+          publicPayload: {
+            actor: "runner",
+            actionType: "start_run",
+            effectKind: "run",
+            serverId: "r1",
+          },
+        },
+        {
+          eventId: 67,
+          type: "rez_ice",
+          stateVersionBefore: withPass ? 65 : 66,
+          stateVersionAfter: withPass ? 66 : 67,
+          publicPayload: {
+            actor: "corp",
+            actionType: "rez_ice",
+            serverId: "r1",
+          },
+        },
+        ...(withPass
+          ? [
+              {
+                eventId: 68,
+                type: "decline_rez",
+                stateVersionBefore: 66,
+                stateVersionAfter: 67,
+                publicPayload: {
+                  actor: variant === "wrong_actor" ? "runner" : "corp",
+                  actionType: "decline_rez",
+                  ...(variant === "foreign_fort" ? { serverId: "rd" } : {}),
+                },
+              },
+            ]
+          : []),
+        {
+          eventId: 69,
+          type: "continue_run",
+          stateVersionBefore: 67,
+          stateVersionAfter: 68,
+          publicPayload: {
+            actor: "runner",
+            actionType: "continue_run",
+            effectKind: "trace",
+            traceStarted: true,
+            traceId: 68,
+            traceSourceRunId: withPass ? 65 : 66,
+            serverId: "r1",
+          },
+        },
+        {
+          eventId: 70,
+          type: "resolve_choice",
+          stateVersionBefore: 68,
+          stateVersionAfter: 69,
+          publicPayload: {
+            actor: "corp",
+            actionType: "resolve_choice",
+            effectKind: "trace",
+            traceStep: "corp_bid",
+          },
+        },
+      ] as never;
+      const engineWindowResult: Extract<
+        PlanSchedulerResult,
+        { lane: "engine_window" }
+      > = {
+        lane: "engine_window",
+        actionId: originalAction.actionId,
+        origin: {
+          rootPlanInstanceId: "run:66",
+          leafPlanInstanceId: "rules.window_resolution",
+          side: "runner",
+          windowKind: "mandatory_choice",
+          windowId: "run.encounter_ice:69",
+          stateVersion: 69,
+          timingPoint: "run.encounter_ice",
+        },
+        portfolio: structuredClone(previous),
+        diagnostics: [],
+      };
 
-    reconcileSelectedRunnerCostPenaltySupportOrigin(
-      traceInput,
-      engineWindowResult,
-      previous,
-    );
-
-    expect(
-      engineWindowResult.portfolio?.pendingRunnerCostPenaltySupportOrigin,
-    ).toEqual({
-      rootPlanInstanceId: remoteRootId,
-      executorInstanceId: remoteRootId,
-      sourceStepId: "run.encounter_ice:69",
-      originalActionId: originalAction.actionId,
-      selectedAtStateVersion: 69,
-    });
-    expect(engineWindowResult.portfolio?.selectedActionOrigin).toBeUndefined();
-    const support = supportAction(70, originalAction.actionId);
-    support.timingPoint = "run.encounter_ice";
-    const paymentInput = input(70, [support]);
-    paymentInput.playerView.timingPoint = "run.encounter_ice";
-    expect(() =>
       reconcileSelectedRunnerCostPenaltySupportOrigin(
-        paymentInput,
-        planResult(70, support.actionId, "economy-root"),
-        engineWindowResult.portfolio,
-      ),
-    ).not.toThrow();
-  });
+        traceInput,
+        engineWindowResult,
+        previous,
+      );
+
+      if (variant === "wrong_actor" || variant === "foreign_fort") {
+        expect(
+          engineWindowResult.portfolio?.pendingRunnerCostPenaltySupportOrigin,
+        ).toBeUndefined();
+        return;
+      }
+      expect(
+        engineWindowResult.portfolio?.pendingRunnerCostPenaltySupportOrigin,
+      ).toEqual({
+        rootPlanInstanceId: remoteRootId,
+        executorInstanceId: remoteRootId,
+        sourceStepId: "run.encounter_ice:69",
+        originalActionId: originalAction.actionId,
+        selectedAtStateVersion: 69,
+      });
+      expect(
+        engineWindowResult.portfolio?.selectedActionOrigin,
+      ).toBeUndefined();
+      const support = supportAction(70, originalAction.actionId);
+      support.timingPoint = "run.encounter_ice";
+      const paymentInput = input(70, [support]);
+      paymentInput.playerView.timingPoint = "run.encounter_ice";
+      expect(() =>
+        reconcileSelectedRunnerCostPenaltySupportOrigin(
+          paymentInput,
+          planResult(70, support.actionId, "economy-root"),
+          engineWindowResult.portfolio,
+        ),
+      ).not.toThrow();
+    },
+  );
 
   it("executes the sole exact payment-support action under the preserved trace owner", () => {
     const originalAction = traceBidAction(225);

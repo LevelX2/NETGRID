@@ -8347,3 +8347,28 @@ ICE-Schicht verwendet bei bedingter Brecherstärke die native Projektion dieser
 einen bezahlten Variante. Ohne den passenden Frische-, ICE- und Rig-Nachweis
 bleibt ihre Wirkung unbekannt. Die Projektion behauptet keine beliebige
 andere Rez-Variante oder eine bereits finanzierte Zahlung.
+
+### Wertungsgebundener Fortstärkekauf am Zugende
+
+Ein Engine-Angebot für den Fortstärkekauf aus einer gewerteten Agenda
+ist eine exakte Defense-Kartenaktion und kein Standard-Zugabschluss,
+auch wenn beide nativ `end_turn` heißen. Der aktuelle Angebotsbeleg
+bindet gewertete Quelle, gewähltes Fort, tatsächlichen Preis, Bonus
+und nächsten Runnerzug. Bei einem aktuell leeren Fort und einem
+Preis von null beweist `corp.defend_servers` fehlenden unmittelbaren
+Schutzgewinn. Damit kann der normale, separat zertifizierte Zugabschluss
+ohne Kauf offenbleiben. Bezahlte oder nicht belegte Varianten erhalten
+diese Disposition nicht.
+
+Bei einem nichtleeren Fort wird der Kauf bis zur ausgeschöpften normalen
+Klickkapazität zurückgestellt. Defense vergleicht dann den nativen, sofortigen
+Beginn des nächsten Runnerzugs nach normalem Zugabschluss und nach Kauf.
+Die gebundene ICE-Reihenfolge, der Schutzgegenstand, die aktuelle Runner-
+Ausrüstung, das bezahlte Budget und freie bzw. eingeschränkte Credits bleiben
+Teil der Prüfung. Höchstens eine zusätzlich zu rezzende ICE-Schicht wird
+berücksichtigt: Beide Versionen brauchen dieselbe gebundene, feste und
+bezahlbare Engine-Rez-Quote und den jeweiligen exakten Nach-Rez-Pfad. Bei
+fehlender Pfaddeckung, nichtfinanzierbarem Rez, höher priorisierten Reserven
+oder keinem belegbaren zusätzlichen Zugangshindernis gibt der Fachplan
+bewusst kein Geld aus. Eine bezahlte Variante wird ausschließlich als
+Defense-Plan ausgeführt; die normale Engine-Variante bleibt unangetastet.

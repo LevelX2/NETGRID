@@ -1,3 +1,4 @@
+import { readPaidFortIceStrengthOffer } from "../corp/defense/paid-fort-ice-strength";
 import { isRemoteServerId } from "@netgrid/shared";
 import type { LegalAction } from "@netgrid/shared";
 import type {
@@ -264,7 +265,16 @@ export function applyBasicActionSemantics(
     knownNonCreditGainActionSemantics(action) ??
     knownCreditGainAbilitySemantics(action) ??
     knownImmediateCreditGainActionSemantics(action);
-  const scoreConversionOverride = scoreConversionActionSemantics(action);
+  const paidFortIceStrengthOverride: BasicActionSemanticClassification | undefined =
+    readPaidFortIceStrengthOffer(action)
+      ? {
+          semanticActionType: "corp.defense.paid_fort_ice_strength",
+          primaryProjectionStatus: "partial_projected",
+          confidence: "high",
+        }
+      : undefined;
+  const scoreConversionOverride =
+    paidFortIceStrengthOverride ?? scoreConversionActionSemantics(action);
   const classification = scoreConversionOverride
     ? scoreConversionOverride
     : actionEffectOverride

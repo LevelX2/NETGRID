@@ -707,6 +707,7 @@ export function genericDefensePhase(
     value === "rez_response" ||
     value === "activate_run_defense" ||
     value === "repair_ice_counters" ||
+    value === "purchase_paid_fort_ice_strength" ||
     value === "prepare_maintenance" ||
     value === "repair_ice_maintenance" ||
     value === "recover_exposed_agenda" ||
@@ -1446,6 +1447,7 @@ export function isValidDefenseSignal(
           (value.phase === "resolve_strength_counter_transfer" ||
           value.phase === "prepare_access_protection" ||
           value.phase === "repair_ice_counters" ||
+          value.phase === "purchase_paid_fort_ice_strength" ||
           value.phase === "prepare_maintenance" ||
           value.phase === "repair_ice_maintenance" ||
           value.iceRezReserveSourceSupport !== undefined

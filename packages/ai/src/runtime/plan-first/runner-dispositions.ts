@@ -1,3 +1,4 @@
+import { runnerCoverageHasCurrentMaintenanceFundingPreparation } from "../../runner/rig-coverage/coverage-plan-module";
 import { aubreyRunPairIsWorthPaying } from "../../runner/run-window/aubrey-run-pair";
 import { isRunnerPileShuffleAction } from "../../runner/hand-development/heap-shuffle-recovery";
 import { fullyHostedKnownDeckInstall } from "../../runner/hand-development/deck-credit-development";
@@ -215,12 +216,28 @@ export function runnerActionDispositions(
   };
   for (const action of input.legalActions) {
     if (action.payload?.runnerAbility === "bank_strength_marker_central_run")
-      add(action.actionId, "runner.pressure_central", "runner_can_bind_strength_marker_cost_to_actual_run_instead_of_prepaying");
+      add(
+        action.actionId,
+        "runner.pressure_central",
+        "runner_can_bind_strength_marker_cost_to_actual_run_instead_of_prepaying",
+      );
     if (action.payload?.runnerAbility === "bank_resource_sacrifice_remote_run")
-      add(action.actionId, "runner.contest_remote", "runner_can_bind_resource_sacrifice_to_actual_remote_run_instead_of_prepaying");
-    if (action.payload?.runnerAbility === "bank_hardware_trash_restricted_run" &&
-      !domain.centralPressure.some((s) => s.preparationActionIds?.includes(action.actionId)))
-      add(action.actionId, "runner.pressure_central", "runner_hardware_sacrifice_has_no_proven_conversion");
+      add(
+        action.actionId,
+        "runner.contest_remote",
+        "runner_can_bind_resource_sacrifice_to_actual_remote_run_instead_of_prepaying",
+      );
+    if (
+      action.payload?.runnerAbility === "bank_hardware_trash_restricted_run" &&
+      !domain.centralPressure.some((s) =>
+        s.preparationActionIds?.includes(action.actionId),
+      )
+    )
+      add(
+        action.actionId,
+        "runner.pressure_central",
+        "runner_hardware_sacrifice_has_no_proven_conversion",
+      );
   }
   addRunnerCoverageMemoryDispositions(domain, add);
   const remoteIncomePreparation = new Set(
@@ -270,7 +287,8 @@ export function runnerActionDispositions(
   // native route; only an agreed refusal reaches the scheduler.
   const currentInstallActionIds = new Set(
     input.legalActions.flatMap((action) =>
-      action.type === "install_card" && actionMatchesCurrentDecision(input, action)
+      action.type === "install_card" &&
+      actionMatchesCurrentDecision(input, action)
         ? [action.actionId]
         : [],
     ),
@@ -285,7 +303,9 @@ export function runnerActionDispositions(
     (domain.exposeInformation ?? []).flatMap((signal) =>
       signal.kind === "proactive"
         ? (signal.actionIds ?? [signal.selectedActionId]).filter(
-            (id) => currentInstallActionIds.has(id) && !defenseInstallActionIds.has(id),
+            (id) =>
+              currentInstallActionIds.has(id) &&
+              !defenseInstallActionIds.has(id),
           )
         : [],
     ),
@@ -294,8 +314,10 @@ export function runnerActionDispositions(
     if (
       currentInstallActionIds.has(disposition.actionId) &&
       defenseInstallActionIds.has(disposition.actionId) &&
-      disposition.evidenceCode === "runner_expose_information_deferred_no_unknown_target"
-    ) continue;
+      disposition.evidenceCode ===
+        "runner_expose_information_deferred_no_unknown_target"
+    )
+      continue;
     addDisposition(disposition);
   }
   const activeRestrictedSequence = domain.developments.find(
@@ -361,9 +383,18 @@ export function runnerActionDispositions(
   );
   for (const candidate of candidates) {
     if (candidate.actionType === "end_turn") {
-      const offer = input.legalActions.find(a => a.actionId === candidate.actionId);
-      if (offer?.payload?.runnerEndRunPairAction === "begin" && !aubreyRunPairIsWorthPaying(input, offer)) {
-        add(candidate.actionId, "runner.resource_lifecycle", "runner_end_run_pair_not_worth_credit_and_future_actions");
+      const offer = input.legalActions.find(
+        (a) => a.actionId === candidate.actionId,
+      );
+      if (
+        offer?.payload?.runnerEndRunPairAction === "begin" &&
+        !aubreyRunPairIsWorthPaying(input, offer)
+      ) {
+        add(
+          candidate.actionId,
+          "runner.resource_lifecycle",
+          "runner_end_run_pair_not_worth_credit_and_future_actions",
+        );
         continue;
       }
     }
@@ -741,7 +772,19 @@ export function runnerActionDispositions(
       disposition.evidenceCode ===
         "runner_defense_support_install_deferred_no_current_need_or_constraint" &&
       (fundedMultiaccessInstallIds.has(disposition.actionId) ||
-        informationDecidesSharedInstall.has(disposition.actionId))
+        informationDecidesSharedInstall.has(disposition.actionId) ||
+        input.legalActions.some(
+          (action) =>
+            action.actionId === disposition.actionId &&
+            action.type === "install_card" &&
+            domain.coverageGaps.some((gap) =>
+              runnerCoverageHasCurrentMaintenanceFundingPreparation(
+                input,
+                action,
+                gap,
+              ),
+            ),
+        ))
     )
       continue;
     addDisposition(disposition);
