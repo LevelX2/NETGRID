@@ -20,8 +20,12 @@ const { matchSqlitePath: dbPath, storageBackupDir: backupDir } =
 try {
   if (command === "update-probe") {
     console.log(JSON.stringify(await inspectUpdateCopy(dbPath)));
-  } else if (command === "update-resume") {
-    resumeClocks(dbPath, Number(process.argv[3]));
+  } else if (command === "update-resume" || command === "update-resume-live") {
+    resumeClocks(
+      dbPath,
+      Number(process.argv[3]),
+      command === "update-resume-live" ? "live" : "restarted",
+    );
     console.log(JSON.stringify({ ok: true }));
   } else if (command === "update-cancel-matches") {
     cancelIncompatible(dbPath, JSON.parse(process.argv[3] ?? ""));

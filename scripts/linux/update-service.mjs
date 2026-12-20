@@ -107,6 +107,11 @@ const host = {
   cancelMatches: (release, matches) =>
     storage(release, "update-cancel-matches", JSON.stringify(matches)),
   resume: (release, from) => storage(release, "update-resume", String(from)),
+  async resumeLive(release, from) {
+    // Reconfirm the admission barrier independently of the web client.
+    if (!(await heldServer(release))) throw Error("update_hold_unconfirmed");
+    await storage(release, "update-resume-live", String(from));
+  },
   switchTo(release) {
     verify(release);
     const link = root + "/.next-" + randomBytes(12).toString("hex");
@@ -158,23 +163,28 @@ async function storage(release, command, ...args) {
     throw Error("storage_command_failed");
   return result;
 }
+async function heldServer(release) {
+  const response = await fetch("http://127.0.0.1:19125/health", {
+    signal: AbortSignal.timeout(3000),
+  });
+  if (!response.ok) return null;
+  const status = await response.json();
+  return status.updateHeld === true &&
+    status.ok === true &&
+    status.storage?.ok === true &&
+    status.storage.kind === "sqlite" &&
+    status.profile === "private_internet" &&
+    status.build?.commit === release.commit &&
+    status.build.buildNumber === release.build
+    ? status
+    : null;
+}
 async function ready(release) {
   const deadline = Date.now() + 90000;
   while (Date.now() < deadline) {
     try {
-      const response = await fetch("http://127.0.0.1:19125/health", {
-        signal: AbortSignal.timeout(3000),
-      });
-      const status = await response.json();
-      if (
-        status.updateHeld &&
-        status.ok &&
-        status.storage.ok &&
-        status.storage.kind === "sqlite" &&
-        status.profile === "private_internet" &&
-        status.build.commit === release.commit &&
-        status.build.buildNumber === release.build
-      ) {
+      const status = await heldServer(release);
+      if (status) {
         const html = await (
           await fetch("http://127.0.0.1:19124/", {
             signal: AbortSignal.timeout(5000),

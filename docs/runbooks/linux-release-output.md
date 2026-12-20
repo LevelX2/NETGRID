@@ -312,6 +312,15 @@ automatisch neu und verwendet die normale Sitzungswiederaufnahme.
 Bei Fehlern wird die vorherige Version nur nach erneuter Verträglichkeitsprüfung
 mit dem aktuellen Bestand gestartet. Keine automatische Rücksicherung.
 
+Scheitert die Prüfung vor dem Dienststopp, prüft der Planer die Sperre
+des bisherigen Spielservers erneut über `/health`. Bei bestätigter Sperre
+gleicht `update-resume-live` die Spieluhren und den Lobbycountdown einmalig
+aus. Die Sitzungen bleiben verbunden. Ein während der Sperre fälliger
+Lobbytimer startet nach der verbleibenden Restzeit. Erst nach erfolgreichem
+Ausgleich hebt der Planer die Sperre auf. Fehlt die Bestätigung oder
+scheitert der Ausgleich, bleibt die Sperre bestehen und der Planer wechselt
+zu `manual`.
+
 Bei `manual` die Dienste, `current`, Sicherung, Spielstände und
 `journalctl -u netgrid-updater -u netgrid-server -u netgrid-web` prüfen.
 Den Planer stoppen. Erst nach fachlicher Klärung die verträgliche Version

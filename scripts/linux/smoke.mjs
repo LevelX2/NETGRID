@@ -506,7 +506,12 @@ try {
   assert.equal(info.updateProtocol, 1);
   const probe = storage(restored, "update-probe");
   assert.ok(probe.matches.every((match) => match.compatible));
-  assert.equal(storage(restored, "update-resume", String(Date.now())).ok, true);
+  const pause = Date.now();
+  assert.equal(
+    storage(restored, "update-resume-live", String(pause - 1)).ok,
+    true,
+  );
+  assert.equal(storage(restored, "update-resume", String(pause)).ok, true);
   assert.equal(storage(restored, "update-probe").players, probe.players);
   console.log(
     "LINUX_SMOKE_OK",

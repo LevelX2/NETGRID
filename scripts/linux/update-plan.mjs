@@ -288,6 +288,9 @@ export class UpdatePlan {
           if (switched) host.switchTo(job.current);
           await host.start(job.current);
           await host.resume(job.current, from);
+        } else if (paused) {
+          // A failed web check can leave the game server frozen with live sockets.
+          await host.resumeLive(job.current, from);
         }
         if (paused) host.releaseHold();
         this.finish(switched ? "rolledBack" : "failed");

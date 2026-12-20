@@ -179,6 +179,39 @@ test("capacity loss before activation leaves the current service open", async (t
   assert.equal(plan.data.phase, "failed");
   assert.ok(!calls.includes("hold"));
 });
+test("a failed web check compensates the live pause before reopening admission", async (t) => {
+  const { host, plan, run, calls, state } = setup(t);
+  const from = state.now;
+  host.drain = async () => {
+    state.now += 90000;
+    throw Error("health_timeout");
+  };
+  host.resumeLive = async (release, start) => {
+    calls.push(["resumeLive", release.commit, start, state.now - start]);
+  };
+  await run("schedule", { minutes: 0 });
+  assert.equal(plan.data.phase, "failed");
+  assert.deepEqual(calls, [
+    "probe old",
+    "probe new",
+    "hold",
+    ["resumeLive", "old", from, 90000],
+    "release",
+  ]);
+});
+test("failed live compensation keeps admission closed", async (t) => {
+  const { host, run, calls, open } = setup(t);
+  host.drain = async () => {
+    throw Error("health_timeout");
+  };
+  host.resumeLive = async () => {
+    throw Error("update_hold_unconfirmed");
+  };
+  await run("schedule", { minutes: 0 });
+  assert.equal(open().data.phase, "manual");
+  assert.ok(!calls.includes("release"));
+  assert.ok(!calls.includes("stop"));
+});
 test("missed appointments do not switch unexpectedly on boot", async (t) => {
   const { open, state, run } = setup(t);
   await run("schedule");
