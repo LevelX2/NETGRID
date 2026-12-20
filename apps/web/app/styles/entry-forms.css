@@ -648,22 +648,28 @@
   box-shadow: 0 3px 8px #0006;
 }
 
-.cardSetPack[data-pack="originalset-v1"] {
+.cardSetPack[data-pack="originalset-v1"],
+.cardSetSymbol[data-set-symbol="originalset-v1"] {
   color: #c1ff36;
 }
-.cardSetPack[data-pack="proteus"] {
+.cardSetPack[data-pack="proteus"],
+.cardSetSymbol[data-set-symbol="proteus"] {
   color: #28ffda;
 }
-.cardSetPack[data-pack="classic"] {
+.cardSetPack[data-pack="classic"],
+.cardSetSymbol[data-set-symbol="classic"] {
   color: #ff9a37;
 }
-.cardSetPack[data-pack="maintenance-window"] {
+.cardSetPack[data-pack="maintenance-window"],
+.cardSetSymbol[data-set-symbol="maintenance-window"] {
   color: #ffcf21;
 }
-.cardSetPack[data-pack="chrysalid-matrix"] {
+.cardSetPack[data-pack="chrysalid-matrix"],
+.cardSetSymbol[data-set-symbol="chrysalid-matrix"] {
   color: #f383ff;
 }
-.cardSetPack[data-pack="repeat-intrusion-patterns"] {
+.cardSetPack[data-pack="repeat-intrusion-patterns"],
+.cardSetSymbol[data-set-symbol="repeat-intrusion-patterns"] {
   color: #ff434c;
 }
 

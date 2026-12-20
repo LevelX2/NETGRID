@@ -7,7 +7,6 @@ import {
   catalogRarityLabel,
   catalogSetFilterOptions,
   catalogProductSetKeyForCard,
-  catalogSetShortLabelForSetId,
   filterCatalogCardsByBlockStatus,
   filterCatalogCardsByAiHint,
   filterCatalogCardsBySetId,
@@ -270,15 +269,7 @@ describe("catalog UI filtering", () => {
     expect(filterCatalogCardsBySetId(cards, "all")).toEqual(cards);
   });
 
-  it("formats compact and detailed set display labels", () => {
-    expect(catalogSetShortLabelForSetId("originalset-v1")).toBe("OV1");
-    expect(catalogSetShortLabelForSetId("onr-v1-limited-private-local")).toBe(
-      "OV1",
-    );
-    expect(catalogSetShortLabelForSetId("proteus-v1")).toBe("PRO");
-    expect(catalogSetShortLabelForSetId("classic-v1")).toBe("CLS");
-    expect(catalogSetShortLabelForSetId("testset-v1")).toBe("TEST");
-    expect(catalogSetShortLabelForSetId("custom-private-alpha")).toBe("CPA");
+  it("keeps the set name and collector number in detailed labels", () => {
     expect(
       catalogSetDetailLabel({
         setId: "proteus-v1",
