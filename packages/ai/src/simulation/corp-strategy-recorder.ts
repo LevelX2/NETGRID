@@ -567,6 +567,13 @@ export function createCorpStrategyRecorder(
             ?.search.strategicChoice?.values
         )
           throw Error("corp_strategy:unavailable_choice");
+        if (
+          experiment.mode === "evaluate" &&
+          experiment.measuredAt !== undefined &&
+          !windows.find((w) => w.index === experiment.measuredAt)?.domain
+            ?.search.strategicChoice?.measuredTrial
+        )
+          throw Error("corp_measured:unavailable_choice");
       }
       return {
         schema: "corp-strategy-v8" as const,

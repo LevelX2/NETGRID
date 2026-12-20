@@ -306,6 +306,19 @@ export function createAiGameSimulator(
           corpStrategyExperiment.scope !== "portfolio") ||
         ("fundingPurposes" in corpStrategyExperiment &&
           corpStrategyExperiment.mode !== "evaluate") ||
+        ("measuredAt" in corpStrategyExperiment &&
+          (corpStrategyExperiment.mode !== "evaluate" ||
+            !Number.isSafeInteger(corpStrategyExperiment.measuredAt) ||
+            corpStrategyExperiment.measuredAt < 0 ||
+            corpStrategyExperiment.measuredAt >= (config.maxActions ?? 120) ||
+            corpStrategyExperiment.planReview !== true ||
+            corpStrategyExperiment.continuation !== "bind" ||
+            corpStrategyExperiment.scope !== "portfolio" ||
+            corpStrategyExperiment.goalPressure !== true ||
+            corpStrategyExperiment.defenseVariants !== true ||
+            corpStrategyExperiment.resolveTies !== true ||
+            corpStrategyExperiment.fundingPurposes !== undefined ||
+            corpStrategyExperiment.actionIndex !== undefined)) ||
         (corpStrategyExperiment.mode !== "observe" &&
           corpStrategyExperiment.mode !== "evaluate" &&
           corpStrategyExperiment.mode !== "protection" &&
@@ -424,7 +437,10 @@ export function createAiGameSimulator(
     const positionPlan =
       corpStrategyExperiment?.mode === "evaluate" &&
       corpStrategyExperiment.continuation
-        ? new CorpPositionPlan(corpStrategyExperiment.continuation === "bind")
+        ? new CorpPositionPlan(
+            corpStrategyExperiment.continuation === "bind",
+            corpStrategyExperiment.measuredAt,
+          )
         : undefined;
     const strategy =
       corpStrategyCapture && preparation

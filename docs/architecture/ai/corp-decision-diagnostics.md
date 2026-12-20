@@ -53,7 +53,8 @@ Ausschlusszeilen sind keine Zahl einmaliger, spielbarer Alternativen.
    mit höchstens drei Punkten Rückstand bleiben. Zug, Version, Budget,
    Legalität, aktuelles Angebot und Vergleichbarkeit müssen passen. Bei
    Gleichstand kann ein sichereres Zugende den Wechsel auslösen. `selected`
-   ist die Planwahl nach dieser Prüfung. Die spätere Ausführung wird neu
+   ist die Planwahl nach dieser Prüfung und einer gegebenenfalls eigens
+   eingeschalteten [Teilwahl](#einmalige-teilwahl-im-simulator). Die spätere Ausführung wird neu
    validiert. Eine geplante Folge ist für sich noch kein Ausführungsbeleg.
 
 ## Lokal erzeugen und prüfen
@@ -196,6 +197,44 @@ ansonsten projizierten Gruppe oder ein Widerspruch im gemeinsamen
 Ausgangskontext ist ein Datenfehler. Ein offener Weg kann weiterhin
 besser als jeder bekannte Weg sein. Die Beträge gelten nur für die
 aufgezeichneten Fortsetzungen.
+
+### Einmalige Teilwahl im Simulator
+
+Für einen gezielten Gegenversuch auf der unveränderten G2-Referenz
+aktiviert `--measured-at` genau eine Wahl am angegebenen Aktionsindex.
+Ein Beispiel mit dem kurzen Anfang eines lokalen Entwicklungsstarts
+
+```powershell
+corepack pnpm exec tsx scripts/corp-decision-report.mts C:\Projekte\NETGRID\data\local\phase1-geld\archive\10.gz 23 --measured-at 20
+```
+
+Diese Option ist mit `--standard`, zusätzlichen Geldaufträgen oder
+Einbaufolgen unvereinbar. Ohne erreichbare Bewertung am Ziel meldet der
+Simulator `corp_measured:unavailable_choice`. Er verschiebt den Eingriff
+nie auf einen späteren Klick. Die normale Enthaltung im ganzen Feld,
+der Gleichstand und die Prüfung eines Folgeauftrags bleiben nachvollziehbar.
+
+Die [Teilwahl](../../../packages/ai/src/plans/corp-measured-choice.ts)
+setzt mindestens zwei vergleichbare Zugenden und mindestens einen
+offenen Weg voraus. Die ursprüngliche Wahl muss selbst messbar sein.
+Ein vorgemerkter Auftrag sperrt den Wechsel auch dann, wenn seine
+Fortsetzung in dieser Gruppe offen bleibt. Nur ein eindeutiger Vorsprung
+eines anderen ersten Befehls kann die Auswahl ändern. Laufender Index
+und Originalnummern bleiben erhalten. Es gibt keinen Punktwert für den
+offenen Weg und keinen neuen Folgeauftrag aus dem Teilvergleich.
+`decision.measuredTrial` nennt die vorherige Auswahl, den neuen Index
+oder `null` und den Grund. Die Erklärung überprüft das Ergebnis anhand
+der erfassten Optionen erneut.
+
+Der Bericht gleicht den Versuch mit und ohne Beobachtung ab. Zusätzlich
+belegt eine dritte, unveränderte Referenz die gleiche Vorgeschichte und
+dieselben Eingaben, Vorschauen, Bindungen und Werte des gesamten Felds am Ziel. Bei
+einem Wechsel müssen beide tatsächlich ausgeführten Befehle und die
+Zustandsprüfsummen direkt danach verschieden sein. Danach gibt es zwei
+Verläufe. Bei Beibehaltung müssen alle Befehle, Zustandsprüfsummen und
+Folgeprüfungen übereinstimmen. `measured` hält die Referenzausführung
+und die beiden Endstände fest. Ein Abbruch an der Aktionsgrenze ist
+kein Spielergebnis.
 
 ## Welche Fortsetzung zur Bewertung gelangt
 

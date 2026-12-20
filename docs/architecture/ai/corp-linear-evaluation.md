@@ -276,6 +276,34 @@ entscheidend, ob die relevanten Angriffskosten über mehrere Runs
 tragfähig sind. Ein fester Würfelwert darf die fehlende Quote im
 Spielbetrieb nicht ersetzen.
 
+### Eine bekannte Zugriffslage hat Voraussetzungen
+
+Bei [einmaliger Teilwahl](corp-decision-diagnostics.md#einmalige-teilwahl-im-simulator)
+kann ein messbarer Weg eine messbare Vorauswahl ablösen, obwohl ein dritter
+Weg offen bleibt. Das belegt den Einfluss der Enthaltung auf den Befehl.
+Die Qualität des offenen Wegs bleibt unbekannt.
+
+Bei 51/36 liegt Corporate Downsizing in r1 zwölf Punkte vor Vapor Ops in
+einem neuen Fort. Ein Wertungsfenster im nächsten Zug bringt 14 Punkte.
+Die [Zugriffsrechnung](../../../packages/ai/src/corp/defense/corp-agenda-window-risk.ts)
+sieht bei gemeinsam finanzierbarem Schutz keine erreichbaren Punkte.
+Anschließend spielt der Runner Inside Job gegen die einzelne ICE.
+Die Corp verzichtet auf das Rezzen. Der Runner stiehlt die Agenda.
+Bei 10/20 wird der erste Run gestoppt. Erst nach
+Ziehen und der Installation von Krash erreicht ein zweiter Run die Agenda.
+Beide Verläufe überschreiten den vorausgesetzten sichtbaren Angriff.
+Die Karten aus Hand oder künftigem Ziehen gehören niemals in das
+Merkmalsangebot der früheren Wahl.
+
+Deshalb beim Auswerten drei Fragen trennen. Wurden die vorhergesagten
+Klicks und die Geldlage tatsächlich erreicht? Welche Zugriffe waren
+unter den damals sichtbaren Voraussetzungen möglich? Was änderte sich
+öffentlich bis zum Zugriff? Ein Wert von null bei `attack.maximum`
+begründet keine garantierte Wertung im nächsten Zug. Auch die Zahl
+erreichbarer Punkte ist keine Prognose der tatsächlich gestohlenen Punkte.
+Für die Empfindlichkeit des Vergleichs nur zum Auswahlzeitpunkt verfügbare
+Merkmale verwenden und dieselbe Zusatzannahme für alle Wege prüfen.
+
 ## Empfohlene Reihenfolge
 
 1. **Bestehenden Vergleich erklären.** Die [Diagnose im Simulator](corp-decision-diagnostics.md) verbindet Zulassung, Vorschau, Beiträge und Bindung mit der ausgeführten Folge. B/22 bei Index 80 bestätigt einen beibehaltenen Geldschritt mit drei Punkten Rückstand. B/64 bei Index 206 ist nur historisch verwendbar. Die Neuauflage weicht ab Aktion 7 ab. Auf demselben aktuellen Spielstand müssen die Spielzüge mit und ohne Erfassung übereinstimmen.

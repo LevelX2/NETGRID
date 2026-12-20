@@ -44,6 +44,13 @@ const labels: Record<string, string> = {
   pending_resolution: "Auflösung steht aus",
   unresolved_risk: "Zugriff ungeklärt",
   budget: "Suchbudget erschöpft",
+  not_mixed: "Keine gemischte Gruppe mit zwei vergleichbaren Enden",
+  open_reference: "Der ursprünglich gewählte Weg ist offen",
+  tied_best: "Mehrere Wege haben den besten Teilwert",
+  reference_best: "Die Vorauswahl erreicht bereits den besten Teilwert",
+  pending_order: "Ein älterer Folgeauftrag steht zur Prüfung",
+  same_action: "Der erste Befehl ist identisch",
+  changed: "Eindeutiger Vorsprung eines anderen Befehls",
   depth_limit: "Maximale Tiefe",
   no_successor: "Kein belegter Folgeschritt",
   turn_complete: "Zugende",
@@ -211,6 +218,10 @@ function verdict(w: W) {
   if (!d) return "Engine-Fenster";
   if (d.block) return w.kind === "turn_end" ? "Zugabschluss" : label(d.block);
   if (!d.evaluated) return "Kein Bewertungsaufruf";
+  if (d.measuredTrial)
+    return d.measuredTrial.reason === "changed"
+      ? "Teilwahl mit Wechsel"
+      : "Teilwahl ohne Wechsel";
   if (d.continuation === "continued" && d.selected !== d.afterTie)
     return "Fortsetzung vor Neuwahl";
   if (d.open.length) return "Offene Vorschau";
@@ -276,7 +287,7 @@ function explainChoice(w: W, d: D, lines: string[]) {
     );
   if (d.evaluated && d.open.length)
     lines.push(
-      "Die deterministische Bewertung enthält sich für alle Wege. Die gespeicherten Gleichwerte sind keine Nutzenschätzung. Offene Wege sind " +
+      "Der Vergleich des gesamten Felds enthält sich. Die gespeicherten Gleichwerte sind keine Nutzenschätzung. Offene Wege sind " +
         d.open
           .map((a) => "#" + a.option + " (" + label(a.reason) + ")")
           .join(", ") +
@@ -322,9 +333,12 @@ function explainChoice(w: W, d: D, lines: string[]) {
       " → nach Gleichstandsprüfung #" +
       d.afterTie +
       " → nach Planprüfung **#" +
-      d.selected +
-      "**.",
+      (d.measuredTrial?.from ?? d.selected) +
+      "**" +
+      (d.measuredTrial ? " → nach Teilwahl **#" + d.selected + "**" : "") +
+      ".",
   );
+  if (d.measuredTrial) lines.push("", label(d.measuredTrial.reason) + ".");
   for (const t of d.ties)
     lines.push(
       "",
@@ -352,9 +366,13 @@ function explainChoice(w: W, d: D, lines: string[]) {
   if (subset?.scores)
     lines.push(
       "",
-      "**Nachrechnung der vollständigen Zugenden**",
+      d.measuredTrial
+        ? "**Teilwahl im Simulator**"
+        : "**Nachrechnung der vollständigen Zugenden**",
       "",
-      "Die folgenden Werte wurden nach der Partie aus den vorhandenen Vorschauen berechnet. Die offenen Wege bleiben unbewertet. Diese Tabelle hatte keinen Einfluss auf die Auswahl.",
+      d.measuredTrial
+        ? "Der Simulator hat nur die vollständigen Zugenden dieser Gruppe verglichen. Die offenen Wege bleiben unbewertet. Die Teilwahl bindet keine Folgeaktion."
+        : "Die folgenden Werte wurden nach der Partie aus den vorhandenen Vorschauen berechnet. Die offenen Wege bleiben unbewertet. Diese Tabelle hatte keinen Einfluss auf die Auswahl.",
       "",
       (subset.referenceGap === null
         ? "Die Vorauswahl ist offen und kann nicht verglichen werden."
@@ -1061,6 +1079,12 @@ export function renderCorpDecisions(d: {
   version: string;
   actions: number;
   comparison?: FundingComparison;
+  measured?: {
+    index: number;
+    changed: boolean;
+    reason: string;
+    referenceExecution: W["execution"];
+  };
   archive?:
     | {
         equalActions: number;
@@ -1085,6 +1109,26 @@ export function renderCorpDecisions(d: {
       : "Die Läufe mit und ohne Diagnose stimmen bei Befehlen, Bewertungsdaten, Bindungen und Zustandsprüfsummen überein. Replays geprüft.",
     "",
     ...(d.comparison ? fundingSection(d.comparison) : []),
+    ...(d.measured
+      ? [
+          "**Einmalige Teilwahl bei [Aktion " +
+            d.measured.index +
+            "](#aktion-" +
+            d.measured.index +
+            ")**",
+          "",
+          "Ein dritter Lauf ohne Teilwahl bestätigt dieselben Entscheidungen vor dem Versuch und dieselben Angebote samt Bindungen am Ziel. " +
+            (d.measured.changed
+              ? "Der reguläre Vergleich im Experiment führte `" +
+                d.measured.referenceExecution.action +
+                "` aus. Die Teilwahl änderte den Befehl. Ab hier werden die Verläufe getrennt betrachtet."
+              : "Der Versuch behielt den Befehl bei. Alle Befehle und Zustandsprüfsummen blieben gleich.") +
+            " " +
+            label(d.measured.reason) +
+            ".",
+          "",
+        ]
+      : []),
     ...(d.hand
       ? [
           "[Handalternativen bei Aktion " +
