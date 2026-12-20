@@ -191,12 +191,15 @@ für dieses Match. Die Rückkehr zum Startbildschirm öffnet „Spiel“ mit dem
 ausgewählten Reiter „Match erstellen“.
 
 Dieser Weg verwendet die vorhandenen Match-Zugangsdaten im Browser.
-Für angemeldete Spieler liefert `GET /api/account/active-matches` die aktiven
-öffentlichen und privaten Partien mit eigener Kontobindung. Die Liste enthält
+Für angemeldete Spieler liefert `GET /api/account/active-matches` öffentliche
+und private Lobbys sowie laufende Partien mit eigener Kontobindung.
+`ACCOUNT_MATCH_STATUSES` führt die erlaubten Wartezustände, die Startbereitschaft,
+den Countdown und das laufende Spiel. Die Liste enthält
 nur Match-ID, Modus, Status, Sichtbarkeit, Anzeigenamen und Änderungszeit.
 Beim Fortsetzen über `POST /api/account/matches/:id/rejoin` prüft der Server
-die Kontobindung und den aktiven Spielerplatz erneut und erneuert nur dessen
-Sitzung. Private Partien bleiben aus der öffentlichen Liste und dem
+die Kontobindung und den belegten Spielerplatz unter der Match-Sperre.
+Er erneuert nur dessen Sitzung und liefert den aktuellen Lobby- oder
+Spielstand. Hat die Partie inzwischen begonnen, öffnet sich das Spielfeld. Private Partien bleiben aus der öffentlichen Liste und dem
 Zuschauerzugang ausgeschlossen.
 
 Beim Beitritt prüft der Server die Einladung und die Decks und bindet das

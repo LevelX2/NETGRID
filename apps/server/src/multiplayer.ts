@@ -95,6 +95,7 @@ import {
 import {
   AI_DECISION_DEBUG_SCHEMA_VERSION,
   CURRENT_RULES_BASELINE,
+  isAccountMatchStatus,
   isApiMatchCardPool,
   sanitizeAiDecisionDebug,
   type ApiAiPacingMode,
@@ -2889,16 +2890,34 @@ export class MultiplayerService {
     record.match.updatedAt = now;
     await this.persist(record);
 
+    return this.reconnectResult(
+      record,
+      session,
+      sessionToken,
+      reconnectToken,
+      input.side,
+    );
+  }
+
+  private reconnectResult(
+    record: StoredMatch,
+    session: SessionRecord,
+    sessionToken: string,
+    reconnectToken: string,
+    previousSide = session.side,
+  ): ReconnectResult {
     const payload = this.shouldUseLobbyPayload(record)
       ? this.lobbyPayloadFor(record, session.side)
       : this.payloadFor(record, session.side);
     return {
-      matchId,
+      matchId: record.match.matchId,
       isPublic: record.match.isPublic,
       sessionToken,
       reconnectToken,
       side: session.side,
-      ...(session.side !== input.side ? { previousLobbySide: input.side } : {}),
+      ...(session.side !== previousSide
+        ? { previousLobbySide: previousSide }
+        : {}),
       webSocketUrl: this.webSocketUrl(),
       ...matchResponseIdentity(payload),
       ...(isSidePayload(payload) ? { playerView: payload.playerView } : {}),
@@ -2929,11 +2948,17 @@ export class MultiplayerService {
 
   async rejoinBoundAccountMatch(
     matchId: string,
-    participantSlot: ApiSeriesPlayerSlot,
+    resolveSlot: () => Promise<ApiSeriesPlayerSlot | undefined>,
   ): Promise<ReconnectResult | { error: SafeErrorPayload }> {
-    return this.withMatchLock(matchId, () =>
-      this.rejoinAdmittedAccountMatch(matchId, participantSlot),
-    );
+    return this.withMatchLock(matchId, async () => {
+      // The joiner can leave and be replaced between listing and opening.
+      const slot = await resolveSlot();
+      if (!slot)
+        return {
+          error: safeError("not_found", "Dieses Match ist nicht verfügbar."),
+        };
+      return this.rejoinAdmittedAccountMatch(matchId, slot);
+    });
   }
 
   private async rejoinAdmittedAccountMatch(
@@ -2943,24 +2968,18 @@ export class MultiplayerService {
     const record = await this.mustLoad(matchId);
     if (
       !record ||
-      record.match.status !== "active" ||
+      !isAccountMatchStatus(record.match.status) ||
       record.match.participantIdentities?.[participantSlot] !== "account"
     )
       return {
         error: safeError("not_found", "Dieses Match ist nicht verfügbar."),
       };
-    const side = sideForPlayerSlot(record, participantSlot);
-    if (!side)
-      return {
-        error: safeError("not_found", "Dieses Match ist nicht verfügbar."),
-      };
-    const session = record.sessions.find(
-      (candidate) => candidate.side === side,
-    );
+    const session = accountMatchSession(record, participantSlot);
     if (!session)
       return {
         error: safeError("not_found", "Dieses Match ist nicht verfügbar."),
       };
+    const side = session.side;
 
     const now = this.now();
     const sessionToken = generateToken();
@@ -2994,31 +3013,7 @@ export class MultiplayerService {
     record.match.updatedAt = now;
     await this.persist(record);
 
-    const payload = this.payloadFor(record, side);
-    return {
-      matchId,
-      isPublic: record.match.isPublic,
-      sessionToken,
-      reconnectToken,
-      side,
-      webSocketUrl: this.webSocketUrl(),
-      ...matchResponseIdentity(payload),
-      playerView: payload.playerView,
-      matchVersion: record.match.matchVersion,
-      matchStatus: payload.matchStatus,
-      ...(payload.pendingUndo ? { pendingUndo: payload.pendingUndo } : {}),
-      ...(payload.playerClock ? { playerClock: payload.playerClock } : {}),
-      ...(payload.aiTurnPresentation
-        ? { aiTurnPresentation: payload.aiTurnPresentation }
-        : {}),
-      ...(payload.winner ? { winner: payload.winner } : {}),
-      ...(payload.finalStateHash
-        ? { finalStateHash: payload.finalStateHash }
-        : {}),
-      ...(payload.resultSummary
-        ? { resultSummary: payload.resultSummary }
-        : {}),
-    };
+    return this.reconnectResult(record, session, sessionToken, reconnectToken);
   }
 
   async bootstrap(
@@ -5009,13 +5004,14 @@ export class MultiplayerService {
       const slot = slots.get(match.matchId);
       if (
         !slot ||
-        match.status !== "active" ||
-        match.participantIdentities?.[slot] !== "account"
+        !isAccountMatchStatus(match.status) ||
+        match.participantIdentities?.[slot] !== "account" ||
+        !accountMatchSession(record, slot)
       )
         continue;
       matches.push({
         matchId: match.matchId,
-        status: "active",
+        status: match.status,
         isPublic: match.isPublic,
         matchMode: match.mode,
         participantNames: participantNamesForReplay(record),
@@ -7803,8 +7799,19 @@ function publicMatchStatusPriority(
   return 2;
 }
 
+function accountMatchSession(
+  record: Pick<StoredMatch, "match" | "sessions" | "startLobby">,
+  slot: ApiSeriesPlayerSlot,
+): SessionRecord | undefined {
+  // Before the start, a random side may still be undecided.
+  if (record.match.status !== "active")
+    return record.sessions[slot === "player_a" ? 0 : 1];
+  const side = sideForPlayerSlot(record, slot);
+  return record.sessions.find((session) => session.side === side);
+}
+
 function sideForPlayerSlot(
-  record: StoredMatch,
+  record: Pick<StoredMatch, "match" | "sessions" | "startLobby">,
   participantSlot: ApiSeriesPlayerSlot,
 ): Side | undefined {
   const series = record.match.series;

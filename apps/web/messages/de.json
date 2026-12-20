@@ -765,7 +765,7 @@
       "title": "Meine Spiele",
       "subtitle": "Meine abgeschlossenen Ergebnisse",
       "refresh": "Aktualisieren",
-      "signInHelp": "Melde dich an, um laufende Spiele fortzusetzen und Ergebnisse anzusehen.",
+      "signInHelp": "Melde dich an, um zu deinen Lobbys zurückzukehren, Spiele fortzusetzen und Ergebnisse anzusehen.",
       "loading": "Letzte Spiele werden geladen …",
       "empty": "Noch keine vollständig beendeten Spiele gefunden.",
       "lastUpdated": "Zuletzt aktualisiert: {date}",
@@ -856,8 +856,12 @@
       },
       "overview": "Laufende Spiele und Ergebnisse",
       "latest": "Letztes Spiel fortsetzen",
-      "running": "Laufende Spiele",
-      "noneActive": "Keine laufenden Spiele.",
+      "latestLobby": "Letzte Lobby",
+      "running": "Lobbys und laufende Spiele",
+      "noneActive": "Keine offenen Lobbys oder laufenden Spiele.",
+      "waitingForPlayer": "Wartet auf Mitspieler",
+      "openLobby": "Zur Lobby",
+      "openingLobby": "Lobby wird geöffnet …",
       "allMine": "Alle meine Spiele"
     }
   },

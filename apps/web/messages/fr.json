@@ -765,7 +765,7 @@
       "title": "Mes parties",
       "subtitle": "Mes résultats complétés",
       "refresh": "Actualiser",
-      "signInHelp": "Connectez-vous pour reprendre vos parties en cours et consulter vos résultats.",
+      "signInHelp": "Connectez-vous pour retrouver vos salons, reprendre vos parties et consulter vos résultats.",
       "loading": "Chargement des jeux récents…",
       "empty": "Aucun jeu entièrement terminé n'a encore été trouvé.",
       "lastUpdated": "Dernière mise à jour : {date}",
@@ -856,8 +856,12 @@
       },
       "overview": "Parties en cours et résultats",
       "latest": "Reprendre la dernière partie",
-      "running": "Parties en cours",
-      "noneActive": "Aucune partie en cours.",
+      "latestLobby": "Dernier salon",
+      "running": "Salons et parties en cours",
+      "noneActive": "Aucun salon ouvert ni partie en cours.",
+      "waitingForPlayer": "En attente d’un adversaire",
+      "openLobby": "Rejoindre le salon",
+      "openingLobby": "Ouverture du salon…",
       "allMine": "Toutes mes parties"
     }
   },

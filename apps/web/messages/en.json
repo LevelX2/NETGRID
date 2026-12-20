@@ -765,7 +765,7 @@
       "title": "My games",
       "subtitle": "My completed results",
       "refresh": "Refresh",
-      "signInHelp": "Sign in to resume active games and view results.",
+      "signInHelp": "Sign in to return to your lobbies, resume games and view results.",
       "loading": "Loading recent games …",
       "empty": "No fully completed games found yet.",
       "lastUpdated": "Last updated: {date}",
@@ -856,8 +856,12 @@
       },
       "overview": "Active games and results",
       "latest": "Resume latest game",
-      "running": "Active games",
-      "noneActive": "No active games.",
+      "latestLobby": "Latest lobby",
+      "running": "Lobbies and active games",
+      "noneActive": "No open lobbies or active games.",
+      "waitingForPlayer": "Waiting for a player",
+      "openLobby": "Go to lobby",
+      "openingLobby": "Opening lobby…",
       "allMine": "All my games"
     }
   },

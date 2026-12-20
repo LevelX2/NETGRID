@@ -2,7 +2,9 @@ import type { AppLocale } from "../../i18n/locale";
 import { matchDeckName } from "../../i18n/standard-deck-names";
 import { WEB_AI_LEVELS } from "../match-start/match-setup-form";
 import type { LobbySetup } from "../match-start/LobbyControls";
+import { isAccountMatchStatus } from "@netgrid/shared";
 import type {
+  ApiAccountActiveMatch,
   ApiCreateMatchResponse as CreateMatchResponse,
   ApiJoinMatchResponse as JoinMatchResponse,
   ApiClientGameMode,
@@ -320,10 +322,14 @@ export function matchEntry({
   };
 
   const rejoinAccountGame = async (
-    entry: Pick<PublicMatchEntry, "matchId" | "status">,
+    entry: Pick<PublicMatchEntry | ApiAccountActiveMatch, "matchId" | "status">,
   ) => {
     const account = accountSession.account;
-    if (entry.status !== "active" || !account || !accountSession.csrfToken)
+    if (
+      !isAccountMatchStatus(entry.status) ||
+      !account ||
+      !accountSession.csrfToken
+    )
       return;
     const request = requests.begin(
       { kind: "rejoin", matchId: entry.matchId },
@@ -340,7 +346,11 @@ export function matchEntry({
         setNotice(localizedUserError(rejoined.error));
         return;
       }
-      if (!rejoined.playerView) {
+      const lobby =
+        rejoined.matchStatus !== undefined &&
+        isAccountMatchStatus(rejoined.matchStatus) &&
+        rejoined.matchStatus !== "active";
+      if (!rejoined.playerView && !lobby) {
         setNotice(noticeT("resumeNotActive"));
         return;
       }
@@ -348,7 +358,7 @@ export function matchEntry({
       transitions.openJoined(rejoined, account.displayName);
       setEntryTab("play");
       setActiveMatchWorkspace("game");
-      setNotice(noticeT("gameResumed"));
+      setNotice(lobby ? "" : noticeT("gameResumed"));
       void refreshOpenLanMatches(true);
     } catch {
       if (!request.isCurrent()) return;

@@ -285,11 +285,27 @@ export type ApiAdminInvitation = {
 
 export type ApiInvitationAction = "block" | "unblock" | "delete";
 
+export const ACCOUNT_MATCH_STATUSES = [
+  "pending",
+  "waiting_for_runner",
+  "waiting_for_corp",
+  "waiting_for_joiner_decks",
+  "ready_check",
+  "countdown",
+  "active",
+] as const satisfies readonly ApiMatchStatus[];
+
+export function isAccountMatchStatus(
+  status: string,
+): status is (typeof ACCOUNT_MATCH_STATUSES)[number] {
+  return ACCOUNT_MATCH_STATUSES.some((value) => value === status);
+}
+
 export type ApiAccountActiveMatch = Pick<
   ApiPublicMatchListEntry,
   "matchId" | "matchMode" | "participantNames" | "updatedAt"
 > & {
-  status: "active";
+  status: (typeof ACCOUNT_MATCH_STATUSES)[number];
   isPublic: boolean;
 };
 
