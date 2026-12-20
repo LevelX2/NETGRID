@@ -2383,6 +2383,40 @@
     margin: 0 0 4px;
     color: var(--accent);
   }
+  .review-rules {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 12px;
+  }
+  .review-rule {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    min-width: 0;
+    line-height: 1.5;
+  }
+  .review-rule p {
+    margin: 6px 0 0;
+    white-space: pre-line;
+  }
+  .review-rule-heading .review-card-link {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+  }
+  .review-image-hint {
+    flex-shrink: 0;
+    font-size: 0.8rem;
+  }
+  .review-face {
+    display: block;
+    margin-inline: auto;
+    max-width: 100%;
+    max-height: 72vh;
+    object-fit: contain;
+  }
   .review-options {
     margin: 0;
     padding-inline-start: 1.6em;
