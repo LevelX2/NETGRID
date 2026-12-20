@@ -3405,6 +3405,7 @@ export class MultiplayerService {
   }
 
   async leaveMatch(input: {
+    releaseLobbyJoiner?: (matchId: string) => Promise<void>;
     matchId: string;
     side: Side;
     sessionToken: string;
@@ -3451,6 +3452,8 @@ export class MultiplayerService {
       ) {
         this.removeJoinerFromOpenLobby(record, session);
         await this.persist(record);
+        // Keep the match locked until another account can claim the open seat.
+        await input.releaseLobbyJoiner?.(input.matchId);
         return this.lifecycleResultFor(record, input.side);
       }
       return {
@@ -6214,6 +6217,8 @@ export class MultiplayerService {
     );
     if (record.match.participantPortraits)
       delete record.match.participantPortraits.player_b;
+    if (record.match.participantIdentities)
+      delete record.match.participantIdentities.player_b;
     record.tokens = record.tokens.map((token) => {
       if (
         token.kind !== "join" ||

@@ -18,6 +18,117 @@ const PASSWORD = "Eine starke Rejoin-Passphrase 2026";
 const SECOND_PASSWORD = "Eine starke zweite Rejoin-Passphrase 2026";
 
 describe("account-bound active-match rejoin HTTP API", () => {
+  it("releases only the departing lobby seat and lets its new owner resume", async () => {
+    const accountAuth = new AccountAuthService(new InMemoryAccountStorage(), {
+      tokenSalt: "lobby-replacement",
+      passwordKdf: TEST_ACCOUNT_PASSWORD_KDF,
+    });
+    const createPlayer = (loginName: string) =>
+      accountAuth.createAccountWithPassword({
+        loginName,
+        displayName: loginName,
+        password: PASSWORD,
+      });
+    const host = await createPlayer("host");
+    const first = await createPlayer("first");
+    const next = await createPlayer("next");
+    const accountStatistics = new AccountMatchStatisticsService();
+    let now = Date.now();
+    const service = new MultiplayerService(new InMemoryMatchStorage(), {
+      now: () => new Date(now).toISOString(),
+    });
+    const handle = createNetgridHttpServer(service, {
+      deploymentConfig: loadDeploymentConfig({} as NodeJS.ProcessEnv),
+      accountAuth,
+      accountStatistics,
+    });
+    const baseUrl = await listen(handle);
+    try {
+      const headers = (player: typeof host) => ({
+        "content-type": "application/json",
+        origin: ORIGIN,
+        cookie: `ng_account_session=${player.session.sessionToken}`,
+        "x-netgrid-csrf": player.session.csrfToken,
+      });
+      const post = (path: string, player: typeof host, body: object) =>
+        fetch(`${baseUrl}/api/${path}`, {
+          method: "POST",
+          headers: headers(player),
+          body: JSON.stringify(body),
+        });
+      const decks = {
+        runnerDeckSnapshotId: "standard_standard_runner_bit_denial_lock_1.1.0",
+        corpDeckSnapshotId: "standard_standard_corp_cheap_bag_tricks_1.1.0",
+      };
+      const created = await post("matches", host, {
+        hostSide: "corp",
+        mode: "human_vs_human",
+        isPublic: false,
+        participantADecks: decks,
+        countdownSeconds: 3,
+      });
+      expect(created.status).toBe(201);
+      const { matchId, joinUrl, hostSessionToken } = await created.json();
+      const join = async (player: typeof host) => {
+        const response = await post(`matches/${matchId}/join`, player, {
+          token: new URL(joinUrl).searchParams.get("joinToken"),
+          ...decks,
+        });
+        expect(response.status).toBe(200);
+        const joined = await response.json();
+        expect(joined.matchStatus).toBe("ready_check");
+        return { side: joined.side, sessionToken: joined.sessionToken };
+      };
+      const leave = (player: typeof host, seat: object) =>
+        post(`matches/${matchId}/leave`, player, seat);
+      const hostSeat = {
+        side: "corp" as const,
+        sessionToken: hostSessionToken,
+      };
+      const firstSeat = await join(first);
+      expect((await leave(host, hostSeat)).status).toBe(409);
+      expect(await accountStatistics.bindingsForMatch(matchId)).toHaveLength(2);
+      expect((await leave(first, firstSeat)).status).toBe(200);
+      expect(await accountStatistics.bindingsForMatch(matchId)).toMatchObject([
+        { participantSlot: "player_a", accountId: host.account.accountId },
+      ]);
+      expect(
+        (await service.loadForTest(matchId))?.match.participantIdentities,
+      ).toEqual({ player_a: "account" });
+
+      const nextSeat = await join(next);
+      expect((await leave(first, firstSeat)).status).toBe(409);
+      for (const seat of [hostSeat, nextSeat]) {
+        const ready = await service.setLobbyReady({
+          matchId,
+          ...seat,
+          ready: true,
+        });
+        expect(ready.ok).toBe(true);
+      }
+      now += 4000;
+      expect((await service.activateLobbyCountdown(matchId)).ok).toBe(true);
+      expect((await leave(next, nextSeat)).status).toBe(409);
+      const active = async (player: typeof host) =>
+        (
+          await fetch(`${baseUrl}/api/account/active-matches`, {
+            headers: headers(player),
+          })
+        ).json();
+      expect(await active(first)).toMatchObject({ matches: [] });
+      for (const player of [host, next])
+        expect(await active(player)).toMatchObject({ matches: [{ matchId }] });
+      const resume = (player: typeof host) =>
+        post(`account/matches/${matchId}/rejoin`, player, {});
+      expect((await resume(first)).status).toBe(404);
+      const resumed = await resume(next);
+      expect(resumed.status).toBe(200);
+      expect(await resumed.json()).toMatchObject({ matchId, side: "runner" });
+    } finally {
+      await handle.close();
+    }
+  });
+
   it("keeps a conflicting account out of a previously bound seat and protects a guest replacement", async () => {
     const accountAuth = new AccountAuthService(new InMemoryAccountStorage(), {
       tokenSalt: "lobby-seat",
