@@ -7,6 +7,7 @@ import {
 } from "../plans/corp-measured-choice";
 import { explainCorpCredits } from "./corp-credit-follow-up";
 import { inspectLinearEndings } from "./corp-linear-comparison";
+import { compareLinearSearch } from "./corp-linear-search";
 import {
   compareReserveCharges,
   compareSearchEndings,
@@ -300,6 +301,7 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
           .filter((c) => c.delta !== 0)
       : [];
   const expanded = explainComparedPaths(c, input, previews);
+  const linear = input && !expanded ? inspectLinearEndings(input) : null;
   const measuredComparison =
     input && open.length ? compareMeasuredEndings(input, c.reference) : null;
   if (c.measuredTrial) {
@@ -327,7 +329,13 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
     block: c.block,
     evaluated: !!values,
     paths: expanded?.paths ?? null,
-    linear: input && !expanded ? inspectLinearEndings(input) : null,
+    linear:
+      linear && input
+        ? {
+            ...linear,
+            search: compareLinearSearch(input, previews, linear.basic),
+          }
+        : null,
     reserve: expanded
       ? expanded.reserve
       : input && deterministic

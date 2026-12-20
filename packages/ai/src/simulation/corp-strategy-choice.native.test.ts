@@ -1633,6 +1633,7 @@ describe("Corp strategic offer comparison before commitment", () => {
         windows.some((w) => w.decision?.options.some((o) => o.contributions)),
       ).toBe(true);
       expect(windows.some((w) => w.decision?.linear?.basic.rows)).toBe(true);
+      expect(windows.some((w) => w.decision?.linear?.search)).toBe(true);
       for (const w of windows) {
         const d = w.decision;
         if (!d) continue;
@@ -1641,6 +1642,23 @@ describe("Corp strategic offer comparison before commitment", () => {
         const draft = d.linear?.basic;
         if (draft?.rows) {
           expect(d.open).toEqual([]);
+          const search = d.linear!.search!;
+          expect(search.groups).toHaveLength(d.options.length);
+          for (const group of search.groups) {
+            const recorded = group.entries.find(
+              (r) => r.index === group.retained,
+            )!;
+            expect(recorded.value).toBe(draft.rows[group.option]!.total);
+            expect(group.highest).toBe(
+              Math.max(...group.entries.map((r) => r.value)),
+            );
+            expect(group.first).toBe(group.leaders[0]);
+            expect(group.gain).toBeGreaterThanOrEqual(0);
+            for (const index of group.open)
+              expect(
+                w.observation.previews[index]!.position?.after.attack,
+              ).toBeNull();
+          }
           expect(draft.rows).toHaveLength(d.options.length);
           for (const row of draft.rows) {
             const option = d.options[row.index]!;

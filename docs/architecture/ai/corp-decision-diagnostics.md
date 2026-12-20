@@ -514,6 +514,29 @@ Die Nachrechnung verändert weder die gewählte Fortsetzung noch die
 Entscheidung. Die lokale Auswertung steht in
 `docs/Berichte/DOT-001/Linear/Bericht.md`.
 
+### Welche Fortsetzung vor dem Vergleich verloren geht
+
+`decision.linear.search` setzt bei den bereits besuchten Vorschauen an.
+Der Bezug ist der nullbasierte Index in `observation.previews` derselben
+Entscheidung. Die Zuordnung läuft über das konkrete Angebot. Gleiche
+Erstbefehle oder gleiche Endwerte reichen zur Identifikation nicht aus.
+Für jedes Angebot in `groups` gilt
+
+* `retained` ist die bisher festgelegte Folge. Endstellung, Schritttypen
+  und linearer Preis müssen mit dem zentral angebotenen Weg übereinstimmen.
+* `entries` enthält die besuchten, messbaren Zugenden zum Preis von
+  `basic`. `open` nennt abgeschlossene eigene Züge mit offener gegnerischer
+  Antwort. Abgebrochene Vorschauen bleiben mit Stoppgrund in der Beobachtung.
+* `highest`, `leaders` und `first` zeigen den höchsten Wert, alle dort
+  gleich guten Folgen und die davon zuerst besuchte Folge. Nur ein
+  positives `gain` oberhalb der Rechentoleranz belegt einen besseren Preis.
+  Die äußeren `leaders` geben die führenden Einstiege unter dieser Annahme an.
+
+Die Nachrechnung setzt einen vollständigen Vergleich der festgelegten Wege
+voraus. Bei einem besuchten Partieende entfällt sie. Sie erweitert die
+Suche um keinen Zug und legt weder den nächsten Befehl noch die
+Entscheidung bei einem Gleichstand fest.
+
 ### Genau eine zentrale Wertung ersetzen
 
 Für einen gezielten Versuch ersetzt `--linear-at` ausschließlich an diesem
