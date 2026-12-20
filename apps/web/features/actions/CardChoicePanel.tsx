@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import type { VisibleCard } from "@netgrid/shared";
+import { isCardDefinitionId, type VisibleCard } from "@netgrid/shared";
 import type { LegalAction, PlayerView } from "../../lib/presented-player-view";
 import { useLocale, useTranslations } from "use-intl/react";
 import { actionPresentationText } from "../../i18n/action-presentation";
@@ -26,12 +26,14 @@ import {
   cardChoiceReadonlyConfirmationOptionId,
   cardChoiceUsesOrderedSelection,
   cardChoiceUsesReadableCards,
+  cardSearchZone,
   choiceInteractionAmbience,
   choiceOptionPresentationLabel,
   choicePromptPresentationLabel,
   interactionAmbienceClassName,
   isDataFortReclamationHqChoice,
   isDataFortReclamationRezChoice,
+  isRevealedStackProgramReview,
   newBloodReorderTargetSequenceHint,
   runnerProgramInstallTrashChoiceInfo,
   SECURITY_PURGE_CARD_DEFINITION_ID,
@@ -67,6 +69,26 @@ export function enrichVisibleChoiceCardsFromView(
   choice: VisibleChoice,
   view: PlayerView,
 ): VisibleChoice {
+  // These private offers already identify the printed cards. Recall groups
+  // copies by definition, so its preview must not reference a stack instance.
+  const recall = choice.presentationKey === "runner_stack_recall";
+  if (recall || choice.presentationKey === "corp_paid_rd_maintenance_search") {
+    const options = choice.options.map((option) => {
+      const definitionId = recall
+        ? option.value
+        : option.metadata?.targetDefinitionId;
+      const instanceId = recall
+        ? `recall-preview-${choice.choiceId}-${option.id}`
+        : option.value;
+      if (!isCardDefinitionId(definitionId) || typeof instanceId !== "string")
+        throw Error("private_search_card_binding_missing");
+      return {
+        ...option,
+        card: { known: true, instanceId, definitionId, title: option.label },
+      };
+    });
+    return { ...choice, options };
+  }
   if (
     choice.options.every(
       (option) => option.card || typeof option.value !== "string",
@@ -117,8 +139,12 @@ export function CardChoicePanel({
       : undefined;
   const mixedIceReserve =
     choice.presentationKey === "ice_reserve_prepare_hq_or_archives";
+  const showOptionLabel =
+    mixedIceReserve ||
+    choice.presentationKey === "runner_stack_recall" ||
+    choice.presentationKey === "corp_paid_rd_maintenance_search";
   const optionTitle = (option: VisibleChoiceOption) =>
-    option.runnerInstallAction || mixedIceReserve
+    option.runnerInstallAction || showOptionLabel
       ? choiceOptionPresentationLabel(
           choice,
           option,
@@ -420,7 +446,9 @@ export function CardChoicePanel({
                   ? "placeholder"
                   : "text-card";
                 const sourceLabelId =
-                  mixedIceReserve && card ? `ice-reserve-source-${option.id}` : undefined;
+                  showOptionLabel && card
+                    ? `choice-label-${option.id}`
+                    : undefined;
                 const orderBadge =
                   orderedSelection && selectionIndex >= 0
                     ? cardChoiceOrderBadge(choice, selectionIndex, t)
@@ -478,7 +506,15 @@ export function CardChoicePanel({
                       </button>
                     )}
                     {sourceLabelId ? (
-                      <p className="meta" id={sourceLabelId} data-testid="card-choice-ice-reserve-source">
+                      <p
+                        className="meta"
+                        id={sourceLabelId}
+                        data-testid={
+                          mixedIceReserve
+                            ? "card-choice-ice-reserve-source"
+                            : undefined
+                        }
+                      >
                         {optionTitle(option)}
                       </p>
                     ) : null}
@@ -655,10 +691,10 @@ export function cardChoiceTitle(
     return t("title.arrangeRd");
   if (isDataFortReclamationHqChoice(choice)) return t("title.dataFortOrder");
   if (isDataFortReclamationRezChoice(choice)) return t("title.dataFortRez");
-  if (choice.cardSearchPresentation?.sourceZone === "heap")
-    return t("title.searchHeap");
-  if (choice.cardSearchPresentation?.sourceZone === "stack")
-    return t("title.searchStack");
+  const zone = cardSearchZone(choice);
+  if (zone === "heap") return t("title.searchHeap");
+  if (zone === "stack") return t("title.searchStack");
+  if (zone === "rd") return t("title.searchRd");
   if (isRunnerStackTopChooseOneArrangeRestChoice(choice))
     return t("title.chooseStackTop");
   if (choice.source.startsWith("corp.start_of_run_redirect.herman_reorder"))
@@ -673,7 +709,6 @@ export function cardChoiceTitle(
   if (choice.source.includes("sneak_preview_heap_install"))
     return t("title.searchHeap");
   if (choice.source.includes("sneak_preview_free_mu")) return t("title.freeMu");
-  if (choice.source.includes("search_stack")) return t("title.searchStack");
   if (choice.source.includes("arrange_stack")) return t("title.arrangeCards");
   if (cardChoiceUsesOrderedSelection(choice)) return t("title.arrangeCards");
   return t("title.chooseCards");
@@ -748,7 +783,7 @@ function cardChoiceReadonlyPrivateLookTitle(
     ).length;
     return t("readonly.securityPurgeTitle", { count: shownCards });
   }
-  if (choice.source.startsWith("p3_38.mystery_box_corp_review:")) {
+  if (isRevealedStackProgramReview(choice)) {
     const shownCards = choice.options.filter(
       (option) => optionPresentation(option) !== "done",
     ).length;
@@ -781,7 +816,7 @@ function cardChoiceReadonlyQuestion(
   ) {
     return t("readonly.securityPurgeQuestion");
   }
-  if (choice.source.startsWith("p3_38.mystery_box_corp_review:")) {
+  if (isRevealedStackProgramReview(choice)) {
     return t("readonly.mysteryBoxQuestion");
   }
   return t("readonly.privateQuestion");
@@ -834,7 +869,7 @@ export function cardChoiceQuestion(
     return t("question.iceTargetOrder", { count: selectedOptions.length });
   if (cardChoiceUsesOrderedSelection(choice))
     return t("question.cardOrder", { count: selectedOptions.length });
-  if (choice.cardSearchPresentation || choice.source.includes("search_stack")) {
+  if (cardSearchZone(choice)) {
     return selectedOptions.length === 1
       ? t("question.searchSelection")
       : t("question.searchCards", { count: selectedOptions.length });
@@ -886,7 +921,7 @@ function cardChoiceEffectHint(
   if (newBloodHint) return newBloodHint;
   const presentation = choice.cardSearchPresentation;
   const resolution = presentation ?? choice.stackSearchResolution;
-  if (choice.source.startsWith("p3_38.mystery_box_corp_review:")) {
+  if (isRevealedStackProgramReview(choice)) {
     return t("effect.mysteryBox");
   }
   if (

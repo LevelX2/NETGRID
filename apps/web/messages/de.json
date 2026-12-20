@@ -1960,6 +1960,7 @@
         "dataFortRez": "{card}: Karte rezzen",
         "searchHeap": "Ablage durchsuchen",
         "searchStack": "Stack durchsuchen",
+        "searchRd": "F&E durchsuchen",
         "install": "Karte installieren?",
         "chooseStackTop": "Stack-Spitze wählen und anordnen",
         "herman": "{card}: ICE vor dem Server neu ordnen",
