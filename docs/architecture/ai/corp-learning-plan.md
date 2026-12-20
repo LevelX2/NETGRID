@@ -21,7 +21,7 @@ Das Haupttraining bleibt zurückgestellt.
 
 | Entscheidung | Nächster Nachweis |
 | --- | --- |
-| Was steht jetzt an? | Bei der [ICE-Wahl](corp-decision-diagnostics.md#ice-ziel-im-simulator-wählen) auf freien Entwicklungsstarts erfassen, welche Fortsetzungen tatsächlich gespielt werden und wo ein anderer letzter Klick die Wahl des ersten ICE ändern würde. |
+| Was steht jetzt an? | Im [gemeinsamen Planvergleich](corp-decision-diagnostics.md#konkurrierende-pläne-im-simulator) prüfen, wann der Entwicklungsbonus bei offener Agenda tragfähig ist. In `dev01` bestätigt er einen bereits gewählten, ungeschützten Einbau. Dieselbe Agenda mit und ohne finanzierbaren Schutz gegen das Halten in HQ vergleichen. |
 | Wann lohnt sich Training? | Wenn ein [neuer Pilotversuch](#3-einen-neuen-pilotversuch-vorbereiten) genügend tatsächlich bewertbare Vergleiche mit Gewinnen und Verlusten liefert. |
 | Wann lohnt sich der Einsatz? | Wenn der Zusatz in [freien Partien](#5-spielstärke-unabhängig-prüfen) sowohl die deterministische Versuchsreferenz als auch die reguläre Corp auf neuen Deckfamilien überzeugend schlägt. |
 

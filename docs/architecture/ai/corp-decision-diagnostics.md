@@ -1096,6 +1096,80 @@ die Einzelwerte und den Vollzug im Versuch. Eine leere Liste bedeutet,
 dass kein passendes Paar bis zur Bewertung kam. Das gilt auch für die
 ersten 24 Aktionen von `dev01`. Häufigkeit und Gewinnwirkung bleiben offen.
 
+### Konkurrierende Pläne im Simulator
+
+Der [Planvergleich](corp-plan-contracts.md#freie-pläne-gemeinsam-bewerten)
+lässt sich auf einen synthetischen G2-Start oder auf `dev01` anwenden.
+
+```powershell
+corepack pnpm exec tsx scripts/corp-decision-report.mts dev01 24 --plan-competition
+```
+
+Der [Bericht](../../../scripts/corp-decision-report.mts) prüft beide Replays
+und die Zustandsprüfsummen bis zur ersten Abweichung. In `plans` stehen
+die bisherige und die gewählte Angebotsnummer, die Beiträge zur Bewertung,
+die ausgeschlossenen Angebote und die ungepreisten Ziehaktionen.
+`basis` unterscheidet Änderungen gegenüber der Ausgangslage (`delta`),
+absolute Zugenden (`turn`) und die gemeinsame Agendareserve (`agenda`).
+`execution` zählt die tatsächlich bestätigten Schritte. `prefix` zeigt
+eine bis zum Messende unvollständige Prüfung, `replanned` eine abweichende
+Fortsetzung. `nextBinding` beschreibt getrennt davon die Planbindung.
+`played` zeigt die beiden tatsächlich gespielten Zugreste ab der ersten
+Abweichung. Danach gehören gleiche Indizes zu unterschiedlichen Stellungen.
+
+**Warum die erneute Wahl zählt.** In der
+[Eröffnung mit Drei-Punkte-Agenden](../../../packages/ai/src/simulation/corp-ice-destination.native.test.ts)
+aus `ice-target-449-1` stehen drei erste Befehle mit zusammen neun
+untersuchten Zugenden zur Wahl. Beim ICE liefert eine weitere Fortsetzung
+−237 statt −251. Für die anderen beiden Einstiege liegt das beste Ende
+jeweils bei −267,2. Der Wertungsplan erhält den Zuschlag, die Verteidigung
+führt den Einbau aus.
+
+| Reichweite der Wahl | Erster Klick | Zweiter Klick | Dritter Klick | Bestätigte Schritte der ersten Vorschau |
+| --- | --- | --- | --- | ---: |
+| Nur Index 3 | ICE am neuen Fort | Geldoperation | Geldoperation | 1 von 3 |
+| Bei jedem freien Klick | ICE am neuen Fort | Agenda ins Fort | Erster Marker | 3 von 3 |
+
+Beim zweiten Klick bringt der Einbau mit anschließender Entwicklung 24,2
+gegenüber 10,2 für beide Geldwege. Eine vierte Möglichkeit, das Ziehen,
+bleibt offen. Die [Gegenprobe im Mittelspiel](../../../packages/ai/src/simulation/corp-draw-plan-market-rebind.native.test.ts)
+zeigt, wie ein tatsächlicher Folgeschritt auch den ausführenden Plan
+wechseln kann. Die [Finanzierungsprobe](../../../packages/ai/src/simulation/corp-draw-plan-market-funding.native.test.ts)
+trennt sofortigen Schutz und Entwicklung. Bei vier reservierten Credits
+und zwei für die Aktivierung reichen fünf für den sofortigen Stopp.
+Erst sechs decken beides.
+
+**Ein neues Angebot nach einer Geldoperation.** Bei `dev01` ist der
+spätere Agendaeinbau an Index 4 bereits legal. Die Zugplanung bietet dort
+Wirtschaft und Verteidigung an. Erst nach der Operation bietet das
+Wertungsmodul den Einbau an. Deshalb fragt die Vorschau bei einem
+freien Geldzug mit einem verbleibenden Klick das Modul in der
+projizierten Stellung erneut. `price.endings` zeigt die bewerteten
+Zugenden je Einstieg.
+
+| Zwei Klicks ab Index 4 | Credits am Zugende | Wertänderung |
+| --- | ---: | ---: |
+| Geldoperation und Agenda | 8 | +0,6 |
+| Geldoperation und Geldklick | 9 | −16,4 |
+| Geldklick und Geldklick | 7 | −6 |
+| Geldklick und Geldoperation | 9 | −16,4 |
+
+Alle vier Wege kosten zwei Klicks (−6). Die Operation verkleinert HQ und
+erhöht die geschätzte Punktexposition von 3,2 auf 4 (−10,4). Für sieben
+bis neun Credits ist der Liquiditätsbeitrag gleich. Die Agenda bringt
+14 Punkte für das nächste Wertungsfenster und 3 für das Punktepotenzial.
+Ohne das neue Folgeangebot lägen die zwei Geldklicks vorn. Mit ihm bestätigt
+die Meta-Ebene den ursprünglichen Wirtschaftsplan und anschließend den
+Einbau. Alle 24 Aktionen und Zustandsprüfsummen stimmen mit der regulären
+Corp überein.
+
+Der letzte Klick zeigt zugleich die Grenze der Formel. Die Agenda erhält
+den Entwicklungsbonus trotz fehlenden Schutzes (`protected: false`).
+Der Einbau war bereits die Wahl des Zugplaners. Die Sperre gegen einen
+Wechsel zu einer ungeschützten Agenda greift deshalb nicht. Ob sich das
+Risiko lohnt, ist offen. Der kurze Lauf belegt die Auswahl und ihren
+Vollzug.
+
 ### Lineare Auswahl im Simulator prüfen
 
 Die beiden Befehle zeigen die festgelegten Eingaben ohne Spielstart.

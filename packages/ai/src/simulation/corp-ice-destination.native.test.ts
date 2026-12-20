@@ -17,6 +17,10 @@ import type { CorpAgendaProbe } from "../plans/corp-agenda-probe";
 import { releaseAiMatchRuntime } from "../runtime/match-runtime-memory";
 import { prepareIceDestinationTrial } from "./corp-ice-destination";
 import { createIceDestinationTrace } from "./corp-ice-destination-trace";
+import {
+  compareFinalAgendaPlans,
+  rankCorpPlans,
+} from "./corp-plan-competition";
 import { setup } from "./corp-draw-income.test-support";
 import { requireCorpDomain } from "./corp-ice-competition";
 import { simulationEngineRuntimeOptions } from "./engine-selection";
@@ -199,7 +203,11 @@ it("does not count a different second command as execution of the priced pair", 
   ]);
 });
 
-function opening(suffix: number, trial: boolean, threePoints = false) {
+function opening(
+  suffix: number,
+  trial: boolean | { mode: "plan_competition"; actionIndex?: number },
+  threePoints = false,
+) {
   const base = standardSnapshot("standard_corp_original_speed_v10");
   const profile = classicFormatProfile("unlimited");
   const corp = createDeckSnapshot(
@@ -238,7 +246,12 @@ function opening(suffix: number, trial: boolean, threePoints = false) {
       corp,
       runner: standardSnapshot("standard_runner_rd_express"),
     },
-    ...(trial ? { corpOrderTrial: { mode: "ice_destination" as const } } : {}),
+    ...(trial
+      ? {
+          corpOrderTrial:
+            trial === true ? { mode: "ice_destination" as const } : trial,
+        }
+      : {}),
     corpStrategyCapture(batch) {
       batches.push(batch);
     },
@@ -246,6 +259,7 @@ function opening(suffix: number, trial: boolean, threePoints = false) {
   expect(game.errors).toEqual([]);
   expect(game.replayOk).toBe(true);
   expect(game).not.toHaveProperty("iceDestinations");
+  expect(game).not.toHaveProperty("planExecutions");
   expect(batches).toHaveLength(1);
   return { game, batch: batches[0]! };
 }
@@ -342,3 +356,292 @@ it("keeps a funded agenda line against equal-priority income, with a new compari
     },
   ]);
 }, 30000);
+
+it("ranks all executable starts, prices all visited endings and verifies the new binding", () => {
+  const ordinary = opening(1, false, true);
+  const { game, batch } = opening(1, { mode: "plan_competition" }, true);
+  expect(ordinary.batch.planExecutions).toBeUndefined();
+  expect(game.actionSequence.slice(0, 3)).toEqual(
+    ordinary.game.actionSequence.slice(0, 3),
+  );
+  expect(game.actionSequence[3]!.stateHashAfter).not.toBe(
+    ordinary.game.actionSequence[3]!.stateHashAfter,
+  );
+  const choice = (index: number) =>
+    batch.windows.find((w) => w.index === index)!.domain!.search
+      .strategicChoice!;
+  const first = choice(3);
+  expect(first.options).toHaveLength(3);
+  expect(first.paths?.scores).toHaveLength(9);
+  expect(first.options[first.reference]?.role).toBe("economy");
+  expect(first.options[first.selected]).toMatchObject({
+    role: "score",
+    provider: "defense",
+  });
+  expect(first.paths!.selected[first.selected]).toBeGreaterThanOrEqual(
+    first.options.length,
+  );
+  expect(first.competition).toMatchObject({
+    reason: "change",
+    leaders: [first.selected],
+  });
+  expect(
+    first.competition?.rows?.find((r) => r.index === first.selected)?.total,
+  ).toBe(-237);
+  for (const window of batch.windows) {
+    const c = window.domain?.search.strategicChoice;
+    if (!c?.competition || c.competition.reason !== "change") continue;
+    const link = c.bindings[c.selected]!;
+    expect(window.comparison?.winner).toMatchObject({
+      candidate: link.candidate,
+      plan: link.plan,
+      rootPlan: link.root,
+      actionId: link.action,
+    });
+    expect(
+      batch.study.agendaWindows.find((w) => w.actionIndex === window.index),
+    ).toMatchObject({
+      actionId: link.action,
+      selection: "direct",
+      stateVersion: c.version,
+    });
+  }
+  const second = choice(4);
+  expect(second.options.map((o) => o.forecast.steps[0]!.use)).toEqual([
+    "draw_card",
+    "play_operation",
+    "gain_credit",
+    "install_card",
+  ]);
+  expect(second.values).toBeNull();
+  expect(second.competition).toMatchObject({
+    reason: "change",
+    hidden: [0],
+    leaders: [3],
+  });
+  expect(second.competition?.rows?.map((r) => r.index)).toEqual([1, 2, 3]);
+  expect(second.reference).toBe(1);
+  expect(second.selected).toBe(3);
+  expect(choice(5).competition?.reason).toBe("reference");
+  expect(game.actionSequence.slice(3, 6).map((s) => s.actionType)).toEqual([
+    "install_card",
+    "install_card",
+    "advance_card",
+  ]);
+  expect(batch.planExecutions).toEqual(
+    [3, 2, 1].map((steps, i) => ({
+      index: 3 + i,
+      expectedSteps: steps,
+      confirmedSteps: steps,
+      status: "confirmed",
+    })),
+  );
+  expect(JSON.stringify(batch.planExecutions)).not.toMatch(
+    /actionId|instanceId|candidateId/,
+  );
+}, 60000);
+
+it("finds the last-click agenda newly offered after an operation without pricing the draw", () => {
+  const seed = "corp-linear-full-dev01-synthetic-001";
+  const batches: CorpStrategyBatch[] = [];
+  const game = simulateAiGame({
+    seed,
+    matchId: seed,
+    simulationRngSeed: seed + "-rng",
+    maxActions: 24,
+    corpDifficulty: "hard",
+    runnerDifficulty: "hard",
+    rulesFormatId: "unlimited",
+    agendaPointsToWin: 7,
+    deckSnapshots: {
+      corp: standardSnapshot("standard_corp_original_speed_v10"),
+      runner: standardSnapshot("standard_runner_rd_express"),
+    },
+    corpOrderTrial: { mode: "plan_competition" },
+    corpStrategyCapture: (b) => batches.push(b),
+  });
+  expect(game.errors).toEqual([]);
+  expect(game.replayOk).toBe(true);
+  const batch = batches[0]!;
+  const choice = (index: number) =>
+    batch.windows.find((w) => w.index === index)!.domain!.search
+      .strategicChoice!;
+  const before = choice(4),
+    last = choice(5);
+  expect(before.options.map((o) => o.role)).not.toContain("score");
+  expect(before.options[before.selected]!.forecast.steps[0]!.use).toBe(
+    "play_operation",
+  );
+  expect(
+    before.competition?.rows?.find((r) => r.index === before.selected)?.endings,
+  ).toEqual(
+    expect.arrayContaining([
+      {
+        path: ["play_operation", "install_card"],
+        total: expect.closeTo(0.6, 6),
+      },
+      {
+        path: ["play_operation", "gain_credit"],
+        total: expect.closeTo(-16.4, 6),
+      },
+    ]),
+  );
+  expect(batch.planExecutions?.find((r) => r.index === 4)).toMatchObject({
+    confirmedSteps: 2,
+    status: "confirmed",
+  });
+  expect(last.options[last.selected]?.role).toBe("score");
+  expect(last.competition).toMatchObject({
+    basis: "agenda",
+    reserve: 3,
+    reason: "reference",
+  });
+  expect(
+    last.competition?.rows?.find((r) => r.index === last.selected)?.protected,
+  ).toBe(false);
+  expect(game.actionSequence.slice(4, 6).map((a) => a.actionType)).toEqual([
+    "play_operation",
+    "install_card",
+  ]);
+  expect(choice(21).competition?.reason).toBe("open_reference");
+  expect(choice(21).selected).toBe(choice(21).reference);
+  expect(choice(22).competition?.reason).toBe("tie");
+  expect(choice(22).selected).toBe(choice(22).reference);
+}, 60000);
+
+it("releases the forecast when only the initial choice is enabled", () => {
+  const { batch, game } = opening(
+    1,
+    { mode: "plan_competition", actionIndex: 3 },
+    true,
+  );
+  expect(batch.planExecutions).toEqual([
+    { index: 3, expectedSteps: 3, confirmedSteps: 1, status: "replanned" },
+  ]);
+  expect(game.actionSequence[4]!.actionType).toBe("play_operation");
+  expect(
+    batch.windows
+      .filter((w) => w.domain?.search.strategicChoice)
+      .map((w) => w.index),
+  ).toEqual([3]);
+}, 30000);
+
+it("preserves incomplete searches and protected ICE selections", () => {
+  const { game, batch } = opening(2, { mode: "plan_competition" });
+  expect(game.actionSequence).toEqual(opening(2, false).game.actionSequence);
+  const choice = (index: number) =>
+    batch.windows.find((w) => w.index === index)!;
+  expect(choice(3).domain!.search.strategicChoice?.competition?.reason).toBe(
+    "limited",
+  );
+  expect(choice(4).kind).toBe("randomized");
+  expect(choice(5).domain!.search.strategicChoice?.block).toBe("priority");
+  expect(batch.planExecutions).toEqual([]);
+}, 60000);
+
+it.each([5, 6])(
+  "prices the same last-click project with %i credits before rez",
+  (credits) => {
+    const { state } = setup(502, 2, credits, 1, [450, 449, 491]);
+    RealEngineFixtureBuilder.forState(state)
+      .withCorpCardInHq(502)
+      .withCorpIceOnServer("r1", 450)
+      .withRezzedCorpIceOnServer("hq", 449)
+      .withRezzedCorpIceOnServer("rd", 491);
+    expect(validateGameState(state).ok).toBe(true);
+    const input = nativeInput(state, "corp"),
+      engine = createCorpTurnForecast(state, true);
+    const agenda = input.playerView.own.gripOrHq.find(
+      (c) => c.type === "agenda",
+    )!.instanceId;
+    const project = {
+      input,
+      agenda,
+      target: "r1" as const,
+      maximum: { numerator: 0, denominator: 1 },
+    };
+    const actions = [
+      offered(state, "corp", (a) => a.type === "gain_credit"),
+      offered(state, "corp", (a) => a.type === "play_operation"),
+      offered(
+        state,
+        "corp",
+        (a) =>
+          a.type === "install_card" &&
+          a.source === agenda &&
+          a.payload?.serverId === "r1",
+      ),
+    ];
+    const ends = actions.map((a, index) => ({
+      index,
+      end: engine.start(a.actionId),
+      project: index === 2 ? project : undefined,
+    }));
+    const comparison = compareFinalAgendaPlans(project, ends, 1);
+    expect(comparison.rows).toHaveLength(3);
+    expect(comparison).toMatchObject({ reserve: 4 });
+    expect(comparison.rows?.[2]).toMatchObject({
+      protected: credits === 6,
+      attack: { maximum: credits === 6 ? 0 : 2 },
+    });
+    expect(comparison.leaders).toEqual(credits === 6 ? [2] : [0, 1]);
+    expect(comparison.reason).toBe(credits === 6 ? "change" : "tie");
+    expect(
+      compareFinalAgendaPlans(
+        project,
+        [{ ...ends[0]!, end: undefined }, ...ends.slice(1)],
+        1,
+      ).reason,
+    ).toBe("incomplete");
+  },
+);
+
+it("never substitutes a tied, unsafe or underfunded plan and preserves original slots", () => {
+  const price = (index: number, total: number) => ({
+    index,
+    total,
+    attack: { maximum: 0, exposure: 0, terminal: false },
+    components: {
+      scored: 0,
+      timing: 0,
+      potential: 0,
+      exposure: 0,
+      threat: 0,
+      liquidity: total,
+      clicks: 0,
+      overload: 0,
+    },
+  });
+  const a = price(1, 1),
+    b = price(2, 2);
+  expect(rankCorpPlans([a, b, price(4, 2)], 1)).toMatchObject({
+    reason: "tie",
+    leaders: [2, 4],
+  });
+  expect(rankCorpPlans([a, { ...b, protected: false }], 1).reason).toBe(
+    "unfunded",
+  );
+  for (const attack of [
+    { maximum: 1 },
+    { exposure: 0.1 },
+    { terminal: true },
+  ]) {
+    expect(
+      rankCorpPlans([a, { ...b, attack: { ...b.attack, ...attack } }], 1)
+        .reason,
+    ).toBe("increased_risk");
+  }
+  expect(rankCorpPlans([a, b], 1)).toMatchObject({
+    reason: "change",
+    leaders: [2],
+  });
+  expect(() => rankCorpPlans([a, b], 0)).toThrow(
+    "corp_competition:invalid_prices",
+  );
+  expect(() => rankCorpPlans([a, price(1, 2)], 1)).toThrow(
+    "corp_competition:invalid_prices",
+  );
+  expect(() => rankCorpPlans([a, price(2, Number.NaN)], 1)).toThrow(
+    "corp_competition:invalid_prices",
+  );
+});

@@ -82,7 +82,10 @@ export type VerifiedNext = Pick<
   CorpTurnOption,
   "matches" | "source" | "server"
 > & { buildsFort?: boolean; provider?: Entry["option"]["provider"] };
-const nextSteps = new WeakMap<CorpPositionOutlook, readonly VerifiedNext[]>();
+const nextSteps = new WeakMap<
+  Frozen<CorpPositionOutlook>,
+  readonly VerifiedNext[]
+>();
 const projects = new WeakMap<CorpPositionOutlook, AgendaAfterIceReview>();
 export function projectReviews(roots: CorpPositionOutlook[]) {
   return roots.flatMap((root) => projects.get(root) ?? []);
@@ -93,7 +96,7 @@ type CompletedEnd = Pick<CorpPositionOutlook, "steps" | "after" | "income"> & {
   path: readonly VerifiedNext[];
 };
 const completed = new WeakMap<CorpPositionOutlook, CompletedEnd[]>();
-export type EndCollection = "funded" | "measured";
+export type EndCollection = "funded" | "measured" | "competition";
 
 export function completedSiblings(
   roots: CorpPositionOutlook[],
@@ -124,7 +127,23 @@ export function completedSiblings(
     }),
   );
 }
-export function positionContinuation(o: CorpPositionOutlook) {
+
+// Each sibling belongs to its original executable head. Equal prices
+// preserve the original continuation, independently of other plans.
+export function bestEndingSlots(
+  count: number,
+  extra: readonly { option: number }[],
+  scores: readonly number[],
+) {
+  const selected = Array.from({ length: count }, (_, i) => i);
+  extra.forEach(({ option }, i) => {
+    const slot = count + i;
+    if (scores[slot]! > scores[selected[option]!]!) selected[option] = slot;
+  });
+  return selected;
+}
+
+export function positionContinuation(o: Frozen<CorpPositionOutlook>) {
   const path = nextSteps.get(o);
   if (!path || path.length !== o.steps.length - 1)
     throw Error("corp_position:missing_path");
@@ -264,6 +283,7 @@ export function positionOutlooks(
   // First exhaust the unmodified queues. A new line must not evict an
   // existing leaf merely because its parent was visited earlier.
   const pendingProjects = reviewProject ? new Map<number, Node>() : undefined;
+  const afterIncome: Node[] = [];
   const queues: Node[][] = entries.map((e, root) => [
     {
       root,
@@ -447,25 +467,44 @@ export function positionOutlooks(
         const slots = support ? entries[offered]!.remoteSlots : undefined;
         if (planCheck && support && slots === undefined)
           throw Error("corp_position:missing_remote_budget");
-        if (rank === null && project?.move === move) {
+        // The current score owner can admit an installation only after a
+        // receipt. Ask again for the actual projected last click. This does
+        // not let a delegated payment switch to another beneficiary.
+        const newAgenda =
+          collection === "competition" &&
+          rank === null &&
+          !n.path.length &&
+          (head.type === "gain_credit" || head.type === "play_operation") &&
+          offers[n.root]!.role === "economy" &&
+          offers[n.root]!.provider === "economy" &&
+          view.own.credits > input.playerView.own.credits &&
+          view.own.clicks === 1 &&
+          type === "install_card" &&
+          move.clicks === 1 &&
+          view.own.gripOrHq.some(
+            (c) => c.instanceId === source && c.type === "agenda",
+          );
+        if (rank === null && (project?.move === move || newAgenda)) {
           if (!planCheck || !b.review || !pendingProjects)
             throw Error("corp_agenda_followup:missing_review");
           inspect ??= planCheck(head.actionId, n.path, view);
           const reason = inspect(move, "score");
           b.review.checked++;
-          const record = projects.get(b)!;
-          record.reason = reason === null ? null : reason.split(":", 1)[0]!;
-          if (record.reason !== null) {
+          const record = newAgenda ? undefined : projects.get(b);
+          if (!newAgenda && !record)
+            throw Error("corp_agenda_followup:missing_project");
+          const refusal = reason === null ? null : reason.split(":", 1)[0]!;
+          if (record) record.reason = refusal;
+          if (refusal !== null) {
             b.review.refused.push({
               type,
               depth: 2,
               provider: "score",
-              reason: record.reason,
+              reason: refusal,
             });
-            skipped(move, record.reason);
+            skipped(move, refusal);
           } else {
-            record.extra = true;
-            pendingProjects.set(n.root, {
+            const node: Node = {
               root: n.root,
               remoteUsed: n.remoteUsed,
               steps,
@@ -474,7 +513,11 @@ export function positionOutlooks(
               path: [
                 { source, server, matches: move.matches, provider: "score" },
               ],
-            });
+            };
+            if (record) {
+              record.extra = true;
+              pendingProjects.set(n.root, node);
+            } else afterIncome.push(node);
           }
           return [];
         }
@@ -630,7 +673,7 @@ export function positionOutlooks(
           ? s.funding.get(entry.binding.candidate)
           : undefined;
       if (
-        (collection === "measured" && after.attack) ||
+        (collection !== "funded" && after.attack) ||
         ((order?.kind === "score" || order?.kind === "defense") &&
           n.path.some(
             (step, i) =>
@@ -765,6 +808,10 @@ export function positionOutlooks(
   drain();
   if (pendingProjects?.size) {
     for (const [option, node] of pendingProjects) queues[option]!.push(node);
+    drain();
+  }
+  if (afterIncome.length) {
+    for (const node of afterIncome) queues[node.root]!.push(node);
     drain();
   }
   best.forEach((b, i) => {

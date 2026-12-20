@@ -430,6 +430,52 @@ geschützt. Die Wahl verlangt gleiche Verpflichtungen und Rückstellungen.
   Eine fehlende eigene Route des Wertungsforts ist erwartbar. Es fordert
   die tatsächliche Ausführung bei anderen Modulen an.
 
+#### Freie Pläne gemeinsam bewerten
+
+Im Simulator aktiviert `corpOrderTrial: { mode: "plan_competition" }` mit
+`corpStrategyCapture` die [gemeinsame Auswahl](../../../packages/ai/src/simulation/corp-plan-competition.ts).
+Ohne `actionIndex` gilt sie ab der Eröffnung bei jeder neuen freien
+Entscheidung. Mit Index prüft sie allein diesen Klick. Die reguläre Corp
+und die bisherigen Einzelversuche behalten ihre eigenen Zugänge.
+
+1. Der [Zugplaner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
+   prüft die Fortsetzung einer laufenden Bindung. Erst nach Freigabe
+   konkurrieren ausführbare Anfänge in P4 bis P6 mit gleichen geforderten,
+   erfüllten und zurückgestellten Pflichten. Für den Tausch einer P3-Zentrale
+   gegen das neue Fort gilt allein die [enge ICE-Ausnahme](#ice-ziel-bei-zwei-verbleibenden-klicks).
+2. Der [Portfoliovergleich](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+   behält Zweck, Ausführer und die konkrete Bindung je Anfang. Für Wertung,
+   Fortbau, Verteidigung und Wirtschaft wertet er alle in der begrenzten Suche
+   erreichten, vom jeweiligen Modul geprüften Zugenden mit
+   [derselben Formel](../../../packages/ai/src/simulation/corp-linear-comparison.ts).
+   Das beste Ende vertritt den Anfang. Mehrere Enden verschaffen ihm keine
+   zusätzlichen Stimmen. Die Grenze bleibt bei 24 Projektionen und vier
+   Schritten je Weg. Nach einer eigenständigen Geldaktion mit positivem
+   Ertrag und einem verbleibenden Klick prüft die [Vorschau](../../../packages/ai/src/plans/corp-position-search.ts)
+   bisher fehlende Agendaeinbauten am neuen Stand. Nur ein dort vom
+   Wertungsmodul bestätigter Einbau gelangt in das verbleibende Suchbudget.
+   Ein zweckgebundener Geldzug kann auf diesem Weg keinen anderen
+   Empfänger wählen.
+3. Ein unmittelbar verdeckter Kartenzug behält seinen Platz ohne Punktwert.
+   Eine Teilwahl setzt eine messbare bisherige Wahl und mindestens eine
+   messbare Alternative voraus. Eine offene Suchschlange, andere ungeklärte
+   Folgen oder eine fehlende gemeinsame Bewertungsgrundlage verhindern den
+   Wechsel. Die Punktwerte der Teilwahl stehen bei ihren Originalnummern.
+4. Steht am letzten Klick der Einbau einer bestimmten HQ-Agenda zur Wahl,
+   tragen Einbau, Geld und ICE dieselbe Entwicklungsreserve. Ein Wechsel zum
+   Einbau verlangt den bestätigten Schutz des konkreten Forts. Bei mehreren
+   verschiedenen Einbauprojekten bleibt dieser Vergleich offen.
+5. Nur ein eindeutiger Vorsprung darf den ersten Schritt ändern. Die maximale
+   und die erwartete Punktexposition dürfen dabei nicht steigen. Ein neu
+   möglicher Sieg des Runners durch Zugriff sperrt den Wechsel ebenfalls.
+   Der Planer übernimmt die ausführbare Linie. Nach dem Engine-Befehl prüft
+   der Simulator jeden weiteren Schritt gegen ein frisches eindeutiges
+   Angebot derselben Partie und desselben Zuges. Eine folgende Planwahl
+   kann die Prognose bestätigen oder von ihr abweichen.
+
+Der [private Bericht](corp-decision-diagnostics.md#konkurrierende-pläne-im-simulator)
+trennt die Rangfolge, die tatsächlichen Befehle und die erneute Bindung.
+
 #### Auswahl von ICE und Wertungsfort
 
 Die [Verteidigung](../../../packages/ai/src/corp/defense/defense-plan-module.ts)
@@ -629,8 +675,8 @@ Speicher, darf nur der reguläre Planer ihn bei der Neuplanung freigeben.
   bleibt die Priorität bestehen.
 - `corp.defend_servers` führt den ersten Einbau aus, beim Fort als
   Unterstützung für `corp.score_agenda`. Der [Zugplaner](../../../packages/ai/src/plans/corp-score-support-comparison.ts)
-  erhält die gewählte Verwendung des ICE gegenüber einem eigenständigen
-  Wirtschaftsplan in P4, sofern die konkrete Linie dieselben Pflichten deckt.
+  erhält die gewählte Verwendung des ICE gegenüber anderen freien Plänen
+  in P4, sofern die konkrete Linie dieselben Pflichten und Rückstellungen deckt.
   Die Reihenfolge zwischen passenden Linien bestimmt die reguläre Suche.
 - Nach dem tatsächlichen Einbau prüft der [Vergleich am letzten Klick](../../../packages/ai/src/simulation/corp-ice-follow-up.ts)
   die frische legale Aktion für diese Agenda und genau dieses Fort. Wählt

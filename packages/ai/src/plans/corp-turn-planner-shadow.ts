@@ -1090,7 +1090,8 @@ export function prepareCorpTurnPlanner(params: {
         if (
           !free &&
           !currentStep &&
-          params.strategyRequest?.evaluate &&
+          (params.strategyRequest?.evaluate ||
+            params.strategyRequest?.compete) &&
           !strategic?.receipt.block
         )
           confirmSearch = record;
@@ -1210,7 +1211,11 @@ export function prepareCorpTurnPlanner(params: {
             const receipt = strategyProbe?.search?.strategicChoice;
             if (!receipt) throw Error("corp_strategy:missing_comparison");
             if (continued) receipt.block = "retained";
-            else if (!receipt.block && params.strategyRequest?.evaluate)
+            else if (
+              !receipt.block &&
+              (params.strategyRequest?.evaluate ||
+                params.strategyRequest?.compete)
+            )
               return prepared.finish(undefined, true);
             confirmSearch?.();
             return undefined;
