@@ -52,7 +52,7 @@ enthalten alle Felder außer dem Titel. Ihre Manifeste beschreiben den
 Zwischenstand. Für die aktive Fassung führen die Bildmanifeste unter
 `data/card-assets/`. Die fünf Ausschnitte im Wartungsfenster sind mit
 [Quellhash und Koordinaten](../ui-designsets/french-card-shells/maintenance-window/crop-provenance.json)
-belegt. Die 234 zusätzlichen Regeltexte stehen für die Webanzeige unter
+belegt. Zusätzliche französische Regeltexte stehen für die Webanzeige unter
 `apps/web/i18n/card-rule-translations/additional.fr.json`. Der Quellencheck
 vergleicht sie über die Karten-ID mit den Texten der Rohlinge.
 Bei Repeat Intrusion Patterns, Classic und Proteus stammen die französischen
@@ -63,6 +63,15 @@ Regeltexte. Bei einer Änderung der CardSpec die gemeinsame Prüfsumme
 der unveränderten DE- und EN-Fassungen mit der neuen Quelle aktualisieren.
 Nach Änderungen an diesen Texten die Rohlinge mit `--render` neu setzen,
 dann die Quellen prüfen und die Titel setzen.
+
+Für **Reservehalle Delta (MW-C69)** führt die CardSpec alle drei Sprachfassungen.
+Der französische Rohling verwendet den belegten Ausschnitt der ursprünglichen
+englischen Vollkarte. Diese Quelldatei bleibt für die Herkunftsprüfung erhalten.
+Im Studio-Bildmanifest fehlt das Originalmotiv. Beim erneuten DE/EN-Regelsatz
+mit `normalCardGeometry(1243, "agenda", undefined, locale)` die oberen 610
+Pixelzeilen der jeweiligen bisherigen Vollkarte mit Titel und Motiv unverändert
+übernehmen. Den unteren Teil ab Zeile 610 (nullbasiert) aus dem neuen Satz
+mit Untertyp, Regeltext und Punkten übernehmen und verlustfrei kodieren.
 
 1. Mit `node --import tsx scripts/render-french-card-shells.mjs <set> --check`
    die Zuordnungen, Quellen, Bildmaße und Prüfsummen kontrollieren.

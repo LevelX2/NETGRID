@@ -389,7 +389,7 @@ export type CardMechanicalDefinition = {
   };
   /** Public inactive ICE bound to an installed or scored source. */
   corpIceReserve?: {
-    fromZone: "archives" | "hq";
+    fromZone: "archives" | "hq" | "hq_or_archives";
     target: "ice";
     availability: "installed" | "corp_score_area";
     preparation: "action" | "on_score";

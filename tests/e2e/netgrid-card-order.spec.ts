@@ -1,6 +1,13 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import {
+  chromium,
+  expect,
+  test,
+  type Locator,
+  type Page,
+} from "@playwright/test";
+import { testAudioOptions } from "./helpers/browser-audio";
 import { captureServerFrames, type FrameCapture } from "./helpers/leak-scan";
 import {
   BASE_URL,
@@ -90,6 +97,96 @@ async function drag(
   await page.mouse.up();
   await expect(page.locator(".cardOrderGap")).toHaveCount(0);
 }
+
+async function phoneTouch(page: Page, defaultY: number) {
+  // Playwright's touchscreen API only supports taps. Use native touch sequences
+  // so the test also exercises browser scrolling and implicit pointer capture.
+  const cdp = await page.context().newCDPSession(page);
+  return (
+    type: "touchStart" | "touchMove" | "touchEnd" | "touchCancel",
+    x?: number,
+    y = defaultY,
+  ) =>
+    cdp.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: x === undefined ? [] : [{ x, y }],
+    });
+}
+
+test("phone hand scrolls on swipe and reorders only after a hold", async ({
+  page: corp,
+}) => {
+  const browser = await chromium.launch(testAudioOptions("chromium"));
+  try {
+    const runner = await browser.newPage({ viewport: desktop, hasTouch: true });
+    const frames = captureServerFrames(runner);
+    const other = captureServerFrames(corp);
+    await openPosition(runner, corp, "resources");
+    await runner.setViewportSize({ width: 320, height: 740 });
+    const panel = runner.locator(".phoneHand");
+    const row = panel.locator("button.card");
+    await runner
+      .locator(".phoneBoardBar nav")
+      .getByRole("button", { name: /^Hand / })
+      .click();
+    await expect(row.first()).toBeVisible();
+    const before = await titles(row);
+    const scrollLeft = () => panel.evaluate((el) => el.scrollLeft);
+    const end = await panel.evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(end).toBeGreaterThan(0);
+    const start = (await row.first().boundingBox())!;
+    const x = start.x + start.width / 2;
+    const y = start.y + start.height / 2;
+    const touch = await phoneTouch(runner, y);
+    const lifted = panel.locator("[data-card-lifted]");
+    await touch("touchStart", x);
+    await expect(lifted).toBeVisible();
+    await expect(lifted.locator("button.card")).toHaveCSS(
+      "outline-style",
+      "solid",
+    );
+    await touch("touchMove", x + start.width);
+    await expect
+      .poll(() => titles(row))
+      .toEqual([before[1], before[0], ...before.slice(2)]);
+    await touch("touchCancel");
+    await expect(lifted).toHaveCount(0);
+    await expect.poll(() => titles(row)).toEqual(before);
+    expect(orders(frames)).toEqual([]);
+
+    await touch("touchStart", x);
+    await expect(lifted).toBeVisible();
+    await touch("touchMove", 305);
+    await expect.poll(scrollLeft).toBe(end);
+    const sorted = [...before.slice(1), before[0]];
+    await expect.poll(() => titles(row)).toEqual(sorted);
+    await touch("touchEnd");
+    await expect.poll(() => orders(frames)).toEqual(["hand"]);
+    await expect(lifted).toHaveCount(0);
+    expect(await titles(row)).toEqual(sorted);
+
+    const last = (await row.last().boundingBox())!;
+    const right = last.x + last.width / 2;
+    await touch("touchStart", right);
+    await expect(lifted).toBeVisible();
+    await touch("touchMove", right - last.width);
+    await expect.poll(() => titles(row)).not.toEqual(sorted);
+    await touch("touchMove", right - last.width, y - last.height);
+    await touch("touchEnd");
+    await expect.poll(() => titles(row)).toEqual(sorted);
+
+    await touch("touchStart", right - last.width);
+    await touch("touchMove", right);
+    await touch("touchEnd");
+    await expect.poll(scrollLeft).toBeLessThan(end);
+    await expect(lifted).toHaveCount(0);
+    expect(await titles(row)).toEqual(sorted);
+    expect(orders(frames)).toEqual(["hand"]);
+    expect(orders(other)).toEqual([]);
+  } finally {
+    await browser.close();
+  }
+});
 
 test("private hands, public Runner row and a fresh device", async ({
   browser,
@@ -233,6 +330,90 @@ test("private hands, public Runner row and a fresh device", async ({
   }
 });
 
+async function installRigPair(runner: Page, corp: Page, zone: string) {
+  for (const count of [1, 2]) {
+    const slot = runner
+      .locator(".handCardsRow .cardSlot")
+      .filter({ has: runner.locator("button.card." + zone) })
+      .first();
+    await slot.getByTestId("card-action-marker").click();
+    await runner
+      .locator(
+        '[data-testid="card-action-button"][data-action-type="install_card"]',
+      )
+      .first()
+      .click();
+    for (const page of [runner, corp])
+      await expect(
+        page.locator(".rigGroupCards button.card." + zone),
+      ).toHaveCount(count);
+  }
+}
+
+for (const position of ["resources", "duplicates"] as const) {
+  test(
+    "phone Rig sorts only the Runner's own group – " + position,
+    async ({ page: corp }) => {
+      const browser = await chromium.launch(testAudioOptions("chromium"));
+      try {
+        const runner = await browser.newPage({
+          viewport: desktop,
+          hasTouch: true,
+        });
+        const frames = captureServerFrames(corp);
+        await openPosition(runner, corp, position);
+        await installFirstCorpCard(corp);
+        await clickFirstAction(corp, "end_turn");
+        await expect(
+          runner.locator('[data-action-type="gain_credit"]').first(),
+        ).toBeEnabled();
+        const zones =
+          position === "resources" ? ["resource"] : ["program", "hardware"];
+        for (const zone of zones) await installRigPair(runner, corp, zone);
+        await runner.setViewportSize({ width: 390, height: 844 });
+        await runner
+          .locator(".phoneBoardBar nav")
+          .getByRole("button", { name: "Rig", exact: true })
+          .tap();
+        await expect(
+          corp.locator(".rigGroupCards [data-card-sortable]"),
+        ).toHaveCount(0);
+        for (const zone of zones) {
+          const cards = runner.locator(".rigGroupCards button.card." + zone);
+          const labels = (page: Page) =>
+            zone === "program"
+              ? page
+                  .locator(".rigGroupCards .cardInstanceMarker")
+                  .allTextContents()
+              : titles(page.locator(".rigGroupCards button.card." + zone));
+          const before = await labels(runner);
+          expect(before[0]).not.toEqual(before[1]);
+          const sorted = [...before].reverse();
+          await cards.first().scrollIntoViewIfNeeded();
+          const a = (await cards.first().boundingBox())!;
+          const b = (await cards.last().boundingBox())!;
+          const touch = await phoneTouch(runner, a.y + a.height / 2);
+          await touch("touchStart", a.x + a.width / 2);
+          await expect(
+            runner.locator(
+              ".rigGroupCards [data-card-lifted] button.card." + zone,
+            ),
+          ).toHaveCSS("outline-style", "solid");
+          await touch("touchMove", b.x + b.width / 2, b.y + b.height / 2);
+          await expect.poll(() => labels(runner)).toEqual(sorted);
+          expect(await labels(corp)).toEqual(before);
+          await touch("touchEnd");
+          await expect.poll(() => labels(corp)).toEqual(sorted);
+          await expect(runner.locator(".cardOrderGap")).toHaveCount(0);
+        }
+        expect(orders(frames)).toEqual(zones);
+      } finally {
+        await browser.close();
+      }
+    },
+  );
+}
+
 test("Runner moves hardware and duplicate programs with their markers", async ({
   browser,
   page: runner,
@@ -260,21 +441,7 @@ test("Runner moves hardware and duplicate programs with their markers", async ({
     for (const zone of ["program", "hardware"]) {
       const rig = (page: Page) =>
         page.locator(".rigGroupCards button.card." + zone);
-      for (const count of [1, 2]) {
-        const slot = runner
-          .locator(".handCardsRow .cardSlot")
-          .filter({ has: runner.locator("button.card." + zone) })
-          .first();
-        await slot.getByTestId("card-action-marker").click();
-        await runner
-          .locator(
-            '[data-testid="card-action-button"][data-action-type="install_card"]',
-          )
-          .first()
-          .click();
-        await expect(rig(runner)).toHaveCount(count);
-        await expect(rig(corp)).toHaveCount(count);
-      }
+      await installRigPair(runner, corp, zone);
       const labels = (page: Page) =>
         zone === "program"
           ? page.locator(".rigGroupCards .cardInstanceMarker").allTextContents()

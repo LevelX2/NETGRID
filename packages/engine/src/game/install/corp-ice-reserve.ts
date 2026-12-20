@@ -92,21 +92,45 @@ export function corpIceReserveBinding(
     installDiscount: rule.installDiscount,
   };
 }
+type IceReserveSourceRule = NonNullable<
+  ReturnType<typeof corpIceReserveRule>
+>["fromZone"];
+
+/** Current physical source, never an inference from the card name or option ID. */
+export function corpIceReserveTargetZone(
+  state: GameState,
+  id: CardInstanceId,
+  source: IceReserveSourceRule,
+): "hq" | "archives" | undefined {
+  const card = state.cardInstances[id];
+  if (
+    !card ||
+    card.owner !== "corp" ||
+    card.controller !== "corp" ||
+    card.zone.side !== "corp"
+  )
+    return;
+  const zone = card.zone.zone;
+  if (
+    (zone !== "hq" && zone !== "archives") ||
+    (source !== "hq_or_archives" && source !== zone) ||
+    !state.corp[zone].includes(id) ||
+    definitionFor(state, id).type !== "ice"
+  )
+    return;
+  return zone;
+}
+
 export function corpIceReserveTargets(
   state: GameState,
-  zone: "archives" | "hq" = "archives",
-) {
-  return state.corp[zone]
-    .filter((id) => {
-      const card = state.cardInstances[id];
-      return (
-        card?.owner === "corp" &&
-        card.controller === "corp" &&
-        card.zone.side === "corp" &&
-        card.zone.zone === zone &&
-        definitionFor(state, id).type === "ice"
-      );
-    })
+  source: IceReserveSourceRule,
+): CardInstanceId[] {
+  const candidates =
+    source === "hq_or_archives"
+      ? [...state.corp.hq, ...state.corp.archives]
+      : state.corp[source];
+  return candidates
+    .filter((id) => corpIceReserveTargetZone(state, id, source) !== undefined)
     .sort();
 }
 /** Shared movement for action preparation, score preparation and conditional quotes. */
@@ -119,7 +143,7 @@ export function prepareCorpIceReserve(
   if (
     !rule ||
     reservedIceIds(state, sourceId).length >= rule.capacity ||
-    !corpIceReserveTargets(state, rule.fromZone).includes(targetId)
+    !corpIceReserveTargetZone(state, targetId, rule.fromZone)
   )
     throw Error("corp_ice_reserve_prepare_invalid");
   if (rule.fromZone === "hq" && state.turnSerial === undefined)

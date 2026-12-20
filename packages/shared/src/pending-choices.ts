@@ -144,6 +144,7 @@ export type ChoicePresentationKey =
   | "successful_run_tags_for_credits"
   | "ice_reserve"
   | "ice_reserve_prepare"
+  | "ice_reserve_prepare_hq_or_archives"
   | "ice_reserve_turn"
   | "program_reserve"
   | "stack_hardware_search"
@@ -377,6 +378,8 @@ export type ChoiceOption = {
     damagePreventionTapsSource?: true;
     tagAvoidanceDrawAmount?: number;
     tagAvoidanceEndsRun?: true;
+    /** Corp-private source of an ICE offered for preparation at scoring. */
+    iceReserveSourceZone?: "hq" | "archives";
     /** Exact public reserve offer: current successful server and later install discount. */
     successfulRunServerId?: Exclude<ServerId, "new_remote">;
     installDiscount?: number;

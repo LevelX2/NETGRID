@@ -1,6 +1,6 @@
 # Offene ICE-Ersatzteile
 
-Die CardSpec-Familie `corpIceReserve` bindet öffentliche, nicht installierte und inaktive ICE aus Archives an eine Quelle. `availability` führt ihren gültigen Quellenort, `capacity` die endliche Kapazität und `preparation` die Bereitstellung als Hauptaktion oder bei Wertung. Derezzieren einer installierten Quelle belässt den Vorrat, deaktiviert aber ihre Fähigkeiten. Beim Verlassen des gebundenen Quellenorts kehren nur die noch gebundenen Teile offen nach Archives zurück; dies ist kein Trash.
+Die CardSpec-Familie `corpIceReserve` bindet öffentliche, nicht installierte und inaktive ICE aus den deklarierten Quellenzonen an eine Reservequelle. `availability` führt ihren gültigen Quellenort, `capacity` die endliche Kapazität und `preparation` die Bereitstellung als Hauptaktion oder bei Wertung. Derezzieren einer installierten Quelle belässt den Vorrat, deaktiviert aber ihre Fähigkeiten. Beim Verlassen des gebundenen Quellenorts kehren nur die noch gebundenen Teile offen nach Archives zurück; dies ist kein Trash.
 
 Das Einbaufenster `before_successful_run_finalizes_on_this_fort` verwendet das bestehende Fenster vor Runerfolg nach dem letzten ICE oder bei Runbeginn ohne ICE. Er erfolgt dauerhaft ganz innen, ungerezzt, ohne zusätzliche Aktion, mit normaler Installationskostenableitung und parametrischem Rabatt (Minimum null). Rez bleibt getrennt. Bekannte Identität bleibt erhalten. Jede Quelle erhält eine eigene Entscheidung; nach Passieren einer neu eingefügten Schicht können weitere Quellen reagieren. Die Einmal-pro-Run-Grenze anderer Interventionskarten bleibt auf diese Karten beschränkt.
 
@@ -9,9 +9,23 @@ Das Einbaufenster `before_successful_run_finalizes_on_this_fort` verwendet das b
 `availability` bindet unabhängig vom Einbaufenster die installierte Quelle
 oder den Korp-Punktebereich. `preparation: on_score` eröffnet nur bei
 tatsächlicher Korp-Wertung eine optionale Auswahl von null bis `capacity`
-verschiedenen Archives-ICE; ungewählte verdeckte Karten bleiben privat.
-`preparation: action` verwendet die deklarierten Hauptaktionen und den
-freien Platz der Quelle. Es gibt keine automatische Wiederauffüllung.
+verschiedenen ICE. `fromZone: "archives"` bleibt eine reine Archivauswahl.
+`fromZone: "hq_or_archives"` bindet eine gemeinsame Auswahl aus HQ und Archiv
+mit **einer** Obergrenze für beide Zonen. Die Korp sieht an jedem Angebot die
+Herkunft. Sie ist an dieselbe Instanz gebunden und wird bei der Ausführung
+erneut geprüft. Doppelte Instanzen, ICE aus einer nicht erlaubten Quelle und
+nicht mehr angebotene Instanzen sind ungültig. Erst eingelagerte ICE werden
+öffentlich. Die Auswahl gibt keine bisher verdeckten, ungewählten Karten
+in der Gegneransicht, in Ereignissen oder in öffentlichen Replays preis.
+Bei der gemischten Auswahl bestätigt die Korp auch eine leere Auswahl,
+wenn kein ICE verfügbar ist. Beim Öffnen
+veröffentlicht die Engine die erlaubten Zonen und die gedruckte Kapazität.
+So kann die Gegenseite aus der Chronik keine Rückschlüsse auf ICE in HQ
+ziehen. Die private Quote bindet die Herkunft je Option. Die KI berücksichtigt,
+dass ein ICE aus HQ seine Geheimhaltung verliert und für den laufenden Zug
+fehlt. Sie kann deshalb auch bei zwei Angeboten nur ein ICE wählen.
+`preparation: action` verwendet die deklarierten Einzelzonen, Hauptaktionen
+und den freien Platz der Quelle. Es gibt keine automatische Wiederauffüllung.
 
 `installWindow: start_of_owner_turn` bindet je Quelle genau eine optionale
 Installation an die bestehende Zugbeginnreihenfolge. Alle normalen Fortziele

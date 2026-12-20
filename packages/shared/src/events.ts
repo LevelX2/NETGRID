@@ -409,6 +409,8 @@ export type PublicEventPayload = Partial<AccessProgress> & {
       | "salvage_opened"
       | "salvage_declined"
       | "salvaged";
+    /** Public rule only; never the actual zones or counts of offered cards. */
+    preparation?: { sources: "hq_or_archives"; capacity: number };
     sourceDefinitionId: CardDefinitionId;
     targetDefinitionId?: CardDefinitionId;
     serverId?: Exclude<ServerId, "new_remote">;
