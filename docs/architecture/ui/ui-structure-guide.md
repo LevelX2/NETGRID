@@ -933,9 +933,9 @@ Regelabsätze ohne Marker bleiben Textabsätze; sie erhalten kein erfundenes Sym
 ## Run-Stufen und Aktionssymbole
 
 Das Run-Fenster übernimmt nur gebundene Einzelentscheidungen mit genau
-einer Pflichtauswahl ohne eigenes Zahlungsformular. Betragseingaben wie
-die ICE-Rezzahlung sowie optionale und mehrfache Auswahlen bleiben in
-allen Darstellungen im Aktionsbereich verfügbar.
+einer Pflichtauswahl ohne eigenes Zahlungsformular oder Kartensuche.
+Betragseingaben wie die ICE-Rezzahlung sowie optionale und mehrfache
+Auswahlen bleiben in allen Darstellungen im Aktionsbereich verfügbar.
 
 Im Run-Fenster beginnen die Phasennamen links auf derselben Textachse;
 die Phasensymbole stehen rechts. Aktionsbuttons reservieren feste Spalten
@@ -1117,6 +1117,17 @@ ihre Fähigkeitsquelle über `sourceCardInstanceId` und
 Die Korp-Auswahl und ihre Optionen behalten ihre bisherigen IDs und Kosten.
 
 ### Kartenauswahl und Reihenfolgen
+
+`cardSearchZone` ordnet die Suche in Stack, F&E oder Ablage dem
+scrollbaren `CardChoicePanel` zu. Das gilt auch während eines Runs mit
+genau einer Pflichtauswahl. Bei Materialprobe bleibt die Frage, ob gesucht
+werden soll, im Run-Fenster. Erst die Zustimmung öffnet die Kartenansicht.
+Bei Wartung am kritischen Pfad steht jede angebotene F&E-Karte einzeln
+zur Wahl. Selektiver Rückruf zeigt eine Karte je angebotener Definition
+mit der Anzahl im Stack und der bekannten installierten Exemplare.
+Bei Wundertüte bestätigt die Korp die Ansicht der gezeigten Stack-Karten.
+Danach wählt der Runner ein installierbares Programm, sofern eines dabei ist.
+Die Bestätigung verwendet jeweils die ursprüngliche Options-ID.
 
 Bei der freiwilligen Installation nach einer Suche oder einem Zieheffekt
 (`runner_draw_install`) zeigt `CardChoicePanel` für jedes Angebot Ziel,

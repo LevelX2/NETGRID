@@ -32,6 +32,15 @@ import {
   applyChoice,
 } from "../../../../packages/engine/src/test-fixtures/material-sample-fixture";
 import {
+  apply as act,
+  installRunnerProgramForTest,
+  installRunnerResourceForTest,
+  putCorpIceOnServer,
+  putRunnerCardOnTopOfStack,
+} from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  runWindowActions,
+  shouldUseFieldCardChoice,
   shouldUseCardChoicePanel,
   cardChoiceUsesOrderedSelection,
 } from "../../app/action-board-ui";
@@ -43,6 +52,7 @@ import {
 } from "../../../../tests/maintenance-window/shift-planner/fixture";
 
 const presentations = {
+  255: { title: "Mystery Box" },
   683: {
     title: "Tessa Ried, Dispatch",
     localizations: {
@@ -181,12 +191,15 @@ describe("card choice context above the cards", () => {
   it("shows the private stack and only enables legal hardware after committing to Material Sample", () => {
     const f = materialSampleFixture();
     const offer = reachSampleOffer(f);
-    expect(
-      shouldUseCardChoicePanel(getPlayerView(offer, "runner").pendingChoice!),
-    ).toBe(false);
+    const before = buildMatchPlayerOffer(getPlayerView(offer, "runner"));
+    expect(shouldUseCardChoicePanel(before.pendingChoice!)).toBe(false);
+    expect(runWindowActions(before, before.legalActions)).toContainEqual(
+      expect.objectContaining({ type: "resolve_choice" }),
+    );
     const state = applyChoice(offer, "runner", "search");
     const player = buildMatchPlayerOffer(getPlayerView(state, "runner"));
     const pending = player.pendingChoice!;
+    expect(runWindowActions(player, player.legalActions)).toEqual([]);
     expect(shouldUseCardChoicePanel(pending)).toBe(true);
     const cards = cardChoiceDisplayOptions(pending, false).visibleOptions;
     expect(cards.map((o) => o.card!.instanceId).sort()).toEqual(
@@ -204,6 +217,74 @@ describe("card choice context above the cards", () => {
     expect(html.match(/data-testid="card-choice-option"/g)).toHaveLength(
       state.runner.stack.length,
     );
+  });
+
+  it.each([
+    ["Self-Modifying Code", 271],
+    ["Airport Locker", 186],
+  ] as const)("keeps %s in the card dialog during an encounter", (_, id) => {
+    const { state } = materialSampleFixture([id, 226]);
+    const source =
+      id === 271
+        ? installRunnerProgramForTest(state, id)
+        : installRunnerResourceForTest(state, id);
+    if (id === 186)
+      Object.assign(state.cardInstances[source]!, {
+        faceup: false,
+        rezzed: false,
+      });
+    state.runner.credits = 30;
+    const ice = putCorpIceOnServer(state, "hq", 589);
+    Object.assign(state.cardInstances[ice]!, { faceup: true, rezzed: true });
+    const encounter = act(
+      state,
+      "runner",
+      (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+    );
+    const search = act(
+      encounter,
+      "runner",
+      (a) => a.payload?.cardId === source,
+    );
+    const native = getPlayerView(search, "runner");
+    for (const player of [native, buildMatchPlayerOffer(native)]) {
+      const pending = player.pendingChoice!;
+      expect(player.run?.phase).toBe("encounter_ice");
+      expect(runWindowActions(player, player.legalActions)).not.toContainEqual(
+        expect.objectContaining({ type: "resolve_choice" }),
+      );
+      expect(shouldUseFieldCardChoice(pending, player)).toBe(false);
+      expect(shouldUseCardChoicePanel(pending)).toBe(true);
+      expect(renderChoice(pending, "de", de, "de", player)).toContain(
+        "Stack durchsuchen",
+      );
+    }
+  });
+
+  it("shows the top five for Corp review before the Runner selects a Mystery Box program", () => {
+    const { state } = materialSampleFixture([255, 226]);
+    const box = installRunnerProgramForTest(state, 255);
+    putRunnerCardOnTopOfStack(state, 226);
+    const run = act(
+      state,
+      "runner",
+      (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+    );
+    const shown = act(run, "runner", (a) => a.payload?.cardId === box);
+    const corp = buildMatchPlayerOffer(getPlayerView(shown, "corp"));
+    expect(runWindowActions(corp, corp.legalActions)).toEqual([]);
+    const review = renderChoice(corp.pendingChoice!, "de", de, "en", corp);
+    expect(review).toContain("5 Stack-Karten für die Korp");
+    expect(review).not.toContain('data-testid="card-choice-option"');
+    expect(review).toMatch(
+      /<button(?![^>]*disabled)[^>]*data-testid="card-choice-submit"/,
+    );
+    const pick = applyChoice(shown, "corp", "done");
+    const runner = buildMatchPlayerOffer(getPlayerView(pick, "runner"));
+    expect(runWindowActions(runner, runner.legalActions)).toEqual([]);
+    expect(
+      renderChoice(runner.pendingChoice!, "de", de, "en", runner),
+    ).toContain('data-testid="card-choice-option"');
   });
 
   it("uses the chosen card name in the reveal heading and confirmation prompt", () => {
