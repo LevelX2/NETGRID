@@ -176,6 +176,45 @@ Die Merkmale dürfen Schwellen enthalten. Linear bleibt die Summe für feststehe
 | Bester Weg und ausgeführter Befehl weichen ab | Gleichstandsregel, Folgetoleranz, neue Information, Empfänger und Bindung bis zum Vollzug verfolgen. |
 | Beide Wege sind fachlich plausibel | Gezielt ab derselben Stellung spielen. Einzelergebnisse liefern keine allgemeine Regel. Erst unabhängige freie Vergleiche messen Spielstärke. |
 
+### Strategische Reserve und Rez-Kosten
+
+Bei B steht `free` für die freien Mittel nach Berücksichtigung der
+gemeinsamen Rez-Kosten des Runner-Fensters. Der
+[Strategiekontext](../../../packages/ai/src/runtime/strategic-runtime-context.ts)
+setzt darüber hinaus je nach aktiver Strategie ein Ziel. Dafür zählen
+der Mindestbestand der Strategiefamilie und gegebenenfalls der Preis
+einer passenden Aktion. Die [aktive Strategie](../../../packages/ai/src/strategic-intent-state.ts)
+übernimmt die Reserve des konkreten Portfolios, wenn sie vorliegt.
+Das Ziel ist keine zusätzliche Zahlung an die Engine.
+
+Im [Positionswert](../../../packages/ai/src/plans/corp-position-value.ts)
+mit zweckbezogener Einnahmenbewertung gilt für den Liquiditätsanteil
+
+```text
+Lücke = max(0, Ziel − frei)
+Liquiditätsanteil = 3 × min(frei, Ziel) − 3 × Lücke
+                  = 3 × Ziel − 6 × Lücke
+```
+
+Unter dem Ziel ist ein zusätzlicher Credit in diesem Term sechs Punkte
+wert. Der Deckbeitrag und ein nachgewiesener Zahlungsschritt können
+weitere Beiträge liefern. Ein hoher Grenzwert allein belegt keine
+doppelte Zahlung. Ob das Strategieziel und die konkrete Rez-Quote
+denselben Bedarf beschreiben, erfordert eine gemeinsame Bindung an
+Zweck, Empfänger und Fälligkeit.
+
+Bei [festen Wegen](corp-decision-diagnostics.md#wie-stark-die-strategie-das-ansparen-gewichtet)
+lässt sich gezielt nur der Lückenabzug variieren. Im Fall B/33 bei
+Aktion 97 liegen Grundgeld und die beiden Einbauten bei 3, −5 und 2.
+Wird nur der Abzug von drei auf zwei gesenkt, ergeben sich 2, 0 und 7.
+Die Strategie hält sechs Credits als Ziel. Beide Einbauten lassen nach
+der gemeinsamen Rez-Quote von fünf keinen freien Credit. Beim Warten
+mit Geldklick sind es sechs. Der zweite Einbau reduziert die bedingte
+Punktexposition von vier auf zwei. Das zeigt, warum sich die Wahl
+ändert. Es belegt keine allgemeine Verbesserung. Vor einer Änderung
+an der Auswahl auch den Wert einer Reserve mit unmittelbar fälligem
+Gegenzweck und die tatsächliche Wirkung der eingeplanten Rez-Kosten prüfen.
+
 ## Empfohlene Reihenfolge
 
 1. **Bestehenden Vergleich erklären.** Die [Diagnose im Simulator](corp-decision-diagnostics.md) verbindet Zulassung, Vorschau, Beiträge und Bindung mit der ausgeführten Folge. B/22 bei Index 80 bestätigt einen beibehaltenen Geldschritt mit drei Punkten Rückstand. B/64 bei Index 206 ist nur historisch verwendbar. Die Neuauflage weicht ab Aktion 7 ab. Auf demselben aktuellen Spielstand müssen die Spielzüge mit und ohne Erfassung übereinstimmen.

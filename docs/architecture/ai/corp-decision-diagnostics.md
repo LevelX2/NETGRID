@@ -202,6 +202,28 @@ Preis von zwei für das andere ICE ist dagegen bereits als ausgewählte
 Kombination belegt. Bei beiden Karten stimmt der jeweilige Befund mit
 der späteren Prüfung überein.
 
+## Wie stark die Strategie das Ansparen gewichtet
+
+Im privaten Bericht rechnet `decision.reserve` auf denselben bewerteten
+Angeboten den [Abzug für die Reservelücke](../../../packages/ai/src/simulation/corp-reserve-comparison.ts)
+nach. Bei zusätzlichen Einbaufolgen gelten die Plätze des gemeinsamen
+Bewertungsaufrufs in `decision.paths`. Auch wenn ein anderer Bewerter
+aktiv ist, bleibt der Bezugspunkt dieser Nachrechnung der deterministische
+Wert. Alle Wege müssen ein messbares reguläres Zugende ohne Suchabbruch
+und ohne negative freie Mittel erreichen. Die Tabelle erscheint nur,
+wenn sich die Lücken am Ende unterscheiden.
+
+Die freie Liquidität berücksichtigt bereits den gemeinsamen Rez-Bedarf
+des Runner-Fensters. Von der strategischen Zielreserve wird abgezogen,
+was dann frei bleibt. Eine negative Lücke zählt als null. Der Beitrag
+zur Positionsänderung ist das Gewicht mal der Lücke vor dem Zugweg
+abzüglich der Lücke danach. Die Tabelle variiert allein dieses Gewicht
+von drei bis null. Selbst bei null bleiben der positive Wert des
+Geldbestands und die Prüfung von Zahlungen und Pflichten erhalten.
+
+Die [Erläuterung zur Reserve](corp-linear-evaluation.md#strategische-reserve-und-rez-kosten)
+trennt die Wirkung der Gewichtung von der Herkunft des Bedarfs.
+
 ## Nachweis nach einem Geldklick
 
 `creditUse` verbindet den tatsächlich ausgeführten Grundgeldklick mit
