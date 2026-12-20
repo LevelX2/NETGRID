@@ -392,6 +392,43 @@ export function explainCorpDecisions(batch: CorpStrategyBatch) {
     )
       throw Error("corp_explanation:missing_or_stale_observation");
     const c = w.domain?.search.strategicChoice;
+    for (const x of observation.projectedIce) {
+      const { quote, option, path, followUps } = x;
+      const target = followUps.at(-1);
+      if (
+        !c?.options[option] ||
+        path.length !== followUps.length + 1 ||
+        quote.index !== w.index + followUps.length ||
+        quote.version !== observation.version + followUps.length ||
+        path.at(-1) !== "install_card" ||
+        !target ||
+        target.source !== quote.source ||
+        target.server !== quote.site ||
+        !observation.previews.some(
+          (p) =>
+            p.option === option &&
+            JSON.stringify(path) === JSON.stringify(p.path) &&
+            JSON.stringify(followUps) === JSON.stringify(p.followUps),
+        )
+      )
+        throw Error("corp_explanation:projected_ice_binding");
+    }
+    const request = observation.requestedIce;
+    if (
+      request &&
+      (request.index !== w.index ||
+        request.version !== observation.version ||
+        request.credits !== w.features.corpCredits ||
+        request.clicks !== w.features.clicks ||
+        !batch.positionReviews?.some(
+          (r) =>
+            r.index === w.index &&
+            r.source === request.source &&
+            r.target === request.site &&
+            r.installation?.action === request.action,
+        ))
+    )
+      throw Error("corp_explanation:requested_ice_binding");
     if (w.domain && (!c || !observation.admission))
       throw Error("corp_explanation:missing_search");
     const decision = c ? explainOptions(batch, w, c) : null;

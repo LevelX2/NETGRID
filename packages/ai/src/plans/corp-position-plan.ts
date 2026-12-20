@@ -1,5 +1,6 @@
 import {
   inspectInstallation,
+  observeIceInstall,
   type InstallationReview,
 } from "./corp-installation-review";
 import type { PlanSchedulerContext } from "./plan-scheduler";
@@ -234,7 +235,10 @@ export class CorpPositionPlan {
   constructor(private readonly bind: boolean) {}
   private reopened = false;
   installation?: InstallationReview;
-  inspect(context: PlanSchedulerContext) {
+  inspect(
+    context: PlanSchedulerContext,
+    observation?: import("./corp-decision-observation").CorpDecisionObservation,
+  ) {
     const { input } = context;
     const id = this.requested(input);
     if (!id) return;
@@ -243,6 +247,12 @@ export class CorpPositionPlan {
     const provider = this.pending!.path[0]!.provider;
     if (!provider) throw Error("corp_position:unknown_installation_provider");
     this.installation = inspectInstallation(context, action, provider);
+    if (
+      observation &&
+      provider === "defense" &&
+      action.payload?.placement === "ice"
+    )
+      observation.requestedIce = observeIceInstall(context, action);
   }
   markReopened() {
     this.reopened = true;

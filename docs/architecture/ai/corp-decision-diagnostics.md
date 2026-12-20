@@ -172,6 +172,36 @@ wird anschließend ausgeführt, der andere mangels aktueller Route
 verworfen. Bei der ausgeführten Installation betragen die Einbaukosten
 null. Ob das Geld einen späteren Rez ermöglicht, bleibt offen.
 
+### Bedarf und Kostennachweis für ICE
+
+Bei eingeschalteter Diagnose nennt `observation.projectedIce` je
+geprüftem Einbau den Auftrag, die genaue Folge bis dahin und die
+Kostendaten aus dem vorausberechneten Fenster. `requestedIce` hält die
+erneute Prüfung eines angeforderten Einbaus im echten Fenster fest.
+Das private [Prüfprotokoll](../../../packages/ai/src/plans/corp-installation-review.ts)
+verwendet die aktuelle Kosten- und Bindungsprüfung des
+Verteidigungsmoduls. Eine leere Liste `routes` bedeutet, dass dafür kein
+allgemeines Einbausignal mit Projektion vorliegt. Andere Arten von
+Verteidigungsaufträgen bleiben möglich.
+
+* `install` und `installClicks` gelten für das Auslegen.
+* `selected` enthält die jetzt für den Schutz ausgewählten Rez-Kosten.
+  `minimum` beschreibt eine mögliche hinreichende Kombination.
+  Bei unvollständiger Suche ist ihre Minimalität offen. `gap` ist die
+  ausgewiesene Finanzierungslücke. Eine gemeinsame Lücke für zwei
+  Zentralforts steht gesondert in `centralGap`.
+* `current` gibt das Ergebnis der Kosten- und Bindungsprüfung wieder.
+  `funded` beschreibt die Finanzierbarkeit der Projektion. Erst die
+  spätere Planprüfung, die Ausführung und der bestätigte Zustand
+  belegen die gewählte Handlung.
+
+Beim Einbau mit Rez-Preis vier zeigt die native HQ-Gegenprobe bereits
+in der Vorschau zwei fehlende Credits. Die aktuelle Kostenauswahl
+ist leer, die mögliche Kombination enthält das ICE für vier. Der
+Preis von zwei für das andere ICE ist dagegen bereits als ausgewählte
+Kombination belegt. Bei beiden Karten stimmt der jeweilige Befund mit
+der späteren Prüfung überein.
+
 ## Nachweis nach einem Geldklick
 
 `creditUse` verbindet den tatsächlich ausgeführten Grundgeldklick mit

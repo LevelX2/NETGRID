@@ -4,6 +4,7 @@ import type { TurnRemainderSearchLine } from "./turn-remainder-search";
 import type { CorpStrategyProbe } from "./corp-strategy-probe";
 import type { observeCorpAdmission } from "./corp-resource-probe";
 import type { positionBoard, positionDelta } from "./corp-position-value";
+import type { observeIceInstall } from "./corp-installation-review";
 
 // Local evidence only. No observation is a scoring input or an execution
 // witness. Keep command, beneficiary and route separate even for equal clicks.
@@ -64,6 +65,13 @@ export type CorpDecisionObservation = {
   })[];
   lines: ReturnType<typeof observeLine>[];
   missedDefense: { action: string; reason: string }[];
+  requestedIce?: ReturnType<typeof observeIceInstall>;
+  projectedIce: {
+    option: number;
+    path: string[];
+    followUps: { source: string; server: string | null }[];
+    quote: ReturnType<typeof observeIceInstall>;
+  }[];
   previews: {
     option: number;
     path: string[];
@@ -108,6 +116,7 @@ export function beginCorpObservation(
     heads: [],
     lines: [],
     missedDefense: [],
+    projectedIce: [],
     previews: [],
   };
 }

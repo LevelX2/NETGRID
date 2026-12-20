@@ -369,7 +369,10 @@ export function choosePlanFirstLiveAction(
       }
     } else {
       if (options.corpStrategyRequest?.followUpOffers)
-        options.corpStrategyRequest.plan!.inspect(context);
+        options.corpStrategyRequest.plan!.inspect(
+          context,
+          options.corpStrategyRequest.observation,
+        );
       const prepared = prepareCorpTurnPlanner({
         input,
         strategicFrames: () => {

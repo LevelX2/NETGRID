@@ -136,6 +136,11 @@ const labels: Record<string, string> = {
   terminal_in_subset: "Spielende und reguläres Zugende getrennt prüfen",
   defense_recipient_changed: "Anderes ICE oder anderes Schutzziel",
   no_card_target: "kein bestimmter Kartenempfänger",
+  owner_signal_without_current_route:
+    "Bedarf gemeldet, aktuell keine ausführbare Route",
+  current_binding: "Aktueller Auftrag im Angebot",
+  funding_only: "Finanzierung offen",
+  productive: "Produktiver Einbau",
   prepare_operation: "Operation vorbereiten",
   unconfirmed_step: "nächster Auftrag nicht eindeutig belegt",
   further_income: "weiterer Geldklick",
@@ -486,6 +491,51 @@ function explainInstallations(w: W, d: D, lines: string[]) {
       ...rows,
     );
 }
+function iceReview(quote: NonNullable<W["observation"]["requestedIce"]>) {
+  const prices = (
+    entries: { source: string; credits: number; agendaPoints: number }[],
+  ) =>
+    entries.length
+      ? entries
+          .map(
+            (s) =>
+              s.source +
+              " " +
+              s.credits +
+              (s.agendaPoints
+                ? " und " + s.agendaPoints + " Agendapunkte"
+                : ""),
+          )
+          .join(", ")
+      : "keine";
+  const routes = quote.routes.map((r) =>
+    [
+      label(r.disposition),
+      "Einbau " + r.install,
+      "gewählte Rez-Kosten " + prices(r.selected),
+      r.minimum && "mögliche Rez-Kosten " + prices(r.minimum),
+      r.gap !== null && "fehlend " + r.gap,
+      r.centralGap !== null && "Lücke beider Zentralen " + r.centralGap,
+      !r.complete && "Rez-Suche unvollständig",
+      r.current
+        ? "Kostenprüfung bestanden"
+        : "Kosten oder Bindung nicht bestätigt",
+      r.funded ? "finanziert" : "nicht finanziert",
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  );
+  return [
+    quote.source,
+    label(quote.site),
+    quote.credits + " Credits",
+    quote.clicks === 1 ? "1 Klick" : quote.clicks + " Klicks",
+    ...(routes.length
+      ? routes
+      : ["kein allgemeiner Einbauweg für diese Karte"]),
+  ].join(" · ");
+}
+
 function details(w: W) {
   const d = w.decision;
   const lines = [
@@ -506,6 +556,34 @@ function details(w: W) {
   ];
   if (d) explainChoice(w, d, lines);
   if (d) explainInstallations(w, d, lines);
+  if (w.observation.projectedIce.length) {
+    lines.push(
+      "",
+      "**ICE in der Vorschau**",
+      "",
+      "Der Einbau und ein späterer Rez haben getrennte Kosten. Die Prüfung der Kosten allein gibt den Befehl noch nicht frei.",
+      "",
+      ...w.observation.projectedIce.map(
+        (p) =>
+          "- " +
+          cell(
+            "#" +
+              p.option +
+              " · " +
+              p.path.map(label).join(" → ") +
+              " · " +
+              iceReview(p.quote),
+          ),
+      ),
+    );
+  }
+  if (w.observation.requestedIce)
+    lines.push(
+      "",
+      "**Beim nächsten echten Auftrag geprüft** · " +
+        cell(iceReview(w.observation.requestedIce)) +
+        ".",
+    );
   const credit = w.creditUse;
   if (credit) {
     const goal = credit.goal;
@@ -550,6 +628,7 @@ function details(w: W) {
         label(r.type) +
         " · " +
         label(r.reason) +
+        (r.installation ? " · " + label(r.installation.reason) : "") +
         " · " +
         (r.matched
           ? r.reason === "not_offered"
