@@ -1,4 +1,9 @@
 import type { CorpTurnForecast } from "@netgrid/engine";
+import {
+  agendaLastClick,
+  protectedInTime,
+  type FundingRoute as Route,
+} from "./corp-agenda-last-click";
 import type { compareBeforePayment } from "./corp-draw-before-payment";
 import {
   bestDrawOption,
@@ -17,19 +22,16 @@ import {
 type Sample = ReturnType<typeof ordinaryDrawSamples>[number];
 type Value = ReturnType<typeof priceProtectionDraw>;
 type Previous = ReturnType<typeof compareBeforePayment>;
-type Route = DrawOptions[number] &
-  Pick<FundingPath, "protection"> & { steps: FundingPath["steps"] | null };
 
 function routes(
   paths: FundingPath[],
   previous: DrawOptions,
   mixed = false,
 ): Route[] {
-  const options = paths.flatMap(({ steps, quote, protection }) =>
+  const options = paths.flatMap(({ quote, ...path }) =>
     drawOptions("funding", { status: "reached", linear: quote }).map((o) => ({
       ...o,
-      steps,
-      ...(protection ? { protection } : {}),
+      ...path,
     })),
   );
   // A mixed operation commits to its whole distribution before the next
@@ -56,7 +58,11 @@ function summary(choice: Value["credit"], options: Route[]) {
 
 // All descendants share the exact first receipt. Retain the winning
 // continuations by index so even physical copies with equal prices stay distinct.
-function entryPoints(direct: Route[], best: Value["credit"]) {
+function entryPoints(
+  direct: Route[],
+  best: Value["credit"],
+  maximum: DrawProject["maximum"],
+) {
   const starts = new Map<FundingPath["steps"][number], number[]>();
   direct.forEach(({ steps }, index) => {
     const step = steps?.[0];
@@ -75,16 +81,15 @@ function entryPoints(direct: Route[], best: Value["credit"]) {
         price.at === "fort" &&
         price.kind !== "none",
     );
+    const protection = timely.map((o) => protectedInTime(o, maximum));
     return {
       first,
       status: choice.status,
       total: choice.total,
       affordable: timely.length > 0,
-      protectedInTime: timely.some(
-        (o) => o.protection?.status === "known" && o.protection.funded,
-      )
+      protectedInTime: protection.includes(true)
         ? true
-        : timely.some((o) => o.protection?.status !== "known")
+        : protection.includes(null)
           ? null
           : false,
       behind: best.status === "known" ? best.total - choice.total : null,
@@ -138,7 +143,8 @@ export function compareFundingRoutes(
     quoted: result.quoted,
     direct: {
       ...summary(result.credit, direct),
-      starts: entryPoints(direct, result.credit),
+      starts: entryPoints(direct, result.credit, project.maximum),
+      lastClick: agendaLastClick(direct, project.maximum),
       options: direct,
     },
     cases: result.cases.map(({ definitionId, copies, choice }, i) => ({

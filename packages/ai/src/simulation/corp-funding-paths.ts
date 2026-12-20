@@ -29,6 +29,7 @@ type Receipt = Source & { cost: number; cashAfter: number; clicksLeft: number };
 export type FundingPath = {
   steps: Receipt[];
   quote: DrawQuote;
+  canHold?: boolean | null;
   protection?:
     | {
         status: "known";
@@ -215,7 +216,11 @@ function price(
           shortBy: check.shortBy,
         }
       : check;
-  return { quote: result.linear, protection };
+  return {
+    quote: result.linear,
+    canHold: result.defense.status === "known" ? result.defense.funded : null,
+    protection,
+  };
 }
 
 // Each prefix is a separate opportunity to keep the remaining clicks.

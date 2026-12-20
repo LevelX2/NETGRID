@@ -452,6 +452,113 @@ test("one-click funding uses the deck population, not the next card or its obser
     },
   );
   await t.test(
+    "the last click must defend the installed agenda and R&D with a single allocation",
+    () => {
+      const original = comparisons[0]!.financing.direct;
+      const [virizz] = original.lastClick;
+      assert(virizz && original.lastClick.length === 1);
+      assert.equal(virizz.status, "unprotected");
+      assert.deepEqual(virizz.protectedAfter, []);
+      assert(
+        virizz.followUps.some((i) => {
+          const row = original.options[i]!;
+          const card = row.steps?.at(-1);
+          return (
+            card?.kind === "ice" &&
+            card.definitionId === 489 &&
+            row.canHold === false &&
+            row.protection?.status === "known" &&
+            row.protection.shortBy === null
+          );
+        }),
+      );
+
+      // Counterfactual only. Exchange physical copies within the same deck,
+      // then rebuild the side-safe input. Do not rank a draw on this sample.
+      function withQuandary(credits: number) {
+        const state = structuredClone(frames.get(21)!.stateBefore);
+        const { hq, rd } = state.corp;
+        const i = hq.findIndex(
+          (id) => state.cardInstances[id]!.definitionId === 489,
+        );
+        const j = rd.findIndex(
+          (id) => state.cardInstances[id]!.definitionId === 473,
+        );
+        assert(i >= 0 && j >= 0);
+        const a = state.cardInstances[hq[i]!]!,
+          b = state.cardInstances[rd[j]!]!;
+        [a.zone, b.zone] = [b.zone, a.zone];
+        [hq[i], rd[j]] = [rd[j]!, hq[i]!];
+        state.corp.credits = credits;
+        assert(validateGameState(state).ok);
+        const input = buildAiDecisionInput(state, "corp", {
+          ownDeckSnapshot: prepare(start.corp).snapshot,
+          difficulty: "hard",
+        });
+        const agenda = input.playerView.own.gripOrHq.find(
+          (c) => c.definitionId === 411,
+        );
+        assert(agenda);
+        const { financing } = compareDrawWindows(
+          {
+            input,
+            agenda: agenda.instanceId,
+            target: "new_remote",
+            maximum: { numerator: 0, denominator: 1 },
+          },
+          createCorpTurnForecast(state, true),
+          [],
+        );
+        assert.equal(financing.preference, null);
+        const { options, lastClick } = financing.direct;
+        const [check] = lastClick;
+        assert(check && lastClick.length === 1);
+        assert.equal(check.status, "can_protect");
+        assert(check.protectedAfter.length);
+        return { options, ...check };
+      }
+
+      for (const credits of [8, 9]) {
+        const split = withQuandary(credits);
+        assert.deepEqual(split.withoutWinningAccess, []);
+        assert.deepEqual(split.withoutExposedPoints, []);
+        for (const i of split.protectedAfter) {
+          const { price } = split.options[i]!;
+          assert(
+            price.status === "known" &&
+              price.attack.terminal &&
+              price.attack.rez === 2 &&
+              price.targetAccess?.numerator === 0,
+          );
+        }
+        // The local check succeeds even on the row that actually pays for R&D.
+        assert(
+          split.followUps.some((i) => {
+            const { price, protection } = split.options[i]!;
+            return (
+              price.status === "known" &&
+              price.attack.rez === 4 &&
+              !price.attack.terminal &&
+              price.targetAccess?.numerator === 1 &&
+              protection?.status === "known" &&
+              protection.funded &&
+              !split.protectedAfter.includes(i)
+            );
+          }),
+        );
+      }
+      const both = withQuandary(10);
+      assert.deepEqual(both.withoutExposedPoints, both.protectedAfter);
+      assert.deepEqual(both.withoutWinningAccess, both.protectedAfter);
+      const { price } = both.options[both.protectedAfter[0]!]!;
+      assert(price.status === "known");
+      assert.deepEqual(
+        [price.reserve, price.attack.rez, price.balance],
+        [4, 6, 0],
+      );
+    },
+  );
+  await t.test(
     "one additional click reaches the same new fort and leaves the development budget intact",
     () => {
       // Controlled change to a synthetic position, not a played continuation.
