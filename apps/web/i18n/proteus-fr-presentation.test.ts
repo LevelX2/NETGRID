@@ -126,6 +126,19 @@ describe("Proteus French presentation", () => {
     }
   });
 
+  it("distinguishes Frame-Up from Setup! in French title searches", async () => {
+    const search = async (title: string) => {
+      const url = new URL("http://netgrid.local/api/cards/catalog/presentation");
+      url.searchParams.set("view", "browse");
+      url.searchParams.set("q", title);
+      return (await GET(new Request(url)).json()).cards;
+    };
+    expect(await search("Fausse accusation")).toEqual([{ catalogCardId: 167 }]);
+    expect(await search("Coup monté")).not.toContainEqual({
+      catalogCardId: 167,
+    });
+  });
+
   it("indexes the canonical localized title and keeps the English action fallback independent", async () => {
     const url =
       "http://netgrid.local/api/cards/catalog/presentation?view=browse";

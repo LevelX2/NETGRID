@@ -1416,11 +1416,11 @@
       "cardDefinitionId": 167,
       "printingId": "onr_proteus_109_frame-up",
       "collectorNumber": "P109",
-      "title": "Coup monté",
+      "title": "Fausse accusation",
       "art": "data/card-assets/runner-preps/art/onr_proteus_109_frame-up.png",
       "artSHA256": "40212ebfbab47b75c86f262eca749d04dd7e31a658526f8e309a9e3f9ed1e4eb",
       "frenchRulesSHA256": "401abae85cdcf59c06b5c21732bd916d9b35b8c0065313eafa523bb25ba646ff",
-      "printedSpecSHA256": "a69f15d1d56833f030a91a50393813abfba96eff9b30d9a52a46dc3dd92a3a71",
+      "printedSpecSHA256": "73d6a57ea5e935dac166f85d873241bd8fcc9bfdd85765cba55aae8143d8ae6a",
       "file": "onr_proteus_109_frame-up-fr-sans-titre.webp",
       "sha256": "07bd17fb56a4fb36857f84355b7c782c7ce5e6c928d3af96d209336b6ff176b5",
       "ruleFont": 32.5
