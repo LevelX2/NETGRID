@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "→ The Runner loses 1 remaining action, if able.\n→ The Corp chooses one:\n• The Runner loses up to 2 credits.\n• Overload: End the run.\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active subroutines.)",
     localizations: {
+      fr: {
+        title: "Sablier",
+        rulesText:
+          "→ Le Runner perd 1 action restante s’il le peut.\n→ La Corpo choisit une option :\n• Le Runner perd jusqu’à 2 crédits.\n• Surcharge : mettez fin au piratage.\n\nMaintenance : 1 action + 2 crédits : retirez le pion Surcharge.\n\n(Surcharge : placez 1 pion Surcharge sur cette carte ; aucune routine active.)",
+      },
       de: {
         title: "Sanduhr",
         rulesText:

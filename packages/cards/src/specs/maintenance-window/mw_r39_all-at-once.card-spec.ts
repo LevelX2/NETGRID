@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Panorama 2.0",
+        rulesText:
+          "Surcharge : 1 action : choisissez le HQ ou la R&D et effectuez un piratage de ce fort de données. Si ce piratage réussit sur le fort choisi, accédez à 2 cartes supplémentaires stockées dans ce fort.\nMaintenance : 1 action + 2 crédits : retirez le pion Surcharge.\n\n(Surcharge : 1 pion Surcharge sur cette carte ; aucune capacité active.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("overload_central_run_with_extra_access"),
+            actionLabel: "Surcharge : pirater le HQ ou la R&D pour deux accès supplémentaires",
+          },
+        ],
+      },
       de: {
         title: "Panorama 2.0",
         rulesText:

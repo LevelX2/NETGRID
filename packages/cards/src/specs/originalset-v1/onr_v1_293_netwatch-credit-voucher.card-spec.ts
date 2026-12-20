@@ -12,6 +12,11 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Play only if Runner is tagged. Give Runner 1 tag and gain [1].",
     localizations: {
+      fr: {
+        title: "Bon de crédit Netwatch",
+        rulesText:
+          "Ne jouez cette carte que si le Runner est tagué. Donnez 1 tag au Runner et gagnez [1].",
+      },
       de: {
         title: "Netwatch-Creditgutschein",
         rulesText:

@@ -27,6 +27,26 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Un rōnin en vadrouille",
+        rulesText:
+          "A: Regardez les cinq cartes du dessus de votre pile. Vous pouvez prendre en main les cartes de matériel de votre choix parmi ces cartes. Payez [1] par carte prise de cette façon et montrez ces cartes à la Corpo. Mélangez les cartes restantes dans votre pile.\n\nA, [2] : exposez une carte installée de votre choix.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_look_top_stack_take_matching",
+            ),
+            actionLabel:
+              "Examiner les cinq cartes du dessus pour trouver du matériel",
+          },
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_expose_installed_card",
+            ),
+            actionLabel: "Exposer une carte installée",
+          },
+        ],
+      },
       de: {
         title: "Ronin auf Tour",
         rulesText:

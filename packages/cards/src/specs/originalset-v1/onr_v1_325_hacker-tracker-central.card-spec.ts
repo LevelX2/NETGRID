@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "After each trace attempt, whether successful or not, put 1 credit from the bank on Hacker Tracker Central. During a trace attempt, each bit you spend from Hacker Tracker Central increases by 1 both your trace value and your trace limit.",
     localizations: {
+      fr: {
+        title: "Centrale de traque des pirates",
+        rulesText:
+          "Après chaque tentative de Trace, réussie ou non, placez 1 crédit de la banque sur Centrale de traque des pirates. Pendant une tentative de Trace, chaque crédit que vous dépensez depuis cette carte augmente de 1 à la fois votre valeur et votre limite de Trace.",
+      },
       de: {
         title: "Hacker-Ortungszentrale",
         rulesText:

@@ -21,6 +21,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Promotion de rockerboy",
+        rulesText:
+          "Lorsque vous rezzez Promotion de rockerboy, placez-y [15] de la banque. Une fois tous les crédits retirés, effacez cette carte.\nA: Prenez [3] sur Promotion de rockerboy.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_take_hosted_credits",
+            ),
+            actionLabel: "Prendre jusqu’à 3 crédits sur cette carte",
+          },
+        ],
+      },
       de: {
         title: "Rockerboy-Promotion",
         rulesText:

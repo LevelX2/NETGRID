@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[Subroutine] Do 3 net damage.\n[Subroutine] The Runner cannot break any subroutines of the next piece of ice encountered during this run.",
     localizations: {
+      fr: {
+        title: "Fléchettes de données",
+        rulesText:
+          "[Subroutine] Infligez 3 dégâts réseau.\n[Subroutine] Le Runner ne peut neutraliser aucune routine de la prochaine glace rencontrée pendant ce piratage.",
+      },
       de: {
         title: "Datenpfeile",
         rulesText:

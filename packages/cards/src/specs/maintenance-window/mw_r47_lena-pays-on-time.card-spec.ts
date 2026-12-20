@@ -14,6 +14,12 @@ export const cardSpec = {
       "When you start a run, if there are no credits on Lena, put 1 credit from the bank on her. At the start of your turn, take that credit into your credit pool, if present.",
     flavorText: "“Send me the report once you’ve had some sleep.” — Lena",
     localizations: {
+      fr: {
+        title: "Lena paie à l’heure",
+        rulesText:
+          "Lorsque vous commencez un piratage, s’il n’y a pas de crédit sur Lena paie à l’heure, placez-y 1 crédit de la banque. Au début de votre tour, s’il est présent, prenez ce crédit et ajoutez-le à votre réserve.",
+        flavorText: "« Envoyez-moi le rapport quand vous aurez dormi. » — Lena",
+      },
       de: {
         title: "Lena zahlt pünktlich",
         rulesText:

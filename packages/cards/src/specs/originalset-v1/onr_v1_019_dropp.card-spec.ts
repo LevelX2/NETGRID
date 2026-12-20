@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[0]: Break all subroutines of a piece of ice, and end the run.\n\n[1]: +1 strength.",
     localizations: {
+      fr: {
+        title: "Dropp™",
+        rulesText:
+          "[0]: Neutralisez toutes les routines d’une glace et mettez fin au piratage.\n\n[1]: +1 en force.",
+      },
       de: {
         title: "Absprung",
         rulesText:

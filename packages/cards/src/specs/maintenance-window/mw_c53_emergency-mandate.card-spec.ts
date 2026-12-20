@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "While this agenda is in the Corporation's score area, do 2 net damage to the Runner after the first time they receive at least 1 tag each turn.",
     localizations: {
+      fr: {
+        title: "Mandat d’urgence",
+        rulesText:
+          "Tant que cet Agenda est dans la zone de score de la Corpo, infligez 2 points de dégâts réseau au Runner juste après la première fois qu’il reçoit au moins 1 tag à chaque tour.",
+      },
       de: {
         title: "Notfallvollmacht",
         rulesText:

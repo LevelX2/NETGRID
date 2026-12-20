@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When damage would flatline you, play this instead of an action: prevent it, trash this card and remove all brain damage. Fill your hand to its maximum. Gain [10] and remove all tags at no cost. Forgo your next four actions; forfeit the next 3 agenda points you score.",
     localizations: {
+      fr: {
+        title: "Arasaka vous tient",
+        rulesText:
+          "Ne jouez pas cette carte comme une action ordinaire. Jouez-la si des dégâts devaient vous faire subir une flatline : prévenez ces dégâts, effacez cette carte et retirez tous vos dégâts cérébraux. Complétez votre main jusqu’à sa taille maximale. Gagnez [10] et retirez tous vos tags sans frais. Renoncez à vos quatre prochaines actions et aux 3 prochains points d’Agenda que vous marquerez.",
+      },
       de: {
         title: "Arasaka besitzt dich",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "→ You may pay [1] to put one advancement counter on an installed card in this fort that can be advanced.",
     localizations: {
+      fr: {
+        title: "Machine à mouvement perpétuel",
+        rulesText:
+          "→ Vous pouvez payer [1] pour placer un pion Avancement sur une carte installée dans ce fort qui peut être avancée.",
+      },
       de: {
         title: "Perpetuum mobile",
         rulesText:

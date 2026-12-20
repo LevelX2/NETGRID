@@ -21,6 +21,18 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Pharmacie de nuit",
+        rulesText:
+          "1 action + 1 crédit : piochez 3 cartes.\nLa première fois que vous subissez au moins 1 dégât à chaque tour, vous pouvez piocher 1 carte.",
+        flavorText: "« Le truc vert, c’est pour les tremblements. Payez-moi quand vous réussirez à remettre la carte dans la fente. »",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("paid_draw_three"),
+            actionLabel: "Piocher 3 cartes",
+          },
+        ],
+      },
       de: {
         title: "Nachtapotheke",
         capabilityText: [

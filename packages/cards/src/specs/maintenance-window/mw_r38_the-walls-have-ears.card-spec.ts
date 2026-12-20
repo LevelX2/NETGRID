@@ -20,6 +20,18 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Les murs ont des oreilles",
+        rulesText:
+          "Après un piratage réussi des Archives, avant le premier accès, vous pouvez renoncer à tous les accès de ce piratage. À la place, regardez en privé toutes les cartes actuellement stockées dans le HQ et gagnez 2 crédits.",
+        flavorText: "Au siège, on parlait toujours.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("replace_archives_access_with_hq_look"),
+            actionLabel: "Renoncer à tous les accès et regarder HQ",
+          },
+        ],
+      },
       de: {
         title: "Die Wände haben Ohren",
         rulesText:

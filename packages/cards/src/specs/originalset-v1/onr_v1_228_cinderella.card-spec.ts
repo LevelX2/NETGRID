@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.",
     localizations: {
+      fr: {
+        title: "Cendrillon",
+        rulesText:
+          "[Subroutine] Trace 6 - Si la Trace réussit, mettez fin au piratage, effacez une carte Matériel et infligez 2 dégâts physiques. Ces dégâts ne peuvent pas être prévenus.",
+      },
       de: {
         title: "Aschenputtel",
         rulesText:

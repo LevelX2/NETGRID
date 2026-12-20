@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "1 credit: Break 1 subroutine of any ice.\n\n1 credit: +2 strength for this encounter.\n\nIf you used Prometheus to break every subroutine of a piece of ice, at the end of the encounter put 1 wear counter each on that ice and on Prometheus.\n\nPrometheus has −1 strength for each wear counter on it.",
     localizations: {
+      fr: {
+        title: "Prométhée",
+        rulesText:
+          "1 crédit : Neutralisez 1 routine de n’importe quelle glace.\n\n1 crédit : +2 en force pour cette rencontre.\n\nSi vous avez utilisé « Prométhée » pour neutraliser toutes les routines d’une glace, placez à la fin de la rencontre 1 marqueur de tension sur chacune de ces cartes : cette glace et « Prométhée ».\n\n« Prométhée » a −1 en force par marqueur de tension sur lui.",
+      },
       de: {
         title: "Prometheus",
         rulesText:

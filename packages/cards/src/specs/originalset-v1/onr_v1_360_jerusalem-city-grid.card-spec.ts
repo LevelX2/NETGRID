@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Cost to rez walls on this fort is reduced by [2]. All walls on this fort have +1 strength.\n\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
     localizations: {
+      fr: {
+        title: "Réseau urbain de Jérusalem",
+        rulesText:
+          "Le coût pour rezzer les Murs qui protègent ce fort est réduit de [2]. Tous les Murs qui le protègent gagnent +1 en force.\n\n(Rezzez une région dès que vous l’installez. N’installez une région que si vous pouvez payer son coût de rez. Une seule région peut être installée par fort. Effacez les régions plus anciennes.)",
+      },
       de: {
         title: "Stadtnetz Jerusalem",
         rulesText:

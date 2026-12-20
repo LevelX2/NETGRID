@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Choose two installed pieces of ice and swap them. You may rez either or both pieces of ice after moving them.",
     localizations: {
+      fr: {
+        title: "Microgestion d’en haut",
+        rulesText:
+          "Choisissez deux glaces installées et échangez leurs positions. Après les avoir déplacées, vous pouvez rezzer l’une d’elles ou les deux.",
+      },
       de: {
         title: "Mikromanagement von oben",
         rulesText:

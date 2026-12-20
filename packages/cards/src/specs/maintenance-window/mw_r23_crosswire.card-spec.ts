@@ -19,6 +19,18 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Fils croisés",
+        rulesText:
+          "Effectuez un piratage. Pendant celui-ci, chaque glace que vous rencontrez a −1 en force pour la durée de sa rencontre.",
+        flavorText: "Deux fils se sont croisés. Tout le couloir a soudain semblé fatigué.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("run_with_encounter_strength_reduction"),
+            actionLabel: "Pirater en réduisant la force de chaque glace rencontrée",
+          },
+        ],
+      },
       de: {
         title: "Querverdrahtung",
         rulesText:

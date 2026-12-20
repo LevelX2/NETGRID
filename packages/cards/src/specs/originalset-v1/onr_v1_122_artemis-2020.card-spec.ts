@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Provides +2 MU.\n\nPut [2] from the bank on Artemis 2020 when it is installed. Use these bits only to pay for using icebreakers during runs. If you use any of these bits, replace them from the bank at the start of your next turn.\n\n(Only one deck can be in play at a time. Trash any older decks.)",
     localizations: {
+      fr: {
+        title: "Artemis 2020",
+        rulesText:
+          "Fournit +2 MU.\n\nÀ l’installation d’Artemis 2020, placez-y [2] de la banque. N’utilisez ces crédits que pour payer l’utilisation de brise-glaces pendant les piratages. Au début de votre prochain tour, remplacez les crédits utilisés à partir de la banque.\n\n(Un seul Deck peut être en jeu à la fois. Effacez les Decks plus anciens.)",
+      },
       de: {
         title: "Artemis 2020",
         rulesText:

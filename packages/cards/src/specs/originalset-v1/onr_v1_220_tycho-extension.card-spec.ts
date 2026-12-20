@@ -12,6 +12,10 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "No additional ability.",
     localizations: {
+      fr: {
+        title: "Extension Tycho",
+        rulesText: "Aucune capacité supplémentaire.",
+      },
       de: {
         title: "Tycho-Erweiterung",
         rulesText: "Keine zusätzliche Fähigkeit.",

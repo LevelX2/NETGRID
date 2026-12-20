@@ -14,6 +14,12 @@ export const cardSpec = {
     rulesText: "Draw 2 cards. You may then reveal 1 hardware card from your hand. If you do, gain 1 credit and draw 1 more card.",
     flavorText: "The courier wanted no signature. Just someone to be home.",
     localizations: {
+      fr: {
+        title: "Sous le comptoir",
+        rulesText:
+          "Piochez 2 cartes. Vous pouvez ensuite révéler 1 carte Matériel de votre main. Si vous le faites, gagnez 1 crédit et piochez 1 carte de plus.",
+        flavorText: "Le coursier ne voulait pas de signature. Seulement que quelqu’un soit là.",
+      },
       de: {
         title: "Unter der Ladentheke",
         rulesText: "Ziehe 2 Karten. Du darfst danach 1 Hardwarekarte aus deiner Hand vorzeigen. Tust du das, erhalte 1 Credit und ziehe 1 weitere Karte.",

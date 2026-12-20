@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "On each rez, put 2 Leech counters here.\nEach Leech counter gives its host −1 strength.\nOn a successful pass, remove 1 Leech counter here. Put 1 on an icebreaker used in the encounter, if any, unless the Runner pays 3 credits or forgoes their next action.\nNo Leech counters: Trash this ice (cannot be prevented).\n→ End the run.",
     localizations: {
+      fr: {
+        title: "Sangsue",
+        rulesText:
+          "À chaque rez, placez 2 marqueurs Sangsue sur cette glace.\nChaque marqueur Sangsue donne −1 en force à la carte qui le porte.\nSi le Runner franchit cette glace avec succès, retirez-en 1 marqueur Sangsue. Placez-en 1 sur un brise-glace utilisé pendant la rencontre, s’il y en a un, sauf si le Runner paie 3 crédits ou renonce à sa prochaine action.\nSans marqueur Sangsue, effacez cette glace. Cet effacement ne peut pas être prévenu.\n→ Mettez fin au piratage.",
+      },
       de: {
         title: "Blutegel",
         rulesText:

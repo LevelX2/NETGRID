@@ -20,6 +20,18 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Amant technicien",
+        rulesText: "A: Regardez la carte du dessus de la R&D.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_private_look",
+            ),
+            actionLabel: "Regarder la carte du dessus de la R&D",
+          },
+        ],
+      },
       de: {
         title: "Technikerliebschaft",
         rulesText: "A: Sieh dir die oberste Karte von F&E an.",

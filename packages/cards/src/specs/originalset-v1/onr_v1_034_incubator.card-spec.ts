@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Whenever you make a successful run, give the Corp an Incubate counter. Each Incubate counter necessitates a die roll at the start of each of your turns; on each 6, choose a Virus counter and exchange that counter for two counters of the same type.\n\n(The Corp may remove all Virus counters by forgoing its next three actions.)",
     localizations: {
+      fr: {
+        title: "Incubateur",
+        rulesText:
+          "Chaque fois que vous réussissez un piratage, donnez à la Corpo un pion Incubation. Au début de chacun de vos tours, lancez un dé pour chaque pion Incubation. Pour chaque 6 obtenu, choisissez un pion Virus et échangez-le contre deux pions du même type.\n\n(La Corpo peut retirer tous les pions Virus en renonçant à ses trois prochaines actions.)",
+      },
       de: {
         title: "Brutkasten",
         rulesText:

@@ -306,7 +306,7 @@ describe("card capability action translations", () => {
           text,
         );
         expect(actionButtonLabel(action, undefined, locale)).toBe(
-          `BBS Whispering Campaign${locale === "fr" ? " :" : ":"} ${text}`,
+          `${locale === "fr" ? "Campagne de chuchotements BBS :" : "BBS Whispering Campaign:"} ${text}`,
         );
       }
     },
@@ -451,8 +451,8 @@ describe("card capability action translations", () => {
         actionButtonLabel(action, undefined, "fr"),
       ),
     ).toEqual([
-      "Broker : placer 3 crédits sur Broker",
-      "Broker : prendre tous les crédits de Broker",
+      "Courtier : placer 3 crédits sur cette carte",
+      "Courtier : prendre tous les crédits de cette carte",
     ]);
     expect(
       [store, withdraw].map((action) =>
@@ -473,8 +473,8 @@ describe("card capability action translations", () => {
         "Load Regulator: remove all wear from one local ice",
       ],
       fr: [
-        "Load Regulator : +4 de force pour cette rencontre",
-        "Load Regulator : retirer tous les marqueurs de tension d’une glace locale",
+        "Régulateur de charge : +4 de force pour cette rencontre",
+        "Régulateur de charge : retirer tous les marqueurs de tension d’une glace locale",
       ],
       contextual: {
         de: [

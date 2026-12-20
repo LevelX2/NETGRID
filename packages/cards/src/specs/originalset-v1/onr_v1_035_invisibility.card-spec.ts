@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Put [1] from the bank on Invisibility when it is installed. Use this bit only to pay for using icebreakers during runs, but not for using noisy icebreakers. If you use the bit, replace it at the start of your next turn.",
     localizations: {
+      fr: {
+        title: "Invisibilité",
+        rulesText:
+          "Lorsque vous installez « Invisibilité », placez-y [1] de la banque. N’utilisez ce crédit que pour payer l’utilisation de brise-glaces pendant des piratages, et jamais de brise-glaces bruyants. Si vous l’utilisez, remettez-le au début de votre prochain tour.",
+      },
       de: {
         title: "Unsichtbarkeit",
         rulesText:

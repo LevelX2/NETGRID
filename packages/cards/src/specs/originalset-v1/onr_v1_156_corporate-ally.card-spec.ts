@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Installing Corporate Ally costs 1 agenda point, in addition to the normal cost. The difficulty of all agendas is +1.\n\n(Only one unique card of each name may be in play. Trash all but one.)",
     localizations: {
+      fr: {
+        title: "Allié de la Corpo",
+        rulesText:
+          "Installer Allié de la Corpo coûte 1 point d’Agenda en plus du coût normal. La difficulté de tous les Agendas augmente de 1.\n\n(Une seule carte unique de chaque nom peut être en jeu. Effacez tous les exemplaires sauf un.)",
+      },
       de: {
         title: "Konzernverbündeter",
         rulesText:

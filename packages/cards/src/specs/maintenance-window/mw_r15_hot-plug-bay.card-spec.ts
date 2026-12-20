@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Baie de branchement à chaud",
+        rulesText:
+          "+1 à la taille maximale de votre main.\n\nSurcharge : Pendant votre piratage, juste avant de rencontrer une glace rezzée, installez 1 programme de votre main sans action supplémentaire. Payez 3 crédits de moins, jusqu’à un minimum de 0. Tant que cette carte est surchargée, elle n’augmente pas la taille maximale de votre main.\n\nMaintenance : 1 action + 1 crédit.\n\n(Pion Surcharge : aucune capacité active.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("install_grip_program_before_encounter"),
+            actionLabel: "Installer un programme avant la rencontre",
+          },
+        ],
+      },
       de: {
         title: "Wechselschacht",
         rulesText:

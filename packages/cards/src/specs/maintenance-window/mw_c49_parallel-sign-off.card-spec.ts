@@ -17,6 +17,11 @@ export const cardSpec = {
     rulesText:
       "Choose exactly 2 different installed cards you control that can be advanced. Place 2 advancement counters on one of those cards and 1 advancement counter on the other.",
     localizations: {
+      fr: {
+        title: "Un seul tampon suffit",
+        rulesText:
+          "Choisissez exactement 2 cartes différentes installées que vous contrôlez et qui peuvent être avancées. Placez 2 pions d’avancement sur l’une et 1 pion d’avancement sur l’autre.",
+      },
       de: {
         title: "Ein Stempel reicht",
         rulesText:

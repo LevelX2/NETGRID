@@ -12,6 +12,10 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Gain [3].",
     localizations: {
+      fr: {
+        title: "Contacts de Livewire",
+        rulesText: "Gagnez [3].",
+      },
       de: { title: "Livewires Kontakte", rulesText: "Erhalte 3 Credits." },
     },
   },

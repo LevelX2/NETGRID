@@ -20,6 +20,18 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Renversement politique",
+        rulesText: "A: Gagnez [3].",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_gain_credits",
+            ),
+            actionLabel: "Gagner 3 crédits",
+          },
+        ],
+      },
       de: {
         title: "Politischer Umsturz",
         rulesText: "1 Aktion: Erhalte 3 Credits.",

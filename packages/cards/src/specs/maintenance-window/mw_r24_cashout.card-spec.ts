@@ -20,6 +20,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Encaissement",
+        rulesText:
+          "Lorsque vous jouez Encaissement, retirez cette carte de la partie.\n\nEffectuez un piratage contre le HQ ou la R&D.\n\nSi ce piratage contre le HQ ou la R&D réussit, avant le premier accès, vous pouvez renoncer à tous les accès de ce piratage, y compris les accès supplémentaires et les accès à la racine, pour gagner 3 crédits à la place.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("central_run_with_optional_credit_replacement"),
+            actionLabel: "Pirater le HQ ou la R&D pour des accès ou des crédits",
+          },
+        ],
+      },
       de: {
         title: "Auszahlung",
         rulesText:

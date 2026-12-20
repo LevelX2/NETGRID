@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Make a run on R&D; you may trash, at no cost, any cards you access that were stored in R&D, even if the cards cannot normally be trashed.",
     localizations: {
+      fr: {
+        title: "Kilroy est passé par ici",
+        rulesText:
+          "Effectuez un piratage sur la R&D. Vous pouvez effacer sans frais les cartes auxquelles vous accédez qui étaient stockées dans la R&D, même si elles ne peuvent normalement pas être effacées.",
+      },
       de: {
         title: "Kilroy war hier",
         rulesText:

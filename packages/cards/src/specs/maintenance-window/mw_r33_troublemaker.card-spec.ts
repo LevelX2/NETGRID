@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "After a successful run in which you passed ice (even unrezzed), put 1 Chaos virus counter on the Corp.\n\nTo rez ice, the Corp pays 1 credit more per pair of Chaos virus counters, once per rez. Then remove those pairs.\n\n(Shared public Corp virus pool; the pool and rez cost effect persist without Troublemaker.)",
     localizations: {
+      fr: {
+        title: "Fauteur de troubles",
+        rulesText:
+          "Après un piratage réussi pendant lequel vous avez franchi une glace (même non rezzée), placez 1 pion Virus Chaos sur la Corpo.\n\nPour rezzer une glace, la Corpo paie 1 crédit de plus par paire de pions Virus Chaos, une fois par rez. Retirez ensuite ces paires.\n\n(Réserve publique commune de pions Virus de la Corpo ; la réserve et l’effet sur le coût du rez persistent sans Fauteur de troubles.)",
+      },
       de: {
         title: "Störenfried",
         rulesText:

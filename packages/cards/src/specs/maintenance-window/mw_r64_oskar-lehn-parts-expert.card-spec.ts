@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "The first time you install a program or a piece of hardware from your heap or one of your face-up spare-parts areas during your turn, you may draw 1 card.",
     localizations: {
+      fr: {
+        title: "Oskar Lehn, expert en pièces détachées",
+        rulesText:
+          "La première fois pendant votre tour que vous installez un programme ou un matériel depuis votre tas ou l’une de vos zones de pièces de rechange dont les cartes sont face visible, vous pouvez piocher 1 carte.",
+      },
       de: {
         title: "Oskar Lehn, Teilekundler",
         rulesText:

@@ -13,6 +13,12 @@ export const cardSpec = {
     rulesText: "You have +4 MU.",
     flavorText: "Morrow sells space. What you hide in it is your business.",
     localizations: {
+      fr: {
+        title: "Morrow M-4",
+        rulesText:
+          "Vous avez +4 MU.",
+        flavorText: "Morrow vend de l’espace. Ce que vous y cachez ne regarde que vous.",
+      },
       de: {
         title: "Morrow M-4",
         rulesText: "Du hast +4 MU.",

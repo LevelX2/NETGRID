@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When Runner would give you Bad Publicity, you may rez this card for [1] instead of [3].\n[1], trash a rezzed sysop: Prevent 1 Bad Publicity point Runner is about to give you.\nA, [1]: Search Archives for an upgrade, show it to Runner and put it in HQ.",
     localizations: {
+      fr: {
+        title: "Service des démentis plausibles",
+        rulesText:
+          "Lorsque le Runner est sur le point de vous donner de la mauvaise publicité, vous pouvez rezzer cette carte pour [1] au lieu de [3].\n[1], effacez un Sysop rezzé: Prévenez 1 point de mauvaise publicité que le Runner est sur le point de vous donner.\nA, [1]: Cherchez une mise à niveau dans les Archives, montrez-la au Runner et placez-la dans le HQ.",
+      },
       de: {
         title: "Abteilung für glaubhafte Dementis",
         rulesText:

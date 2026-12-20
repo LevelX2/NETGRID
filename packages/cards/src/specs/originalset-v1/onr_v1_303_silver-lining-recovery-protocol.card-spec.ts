@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "If any agendas were stolen during Runner's last turn, gain bits equal to three times the number of advancement counters those agendas had.",
     localizations: {
+      fr: {
+        title: "Protocole de reprise : le bon côté",
+        rulesText:
+          "Si le Runner a volé des Agendas lors de son dernier tour, gagnez autant de crédits que trois fois le nombre de pions d’avancement qu’ils portaient.",
+      },
       de: {
         title: "Silberstreif-Protokoll",
         rulesText:

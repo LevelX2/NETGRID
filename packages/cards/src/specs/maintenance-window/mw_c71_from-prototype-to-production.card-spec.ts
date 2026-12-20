@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When you score this agenda, you may install 1 piece of ice from HQ at normal installation costs without spending an additional action.\nIf you already had a research agenda in your score area immediately before scoring this agenda, you may choose any position at the chosen data fort for this installation.",
     localizations: {
+      fr: {
+        title: "Du prototype à la production",
+        rulesText:
+          "Lorsque vous marquez cet Agenda, vous pouvez installer 1 glace du HQ à son coût d’installation normal, sans dépenser d’action supplémentaire.\nSi, juste avant de marquer cet Agenda, vous aviez déjà un Agenda Recherche dans votre zone de score, vous pouvez installer cette glace à n’importe quelle position du fort choisi.",
+      },
       de: {
         title: "Vom Versuch in die Serie",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "+1 MU.\nAt the start of each run, put 1 credit from the bank on this card. Use this credit only to pay for using non-noisy icebreakers during that run.\nAt the end of each run, return the unspent credit to the bank.",
     localizations: {
+      fr: {
+        title: "TENEBRUM™ Runabout",
+        rulesText:
+          "+1 MU.\nAu début de chaque piratage, placez 1 crédit de la banque sur cette carte. N’utilisez ce crédit que pour utiliser des brise-glaces non Bruyants pendant ce piratage.\nÀ la fin de chaque piratage, rendez à la banque ce crédit s’il n’a pas été dépensé.",
+      },
       de: {
         title: "TENEBRUM™ Runabout",
         rulesText:

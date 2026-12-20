@@ -19,6 +19,17 @@ export const cardSpec = {
     rulesText:
       "At the start of your turn, you may install a program or piece of hardware from your hand without spending an action. Pay its normal install cost.\n\nOverload: Immediately after that installation, gain 1 additional action.\n\nMaintenance: 1 action + 2 credits.",
     localizations: {
+      fr: {
+        title: "La Seconde Épine",
+        rulesText:
+          "Au début de votre tour, vous pouvez installer un programme ou une carte de matériel de votre main sans dépenser d’action. Payez son coût d’installation normal.\n\nSurcharge : Immédiatement après cette installation, gagnez 1 action supplémentaire.\n\nMaintenance : 1 action + 2 crédits.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("turn_start_install_and_overload"),
+            actionLabel: "Installer depuis votre main au début de votre tour",
+          },
+        ],
+      },
       de: {
         title: "Die zweite Wirbelsäule",
         capabilityText: [

@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Coffre des plans d’urgence",
         rulesText:
-          "Lorsque vous finalisez ce projet, pour chaque pion Avancement au-delà de sa difficulté, vous pouvez chercher une opération dans les Archives ou en choisir une dans le QG. Montrez-la au Runner, puis placez-la face cachée sur ce projet. Vous pouvez jouer toute opération ainsi hébergée comme si elle était stockée dans le QG.",
+          "Lorsque vous marquez cet Agenda, pour chaque pion d’avancement au-delà de son seuil d’avancement, vous pouvez chercher une opération dans les Archives ou en choisir une dans le HQ. Montrez-la au Runner, puis placez-la face cachée sur cet Agenda. Vous pouvez jouer toute opération ainsi hébergée comme si elle était stockée dans le HQ.",
       },
     },
   },

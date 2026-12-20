@@ -52,14 +52,15 @@ enthalten alle Felder außer dem Titel. Ihre Manifeste beschreiben den
 Zwischenstand. Für die aktive Fassung führen die Bildmanifeste unter
 `data/card-assets/`. Die fünf Ausschnitte im Wartungsfenster sind mit
 [Quellhash und Koordinaten](../ui-designsets/french-card-shells/maintenance-window/crop-provenance.json)
-belegt. Zusätzliche französische Regeltexte stehen für die Webanzeige unter
-`apps/web/i18n/card-rule-translations/additional.fr.json`. Der Quellencheck
-vergleicht sie über die Karten-ID mit den Texten der Rohlinge.
-Bei Repeat Intrusion Patterns, Classic und Proteus stammen die französischen
-Titel und Regeln aus `text.localizations.fr` der jeweiligen CardSpec.
-Die französischen Webkataloge für Classic und Proteus enthalten dieselben
-Regeltexte. Bei einer Änderung der CardSpec die gemeinsame Prüfsumme
-`printedSpecSHA256` in den betroffenen Bildmanifesten erst nach Abgleich
+belegt. Für alle 976 Karten führen die französischen Titel und Regeln in
+`text.localizations.fr` der jeweiligen CardSpec. Die 975 Rohlinge lassen
+die bereits gesetzte französische Argus-Karte (MW-C11) aus.
+Die französischen Webkataloge für Originalset, Classic und Proteus spiegeln
+die 582 Regeltexte dieser Sets. `additional.fr.json` und die ergänzenden
+`rules.fr.json` enthalten keine weiteren Übersetzungen. Der Katalogtest
+prüft die französischen Titel setübergreifend auf Eindeutigkeit.
+Bei einer Änderung der CardSpec die gemeinsame Prüfsumme
+`printedSpecSHA256` in Bildmanifesten mit diesem Feld erst nach Abgleich
 der unveränderten DE- und EN-Fassungen mit der neuen Quelle aktualisieren.
 Nach Änderungen an diesen Texten die Rohlinge mit `--render` neu setzen,
 dann die Quellen prüfen und die Titel setzen.

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Whenever you access cards from HQ, access one additional card from HQ.",
     localizations: {
+      fr: {
+        title: "Interface HQ",
+        rulesText:
+          "Chaque fois que vous accédez à des cartes du HQ, accédez à une carte supplémentaire du HQ.",
+      },
       de: {
         title: "HQ-Schnittstelle",
         rulesText:

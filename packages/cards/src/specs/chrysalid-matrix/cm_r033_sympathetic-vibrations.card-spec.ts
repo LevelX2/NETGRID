@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Play only if you have made a successful run on HQ this turn. Pay the rez cost of a piece of rezzed ice to derez it and all rezzed copies of that ice for the remainder of the turn. At the end of the turn, the Corp may rez all of the ice derezzed in this way at no cost.",
     localizations: {
+      fr: {
+        title: "Vibrations de résonance",
+        rulesText:
+          "Ne jouez cette carte que si vous avez réussi un piratage du HQ ce tour-ci. Payez le coût de rez d’une glace rezzée pour la dérezzer ainsi que tous ses exemplaires rezzés jusqu’à la fin du tour. À la fin du tour, la Corpo peut rezzer gratuitement toutes les glaces ainsi dérezzées.",
+      },
       de: {
         title: "Resonanzschwingungen",
         rulesText:

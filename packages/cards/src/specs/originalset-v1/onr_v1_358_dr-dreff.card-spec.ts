@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Once per run on this fort, when Runner passes its last ice or starts a run on it with no ice, you may choose an ice card from HQ. Pay half its rez cost, rounded down, to make Runner encounter it. Runner must pass it for the run to be successful. Trash that ice after the encounter.",
     localizations: {
+      fr: {
+        title: "Dr Dreff",
+        rulesText:
+          "Une fois par piratage de ce fort, lorsque le Runner franchit sa dernière glace ou commence à le pirater alors qu’aucune glace ne le protège, vous pouvez choisir une glace du HQ. Payez la moitié de son coût de rez, arrondie à l’inférieur, pour que le Runner rencontre cette glace. Il doit la franchir pour que le piratage réussisse. Effacez-la après la rencontre.",
+      },
       de: {
         title: "Dr. Dreff",
         rulesText:

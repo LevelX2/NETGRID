@@ -12,6 +12,11 @@ export const cardSpec = {
     rulesText:
       "1 action if empty: Store 1 ice from HQ here face up as a spare part (uninstalled, inactive).\nAt the start of your turn, you may install a part stored here before this turn as outermost ice at an existing fort you control. Spend no action and pay 2 fewer credits (minimum 0).\nIf this card leaves play, put its part in Archives face up.",
     localizations: {
+      fr: {
+        title: "Dépôt d’échange",
+        rulesText:
+          "1 action, si cette carte est vide : Stockez-y 1 glace du HQ, face visible, comme pièce de rechange (non installée et inactive).\nAu début de votre tour, vous pouvez installer une pièce stockée ici avant ce tour comme glace la plus externe d’un fort existant que vous contrôlez. Ne dépensez aucune action et payez 2 crédits de moins (minimum 0).\nSi cette carte quitte le jeu, placez sa pièce de rechange face visible dans les Archives.",
+      },
       de: {
         title: "Austauschlager",
         rulesText:

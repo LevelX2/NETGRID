@@ -12,6 +12,11 @@ export const cardSpec = {
     rulesText:
       "Choose a data fort and make a run on it. If the run is successful on that fort, before accessing cards you may search your stack for 1 piece of hardware with an installation cost of 2 or less and install it for free. If you search, shuffle your stack afterwards.",
     localizations: {
+      fr: {
+        title: "Échantillon de matériel",
+        rulesText:
+          "Choisissez un fort de données et effectuez un piratage contre ce fort. Si le piratage réussit contre ce fort, avant d’accéder aux cartes, vous pouvez chercher dans votre pile 1 carte de matériel dont le coût d’installation est de 2 ou moins et l’installer gratuitement. Si vous effectuez cette recherche, mélangez ensuite votre pile.",
+      },
       de: {
         title: "Materialprobe",
         rulesText:

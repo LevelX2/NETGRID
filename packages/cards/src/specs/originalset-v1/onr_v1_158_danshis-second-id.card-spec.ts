@@ -20,6 +20,18 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Seconde identité de Danshi",
+        rulesText: "A, [T] : retirez gratuitement jusqu’à trois tags.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_remove_tags",
+            ),
+            actionLabel: "Retirer jusqu’à trois tags",
+          },
+        ],
+      },
       de: {
         title: "Danshis Zweitidentität",
         rulesText: "A, [T]: Entferne kostenlos bis zu drei Tags.",

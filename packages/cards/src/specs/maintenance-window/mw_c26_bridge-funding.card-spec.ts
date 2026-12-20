@@ -14,6 +14,12 @@ export const cardSpec = {
     flavorText:
       "Head office still had its lights on. Tonight, that was good news.",
     localizations: {
+      fr: {
+        title: "Le siège intervient",
+        rulesText:
+          "Ne jouez cette opération que si vous avez au plus 1 crédit. Gagnez 4 crédits.",
+        flavorText: "Le siège avait encore ses lumières allumées. Ce soir-là, c’était une bonne nouvelle.",
+      },
       de: {
         title: "Die Zentrale springt ein",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "The first time during your turn that you advance one of your cards installed inside this fort using the basic Advance action, you may pay 1 credit to place 1 additional advancement counter on that card.",
     localizations: {
+      fr: {
+        title: "Ligne neuf",
+        rulesText:
+          "La première fois pendant votre tour que vous avancez l’une de vos cartes installées dans ce fort avec l’action d’avancement de base, vous pouvez payer 1 crédit pour placer 1 pion d’avancement supplémentaire sur cette carte.",
+      },
       de: {
         title: "Linie Neun",
         rulesText:

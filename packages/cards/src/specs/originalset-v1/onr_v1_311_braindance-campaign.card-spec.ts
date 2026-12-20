@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Put [12] from the bank on Braindance Campaign when you rez it. Take [2] from Braindance Campaign at the start of each of your turns. When all the bits have been removed, trash Braindance Campaign.",
     localizations: {
+      fr: {
+        title: "Campagne de danse sensorielle",
+        rulesText:
+          "Lorsque vous rezzez « Campagne de danse sensorielle », placez [12] de la banque sur cette carte. Au début de chacun de vos tours, prenez [2] sur cette carte. Lorsqu’il n’y reste plus de crédits, effacez-la.",
+      },
       de: {
         title: "Braindance-Kampagne",
         rulesText:

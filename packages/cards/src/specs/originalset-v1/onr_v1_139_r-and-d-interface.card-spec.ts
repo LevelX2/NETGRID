@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Whenever you access cards from R&D, access an additional card from R&D.",
     localizations: {
+      fr: {
+        title: "Interface R&D",
+        rulesText:
+          "Chaque fois que vous accédez à des cartes de la R&D, accédez à une carte supplémentaire de la R&D.",
+      },
       de: {
         title: "F&E-Schnittstelle",
         rulesText:

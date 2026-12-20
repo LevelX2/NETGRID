@@ -12,6 +12,11 @@ export const cardSpec = {
     rulesText:
       "Immediately after you complete a normal maintenance action, you may trash this resource to put 2 wear counters on 1 rezzed piece of ice of your choice.",
     localizations: {
+      fr: {
+        title: "Maintenance sous-traitée",
+        rulesText:
+          "Immédiatement après avoir terminé une action de Maintenance normale, vous pouvez effacer cette ressource pour placer 2 marqueurs de tension sur 1 glace rezzée de votre choix.",
+      },
       de: {
         title: "Fremdwartung",
         rulesText:

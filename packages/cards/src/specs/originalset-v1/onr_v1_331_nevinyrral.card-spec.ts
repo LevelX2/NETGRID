@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Gain an action during each of your turns. If Nevinyrral leaves play while rezzed, you lose the game.\n\n(Only one unique card of a particular name can be in play at a time. If for some reason more than one is in play, trash all but one.)",
     localizations: {
+      fr: {
+        title: "Nevinyrral",
+        rulesText:
+          "Gagnez une action pendant chacun de vos tours. Si Nevinyrral quitte le jeu alors qu’il est rezzé, vous perdez la partie.\n\n(Une seule carte unique de chaque nom peut être en jeu. Effacez tous les exemplaires sauf un.)",
+      },
       de: {
         title: "Nevinyrral",
         rulesText:

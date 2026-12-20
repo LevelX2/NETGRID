@@ -20,6 +20,18 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Souris",
+        rulesText: "A: Exposez une carte installée dans un fort de données.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_expose_installed_card",
+            ),
+            actionLabel: "Exposer une carte installée de la Corpo",
+          },
+        ],
+      },
       de: {
         title: "Maus",
         rulesText: "A: Exponiere eine in einem Datenfort installierte Karte.",

@@ -28,6 +28,21 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Avance de fonds",
+        rulesText:
+          "1 action : Gagnez 2 crédits.\n\nSurcharge : 1 action : Gagnez 4 crédits, puis lancez un piratage à son coût normal. N’utilisez cette capacité que si le piratage est légal et payable après le gain.\n\nMaintenance : 1 action + 3 crédits.\n\n(Pion Surcharge : aucune capacité active.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("abilities_activated_runner_main_gain_credits"),
+            actionLabel: "Gagner 2 crédits",
+          },
+          {
+            capabilityKey: capabilityKey("abilities_activated_runner_main_gain_credits_make_run"),
+            actionLabel: "Gagner 4 crédits et lancer un piratage",
+          },
+        ],
+      },
       de: {
         title: "Vorschuss",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Install this resource face down.\nWhen you would receive a tag during a run, you may trash this resource. If you do, avoid 1 of those tags and end the run.",
     localizations: {
+      fr: {
+        title: "Cordon de largage",
+        rulesText:
+          "Installez cette ressource face cachée.\nLorsque vous êtes sur le point de recevoir un tag pendant un piratage, vous pouvez effacer cette ressource. Si vous le faites, évitez 1 de ces tags et mettez fin au piratage.",
+      },
       de: {
         title: "Reißleine",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Put [12] from the bank on Detroit Police Contract when you score it. Take [2] from Detroit Police Contract, if it has any bits, at the start of each of your turns.",
     localizations: {
+      fr: {
+        title: "Contrat avec la police de Detroit",
+        rulesText:
+          "Lorsque vous marquez Contrat avec la police de Detroit, placez-y [12] de la banque. Au début de chacun de vos tours, prenez [2] de Contrat avec la police de Detroit s’il y reste des crédits.",
+      },
       de: {
         title: "Polizeivertrag Detroit",
         rulesText:

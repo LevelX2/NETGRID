@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Make a run. If run is successful, do not access cards. Instead, you may either pay [X] to remove X counters on a rezzed piece of ice on this fort, or move any number of advancement counters from a card installed in this fort to another installed card of the Corp’s choice, and that can be advanced; if there is no such card, then you may pay two times [X] to remove X advancement counters on this card.",
     localizations: {
+      fr: {
+        title: "Par dépit ou par malice ?",
+        rulesText:
+          "Effectuez un piratage. S’il réussit, n’accédez à aucune carte. À la place, vous pouvez payer [X] pour retirer X pions d’une glace rezzée de ce fort, ou déplacer autant de pions Avancement que vous le souhaitez d’une carte installée dans ce fort vers une autre carte installée que la Corpo choisit et qui peut être avancée. Si aucune autre carte ne convient, vous pouvez payer deux fois [X] pour retirer X pions Avancement de la carte d’origine.",
+      },
       de: {
         title: "Trotz oder Tücke?",
         rulesText:

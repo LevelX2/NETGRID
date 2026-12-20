@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "At the start of each of your turns, put 1 credit from the bank on Patience.\n2 credits: Break 1 ice subroutine. If successful, put 1 credit from the bank on Patience at the end of this run.\n2 credits: +3 strength.\nUse credits on Patience only to pay for using Patience. You may spend only credits from stealth sources to pay for using Patience.",
     localizations: {
+      fr: {
+        title: "Patience",
+        rulesText:
+          "Au début de chacun de vos tours, placez 1 crédit de la banque sur Patience.\n2 crédits : neutralisez 1 routine d’une glace. Si vous y parvenez, placez 1 crédit de la banque sur Patience à la fin de ce piratage.\n2 crédits : +3 en force.\nNe dépensez les crédits de Patience que pour l’utiliser. N’utilisez que des crédits de sources Furtivité pour payer son utilisation.",
+      },
       de: {
         title: "Geduld",
         rulesText:

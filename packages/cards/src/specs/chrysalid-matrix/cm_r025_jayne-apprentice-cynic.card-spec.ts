@@ -31,6 +31,25 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Jayne, apprentie cynique",
+        rulesText:
+          "Effacez une ressource installée : gagnez une action utilisable uniquement pour un piratage d’un fort de données secondaire. Pendant ce piratage, vous ne pouvez effacer aucune carte à laquelle vous accédez. N’utilisez cette capacité que pendant votre tour et une seule fois par tour.\nT: Prévenez autant de dégâts physiques que vous le souhaitez.\nA, [2]: Regardez toutes les cartes stockées dans le HQ. N’utilisez cette capacité que si vous avez réussi un piratage du HQ ce tour-ci.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("resource_sacrifice_remote_run_no_access_trash"),
+            actionLabel: "Effacer une ressource pour gagner une action de piratage d’un fort secondaire",
+          },
+          {
+            capabilityKey: capabilityKey("damage_prevention_sources_damage_prevention"),
+            actionLabel: "Effacer Jayne pour prévenir les dégâts physiques",
+          },
+          {
+            capabilityKey: capabilityKey("successful_hq_run_inspect_all_hq"),
+            actionLabel: "Regarder en privé toutes les cartes du HQ",
+          },
+        ],
+      },
       de: {
         title: "Jayne, angehende Zynikerin",
         rulesText:

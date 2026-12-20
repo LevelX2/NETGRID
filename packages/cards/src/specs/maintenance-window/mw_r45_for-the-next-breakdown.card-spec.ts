@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When you install this hardware, put 2 credits from the bank on it. Spend these credits only on normal maintenance actions of your installed cards. When you would suffer meat damage, you may trash this hardware to prevent 1 of that damage. Trash this hardware immediately when it has no credits left.",
     localizations: {
+      fr: {
+        title: "Kit de secours",
+        rulesText:
+          "Lorsque vous installez ce matériel, placez-y 2 crédits de la banque. Ne les dépensez que pour les actions normales de Maintenance de vos cartes installées. Quand vous devriez subir des dégâts physiques, vous pouvez effacer ce matériel pour prévenir 1 point de ces dégâts. Effacez immédiatement ce matériel dès qu’il ne porte plus de crédits.",
+      },
       de: {
         title: "Koffer für alle Fälle",
         rulesText:

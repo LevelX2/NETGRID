@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "You may rez a piece of ice, at no cost, when you score Priority Requisition.",
     localizations: {
+      fr: {
+        title: "Réquisition prioritaire",
+        rulesText:
+          "Lorsque vous marquez Réquisition prioritaire, vous pouvez rezzer une glace sans frais.",
+      },
       de: {
         title: "Priorisierte Anforderung",
         rulesText:

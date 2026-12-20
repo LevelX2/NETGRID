@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Make a run on HQ. If successful, access two additional cards from HQ.",
     localizations: {
+      fr: {
+        title: "Dirigeants sur écoute",
+        rulesText:
+          "Effectuez un piratage sur le HQ. S’il réussit, accédez à deux cartes supplémentaires du HQ.",
+      },
       de: {
         title: "Wanzen in der Chefetage",
         rulesText:

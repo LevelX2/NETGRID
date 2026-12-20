@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "If X is not defined, then X is the keyword code gate. At the start of each encounter with Hecate, roll a die. On a 1 or 2, X is the keyword sentry. On a 3 or 4, X is the keyword wall. On a 5 or 6, X is the keyword code gate.\n→ End the run.",
     localizations: {
+      fr: {
+        title: "Hécate",
+        rulesText:
+          "Si X n’est pas défini, X désigne le mot-clé Porte de code. Au début de chaque rencontre avec Hécate, lancez un dé. Sur 1 ou 2, X désigne Sentinelle. Sur 3 ou 4, X désigne Mur. Sur 5 ou 6, X désigne Porte de code.\n→ Mettez fin au piratage.",
+      },
       de: {
         title: "Hekate",
         rulesText:

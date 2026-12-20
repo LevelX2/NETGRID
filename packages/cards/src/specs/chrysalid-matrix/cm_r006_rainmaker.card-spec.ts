@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Faiseur de pluie",
+        rulesText:
+          "[0] : neutralisez une routine d’une glace qui porte le mot-clé choisi.\n[4] : +2 en force.\n[0] : choisissez un mot-clé sur une glace rezzée de votre choix, à l’exception de Glace, Porte de code, Mur ou Sentinelle. N’utilisez cette capacité qu’une fois. Vous pouvez l’utiliser pendant une rencontre avec une glace.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("choose_keyword_from_rezzed_ice_once"),
+            actionLabel: "Choisir un mot-clé sur une glace rezzée",
+          },
+        ],
+      },
       de: {
         title: "Regenmacher",
         rulesText:

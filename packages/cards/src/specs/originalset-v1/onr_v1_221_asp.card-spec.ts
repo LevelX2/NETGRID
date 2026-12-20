@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*Trace 5-If trace is successful, end the run, and Runner cannot run again until Runner takes an action to pay [1].",
     localizations: {
+      fr: {
+        title: "Aspic",
+        rulesText:
+          "*Trace 5 - Si la Trace réussit, mettez fin au piratage. Le Runner ne peut plus effectuer de piratage avant d’avoir consacré une action à payer [1].",
+      },
       de: {
         title: "Aspisviper",
         rulesText:

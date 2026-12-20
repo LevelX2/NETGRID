@@ -21,6 +21,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Accès par Alpha",
+        rulesText:
+          "[1] : Link de base 9.\n\n(N’utilisez qu’une carte de Link de base par tentative de Trace à votre encontre.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_trace_base_link_window_use_base_link",
+            ),
+            actionLabel: "Utiliser un Link de base de 9",
+          },
+        ],
+      },
       de: {
         title: "Zugang über Alpha",
         rulesText:

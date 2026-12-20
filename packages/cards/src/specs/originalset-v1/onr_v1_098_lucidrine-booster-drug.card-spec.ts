@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Make a run, and gain [9], which you may use only during that run. After that run is completed, suffer 1 brain damage; this damage cannot be prevented. Then, return to the bank any of the [9] not spent.",
     localizations: {
+      fr: {
+        title: "Stimulant Lucidrine™",
+        rulesText:
+          "Effectuez un piratage et gagnez [9] que vous ne pouvez utiliser que pendant ce piratage. À son terme, subissez 1 dégât cérébral qui ne peut pas être prévenu. Rendez ensuite à la banque ce qu’il reste de ces [9].",
+      },
       de: {
         title: "Lucidrine-Aufputschmittel",
         rulesText:

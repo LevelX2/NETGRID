@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "The first time a run on this fort ends unsuccessfully during each Runner turn, gain 2 credits.",
     localizations: {
+      fr: {
+        title: "Anika Pell, agente de sécurité",
+        rulesText:
+          "La première fois à chaque tour du Runner qu’un piratage de ce fort se termine par un échec, gagnez 2 crédits.",
+      },
       de: {
         title: "Anika Pell, Sicherheitsdienst",
         rulesText:

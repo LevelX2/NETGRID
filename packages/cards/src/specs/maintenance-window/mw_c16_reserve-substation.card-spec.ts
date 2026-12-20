@@ -14,6 +14,12 @@ export const cardSpec = {
       "When you rez Old Server Rack, put 3 credits from the bank on it.\n\nYou may use these credits to pay the rez costs of your ice.\n\nWhen there are no credits left on Old Server Rack, trash it.",
     flavorText: "Do not discard. Power supply still works.",
     localizations: {
+      fr: {
+        title: "Ancienne baie de serveurs",
+        rulesText:
+          "Lorsque vous rezzez Ancienne baie de serveurs, placez-y 3 crédits de la banque.\n\nVous pouvez dépenser ces crédits pour payer le rez de vos glaces.\n\nLorsqu’il ne reste plus de crédits sur Ancienne baie de serveurs, effacez-la.",
+        flavorText: "Ne pas jeter. L’alimentation fonctionne encore.",
+      },
       de: {
         title: "Altes Serverrack",
         flavorText: "Nicht entsorgen. Netzteil geht noch.",

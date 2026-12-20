@@ -21,6 +21,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Stockage à froid",
+        rulesText:
+          "1 action : Placez sous la R&D 1 carte face visible des Archives qui n’est pas un Agenda.\n\nSurcharge : Lorsque le Runner efface un autre Node installé ou une autre mise à niveau installée lors d’un accès, 2 crédits : Renvoyez cette carte des Archives dans le HQ.\n\nMaintenance : 1 action + 2 crédits.\n\n(Pion Surcharge : aucune capacité active.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("abilities_activated_corp_main_corp_faceup_archives_card_to_rd_bottom"),
+            actionLabel: "Placer une carte face visible autre qu’un Agenda des Archives sous la R&D",
+          },
+        ],
+      },
       de: {
         title: "Kaltarchiv",
         rulesText:

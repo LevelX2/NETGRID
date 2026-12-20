@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[Subroutine] Do 4 net damage.\n[Subroutine] The Runner cannot break any subroutines of the next piece of ice encountered during this run.",
     localizations: {
+      fr: {
+        title: "Grappe de Bolters",
+        rulesText:
+          "[Subroutine] Infligez 4 dégâts réseau.\n[Subroutine] Le Runner ne peut neutraliser aucune routine de la prochaine glace qu’il rencontre pendant ce piratage.",
+      },
       de: {
         title: "Bolter-Batterie",
         rulesText:

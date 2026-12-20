@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Once during your turn, you may gain an action only for a run. You cannot spend more than [3] during that run on icebreakers and increasing your link combined.\n\n[T]: Avoid receiving a tag.\n\n[T]: Prevent any amount of meat damage.",
     localizations: {
+      fr: {
+        title: "Wilson, apprenti Weeflerunner",
+        rulesText:
+          "Une fois pendant votre tour, vous pouvez gagner une action réservée à un piratage. Pendant ce piratage, vous ne pouvez pas dépenser plus de [3] au total pour utiliser des brise-glaces et augmenter votre Link.\n\n[T] : évitez de recevoir un tag.\n\n[T] : prévenez n’importe quelle quantité de dégâts physiques.",
+      },
       de: {
         title: "Wilson, Runner-Lehrling",
         rulesText:

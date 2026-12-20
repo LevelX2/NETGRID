@@ -33,6 +33,10 @@ const presentation = {
       title: "Wechselschacht",
       rulesText: "Deine maximale Handgröße ist um 1 erhöht.",
     },
+    fr: {
+      title: "Baie de branchement à chaud",
+      rulesText: "+1 à la taille maximale de votre main.",
+    },
   },
 };
 
@@ -153,9 +157,20 @@ describe("independent interface, card and tooltip languages", () => {
           const [cardHtml, tooltipHtml] = html.split("<output");
           expect(cardHtml).toContain(ruleExcerpt[cardLanguage]);
           expect(cardHtml).toContain(
-            cardLanguage === "de" ? "Wechselschacht" : "Hot-Plug Bay",
+            {
+              de: "Wechselschacht",
+              en: "Hot-Plug Bay",
+              fr: "Baie de branchement à chaud",
+            }[cardLanguage],
           );
           expect(tooltipHtml).toContain(ruleExcerpt[tooltipLanguage]);
+          expect(tooltipHtml).toContain(
+            {
+              de: "Wechselschacht",
+              en: "Hot-Plug Bay",
+              fr: "Baie de branchement à chaud",
+            }[tooltipLanguage],
+          );
           const src = tooltipHtml!.match(/data-tooltip-src="([^"]+)"/)![1]!;
           expect(
             new URL(src, "http://netgrid.local").searchParams.get("skin"),

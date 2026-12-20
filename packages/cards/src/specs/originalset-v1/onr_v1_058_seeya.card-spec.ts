@@ -20,6 +20,18 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "À plus !",
+        rulesText: "A, [1]: Exposez une carte installée.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_expose_installed_card",
+            ),
+            actionLabel: "Exposer une carte installée de la Corpo",
+          },
+        ],
+      },
       de: {
         title: "Bis gleich",
         rulesText: "A, [1]: Exponiere eine installierte Karte.",

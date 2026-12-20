@@ -12,6 +12,11 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "2 credits: Break ice subroutine.\n\n2 credits: +1 strength.",
     localizations: {
+      fr: {
+        title: "Krash",
+        rulesText:
+          "2 crédits: Neutralisez une routine de glace.\n\n2 crédits: +1 en force.",
+      },
       de: {
         title: "Krash",
         rulesText:

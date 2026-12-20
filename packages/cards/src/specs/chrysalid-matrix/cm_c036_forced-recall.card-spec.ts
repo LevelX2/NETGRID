@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Play only if Runner has at least 2 tags and has made at least 2 runs this game. Choose an installed program (neither stealth nor daemon) or installed hardware (neither cybernetics nor chip). If multiple copies are in play, pay [1] per installed copy, including the chosen one, to uninstall them all and return them to Runner’s hand.",
     localizations: {
+      fr: {
+        title: "Rappel forcé",
+        rulesText:
+          "Ne jouez cette carte que si le Runner a au moins 2 tags et a effectué au moins 2 piratages pendant cette partie. Choisissez un programme installé (ni Furtivité ni Démon) ou un matériel installé (ni Cybernétique ni Puce). Si plusieurs exemplaires sont en jeu, payez [1] par exemplaire installé, y compris celui choisi, pour tous les désinstaller et les remettre dans la main du Runner.",
+      },
       de: {
         title: "Erzwungener Rückruf",
         rulesText:

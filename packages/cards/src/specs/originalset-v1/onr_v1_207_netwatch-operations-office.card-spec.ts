@@ -18,6 +18,16 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Bureau des opérations de Netwatch",
+        rulesText: "A: Trace 2 - Si la Trace réussit, donnez un tag au Runner.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("abilities_activated_corp_main_trace"),
+            actionLabel: "Lancer une Trace 2",
+          },
+        ],
+      },
       de: {
         title: "Netwatch-Einsatzzentrale",
         rulesText: "1 Aktion: Trace 2 – Bei Erfolg erhält der Runner 1 Tag.",

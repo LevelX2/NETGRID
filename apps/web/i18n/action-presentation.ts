@@ -2539,11 +2539,11 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionPostPassPayCredits: "{card} : payer {count} {credits}",
   actionPostPassPayTax: "Payer les frais de passage ({count} {credits})",
   strengthCounterPuzzleOne: "marqueur Puzzle",
-  strengthCounterAcidOne: "marqueur Acid",
-  strengthCounterLeechOne: "marqueur Leech",
+  strengthCounterAcidOne: "marqueur Acide",
+  strengthCounterLeechOne: "marqueur Sangsue",
   strengthCounterPuzzle: "marqueurs Puzzle",
-  strengthCounterAcid: "marqueurs Acid",
-  strengthCounterLeech: "marqueurs Leech",
+  strengthCounterAcid: "marqueurs Acide",
+  strengthCounterLeech: "marqueurs Sangsue",
   actionStrengthCounterTarget: "Choisir {target} pour {amount} {counter}",
   actionStrengthCounterAccept: "Placer {amount} {counter} sur {target}",
   actionStrengthCounterPay: "Payer {price} crédits pour protéger {target}",
@@ -2766,12 +2766,12 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "{amount} Remap : Dépensez 1 compteur Remap pour mettre fin au piratage.",
   badgeTerm: "Terme",
   tooltipTerm:
-    "Marqueurs Terme : {amount}. Rent-to-Own Contract en place autant que le coût d’activation de la glace. Au début de son tour, la Corpo perd 2 crédits et retire un marqueur si elle a au moins 2 crédits. Sinon, ajoutez-en un.",
+    "Marqueurs Terme : {amount}. Contrat de location-vente en place autant que le coût d’activation de la glace. Au début de son tour, la Corpo perd 2 crédits et retire un marqueur si elle a au moins 2 crédits. Sinon, ajoutez-en un.",
   badgeDeus: "Deus",
   tooltipDeus: "Retirez un marqueur Deus après chaque rencontre.",
   badgeKludge: "Kludge",
   tooltipKludge:
-    "Marqueurs Kludge : {amount}. Emergency Rig en place un par crédit payé pour X. Retirez-en un au début de chaque tour de la Corpo. Effacez cette glace au retrait du dernier marqueur.",
+    "Marqueurs Kludge : {amount}. Montage de secours en place un par crédit payé pour X. Retirez-en un au début de chaque tour de la Corpo. Effacez cette glace au retrait du dernier marqueur.",
   actionSpendLdlCounter: "Dépenser un marqueur LDL : gagner 1 crédit",
   badgeBug: "Bug",
   tooltipBug:
@@ -2796,29 +2796,29 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Marqueurs qualité : {amount}. Dépensez un marqueur pour un crédit libre. Remplacez-le au début du prochain tour de la Corpo.",
   badgeDrip: "Drip",
   tooltipDrip:
-    "Marqueurs Drip : {amount}. Au début du tour du Runner, Lucidrine™ Drip Feed ajoute un marqueur et accorde une action. S’il y en a déjà deux, retirez les deux à la place et le Runner subit 1 dégât cérébral inévitable.",
-  badgeBoon: "Boon",
+    "Marqueurs Drip : {amount}. Au début du tour du Runner, Perfusion de Lucidrine™ ajoute un marqueur et accorde une action. S’il y en a déjà deux, retirez les deux à la place et le Runner subit 1 dégât cérébral inévitable.",
+  badgeBoon: "Aubaine",
   tooltipBoon:
-    "Marqueurs Boon : {amount}. Corporate Boon en reçoit quatre quand la Corpo marque ce projet. Une fois pendant son tour, la Corpo peut en dépenser un pour gagner une action.",
+    "Pions Aubaine : {amount}. Aubaine pour la Corpo en reçoit quatre quand la Corpo marque ce projet. Une fois pendant son tour, la Corpo peut en dépenser un pour gagner une action.",
   badgePdca: "PDCA",
   tooltipPdca:
-    "Pions PDCA : {amount}. Please Don’t Choke Anyone reçoit un pion par point de dégât évité grâce à ce projet. Une fois pendant son tour, la Corpo peut dépenser un pion pour gagner une action.",
+    "Pions PDCA : {amount}. « Prière de n’étrangler personne » reçoit un pion par point de dégât évité grâce à ce projet. Une fois pendant son tour, la Corpo peut dépenser un pion pour gagner une action.",
   badgeRebuild: "Reconstruction",
   tooltipRebuild:
-    "Marqueurs de reconstruction : {amount}. From the Wreckage en reçoit trois quand la Corpo marque ce projet. Dépensez une action et un marqueur pour installer un nœud ou une extension face visible depuis les Archives.",
+    "Pions Reconstruction : {amount}. Ce projet en reçoit trois lorsque la Corpo le marque. Dépensez une action et un pion pour installer un Node ou une mise à niveau face visible depuis les Archives.",
   badgeTraceCredits: "Crédits de traque",
   tooltipTraceCredits:
-    "Crédits de traque : {amount}. Hacker Tracker Central gagne un crédit après chaque tentative de traque. Chaque crédit dépensé ici augmente de 1 la valeur et la limite de traque.",
+    "Crédits de traque : {amount}. Centrale de traque des pirates gagne un crédit après chaque tentative de traque. Chaque crédit dépensé ici augmente de 1 la valeur et la limite de traque.",
   tooltipStrain:
     "Pions Tension : {amount}. Chaque pion réduit de 1 la force de cette carte, jusqu’à un minimum de 0. La réparation retire les pions Tension selon le texte de la carte.",
   badgeEncounterStrength: "{amount} cette rencontre",
   tooltipEncounterStrength:
     "Modificateur temporaire de force : {amount} pour cette rencontre. Déjà inclus dans la force actuelle ; prend fin avec cette rencontre.",
   tooltipPattel:
-    "Pattel’s Virus : chaque pion Pattel réduit de 1 la force de cette glace. Les pions Pattel comptent comme des pions Virus et sont retirés par une purge de virus.",
+    "Virus de Pattel : chaque pion Pattel réduit de 1 la force de cette glace. Les pions Pattel comptent comme des pions Virus et sont retirés par une purge de virus.",
   tooltipRunSuccessCreditBank: "{amount} crédits pour une intrusion réussie sur {server}. Les crédits non réclamés expirent à la fin de votre tour.",
   tooltipSocket:
-    "{amount} × Socket · {server}\nPendant sa phase d’actions ou dans une fenêtre de capacités payantes en cours de piratage, le Runner peut utiliser Viral Pipeline pour échanger 1 pion Socket du QG, 1 de R&D et 1 des Archives contre 1 pion Pipe pour la Corpo. Cela ne coûte aucune action.\n« {purgeAction} » retire tous les pions Virus du Runner. La Corpo passe ses 3 prochaines actions.",
+    "{amount} × Socket · {server}\nPendant sa phase d’actions ou dans une fenêtre de capacités payantes en cours de piratage, le Runner peut utiliser Pipeline viral pour échanger 1 pion Socket du QG, 1 de R&D et 1 des Archives contre 1 pion Pipe pour la Corpo. Cela ne coûte aucune action.\n« {purgeAction} » retire tous les pions Virus du Runner. La Corpo passe ses 3 prochaines actions.",
   badgeCam: "Pion Cam",
   actionBankResourceSacrificeRun:
     "{source} : détruire {resource} pour gagner une action de piratage d’un fort secondaire",
@@ -2836,14 +2836,14 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Choisissez une glace effectivement accédée et un fort. La Corpo installe et active gratuitement cette glace en position extérieure.",
   choiceAccessedIceFort: "{ice} → {fort} (gratuit)",
   tooltipCam:
-    "La Corpo a {amount} pion(s) Cam. Chaque Dumpster Cam active en ajoute un après un piratage réussi des Archives. À partir de trois, les cartes défaussées du QG vont face visible aux Archives. Une purge retire tous les pions Virus et prive la Corpo de ses trois prochaines actions.",
+    "La Corpo a {amount} pion(s) Caméra. Chaque exemplaire actif de ce programme en ajoute un après un piratage réussi des Archives. À partir de trois, les cartes défaussées du HQ vont face visible aux Archives. Une purge retire tous les pions Virus et prive la Corpo de ses trois prochaines actions.",
   tooltipThought:
-    "{amount} × Thought\nÀ partir de 3 pions, le Runner peut regarder la carte du dessus de R&D au début de chacun de ses tours. Chaque exemplaire installé de Deep Thought donne 1 pion à la Corpo par piratage réussi de R&D.\n« {purgeAction} » retire immédiatement tous les pions Virus du Runner. La Corpo passe ses 3 prochaines actions.",
+    "{amount} × Pensée\nÀ partir de 3 pions, le Runner peut regarder la carte du dessus de la R&D au début de chacun de ses tours. Chaque exemplaire installé de Pensée profonde donne 1 pion à la Corpo par piratage réussi de la R&D.\n« {purgeAction} » retire immédiatement tous les pions Virus du Runner. La Corpo passe ses 3 prochaines actions.",
   tooltipTesseractAria:
-    "Tesseract Fort Construction : routine supplémentaire sur cette glace",
-  tooltipTesseract: "Tesseract Fort Construction : routine supplémentaire",
+    "Construction de forts Tesseract : routine supplémentaire sur cette glace",
+  tooltipTesseract: "Construction de forts Tesseract : routine supplémentaire",
   tooltipIceTransmutation:
-    "Ice Transmutation donne +{amount} en force à cette glace. Chacune de ses propres routines apparaît {multiplier} fois de suite.",
+    "Transmutation de glace donne +{amount} en force à cette glace. Chacune de ses propres routines apparaît {multiplier} fois de suite.",
   tooltipSubroutineTotal: "Le nombre total de routines est de {total}.",
   tooltipAdditionalSubroutine:
     "{source} : routine supplémentaire {positions} : {effect}.",

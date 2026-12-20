@@ -21,6 +21,17 @@ export const cardSpec = {
     rulesText:
       "Normal maintenance of your other cards costs 1 credit less, to a minimum of 1 credit.\nOverload: 1 action + 2 credits: Remove the overload counters from exactly 2 different other installed overloaded cards you control.\nMaintenance: 1 action + 2 credits.\n(Overload counter: no active abilities.)",
     localizations: {
+      fr: {
+        title: "Équipe des stands",
+        rulesText:
+          "La Maintenance normale de vos autres cartes coûte 1 crédit de moins, jusqu’à un minimum de 1 crédit.\nSurcharge : 1 action + 2 crédits : Retirez les pions Surcharge d’exactement 2 autres cartes installées distinctes et surchargées que vous contrôlez.\nMaintenance : 1 action + 2 crédits.\n(Pion Surcharge : aucune capacité active.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("abilities_activated_runner_main_repair_maintained_cards"),
+            actionLabel: "Retirer la Surcharge de deux autres cartes",
+          },
+        ],
+      },
       de: {
         capabilityText: [
           {

@@ -12,6 +12,11 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "[Subroutine] Do 1 brain damage.\n[Subroutine] End the run.",
     localizations: {
+      fr: {
+        title: "Décapage cortical",
+        rulesText:
+          "[Subroutine] Infligez 1 dégât cérébral.\n[Subroutine] Mettez fin au piratage.",
+      },
       de: {
         title: "Kortexlöschung",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Put [2] bits on Software Installer when it is installed. Use these bits only to pay for installing programs. You may use these bits to install a program overwriting Software Installer itself. If you use any of these bits, replace them at the start of your next turn.",
     localizations: {
+      fr: {
+        title: "Installateur de logiciels Zetatech",
+        rulesText:
+          "À l’installation d’Installateur de logiciels Zetatech, placez [2] sur ce programme. N’utilisez ces crédits que pour l’installation de programmes. Vous pouvez les utiliser pour installer un programme qui écrase Installateur de logiciels Zetatech lui-même. Au début de votre prochain tour, remplacez les crédits ainsi utilisés.",
+      },
       de: {
         title: "Zetatech-Installationshilfe",
         rulesText:

@@ -20,6 +20,18 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Arcologie marine",
+        rulesText: "A, A: Gagnez [3].",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_gain_credits",
+            ),
+            actionLabel: "Gagner 3 crédits",
+          },
+        ],
+      },
       de: {
         title: "Meeresarkologie",
         rulesText: "2 Aktionen: Erhalte 3 Credits.",

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Put [2] on Poltergeist when it is installed. Use these bits only to pay for trashing nodes. If you use any of these bits, replace them at the start of your next turn.",
     localizations: {
+      fr: {
+        title: "Poltergeist",
+        rulesText:
+          "Lorsque vous installez Poltergeist, placez-y [2]. N’utilisez ces crédits que pour payer l’effacement de nœuds. Si vous utilisez de ces crédits, reconstituez-les au début de votre prochain tour.",
+      },
       de: {
         title: "Poltergeist",
         rulesText:

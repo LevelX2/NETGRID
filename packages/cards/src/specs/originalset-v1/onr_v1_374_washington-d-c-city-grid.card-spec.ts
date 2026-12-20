@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "The difficulty of agendas installed inside this fort is reduced by 1.\n\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
     localizations: {
+      fr: {
+        title: "Réseau urbain de Washington D.C.",
+        rulesText:
+          "La difficulté des Agendas installés dans ce fort est réduite de 1.\n\n(Rezzez une région dès que vous l’installez. N’installez une région que si vous pouvez payer son coût de rez. Une seule région peut être installée par fort. Effacez les régions plus anciennes.)",
+      },
       de: {
         title: "Stadtnetz Washington, D.C.",
         rulesText:

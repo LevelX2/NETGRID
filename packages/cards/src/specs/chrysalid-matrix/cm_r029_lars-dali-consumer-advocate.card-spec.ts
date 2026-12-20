@@ -23,6 +23,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Lars Dali, défenseur des consommateurs",
+        rulesText:
+          "Au début de votre tour, perdez [2] et renoncez à votre prochaine action. Si vous êtes tagué à la fin de votre tour, effacez Lars Dali. Cet effacement ne peut pas être prévenu.\nLes Agendas dont le titre correspond à celui d’un Agenda déjà marqué par la Corpo ont une difficulté de +2.\nUne seule carte unique de chaque titre peut être en jeu. Effacez toutes les copies supplémentaires.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("tagged_end_turn_unpreventable_self_trash"),
+            actionLabel: "Effacer Lars si vous êtes encore tagué (ne peut pas être prévenu)",
+          },
+        ],
+      },
       de: {
         title: "Lars Dali, Verbraucherschützer",
         rulesText:

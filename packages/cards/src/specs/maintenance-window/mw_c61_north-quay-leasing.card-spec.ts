@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When you rez North Quay Leasing, put 9 credits from the bank on this card.\nAt the start of your turn, take 3 credits from this card.\nWhen no credits remain on this card, trash it.",
     localizations: {
+      fr: {
+        title: "Location du quai nord",
+        rulesText:
+          "Lorsque vous rezzez Location du quai nord, placez 9 crédits de la banque sur cette carte.\nAu début de votre tour, prenez 3 crédits sur cette carte.\nLorsqu’il ne reste plus de crédits sur cette carte, effacez-la.",
+      },
       de: {
         title: "Nordkai Leasing",
         rulesText:

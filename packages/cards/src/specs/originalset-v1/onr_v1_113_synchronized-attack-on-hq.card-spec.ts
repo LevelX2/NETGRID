@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Play only if you made a successful run on HQ this turn. For each card stored in HQ, the Corp either pays [2] or discards that card.",
     localizations: {
+      fr: {
+        title: "Attaque synchronisée sur le HQ",
+        rulesText:
+          "Ne jouez cette carte que si vous avez effectué un piratage réussi sur le HQ ce tour-ci. Pour chaque carte stockée dans le HQ, la Corpo doit payer [2] ou défausser cette carte.",
+      },
       de: {
         title: "Koordinierter HQ-Angriff",
         rulesText:

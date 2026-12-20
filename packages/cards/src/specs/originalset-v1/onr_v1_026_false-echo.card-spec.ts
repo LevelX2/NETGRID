@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[2]: The Corp must rez as much ice as possible on a fort, beginning with the outermost ice and working in. Use this ability only after a successful run on that fort.",
     localizations: {
+      fr: {
+        title: "Faux écho",
+        rulesText:
+          "[2]: La Corpo doit rezzer autant de glaces que possible sur un fort, de la plus extérieure vers l’intérieur. N’utilisez cette capacité qu’après un piratage réussi sur ce fort.",
+      },
       de: {
         title: "Falsches Echo",
         rulesText:

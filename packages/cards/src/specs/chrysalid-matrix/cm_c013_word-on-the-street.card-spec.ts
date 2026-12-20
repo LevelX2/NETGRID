@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Runner must pay [2], in addition to any other costs, to install resources. Ignore this effect unless Runner is tagged.\nOnly one unique card of a particular name can be in play at a time. If for some reason more than one is in play, trash all but one.",
     localizations: {
+      fr: {
+        title: "Bruits de la rue",
+        rulesText:
+          "Pour installer des ressources, le Runner doit payer [2] en plus de tous les autres coûts. Ignorez cet effet si le Runner n’est pas tagué.\nUne seule carte unique de chaque titre peut être en jeu. Si plusieurs exemplaires sont en jeu, effacez-les tous sauf un.",
+      },
       de: {
         title: "Stadtgespräch",
         rulesText:

@@ -20,6 +20,18 @@ export const cardSpec = {
       "Trash Faultline: The ice you are currently encountering gets −2 strength until the end of this encounter.",
     flavorText: "You did not have to push. You had to find the right spot.",
     localizations: {
+      fr: {
+        title: "Ligne de faille",
+        rulesText:
+          "Effacez Ligne de faille : la glace que vous rencontrez a −2 en force jusqu’à la fin de cette rencontre.",
+        flavorText: "Inutile de pousser. Il fallait trouver le bon endroit.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("reduce_current_encounter_ice_strength"),
+            actionLabel: "Ligne de faille : −2 en force à la glace pour cette rencontre",
+          },
+        ],
+      },
       de: {
         capabilityText: [
           {

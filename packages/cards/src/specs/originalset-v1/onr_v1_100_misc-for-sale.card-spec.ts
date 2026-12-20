@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Trash any number of your installed cards. Gain [3] for each card trashed in this way.",
     localizations: {
+      fr: {
+        title: "divers.à-vendre",
+        rulesText:
+          "Effacez autant de vos cartes installées que vous le souhaitez. Gagnez [3] pour chaque carte ainsi effacée.",
+      },
       de: {
         title: "Diverses zu verkaufen",
         rulesText:
