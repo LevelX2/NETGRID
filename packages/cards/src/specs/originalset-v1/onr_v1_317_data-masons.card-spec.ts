@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Cost to rez walls is reduced by [2]. All walls have +1 strength.",
     localizations: {
+      fr: {
+        title: "Maçons de données",
+        rulesText:
+          "Le coût pour rezzer les Murs est réduit de [2]. Tous les Murs gagnent +1 en force.",
+      },
       de: {
         title: "Datenmaurer",
         rulesText:

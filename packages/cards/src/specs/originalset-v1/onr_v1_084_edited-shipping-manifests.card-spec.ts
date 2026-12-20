@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Make a run on HQ. If run is successful, and the Corp has any credits when you would access HQ, do not access cards from HQ; instead, the Corp loses [1] and gives you a tag, and you gain [10].",
     localizations: {
+      fr: {
+        title: "Manifestes d’expédition falsifiés",
+        rulesText:
+          "Effectuez un piratage sur le HQ. S’il réussit et que la Corpo a des crédits au moment où vous devriez accéder au HQ, n’accédez à aucune carte de cette zone. À la place, la Corpo perd [1] et vous donne un tag, et vous gagnez [10].",
+      },
       de: {
         title: "Gefälschte Frachtlisten",
         rulesText:

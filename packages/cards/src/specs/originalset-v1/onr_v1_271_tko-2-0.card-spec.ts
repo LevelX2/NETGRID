@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[Subroutine] End the run, and Runner forgoes his or her next action.",
     localizations: {
+      fr: {
+        title: "TKO 2.0",
+        rulesText:
+          "[Subroutine] Mettez fin au piratage. Le Runner renonce à sa prochaine action.",
+      },
       de: {
         title: "TKO 2.0",
         rulesText:

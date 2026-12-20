@@ -12,6 +12,10 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Gain [9].",
     localizations: {
+      fr: {
+        title: "Jackpot !",
+        rulesText: "Gagnez [9].",
+      },
       de: { title: "Volltreffer!", rulesText: "Erhalte 9 Credits." },
     },
   },

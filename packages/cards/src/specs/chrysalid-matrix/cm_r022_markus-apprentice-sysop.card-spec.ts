@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Immediately trash any installed icebreaker with negative strength.\nPut a −1 strength counter on an installed icebreaker: Once on your turn, gain an action only to run HQ or R&D. You cannot steal or trash accessed cards. If successful, choose one stored ice you access there and a fort. The Corp must install it outermost on that fort and rez it, both free.",
     localizations: {
+      fr: {
+        title: "Markus, apprenti administrateur système",
+        rulesText:
+          "Effacez immédiatement tout brise-glace installé dont la force est négative.\nPlacez un pion −1 en force sur un brise-glace installé : une fois pendant votre tour, gagnez une action utilisable uniquement pour un piratage du HQ ou de la R&D. Vous ne pouvez ni voler ni effacer les cartes auxquelles vous accédez. En cas de réussite, choisissez une glace stockée à laquelle vous accédez et un fort. La Corpo doit installer cette glace à la position la plus extérieure de ce fort, puis la rezzer, le tout sans frais.",
+      },
       de: {
         title: "Markus, Sysop in Ausbildung",
         rulesText:

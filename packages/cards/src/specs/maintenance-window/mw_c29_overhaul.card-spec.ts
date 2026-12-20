@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Choose one:\n• For 1 installed overloaded card you control, pay its printed maintenance credits minus 2 (minimum 0, no other modifiers). Then remove its overload counter.\n• Repair: Remove 1 or 2 wear counters from 1 installed ice you control.",
     localizations: {
+      fr: {
+        title: "Révision complète",
+        rulesText:
+          "Choisissez :\n• Pour 1 carte installée surchargée que vous contrôlez, payez son coût de Maintenance imprimé en crédits, moins 2 (minimum 0, aucun autre modificateur). Retirez ensuite son pion Surcharge.\n• Réparation : Retirez 1 ou 2 marqueurs de tension de 1 glace installée que vous contrôlez.",
+      },
       de: {
         title: "Generalüberholung",
         rulesText:

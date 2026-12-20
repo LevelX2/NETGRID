@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Runner must pay [1], in addition to any other costs, to trash each node, including this one.",
     localizations: {
+      fr: {
+        title: "Intégrité des données entrelacées",
+        rulesText:
+          "Pour effacer chaque Node, y compris celui-ci, le Runner doit payer [1] en plus de tous les autres coûts.",
+      },
       de: {
         title: "Verzahnte Datensicherung",
         rulesText:

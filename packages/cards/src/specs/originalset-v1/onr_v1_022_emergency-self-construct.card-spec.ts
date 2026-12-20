@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[T]: Prevent yourself from being flatlined, though you still lose all cards in your hand. Remove all brain damage. For the remainder of the game, you have only three actions per turn, instead of four; your hand size is reduced by 1; and all meat damage is automatically prevented.",
     localizations: {
+      fr: {
+        title: "Autoreconstruction d’urgence",
+        rulesText:
+          "[T]: Prévenez votre flatline, mais perdez quand même toutes les cartes de votre main. Retirez tous les dégâts cérébraux. Pour le reste de la partie, vous n’avez que trois actions par tour au lieu de quatre, la taille maximale de votre main diminue de 1 et tous les dégâts physiques sont prévenus automatiquement.",
+      },
       de: {
         title: "Notfall-Selbstkonstrukt",
         rulesText:

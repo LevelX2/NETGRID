@@ -15,6 +15,11 @@ export const cardSpec = {
     rulesText:
       "Install only inside a subsidiary data fort. This fort may be run only if you installed or advanced a card inside or on this fort during your last turn.\n\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
     localizations: {
+      fr: {
+        title: "Sous-marin itinérant",
+        rulesText:
+          "Ne l’installez que dans un fort de données secondaire. Ce fort ne peut être piraté que si, pendant votre dernier tour, vous avez installé ou avancé une carte dans ce fort ou sur celui-ci.\n\n(Rezzez une région dès que vous l’installez. N’installez une région que si vous pouvez payer son coût de rez. Une seule région peut être installée par fort. Effacez les régions plus anciennes.)",
+      },
       de: {
         title: "Mobiles U-Boot",
         rulesText:

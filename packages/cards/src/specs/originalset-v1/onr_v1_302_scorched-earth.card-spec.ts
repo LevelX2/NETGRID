@@ -12,6 +12,11 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Play only if Runner is tagged. Do 4 meat damage.",
     localizations: {
+      fr: {
+        title: "Terre brûlée",
+        rulesText:
+          "Ne jouez cette carte que si le Runner est tagué. Infligez 4 dégâts physiques.",
+      },
       de: {
         title: "Verbrannte Erde",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[Subroutine] Trace 5 - If trace is successful, give Runner a tag and a Data Raven counter. Each Data Raven counter gives Runner a tag at the start of each Runner turn. Runner may remove a Data Raven counter by taking an action to pay [1].",
     localizations: {
+      fr: {
+        title: "Corbeau de données",
+        rulesText:
+          "[Subroutine] Trace 5 - Si la Trace réussit, donnez au Runner un tag et un pion Corbeau de données. Chaque pion Corbeau de données donne un tag au Runner au début de chacun de ses tours. Le Runner peut retirer un pion Corbeau de données en consacrant une action à payer [1].",
+      },
       de: {
         title: "Datenrabe",
         rulesText:

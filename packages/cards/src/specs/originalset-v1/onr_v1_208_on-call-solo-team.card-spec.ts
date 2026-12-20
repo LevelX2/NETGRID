@@ -19,6 +19,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Équipe de solos d’astreinte",
+        rulesText:
+          "A: Infligez 1 dégât physique. N’utilisez cette capacité que si le Runner est tagué.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_damage",
+            ),
+            actionLabel: "Infliger 1 dégât physique",
+          },
+        ],
+      },
       de: {
         title: "Solo-Einsatzteam",
         rulesText:

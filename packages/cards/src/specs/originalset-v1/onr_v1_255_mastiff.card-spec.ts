@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*Do 1 brain damage.\n*Do 1 Net damage.\n*For the remainder of the run, all ice is encountered at +1 strength.\n*Trace 5-If trace is successful, give Runner a Mastiff counter. Each Mastiff counter does 1 brain damage at the start of each run. Runner may remove a Mastiff counter by taking an action to spend [4].\n*End the run.",
     localizations: {
+      fr: {
+        title: "Molosse",
+        rulesText:
+          "*Infligez 1 dégât cérébral.\n*Infligez 1 dégât réseau.\n*Jusqu’à la fin du piratage, la force de chaque glace rencontrée est augmentée de +1.\n*Trace 5 — Si la Trace réussit, donnez au Runner un pion Molosse. Chaque pion Molosse inflige 1 dégât cérébral au début de chaque piratage. Le Runner peut retirer un pion Molosse en dépensant une action et [4].\n*Mettez fin au piratage.",
+      },
       de: {
         title: "Mastiff",
         rulesText:

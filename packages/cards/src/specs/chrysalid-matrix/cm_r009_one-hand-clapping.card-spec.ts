@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "2 credits: Break 1 ice subroutine.\nWhen One Hand Clapping is installed, put 3 credits from the bank on it.\nUse these credits only to pay for using One Hand Clapping. Replace credits spent this way from the bank at the start of your next turn.\nUse only credits from stealth sources to pay for using One Hand Clapping.",
     localizations: {
+      fr: {
+        title: "Claquement d’une seule main",
+        rulesText:
+          "2 crédits : neutralisez 1 routine d’une glace.\nÀ l’installation de « Claquement d’une seule main », placez-y 3 crédits de la banque.\nNe dépensez ces crédits que pour utiliser « Claquement d’une seule main ». Remplacez les crédits ainsi dépensés depuis la banque au début de votre prochain tour.\nN’utilisez que des crédits de sources Furtivité pour payer l’utilisation de ce programme.",
+      },
       de: {
         title: "Das Klatschen einer Hand",
         rulesText:

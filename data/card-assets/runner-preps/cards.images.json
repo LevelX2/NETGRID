@@ -17,11 +17,11 @@
       "printingId": "onr_v1_076_all-nighter",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "076",
-      "printedSpecSHA256": "cc16034010ad72f9a4a8ef4f6503980c2cf60a5791d20e38173f02952992271f",
+      "printedSpecSHA256": "d5e3c53a8475ea5ea30f01022c5322680d266e76f4cf54ca27c6ecf85aff2db3",
       "title": {
         "de": "Die Nacht durch",
         "en": "All-Nighter",
-        "fr": "All-Nighter"
+        "fr": "Nuit blanche"
       },
       "artwork": {
         "file": "art/onr_v1_076_all-nighter.png",
@@ -52,8 +52,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_076_all-nighter-fr-b7d9a0e4adc3dd37.webp",
-        "sha256": "b7d9a0e4adc3dd37299cbc144470dbdd284d3238d1ce803cd97ace3530b1fa8e"
+        "file": "generated-runner-preps/onr_v1_076_all-nighter-fr-8b6ab57497d238ff.webp",
+        "sha256": "8b6ab57497d238ff272df7c8af503d09e2ebc72c63317641538b8a939308a6ce"
       }
     },
     {
@@ -61,11 +61,11 @@
       "printingId": "onr_v1_077_anonymous-tip",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "077",
-      "printedSpecSHA256": "5007e4751494c16bf9873cb32887f6f577f1127c41c296ff1c0e9a68b68401e9",
+      "printedSpecSHA256": "c40c70d55ec30ec055ec905019ac9ea9b503b5e91be85235e7635268bcecf0ae",
       "title": {
         "de": "Anonymer Hinweis",
         "en": "Anonymous Tip",
-        "fr": "Anonymous Tip"
+        "fr": "Tuyau anonyme"
       },
       "artwork": {
         "file": "art/onr_v1_077_anonymous-tip.png",
@@ -96,8 +96,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_077_anonymous-tip-fr-ac05cca8eb45cc89.webp",
-        "sha256": "ac05cca8eb45cc890d8223b448d71b7b67f278c9a515285941b20aa227ef48b0"
+        "file": "generated-runner-preps/onr_v1_077_anonymous-tip-fr-c2e41794cc6b4e13.webp",
+        "sha256": "c2e41794cc6b4e13aa31d37f998075e13644b4edd928462203371e31ca18ea50"
       }
     },
     {
@@ -105,11 +105,11 @@
       "printingId": "onr_v1_078_arasaka-owns-you",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "078",
-      "printedSpecSHA256": "493e714a8e77a5230da9209b25daef3b1ff25cd3183653aa16b18700d8615843",
+      "printedSpecSHA256": "a55214e1f1a77193398ebe4e47a0468b0fb310b5147b5d912926747728755fc6",
       "title": {
         "de": "Arasaka besitzt dich",
         "en": "Arasaka Owns You",
-        "fr": "Arasaka Owns You"
+        "fr": "Arasaka vous tient"
       },
       "artwork": {
         "file": "art/onr_v1_078_arasaka-owns-you.png",
@@ -140,8 +140,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_078_arasaka-owns-you-fr-bae6a1cc81ca39aa.webp",
-        "sha256": "bae6a1cc81ca39aaf9f48b1950d94dab1a3b1b3bea400f9cce61f1fc8f45074f"
+        "file": "generated-runner-preps/onr_v1_078_arasaka-owns-you-fr-d708e9dbde3c5dfe.webp",
+        "sha256": "d708e9dbde3c5dfe48ace5865e539402dde8e68df32c46de7b9a895ed9e71e31"
       }
     },
     {
@@ -149,11 +149,11 @@
       "printingId": "onr_v1_079_bodyweight-synthetic-blood",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "079",
-      "printedSpecSHA256": "b282f565b09627b21ecf1a630d6145846a8fa50cfbd8dacb59339349f56526ec",
+      "printedSpecSHA256": "ab5b54243a8ee41d315550a46774c855d125785ca4fd547f50cc229b509d4f79",
       "title": {
         "de": "Bodyweight-Kunstblut",
         "en": "Bodyweight™ Synthetic Blood",
-        "fr": "Bodyweight™ Synthetic Blood"
+        "fr": "Sang synthétique Bodyweight™"
       },
       "artwork": {
         "file": "art/onr_v1_079_bodyweight-synthetic-blood.png",
@@ -184,8 +184,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_079_bodyweight-synthetic-blood-fr-dceef1707c247f7c.webp",
-        "sha256": "dceef1707c247f7cb5335eccae2b8ff4597b08af4ce74ac1dfd37476ab08a942"
+        "file": "generated-runner-preps/onr_v1_079_bodyweight-synthetic-blood-fr-793e2545f60c04f9.webp",
+        "sha256": "793e2545f60c04f99f2fe17be7610357d305a083e45253490f15b4d953d3c183"
       }
     },
     {
@@ -193,11 +193,11 @@
       "printingId": "onr_v1_080_core-command-jettison-ice",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "080",
-      "printedSpecSHA256": "7c219170758af009c4dcfa9886b1d8751ea2a5e1fa84f2eb1e187f2a8d7c2a04",
+      "printedSpecSHA256": "da6821e1fb8b47121aa0bc169cc22d38fd9ed6d305c815d491a722fdc8bb72a8",
       "title": {
         "de": "Kernbefehl: ICE abwerfen",
         "en": "Core Command: Jettison Ice",
-        "fr": "Core Command: Jettison Ice"
+        "fr": "Commande centrale : largage de glace"
       },
       "artwork": {
         "file": "art/onr_v1_080_core-command-jettison-ice.png",
@@ -228,8 +228,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_080_core-command-jettison-ice-fr-cc5062cda09ceba9.webp",
-        "sha256": "cc5062cda09ceba97a40099826c6e371f2ea4c5f0e7dbeb5c7b9294050689848"
+        "file": "generated-runner-preps/onr_v1_080_core-command-jettison-ice-fr-61de677e88a160a3.webp",
+        "sha256": "61de677e88a160a331743f850a87f727dbf485aba727dc109fd86847eb025a04"
       }
     },
     {
@@ -237,11 +237,11 @@
       "printingId": "onr_v1_081_custodial-position",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "081",
-      "printedSpecSHA256": "37beb0e2ce821628798a6476ff2055d76a13c4698b47a567a98964a1ce720857",
+      "printedSpecSHA256": "da4cf1d09e663e504c7796482f8ba561b370a10a7c30e61203f2ee31ee20f927",
       "title": {
         "de": "Hausmeisterstelle",
         "en": "Custodial Position",
-        "fr": "Custodial Position"
+        "fr": "Poste de concierge"
       },
       "artwork": {
         "file": "art/onr_v1_081_custodial-position.png",
@@ -272,8 +272,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_081_custodial-position-fr-5127c4d7c221fa14.webp",
-        "sha256": "5127c4d7c221fa14a49b9427a900faec31182700817b44ffd36871c544f021f2"
+        "file": "generated-runner-preps/onr_v1_081_custodial-position-fr-1768e50f1cd8276e.webp",
+        "sha256": "1768e50f1cd8276e3058df309a5b6f0a5dff4f6ba989eda2b26abf0135d26c84"
       }
     },
     {
@@ -281,11 +281,11 @@
       "printingId": "onr_v1_082_deal-with-militech",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "082",
-      "printedSpecSHA256": "13ac617a7d65665e055b97e81bf914a73f785416511fdbba8ce41bd262a428d2",
+      "printedSpecSHA256": "f1a5b348e69331d7acae57f3fb0e018f49570bcddf1c36be56a0502ca4acfb9c",
       "title": {
         "de": "Abmachung mit Militech",
         "en": "Deal with Militech",
-        "fr": "Deal with Militech"
+        "fr": "Accord avec Militech"
       },
       "artwork": {
         "file": "art/onr_v1_082_deal-with-militech.png",
@@ -316,8 +316,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_082_deal-with-militech-fr-83dcdcee4ea97f17.webp",
-        "sha256": "83dcdcee4ea97f17751d067022d80b028934468524460ca6909977bf06493503"
+        "file": "generated-runner-preps/onr_v1_082_deal-with-militech-fr-e88ff61154da60bb.webp",
+        "sha256": "e88ff61154da60bb08976996ffe58d5c20640d737b075497087f76f33089c35a"
       }
     },
     {
@@ -325,11 +325,11 @@
       "printingId": "onr_v1_083_desperate-competitor",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "083",
-      "printedSpecSHA256": "6b8338b83a5a8698f3d693eddbdab2d59d0c9b99e8ed073e12ee15bb89ef1cf9",
+      "printedSpecSHA256": "5a021d2516c78b9840bc6219f80bd74aeed7b41fc19ead4c9189c0952a7a6419",
       "title": {
         "de": "Verzweifelter Konkurrent",
         "en": "Desperate Competitor",
-        "fr": "Desperate Competitor"
+        "fr": "Concurrent désespéré"
       },
       "artwork": {
         "file": "art/onr_v1_083_desperate-competitor.png",
@@ -360,8 +360,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_083_desperate-competitor-fr-0b202d9a6045fe41.webp",
-        "sha256": "0b202d9a6045fe41b6d47ff64514a45c5f0e86e29c7ece0eb38dd916b4fdd3ab"
+        "file": "generated-runner-preps/onr_v1_083_desperate-competitor-fr-c924889237e59186.webp",
+        "sha256": "c924889237e591862608af4ad1555341ef3f831d86f8c594ca06cd18dc4a1b17"
       }
     },
     {
@@ -369,11 +369,11 @@
       "printingId": "onr_v1_084_edited-shipping-manifests",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "084",
-      "printedSpecSHA256": "15b28cb0a8308b5dbb2647804ba2709f287843a1dc01507e3164c2fceee2cdf4",
+      "printedSpecSHA256": "c128519a631f6f3e4e84ea986dbc23d7c19ae205ce0fa343afc291e6ac516980",
       "title": {
         "de": "Gefälschte Frachtlisten",
         "en": "Edited Shipping Manifests",
-        "fr": "Edited Shipping Manifests"
+        "fr": "Manifestes d’expédition falsifiés"
       },
       "artwork": {
         "file": "art/onr_v1_084_edited-shipping-manifests.png",
@@ -404,8 +404,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_084_edited-shipping-manifests-fr-0b4c25ba7d9ca204.webp",
-        "sha256": "0b4c25ba7d9ca204c81ac0a3c495b2f40e895df2e7ea6a25ece5e7a4888b0cde"
+        "file": "generated-runner-preps/onr_v1_084_edited-shipping-manifests-fr-37e4da5bf923076b.webp",
+        "sha256": "37e4da5bf923076b325e15a5f99f5d9b40426bd29bda70198271d564ed3648aa"
       }
     },
     {
@@ -413,11 +413,11 @@
       "printingId": "onr_v1_085_executive-wiretaps",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "085",
-      "printedSpecSHA256": "d2d6c9f4895786b19bc722df649501ab5251226aa49a5b7b814c6b77f5d86965",
+      "printedSpecSHA256": "85509661ff3fb33520804667efa02457e73d15b9cfa7bc0da416bffd26510a4e",
       "title": {
         "de": "Wanzen in der Chefetage",
         "en": "Executive Wiretaps",
-        "fr": "Executive Wiretaps"
+        "fr": "Dirigeants sur écoute"
       },
       "artwork": {
         "file": "art/onr_v1_085_executive-wiretaps.png",
@@ -448,8 +448,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-fr-268372cd1f409af8.webp",
-        "sha256": "268372cd1f409af88ff1317eb7664d690960ef9871048481f0899a921dc24e7e"
+        "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-fr-cdea00e241b6d767.webp",
+        "sha256": "cdea00e241b6d767ca347ddd244c8815dabdc65919dc62164718af94b775bda7"
       }
     },
     {
@@ -457,11 +457,11 @@
       "printingId": "onr_v1_086_forged-activation-orders",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "086",
-      "printedSpecSHA256": "79f27aa975364b3336c02bdbff477e7e5269ed4d075d4a2e5ddf2105760647b8",
+      "printedSpecSHA256": "0f0b45d30ac9d87c7d3af4eec4dcaf71b1f9c2b220c647cb370805d86bea3fdb",
       "title": {
         "de": "Gefälschte Startbefehle",
         "en": "Forged Activation Orders",
-        "fr": "Forged Activation Orders"
+        "fr": "Faux ordres d’activation"
       },
       "artwork": {
         "file": "art/onr_v1_086_forged-activation-orders.png",
@@ -492,8 +492,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_086_forged-activation-orders-fr-5a74adcc4e146d1a.webp",
-        "sha256": "5a74adcc4e146d1abd3fd2a66bd542ed353eec66b70272b1f9883bf063fb8934"
+        "file": "generated-runner-preps/onr_v1_086_forged-activation-orders-fr-4d503136ba42b2ac.webp",
+        "sha256": "4d503136ba42b2ac79e7b737234b3cb38d3fc855c6f050644d00d872c26b587c"
       }
     },
     {
@@ -501,11 +501,11 @@
       "printingId": "onr_v1_087_forgotten-backup-chip",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "087",
-      "printedSpecSHA256": "316e720fec5dbc9ce92edac25bdfadbffcaed8cedc714a761871779f153682ed",
+      "printedSpecSHA256": "a25a1967d0ef2a79bbd86e3173179d7e6796ae110670ad65b8bc41e76240dd83",
       "title": {
         "de": "Vergessener Backup-Chip",
         "en": "Forgotten Backup Chip",
-        "fr": "Forgotten Backup Chip"
+        "fr": "Puce de sauvegarde oubliée"
       },
       "artwork": {
         "file": "art/onr_v1_087_forgotten-backup-chip.png",
@@ -536,8 +536,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_087_forgotten-backup-chip-fr-049cf7e95f3e1b54.webp",
-        "sha256": "049cf7e95f3e1b542096905043998c07647c7b0939d579bf94b72a2bbf17371d"
+        "file": "generated-runner-preps/onr_v1_087_forgotten-backup-chip-fr-b625c3d8dbe4daf0.webp",
+        "sha256": "b625c3d8dbe4daf0e1cad4b19836fdd42d68d2337fdadc526e9b992b76adf109"
       }
     },
     {
@@ -545,11 +545,11 @@
       "printingId": "onr_v1_088_fortress-respecification",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "088",
-      "printedSpecSHA256": "6fd1728cbf043b59e4a6a0f71208cd6a5c747d4f925e18119ff1e10a5064ecac",
+      "printedSpecSHA256": "3ed081c01de65dfaa9c89c6dd55c41cd6d2094b102bad3a382a079ef4c6c4047",
       "title": {
         "de": "Fort neu verdrahten",
         "en": "Fortress Respecification",
-        "fr": "Fortress Respecification"
+        "fr": "Reconfiguration du fort"
       },
       "artwork": {
         "file": "art/onr_v1_088_fortress-respecification.png",
@@ -580,8 +580,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_088_fortress-respecification-fr-f6c3b0cf0bb65039.webp",
-        "sha256": "f6c3b0cf0bb65039e67dea0409b9fa106f90d42e29faecb7604ead124bf367c1"
+        "file": "generated-runner-preps/onr_v1_088_fortress-respecification-fr-c0f135fb2ee0aa5f.webp",
+        "sha256": "c0f135fb2ee0aa5ffa6367949f7177789b53c01448422d68c34fd33d6efda228"
       }
     },
     {
@@ -589,11 +589,11 @@
       "printingId": "onr_v1_089_gideons-pawnshop",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "089",
-      "printedSpecSHA256": "e3439155682d91700b626eaf3c12a65bf3c1138d03b98cfb3da039259840c1b5",
+      "printedSpecSHA256": "343ccc408b36ede8dce98e0ea39d3e0b6e387ded3f7295a53e02cdf036232e80",
       "title": {
         "de": "Gideons Pfandhaus",
         "en": "Gideon’s Pawnshop",
-        "fr": "Gideon’s Pawnshop"
+        "fr": "Mont-de-piété de Gideon"
       },
       "artwork": {
         "file": "art/onr_v1_089_gideons-pawnshop.png",
@@ -624,8 +624,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_089_gideons-pawnshop-fr-b6ed9c71de144d0f.webp",
-        "sha256": "b6ed9c71de144d0f0b59d980a0fa0ff647fffb9aaa64dcd40c0785d1c02f0d59"
+        "file": "generated-runner-preps/onr_v1_089_gideons-pawnshop-fr-0e29e90c3f29185a.webp",
+        "sha256": "0e29e90c3f29185aea9ad430a882efacb3b1d566f03a11956a742b754e161859"
       }
     },
     {
@@ -633,11 +633,11 @@
       "printingId": "onr_v1_090_hot-tip-for-wns",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "090",
-      "printedSpecSHA256": "9fd1b12d672d5d8a594a2ccf6ab41d6090788750d9b63925f7ada11c096cffa6",
+      "printedSpecSHA256": "f501fbb7e94094028ded8da7aa77755b0bcf0d57da4215b9165565219d499f2d",
       "title": {
         "de": "Heißer Tipp für WNS",
         "en": "Hot Tip for WNS",
-        "fr": "Hot Tip for WNS"
+        "fr": "Tuyau brûlant pour WNS"
       },
       "artwork": {
         "file": "art/onr_v1_090_hot-tip-for-wns.png",
@@ -668,8 +668,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_090_hot-tip-for-wns-fr-5cb1b1f52129ae60.webp",
-        "sha256": "5cb1b1f52129ae6087a08b9240429f176b847a0efc5253b4dca165e3dc81c508"
+        "file": "generated-runner-preps/onr_v1_090_hot-tip-for-wns-fr-4399b0d5fd1505fc.webp",
+        "sha256": "4399b0d5fd1505fc575f83d3f31f7873f1c9174d3249771b709ba3841e8f78f8"
       }
     },
     {
@@ -677,11 +677,11 @@
       "printingId": "onr_v1_091_hunt-club-bbs",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "091",
-      "printedSpecSHA256": "bfcf5a78d8484d9f9f84f1bc13a3482d14d693b7bea15a1d6a2d177e1a6a647b",
+      "printedSpecSHA256": "80764aad75b2eb7a0a5ea9dcc19c3f873a73b69ace091512552342082e6246a3",
       "title": {
         "de": "Hunt-Club-Mailbox",
         "en": "Hunt Club BBS",
-        "fr": "Hunt Club BBS"
+        "fr": "BBS du club de chasse"
       },
       "artwork": {
         "file": "art/onr_v1_091_hunt-club-bbs.png",
@@ -712,8 +712,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_091_hunt-club-bbs-fr-f2b95d0a88ed01a2.webp",
-        "sha256": "f2b95d0a88ed01a228c464d842c4208d314a5db7a7eb2f7c9b8bc1f3314f4d8b"
+        "file": "generated-runner-preps/onr_v1_091_hunt-club-bbs-fr-070e54fc3756dff1.webp",
+        "sha256": "070e54fc3756dff1dc6e5491c4327870d553749de60166ffb72ad9d373d47ea8"
       }
     },
     {
@@ -721,11 +721,11 @@
       "printingId": "onr_v1_092_ice-and-datas-guide-to-the-net",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "092",
-      "printedSpecSHA256": "ad1572d0ee2fbd5363cd42b7e31f08c996752bd04b2f28f7531b461118cf5e23",
+      "printedSpecSHA256": "af8355f0a616a8da643282b3f6b04b8d280527017c871118155d36286758cf3b",
       "title": {
         "de": "Ice & Datas Netzführer",
         "en": "Ice and Data’s Guide to the Net",
-        "fr": "Ice and Data’s Guide to the Net"
+        "fr": "Guide du Net d’Ice et Data"
       },
       "artwork": {
         "file": "art/onr_v1_092_ice-and-datas-guide-to-the-net.png",
@@ -756,8 +756,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_092_ice-and-datas-guide-to-the-net-fr-1113c540c42a7d84.webp",
-        "sha256": "1113c540c42a7d8482211bba4cf51dc45a97cf645116ad42abc8039f95af7403"
+        "file": "generated-runner-preps/onr_v1_092_ice-and-datas-guide-to-the-net-fr-a3e8031268e29450.webp",
+        "sha256": "a3e8031268e29450ed5fb1c706fd89ee9143cf1c1ea83cf3b2a7f543a09d2bf4"
       }
     },
     {
@@ -765,11 +765,11 @@
       "printingId": "onr_v1_093_if-you-want-it-done-right",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "093",
-      "printedSpecSHA256": "0682834a6dba14bdf5d80d4e1becf657d1dda6ada2490be2986c967acaf774c5",
+      "printedSpecSHA256": "840e6f005fd73e720f5402f6f48916c9a5cecbbb7543741b373e35d7ab652292",
       "title": {
         "de": "Wenn es richtig werden soll …",
         "en": "If You Want It Done Right...",
-        "fr": "If You Want It Done Right..."
+        "fr": "On n’est jamais mieux servi…"
       },
       "artwork": {
         "file": "art/onr_v1_093_if-you-want-it-done-right.png",
@@ -800,8 +800,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_093_if-you-want-it-done-right-fr-7a299803f156eac4.webp",
-        "sha256": "7a299803f156eac45fb2bba6d6a96c00ad14e155183b497edb142020c69f03be"
+        "file": "generated-runner-preps/onr_v1_093_if-you-want-it-done-right-fr-1ca06c473ebcfbda.webp",
+        "sha256": "1ca06c473ebcfbdaedb058069d37876bcddce282f27dbafc4ec3ef9ceb4630d4"
       }
     },
     {
@@ -809,11 +809,11 @@
       "printingId": "onr_v1_094_inside-job",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "094",
-      "printedSpecSHA256": "561353baa5d93cc5dc5b6d8a666ff46853d649a87027ef0dda652112927b0171",
+      "printedSpecSHA256": "111d2b01f42fdb77fc35edf7965d3fb715045f5c125c045610d5ee576a5d917e",
       "title": {
         "de": "Hilfe von innen",
         "en": "Inside Job",
-        "fr": "Inside Job"
+        "fr": "Coup de l’intérieur"
       },
       "artwork": {
         "file": "art/onr_v1_094_inside-job.png",
@@ -844,8 +844,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_094_inside-job-fr-ac6279f52cfc1cce.webp",
-        "sha256": "ac6279f52cfc1ccea981b8baa2928f78d978ec45416c8fcb7d314fcbf0b8d13b"
+        "file": "generated-runner-preps/onr_v1_094_inside-job-fr-d35b9ce192c0480b.webp",
+        "sha256": "d35b9ce192c0480b23353fcdf7e07cf3034b8a15f43750825351928ef2ce884e"
       }
     },
     {
@@ -853,7 +853,7 @@
       "printingId": "onr_v1_095_jack-n-joe",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "095",
-      "printedSpecSHA256": "4ce9f340e743218d53d0abd775ad731f2464f9b9ac4b4b330258688b4e6ebede",
+      "printedSpecSHA256": "66e9ee87b0d38252c04b32303bed67a37ed7b33c26f633291943e7034715d94d",
       "title": {
         "de": "Jack ’n’ Joe",
         "en": "Jack ’n’ Joe",
@@ -888,8 +888,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_095_jack-n-joe-fr-3090e542f41d3250.webp",
-        "sha256": "3090e542f41d325032bc031ddcacc4d93235d6d31b7e792bc2a7db7b475bd32c"
+        "file": "generated-runner-preps/onr_v1_095_jack-n-joe-fr-3e3a5e1d3fbf95b3.webp",
+        "sha256": "3e3a5e1d3fbf95b39f8c658a3ed1e8d932215a5ed24ec6da8b00a7e49a215272"
       }
     },
     {
@@ -897,11 +897,11 @@
       "printingId": "onr_v1_096_kilroy-was-here",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "096",
-      "printedSpecSHA256": "4b003528fe0701ae4c4d12384b32b6088c4d9975401e899c8e71521dcdddafad",
+      "printedSpecSHA256": "53d1ea2965a7bb26e5a7fd5f6d1de4f596733c4e5d3d337df13ccfaa8107cca5",
       "title": {
         "de": "Kilroy war hier",
         "en": "Kilroy Was Here",
-        "fr": "Kilroy Was Here"
+        "fr": "Kilroy est passé par ici"
       },
       "artwork": {
         "file": "art/onr_v1_096_kilroy-was-here.png",
@@ -932,8 +932,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_096_kilroy-was-here-fr-2bcf5f943cddbc72.webp",
-        "sha256": "2bcf5f943cddbc7240dbfbda133ca7a49063b7be034f8da656baa35dbdb42acc"
+        "file": "generated-runner-preps/onr_v1_096_kilroy-was-here-fr-86e158ea91cea449.webp",
+        "sha256": "86e158ea91cea44970f0f74638e9efca77de62b6a935cf303a2e3ac69c3143f7"
       }
     },
     {
@@ -941,11 +941,11 @@
       "printingId": "onr_v1_097_livewires-contacts",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "097",
-      "printedSpecSHA256": "010e70d306bdd26c34460d9069d7b5665d6eb5763a879cae959553cb70b82a15",
+      "printedSpecSHA256": "8d64b5408b1dfd771bb70f18d647b511aa6377393f478214431d460a3293bdf8",
       "title": {
         "de": "Livewires Kontakte",
         "en": "Livewire’s Contacts",
-        "fr": "Livewire’s Contacts"
+        "fr": "Contacts de Livewire"
       },
       "artwork": {
         "file": "art/onr_v1_097_livewires-contacts.png",
@@ -976,8 +976,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_097_livewires-contacts-fr-81fd0608900695b5.webp",
-        "sha256": "81fd0608900695b5e3097f2d5c0a301644ab424813ca75ebcd9e5718d96ed112"
+        "file": "generated-runner-preps/onr_v1_097_livewires-contacts-fr-680393b2becb1811.webp",
+        "sha256": "680393b2becb18116aa664e0c99134d17a49392a7a5dc318117881955b1d6fff"
       }
     },
     {
@@ -985,11 +985,11 @@
       "printingId": "onr_v1_098_lucidrine-booster-drug",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "098",
-      "printedSpecSHA256": "b5cad3f87685d875ac689e5b850beda74fdd081ea1032f7811c827ce01e2862d",
+      "printedSpecSHA256": "4a0884e1e6d1497ab7b3d5ffca88c457b3c1b0c5d1515c8e3f1b0b80dd9246c1",
       "title": {
         "de": "Lucidrine-Aufputschmittel",
         "en": "Lucidrine™ Booster Drug",
-        "fr": "Lucidrine™ Booster Drug"
+        "fr": "Stimulant Lucidrine™"
       },
       "artwork": {
         "file": "art/onr_v1_098_lucidrine-booster-drug.png",
@@ -1020,8 +1020,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_098_lucidrine-booster-drug-fr-3512479b964bc260.webp",
-        "sha256": "3512479b964bc26006cbc4f3be4c1296ed263c5342b408ac847b4c60a02d3c6e"
+        "file": "generated-runner-preps/onr_v1_098_lucidrine-booster-drug-fr-a66e042e7d03a5f9.webp",
+        "sha256": "a66e042e7d03a5f98a06bbedc2d112ebb48dc87d3a2b73edf98c120491ecc737"
       }
     },
     {
@@ -1029,11 +1029,11 @@
       "printingId": "onr_v1_099_mantis-fixer-at-large",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "099",
-      "printedSpecSHA256": "8a19690173ee0d3d02b25869f4b70101618bbe1d7d1491ae047732fb9e62f96b",
+      "printedSpecSHA256": "8c90957d6b658d2afc7628610a74a1243a763aace91f60b46edc33aa1f128209",
       "title": {
         "de": "Mantis, freie Vermittlerin",
         "en": "Mantis, Fixer-at-Large",
-        "fr": "Mantis, Fixer-at-Large"
+        "fr": "Mantis, intermédiaire indépendant"
       },
       "artwork": {
         "file": "art/onr_v1_099_mantis-fixer-at-large.png",
@@ -1064,8 +1064,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_099_mantis-fixer-at-large-fr-5f7cd12e7099b686.webp",
-        "sha256": "5f7cd12e7099b686d265342f0323849d62c80741ac055d908dfc9fd3ac7bab87"
+        "file": "generated-runner-preps/onr_v1_099_mantis-fixer-at-large-fr-aa2f005588e4d12b.webp",
+        "sha256": "aa2f005588e4d12b9cd9c8a011d62105ab1158b1957a5ae365894d59be3f3876"
       }
     },
     {
@@ -1073,11 +1073,11 @@
       "printingId": "onr_v1_100_misc-for-sale",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "100",
-      "printedSpecSHA256": "2cd721369f1d8fc6ed9b71ffd314ae993b785839bb3c58254547ebece2ec699c",
+      "printedSpecSHA256": "023cb1cf4f81b64a25cdf8dc89858e67701932d279a2645e4e7a9176c9eadb25",
       "title": {
         "de": "Diverses zu verkaufen",
         "en": "misc.for-sale",
-        "fr": "misc.for-sale"
+        "fr": "divers.à-vendre"
       },
       "artwork": {
         "file": "art/onr_v1_100_misc-for-sale.png",
@@ -1108,8 +1108,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_100_misc-for-sale-fr-ab5db2bcd37ac26c.webp",
-        "sha256": "ab5db2bcd37ac26c6a41700cbf1229786f6033db47508d8928205843851f0217"
+        "file": "generated-runner-preps/onr_v1_100_misc-for-sale-fr-4d3902398c361afa.webp",
+        "sha256": "4d3902398c361afa60642a9cfdc124ab48ad6efa88fda67be1f6952e39faf594"
       }
     },
     {
@@ -1117,11 +1117,11 @@
       "printingId": "onr_v1_101_mit-west-tier",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "101",
-      "printedSpecSHA256": "90c7708c8e4d54b604abc2938434f5f4793650c9d6dcb9aa6ccac5c7b4c6d1cf",
+      "printedSpecSHA256": "376780de01fd920fb7b6a617c1606337034397ae4742fa3dcd7079a48316490a",
       "title": {
         "de": "MIT Westflügel",
         "en": "MIT West Tier",
-        "fr": "MIT West Tier"
+        "fr": "Pavillon ouest du MIT"
       },
       "artwork": {
         "file": "art/onr_v1_101_mit-west-tier.png",
@@ -1152,8 +1152,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_101_mit-west-tier-fr-2dcda035fa0f7814.webp",
-        "sha256": "2dcda035fa0f7814311785b723f58b40b2092e937e16ebf8b323ce068f2c41b2"
+        "file": "generated-runner-preps/onr_v1_101_mit-west-tier-fr-7fc389927400ba3b.webp",
+        "sha256": "7fc389927400ba3b99656009fc6cf58316e7af9ec0efa9cfdd1a57026878486c"
       }
     },
     {
@@ -1161,11 +1161,11 @@
       "printingId": "onr_v1_102_open-ended-mileage-program",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "102",
-      "printedSpecSHA256": "6784313149ee09b0cdaf8901ac6d247df061cc319be4bea70df56bd0193f279e",
+      "printedSpecSHA256": "f6f13364baa9db637f87eace41472e54ee8afefb2db31bbe1daa6857e3470485",
       "title": {
         "de": "Open-Ended-Meilenprogramm",
         "en": "Open-Ended® Mileage Program",
-        "fr": "Open-Ended® Mileage Program"
+        "fr": "Programme de fidélité Open-Ended®"
       },
       "artwork": {
         "file": "art/onr_v1_102_open-ended-mileage-program.png",
@@ -1196,8 +1196,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_102_open-ended-mileage-program-fr-5c38828d85dbd513.webp",
-        "sha256": "5c38828d85dbd513e13003d20b88643e39843f3998661eba4ac5a8a059d85e65"
+        "file": "generated-runner-preps/onr_v1_102_open-ended-mileage-program-fr-2910fe131ff7938c.webp",
+        "sha256": "2910fe131ff7938cacc39854c5604a4c794732fbc197489247f9cc647744aabb"
       }
     },
     {
@@ -1205,11 +1205,11 @@
       "printingId": "onr_v1_103_organ-donor",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "103",
-      "printedSpecSHA256": "f45150aedca0ff736ac92a9f65891fa741787c573be9eb8246349ff34dad147f",
+      "printedSpecSHA256": "bea6cc920a99b72b88ca5f1335a313487825c026e04f939c6077ddb5278f9e36",
       "title": {
         "de": "Organspender",
         "en": "Organ Donor",
-        "fr": "Organ Donor"
+        "fr": "Donneur d’organes"
       },
       "artwork": {
         "file": "art/onr_v1_103_organ-donor.png",
@@ -1240,8 +1240,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_103_organ-donor-fr-f5eb3d14cbd4bebb.webp",
-        "sha256": "f5eb3d14cbd4bebb8494633b794467a8b1b6a318240b7951e986f092e4931533"
+        "file": "generated-runner-preps/onr_v1_103_organ-donor-fr-0940b14d7f831591.webp",
+        "sha256": "0940b14d7f8315910d31d0cecae028001f5fa284fd965a5a2d3fcbfc17e04d44"
       }
     },
     {
@@ -1249,11 +1249,11 @@
       "printingId": "onr_v1_104_playful-ai",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "104",
-      "printedSpecSHA256": "5576256e95e6ecc2f12c0fff62ddeec7b8d414863c04a648664bc70e39438e57",
+      "printedSpecSHA256": "61fe8030d707d0c3db76498ee03f174267df46375f96a7327856a8f6e846386c",
       "title": {
         "de": "Verspielte KI",
         "en": "Playful AI",
-        "fr": "Playful AI"
+        "fr": "IA joueuse"
       },
       "artwork": {
         "file": "art/onr_v1_104_playful-ai.png",
@@ -1284,8 +1284,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_104_playful-ai-fr-87f505a0af12310e.webp",
-        "sha256": "87f505a0af12310eac44a6645d8b10c1e102b44dfb4f8f20015180e72e0884c5"
+        "file": "generated-runner-preps/onr_v1_104_playful-ai-fr-8fcf252e7c0f51b7.webp",
+        "sha256": "8fcf252e7c0f51b7b0162ccb95faab3da2dd4653ebc8d77136e4b2705a84e64c"
       }
     },
     {
@@ -1293,11 +1293,11 @@
       "printingId": "onr_v1_105_priority-wreck",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "105",
-      "printedSpecSHA256": "9456cf783720879013358b564972dc7843b1a56bd4cec46b0ccf0ae3d4e30c87",
+      "printedSpecSHA256": "6c4cacd23da33f361795b707e90f3aa50fa09a842f9aeba5734d6960015e7c59",
       "title": {
         "de": "Priorität: Totalschaden",
         "en": "Priority Wreck",
-        "fr": "Priority Wreck"
+        "fr": "Sabotage des priorités"
       },
       "artwork": {
         "file": "art/onr_v1_105_priority-wreck.png",
@@ -1328,8 +1328,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_105_priority-wreck-fr-e5327c28f9672a6e.webp",
-        "sha256": "e5327c28f9672a6e12889244e2528318b3e63baf6d58f39ab7fe21b96a2372cb"
+        "file": "generated-runner-preps/onr_v1_105_priority-wreck-fr-add2fdd2e595e02e.webp",
+        "sha256": "add2fdd2e595e02e306c0f4a8f85ddfc6ca69bc8c359916767078681f9491e88"
       }
     },
     {
@@ -1337,11 +1337,11 @@
       "printingId": "onr_v1_106_private-ldl-access",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "106",
-      "printedSpecSHA256": "76fb00f4916640bb06b7d6f8633dd97e9e4d874903dccf39be6988c55521662b",
+      "printedSpecSHA256": "ecc8982bdb948e7d790b55cf16e91d927c009003da4c754119678051a4d74268",
       "title": {
         "de": "Privater LDL-Zugang",
         "en": "Private LDL Access",
-        "fr": "Private LDL Access"
+        "fr": "Accès LDL privé"
       },
       "artwork": {
         "file": "art/onr_v1_106_private-ldl-access.png",
@@ -1372,8 +1372,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_106_private-ldl-access-fr-adf09c74f2940f55.webp",
-        "sha256": "adf09c74f2940f5518ab2ca20a0cb216263b13aac930c49e3f705cea0481eaa8"
+        "file": "generated-runner-preps/onr_v1_106_private-ldl-access-fr-a9824371369f49a3.webp",
+        "sha256": "a9824371369f49a3696cd42cef8684f6ecf8f27f64dada304a369e96c1c0fbd2"
       }
     },
     {
@@ -1381,11 +1381,11 @@
       "printingId": "onr_v1_107_romp-through-hq",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "107",
-      "printedSpecSHA256": "42cac092806f986a3e03a1b1ece5485b5f19b927d9c30e7e810900213e4fbdcc",
+      "printedSpecSHA256": "266de4b14a70babcb74f6c4bb4161584b88f2179d5235fc45ac9e4d62dbede57",
       "title": {
         "de": "Einmal quer durchs HQ",
         "en": "Romp through HQ",
-        "fr": "Romp through HQ"
+        "fr": "Virée dans le HQ"
       },
       "artwork": {
         "file": "art/onr_v1_107_romp-through-hq.png",
@@ -1416,8 +1416,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_107_romp-through-hq-fr-2d3cdbc3f4a52f59.webp",
-        "sha256": "2d3cdbc3f4a52f5910a662dbcccd9cd7050efb40b5697a96e3da7f4570228daa"
+        "file": "generated-runner-preps/onr_v1_107_romp-through-hq-fr-2b81a251eb5853d8.webp",
+        "sha256": "2b81a251eb5853d85fc0435b6a1fd2f36ba10d939b817c3720b4e48633d1e21c"
       }
     },
     {
@@ -1425,11 +1425,11 @@
       "printingId": "onr_v1_108_score",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "108",
-      "printedSpecSHA256": "81afec46efb40a6b86fbb737c272ec1695b52cf21bac9cd12c866c29e74879d5",
+      "printedSpecSHA256": "81d8ae7105be9035b0a99a11dd99474200a03b150615acff06e910281f20be89",
       "title": {
         "de": "Volltreffer!",
         "en": "Score!",
-        "fr": "Score!"
+        "fr": "Jackpot !"
       },
       "artwork": {
         "file": "art/onr_v1_108_score.png",
@@ -1460,8 +1460,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_108_score-fr-53a711c6e215edd1.webp",
-        "sha256": "53a711c6e215edd11f31a07e157ee03004e2febcff28cc55f10a1262055e6cdd"
+        "file": "generated-runner-preps/onr_v1_108_score-fr-d5fd2eb993d2e282.webp",
+        "sha256": "d5fd2eb993d2e2822a6c397daa61bd23c9120b5ef1618027a7e78e9a7728e5e9"
       }
     },
     {
@@ -1469,11 +1469,11 @@
       "printingId": "onr_v1_109_security-code-worm-chip",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "109",
-      "printedSpecSHA256": "0dc7de2a38de6dca8440947572610e7861a76f6d0c4a8cb023b58d533fea235a",
+      "printedSpecSHA256": "2d2d28c2346ed8153979d4a9d45407beb713fd68b991d81c2ca071dd0b1083a5",
       "title": {
         "de": "Sicherheitscode auf WORM",
         "en": "Security Code WORM Chip",
-        "fr": "Security Code WORM Chip"
+        "fr": "Puce WORM pour codes de sécurité"
       },
       "artwork": {
         "file": "art/onr_v1_109_security-code-worm-chip.png",
@@ -1504,8 +1504,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_109_security-code-worm-chip-fr-7e25ecc6006d8898.webp",
-        "sha256": "7e25ecc6006d8898fd258ef95d60c965acd961a4caa751b1aad04befb24f5643"
+        "file": "generated-runner-preps/onr_v1_109_security-code-worm-chip-fr-0a11242fd0e74692.webp",
+        "sha256": "0a11242fd0e74692b3f8a10ae6c1123d62841311801a2953187a532722dd45e0"
       }
     },
     {
@@ -1513,11 +1513,11 @@
       "printingId": "onr_v1_110_sneak-preview",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "110",
-      "printedSpecSHA256": "330f3b181f53f8a86a33b3ae0b0c5a966799db50158d136da7697313324ccd62",
+      "printedSpecSHA256": "a55b40c938a579cf725edb5fa0900a65297d327145a0baa54298b0e40a3b0a18",
       "title": {
         "de": "Vorabzugang",
         "en": "Sneak Preview",
-        "fr": "Sneak Preview"
+        "fr": "Avant-première"
       },
       "artwork": {
         "file": "art/onr_v1_110_sneak-preview.png",
@@ -1548,8 +1548,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_110_sneak-preview-fr-8e5e62c36a0c0d52.webp",
-        "sha256": "8e5e62c36a0c0d52000b04ffd659492b4ae20e5699e70dd54688a19d4ddb4136"
+        "file": "generated-runner-preps/onr_v1_110_sneak-preview-fr-c465746699fca26d.webp",
+        "sha256": "c465746699fca26d849701b89edc9e8b1d4bd4aa2090c44f617750ce9483bca3"
       }
     },
     {
@@ -1557,11 +1557,11 @@
       "printingId": "onr_v1_111_social-engineering",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "111",
-      "printedSpecSHA256": "1e0aa6803ee6f79ec28d1fa2b44596dc22dddbea8a0cff0dcc492982e7ac05f1",
+      "printedSpecSHA256": "f7158c60d84b0c167cbdc266f99cacada286c7ffd667ef25adef6df8f9a2ad5a",
       "title": {
         "de": "Social Engineering",
         "en": "Social Engineering",
-        "fr": "Social Engineering"
+        "fr": "Ingénierie sociale"
       },
       "artwork": {
         "file": "art/onr_v1_111_social-engineering.png",
@@ -1592,8 +1592,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_111_social-engineering-fr-9635b45c23fdad0c.webp",
-        "sha256": "9635b45c23fdad0c6c6895ad7104ad6764454f52da347481f55353294fda416b"
+        "file": "generated-runner-preps/onr_v1_111_social-engineering-fr-40d62696c38762f5.webp",
+        "sha256": "40d62696c38762f5a5874340513f94aa8d1856e3fb01fc4a6b3c51b5a3ed032a"
       }
     },
     {
@@ -1601,11 +1601,11 @@
       "printingId": "onr_v1_112_stumble-through-wilderspace",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "112",
-      "printedSpecSHA256": "4a59a225567363c1359879bc1e631d90c7d3545fe9d03708ea0bf535544d2bd0",
+      "printedSpecSHA256": "0792d22fa063cd47a85ae96cb25863a41516596a6051b043473b4194ce917a8d",
       "title": {
         "de": "Durch den Wilderspace",
         "en": "Stumble through Wilderspace",
-        "fr": "Stumble through Wilderspace"
+        "fr": "Faux pas dans le Wilderspace"
       },
       "artwork": {
         "file": "art/onr_v1_112_stumble-through-wilderspace.png",
@@ -1636,8 +1636,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_112_stumble-through-wilderspace-fr-07ac6b8474b39b1c.webp",
-        "sha256": "07ac6b8474b39b1cb2dd9d2f0b2b7cb035ee7c6703e86147616f81b46ba25bc0"
+        "file": "generated-runner-preps/onr_v1_112_stumble-through-wilderspace-fr-37e70f2d62489231.webp",
+        "sha256": "37e70f2d62489231ea40926488b4f100aa474575163dad3fd30f19e71be8fea1"
       }
     },
     {
@@ -1645,11 +1645,11 @@
       "printingId": "onr_v1_113_synchronized-attack-on-hq",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "113",
-      "printedSpecSHA256": "682620eed6d12e5c23d53f035b89f8b2608d7f34f1dcb17f8065f49933b24246",
+      "printedSpecSHA256": "8de36c2e0e36fc00313af884995bf7b25cfdf2b30ea7c541dc3d76ae6789e0a6",
       "title": {
         "de": "Koordinierter HQ-Angriff",
         "en": "Synchronized Attack on HQ",
-        "fr": "Synchronized Attack on HQ"
+        "fr": "Attaque synchronisée sur le HQ"
       },
       "artwork": {
         "file": "art/onr_v1_113_synchronized-attack-on-hq.png",
@@ -1680,8 +1680,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_113_synchronized-attack-on-hq-fr-a3e68676215bb929.webp",
-        "sha256": "a3e68676215bb929b52e1e9adc68833184977a603516b644bbde2d98cd35f71f"
+        "file": "generated-runner-preps/onr_v1_113_synchronized-attack-on-hq-fr-524936b710ae1edd.webp",
+        "sha256": "524936b710ae1edd1e282ad45897f76a439d445550557ffc60392f2865e38088"
       }
     },
     {
@@ -1689,11 +1689,11 @@
       "printingId": "onr_v1_114_temple-microcode-outlet",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "114",
-      "printedSpecSHA256": "104a278bf395c85e28266cbf3a35edc6d97dfc0f5aa2c6fb58ecb3de8cb0e110",
+      "printedSpecSHA256": "3fa422e589ca113dc51221dea9ccdadf94839cdeb670a79a4f8f3174730b006d",
       "title": {
         "de": "Temple-Microcode-Verkauf",
         "en": "Temple Microcode Outlet",
-        "fr": "Temple Microcode Outlet"
+        "fr": "Magasin de microcode Temple"
       },
       "artwork": {
         "file": "art/onr_v1_114_temple-microcode-outlet.png",
@@ -1724,8 +1724,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_114_temple-microcode-outlet-fr-6fe9a522bc564c5f.webp",
-        "sha256": "6fe9a522bc564c5fb0f4864bb63599f4981665c95314900829756d18fb30bdaa"
+        "file": "generated-runner-preps/onr_v1_114_temple-microcode-outlet-fr-641a340b891588be.webp",
+        "sha256": "641a340b891588be1b9103f24e04c38102ec452f2d279aaa1d479ce6a288b47b"
       }
     },
     {
@@ -1733,11 +1733,11 @@
       "printingId": "onr_v1_115_terrorist-reprisal",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "115",
-      "printedSpecSHA256": "fd2bc786405ed6fbefcd214b160d1dc41a269a293d9721ecb70728a71dc55bcc",
+      "printedSpecSHA256": "391e5f1c01d462ab60f811d35147634622c9cf044a6df067f560afa413ea2c3e",
       "title": {
         "de": "Die Quittung kommt",
         "en": "Terrorist Reprisal",
-        "fr": "Terrorist Reprisal"
+        "fr": "Représailles terroristes"
       },
       "artwork": {
         "file": "art/onr_v1_115_terrorist-reprisal.png",
@@ -1768,8 +1768,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_115_terrorist-reprisal-fr-19ddc615b64118c4.webp",
-        "sha256": "19ddc615b64118c4e5d4955ffac501da6aad19545ee8b0d1d0bffcaf3decc83c"
+        "file": "generated-runner-preps/onr_v1_115_terrorist-reprisal-fr-b6eb859d2eb28c6c.webp",
+        "sha256": "b6eb859d2eb28c6cf712063520e308ba6825198ae35be27d4560db428c49af0c"
       }
     },
     {
@@ -1777,11 +1777,11 @@
       "printingId": "onr_v1_116_total-genetic-retrofit",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "116",
-      "printedSpecSHA256": "a2489bc31e76dc42ddfbb7d14deedfde07dd8709feb925afeca9695a3b845595",
+      "printedSpecSHA256": "41a5781668c90da03dfdaabf2284392ed77636cce29cba791ef05a2f90ecaaca",
       "title": {
         "de": "Genetische Rundumerneuerung",
         "en": "Total Genetic Retrofit",
-        "fr": "Total Genetic Retrofit"
+        "fr": "Refonte génétique intégrale"
       },
       "artwork": {
         "file": "art/onr_v1_116_total-genetic-retrofit.png",
@@ -1812,8 +1812,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_116_total-genetic-retrofit-fr-b787862338000f70.webp",
-        "sha256": "b787862338000f70149a16767b8f5a2b98c958200d17d503e1db3cba06c8a471"
+        "file": "generated-runner-preps/onr_v1_116_total-genetic-retrofit-fr-1f1cb4b2105dd4e9.webp",
+        "sha256": "1f1cb4b2105dd4e91cff9ec888cdd4297c05c1ccba357151fe700222cbd234b9"
       }
     },
     {
@@ -1821,11 +1821,11 @@
       "printingId": "onr_v1_117_valu-pak-software-bundle",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "117",
-      "printedSpecSHA256": "715992298bc19d1a50a35c57ffe09d737da75c84ef1aec05176183c327a5a7c2",
+      "printedSpecSHA256": "7d8a2090782980661034c5f78d80ceb4171ef262db28637ebaca71cf5b0567cd",
       "title": {
         "de": "Valu-Pak-Softwarepaket",
         "en": "Valu-Pak Software Bundle",
-        "fr": "Valu-Pak Software Bundle"
+        "fr": "Pack logiciel Valu-Pak"
       },
       "artwork": {
         "file": "art/onr_v1_117_valu-pak-software-bundle.png",
@@ -1856,8 +1856,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_117_valu-pak-software-bundle-fr-403e6d8bf3435b73.webp",
-        "sha256": "403e6d8bf3435b735096ad1a03a5f20d553c71685c506cfbe9edfdfe8194ce80"
+        "file": "generated-runner-preps/onr_v1_117_valu-pak-software-bundle-fr-39a69bd85b59cc52.webp",
+        "sha256": "39a69bd85b59cc52767c9fba18723f717c011b6596ca1ec77ea875610773201d"
       }
     },
     {
@@ -1865,11 +1865,11 @@
       "printingId": "onr_v1_118_weather-to-finance-pipe",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "118",
-      "printedSpecSHA256": "5e6148eda97ab59dcd2d5aedc234263eb27fdc1c03bf963f86d3084076df5928",
+      "printedSpecSHA256": "d49b8ae8761b3a57a68890e4fcdb7dbd6627b63557aea4649bc47e05334ba8ce",
       "title": {
         "de": "Wetterdaten im Finanzkanal",
         "en": "Weather-to-Finance Pipe",
-        "fr": "Weather-to-Finance Pipe"
+        "fr": "Passerelle météo-finance"
       },
       "artwork": {
         "file": "art/onr_v1_118_weather-to-finance-pipe.png",
@@ -1900,8 +1900,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_118_weather-to-finance-pipe-fr-a96f6d83540b4ebe.webp",
-        "sha256": "a96f6d83540b4ebea2f392698954d9ccb7b0f55cf3df6d6826896c754dd09a26"
+        "file": "generated-runner-preps/onr_v1_118_weather-to-finance-pipe-fr-e5073a3937ada8e0.webp",
+        "sha256": "e5073a3937ada8e0d7a1330725519fd37991e5974ac6026af57b7cc6baabb3ff"
       }
     },
     {

@@ -21,6 +21,20 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "N.E.T.O.",
+        rulesText:
+          "A: Regardez les quatre cartes du dessus de votre pile. Vous pouvez prendre en main les préparations ou ressources de votre choix parmi ces cartes. Payez [1] par carte prise de cette façon et montrez ces cartes à la Corpo. Mélangez les cartes restantes dans votre pile.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_look_top_stack_take_matching",
+            ),
+            actionLabel:
+              "Examiner les quatre cartes du dessus pour trouver des préparations et des ressources",
+          },
+        ],
+      },
       de: {
         title: "N.E.T.O.",
         rulesText:

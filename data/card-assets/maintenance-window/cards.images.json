@@ -10,7 +10,7 @@
       "title": {
         "de": "Boreas",
         "en": "Boreas",
-        "fr": "Boreas"
+        "fr": "Borée"
       },
       "artworkSHA256": "b07fb33e770283afc4ad54968708452f7938133e5816a9950fcd7209905d933f",
       "en": {
@@ -22,8 +22,8 @@
         "sha256": "5b84c0fc061373c9ee07b04ac8a8c306522081c69c9eeeaed2a9e412e990f65e"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c06-fr-60fd3e602a3d87b5.webp",
-        "sha256": "60fd3e602a3d87b558b5659471d9309e7bad73e41508b0e57caf474b9206fd6a"
+        "file": "generated-maintenance-window/maintenance_window_mw-c06-fr-bb2513afd71d35a5.webp",
+        "sha256": "bb2513afd71d35a543ac83eccf22d2f9994fafd1502063111ba854077eae9064"
       }
     },
     {
@@ -32,7 +32,7 @@
       "title": {
         "de": "Lastregler",
         "en": "Load Regulator",
-        "fr": "Load Regulator"
+        "fr": "Régulateur de charge"
       },
       "artifactHash": "1c68f3daea0564dfcbd4aedd0ec514a694fe1f5008a7277e45a69fd31e8a5796",
       "en": {
@@ -44,8 +44,8 @@
         "sha256": "a4af2e09cadf870d200c99a6b05a17170a609927b94c898b953099a0f9999bf5"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-fr-d3409c6e2e86e522.webp",
-        "sha256": "d3409c6e2e86e52272b740deba7f94a7b6f93a46aee3173f9c871b5cca919fa6"
+        "file": "generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-fr-7d9c8df5b18fcc8f.webp",
+        "sha256": "7d9c8df5b18fcc8f9185a297ae0d35ab1789b930c6c120a3117240062375beca"
       }
     },
     {
@@ -54,7 +54,7 @@
       "title": {
         "de": "Ein paar gute Kunden",
         "en": "A Few Good Clients",
-        "fr": "A Few Good Clients"
+        "fr": "Quelques bons clients"
       },
       "artworkSHA256": "27e988220f84e3360bcbda6caefe4d939ad5d9be9bdd721bb9259e42ebd518bf",
       "en": {
@@ -66,8 +66,8 @@
         "sha256": "af686838dbc6afd39a6f0b26dad0df4e5c67045a4c349974b790978670097ee9"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_pilot_005_service-retainer-fr-3b56e0b72ed6ee8c.webp",
-        "sha256": "3b56e0b72ed6ee8cb3ccd53a32cfbf5ce9485a27ec1fb2c6276cb6869ec8bd7f"
+        "file": "generated-maintenance-window/maintenance_window_pilot_005_service-retainer-fr-ed28ea8a42c98650.webp",
+        "sha256": "ed28ea8a42c9865063b0c1a9b4a5ccdace18faf2454e5297529400c15847f6e3"
       }
     },
     {
@@ -76,7 +76,7 @@
       "title": {
         "de": "Sicherheitszone",
         "en": "Security Zone",
-        "fr": "Security Zone"
+        "fr": "Zone de sécurité"
       },
       "artworkSHA256": "06836325dc4208b06d6b9a4578da30752fc3a0f34f14e90a090b07ef92c2a40b",
       "en": {
@@ -88,8 +88,8 @@
         "sha256": "59c03670ddd30e917c6b6ed169964a7e8d5310a366f1e8d98fa5a2dded989cc0"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_pilot_006_floodgate-fr-a33041daf298bb57.webp",
-        "sha256": "a33041daf298bb575594283168f2cf9f3c496473e918e5c85138e1452f7fbbec"
+        "file": "generated-maintenance-window/maintenance_window_pilot_006_floodgate-fr-727bdba39ffb314e.webp",
+        "sha256": "727bdba39ffb314e1f3c31444018177ce40c1ab369d1fac6b3e948d3c6edbc9e"
       }
     },
     {
@@ -98,7 +98,7 @@
       "title": {
         "de": "Die Zentrale springt ein",
         "en": "Head Office Steps In",
-        "fr": "Head Office Steps In"
+        "fr": "Le siège intervient"
       },
       "artifactHash": "608078d12088258e82e9f64955db0a85f33d484765039d376072de005ddae4d6",
       "en": {
@@ -110,8 +110,8 @@
         "sha256": "9cfd307c5691ab8333177cb2ee6390482efa4be28a315f98776a4c9e7bedd083"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_627-fr-34aba86cfa15f7b3.webp",
-        "sha256": "34aba86cfa15f7b32225c327be966866aec39375cc079759d31816506e69b8f1"
+        "file": "generated-maintenance-window/maintenance_window_627-fr-29094e2ec8936aaf.webp",
+        "sha256": "29094e2ec8936aafb2188a3d7d74b226b7955e9f017b65e190afa255abf851c5"
       }
     },
     {
@@ -120,7 +120,7 @@
       "title": {
         "de": "Wir brauchen Verstärkung",
         "en": "Send Backup",
-        "fr": "Send Backup"
+        "fr": "Envoyez des renforts"
       },
       "artworkSHA256": "df41b55bc85fe32dd7195aff337303fecf96d72f9b10803441e46774421dfc2b",
       "en": {
@@ -132,8 +132,8 @@
         "sha256": "84638bd7dede1931aa923962d2627762f75123b34ec6b6f0c29ea037bc0b61da"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_628-fr-7edad7643d9f4362.webp",
-        "sha256": "7edad7643d9f43624a3350b02d774239afab7a9888b2487045dd6f49aed89a98"
+        "file": "generated-maintenance-window/maintenance_window_628-fr-27d439b0efb5eedd.webp",
+        "sha256": "27d439b0efb5eedda8a0ae700037b8f8ed1276e1a3645cf07b0add55218dbcef"
       }
     },
     {
@@ -142,7 +142,7 @@
       "title": {
         "de": "Flechtwerk",
         "en": "Lattice",
-        "fr": "Lattice"
+        "fr": "Treillis"
       },
       "artifactHash": "43faed20ad6d45c2f3cda6c64e7a787aceb2e0521ea948ab9b5ab8ee364f8e74",
       "en": {
@@ -154,8 +154,8 @@
         "sha256": "eabb36eab2c6549a2b65c31beee351bdfbc7c3d1814fbee07bbbbcef71f94043"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_basic_lattice-fr-4561b338bc43e2d7.webp",
-        "sha256": "4561b338bc43e2d779222884d7db7122b86f33a4a85c1136c2843b9cf66191f2"
+        "file": "generated-maintenance-window/maintenance_window_basic_lattice-fr-3438352488970771.webp",
+        "sha256": "343835248897077161880bffae3f66b7d577b3476978d4ab547976171d279f75"
       }
     },
     {
@@ -164,7 +164,7 @@
       "title": {
         "de": "Keil",
         "en": "Wedge",
-        "fr": "Wedge"
+        "fr": "Cale"
       },
       "artifactHash": "2bf8acba111c85c2211f5086aee22151407b242464c79cd9873030c5c5d90fde",
       "en": {
@@ -176,8 +176,8 @@
         "sha256": "bbf69edfbfbe39d05696db34f0c57d66cc67d8a22f66e4a840cf6c65ab39821b"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_basic_wedge-fr-a2d344ccf0674164.webp",
-        "sha256": "a2d344ccf0674164c3eeec07d8b0275fc1a7ffe33b15199fd8d04269804bfbb1"
+        "file": "generated-maintenance-window/maintenance_window_basic_wedge-fr-c29a8615e85c4e5e.webp",
+        "sha256": "c29a8615e85c4e5e7fb8f3bb9cb67e38172f6d31f04635dcf4f86bb820e22366"
       }
     },
     {
@@ -186,7 +186,7 @@
       "title": {
         "de": "Fechter",
         "en": "Fencer",
-        "fr": "Fencer"
+        "fr": "Escrimeur"
       },
       "artifactHash": "e704b9772a3bea2c079a2814c43a30f004d623562baad600298ecef8a6e9fcf2",
       "en": {
@@ -198,8 +198,8 @@
         "sha256": "6e8764f12cf743afc4254fd4ee2e666109e3c887eddf3ad31cebe449c9f42176"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_basic_fencer-fr-21dbcc54b742fe93.webp",
-        "sha256": "21dbcc54b742fe932b43faa25dfc5c1ebfc0384ff87c56628f0a3db403433f74"
+        "file": "generated-maintenance-window/maintenance_window_basic_fencer-fr-00d57b71912d4d79.webp",
+        "sha256": "00d57b71912d4d7970f701fa756eb8e7282dc207b444f074f312fbdfdaf05036"
       }
     },
     {
@@ -208,7 +208,7 @@
       "title": {
         "de": "Für geleistete Dienste",
         "en": "For Services Rendered",
-        "fr": "For Services Rendered"
+        "fr": "Pour services rendus"
       },
       "artifactHash": "171cda75b43b931726ea22cebb6d1e6789aca9f1ced0b12d76df201f98b87858",
       "en": {
@@ -220,8 +220,8 @@
         "sha256": "081cb61b956eea1be3a2169b5b75a00be8f4fb68ab1d3aeda70f14cb1806caf3"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r25-fr-864bff5c43be468b.webp",
-        "sha256": "864bff5c43be468b6ec662c387d1ba3ba157a3ab703223bb991c4bdbb2c8d6ba"
+        "file": "generated-maintenance-window/maintenance_window_mw-r25-fr-429a9eb87cdd3644.webp",
+        "sha256": "429a9eb87cdd3644c57a0675c9c99c158c5d9e81fd644b2b81c20266eb04526b"
       }
     },
     {
@@ -230,7 +230,7 @@
       "title": {
         "de": "Unter der Ladentheke",
         "en": "Under the Counter",
-        "fr": "Under the Counter"
+        "fr": "Sous le comptoir"
       },
       "artworkSHA256": "aeb1070828b9e2b3575114e6ca35e9a18354e85ec9cb080128b466130c77cadd",
       "en": {
@@ -242,8 +242,8 @@
         "sha256": "0dba9c7b9ea99695899d4424ebf2211f77f3375ce69c0dbe02b3f7e94c8ff451"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r26-fr-84538e361d5bcc5c.webp",
-        "sha256": "84538e361d5bcc5cb6c11c8b262ef5c1e7851d10c149e2682198523392c1064c"
+        "file": "generated-maintenance-window/maintenance_window_mw-r26-fr-7e6edbfb2a30436c.webp",
+        "sha256": "7e6edbfb2a30436cc7046a59eaab72f2813e5182f21d8299c116bcb78178c286"
       }
     },
     {
@@ -252,7 +252,7 @@
       "title": {
         "de": "Die Stadt schläft nie",
         "en": "The City Never Sleeps",
-        "fr": "The City Never Sleeps"
+        "fr": "La ville ne dort jamais"
       },
       "artifactHash": "0ecef101cd1c52ebdfe7425d99c1de353d7af3b0e84df6cf2fd779714cf8bb15",
       "en": {
@@ -264,8 +264,8 @@
         "sha256": "61a9e82eb8508b2740273f6aac7599dfef0db9699cda841772f0fb4a1b16ef5c"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r18-fr-2012c5ca712d6acd.webp",
-        "sha256": "2012c5ca712d6acdf30817908b498a0ec40f2a4989bfcf30efdfc1196029fc0d"
+        "file": "generated-maintenance-window/maintenance_window_mw-r18-fr-ef529787e919f3cc.webp",
+        "sha256": "ef529787e919f3cc38a7daf4be3d50d20868d65999f114b499161d504d670774"
       }
     },
     {
@@ -286,8 +286,8 @@
         "sha256": "5f47e4bab55130f8bf88e5f6fb3114d7b462653b8f1603c82aa4829aaf32cf2b"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c09-fr-b97796bd2df1037b.webp",
-        "sha256": "b97796bd2df1037b73df8c27e69c06df7a071515a94bd8d63b30f15211740cd0"
+        "file": "generated-maintenance-window/maintenance_window_mw-c09-fr-99aefb98205404ed.webp",
+        "sha256": "99aefb98205404edcf9bd765ee1372d7aedd07449fb43eda14e0b8fd86fcada0"
       }
     },
     {
@@ -308,8 +308,8 @@
         "sha256": "2b01551735fe7e9da4b4347bf0d7cf0fd3da6fc67dd0152722848529569d05e9"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c10-fr-b8a26f5b12b10b7d.webp",
-        "sha256": "b8a26f5b12b10b7d97a9e231ca132da6366bf52724bfb61e13e323955ccf4386"
+        "file": "generated-maintenance-window/maintenance_window_mw-c10-fr-cbfd44a340b3115b.webp",
+        "sha256": "cbfd44a340b3115b557a524407cadb845ce379c72b3a833f1d3eac515f4b0fdc"
       }
     },
     {
@@ -318,7 +318,7 @@
       "title": {
         "de": "Börse am Südring",
         "en": "South Ring Exchange",
-        "fr": "South Ring Exchange"
+        "fr": "Central du périphérique sud"
       },
       "artifactHash": "fa54430cc992248326d7ac668e133b359797608d40a5b8d1da62982973b35fd6",
       "en": {
@@ -330,8 +330,8 @@
         "sha256": "e36450585bfdb5ac07f7eafe98386338b5ee702170a0ff90df5fdd3df2befb23"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c17-fr-5862d24cdd11fc19.webp",
-        "sha256": "5862d24cdd11fc1998e0126bae58c6b669fa883a4c3f824ea4051436b57bd3d0"
+        "file": "generated-maintenance-window/maintenance_window_mw-c17-fr-331838bf0dec4d6c.webp",
+        "sha256": "331838bf0dec4d6c5d4d49a6e79cd60a2d4e3bb4bc9ea8707a80293d11c716d9"
       }
     },
     {
@@ -340,7 +340,7 @@
       "title": {
         "de": "Wir nennen das Effizienz",
         "en": "We Call It Efficiency",
-        "fr": "We Call It Efficiency"
+        "fr": "On appelle ça l’efficacité"
       },
       "artifactHash": "21546f2d3092224a697359e60b4451a03904c07f582c9b8218d52dc055c54103",
       "en": {
@@ -352,8 +352,8 @@
         "sha256": "88713642118254155d9eba0e6222b79f1587ea71a5c42d690d89fbc988a9708d"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c02-fr-04bfcc60b4301379.webp",
-        "sha256": "04bfcc60b4301379445bd85d0347b90bb6f4589202aac583d68c7d7106b744f3"
+        "file": "generated-maintenance-window/maintenance_window_mw-c02-fr-95f6e3b90f9eba65.webp",
+        "sha256": "95f6e3b90f9eba6574a9403e4a7a2e78f01ac364b554ad8646f9170f98757c41"
       }
     },
     {
@@ -362,7 +362,7 @@
       "title": {
         "de": "Der Vorstand sagt Ja",
         "en": "The Board Says Yes",
-        "fr": "The Board Says Yes"
+        "fr": "Le conseil dit oui"
       },
       "artifactHash": "d10bc5a1dcee13c96d8b4a74ddc3914c2dfbf0e1c6eea3f99490cbb16b4e708a",
       "en": {
@@ -374,8 +374,8 @@
         "sha256": "be16643427cc6ee68011d810ca2ecccb4fb34ab382db4febf3dc7c4a0d10f0b9"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c28-fr-08a293287e2043a6.webp",
-        "sha256": "08a293287e2043a69d5a9e61129c731eea085bfbd45bc0e83f094c90fd3f7239"
+        "file": "generated-maintenance-window/maintenance_window_mw-c28-fr-1bf531507fbd7dd8.webp",
+        "sha256": "1bf531507fbd7dd885f093757607b52ee667049ce35405e90a35ba6ffd1ec8dd"
       }
     },
     {
@@ -396,8 +396,8 @@
         "sha256": "2d692763cf5330e6cad5e0fc39ff159372ab71f39b3e2351279c285c078a83b8"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r12-fr-d4f47162b9f5b81a.webp",
-        "sha256": "d4f47162b9f5b81a296411c5a1139537e3b9b10e54d449f7bb97b00ffe67a50e"
+        "file": "generated-maintenance-window/maintenance_window_mw-r12-fr-d9e3e3b7e39f879d.webp",
+        "sha256": "d9e3e3b7e39f879d338312427b544565da22981f935bb3b9e0702c31519ccad3"
       }
     },
     {
@@ -418,8 +418,8 @@
         "sha256": "7d1f5cd3c7f7f6add7602dd91356867bb01841be3703399acaa4e25c9d183aca"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r14-fr-576181b6089b28fb.webp",
-        "sha256": "576181b6089b28fb11668713937d2096ba11bc474a8be90a6af130030b238c9a"
+        "file": "generated-maintenance-window/maintenance_window_mw-r14-fr-7e106cfd101a9b18.webp",
+        "sha256": "7e106cfd101a9b1817dd24fc27e93aae5bad2a983315bfb20d525715501a46cc"
       }
     },
     {
@@ -428,7 +428,7 @@
       "title": {
         "de": "Sibyl",
         "en": "Sibyl",
-        "fr": "Sibyl"
+        "fr": "Sibylle"
       },
       "artifactHash": "dbf96bb0df43766d06e3aaf57b8ff80120270bf19840b6e4eebc5a137c483a93",
       "en": {
@@ -440,8 +440,8 @@
         "sha256": "202690a45d8eab1395242bcb32d72a68bb3ac4f52ca28f0ea3c66e8c43f21125"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c07-fr-531d903adf1a3607.webp",
-        "sha256": "531d903adf1a3607675fd80553aeac3459d640912ec3b094a823191ef16c3614"
+        "file": "generated-maintenance-window/maintenance_window_mw-c07-fr-26e2e7d29d435def.webp",
+        "sha256": "26e2e7d29d435defe9702a55021e0e4634e73c3f82c0e88c0fe7c97fa3d14d0e"
       }
     },
     {
@@ -450,7 +450,7 @@
       "title": {
         "de": "Spurenverwischung",
         "en": "Cover Your Tracks",
-        "fr": "Cover Your Tracks"
+        "fr": "Effacez vos traces"
       },
       "artworkSHA256": "3b89f66e699bab142cdaaab263607829df87be845168d643b0e8f19417e5ef32",
       "en": {
@@ -462,8 +462,8 @@
         "sha256": "a0096a7cad466b4c37bc05a041c3648250366f0636e37e00e588bfa8189d156f"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r27-fr-3c334da05de409f5.webp",
-        "sha256": "3c334da05de409f5c00ac2c3089acd1a5a3f9205abc58630b4b0fbec5b84e77d"
+        "file": "generated-maintenance-window/maintenance_window_mw-r27-fr-2a9661c675823937.webp",
+        "sha256": "2a9661c675823937107450a1a0a0214ba71d22c608cbde3203adfb9eb2a380b8"
       }
     },
     {
@@ -472,7 +472,7 @@
       "title": {
         "de": "Phantomsender",
         "en": "Phantom Transmitter",
-        "fr": "Phantom Transmitter"
+        "fr": "Émetteur fantôme"
       },
       "artifactHash": "392f1e43a6a7ebef5930f91267310f6365bf185424a35c86fe46e7646a553dfd",
       "en": {
@@ -484,8 +484,8 @@
         "sha256": "fba474ad4da3f03c73dc26e8bf4306b97159bfbf50aad9a5e732fd24c6d54fa1"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r16-fr-3ef52b36a8b23a68.webp",
-        "sha256": "3ef52b36a8b23a68e98d7dc07f25aee51270700d88964dbac8624fa49eb4876a"
+        "file": "generated-maintenance-window/maintenance_window_mw-r16-fr-5fa9255946efe44d.webp",
+        "sha256": "5fa9255946efe44d65558063b65f915098c0717962ec193e072799897fa3a714"
       }
     },
     {
@@ -494,7 +494,7 @@
       "title": {
         "de": "Mungo",
         "en": "Mongoose",
-        "fr": "Mongoose"
+        "fr": "Mangouste"
       },
       "artifactHash": "9ddb5a3e0f55e0946216521ebf8a8a56cfcc40754f652b561ea8cf943c135bc0",
       "en": {
@@ -506,8 +506,8 @@
         "sha256": "4448146cfda278c1bb9710870e4ef28a6c9d501ffdedd5f2e179c1cd1b613eba"
       },
       "fr": {
-        "file": "generated-maintenance-window/mw_c08_mongoose_prototype-fr-db26cbf97f066d78.webp",
-        "sha256": "db26cbf97f066d78ce029c9c5f1a6067b441c8c696dd0aef7440715e7315278c"
+        "file": "generated-maintenance-window/mw_c08_mongoose_prototype-fr-6d68ca044d56068d.webp",
+        "sha256": "6d68ca044d56068d4c436fa073c8653fb31b8e3142b1c85cbecfd99f96dffbc7"
       }
     },
     {
@@ -516,7 +516,7 @@
       "title": {
         "de": "Aus den Resten",
         "en": "From the Wreckage",
-        "fr": "From the Wreckage"
+        "fr": "Tiré des décombres"
       },
       "artifactHash": "c722c78070cf047c8b6e78df125aa3889789017fc1589d4b276c3a6b94044d33",
       "en": {
@@ -528,8 +528,8 @@
         "sha256": "4b36c461caca63014a13daed9f53849b69c7a18e923fd7a8e0e11be8d7c4c7b8"
       },
       "fr": {
-        "file": "generated-maintenance-window/mw_c04_restoration_blueprint-fr-8f09f1d5d1626f32.webp",
-        "sha256": "8f09f1d5d1626f32da2e07f252c034ded25790536c166808833a2aecedaac74e"
+        "file": "generated-maintenance-window/mw_c04_restoration_blueprint-fr-c972a2a3cd444037.webp",
+        "sha256": "c972a2a3cd444037e51164813f3dd876a9e15ae71000ebf2061a4f7482f657e2"
       }
     },
     {
@@ -538,7 +538,7 @@
       "title": {
         "de": "Dr. Imanis Hinterhofwerkstatt",
         "en": "Dr. Imani’s Backstreet Workshop",
-        "fr": "Dr. Imani’s Backstreet Workshop"
+        "fr": "L’atelier clandestin de la Dre Imani"
       },
       "artworkSHA256": "2ea2c82c5f3800c1aeaf19b30aea7c0ead1ff6a1445e96d0471db820049b4da7",
       "en": {
@@ -550,8 +550,8 @@
         "sha256": "c5c30e09a355ce8f849d647646468fd1f668ecd19c08e0c79bbe07a459a59414"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r19-fr-0b3efcbe1d9c9837.webp",
-        "sha256": "0b3efcbe1d9c9837db4b884b22112dd05a49f9266fc4acac06ae7d81ab8b9c27"
+        "file": "generated-maintenance-window/maintenance_window_mw-r19-fr-61fe30c6ff34e98f.webp",
+        "sha256": "61fe30c6ff34e98f081cf6986ef74ed1a715c45853878eb81e4a3e7ceac63dc7"
       }
     },
     {
@@ -560,7 +560,7 @@
       "title": {
         "de": "Für eine bessere Zukunft",
         "en": "For a Brighter Future",
-        "fr": "For a Brighter Future"
+        "fr": "Pour un avenir meilleur"
       },
       "artifactHash": "2104e9848f1c4b212c79bdfb30801721930350b79cf5db3d1a5d1d1f3441d088",
       "en": {
@@ -572,8 +572,8 @@
         "sha256": "78257bbb705568562e583aae40f3231f132959de4b30f37e84d2a18130ca1706"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c05-fr-6643dca50ab1d6aa.webp",
-        "sha256": "6643dca50ab1d6aae7ed6affe01cb18b5d650e1e99f92a8f7e4542a39c8d173b"
+        "file": "generated-maintenance-window/maintenance_window_mw-c05-fr-22f5f51e792da3b7.webp",
+        "sha256": "22f5f51e792da3b7a16816c8654613ee2d2cc65af81090324c83bfbb2adfea38"
       }
     },
     {
@@ -582,7 +582,7 @@
       "title": {
         "de": "Einmal einschalten, bitte",
         "en": "Switch It On, Please",
-        "fr": "Switch It On, Please"
+        "fr": "Allumez, s’il vous plaît"
       },
       "artifactHash": "05d105b4e49498002d7d7ace5f13741f831e29c50fd5fddeee4b37f496d1fe15",
       "en": {
@@ -594,8 +594,8 @@
         "sha256": "5aef276729ee9aa59d03c42ac99f0b2c3f29346d22770d226cc490055ffa04be"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c25-fr-751ef680c1ad78d4.webp",
-        "sha256": "751ef680c1ad78d433bb111861ddf1c8b6cecdeff62828249b849f87ee3540c1"
+        "file": "generated-maintenance-window/maintenance_window_mw-c25-fr-f928930e493d50b8.webp",
+        "sha256": "f928930e493d50b8e331c5fd265b98e734ed72fbf72cef28a96a635aae7c7461"
       }
     },
     {
@@ -604,7 +604,7 @@
       "title": {
         "de": "Wechselschacht",
         "en": "Hot-Plug Bay",
-        "fr": "Hot-Plug Bay"
+        "fr": "Baie de branchement à chaud"
       },
       "artworkSHA256": "e775d83d06f506b70c034a1f89d883356488476fd7c3af83fe566f74e0ab6bed",
       "en": {
@@ -616,8 +616,8 @@
         "sha256": "83ae6e9af4a7784d4bd1f2b83c56393e9329cf656a83afd8dbbd93905258b68a"
       },
       "fr": {
-        "file": "generated-maintenance-window/mw_r15_hot_plug_bay-fr-b5742b478d0efa7d.webp",
-        "sha256": "b5742b478d0efa7d1df36581106ef0cb4215de6ce88c3643b4847f3d9e15561b"
+        "file": "generated-maintenance-window/mw_r15_hot_plug_bay-fr-974961f149281c16.webp",
+        "sha256": "974961f149281c16d1c11cf8b5211a2454ab98aa886b38a39981b35e856314f3"
       }
     },
     {
@@ -626,7 +626,7 @@
       "title": {
         "de": "Vorschuss",
         "en": "Front Money",
-        "fr": "Front Money"
+        "fr": "Avance de fonds"
       },
       "artifactHash": "4cc15d3cb27fb07da8780c6264a31f43d89d354dcfc30d11ac02144b3c3a9eeb",
       "en": {
@@ -638,8 +638,8 @@
         "sha256": "79354b87ff5c80d95b94270bb6e00e8fcecf14ee1b1f983c1c1ce840d8f631a2"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r21-fr-47cc3872f106ba02.webp",
-        "sha256": "47cc3872f106ba02a4494c9a1807bafb046c037bfc6ff4023156c7116295cf4e"
+        "file": "generated-maintenance-window/maintenance_window_mw-r21-fr-f292fceeca7f4041.webp",
+        "sha256": "f292fceeca7f40412b78cca5672d402f2381d636658c5eb4e593a7200dd94f45"
       }
     },
     {
@@ -648,7 +648,7 @@
       "title": {
         "de": "Stellwerk",
         "en": "Switchyard",
-        "fr": "Switchyard"
+        "fr": "Poste d’aiguillage"
       },
       "artworkSHA256": "eae6a3930ba0470888cdcb7b2bc8b4d845cd57c5a036c884bf33376b77e17cd9",
       "en": {
@@ -660,8 +660,8 @@
         "sha256": "dfdad5c5349eee44dc9850a06b3c61aa111ea665eeb86f256c07afeb36dcf5d0"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c23-fr-9dcca1c4bf5f53b1.webp",
-        "sha256": "9dcca1c4bf5f53b1a3c48b1d8c172774e868d5792572dda0a46f007f09fba0fc"
+        "file": "generated-maintenance-window/maintenance_window_mw-c23-fr-7011662de8c24d3c.webp",
+        "sha256": "7011662de8c24d3c1a67d1e2a09df24835af5b21857770e7443ff58bf611e786"
       }
     },
     {
@@ -670,7 +670,7 @@
       "title": {
         "de": "Modulwechsel",
         "en": "Module Swap",
-        "fr": "Module Swap"
+        "fr": "Échange de modules"
       },
       "artifactHash": "5c9a64ca650610cab14938355c18912ad9cebb6155b02764a4e2fea3c71f07ab",
       "en": {
@@ -682,8 +682,8 @@
         "sha256": "2f29efa46014f4299767b02e0dd1c340fd96cd620242735258e4cd9f087f4602"
       },
       "fr": {
-        "file": "generated-maintenance-window/mw_r29_module_swap-fr-ab14323735fda846.webp",
-        "sha256": "ab14323735fda846560857bddbfac1ef89c2f14fef4b30dfd9433940518be96c"
+        "file": "generated-maintenance-window/mw_r29_module_swap-fr-372ba091c547279c.webp",
+        "sha256": "372ba091c547279cfc0494463d70f516cad4c467248427db922dc2f2c10ef7b4"
       }
     },
     {
@@ -692,7 +692,7 @@
       "title": {
         "de": "Waran",
         "en": "Monitor Lizard",
-        "fr": "Monitor Lizard"
+        "fr": "Varan de surveillance"
       },
       "artifactHash": "233903958a480f3cea4a2be5fb32776d4093a497a93b3aa09eaa211fc5e3c4bd",
       "en": {
@@ -704,8 +704,8 @@
         "sha256": "53057c587ce43b9afa8b5427a377b488d18982e2005076697d336c099f4e40ce"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c13-fr-56bad3298ffbcb7c.webp",
-        "sha256": "56bad3298ffbcb7c6d4cdc1eaa9f60408812dd1ad4411266e6ae3d50e5c6a91e"
+        "file": "generated-maintenance-window/maintenance_window_mw-c13-fr-851165e32b3aeb5c.webp",
+        "sha256": "851165e32b3aeb5c7b4bc1dd043d6553808d1c717350ca439cef0f2eba05147b"
       }
     },
     {
@@ -714,7 +714,7 @@
       "title": {
         "de": "Schichtwall",
         "en": "Layered Wall",
-        "fr": "Layered Wall"
+        "fr": "Mur stratifié"
       },
       "artifactHash": "10c282601d1c1c74ada79aeb46fb321bc8a87ccb1638e1a37c39e1f22b820510",
       "en": {
@@ -726,8 +726,8 @@
         "sha256": "e28a5759838385bd5dbe5198c48f011b4a39d46ddd2affaad759e225ea7838ff"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c14-fr-38a62cb606c9eb65.webp",
-        "sha256": "38a62cb606c9eb65e4f5aed69b3f20ef8123d0190521ab2a36be50731136daf5"
+        "file": "generated-maintenance-window/maintenance_window_mw-c14-fr-0053f48a4003278e.webp",
+        "sha256": "0053f48a4003278ef71bd6b06daa671db34ec7839e2871d191d8903e5e1c4ffc"
       }
     },
     {
@@ -736,7 +736,7 @@
       "title": {
         "de": "Auf Abruf",
         "en": "On Standby",
-        "fr": "On Standby"
+        "fr": "En veille"
       },
       "artifactHash": "ea6ea03bb9dcde9fed2088533b30724cdb58979f2b09f8b413760f55bd05878b",
       "en": {
@@ -748,8 +748,8 @@
         "sha256": "20c5a957344043f10c6fa7e92ba4145f5d9f1fb366d85c49c52cf3f7639090fe"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c01-fr-507dcf74c9f57905.webp",
-        "sha256": "507dcf74c9f57905dfd0a5148b25e3f02bf1d0dcfd267aabe989e9a87e1b7b92"
+        "file": "generated-maintenance-window/maintenance_window_mw-c01-fr-7339af05f65a3680.webp",
+        "sha256": "7339af05f65a36805903404dd756e554cd9f120a4b2cf3dc09d1ead3bcc75ac6"
       }
     },
     {
@@ -758,7 +758,7 @@
       "title": {
         "de": "Altes Serverrack",
         "en": "Old Server Rack",
-        "fr": "Old Server Rack"
+        "fr": "Ancienne baie de serveurs"
       },
       "artworkSHA256": "f40d22116cec08d032fe9b222785fee622a588d34fb9953f2cece19ada96e67d",
       "en": {
@@ -770,8 +770,8 @@
         "sha256": "ca20f054dd6df7a11bd2ec136b776771c09bfdb1e69553b5837807bfda9d64ca"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c16-fr-eb3ce3cf9ecfbbe5.webp",
-        "sha256": "eb3ce3cf9ecfbbe5d75f3216e2426805c2bdb602ca50420f9dd01d583e421c38"
+        "file": "generated-maintenance-window/maintenance_window_mw-c16-fr-e27e1d78db19cc81.webp",
+        "sha256": "e27e1d78db19cc8183fa94f92e1c82576a9e4be599da233a36b0d5fa4ada3645"
       }
     },
     {
@@ -814,8 +814,8 @@
         "sha256": "f2753d2b91652f8b0de46e3d8e2a29048114ddd240bd8eaaa3744f5c564c2096"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c12-fr-212faff23e0b8a7c.webp",
-        "sha256": "212faff23e0b8a7c58c5b48248f5382c36fb12d9a99920a70360adc4859aa3e7"
+        "file": "generated-maintenance-window/maintenance_window_mw-c12-fr-2655d5acffecd2ae.webp",
+        "sha256": "2655d5acffecd2ae455c1f95afc04717a662abfe70f88a9d155122e0aed401e5"
       }
     },
     {
@@ -824,7 +824,7 @@
       "title": {
         "de": "Nachtschwalbe",
         "en": "Nightjar",
-        "fr": "Nightjar"
+        "fr": "Engoulevent"
       },
       "artworkSHA256": "332c57b47733d198fd59c89a7a58fd9a1dbd7fd56238e9342415a1a662c1d934",
       "en": {
@@ -836,8 +836,8 @@
         "sha256": "9ed83389214babed64716aaf939e07d15b0c679644f0309c17371813922d80ef"
       },
       "fr": {
-        "file": "generated-maintenance-window/mw_r04_nightjar-fr-7757332555052b96.webp",
-        "sha256": "7757332555052b963903e312f56c2ff0d0d003913f843faa2887e70132d1c88c"
+        "file": "generated-maintenance-window/mw_r04_nightjar-fr-08d65952d8c6a546.webp",
+        "sha256": "08d65952d8c6a5462dadb53f6675c55c5f4b95321009a65a44c5be597a09d2de"
       }
     },
     {
@@ -846,7 +846,7 @@
       "title": {
         "de": "Ariadnes Faden",
         "en": "Ariadne’s Thread",
-        "fr": "Ariadne’s Thread"
+        "fr": "Fil d’Ariane"
       },
       "artifactHash": "5d52a5517468a3770659ab5e51c441a6feeca4a36a534fb2ea94358e22aedaf6",
       "en": {
@@ -858,8 +858,8 @@
         "sha256": "c337899dbefb6a2908eafc45e7546bed61e3268b9ef295595736c6f265b5ed76"
       },
       "fr": {
-        "file": "generated-maintenance-window/mw_r09_tool_index-fr-c7bf939b4830453b.webp",
-        "sha256": "c7bf939b4830453bbbf2bc2e8fecc66d67d50fbc3d75d388099a6901c0426e92"
+        "file": "generated-maintenance-window/mw_r09_tool_index-fr-e0e374fc151374af.webp",
+        "sha256": "e0e374fc151374afcbb2a988ab88d413c7980e4a16ec7c18741da9b5ab651603"
       }
     },
     {
@@ -868,7 +868,7 @@
       "title": {
         "de": "Nachbild",
         "en": "Afterimage",
-        "fr": "Afterimage"
+        "fr": "Image rémanente"
       },
       "artifactHash": "859ae04b60b964ba21d7c81940d90935086db8537d8efa686cd202e2bca9ffaa",
       "en": {
@@ -880,8 +880,8 @@
         "sha256": "32e7c5613c47197d5fa1e04537fa657675015d51ee25c2d0c675dddceb1ea973"
       },
       "fr": {
-        "file": "generated-maintenance-window/mw_r10_afterimage-fr-6354723fc70e61fc.webp",
-        "sha256": "6354723fc70e61fcf4b941753d2dcf09336156658578e85b5ff95beca3d33f00"
+        "file": "generated-maintenance-window/mw_r10_afterimage-fr-c9eacc6253d89cf1.webp",
+        "sha256": "c9eacc6253d89cf121339b848721e08e92d2bed6678aa358a2d25d482d95555b"
       }
     },
     {
@@ -890,7 +890,7 @@
       "title": {
         "de": "Wir kennen deine Freunde",
         "en": "We Know Your Friends",
-        "fr": "We Know Your Friends"
+        "fr": "On connaît vos amis"
       },
       "artworkSHA256": "6d6086c98dfc69ada93b59f4b553a784efe10b530c5a597e7b1233ff1989a2dd",
       "en": {
@@ -902,8 +902,8 @@
         "sha256": "dd1f1812e704b47c4d55c3974199da3c22e83ff58b6cee6565ab611978b3cf1d"
       },
       "fr": {
-        "file": "generated-maintenance-window/mw_c30_forced_divestment-fr-3ea93b9347ec9834.webp",
-        "sha256": "3ea93b9347ec983449f191cd149f17ed5edcf7e09dd6be7bda4595c8a30bb07f"
+        "file": "generated-maintenance-window/mw_c30_forced_divestment-fr-9324f5d2e049d011.webp",
+        "sha256": "9324f5d2e049d011ee5d2e065ad4ead436e8db9e9d99047d65473c6cab94dc44"
       }
     },
     {
@@ -912,7 +912,7 @@
       "title": {
         "de": "Tiefenbohrer",
         "en": "Deep Bore",
-        "fr": "Deep Bore"
+        "fr": "Forage profond"
       },
       "artifactHash": "f488c64715cf37bf73930f2ab620f5b42a3c9a4324bf15a44146ef5bf383a4ff",
       "en": {
@@ -924,8 +924,8 @@
         "sha256": "0c8398429fb037c8c0dca65e92a14fea8a396caedbc0976e6eee44b06329542b"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r05-fr-075cb9e0dea42511.webp",
-        "sha256": "075cb9e0dea425117521caa66453c9be40b66de1517e38de26edb8b0c7620fcb"
+        "file": "generated-maintenance-window/maintenance_window_mw-r05-fr-460d9e672543ffbf.webp",
+        "sha256": "460d9e672543ffbf429256f6d98718bcd0f644cebc0b4940e63672068bda86aa"
       }
     },
     {
@@ -934,7 +934,7 @@
       "title": {
         "de": "Generalschlüssel",
         "en": "Master Key",
-        "fr": "Master Key"
+        "fr": "Clé maîtresse"
       },
       "artifactHash": "80c775550ef9bf5732f8c0d630cd742bcb73328617b8a06d2de3a30dc9b7766a",
       "en": {
@@ -946,8 +946,8 @@
         "sha256": "3e438dd9af96cc10b61c853f7adce67fd59998f9db9e7de8ab7ec38ca2512435"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r06-fr-e0fa322216d16268.webp",
-        "sha256": "e0fa322216d1626805664ab6d6b86f732709fc63e3503d58820f77603eb9fa51"
+        "file": "generated-maintenance-window/maintenance_window_mw-r06-fr-d913da3d093932f0.webp",
+        "sha256": "d913da3d093932f0312d5ccd1efb3d1783a841403229dd7724d7d43577f48a6c"
       }
     },
     {
@@ -956,7 +956,7 @@
       "title": {
         "de": "Bruchlinie",
         "en": "Faultline",
-        "fr": "Faultline"
+        "fr": "Ligne de faille"
       },
       "artworkSHA256": "af8eb9eecee89143ffad41ca6888cbaeb2a5b7ba88bddb749f5fc5168dff5e97",
       "en": {
@@ -968,8 +968,8 @@
         "sha256": "3c7483196214165ac9e64c44c9e5f90c7090736ee655464723d5fd9b4b7f7ab5"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r07-fr-0d311aa07b5c97dc.webp",
-        "sha256": "0d311aa07b5c97dce8490172c3182021b47b9dd1f075a50b0b7098d3e04d4c5a"
+        "file": "generated-maintenance-window/maintenance_window_mw-r07-fr-ab87756adb3cc2d4.webp",
+        "sha256": "ab87756adb3cc2d4b44d186e5c7ac062c319b70819424ee3b0e61f688defd13a"
       }
     },
     {
@@ -978,7 +978,7 @@
       "title": {
         "de": "An allen Fronten",
         "en": "On All Fronts",
-        "fr": "On All Fronts"
+        "fr": "Sur tous les fronts"
       },
       "artifactHash": "3332a45670c516a1862fafcef36fd657ce253ba1f87925162e729b3433f395c6",
       "en": {
@@ -990,8 +990,8 @@
         "sha256": "31d285febc78f5a56e9b9dd75166e36b5fa36c263853c540050c628bd6de6427"
       },
       "fr": {
-        "file": "generated-maintenance-window/mw_c03_network_expansion-fr-4d3b5a40f6bda621.webp",
-        "sha256": "4d3b5a40f6bda6210c8e4f8aab80278152a8b84661bd094e43791db2a336c2d9"
+        "file": "generated-maintenance-window/mw_c03_network_expansion-fr-f48dac5ad241cebd.webp",
+        "sha256": "f48dac5ad241cebd1090d7fd91c13a3ead62dc2ab5117c57331b907a064d2889"
       }
     },
     {
@@ -1012,8 +1012,8 @@
         "sha256": "0c6c0d566aa7d8302613ca73c229d40c3abf77f8fce922f5b80b6d1dc243ff04"
       },
       "fr": {
-        "file": "generated-maintenance-window/mw_r11_buffer_core-fr-68f7643d16fbd8b9.webp",
-        "sha256": "68f7643d16fbd8b9ad005830d6e4df055bd5685f9a7f375504389b090d78698a"
+        "file": "generated-maintenance-window/mw_r11_buffer_core-fr-94f7f4895098ea23.webp",
+        "sha256": "94f7f4895098ea23aaa5a879a1737317202bca2bf3cebd17fc7a1b5c2526eef9"
       }
     },
     {
@@ -1022,7 +1022,7 @@
       "title": {
         "de": "Generalüberholung",
         "en": "Overhaul",
-        "fr": "Overhaul"
+        "fr": "Révision complète"
       },
       "artifactHash": "7a0e196acdd990d2701b2c20344284d8e30fea42a2c9b4963d858d02bff845dd",
       "en": {
@@ -1034,8 +1034,8 @@
         "sha256": "98091f5c67c70d6ca2c2634ad11dc83193f7e70ed1904c4cb91240c6fee82e27"
       },
       "fr": {
-        "file": "generated-maintenance-window/mw_c29_overhaul-fr-283337f28df10338.webp",
-        "sha256": "283337f28df1033892f13cde40e71cdfb40d773d0a972ba3f5a0759f6762b1d3"
+        "file": "generated-maintenance-window/mw_c29_overhaul-fr-b0678c744cda5571.webp",
+        "sha256": "b0678c744cda5571681a21a6d2bdd20a8e4064f94bff7570f097abea3cffd11f"
       }
     },
     {
@@ -1044,7 +1044,7 @@
       "title": {
         "de": "Tausendfüßler",
         "en": "Millipede",
-        "fr": "Millipede"
+        "fr": "Mille-pattes"
       },
       "artifactHash": "c5984c34f2adc190abb53710c7058fba252aeeac5009f273a79c819fb1ec8547",
       "en": {
@@ -1056,8 +1056,8 @@
         "sha256": "be59ecea2917487651adeca7cb97107187f016ebcd3e625c1a4ffeea07c9c93e"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c15-fr-6342ef097f1f90da.webp",
-        "sha256": "6342ef097f1f90daf5b8c6c4837b2563b2c0ce29e92d645a12f3056aba50a148"
+        "file": "generated-maintenance-window/maintenance_window_mw-c15-fr-473e9ad862ca5caf.webp",
+        "sha256": "473e9ad862ca5cafc2f29f2154a67b2ebdac4761462fd416cf04a1d9d7f1c0e3"
       }
     },
     {
@@ -1078,8 +1078,8 @@
         "sha256": "7f9ac089f222daf1f59667013f133aaeebf5db8ef4b236384ce61327df59e3c2"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c18-fr-e9376aed7a1d78eb.webp",
-        "sha256": "e9376aed7a1d78eb83f1997efa7c4c107a4757805581dba72713007e593c2f00"
+        "file": "generated-maintenance-window/maintenance_window_mw-c18-fr-bd12b9f8d73b42c3.webp",
+        "sha256": "bd12b9f8d73b42c338664c753b2964b390d7b5b7f82c87f507cabc34363514a4"
       }
     },
     {
@@ -1088,7 +1088,7 @@
       "title": {
         "de": "Kalibrierstation",
         "en": "Calibration Station",
-        "fr": "Calibration Station"
+        "fr": "Poste d’étalonnage"
       },
       "artworkSHA256": "4860da05a23588ae3efe5598ba25658f6f878e01e3e798efa79750ab53d816e3",
       "en": {
@@ -1100,8 +1100,8 @@
         "sha256": "5c9440ecac89bfb6a4b1e429faf66c8df47b1e444f06c9a89a0500f442ffb284"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c24-fr-c8d7459c18cc4812.webp",
-        "sha256": "c8d7459c18cc4812cd1032a1b1ba2bc399b1aa5ee6a6e4df4b4a0c1fd07b97ff"
+        "file": "generated-maintenance-window/maintenance_window_mw-c24-fr-32aaa82cd21f74de.webp",
+        "sha256": "32aaa82cd21f74decfac2367dbb392bd36ecf5f4c4d6480fa7190169a4506bd7"
       }
     },
     {
@@ -1110,7 +1110,7 @@
       "title": {
         "de": "Flankenangriff",
         "en": "Flanking Run",
-        "fr": "Flanking Run"
+        "fr": "Piratage de flanc"
       },
       "artworkSHA256": "265f6852e5b94c41feb14a85565cc339e1bec17867d4da1def2bc0edfd98755a",
       "en": {
@@ -1122,8 +1122,8 @@
         "sha256": "dacc5f811c08234433f4cc87f990cc6e6158775cbdfc6dea764ace9098737c93"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r30-fr-9925cabccbdc370c.webp",
-        "sha256": "9925cabccbdc370c83156a26423ceb29352cd0c8f88bb392700d367abf3098cb"
+        "file": "generated-maintenance-window/maintenance_window_mw-r30-fr-828aeb9f88e9c85c.webp",
+        "sha256": "828aeb9f88e9c85cb3a6c649fd71925841aaa1a34918a592df9a768f1e273e8b"
       }
     },
     {
@@ -1132,7 +1132,7 @@
       "title": {
         "de": "Aktentresor",
         "en": "Records Vault",
-        "fr": "Records Vault"
+        "fr": "Coffre des registres"
       },
       "artworkSHA256": "a6c0e0948d2257c87cdbdb8c37b8ac0bbef2d185d1c4e76ed79b0341b7695749",
       "en": {
@@ -1144,8 +1144,8 @@
         "sha256": "f964f3a1fd3c68f5399780df3da95f6a013bd52def0474abd73720cddf33f579"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c19-fr-1106c991ec51d64a.webp",
-        "sha256": "1106c991ec51d64a3462d437820694f004652ba2a1720aadf392564fdae9cc35"
+        "file": "generated-maintenance-window/maintenance_window_mw-c19-fr-7190cc571e8f58ea.webp",
+        "sha256": "7190cc571e8f58eaf456f13f4f44925241eca66b586dcbfbfdd6074cd929951e"
       }
     },
     {
@@ -1154,7 +1154,7 @@
       "title": {
         "de": "Kaltarchiv",
         "en": "Cold Storage",
-        "fr": "Cold Storage"
+        "fr": "Stockage à froid"
       },
       "artworkSHA256": "7258faa2d22ecdd9c89fd8b8810979e3a920cb68f2f6177dba06c5e7338ce6e3",
       "en": {
@@ -1166,8 +1166,8 @@
         "sha256": "f2374df2814b558f9052ccb6de228e87036e7cb27951940c4dc686a708633e2f"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c20-fr-a43e1e8422cbf8e7.webp",
-        "sha256": "a43e1e8422cbf8e7f685d71736dea42038c46cc1913181a04bef7bc5ec5ef2a1"
+        "file": "generated-maintenance-window/maintenance_window_mw-c20-fr-d140ab89ac329b96.webp",
+        "sha256": "d140ab89ac329b96f68837b74ee728c8b3f1fbdb05f7df346060f330d160e2e1"
       }
     },
     {
@@ -1176,7 +1176,7 @@
       "title": {
         "de": "Notfallwagen",
         "en": "Crash Cart",
-        "fr": "Crash Cart"
+        "fr": "Chariot de réanimation"
       },
       "artifactHash": "fe19ac18fc7e37746a59d7587c8fc1d630b206de4f4a986a12d14106741d065a",
       "en": {
@@ -1188,8 +1188,8 @@
         "sha256": "837bad98367ddf1bcdb9e6b0c9641132db9c5bce8bcbef3904659baefd176cc9"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r13-fr-7f2ed778f3957b00.webp",
-        "sha256": "7f2ed778f3957b00175a8dd1c294d5729695a25c4c3c670bf3b56b2823efa9d6"
+        "file": "generated-maintenance-window/maintenance_window_mw-r13-fr-60dc299ea5310bf9.webp",
+        "sha256": "60dc299ea5310bf976592e90568d08f7bc20322ceffa8970283a1bef262e91a6"
       }
     },
     {
@@ -1198,7 +1198,7 @@
       "title": {
         "de": "Boxenteam",
         "en": "Pit Crew",
-        "fr": "Pit Crew"
+        "fr": "Équipe des stands"
       },
       "artifactHash": "04cd03cfb5f5a72f0ca5588fbf8a9a8ddad62a509ed107bc0e0e7b64b1ceffd2",
       "en": {
@@ -1210,8 +1210,8 @@
         "sha256": "51968458cb64da4d6e14d935258889ffb0b7e4dff04060c450e2221393754e11"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r20-fr-5eb8ebe599a5eb7c.webp",
-        "sha256": "5eb8ebe599a5eb7cd46ea4819f92415b129566da2461babe4c42449650efabe2"
+        "file": "generated-maintenance-window/maintenance_window_mw-r20-fr-8e5b14fcb481f224.webp",
+        "sha256": "8e5b14fcb481f2242763bd1645a7be5e9fff7d8d28ace262bb3af6120d03a6a5"
       }
     },
     {
@@ -1220,7 +1220,7 @@
       "title": {
         "de": "Du warst nie hier",
         "en": "You Were Never Here",
-        "fr": "You Were Never Here"
+        "fr": "Vous n’avez jamais été ici"
       },
       "artworkSHA256": "eb89c7bfa2b21d8e6d40d176dc31d3b7461935b50b7163e4b80510818d2d39af",
       "en": {
@@ -1232,8 +1232,8 @@
         "sha256": "1e8ad86040488e30a1e0fce3a5e6a989c5fc97fcbfc8265a7c734cbe71c4f025"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r22-fr-6c69018291ce3109.webp",
-        "sha256": "6c69018291ce31098150e10a5a76bfb3b5e5f0e56b5b20da6ca2205446ffdf82"
+        "file": "generated-maintenance-window/maintenance_window_mw-r22-fr-6d45dfdb0cd8273f.webp",
+        "sha256": "6d45dfdb0cd8273f85e53e68010294fad254a8a53535e6e44e57c5f3c0bec410"
       }
     },
     {
@@ -1242,7 +1242,7 @@
       "title": {
         "de": "Lichtbogenlampe",
         "en": "Arc Lamp",
-        "fr": "Arc Lamp"
+        "fr": "Lampe à arc"
       },
       "artifactHash": "3fa3911cc477ac67dfd56ad89ab19f82c25ee611dbeae84a568f8dfe07e32b67",
       "en": {
@@ -1254,8 +1254,8 @@
         "sha256": "9712f0a9120a33d75a183be82b23aa2bc8b4f9ae9d15e78acf724d805a8f87df"
       },
       "fr": {
-        "file": "generated-maintenance-window/mw_r08_arc_lamp-fr-46e130fb140d0e15.webp",
-        "sha256": "46e130fb140d0e155f40feab2193186c04a2c4272008ff36cdfd9af564e472ed"
+        "file": "generated-maintenance-window/mw_r08_arc_lamp-fr-6693688fc11b438e.webp",
+        "sha256": "6693688fc11b438e3a88775374e63ece8047bfe34aeb80cb4263cd3d390b2773"
       }
     },
     {
@@ -1264,7 +1264,7 @@
       "title": {
         "de": "Querverdrahtung",
         "en": "Crosswire",
-        "fr": "Crosswire"
+        "fr": "Fils croisés"
       },
       "artifactHash": "e2d04a3a9f9b54ed781a9d55499454d7ad2a03c46d1b125d61f9a5c0d23478a4",
       "en": {
@@ -1276,8 +1276,8 @@
         "sha256": "2bfe84e73f24e9ba7ed304026f4c9964f31329a4b2feae7f090c017171533a66"
       },
       "fr": {
-        "file": "generated-maintenance-window/mw_r23_crosswire-fr-6bd4d5913015b1ff.webp",
-        "sha256": "6bd4d5913015b1ff840553d052472898e456c8760e80b1bcc26a269fccd665c1"
+        "file": "generated-maintenance-window/mw_r23_crosswire-fr-a05f2843d5f0f16e.webp",
+        "sha256": "a05f2843d5f0f16ecd433b06a57f18bfd920be9e2d90df61fed7c3b5cda71635"
       }
     },
     {
@@ -1286,7 +1286,7 @@
       "title": {
         "de": "Auszahlung",
         "en": "Cashout",
-        "fr": "Cashout"
+        "fr": "Encaissement"
       },
       "artworkSHA256": "2c100f4269a4ec7e8772d43c0cd68fc7dac5203f61c93d9a273540f414721a94",
       "en": {
@@ -1298,8 +1298,8 @@
         "sha256": "8d8903568b82fa96dc8a7db8ce16ff9624e471f96c2de8ec2cfbb1963905af55"
       },
       "fr": {
-        "file": "generated-maintenance-window/mw_r24_cashout-fr-ffeddbbbbd26f52d.webp",
-        "sha256": "ffeddbbbbd26f52d3d6c10b76a113dab98079aeaf24620ff8285b116ee67e135"
+        "file": "generated-maintenance-window/mw_r24_cashout-fr-92c90b375defccaa.webp",
+        "sha256": "92c90b375defccaa719f465c0762acbb6cbc567edc3a8966da2bd9159c237cc5"
       }
     },
     {
@@ -1308,7 +1308,7 @@
       "title": {
         "de": "Nur noch eine Datei",
         "en": "Just One More File",
-        "fr": "Just One More File"
+        "fr": "Encore un dossier"
       },
       "artifactHash": "49e90720ee288a2232f0f8a2c688ecf10264a6f9fc730c2ac6d11428110f6ff8",
       "en": {
@@ -1320,8 +1320,8 @@
         "sha256": "759f82f1da6cf9d128490b1234ee26be8066d14ab4d044de24644639fb2ef43b"
       },
       "fr": {
-        "file": "generated-maintenance-window/mw_r28_data_sampling-fr-e87b8b0dd4c7905a.webp",
-        "sha256": "e87b8b0dd4c7905a8f90a43ee28ed4d4abec1cd1450e57efedb9a7f754bad1fc"
+        "file": "generated-maintenance-window/mw_r28_data_sampling-fr-32ea8c5cbdd9e4d2.webp",
+        "sha256": "32ea8c5cbdd9e4d2fa87b9f1a3df431884992282532f744a786dfcda0f027490"
       }
     },
     {
@@ -1330,7 +1330,7 @@
       "title": {
         "de": "Tessa Ried, Disposition",
         "en": "Tessa Ried, Dispatch",
-        "fr": "Tessa Ried, Dispatch"
+        "fr": "Tessa Ried, régulatrice"
       },
       "artworkSHA256": "1b166046ce8616fe23f1dc3e407efd9b0a1164a3ec61e513df4369d603148432",
       "en": {
@@ -1342,8 +1342,8 @@
         "sha256": "1e7ac4ec10c30947d578191e1fca8521dfe9ea6dcf75c34f84733bb8ec348d44"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c31-fr-eeaab7bfb2d0aa86.webp",
-        "sha256": "eeaab7bfb2d0aa86eb7e6f3db86d30a58582afe1fc6ad5d86c47267428e828f5"
+        "file": "generated-maintenance-window/maintenance_window_mw-c31-fr-f73ea5bd5ada69ab.webp",
+        "sha256": "f73ea5bd5ada69abd53426285a4125c051ceeeb918a75ea686cf66f32d95be1f"
       }
     },
     {
@@ -1352,7 +1352,7 @@
       "title": {
         "de": "Einmal durchwischen",
         "en": "A Clean Sweep",
-        "fr": "A Clean Sweep"
+        "fr": "Grand nettoyage"
       },
       "artworkSHA256": "098cba8131bff9f0c889e7e0630fc897131694630966aed94bccae003d8ec9bb",
       "en": {
@@ -1364,8 +1364,8 @@
         "sha256": "799c1e502d34fb03dcf66352fbf66913b103a29061f6f25c4e8b9332215cf6cf"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c32-fr-b848b3c2177dfe6c.webp",
-        "sha256": "b848b3c2177dfe6cdb67c90b8095a3bfc681c753e1759afee196567fee5c4900"
+        "file": "generated-maintenance-window/maintenance_window_mw-c32-fr-4ee9dfb9d5914f44.webp",
+        "sha256": "4ee9dfb9d5914f4491c64b43520cedded68d56de2921f9013c73e14b2d21ba96"
       }
     },
     {
@@ -1374,7 +1374,7 @@
       "title": {
         "de": "In dieser Reihenfolge",
         "en": "In This Order",
-        "fr": "In This Order"
+        "fr": "Dans cet ordre"
       },
       "artifactHash": "02629ec19cd6f4325dbd29f18879bb3820f6ad4569e36910608e6500818d6c2a",
       "en": {
@@ -1386,8 +1386,8 @@
         "sha256": "0d6ee7fadc1bc8e070811339a9b0e52d67849461a414eecf8923c9000684bd9a"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r31-fr-59bcae9ba0a2c682.webp",
-        "sha256": "59bcae9ba0a2c6821083f32c3e231bd0345e07d1b723616e501056d4eb49a9c8"
+        "file": "generated-maintenance-window/maintenance_window_mw-r31-fr-93b90c4a4fa124e3.webp",
+        "sha256": "93b90c4a4fa124e3052e5d2d8b88749907a5474052e52fc416900f77135ac3be"
       }
     },
     {
@@ -1396,7 +1396,7 @@
       "title": {
         "de": "Narkose",
         "en": "Narcosis",
-        "fr": "Narcosis"
+        "fr": "Narcose"
       },
       "artifactHash": "5817bb57cc3a4e27a9d08516e16b49110b62ba8faf1cb4c46514221e4a4edf16",
       "en": {
@@ -1408,8 +1408,8 @@
         "sha256": "4247e8f5bbb32b9fdcaef3709e877e644d734c34e1c06ee66c1064d817fb9fbc"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r32-fr-695dce02d2bb4c97.webp",
-        "sha256": "695dce02d2bb4c977193a0af68c77b9e4cba15c265dfc75d76efde6ff23b22ac"
+        "file": "generated-maintenance-window/maintenance_window_mw-r32-fr-5c819c2ab5c8be7f.webp",
+        "sha256": "5c819c2ab5c8be7ff48aef1c9b892255623f0ae7fa3b2511f0f67d9126e9c59a"
       }
     },
     {
@@ -1418,7 +1418,7 @@
       "title": {
         "de": "Störenfried",
         "en": "Troublemaker",
-        "fr": "Troublemaker"
+        "fr": "Fauteur de troubles"
       },
       "artifactHash": "c2641cbea5b62f6fad91d1e50eeecfb3d116a2f74ed4c581fa2a3bac8ae0d67f",
       "en": {
@@ -1430,8 +1430,8 @@
         "sha256": "0932ddb61ea807d2009b2d8c961918a86add6969249beb4db0251ae3caec6fac"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r33-fr-9fd39287fc0dd07b.webp",
-        "sha256": "9fd39287fc0dd07b3ac3bffc002ff4999fbad281c89fbd8af0f70c9d7cf35340"
+        "file": "generated-maintenance-window/maintenance_window_mw-r33-fr-baf2339815d67c3b.webp",
+        "sha256": "baf2339815d67c3b5c6b8e7f80affa240cfbea67646cadde2179c390864eb237"
       }
     },
     {
@@ -1440,7 +1440,7 @@
       "title": {
         "de": "Der nächste Großauftrag",
         "en": "The Next Big Contract",
-        "fr": "The Next Big Contract"
+        "fr": "Le prochain gros contrat"
       },
       "artifactHash": "98b0b19670f54d2f50541abcec52091987adeacc9207881c0e6907fcdec4b16e",
       "en": {
@@ -1452,8 +1452,8 @@
         "sha256": "4b0e76ff78de09ebd950d197dd62bab297dbebbab50973ffd63d4383623e3efd"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c33-fr-8b9b69f2af97c9ea.webp",
-        "sha256": "8b9b69f2af97c9ea7f9eeff07b245e085a7a3e2228ada50739075ca0aeb023bb"
+        "file": "generated-maintenance-window/maintenance_window_mw-c33-fr-d733419b5233cf99.webp",
+        "sha256": "d733419b5233cf99e8d7c6ebf80c48c148adf1898e0c076c6eac18720feeaf22"
       }
     },
     {
@@ -1462,7 +1462,7 @@
       "title": {
         "de": "Briefkasten Null",
         "en": "Mailbox Zero",
-        "fr": "Mailbox Zero"
+        "fr": "Boîte de réception zéro"
       },
       "artworkSHA256": "18258591b8619393d7d448d47c9b259a32e74777b8a16f26b110fdd6ae581d72",
       "en": {
@@ -1474,8 +1474,8 @@
         "sha256": "c1a547cc772b9d83b92b27954eb1a965fbadb2f9e6e7659015912ee8e91c241e"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r34-fr-0285c00b3614ee94.webp",
-        "sha256": "0285c00b3614ee944e429de6ecc5578828a3962ffee94437b79b2c8f3efbc526"
+        "file": "generated-maintenance-window/maintenance_window_mw-r34-fr-8495dd1c14c7710a.webp",
+        "sha256": "8495dd1c14c7710a632f2f47592ce6d6bb3a64cf5ddb26a9a9895574181a3c00"
       }
     },
     {
@@ -1484,7 +1484,7 @@
       "title": {
         "de": "Sicherheit zahlt sich aus",
         "en": "Security Pays",
-        "fr": "Security Pays"
+        "fr": "La sécurité rapporte"
       },
       "artworkSHA256": "d61c3e9eec91cc2fc7be8538f4968254c66abb43ce5922fcde9caf0a22f8e443",
       "en": {
@@ -1496,8 +1496,8 @@
         "sha256": "1c4ba2d47347dfec159f301178316976e68620461fe08d9f4e18149af4b8e507"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c34-fr-52259019c7378445.webp",
-        "sha256": "52259019c737844577b981608a1e1d77acbd897cb273dbfbdda0651b44b7daf1"
+        "file": "generated-maintenance-window/maintenance_window_mw-c34-fr-83610c370b6c4b03.webp",
+        "sha256": "83610c370b6c4b0332e65c3d677a23b67e75ea9de88d0ddf509aa02278d6d974"
       }
     },
     {
@@ -1518,8 +1518,8 @@
         "sha256": "9f034081926cd91d86b4b72e00419e58e696f09c012ebe772199a1eec61bd155"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c35-fr-93cdd8579796c81a.webp",
-        "sha256": "93cdd8579796c81adcaec1c3a6ddfb755a1d4cd12f4519b4514f08903d89e61b"
+        "file": "generated-maintenance-window/maintenance_window_mw-c35-fr-8481025f7a79ec15.webp",
+        "sha256": "8481025f7a79ec15eb4db65da33122d75da858c4f9d2c7840c1cfaaac87ba47c"
       }
     },
     {
@@ -1528,7 +1528,7 @@
       "title": {
         "de": "Bis es raucht",
         "en": "Until It Smokes",
-        "fr": "Until It Smokes"
+        "fr": "Jusqu’à la fumée"
       },
       "artifactHash": "64e704b8253346737423d4b3c84fd7b67bf0679569e9b9d0c7d9dd9011070559",
       "en": {
@@ -1540,8 +1540,8 @@
         "sha256": "205e8261770582359441454b0b912d7fc5aee8e9325f2a58aab90b40864c42af"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r35-fr-c2ced93fe8cf0255.webp",
-        "sha256": "c2ced93fe8cf0255f2be6f48a144cdaaeb15bfdb4850d9263cf8850b0bb25393"
+        "file": "generated-maintenance-window/maintenance_window_mw-r35-fr-d9d00be0239e6053.webp",
+        "sha256": "d9d00be0239e605374657199dc39c4fa5dcecd0f7ac3cd81315a5464481531c4"
       }
     },
     {
@@ -1550,7 +1550,7 @@
       "title": {
         "de": "Falsch zugestellt",
         "en": "Wrong Address",
-        "fr": "Wrong Address"
+        "fr": "Erreur d’adresse"
       },
       "artworkSHA256": "dbf77df9f2481d4adf23d6ac40bd569f12a69c1c820f7f51b763065101d87aad",
       "en": {
@@ -1562,8 +1562,8 @@
         "sha256": "37b8e7c0ea0d9706ca05dc0fe62160847610d47cdaa631f305ce12c5e31b86c0"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r36-fr-fa66ea7596dbc28d.webp",
-        "sha256": "fa66ea7596dbc28d219a0666440ae8b9fd169b5f16b24b2f8cc77b68ee6dd550"
+        "file": "generated-maintenance-window/maintenance_window_mw-r36-fr-687f2a9b7038228e.webp",
+        "sha256": "687f2a9b7038228efd0a6f5fc7941953d36af58cfec022018a9bae954857d250"
       }
     },
     {
@@ -1572,7 +1572,7 @@
       "title": {
         "de": "Wieder am Netz",
         "en": "Back Online",
-        "fr": "Back Online"
+        "fr": "De nouveau en ligne"
       },
       "artworkSHA256": "1223d27c29b2c8f5aece25556ba1685b1fbf53ae8a64dfdcc1f1e13fe279cfa4",
       "en": {
@@ -1584,8 +1584,8 @@
         "sha256": "b89a61c4a9eb5eba691fc9ddda7f3b91633a6d44dbc7c72c28e6bfcce129950e"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r37-fr-1c533bd42f79124c.webp",
-        "sha256": "1c533bd42f79124c4d02c60984c2aecfbf3f6dee305b99cf2987cf34e92ffc3f"
+        "file": "generated-maintenance-window/maintenance_window_mw-r37-fr-719bf315fe317e5f.webp",
+        "sha256": "719bf315fe317e5ff0fc82f61bc849903bda0205e6b63c57deb5296b956afb72"
       }
     },
     {
@@ -1594,7 +1594,7 @@
       "title": {
         "de": "Nemesis-Abwehrzentrale",
         "en": "Nemesis Defense Center",
-        "fr": "Nemesis Defense Center"
+        "fr": "Centre de défense Némésis"
       },
       "artworkSHA256": "eda7bb2183f4bd936e3aa8153b13ecbe3aae2e5cd7104139d63742b476536490",
       "en": {
@@ -1606,8 +1606,8 @@
         "sha256": "7815694f197f3163938559cb5f9da0bb422f9b6195e411f4097e9386340ffec7"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c36-fr-df83a16160b9341d.webp",
-        "sha256": "df83a16160b9341dce5a99c08da31eece16f7292b18840c955e127e87d6bce50"
+        "file": "generated-maintenance-window/maintenance_window_mw-c36-fr-afafb1ca9495b0f5.webp",
+        "sha256": "afafb1ca9495b0f5f239216739d5e8a1ba51a34f2c87751aac4d8d0092e7d1ff"
       }
     },
     {
@@ -1616,7 +1616,7 @@
       "title": {
         "de": "In einem Aufwasch",
         "en": "While We're at It",
-        "fr": "While We're at It"
+        "fr": "Tant qu’on y est"
       },
       "artworkSHA256": "de2b53a6327a4ffca4eba35d715828ff5c33829fc82a209579d01d0f9bf3c743",
       "en": {
@@ -1628,8 +1628,8 @@
         "sha256": "ca4ceaa228934d3fac00a0219fddc79c9306b5994d62e90ebb5c3db7c8ecc8bd"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c37-fr-8ac7a0cb760f5fd9.webp",
-        "sha256": "8ac7a0cb760f5fd971701df8962f1b937b18fda90bcf4aa4fa57b25e37d7abc6"
+        "file": "generated-maintenance-window/maintenance_window_mw-c37-fr-a494e028c5b47ad6.webp",
+        "sha256": "a494e028c5b47ad6a3dffba257002b350ba84c2dc21808ce2b1d5ee5c97829c2"
       }
     },
     {
@@ -1638,7 +1638,7 @@
       "title": {
         "de": "Bauplan nach Maß",
         "en": "Made-to-Measure Blueprint",
-        "fr": "Made-to-Measure Blueprint"
+        "fr": "Plan sur mesure"
       },
       "artifactHash": "168def6d7193b91d311054b88d10ed005f1b3413656fc9c3c0cf382e36adc2ea",
       "en": {
@@ -1650,8 +1650,8 @@
         "sha256": "9c6454dcd416b77cf530f29dc2172f166a7809d3275346986b0138ef7df1e7cc"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c38-fr-bd0a9ee1bfc0d90e.webp",
-        "sha256": "bd0a9ee1bfc0d90e8d9e8a7b8eeef4db3da1ff921af297cd1c6287d477284dc1"
+        "file": "generated-maintenance-window/maintenance_window_mw-c38-fr-5546df669a3807a9.webp",
+        "sha256": "5546df669a3807a929e2b95eecc81660d6511360dad33a0bb4a78eeb350237d0"
       }
     },
     {
@@ -1660,7 +1660,7 @@
       "title": {
         "de": "Die Wände haben Ohren",
         "en": "The Walls Have Ears",
-        "fr": "The Walls Have Ears"
+        "fr": "Les murs ont des oreilles"
       },
       "artworkSHA256": "024d0d1fa55fd18e1bcddedd46def401158c0bb6e2157d08268af439380932e9",
       "en": {
@@ -1672,8 +1672,8 @@
         "sha256": "6b5784e5ab755dfd18b70aaf4f3c126779920f58b93629389a43426d9d15c255"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r38-fr-120f9527635820e2.webp",
-        "sha256": "120f9527635820e2a63a538b8d9e937777ed63d00a24012faf6e0e4078924a43"
+        "file": "generated-maintenance-window/maintenance_window_mw-r38-fr-c0d7ebe9edd7b187.webp",
+        "sha256": "c0d7ebe9edd7b1879ae1b2cbd2be29649e5db17426f591489b51af2f90576afa"
       }
     },
     {
@@ -1694,8 +1694,8 @@
         "sha256": "1d5f343fa25121de7ceccd0daa05ef4129581dddd20c9e462fb3ffa7c88d0474"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c39-fr-8aa8cb0c0488f55c.webp",
-        "sha256": "8aa8cb0c0488f55c63e013ce934c52273885dbf55959dc35931ea9f2ccc96eba"
+        "file": "generated-maintenance-window/maintenance_window_mw-c39-fr-ec66b4d525fd9750.webp",
+        "sha256": "ec66b4d525fd97509f75cb396c551f23e5dcced0db5c67b2c762d5a0bb6c35c1"
       }
     },
     {
@@ -1704,7 +1704,7 @@
       "title": {
         "de": "Hinterausgang",
         "en": "Back Exit",
-        "fr": "Back Exit"
+        "fr": "Sortie de service"
       },
       "artifactHash": "e51ab26ca9a853df1defe64552d0213c1d4a8f91514de698f5cd6452fe00ceac",
       "en": {
@@ -1716,8 +1716,8 @@
         "sha256": "a934c4e8528fad31b1dd616f6dc7a3983d1e54cc3b56bb32d984c3b32d6177ea"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c40-fr-691d486901a80fd1.webp",
-        "sha256": "691d486901a80fd14bf1cd9f31b7ad99ad1a03a89f550823c5652dccc0aca036"
+        "file": "generated-maintenance-window/maintenance_window_mw-c40-fr-29b780d52b70d863.webp",
+        "sha256": "29b780d52b70d863b890475bc035f23370cd9bfbf3f9f94bd1ac77b3fe88c4f0"
       }
     },
     {
@@ -1738,8 +1738,8 @@
         "sha256": "0d6b924505527d800e02fb2f1d75caddb96409f960c954d07460217a039220b8"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r39-fr-f8847eb2b34679df.webp",
-        "sha256": "f8847eb2b34679df1f59a05c4d06cfa1ee42d8c980a616db4cf5c2783b642a81"
+        "file": "generated-maintenance-window/maintenance_window_mw-r39-fr-fed70a5ca42ca63f.webp",
+        "sha256": "fed70a5ca42ca63ffbea84f9df4bb89e09c6171f3aeb1857680fc10c89a8000c"
       }
     },
     {
@@ -1748,7 +1748,7 @@
       "title": {
         "de": "Betrieb auf Verschleiß",
         "en": "Running on Borrowed Time",
-        "fr": "Running on Borrowed Time"
+        "fr": "En sursis"
       },
       "artifactHash": "02c995a27f2db6fbefeb4e9e30919ff9a5c874da08232d4a40064645f855aeca",
       "en": {
@@ -1760,8 +1760,8 @@
         "sha256": "0a418dae315a7e1d35ac2d1a3b852ac4a5ce48143e268d09b358c87bafdab538"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c41-fr-07d3f67ee11eba68.webp",
-        "sha256": "07d3f67ee11eba689b7e19c1270ea8c88ca0fe5f1d378bdb8685fad83ded452a"
+        "file": "generated-maintenance-window/maintenance_window_mw-c41-fr-e3c9e7583bf5c151.webp",
+        "sha256": "e3c9e7583bf5c151263dd840eaceac55f0ecffff576d2419fa43c0fa01f41ee2"
       }
     },
     {
@@ -1770,7 +1770,7 @@
       "title": {
         "de": "Spundwand",
         "en": "Sheet Pile",
-        "fr": "Sheet Pile"
+        "fr": "Palplanche"
       },
       "artifactHash": "a515b0b59f74344f5bd741cf788e3bdd9f5c742f2dd686a8a03d70fb95269cca",
       "en": {
@@ -1782,8 +1782,8 @@
         "sha256": "643e68e822df1d1428b525a9c700aa890a1a9bd95d921aa2d53e5aa74691b3e2"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c42-fr-9aff5299b6284839.webp",
-        "sha256": "9aff5299b62848395a01c786a24b0242aca28906bdbd89c4afe3f9fdb7f57bd3"
+        "file": "generated-maintenance-window/maintenance_window_mw-c42-fr-e16173a3434ae3d2.webp",
+        "sha256": "e16173a3434ae3d26f6c4fa6641c91a10e2c344008d4a98c47e312c255c360ab"
       }
     },
     {
@@ -1792,7 +1792,7 @@
       "title": {
         "de": "Der Zöllner",
         "en": "The Tollkeeper",
-        "fr": "The Tollkeeper"
+        "fr": "Le Gardien du péage"
       },
       "artifactHash": "5bc33e6430e3800f5086f0fd95e224f778ae1fde8bdb9232dc4b8a7817f107d6",
       "en": {
@@ -1804,8 +1804,8 @@
         "sha256": "d970c997352048bfc5d9308d07684948404ccb0ef6eceb9dfb0929f0e98f3b43"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c43-fr-98d9d217f8416293.webp",
-        "sha256": "98d9d217f84162930979d964eb4ffd9cd01959a0aa6ff05b34d86d292bbb8aba"
+        "file": "generated-maintenance-window/maintenance_window_mw-c43-fr-1975b9a5eeb68df6.webp",
+        "sha256": "1975b9a5eeb68df62f48e52291d9e81644171ebf6584e2376f5fab9b27936f23"
       }
     },
     {
@@ -1814,7 +1814,7 @@
       "title": {
         "de": "Sanduhr",
         "en": "Hourglass",
-        "fr": "Hourglass"
+        "fr": "Sablier"
       },
       "artworkSHA256": "c456a306b3726789bbf859403f4b9e5e0d2f4ba9224608d09bb068448330ab24",
       "en": {
@@ -1826,8 +1826,8 @@
         "sha256": "a76ccc5ae9e600076f3b6abeeeb5f324cfc612da045167321b5b190c46784d39"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c44-fr-5365fb9b3dffc1f2.webp",
-        "sha256": "5365fb9b3dffc1f2f6ba8e1689c2584d786e17f4c084a0af1f1a3827edbc48b8"
+        "file": "generated-maintenance-window/maintenance_window_mw-c44-fr-5078b7de7b8195b8.webp",
+        "sha256": "5078b7de7b8195b877aed37db51d4cde02875e366dc97a9ba4711ae6b03dacf9"
       }
     },
     {
@@ -1836,7 +1836,7 @@
       "title": {
         "de": "Rechenzeit zu vermieten",
         "en": "Cycles for Lease",
-        "fr": "Cycles for Lease"
+        "fr": "Cycles à louer"
       },
       "artworkSHA256": "75e874661558d75d1cc410278beaecee15020fb0cf9a13260f02eee7a5e15aa3",
       "en": {
@@ -1848,8 +1848,8 @@
         "sha256": "3d7c359f8fd9ecdb65d8bae2dfcc43bd0c4d4b1dc6529bb37eb7f0436e49441c"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c45-fr-9d6522e1b3f080d4.webp",
-        "sha256": "9d6522e1b3f080d43c5f90d3aba126d4bd1d25f9672325e585581dd734959e5c"
+        "file": "generated-maintenance-window/maintenance_window_mw-c45-fr-da642d6f004d2203.webp",
+        "sha256": "da642d6f004d22036ce43e625788cb8ba50ae16043ac0dcf5cc2d88396ebc422"
       }
     },
     {
@@ -1858,7 +1858,7 @@
       "title": {
         "de": "Bauhof Sieben",
         "en": "Assembly Yard Seven",
-        "fr": "Assembly Yard Seven"
+        "fr": "Chantier d’assemblage numéro sept"
       },
       "artifactHash": "d33ccc56eaac0663b1c943fb89d56620e4d6f14125202436e63c83fe53281d5d",
       "en": {
@@ -1870,8 +1870,8 @@
         "sha256": "aec4ce960cec9cea2830a0ea3dfff55155b80b579517688390056c4db45aa3a0"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c46-fr-a0bac214121f26fa.webp",
-        "sha256": "a0bac214121f26fae9c4be89bd9ef51ae5879ff101224cac75e46ec720d80b7d"
+        "file": "generated-maintenance-window/maintenance_window_mw-c46-fr-be6d2c08dfcbce83.webp",
+        "sha256": "be6d2c08dfcbce8364cbbd73d8baf0428c693d7654b9b9e49007690fb549df38"
       }
     },
     {
@@ -1880,7 +1880,7 @@
       "title": {
         "de": "Mara Voss, Außendienst",
         "en": "Mara Voss, Field Service",
-        "fr": "Mara Voss, Field Service"
+        "fr": "Mara Voss, technicienne de terrain"
       },
       "artworkSHA256": "1b4685749133a3e2a16dd775d499e13a524c9848d0260dd9bb900ef606f24f98",
       "en": {
@@ -1892,8 +1892,8 @@
         "sha256": "957b10ad65df86b24857fb282bb5bbbca7b9ef53940b5dc30c31ca5e71574088"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c47-fr-4cf701ef49221379.webp",
-        "sha256": "4cf701ef49221379d869a574e535e5633196d82157872c3c2c00c66d63d0b41e"
+        "file": "generated-maintenance-window/maintenance_window_mw-c47-fr-52431bb81e6a13dd.webp",
+        "sha256": "52431bb81e6a13ddee0f139c5311819b49e31b65d734730660e2adb10c57ef0b"
       }
     },
     {
@@ -1902,7 +1902,7 @@
       "title": {
         "de": "Kreuzkupplung",
         "en": "Cross Coupling",
-        "fr": "Cross Coupling"
+        "fr": "Couplage croisé"
       },
       "artworkSHA256": "d15d48f1b1c4b2c84bcb2f16054111383b7896b4b78e1cf4619ea54e129024fb",
       "en": {
@@ -1914,8 +1914,8 @@
         "sha256": "ed3f2d585a6b7ec5c29d84b1863f26bdab749519f03dfe646284e5c7dc1a317a"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c48-fr-5ec56dd080f731d2.webp",
-        "sha256": "5ec56dd080f731d26ca43a906c5e2b5feb2e1190a109c5eff09076e21b0a1b10"
+        "file": "generated-maintenance-window/maintenance_window_mw-c48-fr-ab2640b3d1ae65c8.webp",
+        "sha256": "ab2640b3d1ae65c868910eb342451b5c34b45e4bcf91a903a376e0db9f677f98"
       }
     },
     {
@@ -1924,7 +1924,7 @@
       "title": {
         "de": "Brechstange",
         "en": "Crowbar",
-        "fr": "Crowbar"
+        "fr": "Pied-de-biche"
       },
       "artifactHash": "8ed4f8d9f2ef55cfd515d42a28da14b348401fe9c3553631359ecba12db082df",
       "en": {
@@ -1936,8 +1936,8 @@
         "sha256": "7ca122af866e766c1c6474e48372f7f2173d0d7fef79281f9fc95ba5c563ee49"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r40-fr-27e7a6dd61eb6541.webp",
-        "sha256": "27e7a6dd61eb6541b7623934c81e8b699f45d7cfcc17d07ca3197d89dc3e26a0"
+        "file": "generated-maintenance-window/maintenance_window_mw-r40-fr-edf90490caf7c5a3.webp",
+        "sha256": "edf90490caf7c5a335bf64cd982f91981fbcbda1958050eb2a594f8bf08b3de9"
       }
     },
     {
@@ -1946,7 +1946,7 @@
       "title": {
         "de": "Stimmgabel",
         "en": "Tuning Fork",
-        "fr": "Tuning Fork"
+        "fr": "Diapason"
       },
       "artifactHash": "fbe46d44c3e55ffff81c0da79fb572e2afee279e5d3f292cb7ccb7795c845b1c",
       "en": {
@@ -1958,8 +1958,8 @@
         "sha256": "07f094068a530654bbfcaefeaad26cc7b70fb096da6755d6957c6387c8c65a6e"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r41-fr-a01a2da48b1dad78.webp",
-        "sha256": "a01a2da48b1dad784b0bf47457d0a37a86779b35d000c06c825f6b3fa838e805"
+        "file": "generated-maintenance-window/maintenance_window_mw-r41-fr-c7356ab6516a4cf5.webp",
+        "sha256": "c7356ab6516a4cf5d77252e3f5039d23adc6d10f20c2f781818a7938b682e8d3"
       }
     },
     {
@@ -1968,7 +1968,7 @@
       "title": {
         "de": "Leibwächter",
         "en": "Bodyguard",
-        "fr": "Bodyguard"
+        "fr": "Garde du corps"
       },
       "artworkSHA256": "78077687b00ffd638dc0c34381168c87a0cdc19af3d06d618812c9931df8871e",
       "en": {
@@ -1980,8 +1980,8 @@
         "sha256": "2227ad51da72e8e1a119e381c1f5ff51ac9a6039bc0f00f14ab83097cdbf5d61"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r42-fr-c2b942e7c54cbda1.webp",
-        "sha256": "c2b942e7c54cbda17ae6d84204a092a50aa557d15482fd982147820fa68d234b"
+        "file": "generated-maintenance-window/maintenance_window_mw-r42-fr-4a99ad9ca4d73385.webp",
+        "sha256": "4a99ad9ca4d733854157778ccd77f4f4ca0d6310eb6a59bd98cbd01a7b926ac8"
       }
     },
     {
@@ -1990,7 +1990,7 @@
       "title": {
         "de": "Dr. Keens Diagnose",
         "en": "Dr. Keen's Diagnosis",
-        "fr": "Dr. Keen's Diagnosis"
+        "fr": "Diagnostic du Dr Keen"
       },
       "artworkSHA256": "c202738679d8065b2dcab2d0803836b40a989ae0966a3c13f3f4e6f71c3a444a",
       "en": {
@@ -2002,8 +2002,8 @@
         "sha256": "52040dd63cdfb67bec51ce408589a7a1983e689f3986d8c889d4a08eea23023d"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r43-fr-695efbc8a50a6d00.webp",
-        "sha256": "695efbc8a50a6d000e1681396750f3d91a85137b0c0f8443460ca75297eddcbb"
+        "file": "generated-maintenance-window/maintenance_window_mw-r43-fr-93d1b7de15195bc7.webp",
+        "sha256": "93d1b7de15195bc773f35ada5787ba9a4b56791b3a5bec905d4a2ce66fc62024"
       }
     },
     {
@@ -2024,8 +2024,8 @@
         "sha256": "4366ad02149e47777e8476fe5439901a565178ad695d8cda9a45de41b30c0551"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r44-fr-4455a701fca206e4.webp",
-        "sha256": "4455a701fca206e4d719b7d70652b8341060c5a1d985f06b0849499184fa77d8"
+        "file": "generated-maintenance-window/maintenance_window_mw-r44-fr-38e8da3fc969f48a.webp",
+        "sha256": "38e8da3fc969f48a0d5d28ac2e2689fd91a3762e23536c0b6d90289e1c4c162e"
       }
     },
     {
@@ -2034,7 +2034,7 @@
       "title": {
         "de": "Koffer für alle Fälle",
         "en": "Just-in-Case Kit",
-        "fr": "Just-in-Case Kit"
+        "fr": "Kit de secours"
       },
       "artworkSHA256": "f3ae5fa3c2da6970e64692f8eb2ec993a48b853ad191e032391de10cfca0a39f",
       "en": {
@@ -2046,8 +2046,8 @@
         "sha256": "8d4782b9e823e5aeac8526c9f15efba4af7a13f742d965acfc0a0dd51c8a704a"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r45-fr-ecb9ce8c05813b27.webp",
-        "sha256": "ecb9ce8c05813b27d3553ad6890a140af89620685e4d93d0777be02d86f274a5"
+        "file": "generated-maintenance-window/maintenance_window_mw-r45-fr-e5d4358a72f9d138.webp",
+        "sha256": "e5d4358a72f9d138bb6fc46d7c6ddd908408c54033d4800786ebdc281e956801"
       }
     },
     {
@@ -2068,8 +2068,8 @@
         "sha256": "b3a6f51452cb124a7f5f6dac4a62b9354ed8aaae9b7376bf79d252c5b0c11f4f"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r46-fr-19bf093e00412ad5.webp",
-        "sha256": "19bf093e00412ad515be2f4c3732b525c98544a5ad65e8b7d648cc98a53c4d32"
+        "file": "generated-maintenance-window/maintenance_window_mw-r46-fr-3a2ceaf56147fb01.webp",
+        "sha256": "3a2ceaf56147fb017b3814a9bf9ec7572dc1da9641c26bbb7583810c183c15cc"
       }
     },
     {
@@ -2078,7 +2078,7 @@
       "title": {
         "de": "Lena zahlt pünktlich",
         "en": "Lena Pays on Time",
-        "fr": "Lena Pays on Time"
+        "fr": "Lena paie à l’heure"
       },
       "artworkSHA256": "97f001b28a4414c0772795aee3305ab511a8a512ba51067a330991c8924a5022",
       "en": {
@@ -2090,8 +2090,8 @@
         "sha256": "3448f6c971ab619771a0db3fbbfbcd07d2758785b88773630d6fb95cdb93db00"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r47-fr-d676dfd695b84cb1.webp",
-        "sha256": "d676dfd695b84cb11b8f207a826bf9c4a7eb0caecf9285c2fb3ba51b94d8fb41"
+        "file": "generated-maintenance-window/maintenance_window_mw-r47-fr-a464dc445251b946.webp",
+        "sha256": "a464dc445251b946c16f80f8e494e368aa8ed4324f45378e6208bb4ab770ab2d"
       }
     },
     {
@@ -2100,7 +2100,7 @@
       "title": {
         "de": "Nur eine Kleinigkeit",
         "en": "Just a Small Favor",
-        "fr": "Just a Small Favor"
+        "fr": "Juste un petit service"
       },
       "artworkSHA256": "f1615a6d4409ec35bd7c6b56e9840e1672a2123af6b316249e80789bc246d51f",
       "en": {
@@ -2112,8 +2112,8 @@
         "sha256": "5fe66c071abd137186d3aa645766f8a7a186dfd723638c597a38c6b8f6043567"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r48-fr-fb2a20dc8b3fb06b.webp",
-        "sha256": "fb2a20dc8b3fb06baeec70dc85e6c640c818cb3b335fb60cb5b004d1a3f6b551"
+        "file": "generated-maintenance-window/maintenance_window_mw-r48-fr-16e64d8d780b80e9.webp",
+        "sha256": "16e64d8d780b80e91fbef44596988b0d616a4649600f04996be7b896cdf1c06b"
       }
     },
     {
@@ -2122,7 +2122,7 @@
       "title": {
         "de": "Das lag hier noch",
         "en": "Look What Turned Up",
-        "fr": "Look What Turned Up"
+        "fr": "Regardez ce qui a refait surface"
       },
       "artifactHash": "8bb2ac0fdaeac189c28f66230e1f6aca1db804d28392b01ad8fcc5b0f3160922",
       "en": {
@@ -2134,8 +2134,8 @@
         "sha256": "4a45ccbed97c56385b4d6c353e75956e567e7fe90de2b292c31aa111861f8ab5"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r49-fr-fdacbe34cf1123ef.webp",
-        "sha256": "fdacbe34cf1123ef303bb2ceb9cc7bc7fe7769c5631d50a06342b156fc7c802c"
+        "file": "generated-maintenance-window/maintenance_window_mw-r49-fr-8dbfca450a99fcb2.webp",
+        "sha256": "8dbfca450a99fcb2902ffdf2fa8c87be4269b60ea1a790a48780e7f40d357da2"
       }
     },
     {
@@ -2144,7 +2144,7 @@
       "title": {
         "de": "Ein Stempel reicht",
         "en": "One Stamp Will Do",
-        "fr": "One Stamp Will Do"
+        "fr": "Un seul tampon suffit"
       },
       "artifactHash": "8ec36949beaa3a94650448813273f58599a3fa0a8d1bd7df4f4e5eee52814a21",
       "en": {
@@ -2156,8 +2156,8 @@
         "sha256": "ce4718ec08377ef9b6e1a238fcb39620aca1bf70a306e4e5a124c9044149f46e"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c49-fr-d74fbbcdd1d2f863.webp",
-        "sha256": "d74fbbcdd1d2f863ec173e5b3a1b3a43adb7890442bbf6ce9562fdf1dcd9d62e"
+        "file": "generated-maintenance-window/maintenance_window_mw-c49-fr-04705bb4417c112e.webp",
+        "sha256": "04705bb4417c112e22e2daa9974364b6d4f31bd9285e57cadffca105a98a6d4f"
       }
     },
     {
@@ -2178,8 +2178,8 @@
         "sha256": "b08e82ecedf59d2f7be048a62f7c0fd0e69316d7cf2f3ac29038eb7b263f85e4"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c50-fr-d95845c5ae3657c6.webp",
-        "sha256": "d95845c5ae3657c61503c8bb88116caae65e492322f130f8f263e06b2a56d0cb"
+        "file": "generated-maintenance-window/maintenance_window_mw-c50-fr-df9eeb3ad2d70d07.webp",
+        "sha256": "df9eeb3ad2d70d07fc79afc69c4024e4c32e491dc79557e8a50d69cdac8c7a45"
       }
     },
     {
@@ -2188,7 +2188,7 @@
       "title": {
         "de": "Linie Neun",
         "en": "Line Nine",
-        "fr": "Line Nine"
+        "fr": "Ligne neuf"
       },
       "artifactHash": "0286b995442e4590b49e5323bf8bbde94c56a791b970b35681c792b848be0507",
       "en": {
@@ -2200,8 +2200,8 @@
         "sha256": "68099d6f362ed39751b12eeb13519f863142c46d3d283b1cf3de167b13b7f5f2"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c51-fr-3193733e8ed02356.webp",
-        "sha256": "3193733e8ed02356a60c3387d7a39cd6e18513de985e11371fb1ae98943c6a8f"
+        "file": "generated-maintenance-window/maintenance_window_mw-c51-fr-cdd1688788eeba44.webp",
+        "sha256": "cdd1688788eeba44ac6c3649f44575a24fd61715d946abf8583c322eb6344f79"
       }
     },
     {
@@ -2210,7 +2210,7 @@
       "title": {
         "de": "Versiegelte Lieferung",
         "en": "Sealed Shipment",
-        "fr": "Sealed Shipment"
+        "fr": "Cargaison scellée"
       },
       "artifactHash": "dac31826c6990457e3a10aef962ec0bba37e35a19e75e6e2262906d40d94052d",
       "en": {
@@ -2222,8 +2222,8 @@
         "sha256": "172efb69f1f7a2ae238d1c1a1ac1713cefdd42e4faa71c26e5321d6f60db08eb"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c52-fr-c52b8374c57f2b73.webp",
-        "sha256": "c52b8374c57f2b732f83bb66487170b62af337bd92bb27efca207c7284acdbba"
+        "file": "generated-maintenance-window/maintenance_window_mw-c52-fr-4c41bf4927b31b8e.webp",
+        "sha256": "4c41bf4927b31b8e3e4bb2076bdd2bd2223e118a248bb60b2ef14bbab1291e43"
       }
     },
     {
@@ -2232,7 +2232,7 @@
       "title": {
         "de": "Notfallvollmacht",
         "en": "Emergency Mandate",
-        "fr": "Emergency Mandate"
+        "fr": "Mandat d’urgence"
       },
       "artifactHash": "ba5b776e7bc2b85730a95b8277fe500163c5208e930ec2089736de98235a7870",
       "en": {
@@ -2244,8 +2244,8 @@
         "sha256": "34c618e3cc0f99da203ca4d332e5d1114f9e418cd0170a92ff49dbf2b73b7149"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c53-fr-654c5f473c089c4e.webp",
-        "sha256": "654c5f473c089c4ec90a1f673ddc11d3b5a4ab60330a7fa50984e2d75badbe06"
+        "file": "generated-maintenance-window/maintenance_window_mw-c53-fr-70f899b36e2a9220.webp",
+        "sha256": "70f899b36e2a9220ebc91c0d84f62375bedc4f980c571817d8f73e09c41b14f0"
       }
     },
     {
@@ -2254,7 +2254,7 @@
       "title": {
         "de": "Bitte ausweisen",
         "en": "Identification, Please",
-        "fr": "Identification, Please"
+        "fr": "Vos papiers, s’il vous plaît"
       },
       "artifactHash": "5ad12b71ca51d9eab0be7e910e3ca4909b73d5a94eef31e8406995a15b92654c",
       "en": {
@@ -2266,8 +2266,8 @@
         "sha256": "5a1effaaec2a58c09d64b32d2b285b221f72f8807438d42d1fe7c21355068b08"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c54-fr-8ba2c3d454f677a5.webp",
-        "sha256": "8ba2c3d454f677a5a68c14011ad7d469abeebeec23dd83b6f4beef29efcbc04d"
+        "file": "generated-maintenance-window/maintenance_window_mw-c54-fr-ed0691748f22e3f0.webp",
+        "sha256": "ed0691748f22e3f06560debaf18ab0333a34734db65b0144cb70805b783d5ff4"
       }
     },
     {
@@ -2276,7 +2276,7 @@
       "title": {
         "de": "Peilzentrale",
         "en": "Direction-Finding Hub",
-        "fr": "Direction-Finding Hub"
+        "fr": "Centre de radiogoniométrie"
       },
       "artifactHash": "858303b817f612326d2784ebe88bcfd34d391e544f8509eed96284b9e0fd56f1",
       "en": {
@@ -2288,8 +2288,8 @@
         "sha256": "94c86f5b3e6c9af4054c0151da41ae708d200e6ac83cc5e7fccec6f9d758ca3c"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c55-fr-7c9ee2cd62881f87.webp",
-        "sha256": "7c9ee2cd62881f87111d739c90c2d34ffc467e5c8719a1c2c1cdad911e41bfa0"
+        "file": "generated-maintenance-window/maintenance_window_mw-c55-fr-bf45c16a648a31ef.webp",
+        "sha256": "bf45c16a648a31efd6d1926a8eda407f2455ef9497f1de981b3b920d249678c6"
       }
     },
     {
@@ -2298,7 +2298,7 @@
       "title": {
         "de": "Außendienstbudget",
         "en": "Field Operations Budget",
-        "fr": "Field Operations Budget"
+        "fr": "Budget des opérations de terrain"
       },
       "artifactHash": "2feb0985c94fe99315c2f916fbe81773efcf8d28c9d39a2714fb4d857d53164f",
       "en": {
@@ -2310,8 +2310,8 @@
         "sha256": "1729dea7f8ab3e500f04207825ec387de01cd9e8dae60d9ee90ba4c836813785"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c56-fr-9c995f8b63c98852.webp",
-        "sha256": "9c995f8b63c9885249b65696bc1f7c7e586bfcb570f33728d6d130383dd2349f"
+        "file": "generated-maintenance-window/maintenance_window_mw-c56-fr-930dbc1ec8994a3e.webp",
+        "sha256": "930dbc1ec8994a3e18daa5637c90fab53550c1cbd6fdf7c76ff185c91118473d"
       }
     },
     {
@@ -2320,7 +2320,7 @@
       "title": {
         "de": "Einsatzprotokoll",
         "en": "Incident Log",
-        "fr": "Incident Log"
+        "fr": "Journal des incidents"
       },
       "artworkSHA256": "5d2d1d808761671d3d0b60bdd707a292c5a14644046b6f5993387af288a4d02b",
       "en": {
@@ -2332,8 +2332,8 @@
         "sha256": "6dd45e7fe6253c367fafeb1d9892e40def6068f19a94c2fcdda53fb080062d76"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c57-fr-a27bcd967c2354c4.webp",
-        "sha256": "a27bcd967c2354c4eb248961be42b5638658f66da0080d09d3d812987355a517"
+        "file": "generated-maintenance-window/maintenance_window_mw-c57-fr-3aaf3f6047551997.webp",
+        "sha256": "3aaf3f60475519976175e996fb4f704679b8eef10a9d1fd458cf26dabb07b81c"
       }
     },
     {
@@ -2342,7 +2342,7 @@
       "title": {
         "de": "Schleiereule",
         "en": "Barn Owl",
-        "fr": "Barn Owl"
+        "fr": "Chouette effraie"
       },
       "artifactHash": "dfa49b08c09be3dfed038b9aaffa4ce72211292be3f914934726b5e66dd5be1e",
       "en": {
@@ -2354,8 +2354,8 @@
         "sha256": "13f0d1efad4248e818a48a325bca812994c4229660abd3481ac25cbe8b91b4df"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c58-fr-85aa66bb8ef77867.webp",
-        "sha256": "85aa66bb8ef77867e2e9a129383e6428435f84cfc7be965319711bd391473c76"
+        "file": "generated-maintenance-window/maintenance_window_mw-c58-fr-863028d0359c8d07.webp",
+        "sha256": "863028d0359c8d077da4e19dfd8cd4f9533e2ceae952e06a0cfe1e9839c07fdd"
       }
     },
     {
@@ -2364,7 +2364,7 @@
       "title": {
         "de": "Bezahlter Stresstest",
         "en": "Paid Stress Test",
-        "fr": "Paid Stress Test"
+        "fr": "Test de résistance rémunéré"
       },
       "artifactHash": "32f961ac296446f2ef7462182b2d7fb87bcac4e8faf6889ab03ab7b6a81f90cc",
       "en": {
@@ -2376,8 +2376,8 @@
         "sha256": "6b652eae2b7f3a3fc52fd0a7c5c5402764ad1a3b661aef0b82fe75adba31a2de"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r50-fr-b6a6c00c2c32dc7a.webp",
-        "sha256": "b6a6c00c2c32dc7a270d04f936f25c0a086da49f111309c282c29c075e8b3012"
+        "file": "generated-maintenance-window/maintenance_window_mw-r50-fr-41fb47bf986feba9.webp",
+        "sha256": "41fb47bf986feba993b6837893921d6567d6d9dc9d4432a859c256c6d04f923d"
       }
     },
     {
@@ -2386,7 +2386,7 @@
       "title": {
         "de": "Durch die Funken",
         "en": "Through the Sparks",
-        "fr": "Through the Sparks"
+        "fr": "À travers les étincelles"
       },
       "artifactHash": "36d004f72a77a3b857bb2c58cc58763bb8a8c9b266c66769b14682a809574e13",
       "en": {
@@ -2398,8 +2398,8 @@
         "sha256": "70bfe07e1d87dbf862937b28a4c8cd2d4f5612c1b8d8f7856f3c6ce166569006"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r51-fr-326e8c4deae22563.webp",
-        "sha256": "326e8c4deae2256343b8ff17c42a70e5642893979fe78df6502532b6e63084b5"
+        "file": "generated-maintenance-window/maintenance_window_mw-r51-fr-a13000f85e6969aa.webp",
+        "sha256": "a13000f85e6969aa154f9f64522aec5519a6287adfc714ac430f27b3fa4f2bc4"
       }
     },
     {
@@ -2408,7 +2408,7 @@
       "title": {
         "de": "Nachtapotheke",
         "en": "All-Night Pharmacy",
-        "fr": "All-Night Pharmacy"
+        "fr": "Pharmacie de nuit"
       },
       "artifactHash": "5109886ffe3104a3efb7cfb89c6f462f1a0f769eb4b3763995183e9cab41fd77",
       "en": {
@@ -2420,8 +2420,8 @@
         "sha256": "c9b0aaa34cc08b8f8815a06be3f33ba9ec28ee585921cfbffbabe7255d19d07c"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r52-fr-f4e8001e2a5fa59c.webp",
-        "sha256": "f4e8001e2a5fa59c59cc0040bc46df5bdea8d957d34fabd0ce9cef8abfc2765b"
+        "file": "generated-maintenance-window/maintenance_window_mw-r52-fr-4da795d2a0fc7cc3.webp",
+        "sha256": "4da795d2a0fc7cc3395254ad85b209d97999fbc3fb9f8a6ffaffb230ed0f7a4f"
       }
     },
     {
@@ -2430,7 +2430,7 @@
       "title": {
         "de": "Splitterfänger",
         "en": "Fragment Catcher",
-        "fr": "Fragment Catcher"
+        "fr": "Capteur de fragments"
       },
       "artworkSHA256": "df8b8f54865ea4a868fb96a7f72bac4af3046fd3932fadb2a26191f9798bafdb",
       "en": {
@@ -2442,8 +2442,8 @@
         "sha256": "6c8cfe3dddaf1e0d2d4cc1211e894f5d4ee31f8de426e6112803320b1f0040c0"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r53-fr-af79e84287fa2760.webp",
-        "sha256": "af79e84287fa276013a321604219aa3be4772647113d4b926267b784a382876a"
+        "file": "generated-maintenance-window/maintenance_window_mw-r53-fr-654f8d91613812a0.webp",
+        "sha256": "654f8d91613812a041a558750508501ffa953c19acf531075d1b1c1f91582d8e"
       }
     },
     {
@@ -2452,7 +2452,7 @@
       "title": {
         "de": "Offene Rechnung",
         "en": "An Open Tab",
-        "fr": "An Open Tab"
+        "fr": "Une ardoise ouverte"
       },
       "artifactHash": "31ddb2f5378b24df2b3a63b197b6d9302df534e17f533c54b8bd8a7506408762",
       "en": {
@@ -2464,8 +2464,8 @@
         "sha256": "50d28fec7235fee07c746c4e61cb0da34ac5ce558a1f319711e8821b2c377f5e"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r54-fr-ceb41547a0171111.webp",
-        "sha256": "ceb41547a0171111eea17b112c61a81c012cf05f8e613c6124e2c878647b8fa1"
+        "file": "generated-maintenance-window/maintenance_window_mw-r54-fr-7dae5aec16688eae.webp",
+        "sha256": "7dae5aec16688eae5f1479a01d1218a7e431a2eb00aff082fa73f103b8422a92"
       }
     },
     {
@@ -2474,7 +2474,7 @@
       "title": {
         "de": "Rückkanal",
         "en": "Return Channel",
-        "fr": "Return Channel"
+        "fr": "Canal de retour"
       },
       "artifactHash": "46f62082d8799690a3e2fba6621752a1246db4c613d34d8a11819d5af362b9f2",
       "en": {
@@ -2486,8 +2486,8 @@
         "sha256": "f3741310aaadad30324c5ad0119709a39382a7bcd91fee764a64466bbb6ebf3d"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r55-fr-6ab5917347624adc.webp",
-        "sha256": "6ab5917347624adc3206b9943a139efefab5ad2ab9b37d492f04cf4da77159e4"
+        "file": "generated-maintenance-window/maintenance_window_mw-r55-fr-ef603daad24e5556.webp",
+        "sha256": "ef603daad24e5556ca4690898c103c4b39b3b1684c16ffd48e526fdaeb6535dd"
       }
     },
     {
@@ -2496,7 +2496,7 @@
       "title": {
         "de": "Einen Schritt voraus",
         "en": "One Step Ahead",
-        "fr": "One Step Ahead"
+        "fr": "Un temps d’avance"
       },
       "artifactHash": "275e465cf04e847f5874cce3f9fd8945dcb9b8cce08fc8c0ed22bcea77c485d1",
       "en": {
@@ -2508,8 +2508,8 @@
         "sha256": "48bdd11e2a5493b691d4d782cec685520b2526b5b2f50bff679a3ff785145c30"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r56-fr-3d9144d5784433bf.webp",
-        "sha256": "3d9144d5784433bf9c4ea88f19a91c91e3b299106e267d55f1c54ab93ef16b1f"
+        "file": "generated-maintenance-window/maintenance_window_mw-r56-fr-8dbcff7d80841669.webp",
+        "sha256": "8dbcff7d80841669ec34df93d99915dd524fd5829192663eb624f5d974ef8a5a"
       }
     },
     {
@@ -2518,7 +2518,7 @@
       "title": {
         "de": "Glühdraht",
         "en": "Hot Wire",
-        "fr": "Hot Wire"
+        "fr": "Fil sous tension"
       },
       "artifactHash": "b9f11c137c5fae349e4cdbf81e40e16c7548581d4fcf2dccd9b90e61f6da0097",
       "en": {
@@ -2530,8 +2530,8 @@
         "sha256": "7338a970d5cb8d4ff123f8d7fd4116efcfe2f127d9399059b5e0ade8b134d6fa"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c59-fr-40e7434d8d8680ec.webp",
-        "sha256": "40e7434d8d8680ec738d080d948606ea74df9ed613ffd2d545446f7c1a3974fd"
+        "file": "generated-maintenance-window/maintenance_window_mw-c59-fr-39adf3c8c2fb86c3.webp",
+        "sha256": "39adf3c8c2fb86c369ffb86030f5a0d9986685c8d2e260c1cdf399bb074be5cb"
       }
     },
     {
@@ -2540,7 +2540,7 @@
       "title": {
         "de": "Bauchredner",
         "en": "Ventriloquist",
-        "fr": "Ventriloquist"
+        "fr": "Ventriloque"
       },
       "artifactHash": "37da1ca1e266025be15dc26e5a594a6ce8e914a780b449e87a6a10fdb83e670b",
       "en": {
@@ -2552,8 +2552,8 @@
         "sha256": "8725e37666928d3cdf3d09f6b3803a36221f269574a8485da529563a58abb26f"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r57-fr-4f2d79b512671b84.webp",
-        "sha256": "4f2d79b512671b84459c04da6445e2f683b82da82c6a4e5f1a07d28e2501d746"
+        "file": "generated-maintenance-window/maintenance_window_mw-r57-fr-c2ea489554f1b2a0.webp",
+        "sha256": "c2ea489554f1b2a0017e4972ae627771c7af44cf4c1a65ff9bca997b054e7fab"
       }
     },
     {
@@ -2562,7 +2562,7 @@
       "title": {
         "de": "Blindstecker",
         "en": "Dummy Plug",
-        "fr": "Dummy Plug"
+        "fr": "Fiche leurre"
       },
       "artworkSHA256": "8263baa07c0f73794046c852df04a33d5f4e2cb636359192394971e33ff92795",
       "en": {
@@ -2574,8 +2574,8 @@
         "sha256": "406bd02a57079b994eac21762b0e43a76d03f22c11a65008793df57d98e520e5"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r58-fr-e38b84cce88f58c4.webp",
-        "sha256": "e38b84cce88f58c458c38d70cf9b74c2785d90b2f6c6df40b1ad2ca1ca32e3d1"
+        "file": "generated-maintenance-window/maintenance_window_mw-r58-fr-dac70f8ea88f2278.webp",
+        "sha256": "dac70f8ea88f2278e6d912f5345433bca1aa227e0b312c7bf84e8b8dfccb0c9a"
       }
     },
     {
@@ -2584,7 +2584,7 @@
       "title": {
         "de": "Rückholfaden",
         "en": "Recovery Thread",
-        "fr": "Recovery Thread"
+        "fr": "Fil de récupération"
       },
       "artworkSHA256": "9616e8ddad0910459ea03f2f1f840e693f6ce20b510a6ed8e295e96b240c18e6",
       "en": {
@@ -2596,8 +2596,8 @@
         "sha256": "17d6a71aea54521fbd4f7d7936932c92ce206102823365b60eacddf065bc416c"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r59-fr-435af4dc3fa92ff7.webp",
-        "sha256": "435af4dc3fa92ff7d04aafc0540bffed853dec194affae885ec2fad43347e80d"
+        "file": "generated-maintenance-window/maintenance_window_mw-r59-fr-ee43037fb6bac219.webp",
+        "sha256": "ee43037fb6bac219177147b24c81d049006f833eaccd60a7be041489e657f9a0"
       }
     },
     {
@@ -2606,7 +2606,7 @@
       "title": {
         "de": "Belegschaftskasse",
         "en": "Workers' Fund",
-        "fr": "Workers' Fund"
+        "fr": "Caisse des travailleurs"
       },
       "artworkSHA256": "db4d761abd4a269c8e6722306b4ceb835aba74ad1c9b3b0bc389078bba2ed343",
       "en": {
@@ -2618,8 +2618,8 @@
         "sha256": "b9cb47003c81f9e2329b9f953998dd206c437f4843e2598a673da52ccc43f374"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r60-fr-89d9113fee79a107.webp",
-        "sha256": "89d9113fee79a107067c105c90d817d46bcd5fc73aeadfea7ff11edb05fb09f0"
+        "file": "generated-maintenance-window/maintenance_window_mw-r60-fr-c74547d2669fcb3e.webp",
+        "sha256": "c74547d2669fcb3ecfc239e4aaa92664174f638e7da250bbf7f3afa2dad78f9e"
       }
     },
     {
@@ -2628,7 +2628,7 @@
       "title": {
         "de": "Stichprobe",
         "en": "Spot Check",
-        "fr": "Spot Check"
+        "fr": "Contrôle inopiné"
       },
       "artworkSHA256": "6306c00bc7fc5a7ec7366b836743a29d4e3b58054dc21d2b26d65ef8e32c4375",
       "en": {
@@ -2640,8 +2640,8 @@
         "sha256": "80a377b40de94f6e6fc1430e7c4072c11049c75ec6f48ce7f760d0a14ff920dc"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c60-fr-9b9dc381f636af69.webp",
-        "sha256": "9b9dc381f636af698eb32e6e703da59ca093930aeca3148f88fd9f3ae858967f"
+        "file": "generated-maintenance-window/maintenance_window_mw-c60-fr-151dd30072038301.webp",
+        "sha256": "151dd30072038301d3227dd7bc305218f89ba8a2bd360ab0dab10ee1af575962"
       }
     },
     {
@@ -2650,7 +2650,7 @@
       "title": {
         "de": "Hat noch Restwert",
         "en": "Still Worth Something",
-        "fr": "Still Worth Something"
+        "fr": "Ça vaut encore quelque chose"
       },
       "artifactHash": "b01d98c390657a6e8e2af3c9d935e61ebb8ca744b22786712f45522038449ca1",
       "de": {
@@ -2662,8 +2662,8 @@
         "sha256": "84ae9d261fed66a7b4622606b7408752ca07b38e7c2815b4ff6dec1ab6c989fa"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r61-fr-c42d50f27e42f657.webp",
-        "sha256": "c42d50f27e42f657ce8437f086af4034e32a13c8b55012a365d7a40851ff0125"
+        "file": "generated-maintenance-window/maintenance_window_mw-r61-fr-493eafb6ef90fc77.webp",
+        "sha256": "493eafb6ef90fc777e6316615ca41d7fc3ffadb19ac6f7b2b50a7a40e2c0c88b"
       }
     },
     {
@@ -2684,8 +2684,8 @@
         "sha256": "a7411d67e52fab6c282dec2cee2aaaec85989f5a9620db648467b255256afae4"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r62-fr-7dfb6ad04ef5b830.webp",
-        "sha256": "7dfb6ad04ef5b830b2439e35f83c1dfbca7298f601a2aba18d4099e3181c0906"
+        "file": "generated-maintenance-window/maintenance_window_mw-r62-fr-5928d797882e800b.webp",
+        "sha256": "5928d797882e800b8337c12c063c38e892aa76b1fb685dd9e9e36c48e6d2e2cb"
       }
     },
     {
@@ -2694,7 +2694,7 @@
       "title": {
         "de": "Reißleine",
         "en": "Ripcord",
-        "fr": "Ripcord"
+        "fr": "Cordon de largage"
       },
       "artworkSHA256": "8b6ab2e8010af2d78d0c688e049adaa0c99164faca2277af55d8bab57e5cfe4d",
       "en": {
@@ -2706,8 +2706,8 @@
         "sha256": "d75b99fa15e288c0bd4b2c59a7c4bf0913dec542869614c56a5fb00faf5ac9dc"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r63-fr-ccd55fe06965adfb.webp",
-        "sha256": "ccd55fe06965adfbf88696b3096d9309bc35a7d1f9256c163b49b3052ecd8e5c"
+        "file": "generated-maintenance-window/maintenance_window_mw-r63-fr-c4e19553c1626619.webp",
+        "sha256": "c4e19553c16266190d739202f8b02f22fe876eb31ed01a4b2a079fcc98d59f69"
       }
     },
     {
@@ -2716,7 +2716,7 @@
       "title": {
         "de": "Nordkai Leasing",
         "en": "North Quay Leasing",
-        "fr": "North Quay Leasing"
+        "fr": "Location du quai nord"
       },
       "artifactHash": "d5b9d4eec180b99fad374b552b5a4c63f8628708dd2a3dab8a7ca8750cce6178",
       "en": {
@@ -2728,8 +2728,8 @@
         "sha256": "98cca2eacefd05262204d497b58fb5fe1852ace080ef791b8cc676b52c47abf9"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c61-fr-b9372c5289f4f968.webp",
-        "sha256": "b9372c5289f4f968d2371b1862e5b5f3915959d830101916fc1c82e311fca370"
+        "file": "generated-maintenance-window/maintenance_window_mw-c61-fr-ceb86aee0d96c695.webp",
+        "sha256": "ceb86aee0d96c6959f4ffd92807a85a2019294b97aee4e588f2fbd23de9710a5"
       }
     },
     {
@@ -2738,7 +2738,7 @@
       "title": {
         "de": "Oskar Lehn, Teilekundler",
         "en": "Oskar Lehn, Parts Expert",
-        "fr": "Oskar Lehn, Parts Expert"
+        "fr": "Oskar Lehn, expert en pièces détachées"
       },
       "artifactHash": "0451c386ba0b73a7b2842ae19ecbe9874cc448d07a9efa41b9882f685e4d8e0c",
       "en": {
@@ -2750,8 +2750,8 @@
         "sha256": "ea7eba038aca89ed5987c19b1e105475f488309208a921fe6b5484eb6a9011ce"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r64-fr-c35b63494349b78c.webp",
-        "sha256": "c35b63494349b78ca87340ecc0132939146940436ab71e3e784288ccb52b8c45"
+        "file": "generated-maintenance-window/maintenance_window_mw-r64-fr-d019dce6a0836298.webp",
+        "sha256": "d019dce6a083629860a333ef1f7cbb7d075310d183ec56c7b82ff3aa24357355"
       }
     },
     {
@@ -2760,7 +2760,7 @@
       "title": {
         "de": "Servicebucht",
         "en": "Service Bay",
-        "fr": "Service Bay"
+        "fr": "Baie de maintenance"
       },
       "artworkSHA256": "18bc1101f9eb2cb52e10ebc6eb59b541b74fa3233029166eab7d158f8b485c60",
       "en": {
@@ -2772,8 +2772,8 @@
         "sha256": "8ebc2bc9b9d87ed7c40380e266c65040790f3c8c171fcff24890f0179e1aec4e"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c62-fr-c58918b7ce6f4722.webp",
-        "sha256": "c58918b7ce6f472218a184be5da041b2f96369f7097d72e5916d214ceed987c1"
+        "file": "generated-maintenance-window/maintenance_window_mw-c62-fr-6ea8d4c9118387e8.webp",
+        "sha256": "6ea8d4c9118387e8545f9b52bb283db05191936b35bf144e302fad77602b43f0"
       }
     },
     {
@@ -2782,7 +2782,7 @@
       "title": {
         "de": "Ersatz laut Stückliste",
         "en": "Replacement by Parts List",
-        "fr": "Replacement by Parts List"
+        "fr": "Remplacement sur nomenclature"
       },
       "artworkSHA256": "06fd5b44debc3a0bb3ec8b047e97e7425bc9581a7bf84dd8a06b1db0bb597625",
       "en": {
@@ -2794,8 +2794,8 @@
         "sha256": "f872e88f41d3ef7e13695a92b693dd4820771e38d7c94fc4210cc85dfaf056a4"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c63-fr-d3090d2439ed426b.webp",
-        "sha256": "d3090d2439ed426be587328871b3adc928c570cfdbc68cc38b991deb59883ef6"
+        "file": "generated-maintenance-window/maintenance_window_mw-c63-fr-2ebf60b31e827513.webp",
+        "sha256": "2ebf60b31e827513319aeae889d7d063b2da319402afd0ac51aaf26d2836fe41"
       }
     },
     {
@@ -2804,7 +2804,7 @@
       "title": {
         "de": "Sockeladapter K-2",
         "en": "K-2 Socket Adapter",
-        "fr": "K-2 Socket Adapter"
+        "fr": "Adaptateur de prise K-2"
       },
       "artifactHash": "9c06eb698d1413d5a9b434c72245d5c6a3ad2b6eb7e14db2e9046bd7a33c9d8c",
       "en": {
@@ -2816,8 +2816,8 @@
         "sha256": "e8d97adf28ff741f3f5aee352995e059d81f0ff7272868e2a8c21618de490a46"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r65-fr-a87b3a0e3e403d4d.webp",
-        "sha256": "a87b3a0e3e403d4df2ddd0427e0ea2b1006792d1330623c0eaeb82dca3b8a9cb"
+        "file": "generated-maintenance-window/maintenance_window_mw-r65-fr-7310f153a654ef41.webp",
+        "sha256": "7310f153a654ef41529d741154edabc53f68fcee813d3346ab67887a7a64eba8"
       }
     },
     {
@@ -2826,7 +2826,7 @@
       "title": {
         "de": "Puls L-2, Logikanalysator",
         "en": "Pulse L-2 Logic Analyzer",
-        "fr": "Pulse L-2 Logic Analyzer"
+        "fr": "Analyseur logique Pulse L-2"
       },
       "artworkSHA256": "0ce74150fc3241d1fdd86b0f33902f09e1598efc885dcd7795258c37f564c8ce",
       "en": {
@@ -2838,8 +2838,8 @@
         "sha256": "fe67042488e78f00209b812de899e8ea1d27b8e00b1bd725be0a87a60f2d7bfc"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r66-fr-9874b95a8be94ab0.webp",
-        "sha256": "9874b95a8be94ab0775754da6d2dbb1a93abff4a35683ff2bb5619f1df82c416"
+        "file": "generated-maintenance-window/maintenance_window_mw-r66-fr-6ff80eec104ecf0a.webp",
+        "sha256": "6ff80eec104ecf0a9405b523ce4078f1bbaae67b22347d9a48d8e03ca6e35a59"
       }
     },
     {
@@ -2848,7 +2848,7 @@
       "title": {
         "de": "Anika Pell, Sicherheitsdienst",
         "en": "Anika Pell, Security Officer",
-        "fr": "Anika Pell, Security Officer"
+        "fr": "Anika Pell, agente de sécurité"
       },
       "artifactHash": "e62f229c614628ff9fcf93cc202fe5230fbbdd1fb5c1894570b52a36fcf30fe2",
       "en": {
@@ -2860,8 +2860,8 @@
         "sha256": "248dcd47736694243172409f99513dfbe6a07f668d3fb6ecd8e076a1157ae5bf"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c64-fr-fa3c7e66ddd52502.webp",
-        "sha256": "fa3c7e66ddd5250251e6d671aae5cfb958a8342680adb4de3d5947d15d847f41"
+        "file": "generated-maintenance-window/maintenance_window_mw-c64-fr-19c4f457b90426aa.webp",
+        "sha256": "19c4f457b90426aa46a911160e78da46955cafee2cd2b67a15f66f3f0e2abed8"
       }
     },
     {
@@ -2870,7 +2870,7 @@
       "title": {
         "de": "Einzelabfertigung",
         "en": "One at a Time",
-        "fr": "One at a Time"
+        "fr": "Une à la fois"
       },
       "artifactHash": "2a8b1b1312a8fc40143df49bf3ea6760e3f578110e594b9feab1d84ff4636650",
       "en": {
@@ -2882,8 +2882,8 @@
         "sha256": "995a940e5cc9f225ec0bbfa1ddf9120d65299b45fb212fee3d1aa36ce3f32052"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c65-fr-039556ffdb3bc9bf.webp",
-        "sha256": "039556ffdb3bc9bfaeb6de7d6cae57d83981edcf1999a6dba4616871e9bff904"
+        "file": "generated-maintenance-window/maintenance_window_mw-c65-fr-9e01c34179704850.webp",
+        "sha256": "9e01c34179704850a0f71ea614cc22dac554bf6152fb68ebf39ea776f60ce5d2"
       }
     },
     {
@@ -2892,7 +2892,7 @@
       "title": {
         "de": "Gegenlager",
         "en": "Backstop",
-        "fr": "Backstop"
+        "fr": "Dernier rempart"
       },
       "artifactHash": "85a596a3d283d85aacb0bb1834ed2b744681a17375fbd0a3d479fb761f175394",
       "de": {
@@ -2904,8 +2904,8 @@
         "sha256": "888a51d8c9c1d6efc4fd578ad3a01fd337c08077a454b1d1839134e9819fd8ab"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c66-fr-a32df4e730b9b981.webp",
-        "sha256": "a32df4e730b9b981b2d4b1b31e7571c85cd064bcd93dfd602b4d65ca7af05804"
+        "file": "generated-maintenance-window/maintenance_window_mw-c66-fr-efeb12147e23223b.webp",
+        "sha256": "efeb12147e23223b9adde7ebd8aa69bb94b45b619c0668b9e6032c89eb083898"
       }
     },
     {
@@ -2914,7 +2914,7 @@
       "title": {
         "de": "Pico T-5, Sortierkartusche",
         "en": "Pico T-5 Sorting Cartridge",
-        "fr": "Pico T-5 Sorting Cartridge"
+        "fr": "Cartouche de tri Pico T-5"
       },
       "artworkSHA256": "77fdfc87ef58df6e1403ab7ec3dbf4c624668e635bd7c41d06a83095807c393a",
       "en": {
@@ -2926,8 +2926,8 @@
         "sha256": "4c0463d33e1513b6788c991064c0375750b031ed71be3622a186533feca0a745"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r67-fr-88bc084b122a0150.webp",
-        "sha256": "88bc084b122a0150e669e0a5209f2c3430e96ff5047a0fe0d30df17398418a08"
+        "file": "generated-maintenance-window/maintenance_window_mw-r67-fr-1accb4ecf2379bc3.webp",
+        "sha256": "1accb4ecf2379bc35eab74ffed3d54a91c046dc15239efc2644a89770f722b18"
       }
     },
     {
@@ -2936,7 +2936,7 @@
       "title": {
         "de": "Ungeeichter Prüfadapter",
         "en": "Uncalibrated Test Adapter",
-        "fr": "Uncalibrated Test Adapter"
+        "fr": "Adaptateur de test non étalonné"
       },
       "artifactHash": "b9b299aa75e837c8b5e00b77d3ae129e1f1d39ddfe56832dca31ad7b29d1b248",
       "en": {
@@ -2948,8 +2948,8 @@
         "sha256": "92faf250f163ce50356ac59e0af1c4d633cb8f414ad038d6de4338aeaffc8c6b"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r68-fr-8060ecd702e337ac.webp",
-        "sha256": "8060ecd702e337ac4ca26087e5038691c12a951226dc46b108f85b9d64be30d3"
+        "file": "generated-maintenance-window/maintenance_window_mw-r68-fr-86cc3ae6d18141f5.webp",
+        "sha256": "86cc3ae6d18141f5dc7a95ea8457714067558789aebba806494349be2e5a0743"
       }
     },
     {
@@ -2958,7 +2958,7 @@
       "title": {
         "de": "Graumarkt am Ring",
         "en": "Ring Road Grey Market",
-        "fr": "Ring Road Grey Market"
+        "fr": "Marché gris du périphérique"
       },
       "artifactHash": "010b32354250a2b50984e5723022559d189203230f24946e975a74c60ad0510f",
       "en": {
@@ -2970,8 +2970,8 @@
         "sha256": "0cd60b28225a2298f07fec89d4f9f1be843a9bb8aa0d81bc4abf652e21413597"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r69-fr-06ecd6be4fc8d8c5.webp",
-        "sha256": "06ecd6be4fc8d8c5c04af35595b1f759cc2afb44b33ad8d696406b2e914a1e3c"
+        "file": "generated-maintenance-window/maintenance_window_mw-r69-fr-29e98c15c6527c63.webp",
+        "sha256": "29e98c15c6527c63d53d90ec93d05fec6053113cd8f854ec838f25083b56647e"
       }
     },
     {
@@ -2980,7 +2980,7 @@
       "title": {
         "de": "Rückrufcontainer",
         "en": "Recall Container",
-        "fr": "Recall Container"
+        "fr": "Conteneur de rappel"
       },
       "artworkSHA256": "04166613d117cd3c8a8d8d00e82a736e0e5a14a9d1b1a728ad5562d8a2519876",
       "en": {
@@ -2992,8 +2992,8 @@
         "sha256": "e73c86327187f4f4200a15391153a2ca548559002eae24fa4471c948f611f6ae"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c67-fr-fb91424aef2eb4d2.webp",
-        "sha256": "fb91424aef2eb4d2897e960fedcdcb44de515388131e9c483ce8e9989ed866a4"
+        "file": "generated-maintenance-window/maintenance_window_mw-c67-fr-ac1b935c585e487e.webp",
+        "sha256": "ac1b935c585e487e1f473e88f3ce28b7bdb0ed03ed732086a724a1a8c7f18dd5"
       }
     },
     {
@@ -3002,7 +3002,7 @@
       "title": {
         "de": "Frisch zusammengesteckt",
         "en": "Freshly Rigged",
-        "fr": "Freshly Rigged"
+        "fr": "Montage de dernière minute"
       },
       "artworkSHA256": "6690a5d9274120a02df26816c921a6334184cbe1fd035f9c315bc51d9da543f0",
       "en": {
@@ -3014,8 +3014,8 @@
         "sha256": "6deab975b6c18f4a589ce0255ba13250857dc482e9ce2599aa6f8009f8b86280"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r70-fr-295bfd4c094e734e.webp",
-        "sha256": "295bfd4c094e734ee41f254888f2eb4616558ee15936a15d60e9847381fbf202"
+        "file": "generated-maintenance-window/maintenance_window_mw-r70-fr-fafc5ff9ca28c0af.webp",
+        "sha256": "fafc5ff9ca28c0afec524b2978445de6e62ec2d59986beca484d6fac316dac3d"
       }
     },
     {
@@ -3024,7 +3024,7 @@
       "title": {
         "de": "Konzession für den Nachtbetrieb",
         "en": "Night Operations Concession",
-        "fr": "Night Operations Concession"
+        "fr": "Concession de nuit"
       },
       "artifactHash": "04c98b262e876369ae901b37efd1fa8ad781d2a1256bf2a6e13feaea072aa00f",
       "de": {
@@ -3036,8 +3036,8 @@
         "sha256": "c101c8ca8ad280da52af1de6eb02ea13fcffb3947c899e21d8b1b64d53e9a9f8"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c68-fr-ff299b2db4e03ba5.webp",
-        "sha256": "ff299b2db4e03ba5a28ed5f04cedc18fde5a1bd66990664d667a58b9e328c6c7"
+        "file": "generated-maintenance-window/maintenance_window_mw-c68-fr-3daf3be902273c4e.webp",
+        "sha256": "3daf3be902273c4e45f8c15ae762bf46b0e1cd7cb56ea6a8e1e1229f23e1aeff"
       }
     },
     {
@@ -3046,7 +3046,7 @@
       "title": {
         "de": "Werkstatt unter Gleis vier",
         "en": "Workshop Under Track Four",
-        "fr": "Workshop Under Track Four"
+        "fr": "Atelier sous la voie quatre"
       },
       "artifactHash": "b7bebc924e481353efcb0d0e6dc8c7e33d9e52c8a5f9d3efb282cff28d5c7213",
       "en": {
@@ -3058,8 +3058,8 @@
         "sha256": "109d0b3f915e9ede539c3227428da6b77e95c9acf6f66eb0e26781045b5c220f"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r71-fr-6e9606abcb14b2ae.webp",
-        "sha256": "6e9606abcb14b2ae72d946adaa4ff390a29616aa26437d045ea7bd0970fad27e"
+        "file": "generated-maintenance-window/maintenance_window_mw-r71-fr-5f4af04ea7c8a335.webp",
+        "sha256": "5f4af04ea7c8a335a25c28fdbaf5821bd3f3209681c83b9aad2ee4d924d1ebc7"
       }
     },
     {
@@ -3090,7 +3090,7 @@
       "title": {
         "de": "Nuri Fenn, Teileprüfer",
         "en": "Nuri Fenn, Parts Inspector",
-        "fr": "Nuri Fenn, Parts Inspector"
+        "fr": "Nuri Fenn, inspecteur des pièces"
       },
       "artifactHash": "2d4261886fc9f3fd3dc325c450445ec008aec8a435212c86457ce903e296df7f",
       "de": {
@@ -3102,8 +3102,8 @@
         "sha256": "14cb78b338cfef23c862fe50c43938e85c057d659bd269de6ccbc193328b9198"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r72-fr-27a469c692d09623.webp",
-        "sha256": "27a469c692d09623035d6f073688107be80652a3d512470dbea01a4a63df66f7"
+        "file": "generated-maintenance-window/maintenance_window_mw-r72-fr-d11c19b477146e48.webp",
+        "sha256": "d11c19b477146e482d23904ed0bac9dd1babe1860cf62a34f5e130b2d3441e23"
       }
     },
     {
@@ -3112,7 +3112,7 @@
       "title": {
         "de": "Mika Noll, Pfändungsdienst",
         "en": "Mika Noll, Repo Agent",
-        "fr": "Mika Noll, Repo Agent"
+        "fr": "Mika Noll, agent de saisie"
       },
       "artworkSHA256": "6e8e4a904c8f0804d7010be814ee3ee708348ec6fc61db62a53e80db660c71a0",
       "en": {
@@ -3124,8 +3124,8 @@
         "sha256": "61cc006d772830e01bec807ef9be12486043eb00445293853f60528c99d846ce"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c70-fr-96e9f15625cb176f.webp",
-        "sha256": "96e9f15625cb176f2d06982789ef9785dd531441302c39626854e628ef91f255"
+        "file": "generated-maintenance-window/maintenance_window_mw-c70-fr-0c9df4e99d756949.webp",
+        "sha256": "0c9df4e99d756949d9b9c99ee53b0dbd3b0b24efecabf9a015894092d6ed4642"
       }
     },
     {
@@ -3134,7 +3134,7 @@
       "title": {
         "de": "Vom Versuch in die Serie",
         "en": "From Prototype to Production",
-        "fr": "From Prototype to Production"
+        "fr": "Du prototype à la production"
       },
       "artifactHash": "fccc7b301b554667af19ab2c1de48dfa4b94ca03f37ca15e0e8efcd2624408ff",
       "de": {
@@ -3146,8 +3146,8 @@
         "sha256": "010b2fef7d4ba42a0f67e336f9fac9d148cdde8bdf577eaa42ceb6bf1b424bbd"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c71-fr-a58a70602abc7378.webp",
-        "sha256": "a58a70602abc73782ea782b4f563ee62b2815797952b5d7440157791fddb32c3"
+        "file": "generated-maintenance-window/maintenance_window_mw-c71-fr-92dc8823effdc2de.webp",
+        "sha256": "92dc8823effdc2dede5291da334b976f1f05f555d8008b7299e31169ad7635a4"
       }
     },
     {
@@ -3156,7 +3156,7 @@
       "title": {
         "de": "Ersatzteilkatalog",
         "en": "Spare Parts Catalogue",
-        "fr": "Spare Parts Catalogue"
+        "fr": "Catalogue de pièces détachées"
       },
       "artifactHash": "8e41556fcf11ee23c7511d4e79ae6b82534e088998be56cd11947bac2ca56726",
       "en": {
@@ -3168,8 +3168,8 @@
         "sha256": "70b5f9d051210092e862571796fc1462485ac3c38d36f1ca459f7bfab752b5ff"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r73-fr-b870a5a130da8d46.webp",
-        "sha256": "b870a5a130da8d461d846c7cea8f3f368a36bd7650b30d0aac07052837b497e0"
+        "file": "generated-maintenance-window/maintenance_window_mw-r73-fr-0a6f69a3049c2e0e.webp",
+        "sha256": "0a6f69a3049c2e0ef0373e4e1a483edfcca578faa2fbb89700b65a64b7dd5fa5"
       }
     },
     {
@@ -3178,7 +3178,7 @@
       "title": {
         "de": "Wo ist die Lieferung?",
         "en": "Where’s the Shipment?",
-        "fr": "Where’s the Shipment?"
+        "fr": "Où est la livraison ?"
       },
       "artworkSHA256": "70578b60e2c0b493e93a4326df10c542094c30b4c116e0f4361b2dbc6390d806",
       "en": {
@@ -3190,8 +3190,8 @@
         "sha256": "5289388746e29f2d328bd1439026dcb5fc25c4dafffb00c1ac44eceb7034fa23"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r74-fr-1acd65627843be91.webp",
-        "sha256": "1acd65627843be911100c0bab9e4c2430affcd9b0c449dd998e98f9806130e2b"
+        "file": "generated-maintenance-window/maintenance_window_mw-r74-fr-f3759470bf53c979.webp",
+        "sha256": "f3759470bf53c9795a734291f22d2bf3efa98f9114f4ae2a1de99713794f48ec"
       }
     },
     {
@@ -3200,7 +3200,7 @@
       "title": {
         "de": "Vorschaltrelais",
         "en": "Prestage Relay",
-        "fr": "Prestage Relay"
+        "fr": "Relais de prépositionnement"
       },
       "artifactHash": "b70adfaca46238bc0974cc2d800b81f730548366da483680115e95a95d740a7e",
       "en": {
@@ -3212,8 +3212,8 @@
         "sha256": "04dc2c7678ab50024d77a6df79eb0b7215c565be4143f8cffddebef592da564c"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c72-fr-352bdb711fb6cda7.webp",
-        "sha256": "352bdb711fb6cda7bfd863ab34b0bd35b58f6ccdcd665a2896fb9845935be29e"
+        "file": "generated-maintenance-window/maintenance_window_mw-c72-fr-46b8a77d734bfd9a.webp",
+        "sha256": "46b8a77d734bfd9a489bc8b689b3433e6d22e077fb084704a6b61debc48a34b0"
       }
     },
     {
@@ -3222,7 +3222,7 @@
       "title": {
         "de": "Revisor",
         "en": "Auditor",
-        "fr": "Auditor"
+        "fr": "Auditeur"
       },
       "artworkSHA256": "01c1d0c90f2fdb9b6738b27ad7e0dfa3c85d3602a1c8c85b52668e6bb7d5a3c0",
       "en": {
@@ -3234,8 +3234,8 @@
         "sha256": "866fb262bada4b1e4d38920b2f4da1ec3dfc7f09412dd42dccf44fe75a99238c"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c73-fr-2741af7e3d70ad87.webp",
-        "sha256": "2741af7e3d70ad87029ed4792b504fba3347376cca3b492c69937730e5256e7f"
+        "file": "generated-maintenance-window/maintenance_window_mw-c73-fr-6753239c672b0b01.webp",
+        "sha256": "6753239c672b0b010add54d6f4a4105d36da58c6f8407f62a9aab1caf6b34955"
       }
     },
     {
@@ -3244,7 +3244,7 @@
       "title": {
         "de": "Notsteg",
         "en": "Emergency Footbridge",
-        "fr": "Emergency Footbridge"
+        "fr": "Passerelle de secours"
       },
       "artifactHash": "2ac1c08c75b10b98067d2a911a7d0c42937d5d4662d1b02ad64f16898cf72cc4",
       "de": {
@@ -3256,8 +3256,8 @@
         "sha256": "fc3fea171522d354671ef5a76e47d50c8fc9553d515c9692133fcc53dfdd0ec9"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c74-fr-962c7332f077c51b.webp",
-        "sha256": "962c7332f077c51b34279b0715af252a239f2024759314484a42b253df1ee405"
+        "file": "generated-maintenance-window/maintenance_window_mw-c74-fr-dc8fd56427bf9252.webp",
+        "sha256": "dc8fd56427bf925274d539a06b0ffd282680a02f383968f4fa92261f1f5eedf8"
       }
     },
     {
@@ -3266,7 +3266,7 @@
       "title": {
         "de": "Wartungsrücklage",
         "en": "Maintenance Reserve",
-        "fr": "Maintenance Reserve"
+        "fr": "Réserve de maintenance"
       },
       "artworkSHA256": "9dcd458be8daa65ceb1f1fb6edd9f50c2ba8a704d9db049d05e80ce635dce057",
       "en": {
@@ -3278,8 +3278,8 @@
         "sha256": "94cce364d25000a1bc7b5621f015e614b1d482f71e7334e3fb7cf0af6158cd20"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c75-fr-53dd7e8b12aa106b.webp",
-        "sha256": "53dd7e8b12aa106b1bc137945dbf954358c0c324b614469851953f202c0470c2"
+        "file": "generated-maintenance-window/maintenance_window_mw-c75-fr-e633638de3053d4f.webp",
+        "sha256": "e633638de3053d4fe8e8bf90cedc929e372a0ed142a9eeba65cbe727ae32d754"
       }
     },
     {
@@ -3288,7 +3288,7 @@
       "title": {
         "de": "Austauschlager",
         "en": "Exchange Depot",
-        "fr": "Exchange Depot"
+        "fr": "Dépôt d’échange"
       },
       "artworkSHA256": "2f303bead63bee3a23250c4b7e5fdfa4e0afcf7d3e8f9aa21751bb849d29d2c3",
       "en": {
@@ -3300,8 +3300,8 @@
         "sha256": "6a1e8110a2fa128492f85b2dc9de28bbd7a83ae5fc2631c94446ab103a3a077c"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c76-fr-e31e3f9dff0daf7f.webp",
-        "sha256": "e31e3f9dff0daf7ffd3153e51f3fc5caa7a94f490fa1d6592aecb639709fac12"
+        "file": "generated-maintenance-window/maintenance_window_mw-c76-fr-ca745d524ef1495a.webp",
+        "sha256": "ca745d524ef1495acd5ffd81de052952b6d4bdef1f30e17e1f0047b3dd1ea940"
       }
     },
     {
@@ -3310,7 +3310,7 @@
       "title": {
         "de": "Notbetrieb",
         "en": "Emergency Mode",
-        "fr": "Emergency Mode"
+        "fr": "Mode d’urgence"
       },
       "artworkSHA256": "94f84b4a1bfe030bca72e63c926d84d7011c531b8a2f42d7e96173a7c99529ca",
       "en": {
@@ -3322,8 +3322,8 @@
         "sha256": "3fbc1e0f0f446cc85841e656dd3444850cd4a44b07a09ac6a9d75a344954ddd7"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c77-fr-c95d9d53ed835f0e.webp",
-        "sha256": "c95d9d53ed835f0e10e20ef1b652a8b4c4b3a7b8f342db4a87924f31cf565b37"
+        "file": "generated-maintenance-window/maintenance_window_mw-c77-fr-5acaa444edfb2421.webp",
+        "sha256": "5acaa444edfb2421947d56dc61a5222a4939036e13b3375f1f6ed74247d3b5c4"
       }
     },
     {
@@ -3332,7 +3332,7 @@
       "title": {
         "de": "Sita Linkchip",
         "en": "Sita Link Chip",
-        "fr": "Sita Link Chip"
+        "fr": "Puce de Link Sita"
       },
       "artworkSHA256": "b4318f1c787448aada479674854622bd8a034d0bc62ee3cf20aca7879aae0831",
       "en": {
@@ -3344,8 +3344,8 @@
         "sha256": "f0399f5c300f42971d376b12cf954f4aec296a56143cc2033f2c932dd126fd4f"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r75-fr-2523756073d481f0.webp",
-        "sha256": "2523756073d481f0c8db8d3e9ace70866abefc1a502ca2cb2b46d0b38bb48982"
+        "file": "generated-maintenance-window/maintenance_window_mw-r75-fr-c0594dd78a51989d.webp",
+        "sha256": "c0594dd78a51989dd730183c07cfbd3ec1df13776223a63cb09854e98a698b49"
       }
     },
     {
@@ -3354,7 +3354,7 @@
       "title": {
         "de": "Materialprobe",
         "en": "Material Sample",
-        "fr": "Material Sample"
+        "fr": "Échantillon de matériel"
       },
       "artworkSHA256": "ed350dfb4358c7a89c514ea3468b3fab1c51bd5f1dcf01e564f863dbcc34f9f3",
       "en": {
@@ -3366,8 +3366,8 @@
         "sha256": "803abcecb09e88dbbc6846b2b4c3f9150905bb46eb015ea30b8afeafe055a2a5"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r76-fr-146590b4e0f29c0c.webp",
-        "sha256": "146590b4e0f29c0c769025f3078e2f298523292d88903e6196d9d257c7477c28"
+        "file": "generated-maintenance-window/maintenance_window_mw-r76-fr-af2b64a6b945b0d2.webp",
+        "sha256": "af2b64a6b945b0d20742188ddc4760185a5e595974bab89e8a922c0df5f281bc"
       }
     },
     {
@@ -3376,7 +3376,7 @@
       "title": {
         "de": "Fremdwartung",
         "en": "Third-Party Maintenance",
-        "fr": "Third-Party Maintenance"
+        "fr": "Maintenance sous-traitée"
       },
       "artworkSHA256": "7aa79cd06ae9092683ef84aaf4e09b9f7cd7f829805175fb0e117eeaafcc8c30",
       "en": {
@@ -3388,8 +3388,8 @@
         "sha256": "a00a2de9f53f967def919277527f82c65bd5dda7bf2b47d4e6e683d44ff76d2c"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r77-fr-e1272240b3b915ea.webp",
-        "sha256": "e1272240b3b915ead446bbb40a350bf84bf66027f361b30ef451341084a94f9e"
+        "file": "generated-maintenance-window/maintenance_window_mw-r77-fr-6a1436ca216c7ff6.webp",
+        "sha256": "6a1436ca216c7ff691aed41aa0aaef4a6356fe5e9171dcd7a5132688a610c64c"
       }
     },
     {
@@ -3410,8 +3410,8 @@
         "sha256": "9c4cfc8eb53485245147fe197c90d75c63c7198bd8f2bd1e82acfd59b5553dbf"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c78-fr-a3e50743b23dd082.webp",
-        "sha256": "a3e50743b23dd082c82d32292d36ccdc4a87fb43b95b0123886013a3cfdc0d41"
+        "file": "generated-maintenance-window/maintenance_window_mw-c78-fr-28f4dd2059ba5776.webp",
+        "sha256": "28f4dd2059ba577612b560ea4a2c188d5b014c9a530190106cb63c50a936acb6"
       }
     },
     {
@@ -3432,8 +3432,8 @@
         "sha256": "4391a3dd5ca17fe21bb490431f7f8f6babbd54d691218faed7f08c8b742ef16f"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c79-fr-fc05aa0532f18138.webp",
-        "sha256": "fc05aa0532f18138585dd3d1d818c2c7ffdb202fe250240e08544058f4f8c439"
+        "file": "generated-maintenance-window/maintenance_window_mw-c79-fr-0c951b0b6465d5bf.webp",
+        "sha256": "0c951b0b6465d5bf806e769198eaebb2492f8291c0fd869bf68749c348ca422b"
       }
     },
     {
@@ -3454,8 +3454,8 @@
         "sha256": "6142f21391c4d467d0d8fedbec40ae66ff824f5b2d0059071c776d098052158d"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c80-fr-8038f0a3d797a2a8.webp",
-        "sha256": "8038f0a3d797a2a8e5156f345276a388e31bf3c7257942aa8f7cc26a14a83000"
+        "file": "generated-maintenance-window/maintenance_window_mw-c80-fr-335cd22f484f55f1.webp",
+        "sha256": "335cd22f484f55f16f4800efbd20f2050d7a55b1c6ff3cab65a0429b0f7ad831"
       }
     },
     {
@@ -3464,7 +3464,7 @@
       "title": {
         "de": "Schrottfresser",
         "en": "Scrap Eater",
-        "fr": "Scrap Eater"
+        "fr": "Dévoreur de ferraille"
       },
       "artworkSHA256": "e5f54694c56586e30376b03edd6b2a5baa8b9cde06535cf894ba8537302b8a66",
       "en": {
@@ -3476,8 +3476,8 @@
         "sha256": "4bc7f1fbb9dd478a9930cb028db019b5f18855ab6da4451e968d8080888e673b"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c81-fr-8b1c0f809c2f38cc.webp",
-        "sha256": "8b1c0f809c2f38cc76f9cc496944f773f83114185cf1a7b5795bd5100bbeeb7f"
+        "file": "generated-maintenance-window/maintenance_window_mw-c81-fr-437c50edd4ce804c.webp",
+        "sha256": "437c50edd4ce804c67930555c5e3f06ef99b31d7d115a0a41497519fee7487c9"
       }
     },
     {
@@ -3486,7 +3486,7 @@
       "title": {
         "de": "Wir bauen das Netz neu",
         "en": "We Rebuild the Net",
-        "fr": "We Rebuild the Net"
+        "fr": "Nous reconstruisons le réseau"
       },
       "artworkSHA256": "e396fc261d810610d6f4ba22e2565d5fd0652b9ac7a9b32c83ba8ac7bb26d136",
       "en": {
@@ -3498,8 +3498,8 @@
         "sha256": "e9bf226e004a32e4d440fa82229f0e1751bd3ceb9fe04183277b39af6f45600c"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c82-fr-0d720476b1a81e25.webp",
-        "sha256": "0d720476b1a81e25d40b7158b26df3bfdc432bbd91995f435ccbd7fdb656976c"
+        "file": "generated-maintenance-window/maintenance_window_mw-c82-fr-eab418e693091850.webp",
+        "sha256": "eab418e6930918506b00cd0c5939a43e82ce7fcb02fdb5dec74fd72df48507c0"
       }
     },
     {
@@ -3508,7 +3508,7 @@
       "title": {
         "de": "Restpostenbörse",
         "en": "Clearance Exchange",
-        "fr": "Clearance Exchange"
+        "fr": "Bourse de liquidation"
       },
       "artworkSHA256": "5b0413460d030d44e30970c81066b7067a67bb16feb156f8579f43963286e8b0",
       "en": {
@@ -3520,8 +3520,8 @@
         "sha256": "001c5a14f02b806efa66a3b1e3c0de82842f6b4d85073c267871b30eff5b3ebd"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c83-fr-5c8fa42bdd45f8b5.webp",
-        "sha256": "5c8fa42bdd45f8b5debe9f70509ae35d1a767e9fd268a3a4db00f24a5ff23e66"
+        "file": "generated-maintenance-window/maintenance_window_mw-c83-fr-570cae6be1d932dc.webp",
+        "sha256": "570cae6be1d932dc696a8296d0c24140e33c257271da0a1a1461edfb7cce30cf"
       }
     },
     {
@@ -3530,7 +3530,7 @@
       "title": {
         "de": "Prometheus",
         "en": "Prometheus",
-        "fr": "Prometheus"
+        "fr": "Prométhée"
       },
       "artworkSHA256": "b57f15c688e451073ad759ebd364b4aa0a3656bc204b19df7df9748eb67e0463",
       "en": {
@@ -3542,8 +3542,8 @@
         "sha256": "f3d46e42fa9c623925bb31ef4b79142dd2aeb8cf0c65294ea9a37d40b42fa3d3"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r78-fr-91922bc26d27aeb5.webp",
-        "sha256": "91922bc26d27aeb506751c7bb30aba2bfb1bf44169d3ace0ed2d5f626a4afa36"
+        "file": "generated-maintenance-window/maintenance_window_mw-r78-fr-823ede77fffaca68.webp",
+        "sha256": "823ede77fffaca68872d40c3d44f189e930318e8d6cc702d16b1483d64320471"
       }
     },
     {
@@ -3552,7 +3552,7 @@
       "title": {
         "de": "Geisterstadt",
         "en": "Ghost Town",
-        "fr": "Ghost Town"
+        "fr": "Ville fantôme"
       },
       "artworkSHA256": "49bfa146551c6b6aa2ba57b37ef7955670d976bdcef389b134a59594ab362025",
       "en": {
@@ -3564,8 +3564,8 @@
         "sha256": "69d94deb8b237586be2a7b80b1ac6c23ef41c25814dab3d31e78538fa75c32fd"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r79-fr-19849ad1d639f543.webp",
-        "sha256": "19849ad1d639f543a5ec6e428f1f2fa106129ed34b73d843f1d139a600dfd7cb"
+        "file": "generated-maintenance-window/maintenance_window_mw-r79-fr-ff7cfcda6c7feae2.webp",
+        "sha256": "ff7cfcda6c7feae2b5dbb756906cd6ba47f3a63aa7f5520ecb49b68c14503167"
       }
     },
     {
@@ -3574,7 +3574,7 @@
       "title": {
         "de": "Elster",
         "en": "Magpie",
-        "fr": "Magpie"
+        "fr": "Pie"
       },
       "artworkSHA256": "5b6b3eb198655d55e66f35017a37f5dbe854a7e1237167dd8aca51ae60ec9546",
       "en": {
@@ -3586,8 +3586,8 @@
         "sha256": "3605d46f8362a22d2e89079e65f401d2e84de83adcd7444c6a2c4b5d58ee4398"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r80-fr-21ecd65a78e98d51.webp",
-        "sha256": "21ecd65a78e98d517c5f02b4f1057f2f0df957528539c2e8d8206d7fc73fddea"
+        "file": "generated-maintenance-window/maintenance_window_mw-r80-fr-76951a98d8436d7f.webp",
+        "sha256": "76951a98d8436d7f6323e9ae90ea5cbf563597b4d69c073554cf7c7d15d1bff9"
       }
     },
     {
@@ -3608,8 +3608,8 @@
         "sha256": "00d52f73565e3866a273a30679eef338084f48d257f6364001ae43d92efccc9c"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r81-fr-24aa1dfa382ca9d8.webp",
-        "sha256": "24aa1dfa382ca9d86ea42286adc732c364415d6ee7d50369f643ecd180ac31ac"
+        "file": "generated-maintenance-window/maintenance_window_mw-r81-fr-9655f47e02e89367.webp",
+        "sha256": "9655f47e02e8936759d3557dd2284ad5db9af8e3f3262005130d7252342cf8a5"
       }
     },
     {
@@ -3618,7 +3618,7 @@
       "title": {
         "de": "Die zweite Wirbelsäule",
         "en": "The Second Spine",
-        "fr": "The Second Spine"
+        "fr": "La Seconde Épine"
       },
       "artworkSHA256": "3499c16f4512eface33487ad5870656010852607eefae12dfde742c6f61d4ccc",
       "en": {
@@ -3630,8 +3630,8 @@
         "sha256": "bce57e61e44d64654fe546d946aeadc561804aef3290448f28c44f940786ec7e"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r82-fr-c90b4cb261be791b.webp",
-        "sha256": "c90b4cb261be791b4d8ce1b00c4cb5d9dd18b5f143c2596b2d5c251adc505a37"
+        "file": "generated-maintenance-window/maintenance_window_mw-r82-fr-66c29011f8a1a093.webp",
+        "sha256": "66c29011f8a1a093deb95eb992f1f634c54c90aedf3d311ad974d49bad71c09a"
       }
     },
     {
@@ -3640,7 +3640,7 @@
       "title": {
         "de": "Dreibrücken",
         "en": "Three Bridges",
-        "fr": "Three Bridges"
+        "fr": "Trois Ponts"
       },
       "artworkSHA256": "384628c3f9488ec472784bd739346140ffea351a72d70b69dbe061461e5057dd",
       "en": {
@@ -3652,8 +3652,8 @@
         "sha256": "1f9f5a83efba13bb211737052e05cfdb50d63efee160d885d34d6c691e44d960"
       },
       "fr": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r83-fr-7910a2166f4550e2.webp",
-        "sha256": "7910a2166f4550e27cf03400a1c6cbec4bfb99d636f8a48e4727998d940fa202"
+        "file": "generated-maintenance-window/maintenance_window_mw-r83-fr-42ac23b5a9e6d14e.webp",
+        "sha256": "42ac23b5a9e6d14e8fc885eba15d1a19927b5e6bee28c747ca46a44e6759e1b1"
       }
     }
   ]

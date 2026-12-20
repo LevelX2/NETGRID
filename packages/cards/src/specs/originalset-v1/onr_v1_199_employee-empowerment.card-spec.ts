@@ -21,6 +21,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Autonomie des employés",
+        rulesText:
+          "Vous pouvez piocher une carte supplémentaire au début de chacun de vos tours.\n\nAction : piochez deux cartes.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_draw_cards",
+            ),
+            actionLabel: "Piocher deux cartes",
+          },
+        ],
+      },
       de: {
         title: "Stärkung der Belegschaft",
         rulesText:

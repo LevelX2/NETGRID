@@ -12,6 +12,11 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "[1]: Prevent 1 meat damage.\n\n[T]: Avoid receiving a tag.",
     localizations: {
+      fr: {
+        title: "Leland, garde du corps de la Corpo",
+        rulesText:
+          "[1] : prévenez 1 point de dégâts physiques.\n\n[T] : évitez de recevoir un tag.",
+      },
       de: {
         title: "Leland, Konzernleibwächter",
         rulesText:

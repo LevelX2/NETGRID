@@ -27,6 +27,25 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Service d’amélioration de la vérité",
+        rulesText:
+          "A: Placez [3] de la banque sur Service d’amélioration de la vérité.\nA: Prenez tous les crédits sur Service d’amélioration de la vérité.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_add_hosted_credits",
+            ),
+            actionLabel: "Placer 3 crédits sur cette carte",
+          },
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_take_hosted_credits",
+            ),
+            actionLabel: "Prendre tous les crédits sur cette carte",
+          },
+        ],
+      },
       de: {
         title: "Wahrheitsoptimierung",
         rulesText:

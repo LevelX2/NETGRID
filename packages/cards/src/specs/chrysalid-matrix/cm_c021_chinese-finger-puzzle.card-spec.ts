@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "On each rez, put 2 Puzzle counters here.\nEach Puzzle counter gives its host −1 strength.\nOn a successful pass, remove 1 Puzzle counter here. Put 1 on an icebreaker used in the encounter, if any, unless the Runner pays 3 credits or forgoes their next action.\nNo Puzzle counters: Trash this ice (cannot be prevented).\n→ End the run.",
     localizations: {
+      fr: {
+        title: "Piège à doigts chinois",
+        rulesText:
+          "À chaque rez, placez ici 2 marqueurs Puzzle.\nChaque marqueur Puzzle donne −1 en force à son hôte.\nAprès un franchissement réussi, retirez ici 1 marqueur Puzzle. Placez-en 1 sur un brise-glace utilisé lors de la rencontre, s’il y en a un, sauf si le Runner paie 3 crédits ou renonce à sa prochaine action.\nSans marqueur Puzzle, effacez cette glace sans prévention possible.\n→ Mettez fin au piratage.",
+      },
       de: {
         title: "Chinesische Fingerfalle",
         rulesText:

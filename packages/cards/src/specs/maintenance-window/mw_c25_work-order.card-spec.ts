@@ -13,6 +13,12 @@ export const cardSpec = {
       "Rez an installed, unrezzed piece of ice you control. Reduce the credit cost of that rez by 3 credits, to a minimum of 0.",
     flavorText: "“We’ll argue with the lights on.”",
     localizations: {
+      fr: {
+        title: "Allumez, s’il vous plaît",
+        rulesText:
+          "Rezzez une glace installée non rezzée que vous contrôlez. Réduisez de 3 crédits le coût en crédits de ce rez, jusqu’à un minimum de 0.",
+        flavorText: "« On se disputera avec la lumière allumée. »",
+      },
       de: {
         title: "Einmal einschalten, bitte",
         rulesText:

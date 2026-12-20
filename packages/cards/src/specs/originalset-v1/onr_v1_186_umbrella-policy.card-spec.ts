@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[T]: Prevent an installed program or hardware card from being trashed.",
     localizations: {
+      fr: {
+        title: "Assurance parapluie",
+        rulesText:
+          "[T] : empêchez l’effacement d’un programme ou d’une carte de matériel installés.",
+      },
       de: {
         title: "Rundumversicherung",
         rulesText:

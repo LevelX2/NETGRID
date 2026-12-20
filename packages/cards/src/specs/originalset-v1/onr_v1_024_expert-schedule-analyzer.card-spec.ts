@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "After you access cards from HQ, look at all cards stored in HQ.",
     localizations: {
+      fr: {
+        title: "Analyseur expert d’horaires",
+        rulesText:
+          "Après avoir accédé à des cartes du HQ, regardez toutes les cartes du HQ.",
+      },
       de: {
         title: "Terminplan-Experte",
         rulesText:

@@ -19,6 +19,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Escouade solo",
+        rulesText:
+          "A: Infligez 1 point de dégâts physiques. N’utilisez cette capacité que si le Runner est tagué.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_damage",
+            ),
+            actionLabel: "Infliger 1 point de dégâts physiques",
+          },
+        ],
+      },
       de: {
         title: "Solo-Trupp",
         rulesText:

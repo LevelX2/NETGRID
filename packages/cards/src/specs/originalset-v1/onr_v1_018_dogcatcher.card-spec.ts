@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[1]: Break pit bull, hellhound, bloodhound, or watchdog subroutine.\n\n[1]: +1 strength.",
     localizations: {
+      fr: {
+        title: "Attrape-chiens",
+        rulesText:
+          "[1]: Neutralisez une routine de type Pit Bull, Hellhound, Bloodhound ou Watchdog.\n\n[1]: +1 en force.",
+      },
       de: {
         title: "Hundefänger",
         rulesText:

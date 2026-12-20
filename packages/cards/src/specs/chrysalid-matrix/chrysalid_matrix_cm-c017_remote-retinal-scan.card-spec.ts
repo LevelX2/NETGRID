@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "If Runner accesses Remote Retinal Scan, Runner may not run on this fort for the remainder of the turn.",
     localizations: {
+      fr: {
+        title: "Scan rétinien à distance",
+        rulesText:
+          "Si le Runner accède à « Scan rétinien à distance », il ne peut plus lancer de piratage contre ce fort jusqu’à la fin du tour.",
+      },
       de: {
         title: "Remote Retinal Scan",
         rulesText:

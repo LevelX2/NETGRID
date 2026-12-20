@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[1]: Break sentry subroutine.\n\n[1]: +1 strength.\n\nAt the start of each run, roll a die to determine AI Boon’s strength for that run.",
     localizations: {
+      fr: {
+        title: "Don de l’IA",
+        rulesText:
+          "[1]: Neutralisez une routine de Sentinelle.\n\n[1]: +1 en force.\n\nAu début de chaque piratage, lancez un dé pour déterminer la force de « Don de l’IA » pour ce piratage.",
+      },
       de: {
         title: "KI-Segen",
         rulesText:

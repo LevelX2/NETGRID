@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Make a run on HQ. If run is successful, do not access cards from HQ; instead, the Corp loses [4].",
     localizations: {
+      fr: {
+        title: "Passerelle météo-finance",
+        rulesText:
+          "Effectuez un piratage sur le HQ. S’il réussit, n’accédez à aucune carte du HQ. À la place, la Corpo perd [4].",
+      },
       de: {
         title: "Wetterdaten im Finanzkanal",
         rulesText:

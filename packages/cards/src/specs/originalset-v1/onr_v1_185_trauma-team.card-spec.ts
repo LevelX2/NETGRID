@@ -21,6 +21,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Trauma Team™",
+        rulesText:
+          "À l’installation, placez deux pions Trauma sur Trauma Team™.\n\nPion Trauma : prévenez 1 point de dégâts physiques.\n\nA: Placez un pion Trauma sur Trauma Team™.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_add_counters_to_source",
+            ),
+            actionLabel: "Ajouter un pion Trauma",
+          },
+        ],
+      },
       de: {
         title: "Trauma Team",
         rulesText:

@@ -13,6 +13,12 @@ export const cardSpec = {
     rulesText: "Suffer 2 net damage.\nGain 5 credits.",
     flavorText: "“I forgot my PIN on the second spike. They paid by direct deposit.”",
     localizations: {
+      fr: {
+        title: "Test de résistance rémunéré",
+        rulesText:
+          "Subissez 2 dégâts réseau.\nGagnez 5 crédits.",
+        flavorText: "« J’ai oublié mon code au deuxième pic. Ils ont payé par virement. »",
+      },
       de: {
         title: "Bezahlter Stresstest",
         rulesText: "Erleide 2 Netzwerkschaden.\nErhalte 5 Credits.",

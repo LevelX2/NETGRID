@@ -22,6 +22,18 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "La ville ne dort jamais",
+        rulesText:
+          "Dépensez une action : Piochez 2 cartes.",
+        flavorText: "Sous chaque fenêtre éclairée, quelqu’un savait quelque chose.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("abilities_activated_runner_main_draw_cards"),
+            actionLabel: "Piocher 2 cartes",
+          },
+        ],
+      },
       de: {
         title: "Die Stadt schläft nie",
         rulesText: "Eine Aktion: Ziehe 2 Karten.",

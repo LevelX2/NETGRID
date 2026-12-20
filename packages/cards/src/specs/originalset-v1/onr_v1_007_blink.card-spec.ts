@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[0]: Roll a die. On a 4, 5, or 6, break ice subroutine; otherwise, suffer that much Net damage.\nUse this ability only once on each subroutine during each encounter with a piece of ice.",
     localizations: {
+      fr: {
+        title: "Clin d’œil",
+        rulesText:
+          "[0]: Lancez un dé. Sur un 4, un 5 ou un 6, neutralisez une routine de glace ; sinon, subissez autant de dégâts réseau que le résultat du dé.\nN’utilisez cette capacité qu’une fois par routine et par rencontre avec une glace.",
+      },
       de: {
         title: "Blinzeln",
         rulesText:

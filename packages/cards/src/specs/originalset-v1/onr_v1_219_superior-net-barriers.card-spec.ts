@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "All walls have +1 strength. When you score Superior Net Barriers, reveal as many walls as you wish. Then, gain [1] for each revealed or rezzed wall.",
     localizations: {
+      fr: {
+        title: "Barrières réseau renforcées",
+        rulesText:
+          "Tous les Murs ont +1 en force. Lorsque vous marquez Barrières réseau renforcées, révélez autant de Murs que vous le souhaitez. Gagnez ensuite [1] par Mur révélé ou rezzé.",
+      },
       de: {
         title: "Überlegene Netzbarrieren",
         rulesText:

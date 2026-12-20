@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Each of your turns, you may choose to gain an action. If you do, suffer 1 brain damage at the end of the turn. This damage cannot be prevented.",
     localizations: {
+      fr: {
+        title: "Mante à l’affût",
+        rulesText:
+          "À chacun de vos tours, vous pouvez choisir de gagner une action. Si vous le faites, subissez 1 point de dégâts cérébraux à la fin du tour. Ces dégâts ne peuvent pas être prévenus.",
+      },
       de: {
         title: "Gottesanbeterin",
         rulesText:

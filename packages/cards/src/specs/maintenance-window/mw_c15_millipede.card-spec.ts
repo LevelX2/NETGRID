@@ -14,6 +14,12 @@ export const cardSpec = {
       "Millipede has +1 strength for each face-up installed program controlled by the Runner beyond their third.\n\n→ Trash a face-up installed program controlled by the Runner of your choice.\n→ End the run.",
     flavorText: "Every new tool gave it another foothold.",
     localizations: {
+      fr: {
+        title: "Mille-pattes",
+        rulesText:
+          "Mille-pattes gagne +1 en force par programme installé face visible contrôlé par le Runner au-delà du troisième.\n\n→ Effacez un programme installé face visible contrôlé par le Runner, à votre choix.\n→ Mettez fin au piratage.",
+        flavorText: "Chaque nouvel outil lui offrait une prise de plus.",
+      },
       de: {
         title: "Tausendfüßler",
         rulesText:

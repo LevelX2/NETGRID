@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Put [12] from the bank on Rigged Investments when it is installed.\n\nAt the start of each of your turns, take [1] from Rigged Investments.\n\nWhen all the bits have been removed, trash Rigged Investments.",
     localizations: {
+      fr: {
+        title: "Placements truqués",
+        rulesText:
+          "À l’installation, placez [12] de la banque sur Placements truqués.\n\nAu début de chacun de vos tours, prenez [1] sur Placements truqués.\n\nLorsqu’il n’y a plus de crédits sur Placements truqués, effacez cette carte.",
+      },
       de: {
         title: "Manipulierte Anlagen",
         rulesText:

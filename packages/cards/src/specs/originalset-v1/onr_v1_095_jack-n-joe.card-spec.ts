@@ -12,6 +12,10 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Draw three cards.",
     localizations: {
+      fr: {
+        title: "Jack ’n’ Joe",
+        rulesText: "Piochez trois cartes.",
+      },
       de: { title: "Jack ’n’ Joe", rulesText: "Ziehe drei Karten." },
     },
   },

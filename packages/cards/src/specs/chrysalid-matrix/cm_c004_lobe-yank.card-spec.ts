@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "If Runner accesses Lobe Yank, give Runner a Yank counter, even if Lobe Yank is not installed. Ignore this effect if Runner accesses Lobe Yank from the Archives. If Lobe Yank is accessed from R&D, Runner must show it to you. Each Yank counter does 1 brain damage at the start of each run. Remove all Yank counters at the end of the turn.",
     localizations: {
+      fr: {
+        title: "Arrachement du lobe",
+        rulesText:
+          "Si le Runner accède à « Arrachement du lobe », donnez-lui un pion Arrachement, même si cette carte n’est pas installée. Ignorez cet effet si le Runner y accède depuis les Archives. S’il y accède depuis la R&D, il doit vous montrer cette carte.\nChaque pion Arrachement inflige 1 dégât cérébral au début de chaque piratage. Retirez tous les pions Arrachement à la fin du tour.",
+      },
       de: {
         title: "Hirnriss",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Redistribute up to 4 of your installed pieces of ice among existing data forts in any order. Pay no installation costs and retain their rez status. Remove all wear counters from these pieces of ice. Then you may rez one of those pieces of ice at a 6-credit discount, to a minimum of 0 credits.",
     localizations: {
+      fr: {
+        title: "Nous reconstruisons le réseau",
+        rulesText:
+          "Répartissez jusqu’à 4 de vos glaces installées entre les forts de données existants, dans l’ordre de votre choix. Ne payez aucun coût d’installation et ne changez pas leur état rezzé ou non rezzé. Retirez tous leurs marqueurs de tension. Vous pouvez ensuite rezzer l’une d’elles en payant 6 crédits de moins (minimum 0 crédit).",
+      },
       de: {
         title: "Wir bauen das Netz neu",
         rulesText:

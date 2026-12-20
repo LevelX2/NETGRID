@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Reverse a fort’s ice cards so that the outermost piece of ice becomes the innermost piece of ice, and so forth. Use this ability only immediately after a successful run on that data fort.",
     localizations: {
+      fr: {
+        title: "Inverseur de réseau",
+        rulesText:
+          "Inversez l’ordre des glaces d’un fort, de sorte que la glace la plus extérieure devienne la plus intérieure, et ainsi de suite. N’utilisez cette capacité qu’immédiatement après un piratage réussi sur ce fort de données.",
+      },
       de: {
         title: "Netzraum-Inverter",
         rulesText:

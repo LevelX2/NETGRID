@@ -14,6 +14,12 @@ export const cardSpec = {
       "1 credit: Break a code gate subroutine.\n\n2 credits: +3 strength for the current encounter.",
     flavorText: "No knot is as tight as it looks.",
     localizations: {
+      fr: {
+        title: "Treillis",
+        rulesText:
+          "1 crédit : Neutralisez une routine d’une Porte de code.\n\n2 crédits : +3 en force pour la rencontre en cours.",
+        flavorText: "Aucun nœud n’est aussi serré qu’il en a l’air.",
+      },
       de: {
         title: "Flechtwerk",
         rulesText:

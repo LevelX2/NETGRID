@@ -15,6 +15,17 @@ export const cardSpec = {
       "Gain [1] at the start of each of your turns. If Mateo, Apprentice Incompetent leaves play, suffer 1 brain and 1 meat damage.\nTrash a piece of hardware: Gain an action to make a run, during which you cannot break any subroutines that do damage as part of their effect, except for tracing subroutines. Use this ability only during your turn, and only once per turn.",
     capabilityText: [{ capabilityKey: run, actionLabel: "Trash a hardware to gain a run action" }],
     localizations: {
+      fr: {
+        title: "Mateo, apprenti incapable",
+        rulesText:
+          "Gagnez [1] au début de chacun de vos tours. Si Mateo, apprenti incapable quitte le jeu, subissez 1 dégât cérébral et 1 dégât physique.\nEffacez une carte Matériel : gagnez une action pour effectuer un piratage. Pendant ce piratage, vous ne pouvez neutraliser aucune routine dont l’effet inflige des dégâts, sauf les routines de Trace. N’utilisez cette capacité que pendant votre tour et une seule fois par tour.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("trash_hardware_bank_nontrace_damage_restricted_run"),
+            actionLabel: "Effacer du matériel pour gagner une action de piratage",
+          },
+        ],
+      },
       de: {
         title: "Mateo, angehender Versager",
         rulesText:

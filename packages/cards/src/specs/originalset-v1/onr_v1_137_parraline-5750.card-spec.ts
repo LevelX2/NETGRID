@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Provides +1 MU.\n\nPut [1] from the bank on Parraline 5750 when it is installed. Use this bit only to pay for using icebreakers during runs. If you use the bit, replace it at the start of your next turn.\n\n(Only one deck can be in play at a time. Trash any older decks.)",
     localizations: {
+      fr: {
+        title: "Parraline 5750",
+        rulesText:
+          "+1 MU.\n\nÀ l’installation, placez [1] de la banque sur Parraline 5750. N’utilisez ce crédit que pour utiliser des brise-glaces pendant les piratages. Si vous l’utilisez, remettez-le au début de votre prochain tour.\n\n(Un seul deck peut être en jeu à la fois. Effacez les decks plus anciens.)",
+      },
       de: {
         title: "Parraline 5750",
         rulesText:

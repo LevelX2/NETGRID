@@ -14,6 +14,12 @@ export const cardSpec = {
       "When you receive one or more tags during your run, you may trash this resource to remove exactly 1 tag.",
     flavorText: "Your glass was already gone.",
     localizations: {
+      fr: {
+        title: "Vous n’avez jamais été ici",
+        rulesText:
+          "Lorsque vous recevez un ou plusieurs tags pendant votre piratage, vous pouvez effacer cette ressource pour retirer exactement 1 tag.",
+        flavorText: "Votre verre avait déjà disparu.",
+      },
       de: {
         title: "Du warst nie hier",
         rulesText:

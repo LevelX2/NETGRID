@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Make a run; whether or not that run is successful, you may then make another run.",
     localizations: {
+      fr: {
+        title: "Nuit blanche",
+        rulesText:
+          "Effectuez un piratage. Qu’il réussisse ou non, vous pouvez ensuite en effectuer un autre.",
+      },
       de: {
         title: "Die Nacht durch",
         rulesText:

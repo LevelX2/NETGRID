@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Spend an action or pay [4]. Also pay [2] and 1 agenda point, discard a random card from HQ and permanently reduce your hand size by 1. Search R&D for a card, put it in HQ and shuffle R&D. Use only if your hand size is at least 1.",
     localizations: {
+      fr: {
+        title: "Maintenance du chemin critique",
+        rulesText:
+          "Dépensez une action ou payez [4]. Payez également [2] et 1 point d’Agenda, défaussez au hasard une carte du HQ et réduisez définitivement de 1 la taille maximale de votre main. Cherchez une carte dans la R&D, placez-la dans le HQ, puis mélangez la R&D. N’utilisez cette capacité que si la taille maximale de votre main est d’au moins 1.",
+      },
       de: {
         title: "Wartung am kritischen Pfad",
         rulesText:

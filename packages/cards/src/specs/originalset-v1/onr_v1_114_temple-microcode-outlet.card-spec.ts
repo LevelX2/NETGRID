@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Search your stack for a program. Show that program to the Corp, and then bring it into your hand. Shuffle your stack afterwards.",
     localizations: {
+      fr: {
+        title: "Magasin de microcode Temple",
+        rulesText:
+          "Cherchez un programme dans votre pile. Montrez-le à la Corpo, puis ajoutez-le à votre main. Mélangez ensuite votre pile.",
+      },
       de: {
         title: "Temple-Microcode-Verkauf",
         rulesText:

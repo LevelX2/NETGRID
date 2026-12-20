@@ -70,7 +70,7 @@ describe("card rule translation catalogs", () => {
   it("reports the current confirmed coverage without counting fallback text", () => {
     expect(cardRuleTranslationCoverage()).toEqual({
       de: 582,
-      fr: 582 + Object.keys(additionalFr).length,
+      fr: 582,
     });
   });
 
@@ -125,10 +125,32 @@ describe("card rule translation catalogs", () => {
     ).toEqual({ title: "", rulesText: "" });
   });
 
-  it("resolves each additional French rule for its runtime card", () => {
-    const cards = createRuntimeCardsById();
-    for (const [id, rules] of Object.entries(additionalFr)) {
-      const card = cards[id]!;
+  it("provides unique French titles and canonical rules for all six sets", () => {
+    expect(additionalFr).toEqual({});
+    const sets = new Set([
+      "originalset-v1",
+      "classic",
+      "proteus",
+      "repeat-intrusion-patterns",
+      "chrysalid-matrix",
+      "maintenance-window",
+    ]);
+    const cards = Object.values(createRuntimeCardsById()).filter((card) =>
+      sets.has(card.setId),
+    );
+    expect(cards).toHaveLength(976);
+    const titles = new Map<string, number>();
+    for (const card of cards) {
+      const id = card.catalogCardId;
+      const french = card.localizations?.fr;
+      if (!french?.title.trim() || !french.rulesText.trim())
+        throw Error("Missing French card " + id);
+      const key = french.title
+        .normalize("NFD")
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
+      expect(titles.get(key), french.title + " #" + id).toBeUndefined();
+      titles.set(key, id);
       expect(
         cardRulesText({
           definitionId: card.catalogCardId,
@@ -136,7 +158,48 @@ describe("card rule translation catalogs", () => {
           locale: "fr",
           localizations: card.localizations,
         }),
-      ).toBe(rules);
+      ).toBe(french.rulesText);
+    }
+  });
+
+  it("resolves all Chrysalid Matrix cards from their canonical French CardSpecs", () => {
+    const cards = Object.values(createRuntimeCardsById());
+    const chrysalid = cards.filter((card) => card.setId === "chrysalid-matrix");
+    expect(
+      chrysalid.map((card) => card.catalogCardId).sort((a, b) => a - b),
+    ).toEqual(Array.from({ length: 74 }, (_, offset) => 1001 + offset));
+
+    const normalized = (title: string) =>
+      title
+        .normalize("NFD")
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
+
+    for (const card of chrysalid) {
+      const id = card.catalogCardId;
+      const french = card.localizations?.fr;
+      expect(additionalFr).not.toHaveProperty(String(id));
+      expect(french?.title?.trim(), String(id)).toBeTruthy();
+      expect(french?.rulesText?.trim(), String(id)).toBeTruthy();
+      expect(
+        cardRulesText({
+          definitionId: id,
+          englishRulesText: card.text,
+          locale: "fr",
+          localizations: card.localizations,
+        }),
+        String(id),
+      ).toBe(french?.rulesText);
+      const collisions = cards.filter(
+        (other) =>
+          other.catalogCardId !== id &&
+          normalized(other.localizations?.fr?.title ?? other.title) ===
+            normalized(french!.title!),
+      );
+      expect(
+        collisions.map((other) => other.catalogCardId),
+        french?.title,
+      ).toEqual([]);
     }
   });
 

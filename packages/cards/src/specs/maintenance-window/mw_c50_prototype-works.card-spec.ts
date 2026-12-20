@@ -19,6 +19,17 @@ export const cardSpec = {
     rulesText:
       "When you rez this card and at the start of your turn, refill its pool to 2 credits. Use these credits only to pay for basic advance actions.\nOverload: At the start of your turn, pay 2 credits and forgo your first action to place 2 advancement counters on one of your advanceable cards already installed at the start of this turn.\nMaintenance: 1 action + 2 credits.",
     localizations: {
+      fr: {
+        title: "Kern & Sons",
+        rulesText:
+          "Lorsque vous rezzez cette carte et au début de votre tour, complétez sa réserve jusqu’à 2 crédits. N’utilisez ces crédits que pour payer des actions de base d’avancement.\nSurcharge : au début de votre tour, payez 2 crédits et renoncez à votre première action pour placer 2 pions d’avancement sur l’une de vos cartes pouvant être avancées et déjà installées au début de ce tour.\nMaintenance : 1 action + 2 crédits.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("overload_place_advancement"),
+            actionLabel: "Surcharge : placer 2 pions d’avancement",
+          },
+        ],
+      },
       de: {
         title: "Kern & Söhne",
         capabilityText: [

@@ -11,6 +11,11 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Expose all ice on a single data fort.",
     localizations: {
+      fr: {
+        title: "Ce que vous ignorez",
+        rulesText:
+          "Exposez toutes les glaces d’un même fort de données.",
+      },
       de: {
         title: "Was du nicht weißt",
         rulesText: "Exponiere alle ICE an einem einzigen Datenfort.",

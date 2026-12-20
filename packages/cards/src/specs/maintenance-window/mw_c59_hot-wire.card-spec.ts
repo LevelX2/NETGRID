@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "At the beginning of each encounter with this ice, you may give it +3 strength for this encounter. If you do, place 1 wear counter on this ice at the end of this encounter.\n\n→ Do 2 net damage.\n→ End the run.",
     localizations: {
+      fr: {
+        title: "Fil sous tension",
+        rulesText:
+          "Au début de chaque rencontre avec cette glace, vous pouvez lui donner +3 en force pour cette rencontre. Si vous le faites, placez 1 marqueur de tension sur cette glace à la fin de cette rencontre.\n\n→ Infligez 2 dégâts réseau.\n→ Mettez fin au piratage.",
+      },
       de: {
         title: "Glühdraht",
         rulesText:

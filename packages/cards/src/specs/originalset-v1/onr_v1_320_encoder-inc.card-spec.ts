@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       'Code gates cost [1] less to rez while Encoder, Inc. is rezzed. All code gates have an additional "End the run" subroutine after all other subroutines.',
     localizations: {
+      fr: {
+        title: "Encodeur SA",
+        rulesText:
+          "Tant qu’Encodeur SA est rezzé, les Portes de code coûtent [1] de moins à rezzer. Toutes les Portes de code ont une routine supplémentaire « Mettez fin au piratage » après toutes leurs autres routines.",
+      },
       de: {
         title: "Encoder AG",
         rulesText:

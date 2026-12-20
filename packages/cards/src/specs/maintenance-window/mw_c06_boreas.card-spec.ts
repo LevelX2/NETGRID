@@ -14,6 +14,12 @@ export const cardSpec = {
     flavorText:
       "A wind whistled outside the gate that no forecast had predicted.",
     localizations: {
+      fr: {
+        title: "Borée",
+        rulesText:
+          "Tant que « Borée » est la glace la plus extérieure de son fort de données, elle gagne +3 en force.\n\n→ Le Runner perd jusqu’à 2 crédits.\n→ Mettez fin au piratage.\n→ Mettez fin au piratage.",
+        flavorText: "Un vent qu’aucune prévision n’annonçait sifflait devant la porte.",
+      },
       de: {
         title: "Boreas",
         rulesText:

@@ -21,6 +21,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Mika Noll, agent de saisie",
+        rulesText:
+          "Vous pouvez avancer cette carte avant ou après l’avoir rezzée. Lorsque le Runner accède à cette carte installée, vous pouvez en retirer tous les pions Avancement, même si elle n’est pas rezzée. Le Runner perd jusqu’à 2 crédits par pion retiré.\n\n1 action : Défaussez 1 glace du HQ et gagnez 3 crédits.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("abilities_activated_corp_main_discard_ice_gain_credits"),
+            actionLabel: "Défausser 1 glace du HQ pour gagner 3 crédits",
+          },
+        ],
+      },
       de: {
         title: "Mika Noll, Pfändungsdienst",
         capabilityText: [

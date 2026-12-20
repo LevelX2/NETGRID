@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Install Mother Hen only in R&D or HQ.\nAll nodes and upgrades stored in this fort get +2 trash cost, even during the run in which Mother Hen is trashed.",
     localizations: {
+      fr: {
+        title: "Mère poule",
+        rulesText:
+          "N’installez « Mère poule » que dans la R&D ou le HQ.\nTous les Nodes et toutes les mises à niveau stockés dans ce fort ont +2 à leur coût d’effacement, même pendant le piratage au cours duquel « Mère poule » est effacée.",
+      },
       de: {
         title: "Mother Hen",
         rulesText:

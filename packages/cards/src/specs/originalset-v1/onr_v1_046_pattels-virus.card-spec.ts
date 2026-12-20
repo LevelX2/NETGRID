@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Whenever you make a successful run, put a Pattel counter on a piece of ice that had all its subroutines broken during that run. Each Pattel counter on a piece of ice reduces its strength by 1.\n\n(The Corp may remove all Virus counters by forgoing its next three actions.)",
     localizations: {
+      fr: {
+        title: "Virus de Pattel",
+        rulesText:
+          "Chaque fois que vous réussissez un piratage, placez un pion Pattel sur une glace dont toutes les routines ont été neutralisées pendant ce piratage. Pour chaque pion Pattel sur une glace, cette glace a -1 en force.\n\n(La Corpo peut retirer tous les pions Virus en renonçant à ses trois prochaines actions.)",
+      },
       de: {
         title: "Pattels Virus",
         rulesText:

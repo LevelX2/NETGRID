@@ -5,21 +5,18 @@ cadres normaux, les symboles et les valeurs. Les seules zones laissées
 vides sont les bandeaux de titre. Ces WebP sans perte (756 × 1056) ne sont
 pas activés.
 
-`rules.fr.json` contient 69 nouvelles traductions. Les 5 traductions
-françaises déjà liées aux CardSpecs sont réutilisées sans modification.
-Les nouvelles traductions et les images restent des sources de
-finition : elles ne modifient ni les CardSpecs ni les images actives
-DE/EN. Aucune action, règle de jeu, donnée de moteur ou de simulation
-n’est modifiée.
+Les 74 CardSpecs fournissent les titres, les règles et les libellés de capacité en français dans `text.localizations.fr`. Le jeu et les images utilisent la même source.
 
-Validez les fichiers depuis la racine du dépôt :
+Le fichier complémentaire `rules.fr.json` est vide. Le manifeste relie chaque image à son identifiant d’impression, à son illustration, à son titre et aux empreintes des sources.
+
+## Vérification et finition
+
+Depuis la racine du dépôt, utilisez Chromium avec Playwright, Barlow Condensed pour les règles et Impact pour les titres. Après toute modification du texte, régénérez les cartes sans titre, vérifiez les sources puis composez les titres.
 
 ```sh
+node --import tsx scripts/render-french-card-shells.mjs chrysalid-matrix --render
 node --import tsx scripts/render-french-card-shells.mjs chrysalid-matrix --check
+node --import tsx scripts/render-french-card-shells.mjs chrysalid-matrix --finish
 ```
 
-Le manifeste contient les 74 titres à poser avec Impact, ainsi que les
-liaisons aux sources et les empreintes des fichiers. Les titres sont les
-noms de source d’après le glossaire du projet. Après la pose locale du
-titre, vérifiez les noms longs puis utilisez, séparément, la procédure
-habituelle de publication si vous souhaitez activer ces images.
+Contrôlez les titres longs et les retours à la ligne sur les cartes complètes. Après vérification des images et des empreintes, exécutez `corepack pnpm assets:activate` pour actualiser le catalogue du navigateur.

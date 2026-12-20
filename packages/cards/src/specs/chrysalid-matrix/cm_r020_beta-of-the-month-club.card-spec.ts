@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Club de la bêta du mois",
+        rulesText:
+          "A, A : gagnez trois actions consécutives que vous ne pouvez utiliser que pour installer des programmes. À la fin de votre tour, lancez un dé. Sur un 1, reprenez un programme installé dans votre main.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("three_consecutive_program_install_actions"),
+            actionLabel: "Gagner trois actions consécutives pour installer des programmes",
+          },
+        ],
+      },
       de: {
         title: "Club der Monatsbeta",
         rulesText:

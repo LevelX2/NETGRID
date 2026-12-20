@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "1 credit: Break 1 wall subroutine.\n\n2 credits: +2 strength for this encounter.\n\nOverload: 1 credit: Break all remaining wall subroutines.\n\nMaintenance: 1 action + 2 credits.\n\n(Overload counter: no active abilities.)",
     localizations: {
+      fr: {
+        title: "Pied-de-biche",
+        rulesText:
+          "1 crédit : neutralisez 1 routine d’un Mur.\n\n2 crédits : +2 en force pour cette rencontre.\n\nSurcharge : 1 crédit : neutralisez toutes les routines restantes du Mur.\n\nMaintenance : 1 action + 2 crédits.\n\n(Pion Surcharge : aucune capacité active.)",
+      },
       de: {
         title: "Brechstange",
         rulesText:

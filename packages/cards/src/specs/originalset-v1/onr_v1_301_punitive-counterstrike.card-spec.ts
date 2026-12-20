@@ -12,6 +12,11 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Play only if Runner is tagged. Do 2 meat damage.",
     localizations: {
+      fr: {
+        title: "Contre-attaque punitive",
+        rulesText:
+          "Ne jouez cette carte que si le Runner est tagué. Infligez 2 dégâts physiques.",
+      },
       de: {
         title: "Vergeltungsschlag",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "A: Note the number of cards stored in HQ. Shuffle those cards into R&D, and then draw that many cards.",
     localizations: {
+      fr: {
+        title: "Replanificateur",
+        rulesText:
+          "A: Notez le nombre de cartes dans le HQ. Mélangez ces cartes dans la R&D, puis piochez le même nombre de cartes.",
+      },
       de: {
         title: "Terminplaner",
         rulesText:

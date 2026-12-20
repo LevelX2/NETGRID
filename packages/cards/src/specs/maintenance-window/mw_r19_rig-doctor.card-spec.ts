@@ -13,6 +13,12 @@ export const cardSpec = {
       "The first program you install from your hand on each of your turns costs 3 credits less, to a minimum of 0. This discount applies only once across all copies each turn.",
     flavorText: "Imani’s sign hung crooked. Her solder joints never did.",
     localizations: {
+      fr: {
+        title: "L’atelier clandestin de la Dre Imani",
+        rulesText:
+          "Le premier programme que vous installez de votre main pendant chacun de vos tours coûte 3 crédits de moins, jusqu’à un minimum de 0. La réduction ne s’applique qu’une fois par tour, tous exemplaires confondus.",
+        flavorText: "L’enseigne d’Imani était de travers. Jamais ses soudures.",
+      },
       de: {
         title: "Dr. Imanis Hinterhofwerkstatt",
         rulesText:

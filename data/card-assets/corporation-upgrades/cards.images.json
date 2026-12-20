@@ -24,9 +24,9 @@
       "title": {
         "en": "Aardvark",
         "de": "Erdferkel",
-        "fr": "Aardvark"
+        "fr": "Oryctérope"
       },
-      "printedSpecSHA256": "ac548e2662e03064b85385596013d38fec237ef429593a3e9ada8cdef3035a3f",
+      "printedSpecSHA256": "e148ff1b6c9ae740a8a0fa136ce89a9fef571c3b9264c1ea7fa637dccefc2de3",
       "rulesTextSHA256": "ee6da9f40b2406eca8205a3649998b891cb9d7ecec6f71f8476b6291b519ab36",
       "subtypes": [],
       "frame": {
@@ -59,8 +59,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_349_aardvark-fr-466fcee260ad0bb5.webp",
-        "sha256": "466fcee260ad0bb5ecc74c5a6293557776f741ec0d2fd2cdf31ef51131ab94b2"
+        "file": "generated-corporation-upgrades/onr_v1_349_aardvark-fr-269e15b4964a913c.webp",
+        "sha256": "269e15b4964a913c48b20af40c8fc823ed8c2e1a1688aab4d1f3b9ab2f5acde8"
       }
     },
     {
@@ -71,9 +71,9 @@
       "title": {
         "en": "Antiquated Interface Routines",
         "de": "Veraltete Schnittstellenroutinen",
-        "fr": "Antiquated Interface Routines"
+        "fr": "Routines d’interface vétustes"
       },
-      "printedSpecSHA256": "e075fd280905d40994c92bf155efc1c8239c185c16c38b4a9373b28e5849fa9a",
+      "printedSpecSHA256": "d467abd1daa80c17d299bfaa75c4e59ee4aa19fd768f83abd3431dd59f476ff4",
       "rulesTextSHA256": "f8e63bf0121a227ad24395fbd64e36e794425c867ec7b02a4518ce333e2a8735",
       "subtypes": [],
       "frame": {
@@ -106,8 +106,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_350_antiquated-interface-routines-fr-33894c9a43ca5233.webp",
-        "sha256": "33894c9a43ca5233902ed581f1deefc9b37fdb7097036846270b3a1bff469e51"
+        "file": "generated-corporation-upgrades/onr_v1_350_antiquated-interface-routines-fr-41c90bf34c69ef90.webp",
+        "sha256": "41c90bf34c69ef90a0e8b4b6ccee78b9b2353d07b022abfd1124ef7300add468"
       }
     },
     {
@@ -118,9 +118,9 @@
       "title": {
         "en": "Bizarre Encryption Scheme",
         "de": "Bizarre Verschlüsselung",
-        "fr": "Bizarre Encryption Scheme"
+        "fr": "Chiffrement biscornu"
       },
-      "printedSpecSHA256": "a03f64129ec288af4adb444d4aa4faf05a84cff7bf669e19164f60f1577abe7b",
+      "printedSpecSHA256": "c7427cb63be48821858c7cedde930c5a50f68733841b05bacabdb3b70dc60367",
       "rulesTextSHA256": "56d8673e952c7161e290013fd737d99d9821f5b2ef2cd3802e7f5503851f5442",
       "subtypes": [],
       "frame": {
@@ -153,8 +153,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_351_bizarre-encryption-scheme-fr-a1594e089e0f00a4.webp",
-        "sha256": "a1594e089e0f00a4254c96caaf857e5c872c7f04a72e02be67f4722ee256b502"
+        "file": "generated-corporation-upgrades/onr_v1_351_bizarre-encryption-scheme-fr-5bbedd32e89a160f.webp",
+        "sha256": "5bbedd32e89a160f971ed0273b0d07c6ebc51c44486ff5b070d723f23b5689b1"
       }
     },
     {
@@ -167,7 +167,7 @@
         "de": "Chester Mix",
         "fr": "Chester Mix"
       },
-      "printedSpecSHA256": "bb3b944a0fd00a6e0dccf866e8a67b12290e48433bc5e8b933426f6d2232aad8",
+      "printedSpecSHA256": "bfe49b29b71e3805aa289fa577f081df101326183920be2ad78e0f687a4f20a8",
       "rulesTextSHA256": "fba94b39a0accc89d06e20674e2dd8470e38d000468d25f679b063532fa56d12",
       "subtypes": [
         "sysop"
@@ -202,8 +202,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_352_chester-mix-fr-bb4083f2c9ac8cb2.webp",
-        "sha256": "bb4083f2c9ac8cb24a51368d1efa7b37feb66f2cc0e189e25ca6337fab2e73a0"
+        "file": "generated-corporation-upgrades/onr_v1_352_chester-mix-fr-2eaa61ee21bf4fa5.webp",
+        "sha256": "2eaa61ee21bf4fa5107b572f59cbeebeec20a189658d797089ab90f786484cb5"
       }
     },
     {
@@ -214,9 +214,9 @@
       "title": {
         "en": "Chimera",
         "de": "Chimäre",
-        "fr": "Chimera"
+        "fr": "Chimère"
       },
-      "printedSpecSHA256": "211b7d8610433fb7d61eae8d737fa6190a9a9f6a9ed93476067bc7b69d826ae1",
+      "printedSpecSHA256": "47244119e0e257e0649b3ef24fdc34b5b314263471a863f75b1d7b8d080c9319",
       "rulesTextSHA256": "aeac0f042bfb18c356b85045e181a49f38beac93bd842dff7efd8007e0a2013f",
       "subtypes": [
         "ambush"
@@ -251,8 +251,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_353_chimera-fr-9e0b9bb7432219f9.webp",
-        "sha256": "9e0b9bb7432219f96d7d21b2b23b5bce53faee7db5477ac951b5e50016049562"
+        "file": "generated-corporation-upgrades/onr_v1_353_chimera-fr-7bb51b21dfadeed5.webp",
+        "sha256": "7bb51b21dfadeed5e8a94827777476b4e6071f573861a9c565476f190cb5dcb6"
       }
     },
     {
@@ -263,9 +263,9 @@
       "title": {
         "en": "Crybaby",
         "de": "Heulsuse",
-        "fr": "Crybaby"
+        "fr": "Pleurnichard"
       },
-      "printedSpecSHA256": "1cc8fff5aa155070f5d2d41872dce9471c7f50090622d4e773d487b95ba188bf",
+      "printedSpecSHA256": "ab736db44a9e1dd4a02d32c150302603a37c67b2441fee2b36fb79292a19e285",
       "rulesTextSHA256": "e4a284c096753e627e56eb6287f7cdb6b4a58d0e1f339741d04466f7d76964c3",
       "subtypes": [
         "ambush"
@@ -300,8 +300,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_354_crybaby-fr-dea93bb04a879e2c.webp",
-        "sha256": "dea93bb04a879e2c6aa74053039183f9d7647c259e117799cafaad59ff48b5a7"
+        "file": "generated-corporation-upgrades/onr_v1_354_crybaby-fr-86751fdfef20abd8.webp",
+        "sha256": "86751fdfef20abd8c16ad6dcfa1e86420d8cf02106e9f15d824ad9297e134b2c"
       }
     },
     {
@@ -312,9 +312,9 @@
       "title": {
         "en": "Crystal Palace Station Grid",
         "de": "Stationsnetz Crystal Palace",
-        "fr": "Crystal Palace Station Grid"
+        "fr": "Réseau de la station Crystal Palace"
       },
-      "printedSpecSHA256": "f41a2945dade06655a331b48f497532b17cafe9b60ece51a59863ed89d40a00e",
+      "printedSpecSHA256": "06531807203168c6571cbb57974c5f9b62b96636a15c4f339567f523a46b2a73",
       "rulesTextSHA256": "140e2fbb7f198d2fcb5fe31f01c7eaf16af6141edd8c5ea45d52c42581c2d4b6",
       "subtypes": [
         "region"
@@ -349,8 +349,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_355_crystal-palace-station-grid-fr-41af1f0d72aa4a6d.webp",
-        "sha256": "41af1f0d72aa4a6d24339d7db734290b47048e9f9fb5b902a77c3f76f018b6b8"
+        "file": "generated-corporation-upgrades/onr_v1_355_crystal-palace-station-grid-fr-7418f24319b15c24.webp",
+        "sha256": "7418f24319b15c24487d5b0bc9be137facbcae6a41213923b9b4e234db07721d"
       }
     },
     {
@@ -361,9 +361,9 @@
       "title": {
         "en": "Dedicated Response Team",
         "de": "Eingreifteam",
-        "fr": "Dedicated Response Team"
+        "fr": "Équipe d’intervention dédiée"
       },
-      "printedSpecSHA256": "9368f830097797f47092e10a53b03d3e96b5c7a5562dcead2a1160bd4ffa69cd",
+      "printedSpecSHA256": "daa35dbf0ab27ab0c544097fa0ce2c6ce45d1310a70e1ba017305d168b468c3a",
       "rulesTextSHA256": "5085f7e8ac5026437001f0361168296b0b68f8d36592f504d7df4304d18fa5ac",
       "subtypes": [
         "ambush"
@@ -398,8 +398,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_356_dedicated-response-team-fr-e6a50917b79bbbb0.webp",
-        "sha256": "e6a50917b79bbbb01a045c9f64909ae75beedafdcde96c4d63553414a21d82b1"
+        "file": "generated-corporation-upgrades/onr_v1_356_dedicated-response-team-fr-4113d6dd1734bea9.webp",
+        "sha256": "4113d6dd1734bea9fad9420938379537dd2c28492a30859735e85de7f3794bbd"
       }
     },
     {
@@ -412,7 +412,7 @@
         "de": "Dieter Esslin",
         "fr": "Dieter Esslin"
       },
-      "printedSpecSHA256": "00abc351bea5de1dbf7d03a7c407255e3738b0af29a6fb311521cc0ca3e37671",
+      "printedSpecSHA256": "e243c56325e0769a6250742e8a3dcd2d3fd2de0709bd96bee96a4f8fb1822f24",
       "rulesTextSHA256": "c97d5aef86b02f15fb4130419284e04cbbfb7f0cf03e0b512f06b74a826007f6",
       "subtypes": [
         "ambush",
@@ -448,8 +448,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_357_dieter-esslin-fr-eaa63b17b06de519.webp",
-        "sha256": "eaa63b17b06de519e6c3ab5f016cb109977595a7b88b93b8e656d666b683cfd5"
+        "file": "generated-corporation-upgrades/onr_v1_357_dieter-esslin-fr-7a0182302aa336fa.webp",
+        "sha256": "7a0182302aa336fa31d15e42ad92b3e42f19ab53df29205a9479b42587472111"
       }
     },
     {
@@ -460,9 +460,9 @@
       "title": {
         "en": "Dr. Dreff",
         "de": "Dr. Dreff",
-        "fr": "Dr. Dreff"
+        "fr": "Dr Dreff"
       },
-      "printedSpecSHA256": "6d4a6c3804bbf0eb592382cf4df04fc720ee94605e982929b9a7ad12671bb6d2",
+      "printedSpecSHA256": "256f02aedd8e714b240721c02879f81c877efd67f4e687d34e23940039cf4316",
       "rulesTextSHA256": "b6cd64b06827abb9053760f4b6fb620a2d07c9d6e7e60b199739f7209a764527",
       "subtypes": [
         "sysop"
@@ -497,8 +497,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_358_dr-dreff-fr-1faf0111f28f90c7.webp",
-        "sha256": "1faf0111f28f90c7f1e12d5aa581ad439cff5ebf99b3716dfa69e0cd981c7ce4"
+        "file": "generated-corporation-upgrades/onr_v1_358_dr-dreff-fr-9478ec4c1e75d80c.webp",
+        "sha256": "9478ec4c1e75d80cdcc131fb7ed00ced823b54c3ff153d31cd3488e1ba7010e3"
       }
     },
     {
@@ -511,7 +511,7 @@
         "de": "Jenny Jett",
         "fr": "Jenny Jett"
       },
-      "printedSpecSHA256": "090e4ce7c0dd43af488553065be8927e3e79eaf45d3dd7b84254c7dfb5a47e9d",
+      "printedSpecSHA256": "d900dec704a307f33252315ecd9c9394b2e0f29fcc6c906c814c430fd17bb3e4",
       "rulesTextSHA256": "e107809cbfc3e6c0fa455053c197fe2e9907bed01dfc20fe597931700cc8cc19",
       "subtypes": [
         "sysop"
@@ -546,8 +546,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_359_jenny-jett-fr-12eeda9da8e17ad8.webp",
-        "sha256": "12eeda9da8e17ad8f172d3e8bd6554b43cd9e028bd4d8390b1d303ad1ca17298"
+        "file": "generated-corporation-upgrades/onr_v1_359_jenny-jett-fr-4ba67366b9ddb41d.webp",
+        "sha256": "4ba67366b9ddb41d5c12acdece840ffa7c28821c9eaf2b27f05be6589151c756"
       }
     },
     {
@@ -558,9 +558,9 @@
       "title": {
         "en": "Jerusalem City Grid",
         "de": "Stadtnetz Jerusalem",
-        "fr": "Jerusalem City Grid"
+        "fr": "Réseau urbain de Jérusalem"
       },
-      "printedSpecSHA256": "aab6a7a3f41e3c13318e77deb01d8522394666da5ec74d0777fe2f373e97f3ce",
+      "printedSpecSHA256": "eb33c6da3511219f77ff445ae6e51fb3c2b5099b45a37a963a57d7ddfc0d4632",
       "rulesTextSHA256": "dfaf55299bc88950334c523d5dc084651db68b2acfb6cbfa900240947d877354",
       "subtypes": [
         "region"
@@ -595,8 +595,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_360_jerusalem-city-grid-fr-c5e52ee7549c9fff.webp",
-        "sha256": "c5e52ee7549c9fff4354833f559d5f97b94830f50d3bb3dd3647c1972cc803c5"
+        "file": "generated-corporation-upgrades/onr_v1_360_jerusalem-city-grid-fr-e01927cd3a4ddfff.webp",
+        "sha256": "e01927cd3a4ddfff27b2fca2c038d83635d72f62e6a94303c584ad81520e48a0"
       }
     },
     {
@@ -607,9 +607,9 @@
       "title": {
         "en": "Namatoki Plaza",
         "de": "Namatoki Plaza",
-        "fr": "Namatoki Plaza"
+        "fr": "Place Namatoki"
       },
-      "printedSpecSHA256": "e183dd4ef00138256515510faf135588eae50f08f597232eb36db9874cd29ccd",
+      "printedSpecSHA256": "50d4cf45c9686a9b03696bca8cf85398796d303ab9e357183a7af8264bf540e5",
       "rulesTextSHA256": "ee632a48faf151b9ae9e225b8f9b75d968a611e84e317cf5cce6a2fe17e68930",
       "subtypes": [],
       "frame": {
@@ -642,8 +642,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_361_namatoki-plaza-fr-95ea4bc685571cbf.webp",
-        "sha256": "95ea4bc685571cbfac78b4fc118762a28b091c2d3d0275c7e7a371b76175137b"
+        "file": "generated-corporation-upgrades/onr_v1_361_namatoki-plaza-fr-f1d66773a9062f98.webp",
+        "sha256": "f1d66773a9062f988d20a1edd71103b45ddf0a17eb90b2ef6ac686a43e2d8cd0"
       }
     },
     {
@@ -654,9 +654,9 @@
       "title": {
         "en": "New Galveston City Grid",
         "de": "Stadtnetz New Galveston",
-        "fr": "New Galveston City Grid"
+        "fr": "Réseau urbain de New Galveston"
       },
-      "printedSpecSHA256": "35ebfe9205e0867c32a427f73659a379ea40bcf3f6725da5978224c28208712c",
+      "printedSpecSHA256": "845874148498849fb1db2b32ba95832854553c34905f8a1961d662ef973b704c",
       "rulesTextSHA256": "2b36f8154183e1d7134f11ce9bba18601bdf82b8ac59039cee0a599da59afb12",
       "subtypes": [
         "region"
@@ -691,8 +691,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_362_new-galveston-city-grid-fr-f0bebdd43fa11f30.webp",
-        "sha256": "f0bebdd43fa11f306e99f2d3c5ce5d60f050ec81279f74f53b9f93d48b361a87"
+        "file": "generated-corporation-upgrades/onr_v1_362_new-galveston-city-grid-fr-5c274dfc0274199b.webp",
+        "sha256": "5c274dfc0274199b7b31fd4d93f72462c54806408ef8d4bd2bb06d5f582d1f15"
       }
     },
     {
@@ -705,7 +705,7 @@
         "de": "Olivia Salazar",
         "fr": "Olivia Salazar"
       },
-      "printedSpecSHA256": "123562f5040340a891508bf2e04eca0d84d6096e1bd2dc8580040d189f4949ca",
+      "printedSpecSHA256": "0e5e4ce5b025f6e722d8bb99d7972a5ecd05aa91521d4251e31ade784a4bdb0b",
       "rulesTextSHA256": "68c1e887f40cf48bd5c438e9cb96462645c7912aa485746d1bb7d87e910d105d",
       "subtypes": [
         "sysop"
@@ -740,8 +740,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_363_olivia-salazar-fr-30eb089df275e164.webp",
-        "sha256": "30eb089df275e1648da2e83cc74c54190fbd78221d47223d6afddb7c072c4a57"
+        "file": "generated-corporation-upgrades/onr_v1_363_olivia-salazar-fr-40aeff2aab1eb914.webp",
+        "sha256": "40aeff2aab1eb91407e59115ad600b8f213d2991073e26f7dd9c24ab3606ccba"
       }
     },
     {
@@ -752,9 +752,9 @@
       "title": {
         "en": "Omni Kismet, Ph.D.",
         "de": "Omni Kismet, Ph.D.",
-        "fr": "Omni Kismet, Ph.D."
+        "fr": "Dr Omni Kismet"
       },
-      "printedSpecSHA256": "24d3833decc935298c838141a84d6b5077063258e9758038b4bf14da92cbab49",
+      "printedSpecSHA256": "da86939f385e616b74e935fb0ad2a95f937b358762e35d1059a08008a2cdfc76",
       "rulesTextSHA256": "5ede517929f17da89b36cef066023f71631024f1644fe869d5b7066a6fdbb99b",
       "subtypes": [
         "sysop"
@@ -789,8 +789,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_364_omni-kismet-ph-d-fr-ee7209d0d09c4f70.webp",
-        "sha256": "ee7209d0d09c4f70df1e0062e7ea3de9a1b4ee45cb024c6cfedb52393dcae596"
+        "file": "generated-corporation-upgrades/onr_v1_364_omni-kismet-ph-d-fr-43417997a6c93005.webp",
+        "sha256": "43417997a6c9300571a9769bd9e02e8175f76ff003f0ff51d4b467433f99d03c"
       }
     },
     {
@@ -801,9 +801,9 @@
       "title": {
         "en": "Paris City Grid",
         "de": "Stadtnetz Paris",
-        "fr": "Paris City Grid"
+        "fr": "Réseau urbain de Paris"
       },
-      "printedSpecSHA256": "0846ec8d4a384f0fb0cc41acbb8e95a9217c91a4f2a9d086ce7eb09356d1136f",
+      "printedSpecSHA256": "c1df6f6651753231653a080419730e213ed8b85960e266f5b98235b6546f3ff6",
       "rulesTextSHA256": "33f8cab8f72a1a6c01e27fe666ac3f65a7906df1010567c4417a26dbd7062e96",
       "subtypes": [
         "region"
@@ -838,8 +838,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_365_paris-city-grid-fr-e10e72a1ebb0272c.webp",
-        "sha256": "e10e72a1ebb0272c4fce65bdab9d34ef7db43c280b47941a3b987cbc7bc0a496"
+        "file": "generated-corporation-upgrades/onr_v1_365_paris-city-grid-fr-9292673c6f0f40ae.webp",
+        "sha256": "9292673c6f0f40aea711df78faf7ad25429b9e1609f6947e096d8479cdf24c87"
       }
     },
     {
@@ -850,9 +850,9 @@
       "title": {
         "en": "Red Herrings",
         "de": "Falsche Fährten",
-        "fr": "Red Herrings"
+        "fr": "Fausses pistes"
       },
-      "printedSpecSHA256": "983dfe645aecc8dd46e686dbc4357a4b6cd1ba21348244daa495d424f51d9934",
+      "printedSpecSHA256": "ad8ae0956686031d5328dc9ae1b1ceea46b7a51d773817cc1b25ef49c7535732",
       "rulesTextSHA256": "748c13e1436d0362d1541c02e172f8849f2fa6a0e51051f039836455aff4e242",
       "subtypes": [],
       "frame": {
@@ -885,8 +885,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_366_red-herrings-fr-035a47f71990f9ed.webp",
-        "sha256": "035a47f71990f9ed4dca766a640aebb3087615d5bcb42a9915669cf6cd51c450"
+        "file": "generated-corporation-upgrades/onr_v1_366_red-herrings-fr-375ef512ee9cd488.webp",
+        "sha256": "375ef512ee9cd488c527784ff948c46d31858c8992c2eb18f0276b9b915c81f8"
       }
     },
     {
@@ -897,9 +897,9 @@
       "title": {
         "en": "Rio de Janeiro City Grid",
         "de": "Stadtnetz Rio de Janeiro",
-        "fr": "Rio de Janeiro City Grid"
+        "fr": "Réseau urbain de Rio de Janeiro"
       },
-      "printedSpecSHA256": "be481bea39d8bddbee6bb7730113f6395fd933b0a59d7767d967cb53dd5aa92a",
+      "printedSpecSHA256": "269d1f708cd74b203e86070b798a72fe98b9bdd7c4759e61f759ed09bbc12140",
       "rulesTextSHA256": "e09db4593681b979ca02a9b37923cdf108c17a5ebf41808c974b77d12b0fe954",
       "subtypes": [
         "random",
@@ -935,8 +935,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_367_rio-de-janeiro-city-grid-fr-97d618372e50b81a.webp",
-        "sha256": "97d618372e50b81a474773a7cd84e924e375328d6a87585e982818747e52ce5f"
+        "file": "generated-corporation-upgrades/onr_v1_367_rio-de-janeiro-city-grid-fr-40c90303617c31d5.webp",
+        "sha256": "40c90303617c31d578b0aa03247b82311ab6445a3a759200dff71e78a673ddcd"
       }
     },
     {
@@ -947,9 +947,9 @@
       "title": {
         "en": "Roving Submarine",
         "de": "Mobiles U-Boot",
-        "fr": "Roving Submarine"
+        "fr": "Sous-marin itinérant"
       },
-      "printedSpecSHA256": "a27e50e8c62187cfe5362689d1a51093879944490ea73b777eb26aa8f4641db3",
+      "printedSpecSHA256": "7479343c786e94df77b005a88aaee5b38027718f2206571d50e431c03ed84580",
       "rulesTextSHA256": "93c0bda7f0e5eb46d9e4afdcdbc611d3152d46acc6466f1996a1644a6ff97568",
       "subtypes": [
         "region"
@@ -984,8 +984,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_368_roving-submarine-fr-d6b88cb0d7d0b74e.webp",
-        "sha256": "d6b88cb0d7d0b74e463ba868d15b2ed15183e2df464c8a5ff11a5ba9c32aba97"
+        "file": "generated-corporation-upgrades/onr_v1_368_roving-submarine-fr-631758d8b0ec47da.webp",
+        "sha256": "631758d8b0ec47daed2cc3d7d5ccdd9832e05064dcb660c45c1297d173bbc1bf"
       }
     },
     {
@@ -996,9 +996,9 @@
       "title": {
         "en": "Singapore City Grid",
         "de": "Stadtnetz Singapur",
-        "fr": "Singapore City Grid"
+        "fr": "Réseau urbain de Singapour"
       },
-      "printedSpecSHA256": "813940cfa9deec4d0adbdde2e62da1d9c9bb4ac564bd17bf8afc95814158e1bd",
+      "printedSpecSHA256": "f07741e19cb3b8da8923c2dfd50885cd7ae32b68c35b392a78e75c5cc72405d3",
       "rulesTextSHA256": "c40aec69878259212fc784f12751502dbd18ca9a8fd90784082db13be8e61d9f",
       "subtypes": [
         "region"
@@ -1033,8 +1033,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_369_singapore-city-grid-fr-15210d62cb5d2366.webp",
-        "sha256": "15210d62cb5d2366543fb645d75853a749c467adc7b47cba714de34978f14b0d"
+        "file": "generated-corporation-upgrades/onr_v1_369_singapore-city-grid-fr-fa7b9543d208ca8b.webp",
+        "sha256": "fa7b9543d208ca8bac914d0698d1c95ea5402384af55f9b1d1ed569485d83e4f"
       }
     },
     {
@@ -1045,9 +1045,9 @@
       "title": {
         "en": "Tesseract Fort Construction",
         "de": "Tesserakt-Fortbau",
-        "fr": "Tesseract Fort Construction"
+        "fr": "Construction de forts Tesseract"
       },
-      "printedSpecSHA256": "ac18810e5d6adb6d98838f13998be3a0a1e67c8a0f3fba0b42d4c09688d9e4d8",
+      "printedSpecSHA256": "c63061f1825ecd99a10e3f89f69595aad4480a7d7c166565ebfde631098816d8",
       "rulesTextSHA256": "d4040a0107657bd5abc5eef078de7cd517016e7a3ed92bd38327d580bbef4483",
       "subtypes": [],
       "frame": {
@@ -1080,8 +1080,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_370_tesseract-fort-construction-fr-bc96043cdae0a142.webp",
-        "sha256": "bc96043cdae0a142551db1aa05d211bb8713c9f42326a9634f9304eaea61dbbe"
+        "file": "generated-corporation-upgrades/onr_v1_370_tesseract-fort-construction-fr-9f4454b07d00fd11.webp",
+        "sha256": "9f4454b07d00fd11345981ccc6c11f2dc646e63f2637e3daea5e9aca4400d2c2"
       }
     },
     {
@@ -1092,9 +1092,9 @@
       "title": {
         "en": "Tokyo-Chiba Infighting",
         "de": "Machtkampf Tokio–Chiba",
-        "fr": "Tokyo-Chiba Infighting"
+        "fr": "Querelles entre Tokyo et Chiba"
       },
-      "printedSpecSHA256": "31cb160f2c545593e3c65e4f2aa73b360d643f9612e41995d333ef732a5f5a82",
+      "printedSpecSHA256": "87ba305aeae12c70e94a871f5281361a6744b78b44a151e2fec1875621ea04f6",
       "rulesTextSHA256": "abab99baab1a8f3a9092f9e6c85536b3133f9161c8e4ba9025286b8737c439c4",
       "subtypes": [
         "region"
@@ -1129,8 +1129,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_371_tokyo-chiba-infighting-fr-ab119972bf54c9be.webp",
-        "sha256": "ab119972bf54c9be1e834c1f0eaa5da1ac3362a015f08deea3027084e976d887"
+        "file": "generated-corporation-upgrades/onr_v1_371_tokyo-chiba-infighting-fr-6a4098f6e46ca46c.webp",
+        "sha256": "6a4098f6e46ca46c617faf55d06784683df64ad2afd60437c5c0f90db248b684"
       }
     },
     {
@@ -1143,7 +1143,7 @@
         "de": "Turbeau Delacroix",
         "fr": "Turbeau Delacroix"
       },
-      "printedSpecSHA256": "e36f81be00686ce20fa5acb9f2dfa459c85ccd85c19d2ee4a7020213018a57a1",
+      "printedSpecSHA256": "3123724d80eb34b1dac4d6e4dacb71fb89fd811956c3be058f291d561660dd52",
       "rulesTextSHA256": "70967ee4a7720da3f43327dd66e77a66dda8423343699c3a723e947f957cda6f",
       "subtypes": [
         "ambush",
@@ -1179,8 +1179,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_372_turbeau-delacroix-fr-b3cb9b5714a887b2.webp",
-        "sha256": "b3cb9b5714a887b247881bc4578b2404126484c242de01dc167e14c1b24d38a2"
+        "file": "generated-corporation-upgrades/onr_v1_372_turbeau-delacroix-fr-f42f8726e6505391.webp",
+        "sha256": "f42f8726e65053913b8f4d321574d099e2f75786cb27211a92483dac1a76c3d4"
       }
     },
     {
@@ -1191,9 +1191,9 @@
       "title": {
         "en": "Twenty-Four-Hour Surveillance",
         "de": "24-Stunden-Überwachung",
-        "fr": "Twenty-Four-Hour Surveillance"
+        "fr": "Surveillance 24 heures sur 24"
       },
-      "printedSpecSHA256": "31ec59ea014b18077e8ac61b1ce707ec50290eaa399897953b8fc50209ea5d1a",
+      "printedSpecSHA256": "9d369a61bb44e3b0ba7ab83dc25293589b112d34459c396b90f76d8b9e87a4a6",
       "rulesTextSHA256": "9f745e01607fabc0636cfe39c7a7ef206d3be498574cd26f03bb9f3839cd7f9e",
       "subtypes": [],
       "frame": {
@@ -1226,8 +1226,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_373_twenty-four-hour-surveillance-fr-0f646185a2a3bc6b.webp",
-        "sha256": "0f646185a2a3bc6bebc3be8de4e98050b180fb68a9924b17b1b4305968ea9d1f"
+        "file": "generated-corporation-upgrades/onr_v1_373_twenty-four-hour-surveillance-fr-054ee4aaf2fac114.webp",
+        "sha256": "054ee4aaf2fac114d373a2c3b4347b771833a7a472742dd380d86e1d1ccb5c1f"
       }
     },
     {
@@ -1238,9 +1238,9 @@
       "title": {
         "en": "Washington, D.C., City Grid",
         "de": "Stadtnetz Washington, D.C.",
-        "fr": "Washington, D.C., City Grid"
+        "fr": "Réseau urbain de Washington D.C."
       },
-      "printedSpecSHA256": "24ccab47a22853dd6268bde4efadb00ba95a292ddfc77465366cb5cf33c25aaf",
+      "printedSpecSHA256": "34067cae75255ff497945ee9f3eace73a6d1fbce45e1d4cda904917f3eab634d",
       "rulesTextSHA256": "adc62fa4f0b924daaf3b0e2856222c2102fa884050471c1b49f37263c191bc6d",
       "subtypes": [
         "region"
@@ -1275,8 +1275,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_374_washington-d-c-city-grid-fr-2aa03832190a0151.webp",
-        "sha256": "2aa03832190a0151bfc7e30aef95460de1a4e1a613c809ea3fafb389438b5f38"
+        "file": "generated-corporation-upgrades/onr_v1_374_washington-d-c-city-grid-fr-42b4461d11522dfb.webp",
+        "sha256": "42b4461d11522dfb692ae9be6df56e0ebeea3298fccaac889f440a7fbdc11bd7"
       }
     },
     {

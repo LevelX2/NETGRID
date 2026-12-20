@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "At the end of each of your turns, gain [1] for each piece of ice the Corp rezzed during that turn.",
     localizations: {
+      fr: {
+        title: "Reporter de terrain, glaces et données",
+        rulesText:
+          "À la fin de chacun de vos tours, gagnez [1] pour chaque glace que la Corpo a rezzée pendant ce tour.",
+      },
       de: {
         title: "Ice-and-Data-Reporter",
         rulesText:

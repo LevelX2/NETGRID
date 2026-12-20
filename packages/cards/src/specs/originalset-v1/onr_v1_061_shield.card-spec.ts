@@ -12,6 +12,10 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Prevents up to 2 Net damage each turn.",
     localizations: {
+      fr: {
+        title: "Bouclier",
+        rulesText: "Prévient jusqu’à 2 dégâts réseau par tour.",
+      },
       de: {
         title: "Schutzschild",
         rulesText: "Verhindert pro Zug bis zu 2 Netzwerkschaden.",

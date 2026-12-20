@@ -19,6 +19,17 @@ export const cardSpec = {
     rulesText:
       "While this agenda is in the Corp's score area, the Corp has the following ability:\n1 action: Gain 2 credits.",
     localizations: {
+      fr: {
+        title: "Concession de nuit",
+        rulesText:
+          "Tant que cet Agenda est dans la zone de score de la Corpo, celle-ci dispose de la capacité suivante :\n1 action : Gagnez 2 crédits.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("gain_two_credits"),
+            actionLabel: "Gagner 2 crédits",
+          },
+        ],
+      },
       de: {
         title: "Konzession für den Nachtbetrieb",
         capabilityText: [

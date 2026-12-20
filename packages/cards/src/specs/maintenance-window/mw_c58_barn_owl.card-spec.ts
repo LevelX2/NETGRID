@@ -15,6 +15,12 @@ export const cardSpec = {
     flavorText:
       "“Something rustled on the line.\nThat’s when I realized I was the mouse.”",
     localizations: {
+      fr: {
+        title: "Chouette effraie",
+        rulesText:
+          "→ Trace 4 : si la Trace réussit, le Runner reçoit 1 tag.\n→ Mettez fin au piratage.",
+        flavorText: "« Quelque chose a bruissé sur la ligne.\nC’est là que j’ai compris que la souris, c’était moi. »",
+      },
       de: {
         title: "Schleiereule",
         rulesText:

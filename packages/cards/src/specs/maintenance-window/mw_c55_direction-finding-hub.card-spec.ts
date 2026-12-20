@@ -23,6 +23,21 @@ export const cardSpec = {
     rulesText:
       "1 action: Gain 2 credits.\n\nOverload: When you initiate a trace, before payments: Increase its base strength by 3 for that trace.\n\nMaintenance: 1 action + 1 credit.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
     localizations: {
+      fr: {
+        title: "Centre de radiogoniométrie",
+        rulesText:
+          "1 action : gagnez 2 crédits.\n\nSurcharge : lorsque vous lancez une Trace, avant les paiements, augmentez sa force de base de 3 pour cette Trace.\n\nMaintenance : 1 action + 1 crédit.\n\n(Surcharge : placez 1 pion Surcharge sur cette carte ; aucune capacité active.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("gain_two_credits"),
+            actionLabel: "Gagner 2 crédits",
+          },
+          {
+            capabilityKey: capabilityKey("overload_trace_base_strength"),
+            actionLabel: "Surcharger pour augmenter de 3 la force de base de la Trace",
+          },
+        ],
+      },
       de: {
         title: "Peilzentrale",
         capabilityText: [

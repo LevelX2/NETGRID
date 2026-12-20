@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "On access, even if uninstalled, you may pay [2] to give Runner 1 Obsolescence counter. Ignore this in Archives. On access from R&D, Runner must show you this card.\nRunner loses 1 MU per pair of Obsolescence counters.\nRunner, 1 action + [4]: Remove 1 Obsolescence counter.",
     localizations: {
+      fr: {
+        title: "Obsolescence ciblée",
+        rulesText:
+          "Lorsque le Runner accède à cette carte, même si elle n’est pas installée, vous pouvez payer [2] pour lui donner 1 pion Obsolescence. Ignorez cet effet dans les Archives. S’il y accède depuis la R&D, il doit vous montrer cette carte.\nLe Runner perd 1 MU par paire de pions Obsolescence.\nRunner, 1 action + [4]: Retirez 1 pion Obsolescence.",
+      },
       de: {
         title: "Gezielte Obsoleszenz",
         rulesText:

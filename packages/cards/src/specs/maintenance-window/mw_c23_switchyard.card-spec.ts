@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Poste d’aiguillage",
+        rulesText:
+          "Au début d’un piratage contre ce fort, vous pouvez payer 2 crédits pour déplacer, depuis un autre fort, une glace rezzée que vous contrôlez à la position la plus externe de ce fort.\n\nRezzez une Région à l’installation ; ne l’installez que si vous pouvez payer son rez. Une seule Région par fort ; effacez les plus anciennes.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("move_rezzed_other_fort_ice_at_run_start"),
+            actionLabel: "Déplacer une glace rezzée depuis un autre fort",
+          },
+        ],
+      },
       de: {
         title: "Stellwerk",
         rulesText:

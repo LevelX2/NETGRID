@@ -14,6 +14,12 @@ export const cardSpec = {
       "Other nodes and upgrades installed in this data fort cost the Runner 3 additional credits to trash when accessed. The first time the Runner trashes another installed card in this data fort during a run, you may pay 1 credit to do 1 Net damage. Limit once per run across all copies.",
     flavorText: "“Taking it costs extra.”",
     localizations: {
+      fr: {
+        title: "Zone de sécurité",
+        rulesText:
+          "Pour effacer les autres Nodes et mises à niveau installés dans ce fort de données auxquels il accède, le Runner doit payer 3 crédits supplémentaires. La première fois pendant un piratage qu’il efface une autre carte installée dans ce fort, vous pouvez payer 1 crédit pour infliger 1 dégât réseau. Limite d’une fois par piratage, tous exemplaires confondus.",
+        flavorText: "« L’emporter coûte plus cher. »",
+      },
       de: {
         title: "Sicherheitszone",
         rulesText:

@@ -20,6 +20,18 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Franchise du Silicon Saloon",
+        rulesText: "A: Gagnez [1] et piochez une carte.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_gain_credits",
+            ),
+            actionLabel: "Gagner 1 crédit et piocher une carte",
+          },
+        ],
+      },
       de: {
         title: "Silicon-Saloon-Filiale",
         rulesText: "A: Erhalte [1] und ziehe eine Karte.",

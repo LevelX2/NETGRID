@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Make a run on R&D. If successful, access two additional cards from R&D.",
     localizations: {
+      fr: {
+        title: "Poste de concierge",
+        rulesText:
+          "Effectuez un piratage sur la R&D. S’il réussit, accédez à deux cartes supplémentaires de la R&D.",
+      },
       de: {
         title: "Hausmeisterstelle",
         rulesText:

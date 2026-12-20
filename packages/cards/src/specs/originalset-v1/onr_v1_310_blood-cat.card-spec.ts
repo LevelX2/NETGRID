@@ -18,6 +18,16 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Félin sanguinaire",
+        rulesText: "A: Trace 5 — Si la Trace réussit, donnez un tag au Runner.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("abilities_activated_corp_main_trace"),
+            actionLabel: "Lancer une Trace 5",
+          },
+        ],
+      },
       de: {
         title: "Blutkatze",
         rulesText: "A: Trace 5 – Bei Erfolg erhält der Runner einen Tag.",

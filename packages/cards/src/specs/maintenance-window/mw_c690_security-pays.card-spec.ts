@@ -14,6 +14,12 @@ export const cardSpec = {
       "Gain 2 credits. If you have at least 1 installed unrezzed ICE, gain 4 credits instead.",
     flavorText: "Finance liked locks. Especially the ones not yet opened.",
     localizations: {
+      fr: {
+        title: "La sécurité rapporte",
+        rulesText:
+          "Gagnez 2 crédits. Si vous avez au moins 1 glace installée non rezzée, gagnez 4 crédits à la place.",
+        flavorText: "Le service financier aimait les serrures. Surtout celles qu’on n’avait pas encore ouvertes.",
+      },
       de: {
         title: "Sicherheit zahlt sich aus",
         rulesText:

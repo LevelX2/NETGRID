@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "All nodes and other upgrades installed inside this fort cost [2] to trash, in addition to the normal cost.\n\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
     localizations: {
+      fr: {
+        title: "Réseau urbain de New Galveston",
+        rulesText:
+          "Effacer un nœud ou une autre amélioration installée dans ce fort coûte [2] en plus du coût normal.\n\n(Rezzez une région dès que vous l’installez. N’installez une région que si vous pouvez payer son coût de rez. Une seule région peut être installée par fort. Effacez les régions plus anciennes.)",
+      },
       de: {
         title: "Stadtnetz New Galveston",
         rulesText:

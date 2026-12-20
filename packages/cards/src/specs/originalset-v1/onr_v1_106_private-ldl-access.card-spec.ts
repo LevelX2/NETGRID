@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Make a run on HQ. If run is successful, do not access cards from HQ; instead, treat run as a successful run on R&D.",
     localizations: {
+      fr: {
+        title: "Accès LDL privé",
+        rulesText:
+          "Effectuez un piratage sur le HQ. S’il réussit, n’accédez à aucune carte du HQ. Traitez plutôt ce piratage comme un piratage réussi sur la R&D.",
+      },
       de: {
         title: "Privater LDL-Zugang",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Shuffle your hand, heap, and stack together, and then draw five cards. When you play MIT West Tier, remove it from the game instead of trashing it.",
     localizations: {
+      fr: {
+        title: "Pavillon ouest du MIT",
+        rulesText:
+          "Mélangez votre main, votre tas et votre pile, puis piochez cinq cartes. Lorsque vous jouez Pavillon ouest du MIT, retirez-le de la partie au lieu de l’effacer.",
+      },
       de: {
         title: "MIT Westflügel",
         rulesText:

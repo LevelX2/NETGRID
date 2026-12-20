@@ -19,6 +19,18 @@ export const cardSpec = {
     flavorText: "“Leave some for the night shift.”",
     capabilityText: [{ capabilityKey: withdraw, actionLabel: "Take credits" }],
     localizations: {
+      fr: {
+        title: "Caisse des travailleurs",
+        rulesText:
+          "Lorsque vous installez cette carte, placez-y 8 crédits de la banque.\n1 action : Prenez jusqu’à 3 crédits sur cette carte et ajoutez-les à votre réserve.\nLorsqu’il ne reste plus de crédits sur cette carte, effacez-la.",
+        flavorText: "« Laissez-en pour l’équipe de nuit. »",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("abilities_activated_runner_main_take_hosted_credits"),
+            actionLabel: "Prendre des crédits",
+          },
+        ],
+      },
       de: {
         title: "Belegschaftskasse",
         rulesText:

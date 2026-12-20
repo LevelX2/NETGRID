@@ -12,6 +12,10 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Hand size +2.",
     localizations: {
+      fr: {
+        title: "Transfert du siège",
+        rulesText: "Taille maximale de la main : +2.",
+      },
       de: {
         title: "Hauptquartier-Verlegung",
         rulesText: "Dein Handlimit ist um 2 erhöht.",

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Choose 1:\n\n• Remove all Virus counters from 1 location: yourself, 1 of your installed ice, or 1 of your data forts (even with no counters). Draw 1 card.\n\n• Draw 2 cards, then put 1 card from HQ facedown under R&D.",
     localizations: {
+      fr: {
+        title: "Grand nettoyage",
+        rulesText:
+          "Choisissez 1 option :\n\n• Retirez tous les pions Virus de 1 des emplacements suivants : vous-même, 1 de vos glaces installées ou 1 de vos forts de données, même s’il n’y a aucun pion. Piochez 1 carte.\n\n• Piochez 2 cartes, puis placez 1 carte du HQ face cachée sous la R&D.",
+      },
       de: {
         title: "Einmal durchwischen",
         rulesText:

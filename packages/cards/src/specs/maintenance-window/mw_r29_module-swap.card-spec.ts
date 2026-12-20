@@ -13,6 +13,17 @@ export const cardSpec = {
     rulesText:
       "Choose a face-up installed program you control and a program in your hand that you can legally install and pay for after returning the installed program to your hand.\n\nAs an additional play cost, return the chosen installed program to your hand. Install the chosen program from your hand without spending an additional action, paying its normal installation costs.",
     localizations: {
+      fr: {
+        title: "Échange de modules",
+        rulesText:
+          "Choisissez un programme installé face visible que vous contrôlez, puis un programme de votre main que vous pourrez légalement installer et payer après avoir repris le premier en main.\n\nComme coût de jeu supplémentaire, reprenez le programme installé choisi en main. Installez le programme choisi de votre main sans dépenser d’action supplémentaire, en payant ses coûts d’installation normaux.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("return_program_and_install_grip_program"),
+            actionLabel: "Échanger un programme installé contre un programme de la main",
+          },
+        ],
+      },
       de: {
         capabilityText: [
           {

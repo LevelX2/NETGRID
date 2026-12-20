@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Whenever you make a successful run on R&D, give the Corp a Thought counter. Three or more Thought counters allow you to look at the top card of R&D at the start of each of your turns.\n\n(The Corp may remove all Virus counters by forgoing its next three actions.)",
     localizations: {
+      fr: {
+        title: "Pensée profonde",
+        rulesText:
+          "Chaque fois que vous réussissez un piratage sur la R&D, donnez un pion Pensée à la Corpo. Si la Corpo a au moins trois pions Pensée, vous pouvez regarder la première carte de la R&D au début de chacun de vos tours.\n\n(La Corpo peut retirer tous les pions Virus en renonçant à ses trois prochaines actions.)",
+      },
       de: {
         title: "Tiefgedanke",
         rulesText:

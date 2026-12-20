@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "En sursis",
+        rulesText:
+          "Pour chaque exemplaire de cet Agenda dans la zone de score de la Corpo, chaque glace active et rezzée que vous contrôlez et qui porte au moins 1 marqueur de tension gagne la routine finale suivante :\n→ Mettez fin au piratage.\nRéparation : 1 action + 1 crédit : choisissez 1 glace portant au moins un marqueur de tension et retirez-lui tous ses marqueurs de tension.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("repair_ice_strain"),
+            actionLabel: "Réparer une glace",
+          },
+        ],
+      },
       de: {
         title: "Betrieb auf Verschleiß",
         rulesText:

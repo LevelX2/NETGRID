@@ -13,6 +13,12 @@ export const cardSpec = {
       "Draw 2 cards. If you have at least 1 installed overloaded card, draw 2 additional cards.",
     flavorText: "The delivery note said tools. The crates said: by morning.",
     localizations: {
+      fr: {
+        title: "Envoyez des renforts",
+        rulesText:
+          "Piochez 2 cartes. Si vous avez au moins 1 carte installée surchargée, piochez 2 cartes supplémentaires.",
+        flavorText: "Le bon de livraison disait : outils. Les caisses disaient : pour demain matin.",
+      },
       de: {
         title: "Wir brauchen Verstärkung",
         rulesText:

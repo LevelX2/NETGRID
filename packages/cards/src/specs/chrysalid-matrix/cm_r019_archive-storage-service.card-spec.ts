@@ -20,9 +20,15 @@ export const cardSpec = {
         capabilityText:[{capabilityKey:capabilityKey("run_empty_archives_add_service_counter"),actionLabel:"Run aufs Archiv für einen Dienstmarker"}],
       },
       fr: {
-        title:"Service de stockage des archives",
-        rulesText:"A : Lancez une intrusion sur les Archives. Si elle réussit et si les Archives sont vides, placez-y un pion Service et la Corpo vous donne un tag. Pour chaque pion Service, la Corpo doit détruire face visible chaque carte qu’elle détruit, et vous gagnez [1]. La Corpo peut retirer un pion Service en dépensant une action et [1].\nUn seul exemplaire d’une carte unique donnée peut être en jeu. S’il y en a plusieurs, détruisez-les tous sauf un.",
-        capabilityText:[{capabilityKey:capabilityKey("run_empty_archives_add_service_counter"),actionLabel:"Attaquer les Archives pour y placer un pion Service"}],
+        title: "Service de stockage des archives",
+        rulesText:
+          "A: Effectuez un piratage des Archives. S’il réussit et si les Archives sont vides, placez-y un pion Service et recevez un tag de la Corpo.\nTant qu’il y a des pions Service, la Corpo doit effacer les cartes face visible. Gagnez [1] par pion pour chaque carte qu’elle efface.\nCorpo, A, [1] : retirez un pion Service.\nUne seule carte unique de chaque titre peut être en jeu. Effacez tous les exemplaires supplémentaires.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("run_empty_archives_add_service_counter"),
+            actionLabel: "Pirater les Archives pour y placer un pion Service",
+          },
+        ],
       },
     },
   },

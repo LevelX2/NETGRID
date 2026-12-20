@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[1]: Break ice subroutine.\n\n[1]: +1 strength.\n\nAfter passing each piece of ice, roll a die if you used Bartmoss Memorial Icebreaker to break any subroutines of that ice. On a 1, trash Bartmoss Memorial Icebreaker.",
     localizations: {
+      fr: {
+        title: "Brise-glace commémoratif Bartmoss",
+        rulesText:
+          "[1]: Neutralisez une routine de glace.\n\n[1]: +1 en force.\n\nAprès avoir franchi une glace, lancez un dé si vous avez utilisé le « Brise-glace commémoratif Bartmoss » pour neutraliser au moins une de ses routines. Sur un 1, effacez le « Brise-glace commémoratif Bartmoss ».",
+      },
       de: {
         title: "Bartmoss' Gedenkbrecher",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Roll a die whenever Runner passes a piece of rezzed ice during a run on this fort. On a 1, end the run.\n\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
     localizations: {
+      fr: {
+        title: "Réseau urbain de Rio de Janeiro",
+        rulesText:
+          "Lancez un dé chaque fois que le Runner franchit une glace rezzée pendant un piratage de ce fort. Sur un 1, mettez fin au piratage.\n\n(Rezzez une région dès que vous l’installez. N’installez une région que si vous pouvez payer son coût de rez. Une seule région peut être installée par fort. Effacez les régions plus anciennes.)",
+      },
       de: {
         title: "Stadtnetz Rio de Janeiro",
         rulesText:

@@ -12,6 +12,11 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Expose the outermost ice of each data fort.",
     localizations: {
+      fr: {
+        title: "Guide du Net d’Ice et Data",
+        rulesText:
+          "Exposez la glace la plus extérieure de chaque fort de données.",
+      },
       de: {
         title: "Ice & Datas Netzführer",
         rulesText: "Exponiere das äußerste ICE jedes Datenforts.",

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Rez Namatoki Plaza when installed; install it only if you can pay to rez it and only inside a subsidiary data fort. That fort may have an additional agenda or node installed inside. If Namatoki Plaza leaves play and the fort then has too many agendas and nodes, trash one of them.",
     localizations: {
+      fr: {
+        title: "Place Namatoki",
+        rulesText:
+          "Rezzez Place Namatoki à l’installation. N’installez cette carte que si vous pouvez payer son coût de rez et uniquement dans un fort de données secondaire. Ce fort peut accueillir un Agenda ou un nœud supplémentaire. Si Place Namatoki quitte le jeu et que le fort contient alors trop d’Agendas et de nœuds, effacez-en un.",
+      },
       de: {
         title: "Namatoki Plaza",
         rulesText:

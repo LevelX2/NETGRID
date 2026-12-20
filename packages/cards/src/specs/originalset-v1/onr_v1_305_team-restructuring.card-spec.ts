@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Add one advancement counter to each of up to two installed cards that can be advanced.",
     localizations: {
+      fr: {
+        title: "Restructuration des équipes",
+        rulesText:
+          "Placez un pion d’avancement sur chacune des cartes installées de votre choix qui peuvent être avancées, à raison de deux cartes au maximum.",
+      },
       de: {
         title: "Teamumstrukturierung",
         rulesText:

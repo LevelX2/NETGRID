@@ -12,6 +12,11 @@ export const cardSpec = {
     rulesText:
       "At the start of each of your turns, you may roll a die. On a 1, 2, or 3, put [1] from the bank on Diagnostic Agent. On a 4 or 5, put [2] from the bank on the Agent. On a 6, put [3] from the bank on the Agent. Use these bits only to pay for installing hardware. At the end of your turn, return to the bank any of these bits you did not spend.",
     localizations: {
+      fr: {
+        title: "Agent de diagnostic",
+        rulesText:
+          "Au début de chacun de vos tours, vous pouvez lancer un dé. Sur 1, 2 ou 3, placez [1] de la banque sur Agent de diagnostic. Sur 4 ou 5, placez-y [2] de la banque. Sur 6, placez-y [3] de la banque. N’utilisez ces crédits que pour payer l’installation de cartes de matériel. À la fin de votre tour, rendez à la banque ceux que vous n’avez pas dépensés.",
+      },
       de: {
         title: "Diagnoseagent",
         rulesText:

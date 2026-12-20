@@ -22,6 +22,21 @@ export const cardSpec = {
     rulesText:
       "You cannot rez Background Profiler unless Runner is tagged.\n[5]: Give Runner a tag. You cannot use this ability unless Runner is tagged.\nA: Expose a hidden resource.",
     localizations: {
+      fr: {
+        title: "Profilage des antécédents",
+        rulesText:
+          "Vous ne pouvez rezzer « Profilage des antécédents » que si le Runner est tagué.\n[5]: Donnez un tag au Runner. N’utilisez cette capacité que si le Runner est tagué.\nA: Exposez une ressource cachée.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("pay_five_tag_tagged_runner"),
+            actionLabel: "Donner 1 tag au Runner tagué",
+          },
+          {
+            capabilityKey: capabilityKey("action_expose_concealed_runner_resource"),
+            actionLabel: "Exposer une ressource cachée",
+          },
+        ],
+      },
       de: {
         title: "Hintergrundanalyse",
         capabilityText: [

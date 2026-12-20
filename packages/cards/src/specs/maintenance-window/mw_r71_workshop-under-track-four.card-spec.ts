@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "1 action: Set aside 1 piece of hardware from your heap face up on this resource as a spare part (limit 1).\nAt the start of your turn, you may install the spare part without spending an additional action. Reduce its installation cost by 2 credits, to a minimum of 0.\nWhen this resource becomes uninstalled, put its spare part into your heap.",
     localizations: {
+      fr: {
+        title: "Atelier sous la voie quatre",
+        rulesText:
+          "1 action : Mettez de côté 1 carte de matériel de votre tas, face visible, sur cette ressource comme pièce de rechange (limite : 1).\nAu début de votre tour, vous pouvez installer cette pièce sans dépenser d’action supplémentaire. Réduisez son coût d’installation de 2 crédits, sans descendre sous 0.\nLorsque cette ressource cesse d’être installée, placez sa pièce de rechange dans votre tas.",
+      },
       de: {
         title: "Werkstatt unter Gleis vier",
         rulesText:

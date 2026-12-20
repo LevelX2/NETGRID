@@ -21,6 +21,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Alliés nomades",
+        rulesText:
+          "A, [1] : retirez gratuitement un tag.\n\n[T] : évitez de recevoir un tag.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_remove_tags",
+            ),
+            actionLabel: "Retirer un tag",
+          },
+        ],
+      },
       de: {
         title: "Nomadenverbündete",
         rulesText:

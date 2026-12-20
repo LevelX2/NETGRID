@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Whenever you make a successful run on a subsidiary data fort, put a Fait counter in that fort. Every two Fait counters in a fort give +1 difficulty to all agendas installed inside that fort.\n\n(The Corp may remove all Virus counters by forgoing its next three actions.)",
     localizations: {
+      fr: {
+        title: "Fait accompli",
+        rulesText:
+          "Chaque fois que vous réussissez un piratage sur un fort de données secondaire, placez-y un pion Fait. Dans ce fort, chaque tranche de deux pions Fait augmente de 1 le seuil d’avancement de tous les Agendas qui y sont installés.\n\n(La Corpo peut retirer tous les pions Virus en renonçant à ses trois prochaines actions.)",
+      },
       de: {
         title: "Vollendete Tatsachen",
         rulesText:

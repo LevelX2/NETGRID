@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Whenever you are about to suffer any amount of Net damage coming from a Corp source, that damage is automatically prevented. At the end of each turn, suffer as much Net damage as the total amount of Net damage prevented by Surge Suppressor this turn.\nOnly one unique card of a particular name can be in play at a time. If for some reason more than one is in play, trash all but one.",
     localizations: {
+      fr: {
+        title: "Parasurtenseur",
+        rulesText:
+          "Chaque fois qu’une source de la Corpo est sur le point de vous infliger des dégâts réseau, ces dégâts sont automatiquement prévenus. À la fin de chaque tour, subissez autant de dégâts réseau que Parasurtenseur en a prévenus au total pendant ce tour.\nUne seule carte unique de chaque titre peut être en jeu. Si plusieurs exemplaires sont en jeu, effacez-les tous sauf un.",
+      },
       de: {
         title: "Überspannungsschutz",
         rulesText:

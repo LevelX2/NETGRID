@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "You may pay [1] to avoid receiving a Virus counter. Use this ability only once each turn.",
     localizations: {
+      fr: {
+        title: "Désinfectant SA",
+        rulesText:
+          "Vous pouvez payer [1] pour éviter de recevoir un pion Virus. N’utilisez cette capacité qu’une fois par tour.",
+      },
       de: {
         title: "Desinfektion AG",
         rulesText:

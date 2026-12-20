@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "All code gates have +1 strength. When you score Encryption Breakthrough, reveal as many code gates as you wish. Then, gain [1] for each revealed or rezzed code gate.",
     localizations: {
+      fr: {
+        title: "Percée en cryptographie",
+        rulesText:
+          "Toutes les Portes de code ont +1 en force. Lorsque vous marquez Percée en cryptographie, révélez autant de Portes de code que vous le souhaitez. Gagnez ensuite [1] par Porte de code révélée ou rezzée.",
+      },
       de: {
         title: "Verschlüsselungsdurchbruch",
         rulesText:

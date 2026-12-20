@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Pay [X] to put X Partition counters on a rezzed node or upgrade. X cannot be greater than 2. Each Partition counter on a card gives +[1] trash cost to it.",
     localizations: {
+      fr: {
+        title: "Partitionnement isolé",
+        rulesText:
+          "Payez [X] pour placer X pions Partition sur un Node rezzé ou une mise à niveau rezzée. X ne peut pas dépasser 2. Chaque pion Partition sur une carte ajoute +[1] à son coût d’effacement.",
+      },
       de: {
         title: "Isolierte Partitionen",
         rulesText:

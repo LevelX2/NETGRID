@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "→ The Runner chooses and trashes 1 of their installed programs.\n→ The Runner chooses and trashes 1 of their installed hardware cards.\n→ Do 2 net damage.\n→ End the run.\n\nAfter an encounter in which the Runner breaks all subroutines on Tribunal, put 2 wear counters on it.",
     localizations: {
+      fr: {
+        title: "Tribunal",
+        rulesText:
+          "→ Le Runner choisit et efface 1 de ses programmes installés.\n→ Le Runner choisit et efface 1 de ses cartes de matériel installées.\n→ Infligez 2 dégâts réseau.\n→ Mettez fin au piratage.\n\nAprès une rencontre pendant laquelle le Runner neutralise toutes les routines de « Tribunal », placez-y 2 marqueurs de tension.",
+      },
       de: {
         title: "Tribunal",
         rulesText:

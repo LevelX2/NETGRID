@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "On each of your turns, gain an extra action that you must use to make a run. You may not trash any Corp card you access during a run.\n\n(Only one unique card per title may be in play. Trash all extra copies.)",
     localizations: {
+      fr: {
+        title: "Personnalisation câblée",
+        rulesText:
+          "À chacun de vos tours, gagnez une action supplémentaire que vous devez utiliser pour effectuer un piratage. Vous ne pouvez effacer aucune carte de la Corpo à laquelle vous accédez pendant un piratage.\n\n(Une seule carte unique de chaque titre peut être en jeu. Effacez tous les exemplaires supplémentaires.)",
+      },
       de: {
         title: "Fest verdrahtet",
         rulesText:

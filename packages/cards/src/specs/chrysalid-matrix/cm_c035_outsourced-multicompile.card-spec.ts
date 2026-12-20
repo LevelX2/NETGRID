@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Play only if you can pay for installing and rezzing all the cards chosen as follows. Choose from HQ up to five copies of a card that can be rezzed; then install and rez those cards.",
     localizations: {
+      fr: {
+        title: "Multicompilation sous-traitée",
+        rulesText:
+          "Ne jouez cette carte que si vous pouvez payer l’installation et le rez de toutes les cartes choisies comme suit. Choisissez dans le HQ jusqu’à cinq exemplaires d’une même carte pouvant être rezzée, puis installez et rezzez ces cartes.",
+      },
       de: {
         title: "Ausgelagerte Mehrfachkompilierung",
         rulesText:

@@ -18,6 +18,17 @@ export const cardSpec = {
     rulesText:
       "1 action: Gain 3 credits.\n\nOverload: When rezzing your ice during a Runner run, derez non-overloaded ice you control on another fort with a printed rez cost of at least 1: Pay that much less, up to 7 credits (minimum rez cost 0).\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
     localizations: {
+      fr: {
+        title: "Helix R-4",
+        rulesText:
+          "1 action : Gagnez 3 crédits.\n\nSurcharge : Au rez de votre glace pendant un piratage du Runner, dérezzez une de vos glaces non surchargées sur un autre fort (coût de rez imprimé d’au moins 1). Réduisez le rez en cours de ce coût, jusqu’à 7 crédits (minimum 0).\n\nMaintenance : 1 action + 2 crédits : Retirez le pion Surcharge.\n\n(Surcharge : Placez 1 pion Surcharge sur cette carte. Aucune capacité active.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("gain_two_credits"),
+            actionLabel: "Helix R-4 : gagner 3 crédits",
+          },
+        ],
+      },
       de: {
         title: "Helix R-4",
         rulesText:

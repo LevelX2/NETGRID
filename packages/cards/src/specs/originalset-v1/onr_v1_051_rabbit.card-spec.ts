@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Ice that attempts to trace you has its trace limit reduced by 1.",
     localizations: {
+      fr: {
+        title: "Lapin",
+        rulesText:
+          "La limite de Trace des glaces qui tentent de vous tracer diminue de 1.",
+      },
       de: {
         title: "Kaninchen",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Choose a fort when scored. Ice installed on that fort gets +1 strength.",
     localizations: {
+      fr: {
+        title: "Optimisation du réseau de sécurité",
+        rulesText:
+          "Lorsque vous marquez cet Agenda, choisissez un fort. Les glaces installées sur ce fort gagnent +1 en force.",
+      },
       de: {
         title: "Sicherheitsnetz-Optimierung",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Whenever you make a successful run on the Archives, give the Corp a Cam counter. Three or more Cam counters cause all discards from HQ to be face up. The Corp may remove all Virus counters at any time, but must then forgo its next three actions.",
     localizations: {
+      fr: {
+        title: "Caméra de benne",
+        rulesText:
+          "Chaque fois que vous réussissez un piratage des Archives, donnez à la Corpo un pion Caméra. À partir de trois pions Caméra, toutes les cartes défaussées depuis le HQ le sont face visible. La Corpo peut retirer tous les pions Virus à tout moment, mais doit alors renoncer à ses trois prochaines actions.",
+      },
       de: {
         title: "Müllcontainerkamera",
         rulesText:

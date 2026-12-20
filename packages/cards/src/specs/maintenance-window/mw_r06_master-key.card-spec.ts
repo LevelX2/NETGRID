@@ -14,6 +14,12 @@ export const cardSpec = {
       "2 credits: Break one or more code gate subroutines on a single piece of ice.\n\n3 credits: +3 strength for the current encounter.",
     flavorText: "The key ring was empty. He had everything he needed.",
     localizations: {
+      fr: {
+        title: "Clé maîtresse",
+        rulesText:
+          "2 crédits : Neutralisez une ou plusieurs routines d’une Porte de code sur une même glace.\n\n3 crédits : +3 en force pour la rencontre en cours.",
+        flavorText: "Le trousseau était vide. Il avait tout ce qu’il lui fallait.",
+      },
       de: {
         title: "Generalschlüssel",
         rulesText:

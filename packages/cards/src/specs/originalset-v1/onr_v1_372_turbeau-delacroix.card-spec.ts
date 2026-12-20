@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Trace 10 — If trace is successful, give Runner a tag. Use this ability only when Runner accesses Turbeau Delacroix, and only once during each run on this fort.",
     localizations: {
+      fr: {
+        title: "Turbeau Delacroix",
+        rulesText:
+          "Trace 10 — Si la Trace réussit, donnez un tag au Runner. N’utilisez cette capacité que lorsque le Runner accède à Turbeau Delacroix et une seule fois pendant chaque piratage de ce fort.",
+      },
       de: {
         title: "Turbeau Delacroix",
         rulesText:

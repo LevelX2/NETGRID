@@ -14,6 +14,12 @@ export const cardSpec = {
       "+4 MU.\n\nWhen you install Lazarus IX, put 3 emergency power counters on it.\n\nRemove 1 emergency power counter: Prevent one of your installed programs or pieces of hardware from being trashed during a run. End the run.",
     flavorText: "“You get to die three times.”",
     localizations: {
+      fr: {
+        title: "Lazarus IX",
+        rulesText:
+          "+4 MU.\n\nLorsque vous installez « Lazarus IX », placez-y 3 pions Alimentation de secours.\n\nRetirez 1 pion Alimentation de secours : Prévenez l’effacement d’un de vos programmes ou d’une de vos cartes de matériel installés pendant un piratage. Mettez fin au piratage.",
+        flavorText: "« Vous avez droit à trois morts. »",
+      },
       de: {
         title: "Lazarus IX",
         rulesText:
