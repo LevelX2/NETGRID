@@ -383,6 +383,30 @@ function explainChoice(w: W, d: D, lines: string[], linear: boolean) {
           : chosen.behind) +
         " Punkten Rückstand innerhalb der Toleranz von drei Punkten.",
     );
+  if (d.immediate)
+    lines.push(
+      "",
+      "**Kosten der ersten Handlung**",
+      "",
+      "Die drei Kostenspalten gelten für den jeweiligen Befehl. Die letzten beiden Spalten stammen aus der ersten vollständigen Projektion. Ein offener Folgestand erhält keinen Schätzwert. Insbesondere bleibt die nächste Karte beim Ziehen unbekannt.",
+      "",
+      "| Angebot | Handlung | Klickpreis | Creditpreis | Punktkosten | Klicks danach | Kasse danach |",
+      "| --- | --- | ---: | ---: | ---: | ---: | ---: |",
+      ...d.immediate.map(
+        ({ option, command, quote, after }) =>
+          "| " +
+          [
+            "#" + option,
+            label(command),
+            quote.clicks,
+            quote.credits,
+            quote.agendaPoints,
+            after?.clicks ?? "offen",
+            after?.credits ?? "offen",
+          ].join(" | ") +
+          " |",
+      ),
+    );
   const subset = d.measuredComparison;
   if (subset && !subset.scores) {
     lines.push("", "Keine Teilwertung · " + label(subset.reason) + ".");
@@ -736,7 +760,8 @@ function showSearchEndings(d: D, lines: string[]) {
 
 function showLinear(d: D, lines: string[], active: boolean) {
   if (!d.linear) return;
-  const { basic, separate } = d.linear;
+  const { known, separate } = d.linear;
+  const basic = known ?? d.linear.basic;
   if (!basic.rows) {
     const reasons = {
       single: "Kein zweiter Weg",
@@ -764,9 +789,11 @@ function showLinear(d: D, lines: string[], active: boolean) {
   };
   lines.push(
     "",
-    d.paths
-      ? "**Linearer Entwurf · je Einstieg beste gemessene Folge**"
-      : "**Linearer Entwurf · feste Zugenden**",
+    known
+      ? "**Linearer Entwurf · nur die messbaren Zugenden**"
+      : d.paths
+        ? "**Linearer Entwurf · je Einstieg beste gemessene Folge**"
+        : "**Linearer Entwurf · feste Zugenden**",
     "",
     (basic.origin
       ? "Die Beiträge sind Veränderungen gegenüber der gemeinsamen Ausgangslage."
@@ -803,11 +830,13 @@ function showLinear(d: D, lines: string[], active: boolean) {
         " |",
     ),
     "",
-    "Vorn im Entwurf · " +
+    (known ? "Vorn unter den messbaren Wegen · " : "Vorn im Entwurf · ") +
       group(basic.leaders) +
       ". Ausgeführt wurde #" +
       d.selected +
-      ".",
+      (known
+        ? ". Die offenen Wege bleiben ohne Preis und Rang. Der gesamte Vergleich bleibt offen."
+        : "."),
   );
   if (separate?.rows)
     lines.push(

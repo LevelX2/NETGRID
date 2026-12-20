@@ -128,6 +128,15 @@ Für den ersten Versuch die vollständige Stellung und den kürzeren Vergleich g
 
 Die zusätzliche offene Option darf den dokumentierten Vergleich der bekannten Wege nicht löschen. Ebenso darf der beste vollständige Weg die offene Option nicht automatisch schlagen. Ein echtes Ziehen, ein Würfelwurf oder eine gegnerische Reaktion löst eine neue Prüfung mit dem dann bekannten Zustand aus.
 
+Bei den 151 gemischten Archiventscheidungen mit mindestens zwei
+messbaren Wegen erreicht die Suche 20-mal ihre Grenze. Weitere 39-mal
+liegt mindestens eine der messbaren Aufgaben außerhalb des Entwurfs.
+Die [lineare Teilrechnung](corp-decision-diagnostics.md#bekannte-kosten-und-offene-karten)
+ist 92-mal möglich. 56-mal ist auch die bisherige Wahl berechenbar.
+In vier davon steht sie außerhalb der Spitze. Die offene Alternative
+bleibt in jedem Fall unbewertet. Das sind gezielte Prüffälle für die
+Entscheidungsgrenze. Sie begründen keinen allgemeinen Nachrang von Ziehen.
+
 ## Entwurf der linearen Bewertung
 
 **Bewertungseinheit ist ein ausführbarer Weg mit seinem Zweck und den Folgen bis zur vereinbarten Grenze.** Dieselbe Funktion bewertet die Fortsetzungen je Einstieg und dann die besten vergleichbaren Wege der verschiedenen Einstiege. Dadurch kann eine andere Gewichtung auch die bevorzugte Fortsetzung verändern. Über die Wahl, erneute Prüfung und Ausführung entscheidet weiterhin der bestehende Planer.
@@ -203,6 +212,15 @@ Ihr linearer Wert liegt genau auf Höhe des Geldklicks mit anschließendem
 Einbau und einem weiteren Geldklick. Daher für jeden Einstieg die
 [besuchten Folgen](corp-decision-diagnostics.md#welche-fortsetzung-vor-dem-vergleich-verloren-geht)
 und die tatsächliche Wahl getrennt ausweisen.
+
+Die [Ausführungsprobe mit beiden Stufen](corp-decision-diagnostics.md#eine-entscheidung-mit-allen-besuchten-messbaren-fortsetzungen)
+bestätigt bei 16/235 den Gleichstand. Die Vorwahl Einbau bleibt erhalten.
+Der neue Auftrag plant zwei Geldklicks. Bei 236 erscheint zusätzlich
+das Ziehen einer unbekannten Karte. Dadurch verlieren alle drei Angebote
+ihren gemeinsamen Preis. Die Corp entwickelt und nimmt dann Geld.
+Der geplante Weg ändert sich, alle 248 Befehle des Abschnitts bleiben
+gegenüber B identisch. Für eine Bewertung der Zugfolge deshalb bis zur
+nächsten Neuentscheidung und zum Vollzug messen.
 
 **Dann die Ursache jedes strittigen Vergleichs bestimmen.**
 

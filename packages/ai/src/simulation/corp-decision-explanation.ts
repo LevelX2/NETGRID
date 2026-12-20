@@ -6,7 +6,10 @@ import {
   measuredTrial,
 } from "../plans/corp-measured-choice";
 import { explainCorpCredits } from "./corp-credit-follow-up";
-import { inspectLinearEndings } from "./corp-linear-comparison";
+import {
+  compareKnownLinearEndings,
+  inspectLinearEndings,
+} from "./corp-linear-comparison";
 import { compareLinearSearch } from "./corp-linear-search";
 import {
   compareReserveCharges,
@@ -329,6 +332,33 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
   const original = expanded?.fixed && inspectLinearEndings(expanded.fixed);
   const measuredComparison =
     input && open.length ? compareMeasuredEndings(input, c.reference) : null;
+  // The head quote is available even at an information boundary. Only
+  // a successful first projection can supply the post-action balances.
+  const immediate =
+    open.length && input?.portfolio
+      ? c.options.map((o, option) => {
+          const quote = o.immediate;
+          const head = o.forecast.steps[0]!;
+          const step = o.outlook?.steps[0];
+          if (
+            head.clicks !== quote.clicks ||
+            head.credits !== quote.credits ||
+            (step &&
+              (step.type !== head.use ||
+                step.clicks !== quote.clicks ||
+                step.credits !== quote.credits))
+          )
+            throw Error("corp_explanation:head_quote");
+          return {
+            option,
+            command: head.use,
+            quote,
+            after: step
+              ? { credits: step.cashAfter, clicks: step.clicksAfter }
+              : null,
+          };
+        })
+      : null;
   if (c.measuredTrial) {
     if (!input || !scoring || !values || c.paths)
       throw Error("corp_explanation:missing_measured_comparison");
@@ -358,6 +388,13 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
       linear && input
         ? {
             ...linear,
+            known: measuredComparison?.scores
+              ? compareKnownLinearEndings(
+                  input.context.pointsToWin,
+                  input.alternatives,
+                  measuredComparison.measured,
+                )
+              : null,
             search: compareLinearSearch(
               expanded?.fixed ?? input,
               previews,
@@ -371,6 +408,7 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
         ? compareReserveCharges(input, deterministic)
         : null,
     open,
+    immediate,
     measuredComparison,
     ...(c.measuredTrial ? { measuredTrial: c.measuredTrial } : {}),
     leaders,

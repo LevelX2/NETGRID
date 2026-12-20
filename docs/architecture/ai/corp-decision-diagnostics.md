@@ -331,6 +331,28 @@ Ausgangskontext ist ein Datenfehler. Ein offener Weg kann weiterhin
 besser als jeder bekannte Weg sein. Die Beträge gelten nur für die
 aufgezeichneten Fortsetzungen.
 
+### Bekannte Kosten und offene Karten
+
+`decision.immediate` zeigt im offenen Portfolio für **jeden** Einstieg
+den Klick-, Credit- und Punktpreis. Die vorhergesagten Bestände direkt
+danach stammen nur aus dem ersten vollständig projizierten Schritt.
+Beim freiwilligen Ziehen steht der Preis fest. Die Folge bleibt an der
+Informationsgrenze offen. Eine mögliche Ersatzziehung oder spätere
+Benutzung der gezogenen Karte erhält keinen erfundenen Ertrag.
+
+`decision.linear.known` ordnet dieselben vollständigen Wege wie
+`measuredComparison` zusätzlich mit dem linearen Entwurf ohne weiteres
+Sparziel. Die Angebotsnummern bleiben erhalten. Bei einer nicht
+abgedeckten Aufgabe gibt es keinen Teilpreis. Die ausgeschlossenen
+Wege haben weder Wert noch Rang. Der gesamte Vergleich bleibt offen.
+Ein leerer Teilvergleich ist keine Bewertung mit null Punkten.
+
+Bei 16/236 steht die Entwicklung in der Teilrechnung von B mit 19 vor
+dem Geldklick mit 6. Der lineare Entwurf gibt der früheren möglichen
+Wertung zehn Punkte, zieht für die höhere Exposition aber rund 12,417 ab.
+Damit liegt Geld bei −4 vor der Entwicklung mit rund −6,417. Das
+zusätzliche Ziehen bleibt offen. Beide Teilrechnungen sind nachträglich.
+
 ### Einmalige Teilwahl im Simulator
 
 Für einen gezielten Gegenversuch auf der unveränderten G2-Referenz
@@ -562,6 +584,49 @@ die gewählten Angebote, `linear.changed` den tatsächlich ausgeführten
 Befehl. Nach einem Wechsel die beiden Folgen getrennt betrachten.
 `linear.reference` und `linear.experiment` gelten bis zum Ende des
 jeweiligen Abschnitts. Ein Aktionslimit ergibt keinen Sieger.
+
+### Eine Entscheidung mit allen besuchten messbaren Fortsetzungen
+
+`--linear-search-at` gibt dem Bewerter in **einem** Entscheidungsfenster
+auch die anderen gemessenen Zugenden der ursprünglichen Angebote. Beispiel
+für die private Gegenprobe mit einem weiteren Klick zur Prüfung des Auftrags
+
+```powershell
+corepack pnpm exec tsx scripts/corp-decision-report.mts C:\Projekte\NETGRID\data\local\phase1-geld\archive\16.gz 248 --linear-search-at 235
+```
+
+Dieselbe Suche mit demselben Budget von 24 Übergängen muss für jeden
+Einstieg ein gemessenes Ende festgelegt haben. Alle besuchten messbaren
+Alternativen werden demselben Aufruf hinzugefügt. Die bisherigen Wege
+stehen vorn. Innerhalb eines Einstiegs gewinnt eine andere Folge nur
+bei einem strikt höheren Preis. Ohne zusätzliche messbare Folge, bei
+unvollständiger Ausgangsauswahl, erreichter Suchgrenze oder einem
+besuchten Partieende ist der Versuch nicht verfügbar. Weitere offene
+Fortsetzungen bleiben im Protokoll und erhalten keinen Preis. Die
+Teilwahl und die Aufteilung nach Geldempfänger bleiben eigene Versuche.
+
+Im Simulator setzt `endingsAt` das Fenster. `paths.measured` kennzeichnet
+die erweiterte Quittung. Die Ausführung, die privaten Prüffunktionen
+für Quelle und Ziel sowie die erneute Legalitätsprüfung bleiben beim
+Planer. Die Auswertung bindet jeden Eintrag in `decision.paths` über
+`preview` genau einmal an die besuchte Vorschau samt Weg, Folgequellen,
+Zielen und Endstellung. `decision.linear.search` bezieht sich weiterhin auf
+die ursprünglich bevorzugten Wege. `decision.linear.basic` zeigt
+den Preis der nun tatsächlich an den Vergleich übergebenen besten Wege.
+
+Der B-Kontrolllauf bestätigt die ursprünglichen Bewertungsdaten,
+Vorschauen und Bindungen. `expandedInput` identifiziert den erweiterten
+Aufruf. `changedContinuation` sagt, ob der gewählte Einstieg eine
+zusätzliche Folge verwendet. `firstDifferentCommand` bezeichnet den ersten
+unterschiedlichen Befehl, bei identischen Abschnitten bleibt es leer.
+Ein gleicher Erstbefehl trägt keine Aussage über spätere Handlungen.
+
+**Beispiel 16/235.** Nach der Erweiterung bleibt der Einbau in Fort 1
+vorn, nun mit zwei geplanten Geldklicks. Beim nächsten Klick ist das
+Ziehen einer Karte offen. Die Strategie enthält sich im gesamten Feld.
+Die bisherige Fortsetzung wird als `incomplete` verworfen, die Corp
+entwickelt. Eine vollständige Suche am ersten Klick löst die
+Entscheidung an der nächsten Informationsgrenze noch nicht.
 
 ## Wie stark die Strategie das Ansparen gewichtet
 

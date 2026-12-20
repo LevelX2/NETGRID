@@ -1,5 +1,8 @@
 import { expect, it } from "vitest";
-import { compareLinearEndings } from "./corp-linear-comparison";
+import {
+  compareKnownLinearEndings,
+  compareLinearEndings,
+} from "./corp-linear-comparison";
 
 type Offer = Parameters<typeof compareLinearEndings>[1][number];
 type Board = NonNullable<Offer["outlook"]>["after"];
@@ -57,6 +60,30 @@ function totals(offers: Offer[], extra = 0) {
   if (!x.rows) throw Error(x.reason);
   return x;
 }
+
+it("keeps an unknown draw out of both scores and ranks without discarding its measured siblings", () => {
+  const draw = {
+    ...offer({}),
+    role: "hand",
+    outlook: { ...offer({}).outlook!, stop: "information_boundary" },
+  } as const;
+  const mixed = [project(3), draw, project(4)];
+  expect(compareLinearEndings(7, mixed, 0).rows).toBeNull();
+  const x = compareKnownLinearEndings(7, mixed, [0, 2]);
+  expect(x.rows?.map((r) => [r.index, r.total])).toEqual([
+    [0, 23],
+    [2, 26],
+  ]);
+  expect(x).toMatchObject({ leaders: [2] });
+  for (const indices of [[0, 0], [1, 2], [0, 3], [2, 0], [0], [0, 1, 2]])
+    expect(() => compareKnownLinearEndings(7, mixed, indices)).toThrow(
+      /corp_linear:/,
+    );
+  const bounded = { ...draw, outlook: { ...draw.outlook, limited: true } };
+  expect(() =>
+    compareKnownLinearEndings(7, [project(3), bounded, project(4)], [0, 2]),
+  ).toThrow("corp_linear:inconsistent_subset");
+});
 
 it("values one project, keeps equal endpoints tied and counts no role or progress bonus", () => {
   const x = totals([

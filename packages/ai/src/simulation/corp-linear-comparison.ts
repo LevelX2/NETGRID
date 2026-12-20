@@ -174,6 +174,41 @@ export function compareLinearEndings(
   return { schema, reason: null, extra, origin, rows, leaders } as const;
 }
 
+// A diagnostic slice of the existing measured comparison. Preserve the
+// original offer indices. An unknown action has neither a score nor a rank.
+export function compareKnownLinearEndings(
+  target: number,
+  offers: readonly EndOffer[],
+  measured: readonly number[],
+) {
+  const subset = measured.map((index, i) => {
+    const o = offers[index];
+    if (!o || !Number.isInteger(index) || (i > 0 && measured[i - 1]! >= index))
+      throw Error("corp_linear:invalid_subset");
+    return o;
+  });
+  if (
+    subset.length < 2 ||
+    subset.length >= offers.length ||
+    offers.some(
+      (o, i) =>
+        !o.outlook ||
+        o.outlook.limited ||
+        o.outlook.stop === "game_over" ||
+        measured.includes(i) !==
+          (o.outlook.stop === "turn_complete" && !!o.outlook.after.attack),
+    )
+  )
+    throw Error("corp_linear:inconsistent_subset");
+  const x = compareLinearEndings(target, subset, 0);
+  if (!x.rows) return x;
+  return {
+    ...x,
+    rows: x.rows.map((r) => ({ ...r, index: measured[r.index]! })),
+    leaders: x.leaders.map((i) => measured[i]!),
+  };
+}
+
 export function inspectLinearEndings(input: CorpStrategicInput) {
   if (!input.portfolio) return null;
   const { pointsToWin, intent } = input.context;
