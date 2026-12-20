@@ -341,7 +341,7 @@ Die Auswahlknöpfe bleiben im sichtbaren Kartenstreifen. Bei vielen Karten
 bleibt der horizontale Abstand mindestens 38 Pixel. Überlange Hände lassen
 sich horizontal scrollen.
 
-## Karten mit der Maus oder auf dem Telefon anordnen
+## Karten mit Maus oder Finger anordnen
 
 Im laufenden Spiel teilen sich Hand, Handfächer und die drei Rig-Reihen
 des Runners die Bedienung über `useBoardCardRows`. Mit der Maus beginnt das Ziehen nach
@@ -351,13 +351,16 @@ Erst das Loslassen innerhalb des Bereichs bestätigt die neue Anordnung.
 Escape, Loslassen außerhalb und Fokusverlust brechen den Vorgang ab.
 Kartenknöpfe für Aktionen und Auswahlen bleiben eigenständig bedienbar.
 
-Auf dem Telefon lassen sich die eigene Hand (HQ oder Grip) und das eigene
-Runner-Rig mit einem Finger sortieren. Nach 400 Millisekunden ruhigem
-Halten hebt sich die Karte mit einem Rahmen ab. Sie folgt dem Finger
+Auf Touchscreens lassen sich die eigene Hand (HQ oder Grip) und das eigene
+Runner-Rig mit einem Finger sortieren. Das gilt unabhängig von der Fensterbreite
+für die Hand im Spielfeld, den Handfächer und die Telefonansicht.
+Wer die Karte 400 Millisekunden ruhig hält, sieht, wie sie sich anhebt
+und einen Rahmen erhält. Die Karte folgt dem Finger
 innerhalb ihrer Gruppe, im Rig auch über Zeilenumbrüche hinweg. Programme,
 Hardware und Ressourcen bleiben getrennt. Angehängte Karten wandern mit
-ihrem Host. Am Rand scrollt eine überbreite Hand weiter.
-Sofortiges Wischen scrollt wie gewohnt.
+ihrem Host. Passt die Hand in der Telefonansicht oder im Fächer nicht
+ganz ins Bild, scrollt sie am Rand weiter. Sofortiges Wischen scrollt
+wie gewohnt.
 Ein zweiter Finger oder eine vom Gerät abgebrochene Geste verwirft die
 Vorschau. Die Browserprüfung steht in `netgrid-card-order.spec.ts`.
 

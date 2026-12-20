@@ -10,12 +10,20 @@ import {
   Shield,
   Trash2,
 } from "lucide-react";
-import { Children, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Children,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { CSSProperties, ReactNode } from "react";
 import type { Side } from "@netgrid/shared";
 import type { PlayerView } from "../../lib/presented-player-view";
 import { useTranslations } from "use-intl/react";
 import { useFittedHandStyle } from "./card-row-fit";
+import { bindTouchCardRow } from "./card-row-drag";
 
 import {
   HAND_CARD_MINIMUM_VISIBLE_STEP_PX,
@@ -228,6 +236,7 @@ export function HandCardsRow({
   children: ReactNode;
 }) {
   const rowRef = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => bindTouchCardRow(rowRef.current), []);
   const style = useFittedHandStyle(
     rowRef,
     fixedStyle,

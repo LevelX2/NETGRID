@@ -98,7 +98,7 @@ async function drag(
   await expect(page.locator(".cardOrderGap")).toHaveCount(0);
 }
 
-async function phoneTouch(page: Page, defaultY: number) {
+async function cardTouch(page: Page, defaultY: number) {
   // Playwright's touchscreen API only supports taps. Use native touch sequences
   // so the test also exercises browser scrolling and implicit pointer capture.
   const cdp = await page.context().newCDPSession(page);
@@ -137,7 +137,7 @@ test("phone hand scrolls on swipe and reorders only after a hold", async ({
     const start = (await row.first().boundingBox())!;
     const x = start.x + start.width / 2;
     const y = start.y + start.height / 2;
-    const touch = await phoneTouch(runner, y);
+    const touch = await cardTouch(runner, y);
     const lifted = panel.locator("[data-card-lifted]");
     await touch("touchStart", x);
     await expect(lifted).toBeVisible();
@@ -350,6 +350,66 @@ async function installRigPair(runner: Page, corp: Page, zone: string) {
   }
 }
 
+test("tablet touch reorders the inline hand, Rig and hand fan across reload", async ({
+  page: corp,
+}) => {
+  const browser = await chromium.launch(testAudioOptions("chromium"));
+  try {
+    const runner = await browser.newPage({
+      viewport: { width: 820, height: 1180 },
+      hasTouch: true,
+    });
+    const frames = captureServerFrames(runner);
+    const other = captureServerFrames(corp);
+    await openPosition(runner, corp, "resources");
+    await installFirstCorpCard(corp);
+    await clickFirstAction(corp, "end_turn");
+    await expect(
+      runner.locator('[data-action-type="gain_credit"]').first(),
+    ).toBeEnabled();
+    await installRigPair(runner, corp, "resource");
+
+    async function moveLastToFront(cards: Locator) {
+      await cards.last().scrollIntoViewIfNeeded();
+      const before = await titles(cards);
+      const start = (await cards.last().boundingBox())!;
+      const end = (await cards.first().boundingBox())!;
+      const touch = await cardTouch(runner, start.y + start.height / 2);
+      await touch("touchStart", start.x + start.width / 2);
+      await expect(runner.locator("[data-card-lifted] button.card")).toHaveCSS(
+        "outline-style",
+        "solid",
+      );
+      await touch("touchMove", end.x + end.width / 2, end.y + end.height / 2);
+      const sorted = [before.at(-1), ...before.slice(0, -1)];
+      await expect.poll(() => titles(cards)).toEqual(sorted);
+      await touch("touchEnd");
+      await expect(runner.locator(".cardOrderGap")).toHaveCount(0);
+      return sorted;
+    }
+
+    const inline = runner.locator(".runnerGripZone .handCardsRow button.card");
+    const rig = runner.locator(".rigGroupCards button.card.resource");
+    const grip = await moveLastToFront(inline);
+    await expect.poll(() => orders(frames)).toEqual(["hand"]);
+    const installed = await moveLastToFront(rig);
+    await expect.poll(() => orders(other)).toEqual(["resource"]);
+    await runner.setViewportSize({ width: 1366, height: 1024 });
+    const fan = runner.locator(".desktopHandFan button.card");
+    await expect.poll(() => titles(fan)).toEqual(grip);
+    const saved = await moveLastToFront(fan);
+    await expect
+      .poll(() => orders(frames))
+      .toEqual(["hand", "resource", "hand"]);
+    expect(orders(other)).toEqual(["resource"]);
+    await runner.reload();
+    await expect.poll(() => titles(fan)).toEqual(saved);
+    await expect.poll(() => titles(rig)).toEqual(installed);
+  } finally {
+    await browser.close();
+  }
+});
+
 for (const position of ["resources", "duplicates"] as const) {
   test(
     "phone Rig sorts only the Runner's own group – " + position,
@@ -392,7 +452,7 @@ for (const position of ["resources", "duplicates"] as const) {
           await cards.first().scrollIntoViewIfNeeded();
           const a = (await cards.first().boundingBox())!;
           const b = (await cards.last().boundingBox())!;
-          const touch = await phoneTouch(runner, a.y + a.height / 2);
+          const touch = await cardTouch(runner, a.y + a.height / 2);
           await touch("touchStart", a.x + a.width / 2);
           await expect(
             runner.locator(
