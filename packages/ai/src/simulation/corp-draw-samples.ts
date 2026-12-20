@@ -127,6 +127,55 @@ export function ordinaryDrawSamples(
       playerView.own.installRezOnlyCredits
     )
       return null;
+    return {
+      ...position(next, playerView, 1),
+      // A paid follow-up needs a new offer, including its payload and the
+      // private redraw source. Never replay an offer from before the credit.
+      afterCredit(credit: LegalAction) {
+        if (
+          credit.type !== "gain_credit" ||
+          credit.source !== "basic_action" ||
+          credit.side !== "corp" ||
+          credit.expiresAtStateVersion !== next.stateVersion
+        )
+          throw Error("corp_draw:early_credit_binding");
+        const paid = applyAction(
+          next,
+          {
+            matchId: next.matchId,
+            side: "corp",
+            actionId: credit.actionId,
+            clientKnownStateVersion: next.stateVersion,
+          },
+          { publicEventsMode: "latest" },
+        );
+        if (!paid.ok)
+          throw Error("corp_draw:early_credit_rejected:" + paid.error.code);
+        const after = paid.state;
+        if (
+          after.pendingChoice ||
+          after.pendingCorpCreditGainReplacement ||
+          after.winner ||
+          after.activeSide !== "corp" ||
+          after.timingPoint !== "corp_action.main" ||
+          after.randomCounter !== next.randomCounter ||
+          after.corp.credits !== next.corp.credits + 1 ||
+          after.corp.clicks !== next.corp.clicks - 1 ||
+          after.corp.hq.length !== next.corp.hq.length ||
+          after.corp.hq.some((c, i) => c !== next.corp.hq[i]) ||
+          after.corp.rd.length !== next.corp.rd.length ||
+          after.corp.rd.some((c, i) => c !== next.corp.rd[i])
+        )
+          return null;
+        return position(after, getPlayerView(after, "corp"), 2);
+      },
+    };
+  }
+  function position(
+    next: GameState,
+    playerView: AiDecisionInput["playerView"],
+    offset: 1 | 2,
+  ) {
     const fresh = buildAiDecisionInputDto({
       side: "corp",
       playerView,
@@ -135,8 +184,9 @@ export function ordinaryDrawSamples(
       matchId: next.matchId,
       difficulty: input.difficulty,
       seed: input.seed,
-      decisionId: input.decisionId + ":draw-case",
-      actionNumber: input.actionNumber + 1,
+      decisionId:
+        input.decisionId + (offset === 1 ? ":draw-case" : ":draw-credit"),
+      actionNumber: input.actionNumber + offset,
       profileId: input.profileId,
     });
     if (!assertAiInputIsSideSafe(fresh)) throw Error("corp_draw:unsafe");

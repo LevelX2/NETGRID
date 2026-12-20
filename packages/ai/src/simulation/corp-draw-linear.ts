@@ -149,6 +149,8 @@ export type DrawOptions = {
   lane: Lane;
   price: Price | Expected;
   extraCredit?: true;
+  secondCredit?: true;
+  before?: "agenda" | "ice" | "operation";
 }[];
 export type ClickComparison = { options: DrawOptions; withCredit: DrawOptions };
 export function compareFinalClick(
@@ -189,7 +191,10 @@ const epsilon = 1e-9;
 export function bestDrawOption(options: DrawOptions, omitThreat = false) {
   if (!options.length) throw Error("corp_draw:missing_line");
   const scores = [];
-  for (const [index, { lane, price, extraCredit }] of options.entries()) {
+  for (const [
+    index,
+    { lane, price, extraCredit, secondCredit, before },
+  ] of options.entries()) {
     if (price.status === "open") return open(price.reason);
     const total = !omitThreat
       ? price.total
@@ -202,6 +207,8 @@ export function bestDrawOption(options: DrawOptions, omitThreat = false) {
       lane,
       at: price.at,
       ...(extraCredit ? { extraCredit } : {}),
+      ...(before ? { before } : {}),
+      ...(secondCredit ? { secondCredit } : {}),
       total,
       components: price.components,
     });
