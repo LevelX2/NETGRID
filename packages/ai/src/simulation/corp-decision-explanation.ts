@@ -134,6 +134,93 @@ function explainInstallation(
   };
 }
 
+function explainComparedPaths(
+  c: Receipt,
+  input: CorpStrategicInput | null,
+  previews: Preview[],
+) {
+  const paths = c.paths;
+  if (!paths) return null;
+  const n = c.options.length;
+  if (
+    !input ||
+    !c.values ||
+    n !== paths.original.length ||
+    n !== paths.selected.length ||
+    paths.scores.length !== n + paths.extra.length
+  )
+    throw Error("corp_explanation:path_count");
+  const slots = [
+    ...paths.original.map((outlook, option) => ({
+      option,
+      outlook,
+      followUps: previews
+        .filter((p) => p.option === option && p.preferred)
+        .at(-1)?.followUps,
+    })),
+    ...paths.extra,
+  ];
+  const alternatives = slots.map(({ option, outlook, followUps }, i) => {
+    const binding = c.bindings[option];
+    const card = binding?.fundedCard;
+    if (
+      !binding ||
+      !followUps ||
+      !Number.isFinite(paths.scores[i]) ||
+      outlook.stop !== "turn_complete" ||
+      outlook.limited ||
+      outlook.after.window !== "measured" ||
+      outlook.after.free < 0 ||
+      !previews.some(
+        (p) =>
+          p.option === option &&
+          p.stop === outlook.stop &&
+          JSON.stringify(p.path) ===
+            JSON.stringify(outlook.steps.map((s) => s.type)) &&
+          JSON.stringify(p.followUps) === JSON.stringify(followUps) &&
+          JSON.stringify(p.position?.after) === JSON.stringify(outlook.after),
+      ) ||
+      (i >= n &&
+        (!card ||
+          !followUps.some(
+            (a, at) =>
+              outlook.steps[at + 1]!.type === "install_card" &&
+              a.source === card.copy &&
+              a.server === binding.site,
+          )))
+    )
+      throw Error("corp_explanation:path_binding");
+    return { ...c.options[option]!, outlook };
+  });
+  const expected = c.options.map((_, i) => i);
+  slots.forEach(({ option }, i) => {
+    if (paths.scores[i]! > paths.scores[expected[option]!]!)
+      expected[option] = i;
+  });
+  for (const [option, i] of expected.entries()) {
+    if (
+      paths.selected[option] !== i ||
+      c.values[option] !== paths.scores[i] ||
+      JSON.stringify(c.options[option]!.outlook) !==
+        JSON.stringify(slots[i]!.outlook)
+    )
+      throw Error("corp_explanation:path_selection");
+  }
+  const scores = explainCorpStrategy({ ...input, alternatives });
+  return slots.map(({ option, outlook, followUps }, i) => ({
+    option,
+    slot: i,
+    additional: i >= n,
+    path: outlook.steps.map((s) => s.type),
+    followUps: followUps!,
+    value: paths.scores[i]!,
+    contributions: scores[i]!.components,
+    adjustment: paths.scores[i]! - scores[i]!.value,
+    retained: paths.selected[option] === i,
+    selected: c.selected === option && paths.selected[option] === i,
+  }));
+}
+
 function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
   const scoring = w.observation?.scoring;
   const previews = w.observation!.previews;
@@ -266,6 +353,7 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
   return {
     block: c.block,
     evaluated: !!values,
+    paths: explainComparedPaths(c, input, previews),
     open,
     measuredComparison:
       input && open.length ? compareMeasuredEndings(input, c.reference) : null,

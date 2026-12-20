@@ -321,9 +321,12 @@ export function createAiGameSimulator(
             corpStrategyExperiment.actionIndex >=
               (config.maxActions ?? 120))) ||
         (corpStrategyExperiment.mode === "evaluate" &&
-          ((corpStrategyExperiment.fundingPurposes !== undefined &&
-            (corpStrategyExperiment.fundingPurposes !== true ||
-              corpStrategyExperiment.planReview !== true)) ||
+          ((corpStrategyExperiment.fundedInstallations !== undefined &&
+            (corpStrategyExperiment.fundedInstallations !== true ||
+              corpStrategyExperiment.fundingPurposes !== true)) ||
+            (corpStrategyExperiment.fundingPurposes !== undefined &&
+              (corpStrategyExperiment.fundingPurposes !== true ||
+                corpStrategyExperiment.planReview !== true)) ||
             (corpStrategyExperiment.defenseVariants !== undefined &&
               (corpStrategyExperiment.defenseVariants !== true ||
                 corpStrategyExperiment.scope !== "portfolio" ||
@@ -636,6 +639,9 @@ export function createAiGameSimulator(
                               : {}),
                             ...(corpStrategyExperiment.fundingPurposes
                               ? { fundingPurposes: true as const }
+                              : {}),
+                            ...(corpStrategyExperiment.fundedInstallations
+                              ? { fundedInstallations: true as const }
                               : {}),
                             ...(corpStrategyExperiment.planReview
                               ? {

@@ -2,6 +2,7 @@ import { centralCover } from "./corp-position-tie";
 import { basicCreditPurpose, fundedCard } from "./corp-funding-orders";
 import { observeHead, observeLine } from "./corp-decision-observation";
 import {
+  fundingEndings,
   positionOutlooks,
   type CorpPositionOutlook,
 } from "./corp-position-search";
@@ -71,6 +72,8 @@ export type CorpStrategyExperiment =
       defenseVariants?: true;
       /** Private portfolio trial. A single legal credit may have separate recipients. */
       fundingPurposes?: true;
+      /** Include all completed, owner-checked installations of the exact recipient. */
+      fundedInstallations?: true;
       planReview?: true;
       goalPressure?: true;
       evaluate: CorpStrategicEvaluator;
@@ -94,6 +97,7 @@ export type CorpStrategyRequest = {
   earlyDefense?: true;
   defenseVariants?: true;
   fundingPurposes?: true;
+  fundedInstallations?: true;
   planCheck?: import("./corp-position-search").PlanCheck;
   goalPressure?: true;
   protectionTrial?:
@@ -127,6 +131,46 @@ export function evaluateStrategicAlternatives(
   )
     throw Error("corp_strategy:invalid_values");
   return [...values];
+}
+
+// Let the common evaluator see the original offers AND every eligible
+// sibling in one call. Keep one score and executable binding per owner.
+// The original continuation wins equal scores within its own offer.
+function evaluatePaths(
+  input: CorpStrategicInput,
+  evaluate: CorpStrategicEvaluator,
+  roots?: CorpPositionOutlook[],
+) {
+  const extra = roots && fundingEndings(roots);
+  if (!extra?.length)
+    return {
+      values: evaluateStrategicAlternatives(input, evaluate),
+      options: input.alternatives,
+    };
+  const first = input.alternatives;
+  const alternatives = [
+    ...first,
+    ...extra.map(({ option, outlook }) => ({ ...first[option]!, outlook })),
+  ];
+  const scores = evaluateStrategicAlternatives(
+    { ...input, alternatives },
+    evaluate,
+  );
+  const selected = first.map((_, i) => i);
+  extra.forEach(({ option }, i) => {
+    const slot = first.length + i;
+    if (scores[slot]! > scores[selected[option]!]!) selected[option] = slot;
+  });
+  return {
+    values: selected.map((i) => scores[i]!),
+    options: selected.map((i) => alternatives[i]!),
+    paths: {
+      original: roots!,
+      extra,
+      selected,
+      scores,
+    },
+  };
 }
 
 function obligationsEqual(
@@ -495,6 +539,7 @@ export function compareCorpStrategies(
           request.goalPressure,
           observation,
           purposes,
+          request.fundedInstallations,
         )
       : undefined;
   const facts: CorpStrategicInput = {
@@ -523,10 +568,15 @@ export function compareCorpStrategies(
         : x.option,
     ),
   };
-  const values =
+  const evaluated =
     free && !block && request.evaluate
-      ? evaluateStrategicAlternatives(facts, request.evaluate)
+      ? evaluatePaths(
+          facts,
+          request.evaluate,
+          request.fundedInstallations ? outlooks : undefined,
+        )
       : null;
+  const values = evaluated?.values ?? null;
   let selected = referenceIndex;
   if (values) {
     const best = Math.max(...values);
@@ -548,7 +598,12 @@ export function compareCorpStrategies(
           )!,
           role: x.option.role,
           ...(purposes?.has(x) ? { fundingPurpose: purposes.get(x)! } : {}),
-          outlook: outlooks[i]!,
+          outlook:
+            evaluated?.paths && evaluated.paths.selected[i]! >= entries.length
+              ? evaluated.paths.extra[
+                  evaluated.paths.selected[i]! - entries.length
+                ]!.outlook
+              : outlooks[i]!,
           cover: centralCover(x.option),
         })),
         values,
@@ -569,7 +624,8 @@ export function compareCorpStrategies(
       reference: referenceIndex,
       selected,
       values,
-      options: facts.alternatives,
+      options: evaluated ? evaluated.options : facts.alternatives,
+      ...(evaluated?.paths ? { paths: evaluated.paths } : {}),
       bindings: entries.map((x) => ({
         ...x.binding,
         ...(purposes?.has(x)

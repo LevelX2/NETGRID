@@ -69,6 +69,42 @@ export type VerifiedNext = Pick<
   "matches" | "source" | "server"
 > & { buildsFort?: boolean; provider?: Entry["option"]["provider"] };
 const nextSteps = new WeakMap<CorpPositionOutlook, readonly VerifiedNext[]>();
+// Full alternatives stay private until all roots have finished. The map
+// keeps source-bound action matchers out of the evaluator's DTO.
+type InstallationEnd = Pick<
+  CorpPositionOutlook,
+  "steps" | "after" | "income"
+> & {
+  path: readonly VerifiedNext[];
+};
+const installations = new WeakMap<CorpPositionOutlook, InstallationEnd[]>();
+
+export function fundingEndings(roots: CorpPositionOutlook[]) {
+  if (
+    roots.some(
+      (r) =>
+        r.limited ||
+        r.stop !== "turn_complete" ||
+        r.after.window !== "measured" ||
+        r.after.free < 0,
+    )
+  )
+    return [];
+  return roots.flatMap((root, option) =>
+    (installations.get(root) ?? []).flatMap(({ path, ...end }) => {
+      if (path === nextSteps.get(root)) return [];
+      const outlook = { ...root, ...end };
+      nextSteps.set(outlook, path);
+      return [
+        {
+          option,
+          outlook,
+          followUps: path.map(({ source, server }) => ({ source, server })),
+        },
+      ];
+    }),
+  );
+}
 export function positionContinuation(o: CorpPositionOutlook) {
   const path = nextSteps.get(o);
   if (!path || path.length !== o.steps.length - 1)
@@ -109,6 +145,7 @@ export function positionOutlooks(
   goalPressure = false,
   observation?: import("./corp-decision-observation").CorpDecisionObservation,
   fundingPurposes?: ReadonlyMap<Entry, string>,
+  fundedInstallations = false,
 ) {
   const { input } = s;
   if (forecast.version !== input.playerView.stateVersion)
@@ -121,6 +158,7 @@ export function positionOutlooks(
     !!planCheck,
     goalPressure,
     !!fundingPurposes,
+    fundedInstallations,
     entries.map((x) => [x.binding.action, x.binding.candidate]),
   ]);
   const memo = cache.get(forecast) ?? new Map<string, CorpPositionOutlook[]>();
@@ -460,6 +498,36 @@ export function positionOutlooks(
       goalPressure,
     );
     const positionValue = totalPosition(contributions);
+    if (
+      fundedInstallations &&
+      planCheck &&
+      stop === "turn_complete" &&
+      after.window === "measured" &&
+      after.free >= 0 &&
+      fundingPurposes?.has(entries[n.root]!)
+    ) {
+      const order = s.funding.get(entries[n.root]!.binding.candidate);
+      if (
+        (order?.kind === "score" || order?.kind === "defense") &&
+        n.path.some(
+          (step, i) =>
+            steps[i + 1]!.type === "install_card" &&
+            step.provider === order.kind &&
+            step.source ===
+              (order.kind === "score" ? order.agenda : order.ice) &&
+            step.server === order.fort,
+        )
+      ) {
+        const ends = installations.get(b) ?? [];
+        ends.push({
+          steps,
+          after,
+          path: n.path,
+          ...(income ? { income } : {}),
+        });
+        installations.set(b, ends);
+      }
+    }
     const score =
       (stop === "game_over" || (stop === "turn_complete" && after.attack)
         ? 100000

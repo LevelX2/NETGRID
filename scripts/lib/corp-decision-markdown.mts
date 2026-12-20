@@ -392,6 +392,29 @@ function explainChoice(w: W, d: D, lines: string[]) {
 function explainInstallations(w: W, d: D, lines: string[]) {
   const rows: string[] = [];
   const route = (path: string[]) => path.map(label).join(" → ");
+  if (d.paths) {
+    lines.push(
+      "",
+      "**Gemeinsam bewertete Fortsetzungen**",
+      "",
+      "Die Endauswahl erhielt auch die zusätzlichen Einbaufolgen. Bei Gleichstand innerhalb eines Auftrags bleibt die ursprüngliche Vorschau vorn.",
+      "",
+      "| Auftrag | Herkunft | Folge | Punkte | Auswahl |",
+      "| --- | --- | --- | ---: | --- |",
+      ...d.paths.map(
+        (p) =>
+          "| " +
+          [
+            "#" + p.option,
+            p.additional ? "zusätzlich" : "Vorschau",
+            cell(route(p.path)),
+            signed(p.value),
+            p.selected ? "gewählt" : p.retained ? "für Auftrag" : "–",
+          ].join(" | ") +
+          " |",
+      ),
+    );
+  }
   for (const o of d.options) {
     const r = o.installation;
     if (!r) continue;
@@ -422,7 +445,7 @@ function explainInstallations(w: W, d: D, lines: string[]) {
       "- " +
         cell(
           description +
-            (r.retained ? " · übernommene Vorschau " + route(r.retained) : "") +
+            (r.retained ? " · beste Vorschau " + route(r.retained) : "") +
             (r.limited ? " · " + label("budget") : ""),
         ),
     );
@@ -431,7 +454,7 @@ function explainInstallations(w: W, d: D, lines: string[]) {
         a.gap === null
           ? null
           : a.retained
-            ? "übernommen"
+            ? "beste Vorschau"
             : a.gap === 0
               ? "punktgleich"
               : "Rückstand " + a.gap;
@@ -458,7 +481,7 @@ function explainInstallations(w: W, d: D, lines: string[]) {
       "",
       "**Einbau nach einem Geldklick**",
       "",
-      "Pro Geldauftrag vergleicht die Vorschau seine Fortsetzungen. Die Beiträge erklären den Vorsprung der übernommenen Folge am messbaren Zugende. Die gemeinsame Auswahl der Aufträge folgt erst danach.",
+      "Die Beiträge erklären den Vorsprung der besten Vorschau innerhalb des jeweiligen Geldauftrags. Die gemeinsame Bewertung folgt erst danach.",
       "",
       ...rows,
     );
@@ -615,6 +638,14 @@ function details(w: W) {
   return lines.join("\n");
 }
 type FundingComparison = {
+  expanded?: {
+    index: number;
+    roots: number;
+    extra: number;
+    retained: number;
+    selected: boolean;
+    spread: number;
+  }[];
   referenceActions: number;
   common: number;
   changedAction: number | null;
@@ -640,7 +671,9 @@ function fundingSection(c: FundingComparison) {
   return [
     "## Getrennte Aufträge für denselben Geldklick",
     "",
-    "Der zusätzliche Referenzlauf mit der bisherigen Auswahl von B umfasste " +
+    (c.expanded
+      ? "Der Referenzlauf mit getrennten Geldaufträgen umfasste "
+      : "Der zusätzliche Referenzlauf mit der bisherigen Auswahl von B umfasste ") +
       c.referenceActions +
       " Aktionen. Für die ersten " +
       c.common +
@@ -654,6 +687,20 @@ function fundingSection(c: FundingComparison) {
           c.changedPlan +
           ". Ab hier kann die Planhistorie abweichen."),
     "",
+    ...(c.expanded
+      ? [
+          "In " +
+            c.expanded.length +
+            " Entscheidungen erreichten insgesamt " +
+            c.expanded.reduce((n, r) => n + r.extra, 0) +
+            " weitere Einbaufolgen die gemeinsame Bewertung. Davon setzten sich " +
+            c.expanded.reduce((n, r) => n + r.retained, 0) +
+            " innerhalb ihres Auftrags durch. In " +
+            c.expanded.filter((r) => r.selected).length +
+            " Fällen wurde eine solche Folge gewählt.",
+          "",
+        ]
+      : []),
     "In " +
       rows.length +
       " Fenstern gab es mehrere Zwecke für dasselbe Grundgeld. In " +
@@ -666,7 +713,7 @@ function fundingSection(c: FundingComparison) {
     "",
     ...(rows.length
       ? [
-          "| Aktion | Angebote B → Versuch | Geldzwecke | Beste Folge | Geldwerte | Befehl | Auftrag |",
+          "| Aktion | Angebote Referenz → Versuch | Geldzwecke | Beste Folge | Geldwerte | Befehl | Auftrag |",
           "| ---: | ---: | ---: | --- | --- | --- | --- |",
           ...rows.map(
             (r) =>

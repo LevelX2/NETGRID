@@ -17,12 +17,14 @@ import { renderCorpDecisions } from "./lib/corp-decision-markdown.mjs";
 // Local, synthetic G2 starts only. Historical scores and winners play no
 // part in either run. The ordinary G2 recording is the control.
 const args = process.argv.slice(2);
-const fundingPurposes = args.at(-1) === "--funding-purposes";
+const fundedInstallations = args.at(-1) === "--funded-installations";
+const fundingPurposes =
+  fundedInstallations || args.at(-1) === "--funding-purposes";
 if (fundingPurposes) args.pop();
 const [file, limit] = args;
 assert(
   file && args.length <= 2,
-  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz> [actions] [--funding-purposes]",
+  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz> [actions] [--funding-purposes | --funded-installations]",
 );
 const bytes = readFileSync(file);
 const source = JSON.parse(
@@ -56,7 +58,7 @@ if (source.deckHashes)
       source.deckHashes[side],
       "corp_report:deck_changed",
     );
-function run(explain: boolean, split: boolean) {
+function run(explain: boolean, split: boolean, installations = false) {
   const batches: CorpStrategyBatch[] = [];
   const inputs: string[] = [];
   const commands: string[] = [];
@@ -74,6 +76,7 @@ function run(explain: boolean, split: boolean) {
     corpStrategyExperiment: {
       ...G2_REFERENCE,
       ...(split ? { fundingPurposes: true as const } : {}),
+      ...(installations ? { fundedInstallations: true as const } : {}),
       ...(explain ? { explainDecisions: true as const } : {}),
       evaluate(input) {
         inputs.push(hash(input));
@@ -120,15 +123,20 @@ function run(explain: boolean, split: boolean) {
   ]);
   return { control, game, batch, commands };
 }
-const baseline = run(false, fundingPurposes).control;
-const { game, batch, control, commands } = run(true, fundingPurposes);
+const baseline = run(false, fundingPurposes, fundedInstallations).control;
+const { game, batch, control, commands } = run(
+  true,
+  fundingPurposes,
+  fundedInstallations,
+);
 assert.equal(control, baseline, "corp_report:decision_drift");
 const windows = explainCorpDecisions(batch);
 for (const w of windows) {
   const d = w.decision;
   if (!d?.evaluated) continue;
   assert(
-    d.options.every((o) => o.adjustment === 0),
+    d.options.every((o) => o.adjustment === 0) &&
+      (!d.paths || d.paths.every((p) => p.adjustment === 0)),
     "corp_report:score_drift",
   );
   assert.equal(
@@ -140,7 +148,7 @@ for (const w of windows) {
 // Compare the first differing decision too, never later indices. An
 // identical Engine state can still have a different retained plan.
 function fundingComparison() {
-  const reference = run(true, false);
+  const reference = run(true, fundedInstallations);
   const old = new Map(
     explainCorpDecisions(reference.batch).map((w) => [w.index, w]),
   );
@@ -155,6 +163,7 @@ function fundingComparison() {
     common++;
   const changedAction = common < count ? common : null;
   const rows = [];
+  const expanded = [];
   let changedPlan: number | null = null;
   for (const w of windows) {
     if (w.index >= count || w.index > common) break;
@@ -172,6 +181,19 @@ function fundingComparison() {
     if (!samePlan && changedPlan === null) changedPlan = w.index;
     const d = w.decision;
     if (!d) continue;
+    if (d.paths) {
+      const additional = d.paths.filter((p) => p.additional);
+      expanded.push({
+        index: w.index,
+        roots: d.options.length,
+        extra: additional.length,
+        retained: additional.filter((p) => p.retained).length,
+        selected: additional.some((p) => p.selected),
+        spread:
+          Math.max(...d.paths.map((p) => p.value)) -
+          Math.min(...d.paths.map((p) => p.value)),
+      });
+    }
     const credits = d.options.filter((o) => o.command === "gain_credit");
     const split = credits.filter((o) =>
       credits.some((p) => p !== o && p.binding.action === o.binding.action),
@@ -182,9 +204,11 @@ function fundingComparison() {
       "corp_report:multiple_credit_commands",
     );
     const paths = split.map((o) => {
-      const best = w.observation.previews
-        .filter((p) => p.option === o.index && p.preferred)
-        .at(-1);
+      const best =
+        d.paths?.find((p) => p.option === o.index && p.retained) ??
+        w.observation.previews
+          .filter((p) => p.option === o.index && p.preferred)
+          .at(-1);
       if (!o.projected?.length) return null;
       assert.deepEqual(
         best?.path,
@@ -218,6 +242,7 @@ function fundingComparison() {
   }
   return {
     referenceControl: reference.control,
+    ...(fundedInstallations ? { expanded } : {}),
     referenceActions: reference.game.actions,
     common,
     changedAction,
@@ -270,7 +295,14 @@ const markdown = renderCorpDecisions(report);
 const parent = resolve("docs/Berichte");
 mkdirSync(parent, { recursive: true });
 const output = mkdtempSync(
-  join(parent, fundingPurposes ? "Corp-Geldauftraege-" : "Corp-Planvergleich-"),
+  join(
+    parent,
+    fundedInstallations
+      ? "Corp-Einbaufolgen-"
+      : fundingPurposes
+        ? "Corp-Geldauftraege-"
+        : "Corp-Planvergleich-",
+  ),
 );
 writeFileSync(join(output, "Entscheidungen.json"), JSON.stringify(report), {
   flag: "wx",
