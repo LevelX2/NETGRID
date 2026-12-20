@@ -1,6 +1,6 @@
 # Chrysalid Matrix und Repeat Intrusion Patterns: Kartenübernahme
 
-Stand: 2026-12-17
+Stand: 2026-12-20
 
 Beide Sets sind reguläre Zusatzsets in der gemeinsamen Set-Auswahl für Katalog,
 Deckbau und Matchkonfiguration. Von den **228 übernommenen Karten** stammen
@@ -174,18 +174,24 @@ gedruckten Gebotsgrenzen und die bezahlten Verbindungsschritte.
 
 ## Bildzuordnung
 
-Die ersten 15 Chrysalid-Matrix-Karten besitzen vollständige englische
-Originalbilder einschließlich vorhandener Credits und Urheberangaben. Mother Hen,
-lady@butterfield.bm, Remote Retinal Scan und Berlin City Grid stammen von Seite 2
-des illustrierten Korp-PDFs; Accounting Firewall von Seite 3, Zeile 2, Spalte 2.
-Sie sind über ihre stabilen Printing-IDs an die lokale persönliche Collection
-gebunden (`kind: personal`). Die PNG-Quellen und die wiederverwendbare
-CSV-Zuordnung liegen unter
-[docs/source/PrivateScans/expansions/chrysalid-matrix/](../source/PrivateScans/expansions/chrysalid-matrix/).
-Diese Originale gehören zum persönlichen Bildspeicher. Alle 74 Matrix-Karten
-besitzen eigene NETGRID-Illustrationen und Vollbilder in
-beiden Sprachen. Die 64 weiteren Karten sind über ihre
-registrierten Druckfassungen an die aktuellen CardSpecs gebunden.
+Für alle 74 Chrysalid-Matrix-Karten gibt es ein privates englisches
+[Bilderpaket für den Browser](../architecture/card-images/personal-card-image-import.md).
+Die beiden [Original-PDFs](netrunner-expansion-sources.md#chrysalid-matrix)
+liefern je 37 vollständige Kartenvorderseiten mit den vorhandenen Urheberangaben.
+Für eine erneute Aufbereitung die äußeren Kartenrahmen mit 480 dpi rendern,
+die Nummer am oberen Rand und den Titel gegen den Katalog prüfen und pro
+Seite die passende Druckkennung verwenden (`chrysalid_matrix_cm-c001` bis
+`-c037` für die Korp, `chrysalid_matrix_cm-r001` bis `-r037` für den Runner).
+
+Die vollständige Zuordnung liegt lokal unter
+`data/local-assets/card-image-packs/source/chrysalid-matrix/mapping.csv`.
+Beim Paketbau das Profil `chrysalid-matrix` verwenden. Im Hauptcheckout
+liegt der fertige Importordner neben den anderen Sets unter
+`data/local-assets/card-image-import/inbox/chrysalid-matrix/`. Die ZIP-Datei
+liegt unter `data/local-assets/card-image-packs/build/netgrid-private-chrysalid-matrix-images.zip`.
+Die ältere `personal-images.csv` bei den PDF-Quellen erfasst nur 15 Karten.
+Die privaten Dateien bleiben außerhalb von Git. Die regulären NETGRID-Bilder
+bleiben die Voreinstellung.
 
 Alle 154 RIP-Karten verwenden eigene NETGRID-Illustrationen. Die 308
 aktiven Vollkarten in Deutsch und Englisch wurden mit Impact gesetzt und

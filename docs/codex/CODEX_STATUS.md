@@ -157,8 +157,8 @@ der gemeinsamen Set-Auswahl registriert. Die [Spoilerübersicht](../spoiler/READ
 führt die Zahl der spielbaren Karten je Set. Die vier Matrix-Upgrades erweitern die generischen Trashschutz-,
 Creditreserve-, Zugriffssperr- und Regionsanschlüsse einschließlich ihrer
 KI-Fachowner. Alle übernommenen Karten besitzen eigene Illustrationen und
-NETGRID-Vollkarten auf Deutsch und Englisch. Die 15 Matrix-Karten besitzen
-zusätzlich persönliche englische Originalbilder.
+NETGRID-Vollkarten auf Deutsch und Englisch. Für alle 74 Matrix-Karten gibt es
+zusätzlich ein privates Paket der englischen Originalbilder für den Browserimport.
 Die [Übernahmeliste](../runbooks/imported-expansion-cards.md) führt die übernommenen und
 noch offenen Karten mit ihren Quellkennungen.
 
@@ -1092,8 +1092,8 @@ Paketprozess WIN-I00 bis WIN-I08. GitHub Releases bleibt der einzige Kanal;
 der Updater verwendet keinen weiteren Feed, Store oder eigenen Updateserver.
 
 Der persönliche Kartenbildimport besitzt einen persistenten lokalen Store,
-lokale und explizite gehärtete HTTPS-Quellen sowie drei private
-Verzeichnispaketprofile für Originalset, Proteus und Classic. Runtimepfade
+lokale und explizite gehärtete HTTPS-Quellen. Der Browser importiert
+ZIP- oder Ordnerpakete für Originalset, Proteus, Classic und Chrysalid Matrix. Runtimepfade
 bleiben vollständig netzwerkfrei; private Quellen und Paketausgaben sind aus
 Git, CI und Hauptinstaller ausgeschlossen. Die lokale Maintenance-Oberfläche
 unter `/maintenance/card-images` stellt Bestandsprüfung, Vorlagen, Prüfläufe,
