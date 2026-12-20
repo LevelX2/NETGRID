@@ -15,6 +15,7 @@ import {
 } from "../../packages/ai/src/simulation";
 import type { AiSimulationAppliedActionCapture as Capture } from "../../packages/ai/src/simulation/ai-simulation-config";
 import { observeAgendaWindow } from "../../packages/ai/src/plans/corp-agenda-observation";
+import { visibleInstalledRoot } from "../../packages/ai/src/runtime/visible-server-cards";
 import {
   assessCorpAgendaWindowRisk,
   type AgendaRiskNotes,
@@ -97,7 +98,8 @@ function windowAt(
     source === undefined
       ? null
       : (v.servers
-          .flatMap((s) => s.root.filter((a) => a.instanceId === source))
+          .flatMap(visibleInstalledRoot)
+          .filter((a) => a.instanceId === source)
           .at(0)?.scoreContinuationQuote ?? null);
   const continuation = find(view);
   assert(
@@ -109,7 +111,7 @@ function windowAt(
           view.servers.some(
             (s) =>
               s.id === continuation.serverId &&
-              s.root.some((c) => c.instanceId === source),
+              visibleInstalledRoot(s).some((c) => c.instanceId === source),
           ))),
     "corp_development:continuation",
   );
@@ -241,9 +243,9 @@ export function reviewDevelopment(
       assert(head === w.execution.hash, "corp_development:first_step");
     const summarize = (cmd: Action, offset: number) => {
       const v = getPlayerView(current, "corp");
-      const card = v.servers
-        .find((s) => s.id === q.serverId)
-        ?.root.find((a) => a.instanceId === q.agendaCardId);
+      const card = visibleInstalledRoot(
+        v.servers.find((s) => s.id === q.serverId),
+      ).find((a) => a.instanceId === q.agendaCardId);
       const scored = v.own.scoreArea.some(
         (a) => a.instanceId === q.agendaCardId,
       );

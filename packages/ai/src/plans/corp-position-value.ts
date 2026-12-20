@@ -1,5 +1,6 @@
 import type { AiDecisionInput, PlayerView } from "@netgrid/shared";
 import type { CorpRunnerWindowRiskProjection } from "@netgrid/shared";
+import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import {
   assessCorpAgendaWindowRisk,
   type CorpAgendaWindowRisk,
@@ -69,7 +70,7 @@ export function positionBoard(
   const free = spendable - (attack?.rez ?? 0);
   const budget = own.corpFutureFlexibleClicks;
   const agendas = v.servers.flatMap((s) =>
-    s.root.filter((a) => a.known && a.type === "agenda"),
+    visibleInstalledRoot(s).filter((a) => a.known && a.type === "agenda"),
   );
   const horizon = { draws: own.stackOrRdCount, nextPoints: 0, secondPoints: 0 };
   let progress = 0,

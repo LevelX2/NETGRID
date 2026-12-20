@@ -1,5 +1,6 @@
 import { isRemoteServerId, type AiDecisionInput } from "@netgrid/shared";
 import { reconstructBeliefState } from "../belief-state";
+import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 
 // Only these numeric inputs can leave the projection. No IDs, actions or labels.
 const fields = {
@@ -116,7 +117,7 @@ export function projectCorpPosition(
     rdCards: own.stackOrRdCount,
     remoteForts: servers.filter((server) => isRemoteServerId(server.id)).length,
     installedAgendas: servers
-      .flatMap((server) => server.root)
+      .flatMap(visibleInstalledRoot)
       .filter((card) => card.type === "agenda").length,
     ice: ice.length,
     rezzedIce: ice.filter((card) => card.rezzed).length,

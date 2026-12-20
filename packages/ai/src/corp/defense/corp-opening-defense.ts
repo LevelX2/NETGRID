@@ -1,4 +1,5 @@
 import type { AiDecisionInput } from "@netgrid/shared";
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import {
   assessCorpAgendaWindowRisk,
   type CorpAgendaWindowRisk,
@@ -102,7 +103,7 @@ export function priceRunnerWindow(
   )
     return { known: false, reason: "window_binding" };
   const forts = v.servers.filter((s) =>
-    s.root.some((c) => c.type === "agenda"),
+    visibleInstalledRoot(s).some((c) => c.type === "agenda"),
   );
   const ice = v.servers.flatMap((s) =>
     s.ice.filter((c) => !c.rezzed).map((c) => ({ server: s.id, card: c })),
