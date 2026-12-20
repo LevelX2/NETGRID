@@ -18,7 +18,87 @@ const PASSWORD = "Eine starke Rejoin-Passphrase 2026";
 const SECOND_PASSWORD = "Eine starke zweite Rejoin-Passphrase 2026";
 
 describe("account-bound active-match rejoin HTTP API", () => {
-  it("rotates only the bound account slot and rejects token, CSRF, foreign and terminal cases", async () => {
+  it("keeps a conflicting account out of a previously bound seat and protects a guest replacement", async () => {
+    const accountAuth = new AccountAuthService(new InMemoryAccountStorage(), {
+      tokenSalt: "lobby-seat",
+      passwordKdf: TEST_ACCOUNT_PASSWORD_KDF,
+    });
+    const first = await accountAuth.createAccountWithPassword({
+      loginName: "first",
+      displayName: "First",
+      password: PASSWORD,
+    });
+    const second = await accountAuth.createAccountWithPassword({
+      loginName: "second",
+      displayName: "Second",
+      password: SECOND_PASSWORD,
+    });
+    const accountStatistics = new AccountMatchStatisticsService();
+    const service = new MultiplayerService(new InMemoryMatchStorage());
+    const handle = createNetgridHttpServer(service, {
+      deploymentConfig: loadDeploymentConfig({} as NodeJS.ProcessEnv),
+      accountAuth,
+      accountStatistics,
+    });
+    const baseUrl = await listen(handle);
+    try {
+      const match = await service.createMatch({
+        hostSide: "runner",
+        mode: "human_vs_human",
+        identityKind: "account",
+        isPublic: false,
+      });
+      const { matchId } = match;
+      await accountStatistics.bindAuthenticatedParticipant({
+        matchId,
+        participantSlot: "player_b",
+        accountId: first.account.accountId,
+        bindingSource: "authenticated_join",
+      });
+      const join = (cookie: string) =>
+        fetch(`${baseUrl}/api/matches/${matchId}/join`, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            origin: ORIGIN,
+            cookie,
+          },
+          body: JSON.stringify({
+            token: new URL(match.joinUrl!).searchParams.get("joinToken"),
+            displayName: "Guest",
+          }),
+        });
+      const conflict = await join(
+        `ng_account_session=${second.session.sessionToken}`,
+      );
+      expect(conflict.status).toBe(403);
+      expect(await conflict.json()).toMatchObject({
+        error: { code: "side_taken" },
+      });
+      expect((await service.loadForTest(matchId))?.sessions).toHaveLength(1);
+      expect((await join("")).status).toBe(200);
+      const bindings = await accountStatistics.bindingsForAccount(
+        first.account.accountId,
+      );
+      expect(await service.listAccountActiveMatches(bindings)).toEqual([]);
+      // An older host binding still grants access to the host's own seat.
+      expect(
+        await service.listAccountActiveMatches([
+          ...bindings,
+          { matchId, participantSlot: "player_a" },
+        ]),
+      ).toMatchObject([{ matchId, isPublic: false }]);
+      expect(
+        await service.rejoinBoundAccountMatch(matchId, "player_b"),
+      ).toMatchObject({
+        error: { code: "not_found" },
+      });
+    } finally {
+      await handle.close();
+    }
+  });
+
+  it.each([true, false])("resumes own seat (public=%s)", async (isPublic) => {
     const accountAuth = new AccountAuthService(new InMemoryAccountStorage(), {
       tokenSalt: "account-rejoin-http",
       passwordKdf: TEST_ACCOUNT_PASSWORD_KDF,
@@ -55,13 +135,17 @@ describe("account-bound active-match rejoin HTTP API", () => {
         (signedIn.headers.get("set-cookie") ?? "").split(";", 1)[0] ?? "";
       const createdResponse = await fetch(`${baseUrl}/api/matches`, {
         method: "POST",
-        headers: { "content-type": "application/json", origin: ORIGIN, cookie },
+        headers: {
+          "content-type": "application/json",
+          origin: ORIGIN,
+          cookie,
+        },
         body: JSON.stringify({
           hostSide: "runner",
           playMode: "human_vs_ai",
           humanSide: "runner",
           seed: "account-rejoin-http",
-          isPublic: true,
+          isPublic,
         }),
       });
       const created = (await createdResponse.json()) as {
@@ -72,19 +156,30 @@ describe("account-bound active-match rejoin HTTP API", () => {
       };
       expect(createdResponse.status).toBe(201);
 
-      const unauthenticatedActivePublicMatches = await fetch(
-        `${baseUrl}/api/account/active-public-match-ids`,
+      const unauthenticatedActiveMatches = await fetch(
+        `${baseUrl}/api/account/active-matches`,
       );
-      expect(unauthenticatedActivePublicMatches.status).toBe(401);
+      expect(unauthenticatedActiveMatches.status).toBe(401);
 
-      const ownActivePublicMatches = await fetch(
-        `${baseUrl}/api/account/active-public-match-ids`,
+      const ownActiveMatches = await fetch(
+        `${baseUrl}/api/account/active-matches`,
         { headers: { cookie } },
       );
-      expect(ownActivePublicMatches.status).toBe(200);
-      await expect(ownActivePublicMatches.json()).resolves.toEqual(
-        expect.objectContaining({ matchIds: [created.matchId] }),
+      expect(ownActiveMatches.status).toBe(200);
+      expect(ownActiveMatches.headers.get("cache-control")).toContain(
+        "no-store",
       );
+      const personal = await ownActiveMatches.json();
+      expect(personal).toMatchObject({
+        matches: [{ matchId: created.matchId, status: "active", isPublic }],
+      });
+      expect(JSON.stringify(personal)).not.toMatch(
+        /token|deck|playerView|session|seed|cardInstances/i,
+      );
+      const publicList = await fetch(`${baseUrl}/api/public/matches`);
+      expect(await publicList.json()).toMatchObject({
+        matches: isPublic ? [{ matchId: created.matchId }] : [],
+      });
 
       const unauthenticated = await fetch(
         `${baseUrl}/api/account/matches/${encodeURIComponent(created.matchId)}/rejoin`,
@@ -136,12 +231,12 @@ describe("account-bound active-match rejoin HTTP API", () => {
         },
       );
       expect(foreign.status).toBe(404);
-      const foreignActivePublicMatches = await fetch(
-        `${baseUrl}/api/account/active-public-match-ids`,
+      const foreignActiveMatches = await fetch(
+        `${baseUrl}/api/account/active-matches`,
         { headers: { cookie: secondCookie } },
       );
-      await expect(foreignActivePublicMatches.json()).resolves.toEqual(
-        expect.objectContaining({ matchIds: [] }),
+      await expect(foreignActiveMatches.json()).resolves.toEqual(
+        expect.objectContaining({ matches: [] }),
       );
 
       const rejoinResponse = await fetch(
@@ -205,12 +300,12 @@ describe("account-bound active-match rejoin HTTP API", () => {
         },
       );
       expect(terminal.status).toBe(404);
-      const terminalActivePublicMatches = await fetch(
-        `${baseUrl}/api/account/active-public-match-ids`,
+      const terminalActiveMatches = await fetch(
+        `${baseUrl}/api/account/active-matches`,
         { headers: { cookie } },
       );
-      await expect(terminalActivePublicMatches.json()).resolves.toEqual(
-        expect.objectContaining({ matchIds: [] }),
+      await expect(terminalActiveMatches.json()).resolves.toEqual(
+        expect.objectContaining({ matches: [] }),
       );
     } finally {
       await handle.close();

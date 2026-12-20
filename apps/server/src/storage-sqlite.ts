@@ -1278,6 +1278,28 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     return rows.map(matchCandidateFromRow);
   }
 
+  async listActiveMatchSummariesByMatchIds(
+    matchIds: readonly string[],
+  ): Promise<Pick<StoredMatch, "match" | "sessions">[]> {
+    if (!matchIds.length) return [];
+    const rows = this.db
+      .prepare(
+        `SELECT json_extract(record_json, '$.match') AS matchJson,
+                json_extract(record_json, '$.sessions') AS sessionsJson
+           FROM matches
+          WHERE status = 'active'
+            AND match_id IN (SELECT value FROM json_each(?))`,
+      )
+      .all(JSON.stringify(matchIds)) as {
+      matchJson: string;
+      sessionsJson: string;
+    }[];
+    return rows.map(({ matchJson, sessionsJson }) => ({
+      match: JSON.parse(matchJson) as StoredMatch["match"],
+      sessions: JSON.parse(sessionsJson) as StoredMatch["sessions"],
+    }));
+  }
+
   async listPublicMatchSummaries(): Promise<PublicMatchListCandidate[]> {
     const rows = this.db
       .prepare(

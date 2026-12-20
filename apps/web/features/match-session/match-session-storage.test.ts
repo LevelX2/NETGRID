@@ -204,7 +204,6 @@ function setup(initial: SessionInfo | null = null) {
     setDismissedResultKey: vi.fn(),
     selectStartTab: vi.fn(),
     setEntryTab,
-    setOptionsDialogOpen: vi.fn(),
     setConfirmationDialog: vi.fn(),
     updateLocalAiPacingMode: vi.fn(),
     presentMatchStartLogo,

@@ -1,34 +1,25 @@
 "use client";
 import { useLocale, useTranslations } from "use-intl/react";
 import { Play } from "lucide-react";
-import type { PublicMatchEntry } from "../../lib/client-api";
+import type { ApiAccountActiveMatch } from "@netgrid/shared";
 import { formatAppDateTime } from "../../i18n/format";
-import {
-  filterAndSortPublicMatches,
-  publicMatchParticipants,
-} from "./public-games-model";
 
 export function ContinueGames({
-  matches: entries,
-  ownedIds,
+  matches,
   pending,
   onResume,
   onAll,
   error,
   loading,
 }: {
-  matches: PublicMatchEntry[];
-  ownedIds: ReadonlySet<string>;
+  matches: ApiAccountActiveMatch[];
   pending: string | null;
-  onResume(entry: PublicMatchEntry): void;
+  onResume(entry: ApiAccountActiveMatch): void;
   onAll?: (() => void) | undefined;
   error?: string | undefined;
   loading: boolean;
 }) {
-  const matches = filterAndSortPublicMatches(
-    entries.filter((e) => ownedIds.has(e.matchId)),
-    "active",
-  );
+  const access = useTranslations("MatchStart.access");
   const t = useTranslations("Games.public");
   const recent = useTranslations("Games.recent");
   const locale = useLocale();
@@ -45,11 +36,16 @@ export function ContinueGames({
           <div key={entry.matchId} className="continueGame">
             <div>
               <strong>
-                {publicMatchParticipants(entry)
-                  .map((p) => p.displayName + " (" + t(`side.${p.side}`) + ")")
+                {(["runner", "corp"] as const)
+                  .map((side) => {
+                    const name = entry.participantNames[side]?.trim();
+                    const label = t(`side.${side}`);
+                    return name ? `${name} (${label})` : label;
+                  })
                   .join(" · ")}
               </strong>
               <div>
+                {!entry.isPublic && `${access("private")} · `}
                 {t(`matchMode.${entry.matchMode}`)} ·{" "}
                 {t("updated", {
                   date: formatAppDateTime(entry.updatedAt, locale, {

@@ -141,16 +141,6 @@
       "sourceDirty": "Des modifications locales étaient présentes au démarrage.",
       "unavailable": "indisponible"
     },
-    "session": {
-      "title": "Accès à la partie",
-      "subtitle": "Accès à cette partie depuis ce navigateur",
-      "reconnectLink": "Lien de reconnexion",
-      "copy": "Copier",
-      "help": "Toute personne ayant ce lien peut jouer le camp {side}. Gardez-le secret.",
-      "corp": "Corp",
-      "discard": "Supprimer la session locale",
-      "discardHelp": "Retire uniquement l’accès dans ce navigateur. La partie continue."
-    },
     "colorScheme": {
       "title": "Thème",
       "black": "Sombre",
@@ -775,7 +765,7 @@
       "title": "Mes parties",
       "subtitle": "Mes résultats complétés",
       "refresh": "Actualiser",
-      "signInHelp": "Connectez-vous pour voir vos jeux terminés.",
+      "signInHelp": "Connectez-vous pour reprendre vos parties en cours et consulter vos résultats.",
       "loading": "Chargement des jeux récents…",
       "empty": "Aucun jeu entièrement terminé n'a encore été trouvé.",
       "lastUpdated": "Dernière mise à jour : {date}",
@@ -2845,9 +2835,6 @@
     "joinLinkCopied": "Lien de participation copié.",
     "reconnectLinkCopied": "Lien de reconnexion copié.",
     "copyFailed": "La copie a échoué. Sélectionnez et copiez le lien manuellement.",
-    "discardSessionTitle": "Supprimer la session locale ?",
-    "discardSessionMessage": "Le jeu ne sera pas perdu. Vous avez besoin du lien de reconnexion pour revenir.",
-    "discardSessionConfirm": "Supprimer la séance",
     "personalStorage": "Serveur NETGRID · decks personnels",
     "standardCopied": "Deck standard copié comme deck personnel.",
     "standardCopyFailed": "Le jeu standard n'a pas pu être copié.",

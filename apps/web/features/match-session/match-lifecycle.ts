@@ -45,7 +45,6 @@ export function matchLifecycle({
   setDismissedResultKey,
   selectStartTab,
   setEntryTab,
-  setOptionsDialogOpen,
   setConfirmationDialog,
   updateLocalAiPacingMode,
   presentMatchStartLogo,
@@ -65,7 +64,6 @@ export function matchLifecycle({
   setDismissedResultKey: (key: null) => void;
   selectStartTab: (tab: "host" | "resume") => void;
   setEntryTab: (tab: "play") => void;
-  setOptionsDialogOpen: (value: boolean) => void;
   setConfirmationDialog: (dialog: ConfirmationDialogRequest) => void;
   updateLocalAiPacingMode: (mode: "manual") => void;
   presentMatchStartLogo: (id: string) => void;
@@ -399,18 +397,6 @@ export function matchLifecycle({
     setNotice(noticeT(copied ? "reconnectLinkCopied" : "copyFailed"));
   };
 
-  const discardLocalActiveSession = () => {
-    setConfirmationDialog({
-      title: noticeT("discardSessionTitle"),
-      message: noticeT("discardSessionMessage"),
-      confirmLabel: noticeT("discardSessionConfirm"),
-      tone: "danger",
-      onConfirm: () => {
-        setOptionsDialogOpen(false);
-        leaveMatch();
-      },
-    });
-  };
   return {
     startNextSeriesGame,
     cancelMatchLifecycle,
@@ -421,7 +407,6 @@ export function matchLifecycle({
     leaveMatch,
     copyJoinLink,
     copyReconnectLink,
-    discardLocalActiveSession,
     returnToStartFromGame,
     requestForfeitMatch,
     requestCancelSimulation,

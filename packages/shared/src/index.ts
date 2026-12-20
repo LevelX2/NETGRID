@@ -536,7 +536,8 @@ export {
 export type {
   ApiAdminInvitation,
   ApiInvitationAction,
-  ApiAccountActivePublicMatchIds,
+  ApiAccountActiveMatch,
+  ApiAccountActiveMatches,
   ApiIssueArea,
   ApiAccountMatchHistory,
   ApiAccountMatchHistoryEntry,

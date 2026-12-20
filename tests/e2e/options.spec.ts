@@ -196,7 +196,7 @@ test("Tonspuren, Probehören, Stummschaltung und gespeicherte Pegel", async ({
   await expect(background).toBeChecked();
 });
 
-test("Im Spiel bleiben Zugang und feste Trace-Regel im System erreichbar", async ({
+test("System zeigt im Spiel die feste Trace-Regel ohne Spielzugang", async ({
   page,
 }) => {
   await createHumanVsAiGame(page, "options-in-match", "corp");
@@ -204,15 +204,13 @@ test("Im Spiel bleiben Zugang und feste Trace-Regel im System erreichbar", async
   await page.getByRole("tab", { name: "System", exact: true }).click();
   const area = page.getByRole("tabpanel");
   await expect(area.getByText("Trace-Regel", { exact: true })).toBeVisible();
+  await expect(area.getByText("Spielzugang", { exact: true })).toHaveCount(0);
   await expect(
     area.getByRole("textbox", { name: "Wiederverbindungslink" }),
-  ).toHaveJSProperty("readOnly", true);
-  await expect(area.getByRole("button", { name: "Kopieren" })).toBeEnabled();
-  await area.getByRole("button", { name: "Lokale Sitzung löschen" }).click();
+  ).toHaveCount(0);
   await expect(
-    page.getByText("Lokale Sitzung löschen?", { exact: true }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Abbrechen", exact: true }).click();
+    area.getByRole("button", { name: "Lokale Sitzung löschen" }),
+  ).toHaveCount(0);
   await page.getByRole("button", { name: "Zurück zum aktiven Spiel" }).click();
   await expect(page.getByTestId("active-game")).toBeVisible();
 });
