@@ -1793,6 +1793,20 @@ describe("Corp strategic offer comparison before commitment", () => {
         (w) => w.index === index,
       )!;
       const paths = log.decision!.paths!;
+      const groups = log.decision!.options.map((o) => o.continuations);
+      expect(groups).toHaveLength(3);
+      for (const group of groups) {
+        expect(group!.retained).toBe(2);
+        expect(group!.rows.map((r) => r.path.indexOf("install_card"))).toEqual([
+          1, 2, -1,
+        ]);
+        expect(group!.trials).toEqual([
+          { rate: 3, values: [8, 8, 9], leaders: [2] },
+          { rate: 2, values: [6, 6, 6], leaders: [0, 1, 2] },
+          { rate: 1, values: [4, 4, 3], leaders: [0, 1] },
+          { rate: 0, values: [2, 2, 0], leaders: [0, 1] },
+        ]);
+      }
       const gap = log.decision!.reserve!;
       expect(gap.rows).toHaveLength(7);
       expect(gap.trials[0]!.values).toEqual(paths.map((p) => p.value));
@@ -1848,6 +1862,7 @@ describe("Corp strategic offer comparison before commitment", () => {
       const windows = explainCorpDecisions(changed.batch);
       const w = windows.find((a) => a.index === index)!;
       const selected = w.decision!.paths!.find((p) => p.selected)!;
+      expect(w.decision!.options.map((o) => o.continuations)).toEqual(groups);
       expect(w.decision!.reserve).toEqual(gap);
       expect(selected).toMatchObject({
         additional: true,
@@ -1958,6 +1973,14 @@ describe("Corp strategic offer comparison before commitment", () => {
       expect(() => explainCorpDecisions(withheld.batch)).toThrow(
         "corp_explanation:projected_ice_binding",
       );
+      const last = log.observation.previews
+        .filter((p) => p.option === 0 && p.preferred)
+        .at(-1)!;
+      last.preferred = false;
+      expect(() => explainCorpDecisions(trial.batch)).toThrow(
+        "corp_reserve:search_binding",
+      );
+      last.preferred = true;
       pathEvidence.selected[0] = pathEvidence.selected[1]!;
       expect(() => explainCorpDecisions(trial.batch)).toThrow(
         "corp_explanation:path_selection",

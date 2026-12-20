@@ -202,6 +202,34 @@ Preis von zwei für das andere ICE ist dagegen bereits als ausgewählte
 Kombination belegt. Bei beiden Karten stimmt der jeweilige Befund mit
 der späteren Prüfung überein.
 
+## Welche Folge schon in der Suche ausscheidet
+
+Ein erster Befehl kann mehrere vollständige Zugwege eröffnen. Die
+[Suche](../../../packages/ai/src/plans/corp-position-search.ts) bevorzugt
+ein gemessenes Zugende gegenüber einem offenen Präfix. Unter gleich
+abgeschlossenen Wegen gewinnt der höchste Positionswert. Bei Gleichstand
+bleibt der zuerst besuchte Weg. Ein früheres `preferred` in den Rohdaten
+zeigt nur, dass der Weg zu diesem Zeitpunkt führte.
+
+Im Bericht steht unter `decision.options[].continuations`, welche
+gemessenen Wege für dasselbe Angebot miteinander konkurriert haben.
+Die Tabelle nennt Befehle, Ziele, Rez-Kosten, freie Credits und die
+Positionswerte je Abzug in der Reihenfolge des Besuchs. `retained` ist
+der Zeilenindex der ursprünglich bevorzugten Folge. Der erste Index in
+`trials[].leaders` bezeichnet den jeweiligen rechnerischen Gewinner.
+Die Diagnose prüft die ursprüngliche Reihenfolge und die Bindung der
+bevorzugten Folge an die Vorschau. Die Nummern gelten innerhalb eines
+Angebots. Zusätzlich eingereichte Einbauten erscheinen gesondert in
+`decision.paths`.
+
+Mindestens zwei vergleichbare reguläre Zugenden sind erforderlich.
+Ein Rest in der Warteschlange dieses Angebots, ein erreichtes Spielende
+oder negative freie Mittel eines gemessenen Wegs schließen die Rechnung
+aus. Ein unbekannter Folgeweg bleibt ohne Wert. Auch wenn ein anderes
+Angebot noch offen ist, kann die lokale Auswahl damit sichtbar werden.
+Sie enthält weder den gesonderten Beitrag für Fähigkeiten noch die
+zentrale Gleichstandsregel oder die Prüfung beim nächsten Klick.
+
 ## Wie stark die Strategie das Ansparen gewichtet
 
 Im privaten Bericht rechnet `decision.reserve` auf denselben bewerteten
