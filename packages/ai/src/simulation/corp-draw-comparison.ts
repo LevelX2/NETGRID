@@ -9,7 +9,18 @@ import {
 import { agendaOfferBehindIce } from "../plans/corp-agenda-after-ice";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import type { ordinaryDrawSamples } from "./corp-draw-samples";
-import { drawOptions, priceProtectionDraw } from "./corp-draw-linear";
+import {
+  drawOptions,
+  priceProtectionDraw,
+  compareFinalClick,
+  type DrawQuote,
+  type ClickComparison,
+} from "./corp-draw-linear";
+import {
+  extraCredit,
+  projectCredit,
+  type CreditOrigin,
+} from "./corp-draw-remaining-click";
 import {
   assessDrawWindow,
   remainingAgendaInHq,
@@ -28,7 +39,18 @@ type Path = (
   | Outcome
   | ReturnType<typeof absent>
   | ReturnType<typeof missingAgenda>
-) & { hold?: ReturnType<typeof remainingAgendaInHq>["linear"] };
+) & { hold?: DrawQuote; extra?: DrawQuote[] };
+
+function alternatives(
+  lane: Parameters<typeof drawOptions>[0],
+  path: Path,
+): ClickComparison {
+  return compareFinalClick(
+    lane,
+    drawOptions(lane, path, path.hold),
+    path.extra ?? [],
+  );
+}
 
 function finish(
   project: DrawProject,
@@ -37,19 +59,21 @@ function finish(
 ): Path {
   if (!step.known) return unavailable(step.reason);
   if (step.terminal) return unavailable("terminal");
-  return assessDrawWindow(
-    project,
-    step.runnerWindow,
-    step.view.own.clicks,
-    drawn,
-  );
+  return {
+    ...assessDrawWindow(
+      project,
+      step.runnerWindow,
+      step.view.own.clicks,
+      drawn,
+    ),
+    extra: extraCredit(project, step, "fort", drawn),
+  };
 }
 
-function missingAgenda(
-  project: DrawProject,
-  clicks: number,
-  window: ReturnType<CorpTurnForecast["wait"]>,
-) {
+function missingAgenda(project: DrawProject, origin: CreditOrigin) {
+  const clicks = origin.view.own.clicks;
+  const window =
+    "forecast" in origin ? origin.forecast.wait() : origin.runnerWindow;
   return {
     status: "unreachable" as const,
     reason:
@@ -57,6 +81,23 @@ function missingAgenda(
         ? ("no_agenda_click" as const)
         : ("no_agenda_offer" as const),
     ...remainingAgendaInHq(project, window, clicks),
+    extra: extraCredit(project, origin, "hq"),
+  };
+}
+
+// A legal placement adds a route. Keeping the same agenda in HQ remains an
+// alternative, with its own opportunity to spend a click before turn end.
+function placement(
+  project: DrawProject,
+  origin: CreditOrigin,
+  placed?: Path,
+): Path {
+  const hand = missingAgenda(project, origin);
+  if (!placed) return hand;
+  return {
+    ...placed,
+    hold: hand.linear,
+    extra: [...(placed.extra ?? []), ...hand.extra],
   };
 }
 
@@ -65,27 +106,14 @@ function money(
   forecast: CorpTurnForecast,
   inHand: boolean,
 ): Path {
-  const view = project.input.playerView;
-  const offers = project.input.legalActions.filter(
-    (a) =>
-      a.type === "gain_credit" &&
-      a.source === "basic_action" &&
-      a.side === "corp" &&
-      a.timingPoint === "corp_action.main" &&
-      a.expiresAtStateVersion === forecast.version,
-  );
-  if (offers.length !== 1) return unavailable("credit_offer");
-  const cash = forecast.start(offers[0]!.actionId);
-  if (!cash.known) return unavailable(cash.reason);
-  if (
-    cash.terminal ||
-    cash.view.own.credits !== view.own.credits + 1 ||
-    cash.view.own.clicks !== view.own.clicks - 1 ||
-    cash.view.own.gripOrHq.length !== view.own.gripOrHq.length ||
-    cash.view.own.stackOrRdCount !== view.own.stackOrRdCount
-  )
-    return unavailable("credit_effect");
-  return afterCash(project, cash, inHand);
+  const { playerView, legalActions } = project.input;
+  const cash = projectCredit({
+    view: { ...playerView, legalActions },
+    forecast,
+  });
+  if (cash.status === "absent") return unavailable("credit_offer");
+  if (cash.status === "open") return cash;
+  return afterCash(project, cash.step, inHand);
 }
 
 function afterCash(
@@ -101,16 +129,11 @@ function afterCash(
       a.server === project.target,
   );
   if (moves.length > 1) return unavailable("ambiguous_agenda");
-  return moves.length
-    ? {
-        ...finish(project, moves[0]!.project()),
-        hold: remainingAgendaInHq(
-          project,
-          cash.runnerWindow,
-          cash.view.own.clicks,
-        ).linear,
-      }
-    : missingAgenda(project, cash.view.own.clicks, cash.runnerWindow);
+  return placement(
+    project,
+    cash,
+    moves.length ? finish(project, moves[0]!.project()) : undefined,
+  );
 }
 
 function installs(view: PlayerView, source: string, site: string) {
@@ -132,28 +155,31 @@ function keep(
 ): Path {
   const drawn = id ? { id, installedAt: null } : undefined;
   const clicks = view.own.clicks;
-  if (!inHand) return assessDrawWindow(project, forecast.wait(), clicks, drawn);
+  const origin = { view, forecast };
+  if (!inHand)
+    return {
+      ...assessDrawWindow(project, forecast.wait(), clicks, drawn),
+      extra: extraCredit(project, origin, "fort", drawn),
+    };
   const offers = installs(view, project.agenda, project.target);
   if (offers.length > 1) return unavailable("ambiguous_agenda");
-  return offers.length
-    ? {
-        ...finish(project, forecast.start(offers[0]!.actionId), drawn),
-        hold: remainingAgendaInHq(project, forecast.wait(), clicks).linear,
-      }
-    : missingAgenda(project, clicks, forecast.wait());
+  return placement(
+    project,
+    origin,
+    offers.length
+      ? finish(project, forecast.start(offers[0]!.actionId), drawn)
+      : undefined,
+  );
 }
 
 // The operation has been played before these cards were observed. If keeping
 // the agenda would overflow HQ, price each native discard that retains it.
-function afterRedraw(
-  project: DrawProject,
-  { view, forecast, discard }: Redraw,
-  inHand: boolean,
-) {
+function afterRedraw(project: DrawProject, result: Redraw, inHand: boolean) {
+  const { view, forecast, discard } = result;
   const { own } = view;
   if (own.gripOrHq.length !== own.maxHandSize + 1) {
     const path = keep(project, view, forecast, undefined, inHand);
-    return drawOptions("play_operation", path, path.hold);
+    return alternatives("play_operation", path);
   }
   const options = discard(inHand ? project.agenda : undefined).flatMap(
     (window) => {
@@ -166,19 +192,18 @@ function afterRedraw(
       return drawOptions("play_operation", { status: "reached", linear });
     },
   );
+  const extra = extraCredit(project, result, inHand ? "hq" : "fort");
   if (inHand) {
     const offers = installs(view, project.agenda, project.target);
     if (offers.length > 1)
-      return drawOptions("play_operation", unavailable("ambiguous_agenda"));
-    if (offers.length)
-      options.push(
-        ...drawOptions(
-          "play_operation",
-          finish(project, forecast.start(offers[0]!.actionId)),
-        ),
-      );
+      return alternatives("play_operation", unavailable("ambiguous_agenda"));
+    if (offers.length) {
+      const placed = finish(project, forecast.start(offers[0]!.actionId));
+      options.push(...drawOptions("play_operation", placed));
+      if (placed.extra) extra.push(...placed.extra);
+    }
   }
-  return options;
+  return compareFinalClick("play_operation", options, extra);
 }
 
 function install(
@@ -205,16 +230,11 @@ function install(
   );
   const drawn = { id, installedAt: fort };
   if (!inHand) return finish(project, ice, drawn);
-  return move
-    ? {
-        ...finish(project, move.project(), drawn),
-        hold: remainingAgendaInHq(
-          project,
-          ice.runnerWindow,
-          ice.view.own.clicks,
-        ).linear,
-      }
-    : missingAgenda(project, ice.view.own.clicks, ice.runnerWindow);
+  return placement(
+    project,
+    ice,
+    move ? finish(project, move.project(), drawn) : undefined,
+  );
 }
 
 // Keep the raw access comparison separate. The price and its alternatives
@@ -223,7 +243,7 @@ function facts(path: Path) {
   if (path.status === "open") return unavailable(path.reason);
   if (path.status === "unreachable" && path.reason === "no_ice_offer")
     return absent();
-  const { linear: _linear, hold: _hold, ...rest } = path;
+  const { linear: _linear, hold: _hold, extra: _extra, ...rest } = path;
   return rest;
 }
 
@@ -281,7 +301,7 @@ export function compareDrawWindows(
   const definitions = new Set<number>();
   const groups: Parameters<typeof priceProtectionDraw>[2][number][] = [];
   const operations: IncomeCase[] = [];
-  const play = (path: Path) => drawOptions("play_operation", path, path.hold);
+  const extended: typeof groups = [];
   const cases = samples.flatMap(
     ({ branch, id, definitionId, copies, isIce }) => {
       if (
@@ -306,24 +326,32 @@ export function compareDrawWindows(
       const withoutIce: Path = branch
         ? keep(project, branch.input.playerView, branch.forecast, id, inHand)
         : unavailable("draw_boundary");
-      const options = drawOptions("keep", withoutIce, withoutIce.hold);
+      const { options, withCredit } = alternatives("keep", withoutIce);
       groups.push({ definitionId, copies, options });
+      extended.push({ definitionId, copies, options: withCredit });
       if (!isIce) {
         if (branch) {
           const income = drawnIncome(
             branch,
             id,
-            (step) => play(afterCash(project, step, inHand)),
+            (step) =>
+              alternatives("play_operation", afterCash(project, step, inHand)),
             (result) => afterRedraw(project, result, inHand),
           );
-          if (income) operations.push({ definitionId, copies, ...income });
+          if (income) {
+            const { withCredit: afterPlay, ...details } = income;
+            operations.push({ definitionId, copies, ...details });
+            withCredit.push(...afterPlay);
+          }
         }
         return [];
       }
       const withIce: Path = branch
         ? install(project, branch, id, inHand)
         : unavailable("draw_boundary");
-      options.push(...drawOptions("install", withIce, withIce.hold));
+      const installed = alternatives("install", withIce);
+      options.push(...installed.options);
+      withCredit.push(...installed.withCredit);
       const vsKeep = compare(withIce, withoutIce);
       return [
         {
@@ -359,11 +387,16 @@ export function compareDrawWindows(
     }
     return counts;
   }
-  const linear = priceProtectionDraw(
-    view.own.stackOrRdCount,
-    drawOptions("credit", credit, credit.hold),
-    groups,
+  const moneyPaths = alternatives("credit", credit);
+  const remaining = view.own.stackOrRdCount;
+  const linear = priceProtectionDraw(remaining, moneyPaths.options, groups);
+  const income = compareIncome(linear, operations);
+  const additional = priceProtectionDraw(
+    remaining,
+    moneyPaths.withCredit,
+    extended,
   );
+  const measured = income.status === "known" && additional.status === "known";
   return {
     index: input.actionNumber,
     version: view.stateVersion,
@@ -374,7 +407,16 @@ export function compareDrawWindows(
     otherCards:
       view.own.stackOrRdCount - cases.reduce((n, c) => n + c.copies, 0),
     linear,
-    income: compareIncome(linear, operations),
+    income,
+    remainingClicks: {
+      ...additional,
+      creditGain:
+        additional.credit.status === "known" && linear.credit.status === "known"
+          ? additional.credit.total - linear.credit.total
+          : null,
+      drawGain: measured ? additional.draw - income.draw : null,
+      change: measured ? additional.margin - income.margin : null,
+    },
     counts: tally("accessReduction"),
     reservedCounts: tally("reservedAccessReduction"),
     cases,

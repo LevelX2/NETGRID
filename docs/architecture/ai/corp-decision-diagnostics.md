@@ -749,6 +749,64 @@ Punkten. Bei zwei passenden Kopien unter acht liegt Geld um einen Punkt
 vorn, bei drei Kopien Ziehen um 1,5. Der Vergleich prüft die Bewertung
 dieser Möglichkeiten. Ob sie eine Partie verbessern, ist offen.
 
+Die [Gegenprobe zu den Ausspielkosten](../../../packages/ai/src/simulation/corp-draw-income-cost.native.test.ts)
+trennt die Bezahlbarkeit einer Operation vom Klick für den Agendaeinbau.
+Die [Gegenprobe zu Nacht- und Tagschicht](../../../packages/ai/src/simulation/corp-draw-income-redraw.native.test.ts)
+prüft das veränderte Zugriffsrisiko in HQ nach zusätzlichen Ziehungen.
+
+### Einen freien Klick für Geld nutzen
+
+Der [Vergleich der verbleibenden Klicks](../../../packages/ai/src/simulation/corp-draw-remaining-click.ts)
+prüft für beide Einstiege dieselbe Frage. Lohnt es sich, am Ende des
+betrachteten Wegs noch **einen** Klick für einen Credit auszugeben?
+Die bisherige Stellung mit freien Klicks bleibt die Vergleichsbasis.
+Das ist keine Anweisung, den Zug vorzeitig zu beenden.
+
+Die [zentrale Formel](../../../packages/ai/src/simulation/corp-linear-comparison.ts)
+bewertet einen fehlenden Credit mit −6 und einen freien Klick mit +3.
+Die Fachmodule liefern etwa Finanzbedarf und Zugriffsrisiko. Wie stark
+diese Folgen zählen, bestimmt die gemeinsame Formel für alle Angebote.
+Bei einer Lücke bringt der Credit zunächst 6 − 3 = 3 Punkte. Sobald er
+eine Wertung oder eine andere Verteidigung ermöglicht, zählt die neu
+berechnete Stellung. Bei ausreichender Reserve kann der freie Klick
+wertvoller bleiben. Die Gewichte bleiben für die Gegenprobe gleich.
+
+- In der [Planervorschau](../../../packages/ai/src/plans/corp-strategic-offers.ts)
+  bezeichnet `forecast.remainingClicks` die Spanne freier Klicks.
+  Nur der private Bericht enthält unter `drawComparisons[].remainingClicks`
+  die bewerteten Angebote mit und ohne Geldklick.
+  `extraCredit` markiert seinen Einsatz. Nach weiteren
+  Ziehungen zählt `extraCreditWeight` die gewichteten Fälle, in denen
+  der Geldklick eindeutig bevorzugt wird oder gleichauf liegt.
+- Die Engine muss den Geldklick genau dort anbieten und bestätigen.
+  Auch der etwaige Pflichtabwurf wird nach dem Klick neu geprüft.
+  Ungeklärte Folgen lassen den erweiterten Vergleich offen. Ein hier
+  fehlender Klick kann keinen früheren Einbau finanzieren.
+- `creditGain` und `drawGain` zeigen den Mehrwert je Einstieg gegenüber
+  `income`. Ihre Differenz `drawGain − creditGain` ist `change`.
+  Eine positive `margin` spricht weiterhin für Ziehen.
+
+In der [Gegenprobe mit neun Karten](../../../packages/ai/src/simulation/corp-draw-income.native.test.ts)
+hat die Corp einen Credit und drei Klicks. Drei der neun Karten bringen
+beim Ausspielen drei Credits. Bei einem Treffer verbrauchen Ziehen,
+Ausspielen und Agendaeinbau alle Klicks. Bei den übrigen sechs Karten
+kann die Corp nach dem Ziehen noch Geld nehmen. Damit gewinnt der
+Ziehweg im Mittel 6/9 × 3 = 2 Punkte, der sichere Geldweg gewinnt drei.
+Aus 0,67 Punkten für Ziehen werden 0,33 Punkte für Geld. Mit drei
+Treffern unter acht bleibt Ziehen um 0,375 Punkte vorn.
+
+Die [Gegenprobe mit einem Angriff](../../../packages/ai/src/simulation/corp-draw-install-funding.native.test.ts)
+beginnt mit vier Credits und einer eingebauten Agenda. Die Corp zieht
+ICE und baut es ein. Seine Aktivierung kostet drei Credits. Ohne
+Geldklick bleibt ein Credit für zwei nötige Entwicklungen. Mit dem
+letzten Geldklick stoppt die Corp denselben Angriff und wertet die
+Agenda im nächsten eigenen Zug. Das Zugriffsrisiko in F&E bleibt bestehen.
+
+Bei `dev01` ändert sich an Index 21 keiner der beiden Bestwerte.
+An Index 50 gewinnen beide drei Punkte. Geld bleibt um 32,52 bzw.
+5,16 Punkte vorn. Die Gegenprobe isoliert den Wert **einer** weiteren
+Aktion. Sie bewertet weder alle Restzüge noch die Spielstärke.
+
 ### Lineare Auswahl im Simulator prüfen
 
 Die beiden Befehle zeigen die festgelegten Eingaben ohne Spielstart.

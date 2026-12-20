@@ -180,6 +180,65 @@ test("one-click funding uses the deck population, not the next card or its obser
     },
   );
   await t.test(
+    "a final credit is optional on both sides, including redraws with forced discard",
+    () => {
+      const [early, late] = comparisons;
+      assert(early && late);
+      for (const [row, gain] of [
+        [early, 0],
+        [late, 3],
+      ] as const) {
+        const price = row.remainingClicks;
+        assert(row.income.status === "known" && price.status === "known");
+        assert.equal(price.quoted, row.remaining);
+        assert.equal(price.creditGain, gain);
+        assert.equal(price.drawGain, gain);
+        assert.equal(price.margin, row.income.margin);
+        assert.equal(price.change, 0);
+        assert.equal(price.preference, "gain_credit");
+        assert.deepEqual(price.withoutThreat, row.income.withoutThreat);
+      }
+      const result = late.remainingClicks;
+      assert(result.credit.status === "known");
+      assert.deepEqual(
+        result.credit.leaders.map((l) => [l.at, l.extraCredit]),
+        [["hq", true]],
+      );
+      const mixed = result.cases.flatMap((row) =>
+        row.options.flatMap(({ price }) => {
+          if (price.status !== "expected") return [];
+          assert.deepEqual(price.extraCreditWeight, {
+            chosen: price.weight,
+            tied: 0,
+          });
+          return [[price.weight, price.holdRequiresDiscard]];
+        }),
+      );
+      assert.deepEqual(
+        mixed.sort(([a], [b]) => a! - b!),
+        [
+          [42, 0],
+          [42 * 41, 42 * 41],
+        ],
+      );
+      // Every offer already includes its own range of unallocated clicks.
+      // Only the private report may include the repriced alternatives.
+      for (const input of inputs.values()) {
+        for (const { forecast } of input.alternatives) {
+          assert.deepEqual(Object.keys(forecast.remainingClicks).sort(), [
+            "maximum",
+            "minimum",
+          ]);
+        }
+      }
+      assert(
+        !/"(creditOptions|extraCreditWeight|drawGain)":/.test(
+          JSON.stringify([...inputs.values()]),
+        ),
+      );
+    },
+  );
+  await t.test(
     "a single unknown legal continuation blocks the price even alongside a measured one",
     () => {
       const row = comparisons[0]!.linear;

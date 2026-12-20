@@ -6,6 +6,7 @@ import { quoteCorpAction } from "./corp-action-quote";
 import {
   bestDrawOption,
   priceProtectionDraw,
+  type ClickComparison,
   type Components,
   type DrawOptions,
 } from "./corp-draw-linear";
@@ -19,15 +20,82 @@ export type Redraw = Extract<
   ReturnType<ReturnType<Branch["redraw"]>["next"]>["value"],
   { status: "known" }
 >;
-type AfterDraw = (result: Redraw) => DrawOptions;
+type AfterDraw = (result: Redraw) => ClickComparison;
 type Linear = ReturnType<typeof priceProtectionDraw>;
 const unknown = (reason: string) => ({ status: "open" as const, reason });
 const unresolved = (reason: string): DrawOptions => [
   { lane: "play_operation", price: unknown(reason) },
 ];
 
-// Re-choose the location only after new cards become visible. Choosing whether
-// to play the operation is an EARLIER decision against this single mean.
+// Price both policies on exactly the same reveals. The decision to play is
+// made against a single expectation, never against a known second card.
+function redrawAverage(countExtra: boolean) {
+  let total = 0,
+    reduced = 0,
+    weight = 0,
+    combinations = 0,
+    holdRequiresDiscard = 0;
+  let components: Components | null | undefined;
+  const extraCreditWeight = { chosen: 0, tied: 0 };
+  let obstacle: ReturnType<typeof unknown> | undefined;
+  return {
+    get obstacle() {
+      return obstacle;
+    },
+    add(result: Redraw, options: DrawOptions) {
+      if (obstacle) return;
+      const full = bestDrawOption(options);
+      if (full.status === "open") {
+        obstacle = full;
+        return;
+      }
+      const control = bestDrawOption(options, true);
+      if (control.status === "open") {
+        obstacle = control;
+        return;
+      }
+      const w = result.weight;
+      if (result.view.own.gripOrHq.length > result.view.own.maxHandSize)
+        holdRequiresDiscard += w;
+      if (full.leaders.every((o) => o.extraCredit))
+        extraCreditWeight.chosen += w;
+      else if (full.leaders.some((o) => o.extraCredit))
+        extraCreditWeight.tied += w;
+      weight += w;
+      combinations++;
+      total += full.total * w;
+      reduced += control.total * w;
+      if (!full.components) components = null;
+      if (components !== null && full.components) {
+        const first = components === undefined;
+        components ??= { ...full.components };
+        for (const key of Object.keys(components) as (keyof Components)[])
+          components[key] =
+            (first ? 0 : components[key]) + w * full.components[key];
+      }
+    },
+    finish(expected: number) {
+      if (obstacle) return obstacle;
+      if (!weight || weight !== expected || components === undefined)
+        throw Error("corp_draw:income_population");
+      if (components)
+        for (const key of Object.keys(components) as (keyof Components)[])
+          components[key] /= weight;
+      return {
+        status: "expected" as const,
+        at: "conditional" as const,
+        weight,
+        combinations,
+        holdRequiresDiscard,
+        ...(countExtra ? { extraCreditWeight } : {}),
+        total: total / weight,
+        withoutThreat: reduced / weight,
+        components,
+      };
+    },
+  };
+}
+
 function evaluateRedraw(
   branch: Branch,
   action: LegalAction,
@@ -35,62 +103,33 @@ function evaluateRedraw(
   receipt: (own: PlayerView["own"]) => boolean,
   afterDraw: AfterDraw,
 ) {
-  let total = 0,
-    reduced = 0,
-    weight = 0,
-    combinations = 0,
-    holdRequiresDiscard = 0;
-  let components: Components | null | undefined;
+  const base = redrawAverage(false),
+    additional = redrawAverage(true);
   for (const result of branch.redraw(action, draws)) {
     if (result.status === "open") return result;
     if (!receipt(result.view.own)) return unknown("operation_effect");
-    const options = afterDraw(result);
-    if (result.view.own.gripOrHq.length > result.view.own.maxHandSize)
-      holdRequiresDiscard += result.weight;
-    const full = bestDrawOption(options);
-    if (full.status === "open") return full;
-    const control = bestDrawOption(options, true);
-    if (control.status === "open") return control;
-    const w = result.weight;
-    weight += w;
-    combinations++;
-    total += full.total * w;
-    reduced += control.total * w;
-    if (!full.components) components = null;
-    if (components !== null && full.components) {
-      const first = components === undefined;
-      components ??= { ...full.components };
-      for (const key of Object.keys(components) as (keyof Components)[])
-        components[key] =
-          (first ? 0 : components[key]) + w * full.components[key];
-    }
+    const paths = afterDraw(result);
+    base.add(result, paths.options);
+    if (base.obstacle) return base.obstacle;
+    additional.add(result, paths.withCredit);
   }
   const n = branch.input.playerView.own.stackOrRdCount;
-  if (
-    !weight ||
-    weight !== (draws === 1 ? n : n * (n - 1)) ||
-    components === undefined
-  )
-    throw Error("corp_draw:income_population");
-  if (components)
-    for (const key of Object.keys(components) as (keyof Components)[])
-      components[key] /= weight;
+  const expected = draws === 1 ? n : n * (n - 1);
+  const price = base.finish(expected);
+  if (price.status === "open") return price;
   return {
-    status: "expected" as const,
-    at: "conditional" as const,
-    weight,
-    combinations,
-    holdRequiresDiscard,
-    total: total / weight,
-    withoutThreat: reduced / weight,
-    components,
+    status: "known" as const,
+    options: [{ lane: "play_operation" as const, price }],
+    withCredit: [
+      { lane: "play_operation" as const, price: additional.finish(expected) },
+    ],
   };
 }
 
 export function drawnIncome(
   branch: Branch,
   id: string,
-  afterCash: (step: Step) => DrawOptions,
+  afterCash: (step: Step) => ClickComparison,
   afterDraw: AfterDraw,
 ) {
   const { input, forecast } = branch;
@@ -127,10 +166,12 @@ export function drawnIncome(
       status: "unavailable" as const,
       reason: "no_operation_offer",
       options: [] as DrawOptions,
+      withCredit: [] as DrawOptions,
     };
   const problem = (reason: string) => ({
     ...unknown(reason),
     options: unresolved(reason),
+    withCredit: unresolved(reason),
   });
   const action = offers[0]!;
   if (offers.length !== 1) return problem("ambiguous_operation");
@@ -180,11 +221,11 @@ export function drawnIncome(
         c.instanceId === id ||
         after.gripOrHq.some((k) => k.instanceId === c.instanceId),
     );
-  let options: DrawOptions;
+  let paths: ClickComparison;
   if (step.known) {
     if (step.terminal || draws || !receipt(step.view.own))
       return open("operation_effect");
-    options = afterCash(step);
+    paths = afterCash(step);
   } else {
     if (step.reason !== "information_boundary" || !draws)
       return open(step.reason);
@@ -202,7 +243,7 @@ export function drawnIncome(
       return open("operation_mixed_effects");
     const price = evaluateRedraw(branch, action, draws, receipt, afterDraw);
     if (price.status === "open") return open(price.reason);
-    options = [{ lane: "play_operation", price }];
+    paths = price;
   }
   return {
     ...terms,
@@ -210,11 +251,13 @@ export function drawnIncome(
     net,
     cashAfter: own.credits + net,
     clicksLeft: own.clicks - clicks,
-    options,
+    options: paths.options,
+    withCredit: paths.withCredit,
   };
 }
 
-export type IncomeCase = NonNullable<ReturnType<typeof drawnIncome>> & {
+type BaseCase<T> = T extends ClickComparison ? Omit<T, "withCredit"> : never;
+export type IncomeCase = BaseCase<ReturnType<typeof drawnIncome>> & {
   definitionId: number;
   copies: number;
 };
