@@ -87,6 +87,24 @@ export function matchLifecycle({
     session !== null &&
     binding.session === session &&
     sessionState.isCurrent(binding);
+  function completeLobbyCancellation() {
+    const { view } = sessionState.getSnapshot();
+    if (
+      !isCurrentSession() ||
+      view?.matchStatus !== "cancelled" ||
+      "playerView" in view
+    )
+      return;
+    returnToMatchCreation();
+    setNotice(
+      noticeT(
+        view.lifecycleResult && view.lifecycleResult.actorSide !== view.side
+          ? "hostCancelledLobby"
+          : "lobbyCancelled",
+      ),
+    );
+    return view;
+  }
   function applyRemotePayload(remotePayload: MatchView) {
     if (!session || !isCurrentSession()) return false;
     if (
@@ -109,6 +127,7 @@ export function matchLifecycle({
       previousView.matchId === remotePayload.matchId
     )
       presentMatchStartLogo(remotePayload.matchId);
+    if (completeLobbyCancellation()) return true;
     if (currentView) {
       storage.update(session, currentView);
       refreshRecentSession();
@@ -171,6 +190,11 @@ export function matchLifecycle({
         { side: session.side, sessionToken: session.sessionToken },
       );
     } catch {
+      // The server broadcasts the committed cancellation before replying over HTTP.
+      if (action === "cancel") {
+        const confirmed = completeLobbyCancellation();
+        if (confirmed) return confirmed;
+      }
       if (isCurrentSession()) setNotice(noticeT(failure));
       return;
     }
@@ -182,7 +206,8 @@ export function matchLifecycle({
     if (applyRemotePayload(result.actorPayload)) return result.actorPayload;
   }
   const cancelMatchLifecycle = async () => {
-    if (!(await finish("cancel", "matchCancelFailed"))) return;
+    const actor = await finish("cancel", "matchCancelFailed");
+    if (!actor || !("playerView" in actor)) return;
     setNotice(
       noticeT(isAiVsAiMatch ? "simulationCancelled" : "matchCancelled"),
     );
@@ -203,9 +228,8 @@ export function matchLifecycle({
       playerSlotForSide(view.startLobby, view.side) !== "player_a"
     )
       return false;
-    await cancelMatchLifecycle();
-    const current = sessionState.getSnapshot().view;
-    return current?.matchId === matchId && current.matchStatus === "cancelled";
+    const actor = await finish("cancel", "matchCancelFailed");
+    return actor?.matchStatus === "cancelled";
   }
 
   const leaveMatchLifecycle = async () => {
@@ -404,6 +428,7 @@ export function matchLifecycle({
   return {
     startNextSeriesGame,
     cancelMatchLifecycle,
+    completeLobbyCancellation,
     cancelPracticeLobby,
     leaveMatchLifecycle,
     recreateMatch,

@@ -2832,6 +2832,8 @@
     "paymentContinued": "The reserved payment ability was used; payment continues.",
     "matchCancelFailed": "The match could not be cancelled.",
     "simulationCancelled": "Simulation cancelled. The last real game state remains visible; no winner was created.",
+    "lobbyCancelled": "Lobby cancelled.",
+    "hostCancelledLobby": "The host cancelled the lobby.",
     "matchCancelled": "Match cancelled. The old link and tokens are invalid.",
     "lobbyLeaveFailed": "The lobby could not be left.",
     "lobbyLeftInactive": "You left the lobby before it became active.",

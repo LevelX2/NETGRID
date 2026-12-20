@@ -636,6 +636,9 @@ describe("cancelling the human lobby from the practice tab", () => {
         "/api/matches/example/cancel",
         { side: session.side, sessionToken: session.sessionToken },
       );
+      expect(ui.sessionRef.current).toBeNull();
+      expect(ui.selectStartTab).toHaveBeenCalledWith("host");
+      expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.lobbyCancelled);
       expect(ui.closeSocket).toHaveBeenCalledOnce();
     },
   );
@@ -804,6 +807,25 @@ describe("shared HTTP and WebSocket view ordering", () => {
     expect(ui.closeSocket).toHaveBeenCalledOnce();
     expect(ui.common.setEntryTab).toHaveBeenCalledWith("play");
     expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.lobbyLeftInactive);
+  });
+  it("returns to setup when the lobby cancellation arrives only over the socket", async () => {
+    const ui = setup();
+    ui.sessionState.acceptView(lobbyView(2), ui.sessionState.captureSession());
+    io.postJson.mockImplementationOnce(async () => {
+      applyMatchMessage(
+        {
+          type: "lobby_update",
+          payload: { ...lobbyView(3), matchStatus: "cancelled" },
+        },
+        messageContext(ui),
+      );
+      throw new Error("response lost");
+    });
+    await ui.lifecycle.cancelMatchLifecycle();
+    expect(ui.sessionRef.current).toBeNull();
+    expect(ui.selectStartTab).toHaveBeenCalledWith("host");
+    expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.lobbyCancelled);
+    expect(ui.closeSocket).toHaveBeenCalledOnce();
   });
   it("completes cancellation using the newer terminal view and its recovery data", async () => {
     const ui = setup();

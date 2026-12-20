@@ -518,7 +518,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     }
   });
 
-  test("Lifecycle/Reconnect prüft Cancel, Recreate, Leave, Wieder verbinden, Forfeit und Verwerfen", async ({
+  test("Lobbyabbruch erhält die Auswahl nach Warten, Verlassen und Beitritt", async ({
     browser,
     page,
   }, testInfo) => {
@@ -527,10 +527,40 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     try {
       const firstJoinUrl = await createHumanVsHumanLobby(page, "runner");
       await page.getByTestId("cancel-match").click();
-      await expect(
-        page.getByRole("heading", { name: "Match abgebrochen" }),
-      ).toBeVisible();
-      await page.getByTestId("recreate-match").click();
+      const expectSetup = async () => {
+        await expect(
+          page.getByText("Lobby abgebrochen.", { exact: true }),
+        ).toBeVisible();
+        await expect(page.getByTestId("start-lobby")).toHaveCount(0);
+        await expect(page.getByTestId("create-match")).toBeEnabled();
+      };
+      await expectSetup();
+      const names = page.locator(
+        ".matchStartDecks .deckSlotTrigger .deckSlotName",
+      );
+      await expect(names).toHaveText([runnerDeckName, corpDeckName]);
+      for (const trigger of await page
+        .locator(".matchStartDecks .deckSlotTrigger")
+        .all()) {
+        await trigger.click();
+        await page
+          .locator(
+            '.deckSlotMenu:popover-open [data-deck-value^="standard_"]:enabled',
+          )
+          .last()
+          .click();
+      }
+      const selected = await names.allTextContents();
+      expect(selected).not.toEqual([runnerDeckName, corpDeckName]);
+      const advanced = page.getByTestId("advanced-match-options");
+      if ((await advanced.getAttribute("open")) === null)
+        await advanced.locator("summary").click();
+      await page.getByLabel("Deine Startseite").selectOption("corp");
+      await page.getByLabel("Countdown").selectOption("10");
+      await page
+        .getByTestId("trace-rules-profile")
+        .selectOption("classic_blind");
+      await page.getByTestId("create-match").click();
       await expect(page.getByTestId("join-link")).toBeVisible();
       const secondJoinUrl = await page.getByTestId("join-link").inputValue();
       expect(secondJoinUrl).not.toEqual(firstJoinUrl);
@@ -551,15 +581,34 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
         "desktop-lifecycle-host-waiting-after-leave",
       );
       await page.getByTestId("cancel-match").click();
+      await expectSetup();
+      await expect(names).toHaveText(selected);
+      await expect(page.getByLabel("Deine Startseite")).toHaveValue("corp");
+      await expect(page.getByLabel("Countdown")).toHaveValue("10");
+      await expect(page.getByTestId("trace-rules-profile")).toHaveValue(
+        "classic_blind",
+      );
+      await page.getByTestId("create-match").click();
+      const thirdJoinUrl = await page.getByTestId("join-link").inputValue();
+      await joinHumanVsHumanLobby(joiner.page, thirdJoinUrl);
+      await expect(page.getByTestId("ready-toggle")).toBeVisible();
+      await page.getByTestId("cancel-match").click();
+      await expectSetup();
+      await expect(names).toHaveText(selected);
       await expect(
-        page.getByRole("heading", { name: "Match abgebrochen" }),
+        joiner.page.getByText("Der Gastgeber hat die Lobby abgebrochen."),
       ).toBeVisible();
-      await page.getByTestId("discard-local-session").click();
-      await expect(page.getByTestId("setup-screen")).toBeVisible();
+      await expect(joiner.page.getByTestId("start-lobby")).toHaveCount(0);
+      await expect(joiner.page.getByTestId("create-match")).toBeVisible();
     } finally {
       await joiner.context.close();
     }
+  });
 
+  test("Lifecycle/Reconnect prüft Wiederverbinden und Aufgeben", async ({
+    page,
+  }) => {
+    await page.setViewportSize(VIEWPORTS.desktop);
     await createHumanVsAiGame(page, "v1-0-7-lifecycle-reconnect");
     await expect(page.getByTestId("active-game")).toBeVisible();
     await page.reload();

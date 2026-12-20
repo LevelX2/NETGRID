@@ -2832,6 +2832,8 @@
     "paymentContinued": "Die vorgemerkte Bankfähigkeit wurde genutzt; die Zahlung wird fortgesetzt.",
     "matchCancelFailed": "Match konnte nicht abgebrochen werden.",
     "simulationCancelled": "Simulation abgebrochen. Der letzte echte Spielzustand bleibt sichtbar; es wurde kein Sieger erzeugt.",
+    "lobbyCancelled": "Lobby abgebrochen.",
+    "hostCancelledLobby": "Der Gastgeber hat die Lobby abgebrochen.",
     "matchCancelled": "Match abgebrochen. Der alte Link und die alten Tokens sind ungültig.",
     "lobbyLeaveFailed": "Lobby konnte nicht verlassen werden.",
     "lobbyLeftInactive": "Du hast die noch nicht aktive Lobby verlassen.",

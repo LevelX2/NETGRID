@@ -2286,6 +2286,7 @@ function GamePage({
   const {
     startNextSeriesGame,
     cancelMatchLifecycle,
+    completeLobbyCancellation,
     cancelPracticeLobby,
     leaveMatchLifecycle,
     recreateMatch,
@@ -2321,6 +2322,16 @@ function GamePage({
     canCancelSimulation,
     isAiVsAiMatch,
   });
+
+  useEffect(() => {
+    // Only the guest relies exclusively on the host's broadcast.
+    if (
+      lobby?.matchStatus === "cancelled" &&
+      lobby.lifecycleResult &&
+      lobby.lifecycleResult.actorSide !== lobby.side
+    )
+      completeLobbyCancellation();
+  }, [lobby, completeLobbyCancellation]);
 
   const practiceAction = usePracticeHost(
     lobby,
@@ -3151,7 +3162,7 @@ function GamePage({
         audioLab={audioLab}
         notice={notice}
         lobbyProps={
-          session && lobby
+          session && lobby && lobby.matchStatus !== "cancelled"
             ? {
                 lobby,
                 joinUrl: session.joinUrl,
