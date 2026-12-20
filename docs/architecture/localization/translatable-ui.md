@@ -96,10 +96,10 @@ verändert keine der beiden Kartenpräferenzen.
 Die zusätzliche Einstellung `cardImageSourcePreference` bevorzugt NETGRID-Bilder
 (`netgrid`, Standard) oder eigene Importe (`personal`). Sie bleibt von allen
 drei Sprachwahlen unabhängig und gilt auch in Bildtooltips und Replays.
-Innerhalb der gewünschten Sprache wird zuerst die bevorzugte, dann die andere
-Quelle gewählt; danach folgt Englisch in derselben Quellenreihenfolge. Der
-aktuelle Importbestand enthält englische Bilder. Den Auflösungs- und
-Cachevertrag führt der
+Bei persönlicher Bildwahl hat ein im Browser installiertes Original auch
+vor übersetzten NETGRID-Bildern Vorrang. Ohne lokales Paket gilt die
+gewählte Bildsprache, ersatzweise Englisch. Text und Regeln behalten ihre
+Sprachwahl. Den Auflösungs- und Cachevertrag führt der
 [persönliche Kartenbildimport](../card-images/personal-card-image-import.md#bevorzugte-bildquelle).
 
 Kartennamen und ausgeschriebene Regeltexte in Kartenlisten, Deckbau,

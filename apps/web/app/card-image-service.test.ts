@@ -13,7 +13,6 @@ import { fullCardImageCollections } from "@netgrid/runtime-data/browser-display-
 import { hasGeneratedCardArt } from "../features/cards/CardTextRendering";
 import {
   localCardImageUrl,
-  withCardImageCollectionRevision,
   withCardImageVariant,
 } from "../features/cards/card-image-service";
 import { readFileSync } from "node:fs";
@@ -282,24 +281,9 @@ describe("card image client service", () => {
     }
   });
 
-  it("binds protected image URLs to a validated collection revision", () => {
-    expect(
-      withCardImageCollectionRevision(
-        "/api/card-images/588?v=current&variant=thumb",
-        59,
-      ),
-    ).toBe(
-      "/api/card-images/588?v=current&variant=thumb&collectionRevision=59",
-    );
-    expect(
-      withCardImageCollectionRevision("https://example.invalid/card.webp", 59),
-    ).toBe("https://example.invalid/card.webp");
-    expect(
-      withCardImageCollectionRevision(
-        "/api/card-images/588?v=current",
-        undefined,
-      ),
-    ).toBe("/api/card-images/588?v=current");
+  it("does not turn a browser image into an HTTP variant request", () => {
+    const objectUrl = "blob:https://example.invalid/8";
+    expect(withCardImageVariant(objectUrl, "thumb")).toBe(objectUrl);
   });
 
   it("switches a known image-mode card to its text layout after all image sources fail", () => {

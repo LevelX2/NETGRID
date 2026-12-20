@@ -1,4 +1,5 @@
 "use client";
+import { LocalImages } from "../local-images/LocalImages";
 import {
   createContext,
   useContext,
@@ -111,7 +112,17 @@ export function ProfilePreferences({
         }
       >
         <PortraitContext.Provider value={current?.profile?.values.portrait}>
-          {children}
+          <LocalImages
+            owner={
+              status === "guest"
+                ? "guest"
+                : current?.profile && accountId
+                  ? "account/" + accountId
+                  : undefined
+            }
+          >
+            {children}
+          </LocalImages>
         </PortraitContext.Provider>
       </IssueContext.Provider>
     </ProfileContext.Provider>

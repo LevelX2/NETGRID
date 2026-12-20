@@ -50,6 +50,7 @@ async function openDeckCard(
   );
   await page.goto(BASE_URL);
   await (await presentations).finished();
+  await waitForMatchStartPreferences(page);
   await page.getByRole("button", { name: "Deck-Editor", exact: true }).click();
   await page
     .getByRole("button", { name: "Neues Runner-Deck", exact: true })
@@ -60,7 +61,12 @@ async function openDeckCard(
     .getByPlaceholder("Titel, Regeltext, Typ, Subtyp")
     .fill("Hot-Plug Bay");
   const card = page.locator(".deckLibraryCard").filter({
-    hasText: settings.card === "de" ? "Wechselschacht" : "Hot-Plug Bay",
+    hasText:
+      settings.card === "de"
+        ? "Wechselschacht"
+        : settings.card === "fr"
+          ? "Baie de branchement à chaud"
+          : "Hot-Plug Bay",
   });
   await expect(card).toHaveCount(1);
   return card;
@@ -169,10 +175,12 @@ for (const mode of ["enhanced", "simple"]) {
       const tooltip = page.locator("body > .cardTooltip");
       await expect(tooltip).toBeVisible();
       await expect(tooltip).toContainText(
-        language === "de" ? "+1 maximale Handgröße." : "+1 à la taille maximale de votre main.",
+        language === "de"
+          ? "+1 maximale Handgröße."
+          : "+1 à la taille maximale de votre main.",
       );
       await expect(tooltip).toContainText(
-        language === "de" ? "Wechselschacht" : "Hot-Plug Bay",
+        language === "de" ? "Wechselschacht" : "Baie de branchement à chaud",
       );
       await expect(tooltip.locator("img")).toHaveCount(0);
     });
@@ -262,7 +270,7 @@ for (const mode of ["image", "enhanced", "simple"] as const) {
   });
 }
 
-test("Katalogvorschau zeigt Text bei einem fehlenden Bild und lädt nach Quellenwechsel wieder ein Bild", async ({
+test("Ein fehlendes NETGRID-Bild im eigenen Set bleibt auch nach Quellenwechsel eine Textkarte", async ({
   page,
 }) => {
   await page.addInitScript(
@@ -316,7 +324,6 @@ test("Katalogvorschau zeigt Text bei einem fehlenden Bild und lädt nach Quellen
     .getByRole("combobox", { name: "Bevorzugte Bildquelle", exact: true })
     .selectOption("personal");
   await page.getByRole("button", { name: "Katalog", exact: true }).click();
-  await expect(card.locator("img")).toHaveAttribute("src", /source=personal/);
-  await expect(card.locator("img")).toHaveJSProperty("naturalWidth", 100);
-  await expect(card).not.toHaveClass(/textCard/);
+  await expect(card).toHaveClass(/textCard/);
+  await expect(card.locator("img")).toHaveCount(0);
 });

@@ -1,3 +1,4 @@
+import { PackageControls } from "../local-images/PackageControls";
 import { AUDIO_GROUPS, type AudioMix } from "../../lib/audio-mix";
 import { BoardLayoutSettings } from "../game-board/BoardLayout";
 import { useProfileStorage } from "./ProfilePreferences";
@@ -763,6 +764,7 @@ export function CardImageSkinSettings({
           </select>
           <span className="meta">{t("sourceHelp")}</span>
         </label>
+        <PackageControls />
       </div>
     </div>
   );
