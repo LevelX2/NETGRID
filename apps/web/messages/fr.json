@@ -1230,12 +1230,8 @@
       "countdownSeconds": "Compte à rebours {count}s",
       "you": "Vous",
       "opponent": "Adversaire",
-      "youReady": "Vous êtes prêt.",
-      "youNotReady": "Vous n'êtes pas encore prêt.",
-      "opponentReady": "Votre adversaire est prêt.",
-      "opponentNotReady": "Votre adversaire n'est pas encore prêt.",
       "withdrawReady": "Retirer le statut prêt",
-      "ready": "je suis prêt",
+      "ready": "Je suis prêt",
       "cancelCountdown": "Annuler le compte à rebours",
       "cancelMatch": "Annuler le match",
       "leaveLobby": "Quitter le hall",
@@ -1250,12 +1246,10 @@
       "notConnected": "Pas encore connecté",
       "decksChecked": "Decks vérifiés",
       "decksOpen": "Decks en attente",
-      "statusReady": "Statut : prêt",
-      "statusNotReady": "Statut : pas prêt",
+      "statusReady": "Prêt",
+      "statusNotReady": "Pas prêt",
       "connection": {
-        "online": "Participant connecté",
-        "unstable": "Connexion instable",
-        "offline": "En attente de connexion"
+        "offline": "Connexion interrompue"
       },
       "rulesFormat": "Format de règles",
       "deckFormatInvalid": "Les decks ne respectent pas le format choisi ou les conditions de jeu. Consulter l’éditeur pour les détails."

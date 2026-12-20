@@ -108,6 +108,12 @@ und deren Sitzungsrevision gebunden.
 
 ## Verbindung in Lobby und Partie
 
+Bei jedem `lobby_update` ermittelt der Server den Verbindungsstatus beider
+Plätze aus den aktuell offenen WebSockets. Die SQLite-Sitzungsdaten bilden
+diese kurzlebige Information nicht zuverlässig ab. Das gilt auch für Updates
+nach Chatnachrichten und Änderungen der Bereitschaft. Die Zuordnung läuft
+über die interne Seitenzuweisung, auch vor der öffentlichen Seitenauslosung.
+
 Nach einem Transportabbruch öffnet der nächste Klick im sichtbaren Fenster
 oder die Rückkehr des Netzwerks den WebSocket der aktuellen Sitzung neu.
 Der Client wartet auf die Bestätigung und die aktuelle Sicht. Er wiederholt

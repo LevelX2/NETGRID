@@ -12419,6 +12419,30 @@ describe("MVP 0.2 multiplayer service", () => {
       ).toBe(true);
       expect(JSON.stringify(hostPayload)).not.toContain("deckHash");
       expect(JSON.stringify(hostPayload)).not.toContain("cardInstances");
+
+      const chatUpdate = waitForMessage(hostSocket, "lobby_update");
+      joinerSocket.send(
+        JSON.stringify({ type: "send_lobby_chat", payload: { text: "Hallo!" } }),
+      );
+      const online = { connected: true, connectionQuality: "online" };
+      expect(messagePayload(await chatUpdate)).toMatchObject({
+        opponentStatus: { connected: true },
+        startLobby: {
+          participants: { player_a: online, player_b: online },
+          chatMessages: [{ text: "Hallo!" }],
+        },
+      });
+      const offlineUpdate = waitForMessage(hostSocket, "lobby_update");
+      joinerSocket.close();
+      expect(messagePayload(await offlineUpdate)).toMatchObject({
+        opponentStatus: { connected: false },
+        startLobby: {
+          participants: {
+            player_a: online,
+            player_b: { connected: false, connectionQuality: "offline" },
+          },
+        },
+      });
     } finally {
       hostSocket.close();
       joinerSocket?.close();

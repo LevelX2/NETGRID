@@ -1230,10 +1230,6 @@
       "countdownSeconds": "Countdown {count}s",
       "you": "You",
       "opponent": "Opponent",
-      "youReady": "You are ready.",
-      "youNotReady": "You are not ready yet.",
-      "opponentReady": "Your opponent is ready.",
-      "opponentNotReady": "Your opponent is not ready yet.",
       "withdrawReady": "Withdraw ready status",
       "ready": "I am ready",
       "cancelCountdown": "Cancel countdown",
@@ -1250,12 +1246,10 @@
       "notConnected": "Not connected yet",
       "decksChecked": "Decks checked",
       "decksOpen": "Decks pending",
-      "statusReady": "Status: ready",
-      "statusNotReady": "Status: not ready",
+      "statusReady": "Ready",
+      "statusNotReady": "Not ready",
       "connection": {
-        "online": "Participant connected",
-        "unstable": "Connection unstable",
-        "offline": "Waiting for connection"
+        "offline": "Disconnected"
       },
       "rulesFormat": "Rules format",
       "deckFormatInvalid": "The decks do not meet the selected format or playability requirements. Open the editor for details."

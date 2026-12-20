@@ -835,7 +835,7 @@ export class NetgridRealtimeServer {
     await this.sendOpponentBootstrap(
       payload.matchId,
       opposite(payload.side),
-      connected.opponentStatus,
+      { side: payload.side, connected: true },
     );
   }
 
@@ -1108,7 +1108,7 @@ export class NetgridRealtimeServer {
     if (!socket || socket.readyState !== WebSocket.OPEN) return;
     if (isLobbyPayload(payload)) {
       this.chronicleCursors.delete(socket);
-      send(socket, { type: "lobby_update", payload });
+      send(socket, { type: "lobby_update", payload: this.liveLobbyPayload(payload) });
       return;
     }
     const sidePayload = {
@@ -1125,6 +1125,39 @@ export class NetgridRealtimeServer {
     const cursor = matchChronicleCursor(sidePayload);
     if (cursor) this.chronicleCursors.set(socket, cursor);
     else this.chronicleCursors.delete(socket);
+  }
+
+  // A SQLite snapshot has no live socket presence. Project both seats from
+  // the registered connections on every update, including chat and readiness.
+  private liveLobbyPayload(payload: LobbyPayload): LobbyPayload {
+    const { matchId, startLobby, opponentStatus } = payload;
+    const peerOnline =
+      payload.matchStatus !== "pending" &&
+      this.connection(matchId, opponentStatus.side)?.socket.readyState === WebSocket.OPEN;
+    const live = {
+      ...payload,
+      opponentStatus: { ...opponentStatus, connected: peerOnline },
+    };
+    if (!startLobby) return live;
+    const { participants, sideAssignment } = startLobby;
+    const ownSlot = payload.side === "runner"
+      ? sideAssignment.runnerPlayer
+      : sideAssignment.corpPlayer;
+    const seat = (slot: keyof typeof participants) => {
+      const connected = slot === ownSlot || peerOnline;
+      return {
+        ...participants[slot],
+        connected,
+        connectionQuality: connected ? "online" as const : "offline" as const,
+      };
+    };
+    return {
+      ...live,
+      startLobby: {
+        ...startLobby,
+        participants: { player_a: seat("player_a"), player_b: seat("player_b") },
+      },
+    };
   }
 
   private async sendOpponentBootstrap(
