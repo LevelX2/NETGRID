@@ -11,12 +11,17 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you score this agenda, you may place up to 2 ice from Archives face up on it as spare parts.\nThese spare parts are not installed; their abilities are inactive.\nWhile this agenda is in your score area, at the start of your turn you may install 1 of its spare parts at no additional action cost. Reduce its installation cost by 2 credits, to a minimum of 0.\nWhen this agenda leaves your score area, put its remaining spare parts face up in Archives.",
+      "When you score this agenda, you may place a total of up to 2 pieces of ice from HQ and/or Archives face up on it as spare parts.\n\nThese spare parts are not installed and their abilities are inactive.\n\nAt the start of your turn, you may install 1 of these spare parts at no additional action cost. Reduce its installation cost by 2 credits, to a minimum of 0.",
     localizations: {
+      fr: {
+        title: "Halle de réserve Delta",
+        rulesText:
+          "Lorsque vous marquez cet Agenda, vous pouvez y placer jusqu’à 2 glaces au total, depuis le HQ et/ou les Archives, face visible, comme pièces de rechange.\n\nCes pièces de rechange ne sont pas installées et leurs capacités sont inactives.\n\nAu début de votre tour, vous pouvez installer 1 de ces pièces sans dépenser d’action supplémentaire. Réduisez son coût d’installation de 2 crédits, sans descendre sous 0.",
+      },
       de: {
         title: "Reservehalle Delta",
         rulesText:
-          "Wenn du diese Agenda wertest, darfst du bis zu 2 ICE aus dem Archiv offen als Ersatzteile auf sie legen.\nDiese Ersatzteile sind nicht installiert; ihre Fähigkeiten sind inaktiv.\nSolange diese Agenda in deinem Punktebereich liegt, darfst du zu Beginn deines Zuges 1 ihrer Ersatzteile ohne zusätzliche Aktion installieren. Senke dabei seine Installationskosten um 2 Credits, mindestens auf 0.\nWenn diese Agenda deinen Punktebereich verlässt, lege ihre verbleibenden Ersatzteile offen ins Archiv.",
+          "Wenn du diese Agenda wertest, darfst du insgesamt bis zu 2 ICE aus HQ und/oder dem Archiv offen als Ersatzteile auf sie legen.\n\nDiese Ersatzteile sind nicht installiert und ihre Fähigkeiten sind inaktiv.\n\nZu Beginn deines Zuges darfst du 1 dieser Ersatzteile ohne zusätzliche Aktion installieren. Senke dabei seine Installationskosten um 2 Credits, jedoch nicht unter 0.",
       },
     },
   },
@@ -51,7 +56,7 @@ export const cardSpec = {
       addressability: ["plan", "action", "choice", "quote", "debug"],
       availability: "corp_score_area",
       preparation: "on_score",
-      fromZone: "archives",
+      fromZone: "hq_or_archives",
       target: "ice",
       capacity: 2,
       prepareActions: 0,

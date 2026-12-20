@@ -19,6 +19,7 @@ import { createPortal } from "react-dom";
 import type { VisibleCard } from "@netgrid/shared";
 import type { LegalAction, PlayerView } from "../../lib/presented-player-view";
 import { useLocale, useTranslations } from "use-intl/react";
+import { actionPresentationText } from "../../i18n/action-presentation";
 
 import {
   cardChoiceIsReadonlyPrivateLook,
@@ -114,8 +115,10 @@ export function CardChoicePanel({
     card?.known
       ? displayText(card.definitionId, card.title ?? "").title
       : undefined;
+  const mixedIceReserve =
+    choice.presentationKey === "ice_reserve_prepare_hq_or_archives";
   const optionTitle = (option: VisibleChoiceOption) =>
-    option.runnerInstallAction
+    option.runnerInstallAction || mixedIceReserve
       ? choiceOptionPresentationLabel(
           choice,
           option,
@@ -416,6 +419,8 @@ export function CardChoicePanel({
                 const cardChoiceDisplayMode: CardDisplayMode = card?.imageUrl
                   ? "placeholder"
                   : "text-card";
+                const sourceLabelId =
+                  mixedIceReserve && card ? `ice-reserve-source-${option.id}` : undefined;
                 const orderBadge =
                   orderedSelection && selectionIndex >= 0
                     ? cardChoiceOrderBadge(choice, selectionIndex, t)
@@ -472,6 +477,11 @@ export function CardChoicePanel({
                         </span>
                       </button>
                     )}
+                    {sourceLabelId ? (
+                      <p className="meta" id={sourceLabelId} data-testid="card-choice-ice-reserve-source">
+                        {optionTitle(option)}
+                      </p>
+                    ) : null}
                     {option.runnerInstallAction ? (
                       <p
                         className="meta"
@@ -501,6 +511,7 @@ export function CardChoicePanel({
                             : t("viewOnly")
                         }
                         aria-pressed={active}
+                        aria-describedby={sourceLabelId}
                         data-testid="card-choice-option"
                       >
                         {selectable ? (
@@ -582,10 +593,12 @@ export function CardChoicePanel({
               data-testid="card-choice-submit"
             >
               <Check size={15} />
-              {readonlyPrivateLook
-                ? cardChoiceReadonlySubmitLabel(choice, t)
-                : (programInstallTrashInfo?.submitLabel ??
-                  cardChoiceSubmitLabel(choice, selected.length, t))}
+              {mixedIceReserve && selected.length === 0
+                ? actionPresentationText(locale, "choiceDeclineIceReservePrepare")
+                : readonlyPrivateLook
+                  ? cardChoiceReadonlySubmitLabel(choice, t)
+                  : (programInstallTrashInfo?.submitLabel ??
+                    cardChoiceSubmitLabel(choice, selected.length, t))}
             </button>
           </div>
         </footer>

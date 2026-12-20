@@ -3167,6 +3167,7 @@
       "ripAccessChooseTarget": "{source}: The Corp chooses an installed icebreaker for {amount, plural, one {# RIP counter} other {# RIP counters}}.",
       "ripAccessNoTargets": "{source}: No installed icebreakers; no RIP counters placed.",
       "iceReserve_preparation_opened": "{source}: Ice from Archives may be stored as face-up, inactive spare parts.",
+      "iceReserve_preparation_opened_hq_or_archives": "{source}: Up to {capacity} ice in total from HQ and/or Archives may be stored as face-up, inactive spare parts.",
       "iceReserve_preparation_declined": "{source}: No spare parts stored.",
       "iceReserve_score_prepared": "{source}: {target} stored face up as an inactive spare part.",
       "iceReserve_turn_opened": "{source}: A spare part may be installed at the start of the turn.",

@@ -3167,6 +3167,7 @@
       "ripAccessChooseTarget": "{source}: Die Korp wählt einen installierten Icebreaker für {amount} RIP-Marker.",
       "ripAccessNoTargets": "{source}: Keine installierten Icebreaker; keine RIP-Marker gelegt.",
       "iceReserve_preparation_opened": "{source}: ICE aus Archives können als offene, inaktive Ersatzteile eingelagert werden.",
+      "iceReserve_preparation_opened_hq_or_archives": "{source}: Insgesamt bis zu {capacity} ICE aus HQ und/oder dem Archiv können offen als inaktive Ersatzteile eingelagert werden.",
       "iceReserve_preparation_declined": "{source}: Keine Ersatzteile eingelagert.",
       "iceReserve_score_prepared": "{source}: {target} offen als inaktives Ersatzteil eingelagert.",
       "iceReserve_turn_opened": "{source}: Zu Zugbeginn kann ein Ersatzteil installiert werden.",

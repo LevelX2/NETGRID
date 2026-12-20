@@ -11,6 +11,8 @@ import type {
   VisibleChoiceRequest,
 } from "../../lib/presented-player-view";
 import type { AppLocale } from "../../i18n/locale";
+import { scoredIceReserveFixture, scoreReserve } from "../../../../packages/engine/src/test-fixtures/scored-ice-reserve-fixture";
+import { removeFromAllZones } from "../../../../packages/engine/src/game/state/zone-mutation";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
@@ -134,6 +136,46 @@ function renderChoice(
 describe("card choice context above the cards", () => {
   beforeEach(() => vi.stubGlobal("document", { body: {} }));
   afterEach(() => vi.unstubAllGlobals());
+
+  it.each([
+    ["de", de, "aus HQ", "aus dem Archiv", "Keine Ersatzteile einlagern"],
+    ["en", en, "from HQ", "from Archives", "Do not store any spare parts"],
+    ["fr", fr, "du QG", "des Archives", "Ne stocker aucune pièce de rechange"],
+  ] as const)(
+    "renders separate source captions for actual equal-name reserve ICE and allows empty decline in %s",
+    (locale, messages, hq, archives, decline) => {
+      for (const empty of [false, true]) {
+        const f = scoredIceReserveFixture();
+        if (empty) {
+          for (const card of Object.values(f.state.cardInstances)) {
+            if (card.definitionId === 1243 ||
+              (card.zone.zone !== "hq" && card.zone.zone !== "archives")) continue;
+            removeFromAllZones(f.state, card.instanceId);
+            f.state.corp.rd.push(card.instanceId);
+            card.zone = { side: "corp", zone: "rd" };
+          }
+        } else {
+          const id = f.targets[0]!;
+          removeFromAllZones(f.state, id);
+          f.state.corp.hq.push(id);
+          f.state.cardInstances[id]!.zone = { side: "corp", zone: "hq" };
+        }
+        const player = buildMatchPlayerOffer(getPlayerView(scoreReserve(f.state, f.source), "corp"));
+        expect(shouldUseCardChoicePanel(player.pendingChoice!)).toBe(true);
+        const markup = renderChoice(player.pendingChoice!, locale, messages, locale, player);
+        expect(markup).toContain(decline);
+        expect(markup).toMatch(/<button(?![^>]*disabled)[^>]*data-testid="card-choice-submit"/);
+        const captions = [...markup.matchAll(/data-testid="card-choice-ice-reserve-source">([^<]+)/g)].map((m) => m[1]);
+        if (empty) {
+          expect(player.pendingChoice!.maxSelections).toBe(0);
+          expect(captions).toHaveLength(0);
+        } else {
+          expect(captions.some((caption) => caption?.includes(hq))).toBe(true);
+          expect(captions.some((caption) => caption?.includes(archives))).toBe(true);
+        }
+      }
+    },
+  );
 
   it("shows the private stack and only enables legal hardware after committing to Material Sample", () => {
     const f = materialSampleFixture();

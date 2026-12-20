@@ -21,6 +21,7 @@ import {
 } from "@netgrid/shared";
 import {
   corpIceReserveRule,
+  corpIceReserveTargetZone,
   corpIceReserveTargets,
   reservedIceIds,
   prepareCorpIceReserve,
@@ -208,11 +209,22 @@ export function visibleCorpIceReserveQuote(
   return {
     ...frame,
     targets: routes.map(({ targetId, optionId, serverId }) => {
+      const sourceZone = scorePrepare
+        ? corpIceReserveTargetZone(state, targetId, rule.fromZone)
+        : undefined;
+      if (
+        scorePrepare &&
+        (!sourceZone ||
+          choice!.options.find((o) => o.id === optionId)?.metadata
+            ?.iceReserveSourceZone !== sourceZone)
+      )
+        throw Error("ice_reserve_quote_source_invalid");
       const binding = {
         targetId,
         serverId,
         targetDefinitionId: definitionFor(state, targetId).id,
         optionId,
+        ...(sourceZone ? { sourceZone } : {}),
       };
       const unknown = (
         reason: string,
