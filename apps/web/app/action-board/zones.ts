@@ -74,30 +74,31 @@ export function hostedOnDetailLabel(
   return `Gehostet auf: ${card.hostedOnLabel}`;
 }
 
+export type RigGroup = {
+  key: "program" | "hardware" | "resource" | "other";
+  cards: VisibleCard[];
+};
+
 export function groupRunnerRigCards(
   cards: VisibleCard[],
   options: { includeEmptyProgramGroup?: boolean } = {},
-): Array<{ key: string; label: string; cards: VisibleCard[] }> {
+): RigGroup[] {
   const topLevelCards = topLevelRigCards(cards);
-  const groups = [
+  const groups: RigGroup[] = [
     {
       key: "program",
-      label: "Programme",
       cards: topLevelCards.filter((card) => card.type === "program"),
     },
     {
       key: "hardware",
-      label: "Hardware",
       cards: topLevelCards.filter((card) => card.type === "hardware"),
     },
     {
       key: "resource",
-      label: "Ressourcen",
       cards: topLevelCards.filter((card) => card.type === "resource"),
     },
     {
       key: "other",
-      label: "Sonstiges",
       cards: topLevelCards.filter(
         (card) =>
           card.type !== "program" &&
@@ -152,7 +153,7 @@ export function runnerHostedCardsForHost(
 export function runnerRigMemorySummary(
   view: PlayerView,
   owner: "own" | "opponent",
-): { used: number; limit: number; text: string; ariaLabel: string } | null {
+): { used: number; limit: number; text: string } | null {
   const source = owner === "own" ? view.own : view.opponent;
   if (
     typeof source.memoryUsed !== "number" ||
@@ -163,7 +164,6 @@ export function runnerRigMemorySummary(
     used: source.memoryUsed,
     limit: source.memoryLimit,
     text: `${source.memoryUsed}/${source.memoryLimit}`,
-    ariaLabel: `MU ${source.memoryUsed} von ${source.memoryLimit}`,
   };
 }
 

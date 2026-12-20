@@ -27,18 +27,26 @@
   "IssueReport": {
     "title": "Signaler un bug",
     "close": "Fermer",
-    "privacy": "Les tickets GitHub sont publics. Omettez les noms, identifiants, liens et cartes cachées. Seuls votre texte et les versions affichées sont envoyés. Le serveur ajoute son numéro de build et l’heure.",
+    "area": "Rubrique · {name}",
+    "areas": {
+      "play": "Préparation de la partie",
+      "lobby": "Salon",
+      "game": "Partie en cours",
+      "games": "Parties publiques",
+      "catalog": "Catalogue de cartes",
+      "decks": "Éditeur de decks",
+      "recent": "Mes parties",
+      "options": "Options",
+      "account": "Profil"
+    },
+    "privacy": "Les tickets GitHub sont publics. Omettez les noms, identifiants, liens et cartes cachées. Votre texte, la rubrique et les versions affichées seront envoyés. Le serveur ajoute son numéro de build et l’heure.",
     "description": "Que s’est-il passé ?",
     "prompt": "Décrivez en au moins 10 caractères vos actions, le résultat attendu et le résultat observé.",
     "clock": "La partie et le chronomètre continuent. Les versions datent de l’ouverture de la fenêtre.",
-    "confirm": "Je souhaite publier ce texte et les versions sur GitHub.",
+    "confirm": "Je souhaite publier mon texte, la rubrique et les versions sur GitHub.",
     "sending": "Envoi en cours…",
     "publish": "Publier le ticket",
-    "copy": "Copier le résumé",
     "list": "Voir les tickets",
-    "open": "Ouvrir un ticket GitHub",
-    "copied": "Texte copié.",
-    "failed": "Échec de la copie. Sélectionnez le texte pour le copier.",
     "invalid": "Vérifiez les adresses, liens, identifiants et caractères spéciaux.",
     "limit": "Limite atteinte. Consultez les tickets existants et réessayez plus tard.",
     "unknown": "Publication non confirmée. Vérifiez les tickets existants avant de réessayer.",
@@ -263,6 +271,18 @@
       "diagnostics": "Diagnostic de l’IA sur cet appareil"
     },
     "aiPacing": {
+      "simulationControls": "Commandes de simulation",
+      "aiControls": "Commandes de l’IA",
+      "simulationSpeed": "Vitesse de simulation",
+      "pause": "Pause",
+      "resume": "Reprendre",
+      "aiStep": "Action de l’IA",
+      "resumeAi": "Relancer l’IA",
+      "hint": {
+        "manual": "En pause. Le dernier état de la partie reste visible.",
+        "paced": "La simulation marque une courte pause entre les actions de l’IA.",
+        "fast": "En mode rapide, les actions de l’IA restent affichées une par une."
+      },
       "title": "Vitesse de l’IA",
       "manual": "Pas à pas",
       "paced": "Avec pauses",
@@ -2097,6 +2117,54 @@
       "continue": "Continuer"
     },
     "access": {
+      "review": {
+        "rdReveal": "Cartes de R&D révélées",
+        "hqReveal": "Cartes du QG révélées",
+        "revealedHq": "Révélé depuis le QG",
+        "finishViewing": "Terminer",
+        "seen": "Compris",
+        "accessed": "{actor, select, you {Vous avez accédé} runner {Le Runner a accédé} other {La Corpo a accédé}} à {root, select, yes {une amélioration} other {une carte}} {location}.",
+        "rootTitle": "Racine – {server}",
+        "unknownServer": "un serveur",
+        "location": {
+          "root": "à la racine du serveur {server}",
+          "archives": "dans les Archives",
+          "hq": "dans le QG",
+          "rd": "dans la R&D",
+          "server": "dans {server}",
+          "remote": "dans le {server}"
+        },
+        "source": {
+          "hq": "Carte aléatoire du QG",
+          "rd": "Première carte de R&D",
+          "archives": "Carte des Archives",
+          "upgrade": "Amélioration installée dans le serveur {server}",
+          "root": "Carte installée à la racine du serveur {server}",
+          "remote": "Carte installée dans {server}",
+          "card": "Carte du serveur {server}"
+        },
+        "archivesDescription": "{actor, select, you {Vous avez révélé} runner {Le Runner a révélé} other {La Corpo a révélé}} {count, plural, one {une carte face cachée} other {# cartes face cachée}} dans les Archives.",
+        "status": {
+          "archive": "{count, plural, one {Cette carte est} other {Ces cartes sont}} maintenant face visible dans les Archives.",
+          "hq": "{count, plural, one {Ce projet a été révélé aux deux joueurs et reste visible} other {Ces projets ont été révélés aux deux joueurs et restent visibles}} jusqu’à la fermeture de cette fenêtre.",
+          "purge": "Vous pouvez installer et activer {ice, plural, one {une glace} other {# glaces}}. Effacez ensuite {count, plural, one {la carte restante} other {les # cartes restantes}}.",
+          "noIce": "Aucune glace trouvée. {count, plural, one {Cette carte a été effacée} other {Ces cartes ont été effacées}}.",
+          "first": "Révélez la première carte de R&D.",
+          "next": "{count, plural, one {# carte révélée} other {# cartes révélées}}. Révélez la carte suivante de R&D.",
+          "agenda": "Projet trouvé. Confirmez pour l’ajouter au QG et mélanger les cartes restantes dans la R&D.",
+          "noAgenda": "Aucun projet trouvé dans la R&D. Confirmez pour mélanger les cartes révélées dans la R&D.",
+          "empty": "La R&D est vide. Confirmez pour terminer la résolution de l’effet.",
+          "highlighter": "Accès supplémentaire à R&D {current} sur {total}. La Corpo a {count} pions Highlighter.",
+          "paid": "La Corpo a payé {amount, plural, one {# crédit} other {# crédits}} pour l’embuscade.",
+          "declined": "La Corpo n’a pas payé pour l’embuscade.",
+          "pending": "{own, select, yes {Vous décidez} other {La Corpo décide}} de payer ou non {price} pour l’embuscade.",
+          "damage": "L’accès a immédiatement infligé {amount} {type}. {own, select, yes {Vous avez été éliminé} other {Le Runner a été éliminé}}{before}. Le projet n’a donc pas pu être volé."
+        },
+        "gripBefore": ". Avant les dégâts, {own, select, yes {vous aviez} other {le Runner avait}} {count, plural, one {# carte} other {# cartes}} en main",
+        "price": "{amount, plural, one {# crédit} other {# crédits}}",
+        "damageGeneric": "dégâts",
+        "credits": "des crédits"
+      },
       "sourceDescription": {
         "hq_agendas": "{actor, select, you {Vous avez révélé} runner {Le Runner a révélé} other {La Corpo a révélé}} {count, plural, one {un projet} other {# projets}} du QG avec {source}.",
         "rd_cards": "{actor, select, you {Vous avez révélé} runner {Le Runner a révélé} other {La Corpo a révélé}} {count, plural, one {la première carte de R&D} other {les # premières cartes de R&D}} avec {source}.",
@@ -2109,9 +2177,9 @@
         "trashed": "{actor, select, you {Vous avez effacé} runner {Le Runner a effacé} other {La Corpo a effacé}} {card}.",
         "stolen": "{actor, select, you {Vous avez volé} runner {Le Runner a volé} other {La Corpo a volé}} le projet {card}."
       },
-      "archivesRevealed": "Des fiches d'archives dévoilées",
-      "confirmAgenda": "Confirmer l’agenda",
-      "hqAgendasRevealed": "Les agendas des HQ dévoilés",
+      "archivesRevealed": "Cartes des Archives révélées",
+      "confirmAgenda": "Confirmer le projet",
+      "hqAgendasRevealed": "Projets du QG révélés",
       "accessTo": "Accès à {server}",
       "archives": "Archives",
       "access": "Accès",
@@ -2369,6 +2437,12 @@
       "serverStatus": "Statut {server}"
     },
     "runnerZones": {
+      "groups": {
+        "program": "Programmes",
+        "hardware": "Matériel",
+        "resource": "Ressources",
+        "other": "Autres"
+      },
       "runnerZones": "Zones Runner",
       "grip": "Prise en main",
       "stack": "Pile",
@@ -2390,7 +2464,7 @@
       "emptyStack": "Aucune carte dans la pile.",
       "emptyHeap": "Aucune carte dans le tas.",
       "emptyRig": "Aucune carte dans le rig.",
-      "memoryAria": "MU {used} ou {limit}",
+      "memoryAria": "MU {used} sur {limit}",
       "reservePayment": "Réservez {ability} pour le prochain paiement éligible",
       "removePaymentReservation": "{ability} : supprimer la réservation"
     },
@@ -3121,7 +3195,7 @@
       "icebreakerStrengthAdded": "Bonus de force de {source} pour {card} : +{amount}.",
       "icebreakerStrengthEnded": "Le bonus de force de {source} pour {card} prend fin (−{amount}).",
       "redacted": "Un effet caché résolu.",
-      "creditsGained": "{subject} : vous avez obtenu {amount, plural, one {# crédit} other {# crédits}} grâce à {source}.",
+      "creditsGained": "{subject} : gain de {amount, plural, one {# crédit} other {# crédits}} grâce à {source}.",
       "hostedCreditsTaken": "{subject} : a reçu {amount, plural, one {# crédit} other {# crédits}} de {source}.",
       "allHostedCreditsTaken": "{subject} : a pris les {amount} {amount, select, 1 {crédit} other {crédits}} de {source} en totalité.",
       "hostedCreditsAdded": "{subject} : a placé {amount, plural, one {# crédit} other {# crédits}} sur {source}.",

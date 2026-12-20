@@ -176,6 +176,17 @@ export type ApiGameResultSummary = {
 
 export type ApiPlayerIdentityKind = "account" | "guest" | "ai";
 
+export type ApiIssueArea =
+  | "play"
+  | "lobby"
+  | "game"
+  | "games"
+  | "catalog"
+  | "decks"
+  | "recent"
+  | "options"
+  | "account";
+
 export type ApiAccountStatisticsOutcome = "win" | "loss" | "draw" | "abandoned";
 export type ApiAccountStatisticsFinishKind =
   | "regular"

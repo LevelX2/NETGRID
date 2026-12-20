@@ -1396,6 +1396,16 @@ describe("V1.2.3 Mechanic Unlock Card Release 1", () => {
     expect(karlState.runner.credits).toBe(creditsBeforeRun + 1);
     expect(karlState.eventLog.at(-1)?.publicPayload).toMatchObject({
       runnerCreditsAfter: karlState.runner.credits,
+      resolvedEffects: expect.arrayContaining([
+        expect.objectContaining({
+          kind: "gain_credits",
+          reason: "successful_run_end_credit_resource",
+          visibility: "public",
+          side: "runner",
+          sourceDefinitionId: 378,
+          amount: 1,
+        }),
+      ]),
     });
 
     let nevinyrralState = apply(

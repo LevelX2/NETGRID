@@ -15,6 +15,8 @@ import {
 } from "./deck-performance";
 import { performanceEnabled, storePerformance } from "./deck-performance-local";
 import { simulateAiGame } from "./product-simulation";
+import { observeEconomy } from "./deck-performance-economy";
+import type { GameEvent, LegalAction } from "@netgrid/shared";
 
 function turn(side: "runner" | "corp", serial: number): PerformanceTurn {
   return {
@@ -149,6 +151,41 @@ it("recognizes net income from Accounts Receivable outside the original comparis
     clicks: 1,
     throughput: 1,
   });
+});
+
+it("attributes only the bound successful-run payout to income, without adding an economy click", () => {
+  const before = createGame({ setupMode: "completed" });
+  const action = {
+    type: "decline_trash",
+    side: "runner",
+    costs: [],
+  } as unknown as LegalAction;
+  const receipt = {
+    effectId: "run-end-income-test",
+    kind: "gain_credits",
+    visibility: "public",
+    side: "runner",
+    reason: "successful_run_end_credit_resource",
+    sourceDefinitionId: 378,
+    amount: 1,
+  } as const;
+  const measure = (delta: number, withReceipt: boolean) => {
+    const after = structuredClone(before);
+    after.runner.credits += delta;
+    const event = {
+      publicPayload: withReceipt ? { resolvedEffects: [receipt] } : {},
+    } as unknown as GameEvent;
+    const row = {
+      runner: { net: 0, clicks: 0, unassigned: 0 },
+      corp: { net: 0, clicks: 0, unassigned: 0 },
+    };
+    observeEconomy(before, after, event, action, row, row);
+    return row.runner;
+  };
+  expect(measure(1, true)).toEqual({ net: 1, clicks: 0, unassigned: 0 });
+  expect(measure(2, true)).toEqual({ net: 1, clicks: 0, unassigned: 1 });
+  expect(measure(1, false)).toEqual({ net: 0, clicks: 0, unassigned: 1 });
+  expect(measure(-2, true)).toEqual({ net: 1, clicks: 0, unassigned: 0 });
 });
 
 it("keeps games idempotent and repeated seeds separate from independent samples", () => {

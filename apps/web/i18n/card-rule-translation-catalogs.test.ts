@@ -42,15 +42,18 @@ describe("card rule translation catalogs", () => {
         const id = card.catalogCardId;
         const definition = cardSpecDefinitionById(id);
         if (!definition) throw Error("Missing card definition " + id);
+        const { localizations } = card;
+        if (!localizations)
+          throw Error("Missing localizations for " + card.collectorNumber);
         for (const locale of ["de", "fr"] as const) {
           const label = card.collectorNumber + "/" + locale;
-          const translation = card.localizations?.[locale];
+          const translation = localizations[locale];
           const text = translation?.rulesText;
           if (!translation?.title.trim() || !text?.trim())
             throw Error("Missing " + label);
           expect(
             resolveCardDisplayText(id, card.title, card.text, locale, {
-              [id]: { title: card.title, localizations: card.localizations },
+              [id]: { title: card.title, localizations },
             }),
             label,
           ).toEqual({ title: translation.title, rulesText: text });
