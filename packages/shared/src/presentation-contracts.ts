@@ -37,6 +37,7 @@ export const API_USER_ERROR_CODES = [
   "deck_format_invalid",
   "join_runner_deck_missing",
   "leave_requires_joiner",
+  "lobby_host_offline",
   "lobby_not_available",
   "lobby_not_ready",
   "match_active",

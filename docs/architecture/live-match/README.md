@@ -114,6 +114,20 @@ diese kurzlebige Information nicht zuverlässig ab. Das gilt auch für Updates
 nach Chatnachrichten und Änderungen der Bereitschaft. Die Zuordnung läuft
 über die interne Seitenzuweisung, auch vor der öffentlichen Seitenauslosung.
 
+Verliert der Gastgeber einer Mensch-gegen-Mensch-Lobby vor dem Start seine
+WebSocket-Verbindung, speichert der Server die Rückkehrfrist von fünf Minuten
+als `hostReturnDeadline`. Er setzt die Bereitschaft des Gastgebers zurück und
+stoppt einen laufenden Countdown. Bis zur erneuten Verbindung fehlen offene
+Lobbys in beiden Spielelisten. Beitritte einschließlich PIN und privater
+Einladungen pausieren. Die Kontobindung unter „Meine Spiele“ bleibt erhalten.
+Erst die erfolgreiche WebSocket-Anmeldung des Gastgebers hebt die Pause auf.
+Ein ersetztes Fenster, der Mitspieler und Chatnachrichten ändern die Frist nicht.
+
+Bei Fristablauf prüft der Server den Lobbyzustand unter der Match-Sperre,
+beendet die Lobby mit `cancelled` und Grund `host_timeout`, widerruft ihre
+Zugänge und benachrichtigt den wartenden Spieler. Ein Neustart übernimmt
+bereits gespeicherte Fristen. Laufende Partien sind ausgenommen.
+
 Nach einem Transportabbruch öffnet der nächste Klick im sichtbaren Fenster
 oder die Rückkehr des Netzwerks den WebSocket der aktuellen Sitzung neu.
 Der Client wartet auf die Bestätigung und die aktuelle Sicht. Er wiederholt
@@ -122,6 +136,11 @@ keine Spielaktion. Bei einer Übernahme durch ein anderes Fenster
 oder einem absichtlichen Schließen entfällt dieser automatische Versuch.
 „Wieder verbinden“ verwendet in der Lobby und im Spiel die manuelle
 Sitzungswiederherstellung.
+
+Im Lobby- und Partiechat bestimmt der Server beim Senden den Anzeigenamen
+und die Identitätsart des Absenders. Die Oberfläche kennzeichnet Gäste
+in der gewählten Sprache mit „(Gast)“ und unterscheidet eigene und fremde
+Namen farblich. Eine spätere Platzbelegung ändert ältere Nachrichten nicht.
 
 ## Privater Chat während einer Partie
 

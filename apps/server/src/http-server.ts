@@ -288,6 +288,8 @@ export class NetgridRealtimeServer {
       payload: { kind: "message", matchId, side, message },
     });
   });
+  private readonly hostTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  private stopWatchingLobbies?: () => void;
   private readonly connections = new Map<string, Map<Side, Connection>>();
   private readonly chronicleCursors = new WeakMap<
     WebSocket,
@@ -322,7 +324,39 @@ export class NetgridRealtimeServer {
     private readonly updates?: UpdateChannel,
   ) {}
 
+  private scheduleHostTimeout(matchId: string, deadline?: string): void {
+    const current = this.hostTimers.get(matchId);
+    if (current) clearTimeout(current);
+    this.hostTimers.delete(matchId);
+    if (!deadline || !this.stopWatchingLobbies) return;
+    const timer = setTimeout(async () => {
+      if (this.hostTimers.get(matchId) !== timer) return;
+      if (this.service.hostReturnDelay(deadline) > 0) {
+        this.scheduleHostTimeout(matchId, deadline);
+        return;
+      }
+      this.hostTimers.delete(matchId);
+      try {
+        const result = await this.service.expireDisconnectedLobby(matchId);
+        if (result) this.broadcastLifecycle(result);
+      } catch (error) {
+        console.error("lobby_host_timeout_failed", matchId, error instanceof Error ? error.name : "unknown");
+      }
+    }, this.service.hostReturnDelay(deadline));
+    timer.unref();
+    this.hostTimers.set(matchId, timer);
+  }
+
   attach(server: Server): void {
+    this.stopWatchingLobbies = this.service.addPersistenceObserver(async ({ match }) => {
+      const { matchId, hostReturnDeadline } = match;
+      if (Boolean(hostReturnDeadline) !== this.hostTimers.has(matchId))
+        this.scheduleHostTimeout(matchId, hostReturnDeadline);
+    });
+    void this.service.listLobbyHostDeadlines().then((lobbies) => {
+      for (const { matchId, deadline } of lobbies)
+        this.scheduleHostTimeout(matchId, deadline);
+    });
     this.wss = new WebSocketServer({
       server,
       path: "/ws",
@@ -436,6 +470,10 @@ export class NetgridRealtimeServer {
   }
 
   close(): Promise<void> {
+    this.stopWatchingLobbies?.();
+    delete this.stopWatchingLobbies;
+    for (const timer of this.hostTimers.values()) clearTimeout(timer);
+    this.hostTimers.clear();
     if (this.sessionCheck) clearInterval(this.sessionCheck);
     return new Promise((resolve) => {
       if (this.updates?.held()) {
@@ -753,7 +791,7 @@ export class NetgridRealtimeServer {
       if (!this.chat.markRead(matchId, side, request.payload.through)) reject();
       return;
     }
-    const result = this.chat.append(request.payload, side, access.displayName);
+    const result = this.chat.append(request.payload, side, access);
     if (!result) return reject();
     const { message, peerMessage } = result;
     send(socket, {
@@ -822,6 +860,11 @@ export class NetgridRealtimeServer {
       return;
     }
 
+    if (socket.readyState !== WebSocket.OPEN) {
+      if (!this.connection(payload.matchId, payload.side))
+        await this.service.setConnected(payload.matchId, payload.side, payload.sessionToken, false);
+      return;
+    }
     const bySide =
       this.connections.get(payload.matchId) ?? new Map<Side, Connection>();
     const previous = bySide.get(payload.side);

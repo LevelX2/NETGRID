@@ -39,6 +39,7 @@ export const USER_ERROR_MESSAGE_KEYS = {
   deck_format_invalid: "deckFormatInvalid",
   join_runner_deck_missing: "joinDeckMissing",
   leave_requires_joiner: "leaveRequiresJoiner",
+  lobby_host_offline: "lobbyHostOffline",
   lobby_not_available: "lobbyNotAvailable",
   lobby_not_ready: "lobbyNotReady",
   match_active: "matchActive",

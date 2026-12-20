@@ -844,6 +844,25 @@ describe("shared HTTP and WebSocket view ordering", () => {
     expect(ui.common.setEntryTab).toHaveBeenCalledWith("play");
     expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.lobbyLeftInactive);
   });
+  it("explains a host timeout when returning the waiting player to setup", () => {
+    const ui = setup();
+    ui.sessionState.acceptView(
+      {
+        ...lobbyView(3),
+        matchStatus: "cancelled",
+        lifecycleResult: {
+          reason: "host_timeout",
+          status: "cancelled",
+          actorSide: session.side === "runner" ? "corp" : "runner",
+          occurredAt: "2026-12-01T00:05:00Z",
+        },
+      },
+      ui.sessionState.captureSession(),
+    );
+    ui.lifecycle.completeLobbyCancellation();
+    expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.lobbyHostTimedOut);
+    expect(ui.sessionRef.current).toBeNull();
+  });
   it("returns to setup when the lobby cancellation arrives only over the socket", async () => {
     const ui = setup();
     ui.sessionState.acceptView(lobbyView(2), ui.sessionState.captureSession());

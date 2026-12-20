@@ -386,7 +386,10 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       await loginStatisticsAdmin(host.page);
       const invite = await createHumanVsHumanLobby(host.page, "corp");
       await expect(host.page.getByTestId("renew-invitation")).toHaveCount(0);
+      await expect(host.page.getByTestId("start-lobby")).toContainText("Du: verbunden");
       await host.context.close();
+      await page.goto(invite);
+      await expect(page.getByText(/Der Gastgeber ist offline/)).toBeVisible();
       await loginStatisticsAdmin(fresh.page);
       const mine = fresh.page.getByRole("button", {
         name: "Meine Spiele",
@@ -440,13 +443,58 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       await mine.click();
       const ready = entries.filter({ hasText: "Startbereitschaft" });
       await expect(ready).toContainText("Joiner V107");
+      await fresh.page.goto("about:blank");
+      const pause = page.getByText(/Der Gastgeber ist offline/);
+      await expect(pause).toBeVisible();
+      await fresh.page.goto(BASE_URL);
+      await mine.click();
       await ready.getByRole("button", { name: "Zur Lobby" }).click();
+      await expect(pause).toHaveCount(0);
       await expect(fresh.page.getByTestId("ready-toggle")).toBeEnabled();
       await fresh.page.getByTestId("cancel-match").click();
       await expect(fresh.page.getByTestId("start-lobby")).toHaveCount(0);
     } finally {
       await fresh.context.close();
       await host.context.close();
+    }
+  });
+
+  test("Chatnamen unterscheiden Gast und Konto in Lobby und Partie", async ({
+    browser,
+    page,
+  }) => {
+    const joiner = await newContextPage(browser, "desktop");
+    try {
+      const invite = await createHumanVsHumanLobby(page, "runner");
+      await loginStatisticsAdmin(joiner.page);
+      await joinHumanVsHumanLobby(joiner.page, invite);
+
+      for (const inGame of [false, true]) {
+        if (inGame) await readyAndWaitForActive(page, joiner.page);
+        const input = inGame ? ".matchChatForm input" : ".lobbyChatInput input";
+        const log = inGame ? ".matchChatList" : ".lobbyChatMessages";
+        for (const player of [page, joiner.page]) {
+          if (inGame)
+            await player
+              .locator('[data-rail-title="chat"] button[aria-expanded]')
+              .click();
+          await player.locator(input).fill("Hallo");
+          await player.locator(input).press("Enter");
+        }
+        for (const player of [page, joiner.page]) {
+          const chat = player.locator(log);
+          const mine = chat.locator(".mine strong");
+          const theirs = chat.locator(".theirs strong");
+          await expect(player === page ? mine : theirs).toContainText("(Gast)");
+          await expect(player === page ? theirs : mine).toHaveText("Statistik Alpha");
+          const colors = await chat.locator("strong").evaluateAll((names) =>
+            names.map((name) => getComputedStyle(name).color),
+          );
+          expect(new Set(colors).size).toBe(2);
+        }
+      }
+    } finally {
+      await joiner.context.close();
     }
   });
 

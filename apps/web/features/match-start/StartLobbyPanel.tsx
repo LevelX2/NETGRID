@@ -1,4 +1,5 @@
 import { LobbyBadges } from "./LobbyControls";
+import { ChatAuthor } from "../account/ChatAuthor";
 import { PlayerPortrait } from "../account/PlayerPortrait";
 import {
   Check,
@@ -93,6 +94,7 @@ export function StartLobbyPanel({
 }) {
   const locale = useLocale();
   const t = useTranslations("MatchStart.lobby");
+  const noticeT = useTranslations("Notices");
   const terminalTitle = (
     status: string,
     winner: "runner" | "corp" | "draw" | undefined,
@@ -114,6 +116,7 @@ export function StartLobbyPanel({
     status: string,
     result: typeof lobby.lifecycleResult,
   ): string => {
+    if (result?.reason === "host_timeout") return noticeT("lobbyHostTimedOut");
     if (result?.reason) {
       return result.reason === "cancel"
         ? t("terminal.cancelledMessage")
@@ -208,6 +211,12 @@ export function StartLobbyPanel({
     const handle = window.setInterval(() => setCountdownNowMs(Date.now()), 120);
     return () => window.clearInterval(handle);
   }, [countdownActive, start?.countdownEndsAt]);
+  const hostNotice =
+    !isHost && lobby.hostReturnDeadline
+      ? t("hostReturn", {
+          time: formatLobbyTime(lobby.hostReturnDeadline, locale),
+        })
+      : null;
   if (collapsed && !terminal && !countdownActive) {
     return (
       <section
@@ -224,9 +233,10 @@ export function StartLobbyPanel({
           {accessT("expand")}
         </button>
         <strong role="status">
-          {canUseReadiness
-            ? accessT("joined", { name: opponent?.displayName ?? opponentName })
-            : t("waitingForOpponent")}
+          {hostNotice ??
+            (canUseReadiness
+              ? accessT("joined", { name: opponent?.displayName ?? opponentName })
+              : t("waitingForOpponent"))}
         </strong>
         {formatLabel && <span>{formatLabel}</span>}
         {reconnectButton}
@@ -335,6 +345,7 @@ export function StartLobbyPanel({
           )}
         </div>
       </div>
+      {hostNotice && <p role="status">{hostNotice}</p>}
       {canInvite && joinUrl ? (
         <div className="joinLinkRow">
           <input
@@ -475,10 +486,14 @@ export function StartLobbyPanel({
                     <p className="muted">{t("noMessages")}</p>
                   ) : null}
                   {start.chatMessages.map((message) => (
-                    <p key={message.id}>
-                      <strong>
-                        <bdi>{message.displayName}</bdi>
-                      </strong>
+                    <p
+                      key={message.id}
+                      className={message.side === lobby.side ? "mine" : "theirs"}
+                    >
+                      <ChatAuthor
+                        displayName={message.displayName}
+                        identityKind={message.identityKind}
+                      />
                       <time dateTime={message.sentAt}>
                         {formatLobbyTime(message.sentAt, locale)}
                       </time>

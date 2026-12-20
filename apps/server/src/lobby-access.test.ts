@@ -4,6 +4,7 @@ import {
   PRODUCT_DEFAULT_CORP_SNAPSHOT_ID,
 } from "@netgrid/runtime-data/product-default-decks";
 import { isLobbyOptions, isLobbyPin } from "@netgrid/shared";
+import { createNetgridHttpServer } from "./http-server";
 import { InMemoryMatchStorage, MultiplayerService } from "./multiplayer";
 
 const decks = {
@@ -24,8 +25,8 @@ function fixture() {
     storage,
     open,
     service: open(),
-    advance: () => {
-      now += 61000;
+    advance: (milliseconds = 61000) => {
+      now += milliseconds;
     },
   };
 }
@@ -59,6 +60,204 @@ describe("lobby access", () => {
       }),
     ).rejects.toThrow("invalid_lobby_options");
   });
+  it.each(["public", "pin"] as const)(
+    "pauses %s joins and preserves account access until the host socket returns",
+    async (access) => {
+      const { service, advance } = fixture();
+      const { matchId, hostSide, hostSessionToken } = await service.createMatch(
+        {
+          ...host,
+          identityKind: "account",
+          lobbyOptions: { access, tags: [] },
+          ...(access === "pin" ? { lobbyPin: "0042" } : {}),
+        },
+      );
+      const account = [{ matchId, participantSlot: "player_a" as const }];
+      await service.setConnected(matchId, hostSide, hostSessionToken, true);
+      await service.setConnected(matchId, hostSide, hostSessionToken, false);
+      expect(await service.listOpenMatches()).toEqual([]);
+      expect(await service.listPublicMatches()).toEqual([]);
+      expect(await service.listAccountActiveMatches(account)).toHaveLength(1);
+      expect(await service.getJoinInfo(matchId)).toMatchObject({
+        code: "lobby_host_offline",
+      });
+      if (access === "pin")
+        expect(await service.verifyLobbyPin(matchId, "0042")).toHaveProperty(
+          "error",
+        );
+      const input = access === "pin" ? { ...decks, lobbyPin: "0042" } : decks;
+      expect(await service.joinMatch(matchId, input)).toMatchObject({
+        error: { code: "lobby_host_offline" },
+      });
+      advance(299_999);
+      const back = await service.rejoinBoundAccountMatch(
+        matchId,
+        async () => "player_a",
+      );
+      if ("error" in back) throw new Error(back.error.code);
+      expect(await service.listPublicMatches()).toEqual([]);
+      await service.setConnected(matchId, back.side, back.sessionToken, true);
+      advance(1);
+      expect(await service.expireDisconnectedLobby(matchId)).toBeUndefined();
+      expect(await service.listPublicMatches()).toMatchObject([{ matchId }]);
+      expect(await service.listOpenMatches()).toMatchObject([{ matchId }]);
+      expect(await service.joinMatch(matchId, input)).toMatchObject({
+        matchId,
+      });
+    },
+  );
+
+  it("expires a disconnected private host on the original deadline after restart", async () => {
+    const { service, open, advance } = fixture();
+    const created = await service.createMatch({
+      ...host,
+      identityKind: "account",
+    });
+    const { matchId, hostSide, hostSessionToken } = created;
+    const token = new URL(created.joinUrl!).searchParams.get("joinToken")!;
+    await service.setConnected(matchId, hostSide, hostSessionToken, false);
+    expect(await service.joinMatch(matchId, { ...decks, token })).toMatchObject(
+      {
+        error: { code: "lobby_host_offline" },
+      },
+    );
+    expect(await service.getJoinInfo(matchId, "wrong")).toMatchObject({
+      code: "invalid_token",
+    });
+    advance(180_000);
+    const restarted = open();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const handle = createNetgridHttpServer(restarted);
+    try {
+      const broadcast = vi.spyOn(handle.realtime, "broadcastLifecycle");
+      await new Promise<void>((resolve) =>
+        handle.server.listen(0, "127.0.0.1", resolve),
+      );
+      advance(119_999);
+      await vi.advanceTimersByTimeAsync(119_999);
+      expect(await restarted.expireDisconnectedLobby(matchId)).toBeUndefined();
+      advance(1);
+      expect(
+        await restarted.setConnected(matchId, hostSide, hostSessionToken, true),
+      ).toHaveProperty("error");
+      expect(
+        await restarted.listAccountActiveMatches([
+          { matchId, participantSlot: "player_a" },
+        ]),
+      ).toEqual([]);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(broadcast).toHaveBeenCalledOnce();
+      expect(broadcast.mock.calls[0]?.[0]).toMatchObject({
+        actorPayload: {
+          matchStatus: "cancelled",
+          lifecycleResult: { reason: "host_timeout" },
+        },
+      });
+      expect(
+        await restarted.joinMatch(matchId, { ...decks, token }),
+      ).toMatchObject({
+        error: { code: "match_terminal" },
+      });
+      expect(
+        (await restarted.loadForTest(matchId))?.tokens.every(
+          (t) => t.revokedAt,
+        ),
+      ).toBe(true);
+    } finally {
+      vi.useRealTimers();
+      await handle.close();
+    }
+  });
+
+  it("stops a countdown on host loss and leaves a running match alone", async () => {
+    const { service, advance } = fixture();
+    const created = await service.createMatch({
+      ...host,
+      isPublic: true,
+      countdownSeconds: 3,
+    });
+    const { matchId, hostSide: side, hostSessionToken: sessionToken } = created;
+    const joined = await service.joinMatch(matchId, decks);
+    if ("error" in joined) throw new Error(joined.error.code);
+    const ready = { matchId, side, sessionToken, ready: true };
+    const connect = (online: boolean) =>
+      service.setConnected(matchId, side, sessionToken, online);
+    await connect(true);
+    await service.setLobbyReady(ready);
+    await service.setLobbyReady({
+      ...ready,
+      side: joined.side,
+      sessionToken: joined.sessionToken,
+    });
+    expect(await connect(false)).toMatchObject({
+      matchStatus: "ready_check",
+      startLobby: { hostReady: false, joinerReady: true },
+      hostReturnDeadline: expect.any(String),
+    });
+    advance(3_000);
+    expect((await service.activateLobbyCountdown(matchId)).ok).toBe(false);
+    await connect(true);
+    await service.setLobbyReady(ready);
+    advance(3_000);
+    expect((await service.activateLobbyCountdown(matchId)).ok).toBe(true);
+    expect(await connect(false)).toMatchObject({ matchStatus: "active" });
+    advance(300_000);
+    expect(await service.expireDisconnectedLobby(matchId)).toBeUndefined();
+    expect((await service.loadForTest(matchId))?.match.status).toBe("active");
+  });
+
+  it("withdraws host readiness and notifies the waiting player after five minutes", async () => {
+    const { service, advance } = fixture();
+    const created = await service.createMatch({ ...host, isPublic: true });
+    const { matchId, hostSide: side, hostSessionToken: sessionToken } = created;
+    const joined = await service.joinMatch(matchId, decks);
+    if ("error" in joined) throw new Error(joined.error.code);
+    const handle = createNetgridHttpServer(service);
+    await new Promise<void>((resolve) =>
+      handle.server.listen(0, "127.0.0.1", resolve),
+    );
+    try {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      const broadcast = vi.spyOn(handle.realtime, "broadcastLifecycle");
+      const hostReady = { matchId, side, sessionToken, ready: true };
+      const peer = {
+        matchId,
+        side: joined.side,
+        sessionToken: joined.sessionToken,
+      };
+      await service.setLobbyReady(hostReady);
+      await service.setConnected(matchId, side, sessionToken, false);
+      expect(
+        await service.setLobbyReady({ ...peer, ready: true }),
+      ).toMatchObject({
+        actorPayload: {
+          matchStatus: "ready_check",
+          startLobby: { hostReady: false, joinerReady: true },
+        },
+      });
+      advance(299_999);
+      await vi.advanceTimersByTimeAsync(299_999);
+      expect(broadcast).not.toHaveBeenCalled();
+      await service.sendLobbyChat({ ...peer, text: "Noch da?" });
+      advance(1);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(broadcast).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          opponentPayload: expect.objectContaining({
+            matchStatus: "cancelled",
+            side: joined.side,
+            lifecycleResult: expect.objectContaining({
+              reason: "host_timeout",
+            }),
+          }),
+        }),
+      );
+    } finally {
+      vi.useRealTimers();
+      await handle.close();
+    }
+  });
+
   it("lists public games and admits only one competing join", async () => {
     const { service } = fixture();
     const lobbyOptions = {
@@ -160,7 +359,9 @@ describe("lobby access", () => {
     expect(await reopened.getJoinInfo(matchId, original)).toMatchObject({
       code: "invalid_token",
     });
-    expect(await reopened.getJoinInfo(matchId, token)).toMatchObject({ matchId });
+    expect(await reopened.getJoinInfo(matchId, token)).toMatchObject({
+      matchId,
+    });
     expect(await reopened.cancelMatch(input)).toMatchObject({ ok: true });
     expect(await reopened.renewLobbyInvitation(input)).toHaveProperty("error");
   });

@@ -94,9 +94,11 @@ export function matchLifecycle({
     returnToMatchCreation();
     setNotice(
       noticeT(
-        view.lifecycleResult && view.lifecycleResult.actorSide !== view.side
-          ? "hostCancelledLobby"
-          : "lobbyCancelled",
+        view.lifecycleResult?.reason === "host_timeout"
+          ? "lobbyHostTimedOut"
+          : view.lifecycleResult && view.lifecycleResult.actorSide !== view.side
+            ? "hostCancelledLobby"
+            : "lobbyCancelled",
       ),
     );
     return view;
