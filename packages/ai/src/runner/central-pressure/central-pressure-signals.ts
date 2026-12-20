@@ -101,6 +101,7 @@ import {
   type DeferredPostBreakTrashRun,
 } from "./post-break-trash-preparation";
 import { runnerRepeatedFreeStopProbeEvidence } from "./central-probe-outcome";
+import { lastCentralBreakerConservationEvidence } from "./last-central-breaker-conservation";
 import { runnerImmediateExposedIceSafetyExit } from "../run-window/run-window-expose-viewing";
 import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
@@ -1596,6 +1597,19 @@ export function buildRunnerCentralPressureSignals({
                         "Bind the active scoring-Remote reserve before admitting Central information pressure.",
                     },
                   );
+                }
+                const scarceBreaker = lastCentralBreakerConservationEvidence(
+                  input,
+                  candidate,
+                  runTargets,
+                );
+                if (
+                  scarceBreaker &&
+                  !candidateTerminalAccess &&
+                  !terminalRemoteUnreachableCentralLastChance &&
+                  candidates.some(exactBasicLiquidCreditCandidate)
+                ) {
+                  return [[candidate.actionId, scarceBreaker] as const];
                 }
                 if (
                   !candidateTerminalAccess &&
