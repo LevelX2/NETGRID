@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Biofeedback",
         rulesText:
-          "Nur spielbar, wenn der Runner mindestens 2 Tags hat. Trashe bis zu 2 kybernetische Hardwarekarten. Verursache danach 2 unverhinderbaren Fleischschaden.",
+          "Spiele diese Karte nur, wenn der Runner mindestens 2 Tags hat. Trashe bis zu 2 kybernetische Hardwarekarten. Verursache danach 2 Fleischschaden. Dieser Schaden kann nicht verhindert werden.",
       },
       fr: {
         title: "Rétroaction biologique",

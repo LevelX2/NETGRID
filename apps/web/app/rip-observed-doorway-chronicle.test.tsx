@@ -32,7 +32,7 @@ const messages = { de, en, fr };
 const wording = [
   ["de", "Kein Icebreaker", "1 RIP-Marker auf"],
   ["en", "No icebreaker", "1 RIP counter on"],
-  ["fr", "aucun brise-glace", "1 marqueur RIP sur"],
+  ["fr", "aucun brise-glace", "1 pion RIP sur"],
 ] as const;
 it.each(
   [1131, 1132, 1135, 1137, 1129].flatMap((id) =>
@@ -106,8 +106,8 @@ const mutationWording = [
   ],
   [
     "fr",
-    "1 marqueur RIP placé sur",
-    "1 marqueur RIP retiré de",
+    "1 pion RIP placé sur",
+    "1 pion RIP retiré de",
     "1 au total",
     "reste : 0",
   ],

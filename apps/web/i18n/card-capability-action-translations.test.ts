@@ -90,6 +90,34 @@ describe("card capability action translations", () => {
     },
   );
 
+  it.each(["chrysalid-matrix", "repeat-intrusion-patterns"])(
+    "keeps static DE and FR action labels aligned with %s cards",
+    (setId) => {
+      const cards = listPublicCardViews().filter((card) =>
+        card.printings.some((printing) => printing.setId === setId),
+      );
+      let checked = 0;
+      for (const card of cards) {
+        for (const { capabilityKey } of card.capabilityText ?? []) {
+          const id = canonicalCapabilityId(card.cardDefinitionId, capabilityKey);
+          const catalogs = CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS;
+          // Structured offers generate their labels from the action payload.
+          if (!catalogs.de[id] && !catalogs.fr[id]) continue;
+          for (const locale of ["de", "fr"] as const) {
+            const label = card.localizations?.[locale]?.capabilityText?.find(
+              (entry) => entry.capabilityKey === capabilityKey,
+            )?.actionLabel;
+            const source = [card.title, capabilityKey, locale].join("/");
+            expect(label?.trim(), source).toBeTruthy();
+            expect(catalogs[locale][id], source).toBe(label);
+          }
+          checked++;
+        }
+      }
+      expect(checked).toBeGreaterThan(0);
+    },
+  );
+
   it("binds every authored German capability label to its canonical translation", () => {
     const differences: {
       card: string;
@@ -541,9 +569,9 @@ describe("card capability action translations", () => {
     },
     {
       cardId: 1183,
-      de: ["Basisverbindung 2 verwenden", "Verbindung um 1 erhöhen"],
+      de: ["Basis-Link 2 verwenden", "Link um 1 erhöhen"],
       en: ["Use base link 2", "Increase link by 1"],
-      fr: ["Utiliser le Link de base 2", "+1 Link"],
+      fr: ["Utiliser un Lien de base de 2", "Augmenter le Lien de 1"],
     },
   ])(
     "keeps card $cardId's published capabilities distinct in DE/EN/FR",

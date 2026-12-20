@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Ausgelagerte Mehrfachkompilierung",
         rulesText:
-          "Spiele diese Karte nur, wenn du die Installation und den Rez aller wie folgt gewählten Karten bezahlen kannst. Wähle im HQ bis zu fünf Kopien einer Karte, die gerezzt werden kann. Installiere und rezze dann diese Karten.",
+          "Wähle im HQ bis zu fünf Kopien derselben Karte, die gerezzt werden kann. Spiele diese Operation nur, wenn du für alle Kopien die Installations- und Rezkosten bezahlen kannst. Installiere und rezze alle gewählten Kopien.",
       },
     },
   },

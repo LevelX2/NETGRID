@@ -16,12 +16,12 @@ export const cardSpec = {
       de: {
         title: "Irrgarten der Verrenkungen",
         rulesText:
-          "→ Für diesen Run: +[1] je Bruch, solange ein Icebreaker einen RIP-Marker hat.\n\nNach Begegnung: je 1 RIP-Marker auf benutzte Icebreaker.\nRunner, 1 Aktion + [1]: 1 RIP-Marker entfernen.",
+          "→ Bis zum Ende des Runs kostet das Brechen jeder Subroutine [1] zusätzlich, solange ein Icebreaker einen RIP-Marker hat.\nNach der Begegnung erhält jeder hier eingesetzte Icebreaker 1 RIP-Marker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
       },
       fr: {
         title: "Dédale de contorsions",
         rulesText:
-          "→ Jusqu’à la fin du piratage : +[1] par neutralisation tant qu’un brise-glace porte un pion RIP.\n\nAprès la rencontre : 1 pion RIP par brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+          "→ Jusqu’à la fin du piratage, neutraliser une routine coûte [1] de plus tant qu’un brise-glace porte un pion RIP.\nAprès la rencontre, placez 1 pion RIP sur chaque brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
       },
     },
   },

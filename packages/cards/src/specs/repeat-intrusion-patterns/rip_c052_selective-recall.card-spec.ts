@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Selektiver Rückruf",
         rulesText:
-          "Nur spielbar, wenn der Runner getaggt ist. Erhalte 3 Punkte schlechte Publicity. Durchsuche seinen Stack und wähle eine Karte. Trashe alle installierten Kopien. Lege alle Kopien aus dem Stack in die Runner-Ablage. Danach mischt der Runner seinen Stack.",
+          "Spiele diese Karte nur, wenn der Runner getaggt ist. Erhalte 3 Punkte schlechte Publicity. Durchsuche seinen Stack und wähle eine Karte. Trashe alle installierten Kopien. Lege alle Kopien aus dem Stack in die Runner-Ablage. Danach mischt der Runner seinen Stack.",
       },
       fr: {
         title: "Rappel sélectif",

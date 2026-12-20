@@ -37,9 +37,9 @@ it.each([
   [
     "fr",
     fr,
-    "Dépenser un marqueur qualité",
-    "placé à l’activation",
-    "marqueur qualité dépensé",
+    "Dépenser un pion Qualité",
+    "placé lors du rez",
+    "pion Qualité dépensé",
     "remplacé au début du tour de la Corpo",
   ],
 ] as const)(

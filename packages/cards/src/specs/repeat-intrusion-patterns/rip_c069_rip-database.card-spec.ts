@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "RIP-Datenbank",
         rulesText:
-          "Alle RIP-ICE erhalten +1 Stärke.\nBei Zugriff auf diese gerezzte Node: 1 RIP-Marker auf einen installierten Icebreaker legen.\nRunner, 1 Aktion + [1]: 1 RIP-Marker entfernen.",
+          "Alle RIP-ICE erhalten +1 Stärke.\nGreift der Runner auf diese gerezzte Node zu, lege 1 RIP-Marker auf einen installierten Icebreaker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
       },
       fr: {
         title: "Base de données RIP",

@@ -26,7 +26,7 @@ export const cardSpec = {
       de: {
         title: "ESA-Qualitätsorganisation",
         rulesText:
-          "Lege beim Rezzen dieser Node einen Qualitätsmarker darauf. Verwendest du den Marker, ersetze ihn zu Beginn deines nächsten Zuges.\n\nQualitätsmarker: Erhalte [1].",
+          "Lege beim Rezzen dieser Node einen Qualitätsmarker darauf. Verwendest du den Marker, ersetze ihn zu Beginn deines nächsten Zuges.\n\nGib 1 Qualitätsmarker aus: Erhalte [1].",
         capabilityText: [
           {
             capabilityKey: qualityToCredit,
@@ -37,11 +37,11 @@ export const cardSpec = {
       fr: {
         title: "Organisation qualité ESA",
         rulesText:
-          "Placez un marqueur qualité sur ce nœud quand il est activé. Si vous utilisez ce marqueur, remplacez-le au début de votre prochain tour.\n\nMarqueur qualité : gagnez [1].",
+          "Lorsque vous rezzez ce Node, placez-y 1 pion Qualité. Si vous le dépensez, remplacez-le au début de votre prochain tour.\n\nDépensez 1 pion Qualité : Gagnez [1].",
         capabilityText: [
           {
             capabilityKey: qualityToCredit,
-            actionLabel: "Dépenser un marqueur qualité : gagner 1 crédit",
+            actionLabel: "Dépenser un pion Qualité : gagner 1 crédit",
           },
         ],
       },

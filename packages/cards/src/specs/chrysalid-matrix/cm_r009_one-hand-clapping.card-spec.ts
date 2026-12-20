@@ -16,12 +16,12 @@ export const cardSpec = {
       fr: {
         title: "Claquement d’une seule main",
         rulesText:
-          "2 crédits : neutralisez 1 routine d’une glace.\nÀ l’installation de « Claquement d’une seule main », placez-y 3 crédits de la banque.\nNe dépensez ces crédits que pour utiliser « Claquement d’une seule main ». Remplacez les crédits ainsi dépensés depuis la banque au début de votre prochain tour.\nN’utilisez que des crédits de sources Furtivité pour payer l’utilisation de ce programme.",
+          "2 crédits : Neutralisez une routine d’une glace.\nÀ l’installation de « Claquement d’une seule main », placez-y 3 crédits de la banque.\nNe dépensez ces crédits que pour utiliser « Claquement d’une seule main ». Remplacez les crédits ainsi dépensés depuis la banque au début de votre prochain tour.\nN’utilisez que des crédits de sources Furtivité pour payer l’utilisation de ce programme.",
       },
       de: {
         title: "Das Klatschen einer Hand",
         rulesText:
-          "2 Credits: Breche 1 ICE-Subroutine.\nBei der Installation: Lege 3 Credits aus der Bank darauf. Nutze sie nur für dieses Programm. Fülle verbrauchte Credits daraus zu Beginn deines nächsten Zuges aus der Bank nach.\nZahle nur aus Quellen mit Tarnung.",
+          "2 Credits: Brich eine ICE-Subroutine.\nLege bei der Installation 3 Credits aus der Bank auf dieses Programm. Nutze sie nur für dessen Einsatz. Ersetze ausgegebene Credits zu Beginn deines nächsten Zuges aus der Bank.\nBezahle den Einsatz nur mit Credits aus Quellen mit Tarnung.",
       },
     },
   },

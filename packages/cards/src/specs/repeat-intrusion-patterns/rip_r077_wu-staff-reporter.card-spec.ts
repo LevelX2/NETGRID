@@ -15,7 +15,7 @@ export const cardSpec = {
       de: {
         title: "Wu, Redaktionsreporter",
         rulesText:
-          "Sieh zu Zugbeginn pro Wu im Spiel eine der obersten Karten in F&E an. Lege sie in derselben Reihenfolge zurück. Danach darf die Korp [1] zahlen, um F&E zu mischen.\nDie Korp kann Wu für eine Aktion und [1] trashen.",
+          "Sieh dir zu Beginn deines Zuges für jedes Exemplar von Wu im Spiel eine Karte von oben aus F&E an. Lege die Karten in derselben Reihenfolge zurück. Danach darf die Korp [1] zahlen, um F&E zu mischen.\nDie Korp darf eine Aktion ausgeben und [1] zahlen, um Wu zu trashen.",
       },
       fr: {
         title: "Wu, journaliste de la rédaction",

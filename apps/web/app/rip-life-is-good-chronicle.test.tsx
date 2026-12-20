@@ -40,9 +40,9 @@ it.each([
     "fr",
     fr,
     "Mélanger la pile et regarder la carte du dessus",
-    "Mélanger la défausse",
+    "Mélanger le tas",
     "Pile mélangée",
-    "Défausse mélangée",
+    "Tas mélangé",
     "Carte vue en privé :",
   ],
 ] as const)(

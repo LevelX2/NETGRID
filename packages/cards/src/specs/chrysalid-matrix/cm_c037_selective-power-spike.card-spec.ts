@@ -16,12 +16,12 @@ export const cardSpec = {
       fr: {
         title: "Surtension ciblée",
         rulesText:
-          "Une fois par piratage, sans dépenser d’action, lorsque le Runner paie pour utiliser un brise-glace afin de neutraliser des routines : Trace X (deux fois la force de la glace). En cas de réussite, prévenez la première neutralisation. Réessayer coûte [4] de plus. Après la rencontre, si la Trace a réussi, renoncez à votre prochaine action et effacez cette glace. Cet effacement ne peut pas être prévenu.",
+          "Une fois par piratage, sans dépenser d’action, quand le Runner paie pour neutraliser des routines avec un brise-glace, lancez une Trace de force égale au double de celle de la glace. En cas de réussite, la première routine visée reste active. Retenter de la neutraliser coûte [4] de plus. Après la rencontre, si la Trace a réussi, renoncez à votre prochaine action et effacez cette glace. Cet effacement ne peut pas être prévenu.",
       },
       de: {
         title: "Gezielte Spannungsspitze",
         rulesText:
-          "Einmal pro Run, ohne Aktion, wenn der Runner für einen Bruch per Icebreaker zahlt. Trace X (doppelte ICE-Stärke). Bei Erfolg bleibt die erste betroffene Subroutine ungebrochen. Erneuter Versuch: [4] extra. Nach der Begegnung bei Trace-Erfolg nächste Aktion aufgeben und ICE unverhinderbar trashen.",
+          "Einmal pro Run ohne Aktion: Zahlt der Runner dafür, mit einem Icebreaker Subroutinen zu brechen, starte einen Trace mit doppelter ICE-Stärke. Bei Erfolg bleibt die erste ungebrochen. Ein neuer Versuch kostet [4] mehr. Bei Trace-Erfolg verzichte nach der Begegnung auf deine nächste Aktion und trashe das ICE unverhinderbar.",
       },
     },
   },

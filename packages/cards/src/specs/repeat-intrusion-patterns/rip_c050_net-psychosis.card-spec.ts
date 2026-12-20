@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Netzpsychose",
         rulesText:
-          "Nur spielen, wenn der Runner getaggt ist und im letzten Zug mindestens 2 Runs machte. Gib ihm 1 Netzpsychosemarker. Am Ende seines Zuges: Bei weniger Runs als Netzpsychosemarkern erleidet er 1 unverhinderbaren Fleischschaden. Für 1 Aktion darf er ein Programm trashen, um 1 Marker zu entfernen.",
+          "Spiele diese Karte nur, wenn der Runner getaggt ist und in seinem letzten Zug mindestens 2 Runs durchgeführt hat. Gib ihm 1 Netzpsychosemarker. Hat er in seinem Zug weniger Runs durchgeführt, als er Netzpsychosemarker hat, erleidet er am Zugende 1 unverhinderbaren Fleischschaden.\nRunner, 1 Aktion: Trashe ein Programm, um 1 Netzpsychosemarker zu entfernen.",
       },
       fr: {
         title: "Psychose réseau",

@@ -16,12 +16,12 @@ export const cardSpec = {
       fr: {
         title: "Messagerie vocale",
         rulesText:
-          "→ Si vous payez [1], au lieu de franchir Messagerie vocale, le Runner doit se déconnecter ou approcher la glace la plus extérieure d’un autre fort aléatoire. Le piratage cible ce fort. Sans glace, sa dernière glace est réputée franchie.\n→ Si vous payez [1], mettez fin au piratage.\n→ Mettez fin au piratage.\nAu rez, gagnez 1 point de Mauvaise publicité.",
+          "→ Si vous payez [1], au lieu de franchir Messagerie vocale, le Runner doit se déconnecter ou approcher la glace la plus extérieure d’un autre fort aléatoire. Le piratage cible ce fort. Si ce fort n’a pas de glace, le Runner est considéré comme ayant franchi sa dernière glace.\n→ Si vous payez [1], mettez fin au piratage.\n→ Mettez fin au piratage.\nAu rez, gagnez 1 point de Mauvaise publicité.",
       },
       de: {
         title: "Sprachbox",
         rulesText:
-          "→ Zahlst du [1], muss der Runner den Run abbrechen oder statt der Passage das äußerste ICE eines anderen zufälligen Forts ansteuern. Der Run gilt nun diesem Fort. Ohne ICE gilt dort das letzte ICE als passiert.\n→ Zahlst du [1], endet der Run.\n→ Beende den Run.\nBeim Rezzen erhältst du 1 Punkt schlechte Publicity.",
+          "→ Zahlst du [1], muss der Runner den Run abbrechen oder sich stattdessen dem äußersten ICE eines zufälligen anderen Forts nähern. Der Run zielt dann auf dieses Fort. Ohne ICE gilt dort das letzte ICE als passiert.\n→ Zahlst du [1], endet der Run.\n→ Beende den Run.\nBeim Rezzen erhältst du 1 Punkt schlechte Publicity.",
       },
     },
   },

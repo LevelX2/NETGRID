@@ -41,7 +41,7 @@ export const cardSpec = {
           },
         ],
         rulesText:
-          "A : Gagnez [5] si vous avez accédé à un projet ce tour-ci sans le marquer. Tant que cette interface est installée, vous pouvez accéder à un projet sans le marquer.",
+          "A : Gagnez [5] si vous avez accédé à un Agenda ce tour-ci sans le voler. Tant que ce matériel est installé, vous pouvez accéder à un Agenda sans le voler.",
       },
     },
   },

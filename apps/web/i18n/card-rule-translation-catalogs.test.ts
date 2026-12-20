@@ -5,6 +5,7 @@ import {
   createRuntimeCardsById,
 } from "@netgrid/catalog";
 import { resolveCardDisplayText } from "../features/cards/card-display-text";
+import { cardSpecDefinitionById } from "@netgrid/cards/engine";
 import additionalFr from "./card-rule-translations/additional.fr.json";
 import { describe, expect, it } from "vitest";
 
@@ -23,6 +24,114 @@ const expectedIds = {
 };
 
 describe("card rule translation catalogs", () => {
+  it.each([
+    ["repeat-intrusion-patterns", 154],
+    ["chrysalid-matrix", 74],
+  ] as const)(
+    "keeps %s actions, prices and separate printed subroutines clear in DE and FR",
+    (setId, count) => {
+      const cards = Object.values(createRuntimeCardsById()).filter(
+        (card) => card.setId === setId,
+      );
+      const costs = (text: string) =>
+        text
+          .replace(/\b(\d+) cr[eé]dits?\b/giu, "[$1]")
+          .match(/\[[^\]\n]+\]/gu) ?? [];
+      expect(cards).toHaveLength(count);
+      for (const card of cards) {
+        const id = card.catalogCardId;
+        const definition = cardSpecDefinitionById(id);
+        if (!definition) throw Error("Missing card definition " + id);
+        for (const locale of ["de", "fr"] as const) {
+          const label = card.collectorNumber + "/" + locale;
+          const translation = card.localizations?.[locale];
+          const text = translation?.rulesText;
+          if (!translation?.title.trim() || !text?.trim())
+            throw Error("Missing " + label);
+          expect(
+            resolveCardDisplayText(id, card.title, card.text, locale, {
+              [id]: { title: card.title, localizations: card.localizations },
+            }),
+            label,
+          ).toEqual({ title: translation.title, rulesText: text });
+          expect(costs(text), label).toEqual(costs(card.text));
+          const de = locale === "de";
+          // A quoted self-reference such as « Projet Metaframe » is a title.
+          const ruleTerms = text.replaceAll(
+            "« " + translation.title + " »",
+            "",
+          );
+          expect(ruleTerms, label).not.toMatch(
+            de
+              ? /(?:(?:^|→|\n)\s*Runende\b|\bKein Effekt im Archiv\b|\bBei Erfolg kein Zugriff\b|\bNur eine einzigartige Karte je Titel im Spiel\b|\bBei jedem Rez:|\bNebenfort\b|\bBruch\b|\bNach Begegnung\b|\bNetzschaden\b|\bBreche\b|Schalte .*Subroutine.* aus\b)/iu
+              : /(?:\bmarqueurs?\b|\bpions? d[’']avancement\b|\bLe Corps\b|\bprojet\b|\bsous-routines?\b|\bdétrui\w*|\bbrisez\b|\bpar neutralisation\b|\bQG\b)/iu,
+          );
+          if (/^When you score this agenda,/u.test(card.text) && de)
+            expect(text, label).toMatch(/^Wenn du diese Agenda wertest,/u);
+          if (/:\s*Break .*?subroutine/iu.test(card.text))
+            expect(text, label).toMatch(
+              de ? /Brich .*Subroutine/u : /Neutralisez .*routine/u,
+            );
+          const lines = text.split("\n").filter((line) => line.startsWith("→"));
+          const subs = definition.subroutines ?? [];
+          expect(lines, label).toHaveLength(subs.length);
+          subs.forEach((sub, index) => {
+            const line = lines[index]!;
+            if (
+              sub.type === "end_the_run" ||
+              sub.type === "end_the_run_if_runner_icebreaker_counter" ||
+              (sub.type === "do_damage" && sub.endRunAfterDamage)
+            )
+              expect(line, label).toMatch(
+                de ? /beende den Run/iu : /mettez fin au piratage/iu,
+              );
+            if (sub.type === "end_the_run_if_runner_icebreaker_counter")
+              expect(line, label).toMatch(
+                de
+                  ? /falls .*Icebreaker .*RIP-Marker/u
+                  : /si .*brise-glace .*pion RIP/u,
+              );
+            if (sub.type === "do_damage") {
+              expect(line, label).toMatch(de ? /Verursache/u : /Infligez/u);
+              if (sub.damagePerRunnerIcebreakerCounter === "rip")
+                expect(line, label).toMatch(
+                  de
+                    ? /pro RIP-Marker auf Icebreakern/u
+                    : /par pion RIP sur les brise-glaces/u,
+                );
+            }
+            if (sub.type === "set_run_rip_break_subroutine_cost_modifier") {
+              expect(line, label).toMatch(
+                de ? /Brechen jeder Subroutine/u : /neutraliser une routine/u,
+              );
+              expect(line, label).toMatch(
+                de ? /solange .*RIP-Marker/u : /tant qu.*pion RIP/u,
+              );
+            }
+          });
+        }
+      }
+    },
+  );
+
+  it("keeps the optional HQ permission and the cost per breaker use in Chrysalid Matrix", () => {
+    const cards = createRuntimeCardsById();
+    const vault = cards[1003]!.localizations;
+    expect(vault?.de?.rulesText).toMatch(
+      /Du darfst .*Operationen wie aus dem HQ spielen/u,
+    );
+    expect(vault?.fr?.rulesText).toMatch(
+      /Vous pouvez jouer .*opération .*dans le HQ/u,
+    );
+    const jest = cards[1040]!.localizations;
+    expect(jest?.de?.rulesText).toMatch(
+      /Jeder Einsatz .*einer oder mehrerer Subroutinen .*kostet zusätzlich \[X\]/u,
+    );
+    expect(jest?.fr?.rulesText).toMatch(
+      /Chaque utilisation .*une ou plusieurs routines .*coûte \[X\] de plus/u,
+    );
+  });
+
   it("accepts an explicitly bound localized self-reference while rejecting unrelated names", () => {
     const source = {
       definitionId: 104,

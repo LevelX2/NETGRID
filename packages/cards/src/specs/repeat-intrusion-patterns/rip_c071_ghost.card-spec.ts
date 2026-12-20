@@ -18,12 +18,12 @@ export const cardSpec = {
       de: {
         title: "Geist",
         rulesText:
-          "Greift der Runner auf den gerezzten Geist zu, trasht die Korp ein installiertes Programm mit RIP-Marker.",
+          "Greift der Runner auf den gerezzten Geist zu, trashe ein installiertes Programm mit einem RIP-Marker.",
       },
       fr: {
         title: "Fantôme",
         rulesText:
-          "Si le Runner accède à Fantôme alors que cette Extension est rezzée, la Corpo efface un programme installé portant un pion RIP.",
+          "Si le Runner accède à Fantôme alors que cette Extension est rezzée, effacez un programme installé portant un pion RIP.",
       },
     },
   },

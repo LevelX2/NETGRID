@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Bug insidieux",
         rulesText:
-          "Chaque fois que vous franchissez une glace inactive, placez un marqueur Bug dessus. La Corpo ne peut pas activer une glace portant au moins 2 marqueurs Bug.\n\nLa Corpo peut retirer tous les marqueurs Virus en renonçant à ses trois prochaines actions.",
+          "Chaque fois que vous franchissez une glace non rezzée, placez-y 1 pion Bug. La Corpo ne peut pas rezzer une glace portant au moins 2 pions Bug.\n\nLa Corpo peut retirer tous les pions Virus en renonçant à ses trois prochaines actions.",
       },
     },
   },

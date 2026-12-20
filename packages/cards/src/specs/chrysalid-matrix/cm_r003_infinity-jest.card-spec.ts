@@ -16,12 +16,12 @@ export const cardSpec = {
       fr: {
         title: "Farce à l’infini",
         rulesText:
-          "Chaque glace que vous rencontrez a −2 en force pendant la rencontre. Vous ne pouvez jamais effacer de cartes de la Corpo, même si un effet permet d’effacer des cartes normalement ineffaçables. Chaque utilisation d’une routine d’un brise-glace pour neutraliser une ou plusieurs routines d’une même glace coûte [X] de plus. Comptez les titres distincts de vos brise-glaces installés. Pour 1 titre, X = 2 ; pour 2 titres, X = 1 ; sinon, X = 0.",
+          "Chaque glace que vous rencontrez a −2 en force pendant la rencontre. Vous ne pouvez jamais effacer de cartes de la Corpo, même si un effet permet d’effacer des cartes normalement ineffaçables. Chaque utilisation d’une routine d’un brise-glace pour neutraliser une ou plusieurs routines d’une même glace coûte [X] de plus. Comptez les titres distincts de vos brise-glaces installés. Avec un seul titre, X vaut 2. Avec deux titres, X vaut 1. Sinon, X vaut 0.",
       },
       de: {
         title: "Unendlicher Spaß",
         rulesText:
-          "Begegnetes ICE hat −2 Stärke. Du darfst nie Korp-Karten trashen, auch wenn ein Effekt es sonst ausdrücklich erlaubt. Jede Icebreaker-Subroutine, die eine oder mehrere Subroutinen eines ICE bricht, kostet zusätzlich [X]. Bei 1 bzw. 2 verschiedenen installierten Icebreaker-Namen ist X = 2 bzw. 1, sonst 0.",
+          "Jedes ICE hat während der Begegnung −2 Stärke. Du darfst nie Korp-Karten trashen, selbst wenn ein Effekt es erlaubt. Jeder Einsatz eines Icebreakers zum Brechen einer oder mehrerer Subroutinen eines ICE kostet zusätzlich [X]. Zähle die verschiedenen Titel deiner installierten Icebreaker. Bei einem Titel ist X = 2, bei zwei Titeln X = 1, sonst X = 0.",
       },
     },
   },

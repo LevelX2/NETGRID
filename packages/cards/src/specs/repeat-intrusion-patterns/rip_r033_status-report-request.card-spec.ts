@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Demande de rapport d’état",
         rulesText:
-          "Piratez le QG. Si le piratage réussit, n’accédez à aucune carte. Réduisez à la place de 2 la force de toutes les glaces protégeant la R&D jusqu’à la fin du tour.",
+          "Effectuez un piratage contre le HQ. S’il réussit, n’accédez à aucune carte. À la place, réduisez de 2 la force de toutes les glaces protégeant la R&D jusqu’à la fin du tour.",
       },
     },
   },

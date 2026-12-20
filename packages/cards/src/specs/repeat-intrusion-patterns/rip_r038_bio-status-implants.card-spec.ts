@@ -18,7 +18,7 @@ export const cardSpec = {
         capabilityText: [
           {
             capabilityKey: capabilityKey("trash_to_draw"),
-            actionLabel: "Für 2 Karten zerstören",
+            actionLabel: "Diese Karte trashen, um 2 Karten zu ziehen",
           },
         ],
       },

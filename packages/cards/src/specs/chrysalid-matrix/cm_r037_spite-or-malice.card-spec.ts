@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Trotz oder Tücke?",
         rulesText:
-          "Führe einen Run durch. Bei Erfolg kein Zugriff. Stattdessen darfst du für [X] X Marker von einem gerezzten ICE am Fort entfernen oder beliebig viele Entwicklungsmarker von einer Karte im Fort auf eine andere installierte, entwickelbare Karte nach Wahl der Korp verschieben. Fehlt ein solches Ziel, darfst du für zweimal [X] X Entwicklungsmarker von der ersten Karte entfernen.",
+          "Führe einen Run durch. Greife bei Erfolg auf keine Karten zu. Du darfst für [X] X Marker von einem gerezzten ICE am Fort entfernen oder beliebig viele Entwicklungsmarker von einer Karte im Fort auf eine andere installierte, entwickelbare Karte nach Wahl der Korp verschieben. Fehlt ein Ziel, darfst du für zweimal [X] X Entwicklungsmarker von der ersten Karte entfernen.",
       },
     },
   },

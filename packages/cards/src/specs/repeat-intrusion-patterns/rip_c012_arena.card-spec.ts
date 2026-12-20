@@ -15,7 +15,7 @@ export const cardSpec = {
       de: {
         title: "Arena",
         rulesText:
-          "→ Beende den Run.\nZeige bei der Begegnung die oberste Karte von F&E. Ist es ICE, trashe Arena und ersetze sie durch dieses ICE, kostenlos gerezzt. Sonst bleibt die Karte offen oben auf F&E.",
+          "→ Beende den Run.\nDecke bei der Begegnung die oberste Karte von F&E auf. Ist es ein ICE, trashe Arena, ersetze sie durch dieses ICE und rezze es kostenlos. Andernfalls bleibt die Karte offen oben auf F&E.",
       },
       fr: {
         title: "Arène",

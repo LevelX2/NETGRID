@@ -33,9 +33,9 @@ it.each([
   [
     "fr",
     fr,
-    "Détruire le projet qui ne peut pas être marqué",
+    "Effacer l’Agenda impossible à voler",
     "Invalidator", // The French UI displays the selected English card face.
-    "Projet qui ne pouvait pas être marqué détruit gratuitement",
+    "Agenda impossible à voler effacé gratuitement",
   ],
 ] as const)(
   "shows the current offer and actual trash, not a voluntary decline, in %s",
