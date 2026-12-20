@@ -40,7 +40,7 @@ function mean(rows: Measurement[], key: "economy" | "throughput" | "flow") {
     .map((r) => r[key])
     .filter((n): n is number => Number.isFinite(n));
   return values.length
-    ? round(values.reduce((a, b) => a + b, 0) / values.length)
+    ? values.reduce((a, b) => a + b, 0) / values.length
     : null;
 }
 
@@ -52,17 +52,21 @@ function medianStart(rows: Measurement[]) {
   return Number.isFinite(mid) ? mid : null;
 }
 
-export function summarize(rows: Measurement[]) {
+export function summarize(rows: Measurement[], rounded = true) {
+  const display = (value: number | null) =>
+    rounded && value !== null ? round(value) : value;
   const total = (key: "points" | "turns") =>
     rows.reduce((n, r) => n + r[key], 0);
   return {
     games: rows.length,
     opponents: new Set(rows.map((r) => r.opponent_list_hash)).size,
-    economy: mean(rows, "economy"),
-    throughput: mean(rows, "throughput"),
+    economy: display(mean(rows, "economy")),
+    throughput: display(mean(rows, "throughput")),
     tempo: medianStart(rows),
-    flow: mean(rows, "flow"),
-    effectiveness: round((10 * total("points")) / total("turns")),
+    flow: display(mean(rows, "flow")),
+    effectiveness: rounded
+      ? round((10 * total("points")) / total("turns"))
+      : (10 * total("points")) / total("turns"),
     missingEconomy: rows.filter((r) => r.economy === null).length,
     missingFlow: rows.filter((r) => r.flow === null).length,
     neverStarted: rows.filter((r) => r.tempo === null).length,

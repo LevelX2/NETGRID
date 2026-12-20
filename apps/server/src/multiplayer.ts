@@ -1,3 +1,6 @@
+import { performanceListHash } from "@netgrid/ai/deck-performance";
+import type { MatchDeckPerformanceBinding } from "./deck-performance-reader";
+import type { captureDeckVersions } from "./deck-performance";
 import type { LobbyOptions } from "@netgrid/shared";
 import {
   createLobbyAccess,
@@ -778,6 +781,9 @@ export type MultiplayerStorage = {
   ): Promise<StoredMatch | undefined>;
   saveActionDelta?(record: StoredMatch): Promise<void>;
   loadForConnection?(matchId: string): Promise<StoredMatch | undefined>;
+  loadPerformanceDeckVersions?(
+    matchId: string,
+  ): ReturnType<typeof captureDeckVersions> | undefined;
   saveCardOrders?(record: StoredMatch): Promise<void>;
   saveConnection?(
     record: StoredMatch,
@@ -5236,6 +5242,80 @@ export class MultiplayerService {
     return { ok: true, replay };
   }
 
+  async loadMatchDeckPerformanceBinding(
+    matchId: string,
+    side: Side,
+    access: ReplayAccessInput,
+  ): Promise<MatchDeckPerformanceBinding | undefined> {
+    const record = this.storage.loadForConnection
+      ? await this.storage.loadForConnection(matchId)
+      : await this.mustLoad(matchId, { includeStateSnapshots: false });
+    if (
+      !record?.gameState ||
+      !isCompletedGameStatus(record.match.status) ||
+      !this.canReadCompletedMatch(record, access)
+    )
+      return undefined;
+
+    const { match, gameState, resultSnapshot: result } = record;
+    if (
+      !result ||
+      match.matchId !== matchId ||
+      gameState.matchId !== matchId ||
+      result.matchId !== matchId ||
+      result.matchStatus !== match.status ||
+      result.finalStateHash !== hashState(gameState)
+    )
+      return undefined;
+    const controller = this.isAiSide(record, side) ? "ai" : "human";
+    const slot = match.deckSetup.assignment?.[`${side}Player`];
+    const snapshot = slot
+      ? record.privateDeckSnapshots?.participants[slot][side]
+      : undefined;
+    if (
+      !snapshot ||
+      snapshot.side !== side ||
+      match.deckSetup[`${side}SnapshotId`] !== snapshot.deckSnapshotId ||
+      gameState.deckMetadata?.[side].deckHash !== snapshot.deckHash
+    )
+      return { controller };
+    const id = snapshot.sourceDeckId;
+    const listHash = performanceListHash(snapshot);
+    const origin = this.storage.loadPerformanceDeckVersions?.(matchId)?.[side];
+    if (origin && (origin.id !== id || origin.listHash !== listHash))
+      return { controller };
+
+    return {
+      controller,
+      game: {
+        matchId,
+        seed: gameState.seed,
+        finalHash: result.finalStateHash,
+        status: match.status === "finished" ? "finished" : "interrupted",
+        side,
+        id,
+        listHash,
+        version: origin?.version ?? snapshot.deckVersion,
+        snapshot: snapshot.deckSnapshotId,
+        deckHash: snapshot.deckHash,
+      },
+    };
+  }
+
+  private canReadCompletedMatch(
+    record: StoredMatch,
+    access: ReplayAccessInput,
+  ) {
+    return (
+      record.match.isPublic ||
+      !!(
+        access.side &&
+        access.sessionToken &&
+        this.authenticateForRecreate(record, access.side, access.sessionToken)
+      )
+    );
+  }
+
   async loadReplayView(
     matchId: string,
     perspective: ReplayPerspective,
@@ -5254,21 +5334,11 @@ export class MultiplayerService {
         error: safeError("not_found", "Dieses Replay ist nicht verfügbar."),
       };
     }
-    if (!record.match.isPublic) {
-      const session =
-        access.side && access.sessionToken
-          ? this.authenticateForRecreate(
-              record,
-              access.side,
-              access.sessionToken,
-            )
-          : undefined;
-      if (!session) {
-        return {
-          ok: false,
-          error: safeError("not_found", "Dieses Replay ist nicht verfügbar."),
-        };
-      }
+    if (!this.canReadCompletedMatch(record, access)) {
+      return {
+        ok: false,
+        error: safeError("not_found", "Dieses Replay ist nicht verfügbar."),
+      };
     }
     return this.loadReplayDiagnostics(matchId, perspective);
   }

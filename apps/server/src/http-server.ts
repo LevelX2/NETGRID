@@ -8,6 +8,7 @@ import { releasePerformanceDatabasePath } from "./deck-performance";
 import {
   resolvePerformanceDeck,
   readDeckPerformance,
+  readMatchDeckPerformance,
 } from "./deck-performance-reader";
 import { InvalidLobbyOptions } from "./lobby-access";
 import { MatchChat, validChatRequest } from "./match-chat";
@@ -4689,6 +4690,56 @@ async function routeHttp(
         replays: await service.listPublicReplayIndex(),
       });
       return;
+    }
+
+    const matchDeckPerformanceRoute =
+      /^\/api\/matches\/([^/]+)\/deck-performance$/.exec(url.pathname);
+    if (matchDeckPerformanceRoute && request.method === "GET") {
+      response.setHeader("cache-control", "private, no-store");
+      if (
+        !checkRateLimit(
+          response,
+          rateLimiter,
+          "token_probe",
+          request,
+          deploymentConfig,
+          `match-deck-performance:${matchDeckPerformanceRoute[1]}`,
+        )
+      )
+        return;
+      const deckSide = url.searchParams.get("deckSide");
+      const side = url.searchParams.get("side");
+      if (deckSide !== "runner" && deckSide !== "corp")
+        return sendJson(response, 400, { error: { code: "bad_request" } });
+      const sessionToken = bearerToken(request);
+      try {
+        const binding = await service.loadMatchDeckPerformanceBinding(
+          decodeURIComponent(matchDeckPerformanceRoute[1] ?? ""),
+          deckSide,
+          {
+            ...(side === "runner" || side === "corp" ? { side } : {}),
+            ...(sessionToken ? { sessionToken } : {}),
+          },
+        );
+        if (!binding)
+          return sendJson(response, 404, { error: { code: "not_found" } });
+        const path =
+          deploymentConfig.profile === "local" &&
+          process.env.NETGRID_RUNTIME_PROFILE !== "release"
+            ? localPerformanceDatabasePath()
+            : releasePerformanceDatabasePath(
+                resolveConfiguredMatchSqlitePath(),
+              );
+        return sendJson(response, 200, readMatchDeckPerformance(path, binding));
+      } catch (error) {
+        reportPerformanceFailure(error);
+        return sendJson(response, 503, {
+          error: {
+            code: "deck_performance_unavailable",
+            message: "Deckmessungen konnten nicht gelesen werden.",
+          },
+        });
+      }
     }
 
     const replayRoute =
