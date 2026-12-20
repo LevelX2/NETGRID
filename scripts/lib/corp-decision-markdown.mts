@@ -718,6 +718,91 @@ function showSearchEndings(d: D, lines: string[]) {
   );
 }
 
+function showLinear(d: D, lines: string[]) {
+  if (!d.linear) return;
+  const { basic, separate } = d.linear;
+  if (!basic.rows) {
+    const reasons = {
+      single: "Kein zweiter Weg",
+      outside_scope: "Mindestens ein Weg benötigt andere Merkmale",
+      missing_outlook: "Keine vollständige Stellungsrechnung",
+      limited: "Suchbudget erreicht",
+      terminal: "Partieende gesondert beurteilen",
+      incomplete: "Mindestens ein Ende ist offen",
+      missing_horizon: "Zeitfenster oder Pflichtzug fehlt",
+    };
+    lines.push(
+      "",
+      "Linearer Entwurf bleibt offen · " + reasons[basic.reason] + ".",
+    );
+    return;
+  }
+  const format = (n: number) =>
+    n.toLocaleString("de-DE", { maximumFractionDigits: 4 });
+  const group = (ids: number[]) => ids.map((i) => "#" + i).join(", ");
+  const timing = {
+    win_next: "Sieg im nächsten Zug möglich",
+    win_second: "Sieg im übernächsten Zug möglich",
+    next: "Nächster Zug",
+    second: "Übernächster Zug",
+    none: "Kein Fenster",
+  };
+  lines.push(
+    "",
+    "**Linearer Entwurf · feste Zugenden**",
+    "",
+    (basic.origin
+      ? "Die Beiträge sind Veränderungen gegenüber der gemeinsamen Ausgangslage."
+      : "Die Ausgangslage ist unvollständig. Die Spalten zeigen nur die Werte am Zugende.") +
+      " Die erste Rechnung berücksichtigt den gemeinsamen Rez-Preis ohne weiteres Sparziel. Die tatsächlich gewählte Folge bleibt unverändert.",
+    "",
+    "| Weg | Früheste Wertung oder Siegfenster | Gewertet | Zeit | Mögliche Punkte | Exposition | Siegzugriff | Geld | Klicks | Überhang | Summe |",
+    "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ...basic.rows.map(
+      ({ index, kind, components: c, total }) =>
+        "| #" +
+        index +
+        " | " +
+        timing[kind] +
+        " | " +
+        [
+          c.scored,
+          c.timing,
+          c.potential,
+          c.exposure,
+          c.threat,
+          c.liquidity,
+          c.clicks,
+          c.overload,
+          total,
+        ]
+          .map(format)
+          .join(" | ") +
+        " |",
+    ),
+    "",
+    "Vorn im Entwurf · " +
+      group(basic.leaders) +
+      ". Ausgeführt wurde #" +
+      d.selected +
+      ".",
+  );
+  if (separate?.rows)
+    lines.push(
+      "",
+      "Falls das strategische Ziel von " +
+        separate.extra +
+        (separate.extra === 1 ? " Credit" : " Credits") +
+        " vollständig zusätzlich zum Rez-Preis gilt, ändert sich nur der Geldbeitrag. Gesamtergebnisse · " +
+        separate.rows
+          .map((r) => "#" + r.index + " mit " + format(r.total))
+          .join(", ") +
+        ". Vorn · " +
+        group(separate.leaders) +
+        ".",
+    );
+}
+
 function showReserve(d: D, lines: string[]) {
   const r = d.reserve;
   if (!r || new Set(r.rows.map((o) => o.gap)).size === 1) return;
@@ -1116,6 +1201,7 @@ function details(w: W, hand?: HandReview, development?: DevelopmentReview) {
   if (d) {
     showSearchEndings(d, lines);
     showReserve(d, lines);
+    showLinear(d, lines);
   }
   if (w.observation.projectedIce.length) {
     lines.push(

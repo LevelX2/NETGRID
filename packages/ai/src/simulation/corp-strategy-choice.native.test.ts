@@ -1632,10 +1632,28 @@ describe("Corp strategic offer comparison before commitment", () => {
       expect(
         windows.some((w) => w.decision?.options.some((o) => o.contributions)),
       ).toBe(true);
+      expect(windows.some((w) => w.decision?.linear?.basic.rows)).toBe(true);
       for (const w of windows) {
         const d = w.decision;
         if (!d) continue;
         expect(d.origins).toHaveLength(10);
+        if (!d.evaluated) expect(d.linear).toBeNull();
+        const draft = d.linear?.basic;
+        if (draft?.rows) {
+          expect(d.open).toEqual([]);
+          expect(draft.rows).toHaveLength(d.options.length);
+          for (const row of draft.rows) {
+            const option = d.options[row.index]!;
+            expect(option.after!.window).toBe("measured");
+            const before = draft.origin ? option.before!.free : 0;
+            expect(row.components.liquidity).toBe(
+              Math.min(2, option.after!.free) - Math.min(2, before),
+            );
+            expect(
+              Object.values(row.components).reduce((a, b) => a + b, 0),
+            ).toBe(row.total);
+          }
+        }
         for (const p of w.observation.previews) {
           expect(p.followUps.length).toEqual(p.path.length - 1);
           expect(d.options[p.option]).toBeDefined();

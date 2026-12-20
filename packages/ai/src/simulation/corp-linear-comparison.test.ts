@@ -1,0 +1,143 @@
+import { expect, it } from "vitest";
+import { compareLinearEndings } from "./corp-linear-comparison";
+
+type Offer = Parameters<typeof compareLinearEndings>[1][number];
+type Board = NonNullable<Offer["outlook"]>["after"];
+
+// Arithmetic tests on already projected facts. The native simulation
+// separately verifies binding to an executed, replayed decision.
+const base: Board = {
+  points: 0,
+  runnerPoints: 0,
+  cash: 9,
+  free: 5,
+  clicks: 0,
+  agendas: 0,
+  progress: 0,
+  nextTurn: 0,
+  secondTurn: 0,
+  horizon: { draws: 33, nextPoints: 0, secondPoints: 0 },
+  futureBudget: true,
+  ice: 9,
+  activeIce: 5,
+  pressureHQ: 1,
+  overload: 0,
+  attack: {
+    hq: 0,
+    rd: 0,
+    remote: 0,
+    rez: 4,
+    exposure: 0,
+    maximum: 0,
+    terminal: false,
+  },
+  window: "measured",
+};
+function offer(after: Partial<Board>, before: Board = base): Offer {
+  return {
+    role: "score",
+    provider: "economy",
+    outlook: {
+      goalPressure: true,
+      before,
+      after: { ...base, ...after },
+      steps: [],
+      unlocked: [],
+      nodes: 1,
+      limited: false,
+      stop: "turn_complete",
+    },
+  };
+}
+function project(points: number) {
+  return offer({
+    agendas: 1,
+    nextTurn: 1,
+    horizon: { draws: 33, nextPoints: points, secondPoints: 0 },
+  });
+}
+function totals(offers: Offer[], extra = 0) {
+  const x = compareLinearEndings(7, offers, extra);
+  if (!x.rows) throw Error(x.reason);
+  return x;
+}
+
+it("values one project, keeps equal endpoints tied and counts no role or progress bonus", () => {
+  const x = totals([
+    project(3),
+    { ...project(3), role: "defense" },
+    project(4),
+  ]);
+  expect(x.rows.map((r) => r.total)).toEqual([23, 23, 26]);
+  expect(x.leaders).toEqual([2]);
+  expect(totals([offer({ ice: 12, progress: 1 }), offer({})]).leaders).toEqual([
+    0, 1,
+  ]);
+  const later = offer({
+    agendas: 2,
+    secondTurn: 2,
+    horizon: { draws: 5, nextPoints: 0, secondPoints: 3 },
+  });
+  expect(totals([later, project(1)]).rows[0]!.total).toBe(9);
+});
+
+it("replaces ordinary timing and potential when winning, and applies the terminal access charge once", () => {
+  const win = {
+    points: 5,
+    runnerPoints: 5,
+    agendas: 2,
+    nextTurn: 1,
+    secondTurn: 1,
+    horizon: { draws: 2, nextPoints: 2, secondPoints: 4 },
+  };
+  const exposed = { ...base.attack!, exposure: 1, maximum: 2, terminal: true };
+  const x = totals([
+    offer(win),
+    offer({ ...win, attack: exposed }),
+    offer({ ...win, horizon: { draws: 2, nextPoints: 1, secondPoints: 2 } }),
+  ]);
+  expect(x.rows.map((r) => r.kind)).toEqual([
+    "win_next",
+    "win_next",
+    "win_second",
+  ]);
+  expect(x.rows.map((r) => r.components.timing)).toEqual([94, 23.5, 48]);
+  expect(x.rows[1]!.components).toMatchObject({
+    scored: -50,
+    threat: -238,
+    potential: 0,
+    exposure: -22,
+  });
+  expect(x.rows[1]!.total).toBe(-286.5);
+});
+
+it("prices only free credits, limits the buffer and distinguishes a separate goal from rez", () => {
+  const paths = [0, 1, 2, 83].map((free) => offer({ cash: free + 4, free }));
+  expect(totals(paths).rows.map((r) => r.total)).toEqual([-2, -1, 0, 0]);
+  expect(totals(paths, 1).rows.map((r) => r.total)).toEqual([-8, -2, -1, 0]);
+  expect(totals(paths, 2).rows.map((r) => r.total)).toEqual([-14, -8, -2, 0]);
+  expect(totals([offer({ overload: 1 }), offer({})]).rows[0]!.total).toBe(-5);
+  expect(() => totals(paths, -1)).toThrow("invalid_context");
+});
+it("never substitutes a score for an unmeasured option, a terminal outcome or an unmodelled task", () => {
+  const a = offer({});
+  const check = (b: Offer) => compareLinearEndings(7, [a, b], 0);
+  expect(
+    check(offer({ attack: null, window: "pending_resolution" })).reason,
+  ).toBe("incomplete");
+  expect(check(offer({ points: 7 })).reason).toBe("terminal");
+  expect(check({ ...a, provider: "hand" }).reason).toBe("outside_scope");
+  expect(
+    check({ ...a, outlook: { ...a.outlook!, limited: true } }).reason,
+  ).toBe("limited");
+  expect(check(offer({ futureBudget: false })).reason).toBe("missing_horizon");
+  expect(() => check(offer({}, { ...base, free: 2 }))).toThrow("mixed_origins");
+  expect(() => check(offer({ free: Infinity }))).toThrow("invalid_metric");
+});
+it("compares absolute end levels when the common origin alone is open", () => {
+  const pending = { ...base, window: "pending_resolution", attack: null };
+  const x = totals([offer({}, pending), offer({ free: 0, cash: 4 }, pending)]);
+  expect(x.origin).toBeNull();
+  expect(x.rows.map((r) => r.total)).toEqual([2, 0]);
+  expect(x.leaders).toEqual([0]);
+});
