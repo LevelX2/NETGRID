@@ -19,6 +19,7 @@ import type {
   Side,
 } from "@netgrid/shared";
 import type { StoredMatch } from "./multiplayer";
+import { seriesDecisionFor } from "./series-result";
 import {
   openSqliteAccountDatabase,
   runSqliteStorageOperation,
@@ -1016,12 +1017,13 @@ function seriesResultFor(
         ? SERIES_WIN_MATCH_POINTS
         : opposingAgenda;
   }
-  const outcome =
-    matchPointsFor > matchPointsAgainst
-      ? "win"
-      : matchPointsFor < matchPointsAgainst
-        ? "loss"
-        : "draw";
+  const { outcome: result } = seriesDecisionFor(
+    series.forfeitedBy,
+    binding.participantSlot,
+    matchPointsFor,
+    matchPointsAgainst,
+  );
+  const outcome = result === "won" ? "win" : result === "lost" ? "loss" : "draw";
   return {
     accountSeriesResultId: deterministicId(
       "account_series",

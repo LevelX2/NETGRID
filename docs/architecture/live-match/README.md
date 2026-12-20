@@ -212,8 +212,29 @@ verwaltet diese Angaben pro Partie außerhalb der Engine-Snapshots.
 
 ## Wiederaufnahme zwischen Serienspiel und Folgespiel
 
+Ein Spiel ist eine einzelne Partie. Eine Matchserie umfasst zwei bis sechs
+Spiele mit gemeinsamer Wertung, auch bei Seitenwechsel. Ein Sieg bringt
+zehn Matchpunkte. Der Verlierer erhält seine Agendapunkte. Bei einem
+Unentschieden erhalten beide ihre jeweiligen Agendapunkte.
+
+Im aktiven Spiel bezeichnet `seriesGame` die laufende Nummer und die geplante
+Spielzahl. Bei `POST /api/matches/:id/forfeit` gibt `scope: "game"` nur das
+laufende Spiel auf. Bei `scope: "series"` beendet der Server zusätzlich die
+Serie und speichert den aufgebenden Spielerplatz als `forfeitedBy`. Der andere
+Platz gewinnt unabhängig vom Punktestand. Ergebnisfenster, letzte Ergebnisse
+und Kontostatistik verwenden dieselbe Entscheidung. Nur tatsächlich gespielte
+Partien zählen. Die Spielaufgabe verändert den letzten Enginezustand nicht.
+
 Der Server speichert das abgeschlossene Serienspiel und dessen Ergebnis.
-Sind weitere Spiele geplant, bleibt die Serie im Zustand `between_games`.
+Stehen nach einer Spielaufgabe oder einem regulären Spielende noch Spiele aus,
+bleibt die Serie im Zustand `between_games`.
+Bei zwei Menschen bleibt die Fortsetzung auch nach dem Anlegen des Folgespiels
+durch die andere Seite verfügbar. Beide rufen `series-next` mit der eigenen
+Sitzung des abgeschlossenen Spiels auf. Unter den Sperren beider Spiele prüft
+der Server die Serienverknüpfung und ordnet die Folgeseite nach Spielerplatz zu.
+Ein freier Platz im Folgespiel ist für das bisherige Gegenüber reserviert
+und wird nicht in der offenen Spieleliste angeboten.
+
 Der Client erhält die lokale Matchsitzung, solange das Ergebnis ein weiteres
 Serienspiel anbietet. Ein Reload öffnet denselben Ergebnisstand. Über
 „Startbildschirm“ und „Fortsetzen“ lässt sich die Sitzung auch innerhalb

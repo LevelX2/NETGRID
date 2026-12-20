@@ -100,6 +100,7 @@ export function fromInitialResponse(
     payload.aiTurnPresentation = response.aiTurnPresentation;
   if (winner) payload.winner = winner;
   if (response.finalStateHash) payload.finalStateHash = response.finalStateHash;
+  if (response.seriesGame) payload.seriesGame = response.seriesGame;
   if (response.resultSummary) payload.resultSummary = response.resultSummary;
   if (response.retentionProtected)
     payload.retentionProtected = response.retentionProtected;
@@ -129,6 +130,7 @@ export function fromJoinedResponse(response: JoinMatchResponse): ClientPayload {
   if (response.pendingUndo) payload.pendingUndo = response.pendingUndo;
   if (winner) payload.winner = winner;
   if (response.finalStateHash) payload.finalStateHash = response.finalStateHash;
+  if (response.seriesGame) payload.seriesGame = response.seriesGame;
   if (response.resultSummary) payload.resultSummary = response.resultSummary;
   if (response.retentionProtected)
     payload.retentionProtected = response.retentionProtected;
