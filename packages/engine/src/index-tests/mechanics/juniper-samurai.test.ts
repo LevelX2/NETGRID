@@ -1,3 +1,4 @@
+import { localizedCardText } from "../../../../../tests/fixtures/card-localizations";
 import { describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -196,7 +197,10 @@ describe("Juniper Samurai encounter snapshot", () => {
       collectorNumber: "CM-C026",
       rarity: "uncommon",
     });
-    expect(Object.keys(spec.text.localizations!)).toEqual(["de"]);
+    expect(spec.text.localizations).toMatchObject({
+      de: localizedCardText,
+      fr: localizedCardText,
+    });
     expect(spec.rules.references).toContainEqual({
       source: "project_ruling",
       reference:

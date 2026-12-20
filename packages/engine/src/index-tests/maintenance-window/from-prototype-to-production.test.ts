@@ -1,3 +1,4 @@
+import { localizedCardText } from "../../../../../tests/fixtures/card-localizations";
 import { expect, it } from "vitest";
 import {
   applyAction,
@@ -20,7 +21,7 @@ import {
   apply,
 } from "./from-prototype-to-production.test-support";
 
-it("registers the reserved bilingual 3/2 research agenda with the exact approval", () => {
+it("registers the reserved localized 3/2 research agenda with the exact approval", () => {
   expect(() => assertCardSpecContract(cardSpec)).not.toThrow();
   expect(cardSpec.identity.cardDefinitionId).toBe(1246);
   expect(cardSpec.printings[0]).toMatchObject({
@@ -28,7 +29,10 @@ it("registers the reserved bilingual 3/2 research agenda with the exact approval
     collectorNumber: "MW-C71",
     rarity: "uncommon",
   });
-  expect(Object.keys(cardSpec.text.localizations)).toEqual(["de"]);
+  expect(cardSpec.text.localizations).toMatchObject({
+    de: localizedCardText,
+    fr: localizedCardText,
+  });
   expect(cardSpec.rules.references[0]).toEqual({
     source: "project_ruling",
     reference:

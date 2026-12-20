@@ -18,6 +18,8 @@ import { ChroniclePanel, chronicleContextByEventId } from "./ChroniclePanel";
 
 const messages = { de, en, fr };
 const presentations = {
+  537: { title: "Hacker Tracker Central" },
+  541: { title: "Investment Firm" },
   649: { title: "Switch It On, Please", type: "operation" },
   650: {
     title: "Hot-Plug Bay",
@@ -228,13 +230,42 @@ describe("chronicle names follow the displayed card language", () => {
     for (const [language, title] of [
       ["de", "Wechselschacht"],
       ["en", "Hot-Plug Bay"],
-      ["fr", "Hot-Plug Bay"],
+      ["fr", "Baie de branchement à chaud"],
       ["de", "Wechselschacht"],
     ] as const) {
       expect(items(entry, language)[0]!.cardTitle).toBe(title);
     }
     expect(JSON.stringify({ entry, presentations })).toBe(before);
   });
+
+  it.each([
+    ["fr", "en", "Investment Firm", "Hacker Tracker Central"],
+    ["de", "fr", "Société d’investissement", "Centrale de traque des pirates"],
+    ["en", "de", "Investmentgesellschaft", "Hacker-Ortungszentrale"],
+  ] as const)(
+    "uses the %s UI with %s cards for implicit public names",
+    (locale, language, firm, tracker) => {
+      const gain = event("play_operation", {
+        actor: "corp",
+        creditGainReplacement: {
+          opened: {
+            choiceId: "allocation",
+            sourceDefinitionId: 649,
+            requestedCredits: 2,
+          },
+        },
+      });
+      const trace = event("resolve_choice", {
+        traceStep: "runner_bid",
+        traceSuccessful: true,
+        traceValue: 3,
+        runnerStrength: 1,
+        hackerTrackerCountersAdded: 1,
+      });
+      expect(items(gain, language, locale)[0]!.title).toContain(firm);
+      expect(items(trace, language, locale)[0]!.description).toContain(tracker);
+    },
+  );
 
   it("retains English when no translated card name exists", () => {
     const [item] = items(

@@ -1,3 +1,4 @@
+import { localizedCardText } from "../../fixtures/card-localizations";
 import { expect, it } from "vitest";
 import {
   applyAction,
@@ -25,7 +26,10 @@ it("binds the approved titles, characteristics, printing and Studio revision", (
   expect(spec.text.localizations!.de.title).toBe("Glühdraht");
   expect(spec.text.subtitle).toBeUndefined();
   expect(spec.text.localizations!.de.subtitle).toBeUndefined();
-  expect(Object.keys(spec.text.localizations!)).toEqual(["de"]);
+  expect(spec.text.localizations).toMatchObject({
+    de: localizedCardText,
+    fr: localizedCardText,
+  });
   expect(spec.engine.characteristics).toMatchObject({
     subtypes: ["wall", "ap"],
     numeric: { rezCost: 5 },

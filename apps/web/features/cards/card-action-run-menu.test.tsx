@@ -1,3 +1,4 @@
+import { testCardTitle } from "../../../../tests/fixtures/card-title";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -125,7 +126,7 @@ describe("two-stage overload/income run menu", () => {
               </IntlProvider>,
             );
             expect(chronicle).toContain(
-              locale === "de" ? "Vorschuss" : "Front Money",
+              testCardTitle(651, locale),
             );
             const server = String(selected.payload?.serverId);
             const chronicleTarget = /^r[0-9]+$/.test(server)

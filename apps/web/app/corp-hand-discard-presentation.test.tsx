@@ -173,7 +173,7 @@ it.each(["de", "en", "fr"] as const)(
               const allocating = investmentFirm && snapshot === after;
               expect(
                 text.includes(
-                  t("details.discardAllocation", { amount: 1 }).replace(
+                  t("details.discardAllocation", { amount: 1, target: titles[541]!.title }).replace(
                     / (credit|Credit|crédit)\b/,
                     "",
                   ),

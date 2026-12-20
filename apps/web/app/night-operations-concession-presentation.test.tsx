@@ -90,7 +90,7 @@ it.each(["de", "en", "fr"] as const)(
               cardPresentationsById={presentations}
               displayMode="text-card"
               detailMode={detailMode}
-              cardLanguage={locale === "de" ? "de" : "en"}
+              cardLanguage={locale}
               onFocusCard={() => {}}
             />
           </IntlProvider>,

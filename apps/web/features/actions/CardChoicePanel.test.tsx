@@ -1,3 +1,4 @@
+import { testCardTitle } from "../../../../tests/fixtures/card-title";
 import {
   buildMatchPlayerOffer,
   createGameAfterSetup,
@@ -406,7 +407,7 @@ describe("card choice context above the cards", () => {
         options: [option],
       };
       const original = structuredClone(pending);
-      const title = language === "de" ? "Wechselschacht" : "Hot-Plug Bay";
+      const title = testCardTitle(650, language);
       const markup = renderChoice(pending, "en", en, language);
       const header = markup.slice(
         markup.indexOf("<header"),

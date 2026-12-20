@@ -1,3 +1,4 @@
+import { testCardTitle } from "../../../../tests/fixtures/card-title";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
@@ -44,7 +45,7 @@ it.each(
       {
         de: "Schneeball zurückrufen (2)",
         en: "Recall Snowball (2)",
-        fr: "Rappeler Snowball (2)",
+        fr: `Rappeler ${testCardTitle(chosenProgram, "fr")} (2)`,
       }[locale],
     );
     const after = apply(f.state, picked);

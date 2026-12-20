@@ -1,3 +1,4 @@
+import { localizedCardText } from "../../fixtures/card-localizations";
 import { expect, it } from "vitest";
 import {
   applyAction,
@@ -296,7 +297,10 @@ it("binds the exact approved text, values, printing and studio revision", () => 
     collectorNumber: "MW-C51",
     rarity: "uncommon",
   });
-  expect(Object.keys(cardSpec.text.localizations)).toEqual(["de"]);
+  expect(cardSpec.text.localizations).toMatchObject({
+    de: localizedCardText,
+    fr: localizedCardText,
+  });
   expect(cardSpec.text.localizations.de.title).toBe("Linie Neun");
   expect(cardSpec.engine.characteristics.numeric).toMatchObject({
     rezCost: 3,
