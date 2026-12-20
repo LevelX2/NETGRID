@@ -89,6 +89,33 @@ describe("profile preferences", () => {
       }),
     ).toBe(true);
   });
+  it("keeps small board and hand sizes separate from the preview", () => {
+    const sizes = {
+      minimums: { boardPercent: 25, rigPercent: 25, handPercent: 40 },
+      tooltipPercent: 135,
+      handPercent: 40,
+      archivePercent: 25,
+      zonePercent: 25,
+      boardPercent: 25,
+      rigPercent: 80,
+      specialZonePercent: 25,
+    };
+    expect(parseScaleSettings(JSON.stringify(sizes))).toEqual(sizes);
+    expect(isProfileOptions({ sizes: JSON.stringify(sizes) })).toBe(true);
+    for (const invalid of [
+      { boardPercent: 20 },
+      { handPercent: 35 },
+      { tooltipPercent: 45 },
+      { minimums: { handPercent: 35 } },
+      { minimums: { rigPercent: 20 } },
+      { minimums: { boardPercent: 30 } },
+    ]) {
+      const raw = JSON.stringify({ ...sizes, ...invalid });
+      expect(isProfileOptions({ sizes: raw })).toBe(false);
+      const normalized = parseScaleSettings(raw);
+      expect(isProfileOptions({ sizes: JSON.stringify(normalized) })).toBe(true);
+    }
+  });
   it("serializes edits during a pending save and isolates a different profile", async () => {
     let finish!: () => void;
     const pending = new Promise<void>((resolve) => {
