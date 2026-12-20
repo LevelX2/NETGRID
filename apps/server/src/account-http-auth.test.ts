@@ -1,3 +1,5 @@
+import { once } from "node:events";
+import { WebSocket } from "ws";
 import { describe, expect, it, vi } from "vitest";
 import type { AccountMailer } from "./invitation-mail";
 import { IssueReporter } from "./issue-reporter";
@@ -18,6 +20,102 @@ const ORIGIN = "http://127.0.0.1:3100";
 const ADMIN_PASSWORD = "Eine starke Admin-Passphrase 2026";
 
 describe("closed account HTTP API", () => {
+  it("restricts Linux update management to authenticated administrators with CSRF", async () => {
+    const origin = "https://play.netgrid.example";
+    const deploymentConfig = loadDeploymentConfig({
+      NETGRID_DEPLOYMENT_PROFILE: "private_internet",
+      NETGRID_WEB_BASE_URL: origin,
+      NETGRID_SERVER_BASE_URL: "https://api.netgrid.example",
+      NETGRID_ALLOWED_ORIGINS: origin,
+      NETGRID_TOKEN_SALT: "isolated-update-test-salt",
+    } as NodeJS.ProcessEnv);
+    const accountAuth = new AccountAuthService(new InMemoryAccountStorage(), {
+      tokenSalt: "isolated-update-test-salt",
+      passwordKdf: TEST_ACCOUNT_PASSWORD_KDF,
+    });
+    const admin = await accountAuth.bootstrapAdmin({
+      loginName: "admin",
+      displayName: "Admin",
+      password: ADMIN_PASSWORD,
+    });
+    const query = vi.fn(async (command: Record<string, unknown>) => ({
+      action: command.action,
+    }));
+    let held = false;
+    const handle = createNetgridHttpServer(
+      new MultiplayerService(new InMemoryMatchStorage()),
+      {
+        accountAuth,
+        deploymentConfig,
+        webUpdates: { held: () => held, ready: () => held, query },
+      },
+    );
+    const base = await listen(handle);
+    try {
+      const url = base + "/api/account/admin/web-update";
+      expect((await fetch(url)).status).toBe(401);
+      const response = await login(base, "admin", ADMIN_PASSWORD, origin);
+      const headers = authHeaders(
+        response.headers.get("set-cookie")!.split(";")[0]!,
+        (await response.json()).csrfToken,
+        origin,
+      );
+      const post = (h: Record<string, string>) =>
+        fetch(url, {
+          method: "POST",
+          headers: h,
+          body: JSON.stringify({ action: "schedule" }),
+        });
+      expect((await post({ ...headers, "x-netgrid-csrf": "" })).status).toBe(
+        403,
+      );
+      const invite = await accountAuth.createInvite({
+        createdByAccountId: admin.account.accountId,
+      });
+      const player = await fetch(
+        base + "/api/account/invites/" + invite.inviteToken + "/accept",
+        {
+          method: "POST",
+          headers: { origin, "content-type": "application/json" },
+          body: JSON.stringify({
+            loginName: "Berta",
+            displayName: "Bea",
+            password: "Eine sehr lange Testpassphrase",
+          }),
+        },
+      );
+      const guest = authHeaders(
+        player.headers.get("set-cookie")!.split(";")[0]!,
+        (await player.json()).csrfToken,
+        origin,
+      );
+      expect((await post(guest)).status).toBe(403);
+      expect((await fetch(url, { headers: guest })).status).toBe(403);
+      expect(query).not.toHaveBeenCalled();
+      expect(
+        await (
+          await fetch(base + "/api/account/web-update", { headers: guest })
+        ).json(),
+      ).toEqual({ action: "notice" });
+      expect((await post(headers)).status).toBe(200);
+      const socket = new WebSocket(base.replace("http:", "ws:") + "/ws", {
+        origin,
+        headers: { cookie: headers.cookie! },
+      });
+      await once(socket, "open");
+      const closed = once(socket, "close");
+      held = true;
+      expect((await post(headers)).status).toBe(503);
+      expect((await fetch(base + "/api/account/session")).status).toBe(401);
+      expect(await (await fetch(base + "/health")).json()).toMatchObject({
+        updateHeld: true,
+      });
+      await handle.close();
+      expect((await closed)[0]).toBe(1012);
+    } finally {
+      if (handle.server.listening) await handle.close();
+    }
+  });
   it.each(["optional", "required"] as const)(
     "verifies private registrations and recovers confirmed addresses (%s)",
     async (mode) => {
