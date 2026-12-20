@@ -93,6 +93,9 @@ const labels: Record<string, string> = {
   agenda_install: "Zugriffsrisiko nach Einbau ungeklärt",
   unknown_protection: "Schutz unbekannt",
   subset_assessment_unknown: "Teilprüfung offen",
+  wait_window: "Zugende beim Warten",
+  random_strength_or_derez_auto_pass:
+    "Zufällige Stärke oder Deaktivierung mit automatischem Passieren",
   rd: "F&E",
   hq: "HQ",
   corp_additional_central_ice_deferred_without_exact_route:
@@ -536,6 +539,63 @@ function iceReview(quote: NonNullable<W["observation"]["requestedIce"]>) {
   ].join(" · ");
 }
 
+function showAgendaWindows(w: W, lines: string[]) {
+  const pairs = w.observation.windowPairs;
+  if (!pairs.length) return;
+  const reasons = new Map<string, number>();
+  const describe = (r: (typeof pairs)[number]["wait"]) => {
+    if (r.knowledge === "known")
+      return [
+        "Max. " + r.maximum,
+        "Exposition " + Number(r.exposure.toFixed(3)).toLocaleString("de-DE"),
+        "Rez " + r.rez,
+        r.terminal ? "Runner-Sieg möglich" : "unter Siegschwelle",
+      ].join(" · ");
+    const note = r.obstacle;
+    const detail = [
+      label(r.reason),
+      ...(note?.evidence.includes(
+        "protectionUnknownReason:unsupported_access_relevant_ice_effect",
+      )
+        ? ["Die Schutzprüfung kann einen ICE-Effekt nicht berechnen."]
+        : []),
+      ...(note?.effects.map((e) =>
+        [e.active ? "Aktiv" : "Inaktiv", e.title, e.source, label(e.kind)]
+          .filter(Boolean)
+          .join(" · "),
+      ) ?? []),
+    ].join(" · ");
+    if (!reasons.has(detail)) reasons.set(detail, reasons.size + 1);
+    return "Offen (" + reasons.get(detail) + ")";
+  };
+  lines.push(
+    "",
+    "**Agenda in HQ lassen oder einbauen**",
+    "",
+    "Die Verteidigung prüft beide Lagen für den nächsten Runner-Zug. Die Reserve gehört zum Einbau. Ein mögliches Punktemaximum sagt keinen Diebstahl voraus.",
+    "",
+    "| Legaler Einbau | Reserve | Warten | Nach Einbau |",
+    "| --- | ---: | --- | --- |",
+    ...pairs.map(
+      (p) =>
+        "| " +
+        [
+          cell(action(w, p.action)),
+          p.reserve,
+          describe(p.wait),
+          describe(p.install),
+        ].join(" | ") +
+        " |",
+    ),
+  );
+  if (reasons.size) {
+    lines.push(
+      "",
+      ...[...reasons].map(([reason, i]) => i + ". " + cell(reason)),
+    );
+  }
+}
+
 function showSearchEndings(d: D, lines: string[]) {
   const rows: string[] = [];
   for (const o of d.options) {
@@ -644,6 +704,7 @@ function details(w: W) {
     "",
   ];
   if (d) explainChoice(w, d, lines);
+  showAgendaWindows(w, lines);
   if (d) explainInstallations(w, d, lines);
   if (d) {
     showSearchEndings(d, lines);

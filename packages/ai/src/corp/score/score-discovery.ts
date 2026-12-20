@@ -63,14 +63,21 @@ import {
   sameTurnScoreConversionProjects,
   scoreProjectForCandidate,
 } from "./score-project-signals";
+import type {
+  CorpAgendaWindowObserver,
+  CorpAgendaWindowPair,
+} from "./score-agenda-window-comparison";
+
 export function discoverCorpDirectScoreProjects({
   input,
   candidates,
   previous,
   scorelineFeasibility,
   centralDefenseAllocation,
+  windowPairs,
 }: {
   input: AiDecisionInput;
+  windowPairs?: CorpAgendaWindowPair[];
   candidates: readonly ActionSemanticCandidate[];
   previous: ResidentPlanPortfolio | undefined;
   scorelineFeasibility: CorpScorelineFeasibility | undefined;
@@ -129,6 +136,9 @@ export function discoverCorpDirectScoreProjects({
           ))
       );
     });
+  const observation: CorpAgendaWindowObserver | undefined = windowPairs
+    ? { pairs: windowPairs, notes: new WeakMap() }
+    : undefined;
   const directScoreProjects = candidates.flatMap((candidate) =>
     scoreProjectForCandidate(
       input,
@@ -140,6 +150,7 @@ export function discoverCorpDirectScoreProjects({
       residentScoreDefenseBinding,
       recentlyCompromisedRemoteIds,
       residentProjectIdentities,
+      observation,
     ),
   );
   return {

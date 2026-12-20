@@ -6,10 +6,71 @@ import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-b
 import { allocateCorpCentralDefenseFromAiFacts } from "../defense/corp-central-defense-facts-adapter";
 import { readCorpActionRiskProjection } from "../defense/corp-action-risk-projection";
 import { assessCorpAgendaWindowRisk } from "../defense/corp-agenda-window-risk";
-import { compareCorpAgendaInstallWindow } from "./score-agenda-window-comparison";
+import {
+  compareCorpAgendaInstallWindow,
+  type CorpAgendaWindowObserver,
+} from "./score-agenda-window-comparison";
 import { agendaRiskFixture } from "./agenda-risk.native.test-support";
 
 afterEach(resetResidentPlanPortfolioMemory);
+
+it("records both unknown defense quotes even when the HQ wait ends the comparison", () => {
+  const iceDefinitionId = 93;
+  const game = agendaRiskFixture({
+    name: "risk-lines-random-central",
+    credits: 20,
+    iceDefinitionId,
+    handIceCount: 1,
+  });
+  RealEngineFixtureBuilder.forState(game.state).withRezzedCorpIceOnServer(
+    "rd",
+    iceDefinitionId,
+  );
+  game.installIce();
+  const input = game.input();
+  const trace: CorpAgendaWindowObserver = { pairs: [], notes: new WeakMap() };
+  const expected = "unknown_protection:rd:subset_assessment_unknown";
+  for (const site of ["r1", "new_remote"]) {
+    const install = input.legalActions.find(
+      (a) => a.payload?.placement === "root" && a.payload.serverId === site,
+    )!;
+    const recorded = compareCorpAgendaInstallWindow(
+      input,
+      install,
+      0,
+      "score",
+      {
+        ...trace,
+        project: site,
+      },
+    );
+    const unobserved = compareCorpAgendaInstallWindow(game.input(), install, 0);
+    expect(recorded).toEqual(unobserved);
+    expect(recorded).toMatchObject({
+      knowledge: "unknown",
+      reason: "hq_wait:" + expected,
+    });
+  }
+  expect(trace.pairs.map((p) => p.project)).toEqual(["r1", "new_remote"]);
+  for (const pair of trace.pairs) {
+    for (const side of [pair.wait, pair.install]) {
+      expect(side).not.toHaveProperty("maximum");
+      expect(side).toMatchObject({
+        knowledge: "unknown",
+        reason: expected,
+        obstacle: {
+          server: "rd",
+          evidence: expect.arrayContaining([
+            "protectionUnknownReason:unsupported_access_relevant_ice_effect",
+          ]),
+          effects: [
+            { active: true, kind: "random_strength_or_derez_auto_pass" },
+          ],
+        },
+      });
+    }
+  }
+});
 
 it("uses the protected remote instead of retaining the only HQ agenda for more central buildup", () => {
   const game = agendaRiskFixture({ name: "risk-lines-open-hq", credits: 20 });

@@ -500,6 +500,7 @@ function buildCorpDomain(
     previous,
     scorelineFeasibility,
     centralDefenseAllocation,
+    ...(strategy?.windowPairs ? { windowPairs: strategy.windowPairs } : {}),
   });
   if (strategy)
     strategy.direct = observeScoreClaims(

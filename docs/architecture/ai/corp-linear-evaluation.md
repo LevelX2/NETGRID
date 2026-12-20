@@ -246,6 +246,36 @@ getrennt zu protokollieren. Das gilt auch für ein späteres lernendes
 Verfahren. Eine vorab entfernte Folge kann es bei der Auswahl der
 verbleibenden Angebote nicht mehr bevorzugen.
 
+### Offene Verteidigungsrechnung und Vorrang auseinanderhalten
+
+Bei B/39, Aktion 258, hängt sowohl das Warten als auch der Einbau an
+der offenen Verteidigungsrechnung für F&E. Eine Diagnose muss
+[beide Seiten](corp-decision-diagnostics.md#bei-einer-agenda-beide-schutzprüfungen-lesen)
+zeigen. In isolierten Gegenproben lässt sich die Hürde lokalisieren.
+Nur im Vergleich des Wertungsmoduls wurde je eine mögliche Folge des
+sichtbaren Zufallseffekts angenommen. Die echte Engine-Ausführung
+blieb unangetastet. Wird nur eine Seite geklärt, fehlt weiterhin die
+Agenda. Mit beiden Seiten ist r2 unter allen sechs festen Annahmen
+zulässig. Diese Kontrollrechnung ist keine gültige gemeinsame
+Zufallsprognose für mehrere Angriffe.
+
+Die [Vorrangregel](../../../packages/ai/src/corp/score/corp-score-priority.ts)
+gibt einer Verbesserung der Zugriffslage bereits P3. Damit kann eine
+Verbesserung des maximal erreichbaren Punktwerts den Vergleich mit
+Geld ausschließen, selbst wenn der Runner in beiden Lagen noch gewinnen
+könnte. Bei bloßer Vergleichbarkeit bleibt im Beispiel P4. Auch dann
+bleibt die zentrale Bewertung ohne Präferenz, solange ihre eigene
+Vorschau offen ist. Erst bei übereinstimmender Annahme auch in der
+Vorschau erzielen die zugelassenen Einbauten 24 und der Geldweg −9.
+Für die drei Fälle mit P3 liegt kein zentraler Messwert vor.
+
+Vor einem Versuch mit geänderter Zulassung sind eine belegte Abwehr
+des Spielendes, ein fälliger Schritt und eine Verbesserung des Risikos
+getrennt zu protokollieren. Für die spätere Auswahl ist außerdem
+entscheidend, ob die relevanten Angriffskosten über mehrere Runs
+tragfähig sind. Ein fester Würfelwert darf die fehlende Quote im
+Spielbetrieb nicht ersetzen.
+
 ## Empfohlene Reihenfolge
 
 1. **Bestehenden Vergleich erklären.** Die [Diagnose im Simulator](corp-decision-diagnostics.md) verbindet Zulassung, Vorschau, Beiträge und Bindung mit der ausgeführten Folge. B/22 bei Index 80 bestätigt einen beibehaltenen Geldschritt mit drei Punkten Rückstand. B/64 bei Index 206 ist nur historisch verwendbar. Die Neuauflage weicht ab Aktion 7 ab. Auf demselben aktuellen Spielstand müssen die Spielzüge mit und ohne Erfassung übereinstimmen.
