@@ -73,8 +73,83 @@ export function compareMeasuredEndings(
   };
 }
 
+type Preview = NonNullable<Frame["observation"]>["previews"][number];
+
+// The preview selects one continuation per offer before the common
+// evaluator runs. Compare siblings of that offer only. A preview marked
+// preferred may have been superseded later in the same search.
+function explainInstallation(
+  previews: Preview[],
+  binding: Receipt["bindings"][number],
+  limited: boolean,
+) {
+  const card = binding.fundedCard;
+  if (!card || !binding.site) return null;
+  const winner = previews.filter((p) => p.preferred).at(-1);
+  const measured = (p: Preview) =>
+    p.stop === "turn_complete" &&
+    p.position?.after.window === "measured" &&
+    p.position.after.free >= 0;
+  const attempts = previews.flatMap((p) => {
+    const at = p.followUps.findIndex(
+      (u, i) =>
+        p.path[i + 1] === "install_card" &&
+        u.source === card.copy &&
+        u.server === binding.site,
+    );
+    if (at === -1) return [];
+    const direct = at === p.followUps.length - 1;
+    if (!direct && !measured(p)) return [];
+    const comparable = !limited && winner && measured(winner) && measured(p);
+    const gap = comparable ? winner.value! - p.value! : null;
+    if (gap !== null && gap < 0) throw Error("corp_explanation:preview_order");
+    const changes = comparable
+      ? Object.entries(winner.position!.contributions).flatMap(
+          ([name, value]) => {
+            const other = p.position!.contributions;
+            const difference = value - other[name as keyof typeof other];
+            return difference ? [{ name, difference }] : [];
+          },
+        )
+      : null;
+    if (changes && changes.reduce((n, d) => n + d.difference, 0) !== gap)
+      throw Error("corp_explanation:preview_gap");
+    return [
+      {
+        installStep: at + 2,
+        path: p.path,
+        stop: p.stop,
+        value: p.value,
+        retained: p === winner,
+        gap,
+        changes,
+      },
+    ];
+  });
+  return {
+    attempts,
+    retained: winner?.path ?? null,
+    retainedValue: winner?.value ?? null,
+    limited,
+  };
+}
+
 function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
   const scoring = w.observation?.scoring;
+  const previews = w.observation!.previews;
+  for (const p of previews) {
+    if (
+      !c.options[p.option] ||
+      p.followUps.length + 1 !== p.path.length ||
+      (p.value === null
+        ? p.position || p.preferred
+        : !p.position ||
+          !Number.isFinite(p.value) ||
+          Object.values(p.position.contributions).reduce((a, b) => a + b, 0) !==
+            p.value)
+    )
+      throw Error("corp_explanation:preview_binding");
+  }
   const values = c.values;
   if (
     c.index !== w.index ||
@@ -150,6 +225,14 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
       command: o.forecast.steps[0]!.use,
       cost: o.immediate,
       funding: o.funding,
+      installation:
+        outlook && o.forecast.steps[0]!.use === "gain_credit"
+          ? explainInstallation(
+              previews.filter((p) => p.option === i),
+              binding,
+              outlook.limited,
+            )
+          : null,
       projected: outlook?.steps ?? null,
       stop: outlook?.stop ?? null,
       limited: outlook?.limited ?? null,

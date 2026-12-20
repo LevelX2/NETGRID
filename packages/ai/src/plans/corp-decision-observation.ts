@@ -3,6 +3,7 @@ import type { TurnPlanningHeadCandidate } from "./turn-planning-contracts";
 import type { TurnRemainderSearchLine } from "./turn-remainder-search";
 import type { CorpStrategyProbe } from "./corp-strategy-probe";
 import type { observeCorpAdmission } from "./corp-resource-probe";
+import type { positionBoard, positionDelta } from "./corp-position-value";
 
 // Local evidence only. No observation is a scoring input or an execution
 // witness. Keep command, beneficiary and route separate even for equal clicks.
@@ -69,6 +70,10 @@ export type CorpDecisionObservation = {
     followUps: { source: string; server: string | null }[];
     stop: string;
     value: number | null;
+    position?: {
+      contributions: ReturnType<typeof positionDelta>;
+      after: ReturnType<typeof positionBoard>;
+    };
     preferred: boolean;
   }[];
   scoring?: {
