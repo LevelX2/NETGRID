@@ -8229,6 +8229,12 @@ nur diese Invocation; sie bewerten nicht erneut. Ein Draw endet an der
 Beobachtungsgrenze. Die anschließend tatsächlich angebotenen Steuer- und
 Ziehchoices bleiben normale Engine-Fortsetzungen.
 
+Öffnet das tatsächlich gewählte Tag-Annehmen eines erfolgreichen Runs eine
+Tag-Vermeidung, trägt deren ausgewählter Executor die nachgewiesene frühere
+Toll-Bindung mit. Nur eine unmittelbar folgende, andere Toll-Choice
+desselben Runs darf sie nach der genau gebundenen Engine-Auflösung
+weiterverwenden. Eine fehlende oder fremde Ereigniskette bleibt ein Fehler.
+
 `packages/ai/src/runner/run-window/prevention-outcomes.native.test.ts` belegt
 Notfallwagen 676 bei einem und zwei Credits bis zum echten verbleibenden
 Runende-Bruch, tödlichen Schaden trotz verlorenen Runs, eine normale

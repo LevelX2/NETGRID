@@ -30,6 +30,7 @@ import * as nonSearchMemory from "../install/nonsearch-program-install-memory";
 import { parseTemporaryInstallChoiceSource } from "./hidden-zone-nonsearch-choice-source";
 import { buildCanonicalPaidIceRezActions } from "../run/run-rez-window";
 import { rezCard as executeRezCard } from "../rez/rez-card";
+import { quoteCorpIceRezPayment } from "../payment/corp-ice-rez-payment";
 import { projectForcedIceRezOptionQuote } from "../rez/forced-rez-option-quote";
 
 export function createHiddenZoneNonSearchRuntime(
@@ -397,6 +398,10 @@ export function createHiddenZoneNonSearchRuntime(
         ...rezActions.map((action, index) => {
           const optionId =
             rezActions.length === 1 ? "rez_ice" : `rez_ice_${index + 1}`;
+          const fixedPayment =
+            optionId === "rez_ice" && !action.payload?.variableRezKind
+              ? quoteCorpIceRezPayment(state, action)
+              : undefined;
           return {
             id: optionId,
             label: action.label,
@@ -407,6 +412,21 @@ export function createHiddenZoneNonSearchRuntime(
               targetCardInstanceId: selectedId,
               optionKind: "rez",
             },
+            ...(fixedPayment &&
+            !fixedPayment.derezDiscount &&
+            fixedPayment.creditCost > fixedPayment.regularCreditsAvailable
+              ? {
+                  forcedIceRezPayment: {
+                    choiceId,
+                    choiceSource,
+                    optionId: "rez_ice" as const,
+                    payment: {
+                      ...fixedPayment,
+                      stateVersion: state.stateVersion + 1,
+                    },
+                  },
+                }
+              : {}),
             ...(action.payload?.variableRezKind
               ? {
                   forcedIceRezQuote: projectForcedIceRezOptionQuote(

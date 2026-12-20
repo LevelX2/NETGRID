@@ -9,7 +9,10 @@ import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { requireVisibleAgendaPoints } from "../../runtime/visible-agenda-facts";
 import { isFiniteNonNegativeInteger } from "../../runtime/exact-action-cost-facts";
 import { assessCorpScoreProtection } from "../../runtime/corp-score-protection-assessment";
-import { readCorpCentralDefenseAgendaLoss } from "./corp-central-defense-facts-adapter";
+import {
+  readCorpCentralAgendaExposure,
+  readCorpCentralDefenseAgendaLoss,
+} from "./corp-central-defense-facts-adapter";
 
 /** Defense owns the server allocation for a source-bound scored free-rez
  * effect. Score keeps the action and passes the exact target to its existing
@@ -239,6 +242,12 @@ export function currentScoredAgendaServerDefenseNeeds(
   const needs = new Map<string, DefenseNeed>();
   for (const id of serverIds) {
     if (id === "hq" || id === "rd") {
+      // The exact loss of a central without any reachable agenda points is
+      // zero even if a public ability leaves its access path unquoted.
+      if (readCorpCentralAgendaExposure(input, id)?.maximumPoints === 0) {
+        needs.set(id, { numerator: 0, denominator: 1 });
+        continue;
+      }
       const loss = readCorpCentralDefenseAgendaLoss(input, id);
       if (!loss)
         missingDefenseNeed(

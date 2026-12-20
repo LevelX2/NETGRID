@@ -77,16 +77,31 @@ export function hostedReserveProfile(definitionId: number | undefined) {
   };
 }
 
+/** Exact no-choice start-order profile, not a quote or a discretionary withdrawal. */
+export function automaticFiniteHostedWithdrawalProfile(
+  definitionId: number | undefined,
+) {
+  return finiteHostedWithdrawalProfile(definitionId, "automatic");
+}
+
 /** The current free withdrawal also supports a plain rez-loaded finite reserve.
  * Loading and preparation retain their separate, narrower profile above. */
 export function hostedWithdrawalProfile(definitionId: number | undefined) {
   const reloadable = hostedReserveProfile(definitionId);
   if (reloadable)
     return { payoutMaximum: reloadable.payoutMaximum, trashesWhenEmpty: false };
+  return finiteHostedWithdrawalProfile(definitionId, "optional");
+}
+
+function finiteHostedWithdrawalProfile(
+  definitionId: number | undefined,
+  mode: "automatic" | "optional",
+) {
   if (definitionId === undefined) return;
   const card = planningCardByDefinitionId(definitionId);
   const start = card?.engine.lifecycle?.start_of_corp_turn;
-  const withdrawal = start?.[0]?.effects[0];
+  const trigger = start?.[0];
+  const withdrawal = trigger?.effects[0];
   const loading = card?.engine.lifecycle?.on_rez;
   const reserve = card?.engine.restrictedHostedCreditSource;
   const payout = buildActionCardSemanticProfilesByDefinitionId()[
@@ -101,9 +116,14 @@ export function hostedWithdrawalProfile(definitionId: number | undefined) {
     card?.side !== "corp" ||
     card.cardType !== "asset" ||
     start?.length !== 1 ||
-    !start[0]?.chooseHostedCreditAmount ||
-    start[0].condition?.kind !== "source_has_hosted_credits" ||
-    start[0].effects.length !== 1 ||
+    !trigger ||
+    (mode === "automatic"
+      ? trigger.chooseHostedCreditAmount === true ||
+        trigger.simultaneousResolution?.kind !==
+          "order_independent_between_copies"
+      : trigger.chooseHostedCreditAmount !== true) ||
+    trigger.condition?.kind !== "source_has_hosted_credits" ||
+    trigger.effects.length !== 1 ||
     withdrawal?.kind !== "take_hosted_credits" ||
     withdrawal.source !== "source" ||
     withdrawal.recipient !== "controller" ||
