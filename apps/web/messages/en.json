@@ -1960,6 +1960,7 @@
         "dataFortRez": "{card}: rez card",
         "searchHeap": "Search the heap",
         "searchStack": "Search the stack",
+        "searchRd": "Search R&D",
         "install": "Install a card?",
         "chooseStackTop": "Choose the top stack card and arrange the rest",
         "herman": "{card}: reorder ICE protecting the server",
