@@ -161,8 +161,21 @@ it.each(["de", "en", "fr"] as const)(
       }
       for (const snapshot of snapshots)
         for (const side of ["runner", "corp"] as const) {
-          const events = getPlayerView(snapshot, side).publicEvents.slice(
-            f.state.eventLog.length,
+          const view = getPlayerView(snapshot, side);
+          const events = view.publicEvents.slice(f.state.eventLog.length);
+          const board = renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <SparePartBoard view={view} selected={f.target} />
+            </IntlProvider>,
+          );
+          const reserved = mode !== "decline" && snapshot === snapshots[1];
+          expect(board.includes("sparePartBadge")).toBe(reserved);
+          expect(board.includes(messages[locale].Cards.sparePart)).toBe(
+            reserved,
           );
           const html = renderToStaticMarkup(
             <IntlProvider
