@@ -190,6 +190,39 @@ export function createStudioServer(
           json(response, 200, controller.store.designOptions());
           return;
         }
+        if (
+          url.pathname.startsWith("/api/review-card/") &&
+          (request.method === "GET" || request.method === "HEAD")
+        ) {
+          const match =
+            /^\/api\/review-card\/([a-f0-9]{64})\/([1-9]\d{0,8})\.webp$/.exec(
+              url.pathname,
+            );
+          ensure(
+            match && !url.search,
+            "INVALID_REVIEW_CARD",
+            "Prüfstand und Kartennummer erforderlich.",
+            400,
+          );
+          const store = controller.store;
+          ensure(
+            store.editions,
+            "CARD_CATALOG_UNAVAILABLE",
+            "Kein Kartenregister eingerichtet.",
+            409,
+          );
+          const bytes = store.editions.germanCardImage(
+            store.catalog(match[1]!),
+            Number(match[2]),
+          );
+          response.writeHead(200, {
+            "Content-Type": "image/webp",
+            "Content-Length": bytes.length,
+            "Cache-Control": "private, max-age=31536000, immutable",
+          });
+          response.end(request.method === "HEAD" ? undefined : bytes);
+          return;
+        }
         if (url.pathname === "/api/catalog" && request.method === "GET") {
           const edition = controller.store.catalog(
             url.searchParams.get("mode") ?? "main",

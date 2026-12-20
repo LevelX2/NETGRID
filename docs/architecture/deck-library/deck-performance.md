@@ -197,7 +197,33 @@ der gemessene Fortschritt. Die Messung erfasste dort 33 Wirtschaftsklicks
 und 41 Netto-Credits aus Geldquellen. Ob Abwarten sinnvoll war oder die
 KI Alternativen übersah, lässt sich aus den Zugsummen allein nicht ablesen.
 
-**Vorschlag für eine Diagnose außerhalb der Spielanzeige.** Nach dem
+**Befund aus 14 Normal-Partien.** In Referenzserie 01 hatte TRQ 10 in
+7 von 60 gültigen Partien mindestens acht eigene Züge in Folge ohne
+gemessenen Fortschritt. Die Korp gewann zwei davon. Nur einmal ging es
+um das erste ICE vor einem ungeschützten F&E. Einbau und Rez waren
+bezahlbar, aber eine verdeckte Runner-Ressource konnte den einzigen Stopp
+aufheben. Die Gegenprobe belegt diese Möglichkeit. Ob der Einbau trotzdem
+die bessere Wahl gewesen wäre, bleibt offen. Die Korp-KI blieb unverändert.
+
+In Referenzserie 02 verlor Big Dig alle 7 von 59 gültigen Partien mit
+einer solchen Pause. In allen sieben lagen bei Pausenbeginn beide
+Rent-I-Con bereits im Heap. Die entscheidende Wahl lag früher. Gegen
+Manhunt Pressure Bureau in `b1-r1-c2` und `b7-r1-c2` verbrauchte der Runner
+seinen letzten Brecher für einen einzelnen HQ-Zugriff ohne bekannten Ertrag.
+Auch der belegte F&E-Weg hing von diesem Brecher ab. Die
+[korrigierte Zentralplanung](../ai/runner-plan-contracts.md#2-runnerpressure_central)
+wählte in den beiden nachgestellten Situationen Ziehen bzw. Installation.
+Bei einer möglichen Siegchance im kontrollierten Gegenversuch blieb der
+HQ-Run in beiden Fällen erhalten. In den fünf weiteren Originalstellungen
+blieben ein Remote-Run und vier F&E-Runs unverändert.
+
+Diese Gegenproben messen einzelne Entscheidungen. Der Einfluss auf
+Pausenlänge, Kennzahlen und Siege ist offen. Bei der Diagnose deshalb
+auch den letzten Einsatz einer knappen Karte **vor** der Pause prüfen.
+Der lokale Fallbericht liegt unter
+`docs/Berichte/Decklabor/Dot-Spielpausen-02/Dot-Pruefbericht-14-Partien.md`.
+
+**[Diagnose im Decklabor](../../runbooks/deck-lab.md#stillstände-und-diagnose-nachspiele).** Nach dem
 Vorbild des [Entscheidungsprotokolls](https://github.com/Greenpaulo/netrunner-benchmark/blob/dev/harness/docs/DECISION_LOG.md)
 auffällige Verläufe gezielt nachspielen. Für die entscheidende Seite
 festhalten, welche Fortschrittsaktionen unmittelbar legal und bezahlbar

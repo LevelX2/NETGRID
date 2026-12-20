@@ -992,8 +992,21 @@ Remotes und Rig-Aufbau die Obergrenze von 60. Zugriffe über dem liquiden
 Probenbudget behalten ihre eigene Bewertung, etwa am Matchpoint.
 Die Zielbindung bleibt im Assessment, die Vergleichswerte stehen an der
 konkreten Run-Action.
+
+Eine einfache HQ-Erkundung ohne bekannten Ertrag stellt der Zentralplan
+zurück, wenn ihr vollständig quotierter Pfad den letzten nachweisbaren
+Brecher am Runende verbraucht und der ebenso vollständig quotierte aktuelle
+F&E-Pfad genau von dieser Quelle abhängt. Der Nachweis bindet Rig, eigene
+Deckliste, sichtbaren Heap und verfügbare Ersatz- oder Suchmöglichkeiten.
+Ein einfacher Geldklick muss als Alternative verfügbar sein. Die KI setzt
+keine Kenntnis der Korp-Hand oder der künftigen F&E-Spitze voraus. Mehrfachzugriff,
+konkreter Ertrag, eine terminale Chance, verbleibende Ersatzmöglichkeiten und
+nicht vollständig quotierte Wege gehen nicht in diese enge Erhaltungsregel
+ein. Die Runfenster-Ausführung und der kanonische Selbsttrash bleiben
+unverändert.
 Die Gegenproben stehen in
-`runner/central-pressure/central-information-value.native.test.ts`.
+`runner/central-pressure/central-information-value.native.test.ts` und
+`runner/central-pressure/last-central-breaker-conservation.native.test.ts`.
 
 Ein möglicher Sieg kann einen Direktzugriff am eigenen
 Matchpoint zulassen. Vor einer teuren Informationsprobe braucht der
