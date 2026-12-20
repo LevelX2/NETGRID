@@ -19,6 +19,7 @@ import {
 
 import { protectedSaleTargets } from "../corp/defense/corp-ice-liquidation";
 import { creditUse } from "./corp-credit-use";
+import type { AgendaWindowObservation } from "./corp-agenda-observation";
 type Entry = ReturnType<typeof describeStrategyLine>;
 type Position = ReturnType<typeof positionBoard>;
 type Move = Pick<
@@ -176,6 +177,7 @@ export function positionOutlooks(
   if (observation) {
     observation.previews = [];
     observation.projectedIce = [];
+    delete observation.waitWindow;
   }
   const opening = earlyDefense && c.position.turnSerial <= 4;
   const before = positionBoard(
@@ -184,6 +186,11 @@ export function positionOutlooks(
     forecast.wait(),
     opening,
     goalPressure,
+    observation
+      ? (w) => {
+          observation.waitWindow = w;
+        }
+      : undefined,
   );
   const heads = entries.map((e) => {
     const a = input.legalActions.find((a) => a.actionId === e.binding.action);
@@ -499,12 +506,18 @@ export function positionOutlooks(
           : branches.length
             ? "expanded"
             : "no_successor";
+    let agendaWindow: AgendaWindowObservation | undefined;
     const after = positionBoard(
       input,
       view,
       q.runnerWindow,
       opening,
       goalPressure,
+      observation
+        ? (w) => {
+            agendaWindow = w;
+          }
+        : undefined,
     );
     // A closed turn takes precedence over an unresolved prefix. Never
     // use paid income as if it still remained in the treasury.
@@ -564,7 +577,11 @@ export function positionOutlooks(
         followUps: followUps(n),
         stop,
         value: positionValue,
-        position: { contributions, after },
+        position: {
+          contributions,
+          after,
+          ...(agendaWindow ? { agendaWindow } : {}),
+        },
         preferred: score > quality[n.root]!,
       });
       for (const option of options) {

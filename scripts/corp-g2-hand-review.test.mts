@@ -77,6 +77,37 @@ test("the development audit distinguishes immediate timing from a later conditio
       assert.equal(e.continuation.serverId, q.serverId);
       assert.equal(e.risk.risk.stateVersion, step.version + 1);
       assert.equal(e.withReserve !== null, e.continuation.complete);
+      const trace = (e.withReserve ?? e.risk).agendaWindow;
+      assert.equal(trace.from, w.version);
+      assert.equal(trace.version, step.version + 1);
+      assert.equal(trace.sites.length, 1);
+      const site = trace.sites[0]!;
+      assert.equal(site.source, q.agendaCardId);
+      assert.equal(site.server, q.serverId);
+      assert.equal(site.publicFace, false);
+      assert.equal(site.prior, null);
+      assert.equal(site.markers, step.markers);
+      assert.equal(site.firstMarker, step.type === "advance_card");
+      if (e.continuation.complete) {
+        assert.deepEqual(site.timing, {
+          remaining: e.continuation.remainingAdvancementCounters,
+          minimum: e.reserve,
+          terminal: e.continuation.terminalScore,
+        });
+      } else {
+        assert.equal(site.timing, e.continuation.reason);
+      }
+      const risk = (e.withReserve ?? e.risk).risk;
+      if (risk.knowledge === "known")
+        assert.deepEqual(
+          site.access,
+          risk.servers.find((s) => s.serverId === q.serverId)!
+            .accessProbability,
+        );
+      else {
+        assert.equal(site.access, null);
+        assert.equal(trace.unresolved, risk.reason);
+      }
     }
   }
   const first = result.rows[0]!.steps[0]!.exit;

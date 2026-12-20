@@ -14,6 +14,7 @@ import {
   type CorpDecisionExplanation,
 } from "../../packages/ai/src/simulation";
 import type { AiSimulationAppliedActionCapture as Capture } from "../../packages/ai/src/simulation/ai-simulation-config";
+import { observeAgendaWindow } from "../../packages/ai/src/plans/corp-agenda-observation";
 import {
   assessCorpAgendaWindowRisk,
   type AgendaRiskNotes,
@@ -133,7 +134,11 @@ function windowAt(
       risk.stateVersion === view.stateVersion,
       "corp_development:risk_version",
     );
-    return { risk, note: notes.get(risk) ?? null };
+    return {
+      risk,
+      note: notes.get(risk) ?? null,
+      agendaWindow: observeAgendaWindow(input.playerView, v, risk),
+    };
   }
   const check = (amount: number) => {
     const actual = assess(view, amount);

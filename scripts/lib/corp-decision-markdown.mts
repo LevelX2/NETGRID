@@ -812,6 +812,82 @@ function showHand(w: W, hand: HandReview, lines: string[]) {
   }
 }
 
+type AgendaScope = NonNullable<W["observation"]["waitWindow"]>;
+function agendaSite(a: AgendaScope["sites"][number]) {
+  const timing = a.timing;
+  const face =
+    a.publicFace === null
+      ? "Sicht offen"
+      : a.publicFace
+        ? "offen sichtbar"
+        : "verdeckt";
+  const origin = !a.prior
+    ? "Einbau"
+    : a.prior.server !== a.server
+      ? a.prior.server
+      : String(a.prior.markers);
+  return [
+    (a.title ?? a.source) + " in " + a.server,
+    face,
+    origin + " → " + a.markers + (a.firstMarker ? " (erster Marker)" : ""),
+    typeof timing === "string"
+      ? label(timing)
+      : (a.prior && typeof a.prior.timing === "string"
+          ? "Frist neu erreichbar"
+          : "nächster Zug zeitlich möglich") +
+        ", noch " +
+        timing.remaining +
+        " Marker, mindestens " +
+        timing.minimum +
+        (timing.minimum === 1 ? " Credit" : " Credits") +
+        (timing.terminal ? ", Wertung gewinnt" : ""),
+    a.access
+      ? "Zugriff " + a.access.numerator + "/" + a.access.denominator
+      : "Zugriff ungeklärt",
+  ].join(" · ");
+}
+
+function showAgendaSites(w: W, lines: string[]) {
+  const entries: string[] = [];
+  function add(name: string, scope?: AgendaScope) {
+    if (!scope) return;
+    for (const a of scope.sites)
+      entries.push(
+        "- " +
+          cell(
+            name +
+              " · " +
+              agendaSite(a) +
+              (scope.unresolved ? " · " + label(scope.unresolved) : ""),
+          ),
+      );
+  }
+  add("Sofort beenden", w.observation.waitWindow);
+  for (const [i, p] of w.observation.previews.entries()) {
+    if (!p.position?.agendaWindow?.sites.length) continue;
+    add(
+      "#" +
+        p.option +
+        ", Vorschau " +
+        (i + 1) +
+        " · " +
+        p.path.map(label).join(" → ") +
+        " · " +
+        label(p.stop),
+      p.position.agendaWindow,
+    );
+  }
+  if (entries.length)
+    lines.push(
+      "",
+      "**Agenden beim Übergang zum Runner**",
+      "",
+      "Jeder Zweig wird an dieser Stelle beendet. Marker beziehen sich auf die Ausgangslage des Vergleichs. Der Zugriff gilt für das jeweilige Fort unter den sichtbaren Annahmen der Vorschau ohne zusätzliche Wertungsreserve. Er sagt weder das Angriffsziel noch einen Diebstahl voraus.",
+      "",
+      ...entries,
+    );
+}
+
 function showDevelopment(w: W, review: DevelopmentReview, lines: string[]) {
   type Exit = DevelopmentReview["wait"];
   function risk(e: Exit) {
@@ -836,6 +912,9 @@ function showDevelopment(w: W, review: DevelopmentReview, lines: string[]) {
     "**Entwicklung bis zum nächsten Runner-Zug**",
     "",
     "Sofort beenden · " + risk(review.wait) + ".",
+    ...(review.wait.risk?.agendaWindow.sites.map(
+      (a) => "- " + cell(agendaSite(a)),
+    ) ?? []),
     "",
     "Jede Zeile prüft, was ein sofortiger Zugabschluss nach diesem Schritt bedeuten würde. Rest zählt die nötigen Entwicklungen im nächsten Corp-Zug. Die Reserve ist das dafür berechnete Mindestguthaben. Fehlt der Zeitnachweis, enthält die Zugriffsrechnung keine Wertungsreserve. Zusätzliche Kosten nach einer Wertung sind hier ausgeklammert. Die Prüfung nach der Partie ändert keine Auswahl.",
   );
@@ -887,12 +966,17 @@ function showDevelopment(w: W, review: DevelopmentReview, lines: string[]) {
               : " verfügbaren Klicks.")
           : "Erneut prüfen · " + label(outcome.reason) + ".",
       "",
-      "| Schritt | Marker | Klicks übrig | Credits | Rest | Reserve | Zugriff nach Zugende |",
-      "| --- | ---: | ---: | ---: | ---: | ---: | --- |",
+      "| Schritt | Marker | Klicks übrig | Credits | Rest | Reserve | Zugriff nach Zugende | Im eigenen Fort |",
+      "| --- | ---: | ---: | ---: | ---: | ---: | --- | --- |",
     );
     for (const [i, s] of row.steps.entries()) {
       const e = s.exit,
         c = e.risk ? e.continuation : null;
+      const site =
+        e.risk &&
+        (e.withReserve ?? e.risk).agendaWindow.sites.find(
+          (a) => a.source === row.source,
+        );
       lines.push(
         "| " +
           [
@@ -907,6 +991,7 @@ function showDevelopment(w: W, review: DevelopmentReview, lines: string[]) {
                 : "–",
             e.risk ? (e.reserve ?? "–") : "–",
             risk(e),
+            site ? agendaSite(site) : "–",
           ]
             .map((x) => cell(String(x)))
             .join(" | ") +
@@ -938,6 +1023,7 @@ function details(w: W, hand?: HandReview, development?: DevelopmentReview) {
   if (hand?.index === w.index) showHand(w, hand, lines);
   if (development?.index === w.index) showDevelopment(w, development, lines);
   showAgendaWindows(w, lines);
+  showAgendaSites(w, lines);
   if (d) explainInstallations(w, d, lines);
   if (d) {
     showSearchEndings(d, lines);

@@ -222,6 +222,41 @@ Die Rechnung verwendet die Corp-Sicht. Projektion und tatsächlicher
 Zugabschluss müssen dieselbe Zugriffslage liefern. Die Entscheidung der
 laufenden KI erhält keine Ergebnisse dieser Gegenprobe.
 
+### Frist, erste Marker und Zugriffsweg am selben Fort
+
+Die private Beobachtung hält für das sofortige Zugende in
+`observation.waitWindow` und für jeden berechneten Übergang in
+`observation.previews[].position.agendaWindow` fest, welche Agenda wo
+liegt. Sie verwendet den [Blick der Corporation](../../../packages/ai/src/plans/corp-agenda-observation.ts)
+am Beginn des Vergleichs und beim projizierten Übergang zum Runner.
+Eine offene Fortsetzung ohne solchen Übergang hat keinen Eintrag.
+Eine frühere tatsächliche Wertung steht in den erzielten Punkten.
+
+- `prior` bezieht sich auf dieselbe Kopie vor dem ersten Schritt.
+  `firstMarker` bedeutet, dass die Agenda jetzt Marker trägt und vorher
+  noch keine trug oder noch nicht auslag. Auch zwei Entwicklungen im
+  selben Weg erfüllen diese Bedingung. `publicFace` beschreibt die
+  Sichtbarkeit auf dem Brett. Ein früherer Blick des Runners auf eine
+  Karte lässt sich daraus nicht ablesen.
+- `timing` enthält den Nachweis der Engine für den nächsten Corp-Zug
+  mit verbleibenden Entwicklungen und Mindestguthaben oder den Grund,
+  weshalb der Nachweis fehlt. Das ist eine Bedingung an das Überleben
+  der Agenda und die spätere Kasse.
+- `access` gehört genau zum genannten Fort im bereits berechneten
+  Runner-Fenster. Bei unklarer Abwehr bleibt der Wert offen.
+  Die normale Vorschau reserviert dabei keine weiteren Wertungskosten.
+  Die gesonderte Entwicklungsprüfung zeigt daneben die Rechnung mit
+  Mindestreserve für die gewählte Agenda. Der Bruch gibt den bedingten
+  Zugriff im Modell an. Die Angriffswahl bleibt offen.
+
+Die Beobachtung liegt außerhalb von Stellungswert, Trainingsmerkmalen
+und Ausführungsbindung. Beim Lesen zuerst die Frist der gleichen Kopie
+vergleichen, dann Marker, Zugriff und verfügbares Geld. In 2/208
+ermöglicht der erste Marker die rechtzeitige Wertung trotz vier
+Angriffen. In 43/98 stiehlt der Runner in beiden Varianten die Agenda.
+In 57/72 führt nur der markierte Weg zum sofortigen Angriff. Die Fälle
+rechtfertigen kein gemeinsames Vorzeichen für einen Marker.
+
 ## Nachrechnung vollständiger Zugenden
 
 Bei einer Enthaltung zeigt `measuredComparison` für mindestens zwei
