@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Encounter each piece of ice at −2 strength. You may never trash Corp cards, even if an effect lets you trash normally untrashable cards. Each use of a breaker routine to break one or more subroutines on a single piece of ice costs an extra [X]. Count distinct installed icebreaker names. For 1 name X = 2, for 2 names X = 1, otherwise X = 0.",
     localizations: {
+      fr: {
+        title: "Farce à l’infini",
+        rulesText:
+          "Chaque glace que vous rencontrez a −2 en force pendant la rencontre. Vous ne pouvez jamais effacer de cartes de la Corpo, même si un effet permet d’effacer des cartes normalement ineffaçables. Chaque utilisation d’une routine d’un brise-glace pour neutraliser une ou plusieurs routines d’une même glace coûte [X] de plus. Comptez les titres distincts de vos brise-glaces installés. Pour 1 titre, X = 2 ; pour 2 titres, X = 1 ; sinon, X = 0.",
+      },
       de: {
         title: "Unendlicher Spaß",
         rulesText:

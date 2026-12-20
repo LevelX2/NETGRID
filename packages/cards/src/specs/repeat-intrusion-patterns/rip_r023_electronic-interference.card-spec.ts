@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Spiele diese Karte nur nach einem erfolgreichen Run auf HQ in diesem Zug. Wirf bis zu 4 Karten ab. Die Korp muss ebenso viele Karten abwerfen wie du.",
       },
+      fr: {
+        title: "Interférences électroniques",
+        rulesText:
+          "Ne jouez cette carte que si vous avez réussi un piratage contre le HQ ce tour-ci. Défaussez jusqu’à 4 cartes. La Corpo doit défausser autant de cartes que vous.",
+      },
     },
   },
   rules: {

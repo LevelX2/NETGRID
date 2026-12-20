@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Führe einen Run durch. Während dieses Runs muss die Korp zum Rezzen von ICE zusätzlich zu den normalen Kosten [1] zahlen.",
       },
+      fr: {
+        title: "Plans techniques du fort de données",
+        rulesText:
+          "Effectuez un piratage. Pendant celui-ci, la Corpo doit payer [1] en plus du coût normal pour rezzer une glace.",
+      },
     },
   },
   rules: {

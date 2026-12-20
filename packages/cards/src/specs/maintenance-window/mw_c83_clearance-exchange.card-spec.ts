@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Bourse de liquidation",
+        rulesText:
+          "Une fois par tour, vous pouvez dépenser 1 action pour défausser 1 carte du HQ, gagner 2 crédits, puis piocher 1 carte.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("discard_hq_gain_credits_then_draw"),
+            actionLabel: "Défausser 1 carte du HQ, gagner 2 crédits, puis piocher 1 carte",
+          },
+        ],
+      },
       de: {
         title: "Restpostenbörse",
         rulesText:

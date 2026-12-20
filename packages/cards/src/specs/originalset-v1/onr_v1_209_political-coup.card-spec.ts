@@ -21,6 +21,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Coup d’État",
+        rulesText:
+          "Lorsque vous marquez Coup d’État, placez-y [12] de la banque.\nA: Prenez [3] de Coup d’État s’il y reste des crédits.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_take_hosted_credits",
+            ),
+            actionLabel: "Prendre jusqu’à 3 crédits hébergés",
+          },
+        ],
+      },
       de: {
         title: "Politischer Putsch",
         rulesText:

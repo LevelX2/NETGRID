@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[3]: Break sentry subroutine.\n\n[1]: +1 strength.\n\nPrevents up to 2 net and/or brain damage total each turn.",
     localizations: {
+      fr: {
+        title: "Jumeau maléfique",
+        rulesText:
+          "[3]: Neutralisez une routine de Sentinelle.\n\n[1]: +1 en force.\n\nPrévient jusqu’à 2 dégâts réseau et/ou cérébraux au total par tour.",
+      },
       de: {
         title: "Böser Zwilling",
         rulesText:

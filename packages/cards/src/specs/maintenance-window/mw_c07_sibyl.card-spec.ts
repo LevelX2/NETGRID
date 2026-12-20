@@ -13,6 +13,12 @@ export const cardSpec = {
     rulesText: "→ End the run unless the Runner pays 2 credits.",
     flavorText: "She knew the answer. She only wanted to know what it was worth to you.",
     localizations: {
+      fr: {
+        title: "Sibylle",
+        rulesText:
+          "→ Mettez fin au piratage, sauf si le Runner paie 2 crédits.",
+        flavorText: "Elle connaissait la réponse. Elle voulait seulement savoir ce qu’elle valait pour vous.",
+      },
       de: {
         title: "Sibyl",
         rulesText: "→ Beende den Run, es sei denn, der Runner zahlt 2 Credits.",

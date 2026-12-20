@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "→ Aufspüren 3: Verursache bei Erfolg 1 Netzschaden.\n\n→ Aufspüren 4: Verursache bei Erfolg 1 Netzschaden.\n\n→ Aufspüren 5: Verursache bei Erfolg 1 Netzschaden.\n\n→ Beende den Run.",
       },
+      fr: {
+        title: "Légionnaire",
+        rulesText:
+          "→ Trace 3 : Infligez 1 dégât réseau.\n\n→ Trace 4 : Infligez 1 dégât réseau.\n\n→ Trace 5 : Infligez 1 dégât réseau.\n\n→ Mettez fin au piratage.",
+      },
     },
   },
   rules: {

@@ -125,13 +125,13 @@ it.each(
             cardPresentationsById={presentations}
             displayMode="text-card"
             detailMode="simple"
-            cardLanguage="en"
+            cardLanguage={locale}
             onFocusCard={() => {}}
           />
         </IntlProvider>,
       );
       const text = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
-      expect(text).toContain("Mother Hen");
+      expect(text).toContain(presentations[1015]!.title);
       expect(text).toContain("HQ");
       expect(text).toContain(
         {

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "After each successful run on R&D, give the Corp a Garbage counter. Two or more Garbage counters allow you to trash, at no cost, any cards accessed from R&D, even if the cards cannot normally be trashed. The Corp loses two Garbage counters after any run during which this ability is used.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
     localizations: {
+      fr: {
+        title: "Déchets en entrée",
+        rulesText:
+          "Après chaque piratage réussi de la R&D, donnez à la Corpo un pion Garbage. Si elle en a au moins deux, vous pouvez effacer sans frais n’importe quelle carte à laquelle vous accédez depuis la R&D, même si elle ne peut normalement pas être effacée. La Corpo perd deux pions Garbage après tout piratage durant lequel vous utilisez cette capacité.\n\n(La Corpo peut retirer tous les pions Virus à tout moment, mais doit alors renoncer à ses trois prochaines actions.)",
+      },
       de: {
         title: "Müllschleuse",
         rulesText:

@@ -3,21 +3,15 @@
 Stand: 2026-05-15
 Status: current
 
-## Aktueller Stand 2026-08-22
+## Aktueller Stand 2026-12-20
 
-Die ursprünglich als Stufe 2 geplanten persönlichen `thumb`-, `preview`-,
-`full`- und `master`-Derivate sind mit dem Managed Store umgesetzt. Die
-zentralen Bildorte verwenden `CardImage` und fordern passende Varianten an.
-
-Die Runtime-Härtung vom 2026-08-22 ergänzt:
-
-- prozesslokal wiederverwendete, eingefrorene Collection- und Asset-Manifeste;
-- Fingerprint-Invalidierung auch bei atomaren Änderungen aus einem anderen
-  Prozess;
-- einmalige Blob-Hashprüfung je unverändertem Dateifingerprint;
-- revisionsgebundene persönliche Bild-URLs mit privatem immutable Cache;
-- Revalidation statt immutable Caching bei fehlender oder veralteter
-  Collection-Revision.
+Die zentralen Bildorte verwenden CardImage. Die normale HTTP-Auslieferung
+verwendet nur NETGRID-Bilder. Persönliche Bilder liegen als WebP in IndexedDB.
+Die [Browserauflösung](personal-card-image-import.md#bevorzugte-bildquelle)
+liest die benötigte Größe und gibt die Objekt-URL beim Wechsel wieder frei.
+Eine lokale Paketrevision trennt ersetzte Bilder im Client. Es gibt keine
+HTTP-Cacheeinträge für persönliche Bilder. Die Wartung kann weiterhin im
+Managed Store zusätzlich verlustfreie Master verwalten.
 
 Der verbleibende potenzielle Stufe-2-Punkt ist Listenvirtualisierung. Sie wird
 nur bei einem separaten Firefox-Messbefund umgesetzt; die aktuelle Messung
@@ -27,9 +21,7 @@ belegt zuerst den Runtime- und Browsercache als wirksamen Ursachenfix.
 
 Die Bildroute erstellt die Zuordnung von Katalog-ID zu Printing-ID einmal
 pro geladenem Runtime-Modul. Einzelne Thumbnail- und Preview-Anfragen bauen
-den vollständigen Katalog nicht erneut auf. Persönliche Bildbindungen,
-Collection-Revisionen und Dateifingerprints werden weiterhin über den
-Managed Store aktuell geprüft; die ID-Zuordnung enthält keine Bildbindungen.
+den vollständigen Katalog nicht erneut auf. Die ID-Zuordnung enthält keine persönlichen Bildbindungen.
 
 Bild-Tooltips in Deckeditor, Spiel und Chronik mounten ihr Preview-Bild erst
 beim Öffnen und laden es dann sofort mit hoher Priorität. Tischkarten bleiben

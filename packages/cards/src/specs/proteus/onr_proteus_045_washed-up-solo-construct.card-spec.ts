@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*Trash a program unless Runner pays [1].\n\nGain [3] when you rez Washed-Up Solo Construct.",
     localizations: {
+      fr: {
+        title: "Réplique d’un solo déchu",
+        rulesText:
+          "*Effacez un programme, sauf si le Runner paie [1].\n\nGagnez [3] lorsque vous rezzez Réplique d’un solo déchu.",
+      },
       de: {
         title: "Ausgedientes Solo-Konstrukt",
         rulesText:

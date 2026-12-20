@@ -1,3 +1,4 @@
+import { localizedCardText } from "../../../../../tests/fixtures/card-localizations";
 import { apply, assertReplay, choose, chooseCards, corpFixture, offer } from "../../../../../tests/maintenance-window/repair-reactive-group/fixture";
 import { afterEach, expect, it, vi } from "vitest";
 import {
@@ -81,7 +82,10 @@ it("binds the approved identity, printing, language and ambush subtype", () => {
         "studio:card:f7597447-4637-43d4-9248-9b1f676b4197-idea-83663b83-b048-4018-bbf0-bf4746c1d862:13660944150ee52c436cec21fbca435d13b75d0ccf46ec629e1c010e952a38f6",
     },
   ]);
-  expect(Object.keys(cardSpec.text.localizations)).toEqual(["de"]);
+  expect(cardSpec.text.localizations).toMatchObject({
+    de: localizedCardText,
+    fr: localizedCardText,
+  });
 });
 
 it.each([0, 1, 2])(

@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "→ 1 Hirnschaden.\n→ 1 Hirnschaden.\n→ 1 Hirnschaden und Runende.\n+1 Stärke je RIP-Marker auf Icebreakern.\nNach Begegnung: je 1 RIP-Marker auf benutzte Icebreaker.\nRunner, 1 Aktion + [1]: 1 RIP-Marker entfernen.",
       },
+      fr: {
+        title: "Sparticus",
+        rulesText:
+          "→ Infligez 1 dégât cérébral.\n→ Infligez 1 dégât cérébral.\n→ Infligez 1 dégât cérébral et mettez fin au piratage.\n+1 en force par pion RIP sur les brise-glaces du Runner.\nAprès la rencontre : 1 pion RIP par brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+      },
     },
   },
   rules: {

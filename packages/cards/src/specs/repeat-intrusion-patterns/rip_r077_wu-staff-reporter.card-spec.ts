@@ -17,6 +17,11 @@ export const cardSpec = {
         rulesText:
           "Sieh zu Zugbeginn pro Wu im Spiel eine der obersten Karten in F&E an. Lege sie in derselben Reihenfolge zurück. Danach darf die Korp [1] zahlen, um F&E zu mischen.\nDie Korp kann Wu für eine Aktion und [1] trashen.",
       },
+      fr: {
+        title: "Wu, journaliste de la rédaction",
+        rulesText:
+          "Au début de votre tour, regardez une carte du sommet de la R&D par exemplaire de Wu, journaliste de la rédaction en jeu. Replacez ces cartes dans le même ordre. La Corpo peut ensuite payer [1] pour mélanger la R&D.\nLa Corpo peut dépenser une action et [1] pour effacer Wu.",
+      },
     },
   },
   rules: {

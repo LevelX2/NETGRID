@@ -12,6 +12,11 @@ export const cardSpec = {
     rulesText:
       "Forgo your next action when you play Voluntary Recall. Pay any number of agenda points to remove that many Bad Publicity points.",
     localizations: {
+      fr: {
+        title: "Rappel volontaire",
+        rulesText:
+          "Renoncez à votre prochaine action lorsque vous jouez Rappel volontaire. Payez autant de points d’Agenda que vous le souhaitez pour retirer autant de points de Mauvaise publicité.",
+      },
       de: {
         title: "Freiwilliger Rückruf",
         rulesText:

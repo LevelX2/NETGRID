@@ -1,3 +1,4 @@
+import { testCardTitle } from "../../../tests/fixtures/card-title";
 import { submitAutomaticAction } from "../features/actions/useAutomaticActions";
 import { describe, expect, it, vi } from "vitest";
 import { buildMatchPlayerOffer } from "@netgrid/engine";
@@ -1259,7 +1260,7 @@ describe("localized action presentation", () => {
             },
           },
         }),
-      ).toContain(locale === "de" ? "Die Muschelhändler" : "The Shell Traders");
+      ).toContain(testCardTitle(388, locale));
       expect(
         choiceOptionPresentationLabel(choice, choice.options[1]!, locale),
       ).toBe(
@@ -1309,7 +1310,7 @@ describe("localized action presentation", () => {
       ),
     ).toEqual(["Pay 1 credit", "Take 1 tag"]);
     expect(choicePromptPresentationLabel(choice, "fr", presentations)).toBe(
-      "City Surveillance : payer 1 crédit ou prendre 1 tag ?",
+      "Surveillance urbaine : payer 1 crédit ou prendre 1 tag ?",
     );
   });
 
@@ -4785,7 +4786,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
       "Pattel’s Virus: Each Pattel counter reduces the strength of this ICE by 1. Pattel counters count as virus counters and are removed by a virus purge.",
     );
     expect(counterDisplayTooltipText(pattelDisplay, "fr")).toBe(
-      "Pattel’s Virus : chaque pion Pattel réduit de 1 la force de cette glace. Les pions Pattel comptent comme des pions Virus et sont retirés par une purge de virus.",
+      "Virus de Pattel : chaque pion Pattel réduit de 1 la force de cette glace. Les pions Pattel comptent comme des pions Virus et sont retirés par une purge de virus.",
     );
     expect(counterDisplayTooltipText(pattelDisplay, "es")).toBe(
       counterDisplayTooltipText(pattelDisplay, "en"),
@@ -5193,7 +5194,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
     ],
     [
       "fr",
-      "À partir de 3 pions, le Runner peut regarder la carte du dessus de R&D au début de chacun de ses tours.",
+      "À partir de 3 pions, le Runner peut regarder la carte du dessus de la R&D au début de chacun de ses tours.",
       "« Purger les pions Virus » retire immédiatement tous les pions Virus du Runner. La Corpo passe ses 3 prochaines actions.",
     ],
   ])("explains the Thought counter rules in %s", (locale, effect, purge) => {
@@ -5217,7 +5218,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
       amount: 1,
       ariaLabel: "1 Thought-Counter",
     });
-    expect(chip?.tooltip).toContain("Deep Thought");
+    expect(chip?.tooltip).toContain(locale === "fr" ? "Pensée profonde" : "Deep Thought");
     expect(chip?.tooltip).toContain(effect);
     expect(chip?.tooltip).toContain(purge);
   });

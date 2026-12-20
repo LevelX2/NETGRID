@@ -1,3 +1,4 @@
+import { chronicleContextByEventId } from "../features/chronicle/ChroniclePanel";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import {
   applyAction,
@@ -118,11 +119,9 @@ describe("native Unique choice and public chronicle", () => {
         keep,
       );
       for (const locale of ["de", "en", "fr"] as const) {
+        const card = cards.find((card) => card.cardDefinitionId === 204)!;
         const title =
-          locale === "de"
-            ? (cards.find((card) => card.cardDefinitionId === 204)!
-                .localizations?.de?.title ?? "Precision Bribery")
-            : "Precision Bribery";
+          locale === "en" ? card.title : card.localizations![locale]!.title;
         const translate = createTranslator({
           locale,
           messages: messages[locale],
@@ -147,4 +146,74 @@ describe("native Unique choice and public chronicle", () => {
       }
     },
   );
+});
+
+it("resolves Classic titles in card language independently of chronicle language", () => {
+  let state = createGame({
+    setupMode: "completed",
+    seed: "classic-fr-unique-chronicle",
+    runnerDeck: {
+      id: "classic-fr-unique",
+      name: "Classic",
+      side: "runner",
+      identity: 587,
+      cards: [{ id: 48, quantity: 2 }],
+    },
+  });
+  state.activeSide = "runner";
+  state.phase = "runner_action_phase";
+  state.timingPoint = "runner_action.main";
+  state.runner.clicks = 4;
+  state.runner.credits = 20;
+  for (let i = 0; i < 2; i++) {
+    state = perform(
+      state,
+      getLegalActions(state, "runner").find(
+        (action) => action.type === "install_card",
+      )!,
+    ).state;
+  }
+  expect(getPlayerView(state, "corp").pendingChoice).toBeUndefined();
+  const result = perform(
+    state,
+    getLegalActions(state, "runner").find(
+      (action) => action.type === "resolve_choice",
+    )!,
+    state.runner.rig.resources[0]!,
+  );
+  const card = cards.find((entry) => entry.cardDefinitionId === 48)!;
+  if (!card.localizations?.fr) throw Error("Missing French Crash Space");
+  const presentations = {
+    48: { title: card.title, localizations: card.localizations },
+  };
+  const expectedTitles = {
+    de: card.localizations.de.title,
+    en: "Crash Space",
+    fr: "Piaule de secours",
+  };
+  for (const locale of ["de", "en", "fr"] as const) {
+    const translate = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle",
+      onError(error) {
+        throw error;
+      },
+    }) as unknown as ChronicleTranslate;
+    for (const side of ["runner", "corp"] as const) {
+      const visible = getPlayerView(result.state, side).publicEvents.find(
+        (event) => event.eventId === result.event.eventId,
+      )!;
+      for (const cardLanguage of ["de", "en", "fr"] as const) {
+        const context = chronicleContextByEventId(
+          [visible],
+          {},
+          { translate, cardPresentationsById: presentations, cardLanguage },
+        )[visible.eventId]!;
+        expect(
+          formatChronicleEvent(visible, side, { ...context, translate }).title,
+        ).toContain(expectedTitles[cardLanguage]);
+      }
+    }
+  }
 });

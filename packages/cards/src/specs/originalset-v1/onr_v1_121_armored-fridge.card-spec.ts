@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Put seven Ablative counters on Armored Fridge when it is installed. When the last Ablative counter has been removed, trash Armored Fridge.\n\nAblative counter: Prevent 1 meat damage.",
     localizations: {
+      fr: {
+        title: "Frigo blindé",
+        rulesText:
+          "Placez sept pions Ablatifs sur Frigo blindé lorsque vous l’installez. Effacez Frigo blindé lorsque le dernier pion Ablatif est retiré.\n\nPion Ablatif : prévenez 1 dégât physique.",
+      },
       de: {
         title: "Gepanzerter Kühlschrank",
         rulesText:

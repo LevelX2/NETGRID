@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Iceberg",
+        rulesText:
+          "*Infligez 1 dégât réseau.\n\n[2]: Iceberg gagne une routine « *Mettez fin au piratage. » pour cette rencontre. N’utilisez cette capacité que lorsque le Runner rencontre Iceberg.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("encounter_add_end_run_subroutine"),
+            actionLabel: "Ajouter une routine de fin de piratage",
+          },
+        ],
+      },
       de: {
         title: "Eisberg",
         rulesText:

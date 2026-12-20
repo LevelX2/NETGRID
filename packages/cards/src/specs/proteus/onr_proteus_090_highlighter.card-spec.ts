@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "After each successful run on R&D, give the Corp a Highlighter counter. Each Highlighter counter after the first allows you to access an additional card from R&D whenever you access cards from R&D.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
     localizations: {
+      fr: {
+        title: "Surligneur",
+        rulesText:
+          "Après chaque piratage réussi de la R&D, donnez à la Corpo un pion Highlighter. Chaque pion Highlighter après le premier vous permet d’accéder à une carte supplémentaire de la R&D chaque fois que vous accédez à des cartes de la R&D.\n\n(La Corpo peut retirer tous les pions Virus à tout moment, mais doit alors renoncer à ses trois prochaines actions.)",
+      },
       de: {
         title: "Textmarker",
         rulesText:

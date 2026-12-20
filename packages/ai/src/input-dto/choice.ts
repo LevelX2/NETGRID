@@ -270,6 +270,16 @@ export function sanitizeVisibleChoiceRequest(
         servers,
       );
       if (
+        playerViewSide === "corp" &&
+        choice.side === "corp" &&
+        choice.source === "corp.ice_reserve_score"
+      ) {
+        const zone = option.metadata?.iceReserveSourceZone;
+        if ((zone !== "hq" && zone !== "archives") || value !== option.id)
+          throw Error("corp_ice_reserve_choice_zone_invalid");
+        metadata = { ...metadata, iceReserveSourceZone: zone };
+      }
+      if (
         playerViewSide === "runner" &&
         choice.side === "runner" &&
         choice.source.startsWith("runner.delayed_install_destination:") &&
@@ -743,6 +753,7 @@ export function sanitizeVisibleChoiceRequest(
         hqInstallRezOptionQuote,
         corpIceInstallQuote,
         forcedIceRezQuote,
+        forcedIceRezPayment,
         archivesRezQuote,
       } = sanitizeInstallQuotes(context, option, forcedIce, forcedServer);
       metadata = sanitizeAdvanceReward(context, option, metadata);
@@ -871,6 +882,7 @@ export function sanitizeVisibleChoiceRequest(
         ...(hqInstallRezOptionQuote ? { hqInstallRezOptionQuote } : {}),
         ...(corpIceInstallQuote ? { corpIceInstallQuote } : {}),
         ...(forcedIceRezQuote ? { forcedIceRezQuote } : {}),
+        ...(forcedIceRezPayment ? { forcedIceRezPayment } : {}),
         ...(archivesRezQuote
           ? { corpArchivesRootRezQuote: archivesRezQuote }
           : {}),

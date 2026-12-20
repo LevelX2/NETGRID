@@ -52,16 +52,35 @@ enthalten alle Felder außer dem Titel. Ihre Manifeste beschreiben den
 Zwischenstand. Für die aktive Fassung führen die Bildmanifeste unter
 `data/card-assets/`. Die fünf Ausschnitte im Wartungsfenster sind mit
 [Quellhash und Koordinaten](../ui-designsets/french-card-shells/maintenance-window/crop-provenance.json)
-belegt. Die 370 zusätzlichen Regeltexte stehen für die Webanzeige unter
-`apps/web/i18n/card-rule-translations/additional.fr.json`. Der Quellencheck
-vergleicht sie über die Karten-ID mit den Texten der Rohlinge.
+belegt. Für alle 976 Karten führen die französischen Titel und Regeln in
+`text.localizations.fr` der jeweiligen CardSpec. Die 975 Rohlinge lassen
+die bereits gesetzte französische Argus-Karte (MW-C11) aus.
+Die französischen Webkataloge für Originalset, Classic und Proteus spiegeln
+die 582 Regeltexte dieser Sets. `additional.fr.json` und die ergänzenden
+`rules.fr.json` enthalten keine weiteren Übersetzungen. Der Katalogtest
+prüft die französischen Titel setübergreifend auf Eindeutigkeit.
+Bei einer Änderung der CardSpec die gemeinsame Prüfsumme
+`printedSpecSHA256` in Bildmanifesten mit diesem Feld erst nach Abgleich
+der unveränderten DE- und EN-Fassungen mit der neuen Quelle aktualisieren.
+Nach Änderungen an diesen Texten die Rohlinge mit `--render` neu setzen,
+dann die Quellen prüfen und die Titel setzen.
+
+Für **Reservehalle Delta (MW-C69)** führt die CardSpec alle drei Sprachfassungen.
+Der französische Rohling verwendet den belegten Ausschnitt der ursprünglichen
+englischen Vollkarte. Diese Quelldatei bleibt für die Herkunftsprüfung erhalten.
+Im Studio-Bildmanifest fehlt das Originalmotiv. Beim erneuten DE/EN-Regelsatz
+mit `normalCardGeometry(1243, "agenda", undefined, locale)` die oberen 610
+Pixelzeilen der jeweiligen bisherigen Vollkarte mit Titel und Motiv unverändert
+übernehmen. Den unteren Teil ab Zeile 610 (nullbasiert) aus dem neuen Satz
+mit Untertyp, Regeltext und Punkten übernehmen und verlustfrei kodieren.
 
 1. Mit `node --import tsx scripts/render-french-card-shells.mjs <set> --check`
    die Zuordnungen, Quellen, Bildmaße und Prüfsummen kontrollieren.
    Der Setname entspricht dem Verzeichnisnamen.
 2. Mit `--finish` anstelle von `--check` jeweils ein Set lokal setzen.
    Die drei historischen Sets teilen sich Bildmanifeste und werden nacheinander
-   verarbeitet. Der Renderer prüft die tatsächlichen Impact-Glyphen. Lange
+   verarbeitet. Der Renderer berücksichtigt beim Einpassen auch den rechten
+   Überhang des letzten Zeichens und prüft die tatsächlichen Impact-Glyphen. Lange
    Titel nutzen bei Bedarf zwei Zeilen. Außerhalb des Titelfelds bleiben
    die sichtbaren Pixel des Rohlings erhalten.
 3. Nach Sichtprüfung `corepack pnpm assets:activate` ausführen.
@@ -268,15 +287,16 @@ Der [Illustrationsbestand](../../data/card-assets/repeat-intrusion-patterns/art/
 bindet die 154 PNG-Quellen mit ihrer tatsächlichen Erzeugungsbeschreibung und
 Inhaltshash. Die breiten Motive bleiben beim seitlichen Zuschnitt im
 Typfenster lesbar, Padlock verwendet das schmale Code-Gate-Fenster. Die
-Hauptmotive liegen unter Titel- und Kostenfeldern. Beide Sprachfassungen
+Hauptmotive liegen unter Titel- und Kostenfeldern. Alle drei Sprachfassungen
 verwenden dieselbe Illustration und die gemeinsamen NETGRID-Typrahmen
-mit den bestehenden Kartennamen und deutschen beziehungsweise englischen
-CardSpec-Regeln. Preps verwenden den Prep-Rahmen, Derek den Ressourcenrahmen
+mit den Kartennamen und Regeln der jeweiligen CardSpec-Sprachfassung.
+Preps verwenden den Prep-Rahmen, Derek den Ressourcenrahmen
 mit seinen Untertypen Cyberpunk und Solo.
 
 `corepack pnpm assets:render repeat-intrusion-patterns` erzeugt und prüft
-alle 308 verlustfreien WebP-Vollkarten und aktiviert ihr
+die 308 deutschen und englischen WebP-Vollkarten und aktiviert ihr
 [Manifest](../../data/card-assets/repeat-intrusion-patterns/cards.images.json).
+Die 154 französischen Vollkarten entstehen im [französischen Titelsatz](#französischer-titelsatz).
 
 Der RIP-Titelsatz verlangt lokal installiertes, lizenziertes **Impact**. Der
 Renderer prüft in Chromium die tatsächlich verwendete Plattformschrift aller

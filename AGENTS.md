@@ -44,7 +44,7 @@ Bei Konflikten führen aktuelle Verträge, Code und ausführbare Gates.
   Nach separater Produktion `corepack pnpm assets:activate` verwenden.
   Keine manuellen Bildmanifest-Importe ergänzen.
 
-## Direkt ausführen oder Dot-Prompt vorbereiten
+## Direkt ausführen oder über den Netgrid-Space an Dot übergeben
 
 - Um Abo-Kontingent zu schonen, schätze vor größeren Aufträgen kurz ab,
   ob Dot die Aufgabe oder einen klar abgrenzbaren Teil selbstständig in der
@@ -59,20 +59,51 @@ Bei Konflikten führen aktuelle Verträge, Code und ausführbare Gates.
   Bei Kartenpaketen kann Dot etwa Umsetzung, Illustrationen und Tests
   übernehmen. Codex prüft lokal die direkt betroffenen Karten und deren
   Darstellung.
-- Wenn Dot sinnvoll ist, empfehle vor der Umsetzung kurz eine Aufteilung
-  und frage einmal „Direkt ausführen oder einen Prompt für Dot vorbereiten?“
-  Warte die Entscheidung ab. Bewerte zusammengehörige Arbeiten als Paket.
-- Bei Wahl von Dot Ausgangsstand, Umfang, Grenzen, Prüfschritte,
-  Abnahmekriterien und gewünschte Rückgabe festhalten. Große Aufträge in
-  einzeln prüfbare Etappen gliedern. Bei Delegation über GitHub den
-  persönlichen Skill `$dot-delegieren` verwenden. Der nummerierte Draft-PR
-  enthält den vollständigen Auftrag und die Rückgabe. Für Dot müssen alle
-  nötigen Anweisungen ohne lokalen Skill erreichbar sein.
-- Bei reiner Promptwahl einen kopierfertigen Text liefern. Der Nutzer
-  startet Dot oder richtet die Abfrage ein. Die Promptwahl erteilt keine
-  Freigabe für Push, PR oder Merge. Wartende Aufgaben bleiben zurückgestellt.
+- Wenn Dot sinnvoll und der Weg noch offen ist, empfehle kurz eine Aufteilung
+  und frage einmal „Direkt ausführen oder über den Netgrid-Space an Dot
+  übergeben?“ Warte die Entscheidung ab. Bewerte zusammengehörige Arbeiten
+  als Paket.
+
+### Übergabe im Space
+
+„Dot“, „Ok Dot“ oder „an Dot delegieren“ für einen konkreten Auftrag
+bedeutet, dass Codex ihn direkt im ChatGPT-Space **Netgrid** einreiht.
+Der Nutzer muss keinen Prompt kopieren. Keine erneute Rückfrage zum Weg.
+
+1. Öffne **NETGRID · Aufträge für Dot** im Space **Netgrid**. Der Direktlink
+   steht lokal in `AGENTS.local.md`. Prüfe Liste und Auftragsseiten auf
+   Überschneidungen. Nutze bei Fortsetzung dieselbe Seite und vermeide
+   doppelte Einträge.
+2. Lege für einen neuen Auftrag eine eigene Seite im selben Space an.
+   Verlinke die Auftragsliste. Halte den für Dot erreichbaren Ausgangsstand,
+   Ziel, Umfang, Grenzen, Prüfschritte, Abnahmekriterien und Rückgabe fest.
+   Gliedere große Aufträge in prüfbare Etappen. Dot muss ohne Zugriff auf
+   den Ursprungschat oder lokale Skills arbeiten können.
+3. Kennzeichne den vollständigen Auftrag mit **BEREIT**. Füge am Ende der
+   Auftragsliste vor dem Schlusshinweis einen verlinkten, offenen Eintrag
+   mit **BEREIT** und Kurztitel ein. Erhalte Reihenfolge und fremde Einträge.
+   Prüfe beide Seiten nach dem Speichern und melde Link und Status im Chat.
+4. Zwischenstände, Rückgabe und Nacharbeit gehören auf die Auftragsseite.
+   Ihr letzter bestätigter Stand gilt. **BEREIT** bestätigt die Einreihung.
+   Den Haken erst nach abgeschlossener lokaler Prüfung setzen.
+
+Bei fehlendem Space-Zugriff den Auftrag vorbereiten und die blockierte
+Übergabe benennen. Nicht eigenmächtig auf GitHub ausweichen. Die Wahl von
+Dot erlaubt weder einen separaten Start oder Zeitplan noch eine öffentliche
+Veröffentlichung, einen Push, PR oder Merge.
+
+### Ausdrücklich gewählte andere Wege
+
+- Nur bei ausdrücklichem Wunsch nach einem Prompt oder Entwurf den
+  kopierfertigen Text im Chat liefern, ohne den Auftrag einzureihen.
+- Nur bei ausdrücklich beauftragter GitHub-Übergabe den persönlichen Skill
+  `$dot-delegieren` verwenden. Dann enthält der nummerierte Draft-PR Auftrag
+  und Rückgabe. Die Freigaben für öffentliche GitHub-Aktionen beachten.
 
 ### Dot-Aufträge für das Corp-Training
+
+Die öffentliche Sicherung der Trainingsdaten ist von der Übergabe des
+Auftrags im Space getrennt. Sie gilt nur im ausdrücklich freigegebenen Umfang.
 
 - Für Pilot und Training die [Vorgaben zur öffentlichen Sicherung](docs/runbooks/corp-g2-dot-sicherung.md)
   in den Dot-Auftrag übernehmen. Der Auftrag benennt die Serie und erlaubt
@@ -101,19 +132,37 @@ die verwendete Agentendatei kurz nennen. Rollenwahl löst keine Delegation aus.
 - Die Rules Engine ist die einzige Regelautorität.
 - UI, Server, menschliche Spieler und KI dürfen nur `PlayerActions` einreichen, die aus `LegalActions` abgeleitet wurden.
 - `applyAction` validiert Seite, actionId, stateVersion, Timingpunkt, Kosten, Ziele und Choices erneut.
-- Keine verdeckten Kartendaten dürfen in PlayerViews, PublicEvents, KI-Inputs, WebSocket-Payloads, Reconnect-Payloads, Undo-Previews, öffentlichen Replays, Logs oder Client-Fehlern leaken.
+- Keine verdeckten Kartendaten dürfen in PlayerViews, PublicEvents, KI-Inputs, WebSocket-Payloads, Reconnect-Payloads, Undo-Previews, öffentlichen Replays, normalen Betriebslogs oder Client-Fehlern leaken.
 - Die private, privilegierte Bug-/KI-Debuganzeige des lokalen Projektbetreibers
   ist ausdrücklich keine side-sichere Spieler- oder öffentliche
   Observability-Fläche: Sie darf und soll zur Playtest-Kontrolle die
   vollständige Hand der jeweils aktiven KI und ihre Zugplanung anzeigen, nicht
   jedoch die Hand des menschlichen Spielers. Diese Ausnahme darf
   nicht auf PlayerViews, PublicEvents, öffentliche Replays, normale
-  WebSocket-/Reconnect-Payloads, Logs oder Client-Fehler ausgeweitet werden.
+  WebSocket-/Reconnect-Payloads, normale Betriebslogs oder Client-Fehler ausgeweitet werden.
 - Deterministisches Replay und StateHash sind Pflicht.
 - Zufall läuft über Seed, RandomCounter und RandomDrawRecords.
 - Kartenpool, Mechaniken und Produktfunktionen werden nur über den aktuell gültigen Release- und Gate-Stand erweitert.
 - Keine offiziellen Artworks, Card Frames, Logos, Card Backs oder externen Kartendatenbank-Abhängigkeiten ohne eigenes Asset-/Rechts-Gate.
 - Agentendateien dürfen diese globalen NETGRID-Prinzipien konkretisieren, aber nicht abschwächen.
+
+### Vollständige Spielprotokolle für technische Analysen
+
+Bei technischen Auswertungen, Fehleranalysen und KI-Untersuchungen gibt es
+im Spielprotokoll keine Geheimnisse zwischen den Spielseiten. Codex und
+beauftragte Analysten einschließlich Dot im Netgrid-Space dürfen den
+vollständigen Verlauf beider Seiten einsehen und auswerten. Dazu gehören
+beide Hände, verdeckte Karten, Decklisten und Kartenreihenfolge, Seeds,
+Zufallsziehungen, Enginezustände, legale Aktionen sowie die aufgezeichneten
+KI-Eingaben, Pläne, Alternativen und Bewertungen. Bei einem entsprechenden
+Analyseauftrag diese Spieldaten ohne Sichtfilter und ohne gesonderte
+Freigabe für verdeckte Spielinformationen bereitstellen.
+
+Für die Beurteilung einer Entscheidung kenntlich machen, was die handelnde
+Seite damals wusste. Die vollständige Analysesicht ändert weder die
+Informationen der Spielenden und der KI während der Partie noch die
+öffentlichen Ausgaben. Zugangsdaten und personenbezogene Kontodaten gehören
+nicht zum Spielprotokoll. Die Regeln für Veröffentlichungen gelten weiter.
 
 ### Ursachenorientierte Fehlerbehebung und Fallback-Verbot
 

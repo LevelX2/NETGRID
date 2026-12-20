@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Make a run on each data fort. Score 1 agenda point if all the runs are successful. Forgo your next action if any of the runs are not successful.",
     localizations: {
+      fr: {
+        title: "Émission pirate",
+        rulesText:
+          "Effectuez un piratage de chaque fort de données. Marquez 1 point d’Agenda si tous ces piratages réussissent. Renoncez à votre prochaine action si l’un de ces piratages échoue.",
+      },
       de: {
         title: "Piratensender",
         rulesText:

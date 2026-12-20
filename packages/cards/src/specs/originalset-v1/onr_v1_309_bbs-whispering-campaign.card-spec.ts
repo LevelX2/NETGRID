@@ -21,6 +21,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Campagne de chuchotements BBS",
+        rulesText:
+          "Lorsque vous rezzez « Campagne de chuchotements BBS », placez [16] de la banque sur cette carte. Lorsqu’il n’y reste plus de crédits, effacez-la.\nA: Prenez [2] sur cette carte.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_take_hosted_credits",
+            ),
+            actionLabel: "Prendre jusqu’à 2 crédits hébergés",
+          },
+        ],
+      },
       de: {
         title: "BBS-Flüsterkampagne",
         rulesText:

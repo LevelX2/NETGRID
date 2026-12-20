@@ -26,6 +26,21 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Puce de Link Sita",
+        rulesText:
+          "0 crédit : Link de base 1.\n2 crédits : +1 au Link.\nN’utilisez qu’1 carte de Link de base par tentative de Trace vous visant.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("abilities_activated_trace_base_link_window_use_base_link"),
+            actionLabel: "Utiliser le Link de base 1",
+          },
+          {
+            capabilityKey: capabilityKey("abilities_activated_trace_post_bid_link_window_increase_trace_link"),
+            actionLabel: "+1 au Link",
+          },
+        ],
+      },
       de: {
         title: "Sita Linkchip",
         capabilityText: [

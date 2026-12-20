@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Search the archives for any number of ice cards. Show those cards to Runner, then store them in HQ.\n\nPlaying a double operation costs two consecutive actions this turn instead of one.",
     localizations: {
+      fr: {
+        title: "Projet de récupération",
+        rulesText:
+          "Cherchez autant de glaces que vous le souhaitez dans les Archives. Montrez-les au Runner, puis placez-les dans le HQ.\n\nCe tour-ci, jouer une opération double coûte deux actions consécutives au lieu d’une.",
+      },
       de: {
         title: "Rückgewinnungsprojekt",
         rulesText:

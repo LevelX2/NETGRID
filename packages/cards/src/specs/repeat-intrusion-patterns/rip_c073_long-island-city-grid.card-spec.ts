@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Senke die Rezkosten von Karten in oder an diesem Fort um [1] auf mindestens [0].\n\nRezze eine Region bei der Installation. Installiere eine Region nur, wenn du ihren Rez bezahlen kannst. In jedem Fort darf nur eine Region installiert sein. Trashe ältere Regionen.",
       },
+      fr: {
+        title: "Réseau de Long Island City",
+        rulesText:
+          "Réduisez le coût de rez des cartes dans ou sur ce fort de [1], jusqu’à un minimum de [0].\n\nRezzez une Région lorsque vous l’installez. N’installez une Région que si vous pouvez payer son rez. Une seule Région peut être installée dans chaque fort. Effacez les plus anciennes.",
+      },
     },
   },
   rules: {

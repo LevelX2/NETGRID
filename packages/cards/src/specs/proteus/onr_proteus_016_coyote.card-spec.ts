@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*For the remainder of the run, all further ice is encountered at +1 strength, unless Runner pays [2] while passing Coyote.\n\nGain [3] when you rez Coyote.",
     localizations: {
+      fr: {
+        title: "Coyote",
+        rulesText:
+          "*Jusqu’à la fin du piratage, toutes les glaces rencontrées après celle-ci ont +1 en force lors de la rencontre, sauf si le Runner paie [2] lorsqu’il franchit Coyote.\n\nGagnez [3] lorsque vous rezzez Coyote.",
+      },
       de: {
         title: "Kojote",
         rulesText:

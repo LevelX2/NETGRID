@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Suffer any amount of brain damage, but not enough to flatline you or to reduce your hand size to less than 0. Gain [4] for each point of brain damage you suffer in this way. This damage cannot be prevented.",
     localizations: {
+      fr: {
+        title: "Prenez de la ’Drine",
+        rulesText:
+          "Subissez autant de dégâts cérébraux que vous le souhaitez, sans subir de flatline ni réduire la taille maximale de votre main en dessous de 0. Gagnez [4] par point de dégâts cérébraux subi de cette manière. Ces dégâts ne peuvent pas être prévenus.",
+      },
       de: {
         title: "Her mit dem ’Drine",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Make a run on HQ. If run is successful, access three additional cards from HQ. You cannot use noisy icebreakers during the run.",
     localizations: {
+      fr: {
+        title: "Tout le monde sur le pont",
+        rulesText:
+          "Effectuez un piratage du HQ. S’il réussit, accédez à trois cartes supplémentaires du HQ. Vous ne pouvez pas utiliser de brise-glaces Bruyants pendant ce piratage.",
+      },
       de: {
         title: "Alle an Deck",
         rulesText:

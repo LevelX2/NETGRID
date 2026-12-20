@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Kestrel M-2",
+        rulesText:
+          "+2 MU.\n1 action : choisissez 1 programme installé face visible que vous contrôlez, et 1 autre programme dans votre main que vous pourrez légalement installer et payer après avoir repris le programme installé. Reprenez le premier dans votre main et installez le second. Payez ses coûts d’installation normaux ; cette installation ne coûte pas d’action supplémentaire.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("swap_program"),
+            actionLabel: "Échanger un programme",
+          },
+        ],
+      },
       de: {
         title: "Kestrel M-2",
         rulesText:

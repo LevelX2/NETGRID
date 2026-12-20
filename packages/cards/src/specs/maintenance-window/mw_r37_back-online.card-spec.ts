@@ -14,6 +14,12 @@ export const cardSpec = {
       "Immediately after you complete your first normal maintenance action during your turn, you may start a run without spending an additional action. Use this ability only once per turn across all copies.",
     flavorText: "“Hear that? She’s running again.”",
     localizations: {
+      fr: {
+        title: "De nouveau en ligne",
+        rulesText:
+          "Immédiatement après avoir terminé votre première action normale de Maintenance pendant votre tour, vous pouvez commencer un piratage sans dépenser d’action supplémentaire. N’utilisez cette capacité qu’une fois par tour, tous exemplaires confondus.",
+        flavorText: "« Tu entends ? Elle repart en piratage. »",
+      },
       de: {
         title: "Wieder am Netz",
         rulesText:

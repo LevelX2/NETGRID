@@ -311,7 +311,11 @@ describe("From the Wreckage as a normal main-phase action", () => {
           ];
           const text = items.map((item) => item.title).join("\n");
           expect(text).toContain(
-            locale === "de" ? "Aus den Resten" : "From the Wreckage",
+            {
+              de: "Aus den Resten",
+              en: "From the Wreckage",
+              fr: "Tiré des décombres",
+            }[locale],
           );
           expect(text).toContain("Sterdroid");
           expect(text).not.toMatch(

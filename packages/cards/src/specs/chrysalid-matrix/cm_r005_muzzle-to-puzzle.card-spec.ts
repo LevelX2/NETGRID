@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Du bâillon au casse-tête",
+        rulesText:
+          "[2] : neutralisez une routine d’une glace.\n[3] : +2 en force.\n[3], T : sur la glace que vous venez de franchir, remplacez Mur ou Sentinelle par Porte de code jusqu’à ce qu’elle quitte le jeu. N’utilisez cette capacité qu’immédiatement après la rencontre, si ce programme a neutralisé toutes ses routines.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("convert_just_passed_ice_subtype"),
+            actionLabel: "Convertir la glace franchie en Porte de code",
+          },
+        ],
+      },
       de: {
         title: "Vom Maulkorb zum Rätsel",
         rulesText:

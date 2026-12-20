@@ -1,16 +1,17 @@
 import { isCardDefinitionId, type CardDefinitionId } from "@netgrid/shared";
 import path from "node:path";
-import { resolveNetgridDataRoot } from "@netgrid/card-images/paths";
+import { createRuntimeCardsById } from "@netgrid/catalog";
 import {
   CardImageStore,
   type CardImageMediaType,
   type CardImageVariantKind,
   parseCardImageVariant,
   resolveManagedCardImage,
-  resolveNetgridCardImageRoot,
-  resolveNetgridRepositoryRoot,
 } from "@netgrid/card-images/runtime";
-import { createRuntimeCardsById } from "@netgrid/catalog";
+import {
+  IMAGE_DIR,
+  LOCALIZED_DE_IMAGE_DIR,
+} from "../../../server/card-image-runtime";
 import {
   GENERATED_CARD_IMAGES,
   localizedDeCardImagePath,
@@ -19,24 +20,14 @@ import {
   hasFullCardImageEdition,
   cardImageLanguage,
 } from "../../card-image-manifest";
-import { PERSONAL_CARD_IMAGE_STORE } from "../../../server/card-image-runtime";
 
-// Catalog identity is fixed for this runtime; personal bindings remain live below.
 const PRINTING_IDS_BY_CARD_ID = new Map(
   Object.values(createRuntimeCardsById()).map((card) => [
     card.catalogCardId,
     card.printingId,
   ]),
 );
-const IMAGE_DIR = resolveNetgridCardImageRoot();
-const LOCALIZED_DE_IMAGE_DIR = path.join(
-  process.env.NETGRID_RUNTIME_PROFILE === "release"
-    ? resolveNetgridDataRoot()
-    : path.join(resolveNetgridRepositoryRoot(), "data"),
-  "card-assets",
-  "localized",
-  "de",
-);
+
 export type CardImageLookupResult = {
   cardId: CardDefinitionId;
   printingId: string;
@@ -111,13 +102,17 @@ export async function lookupCardImage(
   const hasNetgridImage =
     isFullCardImageId(cardId) ||
     GENERATED_CARD_IMAGES[printingId] !== undefined;
-  if (sourcePreference === "netgrid" && hasNetgridImage)
+  // HTTP requests never receive a filesystem collection. Only explicit offline lookups can use one.
+  if (
+    !options.personalStore ||
+    (sourcePreference === "netgrid" && hasNetgridImage)
+  )
     return lookupEnglishNetgridImage(cardId, printingId, request, variant);
 
   // Personal imports currently contain English faces. A requested NETGRID
   // language edition above therefore wins under either source preference.
   const personalImage = await resolveManagedCardImage(
-    options.personalStore ?? PERSONAL_CARD_IMAGE_STORE,
+    options.personalStore,
     printingId,
     variant,
   );

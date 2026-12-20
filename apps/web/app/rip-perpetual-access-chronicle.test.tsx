@@ -25,7 +25,7 @@ it.each([
   [
     "fr",
     fr,
-    "sur Perpetual Access au lieu de",
+    "sur Accès permanent au lieu de",
     "détruit à la fin du piratage avec 5",
   ],
 ] as const)(
@@ -53,7 +53,7 @@ it.each([
             cardPresentationsById={cards}
             displayMode="text-card"
             detailMode="full"
-            cardLanguage={locale === "de" ? "de" : "en"}
+            cardLanguage={locale}
             onFocusCard={() => {}}
           />
         </IntlProvider>,

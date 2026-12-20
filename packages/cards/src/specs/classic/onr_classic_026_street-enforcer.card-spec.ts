@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "At the start of each run on this data fort, Runner loses [X], where X is equal to the number of tags Runner has.",
     localizations: {
+      fr: {
+        title: "Homme de main des rues",
+        rulesText:
+          "Au début de chaque piratage de ce fort de données, le Runner perd [X], où X est le nombre de tags qu’il a.",
+      },
       de: {
         title: "Straßen-Vollstrecker",
         rulesText:

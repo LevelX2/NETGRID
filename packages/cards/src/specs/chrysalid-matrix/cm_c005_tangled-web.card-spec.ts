@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "If Runner accesses Tangled Web, give Runner a Tangle counter, even if Tangled Web is not installed. Ignore this effect if Runner accesses Tangled Web from the Archives. If Tangled Web is accessed from R&D, Runner must show it to you. Each Tangle counter does 3 Net damage at the start of each run. Remove all Tangle counters at the end of the turn.",
     localizations: {
+      fr: {
+        title: "Toile emmêlée",
+        rulesText:
+          "Si le Runner accède à « Toile emmêlée », donnez-lui un pion Enchevêtrement, même si cette carte n’est pas installée. Ignorez cet effet si le Runner y accède depuis les Archives. S’il y accède depuis la R&D, il doit vous montrer cette carte.\nChaque pion Enchevêtrement inflige 3 dégâts réseau au début de chaque piratage. Retirez tous les pions Enchevêtrement à la fin du tour.",
+      },
       de: {
         title: "Verstrickung",
         rulesText:

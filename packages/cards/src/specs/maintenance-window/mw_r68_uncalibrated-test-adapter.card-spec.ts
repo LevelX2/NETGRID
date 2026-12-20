@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "0 credits: Choose 1 of your active installed icebreakers and choose either +1 strength until the end of this encounter or a roll of a six-sided die.\nIf you roll, it gets no bonus on 1–3 and +3 strength until the end of this encounter on 4–6.\nUse this ability only during an encounter with ice and at most once per run.",
     localizations: {
+      fr: {
+        title: "Adaptateur de test non étalonné",
+        rulesText:
+          "0 crédit : choisissez 1 de vos brise-glaces actifs installés, puis choisissez soit de lui donner +1 en force jusqu’à la fin de cette rencontre, soit de lancer un dé à six faces.\nSi vous lancez le dé, il ne reçoit aucun bonus sur 1–3, et reçoit +3 en force jusqu’à la fin de cette rencontre sur 4–6.\nN’utilisez cette capacité que pendant une rencontre avec une glace et au plus une fois par piratage.",
+      },
       de: {
         title: "Ungeeichter Prüfadapter",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When you install this ice from HQ using a normal install action, you may choose any position for it protecting the chosen fort.\n→ Roll a six-sided die: On 1–3, gain 2 credits; on 4–6, do 2 Net damage.\n→ End the run.",
     localizations: {
+      fr: {
+        title: "Contrôle inopiné",
+        rulesText:
+          "Lorsque vous installez cette glace depuis le HQ avec une action d’installation normale, vous pouvez choisir n’importe quelle position parmi les glaces du fort choisi.\n→ Lancez un dé à six faces. Sur 1–3, gagnez 2 crédits. Sur 4–6, infligez 2 dégâts réseau.\n→ Mettez fin au piratage.",
+      },
       de: {
         title: "Stichprobe",
         rulesText:

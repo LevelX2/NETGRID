@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "1 credit: Break 1 sentry subroutine.\n2 credits: +2 strength for this encounter.\nOverload: During your run, 1 credit: Prevent 1 of your installed programs from being trashed.\nMaintenance: 1 action + 2 credits.\n\n(Overload counter: abilities inactive.)",
     localizations: {
+      fr: {
+        title: "Garde du corps",
+        rulesText:
+          "1 crédit : neutralisez 1 routine d’une Sentinelle.\n2 crédits : +2 en force pour cette rencontre.\nSurcharge : pendant votre piratage, 1 crédit : empêchez l’effacement de 1 de vos programmes installés.\nMaintenance : 1 action + 2 crédits.\n\n(Pion Surcharge : capacités inactives.)",
+      },
       de: {
         title: "Leibwächter",
         rulesText:

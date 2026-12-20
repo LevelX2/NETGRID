@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Play only if you made a successful run on a data fort this turn. Trash all rezzed ice on that fort, and the Corp gives you three tags.",
     localizations: {
+      fr: {
+        title: "Détonateur à distance",
+        rulesText:
+          "Ne jouez cette carte que si vous avez effectué un piratage réussi d’un fort de données ce tour-ci. Effacez toutes les glaces rezzées de ce fort, et la Corpo vous donne trois tags.",
+      },
       de: {
         title: "Fernzünder",
         rulesText:

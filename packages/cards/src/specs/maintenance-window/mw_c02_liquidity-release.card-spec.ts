@@ -14,6 +14,12 @@ export const cardSpec = {
       "When you score this agenda, gain 3 credits.\n\nThe first time each turn you overload one of your cards, gain 2 credits.",
     flavorText: "The report said: growth.",
     localizations: {
+      fr: {
+        title: "On appelle ça l’efficacité",
+        rulesText:
+          "Lorsque vous marquez cet Agenda, gagnez 3 crédits.\n\nLa première fois que vous surchargez une de vos cartes à chaque tour, gagnez 2 crédits.",
+        flavorText: "Le rapport disait : croissance.",
+      },
       de: {
         title: "Wir nennen das Effizienz",
         rulesText:

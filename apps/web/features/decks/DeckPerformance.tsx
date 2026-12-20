@@ -6,6 +6,7 @@ import {
   useId,
   useRef,
   useState,
+  type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "use-intl/react";
@@ -27,6 +28,7 @@ import type {
   DeckPerformanceProfile as Profile,
   DeckPerformanceResponse,
 } from "@netgrid/shared";
+import { formatPerformanceReading } from "../results/deck-performance-presentation";
 import { accountRequest } from "../account/account-client";
 import type { StandardDeck } from "../account/account-deck-client";
 import { useModalFocus } from "../app-shell/useModalFocus";
@@ -110,10 +112,6 @@ function PerformanceDialog({
   onDismiss(): void;
 }) {
   const t = useTranslations("Decks.performance");
-  const dialogRef = useRef<HTMLElement>(null),
-    closeRef = useRef<HTMLButtonElement>(null);
-  const title = useId();
-  useModalFocus({ dialogRef, initialFocusRef: closeRef, onDismiss });
   const standard = "standardDeckId" in deck;
   const unsaved =
     !standard &&
@@ -132,8 +130,51 @@ function PerformanceDialog({
         };
   const query = JSON.stringify(body);
   return (
+    <DeckPerformanceFrame
+      side={deck.side}
+      name={deck.name}
+      subtitle={
+        <>
+          {standard ? t("standard") : t("own")} · {t(deck.side)} ·{" "}
+          {standard ? "v" + deck.version : t("current")}
+        </>
+      }
+      onDismiss={onDismiss}
+    >
+      {unsaved ? (
+        <div className="performanceNotice" role="status">
+          {t("unsaved")}
+        </div>
+      ) : (
+        <PerformanceLoad key={query} query={query} />
+      )}
+    </DeckPerformanceFrame>
+  );
+}
+
+export function DeckPerformanceFrame({
+  side,
+  name,
+  subtitle,
+  onDismiss,
+  children,
+  result = false,
+}: {
+  side: "corp" | "runner";
+  name: string;
+  subtitle: ReactNode;
+  onDismiss(): void;
+  children: ReactNode;
+  result?: boolean;
+}) {
+  const t = useTranslations("Decks.performance");
+  const dialogRef = useRef<HTMLElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const title = useId();
+  useModalFocus({ dialogRef, initialFocusRef: closeRef, onDismiss });
+  return (
     <div
-      className={"performanceOverlay " + deck.side}
+      className={`performanceOverlay ${side}${result ? " resultDeckPerformance" : ""}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby={title}
@@ -141,6 +182,7 @@ function PerformanceDialog({
       <button
         className="performanceBackdrop"
         aria-label={t("close")}
+        aria-hidden={result || undefined}
         type="button"
         tabIndex={-1}
         onClick={onDismiss}
@@ -178,11 +220,8 @@ function PerformanceDialog({
           </svg>
           <div>
             <strong>{t("title")}</strong>
-            <h2 id={title}>{deck.name}</h2>
-            <span>
-              {standard ? t("standard") : t("own")} · {t(deck.side)} ·{" "}
-              {standard ? "v" + deck.version : t("current")}
-            </span>
+            <h2 id={title}>{name}</h2>
+            <span>{subtitle}</span>
           </div>
           <button
             className="button iconOnly"
@@ -194,13 +233,7 @@ function PerformanceDialog({
             <X size={18} />
           </button>
         </header>
-        {unsaved ? (
-          <div className="performanceNotice" role="status">
-            {t("unsaved")}
-          </div>
-        ) : (
-          <PerformanceLoad key={query} query={query} />
-        )}
+        {children}
       </section>
     </div>
   );
@@ -263,7 +296,7 @@ function PerformanceLoad({ query }: { query: string }) {
   return <DeckPerformanceReadings profiles={data} />;
 }
 
-const measures = [
+export const deckPerformanceMeasures = [
   ["economy", Coins],
   ["throughput", ChevronsRight],
   ["tempo", Timer],
@@ -272,11 +305,9 @@ const measures = [
 ] as const;
 export function DeckPerformanceReadings({ profiles }: { profiles: Profile[] }) {
   const t = useTranslations("Decks.performance");
-  const locale = useLocale();
   const [pilot, setPilot] = useState<Profile["controller"]>(
     profiles[0]?.controller ?? "ai",
   );
-  const [detail, setDetail] = useState<string | null>(null);
   const p = profiles.find((row) => row.controller === pilot);
   return (
     <>
@@ -295,10 +326,7 @@ export function DeckPerformanceReadings({ profiles }: { profiles: Profile[] }) {
               type="button"
               key={type}
               aria-pressed={type === pilot}
-              onClick={() => {
-                setPilot(type);
-                setDetail(null);
-              }}
+              onClick={() => setPilot(type)}
             >
               {type === "ai" ? <Bot size={16} /> : <UserRound size={16} />}
               {t(type)}
@@ -307,73 +335,77 @@ export function DeckPerformanceReadings({ profiles }: { profiles: Profile[] }) {
         </div>
       </div>
       {p ? (
-        <>
-          <div className="performanceReadings">
-            {measures.map(([key, Icon]) => {
-              const value = p[key];
-              const missing =
-                key === "economy"
-                  ? p.missingEconomy
-                  : key === "flow"
-                    ? p.missingFlow
-                    : 0;
-              const note = missing
-                ? t("coverage", { valid: p.games - missing, total: p.games })
-                : key === "tempo" && p.neverStarted
-                  ? t("never", { count: p.neverStarted })
-                  : null;
-              const number =
-                value === null
-                  ? null
-                  : new Intl.NumberFormat(locale, {
-                      minimumFractionDigits:
-                        key === "economy" || key === "throughput" ? 2 : 0,
-                      maximumFractionDigits:
-                        key === "flow" || key === "tempo" ? 1 : 2,
-                    }).format(value);
-              return (
-                <div className="performanceMeasure" key={key}>
-                  <button
-                    type="button"
-                    aria-expanded={detail === key}
-                    onClick={() => setDetail(detail === key ? null : key)}
-                  >
-                    <span className="performanceSymbol">
-                      <Icon size={18} />
-                    </span>
-                    <span>
-                      <b>{t(`${key}.name`)}</b>
-                      <small>{t(`${key}.unit`)}</small>
-                    </span>
-                    <span className="performanceValue">
-                      {number === null ? (
-                        <span aria-label={t("unavailable")}>—</span>
-                      ) : key === "tempo" ? (
-                        t("turn", { value: number })
-                      ) : key === "flow" ? (
-                        number + " %"
-                      ) : (
-                        number
-                      )}
-                      {note && <small>{note}</small>}
-                    </span>
-                    <ChevronDown size={14} aria-hidden="true" />
-                  </button>
-                  {detail === key ? <p>{t(`${key}.help`)}</p> : null}
-                </div>
-              );
-            })}
-          </div>
-          {p.games < 5 && (
-            <small className="performanceSampleHint">{t("smallSample")}</small>
-          )}
-        </>
+        <DeckPerformanceProfileReadings key={p.controller} profile={p} />
       ) : (
         <div className="performanceNotice" role="status">
           <ChartNoAxesColumn size={25} />
           <b>{t("empty")}</b>
           {t(pilot === "ai" ? "noAi" : "noHuman")}
         </div>
+      )}
+    </>
+  );
+}
+
+function DeckPerformanceProfileReadings({ profile: p }: { profile: Profile }) {
+  const t = useTranslations("Decks.performance");
+  const locale = useLocale();
+  const [detail, setDetail] = useState<string | null>(null);
+  return (
+    <>
+      <div className="performanceReadings">
+        {deckPerformanceMeasures.map(([key, Icon]) => {
+          const value = p[key];
+          const missing =
+            key === "economy"
+              ? p.missingEconomy
+              : key === "flow"
+                ? p.missingFlow
+                : 0;
+          const note = missing
+            ? t("coverage", { valid: p.games - missing, total: p.games })
+            : key === "tempo" && p.neverStarted
+              ? t("never", { count: p.neverStarted })
+              : null;
+          const number =
+            value === null
+              ? null
+              : formatPerformanceReading(locale, key, value);
+          return (
+            <div className="performanceMeasure" key={key}>
+              <button
+                type="button"
+                aria-expanded={detail === key}
+                onClick={() => setDetail(detail === key ? null : key)}
+              >
+                <span className="performanceSymbol">
+                  <Icon size={18} />
+                </span>
+                <span>
+                  <b>{t(`${key}.name`)}</b>
+                  <small>{t(`${key}.unit`)}</small>
+                </span>
+                <span className="performanceValue">
+                  {number === null ? (
+                    <span aria-label={t("unavailable")}>—</span>
+                  ) : key === "tempo" ? (
+                    t("turn", { value: number })
+                  ) : key === "flow" ? (
+                    number + " %"
+                  ) : (
+                    number
+                  )}
+                  {note && <small>{note}</small>}
+                </span>
+                <ChevronDown size={14} aria-hidden="true" />
+              </button>
+              {detail === key ? <p>{t(`${key}.help`)}</p> : null}
+            </div>
+          );
+        })}
+      </div>
+      {p.games < 5 && (
+        <small className="performanceSampleHint">{t("smallSample")}</small>
       )}
     </>
   );

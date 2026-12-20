@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Erhalte eine Aktion. Biete einer Korp beliebig viele deiner erzielten Agendapunkte an. Nimmt sie an, übertrage diese Agendapunkte von dir auf die Korp und trashe die obersten 6 Karten von F&E verdeckt.",
       },
+      fr: {
+        title: "Négociations entre initiés",
+        rulesText:
+          "Gagnez une action. Offrez à la Corpo un nombre quelconque de points d’Agenda que vous avez marqués. Si elle accepte, réduisez vos points d’Agenda et augmentez les siens en conséquence, puis effacez face cachée 6 cartes du sommet de la R&D.",
+      },
     },
   },
   rules: {

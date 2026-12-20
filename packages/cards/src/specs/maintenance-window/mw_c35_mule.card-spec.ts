@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When this encounter begins, you may put 1 wear counter on Mule. If you do, add the following subroutine before its other subroutines for this encounter: “→ Trash 1 face-up installed Runner program of your choice.”\n→ The Runner loses 2 credits, or all remaining credits if fewer.\n→ End the run.",
     localizations: {
+      fr: {
+        title: "Mule",
+        rulesText:
+          "Au début de cette rencontre, vous pouvez placer 1 marqueur de tension sur Mule. Si vous le faites, ajoutez la routine suivante avant ses autres routines pour cette rencontre : « → Effacez 1 programme du Runner installé face visible, à votre choix. »\n→ Le Runner perd 2 crédits, ou tous ses crédits restants s’il en a moins.\n→ Mettez fin au piratage.",
+      },
       de: {
         title: "Maultier",
         rulesText:

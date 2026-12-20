@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Ziehe drei Karten. Lege zwei im HQ gespeicherte Karten in beliebiger Reihenfolge oben auf F&E.",
       },
+      fr: {
+        title: "Analyse statistique",
+        rulesText:
+          "Piochez trois cartes. Placez deux cartes stockées dans le HQ au sommet de la R&D, dans l’ordre de votre choix.",
+      },
     },
   },
   rules: {

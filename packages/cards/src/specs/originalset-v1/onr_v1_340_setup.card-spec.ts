@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When Runner accesses Setup!, it does 2 Net damage, even if it is not installed. Ignore this effect if Runner accesses it from the Archives. If Setup! is accessed from R&D, Runner must show it to you.",
     localizations: {
+      fr: {
+        title: "Coup monté !",
+        rulesText:
+          "Lorsque le Runner accède à « Coup monté ! », cette carte inflige 2 points de dégâts réseau, même si elle n’est pas installée. Ignorez cet effet si le Runner y accède depuis les Archives. S’il y accède depuis la R&D, le Runner doit vous la montrer.",
+      },
       de: {
         title: "Abgekartetes Spiel!",
         rulesText:

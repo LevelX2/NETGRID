@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When Runner accesses Doppelganger Antibody, you may pay [2] to give Runner a Doppelganger counter, even if Doppelganger is not installed. Ignore this effect if Runner accesses Doppelganger from the Archives. Each Doppelganger counter causes Runner to lose [1] at the start of each of his or her turns. Runner may take an action to pay [4] to remove a Doppelganger counter. If Doppelganger is accessed from R&D, Runner must show it to you.",
     localizations: {
+      fr: {
+        title: "Anticorps Doppelganger",
+        rulesText:
+          "Lorsque le Runner accède à Anticorps Doppelganger, vous pouvez payer [2] pour lui donner un pion Doppelganger, même si cette carte n’est pas installée. Ignorez cet effet si le Runner y accède depuis les Archives. Chaque pion Doppelganger fait perdre [1] au Runner au début de chacun de ses tours. Le Runner peut dépenser une action et payer [4] pour retirer un pion Doppelganger. S’il accède à cette carte depuis la R&D, il doit vous la montrer.",
+      },
       de: {
         title: "Doppelgänger-Antikörper",
         rulesText:

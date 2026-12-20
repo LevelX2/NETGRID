@@ -7,6 +7,8 @@ import {
   addRezzedCorpIceForTest,
 } from "../../../../engine/src/test-fixtures/index-test-helpers";
 import {
+  keepOnlyCorpHqCards,
+  putCorpCardOnTopOfRd,
   scoreCorpAgendaForTest,
   installRunnerHardwareForTest,
 } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
@@ -56,6 +58,64 @@ function scoringFort() {
   s.runner.clicks = 1;
   return { s, source };
 }
+it.each([
+  // Full capacity requires two basic advances plus all active bonuses.
+  [1, 3, 3, 2, 3],
+  [1, 2, 2, 2, undefined],
+  [2, 6, 4, 3, 6],
+  [2, 5, 3, 3, 6],
+  [3, 11, 5, 4, 9],
+  [3, 10, 4, 4, 9],
+  // Trashing one copy can make *more* counters affordable.
+  [2, 3, 2, 3, undefined],
+  [3, 6, 3, 4, 9],
+] as const)(
+  "recomputes visible capacity before and during a breach of %i copies with %i Corp credits",
+  (copies, credits, before, afterOne, reserve) => {
+    const { s } = scoringFort();
+    for (let i = 1; i < copies; i++)
+      addRezzedCorpRootForTest(s, 722, "r1", "accelerator-" + i);
+    s.corp.credits = credits;
+    const input = nativeInput(s, "runner");
+    const remote = input.playerView.servers.find((r) => r.id === "r1")!;
+    const target = evaluateRunnerRunTargets({ input }).find(
+      (t) => t.targetServerId === "r1",
+    )!;
+    expect(target.prerunReserveQuote?.scoringRemoteTrashCredits).toBe(reserve);
+    // Controlled access lets us inspect the same threat even without a run incentive.
+    const window = reachWindow(start(s, "r1"));
+    const access = apply(
+      window,
+      offer(window, "runner", (a) => a.type === "access_card"),
+    );
+    const score = nativeInput(access, "runner").playerView.run!
+      .agendaImpactQuote!.score!;
+    if (score.status !== "available") throw Error("missing access forecast");
+    for (const lines of [
+      remote.runnerScoringRemoteTrashQuote!.alternatives,
+      score.alternatives,
+    ]) {
+      expect(lines).toHaveLength(2 ** copies);
+      expect(
+        lines.find((l) => !l.removedSourceIds.length)?.maxAdvancement,
+      ).toBe(before);
+      const single = lines.filter((l) => l.removedSourceIds.length === 1);
+      expect(single.map((l) => l.maxAdvancement)).toEqual(
+        Array(copies).fill(afterOne),
+      );
+      expect(
+        lines.find((l) => l.removedSourceIds.length === copies)
+          ?.runnerCreditCost,
+      ).toBe(3 * copies);
+    }
+    const decision = decide(access);
+    expect(decision.action.type).toBe(
+      reserve ? "trash_accessed_card" : "decline_trash",
+    );
+    assertReplay(s, decision.next());
+  },
+);
+
 it("attacks a lone scoring upgrade before matchpoint and pays the live trash price", () => {
   const { s, source } = scoringFort();
   const input = nativeInput(s, "runner");
@@ -106,6 +166,53 @@ it("denies the bonus and still steals the following agenda on the same breach", 
   expect(state.runner.credits).toBe(1);
   assertReplay(s, state);
 });
+it.each([
+  ["hq", 0, 3, "decline_trash"],
+  ["hq", 0, 6, "decline_trash"],
+  ["hq", 0, 8, "trash_accessed_card"],
+  ["hq", 0, 16, "trash_accessed_card"],
+  ["hq", 2, 4, "decline_trash"],
+  ["hq", 2, 6, "trash_accessed_card"],
+  ["hq", 2, 8, "trash_accessed_card"],
+  ["rd", 2, 8, "trash_accessed_card"],
+] as const)(
+  "prices a prospective accelerator in %s with %i scored agendas and %i credits",
+  (server, scores, credits, expected) => {
+    const s = fixture(0);
+    for (let n = 0; n < scores; n++) {
+      addCorpCardToHqForTest(s, 408, "public-score-" + n);
+      scoreCorpAgendaForTest(s, 408);
+    }
+    const source = addCorpCardToHqForTest(s, 722, "central");
+    keepOnlyCorpHqCards(s, [source]);
+    if (server === "rd") putCorpCardOnTopOfRd(s, 722);
+    s.runner.credits = credits;
+    // Controlled central breach. Only the access resolution is chosen by AI.
+    const window = reachWindow(start(s, server));
+    const state = apply(
+      window,
+      offer(window, "runner", (a) => a.type === "access_card"),
+    );
+    const trash = offer(
+      state,
+      "runner",
+      (a) => a.type === "trash_accessed_card",
+    );
+    expect(trash.source).toBe(source);
+    expect(trash.costs).toEqual([{ credits: 3 }]);
+    const d = decide(state);
+    expect(d.owner).toBe("runner.convert_run_window");
+    expect(d.action.type).toBe(expected);
+    expect(d.p.assessmentEvidenceCodes).toContain(
+      "plan_action_assessment_evidence:runner_access_prospective_advancement_support",
+    );
+    const result = d.next();
+    const removed = expected === "trash_accessed_card";
+    expect(result.corp.archives.includes(source)).toBe(removed);
+    expect(result.runner.credits).toBe(credits - (removed ? 3 : 0));
+    assertReplay(s, result);
+  },
+);
 it.each([1236, 1237])(
   "retains live encounter support but exchanges spent installation hardware (%i)",
   (def) => {

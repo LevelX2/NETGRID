@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Erhalte eine Aktion. Biete an, gegen eine bestimmte Anzahl Credits aus dem Vorrat einer Korp einen Punkt schlechte Publicity von ihr zu entfernen. Nimmt sie an, übertrage die vereinbarten Credits aus ihrem Vorrat in deinen und entferne einen Punkt schlechte Publicity von der Korp.",
       },
+      fr: {
+        title: "Offre de rétractation",
+        rulesText:
+          "Gagnez une action. Proposez de retirer à la Corpo un point de Mauvaise publicité contre un nombre déterminé de crédits de sa réserve. Si elle accepte, ajustez ses crédits et les vôtres en conséquence, puis retirez-lui un point de Mauvaise publicité.",
+      },
     },
   },
   rules: {

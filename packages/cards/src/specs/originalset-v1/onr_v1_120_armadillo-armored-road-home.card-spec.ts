@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Put [2] from the bank on Armored Road Home when it is installed. Use these bits only to pay for removing tags. If you use any of these bits, replace them from the bank at the start of your next turn.\n\n[T]: Prevent up to 3 meat damage.",
     localizations: {
+      fr: {
+        title: "Camping-car blindé « Armadillo »",
+        rulesText:
+          "À l’installation de Camping-car blindé « Armadillo », placez-y [2] de la banque. N’utilisez ces crédits que pour payer le retrait de tags. Au début de votre prochain tour, remplacez les crédits utilisés à partir de la banque.\n\n[T]: Prévenez jusqu’à 3 dégâts physiques.",
+      },
       de: {
         title: "„Armadillo“ Wohnpanzer",
         rulesText:

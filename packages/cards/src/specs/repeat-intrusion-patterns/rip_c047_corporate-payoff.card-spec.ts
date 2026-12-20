@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Erhalte eine Aktion. Biete dem Runner beliebig viele Credits aus deinem Vorrat an. Nimmt der Runner an, übertrage diese Credits an ihn, entferne 1 Nichtagenda-Karte aus dem Spiel und exponiere sie.",
       },
+      fr: {
+        title: "Pot-de-vin",
+        rulesText:
+          "Gagnez une action. Offrez au Runner un nombre quelconque de crédits de votre réserve. S’il accepte, transférez-lui ces crédits, retirez de la partie 1 carte qui n’est pas un Agenda et exposez cette carte.",
+      },
     },
   },
   rules: {

@@ -15,6 +15,12 @@ export const cardSpec = {
     flavorText:
       "“Just a quick favor,” she had said. She had already paid for the coffee.",
     localizations: {
+      fr: {
+        title: "Juste un petit service",
+        rulesText:
+          "Gagnez 1 crédit et piochez 1 carte. Vous pouvez ensuite retirer gratuitement le pion Surcharge d’une carte installée dont vous êtes propriétaire et que vous contrôlez.",
+        flavorText: "« Un petit service », avait-elle dit. Elle avait déjà payé le café.",
+      },
       de: {
         title: "Nur eine Kleinigkeit",
         rulesText:

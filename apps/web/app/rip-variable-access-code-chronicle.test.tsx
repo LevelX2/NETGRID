@@ -26,7 +26,7 @@ const locales = [
   [
     "fr",
     fr,
-    "Variable Access Code",
+    "Code d’accès variable",
     "3 au total",
     "Glace – Porte de code / RIP",
   ],
@@ -117,7 +117,7 @@ it.each(
             cardPresentationsById={titles}
             displayMode="text-card"
             detailMode="full"
-            cardLanguage="en"
+            cardLanguage={locale}
             onFocusCard={() => {}}
           />
         </IntlProvider>,

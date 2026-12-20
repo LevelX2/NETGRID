@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Play only if Runner attempted a run during his or her last turn. Trace 6 — If trace is successful, give Runner one tag for each point by which your trace exceeded his or her link.",
     localizations: {
+      fr: {
+        title: "Chasse à l’homme",
+        rulesText:
+          "Ne jouez cette carte que si le Runner a tenté un piratage lors de son dernier tour.\n\nTrace 6 — Si la Trace réussit, donnez un tag au Runner pour chaque point dont votre Trace dépasse son Link.",
+      },
       de: {
         title: "Menschenjagd",
         rulesText:

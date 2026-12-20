@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Wirf jedes Mal einen Würfel, wenn der Runner eine Karte zieht. Bei einer 1 erhältst du [1]. Bei einer 2 muss der Runner eine Karte abwerfen, falls er getaggt ist.",
       },
+      fr: {
+        title: "Contrôle des ressources",
+        rulesText:
+          "Chaque fois que le Runner pioche une carte, lancez un dé. Sur 1, gagnez [1]. Sur 2, le Runner doit défausser une carte s’il est tagué.",
+      },
     },
   },
   rules: {

@@ -1,3 +1,4 @@
+import { testCardTitle } from "../../../tests/fixtures/card-title";
 import { createTranslator } from "use-intl/core";
 import { describe, expect, it } from "vitest";
 import type { PlayerView, PublicGameEvent } from "@netgrid/shared";
@@ -64,7 +65,7 @@ describe.each([
     "Rücksichtsloses Einsatzteam: Runner-Hand in den Stack mischen und neu ziehen lassen?",
   ],
   ["en", `${source}: Shuffle the Runner's grip into the stack and redraw?`],
-  ["fr", `${source} : Mélanger la main du Runner dans la pile et repiocher ?`],
+  ["fr", `${testCardTitle(23, "fr")} : Mélanger la main du Runner dans la pile et repiocher ?`],
 ] as const)(
   "Indiscriminate Response Team presentation in %s",
   (locale, prompt) => {

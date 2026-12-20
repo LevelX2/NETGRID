@@ -17,6 +17,11 @@ export const cardSpec = {
         rulesText:
           "→ Beende den Run.\nZeige bei der Begegnung die oberste Karte von F&E. Ist es ICE, trashe Arena und ersetze sie durch dieses ICE, kostenlos gerezzt. Sonst bleibt die Karte offen oben auf F&E.",
       },
+      fr: {
+        title: "Arène",
+        rulesText:
+          "→ Mettez fin au piratage.\nLorsque le Runner rencontre Arène, révélez la première carte de la R&D. Si c’est une glace, effacez Arène et remplacez-la par cette glace, rezzée gratuitement. Sinon, laissez la carte face visible au sommet de la R&D.",
+      },
     },
   },
   rules: {

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "You have +1 MU.\n\nWhen you install Aster B-3, put 3 credits from the bank on it.\n\nYou may use these credits during runs to pay for abilities of your icebreakers.",
     localizations: {
+      fr: {
+        title: "Aster B-3",
+        rulesText:
+          "Vous avez +1 MU.\n\nLorsque vous installez Aster B-3, placez-y 3 crédits de la banque.\n\nPendant les piratages, vous pouvez dépenser ces crédits pour payer les capacités de vos brise-glaces.",
+      },
       de: {
         title: "Aster B-3",
         rulesText:

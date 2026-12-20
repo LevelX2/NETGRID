@@ -1,6 +1,9 @@
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
-import { hostedWithdrawalProfile } from "../corp/economy/hosted-credit-reserve-facts";
+import {
+  automaticFiniteHostedWithdrawalProfile,
+  hostedWithdrawalProfile,
+} from "../corp/economy/hosted-credit-reserve-facts";
 import {
   iceReserveProfile,
   corpIceReserveStartOrder,
@@ -81,7 +84,8 @@ export function selectedCorpStartOfTurnOrderChoiceOptionId(
   if (repair) return repair.optionId;
   if (complete.some((option) => option.orderClass === "optional_ice_convoy")) {
     // Movement changes fort geometry for later optional installations; take
-    // commuting automatic credit sources first, then handle the convoy.
+    // automatic credit sources first, then handle the convoy using the
+    // board the Engine resolves (including removal of an emptied source).
     const options = complete.filter((o) => o.orderClass === "pure_credit_gain");
     const available = options.length
       ? options
@@ -190,6 +194,10 @@ function boundCorpStartOption(
     installed &&
     (corpStartOfTurnPureCreditProfile(installed.definitionId) ||
       (hostedWithdrawalProfile(installed.definitionId) &&
+        (installed.counters?.bit ?? 0) > 0) ||
+      (installed.controller === "corp" &&
+        automaticFiniteHostedWithdrawalProfile(installed.definitionId) &&
+        Number.isSafeInteger(installed.counters?.bit) &&
         (installed.counters?.bit ?? 0) > 0))
   )
     return {

@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Taupe du HQ",
+        rulesText:
+          "[4], [T]: Accédez à deux cartes supplémentaires du HQ. N’utilisez cette capacité que pendant un accès à des cartes du HQ.\n\n(Les ressources cachées sont installées face cachée et arrivent dans le tas face visible.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("hq_access_start_add_two_accesses"),
+            actionLabel: "Accéder à deux cartes supplémentaires du HQ",
+          },
+        ],
+      },
       de: {
         title: "HQ-Maulwurf",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "→ If you pay [1], Runner must jack out or approach the outermost ice on another random fort instead of passing Voicemail. The run now targets that fort. If it has no ice, Runner is considered to have passed its last ice.\n→ If you pay [1], end the run.\n→ End the run.\nOn rez, gain 1 Bad Publicity point.",
     localizations: {
+      fr: {
+        title: "Messagerie vocale",
+        rulesText:
+          "→ Si vous payez [1], au lieu de franchir Messagerie vocale, le Runner doit se déconnecter ou approcher la glace la plus extérieure d’un autre fort aléatoire. Le piratage cible ce fort. Sans glace, sa dernière glace est réputée franchie.\n→ Si vous payez [1], mettez fin au piratage.\n→ Mettez fin au piratage.\nAu rez, gagnez 1 point de Mauvaise publicité.",
+      },
       de: {
         title: "Sprachbox",
         rulesText:

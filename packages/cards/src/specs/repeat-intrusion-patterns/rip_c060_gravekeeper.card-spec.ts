@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Vor und nach Rezzen entwickelbar.\nBei Zugriff: 1 RIP-Marker je Entwicklungsmarker auf einen installierten Icebreaker.\nRunner, 1 Aktion + [1]: 1 RIP-Marker entfernen.",
       },
+      fr: {
+        title: "Gardien des tombes",
+        rulesText:
+          "Vous pouvez avancer cette carte avant ou après son rez.\nLors d’un accès : Placez 1 pion RIP par pion Avancement sur un seul brise-glace installé.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+      },
     },
   },
   rules: {

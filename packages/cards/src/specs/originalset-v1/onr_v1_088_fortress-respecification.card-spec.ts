@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Play only if you made a successful run this turn. Rearrange the ice installed on the last fort on which you made a successful run. This does not expose any concealed ice.",
     localizations: {
+      fr: {
+        title: "Reconfiguration du fort",
+        rulesText:
+          "Ne jouez cette carte que si vous avez effectué un piratage réussi ce tour-ci. Réorganisez les glaces installées sur le dernier fort que vous avez piraté avec succès. Cela n’expose aucune glace dissimulée.",
+      },
       de: {
         title: "Fort neu verdrahten",
         rulesText:

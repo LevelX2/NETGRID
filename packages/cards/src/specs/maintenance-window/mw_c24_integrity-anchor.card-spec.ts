@@ -14,6 +14,12 @@ export const cardSpec = {
       "Limit 1 per fort. When you rez Calibration Station, choose Wall, Sentry, or Code Gate. Ice of the chosen type on this fort costs you 2 credits less to rez (minimum 0). At the start of your turn, you may remove 1 strain counter from a piece of ice of the chosen type on this fort.",
     flavorText: "Finally, the same language.",
     localizations: {
+      fr: {
+        title: "Poste d’étalonnage",
+        rulesText:
+          "Limite de 1 par fort. Lorsque vous rezzez Poste d’étalonnage, choisissez Mur, Sentinelle ou Porte de code. Rezzer une glace du type choisi sur ce fort vous coûte 2 crédits de moins (minimum 0). Au début de votre tour, vous pouvez retirer 1 marqueur de tension d’une glace du type choisi sur ce fort.",
+        flavorText: "Enfin le même langage.",
+      },
       de: {
         title: "Kalibrierstation",
         rulesText:

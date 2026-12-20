@@ -12,6 +12,11 @@ export const cardSpec = {
     rulesText:
       "Search your stack for a connection, and install it at no cost. Shuffle your stack afterwards. At the end of the turn, if the connection is still in play, uninstall it and take it into your hand.",
     localizations: {
+      fr: {
+        title: "L’ami d’un ami d’un ami",
+        rulesText:
+          "Cherchez un Contact dans votre pile et installez-le sans frais. Mélangez ensuite votre pile. À la fin du tour, si le Contact est encore en jeu, désinstallez-le et reprenez-le en main.",
+      },
       de: {
         title: "Ein Freund eines Freundes eines Freundes",
         rulesText:

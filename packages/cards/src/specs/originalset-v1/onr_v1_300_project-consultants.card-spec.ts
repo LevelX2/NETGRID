@@ -17,6 +17,11 @@ export const cardSpec = {
     rulesText:
       "Add four advancement counters to any combination of installed cards that can be advanced.",
     localizations: {
+      fr: {
+        title: "Conseillers de projet",
+        rulesText:
+          "Répartissez quatre pions d’avancement comme vous le souhaitez entre des cartes installées qui peuvent être avancées.",
+      },
       de: {
         title: "Projektberater",
         rulesText:

@@ -35,21 +35,35 @@ export function normalRootAdvanceRewardSources(
     history.serverIds.includes(server.id)
   )
     return [];
-  return server.root
+  return activeRootAdvanceRewards(state, server.root);
+}
+
+function activeRootAdvanceRewards(
+  state: GameState,
+  root: CardInstanceId[],
+): Reward[] {
+  const sources = root
     .slice()
     .sort()
-    .flatMap((sourceCardId): Reward[] => {
-      if (!state.cardInstances[sourceCardId]?.rezzed) return [];
-      const reward = normalRootAdvanceRewardForSource(state, sourceCardId);
+    .flatMap((id) => {
+      if (!state.cardInstances[id]?.rezzed) return [];
+      const reward = normalRootAdvanceRewardForSource(state, id);
       return reward ? [reward] : [];
     });
+  return sources.map((source) =>
+    quoteNormalAdvanceReward(
+      source,
+      sources.filter((s) => s.sourceDefinitionId === source.sourceDefinitionId)
+        .length,
+    ),
+  );
 }
 
 /** Shared mechanical profile. Timing, fort membership and rez belong to the caller. */
 export function normalRootAdvanceRewardForSource(
   state: GameState,
   sourceCardId: CardInstanceId,
-): Reward | undefined {
+) {
   const source = state.cardInstances[sourceCardId];
   if (!source || source.controller !== "corp" || source.maintenance) return;
   const reward = cardImplementationForDefinitionId(
@@ -66,9 +80,52 @@ export function normalRootAdvanceRewardForSource(
   return {
     sourceCardId,
     sourceDefinitionId: source.definitionId,
+    creditCostBasis: reward.creditCostBasis,
     creditCost: reward.creditCost,
     amount: reward.amount,
   };
+}
+
+type Profile = NonNullable<ReturnType<typeof normalRootAdvanceRewardForSource>>;
+
+/** One price per offer. The fort includes active copies whose bonus is declined. */
+export function quoteNormalAdvanceReward(
+  profile: Profile,
+  activeCopies: number,
+): Reward {
+  const { sourceCardId, sourceDefinitionId, amount, creditCostBasis } = profile;
+  const creditCost =
+    profile.creditCost *
+    (creditCostBasis === "per_active_copy_in_fort" ? activeCopies : 1);
+  if (
+    !Number.isSafeInteger(activeCopies) ||
+    activeCopies < 1 ||
+    !Number.isSafeInteger(creditCost) ||
+    (creditCostBasis !== "fixed" &&
+      creditCostBasis !== "per_active_copy_in_fort")
+  )
+    throw Error("normal_root_advance_reward_price_invalid");
+  return { sourceCardId, sourceDefinitionId, amount, creditCost };
+}
+
+function validateReward(
+  state: GameState,
+  pending: Pending,
+  reward: Reward,
+): void {
+  const server = state.corp.servers.find((s) => s.id === pending.serverId);
+  const current =
+    server &&
+    activeRootAdvanceRewards(state, server.root).find(
+      (r) => r.sourceCardId === reward.sourceCardId,
+    );
+  if (
+    !current ||
+    current.sourceDefinitionId !== reward.sourceDefinitionId ||
+    current.creditCost !== reward.creditCost ||
+    current.amount !== reward.amount
+  )
+    throw Error("normal_root_advance_reward_contract_drift");
 }
 
 /** Only the successfully paid basic Advance calls this owner. Marker effects do not. */
@@ -268,15 +325,7 @@ export function resumeNormalAdvanceRewards(
     delete state.pendingNormalAdvanceRewards;
     return;
   }
-  const contract = cardImplementationForDefinitionId(
-    reward.sourceDefinitionId,
-  )?.normalAdvanceReward;
-  if (
-    !contract ||
-    contract.creditCost !== reward.creditCost ||
-    contract.amount !== reward.amount
-  )
-    throw Error("normal_root_advance_reward_contract_drift");
+  validateReward(state, pending, reward);
   target(state, pending);
   const canPay = corpGeneralCreditAvailability(state) >= reward.creditCost;
   const metadata = {
@@ -353,7 +402,13 @@ export function resolveNormalAdvanceReward(
       reward.sourceDefinitionId ||
     selected.length !== 1 ||
     !["pay", "decline"].includes(selected[0]!) ||
-    !choice.options.some((o) => o.id === selected[0] && o.selectable !== false)
+    !choice.options.some(
+      (o) =>
+        o.id === selected[0] &&
+        o.selectable !== false &&
+        o.metadata?.creditCost === reward.creditCost &&
+        o.metadata.amount === reward.amount,
+    )
   )
     throw Error("normal_root_advance_choice_binding_invalid");
   target(state, pending);
@@ -376,15 +431,7 @@ function completeNormalAdvanceReward(
   pay: boolean,
 ): void {
   target(state, pending);
-  const contract = cardImplementationForDefinitionId(
-    reward.sourceDefinitionId,
-  )?.normalAdvanceReward;
-  if (
-    !contract ||
-    contract.creditCost !== reward.creditCost ||
-    contract.amount !== reward.amount
-  )
-    throw Error("normal_root_advance_reward_contract_drift");
+  validateReward(state, pending, reward);
   if (pay && corpGeneralCreditAvailability(state) < reward.creditCost)
     throw Error("normal_root_advance_payment_unavailable");
   action.payload = {

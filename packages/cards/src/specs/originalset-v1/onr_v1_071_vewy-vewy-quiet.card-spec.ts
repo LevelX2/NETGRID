@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Put [2] from the bank on Vewy Vewy Quiet when it is installed. Use these bits only to pay for using icebreakers during runs, but not for using noisy icebreakers. If you use any of these bits, replace them at the start of your next turn.",
     localizations: {
+      fr: {
+        title: "Tout doux, tout doux",
+        rulesText:
+          "À l’installation de Tout doux, tout doux, placez-y [2] de la banque. N’utilisez ces crédits que pour payer l’utilisation de brise-glaces pendant les piratages, à l’exclusion des brise-glaces Bruyants. Au début de votre prochain tour, remplacez les crédits ainsi utilisés.",
+      },
       de: {
         title: "Ganz, ganz leise",
         rulesText:

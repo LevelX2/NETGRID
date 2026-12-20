@@ -25,6 +25,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Contrat à court terme",
+        rulesText:
+          "À l’installation, placez [12] de la banque sur Contrat à court terme.\n\nLorsqu’il n’y a plus de crédits sur Contrat à court terme, effacez cette carte.\n\nA: Prenez [2] sur Contrat à court terme.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_take_hosted_credits",
+            ),
+            actionLabel: "Prendre jusqu’à 2 crédits stockés",
+          },
+        ],
+      },
       de: {
         title: "Kurzzeitvertrag",
         rulesText:

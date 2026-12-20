@@ -38,6 +38,21 @@ export const cardSpec = {
         rulesText:
           "[2]: Entferne einen Virus-Counter nach Wahl des Runners.\n[4]: Verhindere, dass der Runner ein ICE trasht.\nA, A: Installiere 3 Karten.\nTrasht ein Runner diese Node, entferne bis zu 4 Punkte schlechte Publicity.",
       },
+      fr: {
+        title: "Centre de gestion de crise",
+        rulesText:
+          "[2] : Retirez un pion Virus choisi par le Runner.\n[4] : Empêchez le Runner d’effacer une glace.\nA, A : Installez 3 cartes.\nSi le Runner efface Centre de gestion de crise, retirez jusqu’à 4 points de Mauvaise publicité.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("runner_choose_public_virus_counter"),
+            actionLabel: "Laisser le Runner choisir un pion Virus",
+          },
+          {
+            capabilityKey: capabilityKey("corp_install_three_hq_cards"),
+            actionLabel: "Installer trois cartes",
+          },
+        ],
+      },
     },
   },
   rules: {

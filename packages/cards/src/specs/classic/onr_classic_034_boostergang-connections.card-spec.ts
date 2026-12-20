@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Trash your hand. Search your stack for as many cards as were successfully trashed in this way and bring them into your hand. Shuffle your stack afterward.",
     localizations: {
+      fr: {
+        title: "Contacts du Boostergang",
+        rulesText:
+          "Effacez toutes les cartes de votre main. Cherchez dans votre pile autant de cartes que vous en avez effectivement effacées de cette manière et ajoutez-les à votre main. Mélangez ensuite votre pile.",
+      },
       de: {
         title: "Kontakte zur Boostergang",
         rulesText:

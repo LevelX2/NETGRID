@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[T]: Immediately after a successful run on a subsidiary data fort, before access, trash all cards in that fort’s root at no cost, even if they cannot normally be trashed.\n\n(Hidden resources are installed face down and enter the heap face up.)",
     localizations: {
+      fr: {
+        title: "La mort venue d’en haut",
+        rulesText:
+          "[T]: Effacez gratuitement toutes les cartes à la racine d’un fort de données secondaire, même celles qui ne peuvent normalement pas être effacées. N’utilisez cette capacité qu’immédiatement après un piratage réussi de ce fort, avant d’accéder aux cartes.\n\n(Les ressources cachées sont installées face cachée et arrivent dans le tas face visible.)",
+      },
       de: {
         title: "Tod von oben",
         rulesText:

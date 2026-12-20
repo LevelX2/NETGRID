@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "You have +1 MU.\n\nWhen you install this card, put 2 credits from the bank on it.\n\nAt the start of each of your turns, replenish the credits on this card from the bank to 2.\n\nYou may spend these credits only to increase your link during traces.",
     localizations: {
+      fr: {
+        title: "Canal de retour",
+        rulesText:
+          "Vous avez +1 MU.\n\nLorsque vous installez cette carte, placez-y 2 crédits de la banque.\n\nAu début de chacun de vos tours, complétez les crédits sur cette carte jusqu’à 2 à partir de la banque.\n\nNe dépensez ces crédits que pour augmenter votre Lien pendant les Traces.",
+      },
       de: {
         title: "Rückkanal",
         rulesText:

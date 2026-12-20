@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "A, 3 agenda points: Do 15 meat damage to Runner. Use this ability only if Runner has two or more tags.",
     localizations: {
+      fr: {
+        title: "J’ai eu un caillou",
+        rulesText:
+          "A, 3 points d’Agenda : Infligez 15 points de dégâts physiques au Runner. N’utilisez cette capacité que si le Runner a au moins deux tags.",
+      },
       de: {
         title: "Ich hab einen Stein",
         rulesText:

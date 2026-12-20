@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Imp can have up to 2 MU of programs installed in it. All icebreakers installed in this way have their strength reduced by 1. If IMP leaves play, trash all programs installed in it.",
     localizations: {
+      fr: {
+        title: "Diablotin",
+        rulesText:
+          "Vous pouvez installer jusqu’à 2 MU de programmes sur « Diablotin ». Tous les brise-glaces ainsi installés ont -1 en force. Si « Diablotin » quitte le jeu, effacez tous les programmes qui y sont installés.",
+      },
       de: {
         title: "Wicht",
         rulesText:

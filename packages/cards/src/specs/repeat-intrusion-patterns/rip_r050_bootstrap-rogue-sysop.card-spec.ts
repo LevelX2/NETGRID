@@ -17,6 +17,11 @@ export const cardSpec = {
         rulesText:
           "A, wirf eine Karte ab: Trashe ein Black ICE, dessen Rezkosten höchstens so hoch sind wie die Spielkosten der abgeworfenen Karte.\nDie Korp darf eine Aktion ausgeben und [6] zahlen, um „Bootstrap, abtrünniger Sysop“ auf die Hand des Runners zurückzugeben.",
       },
+      fr: {
+        title: "Bootstrap, administrateur renégat",
+        rulesText:
+          "A, défaussez une carte : Effacez une Glace noire dont le coût de rez est inférieur ou égal au coût de jeu de la carte défaussée.\nLa Corpo peut dépenser une action et payer [6] pour renvoyer Bootstrap, administrateur renégat dans la main du Runner.",
+      },
     },
   },
   rules: {

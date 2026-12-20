@@ -13,6 +13,12 @@ export const cardSpec = {
     rulesText: "→ The Runner loses 1 credit, if able.\n→ End the run.",
     flavorText: "He kept the coin and closed the gate.",
     localizations: {
+      fr: {
+        title: "Le Gardien du péage",
+        rulesText:
+          "→ Le Runner perd 1 crédit s’il le peut.\n→ Mettez fin au piratage.",
+        flavorText: "Il a gardé la pièce et fermé la porte.",
+      },
       de: {
         title: "Der Zöllner",
         rulesText:

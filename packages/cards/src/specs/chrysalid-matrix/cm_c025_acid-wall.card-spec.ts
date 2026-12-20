@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "On each rez, put 2 Acid counters here.\nEach Acid counter gives its host −1 strength.\nOn a successful pass, remove 1 Acid counter here. Put 1 on an icebreaker used in the encounter, if any, unless the Runner pays 3 credits or forgoes their next action.\nNo Acid counters: Trash this ice (cannot be prevented).\n→ End the run.",
     localizations: {
+      fr: {
+        title: "Mur d’acide",
+        rulesText:
+          "À chaque rez, placez ici 2 marqueurs Acide.\nChaque marqueur Acide donne −1 en force à son hôte.\nAprès un franchissement réussi, retirez ici 1 marqueur Acide. Placez-en 1 sur un brise-glace utilisé lors de la rencontre, s’il y en a un, sauf si le Runner paie 3 crédits ou renonce à sa prochaine action.\nSans marqueur Acide, effacez cette glace sans prévention possible.\n→ Mettez fin au piratage.",
+      },
       de: {
         title: "Säurewand",
         rulesText:

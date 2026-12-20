@@ -21,6 +21,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Le Court-circuit",
+        rulesText:
+          "A, [1] : cherchez un programme dans votre pile. Montrez-le à la Corpo, puis ajoutez-le à votre main. Mélangez ensuite votre pile.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_search_stack_to_grip",
+            ),
+            actionLabel: "Chercher un programme dans la pile",
+          },
+        ],
+      },
       de: {
         title: "Der Kurzschluss",
         rulesText:

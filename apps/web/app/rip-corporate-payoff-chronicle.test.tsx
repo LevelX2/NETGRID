@@ -49,7 +49,7 @@ it.each([
   [
     "fr",
     fr,
-    "Corporate Payoff",
+    "Pot-de-vin",
     "Proposer 4 crédits",
     "Accepter 4 crédits pour le retrait",
     "4 crédits proposés",
@@ -114,7 +114,7 @@ it.each([
               cardPresentationsById={cards}
               displayMode="text-card"
               detailMode="full"
-              cardLanguage={locale === "de" ? "de" : "en"}
+              cardLanguage={locale}
               onFocusCard={() => {}}
             />
           </IntlProvider>,
@@ -214,7 +214,7 @@ it.each([
               cardPresentationsById={cards}
               displayMode="text-card"
               detailMode="full"
-              cardLanguage={locale === "de" ? "de" : "en"}
+              cardLanguage={locale}
               onFocusCard={() => {}}
             />
           </IntlProvider>,
@@ -274,11 +274,7 @@ it.each([
         { ...card, title: card.localizations?.[locale]?.title ?? card.title },
       ]),
     );
-    const displayedTitle =
-      locale === "de"
-        ? cards[1162]!.title
-        : listPublicCardViews().find((card) => card.cardDefinitionId === 1162)!
-            .title;
+    const displayedTitle = cards[1162]!.title;
     for (const actor of [
       getPlayerView(offer, "runner"),
       buildMatchPlayerOffer(getPlayerView(offer, "runner")),
@@ -313,7 +309,7 @@ it.each([
               cardPresentationsById={cards}
               displayMode="text-card"
               detailMode="full"
-              cardLanguage={locale === "de" ? "de" : "en"}
+              cardLanguage={locale}
               onFocusCard={() => {}}
             />
           </IntlProvider>,
@@ -405,7 +401,7 @@ it.each([
               cardPresentationsById={cards}
               displayMode="text-card"
               detailMode="full"
-              cardLanguage={locale === "de" ? "de" : "en"}
+              cardLanguage={locale}
               onFocusCard={() => {}}
             />
           </IntlProvider>,
@@ -486,7 +482,7 @@ it.each([
               cardPresentationsById={cards}
               displayMode="text-card"
               detailMode="full"
-              cardLanguage={locale === "de" ? "de" : "en"}
+              cardLanguage={locale}
               onFocusCard={() => {}}
             />
           </IntlProvider>,
@@ -570,7 +566,7 @@ it.each([
               cardPresentationsById={cards}
               displayMode="text-card"
               detailMode="full"
-              cardLanguage={locale === "de" ? "de" : "en"}
+              cardLanguage={locale}
               onFocusCard={() => {}}
             />
           </IntlProvider>,

@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Erhalte eine Aktion. Biete an, gegen eine bestimmte Anzahl Credits aus dem Vorrat der Korp bis zu 3 bestimmte Virus-Counter von der Korp zu entfernen. Nimmt sie an, übertrage die vereinbarten Credits aus ihrem Vorrat in deinen und entferne dann die genannten Virus-Counter von der Korp.",
       },
+      fr: {
+        title: "Informations dissimulées",
+        rulesText:
+          "Gagnez une action. Proposez de retirer à la Corpo jusqu’à 3 pions Virus précis contre un nombre déterminé de crédits de sa réserve. Si la Corpo accepte, ajustez ses crédits et les vôtres en conséquence, puis retirez-lui les pions Virus indiqués.",
+      },
     },
   },
   rules: {

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Put [2] from the bank on Spin Chip when it is installed. Spin Chip can have an icebreaker installed in it whose MU cost is no greater than 1. Use the bits on Spin Chip only to pay for using this icebreaker during runs. If you use any of these bits, replace them from the bank at the start of your next turn.",
     localizations: {
+      fr: {
+        title: "Puce Spin Eurocorpse™",
+        rulesText:
+          "À l’installation, placez [2] de la banque sur Puce Spin Eurocorpse™. Vous pouvez y installer un brise-glace dont le coût en MU ne dépasse pas 1. N’utilisez les crédits de Puce Spin Eurocorpse™ que pour payer l’utilisation de ce brise-glace pendant les piratages. Si vous en utilisez, remettez les crédits dépensés depuis la banque au début de votre prochain tour.",
+      },
       de: {
         title: "Eurocorpse-Spin-Chip",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "You may advance Vacant Soulkiller before and after you rez it.\nWhen Runner accesses Vacant Soulkiller, it does 1 brain damage for each advancement counter on it.",
     localizations: {
+      fr: {
+        title: "Tueur d’âmes vacant",
+        rulesText:
+          "Vous pouvez avancer Tueur d’âmes vacant avant ou après l’avoir rezzé.\nLorsque le Runner accède à cette carte, elle lui inflige 1 point de dégâts cérébraux pour chaque pion Avancement qui s’y trouve.",
+      },
       de: {
         title: "Leerer Seelenkiller",
         rulesText:

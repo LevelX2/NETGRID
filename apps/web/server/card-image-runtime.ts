@@ -1,22 +1,16 @@
+import path from "node:path";
 import {
-  CardImageStore,
-  CardImageStoreError,
-  DEFAULT_CARD_IMAGE_COLLECTION_ID,
-} from "@netgrid/card-images/runtime";
+  resolveNetgridDataRoot,
+  resolveNetgridCardImageRoot,
+  resolveNetgridRepositoryRoot,
+} from "@netgrid/card-images/paths";
 
-export const PERSONAL_CARD_IMAGE_STORE = new CardImageStore();
-
-export async function currentPersonalCardImageCollectionRevision(): Promise<
-  number | undefined
-> {
-  try {
-    return (
-      await PERSONAL_CARD_IMAGE_STORE.readCollection(
-        DEFAULT_CARD_IMAGE_COLLECTION_ID,
-      )
-    ).revision;
-  } catch (error) {
-    if (error instanceof CardImageStoreError) return undefined;
-    throw error;
-  }
-}
+export const IMAGE_DIR = resolveNetgridCardImageRoot();
+export const LOCALIZED_DE_IMAGE_DIR = path.join(
+  process.env.NETGRID_RUNTIME_PROFILE === "release"
+    ? resolveNetgridDataRoot()
+    : path.join(resolveNetgridRepositoryRoot(), "data"),
+  "card-assets",
+  "localized",
+  "de",
+);

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Search your stack for a program and install it free. Shuffle your stack. If installed, make a run. Then shuffle it into your stack; if no longer in play, instead lose [4] plus its install cost. Suffer any unpaid difference as meat damage.",
     localizations: {
+      fr: {
+        title: "Tour d’essai",
+        rulesText:
+          "Cherchez un programme dans votre pile et installez-le gratuitement. Mélangez votre pile. Si vous avez installé le programme, effectuez un piratage, puis remettez ce programme dans votre pile et mélangez-la. S’il n’est plus en jeu, perdez à la place [4] plus son coût d’installation. Subissez en dégâts physiques la différence que vous n’avez pas pu payer.",
+      },
       de: {
         title: "Probelauf",
         rulesText:

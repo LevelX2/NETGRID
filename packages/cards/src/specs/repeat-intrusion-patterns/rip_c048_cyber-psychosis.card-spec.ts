@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Nur bei getaggtem Runner mit installierter kybernetischer Hardware spielen. Gib ihm 1 Cyberpsychosemarker. Mit mindestens 1 Marker würfelt er bei jedem Runstart: 1 lenkt zu HQ, 2 zu F&E. Bei 3 muss er den Run vor jeder Begegnung und jedem Zugriff abbrechen. Für 1 Aktion darf er kybernetische Hardware trashen und 1 Marker entfernen.",
       },
+      fr: {
+        title: "Cyberpsychose",
+        rulesText:
+          "Ne jouez cette carte que si le Runner est tagué et a installé du matériel Cybernétique. Donnez-lui un pion Cyberpsychose. Tant qu’il en a au moins un, lancez un dé au début de chacun de ses piratages : sur 1, redirigez-le vers le HQ ; sur 2, vers la R&D ; sur 3, le Runner se déconnecte avant toute rencontre ou tout accès. Le Runner peut dépenser une action et effacer un matériel Cybernétique pour retirer un pion.",
+      },
     },
   },
   rules: {

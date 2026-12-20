@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Choose 1 or 2 different installed overloaded cards you control with printed maintenance credit costs. Pay the sum of their printed maintenance credit costs without cost modifiers. Remove their overload counters. If you restored 2 cards this way, you may remove 1 wear counter from 1 piece of ice you control.",
     localizations: {
+      fr: {
+        title: "Tant qu’on y est",
+        rulesText:
+          "Choisissez 1 ou 2 cartes différentes, installées et surchargées, que vous contrôlez et dont le coût de Maintenance imprimé comprend un coût en crédits. Payez la somme de ces coûts en crédits imprimés sans appliquer de modificateur. Retirez les pions Surcharge de ces cartes. Si vous avez ainsi rétabli 2 cartes, vous pouvez retirer 1 marqueur de tension de 1 glace que vous contrôlez.",
+      },
       de: {
         title: "In einem Aufwasch",
         rulesText:

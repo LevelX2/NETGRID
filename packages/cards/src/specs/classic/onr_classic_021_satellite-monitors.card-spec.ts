@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "At the start of each of your turns, you may roll a die for each run Runner made during his or her last turn. For each 1, give Runner a tag.",
     localizations: {
+      fr: {
+        title: "Surveillance satellitaire",
+        rulesText:
+          "Au début de chacun de vos tours, vous pouvez lancer un dé pour chaque piratage effectué par le Runner lors de son dernier tour. Pour chaque 1 obtenu, donnez un tag au Runner.",
+      },
       de: {
         title: "Satellitenüberwachung",
         rulesText:

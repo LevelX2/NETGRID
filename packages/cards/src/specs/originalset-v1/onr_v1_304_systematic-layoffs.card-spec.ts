@@ -17,6 +17,11 @@ export const cardSpec = {
     rulesText:
       "Add two advancement counters to any combination of installed cards that can be advanced.",
     localizations: {
+      fr: {
+        title: "Licenciements systématiques",
+        rulesText:
+          "Répartissez deux pions d’avancement comme vous le souhaitez entre des cartes installées qui peuvent être avancées.",
+      },
       de: {
         title: "Systematischer Stellenabbau",
         rulesText:

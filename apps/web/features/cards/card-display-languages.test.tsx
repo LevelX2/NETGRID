@@ -10,6 +10,7 @@ import {
   normalizeCardLanguage,
   type CardLanguage,
 } from "../settings/settings-model";
+import { CardImage } from "./card-image-service";
 import { CardView } from "./CardView";
 import { DeckCardThumb } from "../decks/DeckCardThumb";
 import {
@@ -33,6 +34,10 @@ const presentation = {
       title: "Wechselschacht",
       rulesText: "Deine maximale Handgröße ist um 1 erhöht.",
     },
+    fr: {
+      title: "Baie de branchement à chaud",
+      rulesText: "+1 à la taille maximale de votre main.",
+    },
   },
 };
 
@@ -47,6 +52,7 @@ function TooltipProbe() {
   );
   return (
     <output data-tooltip-src={src}>
+      <CardImage src={src} />
       {title}: {rulesText}
     </output>
   );
@@ -54,7 +60,7 @@ function TooltipProbe() {
 
 describe("independent interface, card and tooltip languages", () => {
   it.each(["netgrid", "personal"] as const)(
-    "applies %s priority to board cards, deck thumbnails and separately translated image tooltips",
+    "keeps %s preference but requests only NETGRID images without a local pack",
     (cardImageSourcePreference) => {
       const html = renderToStaticMarkup(
         <IntlProvider locale="fr" messages={fr} timeZone="UTC">
@@ -88,17 +94,23 @@ describe("independent interface, card and tooltip languages", () => {
           </CardImagePreferenceContext.Provider>
         </IntlProvider>,
       );
+      // The tooltip first selects a source. CardImage resolves it for this device.
+      const requested = html.match(/data-tooltip-src="([^"]+)"/)?.[1];
+      expect(requested).toBeDefined();
+      expect(
+        new URL(requested!.replaceAll("&amp;", "&"), "http://netgrid.local")
+          .searchParams.get("source"),
+      ).toBe(cardImageSourcePreference);
       const urls = Array.from(
-        html.matchAll(/(?:src|data-tooltip-src)="([^"]+)"/g),
+        html.matchAll(/<img\b[^>]*\ssrc="([^"]+)"/g),
         (match) =>
           new URL(match[1]!.replaceAll("&amp;", "&"), "http://netgrid.local"),
       );
       expect(urls).toHaveLength(3);
-      expect(
-        urls.every(
-          (url) => url.searchParams.get("source") === cardImageSourcePreference,
-        ),
-      ).toBe(true);
+      for (const url of urls) {
+        expect(url.pathname).toBe("/api/card-images/650");
+        expect(url.searchParams.get("source")).toBe("netgrid");
+      }
       expect(urls.map((url) => url.searchParams.get("skin"))).toEqual([
         "de",
         "de",
@@ -153,9 +165,20 @@ describe("independent interface, card and tooltip languages", () => {
           const [cardHtml, tooltipHtml] = html.split("<output");
           expect(cardHtml).toContain(ruleExcerpt[cardLanguage]);
           expect(cardHtml).toContain(
-            cardLanguage === "de" ? "Wechselschacht" : "Hot-Plug Bay",
+            {
+              de: "Wechselschacht",
+              en: "Hot-Plug Bay",
+              fr: "Baie de branchement à chaud",
+            }[cardLanguage],
           );
           expect(tooltipHtml).toContain(ruleExcerpt[tooltipLanguage]);
+          expect(tooltipHtml).toContain(
+            {
+              de: "Wechselschacht",
+              en: "Hot-Plug Bay",
+              fr: "Baie de branchement à chaud",
+            }[tooltipLanguage],
+          );
           const src = tooltipHtml!.match(/data-tooltip-src="([^"]+)"/)![1]!;
           expect(
             new URL(src, "http://netgrid.local").searchParams.get("skin"),

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[T]: Prevent 2 meat damage.\n\n(Hidden resources are installed face down and enter the heap face up.)",
     localizations: {
+      fr: {
+        title: "Refuge discret",
+        rulesText:
+          "[T]: Prévenez 2 points de dégâts physiques.\n\n(Les ressources cachées sont installées face cachée et arrivent dans le tas face visible.)",
+      },
       de: {
         title: "Unterschlupf",
         rulesText:

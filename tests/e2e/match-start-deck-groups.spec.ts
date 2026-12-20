@@ -35,7 +35,11 @@ test("Deckaktionen erklären ihre Symbole bei Maus- und Tastaturbedienung", asyn
 }) => {
   await page.goto(BASE_URL);
   await waitForMatchStartPreferences(page);
-  await selectMatchStartDeck(page, "Dein Runner-Deck", PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID);
+  await selectMatchStartDeck(
+    page,
+    "Dein Runner-Deck",
+    PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID,
+  );
   const slot = page.locator(".matchStartDecks .deckSlotSelect.runner").first();
   const actions = slot.locator(".deckSlotControlRow > button");
   await expect(actions).toHaveCount(3);
@@ -343,7 +347,7 @@ test("Gewählte Standarddecks funktionieren beim Erstellen und Beitreten", async
   }
 });
 
-test("Spielstart zeigt den Account kompakt und richtet die KI-Felder aus", async ({
+test("Spielstart zeigt den Account kompakt und erklärt die Startseiten der KI-Serie", async ({
   page,
   context,
 }) => {
@@ -382,22 +386,13 @@ test("Spielstart zeigt den Account kompakt und richtet die KI-Felder aus", async
 
   await page.getByTestId("play-mode-ai-vs-ai").click();
   await page.getByTestId("match-format-two-game-side-swap").click();
-  const runnerAi = page.getByRole("combobox", {
-    name: de.MatchStart.host.aiAStartsRunner,
-  });
-  const corpAi = page.getByRole("combobox", {
-    name: de.MatchStart.host.aiBStartsCorp,
-  });
-  const format = page.getByTestId("rules-format-select");
-  await expect(runnerAi).toBeVisible();
-  await expect(corpAi).toBeVisible();
-  const [runnerBox, corpBox, formatBox] = await Promise.all([
-    runnerAi.boundingBox(),
-    corpAi.boundingBox(),
-    format.boundingBox(),
-  ]);
-  expect(runnerBox?.y).toBe(formatBox?.y);
-  expect(corpBox?.y).toBe(formatBox?.y);
+  await expect(page.getByTestId("rules-format-select")).toBeVisible();
+  await expect(
+    page.getByText(de.MatchStart.host.aiSeriesSeats, { exact: false }),
+  ).toBeVisible();
+  await expect(
+    page.locator('.matchStartSettings option[value="hard"]'),
+  ).toHaveCount(0);
 
   await page.getByRole("button", { name: "Beitreten", exact: true }).click();
   await expect(page.getByTestId("join-link-input")).toBeVisible();

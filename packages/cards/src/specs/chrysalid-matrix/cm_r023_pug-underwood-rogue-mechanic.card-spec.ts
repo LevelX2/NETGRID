@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Pug Underwood, mécanicien franc-tireur",
+        rulesText:
+          "[1]: Gagnez une action utilisable uniquement pour installer du matériel. N’utilisez cette capacité que pendant votre tour et une seule fois par tour.\nUne seule carte unique de chaque titre peut être en jeu. S’il en existe plusieurs exemplaires, effacez-les tous sauf un.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("paid_hardware_install_action"),
+            actionLabel: "Acheter une action pour installer du matériel",
+          },
+        ],
+      },
       de: {
         title: "Pug Underwood, Mechaniker auf eigene Faust",
         capabilityText: [

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When Runner accesses this installed card, place a Jar counter in its fort if no fort has one. Runner may run only on the marked fort. On a successful run there, remove all Jar counters from the game.\nOnly one unique card per title may be in play. Trash all extra copies.",
     localizations: {
+      fr: {
+        title: "Un poing dans le bocal",
+        rulesText:
+          "Lorsque le Runner accède à cette carte installée, placez un marqueur Bocal dans son fort si aucun fort n’en contient. Le Runner ne peut effectuer de piratage que contre le fort marqué. Lors d’un piratage réussi sur ce fort, retirez de la partie tous les marqueurs Bocal.\nUne seule carte unique de chaque titre peut être en jeu. Effacez toutes les copies supplémentaires.",
+      },
       de: {
         title: "Die Faust im Glas",
         rulesText:

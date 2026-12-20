@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "+2 maximum hand size.\n\nOverload: When you would suffer Net or meat damage, prevent up to 2 of that damage.\n\nMaintenance: 1 action + 1 credit.",
     localizations: {
+      fr: {
+        title: "Capteur de fragments",
+        rulesText:
+          "+2 à la taille maximale de votre main.\n\nSurcharge : Lorsque vous devriez subir des dégâts réseau ou physiques, prévenez jusqu’à 2 de ces dégâts.\n\nMaintenance : 1 action + 1 crédit.",
+      },
       de: {
         title: "Splitterfänger",
         rulesText:

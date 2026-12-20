@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Overload: At the start of a run on this fort: All other ice protecting this fort has +3 strength for this run.\n→ End the run.\nMaintenance: 1 action + 3 credits: Remove the overload counter.\n\n(Overload: 1 overload counter on this card; no active subroutines.)",
     localizations: {
+      fr: {
+        title: "Atlas",
+        rulesText:
+          "Surcharge : au début d’un piratage de ce fort, toutes les autres glaces qui le protègent gagnent +3 en force pour ce piratage.\n→ Mettez fin au piratage.\nMaintenance : 1 action + 3 crédits : retirez le pion Surcharge.\n\n(Surcharge : 1 pion Surcharge sur cette carte ; aucune routine active.)",
+      },
       de: {
         title: "Atlas",
         rulesText:

@@ -5,10 +5,9 @@ perte (756 × 1056). La carte Argus déjà publiée en français n’est ni
 rendue ni écrasée ; elle reste dans le manifeste actif d’origine. Les
 bandeaux de titre sont vides ; tous les autres éléments sont composés.
 
-`rules.fr.json` contient 165 nouveaux textes de règles et 62 nouveaux
-textes d’ambiance. Les valeurs et la logique de jeu restent celles des
-CardSpecs. Les pions Reconstruction et Virus Chaos y sont des intitulés
-éditoriaux, pas de nouveaux mécanismes.
+Les 166 CardSpecs fournissent les titres et les règles en français dans `text.localizations.fr`, y compris la version de « Halle de réserve Delta » qui permet de choisir des glaces du HQ et des Archives. Les 62 textes d’ambiance des cartes à composer proviennent également des CardSpecs. Les pions Reconstruction et Virus Chaos conservent leurs effets de jeu.
+
+Le fichier complémentaire `rules.fr.json` est vide. Le manifeste relie chaque image à son identifiant d’impression, à son illustration, à son titre et aux empreintes des sources.
 
 ## Illustrations
 
@@ -24,13 +23,12 @@ rectangle source n’a trouvé aucune différence.
 
 ## Vérification et finition
 
-Depuis la racine du dépôt :
+Depuis la racine du dépôt, utilisez Chromium avec Playwright, Barlow Condensed pour les règles et Impact pour les titres. Après toute modification du texte, régénérez les cartes sans titre, vérifiez les sources puis composez les titres.
 
 ```sh
+node --import tsx scripts/render-french-card-shells.mjs maintenance-window --render
 node --import tsx scripts/render-french-card-shells.mjs maintenance-window --check
+node --import tsx scripts/render-french-card-shells.mjs maintenance-window --finish
 ```
 
-Localement, posez le titre indiqué dans `manifest.json` avec Impact.
-Vérifiez les titres longs, puis choisissez séparément si vous souhaitez
-publier les images. Les traductions historiques, les CardSpecs, les
-manifestes actifs et le rendu DE/EN ne changent pas ici.
+Contrôlez les titres longs et les retours à la ligne sur les cartes complètes. Après vérification des images et des empreintes, exécutez `corepack pnpm assets:activate` pour actualiser le catalogue du navigateur.

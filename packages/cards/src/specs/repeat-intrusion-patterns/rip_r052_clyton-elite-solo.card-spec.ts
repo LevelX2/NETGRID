@@ -17,6 +17,11 @@ export const cardSpec = {
         rulesText:
           "A, wirf eine Karte ab: Wähle eine gerezzte oder exponierte Node oder ein gerezztes oder exponiertes Upgrade. Übersteigen die Spielkosten der abgeworfenen Karte die Trashkosten der gewählten Karte, trashe die gewählte Karte kostenlos.\nDie Korp darf eine Aktion ausgeben und [6] zahlen, um „Clyton, Elite-Solo“ auf die Hand des Runners zurückzugeben.",
       },
+      fr: {
+        title: "Clyton, solo d’élite",
+        rulesText:
+          "A, défaussez une carte : Choisissez un Node ou une Extension rezzé ou exposé. Si le coût de jeu de la carte défaussée est supérieur au coût d’effacement de la carte choisie, effacez gratuitement cette dernière.\nLa Corpo peut dépenser une action et payer [6] pour renvoyer Clyton, solo d’élite dans la main du Runner.",
+      },
     },
   },
   rules: {

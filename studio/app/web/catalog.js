@@ -3,6 +3,7 @@ window.NetgridCatalog = {
   create({
     studioState,
     basicDesignUI,
+    reviewSections,
     dialog,
     formDialog,
     el,
@@ -285,23 +286,21 @@ window.NetgridCatalog = {
       if (!assessment) return (value) => value;
       let index;
       function loadReferences() {
+        const fields = (f) => [
+          f.affectedCards,
+          f.observation,
+          f.evidence,
+          f.comparison,
+          ...(f.options ?? []),
+          f.recommendation,
+        ];
         const texts = [
           result.summary,
           result.nextStep,
           ...(state.recommendations ?? [])
             .filter((row) => row.runId === runId && row.edited)
-            .flatMap((row) => [
-              row.edited.affectedCards,
-              row.edited.observation,
-              row.edited.evidence,
-              row.edited.recommendation,
-            ]),
-          ...result.findings.flatMap((f) => [
-            f.affectedCards,
-            f.observation,
-            f.evidence,
-            f.recommendation,
-          ]),
+            .flatMap((row) => fields(row.edited)),
+          ...result.findings.flatMap(fields),
         ];
         const keys = [...new Set(texts.join(" ").match(reference))];
         const batches = [];
@@ -506,46 +505,37 @@ window.NetgridCatalog = {
         }
         const text = reviewText(row.runId, task.result);
         const finding = row.edited ?? original;
-        const section = (title, value) =>
-          el(
-            "div",
-            "review-section",
-            el("h4", "", title),
-            el("p", "", text(value)),
-          );
         body.replaceChildren(
-          section("Worum geht es?", finding.observation),
           ...(finding.affectedCards
-            ? [
-                section("Betroffene Karten", finding.affectedCards),
-                section("Warum ist das wichtig?", finding.evidence),
-              ]
-            : []),
-          section("Empfehlung", finding.recommendation),
-          ...(!finding.affectedCards || row.edited
-            ? [
-                el(
-                  "details",
-                  "",
-                  el(
-                    "summary",
-                    "",
-                    row.edited ? "Ursprünglicher Befund" : "Belege",
-                  ),
-                  ...(row.edited
-                    ? [
-                        el("h4", "", original.category),
-                        el("p", "catalog-copy", text(original.observation)),
-                      ]
-                    : []),
-                  el("p", "catalog-copy", text(original.evidence)),
-                  ...(row.edited
-                    ? [el("p", "catalog-copy", text(original.recommendation))]
-                    : []),
-                ),
-              ]
-            : []),
+            ? reviewSections(finding, text)
+            : [
+                el("p", "catalog-copy", text(finding.observation)),
+                el("h4", "", "Empfehlung"),
+                el("p", "catalog-copy", text(finding.recommendation)),
+              ]),
         );
+        if (row.edited || !finding.affectedCards) {
+          const source = el(
+            "details",
+            "",
+            el("summary", "", row.edited ? "Ursprünglicher Befund" : "Belege"),
+          );
+          if (row.edited) source.append(el("h4", "", original.category));
+          if (original.affectedCards)
+            source.append(...reviewSections(original, text));
+          else {
+            if (row.edited)
+              source.append(
+                el("p", "catalog-copy", text(original.observation)),
+              );
+            source.append(el("p", "catalog-copy", text(original.evidence)));
+            if (row.edited)
+              source.append(
+                el("p", "catalog-copy", text(original.recommendation)),
+              );
+          }
+          body.append(source);
+        }
         if (row.status !== "open") {
           body.append(
             row.orderId

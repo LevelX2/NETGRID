@@ -21,6 +21,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Fichiers de protocole de R&D",
+        rulesText:
+          "A: Effectuez un piratage sur la R&D, mais au lieu d’accéder à des cartes, regardez les cinq premières cartes de la R&D.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_make_run",
+            ),
+            actionLabel: "Pirater R&D",
+          },
+        ],
+      },
       de: {
         title: "F&E-Protokolldateien",
         rulesText:

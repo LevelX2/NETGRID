@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "After each successful run on Archives, put 1 virus counter on Ghost Town.\n\nAt the start of a run on another fort, spend any number of pairs of these counters. For each pair, you may bypass 1 piece of ice when approaching it during this run.",
     localizations: {
+      fr: {
+        title: "Ville fantôme",
+        rulesText:
+          "Après chaque piratage réussi contre les Archives, placez 1 pion Virus sur « Ville fantôme ».\n\nAu début d’un piratage contre un autre fort, dépensez un nombre quelconque de paires de ces pions. Pour chaque paire, vous pouvez contourner 1 glace à son approche pendant ce piratage.",
+      },
       de: {
         title: "Geisterstadt",
         rulesText:

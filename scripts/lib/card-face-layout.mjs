@@ -4,7 +4,9 @@ export async function layoutCardFaces(page, cards, { titlesOnly = false } = {}) 
     const ctx = document.createElement("canvas").getContext("2d");
     const width = (text, font, size, bold = false, italic = false) => {
       ctx.font = `${italic ? "italic " : ""}${bold ? "bold " : ""}${size}px ${font}`;
-      return ctx.measureText(text).width;
+      const metrics = ctx.measureText(text);
+      // On the French overlay the final glyph may extend past its advance.
+      return titlesOnly ? Math.max(metrics.width, metrics.actualBoundingBoxRight) : metrics.width;
     };
     return Object.fromEntries(
       cards.map((card) => {
@@ -52,7 +54,13 @@ export async function layoutCardFaces(page, cards, { titlesOnly = false } = {}) 
           }
           throw Error(`Title does not fit: ${card.id}`);
         }
-        if (titlesOnly) return [card.id, { titleFont, titleFitWidth }];
+        if (titlesOnly) {
+          // SVG textLength scales the advance, not the visible glyph bounds.
+          const fit = titleFitWidth === null
+            ? null
+            : titleFitWidth * ctx.measureText(card.title).width / titleWidth;
+          return [card.id, { titleFont, titleFitWidth: fit }];
+        }
         let typeFont = g.type.max;
         const typeWidth = (font) =>
           width(card.typeLabel, g.type.fontFamily, font, true) +
@@ -154,7 +162,7 @@ export async function layoutCardFaces(page, cards, { titlesOnly = false } = {}) 
               line = [];
               used = 0;
             };
-            for (const group of ruleGroups[p]) {
+            for (const [index, group] of ruleGroups[p].entries()) {
               const marker = group.items.find(
                 (item) => item.symbol === "subroutine" && !item.reference,
               );
@@ -171,7 +179,20 @@ export async function layoutCardFaces(page, cards, { titlesOnly = false } = {}) 
                 hanging = itemWidth(marker) + space;
               }
               const advance = groupWidth(group);
-              if (line.length && used + space + advance > lineWidth()) finish();
+              // Keep a French title's final punctuation and closing quote with
+              // its last word. Leave the measured items and symbols intact.
+              let required = advance;
+              if (card.locale === "fr") {
+                for (let i = index + 1; i < ruleGroups[p].length; i++) {
+                  const next = ruleGroups[p][i];
+                  if (
+                    next.leadingWhitespace.includes("\n") ||
+                    !/^[!?»][.,]?$/u.test(next.raw)
+                  ) break;
+                  required += space + groupWidth(next);
+                }
+              }
+              if (line.length && used + space + required > lineWidth()) finish();
               if (advance > lineWidth()) wordOverflow = true;
               used += (line.length ? space : 0) + advance;
               line.push(group);
@@ -268,7 +289,9 @@ export async function layoutCardFaces(page, cards, { titlesOnly = false } = {}) 
           for (let count = 1; ; count++) {
             const firstY = limit - font * 0.24 - (count - 1) * lineHeight;
             if (firstY - font * 0.84 < mainBottom + 18) break;
-            const words = card.flavorText.trim().match(/\S+|\n/gu);
+            const words = card.flavorText.trim().match(
+              card.locale === "fr" ? /\S+(?: »)?|\n/gu : /\S+|\n/gu,
+            );
             const lines = [];
             for (let index = 0; index < count && words.length; index++) {
               const y = firstY + index * lineHeight;

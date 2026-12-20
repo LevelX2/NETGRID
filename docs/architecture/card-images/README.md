@@ -9,7 +9,8 @@ Dieser Ordner enthält nur die aktuellen Architekturverträge für Kartenbilder.
 
 ## Leitplanken
 
-- Kartenbildquellen bleiben lokal auf dem Server.
-- Die Web-App erhält nur kontrollierte Varianten und ausdrücklich freigegebene Routen.
+- Der Server liefert im Spiel ausschließlich NETGRID-Bilder aus.
+- Persönliche IMG07-Pakete werden im Browser aufbereitet. Der
+  Dateisystembestand der Wartung bleibt von der Spieloberfläche getrennt.
 - Source-Dateien sind kanonisch; abgeleitete Varianten können reproduzierbar neu erzeugt werden.
 - Historische Umsetzungsprozesse, Prompts und Abschlussreviews liegen ausschließlich in der Git-Historie.

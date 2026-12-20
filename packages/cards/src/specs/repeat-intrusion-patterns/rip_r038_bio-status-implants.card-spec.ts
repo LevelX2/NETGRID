@@ -22,6 +22,16 @@ export const cardSpec = {
           },
         ],
       },
+      fr: {
+        title: "Implants de suivi biologique",
+        rulesText: "[T] : Piochez deux cartes.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("trash_to_draw"),
+            actionLabel: "Effacer cette carte pour piocher 2 cartes",
+          },
+        ],
+      },
     },
     capabilityText: [
       {

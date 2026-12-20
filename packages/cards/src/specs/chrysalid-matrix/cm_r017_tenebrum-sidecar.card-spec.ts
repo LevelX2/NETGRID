@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Provides +1 MU. All tags are automatically avoided. For each [1] the Corp pays when it is about to give Runner any number of tags, one tag is not avoided by this card. Trash a connection, T: Prevent any amount of Net damage.\nOnly one deck can be in play at a time. Trash any older decks.",
     localizations: {
+      fr: {
+        title: "TENEBRUM™ Side-car",
+        rulesText:
+          "+1 MU. Tous les tags sont automatiquement évités. Pour chaque [1] que la Corpo paie lorsqu’elle est sur le point de donner des tags au Runner, un tag n’est pas évité par cette carte. Effacez un Contact, T : prévenez n’importe quelle quantité de dégâts réseau.\nUn seul deck peut être en jeu à la fois. Effacez les decks plus anciens.",
+      },
       de: {
         title: "TENEBRUM™ Beiwagen",
         rulesText:

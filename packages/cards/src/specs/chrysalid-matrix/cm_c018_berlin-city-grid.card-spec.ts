@@ -19,6 +19,17 @@ export const cardSpec = {
     rulesText:
       "[4], trash a card installed in or on this fort: Put an advancement counter on a card in this fort that can be advanced.\n\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
     localizations: {
+      fr: {
+        title: "Réseau urbain de Berlin",
+        rulesText:
+          "[4], effacez une carte installée dans ou sur ce fort: Placez un pion d’avancement sur une carte de ce fort qui peut être avancée.\n\nRezzez une Région lorsque vous l’installez. N’installez une Région que si vous pouvez payer son rez. Une seule Région peut être installée dans chaque fort. Effacez les plus anciennes.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("sacrifice_local_card_place_advancement"),
+            actionLabel: "Sacrifier une carte : placer 1 pion d’avancement",
+          },
+        ],
+      },
       de: {
         title: "Berlin City Grid",
         capabilityText: [

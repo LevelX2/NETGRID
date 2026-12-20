@@ -1,3 +1,4 @@
+import { createRuntimeCardsById } from "@netgrid/catalog";
 import { describe, expect, it } from "vitest";
 
 import { cardRulesText } from "./card-rule-translations";
@@ -68,12 +69,13 @@ describe("translated card rules in text tooltips", () => {
         localizations,
       }),
     ).toBe("Text aus der CardSpec.");
+    const bay = createRuntimeCardsById()[650]!;
     expect(
       cardRulesText({
-        definitionId: 650,
-        englishRulesText,
+        definitionId: bay.catalogCardId,
+        englishRulesText: bay.text,
         locale: "fr",
-        localizations,
+        localizations: bay.localizations,
       }),
     ).toContain("+1 à la taille maximale de votre main.");
     expect(

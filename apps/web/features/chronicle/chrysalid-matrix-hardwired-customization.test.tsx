@@ -1,3 +1,4 @@
+import { testCardTitle } from "../../../../tests/fixtures/card-title";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
@@ -41,7 +42,7 @@ it.each(
       {
         de: "Fest verdrahtet: Pflicht-Run auf HQ",
         en: "Hardwired Customization: required run on HQ",
-        fr: "Hardwired Customization : piratage obligatoire sur HQ",
+        fr: `${testCardTitle(1050, "fr")} : piratage obligatoire sur HQ`,
       }[locale],
     );
     const after = apply(f.state, action);

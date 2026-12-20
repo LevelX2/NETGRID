@@ -160,6 +160,7 @@ export type CardMechanicalDefinition = {
   normalAdvanceReward?: {
     availability: "corp_installed";
     trigger: "first_own_root_basic_advance_per_fort";
+    creditCostBasis: "fixed" | "per_active_copy_in_fort";
     optional: true;
     creditCost: number;
     amount: number;
@@ -389,7 +390,7 @@ export type CardMechanicalDefinition = {
   };
   /** Public inactive ICE bound to an installed or scored source. */
   corpIceReserve?: {
-    fromZone: "archives" | "hq";
+    fromZone: "archives" | "hq" | "hq_or_archives";
     target: "ice";
     availability: "installed" | "corp_score_area";
     preparation: "action" | "on_score";

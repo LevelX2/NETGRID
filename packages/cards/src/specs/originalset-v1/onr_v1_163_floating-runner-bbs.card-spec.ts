@@ -12,6 +12,10 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Gain [1] at the start of each of your turns.",
     localizations: {
+      fr: {
+        title: "BBS itinérant des Runners",
+        rulesText: "Gagnez [1] au début de chacun de vos tours.",
+      },
       de: {
         title: "Treibendes Runner-BBS",
         rulesText: "Erhalte zu Beginn jedes deiner Züge [1].",

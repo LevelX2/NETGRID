@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "At the start of each run, Runner must pay [1], in addition to any other costs, or end the run.",
     localizations: {
+      fr: {
+        title: "Provocation sur les forums",
+        rulesText:
+          "Au début de chaque piratage, le Runner doit payer [1] en plus de tout autre coût, faute de quoi le piratage prend fin.",
+      },
       de: {
         title: "Newsgroup-Provokation",
         rulesText:

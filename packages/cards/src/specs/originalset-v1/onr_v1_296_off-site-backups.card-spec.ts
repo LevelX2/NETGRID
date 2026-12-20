@@ -12,6 +12,11 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Bring any card from the Archives into HQ.",
     localizations: {
+      fr: {
+        title: "Sauvegardes hors site",
+        rulesText:
+          "Placez dans le HQ une carte de votre choix provenant des Archives.",
+      },
       de: {
         title: "Externe Sicherungen",
         rulesText: "Nimm eine beliebige Karte aus dem Archiv ins HQ.",

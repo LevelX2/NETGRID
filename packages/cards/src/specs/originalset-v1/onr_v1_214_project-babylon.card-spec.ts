@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Score 1 additional agenda point for every two advancement counters over Project Babylon's difficulty that are on Project Babylon when you score it.",
     localizations: {
+      fr: {
+        title: "Projet Babylone",
+        rulesText:
+          "Lorsque vous marquez Projet Babylone, marquez 1 point d’Agenda supplémentaire par tranche de deux pions d’avancement placés sur Projet Babylone au-delà de sa difficulté.",
+      },
       de: {
         title: "Projekt Babylon",
         rulesText:

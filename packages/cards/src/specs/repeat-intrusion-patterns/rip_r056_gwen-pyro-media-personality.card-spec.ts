@@ -17,6 +17,11 @@ export const cardSpec = {
         rulesText:
           "Solange Gwen Pyro im Spiel ist, muss die Korp zum Spielen einer Operation zusätzlich zu den normalen Kosten [2] zahlen.\nDie Korp darf eine Aktion ausgeben und [6] zahlen, um „Gwen Pyro, Medienstar“ auf die Hand des Runners zurückzugeben.",
       },
+      fr: {
+        title: "Gwen Pyro, vedette des médias",
+        rulesText:
+          "Tant que Gwen Pyro, vedette des médias est en jeu, la Corpo doit payer [2] en plus des coûts normaux pour jouer une opération.\nLa Corpo peut dépenser une action et payer [6] pour renvoyer Gwen Pyro, vedette des médias dans la main du Runner.",
+      },
     },
   },
   rules: {

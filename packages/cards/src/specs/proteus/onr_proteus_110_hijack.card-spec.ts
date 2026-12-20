@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Install a program or a piece of hardware. Gain [3], which you may use only to pay for its installation cost. Return to the bank any of the [3] you did not spend.",
     localizations: {
+      fr: {
+        title: "Détournement",
+        rulesText:
+          "Installez un programme ou un matériel. Gagnez [3] que vous ne pouvez utiliser que pour payer son coût d’installation. Rendez à la banque ce que vous n’avez pas dépensé de ces [3].",
+      },
       de: {
         title: "Gekapert",
         rulesText:

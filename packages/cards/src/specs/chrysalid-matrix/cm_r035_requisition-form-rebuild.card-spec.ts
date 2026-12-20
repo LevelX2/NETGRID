@@ -12,6 +12,11 @@ export const cardSpec = {
     rulesText:
       "Play only if you made a successful run on the Archives this turn. Choose up to five different data forts and expose one card in or on each of those forts.",
     localizations: {
+      fr: {
+        title: "Reconstitution du bon de réquisition",
+        rulesText:
+          "Ne jouez cette carte que si vous avez réussi un piratage des Archives ce tour-ci. Choisissez jusqu’à cinq forts de données différents et exposez une carte dans ou sur chacun de ces forts.",
+      },
       de: {
         title: "Rekonstruiertes Anforderungsformular",
         rulesText:

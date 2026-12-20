@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Installiere ein ICE als innerstes ICE an einem Datenfort. Ignoriere alle Installationskosten.",
       },
+      fr: {
+        title: "Restructuration de la forteresse",
+        rulesText:
+          "Installez une glace à la position la plus interne d’un fort de données. Ignorez tous les frais d’installation.",
+      },
     },
   },
   rules: {

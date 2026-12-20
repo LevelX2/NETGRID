@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Provides +1 MU.\n\nPrevents up to 1 meat damage each turn.\n\nPut [5] from the bank on Techtronica Utility Suit when it is installed. Use these bits only to pay for increasing your link. If you use any of these bits, replace them from the bank at the start of your next turn.\n\n(Only one deck can be in play at a time. Trash any older decks.)",
     localizations: {
+      fr: {
+        title: "Combinaison utilitaire Techtronica™",
+        rulesText:
+          "+1 MU.\n\nPrévient jusqu’à 1 point de dégâts physiques par tour.\n\nÀ l’installation, placez [5] de la banque sur Combinaison utilitaire Techtronica™. N’utilisez ces crédits que pour augmenter votre Link. Au début de votre prochain tour, reconstituez depuis la banque les crédits utilisés.\n\n(Un seul deck peut être en jeu à la fois. Effacez les decks plus anciens.)",
+      },
       de: {
         title: "Techtronica-Arbeitsanzug",
         rulesText:

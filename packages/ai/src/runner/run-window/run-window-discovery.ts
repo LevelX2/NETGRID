@@ -73,6 +73,7 @@ export function buildRunnerRunWindowSignals({
     input,
     candidates,
     activeRunRoot,
+    previous,
   );
   if (prevention) return { runWindows: [prevention] };
   const actionsById = new Map(

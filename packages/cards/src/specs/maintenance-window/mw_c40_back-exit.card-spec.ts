@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Overload: After a successful run on this fort, before the first access, 1 credit: Return 1 of your agendas or nodes from its root to HQ.\n\nMaintenance: 1 action + 2 credits.\n\n(Overload counter: no active abilities.)",
     localizations: {
+      fr: {
+        title: "Sortie de service",
+        rulesText:
+          "Surcharge : après un piratage réussi de ce fort, avant le premier accès, 1 crédit : renvoyez dans le HQ 1 de vos Agendas ou nœuds de données depuis la racine de ce fort.\n\nMaintenance : 1 action + 2 crédits.\n\n(Pion Surcharge : aucune capacité active.)",
+      },
       de: {
         title: "Hinterausgang",
         rulesText:

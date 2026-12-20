@@ -1,3 +1,4 @@
+import { localizedCardText } from "../../fixtures/card-localizations";
 import { expect, it } from "vitest";
 import {
   applyAction,
@@ -21,10 +22,14 @@ import {
   assertReplay,
 } from "./fixture";
 
-it("registers the bilingual Common with its printed rez cost and subroutines", () => {
+it("registers the localized Common with its printed rez cost and subroutines", () => {
   expect(() => finalizeCardSpec(cardSpec)).not.toThrow();
   const view = getPublicCardView(BARN_OWL)!;
-  expect(Object.keys(view.localizations!).sort()).toEqual(["de", "en"]);
+  expect(view.localizations).toMatchObject({
+    de: localizedCardText,
+    en: localizedCardText,
+    fr: localizedCardText,
+  });
   expect(view.localizations!.de).toMatchObject({
     title: "Schleiereule",
     flavorText: cardSpec.text.localizations.de.flavorText,

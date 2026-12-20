@@ -34,7 +34,7 @@ it.each([
       const html = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <ChroniclePanel events={events} side={side} cardDetailsById={{}} cardPresentationsById={catalog}
-            displayMode="text-card" detailMode="full" cardLanguage={locale === "de" ? "de" : "en"} onFocusCard={() => {}} />
+            displayMode="text-card" detailMode="full" cardLanguage={locale} onFocusCard={() => {}} />
         </IntlProvider>,
       ).replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ").replace(/&amp;/gu, "&").replace(/&#x27;/gu, "'");
       expect(html).toContain(result);

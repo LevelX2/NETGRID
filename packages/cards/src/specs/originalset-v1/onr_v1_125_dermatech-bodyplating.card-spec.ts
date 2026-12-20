@@ -12,6 +12,10 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Prevents up to 1 meat damage each turn.",
     localizations: {
+      fr: {
+        title: "Blindage corporel Dermatech",
+        rulesText: "Prévient jusqu’à 1 dégât physique par tour.",
+      },
       de: {
         title: "Dermatech-Körperpanzerung",
         rulesText: "Verhindert pro Zug bis zu 1 Fleischschaden.",

@@ -493,6 +493,63 @@ test("crowded cards omit only the optional reminder without shrinking or replaci
   }
 });
 
+test("French line breaks keep punctuation with the title and flavor text", async () => {
+  const browser = await chromium.launch({ args: ["--mute-audio"] });
+  try {
+    const rulesText = "Le Runner accède à « Coup monté ! », puis continue.";
+    const flavorText = "« Vous pouvez garder le café. Pour le moment. »";
+    const cards = Array.from({ length: 30 }, (_, i) => {
+      const card = sample(`fr-quote-${i}`, "fr", false);
+      return {
+        ...card,
+        rulesText,
+        paragraphs: [rulesText],
+        ruleGroups: [ruleTextGroups(rulesText)],
+        flavorText,
+        geometry: {
+          ...card.geometry,
+          rules: { ...card.geometry.rules, width: 320 + i * 10 },
+        },
+      };
+    });
+    const layouts = await layoutCardFaces(await browser.newPage(), cards);
+    for (const { lines, flavor } of Object.values(layouts)) {
+      assert.equal(lines.map((line) => line.text).join(" "), rulesText);
+      assert.equal(flavor.lines.map((line) => line.text).join(" "), flavorText);
+      for (const line of [...lines, ...flavor.lines]) {
+        assert.doesNotMatch(line.text, /^[!?»]/u);
+        assert.ok(line.width <= line.availableWidth);
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+test("French title layout includes the right edge of the final glyph", async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    const card = {
+      ...sample("proteus-135", "fr", false),
+      title: "Stimulateurs corticaux",
+      family: "hardware",
+      geometry: geometry("hardware"),
+    };
+    const { width } = card.geometry.title;
+    const layouts = await layoutCardFaces(page, [card], { titlesOnly: true });
+    const { titleFont, titleFitWidth } = layouts[card.id];
+    const fit = titleFitWidth ? `textLength="${titleFitWidth}" lengthAdjust="spacingAndGlyphs"` : "";
+    await page.setContent(
+      `<svg width="756" height="130"><text x="54" y="98" font-family="Impact" font-size="${titleFont}" ${fit}>${card.title}</text></svg>`,
+    );
+    const bounds = await page.locator("text").evaluate((text) => text.getBBox().width);
+    assert.ok(bounds <= width + 1, `Visible width ${bounds} exceeds title field ${width}`);
+  } finally {
+    await browser.close();
+  }
+});
+
 test("long French titles use two complete Impact lines in the standard field", async () => {
   const browser = await chromium.launch();
   try {

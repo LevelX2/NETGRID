@@ -1,3 +1,4 @@
+import { INVESTMENT_FIRM_ID } from "./card-ids";
 import { publicCardTitle } from "../../cards/public-card-presentation";
 import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
 import type { ChronicleDetail } from "./detail-types";
@@ -128,6 +129,7 @@ export function resolvedChoiceDetail({
       if (p.creditGainReplacement?.opened)
         parts.push(
           t("details.discardAllocation", {
+            target: title(INVESTMENT_FIRM_ID),
             amount: p.creditGainReplacement.opened.requestedCredits,
           }),
         );

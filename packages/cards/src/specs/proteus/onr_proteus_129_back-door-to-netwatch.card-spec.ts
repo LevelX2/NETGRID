@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Porte dérobée de Netwatch",
+        rulesText:
+          "[3], [T] : annulez l’effet d’une Trace réussie. Si cet effet devait produire un autre résultat que l’attribution de tags, seul ou en plus des tags, donnez 1 point de mauvaise publicité à la Corpo.\n\n(Les ressources cachées sont installées face cachée et arrivent dans le tas face visible. Avec 7 points de mauvaise publicité ou plus, la Corpo perd même si elle remplit aussi ses conditions de victoire.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("trace_success_cancel_window"),
+            actionLabel: "Annuler l’effet d’une Trace réussie",
+          },
+        ],
+      },
       de: {
         title: "Hintertür zu Netwatch",
         rulesText:

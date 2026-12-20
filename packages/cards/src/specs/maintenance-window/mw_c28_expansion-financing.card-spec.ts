@@ -13,6 +13,12 @@ export const cardSpec = {
     rulesText: "Gain 18 credits.",
     flavorText: "Nobody had read the blueprints. The projected returns were enough.",
     localizations: {
+      fr: {
+        title: "Le conseil dit oui",
+        rulesText:
+          "Gagnez 18 crédits.",
+        flavorText: "Personne n’avait lu les plans. Les bénéfices escomptés suffisaient.",
+      },
       de: {
         title: "Der Vorstand sagt Ja",
         rulesText: "Erhalte 18 Credits.",

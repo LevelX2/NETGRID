@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[4], [T]: Trash, at no cost, one or more cards that you are currently accessing, even if those cards cannot normally be trashed.\n\n(Hidden resources are installed face down and enter the heap face up.)",
     localizations: {
+      fr: {
+        title: "Contrat de mercenaires",
+        rulesText:
+          "[4], [T]: Effacez gratuitement une ou plusieurs cartes auxquelles vous accédez, même si elles ne peuvent normalement pas être effacées.\n\n(Les ressources cachées sont installées face cachée et arrivent dans le tas face visible.)",
+      },
       de: {
         title: "Söldner-Subauftrag",
         rulesText:

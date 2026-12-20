@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When Runner accesses Shock Treatment, trash all pieces of hardware and two programs. Ignore this effect unless Runner has four or more tags.",
     localizations: {
+      fr: {
+        title: "Traitement de choc",
+        rulesText:
+          "Lorsque le Runner accède à Traitement de choc, effacez toutes ses cartes de matériel et deux de ses programmes. Ignorez cet effet si le Runner a moins de quatre tags.",
+      },
       de: {
         title: "Schocktherapie",
         rulesText:

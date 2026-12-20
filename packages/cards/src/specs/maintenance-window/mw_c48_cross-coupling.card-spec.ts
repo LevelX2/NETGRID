@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Couplage croisé",
+        rulesText:
+          "Au début d’un piratage de ce fort, vous pouvez payer 1 crédit pour échanger 2 glaces rezzées que vous contrôlez : 1 qui protège ce fort et 1 qui protège un autre fort. Chacune prend définitivement la position de l’autre.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("swap_rezzed_ice_at_run_start"),
+            actionLabel: "Échanger deux glaces rezzées",
+          },
+        ],
+      },
       de: {
         title: "Kreuzkupplung",
         rulesText:

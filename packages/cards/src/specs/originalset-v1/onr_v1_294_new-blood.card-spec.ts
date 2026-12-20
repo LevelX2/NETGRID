@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Conceal all revealed but unrezzed ice; then rearrange your installed ice by swapping pairs of ice while Runner looks away.",
     localizations: {
+      fr: {
+        title: "Sang neuf",
+        rulesText:
+          "Cachez toutes les glaces révélées mais non rezzées, puis réorganisez vos glaces installées en les échangeant deux par deux pendant que le Runner ne regarde pas.",
+      },
       de: {
         title: "Frisches Blut",
         rulesText:

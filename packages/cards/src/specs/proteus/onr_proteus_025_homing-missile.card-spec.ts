@@ -15,6 +15,11 @@ export const cardSpec = {
     rulesText:
       "*Trace X - If trace is successful, end the run, and Runner cannot make another run until Runner takes an action to pay [2].\n\nPay X credits, above the rez cost, when you rez Homing Missile. X is Homing Missile's strength and trace limit, and X cannot be greater than 8.",
     localizations: {
+      fr: {
+        title: "Missile autoguidé",
+        rulesText:
+          "*Trace X – Si la Trace réussit, mettez fin au piratage. Le Runner ne peut pas effectuer un autre piratage avant de consacrer une action à payer [2].\n\nLorsque vous rezzez « Missile autoguidé », payez X crédits en plus de son coût de rez. X est sa force et sa limite de Trace et ne peut pas dépasser 8.",
+      },
       de: {
         title: "Lenkrakete",
         rulesText:

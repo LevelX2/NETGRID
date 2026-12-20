@@ -29,6 +29,11 @@ import { fixture as blueprintFixture } from "../../../../../tests/maintenance-wi
 import { scoredIceInstallProtection } from "./scored-ice-install-protection";
 import { scoredIceInstallFacts } from "./scored-ice-install";
 import { validKnownInstallProjection } from "./defense-validation";
+import {
+  readCorpCentralAgendaExposure,
+  readCorpCentralDefenseAgendaLoss,
+} from "./corp-central-defense-facts-adapter";
+import { currentScoredAgendaServerDefenseNeeds } from "./scored-agenda-free-rez-defense-target";
 
 afterEach(resetResidentPlanPortfolioMemory);
 function scoredProfileBoard(
@@ -453,4 +458,54 @@ it("shares the same protection evaluation with the draw-or-install score reward 
   );
   expect(replay.ok, JSON.stringify(replay.errors)).toBe(true);
   expect(replay.actualFinalStateHash).toBe(hashState(after));
+});
+
+it("binds the scored ICE choice without pricing an unknown approach to an agenda-free HQ", () => {
+  const f = networkExpansionFixture();
+  addRezzedCorpIceForTest(f.before, 729, "hq", "smc-hq-guard");
+  addInstalledRunnerProgramForTest(f.before, 271, "smc-hq");
+  f.before.runner.memoryUsed++;
+  f.before.runner.credits = 1;
+  const state = apply(
+    f.before,
+    offered(
+      f.before,
+      "corp",
+      (a) => a.type === "score_agenda" && a.source === f.agenda,
+    ),
+  );
+  expect(validateGameState(state).ok).toBe(true);
+  const input = nativeInput(state, "corp");
+  expect(readCorpCentralAgendaExposure(input, "hq")?.maximumPoints).toBe(0);
+  expect(readCorpCentralDefenseAgendaLoss(input, "hq")).toBeUndefined();
+  // The missing path is still an error when the same visible approach can
+  // actually lead to a valuable agenda.
+  const exposed = structuredClone(state);
+  const agenda = exposed.corp.rd.find(
+    (id) => exposed.cardInstances[id]!.definitionId === 667,
+  )!;
+  expect(agenda).toBeTruthy();
+  removeFromAllZones(exposed, agenda);
+  exposed.corp.hq.push(agenda);
+  exposed.cardInstances[agenda]!.zone = { side: "corp", zone: "hq" };
+  const exposedInput = nativeInput(exposed, "corp");
+  expect(
+    readCorpCentralAgendaExposure(exposedInput, "hq")!.maximumPoints,
+  ).toBeGreaterThan(0);
+  expect(() =>
+    currentScoredAgendaServerDefenseNeeds(exposedInput, f.agenda, ["hq"]),
+  ).toThrow(/missing_plan_module_coverage/);
+  const decision = chooseCorpAction(input);
+  expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+  expect(
+    decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+  ).toBe("corp.defend_servers");
+  const after = apply(
+    state,
+    input.legalActions.find((a) => a.actionId === decision.actionId)!,
+    decision.selectedChoices,
+  );
+  expect(
+    replayEvents(state, after.eventLog.slice(state.eventLog.length)),
+  ).toMatchObject({ ok: true, actualFinalStateHash: hashState(after) });
 });

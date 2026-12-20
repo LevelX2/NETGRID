@@ -15,6 +15,12 @@ export const cardSpec = {
       "→ Trash an installed program controlled by the Runner unless the Runner pays 2 credits.",
     flavorText: "First the rustle. Then the empty socket.",
     localizations: {
+      fr: {
+        title: "Mangouste",
+        rulesText:
+          "→ Effacez un programme installé contrôlé par le Runner, sauf s’il paie 2 crédits.",
+        flavorText: "D’abord le bruissement. Puis la prise vide.",
+      },
       de: {
         title: "Mungo",
         rulesText:

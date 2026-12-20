@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Whenever you are about to access cards from R&D, you may first choose to cut any number of cards from the top of R&D to the bottom of R&D.",
     localizations: {
+      fr: {
+        title: "Interface IA Microtech",
+        rulesText:
+          "Chaque fois que vous êtes sur le point d’accéder à des cartes de la R&D, vous pouvez d’abord couper la R&D en faisant passer autant de cartes du dessus que vous le souhaitez sous la R&D.",
+      },
       de: {
         title: "Microtech-KI-Schnittstelle",
         rulesText:

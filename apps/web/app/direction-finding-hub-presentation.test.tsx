@@ -1,3 +1,4 @@
+import { testCardTitle } from "../../../tests/fixtures/card-title";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
@@ -27,9 +28,9 @@ const messages = { de, en, fr };
 it.each(["de", "en", "fr"] as const)(
   "renders native trace choices, income, overload and maintenance in %s for both sides",
   (locale) => {
-    const sourceName = locale === "de" ? "Peilzentrale" : "Direction-Finding Hub";
+    const sourceName = testCardTitle(726, locale);
     const traceSourceName =
-      locale === "de" ? "Netwatch-Einsatzzentrale" : "Netwatch Operations Office";
+      testCardTitle(419, locale);
     const presentations = {
       726: { title: sourceName },
       419: { title: traceSourceName },
@@ -104,7 +105,7 @@ it.each(["de", "en", "fr"] as const)(
               cardPresentationsById={presentations}
               displayMode="text-card"
               detailMode="simple"
-              cardLanguage="en"
+              cardLanguage={locale}
               onFocusCard={() => {}}
             />
           </IntlProvider>,

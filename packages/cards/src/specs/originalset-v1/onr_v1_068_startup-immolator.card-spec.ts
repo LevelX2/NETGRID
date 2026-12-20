@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[T]: Pay the rez cost of a piece of ice to trash that piece of ice. Use this ability only if you have just broken all the subroutines of that piece of ice.",
     localizations: {
+      fr: {
+        title: "Incinérateur de démarrage",
+        rulesText:
+          "[T]: Payez le coût de rez d’une glace pour l’effacer. N’utilisez cette capacité que si vous venez de neutraliser toutes les routines de cette glace.",
+      },
       de: {
         title: "Startbrand",
         rulesText:

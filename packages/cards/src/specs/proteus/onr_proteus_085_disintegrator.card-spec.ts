@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[2]: Derez a piece of ice and end your run. Use this ability only when you have just broken all the subroutines of that piece of ice and have successfully passed it.",
     localizations: {
+      fr: {
+        title: "Désintégrateur",
+        rulesText:
+          "[2]: Dérezzez une glace et mettez fin à votre piratage. N’utilisez cette capacité que si vous venez de neutraliser toutes les routines de cette glace et de la franchir avec succès.",
+      },
       de: {
         title: "Desintegrator",
         rulesText:

@@ -11,6 +11,20 @@ NETGRID darf für lokale private Analyse ein KI-Entscheidungslog speichern und a
 
 Das Log ist Diagnosematerial. Es ist kein Teil von `AIInput`, FullState, Engine-State, Public Replay, normaler Spiel-UI, Moderationsansicht oder Standard-Observability.
 
+## Vollständige technische Spielanalyse
+
+Für technische Auswertungen gilt die [Projektregel für vollständige
+Spielprotokolle](../../../AGENTS.md#vollständige-spielprotokolle-für-technische-analysen).
+Das Analyseprotokoll darf sämtliche Spiel- und Entscheidungsdaten beider
+Seiten enthalten und bei beauftragter Analyse vollständig an Dot im
+Netgrid-Space gehen. Der damalige Wissensstand der handelnden Seite muss
+vom vollständigen Spielzustand unterscheidbar bleiben.
+
+Die folgenden Sicht-, Export- und Speichergrenzen betreffen den bestehenden
+`AiDecisionTrace` und seine Wartungsansichten. Sie begrenzen den Inhalt
+des technischen Spielprotokolls nicht. Der vorhandene Trace allein enthält
+nur einen Teil der Daten für eine solche Analyse.
+
 ## Bestehende Grenzen
 
 - [ai-decision-debug.ts](../../../packages/shared/src/ai-decision-debug.ts) definiert `AiDecisionDebug` und `AI_DECISION_DEBUG_SCHEMA_VERSION`.
@@ -313,7 +327,7 @@ normale Logs gelangen.
 
 ## Export
 
-Export ist optional und nur lokal erlaubt. Er darf dieselben strukturierten Felder wie Meta- und Detailansicht enthalten, plus technische Diagnosefelder:
+Der Export aus der Wartungsansicht ist optional und lokal. Er darf dieselben strukturierten Felder wie Meta- und Detailansicht enthalten, plus technische Diagnosefelder:
 
 - Trace-Schema-Version;
 - AI-Debug-Schema-Version, falls ein Debug-Kern eingebettet ist;

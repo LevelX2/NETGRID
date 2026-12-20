@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Put [2] from the bank on Mobile Environment when it is installed. Use these bits only to pay for removing tags. If you use any of these bits, replace them from the bank at the start of your next turn.",
     localizations: {
+      fr: {
+        title: "Environnement mobile « Drifter »",
+        rulesText:
+          "À l’installation, placez [2] de la banque sur Environnement mobile « Drifter ». N’utilisez ces crédits que pour retirer des tags. Au début de votre prochain tour, reconstituez depuis la banque les crédits utilisés.",
+      },
       de: {
         title: "„Drifter“ Mobilstation",
         rulesText:

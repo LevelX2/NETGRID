@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[Subroutine] Trace 6 - If trace is successful, give Runner a tag.\n[Subroutine] Trace 6 - If trace is successful, give Runner a tag.\n\nWhenever Pocket Virtual Reality is encountered, gain [4]. Use these bits only to pay for the above traces. When the encounter ends, return to the bank any of the [4] you did not spend.",
     localizations: {
+      fr: {
+        title: "Réalité virtuelle de poche",
+        rulesText:
+          "[Subroutine] Trace 6 — Si la Trace réussit, donnez un tag au Runner.\n[Subroutine] Trace 6 — Si la Trace réussit, donnez un tag au Runner.\n\nChaque fois que le Runner rencontre « Réalité virtuelle de poche », gagnez [4]. N’utilisez ces crédits que pour payer les Traces ci-dessus. À la fin de la rencontre, rendez à la banque ce que vous n’avez pas dépensé de ces [4].",
+      },
       de: {
         title: "Virtuelle Taschenwelt",
         rulesText:

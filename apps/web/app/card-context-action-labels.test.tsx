@@ -271,7 +271,7 @@ describe("shared card-context action labels", () => {
       const expected = {
         de: ["3 Credits hinterlegen", "Alle hinterlegten Credits nehmen"],
         en: ["place 3 credits on Broker", "take all credits from Broker"],
-        fr: ["placer 3 crédits sur Broker", "prendre tous les crédits de Broker"],
+        fr: ["placer 3 crédits sur cette carte", "prendre tous les crédits de cette carte"],
       }[locale];
       for (const view of [nativeView, buildMatchPlayerOffer(nativeView)]) {
         const before = structuredClone(view);

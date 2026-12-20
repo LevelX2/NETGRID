@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Put [3] from the bank on Paris City Grid when you rez it. Use these bits only to pay for traces made during runs on this fort. If you use any of these bits, replace them at the start of your next turn.\n\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
     localizations: {
+      fr: {
+        title: "Réseau urbain de Paris",
+        rulesText:
+          "Lorsque vous rezzez Réseau urbain de Paris, placez-y [3] de la banque. N’utilisez ces crédits que pour payer des Traces pendant les piratages de ce fort. Si vous en utilisez, remettez les crédits dépensés au début de votre prochain tour.\n\n(Rezzez une région dès que vous l’installez. N’installez une région que si vous pouvez payer son coût de rez. Une seule région peut être installée par fort. Effacez les régions plus anciennes.)",
+      },
       de: {
         title: "Stadtnetz Paris",
         rulesText:

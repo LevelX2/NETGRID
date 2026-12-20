@@ -306,7 +306,7 @@ describe("card capability action translations", () => {
           text,
         );
         expect(actionButtonLabel(action, undefined, locale)).toBe(
-          `BBS Whispering Campaign${locale === "fr" ? " :" : ":"} ${text}`,
+          `${locale === "fr" ? "Campagne de chuchotements BBS :" : "BBS Whispering Campaign:"} ${text}`,
         );
       }
     },
@@ -340,13 +340,31 @@ describe("card capability action translations", () => {
       "Data Fort Remapping: End the run",
     );
     expect(actionButtonLabel(action, undefined, "fr")).toBe(
-      "Data Fort Remapping : Mettre fin au piratage",
+      "Reconfiguration des forts : Mettre fin au piratage",
     );
     expect(contextualCardActionLabel(action, undefined, "en")).toBe(
       "End the run",
     );
     expect(action).toEqual(original);
   });
+
+  it.each([
+    [71, "déposer des crédits"],
+    [72, "retirer des crédits"],
+  ] as const)(
+    "uses the French title of Protected Resources for action %i",
+    (id, label) => {
+      const action = {
+        type: "activated_card_ability" as const,
+        source: "protected_resources",
+        costs: [],
+        payload: { cardImplementationAbilityId: id },
+      };
+      expect(localizedCardCapabilityActionLabel(action, "fr")).toBe(
+        `Réserves protégées : ${label}`,
+      );
+    },
+  );
 
   it("covers every public card with multiple capability authoring labels", () => {
     const multiCapabilityCards = listPublicCardViews().filter(
@@ -433,8 +451,8 @@ describe("card capability action translations", () => {
         actionButtonLabel(action, undefined, "fr"),
       ),
     ).toEqual([
-      "Broker : placer 3 crédits sur Broker",
-      "Broker : prendre tous les crédits de Broker",
+      "Courtier : placer 3 crédits sur cette carte",
+      "Courtier : prendre tous les crédits de cette carte",
     ]);
     expect(
       [store, withdraw].map((action) =>
@@ -455,8 +473,8 @@ describe("card capability action translations", () => {
         "Load Regulator: remove all wear from one local ice",
       ],
       fr: [
-        "Load Regulator : +4 de force pour cette rencontre",
-        "Load Regulator : retirer tous les marqueurs de tension d’une glace locale",
+        "Régulateur de charge : +4 de force pour cette rencontre",
+        "Régulateur de charge : retirer tous les marqueurs de tension d’une glace locale",
       ],
       contextual: {
         de: [

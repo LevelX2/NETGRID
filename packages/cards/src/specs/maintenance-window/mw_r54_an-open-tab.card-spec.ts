@@ -14,6 +14,12 @@ export const cardSpec = {
       "The first time one of your runs becomes successful during each of your turns, you may take 1 tag. If you receive 1 tag from this ability, gain 4 credits.",
     flavorText: "I got the cash.\nCorporate Security got the carbon copy.",
     localizations: {
+      fr: {
+        title: "Une ardoise ouverte",
+        rulesText:
+          "La première fois qu’un de vos piratages réussit à chacun de vos tours, vous pouvez prendre 1 tag. Si vous recevez 1 tag grâce à cette capacité, gagnez 4 crédits.",
+        flavorText: "J’ai touché l’argent.\nLa sécurité de la Corpo a eu le double.",
+      },
       de: {
         title: "Offene Rechnung",
         rulesText:

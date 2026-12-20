@@ -12,6 +12,11 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "[0]: Break code gate subroutine.\n\n[3]: +4 strength",
     localizations: {
+      fr: {
+        title: "Passe-partout",
+        rulesText:
+          "[0]: Neutralisez une routine de Porte de code.\n\n[3]: +4 en force.",
+      },
       de: {
         title: "Universalschlüssel",
         rulesText: "[0]: Breche eine Code-Gate-Subroutine.\n\n[3]: +4 Stärke.",

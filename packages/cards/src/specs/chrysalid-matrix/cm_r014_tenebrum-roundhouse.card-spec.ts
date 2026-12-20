@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Install decks only here, up to two. All decks cost [2] less to install. Only face-up decks here are in play. If Roundhouse leaves play, trash all decks in it.\nA: Turn the face-up deck face down. Then install a new deck from your hand face up here or turn a face-down deck face up.",
     localizations: {
+      fr: {
+        title: "TENEBRUM™ Rotonde",
+        rulesText:
+          "N’installez vos decks qu’ici, jusqu’à deux. Tous les decks coûtent [2] de moins à installer. Seuls les decks face visible ici sont en jeu. Si TENEBRUM™ Rotonde quitte le jeu, effacez tous les decks qu’elle contient.\nA: Retournez face cachée le deck face visible. Puis installez ici face visible un nouveau deck de votre main, ou retournez face visible un deck face cachée.",
+      },
       de: {
         title: "TENEBRUM™ Ringlokschuppen",
         rulesText:

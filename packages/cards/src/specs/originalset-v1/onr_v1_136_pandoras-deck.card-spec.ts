@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Provides +2 MU.\n\nPut [3] from the bank on Pandora’s Deck when it is installed. Use these bits only to pay for increasing your link. If you use any of these bits, replace them from the bank at the start of your next turn.\n\n(Only one deck can be in play at a time. Trash any older decks.)",
     localizations: {
+      fr: {
+        title: "Deck de Pandore",
+        rulesText:
+          "+2 MU.\n\nÀ l’installation, placez [3] de la banque sur Deck de Pandore. N’utilisez ces crédits que pour augmenter votre Link. Au début de votre prochain tour, reconstituez depuis la banque les crédits utilisés.\n\n(Un seul deck peut être en jeu à la fois. Effacez les decks plus anciens.)",
+      },
       de: {
         title: "Pandoras Deck",
         rulesText:

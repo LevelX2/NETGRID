@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Your base MU is equal to the number of cards in your hand instead of 4.",
     localizations: {
+      fr: {
+        title: "Mémoire humide Omnitech",
+        rulesText:
+          "Vos MU de base correspondent au nombre de cartes dans votre main, au lieu de 4.",
+      },
       de: {
         title: "Omnitech-Nassspeicher",
         rulesText:

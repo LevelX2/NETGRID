@@ -1,3 +1,4 @@
+import { testCardTitle } from "../../../tests/fixtures/card-title";
 import {
   canonicalCapabilityId,
   listPublicCardViews,
@@ -451,7 +452,7 @@ describe("Maintenance Window action languages", () => {
         );
         if (!offer)
           throw new Error("Missing swap offer for a duplicate program");
-        const expected = `${CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS[locale][765]} (${locale === "de" ? "Codeknacker" : "Codecracker"} → Raptor · ${hand.indexOf(copy) + 1})`;
+        const expected = `${CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS[locale][765]} (${testCardTitle(226, locale)} → ${testCardTitle(266, locale)} · ${hand.indexOf(copy) + 1})`;
         expect(
           boardCardActionLabel(
             view,
@@ -501,7 +502,7 @@ describe("Maintenance Window action languages", () => {
         undefined,
         locale,
       );
-      expect(hostedLabel).toContain(locale === "de" ? "Wicht" : host.title);
+      expect(hostedLabel).toContain(testCardTitle(245, locale));
       expect(hostedLabel).not.toBe(label);
     }
     expect(() =>

@@ -25,6 +25,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Boîte mystère",
+        rulesText:
+          "[0]: Montrez à la Corpo les cinq premières cartes de votre pile. Si au moins une est un programme, effacez « Boîte mystère », puis installez gratuitement l’un de ces programmes. Mélangez ensuite votre pile. N’utilisez cette capacité que pendant un piratage et une seule fois par piratage.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_during_run_look_top_stack_show_to_corp_then_install_matching",
+            ),
+            actionLabel: "Montrer les cinq premières cartes de la pile",
+          },
+        ],
+      },
       de: {
         title: "Wundertüte",
         rulesText:

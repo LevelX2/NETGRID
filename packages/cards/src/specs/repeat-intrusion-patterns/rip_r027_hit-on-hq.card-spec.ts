@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Führe einen Run auf HQ durch. Greife für jede deiner Cyberpunk-Ressourcen mit dem Untertyp Cop im Spiel auf eine zusätzliche Karte zu. Für jede deiner Cyberpunk-Ressourcen mit dem Untertyp Solo im Spiel darfst du 1 Karte, auf die du zugreifst, kostenlos trashen, selbst wenn sie normalerweise nicht getrasht werden kann.",
       },
+      fr: {
+        title: "Raid sur le HQ",
+        rulesText:
+          "Effectuez un piratage contre le HQ. Accédez à une carte supplémentaire par ressource Cyberpunk Policier que vous avez en jeu. Vous pouvez effacer gratuitement 1 carte à laquelle vous accédez par ressource Cyberpunk Solo que vous avez en jeu, même si cette carte ne peut normalement pas être effacée.",
+      },
     },
   },
   rules: {

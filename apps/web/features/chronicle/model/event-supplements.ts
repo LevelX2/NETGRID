@@ -1,3 +1,4 @@
+import { HACKER_TRACKER_CENTRAL_ID } from "./card-ids";
 import { chronicleResourceSacrificeRemoteRun } from "./resource-sacrifice-remote-run";
 import { chronicleAccessedIceInstallation } from "./accessed-ice-installation";
 import { chronicleFaceupCorpHqDiscards } from "./faceup-corp-hq-discards";
@@ -1574,8 +1575,12 @@ export function chronicleEventSupplement(
     add("pendingTrash", { count: n("pendingTrashCount")! });
   if (boolean(p, "fangRunEnded") === true)
     add("fangLock", { cost: known(n("fangRunLockCreditCost")) });
-  if (n("hackerTrackerCountersAdded") !== undefined)
-    add("hackerTracker", { amount: n("hackerTrackerCountersAdded")! });
+  const trackerCounters = n("hackerTrackerCountersAdded");
+  if (trackerCounters !== undefined) {
+    const source = name(HACKER_TRACKER_CENTRAL_ID);
+    if (!source) throw Error("chronicle_hacker_tracker_source_unbound");
+    add("hackerTracker", { source, amount: trackerCounters });
+  }
   if (s("purgedCounterSummary"))
     for (const entry of s("purgedCounterSummary")!.split(";")) {
       const match = /^(?:[^:]+:)?([a-z_]+)=(\d+)$/.exec(entry);

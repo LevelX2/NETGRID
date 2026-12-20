@@ -38,7 +38,7 @@ nur im laufenden Spiel zur Verfügung.
 - `features/decks/useStandardDeckCatalog.ts` lädt Standarddecks und Snapshots gemeinsam. Der zuletzt gestartete Abruf hat Vorrang.
 - `features/game-board/useBoardChoices.ts` gleicht die lokale Auswahl mit dem aktuellen Angebot ab. Bei einem Wechsel der Auswahl bleiben keine vorherigen Markierungen erhalten. `useBoardCardStyles.ts` berechnet die Größen für Hand, Rig, Zonen und Forts.
 - In `features/settings/` verwalten `useAudioPreferences`, `useCardPreferences`, `useActionCuePreferences` und `useGameplayPreferences` die jeweiligen Einstellungen einschließlich lokaler Speicherung.
-- `useMenuMusic` spielt nach der ersten Eingabe außerhalb des sichtbaren Spielbretts (auch bei gespeicherter Sitzung und in den Arbeitsbereichen) den Loop `beyond-the-firewall.ogg`. Die Gruppe `menuMusic` regelt ihn separat von Spielbeginn, Zugwechsel und Ergebnis. Das Audio-Labor bleibt frei von Hintergrundmusik.
+- `useMenuMusic` spielt nach der ersten Eingabe außerhalb des sichtbaren Spielbretts (auch bei gespeicherter Sitzung und in den Arbeitsbereichen) den Loop `beyond-the-firewall.ogg`. Die Gruppe `menuMusic` regelt ihn separat von Beitritt, Spielbeginn, Zugwechsel und Ergebnis. Die [Audiosteuerung](options-defaults.md#audio) wendet Gesamtlautstärke und Stummschaltung auf alle vier Gruppen an. Das Audio-Labor bleibt frei von Hintergrundmusik.
 
 ## Fachliche Zuständigkeiten und Ladegrenzen
 
@@ -341,15 +341,25 @@ Die Auswahlknöpfe bleiben im sichtbaren Kartenstreifen. Bei vielen Karten
 bleibt der horizontale Abstand mindestens 38 Pixel. Überlange Hände lassen
 sich horizontal scrollen.
 
-## Karten mit der Maus anordnen
+## Karten mit der Maus oder auf dem Telefon anordnen
 
 Im laufenden Spiel teilen sich Hand, Handfächer und die drei Rig-Reihen
-des Runners die Bedienung über `useBoardCardRows`. Ziehen beginnt nach
+des Runners die Bedienung über `useBoardCardRows`. Mit der Maus beginnt das Ziehen nach
 sieben Pixeln horizontaler Bewegung, bei mehreren Zeilen auch vertikal.
 Die übrigen Karten weichen aus und die markierte Lücke zeigt die Einfügestelle.
 Erst das Loslassen innerhalb des Bereichs bestätigt die neue Anordnung.
 Escape, Loslassen außerhalb und Fokusverlust brechen den Vorgang ab.
 Kartenknöpfe für Aktionen und Auswahlen bleiben eigenständig bedienbar.
+
+Auf dem Telefon lassen sich die eigene Hand (HQ oder Grip) und das eigene
+Runner-Rig mit einem Finger sortieren. Nach 400 Millisekunden ruhigem
+Halten hebt sich die Karte mit einem Rahmen ab. Sie folgt dem Finger
+innerhalb ihrer Gruppe, im Rig auch über Zeilenumbrüche hinweg. Programme,
+Hardware und Ressourcen bleiben getrennt. Angehängte Karten wandern mit
+ihrem Host. Am Rand scrollt eine überbreite Hand weiter.
+Sofortiges Wischen scrollt wie gewohnt.
+Ein zweiter Finger oder eine vom Gerät abgebrochene Geste verwirft die
+Vorschau. Die Browserprüfung steht in `netgrid-card-order.spec.ts`.
 
 Die Darstellung folgt den [Reihen der Partie](../live-match/README.md#anordnung-von-hand-und-runner-rig).
 Positionsangaben in Menüs folgen den sichtbaren Plätzen. Exemplarnummern
@@ -393,6 +403,12 @@ bleiben einreihig. Reicht der Platz am Minimum nicht aus, bleiben
 gilt weiterhin die Obergrenze von zwei Handreihen.
 
 ## Spielerleisten
+
+Das Decksymbol neben dem Porträt zeigt bei Maus- oder Tastaturfokus den
+zugewiesenen Namen aus `PlayerView.deckMetadata.own.deckName`. Das gilt
+auch nach einer Zufallsauswahl. `OpponentPanel` zeigt den Namen aus
+`opponent.deckName` nur für KI-Gegner. Bei einem menschlichen Gegenüber
+oder fehlenden Metadaten bleibt das Symbol ohne Namenshinweis.
 
 Die Einstellung `handInfo` aktiviert im Spiel aus Spielerperspektive
 die gegnerische Leiste unter der Kopfzeile und die eigene am unteren
@@ -536,7 +552,11 @@ Spezialzonenstreifen zieht nur tatsächlich zugeordnete Teile ab. Offene ICE-Ers
 stehen unter der bekannten Quelle im Fort oder im Punktebereich. Fehlende
 oder verdeckte Quellen führen zu keiner sichtbaren Zuordnung. Alle Teile bleiben
 inaktiv in `setAside`, zählen weder im Rig noch für MU und behalten ihre
-angebotenen Aktionen und Kartenvorschau. Beim Bereitstellen zeigt die
+angebotenen Aktionen und Kartenvorschau. `CardView` kennzeichnet bekannte
+Karten mit `programReserve` oder `iceReserve` durch eine feine Schraffur
+und ein Zahnrad im gemeinsamen `CardBadgeLayout`. Erzwungene Rückseiten
+und Vorschauen bleiben frei. Die Kennzeichnung endet mit der Bindung.
+Beim Bereitstellen zeigt die
 Menüzeile direkt das Ziel samt Kopienposition und gegebenenfalls Material.
 Tooltip und zugängliche Beschriftung enthalten die ganze Aktion.
 `reserve-trade-presentation.test.tsx`, `program-reserve-presentation.test.tsx`
@@ -1487,8 +1507,11 @@ Auf schmalen Displays dürfen Kopfzeilen und Lobby-Aktionen umbrechen.
 wechseln. Die Inhaltsraster öffentlicher Spiele sowie von Lobby und Lobby-Chat
 begrenzen ihre Spalte mit `minmax(0, 1fr)`, damit Teilnehmernamen und Eingaben
 die Panels nicht verbreitern oder über deren Rand schieben.
-In den Optionen können Titel und Schalter umbrechen. Die Auswahl der
-Ressourcenleiste steht bis 520 Pixel Fensterbreite unter ihrer Beschriftung.
+Die [Optionen](options-defaults.md#aufbau-und-bedienung) nutzen die Breite
+ihres Containers. Bis 820 Pixel stehen die Gruppen untereinander, bis
+560 Pixel verteilen sich die fünf Tabs auf zwei Zeilen. Die Pfeiltasten
+wechseln den Tab, Pos1 und Ende springen zum ersten und letzten Tab.
+Die Steuerelemente bleiben in der Lesereihenfolge per Tabulator erreichbar.
 
 ## Gemeinsame Gestaltung der Startseiten und Match-Ansichten
 

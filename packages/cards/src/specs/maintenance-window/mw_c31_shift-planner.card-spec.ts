@@ -22,6 +22,18 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Tessa Ried, régulatrice",
+        rulesText:
+          "Action : Regardez les 3 premières cartes de la R&D (ou toutes s’il en reste moins) et replacez-les au sommet de la R&D dans l’ordre de votre choix. Piochez ensuite 1 carte.",
+        flavorText: "Le planning est déjà affiché. Tessa vient de le modifier.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("abilities_activated_corp_main_corp_rd_top_reorder_then_draw"),
+            actionLabel: "Réorganiser le dessus de la R&D, puis piocher 1 carte",
+          },
+        ],
+      },
       de: {
         title: "Tessa Ried, Disposition",
         rulesText:

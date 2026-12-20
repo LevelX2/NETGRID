@@ -29,6 +29,17 @@ export const cardSpec = {
           },
         ],
       },
+      fr: {
+        title: "JI3",
+        rulesText:
+          "N’installez cette carte que dans la R&D ou le HQ.\n[3] : Retirez un pion Virus.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("remove_one_public_virus_counter"),
+            actionLabel: "Retirer un pion Virus",
+          },
+        ],
+      },
     },
   },
   rules: {

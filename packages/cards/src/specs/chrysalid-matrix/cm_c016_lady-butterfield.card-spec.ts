@@ -19,6 +19,17 @@ export const cardSpec = {
     rulesText:
       "Install lady@butterfield.bm only in HQ.\nTake up to 2 credits from lady@butterfield.bm, if it has any credits, at the start of each of your turns.\nIf a Runner card effect forces you to lose credits from your credit pool, put an equal number of credits from the bank on lady@butterfield.bm.\n1 action: For every 5 credits in your credit pool, put 1 credit from the bank on lady@butterfield.bm.",
     localizations: {
+      fr: {
+        title: "lady@butterfield.bm",
+        rulesText:
+          "N’installez lady@butterfield.bm que dans le HQ.\nAu début de chacun de vos tours, prenez-y jusqu’à 2 crédits disponibles.\nSi une carte du Runner vous force à perdre des crédits de votre réserve, placez ici autant de crédits de la banque.\n1 action : placez ici 1 crédit de la banque par tranche de 5 crédits dans votre réserve.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("load_credit_reserve"),
+            actionLabel: "Alimenter la réserve de crédits",
+          },
+        ],
+      },
       de: {
         capabilityText: [
           {

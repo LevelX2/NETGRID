@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Search your stack for up to 2 pieces of hardware with different names. Reveal them and add them to your hand. Shuffle your stack. You may install 1 of them at normal cost without spending another action.",
     localizations: {
+      fr: {
+        title: "Catalogue de pièces détachées",
+        rulesText:
+          "Cherchez dans votre pile jusqu’à 2 cartes de matériel de noms différents. Révélez-les et ajoutez-les à votre main. Mélangez votre pile. Vous pouvez en installer 1 au coût normal sans dépenser d’action supplémentaire.",
+      },
       de: {
         title: "Ersatzteilkatalog",
         rulesText:

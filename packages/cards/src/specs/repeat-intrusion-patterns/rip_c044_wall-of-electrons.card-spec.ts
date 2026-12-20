@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "→ Würfle. Ist der Wurf kleiner als die Zahl der RIP-Marker auf Icebreakern, endet der Run.\nNach Begegnung: je 1 RIP-Marker auf benutzte Icebreaker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
       },
+      fr: {
+        title: "Mur d’électrons",
+        rulesText:
+          "→ Lancez un dé. Si le résultat est inférieur au nombre total de pions RIP sur les brise-glaces du Runner, mettez fin au piratage.\nAprès la rencontre : 1 pion RIP par brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+      },
     },
   },
   rules: {

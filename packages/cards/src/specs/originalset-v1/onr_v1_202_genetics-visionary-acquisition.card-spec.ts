@@ -12,6 +12,11 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Difficulty of Research agendas is reduced by 1.",
     localizations: {
+      fr: {
+        title: "Recrutement de visionnaires en génétique",
+        rulesText:
+          "La difficulté des Agendas de type Recherche est réduite de 1.",
+      },
       de: {
         title: "Genetikpionier-Abwerbung",
         rulesText:

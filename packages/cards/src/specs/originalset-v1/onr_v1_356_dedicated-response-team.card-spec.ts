@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When Runner accesses Dedicated Response Team, it does 3 meat damage. Ignore this effect unless Runner is tagged.",
     localizations: {
+      fr: {
+        title: "Équipe d’intervention dédiée",
+        rulesText:
+          "Lorsque le Runner accède à Équipe d’intervention dédiée, cette carte lui inflige 3 points de dégâts physiques. Ignorez cet effet si le Runner n’est pas tagué.",
+      },
       de: {
         title: "Eingreifteam",
         rulesText:

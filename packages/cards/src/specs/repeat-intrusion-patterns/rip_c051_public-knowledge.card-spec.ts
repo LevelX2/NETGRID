@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Erhalte eine Aktion. Biete an, bis zu 5 bestimmte Karten zu exponieren. Nimmt der Runner an, exponiere die genannten Karten und erhalte [2] für jede so exponierte Karte.",
       },
+      fr: {
+        title: "De notoriété publique",
+        rulesText:
+          "Gagnez une action. Proposez d’exposer jusqu’à 5 cartes précises. Si le Runner accepte, exposez les cartes indiquées et gagnez [2] par carte ainsi exposée.",
+      },
     },
   },
   rules: {

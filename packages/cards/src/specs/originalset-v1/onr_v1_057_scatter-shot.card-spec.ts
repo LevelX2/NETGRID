@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Put [2] from the bank on Scatter Shot when it is installed. Use these bits only to pay for trashing upgrades. If you use any of these bits, replace them at the start of your next turn.",
     localizations: {
+      fr: {
+        title: "Tir dispersé",
+        rulesText:
+          "Lorsque vous installez « Tir dispersé », placez-y [2] de la banque. N’utilisez ces crédits que pour payer l’effacement d’extensions. Si vous utilisez de ces crédits, reconstituez-les au début de votre prochain tour.",
+      },
       de: {
         title: "Streuschuss",
         rulesText:

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "You lose the following ability as soon as you rez or install any card.\n\nA: Gain [2].",
     localizations: {
+      fr: {
+        title: "Repli de la Corpo",
+        rulesText:
+          "Vous perdez la capacité suivante dès que vous rezzez ou installez une carte.\n\nA: Gagnez [2].",
+      },
       de: {
         title: "Betriebsausflug",
         rulesText:

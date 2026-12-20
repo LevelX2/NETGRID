@@ -20,6 +20,18 @@ export const cardSpec = {
       "Your action phase, outside a run. Trash without an action: Search your stack for up to 1 non-icebreaker program. Reveal it and add it to your hand. Shuffle even if you take none.",
     flavorText: "No hero waited at the other end. Just the right tool.",
     localizations: {
+      fr: {
+        title: "Fil d’Ariane",
+        rulesText:
+          "Pendant votre phase d’action, hors piratage, effacez cette carte sans dépenser d’action : Cherchez dans votre pile jusqu’à 1 programme qui n’est pas un brise-glace. Révélez-le et prenez-le en main. Mélangez votre pile même si vous n’en prenez aucun.",
+        flavorText: "Aucun héros ne vous attendait au bout. Seulement le bon outil.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("search_nonbreaker_program_to_grip"),
+            actionLabel: "Chercher un programme autre qu’un brise-glace",
+          },
+        ],
+      },
       de: {
         capabilityText: [
           {

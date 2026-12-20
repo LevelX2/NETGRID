@@ -12,6 +12,11 @@ export const cardSpec = {
     rulesText:
       "Remove any number of Bad Publicity points from the Corp. Gain [3] for each Bad Publicity point removed in this way.",
     localizations: {
+      fr: {
+        title: "Droits vidéo",
+        rulesText:
+          "Retirez à la Corpo autant de points de Mauvaise publicité que vous le souhaitez. Gagnez [3] par point ainsi retiré.",
+      },
       de: {
         title: "Videorechte",
         rulesText:

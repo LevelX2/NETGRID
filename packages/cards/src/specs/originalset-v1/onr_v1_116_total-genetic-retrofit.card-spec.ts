@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Remove all tags, at no cost, and automatically avoid receiving your next tag.",
     localizations: {
+      fr: {
+        title: "Refonte génétique intégrale",
+        rulesText:
+          "Retirez gratuitement tous vos tags et évitez automatiquement de recevoir votre prochain tag.",
+      },
       de: {
         title: "Genetische Rundumerneuerung",
         rulesText:

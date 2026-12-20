@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Choose 1 rezzed upgrade you control with at least 1 subtype. Search R&D for up to 1 differently named upgrade sharing at least 1 subtype that you can legally install and pay for as a replacement in that fort. If you find one, reveal it, trash the chosen upgrade, and install the replacement in the same fort without spending an additional action; pay normal installation costs and any mandatory rez costs. The fort remains in existence during the exchange, even if the old upgrade was its last card. Shuffle R&D.",
     localizations: {
+      fr: {
+        title: "Remplacement sur nomenclature",
+        rulesText:
+          "Choisissez 1 de vos Extensions rezzées ayant au moins 1 sous-type. Cherchez dans la R&D jusqu’à 1 Extension de nom différent, avec au moins 1 sous-type commun, que vous pouvez légalement installer et payer à sa place. Si vous en trouvez une, révélez-la, effacez l’ancienne et installez la nouvelle dans ce fort sans autre action. Payez l’installation et tout rez obligatoire. Même vide, le fort subsiste durant l’échange. Mélangez la R&D.",
+      },
       de: {
         title: "Ersatz laut Stückliste",
         rulesText:

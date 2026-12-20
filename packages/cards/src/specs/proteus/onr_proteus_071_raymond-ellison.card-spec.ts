@@ -22,6 +22,20 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Raymond Ellison",
+        rulesText:
+          "N’installez cette carte que dans un fort de données secondaire.\n\n[T] : retirez autant de pions d’avancement que vous le souhaitez des cartes installées dans ce fort. Gagnez [3] par pion retiré, à dépenser pendant ce piratage. À la fin du piratage, rendez à la banque les crédits de cette capacité que vous n’avez pas dépensés. N’utilisez cette capacité que pendant un piratage.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "during_run_trash_advancement_for_run_credits",
+            ),
+            actionLabel:
+              "Retirer des pions d’avancement pour gagner des crédits de piratage",
+          },
+        ],
+      },
       de: {
         title: "Raymond Ellison",
         rulesText:

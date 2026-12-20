@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[Subroutine] Do 1 brain damage.\n[Subroutine] Do 1 brain damage.\n[Subroutine] End the run.",
     localizations: {
+      fr: {
+        title: "Zombie",
+        rulesText:
+          "[Subroutine] Infligez 1 dégât cérébral.\n[Subroutine] Infligez 1 dégât cérébral.\n[Subroutine] Mettez fin au piratage.",
+      },
       de: {
         title: "Zombie",
         rulesText:

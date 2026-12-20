@@ -75,7 +75,7 @@ describe("RIP source-resource trash action presentation", () => {
       const named = {
         de: "Derek, Straßenronin trashen",
         en: "Trash Derek, Street Ronin",
-        fr: "Effacer Derek, Street Ronin",
+        fr: "Effacer Derek, rônin des rues",
       }[locale];
       for (const view of [native, buildMatchPlayerOffer(native)]) {
         const before = structuredClone(view);

@@ -97,10 +97,10 @@ export function scoreNormalAdvanceChoiceSignals(
       f.target.agendaPoints! +
       existingExtraPoints >=
       input.playerView.agendaPointsToWin;
-  const after =
+  const liquid =
     input.playerView.own.credits -
-    (input.playerView.own.installRezOnlyCredits ?? 0) -
-    f.reward.creditCost;
+    (input.playerView.own.installRezOnlyCredits ?? 0);
+  const after = liquid - f.reward.creditCost;
   const reserve = Math.max(
     currentCorpCreditObligation(input) ?? 0,
     corpFundedCentralProtectionReserve(input),
@@ -112,7 +112,35 @@ export function scoreNormalAdvanceChoiceSignals(
     scoreProjects.filter((s) => s.agendaInstanceId !== f.target.instanceId),
     "P3",
   ).preservesReserve;
+  // A more expensive bonus can shorten a score, but must not displace
+  // a cheaper completion still funded in the remaining actions.
+  let cheaperBasicFinish = false;
+  if (agenda && counters < requirement! && benefit <= requirement! - counters) {
+    const quote = f.server.corpAdvancePlanQuote;
+    if (
+      !quote ||
+      quote.stateVersion !== input.playerView.stateVersion ||
+      quote.serverId !== f.server.id ||
+      quote.rewards.length !== 0
+    )
+      throw Error("corp_normal_advance_remaining_basic_quote_invalid");
+    const missing = requirement! - counters;
+    if (
+      missing <= input.playerView.own.clicks &&
+      missing <= quote.basicCreditCosts.length
+    ) {
+      const basicCost = (count: number) =>
+        quote.basicCreditCosts
+          .slice(0, count)
+          .reduce((sum, cost) => sum + cost, 0);
+      const ordinary = basicCost(missing);
+      cheaperBasicFinish =
+        ordinary < f.reward.creditCost + basicCost(missing - benefit) &&
+        ordinary + (terminal ? 0 : reserve) <= liquid;
+    }
+  }
   const pay =
+    !cheaperBasicFinish &&
     f.pay.selectable !== false &&
     benefit > 0 &&
     !alreadyTerminal &&

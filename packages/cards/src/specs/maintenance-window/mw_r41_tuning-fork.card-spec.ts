@@ -14,6 +14,12 @@ export const cardSpec = {
       "1 credit: If this icebreaker's strength is sufficient, break 1 or 2 subroutines on the code gate you are encountering.\n2 credits: +1 strength for this encounter.",
     flavorText: "One note. Two locks listened.",
     localizations: {
+      fr: {
+        title: "Diapason",
+        rulesText:
+          "1 crédit : si la force de ce brise-glace est suffisante, neutralisez 1 ou 2 routines de la Porte de code que vous rencontrez.\n2 crédits : +1 en force pour cette rencontre.",
+        flavorText: "Une seule note. Deux serrures ont écouté.",
+      },
       de: {
         title: "Stimmgabel",
         rulesText:

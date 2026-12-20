@@ -203,7 +203,6 @@ function setup(useAccount = false) {
       effectiveStartMatchFormat: "rules_match",
       effectiveAgendaTarget: 7,
       gameMode: "human_vs_human",
-      updateLocalAiPacingMode: vi.fn(),
       aiDeckPolicyUsesPrimaryDeckSlots: true,
       testSetupMode: false,
       useSecondaryDeckSlots: false,
@@ -291,7 +290,12 @@ describe("lobby access requests", () => {
     expect(setNotice.mock.calls.filter(([text]) => text)).toEqual([]);
     expect(io.savePreferences).not.toHaveBeenCalled();
     const body = io.postJson.mock.calls[0]?.[1];
-    expect(body).toMatchObject({ isPublic: false, playMode: "human_vs_ai" });
+    expect(body).toMatchObject({
+      isPublic: false,
+      playMode: "human_vs_ai",
+      runnerDifficulty: "hard",
+      corpDifficulty: "hard",
+    });
     expect(body).not.toHaveProperty("lobbyOptions");
     expect(body).not.toHaveProperty("lobbyPin");
   });

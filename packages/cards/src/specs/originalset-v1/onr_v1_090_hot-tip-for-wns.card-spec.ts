@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Score 1 agenda point if you liberated any Black Ops agendas this turn.",
     localizations: {
+      fr: {
+        title: "Tuyau brûlant pour WNS",
+        rulesText:
+          "Marquez 1 point d’Agenda si vous avez libéré au moins un Agenda Opération secrète ce tour-ci.",
+      },
       de: {
         title: "Heißer Tipp für WNS",
         rulesText:

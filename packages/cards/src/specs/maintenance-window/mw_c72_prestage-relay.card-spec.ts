@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When you install this ice from HQ using a normal install action, you may choose any position for it on the chosen fort.\n→ If there is ice immediately inward, your next rez of that specific ice during its next approach this run costs 2 credits less, to a minimum of 0 credits, provided it is then unrezzed and still protects this fort. This discount expires after that approach or when the run ends.\n→ End the run.",
     localizations: {
+      fr: {
+        title: "Relais de prépositionnement",
+        rulesText:
+          "Lors d’une action d’installation normale depuis le HQ, vous pouvez placer cette glace à toute position sur le fort choisi.\n→ Repérez la glace juste derrière celle-ci, s’il y en a une. À sa prochaine approche durant ce piratage, si elle n’est pas rezzée et protège toujours ce fort, son prochain rez coûte 2 crédits de moins (minimum 0). La réduction expire après cette approche ou en fin de piratage.\n→ Mettez fin au piratage.",
+      },
       de: {
         title: "Vorschaltrelais",
         rulesText:

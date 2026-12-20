@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Sécurité de la copie maîtresse",
         rulesText:
-          "Vous pouvez activer la Sécurité de la copie maîtresse chaque fois que le Runner tente de détruire une glace.\n[3] : Empêchez la destruction d’une glace installée. Utilisez cette capacité uniquement pendant le tour du Runner, lorsqu’il tente de détruire cette glace, et une seule fois par tentative.\nA, [1] : Cherchez une glace dans les Archives, révélez-la au Runner et stockez-la dans le QG.",
+          "Vous pouvez rezzer « Sécurité de la copie maîtresse » chaque fois que le Runner tente d’effacer une glace.\n[3]: Empêchez l’effacement d’une glace installée. N’utilisez cette capacité que pendant le tour du Runner, lorsqu’il tente d’effacer cette glace, et une seule fois par tentative.\nA, [1]: Cherchez une carte glace dans les Archives, montrez-la au Runner, puis placez-la dans le HQ.",
       },
     },
   },

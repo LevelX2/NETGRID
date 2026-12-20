@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       'Gatekeeper has one "*End the run" subroutine for every [2] you pay, above the rez cost, when you rez it.',
     localizations: {
+      fr: {
+        title: "Gardien du seuil",
+        rulesText:
+          "Lorsque vous rezzez « Gardien du seuil », cette glace a une routine « *Mettez fin au piratage » pour chaque tranche de [2] que vous payez en plus de son coût de rez.",
+      },
       de: {
         title: "Torhüter",
         rulesText:

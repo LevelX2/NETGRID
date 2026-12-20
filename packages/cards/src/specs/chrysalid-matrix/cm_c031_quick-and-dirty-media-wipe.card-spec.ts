@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Remove up to two Virus counters. You may pay [6] to play Quick and Dirty Media Wipe at the start of your turn, without taking an action to do so.",
     localizations: {
+      fr: {
+        title: "Purge de médias à la va-vite",
+        rulesText:
+          "Retirez jusqu’à deux pions Virus. Vous pouvez payer [6] pour jouer Purge de médias à la va-vite au début de votre tour sans dépenser d’action.",
+      },
       de: {
         title: "Medienbereinigung auf die Schnelle",
         rulesText:

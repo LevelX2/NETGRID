@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Whenever you draw one or more cards from your stack, draw an extra card; then choose one of the cards drawn and either trash it or return it to the top of your stack.\n\n(Only one unique card of each name may be in play. Trash all but one.)",
     localizations: {
+      fr: {
+        title: "Crash Everett, arrangeur inventif",
+        rulesText:
+          "Chaque fois que vous piochez au moins une carte de votre pile, piochez une carte supplémentaire. Choisissez ensuite une des cartes piochées : effacez-la ou remettez-la au-dessus de votre pile.\n\n(Une seule carte unique de chaque nom peut être en jeu. Effacez tous les exemplaires sauf un.)",
+      },
       de: {
         title: "Crash Everett, Tüftler",
         rulesText:

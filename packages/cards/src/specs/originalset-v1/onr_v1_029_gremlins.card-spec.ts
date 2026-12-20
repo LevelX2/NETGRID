@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Whenever you make a successful run on HQ, give the Corp a Gremlin counter. Every two Gremlin counters decrease the Corp’s hand size by 1.\n\n(The Corp may remove all Virus counters by forgoing its next three actions.)",
     localizations: {
+      fr: {
+        title: "Gremlins",
+        rulesText:
+          "Chaque fois que vous réussissez un piratage sur le HQ, donnez un pion Gremlin à la Corpo. Chaque tranche de deux pions Gremlin réduit la taille maximale de sa main de 1.\n\n(La Corpo peut retirer tous les pions Virus en renonçant à ses trois prochaines actions.)",
+      },
       de: {
         title: "Gremlins",
         rulesText:

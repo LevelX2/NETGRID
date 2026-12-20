@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Provides +2 MU and +2 hand size.\n\nPut [2] from the bank on Cortical Cybermodem when it is installed. Use these bits only to pay for using icebreakers during runs. If you use any of these bits, replace them from the bank at the start of your next turn.\n\n(Only one deck can be in play at a time. Trash any older decks.)",
     localizations: {
+      fr: {
+        title: "Cybermodem cortical",
+        rulesText:
+          "+2 MU et +2 à la taille maximale de votre main.\n\nÀ l’installation, placez [2] de la banque sur Cybermodem cortical. N’utilisez ces crédits que pour payer l’utilisation de brise-glaces pendant les piratages. Si vous en utilisez, remettez les crédits dépensés depuis la banque au début de votre prochain tour.\n\n(Un seul deck peut être en jeu à la fois. Effacez les decks plus anciens.)",
+      },
       de: {
         title: "Kortikales Cybermodem",
         rulesText:
