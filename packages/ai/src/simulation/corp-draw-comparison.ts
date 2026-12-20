@@ -1,6 +1,7 @@
 import type { CorpTurnForecast, CorpTurnStep } from "@netgrid/engine";
 import type { PlayerView } from "@netgrid/shared";
 import { compareBeforePayment } from "./corp-draw-before-payment";
+import { compareFundingRoutes } from "./corp-funding-comparison";
 import {
   compareIncome,
   drawnIncome,
@@ -398,6 +399,19 @@ export function compareDrawWindows(
     extended,
   );
   const measured = income.status === "known" && additional.status === "known";
+  const prior = compareBeforePayment(
+    project,
+    inHand,
+    cash.status === "known" ? cash.step : undefined,
+    samples,
+    additional,
+    {
+      operations: new Set(operations.map((o) => o.definitionId)),
+      install: (branch, id) =>
+        alternatives("install", install(project, branch, id, inHand)).options,
+      income: incomeFor,
+    },
+  );
   return {
     index: input.actionNumber,
     version: view.stateVersion,
@@ -418,19 +432,8 @@ export function compareDrawWindows(
       drawGain: measured ? additional.draw - income.draw : null,
       change: measured ? additional.margin - income.margin : null,
     },
-    beforePayment: compareBeforePayment(
-      project,
-      inHand,
-      cash.status === "known" ? cash.step : undefined,
-      samples,
-      additional,
-      {
-        operations: new Set(operations.map((o) => o.definitionId)),
-        install: (branch, id) =>
-          alternatives("install", install(project, branch, id, inHand)).options,
-        income: incomeFor,
-      },
-    ),
+    beforePayment: prior.beforePayment,
+    financing: compareFundingRoutes(project, forecast, samples, prior),
     counts: tally("accessReduction"),
     reservedCounts: tally("reservedAccessReduction"),
     cases,

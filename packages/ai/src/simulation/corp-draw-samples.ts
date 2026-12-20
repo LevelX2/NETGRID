@@ -192,7 +192,7 @@ export function ordinaryDrawSamples(
     if (!assertAiInputIsSideSafe(fresh)) throw Error("corp_draw:unsafe");
     return {
       input: fresh,
-      forecast: createCorpTurnForecast(next),
+      forecast: createCorpTurnForecast(next, scope === "all"),
       redraw: (operation: LegalAction, count: number) =>
         incomeOutcomes(next, operation, count),
     };

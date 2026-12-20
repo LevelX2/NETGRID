@@ -320,7 +320,7 @@ export function compareBeforePayment(
   );
   const { creditOptions: _offers, cases, credit, ...score } = result;
   const known = previous.status === "known" && result.status === "known";
-  return {
+  const beforePayment = {
     ...score,
     credit: summarize(cash, previous.credit, credit),
     cashControl: cashControl(project, inHand, first, samples, previous, result),
@@ -332,4 +332,5 @@ export function compareBeforePayment(
     drawGain: known ? result.draw - previous.draw : null,
     change: known ? result.margin - previous.margin : null,
   };
+  return { beforePayment, portfolio: result };
 }
