@@ -3,7 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
 import { statfsSync, readFileSync } from "node:fs";
 import { setPriority, constants } from "node:os";
-import { check, digest, slot, config } from "./plan.mjs";
+import { check, digest, slot, config, root, primary } from "./plan.mjs";
 import {
   job,
   run,
@@ -259,6 +259,23 @@ export async function drain(q, ready = () => {}) {
         const j = job(q, id);
         try {
           await execute(j);
+          // Keep the result of the series independent of a registry failure.
+          // A visible pending error is retried by sync and by the VPS export.
+          if (
+            root === primary &&
+            !process.env.NETGRID_LAB_TEST_DIR &&
+            ["completed", "review", "stage"].includes(run(j).state) &&
+            j.p.cfg.purpose !== "diagnostic"
+          ) {
+            try {
+              const { synchronize } = await import("./sync.mjs");
+              await synchronize(q, [id]);
+            } catch (error) {
+              j.db
+                .prepare("UPDATE run SET error=?")
+                .run("lab_sync:" + String(error.code ?? error.message));
+            }
+          }
         } finally {
           j.db.close();
         }

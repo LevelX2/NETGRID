@@ -16,6 +16,7 @@ import { hashState, getPlayerView } from "@netgrid/engine";
 import type { GameEvent, GameState, Side } from "@netgrid/shared";
 import type { StateSnapshot, StoredMatch } from "./multiplayer";
 import { mkdirSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import { DatabaseSync } from "node:sqlite";
 import {
   installDeckReferences,
@@ -155,6 +156,7 @@ const release =
         revision: string;
         buildNumber: string;
         references: unknown;
+        lab?: string;
       })
     : undefined;
 
@@ -196,11 +198,20 @@ export function matchPerformanceTarget(
       !Array.isArray(pack.references)
     )
       throw Error("performance_build_missing");
+    let references = pack.references;
+    if (vps && pack.lab !== undefined) {
+      const extra: unknown = JSON.parse(
+        gunzipSync(Buffer.from(pack.lab, "base64")).toString("utf8"),
+      );
+      if (!Array.isArray(extra) || !extra.length)
+        throw Error("performance_lab_empty");
+      references = [...references, ...extra];
+    }
     return {
       path: releasePerformanceDatabasePath(path),
       revision: pack.revision,
       buildNumber: pack.buildNumber,
-      references: pack.references,
+      references,
       channel: vps ? "vps" : "local",
     };
   }
