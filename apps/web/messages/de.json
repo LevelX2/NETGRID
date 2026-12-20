@@ -115,13 +115,13 @@
       "unavailable": "Trace-Regel fehlt in den Spieldaten."
     },
     "title": "Optionen",
-    "subtitle": "Darstellung, Hinweise und Audio",
     "tabs": {
       "label": "Optionsbereiche",
       "flow": "Spielablauf",
       "display": "Darstellung",
-      "system": "Sitzung & System",
-      "showHelp": "Hilfe zu {label}"
+      "system": "System",
+      "cards": "Karten",
+      "audio": "Audio"
     },
     "build": {
       "title": "NETGRID-Version",
@@ -129,98 +129,83 @@
       "build": "Build",
       "commit": "Commit",
       "sourceDate": "Quellstand",
-      "sourceClean": "Beim Webstart sauber",
-      "sourceDirty": "Beim Webstart waren Änderungen nicht committet",
+      "sourceClean": "Beim Start gab es keine lokalen Änderungen.",
+      "sourceDirty": "Beim Start gab es lokale Änderungen.",
       "unavailable": "nicht verfügbar"
     },
     "session": {
-      "title": "Sitzung",
+      "title": "Spielzugang",
       "subtitle": "Lokaler Zugang zu diesem Spiel",
       "reconnectLink": "Wiederverbindungslink",
       "copy": "Kopieren",
-      "help": "Der Link enthält Deinen Reconnect-Token für {side}. Wer ihn hat, kann diese Seite des Matches weiterführen.",
+      "help": "Wer diesen Link hat, kann als {side} weiterspielen. Halte ihn geheim.",
       "corp": "Korp",
       "discard": "Lokale Sitzung löschen",
-      "discardHelp": "Löscht nur diesen Browserzugang. Das Spiel wird nicht aufgegeben."
-    },
-    "systemStatus": {
-      "hiddenInfo": "Hidden-Info geschützt",
-      "replayReady": "Replay bereit"
+      "discardHelp": "Entfernt nur den Zugang in diesem Browser. Die Partie läuft weiter."
     },
     "colorScheme": {
       "title": "Farbschema",
-      "localHelp": "Lokale Anzeigeoption, kein Match-State",
-      "black": "Schwarz",
-      "white": "Weiß",
-      "blackTitle": "Schwarzes Farbschema",
-      "whiteTitle": "Weißes Farbschema"
+      "black": "Dunkel",
+      "white": "Hell",
+      "blackTitle": "Dunkles Farbschema",
+      "whiteTitle": "Helles Farbschema"
     },
     "cardDisplay": {
-      "title": "Kartenanzeige im Spiel",
-      "localHelp": "Unabhängig von der Tooltip-Anzeige; kein Match-State",
-      "image": "Kartenbild",
-      "imageTitle": "Kartenbild mit automatischer Textkarte, wenn ein lokales Bild fehlt",
-      "imageAria": "Kartenbild mit Textkarten-Ersatz",
-      "text": "Textkarte",
+      "title": "Karten im Spiel",
+      "image": "Bild",
+      "imageTitle": "Zeigt den Text, wenn das Kartenbild fehlt.",
+      "imageAria": "Bild",
+      "text": "Text",
       "textTitle": "Textkarte im Kartenformat mit vollständigem Regeltext",
-      "compact": "Kurzkarte",
-      "compactTitle": "Kurzkarte mit sichtbarem Regelhinweis und vollständigem Text per Tooltip oder Fokus"
+      "compact": "Kompakt",
+      "compactTitle": "Kurzfassung mit vollständigem Text in der Vorschau"
     },
     "cardImages": {
-      "title": "Kartenbilder und Sprache",
-      "localHelp": "Für Kartenbilder und Textkarten. Fehlt die gewünschte Fassung, wird Englisch angezeigt.",
       "language": "Sprache der Karten",
       "preferredSource": "Bevorzugte Bildquelle",
-      "preferNetgrid": "NETGRID-Kartenbilder bevorzugen",
-      "preferPersonal": "Originale und eigene Importe bevorzugen",
-      "sourceHelp": "Die Kartensprache hat Vorrang. Bei Englisch zeigt diese Option importierte Originale, sofern vorhanden.",
-      "showSetBadges": "Set-Badges anzeigen"
+      "preferNetgrid": "NETGRID",
+      "preferPersonal": "Eigene Importe und Originale",
+      "sourceHelp": "Die Sprache hat Vorrang vor der Bildquelle. Fehlt die gewünschte Fassung, erscheint die englische.",
+      "showSetBadges": "Set-Symbole"
     },
     "chronicle": {
-      "title": "Chronik",
-      "localHelp": "Lokale Detailtiefe, kein Match-State",
+      "title": "Spielchronik",
       "ariaLabel": "Detailgrad der Chronik",
-      "simple": "Einfach",
-      "medium": "Mittel",
-      "full": "Alles",
+      "simple": "Kurz",
+      "medium": "Mit Details",
+      "full": "Mit Regeln",
       "simpleTitle": "Nur Basistext",
-      "mediumTitle": "Basistext mit Chips ohne Regeltext",
-      "fullTitle": "Basistext, Chips und Regeltext"
+      "mediumTitle": "Einträge mit Zusatzinformationen",
+      "fullTitle": "Einträge mit Details und Regeltext"
     },
     "tooltip": {
-      "title": "Tooltip-Anzeige",
-      "localHelp": "Ändert nur die Vorschau beim Darüberfahren und beeinflusst das Match nicht",
-      "mode": "Modus",
+      "title": "Kartenvorschau",
       "simple": "Kompakt",
-      "enhanced": "Textkarte",
-      "image": "Kartenbild",
-      "language": "Sprache der Tooltips",
-      "languageHelp": "Unabhängig von Oberfläche und Karten. Gilt für Kartenbild, Textkarte und Kompakt. Fehlt das Bild oder der übersetzte Regeltext, wird Englisch angezeigt.",
-      "hoverDelay": "Hover-Verzögerung",
-      "seconds": "{seconds} Sekunden"
+      "enhanced": "Text",
+      "image": "Bild",
+      "language": "Vorschausprache",
+      "languageHelp": "Du kannst Deine Vorschau unabhängig von der Kartensprache einstellen. Fehlende Texte erscheinen auf Englisch.",
+      "hoverDelay": "Anzeigen nach",
+      "seconds": "{seconds, number} s"
     },
     "cardSizes": {
       "min": "Min.",
       "max": "Max.",
-      "rangeHelp": "NETGRID nutzt so wenige Reihen wie möglich und wählt dafür die größten Karten. Gleiche Werte legen die Größe fest.",
+      "rangeHelp": "Die Karten passen sich dem Platz an. Für eine feste Größe beide Regler gleich einstellen.",
       "title": "Kartengrößen",
-      "localHelp": "Lokale Anzeigeoption, kein Match-State",
-      "tooltip": "Tooltip-Karte",
+      "tooltip": "Vorschau",
       "hand": "Handkarten",
       "archives": "Archiv",
       "stackHeap": "Stack/Ablage",
-      "boardRemotes": "Spielfeld/Remotes",
+      "boardRemotes": "Forts außer Archiv",
       "rig": "Rig",
       "specialZones": "Spezialzonen"
     },
     "gameplay": {
-      "title": "Spielablauf",
-      "localHelp": "Lokale Komfortoption, kein Match-State",
-      "displayTitle": "Spielfelddarstellung & Werkzeuge",
-      "displayLocalHelp": "Lokale Anzeigeoptionen, kein Match-State",
-      "corpDraw": "Korp-Startziehen",
-      "autoEndTurn": "Auto-Zugende",
-      "autoDiscard": "Auto-Abwerfen",
+      "title": "Automatische Aktionen",
+      "corpDraw": "Pflichtkarte ziehen",
+      "autoEndTurn": "Zug beenden",
+      "autoDiscard": "Abwurf bestätigen",
       "stickyTopbar": "Kopfzeile fixieren",
       "cyberspaceBackground": "Cyberspace-Hintergrund",
       "handPlacement": {
@@ -229,48 +214,49 @@
         "desktop": "Am unteren Fensterrand",
         "help": "Am unteren Rand bleibt die Hand auf großen Bildschirmen sichtbar. Im Handy-Hochformat lässt sie sich unten aufklappen."
       },
-      "floatingActions": "Aktionsfenster schwebend",
-      "aiDebug": "KI-Entscheidungsfenster anzeigen",
-      "aiDetails": "KI-Detailinformationen anzeigen",
-      "highlightExposed": "Exposed-Karten hervorheben",
+      "floatingActions": "Verschiebbares Aktionsfenster",
+      "aiDebug": "KI-Entscheidungen im Spiel",
+      "aiDetails": "KI-Analyse von Karten und Decks",
+      "highlightExposed": "Aufgedeckte Karten hervorheben",
       "highlightPlayableHandCards": "Spielbare Handkarten hervorheben",
       "resourceStrip": "Spielstandsstreifen",
       "auto": "Auto",
       "on": "Ein",
       "off": "Aus",
       "optionHelp": {
-        "highlightPlayableHandCards": "Markiert eigene Handkarten, die Du gerade ausspielen oder installieren kannst, mit einem zarten grünen Rahmen. Die Markierung folgt den aktuell angebotenen Aktionen.",
-        "corpDraw": "Bestätigt die Korp-Pflichtkarte am Zuganfang automatisch, sobald keine andere Korp-Aktion offen ist. Wirkt nur lokal und ändert keine Regel.",
-        "autoEndTurn": "Beendet Deinen Zug automatisch, wenn ausschließlich „Zug beenden“ legal bleibt. Wirkt nur lokal; andere Entscheidungen werden nie übersprungen.",
-        "autoDiscard": "Bestätigt eine Abwurfauswahl automatisch, sobald genau die geforderte Kartenanzahl gewählt ist. Die Kartenauswahl bleibt vollständig bei Dir.",
-        "aiDetails": "Zeigt interne KI-Merkmale im Kartenkatalog und das diagnostische KI-Deckprofil im Deck-Editor. Die Einstellung wirkt nur lokal und verändert weder Regeln noch KI-Verhalten."
+        "highlightPlayableHandCards": "Ein grüner Rahmen zeigt, was Du jetzt spielen oder installieren kannst.",
+        "corpDraw": "Die Korp zieht zu Zugbeginn, sobald keine andere Aktion möglich ist.",
+        "autoEndTurn": "Dein Zug endet, wenn Dir nur noch diese Aktion bleibt.",
+        "autoDiscard": "Du wählst die Karten. Sobald die Anzahl stimmt, wird der Abwurf bestätigt.",
+        "aiDetails": "Zeigt Kartenmerkmale im Katalog und das KI-Profil im Deck-Editor.",
+        "highlightExposed": "Die Markierung bleibt auch nach dem Run oder Zug kurz sichtbar.",
+        "aiDebug": "Öffnet ein zusätzliches Fenster für die Zugplanung der KI."
       },
-      "displayHelp": "Diese Optionen verändern nur Anordnung, Hervorhebung und lokale Diagnoseflächen; der Match-State bleibt unverändert.",
-      "help": "Korp-Startziehen bestätigt die Pflichtkarte am Zuganfang automatisch, wenn sonst keine Korp-Aktion offen ist. Auto-Zugende beendet Deinen Zug, wenn nur noch Zug beenden offen ist. Auto-Abwerfen bestätigt eine Discard-Auswahl sofort, sobald genau die nötige Anzahl Handkarten gewählt ist. Kopfzeile fixieren hält die aktive Spielkopfzeile beim Scrollen sichtbar. Der Cyberspace-Hintergrund legt eine ruhige Netzwerklandschaft hinter das Spielfeld. Das schwebende Aktionsfenster zeigt mögliche Nicht-Run-Aktionen lokal verschiebbar an. Das KI-Entscheidungsfenster erklärt die side-safe Planinstanz, ihren aktuellen Step und die exakt gebundene LegalAction. Exposed-Karten hervorheben markiert öffentlich exposed Karten mindestens zehn Sekunden lang, auch über Run- und Zugende hinweg. Der Spielstandsstreifen zeigt Credits, Agenda-Punkte und aktuelle Aktionen platzsparend über dem Spielfeld."
+      "highlights": "Markierungen",
+      "stripHelp": "Ohne Spielerleisten zeigt „Auto“ den Spielstand beim Scrollen, sobald die Zähler aus dem Blick geraten.",
+      "diagnostics": "KI-Diagnose auf diesem Gerät"
     },
     "aiPacing": {
-      "title": "KI-Steuerung",
-      "localHelp": "Lokale Ablaufoption, kein Match-State",
+      "title": "KI-Tempo",
       "manual": "Einzelschritt",
-      "paced": "Getaktet",
+      "paced": "Mit Pausen",
       "fast": "Schnell",
       "help": {
-        "manual": "Einzelschritt: Die KI macht nur dann genau einen Schritt, wenn Du KI-Schritt klickst.",
-        "paced": "Getaktet: Die KI macht ihre Schritte automatisch, aber mit kurzen Pausen, damit Du sie verfolgen kannst.",
-        "fast": "Schnell: Die KI läuft ohne Präsentationspausen bis zum nächsten menschlichen Fenster."
+        "manual": "Mit „KI-Schritt“ löst Du jeweils eine Aktion aus.",
+        "paced": "Die KI pausiert kurz zwischen Aktionen, damit Du mitlesen kannst.",
+        "fast": "Kürzere Pausen zwischen den Aktionen. Hinweise behalten ihre Anzeigedauer."
       }
     },
     "cues": {
-      "title": "Infofenster",
-      "subtitle": "Hinweise zu Spielaktionen und Credit-Änderungen",
-      "show": "Anzeigen",
-      "showAutomaticEffects": "Automatische Effekte anzeigen",
-      "displayMode": "Darstellungsart",
-      "windowMode": "Infofenster",
-      "floatingMode": "Schwebende Einblendung",
+      "title": "Aktionshinweise",
+      "show": "Hinweise anzeigen",
+      "showAutomaticEffects": "Auch für automatische Effekte",
+      "displayMode": "Anzeige",
+      "windowMode": "Fenster",
+      "floatingMode": "Schwebend",
       "displayHelp": {
-        "window": "Das vollständige Fenster zeigt Karte, Einordnung und Bedienaktionen.",
-        "floating": "Reine Hinweise erscheinen groß und frei über dem Board. Meldungen mit notwendiger Bedienung bleiben vollständige Infofenster."
+        "window": "Zeigt die Aktion mit Karte und verfügbaren Schaltflächen.",
+        "floating": "Hinweise schweben über dem Spielfeld. Entscheidungen öffnen ein Fenster."
       },
       "position": "Position",
       "topRight": "Oben rechts",
@@ -280,30 +266,33 @@
       "center": "Mitte",
       "custom": "Eigene Position",
       "duration": "Anzeigedauer",
-      "durationValue": "{seconds} s",
-      "durationHelp": "Die Dauer gilt für automatisch ausblendende Hinweise. Im KI-Einzelschrittmodus bleibt ein notwendiges Infofenster bis zu Deiner Aktion „Weiter“ stehen.",
-      "placementPreview": "Platzierungsvorschau",
-      "placementHelp": "Der Punkt links oben markiert die führende Kante der Meldung. Ziehen oder mit den Pfeiltasten verschieben; Umschalt beschleunigt.",
+      "durationValue": "{seconds, number} s",
+      "durationHelp": "Bei mehreren schwebenden Hinweisen verkürzt sich die Dauer. Entscheidungen warten auf Dich.",
+      "placementPreview": "Vorschau",
+      "placementHelp": "Markierung ziehen oder mit den Pfeiltasten bewegen. Umschalt vergrößert die Schritte.",
       "placementMarker": "Meldungsposition",
       "placementValue": "Horizontal {x} Prozent, vertikal {y} Prozent",
-      "autoDismiss": "Automatisch ausblenden",
-      "afterSeconds": "Nach {seconds} Sekunden",
-      "notAutomatic": "Nicht automatisch",
-      "reset": "Zurücksetzen"
+      "reset": "Standardposition"
     },
     "audio": {
-      "title": "Audio",
       "volume": "Gesamtlautstärke",
       "actions": "Spielaktionen",
       "warnings": "Warnungen und Schaden",
       "menuMusic": "Menümusik",
-      "music": "Spielbeginn, Züge und Ergebnis",
-      "disable": "Audioeffekte ausschalten",
-      "enable": "Audioeffekte einschalten · Testton"
+      "music": "Beitritt, Spielbeginn, Züge und Ergebnis",
+      "mix": "Effekte und Signale",
+      "mute": "Alles stummschalten",
+      "background": "Im Hintergrund stummschalten",
+      "backgroundHelp": "Gilt auf diesem Gerät beim Wechsel des Tabs oder Fensters. In ausgeblendeten Tabs bleibt die Menümusik immer stumm.",
+      "mixHelp": "Bei 0 % ist der jeweilige Bereich stumm.",
+      "musicHelp": "Spielt außerhalb des Spielfelds. Änderungen sind direkt hörbar.",
+      "preview": "Test",
+      "previewLabel": "{label} anhören",
+      "reset": "Lautstärken zurücksetzen"
     },
     "storage": {
-      "guestHint": "Als Gast speicherst Du Deine Spieloptionen in diesem Browser.",
-      "profileHint": "Spieloptionen werden im Profil gespeichert. Fensterpositionen und Diagnoseoptionen bleiben auf diesem Gerät.",
+      "guestHint": "Änderungen werden automatisch in diesem Browser gespeichert.",
+      "profileHint": "Automatisch im Profil gespeichert. Positionen, Diagnose und Hintergrundton bleiben lokal.",
       "pendingHint": "Die Profiloptionen sind noch nicht verfügbar.",
       "title": "Einstellungen konnten nicht gespeichert oder geladen werden",
       "readFailed": "{setting}: Die gespeicherten Einstellungen konnten nicht gelesen werden.",
@@ -327,7 +316,8 @@
         "matchRail": "Seitenleiste",
         "matchSetup": "Spieleinrichtung",
         "displayName": "Anzeigename",
-        "other": "Einstellungen"
+        "other": "Einstellungen",
+        "debug": "KI-Diagnose"
       },
       "reset": "Auf Standardwerte zurücksetzen",
       "resetHint": "Ungültige Einstellungen können ausdrücklich durch die Standardwerte ersetzt werden."
@@ -358,7 +348,7 @@
       "decksHelp": "Erstelle, bearbeite und prüfe deine Runner- und Korp-Decks.",
       "gamesHelp": "Finde öffentliche Partien oder tritt einer offenen Lobby bei.",
       "recentHelp": "Öffne deine zuletzt gespielten Partien, Replays und Gamebooks.",
-      "optionsHelp": "Passe Sprache, Darstellung, Tooltips, Audio und Bedienkomfort an.",
+      "optionsHelp": "Passe Spielablauf, Darstellung, Karten und Ton an.",
       "ariaLabel": "Aktives Spiel und Werkzeuge",
       "startAriaLabel": "Startbereiche",
       "play": "Spiel",
@@ -367,7 +357,7 @@
       "account": "Account"
     },
     "optionsDialog": {
-      "eyebrow": "Lokal",
+      "eyebrow": "NETGRID",
       "title": "Optionen",
       "closeOptions": "Optionen schließen",
       "close": "Schließen"
@@ -1021,9 +1011,7 @@
       "guestNameHelp": "Der frei gewählte Gastname erscheint in Lobby, Spiel und Ergebnis.",
       "startingSide": "Deine Startseite",
       "yourSide": "Deine Seite",
-      "aiAStartsRunner": "KI A · Runner-Start",
       "runnerAi": "Runner-KI",
-      "aiBStartsCorp": "KI B · Korp-Start",
       "corpAi": "Korp-KI",
       "aiA": "KI A",
       "aiRunnerDeck": "{ai} · Runner-Deck",
@@ -1076,7 +1064,8 @@
         },
         "cardPoolLabel": "Kartenpool: {sets}"
       },
-      "deckSelectionInvalid": "Die Deckauswahl erfüllt das gewählte Regelformat oder die Spielbarkeit noch nicht."
+      "deckSelectionInvalid": "Die Deckauswahl erfüllt das gewählte Regelformat oder die Spielbarkeit noch nicht.",
+      "aiSeriesSeats": "KI A beginnt als Runner, KI B als Korp."
     },
     "advanced": {
       "title": "Erweiterte Optionen",
@@ -1100,8 +1089,6 @@
       "gracePerDecision": "Kulanz je Entscheidung",
       "saveAiTrace": "KI-Trace speichern",
       "testSetup": "Testkonstellation · beide Teilnehmer festlegen",
-      "runnerAi": "Runner-KI",
-      "corpAi": "Korp-KI",
       "aiDecks": "KI-Decks",
       "aiPolicy": {
         "selected": "Explizit gewählte KI-Decks",
