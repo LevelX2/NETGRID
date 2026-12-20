@@ -21,6 +21,11 @@ oder ein eigenes Deck. Im Kontomodus beziehen sich die Messungen auf den
 gespeicherten Stand. Vor dem Abruf geänderte Entwürfe speichern. Die
 Zufallsauswahl hat noch keine feste Liste. Sie zeigt deshalb keinen Abruf an.
 
+Deckauswahl und Editor zeigen für jede der fünf Kennzahlen den Durchschnitt
+als blau schraffierten Balken wie im [Ergebnisdialog](deck-performance.md#deckleistung-nach-spielende).
+Beim Tempo bedeutet ein kürzerer Balken einen früheren Start. Aufklappen
+zeigt den genauen Wert, die Einheit und die Erklärung der Kennzahl.
+
 `POST /api/decks/performance` liest beim Öffnen über den Deckschlüssel die
 fertige Wertung aus `deck_performance_summaries`. Der Abruf liest keine
 Partienzeilen. Die Antwort enthält für „KI“ und „Mensch“ jeweils höchstens eine
@@ -52,9 +57,9 @@ enthält das private Linux-Paket die [geprüften KI-Partien aus dem Decklabor](.
   behält ihre Vergleichsgruppen.
 - Der Dialog bevorzugt eine überprüfte Nachmessung der Fassung 3 gegenüber
   Fassung 2 desselben Spiels. Beide Datensätze bleiben für die getrennte
-  historische Auswertung per CLI erhalten. Fehlende Werte erscheinen als
-  Strich. Abweichende Fallzahlen und ausgebliebene Starts stehen direkt an
-  der Kennzahl. Ohne vergleichbare Partien erscheint ein eigener Hinweis.
+  historische Auswertung per CLI erhalten. Fehlende Werte erhalten einen Hinweis,
+  eine gemessene Null eine Markierung am Nullpunkt. Abweichende Fallzahlen
+  und ausgebliebene Starts stehen direkt an der Kennzahl. Ohne vergleichbare Partien erscheint ein eigener Hinweis.
 
 ## Zweck und Kuration der Standarddecks
 
