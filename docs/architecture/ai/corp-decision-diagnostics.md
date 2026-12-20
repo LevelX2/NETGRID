@@ -758,6 +758,34 @@ Corridor jetzt den Einbau von Priority Requisition mit einer Entwicklung.
 Der Wert steigt von −4 auf 11. Die Corp hatte die Folge bereits beim
 nächsten Klick neu gefunden. Die ausgeführten Befehle bleiben gleich.
 
+## Derselbe letzte Klick in drei Vergleichen
+
+In 24/18 sind acht Credits und ein Klick übrig. Die Standardspur, B und
+der einmalige lineare Eingriff haben bis dahin dieselben Befehle und
+Zustände. Die legalen Aktionen, der ICE-Auftrag für Priority Requisition
+und der Grundgeldklick stimmen am Ziel überein.
+
+| Spur | Was gelangt zum Vergleich? | Entscheidung und Ausführung |
+| --- | --- | --- |
+| Standard | Der Schutzauftrag P4 hat Vorrang. Der Geldklick P6 scheidet mit `other_priority` aus. | Ein Zweck bleibt. Kein zusätzlicher Bewertungsaufruf. Wall of Static eröffnet ein Fort. |
+| B | Beide Angebote. Wall of Static ist die Vorauswahl. | Geld gewinnt 3 zu 2 und wird genommen. |
+| Linear nur bei 18 | Dieselben Angebote. Die Vorschau unterscheidet zwei und drei freie Credits nach gemeinsamem Rez-Bedarf. | Bei beiden ist der Puffer von zwei erreicht. Der Klick kostet je drei Punkte. Die Gleichstandsprüfung findet keinen Unterschied. Wall of Static bleibt vorne und wird eingebaut. |
+
+In B macht die Verteidigung beim Einbau drei Punkte und die Deckstrategie
+zwei. Der Geldklick bringt drei für die größere Reserve und drei für den
+kleineren Fehlbetrag. Vom jeweiligen Betrag gehen drei für den Klick ab.
+Nach kalkulierten sechs Credits für Rez bleiben zwei bzw. drei gegenüber
+dem strategischen Ziel von fünf. Bei einem Abzug von zwei statt drei je
+fehlendem Credit gäbe es Gleichstand. Der lineare Entwurf ohne weiteres
+Sparziel setzt das strategische Ziel nicht als unabhängige Zahlung an.
+
+Der Bericht verwendet für alle Spuren denselben archivierten Start und
+34 Aktionen. Für die Standardwahl `--standard`, für B keinen Zusatz und
+für die letzte Spur `--linear-at 18` verwenden. Die spätere Stellung
+24/27 zur Verteilung der Suchschritte bezieht sich nur auf B. Dort
+installiert die Corp erst jetzt Wall of Static. Die anderen beiden
+Verläufe nutzen dieses Fort schon für die Agenda.
+
 ## Wie stark die Strategie das Ansparen gewichtet
 
 Im privaten Bericht rechnet `decision.reserve` auf denselben bewerteten
