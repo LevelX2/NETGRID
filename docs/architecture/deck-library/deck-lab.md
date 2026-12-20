@@ -50,3 +50,57 @@ als Referenzgegner ist anhand der tatsächlichen Spielverläufe zu prüfen.
   Blöcke von allen gültigen Beobachtungen. Die zentrale Registry und damit
   die Anzeige im Spiel erhalten Messungen erst nach einer ausdrücklich
   beauftragten Übernahme vollständiger Blöcke.
+
+## Stillstände und Diagnose
+
+[Die Erkennung](../../../scripts/deck-lab/stalls.mjs) nutzt die gemessenen
+Zuggrenzen beider Seiten. Bewertungen von Erfolg und Ursache gehören in die
+spätere Prüfung. Die priorisierte Liste entsteht aus allen geprüften
+Messungen und dem je Auftrag gespeicherten Stand der Untersuchungen.
+Die [Bedienung](../../runbooks/deck-lab.md#stillstände-und-diagnose-nachspiele)
+beschreibt die Schwellen und die begrenzte automatische Auswahl.
+
+Der [Diagnose-Worker](../../../scripts/deck-lab/capture-worker.mjs) setzt
+vor dem Laden des originalen Simulatorpakets den Beobachter
+`diagnosticAppliedActionCapture`. Damit lassen sich auch frühere Serien
+mit diesem Beobachter auf ihrem eingefrorenen Stand nachspielen. Die
+Konfiguration für die Spielentscheidungen bleibt gleich. Erfasst werden
+die tatsächlich angewandten Aktionen mit beiden vollständigen Zuständen
+und der jeweiligen Entscheidungssicht. Verworfenes ist nur insoweit
+belegt, wie es der damalige Planer in der Diagnose ausgewiesen hat.
+
+Die [Prüfung](../../../scripts/deck-lab/trace.mjs) verlangt den gebundenen
+Simulator, ein bestätigtes Replay mit übereinstimmendem Endhash und
+identischer Spielmessung einschließlich aller Zugzeilen. Zusätzlich
+werden Reihenfolge, Versionskette und die Entscheidungsdiagnose jeder
+Aktion geprüft. Für direkte Entscheidungen müssen Aktions-ID und Befehl
+zusammenpassen. Bei einer delegierten Zufallsauswahl werden der Auftrag
+der KI und die von der Engine bestätigte Aktion geprüft. Die ursprüngliche Laborserie speichert
+keine vollständige historische Aktionsfolge. Der Vergleich mit ihr belegt
+daher die Übereinstimmung der gespeicherten Messdaten und des Endzustands.
+
+[Diagnose und Befund](../../../scripts/deck-lab/diagnostics.mjs) laufen
+außerhalb der Spielwertung. Die getrennte Ablage erhält die Fallbindung,
+den Aktionsindex und das Ergebnis der fachlichen Prüfung auch nach einer
+freigegebenen Bereinigung der umfangreichen Rohdaten. Ein lokaler Entwurf
+für Dot gehört zum Fallbericht. Er startet keine Übertragung.
+
+### Einordnung der ersten Nachspiele
+
+In Referenzfeld 01 enthielten 34 von 355 gültigen Partien mindestens
+acht vollständige eigene Züge in Folge ohne erfassten Fortschritt. Neun
+erreichten zwölf Züge. Das umfasst auch die gültigen Partien der
+unvollständigen Blöcke und dient der Fehlersuche. Für den ausgewogenen
+Gegnervergleich bleiben die sechs vollständigen Blöcke maßgeblich.
+
+Bei TRQ 10 gegen TRQ 21 (`b10-r5-c4`) und gegen Risk Rig (`b5-r2-c4`)
+dauerten die Pausen 17 und 16 eigene Züge. Bei allen 45 bzw. 41 Entscheidungen
+für einen Credit bot die Engine auch eine Installation an. Beide Partien
+gingen verloren. Der Befund begründet eine Prüfung der Planung bei
+ausreichendem Guthaben. Ob eine bestimmte Installation sinnvoll war,
+muss anhand der damaligen Hand, der Ziele und der Bewertung geklärt werden.
+
+Als Gegenprobe gewann Krashkurs in `b5-r4-c2` nach einer zwölf Züge
+langen Pause durch den leeren Konzernstapel. Bei der Beurteilung einer
+Pause deshalb auch den möglichen alternativen Siegweg prüfen. Die
+Fallberichte stehen lokal unter `docs/Berichte/Decklabor/referenz-01-normal/Diagnosen/`.

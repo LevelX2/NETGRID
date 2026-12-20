@@ -80,3 +80,95 @@ Nach jedem Block und am Ende erscheinen unter `docs/Berichte/Decklabor/<ID>/` im
 Erst auf ausdrücklichen Übernahmeauftrag darf `corepack pnpm --silent deck:lab adopt ID --through 10` die ersten zehn lückenlosen Blöcke in die zentrale Registry übernehmen. Das Labor sichert die Registry vor dem Schreiben, erhält Quelle, Revision und Zweck und nutzt die reguläre Dublettenprüfung. Diagnoseläufe sind ausgeschlossen. Dies ist eine Übernahme von [Deckmessungen](ai-selfplay-evidence-registry.md#automatische-deckmessung). Für eine gesondert beauftragte Metaserie mit vollständigen Aktionsnachweisen gilt weiterhin deren eigener Vertrag. Kein automatischer Versand, Paketbau oder Upload.
 
 Die gezielten Prüfungen laufen über `corepack pnpm test:deck-lab`. Sie verwenden eigene Testziele. `NETGRID_LAB_TEST_DIR` dient ausschließlich isolierten Prüfungen, deaktiviert die Anmeldeaufgabe und sperrt die produktive Übernahme.
+
+## Stillstände und Diagnose-Nachspiele
+
+Eine Pause umfasst aufeinanderfolgende **vollständige eigene Züge** ohne
+Fortschritt nach Messfassung 3. Züge des Gegners erhöhen den Zähler nicht.
+Eine Pause am Spielende zählt. Das Labor erfasst bei der Speicherung beide
+Seiten getrennt. `status.lastStall` zeigt den letzten beim Speichern erkannten
+Fall. Vorhandene Serien lassen sich direkt aus den validierten Zugmessungen
+auswerten. Dafür braucht man keine neue Partie.
+
+| Ab eigenen Zügen | Standard | Verwendung |
+| ---: | --- | --- |
+| 3 | `notice` | Im Überblick anzeigen |
+| 5 | `review` | Für eine Einzelprüfung vormerken |
+| 8 | `debug` | Für die automatische Auswahl zulassen |
+| 12 | `urgent` | Längste Fälle zuerst untersuchen |
+
+Die Schwellen sind Arbeitswerte. Ein fehlender Start oder ein alternatives
+Spielende erscheint auch ohne lange Pause in der Übersicht. Bei überlappenden
+Zeiträumen werden beide Seiten mit demselben Nachspiel untersucht. Eine
+Pause belegt weder Untätigkeit noch einen KI-Fehler. Auch Vorbereitung,
+Abwarten und Verteidigung können in diese Gruppe fallen.
+
+### Auftrag ausführen
+
+```powershell
+corepack pnpm --silent deck:lab scan referenz-01-normal
+corepack pnpm --silent deck:lab diagnose referenz-01-normal --case b10-r5-c4
+corepack pnpm --silent deck:lab diagnose referenz-01-normal --limit 3
+corepack pnpm --silent deck:lab collect referenz-01-normal --limit 2
+```
+
+Die Beispiele sind unabhängige Aufträge. `scan` erstellt eine Übersicht.
+`diagnose` prüft einen benannten Fall oder bis zu N verschiedene Fälle der
+priorisierten Liste. `collect --limit N` prüft bei der Abholung zuerst
+Spielfehler und anschließend bis zu N priorisierte Stillstände. Ohne Limit
+bleibt die Abholung auf die bisherige Fehlerprüfung beschränkt. `scan` und
+`diagnose` akzeptieren optional `--input <Datei>` mit ganzzahligen, streng
+ansteigenden Schwellen, etwa `{"notice":3,"review":4,"debug":7,"urgent":10}`.
+Die Parameter gelten für diesen Aufruf.
+
+Die Warteschlange wird bei jedem Aufruf aus den gültigen Fällen einschließlich
+Teilblöcken und den bereits bearbeiteten Diagnosen gebildet. Zuerst zählt die
+längste Pause, bei Gleichstand die Zahl der auffälligen Partien derselben
+Paarung und Seite. Die automatische Auswahl nimmt je Listenpaar und Seite
+der längsten Pause nur einen Fall. Eine andere Partie derselben Gruppe
+lässt sich ausdrücklich per `--case` prüfen. Bei einem Fehler endet der
+Diagnoseauftrag sichtbar. Nach Klärung lässt sich der fehlgeschlagene Fall
+per `--case` erneut starten. Unbestätigte Versuche bleiben ungewertet.
+Eine eigene SQLite-Sperre erlaubt jeweils einen Diagnoseprozess. Er nutzt
+einen separaten Worker und kann neben der normalen Serie laufen.
+
+### Befunde und vollständige Spielprotokolle
+
+Unter `docs/Berichte/Decklabor/<ID>/Diagnosen/` stehen Übersichten, HTML,
+JSON mit Aktionsindex und ein vorbereiteter Dot-Auftrag je Nachspiel. Der
+Auftrag wird lokal vorbereitet. Bei beauftragter Übergabe im Netgrid-Space
+den Aktionsindex und die zugehörige Datei `trace.jsonl.gz` beifügen.
+Die Ausgabe des Nachspiels nennt beide Pfade. Das Archiv enthält eine
+Kopfzeile mit Startkonfiguration und anschließend eine JSON-Zeile je Aktion
+in verketteten Gzip-Teilströmen. Alle Teilströme lesen. Die technische
+Analyse umfasst beide Hände, vollständige Zustände, legale Angebote,
+KI-Eingaben, erfasste Entscheidungsdetails und die Anwendung der Aktion.
+Der damalige Wissensstand ergibt sich aus der Eingabe der handelnden KI.
+Die Zahl legaler Aktionen sagt nichts über die Güte der Alternativen aus.
+
+Befunde über eine lokale JSON-Datei an den Fall und die Prüfsumme seines
+Archivs binden. Das folgende Beispiel hält eine offene Frage fest.
+
+```json
+{"case":"b10-r5-c4","sha256":"<sha256 aus dem Fallbericht>","code":"unclear","note":"Zahlbare Alternativen am ersten betroffenen Zug noch prüfen.","closed":false}
+```
+
+```powershell
+corepack pnpm --silent deck:lab finding referenz-01-normal --case b10-r5-c4 --input befund.json
+corepack pnpm --silent deck:lab cleanup-plan referenz-01-normal
+```
+
+Zulässige Ursachen sind `defect`, `planning`, `evaluation`, `card`, `deck`,
+`opponent`, `strategy`, `measurement` und `unclear`. Offene Befunde können
+ergänzt werden. Erst nach fachlicher Prüfung `closed` auf `true` setzen.
+`unclear` bleibt offen. Der Stand liegt getrennt von der Messung in
+`diagnostics.sqlite` im Auftragsverzeichnis.
+
+`cleanup-plan` zeigt ausschließlich abgeschlossene Fälle mit geprüftem
+Befund, kompaktem Nachweis und unverändertem Archiv. Nach ausdrücklicher
+Freigabe genau dieser Liste entfernt `deck:lab cleanup <ID> --expect
+<Fingerprint>` ausschließlich die dort genannten Debugarchive. Bei
+geändertem Umfang erneut prüfen. Messungen, eingefrorener Simulator,
+`evidence.json`, Befunde und Berichte bleiben erhalten. Bei einem Abbruch
+während der Bereinigung den Dateibestand des betroffenen Falls prüfen.
+Offene, fehlgeschlagene oder unterbrochene Nachspiele werden nicht bereinigt.

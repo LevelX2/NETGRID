@@ -101,11 +101,16 @@ function output(v) {
 const schema = {
   plan: ["input"],
   start: ["input", "expect"],
+  scan: ["input"],
+  diagnose: ["case", "limit", "input"],
+  finding: ["case", "input"],
+  "cleanup-plan": [],
+  cleanup: ["expect"],
   list: [],
   drain: [],
   wake: [],
   status: [],
-  collect: [],
+  collect: ["limit"],
   report: [],
   stop: [],
   pause: [],
@@ -128,13 +133,18 @@ async function main() {
       case: { type: "string" },
       to: { type: "string" },
       through: { type: "string" },
+      limit: { type: "string" },
     },
   });
   check(
     Object.hasOwn(schema, cmd) &&
       !rest.length &&
       Object.keys(v).every((k) => k === "json" || schema[cmd].includes(k)) &&
-      schema[cmd].every((k) => v[k]),
+      (cmd === "diagnose"
+        ? Boolean(v.case) !== Boolean(v.limit)
+        : cmd === "scan" ||
+          cmd === "collect" ||
+          schema[cmd].every((k) => v[k])),
     "lab_usage",
   );
   check(
@@ -202,6 +212,12 @@ async function main() {
         });
     const j = job(q, p ? enqueue(q, p, bytes).id : id);
     try {
+      if (
+        ["scan", "diagnose", "finding", "cleanup-plan", "cleanup"].includes(cmd)
+      ) {
+        const { diagnostics } = await import("./diagnostics.mjs");
+        return await diagnostics(j, cmd, v);
+      }
       if (cmd === "status")
         return {
           ...tx(j.db, () => status(j)),
@@ -209,8 +225,16 @@ async function main() {
         };
       if (cmd === "report") return tx(j.db, () => report(j));
       if (cmd === "collect") {
+        if (v.limit !== undefined)
+          check(
+            Number.isSafeInteger(Number(v.limit)) && Number(v.limit) > 0,
+            "lab_diagnostic_limit",
+          );
         await inspectFailures(j);
-        return collect(j);
+        const result = collect(j);
+        if (v.limit === undefined) return result;
+        const { diagnostics } = await import("./diagnostics.mjs");
+        return { ...result, diagnostics: await diagnostics(j, "diagnose", v) };
       }
       if (cmd === "compare") {
         const b = job(q, other);
