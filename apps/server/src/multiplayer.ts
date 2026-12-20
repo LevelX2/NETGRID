@@ -318,7 +318,10 @@ export type MatchStartLobbyState = {
 
 export type MatchStartLobbyPayload = ApiMatchStartLobbyPayload;
 
+const HOST_RETURN_MS = 5 * 60 * 1000;
+
 export type MatchRecord = {
+  hostReturnDeadline?: string;
   matchId: string;
   status: MatchStatus;
   mode: MatchMode;
@@ -481,7 +484,7 @@ export type ActionPersistenceLoadInput = {
 
 export type ConnectionPersistenceInput = {
   sessionId: string;
-  kind: "heartbeat" | "time_expired" | "countdown_cancelled";
+  kind: "heartbeat" | "time_expired" | "countdown_cancelled" | "lobby_host";
 };
 
 export type StoredMatch = {
@@ -795,6 +798,7 @@ export type MultiplayerStorage = {
   listStartupReconciliationMetadata?(
     matchIds: readonly string[],
   ): Promise<MatchStartupReconciliationMetadata[]>;
+  listLobbyHostDeadlines?(): Promise<{ matchId: string; deadline: string }[]>;
   listOpenMatchCandidates?(): Promise<StoredMatch[]>;
   listPublicMatchCandidates?(): Promise<StoredMatch[]>;
   listPublicMatchSummaries?(): Promise<PublicMatchListCandidate[]>;
@@ -2394,6 +2398,8 @@ export class MultiplayerService {
         "Der Join-Link ist nicht gültig oder abgelaufen.",
       );
     }
+    const paused = this.lobbyPauseError(record.match);
+    if (paused) return paused;
     const cardPool = record.match.settings.cardPool;
     if (cardPool === undefined)
       return {
@@ -2446,15 +2452,17 @@ export class MultiplayerService {
         !this.resolveJoinTokenForJoinInput(record, undefined)
       )
         return { error: safeError("not_found", "Die Lobby ist nicht verfügbar.") };
-      const error = await this.validateLobbyPin(record, pin);
+      const error = await this.validateLobbyAccess(record, pin);
       return error ? { error } : { matchId, verified: true };
     });
   }
 
-  private async validateLobbyPin(
+  private async validateLobbyAccess(
     record: StoredMatch,
     pin: string | undefined,
   ): Promise<SafeErrorPayload | undefined> {
+    const paused = this.lobbyPauseError(record.match);
+    if (paused) return paused;
     if (record.match.lobbyOptions?.access !== "pin") return;
     const verifier = record.lobbyPinVerifier;
     if (!verifier)
@@ -2518,8 +2526,8 @@ export class MultiplayerService {
           "Der Join-Link ist nicht gültig oder abgelaufen.",
         ),
       };
-    const pinError = await this.validateLobbyPin(record, input.lobbyPin);
-    if (pinError) return { error: pinError };
+    const accessError = await this.validateLobbyAccess(record, input.lobbyPin);
+    if (accessError) return { error: accessError };
     if (
       record.sessions.some(
         (session) => session.side === tokenRecord.allowedSide,
@@ -2720,6 +2728,8 @@ export class MultiplayerService {
           "Dieses private Match ist nicht verfügbar.",
         ),
       };
+    if (this.hostTimedOut(record.match))
+      return { error: safeError("match_terminal", "Die Lobby ist abgelaufen.") };
     const sessionToken = this.findToken(record, input.sessionToken, "session");
     const reconnectToken = this.findToken(
       record,
@@ -2813,6 +2823,8 @@ export class MultiplayerService {
           "Dieses private Match ist nicht verfügbar.",
         ),
       };
+    if (this.hostTimedOut(record.match))
+      return { error: safeError("match_terminal", "Die Lobby ist abgelaufen.") };
     const recoveryToken = this.findToken(
       record,
       input.reconnectToken,
@@ -2952,6 +2964,7 @@ export class MultiplayerService {
     if (
       !record ||
       !isAccountMatchStatus(record.match.status) ||
+      this.hostTimedOut(record.match) ||
       record.match.participantIdentities?.[participantSlot] !== "account"
     )
       return {
@@ -3054,6 +3067,53 @@ export class MultiplayerService {
     });
   }
 
+  async listLobbyHostDeadlines() {
+    if (this.storage.listLobbyHostDeadlines)
+      return this.storage.listLobbyHostDeadlines();
+    const records = await this.storage.list?.();
+    return records?.flatMap(({ match }) =>
+      match.hostReturnDeadline
+        ? [{ matchId: match.matchId, deadline: match.hostReturnDeadline }]
+        : [],
+    ) ?? [];
+  }
+
+  hostReturnDelay(deadline: string): number {
+    return Math.max(0, Date.parse(deadline) - Date.parse(this.now()));
+  }
+
+  private hostTimedOut(match: MatchRecord): boolean {
+    return (
+      !!match.hostReturnDeadline &&
+      this.hostReturnDelay(match.hostReturnDeadline) === 0
+    );
+  }
+
+  private lobbyPauseError(match: MatchRecord) {
+    if (!match.hostReturnDeadline) return;
+    return this.hostTimedOut(match)
+      ? safeError("match_terminal", "Die Lobby ist abgelaufen.")
+      : safeError("lobby_host_offline", "Der Gastgeber ist vorübergehend offline.");
+  }
+
+  async expireDisconnectedLobby(matchId: string) {
+    return this.withMatchLock(matchId, async () => {
+      const record = await this.mustLoad(matchId);
+      if (
+        !record ||
+        record.match.mode !== "human_vs_human" ||
+        !isCancellableLobbyStatus(record.match.status) ||
+        !this.hostTimedOut(record.match)
+      )
+        return;
+      const host = record.sessions[0];
+      if (!host) throw new Error("lobby_host_missing");
+      this.terminalizeLifecycle(record, "cancelled", "host_timeout", host.side);
+      await this.persist(record);
+      return this.lifecycleResultFor(record, host.side);
+    });
+  }
+
   async setConnected(
     matchId: string,
     side: Side,
@@ -3082,8 +3142,26 @@ export class MultiplayerService {
           ...(assigned ? { assignedSide: assigned.side } : {}),
         };
       }
+      if (this.hostTimedOut(record.match))
+        return { error: safeError("match_terminal", "Die Lobby ist abgelaufen.") };
       session.connected = connected;
       session.lastSeenAt = this.now();
+      const hostPresenceChanged =
+        record.match.mode === "human_vs_human" &&
+        isCancellableLobbyStatus(record.match.status) &&
+        isHostSession(record, session) &&
+        (connected
+          ? !!record.match.hostReturnDeadline
+          : !record.match.hostReturnDeadline);
+      if (hostPresenceChanged) {
+        if (connected) delete record.match.hostReturnDeadline;
+        else {
+          record.match.hostReturnDeadline = new Date(
+            Date.parse(session.lastSeenAt) + HOST_RETURN_MS,
+          ).toISOString();
+          if (record.startLobby) record.startLobby.hostReady = false;
+        }
+      }
       const timeExpired = this.syncPlayerClock(record, session.lastSeenAt);
       const clock = record.match.playerClock;
       const clockVisibilityCleared =
@@ -3108,18 +3186,23 @@ export class MultiplayerService {
         this.storage instanceof InMemoryMatchStorage;
       if (
         timeExpired ||
+        hostPresenceChanged ||
         countdownCancelled ||
         persistTransientConnectionState ||
         clockVisibilityCleared
       ) {
         const kind = timeExpired
           ? "time_expired"
-          : countdownCancelled
-            ? "countdown_cancelled"
-            : "heartbeat";
+          : hostPresenceChanged
+            ? "lobby_host"
+            : countdownCancelled
+              ? "countdown_cancelled"
+              : "heartbeat";
         if (
           !timeExpired &&
-          (countdownCancelled || persistTransientConnectionState)
+          (hostPresenceChanged ||
+            countdownCancelled ||
+            persistTransientConnectionState)
         )
           record.match.matchVersion += 1;
         record.match.updatedAt = this.now();
@@ -3263,6 +3346,7 @@ export class MultiplayerService {
       this.setReadyFlagForSession(record, session, input.ready);
       if (!input.ready) this.clearCountdown(record);
       else if (
+        !record.match.hostReturnDeadline &&
         record.startLobby.hostReady &&
         record.startLobby.joinerReady &&
         record.match.status !== "countdown"
@@ -4979,6 +5063,7 @@ export class MultiplayerService {
         (record) =>
           record.match.mode === "human_vs_human" &&
           record.match.status === "pending" &&
+          !record.match.hostReturnDeadline &&
           record.match.isPublic,
       )
       .map((record) => {
@@ -5031,6 +5116,7 @@ export class MultiplayerService {
       if (
         !slot ||
         !isAccountMatchStatus(match.status) ||
+        this.hostTimedOut(match) ||
         match.participantIdentities?.[slot] !== "account" ||
         !accountMatchSession(record, slot)
       )
@@ -5079,6 +5165,7 @@ export class MultiplayerService {
         if (
           record.match.mode === "human_vs_human" &&
           record.match.status === "pending" &&
+          !record.match.hostReturnDeadline &&
           this.openJoinToken(record)
         ) {
           status = "open";
@@ -6202,11 +6289,12 @@ export class MultiplayerService {
   private terminalizeLifecycle(
     record: StoredMatch,
     status: "cancelled" | "abandoned",
-    reason: "cancel" | "leave",
+    reason: "cancel" | "host_timeout" | "leave",
     actorSide: Side,
   ): void {
     const now = this.now();
     this.clearCountdown(record);
+    delete record.match.hostReturnDeadline;
     record.match.status = status;
     delete record.match.winner;
     delete record.pendingUndo;
@@ -6674,6 +6762,9 @@ export class MultiplayerService {
       matchVersion: record.match.matchVersion,
       isPublic: record.match.isPublic,
       side,
+      ...(record.match.hostReturnDeadline
+        ? { hostReturnDeadline: record.match.hostReturnDeadline }
+        : {}),
       eventTail: [],
       opponentStatus: {
         side: opposite(side),

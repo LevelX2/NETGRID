@@ -429,7 +429,7 @@ export type ApiLifecycleResultSummary = {
     ApiMatchStatus,
     "cancelled" | "abandoned" | "forfeited" | "finished"
   >;
-  reason: "cancel" | "leave" | "forfeit" | "time_expired";
+  reason: "cancel" | "host_timeout" | "leave" | "forfeit" | "time_expired";
   occurredAt: string;
   actorSide: Side;
   winnerSide?: Side;
@@ -558,6 +558,7 @@ export type ApiSidePayload = {
 
 export type ApiLobbyPayload = {
   matchId: string;
+  hostReturnDeadline?: string;
   matchStatus: ApiMatchStatus;
   matchVersion: number;
   isPublic: boolean;

@@ -386,7 +386,10 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       await loginStatisticsAdmin(host.page);
       const invite = await createHumanVsHumanLobby(host.page, "corp");
       await expect(host.page.getByTestId("renew-invitation")).toHaveCount(0);
+      await expect(host.page.getByTestId("start-lobby")).toContainText("Du: verbunden");
       await host.context.close();
+      await page.goto(invite);
+      await expect(page.getByText(/Der Gastgeber ist offline/)).toBeVisible();
       await loginStatisticsAdmin(fresh.page);
       const mine = fresh.page.getByRole("button", {
         name: "Meine Spiele",
@@ -440,7 +443,13 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       await mine.click();
       const ready = entries.filter({ hasText: "Startbereitschaft" });
       await expect(ready).toContainText("Joiner V107");
+      await fresh.page.goto("about:blank");
+      const pause = page.getByText(/Der Gastgeber ist offline/);
+      await expect(pause).toBeVisible();
+      await fresh.page.goto(BASE_URL);
+      await mine.click();
       await ready.getByRole("button", { name: "Zur Lobby" }).click();
+      await expect(pause).toHaveCount(0);
       await expect(fresh.page.getByTestId("ready-toggle")).toBeEnabled();
       await fresh.page.getByTestId("cancel-match").click();
       await expect(fresh.page.getByTestId("start-lobby")).toHaveCount(0);

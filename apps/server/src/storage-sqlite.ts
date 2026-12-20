@@ -1118,7 +1118,8 @@ export class SqliteMatchStorage implements MultiplayerStorage {
         "Verbindung benötigt eine gültige Lade-Baseline und Session.",
       );
     }
-    const lobby = input.kind === "countdown_cancelled" ? record.startLobby : undefined;
+    const hostChanged = input.kind === "lobby_host";
+    const lobby = hostChanged || input.kind === "countdown_cancelled" ? record.startLobby : undefined;
     if (input.kind === "countdown_cancelled" && !lobby) {
       throw new StorageError(
         "stored_match_invalid",
@@ -1137,6 +1138,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
         const { status, matchVersion, updatedAt, playerClock } = record.match;
         const resultSnapshot = record.resultSnapshot;
         const jsonUpdates = [
+          ...(hostChanged ? ["'$.match', json(@lobbyMatch)"] : []),
           "'$.match.status', @status",
           "'$.match.matchVersion', @matchVersion",
           "'$.match.updatedAt', @updatedAt",
@@ -1160,6 +1162,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
           expectedStateVersion: baseline.stateVersion,
           expectedUpdatedAt: baseline.updatedAt,
           ...(playerClock ? { clock: JSON.stringify(playerClock) } : {}),
+          ...(hostChanged ? { lobbyMatch: JSON.stringify(record.match) } : {}),
           ...(lobby ? { lobby: JSON.stringify(lobby) } : {}),
           ...(resultSnapshot ? { result: JSON.stringify(resultSnapshot) } : {}),
         });
@@ -1259,6 +1262,18 @@ export class SqliteMatchStorage implements MultiplayerStorage {
         ? { seriesNextMatchId: row.seriesNextMatchId }
         : {}),
     }));
+  }
+
+  async listLobbyHostDeadlines() {
+    return this.db
+      .prepare(
+        `SELECT match_id AS matchId, json_extract(record_json, '$.match.hostReturnDeadline') AS deadline
+           FROM matches
+          WHERE mode = 'human_vs_human'
+            AND status IN (SELECT value FROM json_each(?))
+            AND json_extract(record_json, '$.match.hostReturnDeadline') IS NOT NULL`,
+      )
+      .all(JSON.stringify(ACCOUNT_MATCH_STATUSES)) as { matchId: string; deadline: string }[];
   }
 
   async listOpenMatchCandidates(): Promise<StoredMatch[]> {
