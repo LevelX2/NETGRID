@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 
 type Point = Pick<PointerEvent, "clientX" | "clientY">;
 type SlotRect = Pick<DOMRect, "left" | "top" | "width" | "height">;
+const PHONE_HOLD_MS = 400;
 
 export function moveCard<T>(cards: readonly T[], from: number, to: number) {
   const result = [...cards];
@@ -20,6 +21,37 @@ function slots(row: HTMLElement) {
 
 function center(rect: SlotRect) {
   return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+}
+
+function phoneEdgeScroll(
+  panel: HTMLElement,
+  bounds: DOMRect,
+  follow: (point: Point) => void,
+  signal: AbortSignal,
+) {
+  // The lifted card can extend the scroll area. Stop at the original last slot.
+  const limit = panel.scrollWidth - panel.clientWidth;
+  let timer: number | undefined;
+  let step = 0;
+  let point: Point;
+  const stop = () => {
+    window.clearInterval(timer);
+    timer = undefined;
+  };
+  signal.addEventListener("abort", stop);
+  return (next: Point, inside: boolean) => {
+    point = next;
+    const x = point.clientX;
+    step = x < bounds.left + 28 ? -8 : x > bounds.right - 28 ? 8 : 0;
+    if (!inside || !step || limit <= 0) return stop();
+    if (timer !== undefined) return;
+    timer = window.setInterval(() => {
+      const before = panel.scrollLeft;
+      panel.scrollLeft = Math.min(limit, Math.max(0, before + step));
+      if (panel.scrollLeft === before) return stop();
+      follow(point);
+    }, 25);
+  };
 }
 
 // Use the original slot centers, not the animated cards passing under the mouse.
@@ -59,10 +91,11 @@ export function startCardDrag(
   preview: (index: number) => void,
   finish: (index: number | null) => void,
 ) {
+  const touch = event.pointerType === "touch";
   if (
     event.button !== 0 ||
     !event.isPrimary ||
-    event.pointerType !== "mouse" ||
+    (!touch && event.pointerType !== "mouse") ||
     (event.target instanceof Element &&
       event.target.closest(".counterHelpTooltipTrigger"))
   )
@@ -70,7 +103,7 @@ export function startCardDrag(
   const row = event.currentTarget.closest<HTMLElement>(
     ".handCardsRow, .phoneHandCards, .rigGroupCards",
   );
-  if (!row) return;
+  if (!row || (touch && !row.matches(".phoneHandCards"))) return;
   const original = slots(row);
   if (
     original.length !== count ||
@@ -81,7 +114,10 @@ export function startCardDrag(
   const rects = original.map((item) => item.getBoundingClientRect());
   const origin = rects[from]!;
   const grabbed = event.currentTarget.getBoundingClientRect();
-  const bounds = row.getBoundingClientRect();
+  const scroller = touch ? row.closest<HTMLElement>(".phoneHand") : null;
+  const initialScroll = scroller?.scrollLeft ?? 0;
+  const scrollDelta = () => (scroller?.scrollLeft ?? 0) - initialScroll;
+  const bounds = (scroller ?? row).getBoundingClientRect();
   const wrapped = rects.some(
     (rect) => Math.abs(rect.top - origin.top) > origin.height / 2,
   );
@@ -91,7 +127,8 @@ export function startCardDrag(
   gap.className = "cardOrderGap";
   gap.setAttribute("aria-hidden", "true");
   let lifted: HTMLElement | undefined;
-  let slot = origin;
+  let slotLeft = origin.left;
+  let slotTop = origin.top;
   let current = from;
   let animations: Animation[] = [];
   const inside = (e: Point) =>
@@ -135,9 +172,10 @@ export function startCardDrag(
     current = index;
     lifted = items[index]!;
     lifted.dataset.cardLifted = "";
-    slot = next[index]!;
+    const slot = next[index]!;
+    slotLeft = slot.left + scrollDelta();
+    slotTop = slot.top;
     Object.assign(gap.style, {
-      left: slot.left + "px",
       top: slot.top + "px",
       width: slot.width + "px",
       height: slot.height + "px",
@@ -153,8 +191,7 @@ export function startCardDrag(
       document.body.removeAttribute("data-card-dragging");
       if (row!.hasPointerCapture(pointerId))
         row!.releasePointerCapture(pointerId);
-      // Escape can precede mouseup by any amount of time. Only swallow the
-      // trailing mouse click of this gesture. A new press starts a fresh one.
+      // Only swallow the trailing click. A new press starts a fresh gesture.
       const cleanup = new AbortController();
       const capture = { capture: true, signal: cleanup.signal };
       const swallow = (e: MouseEvent) => {
@@ -170,35 +207,69 @@ export function startCardDrag(
   }
 
   const cancel = () => stop(false);
+  const targetAt = (point: Point) =>
+    insertionIndex(
+      rects,
+      { clientX: point.clientX + scrollDelta(), clientY: point.clientY },
+      from,
+      event,
+      grabbed,
+    );
+  const follow = (point: Point) => {
+    const target = targetAt(point);
+    if (target !== current) place(target);
+    gap.hidden = !inside(point);
+    const left = slotLeft - scrollDelta();
+    gap.style.left = left + "px";
+    const dx = origin.left - left + point.clientX - clientX;
+    const dy = origin.top - slotTop + point.clientY - clientY - (touch ? 4 : 8);
+    lifted!.style.translate = `${dx}px ${dy}px`;
+  };
+  const lift = () => {
+    if (!row.isConnected || !row.getClientRects().length) return cancel();
+    row.setPointerCapture(pointerId);
+    document.body.dataset.cardDragging = "";
+    document.body.append(gap);
+    place(from);
+    if (touch) follow(event);
+  };
+  const scrollAtEdge = scroller
+    ? phoneEdgeScroll(scroller, bounds, follow, controller.signal)
+    : undefined;
+  if (touch) {
+    const hold = window.setTimeout(lift, PHONE_HOLD_MS);
+    window.addEventListener("pointerdown", cancel, listen);
+    row.addEventListener("contextmenu", (e) => e.preventDefault(), listen);
+    controller.signal.addEventListener("abort", () => clearTimeout(hold));
+  }
   const move = (e: PointerEvent) => {
     if (e.pointerId !== pointerId) return;
     if (!(e.buttons & 1) || !row.isConnected) return cancel();
     if (!lifted) {
+      if (touch) {
+        if (Math.hypot(e.clientX - clientX, e.clientY - clientY) >= 8) cancel();
+        return;
+      }
       if (
         Math.abs(e.clientX - clientX) < 7 &&
         (!wrapped || Math.abs(e.clientY - clientY) < 7)
       )
         return;
-      row.setPointerCapture(pointerId);
-      document.body.dataset.cardDragging = "";
-      document.body.append(gap);
-      place(from);
+      lift();
+      if (controller.signal.aborted) return;
     }
     e.preventDefault();
-    const target = insertionIndex(rects, e, from, event, grabbed);
-    if (target !== current) place(target);
-    gap.hidden = !inside(e);
-    const dx = origin.left - slot.left + e.clientX - clientX;
-    const dy = origin.top - slot.top + e.clientY - clientY - 8;
-    lifted!.style.translate = `${dx}px ${dy}px`;
+    follow(e);
+    scrollAtEdge?.(e, inside(e));
   };
   window.addEventListener("pointermove", move, listen);
   window.addEventListener(
     "pointerup",
     (e) => {
       if (e.pointerId !== pointerId) return;
+      if (touch && lifted) e.stopPropagation();
       if (lifted && inside(e)) {
-        current = insertionIndex(rects, e, from, event, grabbed);
+        current = targetAt(e);
         stop(true);
       } else cancel();
     },
@@ -208,10 +279,23 @@ export function startCardDrag(
     if (e.pointerId === pointerId) cancel();
   };
   window.addEventListener("pointercancel", cancelPointer, listen);
-  row.addEventListener("lostpointercapture", cancelPointer, listen);
+  row.addEventListener(
+    "lostpointercapture",
+    (e) => {
+      // Touch transfers implicit capture from the pressed card to the stable row.
+      if (e.target === row) cancelPointer(e);
+    },
+    listen,
+  );
   window.addEventListener("blur", cancel, { signal: controller.signal });
   window.addEventListener("resize", cancel, listen);
-  window.addEventListener("scroll", cancel, listen);
+  window.addEventListener(
+    "scroll",
+    (e) => {
+      if (!lifted || e.target !== scroller) cancel();
+    },
+    listen,
+  );
   window.addEventListener(
     "keydown",
     (e) => {
