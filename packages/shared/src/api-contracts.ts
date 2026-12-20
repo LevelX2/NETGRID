@@ -146,7 +146,7 @@ export type ApiSeriesResultSummary = {
   viewerAgendaPoints: number;
   opponentAgendaPoints: number;
   viewerSeriesOutcome: "won" | "lost" | "draw";
-  seriesDecision: "wins" | "match_points" | "agenda_points" | "draw";
+  seriesDecision: "wins" | "match_points" | "agenda_points" | "draw" | "forfeit";
   nextAvailable: boolean;
   nextMatchId?: string;
 };
@@ -401,7 +401,7 @@ export type ApiRecentSeriesResult = {
   gamesPlanned: number;
   winnerPlayer?: ApiSeriesPlayerSlot;
   outcome: "player_a" | "player_b" | "draw";
-  decision: "match_points" | "draw";
+  decision: "match_points" | "draw" | "forfeit";
   players: Record<
     ApiSeriesPlayerSlot,
     {
@@ -534,6 +534,7 @@ export type BoardCardOrderSubmission = {
 };
 
 export type ApiSidePayload = {
+  seriesGame?: Pick<ApiSeriesResultSummary, "gameNumber" | "gamesPlanned">;
   matchChatAvailable?: true;
   cardOrders?: BoardCardOrders;
   deckIcons?: Record<Side, DeckIconId>;
@@ -640,6 +641,7 @@ export type ApiPlayerClockUpdate = {
 };
 
 export type ApiCreateMatchResponse = {
+  seriesGame?: NonNullable<ApiSidePayload["seriesGame"]>;
   cardOrders?: BoardCardOrders;
   opponentStatus: ApiOpponentStatus;
   deckIcons?: NonNullable<ApiSidePayload["deckIcons"]>;
@@ -668,6 +670,7 @@ export type ApiCreateMatchResponse = {
 };
 
 export type ApiJoinMatchResponse = {
+  seriesGame?: NonNullable<ApiSidePayload["seriesGame"]>;
   previousLobbySide?: Side;
   cardOrders?: BoardCardOrders;
   opponentStatus: ApiOpponentStatus;

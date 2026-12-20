@@ -7,6 +7,7 @@ import {
   checkLobbyPin,
   type LobbyPinVerifier,
 } from "./lobby-access";
+import { seriesDecisionFor } from "./series-result";
 import { historicalActorView } from "./historical-actor-view";
 import {
   DEFAULT_RULES_FORMAT,
@@ -277,6 +278,7 @@ export type SeriesGameResult = {
 };
 
 export type MatchSeriesState = {
+  forfeitedBy?: SeriesPlayerSlot;
   seriesId: string;
   mode: ApiSeriesMode;
   status: SeriesStatus;
@@ -1008,6 +1010,7 @@ export type SafeErrorPayload = {
 };
 
 export type CreateMatchResult = {
+  seriesGame?: NonNullable<ApiSidePayload["seriesGame"]>;
   cardOrders?: NonNullable<ApiSidePayload["cardOrders"]>;
   opponentStatus: ApiSidePayload["opponentStatus"];
   deckIcons?: NonNullable<ApiSidePayload["deckIcons"]>;
@@ -1034,6 +1037,7 @@ export type CreateMatchResult = {
 };
 
 export type JoinMatchResult = {
+  seriesGame?: NonNullable<ApiSidePayload["seriesGame"]>;
   cardOrders?: NonNullable<ApiSidePayload["cardOrders"]>;
   opponentStatus: ApiSidePayload["opponentStatus"];
   deckIcons?: NonNullable<ApiSidePayload["deckIcons"]>;
@@ -2134,7 +2138,8 @@ export class MultiplayerService {
             nextMatchId,
             seriesId: series.seriesId,
             requesterPlayer,
-            displayName: input.displayName ?? session.displayName,
+            ...portraitForSide(record, session.side),
+            displayName: session.displayName,
           }),
         );
         if (resumed) return resumed;
@@ -2251,8 +2256,9 @@ export class MultiplayerService {
     nextMatchId: string;
     seriesId: string;
     requesterPlayer: SeriesPlayerSlot;
+    portraitId?: PortraitId;
     displayName: string;
-  }): Promise<CreateMatchResult | undefined> {
+  }): Promise<CreateMatchResult | { error: SafeErrorPayload } | undefined> {
     const record = await this.mustLoad(input.nextMatchId);
     const series = record?.match.series;
     if (
@@ -2271,30 +2277,50 @@ export class MultiplayerService {
     const session = record.sessions.find(
       (candidate) => candidate.side === side,
     );
-    if (!side || !session) return undefined;
+    if (!side || this.hostTimedOut(record.match)) return undefined;
 
     const now = this.now();
     const sessionToken = generateToken();
     const reconnectToken = generateToken();
-    this.revokeTokenByHash(record, "session", session.sessionTokenHash, now);
-    this.revokeTokenByHash(
-      record,
-      "reconnect",
-      session.reconnectTokenHash,
-      now,
-    );
-    record.sessions = record.sessions.map((candidate) =>
-      candidate.sessionId === session.sessionId
-        ? {
-            ...candidate,
-            displayName: input.displayName.trim() || candidate.displayName,
-            connected: false,
-            sessionTokenHash: this.hashToken(sessionToken),
-            reconnectTokenHash: this.hashToken(reconnectToken),
-            lastSeenAt: now,
-          }
-        : candidate,
-    );
+    if (session) {
+      this.revokeTokenByHash(record, "session", session.sessionTokenHash, now);
+      this.revokeTokenByHash(record, "reconnect", session.reconnectTokenHash, now);
+      session.connected = false;
+      session.sessionTokenHash = this.hashToken(sessionToken);
+      session.reconnectTokenHash = this.hashToken(reconnectToken);
+      session.lastSeenAt = now;
+    } else {
+      // The first player to continue created the game. The other player
+      // authenticates with their own previous seat under both match locks.
+      const invitation = this.openJoinToken(record);
+      if (
+        record.match.mode !== "human_vs_human" ||
+        record.match.status !== "pending" ||
+        !record.gameState ||
+        invitation?.allowedSide !== side
+      )
+        return undefined;
+      const paused = this.lobbyPauseError(record.match);
+      if (paused) return { error: paused };
+      invitation.usedAt = now;
+      record.sessions.push({
+        sessionId: randomId("session"),
+        matchId: record.match.matchId,
+        side,
+        displayName: input.displayName,
+        sessionTokenHash: this.hashToken(sessionToken),
+        reconnectTokenHash: this.hashToken(reconnectToken),
+        connected: false,
+        createdAt: now,
+        lastSeenAt: now,
+      });
+      if (input.portraitId)
+        record.match.participantPortraits = {
+          ...record.match.participantPortraits,
+          player_b: input.portraitId,
+        };
+      record.match.status = "active";
+    }
     record.tokens.push(
       this.tokenRecord(
         record.match.matchId,
@@ -2557,7 +2583,9 @@ export class MultiplayerService {
     });
     record.match.participantIdentities = {
       ...(record.match.participantIdentities ?? {}),
-      player_b: input.identityKind ?? "guest",
+      [record.match.series
+        ? seriesPlayerForSide(record.match.series, tokenRecord.allowedSide)
+        : "player_b"]: input.identityKind ?? "guest",
     };
     if (input.portraitId)
       record.match.participantPortraits = {
@@ -3577,6 +3605,7 @@ export class MultiplayerService {
   }
 
   async forfeitMatch(input: {
+    scope?: "game" | "series";
     matchId: string;
     side: Side;
     sessionToken: string;
@@ -3623,6 +3652,15 @@ export class MultiplayerService {
         };
 
       const now = this.now();
+      if (input.scope === "series") {
+        const series = record.match.series;
+        if (!series)
+          return {
+            ok: false,
+            error: safeError("series_not_available", "Keine Matchserie aktiv."),
+          };
+        series.forfeitedBy = seriesPlayerForSide(series, input.side);
+      }
       const winnerSide = opposite(input.side);
       const finalEngineStateHash = hashState(record.gameState);
       record.match.status = "forfeited";
@@ -5070,6 +5108,7 @@ export class MultiplayerService {
           record.match.mode === "human_vs_human" &&
           record.match.status === "pending" &&
           !record.match.hostReturnDeadline &&
+          !record.match.series?.previousMatchId &&
           record.match.isPublic,
       )
       .map((record) => {
@@ -5172,6 +5211,7 @@ export class MultiplayerService {
           record.match.mode === "human_vs_human" &&
           record.match.status === "pending" &&
           !record.match.hostReturnDeadline &&
+          !record.match.series?.previousMatchId &&
           this.openJoinToken(record)
         ) {
           status = "open";
@@ -7141,7 +7181,7 @@ export class MultiplayerService {
       });
     }
     series.status =
-      series.results.length >= series.gamesPlanned
+      series.forfeitedBy || series.results.length >= series.gamesPlanned
         ? "finished"
         : "between_games";
   }
@@ -7745,6 +7785,7 @@ export class MultiplayerService {
     if (
       record.match.mode !== "human_vs_human" ||
       record.match.status !== "pending" ||
+      record.match.series?.previousMatchId ||
       !record.match.isPublic
     )
       return undefined;
@@ -7907,6 +7948,7 @@ function assignedStandardDeckRef(
 function matchResponseIdentity(payload: ServicePayload) {
   return {
     opponentStatus: payload.opponentStatus,
+    ...(isSidePayload(payload) && payload.seriesGame && { seriesGame: payload.seriesGame }),
     ...(isSidePayload(payload) && payload.cardOrders && { cardOrders: payload.cardOrders }),
     ...(isSidePayload(payload) &&
       payload.deckIcons && { deckIcons: payload.deckIcons }),
@@ -10506,7 +10548,7 @@ function recentSeriesResultEntryFor(
   const latestRecord = records
     .slice()
     .sort((left, right) =>
-      right.match.updatedAt.localeCompare(left.match.updatedAt),
+      right.match.series!.gameNumber - left.match.series!.gameNumber,
     )[0];
   const latestSeries = latestRecord?.match.series;
   if (!latestRecord || !latestSeries) return undefined;
@@ -10570,10 +10612,16 @@ function recentSeriesResultEntryFor(
       finalStateHash: result.finalStateHash,
     };
   });
+  const decision = seriesDecisionFor(
+    latestSeries.forfeitedBy,
+    "player_a",
+    playerStats.player_a.matchPoints,
+    playerStats.player_b.matchPoints,
+  );
   const outcome =
-    playerStats.player_a.matchPoints > playerStats.player_b.matchPoints
+    decision.outcome === "won"
       ? "player_a"
-      : playerStats.player_b.matchPoints > playerStats.player_a.matchPoints
+      : decision.outcome === "lost"
         ? "player_b"
         : "draw";
   const finishedAt = gameEntries.reduce(
@@ -10600,7 +10648,7 @@ function recentSeriesResultEntryFor(
     gamesPlanned: latestSeries.gamesPlanned,
     ...(outcome === "draw" ? {} : { winnerPlayer: outcome }),
     outcome,
-    decision: outcome === "draw" ? "draw" : "match_points",
+    decision: decision.decision,
     players: playerStats,
     games: gameEntries,
   };
@@ -10696,6 +10744,8 @@ function seriesSummaryFor(
   }
   const opponentPlayer = oppositeSeriesPlayer(viewerPlayer);
   const seriesDecision = seriesDecisionFor(
+    series.forfeitedBy,
+    viewerPlayer,
     matchPoints[viewerPlayer],
     matchPoints[opponentPlayer],
   );
@@ -10715,20 +10765,11 @@ function seriesSummaryFor(
     opponentAgendaPoints: agendaPoints[opponentPlayer],
     viewerSeriesOutcome: seriesDecision.outcome,
     seriesDecision: seriesDecision.decision,
-    nextAvailable: series.status === "between_games" && !series.nextMatchId,
+    nextAvailable:
+      series.status === "between_games" &&
+      (!series.nextMatchId || record.match.mode === "human_vs_human"),
     ...(series.nextMatchId ? { nextMatchId: series.nextMatchId } : {}),
   };
-}
-
-function seriesDecisionFor(
-  viewerMatchPoints: number,
-  opponentMatchPoints: number,
-): { outcome: "won" | "lost" | "draw"; decision: "match_points" | "draw" } {
-  if (viewerMatchPoints > opponentMatchPoints)
-    return { outcome: "won", decision: "match_points" };
-  if (viewerMatchPoints < opponentMatchPoints)
-    return { outcome: "lost", decision: "match_points" };
-  return { outcome: "draw", decision: "draw" };
 }
 
 function seriesMatchPointsFor(

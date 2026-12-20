@@ -105,9 +105,17 @@ export function GameOverModal({
       ? t("outcomeDrawShort")
       : t("sideWins", { side: sideName(result.winner) });
   const resultReason = t(`reason.${result.reason}`);
-  const reasonText = seriesHeadline
-    ? t("lastGame", { outcome: lastGameOutcomeText, reason: resultReason })
-    : resultReason;
+  const reasonText =
+    series?.seriesDecision === "forfeit"
+      ? t("seriesForfeitReason", {
+          player:
+            series.viewerSeriesOutcome === "lost"
+              ? playerSeriesLabel
+              : opponentSeriesLabel,
+        })
+      : seriesHeadline
+        ? t("lastGame", { outcome: lastGameOutcomeText, reason: resultReason })
+        : resultReason;
   const retentionLabel = retentionProtected
     ? t("removeReplayProtection")
     : t("protectReplay");

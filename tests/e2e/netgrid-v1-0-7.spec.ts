@@ -820,6 +820,93 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     expect(errors).toEqual([]);
   });
 
+  test("Seitenwechsel nach Aufgabe des Beitretenden bleibt für beide verfügbar", async ({
+    page,
+    browser,
+  }) => {
+    const joiner = await newContextPage(browser, "desktop");
+    try {
+      const invite = await createHumanVsHumanSeriesLobby(page);
+      await joinHumanVsHumanLobby(joiner.page, invite);
+      await readyAndWaitForActive(page, joiner.page);
+      await joiner.page
+        .getByRole("button", { name: "Aufgeben", exact: true })
+        .click();
+      await joiner.page
+        .getByRole("alertdialog", { name: "Spiel 1 von 2 aufgeben?" })
+        .getByRole("button", { name: "Aktuelles Spiel aufgeben", exact: true })
+        .click();
+      const next = (p: typeof page) =>
+        p
+          .getByRole("dialog")
+          .getByRole("button", { name: "Nächstes Serienspiel", exact: true });
+      await expect(next(joiner.page)).toBeVisible();
+      await expect(next(page)).toBeVisible();
+      await next(joiner.page).click();
+      await expect(joiner.page.getByTestId("start-lobby")).toBeVisible();
+      await page.reload();
+      await expect(next(page)).toBeVisible();
+      await next(page).click();
+      for (const p of [page, joiner.page])
+        await expect(p.getByTestId("active-game")).toBeVisible();
+      await page.getByRole("button", { name: "Aufgeben", exact: true }).click();
+      await expect(
+        page.getByRole("alertdialog", { name: "Spiel 2 von 2 aufgeben?" }),
+      ).toBeVisible();
+    } finally {
+      await joiner.context.close();
+    }
+  });
+
+  test("Gesamte Matchserie aufgeben beendet die Serie für beide Spieler", async ({
+    page,
+    browser,
+  }) => {
+    const joiner = await newContextPage(browser, "desktop");
+    try {
+      const invite = await createHumanVsHumanSeriesLobby(page, "corp");
+      await joinHumanVsHumanLobby(joiner.page, invite);
+      await readyAndWaitForActive(page, joiner.page);
+      const giveUp = page.getByRole("button", {
+        name: "Aufgeben",
+        exact: true,
+      });
+      const series = page
+        .getByRole("alertdialog")
+        .getByRole("button", {
+          name: "Gesamte Matchserie aufgeben",
+          exact: true,
+        });
+      await giveUp.click();
+      await series.click();
+      await expect(
+        page.getByRole("alertdialog", { name: "Gesamte Matchserie aufgeben?" }),
+      ).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("alertdialog")).toHaveCount(0);
+      await giveUp.click();
+      await series.click();
+      await series.click();
+      for (const p of [page, joiner.page]) {
+        const result = p.getByRole("dialog");
+        await expect(result).toContainText(
+          "Joiner V107 hat die Matchserie gewonnen.",
+        );
+        await expect(result).toContainText(
+          "hat die gesamte Matchserie aufgegeben.",
+        );
+        await expect(
+          result.getByRole("button", { name: "Nächstes Serienspiel" }),
+        ).toHaveCount(0);
+        await expect(
+          result.getByRole("button", { name: "Serie verlassen" }),
+        ).toHaveCount(0);
+      }
+    } finally {
+      await joiner.context.close();
+    }
+  });
+
   test("bestätigt das Verlassen einer laufenden Matchserie im Ergebnisfenster", async ({
     page,
     browser,
@@ -833,8 +920,8 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
 
       await page.getByRole("button", { name: "Aufgeben", exact: true }).click();
       await page
-        .getByRole("alertdialog", { name: "Spiel aufgeben?" })
-        .getByRole("button", { name: "Aufgeben", exact: true })
+        .getByRole("alertdialog", { name: "Spiel 1 von 2 aufgeben?" })
+        .getByRole("button", { name: "Aktuelles Spiel aufgeben", exact: true })
         .click();
 
       const result = page.getByRole("dialog");

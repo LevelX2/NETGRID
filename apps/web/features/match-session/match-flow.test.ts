@@ -108,10 +108,10 @@ beforeEach(() => {
   io.removeRecentSession.mockReturnValue({ ok: true });
 });
 
-function setup(initial: SessionInfo | null = session) {
+function setup(initial: SessionInfo | null = session, view = active) {
   const sessionState = createMatchSessionState();
   const binding = sessionState.setSession(initial);
-  if (initial) sessionState.acceptView(active, binding);
+  if (initial) sessionState.acceptView(view, binding);
   const { sessionRef } = sessionState;
   const presentMatchStartLogo = vi.fn(),
     setNotice = vi.fn(),
@@ -148,7 +148,7 @@ function setup(initial: SessionInfo | null = session) {
   });
   const lifecycle = matchLifecycle({
     ...common,
-    payload: active,
+    payload: view,
     closeSocket,
     setSeriesTransitioning: vi.fn(),
     setDismissedResultKey: vi.fn(),
@@ -473,6 +473,29 @@ describe("ending and continuing a match", () => {
     );
     expect(ui.sessionState.getSnapshot().view).toEqual(finished);
   });
+  it("explains final scoring and asks again before conceding the entire series", async () => {
+    const ui = setup(session, {
+      ...active,
+      seriesGame: { gameNumber: 6, gamesPlanned: 6 },
+    });
+    ui.lifecycle.requestForfeitMatch();
+    const choice = ui.setConfirmationDialog.mock.calls[0]![0];
+    expect(choice.message).toBe(de.Notices.forfeitLastGame);
+    choice.alternative!.onSelect();
+    expect(io.postJson).not.toHaveBeenCalled();
+    const confirmation = ui.setConfirmationDialog.mock.calls[1]![0];
+    expect(confirmation.title).toBe(de.Notices.forfeitSeriesTitle);
+    io.postJson.mockResolvedValueOnce({
+      ok: false,
+      error: { code: "match_not_active" },
+    });
+    await confirmation.onConfirm();
+    expect(io.postJson).toHaveBeenCalledWith(
+      "/api/matches/example/forfeit",
+      expect.objectContaining({ scope: "series" }),
+    );
+  });
+
   it("does not forfeit a match after leaving it", async () => {
     const ui = setup();
     ui.lifecycle.requestForfeitMatch();

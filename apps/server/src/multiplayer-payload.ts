@@ -170,6 +170,14 @@ export function buildSidePayload(
   return {
     matchId: record.match.matchId,
     ...(allowsMatchChat(record) ? { matchChatAvailable: true } : {}),
+    ...(record.match.series && record.match.status === "active"
+      ? {
+          seriesGame: {
+            gameNumber: record.match.series.gameNumber,
+            gamesPlanned: record.match.series.gamesPlanned,
+          },
+        }
+      : {}),
     matchStatus: record.match.status,
     matchVersion: record.match.matchVersion,
     isPublic: record.match.isPublic,

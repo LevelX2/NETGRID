@@ -268,8 +268,10 @@ function RecentSeriesResultCard({
   const t = useTranslations("Games.recent");
   const winnerLabel =
     result.outcome === "draw"
-      ? t("seriesDraw")
-      : t("seriesWinner", { name: result.players[result.outcome].displayName });
+      ? t(result.status === "finished" ? "seriesDraw" : "seriesTied")
+      : t(result.status === "finished" ? "seriesWinner" : "seriesLeader", {
+          name: result.players[result.outcome].displayName,
+        });
   return (
     <article className="recentGameCard recentSeriesCard">
       <div className="recentGamePrimary">
@@ -301,6 +303,7 @@ function RecentSeriesResultCard({
               planned: result.gamesPlanned,
             })}{" "}
             · {t(`seriesStatus.${result.status}`)}
+            {result.decision === "forfeit" && ` · ${t("seriesForfeit")}`}
           </p>
         </div>
         <div
