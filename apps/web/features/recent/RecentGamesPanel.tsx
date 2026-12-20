@@ -308,6 +308,7 @@ function RecentSeriesResultCard({
             {result.decision === "forfeit" && ` · ${t("seriesForfeit")}`}
             {result.decision === "no_show" && ` · ${t("seriesNoShow")}`}
             {result.decision === "both_offline" && ` · ${t("seriesBothOffline")}`}
+            {result.decision === "inactivity" && ` · ${t("seriesInactivity")}`}
           </p>
         </div>
         <div

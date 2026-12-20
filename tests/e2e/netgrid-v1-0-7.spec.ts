@@ -1004,6 +1004,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       const result = page.getByRole("dialog");
       await expect(result).toContainText("Dein Gegenüber wartet");
       await joiner.page.goto("about:blank");
+      await expect(result).toContainText("endet die Matchserie ohne Gesamtsieger");
       await expect(result).not.toContainText("Dein Gegenüber wartet");
       await expect(result.getByRole("button", { name: "Nächstes Serienspiel" })).toBeVisible();
       await joiner.page.goto(BASE_URL);
@@ -1011,9 +1012,8 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       await expect(
         lobby.getByRole("button", { name: "Matchserie aufgeben" }),
       ).toBeVisible();
-      await expect(page.getByRole("dialog")).toContainText(
-        "Dein Gegenüber wartet",
-      );
+      await expect(result).toContainText("Dein Gegenüber wartet");
+      await expect(result).not.toContainText("endet die Matchserie ohne Gesamtsieger");
       await page
         .getByRole("dialog")
         .getByRole("button", { name: "Matchserie aufgeben" })

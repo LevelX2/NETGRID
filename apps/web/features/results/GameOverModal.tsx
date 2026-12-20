@@ -116,8 +116,8 @@ export function GameOverModal({
       : t("sideWins", { side: sideName(result.winner) });
   const resultReason = t(`reason.${result.reason}`);
   const reasonText =
-    series?.seriesDecision === "both_offline"
-      ? t("seriesOfflineReason")
+    series?.seriesDecision === "both_offline" || series?.seriesDecision === "inactivity"
+      ? t(series.seriesDecision === "inactivity" ? "seriesInactivityReason" : "seriesOfflineReason")
       : series?.seriesDecision === "no_show"
         ? t("seriesNoShowReason", {
             player:
@@ -183,6 +183,13 @@ export function GameOverModal({
               <p role="status">
                 {t("seriesJoinBy", {
                   time: formatLobbyTime(series.waitingUntil, locale),
+                })}
+              </p>
+            )}
+            {series?.inactivityUntil && (
+              <p role="status">
+                {t("seriesInactiveBy", {
+                  time: formatLobbyTime(series.inactivityUntil, locale),
                 })}
               </p>
             )}

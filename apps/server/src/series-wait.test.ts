@@ -115,7 +115,7 @@ describe("series intermission", () => {
     now += 240_000;
     await waiter(false);
     expect((await service.loadForTest(matchId))?.match.series?.waitingUntil).toBeUndefined();
-    now += 360_000;
+    now += 299_999;
     await service.expireSeriesWait(next.matchId);
     expect((await service.loadForTest(next.matchId))?.match.series?.offlineDeadline).toBeUndefined();
     await service.setConnected(matchId, a.side, a.sessionToken, false);
@@ -132,6 +132,106 @@ describe("series intermission", () => {
       { decision: "both_offline", outcome: "no_winner", gamesPlayed: 1 },
     ]);
     expect(await service.listLobbyDeadlines()).toEqual([]);
+  });
+
+  it("ends the series after five idle minutes on the result even if the previous win timer was almost up", async () => {
+    let now = Date.now();
+    const service = new MultiplayerService(new InMemoryMatchStorage(), {
+      now: () => new Date(now).toISOString(),
+    });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const handle = createNetgridHttpServer(service);
+    try {
+      await new Promise<void>((resolve) =>
+        handle.server.listen(0, "127.0.0.1", resolve),
+      );
+      const { matchId, a, b, next, waiter } = await startWait(service);
+      const advance = async (ms: number) => {
+        now += ms;
+        await vi.advanceTimersByTimeAsync(ms);
+      };
+      await advance(299_999);
+      await waiter(false);
+      const inactivityUntil = new Date(now + 300_000).toISOString();
+      expect(await service.listLobbyDeadlines()).toEqual([
+        { matchId: next.matchId, deadline: inactivityUntil, seriesWait: 1 },
+      ]);
+      await advance(299_999);
+      expect(await service.setConnected(matchId, a.side, a.sessionToken, true))
+        .toMatchObject({ resultSummary: { series: { inactivityUntil, nextAvailable: true } } });
+      const broadcast = vi.spyOn(handle.realtime, "broadcastLifecycle");
+      await advance(1);
+      expect(broadcast).toHaveBeenCalledWith(expect.objectContaining({
+        actorPayload: expect.objectContaining({
+          matchId,
+          resultSummary: expect.objectContaining({
+            series: expect.objectContaining({ seriesDecision: "inactivity" }),
+          }),
+        }),
+      }));
+      for (const seat of [a, b]) {
+        const view = await service.bootstrap(matchId, seat.side, seat.sessionToken);
+        expect(view).toMatchObject({
+          resultSummary: {
+            winner: "corp",
+            series: {
+              status: "abandoned", nextAvailable: false,
+              viewerSeriesOutcome: "no_winner", seriesDecision: "inactivity",
+            },
+          },
+        });
+        expect(view).not.toHaveProperty("resultSummary.series.inactivityUntil");
+      }
+      expect(await service.listRecentGameResults()).toMatchObject([
+        { decision: "inactivity", outcome: "no_winner", gamesPlayed: 1 },
+      ]);
+      expect((await service.loadForTest(next.matchId))?.match.status).toBe("cancelled");
+      expect(await service.listLobbyDeadlines()).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+      await handle.close();
+    }
+  });
+
+  it("rejects a late continuation, reconnect or concession before a queued inactivity timer fires", async () => {
+    let now = Date.now();
+    const service = new MultiplayerService(new InMemoryMatchStorage(), {
+      now: () => new Date(now).toISOString(),
+    });
+    const { matchId, a, next, waiter } = await startWait(service);
+    await waiter(false);
+    now += 300_000;
+    expect(await service.startNextSeriesGame(matchId, a)).toMatchObject({
+      error: { code: "series_finished" },
+    });
+    expect(await waiter(true)).toMatchObject({ error: { code: "series_finished" } });
+    expect((await service.forfeitBetweenGames(matchId, a)).result.ok).toBe(false);
+    await service.expireSeriesWait(next.matchId);
+    expect(await service.listRecentGameResults()).toMatchObject([
+      { decision: "inactivity", outcome: "no_winner" },
+    ]);
+  });
+
+  it("cancels inactivity when the waiter returns and allows another full wait", async () => {
+    let now = Date.now();
+    const service = new MultiplayerService(new InMemoryMatchStorage(), {
+      now: () => new Date(now).toISOString(),
+    });
+    const { matchId, next, waiter } = await startWait(service);
+    await waiter(false);
+    now += 299_999;
+    const deadline = new Date(now + 300_000).toISOString();
+    expect(await waiter(true)).toMatchObject({ seriesJoinDeadline: deadline });
+    now++;
+    await service.expireSeriesWait(next.matchId);
+    const previous = (await service.loadForTest(matchId))!.match.series!;
+    expect(previous.inactivityUntil).toBeUndefined();
+    expect(previous.waitingUntil).toBe(deadline);
+    now += 299_999;
+    await service.expireSeriesWait(next.matchId);
+    expect(await service.listRecentGameResults()).toMatchObject([
+      { decision: "no_show", outcome: "player_b" },
+    ]);
   });
 
   it("restarts all five minutes on return and ignores old timers and duplicate presence", async () => {
@@ -161,12 +261,21 @@ describe("series intermission", () => {
   });
 
   it("lets the other player wait while the first is away and starts only when both arrive", async () => {
-    const service = new MultiplayerService(new InMemoryMatchStorage());
+    let now = Date.now();
+    const service = new MultiplayerService(new InMemoryMatchStorage(), {
+      now: () => new Date(now).toISOString(),
+    });
     const { matchId, a, next, waiter } = await startWait(service);
     await waiter(false);
+    now += 299_999;
     const other = await service.startNextSeriesGame(matchId, a);
     if ("error" in other) throw Error(other.error.code);
-    expect(other).toMatchObject({ matchId: next.matchId, matchStatus: "pending", seriesWaitPaused: true });
+    expect(other).toMatchObject({
+      matchId: next.matchId, matchStatus: "pending",
+      seriesJoinDeadline: new Date(now + 300_000).toISOString(),
+    });
+    now++;
+    await service.expireSeriesWait(next.matchId);
     expect(await service.setConnected(next.matchId, other.hostSide, other.hostSessionToken, true))
       .toMatchObject({ matchStatus: "pending", seriesJoinDeadline: expect.any(String) });
     expect(await waiter(true)).toMatchObject({ matchStatus: "active" });
@@ -220,7 +329,15 @@ describe("series intermission", () => {
           pendingId = next.matchId;
           await first.setConnected(next.matchId, next.hostSide, next.hostSessionToken, true);
           await first.setConnected(matchId, b.side, b.sessionToken, false);
+          await first.setConnected(matchId, a.side, a.sessionToken, true);
           await first.setConnected(next.matchId, next.hostSide, next.hostSessionToken, false);
+          expect(await first.listLobbyDeadlines()).toEqual([
+            { matchId: pendingId, deadline: "2026-12-01T10:07:00.000Z", seriesWait: 1 },
+          ]);
+          expect((await first.loadForTest(matchId))?.match.series?.inactivityUntil)
+            .toBe("2026-12-01T10:07:00.000Z");
+          await first.setConnected(matchId, a.side, a.sessionToken, false);
+          expect((await first.loadForTest(matchId))?.match.series?.inactivityUntil).toBeUndefined();
         } else {
           await first.setConnected(matchId, b.side, b.sessionToken, false);
         }

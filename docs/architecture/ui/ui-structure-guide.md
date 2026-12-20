@@ -949,9 +949,13 @@ die Uhrzeit für den Beitritt an. Beide können die Serie weiterhin aufgeben.
 Bei Ablauf der fünf Minuten sieht der wartende Spieler den Grund für seinen
 Seriensieg. Die andere Seite sieht den Sieger im Ergebnisfenster.
 
-Verliert der Wartende die Verbindung, verschwindet die Beitrittszeit im
-Ergebnisfenster. Bei Rückkehr in die Wartelobby gilt ein neuer Termin in
-fünf Minuten. Waren zwischen zwei Spielen beide Spieler fünf Minuten durchgehend
+Verliert der Wartende die Verbindung, zeigt das offene Ergebnisfenster die
+Uhrzeit an, zu der die Serie ohne Gesamtsieger endet. Kehrt der Wartende
+zurück oder fordert der andere Spieler das Folgespiel an, beginnen erneut
+fünf Minuten für den Beitritt. Bleibt die Wartelobby fünf Minuten leer,
+melden das Ergebnisfenster und „Letzte Spiele“ die Inaktivität als Grund.
+
+Waren zwischen zwei Spielen beide Spieler fünf Minuten durchgehend
 offline, zeigen das Ergebnisfenster und „Letzte Spiele“ die beendete Serie
 ohne Gesamtsieger an. Der Punktestand und die einzelnen Ergebnisse bleiben
 sichtbar. Ein Unentschieden ist eine eigene Wertung.

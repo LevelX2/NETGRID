@@ -257,9 +257,18 @@ Folgespiel verbunden wartet, kann durch Nichterscheinen gewinnen (`no_show`).
 Ein erneuter Abruf oder eine doppelte Anmeldung verlängert die Frist nicht.
 
 Verliert der Wartende die Verbindung, entfällt der bisherige Termin.
-Ist noch jemand im vorherigen Ergebnis online, läuft keine Offline-Frist.
-Ist die letzte Verbindung in beiden Ansichten getrennt, gilt die gemeinsame
-Frist von fünf Minuten auch für das reservierte Folgespiel. Der Server
+Bleibt das vorherige Ergebnis geöffnet und wartet niemand mehr im
+reservierten Folgespiel, beginnen fünf Minuten ab Verbindungsverlust.
+Der Server speichert `seriesInactivityDeadline` am Folgespiel und zeigt den
+Termin als `inactivityUntil` im Ergebnis an. Ein erneuter Abruf oder eine
+weitere Verbindung zum Ergebnis verschiebt den Termin nicht. Fordert der
+verbliebene Spieler das Folgespiel rechtzeitig an oder kehrt der Wartende
+zurück, beginnt eine neue Beitrittsfrist. Andernfalls endet die Serie ohne
+Gesamtsieger (`abandoned`, `no_winner`, `inactivity`). Nur gespielte Partien
+zählen. Vor der ersten Anforderung eines Folgespiels gilt diese Frist nicht.
+
+Endet auch die letzte Verbindung zum Ergebnis, beginnt die gemeinsame
+Offline-Frist von fünf Minuten. Sie ersetzt die Inaktivitätsfrist. Der Server
 speichert `offlineDeadline` dann am Folgespiel. Beim Neustart bleibt diese
 Frist erhalten. Ohne gespeicherte Offline-Frist beginnt sie beim Neustart.
 Nach Ablauf endet die Serie ohne Gesamtsieger. Das reservierte Spiel wird
