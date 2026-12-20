@@ -30,6 +30,17 @@ Die Beobachtung erfasst angebotene und geprüfte Varianten an diesen
 Überlegungen rekonstruieren, für die ein Modul kein Signal erzeugt hat.
 Ausschlusszeilen sind keine Zahl einmaliger, spielbarer Alternativen.
 
+Bei der ersten Prüfung eines Wertungswegs verweist
+`proposals[].scoreOrigin` auf den nullbasierten Eintrag in `score` derselben
+Entscheidung. Projekt, Agenda, Fort und erster Befehl können für einen
+normalen Ausbau und einen sofortigen Abschluss identisch sein. Der Bericht
+prüft deshalb auch Phase, Machbarkeit, Abschluss, Punkte und Kosten gegen
+den Ursprung. Bei zurückgestellten Einbauten nennt er die erste Einschätzung
+und anschließend das Ergebnis des Abgleichs. `feasible` gilt für die
+ursprüngliche Prüfung. Eine Zusammenführung (`consolidation`), ein anderer
+Standort oder ein Vorrang kann den Weg danach noch aus dem Vergleich nehmen.
+Erst im Abgleich entstandene Wege haben keinen solchen Ursprung.
+
 ## Drei Entscheidungen nach der Vorauswahl
 
 1. **Stellungswert.** Im G2-Vergleich B prüft die Suche pro Einstieg die

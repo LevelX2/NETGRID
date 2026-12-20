@@ -1603,6 +1603,19 @@ describe("Corp strategic offer comparison before commitment", () => {
         "corp_explanation:agenda_site_binding",
       );
       bound.from--;
+      const owner = traced.batch.windows.find((w) =>
+        w.planOffers?.trace.some((t) => t.stage === "score_discovery"),
+      )!;
+      const claim = owner.planOffers!.trace.find(
+        (t) => t.stage === "score_discovery",
+      )!;
+      const origin = claim.scoreOrigin!;
+      expect(origin).toBeGreaterThanOrEqual(0);
+      claim.scoreOrigin = owner.domain!.discovered.length;
+      expect(() => explainCorpDecisions(traced.batch)).toThrow(
+        "corp_explanation:score_origin",
+      );
+      claim.scoreOrigin = origin;
       const pair = windows.find((w) => w.index === 29)!.observation
         .windowPairs[0]!;
       expect(pair).toMatchObject({
