@@ -23,12 +23,12 @@ const client = build({
       import {PlayerPanel,OpponentPanel} from "./features/game-board/SideStatusPanels";
       import {DeckIconPicker} from "./features/decks/DeckIcon";
       import {DeckSlotSelect} from "./features/decks/DeckSelectionControls";
-      const {locale,messages}=window.fixture;
+      const {locale,messages,deckMetadata}=window.fixture;
       const noop=()=>{};
       function Demo(){
        const [icon,setIcon]=useState("Ghost");
        const [mode,setMode]=useState("human");
-       const view={side:"runner",phase:"runner_action_phase",turnSerial:1,own:{identity:{}},opponent:{identity:{}}};
+       const view={side:"runner",phase:"runner_action_phase",turnSerial:1,own:{identity:{}},opponent:{identity:{}},deckMetadata};
        const panel={view,showResourceStats:false,scoreAreaCards:[],agendaPointsToWin:7,onToggleScoreArea:noop};
        return <IntlProvider locale={locale} messages={messages} timeZone="Europe/Berlin">
          <div className="deckDetailsHeader">
@@ -80,10 +80,14 @@ for (const [locale, messages, width] of [
       '<!doctype html><html><head><base href="https://netgrid.test/"></head><body><main class="app" data-theme="black" style="display:block;height:100dvh"></main></body></html>',
     );
     await page.addStyleTag({ content: css });
+    const deckMetadata = {
+      own: { deckName: "Night Shift – " + "W".repeat(106) },
+      opponent: { deckName: "Tax & Punish" },
+    };
     await page.addScriptTag({
       content:
         "window.fixture=" +
-        JSON.stringify({ locale, messages }) +
+        JSON.stringify({ locale, messages, deckMetadata }) +
         ";" +
         (await client).outputFiles[0]!.text,
     });
@@ -123,6 +127,27 @@ for (const [locale, messages, width] of [
     const opponent = page.locator(".sideStatusPanel.side-corp");
     await expect(own.locator("[data-deck-icon=Vault]")).toBeVisible();
     await expect(opponent.locator("[data-deck-icon=Rocket]")).toBeVisible();
+    const tooltip = page.getByRole("tooltip");
+    await own.locator("[data-deck-icon]").hover();
+    await expect(tooltip).toHaveText(deckMetadata.own.deckName);
+    expect(
+      await tooltip.evaluate((element) => {
+        const rect = element.getBoundingClientRect();
+        return (
+          rect.left >= 0 &&
+          rect.right <= innerWidth &&
+          rect.top >= 0 &&
+          rect.bottom <= innerHeight &&
+          element.scrollWidth <= element.clientWidth &&
+          element.scrollHeight <= element.clientHeight
+        );
+      }),
+    ).toBe(true);
+    await opponent.locator("[data-deck-icon]").hover();
+    await expect(tooltip).toHaveCount(0);
+    await expect(
+      opponent.getByRole("img", { name: deckMetadata.opponent.deckName }),
+    ).toHaveCount(0);
     await expect(own.locator(".playerPortrait")).toHaveAttribute(
       "data-portrait",
       "corp-1",
@@ -136,6 +161,10 @@ for (const [locale, messages, width] of [
     await expect(opponent).toContainText("Nova");
     await page.getByRole("button", { name: "ai", exact: true }).click();
     await expect(opponent.locator(".aiPortrait")).toBeVisible();
+    await opponent.locator("[data-deck-icon]").hover();
+    await expect(tooltip).toHaveText(deckMetadata.opponent.deckName);
+    await opponent.locator(".aiPortrait").hover();
+    await expect(tooltip).toHaveCount(0);
     await expect(opponent.locator("[data-portrait]")).toHaveCount(0);
     await expect(opponent.locator("[data-deck-icon=Rocket]")).toBeVisible();
     await expect(own.locator("[data-portrait=corp-1]")).toBeVisible();

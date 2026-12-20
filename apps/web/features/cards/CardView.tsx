@@ -2,6 +2,7 @@ import { isFullCardImageId } from "./card-image-manifest";
 import {
   Check,
   Clipboard,
+  Cog,
   Crosshair,
   Eye,
   Play,
@@ -301,6 +302,13 @@ export function CardView({
     : previewCard;
   const lifecycleMarkers =
     preview || forceCardBack ? [] : (card.lifecycleMarkers ?? []);
+  const sparePartLabel =
+    card.known &&
+    !forceCardBack &&
+    !preview &&
+    (card.programReserve || card.iceReserve)
+      ? t("sparePart")
+      : undefined;
   const maintenance =
     card.known &&
     card.maintenance === true &&
@@ -367,6 +375,7 @@ export function CardView({
   const tooltipText = card.known
     ? [
         tooltipTitle,
+        sparePartLabel,
         maintenance ? t("maintenance") : undefined,
         ...detailLines,
         tooltipRulesText,
@@ -663,6 +672,7 @@ export function CardView({
   const cardStateAriaText = [
     playableHandHighlight ? t("playableNow") : "",
     tappedAriaSuffix,
+    sparePartLabel,
     maintenance ? t("maintenance") : "",
     concealedRunnerResourceAriaSuffix,
     visibleStrengthAriaSuffix,
@@ -928,6 +938,7 @@ export function CardView({
         ) : (
           <>
             <strong>{tooltipTitle}</strong>
+            {sparePartLabel && <span>{sparePartLabel}</span>}
             {effectiveTooltipMode === "enhanced" ? (
               <span className="cardTooltipStats">
                 {tooltipStats.map((stat) => (
@@ -1112,6 +1123,7 @@ export function CardView({
         }
         data-archive-facedown={archiveFacedown ? "true" : undefined}
         data-inactive-zone={inactiveZone}
+        data-reserve-card={sparePartLabel ? true : undefined}
       >
         {cardBackSide ? (
           <span
@@ -1178,6 +1190,11 @@ export function CardView({
           </span>
         ) : null}
         <CardBadgeLayout overImage={Boolean(visualImageUrl)}>
+          {sparePartLabel && (
+            <span className="sparePartBadge" aria-hidden="true">
+              <Cog strokeWidth={2.5} />
+            </span>
+          )}
           {inactiveZoneBadge ? (
             <span className="cardInactiveZoneBadge" aria-hidden="true">
               {inactiveZone === "heap" ? (

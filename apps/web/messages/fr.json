@@ -2640,6 +2640,7 @@
     "hidden": "Caché",
     "tapped": "Exploité",
     "maintenance": "En surcharge",
+    "sparePart": "Pièce de rechange – capacités de la carte inactives",
     "currentIce": "Actuel ICE",
     "beingViewed": "La carte est actuellement en cours de visualisation",
     "targetIce": "Cible ICE : {target}",

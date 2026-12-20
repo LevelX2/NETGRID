@@ -2640,6 +2640,7 @@
     "hidden": "Verdeckt",
     "tapped": "Getappt",
     "maintenance": "Überlastet",
+    "sparePart": "Ersatzteil – Kartenfähigkeiten inaktiv",
     "currentIce": "Aktuelles ICE",
     "beingViewed": "Karte wird gerade angesehen",
     "targetIce": "Ziel-ICE: {target}",

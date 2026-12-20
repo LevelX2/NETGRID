@@ -2640,6 +2640,7 @@
     "hidden": "Hidden",
     "tapped": "Tapped",
     "maintenance": "Overloaded",
+    "sparePart": "Spare part – card abilities inactive",
     "currentIce": "Current ICE",
     "beingViewed": "Card is currently being viewed",
     "targetIce": "Target ICE: {target}",
