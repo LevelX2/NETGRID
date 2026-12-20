@@ -10,7 +10,7 @@ const stylesheet = readFileSync(stylesheetUrl, "utf8").replace(
   (_, path: string) => readFileSync(new URL(path, stylesheetUrl), "utf8"),
 );
 
-let fixtureScript: string;
+let fixtureFiles: import("esbuild").OutputFile[];
 test.beforeAll(async () => {
   // Mount the production triggers without starting a match or loading private art.
   const bundle = await build({
@@ -49,6 +49,7 @@ test.beforeAll(async () => {
       `,
     },
     bundle: true,
+    outfile: "tooltip.js",
     write: false,
     platform: "browser",
     format: "iife",
@@ -56,7 +57,7 @@ test.beforeAll(async () => {
     define: { "process.env.NODE_ENV": '"production"' },
     logLevel: "silent",
   });
-  fixtureScript = bundle.outputFiles[0]!.text;
+  fixtureFiles = bundle.outputFiles;
 });
 
 for (const width of [390, 1280]) {
@@ -79,7 +80,10 @@ for (const width of [390, 1280]) {
         '<base href="http://netgrid.test/"><div id="root"></div>',
       );
       await page.addStyleTag({ content: stylesheet });
-      await page.addScriptTag({ content: fixtureScript });
+      for (const file of fixtureFiles) {
+        if (file.path.endsWith(".css")) await page.addStyleTag({ content: file.text });
+        else await page.addScriptTag({ content: file.text });
+      }
       const tooltip = page.locator(tooltipSelector!);
       for (const percent of [50, 100, 170]) {
         await page

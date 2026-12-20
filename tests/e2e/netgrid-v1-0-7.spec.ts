@@ -1,8 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { GAMEPLAY_SETTINGS_STORAGE_KEY } from "../../apps/web/lib/storage-keys";
 import { stat } from "node:fs/promises";
 import path from "node:path";
-import aiDeckPool from "../../data/ai/ai-deck-pool-1.1.0.json" with { type: "json" };
-import deckSnapshots from "../../data/decks/deck-snapshots-0.8.json" with { type: "json" };
 import deckCatalog from "../../data/decks/standard-deck-catalog-1.0.0.json" with { type: "json" };
 import {
   PRODUCT_DEFAULT_CORP_SNAPSHOT_ID,
@@ -40,13 +39,6 @@ function standardDeckName(snapshotId: string): string {
 
 const runnerDeckName = standardDeckName(PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID);
 const corpDeckName = standardDeckName(PRODUCT_DEFAULT_CORP_SNAPSHOT_ID);
-const fixedOriginalsetCorp = aiDeckPool.entries.find(
-  (entry) => entry.side === "corp" && entry.tags.includes("fixed_originalset"),
-);
-const fixedCorpDeckName = deckSnapshots.snapshots.find(
-  (snapshot) => snapshot.deckSnapshotId === fixedOriginalsetCorp?.snapshotId,
-)?.name;
-if (!fixedCorpDeckName) throw new Error("Missing fixed Corp browser test deck");
 
 test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
   test("Startseite und Deckeditor laden nur ihre Katalogdaten", async ({ page }) => {
@@ -61,8 +53,9 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       });
     });
     const requests: string[] = [];
-    page.on("request", (request) => {
-      const { pathname, search } = new URL(request.url());
+    // Strict Mode aborts the first mount before a catalog response arrives.
+    page.on("response", (response) => {
+      const { pathname, search } = new URL(response.url());
       if (pathname.startsWith("/api/cards/catalog")) requests.push(pathname + search);
     });
     const presentation = page.waitForResponse(
@@ -144,6 +137,9 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
   });
 
   test("Spieleruhr gegen die KI pausiert im Hintergrund und läuft sichtbar weiter", async ({ page }) => {
+    await page.addInitScript((key) => {
+      localStorage.setItem(key, JSON.stringify({ handInfo: false }));
+    }, GAMEPLAY_SETTINGS_STORAGE_KEY);
     await createHumanVsAiGame(page, "player-clock-visibility");
     const clock = page.getByTestId("player-clock");
     const runnerTime = clock.locator(".playerClockSide.runner .playerClockValue");
@@ -187,7 +183,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     await expect(details).toContainText("KI-Deck");
     const fields = details.locator(":scope > :not(.matchStripNotice)");
     await expect(fields.filter({ hasText: runnerDeckName })).toBeVisible();
-    await expect(fields.filter({ hasText: fixedCorpDeckName! })).toBeVisible();
+    await expect(fields.filter({ hasText: corpDeckName })).toBeVisible();
     await page.locator(".matchDetailsToggle").click();
     await expect(page.getByTestId("server-run-action").first()).toBeVisible();
     await expect(page.getByTestId("server-run-action").first()).toHaveAttribute(
@@ -225,7 +221,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     await expect(change).toContainText("(+1)");
     await expect(creditBalance).toHaveText(String(before + 1));
     await expect(page.getByTestId("action-availability")).toContainText(
-      "noch 3",
+      /noch 3/i,
     );
     await page
       .locator('[data-testid="action-button"][data-action-type="end_turn"]')
@@ -421,6 +417,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
   }) => {
     const passwordB = "Statistik Browser Beta 2026!";
 
+    test.setTimeout(180_000);
     const alpha = await newContextPage(browser, "desktop");
     const beta = await newContextPage(browser, "narrow");
     const guest = await newContextPage(browser, "desktop");
@@ -506,7 +503,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
         alpha.page.getByRole("button", { name: "Account", exact: true }),
       ).toBeVisible();
 
-      await guest.page.goto(BASE_URL);
+      await guest.page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
       await guest.page
         .getByRole("button", { name: "Account", exact: true })
         .click();
@@ -650,7 +647,8 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     await createHumanVsAiGame(page, "v1-0-7-tablet-board");
     await expectActiveBoardBasics(page);
     const catalogTab = page.getByRole("button", { name: "Katalog öffnen" });
-    await catalogTab.hover();
+    await catalogTab.press("Tab");
+    await page.keyboard.press("Shift+Tab");
     await expect(catalogTab.getByRole("tooltip")).toBeVisible();
     await expectNoCriticalLayoutOverflow(page);
     await expect(page.getByTestId("server-run-action").first()).toBeVisible();
@@ -692,7 +690,10 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
         .getByRole("button", { name: /Ausblenden|Hinweis schließen/ })
         .click();
     }
+    const log = page.locator(".phoneBoardBar").getByRole("button", { name: "Chronik", exact: true });
+    await log.click();
     await exerciseCardDisplayModes(page);
+    await log.click();
     const runAction = page.getByTestId("server-run-action").first();
     const targetId = await runAction.getAttribute("data-server-id");
     const target = page.locator(

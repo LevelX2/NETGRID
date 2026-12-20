@@ -4,7 +4,7 @@ import de from "../../apps/web/messages/de.json" with { type: "json" };
 import en from "../../apps/web/messages/en.json" with { type: "json" };
 import fr from "../../apps/web/messages/fr.json" with { type: "json" };
 import { MATCH_START_SETTINGS_STORAGE_KEY } from "../../apps/web/lib/storage-keys";
-import { BASE_URL, selectMatchStartDeck } from "./helpers/match-flow";
+import { BASE_URL, selectMatchStartDeck, waitForMatchStartPreferences } from "./helpers/match-flow";
 
 test("Eine ungültige Account-Setauswahl gelangt nicht in den Seitenzustand", async ({
   page,
@@ -53,9 +53,7 @@ test("Eine ungültige Account-Setauswahl gelangt nicht in den Seitenzustand", as
   });
   await page.goto(BASE_URL);
   await expect(
-    page.getByText("Account-Vorbelegungen konnten nicht geladen werden.", {
-      exact: true,
-    }),
+    page.getByRole("alert").filter({ hasText: de.Notices.preferencesLoadFailed }),
   ).toBeVisible({ timeout: 45_000 });
   await expect(page.getByTestId("setup-screen")).toBeVisible();
   const disclosure = page.locator(".cardSetPickerDisclosure");
@@ -74,9 +72,7 @@ test("Eine ungültige Account-Setauswahl gelangt nicht in den Seitenzustand", as
       .replace("{total}", String(SELECTABLE_CARD_SETS.length)),
   );
   await expect(
-    page.getByText("Account-Vorbelegungen konnten nicht geladen werden.", {
-      exact: true,
-    }),
+    page.getByRole("alert").filter({ hasText: de.Notices.preferencesLoadFailed }),
   ).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -111,6 +107,7 @@ for (const locale of ["de", "en", "fr"] as const) {
       timeout: 45_000,
     });
 
+    await waitForMatchStartPreferences(page);
     const matchPicker = page.locator(".cardSetPicker.compact");
     const disclosure = matchPicker.locator("details");
     await expect(disclosure).not.toHaveAttribute("open", "");
@@ -135,6 +132,7 @@ for (const locale of ["de", "en", "fr"] as const) {
       )
       .toContain('"matchCardPool":"originalset_maintenance-window"');
     await page.reload();
+    await waitForMatchStartPreferences(page);
     await expect(disclosure.locator("summary")).toHaveText(selectedCount);
     await disclosure.locator("summary").click();
     await expect(
@@ -253,6 +251,7 @@ test("Spielstart verwendet ausschließlich die gewählten Wartungsfenster-Decks 
   await expect(page.getByTestId("setup-screen")).toBeVisible({
     timeout: 45_000,
   });
+  await waitForMatchStartPreferences(page);
   await page.getByTestId("play-mode-human-vs-human").click();
   await page.locator(".cardSetPickerDisclosure > summary").click();
   await page.getByTestId("match-card-pool-maintenance-window").check();
