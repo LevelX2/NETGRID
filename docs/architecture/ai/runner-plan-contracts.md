@@ -987,6 +987,11 @@ Hat die Korp im unmittelbar vorigen Zug gewertet, steigt der Wert einer
 frischen HQ-Einsicht mit der öffentlichen Handgröße und dem Fortschritt
 beider Seiten zum Punkteziel. Das ist eine Heuristik innerhalb der
 bestehenden Prioritätsklasse. Sie unterstellt keine Agenda im HQ.
+Ohne diesen Wertungsdruck gilt für `run_if_free` auch im Vergleich mit
+Remotes und Rig-Aufbau die Obergrenze von 60. Zugriffe über dem liquiden
+Probenbudget behalten ihre eigene Bewertung, etwa am Matchpoint.
+Die Zielbindung bleibt im Assessment, die Vergleichswerte stehen an der
+konkreten Run-Action.
 Die Gegenproben stehen in
 `runner/central-pressure/central-information-value.native.test.ts`.
 
