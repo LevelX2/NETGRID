@@ -19,6 +19,7 @@ import {
 import {
   activeCorpIceReserve,
   corpIceReserveBinding,
+  corpIceReserveTargetZone,
   corpIceReserveTargets,
   prepareCorpIceReserve,
   reservedIceIds,
@@ -38,8 +39,13 @@ export function startScoredIceReserve(
   const rule = activeCorpIceReserve(state, sourceId);
   if (!rule || rule.preparation !== "on_score") return;
   if (state.pendingChoice) throw Error("ice_reserve_score_window_occupied");
-  const targets = corpIceReserveTargets(state);
-  if (!targets.length) return;
+  const targets = corpIceReserveTargets(state, rule.fromZone);
+  const mixed = rule.fromZone === "hq_or_archives";
+  const remaining = rule.capacity - reservedIceIds(state, sourceId).length;
+  if (remaining < 0) throw Error("ice_reserve_score_capacity_invalid");
+  // Opening the mixed request must not tell the Runner whether HQ held ICE.
+  // With no eligible targets the Corp still confirms the empty selection.
+  if (!mixed && (!targets.length || !remaining)) return;
   state.pendingChoice = {
     choiceId: `${ICE_RESERVE_SCORE}:${sourceId}:${state.stateVersion + 1}`,
     source: ICE_RESERVE_SCORE,
@@ -47,22 +53,28 @@ export function startScoredIceReserve(
     sourceCardDefinitionId: definitionFor(state, sourceId).id,
     side: "corp",
     kind: "select_cards",
-    presentationKey: "ice_reserve_prepare",
-    prompt: "ICE aus Archives als Ersatzteile einlagern",
+    presentationKey: mixed
+      ? "ice_reserve_prepare_hq_or_archives"
+      : "ice_reserve_prepare",
+    prompt: mixed
+      ? "ICE aus HQ und/oder dem Archiv als Ersatzteile einlagern"
+      : "ICE aus dem Archiv als Ersatzteile einlagern",
     minSelections: 0,
-    maxSelections: Math.min(
-      rule.capacity - reservedIceIds(state, sourceId).length,
-      targets.length,
-    ),
+    maxSelections: Math.min(remaining, targets.length),
     stateVersion: state.stateVersion + 1,
     visibility: "hidden_info_barrier",
-    options: targets.map((id) => ({
-      id,
-      value: id,
-      label: definitionFor(state, id).title,
-      publicLabel: "ICE als Ersatzteil einlagern",
-      metadata: { cardTitle: definitionFor(state, id).title },
-    })),
+    options: targets.map((id) => {
+      const zone = corpIceReserveTargetZone(state, id, rule.fromZone);
+      if (!zone) throw Error("ice_reserve_score_offer_source_invalid");
+      const cardTitle = definitionFor(state, id).title;
+      return {
+        id,
+        value: id,
+        label: cardTitle,
+        publicLabel: "ICE als Ersatzteil einlagern",
+        metadata: { cardTitle, iceReserveSourceZone: zone },
+      };
+    }),
   };
 }
 function eligibleTurnParts(state: GameState, sourceId: CardInstanceId) {
@@ -287,7 +299,15 @@ export function resolveIceReserveLifecycle(
     if (
       rule.preparation !== "on_score" ||
       ids.length + reservedIceIds(state, sourceId).length > rule.capacity ||
-      ids.some((id) => !corpIceReserveTargets(state).includes(id))
+      ids.some((id) => {
+        const option = c.options.find((o) => o.id === id);
+        const origin = corpIceReserveTargetZone(state, id, rule.fromZone);
+        return (
+          !origin ||
+          option?.value !== id ||
+          option.metadata?.iceReserveSourceZone !== origin
+        );
+      })
     )
       throw Error("ice_reserve_score_selection_invalid");
     delete state.pendingChoice;

@@ -58,8 +58,14 @@ export function iceReserveDetail(
       (!Number.isSafeInteger(change.credits) || change.credits! < 0)
     )
       throw Error("ice_reserve_chronicle_price_missing");
-    return t(`details.iceReserve_${change.status}`, {
+    const detailKey =
+      change.status === "preparation_opened" &&
+      change.preparation?.sources === "hq_or_archives"
+        ? "preparation_opened_hq_or_archives"
+        : change.status;
+    return t(`details.iceReserve_${detailKey}`, {
       source,
+      ...(change.preparation ? { capacity: change.preparation.capacity } : {}),
       ...(target !== undefined ? { target } : {}),
       ...(change.serverId
         ? { server: chronicleServerLabel(change.serverId, t) }

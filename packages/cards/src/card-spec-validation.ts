@@ -772,7 +772,12 @@ export function assertCardSpecContract(spec: CardSpec): void {
     );
     if (
       identity.side !== "corp" ||
-      !["archives", "hq"].includes(String(reserve.fromZone)) ||
+      !["archives", "hq", "hq_or_archives"].includes(
+        String(reserve.fromZone),
+      ) ||
+      (reserve.fromZone === "hq_or_archives" &&
+        (reserve.preparation !== "on_score" ||
+          reserve.installWindow !== "start_of_owner_turn")) ||
       (reserve.fromZone === "hq" &&
         (reserve.availability !== "installed" ||
           reserve.preparation !== "action" ||
