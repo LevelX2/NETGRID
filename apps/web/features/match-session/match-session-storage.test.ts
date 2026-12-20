@@ -687,10 +687,12 @@ describe("live session and recovery storage outcomes", () => {
     const terminal = lobby(session, 2, "cancelled");
     network.postJson.mockResolvedValue({ ok: true, actorPayload: terminal });
     await expect(ui.lifecycle.cancelMatchLifecycle()).resolves.toBeUndefined();
-    expect(ui.sessionState.getSnapshot().view).toBe(terminal);
+    expect(ui.sessionState.getSnapshot().view).toBeNull();
+    expect(ui.sessionState.getSnapshot().session).toBeNull();
+    expect(ui.setEntryTab).toHaveBeenLastCalledWith("play");
     expect(ui.closeSocket).toHaveBeenCalledOnce();
     expect(ui.setConnection).toHaveBeenLastCalledWith("offline");
-    expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.matchCancelled);
+    expect(ui.setNotice).toHaveBeenLastCalledWith(de.Notices.lobbyCancelled);
     expect(ui.storage.getSnapshot().issues.length).toBeGreaterThan(0);
     browser.unblock();
     ui.storage.retry();

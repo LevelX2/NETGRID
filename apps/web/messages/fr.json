@@ -2832,6 +2832,8 @@
     "paymentContinued": "La capacité de paiement réservée a été utilisée ; le paiement continue.",
     "matchCancelFailed": "Le match n'a pas pu être annulé.",
     "simulationCancelled": "Simulation annulée. Le dernier état réel du jeu reste visible ; aucun gagnant n'a été créé.",
+    "lobbyCancelled": "Salon annulé.",
+    "hostCancelledLobby": "L’hôte a annulé le salon.",
     "matchCancelled": "Match annulé. L'ancien lien et les jetons ne sont pas valides.",
     "lobbyLeaveFailed": "Le hall ne pouvait pas être quitté.",
     "lobbyLeftInactive": "Vous avez quitté le lobby avant qu'il ne devienne actif.",
