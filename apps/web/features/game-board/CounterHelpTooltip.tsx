@@ -6,6 +6,7 @@ export function CounterHelpTooltipTrigger({
   children,
   className,
   tooltip,
+  tooltipClassName,
   ariaLabel,
   onVisibilityChange,
   role,
@@ -14,6 +15,7 @@ export function CounterHelpTooltipTrigger({
   children: ReactNode;
   className: string;
   tooltip: string;
+  tooltipClassName?: string;
   ariaLabel: string;
   onVisibilityChange?(visible: boolean): void;
   role?: string;
@@ -82,7 +84,7 @@ export function CounterHelpTooltipTrigger({
         ? createPortal(
             <span
               id={tooltipId}
-              className={`cardTooltip counterHelpTooltip ${tooltipPlacement} visible`}
+              className={`cardTooltip counterHelpTooltip ${tooltipPlacement} visible${tooltipClassName ? " " + tooltipClassName : ""}`}
               role="tooltip"
               style={tooltipStyle}
             >

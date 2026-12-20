@@ -991,8 +991,13 @@
   background: var(--panel-soft);
 }
 
-.iceReserveGroup > .cardSlot {
+.cardSlot.iceReserveGroup > .cardSlot {
   width: 100%;
+}
+
+.lane .iceReserveGroup > .cardSlot > .card {
+  height: auto;
+  aspect-ratio: 5 / 7;
 }
 
 .iceReserveBadge {
