@@ -5,6 +5,22 @@ type Point = Pick<PointerEvent, "clientX" | "clientY">;
 type SlotRect = Pick<DOMRect, "left" | "top" | "width" | "height">;
 const PHONE_HOLD_MS = 400;
 
+// Register before contact. Changing touch-action after a hold is too late
+// to keep the browser from taking over the drag as a scroll.
+export function bindPhoneCardRow(row: HTMLElement | null) {
+  if (!row) return;
+  const keepDrag = (event: TouchEvent) => {
+    if (event.cancelable && row.querySelector("[data-card-lifted]"))
+      event.preventDefault();
+  };
+  row.dataset.phoneCardRow = "";
+  row.addEventListener("touchmove", keepDrag, { passive: false });
+  return () => {
+    row.removeEventListener("touchmove", keepDrag);
+    row.removeAttribute("data-phone-card-row");
+  };
+}
+
 export function moveCard<T>(cards: readonly T[], from: number, to: number) {
   const result = [...cards];
   result.splice(to, 0, ...result.splice(from, 1));
@@ -103,7 +119,7 @@ export function startCardDrag(
   const row = event.currentTarget.closest<HTMLElement>(
     ".handCardsRow, .phoneHandCards, .rigGroupCards",
   );
-  if (!row || (touch && !row.matches(".phoneHandCards"))) return;
+  if (!row || (touch && !row.hasAttribute("data-phone-card-row"))) return;
   const original = slots(row);
   if (
     original.length !== count ||

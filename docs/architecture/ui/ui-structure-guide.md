@@ -351,10 +351,13 @@ Erst das Loslassen innerhalb des Bereichs bestätigt die neue Anordnung.
 Escape, Loslassen außerhalb und Fokusverlust brechen den Vorgang ab.
 Kartenknöpfe für Aktionen und Auswahlen bleiben eigenständig bedienbar.
 
-Auf dem Telefon lässt sich die eigene Hand (HQ oder Grip) mit einem Finger
-sortieren. Nach 400 Millisekunden ruhigem Halten hebt sich die Karte mit
-einem Rahmen ab. Sie folgt dem Finger nach links oder rechts. Am Rand
-scrollt eine überbreite Hand weiter. Sofortiges Wischen scrollt wie gewohnt.
+Auf dem Telefon lassen sich die eigene Hand (HQ oder Grip) und das eigene
+Runner-Rig mit einem Finger sortieren. Nach 400 Millisekunden ruhigem
+Halten hebt sich die Karte mit einem Rahmen ab. Sie folgt dem Finger
+innerhalb ihrer Gruppe, im Rig auch über Zeilenumbrüche hinweg. Programme,
+Hardware und Ressourcen bleiben getrennt. Angehängte Karten wandern mit
+ihrem Host. Am Rand scrollt eine überbreite Hand weiter.
+Sofortiges Wischen scrollt wie gewohnt.
 Ein zweiter Finger oder eine vom Gerät abgebrochene Geste verwirft die
 Vorschau. Die Browserprüfung steht in `netgrid-card-order.spec.ts`.
 

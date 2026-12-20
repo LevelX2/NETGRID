@@ -389,12 +389,12 @@ button.card[data-card-sortable] {
   user-select: none;
 }
 
-.phoneHandCards button.card[data-card-sortable] {
+[data-phone-card-row] button.card[data-card-sortable] {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
 }
 
-.phoneHandCards [data-card-lifted] button.card {
+[data-phone-card-row] [data-card-lifted] button.card[data-card-sortable] {
   outline: 3px solid var(--cue);
   outline-offset: 1px;
 }
