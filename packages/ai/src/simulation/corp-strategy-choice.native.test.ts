@@ -2093,6 +2093,109 @@ describe("Corp strategic offer comparison before commitment", () => {
     goalPressure: true,
     explainDecisions: true,
   } as const;
+  it(
+    "binds every measured sibling to one original offer and keeps the held path on equal scores",
+    { timeout: 120000 },
+    () => {
+      const initial = "1b06e82190c5d6523990756e8707fbd3";
+      const endingsAt = 33;
+      const decks = {
+        corp: deck("standard_corp_chrome_rush_bureau"),
+        runner: deck("standard_runner_ice_destruction_runner"),
+      };
+      const config = { ...measuredConfig, endingsAt };
+      const probe = (experiment: CorpStrategyExperiment) =>
+        run(experiment, initial, decks, endingsAt + 2, "hqFirst");
+      const trial = probe(config);
+      const calls = trial.choices.filter((c) => c.values);
+      const call = calls.findIndex((c) => c.index === endingsAt);
+      const choice = calls[call]!;
+      expect(calls.filter((c) => c.paths)).toHaveLength(1);
+      const w = explainCorpDecisions(trial.batch).find(
+        (w) => w.index === endingsAt,
+      )!;
+      const paths = w.decision!.paths!;
+      expect(choice.options).toHaveLength(2);
+      expect(paths).toHaveLength(3);
+      expect(new Set(paths.map((p) => p.preview)).size).toBe(paths.length);
+      const extra = paths.find((p) => p.additional)!;
+      expect(w.observation.previews[extra.preview]).toMatchObject({
+        option: extra.option,
+        followUps: extra.followUps,
+        path: extra.path,
+        stop: "turn_complete",
+      });
+      expect(choice.bindings[extra.option]!.fundedCard).toBeUndefined();
+      const changed = (bonus: number) => {
+        let current = 0;
+        const result = probe({
+          ...config,
+          evaluate(input) {
+            if (current++ !== call)
+              return evaluateDeterministicCorpStrategy(input);
+            expect(input.alternatives).toHaveLength(paths.length);
+            expect(Object.isFrozen(input.alternatives)).toBe(true);
+            for (const follow of extra.followUps)
+              if (follow.source !== "basic_action")
+                expect(JSON.stringify(input)).not.toContain(follow.source);
+            return input.alternatives.map((_, i) =>
+              i === extra.slot ? 10 + bonus : i === extra.option ? 10 : 0,
+            );
+          },
+        });
+        expect(result.game.actionSequence.slice(0, endingsAt)).toEqual(
+          trial.game.actionSequence.slice(0, endingsAt),
+        );
+        const next = explainCorpDecisions(result.batch).find(
+          (x) => x.index === endingsAt,
+        )!;
+        expect(next.observation.previews).toEqual(w.observation.previews);
+        const selected = next.decision!.paths!.find((p) => p.selected)!;
+        expect(selected.option).toBe(extra.option);
+        expect(selected.additional).toBe(bonus > 0);
+        expect(
+          result.batch.positionReviews!.find((r) => r.origin === endingsAt),
+        ).toMatchObject({
+          index: endingsAt + 1,
+          type: selected.path[1],
+          source: selected.followUps[0]!.source,
+          target: selected.followUps[0]!.server,
+        });
+        return next.execution;
+      };
+      const held = changed(0);
+      expect(changed(1)).toMatchObject({
+        action: held.action,
+        hash: held.hash,
+      });
+      const fake = choice.paths!.extra[0]!.followUps[0]!;
+      fake.source = "not_the_recipient";
+      expect(() => explainCorpDecisions(trial.batch)).toThrow(
+        "corp_explanation:path_binding",
+      );
+    },
+  );
+  it("rejects unavailable or conflicting end collections", () => {
+    for (const endingsAt of [-1, 0.3, NaN, setup.maxActions])
+      expect(() => run({ ...measuredConfig, endingsAt })).toThrow(
+        "corp_strategy:experiment_config",
+      );
+    for (const patch of [
+      { measuredAt: 3 },
+      { actionIndex: 3 },
+      { fundingPurposes: true },
+    ] as const)
+      expect(() => run({ ...measuredConfig, endingsAt: 3, ...patch })).toThrow(
+        "corp_strategy:experiment_config",
+      );
+    const { planReview: _review, ...unchecked } = measuredConfig;
+    expect(() => run({ ...unchecked, endingsAt: 3 })).toThrow(
+      "corp_strategy:experiment_config",
+    );
+    expect(() => run({ ...measuredConfig, endingsAt: 4 })).toThrow(
+      "corp_endings:unavailable_choice",
+    );
+  });
   it("binds a measured trial to one reachable evaluation in the full experiment", () => {
     for (const measuredAt of [
       -1,

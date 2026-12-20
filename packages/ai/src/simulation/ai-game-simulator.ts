@@ -295,6 +295,10 @@ export function createAiGameSimulator(
       corpStrategyExperiment,
       ...config
     } = settings;
+    const trialIndex =
+      corpStrategyExperiment?.mode === "evaluate"
+        ? corpStrategyExperiment.measuredAt ?? corpStrategyExperiment.endingsAt
+        : undefined;
     if (
       corpStrategyExperiment &&
       (!corpStrategyCapture ||
@@ -306,11 +310,15 @@ export function createAiGameSimulator(
           corpStrategyExperiment.scope !== "portfolio") ||
         ("fundingPurposes" in corpStrategyExperiment &&
           corpStrategyExperiment.mode !== "evaluate") ||
-        ("measuredAt" in corpStrategyExperiment &&
+        (("measuredAt" in corpStrategyExperiment ||
+          "endingsAt" in corpStrategyExperiment) &&
           (corpStrategyExperiment.mode !== "evaluate" ||
-            !Number.isSafeInteger(corpStrategyExperiment.measuredAt) ||
-            corpStrategyExperiment.measuredAt < 0 ||
-            corpStrategyExperiment.measuredAt >= (config.maxActions ?? 120) ||
+            ("measuredAt" in corpStrategyExperiment &&
+              "endingsAt" in corpStrategyExperiment) ||
+            trialIndex === undefined ||
+            !Number.isSafeInteger(trialIndex) ||
+            trialIndex < 0 ||
+            trialIndex >= (config.maxActions ?? 120) ||
             corpStrategyExperiment.planReview !== true ||
             corpStrategyExperiment.continuation !== "bind" ||
             corpStrategyExperiment.scope !== "portfolio" ||
@@ -658,6 +666,9 @@ export function createAiGameSimulator(
                               : {}),
                             ...(corpStrategyExperiment.fundedInstallations
                               ? { fundedInstallations: true as const }
+                              : {}),
+                            ...(corpStrategyExperiment.endingsAt === index
+                              ? { collectEndings: true as const }
                               : {}),
                             ...(corpStrategyExperiment.planReview
                               ? {

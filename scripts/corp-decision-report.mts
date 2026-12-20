@@ -10,6 +10,7 @@ import {
   assertAiInputIsSideSafe,
   type CorpStrategyBatch,
   type CorpStrategyExperiment,
+  type CorpStrategicInput,
 } from "../packages/ai/src/simulation";
 import { G2_REFERENCE, type G2Start } from "./corp-g2-native.mts";
 import { prepare, maxActions, hash } from "./corp-paired-decks.mts";
@@ -40,7 +41,13 @@ assert(
   "corp_report:different_focus",
 );
 const measuredAt = readIndex("--measured-at");
-const linearAt = readIndex("--linear-at");
+const fixedAt = readIndex("--linear-at");
+const endingsAt = readIndex("--linear-search-at");
+assert(
+  fixedAt === undefined || endingsAt === undefined,
+  "corp_report:multiple_linear_modes",
+);
+const linearAt = fixedAt ?? endingsAt;
 const standard = args.at(-1) === "--standard";
 const fundedInstallations = args.at(-1) === "--funded-installations";
 const fundingPurposes =
@@ -53,7 +60,7 @@ assert(
     (measuredAt === undefined || (!standard && !fundingPurposes)) &&
     (linearAt === undefined ||
       (!standard && !fundingPurposes && measuredAt === undefined)),
-  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz> [actions] [--standard | --funding-purposes | --funded-installations | --measured-at index | --linear-at index] [--hand-at index] [--development-at index]",
+  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz> [actions] [--standard | --funding-purposes | --funded-installations | --measured-at index | --linear-at index | --linear-search-at index] [--hand-at index] [--development-at index]",
 );
 const bytes = readFileSync(file);
 const source = JSON.parse(
@@ -120,13 +127,14 @@ function run(
   const batches: CorpStrategyBatch[] = [];
   const inputs: string[] = [];
   const commands: string[] = [];
-  let targetInput: string | undefined;
+  let target: CorpStrategicInput | undefined;
   const experiment: CorpStrategyExperiment | undefined = standard
     ? explain
       ? { mode: "observe", explainDecisions: true }
       : undefined
     : {
         ...G2_REFERENCE,
+        ...(linear && endingsAt !== undefined ? { endingsAt } : {}),
         ...(measure !== undefined ? { measuredAt: measure } : {}),
         ...(split ? { fundingPurposes: true as const } : {}),
         ...(installations ? { fundedInstallations: true as const } : {}),
@@ -137,8 +145,8 @@ function run(
           // There is one callback per free comparison. commands contains
           // only earlier, already applied actions. No played future enters.
           if (linearAt !== undefined && commands.length === linearAt) {
-            assert(!targetInput, "corp_report:repeated_linear_input");
-            targetInput = identity;
+            assert(!target, "corp_report:repeated_linear_input");
+            target = input;
             if (linear) {
               const proposal = inspectLinearEndings(input)?.basic;
               assert(
@@ -209,8 +217,37 @@ function run(
       : [batch.windows.map((w) => w.domain?.search.strategicChoice)]),
   ]);
   if (linearAt !== undefined)
-    assert(targetInput, "corp_report:missing_linear_input");
-  return { control, game, batch, commands, initial, capture, targetInput };
+    assert(target, "corp_report:missing_linear_input");
+  const paths =
+    linear && endingsAt !== undefined
+      ? batch.windows.find((w) => w.index === endingsAt)?.domain?.search
+          .strategicChoice?.paths
+      : undefined;
+  if (linear && endingsAt !== undefined)
+    assert(
+      paths?.measured && target?.alternatives.length === paths.scores.length,
+      "corp_report:missing_endings",
+    );
+  const targetInput =
+    target &&
+    hash(
+      paths
+        ? {
+            ...target,
+            alternatives: target.alternatives.slice(0, paths.original.length),
+          }
+        : target,
+    );
+  return {
+    control,
+    game,
+    batch,
+    commands,
+    initial,
+    capture,
+    targetInput,
+    expandedInput: target && paths && hash(target),
+  };
 }
 const baseline = run(
   false,
@@ -220,7 +257,16 @@ const baseline = run(
   measuredAt,
   linearAt !== undefined,
 ).control;
-const { game, batch, control, commands, initial, capture, targetInput } = run(
+const {
+  game,
+  batch,
+  control,
+  commands,
+  initial,
+  capture,
+  targetInput,
+  expandedInput,
+} = run(
   true,
   fundingPurposes,
   fundedInstallations,
@@ -255,13 +301,31 @@ for (const w of windows) {
     const result = d.linear?.basic;
     assert(
       result?.rows &&
-        !d.paths &&
+        (endingsAt === undefined ? !d.paths : !!d.paths) &&
         !d.measuredTrial &&
         result.rows.length === d.options.length &&
         result.rows.every((r) => d.options[r.index]!.value === r.total) &&
         hash(d.leaders) === hash(result.leaders),
       "corp_report:linear_score_drift",
     );
+    if (d.paths) {
+      const search = d.linear?.search;
+      assert(
+        search &&
+          d.paths.length ===
+            search.groups.reduce((n, g) => n + g.entries.length, 0) &&
+          d.paths.every((p) => {
+            const group = search.groups[p.option]!;
+            return (
+              p.value ===
+                group.entries.find((e) => e.index === p.preview)?.value &&
+              (p.additional || group.retained === p.preview) &&
+              (!p.retained || p.value === group.highest)
+            );
+          }),
+        "corp_report:linear_path_drift",
+      );
+    }
   } else
     assert(
       d.options.every((o) => o.adjustment === 0) &&
@@ -418,7 +482,9 @@ function comparisonAt(index: number, kind: "linear" | "measured") {
       c.index,
       c.version,
       c.reference,
-      c.options,
+      c.paths?.measured
+        ? c.options.map((o, i) => ({ ...o, outlook: c.paths!.original[i]! }))
+        : c.options,
       c.bindings,
       c.rejected,
       ...(kind === "measured" ? [c.values] : []),
@@ -449,9 +515,15 @@ function linearComparison(index: number) {
       targetInput === reference.targetInput &&
       fixed?.rows &&
       b.linear?.basic.rows &&
-      hash(fixed) === hash(b.linear.basic) &&
+      (d.paths
+        ? !!expandedInput && hash(d.linear!.search) === hash(b.linear.search)
+        : hash(fixed) === hash(b.linear.basic)) &&
       b.options.every(
-        (o, i) => o.adjustment === 0 && o.value === d.options[i]!.deterministic,
+        (o, i) =>
+          o.adjustment === 0 &&
+          (d.paths
+            ? d.paths[i]!.value === b.linear!.basic.rows![i]!.total
+            : o.value === d.options[i]!.deterministic),
       ) &&
       b.options[b.selected]!.binding.action === old.execution.action &&
       d.options[d.selected]!.binding.action === active.execution.action,
@@ -459,6 +531,12 @@ function linearComparison(index: number) {
   );
   const changed = old.execution.action !== active.execution.action;
   const changedPlan = b.selected !== d.selected;
+  const changedContinuation = !!d.paths?.some(
+    (p) => p.selected && p.additional,
+  );
+  const firstDifference = commands.findIndex(
+    (v, i) => v !== reference.commands[i],
+  );
   if (changed) {
     assert(
       changedPlan &&
@@ -472,7 +550,7 @@ function linearComparison(index: number) {
         old.execution.hash === active.execution.hash,
       "corp_report:linear_command",
     );
-    if (!changedPlan)
+    if (!changedPlan && !changedContinuation)
       assert(
         hash([commands, game.actionSequence.map((s) => s.stateHashAfter)]) ===
           hash([
@@ -487,6 +565,18 @@ function linearComparison(index: number) {
     schema: fixed.schema,
     input,
     targetInput,
+    ...(d.paths
+      ? {
+          expandedInput,
+          changedContinuation,
+          firstDifferentCommand:
+            firstDifference >= 0
+              ? firstDifference
+              : commands.length < reference.commands.length
+                ? commands.length
+                : null,
+        }
+      : {}),
     changed,
     changedPlan,
     referenceControl: reference.control,

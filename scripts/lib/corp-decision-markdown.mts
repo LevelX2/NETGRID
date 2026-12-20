@@ -454,7 +454,10 @@ function explainInstallations(w: W, d: D, lines: string[]) {
       "",
       "**Gemeinsam bewertete Fortsetzungen**",
       "",
-      "Die Endauswahl erhielt auch die zusätzlichen Einbaufolgen. Bei Gleichstand innerhalb eines Auftrags bleibt die ursprüngliche Vorschau vorn.",
+      (d.linear
+        ? "Die Endauswahl erhielt alle besuchten, messbaren Zugenden."
+        : "Die Endauswahl erhielt auch die zusätzlichen Einbaufolgen.") +
+        " Bei Gleichstand innerhalb eines Auftrags bleibt die ursprüngliche Vorschau vorn.",
       "",
       "| Auftrag | Herkunft | Folge | Punkte | Auswahl |",
       "| --- | --- | --- | ---: | --- |",
@@ -463,9 +466,9 @@ function explainInstallations(w: W, d: D, lines: string[]) {
           "| " +
           [
             "#" + p.option,
-            p.additional ? "zusätzlich" : "Vorschau",
+            (p.additional ? "zusätzlich " : "Vorschau ") + p.preview,
             cell(route(p.path)),
-            signed(p.value),
+            d.linear ? linearNumber(p.value) : signed(p.value),
             p.selected ? "gewählt" : p.retained ? "für Auftrag" : "–",
           ].join(" | ") +
           " |",
@@ -761,15 +764,19 @@ function showLinear(d: D, lines: string[], active: boolean) {
   };
   lines.push(
     "",
-    "**Linearer Entwurf · feste Zugenden**",
+    d.paths
+      ? "**Linearer Entwurf · je Einstieg beste gemessene Folge**"
+      : "**Linearer Entwurf · feste Zugenden**",
     "",
     (basic.origin
       ? "Die Beiträge sind Veränderungen gegenüber der gemeinsamen Ausgangslage."
       : "Die Ausgangslage ist unvollständig. Die Spalten zeigen nur die Werte am Zugende.") +
       " Die erste Rechnung berücksichtigt den gemeinsamen Rez-Preis ohne weiteres Sparziel." +
-      (active
-        ? " In dieser Entscheidung liefert sie die Werte für den zentralen Vergleich. Die Suche hat ihre Fortsetzungen zuvor wie in B gewählt."
-        : " Die Nachrechnung ändert die ausgeführte Folge nicht."),
+      (active && d.paths
+        ? " Dieselbe Rechnung bestimmt hier die Fortsetzung jedes Einstiegs und die Werte für den zentralen Vergleich."
+        : active
+          ? " In dieser Entscheidung liefert sie die Werte für den zentralen Vergleich. Die Suche hat ihre Fortsetzungen zuvor wie in B gewählt."
+          : " Die Nachrechnung ändert die ausgeführte Folge nicht."),
     "",
     "| Weg | Früheste Wertung oder Siegfenster | Gewertet | Zeit | Mögliche Punkte | Exposition | Siegzugriff | Geld | Klicks | Überhang | Summe |",
     "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
@@ -842,7 +849,9 @@ function showLinearSearch(w: W, d: D, lines: string[]) {
   };
   lines.push(
     "",
-    "**Wenn auch die Suche die lineare Rechnung verwendet**",
+    d.paths
+      ? "**Vergleich der besuchten Zugenden**"
+      : "**Wenn auch die Suche die lineare Rechnung verwendet**",
     "",
     "Diese Nachrechnung vergleicht nur bereits besuchte, messbare Zugenden ohne zusätzliches Sparziel. Die Nummer der Vorschau verweist auf den Eintrag im selben Fenster. Offene Enden erhalten keinen Wert. Bei Gleichstand steht die zuerst besuchte Folge in der rechten Spalte.",
     "",
@@ -869,7 +878,9 @@ function showLinearSearch(w: W, d: D, lines: string[]) {
     "",
     "Spitze bei Neubewertung beider Stufen · " +
       search.leaders.map((i) => "#" + i).join(", ") +
-      ". Die Nachrechnung bindet keine Folgeaktion.",
+      (d.paths
+        ? ". Die tatsächliche Fortsetzung wird beim nächsten Klick geprüft."
+        : ". Die Nachrechnung bindet keine Folgeaktion."),
   );
 }
 
@@ -1578,6 +1589,8 @@ export function renderCorpDecisions(d: {
     schema: string;
     changed: boolean;
     changedPlan: boolean;
+    changedContinuation?: boolean;
+    firstDifferentCommand?: number | null;
     referenceExecution: W["execution"];
     referenceSelected: number;
     selected: number;
@@ -1621,7 +1634,7 @@ export function renderCorpDecisions(d: {
             d.linear.index +
             ")**",
           "",
-          "Ein dritter Lauf mit B bestätigt denselben Verlauf bis zur Entscheidung, dieselben Vorschauen, Bindungen und Eingaben. B bewertet die Wege in ihrer Reihenfolge mit " +
+          "Ein dritter Lauf mit B bestätigt denselben Verlauf bis zur Entscheidung, dieselben Vorschauen, Bindungen und ursprünglichen Angebote. B bewertet die Wege in ihrer Reihenfolge mit " +
             d.linear.referenceValues.join(", ") +
             " und führt #" +
             d.linear.referenceSelected +
@@ -1636,7 +1649,14 @@ export function renderCorpDecisions(d: {
               ? "Der ausgeführte Befehl ändert sich. Ab hier werden die Verläufe getrennt betrachtet."
               : d.linear.changedPlan
                 ? "Der Auftrag wechselt bei identischem ersten Befehl."
-                : "Alle Befehle und Zustandsprüfsummen blieben gleich."),
+                : d.linear.changedContinuation
+                  ? "Die geplante Fortsetzung wechselt bei identischem Einstieg. " +
+                    (d.linear.firstDifferentCommand == null
+                      ? "Bis zum Ende des Abschnitts bleibt die Befehlsfolge gleich."
+                      : "Erste Abweichung bei Aktion " +
+                        d.linear.firstDifferentCommand +
+                        ".")
+                  : "Alle Befehle und Zustandsprüfsummen blieben gleich."),
           "",
         ]
       : []),
