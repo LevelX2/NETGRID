@@ -1,5 +1,6 @@
 "use client";
 import { LobbyBadges } from "../match-start/LobbyControls";
+import { PinCheck } from "../match-start/PinCheck";
 import { LockKeyhole } from "lucide-react";
 
 import {
@@ -13,7 +14,10 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
-import { matchCardPoolDisplayName } from "@netgrid/shared";
+import {
+  matchCardPoolDisplayName,
+  RULES_FORMAT_PRESENTATION,
+} from "@netgrid/shared";
 import { Fragment, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 
@@ -48,6 +52,7 @@ export function PublicGamesPanel({
   rejoiningMatchId,
   onRefresh,
   onJoinOpen,
+  onJoinLink,
   onRejoin,
 }: {
   matches: PublicMatchEntry[];
@@ -58,14 +63,17 @@ export function PublicGamesPanel({
   rejoinableMatchIds: readonly string[];
   rejoiningMatchId: string | null;
   onRefresh(): void;
-  onJoinOpen(entry: PublicMatchEntry): void;
+  onJoinOpen(entry: PublicMatchEntry, pin?: string): void;
+  onJoinLink?(): void;
   onRejoin(entry: PublicMatchEntry): void;
 }) {
   const locale = useLocale();
   const t = useTranslations("Games.public");
+  const joinT = useTranslations("MatchStart.join");
   const [kind, setKind] = useState<GameKind>("human_vs_human");
   const [filter, setFilter] = useState<PublicGamesFilter>("all");
   const [viewMode, setViewMode] = useState<PublicGamesViewMode>("detailed");
+  const [pinMatch, setPinMatch] = useState<string | null>(null);
   const visibleMatches = useMemo(
     () => filterAndSortPublicMatches(matches, filter, kind),
     [filter, matches, kind],
@@ -100,6 +108,17 @@ export function PublicGamesPanel({
       </div>
 
       <div className="publicGamesToolbar">
+        {canJoinOpen && onJoinLink && (
+          <button
+            type="button"
+            className="button"
+            data-testid="join-by-link"
+            onClick={onJoinLink}
+          >
+            <LogIn size={15} />
+            {joinT("byLink")}
+          </button>
+        )}
         <label>
           {t("kind")}{" "}
           <select
@@ -169,9 +188,24 @@ export function PublicGamesPanel({
                 rejoining={rejoiningMatchId === entry.matchId}
                 viewMode={viewMode}
                 locale={locale}
-                onJoinOpen={onJoinOpen}
+                onJoinOpen={(match) => {
+                  if (match.lobbyOptions?.access === "pin")
+                    setPinMatch((current) =>
+                      current === match.matchId ? null : match.matchId,
+                    );
+                  else onJoinOpen(match);
+                }}
                 onRejoin={onRejoin}
               />
+              {canJoinOpen &&
+                entry.status === "open" &&
+                entry.lobbyOptions?.access === "pin" &&
+                pinMatch === entry.matchId && (
+                  <PinCheck
+                    matchId={entry.matchId}
+                    onVerified={(pin) => onJoinOpen(entry, pin)}
+                  />
+                )}
             </li>
           ))}
         </ol>
@@ -211,6 +245,30 @@ function PublicGameCard({
   const conclusion = publicMatchConclusion(entry);
   const participants = publicMatchParticipants(entry);
   const accessT = useTranslations("MatchStart.access");
+  const lobbyT = useTranslations("MatchStart.lobby");
+  const joinT = useTranslations("MatchStart.join");
+  const rules = entry.lobbyRules;
+  const clock = rules?.playerClock;
+  const ruleLabels =
+    rules && clock
+      ? [
+          RULES_FORMAT_PRESENTATION[rules.rulesFormatId].name,
+          clock.mode === "none"
+            ? lobbyT("noPlayerTime")
+            : lobbyT("playerTimeWithGrace", {
+                minutes: clock.startingTimeMs! / 60000,
+                seconds: clock.gracePeriodMs! / 1000,
+              }),
+          lobbyT(
+            `trace.${rules.traceRulesProfile === "modern_open" ? "modern" : rules.traceRulesProfile === "classic_blind" ? "classic" : "classicCorpTies"}`,
+          ),
+          lobbyT("agendaTarget", { count: rules.agendaPointsToWin }),
+          ...(rules.countdownSeconds
+            ? [lobbyT("countdownSeconds", { count: rules.countdownSeconds })]
+            : []),
+          ...(rules.preselectedDecks ? [joinT("preselected")] : []),
+        ]
+      : [];
   const needsPin =
     entry.status === "open" && entry.lobbyOptions?.access === "pin";
   const joinLabel = needsPin ? accessT("joinPin") : t("action.open");
@@ -223,7 +281,17 @@ function PublicGameCard({
         ? Eye
         : History;
   return (
-    <article className={`publicGameCard ${entry.status} ${viewMode}`}>
+    <article
+      className={`publicGameCard ${entry.status} ${viewMode}`}
+      title={
+        rules && viewMode === "compact"
+          ? [
+              matchCardPoolDisplayName(entry.cardPool, locale as AppLocale),
+              ...ruleLabels,
+            ].join(" · ")
+          : undefined
+      }
+    >
       <div className="publicGameMain">
         <div>
           <div className="publicGameTitle">
@@ -290,17 +358,26 @@ function PublicGameCard({
               : ""}
             {` · ${matchCardPoolDisplayName(entry.cardPool, locale as AppLocale)}`}
           </p>
+          {rules && (
+            <p className="publicGameRules">
+              {viewMode === "compact"
+                ? RULES_FORMAT_PRESENTATION[rules.rulesFormatId].symbol
+                : ruleLabels.join(" · ")}
+            </p>
+          )}
           {entry.status === "open" ? (
             <p className="publicGameJoinInfo">
               <Users size={14} />
               <span className="publicGameJoinDetails">
                 {t("host")}: {entry.hostDisplayName ?? t("participantA")} ·{" "}
-                {t("occupied")}:{" "}
-                {entry.hostSide ? t(`side.${entry.hostSide}`) : "–"} ·{" "}
+                {entry.hostSide && (
+                  <>{t("occupied")}: {t(`side.${entry.hostSide}`)} ·{" "}</>
+                )}
               </span>
               <span>
-                {t("available")}:{" "}
-                {entry.availableSide ? t(`side.${entry.availableSide}`) : "–"}
+                {entry.availableSide
+                  ? `${t("available")}: ${t(`side.${entry.availableSide}`)}`
+                  : lobbyT("sideRandomized")}
               </span>
             </p>
           ) : null}

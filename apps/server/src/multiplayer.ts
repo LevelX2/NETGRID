@@ -15,7 +15,7 @@ import {
   isRulesFormatId,
   type RulesFormatId,
 } from "@netgrid/shared";
-import { rebindSnapshotFormat, snapshotLegalForFormat } from "./deck-setup";
+import { validLobbySnapshot } from "./deck-setup";
 import {
   advanceCardOrders,
   changeCardOrder,
@@ -2387,6 +2387,7 @@ export class MultiplayerService {
         cardPool?: MatchCardPool;
         rulesFormatId?: RulesFormatId;
         rulesFormatRevision?: string;
+        preselectedDecks?: boolean;
       }
     | SafeErrorPayload
   > {
@@ -2441,8 +2442,47 @@ export class MultiplayerService {
         : {}),
       rulesFormatId: record.match.settings.rulesFormatId!,
       rulesFormatRevision: RULES_FORMAT_REVISION,
+      preselectedDecks: Boolean(
+        record.startLobby?.preselectedDecks || record.gameState,
+      ),
       cardPool,
     };
+  }
+
+  async verifyLobbyPin(matchId: string, pin: string | undefined) {
+    return this.withMatchLock(matchId, async () => {
+      const record = await this.mustLoad(matchId);
+      if (
+        !record ||
+        record.match.lobbyOptions?.access !== "pin" ||
+        !this.resolveJoinTokenForJoinInput(record, undefined)
+      )
+        return { error: safeError("not_found", "Die Lobby ist nicht verfügbar.") };
+      const error = await this.validateLobbyPin(record, pin);
+      return error ? { error } : { matchId, verified: true };
+    });
+  }
+
+  private async validateLobbyPin(
+    record: StoredMatch,
+    pin: string | undefined,
+  ): Promise<SafeErrorPayload | undefined> {
+    if (record.match.lobbyOptions?.access !== "pin") return;
+    const verifier = record.lobbyPinVerifier;
+    if (!verifier)
+      return {
+        ...safeError("server_operation_failed", "Die PIN kann nicht geprüft werden."),
+        diagnosticCode: "lobby_pin_verifier_missing",
+      };
+    const result = checkLobbyPin(
+      verifier, pin, this.tokenSalt, Date.parse(this.now()),
+    );
+    if (result === "rate_limited")
+      return safeError(result, "Zu viele Versuche. Bitte warte kurz.");
+    if (result === "invalid_lobby_pin") {
+      await this.persist(record);
+      return safeError(result, "Die Spiel-PIN stimmt nicht.");
+    }
   }
 
   async joinMatch(
@@ -2488,33 +2528,8 @@ export class MultiplayerService {
           "Der Join-Link ist nicht gültig oder abgelaufen.",
         ),
       };
-    if (record.match.lobbyOptions?.access === "pin") {
-      const verifier = record.lobbyPinVerifier;
-      if (!verifier)
-        return {
-          error: {
-            ...safeError(
-              "server_operation_failed",
-              "Die PIN kann nicht geprüft werden.",
-            ),
-            diagnosticCode: "lobby_pin_verifier_missing",
-          },
-        };
-      const result = checkLobbyPin(
-        verifier,
-        input.lobbyPin,
-        this.tokenSalt,
-        Date.parse(this.now()),
-      );
-      if (result === "rate_limited")
-        return {
-          error: safeError(result, "Zu viele Versuche. Bitte warte kurz."),
-        };
-      if (result === "invalid_lobby_pin") {
-        await this.persist(record);
-        return { error: safeError(result, "Die Spiel-PIN stimmt nicht.") };
-      }
-    }
+    const pinError = await this.validateLobbyPin(record, input.lobbyPin);
+    if (pinError) return { error: pinError };
     if (
       record.sessions.some(
         (session) => session.side === tokenRecord.allowedSide,
@@ -3197,65 +3212,6 @@ export class MultiplayerService {
     });
   }
 
-  async setLobbyRulesFormat(input: {
-    matchId: string;
-    side: Side;
-    sessionToken: string;
-    rulesFormatId: RulesFormatId;
-  }): Promise<LobbyActionResult> {
-    if (containsSeed(input)) return { ok: false, error: new MatchSeedError() };
-    return this.withMatchLock(input.matchId, async () => {
-      const record = await this.mustLoad(input.matchId, {
-        includeStateSnapshots: false,
-      });
-      if (!record)
-        return {
-          ok: false,
-          error: safeError("not_found", "Dieses Match ist nicht verfügbar."),
-        };
-      const session = this.authenticate(record, input.side, input.sessionToken);
-      if (!session)
-        return {
-          ok: false,
-          error: safeError("unauthorized", "Die Session ist nicht gültig."),
-        };
-      if (playerSlotForSession(record, session) !== "player_a")
-        return {
-          ok: false,
-          error: safeError(
-            "host_required",
-            "Nur der Host darf das Regelformat ändern.",
-          ),
-        };
-      if (
-        record.gameState ||
-        !record.startLobby ||
-        !["pending", "ready_check", "countdown"].includes(record.match.status)
-      )
-        return {
-          ok: false,
-          error: safeError(
-            "lobby_not_available",
-            "Das Regelformat ist nach dem Spielstart festgelegt.",
-          ),
-        };
-      if (!isRulesFormatId(input.rulesFormatId))
-        return {
-          ok: false,
-          error: safeError("bad_request", "Das Regelformat ist ungültig."),
-        };
-      record.match.settings.rulesFormatId = input.rulesFormatId;
-      record.startLobby.rulesFormatId = input.rulesFormatId;
-      record.startLobby.hostReady = false;
-      record.startLobby.joinerReady = false;
-      this.clearCountdown(record);
-      record.match.matchVersion += 1;
-      record.match.updatedAt = this.now();
-      await this.persist(record);
-      return this.lobbyResultFor(record, input.side);
-    });
-  }
-
   async setLobbyReady(input: {
     matchId: string;
     side: Side;
@@ -3298,12 +3254,13 @@ export class MultiplayerService {
       if (input.ready) {
         const player = playerSlotForSession(record, session);
         const pair = record.privateDeckSnapshots?.participants?.[player];
-        const format = record.startLobby.rulesFormatId,
+        const format = record.match.settings.rulesFormatId,
           pool = record.startLobby.cardPool;
         if (
           !pair ||
-          !snapshotLegalForFormat(pair.runner, format, pool) ||
-          !snapshotLegalForFormat(pair.corp, format, pool)
+          format !== record.startLobby.rulesFormatId ||
+          !validLobbySnapshot(pair.runner, format, pool) ||
+          !validLobbySnapshot(pair.corp, format, pool)
         )
           return {
             ok: false,
@@ -3312,8 +3269,6 @@ export class MultiplayerService {
               "Die Decks erfüllen das gewählte Regelformat nicht.",
             ),
           };
-        pair.runner = rebindSnapshotFormat(pair.runner, format, pool);
-        pair.corp = rebindSnapshotFormat(pair.corp, format, pool);
       }
       this.setReadyFlagForSession(record, session, input.ready);
       if (!input.ready) this.clearCountdown(record);
@@ -5084,6 +5039,16 @@ export class MultiplayerService {
           status,
           matchMode: record.match.mode,
           matchFormat: record.match.settings.matchFormat,
+          ...(status === "open" ? {
+            lobbyRules: {
+              rulesFormatId: record.match.settings.rulesFormatId,
+              traceRulesProfile: normalizeTraceRulesProfile(record.match.settings.traceRulesProfile),
+              agendaPointsToWin: record.match.settings.agendaPointsToWin,
+              playerClock: normalizePlayerClockConfig(record.match.settings.playerClock),
+              ...(record.countdownSeconds ? {countdownSeconds: record.countdownSeconds} : {}),
+              preselectedDecks: Boolean(record.preselectedDecks || record.hasGameState),
+            },
+          } : {}),
           cardPool: record.match.settings.cardPool ?? "originalset",
           createdAt: record.match.createdAt,
           updatedAt: record.match.updatedAt,
@@ -6721,7 +6686,7 @@ export class MultiplayerService {
         hasParticipantSession &&
         Boolean(
           decks?.runner &&
-          snapshotLegalForFormat(
+          validLobbySnapshot(
             decks.runner,
             lobby.rulesFormatId,
             lobby.cardPool,
@@ -6731,7 +6696,7 @@ export class MultiplayerService {
         hasParticipantSession &&
         Boolean(
           decks?.corp &&
-          snapshotLegalForFormat(
+          validLobbySnapshot(
             decks.corp,
             lobby.rulesFormatId,
             lobby.cardPool,
@@ -8100,6 +8065,8 @@ export type PublicMatchListCandidate = Pick<
   StoredMatch,
   "match" | "sessions" | "tokens" | "resultSnapshot"
 > & {
+  countdownSeconds?: 3 | 5 | 10;
+  preselectedDecks?: boolean;
   hasGameState: boolean;
   winner?: NonNullable<GameState["winner"]>;
 };
@@ -8108,6 +8075,12 @@ function publicMatchListCandidateFor(
   record: StoredMatch,
 ): PublicMatchListCandidate {
   return {
+    ...(record.startLobby
+      ? {
+          countdownSeconds: record.startLobby.countdownSeconds,
+          preselectedDecks: Boolean(record.startLobby.preselectedDecks),
+        }
+      : {}),
     match: record.match,
     sessions: record.sessions,
     tokens: record.tokens,

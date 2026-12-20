@@ -210,6 +210,7 @@ export function ActiveMatchTopbar({
             <button
               className="button"
               onClick={onReconnect}
+              data-manual-reconnect
               disabled={!canReconnect}
               title={t("reconnect")}
               type="button"

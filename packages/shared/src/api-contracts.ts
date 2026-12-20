@@ -34,6 +34,14 @@ export type ApiMatchMode =
 export type ApiPublicMatchStatus = "open" | "active" | "finished";
 
 export type ApiPublicMatchListEntry = {
+  lobbyRules?: {
+    rulesFormatId: import("./rules-format").RulesFormatId;
+    playerClock: ApiPlayerClockConfig;
+    traceRulesProfile: TraceRulesProfile;
+    agendaPointsToWin: number;
+    countdownSeconds?: 3 | 5 | 10;
+    preselectedDecks: boolean;
+  };
   lobbyOptions?: import("./lobby-options").LobbyOptions;
   matchId: string;
   status: ApiPublicMatchStatus;

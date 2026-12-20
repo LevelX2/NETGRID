@@ -342,7 +342,29 @@ test("Gewählte Standarddecks funktionieren beim Erstellen und Beitreten", async
   const joinUrl = await createHumanVsHumanLobby(page);
   const joinContext = await browser.newContext();
   try {
-    await joinHumanVsHumanLobby(await joinContext.newPage(), joinUrl);
+    const guest = await joinContext.newPage();
+    await guest.route("**/api/decks/library", (route) =>
+      route.fulfill({ json: { decks: [personalDeck] } }),
+    );
+    await guest.goto(joinUrl);
+    await expect(guest.getByTestId("join-eligible")).toBeVisible();
+    const runner = guest.locator(
+      ".joinConsole .deckSlotSelect.runner .deckSlotTrigger",
+    );
+    await runner.click();
+    await guest
+      .locator(`[data-deck-value="local:${personalDeck.deckId}"]`)
+      .click();
+    await runner.click();
+    await expect(
+      guest
+        .locator(
+          '.deckSlotMenu:popover-open [data-deck-value^="standard_"]:enabled',
+        )
+        .first(),
+    ).toBeInViewport();
+    await guest.keyboard.press("Escape");
+    await joinHumanVsHumanLobby(guest, joinUrl);
     await expect(page.getByTestId("start-lobby")).toBeVisible();
   } finally {
     await joinContext.close();
@@ -396,9 +418,15 @@ test("Spielstart zeigt den Account kompakt und erklärt die Startseiten der KI-S
     page.locator('.matchStartSettings option[value="hard"]'),
   ).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Beitreten", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Beitreten", exact: true }),
+  ).toHaveCount(0);
+  await page
+    .getByRole("button", { name: de.AppShell.navigation.games, exact: true })
+    .click();
+  await page.getByTestId("join-by-link").click();
   await expect(page.getByTestId("join-link-input")).toBeVisible();
-  await expect(accountName).toHaveText(displayName);
+  await expect(page.locator(".joinConsole .deckSlotTrigger")).toHaveCount(0);
 });
 
 test("Deckfilter und Liste bleiben am Formularrand bedienbar", async ({

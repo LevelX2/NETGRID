@@ -65,6 +65,17 @@ function screen(props: Partial<Props>, locale: keyof typeof messages = "de") {
   );
 }
 describe("start screen", () => {
+  it("offers manual recovery in both offline lobby layouts", () => {
+    const lobbyProps = { ...lobby, onReconnect: noop };
+    for (const entryTab of ["play", "games"] as const) {
+      expect(screen({ entryTab, lobbyProps, connection: "offline" })).toContain(
+        'data-testid="lobby-reconnect"',
+      );
+      expect(
+        screen({ entryTab, lobbyProps, connection: "online" }),
+      ).not.toContain('data-testid="lobby-reconnect"');
+    }
+  });
   it("shows the current build and aligns navigation with the measured header", () => {
     const html = screen({});
     expect(html).toContain(NETGRID_APP_STATUS_LABEL);
@@ -124,40 +135,52 @@ describe("start screen", () => {
       connected: true,
       connectionQuality: "online" as const,
     };
-    const joined = screen({
-      entryTab: "games",
-      lobbyProps: {
-        ...lobby,
-        lobby: {
-          ...lobby.lobby,
-          matchStatus: "ready_check",
-          opponentStatus: {
-            side: "runner",
-            displayName: "Ada",
-            connected: true,
+    const joinedLobby: NonNullable<Props["lobbyProps"]> = {
+      ...lobby,
+      lobby: {
+        ...lobby.lobby,
+        matchStatus: "ready_check",
+        opponentStatus: {
+          side: "runner",
+          displayName: "Ada",
+          connected: true,
+        },
+        startLobby: {
+          hostReady: false,
+          joinerReady: false,
+          participants: {
+            player_a: { ...participant, displayName: "Host", side: "corp" },
+            player_b: { ...participant, displayName: "Ada", side: "runner" },
           },
-          startLobby: {
-            hostReady: false,
-            joinerReady: false,
-            participants: {
-              player_a: { ...participant, displayName: "Host", side: "corp" },
-              player_b: { ...participant, displayName: "Ada", side: "runner" },
-            },
-            sideAssignment: {
-              runnerPlayer: "player_b",
-              corpPlayer: "player_a",
-            },
-            matchFormat: "rules_match",
-            countdownSeconds: 3,
-            cardPool: "originalset",
-            rulesFormatId: "revised_constructed",
-            chatMessages: [],
-            agendaPointsToWin: 7,
-            traceRulesProfile: "modern_open",
+          sideAssignment: {
+            runnerPlayer: "player_b",
+            corpPlayer: "player_a",
           },
+          matchFormat: "rules_match",
+          countdownSeconds: 3,
+          cardPool: "originalset",
+          rulesFormatId: "revised_constructed",
+          chatMessages: [],
+          agendaPointsToWin: 7,
+          traceRulesProfile: "modern_open",
         },
       },
-    });
+    };
+    for (const matchStatus of [
+      "pending",
+      "ready_check",
+      "countdown",
+    ] as const) {
+      const html = screen({
+        lobbyProps: {
+          ...joinedLobby,
+          lobby: { ...joinedLobby.lobby, matchStatus },
+        },
+      });
+      expect(html).toContain("Regelformat · Revised Constructed");
+      expect(html).not.toContain('<select aria-label="Regelformat"');
+    }
+    const joined = screen({ entryTab: "games", lobbyProps: joinedLobby });
     expect(joined).toContain("Ada ist beigetreten");
     expect(joined).toContain("games-visible");
     expect(

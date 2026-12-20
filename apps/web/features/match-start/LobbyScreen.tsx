@@ -4,12 +4,7 @@ import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { StartLobbyPanel } from "./StartLobbyPanel";
 export type LobbyScreenProps = Omit<
   ComponentProps<typeof StartLobbyPanel>,
-  | "onRulesFormat"
-  | "onReady"
-  | "onCancel"
-  | "onSendChat"
-  | "chatText"
-  | "onChatText"
+  "onReady" | "onCancel" | "onSendChat" | "chatText" | "onChatText"
 > & { joinVolume?: number; send: (type: string, payload: unknown) => boolean };
 
 export function lobbyActions(
@@ -18,15 +13,13 @@ export function lobbyActions(
   clearChat: () => void,
 ): Pick<
   ComponentProps<typeof StartLobbyPanel>,
-  "onSendChat" | "onRulesFormat" | "onReady" | "onCancel"
+  "onSendChat" | "onReady" | "onCancel"
 > {
   return {
     onSendChat() {
       const text = chatText.trim();
       if (text && send("send_lobby_chat", { text })) clearChat();
     },
-    onRulesFormat: (rulesFormatId) =>
-      send("set_lobby_rules_format", { rulesFormatId }),
     onReady: (ready) => send("set_ready", { ready }),
     onCancel: () => send("cancel_countdown", {}),
   };
@@ -41,7 +34,7 @@ export function LobbyScreen({
   useEffect(() => {
     if (
       previous.current === "pending" &&
-      status === "ready_check" &&
+      (status === "ready_check" || status === "countdown") &&
       joinVolume > 0
     )
       playLobbyJoined(joinVolume);

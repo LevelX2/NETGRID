@@ -18,6 +18,7 @@ export type MatchTransportNoticeKey =
   | "serverOffline";
 
 export type MatchTransportConnection = {
+  canRetry(): boolean;
   isJoined(): boolean;
   observeView(view: ApiLobbyPayload | ApiSidePayload): void;
   send(type: string, payload: unknown): boolean;
@@ -66,6 +67,8 @@ export function openMatchConnection(
     return undefined;
   }
   let disposed = false;
+  let interrupted = false;
+  let replaced = false;
   let joined = false;
   let settled = false;
   let pendingAction: PendingAction | undefined;
@@ -180,6 +183,7 @@ export function openMatchConnection(
   };
   socket.onclose = (event) => {
     if (disposed) return;
+    interrupted = !replaced && event?.code !== 4000 && event?.code !== 4001;
     if (
       event?.code === 4001 &&
       document.documentElement.dataset.netgridAccountRequired === "true"
@@ -193,6 +197,7 @@ export function openMatchConnection(
   };
   socket.onerror = () => {
     if (disposed) return;
+    interrupted = !replaced;
     fail();
     disposed = true;
     socket.close();
@@ -200,6 +205,11 @@ export function openMatchConnection(
   socket.onmessage = (event) => {
     if (disposed) return;
     let message = JSON.parse(event.data as string) as ApiServerWireMessage;
+    if (
+      message.type === "error" &&
+      message.payload.code === "reconnected_elsewhere"
+    )
+      replaced = true;
     if (message.type === "match_chat") {
       if (
         joined &&
@@ -309,6 +319,7 @@ export function openMatchConnection(
     return true;
   };
   return {
+    canRetry: () => interrupted,
     isJoined,
     observeView: acceptSnapshot,
     send,

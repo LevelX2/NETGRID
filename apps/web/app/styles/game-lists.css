@@ -293,6 +293,16 @@
   text-align: right;
 }
 
+.publicGameRules {
+  margin: 4px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.compact .publicGameRules {
+  margin: 0;
+  flex: none;
+}
 .publicGameCard.compact {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;

@@ -44,6 +44,11 @@ Tags und den Runner-Zug. Menümusik ist außerhalb des Spielfelds direkt hörbar
 „Im Hintergrund stummschalten“ setzt die Ausgänge bei verborgenem Dokument
 oder fehlendem Fensterfokus auf null. Bei Rückkehr gelten die aktuellen Pegel.
 Menümusik bleibt in ausgeblendeten Tabs unabhängig von dieser Wahl stumm.
+Beim Wechsel vom Warten zur Startbereitschaft hört der Gastgeber einmal
+zwei aufsteigende Tonpaare. Der zweite Ruf endet höher und länger. Das
+Signal nutzt den Regler „Beitritt, Spielbeginn, Züge und Ergebnis“ und
+respektiert die Stummschalter.
+Ein Tabwechsel oder eine Wiederverbindung in derselben Phase bleibt stumm.
 
 ### KI bei Spielstart
 

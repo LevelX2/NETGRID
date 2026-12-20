@@ -1282,6 +1282,8 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     const rows = this.db
       .prepare(
         `SELECT json_extract(m.record_json, '$.match') AS matchJson,
+                json_extract(m.record_json, '$.startLobby.countdownSeconds') AS countdownSeconds,
+                json_extract(m.record_json, '$.startLobby.preselectedDecks') AS preselectedDecks,
                 json_extract(m.record_json, '$.sessions') AS sessionsJson,
                 json_extract(m.record_json, '$.tokens') AS tokensJson,
                 json_extract(m.record_json, '$.resultSnapshot') AS resultJson,
@@ -1297,6 +1299,8 @@ export class SqliteMatchStorage implements MultiplayerStorage {
       )
       .all() as Array<{
         matchJson: string;
+        countdownSeconds: 3 | 5 | 10 | null;
+        preselectedDecks: number | null;
         sessionsJson: string;
         tokensJson: string;
         resultJson: string | null;
@@ -1328,6 +1332,8 @@ export class SqliteMatchStorage implements MultiplayerStorage {
       validateStoredMatchCardPool(match.matchId, match.settings?.cardPool);
       return {
         match,
+        ...(row.countdownSeconds !== null ? { countdownSeconds: row.countdownSeconds } : {}),
+        preselectedDecks: Boolean(row.preselectedDecks),
         sessions: JSON.parse(row.sessionsJson) as StoredMatch["sessions"],
         tokens: JSON.parse(row.tokensJson) as StoredMatch["tokens"],
         hasGameState: Boolean(row.hasGameState),

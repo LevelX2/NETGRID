@@ -217,6 +217,7 @@ import {
 
 import { userErrorMessageKey } from "../i18n/presentation";
 import {
+  audioContext,
   playActionCueSound,
   playMatchStartJingle,
   playResultSound,
@@ -494,6 +495,8 @@ function GamePage({
     aiDeckPolicy,
     joinCardPool,
     joinRulesFormat,
+    joinPreselectedDecks,
+    joinInfoError,
     selectStartTab,
     updatePlayMode,
     updateJoinLinkInput,
@@ -1380,7 +1383,7 @@ function GamePage({
     joinCardPool !== undefined &&
     (joinLobbyOptions?.access !== "pin" || isLobbyPin(joinPin)) &&
     joinRulesFormat !== undefined &&
-    secondaryDecksEligible &&
+    (joinPreselectedDecks || secondaryDecksEligible) &&
     joinMatchIdTrimmed.length > 0 &&
     (joinTokenTrimmed.length > 0 || canJoinViaOpenLan);
   const standardDeckTablePreview =
@@ -2250,6 +2253,7 @@ function GamePage({
       joinMatchIdTrimmed,
       joinTokenTrimmed,
       canJoinViaOpenLan,
+      preselectedDecks: joinPreselectedDecks,
       ...(joinLobbyOptions?.access === "pin"
         ? { lobbyPin: joinPin, clearPin: () => setJoinPin("") }
         : {}),
@@ -2350,8 +2354,9 @@ function GamePage({
     });
   }
 
-  const selectOpenLanMatch = (entry: PublicMatchEntry) => {
+  const selectOpenLanMatch = (entry: PublicMatchEntry, verifiedPin?: string) => {
     if (entry.status !== "open" || session) return;
+    setJoinPin(verifiedPin ?? "", entry.matchId);
     setEntryTab("play");
     selectStartTab("join");
     setJoinMatchId(entry.matchId);
@@ -3161,6 +3166,7 @@ function GamePage({
                 onDiscardLocal: leaveMatch,
                 onReturnToSetup: returnToSetupFromLobby,
                 onCopyJoinLink: copyJoinLink,
+                ...(session.reconnectToken ? { onReconnect: reconnect } : {}),
               }
             : null
         }
@@ -3257,7 +3263,16 @@ function GamePage({
                   onSelectedRunnerLocalDeckId={setSelectedRunnerLocalDeckId}
                   onSelectedCorpLocalDeckId={setSelectedCorpLocalDeckId}
                   onReloadStandardDeckCatalog={reloadStandardDeckCatalog}
-                  onCreateMatch={createMatch}
+                  onCreateMatch={() => {
+                    if (
+                      isHumanVsHuman &&
+                      audioEnabled &&
+                      audioVolume > 0 &&
+                      audioMix.music > 0
+                    )
+                      audioContext();
+                    void createMatch();
+                  }}
                   onHumanSideSelection={setHumanSideSelection}
                   onCountdownSeconds={setCountdownSeconds}
                   onIsPublic={setIsPublic}
@@ -3289,7 +3304,15 @@ function GamePage({
               }
               join={
                 <MatchJoinConsole
+                  key={accountSession.account?.accountId}
                   {...participantProps}
+                  cardPool={joinCardPool}
+                  preselectedDecks={joinPreselectedDecks}
+                  loadingFormats={formatComparison.loading}
+                  joinInfoError={joinInfoError}
+                  localizedUserError={localizedUserError}
+                  catalogState={standardDeckCatalogState}
+                  onReloadCatalog={reloadStandardDeckCatalog}
                   entryPending={matchEntryPending?.kind ?? null}
                   rulesFormatId={selectionRulesFormat}
                   joinMatchIdTrimmed={joinMatchIdTrimmed}
@@ -3312,7 +3335,13 @@ function GamePage({
           games: (
             <PublicGamesPanel
               {...publicGamesPanelProps}
+              key={accountSession.account?.accountId}
               canJoinOpen={!session && !practice}
+              onJoinLink={() => {
+                updateJoinLinkInput("");
+                setEntryTab("play");
+                selectStartTab("join");
+              }}
             />
           ),
           catalog: (

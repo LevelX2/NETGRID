@@ -216,6 +216,10 @@
   border-bottom: 1px solid var(--line);
 }
 
+.setupPanel > .tabs > .tab:only-child {
+  grid-column: 1 / -1;
+}
+
 .tabs.threeTabs {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -1023,6 +1027,15 @@
   padding: 0 12px;
 }
 
+.joinPinCheck {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+.joinPinCheck .error {
+  flex-basis: 100%;
+}
 .joinConsole {
   grid-template-columns: 1fr;
 }

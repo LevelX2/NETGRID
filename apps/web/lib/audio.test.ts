@@ -75,6 +75,33 @@ describe("action sound playback", () => {
     expect(context.gains[0]?.gain.initial).toBe(0.5);
   });
 
+  it("signals a lobby join with two rising calls and respects mute and volume", async () => {
+    vi.resetModules();
+    const context = testAudioContext();
+    vi.stubGlobal("window", { AudioContext: context.AudioContext });
+    const { playLobbyJoined } = await import("./audio");
+    playLobbyJoined(0);
+    expect(context.oscillators).toHaveLength(0);
+    playLobbyJoined(1);
+    const notes = context.oscillators.filter((note) => note.type === "sine");
+    expect(notes).toHaveLength(4);
+    expect(notes[1]!.frequency.initial).toBeGreaterThan(
+      notes[0]!.frequency.initial!,
+    );
+    expect(notes[2]!.startedAt).toBeGreaterThan(notes[1]!.startedAt! + 0.4);
+    expect(notes[3]!.frequency.initial).toBeGreaterThan(
+      notes[1]!.frequency.initial!,
+    );
+    const peaks = () =>
+      context.gains.flatMap((gain) =>
+        gain.gain.ramps.slice(0, 1).map((ramp) => ramp.value),
+      );
+    const loud = peaks();
+    expect(Math.max(...loud)).toBeGreaterThan(0.1);
+    playLobbyJoined(0.5);
+    expect(peaks().slice(loud.length)).toEqual(loud.map((peak) => peak / 2));
+  });
+
   it("plays advancement as a damped contact with a warm, overlapping major third", async () => {
     vi.resetModules();
     const context = testAudioContext();

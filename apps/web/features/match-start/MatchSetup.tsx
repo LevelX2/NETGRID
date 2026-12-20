@@ -42,14 +42,16 @@ export function MatchSetup({
   return (
     <section className="setupPanel">
       {latest}
-      <div className={`tabs ${hasRecoveryStartTab ? "threeTabs" : ""}`}>
+      <div
+        className={`tabs ${hasRecoveryStartTab && mode === "join" ? "threeTabs" : ""}`}
+      >
         <button
           className={`tab ${activeStartTab === "host" ? "active" : ""}`}
           onClick={() => selectStartTab("host")}
         >
           {gameT("createMatch")}
         </button>
-        {!practice && (
+        {!practice && mode === "join" && (
           <button
             className={`tab ${activeStartTab === "join" ? "active" : ""}`}
             onClick={() => selectStartTab("join")}
