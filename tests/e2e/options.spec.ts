@@ -1,0 +1,218 @@
+import { expect, test, type Page } from "@playwright/test";
+import {
+  createHumanVsAiGame,
+  openApp,
+  waitForMatchStartPreferences,
+} from "./helpers/match-flow";
+import {
+  AUDIO_STORAGE_KEY,
+  BACKGROUND_MUTE_STORAGE_KEY,
+  ACTION_CUE_POSITION_STORAGE_KEY,
+  MATCH_START_SETTINGS_STORAGE_KEY,
+} from "../../apps/web/lib/storage-keys";
+import { DEFAULT_CUE_POSITION } from "../../apps/web/features/actions/cue-position";
+
+async function openOptions(page: Page) {
+  await page.getByRole("button", { name: "Optionen", exact: true }).click();
+  await expect(page.getByRole("tabpanel")).toBeVisible();
+}
+const stored = (page: Page, key: string) =>
+  page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "null"), key);
+
+test("Die Optionen trennen Spielablauf, Spielfeld, Karten, Audio und Diagnose", async ({
+  page,
+}) => {
+  await openApp(page);
+  for (const id of ["human-vs-ai", "ai-vs-ai"]) {
+    await page.getByTestId("play-mode-" + id).click();
+    await expect(
+      page.locator(
+        '.matchStartConsole option[value="easy"],.matchStartConsole option[value="hard"]',
+      ),
+    ).toHaveCount(0);
+  }
+  await expect
+    .poll(() => stored(page, MATCH_START_SETTINGS_STORAGE_KEY))
+    .toMatchObject({ runnerDifficulty: "hard", corpDifficulty: "hard" });
+  await openOptions(page);
+  const tabs = page.locator(".optionsTabs").getByRole("tab");
+  await expect(tabs).toHaveText([
+    "Spielablauf",
+    "Darstellung",
+    "Karten",
+    "Audio",
+    "System",
+  ]);
+  const area = page.getByRole("tabpanel");
+  const cues = area.getByRole("checkbox", { name: "Hinweise anzeigen" });
+  await cues.uncheck();
+  await expect(area.getByRole("combobox")).toBeDisabled();
+  await expect(
+    area.getByRole("slider", { name: "Meldungsposition" }),
+  ).toBeDisabled();
+  await cues.check();
+  await area.getByRole("combobox").selectOption("center");
+  await area
+    .getByRole("slider", { name: "Meldungsposition" })
+    .press("Shift+ArrowUp");
+  await expect
+    .poll(() => stored(page, ACTION_CUE_POSITION_STORAGE_KEY))
+    .toEqual({ kind: "custom", xPercent: 50, yPercent: 40 });
+  await area.getByRole("button", { name: "Standardposition" }).click();
+  expect(await stored(page, ACTION_CUE_POSITION_STORAGE_KEY)).toEqual(
+    DEFAULT_CUE_POSITION,
+  );
+  await tabs.first().press("ArrowRight");
+  await expect(tabs.nth(1)).toBeFocused();
+  await area.getByRole("button", { name: "Helles Farbschema" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "white");
+  await area.getByRole("button", { name: "Fest", exact: true }).click();
+  await area.getByRole("slider", { name: "ICE-Überdeckung" }).fill("33");
+  await tabs.nth(1).press("ArrowRight");
+  await area.getByTestId("card-display-text").click();
+  await area.getByTestId("card-tooltip-compact").click();
+  await area.getByRole("slider", { name: "Rig · Min." }).fill("140");
+  await expect(area.getByRole("slider", { name: "Rig · Max." })).toHaveValue(
+    "140",
+  );
+  await tabs.nth(2).press("End");
+  await expect(tabs.last()).toBeFocused();
+  await area.getByTestId("ai-detail-information-toggle").check();
+  await expect(
+    area.getByRole("heading", { name: "NETGRID-Version" }),
+  ).toBeVisible();
+  await tabs.last().press("Home");
+  await expect(tabs.first()).toBeFocused();
+  await page.reload();
+  await waitForMatchStartPreferences(page);
+  await openOptions(page);
+  await tabs.nth(1).click();
+  await expect(
+    area.getByRole("slider", { name: "ICE-Überdeckung" }),
+  ).toHaveValue("33");
+  await tabs.nth(2).click();
+  await expect(area.getByTestId("card-display-text")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(area.getByTestId("card-tooltip-compact")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(area.getByRole("slider", { name: "Rig · Min." })).toHaveValue(
+    "140",
+  );
+  await tabs.first().press("ArrowLeft");
+  await expect(area.getByTestId("ai-detail-information-toggle")).toBeChecked();
+});
+
+test("Tonspuren, Probehören, Stummschaltung und gespeicherte Pegel", async ({
+  page,
+}) => {
+  // Observe the actual Web Audio output buses in the muted test browser.
+  await page.addInitScript(() => {
+    const buses: GainNode[] = [];
+    const original = AudioContext.prototype.createGain;
+    AudioContext.prototype.createGain = function () {
+      const node = original.call(this);
+      const connect = node.connect.bind(node);
+      node.connect = new Proxy(connect, {
+        apply(target, receiver, args) {
+          if (args[0] === node.context.destination) buses.push(node);
+          return Reflect.apply(target, receiver, args);
+        },
+      });
+      return node;
+    };
+    Object.defineProperty(window, "optionGains", {
+      get: () =>
+        buses
+          .map((node) => Math.round(node.gain.value * 1000))
+          .sort((a, b) => a - b),
+    });
+  });
+  const gains = () =>
+    page.evaluate(
+      () => (window as Window & { optionGains?: number[] }).optionGains,
+    );
+  await openApp(page);
+  await openOptions(page);
+  const audio = page.getByRole("tab", { name: "Audio", exact: true });
+  await audio.click();
+  const area = page.getByRole("tabpanel");
+  const sliders = area.getByRole("slider");
+  const mute = area.getByRole("checkbox", { name: "Alles stummschalten" });
+  const background = area.getByRole("checkbox", {
+    name: "Im Hintergrund stummschalten",
+  });
+  await expect(sliders).toHaveCount(5);
+  for (const [i, value] of [50, 20, 30, 40, 70].entries())
+    await sliders.nth(i).fill(String(value));
+  const previews = area.locator(".previewAudio");
+  for (const button of await previews.all()) await button.click();
+  await expect.poll(gains).toEqual([100, 150, 200, 350]);
+  await sliders.first().fill("100");
+  await expect.poll(gains).toEqual([200, 300, 400, 700]);
+  await sliders.nth(2).press("Home");
+  await expect(previews.first()).toBeDisabled();
+  await expect.poll(gains).toEqual([0, 200, 400, 700]);
+  await background.check();
+  await page.evaluate(() => {
+    Object.defineProperty(document, "hidden", {
+      value: true,
+      configurable: true,
+    });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect.poll(gains).toEqual([0, 0, 0, 0]);
+  await page.evaluate(() => {
+    Reflect.deleteProperty(document, "hidden");
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect.poll(gains).toEqual([0, 200, 400, 700]);
+  await mute.check();
+  await expect.poll(gains).toEqual([0, 0, 0, 0]);
+  await expect(previews.last()).toBeDisabled();
+  expect(await stored(page, AUDIO_STORAGE_KEY)).toEqual({
+    enabled: false,
+    volume: 1,
+    mix: { menuMusic: 0.2, actions: 0, warnings: 0.4, music: 0.7 },
+  });
+  expect(await stored(page, BACKGROUND_MUTE_STORAGE_KEY)).toBe(true);
+  await page.reload();
+  await waitForMatchStartPreferences(page);
+  await openOptions(page);
+  await audio.click();
+  await expect(mute).toBeChecked();
+  await expect(background).toBeChecked();
+  await expect(sliders.nth(2)).toHaveValue("0");
+  await mute.uncheck();
+  await area.getByRole("button", { name: "Lautstärken zurücksetzen" }).click();
+  expect(await stored(page, AUDIO_STORAGE_KEY)).toEqual({
+    enabled: true,
+    volume: 0.45,
+    mix: { menuMusic: 0.4, actions: 1, warnings: 1, music: 1 },
+  });
+  await expect(background).toBeChecked();
+});
+
+test("Im Spiel bleiben Zugang und feste Trace-Regel im System erreichbar", async ({
+  page,
+}) => {
+  await createHumanVsAiGame(page, "options-in-match", "corp");
+  await page.getByRole("button", { name: "Optionen öffnen" }).click();
+  await page.getByRole("tab", { name: "System", exact: true }).click();
+  const area = page.getByRole("tabpanel");
+  await expect(area.getByText("Trace-Regel", { exact: true })).toBeVisible();
+  await expect(
+    area.getByRole("textbox", { name: "Wiederverbindungslink" }),
+  ).toHaveJSProperty("readOnly", true);
+  await expect(area.getByRole("button", { name: "Kopieren" })).toBeEnabled();
+  await area.getByRole("button", { name: "Lokale Sitzung löschen" }).click();
+  await expect(
+    page.getByText("Lokale Sitzung löschen?", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Abbrechen", exact: true }).click();
+  await page.getByRole("button", { name: "Zurück zum aktiven Spiel" }).click();
+  await expect(page.getByTestId("active-game")).toBeVisible();
+});

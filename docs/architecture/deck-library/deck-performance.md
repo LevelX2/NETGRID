@@ -109,6 +109,70 @@ zusätzlich die Schwankungen innerhalb der Paarungen zu zeigen.
 Die einzelnen Ursachen bleiben zu untersuchen. Lokaler Bericht unter
 `docs/Berichte/DOT-004/Gegnereinfluss.html`.
 
+### Was Referenzfeld 01 über die fünf Kennzahlen zeigt
+
+Auf `e00566d3c1` (Build 12363, Normal gegen Normal) lieferten 360 Versuche
+355 gültige Partien. Fünf KI-Abbrüche waren bei der Abholung reproduzierbar.
+Die vollständigen Blöcke 2, 5, 7, 8, 9 und 10 umfassen 216 Partien. Jede
+der 36 Paarungen kommt sechsmal vor. Die 139 gültigen Partien der übrigen
+Blöcke und alle Gegenproben bleiben aus diesem Vergleich heraus.
+
+Für jeden Gegner wurden alle sechs eigenen Listen gleich oft eingesetzt.
+Eine explorative Permutationsprüfung innerhalb von eigenem Deck und Block
+(19.999 Vertauschungen, Holm-Korrektur über zehn Vergleiche) zeigte
+Gegnerunterschiede bei **Spielfluss und Wirksamkeit auf beiden Seiten**
+sowie beim **Durchsatz der Korp**. Bei Wirtschaftlichkeit, Startverteilung
+und Runner-Durchsatz blieb eine gemeinsame Verschiebung offen. Einzelne
+Paarungen können abweichen. Die Werte gelten für dieses Feld und diese KI.
+
+- Gegen Zoll oder Zunder und Salazar Toll Road gewannen die Runner jeweils
+  33 von 36 Partien. Sie benötigten 760 bzw. 506 eigene Züge. Der Spielfluss
+  lag bei 58,5 bzw. 75,3 %, die Wirksamkeit bei 3,14 bzw. 4,78.
+- Alle sechs Konzerne hatten gegen Umweg übers Archiv mehr Durchsatz und
+  Spielfluss als gegen Risk Rig und als gegen TRQ 21.
+- Shadoe Tag & Bag gewann 14 seiner 15 Siege durch Flatline. Acht davon
+  gelangen ohne den definierten Start. Tempo mit ausgebliebenen Starts
+  und Sieggründen lesen.
+
+Für weitere Vergleiche das [Referenzfeld 01](deck-lab.md#referenzfeld-01)
+zunächst unverändert und gleich besetzt lassen. Neue Gegner über gemeinsame
+Testdecks auf derselben Revision vergleichen. Zwei vollständig getrennte
+Felder erlauben keine direkte Rangfolge der Decks. Paarungsmatrizen,
+Streuung und Prüfung beim Weglassen einzelner Blöcke stehen lokal unter
+`docs/Berichte/Decklabor/referenz-01-normal/Gegnereinfluss-216.html`.
+
+### Spielpausen im Labor untersuchen
+
+Im selben Teilbestand hatten die Runner gegen Zoll oder Zunder in 23 von
+36 Partien mindestens drei vollständige eigene Züge in Folge ohne erfassten
+Fortschritt, gegen Salazar Toll Road in 8 von 36. Längere Spiele bieten
+mehr Gelegenheit für solche Serien. Als Gegenprobe wurden je Runnerliste
+und Block beide Verläufe auf die kürzere Zahl vollständiger Runner-Züge
+begrenzt. Über jeweils 432 Züge blieben 13 bzw. 8 Partien mit einer solchen
+Pause. Das ist eine beschreibende Kontrolle mit verschiedenen Seeds und
+kein Nachweis für eine bestimmte Ursache. Die regulären Kennzahlen
+verwenden weiterhin die ganzen Partien.
+
+Im Fall `b5-r4-c2` gewann Krashkurs gegen Zoll durch den leeren
+Konzernstapel. In den letzten zwölf vollständigen Runner-Zügen fehlte
+der gemessene Fortschritt. Die Messung erfasste dort 33 Wirtschaftsklicks
+und 41 Netto-Credits aus Geldquellen. Ob Abwarten sinnvoll war oder die
+KI Alternativen übersah, lässt sich aus den Zugsummen allein nicht ablesen.
+
+**Vorschlag für eine Diagnose außerhalb der Spielanzeige.** Nach dem
+Vorbild des [Entscheidungsprotokolls](https://github.com/Greenpaulo/netrunner-benchmark/blob/dev/harness/docs/DECISION_LOG.md)
+auffällige Verläufe gezielt nachspielen. Für die entscheidende Seite
+festhalten, welche Fortschrittsaktionen unmittelbar legal und bezahlbar
+waren, ob die KI sie erwog und was sie wählte. Erzwungene Folgeschritte
+getrennt zählen. Das [vollständige Spielprotokoll](../../../AGENTS.md#vollständige-spielprotokolle-für-technische-analysen)
+beider Seiten für die Analyse nutzen und den damaligen Wissensstand der
+entscheidenden Seite gesondert ausweisen. Für Vergleiche
+zweier KI-Stände die Prüfung des gemeinsamen Verlaufs aus dem
+[Korp-Training](../../runbooks/corp-paired-training.md) nutzen. Änderungen
+am Angebot von einer anderen Auswahl bei gleichem Angebot trennen.
+Wiederholungen derselben Startwerte sind Diagnosen und erhöhen die
+Stichprobe der Referenzserie nicht.
+
 ## Vergleich planen
 
 1. **Fragestellung festlegen.** Für einen Deckvergleich die Liste variieren.

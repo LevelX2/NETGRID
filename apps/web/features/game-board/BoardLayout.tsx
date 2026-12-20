@@ -3,6 +3,7 @@
 import { createContext, useContext, type RefObject } from "react";
 import { useTranslations } from "use-intl/react";
 
+import { Switch } from "../settings/Switch";
 import type { IceOverlap } from "./ice-overlap";
 
 export { usePhonePortrait as usePhoneBoard } from "../usePhonePortrait";
@@ -37,7 +38,7 @@ export function BoardLayoutSettings() {
   const t = useTranslations("Board.layout");
   return (
     <div className="handPlacementSettings">
-      <span className="settingsTitle">{t("layout")}</span>
+      <h3>{t("layout")}</h3>
       <div role="group" className="segmented" aria-label={t("layout")}>
         {([false, true] as const).map((value) => (
           <button
@@ -51,14 +52,6 @@ export function BoardLayoutSettings() {
           </button>
         ))}
       </div>
-      <label>
-        <input
-          type="checkbox"
-          checked={handInfo}
-          onChange={(e) => setHandInfo?.(e.target.checked)}
-        />{" "}
-        {t("extras")}
-      </label>
       <p className="settingsHelp">{t(phone ? "mobileActive" : "help")}</p>
       <span className="settingsTitle">{t("iceOverlap")}</span>
       <div role="group" className="segmented" aria-label={t("iceOverlap")}>
@@ -97,6 +90,11 @@ export function BoardLayoutSettings() {
           <output>{iceOverlap} %</output>
         </label>
       )}
+      <Switch
+        label={t("extras")}
+        checked={handInfo}
+        onChange={(on) => setHandInfo?.(on)}
+      />
     </div>
   );
 }

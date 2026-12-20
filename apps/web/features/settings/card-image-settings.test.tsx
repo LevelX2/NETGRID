@@ -34,7 +34,11 @@ describe("preferred card image source", () => {
         expect(html).toContain(messages.Settings.cardImages.preferredSource);
         expect(html).toContain(messages.Settings.cardImages.preferNetgrid);
         expect(html).toContain(messages.Settings.cardImages.preferPersonal);
-        expect(html).toContain(messages.Settings.cardImages.sourceHelp);
+        expect(html).toContain(
+          cardImageSourcePreference === "personal"
+            ? messages.Settings.cardImages.sourceHelp
+            : messages.Settings.cardImages.netgridHelp,
+        );
         expect(html).toContain(
           `<option value="${cardImageSourcePreference}" selected="">`,
         );

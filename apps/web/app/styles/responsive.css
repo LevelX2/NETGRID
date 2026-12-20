@@ -297,41 +297,6 @@
     width: 100%;
   }
 
-  .audioSettings {
-    grid-template-columns: 1fr;
-  }
-
-  .cardTooltipSettings,
-  .cardImageSkinSettings {
-    grid-template-columns: 1fr;
-  }
-
-  .cardTooltipModeSelector {
-    grid-template-columns: 1fr;
-  }
-
-  .cardTooltipSecondaryControls,
-  .cardImageSkinControls {
-    grid-template-columns: 1fr;
-  }
-
-  .cardSizeSliderRow {
-    grid-template-columns: 1fr;
-    justify-items: start;
-  }
-
-  .cardSizeSliderRow strong {
-    text-align: left;
-  }
-
-  .aiPacingSettings {
-    grid-template-columns: 1fr;
-  }
-
-  .settingsControlGrid {
-    grid-template-columns: 1fr;
-  }
-
   .deckSelectGrid,
   .deckSlotGrid {
     grid-template-columns: 1fr;

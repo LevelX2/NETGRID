@@ -50,19 +50,38 @@ test("Firefox imports a local IMG07 pack, keeps it after reload and removes it w
   await waitForMatchStartPreferences(page);
   async function settings() {
     await page.getByRole("button", { name: "Optionen", exact: true }).click();
-    await page.getByRole("tab", { name: "Darstellung", exact: true }).click();
+    await page.getByRole("tab", { name: "Karten", exact: true }).click();
   }
   await settings();
   const ui = page.locator(".localImagePackages");
   await expect(ui).toBeVisible();
+  await expect(ui.locator(".packageBody")).toBeHidden();
+  await ui.locator("summary").press("Enter");
+  await expect(ui.locator(".packageBody")).toBeVisible();
   uploads.length = 0;
   const zip = ui.locator('input[accept*="zip"]');
   await zip.setInputFiles(file);
+  await page.getByRole("tab", { name: "Darstellung", exact: true }).click();
+  await expect(ui).toHaveCount(0);
+  await page.getByRole("tab", { name: "Karten", exact: true }).click();
   await ui
     .getByRole("button", { name: "Importieren", exact: true })
     .click({ timeout: 45000 });
   await expect(ui).toContainText(count + " Karten ·", { timeout: 30000 });
   expect(uploads).toEqual([]);
+  await page.setViewportSize({ width: 1280, height: 1200 });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({
+    path: info.outputPath("cards-packs.png"),
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 375, height: 900 });
+  await expect(ui.getByRole("button", { name: "ZIP auswählen" })).toBeVisible();
+  expect(
+    await ui.evaluate((e) => e.scrollWidth - e.clientWidth),
+  ).toBeLessThanOrEqual(1);
+  await ui.screenshot({ path: info.outputPath("cards-packs-mobile.png") });
+  await page.setViewportSize({ width: 1280, height: 900 });
   await ui.locator("input[webkitdirectory]").setInputFiles(folder);
   await expect(
     ui.getByRole("button", { name: "Paket ersetzen" }),
@@ -92,6 +111,9 @@ test("Firefox imports a local IMG07 pack, keeps it after reload and removes it w
   await page
     .getByRole("combobox", { name: "Bevorzugte Bildquelle" })
     .selectOption("personal");
+  await expect(page.locator(".cardImageSourceControl .meta")).toContainText(
+    "Vorrang vor der Kartensprache",
+  );
   await page.reload();
   await waitForMatchStartPreferences(page);
   async function card() {
@@ -146,8 +168,9 @@ test("Firefox imports a local IMG07 pack, keeps it after reload and removes it w
     "Second",
   );
   await other.getByRole("button", { name: "Optionen", exact: true }).click();
-  await other.getByRole("tab", { name: "Darstellung", exact: true }).click();
+  await other.getByRole("tab", { name: "Karten", exact: true }).click();
   await expect(other.locator(".localImagePackages")).toBeVisible();
+  await other.locator(".localImagePackages summary").click();
   await expect(other.locator(".localImagePackages")).not.toContainText(
     count + " Karten ·",
   );
@@ -156,6 +179,7 @@ test("Firefox imports a local IMG07 pack, keeps it after reload and removes it w
   ).toHaveValue("personal");
   await other.close();
   await settings();
+  await ui.locator("summary").click();
   page.once("dialog", (dialog) => dialog.accept());
   await ui.getByRole("button", { name: "Entfernen" }).click();
   await expect(ui).not.toContainText(count + " Karten ·");

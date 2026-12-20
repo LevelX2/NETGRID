@@ -10,8 +10,50 @@ Hinweise, Ton und Mischung, KI-Tempo sowie Chronik im Spielerprofil.
 Spiel und Replay laden die zugehörigen Darstellungswerte. Gäste speichern
 weiterhin im Browser pro Origin. Ein Login übernimmt keine Browserwerte,
 da sich mehrere Spieler ein Gerät teilen können. Fensterpositionen, private
-Diagnoseoptionen und partiebezogene Auswahlen bleiben lokal. Die Sprache
-der Oberfläche folgt weiter der Sprachwahl des Webclients.
+Diagnoseoptionen, die Stummschaltung im Hintergrund und die Position der
+Aktionshinweise bleiben lokal. Die Sprache der Oberfläche folgt der
+Sprachwahl des Webclients.
+
+## Aufbau und Bedienung
+
+Startseite und laufende Partie teilen sich `OptionsPanel`. Die Oberflächensprache
+ist im Kopf erreichbar. Dort steht, wo Änderungen automatisch gespeichert werden.
+Schließen und Tabwechsel erfordern keine Übernahme und verwerfen keine Änderungen.
+Lokale Änderungen gelten direkt, Profiländerungen nach Bestätigung durch den Server.
+Die gezielten Rücksetzungen betreffen nur die Hinweisposition oder die Lautstärken.
+Ein gemeinsamer Reset könnte ungewollt automatische Spielaktionen aktivieren.
+
+| Bereich | Einstellungen und Abhängigkeiten |
+| --- | --- |
+| Spielablauf | Pflichtkarte ziehen und Zug beenden greifen nur bei eindeutiger Aktion. Abwurf bestätigen greift nach der eigenen vollständigen Auswahl. KI-Tempo, Detailgrad der Spielchronik und Aktionshinweise stehen daneben. Ohne Hinweise bleiben die zugehörigen Werte erhalten und die Regler gesperrt. |
+| Darstellung | Farbschema, Hintergrund, Kopfzeile, Handposition, Markierungen, Spielfeld, ICE-Überdeckung, Spielerleisten, Spielstandsstreifen und Aktionsfenster. Der Prozentregler erscheint nur für feste ICE-Überdeckung. |
+| Karten | Karten im Spiel und Kartenvorschau haben getrennte Modi und Sprachen. Unter der Bildquelle lässt sich die [lokale Paketverwaltung](../card-images/personal-card-image-import.md) aufklappen. Die Bildwahl folgt dem Profil, die Pakete bleiben im Browser. Set-Symbole, Vorschauverzögerung und Größen stehen hier zusammen. |
+| Audio | Gesamtlautstärke, Stummschaltung, Hintergrundverhalten, Menümusik und drei Gruppen von Spielsignalen. |
+| System | Lokale KI-Diagnose, Versionsdaten und Fehler melden. In der Partie kommen Spielzugang und die festgelegte Trace-Regel hinzu. Das Entfernen des lokalen Zugangs erfordert eine Bestätigung. |
+
+### Audio
+
+`useAudioPreferences` steuert über `lib/audio-mix.ts` die vier gemeinsamen
+Web-Audio-Ausgänge. Der Gesamtpegel multipliziert jede Gruppe einmal,
+auch bei laufenden und bereits geplanten Klängen. Die Pegelbegrenzung der
+einzelnen Quellen bleibt bestehen. 0 % schaltet die jeweilige Gruppe stumm.
+„Alles stummschalten“ bewahrt die Pegel. „Lautstärken zurücksetzen“ bewahrt
+beide Stummschalter. Die Testknöpfe verwenden vorhandene Klänge für Credits,
+Tags und den Runner-Zug. Menümusik ist außerhalb des Spielfelds direkt hörbar.
+
+„Im Hintergrund stummschalten“ setzt die Ausgänge bei verborgenem Dokument
+oder fehlendem Fensterfokus auf null. Bei Rückkehr gelten die aktuellen Pegel.
+Menümusik bleibt in ausgeblendeten Tabs unabhängig von dieser Wahl stumm.
+
+### KI bei Spielstart
+
+Für neue Partien über die Weboberfläche setzt `WEB_AI_LEVELS` die KI
+für Runner und Korp auf `hard`, auch bei älteren gespeicherten Startwerten.
+Die Stufen beeinflussen die Starthand und bei `easy` einzelne Gebote und
+geheime Entscheidungen. Eine durchgehend abgestufte Planung ist daraus
+nicht ableitbar. Die technischen Stufen für Tests, Training und Analyse
+bleiben verfügbar. „KI-Tempo“ steuert den Ablauf unabhängig von der
+Spielstärke. Die persönliche Wahl bleibt auch beim Start von KI gegen KI erhalten.
 
 ## Spielerporträt
 
@@ -51,22 +93,23 @@ Aktionen des betroffenen Bereichs gesperrt, bis der erneute Versuch gelingt.
 
 Für fehlende Einstellungen gelten folgende Vorgaben.
 
-- Ton an, Lautstärke 45 %.
+- Ton an, Gesamtlautstärke 45 %, Menümusik 40 %, Spielaktionen, Warnungen
+  und Spielsignale je 100 %. Beide Stummschalter sind aus.
 - Aktions- und automatische Effekthinweise an, schwebend, Dauer 2,5 Sekunden.
   Hinweisposition: benutzerdefiniert bei 37,56 % horizontal und 55,45 % vertikal.
 - Automatische Corp-Pflichtziehung, Abwurf und Zugende an.
-- Karten-Tooltips als Bild, Verzögerung 1 Sekunde, Größe 135 %;
-  Rig und Forts je 80 bis 115 %, übrige Kartengrößen jeweils 100 bis 100 %, Regelübersetzung aus.
+- Kartenvorschau als Bild auf Englisch, Verzögerung 1 Sekunde, Größe 135 %.
+  Rig und Forts je 80 bis 115 %, übrige Kartengrößen jeweils 100 bis 100 %.
   Hand, Archiv, Stack/Ablage, Forts, Rig und Spezialzonen haben getrennte
   Unter- und Obergrenzen von 50 bis 170 % in Schritten von 5 Prozentpunkten.
   Ein bisher gespeicherter Einzelwert gilt für beide Grenzen.
 - Kartendarstellung `placeholder`, Kartensprache Englisch, bevorzugte Bildquelle
   NETGRID (`cardImageSourcePreference: netgrid`), Setkennzeichen an,
-  Chronik einfach. Die gewählte Sprache hat bei der Bildauswahl Vorrang;
+  Spielchronik „Kurz“. Die gewählte Sprache hat bei der Bildauswahl Vorrang;
   fehlende Fassungen verwenden die andere Quelle beziehungsweise Englisch.
 - Dunkles Farbschema, fixierte Kopfleiste und Cyberspace-Hintergrund an.
-- Ressourcenleiste automatisch, Aktionspanel angedockt,
-  Hervorhebung aufgedeckter Karten an.
+- Spielstandsstreifen und ICE-Überdeckung automatisch, Aktionsfenster angedockt,
+  Hervorhebung spielbarer Handkarten und aufgedeckter Karten an.
 - Die voreingestellte „Spielmatte“ zeigt die Forts
   nebeneinander und dreht ICE-Bilder um 90° nach links. Die Einstellung
   gilt auch im Replay. „Spielerleisten oben und unten“ ist am Desktop
@@ -88,17 +131,17 @@ den Einstellungshooks. Gemeinsame Darstellungsdefaults liegen in
 `apps/web/features/settings/settings-model.ts`; Replay und Kartenkontexte
 verwenden dieselben Vorgaben. Die Browserwerte werden pro Origin gespeichert.
 
-Die Kartengröße „Archive“ steuert den gesamten Archivbereich einschließlich
+Die Kartengröße „Archiv“ steuert den gesamten Archivbereich einschließlich
 abgelegter Karten, ICE-Karten und leerer Root-/ICE-Platzhalter. Das gilt für
 beide Spielerseiten im aktiven Spiel und im Replay. Die übrigen Serverbereiche
-verwenden für Root und ICE weiterhin „Spielfeld/Remotes“.
+verwenden für Root und ICE weiterhin „Forts außer Archiv“.
 
 Die Kartengröße „Rig“ steuert installierte Runnerkarten einschließlich ihrer
 gehosteten Karten in beiden Spielersichten und im Replay. „Stack/Heap“
 verändert diese Karten nicht; die Größenregler bleiben voneinander unabhängig.
 
-„Tooltip-Karte“ gilt für Karten am Spielbrett, in der Chronik und in den
-Deckansichten. Bild-Tooltips skalieren bis 170 Prozent; die verfügbare
+Die Größe „Vorschau“ gilt für Karten am Spielbrett, in der Chronik und in den
+Deckansichten. Bild-Tooltips skalieren bis 170 Prozent. Die verfügbare
 Bildschirmbreite begrenzt ihre Größe, ohne eine zusätzliche feste Pixelgrenze.
 
 „Kopfzeile fixieren“ steuert die Kopfzeile. Ein sichtbarer Spielstandsstreifen
