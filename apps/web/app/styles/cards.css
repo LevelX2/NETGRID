@@ -739,6 +739,43 @@
   display: none;
 }
 
+.card[data-reserve-card]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(45deg, #ffcb7029 0 1px, transparent 1px 8px),
+    linear-gradient(#10172038, #10172070);
+  mask-image: linear-gradient(transparent 9%, black 22%);
+}
+
+.card[data-reserve-card] .cardBadgeFlow {
+  justify-content: center;
+  transform-origin: top center;
+}
+
+.sparePartBadge {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  aspect-ratio: 1;
+  background: #ffcb70;
+  color: #141c25;
+  clip-path: polygon(50% 0, 96% 24%, 96% 76%, 50% 100%, 4% 76%, 4% 24%);
+}
+
+.withImage .sparePartBadge {
+  width: clamp(24px, 38cqi, 60px);
+}
+
+.sparePartBadge svg {
+  width: 72%;
+  height: 72%;
+}
+
 .card.unrezzedInstalled {
   position: relative;
   isolation: isolate;

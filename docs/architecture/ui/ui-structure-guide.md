@@ -404,6 +404,12 @@ gilt weiterhin die Obergrenze von zwei Handreihen.
 
 ## Spielerleisten
 
+Das Decksymbol neben dem Porträt zeigt bei Maus- oder Tastaturfokus den
+zugewiesenen Namen aus `PlayerView.deckMetadata.own.deckName`. Das gilt
+auch nach einer Zufallsauswahl. `OpponentPanel` zeigt den Namen aus
+`opponent.deckName` nur für KI-Gegner. Bei einem menschlichen Gegenüber
+oder fehlenden Metadaten bleibt das Symbol ohne Namenshinweis.
+
 Die Einstellung `handInfo` aktiviert im Spiel aus Spielerperspektive
 die gegnerische Leiste unter der Kopfzeile und die eigene am unteren
 Fensterrand. Eine fixierte Hand liegt direkt darüber. Die Handkartenzahl
@@ -546,7 +552,11 @@ Spezialzonenstreifen zieht nur tatsächlich zugeordnete Teile ab. Offene ICE-Ers
 stehen unter der bekannten Quelle im Fort oder im Punktebereich. Fehlende
 oder verdeckte Quellen führen zu keiner sichtbaren Zuordnung. Alle Teile bleiben
 inaktiv in `setAside`, zählen weder im Rig noch für MU und behalten ihre
-angebotenen Aktionen und Kartenvorschau. Beim Bereitstellen zeigt die
+angebotenen Aktionen und Kartenvorschau. `CardView` kennzeichnet bekannte
+Karten mit `programReserve` oder `iceReserve` durch eine feine Schraffur
+und ein Zahnrad im gemeinsamen `CardBadgeLayout`. Erzwungene Rückseiten
+und Vorschauen bleiben frei. Die Kennzeichnung endet mit der Bindung.
+Beim Bereitstellen zeigt die
 Menüzeile direkt das Ziel samt Kopienposition und gegebenenfalls Material.
 Tooltip und zugängliche Beschriftung enthalten die ganze Aktion.
 `reserve-trade-presentation.test.tsx`, `program-reserve-presentation.test.tsx`
