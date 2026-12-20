@@ -6092,10 +6092,27 @@ Wertungswege bleiben außerhalb seiner Aussage.
 Bei einem bekannten Entwicklungsbonus vergleicht der Runner vor dem Run
 und beim Zugriff dieselben Wertungsschwellen. Die Engine berechnet die
 möglichen Entwicklungsmarker nach einer normalen Agenda-Installation für
-jede bekannte Kombination. Die KI gewichtet verhinderte Sofortsiege am
+jede bekannte Kombination. Nach jeder angenommenen Entfernung zählt die
+Engine die verbliebenen aktiven Kopien je Kartendefinition neu. Ein
+zusätzlicher Rez vor der Grundaktion kann alle gewählten Zusatzmarker
+verteuern. Umgekehrt kann der Trash einer einzelnen Kopie der Korp mehr
+bezahlbare Marker ermöglichen. Die KI gewichtet verhinderte Sofortsiege am
 höchsten, danach andere beobachtete Wertungsschwellen. Bei gleichem Nutzen
 entscheidet der geringere Preis. Das gilt auch vor der Matchpoint-Phase.
 Unbekannte Karten in HQ und im Fort bleiben offen.
+
+Beim Zugriff auf eine Karte aus HQ oder F&E bewertet die KI zusätzliche
+Entwicklungsmarker durch `normalAdvanceReward` als künftige Wertungsgefahr.
+Dasselbe gilt bei der Runplanung für bereits bekannte HQ-Karten. Die KI
+setzt keine Agenda in HQ voraus. Installierte Upgrades im Zentralfort
+bewertet sie getrennt von den Karten aus HQ und F&E.
+
+Der Runner berücksichtigt den tatsächlichen Trashpreis und den zusätzlichen
+Fehlbetrag gegenüber seiner gewünschten Reserve. Fehlen der Korp höchstens
+zwei Punkte zum Sieg, gewichtet er den Entwicklungsbonus höher und darf
+seine gewöhnliche Kreditreserve unterschreiten. Die Mindestreserve und
+gebundene Mittel bleiben beim Entfernen einer solchen noch nicht
+installierten Karte geschützt.
 
 Ein aktives Upgrade kann auch dann ein eigenes Runziel sein, wenn der Korp
 momentan das Geld zur Wertung fehlt. Dafür muss ein öffentlicher
@@ -6105,7 +6122,16 @@ Zugriff haben die konkrete Kombination und die Kosten eines möglichen
 Agenda-Diebstahls Vorrang.
 
 Nach Bezahlung des bekannten Wegs muss der erforderliche Trashbetrag übrig
-bleiben. Bei genau einem unbekannten ICE und vorhandener Abdeckung durch
+bleiben. Sind mehrere Quellen gemeinsam zu entfernen, kann der Nutzen
+einer einzelnen Karte zu gering sein, um den Break zu rechtfertigen.
+Der Run-Owner prüft deshalb am selben Fort, ob eine bekannte Quelle zum
+gebundenen Ziel passt und ob nach vollständiger Bezahlung des Wegs noch
+die gesamte Reserve für die Kombination verfügbar ist. Beim Zugriff
+entscheidet die aktuelle Engine-Quote über jede Entfernung. Die Diagnose
+verwendet die endgültige Zulassung des Plans. Wenn eine Aktion den Run
+beendet, meldet sie den Zugriff nicht als gesichert.
+
+Bei genau einem unbekannten ICE und vorhandener Abdeckung durch
 passende Breakertypen oder einen stabilen universellen Breaker schützt die
 KI bei einem solchen Vorhaben den höheren Betrag aus dem allgemeinen
 Risikopuffer und dem teuersten installierten Programm. Der Trashpreis kommt

@@ -1021,6 +1021,7 @@ function assessHqKnownness(
     const impact = assessRunnerAccessTrashImpactFromPlanningCard({
       planningCard: definition,
       accessed: { known: true, definitionId, rezzed: false },
+      centralZone: "hq",
       trashCost,
       runnerCredits: budget.creditsAfterPath,
       economyReserve: budget.economyReserve,

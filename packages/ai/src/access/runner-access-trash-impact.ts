@@ -79,6 +79,8 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     Partial<Pick<VisibleCard, "rezzed" | "instanceId">>;
   trashCost: number;
   dedicatedTrashCredits?: number;
+  /** Card in the central zone itself, excluding upgrades installed there. */
+  centralZone?: "hq" | "rd";
   finiteSoloGrant?: boolean;
   creditedAfterActualTrash?: number;
   runnerCredits: number;
@@ -215,9 +217,23 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
         planningCardByDefinitionId(c.definitionId)?.engine.normalAdvanceReward,
     )
   );
-  if (activeScoringSupport && !facts.impactClasses.includes("scoring_support"))
+  // Removing a central card denies future setup, not an installed bonus
+  // or a certified score. Only spend into the refill reserve near victory.
+  const prospectiveScoringSupport =
+    params.centralZone !== undefined &&
+    params.accessed.rezzed === false &&
+    reward !== undefined &&
+    reward.amount > 0;
+  const urgentScoringSupport =
+    prospectiveScoringSupport &&
+    context !== undefined &&
+    context.opponent.agendaPoints >= context.agendaPointsToWin - 2;
+  if (
+    (activeScoringSupport || prospectiveScoringSupport || params.scorePrevention) &&
+    !facts.impactClasses.includes("scoring_support")
+  )
     facts.impactClasses.push("scoring_support");
-  const protectFloor = renewableEconomy || activeToll;
+  const protectFloor = renewableEconomy || activeToll || urgentScoringSupport;
   const economyReserve = nonNegativeInteger(
     protectFloor && params.minimumCreditFloor !== undefined
       ? params.minimumCreditFloor
@@ -262,7 +278,8 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
       facts.strategicImpactRating,
       deckRecovery?.strategicImpactRating ?? 0,
       removedRedirect ? 2 : 0,
-      activeScoringSupport || deniesStoredAccess ? 3 : 0,
+      activeScoringSupport || deniesStoredAccess || urgentScoringSupport ? 3 : 0,
+      prospectiveScoringSupport ? 2 : 0,
       tagRisk ? 3 : activeToll ? 2 : toll || limit || loss ? 1 : 0,
     ) * 400;
   const hazardImpactValue = facts.damageOrTags ? 900 : 0;
@@ -362,7 +379,12 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     uncertaintyPenalty -
     opportunityCost -
     liquidityPenalty;
-  const margin = blocksCurrentSteal
+  const breaksScoringReserve =
+    prospectiveScoringSupport &&
+    (creditsAfterTrash < parentReservedCredits ||
+      (params.minimumCreditFloor !== undefined &&
+        creditsAfterTrash < params.minimumCreditFloor));
+  const margin = blocksCurrentSteal || breaksScoringReserve
     ? Math.min(-1_000, ordinaryMargin)
     : params.scorePrevention || enablesKnownSteal
       ? Math.max(1_000, ordinaryMargin)
@@ -430,7 +452,10 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
       ...(activeScoringSupport
         ? ["runner_access_recurring_advancement_support"]
         : []),
-      ...(protectedEconomyReserve
+      ...(prospectiveScoringSupport
+        ? ["runner_access_prospective_advancement_support"]
+        : []),
+      ...(protectedEconomyReserve || breaksScoringReserve
         ? ["runner_access_trash_protected_credit_reserve"]
         : []),
       ...(forcedCorpDiscard

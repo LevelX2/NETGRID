@@ -63,7 +63,15 @@ export function normalAdvanceChoiceFacts(input: AiDecisionInput) {
     !decline ||
     decline.selectable === false ||
     reward.amount !== m.amount ||
-    reward.creditCost !== m.creditCost ||
+    !source.rezzed ||
+    source.maintenance ||
+    typeof m.creditCost !== "number" ||
+    !Number.isSafeInteger(m.creditCost) ||
+    m.creditCost < 0 ||
+    decline.metadata?.creditCost !== m.creditCost ||
+    decline.metadata.amount !== m.amount ||
+    (reward.creditCostBasis === "fixed" &&
+      reward.creditCost !== m.creditCost) ||
     server!.root.indexOf(target) + 1 !== m.sourceRootPosition ||
     decline.metadata?.targetCardInstanceId !== target.instanceId
   )
@@ -82,7 +90,7 @@ export function normalAdvanceChoiceFacts(input: AiDecisionInput) {
     target,
     source,
     server: server!,
-    reward,
+    reward: { amount: reward.amount, creditCost: m.creditCost },
     canonical,
   };
 }

@@ -18,7 +18,10 @@ import {
   installedCardSacrificeCost,
   installedCardSacrificeTargets,
 } from "../../mechanics/installed-card-sacrifice";
-import { normalRootAdvanceRewardForSource } from "../turn/normal-advance-rewards";
+import {
+  normalRootAdvanceRewardForSource,
+  quoteNormalAdvanceReward,
+} from "../turn/normal-advance-rewards";
 import {
   basicAdvanceQuote,
   beginCorpDevelopmentTurn,
@@ -323,7 +326,7 @@ function scoreCapacity(state: GameState, sources: CardInstanceId[]): number {
         rez.costs.some((c) => Object.keys(c).some((k) => k !== "credits")))
     )
       return [];
-    return [{ reward, paid, rezCost: rez?.finalCredits ?? 0 }];
+    return [{ reward, paid, needsRez: !!rez, rezCost: rez?.finalCredits ?? 0 }];
   });
   // All supported paid placements can follow ordinary developments. Each
   // placement consumes a distinct installed card other than the new agenda.
@@ -354,6 +357,7 @@ type AdvanceSupport = {
   reward: ReturnType<typeof normalRootAdvanceRewardForSource>;
   paid: ReturnType<typeof paidLocalAdvancement>;
   rezCost: number;
+  needsRez: boolean;
 };
 
 function fundedAdvanceBonus(
@@ -363,34 +367,65 @@ function fundedAdvanceBonus(
   firstAdvance: boolean,
 ): number {
   let states = [{ cost: 0, sacrifices: 0, markers: 0 }];
-  for (const { reward, paid, rezCost } of support) {
-    const next = new Map<string, (typeof states)[number]>();
-    for (const state of states) {
-      for (
-        let n = 0;
-        n <=
-        Math.min(capacity - state.sacrifices, paid?.availableSacrifices ?? 0);
-        n++
-      ) {
-        const choices =
-          firstAdvance && reward ? [undefined, reward] : [undefined];
-        for (const first of choices) {
-          const cost =
-            state.cost +
-            n * (paid?.creditCost ?? 0) +
-            (first?.creditCost ?? 0) +
-            (n || first ? rezCost : 0);
-          if (cost > credits) continue;
-          const sacrifices = state.sacrifices + n;
-          const markers =
-            state.markers + n * (paid?.amount ?? 0) + (first?.amount ?? 0);
-          const key = `${cost}:${sacrifices}`;
-          if (markers >= (next.get(key)?.markers ?? 0))
-            next.set(key, { cost, sacrifices, markers });
+  // Price each definition separately on this projected board. Hidden cards
+  // are absent. A rez solely for a later paid ability can follow the Advance.
+  const groups = new Map<number | undefined, AdvanceSupport[]>();
+  for (const source of support) {
+    const key = source.reward?.sourceDefinitionId;
+    const group = groups.get(key);
+    if (group) group.push(source);
+    else groups.set(key, [source]);
+  }
+  for (const group of groups.values()) {
+    const active = group.filter((s) => !s.needsRez).length;
+    let pending = states.map((s) => ({ ...s, bonuses: 0, rezzes: 0 }));
+    for (const { reward, paid, needsRez, rezCost } of group) {
+      const next = new Map<string, (typeof pending)[number]>();
+      for (const state of pending) {
+        for (
+          let n = 0;
+          n <=
+          Math.min(capacity - state.sacrifices, paid?.availableSacrifices ?? 0);
+          n++
+        ) {
+          const choices =
+            firstAdvance && reward ? [undefined, reward] : [undefined];
+          for (const first of choices) {
+            const cost =
+              state.cost +
+              n * (paid?.creditCost ?? 0) +
+              (n || first ? rezCost : 0);
+            if (cost > credits) continue;
+            const sacrifices = state.sacrifices + n;
+            const markers =
+              state.markers + n * (paid?.amount ?? 0) + (first?.amount ?? 0);
+            const bonuses = state.bonuses + (first ? 1 : 0);
+            const rezzes = state.rezzes + (first && needsRez ? 1 : 0);
+            const key = `${cost}:${sacrifices}:${bonuses}:${rezzes}`;
+            if (markers >= (next.get(key)?.markers ?? 0))
+              next.set(key, { cost, sacrifices, markers, bonuses, rezzes });
+          }
         }
       }
+      pending = [...next.values()];
     }
-    states = [...next.values()];
+    // A further rez changes the price of every chosen copy. Settle the
+    // group together before comparing equally funded alternatives.
+    const priced = new Map<string, (typeof states)[number]>();
+    const reward = group[0]!.reward;
+    for (const { cost, sacrifices, markers, bonuses, rezzes } of pending) {
+      const total =
+        cost +
+        (reward && bonuses
+          ? bonuses *
+            quoteNormalAdvanceReward(reward, active + rezzes).creditCost
+          : 0);
+      if (total > credits) continue;
+      const key = `${total}:${sacrifices}`;
+      if (markers >= (priced.get(key)?.markers ?? 0))
+        priced.set(key, { cost: total, sacrifices, markers });
+    }
+    states = [...priced.values()];
   }
   return states.reduce((max, state) => Math.max(max, state.markers), 0);
 }
