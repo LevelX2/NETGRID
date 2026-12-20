@@ -6069,7 +6069,18 @@ und Ablehnung bleiben beim bestehenden Remote-Owner, nicht beim Choiceresolver.
 
 Die reine Trash-Bewertung liegt unter `access/`; der Runtime-Adapter bindet
 sie an die tatsächlich angebotene Trash-Action und deren zweckgebundene
-Credit-Quote. Wiederkehrende Draw-Tag-Effekte werden über die kanonische
+Credit-Quote.
+
+Beim laufenden Zugriff bewertet der Runner auch, ob ein Trash weitere
+RIP-Marker bei späteren Zugriffen auf dieselbe Installation verhindern kann.
+Die sichtbare Quelle muss in diesem Fort aktiv sein und mindestens einen
+offenen Icebreaker des Runners treffen können. Beim Grabwächter genügt
+dafür ein Entwicklungsmarker in beiden Rez-Zuständen. Die RIP-Datenbank muss
+gerezzt sein. Bereits vergebene Marker bleiben erhalten. Die Gefahr allein
+begründet keinen neuen Run. Der tatsächliche Trashpreis und die gebundenen
+Reserven bleiben Teil des Vergleichs.
+
+Wiederkehrende Draw-Tag-Effekte werden über die kanonische
 Capability `runner_draw_tax_tag` als Schadens-/Tag-Gefahr erkannt. Dadurch
 kann deren Beseitigung einen vorübergehenden Reservefehlbetrag rechtfertigen,
 ohne den Reservebedarf zu senken. Die Liquiditätskosten erfassen nur die durch
