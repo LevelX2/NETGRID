@@ -1,4 +1,5 @@
 import type { CorpDecisionExplanation } from "../../packages/ai/src/simulation";
+import type { HandReview } from "./corp-hand-review.mts";
 type W = CorpDecisionExplanation;
 type D = NonNullable<W["decision"]>;
 const labels: Record<string, string> = {
@@ -15,6 +16,10 @@ const labels: Record<string, string> = {
   gain_credit: "Grundgeld",
   end_turn: "Zugende",
   draw_card: "Ziehen",
+  presented: "im Vergleich",
+  "corp_action.main": "Corp-Aktion",
+  "runner_action.main": "Runner-Aktion",
+  "corp_discard.select_cards": "Abwurf wählen",
   install_card: "Einbau",
   play_operation: "Operation",
   score_agenda: "Agenda werten",
@@ -694,7 +699,65 @@ function showReserve(d: D, lines: string[]) {
   );
 }
 
-function details(w: W) {
+function showHand(w: W, hand: HandReview, lines: string[]) {
+  const excess = Math.max(0, hand.size - hand.limit);
+  const reduced = hand.rows.filter((r) => r.effect && r.effect.delta < 0);
+  const relieved = hand.rows.filter(
+    (r) => r.effect && r.effect.overflow < excess,
+  );
+  const sources = new Set(reduced.flatMap((r) => (r.source ? [r.source] : [])));
+  lines.push(
+    "",
+    "**Welche Handkarte könnte die Corp jetzt verwenden?**",
+    "",
+    "HQ vor der Aktion " +
+      hand.size +
+      "/" +
+      hand.limit +
+      ". " +
+      reduced.length +
+      " Befehle verkleinern die Hand. Sie verwenden " +
+      sources.size +
+      " verschiedene Handkarten. " +
+      (excess
+        ? relieved.length + " Befehle verringern den Überhang."
+        : "Das Handlimit ist vor der Wahl eingehalten."),
+    "",
+    "Der Handbestand meldet vor der Wahl " +
+      hand.releases +
+      " Befehle mit sicherer Abnahme der Kartenzahl. Diese Zahl umfasst nur die dort erfassten Handänderungen. Ein Strich steht für einen fehlenden Wert.",
+    "",
+    "Jede Zeile beginnt im selben Zustand. Die Engine prüft nachträglich einen Schritt. An einer Auswahl endet die Prüfung. Gezogene Karten und die weitere Partie bleiben außerhalb der Bewertung.",
+    "",
+    "| Befehl | Änderung HQ laut Handbestand | Änderung HQ laut Engine | Überhang danach | Änderung Credits | Nächstes Fenster | Weg bis zum Vergleich |",
+    "| --- | ---: | ---: | ---: | ---: | --- | --- |",
+  );
+  for (const row of hand.rows) {
+    const e = row.effect;
+    const reasons = [
+      ...row.excluded.map((r) => label(r.owner) + " · " + label(r.reason)),
+      ...row.heads.map((r) => label(r.module) + " · " + label(r.result)),
+      ...row.options.map((i) => "#" + i),
+    ];
+    lines.push(
+      "| " +
+        [
+          (row.actual ? "Gewählt · " : "") + action(w, row.action),
+          row.projectedDelta === null ? "–" : signed(row.projectedDelta),
+          e ? signed(e.delta) : "–",
+          e ? String(e.overflow) : "–",
+          e ? signed(e.credits) : "–",
+          e ? label(e.timing) : "Auswahl erforderlich",
+          [...new Set(reasons)].join(" / ") || "Kein belegter Einstieg",
+        ]
+          .map(cell)
+          .join(" | ") +
+        " |",
+    );
+  }
+}
+
+function details(w: W, hand?: HandReview) {
   const d = w.decision;
   const lines = [
     "### Aktion " + w.index,
@@ -713,6 +776,7 @@ function details(w: W) {
     "",
   ];
   if (d) explainChoice(w, d, lines);
+  if (hand?.index === w.index) showHand(w, hand, lines);
   showAgendaWindows(w, lines);
   if (d) explainInstallations(w, d, lines);
   if (d) {
@@ -991,6 +1055,8 @@ function fundingSection(c: FundingComparison) {
   ];
 }
 export function renderCorpDecisions(d: {
+  standard: boolean;
+  hand?: HandReview;
   start: string;
   version: string;
   actions: number;
@@ -1014,12 +1080,26 @@ export function renderCorpDecisions(d: {
       d.version.slice(0, 10) +
       "` · private Diagnose",
     "",
-    "Die Läufe mit und ohne Diagnose stimmen bei Befehlen, Bewertungsdaten, Bindungen und Zustandsprüfsummen überein. Replays geprüft.",
+    d.standard
+      ? "Die reguläre Corp entscheidet. Die Beobachtung zeigt die Angebote der Suche. Der zusätzliche strategische Bewerter bleibt aus. Befehle, Planbindungen und Zustandsprüfsummen stimmen mit dem Kontrolllauf ohne Strategieversuch überein. Beide Replays sind geprüft."
+      : "Die Läufe mit und ohne Diagnose stimmen bei Befehlen, Bewertungsdaten, Bindungen und Zustandsprüfsummen überein. Replays geprüft.",
     "",
     ...(d.comparison ? fundingSection(d.comparison) : []),
+    ...(d.hand
+      ? [
+          "[Handalternativen bei Aktion " +
+            d.hand.index +
+            "](#aktion-" +
+            d.hand.index +
+            ") · Jede Variante wurde aus demselben Zustand geprüft.",
+          "",
+        ]
+      : []),
     ...(d.archive
       ? [
-          "Im Vergleich zum gespeicherten Verlauf stimmen die ersten " +
+          (d.standard
+            ? "Beim Vergleich der Standardwahl mit dem gespeicherten Versuchsverlauf stimmen die ersten "
+            : "Im Vergleich zum gespeicherten Verlauf stimmen die ersten ") +
             d.archive.equalActions +
             " Zustände nach der Aktion überein." +
             (d.archive.firstDifference
@@ -1068,7 +1148,7 @@ export function renderCorpDecisions(d: {
     "",
     "## Einzelentscheidungen",
     "",
-    d.windows.map(details).join("\n\n"),
+    d.windows.map((w) => details(w, d.hand)).join("\n\n"),
     "",
   ].join("\n");
 }

@@ -403,7 +403,8 @@ export function createCorpStrategyRecorder(
       if (measurement.probe.strategy || (frames.at(-1)?.index ?? -1) >= index)
         throw Error("corp_strategy:duplicate_observation");
       const observation =
-        experiment?.mode === "evaluate" && experiment.explainDecisions
+        (experiment?.mode === "evaluate" || experiment?.mode === "observe") &&
+        experiment.explainDecisions
           ? beginCorpObservation(input)
           : undefined;
       const probe: ObservedCorpProbe = observation

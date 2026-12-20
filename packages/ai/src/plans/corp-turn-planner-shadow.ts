@@ -18,7 +18,7 @@ import {
   observeScoreSiteCosts,
 } from "./corp-score-site-costs";
 import { observeCorpAdmission } from "./corp-resource-probe";
-import { observeHead } from "./corp-decision-observation";
+import { observeHandInventory, observeHead } from "./corp-decision-observation";
 import { corpFundingOrder, type CorpFundingOrder } from "./corp-funding-orders";
 import type { CorpPlanDomain } from "./corp-tactical-plan-contracts";
 import type { ScoreState } from "./corp-core-plan-contracts";
@@ -422,6 +422,8 @@ export function prepareCorpTurnPlanner(params: {
   const heads = headRecords.map((record) => record.head);
   const observation = params.strategyRequest?.observation;
   if (observation) {
+    if (domain?.handInventoryFacts)
+      observation.hand = observeHandInventory(domain.handInventoryFacts);
     observation.admission = observeCorpAdmission(
       params.runtimeResult.portfolio.instances,
       params.context.actionDispositions ?? [],

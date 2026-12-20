@@ -44,7 +44,12 @@ export type CorpStrategicEvaluator = (
   input: CorpStrategicInput,
 ) => readonly number[];
 export type CorpStrategyExperiment =
-  | { mode: "observe"; scope?: "tasks" | "midgame" | "portfolio" }
+  | {
+      mode: "observe";
+      scope?: "tasks" | "midgame" | "portfolio";
+      /** Record the ordinary planner without supplying a strategic evaluator. */
+      explainDecisions?: true;
+    }
   | {
       mode: "opening";
       scope: "tasks";
