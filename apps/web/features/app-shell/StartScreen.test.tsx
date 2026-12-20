@@ -65,6 +65,24 @@ function screen(props: Partial<Props>, locale: keyof typeof messages = "de") {
   );
 }
 describe("start screen", () => {
+  it("shows one report trigger beside the status only when direct reporting is enabled", () => {
+    expect(screen({ accountActive: true })).not.toContain(de.IssueReport.title);
+    for (const entryTab of Object.keys(
+      defaults.panels,
+    ) as Props["entryTab"][]) {
+      const html = screen({
+        entryTab,
+        accountActive: true,
+        reportCsrf: "test",
+        lobbyProps: lobby,
+      });
+      expect(html).toContain('class="connection online">Online</span><button');
+      expect(
+        html.match(/<button[^>]*aria-label="Fehler melden"/g),
+      ).toHaveLength(1);
+      expect(html.match(/<dialog/g)).toHaveLength(1);
+    }
+  });
   it("shows the current build and aligns navigation with the measured header", () => {
     const html = screen({});
     expect(html).toContain(NETGRID_APP_STATUS_LABEL);

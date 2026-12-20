@@ -3006,14 +3006,11 @@ function GamePage({
       void refreshOpenLanMatches();
     },
   } satisfies ComponentProps<typeof RecentGamesPanel>;
+  const reportCsrf =
+    accountSession.accessPolicy?.issueReportingEnabled && accountSession.account
+      ? accountSession.csrfToken
+      : undefined;
   const optionsPanelProps = {
-    reportOptions: {
-      csrf:
-        accountSession.accessPolicy?.issueReportingEnabled &&
-        accountSession.account
-          ? accountSession.csrfToken
-          : undefined,
-    },
     actionCueAutoDismissMs,
     actionCueDisplayMode,
     actionCuesEnabled,
@@ -3124,6 +3121,7 @@ function GamePage({
     } as const;
     return provideBoardLayout(
       <StartScreen
+        reportCsrf={reportCsrf}
         backgroundStyle={backgroundStyle}
         practiceStatus={practiceStatus}
         entryTab={entryTab}
@@ -3621,7 +3619,7 @@ function GamePage({
           <ActiveMatchChrome topbarHeight={topbarHeightPx}>
             <ActiveMatchTopbar
               reportOptions={{
-                ...optionsPanelProps.reportOptions,
+                csrf: reportCsrf,
                 match: {
                   matchVersion: payload.matchVersion,
                   stateVersion: payload.playerView.stateVersion,

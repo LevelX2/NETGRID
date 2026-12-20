@@ -65,10 +65,8 @@ import {
   type HandPlacement,
 } from "./settings-model";
 import { useAiDetailInformationSetting } from "./ai-detail-information-setting";
-import { ReportIssue, type ReportOptions } from "../app-shell/ReportIssue";
 
 export function OptionsPanel({
-  reportOptions,
   actionCueAutoDismissMs,
   actionCueDisplayMode,
   actionCuesEnabled,
@@ -150,7 +148,6 @@ export function OptionsPanel({
   onDiscardLocalSession,
 }: {
   actionCueAutoDismissMs: CueAutoDismissMs;
-  reportOptions?: ReportOptions;
   actionCueDisplayMode: CueDisplayMode;
   actionCuesEnabled: boolean;
   automaticEffectCuesEnabled: boolean;
@@ -576,7 +573,6 @@ export function OptionsPanel({
             </section>
             <section className="optionGroup">
               <BuildInfoSettings />
-              {reportOptions && <ReportIssue {...reportOptions} />}
             </section>
           </>
         )}
