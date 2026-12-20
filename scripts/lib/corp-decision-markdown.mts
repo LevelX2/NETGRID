@@ -217,6 +217,8 @@ const label = (s: string) =>
         .map((k) => labels[k] ?? k)
         .join(" · ");
 const signed = (n: number) => (n > 0 ? "+" + n : String(n));
+const linearNumber = (n: number) =>
+  n.toLocaleString("de-DE", { maximumFractionDigits: 4 });
 const cell = (s: string) => s.replaceAll("|", "∣").replace(/[\r\n]/g, " ");
 function action(w: W, id: string | null) {
   const a = w.observation.legal.find((a) => a.action === id);
@@ -264,7 +266,7 @@ function funding(o: D["options"][number]) {
     )
   );
 }
-function explainChoice(w: W, d: D, lines: string[]) {
+function explainChoice(w: W, d: D, lines: string[], linear: boolean) {
   const chosen = d.options[d.selected]!;
   const active = d.origins.filter(
     (o) => o.instances || o.routes || o.submitted || o.beneficiary,
@@ -330,9 +332,17 @@ function explainChoice(w: W, d: D, lines: string[]) {
           : "") +
         (o.limited ? " · Suche begrenzt" : "") +
         " | " +
-        (d.open.length && d.evaluated ? "Enthaltung" : (o.value ?? "–")) +
+        (d.open.length && d.evaluated
+          ? "Enthaltung"
+          : linear && o.value !== null
+            ? linearNumber(o.value)
+            : (o.value ?? "–")) +
         " | " +
-        (d.open.length ? "–" : (o.behind ?? "–")) +
+        (d.open.length
+          ? "–"
+          : linear && o.behind !== null
+            ? linearNumber(o.behind)
+            : (o.behind ?? "–")) +
         " |",
     );
   }
@@ -368,7 +378,9 @@ function explainChoice(w: W, d: D, lines: string[]) {
   if (d.continuation === "continued" && d.selected !== d.afterTie)
     lines.push(
       "Der bestätigte Folgeauftrag bleibt bei " +
-        chosen.behind +
+        (linear && chosen.behind !== null
+          ? linearNumber(chosen.behind)
+          : chosen.behind) +
         " Punkten Rückstand innerhalb der Toleranz von drei Punkten.",
     );
   const subset = d.measuredComparison;
@@ -396,6 +408,7 @@ function explainChoice(w: W, d: D, lines: string[]) {
         subset.spread +
         " Punkte.",
     );
+  if (linear) return;
   const rows = subset?.scores
     ? subset.scores.map((s) => ({
         index: s.option,
@@ -718,7 +731,7 @@ function showSearchEndings(d: D, lines: string[]) {
   );
 }
 
-function showLinear(d: D, lines: string[]) {
+function showLinear(d: D, lines: string[], active: boolean) {
   if (!d.linear) return;
   const { basic, separate } = d.linear;
   if (!basic.rows) {
@@ -737,8 +750,7 @@ function showLinear(d: D, lines: string[]) {
     );
     return;
   }
-  const format = (n: number) =>
-    n.toLocaleString("de-DE", { maximumFractionDigits: 4 });
+  const format = linearNumber;
   const group = (ids: number[]) => ids.map((i) => "#" + i).join(", ");
   const timing = {
     win_next: "Sieg im nächsten Zug möglich",
@@ -754,7 +766,10 @@ function showLinear(d: D, lines: string[]) {
     (basic.origin
       ? "Die Beiträge sind Veränderungen gegenüber der gemeinsamen Ausgangslage."
       : "Die Ausgangslage ist unvollständig. Die Spalten zeigen nur die Werte am Zugende.") +
-      " Die erste Rechnung berücksichtigt den gemeinsamen Rez-Preis ohne weiteres Sparziel. Die tatsächlich gewählte Folge bleibt unverändert.",
+      " Die erste Rechnung berücksichtigt den gemeinsamen Rez-Preis ohne weiteres Sparziel." +
+      (active
+        ? " In dieser Entscheidung liefert sie die Werte für den zentralen Vergleich. Die Suche hat ihre Fortsetzungen zuvor wie in B gewählt."
+        : " Die Nachrechnung ändert die ausgeführte Folge nicht."),
     "",
     "| Weg | Früheste Wertung oder Siegfenster | Gewertet | Zeit | Mögliche Punkte | Exposition | Siegzugriff | Geld | Klicks | Überhang | Summe |",
     "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
@@ -1174,7 +1189,12 @@ function scoreRoute(w: W, p: W["proposals"][number]) {
     .join(" · ");
 }
 
-function details(w: W, hand?: HandReview, development?: DevelopmentReview) {
+function details(
+  w: W,
+  hand?: HandReview,
+  development?: DevelopmentReview,
+  linear = false,
+) {
   const d = w.decision;
   const lines = [
     "### Aktion " + w.index,
@@ -1192,7 +1212,7 @@ function details(w: W, hand?: HandReview, development?: DevelopmentReview) {
       " legale Befehle",
     "",
   ];
-  if (d) explainChoice(w, d, lines);
+  if (d) explainChoice(w, d, lines, linear);
   if (hand?.index === w.index) showHand(w, hand, lines);
   if (development?.index === w.index) showDevelopment(w, development, lines);
   showAgendaWindows(w, lines);
@@ -1200,8 +1220,8 @@ function details(w: W, hand?: HandReview, development?: DevelopmentReview) {
   if (d) explainInstallations(w, d, lines);
   if (d) {
     showSearchEndings(d, lines);
-    showReserve(d, lines);
-    showLinear(d, lines);
+    if (!linear) showReserve(d, lines);
+    showLinear(d, lines, linear);
   }
   if (w.observation.projectedIce.length) {
     lines.push(
@@ -1497,6 +1517,16 @@ export function renderCorpDecisions(d: {
   version: string;
   actions: number;
   comparison?: FundingComparison;
+  linear?: {
+    index: number;
+    schema: string;
+    changed: boolean;
+    changedPlan: boolean;
+    referenceExecution: W["execution"];
+    referenceSelected: number;
+    selected: number;
+    referenceValues: number[];
+  };
   measured?: {
     index: number;
     changed: boolean;
@@ -1527,6 +1557,33 @@ export function renderCorpDecisions(d: {
       : "Die Läufe mit und ohne Diagnose stimmen bei Befehlen, Bewertungsdaten, Bindungen und Zustandsprüfsummen überein. Replays geprüft.",
     "",
     ...(d.comparison ? fundingSection(d.comparison) : []),
+    ...(d.linear
+      ? [
+          "**Einmaliger linearer Vergleich bei [Aktion " +
+            d.linear.index +
+            "](#aktion-" +
+            d.linear.index +
+            ")**",
+          "",
+          "Ein dritter Lauf mit B bestätigt denselben Verlauf bis zur Entscheidung, dieselben Vorschauen, Bindungen und Eingaben. B bewertet die Wege in ihrer Reihenfolge mit " +
+            d.linear.referenceValues.join(", ") +
+            " und führt #" +
+            d.linear.referenceSelected +
+            " (`" +
+            d.linear.referenceExecution.action +
+            "`) aus. Mit `" +
+            d.linear.schema +
+            "` gilt #" +
+            d.linear.selected +
+            ". " +
+            (d.linear.changed
+              ? "Der ausgeführte Befehl ändert sich. Ab hier werden die Verläufe getrennt betrachtet."
+              : d.linear.changedPlan
+                ? "Der Auftrag wechselt bei identischem ersten Befehl."
+                : "Alle Befehle und Zustandsprüfsummen blieben gleich."),
+          "",
+        ]
+      : []),
     ...(d.development
       ? [
           "[Entwicklungsfolgen bei Aktion " +
@@ -1620,7 +1677,11 @@ export function renderCorpDecisions(d: {
     "",
     "## Einzelentscheidungen",
     "",
-    d.windows.map((w) => details(w, d.hand, d.development)).join("\n\n"),
+    d.windows
+      .map((w) =>
+        details(w, d.hand, d.development, d.linear?.index === w.index),
+      )
+      .join("\n\n"),
     "",
   ].join("\n");
 }

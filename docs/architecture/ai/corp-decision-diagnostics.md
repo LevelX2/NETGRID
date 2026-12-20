@@ -510,9 +510,35 @@ Abstände bis 0,000000001 zählen beim Nachrechnen als Gleichstand.
   gemeinsame Ausgangswert weg. Einen absoluten Wert nie als Gewinn
   gegenüber der Ausgangslage lesen.
 
-Die Diagnose verändert weder die gewählte Fortsetzung noch die
+Die Nachrechnung verändert weder die gewählte Fortsetzung noch die
 Entscheidung. Die lokale Auswertung steht in
 `docs/Berichte/DOT-001/Linear/Bericht.md`.
+
+### Genau eine zentrale Wertung ersetzen
+
+Für einen gezielten Versuch ersetzt `--linear-at` ausschließlich an diesem
+Aktionsindex den zentralen Aufruf von B durch `basic`. Der reguläre
+Planer, die Suche innerhalb jedes Einstiegs, die Regeln für Gleichstand
+und laufende Aufträge sowie spätere Aufrufe bleiben unverändert. Die
+Option ist mit Hand- oder Entwicklungsdiagnose kombinierbar. Der
+Standardmodus, die Teilwahl und zusätzliche Finanzierungswege sind
+gesonderte Versuche.
+
+```powershell
+corepack pnpm exec tsx scripts/corp-decision-report.mts C:\Projekte\NETGRID\data\local\phase1-geld\archive\78.gz 128 --linear-at 65 --hand-at 65
+```
+
+Der Bericht bestätigt zwei identische Versuchsläufe mit und ohne
+Diagnose und einen dritten Kontrolllauf mit B. Vor dem Eingriff müssen
+Befehle, Zustandsprüfsummen und Entscheidungsfenster übereinstimmen.
+Am Eingriff müssen auch der vollständige Bewertungsinput, alle
+Angebote, Bindungen und Vorschauen sowie die alte und neue Nachrechnung
+stimmen. Ein fehlender, mehrfacher, begrenzter oder nicht vollständig
+messbarer Aufruf bricht den Versuch ab. `linear.changedPlan` vergleicht
+die gewählten Angebote, `linear.changed` den tatsächlich ausgeführten
+Befehl. Nach einem Wechsel die beiden Folgen getrennt betrachten.
+`linear.reference` und `linear.experiment` gelten bis zum Ende des
+jeweiligen Abschnitts. Ein Aktionslimit ergibt keinen Sieger.
 
 ## Wie stark die Strategie das Ansparen gewichtet
 
