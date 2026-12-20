@@ -115,6 +115,48 @@ export function parseCardImageMappingCsv(
   input: string,
   cards: readonly CatalogCard[],
 ): CardImageMappingRow[] {
+  const cardsByPrintingId = new Map(
+    cards.map((card) => [card.printingId, card]),
+  );
+  return parseCardImageMappingRows(
+    input,
+    ({ printingId, rowNumber, setId, collectorNumber, side, title }) => {
+      const card = cardsByPrintingId.get(printingId);
+      if (!card)
+        throw new CardImageMappingCsvError(
+          "csv_unknown_printing_id",
+          `Zeile ${rowNumber} referenziert unbekannte printingId ${printingId}.`,
+          rowNumber,
+        );
+      if (
+        setId !== card.setId ||
+        collectorNumber !== card.collectorNumber ||
+        side !== card.side ||
+        title !== card.title
+      )
+        throw new CardImageMappingCsvError(
+          "csv_catalog_mismatch",
+          `Zeile ${rowNumber} stimmt nicht mit dem aktuellen Katalogeintrag ${printingId} überein.`,
+          rowNumber,
+        );
+    },
+  );
+}
+
+export function parseCardImageMappingRows(
+  input: string,
+  validate: (
+    row: Pick<
+      CardImageMappingRow,
+      | "printingId"
+      | "rowNumber"
+      | "setId"
+      | "collectorNumber"
+      | "side"
+      | "title"
+    >,
+  ) => void,
+): CardImageMappingRow[] {
   const records = parseDelimitedRows(input.replace(/^\uFEFF/, ""));
   const headerIndex = records.findIndex((fields) => !isCommentRow(fields));
   const header = headerIndex >= 0 ? records[headerIndex] : undefined;
@@ -131,9 +173,6 @@ export function parseCardImageMappingCsv(
       `CSV-Kopf muss ${REQUIRED_CARD_IMAGE_MAPPING_COLUMNS.join(";")} und darf zusätzlich randzuschnittPx enthalten.`,
       1,
     );
-  const cardsByPrintingId = new Map(
-    cards.map((card) => [card.printingId, card]),
-  );
   const seen = new Set<string>();
   const rows: CardImageMappingRow[] = [];
   for (const [index, fields] of records.slice(headerIndex + 1).entries()) {
@@ -169,24 +208,7 @@ export function parseCardImageMappingCsv(
         rowNumber,
       );
     seen.add(printingId);
-    const card = cardsByPrintingId.get(printingId);
-    if (!card)
-      throw new CardImageMappingCsvError(
-        "csv_unknown_printing_id",
-        `Zeile ${rowNumber} referenziert unbekannte printingId ${printingId}.`,
-        rowNumber,
-      );
-    if (
-      setId !== card.setId ||
-      collectorNumber !== card.collectorNumber ||
-      side !== card.side ||
-      title !== card.title
-    )
-      throw new CardImageMappingCsvError(
-        "csv_catalog_mismatch",
-        `Zeile ${rowNumber} stimmt nicht mit dem aktuellen Katalogeintrag ${printingId} überein.`,
-        rowNumber,
-      );
+    validate({ printingId, rowNumber, setId, collectorNumber, side, title });
     const enabled = parseEnabled(active, rowNumber);
     if (enabled && !source)
       throw new CardImageMappingCsvError(

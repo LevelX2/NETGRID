@@ -226,6 +226,33 @@
   grid-column: 1 / -1;
 }
 
+.localImagePackages {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.localImagePackages > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.localImagePackages > div:empty,
+.localImagePackages input[hidden] {
+  display: none;
+}
+.localImagePackages button {
+  min-height: 34px;
+  padding: 6px 10px;
+}
+.localImagePackages progress {
+  max-width: 100%;
+}
+
 .cardSizeSettings {
   display: grid;
   gap: 8px;

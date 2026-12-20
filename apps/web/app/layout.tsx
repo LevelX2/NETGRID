@@ -5,8 +5,7 @@ import { cookies } from "next/headers";
 import { AppIntlProvider } from "../i18n/AppIntlProvider";
 import { APP_LOCALE_COOKIE_NAME, normalizeAppLocale } from "../i18n/locale";
 import { loadAppMessages } from "../i18n/messages";
-import { CardImageCollectionRevisionProvider } from "../features/cards/card-image-service";
-import { currentPersonalCardImageCollectionRevision } from "../server/card-image-runtime";
+import { CardImageWarmup } from "../features/cards/card-image-service";
 import { NETGRID_BUILD_INFO } from "../lib/app-build-info";
 import { configuredServerHttp } from "../lib/server-endpoint";
 import "./globals.css";
@@ -34,8 +33,6 @@ export default async function RootLayout({
     cookieStore.get(APP_LOCALE_COOKIE_NAME)?.value,
   );
   const messages = await loadAppMessages(locale);
-  const cardImageCollectionRevision =
-    await currentPersonalCardImageCollectionRevision();
 
   return (
     <html
@@ -46,15 +43,8 @@ export default async function RootLayout({
     >
       <body>
         <AppIntlProvider locale={locale} messages={messages}>
-          <CardImageCollectionRevisionProvider
-            revision={cardImageCollectionRevision}
-          >
-            {privateAccess ? (
-              <PrivateAccess>{children}</PrivateAccess>
-            ) : (
-              children
-            )}
-          </CardImageCollectionRevisionProvider>
+          <CardImageWarmup />
+          {privateAccess ? <PrivateAccess>{children}</PrivateAccess> : children}
         </AppIntlProvider>
       </body>
     </html>

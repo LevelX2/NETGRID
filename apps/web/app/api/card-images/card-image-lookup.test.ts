@@ -118,6 +118,32 @@ afterEach(async () => {
 });
 
 describe("card image lookup", () => {
+  it.each(["netgrid", "personal"])(
+    "never reads an installation collection from an HTTP URL (%s)",
+    async (source) => {
+      const access = vi.spyOn(CardImageStore.prototype, "readCollection");
+      try {
+        const query =
+          "?source=" + source + "&variant=master&collectionRevision=1";
+        await expect(
+          lookupCardImage(
+            "400",
+            "https://example.invalid/api/card-images/400" + query,
+          ),
+        ).resolves.toMatchObject({ kind: "generated" });
+        const missing = String(imageFixtures.withoutImages.cardId);
+        await expect(
+          lookupCardImage(
+            missing,
+            "https://example.invalid/api/card-images/" + missing + query,
+          ),
+        ).resolves.toBeNull();
+        expect(access).not.toHaveBeenCalled();
+      } finally {
+        access.mockRestore();
+      }
+    },
+  );
   it.each([undefined, "netgrid", "personal"] as const)(
     "chooses the requested source with both English faces available (%s)",
     async (source) => {
