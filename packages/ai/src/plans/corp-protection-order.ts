@@ -26,6 +26,20 @@ export type CorpProtectionOrderTrial = {
     values: CorpAllocationValues | null;
   }[];
 };
+export type CorpIceFollowUp = {
+  mode: "ice_follow_up";
+  released: string | null;
+  decision: string;
+  version: number;
+  income: string;
+  action: string;
+  agenda: string;
+};
+export type CorpDefenseOrderTrial =
+  | CorpIceFollowUp
+  | CorpProtectionOrderTrial
+  | import("../simulation/corp-ice-destination").IceDestinationTrial;
+
 export type CorpProtectionOrders = {
   mode: CorpProtectionOrderTrial["mode"];
   offers: ReturnType<CorpProtectionOrderTrial["assess"]>;

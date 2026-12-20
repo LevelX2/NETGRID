@@ -1,10 +1,79 @@
 import type { CorpFundingOrder } from "./corp-funding-orders";
+import type { CorpProtectionDecision } from "./corp-protection-allocation";
 import type { CorpDefenseSignal } from "./corp-defense-contracts";
 import type { TurnPlanningHeadCandidate } from "./turn-planning-contracts";
 import {
   compareTurnLinePriorities,
   type TurnRemainderSearchResult,
 } from "./turn-remainder-search";
+
+// The ordinary planner already chose to place this ICE. Changing its
+// destination from an independent P3 action to support for a P4 agenda
+// must not silently substitute an unrelated P4 action. Use only a real
+// retained line for the same project with equally covered obligations.
+export function selectedIceDestinationLine(
+  decision: CorpProtectionDecision | undefined,
+  next: import("./corp-protection-order").CorpIceFollowUp | undefined,
+  search: TurnRemainderSearchResult,
+  heads: readonly TurnPlanningHeadCandidate[],
+) {
+  const vote = decision?.iceDestination;
+  if (
+    !next &&
+    (vote?.status !== "decided" ||
+      vote.choice !== "fort" ||
+      decision?.kind !== "score" ||
+      !decision.scoreInstall)
+  )
+    return;
+  const first = search.lines.find((l) => l.lineId === search.selectedLineId);
+  if (
+    !first ||
+    first.priorityClass !== "P4" ||
+    first.priorityCoverage.violatedObligationIds.length
+  )
+    return;
+  const reference = heads.find(
+    (h) => h.candidateId === first.steps[0]?.candidateId,
+  );
+  if (
+    reference?.moduleId !== "corp.economy" ||
+    reference.rootPlanModuleId !== "corp.economy" ||
+    (next && reference.currentBinding.actionId !== next.income)
+  )
+    return;
+  const candidates = heads.filter((h) => {
+    if (h.priorityClass !== "P4" || h.rootPlanModuleId !== "corp.score_agenda")
+      return false;
+    if (next)
+      return (
+        h.moduleId === "corp.score_agenda" &&
+        h.currentBinding.stateVersion === next.version &&
+        h.currentBinding.actionId === next.action &&
+        h.invocation.sourceCardInstanceId === next.agenda
+      );
+    return (
+      decision?.scoreInstall &&
+      h.moduleId === "corp.defend_servers" &&
+      h.executorParentPlanInstanceId === h.rootPlanInstanceId &&
+      h.rootPlanDedupeKey === decision.project &&
+      h.executorParentNeedId === decision.need &&
+      h.currentBinding.stateVersion === decision.version &&
+      h.currentBinding.actionId === decision.scoreAction &&
+      h.invocation.sourceCardInstanceId === decision.scoreInstall.ice
+    );
+  });
+  // Different lines can share one physical command. Within the approved
+  // purpose the normal planner still ranks them and covers each obligation.
+  return search.lines.find(
+    (l) =>
+      candidates.some((h) => l.steps[0]?.candidateId === h.candidateId) &&
+      compareTurnLinePriorities(first, l) === 0 &&
+      first.priorityCoverage.satisfiedObligationIds.every((id) =>
+        l.priorityCoverage.satisfiedObligationIds.includes(id),
+      ),
+  );
+}
 
 // Resolve the first competing purpose in the existing order, before
 // materialization. A staging signal certifies installation, not protection.

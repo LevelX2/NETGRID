@@ -52,16 +52,17 @@ assert(
 const linearAt = fixedAt ?? endingsAt;
 const drawFunding = args.at(-1) === "--draw-funding";
 const firstClick = drawFunding || args.at(-1) === "--first-click";
+const iceDestination = args.at(-1) === "--ice-destination";
 const standard = args.at(-1) === "--standard";
 const fundedInstallations = args.at(-1) === "--funded-installations";
 const fundingPurposes =
   fundedInstallations || args.at(-1) === "--funding-purposes";
-if (standard || fundingPurposes || firstClick) args.pop();
+if (standard || fundingPurposes || firstClick || iceDestination) args.pop();
 const [file, limit] = args;
 assert(
   file &&
     args.length <= 2 &&
-    (!firstClick ||
+    (!(firstClick || iceDestination) ||
       [agendaAt, linearAt, measuredAt, handAt, developmentAt].every(
         (i) => i === undefined,
       )) &&
@@ -73,10 +74,10 @@ assert(
     (measuredAt === undefined || (!standard && !fundingPurposes)) &&
     (linearAt === undefined ||
       (!standard && !fundingPurposes && measuredAt === undefined)),
-  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz | dev01 (--first-click or --draw-funding)> [actions] [--standard | --first-click | --draw-funding | --funding-purposes | --funded-installations | --measured-at index | --linear-at index | --linear-search-at index | --agenda-after-ice-at index] [--hand-at index] [--development-at index]",
+  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz | dev01 (--first-click or --draw-funding or --ice-destination)> [actions] [--standard | --first-click | --draw-funding | --ice-destination | --funding-purposes | --funded-installations | --measured-at index | --linear-at index | --linear-search-at index | --agenda-after-ice-at index] [--hand-at index] [--development-at index]",
 );
 async function readSource(path: string) {
-  if (firstClick && path === "dev01") {
+  if ((firstClick || iceDestination) && path === "dev01") {
     const { start } = await import("./corp-linear-full-dev01.mts");
     return { start: { ...start, id: start.matchId } };
   }
@@ -155,8 +156,9 @@ function run(
   const inputs: string[] = [];
   const commands: string[] = [];
   let target: CorpStrategicInput | undefined;
-  const experiment: CorpStrategyExperiment | undefined = standard
-    ? explain
+  const ordinary = standard || iceDestination;
+  const experiment: CorpStrategyExperiment | undefined = ordinary
+    ? explain && standard
       ? { mode: "observe", explainDecisions: true }
       : undefined
     : {
@@ -209,6 +211,9 @@ function run(
     deckSnapshots,
     corpStrategyCapture: (b) => batches.push(b),
     ...(experiment ? { corpStrategyExperiment: experiment } : {}),
+    ...(iceDestination && explain
+      ? { corpOrderTrial: { mode: "ice_destination" as const } }
+      : {}),
     diagnosticAppliedActionCapture(d) {
       if (focus !== undefined) {
         if (d.actionIndex === 0) initial = d.stateBefore;
@@ -294,7 +299,7 @@ const baseline = run(
   measuredAt,
   linearAt !== undefined,
   agendaAt,
-).control;
+);
 const {
   game,
   batch,
@@ -313,8 +318,9 @@ const {
   linearAt !== undefined,
   agendaAt,
 );
-assert.equal(control, baseline, "corp_report:decision_drift");
-const windows = explainCorpDecisions(batch);
+if (!iceDestination)
+  assert.equal(control, baseline.control, "corp_report:decision_drift");
+const windows = iceDestination ? [] : explainCorpDecisions(batch);
 function handReview() {
   const window = windows.find((w) => w.index === handAt);
   assert(window && initial && capture, "corp_report:missing_hand_window");
@@ -847,7 +853,53 @@ const report = {
   ...(agenda ? { agenda } : {}),
   windows,
 };
-if (firstClick) {
+if (iceDestination) {
+  const rows = batch.iceDestinations;
+  assert(rows && !baseline.batch.iceDestinations, "corp_ice:trial_capture");
+  const shared = Math.min(commands.length, baseline.commands.length);
+  let equalActions = 0;
+  while (
+    equalActions < shared &&
+    commands[equalActions] === baseline.commands[equalActions]
+  ) {
+    assert.equal(
+      game.actionSequence[equalActions]!.stateHashAfter,
+      baseline.game.actionSequence[equalActions]!.stateHashAfter,
+      "corp_ice:state_drift",
+    );
+    equalActions++;
+  }
+  if (equalActions === shared) {
+    assert.equal(game.actions, baseline.game.actions, "corp_ice:length_drift");
+    assert.equal(
+      game.finalStateHash,
+      baseline.game.finalStateHash,
+      "corp_ice:final_drift",
+    );
+  } else {
+    assert(
+      rows.some(
+        (r) =>
+          r.index <= equalActions &&
+          r.result.status === "decided" &&
+          r.result.choice === "fort",
+      ),
+      "corp_ice:unexplained_change",
+    );
+  }
+  console.log(
+    JSON.stringify({
+      schema: "corp-ice-destination-v1",
+      start: start.id,
+      version,
+      reference: outcome(baseline.game),
+      trial: outcome(game),
+      equalActions,
+      firstDifference: equalActions < shared ? equalActions : null,
+      comparisons: rows,
+    }),
+  );
+} else if (firstClick) {
   // Only compare commands on the common prefix. After a difference, the
   // corresponding indices in the two runs no longer describe the same state.
   const reference = drawFunding

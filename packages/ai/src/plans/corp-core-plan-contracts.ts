@@ -8,6 +8,11 @@ import type { CorpRemoteProjectSignal } from "../corp/scoring-remote/scoring-rem
 import type { CorpScoreProjectSignal } from "./corp-score-contracts";
 
 export type CorpCorePlanDomain = {
+  iceFollowUp?: import("./corp-protection-order").CorpIceFollowUp;
+  iceDestination?: {
+    trial: import("../simulation/corp-ice-destination").IceDestinationTrial;
+    offers: import("../corp/defense/corp-allocation-offers").CorpAllocationOffers;
+  };
   openingChoice?: import("./corp-opening-choice").OpeningChoice;
   protectionTrial?: import("./corp-protection-allocation").ProtectionTaskTrial;
   protectionOrders?: import("./corp-protection-order").CorpProtectionOrders;

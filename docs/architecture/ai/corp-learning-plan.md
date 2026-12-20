@@ -21,7 +21,7 @@ Das Haupttraining bleibt zurückgestellt.
 
 | Entscheidung | Nächster Nachweis |
 | --- | --- |
-| Was steht jetzt an? | Nach dem [Vergleich des letzten Klicks](corp-decision-diagnostics.md#schutz-mit-dem-letzten-klick) die Verwendung desselben ICE für die Zentrale und für das neue Fort im Simulator gemeinsam zur Wahl stellen. |
+| Was steht jetzt an? | Bei der [ICE-Wahl](corp-decision-diagnostics.md#ice-ziel-im-simulator-wählen) auf freien Entwicklungsstarts erfassen, welche Fortsetzungen tatsächlich gespielt werden und wo ein anderer letzter Klick die Wahl des ersten ICE ändern würde. |
 | Wann lohnt sich Training? | Wenn ein [neuer Pilotversuch](#3-einen-neuen-pilotversuch-vorbereiten) genügend tatsächlich bewertbare Vergleiche mit Gewinnen und Verlusten liefert. |
 | Wann lohnt sich der Einsatz? | Wenn der Zusatz in [freien Partien](#5-spielstärke-unabhängig-prüfen) sowohl die deterministische Versuchsreferenz als auch die reguläre Corp auf neuen Deckfamilien überzeugend schlägt. |
 
@@ -290,12 +290,14 @@ Gleichstandsregel. Welche Wahl die Partie verbessert, bleibt offen.
    Einbau. Virizz allein kann den Zugriff auch im letzten Klick
    nicht verhindern. In der [Gegenprobe mit einem stoppenden ICE](corp-decision-diagnostics.md#schutz-mit-dem-letzten-klick)
    erkennt die KI den umgekehrten Weg über das ICE. Bei einer offenen
-   Zentrale scheidet er vor der Suche aus. Das Modell bevorzugt im
-   HQ-Fall den Aufbau (8 zu 1), bei offenem F&E den Schutz der Zentrale
-   (1 zu −31). Als Nächstes beide gebundenen Wege im Simulator zur
-   Wahl stellen und den zweiten Schritt erneut prüfen. Dabei bereits
-   vorhandenes und neu entstehendes Zugriffsrisiko unterscheiden.
-   Schutzvorgabe, Gewichte und reguläre KI bleiben unverändert.
+   Zentrale scheidet er regulär vor der Suche aus. Die
+   [Meta-Ebene im Simulator](corp-decision-diagnostics.md#ice-ziel-im-simulator-wählen)
+   wählt in den Kontrollen bei offenem HQ den Aufbau (8 zu 1), bei
+   offenem F&E den Schutz der Zentrale (1 zu −31). Der nächste Klick
+   bestätigt beide Folgen. Mit zwei offenen Zentralen kann ein zweites
+   ICE mehr leisten als ein Geldklick. Bei abweichendem Vollzug zuerst
+   die fehlende Fortsetzung prüfen. Schutzvorgabe, Gewichte und reguläre
+   KI bleiben unverändert.
    70/69 kontrolliert den Ort, 24/27 die
    Kopie und 67/326 den Unterschied zwischen direktem Einbau und Aufbau.
    Erst nach einer nachweislich anderen erreichbaren Wirkung die

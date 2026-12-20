@@ -10,7 +10,7 @@ export type FundingRoute = DrawOptions[number] &
 // A local quote may spend the very credits used to defend R&D in this row.
 // Require the bound fort to meet the threshold in this allocation, too.
 export function protectedInTime(
-  { price, protection }: FundingRoute,
+  { price, protection }: Pick<FundingRoute, "price" | "protection">,
   maximum: DrawProject["maximum"],
 ) {
   if (price.status !== "known") return null;
