@@ -10,6 +10,11 @@ allgemeine Grenzwerte für „gut spielbar“ sind bisher nicht belegt.
 
 ## Stand und Zuständigkeiten
 
+- Das [Decklabor](../../runbooks/deck-lab.md) führt lokale KI-Pläne über eine
+  Warteschlange aus. Es speichert die Ergebnisse isoliert. Fehlgeschlagene
+  Fälle bleiben zur Prüfung bei der Abholung erhalten. Erst eine gesonderte
+  Übernahme ergänzt die gemeinsame Deckwertung.
+
 - Die [Anzeige für Standarddecks und eigene Decks](README.md#deckleistung-in-auswahl-und-editor)
   ist in `main` enthalten. Build 12346 (`f7b7c284d9`) integriert die
   verdichtete Anzeige, gespeicherte Wertungen, Buildauswahl und Referenzdaten.
@@ -87,6 +92,23 @@ In älteren Berichten stand **Streuung** an fünfter Stelle. Heute ist es
   Die historischen Wirtschaftswerte früherer Serien bleiben an ihr
   damaliges Messverfahren gebunden.
 
+### Was DOT-004 über die Gegnerauswahl zeigt
+
+[PR #54](https://github.com/LevelX2/NETGRID/pull/54) lieferte 72 Partien.
+Für den gleichmäßigen Vergleich zählen die ersten 64 auf `c991dbeb39`,
+vier Spiele je Paarung mit vier Decks je Seite auf Normal. Die weiteren
+acht verteilen sich ungleich, Fall 72 hat außerdem eine andere Spielrevision.
+Der lokale Probeimport aller 72 Partien erfasste 144 Seiten, beim zweiten
+Import kamen null Spiele hinzu. Das ist kein produktiver Import.
+
+Gegen Zoll oder Zunder und Neon Escrow gewannen die Runner je 14 von 16
+Partien, benötigten dafür aber 353 bzw. 219 eigene Züge. Alle vier Konzerne
+hatten gegen Risk Rig ihren niedrigsten Durchsatz und Spielfluss.
+Daraus folgt für das Labor, dieselben Gegner gleich oft anzusetzen und
+zusätzlich die Schwankungen innerhalb der Paarungen zu zeigen.
+Die einzelnen Ursachen bleiben zu untersuchen. Lokaler Bericht unter
+`docs/Berichte/DOT-004/Gegnereinfluss.html`.
+
 ## Vergleich planen
 
 1. **Fragestellung festlegen.** Für einen Deckvergleich die Liste variieren.
@@ -161,9 +183,9 @@ In älteren Berichten stand **Streuung** an fünfter Stelle. Heute ist es
 
 Vorschlag für einen Folgeauftrag. Es läuft keine Serie aufgrund dieser Seite.
 
-1. Zuerst Datenabdeckung und tatsächlich eingesetzte Builds prüfen. Vor einer
-   neuen Serie den Rücklauf des Deckmessauftrags DOT-004 zu 80 geplanten
-   Partien klären. Nur geprüfte Ergebnisse als Datenbestand zählen.
+1. Beim ersten beauftragten Laborpilot Umfang und Dauer zunächst an einem
+   Block prüfen. Nach zehn vollständigen Blöcken beurteilen, ob die zwölf
+   Referenzdecks ihre vorgesehenen Spielweisen tatsächlich zeigen.
 2. Referenzen gezielt für unterrepräsentierte Standarddecks und mehrere
    Gegner ergänzen. Technische Abbrüche und auffällige KI-Entscheidungen
    mit reproduzierbaren Fällen getrennt dokumentieren.

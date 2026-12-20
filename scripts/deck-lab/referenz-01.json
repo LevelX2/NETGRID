@@ -1,0 +1,66 @@
+{
+  "runner": [
+    {
+      "id": "standard_runner_rd_express",
+      "version": "1.1.0",
+      "listHash": "f40b4fb0b4fb2e24f922973b640bead31ea59ed688586061d49c2e46797ae61b"
+    },
+    {
+      "id": "standard_classic_runner_cybernetics_risk_rig_2026_07_01",
+      "version": "1.1.0",
+      "listHash": "f8fa3dcbc44def1961e5d961d44f1794a620ee9554364fe353f3bb32ee199cf8"
+    },
+    {
+      "id": "standard_runner_umweg_uebers_archiv",
+      "version": "1.2.0",
+      "listHash": "4f8a70c377da80d0afa2bfbe173cae0e21bbfb12c00261735e0091cf7a922881"
+    },
+    {
+      "id": "standard_runner_krashkurs_clown_kreditmaschine_2026_07_11",
+      "version": "1.0.0",
+      "listHash": "cae5ff6d7856d9fe1e656a6c8fcdcd5393ed73bcc46494345849dc4b540f92ec"
+    },
+    {
+      "id": "standard_runner_trq21_a2_1",
+      "version": "1.0.0",
+      "listHash": "efd1ecfd61920b91ea70f0a0f0510024c3c3ba3d2ce9c1bd60f74638ff112c35"
+    },
+    {
+      "id": "standard_runner_trq23_a2_1",
+      "version": "1.0.0",
+      "listHash": "ef8e399c38490c394b9dcd6d75a49c0ddf4daf7779980bed8e068a65b5bcd19e"
+    }
+  ],
+  "corp": [
+    {
+      "id": "standard_corp_neon_escrow",
+      "version": "1.1.0",
+      "listHash": "0a71bf86561efc817db38c856f01260b8cd8268db1b11b75362ec5fb7f87a01f"
+    },
+    {
+      "id": "standard_corp_zoll_oder_zunder",
+      "version": "1.2.0",
+      "listHash": "3eb4e928077aebf150fa9ebdd1b9a82e0e2599e6e54fecf5dbc897027c1397ec"
+    },
+    {
+      "id": "standard_corp_schichtwechsel",
+      "version": "1.0.0",
+      "listHash": "31bf6263a195a6d6bad402f66bd8a26c3072d57086a41ae1b7fed57c436e5458"
+    },
+    {
+      "id": "standard_corp_trq10_a3_1",
+      "version": "1.0.0",
+      "listHash": "cbce4e544744fa2906af1b0f72db5486525bf8c5758425266966fb0f0b0df332"
+    },
+    {
+      "id": "standard_corp_salazar_toll_road",
+      "version": "1.3.0",
+      "listHash": "2681d7e7d0576052325997643d8c6e3586799da23f5bb070c4cd14694f1bcb79"
+    },
+    {
+      "id": "standard_corp_shadoe_tag_bag",
+      "version": "1.1.0",
+      "listHash": "01e19f33c8129e820f962eaf422675e77b62494a93a94e4fd597c6c25b06f4d3"
+    }
+  ]
+}
