@@ -818,6 +818,61 @@ function showLinear(d: D, lines: string[], active: boolean) {
     );
 }
 
+function showLinearSearch(w: W, d: D, lines: string[]) {
+  const search = d.linear?.search;
+  if (
+    !search ||
+    !search.groups.some((g) => g.entries.length > 1 || g.open.length)
+  )
+    return;
+  const path = (index: number) => {
+    const p = w.observation.previews[index]!;
+    return p.path
+      .map((cmd, i) => {
+        const t = p.followUps[i - 1];
+        return [
+          label(cmd),
+          t && t.source !== "basic_action" && t.source,
+          t?.server && label(t.server),
+        ]
+          .filter(Boolean)
+          .join(" ");
+      })
+      .join(" → ");
+  };
+  lines.push(
+    "",
+    "**Wenn auch die Suche die lineare Rechnung verwendet**",
+    "",
+    "Diese Nachrechnung vergleicht nur bereits besuchte, messbare Zugenden ohne zusätzliches Sparziel. Die Nummer der Vorschau verweist auf den Eintrag im selben Fenster. Offene Enden erhalten keinen Wert. Bei Gleichstand steht die zuerst besuchte Folge in der rechten Spalte.",
+    "",
+    "| Weg | Messbar | Offen | B behält | Linear vorn | Mehrwert | Erste führende Folge |",
+    "| --- | ---: | ---: | ---: | --- | ---: | --- |",
+    ...search.groups.map(
+      (g) =>
+        "| #" +
+        g.option +
+        " | " +
+        g.entries.length +
+        " | " +
+        g.open.length +
+        " | " +
+        g.retained +
+        " | " +
+        g.leaders.join(", ") +
+        " | " +
+        linearNumber(g.gain) +
+        " | " +
+        cell(path(g.first)) +
+        " |",
+    ),
+    "",
+    "Spitze bei Neubewertung beider Stufen · " +
+      search.leaders.map((i) => "#" + i).join(", ") +
+      ". Die Nachrechnung bindet keine Folgeaktion.",
+  );
+}
+
 function showReserve(d: D, lines: string[]) {
   const r = d.reserve;
   if (!r || new Set(r.rows.map((o) => o.gap)).size === 1) return;
@@ -1222,6 +1277,7 @@ function details(
     showSearchEndings(d, lines);
     if (!linear) showReserve(d, lines);
     showLinear(d, lines, linear);
+    showLinearSearch(w, d, lines);
   }
   if (w.observation.projectedIce.length) {
     lines.push(

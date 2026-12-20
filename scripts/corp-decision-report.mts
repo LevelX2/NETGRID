@@ -434,6 +434,7 @@ function comparisonAt(index: number, kind: "linear" | "measured") {
 const outcome = (g: typeof game) => ({
   actions: g.actions,
   termination: g.terminationKind,
+  reason: g.gameEndReason ?? null,
   points: g.finalAgendaPoints,
   winner: g.winner,
   finalHash: g.finalStateHash,

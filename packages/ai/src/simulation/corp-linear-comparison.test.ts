@@ -38,12 +38,8 @@ function offer(after: Partial<Board>, before: Board = base): Offer {
     role: "score",
     provider: "economy",
     outlook: {
-      goalPressure: true,
       before,
       after: { ...base, ...after },
-      steps: [],
-      unlocked: [],
-      nodes: 1,
       limited: false,
       stop: "turn_complete",
     },

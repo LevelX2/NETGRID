@@ -184,10 +184,25 @@ bisher ausgeführte Wahl 16-mal außerhalb der Spitzengruppe. Bei 15 davon
 hatte sie in B zur Spitze gehört. Nur 16/235 und 78/65 liegen bei **jedem**
 gemeinsamen ganzzahligen Sparziel außerhalb der Spitze. Die Zahl
 eindeutiger Spitzen fällt ohne zusätzliches Sparziel von 188 auf 88.
-Der Entwurf verliert also auch Unterscheidungen. Der nächste Nachweis
-muss für geänderte und neu gleich bewertete Wege die Fortsetzung,
-die gebundene Wahl und den tatsächlich ausgeführten Befehl prüfen.
-Diese Entwicklungsauswertung belegt keine höhere Spielstärke.
+In 105 Vergleichen entsteht aus einer eindeutigen Spitze ein Gleichstand.
+Fünf wechseln umgekehrt zur eindeutigen Spitze. In allen 105 Fällen
+sind die Teilwerte der neuen Spitzengruppe identisch. 94-mal unterscheiden
+sich ihre freien Mittel oberhalb oder an der Sättigungsgrenze von zwei.
+Vor einem Zuschlag für Geld ist zu prüfen, welcher konkret bezahlbare
+Zweck dadurch erstmals erreichbar wird.
+
+**Ausführung und innere Suche getrennt prüfen.** Bei acht gezielten
+[Einzeleingriffen](corp-decision-diagnostics.md#genau-eine-zentrale-wertung-ersetzen)
+änderte sich der tatsächliche Befehl fünfmal. Bei 16/23 genügte dafür
+ein neuer Gleichstand. Die vier bis zum Ende gespielten Paare behielten
+jeweils denselben Sieger. Diese Auswahl belegt keine höhere Spielstärke.
+Bei 16/235 führte nach der Neubewertung allein des zentralen Angebots
+der Geldklick. Der Einbau ins erste Fort kann aber ebenfalls mit zwei
+Geldklicks enden. Diese besuchte Folge war vor dem Vergleich ausgeschieden.
+Ihr linearer Wert liegt genau auf Höhe des Geldklicks mit anschließendem
+Einbau und einem weiteren Geldklick. Daher für jeden Einstieg die
+[besuchten Folgen](corp-decision-diagnostics.md#welche-fortsetzung-vor-dem-vergleich-verloren-geht)
+und die tatsächliche Wahl getrennt ausweisen.
 
 **Dann die Ursache jedes strittigen Vergleichs bestimmen.**
 

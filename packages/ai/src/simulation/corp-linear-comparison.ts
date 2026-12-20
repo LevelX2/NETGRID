@@ -4,6 +4,12 @@ type Offer = Pick<
   CorpStrategicInput["alternatives"][number],
   "role" | "provider" | "outlook"
 >;
+type EndOffer = Pick<Offer, "role" | "provider"> & {
+  outlook?: Pick<
+    NonNullable<Offer["outlook"]>,
+    "before" | "after" | "stop" | "limited"
+  >;
+};
 type Board = NonNullable<Offer["outlook"]>["after"];
 type Measured = Board & {
   horizon: NonNullable<Board["horizon"]>;
@@ -95,7 +101,7 @@ function value(b: Measured, target: number, extra: number) {
 // covered. A missing common origin permits end levels only, never a delta.
 export function compareLinearEndings(
   target: number,
-  offers: readonly Offer[],
+  offers: readonly EndOffer[],
   extra: number,
 ) {
   if (
