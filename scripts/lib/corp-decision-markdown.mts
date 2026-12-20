@@ -1019,18 +1019,24 @@ function scoreRoute(w: W, p: W["proposals"][number]) {
       same.credits +
       (same.credits === 1 ? " Credit" : " Credits")
     : q.advanceClicks !== null && q.scoreCredits !== null
-      ? "Entwicklung mit " +
+      ? (q.closeout ? "Abschluss im laufenden Zug · " : "") +
         q.advanceClicks +
-        (q.advanceClicks === 1 ? " Klick" : " Klicks") +
+        (q.advanceClicks === 1 ? " Entwicklungsklick" : " Entwicklungsklicks") +
         " und " +
         q.scoreCredits +
-        (q.scoreCredits === 1 ? " Credit" : " Credits")
+        (q.scoreCredits === 1 ? " Credit" : " Credits") +
+        " verbleibend"
       : q.closeout
         ? "Abschluss im laufenden Zug"
         : "Einbau";
   return [
     "Vorschlag " + p.scoreOrigin,
     cost,
+    q.fundingGap !== null &&
+      q.fundingGap > 0 &&
+      "Finanzierungslücke " +
+        q.fundingGap +
+        (q.fundingGap === 1 ? " Credit" : " Credits"),
     q.feasible ? "zunächst machbar" : "Voraussetzungen offen",
     q.disposition && q.disposition !== p.reason && label(q.disposition),
   ]
@@ -1225,7 +1231,7 @@ function details(w: W, hand?: HandReview, development?: DevelopmentReview) {
           w.score[p.scoreOrigin]?.phase === "install_agenda",
       )
         ? [
-            "Die Vorschlagsnummer verweist auf die erste Prüfung im Wertungsmodul. Ein Einbau kann mehrere Fortsetzungen mit unterschiedlichen Kosten haben. Dahinter steht das Ergebnis des weiteren Abgleichs.",
+            "Die Vorschlagsnummer verweist auf die erste Prüfung im Wertungsmodul. Ein Einbau kann mehrere Fortsetzungen haben. Entwicklungsklicks zählen nur einfache Entwicklungen. Der Preis für einen ganzen Abschlussweg umfasst auch die übrigen Schritte. Dahinter steht das Ergebnis des weiteren Abgleichs.",
             "",
           ]
         : []),
