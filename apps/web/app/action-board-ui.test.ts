@@ -3671,10 +3671,10 @@ describe("V1.0.5 action board UI helpers", () => {
     const mysteryBoxCorpReviewChoice: NonNullable<PlayerView["pendingChoice"]> =
       {
         ...technicianPrivateLookChoice,
-        choiceId: "p3_38_mystery_box_corp_review_7",
+        choiceId: "p3_38_revealed_stack_program_install_corp_review_7",
         side: "corp",
         source:
-          "p3_38.mystery_box_corp_review:mystery_box:onr_v1_043_mystery-box:stack_a,stack_b:7",
+          "p3_38.revealed_stack_program_install_corp_review:box:255:stack_a,stack_b:7",
         prompt: "Mystery Box: Stack-Spitze ansehen",
         options: [
           {

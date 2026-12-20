@@ -161,10 +161,12 @@ export {
 } from "./action-board/reveal";
 export {
   isHandDiscardChoice,
+  cardSearchZone,
   shouldUseCardChoicePanel,
   isDataFortReclamationHqChoice,
   isDataFortReclamationRezChoice,
   cardChoiceUsesReadableCards,
+  isRevealedStackProgramReview,
   cardChoiceIsReadonlyPrivateLook,
   cardChoiceReadonlyConfirmationOptionId,
   cardChoiceUsesOrderedSelection,

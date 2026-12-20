@@ -1960,6 +1960,7 @@
         "dataFortRez": "{card} : activer la carte",
         "searchHeap": "Rechercher dans le tas",
         "searchStack": "Rechercher dans la pile",
+        "searchRd": "Rechercher dans la R&D",
         "install": "Installer une carte ?",
         "chooseStackTop": "Choisissez la carte de la pile supérieure et organisez le reste",
         "herman": "{card} : réorganiser les glaces protégeant le serveur",
