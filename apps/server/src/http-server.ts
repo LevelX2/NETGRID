@@ -1,9 +1,10 @@
+import { containsSeed, isHumanMatch, MatchSeedError } from "./match-seed";
 import { isDeckIconId } from "@netgrid/shared";
 import {
   localPerformanceDatabasePath,
   reportPerformanceFailure,
 } from "@netgrid/ai/deck-performance-local";
-import { vpsPerformanceDatabasePath } from "./deck-performance";
+import { releasePerformanceDatabasePath } from "./deck-performance";
 import {
   resolvePerformanceDeck,
   readDeckPerformance,
@@ -364,6 +365,11 @@ export class NetgridRealtimeServer {
       this.sessionCheck.unref();
     }
     this.wss.on("connection", (socket, request) => {
+      if (new URL(request.url!, "http://localhost").searchParams.has("seed")) {
+        sendUserError(socket, new MatchSeedError());
+        socket.close(1008, "match_seed_forbidden");
+        return;
+      }
       if (this.socketAuth) {
         const id = this.upgrades.get(request);
         if (!id) return socket.close(4001, "account_auth_required");
@@ -438,6 +444,10 @@ export class NetgridRealtimeServer {
   private async handleMessage(socket: WebSocket, raw: string): Promise<void> {
     if (this.socketAuth && !(await this.checkAccountSocket(socket))) return;
     const message = parseWsMessage(raw);
+    if (message instanceof MatchSeedError) {
+      sendUserError(socket, message);
+      return;
+    }
     const actionIdempotencyKey =
       message?.type === "submit_action" &&
       typeof message.payload.idempotencyKey === "string"
@@ -780,6 +790,13 @@ export class NetgridRealtimeServer {
       true,
     );
     if ("error" in connected) {
+      if (connected.assignedSide) {
+        send(socket, {
+          type: "random_side_assigned",
+          payload: { matchId: payload.matchId, side: connected.assignedSide },
+        });
+        return;
+      }
       this.recordConnectionAudit({
         event: "ws_join_failed",
         clientKey,
@@ -941,6 +958,18 @@ export class NetgridRealtimeServer {
     }
     this.broadcastPayload(result.actorPayload);
     if (result.opponentPayload) this.broadcastPayload(result.opponentPayload);
+  }
+
+  // A replaced session must stop receiving broadcasts immediately, even
+  // if the new owner has not connected a socket yet.
+  detachSession(matchId: string, side: Side): void {
+    const seats = this.connections.get(matchId);
+    if (!seats) return;
+    const previous = seats.get(side);
+    if (!previous) return;
+    seats.delete(side);
+    if (!seats.size) this.connections.delete(matchId);
+    previous.socket.close(4000, "reconnected");
   }
 
   async refreshSide(
@@ -1163,6 +1192,19 @@ export class NetgridRealtimeServer {
     const result = await this.service.activateLobbyCountdown(matchId);
     if (!result.ok) {
       if (result.payload) this.broadcastPayload(result.payload);
+      return;
+    }
+    if (result.sidesSwapped) {
+      // Detach both provisional seats before any private state can be broadcast.
+      // Each client authenticates again with its own token on its assigned side.
+      const lobby = this.connections.get(matchId);
+      this.connections.delete(matchId);
+      for (const [seat, connection] of lobby ?? []) {
+        send(connection.socket, {
+          type: "random_side_assigned",
+          payload: { matchId, side: opposite(seat) },
+        });
+      }
       return;
     }
     this.broadcastPayload(result.actorPayload);
@@ -1512,6 +1554,13 @@ async function routeHttp(
   }
 
   try {
+    if (
+      /^\/api\/(?:(?:account|storage\/maintenance)\/)?matches(?:\/|$)/.test(
+        url.pathname,
+      ) &&
+      url.searchParams.has("seed")
+    )
+      throw new MatchSeedError();
     if (request.method === "GET" && url.pathname === "/health") {
       sendJson(
         response,
@@ -2526,6 +2575,7 @@ async function routeHttp(
     const accountRejoinRoute =
       /^\/api\/account\/matches\/([^/]+)\/rejoin$/.exec(url.pathname);
     if (accountRejoinRoute && request.method === "POST") {
+      await readMatchUpdate(request);
       if (!accountAuth || !accountStatistics)
         return sendJson(response, 503, accountUnavailablePayload());
       const auth = await ensureAccountMutationAccess(
@@ -2561,8 +2611,10 @@ async function routeHttp(
         matchId,
         binding.participantSlot,
       );
-      if (!("error" in rejoined))
+      if (!("error" in rejoined)) {
+        realtime.detachSession(matchId, rejoined.side);
         void realtime.refreshSide(matchId, opposite(rejoined.side));
+      }
       sendJson(response, "error" in rejoined ? 404 : 200, rejoined);
       return;
     }
@@ -2831,9 +2883,10 @@ async function routeHttp(
         owner,
       );
       try {
-        const path = local
-          ? localPerformanceDatabasePath()
-          : vpsPerformanceDatabasePath(resolveConfiguredMatchSqlitePath());
+        const path =
+          local && process.env.NETGRID_RUNTIME_PROFILE !== "release"
+            ? localPerformanceDatabasePath()
+            : releasePerformanceDatabasePath(resolveConfiguredMatchSqlitePath());
         return sendJson(response, 200, readDeckPerformance(path, deck));
       } catch (error) {
         if (error instanceof AccountDeckError) throw error;
@@ -4204,7 +4257,7 @@ async function routeHttp(
         )
       )
         return;
-      const body = await readJson(request);
+      const body = await readMatchUpdate(request);
       const matchId = decodeURIComponent(maintenanceRecoveryRoute[1] ?? "");
       const side = body.side === "corp" ? "corp" : "runner";
       const issued = await service.issueMaintenanceRecoveryAccess(matchId, {
@@ -4213,6 +4266,7 @@ async function routeHttp(
           ? { displayName: body.displayName }
           : {}),
       });
+      if (!("error" in issued)) realtime.detachSession(matchId, side);
       sendJson(response, "error" in issued ? 409 : 200, issued);
       return;
     }
@@ -4342,6 +4396,7 @@ async function routeHttp(
       )
         return;
       const body = await readJson(request);
+      if (isHumanMatch(body) && containsSeed(body)) throw new MatchSeedError();
       const createInput: Parameters<MultiplayerService["createMatch"]>[0] = {
         hostSide:
           body.hostSide === "runner" ||
@@ -4506,7 +4561,11 @@ async function routeHttp(
         }
         sendJson(response, 201, localeNeutralServiceResult(created));
       } catch (error) {
-        if (error instanceof UpdateAdmissionError) throw error;
+        if (
+          error instanceof UpdateAdmissionError ||
+          error instanceof MatchSeedError
+        )
+          throw error;
         sendJson(response, 400, {
           error: {
             code:
@@ -4760,7 +4819,7 @@ async function routeHttp(
           )
         )
           return;
-        const body = await readJson(request);
+        const body = await readMatchUpdate(request);
         const joinInput: Parameters<MultiplayerService["joinMatch"]>[1] = {
           token: typeof body.token === "string" ? body.token : "",
           ...(typeof body.lobbyPin === "string"
@@ -4812,7 +4871,7 @@ async function routeHttp(
           )
         )
           return;
-        const body = await readJson(request);
+        const body = await readMatchUpdate(request);
         const side =
           body.side === "runner" || body.side === "corp" ? body.side : "runner";
         const reconnectInput: Parameters<
@@ -4851,7 +4910,7 @@ async function routeHttp(
           )
         )
           return;
-        const body = await readJson(request);
+        const body = await readMatchUpdate(request);
         const side = body.side === "corp" ? "corp" : "runner";
         const result = await service.cancelMatch({
           matchId,
@@ -4880,7 +4939,7 @@ async function routeHttp(
           )
         )
           return;
-        const body = await readJson(request);
+        const body = await readMatchUpdate(request);
         const side = body.side === "corp" ? "corp" : "runner";
         const result = await service.leaveMatch({
           matchId,
@@ -4890,6 +4949,8 @@ async function routeHttp(
             (typeof body.sessionToken === "string" ? body.sessionToken : ""),
         });
         realtime.broadcastLifecycle(result);
+        if (result.ok && result.actorPayload.matchStatus === "pending")
+          realtime.detachSession(matchId, side);
         sendJson(
           response,
           result.ok ? 200 : 409,
@@ -4909,7 +4970,7 @@ async function routeHttp(
           )
         )
           return;
-        const body = await readJson(request);
+        const body = await readMatchUpdate(request);
         const side = body.side === "corp" ? "corp" : "runner";
         const result = await service.forfeitMatch({
           matchId,
@@ -4938,7 +4999,7 @@ async function routeHttp(
           )
         )
           return;
-        const body = await readJson(request);
+        const body = await readMatchUpdate(request);
         const side = body.side === "corp" ? "corp" : "runner";
         const result = await service.recreateMatch(matchId, {
           side,
@@ -4978,7 +5039,7 @@ async function routeHttp(
           )
         )
           return;
-        const body = await readJson(request);
+        const body = await readMatchUpdate(request);
         const side = body.side === "corp" ? "corp" : "runner";
         const result = await service.setMatchRetentionProtection({
           matchId,
@@ -5037,7 +5098,7 @@ async function routeHttp(
           )
         )
           return;
-        const body = await readJson(request);
+        const body = await readMatchUpdate(request);
         const side = body.side === "corp" ? "corp" : "runner";
         const sessionToken =
           bearerToken(request) ??
@@ -5049,6 +5110,8 @@ async function routeHttp(
             ? { displayName: body.displayName }
             : {}),
         });
+        if (!("error" in next))
+          realtime.detachSession(next.matchId, next.hostSide);
         if (!("error" in next) && accountStatistics) {
           await accountStatistics.inheritMatchParticipants({
             sourceMatchId: matchId,
@@ -5075,7 +5138,7 @@ async function routeHttp(
           )
         )
           return;
-        const body = await readJson(request);
+        const body = await readMatchUpdate(request);
         const side = body.side === "corp" ? "corp" : "runner";
         const advanced = await service
           .advanceAi({
@@ -5134,7 +5197,7 @@ async function routeHttp(
           )
         )
           return;
-        const body = await readJson(request);
+        const body = await readMatchUpdate(request);
         const requesterSide = body.side === "corp" ? "corp" : "runner";
         const targetSide =
           body.targetSide === "corp"
@@ -5175,7 +5238,7 @@ async function routeHttp(
           )
         )
           return;
-        const body = await readJson(request);
+        const body = await readMatchUpdate(request);
         const requesterSide = body.side === "corp" ? "corp" : "runner";
         const prepared = await service.prepareAiDecisionDebug({
           matchId,
@@ -5203,6 +5266,10 @@ async function routeHttp(
       error: { code: "not_found", message: "Route nicht gefunden." },
     });
   } catch (error) {
+    if (error instanceof MatchSeedError) {
+      sendJson(response, 400, { error: apiUserErrorPayload(error) });
+      return;
+    }
     if (error instanceof UpdateAdmissionError) {
       sendJson(response, error.code === "update_owner_invalid" ? 400 : 503, {
         error: {
@@ -5359,6 +5426,12 @@ function firstLanIpv4(): string | undefined {
     }
   }
   return undefined;
+}
+
+async function readMatchUpdate(request: IncomingMessage) {
+  const body = await readJson(request);
+  if (containsSeed(body)) throw new MatchSeedError();
+  return body;
 }
 
 async function readJson(
@@ -5613,9 +5686,10 @@ function localeNeutralServiceResult<T>(result: T): T | Record<string, unknown> {
   };
 }
 
-function parseWsMessage(raw: string): ClientWsMessage | null {
+function parseWsMessage(raw: string): ClientWsMessage | MatchSeedError | null {
   try {
     const parsed = JSON.parse(raw) as ClientWsMessage;
+    if (containsSeed(parsed)) return new MatchSeedError();
     if (typeof parsed?.type !== "string" || !isMessageRecord(parsed.payload))
       return null;
     if (parsed.type === "set_card_order") {

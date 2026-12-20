@@ -1,0 +1,12 @@
+name: NETGRID setup
+description: Install the workspace with the pnpm version pinned in package.json
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+        cache: pnpm
+    - shell: bash
+      run: pnpm install --frozen-lockfile

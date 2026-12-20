@@ -22,7 +22,14 @@ assert(readiness, "Proteus readiness entry is missing.");
 const manifestCards = Object.values(RUNTIME_CARDS).filter(
   (card) => card.setId === "proteus",
 );
-const activeProteusHints = [...AI_HINTS_BY_CARD.values()].filter(isProteusCard);
+const activeProteusHints = manifestCards.map(({ catalogCardId: cardId }) => {
+  const hint = AI_HINTS_BY_CARD.get(cardId);
+  assert(
+    hint && hint.cardId === cardId,
+    `Missing Proteus hint for card ${cardId}.`,
+  );
+  return hint;
+});
 const scenarioRefs = new Set(
   activeProteusHints.flatMap((entry) => entry.scenarioRefs ?? []),
 );
@@ -105,10 +112,6 @@ for (const relativePath of currentStatusFiles) {
 console.log(
   `Proteus AI readiness consistent: ${actualEvidence.cardCount} cards, ${actualEvidence.hintCount} hints, stage ${readiness.highestApprovedStage}.`,
 );
-
-function isProteusCard(entry) {
-  return String(entry.cardId ?? "").startsWith("onr_proteus_");
-}
 
 async function readJson(relativePath) {
   return JSON.parse(await readFile(path.join(root, relativePath), "utf8"));

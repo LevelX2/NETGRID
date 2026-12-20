@@ -47,6 +47,7 @@ export function simulationPerformanceSink(config: AiSimulationConfig) {
           source: "simulation",
           purpose,
           revision: target.revision,
+          ...(target.buildNumber ? { buildNumber: target.buildNumber } : {}),
         });
       } catch (error) {
         reportPerformanceFailure(error);

@@ -16,6 +16,35 @@ Zugriff auf private Matches. Anschließend übergibt der Service Spielzustand,
 Snapshots, öffentliche Spielernamen und Ergebnis an `gamebook-export.ts`.
 Dieses Modul rendert das vollständige Spielbuch in der gewählten Sprache.
 
+## Zufall und Deckbindung bei zwei menschlichen Spielern
+
+Für jede neue Partie erzeugt der Server über `node:crypto.randomBytes(32)`
+einen eigenen Seed. Das gilt auch bei privaten Lobbys, Testaufstellungen,
+Revanchen und jedem Folgespiel beider Serienformate. Erneute Anfragen für ein
+bereits angelegtes Folgespiel und Wiederaufnahmen behalten dessen Zustand.
+Nur beim Erstellen einer Partie mit KI darf der Client einen Seed angeben.
+Bei unzulässigen Seed-Feldern antworten HTTP und Spiel-WebSocket mit
+`bad_request` und der Diagnose `match_seed_forbidden`.
+
+Die Zufallsauswahl eines Standarddecks erfolgt auf dem Server mit
+`randomInt` unter den für Seite, Kartenpool und Regelformat zulässigen Decks.
+Die Auswahl ist unabhängig vom Seed und von der Seitenauslosung. Die normale
+Lobby bindet je ein Deckpaar beim Erstellen und beim Beitritt. Bei zufälligen
+Seiten bleiben die Sitzungen bis zum Countdown-Ende vorläufig. Der Server lost
+nach der Bereitschaft beider Teilnehmer einmal mit `randomInt(2)` aus, ordnet
+Sitzungen, Tokens, Decks und Serienplätze zu und lässt die Engine austeilen.
+Beim Tausch erhalten die bisherigen Verbindungen nur `random_side_assigned`
+und authentifizieren sich für die endgültige Seite neu. Eine unterbrochene
+Sitzung kann mit ihrer bisherigen Seitenangabe und den zugehörigen Tokens
+wieder aufgenommen werden. Bei festen Seiten und bereits gebundenen Decks
+darf die Engine vor dem Beitritt initialisieren. Der Ersteller erhält bis
+zum Beitritt ausschließlich die Lobbyansicht.
+
+Seed, Verfahrenskennung und vollständige Zufallsnachweise bleiben im privaten
+Spielstand. Auch nach Spielende enthalten die Spieler- und Replayansichten
+keinen Seed. Für die Reproduktion gilt der
+[Engine-Vertrag](../engine/README.md#zufallsnachweise).
+
 ## Spielupdates und Aktionsbindung
 
 Die Spieloberfläche erhält bei jedem Update den vollständigen, für ihre

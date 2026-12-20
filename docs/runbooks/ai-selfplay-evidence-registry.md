@@ -131,6 +131,10 @@ Standardpfad. `NETGRID_SELFPLAY_EVIDENCE_DB` oder `--db` darf ihn für Tests
 
 ## Automatische Deckmessung
 
+Stand der Deckmessung 20.12.2026. Für Messziel, Vergleichsplanung,
+Interpretation und offene Fragen siehe
+[Deckleistung messen und beurteilen](../architecture/deck-library/deck-performance.md).
+
 Lokale Serverpartien und `simulateAiGame` im NETGRID-Checkout verwenden
 denselben [Beobachter](../../packages/ai/src/deck-performance.ts).
 Eine Simulation übergibt ihm jede bestätigte Aktion und die Zustände davor und
@@ -148,9 +152,10 @@ Jede Seite behält ihre Quell-ID. Der SHA-256-Hash der sortierten Startliste
 enthält Seite, Identität und jede Kartenkopie. Dieselbe Liste hat auch bei
 unterschiedlichen Snapshot-IDs denselben Hash. Die Katalogversion eines
 Standarddecks gilt nur bei passender ID, Seite und Liste. Der Server hält
-den Versionsstand beider Listen beim Spielstart für spätere Nachmessungen fest.
-Für Listen ohne
-eigene Version dient der Listenhash als Kennung. Kartenlisten,
+den Versionsstand beider Listen beim ersten Speichern des Anfangssnapshots
+für spätere Nachmessungen fest. Die Runner-KI kann bis dahin bereits über
+ihre Starthand entschieden haben. Maßgeblich bleibt der Zustand vor dieser
+Entscheidung. Für Listen ohne eigene Version dient der Listenhash als Kennung. Kartenlisten,
 Hände, Nutzerkennungen, Aktionsprotokolle und Traces bleiben außerhalb dieser
 Tabelle. Der Code-Stand gilt pro Prozess ab der ersten Messung. Lokale
 TypeScript-Änderungen in den erfassten Quellordnern ergänzen den Commit um
@@ -168,6 +173,95 @@ bleiben außerhalb der Vergleichssicht. Ein Fehler vor der Spielerstellung
 liefert keine Partie. Fehler der Messung erscheinen unter `deck-performance`
 im lokalen Fehlerkanal. Vor einer Auswertung Sollzahl und gespeicherte Fälle
 abgleichen. Die Messung selbst stellt keine Netzwerkverbindung her.
+
+### Installierte Versionen und Referenzpartien
+
+Im Entwicklungscheckout verwendet der Spielserver die gemeinsame Registry.
+Windows im Profil `local` oder `private_lan` und der private Linux-Server
+verwenden je Installation `deck-performance.sqlite` neben der Spiel-Datenbank.
+Der Standardpfad im dauerhaften Datenverzeichnis lautet
+`runtime/multiplayer/deck-performance.sqlite`. Bei einem Update dasselbe
+Datenverzeichnis verwenden. Die Messdatei separat sichern. Es gibt keinen
+automatischen Upload von Windows und keinen Rückabgleich der lokalen Registry
+zum VPS.
+
+Die beiden Paketbauer prüfen vor dem Einbetten die
+[ausgewählten Referenzpakete](../../data/decks/deck-references-1.json)
+über `scripts/deck-release.mts` in einer leeren Datenbank. Die Datei enthält
+ausschließlich einzeln geprüfte und zur Auslieferung freigegebene Dot-Exporte.
+Die ersten zehn stammen aus DOT-003, Build 12264, in Messfassung 3.
+Der Paketbau liest keine lokale Messdatenbank.
+
+- Für weitere Referenzen einen separaten, sauberen Stand mit vollständiger
+  Git-Historie verwenden. Den [Dot-Export](#austausch-mit-dot-und-vps)
+  prüfen und das freigegebene vollständige JSON-Objekt im Array ergänzen.
+  Pro Paket gelten höchstens 1 000 synthetische KI-Partien, Zweck `reference`,
+  reguläres Ende, bestätigtes Replay, aktuelle Messfassung, vollständige
+  Revision und Buildnummer. Beide Seiten müssen mit ID, Kartenliste und
+  Version zum öffentlichen Katalog passen. Bei Katalogwechseln veraltete
+  Paarungen vor dem nächsten Paketbau aus der Auswahl nehmen. Alte
+  Messungen bleiben auf den Installationen an ihre Deckfassung gebunden.
+- Der Start importiert neue Pakete mit ihrer ursprünglichen Revision.
+  Die Prüfsumme in `deck_performance_references`, Einzelmessungen und
+  aktualisierte Wertungen werden gemeinsam bestätigt. Bereits importierte
+  Pakete werden übersprungen. Die Stichprobenregel gilt auch für eine lokal
+  bereits bekannte Referenz. Die mitgelieferten Daten werden über keinen
+  der beiden Exportwege erneut ausgegeben.
+- Für eine lokale Prüfung ohne Paketbau `corepack pnpm test:deck-transfer`
+  ausführen. Die Freigabe zur Auslieferung und die fachliche Prüfung der
+  Serie bleiben eigene Entscheidungen.
+
+### Auswertung nach Build
+
+`revision` bezeichnet den Code-Stand beim Spielstart. Ein späterer Import
+oder eine Nachmessung ändert ihn nicht. Die Messfassung bezeichnet das
+Zählverfahren, die Deckversion die Kartenliste. Neue Aufzeichnungen ordnen
+der Revision in `deck_performance_builds` zusätzlich die Buildnummer zu.
+Bei alten Daten und flachen Git-Klonen kann sie fehlen. Auf unterschiedlichen Branches kann dieselbe
+Nummer zu verschiedenen Revisionen gehören. Deshalb immer die vollständige
+Revision einschließlich eines vorhandenen `+local-…` verwenden.
+
+`corepack pnpm deck:performance` listet in `builds` die vorhandenen Stände,
+Rohfallzahlen und den Ausschlussstatus auf. Die folgenden Befehle gelten
+nur für die gewählte Messdatenbank. Ohne `--db` ist es die zentrale Registry.
+
+```text
+corepack pnpm deck:transfer exclude-build --revision <vollständige-Revision> --db <Messdatei>
+corepack pnpm deck:transfer include-build --revision <vollständige-Revision> --db <Messdatei>
+```
+
+Der Ausschluss gilt für beide Seiten aller Partien dieser Revision,
+einschließlich späterer Importe. Er aktualisiert die betroffenen Wertungen
+und die Auswahl der CLI-Profile. Die Rohdaten, die Fallzahlen in `counts`
+und der Export bleiben vollständig. Ein erneutes Einschließen baut die
+Wertungen aus denselben Messungen wieder auf.
+
+### Vorberechnete Deckwertungen
+
+Die Spielanzeige liest pro Deckschlüssel eine Zeile aus
+`deck_performance_summaries`. Sie enthält die fünf Werte und die Fallzahlen
+je Steuerung. Standarddecks sind an Seite, ID, Listenhash und Version gebunden.
+Bei eigenen Decks führen die lokale Kennung und ihre pseudonyme Übertragung
+zur selben Liste. Die CLI berechnet ihre detaillierten Vergleichsgruppen
+weiterhin aus den einzelnen Messungen.
+
+- Das Einfügen einer Messung markiert die betroffene Stichprobe in
+  `deck_performance_pending`. Eine Nachmessung der Fassung 3 markiert auch
+  die zugehörige ältere Stichprobe. `deck_performance_members` enthält pro
+  Stichprobe und Seite den ausgewählten Beitrag. Bei einem Wechsel des
+  Vorrangs werden die bisherige und die neue Zuordnung berücksichtigt.
+- Einzelne Messungen und Dot-Pakete aktualisieren die betroffenen Wertungen
+  in derselben Transaktion. Der VPS-Abruf bestätigt seine Seiten mit dem
+  jeweiligen Cursor und bündelt die Berechnung bis zur letzten Seite.
+  Bei Verbindungsabbruch werden die bereits bestätigten Seiten verarbeitet.
+  Nach Prozessabbruch bleiben offene Stichproben in der Datenbank.
+- Beim ersten Öffnen des Spielspeichers mit aktivem Messziel oder beim ersten
+  Schreiben werden vorhandene Messungen einmalig aufbereitet. Später werden
+  nur offene Stichproben verarbeitet. Zur manuellen Aktualisierung der lokalen
+  Registry dient `corepack pnpm deck:transfer refresh-summaries`. Für eine
+  andere vorhandene Messdatei `--db <Pfad>` angeben. Der Aufruf meldet die
+  Zahl der aktualisierten Deckstände. Eine Wiederholung ohne neue Messungen
+  ergibt null. Die ursprünglichen Partiedaten bleiben erhalten.
 
 ### Abschluss eines lokalen Jobs
 
@@ -203,10 +297,13 @@ stoppt die Übernahme. Für getrennte Testziele gilt `--db <Ziel-DB>`.
 ### Austausch mit Dot und VPS
 
 Beide Wege verwenden `netgrid-deck-transfer-1`. Die Daten enthalten
-Zugzähler und Ergebnisse. Die Übertragung ersetzt Match-ID und Seed durch
+Zugzähler, Ergebnisse, Spielrevision und bei belegter Zuordnung die
+Buildnummer. Die Übertragung ersetzt Match-ID und Seed durch
 stabile Hashes. Auch private Deck-IDs und Snapshot-Kennungen werden gehasht.
 Namen, Kartenlisten und Spielerkennungen gehören nicht ins Paket. Diese
-pseudonymisierten Daten bleiben privat. Die Prüfsumme schützt vor
+pseudonymisierten Daten bleiben privat. Eine Ausnahme bilden ausdrücklich
+für die jeweilige Veröffentlichung freigegebene synthetische KI-Serien
+mit öffentlichen Standarddecks. Die Prüfsumme schützt vor
 Übertragungsfehlern. Sie belegt keine Herkunft. Beim Import werden Inhalt und
 Anzahl geprüft und die Kennzahlen aus den Zählern berechnet. Ein Widerspruch
 verwirft das gesamte Paket. Eine identische Wiederholung ist zulässig.
@@ -253,7 +350,7 @@ den Abruf. Bei Austausch der Quelldatei den Datenbestand vorab prüfen.
   `diagnostic` oder `training` setzen. Kontrollbots, Checkpoints und
   experimentelle KI-Optionen bleiben diagnostisch. Interne Suchzweige und
   private Korp-Studien werden automatisch ausgelassen.
-- `NETGRID_DECK_PERFORMANCE=off` schaltet die automatische Erfassung aus.
+- Im Entwicklungscheckout schaltet `NETGRID_DECK_PERFORMANCE=off` die automatische Erfassung aus.
   Automatische Tests bleiben ausgenommen. CI erfordert ausdrücklich
   `reference` und einen gesetzten Zielpfad. Der private Linux-Server nutzt
   ausschließlich seine separate Messdatei. Ein expliziter
@@ -264,9 +361,11 @@ den Abruf. Bei Austausch der Quelldatei den Datenbestand vorab prüfen.
 
 Die Zugnummer folgt dem tatsächlichen Wechsel von `turnSerial`.
 Reaktionsfenster ändern den Entscheider auch innerhalb eines Zuges.
-Die Auswertung trennt Seite, Steuerung und Schwierigkeit beider Spieler,
-Deckstand, Spielregeln und Code-Stand. Unterschiedliche Gegnerverteilungen
-können die Gesamtwerte verschieben.
+Die Auswertung per CLI trennt Seite, Steuerung und Schwierigkeit beider Spieler,
+Deckstand, Spielregeln und Code-Stand. Die [Deckleistung im Spiel](../architecture/deck-library/README.md#deckleistung-in-auswahl-und-editor)
+fasst für die gewählte Liste alle auswertbaren Partien je Steuerung zusammen.
+Sie berechnet die Kennzahlen aus den einzelnen Messungen. Unterschiedliche
+Gegnerverteilungen und Spielbedingungen können die Gesamtwerte verschieben.
 
 | Kennzahl | Berechnung |
 | --- | --- |

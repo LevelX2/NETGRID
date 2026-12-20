@@ -70,7 +70,8 @@ export function DeckPerformanceButton({
         data-deck-performance=""
         aria-haspopup="dialog"
         disabled={disabled}
-        title={t("title")}
+        title={slot ? undefined : t("title")}
+        data-deck-help={slot ? "" : undefined}
         aria-label={t("open", { deck: deck.name })}
         onClick={(e) => {
           e.currentTarget.focus();
@@ -217,8 +218,19 @@ function PerformanceLoad({ query }: { query: string }) {
       { method: "POST", body: query, cache: "no-store", signal: abort.signal },
     )
       .then(({ profiles }) => {
-        if (!abort.signal.aborted)
-          setData(Array.isArray(profiles) ? profiles : "error");
+        if (abort.signal.aborted) return;
+        // Never present one comparison group as the result for all games.
+        if (
+          !Array.isArray(profiles) ||
+          profiles.some(
+            (p) => p.controller !== "ai" && p.controller !== "human",
+          ) ||
+          new Set(profiles.map((p) => p.controller)).size !== profiles.length
+        ) {
+          setData("error");
+          return;
+        }
+        setData(profiles);
       })
       .catch(() => {
         if (!abort.signal.aborted) setData("error");
@@ -264,48 +276,13 @@ export function DeckPerformanceReadings({ profiles }: { profiles: Profile[] }) {
   const [pilot, setPilot] = useState<Profile["controller"]>(
     profiles[0]?.controller ?? "ai",
   );
-  const [index, setIndex] = useState(0);
   const [detail, setDetail] = useState<string | null>(null);
-  const choices = profiles.filter((p) => p.controller === pilot);
-  const p = choices[index];
-  const total = choices.reduce((sum, g) => sum + g.games, 0);
-  const player = (type: Profile["controller"], level: string | null) =>
-    type === "human"
-      ? t("human")
-      : level === "easy" || level === "normal" || level === "hard"
-        ? t("ai") + " " + t(level)
-        : t("ai");
-  const context = (g: Profile) =>
-    player(g.controller, g.difficulty) +
-    " " +
-    t("versus") +
-    " " +
-    player(g.opponentController, g.opponentDifficulty);
-  const format = (g: Profile) =>
-    g.format === "revised_constructed"
-      ? "Revised Constructed"
-      : g.format === "one_fifteenth"
-        ? "1/15"
-        : g.format === "unlimited"
-          ? "Unlimited"
-          : g.format;
-  const label = (g: Profile) =>
-    [
-      context(g),
-      format(g),
-      t("points", { count: g.target }),
-      t("measurement", { version: g.version }),
-      g.revision,
-    ].join(" · ");
+  const p = profiles.find((row) => row.controller === pilot);
   return (
     <>
       <div className="performanceStrip">
         <div aria-live="polite" aria-atomic="true">
-          <strong>
-            {p && choices.length > 1
-              ? t("part", { valid: p.games, total })
-              : t("games", { count: p?.games ?? 0 })}
-          </strong>
+          <strong>{t("games", { count: p?.games ?? 0 })}</strong>
           {p ? <small>{t("opponents", { count: p.opponents })}</small> : null}
         </div>
         <div
@@ -320,7 +297,6 @@ export function DeckPerformanceReadings({ profiles }: { profiles: Profile[] }) {
               aria-pressed={type === pilot}
               onClick={() => {
                 setPilot(type);
-                setIndex(0);
                 setDetail(null);
               }}
             >
@@ -332,23 +308,6 @@ export function DeckPerformanceReadings({ profiles }: { profiles: Profile[] }) {
       </div>
       {p ? (
         <>
-          {choices.length > 1 ? (
-            <select
-              className="performanceGroup"
-              aria-label={t("group")}
-              value={index}
-              onChange={(e) => {
-                setIndex(Number(e.target.value));
-                setDetail(null);
-              }}
-            >
-              {choices.map((g, i) => (
-                <option key={i} value={i}>
-                  {i + 1}. {t("games", { count: g.games })} · {label(g)}
-                </option>
-              ))}
-            </select>
-          ) : null}
           <div className="performanceReadings">
             {measures.map(([key, Icon]) => {
               const value = p[key];
@@ -405,15 +364,9 @@ export function DeckPerformanceReadings({ profiles }: { profiles: Profile[] }) {
               );
             })}
           </div>
-          <footer className="performanceFooter">
-            <span>{context(p)}</span>
-            <span>
-              {format(p)} · {t("points", { count: p.target })}
-            </span>
-            <span>
-              {t("measurement", { version: p.version })} · {p.revision}
-            </span>
-          </footer>
+          {p.games < 5 && (
+            <small className="performanceSampleHint">{t("smallSample")}</small>
+          )}
         </>
       ) : (
         <div className="performanceNotice" role="status">

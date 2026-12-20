@@ -1,3 +1,4 @@
+import type { MatchRandomAlgorithm } from "./random-algorithm";
 import type { CardToGripSearchFilter } from "./visible-choices";
 import type {
   CardInstanceId,
@@ -137,6 +138,7 @@ export type GameState = {
   stateVersion: number;
   turnSerial?: number;
   seed: string;
+  randomAlgorithm?: MatchRandomAlgorithm;
   /** Actual basic advances and uninterrupted installations since the Corp turn began. */
   corpDevelopment: {
     turnSerial: number;

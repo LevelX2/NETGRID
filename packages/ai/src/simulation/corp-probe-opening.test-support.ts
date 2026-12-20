@@ -7,6 +7,7 @@ import type { AiSimulationConfig } from "./ai-simulation-config";
 // These Corp probes require a particular board. Let the current Runner play
 // all reactions, choices and subsequent turns except the named setup clicks.
 const openings = {
+  hqFirst: ["hq"],
   firstFort: ["rd", "mantis"],
   hqStop: ["rd", "contacts", "installUplink", "useUplink"],
   hqFunding: ["rd", "contacts", "installUplink", "useUplink", "useUplink"],
@@ -20,7 +21,7 @@ const uplink = 274;
 function setupAction(input: AiDecisionInput, step: Click) {
   const { own } = input.playerView;
   const actions = input.legalActions;
-  if (step === "rd" || step === "r1")
+  if (step === "rd" || step === "r1" || step === "hq")
     return actions.filter(
       (a) => a.type === "start_run" && a.payload?.serverId === step,
     );

@@ -222,6 +222,21 @@
 .fortColumns .iceLane .cardViewMarker {
   top: calc(20px * var(--lane-card-scale, 1));
 }
+/* The rightmost help text must stay inside the horizontal scroll area. */
+.fortColumns
+  .server:last-child
+  :is(
+    .cardViewMarker,
+    .runPositionMarker,
+    .cardLifecycleMarker,
+    .cardSelectedTargetBadge
+  )::after {
+  left: auto;
+  right: 0;
+  width: max-content;
+  white-space: normal;
+  transform: none;
+}
 .fortColumns .iceLane .runPositionMarker {
   top: 4px;
   left: 50%;

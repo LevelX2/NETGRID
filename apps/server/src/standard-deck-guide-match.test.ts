@@ -13,7 +13,6 @@ describe("standard deck guide match projection", () => {
     });
     const created = await service.createMatch({
       hostSide: "runner",
-      seed: "standard-guide-match-projection",
       participantADecks: {
         runnerDeckSnapshotId:
           "standard_standard_runner_rent_i_con_shellspiel_2026_07_17_1.0.0",
@@ -26,14 +25,7 @@ describe("standard deck guide match projection", () => {
       settings: { cardPool: "originalset_classic_proteus" },
     });
 
-    expect(created.playerView.ownDeckGuideRef).toEqual({
-      standardDeckId: "standard_runner_rent_i_con_shellspiel_2026_07_17",
-    });
-    expect(created.playerView).not.toHaveProperty("opponentDeckGuideRef");
-    expect(created.playerView.deckMetadata?.opponent).not.toHaveProperty(
-      "standardDeckId",
-    );
-    expect(JSON.stringify(created.playerView)).not.toContain("contentByLocale");
+    expect(created.playerView).toBeUndefined();
 
     const joinToken = new URL(created.joinUrl ?? "").searchParams.get(
       "joinToken",
@@ -44,6 +36,7 @@ describe("standard deck guide match projection", () => {
       displayName: "Corp",
     });
     if ("error" in joined) throw new Error(joined.error.message);
+    if (!joined.playerView) throw new Error("Missing active player view");
     expect(joined.playerView.ownDeckGuideRef).toEqual({
       standardDeckId: "standard_corp_chrome_rush_bureau",
     });
@@ -58,8 +51,16 @@ describe("standard deck guide match projection", () => {
       reconnectToken: created.hostReconnectToken,
     });
     if ("error" in reconnected) throw new Error(reconnected.error.message);
-    expect(reconnected.playerView.ownDeckGuideRef).toEqual(
-      created.playerView.ownDeckGuideRef,
+    if (!reconnected.playerView) throw new Error("Missing active player view");
+    expect(reconnected.playerView.ownDeckGuideRef).toEqual({
+      standardDeckId: "standard_runner_rent_i_con_shellspiel_2026_07_17",
+    });
+    expect(reconnected.playerView).not.toHaveProperty("opponentDeckGuideRef");
+    expect(reconnected.playerView.deckMetadata?.opponent).not.toHaveProperty(
+      "standardDeckId",
+    );
+    expect(JSON.stringify(reconnected.playerView)).not.toContain(
+      "contentByLocale",
     );
   });
 });

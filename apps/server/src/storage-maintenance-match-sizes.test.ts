@@ -22,7 +22,6 @@ describe("SQLite maintenance match sizes", () => {
     });
     const created = await matches.createMatch({
       hostSide: "runner",
-      seed: "maintenance-match-size",
     });
     const database = new DatabaseSync(dbPath);
     try {

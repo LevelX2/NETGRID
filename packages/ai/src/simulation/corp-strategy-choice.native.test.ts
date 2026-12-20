@@ -1541,6 +1541,7 @@ describe("Corp strategic offer comparison before commitment", () => {
           seed,
           decks,
           48,
+          "hqFirst",
         );
         return { ...result, inputs };
       }
@@ -1569,10 +1570,10 @@ describe("Corp strategic offer comparison before commitment", () => {
         ),
       ).toBe(true);
       expect(windows.some((w) => w.observation.previews.length)).toBe(true);
-      const pair = windows.find((w) => w.index === 30)!.observation
+      const pair = windows.find((w) => w.index === 29)!.observation
         .windowPairs[0]!;
       expect(pair).toMatchObject({
-        version: 30,
+        version: 29,
         reserve: 3,
         wait: { knowledge: "known", maximum: 0, rez: 2 },
         install: { knowledge: "known", maximum: 2, rez: 0 },
@@ -1652,8 +1653,8 @@ describe("Corp strategic offer comparison before commitment", () => {
         explainDecisions: true,
       } as const;
       const expanded = { ...config, fundingPurposes: true } as const;
-      const baseline = run(config, initial, decks, index + 2);
-      const trial = run(expanded, initial, decks, index + 2);
+      const baseline = run(config, initial, decks, index + 2, "hqFirst");
+      const trial = run(expanded, initial, decks, index + 2, "hqFirst");
       const previous = baseline.choices.find((c) => c.index === index)!;
       expect(previous.block).toBe("single_purpose");
       const calls = trial.choices.filter((c) => c.values);
@@ -1717,6 +1718,7 @@ describe("Corp strategic offer comparison before commitment", () => {
         initial,
         decks,
         index + 2,
+        "hqFirst",
       );
       const selected = changed.choices.find((c) => c.index === index)!;
       expect(selected.selected).toBe(small);
@@ -1796,7 +1798,7 @@ describe("Corp strategic offer comparison before commitment", () => {
         fundingPurposes: true,
         explainDecisions: true,
       } as const;
-      const trial = run(expanded, initial, decks, index + 2);
+      const trial = run(expanded, initial, decks, index + 2, "hqFirst");
       const calls = trial.choices.filter((c) => c.values);
       const call = calls.findIndex((c) => c.index === index);
       expect(call).toBeGreaterThanOrEqual(0);
@@ -1869,6 +1871,7 @@ describe("Corp strategic offer comparison before commitment", () => {
           initial,
           decks,
           index + 2,
+          "hqFirst",
         );
       }
       const changed = chooseInstallation(2);
@@ -2021,6 +2024,7 @@ describe("Corp strategic offer comparison before commitment", () => {
         "0758e85281489d6b8eab2dbb5d261d23",
         setup.deckSnapshots,
         59,
+        "hqFirst",
       );
       const index = 58;
       const call = trial.choices

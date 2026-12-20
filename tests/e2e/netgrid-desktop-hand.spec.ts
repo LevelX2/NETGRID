@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { expect, test, type Page } from "@playwright/test";
 
+import { GAMEPLAY_SETTINGS_STORAGE_KEY } from "../../apps/web/lib/storage-keys";
 import {
   createHumanVsHumanLobby,
   createHumanVsAiGame,
@@ -117,8 +118,17 @@ test("Corp and Runner can pin their own hand and scroll every board card clear",
   const runnerContext = await browser.newContext({ viewport: desktop });
   try {
     const runner = await runnerContext.newPage();
+    for (const page of [corp, runner]) {
+      await page.addInitScript((key) => {
+        if (!localStorage.getItem(key))
+          localStorage.setItem(
+            key,
+            JSON.stringify({ handPlacement: "board", handInfo: false, fortColumns: false }),
+          );
+      }, GAMEPLAY_SETTINGS_STORAGE_KEY);
+    }
     await corp.setViewportSize(desktop);
-    const joinUrl = await createHumanVsHumanLobby(corp, "desktop-hand", "corp");
+    const joinUrl = await createHumanVsHumanLobby(corp, "corp");
     await joinHumanVsHumanLobby(runner, joinUrl);
     await readyAndWaitForActive(corp, runner);
 
@@ -585,7 +595,7 @@ test("portrait phone uses a temporary playmat, hand and decisions without changi
   try {
     const runner = await ctx.newPage();
     await corp.setViewportSize(desktop);
-    const join = await createHumanVsHumanLobby(corp, "phone-board", "corp");
+    const join = await createHumanVsHumanLobby(corp, "corp");
     await joinHumanVsHumanLobby(runner, join);
     await readyAndWaitForActive(corp, runner);
     for (const page of [corp, runner]) {

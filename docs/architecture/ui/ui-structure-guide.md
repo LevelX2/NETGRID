@@ -373,9 +373,19 @@ Kartenplätze einschließlich gehosteter Gruppen. Überstehende Marker
 belegen keinen eigenen Platz. Bei Forts mit Archiv wachsen die beiden
 Skalierungen gemeinsam innerhalb ihrer jeweiligen Grenzen.
 
-Kartenaktionsmenüs und ihre Hilfetexte liegen über den Karten. Ändert sich
-nur das Menü oder ein Hilfetext, misst `card-row-fit.ts` die Kartenreihen
-nicht neu. So bleibt der Aktionsknopf auch am Scrollende unter dem Mauszeiger.
+Bei unverändertem Layout behalten Forts, Rig und Ablagen ihre Position,
+auch am unteren und seitlichen Scrollrand. Änderungen innerhalb eines
+einzelnen Kartenplatzes wie Entwicklungsmarker, Auswahlknöpfe und
+Kartenmenüs lösen keine neue Messung aus. Bei Änderungen an der Reihe
+oder der verfügbaren Breite reserviert `card-row-fit.ts` die bisherige
+Höhe während der Messung. Erst die endgültige Kartengröße bestimmt wieder
+die Höhe. So verkürzt die kleinste Probegröße den Scrollbereich nicht.
+
+Für die Größe der Fortspalten und die Anzeige „Fort anzeigen“ zählt die
+rechte Kante des letzten Forts. Hilfetexte von Markern im letzten Fort
+öffnen sich nach links. Die Firefox-Prüfung in
+`tests/e2e/netgrid-fort-columns.spec.ts` vergleicht die Positionen auch
+beim Wechsel eines Fortstatus und prüft das Einfügen eines weiteren Forts.
 
 Die Fortspalten auf der Spielmatte, der Handfächer und die Handyhand
 bleiben einreihig. Reicht der Platz am Minimum nicht aus, bleiben

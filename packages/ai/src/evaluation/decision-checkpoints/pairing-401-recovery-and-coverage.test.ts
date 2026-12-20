@@ -1,3 +1,4 @@
+import type { DevelopmentState } from "../../runner/hand-development/development-types";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { runnerCoverageInstallActionValues } from "../../runner/rig-coverage/coverage-recovery";
@@ -78,6 +79,24 @@ describe("pairing 401 source-bound recovery and coverage", () => {
       (action) => action.source === "c1ux",
     );
     const beforeDecision = chooseAiAction(before as AiDecisionInput);
+    const play = currentOffer(before, "play_event");
+    expect(beforeDecision.actionId).toBe(play.actionId);
+    const initial = residentPlanPortfolioSnapshot(before)!;
+    const selected = initial.instances.find(
+      (instance) => instance.instanceId === initial.executorInstanceId,
+    )!;
+    expect(selected.moduleId).toBe("runner.develop_board_and_hand");
+    const commitment = (selected.moduleState as DevelopmentState).signal
+      .recoverySearchCommitment!;
+    expect(commitment).toMatchObject({
+      sourceCardInstanceId: play.source,
+      selectedActionId: play.actionId,
+      targetPurpose: "generic_heap_recovery",
+    });
+    const target = before.playerView.own.heapOrArchives.find(
+      (card) => card.instanceId === commitment.targetCardInstanceId,
+    )!;
+    expect(target.definitionId).toBe(commitment.targetDefinitionId);
     const beforeRuntime = exportAiRuntimeCheckpoint(
       before as AiDecisionInput,
       before.ownDeckSnapshot!.deckSnapshotId,
@@ -93,8 +112,7 @@ describe("pairing 401 source-bound recovery and coverage", () => {
       (instance) => instance.instanceId === portfolio.executorInstanceId,
     )!;
     expect(decision).toMatchObject({
-      actionId:
-        "rh.c1ux.c1ux.385",
+      actionId: play.actionId,
       fallbackUsed: false,
     });
     expect(executor.moduleState).toMatchObject({
@@ -104,7 +122,9 @@ describe("pairing 401 source-bound recovery and coverage", () => {
           selectedAtStateVersion: 193,
           selectedActionId: decision.actionId,
           engineContinuationAtStateVersion: 194,
-          targetCardInstanceId: "c95",
+          sourceCardInstanceId: play.source,
+          targetCardInstanceId: target.instanceId,
+          targetDefinitionId: target.definitionId,
         },
       },
     });
@@ -116,13 +136,18 @@ describe("pairing 401 source-bound recovery and coverage", () => {
       ...withRetentionCapacity(recoveryChoiceJson),
       runtime,
     });
+    const pending = choiceInput.playerView.pendingChoice!;
+    const options = pending.options.filter(
+      (option) => option.card?.instanceId === target.instanceId,
+    );
+    expect(options).toHaveLength(1);
     const choice = chooseAiAction(choiceInput as AiDecisionInput);
     expect(choice).toMatchObject({
       actionId: currentOffer(choiceInput, "resolve_choice").actionId,
       fallbackUsed: false,
       selectedChoices: {
-        choiceId: "p3_37_search_trash_to_grip_195",
-        selectedOptionIds: ["card_c95"],
+        choiceId: pending.choiceId,
+        selectedOptionIds: [options[0]!.id],
       },
     });
     expect(residentPlanPortfolioSnapshot(choiceInput)?.executorInstanceId).toBe(
