@@ -94,6 +94,11 @@ import {
 import { metricsFor } from "./simulation-quality-adapters";
 import { simulateOpeningTurn, type OpeningTrace } from "./corp-opening-turn";
 import { CorpTurnUnavailable } from "./corp-opening-projection";
+import {
+  prepareIceDestinationTrial,
+  type IcePreview,
+} from "./corp-ice-destination";
+import { createIceDestinationTrace } from "./corp-ice-destination-trace";
 import { SOAK_SEEDS } from "./soak-seed-data";
 
 type ActionSequenceEntryDiagnostics = Partial<
@@ -413,10 +418,16 @@ export function createAiGameSimulator(
     if (
       corpOrderTrial &&
       (!corpStrategyCapture ||
-        !Number.isSafeInteger(corpOrderTrial.actionIndex) ||
-        corpOrderTrial.actionIndex < 0 ||
-        corpOrderTrial.actionIndex >= (config.maxActions ?? 120) ||
-        !["reference", "deadline"].includes(corpOrderTrial.mode))
+        (corpOrderTrial.mode === "ice_destination" &&
+          config.corpControllerMode === "random_legal_bot") ||
+        (corpOrderTrial.actionIndex === undefined
+          ? corpOrderTrial.mode !== "ice_destination"
+          : !Number.isSafeInteger(corpOrderTrial.actionIndex) ||
+            corpOrderTrial.actionIndex < 0 ||
+            corpOrderTrial.actionIndex >= (config.maxActions ?? 120)) ||
+        !["reference", "deadline", "ice_destination"].includes(
+          corpOrderTrial.mode,
+        ))
     )
       throw Error("corp_order:config");
     if (
@@ -452,6 +463,10 @@ export function createAiGameSimulator(
     )
       throw Error("corp_study:incompatible_controller_or_capture");
     const agendaStudy = withStudy ? createCorpAgendaRecorder() : undefined;
+    const iceTrace =
+      corpOrderTrial?.mode === "ice_destination"
+        ? createIceDestinationTrace()
+        : undefined;
     if (corpPositionCapture || withStudy || corpDeckPreparationCapture)
       checkCorpStudyDecks(corpDeckDefinition, runnerDeckDefinition);
     const source = config.deckSnapshots?.corp;
@@ -626,7 +641,41 @@ export function createAiGameSimulator(
       )
         throw Error("corp_project:main_window");
       let corpProtectionOrder;
-      if (corpOrderTrial?.actionIndex === index) {
+      if (corpOrderTrial?.mode === "ice_destination") {
+        if (measurement && side === "corp" && iceTrace) {
+          const preview: IcePreview = (probe) =>
+            chooseDecisionForSimulation(
+              side,
+              input,
+              {
+                ...config,
+                aiDecisionRuntimeOptions: {
+                  ...config.aiDecisionRuntimeOptions,
+                  ...simulationEngineRuntimeOptions(state),
+                  persistTacticalPlanMemory: false,
+                  corpAgendaProbe: probe,
+                },
+              },
+              simulationRng,
+            );
+          if (
+            input.playerView.own.clicks === 2 &&
+            (corpOrderTrial.actionIndex === undefined ||
+              corpOrderTrial.actionIndex === index)
+          )
+            corpProtectionOrder = prepareIceDestinationTrial(
+              input,
+              createCorpTurnForecast(state, true),
+              preview,
+            );
+          else if (input.playerView.own.clicks === 1)
+            corpProtectionOrder = iceTrace.followUp(
+              input,
+              createCorpTurnForecast(state, true),
+              preview,
+            );
+        }
+      } else if (corpOrderTrial?.actionIndex === index) {
         if (!ranking?.before || !measurement || !preparation || side !== "corp")
           throw Error("corp_order:main_window");
         corpProtectionOrder = createCorpOrderTrial(
@@ -736,7 +785,12 @@ export function createAiGameSimulator(
           simulationRng,
         );
       } catch (error) {
-        if (projectTrial || strategyRequest) throw error;
+        if (
+          projectTrial ||
+          strategyRequest ||
+          corpOrderTrial?.mode === "ice_destination"
+        )
+          throw error;
         const failure = classifySimulationRuntimeFailure(error, {
           side,
           stateVersion: state.stateVersion,
@@ -841,6 +895,15 @@ export function createAiGameSimulator(
         decision.selectionKind ?? "direct",
         result.event.stateVersionBefore,
         result.stateHash,
+      );
+      iceTrace?.applied(
+        input,
+        action,
+        (decision.selectionKind ?? "direct") === "direct",
+        corpProtectionOrder?.mode === "ice_destination"
+          ? corpProtectionOrder
+          : undefined,
+        measurement?.probe.strategy?.band?.decision?.iceDestination,
       );
       positionPlan?.applied(
         input,
@@ -1114,7 +1177,10 @@ export function createAiGameSimulator(
     };
     if (corpProjectTrial && !actionSequence[corpProjectTrial.actionIndex])
       throw Error("corp_project:unreached_window");
-    if (corpOrderTrial && !actionSequence[corpOrderTrial.actionIndex])
+    if (
+      corpOrderTrial?.actionIndex !== undefined &&
+      !actionSequence[corpOrderTrial.actionIndex]
+    )
       throw Error("corp_order:unreached_window");
     if (positions) {
       const batch = positions.finish(summary, replay.actualFinalStateHash);
@@ -1144,7 +1210,12 @@ export function createAiGameSimulator(
         });
         if (corpStrategyCapture && strategy)
           corpStrategyCapture(
-            strategy.finish(summary, study, positionPlan?.reviews),
+            strategy.finish(
+              summary,
+              study,
+              positionPlan?.reviews,
+              iceTrace?.rows,
+            ),
           );
         else agendaCapture?.(study);
       } else corpPositionCapture?.(batch);

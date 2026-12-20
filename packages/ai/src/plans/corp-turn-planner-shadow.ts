@@ -11,7 +11,10 @@ import {
   strategicOrigins,
 } from "./corp-strategic-offers";
 import { compareCorpScoreFollowUp } from "./corp-project-sequence";
-import { compareCorpScoreSupport } from "./corp-score-support-comparison";
+import {
+  compareCorpScoreSupport,
+  selectedIceDestinationLine,
+} from "./corp-score-support-comparison";
 import { observeStrategySearch } from "./corp-strategy-probe";
 import {
   compareScoreSites,
@@ -1003,8 +1006,21 @@ export function prepareCorpTurnPlanner(params: {
         strategic && strategic.receipt.selected !== strategic.receipt.reference
           ? strategic.line
           : undefined;
+      const destination =
+        !currentStep &&
+        !liveHeadLine &&
+        !scoreSupport &&
+        (domain?.iceDestination || domain?.iceFollowUp)
+          ? selectedIceDestinationLine(
+              defense?.band.decision,
+              domain.iceFollowUp,
+              ordinary,
+              heads,
+            )
+          : undefined;
       const comparison =
         strategicChange ??
+        destination ??
         project ??
         (sequence && sequence.receipt.selected !== sequence.receipt.reference
           ? sequence

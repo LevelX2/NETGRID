@@ -4,7 +4,7 @@ import { corpRootDepartureDrawSignal } from "../../corp/hand-management/root-dep
 import {
   prepareProtectionOrders,
   bindProtectionPairs,
-  type CorpProtectionOrderTrial,
+  type CorpDefenseOrderTrial,
 } from "../../plans/corp-protection-order";
 import { currentTurnKey as commitmentTurnKey } from "../../plans/corp-turn-planner-cutover";
 import { turnKey } from "../runtime-identifiers";
@@ -187,7 +187,7 @@ export function corpContext(
   previous: ResidentPlanPortfolio | undefined,
   discardKeepScore: DiscardKeepScorer | undefined,
   strategy?: CorpStrategyProbe,
-  orderTrial?: CorpProtectionOrderTrial,
+  orderTrial?: CorpDefenseOrderTrial,
   protectionTrial?: import("../../plans/corp-strategy-choice").CorpStrategyRequest["protectionTrial"],
   portfolio = false,
   alternativeSite?: string,
@@ -465,7 +465,7 @@ function buildCorpDomain(
   previous: ResidentPlanPortfolio | undefined,
   strategy?: CorpStrategyProbe,
   resources?: CorpResourceObserver,
-  orderTrial?: CorpProtectionOrderTrial,
+  orderTrial?: CorpDefenseOrderTrial,
   protectionTrial?: import("../../plans/corp-strategy-choice").CorpStrategyRequest["protectionTrial"],
   alternativeSite?: string,
 ): CorpPlanDomain {
@@ -607,7 +607,8 @@ function buildCorpDomain(
       !scoreOwnedAgendaInstallInstanceIds.has(signal.sourceInstanceId),
   );
   // At turn change the cutover invalidates the old commitment, including
-  // its lease. Do not retry a decision with an active current-turn binding.
+  // its lease. Within the turn only a non-persisting regular search can
+  // prove that it already released this exact soft commitment.
   const prior = previous?.turnPlanCommitment;
   const lease = previous?.turnPlanExecutionLease;
   const expired =
@@ -619,10 +620,23 @@ function buildCorpDomain(
     !orderTrial && (expired || (prior?.status !== "active" && !lease))
       ? protectionTrial
       : undefined;
+  if (
+    orderTrial?.mode === "ice_follow_up" &&
+    (input.decisionId !== orderTrial.decision ||
+      input.playerView.stateVersion !== orderTrial.version ||
+      input.playerView.own.clicks !== 1)
+  )
+    throw Error("corp_ice_destination:follow_up_binding");
   const allowOrder =
     orderTrial &&
-    previous?.turnPlanCommitment?.status !== "active" &&
-    !previous?.turnPlanExecutionLease;
+    ((prior?.status !== "active" && !lease) ||
+      ((orderTrial.mode === "ice_destination" ||
+        orderTrial.mode === "ice_follow_up") &&
+        (expired ||
+          (prior &&
+            orderTrial.released === prior.commitmentId &&
+            prior.hardPlanCommitmentIds.length === 0 &&
+            (!lease || lease.commitmentId === prior.commitmentId)))));
   const {
     allocationOffers,
     scoreProjects,
@@ -636,7 +650,7 @@ function buildCorpDomain(
   } = buildCorpDefenseProtectionSignals({
     scoreProjects: initialScoreProjects,
     ...(strategy?.draws ? { drawObservations: strategy.draws } : {}),
-    compareOrders: !!allowOrder,
+    compareOrders: !!allowOrder && orderTrial?.mode !== "ice_follow_up",
     ...(resources ? { resources } : {}),
     input,
     residentScoreAgendaInstanceId,
@@ -648,18 +662,26 @@ function buildCorpDomain(
     currentTurnKey,
     defenseDrawAttemptConsumed,
   });
-  const taskTrial = !allowedTrial
-    ? {}
-    : "mode" in allowedTrial
-      ? {
-          openingChoice: {
-            trial: allowedTrial,
-            offers: bindProtectionPairs(input, allowedTrial, allocationOffers),
-          },
-        }
-      : { protectionTrial: allowedTrial };
+  const taskTrial: Pick<
+    CorpPlanDomain,
+    "iceFollowUp" | "iceDestination" | "openingChoice" | "protectionTrial"
+  > = {};
+  if (allowOrder && orderTrial?.mode === "ice_follow_up") {
+    taskTrial.iceFollowUp = orderTrial;
+  } else if (allowOrder && orderTrial?.mode === "ice_destination") {
+    if (!allocationOffers) throw Error("corp_ice_destination:missing_offers");
+    taskTrial.iceDestination = { trial: orderTrial, offers: allocationOffers };
+  } else if (allowedTrial && "mode" in allowedTrial) {
+    taskTrial.openingChoice = {
+      trial: allowedTrial,
+      offers: bindProtectionPairs(input, allowedTrial, allocationOffers),
+    };
+  } else if (allowedTrial) {
+    taskTrial.protectionTrial = allowedTrial;
+  }
   const protectionOrders =
-    allowOrder && orderTrial
+    allowOrder &&
+    (orderTrial?.mode === "reference" || orderTrial?.mode === "deadline")
       ? prepareProtectionOrders(input, orderTrial, allocationOffers)
       : undefined;
   resources?.select(selectedScoreProtectionSignals);

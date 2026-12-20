@@ -398,11 +398,66 @@ export function planCorpProtection(
           fort: scoreInstall.fort,
         })
       : undefined;
-  const decision = order?.centralFirst
-    ? { kind: "generic" as const, reason: "protected_order" as const }
-    : (compared ?? reference);
+  // In the private two-click trial, compare the two uses of the same
+  // funded ICE here, before either plan is removed from the portfolio.
+  const destination = (
+    context.domain as Pick<CorpCorePlanDomain, "iceDestination"> | undefined
+  )?.iceDestination;
+  const project =
+    destination && install
+      ? boundDefenseScoreProject(context, install)
+      : undefined;
+  const iceDestination =
+    destination &&
+    reference.reason === "priority" &&
+    conflict.defense === "P3" &&
+    conflict.score === "P4" &&
+    conflict.safeCentrals &&
+    conflict.fundedStop &&
+    allocation?.status === "known" &&
+    !allocation.canonicalNearTieCandidateServerIds.length &&
+    allocation.hqHold.status === "ineligible" &&
+    project?.phase === "install_agenda" &&
+    project.agendaInstanceId &&
+    project.serverId === "new_remote" &&
+    project.protectionNeed &&
+    !project.sameTurnCloseout &&
+    scoreInstall?.fort === "new_remote" &&
+    primary &&
+    actions.length === 1 &&
+    tasks.defense.placements.some(
+      (p) =>
+        p.action === primary &&
+        p.ice === scoreInstall.ice &&
+        p.fort === allocation.selectedServerId,
+    )
+      ? destination.trial.compare(context.input, destination.offers, {
+          centralAction: primary,
+          scoreAction: scoreInstall.action,
+          ice: scoreInstall.ice,
+          agenda: project.agendaInstanceId,
+          project: signal.parentProjectId,
+          need: signal.parentNeedId,
+          maximum:
+            project.protectionNeed.objective
+              .maximumRunnerAccessSuccessProbability,
+        })
+      : undefined;
+  const decision =
+    iceDestination?.status === "decided"
+      ? {
+          kind:
+            iceDestination.choice === "fort"
+              ? ("score" as const)
+              : ("generic" as const),
+          reason: "ice_destination" as const,
+        }
+      : order?.centralFirst
+        ? { kind: "generic" as const, reason: "protected_order" as const }
+        : (compared ?? reference);
   return {
     ...decision,
+    ...(iceDestination ? { iceDestination } : {}),
     ...(order ? { order } : {}),
     ...conflict,
     version: context.input.playerView.stateVersion,

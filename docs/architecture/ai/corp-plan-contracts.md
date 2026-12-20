@@ -601,6 +601,51 @@ bleibt das Wertungsfort bei dieser Ausnahme vorn.
 Die [Auswertung der Eröffnungen](learned-evaluation.md#schutzwahl-in-der-eröffnung)
 trennt die technischen Gegenproben von den neuen Partien.
 
+### ICE-Ziel bei zwei verbleibenden Klicks
+
+`corpOrderTrial: { mode: "ice_destination" }` setzt `corpStrategyCapture`
+voraus. Optional beschränkt `actionIndex` den Versuch auf eine Entscheidung.
+Er läuft getrennt von anderen Wahlversuchen. Eine reguläre Vorschau
+ohne Fortschreiben des Planspeichers muss die Zentrale direkt auswählen.
+Eine noch ausführbare Bindung, ein harter laufender Auftrag oder ein
+Losentscheid geben keinen Wechsel frei. Steht der alte Auftrag noch im
+Speicher, darf nur der reguläre Planer ihn bei der Neuplanung freigeben.
+
+- [Die Verteidigung](../../../packages/ai/src/plans/corp-protection-allocation.ts)
+  bindet die P3-Zentrale und das neue P4-Fort an dieselbe ICE-Kopie.
+  Beide Installationen müssen einzeln finanzierbar sein und den Zugriff
+  stoppen. Akute oder terminale Zentralgefahr, jüngster Druck auf die
+  gewählte Zentrale, Mehrfachzugriff und ein gebundener HQ-Vorrang
+  schließen die Ausnahme aus.
+- [Die Meta-Ebene](../../../packages/ai/src/simulation/corp-ice-destination.ts)
+  vergleicht die Stellung vor dem Runner-Zug. Nach dem ersten ICE an der
+  Zentrale bewertet sie den Geldklick, reine Geldoperationen aus HQ und
+  legale ICE-Einbauten an der anderen Zentrale. Am neuen Fort prüft sie
+  den Einbau der zugeordneten Agenda.
+  Alle Wege verwenden dieselbe lineare Formel, die Entwicklungsreserve
+  und das gemeinsame Rez-Budget. Die Agenda muss rechtzeitig geschützt
+  und die Siegpunktzahl erreichbar sein. Nur ein strikt höherer Wert darf
+  den Fortaufbau vorziehen. Bei Gleichstand oder ungeklärter Finanzierung
+  bleibt die Priorität bestehen.
+- `corp.defend_servers` führt den ersten Einbau aus, beim Fort als
+  Unterstützung für `corp.score_agenda`. Der [Zugplaner](../../../packages/ai/src/plans/corp-score-support-comparison.ts)
+  erhält die gewählte Verwendung des ICE gegenüber einem eigenständigen
+  Wirtschaftsplan in P4, sofern die konkrete Linie dieselben Pflichten deckt.
+  Die Reihenfolge zwischen passenden Linien bestimmt die reguläre Suche.
+- Nach dem tatsächlichen Einbau prüft der [Vergleich am letzten Klick](../../../packages/ai/src/simulation/corp-ice-follow-up.ts)
+  die frische legale Aktion für diese Agenda und genau dieses Fort. Wählt
+  der Planer zunächst Geld oder eine einträgliche Operation, bewertet die
+  Meta-Ebene beide Endstellungen neu. Nur bei erneut bestätigtem Schutz,
+  höherem Wert und höchstens gleich hoher Gefährdung darf die gleichrangige
+  Einbaulinie vorgehen. Die neue Prüfung setzt ein bestehendes Angebot des
+  Wertungsmoduls voraus. Eine fehlende Linie kann sie nicht hinzufügen.
+- Die [private Aufzeichnung](../../../packages/ai/src/simulation/corp-ice-destination-trace.ts)
+  bestätigt die Folge erst nach beiden nativen Befehlen (`confirmed`).
+  Sie unterscheidet eine offene Bewertung (`abstained`), einen anderen
+  ersten Befehl (`other_plan`), ein vorzeitiges Ende (`first_only`) und
+  eine andere Fortsetzung (`replanned`). Eine Vorschau erteilt keine
+  Ausführungsberechtigung.
+
 ### Vollständiger Eröffnungszug im Simulator
 
 `corpTurnTrial` verwendet dieselbe Ausnahme und denselben Entscheider

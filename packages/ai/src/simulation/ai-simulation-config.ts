@@ -62,7 +62,10 @@ export type AiSimulationConfig = {
     actionIndex: number;
     mode: import("../plans/corp-project-comparison").CorpProjectMode;
   };
-  corpOrderTrial?: { actionIndex: number; mode: "reference" | "deadline" };
+  /** Private ICE allocation. A destination trial may also recheck the next click. */
+  corpOrderTrial?:
+    | { actionIndex: number; mode: "reference" | "deadline" }
+    | { actionIndex?: number; mode: "ice_destination" };
   /** Reviewed hypotheses for the private offer observation only. */
   corpStrategyAdvice?: import("./corp-offer-deck").CorpReviewedDeckAdvice;
   /** Private opt-in study. Includes preparation and the confirmed agenda batch. */

@@ -497,6 +497,7 @@ export function createCorpStrategyRecorder(
       summary: AiSimulationSummary,
       study: CorpStudyBatch,
       reviews?: readonly import("../plans/corp-position-plan").CorpPlanReview[],
+      iceDestinations?: readonly import("./corp-ice-destination-trace").IceDestinationRecord[],
     ) {
       if (
         closed ||
@@ -590,8 +591,8 @@ export function createCorpStrategyRecorder(
         if (
           experiment.mode === "evaluate" &&
           experiment.endingsAt !== undefined &&
-          !windows.find((w) => w.index === experiment.endingsAt)?.domain
-            ?.search.strategicChoice?.paths?.measured
+          !windows.find((w) => w.index === experiment.endingsAt)?.domain?.search
+            .strategicChoice?.paths?.measured
         )
           throw Error("corp_endings:unavailable_choice");
         if (
@@ -605,6 +606,7 @@ export function createCorpStrategyRecorder(
       return {
         schema: "corp-strategy-v8" as const,
         ...(drawComparisons ? { drawComparisons } : {}),
+        ...(iceDestinations ? { iceDestinations } : {}),
         ...(reviews ? { positionReviews: structuredClone(reviews) } : {}),
         allocations: traceAllocationOrders(windows, study.agendaWindows),
         offerDeck,

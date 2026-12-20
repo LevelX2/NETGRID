@@ -1035,11 +1035,66 @@ auf −31. Sechs Punkte wären dort im ungünstigsten Fall erreichbar.
   Punkten reicht zum Prüfen der Kosten. Bei gesicherten Zentralen wählt die
   KI damit nach dem ICE Geld, selbst wenn der Einbau finanziert ist.
 
-Als Nächstes im Simulator beide Verwendungen desselben ICE mit je einer
-gebundenen Fortsetzung zur Auswahl stellen. Beide Einbaureihenfolgen
-nur bei nachgewiesen gleicher Wirkung zusammenfassen. Den zweiten
-Schritt am frischen Angebot überprüfen. Ob sich dadurch die Siegquote
-verbessert, bleibt offen.
+### ICE-Ziel im Simulator wählen
+
+Im [Zweiklickversuch](corp-plan-contracts.md#ice-ziel-bei-zwei-verbleibenden-klicks)
+trifft die Meta-Ebene die Wahl vor der Bindung des ersten Schritts. Die
+[Prüfung mit dem regulären Planer](../../../packages/ai/src/simulation/corp-ice-destination.native.test.ts)
+spielt die beiden offenen Stellungen aus der Tabelle aus. Bei offenem HQ
+wechselt die Wahl vom Zentralschutz zum neuen Fort. Der Wertungsplan baut
+die letzte HQ-Agenda dort ein. Bei offenem F&E bleiben Schutz und Geldklick
+vorn. Das sind Entscheidungen mit denselben Gewichten. Ein fester Vorrang
+eines Servertyps lässt sich daraus nicht ableiten.
+
+Die [unabhängige Engine-Probe](../../../packages/ai/src/simulation/corp-draw-ice-choice-central.native.test.ts)
+bestätigt die Punktexposition auch mit fünf Punkten auf Runner-Seite.
+Die [Bindungsprobe](../../../packages/ai/src/simulation/corp-draw-ice-choice-binding.native.test.ts)
+unterscheidet zwei Kopien derselben Agenda, ein vorhandenes Fort und das
+gerade angelegte Fort. Eine Zustandsversion allein unterscheidet zwei
+verschiedene Spielverläufe nicht.
+
+Im synthetischen Start `ice-target-449-4` sind beide Zentralen offen.
+Nach einer Geldoperation stellt der Planer an Index 4 neu auf. Nach dem
+Schutz von HQ wären bei einem Geldklick noch bis zu acht Punkte erreichbar.
+Ein zweites ICE an F&E senkt diesen Wert auf null. Beide Aktivierungen
+kosten zusammen zwei Credits, vier bleiben für die Entwicklung reserviert.
+Die Meta-Ebene bewertet daher auch diese Fortsetzung. Versuch und reguläre
+KI spielen hier dieselbe Folge. Beim selben Deck mit `ice-target-449-1`
+bleibt die Zufallsauswahl der Engine erhalten.
+
+Mit sieben Drei-Punkte-Agenden, acht ICE und 30 Geldoperationen führt
+`ice-target-449-1` zur anderen Entscheidung. Die reguläre KI schützt HQ
+und spielt eine Operation. Im Versuch verschwindet die letzte Agenda
+aus HQ durch den Einbau. F&E bleibt in beiden Fällen gefährdet.
+
+| Entscheidung im Versuch | Geld oder Zentralschutz | Neues Fort | Vorsprung des Forts |
+| --- | ---: | ---: | ---: |
+| Ziel des ICE bei zwei Klicks | HQ und Geldklick oder Geldoperation −260 | ICE und Agenda −251 | 9 |
+| Letzter Klick nach dem ICE am Fort | Operation mit drei Credits Gewinn −281 | Agenda einbauen −251 | 30 |
+
+Beim Schutz von HQ liefern der Geldklick und die drei verfügbaren
+Geldoperationen hier denselben Modellwert. Der Puffer über der Reserve
+ist bereits groß genug für den Höchstwert von zwei Modellpunkten.
+Beim zweiten Vergleich steht das ICE bereits am Fort. Die Geldoperation
+ließe die Agenda im offenen HQ. Das Wertungsmodul bietet die sichere
+Ablage an. Die Meta-Ebene kann sie gegenüber dem gleichrangigen
+Wirtschaftsplan wählen. Die beiden Vorsprünge beziehen sich auf
+unterschiedliche Ausgangslagen und lassen sich nicht addieren.
+
+Die [nativen Kontrollen](../../../packages/ai/src/simulation/corp-ice-destination.native.test.ts)
+enthalten beide Decks und die vollständigen Eröffnungen. Für einen
+anderen Start dient der private Vergleichsbefehl.
+
+```powershell
+corepack pnpm exec tsx scripts/corp-decision-report.mts dev01 24 --ice-destination
+```
+
+Der [Befehl](../../../scripts/corp-decision-report.mts) akzeptiert auch
+eine synthetische G2-Startdatei. Er prüft beide Replays und vergleicht
+Befehle und Zustände bis zur ersten Abweichung. `comparisons` zeigt
+die Einzelwerte und den Vollzug im Versuch. Eine leere Liste bedeutet,
+dass kein passendes Paar bis zur Bewertung kam. Das gilt auch für die
+ersten 24 Aktionen von `dev01`. Häufigkeit und Gewinnwirkung bleiben offen.
 
 ### Lineare Auswahl im Simulator prüfen
 
