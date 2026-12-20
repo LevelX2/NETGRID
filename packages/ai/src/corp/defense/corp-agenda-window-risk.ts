@@ -43,18 +43,28 @@ export type CorpAgendaWindowRisk =
     };
 
 // Optional local explanation only. Keep the strategic risk object unchanged.
-export type AgendaRiskObstacle = {
-  server: string;
-  preparationClicks: number;
-  evidence: string[];
-  inRunInstallers: { source: string; title: string | null }[];
-  effects: {
-    source: string;
-    title: string | null;
-    active: boolean;
-    kind: string;
-  }[];
-};
+export type AgendaRiskObstacle =
+  | {
+      kind: "protection";
+      server: string;
+      preparationClicks: number;
+      evidence: string[];
+      inRunInstallers: { source: string; title: string | null }[];
+      effects: {
+        source: string;
+        title: string | null;
+        active: boolean;
+        kind: string;
+      }[];
+    }
+  | {
+      kind: "joint_budget";
+      available: number;
+      reserve: number;
+      rez: number;
+      shortfall: number;
+      items: { source: string; server: string; credits: number }[];
+    };
 export type AgendaRiskNotes = WeakMap<CorpAgendaWindowRisk, AgendaRiskObstacle>;
 
 type AccessAttack = {
@@ -206,6 +216,7 @@ export function assessCorpAgendaWindowRisk(
           `unknown_protection:${server.id}:${quote.unknownReason}`,
         );
         notes?.set(failure, {
+          kind: "protection",
           server: server.id,
           preparationClicks,
           evidence: [...quote.evidence],
@@ -324,8 +335,29 @@ export function assessCorpAgendaWindowRisk(
     (sum, cost) => sum + cost,
     0,
   );
-  if (jointRezCredits + reservedScoreCredits > view.own.credits)
-    return unknown("joint_defense_and_score_budget_unfunded");
+  if (jointRezCredits + reservedScoreCredits > view.own.credits) {
+    const failure = unknown("joint_defense_and_score_budget_unfunded");
+    // Exactly the union used above. A physical ICE that covers several
+    // preparation scenarios is charged once at its largest selected cost.
+    if (notes) {
+      const items = Array.from(rezCosts, ([source, credits]) => {
+        const forts = view.servers.filter((s) =>
+          s.ice.some((c) => c.instanceId === source),
+        );
+        if (forts.length !== 1) throw Error("corp_window:unbound_rez_source");
+        return { source, server: forts[0]!.id, credits };
+      });
+      notes.set(failure, {
+        kind: "joint_budget",
+        available: view.own.credits,
+        reserve: reservedScoreCredits,
+        rez: jointRezCredits,
+        shortfall: jointRezCredits + reservedScoreCredits - view.own.credits,
+        items,
+      });
+    }
+    return failure;
+  }
   return {
     knowledge: "known",
     stateVersion: view.stateVersion,

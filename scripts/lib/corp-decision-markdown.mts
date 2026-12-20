@@ -1,5 +1,6 @@
 import type { CorpDecisionExplanation } from "../../packages/ai/src/simulation";
 import type { HandReview } from "./corp-hand-review.mts";
+import type { DevelopmentReview } from "./corp-development-review.mts";
 type W = CorpDecisionExplanation;
 type D = NonNullable<W["decision"]>;
 const labels: Record<string, string> = {
@@ -44,6 +45,13 @@ const labels: Record<string, string> = {
   pending_resolution: "Auflösung steht aus",
   unresolved_risk: "Zugriff ungeklärt",
   budget: "Suchbudget erschöpft",
+  joint_defense_and_score_budget_unfunded:
+    "Gemeinsame ICE-Auswahl und Reserve zu teuer",
+  not_completable_next_corp_turn: "Zu viele Entwicklungen für den nächsten Zug",
+  unproved_next_turn: "Nächste Wertung nicht belegt",
+  no_native_end_turn: "Kein direkter Zugabschluss",
+  corp_agenda_safekeeping_waits_for_funded_score:
+    "Wartet auf eine finanzierte Wertung",
   not_mixed: "Keine gemischte Gruppe mit zwei vergleichbaren Enden",
   open_reference: "Der ursprünglich gewählte Weg ist offen",
   tied_best: "Mehrere Wege haben den besten Teilwert",
@@ -574,9 +582,12 @@ function showAgendaWindows(w: W, lines: string[]) {
         "Rez " + r.rez,
         r.terminal ? "Runner-Sieg möglich" : "unter Siegschwelle",
       ].join(" · ");
-    const note = r.obstacle;
+    const note = r.obstacle?.kind === "protection" ? r.obstacle : null;
     const detail = [
       label(r.reason),
+      ...(r.obstacle?.kind === "joint_budget"
+        ? [explainBudget(r.obstacle)]
+        : []),
       ...(note?.evidence.includes(
         "protectionUnknownReason:unsupported_access_relevant_ice_effect",
       )
@@ -626,6 +637,32 @@ function showAgendaWindows(w: W, lines: string[]) {
       ...[...reasons].map(([reason, i]) => i + ". " + cell(reason)),
     );
   }
+}
+
+function explainBudget(
+  b: Extract<
+    import("../../packages/ai/src/corp/defense/corp-agenda-window-risk").AgendaRiskObstacle,
+    { kind: "joint_budget" }
+  >,
+) {
+  const items = b.items.map(
+    (x) => label(x.server) + " " + x.source + " (" + x.credits + ")",
+  );
+  return (
+    "Rez " +
+    b.rez +
+    " für " +
+    items.join(", ") +
+    " und Reserve " +
+    b.reserve +
+    " bei " +
+    b.available +
+    (b.available === 1 ? " Credit. " : " Credits. ") +
+    (b.shortfall === 1
+      ? "Es fehlt 1 Credit"
+      : "Es fehlen " + b.shortfall + " Credits") +
+    " für diese Auswahl"
+  );
 }
 
 function showSearchEndings(d: D, lines: string[]) {
@@ -775,7 +812,111 @@ function showHand(w: W, hand: HandReview, lines: string[]) {
   }
 }
 
-function details(w: W, hand?: HandReview) {
+function showDevelopment(w: W, review: DevelopmentReview, lines: string[]) {
+  type Exit = DevelopmentReview["wait"];
+  function risk(e: Exit) {
+    if (!e.risk) return label(e.reason);
+    const { risk: r, note } = e.withReserve ?? e.risk;
+    if (r.knowledge === "unknown")
+      return note?.kind === "joint_budget"
+        ? explainBudget(note)
+        : label(r.reason);
+    return (
+      "Max. " +
+      r.maximumAccessiblePoints +
+      " · Exposition " +
+      Number(r.conditionalPointExposure.toFixed(3)).toLocaleString("de-DE") +
+      " · Rez " +
+      r.jointRezCredits +
+      (r.terminalAccessPossible ? " · Sieg möglich" : "")
+    );
+  }
+  lines.push(
+    "",
+    "**Entwicklung bis zum nächsten Runner-Zug**",
+    "",
+    "Sofort beenden · " + risk(review.wait) + ".",
+    "",
+    "Jede Zeile prüft, was ein sofortiger Zugabschluss nach diesem Schritt bedeuten würde. Rest zählt die nötigen Entwicklungen im nächsten Corp-Zug. Die Reserve ist das dafür berechnete Mindestguthaben. Fehlt der Zeitnachweis, enthält die Zugriffsrechnung keine Wertungsreserve. Zusätzliche Kosten nach einer Wertung sind hier ausgeklammert. Die Prüfung nach der Partie ändert keine Auswahl.",
+  );
+  if (!review.rows.length) {
+    lines.push("", "Keine Entwicklungsfolge in dieser Stellung.");
+    return;
+  }
+  for (const row of review.rows) {
+    const q = row.quote;
+    const reasons = [
+      ...new Set([
+        ...row.excluded,
+        ...row.disposition.flatMap((p) => (p.reason ? [p.reason] : [])),
+      ]),
+    ];
+    lines.push(
+      "",
+      "**" +
+        cell(action(w, row.action)) +
+        "**" +
+        (row.actual ? " · ausgeführt" : "") +
+        (row.offered.length
+          ? " · Weg " + row.offered.map((i) => "#" + i).join(", ")
+          : " · kein eigener Weg im Vergleich") +
+        (reasons.length ? " · " + cell(reasons.map(label).join(" / ")) : ""),
+    );
+    if (!q.complete) {
+      lines.push("", "Keine bestätigte Folge · " + label(q.reason) + ".");
+      continue;
+    }
+    const outcome = q.outcome;
+    lines.push(
+      "",
+      outcome.kind === "scored"
+        ? "Wertung noch vor dem Runner-Zug."
+        : outcome.kind === "conditional_next_corp_turn"
+          ? "Nach der gesamten Folge wäre die Wertung im nächsten Corp-Zug zeitlich möglich. Nötig wären noch " +
+            outcome.advancementRemaining +
+            (outcome.advancementRemaining === 1
+              ? " Entwicklung und "
+              : " Entwicklungen und ") +
+            outcome.creditClicks +
+            (outcome.creditClicks === 1
+              ? " Geldklick bei "
+              : " Geldklicks bei ") +
+            outcome.flexibleClicks +
+            (outcome.flexibleClicks === 1
+              ? " verfügbarem Klick."
+              : " verfügbaren Klicks.")
+          : "Erneut prüfen · " + label(outcome.reason) + ".",
+      "",
+      "| Schritt | Marker | Klicks übrig | Credits | Rest | Reserve | Zugriff nach Zugende |",
+      "| --- | ---: | ---: | ---: | ---: | ---: | --- |",
+    );
+    for (const [i, s] of row.steps.entries()) {
+      const e = s.exit,
+        c = e.risk ? e.continuation : null;
+      lines.push(
+        "| " +
+          [
+            String(i + 1) + ". " + label(s.type),
+            s.markers ?? "–",
+            s.clicks,
+            s.credits,
+            c?.complete
+              ? c.remainingAdvancementCounters
+              : c
+                ? label(c.reason)
+                : "–",
+            e.risk ? (e.reserve ?? "–") : "–",
+            risk(e),
+          ]
+            .map((x) => cell(String(x)))
+            .join(" | ") +
+          " |",
+      );
+    }
+  }
+}
+
+function details(w: W, hand?: HandReview, development?: DevelopmentReview) {
   const d = w.decision;
   const lines = [
     "### Aktion " + w.index,
@@ -795,6 +936,7 @@ function details(w: W, hand?: HandReview) {
   ];
   if (d) explainChoice(w, d, lines);
   if (hand?.index === w.index) showHand(w, hand, lines);
+  if (development?.index === w.index) showDevelopment(w, development, lines);
   showAgendaWindows(w, lines);
   if (d) explainInstallations(w, d, lines);
   if (d) {
@@ -1075,6 +1217,7 @@ function fundingSection(c: FundingComparison) {
 export function renderCorpDecisions(d: {
   standard: boolean;
   hand?: HandReview;
+  development?: DevelopmentReview;
   start: string;
   version: string;
   actions: number;
@@ -1109,6 +1252,16 @@ export function renderCorpDecisions(d: {
       : "Die Läufe mit und ohne Diagnose stimmen bei Befehlen, Bewertungsdaten, Bindungen und Zustandsprüfsummen überein. Replays geprüft.",
     "",
     ...(d.comparison ? fundingSection(d.comparison) : []),
+    ...(d.development
+      ? [
+          "[Entwicklungsfolgen bei Aktion " +
+            d.development.index +
+            "](#aktion-" +
+            d.development.index +
+            ") · Gegenprobe mit legalen Schritten und geprüftem Replay.",
+          "",
+        ]
+      : []),
     ...(d.measured
       ? [
           "**Einmalige Teilwahl bei [Aktion " +
@@ -1192,7 +1345,7 @@ export function renderCorpDecisions(d: {
     "",
     "## Einzelentscheidungen",
     "",
-    d.windows.map((w) => details(w, d.hand)).join("\n\n"),
+    d.windows.map((w) => details(w, d.hand, d.development)).join("\n\n"),
     "",
   ].join("\n");
 }

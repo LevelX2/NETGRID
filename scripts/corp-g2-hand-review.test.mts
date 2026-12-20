@@ -9,9 +9,9 @@ import type { AiSimulationAppliedActionCapture as Capture } from "../packages/ai
 import { hashState } from "../packages/engine/src/index";
 import { prepare } from "./corp-paired-decks.mts";
 import { reviewHand } from "./lib/corp-hand-review.mts";
+import { reviewDevelopment } from "./lib/corp-development-review.mts";
 
-test("the private HQ audit verifies each direct alternative on the same board", () => {
-  const seed = "corp-hand-audit";
+function firstPosition(seed: string) {
   const frames: Capture[] = [];
   const batches: CorpStrategyBatch[] = [];
   const game = simulateAiGame({
@@ -35,6 +35,68 @@ test("the private HQ audit verifies each direct alternative on the same board", 
   const w = explainCorpDecisions(batches[0]!)[0]!;
   const initial = frames[0]!.stateBefore;
   const frame = frames[w.index]!;
+  return { initial, frame, w };
+}
+
+test("the development audit distinguishes immediate timing from a later conditional score", () => {
+  const { initial, frame, w } = firstPosition("corp-development-audit");
+  const before = hashState(frame.stateBefore);
+  const result = reviewDevelopment(initial, frame, w);
+  assert.equal(result.before, before);
+  assert.equal(hashState(frame.stateBefore), before);
+  assert.equal(result.rows.length, 2);
+  assert.deepEqual(
+    result.rows.map((row) =>
+      row.steps.map((s) => {
+        assert(s.exit.risk);
+        return s.exit.reserve;
+      }),
+    ),
+    [
+      [null, 3, 1],
+      [3, 1, 0],
+    ],
+  );
+  for (const row of result.rows) {
+    const q = row.quote;
+    assert(q.complete && q.outcome.kind === "conditional_next_corp_turn");
+    const last = row.steps.at(-1)!;
+    assert.equal(last.credits, q.after.credits);
+    assert.equal(last.markers, q.after.advancement);
+    assert.equal(last.points, q.before.agendaPoints);
+    assert(last.exit.risk);
+    assert.equal(last.exit.reserve, q.outcome.minimumOpeningCredits);
+    assert.deepEqual(
+      row.steps.map((x) => x.type),
+      ["install_card", "advance_card", "advance_card"],
+    );
+    for (const step of row.steps) {
+      const e = step.exit;
+      assert(e.risk && e.hash && e.continuation);
+      assert.equal(e.continuation.agendaCardId, q.agendaCardId);
+      assert.equal(e.continuation.serverId, q.serverId);
+      assert.equal(e.risk.risk.stateVersion, step.version + 1);
+      assert.equal(e.withReserve !== null, e.continuation.complete);
+    }
+  }
+  const first = result.rows[0]!.steps[0]!.exit;
+  assert(first.risk && first.continuation && !first.continuation.complete);
+  assert.equal(first.continuation.reason, "not_completable_next_corp_turn");
+  assert.throws(
+    () => reviewDevelopment(initial, frame, { ...w, index: w.index + 1 }),
+    /window_binding/,
+  );
+  const changed = structuredClone(frame);
+  const a = changed.input.legalActions.find(
+    (a) => a.actionId === result.rows[0]!.action,
+  )!;
+  a.corpScoreDevelopmentQuote = result.rows[1]!.quote;
+  assert.throws(() => reviewDevelopment(initial, changed, w), /stale_quote/);
+});
+
+test("the private HQ audit verifies each direct alternative on the same board", () => {
+  const { initial, frame, w } = firstPosition("corp-hand-audit");
+  assert.equal(reviewDevelopment(initial, frame, w).rows.length, 0);
   const before = hashState(frame.stateBefore);
   const review = reviewHand(initial, frame, w);
   assert.equal(hashState(frame.stateBefore), before);
