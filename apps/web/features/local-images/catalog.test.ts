@@ -22,6 +22,16 @@ describe("local IMG07 imports", () => {
       );
     },
   );
+  it.each(["c", "r"])(
+    "recognizes Chrysalid Matrix printings for side %s",
+    (side) => {
+      const first = "chrysalid_matrix_cm-" + side + "001";
+      const last = "chrysalid_matrix_cm-" + side + "037";
+      expect(catalogPrintings("chrysalid-matrix")).toEqual(
+        expect.arrayContaining([first, last]),
+      );
+    },
+  );
   it("keeps all other sets on NETGRID even for a hand-crafted manifest", async () => {
     const other = cards.filter(
       (card) => !sets.some((set) => set.id === card.setId),
