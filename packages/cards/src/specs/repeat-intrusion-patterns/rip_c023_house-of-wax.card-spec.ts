@@ -17,6 +17,11 @@ export const cardSpec = {
         rulesText:
           "→ Beende den Run.\n\nWenn der Runner diesem ICE begegnet, darfst du ein gerezztes ICE wählen und [2] zahlen. Für den Rest der Begegnung hat das Wachsfigurenkabinett die Stärke des gewählten ICE anstelle seiner eigenen.",
       },
+      fr: {
+        title: "Musée de cire",
+        rulesText:
+          "→ Mettez fin au piratage.\n\nLorsque le Runner rencontre Musée de cire, vous pouvez choisir une glace rezzée et payer [2]. Jusqu’à la fin de la rencontre, Musée de cire a la force de la glace choisie au lieu de sa propre force.",
+      },
     },
   },
   rules: {

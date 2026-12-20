@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Lege 3 Hackmarker auf einen Icebreaker ohne Hackmarker. Jeder gibt +1 Stärke. Nach jedem Run: Entferne einen Hackmarker von einem Programm deiner Wahl.",
       },
+      fr: {
+        title: "Piratage amateur",
+        rulesText:
+          "Placez 3 pions Piratage sur un brise-glace qui n’en a pas. Chacun lui donne +1 en force. Après chaque piratage, retirez 1 pion Piratage d’un programme de votre choix.",
+      },
     },
   },
   rules: {

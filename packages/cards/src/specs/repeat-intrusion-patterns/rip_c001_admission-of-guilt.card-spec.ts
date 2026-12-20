@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Du musst diese Agenda bei der Installation exponieren. Greift der Runner auf sie zu, entferne alle Marker für schlechte Publicity. Wenn du diese Agenda wertest, erhältst du 1 Marker für schlechte Publicity.\nHat die Korp mindestens 7 Punkte schlechte Publicity, verliert sie die Partie, selbst wenn sie gleichzeitig die Siegbedingungen erfüllt.",
       },
+      fr: {
+        title: "Aveu de culpabilité",
+        rulesText:
+          "Vous devez exposer Aveu de culpabilité lorsque vous l’installez. Si le Runner y accède, retirez tous les pions de Mauvaise publicité. Si vous marquez Aveu de culpabilité, gagnez 1 pion de Mauvaise publicité.\nSi la Corpo a 7 points de Mauvaise publicité ou plus, elle perd la partie, même si elle remplit en même temps les conditions de victoire.",
+      },
     },
   },
   rules: {

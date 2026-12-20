@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Du musst diese Agenda bei der Installation exponieren. Greift der Runner darauf zu, ohne sie zu stehlen, erhält er [5]. Der Runner darf auf diese Agenda zugreifen und sich entscheiden, sie nicht zu stehlen. Greift er aus F&E darauf zu, muss er sie dir zeigen.",
       },
+      fr: {
+        title: "IA effrontée",
+        rulesText:
+          "Vous devez exposer IA effrontée lorsque vous l’installez. Si le Runner accède à cet Agenda sans le voler, il gagne [5]. Le Runner peut accéder à IA effrontée et choisir de ne pas le voler. S’il y accède depuis la R&D, il doit vous montrer cette carte.",
+      },
     },
   },
   rules: {

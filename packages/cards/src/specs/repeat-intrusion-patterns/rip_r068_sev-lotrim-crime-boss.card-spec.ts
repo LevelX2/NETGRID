@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Du darfst die oberste Karte deiner Ablage spielen, als wäre sie auf deiner Hand. Spielst du auf diese Weise eine Prep, entferne sie aus dem Spiel.\n\nDie Korp darf eine Aktion ausgeben und [6] zahlen, um Sev Lotrim auf die Hand des Runners zurückzugeben.",
       },
+      fr: {
+        title: "Sev Lotrim, parrain de la pègre",
+        rulesText:
+          "Vous pouvez jouer la première carte de votre tas comme si elle était dans votre main. Si vous jouez une Préparation de cette façon, retirez-la de la partie.\n\nLa Corpo peut dépenser une action et payer [6] pour renvoyer Sev Lotrim, parrain de la pègre dans la main du Runner.",
+      },
     },
   },
   rules: {

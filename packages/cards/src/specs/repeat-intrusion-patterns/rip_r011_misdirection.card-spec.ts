@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Lege bei der Installation von Ablenkung [2] aus der Bank darauf. Verwende diese Credits während eines Runs nur für Icebreaker. Auffällige Icebreaker sind davon ausgenommen. Lege zu Beginn jedes Runs [1] aus der Bank darauf.",
       },
+      fr: {
+        title: "Diversion",
+        rulesText:
+          "À l’installation de Diversion, placez-y [2] de la banque. N’utilisez ces crédits que pour payer l’utilisation de brise-glaces pendant des piratages, et jamais pour les brise-glaces bruyants. Au début de chaque piratage, placez [1] de la banque sur Diversion.",
+      },
     },
   },
   rules: {

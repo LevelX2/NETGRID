@@ -24,6 +24,14 @@ export const cardSpec = {
         rulesText:
           "A: Ziehe drei Karten. Nur einmal pro Zug.\nNur ein Territorium im Spiel. Installierst du eines, trashe alle älteren. Die Korp kann Territorien nicht trashen.",
       },
+      fr: {
+        title: "Tokyo-Chiba",
+        rulesText:
+          "A : Piochez trois cartes. Une fois par tour.\nUn seul Territoire peut être en jeu. L’installation d’un Territoire efface tous les précédents. La Corpo ne peut pas effacer de Territoires.",
+        capabilityText: [
+          { capabilityKey: draw, actionLabel: "Piocher trois cartes" },
+        ],
+      },
     },
   },
   rules: {

@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Soll ein Programm einen RIP-Marker erhalten, lege ihn stattdessen auf Dauerzugriff. Liegen am Ende eines Runs mindestens fünf RIP-Marker auf Dauerzugriff, trashe Dauerzugriff.",
       },
+      fr: {
+        title: "Accès permanent",
+        rulesText:
+          "Lorsqu’un programme devrait recevoir un pion RIP, placez-le sur Accès permanent à la place. Si Accès permanent a au moins cinq pions RIP à la fin d’un piratage, effacez Accès permanent.",
+      },
     },
   },
   rules: {

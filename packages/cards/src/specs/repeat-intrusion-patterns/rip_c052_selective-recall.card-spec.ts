@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Nur spielbar, wenn der Runner getaggt ist. Erhalte 3 Punkte schlechte Publicity. Durchsuche seinen Stack und wähle eine Karte. Trashe alle installierten Kopien. Lege alle Kopien aus dem Stack in die Runner-Ablage. Danach mischt der Runner seinen Stack.",
       },
+      fr: {
+        title: "Rappel sélectif",
+        rulesText:
+          "Ne jouez cette carte que si le Runner est tagué. Gagnez 3 points de Mauvaise publicité. Cherchez dans la pile du Runner, puis choisissez une carte. Effacez tous les exemplaires installés de cette carte. Placez dans le tas du Runner tous les exemplaires de cette carte qui se trouvent dans sa pile. Le Runner doit ensuite mélanger sa pile.",
+      },
     },
   },
   rules: {

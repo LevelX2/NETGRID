@@ -29,6 +29,18 @@ export const cardSpec = {
           },
         ],
       },
+      fr: {
+        title: "Camouflage",
+        rulesText:
+          "[1] : Franchissez la glace rencontrée si la force de Camouflage est au moins égale à la sienne.\n\n[2] : +1 en force.\n\nCamouflage ne peut utiliser que des crédits de sources Furtivité et peut les utiliser comme s’il était un brise-glace.",
+        capabilityText: [
+          {
+            capabilityKey: bypass,
+            actionLabel:
+              "Utiliser la Furtivité pour franchir la glace ou augmenter la force",
+          },
+        ],
+      },
     },
   },
   rules: {

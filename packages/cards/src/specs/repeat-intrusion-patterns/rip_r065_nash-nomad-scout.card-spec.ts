@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Solange mindestens eine Kopie von „Nash, Nomadenspäher“ im Spiel ist, kann die Korp von deinen Ressourcen nur Kopien von „Nash, Nomadenspäher“ trashen.\n\nDie Korp darf eine Aktion ausgeben und [2] zahlen, um „Nash, Nomadenspäher“ zu trashen.",
       },
+      fr: {
+        title: "Nash, éclaireur nomade",
+        rulesText:
+          "Tant qu’un exemplaire de Nash, éclaireur nomade est en jeu, la Corpo ne peut effacer aucune de vos ressources, à l’exception de Nash, éclaireur nomade.\n\nLa Corpo peut effacer Nash, éclaireur nomade en dépensant une action et [2].",
+      },
     },
   },
   rules: {

@@ -17,6 +17,10 @@ export const cardSpec = {
         rulesText:
           "Erhalte am Ende deines Zuges [1] für jeden Run, den du durchgeführt hast.",
       },
+      fr: {
+        title: "Surveillance",
+        rulesText: "À la fin de votre tour, gagnez [1] par piratage effectué.",
+      },
     },
   },
   rules: {

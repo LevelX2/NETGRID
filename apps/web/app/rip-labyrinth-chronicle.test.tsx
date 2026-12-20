@@ -21,7 +21,7 @@ import fr from "../messages/fr.json";
 const locales = [
   ["de", de, "Labyrinth", "insgesamt 3", "ICE – Code Gate / RIP"],
   ["en", en, "Labyrinth", "3 in total", "ICE – Code Gate / RIP"],
-  ["fr", fr, "Labyrinth", "3 au total", "Glace – Porte de code / RIP"],
+  ["fr", fr, "Labyrinthe", "3 au total", "Glace – Porte de code / RIP"],
 ] as const;
 it.each(
   [false, true].flatMap((temporary) =>
@@ -119,7 +119,7 @@ it.each(
             cardPresentationsById={titles}
             displayMode="text-card"
             detailMode="full"
-            cardLanguage="en"
+            cardLanguage={locale}
             onFocusCard={() => {}}
           />
         </IntlProvider>,

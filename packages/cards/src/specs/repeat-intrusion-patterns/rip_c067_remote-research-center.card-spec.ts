@@ -22,6 +22,16 @@ export const cardSpec = {
           },
         ],
       },
+      fr: {
+        title: "Centre de recherche à distance",
+        rulesText: "A : Piochez une carte au bas de la R&D.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("activated_draw_from_rd_bottom"),
+            actionLabel: "Piocher la carte du dessous de la R&D",
+          },
+        ],
+      },
     },
     capabilityText: [
       {

@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "A, wirf eine Karte ab: Die Korp muss dir so viele im HQ gespeicherte Karten zeigen, wie die abgeworfene Karte beim Ausspielen kostet.\n\nDie Korp darf eine Aktion ausgeben und [6] zahlen, um „Angel Gibson, Polizeichef“ auf die Hand des Runners zurückzugeben.",
       },
+      fr: {
+        title: "Angel Gibson, chef de la police",
+        rulesText:
+          "A, défaussez une carte : La Corpo doit vous montrer autant de cartes stockées dans le HQ que le coût de jeu de la carte défaussée.\n\nLa Corpo peut dépenser une action et payer [6] pour renvoyer Angel Gibson, chef de la police dans la main du Runner.",
+      },
     },
   },
   rules: {

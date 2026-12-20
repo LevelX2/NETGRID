@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Würfle beim Passieren des letzten ICE hier. Bei 1 zurück zum ersten ICE. Um den Run abzubrechen, zahlt der Runner dann [4] zusätzlich.\nRegion: Beim Einbau Rez zahlen, ältere Regionen hier trashen.",
       },
+      fr: {
+        title: "Réseau de Shanghai",
+        rulesText:
+          "Lancez un dé lorsque le Runner franchit la dernière glace de ce fort. Sur 1, revenez à sa première glace, et le Runner doit payer [4] de plus pour se déconnecter.\nRégion : Payez le coût de rez à l’installation et effacez les Régions plus anciennes ici.",
+      },
     },
   },
   rules: {

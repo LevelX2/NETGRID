@@ -17,6 +17,11 @@ export const cardSpec = {
         rulesText:
           "Fülle alle Tarnungscredits wieder auf, als wäre es der Beginn deines Zuges.",
       },
+      fr: {
+        title: "Redémarrage à chaud",
+        rulesText:
+          "Remplacez tous les crédits Furtivité comme si c’était le début de votre tour.",
+      },
     },
   },
   rules: {

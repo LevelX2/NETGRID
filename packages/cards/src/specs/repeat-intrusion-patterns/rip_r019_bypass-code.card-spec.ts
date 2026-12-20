@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Wähle ein ICE an einem Datenfort und führe einen Run auf dieses Datenfort durch. Während dieses Runs darf die Korp das gewählte ICE nicht rezzen.",
       },
+      fr: {
+        title: "Code de contournement",
+        rulesText:
+          "Choisissez une glace sur un fort de données et effectuez un piratage contre ce fort. Pendant ce piratage, la Corpo ne peut pas rezzer la glace choisie.",
+      },
     },
   },
   rules: {

@@ -38,6 +38,18 @@ export const cardSpec = {
           },
         ],
       },
+      fr: {
+        title: "Boîte à outils du programmeur",
+        rulesText:
+          "1 action : Retirez un pion RIP d’un brise-glace.\n1 action + [6] : Placez un pion +1 en force sur un brise-glace.",
+        capabilityText: [
+          { capabilityKey: removeRip, actionLabel: "Retirer un pion RIP" },
+          {
+            capabilityKey: addStrength,
+            actionLabel: "Placer un pion +1 en force",
+          },
+        ],
+      },
     },
   },
   rules: {

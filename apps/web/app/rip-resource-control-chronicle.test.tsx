@@ -30,7 +30,7 @@ it.each([
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <ChroniclePanel events={events} side={side} cardDetailsById={{}}
             cardPresentationsById={catalog} displayMode="text-card" detailMode="full"
-            cardLanguage={locale === "de" ? "de" : "en"} onFocusCard={() => {}} />
+            cardLanguage={locale} onFocusCard={() => {}} />
         </IntlProvider>,
       ).replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ");
       expect(html).toContain(prefix);

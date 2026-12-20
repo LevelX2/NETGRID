@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "[1]: Brich eine Wall-Subroutine.\n[1]: +1 Stärke.\nFühre einen Run durch, wenn du dieses Programm installierst.\nVerliere jedes Mal, wenn du mit diesem Programm eine Wall-Subroutine brichst, [1] von einer Karte mit Tarnung.",
       },
+      fr: {
+        title: "Prototype AutoGrynd™",
+        rulesText:
+          "[1] : Neutralisez une routine d’un Mur.\n[1] : +1 en force.\nEffectuez un piratage lorsque vous installez Prototype AutoGrynd™.\nChaque fois que vous neutralisez une routine d’un Mur avec Prototype AutoGrynd™, perdez [1] d’une carte Furtivité.",
+      },
     },
   },
   rules: {

@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "→ Für den Rest des Runs haben alle ICE bei Begegnung +1 Stärke.\n→ Der Runner verliert je Tarnungsquelle 1 Credit.\n+1 Stärke je RIP-Marker auf Icebreakern.\nNach Begegnung: je 1 RIP-Marker auf benutzte Icebreaker.\nRunner, 1 Aktion + [1]: 1 RIP-Marker entfernen.",
       },
+      fr: {
+        title: "Caniche",
+        rulesText:
+          "→ Jusqu’à la fin du piratage, toutes les glaces rencontrées gagnent +1 en force.\n→ Le Runner perd 1 crédit de chaque source Furtivité.\n+1 en force par pion RIP sur les brise-glaces du Runner.\nAprès la rencontre : 1 pion RIP par brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+      },
     },
   },
   rules: {

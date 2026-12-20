@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Zu Beginn jedes Runs zahlt der Runner zusätzlich [1] pro Tag oder beendet den Run.",
       },
+      fr: {
+        title: "Technologie de la matrice du réseau",
+        rulesText:
+          "Au début de chaque piratage, le Runner doit payer [1] par tag en plus de tous les autres coûts, ou mettre fin au piratage.",
+      },
     },
   },
   rules: {

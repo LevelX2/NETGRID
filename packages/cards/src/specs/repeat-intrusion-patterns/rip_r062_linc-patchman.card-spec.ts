@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Verhindere in jedem Zug die nächsten 3 Punkte Fleischschaden nach dem ersten Punkt.\n\nDie Korp darf eine Aktion ausgeben und [2] zahlen, um „Linc, Sanitäter“ zu trashen.",
       },
+      fr: {
+        title: "Linc, secouriste",
+        rulesText:
+          "Après le premier dégât physique de chaque tour, prévenez 3 dégâts physiques.\n\nLa Corpo peut effacer Linc, secouriste en dépensant une action et [2].",
+      },
     },
   },
   rules: {

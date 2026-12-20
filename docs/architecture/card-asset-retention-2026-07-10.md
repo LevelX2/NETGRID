@@ -52,9 +52,13 @@ enthalten alle Felder außer dem Titel. Ihre Manifeste beschreiben den
 Zwischenstand. Für die aktive Fassung führen die Bildmanifeste unter
 `data/card-assets/`. Die fünf Ausschnitte im Wartungsfenster sind mit
 [Quellhash und Koordinaten](../ui-designsets/french-card-shells/maintenance-window/crop-provenance.json)
-belegt. Die 370 zusätzlichen Regeltexte stehen für die Webanzeige unter
+belegt. Die 234 zusätzlichen Regeltexte stehen für die Webanzeige unter
 `apps/web/i18n/card-rule-translations/additional.fr.json`. Der Quellencheck
 vergleicht sie über die Karten-ID mit den Texten der Rohlinge.
+Bei Repeat Intrusion Patterns stammen die französischen Titel und Regeln
+aller 154 Karten aus `text.localizations.fr` der jeweiligen CardSpec.
+Nach Änderungen an diesen Texten die Rohlinge mit `--render` neu setzen,
+dann die Quellen prüfen und die Titel setzen.
 
 1. Mit `node --import tsx scripts/render-french-card-shells.mjs <set> --check`
    die Zuordnungen, Quellen, Bildmaße und Prüfsummen kontrollieren.
@@ -268,15 +272,16 @@ Der [Illustrationsbestand](../../data/card-assets/repeat-intrusion-patterns/art/
 bindet die 154 PNG-Quellen mit ihrer tatsächlichen Erzeugungsbeschreibung und
 Inhaltshash. Die breiten Motive bleiben beim seitlichen Zuschnitt im
 Typfenster lesbar, Padlock verwendet das schmale Code-Gate-Fenster. Die
-Hauptmotive liegen unter Titel- und Kostenfeldern. Beide Sprachfassungen
+Hauptmotive liegen unter Titel- und Kostenfeldern. Alle drei Sprachfassungen
 verwenden dieselbe Illustration und die gemeinsamen NETGRID-Typrahmen
-mit den bestehenden Kartennamen und deutschen beziehungsweise englischen
-CardSpec-Regeln. Preps verwenden den Prep-Rahmen, Derek den Ressourcenrahmen
+mit den Kartennamen und Regeln der jeweiligen CardSpec-Sprachfassung.
+Preps verwenden den Prep-Rahmen, Derek den Ressourcenrahmen
 mit seinen Untertypen Cyberpunk und Solo.
 
 `corepack pnpm assets:render repeat-intrusion-patterns` erzeugt und prüft
-alle 308 verlustfreien WebP-Vollkarten und aktiviert ihr
+die 308 deutschen und englischen WebP-Vollkarten und aktiviert ihr
 [Manifest](../../data/card-assets/repeat-intrusion-patterns/cards.images.json).
+Die 154 französischen Vollkarten entstehen im [französischen Titelsatz](#französischer-titelsatz).
 
 Der RIP-Titelsatz verlangt lokal installiertes, lizenziertes **Impact**. Der
 Renderer prüft in Chromium die tatsächlich verwendete Plattformschrift aller

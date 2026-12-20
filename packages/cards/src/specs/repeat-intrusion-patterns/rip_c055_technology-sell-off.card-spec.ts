@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Trashe bis zu 5 Karten von oben aus F&E. Erhalte [2] für jede so getrashte Karte.",
       },
+      fr: {
+        title: "Liquidation de technologies",
+        rulesText:
+          "Effacez jusqu’à 5 cartes du sommet de la R&D. Gagnez [2] par carte ainsi effacée.",
+      },
     },
   },
   rules: {

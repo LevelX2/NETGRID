@@ -17,6 +17,11 @@ export const cardSpec = {
         rulesText:
           "Zu Beginn deines Zuges muss die Korp dir für jede Kopie von „Chuck Lie, Kriminalbeamter“ im Spiel eine im HQ gespeicherte Karte zeigen.\nDie Korp darf eine Aktion ausgeben und [1] zahlen, um „Chuck Lie, Kriminalbeamter“ zu trashen.",
       },
+      fr: {
+        title: "Chuck Lie, inspecteur de police",
+        rulesText:
+          "Au début de votre tour, la Corpo doit vous montrer une carte stockée dans le HQ par exemplaire de Chuck Lie, inspecteur de police en jeu.\nLa Corpo peut effacer un exemplaire de Chuck Lie, inspecteur de police en dépensant une action et [1].",
+      },
     },
   },
   rules: {

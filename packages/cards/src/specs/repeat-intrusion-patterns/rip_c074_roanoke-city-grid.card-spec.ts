@@ -20,6 +20,17 @@ export const cardSpec = {
         rulesText:
           "Nur im Nebenfort.\nA, [1]: Installiere hier eine Karte zu Normalkosten und würfle. 1–2: Du darfst 1 Entwicklungsmarker auf sie legen, falls möglich. 6: Trashe dieses Stadtnetz.\nRegion: Beim Einbau Rez zahlen, ältere Regionen hier trashen.",
       },
+      fr: {
+        title: "Réseau de Roanoke",
+        rulesText:
+          "Fort secondaire uniquement.\nA, [1] : Installez une carte ici au coût normal, puis lancez un dé. Sur 1 ou 2, vous pouvez y placer 1 pion Avancement si elle peut être avancée. Sur 6, effacez cette grille.\nRezzez les Régions à l’installation : payez le coût de rez et effacez les Régions plus anciennes ici.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("roanoke_install_and_roll"),
+            actionLabel: "Installer dans ce fort et lancer le dé",
+          },
+        ],
+      },
     },
   },
   rules: {

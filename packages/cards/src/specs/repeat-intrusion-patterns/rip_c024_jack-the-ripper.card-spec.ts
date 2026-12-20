@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "→ 1 Netzwerkschaden je RIP-Marker auf Icebreakern.\n→ 1 Hirnschaden je RIP-Marker auf Icebreakern.\n→ Beende den Run.\nNach Begegnung: je 1 RIP-Marker auf benutzte Icebreaker.\nRunner, 1 Aktion + [1]: 1 RIP-Marker entfernen.",
       },
+      fr: {
+        title: "Jack l’Éventreur",
+        rulesText:
+          "→ Infligez 1 dégât réseau par pion RIP sur les brise-glaces du Runner.\n→ Infligez 1 dégât cérébral par pion RIP sur les brise-glaces du Runner.\n→ Mettez fin au piratage.\nAprès la rencontre : 1 pion RIP par brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+      },
     },
   },
   rules: {

@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "[2]: Brich eine Sentry-Subroutine.\n[1]: +1 Stärke.\nFühre einen Run durch, wenn du dieses Programm installierst.",
       },
+      fr: {
+        title: "Prototype AutoPing™",
+        rulesText:
+          "[2] : Neutralisez une routine d’une Sentinelle.\n[1] : +1 en force.\nEffectuez un piratage lorsque vous installez Prototype AutoPing™.",
+      },
     },
   },
   rules: {

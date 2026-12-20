@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "Du darfst diese Agenda nicht in dem Zug werten, in dem du sie installierst.",
       },
+      fr: {
+        title: "Intelligence synthétique",
+        rulesText:
+          "Vous ne pouvez pas marquer Intelligence synthétique pendant le tour où vous l’installez.",
+      },
     },
   },
   rules: {

@@ -16,6 +16,10 @@ export const cardSpec = {
         title: "Elektrischer Stolperdraht",
         rulesText: "→ Verursache 1 Netzschaden.\n\n→ Verursache 1 Netzschaden.",
       },
+      fr: {
+        title: "Fil de détente électrifié",
+        rulesText: "→ Infligez 1 dégât réseau.\n\n→ Infligez 1 dégât réseau.",
+      },
     },
   },
   rules: {

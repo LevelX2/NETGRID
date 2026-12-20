@@ -18,6 +18,11 @@ export const cardSpec = {
         rulesText:
           "[6], T: Behandle den Bonus der Korp für die gerade gewertete Agenda so, als gäbe es ihn nicht. Nutze diese Fähigkeit nur, wenn eine Agenda gewertet wird.\n\nVerborgene Ressourcen werden verdeckt installiert, aber offen in die Ablage gelegt.",
       },
+      fr: {
+        title: "Victoire illusoire",
+        rulesText:
+          "[6], T : Traitez le bonus de la Corpo pour l’Agenda qui vient d’être marqué comme s’il n’existait pas. N’utilisez cette capacité que lorsqu’un Agenda est marqué.\n\nLes ressources cachées sont installées face cachée, mais sont mises dans le tas face visible.",
+      },
     },
   },
   rules: {

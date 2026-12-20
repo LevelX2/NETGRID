@@ -13,7 +13,7 @@ import fr from "../messages/fr.json";
 it.each([
   ["de", de, "Spiegelkabinett", "Schlüsselwörter, Subroutinen und Stärke", "Kein ICE-Profil übernommen"],
   ["en", en, "House of Mirrors", "keywords, subroutines, and strength", "No ICE profile was copied"],
-  ["fr", fr, "House of Mirrors", "mots-clés, les sous-routines et la force", "aucun profil de glace copié"],
+  ["fr", fr, "Palais des glaces", "mots-clés, les sous-routines et la force", "aucun profil de glace copié"],
 ] as const)("names the actual paid profile and real decline on both sides in %s", (locale, messages, title, effectText, declineText) => {
   const f = mirrorsFixture(true);
   const quote = f.offered.pendingChoice?.options.find((o) => o.value === f.trace)!;
@@ -29,7 +29,7 @@ it.each([
       const markup = renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <ChroniclePanel events={events} side={side} cardDetailsById={{}} cardPresentationsById={catalog}
-            displayMode="text-card" detailMode="full" cardLanguage={locale === "de" ? "de" : "en"} onFocusCard={() => {}} />
+            displayMode="text-card" detailMode="full" cardLanguage={locale} onFocusCard={() => {}} />
         </IntlProvider>,
       );
       const html = markup.replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ");
