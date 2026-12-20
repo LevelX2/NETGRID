@@ -1,3 +1,4 @@
+import { assessPaidFortIceStrength } from "./paid-fort-ice-strength-plan";
 import { iceRedistributionOperationSignal } from "./ice-redistribution-operation";
 import { selectiveVirusRemovalPlan } from "./selective-virus-removal";
 import { runnerBadPublicityDefenseSignal } from "./runner-bad-publicity-response";
@@ -1062,6 +1063,12 @@ export function buildCorpDefenseNeeds({
       ...runnerBadPublicityDefenseSignal(input, candidates),
       ...corpIceProtectionAndRecoverySignals(input, candidates),
       ...corpScoredIceInstallDefenseSignals(input, candidates),
+      ...candidates.flatMap((candidate) => {
+        const assessed = assessPaidFortIceStrength(
+          input, candidate, scoreProjects, centralDefenseAllocation,
+        );
+        return assessed?.signal ? [assessed.signal] : [];
+      }),
     ]);
   const genuineCurrentDefenseThreat = mergedDefenseNeeds.some(
     (signal) =>

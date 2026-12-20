@@ -1,3 +1,7 @@
+import {
+  runnerVirusPurgePreservationPrefix,
+  selectedRunnerPoolPreservation,
+} from "../runner/resource-lifecycle/virus-purge-preservation";
 import { visibleInstalledRoot } from "./visible-server-cards";
 import {
   START_OVERLOAD_ADVANCE,
@@ -100,6 +104,7 @@ import {
   selectedStackInspection,
 } from "../runner/hand-development/stack-inspection";
 import { selectedRunnerUniqueCleanup } from "../runner/hand-development/unique-cleanup";
+import { fortCapacityCleanupSource, selectedCorpRunnerTrashFortCapacityCleanup } from "../corp/hand-management/fort-capacity-cleanup";
 import { selectedCorpUniqueCleanup } from "../corp/hand-management/unique-cleanup";
 import { selectedOptionalGripInstall } from "../runner/hand-development/optional-grip-install";
 import { selectedCorpLiquidGainOption } from "../corp/economy/liquid-gain-continuation";
@@ -147,7 +152,10 @@ import { selectedDefenseRootToHq } from "../corp/defense/root-to-hq";
 import { selectedCorpMaintenancePairStrainRepair } from "../corp/defense/maintenance-pair-strain-repair";
 import { selectedCorpStartSubtypeStrainRepair } from "../corp/defense/start-subtype-strain-repair";
 import { selectedCorpSuccessfulRunIceStrain } from "../corp/defense/successful-run-ice-strain";
-import { corpGripShufflePrefix, selectedCorpSuccessfulRunGripShuffle } from "../corp/defense/successful-run-grip-shuffle";
+import {
+  corpGripShufflePrefix,
+  selectedCorpSuccessfulRunGripShuffle,
+} from "../corp/defense/successful-run-grip-shuffle";
 import { selectedDefenseRezSubtype } from "../corp/defense/rez-subtype";
 import { selectedDefenseIceRezPayment } from "../corp/defense/ice-rez-payment";
 import { parseRunnerProgramInstallMemoryContinuation } from "@netgrid/engine";
@@ -632,6 +640,26 @@ export function selectedChoicesForDecision(
   }
   currentPortfolio ??= residentPlanPortfolioSnapshot(input);
   const selectableOptions = selectableChoiceOptions(choice.options);
+  if (
+    choice.source.startsWith(runnerVirusPurgePreservationPrefix) &&
+    choice.source.endsWith(":pool_only")
+  ) {
+    const ids = selectedRunnerPoolPreservation(input, action);
+    if (!ids)
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "Bind Runner virus preservation to the exact visible single-pool purge window.",
+      );
+    return validatedChoiceSelection(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      ids,
+      "runner_corp_pool_virus_preservation",
+    );
+  }
   if (choice.source === SELECTIVE_VIRUS_REMOVAL_CHOICE && input.side === "corp")
     return validatedChoiceSelection(
       input,
@@ -1533,8 +1561,14 @@ export function selectedChoicesForDecision(
       selectedCorpSuccessfulRunGripShuffle(input, action, currentPortfolio),
       "resident_corp_successful_run_grip_shuffle",
     );
-  if (input.side === "corp" && choice.source === "corp.maintenance_pair_strain_repair")
-    return resolved(selectedCorpMaintenancePairStrainRepair(input, action, currentPortfolio), "resident_corp_maintenance_pair_strain_repair");
+  if (
+    input.side === "corp" &&
+    choice.source === "corp.maintenance_pair_strain_repair"
+  )
+    return resolved(
+      selectedCorpMaintenancePairStrainRepair(input, action, currentPortfolio),
+      "resident_corp_maintenance_pair_strain_repair",
+    );
   if (
     input.side === "corp" &&
     choice.source === "successful_run.corp_root_to_hq"
@@ -1634,8 +1668,14 @@ export function selectedChoicesForDecision(
       selectedCorpArchivesIceHost(input, action),
       "corp_archives_ice_host",
     );
-  if (input.side === "corp" && choice.source.startsWith("corp.ice_redistribution:"))
-    return resolved(selectedCorpIceRedistribution(input, action), "corp_ice_redistribution");
+  if (
+    input.side === "corp" &&
+    choice.source.startsWith("corp.ice_redistribution:")
+  )
+    return resolved(
+      selectedCorpIceRedistribution(input, action),
+      "corp_ice_redistribution",
+    );
   if (input.side === "corp" && choice.source === "corp.start_ice_convoy")
     return resolved(
       [selectedCorpStartIceConvoy(input, action)],
@@ -1867,6 +1907,11 @@ export function selectedChoicesForDecision(
       "resident_corp_corporate_shuffle_hq",
     );
   }
+  if (input.side === "corp" && choice.source === fortCapacityCleanupSource)
+    return resolved(
+      selectedCorpRunnerTrashFortCapacityCleanup(input, action, currentPortfolio),
+      "resident_corp_fort_capacity_cleanup",
+    );
   if (choice.source === "rules.unique_cleanup") {
     return resolved(
       input.side === "runner"
@@ -4472,7 +4517,9 @@ function isExactOptionalRezChoiceQuoteBinding(
     quote?.installedZone === "serverIce"
       ? boundServer?.ice.find((card) => card.instanceId === quote.cardId)
       : quote?.installedZone === "serverRoot"
-        ? visibleInstalledRoot(boundServer).find((card) => card.instanceId === quote.cardId)
+        ? visibleInstalledRoot(boundServer).find(
+            (card) => card.instanceId === quote.cardId,
+          )
         : undefined;
   if (
     input.side !== "corp" ||

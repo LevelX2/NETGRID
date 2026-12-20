@@ -45,6 +45,14 @@ export function applyCostAndTimingProfiles(
 
 export function costProfileForAction(action: LegalAction): ActionCostProfile {
   const runActionQuote = validateRunnerRunActionQuote(action);
+  // The transfer window advertises the price of paying to avoid the marker
+  // on all alternatives. Only the exact native action quote binds payment.
+  const boundTransfer =
+    runActionQuote?.complete === true &&
+    runActionQuote.condition ===
+      "after_current_action_costs_and_effects_before_run_continuation"
+      ? runActionQuote
+      : undefined;
   const clickCostDimension = exactCostDimension(action, "clicks");
   const creditCostDimension = exactCostDimension(action, "credits");
   if (
@@ -69,16 +77,17 @@ export function costProfileForAction(action: LegalAction): ActionCostProfile {
   const payloadCreditCost =
     numberPayload(action, "accessTrashTotalCost") ??
     numberPayload(action, "stealCost") ??
-    numberPayload(action, "paymentAmount") ??
+    (boundTransfer ? undefined : numberPayload(action, "paymentAmount")) ??
     numberPayload(action, "rezCostPaid") ??
     numberPayload(action, "corpCreditsSpent") ??
     numberPayload(action, "runnerCreditsSpent");
   const printedCreditCost =
-    creditCostDimension.status === "known"
+    boundTransfer?.price ??
+    (creditCostDimension.status === "known"
       ? creditCostDimension.explicit
         ? creditCostDimension.value
         : (payloadCreditCost ?? creditCostDimension.value)
-      : payloadCreditCost;
+      : payloadCreditCost);
   const operationRezCreditCost = operationIceRezCreditCost(action);
   if (operationRezCreditCost !== undefined && printedCreditCost === undefined)
     throw new Error("Operation play cost is not known.");
@@ -142,7 +151,9 @@ export function costProfileForAction(action: LegalAction): ActionCostProfile {
         : "unknown",
     ...(variableCost !== undefined ? { variableCost } : {}),
     additionalCosts: [
-      ...additionalCostFields(action, grossCreditCost),
+      ...additionalCostFields(action, grossCreditCost).filter(
+        (field) => !boundTransfer || field !== "paymentAmount",
+      ),
       ...maintenanceCostFields(action),
       ...(validateRunnerInstalledCardCostQuote(action) ||
       corpInstalledCardCostQuote(action) ||

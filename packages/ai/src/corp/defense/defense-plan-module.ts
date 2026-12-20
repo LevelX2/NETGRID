@@ -1,3 +1,4 @@
+import { assessPaidFortIceStrength } from "./paid-fort-ice-strength-plan";
 import { selectiveVirusRemovalPlan } from "./selective-virus-removal";
 import { reviewIceLayer, centralCover } from "./ice-layer-review";
 import { innermostHqIceOperationDefenseSignal } from "./innermost-hq-ice-operation";
@@ -830,6 +831,13 @@ function bindDefenseCandidates(
           !signal.sourceDefinitionIds.includes(candidate.sourceDefinitionId))
       )
         return false;
+      if (signal.phase === "purchase_paid_fort_ice_strength") {
+        const facts = maintenanceCurrentDomainFacts(context.input, context.domain);
+        const current = assessPaidFortIceStrength(
+          context.input, candidate, facts.scoreProjects, facts.centralDefenseAllocation,
+        )?.signal;
+        return current?.defenseId === signal.defenseId && current.value === signal.value;
+      }
       if (signal.phase === "repair_ice_counters") {
         const facts = maintenanceCurrentDomainFacts(
           context.input,
@@ -2678,6 +2686,19 @@ export function corpDefenseActionDispositions(
     const sourceAction = context.input.legalActions.find(
       (a) => a.actionId === candidate.actionId,
     );
+    const strength = assessPaidFortIceStrength(
+      context.input,
+      candidate,
+      corpDomainIfAvailable(context)?.scoreProjects ?? [],
+      centralAllocation,
+    );
+    if (strength && !strength.signal) {
+      byActionId.set(candidate.actionId, {
+        actionId: candidate.actionId,
+        evidenceCode: strength.evidenceCode,
+      });
+      continue;
+    }
     const repairFacts = context.domain as
       | { scoreProjects?: readonly CorpScoreProjectSignal[] }
       | undefined;

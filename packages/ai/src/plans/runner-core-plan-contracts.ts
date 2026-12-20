@@ -14,6 +14,7 @@ import type { RunnerFundingNeedSignal } from "./runner-funding-contracts";
 export type RunnerCorePlanDomain = {
   fundingNeeds: RunnerFundingNeedSignal[];
   coverageGaps: RunnerCoverageGapSignal[];
+  coveragePaymentInstall?: { actionId: string; gapId: string };
   defense: RunnerDefenseSignals;
   creditBanks: RunnerCreditBankSignal[];
   recurringEconomy?: RunnerRecurringEconomySignal[];

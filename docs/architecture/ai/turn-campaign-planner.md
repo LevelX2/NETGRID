@@ -2846,3 +2846,12 @@ Erwartete Outcome-Codes sind Sollbedingungen; beobachteter Vollzug kommt
 aus dem Engine-Receipt. Fachlicher Rang stammt aus typisierten Owner-Fakten.
 Die [Evidenzmatrix](simulation-test-matrix.md#vergleichsevidenz-und-standardmodus)
 trennt Vergleichsdiagnostik und Abnahme des Standardmodus.
+
+Die Pflichtauswahl nach einem Runner-Trash mit verlorenem
+Fort-Kapazitätsbonus gehört `corp.hand_and_agenda_management`. Der Plan
+bindet die aktuelle Engine-Continuation mit unmittelbar vorausgegangenem
+öffentlichem Trash-Beleg, identischem Fort und vollständiger Liste der
+aktuell angebotenen Root-Karten. Er schützt zuerst Agenden und dann
+vorhandene Investitionen. Der Choice-Binder reicht nur seine exakt
+gebundene Option weiter. Andere Ursachen und aktivierte Fähigkeiten
+erhalten von diesem Pfad keine Ausführungsautorität.
