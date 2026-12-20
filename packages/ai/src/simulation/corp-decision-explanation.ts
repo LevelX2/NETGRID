@@ -7,6 +7,7 @@ import {
 } from "../plans/corp-measured-choice";
 import { explainCorpCredits } from "./corp-credit-follow-up";
 import { explainProtectionDraws } from "./corp-protection-draw";
+import { explainSearchCoverage } from "./corp-search-coverage";
 import {
   compareKnownLinearEndings,
   inspectLinearEndings,
@@ -472,6 +473,10 @@ function explainOptions(batch: CorpStrategyBatch, w: Frame, c: Receipt) {
       ? { agendaAfterIce: explainAgendaAfterIce(c, w.observation!) }
       : {}),
     paths: expanded?.paths ?? null,
+    coverage: explainSearchCoverage(
+      w.observation!,
+      c.paths?.original ?? c.options.map((o) => o.outlook),
+    ),
     linear:
       linear && input
         ? {

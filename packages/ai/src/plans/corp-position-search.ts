@@ -187,6 +187,7 @@ export function positionOutlooks(
   const hit = memo.get(key);
   if (hit) return hit;
   if (observation) {
+    observation.searchLimit = limit;
     observation.previews = [];
     observation.projectedIce = [];
     delete observation.waitWindow;
@@ -271,6 +272,7 @@ export function positionOutlooks(
     const q: CorpTurnStep = n.move.project();
     if (!q.known) {
       observation?.previews.push({
+        visit: limit - budget,
         option: n.root,
         path: [...n.steps.map((s) => s.type), n.move.type],
         followUps: followUps(n),
@@ -302,6 +304,7 @@ export function positionOutlooks(
     if (n.financed) b.unlocked.push(steps);
     const skipped = (move: CorpTurnOption, stop: string) =>
       observation?.previews.push({
+        visit: "excluded",
         option: n.root,
         path: [...steps.map((s) => s.type), move.type],
         followUps: followUps(n, move),
@@ -639,6 +642,7 @@ export function positionOutlooks(
     if (observation) {
       const path = steps.map((s) => s.type);
       observation.previews.push({
+        visit: limit - budget,
         option: n.root,
         path,
         followUps: followUps(n),
@@ -723,6 +727,7 @@ export function positionOutlooks(
     if (observation)
       for (const n of queues[i]!)
         observation.previews.push({
+          visit: "pending",
           option: i,
           path: [...n.steps.map((s) => s.type), n.move.type],
           followUps: followUps(n),

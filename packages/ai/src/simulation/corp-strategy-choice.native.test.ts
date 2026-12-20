@@ -2167,6 +2167,16 @@ describe("Corp strategic offer comparison before commitment", () => {
       const index = w.protectionDraws[0]!.option!;
       expect(w.decision!.options[index]!.stop).toBe("information_boundary");
       expect(w.decision!.immediate![index]!.after).toBeNull();
+      expect(w.decision!.coverage!.byOption[index]).toMatchObject({
+        visits: 1,
+        unknown: 1,
+        endings: 0,
+        pending: 0,
+      });
+      const first = w.observation.previews.find((p) => p.visit === 1)!;
+      first.visit = 2;
+      expect(inspect).toThrow("corp_explanation:search_order");
+      first.visit = 1;
       observed.reconciled = null;
       expect(inspect().protectionDraws[0]!.inventory).toBe("unresolved");
       observed.reconciled = 15;
@@ -2232,6 +2242,15 @@ describe("Corp strategic offer comparison before commitment", () => {
       );
       const previous = reference.batch.windows.find((t) => t.index === 32)!
         .observation!.previews;
+      const coverage = w.decision!.coverage!;
+      expect(coverage.limit).toBe(24);
+      expect(coverage.byDepth[0]).toBe(3);
+      expect(coverage.covered).toBe(3);
+      expect(coverage.byOption[2]!.endings).toBeGreaterThanOrEqual(2);
+      expect(coverage.byOption[2]!.excluded).toBeGreaterThan(0);
+      expect(coverage.byDepth.reduce((n, count) => n + count, 0)).toEqual(
+        c.options.reduce((n, o) => n + o.outlook!.nodes, 0),
+      );
       const priced = previous.filter((p) => p.value !== null);
       expect(
         w.observation.previews
