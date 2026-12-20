@@ -12,7 +12,10 @@ Sage im ersten Satz, wie du die Stärke oder Verständlichkeit einschätzt.
 Begründe dein Urteil an einer Spielsituation und nenne das Gegenspiel.
 Vergleiche ähnliche Karten des Prüfstands mit deutschem Namen, Nummer,
 Kosten und Ertrag. Rechne den Unterschied vor und benenne Grenzen des
-Vergleichs. Bei Textfragen stelle die Formulierungen gegenüber.
+Vergleichs. Prüfe jede Variante auch gegen die einfache Standardkarte.
+Rechne den Vorteil nach Kosten und bei Misserfolg vor. Sage, was den
+Vorteil begrenzt und ob ein weiterer Nachteil nötig ist. Nenne alle
+Vergleichskarten in der Kartenliste hinter der Hauptkarte. Bei Textfragen stelle die Formulierungen gegenüber.
 Gib bei Balancefragen drei einzeln wählbare Möglichkeiten mit Folgen an.
 Stelle deine bevorzugte Lösung zuerst und begründe die Empfehlung so,
 dass sie für sich verständlich ist. Bei einer eindeutigen Korrektur

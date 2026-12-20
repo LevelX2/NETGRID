@@ -417,6 +417,8 @@ export type RunnerRunTargetEvaluation = {
   pathCost: number;
   futureClicksLost?: number;
   routeQuote?: RunnerRunRouteQuote;
+  /** Exact installed sources consumed if this fully known path completes. */
+  guaranteedRunEndTrashSourceIds?: readonly string[];
   /** Public Corp options attached to this exact start action. */
   runStartRedirects?: Array<
     import("@netgrid/engine").VisibleRunStartRedirect & {

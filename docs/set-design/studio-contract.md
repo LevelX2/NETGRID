@@ -142,6 +142,11 @@ Verfasser die Karte einschätzt und unter welchen Bedingungen das gilt.
 Eine konkrete Spielsituation zeigt Ursache und Gegenspiel. Vergleiche
 nennen ähnliche Karten mit deutschem Namen und Nummer, Kostenunterschiede,
 Ertrag und Voraussetzungen. Bei fehlendem Vergleich ist der Grund zu nennen.
+Vergleiche jede Variante mit der einfachen Standardkarte und einer
+thematischen Alternative. Rechne den Nettoertrag bei Erfolg, typischen
+Kosten und Misserfolg vor. Begründe, ob vorhandene Einschränkungen den
+Vorteil ausgleichen. Nenne die Hauptkarte zuerst in der Kartenliste und
+führe die Vergleichskarten mit auf.
 Bei Textfragen stehen die betreffenden Formulierungen im Mittelpunkt.
 Für eine Balanceentscheidung gibt es drei eigenständige Möglichkeiten
 mit Folgen. Die bevorzugte steht zuerst. Die Empfehlung begründet sie
