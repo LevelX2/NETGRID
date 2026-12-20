@@ -3,6 +3,20 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { expect, test, type Page } from "@playwright/test";
 
+import { testAudioOptions } from "./helpers/browser-audio";
+
+// Headless Linux may report no pointing device. This fixture exercises
+// the desktop mouse layout, including hover stacking and keyboard focus.
+test.use({
+  launchOptions: {
+    firefoxUserPrefs: {
+      ...testAudioOptions("firefox").firefoxUserPrefs,
+      "ui.primaryPointerCapabilities": 6,
+      "ui.allPointerCapabilities": 6,
+    },
+  },
+});
+
 const stylesheetUrl = new URL(
   "../../apps/web/app/globals.css",
   import.meta.url,
@@ -41,6 +55,8 @@ test("playmat centers the Rig and keeps nested hosted programs reachable", async
       </div>
     </div></div></section>`);
   await page.addStyleTag({ content: stylesheet });
+  await page.mouse.move(1, 1);
+  expect(await page.evaluate(() => matchMedia("(hover: hover) and (pointer: fine)").matches)).toBe(true);
   const body = (await page.locator(".sideZoneBody").boundingBox())!;
   const group = (await page.locator(".rigGroup").boundingBox())!;
   expect(group.x + group.width / 2).toBeCloseTo(body.x + body.width / 2, 0);
