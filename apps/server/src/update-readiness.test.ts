@@ -83,7 +83,6 @@ describe("launcher update readiness", () => {
     });
     const created = await service.createMatch({
       hostSide: "runner",
-      seed: "readiness-status-fixture",
     });
     const record = await storage.load(created.matchId);
     if (!record) throw new Error("readiness_fixture_missing");

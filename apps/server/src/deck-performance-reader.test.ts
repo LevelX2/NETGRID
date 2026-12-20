@@ -6,7 +6,15 @@ import {
   performanceListHash,
   type PerformanceGame,
 } from "@netgrid/ai/deck-performance";
-import { recordPerformance } from "@netgrid/ai/deck-performance-local";
+import { DatabaseSync } from "node:sqlite";
+import {
+  deckSummaries,
+  ensurePerformanceSchema,
+  initializePerformanceSummaries,
+  performanceBatch,
+  recordPerformance,
+  storePerformance,
+} from "@netgrid/ai/deck-performance-local";
 import { portableGame } from "@netgrid/ai/deck-performance-transfer";
 import {
   AccountDeckService,
@@ -86,7 +94,9 @@ it("counts a remeasurement once, separates controllers and ignores other lists, 
   );
   expect(readDeckPerformance(file, lookup).profiles).toEqual([]);
   const add = (g: PerformanceGame) => recordPerformance(file, g, origin);
-  add({ ...game("same"), version: 2 });
+  const older = game("same");
+  older.turns[0]!.economy.runner.net = 0;
+  add({ ...older, version: 2 });
   add(game("same"));
   const changed = game("old");
   changed.players.runner.listHash = "other";
@@ -109,7 +119,6 @@ it("counts a remeasurement once, separates controllers and ignores other lists, 
   expect(result.profiles).toHaveLength(2);
   expect(result.profiles).toContainEqual(
     expect.objectContaining({
-      version: 3,
       games: 1,
       opponents: 1,
       controller: "ai",
@@ -134,6 +143,58 @@ it("counts a remeasurement once, separates controllers and ignores other lists, 
     /sensitive|Private name|snapshot|matchId|listHash|hidden|seed|deckId|finalHash/,
   );
 });
+it("pools games across contexts and counts a repeated opponent list just once", () => {
+  const file = path();
+  const first = game("first");
+  const second = game("second");
+  second.players.corp.listHash = "another-list";
+  recordPerformance(file, first, origin);
+  recordPerformance(file, second, origin);
+
+  // The same opponent list in a different format, build and difficulty.
+  // Its five turns must count towards the points rate, but this is one game
+  // for means and the start median.
+  const longer = game("longer");
+  longer.format = "unlimited";
+  longer.players.runner.difficulty = "hard";
+  longer.players.corp.controller = "human";
+  longer.players.corp.difficulty = null;
+  longer.turns = Array.from({ length: 5 }, (_, i) => ({
+    ...longer.turns[0]!,
+    serial: i + 1,
+    plays: i === 4 ? 1 : 0,
+    installs: 0,
+    accesses: 0,
+    agenda: i === 4,
+    progress: i === 4,
+    economy: {
+      ...longer.turns[0]!.economy,
+      runner: { clicks: 1, net: 1, unassigned: 0, agendaCredits: 0 },
+    },
+  }));
+  recordPerformance(file, longer, { ...origin, revision: "b".repeat(40) });
+  const result = readDeckPerformance(file, {
+    id: runner.standardDeckId,
+    list: runner,
+    version: runner.version,
+  });
+  expect(result.profiles).toEqual([
+    {
+      controller: "ai",
+      games: 3,
+      opponents: 2,
+      economy: 2,
+      throughput: 1.4,
+      flow: 73.333,
+      tempo: 1,
+      effectiveness: 4.286,
+      missingEconomy: 0,
+      missingFlow: 0,
+      neverStarted: 0,
+    },
+  ]);
+});
+
 it("binds account and VPS measurements to the owner, and file decks to the actual list with every copy", async () => {
   const file = path();
   const record = await service.copyStandard(
@@ -168,6 +229,14 @@ it("binds account and VPS measurements to the owner, and file decks to the actua
   myGame.players.runner.deckVersion = record.deck.deckVersion;
   recordPerformance(file, portableGame(myGame), { ...origin, source: "vps" });
   expect(readDeckPerformance(file, mine).profiles[0]?.games).toBe(1);
+  recordPerformance(
+    file,
+    { ...myGame, matchId: "local-own", seed: "local-own" },
+    origin,
+  );
+  expect(readDeckPerformance(file, mine).profiles).toMatchObject([
+    { games: 2, opponents: 1 },
+  ]);
   const guest = {
     ...runner,
     source: "local",
@@ -186,4 +255,117 @@ it("binds account and VPS measurements to the owner, and file decks to the actua
   };
   const edited = await resolvePerformanceDeck(guest, service, true);
   expect(readDeckPerformance(file, edited).profiles).toEqual([]);
+});
+
+it("materializes each touched deck once per batch, including a reference that replaces a repeat", () => {
+  const file = path();
+  const db = new DatabaseSync(file);
+  const lookup = {
+    id: runner.standardDeckId,
+    list: runner,
+    version: runner.version,
+  };
+  const source = {
+    ...origin,
+    source: "simulation",
+    purpose: "selfplay",
+  } as const;
+  try {
+    const untouched = game("unrelated");
+    untouched.players.runner.deckId = "own";
+    storePerformance(db, untouched, source);
+    db.exec(`
+      CREATE TEMP TABLE writes (deck_key TEXT);
+      CREATE TEMP TRIGGER audit_insert AFTER INSERT ON deck_performance_summaries
+        BEGIN INSERT INTO writes VALUES(new.deck_key); END;
+      CREATE TEMP TRIGGER audit_update AFTER UPDATE ON deck_performance_summaries
+        BEGIN INSERT INTO writes VALUES(new.deck_key); END;
+    `);
+    performanceBatch(db, (append) => {
+      for (let i = 0; i < 8; i++) append(game("batch" + i), source);
+    });
+    const writes = () => db.prepare("SELECT count(*) n FROM writes").get()!.n;
+    expect(writes()).toBe(1);
+    expect(readDeckPerformance(file, lookup).profiles[0]).toMatchObject({
+      games: 8,
+      opponents: 1,
+    });
+    const repeated = game("batch0");
+    expect(storePerformance(db, repeated, source)).toBe(false);
+    expect(writes()).toBe(1);
+    repeated.players.runner.deckId = "own";
+    storePerformance(db, repeated, { ...source, purpose: "reference" });
+    expect(writes()).toBe(3);
+    expect(readDeckPerformance(file, lookup).profiles[0]?.games).toBe(7);
+    expect(
+      readDeckPerformance(file, { id: "own", list: runner }).profiles[0]?.games,
+    ).toBe(2);
+
+    db.exec(`CREATE TEMP TRIGGER test_fail BEFORE UPDATE ON deck_performance_summaries
+      BEGIN SELECT RAISE(ABORT,'test_summary_failure'); END;`);
+    expect(() => storePerformance(db, game("rollback"), source)).toThrow(
+      "test_summary_failure",
+    );
+    expect(
+      db.prepare("SELECT count(*) n FROM deck_performance_games").get()!.n,
+    ).toBe(10);
+    expect(readDeckPerformance(file, lookup).profiles[0]?.games).toBe(7);
+  } finally {
+    db.close();
+  }
+});
+
+it("backfills existing games once, then serves the persisted values without reading game rows", () => {
+  const file = path();
+  const db = new DatabaseSync(file);
+  const lookup = {
+    id: runner.standardDeckId,
+    list: runner,
+    version: runner.version,
+  };
+  try {
+    ensurePerformanceSchema(db);
+    const legacy = new DatabaseSync(":memory:");
+    try {
+      storePerformance(legacy, game("historical"), origin);
+      const row = legacy.prepare("SELECT * FROM deck_performance_games").get()!;
+      db.prepare(
+        "INSERT INTO deck_performance_games VALUES(?,?,?,?,?,?,?,?,?,?)",
+      ).run(...Object.values(row));
+    } finally {
+      legacy.close();
+    }
+    expect(initializePerformanceSummaries(file)).toBe(1);
+    expect(initializePerformanceSummaries(file)).toBe(0);
+    expect(readDeckPerformance(file, lookup).profiles[0]?.games).toBe(1);
+    // A previous process can stop after committing a page with a durable cursor.
+    performanceBatch(db, (append) => append(game("next"), origin), true);
+    expect(initializePerformanceSummaries(file)).toBe(1);
+    const summary = readDeckPerformance(file, lookup);
+    expect(summary.profiles[0]?.games).toBe(2);
+    const onlySummaries = new DatabaseSync(":memory:");
+    try {
+      onlySummaries.exec(
+        "CREATE TABLE deck_performance_summaries(deck_key TEXT PRIMARY KEY, profiles TEXT)",
+      );
+      const row = db
+        .prepare("SELECT deck_key,profiles FROM deck_performance_summaries")
+        .get()!;
+      onlySummaries
+        .prepare("INSERT INTO deck_performance_summaries VALUES(?,?)")
+        .run(row.deck_key!, row.profiles!);
+      expect(
+        deckSummaries(onlySummaries, {
+          id: lookup.id,
+          version: lookup.version,
+          side: runner.side,
+          listHash: performanceListHash(runner),
+        }),
+      ).toEqual(summary.profiles);
+    } finally {
+      onlySummaries.close();
+    }
+  } finally {
+    db.close();
+  }
 });

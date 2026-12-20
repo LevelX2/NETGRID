@@ -28,11 +28,7 @@ test.describe("Zwei-Browser-Multiplayer", () => {
     const joinerFrames = captureServerFrames(pair.joiner);
     const browserErrors = captureBrowserErrors(pair);
     try {
-      const joinUrl = await createHumanVsHumanLobby(
-        pair.host,
-        "two-browser-sync-undo-reconnect",
-        "runner",
-      );
+      const joinUrl = await createHumanVsHumanLobby(pair.host, "runner");
       await joinHumanVsHumanLobby(pair.joiner, joinUrl);
 
       await sendLobbyChat(pair.host, "Host bereit");
@@ -109,7 +105,6 @@ test.describe("Zwei-Browser-Multiplayer", () => {
     try {
       const firstJoinUrl = await createHumanVsHumanSeriesLobby(
         pair.host,
-        "two-browser-series-side-swap",
         "runner",
       );
       await joinHumanVsHumanLobby(pair.joiner, firstJoinUrl);
@@ -225,7 +220,6 @@ test.describe("Zwei-Browser-Multiplayer", () => {
     try {
       const joinUrl = await createHumanVsHumanSeriesLobby(
         pair.host,
-        "two-browser-joiner-card-pool",
         "runner",
         "originalset_classic_proteus",
       );

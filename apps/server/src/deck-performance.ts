@@ -7,22 +7,37 @@ import {
 } from "@netgrid/ai/deck-performance";
 import {
   localPerformanceTarget,
+  initializePerformanceSummaries,
+  revisionPattern,
   recordPerformance,
   type PerformancePurpose,
 } from "@netgrid/ai/deck-performance-local";
 import { hashState, getPlayerView } from "@netgrid/engine";
 import type { GameEvent, GameState, Side } from "@netgrid/shared";
-import type { StoredMatch } from "./multiplayer";
-import { portableGame } from "@netgrid/ai/deck-performance-transfer";
+import type { StateSnapshot, StoredMatch } from "./multiplayer";
+import { mkdirSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
+import {
+  installDeckReferences,
+  portableGame,
+} from "@netgrid/ai/deck-performance-transfer";
 import { dirname, join, resolve } from "node:path";
 import type { SqliteMatchStorage } from "./storage-sqlite";
 
 // Keep the catalogue version that applied when the match started. Rebuilding
 // an observation must not silently relabel a deck after a catalogue update.
-export function captureDeckVersions(record: StoredMatch) {
-  const state = record.gameState;
-  if (!state || state.stateVersion !== 0)
+export function captureDeckVersions(
+  record: StoredMatch,
+  initial: StateSnapshot,
+) {
+  const state = initial.gameState;
+  if (initial.stateVersion !== 0 || state.stateVersion !== 0)
     throw Error("performance_initial_state_missing");
+  if (
+    state.matchId !== record.match.matchId ||
+    hashState(state) !== initial.stateHash
+  )
+    throw Error("performance_snapshot_mismatch");
   const bind = (side: Side) => {
     const slot = record.match.deckSetup.assignment?.[`${side}Player`];
     const snapshot = slot
@@ -124,32 +139,73 @@ export type MatchPerformanceTarget = {
   path: string;
   revision: string;
   channel: "local" | "vps";
+  buildNumber?: string;
+  references?: unknown;
   purpose?: PerformancePurpose;
 };
 
-export function vpsPerformanceDatabasePath(path: string) {
+export function releasePerformanceDatabasePath(path: string) {
   return join(dirname(path), "deck-performance.sqlite");
+}
+
+declare const __NETGRID_DECK_RELEASE__: string;
+const release =
+  typeof __NETGRID_DECK_RELEASE__ === "string"
+    ? (JSON.parse(__NETGRID_DECK_RELEASE__) as {
+        revision: string;
+        buildNumber: string;
+        references: unknown;
+      })
+    : undefined;
+
+export function initializeMatchPerformance(target: MatchPerformanceTarget) {
+  if (target.references === undefined)
+    return initializePerformanceSummaries(target.path);
+  if (!target.buildNumber) throw Error("performance_build_missing");
+  mkdirSync(dirname(target.path), { recursive: true });
+  const db = new DatabaseSync(target.path);
+  try {
+    db.exec("PRAGMA busy_timeout=15000; PRAGMA journal_mode=WAL");
+    return installDeckReferences(db, target.references, {
+      revision: target.revision,
+      buildNumber: target.buildNumber,
+    });
+  } finally {
+    db.close();
+  }
 }
 
 export function matchPerformanceTarget(
   path: string,
+  env: NodeJS.ProcessEnv = process.env,
+  pack = release,
 ): MatchPerformanceTarget | undefined {
-  if (
-    process.env.NETGRID_DEPLOYMENT_PROFILE === "private_internet" &&
-    process.env.NETGRID_RUNTIME_PROFILE === "release" &&
-    process.env.NETGRID_VPS_DECK_PERFORMANCE === "enabled"
-  ) {
-    const revision = process.env.NETGRID_PERFORMANCE_BUILD;
-    if (!revision || !/^[a-f0-9]{40}$/.test(revision))
+  if (env.NETGRID_RUNTIME_PROFILE === "release") {
+    const profile = env.NETGRID_DEPLOYMENT_PROFILE;
+    const vps = profile === "private_internet";
+    if (
+      vps
+        ? env.NETGRID_VPS_DECK_PERFORMANCE !== "enabled"
+        : profile !== "local" && profile !== "private_lan"
+    )
+      return;
+    if (
+      !pack ||
+      !revisionPattern.test(pack.revision) ||
+      !pack.buildNumber ||
+      !Array.isArray(pack.references)
+    )
       throw Error("performance_build_missing");
     return {
-      path: vpsPerformanceDatabasePath(path),
-      revision,
-      channel: "vps",
+      path: releasePerformanceDatabasePath(path),
+      revision: pack.revision,
+      buildNumber: pack.buildNumber,
+      references: pack.references,
+      channel: vps ? "vps" : "local",
     };
   }
   const local = localPerformanceTarget();
-  const requested = process.env.NETGRID_DECK_PERFORMANCE;
+  const requested = env.NETGRID_DECK_PERFORMANCE;
   if (local)
     return {
       ...local,
@@ -192,6 +248,7 @@ export function saveMeasurement(
       source: target.channel === "vps" ? "vps" : "match",
       purpose: target.purpose ?? "play",
       revision: target.revision,
+      ...(target.buildNumber ? { buildNumber: target.buildNumber } : {}),
     },
   );
 }

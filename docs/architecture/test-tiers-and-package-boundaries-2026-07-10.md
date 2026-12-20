@@ -138,7 +138,11 @@ beendet den Lauf vor dem Browseraufbau.
 
 Browser-E2E übernimmt die Browserwahl aus `playwright.config.ts` (Firefox als
 NETGRID-UI-Standard). Fachliche Szenarien setzen keinen eigenen `browserName`;
-Locale und fachliche Fixtures dürfen lokal festgelegt werden. Der Nightly-Job
+Locale und fachliche Fixtures dürfen lokal festgelegt werden. Die Browserprüfung
+lässt sich über `NETGRID Browser Verification` auch einzeln starten.
+Der Nachtlauf verteilt die Browserdateien auf drei unabhängige Playwright-Shards
+mit jeweils einem Worker auf Ubuntu 24.04. Die im Lockfile festgelegte Playwright-Version
+unterstützt Firefox auf Ubuntu 26.04 noch nicht. Jeder Shard
 installiert Firefox sowie Chromium für den ausdrücklich eigenständigen
 Zwei-Browser-Multiplayer-Helper. Neue Browserabhängigkeiten müssen zugleich im
 CI-Setup deklariert werden; ein lokal vorhandener Browser ist keine CI-Garantie.
@@ -146,14 +150,22 @@ Ein bereits als erwarteter Fehler markierter Test ist separat auszuweisen und
 kein Nachweis funktionierender Produktfunktion, auch wenn der Sammelbefehl grün ist.
 
 Der Abstraktionsguard einschließlich seiner Selbsttests läuft bereits in der
-normalen Push-/PR-CI. Im Nightly-Job werden unabhängige Prüfungen nach erfolgreicher
+normalen Push-/PR-CI. In CI und Nachtlauf werden unabhängige Prüfungen nach erfolgreicher
 Installation auch bei einem vorherigen Prüffehler ausgeführt, außer der Lauf wurde
 abgebrochen. Fehler werden nicht mit `continue-on-error` umgewertet: Jeder rote
 Schritt hält den Job rot. So bleiben nachgelagerte Befunde im selben Lauf sichtbar.
 
+Der Nachtlauf ruft die Push-CI als wiederverwendbaren Workflow auf.
+Der Vergleich mit früheren Pushes läuft nur in der direkten CI. Die
+Paketmatrix deckt auch nachts den Gesamtbestand ab. Ein zusätzlicher
+serieller Workspace-Lauf entfällt. Build, Zusatzprüfungen und Browser
+laufen unabhängig davon. Bei manueller Auslösung mit `additional_only`
+werden nur diese drei Ergänzungen ausgeführt, etwa parallel zur Push-CI
+desselben Commits. Den Erfolg beider Läufe getrennt prüfen.
+
 GitHub-CI und Nightly führen die AI-Shards mit
 `pnpm test:ai:shards --shard=1/5` bis `--shard=5/5` auf fünf getrennten
-Runnern aus. Bündelung, Testbestand und ein Vitest-Worker je Shard entsprechen
+Runnern aus. Der KI-Checkout spart Bilddateien und UI-Entwürfe aus. Bündelung, Testbestand und ein Vitest-Worker je Shard entsprechen
 dem lokalen Gesamtgate. Jeder Shard muss erfolgreich einschließlich
 Cleanup enden; die Job-Zeitlimits und Testbudgets bleiben unverändert.
 `fail-fast: false` und `pnpm -r --no-bail` lassen
@@ -307,8 +319,12 @@ nicht stillschweigend zum Vertrag erklären.
   Ihre einzelnen Zeitfenster sind deshalb 30, 30 und 60
   Sekunden. Der allgemeine Vitest-Default und die CI-Joblimits bleiben bestehen.
   Der beobachtbare Server-Vollspieltest bindet seine Grenze von mehr als 120
-  und weniger als 400 Aktionen an die konkrete RD-/Region-Pilotpaarung mit
-  Seed `proteus-pilot-qualifier-02`. Die vorhandenen nativen Deckfixtures werden
+  und weniger als 600 Aktionen an die konkrete RD-/Region-Pilotpaarung mit
+  Seed `proteus-pilot-qualifier-02`. Die Partie erreichte am 20.12.2026 nach
+  493 Aktionen einen regulären Agendapunktsieg mit identischem Replay-Hash.
+  Alle 100 Aktionen einer laufenden Partie müssen die Zugnummer steigen und
+  entweder F&E schrumpfen oder die Agendapunkte einer Seite steigen.
+  Die vorhandenen nativen Deckfixtures werden
   vor dem Start für das aktuelle Unlimited-Format validiert.
   `aiDeckPolicy: "fixed"` würde die jeweils aktuellen Produktdefaults auswählen und
   den Test an deren Änderungen koppeln. Die Partie nutzt den regulären

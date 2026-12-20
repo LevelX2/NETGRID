@@ -50,37 +50,44 @@ it.each([
   "cp-meta571-r1-g8-selftag-preparation",
   "cp-meta571-r2-g37-selftag-preparation",
 ])(
-  "binds required prevention or the cheaper currently funded basic HQ run in %s",
+  "binds required prevention or a funded tag-free basic central run in %s",
   (name) => {
     const { input, decision, portfolio } = decide(name);
     const action = input.legalActions.find(
       (a) => a.actionId === decision.actionId,
     )!;
     if (name === "cp-meta571-r1-g8-selftag-preparation") {
-      const basic = evaluateRunnerRunTargets({ input }).find(
-        (t) =>
-          t.targetServerId === "hq" &&
-          t.runActionProjection.actionType === "start_run",
-      )!;
-      expect(basic).toMatchObject({
-        pathCost: 1,
-        creditsAfterRun: 6,
-        fundingNeed: { reason: "none" },
-        recommendation: "run_now",
-      });
-      expect(basic.runActionPayoff.riskPenalty).toBe(0);
-      expect(basic.runActionProjection.successfulRunSelfTags ?? 0).toBe(0);
+      // Both basic routes are funded and tag-free. The prevention card
+      // must stay in hand regardless of the central tie-break.
+      const targets = evaluateRunnerRunTargets({ input });
+      for (const server of ["hq", "rd"]) {
+        const basic = targets.find(
+          (t) =>
+            t.targetServerId === server &&
+            t.runActionProjection.actionType === "start_run",
+        )!;
+        expect(basic).toMatchObject({
+          pathCost: 1,
+          creditsAfterRun: 6,
+          fundingNeed: { reason: "none" },
+          recommendation: "run_now",
+          knownAccessState: "unknown",
+        });
+        expect(basic.runActionPayoff.riskPenalty).toBe(0);
+        expect(basic.runActionProjection.successfulRunSelfTags ?? 0).toBe(0);
+      }
       expect(
         input.playerView.own.gripOrHq.some((c) => c.definitionId === 373),
       ).toBe(true);
       expect(action).toMatchObject({
         type: "start_run",
-        payload: { serverId: "hq" },
+        source: "basic_action",
+        payload: { serverId: "rd" },
       });
       const { root } = expectCurrentPlanBinding(input, decision, {
         root: "runner.pressure_central",
         executor: "runner.pressure_central",
-        target: { kind: "server", id: "hq" },
+        target: { kind: "server", id: "rd" },
       });
       expect(root.moduleState).not.toHaveProperty(
         "signal.selfTagPreventionNeed",

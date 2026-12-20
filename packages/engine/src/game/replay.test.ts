@@ -10,6 +10,46 @@ import { hashState } from "./hash";
 import { buildReplayEvents, replayGameEvents, type ReplayHost } from "./replay";
 
 describe("game replay facade", () => {
+  it("replays the server random stream through deal and mulligan with identical hashes", () => {
+    const config = {
+      seed: "ab".repeat(32),
+      randomAlgorithm: "hmac-sha256-v1" as const,
+    };
+    const initial = createGame(config);
+    // Reference vector from node:crypto HMAC over ["hmac-sha256-v1","engine",[1],0].
+    expect(initial.randomDrawRecords[0]?.value).toBe(0.11853929717577538);
+    expect(createGame({ seed: config.seed }).randomDrawRecords).not.toEqual(
+      initial.randomDrawRecords,
+    );
+    const action = getLegalActions(initial, "runner").find(
+      (item) => item.type === "resolve_choice",
+    )!;
+    const result = applyAction(initial, {
+      ...replayAction(initial, "runner", action.actionId),
+      selectedChoices: {
+        choiceId: initial.pendingChoice!.choiceId,
+        selectedOptionIds: ["mulligan"],
+      },
+    });
+    if (!result.ok) throw Error(result.error.message);
+    const replay = engineReplayEvents(
+      createGame(config),
+      result.state.eventLog,
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.state.randomCounter).toBeGreaterThan(initial.randomCounter);
+    expect(replay.state.randomCounter).toBe(
+      result.state.randomDrawRecords.length,
+    );
+    expect(replay.state.randomDrawRecords).toEqual(
+      result.state.randomDrawRecords,
+    );
+    expect(hashState(replay.state)).toBe(result.stateHash);
+    expect(() => createGame({ ...config, seed: "invalid" })).toThrow(
+      "invalid_match_random_source",
+    );
+  });
+
   it("replays Engine events with the same end state and StateHash as the public API", () => {
     const initial = createGame({
       seed: "arch-58-replay-real-action",

@@ -47,6 +47,24 @@ export function applyMatchMessage(
   const activeSession = source.session;
   if (!activeSession || !sessionState.isCurrent(source)) return;
   const previousView = sessionState.getSnapshot().view;
+  if (message.type === "random_side_assigned") {
+    const { matchId, side } = message.payload;
+    if (
+      matchId !== activeSession.matchId ||
+      side === activeSession.side ||
+      (side !== "runner" && side !== "corp") ||
+      (previousView &&
+        ("playerView" in previousView ||
+          previousView.startLobby?.sideAssignmentMode !== "random_pending"))
+    )
+      return;
+    const assigned = { ...activeSession, side };
+    sessionState.setSession(assigned);
+    storage.removeRecent(activeSession, activeSession);
+    storage.persist(assigned);
+    presentMatchStartLogo(matchId);
+    return;
+  }
   if (message.type === "card_order_update") {
     sessionState.updateCardOrder(message.payload, source);
     return;

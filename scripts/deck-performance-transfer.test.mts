@@ -8,11 +8,21 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { buildSync } from "esbuild";
 import {
+  checkedReferences,
   exportPerformance,
   importPerformance,
   performanceCursor,
 } from "../packages/ai/src/deck-performance-transfer.ts";
-import { storePerformance } from "../packages/ai/src/deck-performance-local.ts";
+import {
+  initializeMatchPerformance,
+  matchPerformanceTarget,
+} from "../apps/server/src/deck-performance.ts";
+import {
+  deckProfiles,
+  deckSummaries,
+  setBuildExcluded,
+  storePerformance,
+} from "../packages/ai/src/deck-performance-local.ts";
 import type { PerformanceGame } from "../packages/ai/src/deck-performance.ts";
 import { simulateAiGame } from "../packages/ai/src/product-simulation.ts";
 import { MultiplayerService } from "../apps/server/src/multiplayer.ts";
@@ -38,6 +48,177 @@ function sign(input: any) {
     digest: createHash("sha256").update(JSON.stringify(packet)).digest("hex"),
   };
 }
+
+test("release references are portable, deduplicated and reversible by original build", () => {
+  const references = JSON.parse(
+    readFileSync("data/decks/deck-references-1.json", "utf8"),
+  );
+  const [packet] = checkedReferences(references);
+  const first = packet!.items[0]!;
+  const build = { revision, buildNumber: "13000", references };
+  const local = {
+    NETGRID_RUNTIME_PROFILE: "release",
+    NETGRID_DEPLOYMENT_PROFILE: "local",
+  };
+  const match = file("windows");
+  const target = matchPerformanceTarget(match, local, build)!;
+  assert.equal(target.path, file("deck-performance"));
+  assert.equal(target.channel, "local");
+  assert.equal(
+    matchPerformanceTarget(
+      match,
+      { ...local, NETGRID_DEPLOYMENT_PROFILE: "private_lan" },
+      build,
+    )?.path,
+    target.path,
+  );
+  const online = { ...local, NETGRID_DEPLOYMENT_PROFILE: "private_internet" };
+  assert.equal(matchPerformanceTarget(match, online, build), undefined);
+  assert.equal(
+    matchPerformanceTarget(
+      match,
+      { ...online, NETGRID_VPS_DECK_PERFORMANCE: "enabled" },
+      build,
+    )?.channel,
+    "vps",
+  );
+  assert.throws(
+    () => matchPerformanceTarget(match, local, { ...build, revision: "" }),
+    /build_missing/,
+  );
+
+  const total = references.reduce(
+    (n: number, p: { count: number }) => n + p.count,
+    0,
+  );
+  assert.equal(initializeMatchPerformance(target), total);
+  assert.equal(initializeMatchPerformance(target), 0);
+  const db = new DatabaseSync(target.path);
+  try {
+    const p = first.game.players.runner;
+    const profiles = () =>
+      deckSummaries(db, {
+        side: "runner",
+        id: p.deckId,
+        version: p.deckVersion!,
+        listHash: p.listHash,
+      });
+    const members = () =>
+      db.prepare("SELECT COUNT(*) AS n FROM deck_performance_members").get()?.n;
+    assert.equal(members(), 2 * total);
+    assert.ok(profiles().every((row) => row.controller === "ai"));
+    assert.equal(importPerformance(db, packet, "dot").inserted, 0);
+    assert.equal(exportPerformance(db, "vps").count, 0);
+    assert.equal(exportPerformance(db, "dot").count, 0);
+    assert.ok(
+      deckProfiles(db).some(
+        (r) =>
+          r.revision === first.revision && r.buildNumber === first.buildNumber,
+      ),
+    );
+    const game = structuredClone(first.game);
+    game.players.runner = {
+      ...p,
+      controller: "human",
+      difficulty: null,
+      profile: null,
+    };
+    game.matchId = "local-only";
+    storePerformance(db, game, {
+      source: "match",
+      purpose: "play",
+      revision,
+      buildNumber: build.buildNumber,
+    });
+    assert.equal(profiles().find((r) => r.controller === "human")?.games, 1);
+    const original = profiles();
+    const update = {
+      ...target,
+      revision: "b".repeat(40),
+      buildNumber: "13001",
+    };
+    assert.equal(initializeMatchPerformance(update), 0);
+    assert.deepEqual(profiles(), original);
+    assert.throws(
+      () => setBuildExcluded(db, first.revision.slice(0, 9), true),
+      /build_invalid/,
+    );
+    assert.equal(setBuildExcluded(db, first.revision, true), true);
+    assert.equal(setBuildExcluded(db, first.revision, true), false);
+    assert.equal(initializeMatchPerformance(update), 0);
+    assert.equal(profiles().find((r) => r.controller === "human")?.games, 1);
+    assert.ok(!deckProfiles(db).some((r) => r.revision === first.revision));
+    assert.ok(Number(members()) < 2 * total + 2);
+    assert.equal(
+      db.prepare("SELECT count(*) n FROM deck_performance_games").get()?.n,
+      total + 1,
+    );
+    assert.equal(setBuildExcluded(db, first.revision, false), true);
+    assert.equal(members(), 2 * total + 2);
+    assert.deepEqual(profiles(), original);
+    assert.equal(exportPerformance(db, "dot").count, 0);
+    const extra = structuredClone(packet!);
+    extra.items = [extra.items[0]!];
+    extra.count = 1;
+    extra.items[0]!.game.matchId = "c".repeat(64);
+    extra.items[0]!.game.seed = "d".repeat(64);
+    const extended = { ...update, references: [...references, sign(extra)] };
+    assert.equal(initializeMatchPerformance(extended), 1);
+    assert.equal(initializeMatchPerformance(extended), 0);
+    assert.equal(members(), 2 * total + 4);
+    assert.equal(profiles().find((r) => r.controller === "human")?.games, 1);
+    assert.throws(
+      () =>
+        storePerformance(db, game, {
+          source: "match",
+          purpose: "play",
+          revision,
+          buildNumber: "13001",
+        }),
+      /build_conflict/,
+    );
+  } finally {
+    db.close();
+  }
+});
+
+test("curated release rejects private decks, stale catalog versions, unverified games and extra fields even with a valid digest", () => {
+  const [packet] = JSON.parse(
+    readFileSync("data/decks/deck-references-1.json", "utf8"),
+  );
+  for (const change of [
+    (g: PerformanceGame) => {
+      g.players.corp.controller = "human";
+    },
+    (g: PerformanceGame) => {
+      g.players.runner.deckId = "private-" + "a".repeat(64);
+    },
+    (g: PerformanceGame) => {
+      g.players.runner.deckVersion = "900.0";
+    },
+    (g: PerformanceGame) => {
+      g.players.runner.listHash = "b".repeat(64);
+      g.players.runner.name = "deck-" + "b".repeat(12);
+    },
+    (g: PerformanceGame) => {
+      g.replayOk = null;
+    },
+    (g: PerformanceGame) => {
+      g.status = "interrupted";
+    },
+    (g: PerformanceGame) => {
+      Object.assign(g, { secret: "no" });
+    },
+  ]) {
+    const bad = structuredClone(packet);
+    change(bad.items[0].game);
+    assert.throws(() => checkedReferences([sign(bad)]), /performance_transfer/);
+  }
+  assert.throws(
+    () => checkedReferences([{ ...packet, digest: "bad" }]),
+    /digest/,
+  );
+});
 
 test("Dot carries real deck identity and version, recomputes metrics, rejects corrupted or non-public payloads", () => {
   const setup = resolveDeckSetup(
@@ -182,7 +363,12 @@ test("Dot carries real deck identity and version, recomputes metrics, rejects co
 });
 
 async function play(channel: "local" | "vps", label: string) {
-  const target = { channel, revision, path: file(label + "-target") };
+  const target = {
+    channel,
+    revision,
+    buildNumber: "13000",
+    path: file(label + "-target"),
+  };
   const source = file(label);
   const storage = new SqliteMatchStorage({
     dbPath: source,
@@ -236,6 +422,7 @@ test("a private server spools only anonymized facts, resumes after a disconnecte
   try {
     const first = exportPerformance(source, "vps", null, 1);
     assert.equal(first.count, 1);
+    assert.equal(first.items[0]?.buildNumber, "13000");
     const program = join(dir, "deck-export.mjs");
     buildSync({
       entryPoints: ["apps/server/src/deck-export-cli.ts"],

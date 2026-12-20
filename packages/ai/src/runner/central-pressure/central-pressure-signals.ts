@@ -4,7 +4,7 @@ import { deckTactic } from "../../deck-tactics";
 import { runnerLastCentralCounterConversion } from "./last-central-counter-conversion";
 import { exactBasicLiquidCreditCandidate } from "../../actions/action-candidate-facts";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
-import { centralInformationValue } from "./central-information-value";
+import { centralInformationValue, centralRunMarginalValue } from "./central-information-value";
 import { runnerRunProjectionPreservesNormalAccess } from "../../actions/run-action-projection";
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -1817,9 +1817,7 @@ export function buildRunnerCentralPressureSignals({
                           : preparedCentralValue !== undefined
                             ? preparedCentralValue
                             : informationValue?.value ??
-                              (evaluation.recommendation === "run_now"
-                                ? evaluation.score
-                                : Math.min(evaluation.score, 60))) +
+                              centralRunMarginalValue(evaluation)) +
               bestMultiRunRouteValue +
               (combinedArchiveRun && currentPressureRoute ? 60 : 0),
             evidenceCode:
@@ -1864,8 +1862,7 @@ export function buildRunnerCentralPressureSignals({
                                                 ? `runner_central_pressure_no_admissible_route:${evaluation.targetServerId}`
                                                 : paidProbe
                                                   ? "runner_central_surplus_probe"
-                                                  : (informationValue?.evidenceCode ??
-                                                    evaluation.evidence[0] ??
+                                                  : (evaluation.evidence[0] ??
                                                     "runner_run_target"),
             ...(coverageSupport
               ? { supportNeedId: coverageSupport.gapId }
@@ -1948,6 +1945,9 @@ export function buildRunnerCentralPressureSignals({
                       `run_route_opportunity_cost:${opportunityQuote?.opportunityCost ?? 0}`,
                       `run_route_effective_score:${candidate.score}`,
                       `run_route_relative_value:${candidate.score - evaluation.score}`,
+                      ...(candidate.actionId === evaluation.actionId && informationValue
+                        ? [informationValue.evidenceCode]
+                        : []),
                       ...candidate.evidence.filter(
                         (code) =>
                           code.startsWith("central_memory_payoff:") ||

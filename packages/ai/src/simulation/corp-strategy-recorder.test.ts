@@ -1,7 +1,12 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { compareCorpProtection } from "../plans/corp-protection-allocation";
 import { traceAllocationOrders } from "./corp-allocation-audit";
-import { applyAction, hashState, validateGameState } from "@netgrid/engine";
+import {
+  applyAction,
+  hashState,
+  replayEvents,
+  validateGameState,
+} from "@netgrid/engine";
 import { removeFromAllZones } from "../../../engine/src/game/state/zone-mutation";
 import { evaluateCorpAllocation } from "../plans/corp-allocation-evaluation";
 import { observeAllocationValues } from "./corp-allocation-shadow";
@@ -934,6 +939,60 @@ describe("private strategic Corp observation", () => {
     );
   });
 
+  // Probe a legal agenda install from the recorded turn. Free play can
+  // instead draw or protect a central before this funding window opens.
+  function agendaInstallTrace(frame: AiSimulationDecisionCheckpointCapture) {
+    const { state, actionIndex, deckSnapshot } = frame;
+    const install = frame.input.legalActions.find(
+      (action) =>
+        action.type === "install_card" &&
+        action.payload?.serverId === "new_remote" &&
+        action.source &&
+        RUNTIME_CARDS[state.cardInstances[action.source]!.definitionId!]!
+          .type === "agenda",
+    );
+    if (!install)
+      throw Error(`Missing C4 agenda installation at ${actionIndex}`);
+    const applied = applyAction(state, {
+      matchId: state.matchId,
+      side: "corp",
+      actionId: install.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    if (!applied.ok) throw Error(applied.error.message);
+    const next = applied.state;
+    expect(validateGameState(next).ok).toBe(true);
+    const replay = replayEvents(
+      state,
+      next.eventLog.slice(state.eventLog.length),
+    );
+    expect(replay.ok && replay.actualFinalStateHash).toBe(hashState(next));
+
+    releaseAiMatchRuntime(next.matchId);
+    try {
+      const index = actionIndex + 1;
+      const input = buildAiDecisionInput(next, "corp", {
+        difficulty: "hard",
+        ownDeckSnapshot: deckSnapshot,
+        corpRankingProbe: {},
+        actionNumber: index,
+        decisionId: `C4-install-${index}`,
+      });
+      const probe: CorpAgendaProbe = { strategy: {} };
+      const decision = chooseAiAction(input, {
+        ...simulationEngineRuntimeOptions(next),
+        corpAgendaProbe: probe,
+      });
+      expect(decision.selectionKind).toBe("direct");
+      const domain = requireCorpDomain(probe.strategy!);
+      const { trace } = corpPlanOffers(domain, next.stateVersion, index);
+      expect(trace.some((t) => t.outcome === "unresolved")).toBe(false);
+      return trace;
+    } finally {
+      releaseAiMatchRuntime(next.matchId);
+    }
+  }
+
   it.each([
     ["C1", "standard_corp_trq25_p3r_1", 82],
     ["C4", "standard_corp_universal_fast_advance", 46],
@@ -942,8 +1001,9 @@ describe("private strategic Corp observation", () => {
     (name, id, maxActions) => {
       const seed = "technical-strategy-" + name + "-v1";
       const batches: CorpStrategyBatch[] = [];
+      const probes = new Map<number, AiSimulationDecisionCheckpointCapture>();
       const guard = imperialGuardStudy();
-      const scenario = {
+      const game = simulateAiGame({
         ...config,
         seed,
         matchId: seed,
@@ -951,13 +1011,16 @@ describe("private strategic Corp observation", () => {
         deckSnapshots: { ...config.deckSnapshots, corp: deck(id) },
         ...(name === "C1"
           ? { testOnlyDecisionCheckpointCapture: guard.checkpoints }
-          : {}),
-        corpStrategyCapture: (value: CorpStrategyBatch) => batches.push(value),
-      };
-      const game =
-        name === "C4"
-          ? simulateCorpProbe(scenario, "fundingDeadline")
-          : simulateAiGame(scenario);
+          : {
+              testOnlyDecisionCheckpointCapture: {
+                actionIndices: [4, 38, 40],
+                capture: (frame: AiSimulationDecisionCheckpointCapture) => {
+                  probes.set(frame.actionIndex, frame);
+                },
+              },
+            }),
+        corpStrategyCapture: (value) => batches.push(value),
+      });
       expect(game.errors).toEqual([]);
       expect(game.replayOk).toBe(true);
       const windows = batches[0]!.windows;
@@ -1157,16 +1220,15 @@ describe("private strategic Corp observation", () => {
           }),
         );
       } else {
-        expect(
-          windows.find((w) => w.index === 43)?.planOffers?.trace,
-        ).toContainEqual(
+        expect([...probes.keys()]).toEqual([4, 38, 40]);
+        expect(agendaInstallTrace(probes.get(38)!)).toContainEqual(
           expect.objectContaining({
             stage: "economy_route",
             outcome: "waiting",
             reason: "score_funding_deadline_unreachable",
           }),
         );
-        expect(rows).toContainEqual(
+        expect(agendaInstallTrace(probes.get(4)!)).toContainEqual(
           expect.objectContaining({
             outcome: "waiting",
             consolidation: "same_project",
@@ -1174,7 +1236,9 @@ describe("private strategic Corp observation", () => {
           }),
         );
       }
-      expect(rows).toContainEqual(
+      const funding =
+        name === "C4" ? agendaInstallTrace(probes.get(40)!) : rows;
+      expect(funding).toContainEqual(
         expect.objectContaining({
           outcome: "waiting",
           reason: "no_funding_candidate",
@@ -1183,6 +1247,52 @@ describe("private strategic Corp observation", () => {
     },
     90000,
   );
+
+  it("observes the C4 funding deadline on the played line after a fixed Runner opening", () => {
+    const seed = "technical-strategy-C4-v1";
+    const batches: CorpStrategyBatch[] = [];
+    const game = simulateCorpProbe(
+      {
+        ...config,
+        seed,
+        matchId: seed,
+        maxActions: 46,
+        deckSnapshots: {
+          ...config.deckSnapshots,
+          corp: deck("standard_corp_universal_fast_advance"),
+        },
+        corpStrategyCapture: (value) => batches.push(value),
+      },
+      "fundingDeadline",
+    );
+    expect(game.errors).toEqual([]);
+    expect(game.replayOk).toBe(true);
+    const windows = batches[0]!.windows;
+    const rows = windows.flatMap((w) => w.planOffers?.trace ?? []);
+    expect(rows.some((t) => t.outcome === "unresolved")).toBe(false);
+    expect(
+      windows.find((w) => w.index === 43)?.planOffers?.trace,
+    ).toContainEqual(
+      expect.objectContaining({
+        stage: "economy_route",
+        outcome: "waiting",
+        reason: "score_funding_deadline_unreachable",
+      }),
+    );
+    expect(rows).toContainEqual(
+      expect.objectContaining({
+        outcome: "waiting",
+        consolidation: "same_project",
+        reason: "corp_score_protection_required",
+      }),
+    );
+    expect(rows).toContainEqual(
+      expect.objectContaining({
+        outcome: "waiting",
+        reason: "no_funding_candidate",
+      }),
+    );
+  }, 90000);
   it("records the four owners and keeps the passive site distinct from executing its defense", () => {
     const windows = batch.windows.flatMap((w) =>
       w.planOffers ? [w.planOffers] : [],

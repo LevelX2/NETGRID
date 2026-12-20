@@ -1,4 +1,6 @@
 import {
+  MATCH_RANDOM_ALGORITHM,
+  keyedRandomFraction,
   isRandomPurpose,
   isRandomHistory,
   type AiTurnPlanRandomDrawRecord,
@@ -167,7 +169,13 @@ function engineRandomDraw(
 ): RandomDrawRecord {
   assertRandomCursor(state.randomCounter, state.randomDrawRecords);
   assertRandomPurpose(purpose);
-  return createRandomDraw(state.seed, purpose, state.randomCounter, "engine");
+  return createRandomDraw(
+    state.seed,
+    purpose,
+    state.randomCounter,
+    "engine",
+    state.randomAlgorithm,
+  );
 }
 
 // The ordinary action application owns the full mutable state copy. A selection
@@ -226,6 +234,7 @@ export function createRandomDraw(
   purpose: RandomPurpose,
   counter: number,
   domain: RandomDomain,
+  algorithm?: GameState["randomAlgorithm"],
 ): RandomDrawRecord {
   if (!isRandomPurpose(purpose, domain))
     throw new Error("Der Zufallszweck passt nicht zur RNG-Domäne.");
@@ -235,6 +244,18 @@ export function createRandomDraw(
     counter >= Number.MAX_SAFE_INTEGER
   )
     throw new Error("Der Zufallszähler ist ungültig.");
+  if (algorithm !== undefined) {
+    if (algorithm !== MATCH_RANDOM_ALGORITHM)
+      throw new Error("invalid_match_random_source");
+    return {
+      counter,
+      purpose: structuredClone(purpose),
+      value: keyedRandomFraction(
+        seed,
+        JSON.stringify([algorithm, domain, purpose, counter]),
+      ),
+    };
+  }
   const seedContext =
     domain === "engine"
       ? [seed, purpose, counter]
@@ -267,13 +288,23 @@ export function shuffleIds(
   ids: CardInstanceId[],
   seed: string,
   purpose: RandomPurpose,
-  random: { counter: number; records: GameState["randomDrawRecords"] },
+  random: {
+    counter: number;
+    records: GameState["randomDrawRecords"];
+    algorithm?: GameState["randomAlgorithm"];
+  },
 ): CardInstanceId[] {
   assertRandomCursor(random.counter, random.records);
   assertRandomPurpose(purpose);
   const shuffled = ids.slice();
   for (let index = shuffled.length - 1; index > 0; index -= 1) {
-    const record = createRandomDraw(seed, purpose, random.counter, "engine");
+    const record = createRandomDraw(
+      seed,
+      purpose,
+      random.counter,
+      "engine",
+      random.algorithm,
+    );
     appendRandomRecord(random.records, record);
     random.counter += 1;
     const swapIndex = Math.floor(record.value * (index + 1));
@@ -295,6 +326,7 @@ export function shuffleStateIds(
 ): CardInstanceId[] {
   const random = {
     counter: state.randomCounter,
+    algorithm: state.randomAlgorithm,
     records: state.randomDrawRecords,
   };
   const shuffled = shuffleIds(ids, state.seed, purpose, random);
@@ -306,14 +338,24 @@ export function recordRandomMarkers(
   seed: string,
   purpose: RandomPurpose,
   amount: number,
-  random: { counter: number; records: GameState["randomDrawRecords"] },
+  random: {
+    counter: number;
+    records: GameState["randomDrawRecords"];
+    algorithm?: GameState["randomAlgorithm"];
+  },
 ): void {
   assertRandomCursor(random.counter, random.records);
   assertRandomPurpose(purpose);
   if (!Number.isSafeInteger(amount) || amount < 0)
     throw new Error("Die Anzahl der Zufallsmarker ist ungültig.");
   for (let index = 0; index < amount; index += 1) {
-    const record = createRandomDraw(seed, purpose, random.counter, "engine");
+    const record = createRandomDraw(
+      seed,
+      purpose,
+      random.counter,
+      "engine",
+      random.algorithm,
+    );
     appendRandomRecord(random.records, record);
     random.counter += 1;
   }
@@ -359,6 +401,7 @@ export function recordStateRandomMarkers(
 ): void {
   const random = {
     counter: state.randomCounter,
+    algorithm: state.randomAlgorithm,
     records: state.randomDrawRecords,
   };
   recordRandomMarkers(state.seed, purpose, amount, random);
