@@ -13,7 +13,9 @@ import { corpConditionalScoreCreditReserve } from "../corp/score/score-protectio
 import type { CorpFundedRemoteAccessRiskNeed as Need } from "../runtime/corp-funded-score-protection";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 
-type Window = ReturnType<CorpTurnForecast["wait"]>;
+type Window =
+  | ReturnType<CorpTurnForecast["wait"]>
+  | { complete: true; via: "discard"; projectedView: PlayerView };
 export type DrawProject = {
   input: AiDecisionInput;
   agenda: string;

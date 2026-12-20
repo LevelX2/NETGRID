@@ -130,7 +130,21 @@ type Path =
   | { status: "open"; reason: string }
   | { status: "unreachable"; reason: string; linear?: Quote }
   | { status: "reached"; linear: Quote };
-type Lane = "credit" | "keep" | "install";
+type Lane = "credit" | "keep" | "install" | "play_operation";
+export type Components = Extract<Price, { status: "known" }>["components"];
+// One decision to play, followed by a new choice after each possible redraw.
+// The expectation may cover several agenda locations and distinct defenses.
+type Expected = {
+  status: "expected";
+  at: "conditional";
+  total: number;
+  components: Components | null;
+  withoutThreat: number;
+  combinations: number;
+  holdRequiresDiscard: number;
+  weight: number;
+};
+export type DrawOptions = { lane: Lane; price: Price | Expected }[];
 
 export function drawOptions(lane: Lane, path: Path, hold?: Quote) {
   function expand(quote: Quote) {
@@ -150,18 +164,19 @@ export function drawOptions(lane: Lane, path: Path, hold?: Quote) {
   return options;
 }
 
-type Options = ReturnType<typeof drawOptions>;
-type Group = { definitionId: number; copies: number; options: Options };
+type Group = { definitionId: number; copies: number; options: DrawOptions };
 const epsilon = 1e-9;
 
-type Components = Extract<Price, { status: "known" }>["components"];
-
-function best(options: Options, omitThreat = false) {
+export function bestDrawOption(options: DrawOptions, omitThreat = false) {
   if (!options.length) throw Error("corp_draw:missing_line");
   const scores = [];
   for (const [index, { lane, price }] of options.entries()) {
     if (price.status === "open") return open(price.reason);
-    const total = price.total - (omitThreat ? price.components.threat : 0);
+    const total = !omitThreat
+      ? price.total
+      : price.status === "expected"
+        ? price.withoutThreat
+        : price.total - price.components.threat;
     if (!Number.isFinite(total)) throw Error("corp_draw:linear_score");
     scores.push({
       index,
@@ -177,13 +192,16 @@ function best(options: Options, omitThreat = false) {
   // Different tied paths can have the same total for different reasons.
   // Leave their attribution open instead of choosing one by insertion order.
   const first = top[0]!.components;
-  const components = top.every((s) =>
-    (Object.keys(first) as (keyof Components)[]).every(
-      (k) => s.components[k] === first[k],
-    ),
-  )
-    ? first
-    : null;
+  const components =
+    !omitThreat &&
+    first &&
+    top.every((s) =>
+      (Object.keys(first) as (keyof Components)[]).every(
+        (k) => s.components?.[k] === first[k],
+      ),
+    )
+      ? first
+      : null;
   return { status: "known" as const, total, leaders, components };
 }
 
@@ -200,12 +218,12 @@ function preference(margin: number) {
 // A partial inventory or an unknown legal option cannot decide the comparison.
 export function priceProtectionDraw(
   remaining: number,
-  creditOptions: Options,
+  creditOptions: DrawOptions,
   groups: readonly Group[],
 ) {
   if (!Number.isSafeInteger(remaining) || remaining <= 0)
     throw Error("corp_draw:linear_population");
-  const credit = best(creditOptions);
+  const credit = bestDrawOption(creditOptions);
   let covered = 0,
     quoted = 0,
     sum = 0;
@@ -219,7 +237,7 @@ export function priceProtectionDraw(
     )
       throw Error("corp_draw:linear_population");
     seen.add(definitionId);
-    const choice = best(options);
+    const choice = bestDrawOption(options);
     if (choice.status === "known") {
       sum += choice.total * copies;
       quoted += copies;
@@ -266,8 +284,8 @@ export function priceProtectionDraw(
   )
     throw Error("corp_draw:margin_mismatch");
   // Re-optimize each continuation, including the credit path, for this check.
-  function withoutThreat(options: Options) {
-    const value = best(options, true);
+  function withoutThreat(options: DrawOptions) {
+    const value = bestDrawOption(options, true);
     if (value.status !== "known") throw Error("corp_draw:missing_control");
     return value.total;
   }
