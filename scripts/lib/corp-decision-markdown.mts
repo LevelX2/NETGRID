@@ -42,6 +42,7 @@ const labels: Record<string, string> = {
   depth_limit: "Maximale Tiefe",
   no_successor: "Kein belegter Folgeschritt",
   turn_complete: "Zugende",
+  expanded: "weiter untersucht",
   score_discovery: "Wertung",
   score_reconciliation: "Ortsabgleich",
   remote_site: "Fort",
@@ -388,6 +389,80 @@ function explainChoice(w: W, d: D, lines: string[]) {
     );
   }
 }
+function explainInstallations(w: W, d: D, lines: string[]) {
+  const rows: string[] = [];
+  const route = (path: string[]) => path.map(label).join(" → ");
+  for (const o of d.options) {
+    const r = o.installation;
+    if (!r) continue;
+    const card = o.binding.fundedCard!;
+    const description =
+      "#" +
+      o.index +
+      " · " +
+      (card.title ?? card.copy) +
+      " · " +
+      label(o.binding.site!);
+    if (!r.attempts.length) {
+      rows.push(
+        "- " +
+          cell(
+            description +
+              " · " +
+              (r.limited
+                ? label("budget")
+                : o.projected?.[0]?.clicksAfter === 0
+                  ? "nach der Einnahme kein Klick übrig"
+                  : "kein Einbau dieser Karte an diesem Ort in der Vorschau"),
+          ),
+      );
+      continue;
+    }
+    rows.push(
+      "- " +
+        cell(
+          description +
+            (r.retained ? " · übernommene Vorschau " + route(r.retained) : "") +
+            (r.limited ? " · " + label("budget") : ""),
+        ),
+    );
+    for (const a of r.attempts) {
+      const gap =
+        a.gap === null
+          ? null
+          : a.retained
+            ? "übernommen"
+            : a.gap === 0
+              ? "punktgleich"
+              : "Rückstand " + a.gap;
+      rows.push(
+        "  - " +
+          cell(
+            [
+              route(a.path),
+              label(a.stop),
+              a.gap !== null && signed(a.value!) + " Punkte",
+              gap,
+              ...(a.changes?.map(
+                (x) => label(x.name) + " " + signed(x.difference),
+              ) ?? []),
+            ]
+              .filter(Boolean)
+              .join(" · "),
+          ),
+      );
+    }
+  }
+  if (rows.length)
+    lines.push(
+      "",
+      "**Einbau nach einem Geldklick**",
+      "",
+      "Pro Geldauftrag vergleicht die Vorschau seine Fortsetzungen. Die Beiträge erklären den Vorsprung der übernommenen Folge am messbaren Zugende. Die gemeinsame Auswahl der Aufträge folgt erst danach.",
+      "",
+      ...rows,
+    );
+}
 function details(w: W) {
   const d = w.decision;
   const lines = [
@@ -407,6 +482,7 @@ function details(w: W) {
     "",
   ];
   if (d) explainChoice(w, d, lines);
+  if (d) explainInstallations(w, d, lines);
   const credit = w.creditUse;
   if (credit) {
     const goal = credit.goal;

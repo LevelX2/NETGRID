@@ -451,9 +451,15 @@ export function positionOutlooks(
     const income = purposeCredits
       ? traceIncome(c, before, after, steps)
       : undefined;
-    const positionValue = totalPosition(
-      positionDelta(c, before, after, income, opening, goalPressure),
+    const contributions = positionDelta(
+      c,
+      before,
+      after,
+      income,
+      opening,
+      goalPressure,
     );
+    const positionValue = totalPosition(contributions);
     const score =
       (stop === "game_over" || (stop === "turn_complete" && after.attack)
         ? 100000
@@ -468,6 +474,7 @@ export function positionOutlooks(
         followUps: followUps(n),
         stop,
         value: positionValue,
+        position: { contributions, after },
         preferred: score > quality[n.root]!,
       });
       for (const option of options) {

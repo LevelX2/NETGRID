@@ -1578,6 +1578,14 @@ describe("Corp strategic offer comparison before commitment", () => {
         for (const p of w.observation.previews) {
           expect(p.followUps.length).toEqual(p.path.length - 1);
           expect(d.options[p.option]).toBeDefined();
+          if (p.value === null) expect(p.position).toBeUndefined();
+          else
+            expect(
+              Object.values(p.position!.contributions).reduce(
+                (a, b) => a + b,
+                0,
+              ),
+            ).toBe(p.value);
         }
         expect(w.candidates.some((c) => c.outcome === "not_observed")).toBe(
           false,
@@ -1595,6 +1603,15 @@ describe("Corp strategic offer comparison before commitment", () => {
             ).toEqual(o.value);
         }
       }
+      const bad = windows
+        .flatMap((w) => w.observation.previews)
+        .find((p) => p.position)!;
+      const original = bad.value!;
+      bad.value = original + 1;
+      expect(() => explainCorpDecisions(traced.batch)).toThrow(
+        "corp_explanation:preview_binding",
+      );
+      bad.value = original;
       const version = traced.batch.windows[0]!.observation!;
       version.version++;
       expect(() => explainCorpDecisions(traced.batch)).toThrow(
@@ -1692,6 +1709,28 @@ describe("Corp strategic offer comparison before commitment", () => {
       const recipient = choice.bindings[small]!;
       expect(selected.bindings[selected.selected]).toEqual(recipient);
       const windows = explainCorpDecisions(changed.batch);
+      const evaluated = windows.find((w) => w.index === index)!.decision!;
+      // The evaluator received 9/9/9. Both distinct installations were
+      // still present in the preview and lost by one point there.
+      for (const o of evaluated.options) {
+        if (o.funding!.kind === "liquidity") {
+          expect(o.installation).toBeNull();
+          continue;
+        }
+        const r = o.installation!;
+        expect(r.retained).toEqual([
+          "gain_credit",
+          "gain_credit",
+          "gain_credit",
+        ]);
+        expect(r.retainedValue).toBe(9);
+        const finished = r.attempts.filter((a) => a.stop === "turn_complete");
+        expect(finished.map((a) => a.installStep).sort()).toEqual([2, 3]);
+        for (const a of finished) {
+          expect(a).toMatchObject({ retained: false, value: 8, gap: 1 });
+          expect(a.changes!.reduce((sum, d) => sum + d.difference, 0)).toBe(1);
+        }
+      }
       expect(windows.find((w) => w.index === index)!.execution).toMatchObject({
         action: command,
         command: "gain_credit",

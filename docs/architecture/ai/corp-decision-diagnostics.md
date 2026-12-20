@@ -113,6 +113,26 @@ Ausgangskontext ist ein Datenfehler. Ein offener Weg kann weiterhin
 besser als jeder bekannte Weg sein. Die Beträge gelten nur für die
 aufgezeichneten Fortsetzungen.
 
+## Welche Fortsetzung zur Bewertung gelangt
+
+Vor der gemeinsamen Auswahl bestimmt die [Vorschau](../../../packages/ai/src/plans/corp-position-search.ts)
+je Angebot eine Fortsetzung. Bei berechneten Knoten enthält
+`observation.previews[].position` die bereits verwendeten Beiträge und
+die erreichte Stellung. Die Summe ist der lokale Positionswert. Eine
+abgeschlossene, messbare Folge hat Vorrang vor einem offenen Zwischenstand.
+Nur das letzte `preferred` je Angebot zeigt die übernommene Folge.
+
+Für einen Geldauftrag mit Kartenkopie und Ort verfolgt
+`decision.options[].installation` den Einbau genau dort. Die Gründe
+gehören zum jeweiligen Schritt. Beispielsweise kann die Finanzierung
+zuerst unzureichend sein und ein erneuter Versuch im letzten Klick
+an der Frist scheitern. Ein fehlender Versuch belegt keinen Ausschluss
+durch den Planer. Bei gemessenen Zugenden mit gedeckter Reserve und
+ohne Suchabbruch weist `gap` den Rückstand zur übernommenen Folge
+desselben Auftrags aus. Positive Beiträge sprechen für die übernommene
+Folge. Die abschließende Bewertung vergleicht anschließend die Angebote
+miteinander. Sie sieht die vorher ausgeschiedenen Fortsetzungen nicht.
+
 ## Nachweis nach einem Geldklick
 
 `creditUse` verbindet den tatsächlich ausgeführten Grundgeldklick mit
