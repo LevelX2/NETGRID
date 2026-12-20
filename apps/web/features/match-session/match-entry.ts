@@ -1,3 +1,4 @@
+import { WEB_AI_LEVELS } from "../match-start/match-setup-form";
 import type { LobbySetup } from "../match-start/LobbyControls";
 import type {
   ApiCreateMatchResponse as CreateMatchResponse,
@@ -46,8 +47,6 @@ type EntryOptions = {
   ) => ReturnType<typeof resolveMatchDeckPair>;
   host: Pick<
     MatchStartStorageSettings,
-    | "runnerDifficulty"
-    | "corpDifficulty"
     | "countdownSeconds"
     | "seriesGamesPlanned"
     | "matchCardPool"
@@ -73,7 +72,6 @@ type EntryOptions = {
     effectiveStartMatchFormat: MatchFormatSelection;
     effectiveAgendaTarget: number;
     gameMode: ApiClientGameMode;
-    updateLocalAiPacingMode: (mode: "paced") => void;
     aiDeckPolicyUsesPrimaryDeckSlots: boolean;
     useSecondaryDeckSlots: boolean;
   };
@@ -113,8 +111,6 @@ export function matchEntry({
     currentAccountMatchStartPreferences,
     accountMatchStartPreferencesBaselineRef,
     matchStart,
-    runnerDifficulty,
-    corpDifficulty,
     aiTraceStartMode,
     countdownSeconds,
     isPublic,
@@ -128,7 +124,6 @@ export function matchEntry({
     playerClockMode,
     playerClockMinutes,
     playerClockGraceSeconds,
-    updateLocalAiPacingMode,
     aiDeckPolicyUsesPrimaryDeckSlots,
     aiDeckPolicy,
     playMode,
@@ -239,8 +234,7 @@ export function matchEntry({
           ...matchStart.createRequest,
           displayName,
           ...(matchSeed !== undefined ? { seed: matchSeed } : {}),
-          runnerDifficulty,
-          corpDifficulty,
+          ...WEB_AI_LEVELS,
           ...(hasAiOpponent ? { aiPacingMode: "paced" } : {}),
           ...(traceRequested ? { aiTraceMode: aiTraceStartMode } : {}),
           ...(isHumanVsHuman ? { countdownSeconds } : {}),
@@ -290,7 +284,6 @@ export function matchEntry({
         setNotice(localizedUserError(created.error));
         return;
       }
-      if (created.mode === "ai_vs_ai") updateLocalAiPacingMode("paced");
       // Preference failures stay visible in their owner; the server entry is valid.
       if (displayName.trim()) rememberDisplayName(displayName.trim());
       if (!isHumanVsHuman) setSeed(createMatchSeed());

@@ -1,72 +1,78 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { createPreferenceStorage } from "./preference-storage";
+import type { PreferenceStorageIssue } from "./usePersistentPreference";
 
 export const AI_DETAIL_INFORMATION_STORAGE_KEY =
   "netgrid.ai-detail-information.enabled";
+const changed = "netgrid:ai-detail-information-changed";
 
-const AI_DETAIL_INFORMATION_CHANGED_EVENT =
-  "netgrid:ai-detail-information-changed";
-
-type LocalStorageReader = Pick<Storage, "getItem">;
-type LocalStorageWriter = Pick<Storage, "setItem">;
-
-export function readAiDetailInformationEnabled(
-  storage: LocalStorageReader | null,
-): boolean {
-  if (!storage) return false;
-  try {
-    return storage.getItem(AI_DETAIL_INFORMATION_STORAGE_KEY) === "true";
-  } catch {
-    return false;
-  }
+export function createAiDetailSetting(
+  storage: () => Pick<Storage, "getItem" | "setItem">,
+) {
+  return createPreferenceStorage<boolean>(
+    {
+      key: AI_DETAIL_INFORMATION_STORAGE_KEY,
+      defaultValue: false,
+      parse(raw) {
+        if (raw !== "true" && raw !== "false")
+          throw new TypeError("invalid_ai_detail_setting");
+        return raw === "true";
+      },
+      serialize: String,
+    },
+    storage,
+  );
 }
+const localSetting = () => createAiDetailSetting(() => window.localStorage);
 
-export function writeAiDetailInformationEnabled(
-  storage: LocalStorageWriter | null,
-  enabled: boolean,
-): void {
-  if (!storage) return;
-  try {
-    storage.setItem(
-      AI_DETAIL_INFORMATION_STORAGE_KEY,
-      enabled ? "true" : "false",
-    );
-  } catch {
-    // Die optionale lokale Anzeigepräferenz darf andere Optionen oder
-    // Spielflächen bei blockiertem Browserspeicher nicht beeinträchtigen.
-  }
-}
-
-export function useAiDetailInformationSetting(): readonly [
-  boolean,
-  (enabled: boolean) => void,
-] {
-  const [enabled, setEnabled] = useState(false);
-
+export function useAiDetailInformationSetting() {
+  const [store, setStore] = useState(localSetting);
+  const { value, issue } = useSyncExternalStore(
+    store.subscribe,
+    store.getSnapshot,
+    store.getInitialSnapshot,
+  );
   useEffect(() => {
-    const syncFromStorage = () =>
-      setEnabled(readAiDetailInformationEnabled(window.localStorage));
-    syncFromStorage();
-    window.addEventListener("storage", syncFromStorage);
-    window.addEventListener(
-      AI_DETAIL_INFORMATION_CHANGED_EVENT,
-      syncFromStorage,
-    );
-    return () => {
-      window.removeEventListener("storage", syncFromStorage);
-      window.removeEventListener(
-        AI_DETAIL_INFORMATION_CHANGED_EVENT,
-        syncFromStorage,
-      );
+    store.load();
+    const sync = (event: Event) => {
+      if (
+        event instanceof StorageEvent &&
+        event.key !== null &&
+        event.key !== AI_DETAIL_INFORMATION_STORAGE_KEY
+      )
+        return;
+      if (event instanceof CustomEvent && event.detail === store) return;
+      const next = localSetting();
+      next.load();
+      setStore(next);
     };
-  }, []);
-
-  const updateEnabled = useCallback((nextEnabled: boolean) => {
-    setEnabled(nextEnabled);
-    writeAiDetailInformationEnabled(window.localStorage, nextEnabled);
-    window.dispatchEvent(new Event(AI_DETAIL_INFORMATION_CHANGED_EVENT));
-  }, []);
-
-  return [enabled, updateEnabled] as const;
+    window.addEventListener("storage", sync);
+    window.addEventListener(changed, sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener(changed, sync);
+    };
+  }, [store]);
+  const publish = (ok: boolean) => {
+    if (ok) window.dispatchEvent(new CustomEvent(changed, { detail: store }));
+    return ok;
+  };
+  const issues: PreferenceStorageIssue[] = issue
+    ? [
+        {
+          ...issue,
+          retry: () => publish(store.retry()),
+          ...(issue.operation === "parse"
+            ? { reset: () => publish(store.reset()) }
+            : {}),
+        },
+      ]
+    : [];
+  return [
+    value,
+    (enabled: boolean) => publish(store.update(enabled)),
+    issues,
+  ] as const;
 }
