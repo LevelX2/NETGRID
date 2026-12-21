@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "1 action: Place 1 ice from Archives face up on this card as a spare part if there is no spare part here.\nThe spare part is not installed and its abilities are inactive.\nAfter the Runner passes this fort’s last ice or starts a run here with no ice, you may install the spare part at this fort’s innermost position without spending an action. Reduce its installation cost by 2 credits (minimum 0). The Runner approaches the new ice.\nWhen this card ceases to be installed, put its remaining spare part into Archives face up.",
+      "1 action: Place 1 ICE from Archives face up on this card as a spare part if there is no spare part here.\nThe spare part is not installed and its abilities are inactive.\nAfter the Runner passes this fort’s last ICE or starts a run here with no ICE, you may install the spare part at this fort’s innermost position at no action cost. Reduce its installation cost by 2 credits (minimum 0 credits). The Runner approaches the new ICE.\nWhen this card ceases to be installed, put its remaining spare part into Archives face up.",
     localizations: {
       fr: {
         title: "Baie de maintenance",

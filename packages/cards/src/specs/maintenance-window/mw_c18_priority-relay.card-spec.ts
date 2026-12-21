@@ -16,7 +16,7 @@ export const cardSpec = {
       },
     ],
     rulesText:
-      "1 action: Gain 3 credits.\n\nOverload: When rezzing your ice during a Runner run, derez non-overloaded ice you control on another fort with a printed rez cost of at least 1: Pay that much less, up to 7 credits (minimum rez cost 0).\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
+      "1 action: Gain 3 credits.\n\nOverload: When rezzing your ICE during a Runner run, derez non-overloaded ICE you control on another fort with a printed rez cost of at least 1: Pay that much less, up to 7 credits (minimum rez cost 0 credits).\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
     localizations: {
       fr: {
         title: "Helix R-4",

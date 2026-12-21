@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you rez Scrap Eater, host up to 4 pieces of ice from Archives here faceup. Each hosted piece of ice gives Scrap Eater +1 strength.\n→ You may remove a hosted piece of ice from the game to trash 1 installed Runner program of your choice.\n→ End the run.\nWhen Scrap Eater leaves its installation, return its remaining hosted ice to Archives faceup.",
+      "When you rez Scrap Eater, host up to 4 pieces of ice from Archives here faceup. Each hosted piece of ice gives Scrap Eater +1 strength.\n→ You may remove a hosted piece of ice from the game to trash 1 installed Runner program of your choice.\n→ End the run.\nWhen Scrap Eater ceases to be installed, return its remaining hosted ICE to Archives faceup.",
     localizations: {
       fr: {
         title: "Dévoreur de ferraille",

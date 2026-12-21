@@ -250,8 +250,12 @@ function canonicalSample(filename, locale) {
     ),
     "utf8",
   );
-  const section =
-    locale === "de" ? source.slice(source.indexOf("localizations:")) : source;
+  const localizations = source.indexOf("localizations:");
+  assert.notEqual(localizations, -1, filename);
+  const section = locale === "de"
+    ? /^([ \t]*)de:\s*\{([\s\S]*?)^\1\},?/mu.exec(source.slice(localizations))?.[2]
+    : source.slice(0, localizations);
+  assert.ok(section, `Missing canonical ${locale}/${filename}`);
   const literal = (name, from = section) => {
     const match = new RegExp(
       `\\b${name}:\\s*("(?:\\\\.|[^"\\\\])*")`,
@@ -270,6 +274,33 @@ function canonicalSample(filename, locale) {
 function assertRawRoundTrip(text, groups) {
   assert.equal(ruleTextFromGroups(groups), text);
 }
+
+test("Nemesis prints separate choices, a credit coin and bold wear and trace terms in DE/EN", () => {
+  for (const [locale, marker, trace] of [
+    ["de", "Verschleißmarker", "Aufspüren"],
+    ["en", "wear counter", "Trace"],
+  ]) {
+    const { text, cardType, cardTitle } = canonicalSample(
+      "mw_c36_thanks-for-stopping-by",
+      locale,
+    );
+    const options = { cardType, cardTitle, germanMaintenanceWindowTerms: locale === "de" };
+    const parts = text.split(/\n\s*\n/u);
+    assert.equal(parts.length, 3);
+    const [condition, loss, attempt] = parts;
+    assert.match(loss, /^• /u);
+    assert.ok(attempt.startsWith(`• ${trace} 3`));
+    assert.deepEqual(symbols(loss, options), [{ symbol: "gridmark", amount: 2 }]);
+    const bold = (paragraph) => ruleTextGroups(paragraph, options)
+      .flatMap((group) => group.items)
+      .filter((item) => item.bold)
+      .map((item) => item.text)
+      .join(" ");
+    assert.equal(bold(condition), marker);
+    assert.equal(bold(attempt), trace);
+    assertRawRoundTrip(text, ruleTextGroups(text, options));
+  }
+});
 
 test("Restoration Blueprint highlights only its rebuild counters and eligible card types in DE/EN", () => {
   for (const locale of ["de", "en"]) {

@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "You may advance this card before or after rezzing it. When the Runner accesses this installed card, you may remove all advancement counters from it, even if it is unrezzed. The Runner loses up to 2 credits per counter removed.\n\n1 action: Discard 1 piece of ice from HQ and gain 3 credits.",
+      "You may advance this card before or after rezzing it.\nWhen the Runner accesses this installed card, you may remove all advancement counters from it, even if it is unrezzed. The Runner loses up to 2 credits per counter removed.\n\n1 action: Discard 1 piece of ice from HQ and gain 3 credits.",
     capabilityText: [
       {
         capabilityKey: capabilityKey(

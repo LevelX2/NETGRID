@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "You have +1 MU.\n1 action: Put 1 hardware from your heap face up on this card as a spare part if there is no spare part here.\nThe spare part is not installed and its abilities are inactive.\nWhile there is a spare part here, you have +1 additional MU.\nWhen this card ceases to be installed, put its spare part into your heap.",
+      "You have +1 MU.\n1 action: Put 1 hardware card from your heap face up on this card as a spare part if there is no spare part here.\nThe spare part is not installed and its abilities are inactive.\nWhile there is a spare part here, you have +1 additional MU.\nWhen this card ceases to be installed, put its spare part into your heap.",
     localizations: {
       fr: {
         title: "Adaptateur de prise K-2",

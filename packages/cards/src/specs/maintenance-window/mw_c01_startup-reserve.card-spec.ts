@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you score this agenda, put 5 credits from the bank on it.\n\nPay the rez costs of your ice using as many credits from this agenda as possible before using other sources. Use multiple scored copies in scoring order, oldest first.",
+      "When you score this agenda, put 5 credits from the bank on it.\n\nPay the rez costs of your ICE using as many credits from this agenda as possible before using other sources. Use multiple scored copies in scoring order, oldest first.",
     localizations: {
       fr: {
         title: "En veille",

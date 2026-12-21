@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "For each copy in the Corp’s score area, each active rezzed ice you control with at least 1 wear counter gains a final subroutine:\n→ End the run.\nRepair: 1 action + 1 credit: Choose 1 worn piece of ice and remove all its wear counters.",
+      "For each copy in the Corp’s score area, each active rezzed ICE you control with at least 1 wear counter gains a final subroutine:\n→ End the run.\nRepair: 1 action + 1 credit: Choose 1 worn piece of ice and remove all its wear counters.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("repair_ice_strain"),

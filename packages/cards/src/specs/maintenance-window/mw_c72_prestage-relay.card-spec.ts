@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you install this ice from HQ using a normal install action, you may choose any position for it on the chosen fort.\n→ If there is ice immediately inward, your next rez of that specific ice during its next approach this run costs 2 credits less, to a minimum of 0 credits, provided it is then unrezzed and still protects this fort. This discount expires after that approach or when the run ends.\n→ End the run.",
+      "When you install this ICE from HQ using a normal install action, you may choose any position for it on the chosen fort.\n→ If there is ICE immediately inward, your next rez of that specific ICE during its next approach this run costs 2 credits less, to a minimum of 0 credits, provided it is then unrezzed and still protects this fort. This discount expires after that approach or when the run ends.\n→ End the run.",
     localizations: {
       fr: {
         title: "Relais de prépositionnement",

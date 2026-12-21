@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Redistribute up to 4 of your installed pieces of ice among existing data forts in any order. Pay no installation costs and retain their rez status. Remove all wear counters from these pieces of ice. Then you may rez one of those pieces of ice at a 6-credit discount, to a minimum of 0 credits.",
+      "Redistribute up to 4 of your installed pieces of ice among existing data forts in any order. Pay no installation costs and retain their rez status. Remove all wear counters from these pieces of ice. Then you may rez one of those pieces of ice for 6 credits less, to a minimum of 0 credits.",
     localizations: {
       fr: {
         title: "Nous reconstruisons le réseau",

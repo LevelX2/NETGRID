@@ -17,7 +17,7 @@ export const cardSpec = {
       },
     ],
     rulesText:
-      "Your action phase, outside a run. Trash without an action: Search your stack for up to 1 non-icebreaker program. Reveal it and add it to your hand. Shuffle even if you take none.",
+      "Your action phase, outside a run. No action required. Trash this program: Search your stack for up to 1 non-icebreaker program. Reveal it and add it to your hand. Shuffle even if you take none.",
     flavorText: "No hero waited at the other end. Just the right tool.",
     localizations: {
       fr: {

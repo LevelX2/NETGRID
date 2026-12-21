@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "After a successful run, before the first access, you may put 1 strain counter on rezzed ice with strength 1 or more protecting the attacked fort. If you do, choose 1: the Runner loses 2 credits; or Trace 3, giving the Runner 1 tag if successful.",
+      "After a successful run, before the first access, you may put 1 wear counter on 1 rezzed ICE with strength 1 or more protecting the attacked fort. If you do, choose 1:\n\n• The Runner loses 2 credits.\n\n• Trace 3. If successful, the Runner takes 1 tag.",
     flavorText: "Thank you for visiting. We know where to find you now.",
     localizations: {
       fr: {

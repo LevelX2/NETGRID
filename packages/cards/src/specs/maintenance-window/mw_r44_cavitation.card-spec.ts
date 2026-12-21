@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Once per run: Immediately after you pass a piece of rezzed ice with at least 1 subroutine, if you broke all its subroutines during that encounter, you may put 2 wear counters on that ice.",
+      "Once per run: Immediately after you pass a piece of rezzed ice with at least 1 subroutine, if you broke all its subroutines during that encounter, you may put 2 wear counters on that ICE.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("strain_fully_broken_passed_ice"),
