@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "At the start of a run on this fort, Runner announces how many bits they will spend during that run and cannot spend more. After the run, Runner loses any unspent portion of that amount. You may rez Obfuscated Fortress at the start of a run on this fort.",
+      "At the start of a run on this fort, the Runner announces how many credits they will spend during the run. They cannot spend more. After the run, they lose any unspent portion of that amount.\n\nYou may rez Obfuscated Fortress at the start of a run on this fort.",
     localizations: {
       fr: {
         title: "Forteresse masquée",

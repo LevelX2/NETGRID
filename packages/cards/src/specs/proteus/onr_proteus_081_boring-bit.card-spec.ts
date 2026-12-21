@@ -10,7 +10,7 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
-    rulesText: "[2]: Break wall subroutine.\n\n[1]: +1 strength",
+    rulesText: "[2]: Break wall subroutine.\n\n[1]: +1 strength.",
     localizations: {
       fr: {
         title: "Foret rasoir",
@@ -18,7 +18,7 @@ export const cardSpec = {
       },
       de: {
         title: "Bohrkopf",
-        rulesText: "[2]: Breche eine Wall-Subroutine.\n\n[1]: +1 Stärke.",
+        rulesText: "[2]: Brich eine Wall-Subroutine.\n\n[1]: +1 Stärke.",
       },
     },
   },

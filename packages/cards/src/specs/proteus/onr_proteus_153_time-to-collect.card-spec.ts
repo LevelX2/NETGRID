@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[T]: Prevent one or more of your other installed resources from being trashed. Use this ability only during the Corp 's turn.\n\n(Hidden resources are installed face down and enter the heap face up.)",
+      "[T]: Prevent one or more of your other installed resources from being trashed. Use this ability only during the Corp's turn.\n\n(Hidden resources are installed face down and enter the heap face up.)",
     localizations: {
       fr: {
         title: "L’heure d’encaisser",

@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Forwards Vermächtnis",
         rulesText:
-          "[0]: Breche eine Sentry-Subroutine.\n\nWürfle zu Beginn jedes Runs. Forwards Vermächtnis erhält für diesen Run zusätzliche Stärke in Höhe des Ergebnisses.",
+          "[0]: Brich eine Sentry-Subroutine.\n\nWürfle zu Beginn jedes Runs. Forwards Vermächtnis erhält für diesen Run zusätzliche Stärke in Höhe des Ergebnisses.",
       },
     },
   },

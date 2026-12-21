@@ -3422,8 +3422,8 @@
         "de": "Chihuahua",
         "fr": "Chihuahua"
       },
-      "printedSpecSHA256": "93a6ac997d32f99fbd37d86aba1050aebd0db86f9038737270ac91e42dce0f59",
-      "rulesTextSHA256": "5c4d4018048bd1a3cb52eaae167956d8944c57278e3d7bbfc965ef40c847d4d8",
+      "printedSpecSHA256": "4d7b03e0dee82503e4775ab9b3675a50a512f75237b7ba1bea620933aac4165a",
+      "rulesTextSHA256": "4640dfc94de685a745198bac9040d67a9b246fe23790c8649c4f838ab31e53b7",
       "subtypes": [
         "ap",
         "hellhound",
@@ -3451,15 +3451,15 @@
         "sha256": "b54314170ac355550b4e3d2acd95208862a8e143ecc36be4206b0587714c9e4c"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_proteus_014_chihuahua-en-09d59cc22ac495cd.webp",
-        "sha256": "09d59cc22ac495cd0cb3443897414c55524b689595188bbd60bc83739d3a7763",
+        "file": "generated-corporation-ice/onr_proteus_014_chihuahua-en-efd467920d5eea21.webp",
+        "sha256": "efd467920d5eea2120aee7ca69709a7f990f20d9678c16fb648fbe40cb1c08e0",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 34,
-          "bottom": 778.2399999999999,
+          "bottom": 736.8399999999999,
           "limit": 982,
-          "lineCount": 3
+          "lineCount": 2
         }
       },
       "fr": {
@@ -4017,8 +4017,8 @@
         "de": "Lenkrakete",
         "fr": "Missile autoguidé"
       },
-      "printedSpecSHA256": "2f44e62d2cb50572753660333b391db950cc070e0b3cabd95503d643b219c3da",
-      "rulesTextSHA256": "9297c2cfc92717b78d502f8692ad5ee1a36b691de32409ec58e9e3d3f71ffcc2",
+      "printedSpecSHA256": "1e1c311683dfa416b01d661a2bed5584cb974bcd8f008c40944d3632173011ba",
+      "rulesTextSHA256": "bd3dea9380741b97512ea6e1acd82c44385cd90893606a767cecc810e14bb7fb",
       "subtypes": [
         "sentry"
       ],
@@ -4045,15 +4045,15 @@
         "sha256": "50cd6d78537a1c283960ec329de9d94a5a5f542711d0d9a12ee82d52ac098469"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_proteus_025_homing-missile-en-fa7067b07f1fd56e.webp",
-        "sha256": "fa7067b07f1fd56edf1ccce8c6344161de457314b3244bbfc2639cc172692a82",
+        "file": "generated-corporation-ice/onr_proteus_025_homing-missile-en-16ff0e3b2ef6ec89.webp",
+        "sha256": "16ff0e3b2ef6ec897a86f58a67070d6fab1159645152efc95a3dbd647e2aa2d8",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 34,
-          "bottom": 943.8399999999998,
+          "bottom": 902.4399999999998,
           "limit": 982,
-          "lineCount": 7
+          "lineCount": 6
         }
       },
       "fr": {
@@ -4071,8 +4071,8 @@
         "de": "Jagdmeute",
         "fr": "Meute de chasse"
       },
-      "printedSpecSHA256": "a2df80f41dc36ac392cd6415f9a7aabf177e5c6f04d3d9b07c4db739c31071c8",
-      "rulesTextSHA256": "28a0a16f54429be88a6a84a633fa205e757ab6e8e34e2c79d7621a39817942c3",
+      "printedSpecSHA256": "054146470398e93f824e728d06c1b629f90233879194c9ce03cec801ff744cae",
+      "rulesTextSHA256": "48352a63e3650a256071565f179b46cf577774cf504e1acdef372419a5d4461d",
       "subtypes": [
         "bloodhound",
         "sentry"
@@ -4099,8 +4099,8 @@
         "sha256": "8696f03d3bbf511ea347803b03ffbaf56758dbb87799a443d0b32a90a2a2ec6e"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_proteus_026_hunting-pack-en-9c8b98c35ad6326b.webp",
-        "sha256": "9c8b98c35ad6326b0c1556ad1f3da972a1663f3fa0e646ef8f95874c6d77f8ea",
+        "file": "generated-corporation-ice/onr_proteus_026_hunting-pack-en-97b7810f2ed31473.webp",
+        "sha256": "97b7810f2ed31473e8cf2b98d5dfb7359f481909964a6347d06efc124ae9bea3",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
