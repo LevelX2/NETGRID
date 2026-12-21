@@ -60,6 +60,7 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "resolve_hardware_trash"
     | "resolve_subroutine_mode"
     | "resolve_paid_break_countertrace"
+    | "resolve_aardvark_interception"
     | "resolve_runner_bad_publicity"
     | "resolve_ice_protection_or_recovery"
     | "recover_defense_card_from_archives"
@@ -297,6 +298,17 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
         choiceId: string;
         sourceStateVersion: number;
         selectedOptionId: string;
+      }
+    | {
+        kind: "aardvark_interception";
+        choiceId: string;
+        sourceStateVersion: number;
+        runId: RunId;
+        sourceId: string;
+        breakerId: string;
+        iceId: string;
+        rezCredits: number;
+        selectedOptionId: "rez_trash_worm" | "decline";
       }
     | {
         kind: "paid_break_countertrace";

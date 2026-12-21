@@ -180,6 +180,130 @@ describe("normal acquisition/removal plan adoption", () => {
       replayEvents(before, state.eventLog.slice(before.eventLog.length)),
     ).toMatchObject({ ok: true, actualFinalStateHash: hashState(state) });
   });
+  it.each(["target", "miss", "foreign-filter"] as const)(
+    "continues a native bounded Development program search without another target (%s)",
+    (scenario) => {
+      const deck = {
+        ...runnerDeck,
+        id: "partial-program-search-development",
+        cards: runnerDeck.cards.map((card) => ({
+          ...card,
+          id:
+            card.id === 661
+              ? 363
+              : card.id === 35
+                ? 32
+                : card.id === 58
+                  ? 351
+                  : card.id,
+        })),
+      };
+      let state = install(fixture("runner", deck), 32).state;
+      state = install(state, 247).state;
+      const source = install(state, 363);
+      state = source.state;
+      clearGrip(state);
+      duplicateHand(state);
+      state.runner.clicks = 4;
+      state.runner.credits = 30;
+      blockCentrals(state);
+      const target = state.runner.stack.find(
+        (id) => state.cardInstances[id]!.definitionId === 223,
+      )!;
+      const other = state.runner.stack.filter(
+        (id) => state.cardInstances[id]!.definitionId !== 223,
+      );
+      // Afterimage is also a legal pickup, but never this plan's target.
+      const alternative = other.find(
+        (id) => state.cardInstances[id]!.definitionId === 662,
+      )!;
+      const top = [
+        alternative,
+        ...(scenario === "miss" ? [] : [target]),
+        ...other
+          .filter((id) => id !== alternative)
+          .slice(0, scenario === "miss" ? 4 : 3),
+      ];
+      state.runner.stack = [
+        ...top,
+        ...state.runner.stack.filter((id) => !top.includes(id)),
+      ];
+      const before = structuredClone(state);
+      const actionId = activation(state, source.id)!.actionId;
+      const opening = input(state, deck);
+      // Controlled opening: test the native continuation of this specific
+      // Development source, not a comparison with an unrelated draw line.
+      expect(opening.legalActions.some((a) => a.type === "draw_card")).toBe(
+        true,
+      );
+      opening.legalActions = opening.legalActions.filter(
+        (a) => a.actionId === actionId,
+      );
+      const d = chooseAiAction(opening);
+      expect(d.actionId).toBe(actionId);
+      expect(d.fallbackUsed || d.timeoutUsed).toBe(false);
+      const open = { p: residentPlanPortfolioSnapshot(opening), d };
+      const executor = open.p?.instances.find(
+        (entry) => entry.instanceId === open.p?.executorInstanceId,
+      );
+      expect(executor).toMatchObject({
+        moduleId: "runner.develop_board_and_hand",
+        moduleState: {
+          signal: {
+            programSearchCommitment: {
+              sourceDefinitionId: 363,
+              sourceCardInstanceId: source.id,
+              selectedActionId: actionId,
+              selectedAtStateVersion: before.stateVersion,
+              targetDefinitionId: 223,
+            },
+          },
+        },
+      });
+      state = apply(state, open.d);
+      const next = input(state, deck);
+      const pending = next.playerView.pendingChoice!;
+      expect(pending).toMatchObject({
+        stateVersion: state.stateVersion,
+        sourceCardDefinitionId: 363,
+        sourceCardInstanceId: source.id,
+        minSelections: 0,
+        cardSearchPresentation: {
+          sourceZone: "stack",
+          destination: "grip",
+          selectableFilter: "program",
+          costPerTaken: 1,
+        },
+      });
+      const otherOption = pending.options.find(
+        (option) => option.card?.instanceId === alternative,
+      );
+      expect(otherOption).toBeDefined();
+      expect(otherOption?.selectable).not.toBe(false);
+      if (scenario === "foreign-filter") {
+        pending.cardSearchPresentation!.selectableFilter = "matching_cards";
+        expect(() => chooseAiAction(next)).toThrow("window_origin_missing");
+        return;
+      }
+      const close = decide(state, deck);
+      expect(close.p?.executorInstanceId).toBe(executor?.instanceId);
+      expect(close.d.selectedChoices).toEqual({
+        choiceId: pending.choiceId,
+        selectedOptionIds: scenario === "miss" ? [] : [`card_${target}`],
+      });
+      const credits = state.runner.credits;
+      state = apply(state, close.d);
+      expect(state.pendingChoice).toBeUndefined();
+      expect(state.runner.grip.includes(target)).toBe(scenario === "target");
+      expect(state.runner.grip).not.toContain(alternative);
+      expect(state.runner.credits).toBe(
+        credits - (scenario === "target" ? 1 : 0),
+      );
+      expect(
+        replayEvents(before, state.eventLog.slice(before.eventLog.length)),
+      ).toMatchObject({ ok: true, actualFinalStateHash: hashState(state) });
+    },
+  );
   it("uses Afterimage through a normal recovery/development plan and bound Heap installation", () => {
     const f = install(fixture(), 662),
       target = putInHeap(f.state, 35);

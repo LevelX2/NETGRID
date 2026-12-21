@@ -24,9 +24,8 @@ export function runnerRdReorderWindow(
   if (!action) throw Error("private_rd_order_action_missing");
   const options = runnerRdReorderOptions(input, action);
   const q = currentPrivateRdOrderQuote(input, action);
-  // A facedown root is accessed before any of the known cards. All orders
-  // reach the same information boundary. Compare the visible agenda exposure
-  // at the front of R&D, without assigning a steal or a price beyond it.
+  // A known root can offer trash/decline before the facedown root.
+  // If every deterministic branch still stops there, only rank prefix exposure.
   const hiddenRoot =
     q.complete &&
     q.knownAccessCount > 0 &&
@@ -34,10 +33,7 @@ export function runnerRdReorderWindow(
       (s) => s.id === "rd" && s.root.some((c) => !c.known),
     ) &&
     q.outcomes.length > 0 &&
-    q.outcomes.every(
-      ({ result }) =>
-        result.kind === "unknown" && result.reason === "unknown_access",
-    );
+    q.outcomes.every(({ result }) => stopsAtUnknownAccess(result));
   const exposure = new Map(
     options.map((o) => [
       o.id,
@@ -119,6 +115,15 @@ export function runnerRdReorderWindow(
       selectedOptionIds: [...order],
     },
   };
+}
+
+function stopsAtUnknownAccess(node: RunnerKnownAccessTree): boolean {
+  if (node.kind === "unknown") return node.reason === "unknown_access";
+  return (
+    node.kind === "runner_choice" &&
+    node.children.length > 0 &&
+    node.children.every(stopsAtUnknownAccess)
+  );
 }
 
 /** The owner chooses controllable continuations and retains the worst possible

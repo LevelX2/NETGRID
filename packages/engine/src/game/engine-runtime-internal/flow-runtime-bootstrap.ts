@@ -543,6 +543,7 @@ export function configureFlowRuntimeBootstrap() {
           metadata: {
             cardTitle: definitionFor(state, cardId).title,
             optionKind: "enforce_spend_cap",
+            creditCost: 0,
           },
         })),
         ...unrezzedSpendCapSourceIds.map((cardId) => ({
@@ -554,6 +555,7 @@ export function configureFlowRuntimeBootstrap() {
           metadata: {
             cardTitle: definitionFor(state, cardId).title,
             optionKind: "rez_and_enforce_spend_cap",
+            creditCost: rezCostForCard(state, cardId),
           },
         })),
       ],

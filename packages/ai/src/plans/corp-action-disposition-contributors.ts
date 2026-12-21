@@ -30,6 +30,7 @@ import {
 } from "../actions/action-economy-projection";
 import {
   corpDefenseActionDispositions,
+  type CorpDefenseActionDisposition,
   corpDefenseMaterializedActionIds,
   corpDefensePortfolioHasExecutableRoute,
 } from "../corp/defense/defense-plan-module";
@@ -223,7 +224,7 @@ export function collectCorpActionDispositions(
       },
       domain.defenseNeeds,
       domain.centralDefenseAllocation,
-    ).map((disposition) => [disposition.actionId, disposition.evidenceCode]),
+    ).map((disposition) => [disposition.actionId, disposition]),
   );
   const materializedDefenseActionIds = facts.corpDefenseMaterializedActionIds(
     {
@@ -296,7 +297,7 @@ function contributeCorpActionDispositionForCandidate(
   candidates: readonly ActionSemanticCandidate[],
   domain: CorpPlanDomain,
   candidate: ActionSemanticCandidate,
-  defenseActionDispositions: ReadonlyMap<string, string>,
+  defenseActionDispositions: ReadonlyMap<string, CorpDefenseActionDisposition>,
   materializedDefenseActionIds: ReadonlySet<string>,
   exactBasicCreditActionIds: readonly string[],
   add: (
@@ -823,18 +824,28 @@ function contributeCorpActionDispositionForCandidate(
   }
   if (
     facts.candidateIsVisibleCorpIceInstall(input, candidate) &&
-    defenseActionDisposition?.startsWith(
+    defenseActionDisposition?.evidenceCode.startsWith(
       "corp_defense_exact_route_requires_parent_funding:",
     )
   ) {
-    add(candidate.actionId, "corp.defend_servers", defenseActionDisposition);
+    add(
+      candidate.actionId,
+      "corp.defend_servers",
+      defenseActionDisposition.evidenceCode,
+    );
     return;
   }
   if (
     defenseActionDisposition &&
     !facts.corpOpenEconomyPlanOwnsAction(domain, candidate.actionId)
   ) {
-    add(candidate.actionId, "corp.defend_servers", defenseActionDisposition);
+    (defenseActionDisposition.classification === "assessment_unknown"
+      ? addUnknown
+      : add)(
+      candidate.actionId,
+      "corp.defend_servers",
+      defenseActionDisposition.evidenceCode,
+    );
     return;
   }
   if (

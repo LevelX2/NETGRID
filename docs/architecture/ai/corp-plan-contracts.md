@@ -3510,6 +3510,23 @@ Capability- und Versionsdrift. Der Hinttest
 `card-spec-ai-hint-root-to-hq.test.ts` bindet die Parameter 0/1/30 an Compiler,
 Generat und Semantikprofil.
 
+### Aardvark im bezahlten Worm-Fenster
+
+Der aktuelle Root-Rez-Preis stammt aus der Engine, nicht aus den bereits
+bezahlten Runner-Kosten. Die nur für die Korp sichtbare Quote bindet die
+native Choice an Aktion, StateVersion, Fort, Run, Root, Worm und Encounter-ICE.
+Sie vergleicht die beiden nativen Fortsetzungen nur bis zum nächsten
+Informations-, Zufalls- oder Antwortfenster. Eine unveränderte End-the-Run-
+Subroutine, die ohne Rez unmittelbar gebrochen wird oder gebrochen werden
+kann, liefert einen belegten Anlass zum Eingreifen. Ein aktuell verfügbarer
+anderer Break oder unaufgelöster Nutzen ist kein garantierter Runstopp.
+Defense wählt anhand des belegten Vorteils, der Zugriffsgefahr und des
+bezahlbaren Preises; der Choice-Resolver überträgt nur die gebundene Auswahl.
+Der Gegenfall mit einem zweiten sofort einsetzbaren Breaker hält das
+bezahlte Worm-Angebot und die Rez-Option legal, lehnt die Reaktion aber ab.
+Normale nummerierte Angebote und die Runner-Sicht enthalten keine private
+Reaktionsquote.
+
 ### Vertikale Implementierung
 
 Bei gleich dringlichen generischen Installationsrouten ordnet Defense den
@@ -3560,6 +3577,15 @@ erzeugt keine Punkte. Mehrere ungerezzte Punktkosten-ICE gelten weiterhin nicht
 als unabhängige Joint-Rez-Komposition. Der AI-Reader bindet die Kostenart und
 jeden Punkt im Receipt exakt an den aktuellen Installationsvertrag. Native
 Kontrollen prüfen die echte Owner-Auswahl, Zahlung und Journal-Fortsetzung.
+
+Eine nach der Wertung offene Runner-Antwort darf den gebundenen
+Score-Folgeeffekt um genau eine öffentliche Aktion versetzen. Für
+Subtyp-Aufdeckangebote müssen das Wertungsereignis mit Agenda und Fort,
+die unmittelbar folgende Runner-Antwort an demselben Fort mit
+`scored_subtype_reveal` und die aktuelle Corp-eigene Engine-Choice mit
+genau dieser Agenda und vollständiger Optionsmenge übereinstimmen.
+Versionsabstand allein, ein fremdes Angebot oder eine andere Agenda
+reicht nicht; verdeckte ICE werden im Runner-Ereignis nicht identifiziert.
 
 Für den an einen Agenda-Score gebundenen kostenlosen ICE-Rez bestimmt
 `scored-agenda-free-rez-defense-target.ts` nach einem nichtterminalen

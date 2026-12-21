@@ -16,6 +16,7 @@ import {
 
 import {
   currentBoundRunnerCoveragePaymentInstall,
+  currentBoundRunnerCoveragePaymentPreparation,
   currentBoundRunnerCentralPaymentInstall,
   reconcileBoundCentralPaymentPressure,
   currentBoundRunnerEconomyPaymentContinuation,
@@ -143,6 +144,180 @@ describe("Runner cost/penalty support plan continuation", () => {
             ]
           : [],
       );
+    },
+  );
+
+  it.each([
+    "current",
+    "missing_event",
+    "wrong_step",
+    "target_missing",
+    "different_window",
+  ] as const)(
+    "rebinds only the exact existing Coverage liquidity preparation: %s",
+    (variant) => {
+      const action = continuedPaymentAction(91, "runner.play.original");
+      action.payload = { ...action.payload, effectKind: "gain_credits" };
+      const current = input(91, [action, supportAction(91, action.actionId)]);
+      current.playerView.own.gripOrHq = [
+        { instanceId: action.source, known: true, type: "event" },
+        ...(variant === "target_missing"
+          ? []
+          : [
+              {
+                instanceId: "actual-breaker",
+                known: true,
+                type: "program",
+                definitionId: 223,
+              },
+            ]),
+      ] as AiDecisionInput["playerView"]["own"]["gripOrHq"];
+      current.eventTail =
+        variant === "missing_event"
+          ? []
+          : ([
+              {
+                eventId: 91,
+                type: "play_event",
+                stateVersionBefore: 90,
+                stateVersionAfter: 91,
+                publicPayload: {
+                  actor: "runner",
+                  runnerCostPenaltySupportWindowOpened: true,
+                  runnerCostPenaltySupportWindowId:
+                    variant === "different_window" ? 92 : 91,
+                  runnerCostPenaltySupportOriginalActionId: action.actionId,
+                },
+              },
+            ] as NonNullable<AiDecisionInput["eventTail"]>);
+      const prior = portfolio(90, "rig-fracter");
+      prior.instances[0]!.moduleState = {
+        kind: "coverage",
+        phase: "prepare_coverage",
+        gap: {
+          gapId: "rig-fracter",
+          requiredRole: "breaker_wall",
+          handAnswerDefinitionId: 223,
+          preparationActionIds: [action.actionId],
+          preInstallIncome: {
+            actionId: action.actionId,
+            sourceCardInstanceId: action.source,
+            targetCardInstanceId: "actual-breaker",
+            targetDefinitionId: 223,
+            netLiquidCreditGain: 4,
+            stateVersion: 90,
+          },
+        },
+      };
+      prior.pendingRunnerCostPenaltySupportOrigin = {
+        rootPlanInstanceId: prior.rootForegroundInstanceId!,
+        executorInstanceId: prior.executorInstanceId!,
+        sourceStepId: `${prior.executorInstanceId}:prepare:${variant === "wrong_step" ? "breaker_sentry" : "breaker_wall"}`,
+        originalActionId: action.actionId,
+        selectedAtStateVersion: 90,
+      };
+      const claimed = currentBoundRunnerCoveragePaymentPreparation(
+        current,
+        prior,
+      );
+      if (variant !== "current") {
+        expect(claimed).toBeUndefined();
+        return;
+      }
+      expect(claimed).toMatchObject({
+        gapId: "rig-fracter",
+        preparationActionIds: [action.actionId],
+        preInstallIncome: {
+          stateVersion: 91,
+          netLiquidCreditGain: 4,
+          targetCardInstanceId: "actual-breaker",
+        },
+      });
+    },
+  );
+
+  it.each(["exact", "development", "foreign_step", "foreign_parent"] as const)(
+    "retains only the run-funding Economy child that opened its payment window: %s",
+    (variant) => {
+      const current = continuedPaymentAction(91, "runner.play.original");
+      const support = supportAction(91, current.actionId);
+      const prior = portfolio(90, "economy-run-support");
+      const previousChild = prior.instances[0]!;
+      const needId =
+        variant === "development"
+          ? "development-support:c261"
+          : "run-support:remote:r1";
+      const parent = {
+        ...previousChild,
+        instanceId: remoteRootId,
+        moduleId:
+          variant === "development"
+            ? ("runner.develop_board_and_hand" as const)
+            : ("runner.contest_remote" as const),
+        executionState: "idle" as const,
+      };
+      previousChild.parentInstanceId = remoteRootId;
+      previousChild.parentNeedId = needId;
+      previousChild.moduleState = {
+        kind: "economy",
+        need: {
+          kind: "parent_plan_support",
+          needId,
+          parentPlanInstanceId:
+            variant === "foreign_parent" ? hqRootId : remoteRootId,
+          driver:
+            variant === "development"
+              ? { kind: "development", targetId: "c261" }
+              : { kind: "contest", targetId: "r1" },
+          routeActionIds: [current.actionId],
+          revalidation: { stateVersion: 90, status: "material_parent_open" },
+        },
+      };
+      prior.instances.push(parent);
+      prior.rootForegroundInstanceId = remoteRootId;
+      prior.pendingRunnerCostPenaltySupportOrigin = {
+        rootPlanInstanceId: remoteRootId,
+        executorInstanceId: previousChild.instanceId,
+        sourceStepId: `${previousChild.instanceId}:fund:${variant === "foreign_step" ? "another-need" : needId}`,
+        originalActionId: current.actionId,
+        selectedAtStateVersion: 90,
+      };
+      const paid = planResult(91, support.actionId, "economy-optional-source");
+      paid.portfolio.instances.push(structuredClone(parent));
+      reconcileSelectedRunnerCostPenaltySupportOrigin(
+        input(91, [current, support]),
+        paid,
+        prior,
+      );
+      const next = {
+        input: input(92, [continuedPaymentAction(92, current.actionId)]),
+        actionCandidates: [],
+        turnKey: "runner:0",
+        domain: {},
+      };
+      if (variant === "foreign_parent" || variant === "foreign_step") {
+        expect(() =>
+          resolvePlanBoundRunnerCostPenaltyContinuation(next, paid.portfolio),
+        ).toThrow("window_origin_missing");
+        return;
+      }
+      expect(paid.portfolio.instances).toContainEqual(
+        expect.objectContaining({
+          instanceId: previousChild.instanceId,
+          parentInstanceId: remoteRootId,
+          parentNeedId: needId,
+          executionState: "preempted",
+        }),
+      );
+      expect(
+        resolvePlanBoundRunnerCostPenaltyContinuation(next, paid.portfolio),
+      ).toMatchObject({
+        actionId: current.actionId,
+        origin: {
+          rootPlanInstanceId: remoteRootId,
+          leafPlanInstanceId: previousChild.instanceId,
+        },
+      });
     },
   );
 

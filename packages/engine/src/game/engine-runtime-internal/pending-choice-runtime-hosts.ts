@@ -1,3 +1,4 @@
+import { redirectRunAttack } from "../run/run-server-identities";
 import { resolveRunnerRunCounterBypassChoice } from "../run/runner-run-counter-bypass";
 import { resolveCorpIceRedistribution } from "../play/corp-ice-redistribution";
 import { resolveCorpArchivesIceHostRez } from "../rez/corp-archives-ice-host-rez";
@@ -557,7 +558,7 @@ export function createPendingChoiceRuntimeHosts(
       if (availableCredits < intervention.costCredits)
         throw new Error("Die Korp kann den Redirect nicht bezahlen.");
       state.corp.credits -= intervention.costCredits;
-      run.attackedServerId = targetServerId;
+      redirectRunAttack(run, targetServerId);
       delete state.pendingChoice;
       legalAction.payload = {
         ...(legalAction.payload ?? {}),

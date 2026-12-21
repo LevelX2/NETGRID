@@ -4,6 +4,7 @@ import { selectiveVirusRemovalPlan } from "./selective-virus-removal";
 import { runnerBadPublicityDefenseSignal } from "./runner-bad-publicity-response";
 import { corpIceProtectionAndRecoverySignals } from "./installed-ice-trash-protection";
 import { corpPaidBreakCountertraceSignals } from "./paid-break-countertrace";
+import { corpAardvarkInterceptionSignals } from "./aardvark-interception";
 import { temporaryNamedIceRezSignal } from "./temporary-named-ice-rez";
 import { partitionTrashProtectionSignal } from "./partition-trash-protection";
 import { innermostHqIceOperationDefenseSignal } from "./innermost-hq-ice-operation";
@@ -1059,6 +1060,7 @@ export function buildCorpDefenseNeeds({
       ...corpSubroutineModeDefenseSignals(input, candidates),
       ...corpPaidRunSubroutineDefenseSignals(input, candidates),
       ...corpPaidBreakCountertraceSignals(input, candidates),
+      ...corpAardvarkInterceptionSignals(input, candidates),
       ...corpCriticalPathChoiceSignal(input, candidates),
       ...runnerBadPublicityDefenseSignal(input, candidates),
       ...corpIceProtectionAndRecoverySignals(input, candidates),
