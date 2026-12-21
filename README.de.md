@@ -25,7 +25,7 @@ Spiele lokal als Gast oder lade andere auf deinen privaten Server ein. Die Daten
 - Einzelpartien und Serien von 2 bis 6 Spielen mit festen oder wechselnden Seiten.
 - Optionale Spieleruhren und einstellbares KI-Tempo.
 - Live-Zuschauer, Spielhistorie, Statistiken, Chronik und deterministische Replays.
-- Lokale Verwaltung persönlicher Kartenbilder ohne Abhängigkeit von externen Bilddiensten während des Spiels.
+- Spiele mit den NETGRID-Illustrationen oder mit vertrauten Motiven aus deiner eigenen Kartensammlung.
 - Kein externes Sprachmodell und kein Cloud-KI-Dienst erforderlich.
 
 ## Spielbetrieb
@@ -155,7 +155,7 @@ Ungültige persönliche Entwürfe dürfen gespeichert und weiterbearbeitet werde
 
 Gastdecks verbleiben in der lokalen Gastumgebung. Accountdecks werden in der Accountdatenbank gespeichert.
 
-Die Abbildungen zeigen die mitgelieferten NETGRID-Karten. Eigene Bilder kannst du zusätzlich lokal importieren. Offizielle Kartenillustrationen sind nicht enthalten.
+Die Screenshots zeigen die mitgelieferten NETGRID-Illustrationen. Wenn du lieber mit den vertrauten Motiven deiner gedruckten Karten spielst, kannst du [eigene Scans lokal verwenden](#lokale-kartenbilder). Offizielle Kartenillustrationen sind nicht enthalten.
 
 ## Mehrspieler, Accounts und Historie
 
@@ -227,6 +227,15 @@ Der Übersetzungsumfang umfasst App-Rahmen, Accounts, Matchstart, Lobbys, Deck- 
 Für die NETGRID-Karten stehen deutsche, englische und französische Fassungen zur Auswahl. Die Kartensprache lässt sich unabhängig von der Sprache der Oberfläche einstellen.
 
 ## Lokale Kartenbilder
+
+Für das Originalset, Proteus, Classic und Chrysalid Matrix kannst du je ein vollständiges privates [Bilderpaket im Format IMG07](docs/architecture/card-images/personal-card-image-import.md) verwenden. Importiere nur Bilder, die du verwenden darfst.
+
+1. Öffne **Optionen → Karten → Bilderpakete in diesem Browser**. Wähle die ZIP-Datei oder den Paketordner und bestätige den Import.
+2. Wähle unter **Bevorzugte Bildquelle** die Einstellung **Eigene Importe und Originale**.
+
+Die Bilder bleiben in deinem Browser. Andere Spieler sehen weiterhin ihre eigene Auswahl. Für Sets ohne importiertes Paket zeigt das Spiel die NETGRID-Illustrationen.
+
+### Bildpakete vorbereiten und verwalten
 
 Persönliche Kartenbilder werden lokal vorbereitet und gespeichert. Die Spielruntime verwendet nur normalisierte lokale Varianten und lädt keine Illustrationen von externen Diensten nach.
 

@@ -25,7 +25,7 @@ Jouez en local en tant qu’invité ou invitez d’autres joueurs sur votre serv
 - Parties individuelles et séries de 2 à 6 parties avec des camps fixes ou en alternance.
 - Horloges de joueur facultatives et rythme de l’IA configurable.
 - Spectateurs en direct, historique des parties, statistiques, chroniques et replays déterministes.
-- Gestion locale des images de cartes, sans dépendance à un service d’images externe pendant l’exécution.
+- Jouez avec les illustrations de NETGRID ou celles de votre propre collection de cartes.
 - Aucun modèle de langage externe ni service d’IA cloud requis.
 
 ## Jeu
@@ -155,7 +155,7 @@ Les brouillons personnels invalides peuvent être enregistrés et modifiés, mai
 
 Les decks invités restent dans l’environnement local de l’invité. Les decks liés à un compte sont stockés dans la base de données des comptes.
 
-Les captures montrent les cartes fournies avec NETGRID. Vous pouvez aussi importer vos propres images en local. Les illustrations officielles ne sont pas incluses.
+Les captures montrent les illustrations fournies avec NETGRID. Si vous préférez retrouver les illustrations de vos cartes imprimées, vous pouvez [jouer avec vos propres scans](#images-de-cartes-locales). Les illustrations officielles ne sont pas incluses.
 
 ## Multijoueur, comptes et historique
 
@@ -227,6 +227,15 @@ La localisation couvre l’enveloppe de l’application, les comptes, le démarr
 Les cartes NETGRID sont disponibles en français, en allemand et en anglais. La langue des cartes se règle indépendamment de celle de l’interface.
 
 ## Images de cartes locales
+
+Pour le Set original, Proteus, Classic et Chrysalid Matrix, vous pouvez utiliser un [pack d’images privé au format IMG07](docs/architecture/card-images/personal-card-image-import.md) complet par ensemble. Importez uniquement des images que vous avez le droit d’utiliser.
+
+1. Ouvrez **Options → Cartes → Packs d’images dans ce navigateur**. Sélectionnez le fichier ZIP ou le dossier du pack et confirmez l’import.
+2. Sous **Source d’images préférée**, choisissez **Imports personnels et originaux**.
+
+Les images restent dans votre navigateur. Les autres joueurs conservent leur propre sélection. Les ensembles sans pack importé utilisent les illustrations de NETGRID.
+
+### Préparation et gestion des packs d’images
 
 Les images personnelles des cartes sont préparées et stockées localement. Pendant une partie, l’application utilise uniquement des variantes locales normalisées et ne récupère aucune illustration auprès de services distants.
 

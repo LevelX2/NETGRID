@@ -25,7 +25,7 @@ Play locally as a guest or invite others to your private server. You control the
 - Single games and series of 2 to 6 games with fixed or alternating sides.
 - Optional player clocks and configurable AI pacing.
 - Live spectators, match history, statistics, chronicles, and deterministic replays.
-- Local card-image management without a runtime dependency on external image services.
+- Play with NETGRID illustrations or familiar artwork from your own card collection.
 - No external language model or cloud AI service required.
 
 ## Gameplay
@@ -155,7 +155,7 @@ Invalid personal drafts may be saved and edited, but only a successfully validat
 
 Guest decks remain local to the guest environment. Account decks are stored in the account database.
 
-The screenshots use the included NETGRID cards. You can also import personal images locally. Official card artwork is not included.
+The screenshots show the included NETGRID illustrations. If you prefer the familiar artwork on your printed cards, you can [play with your own scans](#local-card-images). Official card artwork is not included.
 
 ## Multiplayer, accounts, and history
 
@@ -227,6 +227,15 @@ The localisation scope includes the application shell, accounts, match setup, lo
 NETGRID cards are available in English, German and French. You can set the card language independently of the interface language.
 
 ## Local card images
+
+You can use one complete private [IMG07 image pack](docs/architecture/card-images/personal-card-image-import.md) for each supported set (Original Set, Proteus, Classic and Chrysalid Matrix). Only import images you have permission to use.
+
+1. Open **Options → Cards → Image packs in this browser**. Select the ZIP file or pack folder and confirm the import.
+2. Under **Preferred image source**, select **Personal imports and originals**.
+
+The images stay in your browser. Other players still see their own selection. Sets without an imported pack use NETGRID illustrations.
+
+### Preparing and managing image packs
 
 Personal card images are prepared and stored locally. The match runtime reads only normalised local variants and does not fetch artwork from remote services.
 
