@@ -1315,6 +1315,23 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     return rows.map(matchCandidateFromRow);
   }
 
+  async betaRunningMatchCounts(): Promise<{
+    aiMatches: number;
+    humanMatches: number;
+  }> {
+    return runSqliteStorageOperation(() => {
+      const row = this.db
+        .prepare(
+          `
+        SELECT count(*) FILTER (WHERE json_extract(record_json, '$.match.mode') <> 'human_vs_human') AS aiMatches,
+               count(*) FILTER (WHERE json_extract(record_json, '$.match.mode') = 'human_vs_human') AS humanMatches
+          FROM matches WHERE status = 'active'`,
+        )
+        .get() as { aiMatches: number; humanMatches: number };
+      return row;
+    });
+  }
+
   async listActiveMatchSummariesByMatchIds(
     matchIds: readonly string[],
   ): Promise<Pick<StoredMatch, "match" | "sessions">[]> {

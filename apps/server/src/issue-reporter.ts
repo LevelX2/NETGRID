@@ -38,10 +38,18 @@ function isIssueArea(value: unknown): value is ApiIssueArea {
 
 function manualInput(data: unknown) {
   if (!data || typeof data !== "object") return;
-  const { text, confirmed, area, webBuild, stateVersion, matchVersion } =
-    data as Record<string, unknown>;
+  const {
+    text,
+    confirmed,
+    area,
+    webBuild,
+    stateVersion,
+    matchVersion,
+    kind = "bug",
+  } = data as Record<string, unknown>;
   if (
     confirmed !== true ||
+    (kind !== "bug" && kind !== "feedback") ||
     !isIssueArea(area) ||
     typeof text !== "string" ||
     text.trim().length < 10 ||
@@ -58,6 +66,7 @@ function manualInput(data: unknown) {
   const match = stateVersion !== undefined || matchVersion !== undefined;
   if (match && !(version(stateVersion) && version(matchVersion))) return;
   return {
+    kind,
     text: text.trim(),
     details:
       "Bereich · " +
@@ -133,7 +142,9 @@ export class IssueReporter {
     );
     return this.submit(key, digest(actor), {
       title:
-        "NETGRID · Spielermeldung · Build " +
+        (input.kind === "feedback"
+          ? "NETGRID · Beta-Feedback · Build "
+          : "NETGRID · Spielermeldung · Build ") +
         this.build +
         " · " +
         key.slice(0, 8),

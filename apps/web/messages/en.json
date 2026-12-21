@@ -1,4 +1,131 @@
 {
+  "BetaAdministration": {
+    "title": "Beta administration",
+    "loading": "Loading beta administration…",
+    "loadFailed": "Could not load administration data.",
+    "retry": "Try again",
+    "stale": "This view is out of date. Refresh before making changes.",
+    "missing": "Not available",
+    "utilization": "Server utilization",
+    "serverControls": "Server controls",
+    "settingsHelp": "Reducing capacity does not evict existing players. Registration remains invite-only.",
+    "accessControls": "Admission and operations",
+    "maintenance": "Maintenance mode",
+    "timers": "Time limits in seconds",
+    "invalidSettings": "Capacity cannot be negative. Time limits must be positive, and warnings must precede their deadlines.",
+    "saveSettings": "Save settings",
+    "players": "Player accounts",
+    "search": "Search",
+    "filter": "Filter by status",
+    "sort": "Sort by",
+    "manage": "Manage account",
+    "accountNote": "Private account note",
+    "priority": "Priority",
+    "saveAccount": "Save account",
+    "deleted": "Deleted",
+    "waitingMinutes": "{minutes, plural, one {# minute} other {# minutes}}",
+    "settings": {
+      "limit": "Player seats",
+      "registrationOpen": "Allow registration",
+      "admissionOpen": "Allow player admission",
+      "newMatchesOpen": "Allow new matches",
+      "disconnectGraceMs": "Seat reservation after disconnect",
+      "offerMs": "Seat offer",
+      "menuWarningMs": "Menu: warn after",
+      "menuIdleMs": "Menu: release after",
+      "aiWarningMs": "AI match: warn after",
+      "aiIdleMs": "AI match: release after"
+    },
+    "modes": {
+      "off": "Off",
+      "drain": "Let matches finish",
+      "closed": "Closed"
+    },
+    "totals": {
+      "occupiedSeats": "Occupied seats",
+      "connectedSeats": "Connected player seats",
+      "registered": "Registered accounts",
+      "active": "Active accounts",
+      "playing": "Accounts playing",
+      "waiting": "Waiting accounts",
+      "aiMatches": "AI matches in progress",
+      "humanMatches": "Human matches in progress"
+    },
+    "metrics": {
+      "stale": "The last VPS measurement is stale.",
+      "measuredAt": "VPS measurement time",
+      "cpuPercent": "CPU (%)",
+      "ramUsedMiB": "Used memory (MiB)",
+      "ramTotalMiB": "Total memory (MiB)",
+      "unavailable": "No VPS measurement available."
+    },
+    "filters": {
+      "all": "All",
+      "blocked": "Blocked",
+      "outside": "No seat",
+      "waiting": "Waiting",
+      "offered": "Offer pending",
+      "seated": "Seated"
+    },
+    "sorts": {
+      "name": "Name",
+      "registered": "Most recently registered",
+      "queue": "Queue position",
+      "activity": "Most recent activity"
+    },
+    "columns": {
+      "account": "Account",
+      "status": "Status",
+      "area": "Area",
+      "created": "Registered",
+      "lastLogin": "Last login",
+      "session": "Session started",
+      "seated": "Seated since",
+      "activity": "Last interaction",
+      "match": "Match",
+      "queue": "Queue position and time",
+      "edit": "Actions"
+    },
+    "areas": {
+      "menu": "Menu",
+      "collection": "Card collection",
+      "deck_editor": "Deck editor",
+      "lobby": "Lobby",
+      "ai": "AI match",
+      "human": "Human match"
+    },
+    "actions": {
+      "release": "Release seat",
+      "endSessions": "End sessions",
+      "block": "Block account",
+      "unblock": "Unblock account"
+    },
+    "confirm": {
+      "release": "Release {name}’s seat? The account stays signed in but may need to enter play again.",
+      "endSessions": "End all sessions for {name}? Affected devices must sign in again.",
+      "block": "Block {name} and end their existing sessions?"
+    },
+    "messages": {
+      "saved": "Change saved and server status refreshed.",
+      "unverified": "The server accepted the change, but its current status could not be confirmed.",
+      "denied": "A valid administrator session is required.",
+      "rejected": "The server rejected the change. Check the inputs and current status.",
+      "failed": "The change could not be confirmed. Check server status before retrying."
+    },
+    "announcement": {
+      "title": "Server announcement",
+      "help": "An announcement informs connected players. It does not change settings or trigger maintenance.",
+      "fields": "Edit announcement",
+      "text": "Message",
+      "deadline": "Target time (local time)",
+      "important": "Important notice",
+      "invalid": "Enter a message and a valid target time if needed.",
+      "save": "Save announcement",
+      "remove": "Withdraw announcement",
+      "confirmRemove": "Withdraw the current server announcement for all players?"
+    }
+  }
+,
   "MatchRail": {
     "preview": "Card preview",
     "chronicle": "Game log",
@@ -34,7 +161,12 @@
     "retry": "Retry"
   },
   "IssueReport": {
-    "title": "Report a bug",
+    "kind": "Report type",
+    "bug": "Bug",
+    "feedback": "Feedback",
+    "feedbackDescription": "What would you like to tell us?",
+    "feedbackPrompt": "Describe what works well or what we could improve in at least 10 characters.",
+    "title": "Report a bug or give feedback",
     "close": "Close",
     "area": "Area · {name}",
     "areas": {
@@ -48,11 +180,11 @@
       "options": "Options",
       "account": "Profile"
     },
-    "privacy": "GitHub issues are public. Leave out names, credentials, links and hidden cards. Your text, the area and the version details shown here will be sent. The server adds its build and the time.",
+    "privacy": "GitHub issues are public. Leave out names, credentials, links and hidden cards. Your report type, text, area and the version details shown here will be sent. The server adds its build and the time.",
     "description": "What happened?",
     "prompt": "Describe what you did, expected and saw in at least 10 characters.",
     "clock": "Play and the clock continue. The versions reflect the moment you opened this dialog.",
-    "confirm": "I want to share my text, the area and the version details publicly on GitHub.",
+    "confirm": "I want to share my report type, text, area and version details publicly on GitHub.",
     "sending": "Sending …",
     "publish": "Publish issue",
     "list": "View issues",
@@ -369,8 +501,40 @@
       "resetHint": "Invalid settings can be explicitly replaced with the default values."
     }
   },
+  "ServerOverview": {
+    "title": "Server overview",
+    "count": "{count, plural, one {# player online} other {# players online}}",
+    "announcement": "Server announcement",
+    "deadline": "{time} · {minutes}:{seconds} left",
+    "guest": "{name} (guest)",
+    "anonymousGuest": "Guest",
+    "onlinePlayers": "Players",
+    "noPlayers": "No players online.",
+    "activity": "Server activity",
+    "noEvents": "No server events yet.",
+    "interrupted": "Connection interrupted. Showing the last known server status.",
+    "status": {
+      "online": "Online",
+      "waiting": "Waiting for an opponent",
+      "playing": "In a match"
+    },
+    "events": {
+      "join": "{names} came online.",
+      "leave": "{names} went offline.",
+      "lobbyOpened": "{names} opened a public lobby.",
+      "matchStarted": "Match started: {names}.",
+      "matchEnded": "Match ended: {names}.",
+      "matchWon": "Match ended: {winner} wins ({names}).",
+      "serverStarted": "Server started.",
+      "versionChanged": "Server version changed: build {build}.",
+      "announcement": "Server announcement: {text}",
+      "announcementWithdrawn": "Server announcement withdrawn."
+    }
+  },
   "AppShell": {
     "runtimeStatus": {
+      "beta": "Closed beta",
+      "betaBuild": "Closed beta · Build {number}",
       "watch": "Watch",
       "watchTitle": "Server watch is active; backend changes reload automatically.",
       "localChanges": "locally changed",
@@ -4613,5 +4777,26 @@
       "recovery-session": "The recovery data",
       "recent-sessions": "The recent matches"
     }
+  },
+  "BetaPlayerAccess": {
+    "title": "Beta play access",
+    "capacity": "Player slots: {used} of {limit}",
+    "error": "Could not update play access. Please try again.",
+    "loading": "Checking play access…",
+    "admissionClosed": "Entry is currently closed.",
+    "newMatchesClosed": "New games are currently disabled.",
+    "outside": "You are signed in, but do not have a player slot yet.",
+    "released": "Your player slot was released. You are still signed in.",
+    "draft": "Your deck draft stays open. Save your changes before leaving this page.",
+    "enter": "Enter to play",
+    "waiting": "You are on the waiting list.",
+    "position": "Your place in line: {position}",
+    "leave": "Leave the waiting list",
+    "offered": "A player slot is reserved for you.",
+    "remaining": "{seconds, plural, one {# second} other {# seconds}} left",
+    "decline": "Decline the offer",
+    "aiWarning": "Your player slot will be released soon. Play an action to keep it. You can resume this game.",
+    "idleWarning": "Your player slot will soon be released due to inactivity.",
+    "presence": "I’m still here"
   }
 }

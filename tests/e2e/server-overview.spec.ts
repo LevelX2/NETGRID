@@ -1,0 +1,174 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
+import { expect, test } from "@playwright/test";
+import de from "../../apps/web/messages/de.json" with { type: "json" };
+import en from "../../apps/web/messages/en.json" with { type: "json" };
+import fr from "../../apps/web/messages/fr.json" with { type: "json" };
+
+const web = new URL("../../apps/web/", import.meta.url);
+const cssUrl = new URL("app/globals.css", web);
+const css = readFileSync(cssUrl, "utf8").replace(
+  /@import "([^"]+)";/g,
+  (_, p: string) => readFileSync(new URL(p, cssUrl), "utf8"),
+);
+const client = build({
+  stdin: {
+    loader: "tsx",
+    resolveDir: fileURLToPath(web),
+    contents: `
+import {createRoot} from "react-dom/client";
+import {IntlProvider} from "use-intl/react";
+import {StartScreen} from "./features/app-shell/StartScreen";
+import {ActiveMatchTopbar} from "./features/app-shell/ActiveMatchTopbar";
+const {locale,messages}=window.fixture;
+const root=createRoot(document.querySelector("#root"));
+const status={connection:"online",statusText:"Online"};
+window.renderMatch=(active)=>root.render(<IntlProvider timeZone="Europe/Berlin" locale={locale} messages={messages}>
+{active
+  ? <ActiveMatchTopbar {...status} workspace="game" activeMatchIsGame={false} chronicleWidth="wide" appName="NETGRID" appStatusLabel="1234" reportOptions={{csrf:"test"}}/>
+  : <StartScreen {...status} accountActive entryTab="play" reportCsrf="test" lobbyProps={null} brand={{appName:"NETGRID"}} statusLabel="1234" panels={{}} topbarStickyEnabled topbarHeightPx={63} colorScheme="dark"/>}
+</IntlProvider>);
+window.renderMatch(false);
+`,
+  },
+  bundle: true,
+  write: false,
+  format: "iife",
+  jsx: "automatic",
+  platform: "browser",
+  define: {
+    "process.env": JSON.stringify({ NODE_ENV: "production" }),
+  },
+});
+
+for (const [locale, messages, width] of [
+  ["de", de, 980],
+  ["en", en, 1200],
+  ["fr", fr, 380],
+] as const) {
+  test(
+    "opens shared overview without duplicating a connection in " + locale,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      const connectionIds: string[] = [];
+      let offline = false;
+      let permitted = true;
+      let announcementOnly = false;
+      let announcement = "QA only";
+      await page.route("https://netgrid.test/**", (route) => {
+        const url = new URL(route.request().url());
+        if (url.pathname === "/") {
+          return route.fulfill({
+            contentType: "text/html",
+            body: '<!doctype html><html data-netgrid-server-origin="https://netgrid.test"><body><div id="root"></div></body></html>',
+          });
+        }
+        if (url.pathname === "/health") return route.fulfill({ json: {} });
+        if (url.pathname !== "/api/server/overview") return route.abort();
+        expect(route.request().method()).toBe("POST");
+        expect(route.request().headers()["x-netgrid-csrf"]).toBe("test");
+        const payload = route.request().postDataJSON();
+        expect(payload).toEqual({
+          connectionId: expect.stringMatching(/^[a-f0-9]{32}$/),
+        });
+        connectionIds.push(payload.connectionId);
+        if (!permitted)
+          return route.fulfill({ status: 403, body: "test access closed" });
+        if (offline)
+          return route.fulfill({
+            status: 503,
+            body: "test connection interrupted",
+          });
+        return route.fulfill({
+          json: {
+            serverTime: 123000,
+            announcementOnly,
+            players: [{ displayName: "Rin", guest: true, status: "waiting" }],
+            events: [
+              {
+                id: 1,
+                kind: "matchEnded",
+                at: 123000,
+                displayNames: ["No"],
+                aiSides: ["runner"],
+                winnerAi: "runner",
+              },
+            ],
+            announcement: {
+              text: announcement,
+              deadlineAt: 243000,
+              important: true,
+            },
+          },
+        });
+      });
+      await page.goto("https://netgrid.test/");
+      await page.addStyleTag({ content: css });
+      await page.addScriptTag({
+        content:
+          "window.fixture=" +
+          JSON.stringify({ locale, messages }) +
+          ";" +
+          (await client).outputFiles[0]!.text,
+      });
+      const trigger = page.getByRole("button", {
+        name:
+          locale === "de"
+            ? "1 Spieler online"
+            : locale === "en"
+              ? "1 player online"
+              : "1 joueur en ligne",
+      });
+      const panel = page.getByRole("region", {
+        name: messages.ServerOverview.title,
+      });
+      await expect(trigger).toHaveAttribute("aria-expanded", "true");
+      await expect(panel).toBeVisible();
+      await expect(panel.locator("ol")).toContainText(
+        messages.Board.page.runnerAi,
+      );
+      await expect(panel).toContainText(messages.ServerOverview.status.waiting);
+      await expect(panel).toContainText(
+        messages.ServerOverview.guest.replace("{name}", "Rin"),
+      );
+      const headings = panel.locator("strong");
+      const a = await headings.nth(0).boundingBox();
+      const b = await headings.nth(1).boundingBox();
+      if (width > 650) expect(b!.x).toBeGreaterThan(a!.x);
+      else expect(b!.y).toBeGreaterThan(a!.y);
+      await expect(page.getByRole("alert")).toContainText("QA only");
+      await trigger.click();
+      await expect(panel).toHaveCount(0);
+      await expect(page.getByRole("alert")).toBeVisible();
+      await page.evaluate("window.renderMatch(true)");
+      await expect(trigger).toHaveAttribute("aria-expanded", "false");
+      await trigger.click();
+      await expect(panel).toBeVisible();
+      expect(new Set(connectionIds).size).toBe(1);
+
+      offline = true;
+      await page.evaluate(() => window.dispatchEvent(new Event("online")));
+      await expect(page.getByRole("status")).toContainText(
+        messages.ServerOverview.interrupted,
+      );
+      offline = false;
+      announcement = "Revised QA notice";
+      await page.evaluate(() => window.dispatchEvent(new Event("online")));
+      await expect(page.getByRole("alert")).toContainText("Revised QA notice");
+      await expect(page.getByRole("status")).toHaveCount(0);
+      announcementOnly = true;
+      await page.evaluate(() => window.dispatchEvent(new Event("online")));
+      await expect(trigger).toHaveCount(0);
+      await expect(page.getByText("Rin", { exact: false })).toHaveCount(0);
+      await expect(page.getByRole("alert")).toContainText("Revised QA notice");
+      permitted = false;
+      await page.evaluate(() => window.dispatchEvent(new Event("online")));
+      await expect(trigger).toHaveCount(0);
+      await expect(page.getByText("Rin", { exact: false })).toHaveCount(0);
+      await expect(
+        page.getByText("Revised QA notice", { exact: false }),
+      ).toHaveCount(0);
+    },
+  );
+}

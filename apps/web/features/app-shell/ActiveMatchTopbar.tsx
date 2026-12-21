@@ -24,8 +24,12 @@ import {
   type ConnectionState,
 } from "./AppShell";
 import { AppRuntimeStatus } from "./AppRuntimeStatus";
+import { ServerOverview } from "./ServerOverview";
 import type { ReportOptions } from "./ReportIssue";
-import { nextChronicleWidth, type ChronicleWidth } from "../chronicle/chronicle-width";
+import {
+  nextChronicleWidth,
+  type ChronicleWidth,
+} from "../chronicle/chronicle-width";
 
 type PendingUndoState =
   | {
@@ -40,6 +44,7 @@ export function ActiveMatchTopbar({
   topbarRef,
   appName,
   appStatusLabel,
+  privateInternetBeta,
   appIconSrc,
   appWordmarkSrc,
   badgeState,
@@ -87,6 +92,7 @@ export function ActiveMatchTopbar({
   topbarRef: RefObject<HTMLElement | null>;
   appName: string;
   appStatusLabel: string;
+  privateInternetBeta?: boolean;
   appIconSrc: string;
   appWordmarkSrc: string;
   badgeState?: ConnectionState | "interrupted";
@@ -162,7 +168,7 @@ export function ActiveMatchTopbar({
           wordmarkSrc={appWordmarkSrc}
         />
         <div className="topbarMeta">
-          <AppRuntimeStatus statusLabel={appStatusLabel} />
+          <AppRuntimeStatus statusLabel={appStatusLabel} privateInternetBeta={privateInternetBeta} />
         </div>
       </div>
       {practiceStatus}
@@ -301,6 +307,7 @@ export function ActiveMatchTopbar({
         state={badgeState ?? connection}
         reportOptions={{ ...reportOptions, area: workspace }}
       />
+      <ServerOverview csrf={reportOptions.csrf} />
       {humanAiAdvice || humanAiAdviceError || humanAiAdviceLoading ? (
         <div className="humanAiAdviceOverlay" role="presentation">
           <section

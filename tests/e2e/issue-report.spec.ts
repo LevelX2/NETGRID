@@ -22,7 +22,7 @@ const client = build({
  import {ActiveMatchTopbar} from "./features/app-shell/ActiveMatchTopbar";
  const {locale,messages,enabled,area}=window.fixture;
  const csrf=enabled?"test":undefined;
- const status={connection:"online",statusText:"Online"};
+ const status={connection:"online",statusText:"Online",privateInternetBeta:enabled};
  const lobbyProps={
    lobby:{matchId:"example",matchStatus:"waiting_for_runner",matchVersion:1,
      isPublic:false,side:"corp",eventTail:[],opponentStatus:{side:"runner",connected:false}},
@@ -91,6 +91,8 @@ for (const [locale, messages, width, answer, area] of [
               : { json: { number: 23, status: answer } },
           );
         }
+        if (new URL(req.url()).pathname === "/health")
+          return route.fulfill({ status: 403, body: "admin only" });
         if (req.url().includes("github")) events.push(req.url());
         return route.abort();
       });
@@ -104,6 +106,14 @@ for (const [locale, messages, width, answer, area] of [
           (await client).outputFiles[0]!.text,
       });
       await expect(page.getByTestId("report-ready")).toBeAttached();
+      const betaBuild = messages.AppShell.runtimeStatus.betaBuild.replace(
+        "{number}",
+        "1234",
+      );
+      if (enabled)
+        await expect(page.getByText(betaBuild, { exact: true })).toBeVisible();
+      else
+        await expect(page.getByText(betaBuild, { exact: true })).toHaveCount(0);
       const trigger = page.getByRole("button", { name: t.title });
       if (!enabled) {
         await expect(trigger).toHaveCount(0);
@@ -134,12 +144,29 @@ for (const [locale, messages, width, answer, area] of [
       if (area !== "game") await expect(dialog).not.toContainText(t.clock);
       const submit = dialog.getByRole("button", { name: t.publish });
       await expect(submit).toBeDisabled();
-      await dialog.getByRole("checkbox").check();
+      const category = dialog.getByRole("combobox", { name: t.kind });
+      const consent = dialog.getByRole("checkbox");
+      await expect(category).toHaveValue("bug");
+      await consent.check();
+      await category.selectOption("feedback");
+      await expect(consent).not.toBeChecked();
+      await expect(submit).toBeDisabled();
+      await expect(dialog.getByRole("textbox")).toHaveAccessibleName(
+        t.feedbackDescription,
+      );
+      await consent.check();
+      await dialog.getByRole("textbox").fill(text + " ");
+      await expect(consent).not.toBeChecked();
+      await expect(submit).toBeDisabled();
+      expect(submissions).toEqual([]);
+      expect(events).toEqual([]);
+      await consent.check();
       await dialog.screenshot({ path: info.outputPath("dialog.png") });
       await submit.click();
       await expect(dialog.getByRole("status")).toHaveText(t[answer]);
       expect(submissions).toEqual([
         {
+          kind: "feedback",
           text,
           webBuild: "1234",
           confirmed: true,

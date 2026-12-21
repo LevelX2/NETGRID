@@ -1,3 +1,18 @@
+import { SERVER_BUILD_INFO } from "./server-build-info";
+import {
+  BetaAdministrationStore,
+  readBetaVpsMetrics,
+} from "./beta-administration";
+import {
+  BetaAccessError,
+  BetaTransport,
+  betaConnectionId,
+} from "./beta-transport";
+import type {
+  BetaAdmissionSnapshot,
+  BetaMatchKind,
+} from "./beta-player-admission";
+import { ServerOverview } from "./server-overview";
 import { webUpdateGate, type UpdateChannel } from "./web-update";
 import { containsSeed, isHumanMatch, MatchSeedError } from "./match-seed";
 import { isDeckIconId } from "@netgrid/shared";
@@ -36,7 +51,7 @@ import {
 import { networkInterfaces } from "node:os";
 import { HttpConnectionDrain } from "./http-connection-drain";
 import { AiDecisionWorkerPool } from "./ai-decision-worker-pool";
-import { timingSafeEqual } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import { WebSocket, WebSocketServer } from "ws";
 import { isAiDeckSnapshotRuntimeError } from "@netgrid/ai";
 import { simulateAiGame } from "@netgrid/ai/product-simulation";
@@ -277,6 +292,9 @@ export type NetgridServerOptions = {
   accountStatistics?: AccountMatchStatisticsService;
   cardImageMaintenance?: CardImageMaintenanceService;
   webUpdates?: UpdateChannel;
+  betaStore?: BetaAdministrationStore<BetaAdmissionSnapshot>;
+  betaMetrics?: typeof readBetaVpsMetrics;
+  betaNow?: () => number;
 };
 
 export class NetgridRealtimeServer {
@@ -313,7 +331,14 @@ export class NetgridRealtimeServer {
   >();
   private readonly socketContexts = new WeakMap<WebSocket, WsContext>();
   private wss?: WebSocketServer;
-  private readonly upgrades = new WeakMap<IncomingMessage, string>();
+  private readonly upgrades = new WeakMap<
+    IncomingMessage,
+    { sessionId: string; accountId: string }
+  >();
+  private readonly betaSockets = new WeakMap<
+    WebSocket,
+    { accountId: string; connectionId: string }
+  >();
   private readonly accountSessions = new WeakMap<WebSocket, string>();
   private sessionCheck?: ReturnType<typeof setInterval>;
 
@@ -325,6 +350,8 @@ export class NetgridRealtimeServer {
     private readonly socketAuth?: AccountAuthService,
     private readonly issueReporter?: IssueReporter,
     private readonly updates?: UpdateChannel,
+    private readonly beta?: BetaTransport,
+    private readonly betaStatistics?: AccountMatchStatisticsService,
   ) {}
 
   private scheduleLobbyTimeout(
@@ -444,7 +471,10 @@ export class NetgridRealtimeServer {
           .then(
             (result) => {
               if (!result.ok) return done(false, 401, "account_auth_required");
-              this.upgrades.set(info.req, result.session.sessionId);
+              this.upgrades.set(info.req, {
+                sessionId: result.session.sessionId,
+                accountId: result.account.accountId,
+              });
               done(true);
             },
             () => done(false, 503, "account_unavailable"),
@@ -465,9 +495,16 @@ export class NetgridRealtimeServer {
         return;
       }
       if (this.socketAuth) {
-        const id = this.upgrades.get(request);
-        if (!id) return socket.close(4001, "account_auth_required");
-        this.accountSessions.set(socket, id);
+        const identity = this.upgrades.get(request);
+        if (!identity) return socket.close(4001, "account_auth_required");
+        this.accountSessions.set(socket, identity.sessionId);
+        if (this.beta)
+          this.betaSockets.set(socket, {
+            accountId: identity.accountId,
+            connectionId: `ws:${randomUUID()}`,
+          });
+      } else if (this.beta) {
+        return socket.close(4001, "account_auth_required");
       }
       const origin = originOfHeader(request.headers.origin);
       const clientKey = hashClientKey(
@@ -510,6 +547,37 @@ export class NetgridRealtimeServer {
     }
     socket.close(4001, "account_auth_required");
     return false;
+  }
+
+  logoutBetaSession(accountId: string, sessionId: string): boolean {
+    if (!this.beta) return false;
+    for (const socket of this.wss?.clients ?? []) {
+      const owner = this.betaSockets.get(socket);
+      if (owner?.accountId === accountId && this.accountSessions.get(socket) === sessionId) {
+        this.beta.admission.disconnect(accountId, owner.connectionId);
+        socket.close(4001, "account_auth_required");
+      }
+    }
+    return this.beta.logout(accountId, sessionId);
+  }
+
+  closeBetaAccountSockets(accountId: string): void {
+    for (const socket of this.wss?.clients ?? [])
+      if (this.betaSockets.get(socket)?.accountId === accountId)
+        socket.close(4001, "beta_play_access_required");
+  }
+
+  closeExpiredBetaSockets(): void {
+    if (!this.beta) return;
+    for (const socket of this.wss?.clients ?? []) {
+      const session = this.betaSockets.get(socket);
+      const context = this.socketContexts.get(socket);
+      if (!session || !context) continue;
+      const status = this.beta.admission.status(session.accountId);
+      if (status.state !== "seated" || status.maintenance === "closed" ||
+          (status.matchId && !this.beta.admission.hasBinding(session.accountId, context.matchId)))
+        socket.close(4001, "beta_play_access_required");
+    }
   }
 
   async closeInvalidAccountSockets(): Promise<void> {
@@ -587,6 +655,25 @@ export class NetgridRealtimeServer {
     }
 
     const context = this.findContext(socket);
+    if (context && this.beta) {
+      const session = this.betaSockets.get(socket);
+      try {
+        if (!session) throw new BetaAccessError("beta_play_access_required");
+        this.beta.assertSeat(session.accountId, context.matchId);
+        if (
+          !this.beta.admission.hasBinding(session.accountId, context.matchId)
+        )
+          throw new BetaAccessError("beta_play_access_required");
+      } catch (error) {
+        if (!(error instanceof BetaAccessError)) throw error;
+        sendUserError(
+          socket,
+          { code: "bad_request", diagnosticCode: error.diagnosticCode },
+          actionIdempotencyKey,
+        );
+        return;
+      }
+    }
     if (!context) {
       sendUserError(socket, { code: "not_joined" }, actionIdempotencyKey);
       return;
@@ -885,6 +972,28 @@ export class NetgridRealtimeServer {
       sendUserError(socket, { code: "rate_limited" });
       return;
     }
+    const betaSession = this.betaSockets.get(socket);
+    if (this.beta) {
+      try {
+        if (!betaSession)
+          throw new BetaAccessError("beta_play_access_required");
+        this.beta.assertSeat(betaSession.accountId, payload.matchId);
+        await authenticateBetaMatch(
+          this.service,
+          this.betaStatistics,
+          this.beta,
+          betaSession.accountId,
+          payload.matchId,
+        );
+      } catch (error) {
+        if (!(error instanceof BetaAccessError)) throw error;
+        sendUserError(socket, {
+          code: "bad_request",
+          diagnosticCode: error.diagnosticCode,
+        });
+        return;
+      }
+    }
     const connected = await this.service.setConnected(
       payload.matchId,
       payload.side,
@@ -943,6 +1052,13 @@ export class NetgridRealtimeServer {
     bySide.set(payload.side, { socket, context: payload });
     this.connections.set(payload.matchId, bySide);
     this.socketContexts.set(socket, payload);
+    if (this.beta && betaSession) {
+      this.beta.admission.connect(
+        betaSession.accountId,
+        betaSession.connectionId,
+      );
+      this.beta.flush();
+    }
     this.recordConnectionAudit({
       event: "ws_join_ok",
       clientKey,
@@ -996,6 +1112,11 @@ export class NetgridRealtimeServer {
       return;
     }
 
+    const betaSession = this.betaSockets.get(socket);
+    if (this.beta && betaSession) {
+      this.beta.admission.activity(betaSession.accountId, "game");
+      this.beta.flush();
+    }
     send(socket, { type: "action_receipt", payload: result.receipt });
     this.broadcastPayload(result.actorPayload, "action");
     this.broadcastPayload(result.opponentPayload, "action");
@@ -1130,6 +1251,18 @@ export class NetgridRealtimeServer {
     reason?: string,
   ): Promise<void> {
     const context = this.findContext(socket) ?? this.socketContexts.get(socket);
+    const betaSession = this.betaSockets.get(socket);
+    if (this.beta && betaSession) {
+      const deadline = context
+        ? (await this.service.betaMatchMetadata(context.matchId))?.holdUntil
+        : undefined;
+      this.beta.admission.disconnect(
+        betaSession.accountId,
+        betaSession.connectionId,
+        deadline,
+      );
+      this.beta.flush();
+    }
     const meta = this.socketClients.get(socket);
     const durationMs = meta
       ? Math.max(0, Date.now() - meta.openedAt)
@@ -1256,6 +1389,19 @@ export class NetgridRealtimeServer {
   ): void {
     if (payload.matchStatus !== "active") this.chat.finish(payload.matchId);
     if (!socket || socket.readyState !== WebSocket.OPEN) return;
+    if (this.beta) {
+      const session = this.betaSockets.get(socket);
+      const status = session
+        ? this.beta.admission.status(session.accountId)
+        : undefined;
+      if (
+        !status ||
+        status.state !== "seated" ||
+        status.maintenance === "closed" ||
+        (status.matchId && !this.beta.admission.hasBinding(session!.accountId, payload.matchId))
+      )
+        return;
+    }
     if (isLobbyPayload(payload)) {
       this.chronicleCursors.delete(socket);
       send(socket, { type: "lobby_update", payload: this.liveLobbyPayload(payload) });
@@ -1426,6 +1572,33 @@ export function createNetgridHttpServer(
       new JsonFileMaintenanceCredentialStore(maintenanceAuthPathFromEnv()),
     );
   const accountAuth = options.accountAuth;
+  const betaStore =
+    options.betaStore ??
+    new BetaAdministrationStore<BetaAdmissionSnapshot>(":memory:");
+  const beta =
+    deploymentConfig.profile === "private_internet"
+      ? new BetaTransport(betaStore, options.betaNow)
+      : undefined;
+  const build = SERVER_BUILD_INFO.buildNumber;
+  const previousBuild = build ? betaStore.rememberBuild(build) : undefined;
+  const overview = new ServerOverview(
+    previousBuild ? { build: previousBuild } : {},
+  );
+  if (build) overview.setBuild(build);
+  const betaTimer =
+    beta &&
+    setInterval(() => {
+      try {
+        beta.pulse();
+        realtime.closeExpiredBetaSockets();
+      } catch (error) {
+        console.error(
+          "beta_state_persistence_failed",
+          error instanceof Error ? error.name : "unknown",
+        );
+      }
+    }, 1000);
+  betaTimer?.unref();
   if (options.accountMailer) {
     if (!accountAuth || deploymentConfig.profile !== "private_internet")
       throw Error("invalid_account_email_config");
@@ -1438,6 +1611,100 @@ export function createNetgridHttpServer(
   const accountMatchStartPreferences = options.accountMatchStartPreferences;
   const accountUiPreferences = options.accountUiPreferences;
   const accountStatistics = options.accountStatistics;
+  const guestMatchIdentities = new Map<string, string>();
+  const publishOverviewMatch = async (record: StoredMatch) => {
+    const { match } = record;
+    if (beta && match.status === "active" && match.mode === "human_vs_human") {
+      beta.admission.activateLobby(match.matchId);
+      beta.flush();
+    }
+    if (beta && !betaLiveMatch(match.status)) {
+      for (const row of beta.admission.list())
+        if (beta.admission.hasBinding(row.accountId, match.matchId))
+          beta.admission.endMatch(row.accountId, match.matchId);
+      beta.flush();
+    }
+    const published = activeService.betaOverviewMatch(record);
+    if (!published) {
+      if (match.isPublic) overview.hidePublicMatch(match.matchId);
+      else
+        overview.recordPublicMatch({
+          matchId: match.matchId,
+          public: false,
+          status: "cancelled",
+          participants: [],
+        });
+      return;
+    }
+    for (const participant of published.participants) {
+      const guest = guestMatchIdentities.get(participant.sessionId);
+      if (guest) overview.updateGuestName(guest, participant.displayName);
+    }
+    const accounts = await options.accountStatistics?.bindingsForMatch(
+      match.matchId,
+    );
+    overview.recordPublicMatch({
+      matchId: match.matchId,
+      public: true,
+      status: published.status,
+      aiSides: published.aiSides,
+      ...(published.winnerAi ? { winnerAi: published.winnerAi } : {}),
+      participants: published.participants.map((participant) => ({
+        identity:
+          accounts?.find(
+            ({ participantSlot }) => participantSlot === participant.slot,
+          )?.accountId ??
+          guestMatchIdentities.get(participant.sessionId) ??
+          participant.sessionId,
+        displayName: participant.displayName,
+      })),
+      ...(published.winner ? { winner: published.winner } : {}),
+    });
+    if (published.status === "finished" || published.status === "cancelled")
+      for (const { sessionId } of published.participants)
+        guestMatchIdentities.delete(sessionId);
+  };
+  const publishJoinedOverview = async (
+    matchId: string,
+    side: Side,
+    guest: string | undefined,
+  ) => {
+    try {
+      const record = await activeService.overviewMatchRecord(matchId);
+      if (!record || !record.match.isPublic)
+        return;
+      if (guest) {
+        const session = record.sessions.find(
+          (candidate) => candidate.side === side,
+        );
+        if (session) {
+          if (guestMatchIdentities.size >= 4096)
+            guestMatchIdentities.delete(
+              guestMatchIdentities.keys().next().value!,
+            );
+          guestMatchIdentities.set(session.sessionId, guest);
+        }
+      }
+      await publishOverviewMatch(record);
+    } catch (error) {
+      console.error(
+        "server_overview_refresh_failed",
+        error instanceof Error ? error.name : "unknown",
+      );
+    }
+  };
+  const removeBetaObserver = activeService.addPersistenceObserver(
+    async (record) => {
+      try {
+        await publishOverviewMatch(record);
+      } catch (error) {
+        console.error(
+          "server_overview_update_failed",
+          error instanceof Error ? error.name : "unknown",
+        );
+      }
+    },
+  );
   const cardImageMaintenance =
     options.cardImageMaintenance ?? new CardImageMaintenanceService();
   const observeAccountStatistics = accountStatistics
@@ -1510,6 +1777,8 @@ export function createNetgridHttpServer(
     deploymentConfig.profile === "private_internet" ? accountAuth : undefined,
     options.issueReporter,
     updates,
+    beta,
+    accountStatistics,
   );
   const server = createServer((request, response) => {
     if (!httpDrain.accept(request, response)) return;
@@ -1530,6 +1799,11 @@ export function createNetgridHttpServer(
       accountStatistics,
       cardImageMaintenance,
       updates,
+      beta,
+      betaStore,
+      options.betaMetrics ?? readBetaVpsMetrics,
+      overview,
+      publishJoinedOverview,
       request,
       response,
     );
@@ -1560,7 +1834,17 @@ export function createNetgridHttpServer(
           .then(() =>
             server.close((error) => {
               if (cleanupTimer) clearInterval(cleanupTimer);
+              if (betaTimer) clearInterval(betaTimer);
+              let betaError: unknown;
+              try {
+                beta?.flush();
+              } catch (error) {
+                betaError = error;
+              } finally {
+                betaStore.close();
+              }
               removeAccountStatisticsObserver?.();
+              removeBetaObserver();
               accountDecks?.close();
               accountMatchStartPreferences?.close();
               accountUiPreferences?.close();
@@ -1568,7 +1852,9 @@ export function createNetgridHttpServer(
               accountAuth?.close();
               options.issueReporter?.close();
               activeService.closeStorage();
-              return error ? reject(error) : resolve();
+              return error || betaError
+                ? reject(error ?? betaError)
+                : resolve();
             }),
           )
           .catch(reject);
@@ -1617,6 +1903,10 @@ export async function startNetgridServer(
       options.accountUiPreferences ?? createConfiguredAccountUiPreferences(),
     accountStatistics:
       options.accountStatistics ?? createConfiguredAccountStatistics(),
+    betaStore: new BetaAdministrationStore<BetaAdmissionSnapshot>(
+      resolveConfiguredAccountSqlitePath(),
+      { backupDir: resolveConfiguredStorageBackupDir() },
+    ),
   });
   await handle.accountStatisticsReady;
   const port =
@@ -1733,6 +2023,15 @@ async function routeHttp(
   accountStatistics: AccountMatchStatisticsService | undefined,
   cardImageMaintenance: CardImageMaintenanceService,
   updates: UpdateChannel | undefined,
+  beta: BetaTransport | undefined,
+  betaStore: BetaAdministrationStore<BetaAdmissionSnapshot>,
+  betaMetrics: typeof readBetaVpsMetrics,
+  overview: ServerOverview,
+  publishJoinedOverview: (
+    matchId: string,
+    side: Side,
+    guest: string | undefined,
+  ) => Promise<void>,
   request: IncomingMessage,
   response: ServerResponse,
 ): Promise<void> {
@@ -1756,6 +2055,7 @@ async function routeHttp(
     return;
   }
 
+  let releaseBetaOperation: (() => void) | undefined;
   try {
     if (
       /^\/api\/(?:(?:account|storage\/maintenance)\/)?matches(?:\/|$)/.test(
@@ -1783,6 +2083,240 @@ async function routeHttp(
       response.setHeader("retry-after", "3");
       return sendJson(response, 503, {
         error: { code: "update_preparing", message: "Serverupdate läuft." },
+      });
+    }
+    if (url.pathname === "/api/server/overview") {
+      response.setHeader("cache-control", "no-store");
+      if (beta && !accountAuth)
+        return sendJson(response, 503, accountUnavailablePayload());
+      const account = await optionalAccountIdentity(
+        request,
+        accountAuth,
+        accountUiPreferences,
+      );
+      if (beta && !account)
+        return sendJson(response, 401, accountAuthRequiredPayload());
+      overview.setAnnouncement(betaStore.readAnnouncement());
+      if (beta && !beta.admission.isOnline(account!.accountId, 10_000)) {
+        const { serverTime, announcement } = overview.snapshot();
+        return sendJson(response, 200, {
+          serverTime,
+          announcement,
+          announcementOnly: true,
+          players: [],
+          events: [],
+        });
+      }
+      if (request.method === "POST") {
+        if (!ensureAccountOrigin(response, request, deploymentConfig)) return;
+        const connectionId = betaConnectionId(
+          (await readJson(request)).connectionId,
+        );
+        if (beta) {
+          if (!account || !beta.admission.isOnline(account.accountId, 10_000))
+            return sendJson(response, 403, accountRequestRejectedPayload());
+          overview.heartbeat(
+            {
+              identity: account.accountId,
+              displayName: account.displayName,
+              guest: false,
+            },
+            connectionId,
+          );
+        } else if (account) {
+          overview.heartbeat(
+            {
+              identity: account.accountId,
+              displayName: account.displayName,
+              guest: false,
+            },
+            connectionId,
+          );
+        } else {
+          const cookie = betaGuestCookie(request);
+          const guest = cookie ?? randomUUID();
+          if (!cookie)
+            response.setHeader(
+              "set-cookie",
+              `netgrid_overview_guest=${guest}; Path=/; HttpOnly; SameSite=Lax`,
+            );
+          overview.heartbeat(
+            { identity: `guest:${guest}`, displayName: "", guest: true },
+            connectionId,
+          );
+        }
+      } else if (request.method !== "GET")
+        return sendJson(response, 405, { error: { code: "bad_request" } });
+      if (beta) {
+        for (const slot of beta.admission.list())
+          if (!beta.admission.isOnline(slot.accountId, 10_000))
+            overview.remove(slot.accountId);
+      }
+      return sendJson(response, 200, overview.snapshot());
+    }
+
+    if (
+      url.pathname === "/api/account/beta" ||
+      url.pathname === "/api/account/beta/admin"
+    ) {
+      response.setHeader("cache-control", "no-store");
+      if (!accountAuth || (!beta && url.pathname === "/api/account/beta"))
+        return sendJson(response, 404, accountFlowUnavailablePayload());
+      const admin = url.pathname.endsWith("/admin");
+      const write = request.method === "POST";
+      if (!write && request.method !== "GET")
+        return sendJson(response, 405, { error: { code: "bad_request" } });
+      const auth = write
+        ? await ensureAccountMutationAccess(
+            response,
+            request,
+            deploymentConfig,
+            accountAuth,
+            admin ? "admin" : undefined,
+          )
+        : await ensureAccountAuthenticated(response, request, accountAuth);
+      if (!auth) return;
+      if (!admin) {
+        const payload = write
+          ? beta!.playerCommand(
+              auth.account.accountId,
+              auth.session.sessionId,
+              await readJson(request),
+            )
+          : beta!.status(auth.account.accountId);
+        return sendJson(response, 200, payload);
+      }
+      if (
+        auth.account.role !== "admin" ||
+        auth.session.authStrength !== "password"
+      )
+        return sendJson(response, 403, accountRequestRejectedPayload());
+      if (write) {
+        const body = await readJson(request);
+        if (body.action === "setAnnouncement")
+          updateBetaAnnouncement(betaStore, body);
+        else if (!beta)
+          return sendJson(response, 404, accountFlowUnavailablePayload());
+        else if (
+          body.action === "configure" &&
+          body.settings &&
+          typeof body.settings === "object" &&
+          !Array.isArray(body.settings)
+        )
+          beta.configure(body.settings as Record<string, unknown>);
+        else {
+          const accountId =
+            typeof body.accountId === "string" ? body.accountId : "";
+          const target = (
+            await accountAuth.listBetaAdministrationAccounts(
+              auth.account.accountId,
+            )
+          )?.find((row) => row.accountId === accountId);
+          if (!target)
+            return sendJson(response, 404, accountRequestRejectedPayload());
+          if (body.action === "updateAccount") {
+            if (
+              (body.note !== undefined && typeof body.note !== "string") ||
+              (body.priority !== undefined &&
+                typeof body.priority !== "boolean")
+            )
+              throw new BetaAccessError("beta_account_metadata_invalid");
+            const saved = betaStore.updateAccount(accountId, {
+              ...(typeof body.note === "string" ? { note: body.note } : {}),
+              ...(typeof body.priority === "boolean"
+                ? { priority: body.priority }
+                : {}),
+            });
+            beta.admission.setPriority(accountId, saved.priority);
+            beta.flush();
+          } else if (body.action === "release") {
+            beta.evict(accountId);
+            overview.remove(accountId);
+            realtime.closeBetaAccountSockets(accountId);
+          } else if (
+            body.action === "endSessions" ||
+            body.action === "block" ||
+            body.action === "unblock"
+          ) {
+            const result =
+              body.action === "endSessions"
+                ? await accountAuth.endBetaAccountSessions(
+                    auth.account.accountId,
+                    accountId,
+                  )
+                : await accountAuth.setBetaAccountBlocked(
+                    auth.account.accountId,
+                    accountId,
+                    body.action === "block",
+                  );
+            if (!result)
+              return sendJson(response, 403, accountRequestRejectedPayload());
+            if (body.action !== "unblock") {
+              beta.evict(accountId);
+              overview.remove(accountId);
+              realtime.closeBetaAccountSockets(accountId);
+            }
+          } else throw new BetaAccessError("beta_action_invalid");
+        }
+      }
+      if (!beta)
+        return sendJson(response, 200, {
+          ok: true,
+          now: Date.now(),
+          settings: betaAnnouncementSettings(betaStore),
+          accounts: [],
+          totals: null,
+          metrics: null,
+        });
+      const accounts =
+        (await accountAuth.listBetaAdministrationAccounts(
+          auth.account.accountId,
+        )) ?? [];
+      const slots = new Map(
+        beta.admission.list().map((row) => [row.accountId, row]),
+      );
+      const runningMatches = await service.betaRunningMatchCounts();
+      const capacity = beta.admission.capacity();
+      return sendJson(response, 200, {
+        ok: true,
+        now: Date.now(),
+        settings: {
+          ...beta.admission.settings(),
+          ...betaAnnouncementSettings(betaStore),
+        },
+        totals: {
+          registered: accounts.length,
+          active: accounts.filter(
+            ({ sessionStartedAt }) => sessionStartedAt !== null,
+          ).length,
+          occupiedSeats: capacity.occupied,
+          connectedSeats: [...slots.values()].filter(
+            (row) => row.state === "seated" && row.connectedCount > 0,
+          ).length,
+          playing: accounts.filter(
+            ({ accountId }) => {
+              const slot = slots.get(accountId);
+              return slot?.state === "seated" && (slot.area === "human" || slot.area === "ai");
+            },
+          ).length,
+          waiting: capacity.waiting + capacity.offered,
+          ...runningMatches,
+        },
+        accounts: accounts.map((account) => {
+          const slot = slots.get(account.accountId);
+          return {
+            ...account,
+            ...betaStore.readAccount(account.accountId),
+            state: slot?.state ?? "outside",
+            area: slot?.area ?? null,
+            seatedAt: slot?.seatSince ?? null,
+            lastActivityAt: slot?.lastActivityAt ?? null,
+            matchId: slot?.matchId ?? null,
+            queuePosition: slot?.position ?? null,
+            queuedAt: slot?.queueSince ?? null,
+          };
+        }),
+        metrics: betaMetrics(),
       });
     }
     const adminUpdate = url.pathname === "/api/account/admin/web-update";
@@ -1940,6 +2474,8 @@ async function routeHttp(
           ? { accountEmailMode: accountAuth.email?.mode ?? "off" }
           : {}),
         ...(updates ? { webUpdatesEnabled: true } : {}),
+        ...(beta ? { betaAdmissionEnabled: true } : {}),
+        publicOverviewEnabled: true,
         ...(issueReporter && deploymentConfig.profile === "private_internet"
           ? { issueReportingEnabled: true }
           : {}),
@@ -1969,6 +2505,23 @@ async function routeHttp(
     ) {
       sendJson(response, 409, accountFlowUnavailablePayload());
       return;
+    }
+
+    const inviteAcceptRoute = /^\/api\/account\/invites\/([^/]+)\/accept$/.exec(
+      url.pathname,
+    );
+    if (
+      beta &&
+      request.method === "POST" &&
+      (inviteAcceptRoute ||
+        url.pathname === "/api/account/email/verify" ||
+        url.pathname === "/api/account/email/activate") &&
+      !beta.admission.settings().registrationOpen
+    ) {
+      if (!ensureAccountOrigin(response, request, deploymentConfig)) return;
+      return sendJson(response, 409, {
+        error: { code: "beta_registration_closed" },
+      });
     }
 
     if (url.pathname.startsWith("/api/account/email/")) {
@@ -2257,7 +2810,7 @@ async function routeHttp(
         return;
       const body = await readJson(request);
       const result = await accountAuth.login({
-        replaceOthers: deploymentConfig.profile === "private_internet",
+        replaceOthers: deploymentConfig.profile === "private_internet" && !beta,
         loginName: typeof body.loginName === "string" ? body.loginName : "",
         password: typeof body.password === "string" ? body.password : "",
         ...(typeof body.deviceLabel === "string"
@@ -2317,6 +2870,8 @@ async function routeHttp(
       await accountAuth.sessions.revokeSessionByToken(
         accountSessionToken(request) ?? "",
       );
+      if (realtime.logoutBetaSession(auth.account.accountId, auth.session.sessionId))
+        overview.remove(auth.account.accountId);
       await realtime.closeInvalidAccountSockets();
       response.setHeader(
         "set-cookie",
@@ -2342,6 +2897,8 @@ async function routeHttp(
       const revoked = await accountAuth.sessions.revokeAllAccountSessions(
         auth.account.accountId,
       );
+      beta?.evict(auth.account.accountId);
+      overview.remove(auth.account.accountId);
       await realtime.closeInvalidAccountSockets();
       response.setHeader(
         "set-cookie",
@@ -2390,6 +2947,8 @@ async function routeHttp(
         if (payload) return sendJson(response, 400, payload);
         throw error;
       }
+      beta?.evict(auth.account.accountId);
+      overview.remove(auth.account.accountId);
       await realtime.closeInvalidAccountSockets();
       response.setHeader(
         "set-cookie",
@@ -2423,9 +2982,6 @@ async function routeHttp(
       return;
     }
 
-    const inviteAcceptRoute = /^\/api\/account\/invites\/([^/]+)\/accept$/.exec(
-      url.pathname,
-    );
     if (inviteAcceptRoute && request.method === "POST") {
       if (!accountAuth)
         return sendJson(response, 503, accountUnavailablePayload());
@@ -2641,8 +3197,14 @@ async function routeHttp(
             message: "Einladung nicht mehr im erwarteten Zustand.",
           },
         });
+      const affected = result.deletedAccountId ?? result.revokedAccountId;
+      if (affected) {
+        beta?.evict(affected, Boolean(result.deletedAccountId));
+        overview.remove(affected);
+      }
       await realtime.closeInvalidAccountSockets();
       if (result.deletedAccountId) {
+        betaStore.forgetAccount(result.deletedAccountId);
         await accountDecks?.deleteAll(result.deletedAccountId);
         await accountMatchStartPreferences?.delete(result.deletedAccountId);
         await accountUiPreferences?.delete(result.deletedAccountId);
@@ -2844,6 +3406,17 @@ async function routeHttp(
         )
       )
         return;
+      if (beta) {
+        beta.assertSeat(auth.account.accountId, matchId);
+        releaseBetaOperation = beta.lock(auth.account.accountId);
+        await authenticateBetaMatch(
+          service,
+          accountStatistics,
+          beta,
+          auth.account.accountId,
+          matchId,
+        );
+      }
       const rejoined = await service.rejoinBoundAccountMatch(
         matchId,
         async () =>
@@ -3080,6 +3653,9 @@ async function routeHttp(
       });
       if (!deleted)
         return sendJson(response, 401, accountInvalidCredentialsPayload());
+      beta?.evict(auth.account.accountId, true);
+      betaStore.forgetAccount(auth.account.accountId);
+      overview.remove(auth.account.accountId);
       await accountDecks.deleteAll(auth.account.accountId);
       await accountMatchStartPreferences?.delete(auth.account.accountId);
       await accountUiPreferences?.delete(auth.account.accountId);
@@ -3640,6 +4216,15 @@ async function routeHttp(
       }
     }
 
+    if (url.pathname === "/api/storage/maintenance/beta-announcement") {
+      if (request.method === "POST")
+        updateBetaAnnouncement(betaStore, await readJson(request));
+      else if (request.method !== "GET")
+        return sendJson(response, 405, { error: { code: "bad_request" } });
+      return sendJson(response, 200, {
+        settings: betaAnnouncementSettings(betaStore),
+      });
+    }
     if (
       url.pathname.startsWith(`${CARD_IMAGE_MAINTENANCE_API_PREFIX}/`) &&
       !ensureLocalCardImageMaintenanceAccess(
@@ -3678,6 +4263,7 @@ async function routeHttp(
         policy: await accountAuth.accessPolicy(),
         ...(invitationMailer ? { invitationMailEnabled: true } : {}),
         accounts: await accountAuth.listAccountsForMaintenance(),
+        publicOverviewEnabled: true,
       });
       return;
     }
@@ -4616,6 +5202,53 @@ async function routeHttp(
       return;
     }
 
+    let betaAccountId: string | undefined;
+    const betaGameRoute = /^\/api\/matches\/([^/]+)\/([^/]+)$/.exec(
+      url.pathname,
+    );
+    if (
+      beta &&
+      ((url.pathname === "/api/matches" && request.method === "POST") ||
+        (url.pathname === "/api/simulations/ai-vs-ai" &&
+          request.method === "POST") ||
+        (betaGameRoute && betaGameRoute[2] !== "join-info"))
+    ) {
+      if (!accountAuth)
+        return sendJson(response, 503, accountUnavailablePayload());
+      if (
+        request.method === "POST" &&
+        !ensureAccountOrigin(response, request, deploymentConfig)
+      )
+        return;
+      const auth = await ensureAccountAuthenticated(
+        response,
+        request,
+        accountAuth,
+      );
+      if (!auth) return;
+      if (!accountStatistics)
+        return sendJson(response, 503, accountUnavailablePayload());
+      betaAccountId = auth.account.accountId;
+      const matchId = betaGameRoute
+        ? decodeURIComponent(betaGameRoute[1]!)
+        : undefined;
+      const action = betaGameRoute?.[2];
+      const isJoin = action === "join";
+      const starts =
+        !matchId || isJoin || action === "recreate" || action === "series-next";
+      beta.assertSeat(betaAccountId, matchId, starts, url.pathname === "/api/matches");
+      if (starts || action === "reconnect")
+        releaseBetaOperation = beta.lock(betaAccountId);
+      if (matchId && !isJoin && action !== "join-pin") {
+        await authenticateBetaMatch(
+          service,
+          accountStatistics,
+          beta,
+          betaAccountId,
+          matchId,
+        );
+      }
+    }
     if (request.method === "POST" && url.pathname === "/api/matches") {
       if (
         !checkRateLimit(
@@ -4779,7 +5412,22 @@ async function routeHttp(
           createInput.settings = nextSettings;
       }
       try {
+        if (beta && betaAccountId) {
+          const practice = createInput.isPublic === false &&
+            (createInput.playMode === "human_vs_ai" ||
+             createInput.mode === "human_corp_vs_runner_ai" ||
+             createInput.mode === "human_runner_vs_corp_ai");
+          beta.assertSeat(betaAccountId, undefined, true, practice);
+        }
         const created = await service.createMatch(createInput);
+        if (beta && betaAccountId) {
+          beta.admission.beginMatch(
+            betaAccountId,
+            created.matchId,
+            betaMatchKind(created.mode, created.matchStatus),
+          );
+          beta.flush();
+        }
         if (
           accountIdentity &&
           accountStatistics &&
@@ -4792,11 +5440,17 @@ async function routeHttp(
             bindingSource: "authenticated_create",
           });
         }
+        await publishJoinedOverview(
+          created.matchId,
+          created.hostSide,
+          accountIdentity ? undefined : betaGuestIdentity(request),
+        );
         sendJson(response, 201, localeNeutralServiceResult(created));
       } catch (error) {
         if (
           error instanceof UpdateAdmissionError ||
-          error instanceof MatchSeedError
+          error instanceof MatchSeedError ||
+          error instanceof BetaAccessError
         )
           throw error;
         sendJson(response, 400, {
@@ -5160,8 +5814,18 @@ async function routeHttp(
               },
             };
           });
-        if (!("error" in joined))
+        if (!("error" in joined)) {
+          if (beta && betaAccountId) {
+            beta.admission.beginMatch(betaAccountId, matchId, "lobby");
+            beta.flush();
+          }
+          await publishJoinedOverview(
+            matchId,
+            joined.side,
+            accountIdentity ? undefined : betaGuestIdentity(request),
+          );
           void realtime.refreshSide(matchId, opposite(joined.side));
+        }
         sendJson(
           response,
           "error" in joined ? 403 : 200,
@@ -5300,6 +5964,15 @@ async function routeHttp(
         realtime.broadcastLifecycle(result);
         if (result.ok && result.actorPayload.matchStatus === "pending")
           realtime.detachSession(matchId, side);
+        if (
+          result.ok &&
+          result.actorPayload.matchStatus === "pending" &&
+          beta &&
+          betaAccountId
+        ) {
+          beta.admission.endMatch(betaAccountId, matchId);
+          beta.flush();
+        }
         sendJson(
           response,
           result.ok ? 200 : 409,
@@ -5395,6 +6068,15 @@ async function routeHttp(
             targetMatchId: result.newMatch.matchId,
             bindingSource: "inherited_recreate",
           });
+        }
+        if (result.ok && result.newMatch && beta && betaAccountId) {
+          beta.admission.endMatch(betaAccountId, matchId);
+          beta.admission.beginMatch(
+            betaAccountId,
+            result.newMatch.matchId,
+            betaMatchKind(result.newMatch.mode, result.newMatch.matchStatus),
+          );
+          beta.flush();
         }
         realtime.broadcastLifecycle(result);
         sendJson(
@@ -5499,6 +6181,16 @@ async function routeHttp(
             targetMatchId: next.matchId,
             bindingSource: "inherited_series_next",
           });
+        }
+        if (
+          !("error" in next) &&
+          beta &&
+          betaAccountId &&
+          next.matchId !== matchId
+        ) {
+          beta.admission.endMatch(betaAccountId, matchId);
+          beta.admission.beginMatch(betaAccountId, next.matchId, betaMatchKind(next.mode, next.matchStatus));
+          beta.flush();
         }
         sendJson(
           response,
@@ -5647,6 +6339,10 @@ async function routeHttp(
       error: { code: "not_found", message: "Route nicht gefunden." },
     });
   } catch (error) {
+    if (error instanceof BetaAccessError)
+      return sendJson(response, 409, {
+        error: { code: "bad_request", diagnosticCode: error.diagnosticCode },
+      });
     if (error instanceof MatchSeedError) {
       sendJson(response, 400, { error: apiUserErrorPayload(error) });
       return;
@@ -5710,6 +6406,8 @@ async function routeHttp(
     sendJson(response, 500, {
       error: { code: "server_error", message: "Serverfehler." },
     });
+  } finally {
+    releaseBetaOperation?.();
   }
 }
 
@@ -6231,6 +6929,96 @@ async function ensureAccountAuthenticated(
     return undefined;
   }
   return auth;
+}
+
+function betaGuestCookie(request: IncomingMessage) {
+  return (request.headers.cookie ?? "").match(
+    /(?:^|; *)netgrid_overview_guest=([a-f0-9-]{36})(?:;|$)/,
+  )?.[1];
+}
+
+function betaGuestIdentity(request: IncomingMessage) {
+  const guest = betaGuestCookie(request);
+  return guest ? `guest:${guest}` : undefined;
+}
+
+function betaMatchKind(mode: MatchMode, status: MatchStatus | undefined): BetaMatchKind {
+  if (mode !== "human_vs_human") return "ai";
+  return status === "active" ? "human" : "lobby";
+}
+
+function betaLiveMatch(status: MatchStatus): boolean {
+  return (
+    status !== "cancelled" &&
+    status !== "abandoned" &&
+    status !== "forfeited" &&
+    status !== "finished"
+  );
+}
+
+async function authenticateBetaMatch(
+  service: MultiplayerService,
+  statistics: AccountMatchStatisticsService | undefined,
+  beta: BetaTransport,
+  accountId: string,
+  matchId: string,
+) {
+  const match = await service.betaMatchMetadata(matchId);
+  const durablyAdmittedAiOnly =
+    match?.mode === "ai_vs_ai" &&
+    beta.admission.status(accountId).matchId === matchId;
+  if (
+    !match ||
+    (!durablyAdmittedAiOnly &&
+      !(await statistics?.bindingsForMatch(matchId))?.some(
+        (entry) => entry.accountId === accountId,
+      ))
+  )
+    throw new BetaAccessError("beta_match_membership_required");
+  if (betaLiveMatch(match.status)) {
+    if (
+      !beta.admission.resumeMatch(accountId, matchId, betaMatchKind(match.mode, match.status))
+    )
+      throw new BetaAccessError("beta_play_access_required");
+  }
+  beta.flush();
+}
+
+function betaAnnouncementSettings(
+  store: BetaAdministrationStore<BetaAdmissionSnapshot>,
+) {
+  const notice = store.readAnnouncement();
+  return {
+    announcement: notice?.text ?? null,
+    deadlineAt: notice?.deadlineAt ?? null,
+    important: notice?.important ?? false,
+  };
+}
+
+function updateBetaAnnouncement(
+  store: BetaAdministrationStore<BetaAdmissionSnapshot>,
+  body: Record<string, unknown>,
+) {
+  if (
+    body.action !== "setAnnouncement" ||
+    (body.announcement !== null && typeof body.announcement !== "string") ||
+    (body.deadlineAt !== undefined &&
+      body.deadlineAt !== null &&
+      typeof body.deadlineAt !== "number") ||
+    (body.important !== undefined && typeof body.important !== "boolean")
+  )
+    throw new BetaAccessError("beta_announcement_invalid");
+  const text = body.announcement?.trim();
+  store.saveAnnouncement(
+    text
+      ? {
+          text,
+          deadlineAt:
+            typeof body.deadlineAt === "number" ? body.deadlineAt : null,
+          important: body.important === true,
+        }
+      : null,
+  );
 }
 
 async function optionalAccountIdentity(

@@ -2,7 +2,7 @@
 
 ## Öffentliche Meldungen über den Spielserver
 
-**Fehler melden** erscheint in der Kopfzeile neben dem Verbindungsstatus
+**Fehler melden oder Feedback geben** erscheint in der Kopfzeile neben dem Verbindungsstatus
 auf dem Startbildschirm und in der Partie einschließlich aller Arbeitsbereiche.
 Das Käfersymbol sehen angemeldete Spieler, wenn der Spielserver im Profil
 `private_internet` die GitHub App aktiviert hat und die Sitzung den
@@ -14,8 +14,10 @@ in einen anderen Tab zählt der gewählte Tab. Der Dialog zeigt den Bereich
 vor der Bestätigung an. Der Server akzeptiert für `area` nur die festgelegten
 Werte aus `ApiIssueArea` und veröffentlicht die zugehörige deutsche Bezeichnung.
 Der Client sendet dafür weder URLs noch Profil- oder Decknamen.
-Die Partie läuft weiter. Spieler können nach ausdrücklicher Bestätigung ein öffentliches Ticket erstellen.
-Bei Änderungen am Text wird die Zustimmung zurückgesetzt. `POST /api/account/issues` prüft Sitzung,
+Die Partie läuft weiter. Spieler wählen im selben Dialog zwischen Fehler und
+Feedback. Beide Meldungsarten erstellen nach ausdrücklicher Bestätigung ein
+öffentliches Ticket; Feedback wird im Titel als **Beta-Feedback** gekennzeichnet.
+Bei Änderungen am Text oder der Meldungsart wird die Zustimmung zurückgesetzt. `POST /api/account/issues` prüft Sitzung,
 Origin, CSRF, Bestätigung und die erlaubten Angaben. Der Text umfasst 10 bis
 1600 Zeichen. Der Server verwirft unter anderem E-Mail-Adressen,
 @-Erwähnungen, HTTP-Links und lange Tokenfolgen. Diese Prüfungen erkennen
@@ -44,7 +46,8 @@ Der eingegebene Text und Zugangsdaten werden dort nicht gespeichert.
 - Je Fehlerklasse und Serverbuild wird höchstens eine automatische Meldung
   versendet. Wiederholte Ursachen derselben Klasse werden zusammengefasst.
 - Gleicher manueller Text liefert sieben Tage lang die vorhandene Nummer.
-  Großschreibung und zusätzliche Leerzeichen beeinflussen den Vergleich nicht.
+  Großschreibung, zusätzliche Leerzeichen und der Wechsel der Meldungsart
+  beeinflussen den Vergleich nicht.
 - Pro Installation sind höchstens sechs Versuche in 24 Stunden und einer pro
   Minute möglich. Pro Spielerkonto gilt zusätzlich eine Pause von zehn Minuten.
   Es gibt keine Warteschlange für unterdrückte Meldungen.
@@ -55,6 +58,12 @@ Der eingegebene Text und Zugangsdaten werden dort nicht gespeichert.
   auf der GitHub-Seite unterliegen den dortigen Regeln.
 
 ### Betrieb
+
+Der Webclient zeigt die geschlossene Beta mit seiner Buildnummer nur bei positivem
+`privateInternetBeta`-Merkmal aus dem bestehenden `/health`-Abruf an. Fehlt die
+Buildnummer, bleibt nur das Beta-Kennzeichen. Lokale und LAN-Profile behalten
+ihre bisherige Versionsanzeige. Das Beta-Kennzeichen hängt nicht davon ab, ob
+der optionale öffentliche Meldekanal konfiguriert ist.
 
 Eine eigene GitHub App nur auf `LevelX2/NETGRID` installieren. Sie benötigt
 die Repository-Berechtigung **Issues – Read and write** und den von GitHub

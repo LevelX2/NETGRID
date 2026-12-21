@@ -1,0 +1,203 @@
+import { accountRequest, type AccountFetch } from "./account-client";
+
+export type BetaAnnouncement = {
+  announcement: string | null;
+  deadlineAt?: number | null;
+  important?: boolean;
+};
+
+export type BetaCapacitySettings = {
+  limit: number;
+  registrationOpen: boolean;
+  admissionOpen: boolean;
+  newMatchesOpen: boolean;
+  maintenance: "off" | "drain" | "closed";
+  disconnectGraceMs: number;
+  offerMs: number;
+  menuWarningMs: number;
+  menuIdleMs: number;
+  aiWarningMs: number;
+  aiIdleMs: number;
+};
+
+export type BetaSettings = BetaAnnouncement & BetaCapacitySettings;
+
+export const betaTimerKeys = [
+  "disconnectGraceMs",
+  "offerMs",
+  "menuWarningMs",
+  "menuIdleMs",
+  "aiWarningMs",
+  "aiIdleMs",
+] as const;
+export type BetaTimerKey = (typeof betaTimerKeys)[number];
+
+export type BetaTimestamp = number | string | null;
+export type BetaPlayerState = "outside" | "waiting" | "offered" | "seated";
+export type BetaAdminRow = {
+  accountId: string;
+  loginName: string;
+  displayName: string;
+  status: "active" | "disabled" | "deleted";
+  state: BetaPlayerState;
+  area?: string | null;
+  createdAt: BetaTimestamp;
+  lastLoginAt?: BetaTimestamp;
+  sessionStartedAt?: BetaTimestamp;
+  seatedAt?: BetaTimestamp;
+  lastActivityAt?: BetaTimestamp;
+  matchId?: string | null;
+  queuePosition?: number | null;
+  queuedAt?: BetaTimestamp;
+  note?: string | null;
+  priority: boolean;
+};
+
+export type BetaAdminSnapshot = {
+  now?: number;
+  settings: BetaSettings;
+  accounts: BetaAdminRow[];
+  totals: {
+    registered: number;
+    active: number;
+    occupiedSeats?: number;
+    connectedSeats?: number;
+    playing: number;
+    waiting: number;
+    aiMatches: number;
+    humanMatches: number;
+  };
+  metrics: null | {
+    measuredAt: BetaTimestamp;
+    cpuPercent?: number | null;
+    ramUsedMiB?: number | null;
+    ramTotalMiB?: number | null;
+    stale?: boolean;
+  };
+};
+
+export type BetaAnnouncementChange = {
+  action: "setAnnouncement";
+  announcement: string | null;
+  deadlineAt: number | null;
+  important: boolean;
+};
+
+export type BetaAdminAction =
+  | BetaAnnouncementChange
+  | { action: "configure"; settings: Partial<BetaCapacitySettings> }
+  | {
+      action: "updateAccount";
+      accountId: string;
+      note: string;
+      priority: boolean;
+    }
+  | {
+      action: "release" | "endSessions" | "block" | "unblock";
+      accountId: string;
+    };
+
+export const betaPlayerStates = [
+  "outside",
+  "waiting",
+  "offered",
+  "seated",
+] as const;
+export type BetaRowFilter = "all" | "blocked" | BetaPlayerState;
+export type BetaRowSort = "name" | "registered" | "queue" | "activity";
+
+export function timestampMs(
+  value: BetaTimestamp | undefined,
+): number | undefined {
+  if (value === undefined || value === null || value === "") return undefined;
+  const number = typeof value === "number" ? value : Date.parse(value);
+  return Number.isFinite(number) ? number : undefined;
+}
+
+export function visibleBetaAccounts(
+  accounts: readonly BetaAdminRow[],
+  criteria: {
+    query: string;
+    filter: BetaRowFilter;
+    sort: BetaRowSort;
+    locale: string;
+  },
+) {
+  const { query, filter, sort, locale } = criteria;
+  const needle = query.trim().toLocaleLowerCase(locale);
+  const collator = new Intl.Collator(locale, { sensitivity: "base" });
+  return accounts
+    .filter(
+      (row) =>
+        (filter === "all" ||
+          (filter === "blocked"
+            ? row.status === "disabled"
+            : row.state === filter)) &&
+        (!needle ||
+          [row.loginName, row.displayName, row.accountId, row.note ?? ""].some(
+            (value) => value.toLocaleLowerCase(locale).includes(needle),
+          )),
+    )
+    .sort((a, b) => {
+      const newest = (
+        x: BetaTimestamp | undefined,
+        y: BetaTimestamp | undefined,
+      ) => (timestampMs(y) ?? -1) - (timestampMs(x) ?? -1);
+      const order =
+        sort === "registered"
+          ? newest(a.createdAt, b.createdAt)
+          : sort === "activity"
+            ? newest(a.lastActivityAt, b.lastActivityAt)
+            : sort === "queue"
+              ? (a.queuePosition ?? Number.MAX_SAFE_INTEGER) -
+                (b.queuePosition ?? Number.MAX_SAFE_INTEGER)
+              : 0;
+      return (
+        order ||
+        collator.compare(a.displayName, b.displayName) ||
+        a.accountId.localeCompare(b.accountId)
+      );
+    });
+}
+
+export function validateBetaSettings(settings: BetaCapacitySettings): boolean {
+  return (
+    Number.isSafeInteger(settings.limit) &&
+    settings.limit >= 0 &&
+    betaTimerKeys.every(
+      (key) => Number.isSafeInteger(settings[key]) && settings[key] > 0,
+    ) &&
+    settings.menuWarningMs < settings.menuIdleMs &&
+    settings.aiWarningMs < settings.aiIdleMs
+  );
+}
+
+const adminPath = "/api/account/beta/admin";
+
+export function loadBetaAdmin(
+  signal: AbortSignal,
+  fetcher: AccountFetch = fetch,
+) {
+  return accountRequest<BetaAdminSnapshot>(fetcher, adminPath, {
+    method: "GET",
+    cache: "no-store",
+    signal,
+  });
+}
+
+export function changeBetaAdmin(
+  change: BetaAdminAction,
+  csrfToken: string,
+  fetcher: AccountFetch = fetch,
+) {
+  return accountRequest<{ ok: boolean; affectedSessions?: number }>(
+    fetcher,
+    adminPath,
+    {
+      method: "POST",
+      signal: AbortSignal.timeout(6000),
+      headers: { "x-netgrid-csrf": csrfToken },
+      body: JSON.stringify(change),
+    },
+  );
+}
