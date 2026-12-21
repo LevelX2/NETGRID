@@ -1,3 +1,6 @@
+import { configuredPrivateDiagnostics } from "./private-diagnostic-config";
+import type { PrivateDiagnosticConsent } from "./private-diagnostic-consent";
+import { isIssueReference, type IssueContext } from "./issue-reporter";
 import { SERVER_BUILD_INFO } from "./server-build-info";
 import {
   BetaAdministrationStore,
@@ -306,6 +309,8 @@ export type NetgridServerOptions = {
   cardImageMaintenance?: CardImageMaintenanceService;
   webUpdates?: UpdateChannel;
   webUpdateCatalog?: WebUpdateCatalog;
+  privateDiagnostics?: PrivateDiagnosticConsent;
+  enableConfiguredPrivateDiagnostics?: boolean;
   betaStore?: BetaAdministrationStore<BetaAdmissionSnapshot>;
   betaMetrics?: typeof readBetaVpsMetrics;
   betaNow?: () => number;
@@ -1159,7 +1164,8 @@ export class NetgridRealtimeServer {
 
     const actor = this.connection(context.matchId, context.side);
     if (!result.ok) {
-      this.issueReporter?.automatic(result.error.code);
+      this.issueReporter?.automatic(result.error.code,
+        this.service.privateDiagnosticFailureContext(context.matchId, result.error.diagnosticCode));
       sendUserError(actor?.socket, result.error);
       if (result.payload) this.sendState(actor?.socket, result.payload);
       return;
@@ -1776,6 +1782,10 @@ export function createNetgridHttpServer(
         );
       })()
     : Promise.resolve();
+  const privateDiagnostics = options.privateDiagnostics ??
+    (options.enableConfiguredPrivateDiagnostics
+      ? configuredPrivateDiagnostics(activeService, accountStatistics)
+      : undefined);
   const gate =
     deploymentConfig.profile === "private_internet" &&
     process.env.NETGRID_WEB_UPDATES === "enabled"
@@ -1828,6 +1838,7 @@ export function createNetgridHttpServer(
       cardImageMaintenance,
       updates,
       updatePreparation,
+      privateDiagnostics,
       beta,
       betaStore,
       options.betaMetrics ?? readBetaVpsMetrics,
@@ -1854,6 +1865,7 @@ export function createNetgridHttpServer(
       new Promise<void>((resolve, reject) => {
         gate?.close();
         updatePreparation?.close();
+        privateDiagnostics?.close();
         httpDrain.begin();
         connectionAudit.record({
           event: "server_stop",
@@ -1924,6 +1936,7 @@ export async function startNetgridServer(
     invitationMailer,
     accountMailer,
     issueReporter,
+    enableConfiguredPrivateDiagnostics:true,
     accountAuth: options.accountAuth ?? createConfiguredAccountAuth(),
     accountDecks,
     accountMatchStartPreferences:
@@ -2054,6 +2067,7 @@ async function routeHttp(
   cardImageMaintenance: CardImageMaintenanceService,
   updates: UpdateChannel | undefined,
   updatePreparation: WebUpdatePreparation | undefined,
+  privateDiagnostics: PrivateDiagnosticConsent | undefined,
   beta: BetaTransport | undefined,
   betaStore: BetaAdministrationStore<BetaAdmissionSnapshot>,
   betaMetrics: typeof readBetaVpsMetrics,
@@ -2483,7 +2497,39 @@ async function routeHttp(
       return;
     }
 
-    if (url.pathname === "/api/account/issues" && request.method === "POST") {
+    if (
+      url.pathname === "/api/account/issues/diagnostics" &&
+      request.method === "POST"
+    ) {
+      response.setHeader("cache-control", "no-store");
+      if (!privateDiagnostics || !accountAuth)
+        return sendJson(response, 404, accountFlowUnavailablePayload());
+      const auth = await ensureAccountMutationAccess(
+        response, request, deploymentConfig, accountAuth,
+      );
+      if (!auth) return;
+      if (!checkRateLimit(response, rateLimiter, "lifecycle", request, deploymentConfig, "account-private-diagnostic"))
+        return;
+      const seatToken = firstHeaderValue(request.headers["x-netgrid-diagnostic-seat"]);
+      try {
+        const input: unknown = JSON.parse((await readBinary(request, 8192)).toString("utf8"));
+        return sendJson(response, 200, await privateDiagnostics.command(input, {
+          accountId:auth.account.accountId,
+          ...(seatToken?{seatToken}:{}),
+        }));
+      } catch (error) {
+        const limited = error instanceof Error && error.message === "diagnostic_rate_limited";
+        return sendJson(response, limited ? 429 : 409, {
+          error:{code: limited ? "diagnostic_rate_limited" : "diagnostic_request_rejected"},
+        });
+      }
+    }
+
+    const issuePreview = url.pathname === "/api/account/issues/preview";
+    if (
+      request.method === "POST" &&
+      (url.pathname === "/api/account/issues" || issuePreview)
+    ) {
       response.setHeader("cache-control", "no-store");
       if (
         !issueReporter ||
@@ -2505,13 +2551,43 @@ async function routeHttp(
           "lifecycle",
           request,
           deploymentConfig,
-          "account-issue",
+          issuePreview ? "account-issue-preview" : "account-issue",
         )
       )
         return;
+      let input: Record<string, unknown>;
+      try {
+        const parsed: unknown = JSON.parse(
+          (await readBinary(request, 16384)).toString("utf8"),
+        );
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+          return sendJson(response, 400, accountRequestRejectedPayload());
+        input = parsed as Record<string, unknown>;
+      } catch {
+        return sendJson(response, 400, accountRequestRejectedPayload());
+      }
+      const { diagnosticReference, ...publicInput } = input;
+      const context = privateDiagnostics?.publicContext(diagnosticReference, {
+        accountId: auth.account.accountId,
+      });
+      const publicContext: IssueContext | undefined =
+        context && isIssueReference(context.reference)
+          ? {
+              reference: context.reference,
+              privateReportStatus: context.privateReportStatus,
+              ...(context.facts ? { facts: context.facts } : {}),
+            }
+          : undefined;
+      if (issuePreview) {
+        const preview = issueReporter.preview(publicInput, publicContext);
+        return preview
+          ? sendJson(response, 200, preview)
+          : sendJson(response, 400, accountRequestRejectedPayload());
+      }
       const result = await issueReporter.manual(
-        await readJson(request),
+        publicInput,
         auth.account.accountId,
+        publicContext,
       );
       switch (result.status) {
         case "invalid":
@@ -2549,6 +2625,7 @@ async function routeHttp(
         ...(issueReporter && deploymentConfig.profile === "private_internet"
           ? { issueReportingEnabled: true }
           : {}),
+        ...(privateDiagnostics ? {privateDiagnosticReportingEnabled:true} : {}),
         ...(invitationMailer && policy.mode === "invite_only"
           ? { invitationMailEnabled: true }
           : {}),
@@ -6340,7 +6417,8 @@ async function routeHttp(
               : {}),
           });
         } else {
-          issueReporter?.automatic(advanced.error.code);
+          issueReporter?.automatic(advanced.error.code,
+            service.privateDiagnosticFailureContext(matchId, advanced.error.diagnosticCode));
           sendJson(response, 409, localeNeutralServiceResult(advanced));
         }
         return;

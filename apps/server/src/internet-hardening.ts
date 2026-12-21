@@ -300,7 +300,9 @@ export function applyCors(
   );
   response.setHeader(
     "access-control-allow-headers",
-    "content-type,authorization,x-netgrid-csrf",
+    pathname === "/api/account/issues/diagnostics"
+      ? "content-type,authorization,x-netgrid-csrf,x-netgrid-diagnostic-seat"
+      : "content-type,authorization,x-netgrid-csrf",
   );
   response.setHeader("access-control-max-age", "600");
   if (origin === undefined) return "allowed";

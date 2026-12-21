@@ -29,6 +29,8 @@ const tabs = [
 export type EntryTab = (typeof tabs)[number][0];
 export function StartScreen({
   reportCsrf,
+  publicReporting,
+  privateDiagnostics,
   practiceStatus,
   entryTab,
   onTab,
@@ -53,6 +55,8 @@ export function StartScreen({
   panels,
 }: {
   reportCsrf?: string | undefined;
+  publicReporting?: boolean | undefined;
+  privateDiagnostics?: boolean | undefined;
   practiceStatus?: ReactNode;
   entryTab: EntryTab;
   onTab: (tab: EntryTab) => void;
@@ -105,13 +109,15 @@ export function StartScreen({
           state={badgeState ?? connection}
           reportOptions={{
             csrf: reportCsrf,
+            publicReporting,
+            privateDiagnostics,
             area: blocked ? "lobby" : entryTab,
           }}
         />
         {accessPanel}
         <ServerOverview
           initiallyOpen
-          csrf={reportCsrf}
+          csrf={publicReporting === false ? undefined : reportCsrf}
           seatBlocked={seatBlocked}
         />
       </header>

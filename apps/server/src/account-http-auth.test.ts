@@ -392,40 +392,90 @@ describe("closed account HTTP API", () => {
       displayName: "Admin",
       password: ADMIN_PASSWORD,
     });
-    const posted: unknown[] = [];
+    const posted: { title: string; body: string }[] = [];
+    let now = Date.parse("2026-12-21T12:00:00.000Z");
     const handle = createNetgridHttpServer(
       new MultiplayerService(new InMemoryMatchStorage()),
       {
         deploymentConfig,
         accountAuth,
-        issueReporter: new IssueReporter(":memory:", "123", async (draft) => {
-          posted.push(draft);
-          return 20;
-        }),
+        issueReporter: new IssueReporter(
+          ":memory:",
+          "123",
+          async (draft) => {
+            posted.push(draft);
+            return 20;
+          },
+          () => now,
+        ),
       },
     );
     const base = await listen(handle);
     try {
-      expect(
-        await (await fetch(base + "/api/account/access-policy")).json(),
-      ).toMatchObject({ issueReportingEnabled: true });
+      const policy = await (
+        await fetch(base + "/api/account/access-policy")
+      ).json();
+      expect(policy).toMatchObject({ issueReportingEnabled: true });
+      expect(policy.privateDiagnosticReportingEnabled).toBeUndefined();
       const signed = await login(base, "admin", ADMIN_PASSWORD, origin);
       const headers = authHeaders(
         signed.headers.get("set-cookie")!.split(";")[0]!,
         (await signed.json()).csrfToken,
         origin,
       );
-      const post = (overrides: Record<string, string>, confirmed = true) =>
-        fetch(base + "/api/account/issues", {
+      const match = {
+        area: "game",
+        webBuild: "12469",
+        matchVersion: 327,
+        stateVersion: 298,
+      };
+      const publicInput = { ...match, text: "Die Anzeige friert ein." };
+      const request = (path: string, input: object, overrides = {}) =>
+        fetch(base + "/api/account/issues" + path, {
           method: "POST",
           headers: { ...headers, ...overrides },
-          body: JSON.stringify({
-            confirmed,
-            area: "options",
-            text: "Die Anzeige friert ein.",
-            webBuild: "123",
-          }),
+          body: JSON.stringify(input),
         });
+      const post = (overrides: Record<string, string>, confirmed = true) =>
+        request("", { ...publicInput, confirmed }, overrides);
+      expect(
+        (await request("/preview", match, { "x-netgrid-csrf": "wrong" }))
+          .status,
+      ).toBe(403);
+      const preview = await request("/preview", {
+        ...match,
+        diagnosticReference: "FORGED",
+        catalogBuild: "MARKER",
+        seatToken: "MARKER",
+      });
+      expect(preview.status).toBe(200);
+      const { lines } = (await preview.json()) as { lines: string[] };
+      expect(lines).toContain("Bereich · Aktives Spiel");
+      expect(lines).toContain("Web build 12469 (vom Client gemeldet)");
+      expect(lines.join("\n")).toMatch(
+        /match version 327 · state version 298 \(vom Client gemeldet/,
+      );
+      expect(lines.join("\n")).toMatch(
+        /Katalogstand \(Server\): fnv1a:[a-f0-9]{8}/,
+      );
+      expect(lines).toContain("Engine build 123");
+      expect(lines).toContain("Server build 123");
+      expect(JSON.stringify(lines)).not.toMatch(
+        /FORGED|MARKER|Privater Diagnosebericht/,
+      );
+      expect(posted).toHaveLength(0);
+      expect(
+        (await request("/preview", { ...match, stateVersion: "298" })).status,
+      ).toBe(400);
+      expect(
+        (
+          await request("", {
+            ...publicInput,
+            confirmed: true,
+            webBuild: "FORGED",
+          })
+        ).status,
+      ).toBe(400);
       expect((await post({ cookie: "" })).status).toBe(401);
       expect((await post({ origin: "https://other.example" })).status).toBe(
         403,
@@ -442,9 +492,32 @@ describe("closed account HTTP API", () => {
         number: 20,
       });
       expect(posted).toHaveLength(1);
-      expect(posted[0]).toMatchObject({
-        body: expect.stringContaining("Bereich · Optionen · Web build 123"),
-      });
+      for (const line of lines) expect(posted[0]!.body).toContain(line);
+      expect(posted[0]!.body).toContain("Die Anzeige friert ein.");
+      expect(posted[0]!.body).not.toContain("Privater Diagnosebericht");
+      const missing = { area: "options" };
+      const missingPreview = await request("/preview", missing);
+      expect(missingPreview.status).toBe(200);
+      const { lines: missingLines } = (await missingPreview.json()) as {
+        lines: string[];
+      };
+      expect(missingLines.join("\n")).not.toMatch(
+        /Web build|match version|state version/,
+      );
+      now += 11 * 60 * 1000;
+      expect(
+        (
+          await request("", {
+            ...missing,
+            confirmed: true,
+            text: "Eine andere Meldung ohne Spielstand.",
+          })
+        ).status,
+      ).toBe(200);
+      expect(posted[1]!.body).not.toMatch(
+        /Web build|match version|state version/,
+      );
+      for (const line of missingLines) expect(posted[1]!.body).toContain(line);
     } finally {
       await handle.close();
     }
