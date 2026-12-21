@@ -4111,6 +4111,7 @@
       "paymentTemporary": "Payés depuis les fonds temporaires : {amount} {amount, select, 1 {crédit} other {crédits}}.",
       "paymentExtra": "Coût supplémentaire : {amount} {amount, select, 1 {crédit} other {crédits}}.",
       "replacedDecks": "Effacés en raison de l'unicité du deck : {cards}.",
+      "rezFromCard": "{amount} {amount, select, 1 {crédit payé} other {crédits payés}} avec {source}.",
       "rezPaid": "Coût d'activation payé : {amount} {amount, select, 1 {crédit} other {crédits}}.",
       "agendaPoints": "{amount} {amount, plural, one {point de projet reçu} other {points de projet reçus}}.",
       "runCrewApEncounterPayout": "{source} : Rencontre d’une glace AP. {count} ressources Cyberpunk admissibles rapportent {amount} crédits.",

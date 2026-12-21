@@ -67,6 +67,28 @@ export function chronicleEventSupplement(
       ),
     );
   const outcomes: string[] = trashProtectionOutcomes(p, context);
+  if (p.corpIceRezContributionsJson !== undefined) {
+    const raw = p.corpIceRezContributionsJson;
+    const regular = n("corpIceRezRegularCreditsPaid");
+    const records: unknown = typeof raw === "string" && JSON.parse(raw);
+    if (!Array.isArray(records) || !records.length || regular === undefined ||
+        !Number.isSafeInteger(regular) || regular < 0)
+      throw Error("chronicle_ice_rez_payment_invalid");
+    let hosted = 0;
+    for (const entry of records) {
+      if (!isCardDefinitionId(entry?.sourceDefinitionId) ||
+          !Number.isSafeInteger(entry.amount) || entry.amount <= 0)
+        throw Error("chronicle_ice_rez_source_invalid");
+      const source = name(entry.sourceDefinitionId);
+      if (!source) throw Error("chronicle_ice_rez_source_missing");
+      hosted += entry.amount;
+      outcomes.push(t("details.rezFromCard", { source, amount: entry.amount }));
+    }
+    if (hosted !== n("corpIceRezHostedCreditsPaid") ||
+        hosted + regular !== n("rezCostPaid"))
+      throw Error("chronicle_ice_rez_total_invalid");
+    if (regular > 0) outcomes.push(t("details.paymentPool", { amount: regular }));
+  }
   for (const [field, key] of [
     ["runnerCentralRunCreditBanksPaidJson", "centralRunBankPaid"],
     ["runnerCentralRunCreditBanksExpiredJson", "centralRunBankExpired"],

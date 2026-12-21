@@ -8209,7 +8209,17 @@ jeder Ast an einem unbekannten Zugriff endet, ohne behaupteten Ausgang und
 ohne eine dazwischenliegende Zufalls- oder Antwortgrenze.
 Bei Gleichstand bleibt die Reihenfolge der angebotenen Permutationen
 maßgeblich. Dieser Vergleich sagt weder Überleben noch einen bezahlbaren
-Diebstahl voraus. In allen übrigen Fällen ohne bewertbaren Ausgang
+Diebstahl voraus.
+
+Öffnet sich bereits vor der Zugriffsfolge eine Reaktion
+(`response_before_known_access`), sortiert der Run-Owner die vollständig
+sichtbaren Optionen nach absteigenden Agendapunkten. Bei Gleichstand
+bleibt die angebotene Reihenfolge erhalten. Die Wahl bindet die komplette
+Permutation und endet vor der Reaktion. Erst nach der tatsächlichen
+Entscheidung der Korp bewertet der Runner den Zugriff mit den dann
+verfügbaren Mitteln. Eine erschöpfte Projektion erlaubt diese Wertung nicht.
+
+In allen übrigen Fällen ohne bewertbaren Ausgang
 mehrerer Ordnungen scheitert der Planpfad mit strukturierter Diagnose.
 Quellen-, Options-, Preis- und Versionsdrift werden zurückgewiesen;
 nummerierte Angebote enthalten die private Quote nicht. Alle nativen
