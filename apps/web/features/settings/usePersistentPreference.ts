@@ -21,27 +21,31 @@ export type PreferenceStorageIssue = PreferenceStorageFailure & {
 
 export function usePersistentPreference<Value>(
   options: PreferenceStorageOptions<Value>,
+  area: "localStorage" | "sessionStorage" = "localStorage",
 ) {
-  const group = profileGroup(options.key);
+  const group = area === "localStorage" ? profileGroup(options.key) : undefined;
   const scope = useProfileStorage();
   const profile = group ? scope : undefined;
   const owner = useRef<{
+    area: typeof area;
     profile: ProfileStorage | null | undefined;
     key: string;
     storage: ReturnType<typeof createPreferenceStorage<Value>>;
   } | null>(null);
   if (
     !owner.current ||
+    owner.current.area !== area ||
     owner.current.key !== options.key ||
     owner.current.profile !== profile
   ) {
     owner.current = {
+      area,
       key: options.key,
       profile,
       storage:
         group && profile !== undefined
           ? createProfilePreference(options, profile, group)
-          : createPreferenceStorage(options, () => window.localStorage),
+          : createPreferenceStorage(options, () => window[area]),
     };
   }
   const storage = owner.current.storage;

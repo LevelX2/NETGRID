@@ -199,7 +199,8 @@
   min-height: 0;
   aspect-ratio: 7/5;
 }
-.fortColumns .iceLane .cardSlot > .card :is(.cardImage, .cardBackImage) {
+.fortColumns .iceLane .cardSlot > .card > :is(.cardImageFace, .cardBackImage) {
+  display: block;
   position: absolute;
   inset: auto;
   top: 50%;

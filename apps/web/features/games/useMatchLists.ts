@@ -11,12 +11,24 @@ import {
   fetchPersonalRecentGameResults,
   type PublicMatchEntry,
 } from "../../lib/client-api";
-import { shouldRefreshPublicGames } from "./public-games-model";
+import {
+  parsePublicGamesSettings,
+  shouldRefreshPublicGames,
+  type PublicGamesSettings,
+} from "./public-games-model";
 import { loadAccountActiveMatches } from "../account/account-client";
+import { usePersistentPreference } from "../settings/usePersistentPreference";
+
+const defaultSettings: PublicGamesSettings = {
+  kind: "human_vs_human",
+  filter: "all",
+  viewMode: "detailed",
+};
 
 export function useMatchLists({
   disconnected,
   accountId,
+  sessionId,
   matchId,
   hasActivePlayerView,
   entryTab,
@@ -24,12 +36,22 @@ export function useMatchLists({
 }: {
   disconnected: boolean;
   accountId: string | undefined;
+  sessionId: string | undefined;
   matchId: string | undefined;
   hasActivePlayerView: boolean;
   entryTab: string;
   activeMatchWorkspace: string;
 }) {
   const noticeT = useTranslations("Notices");
+  const selection = usePersistentPreference(
+    {
+      key: `netgrid.publicGames.v1.${sessionId ?? "guest"}`,
+      defaultValue: defaultSettings,
+      parse: parsePublicGamesSettings,
+      serialize: JSON.stringify,
+    },
+    "sessionStorage",
+  );
   const resultsRequest = useRef(0);
   const [openLanMatches, setOpenLanMatches] = useState<PublicMatchEntry[]>([]);
   const [openLanLoading, setOpenLanLoading] = useState(false);
@@ -189,6 +211,9 @@ export function useMatchLists({
     void refreshRecentGameResults();
   }, [activeMatchWorkspace, hasActivePlayerView, matchId, accountId]);
   return {
+    publicGamesSettings: selection.value,
+    setPublicGamesSettings: selection.setValue,
+    publicGamesStorageIssues: selection.storageIssues,
     openLanMatches,
     refreshOpenLanMatches,
     openLanLoading,

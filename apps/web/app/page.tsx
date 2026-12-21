@@ -1134,6 +1134,9 @@ function GamePage({
     clearFieldCardChoiceSelection,
   } = useBoardChoices(activeView);
   const {
+    publicGamesSettings,
+    setPublicGamesSettings,
+    publicGamesStorageIssues,
     openLanMatches,
     refreshOpenLanMatches,
     openLanLoading,
@@ -1149,6 +1152,7 @@ function GamePage({
     refreshRecentGameResults,
   } = useMatchLists({
     accountId: accountSession.account?.accountId,
+    sessionId: accountSession.session?.sessionId,
     matchId: session?.matchId,
     disconnected: Boolean(session && connection === "offline"),
     hasActivePlayerView: Boolean(session && payload && activeView),
@@ -2839,6 +2843,7 @@ function GamePage({
         ...scaleStorageIssues,
         ...shellStorageIssues,
         ...setupStorageIssues,
+        ...publicGamesStorageIssues,
       ]}
     />
   );
@@ -2887,6 +2892,8 @@ function GamePage({
     </>
   );
   const publicGamesPanelProps = {
+    settings: publicGamesSettings,
+    onSettings: setPublicGamesSettings,
     matches: openLanMatches,
     loading: openLanLoading,
     error: openLanError || activeGamesError || "",

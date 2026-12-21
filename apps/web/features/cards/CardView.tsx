@@ -1142,15 +1142,18 @@ export function CardView({
           />
         ) : null}
         {visualImageUrl ? (
-          <CardImage
-            className="cardImage"
-            src={visualImageUrl}
-            variant={preview ? "preview" : "thumb"}
-            priority={imagePriority}
-            loadingTitle={displayTitle}
-            decorative
-            onUnavailable={() => setCardImageUnavailable(true)}
-          />
+          <span className="cardImageFace">
+            <CardImage
+              className="cardImage"
+              src={visualImageUrl}
+              variant={preview ? "preview" : "thumb"}
+              priority={imagePriority}
+              loadingTitle={displayTitle}
+              decorative
+              onUnavailable={() => setCardImageUnavailable(true)}
+            />
+            {setSymbol}
+          </span>
         ) : null}
         {isHardwareImageCard ? (
           <HardwareImageOverlay
@@ -1173,7 +1176,7 @@ export function CardView({
             {card.known ? displayTitle : t("hiddenCard")}
           </span>
         )}
-        {setSymbol}
+        {!visualImageUrl && setSymbol}
         <CardBadgeLayout overImage={Boolean(visualImageUrl)}>
           {sparePartLabel && (
             <span className="sparePartBadge" aria-hidden="true">
