@@ -10,7 +10,7 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
-    rulesText: "Suffer 2 net damage.\nGain 5 credits.",
+    rulesText: "Suffer 2 Net damage.\nGain 5 credits.",
     flavorText: "“I forgot my PIN on the second spike. They paid by direct deposit.”",
     localizations: {
       fr: {

@@ -10,7 +10,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Immediately after you complete a normal maintenance action, you may trash this resource to put 2 wear counters on 1 rezzed piece of ice of your choice.",
+      "Immediately after you complete a normal maintenance action, you may trash this resource as a cost: Put 2 wear counters on 1 rezzed piece of ice of your choice.",
     localizations: {
       fr: {
         title: "Maintenance sous-traitée",

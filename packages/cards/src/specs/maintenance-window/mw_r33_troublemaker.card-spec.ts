@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "After a successful run in which you passed ice (even unrezzed), put 1 Chaos virus counter on the Corp.\n\nTo rez ice, the Corp pays 1 credit more per pair of Chaos virus counters, once per rez. Then remove those pairs.\n\n(Shared public Corp virus pool; the pool and rez cost effect persist without Troublemaker.)",
+      "After a successful run in which you passed ICE (even unrezzed), put 1 Chaos virus counter on the Corp.\n\nTo rez ICE, the Corp pays 1 credit more per pair of Chaos virus counters, once per rez. Then remove those pairs.\n\n(Shared public Corp virus pool; the pool and rez cost effect persist without Troublemaker.)",
     localizations: {
       fr: {
         title: "Fauteur de troubles",

@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Repair: 1 action + 2 credits: Remove all wear counters from 1 or 2 different installed ice you control, each with at least 1 wear counter. The ice may be on different forts.",
+      "Repair: 1 action + 2 credits: Remove all wear counters from 1 or 2 different installed ICE you control, each with at least 1 wear counter. The ICE may be on different forts.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("repair_ice_strain"),

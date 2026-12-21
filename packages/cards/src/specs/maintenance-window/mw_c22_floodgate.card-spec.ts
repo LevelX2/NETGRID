@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Other nodes and upgrades installed in this data fort cost the Runner 3 additional credits to trash when accessed. The first time the Runner trashes another installed card in this data fort during a run, you may pay 1 credit to do 1 Net damage. Limit once per run across all copies.",
+      "Other nodes and upgrades installed in this data fort cost the Runner 3 credits more to trash when accessed.\nThe first time the Runner trashes another installed card in this data fort during a run, you may pay 1 credit to do 1 Net damage. Limit once per run across all copies.",
     flavorText: "“Taking it costs extra.”",
     localizations: {
       fr: {

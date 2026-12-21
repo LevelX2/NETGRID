@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "As an additional cost to play this card, suffer 1 unpreventable net damage.\nChoose HQ or R&D and make a run on that data fort.\nIf that run is successful on the chosen data fort, access 2 additional cards stored there.",
+      "As an additional cost to play this card, suffer 1 unpreventable Net damage.\nChoose HQ or R&D and make a run on that data fort.\nIf that run is successful on the chosen data fort, access 2 additional cards stored there.",
     localizations: {
       fr: {
         title: "À travers les étincelles",

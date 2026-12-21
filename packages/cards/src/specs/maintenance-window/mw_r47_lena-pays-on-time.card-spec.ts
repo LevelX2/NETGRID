@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you start a run, if there are no credits on Lena, put 1 credit from the bank on her. At the start of your turn, take that credit into your credit pool, if present.",
+      "When you start a run, if there are no credits on Lena, put 1 credit from the bank on her.\nAt the start of your turn, take that credit into your credit pool, if present.",
     flavorText: "“Send me the report once you’ve had some sleep.” — Lena",
     localizations: {
       fr: {

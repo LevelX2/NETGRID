@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When the Runner accesses this installed node, you may pay 2 credits to do 3 net damage to the Runner, even if this node is unrezzed.\n\n1 action + trash this node: Draw 3 cards.",
+      "When the Runner accesses this installed node, you may pay 2 credits to do 3 Net damage to the Runner, even if this node is unrezzed.\n\n1 action + trash this node: Draw 3 cards.",
     capabilityText: [
       {
         capabilityKey: capabilityKey(

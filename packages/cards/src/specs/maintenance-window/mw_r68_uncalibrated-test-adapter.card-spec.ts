@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "0 credits: Choose 1 of your active installed icebreakers and choose either +1 strength until the end of this encounter or a roll of a six-sided die.\nIf you roll, it gets no bonus on 1–3 and +3 strength until the end of this encounter on 4–6.\nUse this ability only during an encounter with ice and at most once per run.",
+      "0 credits: Choose 1 of your active installed icebreakers and choose either +1 strength until the end of this encounter or a roll of a six-sided die.\nIf you roll, it gets no bonus on 1–3 and +3 strength until the end of this encounter on 4–6.\nUse this ability only during an encounter with ICE and at most once per run.",
     localizations: {
       fr: {
         title: "Adaptateur de test non étalonné",

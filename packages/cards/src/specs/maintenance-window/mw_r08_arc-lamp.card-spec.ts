@@ -10,7 +10,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "1 action + 1 credit: Expose an unrezzed piece of ice.\n\nOverload: At run start, 1 credit: Expose 1 or 2 unrezzed ice on the attacked data fort.\n\nMaintenance: 1 action + 1 credit: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
+      "1 action + 1 credit: Expose an unrezzed piece of ice.\n\nOverload: At run start, 1 credit: Expose 1 or 2 unrezzed pieces of ice on the attacked data fort.\n\nMaintenance: 1 action + 1 credit: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey("expose_unrezzed_ice"),

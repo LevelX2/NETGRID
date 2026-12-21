@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "1 action: Set aside 1 piece of hardware from your heap face up on this resource as a spare part (limit 1).\nAt the start of your turn, you may install the spare part without spending an additional action. Reduce its installation cost by 2 credits, to a minimum of 0.\nWhen this resource becomes uninstalled, put its spare part into your heap.",
+      "1 action: Set aside 1 piece of hardware from your heap face up on this resource as a spare part (limit 1).\nAt the start of your turn, you may install the spare part without spending an additional action. Reduce its installation cost by 2 credits, to a minimum of 0 credits.\nWhen this resource ceases to be installed, put its spare part into your heap.",
     localizations: {
       fr: {
         title: "Atelier sous la voie quatre",

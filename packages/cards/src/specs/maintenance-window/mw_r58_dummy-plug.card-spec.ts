@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "2 credits + trash this card: Break 1 unbroken subroutine of the ice you are encountering, ignoring its strength.",
+      "2 credits + trash this card: Break 1 unbroken subroutine of the ICE you are encountering, ignoring its strength.",
     flavorText: "The ice knew the voice on the line.\nIt was its own.",
     localizations: {
       fr: {

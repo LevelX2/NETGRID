@@ -10,7 +10,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "1 action if empty: Store 1 ice from HQ here face up as a spare part (uninstalled, inactive).\nAt the start of your turn, you may install a part stored here before this turn as outermost ice at an existing fort you control. Spend no action and pay 2 fewer credits (minimum 0).\nIf this card leaves play, put its part in Archives face up.",
+      "1 action if empty: Store 1 ICE from HQ here face up as a spare part (uninstalled, inactive).\nAt the start of your turn, you may install a part stored here before this turn as outermost ICE at an existing fort you control. Spend no action and pay 2 credits less (minimum 0 credits).\nIf this card ceases to be installed, put its part in Archives face up.",
     localizations: {
       fr: {
         title: "Dépôt d’échange",

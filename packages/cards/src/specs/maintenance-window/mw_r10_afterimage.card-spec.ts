@@ -17,7 +17,7 @@ export const cardSpec = {
       },
     ],
     rulesText:
-      "1 action, remove Afterimage from the game: Install 1 face-up program from your heap for 2 fewer credits (minimum 0) without another action.",
+      "1 action, remove Afterimage from the game: Install 1 face-up program from your heap for 2 credits less (minimum 0 credits) without another action.",
     flavorText:
       "One last trace remained in the glass after the light went out.",
     localizations: {
