@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "After each successful run on Archives, HQ, or R&D, put a Socket counter in that data fort. Socket counter from Archives, Socket counter from HQ, and Socket counter from R&D: Give the Corp a Pipe counter. Each Pipe counter causes the Corp to forgo an action at the start of each of its turns.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
+      "After each successful run on HQ, R&D, or the Archives, put a Socket counter in that fort.\n\nSpend one Socket counter each from HQ, R&D, and the Archives: Give the Corp a Pipe counter. At the start of each of its turns, the Corp must forgo an action per Pipe counter.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey("convert_socket_set_to_pipe_counter"),

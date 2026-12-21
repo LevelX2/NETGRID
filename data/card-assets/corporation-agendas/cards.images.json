@@ -1758,8 +1758,8 @@
         "de": "Embryonale KI",
         "fr": "IA fœtale"
       },
-      "printedSpecSHA256": "63ba30c7d41d87ecc2cd580172de0f2f1aed528554151b7b7d762b853cdd2d9f",
-      "rulesTextSHA256": "1213ffd0d595c647b4e495e4f5ba3014b43076146dc9bdbcae3d283fb1b9f4c9",
+      "printedSpecSHA256": "e1b80df1a4166d66d1a6d7cf5799efef9223986f110666153b61f4fde0a763bc",
+      "rulesTextSHA256": "63ef5d27670cd08f6dd03c510b36d76fd28df57384ae22a7fd05b07c9f5d387d",
       "subtypes": [
         "ai",
         "ambush",
@@ -1782,13 +1782,13 @@
         "sha256": "98dbabeba6fae901126e88f447e8209e188e69fceed649ce26925b8c28676381"
       },
       "en": {
-        "file": "generated-corporation-agendas/onr_proteus_004_fetal-ai-en-7031f1a6fa344f0d.webp",
-        "sha256": "7031f1a6fa344f0db900d6fb86d67a3c62b92871d5096de52bbe2863a2b7b234",
+        "file": "generated-corporation-agendas/onr_proteus_004_fetal-ai-en-ca6e70e0438198ff.webp",
+        "sha256": "ca6e70e0438198ffa1119f332b15e2834f0852a6586436aebebc8de888daf691",
         "layout": {
-          "ruleFont": 30.5,
+          "ruleFont": 29.5,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 972.925,
+          "bottom": 976.6449999999999,
           "limit": 977,
           "lineCount": 8
         }
@@ -2001,8 +2001,8 @@
         "de": "Virus-Brutstätte",
         "fr": "Foyer viral"
       },
-      "printedSpecSHA256": "b68e7b0f3521b5a4bdbbbf370deb98d90d61bfdd8b3d06a5d832c6b2ecc315a8",
-      "rulesTextSHA256": "50c56c256cefb6b075ec209c71e19560ba82a4916215777f3f5b5278992640cd",
+      "printedSpecSHA256": "b704c30eca8e6020e0a26982c5e43fb32409f9d1cab7bc940cf48d9d234f1d17",
+      "rulesTextSHA256": "cb3cffa65af92fb9af730760cc61e682544a00958a4102ead65609a63469f3ed",
       "subtypes": [
         "ambush",
         "research",
@@ -2025,13 +2025,13 @@
         "sha256": "2421f395f511befd57b05de92d4da7a07614ca7017a03d3815344a4f144f9a21"
       },
       "en": {
-        "file": "generated-corporation-agendas/onr_proteus_009_viral-breeding-ground-en-90cd8c27e8f7f80e.webp",
-        "sha256": "90cd8c27e8f7f80eab6ef626c7587f014517a8a7462666402a73dfc42f52bd44",
+        "file": "generated-corporation-agendas/onr_proteus_009_viral-breeding-ground-en-b02c9c8887df25bd.webp",
+        "sha256": "b02c9c8887df25bde2f1698c8f0dc9731ef3641bf2bbe1d8ea93177b8b86cd3f",
         "layout": {
-          "ruleFont": 30.5,
+          "ruleFont": 29.5,
           "titleFont": 56.5,
           "typeFont": 32.5,
-          "bottom": 972.925,
+          "bottom": 976.6449999999999,
           "limit": 977,
           "lineCount": 8
         }

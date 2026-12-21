@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When Runner accesses Fetal AI, do 2 Net damage, even if it is not installed. Ignore this effect if Runner accesses Fetal AI from the Archives. If Fetal AI is accessed from R&D, Runner must show it to you. Runner must pay 2 credits to steal Fetal AI, in addition to any other costs.",
+      "When the Runner accesses Fetal AI, do 2 Net damage, even if it is not installed. Ignore this effect if the Runner accesses it from the Archives. If the Runner accesses it from R&D, the Runner must show it to you.\n\nTo steal Fetal AI, the Runner must pay 2 credits in addition to any other costs.",
     localizations: {
       fr: {
         title: "IA fœtale",

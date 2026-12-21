@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Planierraupe",
         rulesText:
-          "[1]: Breche eine Wall-Subroutine.\n\n[2]: +1 Stärke.\n\nBricht Planierraupe alle Subroutinen einer Wall und ist das nächste ICE dieses Runs ein Sentry, breche kostenlos eine seiner Subroutinen.\n\nFür jede mit Planierraupe gebrochene Wall-Subroutine verlierst du insgesamt [2] von Karten mit Tarnung.",
+          "[1]: Brich eine Wall-Subroutine.\n\n[2]: +1 Stärke.\n\nBricht Planierraupe alle Subroutinen einer Wall und ist das nächste ICE dieses Runs ein Sentry, brich kostenlos eine seiner Subroutinen.\n\nFür jede mit Planierraupe gebrochene Wall-Subroutine verlierst du insgesamt [2] von Karten mit Tarnung.",
       },
     },
   },

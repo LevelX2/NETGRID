@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[2]: Base link 4.\n\n[2]: +1 link. Gain [1] whenever you successfully use Runner Sensei to avoid a trace.\n\n(Use only one base link card for each trace attempt made against you.)",
+      "[2]: Base link 4.\n\n[2]: +1 link.\n\nGain [1] whenever you successfully use Runner Sensei to avoid a trace.\n\n(Use only one base link card for each trace attempt made against you.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey("trace_base_link_four"),

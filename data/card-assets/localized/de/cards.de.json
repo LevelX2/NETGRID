@@ -7680,7 +7680,7 @@
       "agendaPoints": 3,
       "rezCost": null,
       "trashCost": null,
-      "sourceText": "When Runner accesses Fetal AI, do 2 Net damage, even if it is not installed. Ignore this effect if Runner accesses Fetal AI from the Archives. If Fetal AI is accessed from R&D, Runner must show it to you. Runner must pay 2 credits to steal Fetal AI, in addition to any other costs.",
+      "sourceText": "When the Runner accesses Fetal AI, do 2 Net damage, even if it is not installed. Ignore this effect if the Runner accesses it from the Archives. If the Runner accesses it from R&D, the Runner must show it to you.\n\nTo steal Fetal AI, the Runner must pay 2 credits in addition to any other costs.",
       "localizedRulesText": "Greift der Runner auf Embryonale KI zu, füge 2 Netzwerkschaden zu, auch wenn sie nicht installiert ist. Ignoriere diesen Effekt bei Zugriff aus dem Archiv. Bei Zugriff aus F&E muss der Runner dir die Karte zeigen.\n\nUm diese Agenda zu stehlen, muss der Runner zusätzlich zu allen anderen Kosten 2 Credits zahlen.",
       "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Delicate graphite and technical pen cross-section on faded tracing paper. Double-exposure, exact engraved shadows and thin leaking watercolour. Dreamlike. A tiny unborn machine curled up asleep in the delicate spiral of a scallop shell. Blue copper umbilical lead, old vellum texture. Mechanical nonhuman form. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
       "artGeneration": {
@@ -7870,7 +7870,7 @@
       "agendaPoints": 2,
       "rezCost": null,
       "trashCost": null,
-      "sourceText": "When you score Breeding Ground, trash all cards installed in or on the fort Breeding Ground was installed in. When Runner accesses Breeding Ground, choose up to two programs for each advancement counter on Breeding Ground; Runner brings those programs into his or her hand.",
+      "sourceText": "When you score Viral Breeding Ground, trash all cards installed in or on the fort where it was installed.\n\nWhen the Runner accesses Viral Breeding Ground, choose up to two programs for each advancement counter on it. The Runner returns those programs to hand.",
       "localizedRulesText": "Wenn du diese Agenda wertest, trashe alle Karten, die in oder an dem Datenfort installiert sind, in dem sie installiert war.\n\nGreift der Runner auf Virus-Brutstätte zu, wähle für jeden Entwicklungsmarker auf ihr bis zu zwei Programme; der Runner nimmt diese Programme auf seine Hand.",
       "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Vintage hard airbrush magazine illustration. Smooth synthetic gradient fields, startling juxtaposition, flat cast shadows, saturated vinyl and razor thin reflected light. An infestation of synthetic glass beetles crossing the surface of an enormous liquid green cell beautifully reflected in obsidian. No human forms. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
       "artGeneration": {
@@ -8084,7 +8084,7 @@
       "agendaPoints": null,
       "rezCost": 0,
       "trashCost": null,
-      "sourceText": "*Trace 1-If trace is successful, do 1 Net damage.\n\nGain [2] when you rez Chihuahua.",
+      "sourceText": "*Trace 1 – If successful, do 1 Net damage.\n\nGain [2] when you rez Chihuahua.",
       "localizedRulesText": "*Trace 1 – Bei Erfolg: Verursache 1 Netzwerkschaden.\n\nBeim Rezzen von Chihuahua erhältst du [2].",
       "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Angular 1990s underground comic. Thick and thin brush ink, merciless caricature, paper white, flat acidic colour, strong foreshortening. An infuriated tiny robotic chihuahua is all teeth, sticking its head out of a huge purple designer handbag. Acid yellow broken pavement. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
       "artGeneration": {
@@ -8570,7 +8570,7 @@
       "agendaPoints": null,
       "rezCost": 4,
       "trashCost": null,
-      "sourceText": "*Trace X - If trace is successful, end the run, and Runner cannot make another run until Runner takes an action to pay [2].\n\nPay X credits, above the rez cost, when you rez Homing Missile. X is Homing Missile's strength and trace limit, and X cannot be greater than 8.",
+      "sourceText": "*Trace X – If successful, end the run. The Runner cannot make another run until the Runner spends an action and pays [2].\n\nWhen you rez Homing Missile, pay X credits in addition to its rez cost. X is its strength and trace limit. X cannot exceed 8.",
       "localizedRulesText": "*Trace X – Beende bei Erfolg den Run. Der Runner kann erst wieder Runs durchführen, nachdem er eine Aktion ausgegeben und [2] bezahlt hat.\n\nBeim Rezzen von Homing Missile zahlst du zusätzlich X Credits. X ist seine Stärke und sein Trace-Limit und höchstens 8.",
       "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Minimal optical video art circa 1994. A single vivid phosphor image, harsh line breakup and analogue feedback in great expanses of black. No room or TV casing. A dazzling incoming white comet follows the exact hairpin turns of a tiny fleeing orange speck through a virtual midnight maze. Blurred luminous tail. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
       "artGeneration": {
@@ -8614,7 +8614,7 @@
       "agendaPoints": null,
       "rezCost": 1,
       "trashCost": null,
-      "sourceText": "For each rezzed piece of ice installed outside Hunting Pack, Hunting Pack has one subroutine as follows: \"*Trace 5-If trace is successful, give Runner a tag.\"",
+      "sourceText": "For each rezzed piece of ice installed outside Hunting Pack, Hunting Pack has the following subroutine: \"*Trace 5 – If successful, give the Runner a tag.\"",
       "localizedRulesText": "Hunting Pack hat je weiter außen installiertem gerezztem ICE an diesem Datenfort eine Subroutine: „*Trace 5 – Gib dem Runner bei Erfolg einen Tag.“",
       "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Expressionist gouache and broken drybrush with gritty scumbles, extreme close perspective, coloured shadows, single hard edge at the point of action. Five lean canine forms rendered almost as one racing shadow through a blue forest of tilted utility poles, a single white quarry ahead. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
       "artGeneration": {
@@ -9645,7 +9645,7 @@
       "rezCost": null,
       "trashCost": null,
       "playCost": 4,
-      "sourceText": "Play only if Runner attempted a run during his or her last turn. Trace 6 — If trace is successful, give Runner one tag for each point by which your trace exceeded his or her link.",
+      "sourceText": "Play only if the Runner attempted a run during their last turn.\n\nTrace 6 – If successful, give the Runner one tag for each point by which your trace exceeded their link.",
       "localizedRulesText": "Spiele diese Karte nur, falls der Runner während seines letzten Zuges einen Run versucht hat.\n\nTrace 6 – Gib dem Runner bei erfolgreichem Trace für jeden Punkt, um den dein Trace seinen Link übersteigt, einen Tag.",
       "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Staged 1990s documentary photograph cut into a graphic collage. Grainy flash, imperfect focus, tilted framing and sharp single-colour printed interruptions. Black and white crowd passing under a station clock, every single face obscured by white paper except one frightened woman circled by stark red. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
       "artGeneration": {
@@ -9723,7 +9723,7 @@
       "rezCost": null,
       "trashCost": null,
       "playCost": 6,
-      "sourceText": "Play only if Runner has attempted a run this game. Trace 3 — If trace is successful, give Runner a tag. Pay [1], in addition to the normal cost, for each point of trace above 0.",
+      "sourceText": "Play only if the Runner has attempted a run this game.\n\nTrace 3 – If successful, give the Runner a tag. Pay [1] in addition to the normal cost for each point of trace above 0.",
       "localizedRulesText": "Spiele diese Karte nur, falls der Runner in diesem Spiel einen Run versucht hat.\n\nTrace 3 – Gib dem Runner bei erfolgreichem Trace einen Tag. Zahle zusätzlich zu den normalen Kosten für jeden Trace-Punkt über 0 weitere [1].",
       "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Bold minimal screenprint. Large shapes, 3 inks, one diagonal cut, no modeling, high contrast, no fine detail, strong use of negative space. Three converging red dog profiles form an arrow tip aimed at a lone gold coat button, black concrete yard. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
       "artGeneration": {
@@ -9762,7 +9762,7 @@
       "rezCost": null,
       "trashCost": null,
       "playCost": 6,
-      "sourceText": "Play only if Runner installed any resources during his or her last turn. Trace 4 — If trace is successful, trash a resource Runner installed during his or her last turn and give Runner a tag.",
+      "sourceText": "Play only if the Runner installed a resource during their last turn.\n\nTrace 4 – If successful, trash a resource the Runner installed during that turn and give the Runner a tag.",
       "localizedRulesText": "Spiele diese Karte nur, falls der Runner während seines letzten Zuges Ressourcen installiert hat.\n\nTrace 4 – Trashe bei erfolgreichem Trace eine Ressource, die der Runner während seines letzten Zuges installiert hat, und gib ihm einen Tag.",
       "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Low-key neo-noir lithograph with ink wash. Chiaroscuro, heavy velvet shadows and shafts of dull light, restraint and unease. A thick-set man in a worn pinstripe suit at a dingy bar. His profile in the smoky mirror has the snout of a mole. Single emerald backlight. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
       "artGeneration": {
@@ -9838,7 +9838,7 @@
       "agendaPoints": null,
       "rezCost": 1,
       "trashCost": 3,
-      "sourceText": "You may advance Cybertech Think Tank before and after you rez it.\nCybertech Think Tank advancement counter: Increase by 1 the meat damage dealt by another source.",
+      "sourceText": "You may advance Cybertech Think Tank before and after you rez it.\n\nRemove an advancement counter from Cybertech Think Tank: Increase the meat damage dealt by another source by 1.",
       "localizedRulesText": "Du darfst Cybertech Think Tank vor und nach dem Rezzen entwickeln.\n\nEntferne einen Entwicklungsmarker von Cybertech Think Tank: Erhöhe den von einer anderen Quelle verursachten Fleischschaden um 1.",
       "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Hand-painted narrative realism on board. Small observed human details, strange light on skin, rubbed oil paint, crisp foreground, muted distance. No modern concept art. Senior engineers in blue jumpsuits float in individual transparent ergonomic bubbles around a glowing pink aquarium of memory chips. Wide cold research hall. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
       "artGeneration": {
@@ -9876,7 +9876,7 @@
       "agendaPoints": null,
       "rezCost": 0,
       "trashCost": 4,
-      "sourceText": "You may rez Department of Misinformation when Runner attempts to expose a card.\n[1]: Prevent a card from being exposed.",
+      "sourceText": "You may rez Department of Misinformation when the Runner attempts to expose a card.\n\n[1]: Prevent a card from being exposed.",
       "localizedRulesText": "Du darfst Department of Misinformation rezzen, wenn der Runner versucht, eine Karte aufzudecken.\n\n[1]: Verhindere, dass eine Karte aufgedeckt wird.",
       "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. High contrast photocopy collage, rough toner, one vivid spot ink, severe cutouts, tactile edges, one huge abstract shape and real empty space. Identical official faces pasted on rotated and interchanged newspaper torsos. Two screaming directions of vermilion arrows. Black on pale blue. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
       "artGeneration": {
@@ -9990,7 +9990,7 @@
       "agendaPoints": null,
       "rezCost": 2,
       "trashCost": 2,
-      "sourceText": "You may advance Government Contract before and after you rez it.\nGovernment Contract advancement counter: Gain [3]. Use these bits only to pay for installing or rezzing cards. When the turn ends, return to the bank any of the [3] you did not spend.",
+      "sourceText": "You may advance Government Contract before and after you rez it.\n\nRemove an advancement counter from Government Contract: Gain [3]. Use these credits only to install or rez cards. At the end of the turn, return any of the [3] you did not spend to the bank.",
       "localizedRulesText": "Du darfst Government Contract vor und nach dem Rezzen entwickeln.\n\nEntferne einen Entwicklungsmarker von Government Contract: Erhalte [3]. Verwende diese Credits nur zum Installieren oder Rezzen von Karten. Gib am Zugende alle nicht ausgegebenen [3] an die Bank zurück.",
       "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Low-key neo-noir lithograph with ink wash. Chiaroscuro, heavy velvet shadows and shafts of dull light, restraint and unease. A wax seal is pressed by a large ministerial ring into a fat portfolio on the steps of a pillared hall. Deep blue suits out of focus, burnt orange seal. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
       "artGeneration": {
@@ -10066,7 +10066,7 @@
       "agendaPoints": null,
       "rezCost": 0,
       "trashCost": 4,
-      "sourceText": "You may advance LDL Traffic Analyzers before and after you rez it.\nYou may rez LDL Traffic Analyzers during a trace attempt.\nLDL Traffic Analyzers advancement counter: Gain [5]. Use this ability only during a trace attempt. When the trace attempt ends, return to the bank any of the [5] you did not spend.",
+      "sourceText": "You may advance LDL Traffic Analyzers before and after you rez it. You may rez it during a trace attempt.\n\nRemove an advancement counter from LDL Traffic Analyzers: Gain [5]. Use only during a trace attempt. When it ends, return any of the [5] you did not spend to the bank.",
       "localizedRulesText": "Du darfst LDL Traffic Analyzers vor und nach dem Rezzen entwickeln sowie während eines Trace-Versuchs rezzen.\n\nEntferne einen Entwicklungsmarker von LDL Traffic Analyzers: Erhalte [5]. Nur während eines Trace-Versuchs. Gib bei dessen Ende alle nicht ausgegebenen [5] an die Bank zurück.",
       "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Experimental retro computer print. Radial tessellation, wireframe and dithered gradients, flat graphic geometry and mathematical rhythms. Stark, artificial, no paint. Bright fibres feeding into one mathematical iris above a tiny nocturnal street grid. Isometric amber pixels and peacock blue ring. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
       "artGeneration": {
@@ -10256,7 +10256,7 @@
       "agendaPoints": null,
       "rezCost": 4,
       "trashCost": 0,
-      "sourceText": "At the start of a run on this fort, Runner announces how many bits they will spend during that run and cannot spend more. After the run, Runner loses any unspent portion of that amount. You may rez Obfuscated Fortress at the start of a run on this fort.",
+      "sourceText": "At the start of a run on this fort, the Runner announces how many credits they will spend during the run. They cannot spend more. After the run, they lose any unspent portion of that amount.\n\nYou may rez Obfuscated Fortress at the start of a run on this fort.",
       "localizedRulesText": "Zu Runbeginn auf diesen Datenfort muss der Runner ansagen, wie viele Credits er im Run ausgeben wird. Mehr darf er nicht ausgeben; die Differenz verliert er nach dem Run.\n\nDu darfst Verschleierte Festung zu diesem Zeitpunkt rezzen.",
       "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Minimal optical video art circa 1994. A single vivid phosphor image, harsh line breakup and analogue feedback in great expanses of black. No room or TV casing. A fractured cyan castle distorted into a perfectly opaque curtain of black and white vertical video lines. One scarlet window. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
       "artGeneration": {
@@ -10370,7 +10370,7 @@
       "agendaPoints": null,
       "rezCost": 2,
       "trashCost": 0,
-      "sourceText": "Install Pavit only in a subsidiary data fort. When you rez Pavit, uninstall all cards installed in this fort and store them in HQ. Install an equal number of cards from HQ in this fort. Rez Pavit only when Runner has passed the last piece of ice on this fort.",
+      "sourceText": "Install Pavit Bharat only in a subsidiary data fort. Rez it only when the Runner has passed the last piece of ice on this fort.\n\nWhen you rez Pavit Bharat, return all cards installed in this fort to HQ. Install the same number of cards from HQ in this fort.",
       "localizedRulesText": "Installiere Pavit Bharat nur in einem Neben-Datenfort. Rezze ihn nur, wenn der Runner das letzte ICE an diesem Datenfort passiert.\n\nWenn du Pavit Bharat rezzst, nimm alle in diesem Datenfort installierten Karten ins HQ. Installiere gleich viele Karten aus dem HQ in diesem Datenfort.",
       "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Mechanical surrealism. Meticulous 1990s painted paperback illustration, tangible late-20th century plastics and dull worn metal, strange ambient colour, off-kilter perspective. Pavit Bharat, middle aged South Asian systems engineer in a dark jacket with carefully trimmed beard measuring a data fort component with gold callipers. Hazy blue workshop. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
       "artGeneration": {
@@ -10560,7 +10560,7 @@
       "agendaPoints": null,
       "rezCost": 3,
       "trashCost": 0,
-      "sourceText": "Rez Siren when you install it. Install Siren only if you can pay to rez it. [1]: Runner must make a run on the fort Siren is installed in, if possible, instead of on the fort he or she was originally going to make a run on. Use this ability only at the start of a run.",
+      "sourceText": "Rez Siren when you install it. Install Siren only if you can pay to rez it.\n\n[1]: If possible, the Runner must run the fort where Siren is installed instead of the fort originally chosen. Use only at the start of a run.",
       "localizedRulesText": "Rezze Siren beim Installieren. Installiere Siren nur, wenn du das Rezzen bezahlen kannst.\n\n[1]: Der Runner muss seinen Run, falls möglich, auf das Datenfort mit Siren statt auf das ursprünglich gewählte Fort durchführen. Nur zu Beginn eines Runs.",
       "artPrompt": "Original borderless image for a fictional 1996 Netrunner-era cyberpunk trading card, NETGRID. Vintage hard airbrush magazine illustration. Smooth synthetic gradient fields, startling juxtaposition, flat cast shadows, saturated vinyl and razor thin reflected light. Head of a silver woman growing out of an ivory gramophone horn, singing copper ribbons of light into an empty green sea. Dreamlike side view. Wide landscape 16:9 horizontal. Later cropped on both sides for a card. Cluster essential features completely in central 58 percent of width, BELOW upper 28%, centred at 60% height. Leave breathing room even above heads. Outer parts may bleed. A single clear idea, unmistakable even very small. Surroundings extend naturally to all edges, including top. No type, numbers, labels, logos, brands, signatures, modern devices, HUD, card frames or existing characters. No glossy game concept art.",
       "artGeneration": {
