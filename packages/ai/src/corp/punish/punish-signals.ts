@@ -25,6 +25,7 @@ import {
   compactCampaignId,
   compareCampaignIdentities,
 } from "../../plans/compact-plan-identity";
+import type { CorpDefenseSignal } from "../../plans/corp-defense-contracts";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import { corpReservedScoreServerIds } from "../../runtime/corp-scoreline/score-hand-support";
 import { immediateCorpLiquidCreditGain } from "../economy/economy-routes";
@@ -78,6 +79,7 @@ export function punishSignals(
   previous: ResidentPlanPortfolio | undefined,
   scoreProjects: readonly CorpScoreProjectSignal[],
   observe?: import("../../plans/corp-decision-observation").CorpOwnerObservation[],
+  defenseNeeds: readonly CorpDefenseSignal[] = [],
 ): CorpPunishCampaignSignal[] {
   const recallChoice = runnerStackRecallChoiceSignal(input);
   if (recallChoice) return [recallChoice];
@@ -106,6 +108,7 @@ export function punishSignals(
       candidates,
       scorelineFeasibility,
       corpReservedScoreServerIds(input, scoreProjects),
+      defenseNeeds,
     ).filter(
       (signal) =>
         signal.phase !== "prepare" ||
@@ -804,6 +807,7 @@ function preparationAndResourceTrashSignals(
   candidates: readonly ActionSemanticCandidate[],
   scorelineFeasibility: CorpScorelineFeasibility | undefined,
   reservedScoreServerIds: ReadonlySet<string>,
+  defenseNeeds: readonly CorpDefenseSignal[],
 ): CorpPunishCampaignSignal[] {
   const runnerTagged = input.playerView.opponent.tags > 0;
   const visibleTagSource = [...visibleOwnDefinitionIds(input)].some(
@@ -828,7 +832,12 @@ function preparationAndResourceTrashSignals(
     if (fortLastIceLoop) return [fortLastIceLoop];
     const fortTrashProtection = fortTrashProtectionSignal(input, candidate, legalAction);
     if (fortTrashProtection) return [fortTrashProtection];
-    const rdExchange = encounterRdExchangeSignal(input, candidate, legalAction);
+    const rdExchange = encounterRdExchangeSignal(
+      input,
+      candidate,
+      legalAction,
+      defenseNeeds,
+    );
     if (rdExchange) return [rdExchange];
     const cyberPsychosis = runnerCyberPsychosisPressureSignal(input, candidate, legalAction);
     if (cyberPsychosis) return [cyberPsychosis];

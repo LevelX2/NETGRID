@@ -696,6 +696,7 @@ export function genericDefensePhase(
     value === "resolve_hardware_trash" ||
     value === "resolve_subroutine_mode" ||
     value === "resolve_paid_break_countertrace" ||
+    value === "resolve_aardvark_interception" ||
     value === "resolve_runner_bad_publicity" ||
     value === "resolve_ice_protection_or_recovery" ||
     value === "recover_defense_card_from_archives" ||
@@ -1626,6 +1627,23 @@ function validDefenseChoiceResolution(
         knownNonNegativeInteger(r.sourceStateVersion) &&
         Array.isArray(signal.actionIds) &&
         signal.actionIds.length === 1
+      );
+    }
+    case "resolve_aardvark_interception": {
+      const r = defenseRecord(resolution);
+      return (
+        !!r &&
+        r.kind === "aardvark_interception" &&
+        hasOnlyKeys(r, new Set([
+          "kind", "choiceId", "sourceStateVersion", "runId", "sourceId",
+          "breakerId", "iceId", "rezCredits", "selectedOptionId",
+        ])) &&
+        [r.choiceId, r.sourceId, r.breakerId, r.iceId].every(nonEmptyString) &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
+        knownNonNegativeInteger(r.rezCredits) &&
+        isRunId(r.runId) &&
+        (r.selectedOptionId === "rez_trash_worm" || r.selectedOptionId === "decline") &&
+        Array.isArray(signal.actionIds) && signal.actionIds.length === 1
       );
     }
     case "resolve_paid_break_countertrace": {

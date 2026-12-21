@@ -66,7 +66,26 @@ export type CardToGripSearchFilter =
   | "faceup_program"
   | "any_card";
 
+/** Corp-private, current native price and immediate interruption comparison. */
+export type CorpAardvarkInterceptionQuote = {
+  choiceId: string;
+  actionId: string;
+  stateVersion: number;
+  runId: import("./identifiers").RunId;
+  serverId: Exclude<ServerId, "new_remote">;
+  sourceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  breakerId: CardInstanceId;
+  breakerDefinitionId: CardDefinitionId;
+  iceId: CardInstanceId;
+  rezCredits: number;
+  payableWithCredits: boolean;
+  /** A currently available ETR break is prevented, not a future run prediction. */
+  interruptsStopBreak: boolean;
+};
+
 export type VisibleChoiceOption = ChoiceOption & {
+  corpAardvarkInterceptionQuote?: CorpAardvarkInterceptionQuote;
   runnerRunPaymentQuote?: RunnerRunPaymentQuote;
   corpRunStartOptionQuote?: CorpRunStartOptionQuote;
   runnerPreventionQuote?: RunnerPreventionOptionQuote;

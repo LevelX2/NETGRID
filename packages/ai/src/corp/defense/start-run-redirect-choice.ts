@@ -1,4 +1,5 @@
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { assessRunStartMovement } from "./run-start-movement-assessment";
 import { assessRunStartStateCost } from "./run-start-state-cost-assessment";
 import {
@@ -72,6 +73,39 @@ function quotedDestination(input: AiDecisionInput, option: Option) {
   };
 }
 
+function quotedSpendCap(input: AiDecisionInput, option: Option) {
+  const instanceId = option.value;
+  if (typeof instanceId !== "string") return undefined;
+  const needsRez = option.id === `obfuscated_rez_${instanceId}`;
+  if (!needsRez && option.id !== `obfuscated_${instanceId}`) return undefined;
+  const fort = input.playerView.servers.find(
+    (server) => server.id === input.playerView.run?.attackedServerId,
+  );
+  const source = [...visibleInstalledRoot(fort), ...(fort?.ice ?? [])].find(
+    (card) => card.instanceId === instanceId,
+  );
+  const cost = option.metadata?.creditCost;
+  if (
+    !source?.known ||
+    source.definitionId === undefined ||
+    source.owner !== "corp" ||
+    source.controller !== "corp" ||
+    source.rezzed !== !needsRez ||
+    option.card?.instanceId !== source.instanceId ||
+    option.card.definitionId !== source.definitionId ||
+    planningCardByDefinitionId(source.definitionId)?.engine.corpUtility
+      ?.kind !== "fort_start_runner_spend_cap" ||
+    typeof cost !== "number" ||
+    !Number.isSafeInteger(cost) ||
+    cost < 0 ||
+    (needsRez ? cost > input.playerView.own.credits : cost !== 0) ||
+    option.selectable === false
+  ) {
+    return undefined;
+  }
+  return { sourceDefinitionId: source.definitionId, needsRez };
+}
+
 export function corpStartRunRedirectDefenseChoiceSignal(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
@@ -124,8 +158,21 @@ export function corpStartRunRedirectDefenseChoiceSignal(
   let iceMove: CorpRunStartIceMoveTarget | undefined;
   let iceStrength: CorpRunStartIceStrengthTarget | undefined;
   const sources = new Set<number>();
+  let spendCapEvidence: string | undefined;
   for (const option of choice.options) {
     if (option.id === "pass") continue;
+    if (option.id.startsWith("obfuscated_")) {
+      const quote = quotedSpendCap(input, option);
+      if (!quote) return undefined;
+      sources.add(quote.sourceDefinitionId);
+      // The Runner chooses the declaration after the Corp decision. No
+      // current quote proves that paying to rez changes the access result.
+      // An already rezzed source opens its mandatory declaration on pass.
+      if (quote.needsRez)
+        spendCapEvidence = "start_run_paid_spend_cap_value_unknown";
+      else spendCapEvidence ??= "start_run_spend_cap_already_active";
+      continue;
+    }
     if (option.metadata?.optionKind === runStartIceStrengthKind) {
       const boost = currentRunStartIceStrengthTarget(
         input.playerView.servers,
@@ -198,7 +245,10 @@ export function corpStartRunRedirectDefenseChoiceSignal(
     actionIds: [action.actionId],
     urgent: true,
     value: 1000 + bestGain,
-    evidenceCode: "start_run_redirect_owned_by_corp_defend_servers",
+    evidenceCode:
+      selectedOptionId === pass[0]!.id && spendCapEvidence
+        ? spendCapEvidence
+        : "start_run_redirect_owned_by_corp_defend_servers",
     choiceResolution: iceStrength
       ? {
           kind: "start_run_ice_strength",

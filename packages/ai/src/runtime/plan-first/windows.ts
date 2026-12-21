@@ -1,6 +1,7 @@
 import { fortCapacityCleanupSource } from "../../corp/hand-management/fort-capacity-cleanup";
 import { mandatoryRunOnlyAction } from "../../runner/run-window/mandatory-run-only-action";
 import { aubreyRunPairWindow } from "../../runner/run-window/aubrey-run-pair";
+import { failedMultiServerSequenceWindow } from "../../runner/run-window/multi-server-sequence-failure";
 import { selectiveVirusStartAction } from "../../corp/defense/selective-virus-removal";
 import { isCorpIceProtectionOrRecoveryChoice } from "../../corp/defense/installed-ice-trash-protection";
 import { PAID_BREAK_COUNTERTRACE_SOURCE } from "@netgrid/shared";
@@ -48,6 +49,8 @@ export function resolveEngineWindow(
   if (automaticRunIncomeFacts(context.input)) return undefined;
   const endRunPair = aubreyRunPairWindow(context);
   if (endRunPair) return endRunPair;
+  const failedSequence = failedMultiServerSequenceWindow(context.input);
+  if (failedSequence) return failedSequence;
   const startVirusDecision = selectiveVirusStartAction(context.input);
   if (startVirusDecision)
     return {
@@ -86,8 +89,9 @@ export function resolveEngineWindow(
   )
     return undefined;
   if (
-    context.input.playerView.pendingChoice?.source ===
-    PAID_BREAK_COUNTERTRACE_SOURCE
+    protectionChoice?.source === PAID_BREAK_COUNTERTRACE_SOURCE ||
+    (context.input.side === "corp" &&
+      protectionChoice?.source.startsWith("v199.aardvark:"))
   )
     return undefined;
   if (

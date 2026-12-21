@@ -27,6 +27,7 @@ import { actionMatchesCurrentDecision } from "../../actions/current-legal-action
 import { currentRunnerPrepaidRunQuote } from "../../actions/runner-prepaid-run-facts";
 import { originalPaymentSelectionReachesWindow } from "./run-window-cost-offers";
 import type { RunnerRunWindowSignal } from "../../plans/runner-tactical-plan-contracts";
+import type { EconomyState } from "../economy/economy-types";
 import { rebindMaintenancePreventionAfterPaymentSupport } from "./maintenance-prevention-choice";
 
 export { resolvePlanBoundRunnerCostPenaltyContinuation } from "./run-window-cost-offers";
@@ -129,6 +130,7 @@ export function reconcileSelectedRunnerCostPenaltySupportOrigin(
         previous,
         pending,
       );
+      preserveBoundEconomyFundingChild(result.portfolio, previous, pending);
       result.portfolio.stateVersion = input.playerView.stateVersion;
       result.portfolio.pendingRunnerCostPenaltySupportOrigin = {
         ...structuredClone(pending),
@@ -610,6 +612,7 @@ export function reconcileSelectedRunnerCostPenaltySupportOrigin(
       previous,
       pending,
     );
+    preserveBoundEconomyFundingChild(result.portfolio, previous, pending);
     result.portfolio.pendingRunnerCostPenaltySupportOrigin = {
       ...structuredClone(pending),
       windowId: supportWindowId,
@@ -664,6 +667,68 @@ export function reconcileSelectedRunnerCostPenaltySupportOrigin(
     return;
   }
   delete result.portfolio.pendingRunnerCostPenaltySupportOrigin;
+}
+
+/** An optional source may pay while the original Economy child is suspended.
+ * Preserve only the previously selected child of the same run or development plan;
+ * rediscovery during the exclusive window may not independently recreate it. */
+function preserveBoundEconomyFundingChild(
+  portfolio: ResidentPlanPortfolio,
+  previous: ResidentPlanPortfolio | undefined,
+  pending: NonNullable<
+    ResidentPlanPortfolio["pendingRunnerCostPenaltySupportOrigin"]
+  >,
+): void {
+  if (
+    !previous ||
+    portfolio.instances.some((p) => p.instanceId === pending.executorInstanceId)
+  )
+    return;
+  const executor = previous.instances.find(
+    (p) => p.instanceId === pending.executorInstanceId,
+  );
+  const priorRoot = previous.instances.find(
+    (p) => p.instanceId === pending.rootPlanInstanceId,
+  );
+  const retainedRoot = portfolio.instances.find(
+    (p) => p.instanceId === pending.rootPlanInstanceId,
+  );
+  const state = executor?.moduleState as EconomyState | undefined;
+  const need = state?.kind === "economy" ? state.need : undefined;
+  const driverKind =
+    priorRoot?.moduleId === "runner.contest_remote"
+      ? "contest"
+      : priorRoot?.moduleId === "runner.pressure_central"
+        ? "run"
+        : priorRoot?.moduleId === "runner.develop_board_and_hand"
+          ? "development"
+          : undefined;
+  if (
+    !executor ||
+    executor.side !== "runner" ||
+    executor.moduleId !== "runner.economy" ||
+    (executor.executionState !== "executor" &&
+      executor.executionState !== "preempted") ||
+    executor.parentInstanceId !== pending.rootPlanInstanceId ||
+    !priorRoot ||
+    priorRoot.side !== "runner" ||
+    driverKind === undefined ||
+    retainedRoot?.moduleId !== priorRoot.moduleId ||
+    retainedRoot.side !== "runner" ||
+    need?.kind !== "parent_plan_support" ||
+    need.driver.kind !== driverKind ||
+    need.parentPlanInstanceId !== priorRoot.instanceId ||
+    executor.parentNeedId !== need.needId ||
+    pending.sourceStepId !== `${executor.instanceId}:fund:${need.needId}` ||
+    !need.routeActionIds.includes(pending.originalActionId) ||
+    need.revalidation.stateVersion !== pending.selectedAtStateVersion
+  )
+    return;
+  portfolio.instances.push({
+    ...structuredClone(executor),
+    executionState: "preempted",
+    portfolioRole: "background",
+  });
 }
 
 function preserveSelectedRunnerTargetedPreparationAcrossPaymentStep(

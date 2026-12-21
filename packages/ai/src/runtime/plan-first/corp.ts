@@ -726,6 +726,7 @@ function buildCorpDomain(
       previous,
       scoreProjects,
       strategy?.ownerDecisions,
+      defenseNeeds,
     ),
     (signal) => signal.campaignId,
   );
