@@ -3073,8 +3073,10 @@ function GamePage({
       void refreshOpenLanMatches();
     },
   } satisfies ComponentProps<typeof RecentGamesPanel>;
+  const publicReporting = accountSession.accessPolicy?.issueReportingEnabled === true;
+  const privateDiagnostics = accountSession.accessPolicy?.privateDiagnosticReportingEnabled === true;
   const reportCsrf =
-    accountSession.accessPolicy?.issueReportingEnabled && accountSession.account
+    (publicReporting || privateDiagnostics) && accountSession.account
       ? accountSession.csrfToken
       : undefined;
   const optionsPanelProps = {
@@ -3186,6 +3188,8 @@ function GamePage({
     return provideBoardLayout(
       <StartScreen
         reportCsrf={reportCsrf}
+        publicReporting={publicReporting}
+        privateDiagnostics={privateDiagnostics}
         backgroundStyle={backgroundStyle}
         practiceStatus={practiceStatus}
         entryTab={entryTab}
@@ -3719,10 +3723,23 @@ function GamePage({
             <ActiveMatchTopbar
               reportOptions={{
                 csrf: reportCsrf,
+                publicReporting,
+                privateDiagnostics,
                 match: {
                   matchVersion: payload.matchVersion,
                   stateVersion: payload.playerView.stateVersion,
                 },
+                ...(privateDiagnostics &&
+                session?.matchId === payload.matchId &&
+                session.side === payload.side
+                  ? {
+                      diagnosticSeat: {
+                        matchId: payload.matchId,
+                        side: payload.side,
+                        seatToken: session.sessionToken,
+                      },
+                    }
+                  : {}),
               }}
               hidden={topbarHidden}
               practiceStatus={practiceStatus}

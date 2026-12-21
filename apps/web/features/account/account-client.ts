@@ -35,6 +35,7 @@ export type AccountAccessPolicy = {
   publicOverviewEnabled?: boolean;
   webUpdatesEnabled?: boolean;
   issueReportingEnabled?: boolean;
+  privateDiagnosticReportingEnabled?: boolean;
   invitationMailEnabled?: boolean;
   accountEmailMode?: "off" | "optional" | "required";
   mode: AccountAccessMode;

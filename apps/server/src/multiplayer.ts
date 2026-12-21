@@ -10,6 +10,11 @@ import {
 import { seriesDecisionFor } from "./series-result";
 import { historicalActorView } from "./historical-actor-view";
 import {
+  PrivateDiagnosticCaptureStore,
+  type DiagnosticCapturedPosition,
+} from "./private-diagnostic-capture";
+import { createIssueReference, isIssueReference, type IssueReference } from "./issue-reporter";
+import {
   DEFAULT_RULES_FORMAT,
   MATCH_RANDOM_ALGORITHM,
   RULES_FORMAT_REVISION,
@@ -1294,7 +1299,15 @@ export class InMemoryMatchStorage implements MultiplayerStorage {
   }
 }
 
+type PrivateDiagnosticSeat = {
+  matchId: string;
+  side: Side;
+  sessionToken: string;
+  resolveAccountSlot?: () => Promise<SeriesPlayerSlot | undefined>;
+};
+
 export class MultiplayerService {
+  private readonly diagnosticCaptures = new PrivateDiagnosticCaptureStore();
   private readonly updateAdmission = new UpdateAdmission();
   private readonly locks = new Map<string, Promise<void>>();
   // Socket presence belongs to this process. Persist only the joint deadline.
@@ -4727,12 +4740,15 @@ export class MultiplayerService {
         await this.persistAction(record);
         return {
           ok: false,
-          error: safeError(
-            "ai_decision_action_not_legal",
-            "Die KI wählte keine aktuell legale Aktion.",
-            record.gameState,
-            input.side,
-          ),
+          error: {
+            ...safeError(
+              "ai_decision_action_not_legal",
+              "Die KI wählte keine aktuell legale Aktion.",
+              record.gameState,
+              input.side,
+            ),
+            ...(aiStepResult.diagnosticCode ? { diagnosticCode: aiStepResult.diagnosticCode } : {}),
+          },
           payload: this.payloadFor(record, input.side),
         };
       }
@@ -6253,6 +6269,103 @@ export class MultiplayerService {
     return this.storage.maintenanceMatchAnalysis?.(matchId, filters);
   }
 
+  /**
+   * Freeze a dialog position without advancing the engine, match or clock. Only
+   * the reporting handler may consume the returned private evidence.
+   */
+  async preparePrivateDiagnosticCapture(input: PrivateDiagnosticSeat & {
+    stateVersion: number;
+    matchVersion: number;
+    incidentReference?: IssueReference;
+  }) {
+    return this.withMatchLock(input.matchId, async () => {
+      const record = await this.storage.load(input.matchId);
+      if (!record?.gameState || record.match.matchVersion !== input.matchVersion ||
+        record.gameState.stateVersion !== input.stateVersion) return undefined;
+      const slot = await this.privateDiagnosticSeatSlot(record, input);
+      if (!slot) return undefined;
+      const forSlot = (capture: ReturnType<PrivateDiagnosticCaptureStore["capture"]>) =>
+        capture && { ...capture, slot };
+      if (input.incidentReference) {
+        const captured = this.diagnosticCaptures.withRetainedInitial(record, input.incidentReference);
+        if (captured) return forSlot(captured);
+      }
+      const historicalFailure = record.aiDecisionTraces?.slice().reverse().find((trace) =>
+        trace.schemaVersion === "ai-decision-failure-attempt-v1" &&
+        trace.stateVersion === record.gameState.stateVersion &&
+        trace.eventId === record.eventLog.at(-1)?.eventId &&
+        (!input.incidentReference || trace.traceJson.incidentReference === input.incidentReference));
+      const referenceValue = historicalFailure?.traceJson.incidentReference;
+      if (isIssueReference(referenceValue)) {
+        const previous = this.diagnosticCaptures.withRetainedInitial(record, referenceValue);
+        if (previous) return forSlot(previous);
+      }
+      const immediateFailure =
+        historicalFailure?.matchVersion === record.match.matchVersion ? historicalFailure : undefined;
+      // Generation/version must be exact for a recovery based only on disk.
+      // An existing in-process incident can survive harmless reconnects because
+      // the reference is still bound to the exact original event prefix.
+      if (input.incidentReference && !immediateFailure) return undefined;
+      const engineEvidence = recordValue(recordValue(immediateFailure?.traceJson.historicalAudit)?.engineEvidence);
+      const verifiedFailure =
+        engineEvidence?.stateHash === hashState(record.gameState) ? immediateFailure : undefined;
+      if (input.incidentReference && !verifiedFailure) return undefined;
+      const capturedReference = verifiedFailure && isIssueReference(referenceValue) ? referenceValue : undefined;
+      const errorClass = recordValue(verifiedFailure?.traceJson.attempt)?.phase === "apply"
+        ? (verifiedFailure?.traceJson.privateDiagnosticErrorClass === "ai_decision_action_not_legal"
+          ? "ai_decision_action_not_legal" : "ai_engine_action_rejected")
+        : verifiedFailure ? "ai_decision_failed" : undefined;
+      return forSlot(this.diagnosticCaptures.capture(
+        record, input.side, verifiedFailure?.createdAt ?? this.now(),
+        capturedReference, verifiedFailure, errorClass,
+      ));
+    });
+  }
+
+  async revalidatePrivateDiagnosticCapture(
+    input: PrivateDiagnosticSeat & { reference: IssueReference },
+    onValidated?: (capture: DiagnosticCapturedPosition & { slot: SeriesPlayerSlot }) => void,
+  ) {
+    return this.withMatchLock(input.matchId, async () => {
+      const record = await this.storage.load(input.matchId, { includeStateSnapshots: false });
+      if (!record?.gameState) return undefined;
+      const slot = await this.privateDiagnosticSeatSlot(record, input);
+      if (!slot) return undefined;
+      const captured = this.diagnosticCaptures.byReference(record, input.reference);
+      if (!captured) return undefined;
+      const result = { ...captured, slot };
+      // Begin an already authorised handoff before a queued game mutation can
+      // invalidate the capture; the network/storage promise is not awaited here.
+      onValidated?.(result);
+      return result;
+    });
+  }
+
+  /** Public allowlist only; never return the private capture at the reporter callsite. */
+  privateDiagnosticFailureContext(matchId: string, diagnosticCode?: string) {
+    if (!diagnosticCode) return undefined;
+    const captured = this.diagnosticCaptures.failureReference(matchId, diagnosticCode);
+    if (!captured) return undefined;
+    const { reference, capturedAt, mode, side, turn, phase, stateVersion, matchVersion, lastPublicAction, errorClass } = captured;
+    return {
+      reference,
+      facts: {
+        occurredAt: capturedAt,
+        mode, side, phase, stateVersion, matchVersion,
+        ...(turn === undefined ? {} : { turn }),
+        ...(lastPublicAction ? { lastPublicAction } : {}),
+        ...(errorClass ? { errorClass } : {}),
+      },
+    };
+  }
+
+  private async privateDiagnosticSeatSlot(record: StoredMatch, input: PrivateDiagnosticSeat) {
+    const session = this.authenticate(record, input.side, input.sessionToken);
+    if (!session || this.isAiSide(record, input.side)) return undefined;
+    const slot = playerSlotForSession(record, session);
+    return !input.resolveAccountSlot || await input.resolveAccountSlot() === slot ? slot : undefined;
+  }
+
   async storageMaintenancePrivateReplayProof(matchId: string) {
     return this.withMatchLock(matchId, async () => {
       const record = await this.storage.load(matchId);
@@ -6686,6 +6799,7 @@ export class MultiplayerService {
   }
 
   closeStorage(): void {
+    this.diagnosticCaptures.clear();
     this.aiDecisionWorkers?.close();
     for (const matchId of this.aiRuntimeMatchIds)
       this.releaseAiRuntimeFor(matchId);
@@ -6805,6 +6919,7 @@ export class MultiplayerService {
       (event) => event.stateVersionAfter <= snapshot.stateVersion,
     );
     advanceCardOrders(record, snapshot.gameState);
+    this.diagnosticCaptures.clearMatch(record.match.matchId);
     record.gameState = { ...clone(snapshot.gameState), eventLog };
     // A rewind deliberately invalidates the state-bound plan authority. A
     // later decision may rebuild it, but must never reuse a future portfolio.
@@ -7868,8 +7983,16 @@ export class MultiplayerService {
       decision.selectionKind !== "engine_randomized_turn_plan_selection" &&
       decision.selectionKind !== "engine_randomized_trace_bid_selection" &&
       !directLegalAction
-    )
-      return { ok: false, code: "ai_decision_action_not_legal" };
+    ) {
+      const diagnosticCode = this.captureAiDecisionFailureAttempt(
+        record, state, side, legalActions, decisionInput, "apply",
+        { code: "ai_decision_action_not_legal" }, { decision },
+      );
+      return {
+        ok: false, code: "ai_decision_action_not_legal",
+        ...(diagnosticCode ? { diagnosticCode } : {}),
+      };
+    }
     const snapshot = this.snapshotFor(
       record.match.matchId,
       state,
@@ -8060,6 +8183,12 @@ export class MultiplayerService {
         anchorEvent.eventId,
         record.publicHistoryPrefix?.chronicle,
       ) ?? 1;
+    const privateDebug = privateFailureDecisionDebug(decision);
+    const incidentReference = createIssueReference();
+    const errorClass = phase === "apply"
+      ? (recordValue(error)?.code === "ai_decision_action_not_legal"
+        ? "ai_decision_action_not_legal" : "ai_engine_action_rejected")
+      : "ai_decision_failed";
     const trace: AiDecisionTraceRecord = {
       matchId: record.match.matchId,
       eventId: anchorEvent.eventId,
@@ -8078,6 +8207,9 @@ export class MultiplayerService {
       schemaVersion: "ai-decision-failure-attempt-v1",
       traceJson: {
         schemaVersion: "ai-decision-failure-attempt-v1",
+        incidentReference,
+        privateDiagnosticErrorClass: errorClass,
+        ...(privateDebug ? { privateDiagnosticDecision: privateDebug } : {}),
         attempt: {
           outcome: "failed",
           phase,
@@ -8143,6 +8275,7 @@ export class MultiplayerService {
     traces.push(trace);
     record.aiDecisionTraces = traces;
     record.stateSnapshots.push(snapshot);
+    this.diagnosticCaptures.capture(record, side, createdAt, incidentReference, trace, errorClass);
     return diagnosticCode;
   }
 
@@ -9387,6 +9520,23 @@ function nextAiDecisionIndex(record: StoredMatch): number {
     Math.max(0, traceCount - baseline.loadedAiDecisionTraceCount) +
     1
   );
+}
+
+function privateFailureDecisionDebug(decision: AiDecision | undefined): Record<string, unknown> | undefined {
+  try {
+    const debug = decision?.decisionDebug && sanitizeAiDecisionDebug(decision.decisionDebug);
+    if (!debug) return undefined;
+    const projected = Object.fromEntries(
+      (["schemaVersion", "planId", "planKind", "planFirstDecision", "decisionChain",
+        "rankedAlternatives", "actionAlternatives", "score", "confidence", "scoreBreakdown"] as const)
+        .filter((name) => debug[name] !== undefined)
+        .map((name) => [name, debug[name]]),
+    );
+    return Buffer.byteLength(JSON.stringify(projected)) <= 64 * 1024 ? projected : undefined;
+  } catch {
+    // At an existing failure, optional debug must never introduce a new one.
+    return undefined;
+  }
 }
 
 function structuredAiDecisionFailure(error: unknown): Record<string, unknown> {

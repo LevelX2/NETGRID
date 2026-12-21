@@ -517,3 +517,13 @@ enthält. Der Exporter verlangt dafür die serverseitige Validierung
 ## Öffentliche Selbsthoster-Perspektive
 
 ARC-001 ist die Sicherheitsgrundlage, aber keine vollständige öffentliche Distribution. Vor einer allgemeinen Veröffentlichung bleiben eigene Gates für Installation/Updates, Secret-Erzeugung, Zertifikatsautomatisierung, Backup/Restore, Benutzerkonten, Missbrauchsschutz, Datenschutz, Moderation und Support erforderlich. Die Game Plane darf öffentlich erreichbar sein; die Control Plane bleibt betreibergebunden und separat abgesichert.
+
+### Private Diagnoseberichte
+
+Der [freiwillige Diagnoseweg](private-diagnostic-reports.md) ist nicht der
+Wartungszugang und wird nicht über dessen öffentlich erreichbare Endpunkte
+eingehängt. Ein Fremdserver erhält weder Wartungs- noch GitHub-Rechte.
+Für Analysen wird nur der ausdrücklich freigegebene, versionierte
+Diagnoseumschlag lokal importiert. Spieleransichten, Replay-Datenbanken und
+privilegierte Wartungsausgaben werden durch den Diagnose-API-Pfad nicht
+zum Download angeboten.
