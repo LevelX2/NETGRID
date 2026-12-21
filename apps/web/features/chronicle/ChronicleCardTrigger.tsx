@@ -1,8 +1,15 @@
 "use client";
 
 import { type CardDefinitionId } from "@netgrid/shared";
-import { useContext, useEffect, useId, useRef, useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import {
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "use-intl/react";
 
@@ -67,7 +74,6 @@ export function ChronicleCardTrigger({
   disabled,
   title,
   ariaLabel,
-  portalTooltip = false,
   onClick,
   children,
 }: {
@@ -79,7 +85,6 @@ export function ChronicleCardTrigger({
   disabled: boolean;
   title: string;
   ariaLabel?: string;
-  portalTooltip?: boolean;
   onClick(): void;
   children: ReactNode;
 }) {
@@ -103,11 +108,6 @@ export function ChronicleCardTrigger({
   const hover = useCardTooltipHover(triggerRef, tooltipRef, hoverOpenDelayMs);
   const [tooltipFocusVisible, setTooltipFocusVisible] = useState(false);
   const [imageUnavailable, setImageUnavailable] = useState(false);
-  const [tooltipPlacement, setTooltipPlacement] = useState<"above" | "below">(
-    "below",
-  );
-  const [tooltipPositionStyle, setTooltipPositionStyle] =
-    useState<CSSProperties>({});
 
   const imageSource = usePreferredCardImageSource(
     card?.catalogCardId,
@@ -206,58 +206,6 @@ export function ChronicleCardTrigger({
     : [];
   const tooltipScale = Math.max(0.5, tooltipPercent / 100);
 
-  const estimatedTooltipHeight = (): number => {
-    if (showImageTooltip) return 320;
-    const base = tooltipMode === "enhanced" ? 132 : 78;
-    return Math.min(
-      320,
-      Math.round((base + rulesLines.length * 20) * tooltipScale),
-    );
-  };
-
-  const computedTooltipMaxWidth = (view: Window): number => {
-    const viewportLimit = Math.max(160, view.innerWidth - 32);
-    const unscaled = showImageTooltip ? 220 : 300;
-    return Math.min(Math.round(unscaled * tooltipScale), viewportLimit);
-  };
-
-  const updateTooltipPlacement = () => {
-    const element = triggerRef.current;
-    if (!element) return;
-    const rect = element.getBoundingClientRect();
-    const view = element.ownerDocument.defaultView!;
-    const spaceBelow = view.innerHeight - rect.bottom;
-    const spaceAbove = rect.top;
-    const tooltipHeight = estimatedTooltipHeight();
-    const nextPlacement =
-      spaceBelow < tooltipHeight && spaceAbove > spaceBelow ? "above" : "below";
-    if (tooltipEnabled) {
-      const tooltipMaxWidth = computedTooltipMaxWidth(view);
-      const margin = 16;
-      const left = Math.max(
-        margin,
-        Math.min(rect.left + 6, view.innerWidth - tooltipMaxWidth - margin),
-      );
-      const tooltipSizeStyle = showImageTooltip
-        ? { width: `${tooltipMaxWidth}px`, maxWidth: `${tooltipMaxWidth}px` }
-        : { width: "max-content", maxWidth: `${tooltipMaxWidth}px` };
-      setTooltipPositionStyle(
-        nextPlacement === "below"
-          ? {
-              left: `${left}px`,
-              top: `${rect.bottom + 8}px`,
-              ...tooltipSizeStyle,
-            }
-          : {
-              left: `${left}px`,
-              top: `${rect.top - 8}px`,
-              ...tooltipSizeStyle,
-            },
-      );
-      setTooltipPlacement(nextPlacement);
-    }
-  };
-
   const closeTooltip = () => {
     hover.close();
     setTooltipFocusVisible(false);
@@ -290,20 +238,94 @@ export function ChronicleCardTrigger({
   useEffect(() => {
     if (tooltipEnabled) return;
     closeTooltip();
-    setTooltipPositionStyle({});
   }, [tooltipEnabled]);
 
-  useEffect(() => {
-    if (!showTooltip) return;
-    const view = triggerRef.current?.ownerDocument.defaultView;
-    updateTooltipPlacement();
-    view?.addEventListener("resize", updateTooltipPlacement);
-    view?.addEventListener("scroll", updateTooltipPlacement, true);
-    return () => {
-      view?.removeEventListener("resize", updateTooltipPlacement);
-      view?.removeEventListener("scroll", updateTooltipPlacement, true);
+  useLayoutEffect(() => {
+    const trigger = triggerRef.current;
+    const tooltip = tooltipRef.current;
+    const view = trigger?.ownerDocument.defaultView;
+    if (!showTooltip || !trigger || !tooltip || !view) return;
+
+    const viewport = view.visualViewport;
+    const updateTooltipPlacement = () => {
+      const margin = 16;
+      const gap = 8;
+      const left = (viewport?.offsetLeft ?? 0) + margin;
+      const top = (viewport?.offsetTop ?? 0) + margin;
+      const maxWidth = Math.max(
+        1,
+        (viewport?.width ?? view.innerWidth) - 2 * margin,
+      );
+      const maxHeight = Math.max(
+        1,
+        (viewport?.height ?? view.innerHeight) - 2 * margin,
+      );
+      const right = left + maxWidth;
+      const bottom = top + maxHeight;
+      // The image frame has equal padding and borders on all four sides.
+      const image = tooltip.querySelector<HTMLImageElement>(
+        ".chronicleCardImage",
+      );
+      let imageWidthLimit = maxWidth;
+      if (image?.naturalHeight) {
+        const frame = tooltip.offsetWidth - image.offsetWidth;
+        imageWidthLimit =
+          frame +
+          Math.floor(
+            ((maxHeight - frame) * image.naturalWidth) / image.naturalHeight,
+          );
+      }
+      const tooltipMaxWidth = Math.min(
+        Math.round((showImageTooltip ? 220 : 300) * tooltipScale),
+        maxWidth,
+        imageWidthLimit,
+      );
+      const size = showImageTooltip
+        ? { width: `${tooltipMaxWidth}px` }
+        : { width: "max-content" };
+      Object.assign(tooltip.style, {
+        ...size,
+        maxWidth: `${tooltipMaxWidth}px`,
+        maxHeight: `${maxHeight}px`,
+      });
+
+      const anchor = trigger.getBoundingClientRect();
+      const { width, height } = tooltip.getBoundingClientRect();
+      const besideLeft = anchor.left - gap - width;
+      const besideRight = anchor.right + gap;
+      let x = anchor.left;
+      let y = anchor.bottom + gap;
+      if (y + height > bottom) {
+        if (anchor.top - gap - height >= top) {
+          y = anchor.top - gap - height;
+        } else if (besideLeft >= left || besideRight + width <= right) {
+          x = besideLeft >= left ? besideLeft : besideRight;
+          y = (anchor.top + anchor.bottom - height) / 2;
+        } else if (anchor.top - top > bottom - anchor.bottom) {
+          y = anchor.top - gap - height;
+        }
+      }
+      tooltip.style.left = `${Math.max(left, Math.min(x, right - width))}px`;
+      tooltip.style.top = `${Math.max(top, Math.min(y, bottom - height))}px`;
     };
-  }, [showTooltip, tooltipMode, tooltipContentMode]);
+
+    updateTooltipPlacement();
+    const observer = new view.ResizeObserver(updateTooltipPlacement);
+    observer.observe(tooltip);
+    tooltip.addEventListener("load", updateTooltipPlacement, true);
+    view.addEventListener("resize", updateTooltipPlacement);
+    view.addEventListener("scroll", updateTooltipPlacement, true);
+    viewport?.addEventListener("resize", updateTooltipPlacement);
+    viewport?.addEventListener("scroll", updateTooltipPlacement);
+    return () => {
+      observer.disconnect();
+      tooltip.removeEventListener("load", updateTooltipPlacement, true);
+      view.removeEventListener("resize", updateTooltipPlacement);
+      view.removeEventListener("scroll", updateTooltipPlacement, true);
+      viewport?.removeEventListener("resize", updateTooltipPlacement);
+      viewport?.removeEventListener("scroll", updateTooltipPlacement);
+    };
+  }, [showTooltip, showImageTooltip, tooltipScale, imageUrl]);
 
   useEffect(() => {
     const closeWhenOtherTooltipOpens = (event: Event) => {
@@ -355,10 +377,9 @@ export function ChronicleCardTrigger({
     showTooltip && tooltipId ? (
       <span
         ref={tooltipRef}
-        className={`chronicleCardTooltip ${tooltipPlacement} mode-${tooltipMode}${showImageTooltip ? " imageOnly" : ""}${showTooltip ? " visible" : ""}`}
+        className={`chronicleCardTooltip visible mode-${tooltipMode}${showImageTooltip ? " imageOnly" : ""}`}
         id={tooltipId}
         role="tooltip"
-        style={tooltipPositionStyle}
         onPointerEnter={(event) => hover.open(event, true)}
       >
         {!card ? (
@@ -470,7 +491,6 @@ export function ChronicleCardTrigger({
       aria-label={ariaLabel}
       aria-describedby={tooltipId}
       onFocus={(event) => {
-        updateTooltipPlacement();
         if (tooltipEnabled && event.currentTarget.matches(":focus-visible")) {
           requestMissingDetail();
           setTooltipFocusVisible(true);
@@ -494,7 +514,6 @@ export function ChronicleCardTrigger({
       onPointerUp={(event) => {
         if (event.pointerType !== "touch" || disabled) return;
         requestMissingDetail();
-        updateTooltipPlacement();
         if (tooltipEnabled) openTouchTooltip();
         const now = Date.now();
         const previousTapMs = lastTouchTapRef.current;
@@ -507,9 +526,7 @@ export function ChronicleCardTrigger({
       onPointerLeave={hover.leave}
     >
       {children}
-      {portalTooltip && tooltip
-        ? createPortal(tooltip, triggerRef.current!.ownerDocument.body)
-        : tooltip}
+      {tooltip && createPortal(tooltip, triggerRef.current!.ownerDocument.body)}
     </button>
   );
 }

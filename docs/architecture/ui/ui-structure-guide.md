@@ -1196,6 +1196,12 @@ wie das Agenda-Fenster.
 Karten-Hover-Tooltips in der Chronik, auf dem Brett und im Deckeditor bleiben
 bei Layoutverschiebungen unter einem stehenden Zeiger offen. Zum Schließen
 zählt die tatsächliche Zeigerbewegung aus Auslöser und Tooltip heraus.
+Die Kartenlinks der Chronik zeigen den Tooltip im Dokument des Links über
+den Spielflächen an. Passt er unter dem Link nicht vollständig ins Fenster,
+öffnet er sich darüber oder seitlich. Die Chronik misst nach dem Laden des
+Bildes und bei Größenänderungen erneut. Zu hohe Kartenbilder verkleinert
+sie proportional, lange Textinhalte lassen sich im Tooltip scrollen.
+
 Der Deckeditor rendert Karten-Tooltips über ein Portal auf `document.body`,
 damit Stapel und scrollende Listen sie nicht verdecken. Doppelklick oder
 doppeltes Antippen heftet die Ansicht an; erneutes Auslösen, ein Klick auf die
