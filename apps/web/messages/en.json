@@ -4111,6 +4111,7 @@
       "paymentTemporary": "Paid from temporary funds: {amount} {amount, select, 1 {credit} other {credits}}.",
       "paymentExtra": "Additional cost: {amount} {amount, select, 1 {credit} other {credits}}.",
       "replacedDecks": "Trashed due to deck uniqueness: {cards}.",
+      "rezFromCard": "Paid {amount} {amount, select, 1 {credit} other {credits}} from {source}.",
       "rezPaid": "Rez cost paid: {amount} {amount, select, 1 {credit} other {credits}}.",
       "agendaPoints": "Gained {amount} agenda {amount, plural, one {point} other {points}}.",
       "runCrewApEncounterPayout": "{source}: AP encounter. Gained {amount} credits from {count} eligible Cyberpunk resources.",
