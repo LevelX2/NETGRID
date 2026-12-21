@@ -170,6 +170,7 @@ function setup(useAccount = false) {
   const options: Parameters<typeof matchEntry>[0] = {
     requests,
     feedback: { noticeT, setNotice, localizedUserError: () => "rejected" },
+    onMatchStartNotice: vi.fn(),
     transitions,
     accountSession: {
       account: useAccount ? account : null,
@@ -258,6 +259,7 @@ describe("lobby access requests", () => {
     io.postJson.mockResolvedValue(created);
     await matchEntry(options).createMatch();
     expect(io.persistSession).toHaveBeenCalled();
+    expect(options.onMatchStartNotice).not.toHaveBeenCalled();
     expect(setNotice.mock.calls.filter(([text]) => text)).toEqual([]);
   });
   it("leaves the joining side announcement inside the lobby", async () => {
@@ -265,6 +267,29 @@ describe("lobby access requests", () => {
     io.postJson.mockResolvedValue(joined);
     await matchEntry(options).joinMatch();
     expect(sessionState.getSnapshot().view?.matchId).toBe(joined.matchId);
+    expect(setNotice.mock.calls.filter(([text]) => text)).toEqual([]);
+  });
+  it("keeps the AI match summary separate from persistent notices", async () => {
+    const { options, setNotice } = setup();
+    options.host.playMode = "human_vs_ai";
+    options.host.matchStart = deriveMatchStart({
+      ...options.host.currentAccountMatchStartPreferences,
+      playMode: "human_vs_ai",
+    });
+    options.host.gameMode = "human_runner_vs_corp_ai";
+    io.postJson.mockResolvedValue({
+      ...created,
+      hostSide: "runner",
+      mode: "human_runner_vs_corp_ai",
+      playerView: buildMatchPlayerOffer(
+        getPlayerView(createGameAfterSetup({ seed: "start-notice" }), "runner"),
+      ),
+    });
+    await matchEntry(options).createMatch();
+    expect(options.onMatchStartNotice).toHaveBeenCalledWith(
+      created.matchId,
+      expect.stringContaining("Du startest als Runner"),
+    );
     expect(setNotice.mock.calls.filter(([text]) => text)).toEqual([]);
   });
   it("starts a private human vs AI match without saving over the waiting player's preferences", async () => {
@@ -289,6 +314,7 @@ describe("lobby access requests", () => {
     await matchEntry(options).createMatch();
     expect(sessionState.getSnapshot().view?.matchStatus).toBe("active");
     expect(setNotice.mock.calls.filter(([text]) => text)).toEqual([]);
+    expect(options.onMatchStartNotice).not.toHaveBeenCalled();
     expect(io.savePreferences).not.toHaveBeenCalled();
     const body = io.postJson.mock.calls[0]?.[1];
     expect(body).toMatchObject({

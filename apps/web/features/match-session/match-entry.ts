@@ -34,6 +34,7 @@ type AiTraceStartMode = "off" | "detailed";
 type EntryOptions = {
   requests: MatchEntryRequests;
   feedback: MatchFeedback;
+  onMatchStartNotice: (matchId: string, text: string) => void;
   transitions: MatchTransitions;
   locale: AppLocale;
   gameT: ReturnType<typeof useTranslations<"Board.page">>;
@@ -96,6 +97,7 @@ type EntryOptions = {
 export function matchEntry({
   requests,
   feedback,
+  onMatchStartNotice,
   transitions,
   accountSession,
   gameT,
@@ -304,7 +306,8 @@ export function matchEntry({
             opponent: matchDeckName(created.playerView, "opponent", locale)!,
           })
         : "";
-      setNotice(
+      onMatchStartNotice(
+        created.matchId,
         created.mode === "ai_vs_ai"
           ? noticeT("simulationReady", {
               deckInfo: resolvedDeckNotice,
