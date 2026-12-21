@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play only if you made a successful run this turn. Rearrange the ice installed on the last fort on which you made a successful run. This does not expose any concealed ice.",
+      "Play only if you made a successful run this turn.\nRearrange the ice installed on the last fort on which you made a successful run.\nThis does not expose any concealed ice.",
     localizations: {
       fr: {
         title: "Reconfiguration du fort",

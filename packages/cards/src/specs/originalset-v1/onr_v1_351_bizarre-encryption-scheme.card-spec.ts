@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Bizarre Encryption Scheme may only be installed in a subsidiary data fort. Runner does not score any agenda (or agendas) that he or she accesses from this fort; return the agenda to the fort instead. Runner scores the agenda at the start of his or her next turn if it is still in the fort.",
+      "Install Bizarre Encryption Scheme only in a subsidiary data fort.\n\nWhen the Runner accesses agendas from this fort, return them to the fort instead of scoring them. At the start of the Runner’s next turn, the Runner scores each of those agendas still in the fort.",
     localizations: {
       fr: {
         title: "Chiffrement biscornu",

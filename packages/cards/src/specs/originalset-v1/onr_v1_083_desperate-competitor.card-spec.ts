@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play only if you liberated any Gray Ops agendas this turn. Score 1 agenda point.",
+      "Play only if you liberated any Gray Ops agendas this turn.\nScore 1 agenda point.",
     localizations: {
       fr: {
         title: "Concurrent désespéré",

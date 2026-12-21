@@ -13,7 +13,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Gain [12] when Loan from Chiba is installed.\n\nAt the start of each of your turns, lose [1].\n\nIf Loan from Chiba leaves play, pay [10] or lose the game. You may trash Loan from Chiba at the end of any of your turns.",
+      "Gain [12] when Loan from Chiba is installed.\n\nAt the start of each of your turns, lose [1].\n\nIf Loan from Chiba leaves play, pay [10] or lose the game.\n\nYou may trash Loan from Chiba at the end of any of your turns.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("trash_at_end_of_turn"),

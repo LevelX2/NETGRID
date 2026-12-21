@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play only if the Corp scored any Black Ops agendas during its last turn. The Corp discards five cards at random.",
+      "Play only if the Corp scored any Black Ops agendas during its last turn.\nThe Corp discards five cards at random.",
     localizations: {
       fr: {
         title: "Représailles terroristes",

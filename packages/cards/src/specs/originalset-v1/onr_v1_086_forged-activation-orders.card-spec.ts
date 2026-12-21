@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Choose an unrezzed piece of ice. The Corp either rezzes that piece of ice or trashes it.",
+      "Choose an unrezzed piece of ice.\nThe Corp must either rez it or trash it.",
     localizations: {
       fr: {
         title: "Faux ordres d’activation",
