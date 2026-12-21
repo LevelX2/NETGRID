@@ -2311,7 +2311,30 @@ function targetBindingVariants(
   allowEngineOnlyTargetRequirements = false,
 ): CanonicalLegalActionInvocation["boundTargets"][] {
   if (action.targetRequirements.length === 0) {
-    const resolvedServerId = action.payload?.serverId;
+    const payload = action.payload;
+    // The Engine already minted a separate native offer per recipient of
+    // this strength counter. No client-side target selection is required;
+    // the recipient still defines the committed invocation.
+    if (
+      action.side === "runner" &&
+      action.type === "play_event" &&
+      typeof payload?.runnerHackStrengthCounterPlacement === "number" &&
+      payload.runnerHackStrengthCounterPlacement > 0
+    ) {
+      const target = payload.targetCardId;
+      return typeof target === "string" && target.length > 0
+        ? [
+            [
+              {
+                slotId: "targetCard",
+                values: [{ kind: "card", id: target }],
+                ordering: "single",
+              },
+            ],
+          ]
+        : [];
+    }
+    const resolvedServerId = payload?.serverId;
     return typeof resolvedServerId === "string" && resolvedServerId.length > 0
       ? [
           [

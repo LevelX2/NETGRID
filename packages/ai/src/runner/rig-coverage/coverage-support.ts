@@ -460,14 +460,21 @@ export function coverageSupportActionIds(
       input,
       candidate,
     );
+    const stackSearchEffects = (candidate.functionalEffects ?? []).filter(
+      (effect) => effect.kind === "search" && effect.scope === "stack",
+    );
+    // An exact Cyberpunk-resource search does not acquire a program.
+    // Leave the legal offer with its development owner.
+    const exclusivelyCyberpunkResources =
+      stackSearchEffects.length > 0 &&
+      stackSearchEffects.every((effect) => effect.target === "cyberpunk_resource");
     return (
       sourceDefinitionId !== undefined &&
       searchToolIds.has(sourceDefinitionId) &&
       candidate.semanticActionType !== "install.card" &&
+      !exclusivelyCyberpunkResources &&
       (runnerCandidateExecutesProgramSearch(input, candidate) ||
-        candidate.functionalEffects?.some(
-          (effect) => effect.kind === "search" && effect.scope === "stack",
-        ) === true) &&
+        stackSearchEffects.length > 0) &&
       runnerPartialProgramSearchIsPayable(input, candidate) &&
       runnerCoverageSearchTargetIsPayable(
         input,
