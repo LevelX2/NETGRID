@@ -2894,7 +2894,6 @@ function GamePage({
       >
         <BoardLayoutContext.Provider value={{ ...boardLayout, playerBars }}>
           {resourceNotices}
-          <BetaPlayerAccess access={betaAccess} area={betaArea} />
           {session && payload && activeView ? (
             <MatchClockProvider
               matchId={payload.matchId}
@@ -3192,6 +3191,8 @@ function GamePage({
           wordmarkSrc: APP_WORDMARK_SRC,
         }}
         statusLabel={APP_STATUS_LABEL}
+        accessPanel={<BetaPlayerAccess access={betaAccess} area={betaArea} />}
+        seatBlocked={betaAccess.seatBlocked}
         privateInternetBeta={accountSession.accessPolicy?.betaAdmissionEnabled === true}
         statusText={statusText}
         connection={connection}
@@ -3717,6 +3718,8 @@ function GamePage({
               topbarRef={topbarRef}
               appName={APP_NAME}
               appStatusLabel={APP_STATUS_LABEL}
+              accessPanel={<BetaPlayerAccess access={betaAccess} area={betaArea} />}
+              seatBlocked={betaAccess.seatBlocked}
               privateInternetBeta={accountSession.accessPolicy?.betaAdmissionEnabled === true}
               appIconSrc={APP_ICON_SRC}
               appWordmarkSrc={APP_WORDMARK_SRC}

@@ -62,6 +62,8 @@ export type BetaAdminSnapshot = {
     active: number;
     occupiedSeats?: number;
     connectedSeats?: number;
+    reservedSeats: number;
+    offeredSeats: number;
     playing: number;
     waiting: number;
     aiMatches: number;

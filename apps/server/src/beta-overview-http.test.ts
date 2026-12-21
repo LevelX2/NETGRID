@@ -113,7 +113,9 @@ describe("server overview through the isolated LAN HTTP surface", () => {
       const secondGuest = await heartbeat(3);
       const secondCookie = cookieOf(secondGuest);
       expect(secondCookie).not.toBe(firstCookie);
-      expect((await ownOverview(secondGuest)).players).toHaveLength(2);
+      const second = await ownOverview(secondGuest);
+      expect(second.players).toHaveLength(2);
+      expect(second.selfIndex).toBe(1);
 
       const registered = await post("/api/account/profiles", {
         displayName: "Lokales Profil",
@@ -134,6 +136,7 @@ describe("server overview through the isolated LAN HTTP surface", () => {
         (await ownOverview(await heartbeat(4, profileCookie))).players,
       ).toHaveLength(3);
       const snapshot = await ownOverview(await heartbeat(5, secondDevice));
+      expect(snapshot.selfIndex).toBe(2);
       expect(snapshot.players.filter(({ guest }) => guest)).toHaveLength(2);
       expect(snapshot.players.filter(({ guest }) => !guest)).toEqual([
         { displayName: "Lokales Profil", guest: false, status: "online" },
@@ -155,6 +158,16 @@ describe("server overview through the isolated LAN HTTP surface", () => {
       expect((await fetch(base + "/api/account/beta")).status).toBe(404);
       expect(
         (await ownOverview(await fetch(base + "/api/server/overview"))).players,
+      ).toHaveLength(3);
+      const promoted = await ownOverview(
+        await heartbeat(1, firstCookie + "; " + profileCookie),
+      );
+      expect(promoted.players).toHaveLength(2);
+      expect(promoted.players[promoted.selfIndex!]?.displayName).toBe(
+        "Lokales Profil",
+      );
+      expect(
+        (await ownOverview(await heartbeat(1, firstCookie))).players,
       ).toHaveLength(3);
     } finally {
       await handle.close();
@@ -361,6 +374,56 @@ describe("server overview through the isolated LAN HTTP surface", () => {
     }
   });
 
+  it("keeps a public LAN guest and exactly one start per game across a side swap", async () => {
+    const { handle, heartbeat, post } = await setup();
+    try {
+      const guest = cookieOf(await heartbeat(50));
+      const first = await post(
+        "/api/matches",
+        {
+          mode: "human_corp_vs_runner_ai",
+          hostSide: "corp",
+          isPublic: true,
+          displayName: "LAN Gast",
+          aiPacingMode: "manual",
+          settings: {
+            matchFormat: "two_game_side_swap",
+            seriesGamesPlanned: 2,
+          },
+          participantADecks: {
+            runnerDeckSnapshotId: PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID,
+            corpDeckSnapshotId: PRODUCT_DEFAULT_CORP_SNAPSHOT_ID,
+          },
+        },
+        guest,
+      );
+      expect(first.status).toBe(201);
+      const game = await first.json();
+      const access = {
+        side: game.hostSide,
+        sessionToken: game.hostSessionToken,
+      };
+      const path = "/api/matches/" + game.matchId;
+      expect(
+        (await post(path + "/forfeit", { ...access, scope: "game" }, guest)).ok,
+      ).toBe(true);
+      const next = await post(path + "/series-next", access, guest);
+      expect(next.status).toBe(201);
+      const snapshot = await ownOverview(await heartbeat(50, guest));
+      expect(snapshot.players).toMatchObject([
+        { guest: true, status: "playing" },
+      ]);
+      expect(
+        snapshot.events.filter((e) => e.kind === "matchStarted"),
+      ).toHaveLength(2);
+      expect(
+        snapshot.events.filter((e) => e.kind === "matchEnded"),
+      ).toHaveLength(1);
+    } finally {
+      await handle.close();
+    }
+  });
+
   it("projects only authenticated maintenance notices to connected and late LAN guests", async () => {
     const { handle, base, post, heartbeat } = await setup();
     const adminPath = "/api/storage/maintenance/beta-announcement";
@@ -423,7 +486,28 @@ describe("server overview through the isolated LAN HTTP surface", () => {
         (await ownOverview(await heartbeat(10, guestCookie))).announcement,
       ).toBeNull();
 
-      // Merely reaching the announced time must not alter access or trigger an operation.
+      // Every committed change must survive even without a poll between writes.
+      for (const announcement of [
+        "Aufbau",
+        "Wiedereröffnung",
+        "Wiedereröffnung",
+        null,
+      ]) {
+        expect(
+          (await post(adminPath, { ...moved, announcement }, cookie, csrfToken))
+            .status,
+        ).toBe(200);
+      }
+      const history = await ownOverview(await heartbeat(10, guestCookie));
+      expect(history.events.slice(0, 3)).toEqual([
+        expect.objectContaining({ kind: "announcementChanged" }),
+        expect.objectContaining({
+          text: "Wiedereröffnung",
+          deadlineAt: moved.deadlineAt,
+        }),
+        expect.objectContaining({ text: "Aufbau" }),
+      ]);
+      // A stale deadline must be rejected rather than silently discarding the message.
       expect(
         (
           await post(
@@ -433,7 +517,7 @@ describe("server overview through the isolated LAN HTTP surface", () => {
             csrfToken,
           )
         ).status,
-      ).toBe(200);
+      ).toBe(409);
       const expired = await ownOverview(await heartbeat(10, guestCookie));
       expect(expired.announcement).toBeNull();
       expect(expired.players).toHaveLength(2);

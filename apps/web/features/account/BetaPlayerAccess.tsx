@@ -321,6 +321,7 @@ export function BetaPlayerAccess({
           <span role="status">{t(initiallyLost ? "released" : "outside")}</span>
           {area === "decks" && initiallyLost && <span>{t("draft")}</span>}
           <button
+            className="button"
             type="button"
             disabled={pending || admissionClosed}
             onClick={() => send("join")}
@@ -335,6 +336,7 @@ export function BetaPlayerAccess({
             {position == null ? t("waiting") : t("position", { position })}
           </span>
           <button
+            className="button"
             type="button"
             disabled={pending}
             onClick={() => send("leave")}
@@ -357,6 +359,7 @@ export function BetaPlayerAccess({
               })}
             </span>
             <button
+              className="button"
               type="button"
               disabled={pending || estimatedServerTime >= status.offerExpiresAt}
               onClick={() => send("accept", { offerId: status.offerId! })}
@@ -364,6 +367,7 @@ export function BetaPlayerAccess({
               {t("enter")}
             </button>
             <button
+              className="button"
               type="button"
               disabled={pending}
               onClick={() => send("leave")}
@@ -387,6 +391,7 @@ export function BetaPlayerAccess({
           </span>
           {area !== "ai" && (
             <button
+              className="button"
               type="button"
               disabled={pending}
               onClick={() => send("activity", { confirmation: true })}

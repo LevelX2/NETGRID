@@ -42,6 +42,8 @@ export function StartScreen({
   brand,
   statusLabel,
   privateInternetBeta,
+  seatBlocked,
+  accessPanel,
   badgeState,
   statusText,
   connection,
@@ -64,6 +66,8 @@ export function StartScreen({
   brand: React.ComponentProps<typeof AppBrand>;
   statusLabel: string;
   privateInternetBeta?: boolean;
+  seatBlocked?: boolean;
+  accessPanel?: ReactNode;
   badgeState?: ConnectionState | "interrupted";
   statusText: string;
   connection: ConnectionState;
@@ -89,7 +93,10 @@ export function StartScreen({
         <div className="topbarStatusGroup">
           <AppBrand {...brand} />
           <div className="topbarMeta">
-            <AppRuntimeStatus statusLabel={statusLabel} privateInternetBeta={privateInternetBeta} />
+            <AppRuntimeStatus
+              statusLabel={statusLabel}
+              privateInternetBeta={privateInternetBeta}
+            />
           </div>
         </div>
         {practiceStatus}
@@ -101,7 +108,12 @@ export function StartScreen({
             area: blocked ? "lobby" : entryTab,
           }}
         />
-        <ServerOverview initiallyOpen csrf={reportCsrf} />
+        {accessPanel}
+        <ServerOverview
+          initiallyOpen
+          csrf={reportCsrf}
+          seatBlocked={seatBlocked}
+        />
       </header>
       <div className="setup v07Entry" data-testid="setup-screen">
         <nav

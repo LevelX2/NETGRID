@@ -42,8 +42,13 @@ Seitenwechsel in der Serie bestimmt die neue Spielart die Inaktivitätsfrist.
 
 Ein Passwort-Admin kann sich auch bei Vollbelegung anmelden und
 verwalten. Wenn er spielt, braucht er einen Platz wie andere Konten.
-Unter Administration werden Konten, belegte/verbundene Plätze,
-Wartende und Partien getrennt ausgewiesen. Kapazität, Annahmefrist,
+Unter Administration werden registrierte und angemeldete Konten getrennt
+gezählt. Belegte Plätze bestehen aus verbundenen Plätzen und für die Rückkehr
+reservierten Plätzen. Offene Angebote binden zusätzlich Kapazität. Die
+Warteschlange zählt nur Konten ohne Angebot. Die öffentliche Kopfzeile zählt
+verbundene Spieler mit kurzer Toleranz bei Verbindungsabbrüchen. Die Anzeige
+enthält weder Wartende noch die Anzahl angemeldeter Konten.
+Kapazität, Annahmefrist,
 Trennungsfrist und Inaktivitätsgrenzen sind änderbar. Eine Kapazitätssenkung
 entzieht keinen vorhandenen Platz und kein gültiges Angebot. Registrierung,
 Spielzutritt und Start neuer Partien sind getrennt steuerbar. Auslaufen

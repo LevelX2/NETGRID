@@ -45,7 +45,9 @@
       "occupiedSeats": "Belegte Plätze",
       "connectedSeats": "Verbundene Spielerplätze",
       "registered": "Registrierte Konten",
-      "active": "Aktive Konten",
+      "active": "Angemeldete Konten",
+      "reservedSeats": "Davon für Rückkehr reserviert",
+      "offeredSeats": "Offene Platzangebote",
       "playing": "Spielende Konten",
       "waiting": "Wartende Konten",
       "aiMatches": "Laufende KI-Partien",
@@ -508,6 +510,7 @@
     "deadline": "{time} · noch {minutes}:{seconds}",
     "guest": "{name} (Gast)",
     "anonymousGuest": "Gast",
+    "self": "Du",
     "onlinePlayers": "Spielerliste",
     "noPlayers": "Keine Spieler online.",
     "activity": "Serververlauf",
@@ -528,6 +531,9 @@
       "serverStarted": "Server gestartet.",
       "versionChanged": "Serverversion geändert: Build {build}.",
       "announcement": "Servermeldung: {text}",
+      "updateScheduled": "Serverupdate für {time} angekündigt.",
+      "updateCancelled": "Angekündigtes Serverupdate abgesagt.",
+      "timedAnnouncement": "{text} · Zielzeit {time}",
       "announcementWithdrawn": "Servermeldung zurückgenommen."
     }
   },

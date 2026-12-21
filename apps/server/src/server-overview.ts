@@ -27,11 +27,14 @@ export type ServerOverviewEvent =
     } & PublicAi)
   | { kind: "serverStarted" }
   | { kind: "versionChanged"; build: string }
-  | { kind: "announcementChanged"; text?: string };
+  | { kind: "updateScheduled"; deadlineAt: number }
+  | { kind: "updateCancelled" }
+  | { kind: "announcementChanged"; text?: string; deadlineAt?: number };
 
 export type ServerOverviewSnapshot = {
   serverTime: number;
   players: ServerOverviewPlayer[];
+  selfIndex: number | null;
   events: Array<ServerOverviewEvent & { id: number; at: number }>;
   announcement: ServerOverviewAnnouncement | null;
 };
@@ -64,6 +67,7 @@ export class ServerOverview {
     matchId?: string;
   }> = [];
   private announcement: ServerOverviewAnnouncement | null = null;
+  private updateDeadline: number | null = null;
   private build: string | undefined;
   private nextId = 1;
 
@@ -92,6 +96,30 @@ export class ServerOverview {
       seen.displayName = person.displayName;
     seen.guest = person.guest;
     seen.connections.set(connectionId, this.now() + this.graceMs);
+  }
+
+  // All LAN tabs in one browser share its current guest/profile cookies.
+  // Switching profiles must not leave the previous identity counted as well.
+  lanHeartbeat(person: Person, browser: string): void {
+    this.leaveBrowser(browser, person.identity);
+    this.heartbeat(person, browser);
+  }
+
+  leaveBrowser(browser: string, except?: string): void {
+    for (const [id, seen] of this.people) {
+      if (
+        id !== except &&
+        seen.connections.delete(browser) &&
+        !seen.connections.size
+      )
+        this.remove(id);
+    }
+  }
+
+  retainSeats(seats: Set<string>): void {
+    for (const id of this.people.keys()) {
+      if (!seats.has(id)) this.remove(id);
+    }
   }
 
   updateGuestName(identity: string, displayName: string): void {
@@ -187,6 +215,34 @@ export class ServerOverview {
     this.build = build;
   }
 
+  observeUpdate(result: unknown): void {
+    if (!result || typeof result !== "object") return;
+    if (
+      "phase" in result &&
+      result.phase !== "scheduled" &&
+      result.phase !== "cancelled"
+    )
+      return;
+    const at =
+      "phase" in result && result.phase === "cancelled"
+        ? null
+        : "at" in result
+          ? result.at
+          : undefined;
+    if (at === this.updateDeadline) return;
+    if (at === null) {
+      if (this.updateDeadline !== null && this.updateDeadline > this.now())
+        this.push({ kind: "updateCancelled" });
+      this.updateDeadline = null;
+    } else if (
+      typeof at === "number" &&
+      Number.isFinite(new Date(at).getTime())
+    ) {
+      this.updateDeadline = at;
+      this.push({ kind: "updateScheduled", deadlineAt: at });
+    }
+  }
+
   setAnnouncement(announcement: ServerOverviewAnnouncement | null): void {
     const next = announcement
       ? {
@@ -199,12 +255,18 @@ export class ServerOverview {
     this.announcement = next;
     this.push(
       next
-        ? { kind: "announcementChanged", text: next.text }
+        ? {
+            kind: "announcementChanged",
+            text: next.text,
+            ...(next.deadlineAt !== null
+              ? { deadlineAt: next.deadlineAt }
+              : {}),
+          }
         : { kind: "announcementChanged" },
     );
   }
 
-  snapshot(): ServerOverviewSnapshot {
+  snapshot(viewer?: string): ServerOverviewSnapshot {
     this.sweep();
     const statuses = new Map<string, "waiting" | "playing">();
     for (const match of this.publicMatches.values()) {
@@ -214,23 +276,28 @@ export class ServerOverview {
         else if (!statuses.has(identity)) statuses.set(identity, "waiting");
       }
     }
+    let selfIndex: number | null = null;
     const players = Array.from(
       this.people,
-      ([identity, { displayName, guest }]) => ({
-        displayName,
-        guest,
-        status: statuses.get(identity) ?? ("online" as const),
-      }),
+      ([identity, { displayName, guest }], index) => {
+        if (identity === viewer) selfIndex = index;
+        return {
+          displayName,
+          guest,
+          status: statuses.get(identity) ?? ("online" as const),
+        };
+      },
     );
     return {
       serverTime: this.now(),
       players,
+      selfIndex,
       events: structuredClone(this.events.map(({ value }) => value)),
       announcement: this.announcement ? { ...this.announcement } : null,
     };
   }
 
-  private sweep(): void {
+  sweep(): void {
     const now = this.now();
     for (const [id, seen] of this.people) {
       for (const [connectionId, expires] of seen.connections) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { createContext, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import { formatAppDateTime } from "../../i18n/format";
 import type { AppLocale } from "../../i18n/locale";
@@ -67,7 +67,13 @@ export function updateReminder(seconds: number) {
         : "planned";
 }
 
-export function UpdateNotice() {
+export const UpdateDeadline = createContext<number | null>(null);
+
+export function UpdateNotice({
+  onDeadline,
+}: {
+  onDeadline: (at: number | null) => void;
+}) {
   const t = useTranslations("Account.panel.update");
   const locale = useLocale() as AppLocale;
   const [notice, setNotice] = useState<Notice>();
@@ -107,6 +113,7 @@ export function UpdateNotice() {
         offset = data.now - Date.now();
         setNow(data.now);
         setNotice(data);
+        onDeadline(data.at);
         setOffline(false);
       } catch {
         if (active) setOffline(true);
@@ -124,7 +131,7 @@ export function UpdateNotice() {
       window.clearInterval(clock);
       window.removeEventListener("focus", refresh);
     };
-  }, []);
+  }, [onDeadline]);
   if (!notice?.at) return null;
   const seconds = Math.ceil((notice.at - now) / 1000);
   const reminder = updateReminder(seconds);

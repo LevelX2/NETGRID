@@ -9,7 +9,6 @@ export interface BetaAdmissionSettings {
   admissionOpen: boolean;
   newMatchesOpen: boolean;
   maintenance: BetaMaintenance;
-  announcement: string | null;
   disconnectGraceMs: number;
   offerMs: number;
   menuWarningMs: number;
@@ -26,7 +25,6 @@ export const DEFAULT_BETA_ADMISSION_SETTINGS: Readonly<BetaAdmissionSettings> =
     admissionOpen: true,
     newMatchesOpen: true,
     maintenance: "off",
-    announcement: null,
     disconnectGraceMs: 5 * minute,
     offerMs: 90_000,
     menuWarningMs: 13 * minute,
@@ -71,7 +69,6 @@ export interface BetaCapacity {
   admissionOpen: boolean;
   newMatchesOpen: boolean;
   maintenance: BetaMaintenance;
-  announcement: string | null;
 }
 
 export interface BetaAdmissionStatus extends BetaCapacity {
@@ -107,10 +104,7 @@ export function validateBetaAdmissionSettings(
     typeof settings.registrationOpen !== "boolean" ||
     typeof settings.admissionOpen !== "boolean" ||
     typeof settings.newMatchesOpen !== "boolean" ||
-    !["off", "drain", "closed"].includes(settings.maintenance) ||
-    (settings.announcement !== null &&
-      (typeof settings.announcement !== "string" ||
-        settings.announcement.length > 2000))
+    !["off", "drain", "closed"].includes(settings.maintenance)
   )
     throw new RangeError("Invalid beta admission policy");
   for (const duration of [
@@ -612,14 +606,13 @@ export class BetaPlayerAdmission {
       else if (row.offer) offered++;
       else if (row.queue) waiting++;
     }
-    const { limit, maintenance, announcement } = this.policy;
+    const { limit, maintenance } = this.policy;
     return {
       limit,
       occupied,
       offered,
       waiting,
       maintenance,
-      announcement,
       registrationOpen: this.policy.registrationOpen,
       admissionOpen: this.canAdmit(),
       newMatchesOpen: this.policy.newMatchesOpen && maintenance === "off",

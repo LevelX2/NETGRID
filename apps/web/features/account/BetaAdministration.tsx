@@ -34,6 +34,8 @@ const totalsKeys = [
   "active",
   "occupiedSeats",
   "connectedSeats",
+  "reservedSeats",
+  "offeredSeats",
   "playing",
   "waiting",
   "aiMatches",

@@ -14,7 +14,7 @@ import {
   RotateCcw,
   X,
 } from "lucide-react";
-import type { ReactNode, RefObject } from "react";
+import { useState, type ReactNode, type RefObject } from "react";
 import { useTranslations } from "use-intl/react";
 import {
   ActiveMatchWorkspaceNav,
@@ -45,6 +45,8 @@ export function ActiveMatchTopbar({
   appName,
   appStatusLabel,
   privateInternetBeta,
+  seatBlocked,
+  accessPanel,
   appIconSrc,
   appWordmarkSrc,
   badgeState,
@@ -93,6 +95,8 @@ export function ActiveMatchTopbar({
   appName: string;
   appStatusLabel: string;
   privateInternetBeta?: boolean;
+  seatBlocked?: boolean;
+  accessPanel?: ReactNode;
   appIconSrc: string;
   appWordmarkSrc: string;
   badgeState?: ConnectionState | "interrupted";
@@ -154,7 +158,8 @@ export function ActiveMatchTopbar({
           next: t(`chronicleWidths.${nextChronicleWidth(chronicleWidth)}`),
         });
 
-  return (
+  const [noticeTarget, setNoticeTarget] = useState<HTMLDivElement | null>(null);
+  const header = (
     <header
       id="match-topbar"
       className="topbar"
@@ -168,7 +173,10 @@ export function ActiveMatchTopbar({
           wordmarkSrc={appWordmarkSrc}
         />
         <div className="topbarMeta">
-          <AppRuntimeStatus statusLabel={appStatusLabel} privateInternetBeta={privateInternetBeta} />
+          <AppRuntimeStatus
+            statusLabel={appStatusLabel}
+            privateInternetBeta={privateInternetBeta}
+          />
         </div>
       </div>
       {practiceStatus}
@@ -307,7 +315,12 @@ export function ActiveMatchTopbar({
         state={badgeState ?? connection}
         reportOptions={{ ...reportOptions, area: workspace }}
       />
-      <ServerOverview csrf={reportOptions.csrf} />
+      {!hidden && accessPanel}
+      <ServerOverview
+        csrf={reportOptions.csrf}
+        seatBlocked={seatBlocked}
+        noticeTarget={hidden ? noticeTarget : null}
+      />
       {humanAiAdvice || humanAiAdviceError || humanAiAdviceLoading ? (
         <div className="humanAiAdviceOverlay" role="presentation">
           <section
@@ -337,5 +350,12 @@ export function ActiveMatchTopbar({
         </div>
       ) : null}
     </header>
+  );
+  return (
+    <>
+      {hidden && accessPanel}
+      {hidden && <div className="matchServerNotice" ref={setNoticeTarget} />}
+      {header}
+    </>
   );
 }

@@ -1,8 +1,12 @@
 "use client";
 
 import { ChevronDown, ChevronUp, Users } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { createPortal } from "react-dom";
+import { UpdateDeadline } from "../account/ServerUpdate";
+import { useContext, useEffect, useId, useState } from "react";
 import { useFormatter, useLocale, useTranslations } from "use-intl/react";
+import { formatAppDateTime } from "../../i18n/format";
+import type { AppLocale } from "../../i18n/locale";
 import { configuredServerHttp } from "../../lib/server-endpoint";
 
 type Notice = { text: string; deadlineAt: number | null; important: boolean };
@@ -24,12 +28,15 @@ type Event = {
     }
   | { kind: "serverStarted" }
   | { kind: "versionChanged"; build: string }
-  | { kind: "announcementChanged"; text?: string }
+  | { kind: "updateScheduled"; deadlineAt: number }
+  | { kind: "updateCancelled" }
+  | { kind: "announcementChanged"; text?: string; deadlineAt?: number }
 );
 type Snapshot = {
   announcementOnly?: boolean;
   serverTime: number;
   players: Player[];
+  selfIndex: number | null;
   events: Event[];
   announcement: Notice | null;
 };
@@ -55,16 +62,21 @@ export function remainingServerNoticeSeconds(
 
 export function ServerOverview({
   initiallyOpen = false,
+  seatBlocked = false,
+  noticeTarget,
   csrf,
 }: {
   initiallyOpen?: boolean;
+  seatBlocked?: boolean | undefined;
+  noticeTarget?: HTMLElement | null;
   csrf?: string | undefined;
 }) {
   const t = useTranslations("ServerOverview");
   const board = useTranslations("Board.page");
-  const locale = useLocale();
+  const locale = useLocale() as AppLocale;
   const format = useFormatter();
   const panelId = useId();
+  const updateAt = useContext(UpdateDeadline);
   const [open, setOpen] = useState(initiallyOpen);
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [interrupted, setInterrupted] = useState(false);
@@ -141,7 +153,7 @@ export function ServerOverview({
       window.removeEventListener("online", refresh);
       window.removeEventListener("focus", refresh);
     };
-  }, [csrf]);
+  }, [csrf, seatBlocked]);
 
   const deadlineAt = snapshot?.announcement?.deadlineAt;
   useEffect(() => {
@@ -162,11 +174,28 @@ export function ServerOverview({
       ? remainingServerNoticeSeconds(deadlineAt, clock.now)
       : undefined;
   const notice = seconds === 0 ? null : snapshot.announcement;
+  const sameUpdateMinute =
+    updateAt != null &&
+    deadlineAt != null &&
+    Math.floor(updateAt / 60000) === Math.floor(deadlineAt / 60000);
+  const eventTime = (at: number) =>
+    formatAppDateTime(at, locale, {
+      hour: "numeric",
+      minute: "2-digit",
+    });
   function eventText(event: Event) {
+    if (event.kind === "updateScheduled")
+      return t("events.updateScheduled", { time: eventTime(event.deadlineAt) });
+    if (event.kind === "updateCancelled") return t("events.updateCancelled");
     if (event.kind === "serverStarted") return t("events.serverStarted");
     if (event.kind === "versionChanged")
       return t("events.versionChanged", { build: event.build });
     if (event.kind === "announcementChanged") {
+      if (event.text && event.deadlineAt != null)
+        return t("events.timedAnnouncement", {
+          text: event.text,
+          time: eventTime(event.deadlineAt),
+        });
       return event.text
         ? t("events.announcement", { text: event.text })
         : t("events.announcementWithdrawn");
@@ -183,9 +212,30 @@ export function ServerOverview({
       : t(`events.${event.kind}`, { names });
   }
 
+  const banner = notice ? (
+    <aside className="serverOverviewNotice" data-important={notice.important}>
+      <div role={notice.important ? "alert" : "status"}>
+        <strong>{t("announcement")}</strong> {notice.text}
+      </div>
+      {!sameUpdateMinute && seconds !== undefined && deadlineAt != null ? (
+        <small>
+          {t("deadline", {
+            time: eventTime(deadlineAt),
+            minutes: format.number(Math.floor(seconds / 60), {
+              minimumIntegerDigits: 2,
+            }),
+            seconds: format.number(seconds % 60, {
+              minimumIntegerDigits: 2,
+            }),
+          })}
+        </small>
+      ) : null}
+    </aside>
+  ) : null;
+
   return (
     <>
-      {!snapshot.announcementOnly ? (
+      {!seatBlocked && !snapshot.announcementOnly ? (
         <button
           type="button"
           className="button serverOverviewToggle"
@@ -202,38 +252,15 @@ export function ServerOverview({
           )}
         </button>
       ) : null}
-      {notice ? (
-        <aside
-          className="serverOverviewNotice"
-          data-important={notice.important}
-        >
-          <div role={notice.important ? "alert" : "status"}>
-            <strong>{t("announcement")}</strong> {notice.text}
-          </div>
-          {seconds !== undefined && deadlineAt != null ? (
-            <small>
-              {t("deadline", {
-                time: format.dateTime(new Date(deadlineAt), {
-                  hour: "numeric",
-                  minute: "2-digit",
-                }),
-                minutes: format.number(Math.floor(seconds / 60), {
-                  minimumIntegerDigits: 2,
-                }),
-                seconds: format.number(seconds % 60, {
-                  minimumIntegerDigits: 2,
-                }),
-              })}
-            </small>
-          ) : null}
-        </aside>
-      ) : null}
+      {banner && noticeTarget && notice?.important
+        ? createPortal(banner, noticeTarget)
+        : banner}
       {interrupted ? (
         <p className="serverOverviewInterrupted" role="status">
           {t("interrupted")}
         </p>
       ) : null}
-      {!snapshot.announcementOnly ? (
+      {!seatBlocked && !snapshot.announcementOnly ? (
         <section
           id={panelId}
           className="serverOverviewPanel"
@@ -253,6 +280,9 @@ export function ServerOverview({
                             ? t("guest", { name: displayName })
                             : t("anonymousGuest")
                           : displayName}
+                        {snapshot.selfIndex === index && (
+                          <b className="serverOverviewSelf">{t("self")}</b>
+                        )}
                       </span>
                       <small>{t(`status.${status}`)}</small>
                     </li>
@@ -270,10 +300,7 @@ export function ServerOverview({
                 {snapshot.events.map((event) => (
                   <li key={event.id}>
                     <time dateTime={new Date(event.at).toISOString()}>
-                      {format.dateTime(new Date(event.at), {
-                        hour: "numeric",
-                        minute: "2-digit",
-                      })}
+                      {eventTime(event.at)}
                     </time>{" "}
                     {eventText(event)}
                   </li>
