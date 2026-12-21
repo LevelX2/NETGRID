@@ -102,3 +102,16 @@
 .maintenanceBuildDifference {
   color: var(--cue);
 }
+
+.maintenanceTabs {
+  min-width: 0;
+}
+
+.maintenanceTabs a {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.maintenanceTabs a svg {
+  flex-shrink: 0;
+}

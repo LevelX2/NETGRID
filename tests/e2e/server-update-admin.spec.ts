@@ -13,11 +13,20 @@ const client = build({
     contents: `
 import {createRoot} from "react-dom/client";
 import {IntlProvider} from "use-intl/react";
-import {ServerUpdate} from "./features/account/ServerUpdate";
+import {MaintenanceServerView} from "./app/maintenance/server-view";
+import {MaintenanceSessionContext} from "./app/maintenance-auth-ui";
 const {locale,messages}=window.fixture;
+const auth = {
+  status:"authenticated", accountAdmin:true, internet:true, csrfToken:"synthetic-csrf",
+  request(path, init) {
+    return fetch(path, { ...init, credentials:"include" });
+  },
+};
 createRoot(document.querySelector("#root")).render(
   <IntlProvider timeZone="Europe/Berlin" locale={locale} messages={messages}>
-    <ServerUpdate visible csrfToken="synthetic-csrf" />
+    <MaintenanceSessionContext.Provider value={auth}>
+      <MaintenanceServerView area="updates" />
+    </MaintenanceSessionContext.Provider>
   </IntlProvider>
 );
 `,
@@ -28,6 +37,25 @@ createRoot(document.querySelector("#root")).render(
   jsx: "automatic",
   platform: "browser",
   define: { "process.env": JSON.stringify({ NODE_ENV: "production" }) },
+  plugins: [
+    {
+      name: "unmounted-language-navigation",
+      setup(builder) {
+        // The unmounted locale control imports Next routing. The fixture
+        // itself uses actual document navigation between fixed test routes.
+        builder.onResolve({ filter: /^next\/navigation$/ }, () => ({
+          path: "navigation",
+          namespace: "maintenance-server-fixture",
+        }));
+        builder.onLoad(
+          { filter: /.*/, namespace: "maintenance-server-fixture" },
+          () => ({
+            contents: "export const useRouter = () => ({refresh() {}});",
+          }),
+        );
+      },
+    },
+  ],
 });
 
 const admin = "/api/account/admin/web-update";
@@ -69,13 +97,26 @@ for (const [locale, messages] of [
       let signedIn = true;
       const updates: Record<string, unknown>[] = [];
       const releaseGets: string[] = [];
+      let previews = 0;
+      const script = (
+        "window.fixture=" +
+        JSON.stringify({ locale, messages }) +
+        ";" +
+        (await client).outputFiles[0]!.text
+      ).replace(/<\/script/gi, "<\\/script");
       await page.route("https://netgrid.test/**", async (route) => {
         const request = route.request();
         const url = new URL(request.url());
-        if (url.pathname === "/") {
+        if (url.pathname === "/maintenance/updates") {
           return route.fulfill({
-            contentType: "text/html",
-            body: '<!doctype html><html data-netgrid-server-origin="https://netgrid.test"><body><div id="root"></div></body></html>',
+            contentType: "text/html; charset=utf-8",
+            body: `<!doctype html><html data-netgrid-server-origin="https://netgrid.test"><body><nav><a href="/maintenance/status">Status</a></nav><div id="root"></div><script>${script}</script></body></html>`,
+          });
+        }
+        if (url.pathname === "/maintenance/status") {
+          return route.fulfill({
+            contentType: "text/html; charset=utf-8",
+            body: '<!doctype html><html><body><a href="/maintenance/updates">Updates</a><main>Fixture status</main></body></html>',
           });
         }
         if (url.pathname === admin + "/catalog") {
@@ -104,13 +145,15 @@ for (const [locale, messages] of [
             },
           });
         }
-        if (url.pathname === admin && request.method() === "GET")
+        if (url.pathname === admin && request.method() === "GET") {
+          previews++;
           return signedIn
             ? route.fulfill({ json: plan })
             : route.fulfill({
                 status: 403,
                 json: { error: { code: "forbidden" } },
               });
+        }
         if (url.pathname === admin && request.method() === "POST") {
           expect(request.headers()["x-netgrid-csrf"]).toBe("synthetic-csrf");
           const action = request.postDataJSON();
@@ -132,15 +175,8 @@ for (const [locale, messages] of [
         }
         return route.abort();
       });
-      await page.goto("https://netgrid.test/");
-      await page.addScriptTag({
-        content:
-          "window.fixture=" +
-          JSON.stringify({ locale, messages }) +
-          ";" +
-          (await client).outputFiles[0]!.text,
-      });
-      await page.getByText(ui.title, { exact: true }).click();
+      await page.goto("https://netgrid.test/maintenance/updates");
+      await expect(page.getByRole("heading", { name: ui.title })).toBeVisible();
       await expect(page.getByLabel(t.channel)).toHaveValue("stable");
       const picker = page.getByRole("combobox", {
         name: t.release,
@@ -189,6 +225,16 @@ for (const [locale, messages] of [
       ]);
 
       await expect(prepare).toBeDisabled();
+      await page.getByRole("link", { name: "Status" }).click();
+      await expect(page.getByText("Fixture status")).toBeVisible();
+      const inactivePreviews = previews;
+      await page.waitForTimeout(3300);
+      expect(previews).toBe(inactivePreviews);
+      await page.getByRole("link", { name: "Updates" }).click();
+      await expect(
+        page.getByRole("progressbar", { name: t.downloadProgress }),
+      ).toHaveAttribute("value", "40");
+      expect(updates).toHaveLength(1);
       // The next polling response confirms preparation, not installation.
       plan = {
         ...base,

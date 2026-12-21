@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { LocaleSelect } from "../i18n/LocaleSelect";
 import { useTranslations } from "use-intl/react";
+import type { MaintenanceCapabilities } from "./maintenance/maintenance-sections";
 
 export type MaintenanceAuthStatus =
   | "checking"
@@ -27,6 +28,7 @@ export type MaintenanceAuthStatus =
   | "error";
 
 export type MaintenanceAuthController = {
+  capabilities?: MaintenanceCapabilities | undefined;
   accountAdmin?: boolean;
   internet?: boolean;
   loginName?: string;

@@ -812,7 +812,7 @@
       "administration": "Administration",
       "backend": "Open backend",
       "inviteTitle": "Invite a player",
-      "inviteSelfHelp": "The link and code are for the same single registration and do not expire. Copy one before leaving your profile. The note stays private.",
+      "inviteSelfHelp": "Copy the invitation link before leaving this view. The account is only created when the player signs up.",
       "inviteNote": "Note (optional)",
       "inviteEmailHelp": "Each link allows one registration without a time limit. Your note stays private. You can also copy and share the link yourself.",
       "inviteEmail": "Email address (optional)",

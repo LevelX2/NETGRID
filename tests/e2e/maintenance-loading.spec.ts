@@ -45,6 +45,10 @@ test("maintenance loads on demand and reports status timeout without losing usab
     const prefix = "/api/storage/maintenance";
     if (path === `${prefix}/auth/session`) {
       await route.fulfill({ json: { csrfToken: "ui-test-only" } });
+    } else if (path === "/api/account/access-policy") {
+      await route.fulfill({
+        json: { mode: "simple", publicOverviewEnabled: true },
+      });
     } else if (path === `${prefix}/accounts/access-policy`) {
       await route.fulfill({
         json: { policy: { mode: "simple", source: "persisted" }, accounts: [] },
@@ -162,7 +166,9 @@ test("maintenance loads on demand and reports status timeout without losing usab
     }
   });
   await page.goto("/maintenance");
-  await expect(page.getByText(/Wähle oben Status/)).toBeVisible();
+  await expect(
+    page.getByText(/Wähle oben den gewünschten Bereich/),
+  ).toBeVisible();
   await expect(
     page.getByRole("complementary", { name: "Versionsstände" }),
   ).toContainText("Build 8090");
@@ -173,7 +179,7 @@ test("maintenance loads on demand and reports status timeout without losing usab
     page.getByRole("button", { name: "Aktualisieren", exact: true }),
   ).toHaveCount(0);
   await expect(
-    page.getByRole("link", { name: "Spielerzugänge", exact: true }),
+    page.getByRole("link", { name: "Spielerkonten", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Kartenbilder", exact: true }),
@@ -182,13 +188,17 @@ test("maintenance loads on demand and reports status timeout without losing usab
   await expect(
     page.getByPlaceholder("Aktuelles Passwort", { exact: true }),
   ).toBeVisible();
-  expect(requests.every((path) => path.endsWith("/auth/session"))).toBe(true);
+  expect(
+    requests.every(
+      (path) =>
+        path.endsWith("/auth/session") || path === "/api/account/access-policy",
+    ),
+  ).toBe(true);
   await page.locator("summary").filter({ hasText: "Passwort ändern" }).click();
 
   const sessionChecks = requests.filter((path) =>
     path.endsWith("/auth/session"),
   ).length;
-  const topbar = await page.locator(".maintenanceTopbar").elementHandle();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "white");
   const dayBackground = await page.evaluate(() => {
     const swatch = document.createElement("span");
@@ -197,20 +207,22 @@ test("maintenance loads on demand and reports status timeout without losing usab
       .trim();
     return swatch.style.color;
   });
-  await page.getByRole("link", { name: "Spielerzugänge", exact: true }).click();
+  await page.getByRole("link", { name: "Spielerkonten", exact: true }).click();
   await expect(
-    page.getByRole("link", { name: "Spielerzugänge", exact: true }),
+    page.getByRole("link", { name: "Spielerkonten", exact: true }),
   ).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".maintenanceLocaleSelect")).toHaveCount(1);
   await page.locator(".maintenanceLocaleSelect select").selectOption("en");
   await expect(
-    page.getByRole("link", { name: "Player access", exact: true }),
+    page.getByRole("link", { name: "Player accounts", exact: true }),
   ).toBeVisible();
   await page.locator(".maintenanceLocaleSelect select").selectOption("de");
   await expect(
-    page.getByRole("link", { name: "Spielerzugänge", exact: true }),
+    page.getByRole("link", { name: "Spielerkonten", exact: true }),
   ).toBeVisible();
-  await expect(page.getByText(/Wähle oben Status/)).toHaveCount(0);
+  await expect(
+    page.getByText(/Wähle oben den gewünschten Bereich/),
+  ).toHaveCount(0);
   await expect(
     page.getByText("Maintenance Control Plane", { exact: true }),
   ).toHaveCount(0);
@@ -239,14 +251,24 @@ test("maintenance loads on demand and reports status timeout without losing usab
     page.getByRole("link", { name: "Kartenbilder", exact: true }),
   ).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".maintenanceLocaleSelect")).toHaveCount(1);
-  await page.getByRole("link", { name: "Maintenance", exact: true }).click();
-  await expect(page.getByText(/Wähle oben Status/)).toBeVisible();
+  await Promise.all([
+    page.waitForURL(/\/maintenance$/),
+    page.getByRole("link", { name: "Maintenance", exact: true }).click(),
+  ]);
+  await expect(
+    page.getByText(/Wähle oben den gewünschten Bereich/),
+  ).toBeVisible();
   expect(requests.some((path) => path.endsWith("/summary"))).toBe(false);
-  expect(requests.filter((path) => path.endsWith("/auth/session")).length).toBe(
-    sessionChecks,
-  );
-  expect(await topbar!.evaluate((element) => element.isConnected)).toBe(true);
-  await page.getByRole("link", { name: "Status", exact: true }).click();
+  // Document navigation protects unsaved forms on Back/reload and
+  // revalidates the maintenance session before mounting route data.
+  expect(
+    requests.filter((path) => path.endsWith("/auth/session")).length,
+  ).toBeGreaterThan(sessionChecks);
+  await expect(page.locator(".maintenanceTopbar")).toHaveCount(1);
+  await Promise.all([
+    page.waitForURL(/\/maintenance\/status$/),
+    page.getByRole("link", { name: "Status", exact: true }).click(),
+  ]);
   const cleanup = page.locator("summary").filter({ hasText: /^Cleanup$/ });
   await cleanup.click();
   const automatic = page.getByRole("checkbox", {
