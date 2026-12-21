@@ -25,6 +25,7 @@ export const MATCH_CHOICE_OPTION_PRESENTATIONS = [
   "bid",
   "card",
   "corp_installed_economy_credit",
+  "credit_loss",
   "decline",
   "derez",
   "done",
@@ -66,6 +67,8 @@ const optionPresentations = new Set<string>(MATCH_CHOICE_OPTION_PRESENTATIONS);
 const optionPresentationPrefixes = [
   ["bid_", "bid"],
   ["card_", "card"],
+  ["credit:", "credit_loss"],
+  ["trace:", "trace"],
   ["agenda_", "card"],
   ["ice_", "card"],
   ["breaker_", "card"],

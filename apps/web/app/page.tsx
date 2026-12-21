@@ -57,6 +57,7 @@ import { useActionCuePreferences } from "../features/settings/useActionCuePrefer
 import { useMenuMusic } from "../features/settings/useMenuMusic";
 import { useAudioPreferences } from "../features/settings/useAudioPreferences";
 import { useCardPreferences } from "../features/settings/useCardPreferences";
+import { useActionCardPreview } from "../features/actions/useActionCardPreview";
 import { useGameplayPreferences } from "../features/settings/useGameplayPreferences";
 import { useShellPreferences } from "../features/settings/useShellPreferences";
 import { dismissDamageImpact } from "./action-cues";
@@ -175,6 +176,7 @@ import { OptionsDialog } from "../features/app-shell/OptionsDialog";
 import { UndoPanel } from "../features/app-shell/UndoPanel";
 import { useObservedElementHeight } from "../features/app-shell/useObservedElementHeight";
 import {
+  ActionCardPreviewContext,
   CardImagePreferenceContext,
   CardScaleSettingsContext,
   CardTooltipSettingsContext,
@@ -307,6 +309,7 @@ import { MatchJoinConsole } from "../features/match-start/MatchJoinConsole";
 import { MatchResumePanel } from "../features/match-start/MatchResumePanel";
 
 import { AccountPanel } from "../features/account/AccountPanel";
+import { BetaGate } from "../features/account/BetaGate";
 import {
   actionSlotSideForView,
   opponentSide,
@@ -347,23 +350,42 @@ export default function Page() {
   const accountSession = useAccountSession();
   return (
     <ProfilePreferences session={accountSession}>
-      <link
-        rel="preload"
-        as="image"
-        href={shellImages.world}
-        fetchPriority="high"
-      />
-      <GamePage
-        key={accountSession.account?.accountId ?? "guest"}
+      <BetaGate
         accountSession={accountSession}
-      />
+        key={
+          accountSession.accessPolicy?.betaAdmissionEnabled
+            ? accountSession.session?.sessionId
+            : "local"
+        }
+      >
+        {(betaAccess, onArea) => (
+          <>
+            <link
+              rel="preload"
+              as="image"
+              href={shellImages.world}
+              fetchPriority="high"
+            />
+            <GamePage
+              key={accountSession.account?.accountId ?? "guest"}
+              accountSession={accountSession}
+              betaAccess={betaAccess}
+              onArea={onArea}
+            />
+          </>
+        )}
+      </BetaGate>
     </ProfilePreferences>
   );
 }
 function GamePage({
   accountSession,
+  betaAccess,
+  onArea,
 }: {
   accountSession: ReturnType<typeof useAccountSession>;
+  betaAccess: ReturnType<typeof useBetaPlayerAccess>;
+  onArea: (area: BetaArea) => void;
 }) {
   const profileIssues = useProfileIssues();
   const router = useRouter();
@@ -542,8 +564,31 @@ function GamePage({
 
   const [connection, setConnection] = useState<ConnectionState>("offline");
   const [matchNotice, setMatchNotice] = useState<MatchNotice>({ text: "" });
-  const notice = matchNotice.text;
-  const setNotice = useCallback((text: string) => setMatchNotice({ text }), []);
+  const genericInvalidRequest = errorT("badRequest");
+  const noticeArea = session && payload
+    ? `match:${session.matchId}:${activeMatchWorkspace}`
+    : `entry:${entryTab}`;
+  const transientNotice = matchNotice.ephemeralArea !== undefined;
+  const notice = transientNotice && matchNotice.ephemeralArea !== noticeArea
+    ? "" : matchNotice.text;
+  const setNotice = useCallback((text: string) => {
+    // Limit this to the generic entry-request feedback. Do not blanket-hide
+    // form errors, security notices or live-game protocol errors.
+    setMatchNotice(text === genericInvalidRequest && noticeArea.startsWith("entry:")
+      ? { text, ephemeralArea: noticeArea }
+      : { text });
+  }, [genericInvalidRequest, noticeArea]);
+  useEffect(() => {
+    if (!transientNotice) return;
+    const dismiss = () => setMatchNotice((current) =>
+      current === matchNotice ? { text: "" } : current);
+    if (matchNotice.ephemeralArea !== noticeArea) {
+      dismiss();
+      return;
+    }
+    const timer = window.setTimeout(dismiss, 8_000);
+    return () => window.clearTimeout(timer);
+  }, [matchNotice, noticeArea, transientNotice]);
   const [undoNotice, setUndoNotice] = useState("");
   const {
     standardDecks,
@@ -606,6 +651,8 @@ function GamePage({
     useState<DeckSnapshot | null>(null);
   const {
     storageIssues: cardStorageIssues,
+    followActionCard,
+    setFollowActionCard,
     cardLanguage,
     cardImageSourcePreference,
     showSetBadges,
@@ -917,14 +964,7 @@ function GamePage({
           : entryTab === "catalog"
             ? "collection"
             : "menu";
-  const betaAccess = useBetaPlayerAccess(
-    accountSession.accessPolicy?.betaAdmissionEnabled === true &&
-      Boolean(accountSession.account),
-    accountSession.session?.sessionId,
-    accountSession.csrfToken,
-    betaArea,
-    accountSession.account?.role !== "admin",
-  );
+  useEffect(() => onArea(betaArea), [betaArea, onArea]);
   const {
     closeSocket,
     ensureSocketConnected,
@@ -1153,6 +1193,7 @@ function GamePage({
     openLanError,
     openLanUpdatedAt,
     activeGamesError,
+    refreshOwnActiveMatches,
     serverUnavailable,
     accountActiveMatches,
     recentGameResults,
@@ -1161,6 +1202,7 @@ function GamePage({
     recentGameResultsUpdatedAt,
     refreshRecentGameResults,
   } = useMatchLists({
+    accessBlocked: betaAccess.seatBlocked,
     accountId: accountSession.account?.accountId,
     sessionId: accountSession.session?.sessionId,
     matchId: session?.matchId,
@@ -1455,6 +1497,13 @@ function GamePage({
       ),
     [deckCatalogCards],
   );
+  const { actionCardId, clearActionCard } = useActionCardPreview(
+    payload,
+    followActionCard && !matchEnded,
+    sessionState.getSnapshot().revision,
+  );
+  const actionCardDetail =
+    actionCardId !== undefined ? catalogDetailsById[actionCardId] : undefined;
   const gripPreviewCard =
     activeView?.own.gripOrHq.find((card) => card.known) ?? null;
   const rigPreviewCard =
@@ -1465,6 +1514,9 @@ function GamePage({
       ? focusedCard
       : null;
   const previewSelection =
+    (actionCardDetail
+      ? { card: visibleCardFromCatalogDetail(actionCardDetail) }
+      : null) ??
     currentFocusedCard ??
     (activeView?.run?.approachedIce
       ? { card: activeView.run.approachedIce, hiddenSide: "corp" as const }
@@ -1481,6 +1533,7 @@ function GamePage({
   const enrichedPreviewCard = previewCard ? enrichCard(previewCard) : null;
   const focusCard = (card: DisplayVisibleCard, hiddenSide?: Side) => {
     if (!payload?.matchId) return;
+    clearActionCard();
     setFocusedCard({
       card,
       matchId: payload.matchId,
@@ -2816,7 +2869,11 @@ function GamePage({
                   session: accountSession.session?.sessionId,
                 }}
               >
-                {children}
+                <ActionCardPreviewContext.Provider
+                  value={actionCardId !== undefined}
+                >
+                  {children}
+                </ActionCardPreviewContext.Provider>
               </DeckPerformanceContext.Provider>
             </CardTooltipSettingsContext.Provider>
           </CardImagePreferenceContext.Provider>
@@ -3002,7 +3059,7 @@ function GamePage({
     accountMode: Boolean(accountSession.account),
     onRefresh: () => {
       void refreshRecentGameResults();
-      void refreshOpenLanMatches();
+      void refreshOwnActiveMatches();
     },
   } satisfies ComponentProps<typeof RecentGamesPanel>;
   const publicReporting = accountSession.accessPolicy?.issueReportingEnabled === true;
@@ -3082,14 +3139,13 @@ function GamePage({
     onCardLanguage: setCardLanguage,
     onCardImageSourcePreference: setCardImageSourcePreference,
     onShowSetBadges: setShowSetBadges,
+    followActionCard,
+    onFollowActionCard: setFollowActionCard,
     onChronicleDetailMode: setChronicleDetailMode,
     onColorScheme: setColorScheme,
     onCuePosition: setCuePosition,
     onAiPacingMode: updateLocalAiPacingMode,
   } satisfies ComponentProps<typeof OptionsPanel>;
-  if (accountSession.required && !accountSession.account) {
-    return <AccountPanel accountSession={accountSession} />;
-  }
   if (!session || !payload || !activeView) {
     const participantProps = {
       displayName,
@@ -3140,12 +3196,14 @@ function GamePage({
         statusLabel={APP_STATUS_LABEL}
         accessPanel={<BetaPlayerAccess access={betaAccess} area={betaArea} />}
         seatBlocked={betaAccess.seatBlocked}
+        overviewSummary={betaAccess.status?.overviewSummary}
         privateInternetBeta={accountSession.accessPolicy?.betaAdmissionEnabled === true}
         statusText={statusText}
         connection={connection}
         badgeState={badge?.state ?? connection}
         audioLab={audioLab}
         notice={notice}
+        onDismissNotice={transientNotice ? () => setMatchNotice({ text: "" }) : undefined}
         lobbyProps={
           session && lobby && lobby.matchStatus !== "cancelled"
             ? {
@@ -3680,6 +3738,7 @@ function GamePage({
               appStatusLabel={APP_STATUS_LABEL}
               accessPanel={<BetaPlayerAccess access={betaAccess} area={betaArea} />}
               seatBlocked={betaAccess.seatBlocked}
+              overviewSummary={betaAccess.status?.overviewSummary}
               privateInternetBeta={accountSession.accessPolicy?.betaAdmissionEnabled === true}
               appIconSrc={APP_ICON_SRC}
               appWordmarkSrc={APP_WORDMARK_SRC}

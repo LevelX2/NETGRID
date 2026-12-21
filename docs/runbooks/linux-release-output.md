@@ -889,6 +889,16 @@ sind an `LevelX2/NETGRID`, Commit, Build, Plattform und Paket gebunden.
 Die serverseitige Prüfung läuft für ausgewählte Kanäle spätestens alle sechs
 Stunden oder mit **Jetzt prüfen**. Ein Abruffehler ist kein aktueller Stand.
 
+**Nur vorbereiten** lädt das gewählte Paket sofort und prüft es. Nach der
+Bestätigung erscheint die Zeitwahl für die vorbereitete Version. Erst
+**Prüfen und planen** beauftragt den Wechsel. Bei einem bestätigten Termin
+öffnet **Termin ändern** die Zeitwahl erneut. Der Standardvorlauf unter
+**Voreinstellungen für künftige Updates** ändert den bestätigten Termin nicht.
+Alternativ verbindet **Herunterladen und planen** beide Schritte. Der
+gewählte Termin bezeichnet den Beginn des Wechsels. Eine relative Wartezeit
+beginnt nach erfolgreicher Vorprüfung. Ein fester Termin muss dann noch in
+der Zukunft liegen. Die Versionsanzeige nennt die Buildnummer nur einmal.
+
 ### Prüfungen und Updatepakete manuell starten
 
 Ein Push nach `main` überträgt den Code und startet keinen CI- oder Paketlauf.

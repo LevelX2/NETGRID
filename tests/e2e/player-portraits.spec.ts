@@ -54,7 +54,7 @@ for (const [locale, messages, width] of [
     page,
   }, info) => {
     await page.setViewportSize({ width, height: 900 });
-    let saved: string | undefined;
+    let saved = "netgrid";
     let fail = false;
     const t = messages.Account.portrait;
     const errors: string[] = [];
@@ -98,13 +98,17 @@ for (const [locale, messages, width] of [
       });
     };
     await show();
-    await page.getByText(t.choose, { exact: true }).click();
+    const identity = page.getByTestId("match-start-account-name");
+    await expect(identity.locator("[data-portrait=netgrid]")).toBeVisible();
+    await page
+      .locator(".accountPanelHeader")
+      .screenshot({ path: info.outputPath("default.png") });
+    await page.getByText(t.change, { exact: true }).click();
     const first = page.locator(".portraitGrid button").first();
     await first.click();
     await page.getByRole("button", { name: t.save, exact: true }).click();
     await expect(page.getByText(t.change, { exact: true })).toBeVisible();
     fail = true;
-    const identity = page.getByTestId("match-start-account-name");
     await expect(identity.locator("bdi")).toBeVisible();
     expect(
       await identity.locator("bdi").evaluate((el) => el.clientWidth),
@@ -173,6 +177,11 @@ for (const [locale, messages, width] of [
     await expect(
       grid.locator("[aria-pressed=true] [data-portrait=corp-5]"),
     ).toBeVisible();
+    await page.getByRole("button", { name: t.useDefault }).click();
+    await expect(identity.locator("[data-portrait=corp-5]")).toBeVisible();
+    await save.click();
+    await expect(identity.locator("[data-portrait=netgrid]")).toBeVisible();
+    expect(saved).toBe("netgrid");
     expect(errors).toEqual([]);
   });
 }

@@ -116,6 +116,7 @@ export function GithubServerUpdate({
   csrfToken,
   blocked,
   download,
+  pending,
   send,
   fetcher = fetch,
   onDirtyChange,
@@ -124,6 +125,7 @@ export function GithubServerUpdate({
   csrfToken: string;
   blocked: boolean;
   download: UpdateDownload | undefined;
+  pending: string | undefined;
   fetcher?: AccountFetch;
   onDirtyChange?: (dirty: boolean) => void;
   send: (
@@ -137,6 +139,7 @@ export function GithubServerUpdate({
   const [channel, setChannel] = useState<Channel>("stable");
   const [snapshot, setSnapshot] = useState<Catalog>();
   const [selection, setSelection] = useState("");
+  const [combined, setCombined] = useState(false);
   const [timing, setTiming] = useState("15");
   const [date, setDate] = useState("");
   const [networkFailure, setNetworkFailure] = useState(false);
@@ -224,6 +227,7 @@ export function GithubServerUpdate({
   async function submit(schedule: boolean) {
     if (!release || !canAct) return;
     if (!schedule) {
+      setCombined(false);
       if (await send("prepare", { packageId: release.id, channel }))
         setEdited(false);
       return;
@@ -244,6 +248,7 @@ export function GithubServerUpdate({
       )
     )
       return;
+    setCombined(true);
     if (
       await send("prepareAndSchedule", {
         packageId: release.id,
@@ -270,6 +275,37 @@ export function GithubServerUpdate({
     bytes >= 0 &&
     total > 0 &&
     bytes <= total;
+
+  function releaseLabel(item: Release) {
+    return item.version.endsWith("." + item.build)
+      ? item.version
+      : t("versionBuild", { version: item.version, build: item.build });
+  }
+  const submitting = pending === "prepare" || pending === "prepareAndSchedule";
+  const progress = (
+    <div role="status" aria-atomic="true" className="updateFeedback">
+      {submitting ? (
+        <span>{t("sending")}</span>
+      ) : download && download.phase !== "ready" ? (
+        <>
+          <span>{t(download.phase)}</span>
+          {download.reason && (
+            <span>{t(githubUpdateReasonKey(download.reason))}</span>
+          )}
+          {download.phase === "downloading" &&
+            (hasProgress ? (
+              <progress
+                aria-label={t("downloadProgress")}
+                value={bytes}
+                max={total}
+              />
+            ) : (
+              <progress aria-label={t("downloadProgress")} />
+            ))}
+        </>
+      ) : null}
+    </div>
+  );
 
   return (
     <fieldset className="accountForm">
@@ -334,7 +370,7 @@ export function GithubServerUpdate({
                 setEdited(true);
               }}
             >
-              {t("latest", { version: newest.version, build: newest.build })}
+              {t("latest", { version: releaseLabel(newest) })}
             </button>
           )}
           <label>
@@ -356,8 +392,7 @@ export function GithubServerUpdate({
               {catalog.releases.map((item) => (
                 <option key={item.id} value={item.id}>
                   {t("releaseName", {
-                    version: item.version,
-                    build: item.build,
+                    version: releaseLabel(item),
                     compatibility: t(
                       item.compatible
                         ? "compatible"
@@ -376,6 +411,9 @@ export function GithubServerUpdate({
               </p>
               {release.notes && (
                 <p style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>
+                  {channel === "development" && (
+                    <strong>{t("commitNote")} </strong>
+                  )}
                   {release.notes}
                 </p>
               )}
@@ -396,6 +434,8 @@ export function GithubServerUpdate({
       >
         {t("prepare")}
       </button>
+      {!combined && progress}
+      <small>{t("prepareHelp")}</small>
       <label>
         {t("when")}
         <select
@@ -438,26 +478,8 @@ export function GithubServerUpdate({
       >
         {t("prepareAndSchedule")}
       </button>
-      {download && (
-        <div>
-          <p role="status">
-            {t(download.phase)}
-            {download.reason
-              ? ` ${t(githubUpdateReasonKey(download.reason))}`
-              : ""}
-          </p>
-          {download.phase === "downloading" &&
-            (hasProgress ? (
-              <progress
-                aria-label={t("downloadProgress")}
-                value={bytes}
-                max={total}
-              />
-            ) : (
-              <progress aria-label={t("downloadProgress")} />
-            ))}
-        </div>
-      )}
+      {combined && progress}
+      <small>{t("combinedHelp")}</small>
     </fieldset>
   );
 }

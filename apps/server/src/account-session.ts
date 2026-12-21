@@ -1,3 +1,4 @@
+import { displayNameKey, normalizeDisplayName } from "./account-display-name";
 import type { ApiAdminInvitation, ApiInvitationAction } from "@netgrid/shared";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
@@ -131,7 +132,9 @@ export type ManageInvitation = {
   action: ApiInvitationAction;
   now: string;
 };
-type ManagementResult = { deletedAccountId?: string; revokedAccountId?: string } | undefined;
+type ManagementResult =
+  | { deletedAccountId?: string; revokedAccountId?: string }
+  | undefined;
 
 type RegistrationRow = {
   invite_id: string;
@@ -292,7 +295,7 @@ export type AccountStorage = {
     credential: AccountPasswordCredentialRecord,
     usedAt: string,
     email?: string,
-  ): Promise<"registered" | "unavailable" | "taken">;
+  ): Promise<"registered" | "unavailable" | "taken" | "display_name_taken">;
   claimInvite(inviteId: string, usedAt: string): Promise<boolean>;
   saveResetToken(reset: AccountResetTokenRecord): Promise<void>;
   loadResetTokenByHash(
@@ -339,7 +342,23 @@ export class InMemoryAccountStorage implements AccountStorage {
   private accessMode?: AccountAccessMode;
 
   async saveAccount(account: AccountRecord): Promise<void> {
+    if (this.nameTaken(account)) throw Error("display_name_unavailable");
     this.accounts.set(account.accountId, clone(account));
+  }
+
+  private nameTaken(account: AccountRecord): boolean {
+    if (
+      account.status === "deleted" ||
+      this.accounts.get(account.accountId)?.displayName === account.displayName
+    )
+      return false;
+    const key = displayNameKey(account.displayName);
+    return [...this.accounts.values()].some(
+      (other) =>
+        other.accountId !== account.accountId &&
+        other.status !== "deleted" &&
+        displayNameKey(other.displayName) === key,
+    );
   }
 
   async loadAccount(accountId: string): Promise<AccountRecord | undefined> {
@@ -676,6 +695,7 @@ export class InMemoryAccountStorage implements AccountStorage {
       )
     )
       return "taken" as const;
+    if (this.nameTaken(account)) return "display_name_taken" as const;
     this.accounts.set(account.accountId, clone(account));
     this.passwordCredentials.set(account.accountId, clone(credential));
     if (email) this.emails.set(email, account.accountId);
@@ -808,7 +828,33 @@ export class SqliteAccountStorage implements AccountStorage {
   }
 
   async saveAccount(account: AccountRecord): Promise<void> {
-    runSqliteStorageOperation(() => this.writeAccount(account));
+    runSqliteTransaction(this.db, () => {
+      if (this.nameTaken(account)) throw Error("display_name_unavailable");
+      this.writeAccount(account);
+    });
+  }
+
+  private nameTaken(account: AccountRecord): boolean {
+    if (account.status === "deleted") return false;
+    const rows = this.db
+      .prepare(
+        "SELECT account_id, display_name FROM accounts WHERE status <> 'deleted'",
+      )
+      .all() as { account_id: string; display_name: string }[];
+    if (
+      rows.some(
+        (row) =>
+          row.account_id === account.accountId &&
+          row.display_name === account.displayName,
+      )
+    )
+      return false;
+    const key = displayNameKey(account.displayName);
+    return rows.some(
+      (row) =>
+        row.account_id !== account.accountId &&
+        displayNameKey(row.display_name) === key,
+    );
   }
 
   private writeAccount(account: AccountRecord) {
@@ -1392,6 +1438,7 @@ export class SqliteAccountStorage implements AccountStorage {
           .get(account.loginNameNormalized, account.accountId)
       )
         return "taken" as const;
+      if (this.nameTaken(account)) return "display_name_taken" as const;
       const used = this.db
         .prepare(
           "UPDATE account_registration_invites SET used_at=? WHERE invite_id=? AND used_at IS NULL AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at>?)",
@@ -1639,7 +1686,7 @@ export class AccountSessionService {
     const accountId = input.accountId ?? randomId("acct");
     const loginName = normalizeLoginName(input.loginName ?? accountId);
     validateLoginName(loginName);
-    validateDisplayName(input.displayName);
+    const displayName = normalizeDisplayName(input.displayName);
     if (await this.storage.loadAccount(accountId))
       throw new Error("account_exists");
     if (
@@ -1650,7 +1697,7 @@ export class AccountSessionService {
       accountId,
       loginName: loginName.display,
       loginNameNormalized: loginName.normalized,
-      displayName: input.displayName.trim(),
+      displayName,
       status: input.status ?? "active",
       role: input.role ?? "user",
       credentialVersion: 1,
@@ -2077,8 +2124,7 @@ export function validateLoginName(value: {
 }
 
 export function validateDisplayName(value: string): void {
-  const length = Array.from(value.trim()).length;
-  if (length < 1 || length > 60) throw new Error("display_name_invalid");
+  normalizeDisplayName(value);
 }
 
 function randomId(prefix: string): string {

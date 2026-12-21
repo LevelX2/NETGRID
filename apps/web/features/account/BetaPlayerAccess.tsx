@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "use-intl/react";
+import type { OverviewSummary } from "../app-shell/ServerOverview";
 import { accountRequest } from "./account-client";
 
 export type BetaArea =
@@ -15,6 +16,13 @@ export type BetaArea =
 export type BetaStatus = {
   state: "outside" | "waiting" | "offered" | "seated";
   used?: number;
+  offered?: number;
+  revision?: string;
+  announcement?: {
+    text: string;
+    important: boolean;
+    deadlineAt: number | null;
+  } | null;
   occupied?: number;
   limit: number;
   queuePosition?: number | null;
@@ -24,6 +32,7 @@ export type BetaStatus = {
   warningAt?: number | null;
   expiresAt?: number | null;
   serverTime: number;
+  overviewSummary?: OverviewSummary;
   admissionOpen: boolean;
   newMatchesOpen: boolean;
   maintenance: "off" | "drain" | "closed";
@@ -107,33 +116,65 @@ export function useBetaPlayerAccess(
       /* admission remains available through the explicit button */
     }
 
-    const request = (
+    let poll: number;
+    const schedule = () => {
+      if (!active) return;
+      window.clearTimeout(poll);
+      poll = window.setTimeout(
+        () => run("presence"),
+        latest.current?.state === "seated" &&
+          latest.current.maintenance !== "closed"
+          ? 4000
+          : 15000,
+      );
+    };
+    const request = async (
       action: Command,
       fields: { offerId?: string; confirmation?: boolean } = {},
       keepalive = false,
-    ) =>
-      accountRequest<BetaStatus>(fetch, "/api/account/beta", {
+    ): Promise<BetaStatus> => {
+      const previous = latest.current;
+      const response = await accountRequest<
+        BetaStatus | { unchanged: true; serverTime: number }
+      >(fetch, "/api/account/beta", {
         method: "POST",
         headers: { "x-netgrid-csrf": csrf },
         body: JSON.stringify({
           action,
           connectionId,
           area: currentArea.current,
+          waitingRoom: true,
+          ...(action === "presence" && previous?.revision
+            ? { knownRevision: previous.revision }
+            : {}),
           ...fields,
         }),
         cache: "no-store",
         keepalive,
+        ...(!keepalive ? { signal: AbortSignal.timeout(10000) } : {}),
       });
+      if ("unchanged" in response) {
+        if (!previous?.revision || !Number.isFinite(response.serverTime))
+          throw new Error("invalid_waiting_room_response");
+        offset.current = response.serverTime - Date.now();
+        return previous;
+      }
+      return response;
+    };
 
     const record = (next: BetaStatus) => {
       if (!active) return;
+      setError(false);
+      if (next === latest.current) return;
       offset.current = next.serverTime - Date.now();
       setEstimatedServerTime(next.serverTime);
-      if (latest.current?.state === "seated" && next.state !== "seated")
+      if (
+        latest.current?.state === "seated" &&
+        (next.state !== "seated" || next.maintenance === "closed")
+      )
         setInitiallyLost(true);
       latest.current = next;
       setStatus(next);
-      setError(false);
     };
 
     const joined = () => {
@@ -154,7 +195,11 @@ export function useBetaPlayerAccess(
         action === "leave" ||
         action === "accept" ||
         Boolean(fields.confirmation);
-      if ((explicit && blocked) || (!explicit && backgroundPending)) return;
+      if (explicit && blocked) return;
+      if (!explicit && (backgroundPending || blocked)) {
+        if (action === "presence") schedule();
+        return;
+      }
       if (explicit) {
         blocked = true;
         setPending(true);
@@ -177,6 +222,8 @@ export function useBetaPlayerAccess(
           } else {
             backgroundPending = false;
           }
+          if (action !== "activity" || latest.current?.state !== "seated")
+            schedule();
         }
       });
     };
@@ -186,29 +233,42 @@ export function useBetaPlayerAccess(
       try {
         const first = await request("presence");
         if (!active) return;
-        record(first);
-        if (first.state !== "outside") joined();
-        else if (
+        if (first.state !== "outside") {
+          joined();
+          record(first);
+        } else if (
           autoJoin &&
           !previouslyJoined &&
           first.admissionOpen &&
           first.maintenance === "off"
         ) {
-          const next = await request("join");
+          const next = await request("join").catch((error) => {
+            record(first);
+            throw error;
+          });
           if (!active) return;
           joined();
           record(next);
-        }
+        } else record(first);
       } catch {
         if (active) setError(true);
+      } finally {
+        schedule();
       }
     })();
 
-    const poll = window.setInterval(() => run("presence"), 4000);
-    const ticker = window.setInterval(
-      () => setEstimatedServerTime(Date.now() + offset.current),
-      500,
-    );
+    const ticker = window.setInterval(() => {
+      const current = latest.current;
+      const now = Date.now() + offset.current;
+      if (
+        (current?.state === "seated" &&
+          current.warningAt != null &&
+          now >= current.warningAt) ||
+        current?.state === "offered" ||
+        current?.announcement?.deadlineAt != null
+      )
+        setEstimatedServerTime(now);
+    }, 500);
     const onInput = (event: Event) => {
       if (latest.current?.state !== "seated" || blocked) return;
       if (!recordsMenuActivity(currentArea.current, event as KeyboardEvent))
@@ -237,7 +297,7 @@ export function useBetaPlayerAccess(
     return () => {
       active = false;
       command.current = () => {};
-      window.clearInterval(poll);
+      window.clearTimeout(poll);
       window.clearInterval(ticker);
       for (const event of events)
         document.removeEventListener(event, onInput, true);
@@ -294,6 +354,10 @@ export function BetaPlayerAccess({
     estimatedServerTime >= status.warningAt;
   const used = status?.used ?? status?.occupied;
   const position = status?.queuePosition ?? status?.position;
+  const free =
+    status && used != null
+      ? Math.max(0, status.limit - used - (status.offered ?? 0))
+      : undefined;
   const admissionClosed =
     status && (!status.admissionOpen || status.maintenance !== "off");
   if (
@@ -318,7 +382,12 @@ export function BetaPlayerAccess({
       )}
       {status?.state === "outside" && (
         <>
-          <span role="status">{t(initiallyLost ? "released" : "outside")}</span>
+          <div role="status">
+            {!admissionClosed && free !== undefined && (
+              <h1>{free ? t("free", { count: free }) : t("full")}</h1>
+            )}
+            <p>{t(initiallyLost ? "released" : "outside")}</p>
+          </div>
           {area === "decks" && initiallyLost && <span>{t("draft")}</span>}
           <button
             className="button"
@@ -326,15 +395,26 @@ export function BetaPlayerAccess({
             disabled={pending || admissionClosed}
             onClick={() => send("join")}
           >
-            {t("enter")}
+            {t(!admissionClosed && free === 0 ? "queue" : "enter")}
           </button>
         </>
       )}
       {status?.state === "waiting" && (
         <>
-          <span role="status">
-            {position == null ? t("waiting") : t("position", { position })}
-          </span>
+          <div role="status" aria-atomic="true">
+            <p className="queueEyebrow">{t("waiting")}</p>
+            {position != null && position > 0 && (
+              <>
+                <h1>{t("position", { position })}</h1>
+                <p className="queueAhead">
+                  {position === 1
+                    ? t("next")
+                    : t("ahead", { count: position - 1 })}
+                </p>
+              </>
+            )}
+          </div>
+          <p className="queueExplanation">{t("explanation")}</p>
           <button
             className="button"
             type="button"
@@ -349,7 +429,7 @@ export function BetaPlayerAccess({
         typeof status.offerExpiresAt === "number" &&
         status.offerId && (
           <>
-            <span role="status">{t("offered")}</span>
+            <h1 role="status">{t("offered")}</h1>
             <span role="timer">
               {t("remaining", {
                 seconds: betaSecondsRemaining(
@@ -364,7 +444,7 @@ export function BetaPlayerAccess({
               disabled={pending || estimatedServerTime >= status.offerExpiresAt}
               onClick={() => send("accept", { offerId: status.offerId! })}
             >
-              {t("enter")}
+              {t("accept")}
             </button>
             <button
               className="button"

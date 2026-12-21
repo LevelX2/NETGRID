@@ -64,6 +64,39 @@ Bei Konflikten führen aktuelle Verträge, Code und ausführbare Gates.
   übergeben?“ Warte die Entscheidung ab. Bewerte zusammengehörige Arbeiten
   als Paket.
 
+### Prioritäten für Dot-Aufträge
+
+- P1 bedeutet **Dringend**, P2 **Normal**, P3 **Hintergrund**. Neue, klar
+  aufschiebbare Arbeiten ohne aktuellen Termin oder blockierende Abhängigkeit
+  als P3 einordnen, etwa langfristige Testpflege und allgemeine Aufräumarbeiten.
+  P1 setzt einen konkreten dringenden Bedarf voraus. Ergibt sich aus dem
+  Auftrag keine andere Priorität, gilt P2. Bestehende Aufträge ohne Angabe
+  bleiben zunächst P2. Eine ausdrückliche Nutzerzuweisung führt.
+- P3-Aufträge und längere P2-Aufträge in kleine, fachlich zusammengehörige
+  und einzeln abnehmbare Einheiten gliedern. Jede Einheit hat ein konkretes
+  Ergebnis, passende Quellen und eine gezielte Prüfung. Notwendige
+  Abhängigkeiten zusammenhalten und künstliche Trennungen vermeiden.
+- Bei der Testüberarbeitung ein Paket etwa nach Funktion, Schnittstelle oder
+  Fehlerklasse schneiden. Eine feste Anzahl wie zehn Tests ist kein Ziel.
+  Größere Vorhaben als Folge solcher Pakete einplanen, damit höher priorisierte
+  Aufträge zwischen den Paketen bearbeitet werden können.
+- Vor jedem neuen Auftrag und nach einer abgeschlossenen Etappe die aktuelle
+  Auftragsliste und die betroffenen Auftragsseiten prüfen. Unter den
+  freigegebenen, ausführbaren Aufträgen zuerst P1, danach P2 und zuletzt P3
+  wählen. Innerhalb derselben Priorität gilt die Reihenfolge der Freigabe.
+- Ein höher priorisierter neuer Auftrag unterbricht keine laufende Arbeit
+  unvermittelt. Den laufenden Auftrag sauber abschließen. Bei langen Aufträgen
+  kann eine bereits abgegrenzte, abgeschlossene Etappe als Wechselpunkt dienen.
+  Den verwertbaren Arbeitsstand auf der Auftragsseite sichern und die Liste
+  erneut prüfen. Neue P1 gehen vor verbleibenden P2 und P3. P3 wird nur bei
+  freier Kapazität bearbeitet und steigt durch Wartezeit nicht automatisch auf.
+- Codex vermerkt die Priorität auf Auftragsseite und Listeneintrag und hält
+  beide bei Änderungen gleich. Die letzte ausdrückliche Prioritätszuweisung
+  des Nutzers führt. Bestehende Aufträge nicht allein nach Thema umstufen.
+- Priorität, Bearbeitungsstatus und lokale Abnahme bleiben getrennt. Die
+  Priorität erteilt keine zusätzlichen Ausführungs- oder Veröffentlichungsrechte.
+  Dieselbe Regel als Agentenanweisung in **NETGRID · Aufträge für Dot** pflegen.
+
 ### Übergabe im Space
 
 „Dot“, „Ok Dot“ oder „an Dot delegieren“ für einen konkreten Auftrag
@@ -79,9 +112,12 @@ Der Nutzer muss keinen Prompt kopieren. Keine erneute Rückfrage zum Weg.
    Ziel, Umfang, Grenzen, Prüfschritte, Abnahmekriterien und Rückgabe fest.
    Gliedere große Aufträge in prüfbare Etappen. Dot muss ohne Zugriff auf
    den Ursprungschat oder lokale Skills arbeiten können.
-3. Kennzeichne den vollständigen Auftrag mit **BEREIT**. Füge am Ende der
-   Auftragsliste vor dem Schlusshinweis einen verlinkten, offenen Eintrag
-   mit **BEREIT** und Kurztitel ein. Erhalte Reihenfolge und fremde Einträge.
+3. Kennzeichne den vollständigen Auftrag mit **BEREIT** und seiner Priorität.
+   Füge am Ende der Auftragsliste vor dem Schlusshinweis einen verlinkten,
+   offenen Eintrag mit **BEREIT**, Priorität und Kurztitel ein.
+   Erhalte Reihenfolge und fremde
+   Einträge. Die Auswahl erfolgt nach den Prioritäten, nicht allein nach der
+   Position des Eintrags.
    Prüfe beide Seiten nach dem Speichern und melde Link und Status im Chat.
 4. Zwischenstände, Rückgabe und Nacharbeit gehören auf die Auftragsseite.
    Ihr letzter bestätigter Stand gilt. **BEREIT** bestätigt die Einreihung.

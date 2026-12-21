@@ -74,7 +74,7 @@ function release(id: string, build: number, compatible = true) {
     id,
     build,
     compatible,
-    version: "2.0.0",
+    version: build === 12508 ? "1.0.12508" : "2.0.0",
     commit: "a".repeat(40),
     publishedAt,
     notes: "Synthetic release note <b>safe text</b>",
@@ -98,6 +98,10 @@ for (const [locale, messages] of [
       const updates: Record<string, unknown>[] = [];
       const releaseGets: string[] = [];
       let previews = 0;
+      let finishRequest!: () => void;
+      const holdRequest = new Promise<void>((resolve) => {
+        finishRequest = resolve;
+      });
       const script = (
         "window.fixture=" +
         JSON.stringify({ locale, messages }) +
@@ -158,6 +162,7 @@ for (const [locale, messages] of [
           expect(request.headers()["x-netgrid-csrf"]).toBe("synthetic-csrf");
           const action = request.postDataJSON();
           updates.push(action);
+          if (action.action === "prepare") await holdRequest;
           plan = {
             ...base,
             revision: Number(plan.revision) + 1,
@@ -199,7 +204,9 @@ for (const [locale, messages] of [
       await expect(
         page.getByText(t.incompatible, { exact: true }),
       ).toBeVisible();
-      await page.getByRole("button", { name: /12508/ }).click();
+      const latest = page.getByRole("button", { name: /12508/ });
+      expect((await latest.innerText()).match(/12508/g)).toHaveLength(1);
+      await latest.click();
       await expect(picker).toHaveValue("pkg-new");
 
       await picker.selectOption("pkg-old");
@@ -212,6 +219,15 @@ for (const [locale, messages] of [
         page.locator("b").filter({ hasText: "safe text" }),
       ).toHaveCount(0);
       await prepare.click();
+      try {
+        await expect(
+          page.getByRole("status").filter({ hasText: t.sending }),
+        ).toBeVisible();
+        await expect(prepare).toBeDisabled();
+        await expect(schedule).toBeDisabled();
+      } finally {
+        finishRequest();
+      }
       await expect(
         page.getByRole("progressbar", { name: t.downloadProgress }),
       ).toHaveAttribute("value", "40");
@@ -253,7 +269,15 @@ for (const [locale, messages] of [
         revision: 3,
         download: { phase: "ready", packageId: "pkg-old" },
       };
-      await expect(page.getByText(t.ready, { exact: true })).toBeVisible();
+      await expect(
+        page.getByText(t.noDate.replace("{build}", "12506"), { exact: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("combobox", { name: ui.when, exact: true }),
+      ).toBeVisible();
+      await expect(page.getByLabel(ui.lead)).toBeHidden();
+      await expect(schedule).toBeHidden();
+      expect(updates).toHaveLength(1);
       await expect(page.getByText(ui.prepared, { exact: true })).toBeVisible();
       await page.getByText(ui.history, { exact: true }).click();
       await expect(page.getByText(t.space, { exact: false })).toBeVisible();
@@ -306,6 +330,32 @@ for (const [locale, messages] of [
       ).toBeVisible();
       await expect(prepare).toBeDisabled();
       await expect(schedule).toBeDisabled();
+
+      plan = {
+        ...base,
+        revision: 6,
+        phase: "scheduled",
+        target: "12506",
+        at: publishedAt,
+        commit: "aaaaaaaaa",
+        download: { phase: "ready", packageId: "pkg-old" },
+      };
+      await expect(
+        page.getByRole("status").filter({ hasText: ui.scheduled }),
+      ).toBeVisible();
+      await expect(page.getByLabel(ui.lead)).toBeHidden();
+      await expect(
+        page.getByRole("combobox", { name: ui.when, exact: true }),
+      ).toBeHidden();
+      await expect(prepare).toBeHidden();
+      await page.getByText(ui.move, { exact: true }).click();
+      await expect(
+        page.getByRole("combobox", { name: ui.when, exact: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: ui.applyTime }),
+      ).toBeEnabled();
+      expect(updates).toHaveLength(3);
 
       // A revoked admin session must not retain the last successful plan/catalog.
       signedIn = false;

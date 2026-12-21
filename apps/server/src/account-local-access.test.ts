@@ -65,14 +65,14 @@ describe("local account access policy", () => {
         source: "configured_default",
       });
       const first = await service.registerLocalProfile({
-        displayName: "Spieler Eins",
+        displayName: "SpielerEins",
       });
       const second = await service.registerLocalProfile({
-        displayName: "Spieler Zwei",
+        displayName: "SpielerZwei",
       });
       expect(await service.listLocalProfiles()).toEqual([
-        { accountId: first.account.accountId, displayName: "Spieler Eins" },
-        { accountId: second.account.accountId, displayName: "Spieler Zwei" },
+        { accountId: first.account.accountId, displayName: "SpielerEins" },
+        { accountId: second.account.accountId, displayName: "SpielerZwei" },
       ]);
 
       await expect(
@@ -287,14 +287,14 @@ describe("local account access policy", () => {
     const created = await fetch(`${baseUrl}/api/account/profiles`, {
       method: "POST",
       headers: jsonHeaders(),
-      body: JSON.stringify({ displayName: "Lokales Profil" }),
+      body: JSON.stringify({ displayName: "LokalProfil" }),
     });
     expect(created.status).toBe(201);
     const createdPayload = (await created.json()) as {
       account: { accountId: string; loginName: string; displayName: string };
     };
     const simpleCookie = cookieFrom(created);
-    expect(createdPayload.account.displayName).toBe("Lokales Profil");
+    expect(createdPayload.account.displayName).toBe("LokalProfil");
     expect((await fetch(`${baseUrl}/api/account/profiles`)).status).toBe(200);
     expect(
       (
@@ -386,7 +386,7 @@ describe("local account access policy", () => {
         headers: jsonHeaders(),
         body: JSON.stringify({
           loginName: "spieler.zwei",
-          displayName: "Spieler Zwei",
+          displayName: "SpielerZwei",
           password: SECOND_PASSWORD,
         }),
       },
@@ -529,7 +529,7 @@ describe("local account access policy", () => {
       },
       body: JSON.stringify({
         loginName: "lan.spieler",
-        displayName: "LAN Spieler",
+        displayName: "LANSpieler",
         password: FIRST_PASSWORD,
       }),
     });
