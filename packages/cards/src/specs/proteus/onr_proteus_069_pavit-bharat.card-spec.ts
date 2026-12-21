@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Install Pavit only in a subsidiary data fort. When you rez Pavit, uninstall all cards installed in this fort and store them in HQ. Install an equal number of cards from HQ in this fort. Rez Pavit only when Runner has passed the last piece of ice on this fort.",
+      "Install Pavit Bharat only in a subsidiary data fort. Rez it only when the Runner has passed the last piece of ice on this fort.\n\nWhen you rez Pavit Bharat, return all cards installed in this fort to HQ. Install the same number of cards from HQ in this fort.",
     localizations: {
       fr: {
         title: "Pavit Bharat",

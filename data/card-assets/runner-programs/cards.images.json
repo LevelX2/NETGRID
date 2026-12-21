@@ -4023,7 +4023,7 @@
       "printingId": "onr_proteus_078_armageddon",
       "sourceSetId": "proteus",
       "collectorNumber": "P078",
-      "printedSpecSHA256": "e163262d5d4cd6ae5b9b42f0a65988591c1e810b0a90e810d006e8a50381772e",
+      "printedSpecSHA256": "d80dcb85a2b742e705e0f81619dc911d3d3f2a64f77ebc97e376fc900a021d25",
       "title": {
         "de": "Armageddon",
         "en": "Armageddon",
@@ -4055,15 +4055,15 @@
         }
       },
       "en": {
-        "file": "generated-runner-programs/onr_proteus_078_armageddon-en-c78beec6629eb8eb.webp",
-        "sha256": "c78beec6629eb8eb1384f069096e3e49a8da22e47a59f98756f39b3491bcf368",
+        "file": "generated-runner-programs/onr_proteus_078_armageddon-en-d655edc2963bfcaa.webp",
+        "sha256": "d655edc2963bfcaac380909a51f82e27ba257261c02e83096267248bdf953e8b",
         "layout": {
-          "ruleFont": 29,
+          "ruleFont": 28.5,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 907.9799999999998,
+          "bottom": 882.2249999999998,
           "limit": 977,
-          "lineCount": 7
+          "lineCount": 6
         }
       },
       "fr": {
@@ -4076,7 +4076,7 @@
       "printingId": "onr_proteus_079_big-frackin-gun",
       "sourceSetId": "proteus",
       "collectorNumber": "P079",
-      "printedSpecSHA256": "66dd1d5affb341f2dddfff18370fe5437aa3628b8f89f2e2dd4217ed74d3189f",
+      "printedSpecSHA256": "6fde45d83ef74bdcda32405d323b854c20e431e672b76f7479ed85b3b68b68df",
       "title": {
         "de": "Verdammt große Wumme",
         "en": "Big Frackin' Gun",
@@ -4097,8 +4097,8 @@
         "sha256": "935a34138253e439653a07d3df9cb06292cd674a60ecd7df2f04f59508a593ce"
       },
       "de": {
-        "file": "generated-runner-programs/onr_proteus_079_big-frackin-gun-de-fc2072425616cb04.webp",
-        "sha256": "fc2072425616cb04b6d830391cbf70b2ca59a92ca1f0b81f243fd19e7954e6d9",
+        "file": "generated-runner-programs/onr_proteus_079_big-frackin-gun-de-b047deb1381a51bc.webp",
+        "sha256": "b047deb1381a51bc4abce53b09bb4c16037da69e9bc27e4847b91d8e7146dbc5",
         "layout": {
           "ruleFont": 36,
           "titleFont": 49,
@@ -4109,8 +4109,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-programs/onr_proteus_079_big-frackin-gun-en-ae4b2f4c2ee32093.webp",
-        "sha256": "ae4b2f4c2ee320930f6e31de5fa0080be66d03624fb4e5b288721bfc2999d07f",
+        "file": "generated-runner-programs/onr_proteus_079_big-frackin-gun-en-bfa41fc9e11a2b23.webp",
+        "sha256": "bfa41fc9e11a2b23a1f23472a9db8f9740cc14eaf3d77ec1d668664e4c57ea64",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -4130,7 +4130,7 @@
       "printingId": "onr_proteus_080_black-widow",
       "sourceSetId": "proteus",
       "collectorNumber": "P080",
-      "printedSpecSHA256": "78ef94180d296240bba3050fba3e3f27c413b606e5edcc1464fc2592459a51ea",
+      "printedSpecSHA256": "2349388100e5975a747820a72eefc430d60b03139511ea24ed2bdcb115484848",
       "title": {
         "de": "Schwarze Witwe",
         "en": "Black Widow",
@@ -4151,8 +4151,8 @@
         "sha256": "0042585929c3ff966e9dbeb37bc3a840a685bfb05eabdd032df09efed0680ded"
       },
       "de": {
-        "file": "generated-runner-programs/onr_proteus_080_black-widow-de-c725e5495ccb150b.webp",
-        "sha256": "c725e5495ccb150b1bec8418977269e446cf0c9c8e539bbefc63c71d95203ce7",
+        "file": "generated-runner-programs/onr_proteus_080_black-widow-de-fae9db50691f08c6.webp",
+        "sha256": "fae9db50691f08c65403ecd15fa94803cb7aab2485c313b0613068a16e22c8ba",
         "layout": {
           "ruleFont": 35.5,
           "titleFont": 57,
@@ -4184,7 +4184,7 @@
       "printingId": "onr_proteus_081_boring-bit",
       "sourceSetId": "proteus",
       "collectorNumber": "P081",
-      "printedSpecSHA256": "0b1fab90ade3751b4c34118e60367e3e61264c6b564d1070b0d2ff815e101868",
+      "printedSpecSHA256": "935ebc800d13b1cf410e61ea1f89c1f3710c9836aadd3721462d07e2e46431a1",
       "title": {
         "de": "Bohrkopf",
         "en": "Boring Bit",
@@ -4205,8 +4205,8 @@
         "sha256": "12aaa42938522c7ca62d3d71050ba211fcdcdbc6515ba5174c910357c1b8f127"
       },
       "de": {
-        "file": "generated-runner-programs/onr_proteus_081_boring-bit-de-9c32f4548f2c38de.webp",
-        "sha256": "9c32f4548f2c38dec7e1b4e085535685e8b79e104e674fee505b4e662614f21b",
+        "file": "generated-runner-programs/onr_proteus_081_boring-bit-de-3da87b7cb065b196.webp",
+        "sha256": "3da87b7cb065b196de37708a5f6672ba5fe15c74e6ebd2851716af56cc46949e",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -4217,8 +4217,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-programs/onr_proteus_081_boring-bit-en-94105f3d1c17187a.webp",
-        "sha256": "94105f3d1c17187a273fc3becefed5f3756ef244762a77cf2775a0d16859aecd",
+        "file": "generated-runner-programs/onr_proteus_081_boring-bit-en-6bc2da3d216dc23a.webp",
+        "sha256": "6bc2da3d216dc23abbbf3facbad4bc3b751d66fe01b7e4172590913b978596a2",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -4238,7 +4238,7 @@
       "printingId": "onr_proteus_082_bulldozer",
       "sourceSetId": "proteus",
       "collectorNumber": "P082",
-      "printedSpecSHA256": "5f63aa721805d211cb5ce621d58356d3c8b0cc5f5b4a8dd3e18b3edd0ede9bc5",
+      "printedSpecSHA256": "b79ed6ec6141150ea44b68997093e8191bb6bd1c1ff3f723894f6ef15e04bcae",
       "title": {
         "de": "Planierraupe",
         "en": "Bulldozer",
@@ -4259,8 +4259,8 @@
         "sha256": "9917dce559700d9768443bf4e9be451c4566372164724485250d4d3d47832744"
       },
       "de": {
-        "file": "generated-runner-programs/onr_proteus_082_bulldozer-de-9ed97a3e53a582e5.webp",
-        "sha256": "9ed97a3e53a582e5d3e461c2b037a7fb0fcfe60b9893d78626c17788ab522788",
+        "file": "generated-runner-programs/onr_proteus_082_bulldozer-de-a974ad26a1a6ec7c.webp",
+        "sha256": "a974ad26a1a6ec7cae75c0113d4d03d5aef785822d4f7765816aa9b51532f8e6",
         "layout": {
           "ruleFont": 28,
           "titleFont": 57,
@@ -4292,7 +4292,7 @@
       "printingId": "onr_proteus_083_corrosion",
       "sourceSetId": "proteus",
       "collectorNumber": "P083",
-      "printedSpecSHA256": "7385dd6552f640a4342bb4dffd843bbdc4eb4c92f17b297139b6d8a8893e0e7a",
+      "printedSpecSHA256": "92a77a93a5e45eba4ea5814b47ea6add0cd6f0b3c0a3fd8c33ad86f51db8240c",
       "title": {
         "de": "Korrosion",
         "en": "Corrosion",
@@ -4313,8 +4313,8 @@
         "sha256": "50961c5614622c2a21f498611d841fb2bf32f6fad4c2535a44a5949efe928138"
       },
       "de": {
-        "file": "generated-runner-programs/onr_proteus_083_corrosion-de-c38d84541413b430.webp",
-        "sha256": "c38d84541413b4306999b78282a23c0103fea84bd213e583960932f9b4889185",
+        "file": "generated-runner-programs/onr_proteus_083_corrosion-de-87acdccee46dcf66.webp",
+        "sha256": "87acdccee46dcf6624f279c9d9bf3e057ed51d76e75549ab0ffa2be6a8538b6f",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -4325,8 +4325,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-programs/onr_proteus_083_corrosion-en-394f43aaf9411bdc.webp",
-        "sha256": "394f43aaf9411bdc0a9ef5f8822fa22a79303b1b293e0665865faf23c6756f3f",
+        "file": "generated-runner-programs/onr_proteus_083_corrosion-en-27f6a9c9aea9e4f2.webp",
+        "sha256": "27f6a9c9aea9e4f22d290f660e9377ab8f4761b884ec823cf55f09bdf1e7bd95",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -4346,7 +4346,7 @@
       "printingId": "onr_proteus_084_crumble",
       "sourceSetId": "proteus",
       "collectorNumber": "P084",
-      "printedSpecSHA256": "5bc29ece08a7b05fb87a8e02e34b3239479188e9cdd158993bc2ed78a09c9ebc",
+      "printedSpecSHA256": "e98e0f67941fac60b63a0f5c02d985b8e2a49b229ae115839192afe290bb317e",
       "title": {
         "de": "Zerbröseln",
         "en": "Crumble",
@@ -4378,13 +4378,13 @@
         }
       },
       "en": {
-        "file": "generated-runner-programs/onr_proteus_084_crumble-en-afa6df88ea31773c.webp",
-        "sha256": "afa6df88ea31773cae5f52c0b1248f37417a0e609d0280388825069710ee3b01",
+        "file": "generated-runner-programs/onr_proteus_084_crumble-en-d4197839d52013c4.webp",
+        "sha256": "d4197839d52013c4589120b7bf3c36c0eb7e7db7df73eeb996913166acda1738",
         "layout": {
-          "ruleFont": 32.5,
+          "ruleFont": 32,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 857.7,
+          "bottom": 855.12,
           "limit": 977,
           "lineCount": 5
         }
@@ -4505,7 +4505,7 @@
       "printingId": "onr_proteus_087_forwards-legacy",
       "sourceSetId": "proteus",
       "collectorNumber": "P087",
-      "printedSpecSHA256": "62c1a206ae62712c57e3fc5fe52cd77ec6ab33016a38268dd6e3dba809fdbffc",
+      "printedSpecSHA256": "4a7fdbce4d6fb62873ad10be2c8881599355dd6e93cae31d64ad690f42c325dc",
       "title": {
         "de": "Forwards Vermächtnis",
         "en": "Forward's Legacy",
@@ -4526,8 +4526,8 @@
         "sha256": "ccf29f3ab427759c86644fb9dabbb195d0ad656036f7d270f8af8f8e99223d05"
       },
       "de": {
-        "file": "generated-runner-programs/onr_proteus_087_forwards-legacy-de-97e4ebd98a90f7ab.webp",
-        "sha256": "97e4ebd98a90f7ab8415774376a4995ee00e4744436f1f7bdc2e80bd88af30da",
+        "file": "generated-runner-programs/onr_proteus_087_forwards-legacy-de-e5a4e4bbaa892cf5.webp",
+        "sha256": "e5a4e4bbaa892cf5f52e1d17f2212a9c17d7df6f59c3ccbe6d4583d6650f7ea2",
         "layout": {
           "ruleFont": 36,
           "titleFont": 55.5,
@@ -4559,7 +4559,7 @@
       "printingId": "onr_proteus_088_fubar",
       "sourceSetId": "proteus",
       "collectorNumber": "P088",
-      "printedSpecSHA256": "64c0ce109259c52cd07a2618ae5dbbf8e7335c3a223ea97df5402737c4e1bc34",
+      "printedSpecSHA256": "3de33a467b0e8dfd4d27264143b310f6a408905ad28b766a74ec9188da4ce288",
       "title": {
         "de": "Totalschaden",
         "en": "Fubar",
@@ -4580,8 +4580,8 @@
         "sha256": "598a3d9cb3f80ec93e18ef6e581a0f23ab1c63fd2f81ecd759e7bf94d1a5c843"
       },
       "de": {
-        "file": "generated-runner-programs/onr_proteus_088_fubar-de-a4165f77cac04782.webp",
-        "sha256": "a4165f77cac04782dc411a4a7d57f36b1fc78aa01d9bff569f55be0e9a6c70b9",
+        "file": "generated-runner-programs/onr_proteus_088_fubar-de-8110511f8995810b.webp",
+        "sha256": "8110511f8995810b34039e14fa6da8b27d0524f173612a981f7407100531f651",
         "layout": {
           "ruleFont": 28,
           "titleFont": 57,
@@ -4772,7 +4772,7 @@
       "printingId": "onr_proteus_092_morphing-tool",
       "sourceSetId": "proteus",
       "collectorNumber": "P092",
-      "printedSpecSHA256": "e132509d37f7e7a6b685aba4bebfcf73ca23490d46186689e6f86ffd7a6167ab",
+      "printedSpecSHA256": "58ca6a1ba91afa75f6490a7db8ebbc064ebf0ca40433e5939b722f624412d21b",
       "title": {
         "de": "Wandelwerkzeug",
         "en": "Morphing Tool",
@@ -4793,8 +4793,8 @@
         "sha256": "02ef8b5044fd6d1ed479566b98706a6000ed2937f37f6a5c0f4efe4cf53df2d3"
       },
       "de": {
-        "file": "generated-runner-programs/onr_proteus_092_morphing-tool-de-a20385bcbcdd9bcc.webp",
-        "sha256": "a20385bcbcdd9bcc867816bcf7b273b08962dda0c1430469fa523ef6c70dc7e3",
+        "file": "generated-runner-programs/onr_proteus_092_morphing-tool-de-e77ac7c1534f04c5.webp",
+        "sha256": "e77ac7c1534f04c5ab4007df68b9a40df71b2566add77b328f2aaf0328639816",
         "layout": {
           "ruleFont": 31.5,
           "titleFont": 57,
@@ -4826,7 +4826,7 @@
       "printingId": "onr_proteus_093_redecorator",
       "sourceSetId": "proteus",
       "collectorNumber": "P093",
-      "printedSpecSHA256": "f2e3f400fd5663964ccd24ec26a83d574eaea252e99764b8e8a5fbebe276dea1",
+      "printedSpecSHA256": "7e1cbc5a9db7e83d4ac2a1ba1d8a5724ef94b5b1db327971deac1818e2fee1e2",
       "title": {
         "de": "Umgestalter",
         "en": "Redecorator",
@@ -4847,8 +4847,8 @@
         "sha256": "467d90744ecfed380797843ba005fc160d507eacc890b109a647a1c911dd5004"
       },
       "de": {
-        "file": "generated-runner-programs/onr_proteus_093_redecorator-de-d27788503dfe0b61.webp",
-        "sha256": "d27788503dfe0b61ee003f8190f596fe4327ed0ae9667291a2ed915776354564",
+        "file": "generated-runner-programs/onr_proteus_093_redecorator-de-dbff54e2f82fe836.webp",
+        "sha256": "dbff54e2f82fe8363b0d3750803b296d924ff4fda3832c7ed81070725f0fd8a0",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -4859,8 +4859,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-programs/onr_proteus_093_redecorator-en-cd9046ab10732075.webp",
-        "sha256": "cd9046ab10732075c6f3868b9575d1f4932eadcd4a4263ce5f9b5dc064077640",
+        "file": "generated-runner-programs/onr_proteus_093_redecorator-en-436eb606dd64898a.webp",
+        "sha256": "436eb606dd64898a9ffcb042f7eb91ba8c44103b5d429c843183f847820a195b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -4933,7 +4933,7 @@
       "printingId": "onr_proteus_095_skeleton-passkeys",
       "sourceSetId": "proteus",
       "collectorNumber": "P095",
-      "printedSpecSHA256": "9407259e5765d5ccd43b7bfa4a4268c0ba6b32f93be947b20ff5cda422f789a7",
+      "printedSpecSHA256": "5797404920b1ea546f6a725a0f9d099b08cd9195d4edb409a352e95ec29435b3",
       "title": {
         "de": "Universalschlüssel",
         "en": "Skeleton Passkeys",
@@ -4954,20 +4954,20 @@
         "sha256": "d9e7f6b69edfa65f3de942234229ad464a0ff09f9fe5c1956dac9ed4284ab46d"
       },
       "de": {
-        "file": "generated-runner-programs/onr_proteus_095_skeleton-passkeys-de-e0d1d0c362290352.webp",
-        "sha256": "e0d1d0c3622903526a75cbd9942288dbc30533921b99a64de4ed59eb4d8ccf01",
+        "file": "generated-runner-programs/onr_proteus_095_skeleton-passkeys-de-4d333d99128011e5.webp",
+        "sha256": "4d333d99128011e5a92a2f20780ab448ee9f4f9bd2d32396ca421ae1c74cfba0",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 807.7599999999999,
+          "bottom": 763.4799999999999,
           "limit": 977,
-          "lineCount": 3
+          "lineCount": 2
         }
       },
       "en": {
-        "file": "generated-runner-programs/onr_proteus_095_skeleton-passkeys-en-63c4333b241dcd0f.webp",
-        "sha256": "63c4333b241dcd0fc2a743cd1ad6131fab752eb13b6e76d1a9ba64d65052cdfa",
+        "file": "generated-runner-programs/onr_proteus_095_skeleton-passkeys-en-28c97d5e15697b76.webp",
+        "sha256": "28c97d5e15697b76f315e761985efe7cdec77afdf7cd6bb66825cb0064d57e94",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -5146,7 +5146,7 @@
       "printingId": "onr_proteus_099_viral-pipeline",
       "sourceSetId": "proteus",
       "collectorNumber": "P099",
-      "printedSpecSHA256": "2e898e2db5b7cca567bda65e934df75f9ef4325322a479d2b5f4cdb740fcfd89",
+      "printedSpecSHA256": "162517a34f02d37208bd53bdd0d7d8bfd1924958017232d410bb887e6017b50b",
       "title": {
         "de": "Virenpipeline",
         "en": "Viral Pipeline",
@@ -5178,15 +5178,15 @@
         }
       },
       "en": {
-        "file": "generated-runner-programs/onr_proteus_099_viral-pipeline-en-84f607bc29f57e3e.webp",
-        "sha256": "84f607bc29f57e3e9a20a5d7309cc51afc6e87c553d349d7cd990581217571a7",
+        "file": "generated-runner-programs/onr_proteus_099_viral-pipeline-en-449ddf195f851e12.webp",
+        "sha256": "449ddf195f851e1265c6f79aa10a405c255c6e64a84a6b69a57fb0f49d268f68",
         "layout": {
-          "ruleFont": 28,
+          "ruleFont": 30,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 879.2000000000003,
+          "bottom": 875.4999999999998,
           "limit": 977,
-          "lineCount": 7
+          "lineCount": 6
         }
       },
       "fr": {
@@ -5199,7 +5199,7 @@
       "printingId": "onr_proteus_100_wrecking-ball",
       "sourceSetId": "proteus",
       "collectorNumber": "P100",
-      "printedSpecSHA256": "9ceb79fa2503f11b20abd9dc46021240380b7f848aa2aacc276b636fdeacef06",
+      "printedSpecSHA256": "3c05d012a67e1c85082f40ba219a5a71506ca8e3aac719219905efbfc89147d8",
       "title": {
         "de": "Abrissbirne",
         "en": "Wrecking Ball",
@@ -5220,8 +5220,8 @@
         "sha256": "7bcd8ddefa8f2b5f3021f4106870c351d39ea0e15820b84afb69c8c11d89a683"
       },
       "de": {
-        "file": "generated-runner-programs/onr_proteus_100_wrecking-ball-de-046f8271a4f83a3d.webp",
-        "sha256": "046f8271a4f83a3d0e2d4daf9e6958788ca95b152169026d0a9d3b0252713745",
+        "file": "generated-runner-programs/onr_proteus_100_wrecking-ball-de-17f19425d3936933.webp",
+        "sha256": "17f19425d39369336612ec102f0a35e97d7ab6122fb085d3a9b7acacf665a158",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,

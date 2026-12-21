@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[6]: Break up to five sentry subroutines on a single piece of ice.\n\n[1]: +1 strength",
+      "[6]: Break up to five sentry subroutines on a single piece of ice.\n\n[1]: +1 strength.",
     localizations: {
       fr: {
         title: "Sacré gros flingue",
@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Verdammt große Wumme",
         rulesText:
-          "[6]: Breche bis zu fünf Sentry-Subroutinen eines ICE.\n\n[1]: +1 Stärke.",
+          "[6]: Brich bis zu fünf Sentry-Subroutinen eines ICE.\n\n[1]: +1 Stärke.",
       },
     },
   },

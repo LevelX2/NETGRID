@@ -12078,8 +12078,8 @@
               "fr": "Donneur d’identité"
             },
             "en": {
-              "file": "generated-runner-preps/onr_proteus_112_identity-donor-en-45d189021e2e122c.webp",
-              "sha256": "45d189021e2e122c6f8ab596c86f3e1bab73ab0908c17a55a3da6efb3165f562"
+              "file": "generated-runner-preps/onr_proteus_112_identity-donor-en-6e981e79d35e92ef.webp",
+              "sha256": "6e981e79d35e92ef4788b80d9040288355994d0733f829412b7244b819b5933d"
             },
             "de": {
               "file": "generated-runner-preps/onr_proteus_112_identity-donor-de-52b6cbf17a427555.webp",
@@ -14209,8 +14209,8 @@
               "fr": "Armageddon"
             },
             "en": {
-              "file": "generated-runner-programs/onr_proteus_078_armageddon-en-c78beec6629eb8eb.webp",
-              "sha256": "c78beec6629eb8eb1384f069096e3e49a8da22e47a59f98756f39b3491bcf368"
+              "file": "generated-runner-programs/onr_proteus_078_armageddon-en-d655edc2963bfcaa.webp",
+              "sha256": "d655edc2963bfcaac380909a51f82e27ba257261c02e83096267248bdf953e8b"
             },
             "de": {
               "file": "generated-runner-programs/onr_proteus_078_armageddon-de-ac3cc3bc54500a0e.webp",
@@ -14230,12 +14230,12 @@
               "fr": "Sacré gros flingue"
             },
             "en": {
-              "file": "generated-runner-programs/onr_proteus_079_big-frackin-gun-en-ae4b2f4c2ee32093.webp",
-              "sha256": "ae4b2f4c2ee320930f6e31de5fa0080be66d03624fb4e5b288721bfc2999d07f"
+              "file": "generated-runner-programs/onr_proteus_079_big-frackin-gun-en-bfa41fc9e11a2b23.webp",
+              "sha256": "bfa41fc9e11a2b23a1f23472a9db8f9740cc14eaf3d77ec1d668664e4c57ea64"
             },
             "de": {
-              "file": "generated-runner-programs/onr_proteus_079_big-frackin-gun-de-fc2072425616cb04.webp",
-              "sha256": "fc2072425616cb04b6d830391cbf70b2ca59a92ca1f0b81f243fd19e7954e6d9"
+              "file": "generated-runner-programs/onr_proteus_079_big-frackin-gun-de-b047deb1381a51bc.webp",
+              "sha256": "b047deb1381a51bc4abce53b09bb4c16037da69e9bc27e4847b91d8e7146dbc5"
             },
             "fr": {
               "file": "generated-runner-programs/onr_proteus_079_big-frackin-gun-fr-c8d0d697a7dfca08.webp",
@@ -14255,8 +14255,8 @@
               "sha256": "fda76797ce1a0b6f69e67e1bb00da64df205f2b483236a4f5cc486eefc9bba29"
             },
             "de": {
-              "file": "generated-runner-programs/onr_proteus_080_black-widow-de-c725e5495ccb150b.webp",
-              "sha256": "c725e5495ccb150b1bec8418977269e446cf0c9c8e539bbefc63c71d95203ce7"
+              "file": "generated-runner-programs/onr_proteus_080_black-widow-de-fae9db50691f08c6.webp",
+              "sha256": "fae9db50691f08c65403ecd15fa94803cb7aab2485c313b0613068a16e22c8ba"
             },
             "fr": {
               "file": "generated-runner-programs/onr_proteus_080_black-widow-fr-e9884976a60177e8.webp",
@@ -14272,12 +14272,12 @@
               "fr": "Foret rasoir"
             },
             "en": {
-              "file": "generated-runner-programs/onr_proteus_081_boring-bit-en-94105f3d1c17187a.webp",
-              "sha256": "94105f3d1c17187a273fc3becefed5f3756ef244762a77cf2775a0d16859aecd"
+              "file": "generated-runner-programs/onr_proteus_081_boring-bit-en-6bc2da3d216dc23a.webp",
+              "sha256": "6bc2da3d216dc23abbbf3facbad4bc3b751d66fe01b7e4172590913b978596a2"
             },
             "de": {
-              "file": "generated-runner-programs/onr_proteus_081_boring-bit-de-9c32f4548f2c38de.webp",
-              "sha256": "9c32f4548f2c38dec7e1b4e085535685e8b79e104e674fee505b4e662614f21b"
+              "file": "generated-runner-programs/onr_proteus_081_boring-bit-de-3da87b7cb065b196.webp",
+              "sha256": "3da87b7cb065b196de37708a5f6672ba5fe15c74e6ebd2851716af56cc46949e"
             },
             "fr": {
               "file": "generated-runner-programs/onr_proteus_081_boring-bit-fr-e78a5217c56dc315.webp",
@@ -14297,8 +14297,8 @@
               "sha256": "1d2f37e1a2e75fe82c0d827e9a5f3e2785136b5b33d3bcf2639b191ba77bedf0"
             },
             "de": {
-              "file": "generated-runner-programs/onr_proteus_082_bulldozer-de-9ed97a3e53a582e5.webp",
-              "sha256": "9ed97a3e53a582e5d3e461c2b037a7fb0fcfe60b9893d78626c17788ab522788"
+              "file": "generated-runner-programs/onr_proteus_082_bulldozer-de-a974ad26a1a6ec7c.webp",
+              "sha256": "a974ad26a1a6ec7cae75c0113d4d03d5aef785822d4f7765816aa9b51532f8e6"
             },
             "fr": {
               "file": "generated-runner-programs/onr_proteus_082_bulldozer-fr-0f95a9811cdf5242.webp",
@@ -14314,12 +14314,12 @@
               "fr": "Corrosion"
             },
             "en": {
-              "file": "generated-runner-programs/onr_proteus_083_corrosion-en-394f43aaf9411bdc.webp",
-              "sha256": "394f43aaf9411bdc0a9ef5f8822fa22a79303b1b293e0665865faf23c6756f3f"
+              "file": "generated-runner-programs/onr_proteus_083_corrosion-en-27f6a9c9aea9e4f2.webp",
+              "sha256": "27f6a9c9aea9e4f22d290f660e9377ab8f4761b884ec823cf55f09bdf1e7bd95"
             },
             "de": {
-              "file": "generated-runner-programs/onr_proteus_083_corrosion-de-c38d84541413b430.webp",
-              "sha256": "c38d84541413b4306999b78282a23c0103fea84bd213e583960932f9b4889185"
+              "file": "generated-runner-programs/onr_proteus_083_corrosion-de-87acdccee46dcf66.webp",
+              "sha256": "87acdccee46dcf6624f279c9d9bf3e057ed51d76e75549ab0ffa2be6a8538b6f"
             },
             "fr": {
               "file": "generated-runner-programs/onr_proteus_083_corrosion-fr-ce970bb12c107a7f.webp",
@@ -14335,8 +14335,8 @@
               "fr": "Désagrégation"
             },
             "en": {
-              "file": "generated-runner-programs/onr_proteus_084_crumble-en-afa6df88ea31773c.webp",
-              "sha256": "afa6df88ea31773cae5f52c0b1248f37417a0e609d0280388825069710ee3b01"
+              "file": "generated-runner-programs/onr_proteus_084_crumble-en-d4197839d52013c4.webp",
+              "sha256": "d4197839d52013c4589120b7bf3c36c0eb7e7db7df73eeb996913166acda1738"
             },
             "de": {
               "file": "generated-runner-programs/onr_proteus_084_crumble-de-04c157583aa96396.webp",
@@ -14402,8 +14402,8 @@
               "sha256": "b9c8495ba8397b55c2d8fb36805ed8354a68c2b9c600719757070c6b30e9e752"
             },
             "de": {
-              "file": "generated-runner-programs/onr_proteus_087_forwards-legacy-de-97e4ebd98a90f7ab.webp",
-              "sha256": "97e4ebd98a90f7ab8415774376a4995ee00e4744436f1f7bdc2e80bd88af30da"
+              "file": "generated-runner-programs/onr_proteus_087_forwards-legacy-de-e5a4e4bbaa892cf5.webp",
+              "sha256": "e5a4e4bbaa892cf5f52e1d17f2212a9c17d7df6f59c3ccbe6d4583d6650f7ea2"
             },
             "fr": {
               "file": "generated-runner-programs/onr_proteus_087_forwards-legacy-fr-8a9e9e678e22d63a.webp",
@@ -14423,8 +14423,8 @@
               "sha256": "ccc5e18fcb2aa57b7e0ef49ca01a7e1df2317c3185ac760161661bade1ec1d7e"
             },
             "de": {
-              "file": "generated-runner-programs/onr_proteus_088_fubar-de-a4165f77cac04782.webp",
-              "sha256": "a4165f77cac04782dc411a4a7d57f36b1fc78aa01d9bff569f55be0e9a6c70b9"
+              "file": "generated-runner-programs/onr_proteus_088_fubar-de-8110511f8995810b.webp",
+              "sha256": "8110511f8995810b34039e14fa6da8b27d0524f173612a981f7407100531f651"
             },
             "fr": {
               "file": "generated-runner-programs/onr_proteus_088_fubar-fr-ea01c5c9f30d5f49.webp",
@@ -14507,8 +14507,8 @@
               "sha256": "3e1a1ea520cdc445edfe12eb30badc1476ebbce99719b226fba31a14692a60fb"
             },
             "de": {
-              "file": "generated-runner-programs/onr_proteus_092_morphing-tool-de-a20385bcbcdd9bcc.webp",
-              "sha256": "a20385bcbcdd9bcc867816bcf7b273b08962dda0c1430469fa523ef6c70dc7e3"
+              "file": "generated-runner-programs/onr_proteus_092_morphing-tool-de-e77ac7c1534f04c5.webp",
+              "sha256": "e77ac7c1534f04c5ab4007df68b9a40df71b2566add77b328f2aaf0328639816"
             },
             "fr": {
               "file": "generated-runner-programs/onr_proteus_092_morphing-tool-fr-2a4514b5520c4234.webp",
@@ -14524,12 +14524,12 @@
               "fr": "Redécorateur"
             },
             "en": {
-              "file": "generated-runner-programs/onr_proteus_093_redecorator-en-cd9046ab10732075.webp",
-              "sha256": "cd9046ab10732075c6f3868b9575d1f4932eadcd4a4263ce5f9b5dc064077640"
+              "file": "generated-runner-programs/onr_proteus_093_redecorator-en-436eb606dd64898a.webp",
+              "sha256": "436eb606dd64898a9ffcb042f7eb91ba8c44103b5d429c843183f847820a195b"
             },
             "de": {
-              "file": "generated-runner-programs/onr_proteus_093_redecorator-de-d27788503dfe0b61.webp",
-              "sha256": "d27788503dfe0b61ee003f8190f596fe4327ed0ae9667291a2ed915776354564"
+              "file": "generated-runner-programs/onr_proteus_093_redecorator-de-dbff54e2f82fe836.webp",
+              "sha256": "dbff54e2f82fe8363b0d3750803b296d924ff4fda3832c7ed81070725f0fd8a0"
             },
             "fr": {
               "file": "generated-runner-programs/onr_proteus_093_redecorator-fr-b855d23e77ec1b9d.webp",
@@ -14566,12 +14566,12 @@
               "fr": "Passe-partout"
             },
             "en": {
-              "file": "generated-runner-programs/onr_proteus_095_skeleton-passkeys-en-63c4333b241dcd0f.webp",
-              "sha256": "63c4333b241dcd0fc2a743cd1ad6131fab752eb13b6e76d1a9ba64d65052cdfa"
+              "file": "generated-runner-programs/onr_proteus_095_skeleton-passkeys-en-28c97d5e15697b76.webp",
+              "sha256": "28c97d5e15697b76f315e761985efe7cdec77afdf7cd6bb66825cb0064d57e94"
             },
             "de": {
-              "file": "generated-runner-programs/onr_proteus_095_skeleton-passkeys-de-e0d1d0c362290352.webp",
-              "sha256": "e0d1d0c3622903526a75cbd9942288dbc30533921b99a64de4ed59eb4d8ccf01"
+              "file": "generated-runner-programs/onr_proteus_095_skeleton-passkeys-de-4d333d99128011e5.webp",
+              "sha256": "4d333d99128011e5a92a2f20780ab448ee9f4f9bd2d32396ca421ae1c74cfba0"
             },
             "fr": {
               "file": "generated-runner-programs/onr_proteus_095_skeleton-passkeys-fr-e0ae103c15bdd81d.webp",
@@ -14650,8 +14650,8 @@
               "fr": "Pipeline viral"
             },
             "en": {
-              "file": "generated-runner-programs/onr_proteus_099_viral-pipeline-en-84f607bc29f57e3e.webp",
-              "sha256": "84f607bc29f57e3e9a20a5d7309cc51afc6e87c553d349d7cd990581217571a7"
+              "file": "generated-runner-programs/onr_proteus_099_viral-pipeline-en-449ddf195f851e12.webp",
+              "sha256": "449ddf195f851e1265c6f79aa10a405c255c6e64a84a6b69a57fb0f49d268f68"
             },
             "de": {
               "file": "generated-runner-programs/onr_proteus_099_viral-pipeline-de-2495d39e905bf6dc.webp",
@@ -14675,8 +14675,8 @@
               "sha256": "6f3d4f02ace09da0ee3bf3ae641028438078f8d9eaf6f3a19b6ded3c5b255267"
             },
             "de": {
-              "file": "generated-runner-programs/onr_proteus_100_wrecking-ball-de-046f8271a4f83a3d.webp",
-              "sha256": "046f8271a4f83a3d0e2d4daf9e6958788ca95b152169026d0a9d3b0252713745"
+              "file": "generated-runner-programs/onr_proteus_100_wrecking-ball-de-17f19425d3936933.webp",
+              "sha256": "17f19425d39369336612ec102f0a35e97d7ab6122fb085d3a9b7acacf665a158"
             },
             "fr": {
               "file": "generated-runner-programs/onr_proteus_100_wrecking-ball-fr-2fbde796dda373f8.webp",
@@ -15458,8 +15458,8 @@
               "fr": "Cybermodem cortical"
             },
             "en": {
-              "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-en-f10073beda770375.webp",
-              "sha256": "f10073beda770375524954aa01878be0b17724cb94f2be26b04ae40b69be78ae"
+              "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-en-b08740f8876041f0.webp",
+              "sha256": "b08740f8876041f0512ca5ff0a60f0726cdfbef56900c85c05465cbbbb8312f9"
             },
             "de": {
               "file": "generated-runner-hardware/onr_proteus_134_cortical-cybermodem-de-8cd85cb872cde70c.webp",
@@ -15521,8 +15521,8 @@
               "fr": "Puce Spin Eurocorpse™"
             },
             "en": {
-              "file": "generated-runner-hardware/onr_proteus_139_eurocorpse-tm-spin-chip-en-06a294486bf8d527.webp",
-              "sha256": "06a294486bf8d527861c5fe6c6f2c6b96972c3b06d651ea58d6b2bf28d4956e4"
+              "file": "generated-runner-hardware/onr_proteus_139_eurocorpse-tm-spin-chip-en-56945d43eb28ecc0.webp",
+              "sha256": "56945d43eb28ecc0b8572b6913e3918e360e84ecd032f49361e499eaa3b422fb"
             },
             "de": {
               "file": "generated-runner-hardware/onr_proteus_139_eurocorpse-tm-spin-chip-de-cafb4e51e84de12b.webp",
@@ -15563,8 +15563,8 @@
               "fr": "Interface crânienne Sunburst"
             },
             "en": {
-              "file": "generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-en-be79b5404806fb5b.webp",
-              "sha256": "be79b5404806fb5b84361d6adeb66a95551eecfc4cd7f71f1064113deb1bf5b1"
+              "file": "generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-en-382e446f92bcea97.webp",
+              "sha256": "382e446f92bcea97ff15af1c7fb19ad2553c20f67a404f8e1904c4b2c5a9a6c8"
             },
             "de": {
               "file": "generated-runner-hardware/onr_proteus_151_sunburst-cranial-interface-de-4d1a1b2fa4ead477.webp",
@@ -16581,8 +16581,8 @@
               "fr": "Porte dérobée des rivaux"
             },
             "en": {
-              "file": "generated-runner-resources/onr_proteus_130_back-door-to-rivals-en-8e1e1392bc7030dc.webp",
-              "sha256": "8e1e1392bc7030dc53c707691bf5e3be4863fc266ed041fe93872499477861d0"
+              "file": "generated-runner-resources/onr_proteus_130_back-door-to-rivals-en-7da6311e24992bdc.webp",
+              "sha256": "7da6311e24992bdc5a4b940099ac5046dad7602122afb0931d2c2e71c24238fc"
             },
             "de": {
               "file": "generated-runner-resources/onr_proteus_130_back-door-to-rivals-de-2e0096f32d0a8643.webp",
@@ -16854,8 +16854,8 @@
               "fr": "Sensei des Runners"
             },
             "en": {
-              "file": "generated-runner-resources/onr_proteus_148_runner-sensei-en-103f825d10d5857c.webp",
-              "sha256": "103f825d10d5857ccdc9998d25422d6f25235561906d1eddd3dadb07ba632dbb"
+              "file": "generated-runner-resources/onr_proteus_148_runner-sensei-en-f898a7be3983218f.webp",
+              "sha256": "f898a7be3983218fe4823b0d64d70bafa0a40036849e28dbdbad7059a36eef11"
             },
             "de": {
               "file": "generated-runner-resources/onr_proteus_148_runner-sensei-de-e07bfc36e4bf6433.webp",
@@ -16896,8 +16896,8 @@
               "fr": "Distributeur de streetware"
             },
             "en": {
-              "file": "generated-runner-resources/onr_proteus_150_streetware-distributor-en-dfc5751e9acbe64b.webp",
-              "sha256": "dfc5751e9acbe64b4a484c2591ed0aa84d4b57ad64effaf8dcc36cf221328e26"
+              "file": "generated-runner-resources/onr_proteus_150_streetware-distributor-en-f772383e45800fc0.webp",
+              "sha256": "f772383e45800fc0bcab2eb4a6222fb08bc39e1e3a78c710682f2b7fd530d990"
             },
             "de": {
               "file": "generated-runner-resources/onr_proteus_150_streetware-distributor-de-591993f56a886b0f.webp",
@@ -16938,8 +16938,8 @@
               "fr": "L’heure d’encaisser"
             },
             "en": {
-              "file": "generated-runner-resources/onr_proteus_153_time-to-collect-en-d9e6db748933a890.webp",
-              "sha256": "d9e6db748933a890bb78a4d3c93211dfa2e3f7644c35510ffb17e643634d3311"
+              "file": "generated-runner-resources/onr_proteus_153_time-to-collect-en-1c70ca676ac332f5.webp",
+              "sha256": "1c70ca676ac332f5956aa74031fbf6de05b9c9447d83234323f5dcc4da10677d"
             },
             "de": {
               "file": "generated-runner-resources/onr_proteus_153_time-to-collect-de-c08d8006a782be3b.webp",
@@ -18166,8 +18166,8 @@
               "fr": "Chihuahua"
             },
             "en": {
-              "file": "generated-corporation-ice/onr_proteus_014_chihuahua-en-09d59cc22ac495cd.webp",
-              "sha256": "09d59cc22ac495cd0cb3443897414c55524b689595188bbd60bc83739d3a7763"
+              "file": "generated-corporation-ice/onr_proteus_014_chihuahua-en-efd467920d5eea21.webp",
+              "sha256": "efd467920d5eea2120aee7ca69709a7f990f20d9678c16fb648fbe40cb1c08e0"
             },
             "fr": {
               "file": "generated-corporation-ice/onr_proteus_014_chihuahua-fr-06e94a40d4f1bd4c.webp",
@@ -18353,8 +18353,8 @@
               "fr": "Missile autoguidé"
             },
             "en": {
-              "file": "generated-corporation-ice/onr_proteus_025_homing-missile-en-fa7067b07f1fd56e.webp",
-              "sha256": "fa7067b07f1fd56edf1ccce8c6344161de457314b3244bbfc2639cc172692a82"
+              "file": "generated-corporation-ice/onr_proteus_025_homing-missile-en-16ff0e3b2ef6ec89.webp",
+              "sha256": "16ff0e3b2ef6ec897a86f58a67070d6fab1159645152efc95a3dbd647e2aa2d8"
             },
             "fr": {
               "file": "generated-corporation-ice/onr_proteus_025_homing-missile-fr-061bd189255a9a76.webp",
@@ -18370,8 +18370,8 @@
               "fr": "Meute de chasse"
             },
             "en": {
-              "file": "generated-corporation-ice/onr_proteus_026_hunting-pack-en-9c8b98c35ad6326b.webp",
-              "sha256": "9c8b98c35ad6326b0c1556ad1f3da972a1663f3fa0e646ef8f95874c6d77f8ea"
+              "file": "generated-corporation-ice/onr_proteus_026_hunting-pack-en-97b7810f2ed31473.webp",
+              "sha256": "97b7810f2ed31473e8cf2b98d5dfb7359f481909964a6347d06efc124ae9bea3"
             },
             "fr": {
               "file": "generated-corporation-ice/onr_proteus_026_hunting-pack-fr-beebc117e21110e3.webp",
@@ -19621,8 +19621,8 @@
               "fr": "Groupe de réflexion Cybertech"
             },
             "en": {
-              "file": "generated-corporation-nodes/onr_proteus_055_cybertech-think-tank-en-a9459c18fa2e18ee.webp",
-              "sha256": "a9459c18fa2e18eee6be97013a100cf274e4c1703425070f079260cf9bef0b24"
+              "file": "generated-corporation-nodes/onr_proteus_055_cybertech-think-tank-en-73aa4cc8dac36d9c.webp",
+              "sha256": "73aa4cc8dac36d9c05b67ec5cd63c6563111fdfea70bd629e3fb650a645aa3f3"
             },
             "fr": {
               "file": "generated-corporation-nodes/onr_proteus_055_cybertech-think-tank-fr-ecfae83a60c38ece.webp",
@@ -19638,8 +19638,8 @@
               "fr": "Service de désinformation"
             },
             "en": {
-              "file": "generated-corporation-nodes/onr_proteus_056_department-of-misinformation-en-8a0864d4784e0756.webp",
-              "sha256": "8a0864d4784e0756eb77afd3729c2421d66ca5ed9a3049f4edc08cb86f84234c"
+              "file": "generated-corporation-nodes/onr_proteus_056_department-of-misinformation-en-ea74150ef89f27b4.webp",
+              "sha256": "ea74150ef89f27b438c374bdc7baf7d5877b78dabf07cec09bef4236787f0e31"
             },
             "fr": {
               "file": "generated-corporation-nodes/onr_proteus_056_department-of-misinformation-fr-46f9540992783017.webp",
@@ -19689,8 +19689,8 @@
               "fr": "Contrat gouvernemental"
             },
             "en": {
-              "file": "generated-corporation-nodes/onr_proteus_059_government-contract-en-f15fd598473db9fe.webp",
-              "sha256": "f15fd598473db9fe0b210570e7e874f87561f226d81a4959c38d3aa0ec921f3e"
+              "file": "generated-corporation-nodes/onr_proteus_059_government-contract-en-1fd1ea4981b3644b.webp",
+              "sha256": "1fd1ea4981b3644b443fbc4d33b8717a04b52b58e19235181af8e5f61b62be77"
             },
             "fr": {
               "file": "generated-corporation-nodes/onr_proteus_059_government-contract-fr-485f2a02ffa62681.webp",
@@ -19706,8 +19706,8 @@
               "fr": "Analyseurs de trafic LDL"
             },
             "en": {
-              "file": "generated-corporation-nodes/onr_proteus_061_ldl-traffic-analyzers-en-5e798993ec975255.webp",
-              "sha256": "5e798993ec9752554136402ce787425676a02d31f9e402e1cc47678d787c1f26"
+              "file": "generated-corporation-nodes/onr_proteus_061_ldl-traffic-analyzers-en-542f97eb1ce5f06b.webp",
+              "sha256": "542f97eb1ce5f06b15c99dcacfe1b26a40684cf4f9aad77f82869c0d8464e2f2"
             },
             "fr": {
               "file": "generated-corporation-nodes/onr_proteus_061_ldl-traffic-analyzers-fr-589886139dcc9c09.webp",
@@ -19740,8 +19740,8 @@
               "fr": "Sirène"
             },
             "en": {
-              "file": "generated-corporation-nodes/onr_proteus_074_siren-en-858fdc554d423bdf.webp",
-              "sha256": "858fdc554d423bdf73433e83511b26fc9fc23ffebdd175df112fece19680d44d"
+              "file": "generated-corporation-nodes/onr_proteus_074_siren-en-b3b9f68544d59b5a.webp",
+              "sha256": "b3b9f68544d59b5a81fb7eeedebfb1bad3a09fc2e8a8ecf1d33d6ae7c3903a86"
             },
             "fr": {
               "file": "generated-corporation-nodes/onr_proteus_074_siren-fr-e9d678597803f6c0.webp",
@@ -20481,8 +20481,8 @@
               "fr": "IA fœtale"
             },
             "en": {
-              "file": "generated-corporation-agendas/onr_proteus_004_fetal-ai-en-7031f1a6fa344f0d.webp",
-              "sha256": "7031f1a6fa344f0db900d6fb86d67a3c62b92871d5096de52bbe2863a2b7b234"
+              "file": "generated-corporation-agendas/onr_proteus_004_fetal-ai-en-ca6e70e0438198ff.webp",
+              "sha256": "ca6e70e0438198ffa1119f332b15e2834f0852a6586436aebebc8de888daf691"
             },
             "fr": {
               "file": "generated-corporation-agendas/onr_proteus_004_fetal-ai-fr-918a484692dfbf0c.webp",
@@ -20566,8 +20566,8 @@
               "fr": "Foyer viral"
             },
             "en": {
-              "file": "generated-corporation-agendas/onr_proteus_009_viral-breeding-ground-en-90cd8c27e8f7f80e.webp",
-              "sha256": "90cd8c27e8f7f80eab6ef626c7587f014517a8a7462666402a73dfc42f52bd44"
+              "file": "generated-corporation-agendas/onr_proteus_009_viral-breeding-ground-en-b02c9c8887df25bd.webp",
+              "sha256": "b02c9c8887df25bde2f1698c8f0dc9731ef3641bf2bbe1d8ea93177b8b86cd3f"
             },
             "fr": {
               "file": "generated-corporation-agendas/onr_proteus_009_viral-breeding-ground-fr-60ca7aa2f50963d5.webp",
@@ -21205,8 +21205,8 @@
               "fr": "Forteresse masquée"
             },
             "en": {
-              "file": "generated-corporation-upgrades/onr_proteus_066_obfuscated-fortress-en-1e56866f00e9e08b.webp",
-              "sha256": "1e56866f00e9e08b824c352e82059ddf9483aba1945bace8704abc724c10612f"
+              "file": "generated-corporation-upgrades/onr_proteus_066_obfuscated-fortress-en-19bb1ef5592d4d93.webp",
+              "sha256": "19bb1ef5592d4d9396c90aa2d08fb227e37aa78518cb74a6b9050b249c64d06f"
             },
             "fr": {
               "file": "generated-corporation-upgrades/onr_proteus_066_obfuscated-fortress-fr-5375c4e20f6f7334.webp",
@@ -21239,8 +21239,8 @@
               "fr": "Pavit Bharat"
             },
             "en": {
-              "file": "generated-corporation-upgrades/onr_proteus_069_pavit-bharat-en-8b6ad77b2a2c6c6d.webp",
-              "sha256": "8b6ad77b2a2c6c6d80f327eaaef08eb8fec0414ea926370f5f23330816eab08a"
+              "file": "generated-corporation-upgrades/onr_proteus_069_pavit-bharat-en-d8c3da24785875d0.webp",
+              "sha256": "d8c3da24785875d0d4f3a22f4c7a4702a8fb0ffd95928692152d9329cbf88678"
             },
             "fr": {
               "file": "generated-corporation-upgrades/onr_proteus_069_pavit-bharat-fr-c991c30030365c35.webp",
@@ -21963,8 +21963,8 @@
               "fr": "Chasse à l’homme"
             },
             "en": {
-              "file": "generated-corporation-operations/onr_proteus_050_manhunt-en-5b5d0d4a7d29237c.webp",
-              "sha256": "5b5d0d4a7d29237c7b42ac8b98a0c44e4c10d2d67d01bf154c417170a9b3f611"
+              "file": "generated-corporation-operations/onr_proteus_050_manhunt-en-efff877b219932dd.webp",
+              "sha256": "efff877b219932dd0db9067196b5b9463a3303a3abae90a1f8b61bd54dc331dc"
             },
             "fr": {
               "file": "generated-corporation-operations/onr_proteus_050_manhunt-fr-1fb373f801c101c9.webp",
@@ -21997,8 +21997,8 @@
               "fr": "Balises Schlaghund"
             },
             "en": {
-              "file": "generated-corporation-operations/onr_proteus_052_schlaghund-pointers-en-3923e8c192d09d3e.webp",
-              "sha256": "3923e8c192d09d3ed29d9a60e56a7484fbf5fd54971ddcd37fa7d7c5fd2ecb73"
+              "file": "generated-corporation-operations/onr_proteus_052_schlaghund-pointers-en-9d5d2ea45b370beb.webp",
+              "sha256": "9d5d2ea45b370beb420c12ec2581b3199abf652617bf4da83e3af5993dbb924a"
             },
             "fr": {
               "file": "generated-corporation-operations/onr_proteus_052_schlaghund-pointers-fr-5642f1577f833a29.webp",
@@ -22014,8 +22014,8 @@
               "fr": "Taupe de la pègre"
             },
             "en": {
-              "file": "generated-corporation-operations/onr_proteus_053_underworld-mole-en-a7808cdb0bf54765.webp",
-              "sha256": "a7808cdb0bf54765d14494fc202718108bb528244655eda8f2fffed488aa89a2"
+              "file": "generated-corporation-operations/onr_proteus_053_underworld-mole-en-94e2c10ca019907b.webp",
+              "sha256": "94e2c10ca019907bb9aa84710fdff9365a9d1c608ac328ba99dc0fde7b2b5e2f"
             },
             "fr": {
               "file": "generated-corporation-operations/onr_proteus_053_underworld-mole-fr-0915a27bd0cac2ca.webp",

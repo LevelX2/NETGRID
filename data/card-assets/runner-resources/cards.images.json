@@ -2137,7 +2137,7 @@
       "printingId": "onr_proteus_130_back-door-to-rivals",
       "sourceSetId": "proteus",
       "collectorNumber": "P130",
-      "printedSpecSHA256": "383d57c40b4973565a524f0e9cf89590d1c3433b52c71163c37029b95e443799",
+      "printedSpecSHA256": "99903084ca7493961ccb3b63e8213e77d0bc5b0305dc5f3734f506bd367a4c28",
       "title": {
         "de": "Hintertür zur Konkurrenz",
         "en": "Back Door to Rivals",
@@ -2167,13 +2167,13 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_130_back-door-to-rivals-en-8e1e1392bc7030dc.webp",
-        "sha256": "8e1e1392bc7030dc53c707691bf5e3be4863fc266ed041fe93872499477861d0",
+        "file": "generated-runner-resources/onr_proteus_130_back-door-to-rivals-en-7da6311e24992bdc.webp",
+        "sha256": "7da6311e24992bdc5a4b940099ac5046dad7602122afb0931d2c2e71c24238fc",
         "layout": {
-          "ruleFont": 36,
+          "ruleFont": 34.5,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 852.0399999999998,
+          "bottom": 859.325,
           "limit": 977,
           "lineCount": 4
         }
@@ -2804,7 +2804,7 @@
       "printingId": "onr_proteus_148_runner-sensei",
       "sourceSetId": "proteus",
       "collectorNumber": "P148",
-      "printedSpecSHA256": "fea69ed8e5867751d266bc52d16d3a166dfc923761bec643052f68366db92684",
+      "printedSpecSHA256": "cf58917ef0b91e1d636c9daa3446312e1b2cc88f264bc0fb5381dda6a980bd7e",
       "title": {
         "de": "Runner-Sensei",
         "en": "Runner Sensei",
@@ -2835,13 +2835,13 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_148_runner-sensei-en-103f825d10d5857c.webp",
-        "sha256": "103f825d10d5857ccdc9998d25422d6f25235561906d1eddd3dadb07ba632dbb",
+        "file": "generated-runner-resources/onr_proteus_148_runner-sensei-en-f898a7be3983218f.webp",
+        "sha256": "f898a7be3983218fe4823b0d64d70bafa0a40036849e28dbdbad7059a36eef11",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 852.0399999999998,
+          "bottom": 868.5999999999998,
           "limit": 977,
           "lineCount": 4
         }
@@ -2908,7 +2908,7 @@
       "printingId": "onr_proteus_150_streetware-distributor",
       "sourceSetId": "proteus",
       "collectorNumber": "P150",
-      "printedSpecSHA256": "88320a791b74a86b1a3fa152b6522fc45177e5d278ec1a8bf655934cc2d9f8d7",
+      "printedSpecSHA256": "97cc6a3a2cfebe762d24fe827b379bf7e86b26d173dd053dd76c363edfead991",
       "title": {
         "de": "Streetware-Vertrieb",
         "en": "Streetware Distributor",
@@ -2939,8 +2939,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_150_streetware-distributor-en-dfc5751e9acbe64b.webp",
-        "sha256": "dfc5751e9acbe64b4a484c2591ed0aa84d4b57ad64effaf8dcc36cf221328e26",
+        "file": "generated-runner-resources/onr_proteus_150_streetware-distributor-en-f772383e45800fc0.webp",
+        "sha256": "f772383e45800fc0bcab2eb4a6222fb08bc39e1e3a78c710682f2b7fd530d990",
         "layout": {
           "ruleFont": 36,
           "titleFont": 56,
@@ -3011,7 +3011,7 @@
       "printingId": "onr_proteus_153_time-to-collect",
       "sourceSetId": "proteus",
       "collectorNumber": "P153",
-      "printedSpecSHA256": "7edccd10e5544b0ff39a60f57723427a9a29976d526caa455a5685513cd23962",
+      "printedSpecSHA256": "ae6fdd098db9e9b40215488359988ca037f813321b556b07b899d1b5e1535d56",
       "title": {
         "de": "Zeit zum Kassieren",
         "en": "Time to Collect",
@@ -3041,8 +3041,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_proteus_153_time-to-collect-en-d9e6db748933a890.webp",
-        "sha256": "d9e6db748933a890bb78a4d3c93211dfa2e3f7644c35510ffb17e643634d3311",
+        "file": "generated-runner-resources/onr_proteus_153_time-to-collect-en-1c70ca676ac332f5.webp",
+        "sha256": "1c70ca676ac332f5956aa74031fbf6de05b9c9447d83234323f5dcc4da10677d",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,

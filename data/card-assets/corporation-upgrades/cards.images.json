@@ -1535,8 +1535,8 @@
         "de": "Verschleierte Festung",
         "fr": "Forteresse masquée"
       },
-      "printedSpecSHA256": "9e8dad72b734613fb9af868695b61663b01db5e2d6e029d5789cb57de749b04e",
-      "rulesTextSHA256": "5999b832fc667d805f057ecd4d2108e1d8bec272f45c0a183f7fa645c5c57d5b",
+      "printedSpecSHA256": "af92c42dc17afbb1fc105a46c6a9b1c548de8652a6f1297e42dbaf8b1b64cd04",
+      "rulesTextSHA256": "e915ca8b2ac378212b0e19d2d338d188740278083571871a4abf67b611d72f82",
       "subtypes": [],
       "frame": {
         "id": "maintenance-window-upgrade-v1"
@@ -1556,13 +1556,13 @@
         "sha256": "eff8726451274863d6673d65373b5df7022cd08da1e14eabac5d8b11765b255a"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_proteus_066_obfuscated-fortress-en-1e56866f00e9e08b.webp",
-        "sha256": "1e56866f00e9e08b824c352e82059ddf9483aba1945bace8704abc724c10612f",
+        "file": "generated-corporation-upgrades/onr_proteus_066_obfuscated-fortress-en-19bb1ef5592d4d93.webp",
+        "sha256": "19bb1ef5592d4d9396c90aa2d08fb227e37aa78518cb74a6b9050b249c64d06f",
         "layout": {
-          "ruleFont": 29.5,
+          "ruleFont": 29,
           "titleFont": 57,
           "typeFont": 44,
-          "bottom": 938.7899999999998,
+          "bottom": 947.3199999999998,
           "limit": 977,
           "lineCount": 7
         }
@@ -1629,8 +1629,8 @@
         "de": "Pavit Bharat",
         "fr": "Pavit Bharat"
       },
-      "printedSpecSHA256": "c6f3e4510c7ffcdc308b1755971c901c8a55a0c7a4d53838a60c86fb13862c4c",
-      "rulesTextSHA256": "ff136859b448994acaecbfaa899476971423ab9364373f2649400a0560d311eb",
+      "printedSpecSHA256": "900a0050b3bad9e4c6e50e37b57baee66c777b5cd326b983ce1274b0eb822233",
+      "rulesTextSHA256": "e552c7d2b39e181d16bc3fd39d1144909bfbe6052c68b5196fd1de9f291aefb9",
       "subtypes": [
         "sysop"
       ],
@@ -1652,13 +1652,13 @@
         "sha256": "a9cb8daa14b224a43617aa027725d413da1529d583a1334b42659a4f52c5c39c"
       },
       "en": {
-        "file": "generated-corporation-upgrades/onr_proteus_069_pavit-bharat-en-8b6ad77b2a2c6c6d.webp",
-        "sha256": "8b6ad77b2a2c6c6d80f327eaaef08eb8fec0414ea926370f5f23330816eab08a",
+        "file": "generated-corporation-upgrades/onr_proteus_069_pavit-bharat-en-d8c3da24785875d0.webp",
+        "sha256": "d8c3da24785875d0d4f3a22f4c7a4702a8fb0ffd95928692152d9329cbf88678",
         "layout": {
-          "ruleFont": 31,
+          "ruleFont": 28,
           "titleFont": 57,
           "typeFont": 44,
-          "bottom": 951.22,
+          "bottom": 938.2400000000002,
           "limit": 977,
           "lineCount": 7
         }

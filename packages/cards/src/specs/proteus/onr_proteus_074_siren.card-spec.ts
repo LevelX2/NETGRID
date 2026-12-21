@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Rez Siren when you install it. Install Siren only if you can pay to rez it. [1]: Runner must make a run on the fort Siren is installed in, if possible, instead of on the fort he or she was originally going to make a run on. Use this ability only at the start of a run.",
+      "Rez Siren when you install it. Install Siren only if you can pay to rez it.\n\n[1]: If possible, the Runner must run the fort where Siren is installed instead of the fort originally chosen. Use only at the start of a run.",
     localizations: {
       fr: {
         title: "Sirène",

@@ -2068,8 +2068,8 @@
         "de": "Cybertech-Denkfabrik",
         "fr": "Groupe de réflexion Cybertech"
       },
-      "printedSpecSHA256": "f35628edc0fe881bd40ecc7769204e233c9616df4eaf551366146d7eaf640bde",
-      "rulesTextSHA256": "4c52e448cc1129f6b4f15a50c4ee0d0eb35ce9618eeb0e5d43c748e4de15c730",
+      "printedSpecSHA256": "bae5c0bef7c603cbcd3afb94eb98d2920a179ebf744e620472f007ba682986bf",
+      "rulesTextSHA256": "6a33c45b5ef91060eed512343f9634329328c46ceda802e05da64b851e4918da",
       "subtypes": [
         "asset",
         "node"
@@ -2092,15 +2092,15 @@
         "sha256": "c12f5023b2b3bbaab87ba08ec3df2d09ded062a0b82264bd0d767ea137677088"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_proteus_055_cybertech-think-tank-en-a9459c18fa2e18ee.webp",
-        "sha256": "a9459c18fa2e18eee6be97013a100cf274e4c1703425070f079260cf9bef0b24",
+        "file": "generated-corporation-nodes/onr_proteus_055_cybertech-think-tank-en-73aa4cc8dac36d9c.webp",
+        "sha256": "73aa4cc8dac36d9c05b67ec5cd63c6563111fdfea70bd629e3fb650a645aa3f3",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 879.7599999999999,
+          "bottom": 940.5999999999998,
           "limit": 977,
-          "lineCount": 5
+          "lineCount": 6
         }
       },
       "fr": {
@@ -2118,8 +2118,8 @@
         "de": "Desinformationsabteilung",
         "fr": "Service de désinformation"
       },
-      "printedSpecSHA256": "56854722e58fcee0825c8e6b7c4cb3ddeda09d097bc6923cf9c81ec16fe97ff9",
-      "rulesTextSHA256": "8494d03c138b94193a5ef44538a4de7a894131ccba8095416996c1be3be8624b",
+      "printedSpecSHA256": "f006f9e2c165d54d353be0e1df00cf3ea9828ff4c7a4d10af74881fdf30396b2",
+      "rulesTextSHA256": "cddf99c043c30ee297a2e01a257276161e865ccb7500db63621082d31d2c1843",
       "subtypes": [
         "asset",
         "node"
@@ -2142,13 +2142,13 @@
         "sha256": "ac6f817e338cae39568be92b0c027d8ae3783a9034daef3090e0931df8ec1bf9"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_proteus_056_department-of-misinformation-en-8a0864d4784e0756.webp",
-        "sha256": "8a0864d4784e0756eb77afd3729c2421d66ca5ed9a3049f4edc08cb86f84234c",
+        "file": "generated-corporation-nodes/onr_proteus_056_department-of-misinformation-en-ea74150ef89f27b4.webp",
+        "sha256": "ea74150ef89f27b438c374bdc7baf7d5877b78dabf07cec09bef4236787f0e31",
         "layout": {
           "ruleFont": 36,
           "titleFont": 41.5,
           "typeFont": 33,
-          "bottom": 879.7599999999999,
+          "bottom": 896.3199999999998,
           "limit": 977,
           "lineCount": 5
         }
@@ -2268,8 +2268,8 @@
         "de": "Staatsauftrag",
         "fr": "Contrat gouvernemental"
       },
-      "printedSpecSHA256": "f71daf537fbc374b1eaacd9afeace851753938263df1b1e7fa6376c0eb448a29",
-      "rulesTextSHA256": "cc8686b22c32d2886bf132c58381d081d7a176b0e7544f8a0a9d179e527884fe",
+      "printedSpecSHA256": "27e039f57210705c30f6caafd2704398e3d62d45f0e584c6cc7473cb6a19481c",
+      "rulesTextSHA256": "182cdb4adaa730b6de9be5c7ae738c1d404b20853f0c9268fdae60b884a062b0",
       "subtypes": [
         "asset",
         "node"
@@ -2292,13 +2292,13 @@
         "sha256": "f0548d167caa824f5c42c5a1eadd70b7c46eb500cfff122f67db2c9768890ff4"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_proteus_059_government-contract-en-f15fd598473db9fe.webp",
-        "sha256": "f15fd598473db9fe0b210570e7e874f87561f226d81a4959c38d3aa0ec921f3e",
+        "file": "generated-corporation-nodes/onr_proteus_059_government-contract-en-1fd1ea4981b3644b.webp",
+        "sha256": "1fd1ea4981b3644b443fbc4d33b8717a04b52b58e19235181af8e5f61b62be77",
         "layout": {
-          "ruleFont": 33.5,
+          "ruleFont": 32.5,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 946.2700000000002,
+          "bottom": 952.6000000000001,
           "limit": 977,
           "lineCount": 7
         }
@@ -2318,8 +2318,8 @@
         "de": "LDL-Verkehrsanalyse",
         "fr": "Analyseurs de trafic LDL"
       },
-      "printedSpecSHA256": "8b9f7771c31a03fc754f5a527d5a14a4e46f62683452fff72457663d28777f16",
-      "rulesTextSHA256": "3da81e3563861e24e779f50e3d69f8746777d898c1c46024f2bb7b4212026e2d",
+      "printedSpecSHA256": "93711cda00e350c76f6da1d41f7ee014723a352203c3ad6883d3bc1273c95bed",
+      "rulesTextSHA256": "dbd4d8df595990260dceb025c228618ab6654cc2a738334251d54a0b8576bbdf",
       "subtypes": [
         "asset",
         "node"
@@ -2342,15 +2342,15 @@
         "sha256": "57ea69ee9bd4cd5b9d506eca2295d00e9d19f37d02d4c57eb4a8b7a08f2cd843"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_proteus_061_ldl-traffic-analyzers-en-5e798993ec975255.webp",
-        "sha256": "5e798993ec9752554136402ce787425676a02d31f9e402e1cc47678d787c1f26",
+        "file": "generated-corporation-nodes/onr_proteus_061_ldl-traffic-analyzers-en-542f97eb1ce5f06b.webp",
+        "sha256": "542f97eb1ce5f06b15c99dcacfe1b26a40684cf4f9aad77f82869c0d8464e2f2",
         "layout": {
-          "ruleFont": 28.5,
+          "ruleFont": 30.5,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 974.2799999999996,
+          "bottom": 972.9549999999999,
           "limit": 977,
-          "lineCount": 9
+          "lineCount": 8
         }
       },
       "fr": {
@@ -2419,8 +2419,8 @@
         "de": "Sirene",
         "fr": "Sirène"
       },
-      "printedSpecSHA256": "041ba6f2a8d8aa828a300580629e3a9f448f5174776291b2b56014d961279f23",
-      "rulesTextSHA256": "ff2b4979dc4d2f9633fb4ab237e41d1606d51711db98e9458ddc1bfeefde41d2",
+      "printedSpecSHA256": "d25234c850b2e5ab9de59512cdb368894a1c0e6a9ffbfb767154433224988223",
+      "rulesTextSHA256": "3109780b65afe60a5f11b67345b8548d7e88ca3fd087b80d688620dc31f16b4e",
       "subtypes": [
         "node"
       ],
@@ -2442,15 +2442,15 @@
         "sha256": "b4daafd75c99552f160e348a569a604fcb07552dc789ee4c848e2faf655ae1fa"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_proteus_074_siren-en-858fdc554d423bdf.webp",
-        "sha256": "858fdc554d423bdf73433e83511b26fc9fc23ffebdd175df112fece19680d44d",
+        "file": "generated-corporation-nodes/onr_proteus_074_siren-en-b3b9f68544d59b5a.webp",
+        "sha256": "b3b9f68544d59b5a81fb7eeedebfb1bad3a09fc2e8a8ecf1d33d6ae7c3903a86",
         "layout": {
-          "ruleFont": 34,
+          "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 951.0800000000003,
+          "bottom": 940.5999999999998,
           "limit": 977,
-          "lineCount": 7
+          "lineCount": 6
         }
       },
       "fr": {

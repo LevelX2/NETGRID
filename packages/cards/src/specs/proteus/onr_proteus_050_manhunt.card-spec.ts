@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play only if Runner attempted a run during his or her last turn. Trace 6 — If trace is successful, give Runner one tag for each point by which your trace exceeded his or her link.",
+      "Play only if the Runner attempted a run during their last turn.\n\nTrace 6 – If successful, give the Runner one tag for each point by which your trace exceeded their link.",
     localizations: {
       fr: {
         title: "Chasse à l’homme",

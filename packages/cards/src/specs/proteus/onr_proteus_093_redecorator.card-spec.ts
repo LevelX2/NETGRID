@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[1]: Break up to two sentry subroutines on a single piece of ice.\n\n[3]: +1 strength",
+      "[1]: Break up to two sentry subroutines on a single piece of ice.\n\n[3]: +1 strength.",
     localizations: {
       fr: {
         title: "Redécorateur",
@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Umgestalter",
         rulesText:
-          "[1]: Breche bis zu zwei Sentry-Subroutinen eines ICE.\n\n[3]: +1 Stärke.",
+          "[1]: Brich bis zu zwei Sentry-Subroutinen eines ICE.\n\n[3]: +1 Stärke.",
       },
     },
   },
