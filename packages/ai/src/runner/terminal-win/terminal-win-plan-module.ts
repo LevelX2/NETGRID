@@ -1,3 +1,4 @@
+import { runnerCanForceEmptyCorpDraw } from "./terminal-win-mandatory-draw";
 import { currentRunnerLicenseEncounterVictory } from "../../actions/runner-license-encounter-break-facts";
 import { currentRunnerLicenseRdDeckPressure } from "../../actions/runner-license-rd-deck-pressure-facts";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
@@ -112,7 +113,7 @@ function terminalWinCandidates(
         return false;
       if (signal.terminalCondition === "corp_empty_rd_mandatory_draw") {
         return (
-          context.input.playerView.opponent.deckCount === 0 &&
+          runnerCanForceEmptyCorpDraw(context.input) &&
           candidate.actionType === "end_turn" &&
           candidate.sourceKind === "game_rule"
         );

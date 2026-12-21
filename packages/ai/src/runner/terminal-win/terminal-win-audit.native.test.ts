@@ -1,3 +1,8 @@
+import {
+  franchisePosition,
+  finishTurn,
+} from "../../../../../tests/cards/employee-owned-franchise/fixture";
+import { runnerTerminalWinSignals } from "./terminal-win-signals";
 import { getLegalActions } from "@netgrid/engine";
 import { expect, it } from "vitest";
 import { createRunnerTerminalWinModule } from "./terminal-win-plan-module";
@@ -69,3 +74,59 @@ it("keeps the positive native empty-R&D terminal proof through the actual mandat
   }
   expect(state.winner).toBe("runner");
 });
+
+it.each([
+  { emptyRd: true, counters: 6, forced: false },
+  { emptyRd: true, counters: 1, forced: false },
+  { emptyRd: true, counters: 0, forced: true },
+  { emptyRd: false, counters: 0, forced: false },
+])(
+  "certifies empty R&D only without a visible draw deferral: %j",
+  (scenario) => {
+    const { id, beforeStart } = franchisePosition({
+      emptyRd: scenario.emptyRd,
+    });
+    beforeStart.cardInstances[id]!.counters = { franchise: scenario.counters };
+    beforeStart.runner.clicks = 0;
+    const f = nativeRunnerAuditFrame(beforeStart);
+    const end = f.actionCandidates.find(
+      (candidate) => candidate.actionType === "end_turn",
+    )!;
+    expect(end).toBeDefined();
+    const publicCard = f.input.playerView.opponent.scoreArea.find(
+      (card) => card.instanceId === id,
+    );
+    expect(publicCard?.known).toBe(true);
+    expect(publicCard?.counters?.franchise ?? 0).toBe(scenario.counters);
+    const actual = runnerTerminalWinSignals(f.input, f.actionCandidates, []);
+    expect(
+      actual.some(
+        (signal) => signal.terminalCondition === "corp_empty_rd_mandatory_draw",
+      ),
+    ).toBe(scenario.forced);
+    const materialized = auditMaterialization(
+      createRunnerTerminalWinModule(),
+      runnerAuditContext(f, {
+        terminalWins: [
+          {
+            terminalId: "retained-empty-rd",
+            semanticActionTypes: [end.semanticActionType],
+            actionIds: [end.actionId],
+            terminalCondition: "corp_empty_rd_mandatory_draw",
+            evidenceCode: "retained_empty_rd",
+          },
+        ],
+      }),
+    );
+    expect(materialized.materialized.candidates).toHaveLength(
+      scenario.forced ? 1 : 0,
+    );
+    const next = finishTurn(beforeStart);
+    if (scenario.counters > 0) {
+      expect(next.pendingChoice?.sourceCardInstanceId).toBe(id);
+      expect(
+        next.pendingChoice?.options.some((option) => option.id === "skip"),
+      ).toBe(true);
+    }
+  },
+);

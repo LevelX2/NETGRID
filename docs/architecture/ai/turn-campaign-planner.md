@@ -1047,7 +1047,11 @@ Assessments und residente Kampagnen
 ```
 
 Planning Heads dürfen die vorhandene Executorlogik nicht umgehen. Sie sind
-vergleichbare Vorschläge mit einem ausführbaren aktuellen Witness. Erst die
+vergleichbare Vorschläge mit einem ausführbaren aktuellen Witness. Bei einer
+nativen Eventaktion, die ihren Brecher bereits im Payload des Angebots bindet,
+gehört dieser Empfänger auch ohne zusätzliches Auswahlfeld in die kanonische
+Invocation. Zwei unterschiedliche Empfänger bleiben zwei verschiedene Routen.
+Erst die
 nach der Linienwahl erneut aus den unveränderten `LegalActions`
 materialisierte Route ist ausführbar. Scheitert diese Rematerialisierung,
 liegt ein klassifizierter Bindungsfehler vor; der Scheduler darf nicht
