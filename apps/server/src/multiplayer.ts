@@ -1164,44 +1164,7 @@ export type AdvanceAiResult =
       payload?: SidePayload;
     };
 
-export type AiDecisionPreview = {
-  matchId: string;
-  matchVersion: number;
-  stateVersion: number;
-  requestedBy: Side;
-  side: Side;
-  generatedAt: string;
-  actionId: string;
-  actionOfferId: number;
-  actionType: LegalAction["type"];
-  actionLabel: string;
-  reasonCode: string;
-  explanation: string;
-  fallbackUsed: boolean;
-  timeoutUsed?: boolean;
-  confidence?: number;
-  selectedChoices?: PlayerAction["selectedChoices"];
-  advisorProfileId: string;
-  advisorDifficulty: AiDifficulty;
-  advisorMode: "fresh_human_side_takeover";
-  detail: Record<string, unknown>;
-};
-
-export type PreviewAiResult =
-  | {
-      ok: true;
-      preview: AiDecisionPreview;
-    }
-  | {
-      ok: false;
-      error: SafeErrorPayload;
-    };
-
-/**
- * A diagnostic prepared from the active server AI decision.  Unlike the
- * human-side advisor preview this is bound to the next server step and is
- * consumed by that step while the state version still matches.
- */
+/** Prepared for the next server AI step and consumed while its state version matches. */
 export type PreparedAiDecisionDebug = {
   matchId: string;
   matchVersion: number;
@@ -1467,7 +1430,6 @@ export class MultiplayerService {
     record: StoredMatch,
     input: AiDecisionInputWithDeckCapabilities,
     state: GameState,
-    persistTacticalPlanMemory = true,
   ): Promise<AiDecision> {
     this.aiRuntimeMatchIds.add(record.match.matchId);
     const quotes: LiveAiQuotes = {
@@ -1482,7 +1444,7 @@ export class MultiplayerService {
     if (!this.aiDecisionWorkers)
       return this.chooseAiAction(input, {
         ...quotes,
-        persistTacticalPlanMemory,
+        persistTacticalPlanMemory: true,
       });
 
     const deckSnapshotId = requiredCheckpointDeckSnapshotId(input);
@@ -1490,7 +1452,6 @@ export class MultiplayerService {
       input,
       exportAiRuntimeCheckpoint(input, deckSnapshotId),
       quotes,
-      persistTacticalPlanMemory,
     );
     // The per-match lock is held while the worker decides. The Engine
     // applies the result to the admitted state when a move is submitted.
@@ -5063,238 +5024,6 @@ export class MultiplayerService {
               : {}),
           },
         },
-      };
-    });
-  }
-
-  async previewAi(input: {
-    matchId: string;
-    requesterSide: Side;
-    targetSide: Side;
-    sessionToken: string;
-    knownStateVersion?: number;
-    knownMatchVersion?: number;
-  }): Promise<PreviewAiResult> {
-    return this.withMatchLock(input.matchId, async () => {
-      const record = await this.mustLoad(input.matchId, {
-        includeStateSnapshots: false,
-      });
-      if (!record)
-        return {
-          ok: false,
-          error: safeError(
-            "not_found",
-            "Dieses private Match ist nicht verfügbar.",
-          ),
-        };
-      const session = this.authenticate(
-        record,
-        input.requesterSide,
-        input.sessionToken,
-      );
-      if (!session)
-        return {
-          ok: false,
-          error: safeError("unauthorized", "Die Session ist nicht gültig."),
-        };
-      if (input.targetSide !== input.requesterSide)
-        return {
-          ok: false,
-          error: safeError(
-            "preview_side_forbidden",
-            "Die Session darf nur die eigene Seite bewerten.",
-          ),
-        };
-      if (
-        record.match.mode !== "human_runner_vs_corp_ai" &&
-        record.match.mode !== "human_corp_vs_runner_ai"
-      )
-        return {
-          ok: false,
-          error: safeError(
-            "preview_mode_forbidden",
-            "Die KI-Vorschau ist auf private Human-vs-KI-Spielersessions begrenzt.",
-          ),
-        };
-      if (this.isAiSide(record, input.requesterSide))
-        return {
-          ok: false,
-          error: safeError(
-            "ai_session_forbidden",
-            "Nur die menschliche Seite darf eine eigene KI-Vorschau anfordern.",
-          ),
-        };
-      if (record.match.status !== "active" || !record.gameState)
-        return {
-          ok: false,
-          error: safeError(
-            "match_not_active",
-            "Das Match ist noch nicht aktiv.",
-          ),
-        };
-      const decisionSide = selectAiDecisionSideForState(record.gameState).side;
-      if (!decisionSide || decisionSide !== input.targetSide) {
-        return {
-          ok: false,
-          error: safeError(
-            "preview_side_not_active",
-            "Die eigene Seite darf im aktuellen Zustand nicht entscheiden.",
-            record.gameState,
-            input.requesterSide,
-          ),
-        };
-      }
-      if (
-        input.knownStateVersion !== undefined &&
-        input.knownStateVersion !== record.gameState.stateVersion
-      ) {
-        return {
-          ok: false,
-          error: safeError(
-            "stale_state",
-            "Der Spielzustand ist veraltet.",
-            record.gameState,
-            input.requesterSide,
-          ),
-        };
-      }
-      if (
-        input.knownMatchVersion !== undefined &&
-        input.knownMatchVersion !== record.match.matchVersion
-      ) {
-        return {
-          ok: false,
-          error: safeError(
-            "stale_match",
-            "Der Matchzustand ist veraltet.",
-            record.gameState,
-            input.requesterSide,
-          ),
-        };
-      }
-
-      const legalActions = getLegalActions(record.gameState, input.targetSide);
-      if (legalActions.length === 0) {
-        return {
-          ok: false,
-          error: safeError(
-            "ai_no_action",
-            "Die KI hat aktuell keine legalen Aktionen.",
-            record.gameState,
-            input.requesterSide,
-          ),
-        };
-      }
-      const advisorDifficulty =
-        record.match.aiControllers?.[opposite(input.targetSide)]?.difficulty ??
-        "normal";
-      const advisorProfileId = `${input.targetSide}-human-advisor-v0.9-${advisorDifficulty}`;
-      let aiInput: AiDecisionInputWithDeckCapabilities;
-      try {
-        const ownDeckSnapshot = assertRecordAiDeckSnapshotForRuntime(
-          record,
-          input.targetSide,
-        );
-        aiInput = buildAiDecisionInput(record.gameState, input.targetSide, {
-          difficulty: advisorDifficulty,
-          profileId: advisorProfileId,
-          decisionId: `${record.match.matchId}:${record.gameState.stateVersion}:${input.targetSide}:human-advisor`,
-          actionNumber: record.gameState.stateVersion,
-          ownDeckSnapshot,
-          expectedDeckSnapshot: aiDeckSnapshotExpectationFor(
-            record,
-            input.targetSide,
-          ),
-          chronicle: this.aiChronicle,
-        });
-      } catch (error) {
-        if (isAiDeckSnapshotRuntimeError(error)) {
-          return {
-            ok: false,
-            error: safeError(
-              error.code,
-              aiDeckSnapshotErrorMessage(error.code),
-              record.gameState,
-              input.requesterSide,
-            ),
-          };
-        }
-        throw error;
-      }
-      const decision = await this.chooseMatchAiAction(
-        record,
-        aiInput,
-        record.gameState,
-        false,
-      );
-      if (
-        decision.selectionKind === "engine_randomized_ice_install_selection" ||
-        decision.selectionKind === "engine_randomized_turn_plan_selection" ||
-        decision.selectionKind === "engine_randomized_trace_bid_selection"
-      ) {
-        return {
-          ok: false,
-          error: safeError(
-            "ai_randomized_selection_requires_execution",
-            "Diese KI-Entscheidung wird erst bei der Ausführung durch die Engine ausgewählt.",
-            record.gameState,
-            input.requesterSide,
-          ),
-        };
-      }
-      const legalAction = legalActionForAiDecision(decision, legalActions);
-      if (!legalAction) {
-        return {
-          ok: false,
-          error: safeError(
-            "ai_decision_action_not_legal",
-            "Die KI wählte keine aktuell legale Aktion.",
-            record.gameState,
-            input.requesterSide,
-          ),
-        };
-      }
-      const safeDebug = sanitizeAiDecisionDebug(decision.decisionDebug);
-      const detail = safeDebug
-        ? aiDecisionTraceJson(
-            safeDebug,
-            input.targetSide,
-            legalAction,
-            "detailed",
-          )
-        : minimalAiPreviewDetail(input.targetSide, legalAction, decision);
-      const preview: AiDecisionPreview = {
-        matchId: record.match.matchId,
-        matchVersion: record.match.matchVersion,
-        stateVersion: record.gameState.stateVersion,
-        requestedBy: input.requesterSide,
-        side: input.targetSide,
-        generatedAt: this.now(),
-        actionId: legalAction.actionId,
-        actionOfferId:
-          getLegalActions(record.gameState, input.targetSide).findIndex(
-            (candidate) => candidate.actionId === legalAction.actionId,
-          ) + 1,
-        actionType: legalAction.type,
-        actionLabel: legalAction.label,
-        reasonCode: decision.reasonCode,
-        explanation: decision.explanation,
-        fallbackUsed: decision.fallbackUsed,
-        ...(decision.timeoutUsed ? { timeoutUsed: true } : {}),
-        ...(typeof decision.confidence === "number"
-          ? { confidence: decision.confidence }
-          : {}),
-        ...(decision.selectedChoices
-          ? { selectedChoices: decision.selectedChoices }
-          : {}),
-        advisorProfileId,
-        advisorDifficulty,
-        advisorMode: "fresh_human_side_takeover",
-        detail,
-      };
-      return {
-        ok: true,
-        preview,
       };
     });
   }
@@ -10634,37 +10363,6 @@ function aiDecisionDetailSectionIsPriority(id: string | undefined): boolean {
   return AI_DECISION_DETAIL_SECTION_PRIORITY_IDS.some(
     (priorityId) => priorityId === id,
   );
-}
-
-function minimalAiPreviewDetail(
-  actor: Side,
-  legalAction: LegalAction,
-  decision: AiDecision,
-): Record<string, unknown> {
-  return {
-    schemaVersion: "ai-decision-preview-v1",
-    actor,
-    selectedActionId: legalAction.actionId,
-    selectedActionType: legalAction.type,
-    debugSelectionMatchesApplied: true,
-    summary: decision.explanation,
-    confidence: decision.confidence,
-    fallbackUsed: decision.fallbackUsed,
-    timeoutUsed: Boolean(decision.timeoutUsed),
-    visibleReasons: decision.evidence?.slice(0, 8) ?? [decision.reasonCode],
-    actionAlternatives: [
-      {
-        rank: 1,
-        actionId: legalAction.actionId,
-        actionType: legalAction.type,
-        label: legalAction.label,
-        source: String(legalAction.source),
-        selected: true,
-        whyChosen: ["selected_action"],
-      },
-    ],
-    scoreBreakdown: [],
-  };
 }
 
 function replayRandomDrawEntries(record: StoredMatch): ReplayRandomDrawEntry[] {

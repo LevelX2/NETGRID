@@ -1,4 +1,3 @@
-import { humanAiDecisionProbeReportSource } from "./human-ai-decision-probe";
 import {
   aiTraceTitle,
   findForbiddenMaintenanceMarkers,
@@ -9,7 +8,6 @@ import { parseAiPlanFirstDecisionDebug } from "./ai-plan-first-decision-ui";
 
 export function serializeAiPlanFirstDecisionVisibleJsonExport(
   trace: AiDecisionDebugTrace,
-  mode: "trace" | "preview",
   exportedAt: string,
 ): string {
   const detail = trace.detail;
@@ -29,39 +27,24 @@ export function serializeAiPlanFirstDecisionVisibleJsonExport(
     schemaVersion: "netgrid-ai-decision-display-export-v3",
     redaction: "client-visible-ai-decision-debug-projection",
     exportedAt,
-    mode,
+    mode: "trace",
     source: {
       eventId: trace.eventId,
       turn: trace.turn,
       decisionIndex: trace.decisionIndex,
-      ...(mode === "preview"
-        ? humanAiDecisionProbeReportSource({
-            matchId: trace.matchId,
-            matchVersion: trace.matchVersion,
-            stateVersion: trace.stateVersion,
-            side: trace.side,
-            selectedActionId: trace.selectedActionId,
-            selectedActionType: trace.selectedActionType,
-            detail,
-          })
-        : {
-            matchId: trace.matchId,
-            stateVersion: trace.stateVersion,
-            matchVersion: trace.matchVersion,
-            side: trace.side,
-            selectedActionId: trace.selectedActionId,
-            selectedActionType: trace.selectedActionType,
-          }),
+      matchId: trace.matchId,
+      stateVersion: trace.stateVersion,
+      matchVersion: trace.matchVersion,
+      side: trace.side,
+      selectedActionId: trace.selectedActionId,
+      selectedActionType: trace.selectedActionType,
       planKind: trace.planKind,
       confidence: trace.confidence,
       createdAt: trace.createdAt,
       sourceSchemaVersion: trace.schemaVersion,
     },
     display: {
-      title:
-        mode === "preview"
-          ? `KI-Vorschlag ab aktuellem Zustand · ${trace.side === "runner" ? "Runner" : "Korp"} · ${selectedActionLabel(trace)}`
-          : aiTraceTitle(trace),
+      title: aiTraceTitle(trace),
       contractStatus: planFirstDecision ? "plan_first" : "missing_fail_closed",
       selectedLegalAction: {
         actionId: trace.selectedActionId,

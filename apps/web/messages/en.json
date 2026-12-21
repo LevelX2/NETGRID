@@ -4770,8 +4770,6 @@
     "matchTerminal": "This match has already ended.",
     "notFound": "This match is not available.",
     "notJoined": "The connection has not joined a match yet.",
-    "previewForbidden": "This preview is not available in the current mode.",
-    "previewSideNotActive": "The selected side is not currently active.",
     "rateLimited": "Too many attempts. Please wait a moment.",
     "reconnectedElsewhere": "This side was connected in another window.",
     "seriesFinished": "This match series has already ended.",
