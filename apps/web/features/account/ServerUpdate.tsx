@@ -13,6 +13,8 @@ import {
 
 type Phase =
   | "idle"
+  | "preparing"
+  | "prepared"
   | "checking"
   | "scheduled"
   | "freezing"
@@ -49,7 +51,7 @@ type Plan = {
     build: string;
     count: number;
     version?: string;
-    reason?: string;
+    failure?: string;
   }[];
 };
 type Notice = {
@@ -330,9 +332,12 @@ export function ServerUpdate({
   const blocked =
     pending ||
     offline ||
+    plan?.download?.phase === "downloading" ||
+    plan?.download?.phase === "checking" ||
     !plan ||
     ![
       "idle",
+      "prepared",
       "scheduled",
       "blocked",
       "done",
@@ -367,7 +372,7 @@ export function ServerUpdate({
           <GithubServerUpdate
             csrfToken={csrfToken}
             visible={visible}
-            blocked={blocked}
+            blocked={blocked || plan.phase === "scheduled"}
             download={plan.download}
             send={send}
           />
@@ -478,8 +483,8 @@ export function ServerUpdate({
                   {localTime(item.at, locale)} ·{" "}
                   {item.version ? `${item.version} · ` : ""}
                   {item.build} · {t(item.phase)}
-                  {item.reason
-                    ? ` · ${t(`github.${githubUpdateReasonKey(item.reason)}`)}`
+                  {item.failure
+                    ? ` · ${t(`github.${githubUpdateReasonKey(item.failure)}`)}`
                     : ""}
                 </li>
               ))}

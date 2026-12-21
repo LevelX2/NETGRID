@@ -30,7 +30,7 @@ jobs:
           test ! -e data/local/deck-lab/index.sqlite
           pnpm check:release-boundary
           pnpm check:release-card-index
-          node --test scripts/linux/runtime.test.mjs scripts/release/update-manifest.test.mjs
+          node --test scripts/linux/{runtime,update-plan,update-stage,update-archive}.test.mjs scripts/release/update-manifest.test.mjs
       - name: Build, unpack and start Linux x64 package
         shell: bash
         env:
@@ -110,6 +110,14 @@ jobs:
           path: output/windows-installer/NETGRID-*-x64.msi
           if-no-files-found: error
           compression-level: 0
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: netgrid-launcher-metadata
+          path: |
+            output/windows-installer/release-metadata.json
+            output/windows-installer/SHA256SUMS.txt
+          if-no-files-found: error
           retention-days: 14
 
   signed-manifest:

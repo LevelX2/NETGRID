@@ -214,15 +214,8 @@ export class WebUpdateCatalog {
       source: binding.source.get(binding.artifact ? pkg.id : pkg.filename)!,
     };
   }
-  private async tagCommit(value: unknown, beta: boolean) {
-    if (
-      typeof value !== "string" ||
-      !(
-        beta
-          ? /^v1\.0\.[1-9]\d{0,14}-beta(?:\.\d{1,5})?$/
-          : /^v1\.0\.[1-9]\d{0,14}$/
-      ).test(value)
-    )
+  private async tagCommit(value: unknown) {
+    if (typeof value !== "string" || !/^v1\.0\.[1-9]\d{0,14}$/.test(value))
       return null;
     let doc: unknown = await this.api.json("git/ref/tags/" + value);
     for (let i = 0; i < 3; i++) {
@@ -265,7 +258,7 @@ export class WebUpdateCatalog {
       const signatureFile = source.get("update-manifest.sig");
       if (!manifestFile || !signatureFile) continue;
       try {
-        const commit = await this.tagCommit(r.tag_name, r.prerelease === true);
+        const commit = await this.tagCommit(r.tag_name);
         if (!commit) continue;
         const [manifest, signature] = await Promise.all([
           this.api
@@ -286,6 +279,8 @@ export class WebUpdateCatalog {
           },
         );
         if (
+          r.tag_name !== "v" + item.manifest.version ||
+          item.manifest.version !== "1.0." + item.manifest.build ||
           item.manifest.packages.some(
             (pkg) =>
               !assets.some(

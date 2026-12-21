@@ -33,14 +33,14 @@ const reasons = new Set([
   "update_download_timeout",
   "update_interrupted",
 ]);
-const blockedPhases = new Set([
-  "scheduled",
-  "preparing",
-  "checking",
-  "running",
-  "switching",
-  "manual",
-  "applying",
+const availablePhases = new Set([
+  "idle",
+  "prepared",
+  "blocked",
+  "cancelled",
+  "done",
+  "failed",
+  "rolledBack",
 ]);
 function object(value: unknown): RecordMap {
   if (!value || typeof value !== "object" || Array.isArray(value))
@@ -141,8 +141,14 @@ export class WebUpdatePreparation {
       };
       return;
     }
+    const [, commit, digest] = data.packageId.split(":");
+    const pin = result.targetPin as
+      | { commit?: string; sha256?: string }
+      | undefined;
+    const matches = pin?.commit === commit && pin?.sha256 === digest;
     if (data.phase === "ready") {
-      this.latest = { phase: "ready", packageId: data.packageId };
+      if (matches && result.target !== result.current)
+        this.latest = { phase: "ready", packageId: data.packageId };
       return;
     }
     if (data.phase !== "downloading" && data.phase !== "checking") return;
@@ -153,8 +159,7 @@ export class WebUpdatePreparation {
     else if (
       data.phase === "checking" &&
       result.phase === "prepared" &&
-      (result.targetPin as { sha256?: unknown } | null)?.sha256 ===
-        data.packageId.split(":")[2]
+      matches
     )
       this.latest = { phase: "ready", packageId: data.packageId };
     else
@@ -196,7 +201,7 @@ export class WebUpdatePreparation {
       const current = object(await this.updates.query({ action: "status" }));
       if (
         current.revision !== command.revision ||
-        blockedPhases.has(String(current.phase))
+        !availablePhases.has(String(current.phase))
       )
         throw Error("update_busy");
       const installed =
@@ -269,13 +274,19 @@ export class WebUpdatePreparation {
       status = object(
         await this.updates.query({ action: "stage", revision, target: pin }),
       );
-      for (let i = 0; status.phase === "preparing" && i < 120; i++) {
+      // Allow the supervisor's four-minute extraction deadline plus status I/O.
+      for (let i = 0; status.phase === "preparing" && i < 270; i++) {
         await this.pause(1000);
         status = object(await this.updates.query({ action: "status" }));
       }
     } catch {
       throw Error("update_prepare_rejected");
     }
+    if (
+      status.phase === "failed" &&
+      status.failure === "update_archive_insufficient_space"
+    )
+      throw Error("update_no_space");
     if (status.phase !== "prepared" || !equalPin(status.targetPin, pin))
       throw Error("update_prepare_rejected");
     if (timing) {

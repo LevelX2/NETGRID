@@ -277,6 +277,17 @@ const signed = {
   sha256: "b".repeat(64),
 };
 
+test("the supervisor refuses a non-newer signed target before staging", async (t) => {
+  const { host, plan, run, calls } = setup(t);
+  host.stage = async () => calls.push("stage");
+  await assert.rejects(
+    run("stage", { target: { ...signed, build: "1" } }),
+    /invalid_update_request/,
+  );
+  assert.equal(plan.data.phase, "idle");
+  assert.deepEqual(calls, []);
+});
+
 test("a prepared pinned package never schedules or switches by itself", async (t) => {
   const { host, plan, run, state, calls } = setup(t);
   let complete;

@@ -20,7 +20,12 @@ async function hash(path) {
   return sum.digest("hex");
 }
 
-export async function assertBuiltIdentity(platform, dir, source) {
+export async function assertBuiltIdentity(
+  platform,
+  dir,
+  source,
+  metadataDir = dir,
+) {
   if (platform === "linux") {
     const meta = await parse(join(dir, "build.json"));
     requireFact(
@@ -35,7 +40,10 @@ export async function assertBuiltIdentity(platform, dir, source) {
     return;
   }
   requireFact(platform === "windows", "update_build_platform_invalid");
-  const meta = await parse(join(dir, "release-metadata.json"));
+  const meta = await parse(join(metadataDir, "release-metadata.json"));
+  const sums = (await readFile(join(metadataDir, "SHA256SUMS.txt"), "utf8"))
+    .trimEnd()
+    .split(/\r?\n/);
   requireFact(
     meta.schemaVersion === "netgrid-windows-installer-release-v1" &&
       meta.platform === "windows-x64" &&
@@ -53,7 +61,8 @@ export async function assertBuiltIdentity(platform, dir, source) {
     /\.(?:exe|msi)$/i.test(name),
   );
   requireFact(
-    files.length === specs.length &&
+    sums.length === specs.length &&
+      files.length === specs.length &&
       Array.isArray(meta.artifacts) &&
       meta.artifacts.length === specs.length,
     "update_build_windows_package_set_invalid",
@@ -62,7 +71,8 @@ export async function assertBuiltIdentity(platform, dir, source) {
     const entry = meta.artifacts.find((item) => item?.name === filename);
     requireFact(
       files.includes(filename) &&
-        entry?.sha256 === (await hash(join(dir, filename))),
+        entry?.sha256 === (await hash(join(dir, filename))) &&
+        sums.includes(`${entry.sha256}  ${filename}`),
       "update_build_windows_package_binding_invalid",
     );
   }
@@ -72,13 +82,14 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
-  const [platform, dir, commit] = process.argv.slice(2);
+  const [platform, dir, commit, metadataDir] = process.argv.slice(2);
   Promise.resolve()
     .then(() =>
       assertBuiltIdentity(
         platform,
         dir,
         gitSourceMetadata(process.cwd(), commit),
+        metadataDir,
       ),
     )
     .catch((error) => {

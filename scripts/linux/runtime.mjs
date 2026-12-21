@@ -39,7 +39,7 @@ export function checkTree(root) {
     "apps/web/public/brand/netgrid-wordmark-cyber-v1.png",
     "build.json",
   ])
-    if (!statSync(path.join(base, p)).isFile())
+    if (!statSync(path.join(base, p), { throwIfNoEntry: false })?.isFile())
       throw Error("linux_missing:" + p);
   for (const item of readdirSync(base, {
     recursive: true,
@@ -122,6 +122,12 @@ export function configuration(role, env) {
       if (data !== "/var/lib/netgrid")
         throw Error("linux_update_data_root_invalid");
       config.NETGRID_WEB_UPDATES = "enabled";
+      for (const key of [
+        "NETGRID_UPDATE_GITHUB_TOKEN",
+        "NETGRID_UPDATE_PUBLIC_KEY_FILE",
+      ]) {
+        if (env[key] !== undefined) config[key] = env[key];
+      }
     }
     for (const key of [
       "NETGRID_ACCOUNT_EMAIL",

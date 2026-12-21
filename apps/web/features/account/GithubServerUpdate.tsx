@@ -51,25 +51,34 @@ export function githubUpdateReasonKey(code: string | undefined) {
       return "missing";
     case "expired":
     case "artifact_expired":
+    case "schedule_expired":
     case "update_package_stale":
     case "update_schedule_expired":
       return "expired";
     case "incompatible":
     case "platform":
     case "runtime":
+    case "update_runtime_incompatible":
     case "protocol":
     case "update_platform_incompatible":
       return "incompatible";
     case "integrity":
     case "signature":
     case "checksum":
+    case "update_archive_sha256_mismatch":
+    case "update_archive_size_mismatch":
+    case "update_manifest_signature_invalid":
+    case "release_identity_mismatch":
     case "update_package_integrity":
       return "integrity";
     case "space":
     case "insufficient_space":
+    case "update_archive_insufficient_space":
     case "update_no_space":
       return "space";
     case "timeout":
+    case "update_archive_aborted":
+    case "update_archive_timeout":
     case "update_download_timeout":
       return "timeout";
     case "forbidden":
@@ -81,10 +90,15 @@ export function githubUpdateReasonKey(code: string | undefined) {
     case "update_interrupted":
       return "interrupted";
     case "update_not_configured":
+    case "update_trust_unconfigured":
       return "notConfigured";
     case "update_prepare_rejected":
+    case "preparation_failed":
+    case "preparation_interrupted":
       return "prepareRejected";
     case "update_plan_rejected":
+    case "preflight_failed":
+    case "preflight_interrupted":
       return "planRejected";
     case "update_busy":
       return "busy";
@@ -292,6 +306,16 @@ export function GithubServerUpdate({
         )}
       {!!catalog?.releases.length && (
         <>
+          {newest && !networkFailure && catalog.status === "ready" && (
+            <button
+              type="button"
+              className="button"
+              disabled={loading || blocked}
+              onClick={() => setSelection(newest.id)}
+            >
+              {t("latest", { version: newest.version, build: newest.build })}
+            </button>
+          )}
           <label>
             {t("release")}
             <select
@@ -349,7 +373,7 @@ export function GithubServerUpdate({
         {t("prepare")}
       </button>
       <label>
-        {shared("when")}
+        {t("when")}
         <select
           value={timing}
           onChange={(event) => setTiming(event.target.value)}

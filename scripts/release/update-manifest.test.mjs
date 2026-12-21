@@ -93,8 +93,13 @@ test("incomplete package sets, unexpected files and symbolic links are rejected"
   await rm(last);
   await assert.rejects(collectUpdateManifest(input), /package_set_invalid/);
   const foreign = join(root, "foreign");
-  await writeFile(foreign, "foreign");
-  await symlink(foreign, last);
+  if (process.platform === "win32") {
+    await mkdir(foreign);
+    await symlink(foreign, last, "junction");
+  } else {
+    await writeFile(foreign, "foreign");
+    await symlink(foreign, last);
+  }
   await assert.rejects(collectUpdateManifest(input), /package_invalid/);
 });
 
@@ -172,6 +177,14 @@ test("package identity is verified from Linux and Windows build output", async (
     join(packageDir, "release-metadata.json"),
     "\uFEFF" + JSON.stringify(windows),
   );
+  const sums = artifacts.map((a) => a.sha256 + "  " + a.name).join("\r\n");
+  const checksums = join(packageDir, "SHA256SUMS.txt");
+  await writeFile(checksums, sums.replace(/^./, "x"));
+  await assert.rejects(
+    assertBuiltIdentity("windows", packageDir, exact),
+    /windows_package_binding_invalid/,
+  );
+  await writeFile(checksums, sums);
   await assertBuiltIdentity("windows", packageDir, exact);
   await writeFile(join(packageDir, artifacts[0].name), "replaced");
   await assert.rejects(
