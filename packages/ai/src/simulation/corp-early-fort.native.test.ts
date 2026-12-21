@@ -90,6 +90,7 @@ function observe(
   { s, snapshot }: ReturnType<typeof position>,
   earlyFort: boolean,
   actions: 1 | 2 | 3 = 1,
+  scoreHorizon = false,
 ) {
   releaseAiMatchRuntime(s.matchId);
   const recorder = createCorpStrategyRecorder(
@@ -122,6 +123,7 @@ function observe(
           contestedInstall: true,
           developmentDiscount: 0.5,
           ...(earlyFort ? { earlyFort: true as const } : {}),
+          ...(scoreHorizon ? { scoreHorizon: true as const } : {}),
         },
       ),
     )!;
@@ -266,6 +268,36 @@ it.each([
   expect(end.corp.credits).toBe(11);
   expect(end.corp.servers.find((s) => s.id === "hq")?.ice).toEqual([]);
   verifyReplay(f.start, end);
+});
+
+it("binds the horizon to the actual reused agenda and rechecks the next free click", () => {
+  const f = afterFirst(11, 2, "active", 405);
+  const { action, choice, next } = observe(f, true, 2, true);
+  const selected = choice.competition!.rows!.find(
+    (p) => p.index === choice.selected,
+  );
+  expect(selected).toMatchObject({
+    hqTransfer: "secured",
+    schedule: {
+      kind: "second",
+      advance: 4,
+      jointRez: 0,
+      funding: 0,
+      access: 0,
+      afterSaving: { creditsGained: 4, access: 0 },
+      turns: [
+        { counters: 3, remaining: 1 },
+        { counters: 1, remaining: 0 },
+      ],
+    },
+  });
+  expect(action.payload).toMatchObject({ placement: "root", serverId: "r1" });
+  expect(next!.action).toMatchObject({
+    type: "advance_card",
+    source: action.source,
+  });
+  expect(next!.end.cardInstances[action.source]?.advancementCounters).toBe(1);
+  verifyReplay(f.start, next!.end);
 });
 
 it.each([4, 8])(

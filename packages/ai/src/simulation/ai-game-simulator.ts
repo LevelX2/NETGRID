@@ -425,6 +425,8 @@ export function createAiGameSimulator(
       corpOrderTrial &&
       (!corpStrategyCapture ||
         (chooseIce && config.corpControllerMode === "random_legal_bot") ||
+        ("scoreHorizon" in corpOrderTrial &&
+          (!choosePlans || corpOrderTrial.scoreHorizon !== true || corpOrderTrial.hqHold !== true)) ||
         ("earlyFort" in corpOrderTrial &&
           (!choosePlans || corpOrderTrial.earlyFort !== true)) ||
         ("centralDefense" in corpOrderTrial &&

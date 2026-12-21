@@ -1660,9 +1660,85 @@ Runner-Zug. Keine Entscheidung hing hier von der Gleichstandsregel ab. Bei je 13
 vergleichbaren Übergaben blieben 41/42/41 Mal mindestens zwei Agenden in HQ.
 In `lab-3` erreichte A die Grenze von 600 Aktionen. Der gesamte Start
 bleibt außerhalb der Ergebnisbilanz. Die kleine Entwicklungsprobe trägt
-weder eine Änderung der Gewichte noch eine Freigabe. Für die nächste
-Prüfung sind sofortige Wertungen von Einbauten zu trennen, die über eine
-oder mehrere Runner-Runden finanziert und geschützt werden müssen.
+weder eine Änderung der Gewichte noch eine Freigabe.
+
+#### Finanzierung und Schutz bis zur Wertung
+
+Nur in der privaten Simulation ergänzt H den Fortvergleich F um
+`scoreHorizon: true` in `plan_competition` mit `hqHold` und dem bisherigen
+Entwicklungsabschlag von 0,5. Die Produktiv-KI bleibt unverändert. Die
+[allgemeine Stellungsbewertung](../../../packages/ai/src/plans/corp-position-value.ts)
+berücksichtigt Geldklicks bereits. Beim direkten Vergleich mit Halten in HQ
+hatte F dagegen die Entwicklungskosten vor der ICE-Aktivierung reserviert.
+H trennt die sofortige Verpflichtung von später verdienbaren Credits.
+
+1. Am vollständigen Übergang zum Runner gilt die gemeinsame Rechnung für
+   alle bedrohten Ziele. Dieselbe ICE-Instanz kostet nur einmal. Noch zu
+   verdienende Credits dürfen diesen Schutz nicht finanzieren.
+2. Für jede installierte Agenda zählt der
+   [Finanzierungsplan](../../../packages/ai/src/simulation/corp-score-schedule.ts)
+   die noch nötigen Marken und die Geldklicks für den Fehlbetrag
+   `max(0, Marken + Restreserve − freie Credits)`. Nur wenn dieser positiv
+   ist, kommen die von der Engine ausgewiesenen einzubehaltenden Einnahmen
+   hinzu. Bei zwei fehlenden Marken und einem freien Credit macht eine
+   Einbehaltung von einem Credit aus drei nötigen Klicks vier. Bereits
+   verfügbares Geld bleibt erhalten. Die Restreserve ist ein Bewertungsziel.
+   Die Engine liefert zwei künftige Klickbudgets nach Abzügen. Vorausgesetzt
+   wird pro Zug derselbe ausgewiesene Brutto-Pflichtzug aus F&E. Einmalige
+   Ersatzeffekte, unbekannter Nachschub und Zusatzoperationen werden nicht
+   fortgeschrieben. Geld vor Entwicklung ist eine mögliche Aufteilung.
+   Reicht es nicht, entfällt der Bonus in diesem Horizont. Eine spätere
+   Wertung bleibt möglich. In HQ kommt der Aufwand für den Einbau hinzu.
+3. Vor einer Wertung im zweiten Folgezug prüft die
+   [Schutzrechnung](../../../packages/ai/src/simulation/corp-score-windows.ts)
+   zusätzlich einen Runner, der zunächst mit seinen Klicks sichtbares,
+   wiederholbares Einkommen spart und im nächsten Zug angreift. Der größere
+   der beiden Zugriffswerte bestimmt den Abschlag auf den Zeit- und
+   Punktebonus, auch bei einer möglichen Siegwertung. Für die Einstufung
+   als geschützt muss die Wertung erreichbar sein. Alle bis dahin nötigen
+   Zugriffsprüfungen müssen null ergeben. Nur die beste Agenda trägt den
+   Bonus. Unbekannte Kosten oder unvollständige Projektionen lassen den
+   betroffenen Vergleich offen.
+
+Das ist eine Empfindlichkeitsprüfung auf demselben sichtbaren Brett.
+Die Angriffe sind Alternativen. Ihr Maximum ist keine Verlustwahrscheinlichkeit
+über mehrere Runden. Nach echten Aktionen wird neu gerechnet. Verdeckte
+Events und künftige Änderungen des Rigs werden nicht vorweggenommen.
+Das zeigt die Gegenprobe mit Inside Job. Vor dem Einbau sind der vollständige
+Corp-Eingang und die Bewertung gleich. Der gewöhnliche Run scheitert an der
+aktiven Data Wall. Mit dem verdeckten Ereignis kann der Runner dieselbe
+Agenda für einen Klick und zwei Credits stehlen. Die Einstufung „geschützt“
+gilt ausschließlich für die sichtbaren Angriffsmöglichkeiten.
+
+Die [Engine-Gegenproben](../../../packages/ai/src/simulation/corp-score-windows.native.test.ts)
+ändern die Entscheidung in beide Richtungen. Zwei spätere Geldklicks
+ermöglichen einen Einbau trotz knapper Kasse. In der Gegenrichtung stoppen
+vier aktive Data Walls den ersten Angriff eines Runners mit sichtbarem Dwarf.
+Spart er zunächst vier Credits, kann er beim nächsten Angriff stehlen. Der
+Bonus sinkt im Einbauvergleich von acht auf vier. Die Agenda bleibt in HQ.
+
+Die gemeinsame Reserve ist keine Abbuchung. Bei getrennten Data Walls vor
+HQ und Fort kann die Corp mit einem Credit nur eine aktivieren. In einer
+kontrollierten Folge aus HQ- und Fort-Run rettete der Verzicht auf den
+HQ-Schutz die Agenda im Fort. Mit einer Dreipunkteagenda als einziger Karte
+in HQ kostete dieselbe Wahl drei Runner-Punkte. Mit einer Operation in HQ
+blieb der Zugriff punktlos. Deshalb muss die Bewertung das tatsächlich
+gefährdete Ziel und die Folgen einer Zahlung unterscheiden.
+
+Vier gepaarte Entwicklungsstarts mit freien Runnern ergaben bei F und H
+jeweils dieselbe vollständige Zugfolge. Nur eine Alternative in elf
+Vergleichen mit Finanzierungsplan erreichte erst den zweiten Folgezug.
+In `ivory-2` braucht die erste Agenda
+nach gemeinsamer ICE-Rechnung acht Klicks bei sechs verfügbaren. Der Bonus
+sinkt von zehn auf null. Die Alternative in HQ bleibt schlechter bewertet.
+Tatsächlich wurden ein Credit im Fort und vier vor F&E ausgegeben, später
+wurde das ICE im Fort entfernt. Dieser Fall belegt die Finanzierungslücke,
+keinen Spielstärkegewinn. Sofortige Wertungen wie in `fast-1` prüfen keinen
+Schutz während eines Runner-Zugs.
+
+```powershell
+node --import tsx scripts/corp-linear-fort-dev07.mts --horizon fort-free-dev-20261221-ivory-2 fort-free-dev-20261221-speed-2 fort-free-dev-20261221-fast-1 fort-free-dev-20261221-lab-2
+```
 
 ### Lineare Auswahl im Simulator prüfen
 

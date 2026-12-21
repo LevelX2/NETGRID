@@ -26,12 +26,14 @@ export type Price = {
   protected?: boolean;
   contested?: { next: boolean; funded: boolean; theftWins: boolean };
   hold?: Hold;
+  schedule?: import("./corp-score-schedule").ScoreSchedule;
   development?: ReturnType<typeof priceDevelopment>["development"];
   endings?: {
     path: string[];
     fort?: import("./corp-fort-opportunity").FortReceipt;
     total: number;
     hold?: Hold;
+    schedule?: import("./corp-score-schedule").ScoreSchedule;
     development?: ReturnType<typeof priceDevelopment>["development"];
   }[];
 };
