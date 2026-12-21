@@ -14,7 +14,7 @@ import {
   RotateCcw,
   X,
 } from "lucide-react";
-import { useState, type ReactNode, type RefObject } from "react";
+import { useState, type ReactNode, type Ref } from "react";
 import { useTranslations } from "use-intl/react";
 import {
   ActiveMatchWorkspaceNav,
@@ -91,7 +91,7 @@ export function ActiveMatchTopbar({
   practiceStatus?: import("react").ReactNode;
   reportOptions: Omit<ReportOptions, "area">;
   hidden: boolean;
-  topbarRef: RefObject<HTMLElement | null>;
+  topbarRef: Ref<HTMLElement>;
   appName: string;
   appStatusLabel: string;
   privateInternetBeta?: boolean;

@@ -20,7 +20,8 @@ const client = build({
 import {createRoot} from "react-dom/client";
 import {IntlProvider} from "use-intl/react";
 import {StartScreen} from "./features/app-shell/StartScreen";
-import {useState} from "react";
+import {useState,useEffect} from "react";
+import {useObservedElementHeight} from "./features/app-shell/useObservedElementHeight";
 import {UpdateNotice,UpdateDeadline} from "./features/account/ServerUpdate";
 import {ActiveMatchTopbar} from "./features/app-shell/ActiveMatchTopbar";
 const {locale,messages}=window.fixture;
@@ -28,12 +29,16 @@ const root=createRoot(document.querySelector("#root"));
 const status={connection:"online",statusText:"Online"};
 function Shell({active,hidden,updates}) {
 const [deadline,setDeadline]=useState(null);
+const [ready,setReady]=useState(false);
+const {elementRef,heightPx}=useObservedElementHeight("fixture");
+useEffect(()=>setReady(true),[]);
+if (!ready) return null;
 return <IntlProvider timeZone="Europe/Berlin" locale={locale} messages={messages}>
 {updates && <UpdateNotice onDeadline={setDeadline}/>}
 <UpdateDeadline.Provider value={updates ? deadline : null}>
 {active
-  ? <ActiveMatchTopbar hidden={hidden} {...status} workspace="game" activeMatchIsGame={false} chronicleWidth="wide" appName="NETGRID" appStatusLabel="1234" reportOptions={{csrf:"test"}}/>
-  : <StartScreen {...status} accountActive entryTab="play" reportCsrf="test" lobbyProps={null} brand={{appName:"NETGRID"}} statusLabel="1234" panels={{}} topbarStickyEnabled topbarHeightPx={63} colorScheme="dark"/>}
+  ? <ActiveMatchTopbar topbarRef={elementRef} hidden={hidden} {...status} workspace="game" activeMatchIsGame={false} chronicleWidth="wide" appName="NETGRID" appStatusLabel="1234" reportOptions={{csrf:"test"}}/>
+  : <StartScreen {...status} accountActive entryTab="play" reportCsrf="test" lobbyProps={null} brand={{appName:"NETGRID"}} statusLabel="1234" panels={{}} topbarStickyEnabled topbarRef={elementRef} topbarHeightPx={heightPx} colorScheme="dark"/>}
 </UpdateDeadline.Provider></IntlProvider>;
 }
 window.renderMatch=(active,hidden=false,updates=false)=>root.render(<Shell active={active} hidden={hidden} updates={updates}/>);
@@ -157,6 +162,20 @@ for (const [locale, messages, width] of [
       const headings = panel.locator("strong");
       const a = await headings.nth(0).boundingBox();
       const b = await headings.nth(1).boundingBox();
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const tabs = document.querySelector<HTMLElement>(".entryTabs")!;
+            const height = document
+              .querySelector(".topbar")!
+              .getBoundingClientRect().height;
+            return (
+              tabs.style.getPropertyValue("--entry-tabs-sticky-top") ===
+              Math.ceil(height) + "px"
+            );
+          }),
+        )
+        .toBe(true);
       const bounds = await panel.boundingBox();
       expect(bounds!.x).toBeGreaterThanOrEqual(0);
       expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
