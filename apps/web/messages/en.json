@@ -2409,6 +2409,9 @@
       "title": "Contents · {fort}"
     },
     "clock": {
+      "setup": "Setup",
+      "inRun": "{side} in a run",
+      "onTurn": "{side} to play",
       "side": {
         "runner": "Runner",
         "corp": "Corp"
@@ -2475,6 +2478,7 @@
       "opponent": "Opponent",
       "you": "You",
       "actions": "Actions",
+      "actionCount": "{count, plural, one {# action} other {# actions}}",
       "turnAria": "{side}'s turn, {actions}",
       "sideAria": "{label} {side}: {credits} credits, {points} of {target} agenda points",
       "runnerAgendaWinBlocked": "The Runner cannot win by agenda points while the license is active.",

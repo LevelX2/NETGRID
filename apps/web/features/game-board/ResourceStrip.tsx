@@ -82,7 +82,7 @@ export function ActiveMatchResourceStrip({
         className={`resourceStripTurn side-${turnSide}`}
         aria-label={t("turnAria", {
           side: t(`side.${turnSide}`),
-          actions: turnDisplay.label,
+          actions: t("actionCount", { count: turnDisplay.available }),
         })}
       >
         <span className="resourceStripTurnLabel">{t(`side.${turnSide}`)}</span>
@@ -225,9 +225,8 @@ export function ActionSlotMeter({
     displayCapacity,
     active,
   );
-  const ariaLabel = t(active ? "slotsAvailable" : "slotsCurrent", {
-    label: display.label,
-  });
+  const label = t("actionCount", { count: display.available });
+  const ariaLabel = t(active ? "slotsAvailable" : "slotsCurrent", { label });
   if (slotsOnly) {
     return (
       <div
@@ -235,7 +234,7 @@ export function ActionSlotMeter({
         aria-label={ariaLabel}
         data-testid="action-slots"
       >
-        <span className="srOnly">{display.label}</span>
+        <span className="srOnly">{label}</span>
         <div className="actionSlots" aria-hidden="true">
           {display.slots.map((slot) => (
             <span
