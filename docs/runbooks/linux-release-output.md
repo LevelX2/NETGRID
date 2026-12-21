@@ -152,6 +152,28 @@ Der Spielserver vertraut den von nginx gesetzten Clientadressen zur
 Begrenzung von Anfragen. Beide internen Ports bleiben auf Loopback.
 Die Firewall erlaubt SSH, HTTP und HTTPS.
 
+Für den [Ticketversand](../architecture/live-match/github-bug-reporting-plan.md)
+gilt auf dem VPS zusätzlich die Netzsperre von `netgrid-server.service`.
+`IPAddressDeny=any` und die Freigabe für Loopback bleiben bestehen.
+`/etc/systemd/system/netgrid-server.service.d/90-github-api.conf` erlaubt
+zusätzlich die Netze aus dem Feld `api` der [GitHub-Metadaten](https://api.github.com/meta).
+Vor jedem Dienststart lädt `ExecStartPre` die Regeln aus
+`/etc/netgrid/github-api.nft` für die aktuelle Cgroup des Spielservers.
+Die beiden nftables-Tabellen `netgrid_server_github` für IPv4 und IPv6
+beschränken ausgehenden Verkehr außerhalb von Loopback auf TCP-Port 443.
+Beide Dateien bei einer Neueinrichtung gemeinsam übernehmen.
+
+Die Netzliste ist ein Stand vom 21.12.2026. Bei der Wartung und bei
+`github_issue_unconfirmed` die [veränderlichen GitHub-Netze](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-githubs-ip-addresses)
+mit `systemctl show netgrid-server -p IPAddressAllow -p IPAddressDeny`
+abgleichen. Die aktuelle DNS-Antwort allein deckt wechselnde Ziele nicht ab.
+Mit `sudo nft list table ip netgrid_server_github` und derselben Abfrage für
+`ip6` die Portbegrenzung prüfen. Nach Änderungen der Netzliste
+`sudo systemd-analyze verify netgrid-server.service` und
+`sudo systemctl daemon-reload` ausführen. Die Verbindung unter den
+Netzwerkregeln der Dienst-Cgroup prüfen. Ein Abruf als Dienstbenutzer
+in einer SSH-Sitzung allein erfasst diese Regeln nicht.
+
 Beim Stoppen von `netgrid-web` leitet `runtime.mjs web` das `SIGTERM` von
 systemd an Next.js weiter. Next.js beendet sich danach mit Code 143.
 Nur nach erfolgreicher Weiterleitung meldet der Starter dafür Code 0 an
