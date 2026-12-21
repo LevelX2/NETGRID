@@ -1740,6 +1740,66 @@ Schutz während eines Runner-Zugs.
 node --import tsx scripts/corp-linear-fort-dev07.mts --horizon fort-free-dev-20261221-ivory-2 fort-free-dev-20261221-speed-2 fort-free-dev-20261221-fast-1 fort-free-dev-20261221-lab-2
 ```
 
+#### ICE aktivieren oder Zugriff zulassen
+
+Das laufende Run-Fenster gehört zu `corp.defend_servers`. Die
+[Defense-Discovery](../../../packages/ai/src/corp/defense/defense-rez-discovery.ts)
+verknüpft die genaue Rez-Route mit der
+[Wertungsreserve](../../../packages/ai/src/corp/defense/corp-defense-score-reserve.ts).
+Bei einem produktiven Angebot wird
+[der Pass ausgesondert](../../../packages/ai/src/plans/corp-action-disposition-contributors.ts).
+Bei verletzter Reserve kann schon die Aktivierung ausscheiden. Der lineare
+Vergleich der Corp-Hauptaktionen erhält diese beiden Alternativen nicht.
+
+Der [Simulatorvergleich](../../../scripts/lib/corp-linear-rez.mts) beobachtet
+die angebotenen Wege aus Corp-Sicht. Er bindet das aktuelle ICE, Ziel,
+Preis und die Einschätzung des Zugriffs an dieselbe Stellung. Nur ein
+gewöhnliches Angebot aus genau einer Aktivierung und einem Pass mit
+einfacher Zahlung wird verglichen. Weitere Aktionen, Sonderzahlungen und
+fehlende Bindungen bleiben offen. Die rekonstruierte Reserve erklärt den
+bekannten Kostenpfad. Die tatsächlich gewählte Aktion wird separat erfasst.
+
+Je Agenda werden die beiden **frühesten finanzierbaren Wertungen** nach der
+sofortigen Zahlung beziehungsweise dem Pass verglichen. Bedingung sind der
+Fortbestand des Projekts und unveränderte weitere Kosten. Bei `m` fehlenden
+Marken, `k` freien Klicks und `d` einbehaltenen nächsten Einnahmen braucht
+die Corp bei einfachen Aktionen für den nächsten Zug
+`max(0, m − max(0, k − m − d))` verfügbare Credits, sofern `k ≥ m` und der
+Pflichtzug möglich ist. Die Rechnung enthält keine freiwillige Restreserve.
+Sie allein bescheinigt weder den Fortbestand der Agenda noch eine legale
+Wertung. Das prüfen die [nativen Abzweigungen](../../../scripts/lib/corp-linear-rez.test.mts).
+
+Für die nächste Änderung sind drei Fälle zu unterscheiden.
+
+- Ein Stopp kann den sofortigen Runner-Sieg oder den Verlust genau der
+  Agenda verhindern, deren Wertung das Geld dienen sollte. Diese konkrete
+  Wirkung hat Vorrang. Ein bezahlbarer Break oder ein schon wirksamer
+  innerer Stopp kann den Nutzen der Aktivierung reduzieren.
+- Ein Pass kann die eigene Siegwertung vor den nächsten Runner-Zug
+  verlegen. Bei gewöhnlichem Fortschritt zählen zusätzlich die erwarteten
+  gegnerischen Punkte, die Kosten eines weiteren Angriffs, Folgeaktionen
+  und der Zeitpunkt eigener Erträge. Ein Zugriff bedeutet nicht
+  zwangsläufig einen Diebstahl.
+- Wenn beide Wege im selben Zug zur Wertung führen, darf der Reservewert
+  keinen ganzen zusätzlichen Runner-Zug vortäuschen. In der Probe mit drei
+  fehlenden Marken und einem oder zwei Credits gab die bisherige KI vier
+  HQ-Punkte für einen freien Klick preis. Die Wertung blieb im zweiten
+  Folgezug, der Kassenstand danach identisch.
+
+Zwei Ursachen sind getrennt zu behandeln. Die
+[Engine-Projektion](../../../packages/engine/src/game/view/visible-corp-score-continuation-quote.ts)
+zählt freie Geldklicks bisher brutto. Auch die
+[Validierung der KI-Eingabe](../../../packages/ai/src/input-dto/corp-card-quotes.ts)
+verlangt diese Gleichheit. Bei einer offenen Einbehaltung kann das den
+verfügbaren Betrag überschätzen. Daneben schützt Defense heute auch eine
+schon vor der Zahlung unerreichbare Reserve. Beides liegt vor der linearen
+Gewichtung. Die Diagnose ändert keine Entscheidung.
+
+```powershell
+node --import tsx --test scripts/lib/corp-linear-rez.test.mts
+node --import tsx scripts/corp-linear-fort-dev07.mts --rez fort-free-dev-20261221-ivory-2 fort-free-dev-20261221-speed-2 fort-free-dev-20261221-fast-1 fort-free-dev-20261221-lab-2
+```
+
 ### Lineare Auswahl im Simulator prüfen
 
 Die beiden Befehle zeigen die festgelegten Eingaben ohne Spielstart.
