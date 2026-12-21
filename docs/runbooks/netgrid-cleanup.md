@@ -531,6 +531,48 @@ Frühere Caches und Protokolle werden weder verschoben noch gelöscht.
 Vor einer Bereinigung auch außerhalb der Checkouts die laufenden Prozesse,
 benötigten Nachweise und die Freigabe prüfen.
 
+## Worktree-Profile
+
+Neue Arbeitsbereiche aus dem primären Checkout anlegen. Das Skript benötigt
+Node, Git mit `extensions.worktreeConfig=true` im Repository und die
+`CODEX_THREAD_ID` des Ursprungschats. Es ändert keine gemeinsame Git-Konfiguration.
+Der Name ist ein einzelner Verzeichnisname aus Buchstaben, Ziffern, Bindestrich
+und Unterstrich mit Buchstabe oder Ziffer am Anfang.
+
+```powershell
+./scripts/new-netgrid-worktree.ps1 -Name decklabor-pruefung
+```
+
+Der neue Branch heißt `codex/decklabor-pruefung`. Die Basis ist der lokale
+Commit von `main`, alternativ ein mit `-Base` angegebener Branch oder Commit.
+Das Skript registriert den Chat nach `git worktree add --no-checkout` und
+setzt die Auswahl vor dem ersten Auschecken. Bei einem Abbruch nach der
+Anlage den gemeldeten Arbeitsbereich und Branch prüfen. Bestehende Ziele
+werden nicht überschrieben.
+
+| `-Profile` | Einsatz und Umfang |
+| --- | --- |
+| `Standard` (Vorgabe) | Code, Dokumentation und Manifeste. Spart die KI-Checkpoints und Rasterbilder in den drei großen Bildverzeichnissen aus. |
+| `AI` | Zusätzlich alle Dateien unter `data/scenarios/ai-decision-checkpoints`, auch für Engine-Tests mit direkten oder dynamischen Importen. |
+| `Web` | Zusätzlich die Kartenbilder unter `data/local-assets` und die deutschen Fassungen unter `data/card-assets/localized/de/rendered`. |
+| `Full` | Vollständiger Checkout für Bildproduktion, Studio, Asset-Prüfungen, Tests mit Originalillustrationen und gemischten Bedarf. |
+
+Die Bildregeln betreffen WebP, PNG, JPG und JPEG unter `data/local-assets`,
+`data/card-assets` und `docs/ui-designsets`. Ausgelassene Dateien bleiben
+in Git versioniert. Vor dem Bearbeiten dieser Dateien oder vor Tests, die
+sie lesen, im neu angelegten Worktree das passende Profil ergänzen.
+
+```powershell
+./scripts/new-netgrid-worktree.ps1 -Expand -Profile Web
+```
+
+Erweiterungen gelten für das aktuelle Arbeitsverzeichnis des Ursprungschats.
+Der Checkout muss sauber sein und die ursprünglichen Profilregeln verwenden.
+`AI` und `Web` zusammen ergeben `Full`. Ein kleineres Profil entfernt keine
+Dateien. Frühere Worktrees ohne Profil und der Hauptcheckout bleiben außen vor.
+Für eine gezielte Prüfung mit einem isolierten Git-Repository unter Windows
+`node --test scripts/test-netgrid-worktree.mjs` verwenden.
+
 ## Große Selbstspiel-Datenbanken und tägliche Speicherprüfung
 
 Für neue NETGRID-Aufträge gilt `C:\Users\Lui\.codex\worktrees\<Arbeitsname>\NETGRID`.

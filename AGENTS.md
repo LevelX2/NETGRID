@@ -225,15 +225,21 @@ Umfang auf den aktuellen Stand bringen. Erforderliche Nachweise erhalten.
   auch wenn `main` inzwischen weitere Commits enthält.
 - Neue oder ergänzte Activity-Pakete unter `docs/activities/` werden direkt im primären `main`-Checkout angelegt und committed. Dafür wird kein Worktree verwendet, außer der Nutzer verlangt für genau diese Activity-Arbeit ausdrücklich einen Worktree.
 - Bei erwarteter Parallelität auf derselben Datei oder potenziellen Kollisionen arbeitet der Thread mit einem separaten Branch mit Präfix `codex/` (z. B. für mehrere aktive Änderungsstränge).
-- Neue NETGRID-Worktrees einschließlich Worker- und Produktions-Worktrees
-  verwenden den Codex-Standardpfad
-  `C:\Users\Lui\.codex\worktrees\<Arbeitsname>\NETGRID`. Diesen Pfad bei
-  `git worktree add` ausdrücklich setzen und den Checkout mit dem zugehörigen
-  Chat verbinden. Im neuen Checkout mit `node scripts/register-netgrid-worktree.mjs`
-  die ID des Ursprungschats für die tägliche Speicherprüfung hinterlegen.
-  Dafür ist keine zusätzliche Pfadfreigabe durch den Nutzer
-  erforderlich. Bereits benötigte Worktrees unter `C:\Projekte\NETGRID-worktrees`
-  bleiben bis zum Abschluss ihres Auftrags an ihrem bisherigen Ort.
+- Neue NETGRID-Worktrees aus dem Hauptcheckout mit
+  `./scripts/new-netgrid-worktree.ps1 -Name <Arbeitsname> -Profile Standard`
+  anlegen. Das Skript erstellt `codex/<Arbeitsname>` ab lokalem `main`
+  (abweichende Basis mit `-Base`), verwendet den Codex-Standardpfad
+  `C:\Users\Lui\.codex\worktrees\<Arbeitsname>\NETGRID` und registriert den
+  Ursprungschat über `CODEX_THREAD_ID`. Dafür ist keine zusätzliche
+  Pfadfreigabe erforderlich. Den Checkout mit dem zugehörigen Chat verbinden.
+- Das kleinste passende [Worktree-Profil](docs/runbooks/netgrid-cleanup.md#worktree-profile)
+  wählen. `Standard` für allgemeine Arbeiten, `AI` für KI- und Engine-Tests
+  mit Checkpoints, `Web` für die Kartenanzeige, `Full` für Kartenproduktion,
+  Bildquellen, Studio-Worker und Studio-Produktion. Vor Prüfungen fehlende
+  Daten im eigenen sauberen Worktree mit
+  `./scripts/new-netgrid-worktree.ps1 -Expand -Profile AI` (bzw. `Web` oder
+  `Full`) ergänzen. Keine Tests wegen ausgelassener Dateien abschwächen.
+  Hauptcheckout und bisherige Worktrees an beiden Orten unverändert lassen.
 - Andere Threads dürfen bereits eigene Commit-Stände haben; wir richten den Fokus auf Konflikte gezielt im Integrationspunkt (`main`) aus.
 
 - Push, Pull Request und Remote-Integration benötigen einen ausdrücklichen Auftrag.
