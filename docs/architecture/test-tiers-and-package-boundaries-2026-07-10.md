@@ -206,7 +206,10 @@ KI-Shards gehört nicht zur Identität. Derselbe Vertrag
 kann in der Root- und der Vertragsprüfung separat auftreten. Die Meldung
 „nicht mehr als Fehler gemeldet“ kann auch eine Umbenennung oder Entfernung
 bedeuten. Abbrüche oder fehlende Ergebnisse sind kein grüner Nachweis.
-Die ursprünglichen Tests und der Gesamtcheck bleiben unverändert maßgeblich.
+Die parallelen Jobs von `Verified update packages for protected main` prüfen
+Paketbau und Signatur. Sie zählen im aktuellen Lauf und in der Vergleichsbasis
+getrennt von den Vitest-Gruppen. Ihr Ergebnis bleibt für den Gesamtlauf
+maßgeblich, ebenso die ursprünglichen Tests und der Gesamtcheck.
 `corepack pnpm test:ci-tools` prüft die Auswahl und den Vergleich isoliert.
 
 ## Stabiler Testvertrag statt historischer Momentaufnahme

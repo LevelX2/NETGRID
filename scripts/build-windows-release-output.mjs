@@ -69,7 +69,12 @@ try {
   if (!existsSync(path.join(standaloneRoot, "apps", "web", "server.js")))
     throw new Error("next_standalone_server_missing");
   const applicationRoot = path.join(outputRoot, "app");
-  cpSync(standaloneRoot, applicationRoot, { recursive: true });
+  // Next can emit links to pnpm packages on Windows runners. Materialize
+  // them before overlaying the runtime files so writes stay in the output.
+  cpSync(standaloneRoot, applicationRoot, {
+    recursive: true,
+    dereference: true,
+  });
   rmSync(path.join(applicationRoot, "packages"), {
     recursive: true,
     force: true,
