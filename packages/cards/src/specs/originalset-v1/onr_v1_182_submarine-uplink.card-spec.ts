@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[0]: Base link 4.\n\n[1]: +1 link. You may use Submarine Uplink only during a run. Using Submarine Uplink ends the run after the current encounter ends.\n\n(Use only one base link card for each trace attempt made against you.)",
+      "[0]: Base link 4.\n\n[1]: +1 link.\n\nYou may use Submarine Uplink only during a run. Using Submarine Uplink ends the run after the current encounter ends.\n\n(Use only one base link card for each trace attempt made against you.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey(

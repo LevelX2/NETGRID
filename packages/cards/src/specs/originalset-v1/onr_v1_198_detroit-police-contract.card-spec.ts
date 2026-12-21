@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Put [12] from the bank on Detroit Police Contract when you score it. Take [2] from Detroit Police Contract, if it has any bits, at the start of each of your turns.",
+      "When you score Detroit Police Contract, put [12] from the bank on it.\n\nAt the start of each of your turns, take [2] from Detroit Police Contract or all remaining credits on it if fewer than two remain.",
     localizations: {
       fr: {
         title: "Contrat avec la police de Detroit",

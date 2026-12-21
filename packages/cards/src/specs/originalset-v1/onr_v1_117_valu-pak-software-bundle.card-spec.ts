@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Gain up to five consecutive actions, which you may use only to install programs, and gain [1]. If you do not spend the bit during these actions, return it to the bank afterwards.",
+      "Gain up to five consecutive actions, which you may use only to install programs, and gain [1].\nIf you do not spend the credit during these actions, return it to the bank afterwards.",
     localizations: {
       fr: {
         title: "Pack logiciel Valu-Pak",

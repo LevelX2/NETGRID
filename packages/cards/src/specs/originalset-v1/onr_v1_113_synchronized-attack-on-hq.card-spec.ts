@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play only if you made a successful run on HQ this turn. For each card stored in HQ, the Corp either pays [2] or discards that card.",
+      "Play only if you made a successful run on HQ this turn.\nFor each card stored in HQ, the Corp either pays [2] or discards that card.",
     localizations: {
       fr: {
         title: "Attaque synchronisée sur le HQ",

@@ -26,8 +26,8 @@
         "de": "ACME Spar- und Kreditbank",
         "fr": "Caisse d’épargne et de crédit ACME"
       },
-      "printedSpecSHA256": "1324658920cb2cac047e2e435700c605538fae48055e6ba3d8efe2699acbb0d0",
-      "rulesTextSHA256": "322c46a037a8f944a9e154dc933d9d7139d8415b8a6487ed2e611cdbe5f262a5",
+      "printedSpecSHA256": "226795e919886ef1696cc6ad118f429c22ea66d4743b00a88c8abbae09367531",
+      "rulesTextSHA256": "4f1d33ddbaebc22e6576c52a61de03b9e95cb9bb948db008684fbf9ee2b1e93e",
       "subtypes": [
         "transactions"
       ],
@@ -49,15 +49,15 @@
         "sha256": "00318b84bd9dcf4d8453693fc1468200b5a59ae36efa3a082bbe9370ee414b70"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_308_acme-savings-and-loan-en-5bf6286e88347052.webp",
-        "sha256": "5bf6286e88347052dc6bc493f3415c090854084bbf0d9e65b58ef4253346f2a5",
+        "file": "generated-corporation-nodes/onr_v1_308_acme-savings-and-loan-en-dbd39b78d5c00a60.webp",
+        "sha256": "dbd39b78d5c00a60bdddff5696497efebf4d52653898db6a8b8186cca67eeb44",
         "layout": {
           "ruleFont": 29.5,
           "titleFont": 54,
           "typeFont": 33,
-          "bottom": 949.0749999999998,
+          "bottom": 939.93,
           "limit": 977,
-          "lineCount": 8
+          "lineCount": 7
         }
       },
       "fr": {
@@ -272,8 +272,8 @@
         "de": "Stadtüberwachung",
         "fr": "Surveillance urbaine"
       },
-      "printedSpecSHA256": "9c3b6e6211d4dc216cb75f70ffa7f3688822b190927d48f931e1a0f835a7f273",
-      "rulesTextSHA256": "dd2f284f9ec014eadfadf7d115d8525626efd237a95cb359cc3d9190886fbfc4",
+      "printedSpecSHA256": "05be3d6ad9c8b37560b90d27666e595ea6c3f05ec992c244c12ce5fc0a661e90",
+      "rulesTextSHA256": "e2426568fc844fdd22750086307038e0fb045b70b1b5cc0c3245c04a21d4c6a0",
       "subtypes": [
         "gray ops"
       ],
@@ -295,13 +295,13 @@
         "sha256": "d447677b19a09df07035219624cbb3cd65e1ee5d94a841f0ad5089da4e9490f1"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_313_city-surveillance-en-dd7d400a223afeea.webp",
-        "sha256": "dd7d400a223afeea2189d8050269453e99fbca409d1c99d4f4177e4798657427",
+        "file": "generated-corporation-nodes/onr_v1_313_city-surveillance-en-6ad9c4085c9ebfc9.webp",
+        "sha256": "6ad9c4085c9ebfc953e3039aa373e840282af6486b8bf9312649073bb998917c",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 924.0399999999998,
+          "bottom": 940.5999999999998,
           "limit": 977,
           "lineCount": 6
         }
@@ -370,8 +370,8 @@
         "de": "Corprunner-Überreste",
         "fr": "Restes éparpillés du Corprunner"
       },
-      "printedSpecSHA256": "c3d200cb13ed6b78af4ecb9cf6eaae0a5c994c37eb502db82b7ff09702a4d0dc",
-      "rulesTextSHA256": "b31be93f853325c02f62ebbfd3bf13ddcdda78db471a231a004a9a7887ca3546",
+      "printedSpecSHA256": "a7a642f40b7d8684d0b8472c8b34c025e90bc7b3a8f8342ad36abe89fb67bfe4",
+      "rulesTextSHA256": "6b4a4913481bbae5b5a59a5137a3c2e0b15efa201c38d0fc699c25e2d204500e",
       "subtypes": [
         "ambush"
       ],
@@ -393,13 +393,13 @@
         "sha256": "e998f54a83713a027bfe6ca39a4d048b295f8f2e90caeb368d2723593c72189b"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_315_corprunners-shattered-remains-en-bda50c48f2636374.webp",
-        "sha256": "bda50c48f2636374ed4a25bd7444b5c61b82167dc246b98538d07964da90b7dc",
+        "file": "generated-corporation-nodes/onr_v1_315_corprunners-shattered-remains-en-8305cb30deeed7c5.webp",
+        "sha256": "8305cb30deeed7c5d5db6f2a348d3f54252ce3ceac8bef629ce51ad3b8cf3096",
         "layout": {
           "ruleFont": 36,
           "titleFont": 38,
           "typeFont": 33,
-          "bottom": 924.0399999999998,
+          "bottom": 940.5999999999998,
           "limit": 977,
           "lineCount": 6
         }

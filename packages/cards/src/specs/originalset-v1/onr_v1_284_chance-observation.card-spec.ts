@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play only if Runner attempted a run during last turn. Trace 5 — If successful, give Runner 1 tag.",
+      "Play only if the Runner attempted a run during the last turn.\n\nTrace 5 – If successful, give the Runner 1 tag.",
     localizations: {
       fr: {
         title: "Observation fortuite",
