@@ -74,6 +74,26 @@ export function buildBreachState(
   };
 }
 
+/** Invalidate a not-yet-executed access on a removed fort card. The
+ * original entry ID, index and history remain stable for the whole breach. */
+export function skipDepartedFortRootAccess(
+  state: GameState,
+  serverId: Exclude<ServerId, "new_remote">,
+  cardId: CardInstanceId,
+): void {
+  const breach = state.run?.breach;
+  if (!breach || breach.completed || breach.serverId !== serverId) return;
+  for (const entry of breach.queue) {
+    if (
+      entry.zone === "remote_root" &&
+      entry.serverId === serverId &&
+      entry.cardInstanceId === cardId &&
+      entry.status === "pending"
+    )
+      entry.status = "skipped";
+  }
+}
+
 export function accessQueueEntries(
   host: BreachStateHost,
   server: CorpServer,
@@ -140,11 +160,14 @@ export function accessCountPayloadForBreach(
       ? quoteAccessCountModifiers(host.state, "hq").sourceDefinitionIds
       : []),
   ].sort();
+  const effectiveAccessCount = breach.queue.filter(
+    (entry) => entry.zone !== "remote_root" || entry.status !== "skipped",
+  ).length;
   return {
     ...accessProgressForBreach(breach, true),
-    baseAccessCount: Math.max(1, breach.queue.length - installedAccessBonus),
+    baseAccessCount: Math.max(1, effectiveAccessCount - installedAccessBonus),
     installedAccessBonus,
-    effectiveAccessCount: breach.queue.length,
+    effectiveAccessCount,
     ...(highlighterCounterCount > 0 ? { highlighterCounterCount } : {}),
     ...(highlighterAccessBonus > 0 ? { highlighterAccessBonus } : {}),
     ...(installedAccessBonusSourceDefinitionIds.length > 0
