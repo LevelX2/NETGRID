@@ -69,11 +69,18 @@ try {
   if (!existsSync(path.join(standaloneRoot, "apps", "web", "server.js")))
     throw new Error("next_standalone_server_missing");
   const applicationRoot = path.join(outputRoot, "app");
-  // Next can emit links to pnpm packages on Windows runners. Materialize
-  // them before overlaying the runtime files so writes stay in the output.
+  // Next traces e.g. sharp as a link into pnpm. The complete packages
+  // below own those paths, so never copy a traced link or subset there.
+  const runtimePackages = new Map();
+  planNextRuntimeDependencies(applicationRoot, runtimePackages);
+  planSharpWindowsRuntime(applicationRoot, runtimePackages);
   cpSync(standaloneRoot, applicationRoot, {
     recursive: true,
     dereference: true,
+    filter: (source) =>
+      !runtimePackages.has(
+        path.join(applicationRoot, path.relative(standaloneRoot, source)),
+      ),
   });
   rmSync(path.join(applicationRoot, "packages"), {
     recursive: true,
@@ -101,7 +108,11 @@ try {
     path.join(webDist, "static"),
     path.join(applicationRoot, "apps", "web", webDistName, "static"),
   );
-  materializeNextRuntimeDependencies(applicationRoot);
+  for (const [target, source] of runtimePackages) {
+    if (existsSync(target))
+      throw new Error(`release_runtime_duplicate_target:${target}`);
+    cpSync(source, target, { recursive: true, dereference: true });
+  }
 
   const performanceRelease = execFileSync(
     process.execPath,
@@ -185,7 +196,6 @@ try {
         `release_server_contains_development_content:${forbidden}`,
       );
 
-  copySharpWindowsRuntime(applicationRoot);
   if (!existsSync(path.join(applicationRoot, "node_modules", "sharp")))
     throw new Error("release_sharp_runtime_missing");
   pruneNonRuntimeDependencyArtifacts(applicationRoot);
@@ -317,7 +327,7 @@ function copyIfPresent(source, target) {
   if (existsSync(source)) cpSync(source, target, { recursive: true });
 }
 
-function copySharpWindowsRuntime(applicationRoot) {
+function planSharpWindowsRuntime(applicationRoot, runtimePackages) {
   const sharpSource = realpathSync(
     path.join(
       repositoryRoot,
@@ -350,7 +360,7 @@ function copySharpWindowsRuntime(applicationRoot) {
   for (const [source, target] of targets) {
     if (!existsSync(source))
       throw new Error(`release_sharp_dependency_missing:${source}`);
-    cpSync(source, target, { recursive: true, dereference: true });
+    runtimePackages.set(target, source);
   }
 }
 
@@ -412,7 +422,7 @@ function pruneNonRuntimeDependencyArtifacts(applicationRoot) {
   }
 }
 
-function materializeNextRuntimeDependencies(applicationRoot) {
+function planNextRuntimeDependencies(applicationRoot, runtimePackages) {
   const nextSource = realpathSync(
     path.join(repositoryRoot, "apps", "web", "node_modules", "next"),
   );
@@ -425,13 +435,12 @@ function materializeNextRuntimeDependencies(applicationRoot) {
     "web",
     "node_modules",
   );
-  const visited = new Set();
   for (const dependencyName of Object.keys(nextPackage.dependencies ?? {}))
-    materializePackageDependency(
+    planPackageDependency(
       nextSource,
       dependencyName,
       targetNodeModules,
-      visited,
+      runtimePackages,
     );
   const webPackage = JSON.parse(
     readFileSync(path.join(webRoot, "package.json"), "utf8"),
@@ -439,20 +448,20 @@ function materializeNextRuntimeDependencies(applicationRoot) {
   for (const dependencyName of Object.keys(webPackage.dependencies ?? {})) {
     if (dependencyName === "next" || dependencyName.startsWith("@netgrid/"))
       continue;
-    materializePackageDependency(
+    planPackageDependency(
       webRoot,
       dependencyName,
       targetNodeModules,
-      visited,
+      runtimePackages,
     );
   }
 }
 
-function materializePackageDependency(
+function planPackageDependency(
   requiringPackageRoot,
   dependencyName,
   targetNodeModules,
-  visited,
+  runtimePackages,
 ) {
   const sourceCandidate = path.join(
     path.dirname(requiringPackageRoot),
@@ -476,10 +485,12 @@ function materializePackageDependency(
     source = packageRootFor(resolvedEntry, dependencyName);
   }
   const target = path.join(targetNodeModules, ...dependencyName.split("/"));
-  const visitKey = `${source}\0${target}`;
-  if (visited.has(visitKey)) return;
-  visited.add(visitKey);
-  cpSync(source, target, { recursive: true, dereference: true });
+  if (runtimePackages.has(target)) {
+    if (runtimePackages.get(target) !== source)
+      throw new Error(`release_runtime_dependency_conflict:${dependencyName}`);
+    return;
+  }
+  runtimePackages.set(target, source);
 
   const packageMetadataPath = path.join(source, "package.json");
   if (!existsSync(packageMetadataPath)) return;
@@ -488,11 +499,11 @@ function materializePackageDependency(
   for (const nestedDependencyName of Object.keys(
     packageMetadata.dependencies ?? {},
   ))
-    materializePackageDependency(
+    planPackageDependency(
       source,
       nestedDependencyName,
       nestedTargetNodeModules,
-      visited,
+      runtimePackages,
     );
 }
 
