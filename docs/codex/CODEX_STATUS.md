@@ -1,16 +1,19 @@
 # CODEX_STATUS
 
-Stand: 2026-12-20
+Stand: 2026-12-21
 
 ## Deckleistung
 
-Die [Einstiegsseite zur Deckleistung](../architecture/deck-library/deck-performance.md)
-führt die fünf Kennzahlen, die bisherigen Vergleiche und die offenen Fragen
-zusammen. Seit Build 12346 enthält `main` die vorberechnete Anzeige je
-Steuerung, die Auswahl nach Spielrevision und die ersten zehn KI-Referenzen.
-Für die tatsächliche Datenbasis im Hauptcheckout siehe
-`docs/Berichte/Deckleistung-Uebergabe-2026-12-20.md`. Zum laufenden Stand
-einer Installation deren Serverbuild und Messdatei prüfen.
+Der [Grundplan zur Deckleistung](../architecture/deck-library/deck-performance.md#grundplan)
+verbindet die fünf Kennzahlen mit Gegnervergleichen und der Fehlersuche
+im [Decklabor](../runbooks/deck-lab.md). Die Balkenanzeige ist in Auswahl,
+Editor und Ergebnisdialog umgesetzt. Nächste fachliche Aufgabe ist die
+[Auswertung der 1.440 Referenzpartien](../architecture/deck-library/deck-performance.md#offene-arbeit-nach-priorität).
+Die lokale Übergabe mit Datenstand, Dot-Auftrag und Startprompt steht im
+Hauptcheckout unter `docs/Berichte/Deckleistung-Uebergabe-2026-12-21.md`.
+Bei Fortsetzung zuerst Warteschlange, Deckwertung und Auftragsseite neu
+prüfen. Den Stand einer Installation anhand ihres Serverbuilds und ihrer
+Messdatei bestimmen.
 
 ## Lernende Corporation
 
@@ -269,7 +272,7 @@ passende Route. Den nativen Gegenfall und den generischen Anschluss führt der
 Leibwächter 712 verwendet generische Breaker-, Wartungs- und Trashverhinderung.
 Seine KI-Schutzwahl berücksichtigt bisher weder den angebotenen Verzicht noch
 den Verlust des eigenen aktuellen Brechpfads durch Quellenabschaltung;
-[der Runner-Planvertrag](../architecture/ai/runner-plan-contracts.md#offene-kosten--und-pfadbewertung-bezahlter-trashverhinderung)
+[der Runner-Planvertrag](../architecture/ai/runner-plan-contracts.md#kosten--und-pfadbewertung-bezahlter-trashverhinderung)
 führt den nativen Runverlust-Gegenfall und die Korrekturrichtung.
 Tiefenbohrer 664 verwendet die gemeinsame getaggte ICE-Geometrie für
 installierte und temporäre Begegnungen. Native Dr.-Dreff-Wahl, KI-Pump und
