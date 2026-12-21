@@ -211,7 +211,7 @@ export function ServerUpdate({
   const [minutes, setMinutes] = useState<string>();
   const [choice, setChoice] = useState("default");
   const [date, setDate] = useState("");
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useState<string>();
   const [error, setError] = useState<true | string | null>(null);
   const [offline, setOffline] = useState(false);
   const sending = useRef(false);
@@ -330,7 +330,7 @@ export function ServerUpdate({
     setError(null);
     operationGeneration.current++;
     sending.current = true;
-    setPending(true);
+    setPending(action);
     try {
       const data = await accountRequest<Plan>(fetcher, adminPath, {
         method: "POST",
@@ -362,7 +362,7 @@ export function ServerUpdate({
       return false;
     } finally {
       sending.current = false;
-      setPending(false);
+      setPending(undefined);
     }
   }
   const conflicts = plan?.matches.filter((match) => !match.compatible) ?? [];
@@ -390,7 +390,7 @@ export function ServerUpdate({
     void send("schedule", { ...time, cancelConflicts });
   }
   const blocked =
-    pending ||
+    Boolean(pending) ||
     offline ||
     plan?.download?.phase === "downloading" ||
     plan?.download?.phase === "checking" ||
@@ -405,6 +405,65 @@ export function ServerUpdate({
       "failed",
       "rolledBack",
     ].includes(plan.phase);
+  const scheduled = plan?.phase === "scheduled";
+  const prepared = plan?.target && plan.target !== plan.current;
+  const transferring =
+    plan?.download?.phase === "downloading" ||
+    plan?.download?.phase === "checking";
+  const github = plan && (
+    <GithubServerUpdate
+      csrfToken={csrfToken}
+      visible={visible}
+      blocked={blocked}
+      download={plan.download}
+      pending={pending}
+      fetcher={fetcher}
+      onDirtyChange={setGithubDirty}
+      send={send}
+    />
+  );
+  const scheduleForm = plan && (
+    <>
+      <label>
+        {t("when")}
+        <select
+          value={choice}
+          onChange={(event) => setChoice(event.target.value)}
+        >
+          <option value="default">
+            {t("default", { minutes: plan.minutes })}
+          </option>
+          <option value="0">{t("now")}</option>
+          {[15, 30, 60].map((n) => (
+            <option key={n} value={n}>
+              {t("after", { minutes: n })}
+            </option>
+          ))}
+          <option value="date">{t("date")}</option>
+        </select>
+      </label>
+      {choice === "date" && (
+        <label>
+          {t("date")}
+          <input
+            type="datetime-local"
+            value={date}
+            onChange={(event) => setDate(event.target.value)}
+          />
+        </label>
+      )}
+      <button
+        type="button"
+        className="button primary"
+        disabled={blocked || (choice === "date" && !date)}
+        onClick={() => schedule()}
+      >
+        {pending === "schedule"
+          ? t("github.sending")
+          : t(plan.phase === "scheduled" ? "applyTime" : "schedule")}
+      </button>
+    </>
+  );
   const content = (
     <>
       {offline && <p role="status">{t("retry")}</p>}
@@ -431,80 +490,30 @@ export function ServerUpdate({
           <span role="status">
             {t(plan.phase)} {plan.at ? localTime(plan.at, locale) : ""}
           </span>
-          <GithubServerUpdate
-            csrfToken={csrfToken}
-            visible={visible}
-            blocked={blocked || plan.phase === "scheduled"}
-            download={plan.download}
-            fetcher={fetcher}
-            onDirtyChange={setGithubDirty}
-            send={send}
-          />
-          <label>
-            {t("lead")}
-            <input
-              type="number"
-              min={1}
-              max={10080}
-              value={minutes ?? String(plan.minutes)}
-              onChange={(event) => setMinutes(event.target.value)}
-            />
-          </label>
-          <button
-            type="button"
-            className="button"
-            disabled={
-              blocked ||
-              !minutes ||
-              !Number.isInteger(Number(minutes)) ||
-              Number(minutes) < 1 ||
-              Number(minutes) > 10080
-            }
-            onClick={() => void send("default", { minutes: Number(minutes) })}
-          >
-            {t("save")}
-          </button>
-          {plan.target && plan.target !== plan.current ? (
+          {scheduled ? (
+            <details key={plan.at} className="updatePreferences">
+              <summary>{t("move")}</summary>
+              <div>{scheduleForm}</div>
+            </details>
+          ) : prepared &&
+            !transferring &&
+            plan.phase === "prepared" &&
+            plan.download?.phase === "ready" ? (
             <>
-              <label>
-                {t("when")}
-                <select
-                  value={choice}
-                  onChange={(event) => setChoice(event.target.value)}
-                >
-                  <option value="default">
-                    {t("default", { minutes: plan.minutes })}
-                  </option>
-                  <option value="0">{t("now")}</option>
-                  {[15, 30, 60].map((n) => (
-                    <option key={n} value={n}>
-                      {t("after", { minutes: n })}
-                    </option>
-                  ))}
-                  <option value="date">{t("date")}</option>
-                </select>
-              </label>
-              {choice === "date" && (
-                <label>
-                  {t("date")}
-                  <input
-                    type="datetime-local"
-                    value={date}
-                    onChange={(event) => setDate(event.target.value)}
-                  />
-                </label>
-              )}
-              <button
-                type="button"
-                className="button primary"
-                disabled={blocked || (choice === "date" && !date)}
-                onClick={() => schedule()}
-              >
-                {t(plan.phase === "scheduled" ? "move" : "schedule")}
-              </button>
+              <div className="updateFeedback" role="status">
+                {t("github.noDate", { build: plan.target! })}
+              </div>
+              {scheduleForm}
+              <details className="updatePreferences">
+                <summary>{t("otherVersion")}</summary>
+                {github}
+              </details>
             </>
           ) : (
-            <span>{t("noTarget")}</span>
+            <>
+              {github}
+              {prepared && !transferring && scheduleForm}
+            </>
           )}
           {plan.phase === "scheduled" && (
             <button
@@ -539,6 +548,37 @@ export function ServerUpdate({
               {t("terminate", { count: conflicts.length })}
             </button>
           )}
+          <details className="updatePreferences">
+            <summary>{t("defaults")}</summary>
+            <div>
+              <label>
+                {t("lead")}
+                <input
+                  type="number"
+                  min={1}
+                  max={10080}
+                  value={minutes ?? String(plan.minutes)}
+                  onChange={(event) => setMinutes(event.target.value)}
+                />
+              </label>
+              <button
+                type="button"
+                className="button"
+                disabled={
+                  blocked ||
+                  !minutes ||
+                  !Number.isInteger(Number(minutes)) ||
+                  Number(minutes) < 1 ||
+                  Number(minutes) > 10080
+                }
+                onClick={() =>
+                  void send("default", { minutes: Number(minutes) })
+                }
+              >
+                {t("save")}
+              </button>
+            </div>
+          </details>
           <details>
             <summary>{t("history")}</summary>
             <ol>
