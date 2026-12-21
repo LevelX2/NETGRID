@@ -47,7 +47,6 @@ export function actionSlotDisplay(
     },
   );
   return {
-    label: `${available} ${available === 1 ? "Aktion" : "Aktionen"}`,
     available,
     spent,
     capacity,

@@ -6,11 +6,23 @@ As the Runner, break into data forts. As the Corp, decide which forts to protect
 
 **V1.0 · Private pre-release** · Only bug fixes are planned before release.
 
-[Windows and LAN](docs/runbooks/windows-release-output.md) · [Private Linux server](docs/runbooks/linux-release-output.md) · [Run from source](#local-start)
+[Which version should I use?](#which-version-should-i-use) · [Run from source](#local-start)
 
 ![On turn 12 the Runner uses Worm against Reinforced Wall during a run on R&D. The card preview and game log are on the right.](docs/screenshots/en-runner.jpg)
 
 Play locally as a guest or invite others to your private server. You control the data. Storage and replay formats may change between versions.
+
+## Which version should I use?
+
+All versions use the same game rules and run in a browser. If someone has already invited you to a game, open their link. Only the host needs to install NETGRID.
+
+| I want to… | Choose | How it works |
+| --- | --- | --- |
+| Play on my PC, for example against the AI | [Windows 11 x64 · Local](docs/runbooks/windows-release-output.md#geführtes-setup) | The installer includes the runtime. By default, only this PC can connect. |
+| Play with others on my home network | [Windows 11 x64 · LAN](docs/runbooks/windows-release-output.md#geführtes-setup) | Enable LAN access in the same installer. Other players connect to the host PC from their browsers while it is running. |
+| Host games for a group across different networks | [Private Linux server](docs/runbooks/linux-release-output.md) | An administrator manages access and can send invitations by email. Players use the server’s HTTPS address. |
+
+For development, [run NETGRID from source](#local-start). Each installation keeps its own accounts, decks and match history.
 
 ## Highlights
 

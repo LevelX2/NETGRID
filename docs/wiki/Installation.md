@@ -1,0 +1,31 @@
+# Installation and hosting
+
+The host runs NETGRID. Everyone plays in a browser, including the host. You can play on one computer, invite players on a home network or run a private server for a group.
+
+## One Windows PC
+
+Use the Windows installer on a Windows 11 x64 PC. Choose local access to play on that machine. The package includes the runtime and the game AI. Start NETGRID from the launcher and open the game in your browser.
+
+This is the simplest setup for playing against the AI. You can try both sides without running an internet server.
+
+## A home network
+
+Use the same Windows installer and enable LAN access on the host. Start NETGRID and share the host’s LAN address with players on that network. Keep the host running throughout the game. Other players can use their own browsers without installing NETGRID.
+
+If a second device cannot connect, check that it is on the same private network and that the host is running in LAN mode. An address beginning with `localhost` points each player back to their own device.
+
+## A private web server
+
+Choose the Linux server package if your group plays from different locations. The administrator provides a shared HTTPS address, manages accounts and invitations, and looks after backups and updates. Players sign in through their browsers.
+
+Accounts, saved decks and match history belong to the installation that created them. Signing in to a different server does not transfer them. Personal image packs stay in the browser and must be imported separately for each site.
+
+## Downloads and setup references
+
+Use the [release notes](https://github.com/LevelX2/NETGRID/releases) for the available packages and requirements of a particular release. The detailed operator guides are in German.
+
+- [Windows setup](https://github.com/LevelX2/NETGRID/blob/main/docs/runbooks/windows-release-output.md#geführtes-setup) and [launcher updates](https://github.com/LevelX2/NETGRID/blob/main/docs/runbooks/windows-updates.md)
+- [Linux deployment and updates](https://github.com/LevelX2/NETGRID/blob/main/docs/runbooks/linux-release-output.md) and [account administration](https://github.com/LevelX2/NETGRID/blob/main/docs/runbooks/account-alpha-operations.md)
+- [Run from source](https://github.com/LevelX2/NETGRID/blob/main/README.md#local-start) for development
+
+[Back to the guide](Home.md)
