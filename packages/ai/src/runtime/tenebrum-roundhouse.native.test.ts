@@ -3,6 +3,8 @@ import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import { resetStrategicIntentMemory } from "../strategic-intent-memory";
 import { buildAiDecisionInput } from "./ai-decision-input";
+import { runnerHardwareDiscountDevelopments } from "../runner/hand-development/hardware-discount-development";
+import { addInstalledRunnerProgramForTest } from "../../../engine/src/test-fixtures/index-test-helpers";
 import { AI_HINTS_BY_CARD } from "../ai-hints";
 import type { GameState } from "@netgrid/shared";
 import {
@@ -25,8 +27,8 @@ beforeEach(() => {
   resetResidentPlanPortfolioMemory();
   resetStrategicIntentMemory();
 });
-function decide(state: GameState) {
-  const input = buildAiDecisionInput(state, "runner", {
+function buildInput(state: GameState) {
+  return buildAiDecisionInput(state, "runner", {
     difficulty: "hard",
     ownDeckSnapshot: {
       deckSnapshotId: rrRunnerDeck.id,
@@ -37,6 +39,9 @@ function decide(state: GameState) {
       })),
     },
   });
+}
+function decide(state: GameState) {
+  const input = buildInput(state);
   const result = chooseAiAction(input);
   expect(result.fallbackUsed).toBe(false);
   const chosen = input.legalActions.find((a) => a.actionId === result.actionId);
@@ -108,4 +113,52 @@ it("does not churn between playable Decks merely because a switch is legal", () 
   expect(d.action.payload?.cardImplementationEffectKind).not.toBe(
     "park_and_switch_hosted_deck",
   );
+});
+
+it("binds one Roundhouse preparation plan to its strongest current native payment offer", () => {
+  const { state, source } = roundhouseStart();
+  state.runner.credits = 17;
+  const agent = addInstalledRunnerProgramForTest(
+    state,
+    1039,
+    "roundhouse-reserve",
+  );
+  addInstalledRunnerProgramForTest(state, 257, "roundhouse-full-mu");
+  addInstalledRunnerProgramForTest(state, 1039, "roundhouse-empty-reserve");
+  state.runner.memoryUsed = 4;
+  state.cardInstances[agent]!.counters = { bit: 1 };
+
+  const input = buildInput(state);
+  const installOffers = input.legalActions.filter(
+    (action) =>
+      action.type === "install_card" &&
+      action.source === source &&
+      action.runnerInstallDiscountQuote?.complete,
+  );
+  expect(
+    installOffers.map(
+      (action) => action.payload?.runnerInstallPaymentHostedCredits,
+    ),
+  ).toEqual([0, 1]);
+  const strongest = installOffers[1]!;
+  const plans = runnerHardwareDiscountDevelopments(input);
+  expect(plans).toHaveLength(1);
+  expect(plans[0]!.actionIds).toEqual([strongest.actionId]);
+  const reverse = runnerHardwareDiscountDevelopments({
+    ...input,
+    legalActions: [...input.legalActions].reverse(),
+  });
+  expect(reverse).toEqual(plans);
+  expect(
+    runnerHardwareDiscountDevelopments({
+      ...input,
+      legalActions: input.legalActions.filter(
+        (candidate) => candidate.actionId !== strongest.actionId,
+      ),
+    })[0]?.actionIds,
+  ).toEqual([installOffers[0]!.actionId]);
+  const installed = apply(state, strongest);
+  expect(state.runner.credits - installed.runner.credits).toBe(1);
+  expect(installed.cardInstances[agent]?.counters?.bit ?? 0).toBe(0);
+  assertReplay(state, installed);
 });

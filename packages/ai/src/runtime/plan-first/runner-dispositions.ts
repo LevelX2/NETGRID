@@ -1,3 +1,4 @@
+import { currentRunnerProgramSwapFacts } from "../../actions/runner-program-swap-facts";
 import { runnerCoverageHasCurrentMaintenanceFundingPreparation } from "../../runner/rig-coverage/coverage-plan-module";
 import { aubreyRunPairIsWorthPaying } from "../../runner/run-window/aubrey-run-pair";
 import { isRunnerPileShuffleAction } from "../../runner/hand-development/heap-shuffle-recovery";
@@ -215,6 +216,15 @@ export function runnerActionDispositions(
     });
   };
   for (const action of input.legalActions) {
+    if (
+      action.payload?.runnerProgramTrashBeforeInstall === true &&
+      currentRunnerProgramSwapFacts(input, action)
+    )
+      add(
+        action.actionId,
+        "runner.develop_board_and_hand",
+        "runner_program_swap_requires_unbound_additional_memory_sacrifice",
+      );
     if (action.payload?.runnerAbility === "bank_strength_marker_central_run")
       add(
         action.actionId,
@@ -1322,6 +1332,29 @@ export function runnerActionDispositions(
       actionIds.push(evaluation.legalActionId);
     }
     for (const actionId of actionIds) {
+      const install = evaluation.persistentInstallEvaluation;
+      const softBundleInstallRejection =
+        evaluation.deferReason === "duplicate" ||
+        (evaluation.deferReason === "missing_mu" &&
+          evaluation.availability === "legal_now" &&
+          install?.memoryAfterInstall === 0 &&
+          install.muPressurePenalty < 0 &&
+          install.displacementPenalty === 0);
+      // The exact committed install can use the last legal MU or a soft
+      // duplicate; hard capacity and displacement remain authoritative.
+      if (
+        softBundleInstallRejection &&
+        activeRestrictedSequence?.phase === "execute_restricted_sequence" &&
+        activeRestrictedSequence.restrictedProgramInstallCommitment &&
+        activeRestrictedSequence.actionIds.includes(actionId) &&
+        input.legalActions.some(
+          (action) =>
+            action.actionId === actionId &&
+            action.type === "install_card" &&
+            isCurrentProgramInstallGrantAction(input, action),
+        )
+      )
+        continue;
       if (
         specializedPlanOwnedActionIds.has(actionId) ||
         coverageOwnedActionIds.has(actionId) ||

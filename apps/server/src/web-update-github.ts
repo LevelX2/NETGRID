@@ -165,7 +165,7 @@ export class NetgridGitHub {
   }
   private async request(tail: string, binary: boolean) {
     if (
-      !/^(releases(?:\?per_page=\d+|\/assets\/\d+)|git\/(?:ref\/tags\/v1\.0\.[1-9]\d{0,14}(?:-beta(?:\.\d{1,5})?)?|tags\/[0-9a-f]{40})|actions\/(?:workflows\/ci\.yml\/runs\?branch=main&event=push&status=success&per_page=\d+|runs\/\d+\/artifacts\?per_page=\d+|artifacts\/\d+\/zip))$/.test(
+      !/^(releases(?:\?per_page=\d+|\/assets\/\d+)|git\/(?:ref\/tags\/v1\.0\.[1-9]\d{0,14}(?:-beta(?:\.\d{1,5})?)?|tags\/[0-9a-f]{40})|actions\/(?:workflows\/ci\.yml\/runs\?branch=main&status=success&per_page=\d+|runs\/\d+\/artifacts\?per_page=\d+|artifacts\/\d+\/zip))$/.test(
         tail,
       )
     )

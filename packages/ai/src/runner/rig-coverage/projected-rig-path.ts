@@ -1,5 +1,5 @@
 import { projectVisibleConditionalStrengthForRig } from "@netgrid/engine";
-import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
+import type { AiDecisionInput, LegalAction, VisibleCard } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { validateInitialPoolInstallQuote } from "../../actions/initial-pool-install-quote";
 import { inputWithRunContinuationBoard } from "../../actions/runner-run-continuation-board";
@@ -14,6 +14,23 @@ export function projectRunnerRigForKnownPath(
   | { status: "unknown"; reason: string } {
   const original = input.playerView.own.rig ?? [];
   const originalIds = new Set(original.map((c) => c.instanceId));
+  const prospectiveIds = new Set(prospectiveRig.map((c) => c.instanceId));
+  const departed = new Set([...originalIds].filter((id) => !prospectiveIds.has(id)));
+  const surviving = (action: LegalAction) =>
+    !departed.has(action.source) &&
+    (!action.abilityRef || !departed.has(action.abilityRef.sourceCardInstanceId));
+  // These are traceable current offers for comparison, not future authority.
+  // Never project an installed-source offer through that source's departure.
+  const projectedOffers = departed.size > 0
+    ? {
+        ...input,
+        legalActions: input.legalActions.filter(surviving),
+        playerView: {
+          ...input.playerView,
+          legalActions: input.playerView.legalActions.filter(surviving),
+        },
+      }
+    : input;
   const added = prospectiveRig.filter((c) => !originalIds.has(c.instanceId));
   const installationStrength = [...original, ...prospectiveRig].some(
     (c) =>
@@ -63,7 +80,7 @@ export function projectRunnerRigForKnownPath(
         : [];
     });
     if (matches.length !== 1) return { status: "unknown", reason };
-    const projected = inputWithRunContinuationBoard(input, matches[0]!.after);
+    const projected = inputWithRunContinuationBoard(projectedOffers, matches[0]!.after);
     // Coverage's callers debit the bound install cost themselves. All board
     // facts, including the initial pool and relative recipients, are post-install.
     return {
@@ -93,10 +110,10 @@ export function projectRunnerRigForKnownPath(
   return {
     status: "complete",
     input: {
-      ...input,
+      ...projectedOffers,
       playerView: {
-        ...input.playerView,
-        own: { ...input.playerView.own, rig: projection.rig },
+        ...projectedOffers.playerView,
+        own: { ...projectedOffers.playerView.own, rig: projection.rig },
         servers: input.playerView.servers.map((s) => ({
           ...s,
           ice: s.ice.map((c) => ice.get(c.instanceId)!),

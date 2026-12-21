@@ -1911,6 +1911,32 @@ function readCompleteFundedRezQuote(
     )
       return { status: "unknown", reason: "post_rez_run_quote_drift" };
   }
+  const alternateSubtypePost = ice.effectivePostRezRunQuote;
+  if (
+    quote.context === "installed" &&
+    quote.costKind === "variable" &&
+    quote.variableParameter.kind === "alternate_subtype" &&
+    alternateSubtypePost?.complete === false &&
+    (alternateSubtypePost.reason === "variable_rez_choice_required" ||
+      alternateSubtypePost.reason === "active_run_context") &&
+    input.runnerRig.some(
+      (card) =>
+        card.known && conditionalBreakerStrengthModifier(card.definitionId),
+    )
+  ) {
+    // Printed subtype/strength cannot replace the Engine's unquoted
+    // conditional breaker contribution for either installed rez branch.
+    if (
+      alternateSubtypePost.context !== "installed_post_rez" ||
+      alternateSubtypePost.cardId !== ice.instanceId ||
+      alternateSubtypePost.iceDefinitionId !== ice.definitionId ||
+      alternateSubtypePost.targetServerId !== input.targetServerId ||
+      alternateSubtypePost.projectedServerId !== input.targetServerId ||
+      alternateSubtypePost.expiresAtStateVersion !== input.observedAtStateVersion
+    )
+      return { status: "unknown", reason: "post_rez_run_quote_drift" };
+    return { status: "unknown", reason: "missing_post_rez_run_quote" };
+  }
   const options = fundedRezOptionsForQuote(projectedIce, quote);
   if (!options) {
     return {

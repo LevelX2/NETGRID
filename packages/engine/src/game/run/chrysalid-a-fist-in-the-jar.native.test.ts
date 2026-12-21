@@ -1,4 +1,4 @@
-import { RandomPurposeCode } from "@netgrid/shared";
+import { DEMO_DECKS, RandomPurposeCode, type GameState } from "@netgrid/shared";
 import { rollDeterministicDie } from "../state/draw-random";
 import { describe, expect, it } from "vitest";
 import {
@@ -12,7 +12,10 @@ import { assertRunStartEligible } from "./run-start-eligibility";
 import { choose } from "../../../../../tests/maintenance-window/repair-reactive-group/fixture";
 import { removeFromAllZones } from "../state/zone-mutation";
 import { canRunOnFort } from "./run-destination-lock";
-import { toRunnerTurnFromCorpMain } from "../../test-fixtures/mechanic-smoke-fixtures";
+import {
+  installRunnerProgramForTest,
+  toRunnerTurnFromCorpMain,
+} from "../../test-fixtures/mechanic-smoke-fixtures";
 import {
   accessSource,
   advanceRun,
@@ -149,6 +152,44 @@ describe("CM-C011 A Fist in the Jar", () => {
       }),
     );
     assertReplay(f.initial, done);
+  });
+
+  it("offers the Protocol Files R&D run only while R&D is an eligible destination", () => {
+    const runner = DEMO_DECKS.demo_runner_001;
+    const f = fixture({
+      runnerDeck: {
+        ...runner,
+        cards: [...runner.cards, { id: 262, quantity: 1 }],
+      },
+    });
+    const source = installRunnerProgramForTest(f.state, 262);
+    const filesRun = (a: ReturnType<typeof getLegalActions>[number]) =>
+      a.type === "activated_card_ability" &&
+      a.source === source &&
+      a.payload?.runServerId === "rd";
+    const exposedRuns = (state: GameState) =>
+      getLegalActions(state, "runner").filter(filesRun);
+    const before = offer(f.state, "runner", filesRun);
+    expect(exposedRuns(f.state)).toHaveLength(1);
+    const locked = finishRun(accessSource(f), f.source);
+    expect(locked.runnerRunDestinationLock?.serverId).toBe("r1");
+    expect(exposedRuns(locked)).toEqual([]);
+    expect(getPlayerView(locked, "runner").legalActions.filter(filesRun)).toEqual([]);
+    const unchanged = hashState(locked);
+    expect(applyAction(locked, {
+      matchId: locked.matchId,
+      side: "runner",
+      actionId: before.actionId,
+      clientKnownStateVersion: locked.stateVersion,
+    }).ok).toBe(false);
+    expect(hashState(locked)).toBe(unchanged);
+    const released = finishRun(start(locked));
+    expect(released.runnerRunDestinationLock).toBeUndefined();
+    const available = offer(released, "runner", filesRun);
+    const started = apply(released, available);
+    expect(started.run?.attackedServerId).toBe("rd");
+    expect(started.run?.successfulRunAccessReplacement).toBe("private_look_top_rd");
+    assertReplay(f.state, started);
   });
 
   it("keeps the counter on an unsuccessful run and across a full turn pair", () => {

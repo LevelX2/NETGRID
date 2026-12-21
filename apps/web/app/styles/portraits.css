@@ -28,6 +28,17 @@
   vertical-align: middle;
 }
 
+.playerPortrait.defaultPortrait {
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, #104b5c, #03131e 78%);
+  box-shadow: inset 0 0 0 1px #47c9c480;
+}
+
+.defaultPortrait > svg {
+  display: block;
+  width: 100%;
+}
+
 .playerPortrait.aiPortrait {
   overflow: hidden;
   box-shadow: 0 0 0 1px #54dcfa, 0 0 9px #22c9ff36;
@@ -91,6 +102,13 @@
   text-align: center;
   overflow-wrap: anywhere;
   --portrait-size: min(100%, 150px);
+}
+
+.portraitPreview .button {
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .portraitPreview strong {

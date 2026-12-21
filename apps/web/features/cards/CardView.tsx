@@ -10,7 +10,7 @@ import {
   Trash2,
   Wrench,
 } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useContext, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ZoneIdentityIcon } from "../game-board/ZoneFrame";
 import type { CSSProperties } from "react";
@@ -52,6 +52,7 @@ import {
   shouldAddFallbackSubroutineMarker,
 } from "./CardTextRendering";
 import {
+  ActionCardPreviewContext,
   useCardImagePreference,
   useCardDisplayText,
   useCardScaleSettings,
@@ -214,6 +215,7 @@ export function CardView({
     mode: tooltipMode,
     language: tooltipLanguage,
   } = useCardTooltipSettings();
+  const followingAction = useContext(ActionCardPreviewContext);
   const { cardLanguage, showSetBadges } = useCardImagePreference();
   const { tooltipPercent } = useCardScaleSettings();
   const tooltipViewId = useId();
@@ -1085,12 +1087,15 @@ export function CardView({
           togglePinnedTooltip();
         }}
         onPointerEnter={(event) => {
-          if (event.pointerType !== "touch") onFocus?.(card, hiddenSide);
+          // A board update can move a different card under a stationary pointer.
+          if (!followingAction && event.pointerType !== "touch")
+            onFocus?.(card, hiddenSide);
           updateTooltipPlacement();
           if (tooltipEnabled) hover.open(event);
         }}
         onPointerMove={(event) => {
           if (event.pointerType === "touch") return;
+          if (followingAction) onFocus?.(card, hiddenSide);
           const target = event.target;
           if (
             target instanceof Element &&

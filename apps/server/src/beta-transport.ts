@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import type { ServerOverviewAnnouncement } from "./server-overview";
 import { type BetaAdministrationStore } from "./beta-administration";
 import {
   BetaPlayerAdmission,
@@ -7,6 +9,47 @@ import {
 } from "./beta-player-admission";
 
 const presenceLeaseMs = 18_000;
+// Allow one missed 15-second check in the waiting room.
+const waitingLeaseMs = 45_000;
+
+export function waitingRoomResponse(
+  status: ReturnType<BetaTransport["status"]>,
+  announcement: ServerOverviewAnnouncement | null,
+  knownRevision: unknown,
+) {
+  const {
+    state,
+    used,
+    limit,
+    offered,
+    queuePosition,
+    offerId,
+    offerExpiresAt,
+    admissionOpen,
+    newMatchesOpen,
+    maintenance,
+    serverTime,
+  } = status;
+  const view = {
+    state,
+    used,
+    limit,
+    offered,
+    queuePosition,
+    offerId,
+    offerExpiresAt,
+    admissionOpen,
+    newMatchesOpen,
+    maintenance,
+    announcement,
+  };
+  const revision = createHash("sha256")
+    .update(JSON.stringify(view))
+    .digest("base64url");
+  return knownRevision === revision
+    ? { unchanged: true, serverTime }
+    : { ...view, revision, serverTime };
+}
 const connectionPattern = /^[a-zA-Z0-9_-]{12,96}$/;
 const fixedAreas = new Set(["menu", "collection", "decks", "lobby"]);
 
@@ -156,7 +199,11 @@ export class BetaTransport {
     } else {
       throw new BetaAccessError("beta_action_invalid");
     }
-    return this.status(accountId);
+    const status = this.status(accountId);
+    const lease = this.httpPresence.get(key);
+    if (lease && status.state !== "seated" && body.waitingRoom === true)
+      lease.expiresAt = this.now() + waitingLeaseMs;
+    return status;
   }
 
   assertSeat(

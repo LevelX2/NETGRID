@@ -1,6 +1,10 @@
+import { randomUUID } from "node:crypto";
+import { isPortraitId, type PortraitId } from "@netgrid/shared";
+
 export type ServerOverviewPlayer = {
   displayName: string;
   guest: boolean;
+  portraitId?: PortraitId;
   status: "online" | "waiting" | "playing";
 };
 
@@ -39,7 +43,12 @@ export type ServerOverviewSnapshot = {
   announcement: ServerOverviewAnnouncement | null;
 };
 
-type Person = { identity: string; displayName: string; guest: boolean };
+type Person = {
+  identity: string;
+  displayName: string;
+  guest: boolean;
+  portraitId?: PortraitId | undefined;
+};
 type Match = PublicAi & {
   matchId: string;
   public: boolean;
@@ -50,6 +59,7 @@ type Match = PublicAi & {
 type SeenPerson = {
   displayName: string;
   guest: boolean;
+  portraitId: PortraitId | undefined;
   connections: Map<string, number>;
 };
 
@@ -70,6 +80,17 @@ export class ServerOverview {
   private updateDeadline: number | null = null;
   private build: string | undefined;
   private nextId = 1;
+  private readonly epoch = randomUUID();
+  private playersVersion = 0;
+  private historyVersion = 0;
+  private historyResetVersion = 0;
+  private noticeVersion = 0;
+  private playersDirty = true;
+  private playerRows: ServerOverviewPlayer[] = [];
+  private viewerIndex = new Map<string, number>();
+  private historyRows: ServerOverviewSnapshot["events"] = [];
+  private preparedHistoryVersion = -1;
+  private computations = { players: 0, history: 0 };
 
   constructor(
     options: { now?: () => number; graceMs?: number; build?: string } = {},
@@ -82,19 +103,34 @@ export class ServerOverview {
 
   heartbeat(person: Person, connectionId: string): void {
     this.sweep();
+    const portraitId =
+      !person.guest && isPortraitId(person.portraitId)
+        ? person.portraitId
+        : undefined;
     let seen = this.people.get(person.identity);
     if (!seen) {
       seen = {
         displayName: person.displayName,
         guest: person.guest,
+        portraitId,
         connections: new Map(),
       };
       this.people.set(person.identity, seen);
+      this.playersDirty = true;
       this.push({ kind: "join", displayNames: [person.displayName] });
     }
-    if (person.displayName || !seen.guest)
-      seen.displayName = person.displayName;
-    seen.guest = person.guest;
+    const displayName =
+      person.displayName || !seen.guest ? person.displayName : seen.displayName;
+    if (
+      displayName !== seen.displayName ||
+      seen.guest !== person.guest ||
+      seen.portraitId !== portraitId
+    ) {
+      this.playersDirty = true;
+      seen.displayName = displayName;
+      seen.guest = person.guest;
+      seen.portraitId = portraitId;
+    }
     seen.connections.set(connectionId, this.now() + this.graceMs);
   }
 
@@ -103,6 +139,24 @@ export class ServerOverview {
   lanHeartbeat(person: Person, browser: string): void {
     this.leaveBrowser(browser, person.identity);
     this.heartbeat(person, browser);
+  }
+
+  portraitForPresence(identity: string): PortraitId | undefined {
+    return this.people.get(identity)?.portraitId;
+  }
+
+  hasPresence(identity: string): boolean {
+    this.sweep();
+    return this.people.has(identity);
+  }
+
+  updatePortrait(identity: string, value: unknown): void {
+    const row = this.people.get(identity);
+    const portraitId = isPortraitId(value) ? value : undefined;
+    if (row && !row.guest && row.portraitId !== portraitId) {
+      row.portraitId = portraitId;
+      this.playersDirty = true;
+    }
   }
 
   leaveBrowser(browser: string, except?: string): void {
@@ -124,7 +178,10 @@ export class ServerOverview {
 
   updateGuestName(identity: string, displayName: string): void {
     const seen = this.people.get(identity);
-    if (seen?.guest && displayName.trim()) seen.displayName = displayName;
+    if (seen?.guest && displayName.trim() && seen.displayName !== displayName) {
+      seen.displayName = displayName;
+      this.playersDirty = true;
+    }
   }
 
   disconnect(identity: string, connectionId: string): void {
@@ -144,30 +201,47 @@ export class ServerOverview {
     const seen = this.people.get(identity);
     if (!seen) return;
     this.people.delete(identity);
+    this.playersDirty = true;
     this.push({ kind: "leave", displayNames: [seen.displayName] });
   }
 
   /** Temporarily unlisted (e.g. readiness or host reconnect) is not private.
    * Keep the previously published history and deduplication state. */
   hidePublicMatch(matchId: string): void {
-    if (this.publicMatches.has(matchId)) this.hiddenMatches.add(matchId);
+    if (this.publicMatches.has(matchId) && !this.hiddenMatches.has(matchId)) {
+      this.hiddenMatches.add(matchId);
+      this.playersDirty = true;
+    }
   }
 
   recordPublicMatch(input: Match): void {
     if (!input.public) {
       this.hiddenMatches.delete(input.matchId);
-      this.publicMatches.delete(input.matchId);
+      if (this.publicMatches.delete(input.matchId)) this.playersDirty = true;
       this.completed.delete(input.matchId);
       // A revoked visibility must not survive as a stale public event.
+      const before = this.events.length;
       for (let i = this.events.length - 1; i >= 0; i--) {
         if (this.events[i]?.matchId === input.matchId) this.events.splice(i, 1);
       }
+      if (this.events.length !== before)
+        this.historyResetVersion = ++this.historyVersion;
       return;
     }
     if (this.completed.has(input.matchId)) return;
     const previous = this.publicMatches.get(input.matchId);
     if (previous?.status === "active" && input.status === "pending") return;
-    this.hiddenMatches.delete(input.matchId);
+    const wasHidden = this.hiddenMatches.delete(input.matchId);
+    if (
+      wasHidden ||
+      !previous ||
+      previous.status !== input.status ||
+      previous.participants.length !== input.participants.length ||
+      previous.participants.some(
+        (p, index) => p.identity !== input.participants[index]?.identity,
+      )
+    )
+      this.playersDirty = true;
     const displayNames = input.participants.map((p) => p.displayName);
     const ai = input.aiSides?.length ? { aiSides: [...input.aiSides] } : {};
     if (input.status === "cancelled" || input.status === "finished") {
@@ -253,6 +327,7 @@ export class ServerOverview {
       : null;
     if (JSON.stringify(this.announcement) === JSON.stringify(next)) return;
     this.announcement = next;
+    this.noticeVersion++;
     this.push(
       next
         ? {
@@ -266,8 +341,139 @@ export class ServerOverview {
     );
   }
 
-  snapshot(viewer?: string): ServerOverviewSnapshot {
+  currentAnnouncement(): ServerOverviewAnnouncement | null {
+    const notice = this.announcement;
+    if (
+      !notice ||
+      (notice.deadlineAt !== null && notice.deadlineAt <= this.now())
+    )
+      return null;
+    return { ...notice };
+  }
+
+  /** Compact status used by presence. Never includes identities or detail rows. */
+  summary() {
     this.sweep();
+    this.preparePlayers();
+    return {
+      serverTime: this.now(),
+      playerCount: this.playerRows.length,
+      versions: this.versions(),
+      announcement: this.announcement ? { ...this.announcement } : null,
+    };
+  }
+
+  details(
+    viewer: string | undefined,
+    previous: {
+      epoch?: string | undefined;
+      players?: number | undefined;
+      history?: number | undefined;
+      afterEventId?: number | undefined;
+      olderThan?: number | undefined;
+    } = {},
+  ) {
+    const summary = this.summary();
+    const sameEpoch = previous.epoch === this.epoch;
+    const players =
+      !sameEpoch || previous.players !== this.playersVersion
+        ? {
+            players: this.playerRows.map((row) => ({ ...row })),
+            selfIndex: this.viewerIndex.get(viewer ?? "") ?? null,
+          }
+        : undefined;
+    // Do not append over a restart, a revoked visible event or an absent cursor.
+    const history = (() => {
+      if (
+        sameEpoch &&
+        previous.history === this.historyVersion &&
+        previous.olderThan === undefined
+      )
+        return undefined;
+      this.prepareHistory();
+      const last = previous.afterEventId;
+      if (
+        sameEpoch &&
+        previous.olderThan !== undefined &&
+        previous.history === this.historyVersion
+      ) {
+        const offset = this.historyRows.findIndex(
+          (e) => e.id === previous.olderThan,
+        );
+        if (offset >= 0)
+          return {
+            mode: "older" as const,
+            events: this.historyRows.slice(offset + 1, offset + 11),
+            hasOlder: this.historyRows.length > offset + 11,
+          };
+      }
+      if (
+        sameEpoch &&
+        previous.olderThan === undefined &&
+        previous.history !== undefined &&
+        previous.history >= this.historyResetVersion &&
+        previous.history < this.historyVersion &&
+        last !== undefined &&
+        this.historyRows.some((e) => e.id === last)
+      ) {
+        const offset = this.historyRows.findIndex((e) => e.id === last);
+        return {
+          mode: "append" as const,
+          events: this.historyRows.slice(0, offset),
+          minimumId: this.historyRows.at(-1)?.id ?? null,
+        };
+      }
+      return {
+        mode: "replace" as const,
+        events: this.historyRows.slice(0, 10),
+        hasOlder: this.historyRows.length > 10,
+      };
+    })();
+    return {
+      ...summary,
+      ...players,
+      selfIndex: this.viewerIndex.get(viewer ?? "") ?? null,
+      ...(history ? { history: structuredClone(history) } : {}),
+    };
+  }
+
+  snapshot(viewer?: string): ServerOverviewSnapshot {
+    const { serverTime, announcement } = this.summary();
+    this.prepareHistory();
+    return {
+      serverTime,
+      players: this.playerRows.map((row) => ({ ...row })),
+      selfIndex: this.viewerIndex.get(viewer ?? "") ?? null,
+      events: structuredClone(this.historyRows),
+      announcement,
+    };
+  }
+
+  /** Internal synthetic load counters, not published by normal HTTP routes. */
+  cacheMetrics() {
+    return { ...this.computations };
+  }
+
+  private versions() {
+    return {
+      epoch: this.epoch,
+      players: this.playersVersion,
+      history: this.historyVersion,
+      announcement: this.noticeVersion,
+    };
+  }
+
+  private prepareHistory() {
+    if (this.preparedHistoryVersion === this.historyVersion) return;
+    this.preparedHistoryVersion = this.historyVersion;
+    this.historyRows = this.events.map(({ value }) => value);
+    this.computations.history++;
+  }
+
+  private preparePlayers() {
+    if (!this.playersDirty) return;
+    this.playersDirty = false;
+    this.computations.players++;
     const statuses = new Map<string, "waiting" | "playing">();
     for (const match of this.publicMatches.values()) {
       if (this.hiddenMatches.has(match.matchId)) continue;
@@ -276,25 +482,23 @@ export class ServerOverview {
         else if (!statuses.has(identity)) statuses.set(identity, "waiting");
       }
     }
-    let selfIndex: number | null = null;
-    const players = Array.from(
+    const index = new Map<string, number>();
+    const rows = Array.from(
       this.people,
-      ([identity, { displayName, guest }], index) => {
-        if (identity === viewer) selfIndex = index;
+      ([identity, { displayName, guest, portraitId }], i) => {
+        index.set(identity, i);
         return {
           displayName,
           guest,
+          ...(portraitId ? { portraitId } : {}),
           status: statuses.get(identity) ?? ("online" as const),
         };
       },
     );
-    return {
-      serverTime: this.now(),
-      players,
-      selfIndex,
-      events: structuredClone(this.events.map(({ value }) => value)),
-      announcement: this.announcement ? { ...this.announcement } : null,
-    };
+    if (JSON.stringify(this.playerRows) !== JSON.stringify(rows))
+      this.playersVersion++;
+    this.viewerIndex = index;
+    this.playerRows = rows;
   }
 
   sweep(): void {
@@ -308,11 +512,14 @@ export class ServerOverview {
     if (
       this.announcement?.deadlineAt != null &&
       this.announcement.deadlineAt <= now
-    )
+    ) {
       this.announcement = null;
+      this.noticeVersion++;
+    }
   }
 
   private push(event: ServerOverviewEvent, matchId?: string): void {
+    this.historyVersion++;
     this.events.unshift({
       value: { ...event, id: this.nextId++, at: this.now() },
       ...(matchId ? { matchId } : {}),

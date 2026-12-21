@@ -60,9 +60,23 @@ describe("beta access presentation", () => {
   it("displays one's queue position and an exit, without identities", () => {
     const markup = present({});
     expect(markup).toContain("20 von 20");
-    expect(markup).toContain("Dein Warteplatz: 1");
+    expect(markup).toContain("Platz 1");
+    expect(markup).toContain("Du bist als Nächstes dran.");
+    expect(present({ position: 2 })).toContain("Noch ein Spieler vor dir");
+    expect(present({ queuePosition: 4 })).toContain("Noch 3 Spieler vor dir");
     expect(markup).toContain("Warteliste verlassen");
     expect(markup).not.toContain("Angebot ablehnen");
+  });
+
+  it("only offers immediate entry for unreserved free slots", () => {
+    const outside = { state: "outside", used: 18, offered: 1 } as const;
+    expect(present(outside)).toContain("Ein Platz frei");
+    const full = present({ ...outside, offered: 2 });
+    expect(full).toContain("Alle Plätze belegt");
+    expect(full).toContain("Zur Warteliste");
+    expect(present({ ...outside, admissionOpen: false })).not.toContain(
+      "Ein Platz frei",
+    );
   });
 
   it("displays a live offer and disables the expired acceptance", () => {
@@ -76,7 +90,7 @@ describe("beta access presentation", () => {
     expect(near).toContain("1 Sekunde");
     expect(near).not.toContain("disabled");
     const expired = present(offered, { now: 91000 });
-    expect(expired).toContain('disabled="">Spielzugang betreten');
+    expect(expired).toMatch(/<button[^>]*disabled[^>]*>Platz annehmen/);
     expect(expired).toContain("Angebot ablehnen");
     expect(expired).not.toContain("opaque");
   });

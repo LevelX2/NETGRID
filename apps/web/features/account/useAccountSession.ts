@@ -166,13 +166,12 @@ export function useAccountSession() {
         setState((current) => ({
           ...current,
           busy: false,
-          error:
-            error instanceof AccountClientError &&
-            error.code === "login_name_unavailable"
-              ? t("loginTaken")
-              : error instanceof Error
-                ? error.message
-                : t("requestFailed"),
+          error: error instanceof AccountClientError
+            ? error.code === "login_name_unavailable" ? t("loginTaken")
+              : error.code === "display_name_unavailable" ? t("displayNameTaken")
+              : error.code === "display_name_invalid" ? t("displayNameRules")
+              : error.message
+            : error instanceof Error ? error.message : t("requestFailed"),
         }));
         return false;
       }

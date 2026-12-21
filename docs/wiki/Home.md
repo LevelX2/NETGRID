@@ -2,6 +2,8 @@
 
 NETGRID lets you play the classic Netrunner card game in a browser. As the Runner, break into data forts and steal agendas. As the Corp, protect your forts with ICE and advance agendas before the Runner finds them.
 
+Play on a **phone, tablet or desktop**. Use touch controls to arrange your cards, or move the game log and card preview to a second monitor. [See how the board adapts to your screen](Your-first-game.md#phones-tablets-and-desktops).
+
 **Received a game link?** Open it in your browser. If the server requires a sign-in, use your account for that server. Ask the host for an account invitation if you still need to register.
 
 **Playing solo?** [Set up NETGRID on your PC](Installation.md#one-windows-pc) and [play your first game](Your-first-game.md). To watch a game before taking a side, try [AI vs AI](AI-and-replays.md#watch-a-game).

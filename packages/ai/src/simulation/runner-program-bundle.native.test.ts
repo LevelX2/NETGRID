@@ -1,3 +1,4 @@
+import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import { afterEach, expect, it } from "vitest";
 import { buildEngineDeck } from "@netgrid/decks";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
@@ -211,3 +212,74 @@ it("assigns an unused defense install only to Development during the committed s
     ),
   ).toEqual([157, 287]);
 });
+
+it.each(["duplicate", "last legal MU"] as const)(
+  "does not revoke the exact restricted install for %s",
+  (variation) => {
+    const opening = play(25, 25, 30);
+    resetResidentPlanPortfolioMemory();
+    const template: AiDecisionInputWithDeckCapabilities = opening[0]!.input;
+    let state = opening[0]!.stateBefore;
+    const decide = () => {
+      const input = buildAiDecisionInput(state, "runner", {
+        difficulty: template.difficulty,
+        ownDeckSnapshot: template.ownDeckSnapshot!,
+      });
+      const decision = chooseAiAction(input);
+      const legalAction = input.legalActions.find(
+        (action) => action.actionId === decision.actionId,
+      )!;
+      return { input, decision, legalAction };
+    };
+    const entry = decide();
+    expect(entry.legalAction.type).toBe("play_event");
+    const executor = assertRoute(entry).leafExecutorInstanceId;
+    state = nativeStep(
+      state,
+      entry.legalAction,
+      entry.decision.selectedChoices,
+    );
+    const first = decide();
+    expect(first.legalAction.type).toBe("install_card");
+    state = nativeStep(
+      state,
+      first.legalAction,
+      first.decision.selectedChoices,
+    );
+    const target = opening[2]!.legalAction.source;
+    const targetCard = state.cardInstances[target]!;
+    const memoryCost =
+      planningCardFactsByDefinitionId(targetCard.definitionId)?.memoryCost ?? 0;
+    if (variation === "duplicate") {
+      const spare = state.runner.grip.find(
+        (id) =>
+          id !== target &&
+          state.cardInstances[id]?.definitionId === targetCard.definitionId,
+      )!;
+      expect(spare).toBeDefined();
+      state.runner.grip = state.runner.grip.filter((id) => id !== spare);
+      state.runner.rig.programs.push(spare);
+      state.runner.memoryUsed += memoryCost;
+      state.cardInstances[spare] = {
+        ...state.cardInstances[spare]!,
+        zone: { side: "runner", zone: "rig" },
+        faceup: true,
+        rezzed: true,
+      };
+    } else {
+      expect(memoryCost).toBeGreaterThan(0);
+      // Controlled current-position change after a feasible preflight.
+      state.runner.memoryLimit = state.runner.memoryUsed + memoryCost;
+    }
+    const next = decide();
+    expect(next.legalAction).toMatchObject({
+      type: "install_card",
+      source: target,
+    });
+    expect(assertRoute(next).leafExecutorInstanceId).toBe(executor);
+    state = nativeStep(state, next.legalAction, next.decision.selectedChoices);
+    const stop = decide();
+    expect(stop.legalAction.type).toBe("stop_restricted_action_sequence");
+    expect(assertRoute(stop).leafExecutorInstanceId).toBe(executor);
+  },
+);
