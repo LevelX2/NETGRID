@@ -711,7 +711,18 @@ export function runnerActionDispositions(
         runTargets,
         domain.developments,
       );
-    if (restrictedCapacityDisposition)
+    if (
+      restrictedCapacityDisposition &&
+      // Defense owns the hard last-click grip boundary; Development must not
+      // issue a second terminal classification for the same restricted grant.
+      !defenseSafetyDispositions.some(
+        (disposition) =>
+          disposition.actionId === candidate.actionId &&
+          disposition.ownerModuleId === "runner.defense_and_recovery" &&
+          disposition.evidenceCode ===
+            "runner_last_action_would_lose_next_corp_turn_hand_buffer",
+      )
+    )
       addDisposition(restrictedCapacityDisposition);
     if (
       !domain.defense.forgoUnsafeRunCapacity &&

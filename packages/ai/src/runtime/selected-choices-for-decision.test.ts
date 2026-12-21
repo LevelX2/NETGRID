@@ -1616,6 +1616,8 @@ describe("selectedChoicesForDecision", () => {
         choiceId: "scored_agenda_subtype_reveal_code_gate_7",
         kind: "select_cards",
         source: `scored_agenda.subtype_reveal:${sourceAgendaId}:code_gate:1:7`,
+        sourceCardInstanceId: sourceAgendaId,
+        sourceCardDefinitionId: 412,
         minSelections: 0,
         maxSelections: 2,
         options: [
@@ -1632,7 +1634,9 @@ describe("selectedChoicesForDecision", () => {
         ],
       },
       {
-        scoreArea: [visibleCard(sourceAgendaId, "agenda")],
+        scoreArea: [
+          { ...visibleCard(sourceAgendaId, "agenda"), definitionId: 412 },
+        ],
         servers: [
           {
             id: "r1",

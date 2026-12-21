@@ -1,3 +1,4 @@
+import { redirectRunAttack } from "./run-server-identities";
 import { openRunnerSelectedTrashChoice } from "./runner-selected-trash-subroutine";
 import { canRunOnFort } from "./run-destination-lock";
 import { finishCounterReserveEncounter } from "../../mechanics/ice-counter-reserve";
@@ -868,7 +869,7 @@ export function prepareClassicDeflectorRedirect(
     server.ice,
     (iceId) => state.cardInstances[iceId]?.rezzed === true,
   );
-  run.attackedServerId = server.id;
+  redirectRunAttack(run, server.id);
   delete run.postPassPayOrEndRun;
   delete run.corpPostPassIceReturnToHq;
   delete run.postPassCancellableFutureIceStrength;

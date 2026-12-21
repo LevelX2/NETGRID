@@ -9,7 +9,7 @@ import { corpEncounterAugmentationSignal } from "./encounter-augmentation";
 import { corpDefenseCandidateProjectsCardDraw } from "./defense-discovery-support";
 import {
   corpRootToHqPreparationSignal,
-  corpRootToHqRepairRejectionEvidence,
+  corpRootToHqRepairDisposition,
   isCorpRootToHqSource,
 } from "./root-to-hq-preparation";
 import {
@@ -728,6 +728,7 @@ function bindDefenseCandidates(
       signal.phase === "resolve_breaker_counter" ||
       signal.phase === "resolve_subroutine_mode" ||
       signal.phase === "resolve_paid_break_countertrace" ||
+      signal.phase === "resolve_aardvark_interception" ||
       signal.phase === "resolve_runner_bad_publicity" ||
       signal.phase === "resolve_ice_protection_or_recovery" ||
       signal.phase === "resolve_scored_ice_install" ||
@@ -2620,6 +2621,7 @@ function compareScoreProtectionInstallRoutes(
 
 export type CorpDefenseActionDisposition = {
   actionId: string;
+  classification?: "explicitly_nonproductive" | "assessment_unknown";
   evidenceCode: string;
 };
 
@@ -2710,16 +2712,16 @@ export function corpDefenseActionDispositions(
         context.input,
         context.domain,
       );
-      const evidenceCode = corpRootToHqRepairRejectionEvidence(
+      const disposition = corpRootToHqRepairDisposition(
         context.input,
         candidate,
         facts.scoreProjects,
         centralAllocation,
       );
-      if (evidenceCode) {
+      if (disposition) {
         byActionId.set(candidate.actionId, {
           actionId: candidate.actionId,
-          evidenceCode,
+          ...disposition,
         });
         continue;
       }

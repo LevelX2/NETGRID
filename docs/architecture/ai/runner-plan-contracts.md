@@ -7797,6 +7797,32 @@ Die Erhaltung eines Remote-Coverage-Bedarfs im exklusiven Engine-Zahlungsfenster
 
 Die exakte `prepare_coverage`-Aktion behält ihre Coverage-Bindung ebenfalls über das aktuelle Engine-Zahlungsfenster. Der bereits gewählte `:prepare:<requiredRole>`-Schritt und seine konkrete `preparationActionIds`-Mitgliedschaft müssen zusammenpassen; fremde Schritte, Phasen, Ziele oder Rootketten werden nicht erzeugt.
 
+Bei bereits zahlbarem Einkommen vor einer gebundenen Brecherinstallation
+gehört der wieder angebotene Event weiterhin zum ursprünglichen
+Coverage-Schritt, nicht einem neu entdeckten Wirtschaftsplan. Der exakte
+Engine-Zahlungsursprung, Event in der Hand, das noch vorhandene
+Brecherziel und die ursprüngliche Rollenbindung müssen übereinstimmen.
+Nur die Zustandsversion der gebundenen Fortsetzung wird weitergeführt;
+optionale, aktuell angebotene Zahlungshilfen bleiben getrennt bewertbar.
+
+Öffnet ein Economy-Supportkind für einen konkreten Zentral- oder Remote-Run
+oder einen gebundenen Entwicklungsschritt das Zahlungsfenster, darf eine separat gewählte Zahlungsquelle dessen
+residente Bindung nicht löschen. Erhalten wird nur das zuvor gewählte
+Economy-Kind unter dem noch vorhandenen ursprünglichen Fachplan: Bedarf,
+Zahlungsfenster, Action-ID und erster ausgewählter Funding-Schritt bleiben
+gebunden. Die Zahlungsquelle übernimmt nicht die Autorität für den
+ursprünglichen Zweck.
+
+
+
+Kann eine mehrfortige Run-Sequenz ihren nächsten Pflicht-Run nicht beginnen,
+gehört der ausschließlich von der Engine angebotene Sequenzabschluss zum
+Regelfenster. Der AI-Resolver darf nur die einzige aktuelle, kosten-,
+ziel- und choice-freie Aktion mit exakter Sequenzfehler-Kennung und der
+nativen Folgeschuld von einem Klick weiterreichen. Ein noch angebotener
+Sequenz-Run, eine gemischte Auswahl oder ein veraltetes Angebot wird dadurch
+nicht ersetzt. Nur die Engine beendet die Sequenz und verbucht die Schuld.
+
 Ein ausgewählter Run-Schritt darf sein genaues Eintrittskostenfenster auch
 über die öffentliche temporäre ICE-Intervention erreichen. Die lückenlose
 Runner-Bewegung und genau eine Corp-Choice müssen denselben Run, Server,
@@ -8143,8 +8169,12 @@ einem nicht aufgelösten Antwortfenster. Sie veröffentlicht weder verdeckte
 Folgekarten noch hypothetische Action-IDs. Ein Budget von 4096 nativen
 Übergängen begrenzt die Enumeration; bei Erschöpfung entsteht kein teilweise
 optimierter oder scheinbar vollständiger Preis. Enden sämtliche vollständigen
-Permutationen unmittelbar am selben unbekannten Root-Zugriff, ordnet
-der Runplan die sichtbaren F&E-Karten nach absteigenden Agendapunkten.
+Permutationen am selben unbekannten Root-Zugriff, ordnet der Runplan die
+sichtbaren F&E-Karten nach absteigenden Agendapunkten. Ein sichtbarer
+Root-Zugriff kann davor legale Trash-/Verzicht-Äste öffnen. Diese
+deterministischen Runnerchoices ändern die Einordnung nur dann nicht, wenn
+jeder Ast an einem unbekannten Zugriff endet, ohne behaupteten Ausgang und
+ohne eine dazwischenliegende Zufalls- oder Antwortgrenze.
 Bei Gleichstand bleibt die Reihenfolge der angebotenen Permutationen
 maßgeblich. Dieser Vergleich sagt weder Überleben noch einen bezahlbaren
 Diebstahl voraus. In allen übrigen Fällen ohne bewertbaren Ausgang

@@ -15,6 +15,7 @@ export {
   type CorpOptionalRezChoiceQuote,
   type CardToGripSearchFilter,
   type VisibleChoiceOption,
+  type CorpAardvarkInterceptionQuote,
   type CorpIceInstallChoiceQuote,
   type VisibleAgendaPurgeArchivesProtectionQuote,
   type ProgramInstallMemoryTarget,

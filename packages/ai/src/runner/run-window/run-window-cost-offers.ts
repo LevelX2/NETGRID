@@ -9,6 +9,10 @@ import type {
   EngineWindowResolution,
   PlanSchedulerContext,
 } from "../../plans/plan-scheduler";
+import {
+  isRunnerBreakerCoverageRole,
+  type RunnerCoverageGapSignal,
+} from "../../plans/runner-coverage-contracts";
 import type { RunnerPressureSignal } from "../../plans/runner-tactical-plan-contracts";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 
@@ -291,6 +295,73 @@ export function currentBoundRunnerEconomyPaymentContinuation(
     previous,
     "runner.economy",
   );
+}
+
+/** A cash event selected to fund an exact breaker cannot change owner
+ * merely because its optional cost-support window hides normal actions. */
+export function currentBoundRunnerCoveragePaymentPreparation(
+  input: AiDecisionInput,
+  previous: ResidentPlanPortfolio | undefined,
+): RunnerCoverageGapSignal | undefined {
+  const action = currentBoundRunnerMainPaymentContinuation(
+    input,
+    previous,
+    "runner.rig_and_coverage",
+  );
+  const pending = previous?.pendingRunnerCostPenaltySupportOrigin;
+  const executor = previous?.instances.find(
+    (entry) => entry.instanceId === pending?.executorInstanceId,
+  );
+  const state = executor?.moduleState as
+    | { kind?: string; phase?: string; gap?: RunnerCoverageGapSignal }
+    | undefined;
+  const gap = state?.gap;
+  const funding = gap?.preInstallIncome;
+  if (
+    action?.type !== "play_event" ||
+    action.payload?.effectKind !== "gain_credits" ||
+    !pending ||
+    pending.rootPlanInstanceId !== pending.executorInstanceId ||
+    state?.kind !== "coverage" ||
+    state.phase !== "prepare_coverage" ||
+    !gap ||
+    !isRunnerBreakerCoverageRole(gap.requiredRole) ||
+    gap.requesterPlanInstanceId !== undefined ||
+    !gap.preparationActionIds?.includes(action.actionId) ||
+    pending.sourceStepId !==
+      `${pending.executorInstanceId}:prepare:${gap.requiredRole}` ||
+    !funding ||
+    funding.actionId !== action.actionId ||
+    funding.sourceCardInstanceId !== action.source ||
+    !Number.isSafeInteger(funding.netLiquidCreditGain) ||
+    funding.netLiquidCreditGain <= 0 ||
+    (funding.stateVersion !== pending.selectedAtStateVersion &&
+      (pending.windowId === undefined ||
+        funding.stateVersion !== previous?.stateVersion)) ||
+    !input.playerView.own.gripOrHq.some(
+      (card) =>
+        card.known &&
+        card.instanceId === funding.sourceCardInstanceId &&
+        card.type === "event",
+    ) ||
+    !input.playerView.own.gripOrHq.some(
+      (card) =>
+        card.known &&
+        card.instanceId === funding.targetCardInstanceId &&
+        card.definitionId === funding.targetDefinitionId &&
+        card.definitionId === gap.handAnswerDefinitionId &&
+        card.type === "program",
+    )
+  )
+    return;
+  return {
+    ...gap,
+    preparationActionIds: [action.actionId],
+    preInstallIncome: {
+      ...funding,
+      stateVersion: input.playerView.stateVersion,
+    },
+  };
 }
 
 export function currentBoundRunnerCoveragePaymentInstall(
