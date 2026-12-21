@@ -265,7 +265,7 @@
         "de": "Heulsuse",
         "fr": "Pleurnichard"
       },
-      "printedSpecSHA256": "3e930c8350df4ea0be05819770f6bb8d3ae8d229376ca2e990275d02c23d1006",
+      "printedSpecSHA256": "d08a1f0b3744f846294014a2425c1c1ce9e6477cd1bb4d71a2de30d666458146",
       "rulesTextSHA256": "1b9278f47a64ad8ca174a66a41aa81466d3206a8a447ecb36da6c635fab8766f",
       "subtypes": [
         "ambush"
@@ -300,8 +300,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_354_crybaby-fr-86751fdfef20abd8.webp",
-        "sha256": "86751fdfef20abd8c16ad6dcfa1e86420d8cf02106e9f15d824ad9297e134b2c"
+        "file": "generated-corporation-upgrades/onr_v1_354_crybaby-fr-cefd1f9c85174fc6.webp",
+        "sha256": "cefd1f9c85174fc6a65f0f90c8fc45d17217d38cb68bcaa29f8c6a3a62425d89"
       }
     },
     {

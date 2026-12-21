@@ -105,7 +105,7 @@
       "printingId": "onr_v1_078_arasaka-owns-you",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "078",
-      "printedSpecSHA256": "ac014495e10e9018faa13b780d64248204cf6f6fb4c43c838273f4a8271bdd84",
+      "printedSpecSHA256": "4c09ad77c0ca713aafcabc58f646b6ee03f75d113ec1fdb5d1882355e2a1c99d",
       "title": {
         "de": "Arasaka besitzt dich",
         "en": "Arasaka Owns You",
@@ -140,8 +140,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-preps/onr_v1_078_arasaka-owns-you-fr-d708e9dbde3c5dfe.webp",
-        "sha256": "d708e9dbde3c5dfe48ace5865e539402dde8e68df32c46de7b9a895ed9e71e31"
+        "file": "generated-runner-preps/onr_v1_078_arasaka-owns-you-fr-e924b0ef14f1bf21.webp",
+        "sha256": "e924b0ef14f1bf212ea073ca89c5df8c6abf7a795507ebfe13510938199f9327"
       }
     },
     {
