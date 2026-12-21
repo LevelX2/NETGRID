@@ -1,5 +1,10 @@
 import type { ApiJoinMatchResponse as JoinMatchResponse } from "@netgrid/shared";
 import { postJson, bootstrap } from "../../lib/client-api";
+import {
+  loadAccountActiveMatches,
+  rejoinAccountMatch,
+} from "../account/account-client";
+import type { MatchEntryRequests } from "./match-entry-request";
 import { readLocalStorage } from "../../lib/local-storage";
 import { DISPLAY_NAME_STORAGE_KEY } from "../../lib/storage-keys";
 import {
@@ -29,6 +34,7 @@ export function matchRecovery({
   setJoinToken,
   setDisplayName,
   reconnectInFlightRef,
+  accountRecovery,
 }: {
   feedback: MatchFeedback;
   transitions: MatchTransitions;
@@ -45,6 +51,7 @@ export function matchRecovery({
   setJoinToken: (token: string) => void;
   setDisplayName: (name: string) => void;
   reconnectInFlightRef: { current: boolean };
+  accountRecovery?: { requests: MatchEntryRequests; displayName: string };
 }) {
   const { noticeT, setNotice, localizedUserError } = feedback;
   const { setSession, showView, sessionState, storage } = transitions;
@@ -146,6 +153,41 @@ export function matchRecovery({
   };
 
   async function restore(stored: SessionInfo, source: "startup" | "recent") {
+    if (accountRecovery) {
+      const { requests, displayName } = accountRecovery;
+      const binding = requests.capture();
+      const request = requests.begin(
+        { kind: "rejoin", matchId: stored.matchId },
+        binding,
+      );
+      if (!request) return;
+      try {
+        const owned = await loadAccountActiveMatches();
+        if (!request.isCurrent()) return;
+        if (!owned.matches.some((match) => match.matchId === stored.matchId)) {
+          setRecentSession(null);
+          setRecoveryTabSelected(false);
+          return;
+        }
+        const joined = await rejoinAccountMatch({
+          matchId: stored.matchId,
+          csrfToken: binding.account.csrfToken,
+        });
+        if (!request.isCurrent()) return;
+        if (joined.error) {
+          setNotice(localizedUserError(joined.error));
+          return;
+        }
+        transitions.openJoined(joined, displayName);
+        setRecoveryTabSelected(true);
+        reconnectSocket();
+      } catch {
+        if (request.isCurrent()) setNotice(noticeT("recentGamesLoadFailed"));
+      } finally {
+        request.finish();
+      }
+      return;
+    }
     const binding = setSession(stored);
     let view: MatchView | null;
     try {

@@ -353,7 +353,10 @@ export default function Page() {
         href={shellImages.world}
         fetchPriority="high"
       />
-      <GamePage accountSession={accountSession} />
+      <GamePage
+        key={accountSession.account?.accountId ?? "guest"}
+        accountSession={accountSession}
+      />
     </ProfilePreferences>
   );
 }
@@ -2244,6 +2247,14 @@ function GamePage({
     setDisplayName: (name) =>
       setDisplayName(accountSession.account?.displayName ?? name),
     reconnectInFlightRef,
+    ...(accountSession.account
+      ? {
+          accountRecovery: {
+            requests: matchEntryRequests,
+            displayName: accountSession.account.displayName,
+          },
+        }
+      : {}),
   });
   const {
     startNextSeriesGame,
@@ -2739,7 +2750,7 @@ function GamePage({
 
   const badge = sessionStatus(
     Boolean(accountSession.account),
-    Boolean(session),
+    Boolean(session && (payload || lobby)),
     connection,
     serverUnavailable,
   );

@@ -634,7 +634,11 @@ select {
   border-color: #426d49;
 }
 
-.connection.interrupted,
+.connection.interrupted {
+  color: var(--credit);
+  border-color: #6b5d31;
+}
+
 .connection.connecting {
   color: var(--agenda);
   border-color: #6b5d31;

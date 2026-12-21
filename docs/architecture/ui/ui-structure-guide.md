@@ -17,6 +17,22 @@ Die Hauptseite wählt zwischen Start und laufender Partie. Beide Ansichten
 verwenden dieselben Einstellungen für Kartenbilder, Größe und Tooltips.
 Die Spieleruhr erhält nur bei einer aktiven Spieleransicht ihre Partiedaten.
 
+Die Kopfzeile zeigt die Kontoanmeldung unabhängig von lokal gespeicherten
+Partien. Erst eine bestätigte Lobby- oder Spieleransicht trägt einen
+Spielverbindungsstatus. Eine unterbrochene Partie wird ausdrücklich als
+solche und gelb-orange angezeigt; die vorhandene Wiederverbindung bleibt
+erreichbar. Die Buildnummer erscheint einmal. „Geschlossene Beta“ bezeichnet
+den eingeschränkten Serverzugang und ist kein automatisch ermittelter
+Veröffentlichungskanal.
+
+Beim Kontowechsel wird die Spieloberfläche für das neue Konto aufgebaut.
+Eine gespeicherte Partie wird bei angemeldeten Konten erst gegen die
+serverseitige Liste eigener Partien geprüft und anschließend über den
+kontogebundenen Wiederbeitritt geöffnet. Anzeigename und Sitzungsdaten stammen
+aus diesem aktuellen Kontext. Fremde gespeicherte Partien werden nicht geöffnet
+oder gelöscht. Verspätete Antworten eines vorherigen Kontos werden verworfen.
+Gäste behalten den tokengebundenen Wiederverbindungsweg.
+
 - `features/app-shell/StartScreen.tsx` zeigt Kopfzeile, Navigation und den gewählten Arbeitsbereich. Eine wartende Lobby sperrt nur die Einrichtung einer weiteren Partie im selben Tab. Die anderen Tabs bleiben erreichbar. Beim Wechsel dorthin klappt die Lobby zur Statuszeile zusammen. Sie zeigt Wartezeit und Format, nach dem Beitritt den Namen des Gegenübers. Der Wechsel zurück zu „Spiel“ öffnet die Lobby. Die Bereitschaft beider Seiten bleibt erforderlich. Countdown und Endzustand werden immer aufgeklappt angezeigt.
 - Bei Mensch gegen Mensch wählt der Host vor dem Erstellen den Zugang. Öffentliche Partien und Partien mit vierstelliger PIN stehen in der Spieleliste. Die PIN schützt den Beitritt auch bei direkter Anfrage. Zuschauen und Replay bleiben öffentlich. Private Partien erscheinen in keiner öffentlichen Liste und setzen einen gültigen Einladungslink voraus. Die Kontoanforderung des Betriebsprofils bleibt bestehen.
 - Solange der zweite Platz einer privaten Lobby frei ist, kann der Gastgeber den Einladungslink kopieren. Fehlt der Link etwa nach der Rückkehr über „Meine Spiele“, erscheint „Neuen Einladungslink erstellen“ mit einem Hinweis auf die Ungültigkeit des bisherigen Links. Erst der Klick ersetzt die Einladung. Der neue Link bleibt beim Wechsel zwischen den Reitern in der offenen Lobby verfügbar.
