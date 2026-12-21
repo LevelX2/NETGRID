@@ -1606,6 +1606,14 @@ und hält bis dahin die automatische KI-Fortsetzung an.
 
 ## Zentrierung der Ansichten
 
+In der Startnavigation steht „Spiele“ vor „Spiel“. Nach der Anmeldung und
+beim Öffnen mit bestehendem Konto erscheint die Spieleliste mit offenen
+Partien zuerst. Gäste starten bei „Spiel“. Direkte Beitritte, die
+Wiederaufnahme einer Partie und das KI-Training aus der Lobby haben Vorrang.
+Mit Porträt nutzt die Leiste auf dem Desktop bis zu 1100 Pixel Breite.
+Bis 940 Pixel bleiben Porträt und Profilbeschriftung sichtbar, der Name
+bleibt als Tooltip und für Screenreader verfügbar.
+
 Startnavigation, Hinweise und die äußeren Panels der Startseite bleiben
 horizontal zentriert. Die zusätzlichen Workspaces einer laufenden Partie
 zentrieren ihre Panels innerhalb der verfügbaren Breite. Spielbrett und Replay

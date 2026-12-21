@@ -52,6 +52,7 @@ test("Eine ungültige Account-Setauswahl gelangt nicht in den Seitenzustand", as
     });
   });
   await page.goto(BASE_URL);
+  await page.getByRole("button", { name: "Spiel", exact: true }).click();
   await expect(
     page.getByRole("alert").filter({ hasText: de.Notices.preferencesLoadFailed }),
   ).toBeVisible({ timeout: 45_000 });

@@ -17,7 +17,9 @@ Sprachwahl des Webclients.
 ## Aufbau und Bedienung
 
 Startseite und laufende Partie teilen sich `OptionsPanel`. Die Oberflächensprache
-ist im Kopf erreichbar. Dort steht, wo Änderungen automatisch gespeichert werden.
+und das [GitHub-Wiki](https://github.com/LevelX2/NETGRID/wiki) sind im Kopf
+erreichbar. Das Wiki öffnet sich in einem neuen Tab. Der Kopf zeigt außerdem,
+wo Änderungen automatisch gespeichert werden.
 Schließen und Tabwechsel erfordern keine Übernahme und verwerfen keine Änderungen.
 Lokale Änderungen gelten direkt, Profiländerungen nach Bestätigung durch den Server.
 Die gezielten Rücksetzungen betreffen nur die Hinweisposition oder die Lautstärken.

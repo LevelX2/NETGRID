@@ -71,7 +71,7 @@
   }
 
   .optionsPanel > .catalogHeader > .optionsHeaderLocaleSelect {
-    flex-basis: 100%;
+    flex-shrink: 0;
   }
 
   .optionsDialogHeader {
