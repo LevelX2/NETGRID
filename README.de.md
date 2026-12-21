@@ -6,11 +6,23 @@ Als Runner greifst du Datenforts an. Als Korp entscheidest du, welche davon du m
 
 **V1.0 · Private Vorabversion** · Bis zum Release sind nur noch Fehlerkorrekturen geplant.
 
-[Windows und LAN](docs/runbooks/windows-release-output.md) · [Privater Linux-Server](docs/runbooks/linux-release-output.md) · [Lokaler Start aus dem Quellcode](#lokaler-start)
+[Welche Version passt zu mir?](#welche-version-passt-zu-mir) · [Lokaler Start aus dem Quellcode](#lokaler-start)
 
 ![Run auf F&E in Zug 12. Der Runner setzt den Eisbrecher „Wurm“ gegen das ICE „Verstärkter Wall“ ein. Rechts stehen die Kartenvorschau und die Spielchronik.](docs/screenshots/de-runner.jpg)
 
 Spiele lokal als Gast oder lade andere auf deinen privaten Server ein. Die Daten bleiben unter deiner Kontrolle. Speicher- und Replayformate können sich zwischen Versionen ändern.
+
+## Welche Version passt zu mir?
+
+Alle Varianten verwenden dieselben Spielregeln und laufen im Browser. Wenn dich jemand zu einer Partie eingeladen hat, öffne einfach den Link. Nur der Gastgeber muss NETGRID installieren.
+
+| Ich möchte … | Passende Variante | So funktioniert es |
+| --- | --- | --- |
+| auf meinem PC spielen, etwa gegen die KI | [Windows 11 x64 · Lokal](docs/runbooks/windows-release-output.md#geführtes-setup) | Das Setup bringt die Laufzeitumgebung mit. Standardmäßig ist das Spiel nur auf diesem PC erreichbar. |
+| mit anderen im Heimnetz spielen | [Windows 11 x64 · LAN](docs/runbooks/windows-release-output.md#geführtes-setup) | Aktiviere im selben Setup den LAN-Zugriff. Die anderen öffnen die Adresse deines PCs im Browser, solange NETGRID dort läuft. |
+| eine Spielrunde über mehrere Netzwerke hinweg organisieren | [Privater Linux-Webserver](docs/runbooks/linux-release-output.md) | Der Administrator verwaltet die Zugänge und kann per E-Mail einladen. Alle spielen über die HTTPS-Adresse des Servers. |
+
+Für die Entwicklung kannst du [NETGRID aus dem Quellcode starten](#lokaler-start). Jede Installation verwaltet ihre eigenen Konten, Decks und Spielverläufe.
 
 ## Highlights
 

@@ -6,11 +6,23 @@ En tant que Runner, infiltrez les forts de données. À la tête de la Corp, cho
 
 **V1.0 · Préversion privée** · Seules des corrections de bugs sont prévues avant la sortie.
 
-[Windows et réseau local](docs/runbooks/windows-release-output.md) · [Serveur Linux privé](docs/runbooks/linux-release-output.md) · [Démarrage à partir des sources](#démarrage-local)
+[Quelle version choisir ?](#choisir-sa-version) · [Démarrage à partir des sources](#démarrage-local)
 
 ![Au tour 12, le Runner utilise Ver contre Mur renforcé lors d’un piratage de R&D. L’aperçu de la carte et le journal de partie figurent à droite.](docs/screenshots/fr-runner.jpg)
 
 Jouez en local en tant qu’invité ou invitez d’autres joueurs sur votre serveur privé. Vous gardez le contrôle de vos données. Les formats de stockage et de replay peuvent évoluer d’une version à l’autre.
+
+## Choisir sa version
+
+Toutes les versions utilisent les mêmes règles et se jouent dans un navigateur. Si vous avez reçu une invitation à une partie, ouvrez le lien. Seule la personne qui héberge la partie doit installer NETGRID.
+
+| Je souhaite… | Version conseillée | Fonctionnement |
+| --- | --- | --- |
+| jouer sur mon PC, par exemple contre l’IA | [Windows 11 x64 · Mode local](docs/runbooks/windows-release-output.md#geführtes-setup) | Le programme d’installation inclut l’environnement d’exécution. Par défaut, seul ce PC peut accéder au jeu. |
+| jouer à plusieurs sur mon réseau domestique | [Windows 11 x64 · Réseau local](docs/runbooks/windows-release-output.md#geführtes-setup) | Activez l’accès réseau dans le même programme d’installation. Les autres joueurs ouvrent l’adresse de votre PC dans leur navigateur tant que NETGRID y fonctionne. |
+| réunir un groupe sur plusieurs réseaux | [Serveur Linux privé](docs/runbooks/linux-release-output.md) | Un administrateur gère les accès et peut envoyer des invitations par e-mail. Les joueurs se connectent à l’adresse HTTPS du serveur. |
+
+Pour le développement, [démarrez NETGRID à partir des sources](#démarrage-local). Chaque installation conserve ses propres comptes, decks et historiques de parties.
 
 ## Points forts
 
