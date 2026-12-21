@@ -507,6 +507,22 @@ auf genau diese Karte mindert nur ihren Entwicklungswert. Die bisherige
 Gesamtexposition, die Wertungsreserve am letzten Klick und die Bedingungen
 für einen Wechsel bleiben bestehen.
 
+#### Einbau am letzten Klick
+
+Nur mit dem zusätzlichen Schalter `contestedInstall: true` darf der
+[letzte freie Klick](corp-decision-diagnostics.md#offener-einbau-am-letzten-klick)
+ein ungeschütztes Fort dem Halten vorziehen. Der Wertungsplan prüft
+eine wegen erhöhter Exposition zurückgestellte Aktion getrennt mit
+aktuellem Projekt, Ort und Zustandsversion. Der Scheduler behält die
+Vorgabe, bis eine zusätzliche Linie den Vergleich gewinnt. Die Meta-Ebene
+nutzt die Schutzvorgabe des jeweiligen Angebots. Die fehlende Deckung
+bleibt als `protected: false` sichtbar. Die Wertungsreserve, Sperren
+gegen unmittelbaren Spielverlust und die Obergrenze erreichbarer Punkte
+bleiben bindend. Eine höhere bedingte Punktexposition muss durch den
+bereits berechneten Mehrwert der früheren Wertung gedeckt sein.
+Pflichten und laufende Bindungen bleiben vorrangig. Die zusätzliche
+Prüfung gilt weder im regulären Spiel noch in vorgelagerten Prognosen.
+
 #### Auswahl von ICE und Wertungsfort
 
 Die [Verteidigung](../../../packages/ai/src/corp/defense/defense-plan-module.ts)

@@ -95,6 +95,7 @@ export type CorpScoreProjectSignal = {
     | "corp_same_turn_score_consumes_funded_defense_reserve"
     | "corp_funded_protected_score_install"
     | "corp_comparable_contested_score_window"
+    | "corp_contested_install_trial"
     | "corp_agenda_safekeeping"
     | "corp_agenda_safekeeping_holds"
     | "corp_shorter_terminal_score_route_dominates"

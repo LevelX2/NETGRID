@@ -33,7 +33,8 @@ export function corpScoreHasCurrentContestedInstallAdmission(
     comparison.stateVersion === input.playerView.stateVersion &&
     project.actionIds?.includes(comparison.actionId) === true &&
     (comparison.disposition !== "increases_access_exposure" ||
-      project.routeAssessment === "corp_uncontested_decoy_bluff")
+      project.routeAssessment === "corp_uncontested_decoy_bluff" ||
+      project.routeAssessment === "corp_contested_install_trial")
   );
 }
 

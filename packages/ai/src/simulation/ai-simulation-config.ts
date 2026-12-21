@@ -73,6 +73,8 @@ export type AiSimulationConfig = {
         developmentDiscount?: number;
         /** Compare an offered installation with retaining that agenda. */
         hqHold?: true;
+        /** Include otherwise deferred last-click score offers in this comparison. */
+        contestedInstall?: true;
       };
   /** Reviewed hypotheses for the private offer observation only. */
   corpStrategyAdvice?: import("./corp-offer-deck").CorpReviewedDeckAdvice;

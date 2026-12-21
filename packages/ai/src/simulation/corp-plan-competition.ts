@@ -17,7 +17,7 @@ import {
   type CorpPositionOutlook,
 } from "../plans/corp-position-search";
 import { protectedInTime } from "./corp-agenda-last-click";
-import type { Components } from "./corp-draw-linear";
+import { rankCorpPlans, type Hold, type Price } from "./corp-plan-ranking";
 import {
   assessDrawWindow,
   remainingAgendaInHq,
@@ -35,71 +35,12 @@ import {
   priceHeldAgenda,
 } from "./corp-linear-comparison";
 
-type Hold = ReturnType<typeof priceHeldAgenda>["hold"] & { counted: boolean };
+export { rankCorpPlans } from "./corp-plan-ranking";
+
 type Entry = ReturnType<typeof describeStrategyLine>;
-type Price = {
-  index: number;
-  components: Components;
-  total: number;
-  attack: { maximum: number; exposure: number; terminal: boolean };
-  protected?: boolean;
-  hold?: Hold;
-  development?: ReturnType<typeof priceDevelopment>["development"];
-  endings?: {
-    path: string[];
-    total: number;
-    hold?: Hold;
-    development?: ReturnType<typeof priceDevelopment>["development"];
-  }[];
-};
 
 function open(reason: string) {
   return { reason, rows: null, leaders: [] };
-}
-
-// Rank anonymous slots only. A recommendation needs one strict winner and
-// may not expose more points than the already executable reference.
-export function rankCorpPlans(rows: Price[], reference: number) {
-  const prior = rows.find((row) => row.index === reference);
-  if (
-    !prior ||
-    rows.length < 2 ||
-    rows.some(
-      (r, i) =>
-        !Number.isSafeInteger(r.index) ||
-        r.index < 0 ||
-        (i > 0 && r.index <= rows[i - 1]!.index) ||
-        !Number.isFinite(r.total) ||
-        !Number.isFinite(r.attack.exposure) ||
-        !Number.isFinite(r.attack.maximum),
-    )
-  )
-    throw Error("corp_competition:invalid_prices");
-  const values = rows.map((r) => r.total);
-  const best = Math.max(...values);
-  const leaders = rows
-    .filter((r) => best - r.total <= 1e-9)
-    .map((r) => r.index);
-  const winner = rows.find((row) => row.index === leaders[0])!;
-  const before = prior.attack,
-    after = winner.attack;
-  const reason =
-    leaders.length !== 1
-      ? "tie"
-      : winner === prior
-        ? "reference"
-        : winner.protected === false
-          ? "unfunded"
-          : after.maximum > before.maximum ||
-              after.exposure > before.exposure ||
-              (after.terminal && !before.terminal)
-            ? "increased_risk"
-            : "change";
-  return {
-    reason,
-    rows,
-    leaders,
-  };
 }
 
 // A single HQ project must carry the very same reserve on every path.
@@ -110,10 +51,12 @@ function finalClick(
   roots: ReadonlyMap<string, CorpTurnStep>,
   reference: number,
   slots: number[],
+  sourceFor: (entry: Entry) => CorpStrategySources,
   discount?: number,
   hqHold = false,
+  contestedInstall = false,
 ) {
-  const { input, domain } = s;
+  const { input } = s;
   const view = input.playerView;
   const moves = entries.map(
     (e) => input.legalActions.find((a) => a.actionId === e.binding.action)!,
@@ -142,10 +85,11 @@ function finalClick(
       return open("other_effect");
     }
     const e = entries[i]!;
-    const head = s.offers.find(
+    const source = sourceFor(e);
+    const head = source.offers.find(
       (o) => o.head.candidateId === e.binding.candidate,
     )?.head;
-    const project = domain.scoreProjects.find(
+    const project = source.domain.scoreProjects.find(
       (p) =>
         p.projectId === head?.rootPlanDedupeKey &&
         p.phase === "install_agenda" &&
@@ -162,7 +106,8 @@ function finalClick(
     if (
       e.option.role !== "score" ||
       e.option.provider !== "score" ||
-      !project?.protectionNeed ||
+      !project?.feasible ||
+      !project.protectionNeed ||
       project.protectionNeed.targetServerId !== project.serverId
     )
       return open("missing_protection_contract");
@@ -184,6 +129,7 @@ function finalClick(
     reference,
     discount,
     hqHold,
+    contestedInstall,
   );
 }
 
@@ -199,6 +145,7 @@ export function compareFinalAgendaPlans(
   reference: number,
   discount?: number,
   hqHold = false,
+  contestedInstall = false,
 ) {
   const delay = hqHold
     ? scoreDelayOnInstall(held.input, held.agenda)
@@ -280,6 +227,23 @@ export function compareFinalAgendaPlans(
       components.potential = adjusted.potential;
       development = adjusted.development;
     }
+    const contested =
+      contestedInstall &&
+      hqHold &&
+      fort &&
+      secured === false &&
+      fort.scoring.status === "known"
+        ? {
+            next: price.kind === "next" || price.kind === "win_next",
+            funded:
+              price.balance >= 0 &&
+              fort.scoring.cashAfterRez >= fort.scoring.reserve &&
+              (fort.scoring.shortBy === null || fort.scoring.shortBy === 0),
+            theftWins:
+              end.view.opponent.agendaPoints + fort.points >=
+              end.view.agendaPointsToWin,
+          }
+        : undefined;
     rows.push({
       index,
       total: Object.values(components).reduce((a, b) => a + b, 0),
@@ -288,6 +252,7 @@ export function compareFinalAgendaPlans(
       ...(hold ? { hold } : {}),
       attack: price.attack,
       ...(secured === undefined ? {} : { protected: secured }),
+      ...(contested ? { contested } : {}),
     });
   }
   return { ...rankCorpPlans(rows, reference), reserve };
@@ -300,6 +265,7 @@ export function preparePlanCompetition(
   planCheck: PlanCheck,
   discount?: number,
   hqHold = false,
+  contestedInstall = false,
 ) {
   const roots = new Map<string, CorpTurnStep>();
   const windows: HoldWindows | undefined = hqHold ? new WeakMap() : undefined;
@@ -313,6 +279,7 @@ export function preparePlanCompetition(
     },
   };
   return {
+    ...(contestedInstall ? { contestedInstall: true as const } : {}),
     forecast,
     goalPressure: true as const,
     incomeActions: true as const,
@@ -323,6 +290,7 @@ export function preparePlanCompetition(
       facts: CorpStrategicInput,
       reference: number,
       outlooks: CorpPositionOutlook[] | undefined,
+      sourceFor: (entry: Entry) => CorpStrategySources,
     ) {
       const v = s.input.playerView;
       if (
@@ -365,8 +333,10 @@ export function preparePlanCompetition(
         roots,
         reference,
         slots,
+        sourceFor,
         discount,
         hqHold,
+        contestedInstall,
       );
       if (final) return { receipt: { basis: "agenda", hidden, ...final } };
       // Compare all measured continuations already admitted for each start.

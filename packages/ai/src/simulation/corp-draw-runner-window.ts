@@ -232,6 +232,7 @@ export function assessDrawWindow(
   const base = {
     status: "reached" as const,
     fort: site.id,
+    points,
     linear: priceDrawPosition(
       current,
       site.id,

@@ -114,6 +114,7 @@ import { resolvePlanBoundCorpDelayedSuccessChoice } from "../corp/defense/defens
 import { runnerContext } from "./plan-first/runner";
 import { corpContext, withStrategicDefense } from "./plan-first/corp";
 import { strategicDefenseInvestments } from "../corp/defense/defense-plan-module";
+import { contestedInstallCandidates } from "../corp/score/score-discovery";
 import {
   type TurnPlannerCutoverResult,
   resolvePreparedTurnPlannerCutover,
@@ -405,7 +406,7 @@ export function choosePlanFirstLiveAction(
                 undefined,
                 undefined,
                 true,
-                server,
+                { alternativeSite: server },
               );
               if (
                 (alternate.domain as CorpPlanDomain).remoteProjects.some(
@@ -418,8 +419,8 @@ export function choosePlanFirstLiveAction(
             }
           }
           const review = options.corpStrategyRequest?.plan?.installation;
-          return contexts.flatMap(({ base, strategy }) => {
-            return strategicDefenseInvestments(
+          const frames = contexts.flatMap(({ base, strategy }) =>
+            strategicDefenseInvestments(
               base,
               base !== context,
               review,
@@ -428,8 +429,60 @@ export function choosePlanFirstLiveAction(
                 : options.corpStrategyRequest?.earlyDefense
                   ? "opening"
                   : undefined,
-            ).flatMap(({ defenseId, actionId, layer }) => {
-              const variant = withStrategicDefense(base, defenseId, layer);
+            ).map(({ defenseId, actionId, layer }) => ({
+              variant: withStrategicDefense(base, defenseId, layer),
+              actionId,
+              strategy,
+              alternativeSite: base !== context,
+              scoreVariant: false,
+            })),
+          );
+          // Keep the incumbent portfolio intact. Each extra action has to
+          // qualify again with its own owner, scheduler and native binding.
+          const request = options.corpStrategyRequest;
+          if (request?.contestedInstall && request.compete) {
+            for (const { actionId, projectId } of contestedInstallCandidates(
+              input,
+              domain.scoreProjects,
+            )) {
+              const strategy = {};
+              const variant = corpContext(
+                input,
+                candidates,
+                previous,
+                dependencies.discardKeepScore,
+                strategy,
+                undefined,
+                undefined,
+                false,
+                { contestedAction: actionId },
+              );
+              if (
+                (variant.domain as CorpPlanDomain).scoreProjects.some(
+                  (p) =>
+                    p.projectId === projectId &&
+                    p.feasible &&
+                    p.routeAssessment === "corp_contested_install_trial" &&
+                    p.actionIds?.includes(actionId),
+                )
+              )
+                frames.push({
+                  variant,
+                  actionId,
+                  strategy,
+                  alternativeSite: false,
+                  scoreVariant: true,
+                });
+            }
+          }
+          return frames.map(
+            ({
+              variant,
+              strategy,
+              actionId,
+              alternativeSite,
+              scoreVariant,
+            }) => {
               const scheduled = runPlanScheduler({
                 context: variant,
                 registry,
@@ -446,17 +499,16 @@ export function choosePlanFirstLiveAction(
                   portfolio: scheduled.portfolio,
                 }),
               });
-              return [
-                {
-                  context: variant,
-                  runtimeResult: scheduled,
-                  actionId,
-                  strategy,
-                  alternativeSite: base !== context,
-                },
-              ];
-            });
-          });
+              return {
+                context: variant,
+                runtimeResult: scheduled,
+                actionId,
+                strategy,
+                alternativeSite,
+                ...(scoreVariant ? { scoreVariant: true as const } : {}),
+              };
+            },
+          );
         },
         ...(options.corpStrategyRequest
           ? { strategyRequest: options.corpStrategyRequest }

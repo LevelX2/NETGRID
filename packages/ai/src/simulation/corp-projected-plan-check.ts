@@ -190,7 +190,7 @@ export function projectedPlanCheck(
           undefined,
           undefined,
           true,
-          site,
+          { alternativeSite: site },
         );
         if (
           (alt.domain as CorpPlanDomain).remoteProjects.some(

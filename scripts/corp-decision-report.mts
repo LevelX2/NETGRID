@@ -48,6 +48,12 @@ const agendaAt = readIndex("--agenda-after-ice-at");
 const discount = readIndex("--development-discount");
 const hqHold = args.includes("--hq-hold");
 if (hqHold) args.splice(args.indexOf("--hq-hold"), 1);
+const contestedInstall = args.includes("--contested-install");
+if (contestedInstall) args.splice(args.indexOf("--contested-install"), 1);
+assert(
+  !contestedInstall || hqHold,
+  "corp_report:contested_install_requires_hq_hold",
+);
 assert(
   fixedAt === undefined || endingsAt === undefined,
   "corp_report:multiple_linear_modes",
@@ -91,7 +97,7 @@ assert(
     (measuredAt === undefined || (!standard && !fundingPurposes)) &&
     (linearAt === undefined ||
       (!standard && !fundingPurposes && measuredAt === undefined)),
-  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz | dev01 (--first-click or --draw-funding or --ice-destination or --plan-competition)> [actions] [--standard | --first-click | --draw-funding | --ice-destination | --plan-competition [--development-discount 0..100 [--hq-hold]] | --funding-purposes | --funded-installations | --measured-at index | --linear-at index | --linear-search-at index | --agenda-after-ice-at index] [--hand-at index] [--development-at index]",
+  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz | dev01 (--first-click or --draw-funding or --ice-destination or --plan-competition)> [actions] [--standard | --first-click | --draw-funding | --ice-destination | --plan-competition [--development-discount 0..100 [--hq-hold [--contested-install]]] | --funding-purposes | --funded-installations | --measured-at index | --linear-at index | --linear-search-at index | --agenda-after-ice-at index] [--hand-at index] [--development-at index]",
 );
 async function readSource(path: string) {
   if ((firstClick || orderTrial) && path === "dev01") {
@@ -177,12 +183,56 @@ function observeHqTurns() {
     ended: boolean;
   }[] = [];
   const installs = new Map<number, Map<string, string>>();
+  // Private, post-application observation only. A copy is identified in
+  // the report by the index of its actual installation, never a card id.
+  const tracked = new Map<string, number | null>();
+  const agendaChanges: {
+    index: number;
+    from: "hq" | "fort" | "other";
+    to: "hq" | "fort" | "scored" | "stolen" | "other";
+    installedAt: number | null;
+  }[] = [];
+  function follow(d: Capture) {
+    for (const [id, installedAt] of tracked) {
+      const before = d.stateBefore.cardInstances[id]?.zone;
+      const after = d.stateAfter.cardInstances[id]?.zone;
+      assert(before && after, "corp_report:hq_card_missing");
+      if (before.zone === after.zone && before.side === after.side) continue;
+      const from =
+        before.zone === "hq"
+          ? "hq"
+          : before.zone === "serverRoot"
+            ? "fort"
+            : "other";
+      const to =
+        after.zone === "scoreArea"
+          ? after.side === "runner"
+            ? "stolen"
+            : "scored"
+          : after.zone === "serverRoot"
+            ? "fort"
+            : after.zone === "hq"
+              ? "hq"
+              : "other";
+      const install = to === "fort" ? d.actionIndex : installedAt;
+      agendaChanges.push({
+        index: d.actionIndex,
+        from,
+        to,
+        installedAt: install,
+      });
+      if (to === "fort") tracked.set(id, install);
+      else if (to === "hq") tracked.set(id, null);
+      else tracked.delete(id);
+    }
+  }
   let previous: { hand: Set<string>; legal: Set<string> } | undefined;
   function observe(d: Capture) {
     const { own, turnSerial } = d.input.playerView;
     assert(turnSerial !== undefined, "corp_report:hq_turn");
     const hand = own.gripOrHq.filter((c) => c.type === "agenda");
     const ids = new Set(hand.map((c) => c.instanceId));
+    for (const id of ids) if (!tracked.has(id)) tracked.set(id, null);
     const actions = new Map(
       d.input.legalActions
         .filter((a) => a.type === "install_card" && ids.has(a.source))
@@ -237,7 +287,7 @@ function observeHqTurns() {
       immediateAgendaOffers,
     };
   }
-  return { observe, turns, offered };
+  return { observe, turns, offered, follow, agendaChanges };
 }
 
 function run(
@@ -327,6 +377,9 @@ function run(
               ? {
                   mode: orderTrial,
                   ...(hqHold ? { hqHold: true as const } : {}),
+                  ...(contestedInstall
+                    ? { contestedInstall: true as const }
+                    : {}),
                   ...(discount !== undefined
                     ? { developmentDiscount: discount / 100 }
                     : {}),
@@ -370,6 +423,7 @@ function run(
           clicks: d.stateAfter.corp.clicks,
         });
       }
+      hqTracking?.follow(d);
       commands.push(
         hash([
           d.application.kind,
@@ -1053,6 +1107,9 @@ if (orderTrial) {
         execution: batch.planExecutions?.find((r) => r.index === w.index),
         nextBinding: batch.links.find((r) => r.from === w.index)?.event,
         leaders: competition?.leaders,
+        ...(competition && "risk" in competition
+          ? { risk: competition.risk }
+          : {}),
         rejected: choice.rejected.map(({ candidate, reason }) => {
           const h = w.domain?.search.heads.find(
             (head) => head.candidate === candidate,
@@ -1066,6 +1123,9 @@ if (orderTrial) {
         }),
         offers: options.map((o, i) => ({
           role: o.role,
+          ...(choice.bindings[i]?.additionalScore
+            ? { additionalScore: true }
+            : {}),
           provider: o.provider,
           action: o.forecast.steps[0]!.use,
           priority: w.domain?.search.heads.find(
@@ -1143,6 +1203,13 @@ if (orderTrial) {
             ...(hqHold
               ? {
                   hqHold: true,
+                  ...(contestedInstall
+                    ? { contestedInstall: true as const }
+                    : {}),
+                  agendaChanges: {
+                    reference: baseline.hqTracking!.agendaChanges,
+                    trial: hqTracking!.agendaChanges,
+                  },
                   hqTurns: {
                     reference: baseline.hqTracking!.turns,
                     trial: hqTracking!.turns,
