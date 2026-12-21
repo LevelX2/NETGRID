@@ -24,7 +24,10 @@ import {
   type CorpRezOpportunityAssessment,
 } from "./corp-server-protection-reserve";
 
+type ScoreTurn = "next" | "second" | "outside";
+
 export type CorpDefenseScoreReserveAssessment = Readonly<{
+  scoreTiming?: Readonly<{ pass: ScoreTurn; rez: ScoreTurn }>;
   preservesReserve: boolean;
   requiredCreditsAfterRez: number;
   availableCreditsAfterRez: number;
@@ -41,6 +44,7 @@ type ScoreContinuationClaim = Readonly<{
   terminalScore: boolean;
   remainingAdvancementCounters: number;
   requiredCreditsBeforeNextCorpTurn: number;
+  requiredCreditsForSecondCorpTurn?: number;
 }>;
 
 type ImmediateRezClaim = Readonly<{
@@ -230,11 +234,11 @@ export function assessCorpExactIceRezAgainstScoreReserves(params: {
   // that would make the score continuation meaningless. It therefore outranks
   // that same agenda's later advancement cash; the score module revalidates
   // its continuation after the protected run.
-  const scoreCredits =
+  const competingScore =
     activeServerScoreClaim === undefined &&
     opportunity.reason !== "current_terminal_access"
-      ? (primaryScoreClaim?.requiredCreditsBeforeNextCorpTurn ?? 0)
-      : 0;
+      ? primaryScoreClaim
+      : undefined;
   const activeServerId = input.playerView.run?.attackedServerId;
   const remainingRunnerRuns =
     safeNonNegativeInteger(input.playerView.opponent.clicks) +
@@ -268,8 +272,7 @@ export function assessCorpExactIceRezAgainstScoreReserves(params: {
   const currentRunFollowup = routePreventsImmediateAccess(route)
     ? undefined
     : exactCurrentRunFollowupStoppingRez(input, route.sourceCardInstanceId);
-  const requiredCreditsAfterRez =
-    scoreCredits +
+  const defenseCredits =
     Math.max(
       route.bluffDefenseNeed?.encounterCredits ?? 0,
       route.currentEncounterDefense?.activationCredits ?? 0,
@@ -285,6 +288,45 @@ export function assessCorpExactIceRezAgainstScoreReserves(params: {
       currentRunFollowup?.credits ?? 0,
       route.continuationRezCredits ?? 0,
     );
+  // Passing spends nothing on this route. Only relax the one-turn request
+  // if even that upper bound cannot score next turn. The paid line still
+  // has to fund every retained encounter and follow-up claim.
+  const cashAfterDefense = availableCreditsAfterRez - defenseCredits;
+  const scoreTiming =
+    competingScore?.requiredCreditsForSecondCorpTurn !== undefined &&
+    route.quote.mandatoryAdditionalCosts.agendaPoints === 0 &&
+    !route.immediateCorpCreditGain &&
+    !route.iceRezPayment &&
+    !route.stateCostOpportunity &&
+    !params.restrictedCreditFunding
+      ? {
+          pass: scoreTurn(competingScore, input.playerView.own.credits),
+          rez: scoreTurn(competingScore, cashAfterDefense),
+        }
+      : undefined;
+  const protectsPoints =
+    exposure !== undefined &&
+    exposure.expectedPoints > 0 &&
+    routePreventsImmediateAccess(route) &&
+    route.before !== undefined &&
+    route.before.runnerAccessSuccessProbability.numerator > 0;
+  const secondTurnMinimum =
+    scoreTiming?.pass === "second" &&
+    protectsPoints &&
+    scoreClaims.every(
+      (claim) =>
+        claim === competingScore ||
+        cashAfterDefense >= claim.requiredCreditsBeforeNextCorpTurn,
+    )
+      ? competingScore?.requiredCreditsForSecondCorpTurn
+      : undefined;
+  const scoreCredits =
+    secondTurnMinimum ?? competingScore?.requiredCreditsBeforeNextCorpTurn ?? 0;
+  const preservesScore =
+    secondTurnMinimum !== undefined
+      ? scoreTiming?.rez === "second"
+      : cashAfterDefense >= scoreCredits;
+  const requiredCreditsAfterRez = scoreCredits + defenseCredits;
   const consumesNoReservedResources =
     route.totalRezCredits === 0 &&
     (route.currentEncounterDefense?.activationCredits ?? 0) === 0 &&
@@ -292,10 +334,10 @@ export function assessCorpExactIceRezAgainstScoreReserves(params: {
   return {
     preservesReserve:
       consumesNoReservedResources ||
-      (opportunity.preservesReserve &&
-        availableCreditsAfterRez >= requiredCreditsAfterRez),
+      (opportunity.preservesReserve && preservesScore),
     requiredCreditsAfterRez,
     availableCreditsAfterRez,
+    ...(scoreTiming ? { scoreTiming } : {}),
     scoreProjectIds: scoreClaims.map((claim) => claim.projectId),
     immediateRezIceIds: immediateRezClaims.map((claim) => claim.iceId),
     opportunity,
@@ -303,6 +345,15 @@ export function assessCorpExactIceRezAgainstScoreReserves(params: {
       ? { currentRunFollowupIceId: currentRunFollowup.iceId }
       : {}),
   };
+}
+
+function scoreTurn(claim: ScoreContinuationClaim, cash: number): ScoreTurn {
+  if (cash >= claim.requiredCreditsBeforeNextCorpTurn) return "next";
+  if (
+    claim.requiredCreditsForSecondCorpTurn !== undefined &&
+    cash >= claim.requiredCreditsForSecondCorpTurn
+  ) return "second";
+  return "outside";
 }
 
 function knownStillAffordableStealCredits(
@@ -366,6 +417,14 @@ export function scoreContinuationClaims(
           remainingAdvancementCounters: reserve.remainingAdvancementCounters,
           requiredCreditsBeforeNextCorpTurn:
             reserve.requiredCreditsBeforeNextCorpTurn,
+          ...(isNonNegativeSafeInteger(reserve.requiredCreditsForSecondCorpTurn) &&
+          reserve.requiredCreditsForSecondCorpTurn <=
+            reserve.requiredCreditsBeforeNextCorpTurn
+            ? {
+                requiredCreditsForSecondCorpTurn:
+                  reserve.requiredCreditsForSecondCorpTurn,
+              }
+            : {}),
         },
       ];
     })
