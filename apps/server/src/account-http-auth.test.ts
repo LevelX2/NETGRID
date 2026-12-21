@@ -223,6 +223,22 @@ describe("closed account HTTP API", () => {
         ).toBe(401);
         const activate = () =>
           post("email/activate", { token: proof.token, ...user });
+        const toggleRegistration = async (registrationOpen: boolean) => {
+          const response = await post(
+            "beta/admin",
+            { action: "configure", settings: { registrationOpen } },
+            {
+              cookie: `ng_account_session=${admin.session.sessionToken}`,
+              "x-netgrid-csrf": admin.session.csrfToken,
+            },
+          );
+          expect(response.status).toBe(200);
+        };
+        await toggleRegistration(false);
+        expect((await post("email/verify", { token, email })).status).toBe(409);
+        expect((await activate()).status).toBe(409);
+        expect(messages).toHaveLength(1);
+        await toggleRegistration(true);
         const taken = await post("email/activate", {
           token: proof.token,
           ...user,

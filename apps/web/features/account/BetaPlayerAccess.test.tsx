@@ -1,0 +1,135 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { describe, expect, it, vi } from "vitest";
+import de from "../../messages/de.json";
+import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
+import {
+  BetaPlayerAccess,
+  betaSecondsRemaining,
+  recordsMenuActivity,
+  type BetaArea,
+  type BetaStatus,
+} from "./BetaPlayerAccess";
+
+const status: BetaStatus = {
+  state: "waiting",
+  occupied: 20,
+  limit: 20,
+  position: 1,
+  serverTime: 1000,
+  admissionOpen: true,
+  newMatchesOpen: true,
+  maintenance: "off",
+};
+
+function present(
+  state: Partial<BetaStatus>,
+  options: {
+    enabled?: boolean;
+    area?: BetaArea;
+    now?: number;
+    lost?: boolean;
+  } = {},
+) {
+  return renderToStaticMarkup(
+    <IntlProvider locale="de" messages={de}>
+      <BetaPlayerAccess
+        area={options.area ?? "menu"}
+        access={{
+          enabled: options.enabled ?? true,
+          status: { ...status, ...state },
+          estimatedServerTime: options.now ?? status.serverTime,
+          error: false,
+          pending: false,
+          initiallyLost: options.lost ?? false,
+          seatBlocked: true,
+          newMatchBlocked: true,
+          send: vi.fn(),
+        }}
+      />
+    </IntlProvider>,
+  );
+}
+
+describe("beta access presentation", () => {
+  it("does not render a beta access block on LAN", () => {
+    expect(present({}, { enabled: false })).toBe("");
+  });
+
+  it("displays one's queue position and an exit, without identities", () => {
+    const markup = present({});
+    expect(markup).toContain("20 von 20");
+    expect(markup).toContain("Dein Warteplatz: 1");
+    expect(markup).toContain("Warteliste verlassen");
+    expect(markup).not.toContain("Angebot ablehnen");
+  });
+
+  it("displays a live offer and disables the expired acceptance", () => {
+    const offered = {
+      state: "offered",
+      offerId: "opaque",
+      offerExpiresAt: 91000,
+    } as const;
+    expect(present(offered)).toContain("90 Sekunden");
+    const near = present(offered, { now: 90001 });
+    expect(near).toContain("1 Sekunde");
+    expect(near).not.toContain("disabled");
+    const expired = present(offered, { now: 91000 });
+    expect(expired).toContain('disabled="">Spielzugang betreten');
+    expect(expired).toContain("Angebot ablehnen");
+    expect(expired).not.toContain("opaque");
+  });
+
+  it("keeps menu confirmation separate from AI game actions", () => {
+    const seated = {
+      state: "seated",
+      warningAt: 5000,
+      expiresAt: 100000,
+    } as const;
+    expect(present(seated, { now: 4999 })).toBe("");
+    expect(present(seated, { now: 5000 })).toContain("Ich bin noch da");
+    expect(present(seated, { area: "ai", now: 5000 })).toContain(
+      "Spiele eine Aktion",
+    );
+    expect(present(seated, { area: "ai", now: 5000 })).not.toContain(
+      "Ich bin noch da",
+    );
+    expect(
+      present({ state: "outside" }, { area: "decks", lost: true }),
+    ).toContain("Deckentwurf bleibt geöffnet");
+  });
+
+  it("only credits real menu input, not synthetic actions or background events", () => {
+    const event = { type: "keydown", isTrusted: true };
+    expect(recordsMenuActivity("decks", event)).toBe(true);
+    expect(recordsMenuActivity("collection", { ...event, type: "wheel" })).toBe(
+      true,
+    );
+    expect(
+      recordsMenuActivity("collection", { ...event, type: "touchmove" }),
+    ).toBe(true);
+    expect(
+      recordsMenuActivity("collection", { ...event, type: "scroll" }),
+    ).toBe(false);
+    expect(recordsMenuActivity("decks", { ...event, isTrusted: false })).toBe(
+      false,
+    );
+    expect(recordsMenuActivity("menu", { ...event, repeat: true })).toBe(false);
+    expect(
+      recordsMenuActivity("menu", { ...event, type: "visibilitychange" }),
+    ).toBe(false);
+    expect(recordsMenuActivity("ai", event)).toBe(false);
+    expect(recordsMenuActivity("human", event)).toBe(false);
+    expect(betaSecondsRemaining(4, 5000)).toBe(0);
+  });
+
+  it("has the same beta keys in German, English and French", () => {
+    expect(Object.keys(en.BetaPlayerAccess).sort()).toEqual(
+      Object.keys(de.BetaPlayerAccess).sort(),
+    );
+    expect(Object.keys(fr.BetaPlayerAccess).sort()).toEqual(
+      Object.keys(de.BetaPlayerAccess).sort(),
+    );
+  });
+});

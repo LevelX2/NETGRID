@@ -808,6 +808,10 @@ export type MultiplayerStorage = {
     input: ConnectionPersistenceInput,
   ): Promise<void>;
   list?(): Promise<StoredMatch[]>;
+  betaRunningMatchCounts?(): Promise<{
+    aiMatches: number;
+    humanMatches: number;
+  }>;
   listStartupReconciliationMetadata?(
     matchIds: readonly string[],
   ): Promise<MatchStartupReconciliationMetadata[]>;
@@ -5609,6 +5613,65 @@ export class MultiplayerService {
     );
   }
 
+  private publicMatchListStatus(
+    record: PublicMatchListCandidate,
+  ): PublicMatchListEntry["status"] | undefined {
+    if (!record.match.isPublic) return undefined;
+    if (
+      record.match.mode === "human_vs_human" &&
+      record.match.status === "pending" &&
+      !record.match.hostReturnDeadline &&
+      !record.match.series?.previousMatchId &&
+      this.openJoinToken(record)
+    )
+      return "open";
+    if (record.match.status === "active") return "active";
+    if (isCompletedGameStatus(record.match.status) && record.hasGameState)
+      return "finished";
+    return undefined;
+  }
+
+  betaOverviewMatch(record: StoredMatch) {
+    const { match } = record;
+    if (!match.isPublic) return undefined;
+    const candidate = publicMatchListCandidateFor(record);
+    const listed = this.publicMatchListStatus(candidate);
+    const status: "pending" | "active" | "finished" | "cancelled" | undefined =
+      listed === "open"
+        ? "pending"
+        : (listed ?? (match.status === "cancelled" ? "cancelled" : undefined));
+    if (!status) return undefined;
+    const aiSides = (["runner", "corp"] as const).filter(
+      (side) => match.aiControllers?.[side]?.type === "ai",
+    );
+    const participants = (["player_a", "player_b"] as const).flatMap((slot) => {
+      const session = accountMatchSession(record, slot);
+      return session && !aiSides.includes(session.side)
+        ? [
+            {
+              slot,
+              sessionId: session.sessionId,
+              displayName: session.displayName,
+            },
+          ]
+        : [];
+    });
+    const winningSide =
+      record.resultSnapshot?.winnerSide ??
+      (candidate.winner === "corp" || candidate.winner === "runner"
+        ? candidate.winner
+        : undefined);
+    return {
+      status,
+      participants,
+      aiSides,
+      winnerAi: winningSide && aiSides.includes(winningSide) ? winningSide : undefined,
+      winner: winningSide && !aiSides.includes(winningSide)
+        ? publicDisplayNameForSide(record, winningSide)
+        : undefined,
+    };
+  }
+
   async listPublicMatches(): Promise<PublicMatchListEntry[]> {
     const candidates = this.storage.listPublicMatchSummaries
       ? await this.storage.listPublicMatchSummaries()
@@ -5633,23 +5696,7 @@ export class MultiplayerService {
     }
     return records
       .map((record): PublicMatchListEntry | undefined => {
-        let status: PublicMatchListEntry["status"] | undefined;
-        if (
-          record.match.mode === "human_vs_human" &&
-          record.match.status === "pending" &&
-          !record.match.hostReturnDeadline &&
-          !record.match.series?.previousMatchId &&
-          this.openJoinToken(record)
-        ) {
-          status = "open";
-        } else if (record.match.status === "active") {
-          status = "active";
-        } else if (
-          isCompletedGameStatus(record.match.status) &&
-          record.hasGameState
-        ) {
-          status = "finished";
-        }
+        const status = this.publicMatchListStatus(record);
         if (!status) return undefined;
 
         const participantNames: ReplayIndexEntry["participantNames"] =
@@ -6063,6 +6110,60 @@ export class MultiplayerService {
           locale,
         ),
       },
+    };
+  }
+
+  async betaRunningMatchCounts(): Promise<
+    { aiMatches: number; humanMatches: number } | undefined
+  > {
+    if (this.storage.betaRunningMatchCounts)
+      return this.storage.betaRunningMatchCounts();
+    const records = await this.storage.list?.();
+    if (!records) return undefined;
+    const active = records.filter(({ match }) => match.status === "active");
+    return {
+      aiMatches: active.filter(({ match }) => match.mode !== "human_vs_human")
+        .length,
+      humanMatches: active.filter(
+        ({ match }) => match.mode === "human_vs_human",
+      ).length,
+    };
+  }
+
+  async overviewMatchRecord(matchId: string): Promise<StoredMatch | undefined> {
+    return (
+      (await this.storage.loadForConnection?.(matchId)) ??
+      (await this.storage.load(matchId, { includeStateSnapshots: false }))
+    );
+  }
+
+  async betaMatchMetadata(matchId: string): Promise<
+    | {
+        status: MatchStatus;
+        mode: MatchMode;
+        holdUntil?: number;
+      }
+    | undefined
+  > {
+    const match =
+      (await this.storage.listActiveMatchSummariesByMatchIds?.([matchId]))?.[0]
+        ?.match ??
+      (await this.storage.loadForConnection?.(matchId))?.match ??
+      (await this.storage.load(matchId, { includeStateSnapshots: false }))
+        ?.match;
+    if (!match) return undefined;
+    const deadlines = [
+      match.hostReturnDeadline,
+      match.seriesJoinDeadline,
+      match.seriesInactivityDeadline,
+      match.series?.offlineDeadline,
+    ]
+      .flatMap((date) => (date ? [Date.parse(date)] : []))
+      .filter(Number.isFinite);
+    return {
+      status: match.status,
+      mode: match.mode,
+      ...(deadlines.length ? { holdUntil: Math.max(...deadlines) } : {}),
     };
   }
 

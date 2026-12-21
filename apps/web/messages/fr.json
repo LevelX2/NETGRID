@@ -1,4 +1,131 @@
 {
+  "BetaAdministration": {
+    "title": "Administration de la bêta",
+    "loading": "Chargement de l’administration de la bêta…",
+    "loadFailed": "Impossible de charger les données d’administration.",
+    "retry": "Réessayer",
+    "stale": "Ces données ne sont plus à jour. Actualisez-les avant toute modification.",
+    "missing": "Indisponible",
+    "utilization": "Utilisation du serveur",
+    "serverControls": "Gestion du serveur",
+    "settingsHelp": "Réduire la capacité ne retire aucune place occupée. L’inscription reste sur invitation.",
+    "accessControls": "Accès et fonctionnement",
+    "maintenance": "Mode maintenance",
+    "timers": "Délais en secondes",
+    "invalidSettings": "La capacité ne peut pas être négative. Les délais doivent être positifs et les avertissements doivent précéder l’échéance.",
+    "saveSettings": "Enregistrer les paramètres",
+    "players": "Comptes joueurs",
+    "search": "Rechercher",
+    "filter": "Filtrer par statut",
+    "sort": "Trier par",
+    "manage": "Gérer le compte",
+    "accountNote": "Note privée du compte",
+    "priority": "Priorité",
+    "saveAccount": "Enregistrer le compte",
+    "deleted": "Supprimé",
+    "waitingMinutes": "{minutes, plural, one {# minute} other {# minutes}}",
+    "settings": {
+      "limit": "Places de jeu",
+      "registrationOpen": "Autoriser les inscriptions",
+      "admissionOpen": "Autoriser l’accès au jeu",
+      "newMatchesOpen": "Autoriser les nouvelles parties",
+      "disconnectGraceMs": "Réservation après déconnexion",
+      "offerMs": "Offre de place",
+      "menuWarningMs": "Menu : avertir après",
+      "menuIdleMs": "Menu : libérer après",
+      "aiWarningMs": "Partie IA : avertir après",
+      "aiIdleMs": "Partie IA : libérer après"
+    },
+    "modes": {
+      "off": "Désactivé",
+      "drain": "Laisser les parties se terminer",
+      "closed": "Fermé"
+    },
+    "totals": {
+      "occupiedSeats": "Places occupées",
+      "connectedSeats": "Places de jeu connectées",
+      "registered": "Comptes inscrits",
+      "active": "Comptes actifs",
+      "playing": "Comptes en jeu",
+      "waiting": "Comptes en attente",
+      "aiMatches": "Parties IA en cours",
+      "humanMatches": "Parties entre joueurs en cours"
+    },
+    "metrics": {
+      "stale": "Le dernier relevé du VPS est périmé.",
+      "measuredAt": "Heure du relevé du VPS",
+      "cpuPercent": "CPU (%)",
+      "ramUsedMiB": "Mémoire utilisée (Mio)",
+      "ramTotalMiB": "Mémoire totale (Mio)",
+      "unavailable": "Aucun relevé du VPS disponible."
+    },
+    "filters": {
+      "all": "Tous",
+      "blocked": "Bloqué",
+      "outside": "Sans place",
+      "waiting": "En attente",
+      "offered": "Offre en cours",
+      "seated": "Place occupée"
+    },
+    "sorts": {
+      "name": "Nom",
+      "registered": "Inscription la plus récente",
+      "queue": "Position dans la file",
+      "activity": "Activité la plus récente"
+    },
+    "columns": {
+      "account": "Compte",
+      "status": "Statut",
+      "area": "Espace",
+      "created": "Inscription",
+      "lastLogin": "Dernière connexion",
+      "session": "Début de session",
+      "seated": "Place depuis",
+      "activity": "Dernière interaction",
+      "match": "Partie",
+      "queue": "Position et attente",
+      "edit": "Actions"
+    },
+    "areas": {
+      "menu": "Menu",
+      "collection": "Collection de cartes",
+      "deck_editor": "Éditeur de decks",
+      "lobby": "Salon",
+      "ai": "Partie IA",
+      "human": "Partie entre joueurs"
+    },
+    "actions": {
+      "release": "Libérer la place",
+      "endSessions": "Fermer les sessions",
+      "block": "Bloquer le compte",
+      "unblock": "Débloquer le compte"
+    },
+    "confirm": {
+      "release": "Libérer la place de {name} ? Le compte reste connecté, mais peut devoir demander de nouveau l’accès au jeu.",
+      "endSessions": "Fermer toutes les sessions de {name} ? Les appareils concernés devront se reconnecter.",
+      "block": "Bloquer {name} et fermer ses sessions en cours ?"
+    },
+    "messages": {
+      "saved": "Modification enregistrée et état du serveur actualisé.",
+      "unverified": "Le serveur a accepté la modification, mais son état actuel n’a pas pu être confirmé.",
+      "denied": "Une session d’administration valide est nécessaire.",
+      "rejected": "Le serveur a refusé la modification. Vérifiez les données saisies et l’état actuel.",
+      "failed": "La modification n’a pas pu être confirmée. Vérifiez l’état du serveur avant de réessayer."
+    },
+    "announcement": {
+      "title": "Annonce du serveur",
+      "help": "Une annonce informe les joueurs connectés. Elle ne modifie aucun paramètre et ne déclenche pas la maintenance.",
+      "fields": "Modifier l’annonce",
+      "text": "Message",
+      "deadline": "Heure cible (heure locale)",
+      "important": "Avis important",
+      "invalid": "Saisissez un message et, si nécessaire, une heure cible valide.",
+      "save": "Enregistrer l’annonce",
+      "remove": "Retirer l’annonce",
+      "confirmRemove": "Retirer l’annonce actuelle du serveur pour tous les joueurs ?"
+    }
+  }
+,
   "MatchRail": {
     "preview": "Aperçu de carte",
     "chronicle": "Journal de partie",
@@ -34,7 +161,12 @@
     "retry": "Réessayer"
   },
   "IssueReport": {
-    "title": "Signaler un bug",
+    "kind": "Type de signalement",
+    "bug": "Bug",
+    "feedback": "Avis",
+    "feedbackDescription": "Que souhaitez-vous nous dire ?",
+    "feedbackPrompt": "Décrivez en au moins 10 caractères ce qui fonctionne bien ou ce que nous pourrions améliorer.",
+    "title": "Signaler un bug ou donner un avis",
     "close": "Fermer",
     "area": "Rubrique · {name}",
     "areas": {
@@ -48,11 +180,11 @@
       "options": "Options",
       "account": "Profil"
     },
-    "privacy": "Les tickets GitHub sont publics. Omettez les noms, identifiants, liens et cartes cachées. Votre texte, la rubrique et les versions affichées seront envoyés. Le serveur ajoute son numéro de build et l’heure.",
+    "privacy": "Les tickets GitHub sont publics. Omettez les noms, identifiants, liens et cartes cachées. Le type de signalement, votre texte, la rubrique et les versions affichées seront envoyés. Le serveur ajoute son numéro de build et l’heure.",
     "description": "Que s’est-il passé ?",
     "prompt": "Décrivez en au moins 10 caractères vos actions, le résultat attendu et le résultat observé.",
     "clock": "La partie et le chronomètre continuent. Les versions datent de l’ouverture de la fenêtre.",
-    "confirm": "Je souhaite publier mon texte, la rubrique et les versions sur GitHub.",
+    "confirm": "Je souhaite publier le type de signalement, mon texte, la rubrique et les versions sur GitHub.",
     "sending": "Envoi en cours…",
     "publish": "Publier le ticket",
     "list": "Voir les tickets",
@@ -369,8 +501,40 @@
       "resetHint": "Les paramètres non valides peuvent être remplacés explicitement par les valeurs par défaut."
     }
   },
+  "ServerOverview": {
+    "title": "Vue d’ensemble du serveur",
+    "count": "{count, plural, one {# joueur en ligne} other {# joueurs en ligne}}",
+    "announcement": "Annonce du serveur",
+    "deadline": "{time} · encore {minutes}:{seconds}",
+    "guest": "{name} (invité)",
+    "anonymousGuest": "Invité",
+    "onlinePlayers": "Joueurs",
+    "noPlayers": "Aucun joueur en ligne.",
+    "activity": "Activité du serveur",
+    "noEvents": "Aucun événement pour le moment.",
+    "interrupted": "Connexion interrompue. Le dernier état du serveur est affiché.",
+    "status": {
+      "online": "En ligne",
+      "waiting": "En attente d’un adversaire",
+      "playing": "En partie"
+    },
+    "events": {
+      "join": "{names} se connecte.",
+      "leave": "{names} se déconnecte.",
+      "lobbyOpened": "{names} ouvre un salon public.",
+      "matchStarted": "Partie commencée : {names}.",
+      "matchEnded": "Partie terminée : {names}.",
+      "matchWon": "Partie terminée : {winner} gagne ({names}).",
+      "serverStarted": "Serveur démarré.",
+      "versionChanged": "Version du serveur modifiée : build {build}.",
+      "announcement": "Annonce du serveur : {text}",
+      "announcementWithdrawn": "Annonce du serveur retirée."
+    }
+  },
   "AppShell": {
     "runtimeStatus": {
+      "beta": "Bêta fermée",
+      "betaBuild": "Bêta fermée · Build {number}",
       "watch": "Watch",
       "watchTitle": "La surveillance du serveur est active ; les modifications du backend sont rechargées automatiquement.",
       "localChanges": "modifié localement",
@@ -4613,5 +4777,26 @@
       "recovery-session": "les données de reprise",
       "recent-sessions": "les parties récentes"
     }
+  },
+  "BetaPlayerAccess": {
+    "title": "Accès au jeu en bêta",
+    "capacity": "Places de jeu : {used} sur {limit}",
+    "error": "Impossible d’actualiser l’accès au jeu. Réessaie.",
+    "loading": "Vérification de l’accès au jeu…",
+    "admissionClosed": "L’accès est fermé pour le moment.",
+    "newMatchesClosed": "Les nouvelles parties sont suspendues.",
+    "outside": "Tu es connecté, mais tu n’as pas encore de place de jeu.",
+    "released": "Ta place de jeu a été libérée. Tu restes connecté.",
+    "draft": "Ton brouillon de deck reste ouvert. Enregistre tes modifications avant de quitter cette page.",
+    "enter": "Entrer pour jouer",
+    "waiting": "Tu es sur la liste d’attente.",
+    "position": "Ta position dans la file : {position}",
+    "leave": "Quitter la liste d’attente",
+    "offered": "Une place de jeu t’est réservée.",
+    "remaining": "Encore {seconds, plural, one {# seconde} other {# secondes}}",
+    "decline": "Refuser l’offre",
+    "aiWarning": "Ta place de jeu va bientôt être libérée. Joue une action pour la conserver. Tu pourras reprendre la partie.",
+    "idleWarning": "Ta place de jeu sera bientôt libérée pour cause d’inactivité.",
+    "presence": "Je suis toujours là"
   }
 }

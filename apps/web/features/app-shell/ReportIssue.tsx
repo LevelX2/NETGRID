@@ -6,6 +6,7 @@ import { useTranslations } from "use-intl/react";
 import { NETGRID_BUILD_INFO } from "../../lib/app-build-info";
 import { accountRequest, AccountClientError } from "../account/account-client";
 
+type ReportKind = "bug" | "feedback";
 type MatchVersions = { matchVersion: number; stateVersion: number };
 export type ReportOptions = {
   csrf?: string | undefined;
@@ -24,6 +25,7 @@ export function ReportIssue({
     area: ApiIssueArea;
     match: MatchVersions | undefined;
   }>();
+  const [kind, setKind] = useState<ReportKind>("bug");
   const [description, setDescription] = useState("");
   const [status, setStatus] = useState<
     "invalid" | "limit" | "unknown" | "published" | "duplicate"
@@ -57,6 +59,7 @@ export function ReportIssue({
         method: "POST",
         headers: { "x-netgrid-csrf": csrf },
         body: JSON.stringify({
+          kind,
           text: description.trim(),
           webBuild,
           confirmed: true,
@@ -100,6 +103,7 @@ export function ReportIssue({
             },
           });
           setStatus(undefined);
+          setKind("bug");
           setDescription("");
           setConsent(false);
           setNumber(undefined);
@@ -133,11 +137,26 @@ export function ReportIssue({
           </header>
           <p>{t("privacy")}</p>
           <label>
-            {t("description")}
+            {t("kind")}
+            <select
+              value={kind}
+              disabled={busy || !!number || unconfirmed}
+              onChange={(event) => {
+                setKind(event.target.value === "feedback" ? "feedback" : "bug");
+                setConsent(false);
+                setStatus(undefined);
+              }}
+            >
+              <option value="bug">{t("bug")}</option>
+              <option value="feedback">{t("feedback")}</option>
+            </select>
+          </label>
+          <label>
+            {t(kind === "feedback" ? "feedbackDescription" : "description")}
             <textarea
               rows={6}
               maxLength={1600}
-              placeholder={t("prompt")}
+              placeholder={t(kind === "feedback" ? "feedbackPrompt" : "prompt")}
               value={description}
               readOnly={busy || !!number || unconfirmed}
               onChange={(event) => {

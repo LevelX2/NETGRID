@@ -1,0 +1,63 @@
+.serverOverviewToggle {
+  white-space: nowrap;
+}
+
+.serverOverviewNotice,
+.serverOverviewPanel,
+.serverOverviewInterrupted {
+  flex: 1 0 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.serverOverviewNotice {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.serverOverviewNotice[data-important="true"] {
+  border-inline-start-width: 4px;
+}
+
+.serverOverviewPanel:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  max-height: min(250px, 42vh);
+  overflow: auto;
+}
+
+.serverOverviewPanel ul,
+.serverOverviewPanel ol {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.serverOverviewPanel ul li {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: 8px;
+}
+
+.serverOverviewPanel small,
+.serverOverviewPanel time {
+  opacity: 0.75;
+}
+
+.serverOverviewInterrupted {
+  margin: 0;
+  font-size: 0.85em;
+}
+
+@media (max-width: 650px) {
+  .serverOverviewPanel:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}

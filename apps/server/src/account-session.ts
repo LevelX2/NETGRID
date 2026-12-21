@@ -131,7 +131,7 @@ export type ManageInvitation = {
   action: ApiInvitationAction;
   now: string;
 };
-type ManagementResult = { deletedAccountId?: string } | undefined;
+type ManagementResult = { deletedAccountId?: string; revokedAccountId?: string } | undefined;
 
 type RegistrationRow = {
   invite_id: string;
@@ -204,7 +204,32 @@ export function anonymizedAccount(
   };
 }
 
+/** Server-internal projection for the authenticated beta administration only. */
+export type BetaAdministrationAccount = Pick<
+  AccountRecord,
+  "accountId" | "loginName" | "displayName" | "status" | "role" | "createdAt"
+> & {
+  lastLoginAt: string | null;
+  sessionStartedAt: string | null;
+};
+
+type BetaAccountOperation = "end_sessions" | "block" | "unblock";
+type BetaAccountOperationResult = {
+  status: AccountStatus;
+  revokedSessions: number;
+};
+
 export type AccountStorage = {
+  listBetaAdministrationAccounts(
+    adminId: string,
+    now: string,
+  ): Promise<BetaAdministrationAccount[] | undefined>;
+  mutateBetaAdministrationAccount(
+    adminId: string,
+    accountId: string,
+    action: BetaAccountOperation,
+    now: string,
+  ): Promise<BetaAccountOperationResult | undefined>;
   listRegistrationInvites(
     adminId: string,
     now: string,
@@ -337,6 +362,97 @@ export class InMemoryAccountStorage implements AccountStorage {
 
   async listAccounts(): Promise<AccountRecord[]> {
     return [...this.accounts.values()].map(clone);
+  }
+
+  async listBetaAdministrationAccounts(adminId: string, now: string) {
+    const actor = this.accounts.get(adminId);
+    if (actor?.role !== "admin" || actor.status !== "active") return;
+    return [...this.accounts.values()]
+      .filter((account) => account.status !== "deleted")
+      .map((account): BetaAdministrationAccount => {
+        const { accountId, loginName, displayName, status, role, createdAt } =
+          account;
+        const sessions = [...this.sessions.values()].filter(
+          (session) => session.accountId === accountId,
+        );
+        const last = (matches: (session: AccountSessionRecord) => boolean) =>
+          sessions
+            .filter(matches)
+            .map((session) => session.createdAt)
+            .sort()
+            .at(-1) ?? null;
+        return {
+          accountId,
+          loginName,
+          displayName,
+          status,
+          role,
+          createdAt,
+          lastLoginAt: last(() => true),
+          sessionStartedAt:
+            status === "active"
+              ? last(
+                  (session) =>
+                    !session.revokedAt &&
+                    session.expiresAt > now &&
+                    session.credentialVersion === account.credentialVersion,
+                )
+              : null,
+        };
+      });
+  }
+
+  async mutateBetaAdministrationAccount(
+    adminId: string,
+    accountId: string,
+    action: BetaAccountOperation,
+    now: string,
+  ): Promise<BetaAccountOperationResult | undefined> {
+    const actor = this.accounts.get(adminId);
+    const target = this.accounts.get(accountId);
+    if (
+      actor?.role !== "admin" ||
+      actor.status !== "active" ||
+      target?.role !== "user" ||
+      target.status === "deleted"
+    )
+      return;
+    const status =
+      action === "block"
+        ? "disabled"
+        : action === "unblock"
+          ? "active"
+          : target.status;
+    if (action !== "end_sessions" && status === target.status)
+      return { status, revokedSessions: 0 };
+    if (status !== target.status) {
+      this.accounts.set(accountId, {
+        ...target,
+        status,
+        updatedAt: now,
+        credentialVersion: target.credentialVersion + 1,
+      });
+      for (const token of this.resetTokens.values()) {
+        if (
+          token.targetAccountId === accountId &&
+          !token.revokedAt &&
+          !token.usedAt
+        )
+          token.revokedAt = now;
+      }
+    }
+    let revokedSessions = 0;
+    for (const session of this.sessions.values()) {
+      if (
+        session.accountId !== accountId ||
+        session.revokedAt ||
+        session.expiresAt <= now
+      )
+        continue;
+      session.revokedAt = now;
+      revokedSessions++;
+    }
+    return { status, revokedSessions };
   }
 
   async loadAccessMode(): Promise<AccountAccessMode | undefined> {
@@ -514,6 +630,7 @@ export class InMemoryAccountStorage implements AccountStorage {
       for (const token of this.resetTokens.values())
         if (token.targetAccountId === account.accountId && !token.revokedAt)
           token.revokedAt = input.now;
+      return { revokedAccountId: account.accountId };
     } else if (input.action === "delete") this.invites.delete(input.inviteId);
     else if (input.action === "block") invite.revokedAt = input.now;
     else delete invite.revokedAt;
@@ -1034,6 +1151,102 @@ export class SqliteAccountStorage implements AccountStorage {
     ).map(sessionFromRow);
   }
 
+  async listBetaAdministrationAccounts(adminId: string, now: string) {
+    return runSqliteStorageOperation(() => {
+      if (!this.isBetaAdministrator(adminId)) return;
+      const rows = this.db
+        .prepare(
+          `
+        SELECT a.account_id, a.login_name, a.display_name, a.status, a.role,
+          a.created_at, MAX(s.created_at) AS last_login_at,
+          MAX(CASE WHEN a.status='active' AND s.revoked_at IS NULL
+            AND s.expires_at > ? AND s.credential_version=a.credential_version
+            THEN s.created_at ELSE NULL END) AS session_started_at
+        FROM accounts a LEFT JOIN account_sessions s USING (account_id)
+        WHERE a.status <> 'deleted'
+        GROUP BY a.account_id ORDER BY a.created_at, a.account_id
+      `,
+        )
+        .all(now) as unknown as (Pick<
+        AccountRow,
+        | "account_id"
+        | "login_name"
+        | "display_name"
+        | "status"
+        | "role"
+        | "created_at"
+      > & {
+        last_login_at: string | null;
+        session_started_at: string | null;
+      })[];
+      return rows.map(
+        (row): BetaAdministrationAccount => ({
+          accountId: row.account_id,
+          loginName: row.login_name,
+          displayName: row.display_name,
+          status: row.status,
+          role: row.role,
+          createdAt: row.created_at,
+          lastLoginAt: row.last_login_at,
+          sessionStartedAt: row.session_started_at,
+        }),
+      );
+    });
+  }
+
+  private isBetaAdministrator(accountId: string): boolean {
+    return (
+      this.db
+        .prepare(
+          "SELECT 1 FROM accounts WHERE account_id=? AND role='admin' AND status='active'",
+        )
+        .get(accountId) !== undefined
+    );
+  }
+
+  async mutateBetaAdministrationAccount(
+    adminId: string,
+    accountId: string,
+    action: BetaAccountOperation,
+    now: string,
+  ): Promise<BetaAccountOperationResult | undefined> {
+    return runSqliteTransaction(this.db, () => {
+      if (!this.isBetaAdministrator(adminId)) return;
+      const target = this.db
+        .prepare(
+          "SELECT status FROM accounts WHERE account_id=? AND role='user' AND status<>'deleted'",
+        )
+        .get(accountId) as { status: AccountStatus } | undefined;
+      if (!target) return;
+      const status =
+        action === "block"
+          ? "disabled"
+          : action === "unblock"
+            ? "active"
+            : target.status;
+      if (action !== "end_sessions" && status === target.status)
+        return { status, revokedSessions: 0 };
+      if (status !== target.status) {
+        this.db
+          .prepare(
+            "UPDATE accounts SET status=?,credential_version=credential_version+1,updated_at=? WHERE account_id=?",
+          )
+          .run(status, now, accountId);
+        this.db
+          .prepare(
+            "UPDATE account_reset_tokens SET revoked_at=? WHERE target_account_id=? AND revoked_at IS NULL AND used_at IS NULL",
+          )
+          .run(now, accountId);
+      }
+      const updated = this.db
+        .prepare(
+          "UPDATE account_sessions SET revoked_at=? WHERE account_id=? AND revoked_at IS NULL AND expires_at>?",
+        )
+        .run(now, accountId, now);
+      return { status, revokedSessions: Number(updated.changes) };
+    });
+  }
+
   async listRegistrationInvites(
     adminId: string,
     now: string,
@@ -1091,7 +1304,7 @@ export class SqliteAccountStorage implements AccountStorage {
           "UPDATE account_reset_tokens SET revoked_at=? WHERE target_account_id=? AND revoked_at IS NULL AND used_at IS NULL",
         )
         .run(input.now, id);
-      return {};
+      return { revokedAccountId: id };
     });
   }
 

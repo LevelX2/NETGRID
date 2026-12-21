@@ -1,4 +1,131 @@
 {
+  "BetaAdministration": {
+    "title": "Beta-Verwaltung",
+    "loading": "Beta-Verwaltung wird geladen …",
+    "loadFailed": "Verwaltungsdaten konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "stale": "Die Anzeige ist nicht aktuell. Vor Änderungen bitte neu laden.",
+    "missing": "Nicht verfügbar",
+    "utilization": "Serverauslastung",
+    "serverControls": "Serversteuerung",
+    "settingsHelp": "Eine niedrigere Kapazität entzieht bereits vergebenen Plätzen nicht ihren Zugang. Die Registrierung bleibt einladungsgebunden.",
+    "accessControls": "Zutritt und Betrieb",
+    "maintenance": "Wartungsmodus",
+    "timers": "Fristen in Sekunden",
+    "invalidSettings": "Die Kapazität darf nicht negativ sein. Die Fristen müssen positiv sein und die Warnung muss vor dem jeweiligen Ablauf liegen.",
+    "saveSettings": "Einstellungen speichern",
+    "players": "Spielerkonten",
+    "search": "Suchen",
+    "filter": "Status filtern",
+    "sort": "Sortieren",
+    "manage": "Konto verwalten",
+    "accountNote": "Private Kontonotiz",
+    "priority": "Priorität",
+    "saveAccount": "Konto speichern",
+    "deleted": "Gelöscht",
+    "waitingMinutes": "{minutes, plural, one {# Minute} other {# Minuten}}",
+    "settings": {
+      "limit": "Spielerplätze",
+      "registrationOpen": "Registrierung zulassen",
+      "admissionOpen": "Spielzutritt zulassen",
+      "newMatchesOpen": "Neue Partien zulassen",
+      "disconnectGraceMs": "Platzreservierung nach Trennung",
+      "offerMs": "Platzangebot",
+      "menuWarningMs": "Menü: Warnung nach",
+      "menuIdleMs": "Menü: Freigabe nach",
+      "aiWarningMs": "KI-Partie: Warnung nach",
+      "aiIdleMs": "KI-Partie: Freigabe nach"
+    },
+    "modes": {
+      "off": "Aus",
+      "drain": "Partien auslaufen lassen",
+      "closed": "Geschlossen"
+    },
+    "totals": {
+      "occupiedSeats": "Belegte Plätze",
+      "connectedSeats": "Verbundene Spielerplätze",
+      "registered": "Registrierte Konten",
+      "active": "Aktive Konten",
+      "playing": "Spielende Konten",
+      "waiting": "Wartende Konten",
+      "aiMatches": "Laufende KI-Partien",
+      "humanMatches": "Laufende Partien zwischen Menschen"
+    },
+    "metrics": {
+      "stale": "Die letzte VPS-Messung ist veraltet.",
+      "measuredAt": "Zeit der VPS-Messung",
+      "cpuPercent": "CPU (%)",
+      "ramUsedMiB": "Arbeitsspeicher belegt (MiB)",
+      "ramTotalMiB": "Arbeitsspeicher gesamt (MiB)",
+      "unavailable": "Keine VPS-Messung verfügbar."
+    },
+    "filters": {
+      "all": "Alle",
+      "blocked": "Gesperrt",
+      "outside": "Ohne Platz",
+      "waiting": "Wartet",
+      "offered": "Angebot offen",
+      "seated": "Platz belegt"
+    },
+    "sorts": {
+      "name": "Name",
+      "registered": "Neueste Registrierung",
+      "queue": "Warteposition",
+      "activity": "Neueste Bedienung"
+    },
+    "columns": {
+      "account": "Konto",
+      "status": "Status",
+      "area": "Bereich",
+      "created": "Registriert",
+      "lastLogin": "Letzte Anmeldung",
+      "session": "Sitzungsbeginn",
+      "seated": "Platz seit",
+      "activity": "Letzte Bedienung",
+      "match": "Partie",
+      "queue": "Warteplatz und Zeit",
+      "edit": "Aktionen"
+    },
+    "areas": {
+      "menu": "Menü",
+      "collection": "Kartensammlung",
+      "deck_editor": "Deckeditor",
+      "lobby": "Lobby",
+      "ai": "KI-Partie",
+      "human": "Partie zwischen Menschen"
+    },
+    "actions": {
+      "release": "Platz freigeben",
+      "endSessions": "Sitzungen beenden",
+      "block": "Konto sperren",
+      "unblock": "Konto entsperren"
+    },
+    "confirm": {
+      "release": "Den Platz für {name} freigeben? Die Anmeldung bleibt bestehen; der Spieleinstieg muss gegebenenfalls neu erfolgen.",
+      "endSessions": "Alle Sitzungen von {name} beenden? Die betroffenen Geräte müssen sich neu anmelden.",
+      "block": "{name} sperren und bestehende Sitzungen beenden?"
+    },
+    "messages": {
+      "saved": "Änderung gespeichert und Serverstatus neu geladen.",
+      "unverified": "Der Server hat die Änderung angenommen, aber der aktuelle Status konnte nicht bestätigt werden.",
+      "denied": "Für diese Verwaltung fehlt eine gültige Administrationssitzung.",
+      "rejected": "Der Server hat die Änderung abgelehnt. Prüfe Eingaben und aktuellen Status.",
+      "failed": "Die Änderung konnte nicht bestätigt werden. Prüfe den Serverstatus vor einem erneuten Versuch."
+    },
+    "announcement": {
+      "title": "Servermeldung",
+      "help": "Eine Meldung informiert verbundene Spieler. Sie ändert keine Servereinstellungen und löst keine Wartung aus.",
+      "fields": "Meldung bearbeiten",
+      "text": "Text",
+      "deadline": "Zielzeit (Ortszeit)",
+      "important": "Wichtiger Hinweis",
+      "invalid": "Gib einen Meldungstext und gegebenenfalls eine gültige Zielzeit ein.",
+      "save": "Meldung speichern",
+      "remove": "Meldung zurücknehmen",
+      "confirmRemove": "Die aktuelle Servermeldung für alle Spieler zurücknehmen?"
+    }
+  }
+,
   "MatchRail": {
     "preview": "Kartenvorschau",
     "chronicle": "Spielchronik",
@@ -34,7 +161,12 @@
     "retry": "Erneut versuchen"
   },
   "IssueReport": {
-    "title": "Fehler melden",
+    "kind": "Art der Meldung",
+    "bug": "Fehler",
+    "feedback": "Feedback",
+    "feedbackDescription": "Was möchtest du uns mitteilen?",
+    "feedbackPrompt": "Beschreibe in mindestens 10 Zeichen, was dir gefällt oder was wir verbessern können.",
+    "title": "Fehler melden oder Feedback geben",
     "close": "Schließen",
     "area": "Bereich · {name}",
     "areas": {
@@ -48,11 +180,11 @@
       "options": "Optionen",
       "account": "Profil"
     },
-    "privacy": "GitHub-Tickets sind öffentlich. Lass Namen, Zugangsdaten, Links und verdeckte Karten weg. Übermittelt werden dein Text, der angezeigte Bereich und die Versionsangaben. Der Server ergänzt Build und Zeitpunkt.",
+    "privacy": "GitHub-Tickets sind öffentlich. Lass Namen, Zugangsdaten, Links und verdeckte Karten weg. Übermittelt werden Meldungsart, Text, angezeigter Bereich und Versionsangaben. Der Server ergänzt Build und Zeitpunkt.",
     "description": "Was ist passiert?",
     "prompt": "Beschreibe in mindestens 10 Zeichen, was du getan, erwartet und beobachtet hast.",
     "clock": "Die Partie und die Uhr laufen weiter. Die Angaben stammen vom Öffnen des Fensters.",
-    "confirm": "Ich möchte meinen Text, den Bereich und die Versionsangaben öffentlich auf GitHub teilen.",
+    "confirm": "Ich möchte Meldungsart, Text, Bereich und Versionsangaben öffentlich auf GitHub teilen.",
     "sending": "Wird gesendet …",
     "publish": "Ticket veröffentlichen",
     "list": "Tickets ansehen",
@@ -369,8 +501,40 @@
       "resetHint": "Ungültige Einstellungen können ausdrücklich durch die Standardwerte ersetzt werden."
     }
   },
+  "ServerOverview": {
+    "title": "Serverübersicht",
+    "count": "{count, plural, one {# Spieler online} other {# Spieler online}}",
+    "announcement": "Servermeldung",
+    "deadline": "{time} · noch {minutes}:{seconds}",
+    "guest": "{name} (Gast)",
+    "anonymousGuest": "Gast",
+    "onlinePlayers": "Spielerliste",
+    "noPlayers": "Keine Spieler online.",
+    "activity": "Serververlauf",
+    "noEvents": "Noch keine Serverereignisse.",
+    "interrupted": "Verbindung unterbrochen. Der letzte Serverstand wird angezeigt.",
+    "status": {
+      "online": "Online",
+      "waiting": "Wartet auf Gegner",
+      "playing": "Im Spiel"
+    },
+    "events": {
+      "join": "{names} ist online.",
+      "leave": "{names} ist offline.",
+      "lobbyOpened": "Öffentliche Lobby von {names} geöffnet.",
+      "matchStarted": "Partie gestartet: {names}.",
+      "matchEnded": "Partie beendet: {names}.",
+      "matchWon": "Partie beendet: {winner} gewinnt ({names}).",
+      "serverStarted": "Server gestartet.",
+      "versionChanged": "Serverversion geändert: Build {build}.",
+      "announcement": "Servermeldung: {text}",
+      "announcementWithdrawn": "Servermeldung zurückgenommen."
+    }
+  },
   "AppShell": {
     "runtimeStatus": {
+      "beta": "Geschlossene Beta",
+      "betaBuild": "Geschlossene Beta · Build {number}",
       "watch": "Watch",
       "watchTitle": "Server-Watch ist aktiv; Backend-Änderungen werden automatisch neu geladen.",
       "localChanges": "lokal geändert",
@@ -4613,5 +4777,26 @@
       "recovery-session": "Die Wiederaufnahmedaten",
       "recent-sessions": "Die zuletzt gespielten Partien"
     }
+  },
+  "BetaPlayerAccess": {
+    "title": "Spielzugang zur Beta",
+    "capacity": "Spielerplätze: {used} von {limit}",
+    "error": "Der Spielzugang konnte nicht aktualisiert werden. Bitte versuche es erneut.",
+    "loading": "Spielzugang wird geprüft …",
+    "admissionClosed": "Der Zutritt ist derzeit geschlossen.",
+    "newMatchesClosed": "Neue Partien sind derzeit gesperrt.",
+    "outside": "Du bist angemeldet, hast aber noch keinen Spielerplatz.",
+    "released": "Dein Spielerplatz wurde freigegeben. Du bleibst angemeldet.",
+    "draft": "Dein Deckentwurf bleibt geöffnet. Speichere Änderungen vor dem Verlassen dieser Seite.",
+    "enter": "Spielzugang betreten",
+    "waiting": "Du stehst auf der Warteliste.",
+    "position": "Dein Warteplatz: {position}",
+    "leave": "Warteliste verlassen",
+    "offered": "Ein Spielerplatz ist für dich frei.",
+    "remaining": "Noch {seconds, plural, one {# Sekunde} other {# Sekunden}}",
+    "decline": "Angebot ablehnen",
+    "aiWarning": "Dein Spielerplatz wird bald freigegeben. Spiele eine Aktion, um ihn zu behalten. Die Partie bleibt fortsetzbar.",
+    "idleWarning": "Dein Spielerplatz wird bald wegen Inaktivität freigegeben.",
+    "presence": "Ich bin noch da"
   }
 }

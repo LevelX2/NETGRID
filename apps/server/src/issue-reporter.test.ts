@@ -119,6 +119,38 @@ describe("GitHub issue delivery", () => {
     expect((await send(7)).status).toBe("published");
     store.close();
   });
+  it("accepts only explicitly confirmed feedback and classifies it without additional data", async () => {
+    const post = vi.fn(async (_draft: { title: string; body: string }) => 23);
+    const store = new IssueReporter(":memory:", "12", post);
+    const feedback = { ...example, kind: "feedback" };
+    try {
+      for (const payload of [
+        { ...feedback, confirmed: false },
+        { ...feedback, kind: ["feedback"] },
+        { ...feedback, kind: "feedback\nsecret" },
+        { ...feedback, text: "This contains @personal_data" },
+      ]) {
+        expect(await store.manual(payload, "private")).toEqual({
+          status: "invalid",
+        });
+      }
+      expect(post).not.toHaveBeenCalled();
+      expect(
+        await store.manual({ ...feedback, privateNote: "private" }, "private"),
+      ).toEqual({ status: "published", number: 23 });
+      const draft = post.mock.calls[0]![0];
+      expect(draft.title).toContain("Beta-Feedback · Build 12");
+      expect(draft.body).toContain(feedback.text);
+      expect(JSON.stringify(draft)).not.toContain("private");
+      expect(await store.manual(example, "private")).toEqual({
+        status: "duplicate",
+        number: 23,
+      });
+      expect(post).toHaveBeenCalledTimes(1);
+    } finally {
+      store.close();
+    }
+  });
   it("rejects links, tokens and unconfirmed submissions, and projects known fields only", async () => {
     const published: unknown[] = [];
     const store = new IssueReporter(":memory:", "12", async (draft) => {

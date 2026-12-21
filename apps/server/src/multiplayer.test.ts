@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { AccountAuthService, TEST_ACCOUNT_PASSWORD_KDF } from "./account-password";
+import { InMemoryAccountStorage } from "./account-session";
+import { AccountMatchStatisticsService } from "./account-statistics";
 import {
   MATCH_LEAVE_CLOSE_CODE,
   BASE_CARD_SET_ID,
@@ -1401,14 +1404,13 @@ describe("V1.0.9 private internet hardening", () => {
       publicWebBaseUrl: "https://netgrid.example",
       publicServerBaseUrl: "https://api.netgrid.example",
     });
-    const handle = createNetgridHttpServer(service, {
-      deploymentConfig: privateDeploymentConfig(),
-    });
-    const baseUrl = await listen(handle);
+    const { handle, baseUrl, seat } = await privateMatchFixture(service);
     try {
+      const cookie = await seat();
       const response = await fetch(`${baseUrl}/api/matches`, {
         method: "POST",
         headers: {
+          cookie,
           "content-type": "application/json",
           origin: "https://netgrid.example",
         },
@@ -1460,14 +1462,12 @@ describe("V1.0.9 private internet hardening", () => {
     const created = await service.createMatch({
       hostSide: "runner",
     });
-    const handle = createNetgridHttpServer(service, {
-      deploymentConfig: privateDeploymentConfig(),
-    });
-    const baseUrl = await listen(handle);
+    const { handle, baseUrl, seat } = await privateMatchFixture(service);
+    const cookie = await seat(created.matchId);
     const wsUrl = baseUrl.replace(/^http:/, "ws:") + "/ws";
     const deniedMessages: string[] = [];
     const denied = new WebSocket(wsUrl, {
-      headers: { Origin: "https://evil.example" },
+      headers: { Origin: "https://evil.example", cookie },
     });
     try {
       denied.on("message", (raw) => deniedMessages.push(raw.toString()));
@@ -1475,7 +1475,7 @@ describe("V1.0.9 private internet hardening", () => {
       expect(deniedMessages).toEqual([]);
 
       const allowed = new WebSocket(wsUrl, {
-        headers: { Origin: "https://netgrid.example" },
+        headers: { Origin: "https://netgrid.example", cookie },
       });
       try {
         await waitForOpen(allowed);
@@ -1509,16 +1509,13 @@ describe("V1.0.9 private internet hardening", () => {
       publicWebBaseUrl: "https://netgrid.example",
       publicServerBaseUrl: "https://api.netgrid.example",
     });
-    const handle = createNetgridHttpServer(service, {
-      deploymentConfig: privateDeploymentConfig(),
-      rateLimiter: createRateLimiter("test"),
-    });
-    const baseUrl = await listen(handle);
+    const { handle, baseUrl, seat } = await privateMatchFixture(service, createRateLimiter("test"));
     try {
       for (let index = 0; index < 2; index += 1) {
         const response = await fetch(`${baseUrl}/api/matches`, {
           method: "POST",
           headers: {
+            cookie: await seat(),
             "content-type": "application/json",
             origin: "https://netgrid.example",
           },
@@ -1531,6 +1528,7 @@ describe("V1.0.9 private internet hardening", () => {
       const limited = await fetch(`${baseUrl}/api/matches`, {
         method: "POST",
         headers: {
+          cookie: await seat(),
           "content-type": "application/json",
           origin: "https://netgrid.example",
         },
@@ -1567,14 +1565,11 @@ describe("V1.0.9 private internet hardening", () => {
       ws_handshake: { limit: 10, windowMs: 60_000 },
       ws_join: { limit: 1, windowMs: 60_000 },
     });
-    const wsHandle = createNetgridHttpServer(wsService, {
-      deploymentConfig: privateDeploymentConfig(),
-      rateLimiter: wsLimiter,
-    });
-    const wsBaseUrl = await listen(wsHandle);
+    const { handle: wsHandle, baseUrl: wsBaseUrl, seat: wsSeat } =
+      await privateMatchFixture(wsService, wsLimiter);
     const wsUrl = wsBaseUrl.replace(/^http:/, "ws:") + "/ws";
     const socket = new WebSocket(wsUrl, {
-      headers: { Origin: "https://netgrid.example" },
+      headers: { Origin: "https://netgrid.example", cookie: await wsSeat(created.matchId) },
     });
     try {
       await waitForOpen(socket);
@@ -18820,6 +18815,55 @@ function waitForMessage(socket: WebSocket, type: string): Promise<unknown> {
 
 function messagePayload(message: unknown): { matchStatus?: string } {
   return (message as { payload?: { matchStatus?: string } }).payload ?? {};
+}
+
+async function privateMatchFixture(
+  service: MultiplayerService,
+  rateLimiter = createRateLimiter("private_internet"),
+) {
+  const accountAuth = new AccountAuthService(new InMemoryAccountStorage(), {
+    tokenSalt: "private-test-salt",
+    passwordKdf: TEST_ACCOUNT_PASSWORD_KDF,
+  });
+  const accountStatistics = new AccountMatchStatisticsService();
+  const handle = createNetgridHttpServer(service, {
+    deploymentConfig: privateDeploymentConfig(),
+    accountAuth,
+    accountStatistics,
+    rateLimiter,
+  });
+  const baseUrl = await listen(handle);
+  let number = 0;
+  async function seat(matchId?: string) {
+    const name = `Player${++number}`;
+    const { account, session } = await accountAuth.createAccountWithPassword({
+      loginName: name,
+      displayName: name,
+      password: "Synthetic private test account",
+    });
+    const cookie = `ng_account_session=${session.sessionToken}`;
+    const response = await fetch(`${baseUrl}/api/account/beta`, {
+      method: "POST",
+      headers: {
+        origin: "https://netgrid.example",
+        "content-type": "application/json",
+        "x-netgrid-csrf": session.csrfToken,
+        cookie,
+      },
+      body: JSON.stringify({ action: "join", connectionId: `test-connection-${number}` }),
+    });
+    expect(await response.json()).toMatchObject({ state: "seated" });
+    if (matchId) {
+      await accountStatistics.bindAuthenticatedParticipant({
+        accountId: account.accountId,
+        matchId,
+        participantSlot: "player_a",
+        bindingSource: "authenticated_create",
+      });
+    }
+    return cookie;
+  }
+  return { handle, baseUrl, seat };
 }
 
 function privateDeploymentConfig(): DeploymentConfig {

@@ -12,6 +12,7 @@ import {
 import { useTranslations } from "use-intl/react";
 import { AppBrand, ConnectionStatus, type ConnectionState } from "./AppShell";
 import { AppRuntimeStatus } from "./AppRuntimeStatus";
+import { ServerOverview } from "./ServerOverview";
 import { LobbyScreen, type LobbyScreenProps } from "../match-start/LobbyScreen";
 import { matchStartLobbyBlocksSetup } from "../../app/match-start";
 import { useProfilePortrait } from "../settings/ProfilePreferences";
@@ -40,6 +41,7 @@ export function StartScreen({
   backgroundStyle,
   brand,
   statusLabel,
+  privateInternetBeta,
   badgeState,
   statusText,
   connection,
@@ -61,6 +63,7 @@ export function StartScreen({
   backgroundStyle?: CSSProperties;
   brand: React.ComponentProps<typeof AppBrand>;
   statusLabel: string;
+  privateInternetBeta?: boolean;
   badgeState?: ConnectionState | "interrupted";
   statusText: string;
   connection: ConnectionState;
@@ -86,15 +89,19 @@ export function StartScreen({
         <div className="topbarStatusGroup">
           <AppBrand {...brand} />
           <div className="topbarMeta">
-            <AppRuntimeStatus statusLabel={statusLabel} />
+            <AppRuntimeStatus statusLabel={statusLabel} privateInternetBeta={privateInternetBeta} />
           </div>
         </div>
         {practiceStatus}
         <ConnectionStatus
           text={statusText}
           state={badgeState ?? connection}
-          reportOptions={{ csrf: reportCsrf, area: blocked ? "lobby" : entryTab }}
+          reportOptions={{
+            csrf: reportCsrf,
+            area: blocked ? "lobby" : entryTab,
+          }}
         />
+        <ServerOverview initiallyOpen csrf={reportCsrf} />
       </header>
       <div className="setup v07Entry" data-testid="setup-screen">
         <nav

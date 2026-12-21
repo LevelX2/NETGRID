@@ -17,6 +17,11 @@ import shellImages from "../lib/shell-images.json";
 import { useShellBackgrounds } from "../features/app-shell/useShellBackgrounds";
 import { StartScreen, type EntryTab } from "../features/app-shell/StartScreen";
 import {
+  BetaPlayerAccess,
+  useBetaPlayerAccess,
+  type BetaArea,
+} from "../features/account/BetaPlayerAccess";
+import {
   AudioLab,
   CatalogPanel,
   DeckEditorPanel,
@@ -893,6 +898,26 @@ function GamePage({
     return () => window.clearTimeout(timeout);
   }, [matchStartLogoMatchId]);
 
+  const betaArea: BetaArea =
+    payload?.matchStatus === "active"
+      ? session?.mode === "human_vs_human"
+        ? "human"
+        : "ai"
+      : session && lobby
+        ? "lobby"
+        : entryTab === "decks"
+          ? "decks"
+          : entryTab === "catalog"
+            ? "collection"
+            : "menu";
+  const betaAccess = useBetaPlayerAccess(
+    accountSession.accessPolicy?.betaAdmissionEnabled === true &&
+      Boolean(accountSession.account),
+    accountSession.session?.sessionId,
+    accountSession.csrfToken,
+    betaArea,
+    accountSession.account?.role !== "admin",
+  );
   const {
     closeSocket,
     ensureSocketConnected,
@@ -905,7 +930,7 @@ function GamePage({
     playerClockUpdates,
     chat,
   } = useMatchTransport({
-    session,
+    session: betaAccess.seatBlocked ? null : session,
     chatAvailable: payload?.matchChatAvailable === true,
     sessionState,
     connectionState: connection,
@@ -918,7 +943,10 @@ function GamePage({
     translateNotice: (key) => noticeT(key),
   });
   const actionInputDisabled =
-    Boolean(payload?.winner) || connection !== "online" || actionPending;
+    betaAccess.seatBlocked ||
+    Boolean(payload?.winner) ||
+    connection !== "online" ||
+    actionPending;
   const catalogDeckUsageDecks = useMemo(
     () => catalogDeckLibrary(localDecks, standardDecks, locale),
     [localDecks, standardDecks, locale],
@@ -1378,6 +1406,7 @@ function GamePage({
     joinTokenTrimmed.length === 0 &&
     openLanJoinableIds.has(joinMatchIdTrimmed);
   const canSubmitJoin =
+    !betaAccess.seatBlocked &&
     !preferencesLoading &&
     !preferencesLoadFailed &&
     joinCardPool !== undefined &&
@@ -2865,6 +2894,7 @@ function GamePage({
       >
         <BoardLayoutContext.Provider value={{ ...boardLayout, playerBars }}>
           {resourceNotices}
+          <BetaPlayerAccess access={betaAccess} area={betaArea} />
           {session && payload && activeView ? (
             <MatchClockProvider
               matchId={payload.matchId}
@@ -3162,6 +3192,7 @@ function GamePage({
           wordmarkSrc: APP_WORDMARK_SRC,
         }}
         statusLabel={APP_STATUS_LABEL}
+        privateInternetBeta={accountSession.accessPolicy?.betaAdmissionEnabled === true}
         statusText={statusText}
         connection={connection}
         badgeState={badge?.state ?? connection}
@@ -3229,6 +3260,7 @@ function GamePage({
                   preferencesLoading={preferencesLoading}
                   preferencesLoadFailed={preferencesLoadFailed}
                   deckSelectionInvalid={deckSelectionInvalid}
+                  playAccessBlocked={betaAccess.newMatchBlocked}
                   rulesFormatId={rulesFormatId}
                   onRulesFormat={setRulesFormatId}
                   playMode={playMode}
@@ -3281,6 +3313,7 @@ function GamePage({
                   onSelectedCorpLocalDeckId={setSelectedCorpLocalDeckId}
                   onReloadStandardDeckCatalog={reloadStandardDeckCatalog}
                   onCreateMatch={() => {
+                    if (betaAccess.newMatchBlocked) return;
                     if (
                       isHumanVsHuman &&
                       audioEnabled &&
@@ -3684,6 +3717,7 @@ function GamePage({
               topbarRef={topbarRef}
               appName={APP_NAME}
               appStatusLabel={APP_STATUS_LABEL}
+              privateInternetBeta={accountSession.accessPolicy?.betaAdmissionEnabled === true}
               appIconSrc={APP_ICON_SRC}
               appWordmarkSrc={APP_WORDMARK_SRC}
               statusText={statusText}
