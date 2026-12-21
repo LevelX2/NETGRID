@@ -242,30 +242,36 @@ export function createAccountInvite(
 export async function emailInvitation(
   input: InvitationEmail,
   csrfToken: string,
+  fetcher: AccountFetch = fetch,
 ): Promise<void> {
   const reply = await accountRequest<{ accepted: boolean }>(
-    fetch,
+    fetcher,
     "/api/account/admin/invites/email",
     { ...mutation(csrfToken), body: JSON.stringify(input) },
   );
   if (reply.accepted !== true) throw new Error("invitation_mail_unconfirmed");
 }
 
-export function listInvitations(): Promise<{
+export function listInvitations(
+  signal?: AbortSignal,
+  fetcher: AccountFetch = fetch,
+): Promise<{
   invitations: ApiAdminInvitation[];
 }> {
-  return accountRequest(fetch, "/api/account/admin/invites", {
+  return accountRequest(fetcher, "/api/account/admin/invites", {
     method: "GET",
     cache: "no-store",
+    ...(signal ? { signal } : {}),
   });
 }
 export function manageInvitation(
   item: ApiAdminInvitation,
   action: ApiInvitationAction,
   csrfToken: string,
+  fetcher: AccountFetch = fetch,
 ): Promise<{ ok: true }> {
   return accountRequest(
-    fetch,
+    fetcher,
     "/api/account/admin/invites/" +
       encodeURIComponent(item.inviteId) +
       "/" +

@@ -1,0 +1,256 @@
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
+import { expect, test } from "@playwright/test";
+import de from "../../apps/web/messages/de.json" with { type: "json" };
+import type {
+  BetaAdminAction,
+  BetaAdminSnapshot,
+} from "../../apps/web/features/account/beta-administration-client";
+
+const bundle = build({
+  stdin: {
+    loader: "tsx",
+    resolveDir: fileURLToPath(new URL("../../apps/web/", import.meta.url)),
+    contents: `
+      import {createRoot} from "react-dom/client";
+      import {IntlProvider} from "use-intl/react";
+      import {MaintenanceSessionContext} from "./app/maintenance-auth-ui";
+      import {MaintenanceServerView} from "./app/maintenance/server-view";
+      const { messages, area, internet } = window.fixture;
+      const request = (path, init = {}) => {
+        const headers = new Headers(init.headers);
+        if (init.method === "POST") headers.set("x-netgrid-csrf", "fixture-maintenance");
+        return fetch(path, { ...init, headers });
+      };
+      createRoot(document.querySelector("#root")).render(
+        <IntlProvider locale="de" timeZone="Europe/Berlin" messages={messages}>
+          <MaintenanceSessionContext.Provider value={{status:"authenticated", accountAdmin: internet, internet, csrfToken:"fixture-maintenance", request}}>
+            <MaintenanceServerView area={area} />
+          </MaintenanceSessionContext.Provider>
+        </IntlProvider>);
+    `,
+  },
+  bundle: true,
+  write: false,
+  format: "iife",
+  jsx: "automatic",
+  platform: "browser",
+  define: { "process.env.NODE_ENV": JSON.stringify("production") },
+  plugins: [
+    {
+      name: "unmounted-language-navigation",
+      setup(builder) {
+        // The unmounted locale control imports Next routing. The fixture
+        // itself uses actual document navigation between fixed test routes.
+        builder.onResolve({ filter: /^next\/navigation$/ }, () => ({
+          path: "navigation",
+          namespace: "maintenance-server-fixture",
+        }));
+        builder.onLoad(
+          { filter: /.*/, namespace: "maintenance-server-fixture" },
+          () => ({
+            contents: "export const useRouter = () => ({refresh() {}});",
+          }),
+        );
+      },
+    },
+  ],
+});
+
+function snapshot(): BetaAdminSnapshot {
+  return {
+    settings: {
+      limit: 20,
+      registrationOpen: true,
+      admissionOpen: true,
+      newMatchesOpen: true,
+      maintenance: "off",
+      announcement: null,
+      disconnectGraceMs: 300000,
+      offerMs: 90000,
+      menuWarningMs: 780000,
+      menuIdleMs: 900000,
+      aiWarningMs: 1200000,
+      aiIdleMs: 1500000,
+    },
+    accounts: [
+      {
+        accountId: "fixture-private-account",
+        loginName: "fixture-private-login",
+        displayName: "Fixture private user",
+        status: "active",
+        state: "waiting",
+        createdAt: null,
+        priority: false,
+      },
+    ],
+    totals: {
+      registered: 1,
+      active: 1,
+      occupiedSeats: 2,
+      connectedSeats: 1,
+      reservedSeats: 1,
+      offeredSeats: 0,
+      playing: 1,
+      waiting: 3,
+      aiMatches: 1,
+      humanMatches: 0,
+    },
+    metrics: null,
+  };
+}
+
+for (const internet of [false, true]) {
+  test(`publishes and withdraws from the separate ${internet ? "VPS" : "LAN"} announcement route`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 900 });
+    const data = snapshot();
+    const writes: BetaAdminAction[] = [];
+    let reject = true;
+    const path = internet
+      ? "/api/account/beta/admin"
+      : "/api/storage/maintenance/beta-announcement";
+    await page.route("https://netgrid.test/**", async (route) => {
+      const current = new URL(route.request().url()).pathname;
+      if (current === "/maintenance/announcements")
+        return route.fulfill({
+          contentType: "text/html; charset=utf-8",
+          body: '<!doctype html><html data-netgrid-server-origin="https://netgrid.test"><body><div id="root"></div></body></html>',
+        });
+      if (current !== path) return route.abort();
+      if (route.request().method() === "GET")
+        return route.fulfill({ json: data });
+      expect(route.request().headers()["x-netgrid-csrf"]).toBe(
+        "fixture-maintenance",
+      );
+      const action = route.request().postDataJSON() as BetaAdminAction;
+      writes.push(action);
+      if (reject)
+        return route.fulfill({
+          status: 409,
+          json: { error: { code: "synthetic_reject" } },
+        });
+      if (action.action !== "setAnnouncement")
+        throw new Error("unexpected_announcement_action");
+      const { announcement, deadlineAt, important } = action;
+      Object.assign(data.settings, { announcement, deadlineAt, important });
+      return route.fulfill({ json: internet ? { ok: true } : data });
+    });
+    const t = de.BetaAdministration;
+    await page.goto("https://netgrid.test/maintenance/announcements");
+    await page.addScriptTag({
+      content:
+        "window.fixture=" +
+        JSON.stringify({ messages: de, area: "announcements", internet }) +
+        ";" +
+        (await bundle).outputFiles[0]!.text,
+    });
+    const text = page.getByLabel(t.announcement.text);
+    await expect(text).toBeVisible();
+    await expect(page.getByRole("table")).toHaveCount(0);
+    await expect(page.getByLabel(t.settings.limit)).toHaveCount(0);
+    await text.fill("Isolierte Testmeldung");
+    await page.getByRole("button", { name: t.announcement.save }).click();
+    await expect(page.getByRole("alert")).toContainText(t.messages.rejected);
+    await expect(text).toHaveValue("Isolierte Testmeldung");
+    reject = false;
+    await page.getByRole("button", { name: t.announcement.save }).click();
+    await expect(page.getByRole("status")).toContainText(t.messages.saved);
+    expect(writes.at(-1)).toMatchObject({
+      action: "setAnnouncement",
+      announcement: "Isolierte Testmeldung",
+    });
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: t.announcement.remove }).click();
+    await expect(text).toHaveValue("");
+    expect(writes.at(-1)).toMatchObject({
+      action: "setAnnouncement",
+      announcement: null,
+      deadlineAt: null,
+      important: false,
+    });
+  });
+}
+
+test("VPS capacity and controls load separately, and dirty settings survive canceled navigation", async ({
+  page,
+}) => {
+  const data = snapshot();
+  const writes: BetaAdminAction[] = [];
+  let reading = 0;
+  let reject = true;
+  const js = (await bundle).outputFiles[0]!.text;
+  await page.route("https://netgrid.test/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/maintenance/controls" || path === "/maintenance/capacity") {
+      const area = path.endsWith("controls") ? "controls" : "capacity";
+      const script = (
+        `window.fixture=${JSON.stringify({ messages: de, area, internet: true })};` +
+        js
+      ).replace(/<\/script/gi, "<\\/script");
+      return route.fulfill({
+        contentType: "text/html; charset=utf-8",
+        body: `<!doctype html><html data-netgrid-server-origin="https://netgrid.test"><body><nav><a href="/maintenance/capacity">Kapazität</a><a href="/maintenance/controls">Steuerung</a></nav><div id="root"></div><script>${script}</script></body></html>`,
+      });
+    }
+    if (path !== "/api/account/beta/admin") return route.abort();
+    if (route.request().method() === "GET") {
+      reading++;
+      return route.fulfill({ json: data });
+    }
+    expect(route.request().headers()["x-netgrid-csrf"]).toBe(
+      "fixture-maintenance",
+    );
+    const action = route.request().postDataJSON() as BetaAdminAction;
+    writes.push(action);
+    if (reject)
+      return route.fulfill({
+        status: 409,
+        json: { error: { code: "synthetic_reject" } },
+      });
+    if (action.action !== "configure")
+      throw new Error("unexpected_control_action");
+    Object.assign(data.settings, action.settings);
+    return route.fulfill({ json: { ok: true } });
+  });
+  const t = de.BetaAdministration;
+  await page.goto("https://netgrid.test/maintenance/capacity");
+  await expect(page.getByText(t.totals.occupiedSeats)).toBeVisible();
+  await expect(page.getByText(t.totals.waiting)).toBeVisible();
+  await expect(page.getByText(t.totals.reservedSeats)).toBeVisible();
+  await expect(page.getByRole("table")).toHaveCount(0);
+  await expect(page.getByLabel(t.settings.limit)).toHaveCount(0);
+  await page.getByRole("link", { name: "Steuerung" }).click();
+  const limit = page.getByLabel(t.settings.limit);
+  await expect(limit).toHaveValue("20");
+  const oldReading = reading;
+  await limit.fill("18");
+  const prevented = page.waitForEvent("dialog");
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await page
+    .getByRole("link", { name: "Kapazität" })
+    .click({ noWaitAfter: true });
+  expect((await prevented).type()).toBe("beforeunload");
+  await expect(page).toHaveURL(/\/maintenance\/controls$/);
+  await expect(limit).toHaveValue("18");
+  await page.getByRole("button", { name: t.saveSettings }).click();
+  await expect(
+    page.getByRole("alert").filter({ hasText: t.messages.rejected }),
+  ).toBeVisible();
+  await expect(limit).toHaveValue("18");
+  reject = false;
+  await page.getByRole("button", { name: t.saveSettings }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: t.messages.saved }),
+  ).toBeVisible();
+  expect(writes).toEqual([
+    { action: "configure", settings: { limit: 18 } },
+    { action: "configure", settings: { limit: 18 } },
+  ]);
+  expect(reading).toBeGreaterThan(oldReading);
+  await page.getByRole("link", { name: "Kapazität" }).click();
+  await expect(page).toHaveURL(/\/maintenance\/capacity$/);
+  await page.goBack();
+  await expect(limit).toHaveValue("18");
+});

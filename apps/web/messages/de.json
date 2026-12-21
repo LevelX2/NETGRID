@@ -812,7 +812,7 @@
       "administration": "Administration",
       "backend": "Backend öffnen",
       "inviteTitle": "Spieler einladen",
-      "inviteSelfHelp": "Link und Code gelten gemeinsam für eine Registrierung ohne Zeitlimit. Kopiere einen davon, bevor du das Profil verlässt. Die Notiz bleibt privat.",
+      "inviteSelfHelp": "Kopiere den Einladungslink, bevor du diese Ansicht verlässt. Das Konto wird erst bei der Registrierung angelegt.",
       "inviteNote": "Notiz (optional)",
       "inviteEmailHelp": "Jeder Link gilt für eine Registrierung ohne Zeitlimit. Die private Notiz bleibt hier. Du kannst den Link auch selbst kopieren und weitergeben.",
       "inviteEmail": "E-Mail-Adresse (optional)",

@@ -5,6 +5,10 @@ import { expect, test } from "@playwright/test";
 import de from "../../apps/web/messages/de.json" with { type: "json" };
 import en from "../../apps/web/messages/en.json" with { type: "json" };
 import fr from "../../apps/web/messages/fr.json" with { type: "json" };
+import deMaintenance from "../../apps/web/messages/maintenance/de.json" with { type: "json" };
+import enMaintenance from "../../apps/web/messages/maintenance/en.json" with { type: "json" };
+import frMaintenance from "../../apps/web/messages/maintenance/fr.json" with { type: "json" };
+
 import type {
   BetaAdminAction,
   BetaAdminSnapshot,
@@ -98,9 +102,9 @@ function fixture(): BetaAdminSnapshot {
 }
 
 for (const [locale, messages, width] of [
-  ["de", de, 1080],
-  ["en", en, 375],
-  ["fr", fr, 640],
+  ["de", { ...de, Maintenance: { ...de.Maintenance, ...deMaintenance } }, 1080],
+  ["en", { ...en, Maintenance: { ...en.Maintenance, ...enMaintenance } }, 375],
+  ["fr", { ...fr, Maintenance: { ...fr.Maintenance, ...frMaintenance } }, 640],
 ] as const) {
   test(
     "beta administration controls, private rows, and refresh " + locale,

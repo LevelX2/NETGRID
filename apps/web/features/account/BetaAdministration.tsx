@@ -4,22 +4,25 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import { formatAppDateTime } from "../../i18n/format";
 import type { AppLocale } from "../../i18n/locale";
-import { AccountClientError } from "./account-client";
+import { AccountClientError, type AccountFetch } from "./account-client";
 import { BetaAnnouncementForm } from "./BetaAnnouncement";
 import {
-  betaPlayerStates,
+  BetaPlayerAccounts,
+  type BasicBetaAdminAccount,
+} from "./BetaPlayerAccounts";
+import {
+  maintenanceAccountFetch,
+  type MaintenanceAccountRequest,
+} from "./maintenance-account-fetch";
+import {
   betaTimerKeys,
   changeBetaAdmin,
   loadBetaAdmin,
   timestampMs,
   validateBetaSettings,
-  visibleBetaAccounts,
   type BetaAdminAction,
-  type BetaAdminRow,
   type BetaAdminSnapshot,
   type BetaCapacitySettings,
-  type BetaRowFilter,
-  type BetaRowSort,
   type BetaSettings,
   type BetaTimestamp,
 } from "./beta-administration-client";
@@ -42,23 +45,6 @@ const totalsKeys = [
   "humanMatches",
 ] as const;
 const settingsModes = ["off", "drain", "closed"] as const;
-const rowFilters = ["all", "blocked", ...betaPlayerStates] as const;
-const rowSorts = ["name", "registered", "queue", "activity"] as const;
-const actions = ["release", "endSessions", "block", "unblock"] as const;
-type RowAction = (typeof actions)[number];
-const areas = [
-  "menu",
-  "collection",
-  "deck_editor",
-  "lobby",
-  "ai",
-  "human",
-] as const;
-type Area = (typeof areas)[number];
-function isArea(area: unknown): area is Area {
-  return areas.some((value) => value === area);
-}
-
 function useDate() {
   const locale = useLocale() as AppLocale;
   const t = useTranslations("BetaAdministration");
@@ -77,15 +63,21 @@ function SettingsForm({
   settings,
   busy,
   perform,
+  onDirtyChange,
+  showHeading,
 }: {
   settings: BetaSettings;
+  showHeading: boolean;
   busy: boolean;
   perform: (change: BetaAdminAction) => Promise<boolean>;
+  onDirtyChange?: ((dirty: boolean) => void) | undefined;
 }) {
   const t = useTranslations("BetaAdministration");
   const [draft, setDraft] = useState<Partial<BetaCapacitySettings>>({});
   const [invalid, setInvalid] = useState(false);
   const values = { ...settings, ...draft };
+  const dirty = Object.keys(draft).length !== 0;
+  useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
   function choose<K extends keyof BetaCapacitySettings>(
     key: K,
     value: BetaCapacitySettings[K],
@@ -106,7 +98,7 @@ function SettingsForm({
       className="accountSegmentContent"
       onSubmit={(event) => void submit(event)}
     >
-      <h3>{t("serverControls")}</h3>
+      {showHeading && <h3>{t("serverControls")}</h3>}
       <p className="muted">{t("settingsHelp")}</p>
       <fieldset disabled={busy} className="betaAdminFields">
         <legend>{t("accessControls")}</legend>
@@ -189,106 +181,13 @@ function SettingsForm({
   );
 }
 
-function AccountActions({
-  row,
-  busy,
-  perform,
+function ServerSummary({
+  snapshot,
+  showHeading,
 }: {
-  row: BetaAdminRow;
-  busy: boolean;
-  perform: (change: BetaAdminAction) => Promise<boolean>;
+  snapshot: BetaAdminSnapshot;
+  showHeading: boolean;
 }) {
-  const t = useTranslations("BetaAdministration");
-  const [draft, setDraft] = useState<{ note?: string; priority?: boolean }>({});
-  const disabled = row.status === "deleted" || busy;
-  async function save(event: FormEvent) {
-    event.preventDefault();
-    if (
-      await perform({
-        action: "updateAccount",
-        accountId: row.accountId,
-        note: draft.note ?? row.note ?? "",
-        priority: draft.priority ?? row.priority,
-      })
-    )
-      setDraft({});
-  }
-  function change(action: RowAction) {
-    if (
-      action !== "unblock" &&
-      !window.confirm(t(`confirm.${action}`, { name: row.displayName }))
-    )
-      return;
-    void perform({ action, accountId: row.accountId });
-  }
-  return (
-    <details>
-      <summary>{t("manage")}</summary>
-      <form
-        className="accountSegmentContent"
-        onSubmit={(event) => void save(event)}
-      >
-        <label>
-          {t("accountNote")}{" "}
-          <textarea
-            maxLength={2000}
-            value={draft.note ?? row.note ?? ""}
-            onChange={(event) =>
-              setDraft((old) => ({ ...old, note: event.target.value }))
-            }
-            disabled={disabled}
-          />
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={draft.priority ?? row.priority}
-            onChange={(event) =>
-              setDraft((old) => ({ ...old, priority: event.target.checked }))
-            }
-            disabled={disabled}
-          />{" "}
-          {t("priority")}
-        </label>
-        <button
-          className="button"
-          type="submit"
-          disabled={disabled || Object.keys(draft).length === 0}
-        >
-          {t("saveAccount")}
-        </button>
-      </form>
-      <div className="accountHeaderActions">
-        {actions
-          .filter((action) =>
-            action === "block"
-              ? row.status !== "disabled"
-              : action === "unblock"
-                ? row.status === "disabled"
-                : true,
-          )
-          .map((action) => (
-            <button
-              key={action}
-              className="button"
-              type="button"
-              disabled={
-                disabled ||
-                (action === "release" &&
-                  row.state !== "seated" &&
-                  row.state !== "offered")
-              }
-              onClick={() => change(action)}
-            >
-              {t(`actions.${action}`)}
-            </button>
-          ))}
-      </div>
-    </details>
-  );
-}
-
-function ServerSummary({ snapshot }: { snapshot: BetaAdminSnapshot }) {
   const locale = useLocale();
   const t = useTranslations("BetaAdministration");
   const date = useDate();
@@ -299,7 +198,7 @@ function ServerSummary({ snapshot }: { snapshot: BetaAdminSnapshot }) {
       : t("missing");
   return (
     <section className="accountSegmentContent">
-      <h3>{t("utilization")}</h3>
+      {showHeading && <h3>{t("utilization")}</h3>}
       <dl>
         {totalsKeys.map((key) => (
           <div key={key}>
@@ -337,10 +236,29 @@ function ServerSummary({ snapshot }: { snapshot: BetaAdminSnapshot }) {
   );
 }
 
-export function BetaAdministration({ csrfToken }: { csrfToken: string }) {
-  const locale = useLocale();
+export function BetaAdministration({
+  csrfToken,
+  section,
+  baseAccounts,
+  betaEnabled = true,
+  request,
+  onDirtyChange,
+}: {
+  csrfToken: string;
+  section?: "capacity" | "controls" | "announcements" | "accounts";
+  baseAccounts?: readonly BasicBetaAdminAccount[] | undefined;
+  betaEnabled?: boolean;
+  request?: MaintenanceAccountRequest | undefined;
+  onDirtyChange?: ((dirty: boolean) => void) | undefined;
+}) {
   const t = useTranslations("BetaAdministration");
-  const date = useDate();
+  const requestRef = useRef(request);
+  requestRef.current = request;
+  const fetcher: AccountFetch = (input, init) =>
+    (requestRef.current ? maintenanceAccountFetch(requestRef.current) : fetch)(
+      input,
+      init,
+    );
   const [snapshot, setSnapshot] = useState<BetaAdminSnapshot>();
   const [loadError, setLoadError] = useState(false);
   const [accessDenied, setAccessDenied] = useState(false);
@@ -350,9 +268,7 @@ export function BetaAdministration({ csrfToken }: { csrfToken: string }) {
   }>();
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<BetaRowFilter>("all");
-  const [sort, setSort] = useState<BetaRowSort>("name");
+  const [unavailable, setUnavailable] = useState(false);
   const [receivedAt, setReceivedAt] = useState(0);
   const writeInFlight = useRef(false);
   const readInFlight = useRef<AbortController | null>(null);
@@ -370,7 +286,7 @@ export function BetaAdministration({ csrfToken }: { csrfToken: string }) {
     };
   }, []);
   useEffect(() => {
-    if (accessDenied) return;
+    if (!betaEnabled || accessDenied || unavailable) return;
     let stopped = false;
     async function refresh() {
       if (stopped || readInFlight.current || writeInFlight.current) return;
@@ -379,6 +295,7 @@ export function BetaAdministration({ csrfToken }: { csrfToken: string }) {
       try {
         const data = await loadBetaAdmin(
           AbortSignal.any([controller.signal, AbortSignal.timeout(6000)]),
+          fetcher,
         );
         if (stopped || controller.signal.aborted) return;
         setSnapshot(data);
@@ -389,6 +306,13 @@ export function BetaAdministration({ csrfToken }: { csrfToken: string }) {
         if (denied(error)) {
           setSnapshot(undefined);
           setAccessDenied(true);
+        } else if (
+          section === "accounts" &&
+          baseAccounts &&
+          error instanceof AccountClientError &&
+          [404, 503].includes(error.status)
+        ) {
+          setUnavailable(true);
         } else setLoadError(true);
       } finally {
         if (readInFlight.current === controller) readInFlight.current = null;
@@ -404,7 +328,7 @@ export function BetaAdministration({ csrfToken }: { csrfToken: string }) {
       readInFlight.current?.abort();
       readInFlight.current = null;
     };
-  }, [accessDenied, revision]);
+  }, [accessDenied, betaEnabled, revision, section, unavailable]);
 
   async function perform(change: BetaAdminAction): Promise<boolean> {
     if (writeInFlight.current) return false;
@@ -414,11 +338,18 @@ export function BetaAdministration({ csrfToken }: { csrfToken: string }) {
     setBusy(true);
     setNotice(undefined);
     try {
-      const result = await changeBetaAdmin(change, csrfToken);
+      const result = await changeBetaAdmin(change, csrfToken, (input, init) =>
+        fetcher(input, { ...init, keepalive: true }),
+      );
       if (result.ok !== true) throw new Error("beta_change_unconfirmed");
       if (!active.current) return false;
+      const controller = new AbortController();
+      readInFlight.current = controller;
       try {
-        const data = await loadBetaAdmin(AbortSignal.timeout(6000));
+        const data = await loadBetaAdmin(
+          AbortSignal.any([controller.signal, AbortSignal.timeout(6000)]),
+          fetcher,
+        );
         if (!active.current) return false;
         setSnapshot(data);
         setReceivedAt(Date.now());
@@ -434,6 +365,8 @@ export function BetaAdministration({ csrfToken }: { csrfToken: string }) {
           setNotice({ key: "unverified" });
         }
         return false;
+      } finally {
+        if (readInFlight.current === controller) readInFlight.current = null;
       }
       return true;
     } catch (error) {
@@ -455,9 +388,11 @@ export function BetaAdministration({ csrfToken }: { csrfToken: string }) {
     }
   }
 
+  const show = (name: NonNullable<typeof section>) =>
+    section === undefined || section === name;
   return (
     <section className="accountSegmentContent betaAdminPanel">
-      <h2>{t("title")}</h2>
+      {section === undefined && <h2>{t("title")}</h2>}
       {accessDenied && (
         <p role="alert" className="notice">
           {t("messages.denied")}
@@ -475,173 +410,52 @@ export function BetaAdministration({ csrfToken }: { csrfToken: string }) {
           </button>
         </p>
       )}
-      {!snapshot && !loadError && !accessDenied && (
-        <p className="muted">{t("loading")}</p>
-      )}
+      {!snapshot &&
+        betaEnabled &&
+        !unavailable &&
+        !loadError &&
+        !accessDenied && (
+          <p className="muted" role="status">
+            {t("loading")}
+          </p>
+        )}
       {notice && !accessDenied && (
         <p className="notice" role={notice.error ? "alert" : "status"}>
           {t(`messages.${notice.key}`)}
         </p>
       )}
-      {snapshot && !accessDenied && (
-        <>
-          <ServerSummary snapshot={snapshot} />
-          <SettingsForm
-            settings={snapshot.settings}
-            busy={busy || loadError}
-            perform={perform}
-          />
-          <BetaAnnouncementForm
-            value={snapshot.settings}
-            busy={busy || loadError}
-            perform={perform}
-          />
-          <h3>{t("players")}</h3>
-          <div className="accountHeaderActions">
-            <label>
-              {t("search")}{" "}
-              <input
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-              />
-            </label>
-            <label>
-              {t("filter")}{" "}
-              <select
-                value={filter}
-                onChange={(event) =>
-                  setFilter(event.target.value as BetaRowFilter)
-                }
-              >
-                {rowFilters.map((value) => (
-                  <option key={value} value={value}>
-                    {t(`filters.${value}`)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              {t("sort")}{" "}
-              <select
-                value={sort}
-                onChange={(event) => setSort(event.target.value as BetaRowSort)}
-              >
-                {rowSorts.map((value) => (
-                  <option key={value} value={value}>
-                    {t(`sorts.${value}`)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <div
-            className="betaAdminTableScroll"
-            tabIndex={0}
-            role="region"
-            aria-label={t("players")}
-          >
-            <table className="betaAdminTable">
-              <thead>
-                <tr>
-                  {(
-                    [
-                      "account",
-                      "status",
-                      "area",
-                      "created",
-                      "lastLogin",
-                      "session",
-                      "seated",
-                      "activity",
-                      "match",
-                      "queue",
-                      "edit",
-                    ] as const
-                  ).map((key) => (
-                    <th key={key} scope="col">
-                      {t(`columns.${key}`)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {visibleBetaAccounts(snapshot.accounts, {
-                  query,
-                  filter,
-                  sort,
-                  locale,
-                }).map((row) => {
-                  const when = timestampMs(row.queuedAt);
-                  const minutes =
-                    when === undefined
-                      ? null
-                      : Math.floor(
-                          Math.max(0, (snapshot.now ?? receivedAt) - when) /
-                            60000,
-                        );
-                  return (
-                    <tr key={row.accountId}>
-                      <th scope="row">
-                        {row.displayName}
-                        <br />
-                        <small>{row.loginName}</small>
-                      </th>
-                      <td>
-                        {t(`filters.${row.state}`)}
-                        {row.status === "disabled" && (
-                          <>
-                            <br />
-                            {t("filters.blocked")}
-                          </>
-                        )}
-                        {row.status === "deleted" && (
-                          <>
-                            <br />
-                            {t("deleted")}
-                          </>
-                        )}
-                        {row.priority && (
-                          <>
-                            <br />
-                            {t("priority")}
-                          </>
-                        )}
-                      </td>
-                      <td>
-                        {isArea(row.area)
-                          ? t(`areas.${row.area}`)
-                          : t("missing")}
-                      </td>
-                      <td>{date(row.createdAt)}</td>
-                      <td>{date(row.lastLoginAt)}</td>
-                      <td>{date(row.sessionStartedAt)}</td>
-                      <td>{date(row.seatedAt)}</td>
-                      <td>{date(row.lastActivityAt)}</td>
-                      <td>{row.matchId ?? t("missing")}</td>
-                      <td>
-                        {row.queuePosition ?? t("missing")}
-                        {minutes !== null && (
-                          <>
-                            <br />
-                            {t("waitingMinutes", { minutes })}
-                          </>
-                        )}
-                      </td>
-                      <td>
-                        <AccountActions
-                          row={row}
-                          busy={busy || loadError}
-                          perform={perform}
-                        />
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </>
+      {snapshot && !accessDenied && show("capacity") && (
+        <ServerSummary
+          snapshot={snapshot}
+          showHeading={section === undefined}
+        />
+      )}
+      {snapshot && !accessDenied && show("controls") && (
+        <SettingsForm
+          settings={snapshot.settings}
+          showHeading={section === undefined}
+          busy={busy || loadError}
+          perform={perform}
+          onDirtyChange={onDirtyChange}
+        />
+      )}
+      {snapshot && !accessDenied && show("announcements") && (
+        <BetaAnnouncementForm
+          value={snapshot.settings}
+          showHeading={section === undefined}
+          busy={busy || loadError}
+          perform={perform}
+          onDirtyChange={onDirtyChange}
+        />
+      )}
+      {show("accounts") && !accessDenied && (snapshot || baseAccounts) && (
+        <BetaPlayerAccounts
+          accounts={snapshot?.accounts}
+          baseAccounts={baseAccounts}
+          now={snapshot?.now ?? receivedAt}
+          busy={busy || loadError}
+          perform={perform}
+        />
       )}
     </section>
   );
