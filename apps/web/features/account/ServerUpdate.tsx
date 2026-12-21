@@ -2,6 +2,7 @@
 
 import { createContext, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
+import { FloatingUpdateNotice } from "./FloatingUpdateNotice";
 import { formatAppDateTime } from "../../i18n/format";
 import type { AppLocale } from "../../i18n/locale";
 import {
@@ -175,20 +176,14 @@ export function UpdateNotice({
   const seconds = Math.ceil((notice.at - now) / 1000);
   const reminder = updateReminder(seconds);
   return (
-    <aside className="serverUpdateNotice" data-urgent={seconds <= 60}>
-      <strong key={reminder} role="alert">
-        {t(reminder, { time: localTime(notice.at, locale) })}
-      </strong>
-      {seconds > 0 ? (
-        <>
-          <span aria-hidden="true">
-            {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
-          </span>
-          <span>{t(notice.affected ? "affected" : "resume")}</span>
-        </>
-      ) : null}
-      {offline && <span>{t("retry")}</span>}
-    </aside>
+    <FloatingUpdateNotice
+      key={notice.at}
+      seconds={seconds}
+      reminder={reminder}
+      title={t(reminder, { time: localTime(notice.at, locale) })}
+      detail={t(notice.affected ? "affected" : "resume")}
+      offline={offline}
+    />
   );
 }
 

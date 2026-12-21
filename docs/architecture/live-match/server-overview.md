@@ -9,7 +9,12 @@ Wichtigkeit oder Zielzeit öffnen sie erneut. Der laufende Countdown
 ändert den Klappzustand nicht. Im Warteraum liefert die Platzabfrage
 die aktuelle Meldung direkt, ohne Abruf der Spielerliste.
 Die zusätzlich vorhandene Update-Anzeige bleibt zuständig für den Countdown
-des Update-Dienstes. Bei derselben Zielminute bleibt der manuelle Text
+des Update-Dienstes. Sie startet oben mit Abstand zur Spielerleiste und lässt
+sich am Griff mit Maus, Touch oder Pfeiltasten verschieben. Pos1 am Griff
+setzt die Position zurück. Der Pfeil reduziert die Anzeige auf Titel und
+Countdown. Die Position und der Klappzustand gelten für den jeweiligen
+Termin. Beim Wechsel wird der Hinweis zur Wiederverbindung ausgeklappt.
+Bei derselben Zielminute bleibt der manuelle Text
 sichtbar und nur der Update-Dienst zeigt die Restzeit. Bestätigte Termine,
 Verschiebungen und Absagen werden aus den Antworten des Update-Dienstes
 übernommen. Die Übersicht startet oder stoppt keinen Betriebsvorgang.
