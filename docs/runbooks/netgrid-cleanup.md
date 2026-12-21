@@ -497,6 +497,17 @@ jeweiligen Online-Sicherungsbefehl verwenden. Vor jeder gesondert bestätigten
 Entfernung die unveränderte Quelle, die Prüfsummen aller Kopien, die
 Lesbarkeit mit SQLite und die Verwendung in Berichten und laufenden Jobs
 prüfen. Bei Abweichungen die zusammengehörigen Dateien erhalten.
+Bei ausdrücklich freigegebenen vollständigen Berichtsordnern unter
+`docs/Berichte/` kann eine Windows-Verzeichnisverknüpfung (Junction) den
+bisherigen Pfad erhalten. Als Ziel einen eigenen Ordner unter
+`backups.aiEvidence` verwenden. Die Freigabe für eine einzelne SQLite-Datei
+umfasst keine weiteren Dateien im selben Ordner. Originalordner nach dem
+Kopieren separat auf dem Quelllaufwerk zurückhalten. Für jede Verknüpfung
+Ziel, vollständigen relativen Dateibestand und SQLite-Zugriff über den
+bisherigen Pfad prüfen. Erst dann die geprüften Originale aus der
+Zwischenablage entfernen. Bei der Bereinigung keine Junction verfolgen.
+Die Berichte sind nur bei verfügbarem Ziellaufwerk erreichbar.
+
 Die zweite SSD schützt nicht vor Verlust des gesamten Rechners.
 
 ### Builds, Caches und Diagnoseausgaben

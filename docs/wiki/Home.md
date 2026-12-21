@@ -35,6 +35,7 @@ NETGRID lets you play the classic Netrunner card game in a browser. As the Runne
 
 | Guide | What you can do |
 | --- | --- |
+| [How the AI makes decisions](How-the-AI-makes-decisions.md) | Explore a run from each side's point of view and see why a plan can change. |
 | [Technical overview](Technical-overview.md) | Follow an action through the engine and see what each player and the AI can know. |
 | [Roadmap](Roadmap.md) | Explore plans for the interface, AI, Sealed, Draft, tournaments, rankings and updates. |
 

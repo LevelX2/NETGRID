@@ -40,13 +40,14 @@ installieren und gebundene private Bildquellen bei Bedarf lokal bereitstellen.
 ```powershell
 $production = 'C:/Users/Lui/.codex/worktrees/studio-production/NETGRID'
 ./scripts/new-netgrid-worktree.ps1 -Name studio-production -Profile Full
-./scripts/start-set-design-studio.ps1 -SourceRepository $production -WorkspaceRoot (Split-Path $production -Parent) -Background -OpenBrowser
+./scripts/start-set-design-studio.ps1 -SourceRepository $production -WorkspaceRoot (Join-Path $HOME '.codex/worktrees') -Background -OpenBrowser
 ```
 
-Der bestehende Produktionsworktree unter `C:/Projekte/NETGRID-worktrees/studio-production`
-bleibt für laufende Aufträge und den lokalen Starter gebunden. Die Neuanlage
-oben gilt nur bei einer Neueinrichtung. Dann auch den lokalen Starter an die
-neue Quelle binden. Ein expliziter
+Der lokale Starter und der Desktop-Einstieg verwenden denselben Produktionsworktree.
+Als WorkspaceRoot gilt auf diesem Rechner der Codex-Stamm unter dem Benutzerprofil.
+Beim Umzug den Controller im Leerlauf anhalten, die SQLite-Sicherung prüfen und
+absolute pnpm-Verknüpfungen nach dem Git-Umzug neu binden. Der gemeinsame
+Worktree bleibt auf seinem bisherigen Branch und Commit. Ein expliziter
 anderer Pfad muss ebenfalls ein registrierter Worktree auf einem
 `codex/`-Branch sein. Fachquellen und Produktionsdateien kommen aus diesem Arbeitsstand.
 Der aktuelle Spielstand kommt aus dem lokalen Git-Branch `main`. Die installierte Programmfassung unter
@@ -314,6 +315,11 @@ und dem üblichen Aktualisieren der Spielanwendung.
 Der Leitstand ist standardmäßig unter `http://localhost:4891` ausschließlich
 lokal erreichbar. `-Port` erlaubt einen anderen nachweislich freien Port; 3100
 und 8787 sind gesperrt. Ein belegter Port wird nicht übernommen.
+Nach einem Update Start, LAN-Antwort und gespeicherte Auftragsbindungen prüfen.
+Die aktive Installation und die letzte funktionierende Vorgängerversion behalten.
+Weitere previous-Verzeichnisse erst nach Prüfung auf Nutzung, Zusatzdateien
+und Links sowie konkreter Löschfreigabe entfernen.
+
 Firefox ist der vorgesehene Browser. Der optionale Zugriff im privaten
 Heimnetz wird ausdrücklich über den Studio-Starter eingerichtet; er gehört
 zur privilegierten Studioverwaltung.
@@ -344,8 +350,9 @@ SQLite-Sicherung. Registrierte Git-Worktrees werden über `git worktree move`
 verschoben; ihre Änderungen und Bindungen bleiben erhalten. Dauerhafte
 Auftragsdateien werden getrennt verschoben. Anschließend bindet das
 CLI-Kommando `relocate-storage --bindings <Datei>` alle Produktionsaufträge
-an die ausdrücklich gesetzten Daten-, Programm- und Worktreewurzeln. Jede
-Bindung prüft Auftrags-, Artefakt- und bisherige Pfadfassung. Entwürfe,
+an die ausdrücklich gesetzten Daten-, Programm- und Worktreewurzeln. Gemeinsame Aufträge verwenden den konfigurierten Produktionsworktree.
+Frühere Einzelaufträge behalten ihren eigenen Auftragsnamen unter der
+neuen Wurzel. Jede Bindung prüft Auftrags-, Artefakt- und bisherige Pfadfassung. Entwürfe,
 Freigaben, Quellenrepository und abgeschlossene Ergebnisse bleiben gleich;
 offene Versuche benötigen nach dem Umzug einen ausdrücklichen neuen Start.
 Der HTTP-Start lehnt veraltete Speicherbindungen sichtbar ab.
