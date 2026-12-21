@@ -5,7 +5,7 @@ import { AudioSettings } from "./AudioSettings";
 import { DEFAULT_CUE_POSITION } from "../actions/cue-position";
 import { type AudioMix } from "../../lib/audio-mix";
 import { BoardLayoutSettings } from "../game-board/BoardLayout";
-import { useProfileStorage } from "./ProfilePreferences";
+import { useCanViewAiDiagnostics, useProfileStorage } from "./ProfilePreferences";
 import { useCardScaleSettings } from "../cards/card-display-settings";
 import {
   ExternalLink,
@@ -224,6 +224,7 @@ export function OptionsPanel({
 }) {
   const t = useTranslations("Settings");
   const profile = useProfileStorage();
+  const canViewAiDiagnostics = useCanViewAiDiagnostics();
 
   const g = useTranslations("Settings.gameplay");
   const [details, setDetails, detailIssues] = useAiDetailInformationSetting();
@@ -559,24 +560,26 @@ export function OptionsPanel({
                 <MatchRulesSettings view={matchView} />
               </section>
             )}
-            <section className="optionGroup">
-              <h3>{g("diagnostics")}</h3>
-              <PreferenceStorageNotice issues={detailIssues} />
-              <Switch
-                data-testid="ai-decision-debug-overlay-toggle"
-                checked={aiDecisionDebugOverlayEnabled}
-                onChange={onAiDecisionDebugOverlayEnabled}
-                label={g("aiDebug")}
-                help={g("optionHelp.aiDebug")}
-              />
-              <Switch
-                data-testid="ai-detail-information-toggle"
-                checked={details}
-                onChange={setDetails}
-                label={g("aiDetails")}
-                help={g("optionHelp.aiDetails")}
-              />
-            </section>
+            {canViewAiDiagnostics && (
+              <section className="optionGroup">
+                <h3>{g("diagnostics")}</h3>
+                <PreferenceStorageNotice issues={detailIssues} />
+                <Switch
+                  data-testid="ai-decision-debug-overlay-toggle"
+                  checked={aiDecisionDebugOverlayEnabled}
+                  onChange={onAiDecisionDebugOverlayEnabled}
+                  label={g("aiDebug")}
+                  help={g("optionHelp.aiDebug")}
+                />
+                <Switch
+                  data-testid="ai-detail-information-toggle"
+                  checked={details}
+                  onChange={setDetails}
+                  label={g("aiDetails")}
+                  help={g("optionHelp.aiDetails")}
+                />
+              </section>
+            )}
             <section className="optionGroup">
               <BuildInfoSettings />
             </section>

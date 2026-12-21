@@ -5,6 +5,7 @@ import {
   type IceOverlap,
 } from "../game-board/ice-overlap";
 import { useState } from "react";
+import { useCanViewAiDiagnostics } from "./ProfilePreferences";
 import {
   ACTION_PANEL_OVERLAY_POSITION_STORAGE_KEY,
   AI_DECISION_DEBUG_OVERLAY_POSITION_STORAGE_KEY,
@@ -79,6 +80,7 @@ function parsePosition(raw: string) {
 }
 
 export function useGameplayPreferences() {
+  const canViewAiDiagnostics = useCanViewAiDiagnostics();
   const preferences = usePersistentPreference({
     key: GAMEPLAY_SETTINGS_STORAGE_KEY,
     defaultValue: DEFAULT_GAMEPLAY_PREFERENCES,
@@ -132,7 +134,7 @@ export function useGameplayPreferences() {
     setResourceStripMode: setters.resourceStripMode,
     setActionPanelMode: setters.actionPanelMode,
     setHandPlacement: setters.handPlacement,
-    aiDecisionDebugOverlayEnabled: debug.value,
+    aiDecisionDebugOverlayEnabled: canViewAiDiagnostics && debug.value,
     setAiDecisionDebugOverlayEnabled: debug.setValue,
     setExposedCardHighlightEnabled: setters.exposedCardHighlightEnabled,
     setPlayableHandHighlightEnabled: setters.playableHandHighlightEnabled,
@@ -143,9 +145,9 @@ export function useGameplayPreferences() {
     setAiDecisionDebugOverlayPosition: debugPosition.setValue,
     storageIssues: [
       ...preferences.storageIssues,
-      ...debug.storageIssues,
+      ...(canViewAiDiagnostics ? debug.storageIssues : []),
       ...actionPanelPosition.storageIssues,
-      ...debugPosition.storageIssues,
+      ...(canViewAiDiagnostics ? debugPosition.storageIssues : []),
     ],
   };
 }
