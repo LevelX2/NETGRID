@@ -3141,7 +3141,7 @@
       "printingId": "onr_classic_035_corruption",
       "sourceSetId": "classic",
       "collectorNumber": "C035",
-      "printedSpecSHA256": "e324f39217f2513d29cfbfb339a8f4e303e97e32cc052fa40136238817911aea",
+      "printedSpecSHA256": "21acc8b51d72a5e14c54ed2c43b784e90e0bd31c0a6baff64bda4d7968c636ab",
       "title": {
         "de": "Bestechlich",
         "en": "Corruption",
@@ -3152,25 +3152,25 @@
         "sha256": "11fc6e49330bd4f086d5873f8407f8a4cb38ec5eb894eb007312db8cef9065fe"
       },
       "de": {
-        "file": "generated-runner-preps/onr_classic_035_corruption-de-a2fc10b70074d7a9.webp",
-        "sha256": "a2fc10b70074d7a973fd50078da7e068db72effb6e2a0e1b1fc499a38463b63b",
+        "file": "generated-runner-preps/onr_classic_035_corruption-de-9f610ba23abecfee.webp",
+        "sha256": "9f610ba23abecfee087a1d9cc9e517d2acfb9812bffadd608ab73766e89fd718",
         "layout": {
-          "ruleFont": 36,
+          "ruleFont": 34.5,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 918.6400000000002,
+          "bottom": 964.5499999999998,
           "limit": 977,
-          "lineCount": 6
+          "lineCount": 7
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_classic_035_corruption-en-6b9f5e263fb1eeed.webp",
-        "sha256": "6b9f5e263fb1eeed4de6bd3e9fb874eb69b4b3aebf01d19445c06d7cf5656c60",
+        "file": "generated-runner-preps/onr_classic_035_corruption-en-c6f019f7ed9226d1.webp",
+        "sha256": "c6f019f7ed9226d1ed6984ddb746d7053b74bc136034e0fbb43c68a818609090",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 918.6400000000002,
+          "bottom": 935.2000000000002,
           "limit": 977,
           "lineCount": 6
         }
@@ -3229,7 +3229,7 @@
       "printingId": "onr_classic_037_finders-keepers",
       "sourceSetId": "classic",
       "collectorNumber": "C037",
-      "printedSpecSHA256": "1a7e38841b4c255e021a0cc8c45682c29041ed8fdf581c01ee07e123eb8f85c6",
+      "printedSpecSHA256": "e94a0e001f6990c65815c9d3961a8ecf7b3247b51c6127eda0cc18f5d845d748",
       "title": {
         "de": "Gefunden, behalten",
         "en": "Finders Keepers",
@@ -3252,15 +3252,15 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_classic_037_finders-keepers-en-a51cdf0c5fd1e15a.webp",
-        "sha256": "a51cdf0c5fd1e15aea00f00f47cde96019fa5186cd7f3643cb87228f772e3fce",
+        "file": "generated-runner-preps/onr_classic_037_finders-keepers-en-65adb1da49b58653.webp",
+        "sha256": "65adb1da49b58653cd341aca1024d3b8656fd1acaa24ff43c50d2c444d86a83e",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 702.64,
+          "bottom": 745.84,
           "limit": 977,
-          "lineCount": 1
+          "lineCount": 2
         }
       },
       "fr": {

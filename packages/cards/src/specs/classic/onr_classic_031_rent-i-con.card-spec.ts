@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[1]: Break ice subroutine. At the end of this run, trash Rent-I-Con.\n\n[1]: +1 strength",
+      "[1]: Break ice subroutine. At the end of this run, trash Rent-I-Con.\n\n[1]: +1 strength.",
     localizations: {
       fr: {
         title: "Icône à louer",
@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Miet-Ikone",
         rulesText:
-          "[1]: Breche eine ICE-Subroutine. Trashe Miet-Ikone am Ende dieses Runs.\n\n[1]: +1 Stärke.",
+          "[1]: Brich eine ICE-Subroutine. Trashe Miet-Ikone am Ende dieses Runs.\n\n[1]: +1 Stärke.",
       },
     },
   },

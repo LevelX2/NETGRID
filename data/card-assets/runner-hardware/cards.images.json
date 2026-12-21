@@ -1758,7 +1758,7 @@
       "printingId": "onr_classic_047_little-black-box",
       "sourceSetId": "classic",
       "collectorNumber": "C047",
-      "printedSpecSHA256": "db0aa1b2fccffa1d79346bc4dae18f6627e4daea62298eeaf57e136a2bd348b5",
+      "printedSpecSHA256": "9bc564492b1d829968652d99a8959ba6299e651d455e562453efb5be758c33c6",
       "title": {
         "de": "Kleine schwarze Box",
         "en": "Little Black Box",
@@ -1787,8 +1787,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_classic_047_little-black-box-en-7c9973de8105fe8e.webp",
-        "sha256": "7c9973de8105fe8ec34b459cb1a141fb3cc275602a6f06501b8d21089a41f108",
+        "file": "generated-runner-hardware/onr_classic_047_little-black-box-en-804fbcd1eb1058fd.webp",
+        "sha256": "804fbcd1eb1058fd7a4078b2329692a024e5818af9b8fd0240e8d6d218559f31",
         "layout": {
           "ruleFont": 28.5,
           "titleFont": 57,
@@ -1959,7 +1959,7 @@
       "printingId": "onr_classic_052_zetatech-portastation",
       "sourceSetId": "classic",
       "collectorNumber": "C052",
-      "printedSpecSHA256": "54e4339d2118b0e4ba8ec201cff533997af66449daac0a9064916864e4d6cca7",
+      "printedSpecSHA256": "7d82cd9dd34f6c0ec3947a6aa5ca975eb70f40f2c0f81724c85c44dba2b15be8",
       "title": {
         "de": "Zetatech-Tragestation",
         "en": "Zetatech Portastation",
@@ -1986,8 +1986,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-hardware/onr_classic_052_zetatech-portastation-en-9b31a22bca2a21f7.webp",
-        "sha256": "9b31a22bca2a21f71606abd010113bb358de36466595e54531c19684c697cc02",
+        "file": "generated-runner-hardware/onr_classic_052_zetatech-portastation-en-971313d1b0acc573.webp",
+        "sha256": "971313d1b0acc573e18dbe9a2782dc0b6e9e3b3791ea00e68c4ad6d1f76469ae",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
