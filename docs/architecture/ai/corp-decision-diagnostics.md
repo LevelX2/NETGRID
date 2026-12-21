@@ -1740,6 +1740,123 @@ Schutz während eines Runner-Zugs.
 node --import tsx scripts/corp-linear-fort-dev07.mts --horizon fort-free-dev-20261221-ivory-2 fort-free-dev-20261221-speed-2 fort-free-dev-20261221-fast-1 fort-free-dev-20261221-lab-2
 ```
 
+#### ICE aktivieren oder Zugriff zulassen
+
+Das laufende Run-Fenster gehört zu `corp.defend_servers`. Die
+[Defense-Discovery](../../../packages/ai/src/corp/defense/defense-rez-discovery.ts)
+verknüpft die genaue Rez-Route mit der
+[Wertungsreserve](../../../packages/ai/src/corp/defense/corp-defense-score-reserve.ts).
+Bei einem produktiven Angebot wird
+[der Pass ausgesondert](../../../packages/ai/src/plans/corp-action-disposition-contributors.ts).
+Bei verletzter Reserve kann schon die Aktivierung ausscheiden. Der lineare
+Vergleich der Corp-Hauptaktionen erhält diese beiden Alternativen nicht.
+
+Der [Simulatorvergleich](../../../scripts/lib/corp-linear-rez.mts) beobachtet
+die angebotenen Wege aus Corp-Sicht. Er bindet das aktuelle ICE, Ziel,
+Preis und die Einschätzung des Zugriffs an dieselbe Stellung. Nur ein
+gewöhnliches Angebot aus genau einer Aktivierung und einem Pass mit
+einfacher Zahlung wird verglichen. Weitere Aktionen, Sonderzahlungen und
+fehlende Bindungen bleiben offen. Die rekonstruierte Reserve erklärt den
+bekannten Kostenpfad. Die tatsächlich gewählte Aktion wird separat erfasst.
+
+Je Agenda werden die beiden **frühesten finanzierbaren Wertungen** nach der
+sofortigen Zahlung beziehungsweise dem Pass verglichen. Bedingung sind der
+Fortbestand des Projekts und unveränderte weitere Kosten. Bei `m` fehlenden
+Marken, `k` freien Klicks und `d` einbehaltenen nächsten Einnahmen braucht
+die Corp bei einfachen Aktionen für den nächsten Zug
+`max(0, m − max(0, k − m − d))` verfügbare Credits, sofern `k ≥ m` und der
+Pflichtzug möglich ist. Die Rechnung enthält keine freiwillige Restreserve.
+Sie allein bescheinigt weder den Fortbestand der Agenda noch eine legale
+Wertung. Das prüfen die [nativen Abzweigungen](../../../scripts/lib/corp-linear-rez.test.mts).
+
+Die [Engine-Projektion](../../../packages/engine/src/game/view/visible-corp-score-continuation-quote.ts)
+und die [Validierung der KI-Eingabe](../../../packages/ai/src/input-dto/corp-card-quotes.ts)
+rechnen Geldklicks mit derselben Einbehaltung wie die tatsächliche
+Gutschrift ab. Vorhandenes Geld bleibt verfügbar. Bei zwei fehlenden Marken,
+drei Klicks und einer offenen Einbehaltung bringt der einzige freie
+Geldklick null Credits. Für die Siegwertung braucht die Corp dann beide
+Credits bereits vor Zugbeginn.
+
+Für ein installiertes Projekt mit vollständiger Quote veröffentlicht
+[Score](../../../packages/ai/src/corp/score/score-funding-windows.ts) im Run
+zusätzlich das Mindestguthaben, mit dem die Wertung noch im zweiten Folgezug
+finanzierbar ist. Defense vergleicht den frühesten Termin beim Pass mit dem
+Termin nach Aktivierung und weiteren gebundenen Schutzkosten.
+`admission.scoreTiming` zeigt `next`, `second` oder `outside` je Weg. Ein
+fehlender Vergleich ist kein Gleichstand. Der Pass setzt für diese Prüfung
+den günstigsten Fall ohne weitere Ausgabe an.
+
+- Der Stopp eines sofortigen Runner-Siegs und der Schutz der angegriffenen
+  Wertungsagenda selbst behalten Vorrang.
+- Erreicht der Pass den nächsten Zug, bleibt die dafür nötige Summe geschützt.
+  Erreicht er erst den zweiten, darf die Corp bei einem nachgewiesenen Stopp
+  mit gefährdeten Punkten die niedrigere Reserve nutzen, wenn sie den
+  zweiten Termin und weitere Schutzansprüche wahrt. Liegen beide Wege
+  außerhalb des Horizonts, gibt der Vergleich kein Geld frei.
+- In der HQ-Probe mit vier gefährdeten Punkten, drei fehlenden Marken und
+  einem oder zwei Credits stoppt die Corp jetzt den Zugriff. Beide Wege
+  erreichen die Wertung im zweiten Folgezug. Bei drei Credits ermöglicht
+  der Pass die frühere Wertung. Bei vier bleibt sie auch nach Aktivierung
+  erreichbar. Die [nativen Prüfungen](../../../packages/ai/src/corp/defense/score-rez-timing.native.test.ts)
+  binden diese Entscheidungen an Plan, Schritt und die aktuelle Aktion.
+
+#### Punkte für eine frühere Wertung abgeben
+
+Im [Vergleich der Wertungsfolgen](../../../scripts/lib/corp-linear-score-race.test.mts)
+ist bei drei Credits nach dem Pass die Wertung im nächsten Corp-Zug
+finanzierbar. Der Stopp kostet einen Credit und verschiebt sie bei normalen
+Geldklicks um einen Zug. Für die Beurteilung sind drei Fragen getrennt
+zu beantworten.
+
+1. **Wer kann zuerst gewinnen?** Ein sofortiger Runner-Sieg beendet die
+   Folge vor der eigenen Wertung. Bleibt die Corp im Spiel, kann der Pass
+   die eigene Siegwertung vor den nächsten Runner-Zug ziehen. Dabei zählen
+   auch erfolgreiche Runs mit weiteren verfügbaren Aktionen.
+2. **Welche Punkte ändern am selben Stichtag den Besitzer?** Verglichen
+   werden beide Wege bis zur zweiten eigenen Wertungsmöglichkeit. Erhält
+   die Corp auf beiden Wegen denselben Punkt, zählt der frühere Ertrag nur
+   über seine Verwendung. Geht die Agenda beim Warten an den Runner, steigen
+   durch die frühe Wertung die eigenen Punkte und die gegnerischen sinken.
+   Ein später erneut erreichbares HQ mindert den Nutzen des ersten Stopps.
+   Vorab zählen die sichtbare Exposition und die zusätzlichen
+   Zugriffschancen. Das spätere Ziehergebnis dient nur der Prüfung.
+3. **Führt die Corp den gewählten Weg aus?** Im Versuch mit vier Punkten
+   in HQ verbrauchte die freie Corp den ersten Klick nach dem Pass für
+   eine Data Wall vor F&E. Selbst bei vorgegebener erster Entwicklung
+   folgte die Installation beim zweiten Klick. Die Ein-Punkt-Agenda wurde
+   in beiden freien Zweigen erst im zweiten Corp-Zug gewertet.
+
+Bei 0 zu 0 und einem überwindbaren ICE am Außenfort erreichte der freie Runner in vier
+Vergleichen die verzögerte Agenda. Bringt sie `A` Punkte und kostet der
+Pass sicher `H` HQ-Punkte, beträgt der Vorteil im Punktabstand dann
+`2 × A − H`. Zwei eigene Punkte anstelle von zwei gestohlenen verändern
+den Abstand um vier. Bleibt die Agenda hinter ICE sicher, entfällt dieser
+Vorteil. Bei unsicherem Ausgang sind die erwarteten Punktestände beider
+Wege am selben Termin maßgeblich. Eine mögliche Siegwertung hat Vorrang.
+
+Eine frühere Auszahlung kann die Antwort ändern. Bei vier eigenen Punkten
+und zwei vorbereiteten Agenden brachte Hostile Takeover fünf Credits.
+Drei davon finanzierten Marine Arcology. So gewann die Corp im zweiten
+Zug. Bei umgekehrter Reihenfolge blieb sie bei sechs Punkten.
+Bei offener F&E installierte die freie Corp stattdessen zuerst ICE.
+Bei geschützter F&E wertete sie die Zwei-Punkte-Agenda zuerst. Hier
+reichte ein einziger vorgegebener Klick auf Hostile Takeover, um die
+Gewinnfolge einzuleiten. Danach entschieden beide Seiten frei.
+
+Das sind Entwicklungsproben mit kontrolliertem Kartenbestand. Sie liefern
+keinen festen Kurs für Credits, Klicks und Punkte. Als nächste Prüfung
+sollte Defense den erwarteten Nutzen des Passes an die konkrete Agenda,
+den spätesten Wertungstermin und die dafür nötigen Aktionen binden.
+Score sollte die Fortsetzung nach dem Pflichtziehen und jedem weiteren
+Schritt mit den dann aktuellen Angeboten prüfen. Eine veränderte Bedrohung kann
+einen Wechsel rechtfertigen. Die Untersuchung selbst ändert keine KI-Wahl.
+
+```powershell
+node --import tsx --test scripts/lib/corp-linear-rez.test.mts
+node --import tsx --test scripts/lib/corp-linear-score-race.test.mts
+node --import tsx scripts/corp-linear-fort-dev07.mts --rez fort-free-dev-20261221-ivory-2 fort-free-dev-20261221-speed-2 fort-free-dev-20261221-fast-1 fort-free-dev-20261221-lab-2
+```
+
 ### Lineare Auswahl im Simulator prüfen
 
 Die beiden Befehle zeigen die festgelegten Eingaben ohne Spielstart.

@@ -27,6 +27,7 @@ import type { ActionSemanticCandidate } from "../../action-semantic-candidate-ty
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import { readCorpCounterBankPreparationQuote } from "../../plans/corp-counter-bank-preparation-quote";
 import { corpScorePreservesMandatoryDrawHorizon } from "./score-mandatory-draw-horizon";
+import { secondTurnScoreReserve } from "./score-funding-windows";
 import { type CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import {
@@ -312,6 +313,10 @@ export function corpNextTurnScoreContinuationProjects(
             currentScoreCredits,
           )
         : undefined;
+      const requiredCreditsForSecondCorpTurn = secondTurnScoreReserve(
+        input.playerView,
+        quote,
+      );
       const lastDrawScoreSurvival =
         scoreline?.deadline === "last_draw_window" &&
         quote.terminalScore &&
@@ -362,6 +367,9 @@ export function corpNextTurnScoreContinuationProjects(
             serverId: quote.serverId,
             requiredCreditsBeforeNextCorpTurn:
               quote.creditsRequiredBeforeNextCorpTurn,
+            ...(requiredCreditsForSecondCorpTurn !== undefined
+              ? { requiredCreditsForSecondCorpTurn }
+              : {}),
             remainingAdvancementCounters: quote.remainingAdvancementCounters,
             nextCorpTurnGuaranteedFlexibleClicks:
               quote.nextCorpTurnGuaranteedFlexibleClicks,
