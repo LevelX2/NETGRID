@@ -1800,13 +1800,60 @@ den günstigsten Fall ohne weitere Ausgabe an.
   erreichbar. Die [nativen Prüfungen](../../../packages/ai/src/corp/defense/score-rez-timing.native.test.ts)
   binden diese Entscheidungen an Plan, Schritt und die aktuelle Aktion.
 
-Offen bleibt die strategische Abwägung zwischen einer früheren gewöhnlichen
-Wertung und abgegebenen Punkten. Die Zeitrechnung allein bestimmt weder
-den Wert eines weiteren Runner-Zugs noch die Wahrscheinlichkeit eines
-späteren Diebstahls.
+#### Punkte für eine frühere Wertung abgeben
+
+Im [Vergleich der Wertungsfolgen](../../../scripts/lib/corp-linear-score-race.test.mts)
+ist bei drei Credits nach dem Pass die Wertung im nächsten Corp-Zug
+finanzierbar. Der Stopp kostet einen Credit und verschiebt sie bei normalen
+Geldklicks um einen Zug. Für die Beurteilung sind drei Fragen getrennt
+zu beantworten.
+
+1. **Wer kann zuerst gewinnen?** Ein sofortiger Runner-Sieg beendet die
+   Folge vor der eigenen Wertung. Bleibt die Corp im Spiel, kann der Pass
+   die eigene Siegwertung vor den nächsten Runner-Zug ziehen. Dabei zählen
+   auch erfolgreiche Runs mit weiteren verfügbaren Aktionen.
+2. **Welche Punkte ändern am selben Stichtag den Besitzer?** Verglichen
+   werden beide Wege bis zur zweiten eigenen Wertungsmöglichkeit. Erhält
+   die Corp auf beiden Wegen denselben Punkt, zählt der frühere Ertrag nur
+   über seine Verwendung. Geht die Agenda beim Warten an den Runner, steigen
+   durch die frühe Wertung die eigenen Punkte und die gegnerischen sinken.
+   Ein später erneut erreichbares HQ mindert den Nutzen des ersten Stopps.
+   Vorab zählen die sichtbare Exposition und die zusätzlichen
+   Zugriffschancen. Das spätere Ziehergebnis dient nur der Prüfung.
+3. **Führt die Corp den gewählten Weg aus?** Im Versuch mit vier Punkten
+   in HQ verbrauchte die freie Corp den ersten Klick nach dem Pass für
+   eine Data Wall vor F&E. Selbst bei vorgegebener erster Entwicklung
+   folgte die Installation beim zweiten Klick. Die Ein-Punkt-Agenda wurde
+   in beiden freien Zweigen erst im zweiten Corp-Zug gewertet.
+
+Bei 0 zu 0 und einem überwindbaren ICE am Außenfort erreichte der freie Runner in vier
+Vergleichen die verzögerte Agenda. Bringt sie `A` Punkte und kostet der
+Pass sicher `H` HQ-Punkte, beträgt der Vorteil im Punktabstand dann
+`2 × A − H`. Zwei eigene Punkte anstelle von zwei gestohlenen verändern
+den Abstand um vier. Bleibt die Agenda hinter ICE sicher, entfällt dieser
+Vorteil. Bei unsicherem Ausgang sind die erwarteten Punktestände beider
+Wege am selben Termin maßgeblich. Eine mögliche Siegwertung hat Vorrang.
+
+Eine frühere Auszahlung kann die Antwort ändern. Bei vier eigenen Punkten
+und zwei vorbereiteten Agenden brachte Hostile Takeover fünf Credits.
+Drei davon finanzierten Marine Arcology. So gewann die Corp im zweiten
+Zug. Bei umgekehrter Reihenfolge blieb sie bei sechs Punkten.
+Bei offener F&E installierte die freie Corp stattdessen zuerst ICE.
+Bei geschützter F&E wertete sie die Zwei-Punkte-Agenda zuerst. Hier
+reichte ein einziger vorgegebener Klick auf Hostile Takeover, um die
+Gewinnfolge einzuleiten. Danach entschieden beide Seiten frei.
+
+Das sind Entwicklungsproben mit kontrolliertem Kartenbestand. Sie liefern
+keinen festen Kurs für Credits, Klicks und Punkte. Als nächste Prüfung
+sollte Defense den erwarteten Nutzen des Passes an die konkrete Agenda,
+den spätesten Wertungstermin und die dafür nötigen Aktionen binden.
+Score sollte die Fortsetzung nach dem Pflichtziehen und jedem weiteren
+Schritt mit den dann aktuellen Angeboten prüfen. Eine veränderte Bedrohung kann
+einen Wechsel rechtfertigen. Die Untersuchung selbst ändert keine KI-Wahl.
 
 ```powershell
 node --import tsx --test scripts/lib/corp-linear-rez.test.mts
+node --import tsx --test scripts/lib/corp-linear-score-race.test.mts
 node --import tsx scripts/corp-linear-fort-dev07.mts --rez fort-free-dev-20261221-ivory-2 fort-free-dev-20261221-speed-2 fort-free-dev-20261221-fast-1 fort-free-dev-20261221-lab-2
 ```
 
