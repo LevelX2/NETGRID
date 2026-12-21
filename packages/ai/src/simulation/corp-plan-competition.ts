@@ -24,7 +24,10 @@ import {
   type DrawProject,
 } from "./corp-draw-runner-window";
 import { fixedIncome } from "./corp-funding-paths";
-import { compareLinearEndings } from "./corp-linear-comparison";
+import {
+  compareLinearEndings,
+  priceDevelopment,
+} from "./corp-linear-comparison";
 
 type Entry = ReturnType<typeof describeStrategyLine>;
 type Price = {
@@ -33,7 +36,12 @@ type Price = {
   total: number;
   attack: { maximum: number; exposure: number; terminal: boolean };
   protected?: boolean;
-  endings?: { path: string[]; total: number }[];
+  development?: ReturnType<typeof priceDevelopment>["development"];
+  endings?: {
+    path: string[];
+    total: number;
+    development?: ReturnType<typeof priceDevelopment>["development"];
+  }[];
 };
 
 function open(reason: string) {
@@ -93,6 +101,7 @@ function finalClick(
   roots: ReadonlyMap<string, CorpTurnStep>,
   reference: number,
   slots: number[],
+  discount?: number,
 ) {
   const { input, domain } = s;
   const view = input.playerView;
@@ -158,6 +167,7 @@ function finalClick(
       project: projects.get(i),
     })),
     reference,
+    discount,
   );
 }
 
@@ -171,6 +181,7 @@ export function compareFinalAgendaPlans(
     project: DrawProject | undefined;
   }[],
   reference: number,
+  discount?: number,
 ) {
   const rows: Price[] = [];
   let reserve: number | undefined;
@@ -196,10 +207,29 @@ export function compareFinalAgendaPlans(
       project &&
       protectedInTime({ price, protection: fort.scoring }, project.maximum);
     if (secured === null) return open("unknown_protection");
+    const components = { ...price.components };
+    let development: Price["development"];
+    if (
+      discount !== undefined &&
+      (price.kind === "next" || price.kind === "second")
+    ) {
+      const p = price.targetAccess;
+      if (!p) return open("unknown_protection");
+      const adjusted = priceDevelopment(
+        price.kind,
+        components,
+        p.numerator / p.denominator,
+        discount,
+      );
+      components.timing = adjusted.timing;
+      components.potential = adjusted.potential;
+      development = adjusted.development;
+    }
     rows.push({
       index,
-      total: price.total,
-      components: price.components,
+      total: Object.values(components).reduce((a, b) => a + b, 0),
+      components,
+      ...(development ? { development } : {}),
       attack: price.attack,
       ...(secured === undefined ? {} : { protected: secured }),
     });
@@ -212,6 +242,7 @@ export function compareFinalAgendaPlans(
 export function preparePlanCompetition(
   engine: CorpTurnForecast,
   planCheck: PlanCheck,
+  discount?: number,
 ) {
   const roots = new Map<string, CorpTurnStep>();
   const forecast: CorpTurnForecast = {
@@ -275,6 +306,7 @@ export function preparePlanCompetition(
         roots,
         reference,
         slots,
+        discount,
       );
       if (final) return { receipt: { basis: "agenda", hidden, ...final } };
       // Compare all measured continuations already admitted for each start.
@@ -288,7 +320,12 @@ export function preparePlanCompetition(
         ...first,
         ...extra.map(({ option, outlook }) => ({ ...first[option]!, outlook })),
       ];
-      const priced = compareLinearEndings(facts.context.pointsToWin, offers, 0);
+      const priced = compareLinearEndings(
+        facts.context.pointsToWin,
+        offers,
+        0,
+        discount,
+      );
       if (!priced.rows)
         return { receipt: { basis: "turn", hidden, ...open(priced.reason) } };
       const scores = priced.rows.map((row) => row.total);
@@ -297,7 +334,7 @@ export function preparePlanCompetition(
       const rows = selected.map((slot, i) => {
         const index = slots[i]!;
         options[index] = offers[slot]!;
-        const { total, components } = priced.rows[slot]!;
+        const { total, components, development } = priced.rows[slot]!;
         return {
           index,
           endings: [
@@ -308,9 +345,13 @@ export function preparePlanCompetition(
           ].map((k) => ({
             path: offers[k]!.outlook!.steps.map((step) => step.type),
             total: scores[k]!,
+            ...(priced.rows[k]!.development
+              ? { development: priced.rows[k]!.development }
+              : {}),
           })),
           total,
           components,
+          ...(development ? { development } : {}),
           attack: options[index]!.outlook!.after.attack!,
         };
       });
@@ -318,6 +359,9 @@ export function preparePlanCompetition(
         receipt: {
           basis: priced.origin ? "delta" : "turn",
           hidden,
+          ...(priced.origin?.development
+            ? { originDevelopment: priced.origin.development }
+            : {}),
           ...rankCorpPlans(rows, reference),
         },
         options,

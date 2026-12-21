@@ -238,6 +238,7 @@ export function positionOutlooks(
           observation.waitWindow = w;
         }
       : undefined,
+    collection === "competition",
   );
   const heads = entries.map((e) => {
     const a = input.legalActions.find((a) => a.actionId === e.binding.action);
@@ -642,6 +643,7 @@ export function positionOutlooks(
             agendaWindow = w;
           }
         : undefined,
+      collection === "competition",
     );
     // A closed turn takes precedence over an unresolved prefix. Never
     // use paid income as if it still remained in the treasury.

@@ -441,14 +441,14 @@ it("ranks all executable starts, prices all visited endings and verifies the new
   );
 }, 60000);
 
-it("finds the last-click agenda newly offered after an operation without pricing the draw", () => {
+function developmentTrial(developmentDiscount?: number, actionIndex?: number) {
   const seed = "corp-linear-full-dev01-synthetic-001";
   const batches: CorpStrategyBatch[] = [];
   const game = simulateAiGame({
     seed,
     matchId: seed,
     simulationRngSeed: seed + "-rng",
-    maxActions: 24,
+    maxActions: developmentDiscount === undefined ? 24 : 7,
     corpDifficulty: "hard",
     runnerDifficulty: "hard",
     rulesFormatId: "unlimited",
@@ -457,7 +457,11 @@ it("finds the last-click agenda newly offered after an operation without pricing
       corp: standardSnapshot("standard_corp_original_speed_v10"),
       runner: standardSnapshot("standard_runner_rd_express"),
     },
-    corpOrderTrial: { mode: "plan_competition" },
+    corpOrderTrial: {
+      mode: "plan_competition",
+      ...(developmentDiscount !== undefined ? { developmentDiscount } : {}),
+      ...(actionIndex !== undefined ? { actionIndex } : {}),
+    },
     corpStrategyCapture: (b) => batches.push(b),
   });
   expect(game.errors).toEqual([]);
@@ -466,6 +470,11 @@ it("finds the last-click agenda newly offered after an operation without pricing
   const choice = (index: number) =>
     batch.windows.find((w) => w.index === index)!.domain!.search
       .strategicChoice!;
+  return { game, batch, choice };
+}
+
+it("finds the last-click agenda newly offered after an operation without pricing the draw", () => {
+  const { game, batch, choice } = developmentTrial();
   const before = choice(4),
     last = choice(5);
   expect(before.options.map((o) => o.role)).not.toContain("score");
@@ -507,6 +516,43 @@ it("finds the last-click agenda newly offered after an operation without pricing
   expect(choice(21).selected).toBe(choice(21).reference);
   expect(choice(22).competition?.reason).toBe("tie");
   expect(choice(22).selected).toBe(choice(22).reference);
+}, 60000);
+
+it("discounts the actual agenda after income before ranking starts, with a different last-click tie", () => {
+  const { game, batch, choice } = developmentTrial(0.5);
+  const c = choice(4);
+  expect(c.competition).toMatchObject({ reason: "change", hidden: [0] });
+  expect(
+    c.competition?.rows?.find((r) => r.index === c.reference),
+  ).toMatchObject({
+    total: expect.closeTo(-7.9, 6),
+    development: { kind: "next", access: 1, base: 17, credited: 8.5 },
+    components: {
+      timing: 7,
+      potential: 1.5,
+      exposure: expect.closeTo(-10.4, 6),
+      clicks: -6,
+    },
+  });
+  expect(c.competition?.rows?.find((r) => r.index === c.selected)?.total).toBe(
+    -6,
+  );
+  expect(game.actionSequence.slice(4, 6).map((a) => a.actionType)).toEqual([
+    "gain_credit",
+    "gain_credit",
+  ]);
+  expect(batch.planExecutions?.find((r) => r.index === 4)).toMatchObject({
+    confirmedSteps: 2,
+    status: "confirmed",
+  });
+
+  // Keep the original operation and vary the last click in isolation.
+  const final = developmentTrial(1, 5);
+  const last = final.choice(5);
+  expect(last.competition).toMatchObject({ reason: "tie", reserve: 3 });
+  expect(last.competition?.rows?.map((r) => r.total)).toEqual([-288, -288]);
+  expect(last.selected).toBe(last.reference);
+  expect(final.game.actionSequence[5]!.actionType).toBe("install_card");
 }, 60000);
 
 it("releases the forecast when only the initial choice is enabled", () => {
@@ -586,6 +632,22 @@ it.each([5, 6])(
     });
     expect(comparison.leaders).toEqual(credits === 6 ? [2] : [0, 1]);
     expect(comparison.reason).toBe(credits === 6 ? "change" : "tie");
+    for (const discount of [0, 0.5, 1]) {
+      const priced = compareFinalAgendaPlans(project, ends, 1, discount);
+      const agenda = priced.rows![2]!;
+      const access = credits === 6 ? 0 : 1;
+      expect(agenda.development).toEqual({
+        kind: "second",
+        base: 8,
+        access,
+        credited: 8 * (1 - access * discount),
+      });
+      expect(agenda.total).toBe(
+        comparison.rows![2]!.total - 8 * access * discount,
+      );
+      expect(agenda.attack).toEqual(comparison.rows![2]!.attack);
+      expect(priced.leaders).toEqual(comparison.leaders);
+    }
     expect(
       compareFinalAgendaPlans(
         project,

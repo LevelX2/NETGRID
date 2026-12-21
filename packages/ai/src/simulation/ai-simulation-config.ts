@@ -65,7 +65,13 @@ export type AiSimulationConfig = {
   /** Private ICE allocation or competition between free portfolio offers. */
   corpOrderTrial?:
     | { actionIndex: number; mode: "reference" | "deadline" }
-    | { actionIndex?: number; mode: "ice_destination" | "plan_competition" };
+    | { actionIndex?: number; mode: "ice_destination" }
+    | {
+        actionIndex?: number;
+        mode: "plan_competition";
+        /** Fraction of ordinary development at stake for certain fort access. */
+        developmentDiscount?: number;
+      };
   /** Reviewed hypotheses for the private offer observation only. */
   corpStrategyAdvice?: import("./corp-offer-deck").CorpReviewedDeckAdvice;
   /** Private opt-in study. Includes preparation and the confirmed agenda batch. */

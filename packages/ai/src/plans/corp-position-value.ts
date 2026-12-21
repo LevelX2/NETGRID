@@ -50,6 +50,7 @@ export function positionBoard(
   earlyDefense = false,
   goalPressure = false,
   observe?: (window: AgendaWindowObservation) => void,
+  measureDevelopment = false,
 ) {
   const next = window.complete ? window.projectedView : undefined;
   const risk = next
@@ -69,35 +70,61 @@ export function positionBoard(
     : cash;
   const free = spendable - (attack?.rez ?? 0);
   const budget = own.corpFutureFlexibleClicks;
-  const agendas = v.servers.flatMap((s) =>
-    visibleInstalledRoot(s).filter((a) => a.known && a.type === "agenda"),
-  );
-  const horizon = { draws: own.stackOrRdCount, nextPoints: 0, secondPoints: 0 };
-  let progress = 0,
+  const projects:
+    | {
+        kind: "next" | "second";
+        points: number | null;
+        access: number | null;
+      }[]
+    | undefined = measureDevelopment ? [] : undefined;
+  const horizon = {
+    draws: own.stackOrRdCount,
+    nextPoints: 0,
+    secondPoints: 0,
+    ...(projects ? { projects } : {}),
+  };
+  let agendas = 0,
+    progress = 0,
     nextTurn = 0,
     secondTurn = 0;
-  for (const a of agendas) {
-    const done = a.advancementCounters ?? 0;
-    progress += done;
-    if (!budget || a.advancementRequirement === undefined) continue;
-    const missing = Math.max(
-      0,
-      a.advancementRequirement - done,
-    );
-    // Ordinary one-credit advances only. Excludes unobserved future draws
-    // and income. Alternatives compete for the same clicks and reserve.
-    const effort = missing + Math.max(0, missing - free);
-    if (effort <= budget[0] && (!goalPressure || horizon.draws >= 1)) {
-      nextTurn++;
-      if (a.agendaPoints !== undefined)
-        horizon.nextPoints = Math.max(horizon.nextPoints, a.agendaPoints);
-    } else if (
-      effort <= budget[0] + budget[1] &&
-      (!goalPressure || horizon.draws >= 2)
-    ) {
-      secondTurn++;
-      if (a.agendaPoints !== undefined)
-        horizon.secondPoints = Math.max(horizon.secondPoints, a.agendaPoints);
+  for (const site of v.servers) {
+    for (const a of visibleInstalledRoot(site)) {
+      if (!a.known || a.type !== "agenda") continue;
+      agendas++;
+      const done = a.advancementCounters ?? 0;
+      progress += done;
+      if (!budget || a.advancementRequirement === undefined) continue;
+      // A credit still needed after the joint rez costs one future action.
+      const missing = Math.max(0, a.advancementRequirement - done);
+      const effort = missing + Math.max(0, missing - free);
+      const soon = effort <= budget[0] && (!goalPressure || horizon.draws >= 1);
+      if (soon) {
+        nextTurn++;
+        if (a.agendaPoints !== undefined)
+          horizon.nextPoints = Math.max(horizon.nextPoints, a.agendaPoints);
+      } else if (
+        effort <= budget[0] + budget[1] &&
+        (!goalPressure || horizon.draws >= 2)
+      ) {
+        secondTurn++;
+        if (a.agendaPoints !== undefined)
+          horizon.secondPoints = Math.max(horizon.secondPoints, a.agendaPoints);
+      } else continue;
+      if (!projects) continue;
+      // Bind the actual agenda to the same defense quote as the joint bill.
+      // Only anonymous alternatives leave this projection.
+      const fort = next?.servers.find((s) => s.id === site.id);
+      const p =
+        risk?.knowledge === "known" &&
+        fort &&
+        visibleInstalledRoot(fort).some((c) => c.instanceId === a.instanceId)
+          ? risk.servers.find((s) => s.serverId === site.id)?.accessProbability
+          : undefined;
+      projects.push({
+        kind: soon ? "next" : "second",
+        points: a.agendaPoints ?? null,
+        access: p ? p.numerator / p.denominator : null,
+      });
     }
   }
   const ice = v.servers.flatMap((s) => s.ice);
@@ -107,7 +134,7 @@ export function positionBoard(
     cash,
     free,
     clicks: own.clicks,
-    agendas: agendas.length,
+    agendas,
     progress,
     nextTurn,
     secondTurn,

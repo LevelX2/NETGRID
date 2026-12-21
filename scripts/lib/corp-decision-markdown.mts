@@ -813,6 +813,7 @@ function showLinear(d: D, lines: string[], active: boolean) {
       terminal: "Partieende gesondert beurteilen",
       incomplete: "Mindestens ein Ende ist offen",
       missing_horizon: "Zeitfenster oder Pflichtzug fehlt",
+      unknown_protection: "Schutz der erreichbaren Agenda ist ungeklärt",
     };
     lines.push(
       "",

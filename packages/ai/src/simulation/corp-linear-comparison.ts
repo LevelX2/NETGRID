@@ -63,10 +63,8 @@ function opportunity(b: LinearBoard, target: number) {
       timing: (urgency ? 48 : 24) * factor,
       potential: 0,
     };
-  if (next)
-    return { kind: "next" as const, timing: 14, potential: 3 * nextPoints };
-  if (second)
-    return { kind: "second" as const, timing: 6, potential: secondPoints };
+  if (next) return ordinary("next", nextPoints);
+  if (second) return ordinary("second", secondPoints);
   return { kind: "none" as const, timing: 0, potential: 0 };
 }
 
@@ -153,19 +151,100 @@ export function linearPositionValue(
   return { kind, components };
 }
 
-// Post-game comparison of fixed endpoints. No access to the chosen command,
+function ordinary(kind: "next" | "second", points: number) {
+  return kind === "next"
+    ? { kind, timing: 14, potential: 3 * points }
+    : { kind, timing: 6, potential: points };
+}
+
+// Access is conditional on an attack against this fort. The discount is
+// a sensitivity parameter, never an estimate of Runner behavior.
+export function priceDevelopment(
+  kind: "next" | "second",
+  bonus: { timing: number; potential: number },
+  access: number,
+  discount: number,
+) {
+  if (![access, discount].every((n) => Number.isFinite(n) && n >= 0 && n <= 1))
+    throw Error("corp_linear:invalid_development");
+  const factor = 1 - discount * access;
+  const timing = bonus.timing * factor;
+  const potential = bonus.potential * factor;
+  return {
+    timing,
+    potential,
+    development: {
+      kind,
+      access,
+      base: bonus.timing + bonus.potential,
+      credited: timing + potential,
+    },
+  };
+}
+
+function endValue(
+  b: Measured,
+  target: number,
+  extra: number,
+  discount?: number,
+) {
+  const { kind, components } = linearPositionValue(b, target, extra);
+  if (
+    discount === undefined ||
+    kind === "none" ||
+    kind === "win_next" ||
+    kind === "win_second"
+  )
+    return { kind, components };
+  const projects = b.horizon.projects;
+  if (!projects || projects.length !== b.nextTurn + b.secondTurn) return null;
+  let best: ReturnType<typeof priceDevelopment> | undefined;
+  for (const p of projects) {
+    if (p.access === null || p.points === null) return null;
+    const value = priceDevelopment(
+      p.kind,
+      ordinary(p.kind, p.points),
+      p.access,
+      discount,
+    );
+    // Equal credit for two agendas must not make the reported access
+    // depend on the order in which the forts were built.
+    const d = value.development,
+      prior = best?.development;
+    if (
+      !prior ||
+      d.credited > prior.credited ||
+      (d.credited === prior.credited &&
+        (d.access < prior.access ||
+          (d.access === prior.access && d.base > prior.base)))
+    )
+      best = value;
+  }
+  if (!best) return null;
+  const { timing, potential, development } = best;
+  return {
+    kind: development.kind,
+    components: { ...components, timing, potential },
+    development,
+  };
+}
+
+// Comparison of fixed endpoints. No access to the chosen command,
 // actual future, hidden cards or evaluator. Every role in a group must be
 // covered. A missing common origin permits end levels only, never a delta.
 export function compareLinearEndings(
   target: number,
   offers: readonly EndOffer[],
   extra: number,
+  discount?: number,
 ) {
   if (
     !Number.isSafeInteger(target) ||
     target <= 0 ||
     !Number.isSafeInteger(extra) ||
-    extra < 0
+    extra < 0 ||
+    (discount !== undefined &&
+      (!Number.isFinite(discount) || discount < 0 || discount > 1))
   )
     throw Error("corp_linear:invalid_context");
 
@@ -177,6 +256,7 @@ export function compareLinearEndings(
       | "limited"
       | "terminal"
       | "incomplete"
+      | "unknown_protection"
       | "missing_horizon",
   ) => ({ schema, reason, extra, rows: null }) as const;
   if (offers.length < 2) return open("single");
@@ -214,21 +294,32 @@ export function compareLinearEndings(
   }
   const origin =
     measured(before) && before.horizon.draws > 0
-      ? linearPositionValue(before, target, extra)
-      : null;
-  const rows = ends.map((end, index) => {
-    const { kind, components } = linearPositionValue(end, target, extra);
+      ? endValue(before, target, extra, discount)
+      : undefined;
+  if (origin === null) return open("unknown_protection");
+  const rows = [];
+  for (const [index, end] of ends.entries()) {
+    const value = endValue(end, target, extra, discount);
+    if (!value) return open("unknown_protection");
+    const { components } = value;
     if (origin)
       for (const key of Object.keys(components) as (keyof typeof components)[])
         components[key] -= origin.components[key];
     const total = Object.values(components).reduce((a, b) => a + b, 0);
-    return { index, kind, components, total };
-  });
+    rows.push({ index, ...value, total });
+  }
   const maximum = Math.max(...rows.map((row) => row.total));
   const leaders = rows
     .filter((row) => maximum - row.total <= 1e-9)
     .map((row) => row.index);
-  return { schema, reason: null, extra, origin, rows, leaders } as const;
+  return {
+    schema,
+    reason: null,
+    extra,
+    origin: origin ?? null,
+    rows,
+    leaders,
+  } as const;
 }
 
 // A diagnostic slice of the existing measured comparison. Preserve the
