@@ -459,8 +459,8 @@
         "de": "Datenfort-Rückgewinnung",
         "fr": "Récupération d’un fort de données"
       },
-      "printedSpecSHA256": "4a8be253244a1c9d4620ce0ff7ab14164496fc3cdf6a0dacc22d4aa82e36602b",
-      "rulesTextSHA256": "a95f2bc17a47e7be5ab749491db0b7c1b44ac05e5824aac3f7c5d1f67146bc9f",
+      "printedSpecSHA256": "e71d6a4e8eb83a043bd9503b5beac8241c006d86899bf747b67510fae3f8b39b",
+      "rulesTextSHA256": "c07cefb4dda1578e950b9ca587fce7b257067e2256e9c7a3f84cdf1fb07ebc8e",
       "subtypes": [
         "gray-ops"
       ],
@@ -481,13 +481,13 @@
         "sha256": "7e159632e347877d7012008402873af97b81a5629028cc8915ba8f3ea671c2ab"
       },
       "en": {
-        "file": "generated-corporation-agendas/onr_v1_197_data-fort-reclamation-en-fe58c8de909107ec.webp",
-        "sha256": "fe58c8de909107ecda71f03c56cbf358f9c0d9b8176277abcb8875da5356614c",
+        "file": "generated-corporation-agendas/onr_v1_197_data-fort-reclamation-en-36a3671dadbee286.webp",
+        "sha256": "36a3671dadbee2861db95f1a442191688853fa93c953a18c889d43db41836415",
         "layout": {
-          "ruleFont": 31.5,
+          "ruleFont": 33.5,
           "titleFont": 56.5,
           "typeFont": 33,
-          "bottom": 944.03,
+          "bottom": 975.6800000000002,
           "limit": 977,
           "lineCount": 7
         }
@@ -507,8 +507,8 @@
         "de": "Polizeivertrag Detroit",
         "fr": "Contrat avec la police de Detroit"
       },
-      "printedSpecSHA256": "9216cac71df03c3471db7cc7b2a3e6f3f33fdc399159d6682bda697bcacf68b5",
-      "rulesTextSHA256": "0d79de439c588eea168e760febac7f741a2b9ec74ab22933c5389b1f2a113e87",
+      "printedSpecSHA256": "19a72b04f02ef5bbd95b8fa583c562e5982512e4554a29ab2ba6fad3c7fde9b1",
+      "rulesTextSHA256": "73620ecd9888140b752d0c72a866f7b8e5c6d25e68d2133b4bf927beaed7005b",
       "subtypes": [
         "black-ops"
       ],
@@ -529,15 +529,15 @@
         "sha256": "488960e32fcccc1608e2f9383a6d4841c1b012b6b7ee413c831ab6b7537cf7e6"
       },
       "en": {
-        "file": "generated-corporation-agendas/onr_v1_198_detroit-police-contract-en-219d5c09a2d34ae4.webp",
-        "sha256": "219d5c09a2d34ae42abde601e28b9c98a48f55d251092ee5593853601ee9556c",
+        "file": "generated-corporation-agendas/onr_v1_198_detroit-police-contract-en-d3c15a3de1f860d3.webp",
+        "sha256": "d3c15a3de1f860d3514231a64e2c90a602016bb64fa2f73c1c1e4981096c8c2b",
         "layout": {
-          "ruleFont": 36,
+          "ruleFont": 35.5,
           "titleFont": 55,
           "typeFont": 33,
-          "bottom": 893.7599999999999,
+          "bottom": 950.1749999999998,
           "limit": 977,
-          "lineCount": 5
+          "lineCount": 6
         }
       },
       "fr": {
@@ -603,8 +603,8 @@
         "de": "Verschlüsselungsdurchbruch",
         "fr": "Percée en cryptographie"
       },
-      "printedSpecSHA256": "906960f53625147e738ae8111981e6c198ae7497ccbeebde6352a300988d7187",
-      "rulesTextSHA256": "ca68a2524bc1b378f5857d0192e7ac7a02c6841c1c5c0757a0ff82ab6cca9c62",
+      "printedSpecSHA256": "eb3c740f9aeb24b8932c63da92f04015a4d1d1ede59eb74ee5134eaa976ae823",
+      "rulesTextSHA256": "1022e52c62d3f0ed5c550e01f372d70de67515fd1961e2fa43c5288f9682fca6",
       "subtypes": [
         "research"
       ],
@@ -625,13 +625,13 @@
         "sha256": "c39667265f06ea5a5a5c5f778e40cd9262a5082a27e62a3d4255697baf8d28b3"
       },
       "en": {
-        "file": "generated-corporation-agendas/onr_v1_200_encryption-breakthrough-en-dd7733744d58d65f.webp",
-        "sha256": "dd7733744d58d65fa50531e78909c9efc4121370dc988c66eb543d36e0dab0fa",
+        "file": "generated-corporation-agendas/onr_v1_200_encryption-breakthrough-en-154d91a545d3ee9d.webp",
+        "sha256": "154d91a545d3ee9d70c0c353ab18b111da10144bbbca67a0522a482236c85dab",
         "layout": {
           "ruleFont": 36,
           "titleFont": 50,
           "typeFont": 33,
-          "bottom": 938.0399999999998,
+          "bottom": 954.5999999999998,
           "limit": 977,
           "lineCount": 6
         }
@@ -1515,8 +1515,8 @@
         "de": "Überlegene Netzbarrieren",
         "fr": "Barrières réseau renforcées"
       },
-      "printedSpecSHA256": "75c5e69571404446da1b2fa23798bbb355ad223c15c60474a4e2c62f1f19bdf3",
-      "rulesTextSHA256": "5ec8d7a885481c1a4d0159cc7a4eab419274f329bf84fe72ab4a9a476fb0421f",
+      "printedSpecSHA256": "3494b1a7af56940e6252e511b7eda08843219fc14e4bedcdd35a01c3be7c2e3f",
+      "rulesTextSHA256": "89ea288b5e75a2db7d8babdc209ccf99762a876e6e5819884c7b32d459fa9fa2",
       "subtypes": [
         "research"
       ],
@@ -1537,15 +1537,15 @@
         "sha256": "c912dae0a29f0d2974ab8cfe4ec5a89bd3b247953e017afb781878a949e1b806"
       },
       "en": {
-        "file": "generated-corporation-agendas/onr_v1_219_superior-net-barriers-en-b710078d5ca64c61.webp",
-        "sha256": "b710078d5ca64c616a90165785f6ecc46c3aeec849dad255f50792d750d72c6c",
+        "file": "generated-corporation-agendas/onr_v1_219_superior-net-barriers-en-b8c0fdcd688b4fe1.webp",
+        "sha256": "b8c0fdcd688b4fe12361a532ebf3324c57d9a28c013a63d42871bdc4e4056ffe",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 893.7599999999999,
+          "bottom": 954.5999999999998,
           "limit": 977,
-          "lineCount": 5
+          "lineCount": 6
         }
       },
       "fr": {

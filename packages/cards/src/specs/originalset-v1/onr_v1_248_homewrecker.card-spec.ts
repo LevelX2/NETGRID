@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[Subroutine] Trace 5 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.",
+      "[Subroutine] Trace 5 – If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage.\nThis damage cannot be prevented.",
     localizations: {
       fr: {
         title: "Homewrecker™",

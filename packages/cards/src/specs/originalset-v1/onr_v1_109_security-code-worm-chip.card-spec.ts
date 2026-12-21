@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play only if you made a successful run on HQ this turn. Trash a piece of unrezzed ice.",
+      "Play only if you made a successful run on HQ this turn.\nTrash a piece of unrezzed ice.",
     localizations: {
       fr: {
         title: "Puce WORM pour codes de sécurité",

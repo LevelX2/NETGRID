@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "All walls have +1 strength. When you score Superior Net Barriers, reveal as many walls as you wish. Then, gain [1] for each revealed or rezzed wall.",
+      "All walls have +1 strength.\n\nWhen you score Superior Net Barriers, reveal as many installed walls as you wish. Then, gain [1] for each revealed or rezzed wall.",
     localizations: {
       fr: {
         title: "Barrières réseau renforcées",

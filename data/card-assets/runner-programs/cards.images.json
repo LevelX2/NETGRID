@@ -124,7 +124,7 @@
       "printingId": "onr_v1_003_baedekers-net-map",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "003",
-      "printedSpecSHA256": "f9c76710b4f1c1bc79b44eecbb57e7fada77953348bf29f3fca660f769b7a6cf",
+      "printedSpecSHA256": "ba46224835146c3348cf0031a9ec78099b126f93ea1ab7491c69fa71909bcc71",
       "title": {
         "de": "Baedekers Netzkarte",
         "en": "Baedeker’s Net Map",
@@ -156,8 +156,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-programs/onr_v1_003_baedekers-net-map-en-76752a9389f7b9ef.webp",
-        "sha256": "76752a9389f7b9effde3b90eb488909201f7611d62556a36c2fcd63acdea6af5",
+        "file": "generated-runner-programs/onr_v1_003_baedekers-net-map-en-3bda791eedac2c72.webp",
+        "sha256": "3bda791eedac2c72720894133519ad012e1b15da3aeab276b1b8ec69f66b4b41",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -177,7 +177,7 @@
       "printingId": "onr_v1_004_bakdoor",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "004",
-      "printedSpecSHA256": "b503ad8d578a514f8b05a11b597167b4cf6823981deb18820b54d40c96294edf",
+      "printedSpecSHA256": "498c0eb8006efb7b9eb67ec7d436e5fd6ecbb10c4f65fa61c89c98c88c7ab41f",
       "title": {
         "de": "Hintertür",
         "en": "Bakdoor™",
@@ -209,8 +209,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-programs/onr_v1_004_bakdoor-en-edc726fc0be66e37.webp",
-        "sha256": "edc726fc0be66e372c7e179215cce122c42e1bdda45b421f481b4c9bb2a7826f",
+        "file": "generated-runner-programs/onr_v1_004_bakdoor-en-b57fc71b28e1254f.webp",
+        "sha256": "b57fc71b28e1254f149fdb6ab95e70bff982aecc8eaf0dc1d8caae935dd37b3f",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -3116,7 +3116,7 @@
       "printingId": "onr_v1_059_self-modifying-code",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "059",
-      "printedSpecSHA256": "dedd54fbae4e55a0fff503d73ec6e5d0304b8f0f9ec587f628ce6e1cb0b7289b",
+      "printedSpecSHA256": "0f80e3587a91ffca716325cdd8246602fe7e44db6535c74ce3f270587fb567d5",
       "title": {
         "de": "Selbständernder Code",
         "en": "Self-Modifying Code",
@@ -3148,8 +3148,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-programs/onr_v1_059_self-modifying-code-en-392c396b7e27ae61.webp",
-        "sha256": "392c396b7e27ae615efdbab09222652672d13f09587fe209040282bd6dde9f11",
+        "file": "generated-runner-programs/onr_v1_059_self-modifying-code-en-e429556607cdceb8.webp",
+        "sha256": "e429556607cdceb8e820899775578e46aa14903aa47f2fc6839a005119c45c88",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -3970,7 +3970,7 @@
       "printingId": "onr_v1_075_zetatech-software-installer",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "075",
-      "printedSpecSHA256": "4e9a1a0b241155f1eccf0dad299dc8221532c8b76ce008249792b02d64507b6e",
+      "printedSpecSHA256": "bc8a37d66552a5eaa51d9aa2551f9e3d6c45bc0b0c0dfe5424f357322bb4d3ea",
       "title": {
         "de": "Zetatech-Installationshilfe",
         "en": "Zetatech Software Installer",
@@ -4002,13 +4002,13 @@
         }
       },
       "en": {
-        "file": "generated-runner-programs/onr_v1_075_zetatech-software-installer-en-a4c577e089bf780a.webp",
-        "sha256": "a4c577e089bf780a09ebde5728842de224921b5b96f6539026a068b492810c38",
+        "file": "generated-runner-programs/onr_v1_075_zetatech-software-installer-en-531e75ba1247ebd9.webp",
+        "sha256": "531e75ba1247ebd97487ffdd78e924089b14e82d87b6c557d5b08fee97d5c76c",
         "layout": {
-          "ruleFont": 34.5,
+          "ruleFont": 36,
           "titleFont": 46,
           "typeFont": 33,
-          "bottom": 954.8899999999996,
+          "bottom": 968.3199999999998,
           "limit": 977,
           "lineCount": 7
         }
