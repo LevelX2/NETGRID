@@ -80,6 +80,7 @@ for (const enabled of [false, true]) {
       });
     });
 
+    await page.clock.install();
     await page.goto("https://netgrid.test/");
     await page.addScriptTag({
       content:
@@ -98,22 +99,28 @@ for (const enabled of [false, true]) {
       await expect(page.getByRole("complementary")).toHaveCount(0);
       return;
     }
-    await expect(page.getByText("Your place in line: 1")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Position 1" }),
+    ).toBeVisible();
     expect(commands.slice(0, 2).map(({ action }) => action)).toEqual([
       "presence",
       "join",
     ]);
     state = "offered";
+    await page.clock.fastForward(15050);
     await expect(
       page.getByText("A player slot is reserved for you."),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Enter to play" }).click();
+    await page
+      .getByRole("button", { name: en.BetaPlayerAccess.accept })
+      .click();
     expect(commands).toContainEqual(
       expect.objectContaining({ action: "accept", offerId: "current" }),
     );
     await expect(page.getByRole("complementary")).toHaveCount(0);
     await draft.fill("Unsaved deck");
     showWarning = true;
+    await page.clock.fastForward(4050);
     const confirm = page.getByRole("button", { name: "I’m still here" });
     await expect(confirm).toBeVisible();
     await confirm.click();
@@ -121,6 +128,7 @@ for (const enabled of [false, true]) {
       .poll(() => commands.some(({ confirmation }) => confirmation === true))
       .toBe(true);
     state = "outside";
+    await page.clock.fastForward(4050);
     await expect(
       page.getByText("Your player slot was released. You are still signed in."),
     ).toBeVisible();

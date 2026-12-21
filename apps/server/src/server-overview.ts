@@ -266,6 +266,16 @@ export class ServerOverview {
     );
   }
 
+  currentAnnouncement(): ServerOverviewAnnouncement | null {
+    const notice = this.announcement;
+    if (
+      !notice ||
+      (notice.deadlineAt !== null && notice.deadlineAt <= this.now())
+    )
+      return null;
+    return { ...notice };
+  }
+
   snapshot(viewer?: string): ServerOverviewSnapshot {
     this.sweep();
     const statuses = new Map<string, "waiting" | "playing">();

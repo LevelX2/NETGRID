@@ -307,6 +307,7 @@ import { MatchJoinConsole } from "../features/match-start/MatchJoinConsole";
 import { MatchResumePanel } from "../features/match-start/MatchResumePanel";
 
 import { AccountPanel } from "../features/account/AccountPanel";
+import { BetaGate } from "../features/account/BetaGate";
 import {
   actionSlotSideForView,
   opponentSide,
@@ -347,20 +348,41 @@ export default function Page() {
   const accountSession = useAccountSession();
   return (
     <ProfilePreferences session={accountSession}>
-      <link
-        rel="preload"
-        as="image"
-        href={shellImages.world}
-        fetchPriority="high"
-      />
-      <GamePage accountSession={accountSession} />
+      <BetaGate
+        accountSession={accountSession}
+        key={
+          accountSession.accessPolicy?.betaAdmissionEnabled
+            ? accountSession.session?.sessionId
+            : "local"
+        }
+      >
+        {(betaAccess, onArea) => (
+          <>
+            <link
+              rel="preload"
+              as="image"
+              href={shellImages.world}
+              fetchPriority="high"
+            />
+            <GamePage
+              accountSession={accountSession}
+              betaAccess={betaAccess}
+              onArea={onArea}
+            />
+          </>
+        )}
+      </BetaGate>
     </ProfilePreferences>
   );
 }
 function GamePage({
   accountSession,
+  betaAccess,
+  onArea,
 }: {
   accountSession: ReturnType<typeof useAccountSession>;
+  betaAccess: ReturnType<typeof useBetaPlayerAccess>;
+  onArea: (area: BetaArea) => void;
 }) {
   const profileIssues = useProfileIssues();
   const router = useRouter();
@@ -914,14 +936,7 @@ function GamePage({
           : entryTab === "catalog"
             ? "collection"
             : "menu";
-  const betaAccess = useBetaPlayerAccess(
-    accountSession.accessPolicy?.betaAdmissionEnabled === true &&
-      Boolean(accountSession.account),
-    accountSession.session?.sessionId,
-    accountSession.csrfToken,
-    betaArea,
-    accountSession.account?.role !== "admin",
-  );
+  useEffect(() => onArea(betaArea), [betaArea, onArea]);
   const {
     closeSocket,
     ensureSocketConnected,
@@ -3076,9 +3091,6 @@ function GamePage({
     onCuePosition: setCuePosition,
     onAiPacingMode: updateLocalAiPacingMode,
   } satisfies ComponentProps<typeof OptionsPanel>;
-  if (accountSession.required && !accountSession.account) {
-    return <AccountPanel accountSession={accountSession} />;
-  }
   if (!session || !payload || !activeView) {
     const participantProps = {
       displayName,

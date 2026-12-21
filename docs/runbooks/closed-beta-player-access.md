@@ -38,6 +38,27 @@ gegen einen Menschen wechselt der aktive Platz zu dieser Partie. Das
 Übungsspiel bleibt später über „Meine Spiele“ erreichbar. Nach einem
 Seitenwechsel in der Serie bestimmt die neue Spielart die Inaktivitätsfrist.
 
+## Warteraum
+
+Bei der ersten Anmeldung im Tab fordert ein Spielerkonto automatisch einen
+Platz an, wenn der Zutritt offen ist. Admins starten den Spielzugang selbst.
+Ohne Platz zeigt die App den Warteraum mit Profil, Abmeldung und gegebenenfalls
+dem Backend-Link. Erst mit Platz startet die Spieloberfläche einschließlich
+Partielisten und Wiederverbindung. Bei Platzverlust pausiert sie und behält
+lokale Entwürfe im geöffneten Tab. Der Wiedereinstieg erfolgt per Knopfdruck.
+
+Der Warteraum zeigt die eigene Position und die Zahl der vorher Wartenden.
+Angebote müssen vor Ablauf der angezeigten Restzeit angenommen werden.
+Eine automatische Abfrage startet frühestens 15 Sekunden nach der letzten
+Antwort. Der Client sendet bei `presence` an `/api/account/beta` die Felder
+`waitingRoom` und, wenn vorhanden, `knownRevision`. Ohne Änderung kommen nur
+`unchanged` und `serverTime` zurück. Die Restzeit zählt lokal weiter.
+Eine neue Servermeldung ändert ebenfalls die Revision. Das Lebenszeichen
+im Warteraum gilt 45 Sekunden. Damit darf eine Abfrage ausfallen.
+Bedienung, Rückkehr aus dem Seiten-Cache und Abmeldung wirken sofort.
+Die getrennte Sitzungsprüfung und die Prüfung auf geplante Serverupdates
+bleiben aktiv. Die normale Platzprüfung nach dem Einlass läuft alle vier Sekunden.
+
 ## Administration
 
 Ein Passwort-Admin kann sich auch bei Vollbelegung anmelden und

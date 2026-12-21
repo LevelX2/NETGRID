@@ -68,7 +68,11 @@ Im Profil wählt ein Spieler ein gemeinsames Porträt für alle Decks und
 beide Seiten. Die Vorschau zeigt den Anzeigenamen unter dem Motiv.
 „Übernehmen“ speichert nach Serverbestätigung genau eine ID in
 `options.portrait`. Die Gruppen `runner`, `corp` und `neutral` enthalten
-je 24 Motive. Ohne Auswahl und für Gäste bleibt die Namensanzeige erhalten.
+je 24 Motive. Für neue und bestehende Konten ohne eigene Wahl liefert
+der Profildienst die ID `netgrid` mit einer abstrakten Silhouette.
+Das Symbol ist als SVG direkt in der Anzeige enthalten.
+Das Standardporträt lässt sich in der Vorschau erneut wählen und mit
+„Übernehmen“ speichern. Gäste behalten ihre eigene Namensanzeige.
 Die drei eigens erzeugten WebP-Bögen in `apps/web/public/portraits/`
 enthalten je sechs Spalten und vier Zeilen. Die Nummern laufen ab 1
 zeilenweise und bleiben an das Motiv gebunden.

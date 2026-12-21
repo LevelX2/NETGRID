@@ -4,6 +4,7 @@ import { Check, UserRound } from "lucide-react";
 import { useState, type ComponentProps } from "react";
 import { useTranslations } from "use-intl/react";
 import {
+  DEFAULT_PORTRAIT_ID,
   PORTRAIT_GROUPS,
   portraitIds,
   type PortraitGroup,
@@ -67,6 +68,19 @@ export function PortraitPicker({
           >
             {saving ? t("saving") : t("save")}
           </button>
+          {selected !== DEFAULT_PORTRAIT_ID && (
+            <button
+              type="button"
+              className="button"
+              disabled={!profile || saving}
+              onClick={() => {
+                setDraft(DEFAULT_PORTRAIT_ID);
+                setFailed(false);
+              }}
+            >
+              {t("useDefault")}
+            </button>
+          )}
           {changed && (
             <button
               className="button"

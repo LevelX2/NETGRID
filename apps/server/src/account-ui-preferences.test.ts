@@ -28,6 +28,7 @@ describe("account UI preferences", () => {
       });
       expect(await service.load(alpha.accountId)).toEqual({
         chronicleWidth: "wide",
+        options: { portrait: "netgrid" },
       });
       await service.save(alpha.accountId, { chronicleWidth: "narrow" });
       await service.save(beta.accountId, { chronicleWidth: "off" });
@@ -44,6 +45,7 @@ describe("account UI preferences", () => {
       });
       expect(await service.load(beta.accountId)).toEqual({
         chronicleWidth: "off",
+        options: { portrait: "netgrid" },
       });
       await expect(
         service.save(alpha.accountId, { chronicleWidth: "invalid" }),
@@ -73,9 +75,11 @@ describe("account UI preferences", () => {
       await accounts.deleteAccountPrivateData({ ...record, status: "deleted" });
       expect(await service.load(alpha.accountId)).toEqual({
         chronicleWidth: "wide",
+        options: { portrait: "netgrid" },
       });
       expect(await service.load(beta.accountId)).toEqual({
         chronicleWidth: "off",
+        options: { portrait: "netgrid" },
       });
     } finally {
       storage.close();
