@@ -183,6 +183,7 @@ import { iceSalePreparations } from "../../corp/economy/ice-sale-preparation";
 
 type StrategicVariant =
   | { alternativeSite: string }
+  | { earlyFort: true }
   | { contestedAction: string };
 
 export function corpContext(
@@ -370,6 +371,39 @@ export function corpContext(
   };
 }
 
+// The last live click and its private preview must rediscover the same
+// project, with every other constraint still applied by the score owner.
+export function contestedScoreFrame(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+  previous: ResidentPlanPortfolio | undefined,
+  discardKeepScore: DiscardKeepScorer | undefined,
+  binding: { actionId: string; projectId: string },
+) {
+  const strategy = {};
+  const variant = corpContext(
+    input,
+    candidates,
+    previous,
+    discardKeepScore,
+    strategy,
+    undefined,
+    undefined,
+    false,
+    {
+      contestedAction: binding.actionId,
+    },
+  );
+  const project = (variant.domain as CorpPlanDomain).scoreProjects.find(
+    (p) =>
+      p.projectId === binding.projectId &&
+      p.feasible &&
+      p.routeAssessment === "corp_contested_install_trial" &&
+      p.actionIds?.includes(binding.actionId),
+  );
+  if (project) return { variant, strategy, project };
+}
+
 export function withStrategicDefense(
   context: PlanSchedulerContext,
   defenseId: string,
@@ -381,7 +415,9 @@ export function withStrategicDefense(
     ...(layer
       ? {
           defenseNeeds: [
-            ...(context.domain as CorpPlanDomain).defenseNeeds,
+            ...(context.domain as CorpPlanDomain).defenseNeeds.filter(
+              (need) => need.defenseId !== layer.defenseId,
+            ),
             layer,
           ],
         }
@@ -704,6 +740,7 @@ function buildCorpDomain(
       project.projectId === initialDeferredLastClickScoreProject?.projectId,
   );
   const remoteProjects = buildCorpScoringRemoteDiscovery({
+    ...(variant && "earlyFort" in variant ? { earlyFort: true } : {}),
     ...(alternativeSite ? { alternativeSite } : {}),
     ...(strategy
       ? {

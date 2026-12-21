@@ -1,4 +1,5 @@
 import type { AiDecisionInputWithDeckCapabilities } from "../runtime/ai-decision-input-types";
+import { isMaterialCentralInstall } from "../plans/corp-strategic-offers";
 import type { DrawComparison } from "./corp-draw-comparison";
 import type { CorpRankingProbe } from "../runtime/corp-ranking-probe";
 import type { CorpStrategyProbe } from "../plans/corp-strategy-probe";
@@ -273,23 +274,33 @@ function completeFrame(
     const link = choice.bindings[choice.selected],
       winner = comparison.winner;
     const changed = choice.selected !== choice.reference;
+    const central =
+      choice.centralDefense &&
+      kind === "priority" &&
+      winner.priority === "P3" &&
+      winner.module === "corp.defend_servers" &&
+      choice.competition &&
+      choice.options.length >= 2 &&
+      choice.bindings.every((b) => b.priority === "P3") &&
+      choice.options.every(isMaterialCentralInstall);
+    const comparable = kind === "plan" || central;
     if (
       !link ||
       choice.index !== index ||
       choice.version !== before.stateVersion ||
       (changed &&
         (choice.block ||
-          kind !== "plan" ||
+          !comparable ||
           (!choice.values && choice.competition?.reason !== "change") ||
           window.selection !== "direct")) ||
-      (choice.values && kind !== "plan") ||
+      (choice.values && !comparable) ||
       (choice.competition?.reason === "change" &&
         (!changed ||
           choice.competition.leaders.length !== 1 ||
           choice.competition.leaders[0] !== choice.selected ||
           !choice.competition.rows?.some((r) => r.index === choice.reference) ||
           !choice.competition.rows.some((r) => r.index === choice.selected))) ||
-      (kind === "plan" &&
+      (comparable &&
         (link.candidate !== winner.candidate ||
           link.root !== winner.rootPlan ||
           link.plan !== window.resolution.planId ||

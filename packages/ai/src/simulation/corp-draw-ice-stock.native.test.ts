@@ -20,6 +20,7 @@ import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-buil
 import { buildAiDecisionInput } from "../runtime/ai-decision-input";
 import { buildCorpIceDensityProfile } from "../runtime/corp-economy/corp-ice-density";
 import { corpScoreDefenseEffectSuitableIceDensity } from "../runtime/corp-economy/corp-score-defense-draw-density";
+import { drawChances, inspectIceSupply } from "./corp-ice-supply";
 
 const WALL = 444;
 const NON_STOPPER = 470;
@@ -164,8 +165,21 @@ it.each([
   "separates total stock and target-specific stop probability: %j",
   (options, initial, hand, installed, ice, suitable) => {
     const p = position(options);
-    const { stock, target } = examine(p);
+    const { stock, target, input, need } = examine(p);
     const n = p.s.corp.rd.length;
+    const observed = inspectIceSupply(input, [
+      {
+        protectionNeed: need,
+        serverId: "r1",
+        projectId: need.parentProjectId,
+        agendaPoints: 1,
+      },
+    ]);
+    expect(observed.anyIce).toMatchObject({ copies: ice, next: ice / n });
+    expect(observed.effects[0]!.improvesAccessRisk).toMatchObject({
+      copies: suitable,
+      next: suitable / n,
+    });
     expect(stock).toMatchObject({
       confidence: "deck_snapshot",
       initialIceCount: initial,
@@ -195,6 +209,7 @@ it("is invariant to hidden R&D order and leaves unknown stock unknown", () => {
   expect(b.input.playerView).toEqual(a.input.playerView);
   expect(b.stock).toEqual(a.stock);
   expect(b.target).toEqual(a.target);
+  expect(inspectIceSupply(b.input, [])).toEqual(inspectIceSupply(a.input, []));
   const { ownDeckSnapshot, ...withoutSnapshot } = a.input;
   const incomplete = {
     ...a.input,
@@ -203,6 +218,28 @@ it("is invariant to hidden R&D order and leaves unknown stock unknown", () => {
       cards: [{ cardId: 0, quantity: 1 }],
     },
   };
+  for (const cards of [
+    [{ cardId: AGENDA, quantity: 1 }],
+    p.snapshot.cards.map((c) =>
+      c.cardId === WALL
+        ? { ...c, quantity: 1 }
+        : c.cardId === 493
+          ? { ...c, quantity: c.quantity + 3 }
+          : c,
+    ),
+  ]) {
+    const truncated = { ...a.input, ownDeckSnapshot: { ...p.snapshot, cards } };
+    const measured = inspectIceSupply(truncated, [
+      {
+        protectionNeed: a.need,
+        serverId: "r1",
+        projectId: a.need.parentProjectId,
+        agendaPoints: 1,
+      },
+    ]);
+    expect(measured.anyIce).toBeNull();
+    expect(measured.effects[0]!.improvesAccessRisk).toBeNull();
+  }
   for (const input of [withoutSnapshot, incomplete]) {
     expect(buildCorpIceDensityProfile(input).remainingIceCount).toBeUndefined();
     expect(
@@ -219,9 +256,19 @@ it("is invariant to hidden R&D order and leaves unknown stock unknown", () => {
   const n = deck.length;
   expect(a.target.remainingSuitableIceDensity).toBe(2 / n);
   expect(successfulPairs).toBe(2 * (n - 2) + 1);
+  expect(drawChances(n, 2).withinTwo).toBeCloseTo(
+    successfulPairs / ((n * (n - 1)) / 2),
+  );
   expect(successfulPairs / ((n * (n - 1)) / 2)).toBeCloseTo(
     1 - ((n - 2) / n) * ((n - 3) / (n - 1)),
   );
+});
+
+it("distinguishes no draw from no suitable ICE", () => {
+  expect(drawChances(0, 0)).toEqual({ copies: 0, next: null, withinTwo: null });
+  expect(drawChances(1, 0)).toEqual({ copies: 0, next: 0, withinTwo: null });
+  expect(drawChances(2, 2)).toEqual({ copies: 2, next: 1, withinTwo: 1 });
+  expect(() => drawChances(1, 2)).toThrow("corp_supply:invalid_counts");
 });
 
 it.each([3, 7])(

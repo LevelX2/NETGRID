@@ -75,6 +75,10 @@ export type AiSimulationConfig = {
         hqHold?: true;
         /** Include otherwise deferred last-click score offers in this comparison. */
         contestedInstall?: true;
+        /** Compare funded protection of two materially threatened centrals. */
+        centralDefense?: true;
+        /** Include an affordable, independently scheduled early remote. */
+        earlyFort?: true;
       };
   /** Reviewed hypotheses for the private offer observation only. */
   corpStrategyAdvice?: import("./corp-offer-deck").CorpReviewedDeckAdvice;

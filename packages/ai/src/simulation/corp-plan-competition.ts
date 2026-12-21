@@ -18,6 +18,8 @@ import {
 } from "../plans/corp-position-search";
 import { protectedInTime } from "./corp-agenda-last-click";
 import { rankCorpPlans, type Hold, type Price } from "./corp-plan-ranking";
+import { inspectIceSupply } from "./corp-ice-supply";
+import { earlyFortRefusal } from "./corp-early-fort";
 import {
   assessDrawWindow,
   remainingAgendaInHq,
@@ -263,10 +265,18 @@ export function compareFinalAgendaPlans(
 export function preparePlanCompetition(
   engine: CorpTurnForecast,
   planCheck: PlanCheck,
-  discount?: number,
-  hqHold = false,
-  contestedInstall = false,
+  options: Extract<
+    import("./ai-simulation-config").AiSimulationConfig["corpOrderTrial"],
+    { mode: "plan_competition" }
+  >,
 ) {
+  const {
+    developmentDiscount: discount,
+    hqHold,
+    contestedInstall,
+    centralDefense,
+    earlyFort,
+  } = options;
   const roots = new Map<string, CorpTurnStep>();
   const windows: HoldWindows | undefined = hqHold ? new WeakMap() : undefined;
   const forecast: CorpTurnForecast & { windows?: HoldWindows } = {
@@ -280,6 +290,9 @@ export function preparePlanCompetition(
   };
   return {
     ...(contestedInstall ? { contestedInstall: true as const } : {}),
+    ...(centralDefense ? { centralDefense: true as const } : {}),
+    ...(earlyFort ? { earlyFort: earlyFortRefusal } : {}),
+    ...(centralDefense || earlyFort ? { inspectIceSupply } : {}),
     forecast,
     goalPressure: true as const,
     incomeActions: true as const,
@@ -291,6 +304,7 @@ export function preparePlanCompetition(
       reference: number,
       outlooks: CorpPositionOutlook[] | undefined,
       sourceFor: (entry: Entry) => CorpStrategySources,
+      central = false,
     ) {
       const v = s.input.playerView;
       if (
@@ -385,10 +399,11 @@ export function preparePlanCompetition(
       const scores = priced.rows.map((row) => row.total);
       const selected = bestEndingSlots(first.length, extra, scores);
       const options = [...facts.alternatives];
-      const rows = selected.map((slot, i) => {
+      const rows = selected.map<Price>((slot, i) => {
         const index = slots[i]!;
         options[index] = offers[slot]!;
         const { total, components, development, hold } = priced.rows[slot]!;
+        const site = options[index]!.site;
         return {
           index,
           endings: [
@@ -409,6 +424,9 @@ export function preparePlanCompetition(
           ...(development ? { development } : {}),
           ...(hold ? { hold } : {}),
           attack: options[index]!.outlook!.after.attack!,
+          ...(central && centralDefense && (site === "hq" || site === "rd")
+            ? { centralTarget: site }
+            : {}),
         };
       });
       return {
@@ -419,7 +437,11 @@ export function preparePlanCompetition(
           ...(priced.origin?.development
             ? { originDevelopment: priced.origin.development }
             : {}),
-          ...rankCorpPlans(rows, reference),
+          ...rankCorpPlans(
+            rows,
+            reference,
+            facts.context.pointsToWin - v.opponent.agendaPoints,
+          ),
         },
         options,
         ...(extra.length && !hidden.length

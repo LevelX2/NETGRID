@@ -458,3 +458,22 @@ export function describeStrategyLine(
 export type CorpStrategicOffer = ReturnType<
   typeof describeStrategyLine
 >["option"];
+
+export function isMaterialCentralInstall(
+  o: Pick<
+    CorpStrategicOffer,
+    "role" | "provider" | "site" | "investment" | "defense" | "protection"
+  >,
+) {
+  return (
+    o.role === "defense" &&
+    o.provider === "defense" &&
+    (o.site === "hq" || o.site === "rd") &&
+    o.investment === "install_card" &&
+    o.defense?.kind === "generic" &&
+    o.defense.phase === "install_ice" &&
+    o.defense.pressure === "material" &&
+    o.protection?.funded &&
+    o.protection.access.numerator === 0
+  );
+}

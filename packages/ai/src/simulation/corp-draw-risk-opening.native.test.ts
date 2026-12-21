@@ -13,12 +13,13 @@ import {
   offered,
 } from "../../../../tests/maintenance-window/final-support/fixture";
 import { assessCorpAgendaWindowRisk } from "../corp/defense/corp-agenda-window-risk";
-import { simulateAiGame } from "../simulation";
+import { simulateAiGame, type CorpStrategyBatch } from "../simulation";
 import type { AiSimulationAppliedActionCapture } from "./ai-simulation-config";
 import { standardSnapshot } from "./rd-express.test-support";
 import { assertAiInputIsSideSafe } from "./side-safe-input";
 
-function opening() {
+function opening(centralDefense = false) {
+  const batches: CorpStrategyBatch[] = [];
   const match = "corp-hq-opening-synthetic-001";
   const captured: AiSimulationAppliedActionCapture[] = [];
   const result = simulateAiGame({
@@ -34,9 +35,19 @@ function opening() {
     rulesFormatId: "unlimited",
     agendaPointsToWin: 7,
     maxActions: 18,
+    ...(centralDefense
+      ? {
+          corpOrderTrial: {
+            mode: "plan_competition" as const,
+            centralDefense: true as const,
+          },
+          corpStrategyCapture: (batch: CorpStrategyBatch) =>
+            batches.push(batch),
+        }
+      : {}),
     diagnosticAppliedActionCapture: (step) => captured.push(step),
   });
-  return { captured, result };
+  return { captured, result, batch: batches[0] };
 }
 
 function play(
@@ -393,3 +404,82 @@ it("reproduces the free opening and checks each native alternative from its last
     }
   }
 });
+
+it("lets Defense protect HQ in the same P3 band and leaves the Runner free to divert", () => {
+  const { captured, result, batch } = opening(true);
+  expect(result).toMatchObject({
+    replayOk: true,
+    errors: [],
+    actions: 18,
+    finalAgendaPoints: { runner: 0, corp: 0 },
+  });
+  const step = captured[5]!;
+  expect(hashState(step.stateBefore)).toBe("fnv1a:3e8569e2");
+  expect(
+    step.stateBefore.cardInstances[step.legalAction.source]?.definitionId,
+  ).toBe(444);
+  expect(step.legalAction.payload?.serverId).toBe("hq");
+  expect(step.stateAfter.corp.credits).toBe(5);
+  const window = (i: number) => batch!.windows.find((w) => w.index === i)!;
+  const decision = (i: number) => window(i).domain!.search.strategicChoice!;
+  expect(decision(3).block).toBe("priority");
+  expect(decision(16).block).toBe("priority");
+  const w = window(5);
+  const choice = decision(5);
+  expect(w.kind).toBe("priority");
+  expect(choice).toMatchObject({
+    centralDefense: true,
+    block: null,
+    competition: { reason: "change", beyondVictory: { pointsNeeded: 7 } },
+  });
+  expect(choice.bindings).toHaveLength(2);
+  expect(choice.bindings[choice.reference]).toMatchObject({
+    site: "rd",
+    priority: "P3",
+  });
+  expect(choice.bindings[choice.selected]).toMatchObject({
+    priority: "P3",
+    site: "hq",
+    additionalDefense: true,
+    action: step.legalAction.actionId,
+    candidate: w.comparison!.winner.candidate,
+  });
+  const rows = choice.competition!.rows!;
+  expect(rows[choice.reference]).toMatchObject({
+    attack: { maximum: 10, exposure: 8, terminal: true, rd: 0 },
+  });
+  expect(rows[choice.selected]).toMatchObject({
+    attack: { maximum: 12, exposure: 60 / 47, terminal: true, hq: 0 },
+  });
+  expect(batch!.planExecutions).toContainEqual({
+    index: 5,
+    expectedSteps: 1,
+    confirmedSteps: 1,
+    status: "confirmed",
+  });
+  expect(captured[10]!.legalAction).toMatchObject({
+    type: "start_run",
+    payload: { serverId: "rd" },
+  });
+  expect(captured[12]!.legalAction.type).toBe("trash_accessed_card");
+  const supply = choice.iceSupply!;
+  expect(supply).toMatchObject({
+    inHand: 2,
+    installed: 1,
+    rdCards: 47,
+    anyIce: { copies: 18, next: 18 / 47 },
+    remote: { timing: "prebuild" },
+  });
+  expect(w.domain!.sites.gate).toBe("opening");
+  expect(supply.effects).toHaveLength(4);
+  for (const effect of supply.effects) {
+    expect(effect).toMatchObject({
+      fort: "new_remote",
+      improvesAccessRisk: { copies: 8, next: 8 / 47 },
+    });
+    expect(effect.improvesAccessRisk!.withinTwo).toBeCloseTo(
+      1 - (39 * 38) / (47 * 46),
+    );
+  }
+  expect(result).not.toHaveProperty("iceSupply");
+}, 60000);

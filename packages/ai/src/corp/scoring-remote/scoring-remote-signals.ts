@@ -31,6 +31,7 @@ export function buildCorpScoringRemoteProjectSignals(
     previous?: ResidentPlanPortfolio;
     remoteDoctrine?: RemoteDoctrineProfile;
     alternativeSite?: string;
+    earlyFort?: true;
     observeSites?: (value: CorpRemoteSiteObservation) => void;
     scoreProjects: readonly ScoreConsumer[];
     remoteOccupancyClaims?: readonly CorpRemoteOccupancyClaim[];
@@ -46,7 +47,8 @@ export function buildCorpScoringRemoteProjectSignals(
       .ownRemoteDoctrineProfile;
   if (
     !doctrine ||
-    isCorpOpeningTurnSerial(params.input.playerView.turnSerial)
+    (isCorpOpeningTurnSerial(params.input.playerView.turnSerial) &&
+      !(params.earlyFort && doctrine.buildTiming === "prebuild"))
   ) {
     params.observeSites?.({ gate: doctrine ? "opening" : "no_doctrine" });
     return [];

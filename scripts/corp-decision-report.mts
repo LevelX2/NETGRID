@@ -50,6 +50,10 @@ const hqHold = args.includes("--hq-hold");
 if (hqHold) args.splice(args.indexOf("--hq-hold"), 1);
 const contestedInstall = args.includes("--contested-install");
 if (contestedInstall) args.splice(args.indexOf("--contested-install"), 1);
+const centralDefense = args.includes("--central-defense");
+if (centralDefense) args.splice(args.indexOf("--central-defense"), 1);
+const earlyFort = args.includes("--early-fort");
+if (earlyFort) args.splice(args.indexOf("--early-fort"), 1);
 assert(
   !contestedInstall || hqHold,
   "corp_report:contested_install_requires_hq_hold",
@@ -67,6 +71,14 @@ const orderTrial =
     : args.at(-1) === "--ice-destination"
       ? "ice_destination"
       : undefined;
+assert(
+  !centralDefense || orderTrial === "plan_competition",
+  "corp_report:central_defense_requires_competition",
+);
+assert(
+  !earlyFort || orderTrial === "plan_competition",
+  "corp_report:early_fort_requires_competition",
+);
 assert(
   !hqHold || (orderTrial === "plan_competition" && discount !== undefined),
   "corp_report:hq_hold_requires_discount",
@@ -97,11 +109,26 @@ assert(
     (measuredAt === undefined || (!standard && !fundingPurposes)) &&
     (linearAt === undefined ||
       (!standard && !fundingPurposes && measuredAt === undefined)),
-  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz | dev01 (--first-click or --draw-funding or --ice-destination or --plan-competition)> [actions] [--standard | --first-click | --draw-funding | --ice-destination | --plan-competition [--development-discount 0..100 [--hq-hold [--contested-install]]] | --funding-purposes | --funded-installations | --measured-at index | --linear-at index | --linear-search-at index | --agenda-after-ice-at index] [--hand-at index] [--development-at index]",
+  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz | hq-opening --plan-competition | dev01 (--first-click or --draw-funding or --ice-destination or --plan-competition)> [actions] [--standard | --first-click | --draw-funding | --ice-destination | --plan-competition [--central-defense] [--early-fort] [--development-discount 0..100 [--hq-hold [--contested-install]]] | --funding-purposes | --funded-installations | --measured-at index | --linear-at index | --linear-search-at index | --agenda-after-ice-at index] [--hand-at index] [--development-at index]",
 );
 async function readSource(path: string) {
-  if ((firstClick || orderTrial) && path === "dev01") {
+  if (
+    ((firstClick || orderTrial) && path === "dev01") ||
+    (orderTrial === "plan_competition" && path === "hq-opening")
+  ) {
     const { start } = await import("./corp-linear-full-dev01.mts");
+    if (path === "hq-opening") {
+      const match = "corp-hq-opening-synthetic-001";
+      return {
+        start: {
+          ...start,
+          matchId: match,
+          id: match,
+          seed: match,
+          simulationRngSeed: match + "-rng",
+        },
+      };
+    }
     return { start: { ...start, id: start.matchId } };
   }
   const bytes = readFileSync(path);
@@ -377,6 +404,8 @@ function run(
               ? {
                   mode: orderTrial,
                   ...(hqHold ? { hqHold: true as const } : {}),
+                  ...(centralDefense ? { centralDefense: true as const } : {}),
+                  ...(earlyFort ? { earlyFort: true as const } : {}),
                   ...(contestedInstall
                     ? { contestedInstall: true as const }
                     : {}),
@@ -1056,6 +1085,28 @@ if (orderTrial) {
     const choice = w.domain?.search.strategicChoice;
     if (!choice) return [];
     const { reference, selected, competition, block, options } = choice;
+    const domain = w.domain!;
+    const ice = choice.iceSupply && {
+      ...choice.iceSupply,
+      remoteGate: domain.sites.gate,
+      central: domain.central,
+      routes: [...new Set(domain.legalIce.map((a) => a.fort))].map((fort) => {
+        const routes = domain.defense.filter((a) => a.fort === fort);
+        return {
+          fort,
+          legalCopies: new Set(
+            domain.legalIce.filter((a) => a.fort === fort).map((a) => a.ice),
+          ).size,
+          fundedDefenseCopies: new Set(
+            routes
+              .filter(
+                (a) => a.funded && a.preserves && a.effect === "satisfied",
+              )
+              .map((a) => a.ice),
+          ).size,
+        };
+      }),
+    };
     return [
       {
         index: w.index,
@@ -1064,6 +1115,10 @@ if (orderTrial) {
         selected,
         reason: block ?? competition?.reason,
         basis: competition?.basis,
+        ...(ice ? { ice } : {}),
+        ...(competition && "beyondVictory" in competition
+          ? { beyondVictory: competition.beyondVictory }
+          : {}),
         ...(hqTracking
           ? {
               planningContext: {
@@ -1123,16 +1178,24 @@ if (orderTrial) {
         }),
         offers: options.map((o, i) => ({
           role: o.role,
+          ...(choice.bindings[i]?.additionalDefense
+            ? { additionalDefense: true }
+            : {}),
           ...(choice.bindings[i]?.additionalScore
             ? { additionalScore: true }
             : {}),
           provider: o.provider,
           action: o.forecast.steps[0]!.use,
-          priority: w.domain?.search.heads.find(
-            (h) => h.candidate === choice.bindings[i]!.candidate,
-          )?.priority,
+          priority: choice.bindings[i]!.priority,
           site: o.site,
           stop: o.outlook?.stop,
+          ...(contestedInstall && o.outlook?.review
+            ? {
+                previewRefusals: o.outlook.review.refused.filter((r) =>
+                  r.reason.startsWith("contested_"),
+                ),
+              }
+            : {}),
           path: o.outlook?.steps.map((s) => s.type),
           endCredits:
             o.outlook?.stop === "turn_complete"
@@ -1200,6 +1263,8 @@ if (orderTrial) {
       ...(orderTrial === "plan_competition"
         ? {
             plans,
+            ...(centralDefense ? { centralDefense: true } : {}),
+            ...(earlyFort ? { earlyFort: true } : {}),
             ...(hqHold
               ? {
                   hqHold: true,

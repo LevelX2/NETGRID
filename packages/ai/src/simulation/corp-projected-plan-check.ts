@@ -11,8 +11,14 @@ import { buildActionCardSemanticProfilesByDefinitionId } from "../actions/action
 import type { CorpStrategyProbe } from "../plans/corp-strategy-probe";
 import { corpHandDomainRouteClaims } from "../corp/hand-management/hand-draw-arbitration";
 import { strategicRole } from "../plans/corp-strategic-offers";
-import { strategicDefenseInvestments } from "../corp/defense/defense-plan-module";
-import { corpContext } from "../runtime/plan-first/corp";
+import {
+  corpDefensePlanningPortfolio,
+  strategicDefenseInvestments,
+} from "../corp/defense/defense-plan-module";
+import { contestedInstallCandidates } from "../corp/score/score-discovery";
+import { contestedScoreFrame, corpContext } from "../runtime/plan-first/corp";
+import { compareFinalAgendaPlans } from "./corp-plan-competition";
+import { fixedIncome } from "./corp-funding-paths";
 import { residentPlanPortfolioSnapshot } from "../plans/resident-plan-portfolio-memory";
 import {
   inspectInstallation,
@@ -57,6 +63,7 @@ export function projectedPlanCheck(
   current: AiDecisionInput,
   deck: AiDeckStrategyDeckSnapshot,
   defenseVariants: boolean,
+  contestedDiscount?: number,
 ): PlanCheck {
   const previous = residentPlanPortfolioSnapshot(current);
   return (head, path, view) => {
@@ -102,7 +109,7 @@ export function projectedPlanCheck(
     );
     const domain = context.domain as CorpPlanDomain;
     const claims = corpHandDomainRouteClaims(domain);
-    return (step, provider, recordIce) => {
+    return (step, provider, recordIce, afterIncome) => {
       const action = exact(input.legalActions, step);
       const claimed = claims.some(
         (r) =>
@@ -155,6 +162,93 @@ export function projectedPlanCheck(
       )
         recordIce(observeIceInstall(context, action));
       if (review.stage === "route") return null;
+      if (
+        contestedDiscount !== undefined &&
+        afterIncome &&
+        provider === "score" &&
+        current.playerView.own.clicks === 2 &&
+        !path.length &&
+        view.own.clicks === 1
+      ) {
+        const binding = contestedInstallCandidates(
+          input,
+          domain.scoreProjects,
+        ).find((b) => b.actionId === action.actionId);
+        if (!binding) return review.reason;
+        const frame = contestedScoreFrame(
+          input,
+          candidates,
+          previous,
+          undefined,
+          binding,
+        );
+        const need = frame?.project.protectionNeed;
+        if (
+          !frame ||
+          !need ||
+          need.targetServerId !== action.payload?.serverId ||
+          frame.project.agendaInstanceId !== action.source ||
+          inspectInstallation(frame.variant, action, provider).stage !== "route"
+        )
+          return review.reason;
+        // A projected opportunity may not borrow a mandatory defense click.
+        const defense = corpDefensePlanningPortfolio(
+          context,
+          domain.defenseNeeds,
+          domain.centralDefenseAllocation,
+        );
+        if (
+          defense.actions.size &&
+          ["P1", "P2", "P3"].includes(defense.band.priorityClass)
+        )
+          return "contested_priority";
+        const project = {
+          input,
+          agenda: action.source,
+          target: need.targetServerId,
+          maximum: need.objective.maximumRunnerAccessSuccessProbability,
+        };
+        // Price exactly the held endings that the same income head
+        // reached. The actual last click must still rebind and compete.
+        afterIncome((end, alternatives) => {
+          const holds = alternatives.flatMap(({ step, end }) => {
+            const a = exact(input.legalActions, step);
+            if (
+              a.type === "gain_credit" ||
+              (a.type === "install_card" && a.payload?.placement === "ice") ||
+              (a.type === "play_operation" &&
+                input.playerView.own.gripOrHq.some(
+                  (c) => c.instanceId === a.source && fixedIncome(c),
+                ))
+            )
+              return [{ end, gain: a.type === "gain_credit" }];
+            return [];
+          });
+          const reference = holds.findIndex((h) => h.gain);
+          if (reference < 0) return "contested_no_hold";
+          const comparison = compareFinalAgendaPlans(
+            project,
+            [
+              ...holds.map(({ end }, index) => ({
+                index,
+                end,
+                project: undefined,
+              })),
+              { index: holds.length, end, project },
+            ],
+            reference,
+            contestedDiscount,
+            true,
+            true,
+          );
+          if (comparison.reason !== "change")
+            return "contested_" + comparison.reason;
+          return comparison.leaders[0] === holds.length
+            ? null
+            : "contested_better_hold";
+        });
+        return null;
+      }
       if (
         provider === "defense" &&
         (reviewIceLayer(context, review) ||

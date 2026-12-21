@@ -205,7 +205,9 @@ it("does not count a different second command as execution of the priced pair", 
 
 function opening(
   suffix: number,
-  trial: boolean | { mode: "plan_competition"; actionIndex?: number },
+  trial:
+    | boolean
+    | { mode: "plan_competition"; actionIndex?: number; centralDefense?: true },
   threePoints = false,
 ) {
   const base = standardSnapshot("standard_corp_original_speed_v10");
@@ -609,13 +611,17 @@ it("prices the same held agenda at the origin and after each continuation before
   );
 }, 60000);
 
-it("schedules the deferred agenda independently and binds only the selected final click", () => {
+it("previews the contested install after income, then binds it again on the final click", () => {
   const { choice, batch, game } = developmentTrial(0.5, undefined, true, true);
   expect(game.actionSequence.slice(4, 6).map((a) => a.actionType)).toEqual([
     "gain_credit",
     "install_card",
   ]);
   expect(choice(4).bindings.some((b) => b.additionalScore)).toBe(false);
+  const preview = choice(4);
+  expect(
+    preview.options[preview.selected]!.outlook!.steps.map((s) => s.type),
+  ).toEqual(["gain_credit", "install_card"]);
   const c = choice(5);
   const link = c.bindings[c.selected]!;
   expect(c.bindings.filter((b) => b.additionalScore)).toEqual([link]);
@@ -640,8 +646,9 @@ it("schedules the deferred agenda independently and binds only the selected fina
     stateVersion: c.version,
   });
   expect(batch.planExecutions?.find((r) => r.index === 4)).toMatchObject({
-    confirmedSteps: 1,
-    status: "replanned",
+    expectedSteps: 2,
+    confirmedSteps: 2,
+    status: "confirmed",
   });
   expect(batch.planExecutions?.find((r) => r.index === 5)).toMatchObject({
     confirmedSteps: 1,
@@ -681,6 +688,10 @@ it("schedules the deferred agenda independently and binds only the selected fina
 
 it("retains the additional offer even when the discount makes HQ win", () => {
   const { game, choice, batch } = developmentTrial(0.77, undefined, true, true);
+  const preview = choice(4);
+  expect(
+    preview.options[preview.selected]!.outlook!.steps.map((s) => s.type),
+  ).toEqual(["gain_credit", "gain_credit"]);
   const c = choice(5);
   const extra = c.bindings.findIndex((b) => b.additionalScore);
   expect(extra).toBeGreaterThanOrEqual(0);
@@ -745,6 +756,14 @@ it("releases the forecast when only the initial choice is enabled", () => {
 it("preserves incomplete searches and protected ICE selections", () => {
   const { game, batch } = opening(2, { mode: "plan_competition" });
   expect(game.actionSequence).toEqual(opening(2, false).game.actionSequence);
+  const guarded = opening(2, {
+    mode: "plan_competition",
+    centralDefense: true,
+  });
+  expect(guarded.game.actionSequence).toEqual(game.actionSequence);
+  expect(guarded.batch.windows.find((w) => w.index === 4)!.kind).toBe(
+    "randomized",
+  );
   const choice = (index: number) =>
     batch.windows.find((w) => w.index === index)!;
   expect(choice(3).domain!.search.strategicChoice?.competition?.reason).toBe(
@@ -876,4 +895,63 @@ it("never substitutes a tied, unsafe or underfunded plan and preserves original 
   expect(() => rankCorpPlans([a, price(2, Number.NaN)], 1)).toThrow(
     "corp_competition:invalid_prices",
   );
+});
+
+it("only discounts excess maximum for two differently secured, already terminal centrals", () => {
+  const components = {
+    scored: 0,
+    timing: 0,
+    potential: 0,
+    exposure: 0,
+    threat: 0,
+    liquidity: 0,
+    clicks: 0,
+    overload: 0,
+  };
+  const old = {
+    index: 0,
+    total: 1,
+    components,
+    centralTarget: "rd" as const,
+    attack: { hq: 1, rd: 0, exposure: 8, maximum: 10, terminal: true },
+  };
+  const next = {
+    index: 1,
+    total: 2,
+    components,
+    centralTarget: "hq" as const,
+    attack: { hq: 0, rd: 1, exposure: 2, maximum: 12, terminal: true },
+  };
+  expect(rankCorpPlans([old, next], 0, 7).reason).toBe("change");
+  expect(rankCorpPlans([old, next], 0).reason).toBe("increased_risk");
+  expect(rankCorpPlans([old, next], 0, 11).reason).toBe("increased_risk");
+  expect(
+    rankCorpPlans(
+      [
+        { ...old, attack: { ...old.attack, terminal: false, maximum: 6 } },
+        next,
+      ],
+      0,
+      7,
+    ).reason,
+  ).toBe("increased_risk");
+  for (const change of [{ exposure: 8 }, { exposure: 9 }, { hq: 0.2 }]) {
+    expect(
+      rankCorpPlans(
+        [old, { ...next, attack: { ...next.attack, ...change } }],
+        0,
+        7,
+      ).reason,
+    ).toBe("increased_risk");
+  }
+  expect(
+    rankCorpPlans(
+      [
+        old,
+        { ...next, centralTarget: "rd", attack: { ...next.attack, rd: 0 } },
+      ],
+      0,
+      7,
+    ).reason,
+  ).toBe("increased_risk");
 });

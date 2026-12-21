@@ -36,6 +36,11 @@ type Move = Pick<
   financed: boolean;
 };
 type ReviewStep = Pick<CorpTurnOption, "matches">;
+type IncomeAlternative = { step: ReviewStep; end: CorpTurnStep };
+type IncomeReview = (
+  install: CorpTurnStep,
+  alternatives: readonly IncomeAlternative[],
+) => string | null;
 export type PlanCheck = (
   head: string,
   path: readonly ReviewStep[],
@@ -48,6 +53,7 @@ export type PlanCheck = (
       typeof import("./corp-installation-review").observeIceInstall
     >,
   ) => void,
+  afterIncome?: (review: IncomeReview) => void,
 ) => string | null;
 export type CorpPositionOutlook = {
   review?: {
@@ -150,6 +156,7 @@ export function positionContinuation(o: Frozen<CorpPositionOutlook>) {
   return path;
 }
 type Node = {
+  incomeReview?: IncomeReview;
   remoteUsed: number;
   path: VerifiedNext[];
   root: number;
@@ -290,6 +297,7 @@ export function positionOutlooks(
   // existing leaf merely because its parent was visited earlier.
   const pendingProjects = reviewProject ? new Map<number, Node>() : undefined;
   const afterIncome: Node[] = [];
+  const incomeEnds = new Map<number, IncomeAlternative[]>();
   const queues: Node[][] = entries.map((e, root) => [
     {
       root,
@@ -314,17 +322,32 @@ export function positionOutlooks(
     b.nodes++;
     budget--;
     const q: CorpTurnStep = n.move.project();
-    if (!q.known) {
+    // The ordinary queue runs first. Reuse its exact native endings
+    // instead of spending more transitions outside the shared budget.
+    if (!n.incomeReview && n.path.length === 1)
+      incomeEnds.get(n.root)?.push({ step: n.path[0]!, end: q });
+    const refused =
+      n.incomeReview && q.known
+        ? n.incomeReview(q, incomeEnds.get(n.root)!)
+        : null;
+    if (refused)
+      b.review!.refused.push({
+        depth: 2,
+        type: n.move.type,
+        provider: "score",
+        reason: refused,
+      });
+    if (!q.known || refused) {
       observation?.previews.push({
         visit: limit - budget,
         option: n.root,
         path: [...n.steps.map((s) => s.type), n.move.type],
         followUps: followUps(n),
-        stop: q.reason,
+        stop: q.known ? refused! : q.reason,
         value: null,
         preferred: false,
       });
-      if (!b.steps.length) b.stop = q.reason;
+      if (!q.known && !b.steps.length) b.stop = q.reason;
       return;
     }
     const { view } = q;
@@ -494,7 +517,18 @@ export function positionOutlooks(
           if (!planCheck || !b.review || !pendingProjects)
             throw Error("corp_agenda_followup:missing_review");
           inspect ??= planCheck(head.actionId, n.path, view);
-          const reason = inspect(move, "score");
+          let incomeReview: IncomeReview | undefined;
+          const reason = inspect(
+            move,
+            "score",
+            undefined,
+            newAgenda
+              ? (review) => {
+                  incomeReview = review;
+                  if (!incomeEnds.has(n.root)) incomeEnds.set(n.root, []);
+                }
+              : undefined,
+          );
           b.review.checked++;
           const record = newAgenda ? undefined : projects.get(b);
           if (!newAgenda && !record)
@@ -513,6 +547,7 @@ export function positionOutlooks(
             const node: Node = {
               root: n.root,
               remoteUsed: n.remoteUsed,
+              ...(incomeReview ? { incomeReview } : {}),
               steps,
               move,
               financed,

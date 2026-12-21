@@ -11,7 +11,14 @@ export type Price = {
   index: number;
   components: Components;
   total: number;
-  attack: { maximum: number; exposure: number; terminal: boolean };
+  attack: {
+    maximum: number;
+    exposure: number;
+    terminal: boolean;
+    hq?: number;
+    rd?: number;
+  };
+  centralTarget?: "hq" | "rd";
   protected?: boolean;
   contested?: { next: boolean; funded: boolean; theftWins: boolean };
   hold?: Hold;
@@ -54,7 +61,11 @@ function compareRisk(winner: Price, held: Price) {
 }
 
 // Only one strictly best executable slot may replace the incumbent.
-export function rankCorpPlans(rows: Price[], reference: number) {
+export function rankCorpPlans(
+  rows: Price[],
+  reference: number,
+  pointsNeeded?: number,
+) {
   const prior = rows.find((row) => row.index === reference);
   if (
     !prior ||
@@ -98,9 +109,31 @@ export function rankCorpPlans(rows: Price[], reference: number) {
   }
   const before = prior.attack,
     after = winner.attack;
+  // A larger theoretical haul beyond victory is not a second loss.
+  // Only compare two different, actually secured P3 centrals this way.
+  // Keep the uncapped bounds in the receipt and require lower exposure.
+  const secured = (row: Price) =>
+    (row.centralTarget === "hq" || row.centralTarget === "rd") &&
+    row.attack[row.centralTarget] === 0;
+  const beyondVictory =
+    pointsNeeded !== undefined &&
+    pointsNeeded > 0 &&
+    prior.centralTarget !== winner.centralTarget &&
+    secured(prior) &&
+    secured(winner) &&
+    before.terminal &&
+    after.terminal &&
+    before.maximum >= pointsNeeded &&
+    after.maximum > before.maximum &&
+    after.exposure < before.exposure - 1e-9;
   const increased =
-    after.maximum > before.maximum ||
+    (after.maximum > before.maximum && !beyondVictory) ||
     after.exposure > before.exposure ||
     (after.terminal && !before.terminal);
-  return { reason: increased ? "increased_risk" : "change", rows, leaders };
+  return {
+    reason: increased ? "increased_risk" : "change",
+    ...(beyondVictory ? { beyondVictory: { pointsNeeded } } : {}),
+    rows,
+    leaders,
+  };
 }
