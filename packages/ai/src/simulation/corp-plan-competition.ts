@@ -20,11 +20,8 @@ import { protectedInTime } from "./corp-agenda-last-click";
 import { rankCorpPlans, type Hold, type Price } from "./corp-plan-ranking";
 import { inspectIceSupply } from "./corp-ice-supply";
 import { earlyFortRefusal } from "./corp-early-fort";
-import { fortOpportunity, securedTransfer } from "./corp-fort-opportunity";
-import {
-  isNewScoreFort,
-  isMaterialCentralInstall,
-} from "../plans/corp-strategic-offers";
+import { fortOpportunity, transferReceipt } from "./corp-fort-opportunity";
+import { isScoreFortLayer, isFortReuse } from "../plans/corp-strategic-offers";
 import {
   assessDrawWindow,
   remainingAgendaInHq,
@@ -62,6 +59,7 @@ function finalClick(
   discount?: number,
   hqHold = false,
   contestedInstall = false,
+  transfer = false,
 ) {
   const { input } = s;
   const view = input.playerView;
@@ -132,6 +130,9 @@ function finalClick(
       index: slots[i]!,
       end: roots.get(move.actionId),
       project: projects.get(i),
+      ...(transfer && isFortReuse(entries[i]!.option)
+        ? { reuseAction: move }
+        : {}),
     })),
     reference,
     discount,
@@ -148,6 +149,7 @@ export function compareFinalAgendaPlans(
     index: number;
     end: CorpTurnStep | undefined;
     project: DrawProject | undefined;
+    reuseAction?: LegalAction;
   }[],
   reference: number,
   discount?: number,
@@ -160,7 +162,7 @@ export function compareFinalAgendaPlans(
   if (hqHold && delay === undefined) return open("hq_install_timing");
   const rows: Price[] = [];
   let reserve: number | undefined;
-  for (const { index, end, project } of endings) {
+  for (const { index, end, project, reuseAction } of endings) {
     if (!end?.known || end.terminal || end.view.own.clicks !== 0)
       return open("incomplete");
     if (
@@ -251,6 +253,7 @@ export function compareFinalAgendaPlans(
               end.view.agendaPointsToWin,
           }
         : undefined;
+
     rows.push({
       index,
       total: Object.values(components).reduce((a, b) => a + b, 0),
@@ -258,6 +261,17 @@ export function compareFinalAgendaPlans(
       ...(development ? { development } : {}),
       ...(hold ? { hold } : {}),
       attack: price.attack,
+      ...(reuseAction
+        ? transferReceipt(
+            held.input,
+            reuseAction,
+            end.runnerWindow.complete
+              ? end.runnerWindow.projectedView
+              : undefined,
+            price.attack,
+            secured === true,
+          )
+        : {}),
       ...(secured === undefined ? {} : { protected: secured }),
       ...(contested ? { contested } : {}),
     });
@@ -314,7 +328,7 @@ export function preparePlanCompetition(
       reference: number,
       outlooks: CorpPositionOutlook[] | undefined,
       sourceFor: (entry: Entry) => CorpStrategySources,
-      central = false,
+      { central, transfer }: { central: boolean; transfer: boolean },
     ) {
       const v = s.input.playerView;
       if (
@@ -351,6 +365,10 @@ export function preparePlanCompetition(
             ),
           },
         };
+      // Only the planner can attest that removing the agenda discharges
+      // the sole generic HQ obligation. A site name alone cannot do so.
+      if (transfer && (!earlyFort || !windows))
+        throw Error("corp_competition:missing_transfer_windows");
       const final = finalClick(
         s,
         slots.map((i) => entries[i]!),
@@ -361,6 +379,7 @@ export function preparePlanCompetition(
         discount,
         hqHold,
         contestedInstall,
+        transfer,
       );
       if (final) return { receipt: { basis: "agenda", hidden, ...final } };
       // Compare all measured continuations already admitted for each start.
@@ -421,12 +440,7 @@ export function preparePlanCompetition(
       const scores = priced.rows.map(
         (row, k) => row.total + (forts?.[k]?.total ?? 0),
       );
-      const incumbent = entries[reference]!;
-      const transfer =
-        earlyFort &&
-        windows &&
-        incumbent.option.site === "hq" &&
-        isMaterialCentralInstall(incumbent.option);
+
       const selected = bestEndingSlots(first.length, extra, scores);
       const options = [...facts.alternatives];
       const rows = selected.map<Price>((slot, i) => {
@@ -434,7 +448,9 @@ export function preparePlanCompetition(
         options[index] = offers[slot]!;
         const { components, development, hold } = priced.rows[slot]!;
         const fort = forts?.[slot];
-        const displaced = transfer && isNewScoreFort(options[index]!);
+        const displaced =
+          transfer &&
+          (isFortReuse(options[index]!) || isScoreFortLayer(options[index]!));
         const move = displaced
           ? s.input.legalActions.find(
               (a) => a.actionId === entries[index]!.binding.action,
@@ -443,6 +459,8 @@ export function preparePlanCompetition(
         if (displaced && !move)
           throw Error("corp_competition:unbound_transfer");
         const site = options[index]!.site;
+        const end = options[index]!.outlook!.after;
+        const window = move ? windows!.get(end) : undefined;
         return {
           index,
           endings: [
@@ -463,16 +481,13 @@ export function preparePlanCompetition(
           components: fort ? { ...components, fort: fort.total } : components,
           ...(fort ? { fort } : {}),
           ...(move
-            ? {
-                hqTransfer: securedTransfer(
-                  s.input,
-                  move,
-                  options[index]!.outlook!.after,
-                  windows!,
-                )
-                  ? ("secured" as const)
-                  : ("unproved" as const),
-              }
+            ? transferReceipt(
+                s.input,
+                move,
+                window?.complete ? window.projectedView : undefined,
+                end.attack!,
+                end.free >= 0,
+              )
             : {}),
           ...(development ? { development } : {}),
           ...(hold ? { hold } : {}),
@@ -494,6 +509,7 @@ export function preparePlanCompetition(
             rows,
             reference,
             facts.context.pointsToWin - v.opponent.agendaPoints,
+            central && centralDefense ? options : undefined,
           ),
         },
         options,

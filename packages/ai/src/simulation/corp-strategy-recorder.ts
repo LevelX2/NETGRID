@@ -1,7 +1,8 @@
 import type { AiDecisionInputWithDeckCapabilities } from "../runtime/ai-decision-input-types";
 import {
   isMaterialCentralInstall,
-  isNewScoreFort,
+  isScoreFortLayer,
+  isFortReuse,
 } from "../plans/corp-strategic-offers";
 import type { DrawComparison } from "./corp-draw-comparison";
 import type { CorpRankingProbe } from "../runtime/corp-ranking-probe";
@@ -289,7 +290,10 @@ function completeFrame(
     const transfer =
       choice.hqTransfer &&
       window.selection === "direct" &&
-      winner.module === "corp.defend_servers" &&
+      winner.module ===
+        (isFortReuse(choice.options[choice.selected]!)
+          ? "corp.score_agenda"
+          : "corp.defend_servers") &&
       winner.priority === link?.priority &&
       choice.competition &&
       choice.options[choice.reference]?.site === "hq" &&
@@ -297,9 +301,14 @@ function completeFrame(
         (o, i) =>
           (choice.bindings[i]?.priority === "P3" &&
             isMaterialCentralInstall(o)) ||
-          (choice.bindings[i]?.priority === "P4" && isNewScoreFort(o)),
+          (choice.bindings[i]?.priority === "P4" && isScoreFortLayer(o)) ||
+          (["P3", "P4"].includes(choice.bindings[i]!.priority) &&
+            isFortReuse(o)),
       ) &&
-      (!isNewScoreFort(choice.options[choice.selected]!) ||
+      (!(
+        isScoreFortLayer(choice.options[choice.selected]!) ||
+        isFortReuse(choice.options[choice.selected]!)
+      ) ||
         choice.competition.rows?.find((r) => r.index === choice.selected)
           ?.hqTransfer === "secured");
     const comparable = choice.hqTransfer

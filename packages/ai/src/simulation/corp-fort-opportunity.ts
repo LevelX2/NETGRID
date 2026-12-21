@@ -7,6 +7,7 @@ import {
   isRemoteServerId,
   type AiDecisionInput,
   type LegalAction,
+  type PlayerView,
 } from "@netgrid/shared";
 import { assessCorpAgendaWindowRisk } from "../corp/defense/corp-agenda-window-risk";
 import { knownCorpRdDefinitionCounts } from "../corp/defense/corp-central-defense-facts-adapter";
@@ -34,39 +35,68 @@ type End = Pick<
   "attack" | "free" | "ice" | "agendas" | "pressureHQ"
 >;
 
-// An executable defense head is necessary, never sufficient to release HQ.
-// Check the particular ICE, agenda and site in the actual closing projection.
-export function securedTransfer(
+// The same proof applies to a direct installation, a second layer and a
+// new fort. The selected end must still contain the original agenda and
+// every existing layer. Never infer reuse just from a server label.
+export function transferReceipt(
   input: AiDecisionInput,
   action: LegalAction,
-  end: End,
-  windows: HoldWindows,
+  view: Pick<PlayerView, "servers" | "own"> | undefined,
+  attack: Pick<NonNullable<End["attack"]>, "terminal" | "exposure" | "maximum">,
+  funded: boolean,
 ) {
-  const close = windows.get(end);
+  const rejected = { hqTransfer: "unproved" as const };
+  const requested = action.payload?.serverId;
   const agendas = input.playerView.own.gripOrHq.filter(
     (c) => c.known && c.type === "agenda",
   );
   if (
-    !close?.complete ||
+    !view ||
+    !funded ||
+    attack.terminal ||
+    attack.maximum !== 0 ||
+    attack.exposure !== 0 ||
     agendas.length !== 1 ||
-    action.payload?.placement !== "ice" ||
-    action.payload.serverId !== "new_remote" ||
-    end.pressureHQ !== 0 ||
-    !end.attack ||
-    end.attack.terminal ||
-    end.attack.exposure !== 0 ||
-    end.attack.maximum !== 0 ||
-    end.free < 0
+    view.own.gripOrHq.some((c) => c.type === "agenda") ||
+    action.type !== "install_card" ||
+    typeof requested !== "string" ||
+    action.payload?.rootReplacement
   )
-    return false;
-  return close.projectedView.servers.some(
-    (site) =>
-      isRemoteServerId(site.id) &&
-      site.ice.some((c) => c.instanceId === action.source) &&
-      visibleInstalledRoot(site).some(
-        (c) => c.instanceId === agendas[0]!.instanceId,
-      ),
+    return rejected;
+  const agenda = agendas[0]!.instanceId;
+  const target = view.servers.find(
+    (s) =>
+      isRemoteServerId(s.id) &&
+      visibleInstalledRoot(s).some((c) => c.instanceId === agenda),
   );
+  if (!target) return rejected;
+  const added = action.payload?.placement === "ice";
+  if (
+    added
+      ? !target.ice.some((c) => c.instanceId === action.source)
+      : action.payload?.placement !== "root" || action.source !== agenda
+  )
+    return rejected;
+  const before = input.playerView.servers.find((s) => s.id === target.id);
+  if (requested === "new_remote")
+    return added && !before ? { hqTransfer: "secured" as const } : rejected;
+  if (
+    requested !== target.id ||
+    !before?.ice.length ||
+    visibleInstalledRoot(before).length ||
+    !before.ice.every((c) =>
+      target.ice.some((d) => d.instanceId === c.instanceId),
+    )
+  )
+    return rejected;
+  return {
+    hqTransfer: "secured" as const,
+    reuse: {
+      layers: before.ice.length,
+      active: before.ice.filter((c) => c.rezzed).length,
+      added,
+    },
+  };
 }
 
 function prospectiveUse(

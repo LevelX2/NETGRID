@@ -1163,6 +1163,9 @@ if (orderTrial) {
         execution: batch.planExecutions?.find((r) => r.index === w.index),
         nextBinding: batch.links.find((r) => r.from === w.index)?.event,
         leaders: competition?.leaders,
+        ...(competition && "tieBreak" in competition && competition.tieBreak
+          ? { tieBreak: competition.tieBreak }
+          : {}),
         ...(competition && "risk" in competition
           ? { risk: competition.risk }
           : {}),
@@ -1184,6 +1187,9 @@ if (orderTrial) {
             : {}),
           ...(choice.bindings[i]?.additionalScore
             ? { additionalScore: true }
+            : {}),
+          ...(choice.bindings[i]?.reopenedForReuse
+            ? { reopenedForReuse: true }
             : {}),
           provider: o.provider,
           action: o.forecast.steps[0]!.use,

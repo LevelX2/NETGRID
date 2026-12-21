@@ -565,20 +565,48 @@ Obergrenzen, die Abzüge für mögliche Niederlagen und die Pflicht zum
 eindeutigen linearen Vorsprung bleiben erhalten. Die Ausnahme gilt für
 keinen Agendaeinbau und keinen Fortbau.
 
-Mit `earlyFort` darf die [Meta-Ebene](../../../packages/ai/src/plans/corp-strategy-choice.ts)
-bei genau einer Agenda in HQ und mindestens zwei Klicks einen zusätzlichen
-P4-Schutzweg des Wertungsprojekts gegen die P3-Verteidigung von HQ prüfen.
+**Gleichstand beim Schutz einer Zentrale.** Teilen mehrere ICE die
+Spitze, bleibt die bisherige Wahl erhalten, wenn sie selbst dazugehört.
+Liegen alle Spitzenwege strikt darüber und schützen sie dieselbe andere
+Zentrale, vergleicht die Meta-Ebene ihre vollständigen Zugenden mit
+[`compareTurnEnds`](../../../packages/ai/src/plans/corp-position-tie.ts).
+Entscheidend sind der Punktabstand, ein möglicher Verlust durch Zugriff,
+maximale und erwartete Punktausbeute, Wertbarkeit im nächsten Zug,
+Reservelücke und Handüberfüllung. Bei weiterhin gleichem Ergebnis zählt
+der niedrigere Preis des wirksamen Schutzes an dieser Zentrale. Genau
+eine Variante muss jede andere schlagen. Die Risikoprüfung gegen die
+bisherige Wahl folgt auch dann. Der Bericht hält die ursprüngliche
+Spitzengruppe und den Ausschlag unter `tieBreak` fest.
+
+**Die einzige Agenda aus HQ verlagern.** Mit `earlyFort` darf die
+[Meta-Ebene](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+die allgemeine P3-Verteidigung von HQ mit zwei Wegen vergleichen.
+
+- Das Wertungsmodul hat einen ausführbaren direkten Einbau in ein
+  leeres Außenfort mit ICE. Auch der letzte Klick kann genügen.
+  Wenn allein die allgemeine HQ-Abwehr den Einbau auf eine Folgeaktion
+  beschränkt, prüft die Suche denselben Kopf separat als ersten Schritt
+  (`reopenedForReuse`). Die Pflichten bleiben am Angebot erhalten.
+- Bei mindestens zwei Klicks kann das Wertungsprojekt eine finanzierte
+  P4-Schutzschicht delegieren. Ein neues Fort kommt in der Eröffnung
+  infrage. Ein vorhandenes freies Fort darf auch später verstärkt werden.
+  Der aktuelle Einbaupreis und alle Aktivierungen gehen in die
+  Vorschau ein. Die folgende Agenda benötigt eine frische Auswahl.
+
 Nur die allgemeine Pflicht `priority-band:P3` darf so erfüllt werden.
 Ein gebundener Halteauftrag, eine Auslosung, harte Planbindungen und
 konkrete Pflichten bleiben maßgeblich. Eine weiche HQ-Fortsetzung wird
 nur bei passendem Gegenangebot zum selben Ausgangsbefehl erneut geprüft.
 Der Wechsel verlangt einen eindeutigen Vorsprung und den
 [Nachweis](../../../packages/ai/src/simulation/corp-fort-opportunity.ts)
-für genau diese Agenda hinter genau diesem ICE im neuen Fort. Im
-projizierten Runner-Fenster müssen alle Aktivierungen finanzierbar,
-HQ frei von Agenden und die maximale Punktausbeute null sein.
-Der Bericht kennzeichnet den Vergleich mit `hqTransfer` und die
-geprüfte Alternative mit `secured` oder `unproved`.
+für genau diese Agenda am gewählten Ort hinter dem zugehörigen ICE.
+Ein bereits genutztes Fort muss vorher frei sein und alle bisherigen
+ICE-Instanzen behalten. Im projizierten Runner-Fenster müssen alle
+Aktivierungen finanzierbar, HQ frei von Agenden und die maximale
+Punktausbeute null sein. Der Bericht kennzeichnet den Vergleich mit
+`hqTransfer`, den Nachweis mit `secured` oder `unproved` und die
+Wiederverwendung mit `price.reuse` einschließlich vorhandener und schon
+aktiver Schichten. Für die Wiederverwendung gibt es keine Zusatzpunkte.
 
 Nach ICE vor F&E kann die Vorschau den Bau und den anschließenden Einbau
 im selben Fort prüfen. Bei zwei direkt verfügbaren Einbauten vor HQ und

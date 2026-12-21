@@ -22,8 +22,11 @@ import {
   describeStrategyLine,
   samePlanObligations,
   isMaterialCentralInstall,
-  isNewScoreFort,
+  isScoreFortLayer,
   singleAgendaOpening,
+  canTransferAgenda,
+  isFortReuse,
+  reusableAgendaSite,
   type CorpStrategySources,
   type CorpStrategicOffer,
 } from "./corp-strategic-offers";
@@ -246,6 +249,7 @@ export function compareCorpStrategies(
     alternativeSite: boolean;
     scoreVariant?: true;
   }[],
+  reuseStarts?: (hqHead: string) => readonly TurnRemainderSearchLine[],
 ) {
   const { input } = s;
   if (
@@ -284,11 +288,19 @@ export function compareCorpStrategies(
     allocation.hqHold.status === "ineligible" &&
     !allocation.canonicalNearTieCandidateServerIds.length &&
     allocation.evidence.hq.threat === "material";
+  // Removing the only agenda can discharge ordinary HQ protection.
+  // Named obligations cannot be replaced by an install elsewhere.
+  const due = first.priorityCoverage;
   const transfer =
     material &&
     request.earlyFort &&
     main.site === "hq" &&
-    singleAgendaOpening(input);
+    due.requiredObligationIds.length === 1 &&
+    due.requiredObligationIds[0] === "priority-band:P3" &&
+    due.satisfiedObligationIds.length === 1 &&
+    due.satisfiedObligationIds[0] === "priority-band:P3" &&
+    !due.deferredObligationIds.length &&
+    canTransferAgenda(input);
   const central =
     material &&
     request.centralDefense &&
@@ -329,10 +341,15 @@ export function compareCorpStrategies(
     additional
       ? additional()
       : [];
+  const reopened =
+    transfer && !restriction && reuseStarts
+      ? reuseStarts(reference.binding.candidate)
+      : [];
   const lines = [
     first,
     ...search.lines,
     ...(search.strategicStarts ?? []),
+    ...reopened,
     ...additionalLines.map((b) => b.line),
   ];
   const selectedLines = new Map<typeof reference, TurnRemainderSearchLine>();
@@ -372,24 +389,26 @@ export function compareCorpStrategies(
       purposes!.has(incumbent) &&
       purposes!.get(incumbent) !== purpose &&
       incumbent.binding.invocation === item.binding.invocation;
-    // Only the generic P3 band for the one exposed HQ agenda can be
-    // discharged by removing that agenda. Exact obligations stay binding.
     const candidateTransfer = !!(
       transfer &&
-      alternate &&
-      !alternate.scoreVariant &&
-      line.priorityClass === "P4" &&
-      h.priorityClass === "P4" &&
-      isNewScoreFort(item.option) &&
-      first.priorityCoverage.requiredObligationIds.length === 1 &&
-      first.priorityCoverage.requiredObligationIds[0] === "priority-band:P3" &&
-      first.priorityCoverage.satisfiedObligationIds.length === 1 &&
-      first.priorityCoverage.satisfiedObligationIds[0] === "priority-band:P3" &&
-      !first.priorityCoverage.deferredObligationIds.length &&
-      !line.priorityCoverage.requiredObligationIds.length &&
-      !line.priorityCoverage.satisfiedObligationIds.length &&
-      !line.priorityCoverage.deferredObligationIds.length &&
-      !line.priorityCoverage.violatedObligationIds.length
+      line.priorityClass === h.priorityClass &&
+      (alternate
+        ? !alternate.scoreVariant &&
+          line.priorityClass === "P4" &&
+          isScoreFortLayer(item.option) &&
+          (item.option.site === "new"
+            ? singleAgendaOpening(input)
+            : item.binding.site &&
+              reusableAgendaSite(input, item.binding.site)) &&
+          !line.priorityCoverage.requiredObligationIds.length &&
+          !line.priorityCoverage.satisfiedObligationIds.length &&
+          !line.priorityCoverage.deferredObligationIds.length &&
+          !line.priorityCoverage.violatedObligationIds.length
+        : (line.priorityClass === "P3" || line.priorityClass === "P4") &&
+          isFortReuse(item.option) &&
+          item.binding.site &&
+          reusableAgendaSite(input, item.binding.site) &&
+          samePlanObligations(first, line, true))
     );
     const why =
       restriction ??
@@ -659,7 +678,7 @@ export function compareCorpStrategies(
           referenceIndex,
           outlooks,
           sourceFor,
-          !!central,
+          { central: !!central, transfer: !!transfer },
         )
       : undefined;
   const competition = trialPlans?.receipt;
@@ -742,7 +761,9 @@ export function compareCorpStrategies(
       version: request.version,
       block,
       ...(central && !block ? { centralDefense: true as const } : {}),
-      ...(transfer && !block && entries.some((e) => isNewScoreFort(e.option))
+      ...(transfer &&
+      !block &&
+      entries.some((e) => isScoreFortLayer(e.option) || isFortReuse(e.option))
         ? { hqTransfer: true as const }
         : {}),
       ...(request.inspectIceSupply
@@ -770,6 +791,9 @@ export function compareCorpStrategies(
             }
           : {}),
         fromFront: original.has(x.binding.line),
+        ...(reopened.includes(selectedLines.get(x)!)
+          ? { reopenedForReuse: true as const }
+          : {}),
         ...variantBinding(x),
       })),
       rejected,
