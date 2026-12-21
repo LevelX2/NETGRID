@@ -175,6 +175,14 @@ async function readUpload(
   return body;
 }
 
+export function supportsPrivateDiagnosticStorage(): boolean {
+  return (
+    typeof process.getuid === "function" &&
+    constants.O_NOFOLLOW !== undefined &&
+    constants.O_DIRECTORY !== undefined
+  );
+}
+
 /**
  * Standalone private receiver: never mount on the public/game server.
  * Caller owns lifecycle via server.listen/close. Use one process per storage directory.
@@ -182,11 +190,7 @@ async function readUpload(
 export async function createPrivateDiagnosticReceiver(
   options: PrivateDiagnosticReceiverOptions,
 ) {
-  if (
-    !process.getuid ||
-    constants.O_NOFOLLOW === undefined ||
-    constants.O_DIRECTORY === undefined
-  ) {
+  if (!supportsPrivateDiagnosticStorage()) {
     throw new Error(
       "Private diagnostic receiver requires Linux/POSIX owner and file descriptor protection",
     );

@@ -4,9 +4,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import type { DiagnosticEnvelope } from "./private-diagnostic-consent";
+import { supportsPrivateDiagnosticStorage } from "./private-diagnostic-receiver";
 import { createPrivateDiagnosticSink } from "./private-diagnostic-sink";
 
-it.skipIf(typeof process.getuid !== "function")(
+it.runIf(supportsPrivateDiagnosticStorage())(
   "preserves two synthetic technical reports under one reference without exporting their local slots",
   async () => {
     const directory = await mkdtemp(

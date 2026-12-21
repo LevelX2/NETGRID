@@ -21,9 +21,10 @@ import {
   getCACertificates,
   setDefaultCACertificates,
 } from "node:tls";
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, expect, test } from "vitest";
 import {
   createPrivateDiagnosticReceiver,
+  supportsPrivateDiagnosticStorage,
   type PrivateDiagnosticReceiverOptions,
 } from "./private-diagnostic-receiver";
 import { createPrivateDiagnosticSink } from "./private-diagnostic-sink";
@@ -36,7 +37,26 @@ const hash = (value: string | Buffer) =>
 let dir: string;
 let tls: PrivateDiagnosticReceiverOptions["tls"];
 
+const supported = supportsPrivateDiagnosticStorage();
+const it = test.runIf(supported);
+
+test.skipIf(supported)(
+  "refuses unsupported storage before TLS setup or file access",
+  async () => {
+    await expect(
+      createPrivateDiagnosticReceiver({
+        storageDir: "unused",
+        recipient,
+        writerTokenSha256: hash(writer),
+        analystTokenSha256: hash(analyst),
+        tls: { key: "", cert: "" },
+      }),
+    ).rejects.toThrow("requires Linux/POSIX");
+  },
+);
+
 beforeAll(async () => {
+  if (!supported) return;
   dir = await mkdtemp(join(tmpdir(), "netgrid-private-diag-test-"));
   execFileSync(
     "openssl",
@@ -184,7 +204,11 @@ it("isolates TLS upload and analyst retrieval, verifies receipt and idempotency 
       404,
     );
     const downloaded = await a.fetch("/" + record.deliveryId, "GET", analyst);
-    expect(downloaded).toEqual({ status: 200, text: body, digest: hash(body) });
+    expect(downloaded).toEqual({
+      status: 200,
+      text: body,
+      digest: hash(body),
+    });
     expect((await stat(a.storageDir)).mode & 0o777).toBe(0o700);
     expect(
       (await stat(join(a.storageDir, record.deliveryId + ".json"))).mode &
@@ -514,7 +538,11 @@ it("uses the actual sender and TLS receiver with verified certificate, no redire
     ).resolves.toBe("stored");
     const retrieved = await a.fetch("/" + record.deliveryId, "GET", analyst);
     const body = JSON.stringify(record);
-    expect(retrieved).toEqual({ status: 200, text: body, digest: hash(body) });
+    expect(retrieved).toEqual({
+      status: 200,
+      text: body,
+      digest: hash(body),
+    });
     expect(await readdir(a.storageDir)).toEqual([record.deliveryId + ".json"]);
   } finally {
     setDefaultCACertificates(certs);
