@@ -599,7 +599,6 @@
       },
       "showRightRail": "Afficher le panneau de droite",
       "hideRightRail": "Masquer le panneau droit",
-      "askAi": "Interrogez l'IA à propos de mon deck",
       "openDeckGuide": "Ouvrir le guide du deck",
       "reconnect": "Reconnecter",
       "continueSeriesTitle": "Créez le prochain jeu de la série",
@@ -610,11 +609,7 @@
       "forfeitTitle": "Jeu par forfait",
       "forfeit": "Forfait",
       "cancelSimulationTitle": "Annuler la simulation IA contre IA",
-      "cancelSimulation": "Annuler la simulation",
-      "aiAdvice": "IA pour mon deck",
-      "closeAdvice": "Conseils proches",
-      "close": "Fermer",
-      "aiLoading": "L’IA évalue la situation actuelle…"
+      "cancelSimulation": "Annuler la simulation"
     },
     "undo": {
       "requestedTitle": "Annulation demandée",
@@ -2889,18 +2884,6 @@
         "bRunner": "B Runner",
         "aiCorp": "IA Corp",
         "bCorp": "B Corp"
-      },
-      "advice": {
-        "runTarget": "Avec votre deck, l'IA lancerait désormais une exécution sur {label}.",
-        "run": "Avec votre deck, l'IA va maintenant lancer une course.",
-        "playLabel": "Avec votre deck, l'IA jouerait désormais {label}.",
-        "play": "Avec votre deck, l'IA jouerait désormais une carte.",
-        "installLabel": "Avec votre deck, l'IA installerait désormais {label}.",
-        "install": "Avec votre deck, l'IA installerait désormais une carte.",
-        "credit": "Avec votre deck, l'IA gagnerait désormais des crédits.",
-        "draw": "Avec votre deck, l'IA piocherait désormais une carte.",
-        "chooseLabel": "Avec votre deck, l'IA choisirait désormais {label}.",
-        "choose": "Avec votre deck, l'IA choisirait désormais la prochaine action disponible."
       },
       "signedIn": "Compte connecté",
       "interrupted": "Connexion interrompue",

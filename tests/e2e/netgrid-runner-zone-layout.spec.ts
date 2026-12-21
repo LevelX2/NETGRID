@@ -28,6 +28,66 @@ const stylesheet = readFileSync(stylesheetUrl, "utf8").replace(
 
 const zoneOrder = ["grip", "stack", "rig", "heap"] as const;
 
+for (const side of ["runner", "corp"]) {
+  test(`playmat Rig grows from the center and wraps toward the Runner for ${side}`, async ({
+    page,
+  }) => {
+    const own = side === "runner";
+    await page.setViewportSize({ width: 2000, height: 900 });
+    await page.setContent(`<section class="boardPanel"><div class="fortColumns"></div>
+      <div class="${own ? "runnerGripHeapLayout" : "opponentRunnerBoardStrip"}">
+        ${own ? '<div class="sideZoneFrame runnerStackZone">Stack</div>' : ""}
+        <div class="sideZoneFrame runner runnerRigZone">
+          <div class="sideZoneLead">Rig</div><div class="sideZoneBody">
+            <div class="rigGroups rigGroupsHorizontal rigGroupsTrack runnerRigZoneGroups">
+              ${["program", "hardware", "resource"].map((type) => `
+                <div class="rigGroup rigGroupHorizontal" style="--cards-min-width:108px">
+                  <div class="rigGroupLead"><h3 class="rigGroupSideLabel">${type}</h3></div>
+                  <div class="cards rigGroupCards rigGroupCardsFull">
+                    <div class="cardSlot" style="height:151px"></div>
+                  </div>
+                </div>`).join("")}
+            </div>
+          </div>
+        </div>
+      </div></section>`);
+    await page.addStyleTag({ content: stylesheet });
+    const rig = page.locator(".runnerRigZone");
+    const centeredWidth = async () => {
+      const box = (await rig.boundingBox())!;
+      expect(box.x + box.width / 2).toBeCloseTo(page.viewportSize()!.width / 2, 0);
+      return box.width;
+    };
+    const compact = await centeredWidth();
+    const groups = rig.locator(".rigGroup");
+    const first = (await groups.first().boundingBox())!;
+    const last = (await groups.last().boundingBox())!;
+    expect(first.y).toBe(last.y);
+    expect((await rig.locator(".sideZoneBody").boundingBox())!.width).toBeCloseTo(
+      last.x + last.width - first.x, 0,
+    );
+    if (own) {
+      const stack = (await page.locator(".runnerStackZone").boundingBox())!;
+      expect(stack.y).toBeGreaterThan(first.y + first.height);
+    }
+    await rig.locator(".rigGroupCards").evaluateAll((rows) => {
+      for (const row of rows) row.append(row.firstElementChild!.cloneNode(true));
+    });
+    expect(await centeredWidth()).toBeGreaterThan(compact);
+    await page.setViewportSize({ width: 390, height: 900 });
+    expect(await centeredWidth()).toBeLessThanOrEqual(390);
+    const rows = await groups.evaluateAll((items) =>
+      items.map((item) => ({
+        type: item.textContent!.trim(),
+        top: item.getBoundingClientRect().top,
+      })).sort((a, b) => a.top - b.top),
+    );
+    expect(new Set(rows.map((row) => row.top)).size).toBe(3);
+    const fromIce = ["program", "hardware", "resource"];
+    expect(rows.map((row) => row.type)).toEqual(own ? fromIce : fromIce.reverse());
+  });
+}
+
 test("playmat centers the Rig and keeps nested hosted programs reachable", async ({
   page,
 }) => {
@@ -190,15 +250,18 @@ test("Corp keeps Stack, Grip and Heap fixed while inspecting the Runner zones", 
           const discardCards = Array.from({length: count * 2}, (_, i) => ({
             instanceId: "discard-" + i, title: "Test " + i, type: "program", known: true, owner:"runner"
           }));
+          const rig = ["program", "hardware", "program", "hardware"].map((type, i) => ({
+            instanceId: "rig-" + i, title: type + i, type, known: true, owner:"runner"
+          }));
           const props = {
-            view: {side:"corp", opponent:{handCount:count, maxHandSize:5, deckCount:40, discardCards, discardCount: discardCards.length,rig:[],scoreArea:[]},
+            view: {side:"corp", opponent:{handCount:count, maxHandSize:5, deckCount:40, discardCards, discardCount: discardCards.length,rig,scoreArea:[]},
               own:{gripOrHq:[],heapOrArchives:[],scoreArea:[]}, servers:[],legalActions:[]},
             displayMode:"text-card", cardDetailsById:{}, contextualActions:[], selectedContext:null,
             highlightedZone:null, actionDisabled:true, onFocus:noop, onActionContext:noop,onAction:noop
           };
           return <IntlProvider locale={locale} messages={{de,fr,en}[locale]} timeZone="UTC">
             <CatalogCardPresentationsProvider value={{}}>
-              <CardScaleSettingsContext.Provider value={{zonePercent:120,rigPercent:100,minimums:{zonePercent:70}}}>
+              <CardScaleSettingsContext.Provider value={{zonePercent:120,rigPercent:100,minimums:{zonePercent:70,rigPercent:70}}}>
                 <section className="boardPanel">
                   <section className="opponentRunnerBoardStrip">
                     <RunnerOpponentZonesStrip {...props}/>
@@ -268,6 +331,17 @@ test("Corp keeps Stack, Grip and Heap fixed while inspecting the Runner zones", 
   for (const width of [1200, 390, 320]) {
     await page.setViewportSize({ width, height: 800 });
     const before = await checkRow();
+    const rig = page.getByTestId("runner-rig");
+    const frame = (await rig.boundingBox())!;
+    expect(frame.x + frame.width / 2).toBeCloseTo(width / 2, 0);
+    if (width === 1200) {
+      const groups = rig.locator(".rigGroup");
+      const programs = (await groups.first().boundingBox())!;
+      const hardware = (await groups.last().boundingBox())!;
+      expect(programs.y).toBe(hardware.y);
+      expect((await rig.locator(".sideZoneBody").boundingBox())!.width)
+        .toBeCloseTo(hardware.x + hardware.width - programs.x, 0);
+    }
     await grip.click();
     await expect(strip.getByTestId("hidden-card")).toHaveCount(5);
     await expect(strip.getByTestId("known-card")).toHaveCount(0);

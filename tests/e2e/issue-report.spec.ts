@@ -32,6 +32,7 @@ const client = build({
  window.renderReport=(v)=>root.render(<IntlProvider timeZone="Europe/Berlin" locale={locale} messages={messages}>
  {area==="game" ?
    <ActiveMatchTopbar {...status} workspace={v===6?"game":"catalog"} activeMatchIsGame={v===6}
+     canForfeit canOpenDeckGuide railMenu={<button data-testid="rail-menu">Panels</button>}
      chronicleWidth="wide" appName="NETGRID" appStatusLabel="1234"
      reportOptions={{csrf,match:{matchVersion:v,stateVersion:4,sessionToken:"private"}}}/>
    : <StartScreen {...status} accountActive={enabled} entryTab={v===6?(area==="lobby"?"play":area):"catalog"}
@@ -129,6 +130,24 @@ for (const [locale, messages, width, answer, area] of [
       const buttonBox = await trigger.boundingBox();
       expect(buttonBox!.x).toBeGreaterThan(statusBox!.x + statusBox!.width);
       expect(buttonBox!.x + buttonBox!.width).toBeLessThanOrEqual(width);
+      if (area === "game") {
+        await page.setViewportSize({ width: 2000, height: 800 });
+        const header = page.locator("#match-topbar");
+        const nav = (await header.locator(".activeWorkspaceNav").boundingBox())!;
+        const report = (await trigger.boundingBox())!;
+        const menu = (await page.getByTestId("rail-menu").boundingBox())!;
+        const toggle = (await header.locator(".rightRailHeaderToggle").boundingBox())!;
+        const right = await header.evaluate((el) =>
+          el.getBoundingClientRect().right - parseFloat(getComputedStyle(el).paddingRight),
+        );
+        expect(nav.x).toBeGreaterThan(right / 2);
+        expect(report.x + report.width).toBeLessThan(menu.x);
+        expect(menu.x + menu.width).toBeLessThan(toggle.x);
+        expect(toggle.x + toggle.width).toBeCloseTo(right, 0);
+        expect(report.y + report.height / 2).toBeCloseTo(toggle.y + toggle.height / 2, 0);
+        await expect(header.getByRole("button", { name: "KI für mein Deck fragen" })).toHaveCount(0);
+        await page.setViewportSize({ width, height: 800 });
+      }
       await trigger.click();
       const dialog = page.getByRole("dialog");
       await expect(dialog).toBeVisible();

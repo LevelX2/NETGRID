@@ -127,10 +127,6 @@ import {
 import { filterActionCues, type ActionCuePresentation } from "./action-cues";
 
 import { isCatalogVisibleCard } from "./catalog-ui";
-import {
-  humanAiDecisionProbeAvailable,
-  humanAiDecisionProbeMatchesPayload,
-} from "./human-ai-decision-probe";
 import { isHumanVsAiMatchMode } from "./match-deck-details";
 import { boardOverlayVisibility } from "./match-overlay-presentation";
 import { deriveMatchStart } from "./match-start";
@@ -229,9 +225,7 @@ import {
   seriesAudioOutcome,
 } from "../lib/audio";
 import {
-  fetchAiDecisionPreview,
   fetchPreparedAiDecisionDebug,
-  type AiDecisionPreview,
   type PreparedAiDecisionDebug,
   type PublicMatchEntry,
 } from "../lib/client-api";
@@ -784,12 +778,6 @@ function GamePage({
     useState<PreparedAiDecisionDebug | null>(null);
   const [aiDecisionDebugTurnPlanTrace, setAiDecisionDebugTurnPlanTrace] =
     useState<AiDecisionDebugTrace | null>(null);
-  const [aiDecisionDebugPreview, setAiDecisionDebugPreview] =
-    useState<AiDecisionPreview | null>(null);
-  const [aiDecisionDebugPreviewError, setAiDecisionDebugPreviewError] =
-    useState("");
-  const [aiDecisionDebugPreviewLoading, setAiDecisionDebugPreviewLoading] =
-    useState(false);
 
   const {
     storageIssues: scaleStorageIssues,
@@ -838,8 +826,6 @@ function GamePage({
   );
   const pendingAiAdvanceKeyRef = useRef<string | null>(null);
   const reconnectInFlightRef = useRef(false);
-  const aiDecisionDebugPreviewRequestKeyRef = useRef<string | null>(null);
-  const aiDecisionDebugPreviewContextRef = useRef<ActionContext | null>(null);
 
   const statusPanelsRef = useRef<HTMLElement | null>(null);
   const resourceStripRef = useRef<HTMLElement | null>(null);
@@ -1749,17 +1735,6 @@ function GamePage({
   const showAiDecisionDebugOverlay = Boolean(
     activeMatchIsGame && aiDecisionDebugOverlayEnabled && session,
   );
-  const canRequestHumanAiDecisionPreview = humanAiDecisionProbeAvailable(
-    session,
-    payload,
-  );
-  const humanAiAdvice = aiDecisionDebugPreview
-    ? humanAiAdviceSentence(aiDecisionDebugPreview, gameT)
-    : null;
-  const aiDecisionDebugPreviewStateKey =
-    session && payload
-      ? `${session.matchId}:${session.side}:${payload.matchVersion}:${payload.playerView.stateVersion}`
-      : "";
   const aiDecisionDebugPreparationKey =
     aiDecisionDebugOverlayEnabled &&
     session &&
@@ -1900,73 +1875,6 @@ function GamePage({
       current = false;
     };
   }, [aiDecisionDebugPreparationKey, payload, session]);
-
-  useEffect(() => {
-    aiDecisionDebugPreviewRequestKeyRef.current = null;
-    setAiDecisionDebugPreview(null);
-    setAiDecisionDebugPreviewError("");
-    setAiDecisionDebugPreviewLoading(false);
-    const previewContext = aiDecisionDebugPreviewContextRef.current;
-    if (previewContext) {
-      setSelectedActionContext((current) =>
-        current?.kind === previewContext.kind &&
-        current.id === previewContext.id
-          ? null
-          : current,
-      );
-      aiDecisionDebugPreviewContextRef.current = null;
-    }
-  }, [aiDecisionDebugPreviewStateKey]);
-
-  const requestHumanAiDecisionPreview = useCallback(async () => {
-    if (
-      !canRequestHumanAiDecisionPreview ||
-      !session ||
-      !payload ||
-      !aiDecisionDebugPreviewStateKey
-    )
-      return;
-    const requestKey = aiDecisionDebugPreviewStateKey;
-    aiDecisionDebugPreviewRequestKeyRef.current = requestKey;
-    setAiDecisionDebugPreviewLoading(true);
-    setAiDecisionDebugPreview(null);
-    setAiDecisionDebugPreviewError("");
-    try {
-      const preview = await fetchAiDecisionPreview(session, payload);
-      if (aiDecisionDebugPreviewRequestKeyRef.current !== requestKey) return;
-      const legalAction = payload.playerView.legalActions.find(
-        (action) => action.actionId === preview.actionOfferId,
-      );
-      if (
-        !humanAiDecisionProbeMatchesPayload(preview, session, payload) ||
-        !legalAction
-      ) {
-        setAiDecisionDebugPreview(null);
-        setAiDecisionDebugPreviewError(
-          "Der KI-Vorschlag ist fÃ¼r den aktuellen Zustand nicht mehr gÃ¼ltig.",
-        );
-        return;
-      }
-      setAiDecisionDebugPreview(preview);
-      setAiDecisionDebugPreviewError("");
-    } catch (error) {
-      if (aiDecisionDebugPreviewRequestKeyRef.current !== requestKey) return;
-      setAiDecisionDebugPreview(null);
-      setAiDecisionDebugPreviewError(
-        error instanceof Error
-          ? error.message
-          : "KI-Vorschlag konnte nicht geladen werden.",
-      );
-    } finally {
-      if (aiDecisionDebugPreviewRequestKeyRef.current === requestKey)
-        setAiDecisionDebugPreviewLoading(false);
-    }
-  }, [
-    aiDecisionDebugPreviewStateKey,
-    canRequestHumanAiDecisionPreview,
-    payload,
-    session,
-  ]);
 
   useEffect(() => {
     if (!selectedActionContext) return;
@@ -2621,8 +2529,6 @@ function GamePage({
           }),
         () => {
           setPreparedAiDecisionDebug(null);
-          setAiDecisionDebugPreview(null);
-          setAiDecisionDebugPreviewError("");
           dismissActionCueForAiAdvance();
         },
       );
@@ -3767,11 +3673,7 @@ function GamePage({
               rightRailToggleDisabled={
                 !allDetached && !phoneBoard && chronicleWidthPreference.disabled
               }
-              canRequestHumanAiAdvice={canRequestHumanAiDecisionPreview}
               canOpenDeckGuide={Boolean(activeStandardDeckGuide)}
-              humanAiAdvice={humanAiAdvice}
-              humanAiAdviceError={aiDecisionDebugPreviewError}
-              humanAiAdviceLoading={aiDecisionDebugPreviewLoading}
               onWorkspace={setActiveMatchWorkspace}
               onToggleUndoPanel={() => setUndoPanelOpen((open) => !open)}
               onReconnect={reconnect}
@@ -3791,15 +3693,7 @@ function GamePage({
                         chronicleWidthPreference.cycle();
                       }
               }
-              onRequestHumanAiAdvice={() =>
-                void requestHumanAiDecisionPreview()
-              }
               onOpenDeckGuide={() => setMatchDeckGuideOpen(true)}
-              onCloseHumanAiAdvice={() => {
-                setAiDecisionDebugPreview(null);
-                setAiDecisionDebugPreviewError("");
-                setAiDecisionDebugPreviewLoading(false);
-              }}
             />
             {activeMatchIsGame && (
               <div
@@ -4355,26 +4249,4 @@ function GamePage({
       </TurnStartOrderPreferencesContext.Provider>
     </IceCounterRepairSelectionContext.Provider>,
   );
-}
-
-function humanAiAdviceSentence(
-  preview: AiDecisionPreview,
-  t: (key: any, values?: any) => string,
-): string {
-  const label = preview.actionLabel.trim();
-  switch (preview.actionType) {
-    case "start_run":
-      return label ? t("advice.runTarget", { label }) : t("advice.run");
-    case "play_event":
-    case "play_operation":
-      return label ? t("advice.playLabel", { label }) : t("advice.play");
-    case "install_card":
-      return label ? t("advice.installLabel", { label }) : t("advice.install");
-    case "gain_credit":
-      return t("advice.credit");
-    case "draw_card":
-      return t("advice.draw");
-    default:
-      return label ? t("advice.chooseLabel", { label }) : t("advice.choose");
-  }
 }

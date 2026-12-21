@@ -2,7 +2,6 @@
 
 import {
   Cable,
-  Brain,
   BookOpen,
   ChevronDown,
   ChevronUp,
@@ -12,7 +11,6 @@ import {
   Play,
   Square,
   RotateCcw,
-  X,
 } from "lucide-react";
 import { useState, type ReactNode, type Ref } from "react";
 import { useTranslations } from "use-intl/react";
@@ -70,11 +68,7 @@ export function ActiveMatchTopbar({
   customWidth,
   chronicleWidth,
   rightRailToggleDisabled,
-  canRequestHumanAiAdvice,
   canOpenDeckGuide,
-  humanAiAdvice,
-  humanAiAdviceError,
-  humanAiAdviceLoading,
   onWorkspace,
   onToggleUndoPanel,
   onReconnect,
@@ -84,9 +78,7 @@ export function ActiveMatchTopbar({
   onRequestForfeitMatch,
   onRequestCancelSimulation,
   onToggleRightRail,
-  onRequestHumanAiAdvice,
   onOpenDeckGuide,
-  onCloseHumanAiAdvice,
 }: {
   practiceStatus?: import("react").ReactNode;
   reportOptions: Omit<ReportOptions, "area">;
@@ -120,11 +112,7 @@ export function ActiveMatchTopbar({
   customWidth?: number | null;
   chronicleWidth: ChronicleWidth;
   rightRailToggleDisabled: boolean;
-  canRequestHumanAiAdvice: boolean;
   canOpenDeckGuide: boolean;
-  humanAiAdvice: string | null;
-  humanAiAdviceError: string;
-  humanAiAdviceLoading: boolean;
   onWorkspace(workspace: ActiveMatchWorkspace): void;
   onToggleUndoPanel(): void;
   onReconnect(): void;
@@ -134,9 +122,7 @@ export function ActiveMatchTopbar({
   onRequestForfeitMatch(): void;
   onRequestCancelSimulation(): void;
   onToggleRightRail(): void;
-  onRequestHumanAiAdvice(): void;
   onOpenDeckGuide(): void;
-  onCloseHumanAiAdvice(): void;
 }) {
   const t = useTranslations("AppShell.topbar");
   const undoLabel = pendingUndo?.needsResponse
@@ -196,16 +182,6 @@ export function ActiveMatchTopbar({
             type="button"
           >
             <RotateCcw size={16} />
-          </button>
-          <button
-            className="button iconOnly"
-            onClick={onRequestHumanAiAdvice}
-            disabled={!canRequestHumanAiAdvice || humanAiAdviceLoading}
-            title={t("askAi")}
-            aria-label={t("askAi")}
-            type="button"
-          >
-            <Brain size={16} />
           </button>
           {canOpenDeckGuide ? (
             <button
@@ -292,6 +268,20 @@ export function ActiveMatchTopbar({
               {t("cancelSimulation")}
             </button>
           ) : null}
+        </div>
+      ) : null}
+      <ServerOverview
+        csrf={reportOptions.csrf}
+        seatBlocked={seatBlocked}
+        noticeTarget={hidden ? noticeTarget : null}
+      />
+      <ConnectionStatus
+        text={statusText}
+        state={badgeState ?? connection}
+        reportOptions={{ ...reportOptions, area: workspace }}
+      />
+      {activeMatchIsGame ? (
+        <div className="toolbar matchRailControls">
           {railMenu}
           <button
             className={`button iconOnly rightRailHeaderToggle ${rightRailCollapsed ? "is-hidden" : "is-visible"}`}
@@ -310,45 +300,7 @@ export function ActiveMatchTopbar({
           </button>
         </div>
       ) : null}
-      <ConnectionStatus
-        text={statusText}
-        state={badgeState ?? connection}
-        reportOptions={{ ...reportOptions, area: workspace }}
-      />
       {!hidden && accessPanel}
-      <ServerOverview
-        csrf={reportOptions.csrf}
-        seatBlocked={seatBlocked}
-        noticeTarget={hidden ? noticeTarget : null}
-      />
-      {humanAiAdvice || humanAiAdviceError || humanAiAdviceLoading ? (
-        <div className="humanAiAdviceOverlay" role="presentation">
-          <section
-            className="humanAiAdviceDialog"
-            role="dialog"
-            aria-modal="true"
-            aria-label={t("aiAdvice")}
-          >
-            <div className="humanAiAdviceHeader">
-              <strong>{t("aiAdvice")}</strong>
-              <button
-                className="button iconOnly"
-                type="button"
-                onClick={onCloseHumanAiAdvice}
-                aria-label={t("closeAdvice")}
-                title={t("close")}
-              >
-                <X size={15} />
-              </button>
-            </div>
-            <p>
-              {humanAiAdviceLoading
-                ? t("aiLoading")
-                : humanAiAdviceError || humanAiAdvice}
-            </p>
-          </section>
-        </div>
-      ) : null}
     </header>
   );
   return (

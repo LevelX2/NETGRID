@@ -251,6 +251,29 @@
   max-width: 100%;
 }
 
+#match-topbar > .topbarConnection {
+  margin-left: 0;
+}
+
+#match-topbar > :is(.serverOverviewNotice, .serverOverviewPanel, .serverOverviewInterrupted) {
+  order: 1;
+}
+
+@media (min-width: 721px) {
+  #match-topbar {
+    justify-content: flex-end;
+  }
+
+  #match-topbar > .topbarStatusGroup {
+    margin-right: auto;
+  }
+}
+
+#match-topbar > .matchRailControls {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+
 .topbarMeta {
   min-width: 0;
   display: flex;
