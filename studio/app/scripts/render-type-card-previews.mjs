@@ -437,6 +437,7 @@ for (const revision of revisions) {
         ruleTextGroups(p, {
           cardTitle: text.title,
           germanMaintenanceWindowTerms: isMaintenanceWindow && locale === "de",
+          germanChrysalidMatrixTerms: setId === "chrysalid-matrix" && locale === "de",
           cardType: content.cardType,
           cardTypeReferences:
             family === "agenda" ? ["node", "upgrade"] : family === "upgrade",

@@ -10,7 +10,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Uninstall two of your installed programs and shuffle them into your stack. Then search your stack for a program and gain [2], which you may use only to install that program. Install that program, if you can; otherwise, shuffle it to your stack. Shuffle your stack afterwards. Return to the bank any of the [2] you did not spend.",
+      "Uninstall two of your installed programs and shuffle them into your stack. Then search your stack for a program and gain [2], which you may use only to install that program. Install that program, if you can; otherwise, shuffle it into your stack. Shuffle your stack afterwards. Return to the bank any of the [2] you did not spend.",
     localizations: {
       fr: {
         title: "Code source recombinant",
