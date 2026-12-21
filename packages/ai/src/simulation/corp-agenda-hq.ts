@@ -8,6 +8,7 @@ import { readCorpAgendaInstallTiming } from "../actions/corp-agenda-install-scor
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import { heldAgendaFacts } from "./corp-draw-runner-window";
 import { priceHeldAgenda } from "./corp-linear-comparison";
+import { scoringTurns } from "./corp-score-schedule";
 
 export type HoldWindows = WeakMap<object, ReturnType<CorpTurnForecast["wait"]>>;
 type Line = { head: string; outlook: CorpPositionOutlook };
@@ -36,6 +37,7 @@ export function compareHolding(
   lines: Line[],
   windows: HoldWindows,
   discount: number,
+  scoreHorizon = false,
 ) {
   const values = new Map<object, ReturnType<typeof priceHeldAgenda>>();
   const open = (reason: string) => ({ status: "open" as const, reason });
@@ -94,6 +96,8 @@ export function compareHolding(
     if (facts.hq.status === "open") return open(facts.hq.reason);
     if (!facts.turns || !facts.info.points) return open("hq_terms");
     const { points, advance, afterScore } = facts.info;
+    const draws = scoreHorizon ? scoringTurns(view) : facts.draws;
+    if (draws === undefined) return open("unknown_draw_cost");
     values.set(
       end,
       priceHeldAgenda(
@@ -105,8 +109,9 @@ export function compareHolding(
           advance,
           delay,
           turns: facts.turns,
-          draws: facts.draws,
+          draws,
           balance: end.free - advance - afterScore,
+          gainDebt: scoreHorizon ? (view.own.corpCreditGainDebt ?? 0) : 0,
         },
         discount,
         "future_clicks",

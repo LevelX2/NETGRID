@@ -79,6 +79,8 @@ export type AiSimulationConfig = {
         centralDefense?: true;
         /** Include an affordable, independently scheduled early remote. */
         earlyFort?: true;
+        /** Price own funding clicks and the visible attack after saving. */
+        scoreHorizon?: true;
       };
   /** Reviewed hypotheses for the private offer observation only. */
   corpStrategyAdvice?: import("./corp-offer-deck").CorpReviewedDeckAdvice;

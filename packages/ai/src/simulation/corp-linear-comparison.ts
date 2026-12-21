@@ -1,4 +1,9 @@
 import type { CorpStrategicInput } from "../plans/corp-strategy-choice";
+import {
+  accessBound,
+  fundingClicks,
+  type ScoreSchedule,
+} from "./corp-score-schedule";
 
 type Offer = Pick<
   CorpStrategicInput["alternatives"][number],
@@ -44,23 +49,27 @@ type LinearBoard = Pick<
   attack: Pick<Measured["attack"], "rez" | "maximum" | "exposure" | "terminal">;
 };
 
+function winTiming(next: boolean, draws: number, terminal: boolean) {
+  const urgent = draws <= 2;
+  const prize = next ? (urgent ? 94 : 52) : urgent ? 48 : 24;
+  return prize * (terminal ? 0.25 : 1);
+}
+
 function opportunity(b: LinearBoard, target: number) {
   const { draws, nextPoints, secondPoints } = b.horizon;
   const needed = target - b.points;
   const next = draws >= 1 && b.nextTurn > 0;
   const second = draws >= 2 && b.secondTurn > 0;
-  const urgency = draws <= 2;
-  const factor = b.attack.terminal ? 0.25 : 1;
   if (next && nextPoints >= needed)
     return {
       kind: "win_next" as const,
-      timing: (urgency ? 94 : 52) * factor,
+      timing: winTiming(true, draws, b.attack.terminal),
       potential: 0,
     };
   if (second && secondPoints >= needed)
     return {
       kind: "win_second" as const,
-      timing: (urgency ? 48 : 24) * factor,
+      timing: winTiming(false, draws, b.attack.terminal),
       potential: 0,
     };
   if (next) return ordinary("next", nextPoints);
@@ -182,13 +191,96 @@ export function priceDevelopment(
   };
 }
 
+type ScheduleLookup = (key: object, rez: number) => ScoreSchedule[] | null;
+
+type EndPrice = ReturnType<typeof linearPositionValue> & {
+  schedule?: ScoreSchedule;
+  development?: ReturnType<typeof priceDevelopment>["development"];
+};
+
+// Pick one project, never a sum of competing uses of a credit or a turn.
+// For a winning window keep the existing urgency/terminal weights. Its
+// bonus, like any other delayed score, still depends on access to this site.
+export function priceScheduledScore(
+  plan: ScoreSchedule,
+  needed: number,
+  terminal: boolean,
+  discount: number,
+): Pick<EndPrice, "kind" | "development"> & {
+  timing: number;
+  potential: number;
+  schedule: ScoreSchedule;
+} {
+  if (plan.kind === "none")
+    return { kind: "none" as const, timing: 0, potential: 0, schedule: plan };
+  const win = plan.points >= needed;
+  const bonus = win
+    ? {
+        timing: winTiming(plan.kind === "next", plan.draws, terminal),
+        potential: 0,
+      }
+    : ordinary(plan.kind, plan.points);
+  const kind = win
+    ? plan.kind === "next"
+      ? ("win_next" as const)
+      : ("win_second" as const)
+    : plan.kind;
+  return {
+    kind,
+    schedule: plan,
+    ...priceDevelopment(plan.kind, bonus, accessBound(plan), discount),
+  };
+}
+
+function bestScore(
+  plans: ScoreSchedule[],
+  needed: number,
+  terminal: boolean,
+  discount: number,
+) {
+  const values = plans.map((p) =>
+    priceScheduledScore(p, needed, terminal, discount),
+  );
+  // Stable receipts for equally priced alternatives, independent of server order.
+  return values.sort(
+    (a, b) =>
+      b.timing + b.potential - (a.timing + a.potential) ||
+      accessBound(a.schedule) - accessBound(b.schedule) ||
+      a.schedule.effort - b.schedule.effort ||
+      b.schedule.points - a.schedule.points ||
+      a.schedule.access - b.schedule.access ||
+      a.schedule.advance - b.schedule.advance ||
+      a.schedule.floor - b.schedule.floor,
+  )[0];
+}
+
 function endValue(
   b: Measured,
   target: number,
   extra: number,
   discount?: number,
-) {
+  lookup?: ScheduleLookup,
+): EndPrice | null {
   const { kind, components } = linearPositionValue(b, target, extra);
+  if (lookup && b.agendas) {
+    if (discount === undefined) throw Error("corp_linear:missing_discount");
+    const plans = lookup(b, b.attack.rez);
+    if (
+      !plans ||
+      plans.length !== b.agendas ||
+      plans.some((p) => p.free !== b.free)
+    )
+      return null;
+    const best = bestScore(
+      plans,
+      target - b.points,
+      b.attack.terminal,
+      discount,
+    );
+    if (!best) return null;
+    const { timing, potential, ...result } = best;
+    return { ...result, components: { ...components, timing, potential } };
+  }
   if (
     discount === undefined ||
     kind === "none" ||
@@ -243,6 +335,7 @@ export function priceHeldAgenda(
     draws: number;
     turns: readonly number[];
     balance: number;
+    gainDebt?: number;
   },
   discount: number,
   budget: "reserved" | "future_clicks",
@@ -265,7 +358,8 @@ export function priceHeldAgenda(
   const sampled = Math.min(cards, accesses);
   const access = reach * (sampled / cards);
   const install = 1;
-  const funding = Math.max(0, -balance);
+  const gainDebt = facts.gainDebt ?? 0;
+  const funding = fundingClicks(Math.max(0, -balance), gainDebt);
   const required = advance + install + funding;
   function horizon(shortfall: number) {
     if ((budget === "reserved" && shortfall > 0) || !draws) return "none";
@@ -276,7 +370,9 @@ export function priceHeldAgenda(
   }
   const window = horizon(funding);
   // A diagnostic at a fixed defense bill. The extra credit is not awarded.
-  const oneMoreCreditWindow = horizon(Math.max(0, funding - 1));
+  const oneMoreCreditWindow = horizon(
+    fundingClicks(Math.max(0, -balance - 1), gainDebt),
+  );
   const receipt = {
     cards,
     sampled,
@@ -285,6 +381,7 @@ export function priceHeldAgenda(
     points,
     advance,
     install,
+    ...(gainDebt ? { gainDebt } : {}),
     funding,
     required,
     scoreBlockedOnInstallTurn: facts.delay,
@@ -358,6 +455,7 @@ export function compareLinearEndings(
   extra: number,
   discount?: number,
   holds?: ReadonlyMap<object, Held>,
+  lookup?: ScheduleLookup,
 ) {
   if (
     !Number.isSafeInteger(target) ||
@@ -415,13 +513,16 @@ export function compareLinearEndings(
   }
   const origin =
     measured(before) && before.horizon.draws > 0
-      ? withHold(endValue(before, target, extra, discount), holds?.get(before))
+      ? withHold(
+          endValue(before, target, extra, discount, lookup),
+          holds?.get(before),
+        )
       : undefined;
   if (origin === null) return open("unknown_protection");
   const rows = [];
   for (const [index, end] of ends.entries()) {
     const value = withHold(
-      endValue(end, target, extra, discount),
+      endValue(end, target, extra, discount, lookup),
       holds?.get(end),
     );
     if (!value) return open("unknown_protection");

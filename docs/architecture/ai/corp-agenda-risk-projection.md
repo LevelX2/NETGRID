@@ -247,6 +247,13 @@ Pool-/Vorbereitungskosten können den Zugriff überschätzen; der Trace weist
 diese Unsicherheit aus. Das begründet weder zusätzlichen Schutz noch eine
 Behauptung, alle tatsächlichen Gegenspielzüge seien vollständig simuliert.
 
+Die optionale [Mehrzugprüfung des Simulators](corp-decision-diagnostics.md#finanzierung-und-schutz-bis-zur-wertung)
+vergleicht einen sofortigen Angriff mit einem Angriff nach einem Sparzug.
+Beide verwenden dieselben sichtbaren ICE-Instanzen und dieselbe gebundene
+Aktivierungsreserve. Die zweite Rechnung darf weder fremdes ICE hinzufügen
+noch die Reserve erneut verbrauchen. Sie liefert keine neue Regel- oder
+Handlungsfreigabe.
+
 Frühere synthetische Laufzeittests, die Nachherschutz aus den Quotes des
 Ausgangszustands oder ein erfülltes Ziel von 1/4 ableiteten, sind durch die
 obigen nativen Zulassungs-, Aufbau-, Vergleichs- und Kostenfälle ersetzt.

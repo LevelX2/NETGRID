@@ -21,7 +21,7 @@ Das Haupttraining bleibt zurückgestellt.
 
 | Entscheidung | Nächster Nachweis |
 | --- | --- |
-| Was steht jetzt an? | Nach dem [Vergleich mit freien Runnern](corp-decision-diagnostics.md#freie-runner-bei-identischem-start) prüfen, wann nach der ersten ICE-Aktivierung noch Geld und Klicks bis zur Wertung reichen. Sofortige Wertungen getrennt betrachten. Der unabhängige Testsatz bleibt geschlossen. |
+| Was steht jetzt an? | Nach der [Prüfung bis zur Wertung](corp-decision-diagnostics.md#finanzierung-und-schutz-bis-zur-wertung) die gemeinsame ICE-Reserve mit den tatsächlichen Ausgaben für Fort und Zentrale vergleichen. Nach einer Zahlung oder einem ICE-Verlust neu prüfen, ob Entwicklung, Einkommen oder erneuter Schutz den nächsten Zugriff verhindert. Der unabhängige Testsatz bleibt geschlossen. |
 | Wann lohnt sich Training? | Wenn ein [neuer Pilotversuch](#3-einen-neuen-pilotversuch-vorbereiten) genügend tatsächlich bewertbare Vergleiche mit Gewinnen und Verlusten liefert. |
 | Wann lohnt sich der Einsatz? | Wenn der Zusatz in [freien Partien](#5-spielstärke-unabhängig-prüfen) sowohl die deterministische Versuchsreferenz als auch die reguläre Corp auf neuen Deckfamilien überzeugend schlägt. |
 
