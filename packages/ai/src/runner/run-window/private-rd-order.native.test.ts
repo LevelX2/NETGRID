@@ -21,7 +21,7 @@ import {
 import { CARD_DEFINITIONS } from "../../../../engine/src/card-definitions";
 import type { GameState } from "@netgrid/shared";
 import { mockOnPlayEffects } from "../../../../engine/src/test-fixtures/mock-on-play-effects";
-import { addRezzedCorpRootForTest } from "../../../../engine/src/test-fixtures/index-test-helpers";
+import { addRezzedCorpIceForTest, addRezzedCorpRootForTest } from "../../../../engine/src/test-fixtures/index-test-helpers";
 
 afterEach(() => {
   resetResidentPlanPortfolioMemory();
@@ -266,6 +266,41 @@ it("orders visible F&E agendas after a known root choice whose every branch reac
   expect(() => chooseRunnerAction({ ...c.i, legalActions: [a] })).toThrow(
     "engine_quote_contract_failed",
   );
+});
+
+it.each([false, true])("orders only the visible prefix before a Corp response, then resumes access (agenda: %s)", (agenda) => {
+  const f = setup(agenda ? [449, 432, 456] : [729, 690, 691]);
+  addRezzedCorpRootForTest(f.state, 695, "r1", "nemesis");
+  const r = reach(f);
+  // Start the replay at the passed ICE, before the mandatory permutation.
+  const ice = addRezzedCorpIceForTest(r.state, 704, "rd", "passed");
+  const before = structuredClone(r.state);
+  const c = choose(r.state, r.root);
+  expect(c.a.runnerPrivateRdOrderQuote).toMatchObject({
+    complete: false, reason: "response_before_known_access",
+  });
+  expect(c.d.decisionDebug!.planFirstDecision!.leafExecutorInstanceId)
+    .toBe(c.d.decisionDebug!.planFirstDecision!.selectedStep!.planInstanceId);
+  expect(c.order[0]).toBe(f.prefix[agenda ? 1 : 0]);
+  if (!agenda) expect(c.order).toEqual(f.prefix);
+  expect(c.after.corp.rd.slice(0, 3)).toEqual(c.order);
+  expect(c.after.pendingChoice).toMatchObject({ side: "corp", source: "successful_run.corp_ice_strain" });
+  expect(c.after.runner.scoreArea).toEqual(before.runner.scoreArea);
+  const response = getLegalActions(c.after, "corp").find(a => a.type === "resolve_choice")!;
+  const resumed = apply(c.after, response, {
+    choiceId: c.after.pendingChoice!.choiceId,
+    selectedOptionIds: [`credit:${ice}`],
+  });
+  expect(resumed.runner.credits).toBe(before.runner.credits - 2);
+  const after = finish(resumed);
+  if (agenda) expect(after.runner.scoreArea).toContain(f.prefix[1]);
+  assertReplay(before, after);
+  const altered = structuredClone(c.a);
+  const quote = altered.runnerPrivateRdOrderQuote!;
+  if (quote.complete) throw Error("Expected response boundary");
+  quote.reason = "projection_budget";
+  resetResidentPlanPortfolioMemory();
+  expect(() => chooseRunnerAction({ ...c.i, legalActions: [altered] })).toThrow("engine_quote_contract_failed");
 });
 
 it("keeps every possible nonlethal damage discard as chance rather than predicting the hidden RNG", () => {
