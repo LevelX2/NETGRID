@@ -94,12 +94,30 @@ test("players see the update countdown, both warnings and reconnect after the sw
       ";" +
       (await client).outputFiles[0]!.text,
   });
+  await page.addStyleTag({ content: css });
   await page.evaluate("window.renderMatch(false,false,true)");
   const banner = page.locator(".serverUpdateNotice");
   const reminder = banner.getByRole("alert");
   const t = de.Account.panel.update;
   await expect(reminder).toContainText(t.planned.split("{time}")[0]!);
   await expect(banner).toContainText(t.resume);
+  const handle = banner.getByRole("button", { name: t.moveNotice });
+  const start = (await handle.boundingBox())!;
+  expect(start.y).toBeLessThan(150);
+  await page.mouse.move(start.x + 10, start.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(60, 210, { steps: 4 });
+  await page.mouse.up();
+  await expect
+    .poll(async () => Math.round((await banner.boundingBox())!.x))
+    .toBeLessThan(70);
+  await handle.press("ArrowRight");
+  const moved = (await banner.boundingBox())!;
+  expect(moved.x).toBeGreaterThan(52);
+  await banner.getByRole("button", { name: t.collapseNotice }).click();
+  await expect(banner.getByRole("timer")).toBeVisible();
+  await expect(banner.getByText(t.resume)).toHaveCount(0);
+  expect((await banner.boundingBox())!.width).toBeLessThan(moved.width);
   for (const [remaining, message] of [
     [300, t.five],
     [60, t.one],
@@ -108,6 +126,20 @@ test("players see the update countdown, both warnings and reconnect after the sw
     seconds = remaining;
     await page.clock.fastForward(5100);
     await expect(reminder).toContainText(message.split("{time}")[0]!);
+    if (remaining === 300) {
+      expect((await banner.boundingBox())!.x).toBeCloseTo(moved.x, 0);
+      await page.setViewportSize({ width: 320, height: 480 });
+      await banner.getByRole("button", { name: t.expandNotice }).click();
+      await expect(banner.getByText(t.resume)).toBeVisible();
+      await expect
+        .poll(async () => {
+          const rect = (await banner.boundingBox())!;
+          return rect.x + rect.width <= 320 && rect.y + rect.height <= 480;
+        })
+        .toBe(true);
+      await handle.press("Home");
+      expect((await banner.boundingBox())!.y).toBeLessThan(100);
+    }
   }
   generation++;
   const reload = page.waitForEvent(

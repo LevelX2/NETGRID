@@ -84,18 +84,18 @@
 
 .serverUpdateNotice {
   position: fixed;
-  inset: auto 50% max(10px, env(safe-area-inset-bottom)) auto;
-  transform: translateX(50%);
+  top: max(72px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 2147483646;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: baseline;
-  gap: 4px 12px;
+  align-items: center;
+  gap: 8px;
   pointer-events: none;
-  width: max-content;
-  max-width: 94vw;
-  padding: 9px 16px;
+  box-sizing: border-box;
+  width: min(36rem, 100vw - 16px);
+  max-height: calc(100dvh - 84px);
+  padding: 6px;
   border: 1px solid #53dcdf;
   border-radius: 12px;
   background: #071821f5;
@@ -103,6 +103,60 @@
   color: #edfefe;
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
+}
+
+.serverUpdateNotice > div {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.serverUpdateNotice > div > span {
+  color: #cadddf;
+}
+
+.serverUpdateNotice [role="timer"] {
+  font-size: 1.05rem;
+  font-weight: bold;
+}
+
+.serverUpdateNotice button {
+  display: grid;
+  place-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+  pointer-events: auto;
+  border: 1px solid #45626c;
+  border-radius: 8px;
+  background: #102c37;
+  color: inherit;
+}
+
+.serverUpdateNotice .updateGrip {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.serverUpdateNotice .updateGrip:active {
+  cursor: grabbing;
+}
+
+.serverUpdateNotice[data-compact="true"] {
+  width: max-content;
+  max-width: calc(100vw - 16px);
+}
+
+.serverUpdateNotice[data-compact="true"] strong {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 
 .serverUpdateNotice[data-urgent="true"] {
