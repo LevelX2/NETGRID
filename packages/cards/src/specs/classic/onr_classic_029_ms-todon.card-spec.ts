@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[1]: Break sentry subroutine.\n\n[1]: +1 strength.\n\nThe first time during each run that you break a sentry subroutine with MS-todon, lose all bits from all stealth cards, if you can, and the Corp gives you a tag.",
+      "[1]: Break sentry subroutine.\n\n[1]: +1 strength.\n\nThe first time you break a sentry subroutine with MS-todon during each run, lose all credits from all stealth cards if you can. The Corp gives you a tag.",
     localizations: {
       fr: {
         title: "MS-todon",
@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "MS-todon",
         rulesText:
-          "[1]: Breche eine Sentry-Subroutine.\n\n[1]: +1 Stärke.\n\nWenn du mit MS-todon erstmals in einem Run eine Sentry-Subroutine brichst, verliere nach Möglichkeit alle Credits auf Karten mit Tarnung und erhalte 1 Tag von der Korp.",
+          "[1]: Brich eine Sentry-Subroutine.\n\n[1]: +1 Stärke.\n\nWenn du mit MS-todon erstmals in einem Run eine Sentry-Subroutine brichst, verliere nach Möglichkeit alle Credits auf Karten mit Tarnung und erhalte 1 Tag von der Korp.",
       },
     },
   },

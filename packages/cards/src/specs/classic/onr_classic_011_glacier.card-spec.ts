@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Rezzing Glacier costs 1 agenda point, in addition to the normal cost.\n*End the run.\n*End the run.\n\n[1]: Move Glacier to the outermost position of any other data fort. Use this ability only at the start of a run. You may use this ability even if Glacier is unrezzed, in which case, you reveal it.",
+      "Rezzing Glacier costs 1 agenda point in addition to the normal cost.\n\n*End the run.\n*End the run.\n\n[1]: Move Glacier to the outermost position of any other data fort. Use only at the start of a run. You may also move Glacier while it is unrezzed. In that case, reveal it.",
     localizations: {
       fr: {
         title: "Glacier",
@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Gletscher",
         rulesText:
-          "Das Rezzen von Glacier kostet zusätzlich 1 Agendapunkt.\n\n*Beende den Run.\n*Beende den Run.\n\n[1]: Versetze Glacier an die äußerste ICE-Position eines anderen Datenforts. Nur zu Beginn eines Runs. Auch ungerezzt darfst du es so versetzen; decke es dann auf.",
+          "Das Rezzen von Gletscher kostet zusätzlich 1 Agendapunkt.\n\n*Beende den Run.\n*Beende den Run.\n\n[1]: Versetze Gletscher an die äußerste ICE-Position eines anderen Datenforts. Nur zu Beginn eines Runs. Ist Gletscher dabei ungerezzt, decke es auf.",
       },
     },
   },

@@ -3164,7 +3164,7 @@
       "printingId": "onr_classic_045_elena-laskova",
       "sourceSetId": "classic",
       "collectorNumber": "C045",
-      "printedSpecSHA256": "0b25e53b95ace1f4a70436cc0ffca34431b8e9377a98da3a032097b8175ad5e9",
+      "printedSpecSHA256": "8ee85f30843820ebfbbd28b64a07a26db14a81a1d6b64ded85fad6b971667ae8",
       "title": {
         "de": "Elena Laskova",
         "en": "Elena Laskova",
@@ -3195,8 +3195,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_classic_045_elena-laskova-en-e86db3478f50a502.webp",
-        "sha256": "e86db3478f50a5024d685407dc265bcacafc115e6ee78ce1b010cfc5351d2a48",
+        "file": "generated-runner-resources/onr_classic_045_elena-laskova-en-1d0f3d9d1e4b3e26.webp",
+        "sha256": "1d0f3d9d1e4b3e265c8e35d537eae577f2e5af105b64fa3596dbc7b7a4c2718f",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -3216,7 +3216,7 @@
       "printingId": "onr_classic_046_executive-file-clerk",
       "sourceSetId": "classic",
       "collectorNumber": "C046",
-      "printedSpecSHA256": "3467fb45df0392ddb940dc20ee42bc1d97a0b1b08fafab437331863a58d0caf7",
+      "printedSpecSHA256": "579e1fb7cd57a19c9102e932aba6cb19cb0d9002570642015a266e49d632125f",
       "title": {
         "de": "Chefarchivar",
         "en": "Executive File Clerk",
@@ -3247,8 +3247,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_classic_046_executive-file-clerk-en-d7186819aef7d477.webp",
-        "sha256": "d7186819aef7d4771a9c6ae319e5bc8af8d55045e031e0620952b08af59a1788",
+        "file": "generated-runner-resources/onr_classic_046_executive-file-clerk-en-74cc6a171590c346.webp",
+        "sha256": "74cc6a171590c346cb46f3d19201d8ffd3b52ec557b87eef76cf2fe4da6a3087",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -3319,7 +3319,7 @@
       "printingId": "onr_classic_054_phone-freak",
       "sourceSetId": "classic",
       "collectorNumber": "C054",
-      "printedSpecSHA256": "3d1d7a840feb150eb70cf4c67762caadbd4c2b7efb25c1b65893d0e3ff237648",
+      "printedSpecSHA256": "53a5be7f56c2289a2a3b720f85556bb200e3b0ae00298640168222dc9c630b63",
       "title": {
         "de": "Telefonfreak",
         "en": "Phone Freak",
@@ -3349,15 +3349,15 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_classic_054_phone-freak-en-4db85b73629e2d19.webp",
-        "sha256": "4db85b73629e2d19b70c72b7ed4ad743d2c8ca9cb752bf239234c6f1f596d5d6",
+        "file": "generated-runner-resources/onr_classic_054_phone-freak-en-f1233f0d4cd3c31b.webp",
+        "sha256": "f1233f0d4cd3c31b5e84848c0b7fab11342dd03281b552bbf1a273d0cff344ab",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 924.0399999999998,
+          "bottom": 879.7599999999999,
           "limit": 977,
-          "lineCount": 6
+          "lineCount": 5
         }
       },
       "fr": {

@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Provides +1 MU and +1 hand size.\n\nPrevent up to 1 Net or brain damage each turn.\n\nPut [1] from the bank on Little Black Box when it is installed. Use this bit only to pay for increasing your link. If you use the bit, replace it from the bank at the start of your next turn.\n\n(Only one deck can be in play at a time. Trash any older decks.)",
+      "Provides +1 MU and +1 hand size.\n\nPrevent up to 1 Net or brain damage each turn.\n\nWhen you install Little Black Box, put [1] from the bank on it. Use this credit only to increase your link. If you use it, replace it from the bank at the start of your next turn.\n\n(Only one deck can be in play at a time. Trash any older decks.)",
     localizations: {
       fr: {
         title: "Petite boîte noire",

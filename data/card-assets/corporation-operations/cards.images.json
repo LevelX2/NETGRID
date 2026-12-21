@@ -1727,8 +1727,8 @@
         "de": "Rückgewinnungsprojekt",
         "fr": "Projet de récupération"
       },
-      "printedSpecSHA256": "e96dcae4235afd0cc03099e5942f559ae76844a955bc9cc3166d639f23b063ad",
-      "rulesTextSHA256": "18c57e6f8ec8dd33299d7983c15c00f91c04886f5e5f34702080ff2a19e50471",
+      "printedSpecSHA256": "8896adc96deb28765197236c05080a8dd6ada1f1be671da36d5fa59f338e019b",
+      "rulesTextSHA256": "9e8020307285ce4be109361c0bf3691677a11ef14c01f5b389ffd544adebba29",
       "subtypes": [
         "double"
       ],
@@ -1748,13 +1748,13 @@
         "sha256": "133c87650e6079b93f00edc8a1430cc6ba5a991a0e20fb42a5d2cf19c5600987"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_classic_018_reclamation-project-en-9b5b03784b1c3e63.webp",
-        "sha256": "9b5b03784b1c3e63c6592dc9dddd6a971e3a47552a1eebec235b5a3fffff5f5f",
+        "file": "generated-corporation-operations/onr_classic_018_reclamation-project-en-24a1e4925b1d4e60.webp",
+        "sha256": "24a1e4925b1d4e60cd86308cd37203ec4419a264b66416f21bc8c519ae8139d4",
         "layout": {
-          "ruleFont": 34.5,
+          "ruleFont": 34,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 951.3249999999998,
+          "bottom": 947.9000000000002,
           "limit": 957,
           "lineCount": 6
         }

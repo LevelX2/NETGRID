@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[1]: Break code gate subroutine.\n\n[2]: +1 strength until end of turn",
+      "[1]: Break code gate subroutine.\n\n[2]: +1 strength until end of turn.",
     localizations: {
       fr: {
         title: "Ami télépathe",
@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Gedankenfreund",
         rulesText:
-          "[1]: Breche eine Code-Gate-Subroutine.\n\n[2]: +1 Stärke bis zum Zugende.",
+          "[1]: Brich eine Code-Gate-Subroutine.\n\n[2]: +1 Stärke bis zum Zugende.",
       },
     },
   },
