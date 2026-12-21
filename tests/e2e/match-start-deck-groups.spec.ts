@@ -259,7 +259,9 @@ for (const [locale, width] of [
     expect(bounds.left).toBeGreaterThanOrEqual(0);
     expect(bounds.right).toBeLessThanOrEqual(width);
     expect(bounds.overflowing).toBe(false);
-    await page.locator(".entryTabs").getByRole("button").first().click();
+    await page
+      .getByRole("button", { name: messages.AppShell.navigation.play, exact: true })
+      .click();
     await expect(menu).toBeHidden();
     await expect(selectedName).toHaveText(
       messages.Decks.selection.randomStandard,
@@ -398,8 +400,34 @@ test("Spielstart zeigt den Account kompakt und erklärt die Startseiten der KI-S
       },
     }),
   );
+  await page.route("**/api/account/ui-preferences", (route) =>
+    route.fulfill({
+      json: { chronicleWidth: "wide", options: { portrait: "runner-1" } },
+    }),
+  );
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(BASE_URL);
+  const navigation = page.locator(".entryTabs");
+  await expect(navigation.getByRole("button").first()).toHaveText("Spiele");
+  await expect(navigation.locator('[aria-current="page"]')).toHaveText("Spiele");
+  await expect(page.getByTestId("public-games-panel")).toBeVisible();
+  const identity = navigation.locator(".playerIdentity");
+  await expect(identity).toHaveAttribute("title", displayName);
+  const profileTab = navigation.getByRole("button", { name: /Profil/ });
+  const playTab = navigation.getByRole("button", { name: "Spiel", exact: true });
+  await expect(profileTab).toBeVisible();
+  expect(
+    await profileTab.evaluate(
+      (el) =>
+        el.scrollWidth <= el.clientWidth &&
+        el.getBoundingClientRect().height <= parseFloat(getComputedStyle(el).minHeight),
+    ),
+  ).toBe(true);
+  await page.setViewportSize({ width: 375, height: 900 });
+  await expect(identity.locator(".playerPortrait")).toBeVisible();
+  await expect(profileTab).toBeInViewport();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await playTab.click();
   const accountName = page.getByTestId("match-start-account-name");
   await expect(accountName).toHaveText(displayName);
   const profile = page.getByRole("region", {

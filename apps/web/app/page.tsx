@@ -381,7 +381,13 @@ function GamePage({
         isApiUserErrorCode(error.code) ? error.code : "server_operation_failed",
       ),
     );
-  const [entryTab, setEntryTab] = useState<EntryTab>("play");
+  const [selectedEntryTab, setEntryTab] = useState<EntryTab>();
+  const accountId = accountSession.account?.accountId;
+  useEffect(() => {
+    if (accountId) {
+      setEntryTab((tab) => (tab === "account" ? undefined : tab));
+    }
+  }, [accountId]);
   useEffect(() => {
     const openInvitation = () => {
       if (/^#(invite|reset)=/.test(window.location.hash))
@@ -512,6 +518,11 @@ function GamePage({
     setSelectedParticipantBCorpLocalDeckId,
     storageIssues: setupStorageIssues,
   } = setup;
+  const entryTab =
+    selectedEntryTab ??
+    (accountId && !practice && !session && mode !== "join" && !recoveryTabSelected
+      ? "games"
+      : "play");
   const { requests: matchEntryRequests, pending: matchEntryPending } =
     useMatchEntryRequests({
       sessionState,
