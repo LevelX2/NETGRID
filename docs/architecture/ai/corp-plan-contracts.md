@@ -2192,6 +2192,17 @@ gebundenen `scoreContinuationQuote`. Deren geringerer Vorhaltebedarf für den
 nächsten Corp-Zug ist keine aktuelle Konversionsquote. Der Nachweis bleibt
 damit auch in der Advance- und Score-Phase verfügbar.
 
+`freeCreditClicksAfterAdvancement` zählt freie Aktionen. Nur der nach
+`settleCorpCreditGainDebt` verbleibende Ertrag zählt als
+`certifiedCreditGainFromFreeClicks`. Die KI-Eingabe bindet ihn an die
+aktuelle eigene Einbehaltung und prüft den daraus folgenden Vorhaltebedarf.
+Im Run darf Score für ein solches Projekt zusätzlich
+`requiredCreditsForSecondCorpTurn` veröffentlichen. Beide Beträge gelten
+vor demselben Zugbeginn. Der zweite setzt übereinstimmende freie Aktionen,
+genügend F&E für beide Pflichtziehungen und unveränderte Kosten voraus.
+Die Einbehaltung fällt über beide Züge insgesamt nur einmal an.
+Bei verfallendem Geld oder offener Zahlung zum Zugende fehlt dieser Bedarf.
+
 Der Wertungshorizont verwendet die Corp-private `corpScoreCreditGainQuotes`.
 `directScoreCreditGain` teilt die Ableitung fester und punktabhängiger Erträge
 mit der echten Wertung, einschließlich Bonus- und verbrauchter Punkte. Die
@@ -4961,6 +4972,18 @@ Runnerzug; eine aktuelle gebundene Zahlung darf ihn weiterhin verbrauchen.
 Der actor-sichere D7-
 Checkpoint `match-52de-defense-reserve.test.ts` prüft HQ-Erhalt, letzten Klick,
 Zusatzruns, ausreichendes Budget, Matchpoint, unbekannte Quotes und Determinismus.
+
+Bei einem konkurrierenden Wertungsprojekt vergleicht Defense im Run
+den frühesten finanzierbaren Zug beim Pass und nach Zahlung. Der Pass
+verwendet den verfügbaren Bestand als Obergrenze. Nach Aktivierung bleiben
+weitere gebundene Abwehrkosten abgezogen. Nur wenn schon der Pass erst
+den zweiten Folgezug erreicht, kann dessen Mindestbetrag die höhere Reserve
+ersetzen. Dafür muss ein belegter Stopp einen vorher möglichen Zugriff
+mit positiver Punkterwartung verhindern, der zweite Termin erreichbar
+bleiben und die übrigen Wertungsreserven müssen gedeckt sein. Sonderzahlungen,
+unmittelbare Einnahmen, fehlende Vergleichsdaten und zwei unerreichbare
+Termine erlauben keine solche Freigabe. Der direkte Schutz der angegriffenen
+Agenda und die unmittelbar spielentscheidende Abwehr haben weiter Vorrang.
 
 Bei einem spielentscheidenden Zugriff prüft Defense den Wert eines bezahlten
 Rez für den laufenden Run. Bleibt der Zugriff sicher und reichen die

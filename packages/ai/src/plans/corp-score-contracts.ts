@@ -233,6 +233,8 @@ export type CorpScoreProjectSignal = {
     agendaCardId: string;
     serverId: string;
     requiredCreditsBeforeNextCorpTurn: number;
+    /** Same handover, conditional on two future mandatory draws and unchanged costs. */
+    requiredCreditsForSecondCorpTurn?: number;
     remainingAdvancementCounters: number;
     nextCorpTurnGuaranteedFlexibleClicks: number;
     certifiedCreditGainFromFreeClicks: number;

@@ -1022,6 +1022,14 @@ function validRezReserveAssessment(value: unknown): boolean {
     Array.isArray(value) && value.every(nonEmptyString);
   return (
     typeof reserve.preservesReserve === "boolean" &&
+    (reserve.scoreTiming === undefined ||
+      (reserve.scoreTiming !== null &&
+        typeof reserve.scoreTiming === "object" &&
+        "pass" in reserve.scoreTiming &&
+        "rez" in reserve.scoreTiming &&
+        [reserve.scoreTiming.pass, reserve.scoreTiming.rez].every(
+          (turn) => turn === "next" || turn === "second" || turn === "outside",
+        ))) &&
     knownNonNegativeInteger(reserve.requiredCreditsAfterRez) &&
     Number.isSafeInteger(reserve.availableCreditsAfterRez) &&
     strings(reserve.scoreProjectIds) &&
