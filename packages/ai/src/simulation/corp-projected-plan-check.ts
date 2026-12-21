@@ -185,7 +185,7 @@ export function projectedPlanCheck(
               undefined,
               undefined,
               false,
-              true,
+              "opening",
             ).some(
               (a) =>
                 a.actionId === action.actionId &&

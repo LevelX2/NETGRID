@@ -1,14 +1,13 @@
 import type { CorpPositionOutlook } from "./corp-position-search";
+import type { CorpStrategicOffer, Frozen } from "./corp-strategic-offers";
 
 // Only separate equal primary values with complete, comparable consequences.
 // A high bank balance above the reserve is deliberately not a tiebreaker.
 type Entry = {
-  outlook: CorpPositionOutlook;
+  outlook: Frozen<CorpPositionOutlook>;
   cover?: ReturnType<typeof centralCover>;
 };
-export function centralCover(
-  o: import("./corp-strategic-offers").CorpStrategicOffer,
-) {
+export function centralCover(o: Frozen<CorpStrategicOffer>) {
   const p = o.protection;
   if (
     o.provider !== "defense" ||
@@ -39,7 +38,7 @@ export function compareTurnEnds(
   right: Entry,
   record?: (criterion: string, delta: number) => void,
 ) {
-  function measures(o: CorpPositionOutlook) {
+  function measures(o: Entry["outlook"]) {
     const b = o.after,
       risk = b.attack;
     if (o.stop !== "turn_complete" || !risk) return;

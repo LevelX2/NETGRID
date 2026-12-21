@@ -9,7 +9,8 @@ import {
 import {
   type CorpStrategySources,
   strategicOrigins,
-  singleAgendaOpening,
+  canTransferAgenda,
+  reusableAgendaSite,
 } from "./corp-strategic-offers";
 import { compareCorpScoreFollowUp } from "./corp-project-sequence";
 import {
@@ -683,6 +684,39 @@ export function prepareCorpTurnPlanner(params: {
   const scoreSites = params.agendaProbe?.strategy
     ? observeScoreSiteCosts(input, offers, comparedSites)
     : undefined;
+  // Recheck the existing score head independently when its only dependency
+  // is the generic HQ protection it could itself discharge. Keep the P3
+  // coverage and require the bound installation and final risk proof later.
+  function reuseStarts(hqHead: string) {
+    return offers.flatMap((offer) => {
+      const h = offer.head;
+      if (
+        h.moduleId !== "corp.score_agenda" ||
+        h.priorityClass !== "P4" ||
+        offer.rootEligible !== false ||
+        offer.dependencyCandidateIds?.length !== 1 ||
+        offer.dependencyCandidateIds[0] !== hqHead ||
+        offer.priorityCoverage?.requiredObligationIds.length !== 1 ||
+        offer.priorityCoverage.requiredObligationIds[0] !== "priority-band:P3"
+      )
+        return [];
+      const project = domain?.scoreProjects.find(
+        (p) =>
+          p.projectId === h.rootPlanDedupeKey &&
+          p.feasible &&
+          p.phase === "install_agenda" &&
+          p.actionIds?.includes(h.currentBinding.actionId),
+      );
+      if (!project?.serverId || !reusableAgendaSite(input, project.serverId))
+        return [];
+      return searchDeterministicRemainderTurnPlans({
+        entryFrame,
+        offers: [{ ...offer, rootEligible: true, dependencyCandidateIds: [] }],
+        budget: { maximumDepth: 1 },
+      }).lines;
+    });
+  }
+
   function currentStepSearch(candidateId: string): TurnRemainderSearchResult {
     return searchDeterministicRemainderTurnPlans({
       entryFrame,
@@ -1018,6 +1052,7 @@ export function prepareCorpTurnPlanner(params: {
               !!currentStep || !!liveHeadLine,
               free,
               () => (additional ??= alternatives()),
+              reuseStarts,
             )
           : undefined;
       const strategicChange =
@@ -1201,7 +1236,7 @@ export function prepareCorpTurnPlanner(params: {
               params.strategyRequest.compete &&
               head.moduleId === "corp.defend_servers" &&
               head.priorityClass === "P3" &&
-              singleAgendaOpening(input) &&
+              canTransferAgenda(input) &&
               input.legalActions.some(
                 (a) =>
                   a.actionId === head.currentBinding.actionId &&
@@ -3627,8 +3662,10 @@ function planBoundCorpDefenseChoices(
           s.choiceResolution?.kind === "paid_break_countertrace") ||
         (s.phase === "resolve_hardware_trash" &&
           s.choiceResolution?.kind === "trace_hardware_trash") ||
-        (s.phase === "resolve_critical_path" && s.choiceResolution?.kind === "corp_paid_rd_maintenance") ||
-        (s.phase === "resolve_multicompile" && s.choiceResolution?.kind === "corp_paid_multicompile") ||
+        (s.phase === "resolve_critical_path" &&
+          s.choiceResolution?.kind === "corp_paid_rd_maintenance") ||
+        (s.phase === "resolve_multicompile" &&
+          s.choiceResolution?.kind === "corp_paid_multicompile") ||
         (s.phase === "resolve_sysop_root_support" &&
           s.choiceResolution?.kind === "corp_sysop_root_support") ||
         (s.phase === "resolve_archives_root_rez" &&

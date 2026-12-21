@@ -1221,7 +1221,7 @@ export function strategicDefenseInvestments(
   review?: import("../../plans/corp-installation-review").InstallationReview,
   cover?: "opening" | "expanded",
   centralDefense = false,
-  openingScore = false,
+  scoreFort?: "opening" | "reuse",
 ): DefenseInvestment[] {
   const d = domain(context);
   const { signals, selectedBand, materializedActionIds } =
@@ -1235,7 +1235,7 @@ export function strategicDefenseInvestments(
   // simulator must still prove that move on the projected continuation.
   const projects: DefenseInvestment[] = [];
   if (
-    openingScore &&
+    scoreFort &&
     !remoteOnly &&
     selectedBand.kind === "generic" &&
     selectedBand.priorityClass === "P3" &&
@@ -1247,7 +1247,9 @@ export function strategicDefenseInvestments(
       if (
         signal.kind !== "score_protection_install" ||
         signal.delegatedPriorityClass !== "P4" ||
-        signal.serverId !== "new_remote"
+        (signal.serverId === "new_remote"
+          ? scoreFort !== "opening"
+          : !isRemoteServerId(signal.serverId))
       )
         continue;
       const band = selectedDefensePortfolioBand(context, [signal], allocation);

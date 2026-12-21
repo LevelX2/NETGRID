@@ -1,14 +1,11 @@
 import {
-  applyAction,
   createGameAfterSetup,
   createCorpTurnForecast,
   getLegalActions,
-  hashState,
-  replayEvents,
   validateGameState,
 } from "@netgrid/engine";
 import { buildEngineDeck } from "@netgrid/decks";
-import type { GameState, LegalAction } from "@netgrid/shared";
+import type { GameState } from "@netgrid/shared";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
@@ -27,24 +24,7 @@ import { preparePlanCompetition } from "./corp-plan-competition";
 import { projectedPlanCheck } from "./corp-projected-plan-check";
 import { requireCorpDomain } from "./corp-ice-competition";
 import { rankCorpPlans } from "./corp-plan-ranking";
-
-function play(s: GameState, action: LegalAction) {
-  expect(action.expiresAtStateVersion).toBe(s.stateVersion);
-  expect(
-    getLegalActions(s, action.side).some((a) => a.actionId === action.actionId),
-  ).toBe(true);
-  const r = applyAction(s, {
-    matchId: s.matchId,
-    side: action.side,
-    actionId: action.actionId,
-    clientKnownStateVersion: s.stateVersion,
-  });
-  if (!r.ok) throw Error(r.error.message);
-  expect(r.state.stateVersion).toBe(s.stateVersion + 1);
-  expect(r.event.stateHashAfter).toBe(hashState(r.state));
-  expect(validateGameState(r.state).ok).toBe(true);
-  return r.state;
-}
+import { play, verifyReplay } from "./corp-fort.test-support";
 
 function position(
   credits: number,
@@ -52,22 +32,47 @@ function position(
   hq = true,
   clicks = 1,
   rd = true,
+  reuse?: { broken: boolean },
 ) {
   const snapshot = standardSnapshot("standard_corp_ivory_bastion");
   const runner = standardSnapshot("standard_runner_rd_express");
+  const runnerDeck = buildEngineDeck(runner);
   const initial = createGameAfterSetup({
     seed: "corp-opening-lock-diagnostic",
     rulesFormatId: "unlimited",
     corpDeck: buildEngineDeck(snapshot),
-    runnerDeck: buildEngineDeck(runner),
+    runnerDeck: reuse?.broken
+      ? {
+          ...runnerDeck,
+          cards: [...runnerDeck.cards, { id: 233, quantity: 1 }],
+        }
+      : runnerDeck,
   });
-  const s = play(
+  let s = play(
     initial,
     getLegalActions(initial, "corp").find((a) => a.type === "mandatory_draw")!,
   );
+  if (reuse) {
+    RealEngineFixtureBuilder.forState(s).withCorpHqSize(0);
+    for (let i = 0; i < 3; i++) {
+      s = play(
+        s,
+        getLegalActions(s, "corp").find((a) => a.type === "end_turn")!,
+      );
+      s = play(
+        s,
+        getLegalActions(s, "runner").find((a) => a.type === "end_turn")!,
+      );
+      s = play(
+        s,
+        getLegalActions(s, "corp").find((a) => a.type === "mandatory_draw")!,
+      );
+    }
+    expect(s.turnSerial).toBeGreaterThan(4);
+  }
   const builder = RealEngineFixtureBuilder.forState(s)
     .withCorpHqSize(0)
-    .withCorpCardInHq(444)
+    .withCorpCardInHq(reuse?.broken ? 451 : 444)
     .withCorpCredits(credits)
     .withRunnerCredits(5);
   if (hq) builder.withRezzedCorpIceOnServer("hq", 449);
@@ -127,17 +132,42 @@ function observe(
     });
     const domain = requireCorpDomain(probe.strategy!);
     const choice = domain.search.strategicChoice!;
-    const action = input.legalActions.find(
+    // The projected payload can add risk quotes or omit engine metadata.
+    // Verify the exact command, cost and destination against fresh actions.
+    const action = getLegalActions(s, "corp").find(
       (a) => a.actionId === decision.actionId,
     )!;
-    expect(choice.bindings[choice.selected]!.action).toBe(action.actionId);
+    expect(action).toBeDefined();
+    const projected = input.legalActions.find(
+      (a) => a.actionId === decision.actionId,
+    )!;
+    const { payload, ...binding } = action;
+    expect(projected).toMatchObject(binding);
+    for (const key of ["cardId", "placement", "serverId"] as const)
+      expect(projected.payload?.[key]).toBe(payload?.[key]);
+    const selected = choice.bindings[choice.selected]!;
+    expect(selected.action).toBe(action.actionId);
+    if (choice.hqTransfer && choice.selected !== choice.reference) {
+      expect(probe.resolution).toMatchObject({
+        kind: "plan",
+        actionId: selected.action,
+        candidateId: selected.candidate,
+        planId: selected.plan,
+      });
+      const winner = domain.search.heads.find(
+        (h) => h.candidate === selected.candidate,
+      );
+      expect(winner).toMatchObject({
+        priority: selected.priority,
+        rootPlan: selected.root,
+        module:
+          action.payload?.placement === "root"
+            ? "corp.score_agenda"
+            : "corp.defend_servers",
+      });
+    }
     const end = play(s, action);
-    expect(
-      replayEvents(s, end.eventLog.slice(s.eventLog.length)),
-    ).toMatchObject({
-      ok: true,
-      actualFinalStateHash: hashState(end),
-    });
+    verifyReplay(s, end);
     return { action, choice, domain, end };
   }
   try {
@@ -150,16 +180,239 @@ function observe(
   }
 }
 
-it("identifies a tie between two R&D choices above the HQ reference", () => {
-  const opening = position(13, [449, 405], false, 3, false);
-  const { action, choice } = observe(opening, true);
-  const { reason, rows, leaders } = choice.competition!;
-  expect(reason).toBe("tie");
-  expect(leaders.map((i) => choice.options[i]?.site)).toEqual(["rd", "rd"]);
-  const hq = rows!.find((p) => p.index === choice.reference)!;
-  for (const i of leaders)
-    expect(rows!.find((p) => p.index === i)!.total).toBeGreaterThan(hq.total);
-  expect(action.payload?.serverId).toBe("hq");
+// The setup ends with a real score. The simulation decides afresh
+// with an empty root, the original ICE and a different agenda in HQ.
+function afterFirst(
+  credits: number,
+  clicks: number,
+  layer: "active" | "inactive" | "broken" | "rd_open",
+  agenda = 405,
+) {
+  const broken = layer === "broken" || layer === "rd_open";
+  const fixture = position(credits, [agenda], false, clicks, true, { broken });
+  const { s } = fixture;
+  const b = RealEngineFixtureBuilder.forState(s).withCorpRemoteRoot(
+    "r1",
+    432,
+    5,
+  );
+  if (broken) {
+    b.withRunnerProgramInstalled(233).withRezzedCorpIceOnServer("r1", 449);
+    if (layer === "broken") {
+      // The builder would move the first copy from HQ. Use the other
+      // Endless Corridor in this deck to cover R&D against Dwarf.
+      const spare = s.corp.rd.find(
+        (id) => s.cardInstances[id]!.definitionId === 451,
+      )!;
+      expect(spare).toBeDefined();
+      s.corp.rd.splice(s.corp.rd.indexOf(spare), 1);
+      s.corp.servers.find((site) => site.id === "rd")!.ice.push(spare);
+      Object.assign(s.cardInstances[spare]!, {
+        zone: { side: "corp", zone: "serverIce", serverId: "rd" },
+        faceup: true,
+        rezzed: true,
+      });
+    }
+  } else if (layer === "active") b.withRezzedCorpIceOnServer("r1", 451);
+  else b.withCorpIceOnServer("r1", 451);
+  expect(validateGameState(s).errors).toEqual([]);
+  const score = getLegalActions(s, "corp").find(
+    (a) => a.type === "score_agenda",
+  )!;
+  const next = play(s, score);
+  expect(next.corp.scoreArea).toContain(score.source);
+  expect(next.corp.servers.find((site) => site.id === "r1")).toMatchObject({
+    root: [],
+    ice: s.corp.servers.find((site) => site.id === "r1")!.ice,
+  });
+  return { ...fixture, s: next, start: s };
+}
+
+it.each([
+  [405, 1],
+  [405, 2],
+  [424, 2],
+  [431, 1],
+])("reuses the paid layer for agenda %i with %i clicks", (agenda, clicks) => {
+  const f = afterFirst(11, clicks, "active", agenda);
+  expect(observe(f, false).action.payload?.serverId).toBe("hq");
+  const follow = agenda === 405 && clicks === 2;
+  const { action, choice, end, next } = observe(f, true, follow ? 2 : 1);
+  expect(choice.hqTransfer).toBe(true);
+  if (agenda === 405)
+    expect(choice.bindings[choice.selected]?.reopenedForReuse).toBe(true);
+  expect(action.payload).toMatchObject({ placement: "root", serverId: "r1" });
+  expect(end.cardInstances[action.source]!.definitionId).toBe(agenda);
+  const row = choice.competition!.rows!.find(
+    (p) => p.index === choice.selected,
+  )!;
+  expect(row).toMatchObject({
+    hqTransfer: "secured",
+    reuse: { layers: 1, active: 1, added: false },
+    attack: { maximum: 0, exposure: 0 },
+  });
+  expect(row.fort).toBeUndefined();
+  if (follow) {
+    const held = choice.competition!.rows!.find(
+      (p) => p.index === choice.reference,
+    );
+    expect(row.total).toBeCloseTo(24.25);
+    expect(held?.total).toBeCloseTo(21.25);
+    expect(next!.action).toMatchObject({
+      type: "advance_card",
+      source: action.source,
+    });
+  }
+  expect(end.corp.credits).toBe(11);
+  expect(end.corp.servers.find((s) => s.id === "hq")?.ice).toEqual([]);
+  verifyReplay(f.start, end);
+});
+
+it.each([4, 8])(
+  "requires a fresh reserve for unrezzed ICE with %i credits",
+  (credits) => {
+    const { choice, action } = observe(
+      afterFirst(credits, 2, "inactive"),
+      true,
+    );
+    const row = choice.competition!.rows!.find((p) => p.reuse);
+    expect(row).toMatchObject({
+      reuse: { layers: 1, active: 0, added: false },
+      attack: { rez: 4 },
+    });
+    expect(choice.competition?.reason).toBe(credits === 4 ? "tie" : "change");
+    expect(action.payload?.serverId).toBe(credits === 4 ? "hq" : "r1");
+  },
+);
+
+it("adds a different second layer and installs the agenda on the next free click", () => {
+  const f = afterFirst(10, 2, "broken");
+  const { action, choice, end, next } = observe(f, true, 2);
+  expect(action.payload).toMatchObject({ placement: "ice", serverId: "r1" });
+  expect(end.corp.credits).toBe(9);
+  const row = choice.competition!.rows!.find(
+    (p) => p.index === choice.selected,
+  )!;
+  expect(row).toMatchObject({
+    hqTransfer: "secured",
+    reuse: { layers: 1, active: 1, added: true },
+    attack: { rez: 4, maximum: 0 },
+  });
+  expect(next!.action.payload).toMatchObject({
+    placement: "root",
+    serverId: "r1",
+  });
+  const second = next!.end;
+  expect(second.corp.servers.find((s) => s.id === "r1")!.ice).toHaveLength(2);
+  expect(second.corp.servers.find((s) => s.id === "hq")!.ice).toHaveLength(0);
+  // A prescribed approach tests affordability separately from both choices.
+  const runner = play(
+    second,
+    getLegalActions(second, "corp").find((a) => a.type === "end_turn")!,
+  );
+  const run = play(
+    runner,
+    getLegalActions(runner, "runner").find(
+      (a) => a.type === "start_run" && a.payload?.serverId === "r1",
+    )!,
+  );
+  const rez = play(
+    run,
+    getLegalActions(run, "corp").find(
+      (a) => a.type === "rez_ice" && a.source === action.source,
+    )!,
+  );
+  expect(rez.corp.credits).toBe(5);
+  const stop = play(
+    rez,
+    getLegalActions(rez, "runner").find((a) => a.type === "continue_run")!,
+  );
+  expect(stop.run).toBeUndefined();
+  verifyReplay(f.start, stop);
+});
+
+it("keeps HQ cover below the two-layer budget or with an exposed R&D", () => {
+  const short = observe(afterFirst(9, 2, "broken"), true);
+  expect(short.action.payload?.serverId).toBe("hq");
+  expect(short.choice.options.some((o) => o.role === "score")).toBe(false);
+  const open = observe(afterFirst(14, 2, "rd_open"), true);
+  expect(open.action.payload?.serverId).toBe("hq");
+  expect(open.choice.competition?.reason).toBe("hq_transfer_unproved");
+});
+
+it.each([false, true])(
+  "chooses cheaper R&D cover above HQ regardless of hand order (reverse %s)",
+  (reverse) => {
+    const opening = position(13, [449, 405], false, 3, false);
+    if (reverse) opening.s.corp.hq.reverse();
+    const { action, choice, next, third } = observe(opening, true, 3);
+    const result = choice.competition!;
+    const tie = "tieBreak" in result ? result.tieBreak : undefined;
+    expect(result.reason).toBe("change");
+    expect(tie?.linearLeaders.map((i) => choice.options[i]?.site)).toEqual([
+      "rd",
+      "rd",
+    ]);
+    expect(tie).toMatchObject({
+      selected: choice.selected,
+      target: "rd",
+      comparisons: [{ criterion: "cover_cost", delta: 3 }],
+    });
+    const hq = result.rows!.find((p) => p.index === choice.reference)!;
+    for (const i of tie!.linearLeaders)
+      expect(result.rows!.find((p) => p.index === i)!.total).toBeGreaterThan(
+        hq.total,
+      );
+    expect(action.payload?.serverId).toBe("rd");
+    expect(opening.s.cardInstances[action.source!]!.definitionId).toBe(449);
+    expect(next!.action.payload?.serverId).toBe("new_remote");
+    expect(third!.action.payload?.serverId).toBe("r1");
+  },
+);
+
+it("retains the reference when the tie lacks comparable evidence or the incumbent shares the lead", () => {
+  const { choice } = observe(position(13, [449, 405], false, 3, false), true);
+  const { reference, options } = choice;
+  const rows = choice.competition!.rows!;
+  const known = rankCorpPlans(rows, reference, undefined, options);
+  expect(known.reason).toBe("change");
+  const { selected: first, linearLeaders } = known.tieBreak!;
+  const other = linearLeaders.find((i) => i !== first);
+  const candidate = rows.find((p) => p.index === first)!;
+  const rerank = (patch: Partial<typeof candidate>) =>
+    rankCorpPlans(
+      rows.map((p) => (p === candidate ? { ...p, ...patch } : p)),
+      reference,
+      undefined,
+      options,
+    );
+  expect(rerank({ centralTarget: "hq" }).reason).toBe("tie");
+  expect(rerank({ protected: false }).reason).toBe("unfunded");
+  const equal = options.map((o, i) => (i === other ? options[first]! : o));
+  const identical = rows.map((p) =>
+    p.index === other ? { ...candidate, index: p.index } : p,
+  );
+  expect(rankCorpPlans(identical, reference, undefined, equal).reason).toBe(
+    "tie",
+  );
+  expect(
+    rankCorpPlans(
+      rows.map((p) =>
+        p.index === reference ? { ...p, total: candidate.total } : p,
+      ),
+      reference,
+      undefined,
+      options,
+    ).reason,
+  ).toBe("tie");
+  const incomplete = options.map((o, i) =>
+    i === other && o.outlook
+      ? { ...o, outlook: { ...o.outlook, limited: true } }
+      : o,
+  );
+  expect(rankCorpPlans(rows, reference, undefined, incomplete).reason).toBe(
+    "tie",
+  );
 });
 
 it.each([13, 10])(
@@ -209,15 +462,7 @@ it.each([13, 10])(
       expect(moved.total).toBeCloseTo(held.total);
       expect(next!.action.payload?.serverId).toBe("hq");
     }
-    expect(
-      replayEvents(
-        opening.s,
-        third!.end.eventLog.slice(opening.s.eventLog.length),
-      ),
-    ).toMatchObject({
-      ok: true,
-      actualFinalStateHash: hashState(third!.end),
-    });
+    verifyReplay(opening.s, third!.end);
   },
 );
 it("invests ahead of the first agenda while HQ holds nothing to steal", () => {
@@ -297,9 +542,7 @@ it("moves the sole HQ agenda behind the paid layer in two free decisions", () =>
     getLegalActions(rez, "runner").find((a) => a.type === "continue_run")!,
   );
   expect(stopped.run).toBeUndefined();
-  expect(
-    replayEvents(fixture.s, stopped.eventLog.slice(fixture.s.eventLog.length)),
-  ).toMatchObject({ ok: true, actualFinalStateHash: hashState(stopped) });
+  verifyReplay(fixture.s, stopped);
 });
 
 it.each([
@@ -408,12 +651,7 @@ it.each([10, 3])(
     expect(Boolean(rez)).toBe(credits >= 4);
     const end = rez ? play(run, rez) : run;
     expect(end.corp.credits).toBe(credits - (rez ? 4 : 0));
-    expect(
-      replayEvents(s, end.eventLog.slice(s.eventLog.length)),
-    ).toMatchObject({
-      ok: true,
-      actualFinalStateHash: hashState(end),
-    });
+    verifyReplay(s, end);
   },
   60000,
 );

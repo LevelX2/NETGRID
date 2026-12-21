@@ -21,7 +21,7 @@ Das Haupttraining bleibt zurückgestellt.
 
 | Entscheidung | Nächster Nachweis |
 | --- | --- |
-| Was steht jetzt an? | Beim [frühen Fortbau](corp-decision-diagnostics.md#früher-fortbau-und-ice-nachschub) gleich starke ICE-Wege und die zweite Nutzung prüfen. Anschließend bei gleichen Starts den Runner frei entscheiden lassen. Der unabhängige Testsatz bleibt geschlossen. |
+| Was steht jetzt an? | Bei gleichen Starts mit freien Runnern prüfen, wie oft der [Fortvergleich](corp-decision-diagnostics.md#gleichstand-und-wiederverwendung) die Wahl verändert, die zweite Wertung beschleunigt oder eine Zentrale öffnet. Der unabhängige Testsatz bleibt geschlossen. |
 | Wann lohnt sich Training? | Wenn ein [neuer Pilotversuch](#3-einen-neuen-pilotversuch-vorbereiten) genügend tatsächlich bewertbare Vergleiche mit Gewinnen und Verlusten liefert. |
 | Wann lohnt sich der Einsatz? | Wenn der Zusatz in [freien Partien](#5-spielstärke-unabhängig-prüfen) sowohl die deterministische Versuchsreferenz als auch die reguläre Corp auf neuen Deckfamilien überzeugend schlägt. |
 
@@ -52,14 +52,17 @@ Deckstrategie, gemeinsam gebundene Credits und die Chance auf passenden
 Ersatz für das verbaute ICE. Die Reihenfolge in F&E bleibt verborgen.
 
 Die [Eröffnungsproben](corp-decision-diagnostics.md#früher-fortbau-und-ice-nachschub)
-zeigen beide Entscheidungen. Ein Gleichstand mehrerer Spitzenwege kann
-aber auch eine schwächere bisherige Wahl festhalten. Zuerst klären,
-wann unterschiedliche ICE tatsächlich austauschbar sind. Für die spätere
-Nutzung desselben Forts sind die Kosten eines zweiten ICE, die Wirkung
-gegen das sichtbare Rig und entfallende Erträge beim Austausch zu prüfen.
+zeigen beide Entscheidungen. Liegen mehrere ICE für dieselbe Zentrale
+vor der bisherigen Wahl, kann der Vergleich ihrer Zugenden und Kosten
+den Gleichstand auflösen. Das [frei gewordene Fort](corp-decision-diagnostics.md#gleichstand-und-wiederverwendung)
+kann die nächste Agenda sofort aufnehmen. Gegen einen passenden Brecher
+darf die Corp dort bei ausreichender Reserve ein zweites ICE installieren.
+
 In freien Vergleichspartien zählen die erste und zweite Wertung, gestohlene
 Punkte je Ziel und die tatsächlich aufgewendeten Runner-Klicks. Ein
-vermuteter Leerlauf des Runners auf HQ bekommt vorab keinen Bonus.
+vermuteter Leerlauf des Runners auf HQ bekommt vorab keinen Bonus. Die
+Verdrängung einer noch zahlenden Wirtschaftskarte bleibt eine eigene
+Entscheidung mit entgangenen Erträgen.
 
 Der [lineare Zusatz](../../../scripts/corp-g2-fit.mts) ist bereits implementiert.
 Im Training lernt er aus Merkmalsdifferenzen zweier gespielter Wege und der

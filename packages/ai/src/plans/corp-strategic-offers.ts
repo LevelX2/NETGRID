@@ -3,7 +3,8 @@ import type {
   CorpOfferGoal,
 } from "../simulation/corp-offer-deck";
 import type { CorpPositionFeatures } from "../simulation/corp-position-features";
-import type { AiDecisionInput } from "@netgrid/shared";
+import { isRemoteServerId, type AiDecisionInput } from "@netgrid/shared";
+import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import { isCorpOpeningTurnSerial } from "../runtime/corp-opening-rush";
 import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
@@ -488,7 +489,50 @@ export function singleAgendaOpening(input: AiDecisionInput) {
   );
 }
 
-export function isNewScoreFort(
+function vacantFort(site: AiDecisionInput["playerView"]["servers"][number]) {
+  return (
+    isRemoteServerId(site.id) &&
+    site.ice.length > 0 &&
+    !visibleInstalledRoot(site).length
+  );
+}
+
+export function reusableAgendaSite(input: AiDecisionInput, server: string) {
+  return input.playerView.servers.some(
+    (site) => site.id === server && vacantFort(site),
+  );
+}
+
+export function canTransferAgenda(input: AiDecisionInput) {
+  const view = input.playerView;
+  return (
+    singleAgendaOpening(input) ||
+    (view.servers.some(vacantFort) &&
+      view.own.gripOrHq.filter((c) => c.known && c.type === "agenda").length ===
+        1)
+  );
+}
+
+export function isFortReuse(
+  o: Pick<
+    CorpStrategicOffer,
+    "role" | "provider" | "investment" | "score" | "site" | "protection"
+  >,
+) {
+  return (
+    o.role === "score" &&
+    o.provider === "score" &&
+    o.site === "remote" &&
+    o.investment === "install_card" &&
+    o.score?.phase === "install_agenda" &&
+    o.score.direct &&
+    o.protection?.funded === true &&
+    o.protection.protectsScore &&
+    o.protection.access.numerator === 0
+  );
+}
+
+export function isScoreFortLayer(
   o: Pick<
     CorpStrategicOffer,
     "role" | "provider" | "site" | "investment" | "defense" | "protection"
@@ -497,11 +541,12 @@ export function isNewScoreFort(
   return (
     o.role === "score" &&
     o.provider === "defense" &&
-    o.site === "new" &&
+    (o.site === "new" || o.site === "remote") &&
     o.investment === "install_card" &&
     o.defense?.kind === "score_protection_install" &&
     o.defense.phase === "install_ice" &&
     o.protection?.funded === true &&
+    o.protection.protectsScore &&
     o.protection.access.numerator === 0
   );
 }

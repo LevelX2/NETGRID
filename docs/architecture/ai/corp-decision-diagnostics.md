@@ -1558,12 +1558,6 @@ zwei Agenden bleibt in den entsprechenden Gegenproben der HQ-Schutz.
 Jede Aktion wird neu gewählt. Ein geschätzter Zeitverlust des Runners
 durch erfolglose HQ-Runs fließt nicht ein.
 
-Die Regel für Gleichstände begrenzt die Auswahl. Tauscht man in der
-13-Credit-Probe ICE `451` gegen `449`, führen zwei gleich bewertete Wege
-nach F&E vor der bisherigen HQ-Wahl. Ohne eindeutige Spitze bleibt HQ
-erhalten. Ob die beiden ICE auch für die spätere Nutzung gleichwertig
-sind, ist damit offen.
-
 Sind alle Zentralen geschützt und liegt keine Agenda in HQ, ziehen vier
 von 48 möglichen nächsten Karten die Wertung vor. Die Mauer erhält bei
 zehn Credits zusätzlich `3 × 4/48 = 0,25` und schlägt den Geldklick
@@ -1579,9 +1573,66 @@ zehn Credits und HQ bei vier.
 | [Wirtschaft und Wiederverwendung](../../../packages/ai/src/simulation/corp-draw-fort-income.native.test.ts) | Die erste Leasingrate deckt nur die Aktivierung. Eine Agenda kann den Platz sofort übernehmen, dann entfallen sechs weitere Credits. |
 | [Nachschub](../../../packages/ai/src/simulation/corp-draw-fort-restock.native.test.ts) | Von 19 Karten sind vier ICE. Zwei stoppen den sichtbaren Runner. Bei zwei Credits sind je nach ICE-Preis zwei oder keine dieser Kopien bezahlbar. |
 
-Die kontrollierten Abläufe belegen einzelne Wirkungen. Ob ein freier
-Runner tatsächlich HQ anläuft und ob ein ausgebautes Fort eine zweite
-Wertung ermöglicht, muss der Partievergleich zeigen.
+#### Gleichstand und Wiederverwendung
+
+**Zwei Wege zum selben Ziel.** Mit Data Wall und Crystal Wall liegen beide
+F&E-Wege in der [13-Credit-Probe](../../../packages/ai/src/simulation/corp-early-fort.native.test.ts)
+bei 264,14 Bewertungspunkten. Die bisherige HQ-Wahl erreicht 1,91.
+Sie blieb früher bei mehreren Spitzenwegen erhalten. Jetzt vergleicht
+die [Rangfolge](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
+die gleich bewerteten Zugenden. Bei gleicher Sicherheit und Wertungsaussicht
+kostet die Aktivierung vor F&E einen statt vier Credits. Die Corp wählt
+Data Wall und verwendet Crystal Wall am neuen Fort. Zusammen kosten beide
+Aktivierungen weiterhin fünf Credits. Die Handreihenfolge ändert die Wahl
+nicht. `tieBreak.linearLeaders` nennt die ursprüngliche Spitze,
+`comparisons` den Grund und den Abstand. `leaders` zeigt das Ergebnis.
+Gehört die bisherige Wahl selbst zur Spitze, fehlen vollständige Belege
+oder bleibt das Ergebnis uneindeutig, wechselt die Corp nicht.
+
+[Zwei Data Walls](../../../packages/ai/src/simulation/corp-draw-tie-copies.native.test.ts)
+sind in der kontrollierten Probe austauschbar. Bei
+[Data Wall und Quandary](../../../packages/ai/src/simulation/corp-draw-tie-sites.native.test.ts)
+beträgt die gemeinsame Reserve in beiden Zuordnungen drei Credits. Der
+sichtbare Dwarf überwindet nur die Mauer. Vor dem Agenda-Fort ermöglicht
+ihm das in dieser Stellung den Diebstahl von drei Punkten.
+
+**Die zweite Agenda.** In den untersuchten Stellungen mit offenem HQ
+stufte die Suche den Einbau in das frei gewordene Fort teilweise als
+`follow_up_only` ein. Die Corp sollte zuerst HQ schützen, obwohl die
+einzige Agenda es mit dem Einbau verlassen würde. Mit `--early-fort`
+kann die Suche den Einbau auch nach der Eröffnung sofort prüfen.
+`reopenedForReuse` zeigt, dass sie ein bisher zurückgestelltes Angebot
+erneut geprüft hat. `price.reuse` nennt die Zahl der vorherigen Schichten,
+wie viele davon aktiv waren und ob eine weitere hinzukam. Der Vorteil
+entsteht durch gesparte Klicks, erhaltenen Schutz und geringere Ausgaben.
+
+| Stellung mit einer Agenda in HQ | Entscheidung der Corp im Simulator |
+| --- | --- |
+| Ein aktives ICE schützt das freie Fort, zwei Klicks, elf Credits | Wiederbelegung und Entwicklung erreichen 24,25 Bewertungspunkte, HQ-Schutz und Geld 21,25. Die Corp wählt beide Schritte einzeln und entwickelt tatsächlich. Auch bei nur einem Klick gelingt der Einbau. |
+| Dasselbe ICE ist inaktiv | Vier Credits sind für die Aktivierung nötig. Bei vier Credits bleibt HQ im Gleichstand vorn, bei acht gewinnt das Fort. |
+| Dwarf überwindet die innere Data Wall, F&E bleibt sicher | Mit zehn Credits wählt die Corp erst Endless Corridor und dann die zweite Agenda. Ein Credit bezahlt den Einbau, vier die Aktivierung, fünf bleiben für die Entwicklung. Mit neun Credits gewinnt HQ. |
+| Auch F&E ist angreifbar | Selbst mit 14 Credits scheitert der Wechsel am fehlenden Gesamtschutz (`hq_transfer_unproved`). |
+
+In diesen Proben ist die erste Wertung vorgegeben. Die Corp wählt danach
+ihre eigenen Aktionen. Ein getrennter Run prüft die bezahlbare Abwehr.
+
+Die [Gegenprobe zur zweiten Wertung](../../../packages/ai/src/simulation/corp-draw-reuse-score.native.test.ts)
+spielt beide Wege mit vorgegebenen Aktionen durch. Nach Corporate War
+bleibt ein Klick. Hostile Takeover lässt sich hinter derselben aktiven
+Data Wall sofort einbauen und im nächsten Corp-Zug für drei Credits
+entwickeln und werten. Beim Neubau kostet der zusätzliche ICE-Einbau den
+letzten Klick und verschiebt die Wertung um einen ganzen Corp-Zug.
+Der Runner passt in beiden Abläufen. Zwei getrennte Angriffe scheitern
+an der jeweiligen Mauer. Nur die neue braucht einen Aktivierungscredit.
+
+| Getrennt geprüfte Frage | Gemessene Folge |
+| --- | --- |
+| [Wird die Aktivierung erneut fällig?](../../../packages/ai/src/simulation/corp-draw-reuse-reserve.native.test.ts) | Nach dem ersten abgewehrten Run hält die aktive Data Wall auch bei null Credits. Unbezahlt braucht sie noch einen Credit. Fehlt er, stiehlt der Runner die zweite Agenda. |
+| [Welches Ziel braucht die letzte Schicht?](../../../packages/ai/src/simulation/corp-draw-reuse-target.native.test.ts) | In HQ liegt genau eine Karte. Schützt Quandary das Fort vor Dwarf, kostet der Einbau einen Credit. Der getrennte HQ-Angriff holt je nach Handinhalt null oder zwei Punkte. Vor HQ kostet der Einbau nichts, dafür gewinnt der Angriff aufs Fort einen Punkt. Jeder Angriff startet mit eigenem Budget. |
+| [Bleibt das Fort nach der Wertung erhalten?](../../../packages/ai/src/simulation/corp-draw-reuse-empty.native.test.ts) | Mit ICE bleibt `r1` erhalten. Ohne ICE verschwindet das leere Fort. Ein neues kann wieder `r1` heißen. Nur das frische Einbauangebot und die fortbestehenden ICE-Instanzen belegen die Wiederverwendung. |
+
+Wie häufig ein freier Runner die Ziele wählt und wie oft die Corp die
+zweite Agenda tatsächlich wertet, bleibt im Partievergleich zu messen.
 
 ### Lineare Auswahl im Simulator prüfen
 

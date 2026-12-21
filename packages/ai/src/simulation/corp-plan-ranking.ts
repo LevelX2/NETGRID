@@ -1,3 +1,4 @@
+import { centralCover, compareTurnEnds } from "../plans/corp-position-tie";
 import type { Components } from "./corp-draw-linear";
 import type {
   priceDevelopment,
@@ -20,6 +21,7 @@ export type Price = {
   };
   centralTarget?: "hq" | "rd";
   hqTransfer?: "secured" | "unproved";
+  reuse?: { layers: number; active: number; added: boolean };
   fort?: import("./corp-fort-opportunity").FortReceipt;
   protected?: boolean;
   contested?: { next: boolean; funded: boolean; theftWins: boolean };
@@ -63,12 +65,75 @@ function compareRisk(winner: Price, held: Price) {
   return decision("earlier_score", true);
 }
 
+type CentralEnd = Parameters<typeof compareTurnEnds>[0];
+type CentralOption = Parameters<typeof centralCover>[0] & {
+  outlook?: CentralEnd["outlook"];
+};
+
+// A strict advantage over the incumbent can be shared by different ICE
+// at one central. Only a unique winner of every secondary comparison
+// can stand for that target. The normal safety checks still apply.
+function centralTie(
+  tied: Price[],
+  prior: Price,
+  options: readonly CentralOption[],
+) {
+  const target = tied[0]?.centralTarget;
+  if (!target || !prior.centralTarget || target === prior.centralTarget) return;
+  const ends = new Map<number, CentralEnd>();
+  for (const row of tied) {
+    const offer = options[row.index];
+    const cover = offer && centralCover(offer);
+    const outlook = offer?.outlook;
+    if (
+      row.centralTarget !== target ||
+      row.attack[target] !== 0 ||
+      cover?.central !== target ||
+      cover.access !== 0 ||
+      !outlook ||
+      outlook.limited ||
+      outlook.stop !== "turn_complete" ||
+      outlook.after.attack !== row.attack
+    )
+      return;
+    ends.set(row.index, { cover, outlook });
+  }
+  for (const { index } of tied) {
+    const comparisons: { against: number; criterion: string; delta: number }[] =
+      [];
+    const best = ends.get(index)!;
+    if (
+      tied.every(
+        ({ index: against }) =>
+          index === against ||
+          compareTurnEnds(best, ends.get(against)!, (criterion, delta) =>
+            comparisons.push({ against, criterion, delta }),
+          ) > 0,
+      )
+    )
+      return {
+        linearLeaders: tied.map((r) => r.index),
+        target,
+        selected: index,
+        comparisons,
+      };
+  }
+}
+
 // Only one strictly best executable slot may replace the incumbent.
 export function rankCorpPlans(
   rows: Price[],
   reference: number,
   pointsNeeded?: number,
-) {
+  centralOptions?: readonly CentralOption[],
+): {
+  reason: string;
+  rows: Price[];
+  leaders: number[];
+  risk?: ReturnType<typeof compareRisk>;
+  tieBreak?: NonNullable<ReturnType<typeof centralTie>>;
+  beyondVictory?: { pointsNeeded: number };
+} {
   const prior = rows.find((row) => row.index === reference);
   if (
     !prior ||
@@ -86,16 +151,20 @@ export function rankCorpPlans(
     throw Error("corp_competition:invalid_prices");
   const values = rows.map((r) => r.total);
   const best = Math.max(...values);
-  const leaders = rows
-    .filter((r) => best - r.total <= 1e-9)
-    .map((r) => r.index);
-  const winner = rows.find((row) => row.index === leaders[0])!;
-  if (leaders.length !== 1) return { reason: "tie", rows, leaders };
-  if (winner === prior) return { reason: "reference", rows, leaders };
+  const tied = rows.filter((r) => best - r.total <= 1e-9);
+  const tieBreak =
+    tied.length > 1 && centralOptions && !tied.includes(prior)
+      ? centralTie(tied, prior, centralOptions)
+      : undefined;
+  const leaders = tieBreak ? [tieBreak.selected] : tied.map((r) => r.index);
+  const order = { rows, leaders, ...(tieBreak ? { tieBreak } : {}) };
+  if (leaders.length !== 1) return { reason: "tie", ...order };
+  const winner = tied.find((row) => row.index === leaders[0])!;
+  if (winner === prior) return { reason: "reference", ...order };
   if (winner.hqTransfer === "unproved")
-    return { reason: "hq_transfer_unproved", rows, leaders };
+    return { reason: "hq_transfer_unproved", ...order };
   if (winner.protected === false) {
-    if (!winner.contested) return { reason: "unfunded", rows, leaders };
+    if (!winner.contested) return { reason: "unfunded", ...order };
     // An incumbent operation can be worse than a credit click. Require
     // the same guard against every equally best way of keeping the card.
     let risk = compareRisk(winner, prior);
@@ -110,7 +179,7 @@ export function rankCorpPlans(
       : risk.reason === "shortfall"
         ? "unfunded"
         : "increased_risk";
-    return { reason, risk, rows, leaders };
+    return { reason, risk, ...order };
   }
   const before = prior.attack,
     after = winner.attack;
@@ -138,7 +207,6 @@ export function rankCorpPlans(
   return {
     reason: increased ? "increased_risk" : "change",
     ...(beyondVictory ? { beyondVictory: { pointsNeeded } } : {}),
-    rows,
-    leaders,
+    ...order,
   };
 }
