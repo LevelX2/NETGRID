@@ -21,7 +21,10 @@ import { IssueReporter } from "./issue-reporter";
 import { InMemoryMatchStorage, MultiplayerService } from "./multiplayer";
 import { configuredPrivateDiagnostics } from "./private-diagnostic-config";
 import { validatePrivateDiagnostic } from "./private-diagnostic-local-import";
-import { createPrivateDiagnosticReceiver } from "./private-diagnostic-receiver";
+import {
+  createPrivateDiagnosticReceiver,
+  supportsPrivateDiagnosticStorage,
+} from "./private-diagnostic-receiver";
 import { SERVER_BUILD_INFO } from "./server-build-info";
 
 const sha = (value: string) => createHash("sha256").update(value).digest("hex");
@@ -181,7 +184,7 @@ async function isolatedReceiver(
 }
 
 it
-  .skipIf(typeof process.getuid !== "function")
+  .runIf(supportsPrivateDiagnosticStorage())
   .each(["manual", "remote"] as const)(
   "matches a later report to a native failure and verifies its %s delivery offline",
   async (mode) => {
@@ -535,7 +538,7 @@ it
   },
 );
 
-it.skipIf(typeof process.getuid !== "function")(
+it.runIf(supportsPrivateDiagnosticStorage())(
   "removes generated test credentials on an actual receiver listen failure without closing another listener",
   async () => {
     await withTestResources(async (host) => {
@@ -570,7 +573,7 @@ it.skipIf(typeof process.getuid !== "function")(
   },
 );
 
-it.skipIf(typeof process.getuid !== "function")(
+it.runIf(supportsPrivateDiagnosticStorage())(
   "closes its receiver, restores TLS trust and removes test files on a post-listen startup failure",
   async () => {
     await withTestResources(async (host) => {
