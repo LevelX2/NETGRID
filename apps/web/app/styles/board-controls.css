@@ -1,12 +1,25 @@
+/* Measure the available row. Inline containment on the Rig itself would
+   prevent the cards from sizing their frame. */
+.boardPanel:has(.fortColumns) :is(.runnerGripHeapLayout, .opponentRunnerBoardStrip) {
+  container: rig-row / inline-size;
+}
 .boardPanel:has(.fortColumns) .runnerGripHeapLayout > .runnerRigZone {
-  order: -1;
+  order: -2;
 }
 .boardPanel:has(.fortColumns) .runnerGripHeapLayout > .runnerGripZone {
   order: 6;
 }
-.boardPanel:has(.fortColumns) .runnerRigZone:not(.sideZoneFrameCountOnly) {
+/* Keep the open Rig on its own centered line above Stack, Grip and Heap. */
+.boardPanel:has(.fortColumns)
+  .runnerGripHeapLayout:has(> .runnerRigZone:not(.sideZoneFrameCountOnly))::before {
+  content: "";
+  order: -1;
   flex-basis: 100%;
-  width: 100%;
+}
+.boardPanel:has(.fortColumns)
+  .runnerGripHeapLayout > .runnerRigZone:not(.sideZoneFrameCountOnly) {
+  /* The line break adds a second row gap. */
+  margin-bottom: calc(-1 * var(--runner-zone-gap));
 }
 .boardPanel:has(.fortColumns) .runnerRigZone .rigGroupsTrack {
   display: flex;
@@ -22,10 +35,6 @@
   max-width: 100%;
   min-width: 0;
 }
-.boardPanel:has(.fortColumns) .runnerRigZone .sideZoneBody {
-  width: 100%;
-  container-type: inline-size;
-}
 .boardPanel:has(.fortColumns) .runnerRigZone .rigGroupCards {
   display: flex;
   justify-content: center;
@@ -36,7 +45,8 @@
 .boardPanel:has(.fortColumns) .runnerRigZone .runnerHostedCardCluster {
   max-width: 100%;
 }
-@container (max-width: 425px) {
+/* Allow 72px for frame, controls and gap around the 426px card area. */
+@container rig-row (width < 498px) {
   .runnerRigZone .runnerHostedCardCluster {
     flex-direction: column;
     align-items: center;
@@ -54,7 +64,7 @@
   }
 }
 @media (hover: hover) and (pointer: fine) {
-  @container (min-width: 426px) {
+  @container rig-row (width >= 498px) {
     .runnerRigZone .runnerHostedCardLaneCards {
       display: grid;
       max-width: none;

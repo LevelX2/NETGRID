@@ -599,7 +599,6 @@
       },
       "showRightRail": "Rechten Bereich einblenden",
       "hideRightRail": "Rechten Bereich ausblenden",
-      "askAi": "KI für mein Deck fragen",
       "openDeckGuide": "Deck-Anleitung öffnen",
       "reconnect": "Wieder verbinden",
       "continueSeriesTitle": "Nächstes Serienspiel erstellen",
@@ -610,11 +609,7 @@
       "forfeitTitle": "Spiel aufgeben",
       "forfeit": "Aufgeben",
       "cancelSimulationTitle": "KI-gegen-KI-Simulation abbrechen",
-      "cancelSimulation": "Simulation abbrechen",
-      "aiAdvice": "KI für mein Deck",
-      "closeAdvice": "Hinweis schließen",
-      "close": "Schließen",
-      "aiLoading": "Die KI prüft die aktuelle Situation …"
+      "cancelSimulation": "Simulation abbrechen"
     },
     "undo": {
       "requestedTitle": "Zurücknahme angefragt",
@@ -2889,18 +2884,6 @@
         "bRunner": "B Runner",
         "aiCorp": "KI Korp",
         "bCorp": "B Korp"
-      },
-      "advice": {
-        "runTarget": "Mit deinem Deck würde die KI jetzt einen Run auf {label} starten.",
-        "run": "Mit deinem Deck würde die KI jetzt einen Run starten.",
-        "playLabel": "Mit deinem Deck würde die KI jetzt {label} spielen.",
-        "play": "Mit deinem Deck würde die KI jetzt eine Karte spielen.",
-        "installLabel": "Mit deinem Deck würde die KI jetzt {label} installieren.",
-        "install": "Mit deinem Deck würde die KI jetzt eine Karte installieren.",
-        "credit": "Mit deinem Deck würde die KI jetzt Credits nehmen.",
-        "draw": "Mit deinem Deck würde die KI jetzt eine Karte ziehen.",
-        "chooseLabel": "Mit deinem Deck würde die KI jetzt {label} wählen.",
-        "choose": "Mit deinem Deck würde die KI jetzt die nächste verfügbare Aktion wählen."
       },
       "signedIn": "Angemeldet",
       "interrupted": "Verbindung unterbrochen",

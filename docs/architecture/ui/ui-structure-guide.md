@@ -136,6 +136,10 @@ ersetzen. Fehler und Wiederholenknöpfe stehen direkt an den betroffenen Daten.
 
 ## Rechte Seitenleiste im laufenden Spiel
 
+Auf dem Desktop stehen Navigation und Spielaktionen rechts in der Kopfzeile.
+Auf Verbindungsstatus und Fehlerbericht folgen das Layoutmenü und ganz
+rechts der Knopf für die Breite der Seitenleiste.
+
 `features/match-rail/MatchPanels.tsx` rendert die drei Bereiche als
 React-Portale. Der Zielknoten liegt in `GameScreen`, auf dem Telefon in
 `PhoneBoardBar` oder in einem eigenen Browserfenster. Jeder Bereich hat
@@ -330,12 +334,16 @@ und gegebenenfalls die Anzahl weiterer Karten. Die drei Bereiche behalten
 ihren Platz. Die Ablage öffnet die für die Korp sichtbaren Karten in
 einem eigenen Dialog.
 
-Die Spielmatte zentriert die Gruppen im Rig und die Karten jeder Gruppe.
+Die Spielmatte zentriert das offene Rig in einer eigenen Zeile. Der Rahmen
+wächst mit den Karten bis zur verfügbaren Breite. Die Gruppen und die
+Karten jeder Gruppe bleiben beim Umbruch je Zeile zentriert.
 Der Rahmen des gegnerischen Rigs trägt die zugängliche Beschriftung mit
 Kartenzahl. Beim Überfahren einer Karte bleibt die Kartenvorschau frei von
 einem zusätzlichen Browserhinweis des Rahmens.
-Programme stehen auf der dem ICE zugewandten Seite des Rig. Ab 426 Pixel
-Platz im Rig überlappen sich die Karten desselben Hosts bei Mausbedienung.
+Vom ICE zum Runner folgen Programme, Hardware und Ressourcen. Deshalb
+bricht das Rig aus Korp-Sicht nach oben und aus Runner-Sicht nach unten um.
+Ab 498 Pixel verfügbarer Zeilenbreite (426 Pixel für Karten plus Rahmen
+und Bedienung) überlappen sich die Karten desselben Hosts bei Mausbedienung.
 Mauszeiger, Tastaturfokus oder ein geöffnetes Aktionsmenü holen die Karte
 nach vorn. Ein gehosteter Daemon mit eigenen Gästen bleibt als Gruppe
 erkennbar. Auf Touchgeräten bleiben alle Karten einzeln zugänglich.

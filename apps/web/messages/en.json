@@ -599,7 +599,6 @@
       },
       "showRightRail": "Show right panel",
       "hideRightRail": "Hide right panel",
-      "askAi": "Ask AI about my deck",
       "openDeckGuide": "Open deck guide",
       "reconnect": "Reconnect",
       "continueSeriesTitle": "Create the next series game",
@@ -610,11 +609,7 @@
       "forfeitTitle": "Forfeit game",
       "forfeit": "Forfeit",
       "cancelSimulationTitle": "Cancel AI-vs-AI simulation",
-      "cancelSimulation": "Cancel simulation",
-      "aiAdvice": "AI for my deck",
-      "closeAdvice": "Close advice",
-      "close": "Close",
-      "aiLoading": "The AI is evaluating the current situation …"
+      "cancelSimulation": "Cancel simulation"
     },
     "undo": {
       "requestedTitle": "Undo requested",
@@ -2889,18 +2884,6 @@
         "bRunner": "B Runner",
         "aiCorp": "AI Corp",
         "bCorp": "B Corp"
-      },
-      "advice": {
-        "runTarget": "With your deck, the AI would now start a run on {label}.",
-        "run": "With your deck, the AI would now start a run.",
-        "playLabel": "With your deck, the AI would now play {label}.",
-        "play": "With your deck, the AI would now play a card.",
-        "installLabel": "With your deck, the AI would now install {label}.",
-        "install": "With your deck, the AI would now install a card.",
-        "credit": "With your deck, the AI would now gain credits.",
-        "draw": "With your deck, the AI would now draw a card.",
-        "chooseLabel": "With your deck, the AI would now choose {label}.",
-        "choose": "With your deck, the AI would now choose the next available action."
       },
       "signedIn": "Signed in",
       "interrupted": "Connection interrupted",

@@ -241,12 +241,13 @@
 }
 
 .runnerGripHeapLayout {
+  --runner-zone-gap: 10px;
   display: flex;
   flex-wrap: wrap;
   justify-content: safe center;
   width: 100%;
   max-width: 100%;
-  gap: 10px;
+  gap: var(--runner-zone-gap);
   align-items: flex-start;
   overflow: visible;
 }
