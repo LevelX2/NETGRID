@@ -261,6 +261,8 @@
     }
   },
   "Settings": {
+    "wiki": "GitHub Wiki",
+    "wikiNewTab": "(opens in a new tab)",
     "matchRules": {
       "fixedForMatch": "Chosen at match start. Remains unchanged for the entire game.",
       "unavailable": "Trace rule is missing from the match data."

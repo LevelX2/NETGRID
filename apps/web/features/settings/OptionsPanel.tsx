@@ -8,6 +8,7 @@ import { BoardLayoutSettings } from "../game-board/BoardLayout";
 import { useProfileStorage } from "./ProfilePreferences";
 import { useCardScaleSettings } from "../cards/card-display-settings";
 import {
+  ExternalLink,
   Gamepad2,
   LayoutDashboard,
   Layers,
@@ -233,6 +234,18 @@ export function OptionsPanel({
         ? "storage.pendingHint"
         : "storage.profileHint",
   );
+  const wikiLink = (
+    <a
+      className="optionsWikiLink"
+      href="https://github.com/LevelX2/NETGRID/wiki"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {t("wiki")}
+      <ExternalLink size={14} aria-hidden="true" />
+      <span className="srOnly"> {t("wikiNewTab")}</span>
+    </a>
+  );
   const icons = {
     flow: Gamepad2,
     display: LayoutDashboard,
@@ -261,13 +274,17 @@ export function OptionsPanel({
             <h2>{t("title")}</h2>
             <p className="meta">{storageHint}</p>
           </div>
+          {wikiLink}
           <LocaleSelect
             className="optionsHeaderLocaleSelect"
             presentation="header"
           />
         </div>
       ) : (
-        <p className="optionsStorage meta">{storageHint}</p>
+        <p className="optionsStorage meta">
+          <span>{storageHint}</span>
+          {wikiLink}
+        </p>
       )}
       <div className="optionsTabs" role="tablist" aria-label={t("tabs.label")}>
         {tabs.map((tab, index) => (

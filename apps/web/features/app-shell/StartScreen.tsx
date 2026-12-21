@@ -18,8 +18,8 @@ import { matchStartLobbyBlocksSetup } from "../../app/match-start";
 import { useProfilePortrait } from "../settings/ProfilePreferences";
 import { PlayerIdentity } from "../account/PlayerPortrait";
 const tabs = [
-  ["play", "play", Play],
   ["games", "games", Gamepad2],
+  ["play", "play", Play],
   ["catalog", "catalog", ListFilter],
   ["decks", "deckEditor", Layers3],
   ["recent", "recent", Award],

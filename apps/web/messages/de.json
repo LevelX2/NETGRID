@@ -261,6 +261,8 @@
     }
   },
   "Settings": {
+    "wiki": "GitHub-Wiki",
+    "wikiNewTab": "(öffnet in einem neuen Tab)",
     "matchRules": {
       "fixedForMatch": "Beim Spielstart festgelegt. Gilt unverändert für die gesamte Partie.",
       "unavailable": "Trace-Regel fehlt in den Spieldaten."

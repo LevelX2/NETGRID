@@ -1267,6 +1267,8 @@ async function loginStatisticsAdmin(
     .getByLabel("Passwort", { exact: true })
     .fill("Statistik Browser Alpha 2026!");
   await page.getByRole("button", { name: "Anmelden", exact: true }).click();
+  await expect(page.locator('.entryTabs [aria-current="page"]')).toHaveText("Spiele");
+  await page.getByRole("button", { name: "Profil", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Statistik Alpha", exact: true }),
   ).toBeVisible();
@@ -1313,6 +1315,7 @@ async function activateBrowserAccount(
   await form
     .getByRole("button", { name: "Konto erstellen", exact: true })
     .click();
+  await page.getByRole("button", { name: "Profil", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: displayName, exact: true }),
   ).toBeVisible();

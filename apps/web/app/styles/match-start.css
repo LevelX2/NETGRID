@@ -10,6 +10,9 @@
   padding: 6px 10px;
   box-shadow: none;
 }
+.matchStartIdentity.account:has(.playerIdentity) {
+  padding-block: 5px;
+}
 .matchStartIdentity.account > svg,
 .matchStartIdentity .playerIdentityBadge.account,
 .matchStartIdentityIcon {
