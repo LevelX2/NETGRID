@@ -1967,9 +1967,9 @@
       "noActionForSelection": "Aucune action pour cette sélection dans cette fenêtre.",
       "chooseActionHint": "Choisissez une action ici, ou sélectionnez une de vos cartes ou un autre objet de jeu visible sur le plateau pour plus d'options.",
       "noAction": "Aucune action dans cette fenêtre.",
-      "turnActions": "Tour : actions {turn} {actor}",
+      "turnActions": "Actions du tour {turn} · {actor}",
       "barActions": "{count, plural, =1 {# action restante} other {# actions restantes}}",
-      "remainingActions": "{count} restant"
+      "remainingActions": "{count, plural, =1 {# restante} other {# restantes}}"
     },
     "iceRezPayment": {
       "price": "Coût de rez de la glace : {amount}",
@@ -2409,6 +2409,9 @@
       "title": "Contenu · {fort}"
     },
     "clock": {
+      "setup": "Mise en place",
+      "inRun": "Piratage en cours · {side}",
+      "onTurn": "{side} joue",
       "side": {
         "runner": "Runner",
         "corp": "Corp"
@@ -2455,11 +2458,11 @@
       "offline": "Hors ligne",
       "tagHelp": "Les balises identifient le Runner. De nombreuses balises permettent des actions de suivi plus fortes de la part du Corp contre le Runner ou ses ressources.",
       "coreDamageHelp": "Les dégâts cérébraux persistent jusqu’à ce qu’un effet de carte les retire explicitement. Cela réduit la taille maximale de la main et est provoqué par des effets qui infligent explicitement des dégâts de base.",
-      "deciding": "Décider",
+      "deciding": "Choix en cours",
       "waiting": "En attente",
-      "turn": "À tour de rôle",
+      "turn": "Tour en cours",
       "barTurn": "Tour {turn}",
-      "turnOtherDecides": "À tour de rôle · {side} décide"
+      "turnOtherDecides": "Tour en cours · {side} décide"
     },
     "zone": {
       "icon": "{label} : icône de zone",
@@ -2475,14 +2478,15 @@
       "opponent": "Adversaire",
       "you": "Vous",
       "actions": "Actions",
-      "turnAria": "Au tour de {side}, {actions}",
+      "actionCount": "{count, plural, =1 {# action} other {# actions}}",
+      "turnAria": "{side} joue, {actions}",
       "sideAria": "{label} {side} : crédits {credits}, {points} des points de l'ordre du jour {target}",
       "runnerAgendaWinBlocked": "Tant que la licence est active, le Runner ne peut pas gagner par points de projet.",
       "tagCount": "{count, plural, one {# tag} other {# tags}}",
       "cyberPsychosis": "Marqueurs Cyber-psychose : {markers}",
       "runnerRunQuota": "Psychose réseau : {runs} piratages pour {markers} marqueurs",
       "coreDamageCount": "{count} dégâts cérébraux",
-      "slotsAvailable": "{label} disponible",
+      "slotsAvailable": "Disponible : {label}",
       "slotsCurrent": "{label} actuellement",
       "creditsHelp": "Les crédits sont la monnaie disponible pour les cartes, les courses, les rezzes et autres coûts.",
       "showAgendas": "Afficher les agendas",

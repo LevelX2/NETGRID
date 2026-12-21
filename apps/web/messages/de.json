@@ -2409,6 +2409,9 @@
       "title": "Fortinhalt · {fort}"
     },
     "clock": {
+      "setup": "Setup",
+      "inRun": "{side} im Run",
+      "onTurn": "{side} am Zug",
       "side": {
         "runner": "Runner",
         "corp": "Korp"
@@ -2475,6 +2478,7 @@
       "opponent": "Gegner",
       "you": "Du",
       "actions": "Aktionen",
+      "actionCount": "{count, plural, one {# Aktion} other {# Aktionen}}",
       "turnAria": "{side} am Zug, {actions}",
       "sideAria": "{label} {side}: {credits} Credits, {points} von {target} Agenda-Punkten",
       "runnerAgendaWinBlocked": "Solange die Lizenz aktiv ist, kann der Runner nicht durch Agendapunkte gewinnen.",

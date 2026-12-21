@@ -1,4 +1,5 @@
 import type { ApiPlayerClockSnapshot, Side, Winner } from "@netgrid/shared";
+import type { useTranslations } from "use-intl/react";
 import type { LegalAction, PlayerView } from "../lib/presented-player-view";
 
 export type MatchTimerSnapshotInput = {
@@ -7,10 +8,6 @@ export type MatchTimerSnapshotInput = {
   legalActions: LegalAction[];
   winner?: Winner | undefined;
 };
-
-function sideLabel(side: Side): string {
-  return side === "corp" ? "Korp" : "Runner";
-}
 
 export function formatMatchTimerDuration(elapsedMs: number): string {
   const totalSeconds = Math.max(0, Math.floor(elapsedMs / 1000));
@@ -45,18 +42,21 @@ export function matchTimerDecisionKey(input: MatchTimerSnapshotInput): string {
 export function matchTimerScopeLabel(
   view: PlayerView,
   legalActions: LegalAction[],
+  t: ReturnType<typeof useTranslations<"Board">>,
 ): string {
-  if (view.winner) return "Spiel beendet";
+  const sideLabel = (side: Side) => t(`clock.side.${side}`);
+  if (view.winner) return t("page.gameEnded");
   if (view.pendingChoice)
-    return `${sideLabel(view.pendingChoice.side)} entscheidet`;
+    return t("clock.deciding", { side: sideLabel(view.pendingChoice.side) });
   if (
     legalActions.length > 0 &&
     legalActions.every((action) => action.side === view.side)
   )
-    return `${sideLabel(view.side)} entscheidet`;
-  if (view.phase === "setup") return "Setup";
-  if (view.phase === "run") return `${sideLabel(view.activeSide)} im Run`;
-  return `${sideLabel(view.activeSide)} am Zug`;
+    return t("clock.deciding", { side: sideLabel(view.side) });
+  if (view.phase === "setup") return t("clock.setup");
+  return t(view.phase === "run" ? "clock.inRun" : "clock.onTurn", {
+    side: sideLabel(view.activeSide),
+  });
 }
 
 export function playerClockLiveRemaining(
