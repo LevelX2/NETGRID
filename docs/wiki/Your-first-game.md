@@ -10,6 +10,16 @@ The Runner steals agendas from the Corp. The Corp installs agendas in remote for
 
 ![Game setup with the Runner facing the Corp AI and a deck selected for each side](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-setup.jpg)
 
+## Phones, tablets and desktops
+
+Open the host’s game link in your browser. For a game hosted on a PC at home, use the [host’s LAN address](Installation.md#a-home-network) on your phone or tablet.
+
+**Phone in portrait mode.** The playmat puts forts side by side. Tap **Hand** on the bottom bar to see your cards, **Rig** to jump to the Runner’s installed cards or **Log** to check what just happened. The last button changes between **Actions**, **Run** and **Choice** as play progresses. Your hand opens automatically when you need to choose a card from it.
+
+**Tablet and phone touch controls.** Swipe to scroll. To rearrange your hand, hold a card still until it lifts, drag it to the gap you want and release. As the Runner, you can also rearrange installed cards within each group of programs, hardware or resources. Try landscape mode for more room across the board.
+
+**Desktop and second monitor.** On a wide screen, drag the dividers to resize the side panel and its sections. To keep the board on one screen and follow the action on another, open **Window layout** and choose **Open Game log in a window**. Drag the new window to your second monitor. You can do the same with **Card preview** and, against another player, **Chat**. Use **Dock Game log** to bring just the log back or **Reset layout** to restore the default arrangement.
+
 ## Read the board
 
 | Target | What you can find there |

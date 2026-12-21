@@ -164,3 +164,79 @@ describe("server overview privacy and presence", () => {
     expect(tracker.snapshot().announcement).toBeNull();
   });
 });
+
+describe("shared server overview section snapshots", () => {
+  it("prepares each visible change once for 20 readers", () => {
+    const overview = new ServerOverview();
+    const people = Array.from({ length: 20 }, (_, i) => ({
+      identity: "account-" + i,
+      displayName: "Spieler" + i,
+      guest: false,
+    }));
+    for (const person of people) overview.heartbeat(person, "lease");
+    const initial = overview.details(people[0]!.identity);
+    const cursor = {
+      ...initial.versions,
+      afterEventId: initial.history?.events[0]?.id,
+    };
+    expect(initial.players).toHaveLength(20);
+    expect(initial.history?.events).toHaveLength(10);
+    expect(overview.cacheMetrics()).toEqual({ players: 1, history: 1 });
+    for (const person of people) {
+      overview.heartbeat(person, "lease");
+      const unchanged = overview.details(person.identity, cursor);
+      expect(unchanged.players).toBeUndefined();
+      expect(unchanged.history).toBeUndefined();
+    }
+    expect(overview.cacheMetrics()).toEqual({ players: 1, history: 1 });
+    overview.heartbeat({ ...people[0]!, displayName: "Neu" }, "lease");
+    for (const person of people)
+      expect(
+        overview.details(person.identity, cursor).players?.[0]?.displayName,
+      ).toBe("Neu");
+    expect(overview.cacheMetrics()).toEqual({ players: 2, history: 1 });
+    const extra = overview.details(undefined, {
+      ...initial.versions,
+      olderThan: initial.history?.events.at(-1)?.id,
+    });
+    expect(extra.history?.mode).toBe("older");
+    expect(extra.history?.events).toHaveLength(10);
+  });
+
+  it("resets revocations without signalling never-public matches", () => {
+    const overview = new ServerOverview();
+    overview.heartbeat(alice, "lease");
+    const initial = overview.details(alice.identity);
+    const match = {
+      matchId: "internal-only",
+      public: false,
+      status: "pending" as const,
+      participants: [alice],
+    };
+    overview.recordPublicMatch(match);
+    expect(overview.summary().versions).toEqual(initial.versions);
+    overview.recordPublicMatch({ ...match, public: true });
+    const added = overview.details(alice.identity, {
+      ...initial.versions,
+      afterEventId: initial.history?.events[0]?.id,
+    });
+    expect(added.history?.mode).toBe("append");
+    expect(added.history?.events.map((x) => x.kind)).toEqual(["lobbyOpened"]);
+    overview.recordPublicMatch({ ...match, public: false });
+    const removed = overview.details(alice.identity, {
+      ...added.versions,
+      afterEventId: added.history?.events[0]?.id,
+    });
+    expect(removed.history?.mode).toBe("replace");
+    expect(removed.history?.events.some((x) => x.kind === "lobbyOpened")).toBe(
+      false,
+    );
+    expect(JSON.stringify(removed)).not.toContain("internal-only");
+    const afterRestart = new ServerOverview().details(
+      alice.identity,
+      initial.versions,
+    );
+    expect(afterRestart.history?.mode).toBe("replace");
+    expect(afterRestart.versions.epoch).not.toEqual(initial.versions.epoch);
+  });
+});

@@ -882,8 +882,9 @@ Spielstart. Keine Produktionskonten für diese Prüfungen verwenden.
 
 Stabil ist voreingestellt und berücksichtigt veröffentlichte reguläre Releases
 mit gültigem Manifest. Beta berücksichtigt zusätzlich veröffentlichte Beta-Releases.
-Entwicklung liest erfolgreiche Push-Läufe von `ci.yml` auf dem geschützten
-Hauptzweig; die signierten CI-Artefakte sind 14 Tage verfügbar. Alle drei Kanäle
+Entwicklung liest erfolgreiche manuelle Läufe von `ci.yml` auf dem geschützten
+Hauptzweig. Vorhandene signierte Push-Läufe bleiben auswählbar.
+Die signierten CI-Artefakte sind 14 Tage verfügbar. Alle drei Kanäle
 sind an `LevelX2/NETGRID`, Commit, Build, Plattform und Paket gebunden.
 Die serverseitige Prüfung läuft für ausgewählte Kanäle spätestens alle sechs
 Stunden oder mit **Jetzt prüfen**. Ein Abruffehler ist kein aktueller Stand.
@@ -897,6 +898,32 @@ Alternativ verbindet **Herunterladen und planen** beide Schritte. Der
 gewählte Termin bezeichnet den Beginn des Wechsels. Eine relative Wartezeit
 beginnt nach erfolgreicher Vorprüfung. Ein fester Termin muss dann noch in
 der Zukunft liegen. Die Versionsanzeige nennt die Buildnummer nur einmal.
+
+### Prüfungen und Updatepakete manuell starten
+
+Ein Push nach `main` überträgt den Code und startet keinen CI- oder Paketlauf.
+In GitHub unter **Actions → NETGRID CI → Run workflow** den Branch **main**
+wählen. Alternativ startet `gh workflow run ci.yml --ref main` denselben Ablauf.
+Der Lauf bindet Checkout, Prüfungen, beide Plattformpakete und Signatur an
+seinen Startcommit. Spätere Pushes verändern oder unterbrechen diesen Lauf nicht.
+Nur erfolgreiche statische Prüfungen und alle Testgruppen erlauben den Paketbau.
+Das Entwicklungsmanifest entsteht erst nach erfolgreichen Linux- und Windows-Jobs.
+Ein fehlgeschlagener oder abgebrochener Lauf liefert kein auswählbares Update.
+
+Nächtliche Prüfungen laufen weiterhin um 01:37 UTC. Sie erstellen keine
+signierten Updatepakete. Pull Requests nach `main` behalten ihre automatischen
+Prüfungen. Ein manueller Lauf auf einem anderen Branch prüft den Branch und
+erstellt keine signierten Updatepakete.
+
+Nach erfolgreichem Lauf im Serverbackend den Kanal **Entwicklung** neu prüfen.
+Veröffentlichte Beta- oder stabile Releases verwenden weiterhin den separat
+freizugebenden Release-Entwurf mit genau diesem geprüften Commit und Paket.
+
+Bei einem erstmals installierten Serverstand, der nur Push-Läufe abfragt,
+ist der neue Entwicklungskatalog noch nicht vorhanden. Den ersten manuellen
+Build dann über ein ausdrücklich veröffentlichtes Beta-Release oder den
+manuellen Betreiberpfad installieren. Danach findet der Server auch manuelle
+Entwicklungsbuilds. Ein reiner GitHub-Push aktualisiert den VPS nicht.
 
 ### Einmalig vom Betreiber
 

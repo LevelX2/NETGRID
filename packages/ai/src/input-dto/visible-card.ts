@@ -88,6 +88,7 @@ export function sanitizeVisibleCardWithOptions(
     allowCorpScoreContinuationQuote?: boolean;
     expectedCorpScoreServerId?: PlayerView["servers"][number]["id"];
     expectedCorpScoreStateVersion?: number;
+    expectedCorpCreditGainDebt?: number;
     allowCorpCounterBankPreparationQuote?: boolean;
     allowEncounteredIceRunQuote?: boolean;
     expectedCorpCounterBankLocation?: "corp_hq" | "installed_root";
@@ -240,8 +241,10 @@ export function sanitizeVisibleCardWithOptions(
           ];
         })
       : [];
+  const { expectedCorpCreditGainDebt } = options;
   const includeScoreContinuationQuote =
     options.allowCorpScoreContinuationQuote === true &&
+    expectedCorpCreditGainDebt !== undefined &&
     scoreContinuationQuote?.context === "installed_agenda" &&
     scoreContinuationQuote.agendaCardId === card.instanceId &&
     scoreContinuationQuote.serverId === options.expectedCorpScoreServerId &&
@@ -702,6 +705,7 @@ export function sanitizeVisibleCardWithOptions(
       ? {
           scoreContinuationQuote: sanitizeInstalledCorpScoreContinuationQuote(
             scoreContinuationQuote,
+            expectedCorpCreditGainDebt,
           ),
         }
       : {}),

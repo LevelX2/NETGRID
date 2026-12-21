@@ -24,6 +24,7 @@ const areas: Record<string, keyof typeof messages.Settings.storage.areas> = {
   [keys.ACTION_CUE_POSITION_STORAGE_KEY]: "cuePosition",
   [keys.CARD_SIZE_SETTINGS_STORAGE_KEY]: "cardSize",
   [keys.COLOR_SCHEME_STORAGE_KEY]: "appearance",
+  [keys.ACTION_CARD_PREVIEW_STORAGE_KEY]: "cardImages",
   [keys.CARD_DISPLAY_MODE_STORAGE_KEY]: "cardImages",
   [keys.AI_PACING_MODE_STORAGE_KEY]: "pacing",
   [keys.MATCH_START_SETTINGS_STORAGE_KEY]: "matchSetup",

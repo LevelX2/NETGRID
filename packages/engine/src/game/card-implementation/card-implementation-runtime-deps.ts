@@ -4,6 +4,7 @@ import { startRunnerTemporaryConnectionChoice } from "../choices/runner-stack-co
 import { startRunnerUninstallForStackInstall } from "../choices/runner-uninstall-for-stack-install";
 import { startBadPublicityTrade } from "../choices/bad-publicity-trade";
 import { queueRequiredInstallRun } from "../run/required-install-run";
+import { evaluateRunStartEligibility } from "../run/run-start-eligibility";
 import { addCurrentEncounterSubroutines } from "../../ability-engine/encounter-additional-subroutines";
 import { cloneGameStateForAction } from "../apply-action-state";
 import {
@@ -117,6 +118,8 @@ export function createGameCardImplementationRuntimeDeps(
     ...createDamageCardImplementationRuntimeDeps(host.damage),
     ...createCounterLifecycleCardImplementationRuntimeDeps(host.counters),
     queueRequiredInstallRun,
+    canStartRunOnServer: (state, serverId) =>
+      evaluateRunStartEligibility(state, serverId).allowed,
     startRun: (state, legalAction, serverId, options) =>
       startRunForCardImplementation(
         host,
@@ -258,12 +261,17 @@ export function createGameCardImplementationRuntimeDeps(
     },
     rezInstalledIceWithLifecycleCounters:
       host.callbacks.rezInstalledIceWithLifecycleCounters,
-    ...(host.callbacks.startCorpArchivesIceHostRez ? {
-      startCorpArchivesIceHostRez: host.callbacks.startCorpArchivesIceHostRez,
-    } : {}),
-    ...(host.callbacks.startCorpIceRedistribution ? {
-      startCorpIceRedistribution: host.callbacks.startCorpIceRedistribution,
-    } : {}),
+    ...(host.callbacks.startCorpArchivesIceHostRez
+      ? {
+          startCorpArchivesIceHostRez:
+            host.callbacks.startCorpArchivesIceHostRez,
+        }
+      : {}),
+    ...(host.callbacks.startCorpIceRedistribution
+      ? {
+          startCorpIceRedistribution: host.callbacks.startCorpIceRedistribution,
+        }
+      : {}),
     rezInstalledIceWithCreditReduction:
       host.callbacks.rezInstalledIceWithCreditReduction,
     replaceFortCardsFromHq: host.callbacks.replaceFortCardsFromHq,

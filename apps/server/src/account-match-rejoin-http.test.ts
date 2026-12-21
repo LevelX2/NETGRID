@@ -375,7 +375,7 @@ describe("account-bound active-match rejoin HTTP API", () => {
           headers: { "content-type": "application/json", origin: ORIGIN },
           body: JSON.stringify({
             loginName: "anderer-spieler",
-            displayName: "Anderer Spieler",
+            displayName: "Anderer",
             password: SECOND_PASSWORD,
           }),
         },

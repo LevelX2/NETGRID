@@ -197,7 +197,8 @@ auch bei roten Vorgängern aus und meldet einen Fehlerstatus, sobald eine
 Gruppe scheitert.
 
 Der separate Job `CI regression comparison` vergleicht die abgeschlossenen
-Prüfgruppen mit einem früheren vollständigen Push auf `main`. Er liest die
+Prüfgruppen mit einem früheren vollständigen manuellen CI-Lauf auf `main`.
+Vorhandene Push-Läufe bleiben als Vergleichsbasis gültig. Er liest die
 abschließenden Vitest-Fehlerlisten, kontrolliert ihre Anzahl und ordnet sie
 nach Paket beziehungsweise Prüfgruppe, Dateipfad und vollständigem Testnamen
 zu. Erst danach bündelt die Anzeige Sprachvarianten derselben Kategorie

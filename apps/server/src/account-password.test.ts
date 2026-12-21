@@ -541,13 +541,13 @@ describe("AccountAuthService", () => {
     });
     await service.createAccountWithPassword({
       loginName: "Spieler.Eins",
-      displayName: "Spieler Eins",
+      displayName: "SpielerEins",
       password: "Ein ausreichend langes Passwort",
     });
     await expect(
       service.createAccountWithPassword({
         loginName: "spieler.eins",
-        displayName: "Andere Anzeige",
+        displayName: "AndereName",
         password: "Noch ein ausreichend langes Passwort",
       }),
     ).rejects.toThrow("login_name_unavailable");
@@ -578,7 +578,7 @@ describe("AccountAuthService", () => {
     });
     const created = await service.createAccountWithPassword({
       loginName: "runner.one",
-      displayName: "Runner One",
+      displayName: "RunnerOne",
       password: "Altes ausreichend langes Passwort",
     });
     const second = await service.login({
