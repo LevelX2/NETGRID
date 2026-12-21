@@ -3,7 +3,6 @@ import { promisify } from "node:util";
 import { createServer } from "node:http";
 import { randomBytes } from "node:crypto";
 import {
-  readFileSync,
   realpathSync,
   statSync,
   statfsSync,
@@ -18,6 +17,10 @@ import {
 import { DatabaseSync } from "node:sqlite";
 import { setTimeout as sleep } from "node:timers/promises";
 import { UpdatePlan } from "./update-plan.mjs";
+import { sameUpdatePin } from "./update-pin.mjs";
+import { identifyUpdateRelease, stageVerifiedUpdate } from "./update-stage.mjs";
+import { extractUpdateArchive } from "./update-archive.mjs";
+import { verifyUpdateManifest } from "../release/update-trust.mjs";
 
 if (process.platform !== "linux" || process.getuid() !== 0)
   throw Error("linux_supervisor_required");
@@ -41,33 +44,44 @@ function trusted(path) {
   if (info.uid !== 0 || (info.mode & 0o022) !== 0)
     throw Error("release_not_protected");
 }
-function identify(dir) {
-  if (!dir.startsWith(root + "/") || realpathSync(dir) !== dir)
-    throw Error("invalid_release_directory");
-  trusted(dir);
-  trusted(dir + "/build.json");
-  const { revision, buildNumber, commit, dirty, updateProtocol } = JSON.parse(
-    readFileSync(dir + "/build.json", "utf8"),
-  );
-  if (
-    !/^[a-f0-9]{40}$/.test(revision) ||
-    commit !== revision.slice(0, 9) ||
-    updateProtocol !== 1 ||
-    dirty !== false ||
-    !/^[1-9][0-9]*$/.test(buildNumber)
-  )
-    throw Error("invalid_release_identity");
-  return { dir, build: buildNumber, commit, revision };
-}
+const identify = (dir) => identifyUpdateRelease(root, dir);
 function verify(release) {
-  if (identify(release.dir).revision !== release.revision)
+  const actual = identify(release.dir);
+  if (
+    actual.revision !== release.revision ||
+    actual.build !== release.build ||
+    !sameUpdatePin(actual.pin, release.pin)
+  )
     throw Error("release_changed");
+}
+function compatibleUpdateRuntime() {
+  if (process.arch !== "x64" || !process.versions.node.startsWith("24."))
+    return false;
+  const excluded = process.report.excludeEnv;
+  process.report.excludeEnv = true;
+  try {
+    return Boolean(process.report.getReport().header.glibcVersionRuntime);
+  } finally {
+    process.report.excludeEnv = excluded;
+  }
 }
 const host = {
   release(link) {
     const path = root + "/" + link;
     if (link === "candidate" && !existsSync(path)) return null;
     return identify(realpathSync(path));
+  },
+  stage(target) {
+    if (!compatibleUpdateRuntime()) throw Error("update_runtime_incompatible");
+    return stageVerifiedUpdate({
+      root,
+      state,
+      uid,
+      target,
+      verifyUpdateManifest,
+      extractUpdateArchive,
+      keyFile: process.env.NETGRID_UPDATE_PUBLIC_KEY_FILE,
+    });
   },
   checkCapacity() {
     const file = "/var/lib/netgrid/runtime/multiplayer/netgrid.sqlite";

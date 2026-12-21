@@ -1,4 +1,10 @@
-import { readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
+import {
+  readdirSync,
+  readFileSync,
+  readlinkSync,
+  realpathSync,
+  statSync,
+} from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawn } from "node:child_process";
@@ -19,6 +25,11 @@ export function checkTree(root) {
     "storage-admin.mjs",
     "updater/update-service.mjs",
     "updater/update-plan.mjs",
+    "updater/update-stage.mjs",
+    "updater/update-pin.mjs",
+    "updater/update-archive.mjs",
+    "updater/update-archive.py",
+    "release/update-trust.mjs",
     "updater/netgrid-updater.service",
     "deck-export.mjs",
     "account-auth.mjs",
@@ -38,7 +49,8 @@ export function checkTree(root) {
     const rel = path.relative(base, file).split(path.sep).join("/");
     if (
       item.isSymbolicLink() &&
-      !realpathSync(file).startsWith(base + path.sep)
+      (path.isAbsolute(readlinkSync(file)) ||
+        !realpathSync(file).startsWith(base + path.sep))
     )
       throw Error("linux_external_link:" + rel);
     if (

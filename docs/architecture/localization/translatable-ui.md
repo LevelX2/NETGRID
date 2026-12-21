@@ -678,3 +678,8 @@ den gespeicherten Namen. Aus übereinstimmenden Namen wird keine ID abgeleitet.
 - Action- und Choice-Präsentation verändert weder `actionId`, Auswahlwerte,
   Legalität, StateVersion, StateHash noch Replay. Metadaten werden nur auf der
   bereits zulässigen privaten oder öffentlichen Choice-Fläche projiziert.
+
+Die GitHub-Updateverwaltung übersetzt Kanal, Fortschritt, Zeitwahl und
+sichere Fehlerkennungen in DE, EN und FR. Build-Nummer, Commit und
+signierte Versionsangaben bleiben technische Kennungen; feste Termine
+zeigen die gewählte Ortszeit mit Zeitzone beziehungsweise UTC-Offset.

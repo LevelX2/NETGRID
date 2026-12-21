@@ -4,7 +4,12 @@ import { createContext, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import { formatAppDateTime } from "../../i18n/format";
 import type { AppLocale } from "../../i18n/locale";
-import { accountRequest } from "./account-client";
+import { AccountClientError, accountRequest } from "./account-client";
+import {
+  GithubServerUpdate,
+  githubUpdateReasonKey,
+  type UpdateDownload,
+} from "./GithubServerUpdate";
 
 type Phase =
   | "idle"
@@ -29,6 +34,7 @@ type Plan = {
   commit?: string;
   at?: number;
   progress?: string;
+  download?: UpdateDownload;
   minutes: number;
   confirmable: boolean;
   matches: {
@@ -37,7 +43,14 @@ type Plan = {
     version: number | null;
     compatible: boolean;
   }[];
-  history: { phase: Phase; at: number; build: string; count: number }[];
+  history: {
+    phase: Phase;
+    at: number;
+    build: string;
+    count: number;
+    version?: string;
+    reason?: string;
+  }[];
 };
 type Notice = {
   at: number | null;
@@ -167,31 +180,57 @@ export function ServerUpdate({
   const [choice, setChoice] = useState("default");
   const [date, setDate] = useState("");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<true | string | null>(null);
   const [offline, setOffline] = useState(false);
   const sending = useRef(false);
   const progress = useRef<string | undefined>(undefined);
-  function accept(next: Plan) {
-    progress.current = next.progress;
-    setPlan((old) => (!old || old.revision <= next.revision ? next : old));
+  const acceptedRevision = useRef(-1);
+  const operationGeneration = useRef(0);
+  const [restricted, setRestricted] = useState(false);
+  function rejectAccess(reason: unknown) {
+    if (
+      !(reason instanceof AccountClientError) ||
+      ![401, 403].includes(reason.status)
+    )
+      return false;
+    operationGeneration.current++;
+    progress.current = undefined;
+    acceptedRevision.current = -1;
+    setPlan(undefined);
     setOffline(false);
+    setRestricted(true);
+    return true;
+  }
+  function accept(next: Plan) {
+    if (next.revision < acceptedRevision.current) return;
+    acceptedRevision.current = next.revision;
+    progress.current = next.progress;
+    setPlan(next);
+    setOffline(false);
+    setRestricted(false);
   }
   useEffect(() => {
     if (!visible) return;
     let active = true;
     let running = false;
     const poll = async () => {
-      if (running) return;
+      if (running || sending.current) return;
       running = true;
+      const generation = operationGeneration.current;
       try {
         const next = await accountRequest<Plan>(fetch, adminPath, {
           method: "GET",
           cache: "no-store",
           signal: AbortSignal.timeout(6000),
         });
-        if (active && !sending.current) accept(next);
-      } catch {
-        if (!active) return;
+        if (active && generation === operationGeneration.current) accept(next);
+      } catch (reason) {
+        if (
+          !active ||
+          generation !== operationGeneration.current ||
+          rejectAccess(reason)
+        )
+          return;
         setOffline(true);
         const id = progress.current;
         if (id && /^[a-f0-9-]{36}$/.test(id)) {
@@ -233,7 +272,8 @@ export function ServerUpdate({
   }, [visible]);
   async function send(action: string, params: Record<string, unknown> = {}) {
     if (!plan || sending.current) return;
-    setError(false);
+    setError(null);
+    operationGeneration.current++;
     sending.current = true;
     setPending(true);
     try {
@@ -250,8 +290,14 @@ export function ServerUpdate({
       });
       accept(data);
       if (action === "default") setMinutes(undefined);
-    } catch {
-      setError(true);
+    } catch (reason) {
+      if (rejectAccess(reason)) return;
+      setError(
+        (action === "prepare" || action === "prepareAndSchedule") &&
+          reason instanceof AccountClientError
+          ? reason.code
+          : true,
+      );
     } finally {
       sending.current = false;
       setPending(false);
@@ -298,7 +344,14 @@ export function ServerUpdate({
     <details className="accountSegmentContent">
       <summary>{t("title")}</summary>
       {offline && <p role="status">{t("retry")}</p>}
-      {error && <p role="alert">{t("error")}</p>}
+      {restricted && <p role="alert">{t("github.forbidden")}</p>}
+      {error && !restricted && (
+        <p role="alert">
+          {error === true
+            ? t("error")
+            : t(`github.${githubUpdateReasonKey(error)}`)}
+        </p>
+      )}
       {plan && (
         <div className="accountForm serverUpdate">
           <strong>
@@ -311,6 +364,13 @@ export function ServerUpdate({
           <span role="status">
             {t(plan.phase)} {plan.at ? localTime(plan.at, locale) : ""}
           </span>
+          <GithubServerUpdate
+            csrfToken={csrfToken}
+            visible={visible}
+            blocked={blocked}
+            download={plan.download}
+            send={send}
+          />
           <label>
             {t("lead")}
             <input
@@ -415,7 +475,12 @@ export function ServerUpdate({
             <ol>
               {plan.history.map((item, index) => (
                 <li key={index}>
-                  {localTime(item.at, locale)} · {item.build} · {t(item.phase)}
+                  {localTime(item.at, locale)} ·{" "}
+                  {item.version ? `${item.version} · ` : ""}
+                  {item.build} · {t(item.phase)}
+                  {item.reason
+                    ? ` · ${t(`github.${githubUpdateReasonKey(item.reason)}`)}`
+                    : ""}
                 </li>
               ))}
             </ol>

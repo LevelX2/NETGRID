@@ -152,3 +152,8 @@ zusätzlichen Paketfeed, Store-Kanal oder eigenen Updateserver.
 
 Der Build und der Smoke sind Integrationsgates der Releasegrenze, nicht Teil
 jedes normalen Entwicklungszyklus.
+
+Der vom GitHub-Paketworkflow erzeugte signierte NETGRID-Paketsatz und seine
+Entwicklungsartefakte sind kein Ersatz für den veröffentlichten Windows-Kanal
+oder dessen Freigabevertrag. Insbesondere macht die Manifest-Signatur einen
+unsigned Alpha-Installer nicht zu einem Authenticode-signierten Installer.

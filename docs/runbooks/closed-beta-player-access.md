@@ -79,3 +79,9 @@ Zugangsdaten und Messhistorie werden nicht mitgeliefert. Vor Installation
 mit produktiven Daten den tatsächlich ausgelieferten Build und die
 Betriebsprofile getrennt lokal prüfen. Weitere Hinweise:
 [Serverübersicht](../architecture/live-match/server-overview.md).
+
+Der GitHub-Updatekatalog und der Download sind ausschließlich für
+Passwort-Administratoren bestimmt; Änderungen erfordern CSRF-Schutz.
+Spielende erhalten weiterhin nur die gefilterte Ankündigung und den
+bestehenden Countdown. Ein vorbereiteter Download ändert weder Platzvergabe
+noch Warteschlange, Inaktivitätsregeln oder laufende Partien.

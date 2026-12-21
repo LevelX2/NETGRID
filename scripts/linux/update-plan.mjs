@@ -1,4 +1,30 @@
 import { randomUUID } from "node:crypto";
+import { sameUpdatePin, updatePin } from "./update-pin.mjs";
+
+const preparationFailures = new Set([
+  "release_not_protected",
+  "invalid_update_input",
+  "update_input_changed",
+  "update_input_missing",
+  "update_trust_unconfigured",
+  "update_runtime_incompatible",
+  "release_identity_mismatch",
+  "invalid_release_identity",
+  "update_archive_insufficient_space",
+  "update_archive_timeout",
+  "update_archive_aborted",
+  "update_archive_path",
+  "update_archive_size_mismatch",
+  "update_archive_sha256_mismatch",
+  "update_archive_helper_failed",
+  "update_archive_python3_unavailable",
+  "update_manifest_signature_invalid",
+  "invalid_update_manifest",
+]);
+function preparationFailure(error) {
+  const code = error?.code ?? error?.message;
+  return preparationFailures.has(code) ? code : "preparation_failed";
+}
 
 function requireValid(value) {
   if (!value) throw Error("invalid_update_request");
@@ -6,6 +32,9 @@ function requireValid(value) {
 function minutes(value) {
   requireValid(Number.isSafeInteger(value) && value >= 1 && value <= 10080);
   return value;
+}
+function approvalTarget(target) {
+  return target?.pin ? JSON.stringify(updatePin(target.pin)) : target?.commit;
 }
 function same(a, b) {
   return JSON.stringify(a) === JSON.stringify(b);
@@ -54,7 +83,27 @@ export class UpdatePlan {
       this.data.phase === "checking" ||
       (this.data.phase === "scheduled" && this.data.job.at < this.now())
     )
-      this.finish("failed");
+      this.finish(
+        "failed",
+        this.data.phase === "checking"
+          ? "preflight_interrupted"
+          : "schedule_expired",
+      );
+    if (this.data.phase === "preparing") {
+      let prepared = false;
+      try {
+        const expected = this.data.preparation?.target;
+        prepared =
+          !!expected &&
+          sameUpdatePin(this.host.release("candidate")?.pin, expected);
+      } catch {
+        // A missing/unverified candidate must not complete an interrupted stage.
+      }
+      this.finish(
+        prepared ? "prepared" : "failed",
+        prepared ? null : "preparation_interrupted",
+      );
+    }
     if (
       ["freezing", "backup", "switching", "verifying", "rollback"].includes(
         this.data.phase,
@@ -78,17 +127,28 @@ export class UpdatePlan {
       }
     }
   }
-  finish(phase) {
-    const { job, history } = this.data;
+  finish(phase, failure = null) {
+    const { job, history, preparation } = this.data;
+    const target = job?.target;
+    const targetPin = target?.pin ?? preparation?.target;
     const event = {
       phase,
       at: this.now(),
-      build: job?.target.build,
+      build: target?.build ?? targetPin?.build,
+      version: targetPin?.version,
+      commit: targetPin?.commit ?? target?.revision,
+      ...(failure ? { failure } : {}),
       scheduled: job?.at,
       count: this.data.matches.length,
       conflicts: job?.approved?.length ?? 0,
     };
-    this.save({ phase, job: null, history: [event, ...history].slice(0, 30) });
+    this.save({
+      phase,
+      job: null,
+      preparation: null,
+      failure,
+      history: [event, ...history].slice(0, 30),
+    });
   }
   // A local operator can acknowledge recovery after checking the chosen
   // release. This operation is intentionally absent from the socket protocol.
@@ -104,7 +164,8 @@ export class UpdatePlan {
     this.save({ phase: "idle", generation: (this.data.generation ?? 0) + 1 });
   }
   command(input) {
-    const { phase, job, revision, history, matches } = this.data;
+    const { phase, job, revision, history, matches, preparation, failure } =
+      this.data;
     const now = this.now();
     const current = this.host.release("current");
     if (input.action === "notice") {
@@ -127,16 +188,43 @@ export class UpdatePlan {
         current: current.build,
         target: target?.build,
         commit: target?.commit,
+        targetPin: target?.pin,
+        preparation: preparation?.target,
+        failure,
         at: job?.at,
         progress: job?.id,
         matches: matches.map(safeMatch),
         confirmable:
           phase === "blocked" &&
-          this.data.blockedTarget === target?.commit &&
+          this.data.blockedTarget === approvalTarget(target) &&
           conflicts(this.data).length > 0,
       };
     }
-    requireValid(input.revision === revision && phase !== "manual");
+    requireValid(
+      input.revision === revision &&
+        phase !== "manual" &&
+        phase !== "preparing",
+    );
+    if (input.action === "stage") {
+      requireValid(
+        typeof this.host.stage === "function" &&
+          !job &&
+          Object.keys(input).every((key) =>
+            ["action", "revision", "target"].includes(key),
+          ),
+      );
+      const pin = updatePin(input.target);
+      requireValid(pin.commit !== current.revision);
+      this.save({
+        phase: "preparing",
+        preparation: { target: pin },
+        failure: null,
+        matches: [],
+        blockedTarget: null,
+      });
+      void this.stage(pin);
+      return this.command({ action: "status" });
+    }
     if (input.action === "default") {
       this.save({ minutes: minutes(input.minutes) });
     } else if (input.action === "cancel") {
@@ -147,7 +235,12 @@ export class UpdatePlan {
         input.action === "schedule" &&
           target &&
           target.commit === input.commit &&
-          current.commit !== target.commit &&
+          sameUpdatePin(
+            target.pin,
+            input.target === undefined ? undefined : updatePin(input.target),
+          ) &&
+          (current.revision ?? current.commit) !==
+            (target.revision ?? target.commit) &&
           (!job ||
             (phase === "scheduled" &&
               now < job.at &&
@@ -162,16 +255,25 @@ export class UpdatePlan {
           : null;
       const at = delay === null ? input.at : now + delay * 60000;
       requireValid(
-        Number.isSafeInteger(at) && at >= now && at - now <= 366 * 86400000,
+        Number.isSafeInteger(at) &&
+          (delay === null ? at > now : at >= now) &&
+          at - now <= 366 * 86400000,
       );
       let approved = [];
       if (input.cancelConflicts === true) {
         requireValid(
           phase === "blocked" &&
-            this.data.blockedTarget === target.commit &&
+            this.data.blockedTarget === approvalTarget(target) &&
             conflicts(this.data).length,
         );
         approved = conflicts(this.data);
+      }
+      if (job) {
+        // A change of time retains the already checked target and consent.
+        // Full validation runs again at execution; failed edits never erase it.
+        this.save({ job: { ...job, at }, failure: null });
+        void this.tick();
+        return this.command({ action: "status" });
       }
       const next = { id: randomUUID(), current, target, at, approved };
       this.save({
@@ -179,15 +281,26 @@ export class UpdatePlan {
         job: next,
         matches: [],
         blockedTarget: null,
+        failure: null,
       });
       void this.check(next, delay);
     }
     return this.command({ action: "status" });
   }
+  async stage(pin) {
+    try {
+      await this.host.stage(pin);
+      if (!sameUpdatePin(this.host.release("candidate")?.pin, pin))
+        throw Error("release_identity_mismatch");
+      this.finish("prepared");
+    } catch (error) {
+      this.finish("failed", preparationFailure(error));
+    }
+  }
   block(report) {
     this.save({
       matches: report.matches,
-      blockedTarget: this.data.job.target.commit,
+      blockedTarget: approvalTarget(this.data.job.target),
     });
     this.finish("blocked");
   }
@@ -209,7 +322,12 @@ export class UpdatePlan {
       });
     } catch {
       console.error("web_update_preflight_failed");
-      this.finish("failed");
+      this.finish(
+        "failed",
+        delay === null && job.at <= this.now()
+          ? "schedule_expired"
+          : "preflight_failed",
+      );
       return;
     }
     await this.tick();
@@ -275,7 +393,7 @@ export class UpdatePlan {
     } catch {
       console.error("web_update_step_failed", this.data.phase);
       if (!paused && stopped) {
-        this.finish("manual");
+        this.finish("manual", "switch_failed");
         return;
       }
       try {
@@ -293,9 +411,9 @@ export class UpdatePlan {
           await host.resumeLive(job.current, from);
         }
         if (paused) host.releaseHold();
-        this.finish(switched ? "rolledBack" : "failed");
+        this.finish(switched ? "rolledBack" : "failed", "switch_failed");
       } catch {
-        this.finish("manual");
+        this.finish("manual", "rollback_unconfirmed");
       }
     }
   }

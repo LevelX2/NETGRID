@@ -1,0 +1,220 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHash, generateKeyPairSync } from "node:crypto";
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import {
+  collectUpdateManifest,
+  gitSourceMetadata,
+  manifestFilename,
+  packageSpecs,
+  signatureFilename,
+  verifyBuiltManifest,
+  writeSignedManifest,
+} from "./update-manifest.mjs";
+import { assertBuiltIdentity } from "./update-build-identity.mjs";
+import { verifyUpdateManifest } from "./update-trust.mjs";
+
+const exact = {
+  build: 12505,
+  commit: "eb03b08e93b57aa1266bbf8bc580bc9707be635d",
+  version: "1.0.12505",
+  createdAt: "2026-12-21T11:00:00.000Z",
+  changes: "Lokaler Teststand.",
+};
+const keys = generateKeyPairSync("ed25519", {
+  privateKeyEncoding: { type: "pkcs8", format: "pem" },
+  publicKeyEncoding: { type: "spki", format: "pem" },
+});
+
+async function fixture(t) {
+  const root = await mkdtemp(join(tmpdir(), "netgrid-update-package-test-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const packageDir = join(root, "packages");
+  const manifestDir = join(root, "manifest");
+  await mkdir(packageDir);
+  const specs = packageSpecs(exact.build, exact.commit);
+  for (const spec of specs)
+    await writeFile(join(packageDir, spec.filename), `fixture ${spec.id}\n`);
+  return { root, packageDir, manifestDir, specs };
+}
+
+test("composer and production reader agree on exact signed bytes and channels", async (t) => {
+  const { packageDir, manifestDir } = await fixture(t);
+  const development = await collectUpdateManifest({
+    channel: "development",
+    meta: exact,
+    packageDir,
+  });
+  await writeSignedManifest({
+    outDir: manifestDir,
+    manifest: development,
+    privateKey: keys.privateKey,
+  });
+  for (const channel of ["development", "beta", "stable"]) {
+    const outDir = join(manifestDir, channel);
+    await writeSignedManifest({
+      outDir,
+      manifest: { ...development, channel },
+      privateKey: keys.privateKey,
+    });
+    const read = verifyUpdateManifest({
+      manifestBytes: await readFile(join(outDir, manifestFilename)),
+      signatureBytes: await readFile(join(outDir, signatureFilename)),
+      publicKeyPem: keys.publicKey,
+      allowedChannel: channel,
+    });
+    assert.equal(read.channel, channel);
+    assert.deepEqual(read.packages, development.packages);
+  }
+  assert.deepEqual(
+    await verifyBuiltManifest({
+      manifestDir,
+      packageDir,
+      publicKey: keys.publicKey,
+    }),
+    development,
+  );
+});
+
+test("incomplete package sets, unexpected files and symbolic links are rejected", async (t) => {
+  const { packageDir, root, specs } = await fixture(t);
+  const input = { channel: "development", meta: exact, packageDir };
+  const last = join(packageDir, specs.at(-1).filename);
+  await rm(last);
+  await assert.rejects(collectUpdateManifest(input), /package_set_invalid/);
+  const foreign = join(root, "foreign");
+  await writeFile(foreign, "foreign");
+  await symlink(foreign, last);
+  await assert.rejects(collectUpdateManifest(input), /package_invalid/);
+});
+
+test("changed manifest bytes or package hash invalidate release preparation", async (t) => {
+  const { packageDir, manifestDir, specs } = await fixture(t);
+  const manifest = await collectUpdateManifest({
+    channel: "development",
+    meta: exact,
+    packageDir,
+  });
+  await writeSignedManifest({
+    outDir: manifestDir,
+    manifest,
+    privateKey: keys.privateKey,
+  });
+  const input = { manifestDir, packageDir, publicKey: keys.publicKey };
+  const file = join(packageDir, specs[0].filename);
+  const prior = await readFile(file);
+  await writeFile(file, Buffer.alloc(prior.length, 88));
+  await assert.rejects(verifyBuiltManifest(input), /package_binding_invalid/);
+  await writeFile(file, prior);
+  const bytes = await readFile(join(manifestDir, manifestFilename));
+  await writeFile(
+    join(manifestDir, manifestFilename),
+    Buffer.concat([bytes, Buffer.from(" ")]),
+  );
+  await assert.rejects(verifyBuiltManifest(input), /signature_invalid/);
+});
+
+test("package identity is verified from Linux and Windows build output", async (t) => {
+  const { packageDir, specs } = await fixture(t);
+  await writeFile(
+    join(packageDir, "build.json"),
+    JSON.stringify({
+      buildNumber: String(exact.build),
+      productVersion: exact.version,
+      commit: exact.commit.slice(0, 9),
+      revision: exact.commit,
+      dirty: false,
+      updateProtocol: 1,
+    }),
+  );
+  await assertBuiltIdentity("linux", packageDir, exact);
+  await assert.rejects(
+    assertBuiltIdentity("linux", packageDir, {
+      ...exact,
+      build: exact.build + 1,
+    }),
+    /linux_identity_invalid/,
+  );
+  const product = {
+    commit: exact.commit,
+    buildNumber: exact.build,
+    installerVersion: exact.version,
+    sourceDirty: false,
+  };
+  const artifacts = await Promise.all(
+    specs
+      .filter(({ platform }) => platform === "windows")
+      .map(async ({ filename }) => ({
+        name: filename,
+        sha256: createHash("sha256")
+          .update(await readFile(join(packageDir, filename)))
+          .digest("hex"),
+      })),
+  );
+  const windows = {
+    schemaVersion: "netgrid-windows-installer-release-v1",
+    platform: "windows-x64",
+    product,
+    runtime: { nodeVersion: "24.0.0" },
+    artifacts,
+  };
+  await writeFile(
+    join(packageDir, "release-metadata.json"),
+    "\uFEFF" + JSON.stringify(windows),
+  );
+  await assertBuiltIdentity("windows", packageDir, exact);
+  await writeFile(join(packageDir, artifacts[0].name), "replaced");
+  await assert.rejects(
+    assertBuiltIdentity("windows", packageDir, exact),
+    /windows_package_binding_invalid/,
+  );
+});
+
+test("source identity is pinned to HEAD and the complete Git history", async (t) => {
+  const { root } = await fixture(t);
+  const git = (...args) =>
+    execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
+  git("init", "--quiet");
+  git(
+    "-c",
+    "user.name=NETGRID fixture",
+    "-c",
+    "user.email=fixture@example.invalid",
+    "commit",
+    "--allow-empty",
+    "--quiet",
+    "-m",
+    "Unveränderter Build",
+  );
+  const commit = git("rev-parse", "HEAD");
+  assert.deepEqual(
+    { ...gitSourceMetadata(root, commit), createdAt: "omitted" },
+    {
+      build: 1,
+      commit,
+      version: "1.0.1",
+      changes: "Unveränderter Build",
+      createdAt: "omitted",
+    },
+  );
+  assert.throws(
+    () => gitSourceMetadata(root, "0".repeat(40)),
+    /exact_full_history_required/,
+  );
+  const shallow = join(root, "shallow");
+  git("clone", "--quiet", "--depth=1", "file://" + root, shallow);
+  assert.throws(
+    () => gitSourceMetadata(shallow, commit),
+    /exact_full_history_required/,
+  );
+});

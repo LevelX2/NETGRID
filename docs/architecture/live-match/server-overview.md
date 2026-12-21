@@ -90,3 +90,8 @@ Meldungen bei geschlossener Übersicht in allen drei Sprachen. Die HTTP-Tests
 `beta-overview-http.test.ts` und `beta-admission-http.test.ts` prüfen
 Gastsitzungen und Profile im LAN, die Trennung von Wartenden und Spielenden,
 öffentliche Ereignisse, private Übungspartien und den Seitenwechsel in Serien.
+
+Der öffentliche Countdown liest nur den aktiv geplanten Wechsel aus dem
+bestehenden Update-Notice-Vertrag. Kanäle, Paketkennungen, Fortschritt,
+Downloadfehler und Berechtigungen bleiben ausschließlich in der administrativen
+Ansicht. Paketvorbereitung ohne Termin ist keine öffentliche Ankündigung.

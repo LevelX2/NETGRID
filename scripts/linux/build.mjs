@@ -199,13 +199,31 @@ cpSync("scripts/linux/runtime.mjs", path.join(out, "runtime.mjs"));
 for (const name of [
   "update-service.mjs",
   "update-plan.mjs",
+  "update-stage.mjs",
+  "update-pin.mjs",
+  "update-archive.mjs",
+  "update-archive.py",
   "netgrid-updater.service",
 ]) {
   cpSync(path.join("scripts/linux", name), path.join(out, "updater", name));
 }
+mkdirSync(path.join(out, "release"), { recursive: true });
+cpSync(
+  "scripts/release/update-trust.mjs",
+  path.join(out, "release", "update-trust.mjs"),
+);
 writeFileSync(
   path.join(out, "build.json"),
-  JSON.stringify({ ...info, revision, updateProtocol: 1 }, null, 2) + "\n",
+  JSON.stringify(
+    {
+      ...info,
+      revision,
+      productVersion: "1.0." + buildNumber,
+      updateProtocol: 1,
+    },
+    null,
+    2,
+  ) + "\n",
 );
 checkTree(out);
 execFileSync("tar", ["-czf", name + ".tar.gz", name], {

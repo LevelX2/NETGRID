@@ -183,3 +183,44 @@ test("weist ungültige Startparameter vor dem Prozessstart ab", () => {
   );
   assert.throws(() => configuration("../other", env), /linux_role_required/);
 });
+
+test("requires every updater component and only relocatable package links", async (t) => {
+  const { mkdir, mkdtemp, rm, symlink, writeFile } =
+    await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { checkTree } = await import("./runtime.mjs");
+  const root = await mkdtemp(path.join(tmpdir(), "netgrid-release-tree-"));
+  t.after(() => rm(root, { force: true, recursive: true }));
+  for (const rel of [
+    "server.mjs",
+    "storage-admin.mjs",
+    "updater/update-service.mjs",
+    "updater/update-plan.mjs",
+    "updater/update-stage.mjs",
+    "updater/update-pin.mjs",
+    "updater/update-archive.mjs",
+    "updater/update-archive.py",
+    "updater/netgrid-updater.service",
+    "deck-export.mjs",
+    "account-auth.mjs",
+    "apps/web/server.js",
+    "apps/web/.next-linux/BUILD_ID",
+    "apps/web/public/brand/netgrid.ico",
+    "apps/web/public/brand/netgrid-wordmark-cyber-v1.png",
+    "build.json",
+  ]) {
+    const file = path.join(root, rel);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, "");
+  }
+  assert.throws(() => checkTree(root), /release\/update-trust\.mjs/);
+  await mkdir(path.join(root, "release"));
+  await writeFile(path.join(root, "release", "update-trust.mjs"), "");
+  await symlink("server.mjs", path.join(root, "server-alias.mjs"));
+  assert.doesNotThrow(() => checkTree(root));
+  await symlink(
+    path.join(root, "server.mjs"),
+    path.join(root, "host-path.mjs"),
+  );
+  assert.throws(() => checkTree(root), /linux_external_link:host-path\.mjs/);
+});
