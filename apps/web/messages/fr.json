@@ -812,7 +812,7 @@
       "administration": "Administration",
       "backend": "Ouvrir la console",
       "inviteTitle": "Inviter un joueur",
-      "inviteSelfHelp": "Le lien et le code permettent une seule inscription, sans limite de temps. Copiez l’un des deux avant de quitter votre profil. La note reste privée.",
+      "inviteSelfHelp": "Copiez le lien d’invitation avant de quitter cette page. Le compte n’est créé qu’à l’inscription.",
       "inviteNote": "Note (facultative)",
       "inviteEmailHelp": "Chaque lien permet une seule inscription, sans limite de temps. La note reste privée. Vous pouvez aussi copier et partager le lien vous-même.",
       "inviteEmail": "Adresse e-mail (facultative)",

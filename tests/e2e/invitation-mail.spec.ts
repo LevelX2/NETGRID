@@ -6,6 +6,10 @@ import de from "../../apps/web/messages/de.json" with { type: "json" };
 import en from "../../apps/web/messages/en.json" with { type: "json" };
 import fr from "../../apps/web/messages/fr.json" with { type: "json" };
 
+import deMaintenance from "../../apps/web/messages/maintenance/de.json" with { type: "json" };
+import enMaintenance from "../../apps/web/messages/maintenance/en.json" with { type: "json" };
+import frMaintenance from "../../apps/web/messages/maintenance/fr.json" with { type: "json" };
+
 const web = new URL("../../apps/web/", import.meta.url);
 const cssUrl = new URL("app/globals.css", web);
 const css = readFileSync(cssUrl, "utf8").replace(
@@ -19,15 +23,24 @@ const client = build({
     contents: `
  import {createRoot} from "react-dom/client";
  import {IntlProvider} from "use-intl/react";
- import {RegistrationManager} from "./features/account/RegistrationManager";
+ import Invitations from "./app/maintenance/invitations/page";
+ import {MaintenanceSessionContext} from "./app/maintenance-auth-ui";
  import {AccountPanel} from "./features/account/AccountPanel";
  import {useAccountSession} from "./features/account/useAccountSession";
  function LocalPanel(){return <AccountPanel accountSession={useAccountSession()}/>;}
  const {locale,messages,enabled,lan}=window.fixture;
+ const request = (path, init = {}) => {
+   const headers = new Headers(init.headers);
+   if (init.method === "POST") headers.set("x-netgrid-csrf", "test");
+   return fetch(path, {...init, headers});
+ };
  createRoot(document.querySelector("main")).render(
  <IntlProvider locale={locale} messages={messages} timeZone="Europe/Berlin">
  <div className="workspaceSurface"><section className="accountPanel">
- {lan ? <LocalPanel/> : <RegistrationManager visible csrfToken="test" mailEnabled={enabled}/>}
+ {lan ? <LocalPanel/> : <MaintenanceSessionContext.Provider value={{
+   status: "authenticated", csrfToken: "test", accountAdmin: true, request,
+   internet: enabled, capabilities: { mode: "invite_only", invitationMailEnabled: enabled }
+ }}><Invitations/></MaintenanceSessionContext.Provider>}
  </section></div></IntlProvider>);
  `,
   },
@@ -37,12 +50,50 @@ const client = build({
   jsx: "automatic",
   platform: "browser",
   define: { "process.env.NODE_ENV": '"production"' },
+  plugins: [
+    {
+      name: "unmounted-language-navigation",
+      setup(builder) {
+        // The isolated invite fixture does not mount the Next locale picker.
+        builder.onResolve({ filter: /^next\/navigation$/ }, () => ({
+          path: "navigation",
+          namespace: "invite-mail-fixture",
+        }));
+        builder.onLoad(
+          { filter: /.*/, namespace: "invite-mail-fixture" },
+          () => ({
+            contents: "export const useRouter = () => ({refresh() {}});",
+          }),
+        );
+      },
+    },
+  ],
 });
 for (const [locale, messages, width, enabled] of [
-  ["de", de, 980, true],
-  ["de", de, 880, false],
-  ["fr", fr, 375, true],
-  ["en", en, 320, false],
+  [
+    "de",
+    { ...de, Maintenance: { ...de.Maintenance, ...deMaintenance } },
+    980,
+    true,
+  ],
+  [
+    "de",
+    { ...de, Maintenance: { ...de.Maintenance, ...deMaintenance } },
+    880,
+    false,
+  ],
+  [
+    "fr",
+    { ...fr, Maintenance: { ...fr.Maintenance, ...frMaintenance } },
+    375,
+    true,
+  ],
+  [
+    "en",
+    { ...en, Maintenance: { ...en.Maintenance, ...enMaintenance } },
+    320,
+    false,
+  ],
 ] as const) {
   test(
     "invite by mail or link " + locale + " " + width,
@@ -59,7 +110,7 @@ for (const [locale, messages, width, enabled] of [
       await page.route(site + "/**", async (route) => {
         const req = route.request();
         const path = new URL(req.url()).pathname;
-        if (path === "/")
+        if (path === "/maintenance/invitations")
           return route.fulfill({
             contentType: "text/html",
             body: `<!doctype html><html data-netgrid-server-origin="${site}"><body><main class="app" data-theme="black" style="overflow:auto;height:100dvh;display:block"></main></body></html>`,
@@ -113,12 +164,12 @@ for (const [locale, messages, width, enabled] of [
         }
         return route.abort();
       });
-      await page.goto(site + "/");
+      await page.goto(site + "/maintenance/invitations");
       await page.addStyleTag({ content: css });
       await page.addScriptTag({
         content:
           "window.fixture=" +
-          JSON.stringify({ locale, messages, enabled, lan: !enabled }) +
+          JSON.stringify({ locale, messages, enabled, lan: false }) +
           ";" +
           (await client).outputFiles[0]!.text,
       });
@@ -146,22 +197,6 @@ for (const [locale, messages, width, enabled] of [
       });
       const button = (name: string) =>
         page.getByRole("button", { name, exact: true });
-      if (!enabled) {
-        const administration = page.getByText(t.administration, {
-          exact: true,
-        });
-        await administration.click();
-        await expect(page.getByText(t.inviteTitle)).toBeVisible();
-        await administration.click();
-        await expect(page.getByText(t.inviteTitle)).toBeHidden();
-        await administration.click();
-        await expect(
-          page.getByLabel(t.loginName, { exact: true }),
-        ).toBeHidden();
-        await expect(
-          page.getByLabel(t.displayName, { exact: true }),
-        ).toHaveCount(0);
-      }
       const note = page.getByLabel(t.inviteNote);
       await note.fill("Private Notiz");
       await expect(page.getByText(t.inviteEmpty)).toBeVisible();
@@ -331,3 +366,83 @@ for (const viaLink of [true, false])
       expect(errors).toEqual([]);
     },
   );
+
+test("the normal game admin menu only links to the backend and issues reset codes", async ({
+  page,
+}) => {
+  const t = de.Account.panel;
+  const fetched: string[] = [];
+  const token = "B".repeat(43);
+  await page.route("https://netgrid.test/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    fetched.push(path);
+    if (path === "/")
+      return route.fulfill({
+        contentType: "text/html",
+        body: '<!doctype html><html data-netgrid-server-origin="https://netgrid.test"><main></main></html>',
+      });
+    if (path === "/api/account/access-policy")
+      return route.fulfill({
+        json: {
+          mode: "invite_only",
+          webUpdatesEnabled: true,
+          betaAdmissionEnabled: true,
+          invitationMailEnabled: true,
+        },
+      });
+    if (path === "/api/account/session")
+      return route.fulfill({
+        json: {
+          account: {
+            role: "admin",
+            loginName: "test-admin",
+            displayName: "Administration Test",
+            accountId: "admin",
+          },
+          session: { sessionId: "test-session", authStrength: "password" },
+          csrfToken: "test",
+        },
+      });
+    if (path === "/api/account/admin/resets") {
+      expect(route.request().headers()["x-netgrid-csrf"]).toBe("test");
+      expect(route.request().postDataJSON()).toEqual({
+        loginName: "test-player",
+      });
+      return route.fulfill({ json: { resetToken: token } });
+    }
+    return route.fulfill({ status: 404, json: {} });
+  });
+  await page.goto("https://netgrid.test/");
+  await page.addStyleTag({ content: css });
+  await page.addScriptTag({
+    content:
+      "window.fixture=" +
+      JSON.stringify({
+        locale: "de",
+        messages: de,
+        enabled: true,
+        lan: true,
+      }) +
+      ";" +
+      (await client).outputFiles[0]!.text,
+  });
+  await page.getByText(t.administration, { exact: true }).click();
+  await expect(page.getByRole("link", { name: t.backend })).toHaveAttribute(
+    "href",
+    "/maintenance/status",
+  );
+  await expect(page.getByLabel(t.inviteNote)).toHaveCount(0);
+  await page.getByText(t.passwordReset, { exact: true }).click();
+  await page.getByLabel(t.loginName, { exact: true }).fill("test-player");
+  await page
+    .getByRole("button", { name: t.createResetLink, exact: true })
+    .click();
+  await expect(page.getByLabel(t.oneTimeLink)).toHaveValue(
+    "https://netgrid.test/#reset=" + token,
+  );
+  expect(
+    fetched.filter((path) =>
+      /admin\/(invites|web-update)|beta\/admin/.test(path),
+    ),
+  ).toEqual([]);
+});

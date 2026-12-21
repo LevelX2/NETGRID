@@ -5,10 +5,16 @@ import { useLocale, useTranslations } from "use-intl/react";
 import { Mail, Link2, Check } from "lucide-react";
 import { isInvitationAddress } from "@netgrid/shared";
 import { isAppLocale } from "../../i18n/locale";
-import { AccountClientError, emailInvitation } from "./account-client";
+import { useMaintenanceDraftGuard } from "../../app/maintenance/maintenance-draft-guard";
+import {
+  AccountClientError,
+  emailInvitation,
+  type AccountFetch,
+} from "./account-client";
 
 export function InvitationForm({
   enabled,
+  fetcher,
   csrfToken,
   busy,
   create,
@@ -16,6 +22,7 @@ export function InvitationForm({
   onSending,
 }: {
   enabled: boolean;
+  fetcher?: AccountFetch | undefined;
   csrfToken: string;
   busy: boolean;
   create: () => Promise<string | null>;
@@ -32,6 +39,7 @@ export function InvitationForm({
   const working = useRef(false);
   const disabled = busy || sending;
   const retry = !!retryToken;
+  useMaintenanceDraftGuard(sending || retry || recipient.trim().length > 0);
   function reset() {
     setRetryToken("");
     setRecipient("");
@@ -64,7 +72,11 @@ export function InvitationForm({
       }
       onSending?.(true);
       try {
-        await emailInvitation({ inviteToken, email, locale }, csrfToken);
+        await emailInvitation(
+          { inviteToken, email, locale },
+          csrfToken,
+          fetcher,
+        );
         reset();
         setAccepted(true);
       } catch (err) {

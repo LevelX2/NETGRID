@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { InvitationForm } from "./InvitationForm";
+import { useMaintenanceDraftGuard } from "../../app/maintenance/maintenance-draft-guard";
 import { Check, Copy, RefreshCw, Trash2 } from "lucide-react";
 import type { ApiAdminInvitation, ApiInvitationAction } from "@netgrid/shared";
 import { useLocale, useTranslations } from "use-intl/react";
@@ -11,6 +12,7 @@ import {
   createAccountInvite,
   listInvitations,
   manageInvitation,
+  type AccountFetch,
 } from "./account-client";
 
 type Link = { id: string; url: string; code: string; note: string };
@@ -18,10 +20,12 @@ export function RegistrationManager({
   visible,
   csrfToken,
   mailEnabled,
+  fetcher,
 }: {
   visible: boolean;
   csrfToken: string;
   mailEnabled: boolean;
+  fetcher?: AccountFetch;
 }) {
   const t = useTranslations("Account.panel");
   const locale = useLocale() as AppLocale;
@@ -29,23 +33,36 @@ export function RegistrationManager({
   const [rows, setRows] = useState<ApiAdminInvitation[]>();
   const [links, setLinks] = useState<Link[]>([]);
   const [copied, setCopied] = useState("");
+  const [copiedLinks, setCopiedLinks] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
   const [copyError, setCopyError] = useState("");
   const [error, setError] = useState("");
   const [loadError, setLoadError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
   const submitting = useRef(false);
+  const fetcherRef = useRef(fetcher);
+  fetcherRef.current = fetcher;
+  useMaintenanceDraftGuard(
+    busy ||
+      note.trim().length > 0 ||
+      links.some((link) => !copiedLinks.has(link.id)),
+  );
   const refresh = () => setRevision((x) => x + 1);
   useEffect(() => {
     if (!visible) return;
-    let current = true;
+    const controller = new AbortController();
     let pending = false;
     const update = async () => {
       if (pending) return;
       pending = true;
       try {
-        const { invitations } = await listInvitations();
-        if (!current) return;
+        const { invitations } = await listInvitations(
+          controller.signal,
+          fetcherRef.current,
+        );
+        if (controller.signal.aborted) return;
         setRows(invitations);
         setLoadError(false);
         setLinks((old) =>
@@ -58,7 +75,7 @@ export function RegistrationManager({
           ),
         );
       } catch {
-        if (current) setLoadError(true);
+        if (!controller.signal.aborted) setLoadError(true);
       } finally {
         pending = false;
       }
@@ -67,7 +84,7 @@ export function RegistrationManager({
     const timer = window.setInterval(update, 20000);
     window.addEventListener("focus", update);
     return () => {
-      current = false;
+      controller.abort();
       window.clearInterval(timer);
       window.removeEventListener("focus", update);
     };
@@ -79,10 +96,10 @@ export function RegistrationManager({
     setBusy(true);
     setError("");
     try {
-      const created = await createAccountInvite({
-        note,
-        csrfToken,
-      });
+      const created = await createAccountInvite(
+        { note, csrfToken },
+        fetcherRef.current,
+      );
       const url =
         window.location.origin +
         "/#invite=" +
@@ -123,7 +140,7 @@ export function RegistrationManager({
     setBusy(true);
     setError("");
     try {
-      await manageInvitation(item, action, csrfToken);
+      await manageInvitation(item, action, csrfToken, fetcherRef.current);
       if (action === "delete")
         setLinks((old) => old.filter((link) => link.id !== item.inviteId));
     } catch {
@@ -134,7 +151,7 @@ export function RegistrationManager({
       setBusy(false);
     }
   };
-  async function copy(id: string, button: HTMLButtonElement) {
+  async function copy(id: string, linkId: string, button: HTMLButtonElement) {
     setCopied("");
     setCopyError("");
     try {
@@ -148,6 +165,7 @@ export function RegistrationManager({
         if (!document.execCommand("copy")) throw Error("copy_not_permitted");
       }
       setCopied(id);
+      setCopiedLinks((previous) => new Set([...previous, linkId]));
     } catch {
       setCopyError(id);
     }
@@ -158,6 +176,7 @@ export function RegistrationManager({
     <section className="accountSegmentContent invitationManager">
       <InvitationForm
         enabled={mailEnabled}
+        fetcher={fetcher}
         csrfToken={csrfToken}
         create={create}
         busy={busy}
@@ -210,7 +229,9 @@ export function RegistrationManager({
                   <button
                     type="button"
                     className="button"
-                    onClick={(event) => void copy(id, event.currentTarget)}
+                    onClick={(event) =>
+                      void copy(id, link.id, event.currentTarget)
+                    }
                   >
                     {copied === id ? <Check size={16} /> : <Copy size={16} />}
                     {copied === id

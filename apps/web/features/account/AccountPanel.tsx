@@ -11,9 +11,6 @@ import {
 } from "./account-client";
 import type { ReturnTypeOfUseAccountSession } from "./account-types";
 import { AccountEmailForm } from "./AccountEmailForm";
-import { ServerUpdate } from "./ServerUpdate";
-import { BetaAdministration } from "./BetaAdministration";
-import { RegistrationManager } from "./RegistrationManager";
 import { AccountStatisticsPanel } from "./AccountStatisticsPanel";
 import { PortraitPicker } from "./PortraitPicker";
 import { PlayerIdentity } from "./PlayerPortrait";
@@ -232,19 +229,9 @@ export function AccountPanel({
           </details>
         ) : null}
         {accountSession.account.role === "admin" &&
-          accountSession.session?.authStrength === "password" &&
-          accountSession.accessPolicy?.mode === "protected" && (
-            <a
-              className="accountBackendLink"
-              href="/maintenance/status"
-              target="_blank"
-              rel="noopener"
-            >
-              {t("backend")}
-            </a>
-          )}
-        {accountSession.account.role === "admin" &&
-        accountSession.accessPolicy?.mode === "invite_only" ? (
+        (accountSession.accessPolicy.mode === "invite_only" ||
+          (accountSession.accessPolicy.mode === "protected" &&
+            accountSession.session?.authStrength === "password")) ? (
           <details className="accountSegment" {...administration}>
             <summary>{t("administration")}</summary>
             {accountSession.session?.authStrength === "password" && (
@@ -259,82 +246,65 @@ export function AccountPanel({
                 </a>
               </div>
             )}
-            {accountSession.accessPolicy.webUpdatesEnabled &&
-              accountSession.session?.authStrength === "password" && (
-                <ServerUpdate
-                  visible={administration.open}
-                  csrfToken={accountSession.csrfToken}
-                />
-              )}
-            {administration.open &&
-              accountSession.accessPolicy.betaAdmissionEnabled &&
-              accountSession.session?.authStrength === "password" && (
-                <BetaAdministration csrfToken={accountSession.csrfToken} />
-              )}
-            <RegistrationManager
-              key={accountSession.account.accountId}
-              visible={administration.open}
-              csrfToken={accountSession.csrfToken}
-              mailEnabled={
-                accountSession.required &&
-                accountSession.accessPolicy.invitationMailEnabled === true
-              }
-            />
-            <details className="accountSegmentContent">
-              <summary>{t("passwordReset")}</summary>
-              <form
-                className="accountForm"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  void accountSession
-                    .createReset(adminLoginName)
-                    .then((created) => {
-                      setIssuedReset(created?.resetToken ?? "");
-                    });
-                }}
-              >
-                <label>
-                  {t("loginName")}
-                  <input
-                    onChange={(event) => setAdminLoginName(event.target.value)}
-                    required
-                    value={adminLoginName}
-                  />
-                </label>
-                <small>{t("resetLinkHelp")}</small>
-                <button
-                  className="button"
-                  disabled={accountSession.busy}
-                  type="submit"
+            {accountSession.accessPolicy.mode === "invite_only" && (
+              <details className="accountSegmentContent">
+                <summary>{t("passwordReset")}</summary>
+                <form
+                  className="accountForm"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void accountSession
+                      .createReset(adminLoginName)
+                      .then((created) => {
+                        setIssuedReset(created?.resetToken ?? "");
+                      });
+                  }}
                 >
-                  {t("createResetLink")}
-                </button>
-              </form>
-              {issuedReset && (
-                <div className="accountIssuedLink">
                   <label>
-                    {t("oneTimeLink")}
+                    {t("loginName")}
                     <input
-                      readOnly
-                      value={
-                        window.location.origin +
-                        "/#reset=" +
-                        encodeURIComponent(issuedReset)
+                      onChange={(event) =>
+                        setAdminLoginName(event.target.value)
                       }
-                      onFocus={(event) => event.target.select()}
+                      required
+                      value={adminLoginName}
                     />
                   </label>
-                  <label>
-                    {t("resetCode")}
-                    <input
-                      readOnly
-                      value={issuedReset}
-                      onFocus={(event) => event.target.select()}
-                    />
-                  </label>
-                </div>
-              )}
-            </details>
+                  <small>{t("resetLinkHelp")}</small>
+                  <button
+                    className="button"
+                    disabled={accountSession.busy}
+                    type="submit"
+                  >
+                    {t("createResetLink")}
+                  </button>
+                </form>
+                {issuedReset && (
+                  <div className="accountIssuedLink">
+                    <label>
+                      {t("oneTimeLink")}
+                      <input
+                        readOnly
+                        value={
+                          window.location.origin +
+                          "/#reset=" +
+                          encodeURIComponent(issuedReset)
+                        }
+                        onFocus={(event) => event.target.select()}
+                      />
+                    </label>
+                    <label>
+                      {t("resetCode")}
+                      <input
+                        readOnly
+                        value={issuedReset}
+                        onFocus={(event) => event.target.select()}
+                      />
+                    </label>
+                  </div>
+                )}
+              </details>
+            )}
           </details>
         ) : null}
       </section>

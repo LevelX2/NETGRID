@@ -21,10 +21,14 @@ export function BetaAnnouncementForm({
   value,
   busy,
   perform,
+  onDirtyChange,
+  showHeading = true,
 }: {
   value: BetaAnnouncement;
   busy: boolean;
+  showHeading?: boolean;
   perform: (change: BetaAnnouncementChange) => Promise<boolean>;
+  onDirtyChange?: ((dirty: boolean) => void) | undefined;
 }) {
   const t = useTranslations("BetaAdministration");
   const [draft, setDraft] = useState<{
@@ -33,6 +37,8 @@ export function BetaAnnouncementForm({
     important?: boolean;
   }>({});
   const [invalid, setInvalid] = useState(false);
+  const dirty = Object.keys(draft).length !== 0;
+  useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
   const text = draft.announcement ?? value.announcement ?? "";
   const deadline = draft.deadline ?? localControlValue(value.deadlineAt);
   const important = draft.important ?? value.important ?? false;
@@ -79,7 +85,7 @@ export function BetaAnnouncementForm({
       className="accountSegmentContent"
       onSubmit={(event) => void submit(event)}
     >
-      <h3>{t("announcement.title")}</h3>
+      {showHeading && <h3>{t("announcement.title")}</h3>}
       <p className="muted">{t("announcement.help")}</p>
       <fieldset disabled={busy} className="betaAdminFields">
         <legend>{t("announcement.fields")}</legend>
@@ -148,8 +154,12 @@ export function BetaAnnouncementForm({
 
 export function LanBetaAnnouncement({
   request,
+  onDirtyChange,
+  showHeading = true,
 }: {
   request: (path: string, init?: RequestInit) => Promise<Response>;
+  showHeading?: boolean;
+  onDirtyChange?: ((dirty: boolean) => void) | undefined;
 }) {
   const t = useTranslations("BetaAdministration");
   const requestRef = useRef(request);
@@ -161,6 +171,7 @@ export function LanBetaAnnouncement({
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
   const mounted = useRef(false);
+  const readBack = useRef<AbortController | null>(null);
   const path = "/api/storage/maintenance/beta-announcement";
   async function read(signal: AbortSignal) {
     const response = await requestRef.current(path, {
@@ -190,6 +201,7 @@ export function LanBetaAnnouncement({
     return () => {
       mounted.current = false;
       controller.abort();
+      readBack.current?.abort();
     };
   }, []);
   async function perform(change: BetaAnnouncementChange) {
@@ -201,6 +213,7 @@ export function LanBetaAnnouncement({
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(change),
+        keepalive: true,
         signal: AbortSignal.timeout(6000),
       });
       if (!mounted.current) return false;
@@ -214,8 +227,12 @@ export function LanBetaAnnouncement({
           setValue(undefined);
         return false;
       }
+      const controller = new AbortController();
+      readBack.current = controller;
       try {
-        const updated = await read(AbortSignal.timeout(6000));
+        const updated = await read(
+          AbortSignal.any([controller.signal, AbortSignal.timeout(6000)]),
+        );
         if (!mounted.current) return false;
         setValue(updated);
         setStatus("saved");
@@ -223,6 +240,8 @@ export function LanBetaAnnouncement({
       } catch {
         if (mounted.current) setStatus("unverified");
         return false;
+      } finally {
+        if (readBack.current === controller) readBack.current = null;
       }
     } catch {
       if (mounted.current) setStatus("failed");
@@ -245,7 +264,13 @@ export function LanBetaAnnouncement({
         </p>
       )}
       {value && (
-        <BetaAnnouncementForm value={value} busy={busy} perform={perform} />
+        <BetaAnnouncementForm
+          value={value}
+          showHeading={showHeading}
+          busy={busy}
+          perform={perform}
+          onDirtyChange={onDirtyChange}
+        />
       )}
     </section>
   );
