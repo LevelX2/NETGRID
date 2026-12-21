@@ -12,7 +12,23 @@
   border: 0;
   border-radius: 0;
 }
+.optionsWikiLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  color: var(--runner);
+  font-size: 14px;
+  font-weight: 700;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
 .optionsStorage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
   margin: 10px 16px;
 }
 .optionsPanel .catalogHeader {

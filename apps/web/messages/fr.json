@@ -127,6 +127,8 @@
     }
   },
   "Settings": {
+    "wiki": "Wiki GitHub",
+    "wikiNewTab": "(s’ouvre dans un nouvel onglet)",
     "matchRules": {
       "fixedForMatch": "Choisie au début de la partie. Reste inchangée pendant toute la partie.",
       "unavailable": "La règle de traque est absente des données de la partie."
