@@ -406,6 +406,51 @@ export function installedCorpCardLabel(
   return "installed";
 }
 
+/** A delayed Corp cleanup can remove the pending card already at the cursor. */
+export function resumeBreachAfterFortCleanup(
+  host: AccessFlowHost,
+  legalAction: LegalAction,
+): void {
+  const { state } = host;
+  const run = state.run;
+  const breach = run?.breach;
+  if (
+    !run ||
+    !breach ||
+    breach.completed ||
+    run.accessedCardId ||
+    state.pendingChoice ||
+    state.eventModificationWindow ||
+    state.winner ||
+    state.timingPoint !== "access.resolve_card" ||
+    breach.queue[breach.currentIndex]?.status !== "skipped"
+  )
+    return;
+  const next = breach.queue.findIndex(
+    (entry, index) => index > breach.currentIndex && entry.status === "pending",
+  );
+  if (next !== -1) {
+    breach.currentIndex = next;
+    return;
+  }
+  breach.completed = true;
+  finishCompletedBreach(host, run, legalAction);
+}
+
+function finishCompletedBreach(
+  host: AccessFlowHost,
+  run: ReturnType<typeof mustRun>,
+  legalAction?: LegalAction,
+): boolean {
+  if (
+    startAccessedIceInstallation(host.state) ||
+    host.run.startPostAccessInstalledProgramChoice(run, legalAction)
+  )
+    return false;
+  host.run.finishRun(true, legalAction);
+  return true;
+}
+
 export function completeCurrentBreachAccess(
   host: AccessFlowHost,
   status: BreachEntryStatus,
@@ -462,20 +507,10 @@ export function completeCurrentBreachAccess(
       },
     };
     host.state.run = completedRun;
-    if (
-      startAccessedIceInstallation(host.state) ||
-      host.run.startPostAccessInstalledProgramChoice(completedRun, legalAction)
-    )
-      return {
-        handled: true,
-        accessFinished: true,
-        breachQueueAdvanced: true,
-        stateChanged: true,
-      };
-    host.run.finishRun(true, legalAction);
+    const runFinished = finishCompletedBreach(host, completedRun, legalAction);
     return {
       handled: true,
-      runFinished: true,
+      ...(runFinished ? { runFinished: true } : {}),
       accessFinished: true,
       breachQueueAdvanced: true,
       stateChanged: true,
